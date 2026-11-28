@@ -24,8 +24,8 @@ namespace GrandEngine
         public float FillBonus => Mathf.Lerp(Tune.FillBonusMin, Tune.FillBonusMax, Mathf.Clamp01(Fill));
         public int Distinct { get { int m = 0; foreach (var t in contents) m |= 1 << (int)t; int n = 0; while (m != 0) { n += m & 1; m >>= 1; } return n; } }
         public float Variety => 1f + Tune.VarietyPerType * Mathf.Max(0, Distinct - 1);
-        public float Multiplier => Mathf.Pow(Tune.Mult, Pushes);
-        public float CatalystMult => Mathf.Pow(Tune.CatalystMult, Sockets);
+        public float Multiplier => Tune.PushMult(Pushes);
+        public float CatalystMult => 1f + Tune.CatalystAdd * Sockets;
         public float Projected => Fuel * FillBonus * Variety * Multiplier * CatalystMult * GameState.StreakMult * Omens.PayMult;
         public bool Running => State == EngineState.Burning || State == EngineState.Spooling;
         public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * Omens.BlastMult;
@@ -151,7 +151,7 @@ namespace GrandEngine
             IsoCamera.Kick(0.4f);
         }
 
-        // Tap SPACE: one overdrive push. Doubles the payout; heat jumps by a random amount that grows each push.
+        // Tap SPACE: one overdrive push. Steps the payout up the ladder; heat jumps by a random amount that grows each push.
         public void Push()
         {
             if (State != EngineState.Burning) return;

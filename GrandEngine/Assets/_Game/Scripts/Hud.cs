@@ -101,9 +101,9 @@ namespace GrandEngine
                 float pop = 1f + 0.5f * e.StepPop;
                 var st = new GUIStyle(huge) { fontSize = Mathf.RoundToInt(84 * s * pop) };
                 st.normal.textColor = Color.Lerp(new Color(1f, 0.75f, 0.3f), Color.white, e.StepPop);
-                string m = e.State == EngineState.Spooling ? "PUSHING..." : e.Pushes == 0 ? "BURNING  x1" : $"x{e.Multiplier:0}";
+                string m = e.State == EngineState.Spooling ? "PUSHING..." : e.Pushes == 0 ? "BURNING  x1" : $"x{e.Multiplier:0.#}";
                 GUI.Label(new Rect(0, 70 * s, W, 110 * s), m, st);
-                GUI.Label(new Rect(0, 170 * s, W, 34 * s), $"pays {e.Projected:N0}    pushes {e.Pushes}    vents {e.VentsLeft}", new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter });
+                GUI.Label(new Rect(0, 170 * s, W, 34 * s), $"pays {e.Projected:N0}    next push x{Tune.PushMult(e.Pushes + 1):0.#}    pushes {e.Pushes}    vents {e.VentsLeft}", new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter });
                 if (en.ShipHold > 0) Bar(new Rect(W / 2 - 120 * s, 210 * s, 240 * s, 12 * s), en.ShipHold, new Color(0.4f, 1f, 0.5f));
             }
 
@@ -122,10 +122,11 @@ namespace GrandEngine
 
             if (en.MineProgress > 0) Bar(new Rect(W / 2 - 100 * s, H - 124 * s, 200 * s, 10 * s), en.MineProgress, new Color(1f, 0.6f, 0.2f));
             GUI.Label(new Rect(0, H - 110 * s, W, 34 * s), en.Hint, new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter });
+            if (!e.Running && en.ShipHold > 0) Bar(new Rect(W / 2 - 100 * s, H - 80 * s, 200 * s, 10 * s), en.ShipHold, new Color(1f, 0.55f, 0.15f));
             string ctrl = e.Running
-                ? "TAP SPACE push (x2, heat jumps)    HOLD SPACE ship    V vent (-40% fuel, cools)    listen to the engine"
+                ? "SPACE push (pay steps up, heat jumps)    HOLD F ship    V vent (-40% fuel, cools)    listen to the engine"
                 : b.on ? "Left-drag lay / place    Right-click pick up    R rotate    1-6 pick    B exit build"
-                : "WASD walk    E hand work    B build    TAB shop    SPACE ignite at engine    C catalyst    Z/X camera    R rotate / right-click pick up under mouse";
+                : "WASD walk    E hand work    B build    TAB shop    HOLD F ignite at engine    C catalyst    Z/X camera    R rotate / right-click pick up under mouse";
             GUI.Label(new Rect(0, H - 70 * s, W, 30 * s), ctrl, center);
 
             // Hover info for splitters
@@ -226,7 +227,7 @@ namespace GrandEngine
                 y += 38 * s;
             }
             GUI.enabled = GameState.Credits >= GameState.CatalystCost;
-            if (GUI.Button(new Rect(x, y, w, 34 * s), $"Catalyst (one use: x{Tune.CatalystMult} pay, +{Tune.BlastPerCatalyst} m blast)   (have {GameState.Catalysts})   {GameState.CatalystCost}")) GameState.BuyCatalyst();
+            if (GUI.Button(new Rect(x, y, w, 34 * s), $"Catalyst (one use: +{Tune.CatalystAdd}x pay, +{Tune.BlastPerCatalyst} m blast)   (have {GameState.Catalysts})   {GameState.CatalystCost}")) GameState.BuyCatalyst();
             GUI.enabled = true;
             y += 46 * s;
             for (int i = 0; i < 4; i++)

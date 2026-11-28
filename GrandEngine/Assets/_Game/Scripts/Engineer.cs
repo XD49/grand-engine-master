@@ -4,7 +4,7 @@ using UnityEngine;
 namespace GrandEngine
 {
     // The small engineer: an echo the relic prints. WASD to walk; hold E for the nearest hand job:
-    // repair a wreck > feed the engine > collect catalysts > unjam a belt > empty a drill > mine.
+    // (wrecks nearby repair themselves) feed the engine > collect catalysts > unjam a belt > empty a drill > mine.
     public class Engineer : MonoBehaviour
     {
         public static Engineer I;
@@ -13,7 +13,7 @@ namespace GrandEngine
         readonly List<GameObject> stack = new List<GameObject>();
         CharacterController cc;
         Transform body, backpack;
-        float actT, mineProgress, vy;
+        float actT, mineProgress, vy, repairT;
         public float deadT;
         bool holding;
         public float ShipHold { get; private set; }
@@ -93,26 +93,31 @@ namespace GrandEngine
             var eng = EngineCore.I;
             if (!eng) return;
             bool near = eng.InReach(transform.position);
-            if (In.Down(K.Ignite) && near) eng.Ignite();
-            // SPACE: ignite at the engine; while burning, tap to push, hold to ship.
+            // SPACE: tap to push (or close the report). Nothing else, so no hold bar on SPACE.
             if (In.Down(K.Overdrive))
             {
                 if (eng.State == EngineState.Report) eng.CloseReport();
-                else if (eng.State == EngineState.Idle) { if (near) eng.Ignite(); }
-                else if (eng.Running) { holding = true; ShipHold = 0; }
+                else if (eng.Running) eng.Push();
+            }
+            // F: hold at the engine to ignite; hold during a burn to ship.
+            if (In.Down(K.Ignite))
+            {
+                if (eng.State == EngineState.Report) eng.CloseReport();
+                else if ((eng.State == EngineState.Idle && near && eng.CanIgnite) || eng.Running) { holding = true; ShipHold = 0; }
             }
             if (holding)
             {
-                if (!eng.Running) { holding = false; ShipHold = 0; }
-                else if (In.Held(K.Overdrive))
-                {
-                    ShipHold += Time.deltaTime / Tune.ShipHold;
-                    if (ShipHold >= 1f && eng.State == EngineState.Burning) { eng.Ship(); holding = false; ShipHold = 0; }
-                }
+                bool idle = eng.State == EngineState.Idle;
+                if (!In.Held(K.Ignite) || eng.State == EngineState.Report || (idle && !near)) { holding = false; ShipHold = 0; }
                 else
                 {
-                    if (ShipHold < 1f) eng.Push();
-                    holding = false; ShipHold = 0;
+                    ShipHold += Time.deltaTime / Tune.ShipHold;
+                    if (ShipHold >= 1f)
+                    {
+                        if (idle) { eng.Ignite(); holding = false; ShipHold = 0; }
+                        else if (eng.State == EngineState.Burning) { eng.Ship(); holding = false; ShipHold = 0; }
+                        else ShipHold = 1f; // still spooling: ships the moment the push settles
+                    }
                 }
             }
             if (In.Down(K.Vent)) eng.Vent();
@@ -164,17 +169,25 @@ namespace GrandEngine
             var p = transform.position;
             var eng = EngineCore.I;
             bool atEngine = eng && eng.InReach(p);
-            var wreck = NearestWreck(p, 2.2f);
+            // Repair aura: wrecks you walk past fix themselves (no key), as long as you can pay.
+            var wreck = NearestWreck(p, Tune.RepairAura);
+            repairT += Time.deltaTime;
+            if (wreck && repairT >= Tune.RepairTick && GameState.Credits >= wreck.RepairCost)
+            {
+                repairT = 0; GameState.Credits -= wreck.RepairCost; wreck.Repair(); IsoCamera.Kick(0.03f);
+                wreck = NearestWreck(p, Tune.RepairAura);
+            }
             var forge = NearestOf<Forge>(p, 1.8f, f => f.Catalysts > 0);
             var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.items.Count > 0 && b.stalled > 0.8f);
             var drill = Full ? null : NearestOf<Drill>(p, 2.2f, d => d.buffer.Count > 0);
             var dep = Deposit.Nearest(p, 2.2f);
             if (dep && dep.drill != null) dep = null;
 
-            if (wreck) Hint = GameState.Credits >= wreck.RepairCost ? $"Hold E: repair wreck ({wreck.RepairCost})" : $"Need {wreck.RepairCost} to repair";
+            if (wreck && GameState.Credits < wreck.RepairCost) Hint = $"Need {wreck.RepairCost} to repair this wreck";
+            else if (wreck) Hint = "Repairing... walk past wrecks to fix them";
             else if (atEngine && carry.Count > 0) Hint = eng.Count >= GameState.Capacity ? "Engine is full" : eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: feed the engine";
-            else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a catalyst ({GameState.Catalysts})" + (eng.CanIgnite ? "   SPACE: ignite" : "");
-            else if (atEngine && eng.CanIgnite) Hint = "SPACE: ignite the engine";
+            else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a catalyst ({GameState.Catalysts})" + (eng.CanIgnite ? "   Hold F: ignite" : "");
+            else if (atEngine && eng.CanIgnite) Hint = "Hold F: ignite the engine";
             else if (forge) Hint = $"Hold E: collect catalysts ({forge.Catalysts})";
             else if (jam) Hint = "Hold E: take ore off the jammed belt";
             else if (drill) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
@@ -185,11 +198,6 @@ namespace GrandEngine
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
             actT += Time.deltaTime;
 
-            if (wreck)
-            {
-                if (actT >= 0.25f && GameState.Credits >= wreck.RepairCost) { actT = 0; GameState.Credits -= wreck.RepairCost; wreck.Repair(); IsoCamera.Kick(0.05f); }
-                return;
-            }
             if (atEngine && carry.Count > 0)
             {
                 if (actT >= Tune.HandFeedInterval) { actT = 0; if (eng.HandFeed(carry[carry.Count - 1])) RemoveTop(); }

@@ -6,9 +6,10 @@ namespace GrandEngine
     // All graybox tuning in one place.
     public static class Tune
     {
-        // Overdrive pushes (sim v1, back after playtest 2): each push doubles the payout and jumps the heat
-        // by a random amount that grows every push. Tap SPACE to push, hold SPACE to ship.
-        public const float Mult = 2f;
+        // Overdrive pushes: each push steps the payout up a gentle ladder (playtest 3: x2 per push hit millions) and jumps the heat
+        // by a random amount that grows every push. Tap SPACE to push, hold F to ship (and to ignite).
+        public static readonly float[] Ladder = { 1f, 1.5f, 2f, 2.5f, 3f, 4f, 5f, 6f, 8f, 10f, 12f, 15f };
+        public static float PushMult(int pushes) => pushes < Ladder.Length ? Ladder[pushes] : Ladder[Ladder.Length - 1] + 5f * (pushes - Ladder.Length + 1);
         public const float IncLo = 4f, IncHi = 30f, IncGrowth = 1.12f;
         public const float SpoolTime = 0.9f;
         public const float RedlineOdds = 0.45f;
@@ -26,10 +27,11 @@ namespace GrandEngine
 
         // Stakes: one-use catalysts
         public const int Sockets = 6;
-        public const float CatalystMult = 1.5f;
+        public const float CatalystAdd = 0.5f; // each socketed catalyst adds +0.5x pay (6 sockets = x4)
         public const float BlastBase = 3.5f, BlastPerCatalyst = 3.5f, CraterRadius = 18f;
         public const float RespawnTime = 4f;
-        public const float WreckRepairShare = 0.3f;
+        public const float WreckRepairShare = 0.15f;
+        public const float RepairAura = 2.5f, RepairTick = 0.08f; // walk past wrecks and they fix themselves
 
         // Streak
         public const float StreakWindow = 60f, StreakStep = 0.1f, StreakCap = 2f;
