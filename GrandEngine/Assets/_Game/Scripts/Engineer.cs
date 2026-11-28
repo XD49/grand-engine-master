@@ -3,16 +3,19 @@ using UnityEngine;
 
 namespace GrandEngine
 {
-    // The small engineer. WASD to walk; hold E to do the nearest hand job:
-    // pick up spilled ore > feed the engine > empty a drill > mine a deposit.
+    // The small engineer: an echo the relic prints. WASD to walk; hold E for the nearest hand job:
+    // repair a wreck > feed the engine > collect catalysts > unjam a belt > empty a drill > mine.
     public class Engineer : MonoBehaviour
     {
         public static Engineer I;
+        public static readonly Vector3 PodPos = new Vector3(0, 0, -16f);
         public readonly List<OreType> carry = new List<OreType>();
         readonly List<GameObject> stack = new List<GameObject>();
         CharacterController cc;
         Transform body, backpack;
         float actT, mineProgress, vy;
+        public float deadT;
+        public bool Dead => deadT > 0;
         public string Hint { get; private set; } = "";
         public float MineProgress => mineProgress;
         public bool Full => carry.Count >= GameState.Carry;
@@ -38,11 +41,60 @@ namespace GrandEngine
             return e;
         }
 
+        // Rebirth pod: where the relic prints a new engineer.
+        public static void MakePod()
+        {
+            var pod = new GameObject("RebirthPod").transform;
+            pod.position = PodPos + new Vector3(0, 0, -1.6f);
+            Prim.Box("PodBase", pod, new Vector3(2.2f, 0.3f, 2.2f), Vector3.zero, new Color(0.3f, 0.3f, 0.34f), false);
+            var ring = Prim.Shape(PrimitiveType.Cylinder, "PodRing", pod, new Vector3(1.6f, 0.05f, 1.6f), new Vector3(0, 0.36f, 0), Color.white);
+            var m = Prim.Emissive(new Color(0.2f, 0.6f, 0.65f));
+            m.SetColor("_EmissionColor", new Color(0.25f, 0.82f, 0.85f) * 1.5f);
+            ring.GetComponent<Renderer>().sharedMaterial = m;
+        }
+
+        public void Die()
+        {
+            if (Dead) return;
+            deadT = Tune.RespawnTime;
+            while (carry.Count > 0) RemoveTop(); // what you carried burns with you
+            body.gameObject.SetActive(false);
+            cc.enabled = false;
+            mineProgress = 0;
+        }
+
+        void Respawn()
+        {
+            transform.position = PodPos;
+            cc.enabled = true;
+            body.gameObject.SetActive(true);
+            IsoCamera.Kick(0.2f);
+        }
+
         void Update()
         {
+            if (Dead)
+            {
+                deadT -= Time.deltaTime;
+                Hint = $"Reprinting at the rebirth pod... {Mathf.CeilToInt(deadT)}";
+                if (deadT <= 0) { deadT = 0; Respawn(); }
+                return;
+            }
+            if (Shift.I && Shift.I.Modal) return;
             Move();
             Act();
-            if (In.Down(K.Build)) Build();
+            EngineKeys();
+        }
+
+        void EngineKeys()
+        {
+            var eng = EngineCore.I;
+            if (!eng) return;
+            if (In.Down(K.Ignite) && eng.InReach(transform.position)) eng.Ignite();
+            if (In.Down(K.Overdrive)) eng.Engage();
+            if (In.Down(K.Ship)) eng.Ship();
+            if (In.Down(K.Vent)) eng.Vent();
+            if (In.Down(K.Catalyst) && eng.InReach(transform.position) && GameState.Catalysts > 0 && eng.CanSocket) { GameState.Catalysts--; eng.InsertCatalyst(); }
         }
 
         void Move()
@@ -57,75 +109,98 @@ namespace GrandEngine
             cc.Move((dir * Tune.MoveSpeed * Mathf.Max(0.6f, slow) + Vector3.up * vy) * Time.deltaTime);
             if (dir.sqrMagnitude > 0.01f)
                 body.rotation = Quaternion.Slerp(body.rotation, Quaternion.LookRotation(dir), 1f - Mathf.Exp(-14f * Time.deltaTime));
-            // bob while walking
             body.localPosition = new Vector3(0, dir.sqrMagnitude > 0.01f ? Mathf.Abs(Mathf.Sin(Time.time * 11f)) * 0.06f : 0, 0);
+        }
+
+        static Building NearestWreck(Vector3 p, float range)
+        {
+            Building best = null; float bd = float.MaxValue;
+            foreach (var b in Grid.all)
+            {
+                if (!b.wrecked) continue;
+                var v = b.Centre - p; v.y = 0;
+                float r = range + (b.size.x - 1) * 0.5f;
+                if (v.sqrMagnitude < bd && v.sqrMagnitude < r * r) { bd = v.sqrMagnitude; best = b; }
+            }
+            return best;
+        }
+
+        static T NearestOf<T>(Vector3 p, float range, System.Predicate<T> ok) where T : Building
+        {
+            T best = null; float bd = range * range;
+            foreach (var b in Grid.all)
+            {
+                if (b.wrecked || !(b is T t) || !ok(t)) continue;
+                var v = b.Centre - p; v.y = 0;
+                if (v.sqrMagnitude < bd) { bd = v.sqrMagnitude; best = t; }
+            }
+            return best;
         }
 
         void Act()
         {
             var p = transform.position;
             var eng = EngineCore.I;
-            var loose = Full ? null : OreItem.Nearest(p, 1.6f);
             bool atEngine = eng && eng.InReach(p);
+            var wreck = NearestWreck(p, 2.2f);
+            var forge = NearestOf<Forge>(p, 1.8f, f => f.Catalysts > 0);
+            var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.item != null && b.stalled > 0.8f);
+            var drill = Full ? null : NearestOf<Drill>(p, 2.2f, d => d.buffer.Count > 0);
             var dep = Deposit.Nearest(p, 2.2f);
-            var drill = dep ? dep.drill : null;
+            if (dep && (dep.drill != null || dep.Empty)) dep = null;
 
-            // Hint for the HUD
-            if (loose) Hint = "Hold E: pick up spilled ore";
-            else if (atEngine && carry.Count > 0) Hint = eng.Count >= GameState.Capacity ? "Engine is full" : "Hold E: feed the engine";
+            if (wreck) Hint = GameState.Credits >= wreck.RepairCost ? $"Hold E: repair wreck ({wreck.RepairCost})" : $"Need {wreck.RepairCost} to repair";
+            else if (atEngine && carry.Count > 0) Hint = eng.Count >= GameState.Capacity ? "Engine is full" : eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: feed the engine";
+            else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a catalyst ({GameState.Catalysts})" + (eng.CanIgnite ? "   F: ignite" : "");
             else if (atEngine && eng.CanIgnite) Hint = "F: ignite the engine";
-            else if (drill && drill.belt == null && drill.buffer.Count > 0 && !Full) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
-            else if (dep && drill == null && GameState.DrillKits > 0) Hint = "B: place drill" + (Full ? "" : "   Hold E: mine");
-            else if (drill && drill.belt == null && GameState.BeltKits > 0) Hint = "B: lay belt to the engine";
-            else if (dep && drill == null) Hint = Full ? "Stack full: carry it to the engine" : "Hold E: mine ore";
+            else if (forge) Hint = $"Hold E: collect catalysts ({forge.Catalysts})";
+            else if (jam) Hint = "Hold E: take ore off the jammed belt";
+            else if (drill) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
+            else if (dep) Hint = Full ? "Stack full: carry it to the engine" : $"Hold E: mine ore ({dep.amount} left)";
             else if (Full) Hint = "Stack full: carry it to the engine";
             else Hint = "";
 
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
             actT += Time.deltaTime;
 
-            if (loose)
+            if (wreck)
             {
-                if (actT >= Tune.PickupInterval) { actT = 0; Add(loose.type); Destroy(loose.gameObject); }
+                if (actT >= 0.25f && GameState.Credits >= wreck.RepairCost) { actT = 0; GameState.Credits -= wreck.RepairCost; wreck.Repair(); IsoCamera.Kick(0.05f); }
                 return;
             }
             if (atEngine && carry.Count > 0)
             {
-                if (actT >= Tune.HandFeedInterval)
-                {
-                    actT = 0;
-                    var t = carry[carry.Count - 1];
-                    if (eng.Accept(t, p, fromBelt: false)) RemoveTop();
-                }
+                if (actT >= Tune.HandFeedInterval) { actT = 0; if (eng.HandFeed(carry[carry.Count - 1])) RemoveTop(); }
                 return;
             }
-            if (drill && drill.belt == null && drill.buffer.Count > 0 && !Full)
+            if (forge)
+            {
+                if (actT >= Tune.PickupInterval) { actT = 0; GameState.Catalysts += forge.Collect(); }
+                return;
+            }
+            if (jam)
+            {
+                if (actT >= Tune.PickupInterval) { actT = 0; Add(jam.TakeOff()); }
+                return;
+            }
+            if (drill)
             {
                 if (actT >= Tune.PickupInterval) { actT = 0; Add(drill.buffer.Dequeue()); }
                 return;
             }
-            if (dep && drill == null && !Full)
+            if (dep && !Full)
             {
                 mineProgress += Time.deltaTime / GameState.MineTime;
                 body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
                 if (mineProgress >= 1f)
                 {
                     mineProgress = 0;
-                    Add(Ore.Roll(dep.richness));
-                    IsoCamera.Kick(0.08f);
+                    if (dep.Mine(out var t)) { Add(t); IsoCamera.Kick(0.08f); }
                 }
             }
         }
 
-        void Build()
-        {
-            var dep = Deposit.Nearest(transform.position, 2.2f);
-            if (!dep) return;
-            if (dep.drill == null && GameState.DrillKits > 0) { GameState.DrillKits--; Drill.Place(dep); return; }
-            if (dep.drill != null && dep.drill.belt == null && GameState.BeltKits > 0) { GameState.BeltKits--; Belt.Lay(dep.drill, EngineCore.I); }
-        }
-
-        void Add(OreType t)
+        public void Add(OreType t)
         {
             carry.Add(t);
             var c = Prim.Shape(PrimitiveType.Cube, "Carried", backpack, new Vector3(0.6f, 0.6f, 1.2f) * 0.9f, Vector3.zero, Ore.Color(t));

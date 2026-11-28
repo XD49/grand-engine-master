@@ -10,22 +10,25 @@ namespace GrandEngine
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Init()
         {
-            if (SceneManager.GetActiveScene().name != "Graybox") return;
-            Build();
+            if (SceneManager.GetActiveScene().name == "Graybox") Build();
         }
 
         public static void Build()
         {
+            GameState.Reset();
+            Omens.Clear();
             Layers.Setup();
             Random.InitState(System.Environment.TickCount);
             GameState.SessionStart = Time.time;
+            Time.timeScale = 1;
 
             var world = new GameObject("World").transform;
 
-            // Ground: 1 m checker tiles
+            // Ground: 1 m checker tiles, centred so tile centres sit on whole metres
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
             ground.transform.SetParent(world, false);
+            ground.transform.position = new Vector3(0.5f, 0, 0.5f);
             ground.transform.localScale = new Vector3(12f, 1f, 12f); // 120 x 120 m
             var tex = new Texture2D(2, 2) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
             tex.SetPixels(new[] { new Color(0.2f, 0.21f, 0.22f), new Color(0.23f, 0.24f, 0.25f), new Color(0.23f, 0.24f, 0.25f), new Color(0.2f, 0.21f, 0.22f) });
@@ -45,33 +48,61 @@ namespace GrandEngine
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.4f, 0.42f, 0.46f);
 
-            var engine = EngineCore.Make(Vector3.zero);
+            Grid.Clear();
+            Deposit.All.Clear();
+            new GameObject("Factory").AddComponent<Factory>();
+            EngineCore.Make();
 
-            // Deposits: a ring far enough out that carrying by hand takes real time.
-            // Close ones are poor, far ones richer.
-            float[] radii = { 11f, 12f, 14f, 16f, 18f, 21f, 24f, 27f };
-            for (int i = 0; i < radii.Length; i++)
+            // Starter veins: close, small, they run dry. Big veins: far out, worth the expansion.
+            for (int i = 0; i < 5; i++)
             {
                 float a = i * 137.5f * Mathf.Deg2Rad + 0.4f;
-                var p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * radii[i];
-                p = new Vector3(Mathf.Round(p.x), 0, Mathf.Round(p.z));
-                float rich = Mathf.Lerp(0.6f, 2.2f, i / (float)(radii.Length - 1));
-                Deposit.Make(p, rich, world);
+                PlaceVein(a, Random.Range(10f, 15f), Mathf.Lerp(0.6f, 1.3f, i / 4f), Random.Range(30, 61), world);
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i * 60f * Mathf.Deg2Rad + Random.Range(-0.3f, 0.3f);
+                PlaceVein(a, Random.Range(30f, 45f), Random.Range(1.6f, 2.6f), Random.Range(300, 901), world);
             }
 
-            // Scatter rocks for scale
+            // Ancient craters at the map's edge: the old civilisation's stakes, written on the land
+            for (int i = 0; i < 3; i++)
+            {
+                float a = Random.Range(0, Mathf.PI * 2);
+                var c = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Random.Range(50f, 56f);
+                var crater = Prim.Shape(PrimitiveType.Cylinder, "AncientCrater", world, new Vector3(16f, 0.01f, 16f), c, new Color(0.11f, 0.1f, 0.1f));
+                crater.transform.position = c + Vector3.up * 0.01f;
+            }
+
+            // Rocks for scale, out at the edge (not on the build grid)
             for (int i = 0; i < 40; i++)
             {
-                var p = Random.insideUnitCircle * 40f;
-                if (p.magnitude < 8f) continue;
+                var p = Random.insideUnitCircle.normalized * Random.Range(48f, 58f);
                 var r = Prim.Box("Rock", world, new Vector3(Random.Range(0.5f, 1.6f), Random.Range(0.4f, 1.2f), Random.Range(0.5f, 1.6f)), new Vector3(p.x, 0, p.y), new Color(0.3f, 0.29f, 0.28f));
                 r.transform.rotation = Quaternion.Euler(0, Random.Range(0, 360f), 0);
             }
 
+            Engineer.MakePod();
             var eng = Engineer.Make(new Vector3(0, 0, -6f));
+            GameState.Stock[(int)BKind.Belt] = Mathf.Max(GameState.Stock[(int)BKind.Belt], 20); // a first handful of belts to learn with
+            Shift.Make();
+            Builder.Make();
             var cam = IsoCamera.Make(eng.transform);
             PostFx(cam.GetComponent<Camera>());
             new GameObject("HUD").AddComponent<Hud>();
+        }
+
+        static void PlaceVein(float angle, float radius, float rich, int amount, Transform parent)
+        {
+            for (int tries = 0; tries < 8; tries++, angle += 0.35f)
+            {
+                var o = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(angle) * radius), Mathf.RoundToInt(Mathf.Sin(angle) * radius));
+                bool free = true;
+                for (int x = -1; x < 3; x++) for (int y = -1; y < 3; y++) if (!Grid.Free(o + new Vector2Int(x, y))) free = false;
+                if (!free) continue;
+                Deposit.Make(o, rich, amount, parent);
+                return;
+            }
         }
 
         // Bloom + ACES so the engine's glow blooms instead of clipping to flat white.

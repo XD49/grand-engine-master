@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace GrandEngine
 {
-    public enum EngineState { Idle, Burning, Spooling, Report }
+    public enum EngineState { Idle, Burning, Overdrive, Report }
 
-    // The Grand Engine. Ore in -> ignite -> overdrive (x2 per push) -> ship or meltdown.
-    // The ceiling is hidden: the only tells are sound, light and shake, and they are honest
-    // (they track heat against the real ceiling of this run).
-    public class EngineCore : MonoBehaviour
+    // The Grand Engine relic. Typed intakes on each side; ignite; SPACE engages a ramp that can't be paused;
+    // ship or meltdown. The ceiling is hidden: only light, sound and shake tell you, and they are honest.
+    // Catalysts in the sockets raise the payout and the blast. They are used up by the burn.
+    public class EngineCore : Building
     {
         public static EngineCore I;
 
@@ -16,35 +16,43 @@ namespace GrandEngine
         public readonly List<OreType> contents = new List<OreType>();
         public float Fuel { get; private set; }
         public float Heat { get; private set; } = Tune.HeatIdle;
-        public int Pushes { get; private set; }
+        public int Step { get; private set; }
         public int VentsLeft { get; private set; }
+        public int Sockets { get; private set; }
         public int Count => contents.Count;
         public float Fill => Count / (float)GameState.Capacity;
         public float FillBonus => Mathf.Lerp(Tune.FillBonusMin, Tune.FillBonusMax, Mathf.Clamp01(Fill));
-        public float Multiplier => Mathf.Pow(Tune.Mult, Pushes);
-        public float Projected => Fuel * FillBonus * Multiplier;
-        public bool Running => State == EngineState.Burning || State == EngineState.Spooling;
-
-        // Tell strength 0..1+: heat against the real ceiling. Idle stays low.
-        public float Tell => Running ? Heat / ceiling : Heat / GameState.CeilingMean; // idle: honest about preheat
+        public int Distinct { get { int m = 0; foreach (var t in contents) m |= 1 << (int)t; int n = 0; while (m != 0) { n += m & 1; m >>= 1; } return n; } }
+        public float Variety => 1f + Tune.VarietyPerType * Mathf.Max(0, Distinct - 1);
+        public float Multiplier => Tune.Steps[Mathf.Min(Step, Tune.Steps.Length - 1)];
+        public float CatalystMult => Mathf.Pow(Tune.CatalystMult, Sockets);
+        public float Projected => Fuel * FillBonus * Variety * Multiplier * CatalystMult * GameState.StreakMult * Omens.PayMult;
+        public bool Running => State == EngineState.Burning || State == EngineState.Overdrive;
+        public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * Omens.BlastMult;
+        public float Tell => Running ? Heat / ceiling : Heat / GameState.CeilingMean;
+        public float StepPop { get; private set; } // 1 right after a multiplier pop, decays
 
         [System.NonSerialized] public RunReport Last;
         public System.Action<string, Color> Flash;
+        public System.Action<long> OnShip;
 
-        float ceiling, spoolFrom, spoolTo, spoolT;
+        float ceiling, rampK, overT, surgeT, surgeLeft, surgeRate;
         RunReport report;
         Material coreMat;
         Light coreLight;
         Transform core;
-        public Vector3 Centre => transform.position;
+        readonly List<Renderer> socketVis = new List<Renderer>();
+        BlastRing ring;
         public const float Half = 3.5f;
 
-        public static EngineCore Make(Vector3 pos)
+        public static EngineCore Make()
         {
             var root = new GameObject("GrandEngine");
-            root.transform.position = pos;
             var e = root.AddComponent<EngineCore>();
             I = e;
+            e.kind = BKind.Belt; // not buildable; never wrecked
+            e.origin = new Vector2Int(-3, -3);
+            e.size = new Vector2Int(7, 7);
             var steel = new Color(0.36f, 0.38f, 0.42f);
             Prim.Box("Plinth", root.transform, new Vector3(7f, 1f, 7f), Vector3.zero, new Color(0.26f, 0.27f, 0.3f));
             for (int i = 0; i < 4; i++)
@@ -57,12 +65,20 @@ namespace GrandEngine
             e.core = coreGo.transform;
             e.coreMat = Prim.Emissive(new Color(0.25f, 0.13f, 0.08f));
             coreGo.GetComponent<Renderer>().sharedMaterial = e.coreMat;
-            // Four intake hoppers, one per side
+            // Typed intake rims: N iron, E copper, S aurite, W processed
             for (int i = 0; i < 4; i++)
             {
-                var dir = Quaternion.Euler(0, 90 * i, 0) * Vector3.forward;
-                var hop = Prim.Box("Intake", root.transform, new Vector3(2.2f, 0.5f, 0.8f), dir * 3.9f, new Color(0.25f, 0.55f, 0.6f));
-                hop.transform.localRotation = Quaternion.LookRotation(dir);
+                var d = Grid.Dirs[i];
+                var dir = new Vector3(d.x, 0, d.y);
+                var rim = Prim.Box("Intake_" + SideName(i), root.transform, new Vector3(6.6f, 0.35f, 0.5f), dir * 3.2f + Vector3.up * 1f, SideColor(i));
+                rim.transform.localRotation = Quaternion.LookRotation(dir);
+            }
+            // Six catalyst sockets on the crown
+            for (int i = 0; i < Tune.Sockets; i++)
+            {
+                float a = i * 60f * Mathf.Deg2Rad;
+                var s = Prim.Shape(PrimitiveType.Sphere, "Socket", root.transform, Vector3.one * 0.55f, new Vector3(Mathf.Cos(a) * 2.2f, 8.1f, Mathf.Sin(a) * 2.2f), new Color(0.15f, 0.12f, 0.18f));
+                e.socketVis.Add(s.GetComponent<Renderer>());
             }
             var lg = new GameObject("CoreLight");
             lg.transform.SetParent(root.transform, false);
@@ -70,50 +86,55 @@ namespace GrandEngine
             e.coreLight = lg.AddComponent<Light>();
             e.coreLight.type = LightType.Point;
             e.coreLight.range = 22f;
-            e.coreLight.color = new Color(1f, 0.42f, 0.1f);
             e.coreLight.intensity = 0f;
             root.AddComponent<EngineHum>().engine = e;
+            e.ring = BlastRing.Make();
+            Grid.Register(e);
+            Grid.all.Remove(e); // the engine runs its own Update
             return e;
         }
 
-        public Vector3 IntakePoint(Vector3 from)
+        public static string SideName(int side) => side == 0 ? "Iron" : side == 1 ? "Copper" : side == 2 ? "Aurite" : "Processed";
+        public static Color SideColor(int side) => side == 3 ? new Color(1f, 0.85f, 0.3f) : Ore.Color((OreType)side);
+
+        static int SideOf(Vector2Int from)
         {
-            var d = from - Centre; d.y = 0;
-            var dir = Mathf.Abs(d.x) > Mathf.Abs(d.z) ? new Vector3(Mathf.Sign(d.x), 0, 0) : new Vector3(0, 0, Mathf.Sign(d.z));
-            return Centre + dir * 4.1f;
+            if (from.y > 3) return 0;
+            if (from.x > 3) return 1;
+            if (from.y < -3) return 2;
+            return 3;
         }
 
-        public bool InReach(Vector3 p)
-        {
-            var d = p - Centre;
-            return Mathf.Abs(d.x) < Half + 1.6f && Mathf.Abs(d.z) < Half + 1.6f;
-        }
+        public static bool SideAccepts(int side, OreType t) => side == 3 ? Ore.Processed(t) : (int)Ore.FamilyOf(t) == side;
 
-        // Returns false if the ore did not go in. Hand feeding refuses when full; belts never stop, so they spill.
-        public bool Accept(OreType t, Vector3 from, bool fromBelt)
+        public Vector3 Centre3 => Vector3.zero;
+
+        public bool InReach(Vector3 p) => Mathf.Abs(p.x) < Half + 1.6f && Mathf.Abs(p.z) < Half + 1.6f;
+
+        bool Room => State != EngineState.Report && Count < GameState.Capacity;
+
+        // Belts: typed by side; a full engine (or a wrong ore) just halts the line.
+        public override bool CanTake(OreType t, Vector2Int from) => Room && SideAccepts(SideOf(from), t);
+        public override void Take(OreType t, Vector2Int from) => Add(t);
+
+        // Hand feeding: the engineer is the sorter, any ore at any side.
+        public bool HandFeed(OreType t) { if (!Room) return false; Add(t); return true; }
+
+        void Add(OreType t)
         {
-            if (State == EngineState.Report || Count >= GameState.Capacity)
-            {
-                if (!fromBelt) return false;
-                Spill(t, from);
-                return false;
-            }
             contents.Add(t);
             Fuel += Ore.Value(t);
             if (Running) { Heat += Tune.HeatPerOreBurning; report?.Note(Heat); CheckMelt(); }
-            return true;
         }
 
-        void Spill(OreType t, Vector3 from)
+        public bool CanSocket => State == EngineState.Idle && Sockets < Tune.Sockets;
+        public void InsertCatalyst() { if (!CanSocket) return; Sockets++; RefreshSockets(); IsoCamera.Kick(0.15f); }
+        public bool TakeCatalyst() { if (State != EngineState.Idle || Sockets == 0) return false; Sockets--; RefreshSockets(); return true; }
+
+        void RefreshSockets()
         {
-            var outDir = from - Centre; outDir.y = 0; outDir.Normalize();
-            var side = Vector3.Cross(Vector3.up, outDir);
-            var v = outDir * Random.Range(3f, 6f) + side * Random.Range(-3f, 3f) + Vector3.up * Random.Range(4f, 7f);
-            OreItem.Spawn(t, from + Vector3.up * 0.8f, v);
-            float jolt = Running ? Tune.SpillHeatBurning : Tune.SpillHeatIdle;
-            Heat += jolt;
-            IsoCamera.Kick(0.25f);
-            if (Running) { report?.Note(Heat); report.spills++; CheckMelt(); }
+            for (int i = 0; i < socketVis.Count; i++)
+                socketVis[i].sharedMaterial = Prim.Mat(i < Sockets ? new Color(0.8f, 0.35f, 1f) : new Color(0.15f, 0.12f, 0.18f));
         }
 
         public bool CanIgnite => State == EngineState.Idle && Count > 0;
@@ -122,28 +143,28 @@ namespace GrandEngine
         {
             if (!CanIgnite) return;
             ceiling = Mathf.Max(55f, Prim.Gaussian(GameState.CeilingMean, Tune.CeilingSd));
-            Pushes = 0;
+            Step = 0;
             VentsLeft = Tune.VentsPerRun;
-            report = new RunReport { ceiling = ceiling, startHeat = Heat };
+            report = new RunReport { ceiling = ceiling, startHeat = Heat, catalysts = Sockets };
             report.Note(Heat);
             State = EngineState.Burning;
             IsoCamera.Kick(0.4f);
         }
 
-        public void Overdrive()
+        // SPACE: engage the ramp. Once on, it can't be paused.
+        public void Engage()
         {
             if (State != EngineState.Burning) return;
-            float g = Mathf.Pow(Tune.IncGrowth, Pushes);
-            spoolFrom = Heat;
-            spoolTo = Heat + Random.Range(Tune.IncLo * g, Tune.IncHi * g);
-            spoolT = 0;
-            State = EngineState.Spooling;
+            State = EngineState.Overdrive;
+            overT = 0;
+            rampK = Random.Range(Tune.RampKLo, Tune.RampKHi) * Omens.RampMult;
+            surgeT = Random.Range(Tune.SurgeGapLo, Tune.SurgeGapHi);
             IsoCamera.Kick(0.3f);
         }
 
         public void Vent()
         {
-            if (State != EngineState.Burning || VentsLeft <= 0) return;
+            if (!Running || VentsLeft <= 0) return;
             VentsLeft--;
             int remove = Mathf.RoundToInt(Count * Tune.VentFuelCut);
             for (int i = 0; i < remove && contents.Count > 0; i++) contents.RemoveAt(contents.Count - 1);
@@ -154,30 +175,25 @@ namespace GrandEngine
             Flash?.Invoke("VENT", new Color(0.25f, 0.82f, 0.85f));
         }
 
-        // Odds the next push melts, using the true ceiling (shown only in the black box afterwards).
-        float NextMeltOdds()
-        {
-            float g = Mathf.Pow(Tune.IncGrowth, Pushes);
-            float lo = Heat + Tune.IncLo * g, hi = Heat + Tune.IncHi * g;
-            if (hi <= ceiling) return 0;
-            if (lo > ceiling) return 1;
-            return (hi - ceiling) / (hi - lo);
-        }
+        float HeatRate => State == EngineState.Overdrive ? rampK * Tune.RampPow * Mathf.Pow(Mathf.Max(overT, 0.05f), Tune.RampPow - 1f) : 0f;
 
         public void Ship()
         {
-            if (State != EngineState.Burning) return;
-            float odds = NextMeltOdds();
-            bool redline = odds >= Tune.RedlineOdds;
-            float pay = Projected * (redline ? Tune.RedlineMult : 1f);
-            long p = Mathf.RoundToInt(pay);
-            GameState.Earn(p);
+            if (!Running) return;
+            bool redline = State == EngineState.Overdrive && Heat + HeatRate * Tune.RedlineWindow > ceiling;
+            long p = Mathf.RoundToInt(Projected * (redline ? Tune.RedlineMult : 1f));
+            // streak: ship again inside the window to build it
+            GameState.Streak = Time.time - GameState.LastShipTime <= Tune.StreakWindow ? GameState.Streak + 1 : 1;
+            GameState.LastShipTime = Time.time;
+            GameState.Credits += p;
             GameState.Runs++;
             if (redline) GameState.Redlines++;
-            report.Finish(false, redline, odds, Fuel, FillBonus, Pushes, p, 0);
+            report.Finish(false, redline, Fuel, FillBonus, Variety, Multiplier, CatalystMult, GameState.StreakMult, p, 0, 0);
+            OnShip?.Invoke(p);
             EndRun();
-            Flash?.Invoke(redline ? $"REDLINE  +{p}" : $"SHIPPED  +{p}", redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
-            ShipPod();
+            Flash?.Invoke(redline ? $"REDLINE  +{p:N0}" : $"SHIPPED  +{p:N0}", redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
+            var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(1f, 1.5f, 1f), Vector3.up * 8f, new Color(0.91f, 0.87f, 0.78f));
+            pod.AddComponent<Rise>();
         }
 
         void CheckMelt()
@@ -185,21 +201,16 @@ namespace GrandEngine
             if (!Running || Heat <= ceiling) return;
             long salvage = Mathf.RoundToInt(Fuel);
             long repair = Mathf.RoundToInt(Fuel * Tune.RepairShare);
-            GameState.Earn(salvage - repair);
+            GameState.Credits += salvage - repair;
             GameState.Runs++;
             GameState.Meltdowns++;
-            report.Finish(true, false, 1f, Fuel, FillBonus, Pushes, salvage, repair);
+            GameState.Streak = 0;
+            float radius = BlastRadius;
+            int wrecked = Blast.Detonate(radius);
+            report.Finish(true, false, Fuel, FillBonus, Variety, Multiplier, CatalystMult, 1f, salvage, repair, wrecked);
+            report.blast = radius;
             EndRun();
-            IsoCamera.Kick(1.6f);
             Flash?.Invoke($"MELTDOWN   salvage {salvage}  repair -{repair}", new Color(1f, 0.3f, 0.2f));
-            for (int i = 0; i < 14; i++)
-            {
-                var slag = Prim.Shape(PrimitiveType.Cube, "Slag", null, Vector3.one * Random.Range(0.3f, 0.55f), Centre + Vector3.up * 5f, new Color(0.15f, 0.13f, 0.12f), true);
-                var rb = slag.AddComponent<Rigidbody>();
-                rb.linearVelocity = Random.insideUnitSphere * 9f + Vector3.up * 8f;
-                slag.layer = Layers.Ore;
-                Destroy(slag, 6f);
-            }
         }
 
         void EndRun()
@@ -208,48 +219,50 @@ namespace GrandEngine
             report = null;
             contents.Clear();
             Fuel = 0;
-            Heat = Tune.HeatIdle; // a new run starts cold; only spills while idle preheat it
-            Pushes = 0;
+            Step = 0;
+            Heat = Tune.HeatIdle;
+            Sockets = 0; // catalysts are used up by the burn
+            RefreshSockets();
             State = EngineState.Report;
+            reportT = 0;
         }
 
-        public void CloseReport()
-        {
-            if (State == EngineState.Report) State = EngineState.Idle;
-        }
-
-        void ShipPod()
-        {
-            var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(1f, 1.5f, 1f), Centre + Vector3.up * 8f, new Color(0.91f, 0.87f, 0.78f));
-            pod.AddComponent<Rise>();
-        }
+        float reportT;
+        public void CloseReport() { if (State == EngineState.Report) State = EngineState.Idle; }
 
         void Update()
         {
-            if (State == EngineState.Spooling)
+            float dt = Time.deltaTime;
+            StepPop = Mathf.MoveTowards(StepPop, 0, dt * 2.5f);
+            if (State == EngineState.Overdrive)
             {
-                spoolT += Time.deltaTime / Tune.SpoolTime;
-                Heat = Mathf.Lerp(spoolFrom, spoolTo, Mathf.SmoothStep(0, 1, spoolT));
-                if (spoolT >= 1f)
-                {
-                    Heat = spoolTo;
-                    Pushes++;
-                    State = EngineState.Burning;
-                    report.pushes.Add(new RunReport.Push { before = spoolFrom, after = spoolTo });
-                    report.Note(Heat);
-                    CheckMelt();
-                }
-                else if (Heat > ceiling) { CheckMelt(); }
+                overT += dt;
+                float h = HeatRate * dt;
+                // surges: sudden jolts that make a fixed timing unsafe
+                surgeT -= dt;
+                if (surgeT <= 0) { surgeT = Random.Range(Tune.SurgeGapLo, Tune.SurgeGapHi); surgeLeft = Tune.SurgeTime; surgeRate = Random.Range(Tune.SurgeLo, Tune.SurgeHi) / Tune.SurgeTime; }
+                if (surgeLeft > 0) { surgeLeft -= dt; h += surgeRate * dt; }
+                Heat += h;
+                int s = Mathf.Min(Tune.Steps.Length - 1, Mathf.FloorToInt(overT / Tune.StepTime));
+                if (s > Step) { Step = s; StepPop = 1f; IsoCamera.Kick(0.12f + 0.03f * s); report.Note(Heat); report.steps.Add(Heat); }
+                if (Mathf.FloorToInt(overT * 4) != Mathf.FloorToInt((overT - dt) * 4)) report.Note(Heat);
+                CheckMelt();
             }
-            else if (State == EngineState.Idle || State == EngineState.Report)
+            else if (State == EngineState.Idle)
             {
-                Heat = Mathf.MoveTowards(Heat, Tune.HeatIdle, 0.5f * Time.deltaTime); // idle spill preheat fades slowly
+                Heat = Mathf.MoveTowards(Heat, Tune.HeatIdle, 0.5f * dt);
+            }
+            else if (State == EngineState.Report)
+            {
+                reportT += dt;
+                if (reportT > 12f) CloseReport();
             }
 
-            // Tells: light, glow and shake all follow the same honest ratio.
+            ring.Show(Sockets > 0 && State != EngineState.Report, BlastRadius, Running);
+
+            // Tells: light, glow and shake follow the same honest ratio.
             float r = Mathf.Clamp(Tell, 0f, 1.2f);
             float flicker = Running ? 1f + 0.08f * r * Mathf.Sin(Time.time * (6f + 30f * r)) : 1f;
-            // Deep red -> orange -> white only right at the limit, so the top of the range has room to read.
             var hot = r < 0.6f
                 ? Color.Lerp(new Color(0.7f, 0.1f, 0.02f), new Color(1f, 0.38f, 0.06f), r / 0.6f)
                 : Color.Lerp(new Color(1f, 0.38f, 0.06f), new Color(1f, 0.9f, 0.7f), Mathf.Pow((r - 0.6f) / 0.45f, 1.5f));
@@ -258,8 +271,105 @@ namespace GrandEngine
             coreLight.intensity = (Running ? 1.5f + 25f * Mathf.Pow(r, 3f) : 0.3f) * flicker;
             coreLight.color = hot;
             if (Running) IsoCamera.Rumble(Mathf.Pow(Mathf.Max(0, r - 0.45f), 2f) * 1.1f);
-            core.localScale = new Vector3(3.2f, 5.6f, 3.2f) * (1f + (Running ? 0.03f * r * Mathf.Sin(Time.time * (10f + 40f * r)) : 0f));
+            core.localScale = new Vector3(3.2f, 5.6f, 3.2f) * (1f + (Running ? 0.03f * r * Mathf.Sin(Time.time * (10f + 40f * r)) : 0f) + 0.04f * StepPop);
         }
+    }
+
+    // The meltdown blast: wrecks what's inside the ring, kills the engineer if inside, big ones crater the land.
+    public static class Blast
+    {
+        public static int Detonate(float radius)
+        {
+            int n = 0;
+            foreach (var b in Grid.all.ToArray())
+            {
+                if (b is EngineCore || b.wrecked) continue;
+                var c = b.Centre; c.y = 0;
+                if (c.magnitude - 0.5f < radius) { b.Wreck(); n++; }
+            }
+            var eng = Engineer.I;
+            if (eng && radius > Tune.BlastBase + 0.1f)
+            {
+                var p = eng.transform.position; p.y = 0;
+                if (p.magnitude < radius) eng.Die();
+            }
+            if (radius >= Tune.CraterRadius)
+            {
+                foreach (var d in Deposit.All) if (d.Centre.magnitude < radius) d.Crater(0.5f);
+                // The crater can blast open a new rich vein at its rim
+                float a = Random.Range(0, Mathf.PI * 2);
+                var o = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(a) * (radius + 3)), Mathf.RoundToInt(Mathf.Sin(a) * (radius + 3)));
+                bool free = true;
+                for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) if (!Grid.Free(o + new Vector2Int(x, y))) free = false;
+                if (free) Deposit.Make(o, 2.5f, 700, null);
+            }
+            IsoCamera.Kick(1.2f + radius * 0.06f);
+            for (int i = 0; i < 10 + (int)(radius * 2); i++)
+            {
+                var slag = Prim.Shape(PrimitiveType.Cube, "Slag", null, Vector3.one * Random.Range(0.3f, 0.6f), Vector3.up * 5f, new Color(0.15f, 0.13f, 0.12f), true);
+                slag.layer = Layers.Debris;
+                var rb = slag.AddComponent<Rigidbody>();
+                rb.linearVelocity = Random.insideUnitSphere * (6f + radius * 0.6f) + Vector3.up * 8f;
+                Object.Destroy(slag, 6f);
+            }
+            BlastFlash.Make(radius);
+            return n;
+        }
+    }
+
+    // Ground ring showing what's at stake while catalysts are socketed.
+    public class BlastRing : MonoBehaviour
+    {
+        readonly List<Transform> segs = new List<Transform>();
+        Material mat;
+        const int N = 64;
+
+        public static BlastRing Make()
+        {
+            var r = new GameObject("BlastRing").AddComponent<BlastRing>();
+            r.mat = Prim.Emissive(new Color(0.4f, 0.1f, 0.5f));
+            for (int i = 0; i < N; i++)
+            {
+                var s = Prim.Shape(PrimitiveType.Cube, "Seg", r.transform, Vector3.one, Vector3.zero, Color.white);
+                s.GetComponent<Renderer>().sharedMaterial = r.mat;
+                r.segs.Add(s.transform);
+            }
+            r.gameObject.SetActive(false);
+            return r;
+        }
+
+        public void Show(bool on, float radius, bool hot)
+        {
+            if (gameObject.activeSelf != on) gameObject.SetActive(on);
+            if (!on) return;
+            float len = 2 * Mathf.PI * radius / N;
+            for (int i = 0; i < N; i++)
+            {
+                float a = (i + 0.5f) / N * Mathf.PI * 2;
+                segs[i].localPosition = new Vector3(Mathf.Cos(a) * radius, 0.03f, Mathf.Sin(a) * radius);
+                segs[i].localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0);
+                segs[i].localScale = new Vector3(0.12f, 0.04f, len * 0.7f);
+            }
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * (hot ? 8f : 3f));
+            mat.SetColor("_EmissionColor", new Color(0.75f, 0.3f, 1f) * (hot ? 1.5f + pulse * 2f : 0.6f + pulse * 0.6f));
+        }
+    }
+
+    public class BlastFlash : MonoBehaviour
+    {
+        Light l; float t;
+        public static void Make(float radius)
+        {
+            var go = new GameObject("BlastFlash");
+            go.transform.position = Vector3.up * 6f;
+            var f = go.AddComponent<BlastFlash>();
+            f.l = go.AddComponent<Light>();
+            f.l.type = LightType.Point;
+            f.l.range = radius * 3f + 10f;
+            f.l.color = new Color(1f, 0.7f, 0.4f);
+            f.l.intensity = 80f;
+        }
+        void Update() { t += Time.deltaTime; l.intensity = 80f * Mathf.Exp(-t * 3f); if (t > 2f) Destroy(gameObject); }
     }
 
     public class Rise : MonoBehaviour
@@ -271,19 +381,19 @@ namespace GrandEngine
     // The black-box replay: what really happened, shown after the run.
     public class RunReport
     {
-        public struct Push { public float before, after; }
-        public float ceiling, startHeat, endOdds, fuel, fillBonus;
-        public readonly List<Push> pushes = new List<Push>();
+        public float ceiling, startHeat, fuel, fillBonus, variety, mult, catMult, streakMult, blast;
         public readonly List<float> heatTrace = new List<float>();
+        public readonly List<float> steps = new List<float>();
         public bool melted, redline;
-        public int vents, spills, finalPushes;
+        public int vents, catalysts, wrecked;
         public long payout, repair;
 
         public void Note(float h) { if (heatTrace.Count < 400) heatTrace.Add(h); }
 
-        public void Finish(bool melt, bool red, float odds, float fuel, float fill, int pushes, long pay, long rep)
+        public void Finish(bool melt, bool red, float fuel, float fill, float variety, float mult, float catMult, float streak, long pay, long rep, int wrecked)
         {
-            melted = melt; redline = red; endOdds = odds; this.fuel = fuel; fillBonus = fill; finalPushes = pushes; payout = pay; repair = rep;
+            melted = melt; redline = red; this.fuel = fuel; fillBonus = fill; this.variety = variety; this.mult = mult; this.catMult = catMult;
+            streakMult = streak; payout = pay; repair = rep; this.wrecked = wrecked;
         }
     }
 }

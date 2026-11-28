@@ -1,58 +1,96 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace GrandEngine
 {
-    // All graybox tuning in one place. Engine numbers follow sim v1 (reports/Balance sim v1.md).
+    // All graybox tuning in one place.
     public static class Tune
     {
-        // Engine burn (sim v1 locked)
-        public const float Mult = 2f;
-        public const float IncLo = 4f, IncHi = 30f, IncGrowth = 1.12f;
+        // Ramp overdrive: SPACE engages, it can't be paused; the multiplier pops on a timer,
+        // heat climbs at a per-run random rate with surges. Ship by sight and sound.
+        public static readonly float[] Steps = { 1f, 1.5f, 2f, 3f, 4f, 6f, 8f, 12f, 16f, 24f, 32f, 48f, 64f };
+        public const float StepTime = 1.1f;
+        public const float RampKLo = 2.0f, RampKHi = 4.0f, RampPow = 1.6f;
+        public const float SurgeGapLo = 1.2f, SurgeGapHi = 3.5f, SurgeLo = 3f, SurgeHi = 8f, SurgeTime = 0.35f;
+
         public const float CeilingMean = 100f, CeilingSd = 10f, CeilingPerTolerance = 12f;
         public const float HeatIdle = 5f, HeatPerOreBurning = 1f;
         public const int VentsPerRun = 2;
         public const float VentFuelCut = 0.4f, VentHeat = 18f;
-        public const float RepairShare = 0.5f;        // meltdown: base value paid, then repair of 0.5 x fuel
-        public const float RedlineOdds = 0.45f, RedlineMult = 1.3f;
-        public const float SpoolTime = 0.9f;
+        public const float RepairShare = 0.5f;
+        public const float RedlineWindow = 1.0f, RedlineMult = 1.3f;
 
-        // Capacity: too little fill gives a weak base, overflow spills and jolts heat
         public const float FillBonusMin = 0.4f, FillBonusMax = 1.2f;
-        public const float SpillHeatIdle = 3f, SpillHeatBurning = 6f;
+        public const float VarietyPerType = 0.2f;
 
-        // Hand work (slow on purpose: automation should feel like a jump)
+        // Stakes: one-use catalysts
+        public const int Sockets = 6;
+        public const float CatalystMult = 1.5f;
+        public const float BlastBase = 3.5f, BlastPerCatalyst = 3.5f, CraterRadius = 18f;
+        public const float RespawnTime = 4f;
+        public const float WreckRepairShare = 0.3f;
+
+        // Streak
+        public const float StreakWindow = 60f, StreakStep = 0.1f, StreakCap = 2f;
+
+        // Shifts
+        public const float ShiftLength = 360f;
+        public const float FirstQuota = 150f, QuotaGrowth = 2.4f, OvershootBonus = 0.25f;
+
+        // Hand work
         public const float MoveSpeed = 4.5f;
         public const float MineTime = 1.4f;
         public const float HandFeedInterval = 0.18f;
         public const float PickupInterval = 0.12f;
+        public const float Reach = 14f;
 
-        // Automation
-        public const float DrillInterval = 2.2f;
-        public const int DrillBuffer = 16;
-        public const float BeltSpeed = 2.2f;
-        public const float BeltSpacing = 1.4f; // seconds between belt items leaving a drill buffer
+        // Factory
+        public const float BeltSpeed = 2.2f;      // tiles per second
+        public const float DrillInterval = 2.0f;
+        public const float SmeltTime = 1.6f;
+        public const float ForgeTime = 4f;
+        public const int ForgeInput = 3;
     }
 
-    public enum Upg { Capacity, Carry, Pick, Tolerance, Drill, Belt }
+    public enum Upg { Capacity, Carry, Pick, Tolerance }
+    public enum BKind { Belt, Sorter, Smelter, Forge, Drill }
 
     public static class GameState
     {
         public static long Credits;
-        public static long LifetimeCredits;
         public static int Runs, Meltdowns, Redlines;
-        public static readonly int[] Level = new int[6];
-        public static int DrillKits, BeltKits;      // bought but not placed
+        public static readonly int[] Level = new int[4];
+        public static readonly int[] Stock = new int[5];   // buildings in hand, by BKind
+        public static readonly int[] Bought = new int[5];
+        public static int Catalysts;                       // carried by the engineer
+        public static int Streak;
+        public static float LastShipTime = -999f;
         public static float SessionStart;
+        public static int BonusCapacity, BonusCarry, BonusTolerance;
+        public static float StreakCapBonus;
 
-        public static int Capacity => 12 + 6 * Level[(int)Upg.Capacity];
-        public static int Carry => 6 + 4 * Level[(int)Upg.Carry];
+        public static void Reset()
+        {
+            Credits = 0; Runs = Meltdowns = Redlines = 0;
+            for (int i = 0; i < Level.Length; i++) Level[i] = 0;
+            for (int i = 0; i < Stock.Length; i++) { Stock[i] = 0; Bought[i] = 0; }
+            Catalysts = 0; Streak = 0; LastShipTime = -999f;
+            BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0;
+        }
+
+        public static int Capacity => 12 + 6 * Level[(int)Upg.Capacity] + BonusCapacity;
+        public static int Carry => 6 + 4 * Level[(int)Upg.Carry] + BonusCarry;
         public static float MineTime => Tune.MineTime * Mathf.Pow(0.8f, Level[(int)Upg.Pick]);
-        public static float CeilingMean => Tune.CeilingMean + Tune.CeilingPerTolerance * Level[(int)Upg.Tolerance];
-        public static int Tolerance => Level[(int)Upg.Tolerance];
+        public static int Tolerance => Level[(int)Upg.Tolerance] + BonusTolerance;
+        public static float CeilingMean => Tune.CeilingMean + Tune.CeilingPerTolerance * Tolerance + Omens.CeilingShift;
 
-        public static readonly string[] Names = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)", "Drill kit", "Belt kit (drill to engine)" };
+        public static float StreakMult => Streak <= 1 ? 1f : Mathf.Min(Tune.StreakCap + StreakCapBonus, 1f + Tune.StreakStep * (Streak - 1));
+        public static float StreakLeft => Mathf.Max(0, Tune.StreakWindow - (Time.time - LastShipTime));
 
-        public static long Cost(Upg u)
+        public static readonly string[] UpgNames = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)" };
+        public static readonly string[] BNames = { "Belt x10", "Sorter", "Smelter", "Forge", "Drill" };
+
+        public static long UpgCost(Upg u)
         {
             int l = Level[(int)u];
             switch (u)
@@ -61,42 +99,96 @@ namespace GrandEngine
                 case Upg.Carry: return (long)(60 * Mathf.Pow(1.5f, l));
                 case Upg.Pick: return l >= 4 ? -1 : (long)(60 * Mathf.Pow(1.6f, l));
                 case Upg.Tolerance: return (long)(250 * Mathf.Pow(1.9f, l));
-                case Upg.Drill: return (long)(900 * Mathf.Pow(1.6f, l));
-                case Upg.Belt: return Level[(int)Upg.Drill] == 0 ? -1 : (long)(1500 * Mathf.Pow(1.5f, l));
             }
             return -1;
         }
 
-        public static bool Buy(Upg u)
+        public static long BuildCost(BKind k)
         {
-            long c = Cost(u);
+            switch (k)
+            {
+                case BKind.Belt: return 40;          // per 10
+                case BKind.Sorter: return 150;
+                case BKind.Smelter: return 300;
+                case BKind.Forge: return 500;
+                case BKind.Drill: return (long)(400 * Mathf.Pow(1.25f, Bought[(int)BKind.Drill]));
+            }
+            return -1;
+        }
+
+        // Value of one placed unit, for repair costs
+        public static long UnitValue(BKind k) => k == BKind.Belt ? 4 : BuildCost(k);
+
+        public const long CatalystCost = 250;
+
+        public static bool BuyUpg(Upg u)
+        {
+            long c = UpgCost(u);
             if (c < 0 || Credits < c) return false;
-            Credits -= c;
-            Level[(int)u]++;
-            if (u == Upg.Drill) DrillKits++;
-            if (u == Upg.Belt) BeltKits++;
+            Credits -= c; Level[(int)u]++; return true;
+        }
+
+        public static bool BuyBuild(BKind k)
+        {
+            long c = BuildCost(k);
+            if (c < 0 || Credits < c) return false;
+            Credits -= c; Bought[(int)k]++;
+            Stock[(int)k] += k == BKind.Belt ? 10 : 1;
             return true;
         }
 
-        public static void Earn(long amount)
+        public static bool BuyCatalyst()
         {
-            Credits += amount;
-            if (amount > 0) LifetimeCredits += amount;
+            if (Credits < CatalystCost) return false;
+            Credits -= CatalystCost; Catalysts++; return true;
         }
     }
 
-    // Luck-rolled ore. Values are graybox; symbols and payline rules come later.
-    public enum OreType { Iron, Copper, Aurite }
+    // Luck-rolled ore and its processed forms.
+    public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut }
+    public enum Family { Iron, Copper, Aurite }
 
     public static class Ore
     {
-        public static int Value(OreType t) => t == OreType.Iron ? 1 : t == OreType.Copper ? 2 : 6;
-        public static Color Color(OreType t) => t == OreType.Iron ? new Color(0.55f, 0.57f, 0.6f) : t == OreType.Copper ? new Color(0.85f, 0.45f, 0.2f) : new Color(0.25f, 0.85f, 0.9f);
+        public static readonly OreType[] All = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut };
+
+        public static int Value(OreType t)
+        {
+            switch (t)
+            {
+                case OreType.Iron: return 1;
+                case OreType.Copper: return 2;
+                case OreType.Aurite: return 6;
+                case OreType.IronBar: return 3;
+                case OreType.CopperBar: return 5;
+                case OreType.AuriteCut: return 15;
+            }
+            return 1;
+        }
+
+        public static bool Processed(OreType t) => t >= OreType.IronBar;
+        public static Family FamilyOf(OreType t) => (Family)((int)t % 3);
+        public static OreType Process(OreType t) => Processed(t) ? t : (OreType)((int)t + 3);
+        public static string Name(OreType t) => t == OreType.IronBar ? "Iron bar" : t == OreType.CopperBar ? "Copper bar" : t == OreType.AuriteCut ? "Cut aurite" : t.ToString();
+
+        public static Color Color(OreType t)
+        {
+            switch (t)
+            {
+                case OreType.Iron: return new Color(0.55f, 0.57f, 0.6f);
+                case OreType.Copper: return new Color(0.85f, 0.45f, 0.2f);
+                case OreType.Aurite: return new Color(0.25f, 0.85f, 0.9f);
+                case OreType.IronBar: return new Color(0.82f, 0.84f, 0.88f);
+                case OreType.CopperBar: return new Color(1f, 0.6f, 0.3f);
+                case OreType.AuriteCut: return new Color(0.5f, 1f, 1f);
+            }
+            return UnityEngine.Color.white;
+        }
 
         public static OreType Roll(float richness)
         {
             float r = Random.value;
-            float aur = 0.05f * richness, cop = 0.25f * richness;
+            float aur = 0.05f * richness * Omens.AuriteMult, cop = 0.25f * richness * Omens.CopperMult;
             if (r < aur) return OreType.Aurite;
             if (r < aur + cop) return OreType.Copper;
             return OreType.Iron;

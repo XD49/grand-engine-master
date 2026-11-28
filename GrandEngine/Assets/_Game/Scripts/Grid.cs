@@ -1,0 +1,125 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    public static class Layers
+    {
+        public const int Player = 8, Debris = 9;
+        public static void Setup() => Physics.IgnoreLayerCollision(Player, Debris, true);
+    }
+
+    // 1 m tile grid. Tile (x, y) is centred on world (x, 0, y).
+    public static class Grid
+    {
+        public static readonly Dictionary<Vector2Int, Building> map = new Dictionary<Vector2Int, Building>();
+        public static readonly Dictionary<Vector2Int, Deposit> deposits = new Dictionary<Vector2Int, Deposit>();
+        public static readonly List<Building> all = new List<Building>();
+
+        // 0 = north (+z), 1 = east (+x), 2 = south, 3 = west
+        public static readonly Vector2Int[] Dirs = { new Vector2Int(0, 1), new Vector2Int(1, 0), new Vector2Int(0, -1), new Vector2Int(-1, 0) };
+
+        public static void Clear() { map.Clear(); deposits.Clear(); all.Clear(); }
+
+        public static Vector2Int ToTile(Vector3 w) => new Vector2Int(Mathf.RoundToInt(w.x), Mathf.RoundToInt(w.z));
+        public static Vector3 ToWorld(Vector2Int t) => new Vector3(t.x, 0, t.y);
+        public static Building At(Vector2Int t) => map.TryGetValue(t, out var b) ? b : null;
+        public static Deposit DepositAt(Vector2Int t) => deposits.TryGetValue(t, out var d) ? d : null;
+        public static bool Free(Vector2Int t) => !map.ContainsKey(t) && !deposits.ContainsKey(t);
+        public static Quaternion Rot(int dir) => Quaternion.Euler(0, 90 * dir, 0);
+
+        public static void Register(Building b)
+        {
+            foreach (var t in b.Tiles()) map[t] = b;
+            all.Add(b);
+        }
+
+        public static void Unregister(Building b)
+        {
+            foreach (var t in b.Tiles()) if (At(t) == b) map.Remove(t);
+            all.Remove(b);
+        }
+    }
+
+    // Anything on the grid that can hold, move or use ore.
+    public abstract class Building : MonoBehaviour
+    {
+        public BKind kind;
+        public Vector2Int origin;
+        public Vector2Int size = Vector2Int.one;
+        public int dir;
+        public bool wrecked;
+        Material[] saved;
+        Renderer[] rends;
+        static Material charred;
+
+        public Vector2Int Front => origin + Grid.Dirs[dir];
+        public Vector3 Centre => new Vector3(origin.x + (size.x - 1) * 0.5f, 0, origin.y + (size.y - 1) * 0.5f);
+
+        public IEnumerable<Vector2Int> Tiles()
+        {
+            for (int x = 0; x < size.x; x++)
+                for (int y = 0; y < size.y; y++)
+                    yield return origin + new Vector2Int(x, y);
+        }
+
+        public bool Contains(Vector2Int t) => t.x >= origin.x && t.y >= origin.y && t.x < origin.x + size.x && t.y < origin.y + size.y;
+
+        public virtual bool CanTake(OreType t, Vector2Int from) => false;
+        public virtual void Take(OreType t, Vector2Int from) { }
+        public virtual void Tick(float dt) { }
+        public virtual void Click() { }
+        public virtual void OnWreck() { }
+
+        // Try to hand an item to whatever sits on tile `to`, from our tile `from`.
+        protected static bool Push(OreType t, Vector2Int from, Vector2Int to)
+        {
+            var b = Grid.At(to);
+            if (b == null || b.wrecked || !b.CanTake(t, from)) return false;
+            b.Take(t, from);
+            return true;
+        }
+
+        // A blast wreck keeps the outline: squashed and charred, repaired by hand.
+        public void Wreck()
+        {
+            if (wrecked) return;
+            wrecked = true;
+            OnWreck();
+            rends = GetComponentsInChildren<Renderer>();
+            saved = new Material[rends.Length];
+            if (charred == null) charred = Prim.Mat(new Color(0.09f, 0.08f, 0.08f), 0.05f);
+            for (int i = 0; i < rends.Length; i++) { saved[i] = rends[i].sharedMaterial; rends[i].sharedMaterial = charred; }
+            transform.localScale = new Vector3(1f, 0.35f, 1f);
+            transform.rotation *= Quaternion.Euler(Random.Range(-6f, 6f), 0, Random.Range(-6f, 6f));
+        }
+
+        public void Repair()
+        {
+            if (!wrecked) return;
+            wrecked = false;
+            for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = saved[i];
+            transform.localScale = Vector3.one;
+            transform.rotation = Grid.Rot(dir);
+        }
+
+        public long RepairCost => (long)Mathf.Ceil(GameState.UnitValue(kind) * Tune.WreckRepairShare);
+
+        protected static GameObject ItemVis(OreType t, Transform parent)
+        {
+            var go = Prim.Shape(PrimitiveType.Cube, "Item", parent, Vector3.one * 0.3f, Vector3.zero, Ore.Color(t));
+            return go;
+        }
+    }
+
+    // Ticks the whole factory once per frame.
+    public class Factory : MonoBehaviour
+    {
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            var list = Grid.all;
+            for (int i = 0; i < list.Count; i++) if (!list[i].wrecked) list[i].Tick(dt);
+        }
+    }
+}
