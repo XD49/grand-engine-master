@@ -22,7 +22,11 @@ namespace GrandEngine
         public const float RepairShare = 0.5f;
         public const float RedlineMult = 1.3f;
 
-        public const float FillBonusMin = 0.4f, FillBonusMax = 1.2f;
+        public const float FillBonusMin = 0.4f, FillBonusMax = 1.2f; // unused since v5 (rule 1 replaced it)
+        // v5 rule 1: the burn eats fuel. One item every BurnEat seconds; push k costs 1 + k/2 items. Empty = flame-out (auto ship, no redline).
+        public const float BurnEat = 1.5f;
+        public static int PushCost(int pushes) => 1 + pushes / 2;
+        public const float GearTime = 2.5f, CircuitTime = 3.5f, LensTime = 5f;
         public const float VarietyPerType = 0.2f;
 
         // Stakes: one-use catalysts
@@ -57,15 +61,15 @@ namespace GrandEngine
     }
 
     public enum Upg { Capacity, Carry, Pick, Tolerance }
-    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill }
+    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill, Assembler }
 
     public static class GameState
     {
         public static long Credits;
         public static int Runs, Meltdowns, Redlines;
         public static readonly int[] Level = new int[4];
-        public static readonly int[] Stock = new int[6];   // buildings in hand, by BKind
-        public static readonly int[] Bought = new int[6];
+        public static readonly int[] Stock = new int[7];   // buildings in hand, by BKind
+        public static readonly int[] Bought = new int[7];
         public static int Catalysts;                       // carried by the engineer
         public static int Streak;
         public static float LastShipTime = -999f;
@@ -80,6 +84,7 @@ namespace GrandEngine
             for (int i = 0; i < Stock.Length; i++) { Stock[i] = 0; Bought[i] = 0; }
             Catalysts = 0; Streak = 0; LastShipTime = -999f;
             BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0;
+            delivered.Clear(); deliveredSum = 0; BestPerMinute = 0;
         }
 
         public static int Capacity => 12 + 6 * Level[(int)Upg.Capacity] + BonusCapacity;
@@ -91,8 +96,15 @@ namespace GrandEngine
         public static float StreakMult => Streak <= 1 ? 1f : Mathf.Min(Tune.StreakCap + StreakCapBonus, 1f + Tune.StreakStep * (Streak - 1));
         public static float StreakLeft => Mathf.Max(0, Tune.StreakWindow - (Time.time - LastShipTime));
 
+        // Factory score: fuel value delivered to the engine in the last 60 s.
+        static readonly Queue<(float t, int v)> delivered = new Queue<(float, int)>();
+        static int deliveredSum;
+        public static void Delivered(int v) { delivered.Enqueue((Time.time, v)); deliveredSum += v; }
+        public static int ValuePerMinute { get { while (delivered.Count > 0 && Time.time - delivered.Peek().t > 60f) deliveredSum -= delivered.Dequeue().v; return deliveredSum; } }
+        public static int BestPerMinute;
+
         public static readonly string[] UpgNames = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)" };
-        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill" };
+        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler" };
 
         public static long UpgCost(Upg u)
         {
@@ -115,6 +127,7 @@ namespace GrandEngine
                 case BKind.Splitter: return 120;
                 case BKind.Smelter: return 300;
                 case BKind.Forge: return 500;
+                case BKind.Assembler: return 400;
                 case BKind.Drill: return (long)(150 * Mathf.Pow(1.25f, Bought[(int)BKind.Drill]));
                 case BKind.BigDrill: return (long)(900 * Mathf.Pow(1.3f, Bought[(int)BKind.BigDrill]));
             }
@@ -150,12 +163,12 @@ namespace GrandEngine
     }
 
     // Luck-rolled ore and its processed forms.
-    public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut }
+    public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens }
     public enum Family { Iron, Copper, Aurite }
 
     public static class Ore
     {
-        public static readonly OreType[] All = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut };
+        public static readonly OreType[] All = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut, OreType.Gear, OreType.Circuit, OreType.Lens };
 
         public static int Value(OreType t)
         {
@@ -167,11 +180,15 @@ namespace GrandEngine
                 case OreType.IronBar: return 3;
                 case OreType.CopperBar: return 5;
                 case OreType.AuriteCut: return 15;
+                case OreType.Gear: return 10;
+                case OreType.Circuit: return 30;
+                case OreType.Lens: return 80;
             }
             return 1;
         }
 
         public static bool Processed(OreType t) => t >= OreType.IronBar;
+        public static bool Part(OreType t) => t >= OreType.Gear; // assembled goods
         public static Family FamilyOf(OreType t) => (Family)((int)t % 3);
         public static OreType Process(OreType t) => Processed(t) ? t : (OreType)((int)t + 3);
         public static string Name(OreType t) => t == OreType.IronBar ? "Iron bar" : t == OreType.CopperBar ? "Copper bar" : t == OreType.AuriteCut ? "Cut aurite" : t.ToString();
@@ -186,6 +203,9 @@ namespace GrandEngine
                 case OreType.IronBar: return new Color(0.82f, 0.84f, 0.88f);
                 case OreType.CopperBar: return new Color(1f, 0.6f, 0.3f);
                 case OreType.AuriteCut: return new Color(0.5f, 1f, 1f);
+                case OreType.Gear: return new Color(0.95f, 0.8f, 0.35f);
+                case OreType.Circuit: return new Color(0.3f, 0.95f, 0.4f);
+                case OreType.Lens: return new Color(0.85f, 0.55f, 1f);
             }
             return UnityEngine.Color.white;
         }

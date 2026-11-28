@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace GrandEngine
 {
-    // Factorio-style building. B toggles build mode; 1-6 picks belt / splitter / smelter / forge / drill / big drill.
+    // Factorio-style building. B toggles build mode; 1-7 picks belt / splitter / smelter / forge / drill / big drill / assembler.
     // R rotates (the cursor in build mode, the building under the mouse otherwise).
     // Left-drag lays belts (they turn to follow the drag); right-click picks a building up, with any ore in it.
     // Outside build mode, left-click a splitter to set its filter.
@@ -33,7 +33,7 @@ namespace GrandEngine
             return b;
         }
 
-        static readonly K[] Hot = { K.N1, K.N2, K.N3, K.N4, K.N5, K.N6 };
+        static readonly K[] Hot = { K.N1, K.N2, K.N3, K.N4, K.N5, K.N6, K.N7 };
 
         static int SizeOf(BKind k) => k == BKind.Drill ? 2 : k == BKind.BigDrill ? 3 : 1;
 
@@ -54,7 +54,7 @@ namespace GrandEngine
                 ghost.gameObject.SetActive(false);
                 if (hover != null && !overUi)
                 {
-                    if (In.LeftDown && hover is Splitter s) s.Click();
+                    if (In.LeftDown && (hover is Splitter || hover is Assembler)) hover.Click();
                     if (In.Down(K.Rotate)) hover.RotateInPlace();
                     if (In.RightHeld) Remove(tile);
                 }
@@ -130,6 +130,7 @@ namespace GrandEngine
                 case BKind.Splitter: Splitter.Make(origin, dir); break;
                 case BKind.Smelter: Smelter.Make(origin, dir); break;
                 case BKind.Forge: Forge.Make(origin, dir); break;
+                case BKind.Assembler: Assembler.Make(origin, dir); break;
                 case BKind.Drill:
                 case BKind.BigDrill: Drill.Place(dep); break;
             }

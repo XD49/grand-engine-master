@@ -14,7 +14,7 @@ namespace GrandEngine
         {
             get
             {
-                if (lit != null) return lit;
+                if (lit != null && lit.isSupported) return lit;
                 var keep = Resources.Load<Material>("GE_Lit_Emissive");
                 lit = keep != null ? keep.shader : Shader.Find("Universal Render Pipeline/Lit");
                 return lit;
@@ -23,7 +23,7 @@ namespace GrandEngine
 
         public static Material Mat(Color c, float smooth = 0.3f, float metal = 0f)
         {
-            if (cache.TryGetValue(c, out var m)) return m;
+            if (cache.TryGetValue(c, out var m) && m != null) return m; // entries die when Play mode ends without a domain reload
             m = new Material(Lit) { color = c };
             m.SetFloat("_Smoothness", smooth);
             m.SetFloat("_Metallic", metal);

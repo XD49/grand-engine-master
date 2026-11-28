@@ -344,7 +344,7 @@ namespace GrandEngine
             return f;
         }
 
-        public override bool CanTake(OreType ore, Vector2Int from) => Ore.Processed(ore) && fed < Tune.ForgeInput && stock < 3;
+        public override bool CanTake(OreType ore, Vector2Int from) => Ore.Processed(ore) && !Ore.Part(ore) && fed < Tune.ForgeInput && stock < 3;
         public override void Take(OreType ore, Vector2Int from) => fed++;
 
         public override void Tick(float dt)

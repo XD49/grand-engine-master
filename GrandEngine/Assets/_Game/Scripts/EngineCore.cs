@@ -21,8 +21,8 @@ namespace GrandEngine
         public int Sockets { get; private set; }
         public int Count => contents.Count;
         public float Fill => Count / (float)GameState.Capacity;
-        public float FillBonus => Mathf.Lerp(Tune.FillBonusMin, Tune.FillBonusMax, Mathf.Clamp01(Fill));
-        public int Distinct { get { int m = 0; foreach (var t in contents) m |= 1 << (int)t; int n = 0; while (m != 0) { n += m & 1; m >>= 1; } return n; } }
+        public float FillBonus => 1f; // v5: replaced by rule 1 (the burn eats fuel)
+        public int Distinct { get { int m = seen; foreach (var t in contents) m |= 1 << (int)t; int n = 0; while (m != 0) { n += m & 1; m >>= 1; } return n; } }
         public float Variety => 1f + Tune.VarietyPerType * Mathf.Max(0, Distinct - 1);
         public float Multiplier => Tune.PushMult(Pushes);
         public float CatalystMult => 1f + Tune.CatalystAdd * Sockets;
@@ -30,7 +30,11 @@ namespace GrandEngine
         public bool Running => State == EngineState.Burning || State == EngineState.Spooling;
         public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * Omens.BlastMult;
         public float Tell => Running ? Heat / ceiling : Heat / GameState.CeilingMean;
-        public float StepPop { get; private set; } // 1 right after a push lands, decays
+        public float StepPop { get; private set; }
+        public bool CanPush => State == EngineState.Burning && Count >= PushCostNow;
+        public int PushCostNow => Tune.PushCost(Pushes);
+        public float StarveIn => Count * Tune.BurnEat - eatT; // seconds until the chamber runs dry, with no more feed
+        int seen; float eatT;
 
         [System.NonSerialized] public RunReport Last;
         public System.Action<string, Color> Flash;
@@ -105,7 +109,7 @@ namespace GrandEngine
             return 3;
         }
 
-        public static bool SideAccepts(int side, OreType t) => side == 3 ? Ore.Processed(t) : (int)Ore.FamilyOf(t) == side;
+        public static bool SideAccepts(int side, OreType t) => side == 3 ? Ore.Processed(t) : !Ore.Part(t) && (int)Ore.FamilyOf(t) == side;
 
         public Vector3 Centre3 => Vector3.zero;
 
@@ -124,6 +128,8 @@ namespace GrandEngine
         {
             contents.Add(t);
             Fuel += Ore.Value(t);
+            seen |= 1 << (int)t;
+            GameState.Delivered(Ore.Value(t));
             if (Running) { Heat += Tune.HeatPerOreBurning; report?.Note(Heat); CheckMelt(); }
         }
 
@@ -155,6 +161,9 @@ namespace GrandEngine
         public void Push()
         {
             if (State != EngineState.Burning) return;
+            int cost = PushCostNow;
+            if (Count < cost) { Flash?.Invoke($"NEED {cost} FUEL TO PUSH", new Color(1f, 0.6f, 0.3f)); return; }
+            for (int i = 0; i < cost; i++) contents.RemoveAt(0); // burned: its value stays in the pay
             float g = Mathf.Pow(Tune.IncGrowth, Pushes) * Omens.RampMult;
             spoolFrom = Heat;
             spoolTo = Heat + Random.Range(Tune.IncLo * g, Tune.IncHi * g);
@@ -186,11 +195,14 @@ namespace GrandEngine
             return (hi - ceiling) / (hi - lo);
         }
 
-        public void Ship()
+        public void Ship() => Ship(false);
+
+        // flameOut: the chamber ran dry mid-burn. It ships at the current multiplier, but never as a redline.
+        void Ship(bool flameOut)
         {
             if (State != EngineState.Burning) return;
             float odds = NextMeltOdds();
-            bool redline = Pushes > 0 && odds >= Tune.RedlineOdds;
+            bool redline = !flameOut && Pushes > 0 && odds >= Tune.RedlineOdds;
             report.endOdds = odds;
             long p = Mathf.RoundToInt(Projected * (redline ? Tune.RedlineMult : 1f));
             // streak: ship again inside the window to build it
@@ -202,7 +214,7 @@ namespace GrandEngine
             report.Finish(false, redline, Fuel, FillBonus, Variety, Multiplier, CatalystMult, GameState.StreakMult, p, 0, 0);
             OnShip?.Invoke(p);
             EndRun();
-            Flash?.Invoke(redline ? $"REDLINE  +{p:N0}" : $"SHIPPED  +{p:N0}", redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
+            Flash?.Invoke(redline ? $"REDLINE  +{p:N0}" : flameOut ? $"FLAMED OUT  +{p:N0}" : $"SHIPPED  +{p:N0}", redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
             var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(1f, 1.5f, 1f), Vector3.up * 8f, new Color(0.91f, 0.87f, 0.78f));
             pod.AddComponent<Rise>();
         }
@@ -230,6 +242,7 @@ namespace GrandEngine
             report = null;
             contents.Clear();
             Fuel = 0;
+            seen = 0; eatT = 0;
             Pushes = 0;
             Heat = Tune.HeatIdle;
             Sockets = 0; // catalysts are used up by the burn
@@ -245,6 +258,14 @@ namespace GrandEngine
         {
             float dt = Time.deltaTime;
             StepPop = Mathf.MoveTowards(StepPop, 0, dt * 2.5f);
+            GameState.BestPerMinute = Mathf.Max(GameState.BestPerMinute, GameState.ValuePerMinute);
+            if (Running)
+            {
+                // Rule 1: the burn eats fuel
+                eatT += dt;
+                if (eatT >= Tune.BurnEat) { eatT = 0; if (contents.Count > 0) contents.RemoveAt(0); }
+                if (State == EngineState.Burning && contents.Count == 0) { Ship(true); return; }
+            }
             if (State == EngineState.Spooling)
             {
                 spoolT += dt / Tune.SpoolTime;
