@@ -1,0 +1,279 @@
+<title>Grand Engine Studio Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a control-room ledger. Header gauge strip, then a single column of decision cards, each a "work order" with a heat-coloured edge for priority. */
+:root {
+  --bg: #eef0f2;
+  --panel: #ffffff;
+  --ink: #1b2026;
+  --muted: #5b6672;
+  --line: #d4d9df;
+  --steel: #e3e7eb;
+  --heat: #c9461a;
+  --heat-soft: #fbe7dd;
+  --good: #2f7d4f;
+  --good-soft: #e2f2e8;
+  --wait: #a96b00;
+  --wait-soft: #fbf0d9;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171b; --panel: #1c2026; --ink: #e8ecf0; --muted: #98a3ae; --line: #2e343c; --steel: #252a31;
+    --heat: #ff7a45; --heat-soft: #3a2219; --good: #5fc48a; --good-soft: #17301f; --wait: #e8b04a; --wait-soft: #33290f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171b; --panel: #1c2026; --ink: #e8ecf0; --muted: #98a3ae; --line: #2e343c; --steel: #252a31;
+  --heat: #ff7a45; --heat-soft: #3a2219; --good: #5fc48a; --good-soft: #17301f; --wait: #e8b04a; --wait-soft: #33290f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+header { display: grid; gap: 14px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.lead { color: var(--muted); margin: 0; max-width: 62ch; }
+.lead a { color: var(--heat); }
+.gauges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.gauge { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; }
+.gauge b { font-family: var(--font-display); font-size: 28px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.gauge span { font-size: 12.5px; color: var(--muted); }
+.gauge.hot b { color: var(--heat); }
+nav { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+nav button { font: 600 14px var(--font-body); color: var(--muted); background: none; border: 0; padding: 10px 12px; border-bottom: 2px solid transparent; cursor: pointer; margin-bottom: -1px; }
+nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--heat); }
+nav button:focus-visible, button:focus-visible, textarea:focus-visible, label.opt:focus-within { outline: 2px solid var(--heat); outline-offset: 2px; }
+.list { display: grid; gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.card.high { border-left-color: var(--heat); }
+.meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.chip { font: 600 11.5px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--steel); color: var(--muted); }
+.chip.high { background: var(--heat-soft); color: var(--heat); }
+.chip.waiting { background: var(--wait-soft); color: var(--wait); }
+.chip.decided, .chip.done { background: var(--good-soft); color: var(--good); }
+.card h2 { font-family: var(--font-display); font-size: 19px; margin: 0; line-height: 1.25; text-wrap: balance; }
+.context { margin: 0; color: var(--muted); }
+.opts { display: grid; gap: 8px; }
+label.opt { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+label.opt:has(input:checked) { border-color: var(--heat); background: var(--heat-soft); }
+label.opt input { margin-top: 4px; accent-color: var(--heat); }
+.opt-title { font-weight: 600; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.rec { font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--heat); }
+.opt-detail { color: var(--muted); font-size: 14px; }
+.default { font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; }
+.default b { color: var(--ink); font-weight: 600; }
+textarea { width: 100%; min-height: 64px; resize: vertical; font: 14px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { font: 600 14px var(--font-body); border-radius: 8px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.btn.primary { background: var(--heat); border-color: var(--heat); color: #fff; }
+.btn:disabled { opacity: .5; cursor: default; }
+.answer { background: var(--good-soft); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; }
+.answer .label { font: 600 11.5px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--good); }
+.answer p { margin: 0; }
+.small { font-size: 12.5px; color: var(--muted); font-family: var(--font-mono); }
+.log { display: grid; gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.log-row { display: grid; grid-template-columns: 112px 1fr; gap: 14px; padding: 12px 16px; border-top: 1px solid var(--line); min-width: 0; }
+.log-row:first-child { border-top: 0; }
+.log-row time { font: 12.5px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.log-row p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.empty { background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; padding: 24px; color: var(--muted); text-align: center; }
+.status { font-size: 13px; color: var(--muted); }
+.status.warn { color: var(--wait); }
+@media (max-width: 520px) {
+  .gauges { grid-template-columns: 1fr 1fr; }
+  .gauges .gauge:last-child { grid-column: span 2; }
+  .log-row { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .2s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Dopamine Factory · Grand Engine</div>
+    <h1>Studio Board</h1>
+    <p class="lead">Decisions waiting for the creative director, and what the studio did since your last visit. Pick an option and approve; Claude picks up your answer at the start of its next session. Full plan: <a href="https://claude.ai/artifact/8Lz8aavZsrToMciMYgwEni" target="_blank" rel="noopener">Grand Engine game plan</a>.</p>
+    <div class="gauges">
+      <div class="gauge hot"><b id="g-wait">–</b><span>Waiting for you</span></div>
+      <div class="gauge"><b id="g-decided">–</b><span>Decided, not yet applied</span></div>
+      <div class="gauge"><b id="g-done">–</b><span>Applied by Claude</span></div>
+    </div>
+  </header>
+
+  <nav role="tablist" aria-label="Board views">
+    <button role="tab" id="tab-waiting" aria-selected="true" data-view="waiting">Needs you</button>
+    <button role="tab" id="tab-decided" aria-selected="false" data-view="decided">Decided</button>
+    <button role="tab" id="tab-log" aria-selected="false" data-view="log">Studio log</button>
+  </nav>
+
+  <p class="status" id="status">Loading the board…</p>
+  <section id="view" class="list" aria-live="polite">
+    <div class="empty">Decision cards appear here when Claude needs a call from you.</div>
+  </section>
+</div>
+
+<script>
+(function () {
+  let db = null, canWrite = false, decisions = [], updates = [], view = 'waiting', loaded = { d: false, u: false };
+  const drafts = {}; // per-card unsaved choice + note
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+  try { const v = localStorage.getItem('board-view'); if (v === 'waiting' || v === 'decided' || v === 'log') view = v; } catch (e) {}
+
+  document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
+    view = b.dataset.view;
+    try { localStorage.setItem('board-view', view); } catch (e) {}
+    render();
+  }));
+
+  function fmt(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function setStatus(msg, warn) { const s = $('status'); s.textContent = msg; s.className = 'status' + (warn ? ' warn' : ''); s.hidden = !msg; }
+
+  function counts() {
+    $('g-wait').textContent = decisions.filter((d) => d.status === 'waiting').length;
+    $('g-decided').textContent = decisions.filter((d) => d.status === 'decided').length;
+    $('g-done').textContent = decisions.filter((d) => d.status === 'done').length;
+  }
+
+  function decisionCard(d) {
+    const card = el('article', 'card' + (d.priority === 'high' ? ' high' : ''));
+    const meta = el('div', 'meta');
+    if (d.area) meta.append(el('span', 'chip', d.area));
+    if (d.priority === 'high') meta.append(el('span', 'chip high', 'High priority'));
+    const st = d.status === 'waiting' ? 'Waiting for you' : d.status === 'decided' ? 'Decided' : 'Applied';
+    meta.append(el('span', 'chip ' + d.status, st));
+    card.append(meta, el('h2', null, d.title || 'Untitled decision'));
+    if (d.context) card.append(el('p', 'context', d.context));
+
+    const options = Array.isArray(d.options) ? d.options : [];
+    if (d.status === 'waiting') {
+      const draft = drafts[d.id] || (drafts[d.id] = { choice: typeof d.recommended === 'number' ? d.recommended : 0, note: '' });
+      const opts = el('div', 'opts');
+      options.forEach((o, i) => {
+        const lab = el('label', 'opt');
+        const inp = document.createElement('input');
+        inp.type = 'radio'; inp.name = 'opt-' + d.id; inp.id = 'opt-' + d.id + '-' + i; inp.checked = draft.choice === i; inp.disabled = !canWrite;
+        inp.addEventListener('change', () => { draft.choice = i; });
+        const body = el('div');
+        const t = el('div', 'opt-title'); t.append(el('span', null, o.label || 'Option ' + (i + 1)));
+        if (d.recommended === i) t.append(el('span', 'rec', 'Claude recommends'));
+        body.append(t);
+        if (o.detail) body.append(el('div', 'opt-detail', o.detail));
+        lab.append(inp, body); opts.append(lab);
+      });
+      card.append(opts);
+      const ta = document.createElement('textarea');
+      ta.id = 'note-' + d.id; ta.placeholder = 'Optional note for Claude (what to change, why)'; ta.value = draft.note; ta.disabled = !canWrite;
+      ta.setAttribute('aria-label', 'Note for Claude');
+      ta.addEventListener('input', () => { draft.note = ta.value; });
+      card.append(ta);
+      const actions = el('div', 'actions');
+      const btn = el('button', 'btn primary', 'Approve choice'); btn.type = 'button'; btn.disabled = !canWrite;
+      btn.addEventListener('click', () => decide(d, draft, btn));
+      actions.append(btn);
+      if (!canWrite) actions.append(el('span', 'small', 'View only: the owner approves decisions.'));
+      card.append(actions);
+      if (d.ifNoAnswer) { const df = el('div', 'default'); df.append(el('b', null, 'If no answer: '), document.createTextNode(d.ifNoAnswer)); card.append(df); }
+    } else {
+      const ans = el('div', 'answer');
+      ans.append(el('span', 'label', d.status === 'done' ? 'Chosen and applied' : 'Your choice'));
+      const chosen = options[d.choice];
+      ans.append(el('p', null, chosen ? chosen.label : 'Option ' + ((d.choice ?? 0) + 1)));
+      if (d.note) ans.append(el('p', 'opt-detail', 'Note: ' + d.note));
+      if (d.appliedNote) ans.append(el('p', 'opt-detail', 'Claude: ' + d.appliedNote));
+      card.append(ans);
+      const foot = el('div', 'actions');
+      if (d.answeredAt) foot.append(el('span', 'small', 'Answered ' + fmt(d.answeredAt)));
+      if (d.status === 'decided' && canWrite) {
+        const re = el('button', 'btn', 'Reopen'); re.type = 'button';
+        re.addEventListener('click', () => reopen(d, re));
+        foot.append(re);
+      }
+      card.append(foot);
+    }
+    return card;
+  }
+
+  async function decide(d, draft, btn) {
+    if (!db) return;
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      await db.doc('decisions/' + d.id).update({ status: 'decided', choice: draft.choice, note: draft.note.trim(), answeredAt: new Date().toISOString() });
+      delete drafts[d.id];
+      setStatus('Saved. Claude will pick this up next session.');
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Approve choice';
+      setStatus(e && e.code === 'invalid_argument' ? 'You can view this board but not approve decisions.' : 'Could not save. Check your connection and try again.', true);
+    }
+  }
+
+  async function reopen(d, btn) {
+    btn.disabled = true;
+    try { await db.doc('decisions/' + d.id).update({ status: 'waiting', answeredAt: null }); }
+    catch (e) { btn.disabled = false; setStatus('Could not reopen. Try again.', true); }
+  }
+
+  function render() {
+    document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+    counts();
+    const box = $('view'); box.replaceChildren();
+    if (view === 'log') {
+      if (!updates.length) { box.append(el('div', 'empty', 'Nothing logged yet. Claude adds a line here after each work session.')); return; }
+      const log = el('div', 'log');
+      updates.forEach((u) => { const r = el('div', 'log-row'); r.append(el('time', null, fmt(u.at)), el('p', null, u.text || '')); log.append(r); });
+      box.append(log); return;
+    }
+    const list = view === 'waiting'
+      ? decisions.filter((d) => d.status === 'waiting')
+      : decisions.filter((d) => d.status !== 'waiting');
+    if (!list.length) {
+      box.append(el('div', 'empty', view === 'waiting' ? 'Nothing needs you right now.' : 'No decisions made yet.'));
+      return;
+    }
+    list.forEach((d) => box.append(decisionCard(d)));
+  }
+
+  function sortDecisions(arr) {
+    const pr = (d) => (d.priority === 'high' ? 0 : 1);
+    return arr.sort((a, b) => pr(a) - pr(b) || (a.order ?? 99) - (b.order ?? 99) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+  }
+
+  render();
+
+  (async function start() {
+    const [dbNs, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!dbNs) { setStatus('The board could not connect. Sign in to claude.ai to see decisions.', true); return; }
+    db = dbNs;
+    if (user) {
+      const cw = await user.canEdit();
+      canWrite = cw === null ? true : !!cw;
+    } else { canWrite = true; }
+
+    const timer = setTimeout(() => { if (!loaded.d) setStatus('Still connecting. The board may be out of date.', true); }, 10000);
+
+    db.collection('decisions').onSnapshot((snap) => {
+      decisions = sortDecisions(snap.docs.map((s) => Object.assign({ id: s.id }, s.data())));
+      if (!snap.metadata.fromCache) { loaded.d = true; clearTimeout(timer); setStatus(''); }
+      render();
+    }, () => { clearTimeout(timer); setStatus('The board stopped updating. Reload the page to reconnect.', true); });
+
+    db.collection('updates').orderBy('at', 'desc').limit(100).onSnapshot((snap) => {
+      updates = snap.docs.map((s) => s.data());
+      loaded.u = true;
+      if (view === 'log') render(); else counts();
+    }, () => {});
+  })();
+})();
+</script>
