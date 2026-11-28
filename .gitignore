@@ -46,3 +46,7 @@ tools/balance-sim/out/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Blender backups
+*.blend1
+*.blend2
