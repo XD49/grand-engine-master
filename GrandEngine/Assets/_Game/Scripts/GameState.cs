@@ -6,19 +6,20 @@ namespace GrandEngine
     // All graybox tuning in one place.
     public static class Tune
     {
-        // Ramp overdrive: SPACE engages, it can't be paused; the multiplier pops on a timer,
-        // heat climbs at a per-run random rate with surges. Ship by sight and sound.
-        public static readonly float[] Steps = { 1f, 1.5f, 2f, 3f, 4f, 6f, 8f, 12f, 16f, 24f, 32f, 48f, 64f };
-        public const float StepTime = 1.1f;
-        public const float RampKLo = 2.0f, RampKHi = 4.0f, RampPow = 1.6f;
-        public const float SurgeGapLo = 1.2f, SurgeGapHi = 3.5f, SurgeLo = 3f, SurgeHi = 8f, SurgeTime = 0.35f;
+        // Overdrive pushes (sim v1, back after playtest 2): each push doubles the payout and jumps the heat
+        // by a random amount that grows every push. Tap SPACE to push, hold SPACE to ship.
+        public const float Mult = 2f;
+        public const float IncLo = 4f, IncHi = 30f, IncGrowth = 1.12f;
+        public const float SpoolTime = 0.9f;
+        public const float RedlineOdds = 0.45f;
+        public const float ShipHold = 0.4f;
 
         public const float CeilingMean = 100f, CeilingSd = 10f, CeilingPerTolerance = 12f;
         public const float HeatIdle = 5f, HeatPerOreBurning = 1f;
         public const int VentsPerRun = 2;
         public const float VentFuelCut = 0.4f, VentHeat = 18f;
         public const float RepairShare = 0.5f;
-        public const float RedlineWindow = 1.0f, RedlineMult = 1.3f;
+        public const float RedlineMult = 1.3f;
 
         public const float FillBonusMin = 0.4f, FillBonusMax = 1.2f;
         public const float VarietyPerType = 0.2f;
@@ -46,22 +47,23 @@ namespace GrandEngine
 
         // Factory
         public const float BeltSpeed = 2.2f;      // tiles per second
-        public const float DrillInterval = 2.0f;
+        public const float DrillInterval = 2.0f;   // seconds per ore at vein rate 1
+        public const float BigDrillMult = 3f;
         public const float SmeltTime = 1.6f;
         public const float ForgeTime = 4f;
         public const int ForgeInput = 3;
     }
 
     public enum Upg { Capacity, Carry, Pick, Tolerance }
-    public enum BKind { Belt, Sorter, Smelter, Forge, Drill }
+    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill }
 
     public static class GameState
     {
         public static long Credits;
         public static int Runs, Meltdowns, Redlines;
         public static readonly int[] Level = new int[4];
-        public static readonly int[] Stock = new int[5];   // buildings in hand, by BKind
-        public static readonly int[] Bought = new int[5];
+        public static readonly int[] Stock = new int[6];   // buildings in hand, by BKind
+        public static readonly int[] Bought = new int[6];
         public static int Catalysts;                       // carried by the engineer
         public static int Streak;
         public static float LastShipTime = -999f;
@@ -88,7 +90,7 @@ namespace GrandEngine
         public static float StreakLeft => Mathf.Max(0, Tune.StreakWindow - (Time.time - LastShipTime));
 
         public static readonly string[] UpgNames = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)" };
-        public static readonly string[] BNames = { "Belt x10", "Sorter", "Smelter", "Forge", "Drill" };
+        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill" };
 
         public static long UpgCost(Upg u)
         {
@@ -108,10 +110,11 @@ namespace GrandEngine
             switch (k)
             {
                 case BKind.Belt: return 40;          // per 10
-                case BKind.Sorter: return 150;
+                case BKind.Splitter: return 120;
                 case BKind.Smelter: return 300;
                 case BKind.Forge: return 500;
-                case BKind.Drill: return (long)(400 * Mathf.Pow(1.25f, Bought[(int)BKind.Drill]));
+                case BKind.Drill: return (long)(150 * Mathf.Pow(1.25f, Bought[(int)BKind.Drill]));
+                case BKind.BigDrill: return (long)(900 * Mathf.Pow(1.3f, Bought[(int)BKind.BigDrill]));
             }
             return -1;
         }

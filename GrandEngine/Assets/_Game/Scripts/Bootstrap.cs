@@ -53,16 +53,19 @@ namespace GrandEngine
             new GameObject("Factory").AddComponent<Factory>();
             EngineCore.Make();
 
-            // Starter veins: close, small, they run dry. Big veins: far out, worth the expansion.
-            for (int i = 0; i < 5; i++)
+            // Starter veins: close, small and slow (2x2, small drill). Big veins: far out, fast (3x3, big drill).
+            // Veins never run dry; later quotas simply outgrow the starter veins.
+            OreType[] starter = { OreType.Iron, OreType.Copper, OreType.Iron, OreType.Copper, OreType.Aurite };
+            for (int i = 0; i < starter.Length; i++)
             {
                 float a = i * 137.5f * Mathf.Deg2Rad + 0.4f;
-                PlaceVein(a, Random.Range(10f, 15f), Mathf.Lerp(0.6f, 1.3f, i / 4f), Random.Range(30, 61), world);
+                float rate = starter[i] == OreType.Aurite ? 0.3f : starter[i] == OreType.Copper ? 0.5f : 0.6f;
+                PlaceVein(a, Random.Range(9f, 14f), 2, starter[i], rate, world);
             }
             for (int i = 0; i < 6; i++)
             {
                 float a = i * 60f * Mathf.Deg2Rad + Random.Range(-0.3f, 0.3f);
-                PlaceVein(a, Random.Range(30f, 45f), Random.Range(1.6f, 2.6f), Random.Range(300, 901), world);
+                PlaceVein(a, Random.Range(28f, 42f), 3, (OreType)(i % 3), Random.Range(0.9f, 1.3f), world);
             }
 
             // Ancient craters at the map's edge: the old civilisation's stakes, written on the land
@@ -84,7 +87,8 @@ namespace GrandEngine
 
             Engineer.MakePod();
             var eng = Engineer.Make(new Vector3(0, 0, -6f));
-            GameState.Stock[(int)BKind.Belt] = Mathf.Max(GameState.Stock[(int)BKind.Belt], 20); // a first handful of belts to learn with
+            GameState.Stock[(int)BKind.Belt] = 30;  // a first handful of belts
+            GameState.Stock[(int)BKind.Drill] = 1;  // and one starter drill, like Factorio
             Shift.Make();
             Builder.Make();
             var cam = IsoCamera.Make(eng.transform);
@@ -92,15 +96,15 @@ namespace GrandEngine
             new GameObject("HUD").AddComponent<Hud>();
         }
 
-        static void PlaceVein(float angle, float radius, float rich, int amount, Transform parent)
+        static void PlaceVein(float angle, float radius, int size, OreType type, float rate, Transform parent)
         {
             for (int tries = 0; tries < 8; tries++, angle += 0.35f)
             {
                 var o = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(angle) * radius), Mathf.RoundToInt(Mathf.Sin(angle) * radius));
                 bool free = true;
-                for (int x = -1; x < 3; x++) for (int y = -1; y < 3; y++) if (!Grid.Free(o + new Vector2Int(x, y))) free = false;
+                for (int x = -1; x <= size; x++) for (int y = -1; y <= size; y++) if (!Grid.Free(o + new Vector2Int(x, y))) free = false;
                 if (!free) continue;
-                Deposit.Make(o, rich, amount, parent);
+                Deposit.Make(o, size, type, rate, parent);
                 return;
             }
         }

@@ -15,6 +15,8 @@ namespace GrandEngine
         Transform body, backpack;
         float actT, mineProgress, vy;
         public float deadT;
+        bool holding;
+        public float ShipHold { get; private set; }
         public bool Dead => deadT > 0;
         public string Hint { get; private set; } = "";
         public float MineProgress => mineProgress;
@@ -90,9 +92,29 @@ namespace GrandEngine
         {
             var eng = EngineCore.I;
             if (!eng) return;
-            if (In.Down(K.Ignite) && eng.InReach(transform.position)) eng.Ignite();
-            if (In.Down(K.Overdrive)) eng.Engage();
-            if (In.Down(K.Ship)) eng.Ship();
+            bool near = eng.InReach(transform.position);
+            if (In.Down(K.Ignite) && near) eng.Ignite();
+            // SPACE: ignite at the engine; while burning, tap to push, hold to ship.
+            if (In.Down(K.Overdrive))
+            {
+                if (eng.State == EngineState.Report) eng.CloseReport();
+                else if (eng.State == EngineState.Idle) { if (near) eng.Ignite(); }
+                else if (eng.Running) { holding = true; ShipHold = 0; }
+            }
+            if (holding)
+            {
+                if (!eng.Running) { holding = false; ShipHold = 0; }
+                else if (In.Held(K.Overdrive))
+                {
+                    ShipHold += Time.deltaTime / Tune.ShipHold;
+                    if (ShipHold >= 1f && eng.State == EngineState.Burning) { eng.Ship(); holding = false; ShipHold = 0; }
+                }
+                else
+                {
+                    if (ShipHold < 1f) eng.Push();
+                    holding = false; ShipHold = 0;
+                }
+            }
             if (In.Down(K.Vent)) eng.Vent();
             if (In.Down(K.Catalyst) && eng.InReach(transform.position) && GameState.Catalysts > 0 && eng.CanSocket) { GameState.Catalysts--; eng.InsertCatalyst(); }
         }
@@ -144,19 +166,19 @@ namespace GrandEngine
             bool atEngine = eng && eng.InReach(p);
             var wreck = NearestWreck(p, 2.2f);
             var forge = NearestOf<Forge>(p, 1.8f, f => f.Catalysts > 0);
-            var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.item != null && b.stalled > 0.8f);
+            var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.items.Count > 0 && b.stalled > 0.8f);
             var drill = Full ? null : NearestOf<Drill>(p, 2.2f, d => d.buffer.Count > 0);
             var dep = Deposit.Nearest(p, 2.2f);
-            if (dep && (dep.drill != null || dep.Empty)) dep = null;
+            if (dep && dep.drill != null) dep = null;
 
             if (wreck) Hint = GameState.Credits >= wreck.RepairCost ? $"Hold E: repair wreck ({wreck.RepairCost})" : $"Need {wreck.RepairCost} to repair";
             else if (atEngine && carry.Count > 0) Hint = eng.Count >= GameState.Capacity ? "Engine is full" : eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: feed the engine";
-            else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a catalyst ({GameState.Catalysts})" + (eng.CanIgnite ? "   F: ignite" : "");
-            else if (atEngine && eng.CanIgnite) Hint = "F: ignite the engine";
+            else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a catalyst ({GameState.Catalysts})" + (eng.CanIgnite ? "   SPACE: ignite" : "");
+            else if (atEngine && eng.CanIgnite) Hint = "SPACE: ignite the engine";
             else if (forge) Hint = $"Hold E: collect catalysts ({forge.Catalysts})";
             else if (jam) Hint = "Hold E: take ore off the jammed belt";
             else if (drill) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
-            else if (dep) Hint = Full ? "Stack full: carry it to the engine" : $"Hold E: mine ore ({dep.amount} left)";
+            else if (dep) Hint = Full ? "Stack full: carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type)}   (B {(dep.Big ? "6 big drill" : "5 drill")} here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)";
             else if (Full) Hint = "Stack full: carry it to the engine";
             else Hint = "";
 
@@ -180,7 +202,7 @@ namespace GrandEngine
             }
             if (jam)
             {
-                if (actT >= Tune.PickupInterval) { actT = 0; Add(jam.TakeOff()); }
+                if (actT >= Tune.PickupInterval) { actT = 0; Add(jam.TakeFront()); }
                 return;
             }
             if (drill)
@@ -195,7 +217,7 @@ namespace GrandEngine
                 if (mineProgress >= 1f)
                 {
                     mineProgress = 0;
-                    if (dep.Mine(out var t)) { Add(t); IsoCamera.Kick(0.08f); }
+                    Add(dep.type); IsoCamera.Kick(0.08f);
                 }
             }
         }

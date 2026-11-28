@@ -28,10 +28,10 @@ namespace GrandEngine
             new Omen { name = "Calm", text = "No omen this shift.", apply = () => { } },
             new Omen { name = "Cold Heart", text = "The ceiling runs low: -15 heat.", apply = () => CeilingShift = -15 },
             new Omen { name = "Warm Heart", text = "The relic is patient: ceiling +10.", apply = () => CeilingShift = 10 },
-            new Omen { name = "Copper Drought", text = "Copper veins run thin (x0.3).", apply = () => CopperMult = 0.3f },
-            new Omen { name = "Aurite Surge", text = "Aurite glints everywhere (x3).", apply = () => AuriteMult = 3f },
+            new Omen { name = "Copper Drought", text = "Copper drills run at 30%.", apply = () => CopperMult = 0.3f },
+            new Omen { name = "Aurite Surge", text = "Aurite drills run three times as fast.", apply = () => AuriteMult = 3f },
             new Omen { name = "Sluggish Belts", text = "Belts crawl at 60% speed.", apply = () => BeltMult = 0.6f },
-            new Omen { name = "Restless Core", text = "Heat climbs 25% faster, pays 20% more.", apply = () => { RampMult = 1.25f; PayMult = 1.2f; } },
+            new Omen { name = "Restless Core", text = "Heat jumps 25% bigger, pays 20% more.", apply = () => { RampMult = 1.25f; PayMult = 1.2f; } },
             new Omen { name = "Blood Moon", text = "Offer: payouts x2, but every blast x2.", offer = true, apply = () => { PayMult = 2f; BlastMult = 2f; } },
             new Omen { name = "Pact of Ash", text = "Offer: take 3 catalysts now, quota +30%.", offer = true, apply = () => { GameState.Catalysts += 3; Shift.I.quota = (long)(Shift.I.quota * 1.3f); } },
         };

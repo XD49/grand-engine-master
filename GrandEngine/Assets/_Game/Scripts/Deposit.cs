@@ -3,73 +3,54 @@ using UnityEngine;
 
 namespace GrandEngine
 {
-    // A 2x2 ore deposit with a finite amount. Starter veins are small and run dry; big veins are far out.
+    // An ore vein: one ore type, infinite, with a rate. Small 2x2 starter veins are slow;
+    // big 3x3 veins far out are fast and take the big drill. Expansion is about rate, not running dry.
     public class Deposit : MonoBehaviour
     {
         public static readonly List<Deposit> All = new List<Deposit>();
         public Vector2Int origin;
-        public float richness = 1f;
-        public int amount, startAmount;
+        public int size = 2;
+        public OreType type;
+        public float rate = 1f; // drill speed multiplier from the vein itself
         public Drill drill;
-        Transform bits;
 
-        public Vector3 Centre => new Vector3(origin.x + 0.5f, 0, origin.y + 0.5f);
-        public bool Empty => amount <= 0;
+        public Vector3 Centre => new Vector3(origin.x + (size - 1) * 0.5f, 0, origin.y + (size - 1) * 0.5f);
+        public bool Big => size >= 3;
+        public float OmenRate => type == OreType.Copper ? Omens.CopperMult : type == OreType.Aurite ? Omens.AuriteMult : 1f;
+        public float PerMinute(float drillMult) => 60f / Tune.DrillInterval * rate * drillMult * OmenRate;
 
-        public static Deposit Make(Vector2Int origin, float richness, int amount, Transform parent)
+        public static Deposit Make(Vector2Int origin, int size, OreType type, float rate, Transform parent)
         {
-            var root = new GameObject("OreDeposit");
+            var root = new GameObject($"Vein_{type}_{size}x{size}");
             root.transform.SetParent(parent, false);
             var d = root.AddComponent<Deposit>();
-            d.origin = origin;
-            d.richness = richness;
-            d.amount = d.startAmount = amount;
+            d.origin = origin; d.size = size; d.type = type; d.rate = rate;
             root.transform.position = d.Centre;
-            float big = Mathf.Clamp01(amount / 600f);
-            Prim.Box("Base", root.transform, new Vector3(2f, 0.6f, 2f), Vector3.zero, new Color(0.32f, 0.27f, 0.23f));
-            d.bits = new GameObject("Bits").transform;
-            d.bits.SetParent(root.transform, false);
-            int n = 3 + Mathf.RoundToInt(richness * 2 + big * 6);
+            Prim.Box("Base", root.transform, new Vector3(size - 0.05f, 0.5f, size - 0.05f), Vector3.zero, new Color(0.32f, 0.27f, 0.23f));
+            int n = size * size * 2 + 2;
             for (int i = 0; i < n; i++)
             {
-                var t = Ore.Roll(richness * 1.5f);
-                var p = new Vector3(Random.Range(-0.75f, 0.75f), 0.6f, Random.Range(-0.75f, 0.75f));
-                var b = Prim.Box("Bit", d.bits, Vector3.one * Random.Range(0.18f, 0.3f + 0.15f * big), p, Ore.Color(t), false);
+                float h = size * 0.42f;
+                var p = new Vector3(Random.Range(-h, h), 0.5f, Random.Range(-h, h));
+                var b = Prim.Box("Bit", root.transform, Vector3.one * Random.Range(0.2f, 0.32f + 0.06f * size), p, Ore.Color(type), false);
                 b.transform.localRotation = Random.rotation;
             }
-            for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) Grid.deposits[origin + new Vector2Int(x, y)] = d;
+            for (int x = 0; x < size; x++) for (int y = 0; y < size; y++) Grid.deposits[origin + new Vector2Int(x, y)] = d;
             All.Add(d);
             return d;
         }
 
         void OnDestroy() => All.Remove(this);
 
-        // Take one ore out; false if the vein is dry.
-        public bool Mine(out OreType t)
-        {
-            t = OreType.Iron;
-            if (amount <= 0) return false;
-            amount--;
-            t = Ore.Roll(richness);
-            bits.localScale = new Vector3(1f, Mathf.Lerp(0.2f, 1f, amount / (float)startAmount), 1f);
-            if (amount <= 0) bits.gameObject.SetActive(false);
-            return true;
-        }
-
-        public void Crater(float keep)
-        {
-            amount = Mathf.RoundToInt(amount * keep);
-            if (amount <= 0) bits.gameObject.SetActive(false);
-        }
-
         public static Deposit Nearest(Vector3 p, float range)
         {
             Deposit best = null;
-            float bd = range * range;
+            float bd = float.MaxValue;
             foreach (var d in All)
             {
                 var v = d.Centre - p; v.y = 0;
-                if (v.sqrMagnitude < bd) { bd = v.sqrMagnitude; best = d; }
+                float r = range + (d.size - 2) * 0.5f;
+                if (v.sqrMagnitude < r * r && v.sqrMagnitude < bd) { bd = v.sqrMagnitude; best = d; }
             }
             return best;
         }
@@ -77,121 +58,213 @@ namespace GrandEngine
 
     // ----- Factory buildings -----
 
-    // One item per tile. If the next tile can't take it, the belt stops (no spills).
+    // Factorio-style belt: items queue along the tile with a fixed gap and compress when blocked.
+    // A belt fed only from one side (nothing behind it) is a corner: items follow the curve.
     public class BeltTile : Building
     {
-        [System.NonSerialized] public OreType? item;
-        protected float prog;
-        protected GameObject vis;
+        public const float Gap = 0.34f;
+        public class Item { public OreType t; public float pos; public GameObject vis; public int fromSide; }
+        public readonly List<Item> items = new List<Item>(); // index 0 = furthest along
         public float stalled;
+        Transform corner;
 
-        public static T Make<T>(BKind k, Vector2Int t, int dir, Color top) where T : BeltTile
+        public static BeltTile Make(Vector2Int t, int dir)
         {
-            var root = new GameObject(k.ToString());
+            var root = new GameObject("Belt");
             root.transform.position = Grid.ToWorld(t);
             root.transform.rotation = Grid.Rot(dir);
-            var b = root.AddComponent<T>();
-            b.kind = k; b.origin = t; b.dir = dir;
+            var b = root.AddComponent<BeltTile>();
+            b.kind = BKind.Belt; b.origin = t; b.dir = dir;
             Prim.Box("Track", root.transform, new Vector3(0.92f, 0.12f, 1f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false);
+            var top = new Color(1f, 0.85f, 0.3f);
             var c1 = Prim.Box("Chev", root.transform, new Vector3(0.06f, 0.03f, 0.45f), new Vector3(-0.15f, 0.12f, 0.1f), top, false);
             c1.transform.localRotation = Quaternion.Euler(0, 45, 0);
             var c2 = Prim.Box("Chev", root.transform, new Vector3(0.06f, 0.03f, 0.45f), new Vector3(0.15f, 0.12f, 0.1f), top, false);
             c2.transform.localRotation = Quaternion.Euler(0, -45, 0);
+            b.corner = Prim.Box("Corner", root.transform, new Vector3(0.5f, 0.13f, 0.4f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false).transform;
+            b.corner.gameObject.SetActive(false);
             Grid.Register(b);
             return b;
         }
 
-        public override bool CanTake(OreType t, Vector2Int from) => item == null && from != Front;
+        Vector2Int Back => origin - Grid.Dirs[dir];
+
+        static bool FeedsInto(Vector2Int from, Vector2Int to)
+        {
+            var b = Grid.At(from);
+            if (b == null || b is EngineCore) return false;
+            return b.OutputsTo(to);
+        }
+
+        // -1: straight belt. 1 or 3: a corner fed from the right (1) or left (3) side.
+        public int CornerSide
+        {
+            get
+            {
+                if (FeedsInto(Back, origin)) return -1;
+                bool r = FeedsInto(origin + Grid.Dirs[(dir + 1) % 4], origin);
+                bool l = FeedsInto(origin + Grid.Dirs[(dir + 3) % 4], origin);
+                if (r ^ l) return r ? 1 : 3;
+                return -1;
+            }
+        }
+
+        public override bool OutputsTo(Vector2Int t) => t == Front;
+
+        public override bool CanTake(OreType t, Vector2Int from)
+        {
+            if (from == Front) return false;
+            float entry = EntryFor(from);
+            foreach (var it in items) if (Mathf.Abs(it.pos - entry) < Gap) return false;
+            return true;
+        }
+
+        float EntryFor(Vector2Int from)
+        {
+            if (from == Back) return 0f;
+            int side = from == origin + Grid.Dirs[(dir + 1) % 4] ? 1 : 3;
+            return CornerSide == side ? 0f : 0.5f; // corners take the whole curve, side-loads land mid-tile
+        }
 
         public override void Take(OreType t, Vector2Int from)
         {
-            item = t;
-            prog = from == origin - Grid.Dirs[dir] ? 0f : 0.5f; // side-loading lands mid-tile
-            vis = ItemVis(t, null);
-            Place();
+            float entry = EntryFor(from);
+            int side = from == Back ? 0 : (from == origin + Grid.Dirs[(dir + 1) % 4] ? 1 : 3);
+            var it = new Item { t = t, pos = entry, vis = ItemVis(t, null), fromSide = entry == 0f ? side : 0 };
+            int i = 0;
+            while (i < items.Count && items[i].pos > entry) i++;
+            items.Insert(i, it);
+            Place(it);
         }
 
         public override void Tick(float dt)
         {
-            if (item == null) { stalled = 0; return; }
-            prog += Tune.BeltSpeed * Omens.BeltMult * dt;
-            if (prog >= 1f)
+            float step = Tune.BeltSpeed * Omens.BeltMult * dt;
+            bool blocked = false;
+            for (int i = 0; i < items.Count; i++)
             {
-                prog = 1f;
-                if (Handoff()) { Clear(); return; }
-                stalled += dt;
+                var it = items[i];
+                float max = i == 0 ? 1f : items[i - 1].pos - Gap;
+                it.pos = Mathf.Min(it.pos + step, Mathf.Max(max, it.pos));
+                if (i == 0 && it.pos >= 1f)
+                {
+                    if (Push(it.t, origin, Front)) { Destroy(it.vis); items.RemoveAt(0); i--; continue; }
+                    blocked = true;
+                }
+                Place(it);
             }
-            Place();
+            stalled = blocked ? stalled + dt : 0;
+            int cs = CornerSide;
+            corner.gameObject.SetActive(cs > 0);
+            if (cs > 0) corner.localPosition = new Vector3(cs == 1 ? 0.3f : -0.3f, 0, 0);
         }
 
-        protected virtual bool Handoff() => Push(item.Value, origin, Front);
-
-        void Place()
+        void Place(Item it)
         {
-            if (vis == null) return;
-            var d = Grid.Dirs[dir];
-            vis.transform.position = Grid.ToWorld(origin) + new Vector3(d.x, 0, d.y) * (prog - 0.5f) + Vector3.up * 0.28f;
+            var f = Grid.Dirs[dir];
+            var fw = new Vector3(f.x, 0, f.y);
+            Vector3 p;
+            if (it.fromSide != 0 && it.pos < 0.5f)
+            {
+                var s = Grid.Dirs[(dir + it.fromSide) % 4];
+                var sw = new Vector3(s.x, 0, s.y);
+                p = Vector3.Lerp(sw * 0.5f, Vector3.zero, it.pos * 2f);
+            }
+            else p = fw * (it.pos - 0.5f);
+            it.vis.transform.position = Grid.ToWorld(origin) + p + Vector3.up * 0.28f;
         }
 
-        public OreType TakeOff()
+        public OreType TakeFront()
         {
-            var t = item.Value;
-            Clear();
-            return t;
+            var it = items[0];
+            items.RemoveAt(0);
+            Destroy(it.vis);
+            return it.t;
         }
 
-        protected void Clear()
+        public override List<OreType> Drain()
         {
-            item = null;
-            prog = 0;
-            stalled = 0;
-            if (vis) Destroy(vis);
+            var l = new List<OreType>();
+            foreach (var it in items) { l.Add(it.t); if (it.vis) Destroy(it.vis); }
+            items.Clear();
+            return l;
         }
 
-        public override void OnWreck() { if (item != null) Clear(); }
-        void OnDestroy() { if (vis) Destroy(vis); }
+        public override void OnWreck() => Drain();
+        void OnDestroy() { foreach (var it in items) if (it.vis) Destroy(it.vis); }
     }
 
-    // Filter: matching items go straight on, everything else turns right. Click to change the filter.
-    public class Sorter : BeltTile
+    // Factorio-style splitter, 2 tiles wide. Items from either input alternate between the two outputs.
+    // Set a filter (click): that ore goes out the left side, everything else out the right.
+    public class Splitter : Building
     {
-        public int filter; // index into Ore.All, or 6 = any processed
+        readonly Queue<OreType> buf = new Queue<OreType>();
+        public int filter = -1; // -1 none, else index into Ore.All
+        int next;
         Renderer flag;
 
-        public static Sorter MakeSorter(Vector2Int t, int dir)
+        Vector2Int Right => Grid.Dirs[(dir + 1) % 4];
+        Vector2Int LeftOut => origin + Grid.Dirs[dir];
+        Vector2Int RightOut => origin + Right + Grid.Dirs[dir];
+
+        public static Splitter Make(Vector2Int t, int dir)
         {
-            var s = Make<Sorter>(BKind.Sorter, t, dir, new Color(0.9f, 0.9f, 0.9f));
-            var post = Prim.Box("Post", s.transform, new Vector3(0.2f, 0.7f, 0.2f), new Vector3(0.38f, 0, -0.38f), new Color(0.3f, 0.3f, 0.33f), false);
-            s.flag = Prim.Box("Flag", s.transform, new Vector3(0.36f, 0.26f, 0.06f), new Vector3(0.38f, 0.7f, -0.38f), Color.white, false).GetComponent<Renderer>();
-            Prim.Box("RightArrow", s.transform, new Vector3(0.35f, 0.04f, 0.08f), new Vector3(0.3f, 0.12f, 0f), new Color(1f, 0.85f, 0.3f), false);
+            var root = new GameObject("Splitter");
+            var s = root.AddComponent<Splitter>();
+            s.kind = BKind.Splitter; s.origin = t; s.dir = dir;
+            var r = Grid.Dirs[(dir + 1) % 4];
+            s.foot = new[] { t, t + r };
+            root.transform.position = Grid.ToWorld(t) + new Vector3(r.x, 0, r.y) * 0.5f;
+            root.transform.rotation = Grid.Rot(dir);
+            Prim.Box("Track", root.transform, new Vector3(1.9f, 0.12f, 1f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false);
+            Prim.Box("Body", root.transform, new Vector3(1.9f, 0.5f, 0.35f), Vector3.zero, new Color(0.45f, 0.4f, 0.3f));
+            s.flag = Prim.Box("Filter", root.transform, new Vector3(0.36f, 0.2f, 0.36f), new Vector3(-0.5f, 0.5f, 0), Color.white, false).GetComponent<Renderer>();
             s.Refresh();
+            Grid.Register(s);
             return s;
         }
 
-        public bool Matches(OreType t) => filter == 6 ? Ore.Processed(t) : Ore.All[filter] == t;
-        public string FilterName => filter == 6 ? "Any processed" : Ore.Name(Ore.All[filter]);
+        public string FilterName => filter < 0 ? "no filter (alternates)" : Ore.Name(Ore.All[filter]) + " left, rest right";
+        public override bool OutputsTo(Vector2Int t) => t == LeftOut || t == RightOut;
 
-        public override bool CanTake(OreType t, Vector2Int from) => item == null && from == origin - Grid.Dirs[dir];
-
-        protected override bool Handoff()
+        public override bool CanTake(OreType t, Vector2Int from)
         {
-            var t = item.Value;
-            if (Matches(t)) return Push(t, origin, Front);
-            return Push(t, origin, origin + Grid.Dirs[(dir + 1) % 4]);
+            var back = -Grid.Dirs[dir];
+            return buf.Count < 2 && (from == origin + back || from == origin + Right + back);
         }
 
-        public override void Click() { filter = (filter + 1) % 7; Refresh(); }
+        public override void Take(OreType t, Vector2Int from) => buf.Enqueue(t);
+
+        public override void Tick(float dt)
+        {
+            if (buf.Count == 0) return;
+            var t = buf.Peek();
+            bool ok;
+            if (filter >= 0)
+                ok = Ore.All[filter] == t ? Push(t, origin, LeftOut) : Push(t, origin + Right, RightOut);
+            else
+            {
+                ok = next == 0 ? Push(t, origin, LeftOut) || Push(t, origin + Right, RightOut)
+                               : Push(t, origin + Right, RightOut) || Push(t, origin, LeftOut);
+                if (ok) next ^= 1;
+            }
+            if (ok) buf.Dequeue();
+        }
+
+        public override void Click() { filter = filter >= Ore.All.Length - 1 ? -1 : filter + 1; Refresh(); }
 
         void Refresh()
         {
-            if (flag) flag.sharedMaterial = Prim.Mat(filter == 6 ? new Color(1f, 0.85f, 0.3f) : Ore.Color(Ore.All[filter]));
+            if (flag) flag.sharedMaterial = Prim.Mat(filter < 0 ? new Color(0.5f, 0.5f, 0.5f) : Ore.Color(Ore.All[filter]));
         }
+
+        public override List<OreType> Drain() { var l = new List<OreType>(buf); buf.Clear(); return l; }
+        public override void OnWreck() => buf.Clear();
     }
 
     // Base for machines that take items in and work on them.
     public abstract class Machine : Building
     {
-        protected Renderer glow;
         protected Material glowMat;
 
         protected void Body(string name, Color c, float h)
@@ -226,6 +299,7 @@ namespace GrandEngine
             return s;
         }
 
+        public override bool OutputsTo(Vector2Int to) => to == Front;
         public override bool CanTake(OreType ore, Vector2Int from) => !Ore.Processed(ore) && from != Front && input.Count < 2;
         public override void Take(OreType ore, Vector2Int from) => input.Enqueue(ore);
 
@@ -240,6 +314,14 @@ namespace GrandEngine
             }
             Glow(working, new Color(1f, 0.4f, 0.08f));
         }
+
+        public override List<OreType> Drain()
+        {
+            var l = new List<OreType>(input); input.Clear();
+            if (output != null) { l.Add(output.Value); output = null; }
+            return l;
+        }
+        public override void OnWreck() { input.Clear(); output = null; }
     }
 
     // Processed ore in, one-use catalysts out. The engineer collects them by hand.
@@ -289,7 +371,8 @@ namespace GrandEngine
         public override void OnWreck() { stock = 0; fed = 0; Show(); }
     }
 
-    // 2x2 drill on a deposit. Pushes ore onto any neighbouring belt or machine; holds a few if blocked.
+    // Drill covering a whole vein. Pushes ore onto any neighbouring belt or machine; holds a few if blocked.
+    // The small drill fits 2x2 starter veins; the big drill fits 3x3 veins and mines three times as fast.
     public class Drill : Building
     {
         public Deposit deposit;
@@ -298,51 +381,55 @@ namespace GrandEngine
         int rr;
         Transform head;
 
-        public bool Dry => deposit.Empty && buffer.Count == 0;
+        public float Mult => kind == BKind.BigDrill ? Tune.BigDrillMult : 1f;
+        public float Interval => Tune.DrillInterval / (deposit.rate * Mult * deposit.OmenRate);
 
         public static Drill Place(Deposit d)
         {
-            var root = new GameObject("Drill");
-            root.transform.position = d.Centre + Vector3.up * 0.6f;
+            var root = new GameObject(d.Big ? "BigDrill" : "Drill");
+            root.transform.position = d.Centre + Vector3.up * 0.5f;
             var dr = root.AddComponent<Drill>();
-            dr.kind = BKind.Drill; dr.origin = d.origin; dr.size = new Vector2Int(2, 2); dr.deposit = d;
+            dr.kind = d.Big ? BKind.BigDrill : BKind.Drill; dr.origin = d.origin; dr.size = new Vector2Int(d.size, d.size); dr.deposit = d;
             d.drill = dr;
-            Prim.Box("Frame", root.transform, new Vector3(1.8f, 0.4f, 1.8f), Vector3.zero, new Color(0.38f, 0.4f, 0.44f));
-            Prim.Box("Tower", root.transform, new Vector3(0.9f, 1.3f, 0.9f), new Vector3(0, 0.4f, 0), new Color(0.45f, 0.47f, 0.5f));
-            dr.head = Prim.Shape(PrimitiveType.Cylinder, "Head", root.transform, new Vector3(0.6f, 0.15f, 0.6f), new Vector3(0, 1.85f, 0), new Color(1f, 0.42f, 0.1f)).transform;
+            float s = d.size;
+            Prim.Box("Frame", root.transform, new Vector3(s - 0.2f, 0.4f, s - 0.2f), Vector3.zero, new Color(0.38f, 0.4f, 0.44f));
+            Prim.Box("Tower", root.transform, new Vector3(s * 0.45f, 0.7f * s, s * 0.45f), new Vector3(0, 0.4f, 0), new Color(0.45f, 0.47f, 0.5f));
+            dr.head = Prim.Shape(PrimitiveType.Cylinder, "Head", root.transform, new Vector3(s * 0.3f, 0.15f, s * 0.3f), new Vector3(0, 0.4f + 0.7f * s + 0.15f, 0), Ore.Color(d.type)).transform;
             Grid.Register(dr);
             return dr;
         }
 
         public override void Tick(float dt)
         {
-            if (buffer.Count < 6 && !deposit.Empty)
+            if (buffer.Count < 6)
             {
-                head.Rotate(0, 360f * dt, 0);
+                head.Rotate(0, 360f * dt * Mult, 0);
                 t += dt;
-                if (t >= Tune.DrillInterval && deposit.Mine(out var ore)) { t = 0; buffer.Enqueue(ore); }
+                if (t >= Interval) { t = 0; buffer.Enqueue(deposit.type); }
             }
             if (buffer.Count > 0) Output();
         }
 
-        // Round-robin over the 8 tiles around the 2x2 footprint.
+        // Round-robin over the tiles around the footprint.
         void Output()
         {
-            for (int k = 0; k < 8; k++)
+            int n = size.x, total = 4 * n;
+            for (int k = 0; k < total; k++)
             {
-                int i = (rr + k) % 8;
-                Vector2Int inside, outside;
-                switch (i / 2)
+                int i = (rr + k) % total, side = i / n, j = i % n;
+                Vector2Int inside, step;
+                switch (side)
                 {
-                    case 0: inside = origin + new Vector2Int(i % 2, 1); outside = inside + Vector2Int.up; break;
-                    case 1: inside = origin + new Vector2Int(1, i % 2); outside = inside + Vector2Int.right; break;
-                    case 2: inside = origin + new Vector2Int(i % 2, 0); outside = inside + Vector2Int.down; break;
-                    default: inside = origin + new Vector2Int(0, i % 2); outside = inside + Vector2Int.left; break;
+                    case 0: inside = origin + new Vector2Int(j, n - 1); step = Vector2Int.up; break;
+                    case 1: inside = origin + new Vector2Int(n - 1, j); step = Vector2Int.right; break;
+                    case 2: inside = origin + new Vector2Int(j, 0); step = Vector2Int.down; break;
+                    default: inside = origin + new Vector2Int(0, j); step = Vector2Int.left; break;
                 }
-                if (Push(buffer.Peek(), inside, outside)) { buffer.Dequeue(); rr = i + 1; return; }
+                if (Push(buffer.Peek(), inside, inside + step)) { buffer.Dequeue(); rr = i + 1; return; }
             }
         }
 
+        public override List<OreType> Drain() { var l = new List<OreType>(buffer); buffer.Clear(); return l; }
         public override void OnWreck() => buffer.Clear();
     }
 }

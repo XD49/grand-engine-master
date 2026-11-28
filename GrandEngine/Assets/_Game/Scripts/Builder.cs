@@ -2,9 +2,10 @@ using UnityEngine;
 
 namespace GrandEngine
 {
-    // B toggles build mode. 1-5 picks belt / sorter / smelter / forge / drill, Q rotates.
-    // Left-drag lays belts by hand (direction follows the drag); right-click picks a building back up.
-    // Outside build mode, left-click a sorter to change its filter.
+    // Factorio-style building. B toggles build mode; 1-6 picks belt / splitter / smelter / forge / drill / big drill.
+    // R rotates (the cursor in build mode, the building under the mouse otherwise).
+    // Left-drag lays belts (they turn to follow the drag); right-click picks a building up, with any ore in it.
+    // Outside build mode, left-click a splitter to set its filter.
     public class Builder : MonoBehaviour
     {
         public static Builder I;
@@ -12,7 +13,7 @@ namespace GrandEngine
         public BKind sel = BKind.Belt;
         public int dir;
         public string Status = "";
-        Transform ghost, arrow;
+        Transform ghost, arrow, box;
         Material okMat, badMat;
         Vector2Int? last;
         BeltTile lastBelt;
@@ -26,14 +27,15 @@ namespace GrandEngine
             b.badMat = Prim.Emissive(new Color(0.6f, 0.2f, 0.2f));
             b.badMat.SetColor("_EmissionColor", new Color(1f, 0.25f, 0.2f) * 0.8f);
             b.ghost = new GameObject("Ghost").transform;
-            var box = Prim.Box("GhostBox", b.ghost, new Vector3(0.95f, 0.3f, 0.95f), new Vector3(0, 0, 0), Color.white, false);
-            box.name = "GhostBox";
+            b.box = Prim.Box("GhostBox", b.ghost, new Vector3(0.95f, 0.3f, 0.95f), Vector3.zero, Color.white, false).transform;
             b.arrow = Prim.Box("GhostArrow", b.ghost, new Vector3(0.25f, 0.35f, 0.25f), new Vector3(0, 0, 0.4f), Color.white, false).transform;
             b.ghost.gameObject.SetActive(false);
             return b;
         }
 
-        static readonly K[] Hot = { K.N1, K.N2, K.N3, K.N4, K.N5 };
+        static readonly K[] Hot = { K.N1, K.N2, K.N3, K.N4, K.N5, K.N6 };
+
+        static int SizeOf(BKind k) => k == BKind.Drill ? 2 : k == BKind.BigDrill ? 3 : 1;
 
         void Update()
         {
@@ -41,23 +43,30 @@ namespace GrandEngine
             if (Shift.I && Shift.I.Modal) { ghost.gameObject.SetActive(false); return; }
             if (In.Down(K.Build)) { on = !on; last = null; }
             for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i])) { sel = (BKind)i; on = true; }
-            if (In.Down(K.Rotate)) dir = (dir + 1) % 4;
 
             bool overUi = Hud.OverUI(In.Mouse);
             bool hasGround = In.MouseGround(out var mp);
             var tile = Grid.ToTile(mp);
+            var hover = hasGround ? Grid.At(tile) : null;
 
             if (!on)
             {
                 ghost.gameObject.SetActive(false);
-                if (hasGround && !overUi && In.LeftDown && Grid.At(tile) is Sorter s) s.Click();
+                if (hover != null && !overUi)
+                {
+                    if (In.LeftDown && hover is Splitter s) s.Click();
+                    if (In.Down(K.Rotate)) hover.RotateInPlace();
+                    if (In.RightHeld) Remove(tile);
+                }
                 return;
             }
+            if (In.Down(K.Rotate)) dir = (dir + 1) % 4;
             if (!hasGround || overUi || eng == null || eng.Dead) { ghost.gameObject.SetActive(false); return; }
 
-            // Drills snap onto a deposit's 2x2
+            // Drills snap onto a whole vein
             var dep = Grid.DepositAt(tile);
-            var origin = sel == BKind.Drill && dep ? dep.origin : tile;
+            bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
+            var origin = drill && dep ? dep.origin : tile;
             string why = Check(sel, origin, dep, eng.transform.position);
             Status = why ?? "";
             ShowGhost(origin, why == null);
@@ -79,7 +88,7 @@ namespace GrandEngine
                             var step = Mathf.Abs(d.x) >= Mathf.Abs(d.y) ? new Vector2Int((int)Mathf.Sign(d.x), 0) : new Vector2Int(0, (int)Mathf.Sign(d.y));
                             int nd = System.Array.IndexOf(Grid.Dirs, step);
                             dir = nd;
-                            if (lastBelt && lastBelt.origin == last.Value && lastBelt.kind == BKind.Belt) Turn(lastBelt, nd);
+                            if (lastBelt && lastBelt.origin == last.Value) { lastBelt.dir = nd; lastBelt.transform.rotation = Grid.Rot(nd); }
                             last = last.Value + step;
                             TryPlace(last.Value, eng.transform.position);
                         }
@@ -90,50 +99,55 @@ namespace GrandEngine
             else { last = null; lastBelt = null; }
         }
 
-        static void Turn(BeltTile b, int d)
-        {
-            b.dir = d;
-            b.transform.rotation = Grid.Rot(d);
-        }
-
         string Check(BKind k, Vector2Int origin, Deposit dep, Vector3 from)
         {
             if (GameState.Stock[(int)k] <= 0) return $"No {GameState.BNames[(int)k].Replace(" x10", "")} in stock: buy in the shop (TAB)";
             var c = Grid.ToWorld(origin) - from; c.y = 0;
             if (c.magnitude > Tune.Reach) return "Too far: walk closer";
-            if (k == BKind.Drill)
+            if (k == BKind.Drill || k == BKind.BigDrill)
             {
-                if (dep == null) return "Drills go on an ore deposit";
-                if (dep.drill != null) return "Deposit already has a drill";
-                if (dep.Empty) return "This vein is dry";
+                if (dep == null) return "Drills go on an ore vein";
+                if (dep.drill != null) return "This vein already has a drill";
+                if (k == BKind.Drill && dep.Big) return "Big vein: needs the big drill (6)";
+                if (k == BKind.BigDrill && !dep.Big) return "Small vein: use the drill (5)";
                 return null;
             }
-            return Grid.Free(origin) ? null : "Tile is taken";
+            if (!Grid.Free(origin)) return "Tile is taken";
+            if (k == BKind.Splitter && !Grid.Free(origin + Grid.Dirs[(dir + 1) % 4])) return "Splitter needs 2 free tiles";
+            return null;
         }
 
         void TryPlace(Vector2Int t, Vector3 from)
         {
             var dep = Grid.DepositAt(t);
-            var origin = sel == BKind.Drill && dep ? dep.origin : t;
+            bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
+            var origin = drill && dep ? dep.origin : t;
             if (Check(sel, origin, dep, from) != null) return;
             GameState.Stock[(int)sel]--;
             switch (sel)
             {
-                case BKind.Belt: lastBelt = BeltTile.Make<BeltTile>(BKind.Belt, origin, dir, new Color(1f, 0.85f, 0.3f)); break;
-                case BKind.Sorter: Sorter.MakeSorter(origin, dir); break;
+                case BKind.Belt: lastBelt = BeltTile.Make(origin, dir); break;
+                case BKind.Splitter: Splitter.Make(origin, dir); break;
                 case BKind.Smelter: Smelter.Make(origin, dir); break;
                 case BKind.Forge: Forge.Make(origin, dir); break;
-                case BKind.Drill: Drill.Place(dep); break;
+                case BKind.Drill:
+                case BKind.BigDrill: Drill.Place(dep); break;
             }
         }
 
+        // Pick a building back up. Whatever ore it held goes into your carry stack (Factorio-style).
         void Remove(Vector2Int t)
         {
             var b = Grid.At(t);
-            if (b == null || b is EngineCore) return;
-            var c = b.Centre - Engineer.I.transform.position; c.y = 0;
+            var en = Engineer.I;
+            if (b == null || b is EngineCore || en == null) return;
+            var c = b.Centre - en.transform.position; c.y = 0;
             if (c.magnitude > Tune.Reach) return;
-            if (!b.wrecked) GameState.Stock[(int)b.kind]++; // wrecks are scrap
+            if (!b.wrecked)
+            {
+                GameState.Stock[(int)b.kind]++; // wrecks are scrap
+                foreach (var o in b.Drain()) en.Add(o);
+            }
             if (b is Drill d) d.deposit.drill = null;
             Grid.Unregister(b);
             Destroy(b.gameObject);
@@ -142,12 +156,20 @@ namespace GrandEngine
         void ShowGhost(Vector2Int origin, bool ok)
         {
             ghost.gameObject.SetActive(true);
-            var size = sel == BKind.Drill ? 2 : 1;
-            ghost.position = Grid.ToWorld(origin) + new Vector3((size - 1) * 0.5f, 0.02f, (size - 1) * 0.5f);
+            int size = SizeOf(sel);
+            var off = new Vector3((size - 1) * 0.5f, 0.02f, (size - 1) * 0.5f);
+            var scale = new Vector3(size, 1, size);
+            if (sel == BKind.Splitter)
+            {
+                var r = Grid.Dirs[(dir + 1) % 4];
+                off = new Vector3(r.x, 0, r.y) * 0.5f + Vector3.up * 0.02f;
+                scale = new Vector3(2, 1, 1);
+            }
+            ghost.position = Grid.ToWorld(origin) + off;
             ghost.rotation = Grid.Rot(dir);
-            ghost.localScale = new Vector3(size, 1, size);
-            arrow.gameObject.SetActive(sel != BKind.Drill);
-            foreach (var r in ghost.GetComponentsInChildren<Renderer>()) r.sharedMaterial = ok ? okMat : badMat;
+            ghost.localScale = scale;
+            arrow.gameObject.SetActive(SizeOf(sel) == 1);
+            foreach (var rnd in ghost.GetComponentsInChildren<Renderer>()) rnd.sharedMaterial = ok ? okMat : badMat;
         }
     }
 }

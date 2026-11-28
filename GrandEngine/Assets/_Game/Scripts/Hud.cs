@@ -101,15 +101,16 @@ namespace GrandEngine
                 float pop = 1f + 0.5f * e.StepPop;
                 var st = new GUIStyle(huge) { fontSize = Mathf.RoundToInt(84 * s * pop) };
                 st.normal.textColor = Color.Lerp(new Color(1f, 0.75f, 0.3f), Color.white, e.StepPop);
-                string m = e.State == EngineState.Overdrive ? $"x{e.Multiplier:0.#}" : "BURNING";
+                string m = e.State == EngineState.Spooling ? "PUSHING..." : e.Pushes == 0 ? "BURNING  x1" : $"x{e.Multiplier:0}";
                 GUI.Label(new Rect(0, 70 * s, W, 110 * s), m, st);
-                GUI.Label(new Rect(0, 170 * s, W, 34 * s), $"pays {e.Projected:N0}    vents {e.VentsLeft}", new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter });
+                GUI.Label(new Rect(0, 170 * s, W, 34 * s), $"pays {e.Projected:N0}    pushes {e.Pushes}    vents {e.VentsLeft}", new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter });
+                if (en.ShipHold > 0) Bar(new Rect(W / 2 - 120 * s, 210 * s, 240 * s, 12 * s), en.ShipHold, new Color(0.4f, 1f, 0.5f));
             }
 
             // ---- Bottom: hotbar, hint, controls
-            float hb = 5 * 150 * s;
+            float hb = 6 * 150 * s;
             var bot = Panel(new Rect(W / 2 - hb / 2, H - 196 * s, hb, 64 * s));
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 6; i++)
             {
                 var k = (BKind)i;
                 var r = new Rect(bot.x + i * 150 * s + 4 * s, bot.y + 4 * s, 142 * s, 56 * s);
@@ -122,16 +123,16 @@ namespace GrandEngine
             if (en.MineProgress > 0) Bar(new Rect(W / 2 - 100 * s, H - 124 * s, 200 * s, 10 * s), en.MineProgress, new Color(1f, 0.6f, 0.2f));
             GUI.Label(new Rect(0, H - 110 * s, W, 34 * s), en.Hint, new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter });
             string ctrl = e.Running
-                ? (e.State == EngineState.Burning ? "SPACE engage overdrive (no pause once on)    R ship now    V vent" : "R SHIP    V vent (-40% fuel, cools)    listen to the engine")
-                : b.on ? "Left-drag lay / place    Right-click pick up    Q rotate    1-5 pick    B exit build"
-                : "WASD walk    E hand work    B build    TAB shop    F ignite    C catalyst    Z/X camera    click sorter = filter";
+                ? "TAP SPACE push (x2, heat jumps)    HOLD SPACE ship    V vent (-40% fuel, cools)    listen to the engine"
+                : b.on ? "Left-drag lay / place    Right-click pick up    R rotate    1-6 pick    B exit build"
+                : "WASD walk    E hand work    B build    TAB shop    SPACE ignite at engine    C catalyst    Z/X camera    R rotate / right-click pick up under mouse";
             GUI.Label(new Rect(0, H - 70 * s, W, 30 * s), ctrl, center);
 
-            // Hover info for sorters
-            if (!b.on && In.MouseGround(out var mp) && Grid.At(Grid.ToTile(mp)) is Sorter so)
+            // Hover info for splitters
+            if (!b.on && In.MouseGround(out var mp) && Grid.At(Grid.ToTile(mp)) is Splitter so)
             {
                 var m = Event.current.mousePosition;
-                GUI.Label(new Rect(m.x + 16, m.y, 300 * s, 26 * s), $"Sorter: {so.FilterName} straight, rest turn right (click)", mid);
+                GUI.Label(new Rect(m.x + 16, m.y, 420 * s, 26 * s), $"Splitter: {so.FilterName}  (click to change)", mid);
             }
 
             if (flashT > 0)
@@ -204,18 +205,18 @@ namespace GrandEngine
             else
             {
                 GUI.Label(new Rect(x, y, 640 * s, 50 * s), $"Fuel {r.fuel:0} x fill {r.fillBonus:0.00} x variety {r.variety:0.0} x overdrive {r.mult:0.#} x catalysts {r.catMult:0.00} x streak {r.streakMult:0.00}" + (r.redline ? " x REDLINE 1.3" : "") + $" = {r.payout:N0}", small); y += 50 * s;
-                if (r.steps.Count > 0) GUI.Label(new Rect(x, y, 640 * s, 26 * s), $"Shipped at {r.heatTrace[r.heatTrace.Count - 1] / r.ceiling * 100:0}% of the ceiling.", small);
+                GUI.Label(new Rect(x, y, 640 * s, 26 * s), $"Pushes {r.steps.Count}.   The next push would have melted: {r.endOdds * 100:0}%" + (r.redline ? "  (45%+ = Redline)" : ""), small);
             }
             GUI.Label(new Rect(x, rect.yMax - 34 * s, 640 * s, 26 * s), $"Vents {r.vents}.   ENTER to continue", small);
         }
 
         void Shop(float s, float W, float H)
         {
-            var rect = Panel(new Rect(W / 2 - 320 * s, H / 2 - 260 * s, 640 * s, 500 * s));
+            var rect = Panel(new Rect(W / 2 - 320 * s, H / 2 - 280 * s, 640 * s, 540 * s));
             Fill(rect, new Color(0, 0, 0, 0.5f));
             float x = rect.x + 20 * s, y = rect.y + 14 * s, w = 600 * s;
             GUI.Label(new Rect(x, y, w, 34 * s), $"WORKSHOP   credits {GameState.Credits:N0}", mid); y += 42 * s;
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 6; i++)
             {
                 var k = (BKind)i;
                 long c = GameState.BuildCost(k);

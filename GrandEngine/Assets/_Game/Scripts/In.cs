@@ -52,14 +52,14 @@ namespace GrandEngine
                 case K.Interact: return k.eKey;
                 case K.Ignite: return k.fKey;
                 case K.Overdrive: return k.spaceKey;
-                case K.Ship: return k.rKey;
+                case K.Ship: return null;
                 case K.Vent: return k.vKey;
                 case K.Shop: return k.tabKey;
                 case K.Build: return k.bKey;
                 case K.Confirm: return k.enterKey;
                 case K.RotLeft: return k.zKey;
                 case K.RotRight: return k.xKey;
-                case K.Rotate: return k.qKey;
+                case K.Rotate: return k.rKey;
                 case K.Catalyst: return k.cKey;
                 case K.N1: return k.digit1Key;
                 case K.N2: return k.digit2Key;

@@ -49,6 +49,7 @@ namespace GrandEngine
         public Vector2Int size = Vector2Int.one;
         public int dir;
         public bool wrecked;
+        public Vector2Int[] foot; // explicit footprint (splitters); null = origin + size
         Material[] saved;
         Renderer[] rends;
         static Material charred;
@@ -58,12 +59,18 @@ namespace GrandEngine
 
         public IEnumerable<Vector2Int> Tiles()
         {
+            if (foot != null) { foreach (var f in foot) yield return f; yield break; }
             for (int x = 0; x < size.x; x++)
                 for (int y = 0; y < size.y; y++)
                     yield return origin + new Vector2Int(x, y);
         }
 
-        public bool Contains(Vector2Int t) => t.x >= origin.x && t.y >= origin.y && t.x < origin.x + size.x && t.y < origin.y + size.y;
+        public virtual bool OutputsTo(Vector2Int t) => false;
+        public virtual List<OreType> Drain() => new List<OreType>();
+
+        // R on a placed 1-tile building turns it in place.
+        public virtual bool CanRotate => kind == BKind.Belt || kind == BKind.Smelter || kind == BKind.Forge;
+        public void RotateInPlace() { if (!CanRotate || wrecked) return; dir = (dir + 1) % 4; transform.rotation = Grid.Rot(dir); }
 
         public virtual bool CanTake(OreType t, Vector2Int from) => false;
         public virtual void Take(OreType t, Vector2Int from) { }

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace GrandEngine
 {
-    public enum EngineState { Idle, Burning, Overdrive, Report }
+    public enum EngineState { Idle, Burning, Spooling, Report }
 
     // The Grand Engine relic. Typed intakes on each side; ignite; SPACE engages a ramp that can't be paused;
     // ship or meltdown. The ceiling is hidden: only light, sound and shake tell you, and they are honest.
@@ -16,7 +16,7 @@ namespace GrandEngine
         public readonly List<OreType> contents = new List<OreType>();
         public float Fuel { get; private set; }
         public float Heat { get; private set; } = Tune.HeatIdle;
-        public int Step { get; private set; }
+        public int Pushes { get; private set; }
         public int VentsLeft { get; private set; }
         public int Sockets { get; private set; }
         public int Count => contents.Count;
@@ -24,19 +24,19 @@ namespace GrandEngine
         public float FillBonus => Mathf.Lerp(Tune.FillBonusMin, Tune.FillBonusMax, Mathf.Clamp01(Fill));
         public int Distinct { get { int m = 0; foreach (var t in contents) m |= 1 << (int)t; int n = 0; while (m != 0) { n += m & 1; m >>= 1; } return n; } }
         public float Variety => 1f + Tune.VarietyPerType * Mathf.Max(0, Distinct - 1);
-        public float Multiplier => Tune.Steps[Mathf.Min(Step, Tune.Steps.Length - 1)];
+        public float Multiplier => Mathf.Pow(Tune.Mult, Pushes);
         public float CatalystMult => Mathf.Pow(Tune.CatalystMult, Sockets);
         public float Projected => Fuel * FillBonus * Variety * Multiplier * CatalystMult * GameState.StreakMult * Omens.PayMult;
-        public bool Running => State == EngineState.Burning || State == EngineState.Overdrive;
+        public bool Running => State == EngineState.Burning || State == EngineState.Spooling;
         public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * Omens.BlastMult;
         public float Tell => Running ? Heat / ceiling : Heat / GameState.CeilingMean;
-        public float StepPop { get; private set; } // 1 right after a multiplier pop, decays
+        public float StepPop { get; private set; } // 1 right after a push lands, decays
 
         [System.NonSerialized] public RunReport Last;
         public System.Action<string, Color> Flash;
         public System.Action<long> OnShip;
 
-        float ceiling, rampK, overT, surgeT, surgeLeft, surgeRate;
+        float ceiling, spoolFrom, spoolTo, spoolT;
         RunReport report;
         Material coreMat;
         Light coreLight;
@@ -143,7 +143,7 @@ namespace GrandEngine
         {
             if (!CanIgnite) return;
             ceiling = Mathf.Max(55f, Prim.Gaussian(GameState.CeilingMean, Tune.CeilingSd));
-            Step = 0;
+            Pushes = 0;
             VentsLeft = Tune.VentsPerRun;
             report = new RunReport { ceiling = ceiling, startHeat = Heat, catalysts = Sockets };
             report.Note(Heat);
@@ -151,15 +151,16 @@ namespace GrandEngine
             IsoCamera.Kick(0.4f);
         }
 
-        // SPACE: engage the ramp. Once on, it can't be paused.
-        public void Engage()
+        // Tap SPACE: one overdrive push. Doubles the payout; heat jumps by a random amount that grows each push.
+        public void Push()
         {
             if (State != EngineState.Burning) return;
-            State = EngineState.Overdrive;
-            overT = 0;
-            rampK = Random.Range(Tune.RampKLo, Tune.RampKHi) * Omens.RampMult;
-            surgeT = Random.Range(Tune.SurgeGapLo, Tune.SurgeGapHi);
-            IsoCamera.Kick(0.3f);
+            float g = Mathf.Pow(Tune.IncGrowth, Pushes) * Omens.RampMult;
+            spoolFrom = Heat;
+            spoolTo = Heat + Random.Range(Tune.IncLo * g, Tune.IncHi * g);
+            spoolT = 0;
+            State = EngineState.Spooling;
+            IsoCamera.Kick(0.2f);
         }
 
         public void Vent()
@@ -175,12 +176,22 @@ namespace GrandEngine
             Flash?.Invoke("VENT", new Color(0.25f, 0.82f, 0.85f));
         }
 
-        float HeatRate => State == EngineState.Overdrive ? rampK * Tune.RampPow * Mathf.Pow(Mathf.Max(overT, 0.05f), Tune.RampPow - 1f) : 0f;
+        // Odds the next push melts, from the true ceiling (shown only in the black box afterwards).
+        public float NextMeltOdds()
+        {
+            float g = Mathf.Pow(Tune.IncGrowth, Pushes) * Omens.RampMult;
+            float lo = Heat + Tune.IncLo * g, hi = Heat + Tune.IncHi * g;
+            if (hi <= ceiling) return 0;
+            if (lo > ceiling) return 1;
+            return (hi - ceiling) / (hi - lo);
+        }
 
         public void Ship()
         {
-            if (!Running) return;
-            bool redline = State == EngineState.Overdrive && Heat + HeatRate * Tune.RedlineWindow > ceiling;
+            if (State != EngineState.Burning) return;
+            float odds = NextMeltOdds();
+            bool redline = Pushes > 0 && odds >= Tune.RedlineOdds;
+            report.endOdds = odds;
             long p = Mathf.RoundToInt(Projected * (redline ? Tune.RedlineMult : 1f));
             // streak: ship again inside the window to build it
             GameState.Streak = Time.time - GameState.LastShipTime <= Tune.StreakWindow ? GameState.Streak + 1 : 1;
@@ -219,7 +230,7 @@ namespace GrandEngine
             report = null;
             contents.Clear();
             Fuel = 0;
-            Step = 0;
+            Pushes = 0;
             Heat = Tune.HeatIdle;
             Sockets = 0; // catalysts are used up by the burn
             RefreshSockets();
@@ -234,19 +245,21 @@ namespace GrandEngine
         {
             float dt = Time.deltaTime;
             StepPop = Mathf.MoveTowards(StepPop, 0, dt * 2.5f);
-            if (State == EngineState.Overdrive)
+            if (State == EngineState.Spooling)
             {
-                overT += dt;
-                float h = HeatRate * dt;
-                // surges: sudden jolts that make a fixed timing unsafe
-                surgeT -= dt;
-                if (surgeT <= 0) { surgeT = Random.Range(Tune.SurgeGapLo, Tune.SurgeGapHi); surgeLeft = Tune.SurgeTime; surgeRate = Random.Range(Tune.SurgeLo, Tune.SurgeHi) / Tune.SurgeTime; }
-                if (surgeLeft > 0) { surgeLeft -= dt; h += surgeRate * dt; }
-                Heat += h;
-                int s = Mathf.Min(Tune.Steps.Length - 1, Mathf.FloorToInt(overT / Tune.StepTime));
-                if (s > Step) { Step = s; StepPop = 1f; IsoCamera.Kick(0.12f + 0.03f * s); report.Note(Heat); report.steps.Add(Heat); }
-                if (Mathf.FloorToInt(overT * 4) != Mathf.FloorToInt((overT - dt) * 4)) report.Note(Heat);
-                CheckMelt();
+                spoolT += dt / Tune.SpoolTime;
+                Heat = Mathf.Lerp(spoolFrom, spoolTo, Mathf.SmoothStep(0, 1, spoolT));
+                report.Note(Heat);
+                if (Heat > ceiling) { CheckMelt(); }
+                else if (spoolT >= 1f)
+                {
+                    Heat = spoolTo;
+                    Pushes++;
+                    State = EngineState.Burning;
+                    StepPop = 1f;
+                    IsoCamera.Kick(0.12f + 0.04f * Pushes);
+                    report.steps.Add(Heat);
+                }
             }
             else if (State == EngineState.Idle)
             {
@@ -295,13 +308,12 @@ namespace GrandEngine
             }
             if (radius >= Tune.CraterRadius)
             {
-                foreach (var d in Deposit.All) if (d.Centre.magnitude < radius) d.Crater(0.5f);
                 // The crater can blast open a new rich vein at its rim
                 float a = Random.Range(0, Mathf.PI * 2);
                 var o = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(a) * (radius + 3)), Mathf.RoundToInt(Mathf.Sin(a) * (radius + 3)));
                 bool free = true;
-                for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) if (!Grid.Free(o + new Vector2Int(x, y))) free = false;
-                if (free) Deposit.Make(o, 2.5f, 700, null);
+                for (int x = -1; x < 4; x++) for (int y = -1; y < 4; y++) if (!Grid.Free(o + new Vector2Int(x, y))) free = false;
+                if (free) Deposit.Make(o, 3, (OreType)Random.Range(0, 3), 1.6f, null);
             }
             IsoCamera.Kick(1.2f + radius * 0.06f);
             for (int i = 0; i < 10 + (int)(radius * 2); i++)
@@ -381,7 +393,7 @@ namespace GrandEngine
     // The black-box replay: what really happened, shown after the run.
     public class RunReport
     {
-        public float ceiling, startHeat, fuel, fillBonus, variety, mult, catMult, streakMult, blast;
+        public float ceiling, startHeat, endOdds, fuel, fillBonus, variety, mult, catMult, streakMult, blast;
         public readonly List<float> heatTrace = new List<float>();
         public readonly List<float> steps = new List<float>();
         public bool melted, redline;
