@@ -36,3 +36,38 @@ The recommendations already on the board are kept: **quota now + heat-drawn thre
 | **Weekly seed** | Same seed for everyone; best ship wins. | Community long tail (premium-friendly, no paid randomness). | Add-on, not a goal. |
 
 **Strong combination:** restore and fire the relic as the structure, the old civilisation's mistake as the story, and relighting the dead continent as the map layer for outposts and trains.
+
+## Stakes and the blast (29 Nov, creative director's idea)
+
+The idea: as you play, you can add more multiplier, but the more you stake, the bigger the explosion if it melts. A big blast wrecks belts near the engine and can kill the engineer, who reincarnates and walks back. This also lets the player imagine what the old civilisation staked to blow out the world.
+
+### How you add multiplier (the stake)
+
+| Option | How | Notes |
+|---|---|---|
+| **Catalyst sockets** (recommended) | The relic has 6 sockets. Insert catalysts before ignition; each adds about ×1.5 payout and blast radius. Catalysts are made from processed rare ore. | Ties the processing chain to risk. The art list already has Module sockets. |
+| Stake dial | A lever, tiers I–V, set before ignition. | Simplest and most explicit, but less physical. |
+| Streak as stake | A long streak makes the engine run hotter: more multiplier, bigger blast. | Free from systems we already have; it raises the stakes on its own. |
+| Omen stakes | Omens offer deals, e.g. "Blood moon: rewards ×2, blast ×2". | Accept or refuse each shift; a natural roguelite choice. |
+
+### How the blast scales
+
+- **Legible consequence, hidden ceiling.** When you stake, the blast radius is drawn on the ground as a ring. You always know what you're risking, never when it goes.
+- **Tiers by radius:**
+  1. Small: meltdown as now (salvage minus repair).
+  2. Medium: machines and belts inside the ring become **wrecks**.
+  3. Large: the engineer inside the ring dies, reincarnates at a rebirth pod and walks back.
+  4. Huge: a crater. Ground turns to slag, a deposit can be buried, and a new rich vein can be blasted open (an upside).
+- **Wrecks keep their ghost.** Destroyed belts stay as blueprint ghosts, so rebuilding is a repair walk (hold E, pay part of the cost), not a redesign. This avoids the chore problem from the spill mechanic.
+- **Layout becomes a risk decision.** Build close to the engine for short belts, or far for safety. Blast walls and shield modules are tech. Like a reactor exclusion zone, the shape of your factory shows your appetite for risk.
+- **The cost is time.** Death and repairs eat into the shift, so the quota is what makes a big blast hurt. Stake → reward → blast → lost time → quota pressure closes the loop.
+
+### Lore hooks
+
+- The map is scarred with ancient craters far bigger than anything you can make. You see the old civilisation's stake written on the land.
+- Reincarnation: the engineer is an echo printed by the relic. Twist option: you are one of the old civilisation, reliving it.
+- The final Grand Ignition's blast radius is the whole continent, which is exactly what happened last time.
+
+### For sim v2
+
+Model stake (×1.5 per catalyst) against blast cost (repair credits plus lost shift time against the quota), and check that a mid stake is the usual best choice, not always zero or always maximum.
