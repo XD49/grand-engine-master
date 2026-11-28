@@ -50,3 +50,6 @@ desktop.ini
 # Blender backups
 *.blend1
 *.blend2
+
+# Local player builds
+/Builds/

@@ -9,7 +9,17 @@ namespace GrandEngine
         static Shader lit;
         static readonly Dictionary<Color, Material> cache = new Dictionary<Color, Material>();
 
-        public static Shader Lit => lit != null ? lit : (lit = Shader.Find("Universal Render Pipeline/Lit"));
+        // Resources/GE_Lit_Emissive.mat keeps the Lit shader (and its emission variant) in builds.
+        public static Shader Lit
+        {
+            get
+            {
+                if (lit != null) return lit;
+                var keep = Resources.Load<Material>("GE_Lit_Emissive");
+                lit = keep != null ? keep.shader : Shader.Find("Universal Render Pipeline/Lit");
+                return lit;
+            }
+        }
 
         public static Material Mat(Color c, float smooth = 0.3f, float metal = 0f)
         {
