@@ -422,7 +422,7 @@ namespace GrandEngine
                 t += dt;
                 if (t >= Interval) { t = 0; buffer.Enqueue(deposit.type); if (Random.value < Tune.ChargeDrillOdds) FoundCharge(); }
             }
-            if (buffer.Count > 0) Output();
+            // v6.6: ore stays in the drill's buffer. Take it by hand or put an inserter on it.
         }
 
         // Round-robin over the tiles around the footprint.

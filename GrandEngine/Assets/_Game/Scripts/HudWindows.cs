@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace GrandEngine
@@ -22,9 +23,10 @@ namespace GrandEngine
         float prevScale = 1f;
         float openedAt;
 
-        static readonly string[] TabNames = { "Logistics", "Production", "Engine" };
+        static readonly string[] TabNames = { "Parts", "Logistics", "Production", "Engine" };
         static readonly BKind[][] TabKinds =
         {
+            new BKind[0],
             new[] { BKind.Belt, BKind.Inserter, BKind.Splitter },
             new[] { BKind.Drill, BKind.BigDrill, BKind.Smelter, BKind.Assembler, BKind.Forge },
             new[] { BKind.Rack, BKind.Arm },
@@ -135,7 +137,7 @@ namespace GrandEngine
                 case BKind.Splitter: return "Splits a belt in two. Click it to filter one ore type.";
                 case BKind.Smelter: return "Ore in, bar out. Bars are worth 3x their ore.";
                 case BKind.Forge: return "Charge forge: 1 lens + 2 cut aurite make one charge. Slow.";
-                case BKind.Drill: return "Goes on a small vein. Mines on its own; sometimes finds a charge.";
+                case BKind.Drill: return "Goes on a small vein. Mines into its own buffer (holds 6): take it by hand or put an inserter on it. Sometimes finds a charge.";
                 case BKind.BigDrill: return "Goes on a big vein. 3x a drill.";
                 case BKind.Assembler: return "Makes parts from 3-4 inputs. Click it for the recipe book.";
                 case BKind.Rack: return "Stoking rack by the engine: what an inserter puts on it becomes cards in your hand during a burn.";
@@ -194,7 +196,7 @@ namespace GrandEngine
             {
                 var r = next();
                 Slot(r, new Color(0.8f, 0.35f, 1f), "CHRG", GameState.Catalysts.ToString(), false);
-                Hover(r, $"Charge x{GameState.Catalysts}: a rare find (hand mining, drills, the charge forge).\nPress C at the engine before you ignite to socket one (up to {Tech.SocketCap}).\nEach socketed charge: more pay (+0.5x for the first, a bit less for each more), the red zone widens {Tune.ChargeRedWiden * 2:0} heat, the fuse is harder to guess, more Ember shards, a bigger blast. A burn uses them up.");
+                Hover(r, $"Charge x{GameState.Catalysts}: a rare find (hand mining, drills, the charge forge).\nPress C at the engine before you ignite to socket one (up to {Tech.SocketCap}).\nEach socketed charge: more pay (+0.5x for the first, a bit less for each more), the red zone widens {Tune.ChargeRedWiden * 2:0} heat, the limit is harder to guess, more Ember shards, a bigger blast. A burn uses them up.");
             }
             var en = Engineer.I;
             if (en)
@@ -204,7 +206,8 @@ namespace GrandEngine
                     if (c == 0) continue;
                     var r = next();
                     Slot(r, Ore.Color(t), Short(t), c.ToString(), false);
-                    Hover(r, $"{Ore.Name(t)} x{c} (carried). Value {Ore.Value(t)} each.");
+                    var mk = Craft.ForItem(t);
+                    Hover(r, $"{Ore.Name(t)} x{c} (carried). Fuel value {Ore.Value(t)} each.\n" + (mk != null ? $"Made from: {Craft.Ingredients(mk, false)} ({mk.time:0.#}s by hand)\n" : "Mined from a vein.\n") + $"Used in: {Craft.UsedIn(t)}");
                 }
             while (n < 40) { var r = next(); Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); }
             GUI.Label(new Rect(x0, left.yMax - 64 * s, pw - 24 * s, 56 * s), "Hover an item, press 1-0 to put it on the quickbar.\nTAB close   T tech tree   ESC close all", small);
@@ -212,8 +215,8 @@ namespace GrandEngine
             // ---- crafting
             float rx = right.x + 12 * s, ry = right.y + 8 * s, rw = right.width - 24 * s;
             GUI.Label(new Rect(rx, ry, rw, 30 * s), "CRAFTING", mid); ry += 38 * s;
-            float tw = rw / 3f;
-            for (int i = 0; i < 3; i++)
+            float tw = rw / 4f;
+            for (int i = 0; i < 4; i++)
             {
                 var r = new Rect(rx + i * tw, ry, tw - 4 * s, 34 * s);
                 Fill(r, i == craftTab ? new Color(1f, 0.6f, 0.2f, 0.55f) : new Color(0.2f, 0.2f, 0.23f, 0.9f));
@@ -221,26 +224,26 @@ namespace GrandEngine
                 if (Clicked(r) >= 0) craftTab = i;
             }
             ry += 44 * s;
-            var kinds = TabKinds[craftTab];
-            for (int i = 0; i < kinds.Length; i++)
+            var recs = new List<Craft.Recipe>();
+            if (craftTab == 0) recs.AddRange(Craft.Parts); else foreach (var k in TabKinds[craftTab]) recs.Add(Craft.For(k));
+            for (int i = 0; i < recs.Count; i++)
             {
-                var k = kinds[i];
+                var rc = recs[i];
                 var r = new Rect(rx + (i % 5) * (slot + gap), ry + (i / 5) * (slot + 28 * s), slot, slot);
-                bool on = Tech.Unlocked[(int)k];
-                long c = GameState.BuildCost(k);
-                bool can = on && GameState.Credits >= c;
-                Slot(r, KindColor(k), on ? Abbrev(k) : "?", on ? "" : "", !can);
+                bool on = rc.On, can = Craft.CanMake(rc);
+                Slot(r, rc.building ? KindColor(rc.kind) : Ore.Color(rc.item), on ? (rc.building ? Abbrev(rc.kind) : Short(rc.item)) : "?", "", !can);
                 var cs = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, fontSize = Mathf.RoundToInt(14 * s) };
-                cs.normal.textColor = can ? new Color(1f, 0.85f, 0.4f) : new Color(0.6f, 0.6f, 0.6f);
-                GUI.Label(new Rect(r.x - 6 * s, r.yMax + 1, r.width + 12 * s, 22 * s), on ? c.ToString("N0") : "locked", cs);
-                string nm = GameState.BNames[(int)k];
+                cs.normal.textColor = can ? new Color(0.6f, 1f, 0.6f) : new Color(0.6f, 0.6f, 0.6f);
+                GUI.Label(new Rect(r.x - 6 * s, r.yMax + 1, r.width + 12 * s, 22 * s), !on ? "locked" : can ? "ready" : "need", cs);
+                string nm = rc.name.Replace(" x10", "");
+                string desc = rc.building ? KindDesc(rc.kind) + $"\nYou have {GameState.Stock[(int)rc.kind]}." : $"Fuel value {Ore.Value(rc.item)}. Used in: {Craft.UsedIn(rc.item)}";
                 Hover(r, on
-                    ? $"{nm}   cost {c:N0}   {Craft.Time(k):0}s\n{KindDesc(k)}\nYou have {GameState.Stock[(int)k]}.\n\nClick: craft 1.   Right-click / shift-click: craft 5.\nPress 1-0: quickbar (now {Quick.KeyFor(k)})."
-                    : $"{nm.Replace(" x10", "")}: locked.\nResearch \"{Tech.UnlockedBy(k)}\" in the tech tree (T).", (int)k);
+                    ? $"{rc.name}   {rc.time:0.#}s by hand\nNeeds: {Craft.Ingredients(rc, true)}   (you carry the number in brackets)\n{desc}\n\nClick: craft 1.   Right-click / shift-click: craft 5." + (rc.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(rc.kind)})." : "")
+                    : $"{nm}: locked.\nResearch \"{rc.lockedBy}\" in the tech tree (T).", rc.building ? (int)rc.kind : -1);
                 int click = Clicked(r);
-                if (click >= 0 && on) { int times = click == 1 ? 5 : 1; for (int j = 0; j < times; j++) if (!Craft.Add(k)) break; }
+                if (click >= 0 && on) { int times = click == 1 ? 5 : 1; for (int j = 0; j < times; j++) if (!Craft.Add(rc)) break; }
             }
-            GUI.Label(new Rect(rx, right.yMax - 92 * s, rw, 86 * s), "Crafting costs credits and takes a few seconds; the queue runs while you play (bottom left, click to cancel).\nLocked items come from the tech tree (T).", small);
+            GUI.Label(new Rect(rx, right.yMax - 92 * s, rw, 86 * s), "Crafting uses what you carry: ore into bars, bars into gears, parts into buildings. It takes a few seconds; the queue runs while you play (bottom left, click to cancel).\nLocked items come from the tech tree (T).", small);
         }
 
         void CraftQueue(float s, float W, float H)
@@ -251,11 +254,11 @@ namespace GrandEngine
             GUI.Label(new Rect(p.x + 8 * s, p.y + 2 * s, 300 * s, 24 * s), $"Crafting ({Craft.Queue.Count})", small);
             for (int i = 0; i < Craft.Queue.Count && i < 8; i++)
             {
-                var k = Craft.Queue[i];
+                var q = Craft.Queue[i];
                 var r = new Rect(p.x + 8 * s + i * (slot + 4 * s), p.y + 28 * s, slot, slot);
-                Slot(r, KindColor(k), Abbrev(k), k == BKind.Belt ? "10" : "", false);
+                Slot(r, q.building ? KindColor(q.kind) : Ore.Color(q.item), q.building ? Abbrev(q.kind) : Short(q.item), q.amount > 1 ? q.amount.ToString() : "", false);
                 if (i == 0) Bar(new Rect(r.x, r.yMax - 6 * s, r.width * Craft.Progress, 6 * s), 1, new Color(0.4f, 1f, 0.5f));
-                Hover(r, $"{GameState.BNames[(int)k]}: click to cancel (refund)");
+                Hover(r, $"{q.name}: click to cancel (you get the parts back)");
                 if (Clicked(r) >= 0) { Craft.Cancel(i); break; }
             }
         }
@@ -287,7 +290,7 @@ namespace GrandEngine
         void TechTree(float s, float W, float H)
         {
             float nw = 230 * s, nh = 80 * s, cx = 262 * s, cy = 98 * s;
-            float pw = 5 * cx + 30 * s, ph = 5 * cy + 110 * s;
+            float pw = 6 * cx + 30 * s, ph = 5 * cy + 110 * s;
             var p = Panel(new Rect(W / 2 - pw / 2, H / 2 - ph / 2 - 40 * s, pw, ph));
             Fill(p, new Color(0.05f, 0.06f, 0.09f, 0.85f));
             GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, pw, 32 * s), $"TECH TREE      credits {GameState.Credits:N0}      embers {GameState.Embers}      researched {Tech.Done.Count}/{Tech.Nodes.Length}" + (Tech.Active != null ? $"      now: {Tech.Active.name} {Tech.ActiveProgress * 100:0}%" : ""), mid);

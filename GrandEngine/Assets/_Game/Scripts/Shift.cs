@@ -37,7 +37,8 @@ namespace GrandEngine
         };
     }
 
-    // Shifts: ship the quota before the timer ends. Meet it and the relic rewards you; miss it and it goes dormant.
+    // v6.6 engine stages (no clock): ship the stage's hunger in total and the relic wakes a stage further and gives a gift.
+    // The run ends only when the engine's integrity breaks (meltdowns crack it).
     public class Shift : MonoBehaviour
     {
         public static Shift I;
@@ -58,7 +59,7 @@ namespace GrandEngine
             new Reward { name = "20 belts", apply = () => GameState.Stock[(int)BKind.Belt] += 20 },
             new Reward { name = "A free drill", apply = () => GameState.Stock[(int)BKind.Drill] += 1 },
             new Reward { name = "A free smelter", apply = () => GameState.Stock[(int)BKind.Smelter] += 1 },
-            new Reward { name = "Fire streak cap +1", apply = () => GameState.StreakCapBonus += 1f },
+            new Reward { name = "Mend the engine +30%", apply = () => GameState.Integrity = Mathf.Min(Tune.IntegrityMax, GameState.Integrity + 30f) },
             new Reward { name = "Engine tolerance +1", apply = () => GameState.BonusTolerance += 1 },
             new Reward { name = "Carry stack +4", apply = () => GameState.BonusCarry += 4 },
         };
@@ -78,11 +79,11 @@ namespace GrandEngine
         void Begin(int i)
         {
             index = i;
-            timeLeft = Tune.ShiftLength;
+            timeLeft = 0;
             quota = (long)(Tune.FirstQuota * Mathf.Pow(Tune.QuotaGrowth, i));
             shipped = 0;
             Omens.Clear();
-            Telemetry.Log("shift_start", "index", i + 1, "quota", quota);
+            Telemetry.Log("stage_start", "index", i + 1, "quota", quota);
             if (i == 0) return; // first shift: calm, learn the loop
             var o = Omens.Pool[Random.Range(1, Omens.Pool.Length)];
             if (o.offer) { pendingOffer = o; Time.timeScale = 0; }
@@ -120,26 +121,21 @@ namespace GrandEngine
             }
             if (Modal) return;
             var eng = EngineCore.I;
-            // the shift doesn't end mid-burn: you get to finish the run
-            timeLeft -= Time.deltaTime;
-            if (timeLeft > 0 || (eng && eng.Running)) return;
-            timeLeft = 0;
-            Telemetry.Log("shift_end", "index", index + 1, "shipped", shipped, "quota", quota, "met", shipped >= quota, "researched", Tech.Done.Count, "charges", GameState.Catalysts);
-            if (shipped >= quota)
-            {
-                long bonus = (long)((shipped - quota) * Tune.OvershootBonus);
-                GameState.Credits += bonus;
-                if (bonus > 0) Flash?.Invoke($"OVERSHOOT  +{bonus:N0}", new Color(1f, 0.85f, 0.3f));
-                var pool = new List<Reward>(RewardPool);
-                picks = new List<Reward>();
-                for (int k = 0; k < 3; k++) { int r = Random.Range(0, pool.Count); picks.Add(pool[r]); pool.RemoveAt(r); }
-                Time.timeScale = 0;
-            }
-            else
-            {
-                over = true;
-                Time.timeScale = 0;
-            }
+            if (shipped < quota || (eng && eng.Running)) return;
+            Telemetry.Log("stage_end", "index", index + 1, "shipped", shipped, "quota", quota, "researched", Tech.Done.Count, "charges", GameState.Catalysts, "integrity", GameState.Integrity);
+            var pool = new List<Reward>(RewardPool);
+            picks = new List<Reward>();
+            for (int k = 0; k < 3; k++) { int r = Random.Range(0, pool.Count); picks.Add(pool[r]); pool.RemoveAt(r); }
+            Time.timeScale = 0;
+        }
+
+        // Integrity hit 0: the run is over.
+        public void EngineDark()
+        {
+            if (over) return;
+            over = true;
+            Telemetry.Log("engine_dark", "stage", index + 1, "runs", GameState.Runs, "meltdowns", GameState.Meltdowns, "researched", Tech.Done.Count);
+            Time.timeScale = 0;
         }
 
         public static void Restart()

@@ -89,11 +89,7 @@ namespace GrandEngine
             var eng = Engineer.Make(new Vector3(0, 0, -6f));
             Tech.Reset(); Quick.Reset(); Craft.Queue.Clear(); Craft.T = 0;
             Telemetry.Begin();
-            GameState.Stock[(int)BKind.Belt] = 30;  // a first handful of belts
-            GameState.Stock[(int)BKind.Drill] = 1;  // and one starter drill, like Factorio
-            GameState.Stock[(int)BKind.Rack] = 1;   // v6.2: a stoking rack, so the factory can deal your hand
-            GameState.Stock[(int)BKind.Inserter] = 2;
-            GameState.Stock[(int)BKind.Arm] = 1;    // v6.3: one combo arm to try
+            // v6.6: hand first. No starting buildings: mine, hand-craft, research.
             Shift.Make();
             Builder.Make();
             var cam = IsoCamera.Make(eng.transform);

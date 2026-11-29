@@ -8,11 +8,24 @@ namespace GrandEngine
     {
         // Overdrive pushes: each push steps the payout up a gentle ladder (playtest 3: x2 per push hit millions) and jumps the heat
         // by a random amount that grows every push. Tap SPACE to push, hold F to ship (and to ignite).
-        public static readonly float[] Ladder = { 1f, 1.5f, 2f, 2.5f, 3f, 4f, 5f, 6f, 8f, 10f, 12f, 15f };
-        public static float PushMult(int pushes) => pushes < Ladder.Length ? Ladder[pushes] : Ladder[Ladder.Length - 1] + 5f * (pushes - Ladder.Length + 1);
+        // v6.6: pushes add steps, they don't multiply. Multiplier = 1 + 0.25 per step (a red push is 2 steps, a short shift half).
+        public const float PushStep = 0.25f;
         public const float IncLo = 4f, IncHi = 30f, IncGrowth = 1.12f;
-        public const float SpoolTime = 0.9f;
-        public const float RedlineOdds = 0.6f; // v6.5: ship with 60%+ of the fuse burned = redline
+        public const float SpoolTime = 0.6f;
+        public const float RedlineOdds = 0.6f; // v6.6: ship 60%+ of the way from the red's edge to the hidden limit = redline
+        // v6.6 gear-shift push: hold SPACE, the rev needle climbs (faster as it goes); release inside the window.
+        // The window sits somewhere near the top and moves a little every push; it narrows the deeper you are in the red.
+        public const float RevTime = 1.05f, WinCenterLo = 0.66f, WinCenterHi = 0.86f, WinHalf = 0.085f, WinShrink = 0.45f;
+        // heat factor and step size per result: short, clean, perfect, over-rev
+        public static readonly float[] ShiftHeat = { 0.6f, 1f, 0.75f, 2.6f };
+        public static readonly float[] ShiftStep = { 0.5f, 1f, 1f, 1f };
+        public static readonly string[] ShiftName = { "SHORT SHIFT", "CLEAN SHIFT", "PERFECT SHIFT", "OVER-REV" };
+        // v6.6 risk: no fuse, no timer. Inside the red there is a hidden safe margin (about 3-5 clean pushes deep, never shown),
+        // then the real limit hides a random way further on. Over-revs eat the margin fast. Tolerance research grows it.
+        public const float RedGrace = 16f, GracePerTolerance = 3f, LimitSd = 9f, ChargeLimitSd = 2.5f;
+        public const int EmberPerRedShift = 1, EmberPerPerfect = 1;
+        // v6.6 engine integrity: meltdowns crack the relic; feeding it assembled goods mends it. 0 = the engine goes dark.
+        public const float IntegrityMax = 100f, CrackBase = 18f, CrackPerCharge = 6f, CrackPerPush = 1.5f;
         public const float ShipHold = 0.4f;
 
         public const float CeilingMean = 100f, CeilingSd = 10f, CeilingPerTolerance = 12f;
@@ -21,16 +34,13 @@ namespace GrandEngine
         public const int RackSlots = 8;
         public const float ArmCatchTime = 3f, InserterTime = 0.9f;
         // v6.1 honest gauge: red band = mean +- RedHalf; the ceiling is always inside it; steps in the red are small
-        public const float RedHalf = 20f, RedFeedStep = 1f, RedComboStep = 2f, RedPushLo = 2f, RedPushHi = 4.5f;
+        public const float RedHalf = 20f, RedFeedStep = 1f, RedComboStep = 2f, RedPushLo = 3f, RedPushHi = 5f;
         public const int VentsPerRun = 2;
         public const float VentFuelCut = 0.4f, VentHeat = 18f;
         // v6.3: a meltdown is a real loss. Salvage 25% of the fuel value, pay 60% for the engine repair (net -35%).
-        public const float SalvageShare = 0.25f, RepairShare = 0.6f;
+        public const float SalvageShare = 0.25f, RepairShare = 0.4f; // v6.6: lighter, integrity is the real cost now
         public const float RedPay = 2f; // anything done in the red pays double
-        // v6.5 hidden fuse: below the red nothing melts. In the red a hidden fuse burns (faster the deeper you are).
-        // Tolerance research makes it longer; charges make it harder to guess. Shipping from the red throws out Ember shards.
-        public const float FuseBase = 10f, FusePerTolerance = 4f, FuseSd = 2.5f, FuseMin = 6f, ChargeFuseSd = 1f, FuseDepthRate = 1.5f;
-        public const float EmberPerRedSec = 2.5f, EmberPerCharge = 0.25f;
+        public const float EmberPerCharge = 0.25f;
         public const float RedlineMult = 1.3f;
 
         public const float FillBonusMin = 0.4f, FillBonusMax = 1.2f; // unused since v5 (rule 1 replaced it)
@@ -55,9 +65,8 @@ namespace GrandEngine
         // Streak
         public const float StreakWindow = 60f, StreakStep = 0.1f, StreakCap = 2f;
 
-        // Shifts
-        public const float ShiftLength = 360f;
-        public const float FirstQuota = 250f, QuotaGrowth = 2.8f, OvershootBonus = 0.1f; // v6.5: tighter
+        // v6.6 engine stages (no clock): ship this much in total to wake the next stage
+        public const float FirstQuota = 300f, QuotaGrowth = 3f;
 
         // Hand work
         public const float MoveSpeed = 4.5f;
@@ -88,6 +97,7 @@ namespace GrandEngine
         public static readonly int[] Bought = new int[Kinds];
         public static int Catalysts;                       // carried by the engineer
         public static int Embers;                          // v6.5: Ember shards, thrown out by ships from the red; research needs them
+        public static float Integrity = Tune.IntegrityMax; // v6.6
         public static int Streak;
         public static float LastShipTime = -999f;
         public static float SessionStart;
@@ -99,13 +109,13 @@ namespace GrandEngine
             Credits = 0; Runs = Meltdowns = Redlines = 0;
             for (int i = 0; i < Level.Length; i++) Level[i] = 0;
             for (int i = 0; i < Stock.Length; i++) { Stock[i] = 0; Bought[i] = 0; }
-            Catalysts = 0; Embers = 0; Streak = 0; LastShipTime = -999f;
+            Catalysts = 0; Embers = 0; Integrity = Tune.IntegrityMax; Streak = 0; LastShipTime = -999f;
             BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0; Combo.ResetCodex();
             delivered.Clear(); deliveredSum = 0; BestPerMinute = 0;
         }
 
         public static int Capacity => 12 + 6 * Level[(int)Upg.Capacity] + BonusCapacity;
-        public static int Carry => 6 + 4 * Level[(int)Upg.Carry] + BonusCarry;
+        public static int Carry => 16 + 4 * Level[(int)Upg.Carry] + BonusCarry; // v6.6: your stack is your inventory for hand crafting
         public static float MineTime => Tune.MineTime * Mathf.Pow(0.8f, Level[(int)Upg.Pick]);
         public static int Tolerance => Level[(int)Upg.Tolerance] + BonusTolerance;
         public static float CeilingMean => Tune.CeilingMean + Tune.CeilingPerTolerance * Tolerance + Omens.CeilingShift;
@@ -201,6 +211,8 @@ namespace GrandEngine
             return 1;
         }
 
+        // v6.6: how much engine integrity one shipped item mends (assembled goods only)
+        public static float Mend(OreType t) => t == OreType.Gear ? 0.5f : t == OreType.Circuit ? 2f : t == OreType.Lens ? 6f : 0f;
         public static bool Processed(OreType t) => t >= OreType.IronBar;
         public static bool Part(OreType t) => t >= OreType.Gear; // assembled goods
         public static Family FamilyOf(OreType t) => (Family)((int)t % 3);

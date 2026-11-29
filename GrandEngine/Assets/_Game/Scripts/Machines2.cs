@@ -284,6 +284,7 @@ namespace GrandEngine
                 {
                     for (int i = 0; i < r.items.Count; i++) if (front.CanTake(r.items[i], origin)) { hand = r.TakeAt(i); break; }
                 }
+                else if (back is Drill d && !d.wrecked && d.buffer.Count > 0 && front.CanTake(d.buffer.Peek(), origin)) hand = d.buffer.Dequeue();
                 if (hand != null) { t = 0; handVis = ItemVis(hand.Value, boom); handVis.transform.localPosition = new Vector3(0, 0.12f, 0.6f); handVis.transform.localScale = Vector3.one * 0.25f; }
             }
             else

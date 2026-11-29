@@ -187,20 +187,24 @@ namespace GrandEngine
             Box(new Rect(x + bw * 3, y, bw - 8 * s, 78 * s), "Fuel value in", $"{e.Fuel:0}", numStyle, Color.white, $"chamber {e.Count}  dry in {Mathf.Max(0, e.StarveIn):0}s");
             y += 84 * s;
 
-            // ladder
+            // v6.6 shift log: one chip per gear shift this burn (+0.25 per step, doubled in the red)
             float lx = x;
             var chip = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(small.fontSize * 0.8f) };
-            for (int i = 0; i < Tune.Ladder.Length; i++)
+            string[] sw = { "SHORT", "CLEAN", "PERFECT", "OVER" };
+            Color[] sc = { new Color(0.55f, 0.55f, 0.6f), new Color(0.94f, 0.48f, 0.23f), new Color(1f, 0.85f, 0.3f), new Color(1f, 0.3f, 0.25f) };
+            int from = Mathf.Max(0, e.shifts.Count - 9);
+            for (int i = from; i < e.shifts.Count; i++)
             {
-                string t = $"x{Tune.Ladder[i]:0.#}";
-                float cw = (16 + 9 * t.Length) * s;
+                int k = e.shifts[i];
+                float cw = (16 + 9 * sw[k].Length) * s;
                 var r = new Rect(lx, y, cw, 22 * s);
-                bool on = i == e.Pushes, past = i < e.Pushes;
-                Fill(r, on ? new Color(0.94f, 0.48f, 0.23f) : new Color(1, 1, 1, past ? 0.18f : 0.06f));
-                chip.normal.textColor = on ? Color.black : past ? Color.white : new Color(0.65f, 0.65f, 0.68f);
-                GUI.Label(r, t, chip);
+                bool last = i == e.shifts.Count - 1;
+                Fill(r, last ? Color.Lerp(sc[k], Color.white, e.ShiftPop * 0.6f) : sc[k] * new Color(1, 1, 1, 0.45f));
+                chip.normal.textColor = last ? Color.black : Color.white;
+                GUI.Label(r, sw[k], chip);
                 lx += cw + 4 * s;
             }
+            if (e.shifts.Count == 0) { chip.normal.textColor = new Color(0.65f, 0.65f, 0.68f); chip.alignment = TextAnchor.MiddleLeft; GUI.Label(new Rect(lx, y, 520 * s, 22 * s), "No shifts yet: hold SPACE to rev, let go in the window", chip); }
             y += 30 * s;
 
             // honest heat dial
@@ -215,7 +219,7 @@ namespace GrandEngine
             Tint(new Rect(pivot.x - 11 * s, pivot.y - 11 * s, 22 * s, 22 * s), roundTex, new Color(0.12f, 0.12f, 0.13f));
             var hs = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, fontStyle = FontStyle.Bold, wordWrap = false };
             hs.normal.textColor = e.InRed ? new Color(1f, 0.4f, 0.35f) : Color.white;
-            GUI.Label(new Rect(dial.x - 20 * s, dial.yMax + 2 * s, dial.width + 40 * s, 22 * s), e.InRed ? "IN THE RED: pays x2, the fuse is burning" : "HEAT: nothing melts below the red", hs);
+            GUI.Label(new Rect(dial.x - 20 * s, dial.yMax + 2 * s, dial.width + 40 * s, 22 * s), e.InRed ? "IN THE RED: pays x2. How far can it go?" : "HEAT: nothing melts below the red", hs);
 
             // right of the dial: fuel line, arm, controls
             float rx = dial.xMax + 18 * s, rw = panel.xMax - rx - 14 * s, ry = y;
@@ -233,7 +237,16 @@ namespace GrandEngine
             var armSt = new GUIStyle(small); armSt.normal.textColor = ComboArm.NextReady() != null ? new Color(0.6f, 1f, 0.7f) : new Color(0.75f, 0.75f, 0.78f);
             GUI.Label(new Rect(rx, ry, rw, 22 * s), ArmStatus(), armSt);
             ry += 24 * s;
-            GUI.Label(new Rect(rx, ry, rw, 22 * s), "SPACE push    HOLD F ship    V vent", lab);
+            // rev gauge: hold SPACE, let go inside the window (gold core = perfect)
+            var gauge = new Rect(rx, ry, rw, 16 * s);
+            Fill(gauge, new Color(1, 1, 1, 0.07f));
+            Fill(new Rect(gauge.x + gauge.width * e.WinLo, gauge.y, gauge.width * (e.WinHi - e.WinLo), gauge.height), new Color(0.94f, 0.48f, 0.23f, 0.55f));
+            float third = (e.WinHi - e.WinLo) / 3f;
+            Fill(new Rect(gauge.x + gauge.width * (e.WinLo + third), gauge.y, gauge.width * third, gauge.height), new Color(1f, 0.85f, 0.3f, 0.85f));
+            Fill(new Rect(gauge.x + gauge.width * 0.985f, gauge.y, gauge.width * 0.015f, gauge.height), new Color(1f, 0.25f, 0.2f, 0.9f));
+            if (e.Revving || e.Rev > 0) Fill(new Rect(gauge.x + gauge.width * e.Rev - 2 * s, gauge.y - 3 * s, 4 * s, gauge.height + 6 * s), Color.white);
+            ry += 20 * s;
+            GUI.Label(new Rect(rx, ry, rw, 22 * s), e.State == EngineState.Spooling ? "shifting..." : "HOLD SPACE rev, let go in the window    HOLD F ship    V vent", lab);
             if (en.ShipHold > 0) Bar(new Rect(rx, ry + 22 * s, rw, 8 * s), en.ShipHold, new Color(0.4f, 1f, 0.5f));
 
             // combo pop over the panel

@@ -23,9 +23,9 @@ namespace GrandEngine
         public static readonly bool[] RecipeOn = new bool[3];
         public static int SocketCap = 2;
         // v6.5: research costs 10x, takes time (one at a time) and deeper columns need Ember shards.
-        static readonly int[] ColEmbers = { 0, 2, 4, 8, 15 };
-        static readonly float[] ColTime = { 30f, 60f, 120f, 180f, 300f };
-        public static long Cost(Node n) => n.cost * 10;
+        static readonly int[] ColEmbers = { 0, 0, 2, 4, 8, 15 };
+        static readonly float[] ColTime = { 20f, 30f, 60f, 120f, 180f, 300f };
+        public static long Cost(Node n) => n.cost * 2;
         public static int EmberCost(Node n) => ColEmbers[n.col];
         public static float ResearchTime(Node n) => ColTime[n.col];
         public static Node Active; public static float ActiveT;
@@ -37,32 +37,33 @@ namespace GrandEngine
 
         public static readonly Node[] Nodes =
         {
-            // column 0: the basics
-            new Node { id = "smelting", name = "Smelting", desc = "Unlocks the smelter: ore in, bars out (bars pay 3x).", cost = 200, req = new string[0], col = 0, row = 0, apply = () => U(BKind.Smelter) },
-            new Node { id = "logistics", name = "Logistics", desc = "Unlocks the splitter, with ore filters.", cost = 150, req = new string[0], col = 0, row = 1, apply = () => U(BKind.Splitter) },
-            new Node { id = "capacity1", name = "Engine capacity I", desc = "The chamber holds 6 more.", cost = 300, req = new string[0], col = 0, row = 2, apply = () => GameState.Level[(int)Upg.Capacity]++ },
-            new Node { id = "carry1", name = "Carry stack I", desc = "Carry 4 more by hand.", cost = 150, req = new string[0], col = 0, row = 3, apply = () => GameState.Level[(int)Upg.Carry]++ },
-            new Node { id = "pick1", name = "Better pick I", desc = "Hand mining is 20% faster.", cost = 120, req = new string[0], col = 0, row = 4, apply = () => GameState.Level[(int)Upg.Pick]++ },
+            // v6.6 column 0: you start with only your hands. These are the first things to research.
+            new Node { id = "belts", name = "Belts", desc = "Unlocks belts (craft 10 from 2 iron bar + 1 gear).", cost = 40, req = new string[0], col = 0, row = 0, apply = () => U(BKind.Belt) },
+            new Node { id = "inserters", name = "Inserters", desc = "Unlocks the inserter: it lifts from a belt, rack or drill into the next thing.", cost = 60, req = new string[0], col = 0, row = 1, apply = () => U(BKind.Inserter) },
+            new Node { id = "drills", name = "Drills", desc = "Unlocks the drill: it mines a small vein into its own buffer. An inserter (or your hand) takes it out.", cost = 80, req = new string[0], col = 0, row = 2, apply = () => U(BKind.Drill) },
+            new Node { id = "stoking", name = "Stoking", desc = "Unlocks the stoking rack and the combo arm.", cost = 120, req = new string[0], col = 0, row = 3, apply = () => { U(BKind.Rack); U(BKind.Arm); } },
+            new Node { id = "capacity1", name = "Engine capacity I", desc = "The chamber holds 6 more.", cost = 150, req = new string[0], col = 0, row = 4, apply = () => GameState.Level[(int)Upg.Capacity]++ },
             // column 1
-            new Node { id = "automation", name = "Automation", desc = "Unlocks the assembler and the gear recipe (2 iron bar + 1 copper bar).", cost = 600, req = new[] { "smelting" }, col = 1, row = 0, apply = () => { U(BKind.Assembler); RecipeOn[0] = true; } },
-            new Node { id = "fastbelts", name = "Fast belts", desc = "Belts and crossings run 30% faster.", cost = 900, req = new[] { "logistics" }, col = 1, row = 1, apply = () => BeltMult = 1.3f },
-            new Node { id = "sockets2", name = "Charge sockets II", desc = "Socket 4 charges in one burn (was 2).", cost = 800, req = new[] { "capacity1" }, col = 1, row = 2, apply = () => SocketCap = 4 },
-            new Node { id = "capacity2", name = "Engine capacity II", desc = "The chamber holds 6 more.", cost = 900, req = new[] { "capacity1" }, col = 1, row = 3, apply = () => GameState.Level[(int)Upg.Capacity]++ },
-            new Node { id = "deepdrill", name = "Deep drilling", desc = "Unlocks the big drill for big veins (3x speed).", cost = 1200, req = new[] { "smelting" }, col = 1, row = 4, apply = () => U(BKind.BigDrill) },
+            new Node { id = "smelting", name = "Smelting", desc = "Unlocks the smelter: ore in, bars out (bars pay 3x).", cost = 200, req = new[] { "drills" }, col = 1, row = 0, apply = () => U(BKind.Smelter) },
+            new Node { id = "logistics", name = "Logistics", desc = "Unlocks the splitter, with ore filters.", cost = 150, req = new[] { "belts" }, col = 1, row = 1, apply = () => U(BKind.Splitter) },
+            new Node { id = "capacity2", name = "Engine capacity II", desc = "The chamber holds 6 more.", cost = 450, req = new[] { "capacity1" }, col = 1, row = 4, apply = () => GameState.Level[(int)Upg.Capacity]++ },
             // column 2
-            new Node { id = "electronics", name = "Electronics", desc = "Circuit recipe: 1 gear + 2 copper bar + 1 iron bar.", cost = 1500, req = new[] { "automation" }, col = 2, row = 0, apply = () => RecipeOn[1] = true },
-            new Node { id = "fasthands", name = "Fast hands", desc = "Inserters and the combo arm work 40% faster.", cost = 1200, req = new[] { "automation" }, col = 2, row = 1, apply = () => { InserterMult = 1.4f; ArmMult = 1.4f; } },
-            new Node { id = "tolerance1", name = "Engine tolerance I", desc = "The red zone moves up 12 heat and its fuse lasts about 4 s longer.", cost = 1000, req = new[] { "capacity2" }, col = 2, row = 2, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
-            new Node { id = "carry2", name = "Carry stack II", desc = "Carry 4 more by hand.", cost = 600, req = new[] { "carry1" }, col = 2, row = 3, apply = () => GameState.Level[(int)Upg.Carry]++ },
-            new Node { id = "pick2", name = "Better pick II", desc = "Hand mining is 20% faster again.", cost = 500, req = new[] { "pick1" }, col = 2, row = 4, apply = () => GameState.Level[(int)Upg.Pick]++ },
+            new Node { id = "automation", name = "Automation", desc = "Unlocks the assembler and the gear recipe (2 iron bar + 1 copper bar).", cost = 600, req = new[] { "smelting" }, col = 2, row = 0, apply = () => { U(BKind.Assembler); RecipeOn[0] = true; } },
+            new Node { id = "fastbelts", name = "Fast belts", desc = "Belts and crossings run 30% faster.", cost = 900, req = new[] { "logistics" }, col = 2, row = 1, apply = () => BeltMult = 1.3f },
+            new Node { id = "deepdrill", name = "Deep drilling", desc = "Unlocks the big drill for big veins (3x speed).", cost = 1200, req = new[] { "smelting" }, col = 2, row = 2, apply = () => U(BKind.BigDrill) },
+            new Node { id = "sockets2", name = "Charge sockets II", desc = "Socket 4 charges in one burn (was 2).", cost = 800, req = new[] { "capacity2" }, col = 2, row = 3, apply = () => SocketCap = 4 },
+            new Node { id = "tolerance1", name = "Engine tolerance I", desc = "The red zone moves up 12 heat, and the engine takes a bit more past the red before it can melt.", cost = 1000, req = new[] { "capacity2" }, col = 2, row = 4, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
             // column 3
-            new Node { id = "optics", name = "Optics", desc = "Lens recipe: 1 circuit + 2 cut aurite + 1 gear.", cost = 4000, req = new[] { "electronics" }, col = 3, row = 0, apply = () => RecipeOn[2] = true },
-            new Node { id = "capacity3", name = "Engine capacity III", desc = "The chamber holds 6 more.", cost = 2700, req = new[] { "capacity2" }, col = 3, row = 1, apply = () => GameState.Level[(int)Upg.Capacity]++ },
-            new Node { id = "sockets3", name = "Charge sockets III", desc = "Socket all 6 charges in one burn.", cost = 3500, req = new[] { "sockets2", "tolerance1" }, col = 3, row = 2, apply = () => SocketCap = 6 },
-            new Node { id = "tolerance2", name = "Engine tolerance II", desc = "Red zone up 12 more, fuse about 4 s longer.", cost = 3000, req = new[] { "tolerance1" }, col = 3, row = 3, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
+            new Node { id = "electronics", name = "Electronics", desc = "Circuit recipe: 1 gear + 2 copper bar + 1 iron bar.", cost = 1500, req = new[] { "automation" }, col = 3, row = 0, apply = () => RecipeOn[1] = true },
+            new Node { id = "fasthands", name = "Fast hands", desc = "Inserters and the combo arm work 40% faster.", cost = 1200, req = new[] { "automation" }, col = 3, row = 1, apply = () => { InserterMult = 1.4f; ArmMult = 1.4f; } },
+            new Node { id = "capacity3", name = "Engine capacity III", desc = "The chamber holds 6 more.", cost = 2700, req = new[] { "capacity2" }, col = 3, row = 3, apply = () => GameState.Level[(int)Upg.Capacity]++ },
+            new Node { id = "tolerance2", name = "Engine tolerance II", desc = "Red zone up 12 more, and a bit more room past the red.", cost = 3000, req = new[] { "tolerance1" }, col = 3, row = 4, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
             // column 4
-            new Node { id = "chargeforge", name = "Charge forge", desc = "Unlocks the forge: 1 lens + 2 cut aurite make one charge (slow).", cost = 6000, req = new[] { "optics" }, col = 4, row = 0, apply = () => U(BKind.Forge) },
-            new Node { id = "tolerance3", name = "Engine tolerance III", desc = "Red zone up 12 more, fuse about 4 s longer.", cost = 8000, req = new[] { "tolerance2" }, col = 4, row = 3, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
+            new Node { id = "optics", name = "Optics", desc = "Lens recipe: 1 circuit + 2 cut aurite + 1 gear.", cost = 4000, req = new[] { "electronics" }, col = 4, row = 0, apply = () => RecipeOn[2] = true },
+            new Node { id = "sockets3", name = "Charge sockets III", desc = "Socket all 6 charges in one burn.", cost = 3500, req = new[] { "sockets2", "tolerance1" }, col = 4, row = 3, apply = () => SocketCap = 6 },
+            // column 5
+            new Node { id = "chargeforge", name = "Charge forge", desc = "Unlocks the forge: 1 lens + 2 cut aurite make one charge (slow).", cost = 6000, req = new[] { "optics" }, col = 5, row = 0, apply = () => U(BKind.Forge) },
+            new Node { id = "tolerance3", name = "Engine tolerance III", desc = "Red zone up 12 more, and a bit more room past the red.", cost = 8000, req = new[] { "tolerance2" }, col = 5, row = 4, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
         };
 
         public static Node Find(string id) { foreach (var n in Nodes) if (n.id == id) return n; return null; }
@@ -104,66 +105,125 @@ namespace GrandEngine
             Done.Clear(); Active = null; ActiveT = 0;
             for (int i = 0; i < Unlocked.Length; i++) Unlocked[i] = false;
             for (int i = 0; i < RecipeOn.Length; i++) RecipeOn[i] = false;
-            U(BKind.Belt); U(BKind.Drill); U(BKind.Rack); U(BKind.Arm); U(BKind.Inserter);
+            // v6.6: nothing is unlocked. You start with your hands.
             SocketCap = 2; BeltMult = InserterMult = ArmMult = 1f;
         }
     }
 
-    // Factorio-style hand crafting: costs credits and takes time; it runs in a queue while you play.
+    // v6.6 Factorio-style hand crafting: recipes take items from what you carry (no credits) and take time.
+    // Parts go back into your stack; buildings go into stock. The queue runs while you play.
     public static class Craft
     {
-        public static readonly List<BKind> Queue = new List<BKind>();
-        public static float T;
-
-        public static float Time(BKind k)
+        public class Recipe
         {
-            switch (k)
-            {
-                case BKind.Belt: case BKind.Inserter: return 1f;
-                case BKind.Splitter: case BKind.Rack: return 2f;
-                case BKind.Drill: case BKind.Smelter: return 3f;
-                case BKind.Assembler: return 4f;
-                case BKind.Arm: return 5f;
-                default: return 6f;
-            }
+            public string name; public bool building; public BKind kind; public OreType item; public int amount = 1;
+            public OreType[] ins; public float time;
+            public System.Func<bool> on; public string lockedBy = "";
+            public bool On => on == null || on();
         }
 
-        public static bool Add(BKind k)
+        static Recipe P(OreType o, float t, System.Func<bool> on, string lk, params OreType[] ins) => new Recipe { name = Ore.Name(o), item = o, ins = ins, time = t, on = on, lockedBy = lk };
+        static Recipe B(BKind k, float t, params OreType[] ins) => new Recipe { name = GameState.BNames[(int)k], building = true, kind = k, amount = k == BKind.Belt ? 10 : 1, ins = ins, time = t, on = () => Tech.Unlocked[(int)k], lockedBy = Tech.UnlockedBy(k) };
+        const OreType Fe = OreType.Iron, Cu = OreType.Copper, Au = OreType.Aurite, FeB = OreType.IronBar, CuB = OreType.CopperBar, AuC = OreType.AuriteCut, G = OreType.Gear, Ci = OreType.Circuit, Le = OreType.Lens;
+
+        public static readonly Recipe[] Parts =
         {
-            if (!Tech.Unlocked[(int)k]) return false;
-            long c = GameState.BuildCost(k);
-            if (GameState.Credits < c) { Telemetry.Log("craft_denied", "kind", k.ToString(), "cost", c, "short", c - GameState.Credits); return false; }
-            GameState.Credits -= c;
-            GameState.Bought[(int)k]++;
-            Queue.Add(k);
-            Telemetry.Log("craft_queue", "kind", k.ToString(), "cost", c, "queue", Queue.Count);
+            P(FeB, 2.5f, null, "", Fe, Fe),
+            P(CuB, 2.5f, null, "", Cu, Cu),
+            P(AuC, 3f, null, "", Au, Au),
+            P(G, 3f, null, "", FeB, FeB, CuB),
+            P(Ci, 5f, () => Tech.RecipeOn[1], "Electronics", G, CuB, CuB, FeB),
+            P(Le, 8f, () => Tech.RecipeOn[2], "Optics", Ci, AuC, AuC, G),
+        };
+        static Recipe[] builds;
+        public static Recipe[] Builds => builds ?? (builds = new[]
+        {
+            B(BKind.Belt, 1.5f, FeB, FeB, G),
+            B(BKind.Inserter, 1.5f, G, CuB),
+            B(BKind.Splitter, 2f, G, G, CuB, CuB),
+            B(BKind.Drill, 3f, G, G, G, FeB, FeB),
+            B(BKind.BigDrill, 6f, G, G, G, G, G, G, Ci, Ci),
+            B(BKind.Smelter, 3f, FeB, FeB, FeB, FeB, CuB, CuB),
+            B(BKind.Assembler, 4f, G, G, G, G, CuB, CuB, CuB),
+            B(BKind.Forge, 6f, Ci, Ci, Le),
+            B(BKind.Rack, 2f, FeB, FeB, FeB, FeB),
+            B(BKind.Arm, 5f, G, G, G, CuB, CuB),
+        });
+        public static Recipe For(BKind k) { foreach (var r in Builds) if (r.kind == k) return r; return null; }
+        public static Recipe ForItem(OreType t) { foreach (var r in Parts) if (r.item == t) return r; return null; }
+
+        public static readonly List<Recipe> Queue = new List<Recipe>();
+        public static float T;
+        public static float Time(Recipe r) => r.time;
+        public static float Time(BKind k) => For(k).time;
+
+        // "2 iron bar + 1 gear" (with what you carry next to each, when have is true)
+        public static string Ingredients(Recipe r, bool have)
+        {
+            var en = Engineer.I; var sb = new StringBuilder(); var seen = new List<OreType>();
+            foreach (var t in r.ins)
+            {
+                if (seen.Contains(t)) continue; seen.Add(t);
+                int n = 0; foreach (var u in r.ins) if (u == t) n++;
+                if (sb.Length > 0) sb.Append(" + ");
+                sb.Append($"{n} {Ore.Name(t).ToLower()}");
+                if (have && en) sb.Append($" ({en.CountOf(t)})");
+            }
+            return sb.ToString();
+        }
+
+        public static string UsedIn(OreType t)
+        {
+            var sb = new StringBuilder();
+            foreach (var r in Parts) if (System.Array.IndexOf(r.ins, t) >= 0) sb.Append((sb.Length > 0 ? ", " : "") + r.name);
+            foreach (var r in Builds) if (System.Array.IndexOf(r.ins, t) >= 0) sb.Append((sb.Length > 0 ? ", " : "") + r.name.Replace(" x10", "s"));
+            return sb.Length > 0 ? sb.ToString() : "nothing by hand (feed it to the engine)";
+        }
+
+        public static bool CanMake(Recipe r)
+        {
+            var en = Engineer.I; if (!en || !r.On) return false;
+            foreach (var t in r.ins) { int n = 0; foreach (var u in r.ins) if (u == t) n++; if (en.CountOf(t) < n) return false; }
             return true;
         }
+
+        public static bool Add(Recipe r)
+        {
+            if (!CanMake(r)) { Telemetry.Log("craft_denied", "recipe", r.name, "on", r.On); return false; }
+            var en = Engineer.I;
+            foreach (var t in r.ins) en.Take(t, 1);
+            if (r.building) GameState.Bought[(int)r.kind]++;
+            Queue.Add(r);
+            Telemetry.Log("craft_queue", "recipe", r.name, "queue", Queue.Count);
+            return true;
+        }
+        public static bool Add(BKind k) => Add(For(k));
 
         public static void Cancel(int i)
         {
             if (i < 0 || i >= Queue.Count) return;
-            var k = Queue[i];
-            GameState.Bought[(int)k] = Mathf.Max(0, GameState.Bought[(int)k] - 1);
-            GameState.Credits += GameState.BuildCost(k);
+            var r = Queue[i];
+            if (r.building) GameState.Bought[(int)r.kind] = Mathf.Max(0, GameState.Bought[(int)r.kind] - 1);
+            var en = Engineer.I; if (en) foreach (var t in r.ins) en.Add(t);
             Queue.RemoveAt(i);
             if (i == 0) T = 0;
-            Telemetry.Log("craft_cancel", "kind", k.ToString());
+            Telemetry.Log("craft_cancel", "recipe", r.name);
         }
 
         public static void Tick(float dt)
         {
             if (Queue.Count == 0) { T = 0; return; }
             T += dt;
-            var k = Queue[0];
-            if (T < Time(k)) return;
+            var r = Queue[0];
+            if (T < r.time) return;
             T = 0;
             Queue.RemoveAt(0);
-            GameState.Stock[(int)k] += k == BKind.Belt ? 10 : 1;
-            Telemetry.Log("craft_done", "kind", k.ToString());
+            if (r.building) GameState.Stock[(int)r.kind] += r.amount;
+            else { var en = Engineer.I; if (en) for (int k = 0; k < r.amount; k++) en.Add(r.item); }
+            Telemetry.Log("craft_done", "recipe", r.name);
         }
 
-        public static float Progress => Queue.Count == 0 ? 0 : T / Time(Queue[0]);
+        public static float Progress => Queue.Count == 0 ? 0 : T / Queue[0].time;
     }
 
     // The quickbar: 10 slots, each holds a building kind (or nothing). Hover an item in the inventory and press 1-0 to set it.
@@ -220,7 +280,7 @@ namespace GrandEngine
                 PathNow = System.IO.Path.Combine(dir, name);
                 w = new StreamWriter(PathNow, true, new UTF8Encoding(false)) { AutoFlush = true };
             }
-            Log("session_start", "version", Application.version, "build", "graybox-v6.5", "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
+            Log("session_start", "version", Application.version, "build", "graybox-v6.6", "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
             Application.quitting += () => { Log("session_end", "minutes", (UnityEngine.Time.realtimeSinceStartup - started) / 60f, "runs", GameState.Runs, "meltdowns", GameState.Meltdowns, "researched", Tech.Done.Count); w?.Close(); w = null; };
         }
 
@@ -274,7 +334,7 @@ namespace GrandEngine
             var en = Engineer.I; var sh = Shift.I;
             Log("snapshot", "charges", GameState.Catalysts, "stock", st.ToString().Trim(), "placed", pl.ToString().Trim(),
                 "carry", en ? en.carry.Count : 0, "value_per_min", GameState.ValuePerMinute, "best_vpm", GameState.BestPerMinute,
-                "shift_left", sh ? sh.timeLeft : 0f, "quota", sh ? sh.quota : 0, "shipped", sh ? sh.shipped : 0,
+                "stage", sh ? sh.index + 1 : 0, "quota", sh ? sh.quota : 0, "shipped", sh ? sh.shipped : 0,
                 "researched", Tech.Done.Count, "researching", Tech.Active != null ? Tech.Active.id : "", "embers", GameState.Embers, "affordable_tech", AffordableTech(), "craft_queue", Craft.Queue.Count,
                 "engine_count", EngineCore.I ? EngineCore.I.Count : 0, "runs", GameState.Runs, "hand_mined", HandMined);
         }

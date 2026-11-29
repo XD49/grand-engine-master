@@ -117,12 +117,13 @@ namespace GrandEngine
             var eng = EngineCore.I;
             if (!eng) return;
             bool near = eng.InReach(transform.position);
-            // SPACE: tap to push (or close the report). Nothing else, so no hold bar on SPACE.
+            // v6.6 SPACE: hold to rev the engine, release inside the window to shift (or tap to close the report).
             if (In.Down(K.Overdrive))
             {
                 if (eng.State == EngineState.Report) eng.CloseReport();
-                else if (eng.Running) eng.Push();
+                else if (eng.Running) eng.BeginRev();
             }
+            if (eng.Revving && !In.Held(K.Overdrive)) eng.ReleaseRev();
             // F: hold at the engine to ignite; hold during a burn to ship.
             if (In.Down(K.Ignite))
             {
@@ -293,18 +294,28 @@ namespace GrandEngine
         public void Add(OreType t)
         {
             carry.Add(t);
-            var c = Prim.Shape(PrimitiveType.Cube, "Carried", backpack, new Vector3(0.6f, 0.6f, 1.2f) * 0.9f, Vector3.zero, Ore.Color(t));
+            var c = Prim.Shape(PrimitiveType.Cube, "Carried", backpack, new Vector3(0.5f, 0.5f, 1f), Vector3.zero, Ore.Color(t));
             int i = stack.Count;
-            c.transform.localPosition = new Vector3((i % 2 == 0 ? -0.3f : 0.3f), 0.6f + 0.55f * (i / 2), 0f);
+            c.transform.localPosition = StackPos(i);
             stack.Add(c);
         }
 
-        void RemoveAt(int i)
+        static Vector3 StackPos(int j) => new Vector3((j % 3 - 1) * 0.52f, 0.6f + 0.52f * (j / 3), 0f);
+
+        public void RemoveAt(int i)
         {
             carry.RemoveAt(i);
             Destroy(stack[i]);
             stack.RemoveAt(i);
-            for (int j = 0; j < stack.Count; j++) stack[j].transform.localPosition = new Vector3((j % 2 == 0 ? -0.3f : 0.3f), 0.6f + 0.55f * (j / 2), 0f);
+            for (int j = 0; j < stack.Count; j++) stack[j].transform.localPosition = StackPos(j);
+        }
+
+        // v6.6 hand crafting: take n of an item from the stack. False (and nothing taken) if you don't have them.
+        public bool Take(OreType t, int n)
+        {
+            if (CountOf(t) < n) return false;
+            for (int k = 0; k < n; k++) RemoveAt(carry.LastIndexOf(t));
+            return true;
         }
 
         void RemoveTop()

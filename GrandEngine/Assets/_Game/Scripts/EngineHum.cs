@@ -30,6 +30,7 @@ namespace GrandEngine
             float r = Mathf.Clamp(engine.Tell, 0f, 1.2f);
             float top = 3.2f + 0.6f * GameState.Tolerance; // upgrades = higher voice at the limit
             freq = engine.Running ? 55f * (1f + (top - 1f) * Mathf.Pow(r, 1.6f)) : 40f;
+            if (engine.Revving) freq *= 1f + 1.3f * engine.Rev;
             amp = engine.Running ? 0.12f + 0.2f * r : (engine.Count > 0 ? 0.04f : 0.015f);
             rattle = engine.Running ? Mathf.Clamp01((r - 0.7f) / 0.4f) * 0.18f : 0f;
         }

@@ -24,13 +24,14 @@ namespace GrandEngine
         public float FillBonus => 1f; // v5: replaced by rule 1 (the burn eats fuel)
         public int Distinct { get { int m = seen; foreach (var t in contents) m |= 1 << (int)t; int n = 0; while (m != 0) { n += m & 1; m >>= 1; } return n; } }
         public float Variety => 1f + Tune.VarietyPerType * Mathf.Max(0, Distinct - 1);
-        public float Multiplier => Tune.PushMult(Pushes);
+        public float Steps { get; private set; }
+        public float Multiplier => 1f + Tune.PushStep * Steps;
         public float CatalystMult => Tune.ChargeMult(Sockets);
         public float Projected => Fuel * FillBonus * Variety * Multiplier * CatalystMult * Omens.PayMult;
         public bool Running => State == EngineState.Burning || State == EngineState.Spooling;
         public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * Omens.BlastMult;
-        // v6.5: tells follow the true fuse: 0.75 at the edge of the red, 1.0 when the fuse is gone. Honest, never faked.
-        public float Tell => Running && InRed ? 0.75f + 0.25f * FuseUsed : 0.75f * Heat / Mathf.Max(1f, RedStart);
+        // v6.6: tells follow the true limit: 0.75 at the edge of the red, 1.0 at the limit. Honest, never faked.
+        public float Tell => Running && InRed ? 0.75f + 0.25f * Closeness : 0.75f * Heat / Mathf.Max(1f, RedStart);
         public float StepPop { get; private set; }
         public bool CanPush => State == EngineState.Burning && Count >= PushCostNow;
         public int PushCostNow => Tune.PushCost(Pushes);
@@ -40,14 +41,26 @@ namespace GrandEngine
         public float RedStart => GameState.CeilingMean - RedHalfNow;
         public float RedEnd => GameState.CeilingMean + RedHalfNow;
         public bool InRed => Heat >= RedStart;
-        // v6.5: the red zone burns a hidden fuse. Below the red nothing can melt; in the red it burns, faster the deeper you are.
-        float fuse, redTime; int redPushes; bool redWarned;
-        public float FuseUsed => fuse > 0 ? Mathf.Clamp01(redTime / fuse) : 0f;
-        public float RedTime => redTime;
+        // v6.6: no fuse. Inside the red sits a hidden safe margin, then the real limit a random way further on.
+        float limit, grace, mendIn; int redEmbers; bool redWarned;
+        public float Limit => limit;
+        public float Closeness => Mathf.Clamp01((Heat - RedStart) / Mathf.Max(1f, limit - RedStart));
         public float Depth => Mathf.Clamp01((Heat - RedStart) / Mathf.Max(1f, RedEnd - RedStart));
-        public float FuseMean => Tune.FuseBase + Tune.FusePerTolerance * GameState.Tolerance;
-        public float FuseSdNow => Tune.FuseSd + Tune.ChargeFuseSd * Sockets;
-        public int EmbersIfShipped => Mathf.RoundToInt((Mathf.Floor(redTime / Tune.EmberPerRedSec) + redPushes) * (1f + Tune.EmberPerCharge * Sockets));
+        public float GraceNow => Tune.RedGrace + Tune.GracePerTolerance * GameState.Tolerance;
+        public float LimitSdNow => Tune.LimitSd + Tune.ChargeLimitSd * Sockets;
+        public int EmbersIfShipped => Mathf.RoundToInt(redEmbers * (1f + Tune.EmberPerCharge * Sockets));
+        // v6.6 gear shift
+        public bool Revving { get; private set; }
+        public float Rev { get; private set; }
+        public float WinCenter { get; private set; } = 0.76f;
+        public float WinHalf => Tune.WinHalf * (1f - Tune.WinShrink * Depth);
+        public float WinLo => WinCenter - WinHalf;
+        public float WinHi => WinCenter + WinHalf;
+        public readonly List<int> shifts = new List<int>(); // 0 short, 1 clean, 2 perfect, 3 over-rev
+        public int LastShift { get; private set; } = -1;
+        public float ShiftPop { get; private set; }
+        int pendingShift;
+        void RollWindow() => WinCenter = Random.Range(Tune.WinCenterLo, Tune.WinCenterHi);
         public float GentleAdd(float from, float add, float redCap)
         {
             float below = Mathf.Max(0, RedStart - from);
@@ -193,6 +206,7 @@ namespace GrandEngine
             if (Running) { if (hand) handFed++; else beltItems++; }
             contents.Add(t);
             Fuel += Ore.Value(t);
+            mendIn += Ore.Mend(t);
             seen |= 1 << (int)t;
             GameState.Delivered(Ore.Value(t));
             if (Running && hand)
@@ -222,29 +236,53 @@ namespace GrandEngine
         public void Ignite()
         {
             if (!CanIgnite) return;
-            ceiling = RedStart; // v6.5: only drawn in the black box (where the red begins)
-            fuse = Mathf.Max(Tune.FuseMin, Prim.Gaussian(FuseMean, FuseSdNow)); redTime = 0; redPushes = 0; redWarned = false;
-            Pushes = 0;
+            ceiling = RedStart; // only drawn in the black box (where the red begins)
+            grace = RedStart + GraceNow;
+            limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
+            redEmbers = 0; redWarned = false; mendIn = 0;
+            Pushes = 0; Steps = 0; shifts.Clear(); Revving = false; Rev = 0; LastShift = -1; RollWindow();
             VentsLeft = Tune.VentsPerRun;
-            report = new RunReport { ceiling = ceiling, startHeat = Heat, catalysts = Sockets };
+            report = new RunReport { ceiling = ceiling, grace = grace, limit = limit, startHeat = Heat, catalysts = Sockets };
             report.Note(Heat);
             Combos.ResetBurn();
             State = EngineState.Burning;
             IsoCamera.Kick(0.4f);
             burnStart = Time.time; beltItems = 0; handFed = 0;
-            Telemetry.Log("ignite", "count", Count, "fuel", Fuel, "mix", Mix(contents), "charges", Sockets, "fuse", fuse, "red_start", RedStart, "red_end", RedEnd, "capacity", GameState.Capacity, "embers", GameState.Embers);
+            Telemetry.Log("ignite", "count", Count, "fuel", Fuel, "mix", Mix(contents), "charges", Sockets, "grace", grace, "limit", limit, "red_start", RedStart, "red_end", RedEnd, "capacity", GameState.Capacity, "embers", GameState.Embers);
         }
 
-        // Tap SPACE: one overdrive push. Steps the payout up the ladder; heat jumps by a random amount that grows each push.
-        public void Push()
+        // v6.6 gear shift: hold SPACE to rev, release inside the window to shift.
+        public void BeginRev()
+        {
+            if (State != EngineState.Burning || Revving) return;
+            int cost = PushCostNow;
+            if (Count < cost) { Flash?.Invoke($"NEED {cost} FUEL TO PUSH", new Color(1f, 0.6f, 0.3f)); return; }
+            Revving = true; Rev = 0;
+        }
+
+        public void ReleaseRev()
+        {
+            if (!Revving) return;
+            Revving = false;
+            if (State != EngineState.Burning) return;
+            int r = Rev >= 1f || Rev > WinHi ? 3 : Rev < WinLo ? 0 : Mathf.Abs(Rev - WinCenter) <= WinHalf / 3f ? 2 : 1;
+            Telemetry.Log("shift", "result", Tune.ShiftName[r], "rev", Rev, "win_lo", WinLo, "win_hi", WinHi, "heat", Heat, "in_red", InRed);
+            Push(r);
+        }
+
+        // Kept for scripts/tests: an instant clean shift.
+        public void Push() => Push(1);
+
+        public void Push(int result)
         {
             if (State != EngineState.Burning) return;
             int cost = PushCostNow;
             if (Count < cost) { Flash?.Invoke($"NEED {cost} FUEL TO PUSH", new Color(1f, 0.6f, 0.3f)); return; }
             for (int i = 0; i < cost; i++) contents.RemoveAt(0); // burned: its value stays in the pay
-            float g = Mathf.Pow(Tune.IncGrowth, Pushes) * Omens.RampMult;
+            float g = Mathf.Pow(Tune.IncGrowth, Pushes) * Omens.RampMult, f = Tune.ShiftHeat[result];
+            pendingShift = result;
             spoolFrom = Heat;
-            spoolTo = Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g), Random.Range(Tune.RedPushLo, Tune.RedPushHi));
+            spoolTo = Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g) * f, Random.Range(Tune.RedPushLo, Tune.RedPushHi) * f);
             spoolT = 0;
             State = EngineState.Spooling;
             IsoCamera.Kick(0.2f);
@@ -264,8 +302,8 @@ namespace GrandEngine
             Flash?.Invoke("VENT", new Color(0.25f, 0.82f, 0.85f));
         }
 
-        // v6.5: how much of the hidden fuse is gone (shown only in the black box afterwards).
-        public float NextMeltOdds() => FuseUsed;
+        // v6.6: how close to the hidden limit you are (shown only in the black box afterwards).
+        public float NextMeltOdds() => Closeness;
 
         public void Ship() => Ship(false);
 
@@ -279,14 +317,16 @@ namespace GrandEngine
             long p = Mathf.RoundToInt(Projected * (redline ? Tune.RedlineMult : 1f));
             int embers = flameOut ? 0 : EmbersIfShipped;
             if (embers > 0) { GameState.Embers += embers; EmberBurst(embers); }
-            report.embers = embers; report.fuse = fuse; report.redTime = redTime;
+            report.embers = embers;
             GameState.Credits += p;
+            float mended = Mathf.Min(mendIn, Tune.IntegrityMax - GameState.Integrity);
+            GameState.Integrity += mended; report.mended = mended;
             GameState.Runs++;
             if (redline) GameState.Redlines++;
             report.Finish(false, redline, Fuel, FillBonus, Variety, Multiplier, CatalystMult, 1f, p, 0, 0);
             OnShip?.Invoke(p);
             Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Time.time - burnStart,
-                "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "fuse_used", odds, "fuse", fuse, "red_time", redTime, "embers", embers, "embers_total", GameState.Embers, "heat", Heat);
+                "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat);
             EndRun();
             Flash?.Invoke((redline ? $"REDLINE  +{p:N0}" : flameOut ? $"FLAMED OUT  +{p:N0}" : $"SHIPPED  +{p:N0}") + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
             var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(1f, 1.5f, 1f), Vector3.up * 8f, new Color(0.91f, 0.87f, 0.78f));
@@ -295,8 +335,8 @@ namespace GrandEngine
 
         void CheckMelt()
         {
-            if (!Running || redTime < fuse) return;
-            report.fuse = fuse; report.redTime = redTime;
+            if (!Running || Heat < limit) return;
+            Revving = false;
             long salvage = Mathf.RoundToInt(Fuel * Tune.SalvageShare);
             long repair = Mathf.RoundToInt(Fuel * Tune.RepairShare);
             GameState.Credits = System.Math.Max(0, GameState.Credits + salvage - repair);
@@ -306,9 +346,12 @@ namespace GrandEngine
             int wrecked = Blast.Detonate(radius);
             report.Finish(true, false, Fuel, FillBonus, Variety, Multiplier, CatalystMult, 1f, salvage, repair, wrecked);
             report.blast = radius;
-            Telemetry.Log("meltdown", "salvage", salvage, "repair", repair, "fuel", Fuel, "mult", Multiplier, "charges", report.catalysts, "pushes", report.steps.Count, "seconds", Time.time - burnStart, "wrecked", wrecked, "blast", radius, "fuse", fuse, "red_time", redTime, "heat", Heat);
+            float crack = Tune.CrackBase + Tune.CrackPerCharge * Sockets + Tune.CrackPerPush * Pushes;
+            GameState.Integrity = Mathf.Max(0, GameState.Integrity - crack); report.crack = crack;
+            Telemetry.Log("meltdown", "salvage", salvage, "repair", repair, "fuel", Fuel, "mult", Multiplier, "charges", report.catalysts, "pushes", report.steps.Count, "seconds", Time.time - burnStart, "wrecked", wrecked, "blast", radius, "limit", limit, "grace", grace, "shifts", ShiftLog(), "crack", crack, "integrity", GameState.Integrity, "heat", Heat);
             EndRun();
-            Flash?.Invoke($"MELTDOWN   salvage {salvage}  repair -{repair}", new Color(1f, 0.3f, 0.2f));
+            Flash?.Invoke($"MELTDOWN   the engine cracks -{crack:0}%", new Color(1f, 0.3f, 0.2f));
+            if (GameState.Integrity <= 0) Shift.I?.EngineDark();
         }
 
         // Ember shards fly out of the crown when you ship from the red.
@@ -326,8 +369,11 @@ namespace GrandEngine
             }
         }
 
+        string ShiftLog() { var sb = new System.Text.StringBuilder(); foreach (var x in shifts) sb.Append("SCPO"[x]); return sb.ToString(); }
+
         void EndRun()
         {
+            if (report != null) report.shifts.AddRange(shifts);
             if (report != null) { report.combos = Combos.Landed; report.bestStreak = Combos.BestStreak; report.comboBonus = Combos.BonusTotal; }
             Combos.ResetBurn();
             Last = report;
@@ -335,7 +381,7 @@ namespace GrandEngine
             contents.Clear();
             Fuel = 0;
             seen = 0; eatT = 0; handItems = 0;
-            Pushes = 0;
+            Pushes = 0; Steps = 0; Revving = false; Rev = 0; mendIn = 0;
             Heat = Tune.HeatIdle;
             Sockets = 0; // catalysts are used up by the burn
             RefreshSockets();
@@ -351,6 +397,7 @@ namespace GrandEngine
         {
             float dt = Time.deltaTime;
             StepPop = Mathf.MoveTowards(StepPop, 0, dt * 2.5f);
+            ShiftPop = Mathf.MoveTowards(ShiftPop, 0, dt * 1.2f);
             GameState.BestPerMinute = Mathf.Max(GameState.BestPerMinute, GameState.ValuePerMinute);
             if (Running)
             {
@@ -358,12 +405,11 @@ namespace GrandEngine
                 eatT += dt;
                 if (eatT >= Tune.BurnEat) { eatT = 0; if (contents.Count > 0) contents.RemoveAt(0); }
                 handItems = Mathf.Min(handItems, contents.Count);
-                if (InRed)
+                if (InRed && !redWarned) { redWarned = true; Flash?.Invoke("IN THE RED: PAYS DOUBLE. HOW FAR WILL IT GO?", new Color(1f, 0.35f, 0.25f)); Telemetry.Log("enter_red", "heat", Heat, "pushes", Pushes, "seconds", Time.time - burnStart); }
+                if (Revving && State == EngineState.Burning)
                 {
-                    redTime += dt * (1f + Tune.FuseDepthRate * Depth);
-                    if (!redWarned) { redWarned = true; Flash?.Invoke("IN THE RED: THE FUSE IS BURNING", new Color(1f, 0.35f, 0.25f)); Telemetry.Log("enter_red", "heat", Heat, "pushes", Pushes, "seconds", Time.time - burnStart); }
-                    CheckMelt();
-                    if (!Running) return;
+                    Rev += dt / Tune.RevTime * (0.55f + 0.9f * Rev);
+                    if (Rev >= 1f) { Rev = 1f; ReleaseRev(); }
                 }
                 if (State == EngineState.Burning && contents.Count == 0) { Ship(true); return; }
             }
@@ -372,16 +418,25 @@ namespace GrandEngine
                 spoolT += dt / Tune.SpoolTime;
                 Heat = Mathf.Lerp(spoolFrom, spoolTo, Mathf.SmoothStep(0, 1, spoolT));
                 report.Note(Heat);
+                CheckMelt();
+                if (!Running) return;
                 if (spoolT >= 1f)
                 {
                     Heat = spoolTo;
                     Pushes++;
-                    if (spoolFrom >= RedStart) { Pushes++; redPushes++; Flash?.Invoke("RED PUSH: DOUBLE STEP", new Color(1f, 0.35f, 0.25f)); }
+                    int sr = pendingShift; bool red = spoolFrom >= RedStart;
+                    float step = Tune.ShiftStep[sr] * (red ? 2f : 1f);
+                    Steps += step;
+                    if (red && (sr == 1 || sr == 2)) redEmbers += Tune.EmberPerRedShift + (sr == 2 ? Tune.EmberPerPerfect : 0);
+                    shifts.Add(sr); LastShift = sr; ShiftPop = 1f;
+                    var sc = sr == 2 ? new Color(0.5f, 1f, 0.6f) : sr == 1 ? new Color(0.85f, 0.95f, 1f) : sr == 0 ? new Color(0.8f, 0.8f, 0.8f) : new Color(1f, 0.3f, 0.2f);
+                    Flash?.Invoke(Tune.ShiftName[sr] + (red ? "  RED x2 STEP" : "") + $"   x{1f + Tune.PushStep * Steps:0.##}", sc);
+                    RollWindow();
                     State = EngineState.Burning;
                     StepPop = 1f;
                     IsoCamera.Kick(0.12f + 0.04f * Pushes);
                     report.steps.Add(Heat);
-                    Telemetry.Log("push", "pushes", Pushes, "from", spoolFrom, "heat", Heat, "in_red", spoolFrom >= RedStart, "mult", Multiplier, "projected", Projected, "count", Count);
+                    Telemetry.Log("push", "pushes", Pushes, "from", spoolFrom, "heat", Heat, "in_red", spoolFrom >= RedStart, "result", Tune.ShiftName[pendingShift], "mult", Multiplier, "projected", Projected, "count", Count);
                 }
             }
             else if (State == EngineState.Idle)
@@ -522,7 +577,8 @@ namespace GrandEngine
         public readonly List<float> steps = new List<float>();
         public bool melted, redline;
         public int vents, catalysts, wrecked, combos, bestStreak, embers;
-        public float fuse, redTime;
+        public float grace, limit, crack, mended;
+        public readonly List<int> shifts = new List<int>();
         public float comboBonus;
         public long payout, repair;
 
