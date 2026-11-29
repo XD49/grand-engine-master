@@ -33,7 +33,7 @@ namespace GrandEngine
             new Omen { name = "Sluggish Belts", text = "Belts crawl at 60% speed.", apply = () => BeltMult = 0.6f },
             new Omen { name = "Restless Core", text = "Heat jumps 25% bigger, pays 20% more.", apply = () => { RampMult = 1.25f; PayMult = 1.2f; } },
             new Omen { name = "Blood Moon", text = "Offer: payouts x2, but every blast x2.", offer = true, apply = () => { PayMult = 2f; BlastMult = 2f; } },
-            new Omen { name = "Pact of Ash", text = "Offer: take 3 catalysts now, quota +30%.", offer = true, apply = () => { GameState.Catalysts += 3; Shift.I.quota = (long)(Shift.I.quota * 1.3f); } },
+            new Omen { name = "Pact of Ash", text = "Offer: take 3 charges now, quota +30%.", offer = true, apply = () => { GameState.Catalysts += 3; Shift.I.quota = (long)(Shift.I.quota * 1.3f); } },
         };
     }
 
@@ -54,7 +54,7 @@ namespace GrandEngine
         static readonly Reward[] RewardPool =
         {
             new Reward { name = "Engine capacity +6", apply = () => GameState.BonusCapacity += 6 },
-            new Reward { name = "2 catalysts", apply = () => GameState.Catalysts += 2 },
+            new Reward { name = "2 charges", apply = () => GameState.Catalysts += 2 },
             new Reward { name = "20 belts", apply = () => GameState.Stock[(int)BKind.Belt] += 20 },
             new Reward { name = "A free drill", apply = () => GameState.Stock[(int)BKind.Drill] += 1 },
             new Reward { name = "A free smelter", apply = () => GameState.Stock[(int)BKind.Smelter] += 1 },
@@ -82,15 +82,17 @@ namespace GrandEngine
             quota = (long)(Tune.FirstQuota * Mathf.Pow(Tune.QuotaGrowth, i));
             shipped = 0;
             Omens.Clear();
+            Telemetry.Log("shift_start", "index", i + 1, "quota", quota);
             if (i == 0) return; // first shift: calm, learn the loop
             var o = Omens.Pool[Random.Range(1, Omens.Pool.Length)];
             if (o.offer) { pendingOffer = o; Time.timeScale = 0; }
-            else { o.apply(); Omens.Name = o.name; Omens.Text = o.text; Flash?.Invoke("OMEN: " + o.name.ToUpper(), new Color(0.75f, 0.4f, 1f)); }
+            else { Telemetry.Log("omen", "name", o.name); o.apply(); Omens.Name = o.name; Omens.Text = o.text; Flash?.Invoke("OMEN: " + o.name.ToUpper(), new Color(0.75f, 0.4f, 1f)); }
         }
 
         public void AnswerOffer(bool accept)
         {
             if (pendingOffer == null) return;
+            Telemetry.Log("omen_offer", "name", pendingOffer.name, "accepted", accept);
             if (accept) { pendingOffer.apply(); Omens.Name = pendingOffer.name; Omens.Text = pendingOffer.text; }
             pendingOffer = null;
             Time.timeScale = 1;
@@ -101,6 +103,7 @@ namespace GrandEngine
         public void Pick(int k)
         {
             if (picks == null || k < 0 || k >= picks.Count) return;
+            Telemetry.Log("reward_pick", "name", picks[k].name, "options", picks[0].name + " | " + picks[1].name + " | " + picks[2].name);
             picks[k].apply();
             Flash?.Invoke(picks[k].name.ToUpper(), new Color(0.4f, 1f, 0.6f));
             picks = null;
@@ -121,6 +124,7 @@ namespace GrandEngine
             timeLeft -= Time.deltaTime;
             if (timeLeft > 0 || (eng && eng.Running)) return;
             timeLeft = 0;
+            Telemetry.Log("shift_end", "index", index + 1, "shipped", shipped, "quota", quota, "met", shipped >= quota, "researched", Tech.Done.Count, "charges", GameState.Catalysts);
             if (shipped >= quota)
             {
                 long bonus = (long)((shipped - quota) * Tune.OvershootBonus);
@@ -140,6 +144,7 @@ namespace GrandEngine
 
         public static void Restart()
         {
+            Telemetry.Log("restart");
             Time.timeScale = 1;
             GameState.Reset();
             Omens.Clear();

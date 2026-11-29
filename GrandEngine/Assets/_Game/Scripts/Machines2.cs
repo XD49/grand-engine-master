@@ -98,7 +98,7 @@ namespace GrandEngine
         public override bool CanRotate => false;
         bool Useful(OreType t)
         {
-            if (Ore.Part(t) || held.Count >= 3 || Time.time - lastCatch < Tune.ArmCatchTime) return false;
+            if (Ore.Part(t) || held.Count >= 3 || Time.time - lastCatch < Tune.ArmCatchTime / Tech.ArmMult) return false;
             held.Add(t);
             bool ok = Combo.CanComplete(held);
             held.RemoveAt(held.Count - 1);
@@ -213,7 +213,7 @@ namespace GrandEngine
                 int i = (turn + k) % 2;
                 var l = lanes[i]; var other = lanes[1 - i];
                 if (!l.busy) continue;
-                float next = Mathf.Min(1f, l.p + Tune.BeltSpeed * 0.8f * Omens.BeltMult * dt);
+                float next = Mathf.Min(1f, l.p + Tune.BeltSpeed * 0.8f * Omens.BeltMult * Tech.BeltMult * dt);
                 if (l.p <= Hold && next > Hold && InMiddle(other)) { l.p = Hold; Place(l); continue; } // wait for the gap
                 if (l.p <= Hold && next > Hold) turn = 1 - i; // we went first; the other lane goes first next time
                 l.p = next;
@@ -268,7 +268,7 @@ namespace GrandEngine
             {
                 boom.localRotation = Quaternion.Slerp(boom.localRotation, Quaternion.Euler(0, 180, 0), 1f - Mathf.Exp(-10f * dt));
                 t += dt;
-                if (t < Tune.InserterTime * 0.5f || front == null || front.wrecked) return;
+                if (t < Tune.InserterTime / Tech.InserterMult * 0.5f || front == null || front.wrecked) return;
                 var back = Grid.At(Back);
                 if (back is BeltTile b && !b.wrecked && b.items.Count > 0)
                 {
@@ -290,7 +290,7 @@ namespace GrandEngine
             {
                 boom.localRotation = Quaternion.Slerp(boom.localRotation, Quaternion.identity, 1f - Mathf.Exp(-10f * dt));
                 t += dt;
-                if (t >= Tune.InserterTime * 0.5f && Push(hand.Value, origin, Front)) { hand = null; t = 0; if (handVis) Destroy(handVis); }
+                if (t >= Tune.InserterTime / Tech.InserterMult * 0.5f && Push(hand.Value, origin, Front)) { hand = null; t = 0; if (handVis) Destroy(handVis); }
             }
         }
 

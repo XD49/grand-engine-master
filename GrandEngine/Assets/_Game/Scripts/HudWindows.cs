@@ -1,0 +1,383 @@
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // v6.4 windows, Factorio-style as a starting point:
+    //   TAB  inventory (left) + crafting by category (right). Hover anything and press 1-0 to put it on the quickbar.
+    //   T    tech tree: research is where credits go.
+    //   click an assembler: its recipe book.
+    //   F9   feeling marker for the playtest log.
+    public partial class Hud
+    {
+        public static bool InvOpen, TechOpen, MarkOpen;
+        public static Assembler Book;
+        public static bool Typing => MarkOpen;
+        public static bool WindowOpen => InvOpen || TechOpen || MarkOpen || Book != null;
+        public static void OpenBook(Assembler a) { Book = a; InvOpen = TechOpen = false; Telemetry.Log("window", "name", "recipe_book"); }
+
+        int craftTab;
+        int hoverK = -1, hoverNext = -1;
+        string tip = "", tipNext = "";
+        string markNote = "";
+        float prevScale = 1f;
+        float openedAt;
+
+        static readonly string[] TabNames = { "Logistics", "Production", "Engine" };
+        static readonly BKind[][] TabKinds =
+        {
+            new[] { BKind.Belt, BKind.Inserter, BKind.Splitter },
+            new[] { BKind.Drill, BKind.BigDrill, BKind.Smelter, BKind.Assembler, BKind.Forge },
+            new[] { BKind.Rack, BKind.Arm },
+        };
+        static readonly string[] Feelings = { "Fun", "Tense", "Proud", "Bored", "Confused", "Frustrated", "What now?", "Too grindy", "Too easy" };
+
+        static readonly K[] Nums = { K.N1, K.N2, K.N3, K.N4, K.N5, K.N6, K.N7, K.N8, K.N9, K.N0 };
+
+        void WindowsUpdate()
+        {
+            Craft.Tick(Time.deltaTime);
+            Telemetry.Tick();
+            if (MarkOpen)
+            {
+                var kb = UnityEngine.InputSystem.Keyboard.current;
+                if (kb != null && kb.escapeKey.wasPressedThisFrame) CloseMark(null);
+                return;
+            }
+            if (In.Down(K.Mark)) { MarkOpen = true; markNote = ""; prevScale = Time.timeScale; Time.timeScale = 0; return; }
+            bool wasOpen = InvOpen || TechOpen;
+            if (In.Down(K.Shop)) { InvOpen = !InvOpen; TechOpen = false; Book = null; }
+            if (In.Down(K.Tech)) { TechOpen = !TechOpen; InvOpen = false; Book = null; }
+            if (In.Down(K.Esc)) { InvOpen = TechOpen = false; Book = null; }
+            if (Book != null && !Book) Book = null;
+            bool isOpen = InvOpen || TechOpen;
+            if (isOpen && !wasOpen) { openedAt = Time.realtimeSinceStartup; Telemetry.Log("window", "name", InvOpen ? "inventory" : "tech"); }
+            if (!isOpen && wasOpen) Telemetry.Log("window_close", "seconds", Time.realtimeSinceStartup - openedAt);
+            if (InvOpen && hoverK >= 0)
+                for (int i = 0; i < 10; i++) if (In.Down(Nums[i])) Quick.Set(i, (BKind)hoverK);
+        }
+
+        void CloseMark(string feel)
+        {
+            if (feel != null || markNote.Length > 0)
+            {
+                var e = EngineCore.I;
+                Telemetry.Log("mark", "feel", feel ?? "", "note", markNote, "engine", e ? e.State.ToString() : "", "heat", e ? e.Heat : 0f,
+                    "charges", GameState.Catalysts, "researched", Tech.Done.Count, "vpm", GameState.ValuePerMinute);
+                flash = "NOTED: " + (feel ?? "note"); flashColor = new Color(0.6f, 0.9f, 1f); flashT = 1.5f;
+            }
+            MarkOpen = false;
+            Time.timeScale = prevScale <= 0 ? 1 : prevScale;
+        }
+
+        // ---------- drawing ----------
+        void Windows(float s, float W, float H)
+        {
+            tipNext = ""; hoverNext = -1;
+            if (InvOpen) Inventory(s, W, H);
+            if (TechOpen) TechTree(s, W, H);
+            if (Book != null && Book) RecipeBook(Book, s, W, H);
+            if (MarkOpen) Mark(s, W, H);
+            if (tipNext.Length > 0)
+            {
+                var m = Event.current.mousePosition;
+                var st = new GUIStyle(small) { wordWrap = true };
+                float tw = 380 * s, th = st.CalcHeight(new GUIContent(tipNext), tw - 16 * s) + 14 * s;
+                var r = new Rect(Mathf.Min(m.x + 18, W - tw - 4), Mathf.Min(m.y + 18, H - th - 4), tw, th);
+                Fill(r, new Color(0.05f, 0.05f, 0.07f, 0.95f));
+                GUI.Label(new Rect(r.x + 8 * s, r.y + 6 * s, tw - 16 * s, th), tipNext, st);
+            }
+            if (Event.current.type == EventType.Repaint) { hoverK = hoverNext; tip = tipNext; }
+        }
+
+        // left click 0, right click 1, else -1
+        static int Clicked(Rect r)
+        {
+            var ev = Event.current;
+            if (ev.type != EventType.MouseDown || !r.Contains(ev.mousePosition)) return -1;
+            ev.Use();
+            return ev.button == 1 || ev.shift ? 1 : 0;
+        }
+
+        public static Color KindColor(BKind k)
+        {
+            switch (k)
+            {
+                case BKind.Belt: return new Color(0.55f, 0.55f, 0.6f);
+                case BKind.Splitter: return new Color(0.75f, 0.7f, 0.35f);
+                case BKind.Smelter: return new Color(0.8f, 0.42f, 0.25f);
+                case BKind.Forge: return new Color(0.65f, 0.35f, 0.9f);
+                case BKind.Drill: return new Color(0.5f, 0.55f, 0.6f);
+                case BKind.BigDrill: return new Color(0.4f, 0.45f, 0.65f);
+                case BKind.Assembler: return new Color(0.35f, 0.55f, 0.75f);
+                case BKind.Rack: return new Color(0.85f, 0.55f, 0.2f);
+                case BKind.Arm: return new Color(0.35f, 0.85f, 0.45f);
+                default: return new Color(0.95f, 0.8f, 0.25f);
+            }
+        }
+
+        static string Abbrev(BKind k)
+        {
+            switch (k)
+            {
+                case BKind.Belt: return "BELT"; case BKind.Splitter: return "SPLIT"; case BKind.Smelter: return "SMELT"; case BKind.Forge: return "FORGE";
+                case BKind.Drill: return "DRILL"; case BKind.BigDrill: return "BIG\nDRILL"; case BKind.Assembler: return "ASM"; case BKind.Rack: return "RACK";
+                case BKind.Arm: return "ARM"; default: return "INS";
+            }
+        }
+
+        public static string KindDesc(BKind k)
+        {
+            switch (k)
+            {
+                case BKind.Belt: return "Moves ore. Drag to lay a straight line; draw across a belt to make a crossing.";
+                case BKind.Splitter: return "Splits a belt in two. Click it to filter one ore type.";
+                case BKind.Smelter: return "Ore in, bar out. Bars are worth 3x their ore.";
+                case BKind.Forge: return "Charge forge: 1 lens + 2 cut aurite make one charge. Slow.";
+                case BKind.Drill: return "Goes on a small vein. Mines on its own; sometimes finds a charge.";
+                case BKind.BigDrill: return "Goes on a big vein. 3x a drill.";
+                case BKind.Assembler: return "Makes parts from 3-4 inputs. Click it for the recipe book.";
+                case BKind.Rack: return "Stoking rack by the engine: what lands on it becomes cards in your hand during a burn.";
+                case BKind.Arm: return "Combo arm against the engine: catches a combo from its belt; Q fires it in a burn.";
+                default: return "Inserter: moves one item from behind it to in front of it.";
+            }
+        }
+
+        void Slot(Rect r, Color c, string label, string count, bool dim, bool sel = false)
+        {
+            Fill(r, new Color(0.12f, 0.12f, 0.14f, 0.95f));
+            var inner = new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6);
+            var cc = dim ? Color.Lerp(c, new Color(0.2f, 0.2f, 0.22f), 0.75f) : c;
+            Fill(inner, cc * 0.75f + new Color(0, 0, 0, 0.25f));
+            if (sel) { Fill(new Rect(r.x, r.y, r.width, 3), new Color(1f, 0.6f, 0.2f)); Fill(new Rect(r.x, r.yMax - 3, r.width, 3), new Color(1f, 0.6f, 0.2f)); }
+            float s = Screen.height / 1080f;
+            var ls = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = Mathf.RoundToInt(14 * s), wordWrap = false };
+            ls.normal.textColor = dim ? new Color(0.6f, 0.6f, 0.6f) : Color.white;
+            GUI.Label(new Rect(inner.x, inner.y + 2, inner.width, inner.height * 0.62f), label, ls);
+            if (count.Length > 0)
+            {
+                var cs = new GUIStyle(ls) { alignment = TextAnchor.LowerRight, fontSize = Mathf.RoundToInt(15 * s) };
+                GUI.Label(new Rect(inner.x, inner.y, inner.width - 3, inner.height - 1), count, cs);
+            }
+        }
+
+        void Hover(Rect r, string text, int kind = -1)
+        {
+            if (!r.Contains(Event.current.mousePosition)) return;
+            tipNext = text; if (kind >= 0) hoverNext = kind;
+            Fill(new Rect(r.x, r.y, r.width, 2), Color.white);
+        }
+
+        void Inventory(float s, float W, float H)
+        {
+            float slot = 62 * s, gap = 4 * s;
+            float pw = 10 * (slot + gap) + 24 * s, ph = 470 * s;
+            var left = Panel(new Rect(W / 2 - pw - 8 * s, H / 2 - ph / 2 - 60 * s, pw, ph));
+            var right = Panel(new Rect(W / 2 + 8 * s, left.y, pw * 0.8f, ph));
+            Fill(left, new Color(0.08f, 0.08f, 0.1f, 0.8f)); Fill(right, new Color(0.08f, 0.08f, 0.1f, 0.8f));
+
+            // ---- inventory
+            GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"INVENTORY      credits {GameState.Credits:N0}", mid);
+            float x0 = left.x + 12 * s, y0 = left.y + 46 * s;
+            int n = 0;
+            System.Func<Rect> next = () => { var r = new Rect(x0 + (n % 10) * (slot + gap), y0 + (n / 10) * (slot + gap), slot, slot); n++; return r; };
+            for (int i = 0; i < GameState.Kinds; i++)
+            {
+                if (GameState.Stock[i] <= 0) continue;
+                var k = (BKind)i; var r = next();
+                Slot(r, KindColor(k), Abbrev(k), GameState.Stock[i].ToString(), false);
+                Hover(r, $"{GameState.BNames[i].Replace(" x10", "")}  x{GameState.Stock[i]}\n{KindDesc(k)}\n\nClick: pick it to build.   Press 1-0: put it on the quickbar (now {Quick.KeyFor(k)}).", i);
+                if (Clicked(r) == 0) { var b = Builder.I; b.sel = k; b.on = true; InvOpen = false; }
+            }
+            if (GameState.Catalysts > 0)
+            {
+                var r = next();
+                Slot(r, new Color(0.8f, 0.35f, 1f), "CHRG", GameState.Catalysts.ToString(), false);
+                Hover(r, $"Charge x{GameState.Catalysts}: a rare find (hand mining, drills, the charge forge).\nPress C at the engine before you ignite to socket one (up to {Tech.SocketCap}).\nEach socketed charge: +{Tune.CatalystAdd}x pay, the red zone widens {Tune.ChargeRedWiden * 2:0} heat, the ceiling is harder to guess, the blast grows. A burn uses them up.");
+            }
+            var en = Engineer.I;
+            if (en)
+                foreach (var t in Ore.All)
+                {
+                    int c = 0; foreach (var o in en.carry) if (o == t) c++;
+                    if (c == 0) continue;
+                    var r = next();
+                    Slot(r, Ore.Color(t), Short(t), c.ToString(), false);
+                    Hover(r, $"{Ore.Name(t)} x{c} (carried). Value {Ore.Value(t)} each.");
+                }
+            while (n < 40) { var r = next(); Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); }
+            GUI.Label(new Rect(x0, left.yMax - 64 * s, pw - 24 * s, 56 * s), "Hover an item, press 1-0 to put it on the quickbar.\nTAB close   T tech tree   ESC close all", small);
+
+            // ---- crafting
+            float rx = right.x + 12 * s, ry = right.y + 8 * s, rw = right.width - 24 * s;
+            GUI.Label(new Rect(rx, ry, rw, 30 * s), "CRAFTING", mid); ry += 38 * s;
+            float tw = rw / 3f;
+            for (int i = 0; i < 3; i++)
+            {
+                var r = new Rect(rx + i * tw, ry, tw - 4 * s, 34 * s);
+                Fill(r, i == craftTab ? new Color(1f, 0.6f, 0.2f, 0.55f) : new Color(0.2f, 0.2f, 0.23f, 0.9f));
+                GUI.Label(r, TabNames[i], new GUIStyle(center) { fontStyle = FontStyle.Bold });
+                if (Clicked(r) >= 0) craftTab = i;
+            }
+            ry += 44 * s;
+            var kinds = TabKinds[craftTab];
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                var k = kinds[i];
+                var r = new Rect(rx + (i % 5) * (slot + gap), ry + (i / 5) * (slot + 28 * s), slot, slot);
+                bool on = Tech.Unlocked[(int)k];
+                long c = GameState.BuildCost(k);
+                bool can = on && GameState.Credits >= c;
+                Slot(r, KindColor(k), on ? Abbrev(k) : "?", on ? "" : "", !can);
+                var cs = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, fontSize = Mathf.RoundToInt(14 * s) };
+                cs.normal.textColor = can ? new Color(1f, 0.85f, 0.4f) : new Color(0.6f, 0.6f, 0.6f);
+                GUI.Label(new Rect(r.x - 6 * s, r.yMax + 1, r.width + 12 * s, 22 * s), on ? c.ToString("N0") : "locked", cs);
+                string nm = GameState.BNames[(int)k];
+                Hover(r, on
+                    ? $"{nm}   cost {c:N0}   {Craft.Time(k):0}s\n{KindDesc(k)}\nYou have {GameState.Stock[(int)k]}.\n\nClick: craft 1.   Right-click / shift-click: craft 5.\nPress 1-0: quickbar (now {Quick.KeyFor(k)})."
+                    : $"{nm.Replace(" x10", "")}: locked.\nResearch \"{Tech.UnlockedBy(k)}\" in the tech tree (T).", (int)k);
+                int click = Clicked(r);
+                if (click >= 0 && on) { int times = click == 1 ? 5 : 1; for (int j = 0; j < times; j++) if (!Craft.Add(k)) break; }
+            }
+            GUI.Label(new Rect(rx, right.yMax - 92 * s, rw, 86 * s), "Crafting costs credits and takes a few seconds; the queue runs while you play (bottom left, click to cancel).\nLocked items come from the tech tree (T).", small);
+        }
+
+        void CraftQueue(float s, float W, float H)
+        {
+            if (Craft.Queue.Count == 0) return;
+            float slot = 46 * s;
+            var p = Panel(new Rect(12 * s, H - 300 * s, Mathf.Min(8, Craft.Queue.Count) * (slot + 4 * s) + 16 * s, slot + 40 * s));
+            GUI.Label(new Rect(p.x + 8 * s, p.y + 2 * s, 300 * s, 24 * s), $"Crafting ({Craft.Queue.Count})", small);
+            for (int i = 0; i < Craft.Queue.Count && i < 8; i++)
+            {
+                var k = Craft.Queue[i];
+                var r = new Rect(p.x + 8 * s + i * (slot + 4 * s), p.y + 28 * s, slot, slot);
+                Slot(r, KindColor(k), Abbrev(k), k == BKind.Belt ? "10" : "", false);
+                if (i == 0) Bar(new Rect(r.x, r.yMax - 6 * s, r.width * Craft.Progress, 6 * s), 1, new Color(0.4f, 1f, 0.5f));
+                Hover(r, $"{GameState.BNames[(int)k]}: click to cancel (refund)");
+                if (Clicked(r) >= 0) { Craft.Cancel(i); break; }
+            }
+        }
+
+        void Quickbar(float s, float W, float H)
+        {
+            float slot = 72 * s, gap = 6 * s, bw = 10 * (slot + gap) + 12 * s;
+            var bot = Panel(new Rect(W / 2 - bw / 2, H - 250 * s, bw, slot + 30 * s));
+            var b = Builder.I;
+            for (int i = 0; i < 10; i++)
+            {
+                var r = new Rect(bot.x + 6 * s + i * (slot + gap), bot.y + 4 * s, slot, slot);
+                int ki = Quick.Slot[i];
+                var nl = new GUIStyle(small) { fontSize = Mathf.RoundToInt(13 * s), alignment = TextAnchor.UpperLeft };
+                if (ki < 0) { Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); GUI.Label(new Rect(r.x + 3, r.y, 30, 20), ((i + 1) % 10).ToString(), nl); continue; }
+                var k = (BKind)ki;
+                bool on = Tech.Unlocked[ki] || GameState.Stock[ki] > 0;
+                Slot(r, KindColor(k), on ? Abbrev(k) : "?", on ? GameState.Stock[ki].ToString() : "", !on || GameState.Stock[ki] == 0, b.on && b.sel == k);
+                GUI.Label(new Rect(r.x + 3, r.y, 30, 20), ((i + 1) % 10).ToString(), nl);
+                Hover(r, on ? $"{GameState.BNames[ki].Replace(" x10", "")}: {GameState.Stock[ki]} in stock" + (GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nRight-click clears the slot."
+                            : $"Locked: research \"{Tech.UnlockedBy(k)}\" (T)", ki);
+                int c = Clicked(r);
+                if (c == 0 && on) { b.sel = k; b.on = true; }
+                else if (c == 1) Quick.Slot[i] = -1;
+            }
+            GUI.Label(new Rect(bot.x, bot.yMax - 24 * s, bw, 22 * s), "Quickbar: 1-0 picks.  TAB inventory + crafting.  T tech tree.  F9 note a feeling.", new GUIStyle(center) { fontSize = Mathf.RoundToInt(14 * s) });
+        }
+
+        void TechTree(float s, float W, float H)
+        {
+            float nw = 230 * s, nh = 80 * s, cx = 262 * s, cy = 98 * s;
+            float pw = 5 * cx + 30 * s, ph = 5 * cy + 110 * s;
+            var p = Panel(new Rect(W / 2 - pw / 2, H / 2 - ph / 2 - 40 * s, pw, ph));
+            Fill(p, new Color(0.05f, 0.06f, 0.09f, 0.85f));
+            GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, pw, 32 * s), $"TECH TREE      credits {GameState.Credits:N0}      researched {Tech.Done.Count}/{Tech.Nodes.Length}", mid);
+            float ox = p.x + 18 * s, oy = p.y + 58 * s;
+            System.Func<Tech.Node, Rect> R = nd => new Rect(ox + nd.col * cx, oy + nd.row * cy, nw, nh);
+            // links first
+            foreach (var nd in Tech.Nodes)
+                foreach (var rq in nd.req)
+                {
+                    var a = R(Tech.Find(rq)); var bR = R(nd);
+                    var lc = Tech.Done.Contains(rq) ? new Color(0.45f, 0.9f, 0.5f, 0.8f) : new Color(0.4f, 0.4f, 0.45f, 0.8f);
+                    float mx = a.xMax + (bR.x - a.xMax) * 0.5f, ay = a.center.y, by = bR.center.y;
+                    Fill(new Rect(a.xMax, ay - 1.5f * s, mx - a.xMax, 3 * s), lc);
+                    Fill(new Rect(mx - 1.5f * s, Mathf.Min(ay, by) - 1.5f * s, 3 * s, Mathf.Abs(by - ay) + 3 * s), lc);
+                    Fill(new Rect(mx, by - 1.5f * s, bR.x - mx, 3 * s), lc);
+                }
+            foreach (var nd in Tech.Nodes)
+            {
+                var r = R(nd);
+                bool done = Tech.Done.Contains(nd.id), avail = Tech.Available(nd), afford = GameState.Credits >= nd.cost;
+                var bg = done ? new Color(0.15f, 0.45f, 0.2f, 0.95f) : avail ? (afford ? new Color(0.55f, 0.32f, 0.08f, 0.95f) : new Color(0.3f, 0.2f, 0.1f, 0.95f)) : new Color(0.15f, 0.15f, 0.17f, 0.95f);
+                Fill(r, bg);
+                if (avail && afford) { float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f); Fill(new Rect(r.x, r.y, r.width, 3 * s), new Color(1f, 0.7f, 0.3f, k)); }
+                var ts = new GUIStyle(small) { fontStyle = FontStyle.Bold, wordWrap = false };
+                ts.normal.textColor = avail || done ? Color.white : new Color(0.55f, 0.55f, 0.58f);
+                GUI.Label(new Rect(r.x + 8 * s, r.y + 6 * s, r.width - 12 * s, 24 * s), nd.name, ts);
+                var cs = new GUIStyle(small) { wordWrap = false };
+                cs.normal.textColor = done ? new Color(0.6f, 1f, 0.6f) : afford ? new Color(1f, 0.85f, 0.4f) : new Color(0.65f, 0.6f, 0.55f);
+                GUI.Label(new Rect(r.x + 8 * s, r.y + 44 * s, r.width - 12 * s, 26 * s), done ? "researched" : $"{nd.cost:N0}" + (avail ? "" : "   locked"), cs);
+                string need = ""; foreach (var rq in nd.req) if (!Tech.Done.Contains(rq)) need += (need.Length > 0 ? ", " : "") + Tech.Find(rq).name;
+                Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : need.Length > 0 ? "Needs: " + need : afford ? "Click to research." : $"Costs {nd.cost:N0}: you have {GameState.Credits:N0}."));
+                if (Clicked(r) >= 0 && avail)
+                {
+                    if (Tech.Research(nd)) { flash = "RESEARCHED: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }
+                }
+            }
+            GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), "Click a glowing node to research it.   T / ESC close", small);
+        }
+
+        void RecipeBook(Assembler a, float s, float W, float H)
+        {
+            float pw = 840 * s, ph = 120 * s + Assembler.Recipes.Length * 96 * s;
+            var p = Panel(new Rect(W / 2 - pw / 2, H / 2 - ph / 2 - 60 * s, pw, ph));
+            Fill(p, new Color(0.05f, 0.07f, 0.1f, 0.88f));
+            GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, pw, 32 * s), "ASSEMBLER: RECIPE BOOK", mid);
+            GUI.Label(new Rect(p.x + 16 * s, p.y + 42 * s, pw - 32 * s, 26 * s), "Ingredients enter from the back and sides; the part leaves from the front.", small);
+            float y = p.y + 76 * s;
+            for (int i = 0; i < Assembler.Recipes.Length; i++)
+            {
+                var rc = Assembler.Recipes[i];
+                bool on = Tech.RecipeOn[i], sel = a.recipe == i;
+                var r = new Rect(p.x + 16 * s, y, pw - 32 * s, 86 * s);
+                Fill(r, sel ? new Color(0.55f, 0.32f, 0.08f, 0.9f) : on ? new Color(0.16f, 0.18f, 0.22f, 0.95f) : new Color(0.12f, 0.12f, 0.13f, 0.95f));
+                Slot(new Rect(r.x + 8 * s, r.y + 8 * s, 70 * s, 70 * s), Ore.Color(rc.outT), on ? rc.name.ToUpper() : "?", "", !on);
+                var ts = new GUIStyle(mid); ts.normal.textColor = on ? Color.white : new Color(0.55f, 0.55f, 0.58f);
+                GUI.Label(new Rect(r.x + 92 * s, r.y + 6 * s, 400 * s, 30 * s), $"{rc.name}   value {Ore.Value(rc.outT)}   {rc.time:0}s   ({60f / rc.time:0.#}/min)", ts);
+                // ingredient chips
+                float ix = r.x + 92 * s;
+                var listed = new System.Collections.Generic.List<OreType>();
+                foreach (var t in rc.ins)
+                {
+                    if (listed.Contains(t)) continue; listed.Add(t);
+                    int c = 0; foreach (var u in rc.ins) if (u == t) c++;
+                    var chip = new Rect(ix, r.y + 44 * s, 150 * s, 32 * s);
+                    Fill(chip, Ore.Color(t) * 0.6f + new Color(0, 0, 0, 0.4f));
+                    GUI.Label(chip, $" {c} x {Ore.Name(t)}", new GUIStyle(small) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false });
+                    ix += 158 * s;
+                }
+                if (!on) GUI.Label(new Rect(ix + 6 * s, r.y + 46 * s, 260 * s, 30 * s), $"Research \"{(i == 1 ? "Electronics" : i == 2 ? "Optics" : "Automation")}\" (T)", small);
+                if (Clicked(r) >= 0 && on) { a.SetRecipe(i); }
+                y += 96 * s;
+            }
+            GUI.Label(new Rect(p.x + 16 * s, p.yMax - 34 * s, pw, 26 * s), "Click a recipe to set it (what it held comes back to you).   ESC close", small);
+            if (Event.current.type == EventType.MouseDown && !p.Contains(Event.current.mousePosition)) { Book = null; Event.current.Use(); }
+        }
+
+        void Mark(float s, float W, float H)
+        {
+            var p = Panel(new Rect(W / 2 - 380 * s, H / 2 - 170 * s, 760 * s, 330 * s));
+            Fill(p, new Color(0.04f, 0.08f, 0.12f, 0.92f));
+            GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, p.width, 32 * s), "PLAYTEST NOTE: how does it feel right now?", mid);
+            for (int i = 0; i < Feelings.Length; i++)
+            {
+                var r = new Rect(p.x + 16 * s + (i % 5) * 146 * s, p.y + 56 * s + (i / 5) * 54 * s, 138 * s, 46 * s);
+                if (GUI.Button(r, Feelings[i])) { CloseMark(Feelings[i]); return; }
+            }
+            GUI.Label(new Rect(p.x + 16 * s, p.y + 172 * s, p.width, 24 * s), "Or type a few words, then ENTER (ESC to cancel):", small);
+            GUI.SetNextControlName("marknote");
+            markNote = GUI.TextField(new Rect(p.x + 16 * s, p.y + 200 * s, p.width - 32 * s, 36 * s), markNote, 200);
+            GUI.FocusControl("marknote");
+            if (Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter)) { CloseMark(markNote.Length > 0 ? "note" : null); return; }
+            GUI.Label(new Rect(p.x + 16 * s, p.y + 248 * s, p.width - 32 * s, 70 * s), "Saved to: " + Telemetry.PathNow, new GUIStyle(small) { fontSize = Mathf.RoundToInt(14 * s) });
+        }
+    }
+}

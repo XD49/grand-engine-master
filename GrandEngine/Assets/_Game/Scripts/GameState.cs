@@ -33,7 +33,10 @@ namespace GrandEngine
         // v5 rule 1: the burn eats fuel. One item every BurnEat seconds; push k costs 1 + k/2 items. Empty = flame-out (auto ship, no redline).
         public const float BurnEat = 1.5f;
         public static int PushCost(int pushes) => 1 + pushes / 2;
-        public const float GearTime = 2.5f, CircuitTime = 3.5f, LensTime = 5f;
+        public const float GearTime = 6f, CircuitTime = 10f, LensTime = 16f; // v6.4: slower, 3-4 inputs
+        // v6.4 charges (waystones): rare finds only, never bought. Each socketed charge widens the red and blurs the ceiling.
+        public const float ChargeRedWiden = 4f, ChargeSdAdd = 2.5f;
+        public const float ChargeHandOdds = 1f / 40f, ChargeAuriteOdds = 1f / 15f, ChargeDrillOdds = 1f / 150f;
         public const float VarietyPerType = 0.2f;
 
         // Stakes: one-use catalysts
@@ -63,7 +66,7 @@ namespace GrandEngine
         public const float DrillInterval = 2.0f;   // seconds per ore at vein rate 1
         public const float BigDrillMult = 3f;
         public const float SmeltTime = 1.6f;
-        public const float ForgeTime = 4f;
+        public const float ForgeTime = 20f;
         public const int ForgeInput = 3;
     }
 
@@ -148,7 +151,6 @@ namespace GrandEngine
         // Value of one placed unit, for repair costs
         public static long UnitValue(BKind k) => k == BKind.Belt ? 4 : BuildCost(k);
 
-        public const long CatalystCost = 250;
 
         public static bool BuyUpg(Upg u)
         {
@@ -166,11 +168,6 @@ namespace GrandEngine
             return true;
         }
 
-        public static bool BuyCatalyst()
-        {
-            if (Credits < CatalystCost) return false;
-            Credits -= CatalystCost; Catalysts++; return true;
-        }
     }
 
     // Luck-rolled ore and its processed forms.
@@ -191,9 +188,9 @@ namespace GrandEngine
                 case OreType.IronBar: return 3;
                 case OreType.CopperBar: return 5;
                 case OreType.AuriteCut: return 15;
-                case OreType.Gear: return 10;
-                case OreType.Circuit: return 30;
-                case OreType.Lens: return 80;
+                case OreType.Gear: return 16;
+                case OreType.Circuit: return 50;
+                case OreType.Lens: return 140;
             }
             return 1;
         }

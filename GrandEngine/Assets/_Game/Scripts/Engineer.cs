@@ -106,6 +106,7 @@ namespace GrandEngine
                 return;
             }
             if (Shift.I && Shift.I.Modal) return;
+            if (Hud.Typing) return;
             Move();
             Act();
             EngineKeys();
@@ -148,7 +149,7 @@ namespace GrandEngine
             {
                 var arm = ComboArm.NextReady();
                 if (arm != null) eng.FireArm(arm.Unload());
-                else eng.Flash?.Invoke(ComboArm.All.Count == 0 ? "NO COMBO ARM: BUY ONE, PLACE IT AGAINST THE ENGINE" : "NO ARM IS LOADED YET", new Color(0.7f, 0.7f, 0.7f));
+                else eng.Flash?.Invoke(ComboArm.All.Count == 0 ? "NO COMBO ARM: CRAFT ONE (TAB), PLACE IT AGAINST THE ENGINE" : "NO ARM IS LOADED YET", new Color(0.7f, 0.7f, 0.7f));
             }
             if (FeedMode)
                 for (int i = 0; i < FeedKeys.Length; i++)
@@ -160,7 +161,7 @@ namespace GrandEngine
                         if (ci < 0) eng.Flash?.Invoke($"NO {Ore.Name(t).ToUpper()} IN YOUR HAND", new Color(0.7f, 0.7f, 0.7f));
                         else FeedCard(cards[ci]);
                     }
-            if (In.Down(K.Catalyst) && eng.InReach(transform.position) && GameState.Catalysts > 0 && eng.CanSocket) { GameState.Catalysts--; eng.InsertCatalyst(); }
+            if (In.Down(K.Catalyst) && eng.InReach(transform.position) && GameState.Catalysts > 0 && eng.CanSocket) { GameState.Catalysts--; eng.InsertCatalyst(); Telemetry.Log("charge_socket", "sockets", eng.Sockets, "left", GameState.Catalysts); }
         }
 
         void Move()
@@ -217,6 +218,7 @@ namespace GrandEngine
                 wreck = NearestWreck(p, Tune.RepairAura);
             }
             var forge = NearestOf<Forge>(p, 1.8f, f => f.Catalysts > 0);
+            var chargeDrill = NearestOf<Drill>(p, 2.4f, d => d.charges > 0);
             var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.items.Count > 0 && b.stalled > 0.8f);
             var drill = Full ? null : NearestOf<Drill>(p, 2.2f, d => d.buffer.Count > 0);
             var dep = Deposit.Nearest(p, 2.2f);
@@ -226,15 +228,17 @@ namespace GrandEngine
             else if (wreck) Hint = "Repairing... walk past wrecks to fix them";
             else if (atEngine && eng.Running) Hint = carry.Count > 0 ? "Click cards to feed in order   (hold E dumps your stack)" : "Click cards to feed in order";
             else if (atEngine && carry.Count > 0) Hint = eng.Count >= GameState.Capacity ? "Engine is full" : eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: feed the engine";
-            else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a catalyst ({GameState.Catalysts})" + (eng.CanIgnite ? "   Hold F: ignite" : "");
+            else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : "");
             else if (atEngine && eng.CanIgnite) Hint = "Hold F: ignite the engine";
-            else if (forge) Hint = $"Hold E: collect catalysts ({forge.Catalysts})";
+            else if (forge) Hint = $"Hold E: collect charges ({forge.Catalysts})";
+            else if (chargeDrill) Hint = "Hold E: take the charge this drill found";
             else if (jam) Hint = "Hold E: take ore off the jammed belt";
             else if (drill) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
-            else if (dep) Hint = Full ? "Stack full: carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type)}   (B {(dep.Big ? "6 big drill" : "5 drill")} here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)";
+            else if (dep) Hint = Full ? "Stack full: carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type)}   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)";
             else if (Full) Hint = "Stack full: carry it to the engine";
-            else if (GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = "You have a combo arm: press B, then 9, and place it right against the engine";
-            else if (GameState.Stock[(int)BKind.Rack] > 0 && Rack.All.Count == 0) Hint = "You have a stoking rack: press B, then 8, and place it next to the engine";
+            else if (GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = $"You have a combo arm: press {Quick.KeyFor(BKind.Arm)} and place it right against the engine";
+            else if (GameState.Stock[(int)BKind.Rack] > 0 && Rack.All.Count == 0) Hint = $"You have a stoking rack: press {Quick.KeyFor(BKind.Rack)} and place it next to the engine";
+            else if (Tech.Done.Count == 0 && GameState.Credits >= 120) Hint = "You can afford research: press T for the tech tree";
             else Hint = "";
 
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
@@ -247,7 +251,12 @@ namespace GrandEngine
             }
             if (forge)
             {
-                if (actT >= Tune.PickupInterval) { actT = 0; GameState.Catalysts += forge.Collect(); }
+                if (actT >= Tune.PickupInterval) { actT = 0; int got = forge.Collect(); GameState.Catalysts += got; if (got > 0) Telemetry.Log("charge_found", "source", "forge", "n", got); }
+                return;
+            }
+            if (chargeDrill)
+            {
+                if (actT >= Tune.PickupInterval) { actT = 0; int got = chargeDrill.TakeCharges(); GameState.Catalysts += got; Telemetry.Log("charge_collected", "source", "drill", "n", got); }
                 return;
             }
             if (jam)
@@ -268,6 +277,15 @@ namespace GrandEngine
                 {
                     mineProgress = 0;
                     Add(dep.type); IsoCamera.Kick(0.08f);
+                    Telemetry.HandMined++;
+                    // v6.4: a rare find. Aurite veins hide them more often.
+                    if (Random.value < (dep.type == OreType.Aurite ? Tune.ChargeAuriteOdds : Tune.ChargeHandOdds))
+                    {
+                        GameState.Catalysts++;
+                        eng?.Flash?.Invoke("YOU FOUND A CHARGE  (C at the engine)", new Color(0.8f, 0.45f, 1f));
+                        IsoCamera.Kick(0.2f);
+                        Telemetry.Log("charge_found", "source", "hand", "vein", dep.type.ToString());
+                    }
                 }
             }
         }

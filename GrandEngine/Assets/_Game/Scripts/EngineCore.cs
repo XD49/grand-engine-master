@@ -34,8 +34,10 @@ namespace GrandEngine
         public bool CanPush => State == EngineState.Burning && Count >= PushCostNow;
         public int PushCostNow => Tune.PushCost(Pushes);
         // Honest gauge: the hidden ceiling always sits inside the red band, and every step inside the red is small.
-        public float RedStart => GameState.CeilingMean - Tune.RedHalf;
-        public float RedEnd => GameState.CeilingMean + Tune.RedHalf;
+        // v6.4: every socketed charge widens the red band (and the ceiling hides anywhere inside it)
+        public float RedHalfNow => Tune.RedHalf + Tune.ChargeRedWiden * Sockets;
+        public float RedStart => GameState.CeilingMean - RedHalfNow;
+        public float RedEnd => GameState.CeilingMean + RedHalfNow;
         public bool InRed => Heat >= RedStart;
         public float GentleAdd(float from, float add, float redCap)
         {
@@ -150,6 +152,7 @@ namespace GrandEngine
         public bool FireArm(List<OreType> items)
         {
             if (!Running || items == null || items.Count == 0) return false;
+            Telemetry.Log("arm_fire", "mix", Mix(items), "heat", Heat, "in_red", InRed);
             float fuel = Fuel, heat = Heat;
             foreach (var t in items)
             {
@@ -167,8 +170,18 @@ namespace GrandEngine
         }
 
         // Belt fuel (hand = false) keeps the burn alive with no heat and never touches the combo line.
+        float burnStart; int beltItems, handFed;
+        static string Mix(List<OreType> l)
+        {
+            var c = new int[Ore.All.Length]; foreach (var t in l) c[(int)t]++;
+            var s = new System.Text.StringBuilder();
+            for (int i = 0; i < c.Length; i++) if (c[i] > 0) s.Append((OreType)i).Append('=').Append(c[i]).Append(' ');
+            return s.ToString().Trim();
+        }
+
         void Add(OreType t, bool hand)
         {
+            if (Running) { if (hand) handFed++; else beltItems++; }
             contents.Add(t);
             Fuel += Ore.Value(t);
             seen |= 1 << (int)t;
@@ -176,6 +189,7 @@ namespace GrandEngine
             if (Running && hand)
             {
                 handItems++;
+                Telemetry.Log("feed", "item", t.ToString(), "heat", Heat, "in_red", InRed, "fuel", Fuel, "count", Count);
                 if (InRed) Fuel += Ore.Value(t) * (Tune.RedPay - 1f);
                 float fuel = Fuel, heat = Heat + GentleAdd(Heat, Combo.HandHeat, Tune.RedFeedStep);
                 Combos.Feed(t, true, ref fuel, ref heat);
@@ -184,7 +198,7 @@ namespace GrandEngine
             }
         }
 
-        public bool CanSocket => State == EngineState.Idle && Sockets < Tune.Sockets;
+        public bool CanSocket => State == EngineState.Idle && Sockets < Tech.SocketCap;
         public void InsertCatalyst() { if (!CanSocket) return; Sockets++; RefreshSockets(); IsoCamera.Kick(0.15f); }
         public bool TakeCatalyst() { if (State != EngineState.Idle || Sockets == 0) return false; Sockets--; RefreshSockets(); return true; }
 
@@ -199,7 +213,7 @@ namespace GrandEngine
         public void Ignite()
         {
             if (!CanIgnite) return;
-            ceiling = Mathf.Clamp(Prim.Gaussian(GameState.CeilingMean, Tune.CeilingSd), RedStart + 0.5f, RedEnd);
+            ceiling = Mathf.Clamp(Prim.Gaussian(GameState.CeilingMean, Tune.CeilingSd + Tune.ChargeSdAdd * Sockets), RedStart + 0.5f, RedEnd);
             Pushes = 0;
             VentsLeft = Tune.VentsPerRun;
             report = new RunReport { ceiling = ceiling, startHeat = Heat, catalysts = Sockets };
@@ -207,6 +221,8 @@ namespace GrandEngine
             Combos.ResetBurn();
             State = EngineState.Burning;
             IsoCamera.Kick(0.4f);
+            burnStart = Time.time; beltItems = 0; handFed = 0;
+            Telemetry.Log("ignite", "count", Count, "fuel", Fuel, "mix", Mix(contents), "charges", Sockets, "ceiling", ceiling, "red_start", RedStart, "red_end", RedEnd, "capacity", GameState.Capacity);
         }
 
         // Tap SPACE: one overdrive push. Steps the payout up the ladder; heat jumps by a random amount that grows each push.
@@ -233,6 +249,7 @@ namespace GrandEngine
             Fuel *= 1f - Tune.VentFuelCut;
             Heat = Mathf.Max(Tune.HeatIdle, Heat - Tune.VentHeat);
             report.vents++;
+            Telemetry.Log("vent", "heat", Heat, "left", VentsLeft);
             report.Note(Heat);
             Flash?.Invoke("VENT", new Color(0.25f, 0.82f, 0.85f));
         }
@@ -262,6 +279,8 @@ namespace GrandEngine
             if (redline) GameState.Redlines++;
             report.Finish(false, redline, Fuel, FillBonus, Variety, Multiplier, CatalystMult, 1f, p, 0, 0);
             OnShip?.Invoke(p);
+            Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Time.time - burnStart,
+                "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "next_odds", odds, "ceiling", ceiling, "heat", Heat);
             EndRun();
             Flash?.Invoke(redline ? $"REDLINE  +{p:N0}" : flameOut ? $"FLAMED OUT  +{p:N0}" : $"SHIPPED  +{p:N0}", redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
             var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(1f, 1.5f, 1f), Vector3.up * 8f, new Color(0.91f, 0.87f, 0.78f));
@@ -280,6 +299,7 @@ namespace GrandEngine
             int wrecked = Blast.Detonate(radius);
             report.Finish(true, false, Fuel, FillBonus, Variety, Multiplier, CatalystMult, 1f, salvage, repair, wrecked);
             report.blast = radius;
+            Telemetry.Log("meltdown", "salvage", salvage, "repair", repair, "fuel", Fuel, "mult", Multiplier, "charges", report.catalysts, "pushes", report.steps.Count, "seconds", Time.time - burnStart, "wrecked", wrecked, "blast", radius, "ceiling", ceiling);
             EndRun();
             Flash?.Invoke($"MELTDOWN   salvage {salvage}  repair -{repair}", new Color(1f, 0.3f, 0.2f));
         }
@@ -333,6 +353,7 @@ namespace GrandEngine
                     StepPop = 1f;
                     IsoCamera.Kick(0.12f + 0.04f * Pushes);
                     report.steps.Add(Heat);
+                    Telemetry.Log("push", "pushes", Pushes, "from", spoolFrom, "heat", Heat, "in_red", spoolFrom >= RedStart, "mult", Multiplier, "projected", Projected, "count", Count);
                 }
             }
             else if (State == EngineState.Idle)

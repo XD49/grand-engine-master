@@ -12,9 +12,10 @@ namespace GrandEngine
 
         public static readonly Recipe[] Recipes =
         {
-            new Recipe { name = "Gear", outT = OreType.Gear, ins = new[] { OreType.IronBar, OreType.IronBar }, time = Tune.GearTime },
-            new Recipe { name = "Circuit", outT = OreType.Circuit, ins = new[] { OreType.Gear, OreType.CopperBar, OreType.CopperBar }, time = Tune.CircuitTime },
-            new Recipe { name = "Lens", outT = OreType.Lens, ins = new[] { OreType.AuriteCut, OreType.Circuit }, time = Tune.LensTime },
+            // v6.4: every recipe takes 3-4 items of 2-3 kinds, and takes its time
+            new Recipe { name = "Gear", outT = OreType.Gear, ins = new[] { OreType.IronBar, OreType.IronBar, OreType.CopperBar }, time = Tune.GearTime },
+            new Recipe { name = "Circuit", outT = OreType.Circuit, ins = new[] { OreType.Gear, OreType.CopperBar, OreType.CopperBar, OreType.IronBar }, time = Tune.CircuitTime },
+            new Recipe { name = "Lens", outT = OreType.Lens, ins = new[] { OreType.Circuit, OreType.AuriteCut, OreType.AuriteCut, OreType.Gear }, time = Tune.LensTime },
         };
 
         public int recipe;
@@ -67,15 +68,21 @@ namespace GrandEngine
             Glow(working, new Color(0.4f, 0.9f, 1f));
         }
 
-        // Changing recipe hands back whatever it held.
-        public override void Click()
+        // v6.4: clicking opens the recipe book. Changing recipe hands back whatever it held.
+        public override void Click() => Hud.OpenBook(this);
+
+        public void SetRecipe(int i)
         {
+            if (i == recipe || i < 0 || i >= Recipes.Length || !Tech.RecipeOn[i]) return;
             var en = Engineer.I;
             foreach (var o in Drain()) en?.Add(o);
-            recipe = (recipe + 1) % Recipes.Length;
+            recipe = i;
             t = 0;
             Refresh();
+            Telemetry.Log("recipe_set", "recipe", Recipes[i].name, "x", origin.x, "y", origin.y);
         }
+
+        public float Progress => t / R.time;
 
         void Refresh() { if (flag) flag.sharedMaterial = Prim.Mat(Ore.Color(R.outT)); }
 
@@ -92,7 +99,7 @@ namespace GrandEngine
                     listed.Add(i);
                     s.Append(Need(i)).Append(' ').Append(Ore.Name(i)).Append(" [").Append(Have(i)).Append("]  ");
                 }
-                s.Append("  busy ").Append(Mathf.RoundToInt(busy * 100)).Append("%   (click: change recipe)");
+                s.Append("  busy ").Append(Mathf.RoundToInt(busy * 100)).Append("%   (click: recipe book)");
                 return s.ToString();
             }
         }

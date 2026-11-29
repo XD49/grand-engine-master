@@ -44,9 +44,10 @@ namespace GrandEngine
         void Update()
         {
             var eng = Engineer.I;
-            if (Shift.I && Shift.I.Modal) { ghost.gameObject.SetActive(false); return; }
+            if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
             if (In.Down(K.Build)) { on = !on; last = null; }
-            if (!(eng && eng.FeedMode)) for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i])) { sel = (BKind)i; on = true; }
+            // v6.4: 1-0 follow the quickbar (set it from the inventory, TAB)
+            if (!(eng && eng.FeedMode) && !Hud.WindowOpen) for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Slot[i] >= 0) { sel = (BKind)Quick.Slot[i]; on = true; }
 
             bool overUi = Hud.OverUI(In.Mouse);
             bool hasGround = In.MouseGround(out var mp);
@@ -116,15 +117,15 @@ namespace GrandEngine
 
         string Check(BKind k, Vector2Int origin, Deposit dep, Vector3 from)
         {
-            if (GameState.Stock[(int)k] <= 0) return $"No {GameState.BNames[(int)k].Replace(" x10", "")} in stock: buy in the shop (TAB)";
+            if (GameState.Stock[(int)k] <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x10", "")} left: craft more (TAB)" : $"Locked: research \"{Tech.UnlockedBy(k)}\" (T)";
             var c = Grid.ToWorld(origin) - from; c.y = 0;
             if (c.magnitude > Tune.Reach) return "Too far: walk closer";
             if (k == BKind.Drill || k == BKind.BigDrill)
             {
                 if (dep == null) return "Drills go on an ore vein";
                 if (dep.drill != null) return "This vein already has a drill";
-                if (k == BKind.Drill && dep.Big) return "Big vein: needs the big drill (6)";
-                if (k == BKind.BigDrill && !dep.Big) return "Small vein: use the drill (5)";
+                if (k == BKind.Drill && dep.Big) return $"Big vein: needs the big drill ({Quick.KeyFor(BKind.BigDrill)})";
+                if (k == BKind.BigDrill && !dep.Big) return $"Small vein: use the drill ({Quick.KeyFor(BKind.Drill)})";
                 return null;
             }
             if (k == BKind.Belt && CanCross(origin)) return null;
@@ -142,6 +143,7 @@ namespace GrandEngine
             var origin = drill && dep ? dep.origin : t;
             if (Check(sel, origin, dep, from) != null) return;
             GameState.Stock[(int)sel]--;
+            Telemetry.Placed(sel, origin, true);
             if (sel == BKind.Belt && CanCross(origin))
             {
                 // drawing a belt across another one turns that tile into a crossing
@@ -207,7 +209,8 @@ namespace GrandEngine
                 GameState.Stock[(int)b.kind] += b is Crossing ? 2 : 1; // wrecks are scrap; a crossing gives back both belts
                 foreach (var o in b.Drain()) en.Add(o);
             }
-            if (b is Drill d) d.deposit.drill = null;
+            if (b is Drill d) { d.deposit.drill = null; GameState.Catalysts += d.TakeCharges(); }
+            Telemetry.Placed(b.kind, t, false);
             Grid.Unregister(b);
             Destroy(b.gameObject);
         }

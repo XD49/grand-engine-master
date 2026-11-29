@@ -53,3 +53,6 @@ desktop.ini
 
 # Local player builds
 /Builds/
+
+# playtest logs (local)
+**/PlaytestLogs/

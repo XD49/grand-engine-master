@@ -139,7 +139,7 @@ namespace GrandEngine
 
         public override void Tick(float dt)
         {
-            float step = Tune.BeltSpeed * Omens.BeltMult * dt;
+            float step = Tune.BeltSpeed * Omens.BeltMult * Tech.BeltMult * dt;
             bool blocked = false;
             for (int i = 0; i < items.Count; i++)
             {
@@ -325,9 +325,10 @@ namespace GrandEngine
     }
 
     // Processed ore in, one-use catalysts out. The engineer collects them by hand.
+    // v6.4 charge forge (late tech): 1 lens + 2 cut aurite make one charge, slowly. The one way to earn charges on purpose.
     public class Forge : Machine
     {
-        int stock, fed;
+        int stock, lens, cut;
         public int Catalysts => stock;
         float t;
         readonly List<GameObject> shown = new List<GameObject>();
@@ -344,16 +345,18 @@ namespace GrandEngine
             return f;
         }
 
-        public override bool CanTake(OreType ore, Vector2Int from) => Ore.Processed(ore) && !Ore.Part(ore) && fed < Tune.ForgeInput && stock < 3;
-        public override void Take(OreType ore, Vector2Int from) => fed++;
+        public override bool CanTake(OreType ore, Vector2Int from) => stock < 3 && ((ore == OreType.Lens && lens < 1) || (ore == OreType.AuriteCut && cut < 2));
+        public override void Take(OreType ore, Vector2Int from) { if (ore == OreType.Lens) lens++; else cut++; }
+        public float Progress => t / Tune.ForgeTime;
+        public string Info => $"Charge forge: lens {lens}/1, cut aurite {cut}/2   {Mathf.RoundToInt(Progress * 100)}%   charges waiting {stock}";
 
         public override void Tick(float dt)
         {
-            bool working = fed >= Tune.ForgeInput && stock < 3;
+            bool working = lens >= 1 && cut >= 2 && stock < 3;
             if (working)
             {
                 t += dt;
-                if (t >= Tune.ForgeTime) { t = 0; fed = 0; stock++; Show(); }
+                if (t >= Tune.ForgeTime) { t = 0; lens = 0; cut = 0; stock++; Show(); }
             }
             Glow(working, new Color(0.7f, 0.3f, 1f));
         }
@@ -365,14 +368,11 @@ namespace GrandEngine
             foreach (var g in shown) Destroy(g);
             shown.Clear();
             for (int i = 0; i < stock; i++)
-                shown.Add(Prim.Shape(PrimitiveType.Sphere, "Catalyst", transform, Vector3.one * 0.22f, new Vector3(-0.25f + 0.25f * i, 1.45f, 0), new Color(0.75f, 0.35f, 1f)));
+                shown.Add(Prim.Shape(PrimitiveType.Sphere, "Charge", transform, Vector3.one * 0.22f, new Vector3(-0.25f + 0.25f * i, 1.45f, 0), new Color(0.75f, 0.35f, 1f)));
         }
 
-        public override void OnWreck() { stock = 0; fed = 0; Show(); }
+        public override void OnWreck() { stock = 0; lens = 0; cut = 0; Show(); }
     }
-
-    // Drill covering a whole vein. Pushes ore onto any neighbouring belt or machine; holds a few if blocked.
-    // The small drill fits 2x2 starter veins; the big drill fits 3x3 veins and mines three times as fast.
     public class Drill : Building
     {
         public Deposit deposit;
@@ -380,6 +380,18 @@ namespace GrandEngine
         float t;
         int rr;
         Transform head;
+        public int charges; GameObject orb;
+
+        // v6.4: now and then a drill turns up a charge. It waits on top of the drill until you take it (E).
+        void FoundCharge()
+        {
+            charges++;
+            if (!orb) orb = Prim.Shape(PrimitiveType.Sphere, "Charge", transform, Vector3.one * 0.45f, new Vector3(0, 0.6f + 0.7f * size.x + 0.6f, 0), new Color(0.8f, 0.35f, 1f));
+            EngineCore.I?.Flash?.Invoke("A DRILL FOUND A CHARGE", new Color(0.8f, 0.45f, 1f));
+            Telemetry.Log("charge_found", "source", "drill", "vein", deposit.type.ToString());
+        }
+
+        public int TakeCharges() { int n = charges; charges = 0; if (orb) Destroy(orb); orb = null; return n; }
 
         public float Mult => kind == BKind.BigDrill ? Tune.BigDrillMult : 1f;
         public float Interval => Tune.DrillInterval / (deposit.rate * Mult * deposit.OmenRate);
@@ -405,7 +417,7 @@ namespace GrandEngine
             {
                 head.Rotate(0, 360f * dt * Mult, 0);
                 t += dt;
-                if (t >= Interval) { t = 0; buffer.Enqueue(deposit.type); }
+                if (t >= Interval) { t = 0; buffer.Enqueue(deposit.type); if (Random.value < Tune.ChargeDrillOdds) FoundCharge(); }
             }
             if (buffer.Count > 0) Output();
         }
@@ -430,6 +442,6 @@ namespace GrandEngine
         }
 
         public override List<OreType> Drain() { var l = new List<OreType>(buffer); buffer.Clear(); return l; }
-        public override void OnWreck() => buffer.Clear();
+        public override void OnWreck() { buffer.Clear(); TakeCharges(); }
     }
 }

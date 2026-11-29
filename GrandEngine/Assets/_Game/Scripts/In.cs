@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace GrandEngine
 {
     // Graybox input (Input System). Keys are placeholders until the control scheme is locked.
-    public enum K { Interact, Ignite, Overdrive, Ship, Vent, Shop, Build, Confirm, RotLeft, RotRight, Rotate, Catalyst, Arm, Cam, N1, N2, N3, N4, N5, N6, N7, N8, N9, N0 }
+    public enum K { Interact, Ignite, Overdrive, Ship, Vent, Shop, Build, Confirm, RotLeft, RotRight, Rotate, Catalyst, Arm, Cam, Tech, Mark, Esc, N1, N2, N3, N4, N5, N6, N7, N8, N9, N0 }
 
     public static class In
     {
@@ -72,7 +72,10 @@ namespace GrandEngine
                 case K.N8: return k.digit8Key;
                 case K.N9: return k.digit9Key;
                 case K.N0: return k.digit0Key;
-                case K.Cam: return k.tKey;
+                case K.Cam: return k.yKey;
+                case K.Tech: return k.tKey;
+                case K.Mark: return k.f9Key;
+                case K.Esc: return k.escapeKey;
             }
             return null;
         }
