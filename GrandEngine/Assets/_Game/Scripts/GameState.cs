@@ -83,7 +83,7 @@ namespace GrandEngine
             for (int i = 0; i < Level.Length; i++) Level[i] = 0;
             for (int i = 0; i < Stock.Length; i++) { Stock[i] = 0; Bought[i] = 0; }
             Catalysts = 0; Streak = 0; LastShipTime = -999f;
-            BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0;
+            BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0; Combo.ResetCodex();
             delivered.Clear(); deliveredSum = 0; BestPerMinute = 0;
         }
 

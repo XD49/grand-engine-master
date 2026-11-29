@@ -58,7 +58,7 @@ namespace GrandEngine
             new Reward { name = "20 belts", apply = () => GameState.Stock[(int)BKind.Belt] += 20 },
             new Reward { name = "A free drill", apply = () => GameState.Stock[(int)BKind.Drill] += 1 },
             new Reward { name = "A free smelter", apply = () => GameState.Stock[(int)BKind.Smelter] += 1 },
-            new Reward { name = "Streak cap +0.15", apply = () => GameState.StreakCapBonus += 0.15f },
+            new Reward { name = "Fire streak cap +1", apply = () => GameState.StreakCapBonus += 1f },
             new Reward { name = "Engine tolerance +1", apply = () => GameState.BonusTolerance += 1 },
             new Reward { name = "Carry stack +4", apply = () => GameState.BonusCarry += 4 },
         };

@@ -26,7 +26,7 @@ namespace GrandEngine
         public float Variety => 1f + Tune.VarietyPerType * Mathf.Max(0, Distinct - 1);
         public float Multiplier => Tune.PushMult(Pushes);
         public float CatalystMult => 1f + Tune.CatalystAdd * Sockets;
-        public float Projected => Fuel * FillBonus * Variety * Multiplier * CatalystMult * GameState.StreakMult * Omens.PayMult;
+        public float Projected => Fuel * FillBonus * Variety * Multiplier * CatalystMult * Omens.PayMult;
         public bool Running => State == EngineState.Burning || State == EngineState.Spooling;
         public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * Omens.BlastMult;
         public float Tell => Running ? Heat / ceiling : Heat / GameState.CeilingMean;
@@ -36,6 +36,8 @@ namespace GrandEngine
         public float StarveIn => Count * Tune.BurnEat - eatT; // seconds until the chamber runs dry, with no more feed
         int seen; float eatT;
 
+        public readonly ComboLine Combos = new ComboLine();
+        EngineFire fire;
         [System.NonSerialized] public RunReport Last;
         public System.Action<string, Color> Flash;
         public System.Action<long> OnShip;
@@ -92,6 +94,9 @@ namespace GrandEngine
             e.coreLight.range = 22f;
             e.coreLight.intensity = 0f;
             root.AddComponent<EngineHum>().engine = e;
+            e.fire = EngineFire.Make(root.transform);
+            e.Combos.OnCombo = (d, m, bonus, disc) => { e.fire.Burst(8 + 4 * e.Combos.Tier, e.Combos.Tier >= 3 ? new Color(0.4f, 0.7f, 1f) : new Color(1f, 0.7f, 0.2f)); IsoCamera.Kick(0.06f + 0.03f * e.Combos.Tier); e.report?.Note(e.Heat); };
+            e.Combos.OnBreak = () => e.fire.Smoke();
             e.ring = BlastRing.Make();
             Grid.Register(e);
             Grid.all.Remove(e); // the engine runs its own Update
@@ -119,18 +124,48 @@ namespace GrandEngine
 
         // Belts: typed by side; a full engine (or a wrong ore) just halts the line.
         public override bool CanTake(OreType t, Vector2Int from) => Room && SideAccepts(SideOf(from), t);
-        public override void Take(OreType t, Vector2Int from) => Add(t);
+        public override void Take(OreType t, Vector2Int from) { if (!Combos.ArmCatch(t, Time.time)) Add(t, false); }
 
         // Hand feeding: the engineer is the sorter, any ore at any side.
-        public bool HandFeed(OreType t) { if (!Room) return false; Add(t); return true; }
+        // During a burn your hand always has room (belts stop at capacity; overstuffing just runs hotter).
+        public bool HandFeed(OreType t) { if (!Room && !Running) return false; if (State == EngineState.Report) return false; Add(t, true); return true; }
 
-        void Add(OreType t)
+        // Q: the combo arm drops its loaded combo into the line, all at once, when you choose.
+        public bool FireArm()
+        {
+            if (!Running || !Combos.ArmReady) return false;
+            float fuel = Fuel, heat = Heat;
+            foreach (var t in Combos.arm)
+            {
+                contents.Add(t); fuel += Ore.Value(t); seen |= 1 << (int)t; GameState.Delivered(Ore.Value(t));
+                heat += Combo.HandHeat;
+                Combos.line.Add(t);
+            }
+            Combos.arm.Clear();
+            Combos.armT = Time.time;
+            // only the arm's three count: what you had in the line before is pushed aside (no streak break)
+            while (Combos.line.Count > 3) Combos.line.RemoveAt(0);
+            Combos.Check(ref fuel, ref heat);
+            Fuel = fuel; Heat = heat;
+            report?.Note(Heat);
+            CheckMelt();
+            return true;
+        }
+
+        // Belt fuel (hand = false) keeps the burn alive with no heat and never touches the combo line.
+        void Add(OreType t, bool hand)
         {
             contents.Add(t);
             Fuel += Ore.Value(t);
             seen |= 1 << (int)t;
             GameState.Delivered(Ore.Value(t));
-            if (Running) { Heat += Tune.HeatPerOreBurning; report?.Note(Heat); CheckMelt(); }
+            if (Running && hand)
+            {
+                float fuel = Fuel, heat = Heat + Combo.HandHeat;
+                Combos.Feed(t, true, ref fuel, ref heat);
+                Fuel = fuel; Heat = heat;
+                report?.Note(Heat); CheckMelt();
+            }
         }
 
         public bool CanSocket => State == EngineState.Idle && Sockets < Tune.Sockets;
@@ -153,6 +188,7 @@ namespace GrandEngine
             VentsLeft = Tune.VentsPerRun;
             report = new RunReport { ceiling = ceiling, startHeat = Heat, catalysts = Sockets };
             report.Note(Heat);
+            Combos.ResetBurn();
             State = EngineState.Burning;
             IsoCamera.Kick(0.4f);
         }
@@ -205,13 +241,10 @@ namespace GrandEngine
             bool redline = !flameOut && Pushes > 0 && odds >= Tune.RedlineOdds;
             report.endOdds = odds;
             long p = Mathf.RoundToInt(Projected * (redline ? Tune.RedlineMult : 1f));
-            // streak: ship again inside the window to build it
-            GameState.Streak = Time.time - GameState.LastShipTime <= Tune.StreakWindow ? GameState.Streak + 1 : 1;
-            GameState.LastShipTime = Time.time;
             GameState.Credits += p;
             GameState.Runs++;
             if (redline) GameState.Redlines++;
-            report.Finish(false, redline, Fuel, FillBonus, Variety, Multiplier, CatalystMult, GameState.StreakMult, p, 0, 0);
+            report.Finish(false, redline, Fuel, FillBonus, Variety, Multiplier, CatalystMult, 1f, p, 0, 0);
             OnShip?.Invoke(p);
             EndRun();
             Flash?.Invoke(redline ? $"REDLINE  +{p:N0}" : flameOut ? $"FLAMED OUT  +{p:N0}" : $"SHIPPED  +{p:N0}", redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
@@ -227,7 +260,6 @@ namespace GrandEngine
             GameState.Credits += salvage - repair;
             GameState.Runs++;
             GameState.Meltdowns++;
-            GameState.Streak = 0;
             float radius = BlastRadius;
             int wrecked = Blast.Detonate(radius);
             report.Finish(true, false, Fuel, FillBonus, Variety, Multiplier, CatalystMult, 1f, salvage, repair, wrecked);
@@ -238,6 +270,8 @@ namespace GrandEngine
 
         void EndRun()
         {
+            if (report != null) { report.combos = Combos.Landed; report.bestStreak = Combos.BestStreak; report.comboBonus = Combos.BonusTotal; }
+            Combos.ResetBurn();
             Last = report;
             report = null;
             contents.Clear();
@@ -292,6 +326,7 @@ namespace GrandEngine
                 if (reportT > 12f) CloseReport();
             }
 
+            fire.SetTier(Running ? Combos.Tier : 0);
             ring.Show(Sockets > 0 && State != EngineState.Report, BlastRadius, Running);
 
             // Tells: light, glow and shake follow the same honest ratio.
@@ -418,7 +453,8 @@ namespace GrandEngine
         public readonly List<float> heatTrace = new List<float>();
         public readonly List<float> steps = new List<float>();
         public bool melted, redline;
-        public int vents, catalysts, wrecked;
+        public int vents, catalysts, wrecked, combos, bestStreak;
+        public float comboBonus;
         public long payout, repair;
 
         public void Note(float h) { if (heatTrace.Count < 400) heatTrace.Add(h); }

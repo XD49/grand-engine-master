@@ -42,7 +42,7 @@ namespace GrandEngine
             var eng = Engineer.I;
             if (Shift.I && Shift.I.Modal) { ghost.gameObject.SetActive(false); return; }
             if (In.Down(K.Build)) { on = !on; last = null; }
-            for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i])) { sel = (BKind)i; on = true; }
+            if (!(eng && eng.FeedMode)) for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i])) { sel = (BKind)i; on = true; }
 
             bool overUi = Hud.OverUI(In.Mouse);
             bool hasGround = In.MouseGround(out var mp);

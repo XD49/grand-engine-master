@@ -1,0 +1,1496 @@
+<title>Grand Engine Design Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: app shell. Top bar with pages as tabs, a toolbar, then a blueprint canvas that pans and zooms; card editor docks right (bottom sheet on phones). */
+:root{
+  --bg:#eef0ee; --panel:#ffffff; --ink:#1d2321; --muted:#5f6a66; --line:#cfd5d2; --grid:#d9dfdc;
+  --accent:#d4581f; --accent-ink:#ffffff; --band:#e4e8e6; --band-alt:#eaedeb;
+  --now:#2f7d4f; --next:#2f62a8; --later:#7b8582; --idea:#7a4fb0; --rule:#a86d12;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --panel:#1d2421; --ink:#e7ece9; --muted:#9aa6a1; --line:#33403b; --grid:#25302c;
+  --accent:#f07a3a; --accent-ink:#1a0f08; --band:#19201d; --band-alt:#1c2420;
+  --now:#5cc287; --next:#6fa0ea; --later:#97a29e; --idea:#b590e6; --rule:#e0a64a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --panel:#1d2421; --ink:#e7ece9; --muted:#9aa6a1; --line:#33403b; --grid:#25302c;
+  --accent:#f07a3a; --accent-ink:#1a0f08; --band:#19201d; --band-alt:#1c2420;
+  --now:#5cc287; --next:#6fa0ea; --later:#97a29e; --idea:#b590e6; --rule:#e0a64a; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 10px;white-space:nowrap}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.danger{color:#c0392b}
+.top{display:flex;align-items:center;gap:12px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;min-width:0;flex:1}
+.tab{border:none;background:none;border-bottom:2px solid transparent;border-radius:0;padding:6px 10px;color:var(--muted)}
+.tab.cur{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--panel)}
+.bar input.ptitle{font-weight:700;font-size:16px;border:1px solid transparent;background:none;border-radius:6px;padding:4px 6px;min-width:0;flex:1 1 220px}
+.bar input.ptitle:hover,.bar input.ptitle:focus{border-color:var(--line)}
+.sep{width:1px;height:22px;background:var(--line)}
+.main{flex:1;display:flex;min-height:0;position:relative}
+.canvas{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;
+  background-color:var(--bg);background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.canvas.panning{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+svg.links{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+svg.links path{fill:none;stroke:var(--muted);stroke-width:1.6}
+svg.links path.hot{stroke:var(--accent);stroke-width:2.4}
+.band{position:absolute;left:-4000px;width:12000px;border-top:1px dashed var(--line)}
+.band:nth-child(even){background:var(--band-alt)}
+.band span{position:sticky;left:0;display:inline-block;margin:8px 0 0 4012px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.card{position:absolute;width:240px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px 12px;box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;user-select:none;touch-action:none}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.card.linksrc{border-style:dashed;border-color:var(--accent)}
+.card .st{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px;color:#fff;margin-bottom:6px}
+.card h3{margin:0 0 4px;font-size:15px;line-height:1.25;text-wrap:balance}
+.card .cost{font-family:var(--mono);font-size:12px;color:var(--accent);margin-bottom:4px}
+.card ul{margin:4px 0 0;padding-left:16px;font-size:13px;line-height:1.4}
+.card .feel{margin-top:6px;font-size:12px;color:var(--muted)}
+.card .notes{margin-top:6px;font-size:12px;border-left:3px solid var(--accent);padding-left:6px;white-space:pre-wrap}
+.s-now{background:var(--now)}.s-next{background:var(--next)}.s-later{background:var(--later)}.s-idea{background:var(--idea)}.s-rule{background:var(--rule)}
+.side{width:340px;flex:none;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.side[hidden]{display:none}
+.side h2{margin:0;font-size:13px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.side label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.side input,.side textarea,.side select{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:6px 8px;color:var(--ink);font-size:14px}
+.side textarea{resize:vertical;min-height:64px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.draft{border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.draft b{font-family:var(--mono)}
+.draft small{color:var(--muted)}
+.banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;display:flex;gap:8px;align-items:center;z-index:5;max-width:calc(100% - 32px);flex-wrap:wrap}
+.banner button{background:var(--bg);color:var(--ink);border:none}
+.hint{position:absolute;left:12px;bottom:12px;font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px;max-width:calc(100% - 24px)}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:24px}
+:root{--o-plain:#9aa29f;--o-rich:#d9a520;--o-lucky:#2f9d5f;--o-vol:#d4581f;--o-anc:#8a5cc4}
+body.sheetmode .canvas,body.sheetmode .boardonly{display:none}
+body:not(.sheetmode) .sheet{display:none}
+body.beltmode .canvas,body.beltmode .boardonly,body.beltmode #addCard{display:none}
+body:not(.beltmode) .belts{display:none}
+.belts{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.btools{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding-block:6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--panel)}
+.btools button{padding:4px 8px;font-size:13px}
+.btools select{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:4px 6px;font-size:13px;max-width:180px}
+.bstats{padding:6px 16px;font-family:var(--mono);font-size:12px;color:var(--ink);border-bottom:1px solid var(--line);background:var(--band)}
+.blegend{padding:4px 16px;font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.blegend i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.bscroll{flex:1;overflow:auto;padding:12px 16px 24px}
+.bscroll canvas{display:block;border:1px solid var(--line);border-radius:4px}
+.bnotes{font-size:13px;white-space:pre-wrap;color:var(--muted);margin-top:10px;max-width:70ch}
+.sheet{flex:1;overflow-y:auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sec{margin-bottom:24px}
+.sec>h2{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.ptxt{cursor:pointer}
+.ptxt .st{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px;color:#fff;margin-bottom:6px}
+.ptxt h3{margin:0 0 4px;font-size:16px;line-height:1.25;text-wrap:balance}
+.ptxt .cost{font-family:var(--mono);font-size:12px;color:var(--accent);margin-bottom:4px}
+.ptxt ul{margin:4px 0 0;padding-left:16px;font-size:13px;line-height:1.4}
+.ptxt .feel{margin-top:6px;font-size:12px;color:var(--muted)}
+.ptxt .notes{margin-top:6px;font-size:12px;border-left:3px solid var(--accent);padding-left:6px;white-space:pre-wrap}
+.demo{border:1px dashed var(--line);border-radius:6px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:8px;font-size:13px;min-width:0}
+.demo button{padding:4px 8px;font-size:13px}
+.demo select{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:3px 6px}
+.dlab{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.dsm{font-size:12px;color:var(--muted)}
+.dsl{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+.dcol{display:flex;flex-direction:column;gap:4px}
+.dline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.arrow{color:var(--muted)}
+.ore{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--o-plain);flex:none}
+.o-rich{background:var(--o-rich)}.o-lucky{background:var(--o-lucky)}.o-vol{background:var(--o-vol)}.o-anc{background:var(--o-anc)}
+.dots{display:flex;flex-wrap:wrap;gap:4px;min-height:14px}
+.lane{display:flex;gap:3px;min-height:16px;align-items:center;overflow:hidden;border-bottom:2px solid var(--line);padding-bottom:3px}
+.meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--next)}
+.meter i.hot{background:var(--accent)}.meter i.good{background:var(--now)}.meter i.bad{background:#c0392b}
+.lgrid{display:grid;grid-template-columns:repeat(6,34px);gap:3px}
+.demo .lgrid button{width:34px;height:34px;padding:0;font-size:11px;font-family:var(--mono)}
+.lgrid button.drill{background:var(--ink);color:var(--bg);cursor:default}
+.lgrid button.stone{background:var(--o-anc);color:#fff}
+svg.hist{width:100%;max-width:300px;display:block}
+svg.hist rect{fill:var(--next)}
+svg.hist text{fill:var(--muted);font-size:10px;font-family:var(--mono)}
+.toast{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;z-index:20}
+@media (max-width:760px){
+  .side{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:58%;border-left:none;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.18);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6}
+  .brand{display:none}
+}
+@media (prefers-reduced-motion:no-preference){.card{transition:box-shadow .12s}}
+.belts{flex-direction:row}
+.bmain{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.bpieces{width:290px;flex:none;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.phead2{display:flex;align-items:center;gap:8px}
+.phead2 h2{flex:1;margin:0;font-size:13px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pcard{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.pcard.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.pcard .ph{display:flex;align-items:center;gap:8px}
+.sw{width:22px;height:22px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:600;flex:none}
+.pcard .kind{margin-left:auto;font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--muted)}
+.pcard p{margin:0;font-size:12.5px;line-height:1.4}
+.pcard .own{font-size:12px;color:var(--muted);white-space:pre-wrap}
+.pcard button{padding:3px 8px;font-size:12px}
+@media (max-width:760px){.belts{flex-direction:column;overflow-y:auto}.bmain{flex:none}.bpieces{width:auto;flex:none;overflow:visible;border-left:none;border-top:1px solid var(--line)}.bscroll{flex:none;height:60vh;max-height:60vh}}
+/* combo toy */
+:root{--m-iron:#7b8896;--m-copper:#c4692c;--m-aurite:#1f9a8d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--m-iron:#a7b4c2;--m-copper:#e48a4a;--m-aurite:#3cc8b8}}
+:root[data-theme="dark"]{--m-iron:#a7b4c2;--m-copper:#e48a4a;--m-aurite:#3cc8b8}
+body.combomode .canvas,body.combomode .boardonly,body.combomode #addCard{display:none}
+body:not(.combomode) .combo{display:none}
+.combo [hidden]{display:none!important}
+.combo{flex:1;overflow-y:auto;padding-block:12px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:8px;min-width:0}
+.ctop{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ctop select{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:5px 6px;max-width:100%}
+.cchk{display:flex;align-items:center;gap:4px;font-size:13px}
+.cdesc{font-size:13px;color:var(--muted);max-width:80ch}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.ceng{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;min-width:0}
+.ceng.flash{animation:cflash .6s ease-out}
+@keyframes cflash{0%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+.cread{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.cbox{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cbox small,.clab{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cbox b{font-size:22px;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cmult b{font-size:34px;color:var(--accent);line-height:1}
+.cladder{display:flex;gap:3px;flex-wrap:wrap}
+.cladder span{font-family:var(--mono);font-size:11px;padding:2px 5px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}
+.cladder span.past{color:var(--ink);border-color:var(--muted)}
+.cladder span.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.cmeters{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cbtns button{font-size:15px;padding:9px 16px}
+.cmsg{font-size:13px;color:var(--muted);min-height:18px}
+.cline{display:flex;gap:6px;align-items:center;min-height:48px;padding:6px 8px;border:1px dashed var(--line);border-radius:8px;flex-wrap:wrap}
+.cchip{width:34px;height:34px;display:inline-flex}
+.cchip svg,.cslot svg,.cst svg{width:100%;height:100%}
+.chand{display:flex;justify-content:center;align-items:flex-start;min-height:140px;padding:26px 8px 8px;overflow:hidden}
+.ccard{position:relative;width:clamp(46px,11vw,76px);height:clamp(70px,16vw,106px);flex:none;margin:0 -5px;border:1px solid var(--line);border-radius:8px;background:var(--panel);box-shadow:0 3px 8px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;text-align:center;line-height:1.1;transform-origin:50% 120%;white-space:normal}
+.ccard:hover{border-color:var(--muted);z-index:2}
+.ccard.sel{border:2px solid var(--accent);z-index:3}
+.ccard.rich{box-shadow:0 0 0 2px var(--o-rich),0 3px 8px rgba(0,0,0,.18)}
+.ccard svg{width:62%;height:auto}
+.ccard .nm{font-size:clamp(9px,2.2vw,11px)}
+.ccard .v{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.ccard .kn{position:absolute;left:4px;top:2px;font-family:var(--mono);font-size:9px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.ccard{transition:transform .15s}}
+.cseq{display:flex;gap:6px;flex-wrap:wrap}
+.cslot{width:52px;height:52px;padding:6px;font-family:var(--mono)}
+.cstock{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
+.cst{display:inline-flex;align-items:center;gap:2px}.cst svg{width:18px;height:18px}
+.cpop{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-family:var(--mono);font-weight:700;font-size:28px;color:var(--accent);pointer-events:none;opacity:0;white-space:nowrap;z-index:5;text-shadow:0 0 18px var(--panel),0 0 6px var(--panel)}
+.cpop.small{font-size:18px;color:var(--ink)}
+.cpop.go{animation:cpop 1.1s ease-out}
+@keyframes cpop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.cpop.go{animation:cpopr 1.1s steps(1,end)}.ceng.flash{animation:none}}
+@keyframes cpopr{0%{opacity:1}100%{opacity:0}}
+.cside{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cside h2{margin:6px 0 0;font-size:13px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cside label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.cside textarea{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:6px 8px;color:var(--ink);font-size:14px;resize:vertical}
+.ctable{display:flex;flex-direction:column;gap:4px}
+.crow{display:grid;grid-template-columns:1fr auto;gap:0 8px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}
+.crow .cx{font-family:var(--mono);color:var(--accent);font-weight:600}
+.crow small{color:var(--muted);font-size:12px}
+.crow .chits{font-family:var(--mono);font-size:11px;color:var(--now);text-align:right}
+.crow.hot{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.chis{display:flex;flex-direction:column;gap:3px}
+.chrow{font-family:var(--mono);font-size:12px}
+@media (max-width:760px){.cgrid{grid-template-columns:1fr}.cmult b{font-size:28px}.cbox b{font-size:18px}}
+/* combo fire */
+.cfire{position:absolute;left:0;top:0;pointer-events:none;z-index:0}
+.ceng>:not(.cfire):not(.cpop){position:relative;z-index:1}
+.ceng.onfire{border-color:#e8891c}
+.ceng.onfire .cread b,.ceng.onfire .cread small{text-shadow:0 0 3px var(--panel),0 0 6px var(--panel),0 0 10px var(--panel)}
+.cflab{font-family:var(--mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;min-height:14px}
+.cstreak.f1 b,.cstreak.f1 .cflab{color:#e8891c}
+.cstreak.f2 b,.cstreak.f2 .cflab{color:var(--accent);text-shadow:0 0 10px rgba(240,122,58,.75)}
+.cstreak.f3 b,.cstreak.f3 .cflab{color:#1e90e0;text-shadow:0 0 12px rgba(58,168,255,.85)}
+@media (prefers-reduced-motion:no-preference){.cstreak.f2 b,.cstreak.f3 b{animation:cflick .18s infinite alternate}}
+@keyframes cflick{from{transform:translateY(0) scale(1)}to{transform:translateY(-1px) scale(1.06)}}
+</style>
+
+<div class="top">
+  <div class="brand">Design Studio</div>
+  <div class="tabs" id="tabs"></div>
+  <button id="addPage" type="button">+ Page</button>
+</div>
+<div class="bar">
+  <input class="ptitle" id="ptitle" aria-label="Page title" placeholder="Page title">
+  <button id="addCard" type="button">+ Card</button>
+  <button id="linkBtn" class="boardonly" type="button" title="Select a card, then tap the card it unlocks">Link</button>
+  <span class="sep"></span>
+  <button id="undoBtn" type="button" title="Undo (Ctrl+Z)">Undo</button>
+  <button id="redoBtn" type="button" title="Redo (Ctrl+Y)">Redo</button>
+  <span class="sep boardonly"></span>
+  <button id="zoomOut" class="boardonly" type="button" aria-label="Zoom out">−</button>
+  <button id="fit" class="boardonly" type="button">Fit</button>
+  <button id="zoomIn" class="boardonly" type="button" aria-label="Zoom in">+</button>
+  <span class="sep"></span>
+  <button id="draftsBtn" type="button">Drafts</button>
+  <button id="pageBtn" type="button">Page settings</button>
+</div>
+<div class="main">
+  <div class="canvas" id="canvas">
+    <div class="world" id="world"></div>
+    <div class="empty" id="empty">Loading the studio…</div>
+    <div class="hint" id="hint">Drag cards to arrange, drag the background to pan, tap a card to edit. Shift-click selects several. Ctrl+Z / Ctrl+Y undo and redo; Ctrl+C, X, V copy, cut and paste; Delete removes.</div>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <div class="belts" id="belts"></div>
+  <div class="combo" id="combo"></div>
+  <aside class="side" id="side" hidden></aside>
+</div>
+
+<script>
+(function(){
+const TIER_H=240, W=240;
+const STATUS={now:"Building now",next:"Next",later:"Later",idea:"Idea",rule:"Rule"};
+let db=null, pages=[], curId=null, page=null, drafts=[];
+let sel=null, linkMode=false, panel=null, preview=null;
+let view={x:60,y:60,s:.8}, fitted={};
+let saveT=null, saving=false, again=false, dirty=false;
+let undoS=[], redoS=[], base="", extra=new Set(), clip=null, pasteN=0, lastMouse=null;
+
+const $=id=>document.getElementById(id);
+const canvas=$("canvas"), world=$("world"), side=$("side");
+const clone=o=>JSON.parse(JSON.stringify(o));
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function toast(t){const d=el("div","toast",t);document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function uid(){return "n"+Math.random().toString(36).slice(2,9)}
+function shown(){return preview?preview.snapshot:page}
+function sheetMode(){const d=shown();return !!(d&&d.layout==="concepts")}
+function beltMode(){const d=shown();return !!(d&&d.layout==="belts")}
+function selIds(){return [sel,...extra].filter(Boolean)}
+
+/* ---------- undo / redo: whole-page snapshots, grouped by the save debounce ---------- */
+function ser(p){const o=Object.assign({},p);delete o.id;delete o.updatedAt;return JSON.stringify(o)}
+function record(){
+  if(!page||preview)return;const now=ser(page);if(now===base)return;
+  undoS.push(base);if(undoS.length>100)undoS.shift();redoS=[];base=now;
+}
+function applyState(s){
+  const order=page.order;page=JSON.parse(s);page.order=order;page.nodes=page.nodes||[];page.links=page.links||[];base=ser(page);
+  if(sel&&!page.nodes.find(n=>n.id===sel))sel=null;extra.clear();
+  $("ptitle").value=page.title||"";touch();renderTabs();renderAll();
+  if(panel==="card"&&sel)openCard(sel);else if(panel==="page")openSettings();else if(panel!=="drafts")closePanel();
+}
+function undo(){if(!page||preview)return;record();if(!undoS.length){toast("Nothing to undo");return}redoS.push(base);applyState(undoS.pop());toast("Undone")}
+function redo(){if(!page||preview)return;record();if(!redoS.length){toast("Nothing to redo");return}const s=redoS.pop();const keep=redoS;undoS.push(base);applyState(s);redoS=keep;toast("Redone")}
+
+/* ---------- copy / cut / paste ---------- */
+function copySel(){
+  const ids=selIds();if(!page||!ids.length)return false;
+  clip={nodes:clone(page.nodes.filter(n=>ids.includes(n.id))),links:page.links.filter(l=>ids.includes(l.from)&&ids.includes(l.to)).map(l=>({...l}))};
+  try{localStorage.setItem("ds-clip",JSON.stringify(clip))}catch(e){}
+  pasteN=0;toast("Copied "+clip.nodes.length+" card"+(clip.nodes.length>1?"s":""));return true;
+}
+function removeNodes(ids){
+  if(!page||preview||!ids.length)return;
+  page.nodes=page.nodes.filter(n=>!ids.includes(n.id));page.links=page.links.filter(l=>!ids.includes(l.from)&&!ids.includes(l.to));
+  sel=null;extra.clear();touch();closePanel();renderAll();
+}
+function paste(){
+  if(!page||preview)return;
+  let c=clip;if(!c){try{c=JSON.parse(localStorage.getItem("ds-clip")||"null")}catch(e){c=null}}
+  if(!c||!c.nodes||!c.nodes.length){toast("Nothing to paste");return}
+  pasteN++;
+  const x0=Math.min(...c.nodes.map(n=>n.x)),y0=Math.min(...c.nodes.map(n=>n.y));
+  let dx,dy;
+  if(sheetMode()){dx=5*pasteN;dy=0}
+  else if(lastMouse){dx=Math.round((lastMouse.x-x0)/10)*10+(pasteN>1?20*(pasteN-1):0);dy=Math.round((lastMouse.y-y0)/10)*10+(pasteN>1?20*(pasteN-1):0)}
+  else{dx=dy=40*pasteN}
+  const map={};const added=c.nodes.map(n=>{const m=Object.assign(clone(n),{id:uid(),x:n.x+dx,y:n.y+dy});map[n.id]=m.id;return m});
+  page.nodes.push(...added);
+  (c.links||[]).forEach(l=>{if(map[l.from]&&map[l.to])page.links.push({from:map[l.from],to:map[l.to]})});
+  sel=added[0].id;extra=new Set(added.slice(1).map(n=>n.id));
+  touch();closePanel();renderAll();toast("Pasted "+added.length+" card"+(added.length>1?"s":""));
+}
+$("undoBtn").onclick=undo;$("redoBtn").onclick=redo;
+
+/* ---------- saving ---------- */
+function touch(){dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,600)}
+async function flush(){
+  if(!db||!page||!curId)return;
+  record();
+  if(saving){again=true;return}
+  saving=true;dirty=false;
+  const body=clone(page);delete body.id;body.updatedAt=Date.now();
+  try{await db.doc("pages/"+curId).set(body)}catch(e){toast("Could not save: "+(e&&e.code||"error"))}
+  saving=false;
+  if(again){again=false;flush()}
+}
+
+/* ---------- tabs and page ---------- */
+function renderTabs(){
+  const t=$("tabs");t.textContent="";
+  pages.forEach(p=>{const b=el("button","tab"+(p.id===curId?" cur":""),p.title||"Untitled");b.type="button";b.onclick=()=>openPage(p.id);t.appendChild(b)});
+}
+function openPage(id){
+  if(dirty)flush();
+  curId=id;preview=null;sel=null;extra.clear();linkMode=false;bsel=null;
+  const p=pages.find(x=>x.id===id);page=p?clone(p):null;
+  if(page){page.nodes=page.nodes||[];page.links=page.links||[]}
+  undoS=[];redoS=[];base=page?ser(page):"";
+  try{localStorage.setItem("ds-page",id)}catch(e){}
+  $("ptitle").value=page?page.title||"":"";
+  if(!fitted[id]){fitted[id]=1;requestAnimationFrame(fit)}
+  closePanel();renderTabs();renderAll();
+}
+$("ptitle").addEventListener("input",e=>{if(!page||preview)return;page.title=e.target.value;touch();renderTabs()});
+$("addPage").onclick=async()=>{
+  if(!db)return;
+  const order=pages.reduce((m,p)=>Math.max(m,p.order||0),0)+1;
+  try{const ref=await db.collection("pages").add({title:"Untitled mechanic",order,tiers:true,tierNames:[],nodes:[],links:[],updatedAt:Date.now()});pendingOpen=ref.id}catch(e){toast("Could not add a page")}
+};
+let pendingOpen=null;
+
+/* ---------- canvas ---------- */
+function applyView(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`}
+function renderAll(){
+  world.textContent="";
+  const data=shown();
+  document.body.classList.toggle("sheetmode",sheetMode());
+  document.body.classList.toggle("beltmode",beltMode());
+  document.body.classList.toggle("combomode",comboMode());
+  $("empty").hidden=!!data;
+  if(!data){$("empty").textContent=db?"No pages yet. Add one with + Page.":"Saving isn't available in this view, so the studio can't load.";return}
+  $("empty").hidden=true;
+  if(beltMode()){beltRefresh();renderBanner();return}
+  if(comboMode()){comboRefresh();renderBanner();return}
+  if(sheetMode()){renderSheet(data);renderBanner();return}
+  if(data.tiers!==false){
+    let maxT=1;(data.nodes||[]).forEach(n=>{maxT=Math.max(maxT,Math.floor(n.y/TIER_H)+2)});
+    for(let i=0;i<maxT;i++){const b=el("div","band");b.style.top=(i*TIER_H)+"px";b.style.height=TIER_H+"px";
+      const names=data.tierNames||[];b.appendChild(el("span",null,names[i]||("Tier "+i)));world.appendChild(b)}
+  }
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","links");svg.id="links";world.appendChild(svg);
+  (data.nodes||[]).forEach(n=>world.appendChild(cardEl(n)));
+  applyView();requestAnimationFrame(drawLinks);
+  $("linkBtn").classList.toggle("on",linkMode);
+  renderBanner();
+}
+function cardEl(n){
+  const c=el("div","card");c.dataset.id=n.id;c.style.left=n.x+"px";c.style.top=n.y+"px";
+  if(sel===n.id||extra.has(n.id))c.classList.add("sel");if(linkMode&&sel===n.id)c.classList.add("linksrc");
+  fillCard(c,n);return c;
+}
+function fillCard(c,n){
+  c.textContent="";
+  const st=n.status||"idea";c.appendChild(el("span","st s-"+st,STATUS[st]||st));
+  c.appendChild(el("h3",null,n.title||"Untitled"));
+  if(n.cost)c.appendChild(el("div","cost","Cost: "+n.cost));
+  const items=(n.unlocks||"").split("\n").map(s=>s.trim()).filter(Boolean);
+  if(items.length){const ul=el("ul");items.forEach(i=>ul.appendChild(el("li",null,i)));c.appendChild(ul)}
+  if(n.feel)c.appendChild(el("div","feel","Feel: "+n.feel));
+  if(n.notes)c.appendChild(el("div","notes",n.notes));
+}
+function drawLinks(){
+  const svg=$("links");if(!svg)return;const data=shown();if(!data)return;
+  svg.textContent="";
+  const pos={};world.querySelectorAll(".card").forEach(c=>{pos[c.dataset.id]={x:parseFloat(c.style.left),y:parseFloat(c.style.top),h:c.offsetHeight}});
+  (data.links||[]).forEach(l=>{
+    const a=pos[l.from],b=pos[l.to];if(!a||!b)return;
+    const x1=a.x+W/2,y1=a.y+a.h,x2=b.x+W/2,y2=b.y,m=Math.max(30,(y2-y1)/2);
+    const p=document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("d",`M${x1} ${y1} C${x1} ${y1+m} ${x2} ${y2-m} ${x2} ${y2}`);
+    if(sel&&(l.from===sel||l.to===sel))p.setAttribute("class","hot");
+    svg.appendChild(p);
+  });
+}
+function toWorld(cx,cy){const r=canvas.getBoundingClientRect();return{x:(cx-r.left-view.x)/view.s,y:(cy-r.top-view.y)/view.s}}
+function fit(){
+  const data=shown();if(!data||!(data.nodes||[]).length){view={x:60,y:60,s:.9};applyView();return}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;data.nodes.forEach(n=>{x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+W);y1=Math.max(y1,n.y+200)});
+  const r=canvas.getBoundingClientRect(),pad=40;
+  const s=Math.min(1.2,Math.max(.25,Math.min((r.width-pad*2)/(x1-x0),(r.height-pad*2)/(y1-y0))));
+  view={s,x:pad-x0*s+((r.width-pad*2)-(x1-x0)*s)/2,y:pad-y0*s};applyView();
+}
+function zoomAt(f,cx,cy){
+  const r=canvas.getBoundingClientRect();if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2}
+  const w=toWorld(cx,cy);view.s=Math.min(2,Math.max(.2,view.s*f));
+  view.x=cx-r.left-w.x*view.s;view.y=cy-r.top-w.y*view.s;applyView();
+}
+$("zoomIn").onclick=()=>zoomAt(1.2);$("zoomOut").onclick=()=>zoomAt(1/1.2);$("fit").onclick=fit;
+canvas.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.deltaY<0?1.1:1/1.1,e.clientX,e.clientY)},{passive:false});
+
+/* pointer: drag cards, pan background, pinch zoom */
+let drag=null;const pts=new Map();let pinch=null;
+canvas.addEventListener("pointerdown",e=>{
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};drag=null;return}
+  const c=e.target.closest(".card");
+  canvas.setPointerCapture(e.pointerId);
+  if(c){const n=shown().nodes.find(x=>x.id===c.dataset.id);drag={kind:"card",id:n.id,el:c,sx:e.clientX,sy:e.clientY,ox:n.x,oy:n.y,moved:false,shift:e.shiftKey||e.ctrlKey||e.metaKey}}
+  else{drag={kind:"pan",sx:e.clientX,sy:e.clientY,ox:view.x,oy:view.y,moved:false};canvas.classList.add("panning")}
+});
+canvas.addEventListener("pointerleave",()=>{lastMouse=null});
+canvas.addEventListener("pointermove",e=>{
+  if(e.pointerType==="mouse")lastMouse=toWorld(e.clientX,e.clientY);
+  if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(d/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);pinch.d=d;return}
+  if(!drag)return;
+  const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+  if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
+  if(drag.kind==="pan"){view.x=drag.ox+dx;view.y=drag.oy+dy;applyView()}
+  else if(drag.moved&&!preview&&!linkMode){const n=page.nodes.find(x=>x.id===drag.id);n.x=drag.ox+dx/view.s;n.y=drag.oy+dy/view.s;drag.el.style.left=n.x+"px";drag.el.style.top=n.y+"px";drawLinks()}
+});
+function endPointer(e){
+  pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+  if(!drag)return;const d=drag;drag=null;canvas.classList.remove("panning");
+  if(d.kind==="pan"){if(!d.moved&&!linkMode){sel=null;extra.clear();closePanel();renderAll()}return}
+  if(d.moved&&!preview&&!linkMode){const n=page.nodes.find(x=>x.id===d.id);n.x=Math.round(n.x/10)*10;n.y=Math.round(n.y/10)*10;touch();renderAll();return}
+  tapCard(d.id,d.shift);
+}
+canvas.addEventListener("pointerup",endPointer);canvas.addEventListener("pointercancel",endPointer);
+
+function markSel(){document.querySelectorAll("[data-id]").forEach(e=>e.classList.toggle("sel",e.dataset.id===sel||extra.has(e.dataset.id)))}
+function tapCard(id,shift){
+  if(linkMode&&sel&&!preview&&id!==sel){
+    const i=page.links.findIndex(l=>l.from===sel&&l.to===id);
+    if(i>=0){page.links.splice(i,1);toast("Link removed")}else{page.links.push({from:sel,to:id});toast("Linked: unlocks it")}
+    touch();renderAll();return;
+  }
+  if(shift&&sel&&id!==sel){if(extra.has(id))extra.delete(id);else extra.add(id);closePanel();sheetMode()?markSel():renderAll();return}
+  extra.clear();sel=id;if(!preview)openCard(id);
+  if(sheetMode())markSel();else renderAll();
+}
+
+/* ---------- toolbar ---------- */
+$("addCard").onclick=()=>{
+  if(!page||preview)return;let x,y;
+  if(sheetMode()){const ns=page.nodes;const top=ns.length?Math.max(...ns.map(n=>Math.floor(n.y/TIER_H))):0;
+    const row=ns.filter(n=>Math.floor(n.y/TIER_H)===top);x=row.length?Math.max(...row.map(n=>n.x))+280:0;y=top*TIER_H+40}
+  else{const r=canvas.getBoundingClientRect();const w=toWorld(r.left+r.width/2,r.top+r.height/3);x=Math.round((w.x-W/2)/10)*10;y=Math.round(w.y/10)*10}
+  const n={id:uid(),title:"New card",cost:"",unlocks:"",feel:"",notes:"",status:"idea",x,y};
+  page.nodes.push(n);sel=n.id;extra.clear();touch();renderAll();openCard(n.id);
+};
+$("linkBtn").onclick=()=>{if(!page||preview)return;linkMode=!linkMode;
+  if(linkMode&&!sel)toast("Tap a card first, then press Link");else if(linkMode)toast("Now tap the card it unlocks. Tap again to unlink.");
+  if(!sel)linkMode=false;renderAll()};
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){linkMode=false;renderAll();return}
+  const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return; // text fields keep their own undo and clipboard
+  const mod=e.ctrlKey||e.metaKey;
+  if(!mod){
+    if(comboMode()){ckey(e);return}
+    if(beltMode()){if(e.key==="r"||e.key==="R"){bdir=(bdir+(e.shiftKey?3:1))%4;refreshTools()}
+      else if(e.key===" "){e.preventDefault();bplay=!bplay;refreshTools()}
+      else if((e.key==="Delete"||e.key==="Backspace")&&bsel&&!preview){e.preventDefault();const s=sk();if(s&&s.tiles[bsel]){eraseAt(bsel);bsel=null;closePanel()}}
+      return}
+    if(e.key==="Delete"&&selIds().length&&page&&!preview){e.preventDefault();removeNodes(selIds())}return}
+  const k=e.key.toLowerCase();
+  if(k==="z"&&!e.shiftKey){e.preventDefault();undo()}
+  else if(k==="y"||(k==="z"&&e.shiftKey)){e.preventDefault();redo()}
+  else if(k==="c"){if(String(getSelection()||""))return;if(copySel())e.preventDefault()}
+  else if(k==="x"){if(preview)return;if(copySel()){e.preventDefault();removeNodes(selIds());toast("Cut")}}
+  else if(k==="v"){e.preventDefault();paste()}
+});
+
+/* ---------- side panel ---------- */
+function closePanel(){panel=null;side.hidden=true;side.textContent=""}
+function field(label,value,multi,onInput,ph){
+  const l=el("label",null,label);const i=multi?el("textarea"):el("input");i.value=value||"";if(ph)i.placeholder=ph;
+  i.id="f-"+label.replace(/\W+/g,"-").toLowerCase();i.addEventListener("input",()=>onInput(i.value));l.appendChild(i);return l;
+}
+function openCard(id){
+  const n=page.nodes.find(x=>x.id===id);if(!n)return;panel="card";side.hidden=false;side.textContent="";
+  side.appendChild(el("h2",null,"Card"));
+  const upd=(k)=>v=>{n[k]=v;touch();const c=world.querySelector(`.card[data-id="${n.id}"]`);if(c){fillCard(c,n);drawLinks()}
+    const pp=$("sheet").querySelector(`.panel[data-id="${n.id}"]`);if(pp){pp.querySelector(".pbody").textContent="";fillPanel(pp,n)}};
+  side.appendChild(field("Title",n.title,false,upd("title")));
+  side.appendChild(field("Cost to unlock",n.cost,false,upd("cost"),"e.g. 30 iron ore, or 40 Insight"));
+  side.appendChild(field("Unlocks (one per line)",n.unlocks,true,upd("unlocks")));
+  side.appendChild(field("Intended feel",n.feel,false,upd("feel")));
+  side.appendChild(field("Your feel notes",n.notes,true,upd("notes"),"How did it feel in the playtest?"));
+  const l=el("label",null,"Status");const s=el("select");s.id="f-status";
+  Object.keys(STATUS).forEach(k=>{const o=el("option",null,STATUS[k]);o.value=k;if((n.status||"idea")===k)o.selected=true;s.appendChild(o)});
+  s.onchange=()=>upd("status")(s.value);l.appendChild(s);side.appendChild(l);
+  const dl=el("label",null,"Live demo (shows on concept-sheet pages)");const ds=el("select");ds.id="f-demo";
+  [["","None"],...Object.keys(DEMOS).map(k=>[k,DEMOS[k].label])].forEach(([v,t])=>{const o=el("option",null,t);o.value=v;if((n.demo||"")===v)o.selected=true;ds.appendChild(o)});
+  ds.onchange=()=>{n.demo=ds.value;touch();renderAll()};dl.appendChild(ds);side.appendChild(dl);
+  const row=el("div","row");
+  const lb=el("button",null,"Link to a card it unlocks");lb.type="button";lb.onclick=()=>{linkMode=true;toast("Now tap the card it unlocks");renderAll()};
+  const del=el("button","danger","Delete card");del.type="button";
+  del.onclick=()=>{if(del.dataset.ask){removeNodes([n.id])}else{del.dataset.ask=1;del.textContent="Tap again to delete"}};
+  const cp=el("button",null,"Duplicate");cp.type="button";cp.onclick=()=>{sel=n.id;extra.clear();if(copySel())paste()};
+  const done=el("button",null,"Done");done.type="button";done.onclick=()=>{sel=null;extra.clear();linkMode=false;closePanel();renderAll()};
+  if(sheetMode())lb.hidden=true;
+  row.append(lb,cp,del,done);side.appendChild(row);
+}
+function openDrafts(){
+  panel="drafts";side.hidden=false;side.textContent="";
+  side.appendChild(el("h2",null,"Drafts of this page"));
+  side.appendChild(el("div",null,"Save a draft before a big change. You can preview any draft and restore it."));
+  const mine=drafts.filter(d=>d.pageId===curId).sort((a,b)=>b.at-a.at);
+  const next="V"+(mine.filter(d=>/^V\d+$/.test(d.label)).length+1);
+  const lab=field("Draft name",next,false,()=>{});const note=field("What changed",""
+    ,false,()=>{},"e.g. tech tree before moving Lab earlier");
+  const sv=el("button","primary","Save draft");sv.type="button";
+  sv.onclick=async()=>{if(!page||!db)return;sv.disabled=true;
+    const snap=clone(page);delete snap.id;
+    try{await db.collection("drafts").add({pageId:curId,label:lab.querySelector("input").value||next,note:note.querySelector("input").value,at:Date.now(),snapshot:snap});toast("Draft saved")}catch(e){toast("Could not save the draft")}
+    sv.disabled=false;openDrafts()};
+  side.append(lab,note,sv);
+  if(!mine.length)side.appendChild(el("small",null,"No drafts yet."));
+  mine.forEach(d=>{
+    const box=el("div","draft");box.appendChild(el("b",null,d.label));
+    box.appendChild(el("small",null,new Date(d.at).toLocaleString()+(d.note?" · "+d.note:"")));
+    const r=el("div","row");const pv=el("button",null,"Preview");pv.type="button";pv.onclick=()=>{preview=d;sel=null;renderAll();fit()};
+    const rs=el("button",null,"Restore");rs.type="button";rs.onclick=()=>restore(d,rs);
+    r.append(pv,rs);box.appendChild(r);side.appendChild(box);
+  });
+}
+async function restore(d,btn){
+  if(!btn.dataset.ask){btn.dataset.ask=1;btn.textContent="Tap again: current page is saved as a draft first";return}
+  const cur=clone(page);delete cur.id;
+  try{await db.collection("drafts").add({pageId:curId,label:"Before restoring "+d.label,note:"Saved automatically",at:Date.now(),snapshot:cur})}catch(e){toast("Could not back up the page, so nothing was restored");return}
+  page=Object.assign(clone(d.snapshot),{order:page.order});preview=null;sel=null;$("ptitle").value=page.title||"";
+  touch();renderAll();openDrafts();toast("Restored "+d.label);
+}
+function renderBanner(){
+  const host=canvas.parentNode;const old=host.querySelector(".banner");if(old)old.remove();
+  if(!preview)return;
+  const b=el("div","banner");b.appendChild(el("span",null,"Previewing "+preview.label+" (read-only)"));
+  const back=el("button",null,"Back to current");back.type="button";back.onclick=()=>{preview=null;renderAll();fit()};
+  b.append(back);host.appendChild(b);
+}
+$("draftsBtn").onclick=()=>{if(!page)return;panel==="drafts"?closePanel():openDrafts()};
+function openSettings(){
+  panel="page";side.hidden=false;side.textContent="";side.appendChild(el("h2",null,"Page settings"));
+  const ll=el("label",null,"Layout");const ls=el("select");ls.id="f-layout";
+  [["board","Board: cards you arrange (a top-down tree)"],["concepts","Concept sheets: each idea with a live demo"],["belts","Belt sandbox: sketch belt layouts and run them"],["combo","Combo engine toy: feed ore during a burn"]].forEach(([v,t])=>{const o=el("option",null,t);o.value=v;if((page.layout||"board")===v)o.selected=true;ls.appendChild(o)});
+  ls.onchange=()=>{page.layout=ls.value;touch();renderAll();if(ls.value==="board")requestAnimationFrame(fit)};ll.appendChild(ls);side.appendChild(ll);
+  side.appendChild(el("small",null,"Concept sheets group cards by tier band and order them left to right. Switch to Board to rearrange them."));
+  const tl=el("label",null,"");const cb=el("input");cb.type="checkbox";cb.id="f-tiers";cb.checked=page.tiers!==false;
+  tl.style.flexDirection="row";tl.style.alignItems="center";tl.append(cb,document.createTextNode(" Show tier bands (top-down tree)"));
+  cb.onchange=()=>{page.tiers=cb.checked;touch();renderAll()};side.appendChild(tl);
+  side.appendChild(field("Tier names (one per line, top first)",(page.tierNames||[]).join("\n"),true,v=>{page.tierNames=v.split("\n");touch();renderAll()}));
+  const del=el("button","danger","Delete this page");del.type="button";
+  del.onclick=async()=>{if(!del.dataset.ask){del.dataset.ask=1;del.textContent="Tap again to delete (drafts stay)";return}
+    try{await db.doc("pages/"+curId).delete();curId=null;page=null;closePanel()}catch(e){toast("Could not delete")}};
+  side.appendChild(del);
+}
+$("pageBtn").onclick=()=>{if(!page||preview)return;panel==="page"?closePanel():openSettings()};
+
+/* ---------- concept sheets: sections from tier bands, each card with its live demo ---------- */
+function renderSheet(data){
+  const sh=$("sheet");sh.textContent="";const groups={};
+  (data.nodes||[]).forEach(n=>{const t=Math.max(0,Math.floor(n.y/TIER_H));(groups[t]=groups[t]||[]).push(n)});
+  Object.keys(groups).map(Number).sort((a,b)=>a-b).forEach(t=>{
+    const sec=el("section","sec");sec.appendChild(el("h2",null,(data.tierNames||[])[t]||("Section "+(t+1))));
+    const g=el("div","grid");groups[t].sort((a,b)=>a.x-b.x).forEach(n=>g.appendChild(panelEl(n)));sec.appendChild(g);sh.appendChild(sec);
+  });
+  if(!(data.nodes||[]).length)sh.appendChild(el("div","dsm","No cards yet. Add one with + Card."));
+}
+function panelEl(n){
+  const p=el("div","panel");p.dataset.id=n.id;if(sel===n.id||extra.has(n.id))p.classList.add("sel");
+  const tap=e=>tapCard(n.id,e.shiftKey||e.ctrlKey||e.metaKey);
+  const head=el("div","ptxt phead"),body=el("div","ptxt pbody");head.onclick=tap;body.onclick=tap;
+  p.appendChild(head);
+  const D=n.demo&&DEMOS[n.demo];
+  if(D){const d=el("div","demo");d.appendChild(el("div","dlab","Try it: "+D.label));try{D.make(d)}catch(e){d.appendChild(el("div","dsm","This demo could not start."))}p.appendChild(d)}
+  p.appendChild(body);fillPanel(p,n);return p;
+}
+// Title above the demo, the details below it.
+function fillPanel(p,n){
+  const head=p.querySelector(".phead"),body=p.querySelector(".pbody");if(!head||!body)return;
+  fillCard(head,n);[...head.children].forEach(c=>{if(!(c.matches(".st,h3,.cost")))body.appendChild(c)});
+  if(!body.children.length)body.hidden=true;else body.hidden=false;
+}
+
+/* ---------- live demos (pure illustrations; numbers are placeholders, not tuning) ---------- */
+const ORE={plain:"Plain",rich:"Rich",lucky:"Lucky",vol:"Volatile",anc:"Ancient"};
+const SVGNS="http://www.w3.org/2000/svg";
+function chip(k){const c=el("span","ore o-"+k);c.title=ORE[k]||k;return c}
+function lab(t){return el("div","dsm",t)}
+function rowOf(...k){const r=el("div","row");r.append(...k);return r}
+function btn(t,fn){const b=el("button",null,t);b.type="button";b.onclick=e=>{e.stopPropagation();fn(b)};return b}
+function slider(min,max,val,fn,label,fmt){const l=el("label","dsl");const s=el("span");const i=el("input");i.type="range";i.min=min;i.max=max;i.value=val;
+  const say=v=>{s.textContent=label+": "+(fmt?fmt(v):v)};i.oninput=()=>{say(+i.value);fn(+i.value)};i.onclick=e=>e.stopPropagation();say(val);l.append(s,i);return l}
+function pick(bag){let t=0;for(const k in bag)t+=bag[k];let r=Math.random()*t;for(const k in bag){r-=bag[k];if(r<0)return k}return "plain"}
+function pct(x){return Math.round(x*100)+"%"}
+function meter(f,cls){const m=el("div","meter");const i=el("i",cls||null);i.style.width=Math.max(0,Math.min(100,f*100))+"%";m.appendChild(i);return m}
+function bagView(bag){const d=el("div","dots");Object.keys(bag).forEach(k=>{for(let i=0;i<bag[k];i++)d.appendChild(chip(k))});return d}
+function oddsText(bag){let t=0;for(const k in bag)t+=bag[k];return Object.keys(bag).filter(k=>k!=="plain").map(k=>ORE[k].toLowerCase()+" "+pct(bag[k]/t)).join(", ")}
+function mkSelect(opts,onch){const s=el("select");opts.forEach(([v,t])=>{const o=el("option",null,t);o.value=v;s.appendChild(o)});s.onchange=()=>onch(s.value);s.onclick=e=>e.stopPropagation();return s}
+function bagsDemo(b,bags){
+  const outs=bags.map(g=>{const box=el("div","dcol");box.append(el("b",null,g.name),bagView(g.bag),lab("Each draw: "+oddsText(g.bag)+(g.note?". "+g.note:"")));const o=el("div","dots");box.appendChild(o);b.appendChild(box);return o});
+  b.appendChild(rowOf(btn("Draw 10",()=>bags.forEach((g,i)=>{outs[i].textContent="";for(let j=0;j<10;j++)outs[i].appendChild(chip(pick(g.bag)))}))));
+}
+function histo(sd){
+  const w=260,h=64,n=25,mean=12,svg=document.createElementNS(SVGNS,"svg");svg.setAttribute("viewBox",`0 0 ${w} ${h+14}`);svg.setAttribute("class","hist");
+  svg.setAttribute("role","img");svg.setAttribute("aria-label","Spread of heat jumps");
+  for(let i=0;i<n;i++){const y=Math.exp(-((i-mean)**2)/(2*sd*sd))/sd*1.4;const bh=Math.min(h,y*h);
+    const r=document.createElementNS(SVGNS,"rect");r.setAttribute("x",i*(w/n)+1);r.setAttribute("y",h-bh);r.setAttribute("width",w/n-2);r.setAttribute("height",bh);svg.appendChild(r)}
+  [["small jump",0,"start"],["big jump",w,"end"]].forEach(([s,x,a])=>{const t=document.createElementNS(SVGNS,"text");t.setAttribute("x",x);t.setAttribute("y",h+12);t.setAttribute("text-anchor",a);t.textContent=s;svg.appendChild(t)});
+  return svg}
+function spreadDemo(b,o){
+  const out=el("div","dcol");const st={a:o.a0,fit:false};
+  const show=()=>{out.textContent="";const r=o.calc(st);out.append(histo(r.sd),lab(r.text))};
+  b.appendChild(slider(o.min,o.max,o.a0,v=>{st.a=v;show()},o.label,o.fmt));
+  if(o.fit)b.appendChild(rowOf(btn("Luck fitting: empty",x=>{st.fit=!st.fit;x.textContent=st.fit?"Luck fitting: slotted":"Luck fitting: empty";show()})));
+  b.appendChild(out);show()}
+
+const DEMOS={
+  bag:{label:"Draw from a vein's bag",make(b){bagsDemo(b,[{name:"Iron vein",bag:{plain:17,rich:2,lucky:1},note:"The bag is always on show"}])}},
+  traits:{label:"Follow a trait up the chain",make(b){
+    const info={rich:"worth ×2",lucky:"calms the next heat jump",vol:"worth ×3, adds heat",anc:"+1 push on the ladder"};
+    const list=el("div","dcol");Object.keys(info).forEach(k=>{const r=el("div","dline");r.append(chip(k),el("b",null,ORE[k]),el("span",null,info[k]));list.appendChild(r)});
+    let cur="rich";const chain=el("div","dline");
+    const draw=()=>{chain.textContent="";["ore","bar","cog"].forEach((s,i)=>{if(i)chain.appendChild(el("span","arrow","→"));const w=el("span","dline");w.append(chip(cur),el("span",null,ORE[cur]+" "+s));chain.appendChild(w)})};
+    const r=el("div","row");Object.keys(info).forEach(k=>r.appendChild(btn(ORE[k],()=>{cur=k;draw()})));
+    draw();b.append(list,lab("The trait survives every step:"),r,chain)}},
+  heat:{label:"Push against a hidden ceiling",make(b){
+    let heat=0,ceil=0,push=0,over=false;const m=el("div");const t=lab("");
+    const show=(msg,cls)=>{m.textContent="";m.appendChild(meter(heat/100,cls||"hot"));t.textContent=msg};
+    const reset=()=>{heat=0;push=0;over=false;ceil=55+Math.random()*40;show("Heat 0. The ceiling is somewhere ahead, unseen.")};
+    b.append(m,t,rowOf(
+      btn("Push",()=>{if(over)return;push++;heat+=4+Math.random()*12;if(heat>=ceil){over=true;show(`Meltdown on push ${push}. The ceiling was ${Math.round(ceil)}.`,"bad")}else show(`Heat ${Math.round(heat)} after ${push} push${push>1?"es":""}. Ship, or push again?`)}),
+      btn("Ship",()=>{if(over)return;over=true;show(`Shipped at heat ${Math.round(heat)} after ${push} pushes. The ceiling was ${Math.round(ceil)}.`,"good")}),
+      btn("New burn",reset)));reset()}},
+  ember:{label:"Mix fuel, see the Ember",make(b){
+    const F=["Iron bar","Copper bar","Cog","Relay","Lens"].map(f=>[f,f]);const out=el("b");let x="Iron bar",y="Cog";
+    const go=()=>{let r;if(x===y)r="Pure "+x.split(" ")[0].toLowerCase()+" Ember";else if(x==="Lens"||y==="Lens")r="Prism Ember";else if([x,y].includes("Relay")&&[x,y].includes("Cog"))r="Spark Ember";else r="Ash Ember";out.textContent="Ships out: "+r};
+    const a=mkSelect(F,v=>{x=v;go()}),c=mkSelect(F,v=>{y=v;go()});c.value="Cog";
+    b.append(lab("Chamber mix:"),rowOf(a,c),out,lab("The same mix always gives the same Ember. You discover recipes; you never roll for them."));go()}},
+  sieve:{label:"Chain sieves: luck for speed",make(b){
+    const out=el("div","dcol");
+    const show=n=>{out.textContent="";let p=3/20;for(let i=0;i<n;i++)p=p+(1-p)*0.25*0.4;const sp=Math.pow(0.8,n);
+      out.append(lab(`Chance of a trait: ${pct(p)}`),meter(p/0.5,"good"),lab(`Line speed: ${pct(sp)}`),meter(sp,"hot"));
+      const d=el("div","dots");for(let i=0;i<20;i++)d.appendChild(chip(Math.random()<p?(Math.random()<.67?"rich":"lucky"):"plain"));out.append(lab("20 ores out of the last sieve:"),d)};
+    b.append(slider(0,3,1,show,"Sieves in a row"),out);show(1)}},
+  lodestone:{label:"Place lodestones next to drills",make(b){
+    const C=6,R=3,drills=[[1,1],[3,1]],stones=new Set();const g=el("div","lgrid");const t=lab("");
+    const adj=(x,y)=>{let k=0;stones.forEach(s=>{const[sx,sy]=s.split(",").map(Number);if(Math.abs(sx-x)<=1&&Math.abs(sy-y)<=1)k++});return k};
+    const draw=()=>{g.textContent="";for(let y=0;y<R;y++)for(let x=0;x<C;x++){const key=x+","+y;const isD=drills.some(d=>d[0]===x&&d[1]===y);
+        const c=el("button",isD?"drill":stones.has(key)?"stone":null,isD?"D+"+adj(x,y):stones.has(key)?"L":"");c.type="button";c.setAttribute("aria-label",isD?"Drill":stones.has(key)?"Lodestone":"Empty tile");
+        c.onclick=e=>{e.stopPropagation();if(isD)return;if(stones.has(key))stones.delete(key);else if(stones.size<3)stones.add(key);draw()};g.appendChild(c)}
+      t.textContent=`Tap tiles to place up to 3 lodestones (${3-stones.size} left). Rich ore per 20 draws: ${drills.map(d=>2+adj(d[0],d[1])).join(" and ")}. A stone between the drills boosts both.`};
+    b.append(g,t);draw()}},
+  diverter:{label:"Sort traits onto their own belt",make(b){
+    const bag={plain:14,rich:3,lucky:1,vol:2};let filt="any",timer=null;const main=el("div","lane"),side=el("div","lane");const cnt=lab("Press Run.");const n={m:0,s:0};
+    const sel=mkSelect([["any","Any trait"],["rich","Rich only"],["vol","Volatile only"]],v=>{filt=v});
+    const put=(lane,k)=>{lane.insertBefore(chip(k),lane.firstChild);while(lane.children.length>16)lane.lastChild.remove()};
+    const tick=()=>{if(!b.isConnected){clearInterval(timer);return}const k=pick(bag);const go=filt==="any"?k!=="plain":k===filt;if(go){put(side,k);n.s++}else{put(main,k);n.m++}cnt.textContent=`Main belt ${n.m}, trait belt ${n.s}`};
+    const run=btn("Run belt",x=>{if(timer){clearInterval(timer);timer=null;x.textContent="Run belt"}else{timer=setInterval(tick,350);x.textContent="Stop"}});
+    b.append(rowOf(el("span","dsm","Diverter sends:"),sel),lab("Main belt → smelters"),main,lab("Trait belt → the top of the chain"),side,cnt,rowOf(run))}},
+  resonance:{label:"Line up three of a kind",make(b){
+    const bag={plain:10,rich:4,lucky:3,vol:3};const seq=el("div","dots");const t=lab("");
+    const score=a=>{let bonus=0,run=1;for(let i=1;i<a.length;i++){if(a[i]!=="plain"&&a[i]===a[i-1]){run++;if(run===3){bonus++;run=0}}else run=1}return bonus};
+    const feed=sorted=>{const a=[];for(let i=0;i<12;i++)a.push(pick(bag));if(sorted){const o=["rich","lucky","vol","plain"];a.sort((x,y)=>o.indexOf(x)-o.indexOf(y))}
+      seq.textContent="";a.forEach(k=>seq.appendChild(chip(k)));const s=score(a);t.textContent=s?`${s} resonance${s>1?"s":""}: +${s*10}% pay`:"No resonance this time"};
+    b.append(lab("12 items entering the engine, left first:"),seq,t,rowOf(btn("As they come",()=>feed(false)),btn("Through a sequencer",()=>feed(true))));feed(false)}},
+  prospector:{label:"Compare a drill and a prospector",make(b){
+    bagsDemo(b,[{name:"Drill",bag:{plain:17,rich:2,lucky:1},note:"60 ore a minute, about 9 with traits"},{name:"Prospector drill",bag:{plain:12,rich:5,lucky:2,anc:1},note:"36 ore a minute, about 14 with traits"}])}},
+  luckfit:{label:"Lucky ore and the luck fitting",make(b){spreadDemo(b,{min:0,max:100,a0:20,label:"Lucky ore in the chamber",fmt:v=>v+"%",fit:true,
+    calc:s=>{const sd=Math.max(1.2,4*(1-s.a/100*(s.fit?0.7:0.4)));return{sd,text:`Heat jumps spread ±${sd.toFixed(1)}.`+(s.fit?" The fitting is at risk if you melt down.":"")}}})}},
+  pressure:{label:"Watch the pressure build",make(b){
+    const bag={plain:17,rich:2,lucky:1},FULL=8;let g=0;const m=el("div"),last=el("div","dots"),t=lab("Pressure 0 of "+FULL);
+    const show=()=>{m.textContent="";m.appendChild(meter(g/FULL,g>=FULL-1?"bad":"hot"))};
+    const draw=()=>{let k;if(g>=FULL){k=Math.random()<.67?"rich":"lucky";t.textContent="Gauge full: a trait, guaranteed. The gauge resets."}
+      else{k=pick(bag);t.textContent=k==="plain"?`Plain. Pressure ${g+1} of ${FULL}.`:"A trait by luck. The gauge resets."}
+      g=k==="plain"?g+1:0;last.insertBefore(chip(k),last.firstChild);while(last.children.length>20)last.lastChild.remove();show()};
+    b.append(m,t,last,rowOf(btn("Draw 1",draw),btn("Draw 5",()=>{for(let i=0;i<5;i++)draw()})));show()}},
+  spread:{label:"Shape how wild a push is",make(b){spreadDemo(b,{min:-100,max:100,a0:0,label:"Fuel mix",fmt:v=>v<0?`${-v}% lucky`:v>0?`${v}% volatile`:"even",
+    calc:s=>{const v=s.a/100;const sd=Math.max(1.2,4*(1+0.7*v));return{sd,text:(v<0?"Calmer, more predictable pushes.":v>0?"Wilder pushes: more value, bigger swings.":"An even mix.")+` Value ×${(1+Math.max(0,v)*2).toFixed(1)}. The average jump and the hidden ceiling never change.`}}})}},
+  overcharge:{label:"Run a drill overcharged",make(b){let on=true;const t=lab("");
+    const tg=btn("Overcharge: on",x=>{on=!on;x.textContent="Overcharge: "+(on?"on":"off")});
+    const run=()=>{let traits=0,crack=0;for(let m=1;m<=10;m++){for(let i=0;i<60;i++)if(Math.random()<(on?.3:.15))traits++;if(on&&Math.random()<.05){crack=m;break}}
+      t.textContent=crack?`Cracked in minute ${crack}, after ${traits} traits. It's a wreck until you repair it.`:`10 minutes: ${traits} traits${on?", and it held":""}.`};
+    b.append(lab("Overcharged: double trait chance, 5% a minute to crack."),rowOf(tg,btn("Run 10 minutes",run)),t)}},
+  cursed:{label:"A normal vein against a cursed one",make(b){
+    bagsDemo(b,[{name:"Normal vein",bag:{plain:17,rich:2,lucky:1}},{name:"Cursed vein",bag:{plain:19,anc:1},note:"Its Ancient ore is worth ×3"}])}},
+  volatile:{label:"Fill the chamber with volatile ore",make(b){spreadDemo(b,{min:0,max:100,a0:30,label:"Volatile ore in the chamber",fmt:v=>v+"%",
+    calc:s=>{const f=s.a/100;const sd=4*(1+1.5*f);return{sd,text:`Value ×${(1+2*f).toFixed(1)}. Heat jumps spread ±${sd.toFixed(1)}: the redline is easier to hit, and easier to overshoot.`}}})}},
+};
+
+/* ---------- belt sandbox: sketch belt layouts on a grid and run them ----------
+   v2: works like Factorio's logistics, with our names. Belts have two lanes (4 items per lane per tile),
+   side-loading fills the near lane, curves keep lanes, tunnel belts pass under, the diverter is 2 wide and
+   alternates per lane, fitting arms move one item at a time and drop on a belt's far lane, machines are
+   multi-tile and only arms (or a drill's output) feed them.
+   Page data: pieces[] is the editable catalogue; sketches[{id,name,w,h,tiles,notes}], cur.
+   A tile is {t:pieceId,d,c} at a piece's anchor (top-left) and {r:"ax,ay"} on the other tiles it covers.
+   Directions: 0 up, 1 right, 2 down, 3 left. Numbers are sketch values, not game tuning. */
+const DX=[0,1,0,-1],DY=[-1,0,1,0],ARROW=["↑","→","↓","←"],TICKS=60,GAP=.25;
+const KINDS={belt:"Belt",tunnel:"Tunnel belt",diverter:"Diverter",arm:"Fitting arm",drill:"Drill",machine:"Machine",crate:"Crate",supply:"Test supply",engine:"Engine"};
+const COLORS={grey:"--band",blue:"--next",green:"--now",purple:"--idea",gold:"--rule",orange:"--accent",ink:"--ink"};
+const ITEMS={
+  "iron-ore":{name:"Iron ore",v:1,col:"#8fa3b8",sh:"o"},"copper-ore":{name:"Copper ore",v:2,col:"#c8743a",sh:"o"},"aurite-ore":{name:"Aurite ore",v:6,col:"#5ec4b6",sh:"o"},
+  "iron-bar":{name:"Iron bar",v:3,col:"#8fa3b8",sh:"s"},"copper-bar":{name:"Copper bar",v:5,col:"#c8743a",sh:"s"},"aurite-bar":{name:"Aurite bar",v:15,col:"#5ec4b6",sh:"s"},
+  "cog":{name:"Cog",v:8,col:"#6b7480",sh:"d"},"wire":{name:"Wire",v:3,col:"#e09a4a",sh:"w"},"relay":{name:"Relay",v:20,col:"#3f9c5a",sh:"s"}};
+const ORES={iron:"iron-ore",copper:"copper-ore",aurite:"aurite-ore"};
+const TMUL={plain:1,rich:2,lucky:1,vol:3},TRANK={plain:0,lucky:1,rich:2,vol:3};
+const RECIPES={
+  cog:{name:"Cog",in:{"iron-bar":2},out:{"cog":1},time:.5},
+  wire:{name:"Wire",in:{"copper-bar":1},out:{"wire":2},time:.5},
+  relay:{name:"Relay",in:{"iron-bar":1,"wire":3},out:{"relay":1},time:.5}};
+const SMELT={"iron-ore":"iron-bar","copper-ore":"copper-bar","aurite-ore":"aurite-bar"};
+const FILT=[["none","Nothing"],["trait","Any trait"],["rich","Rich"],["lucky","Lucky"],["vol","Volatile"],["plain","Plain"],["ore","Any ore"],["bar","Any bar"],...Object.keys(ITEMS).map(k=>[k,ITEMS[k].name])];
+const KIND_DEFAULT={belt:{speed:1.875},tunnel:{speed:1.875,range:4},diverter:{speed:1.875,size:[2,1]},arm:{rate:.83,reach:1,filter:false},
+  drill:{rate:.5,ore:"iron",bag:{plain:17,rich:2,lucky:1,vol:0},size:[3,3]},machine:{op:"smelt",speed:1,time:1,chance:25,size:[2,2]},
+  crate:{cap:400},supply:{item:"iron-ore"},engine:{size:[3,3]}};
+const BUILTIN=[
+  {id:"belt",name:"Belt",letter:"",color:"grey",kind:"belt",speed:1.875,desc:""},
+  {id:"belt2",name:"Belt Mk II",letter:"",color:"green",kind:"belt",speed:3.75,desc:""},
+  {id:"belt3",name:"Belt Mk III",letter:"",color:"purple",kind:"belt",speed:5.625,desc:""},
+  {id:"tunnel",name:"Tunnel belt",letter:"",color:"grey",kind:"tunnel",speed:1.875,range:4,desc:""},
+  {id:"div",name:"Diverter",letter:"Y",color:"blue",kind:"diverter",speed:1.875,size:[2,1],desc:""},
+  {id:"arm",name:"Fitting arm",letter:"",color:"gold",kind:"arm",rate:.83,reach:1,filter:false,desc:""},
+  {id:"arm2",name:"Fast arm",letter:"",color:"blue",kind:"arm",rate:2.31,reach:1,filter:false,desc:""},
+  {id:"arml",name:"Long arm",letter:"",color:"orange",kind:"arm",rate:1.15,reach:2,filter:false,desc:""},
+  {id:"arms",name:"Sorting arm",letter:"",color:"purple",kind:"arm",rate:2.31,reach:1,filter:true,desc:""},
+  {id:"drill",name:"Drill",letter:"D",color:"ink",kind:"drill",rate:.5,ore:"iron",bag:{plain:17,rich:2,lucky:1,vol:0},size:[3,3],desc:""},
+  {id:"smelt",name:"Smelter",letter:"F",color:"gold",kind:"machine",op:"smelt",speed:1,size:[2,2],desc:""},
+  {id:"fab",name:"Fabricator",letter:"A",color:"blue",kind:"machine",op:"fab",speed:.5,size:[3,3],desc:""},
+  {id:"sieve",name:"Sieve",letter:"S",color:"purple",kind:"machine",op:"sieve",time:1,chance:25,size:[2,2],desc:"Ours, not Factorio's: the luck machine."},
+  {id:"crate",name:"Crate",letter:"C",color:"grey",kind:"crate",cap:400,desc:""},
+  {id:"supply",name:"Test supply",letter:"∞",color:"green",kind:"supply",item:"iron-ore",desc:"Sandbox only: never runs out. For testing a layout without building the mining first."},
+  {id:"engine",name:"Engine",letter:"E",color:"orange",kind:"engine",size:[3,3],desc:""},
+];
+let btool="belt",bdir=1,bplay=true,bspeed=1,bts=30,bsel=null,bui=null,bdrag=null,bhover=null,topoC=null;
+let sim={sid:null,lanes:{},ents:{},tick:0,log:[],alt:{}};
+function pieces(){const d=shown();return (d&&d.pieces)||BUILTIN}
+function pdef(id){return pieces().find(p=>p.id===id)||null}
+function sk(){const d=shown();if(!d||!d.sketches||!d.sketches.length)return null;return d.sketches[Math.max(0,Math.min(d.cur||0,d.sketches.length-1))]}
+function blankSketch(name){return{id:uid(),name:name||"New sketch",w:30,h:18,tiles:{},notes:""}}
+function resetSim(){const s=sk();sim={sid:s?s.id:null,lanes:{},ents:{},tick:0,log:[],alt:{}};topoC=null}
+function kxy(k){return k.split(",").map(Number)}
+function K(x,y){return x+","+y}
+function fname(v){const f=FILT.find(x=>x[0]===v);return f?f[1].toLowerCase():String(v)}
+function iname(i){return ITEMS[i]?ITEMS[i].name.toLowerCase():i}
+function matches(f,it){if(!f||f==="none")return false;switch(f){case"all":return true;case"trait":return it.k!=="plain";case"rich":case"lucky":case"vol":case"plain":return it.k===f;case"ore":return /-ore$/.test(it.i);case"bar":return /-bar$/.test(it.i)}return it.i===f}
+function dims(def,d){const s=(def&&def.size)||[1,1];return d%2?{W:s[1],H:s[0]}:{W:s[0],H:s[1]}}
+function foot(ax,ay,def,d){const {W,H}=dims(def,d),r=[];for(let j=0;j<H;j++)for(let i=0;i<W;i++)r.push(K(ax+i,ay+j));return r}
+function anchorOf(T,k){const t=T[k];if(!t)return null;return t.r||k}
+
+/* ----- topology: which lane feeds which, rebuilt when the sketch changes ----- */
+function topo(){
+  const s=sk();if(!s)return null;if(topoC&&topoC.sid===s.id)return topoC;
+  const T=s.tiles,nodes={},ents={};
+  for(const k in T){const t=T[k];if(t.r)continue;const p=pdef(t.t);if(!p)continue;const [x,y]=kxy(k);
+    if(p.kind==="belt"||p.kind==="tunnel"){nodes[k]={k,x,y,d:t.d,p,t,kind:p.kind==="tunnel"?((t.c||{}).end==="out"?"tout":"tin"):"belt",speed:p.speed||1.875}}
+    else if(p.kind==="diverter"){const fp=foot(x,y,p,t.d),L=(t.d+3)%4;
+      const sc=k2=>{const [a,b]=kxy(k2);return a*DX[L]+b*DY[L]};fp.sort((a,b)=>sc(b)-sc(a)); // left half first
+      fp.forEach((k2,h)=>{const [a,b]=kxy(k2);nodes[k2]={k:k2,x:a,y:b,d:t.d,p,t,kind:"div",half:h,anchor:k,halves:fp,speed:p.speed||1.875}})}
+    else ents[k]={k,x,y,d:t.d,p,t,tiles:foot(x,y,p,t.d)}}
+  const entAt={};for(const k in ents)ents[k].tiles.forEach(k2=>entAt[k2]=ents[k]);
+  const outsInto=(m,n)=>m&&m.kind!=="tin"&&m.x+DX[m.d]===n.x&&m.y+DY[m.d]===n.y;
+  for(const k in nodes){const n=nodes[k];n.e=n.d;n.curve=false;n.pair=null;
+    if(n.kind!=="belt")continue;
+    const back=nodes[K(n.x-DX[n.d],n.y-DY[n.d])];const hasBack=outsInto(back,n);
+    const sides=[(n.d+1)%4,(n.d+3)%4].map(sd=>nodes[K(n.x+DX[sd],n.y+DY[sd])]).filter(m=>outsInto(m,n));
+    if(!hasBack&&sides.length===1){n.curve=true;n.e=sides[0].d;n.from=sides[0].k}}
+  for(const k in nodes){const n=nodes[k];if(n.kind!=="tin")continue;const R=(n.p.range!=null?n.p.range:4)+1;
+    for(let i=1;i<=R;i++){const m=nodes[K(n.x+DX[n.d]*i,n.y+DY[n.d]*i)];if(m&&m.kind==="tout"&&m.d===n.d&&!m.pair){n.pair=m.k;m.pair=k;n.dist=i;break}if(m&&m.kind==="tin"&&m.d===n.d)break}}
+  for(const k in nodes){const n=nodes[k];let lens=[1,1];
+    if(n.curve){const left=n.d===(n.e+3)%4;lens=left?[.5,1.25]:[1.25,.5]}
+    if(n.kind==="tin"&&n.pair)lens=[n.dist,n.dist];
+    n.lanes=lens.map((len,li)=>{const id=k+"|"+li;let L=sim.lanes[id];if(!L)L=sim.lanes[id]={items:[]};L.len=len;L.node=n;L.li=li;L.id=id;
+      L.items.forEach(it=>{if(it.p>len)it.p=len});return L})}
+  for(const id in sim.lanes){const [k,li]=id.split("|");if(!nodes[k]||nodes[k].lanes[+li]!==sim.lanes[id])delete sim.lanes[id]}
+  const link=(x,y,d,li)=>{const n=nodes[K(x+DX[d],y+DY[d])];if(!n)return null;
+    if(n.kind==="tout")return null;
+    if(n.kind==="tin"||n.kind==="div")return n.d===d?{L:n.lanes[li],mid:false}:null;
+    if(n.d===d)return{L:n.lanes[li],mid:false};if(n.d===(d+2)%4)return null;
+    if(n.curve)return n.from===K(x,y)?{L:n.lanes[li],mid:false}:null;
+    const fromDir=(d+2)%4;return{L:n.lanes[fromDir===(n.d+3)%4?0:1],mid:true}}; // side-load: the near lane
+  for(const k in nodes){const n=nodes[k];n.lanes.forEach((L,li)=>{
+    if(n.kind==="tin")L.next=n.pair?[{L:nodes[n.pair].lanes[li],mid:false}]:[];
+    else if(n.kind==="div")L.next=n.halves.map(h=>{const m=nodes[h];return link(m.x,m.y,m.d,li)});
+    else{const l=link(n.x,n.y,n.d,li);L.next=l?[l]:[]}})}
+  for(const k in ents){const e=ents[k];if(!sim.ents[k]||sim.ents[k].pid!==e.p.id)sim.ents[k]={pid:e.p.id,inp:[],out:[],prog:0,busy:null,hand:null,ph:"pick",tm:0,held:null,store:[]};e.st=sim.ents[k]}
+  for(const k in sim.ents)if(!ents[k])delete sim.ents[k];
+  topoC={sid:s.id,nodes,ents,entAt};return topoC;
+}
+function retopo(){topoC=null}
+
+/* ----- lanes ----- */
+function laneFree(L,p){return p>=0&&p<=L.len&&L.items.every(o=>Math.abs(o.p-p)>=GAP-1e-6)}
+function laneInsert(L,it,p){it.p=p;L.items.push(it);L.items.sort((a,b)=>b.p-a.p)}
+function moveLanes(tp,dt){
+  const st={};
+  const run=L=>{if(st[L.id])return;st[L.id]=1;L.next.forEach(l=>{if(l)run(l.L)}); // move downstream lanes first so gaps open this tick
+    const n=L.node,v=n.speed*dt;let lim=Infinity;
+    for(let i=0;i<L.items.length;i++){const it=L.items[i];let np=Math.min(it.p+v,lim);
+      if(i===0&&np>=L.len&&L.next.length){let done=false,hold=-Infinity;
+        for(const oi of divOrder(n,L,it)){const l=L.next[oi];if(!l)continue;const T=l.L;
+          if(l.mid){const m=T.len/2;if(laneFree(T,m)){L.items.shift();laneInsert(T,it,m);done=true;lim=L.len}else hold=L.len-GAP/2}
+          else{const last=T.items.length?T.items[T.items.length-1].p:Infinity;const cap=Math.min(np-L.len,last-GAP);
+            if(cap>=0){L.items.shift();it.p=cap;T.items.push(it);done=true;lim=L.len+cap-GAP}else hold=Math.max(hold,L.len+last-GAP)}
+          if(done){if(n.kind==="div")sim.alt[n.anchor+"|"+L.li]=oi===0?1:0;break}}
+        if(done){i--;continue}np=Math.min(L.len,hold===-Infinity?L.len-GAP/2:hold)} // wait without overlapping the next tile's last item
+      if(np>L.len)np=L.len;if(i===0&&!L.next.some(Boolean))np=Math.min(np,L.len-GAP/2);if(np>it.p)it.p=np;lim=it.p-GAP}
+    st[L.id]=2};
+  for(const k in tp.nodes)tp.nodes[k].lanes.forEach(run);
+}
+function divOrder(n,L,it){ // which output(s) a lane's front item tries, in order
+  if(n.kind!=="div")return [0];const c=n.t.c||{};
+  if(c.filter&&c.filter!=="none"){const pr=c.out==="right"?1:0;return matches(c.filter,it)?[pr]:[1-pr]}
+  if(c.out==="left")return[0,1];if(c.out==="right")return[1,0];
+  const a=sim.alt[n.anchor+"|"+L.li]||0;return[a,1-a];
+}
+function farLane(n,dir){const back=(dir+2)%4;if(back===(n.d+3)%4)return 1;if(back===(n.d+1)%4)return 0;return 1} // dir: the way the dropper faces
+
+/* ----- entities: drills, machines, crates, arms ----- */
+function recipeOf(e){const p=e.p,c=e.t.c||{};if(p.op==="fab")return RECIPES[c.recipe||"cog"]||null;return null}
+function canTake(e,it){
+  const p=e.p,s=e.st;
+  if(p.kind==="engine")return true;
+  if(p.kind==="crate")return s.store.length<(p.cap||400);
+  if(p.kind!=="machine")return false;
+  if(p.op==="smelt"){if(!SMELT[it.i])return false;if(s.inp.length&&s.inp[0].i!==it.i)return false;return s.inp.length<2}
+  if(p.op==="sieve")return /-ore$/.test(it.i)&&s.inp.length<2;
+  const r=recipeOf(e);if(!r||!r.in[it.i])return false;return s.inp.filter(x=>x.i===it.i).length<Math.max(2,r.in[it.i]*2);
+}
+function give(e,it){const p=e.p,s=e.st;if(p.kind==="engine"){score(it);return}if(p.kind==="crate"){s.store.push(it);return}s.inp.push(it)}
+function bestTrait(list){let k="plain";list.forEach(x=>{if(TRANK[x.k]>TRANK[k])k=x.k});return k}
+function machineTick(e,dt){
+  const p=e.p,s=e.st;
+  if(s.busy){s.prog+=dt;if(s.prog>=s.busy.time){if(s.out.length+s.busy.items.length<=100){s.out.push(...s.busy.items);s.busy=null;s.prog=0}else s.prog=s.busy.time}return}
+  if(s.out.length>=100)return;
+  if(p.op==="smelt"&&s.inp.length){const it=s.inp.shift();s.busy={time:3.2/(p.speed||1),items:[{i:SMELT[it.i],k:it.k}]};s.prog=0;return}
+  if(p.op==="sieve"&&s.inp.length){const it=s.inp.shift();const c=e.t.c||{};const ch=c.chance!=null?c.chance:(p.chance!=null?p.chance:25);
+    if(it.k==="plain"&&Math.random()<ch/100)it.k=pick({rich:2,lucky:1});s.busy={time:p.time||1,items:[it]};s.prog=0;return}
+  const r=recipeOf(e);if(!r)return;
+  for(const i in r.in)if(s.inp.filter(x=>x.i===i).length<r.in[i])return;
+  const used=[];for(const i in r.in){for(let n=0;n<r.in[i];n++){const j=s.inp.findIndex(x=>x.i===i);used.push(s.inp.splice(j,1)[0])}}
+  const k=bestTrait(used),items=[];for(const o in r.out)for(let n=0;n<r.out[o];n++)items.push({i:o,k});
+  s.busy={time:r.time/(p.speed||.5),items};s.prog=0;
+}
+function dropOn(tp,x,y,dir,it,near){ // put an item onto whatever is at x,y. true if placed
+  const k=K(x,y),n=tp.nodes[k];
+  if(n){const f=farLane(n,dir),L=n.lanes[near?1-f:f];const m=Math.min(L.len,1)/2;if(laneFree(L,m)){laneInsert(L,it,m);return true}return false}
+  const e=tp.entAt[k];if(e&&canTake(e,it)){give(e,it);return true}return false;
+}
+function drillOut(e){const {W,H}=dims(e.p,e.d);const depth=e.d%2?W:H;return[Math.floor(e.x+W/2+DX[e.d]*(depth/2+.5)),Math.floor(e.y+H/2+DY[e.d]*(depth/2+.5))]}
+function drillTick(tp,e,dt){
+  const p=e.p,s=e.st,c=e.t.c||{};
+  if(!s.held){s.prog+=dt*(c.rate||p.rate||.5);if(s.prog>=1){s.prog-=1;s.held={i:ORES[c.ore||c.m||p.ore||"iron"]||"iron-ore",k:pick(c.bag||p.bag||{plain:1})}}}
+  if(s.held){const [tx,ty]=drillOut(e);if(dropOn(tp,tx,ty,e.d,s.held,true))s.held=null} // drills drop on a belt's near lane
+}
+function takeFrom(tp,x,y,want){
+  const k=K(x,y),n=tp.nodes[k];
+  if(n){let best=null,bl=null,bd=9;n.lanes.forEach(L=>L.items.forEach(it=>{if(n.kind==="tin"&&it.p>1)return;const dd=Math.abs(it.p-Math.min(L.len,1)/2);if(dd<=.5&&dd<bd&&want(it)){bd=dd;best=it;bl=L}}));
+    if(best){bl.items.splice(bl.items.indexOf(best),1);return best}return null}
+  const e=tp.entAt[k];if(!e)return null;
+  if(e.p.kind==="supply"){const c=e.t.c||{};const it={i:c.item||e.p.item||"iron-ore",k:c.trait||"plain"};return want(it)?it:null}
+  const src=e.p.kind==="crate"?e.st.store:e.p.kind==="machine"?e.st.out:null;if(!src)return null;
+  const j=src.findIndex(want);return j<0?null:src.splice(j,1)[0];
+}
+function armHalf(p){return .5/Math.max(.05,p.rate||.83)}
+function armTick(tp,e,dt){
+  const p=e.p,s=e.st,c=e.t.c||{},r=p.reach||1;const half=armHalf(p);
+  const px=e.x-DX[e.d]*r,py=e.y-DY[e.d]*r,qx=e.x+DX[e.d]*r,qy=e.y+DY[e.d]*r;
+  if(s.ph==="pick"){
+    const dn=tp.nodes[K(qx,qy)],de=tp.entAt[K(qx,qy)];if(!dn&&!de)return;
+    const f=p.filter?(c.filter||"none"):null;
+    const it=takeFrom(tp,px,py,x=>(f===null||matches(f,x))&&(dn?true:canTake(de,x))); // arms only pick what the target can take
+    if(it){s.hand=it;s.ph="go";s.tm=0}return}
+  if(s.ph==="go"){s.tm+=dt;if(s.tm>=half){s.tm=half;if(dropOn(tp,qx,qy,e.d,s.hand,false)){s.hand=null;s.ph="back";s.tm=0}}return}
+  if(s.ph==="back"){s.tm+=dt;if(s.tm>=half){s.ph="pick";s.tm=0}}
+}
+function score(it){sim.log.push({t:sim.tick,v:(ITEMS[it.i]?ITEMS[it.i].v:1)*(TMUL[it.k]||1),tr:it.k!=="plain",i:it.i})}
+function simTick(){
+  const s=sk();if(!s)return;if(sim.sid!==s.id)resetSim();const tp=topo();if(!tp)return;sim.tick++;const dt=1/TICKS;
+  for(const k in tp.ents){const e=tp.ents[k];if(e.p.kind==="drill")drillTick(tp,e,dt);else if(e.p.kind==="machine")machineTick(e,dt)}
+  for(const k in tp.ents){const e=tp.ents[k];if(e.p.kind==="arm")armTick(tp,e,dt)}
+  moveLanes(tp,dt);
+  const cut=sim.tick-60*TICKS;while(sim.log.length&&sim.log[0].t<=cut)sim.log.shift();
+}
+function bstats(){
+  const s=sk();if(!s)return "";const secs=sim.tick/TICKS,span=Math.min(60,Math.max(1,secs)),per=60/span;let n=0,v=0,tr=0;const by={};
+  sim.log.forEach(l=>{n++;v+=l.v;if(l.tr)tr++;by[l.i]=(by[l.i]||0)+1});
+  const mix=Object.keys(by).map(i=>Math.round(by[i]*per)+" "+iname(i)).join(", ");
+  return `Engine (last ${Math.round(span)}s): ${Math.round(n*per)} items/min${mix?" ("+mix+")":""} · ${Math.round(tr*per)} with traits · value ${Math.round(v*per)}/min   |   time ${Math.floor(secs)}s${bplay?"":" (paused)"}`;
+}
+function status(k){
+  const tp=topo();if(!tp||!k)return "";const n=tp.nodes[k];
+  if(n){const c=n.lanes.map(L=>L.items.length);const tun=n.kind==="tin"?(n.pair?` entrance, ${n.dist-1} tiles under`:" entrance, no exit in range"):n.kind==="tout"?(n.pair?" exit":" exit, no entrance"):"";
+    return `${n.p.name}${n.curve?" (curve)":""}${tun}: left lane ${c[0]}, right lane ${c[1]} items · up to ${Math.round(n.speed/GAP*2*10)/10} items a second`}
+  const e=tp.entAt[k];if(!e)return "";const s=e.st,p=e.p;
+  const cnt=a=>{const m={};a.forEach(x=>m[x.i]=(m[x.i]||0)+1);return Object.keys(m).map(i=>m[i]+" "+iname(i)).join(", ")||"empty"};
+  if(p.kind==="machine"){const r=recipeOf(e);return `${p.name}${r?" making "+r.name.toLowerCase():""}: ${s.busy?"working "+Math.round(s.prog/s.busy.time*100)+"%":s.out.length>=100?"output full":"waiting for input"} · in: ${cnt(s.inp)} · out: ${cnt(s.out)}`}
+  if(p.kind==="drill")return `${p.name}: ${s.held?"blocked, nothing takes its ore":"mining "+Math.round(s.prog*100)+"%"}`;
+  if(p.kind==="arm")return `${p.name}: ${s.ph==="back"?"swinging back":s.hand?(s.ph==="go"&&s.tm>=armHalf(p)?"waiting to drop ":"carrying ")+iname(s.hand.i):"waiting for something to pick up"}`;
+  if(p.kind==="crate")return `${p.name}: ${s.store.length}/${p.cap||400} · ${cnt(s.store)}`;
+  return p.name;
+}
+function autoDesc(p){
+  const r2=x=>Math.round(x*100)/100;
+  switch(p.kind){
+    case"belt":return `Moves ${r2(p.speed||1.875)} tiles a second: up to ${r2((p.speed||1.875)/GAP*2)} items a second on two lanes. A belt run into another's side fills only the near lane; a belt turning a corner keeps its lanes.`;
+    case"tunnel":return `Place an entrance, then an exit up to ${p.range!=null?p.range:4} tiles further on, facing the same way. Items go under anything in between. Moves ${r2(p.speed||1.875)} tiles a second.`;
+    case"diverter":return "Two tiles wide. Takes two belts in and splits each lane evenly between two belts out. Each placed one can prefer a side, or send items matching a filter to one side.";
+    case"arm":return `Picks up one item behind it and drops it ${(p.reach||1)>1?p.reach+" tiles":"one tile"} in front: about ${r2(p.rate||.83)} items a second. Takes from belts, crates and machine outputs; puts into machines, crates and the engine, or onto a belt's far lane.`+(p.filter?" Moves only what you set on each placed one.":"");
+    case"drill":{const {W,H}=dims(p,0);return `${W}×${H}. Mines ${r2(p.rate||.5)} ${(p.ore||"iron")} ore a second from its bag (${oddsText(p.bag||{plain:1})}) and drops it in front: onto a belt's near lane, or straight into a machine. Each placed drill can have its own ore and bag.`}
+    case"machine":{const {W,H}=dims(p,0);const sz=W+"×"+H+". ";
+      if(p.op==="smelt")return sz+`Turns ore into bars, one every ${r2(3.2/(p.speed||1))} s. Keeps the ore's trait. Fed and emptied by arms.`;
+      if(p.op==="sieve")return sz+`Re-draws ${p.chance!=null?p.chance:25}% of plain ore as a trait, one every ${r2(p.time||1)} s. Fed and emptied by arms.`;
+      return sz+`Makes the recipe you pick on each placed one (cog, wire or relay) at speed ${p.speed||.5}. The result takes the best trait of its ingredients. Fed and emptied by arms.`}
+    case"crate":return `Holds up to ${p.cap||400} items. Arms put in and take out.`;
+    case"supply":return "Sandbox only. Arms take an endless supply of the item you choose on each placed one.";
+    case"engine":{const {W,H}=dims(p,0);return `${W}×${H}. Takes anything from arms and scores it. Belts can't feed it directly.`}
+  }
+  return "";
+}
+
+/* ----- drawing ----- */
+function lanePt(n,li,p,len){
+  const o=li===0?.22:-.22,cx=n.x+.5,cy=n.y+.5;
+  const lv=d=>[DX[(d+3)%4]*o,DY[(d+3)%4]*o];
+  if(n.curve){const e=n.e,d=n.d,t=Math.max(0,Math.min(1,p/len));const le=lv(e),ld=lv(d);
+    const A=[cx-DX[e]*.5+le[0],cy-DY[e]*.5+le[1]],B=[cx+DX[d]*.5+ld[0],cy+DY[d]*.5+ld[1]];const C=DX[e]?[B[0],A[1]]:[A[0],B[1]];
+    return[(1-t)*(1-t)*A[0]+2*(1-t)*t*C[0]+t*t*B[0],(1-t)*(1-t)*A[1]+2*(1-t)*t*C[1]+t*t*B[1]]}
+  const l=lv(n.d),f=n.kind==="tin"?p:p/len;return[cx-DX[n.d]*.5+DX[n.d]*f+l[0],cy-DY[n.d]*.5+DY[n.d]*f+l[1]];
+}
+function bdraw(){
+  if(!bui)return;const s=sk();const cv=bui.cv;if(!s){cv.width=cv.height=0;return}
+  const dpr=window.devicePixelRatio||1,W2=s.w*bts,H2=s.h*bts;
+  if(cv.width!==Math.round(W2*dpr)||cv.height!==Math.round(H2*dpr)){cv.width=Math.round(W2*dpr);cv.height=Math.round(H2*dpr);cv.style.width=W2+"px";cv.style.height=H2+"px"}
+  const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+  const cs=getComputedStyle(document.documentElement),C=n=>cs.getPropertyValue(n).trim();
+  x.fillStyle=C("--panel");x.fillRect(0,0,W2,H2);
+  x.strokeStyle=C("--grid");x.lineWidth=1;x.beginPath();
+  for(let i=0;i<=s.w;i++){x.moveTo(i*bts+.5,0);x.lineTo(i*bts+.5,H2)}for(let j=0;j<=s.h;j++){x.moveTo(0,j*bts+.5);x.lineTo(W2,j*bts+.5)}x.stroke();
+  const tp=topo();
+  for(const k in tp.nodes)drawBelt(x,tp.nodes[k],C);
+  for(const k in tp.ents)drawEnt(x,tp.ents[k],C);
+  for(const k in tp.nodes){const n=tp.nodes[k];n.lanes.forEach(L=>L.items.forEach(it=>{if(n.kind==="tin"&&it.p>.5)return;const [px,py]=lanePt(n,L.li,it.p,L.len);drawItem(x,px*bts,py*bts,it,C,bts*.11)}))}
+  for(const k in tp.ents){const e=tp.ents[k];if(e.p.kind==="arm")drawArm(x,e,C)}
+  if(bhover&&!bdrag&&!preview){const p=pdef(btool);if(p){const [hx,hy]=kxy(bhover);const {W,H}=dims(p,bdir);const ax=hx-Math.floor((W-1)/2),ay=hy-Math.floor((H-1)/2);
+    x.save();x.globalAlpha=.3;x.fillStyle=C(COLORS[p.color]||"--line");x.fillRect(ax*bts+1,ay*bts+1,W*bts-2,H*bts-2);x.globalAlpha=.8;
+    x.translate((ax+W/2)*bts,(ay+H/2)*bts);x.rotate(bdir*Math.PI/2);x.fillStyle=C("--ink");x.beginPath();x.moveTo(-6,0);x.lineTo(0,-8);x.lineTo(6,0);x.fill();x.restore()}}
+  if(bsel&&s.tiles[bsel]&&!s.tiles[bsel].r){const t=s.tiles[bsel],p=pdef(t.t);const [sx,sy]=kxy(bsel);const {W,H}=dims(p,t.d);x.strokeStyle=C("--accent");x.lineWidth=2.5;x.strokeRect(sx*bts+1.5,sy*bts+1.5,W*bts-3,H*bts-3)}
+}
+function drawBelt(x,n,C){
+  const p=n.p,col=C(COLORS[p.color]||"--line"),line=p.color==="grey"?C("--muted"):col;const X=n.x*bts,Y=n.y*bts,h=bts/2;
+  x.save();x.fillStyle=C("--band");x.fillRect(X+1,Y+1,bts-2,bts-2);x.translate(X+h,Y+h);
+  x.strokeStyle=line;x.lineWidth=1.5;x.lineJoin="round";
+  if(n.curve){const a=[-DX[n.e]*h,-DY[n.e]*h],b=[DX[n.d]*h,DY[n.d]*h];x.beginPath();x.moveTo(a[0],a[1]);x.quadraticCurveTo(DX[n.e]?b[0]:a[0],DX[n.e]?a[1]:b[1],b[0],b[1]);x.stroke();
+    x.rotate(n.d*Math.PI/2);x.beginPath();x.moveTo(-4,-h+7);x.lineTo(0,-h+3);x.lineTo(4,-h+7);x.stroke()}
+  else{x.rotate(n.d*Math.PI/2);
+    const sp=n.speed,rows=sp>=5?[-6,0,6]:sp>=3?[-4,4]:[0];
+    rows.forEach(o=>{x.beginPath();x.moveTo(-h*.35,o+h*.2);x.lineTo(0,o-h*.15);x.lineTo(h*.35,o+h*.2);x.stroke()});
+    if(n.kind==="tin"||n.kind==="tout"){x.fillStyle=C("--ink");x.globalAlpha=.7;if(n.kind==="tin")x.fillRect(-h+1,-h+1,bts-2,h-1);else x.fillRect(-h+1,0,bts-2,h-1);x.globalAlpha=1;
+      if(!n.pair){x.strokeStyle="#d23b2b";x.lineWidth=2;x.strokeRect(-h+2,-h+2,bts-4,bts-4)}}}
+  x.restore();
+  if(n.kind==="div"&&n.half===0){const [ax,ay]=kxy(n.anchor);const {W,H}=dims(p,n.t.d);x.save();x.strokeStyle=col;x.lineWidth=2.5;x.strokeRect(ax*bts+2,ay*bts+2,W*bts-4,H*bts-4);
+    x.fillStyle=col;x.font=`600 ${Math.round(bts*.34)}px ${C("--mono")||"monospace"}`;x.textAlign="center";x.textBaseline="middle";
+    const c=n.t.c||{};x.fillText((p.letter||"Y")+(c.filter&&c.filter!=="none"?"*":c.out?(c.out==="left"?"◂":"▸"):""),(ax+W/2)*bts,(ay+H/2)*bts);x.restore()}
+}
+function fgFor(color){return color==="grey"?"--ink":color==="ink"?"--bg":null}
+function drawEnt(x,e,C){
+  const p=e.p,s=e.st,col=C(COLORS[p.color]||"--line"),fg=fgFor(p.color)?C(fgFor(p.color)):"#fff";
+  if(p.kind==="arm"){x.save();x.fillStyle=C("--band");x.fillRect(e.x*bts+bts*.3,e.y*bts+bts*.3,bts*.4,bts*.4);x.restore();return}
+  const {W,H}=dims(p,e.d),X=e.x*bts,Y=e.y*bts;
+  x.save();x.fillStyle=col;x.fillRect(X+2,Y+2,W*bts-4,H*bts-4);
+  let warn=null;if(p.kind==="drill"&&s.held&&s.prog>.5)warn="#d23b2b";if(p.kind==="machine"&&!s.busy)warn=s.out.length>=100?"#d23b2b":"#e0a000";
+  if(warn){x.strokeStyle=warn;x.lineWidth=2.5;x.strokeRect(X+3,Y+3,W*bts-6,H*bts-6)}
+  x.fillStyle=fg;x.font=`600 ${Math.round(bts*.45)}px ${C("--mono")||"monospace"}`;x.textAlign="center";x.textBaseline="middle";x.fillText(p.letter||"",X+W*bts/2,Y+H*bts/2-(W>1?bts*.15:0));
+  if(p.kind==="machine"||p.kind==="drill"){const pr=p.kind==="drill"?s.prog:(s.busy?s.prog/s.busy.time:0);x.globalAlpha=.85;x.fillRect(X+6,Y+H*bts-9,(W*bts-12)*Math.min(1,pr),3);x.globalAlpha=1}
+  if(W>1){x.font=`${Math.round(bts*.28)}px ${C("--mono")||"monospace"}`;let t="";
+    if(p.kind==="machine"){const r=recipeOf(e);t=(r?r.name+" ":"")+s.inp.length+"→"+s.out.length}
+    if(p.kind==="drill")t=((e.t.c||{}).ore||(e.t.c||{}).m||p.ore||"iron");
+    if(t)x.fillText(t,X+W*bts/2,Y+H*bts/2+bts*.3)}
+  if(p.kind==="crate"){x.font=`${Math.round(bts*.26)}px ${C("--mono")||"monospace"}`;x.fillText(String(s.store.length),X+bts/2,Y+bts*.82)}
+  if(p.kind==="supply"){const c=e.t.c||{};drawItem(x,X+bts*.78,Y+bts*.78,{i:c.item||p.item||"iron-ore",k:c.trait||"plain"},C,bts*.12)}
+  if(p.kind==="drill"){x.translate(X+W*bts/2,Y+H*bts/2);x.rotate(e.d*Math.PI/2);const hh=(e.d%2?W:H)*bts/2;x.fillStyle=fg;x.beginPath();x.moveTo(-6,-hh+10);x.lineTo(0,-hh+4);x.lineTo(6,-hh+10);x.fill()}
+  x.restore();
+}
+function drawArm(x,e,C){
+  const p=e.p,s=e.st,col=C(COLORS[p.color]||"--line");const half=armHalf(p);
+  const f=s.ph==="pick"?0:s.ph==="go"?Math.min(1,s.tm/half):1-Math.min(1,s.tm/half);
+  const ang=((e.d+2)%4)*Math.PI/2+f*Math.PI,len=bts*((p.reach||1)>1?1.45:.48),cx=e.x*bts+bts/2,cy=e.y*bts+bts/2;
+  const hx=cx+Math.sin(ang)*len,hy=cy-Math.cos(ang)*len;
+  x.save();x.strokeStyle=col;x.lineWidth=3;x.lineCap="round";x.beginPath();x.moveTo(cx,cy);x.lineTo(hx,hy);x.stroke();
+  x.fillStyle=col;x.beginPath();x.arc(cx,cy,bts*.13,0,Math.PI*2);x.fill();x.restore();
+  if(s.hand)drawItem(x,hx,hy,s.hand,C,bts*.11);
+  if(p.filter){const c=e.t.c||{};x.save();x.fillStyle=C("--ink");x.font=`600 ${Math.round(bts*.24)}px monospace`;x.textAlign="center";x.fillText(c.filter&&c.filter!=="none"?"F":"?",cx+bts*.32,cy+bts*.42);x.restore()}
+}
+function drawItem(x,cx,cy,it,C,r){
+  const d=ITEMS[it.i]||ITEMS["iron-ore"];x.fillStyle=d.col;x.beginPath();
+  if(d.sh==="s")x.rect(cx-r,cy-r,r*2,r*2);else if(d.sh==="d"){x.moveTo(cx,cy-r*1.25);x.lineTo(cx+r*1.25,cy);x.lineTo(cx,cy+r*1.25);x.lineTo(cx-r*1.25,cy);x.closePath()}
+  else if(d.sh==="w")x.rect(cx-r*1.2,cy-r*.5,r*2.4,r);else x.arc(cx,cy,r,0,Math.PI*2);x.fill();
+  if(it.k!=="plain"){x.strokeStyle=C("--o-"+it.k);x.lineWidth=2;x.stroke()}
+}
+
+/* ----- editing the grid ----- */
+function bchanged(){retopo();touch();bdraw()}
+function tileAt(e){const s=sk();if(!s)return null;const r=bui.cv.getBoundingClientRect();const tx=Math.floor((e.clientX-r.left)/bts),ty=Math.floor((e.clientY-r.top)/bts);
+  if(tx<0||ty<0||tx>=s.w||ty>=s.h)return null;return{x:tx,y:ty,k:K(tx,ty)}}
+function removeAt(k){const s=sk(),T=s.tiles;const a=anchorOf(T,k);if(!a||!T[a])return false;
+  for(const k2 in T)if(T[k2].r===a)delete T[k2];delete T[a];
+  if(bsel===a){bsel=null;closePanel()}return true}
+function eraseAt(k){if(removeAt(k))bchanged()}
+function place(cx,cy,t,d,quiet){ // put piece t centred on cx,cy. A 1-tile piece replaces a 1-tile piece; bigger ones need free space
+  const s=sk(),T=s.tiles,p=pdef(t);if(!p)return false;const {W,H}=dims(p,d);const ax=cx-Math.floor((W-1)/2),ay=cy-Math.floor((H-1)/2);
+  if(ax<0||ay<0||ax+W>s.w||ay+H>s.h)return false;const fp=foot(ax,ay,p,d);
+  const ex=T[K(ax,ay)];if(ex&&!ex.r&&ex.t===t&&ex.d===d&&W*H===1)return false;
+  for(const k of fp){const a=anchorOf(T,k);if(!a)continue;const o=T[a],op=pdef(o.t);const sz=op?dims(op,o.d):{W:1,H:1};
+    if(!(W*H===1&&sz.W*sz.H===1)){if(!quiet)toast("Something is in the way");return false}}
+  const c=ex&&!ex.r&&ex.t===t?clone(ex.c||{}):{};
+  fp.forEach(k=>{if(T[k])removeAt(k)});
+  if(p.kind==="tunnel"&&c.end==null){c.end="in";const R=(p.range!=null?p.range:4)+1; // the next tunnel placed in line after an entrance becomes its exit
+    for(let i=1;i<=R;i++){const o=T[K(cx-DX[d]*i,cy-DY[d]*i)];if(o&&!o.r){const op=pdef(o.t);if(op&&op.kind==="tunnel"&&o.d===d){if((o.c||{}).end!=="out")c.end="out";break}}}}
+  T[K(ax,ay)]={t,d,c};fp.forEach(k=>{if(k!==K(ax,ay))T[k]={r:K(ax,ay)}});bchanged();return true}
+function isBelt(t){const p=pdef(t);return !!(p&&p.kind==="belt")}
+function paintStep(t){
+  const s=sk(),last=bdrag.last;const dx=t.x-last.x,dy=t.y-last.y;
+  if(btool==="erase"){eraseAt(t.k);return}
+  const p=pdef(btool);if(!p){return}const {W,H}=dims(p,bdir);if(W*H>1)return;
+  if(Math.abs(dx)+Math.abs(dy)===1&&isBelt(btool)){const d=dx===1?1:dx===-1?3:dy===1?2:0;const lt=s.tiles[last.k];if(lt&&!lt.r&&isBelt(lt.t)&&lt.d!==d){lt.d=d;bchanged()}bdir=d;refreshTools()}
+  place(t.x,t.y,btool,bdir,true);
+}
+function bdown(e){
+  if(preview||!page)return;const t=tileAt(e);if(!t)return;const T=sk().tiles;
+  if(btool==="select"){const a=anchorOf(T,t.k);bsel=a;if(a)openTile(a);else closePanel();bdraw();return}
+  if(btool!=="erase"&&!pdef(btool))return;
+  try{bui.cv.setPointerCapture(e.pointerId)}catch(err){}bdrag={last:t};
+  if(btool==="erase"){eraseAt(t.k);return}
+  const a=anchorOf(T,t.k),ex=a&&T[a];
+  if(ex&&ex.t===btool){ // tap a placed piece with its own tool to turn it
+    const p=pdef(btool),[ax,ay]=kxy(a),{W,H}=dims(p,ex.d);const cx=ax+Math.floor((W-1)/2),cy=ay+Math.floor((H-1)/2);const od=ex.d,nd=(od+1)%4,c=clone(ex.c||{});
+    removeAt(a);if(!place(cx,cy,btool,nd,true))place(cx,cy,btool,od,true);const na=anchorOf(T,K(cx,cy));if(na&&T[na])T[na].c=c;
+    bdir=T[na]?T[na].d:nd;refreshTools();bchanged();bdrag=null;return}
+  place(t.x,t.y,btool,bdir);
+}
+function bmove(e){
+  const t=tileAt(e);bhover=t?t.k:null;if(!bdrag||!t||t.k===bdrag.last.k)return;
+  let cx=bdrag.last.x,cy=bdrag.last.y,guard=0;
+  while((cx!==t.x||cy!==t.y)&&guard++<200){if(cx!==t.x)cx+=Math.sign(t.x-cx);else cy+=Math.sign(t.y-cy);const step={x:cx,y:cy,k:K(cx,cy)};paintStep(step);bdrag.last=step}
+}
+function bup(){bdrag=null}
+
+/* ----- side panels ----- */
+function numField(label,val,min,max,step,on){const l=field(label,String(val),false,v=>{const n=parseFloat(v);if(!isNaN(n))on(Math.max(min,Math.min(max,n)))});const i=l.querySelector("input");i.type="number";i.min=min;i.max=max;i.step=step;return l}
+function selField(label,opts,val,on){const l=el("label",null,label);const s=el("select");opts.forEach(([v,t])=>{const o=el("option",null,t);o.value=v;if(String(val)===String(v))o.selected=true;s.appendChild(o)});s.onchange=()=>on(s.value);l.appendChild(s);return l}
+function pieceChanged(){retopo();touch();if(bui){bui.toolSig="";rebuildTools();refreshTools();renderPieces()}bdraw()}
+function recipeText(r){const R=RECIPES[r];const f=o=>Object.keys(o).map(i=>o[i]+" "+iname(i)).join(" + ");return R.name+": "+f(R.in)+" → "+f(R.out)}
+function openTile(k){
+  const s=sk();const tl=s.tiles[k];if(!tl||tl.r){closePanel();return}tl.c=tl.c||{};const p=pdef(tl.t);
+  panel="tile";side.hidden=false;side.textContent="";
+  side.appendChild(el("h2",null,p?p.name:"Unknown piece"));if(p)side.appendChild(el("div","dsm",autoDesc(p)));
+  side.appendChild(el("div","dsm","To turn it, tap it with its own tool. Hover it to see what it's doing."));
+  const c=tl.c;
+  if(p&&p.kind==="drill"){
+    side.appendChild(selField("Ore (this drill)",[["","Piece default ("+(p.ore||"iron")+")"],...Object.keys(ORES).map(m=>[m,m[0].toUpperCase()+m.slice(1)])],c.ore||c.m||"",v=>{if(v)c.ore=v;else{delete c.ore;delete c.m}bchanged()}));
+    const bag=c.bag||p.bag||{plain:17,rich:2,lucky:1,vol:0};
+    side.appendChild(el("div","dsm",c.bag?"This drill's own bag:":"Bag (the piece's default until you change one):"));
+    [["plain","Plain"],["rich","Rich"],["lucky","Lucky"],["vol","Volatile"]].forEach(([kk,t])=>side.appendChild(numField(t,bag[kk]||0,0,99,1,v=>{c.bag=c.bag||clone(p.bag||bag);c.bag[kk]=v;bchanged()})));
+    if(c.bag){const rb=el("button",null,"Use the piece's bag again");rb.type="button";rb.onclick=()=>{delete c.bag;bchanged();openTile(k)};side.appendChild(rb)}
+  }
+  if(p&&p.kind==="arm"&&p.filter)side.appendChild(selField("Moves only",FILT,c.filter||"none",v=>{c.filter=v;bchanged()}));
+  if(p&&p.kind==="diverter"){
+    side.appendChild(selField("Prefers output",[["","Neither: alternate"],["left","Left"],["right","Right"]],c.out||"",v=>{if(v)c.out=v;else delete c.out;bchanged()}));
+    side.appendChild(selField("Filter: matching items go to the preferred side (left if none), the rest to the other",FILT,c.filter||"none",v=>{c.filter=v;bchanged()}));
+  }
+  if(p&&p.kind==="tunnel")side.appendChild(selField("This end is",[["in","Entrance"],["out","Exit"]],c.end||"in",v=>{c.end=v;bchanged()}));
+  if(p&&p.kind==="machine"&&p.op==="fab")side.appendChild(selField("Recipe",Object.keys(RECIPES).map(r=>[r,recipeText(r)]),c.recipe||"cog",v=>{c.recipe=v;const e=topo().ents[k];if(e){e.st.inp=[];e.st.busy=null}bchanged()}));
+  if(p&&p.kind==="machine"&&p.op==="sieve")side.appendChild(numField("Chance a plain ore becomes a trait (%), this sieve",c.chance!=null?c.chance:(p.chance!=null?p.chance:25),0,100,5,v=>{c.chance=v;bchanged()}));
+  if(p&&p.kind==="supply"){side.appendChild(selField("Item",Object.keys(ITEMS).map(i=>[i,ITEMS[i].name]),c.item||p.item||"iron-ore",v=>{c.item=v;bchanged()}));
+    side.appendChild(selField("Trait",[["plain","Plain"],["rich","Rich"],["lucky","Lucky"],["vol","Volatile"]],c.trait||"plain",v=>{c.trait=v;bchanged()}))}
+  if(p&&p.kind==="crate"){const b=el("button",null,"Empty this crate");b.type="button";b.onclick=()=>{const e=topo().ents[k];if(e)e.st.store=[]};side.appendChild(b)}
+  side.appendChild(field("Note",c.note||"",true,v=>{c.note=v;touch()},"Why is this here? Questions for Claude"));
+  const row=el("div","row");
+  if(p){const ed=el("button",null,"Edit the "+p.name+" card");ed.type="button";ed.onclick=()=>openPiece(p.id);row.appendChild(ed)}
+  const del=el("button","danger","Remove");del.type="button";del.onclick=()=>{eraseAt(k)};
+  const done=el("button",null,"Done");done.type="button";done.onclick=()=>{bsel=null;closePanel();bdraw()};
+  row.append(del,done);side.appendChild(row);
+}
+function openPiece(id){
+  if(preview||!page||!page.pieces)return;const p=page.pieces.find(x=>x.id===id);if(!p)return;
+  panel="piece";side.hidden=false;side.textContent="";const re=()=>pieceChanged();
+  side.appendChild(el("h2",null,"Piece card"));
+  side.appendChild(el("div","dsm","Changes here apply to every placed "+(p.name||"piece")+" in every sketch."));
+  side.appendChild(field("Name",p.name,false,v=>{p.name=v;re()}));
+  side.appendChild(field("Letter on the tile (up to 2)",p.letter||"",false,v=>{p.letter=v.slice(0,2);re()}));
+  side.appendChild(selField("Colour",Object.keys(COLORS).map(k=>[k,k[0].toUpperCase()+k.slice(1)]),p.color||"grey",v=>{p.color=v;re()}));
+  side.appendChild(selField("Kind",Object.keys(KINDS).map(k=>[k,KINDS[k]]),p.kind,v=>{const d=KIND_DEFAULT[v]||{};for(const k in d)if(p[k]==null)p[k]=clone(d[k]);if(!d.size)delete p.size;else p.size=clone(d.size);p.kind=v;re();openPiece(id)}));
+  if(p.kind==="belt"||p.kind==="tunnel"||p.kind==="diverter")side.appendChild(numField("Speed in tiles a second (1.875 moves 15 items a second)",p.speed||1.875,.25,20,.125,v=>{p.speed=v;re()}));
+  if(p.kind==="tunnel")side.appendChild(numField("Longest gap (tiles between the two ends)",p.range!=null?p.range:4,1,20,1,v=>{p.range=Math.round(v);re()}));
+  if(p.kind==="arm"){
+    side.appendChild(numField("Items a second",p.rate||.83,.05,20,.05,v=>{p.rate=v;re()}));
+    side.appendChild(selField("Reach",[["1","1 tile each side"],["2","2 tiles each side"]],p.reach||1,v=>{p.reach=+v;re()}));
+    side.appendChild(selField("Filter",[["no","Moves anything"],["yes","Moves only what each placed one is set to"]],p.filter?"yes":"no",v=>{p.filter=v==="yes";re()}));
+  }
+  if(p.kind==="machine"){
+    side.appendChild(selField("Does",[["smelt","Smelts ore into bars"],["fab","Makes a recipe (cog, wire, relay)"],["sieve","Sieves: plain ore may become a trait"]],p.op||"smelt",v=>{p.op=v;if(v==="sieve"&&p.chance==null)p.chance=25;re();openPiece(id)}));
+    if(p.op==="sieve"){side.appendChild(numField("Seconds per item",p.time||1,.1,30,.1,v=>{p.time=v;re()}));side.appendChild(numField("Chance a plain ore becomes a trait (%)",p.chance!=null?p.chance:25,0,100,5,v=>{p.chance=v;re()}))}
+    else side.appendChild(numField("Crafting speed (1 = recipe time as written)",p.speed||1,.1,10,.05,v=>{p.speed=v;re()}));
+  }
+  if(p.kind==="drill"){
+    p.bag=p.bag||{plain:17,rich:2,lucky:1,vol:0};
+    side.appendChild(numField("Ore per second",p.rate||.5,.05,12,.05,v=>{p.rate=v;re()}));
+    side.appendChild(selField("Ore",Object.keys(ORES).map(m=>[m,m[0].toUpperCase()+m.slice(1)]),p.ore||"iron",v=>{p.ore=v;re()}));
+    [["plain","Plain in bag"],["rich","Rich in bag"],["lucky","Lucky in bag"],["vol","Volatile in bag"]].forEach(([k,t])=>side.appendChild(numField(t,p.bag[k]||0,0,99,1,v=>{p.bag[k]=v;re()})));
+  }
+  if(p.kind==="crate")side.appendChild(numField("Holds",p.cap||400,1,10000,1,v=>{p.cap=Math.round(v);re()}));
+  if(p.kind==="drill"||p.kind==="machine"||p.kind==="engine")side.appendChild(selField("Size",[["1,1","1×1"],["2,2","2×2"],["3,3","3×3"],["4,4","4×4"],["5,5","5×5"]],(p.size||[1,1]).join(","),v=>{p.size=v.split(",").map(Number);re()}));
+  if(p.kind==="drill"||p.kind==="machine"||p.kind==="engine")side.appendChild(el("div","dsm","A new size applies to pieces you place from now on; placed ones may overlap until you re-place them."));
+  side.appendChild(field("Your notes on this piece",p.desc||"",true,v=>{p.desc=v;re()},"What is it for? What should it feel like? Questions for Claude"));
+  const row=el("div","row");
+  const use=el("button","primary","Build with it");use.type="button";use.onclick=()=>{btool=id;refreshTools();renderPieces()};
+  const cp=el("button",null,"Copy");cp.type="button";cp.onclick=()=>copyPiece(id);
+  const placed=(page.sketches||[]).reduce((n,s)=>n+Object.values(s.tiles||{}).filter(t=>t.t===id).length,0);
+  const del=el("button","danger","Delete card");del.type="button";
+  del.onclick=()=>{if(!del.dataset.ask){del.dataset.ask=1;del.textContent=placed?`Tap again: also removes ${placed} placed`:"Tap again to delete";return}
+    page.pieces=page.pieces.filter(x=>x.id!==id);(page.sketches||[]).forEach(s=>{const T=s.tiles;for(const k in T)if(T[k].t===id){for(const k2 in T)if(T[k2].r===k)delete T[k2];delete T[k]}});
+    if(btool===id)btool="select";closePanel();resetSim();pieceChanged()};
+  const done=el("button",null,"Done");done.type="button";done.onclick=()=>closePanel();
+  row.append(use,cp,del,done);side.appendChild(row);
+}
+function newPiece(){
+  if(preview||!page)return;page.pieces=page.pieces||clone(BUILTIN);
+  const p=Object.assign({id:uid(),name:"New arm",letter:"",color:"green",kind:"arm",desc:""},clone(KIND_DEFAULT.arm));
+  page.pieces.push(p);btool=p.id;pieceChanged();openPiece(p.id);
+}
+function copyPiece(id){
+  if(preview||!page||!page.pieces)return;const i=page.pieces.findIndex(x=>x.id===id);if(i<0)return;
+  const p=clone(page.pieces[i]);p.id=uid();p.name=(p.name||"Piece")+" copy";page.pieces.splice(i+1,0,p);btool=p.id;pieceChanged();openPiece(p.id);
+}
+function openSketch(){
+  const s=sk();if(!s)return;panel="sketch";side.hidden=false;side.textContent="";
+  side.appendChild(el("h2",null,"Sketch"));
+  side.appendChild(field("Name",s.name,false,v=>{s.name=v;touch();refreshSketchSel()}));
+  side.appendChild(numField("Width (tiles)",s.w,6,80,1,v=>{s.w=Math.round(v);bchanged()}));
+  side.appendChild(numField("Height (tiles)",s.h,4,60,1,v=>{s.h=Math.round(v);bchanged()}));
+  side.appendChild(field("Notes and questions for Claude",s.notes||"",true,v=>{s.notes=v;touch();if(bui)bui.notes.textContent=v?"Notes: "+v:""}));
+  const row=el("div","row");
+  const nb=el("button",null,"New blank sketch");nb.type="button";nb.onclick=()=>{page.sketches.push(blankSketch("Sketch "+(page.sketches.length+1)));page.cur=page.sketches.length-1;resetSim();touch();beltRefresh();openSketch()};
+  const dup=el("button",null,"Duplicate");dup.type="button";dup.onclick=()=>{const c=clone(s);c.id=uid();c.name=s.name+" (copy)";page.sketches.splice((page.cur||0)+1,0,c);page.cur=(page.cur||0)+1;resetSim();touch();beltRefresh();openSketch()};
+  const clr=el("button","danger","Clear tiles");clr.type="button";clr.onclick=()=>{if(!clr.dataset.ask){clr.dataset.ask=1;clr.textContent="Tap again to clear";return}s.tiles={};resetSim();bchanged();openSketch()};
+  const del=el("button","danger","Delete sketch");del.type="button";del.onclick=()=>{if(page.sketches.length<2){toast("A page keeps at least one sketch");return}
+    if(!del.dataset.ask){del.dataset.ask=1;del.textContent="Tap again to delete";return}page.sketches.splice(page.cur||0,1);page.cur=Math.max(0,(page.cur||0)-1);resetSim();touch();closePanel();beltRefresh()};
+  row.append(nb,dup,clr,del);side.appendChild(row);
+  side.appendChild(el("div","dsm","Undo (Ctrl+Z) covers every sketch and piece change. Save a draft before big rework."));
+}
+
+/* ----- toolbar, piece cards and loop ----- */
+function swatch(p){const s=el("span","sw",p.letter||(p.kind==="belt"?"»":p.kind==="tunnel"?"⊓":p.kind==="arm"?"↻":""));s.style.background="var("+(COLORS[p.color]||"--line")+")";const f=fgFor(p.color);s.style.color=f?"var("+f+")":"#fff";return s}
+function buildBelts(){
+  const root=$("belts");root.textContent="";const b=(t,fn,title)=>{const x=el("button",null,t);x.type="button";if(title)x.title=title;x.onclick=fn;return x};
+  const main=el("div","bmain");const tools=el("div","btools");
+  const face=b("",()=>{bdir=(bdir+1)%4;refreshTools()},"Facing for new pieces (R to turn)");
+  const row2=el("div","btools");
+  const play=b("",()=>{bplay=!bplay;refreshTools()},"Space to play or pause");
+  const step=b("Step",()=>{bplay=false;for(let i=0;i<6;i++)simTick();refreshTools()});
+  const speed=b("",()=>{bspeed=bspeed===1?4:bspeed===4?0.25:1;refreshTools()},"Simulation speed");
+  const reset=b("Clear items",()=>{resetSim()},"Empty every belt and machine and restart the clock");
+  const sel=el("select");sel.setAttribute("aria-label","Sketch");sel.onchange=()=>{if(preview)return;page.cur=+sel.value;resetSim();bsel=null;closePanel();touch();beltRefresh()};
+  const skb=b("Sketch settings",()=>{panel==="sketch"?closePanel():openSketch()});
+  const zo=b("−",()=>{bts=Math.max(16,bts-4);bdraw()},"Zoom out"),zi=b("+",()=>{bts=Math.min(60,bts+4);bdraw()},"Zoom in");
+  row2.append(play,step,speed,reset,el("span","sep"),sel,skb,el("span","sep"),zo,zi);
+  const stats=el("div","bstats");const hov=el("div","bstats bhov");
+  const lg=el("div","blegend");const cs=getComputedStyle(document.documentElement),Cf=n=>cs.getPropertyValue(n).trim();
+  const dot=(i,t)=>{const s=el("span");const c=document.createElement("canvas");c.width=c.height=14;c.style.verticalAlign="middle";c.style.marginRight="4px";drawItem(c.getContext("2d"),7,7,{i,k:"plain"},Cf,4.5);s.append(c,document.createTextNode(t));return s};
+  lg.append(dot("iron-ore","ore"),dot("iron-bar","bar"),dot("cog","cog"),dot("wire","wire"),dot("relay","relay"),
+    (()=>{const s=el("span");s.textContent="ring = trait (";["rich","lucky","vol"].forEach((k,i)=>{const r=el("i");r.style.background="transparent";r.style.border="3px solid var(--o-"+k+")";r.style.marginLeft=i?"6px":"0";s.append(r,document.createTextNode(ORE[k].toLowerCase()))});s.append(")");return s})(),
+    el("span",null,"yellow edge = machine waiting for input, red = blocked"));
+  const scroll=el("div","bscroll");const cv=el("canvas");cv.setAttribute("aria-label","Belt sketch grid");const notes=el("div","bnotes");scroll.append(cv,notes);
+  cv.addEventListener("pointerdown",bdown);cv.addEventListener("pointermove",bmove);cv.addEventListener("pointerup",bup);cv.addEventListener("pointercancel",bup);
+  cv.addEventListener("pointerleave",()=>{bhover=null});
+  main.append(tools,row2,stats,hov,lg,scroll);
+  const pc=el("aside","bpieces");pc.setAttribute("aria-label","Pieces");
+  root.append(main,pc);
+  bui={tools,tb:{},toolSig:"",face,play,speed,sel,stats,hov,cv,notes,pc};
+}
+function rebuildTools(){
+  const list=pieces();const sig=JSON.stringify(list.map(p=>[p.id,p.name]));if(sig===bui.toolSig)return;bui.toolSig=sig;
+  bui.tools.textContent="";bui.tb={};
+  const add=(k,t,title)=>{const x=el("button",null,t);x.type="button";if(title)x.title=title;x.onclick=()=>{btool=k;refreshTools();renderPieces()};bui.tb[k]=x;bui.tools.appendChild(x)};
+  add("select","Select","Tap a piece to edit it. Also lets you scroll on a phone.");
+  list.forEach(p=>add(p.id,p.name||"Piece",autoDesc(p)));
+  add("erase","Erase","Drag to erase");
+  bui.tools.append(el("span","sep"),bui.face);
+}
+function renderPieces(){
+  if(!bui)return;const pc=bui.pc;const keep=pc.scrollTop;pc.textContent="";
+  const head=el("div","phead2");head.appendChild(el("h2",null,"Pieces"));
+  const nb=el("button",null,"+ New piece");nb.type="button";nb.onclick=newPiece;nb.disabled=!!preview;head.appendChild(nb);pc.appendChild(head);
+  pc.appendChild(el("div","dsm","Click a card to build with it. Edit a card to change how that piece works everywhere, or Copy it to try a variant."));
+  pieces().forEach(p=>{
+    const c=el("div","pcard"+(btool===p.id?" on":""));c.onclick=()=>{btool=p.id;refreshTools();renderPieces()};
+    const ph=el("div","ph");ph.append(swatch(p),el("b",null,p.name||"Piece"),el("span","kind",KINDS[p.kind]||p.kind));c.appendChild(ph);
+    c.appendChild(el("p",null,autoDesc(p)));if(p.desc)c.appendChild(el("div","own",p.desc));
+    if(!preview){const r=el("div","row");const mk=(t,fn)=>{const x=el("button",null,t);x.type="button";x.onclick=e=>{e.stopPropagation();fn()};return x};
+      r.append(mk("Edit",()=>openPiece(p.id)),mk("Copy",()=>copyPiece(p.id)));c.appendChild(r)}
+    pc.appendChild(c)});
+  pc.scrollTop=keep;
+}
+function refreshSketchSel(){if(!bui)return;const d=shown();bui.sel.textContent="";(d.sketches||[]).forEach((s,i)=>{const o=el("option",null,s.name||("Sketch "+(i+1)));o.value=i;bui.sel.appendChild(o)});bui.sel.value=String(Math.min(d.cur||0,(d.sketches||[1]).length-1))}
+function refreshTools(){if(!bui)return;
+  for(const k in bui.tb)bui.tb[k].classList.toggle("on",k===btool);
+  bui.face.textContent="Facing "+ARROW[bdir];bui.play.textContent=bplay?"Pause":"Play";bui.speed.textContent="Speed ×"+bspeed;
+  bui.cv.style.touchAction=btool==="select"?"pan-x pan-y":"none";bui.cv.style.cursor=btool==="select"?"pointer":"crosshair"}
+function beltRefresh(){
+  if(!bui)buildBelts();
+  if(page&&!preview){let ch=false;
+    if(!page.pieces){page.pieces=clone(BUILTIN);ch=true}
+    if(!page.sketches||!page.sketches.length){page.sketches=[blankSketch("Sketch 1")];page.cur=0;ch=true}
+    if(ch)touch()}
+  retopo();const s=sk();if(s&&sim.sid!==s.id)resetSim();
+  if(bsel&&(!s||!s.tiles[bsel]))bsel=null;
+  if(btool!=="select"&&btool!=="erase"&&!pdef(btool))btool="select";
+  bui.toolSig="";rebuildTools();refreshSketchSel();refreshTools();renderPieces();bui.notes.textContent=s&&s.notes?"Notes: "+s.notes:"";bdraw();
+}
+let blast=0,bacc=0;
+function bloop(ts){
+  requestAnimationFrame(bloop);
+  if(!bui||!document.body.classList.contains("beltmode")){blast=ts;return}
+  const dt=Math.min(.25,Math.max(0,(ts-blast)/1000));blast=ts;
+  if(bplay&&!preview){bacc+=dt*TICKS*bspeed;let n=0;while(bacc>=1&&n<600){simTick();bacc--;n++}}
+  bdraw();bui.stats.textContent=bstats();
+  const s=sk();bui.hov.textContent=bhover&&s?(status(anchorOf(s.tiles,bhover)||bhover)||" "):"Hover a piece to see what it's doing.";
+}
+requestAnimationFrame(bloop);
+
+/* ---------- combo engine toy: feed ore during a burn and build combos (numbers are placeholders) ---------- */
+const CITEM={io:{n:"Iron ore",m:"iron",t:"ore",v:1},co:{n:"Copper ore",m:"copper",t:"ore",v:2},ao:{n:"Aurite ore",m:"aurite",t:"ore",v:6},
+  ib:{n:"Iron bar",m:"iron",t:"bar",v:3},cb:{n:"Copper bar",m:"copper",t:"bar",v:5},ab:{n:"Cut aurite",m:"aurite",t:"bar",v:15}};
+const CKEYS=Object.keys(CITEM);
+const CMIX={starter:{label:"Starter factory: mostly iron ore",w:{io:6,co:3,ao:1}},mixed:{label:"Mixed ores",w:{io:4,co:4,ao:2}},
+  refined:{label:"Smelting line: ores and bars",w:{io:2,co:2,ao:1,ib:3,cb:3,ab:1}}};
+const CSPEED={slow:{label:"Factory makes 1 item/s",r:1},normal:{label:"Factory makes 2 items/s",r:2},fast:{label:"Factory makes 4 items/s",r:4}};
+const CMODES={
+  hand:{label:"A · Play a hand",desc:"The ore you carry spreads out like a hand of cards. Pick up to 5 and feed them together; the set decides the combo. Swap sets the picked ones aside and draws new ones (3 swaps per burn). Your hand refills from the factory's stock. Keys: 1-8 pick, Enter feed, X swap."},
+  order:{label:"B · Feed in order",desc:"The order counts. Click an ore to feed it straight in. The fuel line shows what went in since the last combo, and a combo fires the moment a pattern completes. Five items without a combo breaks the streak. Keys: 1-8 feed."},
+  belt:{label:"C · Belt, random",desc:"Automation, step 1: a belt feeds whatever the factory makes, in random order. You only push and ship. Watch how often combos happen by chance."},
+  seq:{label:"D · Sequencer",desc:"Automation, step 2: program a 5-step pattern (click a slot to change it). The sequencer feeds it in a loop. If the factory hasn't made the next item, it waits, and the engine keeps eating."}};
+const LADDER=[1,1.5,2,3,4,6,8,10,12,15],CAP=12,EAT=1.5,HANDN=8,PICK=5,STOCKCAP=30,SWAPS=3,AUTO=0.9,MCAP=6,RICH=.08;
+const cm=i=>CITEM[i.k].m,ct=i=>CITEM[i.k].t,cval=i=>CITEM[i.k].v*(i.rich?2:1);
+const ccnt=(its,m)=>its.filter(i=>cm(i)===m).length,cmax=its=>Math.max(0,...["iron","copper","aurite"].map(m=>ccnt(its,m)));
+const SETC=[
+  {id:"crucible",n:"Crucible",p:"5 bars of any metal",x:4,f:its=>its.length===5&&its.every(i=>ct(i)==="bar")},
+  {id:"spectrum",n:"Full spectrum",p:"iron, copper and aurite together",x:3,f:its=>new Set(its.map(cm)).size===3},
+  {id:"pure5",n:"Pure batch ×5",p:"5 of one metal",x:3,f:its=>cmax(its)>=5},
+  {id:"spark",n:"Spark",p:"aurite with 2+ of one other metal",x:2.5,f:its=>ccnt(its,"aurite")>0&&(ccnt(its,"iron")>=2||ccnt(its,"copper")>=2)},
+  {id:"bronze",n:"Bronze",p:"2+ iron and 2+ copper",x:2,f:its=>ccnt(its,"iron")>=2&&ccnt(its,"copper")>=2},
+  {id:"pure4",n:"Pure batch ×4",p:"4 of one metal",x:2,f:its=>cmax(its)>=4},
+  {id:"refined",n:"Refined",p:"an ore and a bar of the same metal",x:1.8,f:its=>["iron","copper","aurite"].some(m=>its.some(i=>cm(i)===m&&ct(i)==="ore")&&its.some(i=>cm(i)===m&&ct(i)==="bar"))},
+  {id:"pure3",n:"Pure batch",p:"3 of one metal",x:1.5,f:its=>cmax(its)>=3}];
+const ORDC=[
+  {id:"spark",n:"Spark",p:"two of one metal, then aurite",x:3,len:3,f:t=>cm(t[2])==="aurite"&&cm(t[0])===cm(t[1])&&cm(t[0])!=="aurite"},
+  {id:"spectrum",n:"Full spectrum",p:"three different metals in a row",x:2.5,len:3,f:t=>new Set(t.map(cm)).size===3},
+  {id:"weave",n:"Bronze weave",p:"iron, copper, iron (or copper, iron, copper)",x:2,len:3,f:t=>cm(t[0])===cm(t[2])&&cm(t[0])!==cm(t[1])&&[cm(t[0]),cm(t[1])].sort().join()==="copper,iron"},
+  {id:"pure",n:"Pure run",p:"three of one metal in a row",x:1.5,len:3,f:t=>cm(t[0])===cm(t[1])&&cm(t[1])===cm(t[2])},
+  {id:"refined",n:"Refined chain",p:"an ore, then a bar of the same metal",x:1.8,len:2,f:t=>cm(t[0])===cm(t[1])&&ct(t[0])==="ore"&&ct(t[1])==="bar"}];
+function comboMode(){const d=shown();return !!(d&&d.layout==="combo")}
+function cset(){const c=(shown()&&shown().combo)||{};return{mode:CMODES[c.mode]?c.mode:"order",heatOn:!!c.heatOn,mix:CMIX[c.mix]?c.mix:"starter",speed:CSPEED[c.speed]?c.speed:"normal",pat:Array.isArray(c.pat)&&c.pat.length===5?c.pat:["io","io","co","io","ao"]}}
+function csave(k,v){if(!page||preview)return;page.combo=Object.assign(cset(),page.combo||{},{[k]:v});touch();cx&&crender(true)}
+let cx=null,cuid=0,clast=0;
+const CE={phase:"idle",fuel:0,push:0,heat:0,banked:0,streak:0,eatT:0,line:[],hits:{},swaps:SWAPS,total:0,best:0,burns:[],msg:"Press Ignite (or Space) to start a burn.",combos:[],
+  stock:{},prodT:0,hand:[],picked:new Set(),seqI:0,autoT:0,hver:1,lastHit:null,lastHitT:0,wait:""};
+CKEYS.forEach(k=>CE.stock[k]=0);
+function cicon(k,rich){const it=CITEM[k],col="var(--m-"+it.m+")";
+  const shape=it.t==="ore"?'<polygon points="3,15 7,5 15,3 21,8 20,17 11,21" fill="'+col+'" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/><polygon points="7,5 15,3 13,10" fill="rgba(255,255,255,.28)"/>'
+    :'<polygon points="2,18 6,8 18,8 22,18" fill="'+col+'" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/><polygon points="6,8 18,8 17,10.5 7,10.5" fill="rgba(255,255,255,.35)"/>';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(rich?'<circle cx="12" cy="12" r="11" fill="none" stroke="var(--o-rich)" stroke-width="2"/>':'')+shape+'</svg>'}
+function cstockN(){return CKEYS.reduce((s,k)=>s+CE.stock[k],0)}
+function cdraw(){const n=cstockN();if(!n)return null;let r=Math.random()*n;for(const k of CKEYS){r-=CE.stock[k];if(r<0){CE.stock[k]--;return{k,rich:Math.random()<RICH,id:++cuid}}}return null}
+function cproduce(dt){const S=cset();CE.prodT+=dt*CSPEED[S.speed].r;const w=CMIX[S.mix].w;const tot=Object.values(w).reduce((a,b)=>a+b,0);
+  while(CE.prodT>=1){CE.prodT--;if(cstockN()>=STOCKCAP)continue;let r=Math.random()*tot;for(const k in w){r-=w[k];if(r<0){CE.stock[k]++;break}}}}
+function crefill(){let ch=false;while(CE.hand.length<HANDN){const it=cdraw();if(!it)break;CE.hand.push(it);ch=true}if(ch)CE.hver++}
+function cpop(t,big){if(!cx)return;const p=cx.pop;p.textContent=t;p.classList.remove("go");void p.offsetWidth;p.classList.add("go");p.classList.toggle("small",!big);
+  if(big){cx.eng.classList.remove("flash");void cx.eng.offsetWidth;cx.eng.classList.add("flash")}}
+function cmsg(t){CE.msg=t}
+/* fire streak: combos in a row heat the panel up, Guitar Hero style */
+const FIRE=["","Heating up","On fire","Blazing"];
+const flvl=s=>s>=6?3:s>=4?2:s>=2?1:0;
+const cF={ps:[],prev:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches};
+function cdark(){const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
+function fspawn(x,y,n,o){for(let i=0;i<n;i++)cF.ps.push({x:x+(Math.random()-.5)*(o.sx||0),y:y+(Math.random()-.5)*(o.sy||0),vx:(Math.random()-.5)*(o.vx||30),
+  vy:-(o.up||60)*(.6+Math.random()*.8),t:0,life:(o.life||.9)*(.6+Math.random()*.8),r:(o.r||8)*(.6+Math.random()*.8),smoke:!!o.smoke,blue:!!o.blue})}
+cF.t=0;
+// a row of flickering flame tongues standing on a baseline, filled with a fade-up gradient
+function flameBand(g,x0,x1,base,h,t,layer,rgb,a){if(h<=0||x1<=x0)return;const w=x1-x0,N=Math.max(3,Math.round(w/16)),sw=w/N;
+  const gr=g.createLinearGradient(0,base,0,base-h*1.25);gr.addColorStop(0,"rgba("+rgb+","+a+")");gr.addColorStop(.55,"rgba("+rgb+","+(a*.7)+")");gr.addColorStop(1,"rgba("+rgb+",0)");
+  g.fillStyle=gr;g.beginPath();g.moveTo(x0,base);
+  for(let i=0;i<N;i++){const xa=x0+i*sw,nz=.5+.25*Math.sin(i*1.7+t*7+layer*2.1)+.25*Math.sin(i*.63-t*5.3+layer);const ph=h*(.35+.65*nz),lean=Math.sin(t*3+i+layer)*sw*.25;
+    g.quadraticCurveTo(xa+sw*.15,base-ph*.55,xa+sw*.5+lean,base-ph);g.quadraticCurveTo(xa+sw*.85,base-ph*.55,xa+sw,base-h*.08)}
+  g.lineTo(x1,base);g.closePath();g.fill()}
+const FSPR={};
+function fsprite(kind,i){const key=kind+i;if(FSPR[key])return FSPR[key];const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");
+  const k=i/11,gr=g.createRadialGradient(32,32,0,32,32,32);
+  if(kind==="s"){gr.addColorStop(0,"rgba(130,130,130,.8)");gr.addColorStop(1,"rgba(130,130,130,0)")}
+  else{const [h0,h1,l0,l1]=kind==="b"?[190,235,88,55]:[52,6,82,48];const h=h0+(h1-h0)*k,l=l0+(l1-l0)*k;
+    gr.addColorStop(0,"hsla("+h+",100%,"+Math.min(95,l+12)+"%,1)");gr.addColorStop(.45,"hsla("+h+",100%,"+l+"%,.75)");gr.addColorStop(1,"hsla("+h+",100%,"+l+"%,0)")}
+  g.fillStyle=gr;g.fillRect(0,0,64,64);return FSPR[key]=c}
+function crel(elm){const er=cx.eng.getBoundingClientRect(),r=elm.getBoundingClientRect();return{x:r.left-er.left,y:r.top-er.top,w:r.width,h:r.height}}
+function cburst(){if(!cx||cF.reduce)return;const L=flvl(CE.streak);if(!L)return;const W=cx.eng.clientWidth,H=cx.eng.clientHeight;
+  fspawn(W/2,H*.34,18+L*14,{sx:120,sy:20,vx:260,up:90,r:3+L,life:.8,blue:L===3})}
+function cfireStep(dt){if(!cx)return;const cv=cx.fcv,e=cx.eng;const W=e.clientWidth,H=e.clientHeight,d=devicePixelRatio||1;
+  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.width=W+"px";cv.style.height=H+"px"}
+  const g=cv.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  const live=CE.phase==="burn",L=live?flvl(CE.streak):0,cur=live?CE.streak:0;
+  if(cF.prev>=2&&cur===0&&!cF.reduce){const r=crel(cx.streak.b);fspawn(r.x+r.w/2,r.y+r.h,30,{sx:r.w,up:35,r:10,life:1.3,vx:40,smoke:true})}
+  cF.prev=cur;if(cF.reduce){cF.ps.length=0;return}
+  const dk=cdark(),rd=crel(cx.read),base=rd.y+rd.h+6;
+  if(L){const gh=40+L*45,gr=g.createLinearGradient(0,base,0,base-gh),c0=L===3?"60,160,255":"255,120,30";
+    gr.addColorStop(0,"rgba("+c0+","+(.12+L*.08)+")");gr.addColorStop(1,"rgba("+c0+",0)");g.fillStyle=gr;g.fillRect(0,base-gh,W,gh);
+    cF.t+=dt;const fh=[0,22,40,62][L];g.globalCompositeOperation="source-over";
+    [[1,L===3?"40,110,230":"200,40,10",.9],[.72,L===3?"70,170,255":"245,110,20",.95],[.45,L===3?"200,240,255":"255,220,90",1]].forEach(([s,c,a],li)=>flameBand(g,0,W,base,fh*s,cF.t,li,c,a));
+    const rate=[0,14,30,60][L]*dt,n=Math.floor(rate)+(Math.random()<rate%1?1:0);
+    fspawn(W/2,base-fh*.3,n,{sx:W*.96,up:[0,80,120,170][L],r:3.5,life:.9,vx:50,blue:L===3})}
+  g.globalCompositeOperation=dk?"lighter":"source-over";
+  for(let i=cF.ps.length-1;i>=0;i--){const p=cF.ps[i];p.t+=dt;if(p.t>=p.life){cF.ps.splice(i,1);continue}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;const k=p.t/p.life;
+    const s=fsprite(p.smoke?"s":p.blue?"b":"f",Math.min(11,Math.floor(k*12))),rr=Math.max(1,p.r*(p.smoke?(.7+k):(1-k*.5)));
+    g.globalAlpha=(p.smoke?.45:.95)*(1-k*k);g.drawImage(s,p.x-rr,p.y-rr,rr*2,rr*2)}
+  g.globalAlpha=1;
+  if(cF.ps.length>900)cF.ps.splice(0,cF.ps.length-900)}
+function cignite(){Object.assign(CE,{phase:"burn",fuel:6,push:0,heat:0,banked:6,streak:0,eatT:0,line:[],hits:{},swaps:SWAPS,seqI:0,autoT:0,combos:[],wait:""});CE.picked.clear();CE.hver++;
+  cmsg("Burning. The engine eats 1 item every "+EAT+" s. Feed it, push, and ship before it melts down.")}
+function cpush(){if(CE.phase!=="burn"){cignite();return}
+  if(CE.push>=LADDER.length-1){cmsg("Top of the ladder. Ship it!");return}
+  const cost=1+Math.floor(CE.push/2);if(CE.fuel<cost){cmsg("Not enough fuel to push: it costs "+cost+".");return}
+  CE.fuel-=cost;CE.push++;CE.heat=Math.round(CE.heat+4+Math.random()*8+CE.push*2.5);
+  if(CE.heat>=100){cend(0,"Meltdown at ×"+LADDER[CE.push]+". The fuel is lost; the engine survives.");cpop("MELTDOWN",true);return}
+  cmsg("Pushed to ×"+LADDER[CE.push]+" (used "+cost+" fuel).")}
+function cship(auto){if(CE.phase!=="burn")return;const pay=Math.round(CE.banked*LADDER[CE.push]);
+  cend(pay,(auto?"Flame-out: the chamber ran dry, so it shipped at ":"Shipped at ")+"×"+LADDER[CE.push]+" for "+pay+".");cpop("SHIPPED "+pay,true)}
+function cend(pay,t){CE.total+=pay;CE.best=Math.max(CE.best,pay);
+  CE.burns.unshift({pay,mult:LADDER[CE.push],combos:CE.combos.length,top:CE.combos.slice().sort((a,b)=>b.x-a.x)[0],melt:pay===0});CE.burns=CE.burns.slice(0,6);
+  CE.phase="idle";CE.picked.clear();CE.hver++;cmsg(t)}
+function cfire(c,its,base){const S=cset();CE.streak++;const mult=Math.min(MCAP,+(c.x*(1+.1*(CE.streak-1))).toFixed(2));
+  CE.hits[c.id]=(CE.hits[c.id]||0)+1;CE.lastHit=c.id;CE.lastHitT=performance.now();CE.combos.push({n:c.n,x:mult});
+  if(S.heatOn){CE.heat=Math.round(CE.heat+(mult-1)*4);}
+  return mult}
+function cafterHeat(){if(CE.heat>=100&&CE.phase==="burn"){cend(0,"Meltdown: the combo heat tipped it over. The fuel is lost; the engine survives.");cpop("MELTDOWN",true)}}
+function cfeedSet(){if(CE.phase!=="burn"){cmsg("Ignite first: combos only count during a burn.");return}
+  const its=CE.hand.filter(i=>CE.picked.has(i.id));if(!its.length){cmsg("Pick up to 5 ores, then feed them.");return}
+  if(CE.fuel+its.length>CAP){cmsg("The chamber only has room for "+(CAP-CE.fuel)+". Push to burn some space.");return}
+  CE.hand=CE.hand.filter(i=>!CE.picked.has(i.id));CE.picked.clear();CE.hver++;CE.fuel+=its.length;
+  const sum=its.reduce((s,i)=>s+cval(i),0);const c=SETC.find(c=>c.f(its));
+  if(c){const m=cfire(c,its);const g=Math.round(sum*m);CE.banked+=g;cpop(c.n+" ×"+m+"  +"+g,true);cburst();cmsg(c.n+": "+its.length+" items worth "+sum+" × "+m+(CE.streak>1?" (streak "+CE.streak+")":"")+".");cafterHeat()}
+  else{if(CE.streak)cmsg("No combo: the streak is broken.");else cmsg("No combo. Fed "+its.length+" for "+sum+".");CE.streak=0;CE.banked+=sum;cpop("+"+sum)}}
+function cswap(){if(CE.phase!=="burn"){cmsg("Swaps are for the burn.");return}if(!CE.swaps){cmsg("No swaps left this burn.");return}
+  const out=CE.hand.filter(i=>CE.picked.has(i.id));if(!out.length){cmsg("Pick the ores to set aside first.");return}
+  CE.hand=CE.hand.filter(i=>!CE.picked.has(i.id));CE.picked.clear();CE.swaps--;crefill();out.forEach(i=>CE.stock[i.k]++);CE.hver++;cmsg("Set aside "+out.length+". "+CE.swaps+" swaps left.")}
+function cfeedOne(it){if(CE.fuel>=CAP)return false;CE.fuel++;const v=cval(it);CE.banked+=v;CE.line.push(it);CE.hver++;
+  for(const c of ORDC){if(CE.line.length>=c.len&&c.f(CE.line.slice(-c.len))){const t=CE.line.slice(-c.len);const sum=t.reduce((s,i)=>s+cval(i),0);const m=cfire(c,t);
+    const g=Math.round(sum*(m-1));CE.banked+=g;CE.line=[];cpop(c.n+" ×"+m+"  +"+(g+v),true);cburst();cmsg(c.n+(CE.streak>1?", streak "+CE.streak:"")+".");cafterHeat();return true}}
+  if(CE.line.length>4){CE.line.shift();if(CE.streak){CE.streak=0;cpop("Streak broken");cmsg("Five in a row without a combo: the streak is broken.")}}
+  else cpop("+"+v);return true}
+function cclickCard(id){const S=cset();const it=CE.hand.find(i=>i.id===id);if(!it)return;
+  if(S.mode==="order"){if(CE.phase!=="burn"){cmsg("Ignite first: combos only count during a burn.");return}
+    if(CE.fuel>=CAP){cmsg("The chamber is full. Push to burn some space.");return}CE.hand=CE.hand.filter(i=>i!==it);cfeedOne(it);return}
+  if(CE.picked.has(id))CE.picked.delete(id);else if(CE.picked.size<PICK)CE.picked.add(id);else cmsg("You can feed up to "+PICK+" at once.");CE.hver++}
+function ctick(dt){const S=cset();cproduce(dt);if(S.mode==="hand"||S.mode==="order")crefill();
+  if(CE.phase!=="burn")return;
+  CE.eatT+=dt;while(CE.eatT>=EAT&&CE.phase==="burn"){CE.eatT-=EAT;CE.fuel--;if(CE.fuel<=0){CE.fuel=0;cship(true)}}
+  if(CE.phase!=="burn"||(S.mode!=="belt"&&S.mode!=="seq"))return;
+  CE.autoT+=dt;if(CE.autoT<AUTO)return;CE.autoT=0;if(CE.fuel>=CAP){CE.wait="Chamber full: push to make room.";return}
+  if(S.mode==="belt"){const it=cdraw();CE.wait=it?"":"The belt is empty: the factory can't keep up.";if(it)cfeedOne(it);return}
+  let tries=0;while(!S.pat[CE.seqI%5]&&tries<5){CE.seqI++;tries++}const k=S.pat[CE.seqI%5];if(!k){CE.wait="The pattern is empty.";return}
+  if(CE.stock[k]>0){CE.stock[k]--;CE.wait="";cfeedOne({k,rich:Math.random()<RICH,id:++cuid});CE.seqI++}else CE.wait="Waiting for "+CITEM[k].n.toLowerCase()+" from the factory…"}
+function ckey(e){const S=cset();const k=e.key;
+  if(k===" "){e.preventDefault();cpush();return}
+  if(k==="s"||k==="S"){cship(false);return}
+  if(/^[1-8]$/.test(k)&&(S.mode==="hand"||S.mode==="order")){const it=CE.hand[+k-1];if(it)cclickCard(it.id);return}
+  if(k==="Enter"&&S.mode==="hand"){e.preventDefault();cfeedSet();return}
+  if((k==="x"||k==="X")&&S.mode==="hand"){cswap()}}
+function buildCombo(){
+  const root=$("combo");root.textContent="";const B=(t,fn,cls)=>{const x=el("button",cls||null,t);x.type="button";x.onclick=fn;return x};
+  const top=el("div","ctop");const modes={};Object.keys(CMODES).forEach(m=>{modes[m]=B(CMODES[m].label,()=>csave("mode",m));top.appendChild(modes[m])});
+  const opts=el("div","ctop");const mk=(obj,key,lab)=>{const s=el("select");s.setAttribute("aria-label",lab);Object.keys(obj).forEach(k=>{const o=el("option",null,obj[k].label);o.value=k;s.appendChild(o)});s.onchange=()=>csave(key,s.value);return s};
+  const mix=mk(CMIX,"mix","Factory mix"),spd=mk(CSPEED,"speed","Factory speed");
+  const hl=el("label","cchk");const hc=el("input");hc.type="checkbox";hc.onchange=()=>csave("heatOn",hc.checked);hl.append(hc,document.createTextNode(" Combos add heat"));
+  opts.append(mix,spd,hl);
+  const desc=el("div","cdesc");
+  const grid=el("div","cgrid");const eng=el("div","ceng");const sidep=el("div","cside");grid.append(eng,sidep);
+  const read=el("div","cread");const box=(lab,cls)=>{const b=el("div","cbox"+(cls?" "+cls:""));b.appendChild(el("small",null,lab));const v=el("b");b.appendChild(v);read.appendChild(b);return{b,v}};
+  const mult=box("Multiplier","cmult"),pay=box("Pays if shipped now"),streak=box("Combo streak"),banked=box("Fuel value in");
+  const ladder=el("div","cladder");
+  const meters=el("div","cmeters");const meter=(lab)=>{const w=el("div","cbox");const l=el("small");const m=el("div","meter");const i=el("i");m.appendChild(i);w.append(l,m);meters.appendChild(w);return{l,i,lab}};
+  const heat=meter("Heat"),fuel=meter("Chamber");
+  const btns=el("div","row cbtns");const ign=B("Ignite",()=>cpush(),"primary"),ship=B("Ship",()=>cship(false));btns.append(ign,ship);
+  const msg=el("div","cmsg");const pop=el("div","cpop");
+  const lineL=el("small","clab","Fuel line (since the last combo)");const line=el("div","cline");
+  const handL=el("small","clab");const hand=el("div","chand");
+  const hb=el("div","row cbtns");const feed=B("Feed picked",cfeedSet,"primary"),swap=B("Swap",cswap);hb.append(feed,swap);
+  const seqL=el("small","clab","Sequencer pattern (click a slot to change it; it loops)");const seq=el("div","cseq");
+  const stockL=el("small","clab");const stock=el("div","cstock");const wait=el("div","cmsg");
+  const fcv=el("canvas","cfire");fcv.setAttribute("aria-hidden","true");const fl=el("span","cflab");streak.b.appendChild(fl);
+  eng.append(fcv,read,ladder,meters,btns,msg,lineL,line,wait,seqL,seq,handL,hand,hb,stockL,stock,pop);
+  const tabH=el("h2",null,"Combos");const tab=el("div","ctable");const hint=el("div","dsm","Each combo in a row adds 10% to the next one (up to ×"+MCAP+"). The best combo in a set wins.");
+  const hisH=el("h2",null,"Burns");const his=el("div","chis");
+  const notesL=el("label",null,"Your notes on this mockup");const notes=el("textarea");notes.rows=5;notes.placeholder="Which variant felt best? What felt like a chore?";
+  notes.addEventListener("input",()=>{if(!page||preview)return;page.notes=notes.value;touch()});notesL.appendChild(notes);
+  sidep.append(tabH,hint,tab,hisH,his,notesL);
+  root.append(top,opts,desc,grid);
+  cx={read,fcv,fl,modes,mix,spd,hc,desc,eng,mult,pay,streak,banked,ladder,heat,fuel,ign,ship,msg,pop,lineL,line,handL,hand,hb,feed,swap,seqL,seq,stockL,stock,wait,tab,his,notes,hver:-1,sig:""};
+}
+function crender(full){if(!cx)return;const S=cset();
+  if(full){for(const m in cx.modes)cx.modes[m].classList.toggle("on",m===S.mode);cx.mix.value=S.mix;cx.spd.value=S.speed;cx.hc.checked=S.heatOn;cx.desc.textContent=CMODES[S.mode].desc;
+    const d=shown();if(document.activeElement!==cx.notes)cx.notes.value=(d&&d.notes)||"";cx.notes.disabled=!!preview;
+    const showHand=S.mode==="hand"||S.mode==="order";cx.handL.hidden=cx.hand.hidden=!showHand;cx.hb.hidden=S.mode!=="hand";
+    cx.lineL.hidden=cx.line.hidden=S.mode==="hand";cx.seqL.hidden=cx.seq.hidden=S.mode!=="seq";
+    cx.handL.textContent=S.mode==="hand"?"Your carried ore: pick up to 5":"Your carried ore: click to feed one";
+    cx.seq.textContent="";S.pat.forEach((k,i)=>{const b=el("button","cslot");b.type="button";b.title="Step "+(i+1)+": "+(k?CITEM[k].n:"empty");
+      if(k)b.innerHTML=cicon(k);else b.textContent="—";b.onclick=()=>{const p=S.pat.slice();const order=[...CKEYS,""];p[i]=order[(order.indexOf(k)+1)%order.length];csave("pat",p)};cx.seq.appendChild(b)});
+    CE.hver++;cx.sig=""}
+  const live=CE.phase==="burn";
+  cx.mult.v.textContent="×"+LADDER[CE.push];cx.pay.v.textContent=live?Math.round(CE.banked*LADDER[CE.push]):"–";
+  const L=live?flvl(CE.streak):0;cx.streak.b.className="cbox cstreak f"+L;cx.fl.textContent=FIRE[L];cx.eng.classList.toggle("onfire",L>0);
+  cx.streak.v.textContent=CE.streak?CE.streak+(CE.streak>1?" (+"+((CE.streak-1)*10)+"%)":""):"0";cx.banked.v.textContent=live?CE.banked:"–";
+  const lsig=CE.push+"|"+live;if(cx.ladder.dataset.s!==lsig){cx.ladder.dataset.s=lsig;cx.ladder.textContent="";LADDER.forEach((x,i)=>{cx.ladder.appendChild(el("span",i===CE.push&&live?"on":i<CE.push&&live?"past":null,"×"+x))})}
+  cx.heat.l.textContent="Heat "+(live?CE.heat:0)+"%";cx.heat.i.style.width=(live?Math.min(100,CE.heat):0)+"%";cx.heat.i.className=CE.heat>=70?"bad":CE.heat>=40?"hot":"good";
+  cx.fuel.l.textContent="Chamber "+(live?CE.fuel:0)+" / "+CAP+" · eats 1 every "+EAT+" s";cx.fuel.i.style.width=(live?CE.fuel/CAP*100:0)+"%";cx.fuel.i.className=CE.fuel<=2&&live?"bad":"";
+  cx.ign.textContent=live?(CE.push>=LADDER.length-1?"Top":"Push (costs "+(1+Math.floor(CE.push/2))+")"):"Ignite";cx.ship.disabled=!live;
+  cx.msg.textContent=CE.msg;cx.wait.textContent=live&&(S.mode==="belt"||S.mode==="seq")?CE.wait:"";
+  cx.feed.disabled=!live||!CE.picked.size;cx.swap.textContent="Swap ("+CE.swaps+" left)";cx.swap.disabled=!live||!CE.swaps||!CE.picked.size;
+  if(cx.hver!==CE.hver){cx.hver=CE.hver;
+    cx.line.textContent="";CE.line.forEach(i=>{const c=el("span","cchip"+(i.rich?" rich":""));c.innerHTML=cicon(i.k,i.rich);c.title=CITEM[i.k].n;cx.line.appendChild(c)});
+    if(!CE.line.length)cx.line.appendChild(el("span","dsm",live?"Empty: the next item starts a new pattern.":"Ignite to start."));
+    cx.hand.textContent="";const n=CE.hand.length;
+    CE.hand.forEach((it,i)=>{const c=el("button","ccard"+(it.rich?" rich":"")+(CE.picked.has(it.id)?" sel":""));c.type="button";
+      const a=n>1?(i-(n-1)/2)*(24/Math.max(n-1,1)):0,arc=Math.abs(a)*.9,lift=CE.picked.has(it.id)?-18:0;c.style.transform="rotate("+a.toFixed(1)+"deg) translateY("+(arc+lift).toFixed(0)+"px)";
+      c.innerHTML='<span class="kn">'+(i+1)+'</span>'+cicon(it.k,it.rich)+'<span class="nm">'+CITEM[it.k].n+'</span><span class="v">'+cval(it)+(it.rich?" rich":"")+'</span>';
+      c.onclick=()=>cclickCard(it.id);cx.hand.appendChild(c)});
+    if(!n)cx.hand.appendChild(el("span","dsm","Waiting for the factory to make more…"))}
+  const ss=CKEYS.map(k=>CE.stock[k]).join(",");if(cx.stock.dataset.s!==ss){cx.stock.dataset.s=ss;cx.stockL.textContent="Factory stock "+cstockN()+" / "+STOCKCAP;cx.stock.textContent="";
+    CKEYS.forEach(k=>{if(!CE.stock[k])return;const s=el("span","cst");s.innerHTML=cicon(k);s.appendChild(document.createTextNode("×"+CE.stock[k]));s.title=CITEM[k].n;cx.stock.appendChild(s)})}
+  const list=S.mode==="hand"?SETC:ORDC;const hot=performance.now()-CE.lastHitT<1200?CE.lastHit:null;
+  const tsig=S.mode+"|"+JSON.stringify(CE.hits)+"|"+hot;if(cx.sig!==tsig){cx.sig=tsig;cx.tab.textContent="";
+    list.forEach(c=>{const r=el("div","crow"+(hot===c.id?" hot":""));r.append(el("b",null,c.n),el("span","cx","×"+c.x),el("small",null,c.p),el("span","chits",CE.hits[c.id]?CE.hits[c.id]+" this burn":""));cx.tab.appendChild(r)})}
+  const hsig=JSON.stringify(CE.burns)+CE.total;if(cx.his.dataset.s!==hsig){cx.his.dataset.s=hsig;cx.his.textContent="";
+    cx.his.appendChild(el("div","dsm","Shipped in total: "+CE.total+" · best burn: "+CE.best));
+    CE.burns.forEach(b=>cx.his.appendChild(el("div","chrow",b.melt?"Meltdown · "+b.combos+" combos · 0":"×"+b.mult+" · "+b.combos+" combos"+(b.top?" (best "+b.top.n+" ×"+b.top.x+")":"")+" · "+b.pay)))}
+}
+function comboRefresh(){if(!cx)buildCombo();crender(true)}
+function cloop(ts){requestAnimationFrame(cloop);if(!cx||!document.body.classList.contains("combomode")){clast=ts;return}
+  const dt=Math.min(.25,Math.max(0,(ts-clast)/1000));clast=ts;ctick(dt);crender(false);cfireStep(dt)}
+requestAnimationFrame(cloop);
+
+/* ---------- boot ---------- */
+renderAll();
+let loaded=false;setTimeout(()=>{if(!loaded){$("empty").hidden=false;$("empty").textContent="The studio's data can't be reached yet."}},10000);
+(async()=>{
+  try{db=window.claude&&await window.claude.use("db")}catch(e){db=null}
+  if(!db){$("empty").hidden=false;$("empty").textContent="Saving isn't available in this view. Open the artifact on claude.ai while signed in.";return}
+  db.collection("pages").onSnapshot(snap=>{
+    loaded=true;
+    pages=snap.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.order||0)-(b.order||0));
+    if(pendingOpen&&pages.find(p=>p.id===pendingOpen)){const id=pendingOpen;pendingOpen=null;openPage(id);return}
+    if(!curId||!pages.find(p=>p.id===curId)){let want=null;try{want=localStorage.getItem("ds-page")}catch(e){}
+      const p=pages.find(x=>x.id===want)||pages[0];if(p){openPage(p.id);return}curId=null;page=null;renderTabs();renderAll();return}
+    if(!dirty&&!saving&&!preview&&ser(pages.find(x=>x.id===curId))!==ser(page)){const p=pages.find(x=>x.id===curId);page=clone(p);page.nodes=page.nodes||[];page.links=page.links||[];base=ser(page);
+      if(document.activeElement!==$("ptitle"))$("ptitle").value=page.title||"";
+      if(!side.contains(document.activeElement)){renderAll();if(panel==="card"&&sel)openCard(sel)}}
+    renderTabs();
+  },e=>{$("empty").hidden=false;$("empty").textContent="The studio's data stopped loading. Reload the page."});
+  db.collection("drafts").onSnapshot(snap=>{drafts=snap.docs.map(d=>Object.assign({id:d.id},d.data()));if(panel==="drafts"&&!side.contains(document.activeElement))openDrafts()},()=>{});
+})();
+})();
+</script>

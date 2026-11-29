@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace GrandEngine
@@ -21,6 +21,10 @@ namespace GrandEngine
         public string Hint { get; private set; } = "";
         public float MineProgress => mineProgress;
         public bool Full => carry.Count >= GameState.Carry;
+        // During a burn at the engine, 1-6 feed one item of that kind from your stack, in the order you press them.
+        public bool FeedMode => !Dead && EngineCore.I && EngineCore.I.Running && EngineCore.I.InReach(transform.position);
+        public static readonly K[] FeedKeys = { K.N1, K.N2, K.N3, K.N4, K.N5, K.N6 };
+        public int CountOf(OreType t) { int n = 0; foreach (var c in carry) if (c == t) n++; return n; }
 
         public static Engineer Make(Vector3 pos)
         {
@@ -121,6 +125,16 @@ namespace GrandEngine
                 }
             }
             if (In.Down(K.Vent)) eng.Vent();
+            if (In.Down(K.Arm) && eng.Running && !eng.FireArm()) eng.Flash?.Invoke(eng.Combos.arm.Count < 3 ? "ARM STILL LOADING" : "ARM HAS NO COMBO", new Color(0.7f, 0.7f, 0.7f));
+            if (FeedMode)
+                for (int i = 0; i < FeedKeys.Length; i++)
+                    if (In.Down(FeedKeys[i]))
+                    {
+                        var t = Combo.Basic[i];
+                        int idx = carry.LastIndexOf(t);
+                        if (idx < 0) eng.Flash?.Invoke($"NO {Ore.Name(t).ToUpper()} IN YOUR STACK", new Color(0.7f, 0.7f, 0.7f));
+                        else if (eng.HandFeed(t)) RemoveAt(idx);
+                    }
             if (In.Down(K.Catalyst) && eng.InReach(transform.position) && GameState.Catalysts > 0 && eng.CanSocket) { GameState.Catalysts--; eng.InsertCatalyst(); }
         }
 
@@ -185,6 +199,7 @@ namespace GrandEngine
 
             if (wreck && GameState.Credits < wreck.RepairCost) Hint = $"Need {wreck.RepairCost} to repair this wreck";
             else if (wreck) Hint = "Repairing... walk past wrecks to fix them";
+            else if (atEngine && carry.Count > 0 && eng.Running) Hint = "Tap 1-6 to feed in order   (hold E dumps your stack)";
             else if (atEngine && carry.Count > 0) Hint = eng.Count >= GameState.Capacity ? "Engine is full" : eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: feed the engine";
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a catalyst ({GameState.Catalysts})" + (eng.CanIgnite ? "   Hold F: ignite" : "");
             else if (atEngine && eng.CanIgnite) Hint = "Hold F: ignite the engine";
@@ -237,6 +252,14 @@ namespace GrandEngine
             int i = stack.Count;
             c.transform.localPosition = new Vector3((i % 2 == 0 ? -0.3f : 0.3f), 0.6f + 0.55f * (i / 2), 0f);
             stack.Add(c);
+        }
+
+        void RemoveAt(int i)
+        {
+            carry.RemoveAt(i);
+            Destroy(stack[i]);
+            stack.RemoveAt(i);
+            for (int j = 0; j < stack.Count; j++) stack[j].transform.localPosition = new Vector3((j % 2 == 0 ? -0.3f : 0.3f), 0.6f + 0.55f * (j / 2), 0f);
         }
 
         void RemoveTop()
