@@ -13,8 +13,8 @@ namespace GrandEngine
         public static bool InvOpen, TechOpen, MarkOpen;
         public static Assembler Book;
         public static bool Typing => MarkOpen;
-        public static bool WindowOpen => InvOpen || TechOpen || MarkOpen || Book != null;
-        public static void OpenBook(Assembler a) { Book = a; InvOpen = TechOpen = false; Telemetry.Log("window", "name", "recipe_book"); }
+        public static bool WindowOpen => InvOpen || TechOpen || MarkOpen || Book != null || Open != null;
+        public static void OpenBook(Assembler a) { Book = a; Open = null; InvOpen = TechOpen = false; Telemetry.Log("window", "name", "recipe_book"); }
 
         int craftTab;
         int hoverK = -1, hoverNext = -1;
@@ -28,7 +28,7 @@ namespace GrandEngine
         {
             new BKind[0],
             new[] { BKind.Belt, BKind.Inserter, BKind.Splitter, BKind.Chest },
-            new[] { BKind.Drill, BKind.BigDrill, BKind.Smelter, BKind.Assembler, BKind.Forge },
+            new[] { BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Forge },
             new[] { BKind.Rack, BKind.Arm },
         };
         static readonly string[] Feelings = { "Fun", "Tense", "Proud", "Bored", "Confused", "Frustrated", "What now?", "Too grindy", "Too easy" };
@@ -49,10 +49,11 @@ namespace GrandEngine
             }
             if (In.Down(K.Mark)) { MarkOpen = true; markNote = ""; prevScale = Time.timeScale; Time.timeScale = 0; return; }
             bool wasOpen = InvOpen || TechOpen;
-            if (In.Down(K.Shop)) { InvOpen = !InvOpen; TechOpen = false; Book = null; }
-            if (In.Down(K.Tech)) { TechOpen = !TechOpen; InvOpen = false; Book = null; }
-            if (In.Down(K.Esc)) { InvOpen = TechOpen = false; Book = null; }
+            if (In.Down(K.Shop)) { InvOpen = !InvOpen; TechOpen = false; Book = null; Open = null; }
+            if (In.Down(K.Tech)) { TechOpen = !TechOpen; InvOpen = false; Book = null; Open = null; }
+            if (In.Down(K.Esc)) { InvOpen = TechOpen = false; Book = null; Open = null; }
             if (Book != null && !Book) Book = null;
+            if (Open != null && !Open) Open = null;
             bool isOpen = InvOpen || TechOpen;
             if (isOpen && !wasOpen) { openedAt = Time.realtimeSinceStartup; Telemetry.Log("window", "name", InvOpen ? "inventory" : "tech"); }
             if (!isOpen && wasOpen) Telemetry.Log("window_close", "seconds", Time.realtimeSinceStartup - openedAt);
@@ -80,6 +81,7 @@ namespace GrandEngine
             if (InvOpen) Inventory(s, W, H);
             if (TechOpen) TechTree(s, W, H);
             if (Book != null && Book) RecipeBook(Book, s, W, H);
+            if (Open != null) BuildingWindow(s, W, H);
             if (MarkOpen) Mark(s, W, H);
             if (tipNext.Length > 0)
             {
@@ -210,10 +212,11 @@ namespace GrandEngine
                     var r = next();
                     Slot(r, Ore.Color(t), Short(t), c.ToString(), false);
                     var mk = Craft.ForItem(t);
-                    Hover(r, $"{Ore.Name(t)} x{c} (carried). Fuel value {Ore.Value(t)} each.\n" + (mk != null ? $"Made from: {Craft.Ingredients(mk, false)} ({mk.time:0.#}s by hand)\n" : "Mined from a vein.\n") + $"Used in: {Craft.UsedIn(t)}");
+                    Hover(r, $"{Ore.Name(t)} x{c} (carried). Fuel value {Ore.Value(t)} each.\n" + (mk != null ? $"Made from: {Craft.Ingredients(mk, false)} ({mk.time:0.#}s by hand)\n" : "Mined from a vein.\n") + $"Used in: {Craft.UsedIn(t)}\n\nRight-click: throw away 10.");
+                    if (Clicked(r) == 1) { int k = Mathf.Min(10, c); en.Take(t, k); Telemetry.Log("trash", "item", t.ToString(), "n", k); flash = $"THREW AWAY {k} {Ore.Name(t).ToUpper()}"; flashColor = new Color(1f, 0.7f, 0.5f); flashT = 1.2f; }
                 }
             while (n < 40) { var r = next(); Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); }
-            GUI.Label(new Rect(x0, left.yMax - 64 * s, pw - 24 * s, 56 * s), "Hover an item, press 1-0 to put it on the quickbar.\nTAB close   T tech tree   ESC close all", small);
+            GUI.Label(new Rect(x0, left.yMax - 64 * s, pw - 24 * s, 56 * s), "Hover an item, press 1-0 to put it on the quickbar. Right-click carried items to throw them away.\nTAB close   T tech tree   ESC close all", small);
 
             // ---- crafting
             float rx = right.x + 12 * s, ry = right.y + 8 * s, rw = right.width - 24 * s;
@@ -313,25 +316,31 @@ namespace GrandEngine
             foreach (var nd in Tech.Nodes)
             {
                 var r = R(nd);
-                bool done = Tech.Done.Contains(nd.id), active = Tech.Active == nd, avail = Tech.Available(nd), afford = Tech.Affordable(nd);
+                bool done = Tech.Done.Contains(nd.id), active = Tech.Active == nd, avail = Tech.Available(nd), afford = Tech.Affordable(nd), queued = Tech.Queued(nd), canQ = Tech.Queueable(nd);
+                int qi = Tech.Queue.IndexOf(nd);
                 var bg = done ? new Color(0.15f, 0.45f, 0.2f, 0.95f) : avail ? (afford ? new Color(0.55f, 0.32f, 0.08f, 0.95f) : new Color(0.3f, 0.2f, 0.1f, 0.95f)) : new Color(0.15f, 0.15f, 0.17f, 0.95f);
-                Fill(r, active ? new Color(0.12f, 0.3f, 0.45f, 0.95f) : bg);
+                Fill(r, active ? new Color(0.12f, 0.3f, 0.45f, 0.95f) : queued ? new Color(0.2f, 0.25f, 0.4f, 0.95f) : bg);
+                if (queued) { var qs = new GUIStyle(small) { fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight }; qs.normal.textColor = new Color(0.6f, 0.8f, 1f); GUI.Label(new Rect(r.x, r.y + 6 * s, r.width - 8 * s, 24 * s), $"#{qi + 1}", qs); }
                 if (active) Fill(new Rect(r.x, r.yMax - 6 * s, r.width * Tech.ActiveProgress, 6 * s), new Color(0.4f, 0.8f, 1f));
                 if (avail && afford && Tech.Active == null) { float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f); Fill(new Rect(r.x, r.y, r.width, 3 * s), new Color(1f, 0.7f, 0.3f, k)); }
                 var ts = new GUIStyle(small) { fontStyle = FontStyle.Bold, wordWrap = false };
-                ts.normal.textColor = avail || done ? Color.white : new Color(0.55f, 0.55f, 0.58f);
+                ts.normal.textColor = avail || done || queued ? Color.white : new Color(0.55f, 0.55f, 0.58f);
                 GUI.Label(new Rect(r.x + 8 * s, r.y + 6 * s, r.width - 12 * s, 24 * s), nd.name, ts);
                 var cs = new GUIStyle(small) { wordWrap = false };
                 cs.normal.textColor = done ? new Color(0.6f, 1f, 0.6f) : afford ? new Color(1f, 0.85f, 0.4f) : new Color(0.65f, 0.6f, 0.55f);
                 GUI.Label(new Rect(r.x + 8 * s, r.y + 44 * s, r.width - 12 * s, 26 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : Tech.CostText(nd, false) + $"  {Tech.ResearchTime(nd):0}s", cs);
                 string need = ""; foreach (var rq in nd.req) if (!Tech.Done.Contains(rq)) need += (need.Length > 0 ? ", " : "") + Tech.Find(rq).name;
-                Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ResearchTime(nd) - Tech.ActiveT:0}s left." : need.Length > 0 ? "Needs: " + need : $"Costs {Tech.CostText(nd, true)}, takes {Tech.ResearchTime(nd):0}s.\n(The number in brackets is what you carry.)" + (Tech.Active != null ? $"\nBusy: {Tech.Active.name} first." : afford ? "\nClick to start." : "")));
-                if (Clicked(r) >= 0 && avail)
+                string tail = queued ? $"\nQueued #{qi + 1}: it starts when its parents are done and you carry the parts. Click to take it out of the queue."
+                    : canQ ? (Tech.Active == null && avail && afford ? "\nClick to start." : "\nClick to queue it.") : "";
+                Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ResearchTime(nd) - Tech.ActiveT:0}s left." : (need.Length > 0 ? "Needs: " + need + "\n" : "") + $"Costs {Tech.CostText(nd, true)}, takes {Tech.ResearchTime(nd):0}s.\n(The number in brackets is what you carry.)") + tail);
+                if (Clicked(r) >= 0 && (queued || canQ))
                 {
-                    if (Tech.Research(nd)) { flash = "RESEARCHING: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }
+                    int got = Tech.Click(nd);
+                    if (got == 1) { flash = "RESEARCHING: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }
+                    else if (got == 2) { flash = "QUEUED: " + nd.name.ToUpper(); flashColor = new Color(0.6f, 0.8f, 1f); flashT = 1.5f; }
                 }
             }
-            GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), "Click a glowing node to start it. One at a time; it keeps going while you play.  Ember shards come from shipping out of the red.   T / ESC close", small);
+            GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), (Tech.Queue.Count > 0 ? $"Queue: {Tech.Queue.Count} waiting (next: {Tech.Waiting.name}).  " : "") + "Click nodes to start or queue them (chains are fine); click a queued node to remove it.  Embers come from shipping out of the red.   T / ESC close", small);
         }
 
         void RecipeBook(Assembler a, float s, float W, float H)

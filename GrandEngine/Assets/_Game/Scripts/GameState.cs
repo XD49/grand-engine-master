@@ -15,7 +15,7 @@ namespace GrandEngine
         public const float RedlineOdds = 0.6f; // v6.6: ship 60%+ of the way from the red's edge to the hidden limit = redline
         // v6.6 gear-shift push: hold SPACE, the rev needle climbs (faster as it goes); release inside the window.
         // The window sits somewhere near the top and moves a little every push; it narrows the deeper you are in the red.
-        public const float RevTime = 1.05f, WinCenterLo = 0.66f, WinCenterHi = 0.86f, WinHalf = 0.065f, WinShrink = 0.45f;
+        public const float RevTime = 1.05f, WinCenterLo = 0.66f, WinCenterHi = 0.86f, WinHalf = 0.05f, WinShrink = 0.45f;
         // heat factor and step size per result: short, clean, perfect, over-rev
         public static readonly float[] ShiftHeat = { 0.6f, 1f, 0.75f, 2.6f };
         public static readonly float[] ShiftStep = { 0.5f, 1f, 1f, 1f };
@@ -66,7 +66,9 @@ namespace GrandEngine
         public const float StreakWindow = 60f, StreakStep = 0.1f, StreakCap = 2f;
 
         // v6.6 engine stages (no clock): ship this much in total to wake the next stage
-        public const float FirstQuota = 300f, QuotaGrowth = 3f;
+        public const float FirstQuota = 300f, QuotaGrowth = 4f;
+        // v7.2: the engine's ore hopper and bar tray. Research grows the hopper.
+        public const int TrayCap = 40, HopperBase = 24, HopperPerLevel = 12;
 
         // Hand work
         public const float MoveSpeed = 4.5f;
@@ -110,11 +112,14 @@ namespace GrandEngine
             for (int i = 0; i < Level.Length; i++) Level[i] = 0;
             for (int i = 0; i < Stock.Length; i++) { Stock[i] = 0; Bought[i] = 0; }
             Catalysts = 0; Embers = 0; Integrity = Tune.IntegrityMax; Streak = 0; LastShipTime = -999f;
-            BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0; Combo.ResetCodex();
+            BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0; ForgeYield = 0.3f; Combo.ResetCodex();
             delivered.Clear(); deliveredSum = 0; BestPerMinute = 0;
         }
 
         public static int Capacity => 12 + 6 * Level[(int)Upg.Capacity] + BonusCapacity;
+        public static int Hopper => Tune.HopperBase + Tune.HopperPerLevel * Level[(int)Upg.Capacity];
+        // v7.2: bars per ore at x1. Refining research raises it.
+        public static float ForgeYield = 0.3f;
         public static int Carry => 999999; // v7.1: no carry limit and no slowdown (playtest: a full stack ruined the run)
         public static float MineTime => Tune.MineTime * Mathf.Pow(0.8f, Level[(int)Upg.Pick]);
         public static int Tolerance => Level[(int)Upg.Tolerance] + BonusTolerance;

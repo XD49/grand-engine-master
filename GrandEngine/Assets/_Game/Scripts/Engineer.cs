@@ -227,15 +227,17 @@ namespace GrandEngine
             if (dep && dep.drill != null) dep = null;
 
             // v7.1: hold E at the engine loads coal (fuel) and raw ore (to smelt). Bars and parts stay with you.
-            int oreIdx = -1; for (int i = carry.Count - 1; i >= 0; i--) if (Ore.Raw(carry[i]) || carry[i] == OreType.Coal) { oreIdx = i; break; }
+            int oreIdx = -1; bool oreHeld = false;
+            for (int i = carry.Count - 1; i >= 0; i--) if (Ore.Raw(carry[i]) || carry[i] == OreType.Coal) { oreHeld = true; if (atEngine && eng.HandAccepts(carry[i])) { oreIdx = i; break; } }
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             NearChest = chest;
             bool takeOut = atEngine && eng.output.Count > 0 && !Full && !eng.Running;
             if (wreck) Hint = "Repairing... walk past wrecks to fix them";
-            else if (chest) Hint = carry.Count > 0 ? $"Hold E: put everything you carry in the chest ({chest.items.Count} inside).   Click an item on the chest panel to take it" : $"Chest: {chest.items.Count} inside. Click an item on the chest panel to take it";
+            else if (chest) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (takeOut) Hint = $"Hold E: take the forged bars ({eng.output.Count} waiting)";
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? "Click cards to feed in order   (hold E feeds your ore)" : "Click cards to feed in order";
             else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)";
+            else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.TrayFull ? $"The bar tray is full ({eng.output.Count}): take bars out before loading more ore" : eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal";
             else if (atEngine && eng.Count == 0 && eng.ForgeIn > 0 && eng.State == EngineState.Idle) Hint = "The engine needs coal to ignite: mine coal and load it";
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : "");
             else if (atEngine && eng.CanIgnite) Hint = "Hold F: ignite the engine";
@@ -255,7 +257,7 @@ namespace GrandEngine
 
             if (chest)
             {
-                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; for (int k = 0; k < 4 && carry.Count > 0 && chest.CanTake(carry[carry.Count - 1], chest.origin); k++) { chest.Take(carry[carry.Count - 1], chest.origin); RemoveTop(); } }
+                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; for (int k = 0; k < 4; k++) { int j = carry.FindLastIndex(x => chest.Accepts(x)); if (j < 0) break; chest.Take(carry[j], chest.origin); RemoveAt(j); } }
                 return;
             }
             if (takeOut)

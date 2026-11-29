@@ -88,7 +88,7 @@ namespace GrandEngine
         public const float Half = R + 0.5f;
 
         // v7 forge: raw ore that goes into a burn comes out as bars when you ship, x the multiplier (x0.5 base: at x1 it matches the hand).
-        public const float ForgeYield = 0.5f;
+        public static float ForgeYield => GameState.ForgeYield;
         public readonly List<OreType> output = new List<OreType>();
         readonly int[] forgeIn = new int[3];
         readonly float[] forgeFrac = new float[3];
@@ -98,7 +98,7 @@ namespace GrandEngine
         int shownSides = -1;
         // v7 sides: they open one per engine stage (S first, then N, E, W). An open side takes ore in and gives bars out.
         static readonly int[] OpenOrder = { 2, 0, 1, 3 };
-        public static int SidesOpen => Mathf.Clamp((Shift.I ? Shift.I.index : 0) + 1, 1, 4);
+        public static int SidesOpen => 1; // v7.2: the south side only, for now
         public static bool SideOpen(int side) { for (int i = 0; i < SidesOpen; i++) if (OpenOrder[i] == side) return true; return false; }
         public static int OpensAtStage(int side) => System.Array.IndexOf(OpenOrder, side) + 1;
         public bool OutputOpen(Vector2Int from) => SideOpen(SideOf(from));
@@ -163,7 +163,7 @@ namespace GrandEngine
             return e;
         }
 
-        public static string SideName(int side) => SideOpen(side) ? "open" : $"stage {OpensAtStage(side)}";
+        public static string SideName(int side) => SideOpen(side) ? "open" : "closed";
         public static Color SideColor(int side) => SideOpen(side) ? new Color(1f, 0.6f, 0.2f) : new Color(0.2f, 0.2f, 0.22f);
 
         static readonly Vector3 CoreSize = new Vector3(14f, 12f, 14f);
@@ -191,7 +191,28 @@ namespace GrandEngine
         // Hand-fed items never block the belts: belts fill up to capacity counting only what is not hand-fed.
         int handItems;
         public bool BeltRoom => State != EngineState.Report && Count - handItems < GameState.Capacity;
-        public override bool CanTake(OreType t, Vector2Int from) => State != EngineState.Report && SideAccepts(SideOf(from), t) && (t != OreType.Coal || BeltRoom);
+        // v7.2: the hopper holds a set amount of ore, and while the bar tray is full no ore goes in.
+        public bool HopperFull => ForgeIn >= GameState.Hopper;
+        public bool TrayFull => output.Count >= Tune.TrayCap;
+        public bool OreRoom => !HopperFull && !TrayFull;
+        // Engine window settings for inserters: a coal limit (-1 = fill the chamber) and per-ore intake toggles.
+        public int CoalLimit = -1;
+        public readonly bool[] OreOff = new bool[3];
+        public void ResetSettings() { CoalLimit = -1; for (int i = 0; i < 3; i++) OreOff[i] = false; }
+        public override bool CanTake(OreType t, Vector2Int from)
+        {
+            if (State == EngineState.Report || !SideAccepts(SideOf(from), t)) return false;
+            if (t == OreType.Coal) return BeltRoom && (CoalLimit < 0 || Count - handItems < CoalLimit);
+            if (Ore.Raw(t)) return OreRoom && !OreOff[(int)t];
+            return true;
+        }
+        public bool HandAccepts(OreType t)
+        {
+            if (State == EngineState.Report || !Feedable(t)) return false;
+            if (t == OreType.Coal) return Room || Running;
+            if (Ore.Raw(t)) return OreRoom;
+            return true;
+        }
         public override void Take(OreType t, Vector2Int from) => Add(t, false);
         public void AddFuel(OreType t) => Add(t, false); // combo arm pass-through
 
@@ -199,8 +220,7 @@ namespace GrandEngine
         // During a burn your hand always has room (belts stop at capacity; overstuffing just runs hotter).
         public bool HandFeed(OreType t)
         {
-            if (State == EngineState.Report || !Feedable(t)) return false;
-            if (t == OreType.Coal && !Room && !Running) return false;
+            if (!HandAccepts(t)) return false;
             Add(t, true); return true;
         }
 

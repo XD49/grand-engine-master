@@ -60,7 +60,7 @@ namespace GrandEngine
                 ShowSlots(null);
                 if (hover != null && !overUi)
                 {
-                    if (In.LeftDown && (hover is Splitter || hover is Assembler)) hover.Click();
+                    if (In.LeftDown) { if (hover is Splitter || hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); }
                     if (In.Down(K.Rotate)) hover.RotateInPlace();
                     if (In.RightHeld) Remove(tile);
                 }
@@ -79,6 +79,8 @@ namespace GrandEngine
             ShowGhost(origin, why == null);
 
             if (In.RightHeld) { Remove(tile); last = null; return; }
+            // v7.2: clicking a chest, drill, inserter or the engine opens its window, even in build mode
+            if (In.LeftDown && last == null && Hud.Openable(Grid.At(tile)) && !(drill && dep)) { Hud.OpenWindow(Grid.At(tile)); return; }
 
             if (In.LeftHeld)
             {

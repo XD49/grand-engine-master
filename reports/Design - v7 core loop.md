@@ -54,3 +54,20 @@ Any new content (a district, an ore, a tier) plugs into the same five steps.
 - Forge yield (0.5) versus smelters: does the engine stay worth using once smelters exist?
 - Power field radius per stage versus the positions of the big veins (32–42 m).
 - The gear-shift window was tightened (half-width 0.085 to 0.065), since v6.6 testers hit perfect 30 times out of 52 shifts.
+
+## v7.2 changes (director, after the v7.1 playtest)
+- **One side only:** the south side, for now. Each stage only adds field depth (8 m) and brings new veins in range. Stage quotas grow x4 (was x3).
+- **Ore hopper:** holds 24 ore per burn. Each engine-capacity node adds 12.
+- **Bar tray:** holds 40 bars. While it is full, the engine takes no more ore, by hand or by inserter.
+- **Forge yield:** 0.3 bars per ore at x1. Refining I, II and III raise it to 0.4, 0.5 and 0.6.
+- **No smelter building.** Hand smelting stays. Automation (assembler + gears) moved to column 1 and needs only drills; electronics moved to column 2.
+- **Research queue:** click nodes to start or queue them, chains included. Each starts when its parents are done and you carry its parts; parts are taken at the start.
+- **Building windows:** click a chest, the engine, a drill or an inserter.
+  - Chest: take and put items, an accept filter and a limit.
+  - Engine: take bars, load coal and ore, per-ore intake toggles and a coal limit for inserters.
+  - Drill: empty its buffer.
+  - Inserter: a filter (filter inserter), for starting a bus from a mixed chest.
+  - Taking and putting need you within 8 m.
+- **Throw away:** right-click a carried item in the inventory throws away 10.
+- **Burn cards:** at most 10 are shown; the rest are counted.
+- **Shift window:** half-width 0.065 to 0.05 (56 of 92 shifts were perfect in v7.1).

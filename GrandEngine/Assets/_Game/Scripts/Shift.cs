@@ -58,7 +58,7 @@ namespace GrandEngine
             new Reward { name = "2 charges", apply = () => GameState.Catalysts += 2 },
             new Reward { name = "20 belts", apply = () => GameState.Stock[(int)BKind.Belt] += 20 },
             new Reward { name = "A free drill", apply = () => GameState.Stock[(int)BKind.Drill] += 1 },
-            new Reward { name = "A free smelter", apply = () => GameState.Stock[(int)BKind.Smelter] += 1 },
+            new Reward { name = "4 inserters", apply = () => GameState.Stock[(int)BKind.Inserter] += 4 },
             new Reward { name = "Mend the engine +30%", apply = () => GameState.Integrity = Mathf.Min(Tune.IntegrityMax, GameState.Integrity + 30f) },
             new Reward { name = "Engine tolerance +1", apply = () => GameState.BonusTolerance += 1 },
             new Reward { name = "4 chests", apply = () => GameState.Stock[(int)BKind.Chest] += 4 },

@@ -300,8 +300,11 @@ namespace GrandEngine
         // The carried stack, fanned like a hand of cards. Click one to feed it (or tap its number).
         void Hand(Engineer en, float s, float W, float H)
         {
-            var cards = en.Cards();
-            int n = cards.Count;
+            var all = en.Cards();
+            // v7.2: show at most 10 cards (a big stack lagged the burn); the rest are counted.
+            const int MaxShown = 10;
+            var cards = all.Count > MaxShown ? all.GetRange(all.Count - MaxShown, MaxShown) : all;
+            int n = cards.Count, hidden = all.Count - n;
             float cwid = 92 * s, chei = 128 * s;
             float baseY = H - 150 * s - chei;
             var lab = new GUIStyle(center) { fontStyle = FontStyle.Bold };
@@ -339,7 +342,7 @@ namespace GrandEngine
                 en.FeedCard(cards[hover]);
                 Event.current.Use();
             }
-            GUI.Label(new Rect(0, baseY - 30 * s, W, 26 * s), can ? "Click a card to feed it (orange = from your racks)" : "Walk to the engine to feed your stack", lab);
+            GUI.Label(new Rect(0, baseY - 30 * s, W, 26 * s), (can ? "Click a card to feed it (orange = from your racks)" : "Walk to the engine to feed your stack") + (hidden > 0 ? $"   +{hidden} more" : ""), lab);
             var ready = ComboArm.NextReady();
             if (ready != null && can)
             {

@@ -167,7 +167,12 @@ namespace GrandEngine
         }
 
         public override bool CanRotate => false;
-        public override bool CanTake(OreType t, Vector2Int from) => items.Count < Cap;
+        // v7.2: a filter (none lit = anything) and a limit, set in the chest window
+        public readonly bool[] Filter = new bool[Ore.All.Length];
+        public int Limit = Cap;
+        public bool Filtered { get { foreach (var f in Filter) if (f) return true; return false; } }
+        public bool Accepts(OreType t) => items.Count < Limit && (!Filtered || Filter[(int)t]);
+        public override bool CanTake(OreType t, Vector2Int from) => Accepts(t);
         public override void Take(OreType t, Vector2Int from) { items.Add(t); Refresh(); }
         public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Refresh(); return t; }
         public int CountOf(OreType t) { int n = 0; foreach (var x in items) if (x == t) n++; return n; }
@@ -305,6 +310,19 @@ namespace GrandEngine
         public override bool CanRotate => true;
         public override bool OutputsTo(Vector2Int to) => to == Front;
 
+        // v7.2 filter inserter: lit kinds only (none lit = anything). A coloured tag shows the first one.
+        public readonly bool[] Filter = new bool[Ore.All.Length];
+        public bool Filtered { get { foreach (var f in Filter) if (f) return true; return false; } }
+        bool Pass(OreType x) => !Filtered || Filter[(int)x];
+        GameObject filterTag;
+        public void SetFilter(OreType x, bool on)
+        {
+            if (Filter[(int)x] == on) return;
+            Filter[(int)x] = on;
+            if (filterTag) Destroy(filterTag);
+            for (int i = 0; i < Filter.Length; i++) if (Filter[i]) { filterTag = Prim.Box("FilterTag", transform, new Vector3(0.36f, 0.1f, 0.36f), new Vector3(0, 0.25f, 0), Ore.Color((OreType)i), false); break; }
+        }
+
         public override void Tick(float dt)
         {
             var front = Grid.At(Front);
@@ -320,20 +338,23 @@ namespace GrandEngine
                     for (int i = 0; i < b.items.Count; i++)
                     {
                         var it = b.items[i];
-                        if (!front.CanTake(it.t, origin)) continue;
+                        if (!Pass(it.t) || !front.CanTake(it.t, origin)) continue;
                         hand = it.t; b.items.RemoveAt(i); Destroy(it.vis); break;
                     }
                 }
                 else if (back is Rack r && !r.wrecked)
                 {
-                    for (int i = 0; i < r.items.Count; i++) if (front.CanTake(r.items[i], origin)) { hand = r.TakeAt(i); break; }
+                    for (int i = 0; i < r.items.Count; i++) if (Pass(r.items[i]) && front.CanTake(r.items[i], origin)) { hand = r.TakeAt(i); break; }
                 }
-                else if (back is Drill d && !d.wrecked && d.buffer.Count > 0 && front.CanTake(d.buffer.Peek(), origin)) hand = d.buffer.Dequeue();
+                else if (back is Drill d && !d.wrecked && d.buffer.Count > 0 && Pass(d.buffer.Peek()) && front.CanTake(d.buffer.Peek(), origin)) hand = d.buffer.Dequeue();
                 else if (back is Chest ch && !ch.wrecked)
                 {
-                    for (int i = 0; i < ch.items.Count; i++) if (front.CanTake(ch.items[i], origin)) { hand = ch.TakeAt(i); break; }
+                    for (int i = 0; i < ch.items.Count; i++) if (Pass(ch.items[i]) && front.CanTake(ch.items[i], origin)) { hand = ch.TakeAt(i); break; }
                 }
-                else if (back is EngineCore ec && ec.output.Count > 0 && ec.OutputOpen(origin) && front.CanTake(ec.output[0], origin)) { hand = ec.output[0]; ec.output.RemoveAt(0); }
+                else if (back is EngineCore ec && ec.output.Count > 0 && ec.OutputOpen(origin))
+                {
+                    for (int i = 0; i < ec.output.Count; i++) if (Pass(ec.output[i]) && front.CanTake(ec.output[i], origin)) { hand = ec.output[i]; ec.output.RemoveAt(i); break; }
+                }
                 if (hand != null) { t = 0; handVis = ItemVis(hand.Value, boom); handVis.transform.localPosition = new Vector3(0, 0.12f, 0.6f); handVis.transform.localScale = Vector3.one * 0.25f; }
             }
             else
