@@ -69,7 +69,11 @@ namespace GrandEngine
         public const float StreakWindow = 60f, StreakStep = 0.1f, StreakCap = 2f;
 
         // v6.6 engine stages (no clock): ship this much in total to wake the next stage
-        public const float FirstQuota = 300f, QuotaGrowth = 3f; // v7.3: x3 (was x4), the quota now counts smelted bars
+        public const float FirstQuota = 2000f, QuotaGrowth = 3f; // v7.4: x10 score scale (a bar scores 10x its value); stage 1 = 200 old points
+        // v7.4 C: bars score ScoreScale x their value x their milestone multiplier.
+        public const int ScoreScale = 10;
+        // v7.4 B: smelt this many bars of one type in a run and that type's score doubles (each step).
+        public static readonly int[] MilestoneAt = { 50, 200, 500, 1500, 4000 }; // v7.3: x3 (was x4), the quota now counts smelted bars
         // v7.3 smelting: shipping queues a batch; bars come out one per BarTime / speed.
         public const float BarTime = 1.0f, CoolGrace = 10f, HotStep = 0.06f, MultSpeed = 0.15f;
         public const int HotMax = 5;
@@ -121,7 +125,7 @@ namespace GrandEngine
             for (int i = 0; i < Level.Length; i++) Level[i] = 0;
             for (int i = 0; i < Stock.Length; i++) { Stock[i] = 0; Bought[i] = 0; }
             Catalysts = 0; Embers = 0; Integrity = Tune.IntegrityMax; Streak = 0; LastShipTime = -999f;
-            BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0; ForgeYield = 0.3f; QueueCap = 2; SmeltSpeed = 1f; BarsMade = 0; Combo.ResetCodex();
+            BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0; ForgeYield = 0.3f; QueueCap = 2; SmeltSpeed = 1f; BarsMade = 0; Smelted[0] = Smelted[1] = Smelted[2] = 0; Combo.ResetCodex();
             delivered.Clear(); deliveredSum = 0; BestPerMinute = 0;
         }
 
@@ -133,6 +137,12 @@ namespace GrandEngine
         public static int QueueCap = 2;
         public static float SmeltSpeed = 1f;
         public static int BarsMade;
+        // v7.4: bars smelted this run per type (iron, copper, aurite) and the milestone multiplier they earned.
+        public static readonly int[] Smelted = new int[3];
+        public static int MilestoneLevel(int f) { int n = 0; foreach (var a in Tune.MilestoneAt) if (Smelted[f] >= a) n++; return n; }
+        public static int BarMult(int f) => 1 << MilestoneLevel(f);
+        public static int NextMilestone(int f) { foreach (var a in Tune.MilestoneAt) if (Smelted[f] < a) return a; return -1; }
+        public static long BarScore(OreType bar) => (long)Ore.Value(bar) * Tune.ScoreScale * BarMult((int)bar - 3);
         public static int Carry => 999999; // v7.1: no carry limit and no slowdown (playtest: a full stack ruined the run)
         public static float MineTime => Tune.MineTime * Mathf.Pow(0.8f, Level[(int)Upg.Pick]);
         public static int Tolerance => Level[(int)Upg.Tolerance] + BonusTolerance;

@@ -113,6 +113,44 @@ namespace GrandEngine
         }
 
         int prevFire;
+
+        // v7.4 B/C helpers
+        public static string BarName(OreType bar) => bar == OreType.IronBar ? "IRON BARS" : bar == OreType.CopperBar ? "COPPER BARS" : "AURITE";
+        public static string MilestoneText()
+        {
+            var sb = new System.Text.StringBuilder("Milestones ");
+            string[] n = { "Fe", "Cu", "Au" };
+            for (int f = 0; f < 3; f++)
+            {
+                int nx = GameState.NextMilestone(f);
+                sb.Append($"  {n[f]} x{GameState.BarMult(f)} " + (nx > 0 ? $"{GameState.Smelted[f]}/{nx}" : "max"));
+            }
+            return sb.ToString();
+        }
+        float shownShipped; int shownStage = -1;
+        struct Floater { public string t; public float age, dx; }
+        readonly System.Collections.Generic.List<Floater> floats = new System.Collections.Generic.List<Floater>();
+        long floatSum;
+        void AddFloat(long v)
+        {
+            // bars come fast: merge what lands within 0.3 s into one "+N"
+            if (floats.Count > 0 && floats[floats.Count - 1].age < 0.3f) { var f = floats[floats.Count - 1]; floatSum += v; f.t = $"+{floatSum:N0}"; floats[floats.Count - 1] = f; return; }
+            floatSum = v; floats.Add(new Floater { t = $"+{v:N0}", age = 0, dx = Random.Range(-14f, 14f) });
+            if (floats.Count > 12) floats.RemoveAt(0);
+        }
+        void DrawFloats(Vector2 at, float s)
+        {
+            var st = new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(22 * s) };
+            for (int i = floats.Count - 1; i >= 0; i--)
+            {
+                var f = floats[i];
+                if (Event.current.type == EventType.Repaint) { f.age += Time.unscaledDeltaTime; floats[i] = f; }
+                if (f.age > 1.2f) { floats.RemoveAt(i); continue; }
+                float k = f.age / 1.2f;
+                st.normal.textColor = new Color(1f, 0.85f, 0.35f, 1f - k * k);
+                GUI.Label(new Rect(at.x - 60 * s + f.dx * s, at.y + 14 * s + k * 30 * s, 120 * s, 28 * s), f.t, st);
+            }
+        }
         void ComboBurst()
         {
             int L = EngineCore.I.FireTier;

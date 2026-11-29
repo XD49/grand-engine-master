@@ -24,15 +24,16 @@ namespace GrandEngine
         public static int SocketCap = 2;
         // v6.5: research costs 10x, takes time (one at a time) and deeper columns need Ember shards.
         static readonly int[] ColEmbers = { 0, 0, 2, 4, 8, 15 };
-        static readonly float[] ColTime = { 20f, 30f, 60f, 120f, 180f, 300f };
+        static readonly float[] ColTime = { 15f, 25f, 45f, 90f, 150f, 240f }; // v7.4 A: faster
         public static long Cost(Node n) => 0; // v7: no money
         // v7: research is paid in parts, like Factorio's science packs (taken from what you carry)
         static readonly OreType[][] ColParts =
         {
             new[] { OreType.Gear, OreType.Gear, OreType.IronBar, OreType.IronBar, OreType.IronBar },
-            new[] { OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.CopperBar, OreType.CopperBar, OreType.CopperBar, OreType.CopperBar, OreType.IronBar, OreType.IronBar },
-            new[] { OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.IronBar, OreType.IronBar, OreType.IronBar, OreType.IronBar, OreType.IronBar, OreType.IronBar },
-            new[] { OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear },
+            // v7.4 A: columns 1-3 cost about half (the v7.2 bot waited 12 minutes for column 1)
+            new[] { OreType.Gear, OreType.Gear, OreType.CopperBar, OreType.CopperBar, OreType.IronBar, OreType.IronBar },
+            new[] { OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.IronBar, OreType.IronBar, OreType.IronBar, OreType.IronBar },
+            new[] { OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear },
             new[] { OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.AuriteCut, OreType.AuriteCut, OreType.AuriteCut, OreType.AuriteCut },
             new[] { OreType.Lens, OreType.Lens, OreType.Lens, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit },
         };
@@ -63,16 +64,18 @@ namespace GrandEngine
         public static Node Active; public static float ActiveT;
         public static float ActiveProgress => Active == null ? 0 : ActiveT / ResearchTime(Active);
         public static bool Affordable(Node n) => HasParts(n) && GameState.Embers >= EmberCost(n);
-        public static float BeltMult = 1f, InserterMult = 1f, ArmMult = 1f;
+        public static float BeltMult = 1f, InserterMult = 1f, ArmMult = 1f, DrillMult = 1f;
+        // v7.4: you start with crude belts, inserters and drills (half speed). Research makes them good.
+        public const float Crude = 0.5f;
 
         static void U(BKind k) => Unlocked[(int)k] = true;
 
         public static readonly Node[] Nodes =
         {
             // v6.6 column 0: you start with only your hands. These are the first things to research.
-            new Node { id = "belts", name = "Belts", desc = "Unlocks belts (craft 10 from 2 iron bar + 1 gear).", cost = 40, req = new string[0], col = 0, row = 0, apply = () => U(BKind.Belt) },
-            new Node { id = "inserters", name = "Inserters", desc = "Unlocks the inserter: it lifts from a belt, rack or drill into the next thing.", cost = 60, req = new string[0], col = 0, row = 1, apply = () => U(BKind.Inserter) },
-            new Node { id = "drills", name = "Drills", desc = "Unlocks the drill: it mines a small vein into its own buffer. An inserter (or your hand) takes it out.", cost = 80, req = new string[0], col = 0, row = 2, apply = () => U(BKind.Drill) },
+            new Node { id = "belts", name = "Better belts", desc = "Belts run at full speed (crude belts crawl at half).", cost = 40, req = new string[0], col = 0, row = 0, apply = () => BeltMult = Mathf.Max(BeltMult, 1f) },
+            new Node { id = "inserters", name = "Better inserters", desc = "Inserters swing at full speed (crude ones are half speed).", cost = 60, req = new string[0], col = 0, row = 1, apply = () => InserterMult = Mathf.Max(InserterMult, 1f) },
+            new Node { id = "drills", name = "Better drills", desc = "Drills mine at full speed (crude ones mine at half).", cost = 80, req = new string[0], col = 0, row = 2, apply = () => DrillMult = Mathf.Max(DrillMult, 1f) },
             new Node { id = "queue1", name = "Batch queue I", desc = "The engine queues 3 batches to smelt (was 2).", cost = 120, req = new string[0], col = 0, row = 3, apply = () => GameState.QueueCap = Mathf.Max(GameState.QueueCap, 3) },
             new Node { id = "smelt1", name = "Fast smelting I", desc = "The engine smelts bars 30% faster.", cost = 300, req = new[] { "queue1" }, col = 1, row = 3, apply = () => GameState.SmeltSpeed = Mathf.Max(GameState.SmeltSpeed, 1.3f) },
             new Node { id = "capacity1", name = "Engine capacity I", desc = "The chamber holds 6 more coal and the hopper 12 more ore.", cost = 150, req = new string[0], col = 0, row = 4, apply = () => GameState.Level[(int)Upg.Capacity]++ },
@@ -83,13 +86,13 @@ namespace GrandEngine
             new Node { id = "capacity2", name = "Engine capacity II", desc = "The chamber holds 6 more coal and the hopper 12 more ore.", cost = 450, req = new[] { "capacity1" }, col = 1, row = 4, apply = () => GameState.Level[(int)Upg.Capacity]++ },
             // column 2
             new Node { id = "electronics", name = "Electronics", desc = "Circuit recipe: 1 gear + 2 copper bar + 1 iron bar.", cost = 600, req = new[] { "automation" }, col = 2, row = 0, apply = () => RecipeOn[1] = true },
-            new Node { id = "fastbelts", name = "Fast belts", desc = "Belts and crossings run 30% faster.", cost = 900, req = new[] { "logistics" }, col = 2, row = 1, apply = () => BeltMult = 1.3f },
+            new Node { id = "fastbelts", name = "Fast belts", desc = "Belts and crossings run 30% faster.", cost = 900, req = new[] { "logistics" }, col = 2, row = 1, apply = () => BeltMult = Mathf.Max(BeltMult, 1.3f) },
             new Node { id = "deepdrill", name = "Deep drilling", desc = "Unlocks the big drill for big veins (3x speed).", cost = 1200, req = new[] { "drills" }, col = 2, row = 2, apply = () => U(BKind.BigDrill) },
             new Node { id = "sockets2", name = "Charge sockets II", desc = "Socket 4 charges in one burn (was 2).", cost = 800, req = new[] { "capacity2" }, col = 2, row = 3, apply = () => SocketCap = 4 },
             new Node { id = "tolerance1", name = "Engine tolerance I", desc = "The red zone moves up 12 heat, and the engine takes a bit more past the red before it can melt.", cost = 1000, req = new[] { "capacity2" }, col = 2, row = 4, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
             // column 3
             new Node { id = "refining2", name = "Refining II", desc = "0.5 bars per ore at x1.", cost = 1500, req = new[] { "refining1" }, col = 3, row = 2, apply = () => GameState.ForgeYield = Mathf.Max(GameState.ForgeYield, 0.5f) },
-            new Node { id = "fasthands", name = "Fast hands", desc = "Inserters and the combo arm work 40% faster.", cost = 1200, req = new[] { "automation" }, col = 3, row = 1, apply = () => { InserterMult = 1.4f; ArmMult = 1.4f; } },
+            new Node { id = "fasthands", name = "Fast hands", desc = "Inserters and the combo arm work 40% faster.", cost = 1200, req = new[] { "automation" }, col = 3, row = 1, apply = () => { InserterMult = Mathf.Max(InserterMult, 1.4f); ArmMult = 1.4f; } },
             new Node { id = "capacity3", name = "Engine capacity III", desc = "The chamber holds 6 more coal and the hopper 12 more ore.", cost = 2700, req = new[] { "capacity2" }, col = 3, row = 3, apply = () => GameState.Level[(int)Upg.Capacity]++ },
             new Node { id = "tolerance2", name = "Engine tolerance II", desc = "Red zone up 12 more, and a bit more room past the red.", cost = 3000, req = new[] { "tolerance1" }, col = 3, row = 4, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
             // column 4
@@ -175,7 +178,8 @@ namespace GrandEngine
             for (int i = 0; i < RecipeOn.Length; i++) RecipeOn[i] = false;
             // v6.6: nothing is unlocked. You start with your hands. v7.1: except the chest, you need somewhere to put things.
             Unlocked[(int)BKind.Chest] = true;
-            SocketCap = 2; BeltMult = InserterMult = ArmMult = 1f;
+            Unlocked[(int)BKind.Belt] = Unlocked[(int)BKind.Inserter] = Unlocked[(int)BKind.Drill] = true;
+            SocketCap = 2; ArmMult = 1f; BeltMult = InserterMult = DrillMult = Crude;
         }
     }
 
@@ -395,7 +399,7 @@ namespace GrandEngine
                 PathNow = System.IO.Path.Combine(dir, name);
                 w = new StreamWriter(PathNow, true, new UTF8Encoding(false)) { AutoFlush = true };
             }
-            Log("session_start", "version", Application.version, "build", "graybox-v7.3", "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
+            Log("session_start", "version", Application.version, "build", "graybox-v7.4", "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
             Application.quitting += () => { Log("session_end", "minutes", (UnityEngine.Time.realtimeSinceStartup - started) / 60f, "runs", GameState.Runs, "meltdowns", GameState.Meltdowns, "researched", Tech.Done.Count); w?.Close(); w = null; };
         }
 

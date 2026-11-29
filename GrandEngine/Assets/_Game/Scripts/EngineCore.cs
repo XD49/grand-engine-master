@@ -94,7 +94,7 @@ namespace GrandEngine
         readonly float[] forgeFrac = new float[3];
         public int ForgeIn { get { return forgeIn[0] + forgeIn[1] + forgeIn[2]; } }
         public int ForgePreview { get { int n = 0; for (int f = 0; f < 3; f++) n += Mathf.FloorToInt(forgeIn[f] * YieldNow + forgeFrac[f]); return n; } }
-        public int ForgeValue { get { int v = 0; for (int f = 0; f < 3; f++) v += Mathf.FloorToInt(forgeIn[f] * YieldNow + forgeFrac[f]) * Ore.Value((OreType)(f + 3)); return v; } }
+        public int ForgeValue { get { int v = 0; for (int f = 0; f < 3; f++) v += Mathf.FloorToInt(forgeIn[f] * YieldNow + forgeFrac[f]) * (int)GameState.BarScore((OreType)(f + 3)); return v; } }
 
         // v7.3 fire: perfect shifts in a row this burn. A clean shift holds it, a short or over-rev breaks it.
         public int PerfectStreak { get; private set; }
@@ -120,6 +120,25 @@ namespace GrandEngine
         public float YieldNow => Multiplier * ForgeYield * FireYieldNow * HotMult(HotNext);
         public float SpeedNow => (1f + Tune.MultSpeed * (Multiplier - 1f)) * FireSpeedNow * GameState.SmeltSpeed;
         public System.Action<long> OnBar;
+        public System.Action<OreType, int> OnMilestone;
+
+        // v7.4 C: each smelted bar pops out of the south face and tumbles to the ground (show the scale).
+        int flying;
+        void BarFly(OreType bar)
+        {
+            if (flying > 40) return;
+            var g = Prim.Shape(PrimitiveType.Cube, "BarFly", null, new Vector3(0.7f, 0.3f, 0.35f), new Vector3(Random.Range(-5f, 5f), 7f, -R + 0.5f), Ore.Color(bar), true);
+            var m = Prim.Emissive(Ore.Color(bar)); m.SetColor("_EmissionColor", Ore.Color(bar) * 1.6f);
+            g.GetComponent<Renderer>().sharedMaterial = m;
+            g.layer = Layers.Debris;
+            var rb = g.AddComponent<Rigidbody>();
+            rb.linearVelocity = new Vector3(Random.Range(-2f, 2f), Random.Range(5f, 8f), Random.Range(-6f, -3.5f));
+            rb.angularVelocity = Random.insideUnitSphere * 8f;
+            flying++;
+            g.AddComponent<FlyDone>().done = () => flying--;
+            Object.Destroy(g, 2.6f);
+        }
+        class FlyDone : MonoBehaviour { public System.Action done; void OnDestroy() { done?.Invoke(); } }
 
         void ProcessQueue(float dt)
         {
@@ -146,7 +165,13 @@ namespace GrandEngine
                 var bar = b.bars[b.made++];
                 output.Add(bar);
                 GameState.BarsMade++;
-                OnBar?.Invoke(Ore.Value(bar));
+                int fi = (int)bar - 3, before = GameState.MilestoneLevel(fi);
+                GameState.Smelted[fi]++;
+                long sc = GameState.BarScore(bar);
+                OnBar?.Invoke(sc);
+                BarFly(bar);
+                int after = GameState.MilestoneLevel(fi);
+                if (after > before) { Telemetry.Log("milestone", "bar", bar.ToString(), "smelted", GameState.Smelted[fi], "mult", GameState.BarMult(fi)); OnMilestone?.Invoke(bar, GameState.BarMult(fi)); }
             }
             if (b.made >= b.bars.Count)
             {
@@ -452,7 +477,7 @@ namespace GrandEngine
                 int n = Mathf.FloorToInt(y); forgeFrac[f] = y - n; forged += n;
                 for (int k = 0; k < n; k++) batch.bars.Add((OreType)(f + 3));
             }
-            int bv = 0; foreach (var bb in batch.bars) bv += Ore.Value(bb);
+            int bv = 0; foreach (var bb in batch.bars) bv += (int)GameState.BarScore(bb);
             if (forged > 0) { HotLevel = hotNext; queue.Add(batch); warm = false; dryT = 0; Telemetry.Log("batch_add", "bars", forged, "value", bv, "speed", batch.speed, "fire", tier, "hot", hotNext, "queue", queue.Count, "seconds", batch.Left); }
             report.forged = forged; report.fireTier = tier; report.bestPerfect = BestPerfect; report.hot = forged > 0 ? hotNext : 0; report.batchValue = bv; report.batchSecs = forged > 0 ? batch.Left : 0; report.oreIn = ForgeIn;
             Power.OnShip(Multiplier);

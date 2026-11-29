@@ -396,7 +396,7 @@ namespace GrandEngine
 
         public int TakeCharges() { int n = charges; charges = 0; if (orb) Destroy(orb); orb = null; return n; }
 
-        public float Mult => kind == BKind.BigDrill ? Tune.BigDrillMult : 1f;
+        public float Mult => (kind == BKind.BigDrill ? Tune.BigDrillMult : 1f) * Tech.DrillMult; // v7.4: crude drills mine at half speed until researched
         public float Interval => Tune.DrillInterval / (deposit.rate * Mult * deposit.OmenRate);
 
         public static Drill Place(Deposit d)

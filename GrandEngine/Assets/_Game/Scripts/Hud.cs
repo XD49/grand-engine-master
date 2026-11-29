@@ -27,7 +27,14 @@ namespace GrandEngine
         {
             System.Action<string, Color> f = (s, c) => { flash = s; flashColor = c; flashT = 2.6f; };
             EngineCore.I.Flash = f;
-            EngineCore.I.OnBar = p => Shift.I?.Shipped(p); // v7.3: the quota counts smelted bars (coal is fuel only)
+            EngineCore.I.OnBar = p => { Shift.I?.Shipped(p); AddFloat(p); }; // v7.3: the quota counts smelted bars (coal is fuel only)
+            EngineCore.I.OnMilestone = (bar, m) =>
+            {
+                int fi = (int)bar - 3; int nx = GameState.NextMilestone(fi);
+                pop = $"{BarName(bar)} x{m}!"; popSub = $"{GameState.Smelted[fi]} smelted this run: each now scores {GameState.BarScore(bar):N0}" + (nx > 0 ? $"   next x{m * 2} at {nx}" : "");
+                popColor = new Color(1f, 0.85f, 0.3f); popT = 2.2f;
+                flash = $"MILESTONE   {BarName(bar)} x{m}"; flashColor = new Color(1f, 0.85f, 0.3f); flashT = 2.6f;
+            };
             if (Shift.I) Shift.I.Flash = f;
             var cl = EngineCore.I.Combos;
             var prevC = cl.OnCombo; var prevB = cl.OnBreak;
@@ -92,8 +99,13 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 30 * s), $"ENGINE STAGE {sh.index + 1}", mid); y += 30 * s;
             GUI.Label(new Rect(x, y, w, 22 * s), $"Integrity {GameState.Integrity:0}%  (meltdowns crack it)", small); y += 22 * s;
             Bar(new Rect(x, y, w, 8 * s), integ, integ > 0.5f ? new Color(0.55f, 0.85f, 1f) : integ > 0.25f ? new Color(1f, 0.7f, 0.25f) : new Color(1f, 0.3f, 0.2f)); y += 12 * s;
-            GUI.Label(new Rect(x, y, w, 24 * s), $"Wake the next stage: ship {sh.quota:N0}   shipped {sh.shipped:N0}", small); y += 24 * s;
-            Bar(new Rect(x, y, w, 10 * s), sh.Progress, sh.Progress >= 1 ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.6f, 0.2f)); y += 14 * s;
+            // v7.4 C: the score rolls up instead of jumping
+            if (sh.shipped < shownShipped || sh.index != shownStage) { shownShipped = sh.shipped; shownStage = sh.index; }
+            shownShipped = Mathf.MoveTowards(shownShipped, sh.shipped, Mathf.Max(20f, (sh.shipped - shownShipped) * 4f) * Time.unscaledDeltaTime);
+            float shownK = sh.quota <= 0 ? 1 : Mathf.Clamp01(shownShipped / sh.quota);
+            GUI.Label(new Rect(x, y, w, 24 * s), $"Wake the next stage: smelt {sh.quota:N0}   score {shownShipped:N0}", small); y += 24 * s;
+            Bar(new Rect(x, y, w, 10 * s), shownK, sh.Progress >= 1 ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.6f, 0.2f));
+            DrawFloats(new Vector2(x + w * shownK, y), s); y += 14 * s;
             GUI.Label(new Rect(x, y, w, 46 * s), $"Omen: {Omens.Name}. {Omens.Text}", small); y += 42 * s;
             if (Tune.Combos)
             {
@@ -108,7 +120,7 @@ namespace GrandEngine
 
             // ---- Top right: the engine
             float bw = 400 * s;
-            var tr = Panel(new Rect(W - bw - 12 * s, 12 * s, bw, 236 * s));
+            var tr = Panel(new Rect(W - bw - 12 * s, 12 * s, bw, 262 * s));
             x = tr.x + 12 * s; y = tr.y + 8 * s; w = tr.width - 24 * s;
             GUI.Label(new Rect(x, y, w, 28 * s), $"ENGINE  coal {e.Count}/{GameState.Capacity}   ore {e.ForgeIn}/{GameState.Hopper}", mid); y += 30 * s;
             Bar(new Rect(x, y, w, 14 * s), e.Fill, e.Fill >= 1f ? new Color(1f, 0.35f, 0.2f) : new Color(0.25f, 0.8f, 0.85f)); y += 20 * s;
@@ -116,6 +128,7 @@ namespace GrandEngine
             if (e.Sockets > 0 || GameState.Catalysts > 0) { GUI.Label(new Rect(x, y, w, 24 * s), $"Charges socketed {e.Sockets}/{Tech.SocketCap}  x{e.CatalystMult:0.00}   blast {e.BlastRadius:0} m", small); y += 26 * s; }
             GUI.Label(new Rect(x, y, w, 22 * s), $"Ore hopper {e.ForgeIn}/{GameState.Hopper}   yield x{GameState.ForgeYield:0.0#}", small); y += 22 * s;
             GUI.Label(new Rect(x, y, w, 22 * s), $"Bar tray {e.output.Count}/{Tune.TrayCap}" + (e.TrayFull ? "  FULL: no ore goes in" : ""), small); y += 24 * s;
+            GUI.Label(new Rect(x, y, w, 24 * s), MilestoneText(), small); y += 26 * s;
             GUI.Label(new Rect(x, y, w, 50 * s), QueueText(e), small);
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table

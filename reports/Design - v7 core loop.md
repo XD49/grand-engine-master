@@ -79,3 +79,12 @@ Any new content (a district, an ore, a tier) plugs into the same five steps.
 - **Chain ignite.** You can ignite again while batches smelt; the queue holds 2 batches to start. Ignite while the queue is running, or within 10 s of it running dry, and the engine stays hot: each chained batch +6% bars (up to +30%). After 10 s with an empty queue the engine cools and the hot bonus resets. Nothing is ever lost.
 - **The quota counts smelted bars.** Each bar adds its value (iron 3, copper 5, aurite 15) as it comes out. Coal is fuel only. Quota growth eases from x4 to x3 per stage.
 - **Research.** "Stoking" is replaced by **Batch queue I** (queue 3) and **Fast smelting I** (smelting 30% faster). Capacity I-III still grow the hopper.
+
+## v7.4 changes (director: incremental feel, A + B + C)
+
+- **A. The next buy comes sooner.** Research columns 1-3 cost about half the parts, and research takes less time (15/25/45/90/150/240 s).
+- **B. Milestones.** Smelt 50 / 200 / 500 / 1,500 / 4,000 bars of one type in a run and that type's score doubles at each step (×2 … ×32). A big pop and flash, and a "Milestones" line in the ENGINE panel.
+- **C. Big, visible numbers.** A bar scores 10 × its value × its milestone multiplier. The first quota is 2,000 (×3 per stage). The score rolls up, "+N" floats off the stage bar, and every smelted bar flies out of the engine's south face.
+- Next: the Engine tree and enemy waves are explored in `Explore - engine tree and waves.md`.
+- **Crude start (director).** Belts, inserters and drills are available from minute one at half speed. The first three research nodes are now Better belts / inserters / drills (full speed). The hands-on opening is shorter; hand mining is still how every run starts.
+- **v7.4 bot run (40 min):** research flowed steadily (12 nodes by 25 min, no drought). The bot fed its early ore to research and burned coal-only, so its stage 1 score stayed at 0 until minute 17 (a bot priority problem, but a human could fall into it too). Once the factory ran, the milestones snowballed: stage 1 cleared at 30.5, stage 2 took 3.7 min, stage 3 took 3.3 min, and it reached stage 4 by 37.5 min. Watch whether ×2 milestones make the mid game too fast.
