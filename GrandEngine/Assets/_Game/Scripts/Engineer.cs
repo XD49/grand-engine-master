@@ -241,7 +241,7 @@ namespace GrandEngine
             else if (atEngine && eng.Count == 0 && eng.ForgeIn > 0 && eng.State == EngineState.Idle) Hint = "The engine needs coal to ignite: mine coal and load it";
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : "");
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? "Hold F: ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? $"Hold F: ignite within {eng.CoolIn:0}s to keep the engine hot" : "Hold F: ignite the engine";
-            else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
+            else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge) Hint = $"Hold E: collect charges ({forge.Catalysts})";
             else if (chargeDrill) Hint = "Hold E: take the charge this drill found";
             else if (jam) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";

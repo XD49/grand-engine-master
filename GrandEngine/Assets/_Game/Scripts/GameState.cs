@@ -78,8 +78,8 @@ namespace GrandEngine
         public const float BarTime = 1.0f, CoolGrace = 10f, HotStep = 0.06f, MultSpeed = 0.15f;
         public const int HotMax = 5;
         // v7.3 fire from perfect shifts in a row: 2 heating up, 4 on fire, 6 blazing. Bonus to the batch's bars and speed.
-        public static readonly float[] FireYield = { 1f, 1.15f, 1.35f, 1.6f }, FireSpeed = { 1f, 1.15f, 1.3f, 1.5f };
-        public static readonly int[] FireAt = { 0, 2, 4, 6 };
+        public static readonly float[] FireYield = { 1f, 1.15f, 1.35f, 1.6f, 1.9f }, FireSpeed = { 1f, 1.15f, 1.3f, 1.5f, 1.75f };
+        public static readonly int[] FireAt = { 0, 2, 4, 6, 8 }; // [4] = White heat (engine tree)
         // v7.2: the engine's ore hopper and bar tray. Research grows the hopper.
         public const int TrayCap = 40, HopperBase = 24, HopperPerLevel = 12;
 
@@ -124,7 +124,7 @@ namespace GrandEngine
             Credits = 0; Runs = Meltdowns = Redlines = 0;
             for (int i = 0; i < Level.Length; i++) Level[i] = 0;
             for (int i = 0; i < Stock.Length; i++) { Stock[i] = 0; Bought[i] = 0; }
-            Catalysts = 0; Embers = 0; Integrity = Tune.IntegrityMax; Streak = 0; LastShipTime = -999f;
+            Catalysts = 0; Embers = 0; Integrity = Tune.IntegrityMax; Streak = 0; EngineTree.Reset(); LastShipTime = -999f;
             BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0; ForgeYield = 0.3f; QueueCap = 2; SmeltSpeed = 1f; BarsMade = 0; Smelted[0] = Smelted[1] = Smelted[2] = 0; Combo.ResetCodex();
             delivered.Clear(); deliveredSum = 0; BestPerMinute = 0;
         }
@@ -142,7 +142,7 @@ namespace GrandEngine
         public static int MilestoneLevel(int f) { int n = 0; foreach (var a in Tune.MilestoneAt) if (Smelted[f] >= a) n++; return n; }
         public static int BarMult(int f) => 1 << MilestoneLevel(f);
         public static int NextMilestone(int f) { foreach (var a in Tune.MilestoneAt) if (Smelted[f] < a) return a; return -1; }
-        public static long BarScore(OreType bar) => (long)Ore.Value(bar) * Tune.ScoreScale * BarMult((int)bar - 3);
+        public static long BarScore(OreType bar) => (long)Mathf.Round((long)Ore.Value(bar) * Tune.ScoreScale * BarMult((int)bar - 3) * EngineTree.ScoreMult);
         public static int Carry => 999999; // v7.1: no carry limit and no slowdown (playtest: a full stack ruined the run)
         public static float MineTime => Tune.MineTime * Mathf.Pow(0.8f, Level[(int)Upg.Pick]);
         public static int Tolerance => Level[(int)Upg.Tolerance] + BonusTolerance;

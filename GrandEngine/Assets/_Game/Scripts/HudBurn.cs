@@ -105,7 +105,7 @@ namespace GrandEngine
             if (e.Smelting)
             {
                 var b = e.queue[0];
-                return $"Smelting {b.made}/{b.bars.Count} bars, {e.QueueLeft:0}s left   queue {e.queue.Count}/{GameState.QueueCap}" + (e.HotLevel > 0 ? $"   HOT x{e.HotMult(e.HotLevel):0.00}" : "")
+                return $"Smelting {b.made}/{b.bars.Count} bars, {e.QueueLeft:0}s left   queue {e.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}" + (e.HotLevel > 0 ? $"   HOT x{e.HotMult(e.HotLevel):0.00}" : "")
                     + (e.TrayFull ? "\nPAUSED: the bar tray is full, take bars out" : e.QueueFull ? "\nQueue full: wait for a batch, then ignite" : "\nIgnite again now: the next batch stays hot");
             }
             if (e.Running) return "Burning: shift in the window, HOLD F to ship.\nThe ore smelts into bars after you ship.";
@@ -247,7 +247,7 @@ namespace GrandEngine
             if (Tune.Combos) Box(new Rect(x + bw * 2, y, bw - 8 * s, 78 * s), "Fire streak", cl.Streak > 1 ? $"{cl.Streak} (+{(cl.Streak - 1) * 10}%)" : $"{cl.Streak}", stStyle, TierColor(L), ComboLine.TierName(L), TierColor(L));
             else
             {
-                int nextAt = L < 3 ? Tune.FireAt[L + 1] : 0;
+                int nextAt = L < (EngineTree.WhiteHeat ? 4 : 3) ? Tune.FireAt[L + 1] : 0;
                 Box(new Rect(x + bw * 2, y, bw - 8 * s, 78 * s), "Perfect streak", $"{e.PerfectStreak}", stStyle, L > 0 ? TierColor(L) : Color.white,
                     L > 0 ? ComboLine.TierName(L) + $" +{(Tune.FireYield[L] - 1) * 100:0}% bars" : $"{nextAt} in a row: fire", L > 0 ? TierColor(L) : (Color?)null);
             }

@@ -29,7 +29,7 @@ namespace GrandEngine
         public float CatalystMult => Tune.ChargeMult(Sockets);
         public float Projected => Fuel * FillBonus * Variety * Multiplier * CatalystMult * Omens.PayMult;
         public bool Running => State == EngineState.Burning || State == EngineState.Spooling;
-        public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * Omens.BlastMult;
+        public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * Omens.BlastMult * EngineTree.BlastMult;
         // v6.6: tells follow the true limit: 0.75 at the edge of the red, 1.0 at the limit. Honest, never faked.
         public float Tell => Running && InRed ? 0.75f + 0.25f * Closeness : 0.75f * Heat / Mathf.Max(1f, RedStart);
         public float StepPop { get; private set; }
@@ -46,7 +46,7 @@ namespace GrandEngine
         public float Limit => limit;
         public float Closeness => Mathf.Clamp01((Heat - RedStart) / Mathf.Max(1f, limit - RedStart));
         public float Depth => Mathf.Clamp01((Heat - RedStart) / Mathf.Max(1f, RedEnd - RedStart));
-        public float GraceNow => Tune.RedGrace + Tune.GracePerTolerance * GameState.Tolerance;
+        public float GraceNow => Tune.RedGrace + Tune.GracePerTolerance * GameState.Tolerance + EngineTree.GraceBonus;
         public float LimitSdNow => Tune.LimitSd + Tune.ChargeLimitSd * Sockets;
         public int EmbersIfShipped => Mathf.RoundToInt(redEmbers * (1f + Tune.EmberPerCharge * Sockets));
         // v6.6 gear shift
@@ -71,7 +71,7 @@ namespace GrandEngine
         int seen; float eatT;
 
         public readonly ComboLine Combos = new ComboLine();
-        EngineFire fire;
+        public EngineFire fire;
         [System.NonSerialized] public RunReport Last;
         public System.Action<string, Color> Flash;
         public System.Action<long> OnShip;
@@ -99,7 +99,7 @@ namespace GrandEngine
         // v7.3 fire: perfect shifts in a row this burn. A clean shift holds it, a short or over-rev breaks it.
         public int PerfectStreak { get; private set; }
         public int BestPerfect { get; private set; }
-        public int FireTier => Tune.Combos ? Combos.Tier : PerfectStreak >= Tune.FireAt[3] ? 3 : PerfectStreak >= Tune.FireAt[2] ? 2 : PerfectStreak >= Tune.FireAt[1] ? 1 : 0;
+        public int FireTier => Tune.Combos ? Combos.Tier : EngineTree.WhiteHeat && PerfectStreak >= Tune.FireAt[4] ? 4 : PerfectStreak >= Tune.FireAt[3] ? 3 : PerfectStreak >= Tune.FireAt[2] ? 2 : PerfectStreak >= Tune.FireAt[1] ? 1 : 0;
         public float FireYieldNow => Tune.FireYield[FireTier];
         public float FireSpeedNow => Tune.FireSpeed[FireTier];
 
@@ -111,14 +111,14 @@ namespace GrandEngine
         float dryT; bool warm;
         public bool Warm => queue.Count == 0 && warm;
         public float CoolIn => Mathf.Max(0, Tune.CoolGrace - dryT);
-        public bool QueueFull => queue.Count >= GameState.QueueCap;
+        public bool QueueFull => queue.Count >= GameState.QueueCap + EngineTree.QueueBonus;
         public bool Smelting => queue.Count > 0;
         public float QueueLeft { get { float s = 0; foreach (var b in queue) s += b.Left; return s; } }
         bool Chained => queue.Count > 0 || warm;
         public int HotNext => Chained ? Mathf.Min(Tune.HotMax, HotLevel + 1) : 0;
-        public float HotMult(int lvl) => 1f + Tune.HotStep * lvl;
+        public float HotMult(int lvl) => 1f + EngineTree.HotStep * lvl;
         public float YieldNow => Multiplier * ForgeYield * FireYieldNow * HotMult(HotNext);
-        public float SpeedNow => (1f + Tune.MultSpeed * (Multiplier - 1f)) * FireSpeedNow * GameState.SmeltSpeed;
+        public float SpeedNow => (1f + Tune.MultSpeed * (Multiplier - 1f)) * FireSpeedNow * GameState.SmeltSpeed * EngineTree.SmeltMult;
         public System.Action<long> OnBar;
         public System.Action<OreType, int> OnMilestone;
 
@@ -169,7 +169,7 @@ namespace GrandEngine
                 GameState.Smelted[fi]++;
                 long sc = GameState.BarScore(bar);
                 OnBar?.Invoke(sc);
-                BarFly(bar); Sfx.Bar();
+                BarFly(bar); Sfx.Bar(); EngineTree.AddXp(1);
                 int after = GameState.MilestoneLevel(fi);
                 if (after > before) { Telemetry.Log("milestone", "bar", bar.ToString(), "smelted", GameState.Smelted[fi], "mult", GameState.BarMult(fi)); OnMilestone?.Invoke(bar, GameState.BarMult(fi)); }
             }
@@ -394,7 +394,7 @@ namespace GrandEngine
             report.Note(Heat);
             Combos.ResetBurn();
             State = EngineState.Burning;
-            IsoCamera.Kick(0.4f); Sfx.Ignite();
+            IsoCamera.Kick(0.4f); Sfx.Ignite(); EngineTree.BurnStarted();
             burnStart = Time.time; beltItems = 0; handFed = 0;
             Telemetry.Log("ignite", "count", Count, "fuel", Fuel, "mix", Mix(contents), "charges", Sockets, "grace", grace, "limit", limit, "red_start", RedStart, "red_end", RedEnd, "capacity", GameState.Capacity, "embers", GameState.Embers);
         }
@@ -413,7 +413,7 @@ namespace GrandEngine
             if (!Revving) return;
             Revving = false;
             if (State != EngineState.Burning) return;
-            int r = Rev >= 1f || Rev > WinHi ? 3 : Rev < WinLo ? 0 : Mathf.Abs(Rev - WinCenter) <= WinHalf / 3f ? 2 : 1;
+            int r = Rev >= 1f || Rev > WinHi ? 3 : Rev < WinLo ? 0 : Mathf.Abs(Rev - WinCenter) <= WinHalf * EngineTree.PerfectFrac ? 2 : 1;
             Telemetry.Log("shift", "result", Tune.ShiftName[r], "rev", Rev, "win_lo", WinLo, "win_hi", WinHi, "heat", Heat, "in_red", InRed);
             Push(r);
         }
@@ -481,7 +481,7 @@ namespace GrandEngine
             if (forged > 0) { HotLevel = hotNext; queue.Add(batch); warm = false; dryT = 0; Telemetry.Log("batch_add", "bars", forged, "value", bv, "speed", batch.speed, "fire", tier, "hot", hotNext, "queue", queue.Count, "seconds", batch.Left); }
             report.forged = forged; report.fireTier = tier; report.bestPerfect = BestPerfect; report.hot = forged > 0 ? hotNext : 0; report.batchValue = bv; report.batchSecs = forged > 0 ? batch.Left : 0; report.oreIn = ForgeIn;
             Power.OnShip(Multiplier);
-            float mended = Mathf.Min(mendIn, Tune.IntegrityMax - GameState.Integrity);
+            float mended = Mathf.Min(mendIn, EngineTree.IntegrityCap - GameState.Integrity);
             GameState.Integrity += mended; report.mended = mended;
             GameState.Runs++;
             if (redline) GameState.Redlines++;
@@ -592,9 +592,10 @@ namespace GrandEngine
                     int sr = pendingShift; bool red = spoolFrom >= RedStart;
                     float step = Tune.ShiftStep[sr] * (red ? 2f : 1f);
                     Steps += step;
-                    if (red && (sr == 1 || sr == 2)) redEmbers += Tune.EmberPerRedShift + (sr == 2 ? Tune.EmberPerPerfect : 0);
+                    if (red && (sr == 1 || sr == 2)) redEmbers += Tune.EmberPerRedShift + (sr == 2 ? Tune.EmberPerPerfect + EngineTree.PerfectEmberBonus : 0);
                     shifts.Add(sr); LastShift = sr; ShiftPop = 1f;
                     if (sr == 2) { PerfectStreak++; BestPerfect = Mathf.Max(BestPerfect, PerfectStreak); }
+                    else if (sr == 0 && PerfectStreak > 0 && EngineTree.Forgive()) Flash?.Invoke("SECOND WIND   the streak holds", new Color(0.6f, 0.9f, 1f));
                     else if (sr != 1) PerfectStreak = 0;
                     var sc = sr == 2 ? new Color(0.5f, 1f, 0.6f) : sr == 1 ? new Color(0.85f, 0.95f, 1f) : sr == 0 ? new Color(0.8f, 0.8f, 0.8f) : new Color(1f, 0.3f, 0.2f);
                     Flash?.Invoke(Tune.ShiftName[sr] + (red ? "  RED x2 STEP" : "") + $"   x{1f + Tune.PushStep * Steps:0.##}", sc);

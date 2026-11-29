@@ -13,7 +13,7 @@ namespace GrandEngine
         public static bool InvOpen, TechOpen, MarkOpen;
         public static Assembler Book;
         public static bool Typing => MarkOpen;
-        public static bool WindowOpen => InvOpen || TechOpen || MarkOpen || Book != null || Open != null;
+        public static bool WindowOpen => InvOpen || TechOpen || TreeOpen || MarkOpen || Book != null || Open != null;
         public static void OpenBook(Assembler a) { Book = a; Open = null; InvOpen = TechOpen = false; Telemetry.Log("window", "name", "recipe_book"); }
 
         int craftTab;
@@ -49,8 +49,9 @@ namespace GrandEngine
             }
             if (In.Down(K.Mark)) { MarkOpen = true; markNote = ""; prevScale = Time.timeScale; Time.timeScale = 0; return; }
             bool wasOpen = InvOpen || TechOpen;
-            if (In.Down(K.Shop)) { InvOpen = !InvOpen; TechOpen = false; Book = null; Open = null; }
-            if (In.Down(K.Tech)) { TechOpen = !TechOpen; InvOpen = false; Book = null; Open = null; }
+            if (In.Down(K.Shop)) { InvOpen = !InvOpen; TechOpen = TreeOpen = false; Book = null; Open = null; }
+            if (In.Down(K.Tech)) { TechOpen = !TechOpen; InvOpen = TreeOpen = false; Book = null; Open = null; }
+            TreeKeys();
             if (In.Down(K.Esc)) { InvOpen = TechOpen = false; Book = null; Open = null; }
             if (Book != null && !Book) Book = null;
             if (Open != null && !Open) Open = null;
@@ -80,6 +81,7 @@ namespace GrandEngine
             tipNext = ""; hoverNext = -1;
             if (InvOpen) Inventory(s, W, H);
             if (TechOpen) TechTree(s, W, H);
+            if (TreeOpen) TreeWindow(s, W, H);
             if (Book != null && Book) RecipeBook(Book, s, W, H);
             if (Open != null) BuildingWindow(s, W, H);
             if (MarkOpen) Mark(s, W, H);

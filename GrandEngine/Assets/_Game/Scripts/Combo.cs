@@ -90,7 +90,7 @@ namespace GrandEngine
         public System.Func<float> BonusMult; // x2 in the red // heat added, softened inside the red band
 
         public int Tier => Streak >= 6 ? 3 : Streak >= 4 ? 2 : Streak >= 2 ? 1 : 0;
-        public static string TierName(int t) => t == 3 ? "BLAZING" : t == 2 ? "ON FIRE" : t == 1 ? "HEATING UP" : "";
+        public static string TierName(int t) => t >= 4 ? "WHITE HEAT" : t == 3 ? "BLAZING" : t == 2 ? "ON FIRE" : t == 1 ? "HEATING UP" : "";
         public float StreakBoost => 1f + Combo.StreakStep * Mathf.Max(0, Streak - 1);
         public bool ArmReady => arm.Count == 3 && Combo.Find(arm, 3, true, true) != null;
         public ComboDef ArmCombo => arm.Count == 3 ? Combo.Find(arm, 3, true, true) : null;

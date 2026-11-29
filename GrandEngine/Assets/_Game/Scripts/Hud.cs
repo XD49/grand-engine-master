@@ -36,6 +36,7 @@ namespace GrandEngine
                 flash = $"MILESTONE   {BarName(bar)} x{m}"; flashColor = new Color(1f, 0.85f, 0.3f); flashT = 2.6f;
             };
             if (Shift.I) Shift.I.Flash = f;
+            EngineTree.OnLevel = OnEngineLevel;
             var cl = EngineCore.I.Combos;
             var prevC = cl.OnCombo; var prevB = cl.OnBreak;
             cl.OnCombo = (d, m, bonus, disc) =>
@@ -95,9 +96,9 @@ namespace GrandEngine
             // ---- Top left: shift, quota, omen, streak, wallet
             var tl = Panel(new Rect(12 * s, 12 * s, 430 * s, 246 * s));
             float x = tl.x + 12 * s, y = tl.y + 8 * s, w = tl.width - 24 * s;
-            float integ = GameState.Integrity / Tune.IntegrityMax;
+            float integ = GameState.Integrity / EngineTree.IntegrityCap;
             GUI.Label(new Rect(x, y, w, 30 * s), $"ENGINE STAGE {sh.index + 1}", mid); y += 30 * s;
-            GUI.Label(new Rect(x, y, w, 22 * s), $"Integrity {GameState.Integrity:0}%  (meltdowns crack it)", small); y += 22 * s;
+            GUI.Label(new Rect(x, y, w, 22 * s), $"Integrity {GameState.Integrity:0}/{EngineTree.IntegrityCap:0}  (meltdowns crack it)", small); y += 22 * s;
             Bar(new Rect(x, y, w, 8 * s), integ, integ > 0.5f ? new Color(0.55f, 0.85f, 1f) : integ > 0.25f ? new Color(1f, 0.7f, 0.25f) : new Color(1f, 0.3f, 0.2f)); y += 12 * s;
             // v7.4 C: the score rolls up instead of jumping
             if (sh.shipped < shownShipped || sh.index != shownStage) { shownShipped = sh.shipped; shownStage = sh.index; }
@@ -130,6 +131,7 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 22 * s), $"Bar tray {e.output.Count}/{Tune.TrayCap}" + (e.TrayFull ? "  FULL: no ore goes in" : ""), small); y += 24 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), MilestoneText(), small); y += 26 * s;
             GUI.Label(new Rect(x, y, w, 50 * s), QueueText(e), small);
+            XpStrip(tr.x, tr.yMax + 6 * s, tr.width, s);
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
             if (e.Running) BurnUI(e, en, s, W, H);
@@ -211,7 +213,7 @@ namespace GrandEngine
                 var r = Panel(new Rect(W / 2 - 340 * s, H / 2 - 120 * s, 680 * s, 220 * s));
                 Fill(r, new Color(0.15f, 0.03f, 0.02f, 0.85f));
                 GUI.Label(new Rect(r.x, r.y + 14 * s, r.width, 50 * s), "THE ENGINE GOES DARK", big);
-                GUI.Label(new Rect(r.x + 20 * s, r.y + 74 * s, r.width - 40 * s, 60 * s), $"Its integrity broke at stage {sh.index + 1}.  Burns {GameState.Runs}, meltdowns {GameState.Meltdowns}, redlines {GameState.Redlines}, research {Tech.Done.Count}.", center);
+                GUI.Label(new Rect(r.x + 20 * s, r.y + 74 * s, r.width - 40 * s, 60 * s), $"Its integrity broke at stage {sh.index + 1}.  Burns {GameState.Runs}, meltdowns {GameState.Meltdowns}, redlines {GameState.Redlines}, research {Tech.Done.Count}.\nEngine level {EngineTree.Level}: it leaves {EngineTree.CoresThisRun} cores (you have {EngineTree.Cores}). Spend them on relics (G) once it wakes.", center);
                 if (GUI.Button(new Rect(r.x + r.width / 2 - 150 * s, r.y + 150 * s, 300 * s, 50 * s), "Wake it again (ENTER)")) Shift.Restart();
             }
         }
@@ -251,7 +253,7 @@ namespace GrandEngine
             {
                 if (Tune.Combos) GUI.Label(new Rect(x, y, 640 * s, 50 * s), $"Fuel {r.fuel:0} x variety {r.variety:0.0} x overdrive {r.mult:0.#}" + (r.catMult != 1f ? $" x charges {r.catMult:0.00}" : "") + (r.redline ? " x REDLINE 1.3" : "") + $" = {r.payout:N0}", small);
                 else GUI.Label(new Rect(x, y, 640 * s, 50 * s), r.forged > 0
-                    ? $"{r.oreIn} ore x overdrive {r.mult:0.##} x yield {GameState.ForgeYield:0.0#}" + (r.fireTier > 0 ? $" x {ComboLine.TierName(r.fireTier).ToLower()} {Tune.FireYield[r.fireTier]:0.##}" : "") + (r.hot > 0 ? $" x hot {1f + Tune.HotStep * r.hot:0.00}" : "") + $" = {r.forged} bars (+{r.batchValue:N0} to the stage), smelting in ~{r.batchSecs:0}s\nBest perfect streak {r.bestPerfect}"
+                    ? $"{r.oreIn} ore x overdrive {r.mult:0.##} x yield {GameState.ForgeYield:0.0#}" + (r.fireTier > 0 ? $" x {ComboLine.TierName(r.fireTier).ToLower()} {Tune.FireYield[r.fireTier]:0.##}" : "") + (r.hot > 0 ? $" x hot {1f + EngineTree.HotStep * r.hot:0.00}" : "") + $" = {r.forged} bars (+{r.batchValue:N0} to the stage), smelting in ~{r.batchSecs:0}s\nBest perfect streak {r.bestPerfect}"
                     : "No ore in the hopper: the coal burned for nothing. Load ore to smelt bars (bars fill the quota).", small);
                 y += 50 * s;
                 if (Tune.Combos) GUI.Label(new Rect(x, y - 24 * s, 640 * s, 26 * s), $"Combos {r.combos}, best fire streak {r.bestStreak}, combo bonus +{r.comboBonus:0} fuel (inside the fuel above)", small);
@@ -278,6 +280,7 @@ namespace GrandEngine
         static Color TierColor(int t, bool disc = false)
         {
             if (disc) return new Color(0.6f, 1f, 0.7f);
+            if (t >= 4) return new Color(0.95f, 0.97f, 1f);
             return t >= 3 ? new Color(0.45f, 0.75f, 1f) : t == 2 ? new Color(1f, 0.55f, 0.15f) : t == 1 ? new Color(1f, 0.72f, 0.3f) : new Color(1f, 0.9f, 0.6f);
         }
 

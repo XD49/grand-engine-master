@@ -59,7 +59,7 @@ namespace GrandEngine
             new Reward { name = "20 belts", apply = () => GameState.Stock[(int)BKind.Belt] += 20 },
             new Reward { name = "A free drill", apply = () => GameState.Stock[(int)BKind.Drill] += 1 },
             new Reward { name = "4 inserters", apply = () => GameState.Stock[(int)BKind.Inserter] += 4 },
-            new Reward { name = "Mend the engine +30%", apply = () => GameState.Integrity = Mathf.Min(Tune.IntegrityMax, GameState.Integrity + 30f) },
+            new Reward { name = "Mend the engine +30%", apply = () => GameState.Integrity = Mathf.Min(EngineTree.IntegrityCap, GameState.Integrity + 30f) },
             new Reward { name = "Engine tolerance +1", apply = () => GameState.BonusTolerance += 1 },
             new Reward { name = "4 chests", apply = () => GameState.Stock[(int)BKind.Chest] += 4 },
         };
@@ -135,6 +135,7 @@ namespace GrandEngine
         {
             if (over) return;
             over = true;
+            EngineTree.GiveCores();
             Telemetry.Log("engine_dark", "stage", index + 1, "runs", GameState.Runs, "meltdowns", GameState.Meltdowns, "researched", Tech.Done.Count);
             Time.timeScale = 0;
         }
@@ -142,6 +143,7 @@ namespace GrandEngine
         public static void Restart()
         {
             Telemetry.Log("restart");
+            EngineTree.GiveCores();
             Time.timeScale = 1;
             GameState.Reset();
             Omens.Clear();
