@@ -10,6 +10,17 @@ namespace GrandEngine
     {
         // Script hooks so tests can drive input without a keyboard.
         public static Vector2? FakeMove;
+        // v7.2 bot hooks: held keys, one-frame presses (seen next frame by every reader), a mouse on the ground.
+        public static readonly System.Collections.Generic.HashSet<K> FakeHeld = new System.Collections.Generic.HashSet<K>();
+        static readonly System.Collections.Generic.Dictionary<K, int> fakeDown = new System.Collections.Generic.Dictionary<K, int>();
+        public static Vector3? FakeMouseWorld;
+        public static bool FakeLeft;
+        static int fakeLeftFrame = -1;
+        public static void FakeTap(K k) => fakeDown[k] = Time.frameCount + 1;
+        public static void FakePress(K k) { FakeHeld.Add(k); fakeDown[k] = Time.frameCount + 1; }
+        public static void FakeRelease(K k) => FakeHeld.Remove(k);
+        public static void FakeClick() { FakeLeft = true; fakeLeftFrame = Time.frameCount + 1; }
+        public static void FakeClear() { FakeMove = null; FakeHeld.Clear(); fakeDown.Clear(); FakeMouseWorld = null; FakeLeft = false; }
 
         public static Vector2 Move()
         {
@@ -21,18 +32,19 @@ namespace GrandEngine
             return Vector2.ClampMagnitude(new Vector2(x, y), 1f);
         }
 
-        public static bool Held(K key) { var c = Ctl(key); return c != null && c.isPressed; }
-        public static bool Down(K key) { var c = Ctl(key); return c != null && c.wasPressedThisFrame; }
+        public static bool Held(K key) { if (FakeHeld.Contains(key)) return true; var c = Ctl(key); return c != null && c.isPressed; }
+        public static bool Down(K key) { if (fakeDown.TryGetValue(key, out var f) && f == Time.frameCount) return true; var c = Ctl(key); return c != null && c.wasPressedThisFrame; }
 
-        public static Vector2 Mouse => UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.position.ReadValue() : Vector2.zero;
-        public static bool LeftDown => UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame;
-        public static bool LeftHeld => UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.isPressed;
+        public static Vector2 Mouse => FakeMouseWorld.HasValue && Camera.main ? (Vector2)Camera.main.WorldToScreenPoint(FakeMouseWorld.Value) : UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.position.ReadValue() : Vector2.zero;
+        public static bool LeftDown => fakeLeftFrame == Time.frameCount || UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame;
+        public static bool LeftHeld => FakeLeft || UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.isPressed;
         public static bool RightHeld => UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.rightButton.isPressed;
 
         // Mouse ray onto the ground plane.
         public static bool MouseGround(out Vector3 p)
         {
             p = Vector3.zero;
+            if (FakeMouseWorld.HasValue) { p = FakeMouseWorld.Value; return true; }
             var cam = Camera.main;
             if (cam == null) return false;
             var ray = cam.ScreenPointToRay(Mouse);

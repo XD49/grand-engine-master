@@ -100,6 +100,7 @@ namespace GrandEngine
         // Returns the heat this item adds (combo heat included) and any bonus fuel.
         public void Feed(OreType t, bool checkNow, ref float fuel, ref float heat)
         {
+            if (!Tune.Combos) return; // v7.3: combos off, feeding is plain fuel
             if (Ore.Part(t)) return; // parts are bulk fuel until fabrication combos (v8)
             line.Add(t);
             if (!checkNow) return;

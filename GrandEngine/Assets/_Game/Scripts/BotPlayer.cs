@@ -1,0 +1,485 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // v7.2 Editor-only playtest bot. It plays through the real input paths: it walks with WASD (In.FakeMove),
+    // holds E to mine, holds F to ignite and ship, holds and releases SPACE to shift (with human-sized timing error),
+    // and clicks the world to place buildings through the Builder. Menu clicks (craft, research, building windows,
+    // reward picks) call the same functions the buttons call. It logs milestones so the run can be read afterwards.
+    public class BotPlayer : MonoBehaviour
+    {
+        public static BotPlayer I;
+        public static readonly StringBuilder Log = new StringBuilder();
+        public float speed = 4f, minutes = 40f;
+        public float shiftSd = 0.035f;      // how far a human release lands from the window centre (rev units)
+        public string Status = "";
+        public bool Finished;
+        float t0, nextSnap, modalT;
+        int lastDone, lastStage;
+        public int burns, ships, flameouts, meltdowns, forgedTotal, teleports, placeFails;
+        public readonly int[] shiftCounts = new int[4];
+        readonly List<Chest> craftChests = new List<Chest>();
+        readonly List<string> built = new List<string>();
+        int[] want = new int[Ore.All.Length];
+
+        static readonly string[] Wishlist = { "drills", "inserters", "belts", "automation", "capacity1", "refining1", "logistics", "capacity2", "electronics", "deepdrill", "refining2", "fastbelts", "sockets2", "tolerance1", "fasthands", "capacity3", "tolerance2", "refining3", "optics" };
+
+        public static BotPlayer Run(float speed, float minutes)
+        {
+            if (I) Destroy(I.gameObject);
+            Log.Clear();
+            var go = new GameObject("BotPlayer");
+            var b = go.AddComponent<BotPlayer>();
+            b.speed = speed; b.minutes = minutes;
+            I = b;
+            return b;
+        }
+
+        Engineer En => Engineer.I;
+        EngineCore E => EngineCore.I;
+        Vector3 P => En.transform.position;
+        float GT => Time.time - t0;
+        void Note(string s) { Log.Append($"[{GT / 60f:00.0}m] {s}\n"); Telemetry.Log("bot", "note", s); }
+
+        void Start()
+        {
+            Application.runInBackground = true;
+            t0 = Time.time; nextSnap = 0;
+            Note($"bot start: speed x{speed}, {minutes} game minutes, shift error sd {shiftSd}");
+            foreach (var id in Wishlist) { var n = Tech.Find(id); if (n != null) Tech.Click(n); }
+            Note("queued research: " + string.Join(", ", Tech.Queue.ConvertAll(n => n.id)));
+            StartCoroutine(Brain());
+        }
+
+        void OnDestroy() { In.FakeClear(); if (Time.timeScale > 1f) Time.timeScale = 1f; }
+
+        void Update()
+        {
+            if (Finished) return;
+            var sh = Shift.I;
+            if (sh && sh.Modal)
+            {
+                modalT += Time.unscaledDeltaTime;
+                if (modalT < 0.8f) return;
+                modalT = 0;
+                if (sh.over) { Note("ENGINE DARK: the run is over"); Finish(); return; }
+                if (sh.picks != null) { int k = Random.Range(0, sh.picks.Count); Note($"stage {sh.index + 1} done; reward picked: {sh.picks[k].name}"); sh.Pick(k); }
+                else if (sh.pendingOffer != null) { bool yes = Random.value < 0.5f; Note($"omen offer {sh.pendingOffer.name}: {(yes ? "accepted" : "refused")}"); sh.AnswerOffer(yes); }
+                return;
+            }
+            Time.timeScale = E && E.Running ? 1f : speed;
+            if (Tech.Done.Count != lastDone)
+            {
+                foreach (var id in Tech.Done) if (!doneSeen.Contains(id)) { doneSeen.Add(id); Note($"RESEARCHED {id}"); }
+                lastDone = Tech.Done.Count;
+            }
+            if (sh && sh.index != lastStage) { lastStage = sh.index; Note($"STAGE {sh.index + 1} begins, quota {sh.quota}"); }
+            if (GT >= nextSnap) { nextSnap += 120f; Snapshot(); }
+            if (GT >= minutes * 60f) Finish();
+        }
+        readonly HashSet<string> doneSeen = new HashSet<string>();
+
+        void Snapshot()
+        {
+            var sh = Shift.I;
+            var c = new int[Ore.All.Length]; foreach (var t in En.carry) c[(int)t]++;
+            var sb = new StringBuilder(); for (int i = 0; i < c.Length; i++) if (c[i] > 0) sb.Append($"{(OreType)i}={c[i]} ");
+            int chestN = 0; foreach (var ch in Chest.All) chestN += ch.items.Count;
+            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}");
+        }
+
+        void Finish()
+        {
+            if (Finished) return;
+            Finished = true;
+            StopAllCoroutines(); In.FakeClear(); Time.timeScale = 1f;
+            var sh = Shift.I;
+            Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}");
+            try
+            {
+                var dir = System.IO.Path.Combine(System.IO.Directory.GetParent(Application.dataPath).FullName, "PlaytestLogs");
+                System.IO.Directory.CreateDirectory(dir);
+                System.IO.File.WriteAllText(System.IO.Path.Combine(dir, $"bot_{System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture)}.txt"), Log.ToString());
+            }
+            catch { }
+        }
+
+        // ---------------- the plan ----------------
+        IEnumerator Brain()
+        {
+            yield return null;
+            while (true)
+            {
+                if (En.Dead) { Status = "dead, waiting"; In.FakeMove = Vector2.zero; yield return null; continue; }
+                Want();
+                // 1. burn when the engine is ready
+                if (E.State == EngineState.Idle && ReadyToBurn()) { yield return Burn(); continue; }
+                // 2. take bars out of the tray if nothing does it for us
+                if (E.State == EngineState.Idle && E.output.Count >= 10 && !outputLine) { yield return TakeBars(); continue; }
+                // 3. craft research parts and buildings we can make right now
+                if (CraftSomething()) { yield return WaitCraft(); continue; }
+                // 4. place what we have in stock
+                var build = NextBuild();
+                if (build != null) { yield return build; continue; }
+                // 5. gather what is missing
+                yield return Gather();
+            }
+        }
+
+        bool coalLine, oreLine, outputLine;
+        bool ReadyToBurn()
+        {
+            int needCoal = Mathf.Max(6, Mathf.RoundToInt(GameState.Capacity * 0.75f));
+            if (E.Count + En.CountOf(OreType.Coal) < needCoal) return false;
+            int ore = E.ForgeIn + Surplus(OreType.Iron) + Surplus(OreType.Copper);
+            return ore >= GameState.Hopper / 2 || E.Count >= GameState.Capacity || coalLine;
+        }
+
+        // What we want to carry for the next research and the next building (raw ore equivalents in want[]).
+        Tech.Node NextResearch()
+        {
+            foreach (var n in Tech.Queue) { bool ready = true; foreach (var r in n.req) if (!Tech.Done.Contains(r)) ready = false; if (ready && GameState.Embers >= Tech.EmberCost(n)) return n; }
+            return null;
+        }
+        void Want()
+        {
+            want = new int[Ore.All.Length];
+            var items = new Dictionary<OreType, int>();
+            var n = NextResearch();
+            if (n != null && Tech.Active == null || (n != null && Tech.Active != null && Tech.ActiveProgress > 0.5f)) foreach (var t in Tech.PartsCost(n)) items[t] = (items.TryGetValue(t, out var k) ? k : 0) + 1;
+            var bk = NeededKind();
+            if (bk.HasValue) foreach (var t in Craft.For(bk.Value).ins) items[t] = (items.TryGetValue(t, out var k) ? k : 0) + 1;
+            foreach (var kv in items) AddRaw(kv.Key, Mathf.Max(0, kv.Value - En.CountOf(kv.Key)));
+        }
+        void AddRaw(OreType t, int n)
+        {
+            if (n <= 0) return;
+            if (Ore.Raw(t) || t == OreType.Coal) { want[(int)t] += n; return; }
+            var r = Craft.ForItem(t); if (r == null) return;
+            foreach (var i in r.ins) AddRaw(i, n);
+        }
+        int Surplus(OreType t) => Mathf.Max(0, En.CountOf(t) - want[(int)t]);
+
+        // ---------------- building plan ----------------
+        class Plan { public string name; public BKind[] kinds; public System.Func<bool> ok; public System.Func<IEnumerator> act; }
+        List<Plan> plans;
+        int planIdx;
+        List<Plan> Plans()
+        {
+            if (plans != null) return plans;
+            plans = new List<Plan>();
+            var coal = VeinFor(OreType.Coal, true);
+            if (coal != null) plans.Add(new Plan { name = "coal line to the engine", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Inserter, BKind.Belt }, ok = () => Tech.Unlocked[(int)BKind.Belt] && Tech.Unlocked[(int)BKind.Drill] && Tech.Unlocked[(int)BKind.Inserter], act = () => Line(coal, () => coalLine = true) });
+            var cu = VeinFor(OreType.Copper, false);
+            if (cu != null) plans.Add(new Plan { name = "copper drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Drill] && Tech.Unlocked[(int)BKind.Inserter], act = () => ChestDrill(cu) });
+            var fe = VeinFor(OreType.Iron, false);
+            if (fe != null) plans.Add(new Plan { name = "iron drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Drill] && Tech.Unlocked[(int)BKind.Inserter], act = () => ChestDrill(fe) });
+            plans.Add(new Plan { name = "output inserter + chest for bars", kinds = new[] { BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Inserter], act = () => OutputLine() });
+            var fe2 = VeinFor(OreType.Iron, true, fe);
+            if (fe2 != null) plans.Add(new Plan { name = "iron line to the engine", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Inserter, BKind.Belt }, ok = () => Tech.Unlocked[(int)BKind.Belt] && Tech.Unlocked[(int)BKind.Drill], act = () => Line(fe2, () => oreLine = true) });
+            var cu2 = VeinFor(OreType.Copper, false, cu);
+            if (cu2 != null) plans.Add(new Plan { name = "second copper drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => true, act = () => ChestDrill(cu2) });
+            var coal2 = VeinFor(OreType.Coal, false, coal);
+            if (coal2 != null) plans.Add(new Plan { name = "second coal drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => true, act = () => ChestDrill(coal2) });
+            Note("build plan: " + string.Join(" > ", plans.ConvertAll(p => p.name)));
+            return plans;
+        }
+
+        // A small vein whose straight column to the engine is free (line = true), or any small vein in the power field.
+        Deposit VeinFor(OreType t, bool line, Deposit not = null)
+        {
+            Deposit best = null; float bd = float.MaxValue;
+            foreach (var d in Deposit.All)
+            {
+                if (d.type != t || d.Big || d == not || d.drill != null || !Power.Covers(d.Centre)) continue;
+                if (line && LineTiles(d) == null) continue;
+                if (!line && ChestTiles(d) == null) continue;
+                float dist = (d.Centre - Engineer.PodPos).sqrMagnitude;
+                if (dist < bd) { bd = dist; best = d; }
+            }
+            return best;
+        }
+        List<Vector2Int> LineTiles(Deposit d)
+        {
+            int x = d.origin.x, top = d.origin.y + d.size - 1;
+            if (Mathf.Abs(x) > EngineCore.R || top > -19) return null;
+            var l = new List<Vector2Int>();
+            for (int y = top + 1; y <= -16; y++) { var t = new Vector2Int(x, y); if (!Grid.Free(t)) return null; l.Add(t); }
+            return l;
+        }
+        Vector2Int[] ChestTiles(Deposit d)
+        {
+            // try north, then the other sides: inserter tile, chest tile, inserter facing
+            int x = d.origin.x, y = d.origin.y, s = d.size;
+            var opts = new[] { (new Vector2Int(x, y + s), new Vector2Int(x, y + s + 1), 0), (new Vector2Int(x, y - 1), new Vector2Int(x, y - 2), 2), (new Vector2Int(x - 1, y), new Vector2Int(x - 2, y), 3), (new Vector2Int(x + s, y), new Vector2Int(x + s + 1, y), 1) };
+            foreach (var (a, b, dir) in opts) if (Grid.Free(a) && Grid.Free(b) && b.y < -16) return new[] { a, b, new Vector2Int(dir, 0) };
+            return null;
+        }
+
+        BKind? NeededKind()
+        {
+            var ps = Plans();
+            if (planIdx >= ps.Count) return null;
+            var p = ps[planIdx];
+            if (!p.ok()) return null;
+            var need = new Dictionary<BKind, int>();
+            foreach (var k in p.kinds) need[k] = (need.TryGetValue(k, out var v) ? v : 0) + (k == BKind.Belt ? 4 : 1);
+            foreach (var kv in need)
+            {
+                int have = GameState.Stock[(int)kv.Key] + CountQueued(kv.Key) * (kv.Key == BKind.Belt ? 10 : 1);
+                if (have < kv.Value) return kv.Key;
+            }
+            return null;
+        }
+        int CountQueued(BKind k) { int n = 0; foreach (var j in Craft.Queue) if (!j.inner && j.r.building && j.r.kind == k) n++; return n; }
+
+        IEnumerator NextBuild()
+        {
+            var ps = Plans();
+            if (planIdx >= ps.Count) return null;
+            var p = ps[planIdx];
+            if (!p.ok() || NeededKind() != null) return null;
+            foreach (var k in p.kinds) if (GameState.Stock[(int)k] <= 0) return null;
+            planIdx++;
+            Status = "building: " + p.name;
+            return Wrap(p);
+        }
+        IEnumerator Wrap(Plan p) { int before = placeFails; yield return p.act(); built.Add(p.name + (placeFails > before ? " (some failed)" : "")); Note($"BUILT {p.name}" + (placeFails > before ? $" with {placeFails - before} failed placements" : "")); }
+
+        IEnumerator Line(Deposit d, System.Action done)
+        {
+            var tiles = LineTiles(d);
+            if (tiles == null) { Note("line path blocked: " + d.type); yield break; }
+            yield return Place(BKind.Drill, d.origin, 0);
+            yield return Place(BKind.Inserter, tiles[0], 0);
+            for (int i = 1; i < tiles.Count - 1; i++)
+            {
+                if (GameState.Stock[(int)BKind.Belt] <= 0) { Craft.Add(BKind.Belt); yield return WaitCraft(); }
+                yield return Place(BKind.Belt, tiles[i], 0);
+            }
+            yield return Place(BKind.Inserter, tiles[tiles.Count - 1], 0);
+            done();
+        }
+        IEnumerator ChestDrill(Deposit d)
+        {
+            var t = ChestTiles(d);
+            if (t == null) { Note("no room for a chest drill: " + d.type); yield break; }
+            yield return Place(BKind.Drill, d.origin, 0);
+            yield return Place(BKind.Inserter, t[0], t[2].x);
+            yield return Place(BKind.Chest, t[1], 0);
+            if (Grid.At(t[1]) is Chest c) craftChests.Add(c);
+        }
+        IEnumerator OutputLine()
+        {
+            for (int x = 4; x <= 12; x++)
+            {
+                var a = new Vector2Int(x, -16); var b = new Vector2Int(x, -17);
+                if (!Grid.Free(a) || !Grid.Free(b)) continue;
+                yield return Place(BKind.Inserter, a, 2);
+                yield return Place(BKind.Chest, b, 0);
+                if (Grid.At(b) is Chest c) { outChest = c; outputLine = true; }
+                yield break;
+            }
+        }
+        Chest outChest;
+
+        IEnumerator Place(BKind k, Vector2Int tile, int dir)
+        {
+            if (GameState.Stock[(int)k] <= 0) { Note($"no {k} in stock to place"); placeFails++; yield break; }
+            yield return WalkTo(Grid.ToWorld(tile), 5f);
+            var b = Builder.I;
+            b.sel = k; b.dir = dir; b.on = true;
+            In.FakeMouseWorld = Grid.ToWorld(tile);
+            yield return null;
+            In.FakeClick();
+            yield return null; yield return null;
+            In.FakeLeft = false;
+            yield return null;
+            b.on = false; In.FakeMouseWorld = null;
+            var at = Grid.At(tile);
+            if (at == null || at.kind != k) { placeFails++; Note($"place {k} at {tile} failed: {b.Status}"); }
+        }
+
+        // ---------------- crafting ----------------
+        bool CraftSomething()
+        {
+            if (Craft.Queue.Count > 0) return false;
+            var n = NextResearch();
+            if (n != null && (Tech.Active == null || Tech.ActiveProgress > 0.5f))
+            {
+                var need = new Dictionary<OreType, int>();
+                foreach (var t in Tech.PartsCost(n)) need[t] = (need.TryGetValue(t, out var v) ? v : 0) + 1;
+                foreach (var kv in need)
+                {
+                    if (En.CountOf(kv.Key) >= kv.Value) continue;
+                    var r = Craft.ForItem(kv.Key);
+                    if (r != null && Craft.CanMake(r)) { Craft.Add(r); Status = "crafting " + r.name + " for research"; return true; }
+                }
+            }
+            var k = NeededKind();
+            if (k.HasValue && Craft.CanMake(Craft.For(k.Value))) { Craft.Add(k.Value); Status = "crafting " + k.Value; return true; }
+            return false;
+        }
+        IEnumerator WaitCraft() { float t = 0; while (Craft.Queue.Count > 0 && t < 60f) { t += Time.deltaTime; yield return null; } }
+
+        // ---------------- gathering ----------------
+        IEnumerator Gather()
+        {
+            // engine coal, when no line brings it
+            int coalGoal = coalLine ? 0 : GameState.Capacity - E.Count - En.CountOf(OreType.Coal);
+            // chests first: they hold ore the drills mined
+            foreach (var c in craftChests)
+                if (c && c.items.Count >= 8) { Status = "emptying a drill chest"; yield return TakeAll(c); yield return LoadEngineIfNear(); yield break; }
+            if (outChest && outChest.items.Count >= 10) { Status = "taking bars from the output chest"; yield return TakeAll(outChest); yield break; }
+            OreType pick; int n;
+            if (coalGoal > 0) { pick = OreType.Coal; n = Mathf.Min(coalGoal, 12); }
+            else
+            {
+                int fe = want[(int)OreType.Iron] - En.CountOf(OreType.Iron), cu = want[(int)OreType.Copper] - En.CountOf(OreType.Copper);
+                if (fe > 0 || cu > 0) { pick = fe >= cu ? OreType.Iron : OreType.Copper; n = Mathf.Clamp(Mathf.Max(fe, cu), 4, 12); }
+                else
+                {
+                    // nothing needed: fill the hopper, or load what we carry
+                    if (E.State == EngineState.Idle && (En.CountOf(OreType.Coal) > 0 || Surplus(OreType.Iron) + Surplus(OreType.Copper) > 0) && E.ForgeIn < GameState.Hopper) { yield return LoadEngine(); yield break; }
+                    if (E.ForgeIn + Surplus(OreType.Iron) + Surplus(OreType.Copper) < GameState.Hopper && !oreLine) { pick = (Time.frameCount / 7) % 2 == 0 ? OreType.Iron : OreType.Copper; n = 8; }
+                    else { pick = OreType.Coal; n = 6; }
+                }
+            }
+            Status = $"mining {n} {pick}";
+            yield return Mine(pick, n);
+        }
+
+        IEnumerator Mine(OreType t, int n)
+        {
+            Deposit dep = null; float bd = float.MaxValue;
+            foreach (var d in Deposit.All) { if (d.type != t || d.drill != null) continue; float v = (d.Centre - P).sqrMagnitude; if (v < bd) { bd = v; dep = d; } }
+            if (dep == null) { Status = $"no free {t} vein: waiting on drills"; float w = 0; while (w < 8f) { w += Time.deltaTime; yield return null; } yield break; }
+            yield return WalkTo(dep.Centre, 1.2f + (dep.size - 2) * 0.5f);
+            int start = En.CountOf(t); float tm = 0;
+            In.FakePress(K.Interact);
+            while (En.CountOf(t) < start + n && tm < n * GameState.MineTime * 2f + 4f) { tm += Time.deltaTime; yield return null; }
+            In.FakeRelease(K.Interact);
+        }
+
+        IEnumerator TakeAll(Chest c)
+        {
+            yield return WalkTo(c.Centre, 3f);
+            for (int k = c.items.Count - 1; k >= 0; k--) En.Add(c.TakeAt(k));
+            Telemetry.Log("chest_take", "item", "all", "n", En.carry.Count);
+        }
+
+        IEnumerator TakeBars()
+        {
+            Status = "taking bars from the engine tray";
+            yield return WalkTo(EngineSpot(), 0.4f);
+            In.FakePress(K.Interact);
+            float tm = 0; while (E.output.Count > 0 && tm < 20f && !E.Running) { tm += Time.deltaTime; yield return null; }
+            In.FakeRelease(K.Interact);
+        }
+
+        Vector3 EngineSpot() => new Vector3(1.5f, 0, -16.2f); // reach ends at |z| 17.1
+
+        IEnumerator LoadEngineIfNear() { if (Mathf.Abs(P.z) < 22f && E.State == EngineState.Idle) yield return LoadEngine(); }
+        IEnumerator LoadEngine()
+        {
+            Status = "loading the engine (window put)";
+            yield return WalkTo(EngineSpot(), 0.4f);
+            Want();
+            int put = 0;
+            for (int j = En.carry.Count - 1; j >= 0; j--)
+            {
+                var t = En.carry[j];
+                bool ok = t == OreType.Coal || ((t == OreType.Iron || t == OreType.Copper || t == OreType.Aurite) && Surplus(t) > 0);
+                if (ok && E.HandFeed(t)) { En.RemoveAt(j); put++; }
+            }
+            if (put > 0) Telemetry.Log("window_put", "item", "bot", "n", put, "into", "Engine");
+        }
+
+        // ---------------- the burn ----------------
+        float Gauss() { float u1 = 1f - Random.value, u2 = Random.value; return Mathf.Sqrt(-2f * Mathf.Log(u1)) * Mathf.Sin(2f * Mathf.PI * u2); }
+
+        IEnumerator Burn()
+        {
+            yield return LoadEngine();
+            if (!E.CanIgnite) yield break;
+            Status = "burning";
+            int melts = GameState.Meltdowns, outBefore = E.output.Count + (outChest ? outChest.items.Count : 0);
+            In.FakePress(K.Ignite);
+            float tm = 0; while (!E.Running && tm < 3f) { tm += Time.deltaTime; yield return null; }
+            In.FakeRelease(K.Ignite);
+            if (!E.Running) { Note("ignite failed"); yield break; }
+            burns++;
+            float stopTell = Random.Range(0.8f, 0.93f); int maxPush = Random.Range(3, 7);
+            float target = 0, next = Time.time + Random.Range(0.6f, 1.4f);
+            bool shipping = false;
+            while (E.Running)
+            {
+                if (E.Revving)
+                {
+                    if (E.Rev >= target) { In.FakeRelease(K.Overdrive); next = Time.time + Random.Range(0.5f, 1.6f); }
+                }
+                else if (E.State == EngineState.Burning && !shipping && Time.time >= next)
+                {
+                    bool starving = E.StarveIn < 2.5f;
+                    if (starving) { var cards = En.Cards(); int ci = cards.FindIndex(c => c.t == OreType.Coal); if (ci >= 0) { En.FeedCard(cards[ci]); starving = false; } }
+                    bool wantShip = E.Tell >= stopTell || E.Pushes >= maxPush || starving || !E.CanPush;
+                    if (wantShip && E.Pushes > 0 || starving) { shipping = true; In.FakePress(K.Ignite); }
+                    else if (E.CanPush) { target = Mathf.Clamp(E.WinCenter + Gauss() * shiftSd, 0.3f, 0.99f); In.FakePress(K.Overdrive); }
+                    else { shipping = true; In.FakePress(K.Ignite); }
+                }
+                yield return null;
+            }
+            In.FakeRelease(K.Ignite); In.FakeRelease(K.Overdrive);
+            foreach (var s in E.shifts) shiftCounts[s]++;
+            bool melted = GameState.Meltdowns > melts;
+            int forged = E.output.Count + (outChest ? outChest.items.Count : 0) - outBefore;
+            if (melted) meltdowns++; else if (shipping) ships++; else flameouts++;
+            forgedTotal += Mathf.Max(0, forged);
+            Note($"burn {burns}: {(melted ? "MELTDOWN" : shipping ? "shipped" : "flamed out")} at x{(E.Last != null ? E.Last.mult : 0):0.00}, shifts {string.Join("", E.shifts)}, forged {forged} bars, stage {Shift.I.shipped}/{Shift.I.quota}");
+            tm = 0; while (E.State == EngineState.Report && tm < 3f) { tm += Time.deltaTime; yield return null; }
+            if (E.State == EngineState.Report) In.FakeTap(K.Overdrive);
+            yield return null; yield return null;
+        }
+
+        // ---------------- walking ----------------
+        Vector2 ToInput(Vector3 dir)
+        {
+            float yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f;
+            var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var r = Quaternion.Euler(0, yaw, 0) * Vector3.right;
+            return new Vector2(Vector3.Dot(dir, r), Vector3.Dot(dir, f));
+        }
+
+        IEnumerator WalkTo(Vector3 target, float stop)
+        {
+            float started = Time.time, lastCheck = Time.time, avoidUntil = 0; var lastP = P; int side = 1;
+            while (true)
+            {
+                if (En.Dead) { In.FakeMove = Vector2.zero; yield return null; continue; }
+                var d = target - P; d.y = 0;
+                if (d.magnitude <= stop) break;
+                var dir = d.normalized;
+                if (Time.time - lastCheck > 0.8f)
+                {
+                    if ((P - lastP).magnitude < 0.5f) { avoidUntil = Time.time + 0.7f; side = -side; }
+                    lastP = P; lastCheck = Time.time;
+                }
+                if (Time.time < avoidUntil) dir = Quaternion.Euler(0, 75f * side, 0) * dir;
+                if (Time.time - started > 30f)
+                {
+                    var cc = En.GetComponent<CharacterController>(); cc.enabled = false;
+                    En.transform.position = target - d.normalized * stop * 0.8f + Vector3.up * 0.1f; cc.enabled = true;
+                    teleports++; Note($"stuck walking to {target}, teleported");
+                    break;
+                }
+                In.FakeMove = ToInput(dir);
+                yield return null;
+            }
+            In.FakeMove = Vector2.zero;
+        }
+    }
+}
+#endif

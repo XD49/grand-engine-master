@@ -17,6 +17,7 @@ namespace GrandEngine
         // True when the mouse is over a HUD panel (so clicks don't build through it).
         public static bool OverUI(Vector2 mouse)
         {
+            if (In.FakeMouseWorld.HasValue) return false; // the bot clicks the world
             var p = new Vector2(mouse.x, Screen.height - mouse.y);
             foreach (var r in uiRects) if (r.Contains(p)) return true;
             return false;
@@ -94,12 +95,14 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 24 * s), $"Wake the next stage: ship {sh.quota:N0}   shipped {sh.shipped:N0}", small); y += 24 * s;
             Bar(new Rect(x, y, w, 10 * s), sh.Progress, sh.Progress >= 1 ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.6f, 0.2f)); y += 14 * s;
             GUI.Label(new Rect(x, y, w, 46 * s), $"Omen: {Omens.Name}. {Omens.Text}", small); y += 42 * s;
-            var cl0 = e.Combos;
-            GUI.Label(new Rect(x, y, w, 24 * s), ArmStatus(), small); y += 24 * s;
-            int rackN = 0; foreach (var rk in Rack.All) rackN += rk.items.Count;
-            GUI.Label(new Rect(x, y, w, 24 * s), Rack.All.Count == 0 ? $"No stoking rack placed yet ({Quick.KeyFor(BKind.Rack)})" : $"Racks {Rack.All.Count}: {rackN} cards ready", small);
-            y += 24 * s;
-            GUI.Label(new Rect(x, y, w, 30 * s), (Power.Blackout > 0 ? $"BLACKOUT {Power.Blackout:0}s" : $"Power x{Power.Level:0.##}  field {Power.Radius:0}m") + $"    Embers {GameState.Embers}    Charges {GameState.Catalysts}    Carry {en.carry.Count}", small);
+            if (Tune.Combos)
+            {
+                GUI.Label(new Rect(x, y, w, 24 * s), ArmStatus(), small); y += 24 * s;
+                int rackN = 0; foreach (var rk in Rack.All) rackN += rk.items.Count;
+                GUI.Label(new Rect(x, y, w, 24 * s), Rack.All.Count == 0 ? $"No stoking rack placed yet ({Quick.KeyFor(BKind.Rack)})" : $"Racks {Rack.All.Count}: {rackN} cards ready", small);
+                y += 24 * s;
+            }
+            GUI.Label(new Rect(x, y, w, 30 * s), (Power.Blackout > 0 ? $"BLACKOUT {Power.Blackout:0}s" : $"Power x{Power.Level:0.##}  field {Power.Radius:0}m") + $"    Embers {GameState.Embers}" + (GameState.Catalysts > 0 ? $"    Charges {GameState.Catalysts} (C)" : "") + $"    Carry {en.carry.Count}", small);
             if (Tech.Active != null) { y += 26 * s; GUI.Label(new Rect(x, y, w, 26 * s), $"Researching {Tech.Active.name}: {Tech.ActiveProgress * 100:0}%  ({Tech.ResearchTime(Tech.Active) - Tech.ActiveT:0}s left)" + (Tech.Queue.Count > 0 ? $"   +{Tech.Queue.Count} queued" : ""), small); }
             else if (Tech.Queue.Count > 0) { y += 26 * s; GUI.Label(new Rect(x, y, w, 26 * s), $"Research queue: {Tech.Waiting.name} waits for {Tech.CostText(Tech.Waiting, true)}", small); }
 
@@ -110,7 +113,7 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 28 * s), $"ENGINE  coal {e.Count}/{GameState.Capacity}   ore {e.ForgeIn}/{GameState.Hopper}", mid); y += 30 * s;
             Bar(new Rect(x, y, w, 14 * s), e.Fill, e.Fill >= 1f ? new Color(1f, 0.35f, 0.2f) : new Color(0.25f, 0.8f, 0.85f)); y += 20 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), $"Factory {GameState.ValuePerMinute:N0} value/min (best {GameState.BestPerMinute:N0})    Variety x{e.Variety:0.0} ({e.Distinct} kinds)", small); y += 24 * s;
-            GUI.Label(new Rect(x, y, w, 24 * s), $"Charges {e.Sockets}/{Tech.SocketCap}  x{e.CatalystMult:0.00}   blast {e.BlastRadius:0} m", small); y += 26 * s;
+            if (e.Sockets > 0 || GameState.Catalysts > 0) { GUI.Label(new Rect(x, y, w, 24 * s), $"Charges socketed {e.Sockets}/{Tech.SocketCap}  x{e.CatalystMult:0.00}   blast {e.BlastRadius:0} m", small); y += 26 * s; }
             GUI.Label(new Rect(x, y, w, 22 * s), $"Ore hopper {e.ForgeIn}/{GameState.Hopper}   yield x{GameState.ForgeYield:0.0#} per ore", small); y += 22 * s;
             GUI.Label(new Rect(x, y, w, 22 * s), $"Bar tray {e.output.Count}/{Tune.TrayCap}" + (e.TrayFull ? "  FULL: no ore goes in" : ""), small); y += 24 * s;
             GUI.Label(new Rect(x, y, w, 50 * s), "Coal burns, ore smelts. South side only. Click the engine for its window.", small);
@@ -126,9 +129,9 @@ namespace GrandEngine
             GUI.Label(new Rect(0, H - 110 * s, W, 34 * s), en.Hint, new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter });
             if (!e.Running && en.ShipHold > 0) Bar(new Rect(W / 2 - 100 * s, H - 80 * s, 200 * s, 10 * s), en.ShipHold, new Color(1f, 0.55f, 0.15f));
             string ctrl = e.Running
-                ? "HOLD SPACE rev, let go in the window to shift    Click cards (1-6) to feed    Q combo arm    HOLD F ship    V vent"
+                ? "HOLD SPACE rev, let go in the window to shift    Click cards (1-6) to feed" + (Tune.Combos ? "    Q combo arm" : "") + "    HOLD F ship    V vent"
                 : b.on ? "Left-drag lay belts (straight; draw across a belt to cross it)    Right-click pick up    R rotate    1-0 pick    B exit build"
-                : "WASD walk    E hand work    1-0 / B build    TAB inventory    T tech tree    HOLD F ignite    C charge    Z/X camera    Y burn cam    F9 note";
+                : "WASD walk    E hand work    1-0 / B build    TAB inventory    T tech tree    HOLD F ignite" + (GameState.Catalysts > 0 ? "    C charge" : "") + "    Z/X camera    Y burn cam    F9 note";
             GUI.Label(new Rect(0, H - 70 * s, W, 30 * s), ctrl, center);
 
             // Hover info for splitters
@@ -233,8 +236,8 @@ namespace GrandEngine
             }
             else
             {
-                GUI.Label(new Rect(x, y, 640 * s, 50 * s), $"Fuel {r.fuel:0} x variety {r.variety:0.0} x overdrive {r.mult:0.#} x charges {r.catMult:0.00}" + (r.redline ? " x REDLINE 1.3" : "") + $" = {r.payout:N0}", small); y += 50 * s;
-                GUI.Label(new Rect(x, y - 24 * s, 640 * s, 26 * s), $"Combos {r.combos}, best fire streak {r.bestStreak}, combo bonus +{r.comboBonus:0} fuel (inside the fuel above)", small);
+                GUI.Label(new Rect(x, y, 640 * s, 50 * s), $"Fuel {r.fuel:0} x variety {r.variety:0.0} x overdrive {r.mult:0.#}" + (r.catMult != 1f ? $" x charges {r.catMult:0.00}" : "") + (r.redline ? " x REDLINE 1.3" : "") + $" = {r.payout:N0}", small); y += 50 * s;
+                if (Tune.Combos) GUI.Label(new Rect(x, y - 24 * s, 640 * s, 26 * s), $"Combos {r.combos}, best fire streak {r.bestStreak}, combo bonus +{r.comboBonus:0} fuel (inside the fuel above)", small);
                 GUI.Label(new Rect(x, y, 640 * s, 26 * s), $"Pushes {r.steps.Count}.   {r.endOdds * 100:0}% of the way to the limit" + (r.redline ? "  (60%+ = Redline)" : "") + (r.embers > 0 ? $"   Ember shards +{r.embers}" : "   No embers (clean shifts in the red give them)") + (r.mended > 0 ? $"   mended +{r.mended:0.#}%" : ""), small);
             }
             GUI.Label(new Rect(x, rect.yMax - 34 * s, 640 * s, 26 * s), $"Vents {r.vents}.   Press any key to continue", small);

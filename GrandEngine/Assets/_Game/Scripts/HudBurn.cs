@@ -145,7 +145,7 @@ namespace GrandEngine
             int L = cl.Tier;
             float pw = Mathf.Min(720 * s, W - 2 * 700 * s * 0.62f), px = W / 2 - pw / 2;
             pw = Mathf.Max(pw, 640 * s); px = W / 2 - pw / 2;
-            var panel = Panel(new Rect(px, 12 * s, pw, 318 * s));
+            var panel = Panel(new Rect(px, 12 * s, pw, (Tune.Combos ? 318 : 272) * s));
             if (L > 0) Fill(panel, L == 3 ? new Color(0.15f, 0.35f, 0.8f, 0.12f) : new Color(0.9f, 0.4f, 0.1f, 0.10f));
             // border glow when on fire
             if (L > 0) { var bc = L == 3 ? new Color(0.3f, 0.6f, 1f, 0.9f) : new Color(0.91f, 0.54f, 0.11f, 0.9f); Fill(new Rect(panel.x, panel.y, panel.width, 2 * s), bc); Fill(new Rect(panel.x, panel.yMax - 2 * s, panel.width, 2 * s), bc); Fill(new Rect(panel.x, panel.y, 2 * s, panel.height), bc); Fill(new Rect(panel.xMax - 2 * s, panel.y, 2 * s, panel.height), bc); }
@@ -175,7 +175,7 @@ namespace GrandEngine
             }
 
             // readouts
-            float bw = w / 4f;
+            float bw = w / (Tune.Combos ? 4f : 3f);
             float popK = 1f + 0.35f * e.StepPop;
             var multStyle = new GUIStyle(big) { fontSize = Mathf.RoundToInt(46 * s * popK) };
             Box(new Rect(x, y, bw - 8 * s, 78 * s), "Multiplier", e.State == EngineState.Spooling ? "..." : $"x{e.Multiplier:0.#}", multStyle, Color.Lerp(new Color(0.94f, 0.48f, 0.23f), Color.white, e.StepPop));
@@ -183,8 +183,8 @@ namespace GrandEngine
             Box(new Rect(x + bw, y, bw - 8 * s, 78 * s), "Forges if shipped now", $"{e.ForgePreview} bars", numStyle, Color.white, $"from {e.ForgeIn} ore   stage +{e.Projected:N0}");
             var stStyle = new GUIStyle(numStyle);
             if (L >= 2) stStyle.fontSize = Mathf.RoundToInt(stStyle.fontSize * (1f + 0.06f * Mathf.Abs(Mathf.Sin(Time.time * 26f))));
-            Box(new Rect(x + bw * 2, y, bw - 8 * s, 78 * s), "Fire streak", cl.Streak > 1 ? $"{cl.Streak} (+{(cl.Streak - 1) * 10}%)" : $"{cl.Streak}", stStyle, TierColor(L), ComboLine.TierName(L), TierColor(L));
-            Box(new Rect(x + bw * 3, y, bw - 8 * s, 78 * s), "Coal left", $"{e.Count}", numStyle, Color.white, $"dry in {Mathf.Max(0, e.StarveIn):0}s: feed coal");
+            if (Tune.Combos) Box(new Rect(x + bw * 2, y, bw - 8 * s, 78 * s), "Fire streak", cl.Streak > 1 ? $"{cl.Streak} (+{(cl.Streak - 1) * 10}%)" : $"{cl.Streak}", stStyle, TierColor(L), ComboLine.TierName(L), TierColor(L));
+            Box(new Rect(x + bw * (Tune.Combos ? 3 : 2), y, bw - 8 * s, 78 * s), "Coal left", $"{e.Count}", numStyle, Color.white, $"dry in {Mathf.Max(0, e.StarveIn):0}s: feed coal");
             y += 84 * s;
 
             // v6.6 shift log: one chip per gear shift this burn (+0.25 per step, doubled in the red)
@@ -219,24 +219,32 @@ namespace GrandEngine
             Tint(new Rect(pivot.x - 11 * s, pivot.y - 11 * s, 22 * s, 22 * s), roundTex, new Color(0.12f, 0.12f, 0.13f));
             var hs = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, fontStyle = FontStyle.Bold, wordWrap = false };
             hs.normal.textColor = e.InRed ? new Color(1f, 0.4f, 0.35f) : Color.white;
-            GUI.Label(new Rect(dial.x - 20 * s, dial.yMax + 2 * s, dial.width + 40 * s, 22 * s), e.InRed ? "IN THE RED: pays x2. How far can it go?" : "HEAT: nothing melts below the red", hs);
+            hs.alignment = TextAnchor.UpperLeft;
+            GUI.Label(new Rect(dial.x, dial.yMax + 2 * s, 420 * s, 22 * s), e.InRed ? "IN THE RED: pays x2. How far can it go?" : "HEAT: nothing melts below the red", hs);
 
             // right of the dial: fuel line, arm, controls
             float rx = dial.xMax + 18 * s, rw = panel.xMax - rx - 14 * s, ry = y;
             var lab = new GUIStyle(small) { fontSize = Mathf.RoundToInt(small.fontSize * 0.8f), fontStyle = FontStyle.Bold }; lab.normal.textColor = new Color(0.75f, 0.75f, 0.78f);
-            GUI.Label(new Rect(rx, ry, rw, 20 * s), "FUEL LINE (since the last combo)", lab); ry += 20 * s;
-            for (int i = 0; i < Combo.LineMax; i++)
+            if (Tune.Combos)
             {
-                var c = new Rect(rx + i * 50 * s, ry, 44 * s, 44 * s);
-                Fill(c, new Color(1, 1, 1, 0.06f));
-                if (i < cl.line.Count) Gem(new Rect(c.x + 4 * s, c.y + 4 * s, 36 * s, 36 * s), cl.line[i], s);
+                GUI.Label(new Rect(rx, ry, rw, 20 * s), "FUEL LINE (since the last combo)", lab); ry += 20 * s;
+                for (int i = 0; i < Combo.LineMax; i++)
+                {
+                    var c = new Rect(rx + i * 50 * s, ry, 44 * s, 44 * s);
+                    Fill(c, new Color(1, 1, 1, 0.06f));
+                    if (i < cl.line.Count) Gem(new Rect(c.x + 4 * s, c.y + 4 * s, 36 * s, 36 * s), cl.line[i], s);
+                }
+                var warn = new GUIStyle(small); warn.normal.textColor = new Color(1f, 0.6f, 0.4f);
+                GUI.Label(new Rect(rx + 4 * 50 * s + 6 * s, ry + 10 * s, rw - 206 * s, 30 * s), cl.line.Count >= Combo.LineMax ? "full: a miss breaks it" : "", warn);
+                ry += 52 * s;
+                var armSt = new GUIStyle(small); armSt.normal.textColor = ComboArm.NextReady() != null ? new Color(0.6f, 1f, 0.7f) : new Color(0.75f, 0.75f, 0.78f);
+                GUI.Label(new Rect(rx, ry, rw, 22 * s), ArmStatus(), armSt);
+                ry += 24 * s;
             }
-            var warn = new GUIStyle(small); warn.normal.textColor = new Color(1f, 0.6f, 0.4f);
-            GUI.Label(new Rect(rx + 4 * 50 * s + 6 * s, ry + 10 * s, rw - 206 * s, 30 * s), cl.line.Count >= Combo.LineMax ? "full: a miss breaks it" : "", warn);
-            ry += 52 * s;
-            var armSt = new GUIStyle(small); armSt.normal.textColor = ComboArm.NextReady() != null ? new Color(0.6f, 1f, 0.7f) : new Color(0.75f, 0.75f, 0.78f);
-            GUI.Label(new Rect(rx, ry, rw, 22 * s), ArmStatus(), armSt);
-            ry += 24 * s;
+            else
+            {
+                GUI.Label(new Rect(rx, ry, rw, 20 * s), "SHIFT: hold SPACE, let go in the orange (gold = perfect)", lab); ry += 26 * s;
+            }
             // rev gauge: hold SPACE, let go inside the window (gold core = perfect)
             var gauge = new Rect(rx, ry, rw, 16 * s);
             Fill(gauge, new Color(1, 1, 1, 0.07f));
@@ -263,7 +271,7 @@ namespace GrandEngine
                 GUI.Label(new Rect(0, py + 52 * s, W, 30 * s), popSub, st2);
             }
 
-            Codex(cl, s, W);
+            if (Tune.Combos) Codex(cl, s, W);
             Hand(en, s, W, H);
         }
 
@@ -308,7 +316,7 @@ namespace GrandEngine
             float cwid = 92 * s, chei = 128 * s;
             float baseY = H - 150 * s - chei;
             var lab = new GUIStyle(center) { fontStyle = FontStyle.Bold };
-            if (n == 0) { GUI.Label(new Rect(0, baseY + chei * 0.4f, W, 30 * s), "No cards: route ore into a stoking rack by the engine", lab); return; }
+            if (n == 0) { GUI.Label(new Rect(0, baseY + chei * 0.4f, W, 30 * s), (Tune.Combos ? "No cards: route ore into a stoking rack by the engine" : "No cards: carry coal to feed a burn that runs dry"), lab); return; }
             bool can = en.FeedMode;
             float spacing = Mathf.Min(cwid * 0.82f, (W * 0.6f) / Mathf.Max(n, 1));
             float total = spacing * (n - 1) + cwid, x0 = W / 2 - total / 2;
@@ -342,7 +350,7 @@ namespace GrandEngine
                 en.FeedCard(cards[hover]);
                 Event.current.Use();
             }
-            GUI.Label(new Rect(0, baseY - 30 * s, W, 26 * s), (can ? "Click a card to feed it (orange = from your racks)" : "Walk to the engine to feed your stack") + (hidden > 0 ? $"   +{hidden} more" : ""), lab);
+            GUI.Label(new Rect(0, baseY - 30 * s, W, 26 * s), (can ? (Tune.Combos ? "Click a card to feed it (orange = from your racks)" : "Click a card to feed it") : "Walk to the engine to feed your stack") + (hidden > 0 ? $"   +{hidden} more" : ""), lab);
             var ready = ComboArm.NextReady();
             if (ready != null && can)
             {

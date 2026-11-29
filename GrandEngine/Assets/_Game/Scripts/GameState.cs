@@ -6,6 +6,9 @@ namespace GrandEngine
     // All graybox tuning in one place.
     public static class Tune
     {
+        // v7.3: the v6 combo burn (fuel line, fire streak, combo arm, stoking rack, combo codex) is switched off so the
+        // burn screen shows only what the v7 loop uses. Set true to bring all of it back; nothing was deleted.
+        public static bool Combos = false;
         // Overdrive pushes: each push steps the payout up a gentle ladder (playtest 3: x2 per push hit millions) and jumps the heat
         // by a random amount that grows every push. Tap SPACE to push, hold F to ship (and to ignite).
         // v6.6: pushes add steps, they don't multiply. Multiplier = 1 + 0.25 per step (a red push is 2 steps, a short shift half).

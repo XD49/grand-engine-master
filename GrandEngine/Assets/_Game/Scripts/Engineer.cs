@@ -147,7 +147,7 @@ namespace GrandEngine
                 }
             }
             if (In.Down(K.Vent)) eng.Vent();
-            if (In.Down(K.Arm) && eng.Running)
+            if (Tune.Combos && In.Down(K.Arm) && eng.Running)
             {
                 var arm = ComboArm.NextReady();
                 if (arm != null) eng.FireArm(arm.Unload());
@@ -235,7 +235,7 @@ namespace GrandEngine
             if (wreck) Hint = "Repairing... walk past wrecks to fix them";
             else if (chest) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (takeOut) Hint = $"Hold E: take the forged bars ({eng.output.Count} waiting)";
-            else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? "Click cards to feed in order   (hold E feeds your ore)" : "Click cards to feed in order";
+            else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? (Tune.Combos ? "Click cards to feed in order   (hold E feeds your ore)" : "Click a card to feed it   (hold E feeds your ore)") : (Tune.Combos ? "Click cards to feed in order" : "Click a card to feed it");
             else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)";
             else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.TrayFull ? $"The bar tray is full ({eng.output.Count}): take bars out before loading more ore" : eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal";
             else if (atEngine && eng.Count == 0 && eng.ForgeIn > 0 && eng.State == EngineState.Idle) Hint = "The engine needs coal to ignite: mine coal and load it";

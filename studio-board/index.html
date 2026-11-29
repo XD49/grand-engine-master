@@ -84,7 +84,7 @@ textarea { width: 100%; min-height: 64px; resize: vertical; font: 14px var(--fon
 .log-row p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .empty { background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; padding: 24px; color: var(--muted); text-align: center; }
 .status { font-size: 13px; color: var(--muted); }
-.status.warn { color: var(--wait); }
+.status.warn { color: var(--wait); font-weight: 600; }
 @media (max-width: 520px) {
   .gauges { grid-template-columns: 1fr 1fr; }
   .gauges .gauge:last-child { grid-column: span 2; }
@@ -253,19 +253,19 @@ textarea { width: 100%; min-height: 64px; resize: vertical; font: 14px var(--fon
   render();
 
   (async function start() {
-    const [dbNs, user] = await Promise.all([claude.use('db'), claude.use('user')]);
-    if (!dbNs) { setStatus('The board could not connect. Sign in to claude.ai to see decisions.', true); return; }
+    let dbNs = null, user = null;
+    try { [dbNs, user] = await Promise.all([claude.use('db'), claude.use('user')]); } catch (e) {}
+    if (!dbNs) { setStatus('This view cannot reach the board data. Open the link in a browser signed in to claude.ai, or on the Claude desktop app.', true); return; }
     db = dbNs;
-    if (user) {
-      const cw = await user.canEdit();
-      canWrite = cw === null ? true : !!cw;
-    } else { canWrite = true; }
+    canWrite = true;
+    if (user) { try { const cw = await user.canEdit(); canWrite = cw === null ? true : !!cw; } catch (e) {} }
 
     const timer = setTimeout(() => { if (!loaded.d) setStatus('Still connecting. The board may be out of date.', true); }, 10000);
 
     db.collection('decisions').onSnapshot((snap) => {
       decisions = sortDecisions(snap.docs.map((s) => Object.assign({ id: s.id }, s.data())));
-      if (!snap.metadata.fromCache) { loaded.d = true; clearTimeout(timer); setStatus(''); }
+      if (!snap.metadata.fromCache) { loaded.d = true; clearTimeout(timer); setStatus('Up to date · synced ' + new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })); }
+      else setStatus('Showing a saved copy while the board connects…');
       render();
     }, () => { clearTimeout(timer); setStatus('The board stopped updating. Reload the page to reconnect.', true); });
 
