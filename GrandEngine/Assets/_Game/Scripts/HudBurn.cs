@@ -316,8 +316,8 @@ namespace GrandEngine
             var gauge = new Rect(rx, ry, rw, 16 * s);
             Fill(gauge, new Color(1, 1, 1, 0.07f));
             Fill(new Rect(gauge.x + gauge.width * e.WinLo, gauge.y, gauge.width * (e.WinHi - e.WinLo), gauge.height), new Color(0.94f, 0.48f, 0.23f, 0.55f));
-            float third = (e.WinHi - e.WinLo) / 3f;
-            Fill(new Rect(gauge.x + gauge.width * (e.WinLo + third), gauge.y, gauge.width * third, gauge.height), new Color(1f, 0.85f, 0.3f, 0.85f));
+            float ph = e.WinHalf * EngineTree.PerfectFrac; // v7.5: the drawn perfect zone matches the real one (Wide throat makes it wider)
+            Fill(new Rect(gauge.x + gauge.width * (e.WinCenter - ph), gauge.y, gauge.width * 2f * ph, gauge.height), new Color(1f, 0.85f, 0.3f, 0.85f));
             Fill(new Rect(gauge.x + gauge.width * 0.985f, gauge.y, gauge.width * 0.015f, gauge.height), new Color(1f, 0.25f, 0.2f, 0.9f));
             if (e.Revving || e.Rev > 0) Fill(new Rect(gauge.x + gauge.width * e.Rev - 2 * s, gauge.y - 3 * s, 4 * s, gauge.height + 6 * s), Color.white);
             ry += 20 * s;

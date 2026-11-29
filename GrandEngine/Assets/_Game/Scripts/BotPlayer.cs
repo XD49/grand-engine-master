@@ -26,7 +26,7 @@ namespace GrandEngine
         readonly List<string> built = new List<string>();
         int[] want = new int[Ore.All.Length];
 
-        static readonly string[] Wishlist = { "drills", "inserters", "belts", "automation", "capacity1", "refining1", "queue1", "smelt1", "logistics", "capacity2", "electronics", "deepdrill", "refining2", "fastbelts", "sockets2", "tolerance1", "fasthands", "capacity3", "tolerance2", "refining3", "optics" };
+        static readonly string[] Wishlist = { "drills", "inserters", "belts", "automation", "capacity1", "refining1", "queue1", "smelt1", "logistics", "labs", "capacity2", "electronics", "labspeed1", "deepdrill", "refining2", "fastbelts", "sockets2", "tolerance1", "fasthands", "capacity3", "tolerance2", "refining3", "optics" };
 
         public static BotPlayer Run(float speed, float minutes)
         {
@@ -78,10 +78,23 @@ namespace GrandEngine
                 lastDone = Tech.Done.Count;
             }
             if (sh && sh.index != lastStage) { lastStage = sh.index; Note($"STAGE {sh.index + 1} begins, quota {sh.quota}"); }
+            SpendPoints();
             if (GT >= nextSnap) { nextSnap += 120f; Snapshot(); }
             if (GT >= minutes * 60f) Finish();
         }
         readonly HashSet<string> doneSeen = new HashSet<string>();
+
+        // v7.5-night: spend engine points as soon as they come, in a fixed order (shift skill first)
+        static readonly string[] TreeOrder = { "u_window", "f_queue", "f_smelt", "u_forgive", "h_integ", "f_hot", "u_embers", "h_blast", "h_grace", "f_white" };
+        void SpendPoints()
+        {
+            if (EngineTree.Points <= 0) return;
+            foreach (var id in TreeOrder)
+            {
+                var n = EngineTree.Find(id);
+                if (EngineTree.CanTake(n)) { EngineTree.Take(n); Note($"ENGINE LEVEL {EngineTree.Level}: took {n.name}"); return; }
+            }
+        }
 
         void Snapshot()
         {
@@ -89,7 +102,7 @@ namespace GrandEngine
             var c = new int[Ore.All.Length]; foreach (var t in En.carry) c[(int)t]++;
             var sb = new StringBuilder(); for (int i = 0; i < c.Length; i++) if (c[i] > 0) sb.Append($"{(OreType)i}={c[i]} ");
             int chestN = 0; foreach (var ch in Chest.All) chestN += ch.items.Count;
-            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}");
+            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); engine lv {EngineTree.Level}; embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}");
         }
 
         void Finish()
@@ -98,7 +111,7 @@ namespace GrandEngine
             Finished = true;
             StopAllCoroutines(); In.FakeClear(); Time.timeScale = 1f;
             var sh = Shift.I;
-            Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}");
+            Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}");
             try
             {
                 var dir = System.IO.Path.Combine(System.IO.Directory.GetParent(Application.dataPath).FullName, "PlaytestLogs");
@@ -187,6 +200,7 @@ namespace GrandEngine
             if (cu2 != null) plans.Add(new Plan { name = "second copper drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => true, act = () => ChestDrill(cu2) });
             var coal2 = VeinFor(OreType.Coal, false, coal);
             if (coal2 != null) plans.Add(new Plan { name = "second coal drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => true, act = () => ChestDrill(coal2) });
+            plans.Add(new Plan { name = "two labs in the power field", kinds = new[] { BKind.Lab, BKind.Lab }, ok = () => Tech.Unlocked[(int)BKind.Lab], act = () => Labs() });
             Note("build plan: " + string.Join(" > ", plans.ConvertAll(p => p.name)));
             return plans;
         }
@@ -288,6 +302,20 @@ namespace GrandEngine
             }
         }
         Chest outChest;
+        IEnumerator Labs()
+        {
+            int placed = 0;
+            for (int z = -18; z >= -30 && placed < 2; z--)
+                for (int x = -10; x <= 10 && placed < 2; x++)
+                {
+                    var t = new Vector2Int(x, z);
+                    if (!Grid.Free(t) || !Power.Covers(Grid.ToWorld(t))) continue;
+                    bool clear = true; for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (!Grid.Free(t + new Vector2Int(dx, dz))) clear = false;
+                    if (!clear) continue;
+                    yield return Place(BKind.Lab, t, 0); placed++; x += 2;
+                }
+            Note($"labs working: {Lab.Working}, research speed x{Tech.Speed:0.0}");
+        }
 
         IEnumerator Place(BKind k, Vector2Int tile, int dir)
         {
