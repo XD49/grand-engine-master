@@ -89,6 +89,8 @@ namespace GrandEngine
             var eng = Engineer.Make(new Vector3(0, 0, -6f));
             GameState.Stock[(int)BKind.Belt] = 30;  // a first handful of belts
             GameState.Stock[(int)BKind.Drill] = 1;  // and one starter drill, like Factorio
+            GameState.Stock[(int)BKind.Rack] = 1;   // v6.2: a stoking rack, so the factory can deal your hand
+            GameState.Stock[(int)BKind.Inserter] = 2;
             Shift.Make();
             Builder.Make();
             var cam = IsoCamera.Make(eng.transform);

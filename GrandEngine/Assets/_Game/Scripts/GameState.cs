@@ -17,6 +17,9 @@ namespace GrandEngine
 
         public const float CeilingMean = 100f, CeilingSd = 10f, CeilingPerTolerance = 12f;
         public const float HeatIdle = 5f, HeatPerOreBurning = 1f;
+        // v6.2 machines
+        public const int RackSlots = 8;
+        public const float ArmCatchTime = 3f, InserterTime = 0.9f;
         // v6.1 honest gauge: red band = mean +- RedHalf; the ceiling is always inside it; steps in the red are small
         public const float RedHalf = 20f, RedFeedStep = 1f, RedComboStep = 2f, RedPushLo = 2f, RedPushHi = 4.5f;
         public const int VentsPerRun = 2;
@@ -63,15 +66,16 @@ namespace GrandEngine
     }
 
     public enum Upg { Capacity, Carry, Pick, Tolerance }
-    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill, Assembler }
+    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill, Assembler, Rack, Arm, Inserter }
 
     public static class GameState
     {
         public static long Credits;
         public static int Runs, Meltdowns, Redlines;
         public static readonly int[] Level = new int[4];
-        public static readonly int[] Stock = new int[7];   // buildings in hand, by BKind
-        public static readonly int[] Bought = new int[7];
+        public const int Kinds = 10;
+        public static readonly int[] Stock = new int[Kinds];   // buildings in hand, by BKind
+        public static readonly int[] Bought = new int[Kinds];
         public static int Catalysts;                       // carried by the engineer
         public static int Streak;
         public static float LastShipTime = -999f;
@@ -106,7 +110,7 @@ namespace GrandEngine
         public static int BestPerMinute;
 
         public static readonly string[] UpgNames = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)" };
-        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler" };
+        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Stoking rack", "Combo arm", "Inserter" };
 
         public static long UpgCost(Upg u)
         {
@@ -130,6 +134,9 @@ namespace GrandEngine
                 case BKind.Smelter: return 300;
                 case BKind.Forge: return 500;
                 case BKind.Assembler: return 400;
+                case BKind.Rack: return 150;
+                case BKind.Arm: return 600;
+                case BKind.Inserter: return 60;
                 case BKind.Drill: return (long)(150 * Mathf.Pow(1.25f, Bought[(int)BKind.Drill]));
                 case BKind.BigDrill: return (long)(900 * Mathf.Pow(1.3f, Bought[(int)BKind.BigDrill]));
             }

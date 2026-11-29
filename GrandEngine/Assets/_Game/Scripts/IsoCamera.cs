@@ -8,7 +8,8 @@ namespace GrandEngine
         public static IsoCamera I;
         public Transform target;
         public float size = 10f;
-        float yaw = 45f, yawTarget = 45f, kick, rumble;
+        float yaw = 45f, yawTarget = 45f, kick, rumble, burnK;
+        public static bool BurnCamOn = true; // T toggles
         Vector3 focus;
         Camera cam;
 
@@ -41,13 +42,20 @@ namespace GrandEngine
             if (In.Down(K.RotLeft)) yawTarget -= 90f;
             if (In.Down(K.RotRight)) yawTarget += 90f;
             yaw = Mathf.MoveTowardsAngle(yaw, yawTarget, 360f * Time.deltaTime);
-            if (target) focus = Vector3.Lerp(focus, target.position, 1f - Mathf.Exp(-6f * Time.deltaTime));
-            var rot = Quaternion.Euler(35f, yaw, 0f);
+            // Burn cam: during a burn at the engine, swoop in low and close; pull back out to build.
+            if (In.Down(K.Cam)) BurnCamOn = !BurnCamOn;
+            var e = EngineCore.I; var en = Engineer.I;
+            bool burnView = BurnCamOn && e && en && e.Running && e.InReach(en.transform.position);
+            burnK = Mathf.MoveTowards(burnK, burnView ? 1f : 0f, Time.deltaTime / 0.6f);
+            float k = Mathf.SmoothStep(0, 1, burnK);
+            var want = target ? Vector3.Lerp(target.position, new Vector3(target.position.x * 0.4f, 2.2f, target.position.z * 0.4f), k) : focus;
+            focus = Vector3.Lerp(focus, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
+            var rot = Quaternion.Euler(Mathf.Lerp(35f, 22f, k), yaw, 0f);
             float shake = kick + rumble;
             var jitter = shake > 0 ? (Vector3)(Random.insideUnitCircle * shake * 0.35f) : Vector3.zero;
             transform.rotation = rot;
             transform.position = focus - rot * Vector3.forward * 60f + rot * jitter;
-            cam.orthographicSize = size + shake * 0.15f;
+            cam.orthographicSize = Mathf.Lerp(size, 6.8f, k) + shake * 0.15f;
             kick = Mathf.MoveTowards(kick, 0, 2.5f * Time.deltaTime);
             rumble = 0f;
         }

@@ -230,8 +230,8 @@ namespace GrandEngine
             var warn = new GUIStyle(small); warn.normal.textColor = new Color(1f, 0.6f, 0.4f);
             GUI.Label(new Rect(rx + 4 * 50 * s + 6 * s, ry + 10 * s, rw - 206 * s, 30 * s), cl.line.Count >= Combo.LineMax ? "full: a miss breaks it" : "", warn);
             ry += 52 * s;
-            var armSt = new GUIStyle(small); armSt.normal.textColor = cl.ArmReady ? new Color(0.6f, 1f, 0.7f) : new Color(0.75f, 0.75f, 0.78f);
-            GUI.Label(new Rect(rx, ry, rw, 22 * s), cl.ArmReady ? $"Combo arm READY: {cl.ArmCombo.name}  (Q)" : $"Combo arm loading from belts {cl.arm.Count}/3", armSt);
+            var armSt = new GUIStyle(small); armSt.normal.textColor = ComboArm.NextReady() != null ? new Color(0.6f, 1f, 0.7f) : new Color(0.75f, 0.75f, 0.78f);
+            GUI.Label(new Rect(rx, ry, rw, 22 * s), ArmStatus(), armSt);
             ry += 24 * s;
             GUI.Label(new Rect(rx, ry, rw, 22 * s), "SPACE push    HOLD F ship    V vent", lab);
             if (en.ShipHold > 0) Bar(new Rect(rx, ry + 22 * s, rw, 8 * s), en.ShipHold, new Color(0.4f, 1f, 0.5f));
@@ -287,11 +287,12 @@ namespace GrandEngine
         // The carried stack, fanned like a hand of cards. Click one to feed it (or tap its number).
         void Hand(Engineer en, float s, float W, float H)
         {
-            int n = en.carry.Count;
+            var cards = en.Cards();
+            int n = cards.Count;
             float cwid = 92 * s, chei = 128 * s;
             float baseY = H - 150 * s - chei;
             var lab = new GUIStyle(center) { fontStyle = FontStyle.Bold };
-            if (n == 0) { GUI.Label(new Rect(0, baseY + chei * 0.4f, W, 30 * s), "Your stack is empty: mine, or empty a drill", lab); return; }
+            if (n == 0) { GUI.Label(new Rect(0, baseY + chei * 0.4f, W, 30 * s), "No cards: route ore into a stoking rack by the engine", lab); return; }
             bool can = en.FeedMode;
             float spacing = Mathf.Min(cwid * 0.82f, (W * 0.6f) / Mathf.Max(n, 1));
             float total = spacing * (n - 1) + cwid, x0 = W / 2 - total / 2;
@@ -301,14 +302,15 @@ namespace GrandEngine
             uiRects.Add(new Rect(x0, baseY - 30 * s, total, chei + 40 * s));
             for (int i = 0; i < n; i++)
             {
-                var t = en.carry[i];
+                var t = cards[i].t;
+                bool fromRack = cards[i].rack != null;
                 float a = n > 1 ? (i - (n - 1) / 2f) * (24f / Mathf.Max(n - 1, 1)) : 0;
                 float arc = Mathf.Abs(a) * 0.9f * s * 1.5f, lift = (i == hover && can) ? -22 * s : 0;
                 var r = new Rect(x0 + i * spacing, baseY + arc + lift, cwid, chei);
                 var m0 = GUI.matrix;
                 GUIUtility.RotateAroundPivot(a, new Vector2(r.center.x, r.yMax + chei * 0.2f));
                 Fill(new Rect(r.x + 3 * s, r.y + 4 * s, r.width, r.height), new Color(0, 0, 0, 0.35f));
-                Fill(r, i == hover && can ? new Color(1f, 0.6f, 0.25f) : new Color(0.55f, 0.55f, 0.6f));
+                Fill(r, i == hover && can ? new Color(1f, 0.6f, 0.25f) : fromRack ? new Color(0.91f, 0.54f, 0.11f) : new Color(0.55f, 0.55f, 0.6f));
                 Fill(new Rect(r.x + 2 * s, r.y + 2 * s, r.width - 4 * s, r.height - 4 * s), can ? new Color(0.16f, 0.16f, 0.19f, 0.97f) : new Color(0.16f, 0.16f, 0.19f, 0.7f));
                 Gem(new Rect(r.center.x - 26 * s, r.y + 22 * s, 52 * s, 52 * s), t, s);
                 var nm = new GUIStyle(center) { fontSize = Mathf.RoundToInt(15 * s), fontStyle = FontStyle.Bold, wordWrap = true };
@@ -321,10 +323,10 @@ namespace GrandEngine
             }
             if (can && hover >= 0 && Event.current.type == EventType.MouseDown && Event.current.button == 0)
             {
-                en.FeedIndex(hover);
+                en.FeedCard(cards[hover]);
                 Event.current.Use();
             }
-            GUI.Label(new Rect(0, baseY - 30 * s, W, 26 * s), can ? "Click a card to feed it (or tap its number)" : "Walk to the engine to feed your stack", lab);
+            GUI.Label(new Rect(0, baseY - 30 * s, W, 26 * s), can ? "Click a card to feed it (orange = from your racks)" : "Walk to the engine to feed your stack", lab);
         }
     }
 }

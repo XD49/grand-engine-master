@@ -134,26 +134,28 @@ namespace GrandEngine
         bool Room => State != EngineState.Report && Count < GameState.Capacity;
 
         // Belts: typed by side; a full engine (or a wrong ore) just halts the line.
-        public override bool CanTake(OreType t, Vector2Int from) => Room && SideAccepts(SideOf(from), t);
-        public override void Take(OreType t, Vector2Int from) { if (!Combos.ArmCatch(t, Time.time)) Add(t, false); }
+        // Hand-fed items never block the belts: belts fill up to capacity counting only what is not hand-fed.
+        int handItems;
+        public bool BeltRoom => State != EngineState.Report && Count - handItems < GameState.Capacity;
+        public override bool CanTake(OreType t, Vector2Int from) => BeltRoom && SideAccepts(SideOf(from), t);
+        public override void Take(OreType t, Vector2Int from) => Add(t, false);
+        public void AddFuel(OreType t) => Add(t, false); // combo arm pass-through
 
         // Hand feeding: the engineer is the sorter, any ore at any side.
         // During a burn your hand always has room (belts stop at capacity; overstuffing just runs hotter).
         public bool HandFeed(OreType t) { if (!Room && !Running) return false; if (State == EngineState.Report) return false; Add(t, true); return true; }
 
         // Q: the combo arm drops its loaded combo into the line, all at once, when you choose.
-        public bool FireArm()
+        public bool FireArm(List<OreType> items)
         {
-            if (!Running || !Combos.ArmReady) return false;
+            if (!Running || items == null || items.Count == 0) return false;
             float fuel = Fuel, heat = Heat;
-            foreach (var t in Combos.arm)
+            foreach (var t in items)
             {
                 contents.Add(t); fuel += Ore.Value(t); seen |= 1 << (int)t; GameState.Delivered(Ore.Value(t));
                 heat += GentleAdd(heat, Combo.HandHeat, Tune.RedFeedStep);
                 Combos.line.Add(t);
             }
-            Combos.arm.Clear();
-            Combos.armT = Time.time;
             // only the arm's three count: what you had in the line before is pushed aside (no streak break)
             while (Combos.line.Count > 3) Combos.line.RemoveAt(0);
             Combos.Check(ref fuel, ref heat);
@@ -172,6 +174,7 @@ namespace GrandEngine
             GameState.Delivered(Ore.Value(t));
             if (Running && hand)
             {
+                handItems++;
                 float fuel = Fuel, heat = Heat + GentleAdd(Heat, Combo.HandHeat, Tune.RedFeedStep);
                 Combos.Feed(t, true, ref fuel, ref heat);
                 Fuel = fuel; Heat = heat;
@@ -287,7 +290,7 @@ namespace GrandEngine
             report = null;
             contents.Clear();
             Fuel = 0;
-            seen = 0; eatT = 0;
+            seen = 0; eatT = 0; handItems = 0;
             Pushes = 0;
             Heat = Tune.HeatIdle;
             Sockets = 0; // catalysts are used up by the burn
@@ -297,6 +300,7 @@ namespace GrandEngine
         }
 
         float reportT;
+        public float ReportAge => reportT;
         public void CloseReport() { if (State == EngineState.Report) State = EngineState.Idle; }
 
         void Update()
@@ -309,6 +313,7 @@ namespace GrandEngine
                 // Rule 1: the burn eats fuel
                 eatT += dt;
                 if (eatT >= Tune.BurnEat) { eatT = 0; if (contents.Count > 0) contents.RemoveAt(0); }
+                handItems = Mathf.Min(handItems, contents.Count);
                 if (State == EngineState.Burning && contents.Count == 0) { Ship(true); return; }
             }
             if (State == EngineState.Spooling)

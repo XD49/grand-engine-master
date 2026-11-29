@@ -25,6 +25,24 @@ namespace GrandEngine
         public bool FeedMode => !Dead && EngineCore.I && EngineCore.I.Running && EngineCore.I.InReach(transform.position);
         public static readonly K[] FeedKeys = { K.N1, K.N2, K.N3, K.N4, K.N5, K.N6 };
         public bool FeedIndex(int i) { var eng = EngineCore.I; if (!FeedMode || i < 0 || i >= carry.Count) return false; if (!eng.HandFeed(carry[i])) return false; RemoveAt(i); return true; }
+        // Your hand during a burn: every stoking rack's items first, then your own stack.
+        public struct Card { public OreType t; public Rack rack; public int idx; }
+        public List<Card> Cards()
+        {
+            var l = new List<Card>();
+            foreach (var r in Rack.All) if (!r.wrecked) for (int i = 0; i < r.items.Count; i++) l.Add(new Card { t = r.items[i], rack = r, idx = i });
+            for (int i = 0; i < carry.Count; i++) l.Add(new Card { t = carry[i], idx = i });
+            return l;
+        }
+        public bool FeedCard(Card c)
+        {
+            var eng = EngineCore.I;
+            if (!FeedMode) return false;
+            if (c.rack == null) return FeedIndex(c.idx);
+            if (c.idx >= c.rack.items.Count || !eng.HandFeed(c.rack.items[c.idx])) return false;
+            c.rack.TakeAt(c.idx);
+            return true;
+        }
         public int CountOf(OreType t) { int n = 0; foreach (var c in carry) if (c == t) n++; return n; }
 
         public static Engineer Make(Vector3 pos)
@@ -126,15 +144,21 @@ namespace GrandEngine
                 }
             }
             if (In.Down(K.Vent)) eng.Vent();
-            if (In.Down(K.Arm) && eng.Running && !eng.FireArm()) eng.Flash?.Invoke(eng.Combos.arm.Count < 3 ? "ARM STILL LOADING" : "ARM HAS NO COMBO", new Color(0.7f, 0.7f, 0.7f));
+            if (In.Down(K.Arm) && eng.Running)
+            {
+                var arm = ComboArm.NextReady();
+                if (arm != null) eng.FireArm(arm.Unload());
+                else eng.Flash?.Invoke(ComboArm.All.Count == 0 ? "NO COMBO ARM: BUY ONE, PLACE IT AGAINST THE ENGINE" : "NO ARM IS LOADED YET", new Color(0.7f, 0.7f, 0.7f));
+            }
             if (FeedMode)
                 for (int i = 0; i < FeedKeys.Length; i++)
                     if (In.Down(FeedKeys[i]))
                     {
                         var t = Combo.Basic[i];
-                        int idx = carry.LastIndexOf(t);
-                        if (idx < 0) eng.Flash?.Invoke($"NO {Ore.Name(t).ToUpper()} IN YOUR STACK", new Color(0.7f, 0.7f, 0.7f));
-                        else if (eng.HandFeed(t)) RemoveAt(idx);
+                        var cards = Cards();
+                        int ci = cards.FindIndex(c => c.t == t);
+                        if (ci < 0) eng.Flash?.Invoke($"NO {Ore.Name(t).ToUpper()} IN YOUR HAND", new Color(0.7f, 0.7f, 0.7f));
+                        else FeedCard(cards[ci]);
                     }
             if (In.Down(K.Catalyst) && eng.InReach(transform.position) && GameState.Catalysts > 0 && eng.CanSocket) { GameState.Catalysts--; eng.InsertCatalyst(); }
         }
@@ -200,7 +224,7 @@ namespace GrandEngine
 
             if (wreck && GameState.Credits < wreck.RepairCost) Hint = $"Need {wreck.RepairCost} to repair this wreck";
             else if (wreck) Hint = "Repairing... walk past wrecks to fix them";
-            else if (atEngine && carry.Count > 0 && eng.Running) Hint = "Click cards to feed in order   (hold E dumps your stack)";
+            else if (atEngine && eng.Running) Hint = carry.Count > 0 ? "Click cards to feed in order   (hold E dumps your stack)" : "Click cards to feed in order";
             else if (atEngine && carry.Count > 0) Hint = eng.Count >= GameState.Capacity ? "Engine is full" : eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: feed the engine";
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a catalyst ({GameState.Catalysts})" + (eng.CanIgnite ? "   Hold F: ignite" : "");
             else if (atEngine && eng.CanIgnite) Hint = "Hold F: ignite the engine";

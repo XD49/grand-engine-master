@@ -47,6 +47,12 @@ namespace GrandEngine
         {
             var e = EngineCore.I;
             if (In.Down(K.Confirm)) e.CloseReport();
+            // any key or click closes the black box (after a short beat, so the last push doesn't skip it)
+            if (e.State == EngineState.Report && e.ReportAge > 0.6f)
+            {
+                var kb = UnityEngine.InputSystem.Keyboard.current; var ms = UnityEngine.InputSystem.Mouse.current;
+                if ((kb != null && kb.anyKey.wasPressedThisFrame) || (ms != null && (ms.leftButton.wasPressedThisFrame || ms.rightButton.wasPressedThisFrame))) e.CloseReport();
+            }
             if (In.Down(K.Shop)) shop = !shop;
             flashT -= Time.unscaledDeltaTime;
             popT -= Time.unscaledDeltaTime;
@@ -79,7 +85,7 @@ namespace GrandEngine
             float W = Screen.width, H = Screen.height;
 
             // ---- Top left: shift, quota, omen, streak, wallet
-            var tl = Panel(new Rect(12 * s, 12 * s, 430 * s, 232 * s));
+            var tl = Panel(new Rect(12 * s, 12 * s, 430 * s, 246 * s));
             float x = tl.x + 12 * s, y = tl.y + 8 * s, w = tl.width - 24 * s;
             int secs = Mathf.CeilToInt(sh.timeLeft);
             GUI.Label(new Rect(x, y, w, 30 * s), $"SHIFT {sh.index + 1}     {secs / 60}:{secs % 60:00}" + (sh.timeLeft <= 0 && e.Running ? "  (finish the burn)" : ""), mid); y += 32 * s;
@@ -87,10 +93,10 @@ namespace GrandEngine
             Bar(new Rect(x, y, w, 12 * s), sh.Progress, sh.Progress >= 1 ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.6f, 0.2f)); y += 18 * s;
             GUI.Label(new Rect(x, y, w, 46 * s), $"Omen: {Omens.Name}. {Omens.Text}", small); y += 46 * s;
             var cl0 = e.Combos;
-            string armTxt = cl0.ArmReady ? $"Combo arm READY: {cl0.ArmCombo.name} (Q)" : $"Combo arm loading from belts {cl0.arm.Count}/3";
-            GUI.Label(new Rect(x, y, w, 24 * s), armTxt, small); y += 24 * s;
-            for (int i = 0; i < 3; i++) Fill(new Rect(x + i * 26 * s, y, 22 * s, 8 * s), i < cl0.arm.Count ? Ore.Color(cl0.arm[i]) : new Color(0, 0, 0, 0.5f));
-            y += 12 * s;
+            GUI.Label(new Rect(x, y, w, 24 * s), ArmStatus(), small); y += 24 * s;
+            int rackN = 0; foreach (var rk in Rack.All) rackN += rk.items.Count;
+            GUI.Label(new Rect(x, y, w, 24 * s), Rack.All.Count == 0 ? "No stoking rack yet: place one by the engine (8)" : $"Racks {Rack.All.Count}: {rackN} cards ready", small);
+            y += 24 * s;
             GUI.Label(new Rect(x, y, w, 30 * s), $"Credits {GameState.Credits:N0}    Catalysts {GameState.Catalysts}    Carry {en.carry.Count}/{GameState.Carry}", small);
 
             // ---- Top right: the engine
@@ -115,17 +121,18 @@ namespace GrandEngine
             if (e.Running) BurnUI(e, en, s, W, H);
 
             // ---- Bottom: hotbar, hint, controls
-            float hb = 7 * 140 * s;
+            int nk = GameState.Kinds;
+            float hb = nk * 132 * s;
             if (!e.Running)
             {
             var bot = Panel(new Rect(W / 2 - hb / 2, H - 196 * s, hb, 64 * s));
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < nk; i++)
             {
                 var k = (BKind)i;
-                var r = new Rect(bot.x + i * 140 * s + 4 * s, bot.y + 4 * s, 132 * s, 56 * s);
+                var r = new Rect(bot.x + i * 132 * s + 4 * s, bot.y + 4 * s, 124 * s, 56 * s);
                 if (b.on && b.sel == k) Fill(r, new Color(1f, 0.6f, 0.2f, 0.45f));
                 string name = GameState.BNames[i].Replace(" x10", "");
-                if (GUI.Button(r, $"{i + 1}  {name}\n{GameState.Stock[i]} in stock")) { b.sel = k; b.on = true; }
+                if (GUI.Button(r, $"{(i + 1) % 10}  {name}\n{GameState.Stock[i]} in stock")) { b.sel = k; b.on = true; }
             }
             }
             if (b.on) GUI.Label(new Rect(0, H - 226 * s, W, 28 * s), $"BUILD: {GameState.BNames[(int)b.sel].Replace(" x10", "")}  facing {"NESW"[b.dir]}   {b.Status}", new GUIStyle(center) { fontStyle = FontStyle.Bold });
@@ -135,8 +142,8 @@ namespace GrandEngine
             if (!e.Running && en.ShipHold > 0) Bar(new Rect(W / 2 - 100 * s, H - 80 * s, 200 * s, 10 * s), en.ShipHold, new Color(1f, 0.55f, 0.15f));
             string ctrl = e.Running
                 ? "Click cards (or 1-6) to feed in order    Q fire combo arm    SPACE push    HOLD F ship    V vent    belt fuel adds no heat"
-                : b.on ? "Left-drag lay / place    Right-click pick up    R rotate    1-7 pick    B exit build"
-                : "WASD walk    E hand work    B build    TAB shop    HOLD F ignite at engine    C catalyst    Z/X camera    R rotate / right-click pick up under mouse";
+                : b.on ? "Left-drag lay belts (straight; draw across a belt to cross it)    Right-click pick up    R rotate    1-0 pick    B exit build"
+                : "WASD walk    E hand work    B build    TAB shop    HOLD F ignite at engine    C catalyst    Z/X camera    T burn cam    R rotate / right-click pick up under mouse";
             GUI.Label(new Rect(0, H - 70 * s, W, 30 * s), ctrl, center);
 
             // Hover info for splitters
@@ -234,16 +241,16 @@ namespace GrandEngine
                 GUI.Label(new Rect(x, y - 24 * s, 640 * s, 26 * s), $"Combos {r.combos}, best fire streak {r.bestStreak}, combo bonus +{r.comboBonus:0} fuel (inside the fuel above)", small);
                 GUI.Label(new Rect(x, y, 640 * s, 26 * s), $"Pushes {r.steps.Count}.   The next push would have melted: {r.endOdds * 100:0}%" + (r.redline ? "  (45%+ = Redline)" : ""), small);
             }
-            GUI.Label(new Rect(x, rect.yMax - 34 * s, 640 * s, 26 * s), $"Vents {r.vents}.   ENTER to continue", small);
+            GUI.Label(new Rect(x, rect.yMax - 34 * s, 640 * s, 26 * s), $"Vents {r.vents}.   Press any key to continue", small);
         }
 
         void Shop(float s, float W, float H)
         {
-            var rect = Panel(new Rect(W / 2 - 320 * s, H / 2 - 300 * s, 640 * s, 580 * s));
+            var rect = Panel(new Rect(W / 2 - 320 * s, H / 2 - 350 * s, 640 * s, 700 * s));
             Fill(rect, new Color(0, 0, 0, 0.5f));
             float x = rect.x + 20 * s, y = rect.y + 14 * s, w = 600 * s;
             GUI.Label(new Rect(x, y, w, 34 * s), $"WORKSHOP   credits {GameState.Credits:N0}", mid); y += 42 * s;
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < GameState.Kinds; i++)
             {
                 var k = (BKind)i;
                 long c = GameState.BuildCost(k);
@@ -266,6 +273,15 @@ namespace GrandEngine
                 y += 38 * s;
             }
             GUI.Label(new Rect(x, rect.yMax - 34 * s, w, 26 * s), "Click to buy.  TAB to close.  Forges also make catalysts from processed ore.", small);
+        }
+
+        static string ArmStatus()
+        {
+            if (ComboArm.All.Count == 0) return "No combo arm yet (shop, then place it against the engine)";
+            var a = ComboArm.NextReady();
+            if (a != null) return $"Combo arm READY: {a.Loaded.name}  (Q)";
+            int most = 0; foreach (var x in ComboArm.All) most = Mathf.Max(most, x.held.Count);
+            return $"Combo arms {ComboArm.All.Count}: loading {most}/3";
         }
 
         static Color TierColor(int t, bool disc = false)

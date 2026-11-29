@@ -33,7 +33,11 @@ namespace GrandEngine
             return b;
         }
 
-        static readonly K[] Hot = { K.N1, K.N2, K.N3, K.N4, K.N5, K.N6, K.N7 };
+        static readonly K[] Hot = { K.N1, K.N2, K.N3, K.N4, K.N5, K.N6, K.N7, K.N8, K.N9, K.N0 };
+        // Belt drag: the line locks to the row (or column) it starts on; it only turns when the mouse
+        // moves 2+ tiles off that line, so a fast sloppy drag never spills onto the next row.
+        Vector2Int anchor;
+        int axis = -1; // -1 not decided, 0 along x, 1 along y
 
         static int SizeOf(BKind k) => k == BKind.Drill ? 2 : k == BKind.BigDrill ? 3 : 1;
 
@@ -77,20 +81,29 @@ namespace GrandEngine
             {
                 if (sel == BKind.Belt)
                 {
-                    if (last == null) { TryPlace(tile, eng.transform.position); last = tile; }
+                    if (last == null) { TryPlace(tile, eng.transform.position); last = tile; anchor = tile; axis = -1; }
                     else
                     {
-                        // walk from the last tile to the mouse one step at a time, turning the previous belt
-                        int guard = 0;
-                        while (last.Value != tile && guard++ < 40)
+                        var d0 = tile - anchor;
+                        if (axis < 0 && (Mathf.Abs(d0.x) >= 1 || Mathf.Abs(d0.y) >= 1)) axis = Mathf.Abs(d0.x) >= Mathf.Abs(d0.y) ? 0 : 1;
+                        if (axis >= 0)
                         {
-                            var d = tile - last.Value;
-                            var step = Mathf.Abs(d.x) >= Mathf.Abs(d.y) ? new Vector2Int((int)Mathf.Sign(d.x), 0) : new Vector2Int(0, (int)Mathf.Sign(d.y));
-                            int nd = System.Array.IndexOf(Grid.Dirs, step);
-                            dir = nd;
-                            if (lastBelt && lastBelt.origin == last.Value) { lastBelt.dir = nd; lastBelt.transform.rotation = Grid.Rot(nd); }
-                            last = last.Value + step;
-                            TryPlace(last.Value, eng.transform.position);
+                            int perp = axis == 0 ? tile.y - last.Value.y : tile.x - last.Value.x;
+                            if (Mathf.Abs(perp) >= 2) { axis = 1 - axis; anchor = last.Value; } // a deliberate turn
+                            var target = axis == 0 ? new Vector2Int(tile.x, last.Value.y) : new Vector2Int(last.Value.x, tile.y);
+                            // walk from the last tile to the target along the locked axis, turning the previous belt
+                            int guard = 0;
+                            while (last.Value != target && guard++ < 40)
+                            {
+                                var d = target - last.Value;
+                                var step = axis == 0 ? new Vector2Int((int)Mathf.Sign(d.x), 0) : new Vector2Int(0, (int)Mathf.Sign(d.y));
+                                int nd = System.Array.IndexOf(Grid.Dirs, step);
+                                if (lastBelt && lastBelt.origin == last.Value && nd == (lastBelt.dir + 2) % 4) break; // never fold back over the line
+                                dir = nd;
+                                if (lastBelt && lastBelt.origin == last.Value) { lastBelt.dir = nd; lastBelt.transform.rotation = Grid.Rot(nd); }
+                                last = last.Value + step;
+                                TryPlace(last.Value, eng.transform.position);
+                            }
                         }
                     }
                 }
@@ -112,7 +125,10 @@ namespace GrandEngine
                 if (k == BKind.BigDrill && !dep.Big) return "Small vein: use the drill (5)";
                 return null;
             }
+            if (k == BKind.Belt && CanCross(origin)) return null;
             if (!Grid.Free(origin)) return "Tile is taken";
+            if (k == BKind.Rack && !Zone.NearEngine(origin)) return "Racks go next to the engine (within 2 tiles)";
+            if (k == BKind.Arm && !Zone.ArmSlot(origin)) return "The combo arm goes right against an engine side";
             if (k == BKind.Splitter && !Grid.Free(origin + Grid.Dirs[(dir + 1) % 4])) return "Splitter needs 2 free tiles";
             return null;
         }
@@ -124,8 +140,23 @@ namespace GrandEngine
             var origin = drill && dep ? dep.origin : t;
             if (Check(sel, origin, dep, from) != null) return;
             GameState.Stock[(int)sel]--;
+            if (sel == BKind.Belt && CanCross(origin))
+            {
+                // drawing a belt across another one turns that tile into a crossing
+                var old = (BeltTile)Grid.At(origin);
+                var en = Engineer.I;
+                foreach (var o in old.Drain()) if (en) en.Add(o);
+                Grid.Unregister(old);
+                Destroy(old.gameObject);
+                Crossing.Make(origin);
+                lastBelt = null;
+                return;
+            }
             switch (sel)
             {
+                case BKind.Rack: Rack.Make(origin); break;
+                case BKind.Arm: ComboArm.Make(origin); break;
+                case BKind.Inserter: Inserter.Make(origin, dir); break;
                 case BKind.Belt: lastBelt = BeltTile.Make(origin, dir); break;
                 case BKind.Splitter: Splitter.Make(origin, dir); break;
                 case BKind.Smelter: Smelter.Make(origin, dir); break;
@@ -135,6 +166,9 @@ namespace GrandEngine
                 case BKind.BigDrill: Drill.Place(dep); break;
             }
         }
+
+        // A straight belt running across the drag direction can become a crossing.
+        bool CanCross(Vector2Int t) => Grid.At(t) is BeltTile b && !b.wrecked && b.dir % 2 != dir % 2 && b.CornerSide < 0 && b != lastBelt;
 
         // Pick a building back up. Whatever ore it held goes into your carry stack (Factorio-style).
         void Remove(Vector2Int t)
@@ -146,7 +180,7 @@ namespace GrandEngine
             if (c.magnitude > Tune.Reach) return;
             if (!b.wrecked)
             {
-                GameState.Stock[(int)b.kind]++; // wrecks are scrap
+                GameState.Stock[(int)b.kind] += b is Crossing ? 2 : 1; // wrecks are scrap; a crossing gives back both belts
                 foreach (var o in b.Drain()) en.Add(o);
             }
             if (b is Drill d) d.deposit.drill = null;
