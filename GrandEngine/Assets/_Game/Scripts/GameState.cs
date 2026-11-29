@@ -73,7 +73,7 @@ namespace GrandEngine
         // v7.4 C: bars score ScoreScale x their value x their milestone multiplier.
         public const int ScoreScale = 10;
         // v7.4 B: smelt this many bars of one type in a run and that type's score doubles (each step).
-        public static readonly int[] MilestoneAt = { 50, 200, 500, 1500, 4000 }; // v7.3: x3 (was x4), the quota now counts smelted bars
+        public static readonly int[] MilestoneAt = { 100, 300, 800, 2000, 5000 }; // v7.4.1: first x2 later (stage 2 went by in 3 min)
         // v7.3 smelting: shipping queues a batch; bars come out one per BarTime / speed.
         public const float BarTime = 1.0f, CoolGrace = 10f, HotStep = 0.06f, MultSpeed = 0.15f;
         public const int HotMax = 5;

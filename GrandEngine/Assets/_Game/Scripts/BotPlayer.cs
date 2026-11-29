@@ -138,7 +138,7 @@ namespace GrandEngine
             if (E.QueueFull) return false;
             if (E.Count + En.CountOf(OreType.Coal) < needCoal) return false;
             int ore = E.ForgeIn + Surplus(OreType.Iron) + Surplus(OreType.Copper);
-            return ore >= GameState.Hopper / 2 || E.Count >= GameState.Capacity || coalLine;
+            return ore >= Mathf.Min(GameState.Hopper / 2, 12); // v7.4.1: never burn coal alone (it scores nothing)
         }
 
         // What we want to carry for the next research and the next building (raw ore equivalents in want[]).
