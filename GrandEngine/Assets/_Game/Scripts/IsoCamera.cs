@@ -48,7 +48,7 @@ namespace GrandEngine
             bool burnView = BurnCamOn && e && en && e.Running && e.InReach(en.transform.position);
             burnK = Mathf.MoveTowards(burnK, burnView ? 1f : 0f, Time.deltaTime / 0.6f);
             float k = Mathf.SmoothStep(0, 1, burnK);
-            var want = target ? Vector3.Lerp(target.position, new Vector3(target.position.x * 0.4f, 2.2f, target.position.z * 0.4f), k) : focus;
+            var tp = target ? target.position : focus; var toEng = new Vector3(-tp.x, 0, -tp.z); var want = target ? Vector3.Lerp(tp, tp + (toEng.sqrMagnitude > 0.01f ? toEng.normalized * 2.5f : Vector3.zero) + Vector3.up * 2.2f, k) : focus; // v7.1: swoop toward the wall you stand at
             focus = Vector3.Lerp(focus, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
             var rot = Quaternion.Euler(Mathf.Lerp(35f, 22f, k), yaw, 0f);
             float shake = kick + rumble;

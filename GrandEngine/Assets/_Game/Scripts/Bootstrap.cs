@@ -53,20 +53,18 @@ namespace GrandEngine
             new GameObject("Factory").AddComponent<Factory>();
             EngineCore.Make();
 
-            // Starter veins: close, small and slow (2x2, small drill). Big veins: far out, fast (3x3, big drill).
-            // Veins never run dry; later quotas simply outgrow the starter veins.
-            OreType[] starter = { OreType.Iron, OreType.Copper, OreType.Iron, OreType.Copper, OreType.Aurite };
-            for (int i = 0; i < starter.Length; i++)
-            {
-                float a = i * 137.5f * Mathf.Deg2Rad + 0.4f;
-                float rate = starter[i] == OreType.Aurite ? 0.3f : starter[i] == OreType.Copper ? 0.5f : 0.6f;
-                PlaceVein(a, Random.Range(9f, 14f), 2, starter[i], rate, world);
-            }
-            for (int i = 0; i < 6; i++)
-            {
-                float a = i * 60f * Mathf.Deg2Rad + Random.Range(-0.3f, 0.3f);
-                PlaceVein(a, Random.Range(28f, 42f), 3, (OreType)(i % 3), Random.Range(0.9f, 1.3f), world);
-            }
+            // v7.1: every vein sits on the south side, the one side that is open and powered at stage 1.
+            // Starter veins (2x2, small drill) a few steps from the engine wall; big veins (3x3) at the back of the field;
+            // a last row further out that the field only reaches at later stages. Veins never run dry.
+            int wall = -EngineCore.R - 1;
+            (int x, int z, OreType t, float rate)[] starter = {
+                (-3, wall - 5, OreType.Coal, 0.6f), (-12, wall - 6, OreType.Iron, 0.6f), (8, wall - 5, OreType.Copper, 0.5f),
+                (15, wall - 11, OreType.Iron, 0.6f), (-18, wall - 12, OreType.Copper, 0.5f), (3, wall - 12, OreType.Coal, 0.6f), (-7, wall - 15, OreType.Aurite, 0.3f) };
+            foreach (var v in starter) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 2, v.t, v.rate, world);
+            (int x, int z, OreType t)[] big = { (-15, wall - 21, OreType.Iron), (10, wall - 20, OreType.Copper), (-2, wall - 22, OreType.Coal), (18, wall - 21, OreType.Aurite) };
+            foreach (var v in big) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 3, v.t, Random.Range(0.9f, 1.3f), world);
+            (int x, int z, OreType t)[] far = { (-10, wall - 30, OreType.Iron), (6, wall - 31, OreType.Copper), (16, wall - 34, OreType.Coal), (-19, wall - 35, OreType.Aurite) };
+            foreach (var v in far) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 3, v.t, Random.Range(1.3f, 1.7f), world);
 
             // Ancient craters at the map's edge: the old civilisation's stakes, written on the land
             for (int i = 0; i < 3; i++)
@@ -86,7 +84,7 @@ namespace GrandEngine
             }
 
             Engineer.MakePod();
-            var eng = Engineer.Make(new Vector3(0, 0, -6f));
+            var eng = Engineer.Make(new Vector3(0, 0, -19f));
             Tech.Reset(); Quick.Reset(); Craft.Queue.Clear(); Craft.T = 0;
             Telemetry.Begin();
             // v6.6: hand first. No starting buildings: mine, hand-craft, research.
@@ -96,6 +94,19 @@ namespace GrandEngine
             var cam = IsoCamera.Make(eng.transform);
             PostFx(cam.GetComponent<Camera>());
             new GameObject("HUD").AddComponent<Hud>();
+        }
+
+        static void PlaceAt(int x, int z, int size, OreType type, float rate, Transform parent)
+        {
+            for (int tries = 0; tries < 8; tries++)
+            {
+                var o = new Vector2Int(x + (tries % 3 - 1) * tries, z - tries / 2);
+                bool free = true;
+                for (int i = -1; i <= size; i++) for (int j = -1; j <= size; j++) if (!Grid.Free(o + new Vector2Int(i, j))) free = false;
+                if (!free) continue;
+                Deposit.Make(o, size, type, rate, parent);
+                return;
+            }
         }
 
         static void PlaceVein(float angle, float radius, int size, OreType type, float rate, Transform parent)

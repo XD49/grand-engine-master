@@ -33,8 +33,20 @@ Any new content (a district, an ore, a tier) plugs into the same five steps.
   - Shipping gives bars, power, stage progress and Embers (from clean shifts in the red).
   - Embers pay for the deeper tech columns and the relic gifts.
 
+## v7.1 changes (director, after the v7.0 playtest)
+- **Coal is the engine's fuel.** The burn eats coal, and each shift costs coal. With no coal there is no ignition; when the coal runs out, the burn flames out.
+- **Ore is what the engine smelts.** Raw ore loaded before or during a burn has no limit, and it all comes out as bars when you ship. The engine is the big shared smelter. How much it handles depends on the feed and output lines you build around it.
+- **What an open side takes:** coal (up to the chamber capacity), raw ore (no limit) and parts (they mend the engine). Bars stay out.
+- **Inserters** feed coal and ore in, and take bars out.
+- **The engine is 31 tiles wide.** At stage 1 its south side is the whole playfield. The power field is a zone in front of each open side: 24 m out, plus 8 m per stage, running 6 m past the corners.
+- **All veins are on the south side.** Coal, iron and copper starter veins sit close to the wall, the big veins sit at the back of the field, and a far row comes into range at stages 2 to 3.
+- **No carry limit and no slowdown.**
+- **Chest:** 4 iron bars to craft, unlocked from the start, holds 400 items.
+  - Hold E to store everything you carry; click an item on the chest panel to take all of it.
+  - Inserters put items in and take them out. Chests are where a bus starts.
+
 ## Hand stage
-- Inventory is 40 slots.
+- No carry limit (v7.1).
 - Clicking a recipe auto-crafts the missing intermediates from what you carry. Example: an inserter from raw ore queues 6 steps.
 - Cancelling any step cancels its whole chain and refunds the parts.
 

@@ -303,7 +303,7 @@ namespace GrandEngine
         }
 
         public override bool OutputsTo(Vector2Int to) => to == Front;
-        public override bool CanTake(OreType ore, Vector2Int from) => !Ore.Processed(ore) && from != Front && input.Count < 2;
+        public override bool CanTake(OreType ore, Vector2Int from) => Ore.Raw(ore) && from != Front && input.Count < 2;
         public override void Take(OreType ore, Vector2Int from) => input.Enqueue(ore);
 
         public override void Tick(float dt)

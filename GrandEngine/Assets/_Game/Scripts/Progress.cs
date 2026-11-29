@@ -137,7 +137,8 @@ namespace GrandEngine
             Done.Clear(); Active = null; ActiveT = 0;
             for (int i = 0; i < Unlocked.Length; i++) Unlocked[i] = false;
             for (int i = 0; i < RecipeOn.Length; i++) RecipeOn[i] = false;
-            // v6.6: nothing is unlocked. You start with your hands.
+            // v6.6: nothing is unlocked. You start with your hands. v7.1: except the chest, you need somewhere to put things.
+            Unlocked[(int)BKind.Chest] = true;
             SocketCap = 2; BeltMult = InserterMult = ArmMult = 1f;
         }
     }
@@ -179,6 +180,7 @@ namespace GrandEngine
             B(BKind.Assembler, 4f, G, G, G, G, CuB, CuB, CuB),
             B(BKind.Forge, 6f, Ci, Ci, Le),
             B(BKind.Rack, 2f, FeB, FeB, FeB, FeB),
+            B(BKind.Chest, 1f, FeB, FeB, FeB, FeB),
             B(BKind.Arm, 5f, G, G, G, CuB, CuB),
         });
         public static Recipe For(BKind k) { foreach (var r in Builds) if (r.kind == k) return r; return null; }
@@ -311,7 +313,7 @@ namespace GrandEngine
 
         public static void Reset()
         {
-            BKind[] d = { BKind.Belt, BKind.Inserter, BKind.Splitter, BKind.Drill, BKind.BigDrill, BKind.Smelter, BKind.Assembler, BKind.Rack, BKind.Arm, BKind.Forge };
+            BKind[] d = { BKind.Belt, BKind.Inserter, BKind.Chest, BKind.Splitter, BKind.Drill, BKind.BigDrill, BKind.Smelter, BKind.Assembler, BKind.Rack, BKind.Arm };
             for (int i = 0; i < 10; i++) Slot[i] = (int)d[i];
         }
 
@@ -358,7 +360,7 @@ namespace GrandEngine
                 PathNow = System.IO.Path.Combine(dir, name);
                 w = new StreamWriter(PathNow, true, new UTF8Encoding(false)) { AutoFlush = true };
             }
-            Log("session_start", "version", Application.version, "build", "graybox-v7.0", "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
+            Log("session_start", "version", Application.version, "build", "graybox-v7.1", "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
             Application.quitting += () => { Log("session_end", "minutes", (UnityEngine.Time.realtimeSinceStartup - started) / 60f, "runs", GameState.Runs, "meltdowns", GameState.Meltdowns, "researched", Tech.Done.Count); w?.Close(); w = null; };
         }
 

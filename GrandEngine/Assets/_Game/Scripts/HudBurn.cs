@@ -184,7 +184,7 @@ namespace GrandEngine
             var stStyle = new GUIStyle(numStyle);
             if (L >= 2) stStyle.fontSize = Mathf.RoundToInt(stStyle.fontSize * (1f + 0.06f * Mathf.Abs(Mathf.Sin(Time.time * 26f))));
             Box(new Rect(x + bw * 2, y, bw - 8 * s, 78 * s), "Fire streak", cl.Streak > 1 ? $"{cl.Streak} (+{(cl.Streak - 1) * 10}%)" : $"{cl.Streak}", stStyle, TierColor(L), ComboLine.TierName(L), TierColor(L));
-            Box(new Rect(x + bw * 3, y, bw - 8 * s, 78 * s), "Fuel value in", $"{e.Fuel:0}", numStyle, Color.white, $"chamber {e.Count}  dry in {Mathf.Max(0, e.StarveIn):0}s");
+            Box(new Rect(x + bw * 3, y, bw - 8 * s, 78 * s), "Coal left", $"{e.Count}", numStyle, Color.white, $"dry in {Mathf.Max(0, e.StarveIn):0}s: feed coal");
             y += 84 * s;
 
             // v6.6 shift log: one chip per gear shift this burn (+0.25 per step, doubled in the red)

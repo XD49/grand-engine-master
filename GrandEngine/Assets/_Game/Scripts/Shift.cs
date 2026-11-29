@@ -61,7 +61,7 @@ namespace GrandEngine
             new Reward { name = "A free smelter", apply = () => GameState.Stock[(int)BKind.Smelter] += 1 },
             new Reward { name = "Mend the engine +30%", apply = () => GameState.Integrity = Mathf.Min(Tune.IntegrityMax, GameState.Integrity + 30f) },
             new Reward { name = "Engine tolerance +1", apply = () => GameState.BonusTolerance += 1 },
-            new Reward { name = "Carry stack +10", apply = () => GameState.BonusCarry += 10 },
+            new Reward { name = "4 chests", apply = () => GameState.Stock[(int)BKind.Chest] += 4 },
         };
 
         public bool Modal => pendingOffer != null || picks != null || over;

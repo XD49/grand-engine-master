@@ -83,7 +83,9 @@ namespace GrandEngine
         Transform core;
         readonly List<Renderer> socketVis = new List<Renderer>();
         BlastRing ring;
-        public const float Half = 3.5f;
+        // v7.1: the Grand Engine is huge: 31 x 31 tiles (-15..15). One side faces your whole factory.
+        public const int R = 15;
+        public const float Half = R + 0.5f;
 
         // v7 forge: raw ore that goes into a burn comes out as bars when you ship, x the multiplier (x0.5 base: at x1 it matches the hand).
         public const float ForgeYield = 0.5f;
@@ -107,45 +109,50 @@ namespace GrandEngine
             var e = root.AddComponent<EngineCore>();
             I = e;
             e.kind = BKind.Belt; // not buildable; never wrecked
-            e.origin = new Vector2Int(-3, -3);
-            e.size = new Vector2Int(7, 7);
+            e.origin = new Vector2Int(-R, -R);
+            e.size = new Vector2Int(2 * R + 1, 2 * R + 1);
             var steel = new Color(0.36f, 0.38f, 0.42f);
-            Prim.Box("Plinth", root.transform, new Vector3(7f, 1f, 7f), Vector3.zero, new Color(0.26f, 0.27f, 0.3f));
+            float W = 2 * R + 1, P = R - 1.6f;
+            Prim.Box("Plinth", root.transform, new Vector3(W, 1.6f, W), Vector3.zero, new Color(0.26f, 0.27f, 0.3f));
             for (int i = 0; i < 4; i++)
             {
-                var c = new Vector3(i < 2 ? -2.6f : 2.6f, 1f, i % 2 == 0 ? -2.6f : 2.6f);
-                Prim.Box("Pillar", root.transform, new Vector3(1.1f, 6.5f, 1.1f), c, steel);
+                var c = new Vector3(i < 2 ? -P : P, 1f, i % 2 == 0 ? -P : P);
+                Prim.Box("Pillar", root.transform, new Vector3(3.2f, 15f, 3.2f), c + Vector3.up * 7.5f, steel);
             }
-            Prim.Box("Crown", root.transform, new Vector3(6.6f, 0.6f, 6.6f), new Vector3(0, 7.4f, 0), steel);
-            var coreGo = Prim.Box("Core", root.transform, new Vector3(3.2f, 5.6f, 3.2f), new Vector3(0, 1.2f, 0), new Color(0.2f, 0.12f, 0.08f));
+            Prim.Box("Crown", root.transform, new Vector3(W - 0.6f, 1.4f, W - 0.6f), new Vector3(0, 16.2f, 0), steel);
+            var coreGo = Prim.Box("Core", root.transform, CoreSize, new Vector3(0, 7.2f, 0), new Color(0.2f, 0.12f, 0.08f));
             e.core = coreGo.transform;
             e.coreMat = Prim.Emissive(new Color(0.25f, 0.13f, 0.08f));
             coreGo.GetComponent<Renderer>().sharedMaterial = e.coreMat;
-            // Typed intake rims: N iron, E copper, S aurite, W processed
+            // Intake rims (orange = open) and a glowing furnace mouth on every face, so the tells show from any side
             for (int i = 0; i < 4; i++)
             {
                 var d = Grid.Dirs[i];
                 var dir = new Vector3(d.x, 0, d.y);
-                var rim = Prim.Box("Intake_" + SideName(i), root.transform, new Vector3(6.6f, 0.35f, 0.5f), dir * 3.2f + Vector3.up * 1f, SideColor(i));
+                var rim = Prim.Box("Intake_" + i, root.transform, new Vector3(W - 1f, 0.5f, 0.8f), dir * (Half - 0.3f) + Vector3.up * 1.05f, SideColor(i));
                 rim.transform.localRotation = Quaternion.LookRotation(dir);
                 e.rims[i] = rim.GetComponent<Renderer>();
+                var mouth = Prim.Box("Mouth_" + i, root.transform, new Vector3(16f, 6f, 0.3f), dir * (Half - 0.6f) + Vector3.up * 5f, Color.black);
+                mouth.transform.localRotation = Quaternion.LookRotation(dir);
+                mouth.GetComponent<Renderer>().sharedMaterial = e.coreMat;
+                Prim.Box("Wall_" + i, root.transform, new Vector3(W - 6f, 14f, 0.6f), dir * (Half - 1.4f) + Vector3.up * 8f, new Color(0.3f, 0.31f, 0.35f)).transform.localRotation = Quaternion.LookRotation(dir);
             }
-            // Six catalyst sockets on the crown
+            // Six catalyst sockets on the crown, at the south edge where you can see them
             for (int i = 0; i < Tune.Sockets; i++)
             {
-                float a = i * 60f * Mathf.Deg2Rad;
-                var s = Prim.Shape(PrimitiveType.Sphere, "Socket", root.transform, Vector3.one * 0.55f, new Vector3(Mathf.Cos(a) * 2.2f, 8.1f, Mathf.Sin(a) * 2.2f), new Color(0.15f, 0.12f, 0.18f));
+                var s = Prim.Shape(PrimitiveType.Sphere, "Socket", root.transform, Vector3.one * 1.4f, new Vector3(-6.25f + i * 2.5f, 17.4f, -R + 2f), new Color(0.15f, 0.12f, 0.18f));
                 e.socketVis.Add(s.GetComponent<Renderer>());
             }
             var lg = new GameObject("CoreLight");
             lg.transform.SetParent(root.transform, false);
-            lg.transform.localPosition = new Vector3(0, 4f, 0);
+            lg.transform.localPosition = new Vector3(0, 7f, -Half - 3f);
             e.coreLight = lg.AddComponent<Light>();
             e.coreLight.type = LightType.Point;
-            e.coreLight.range = 22f;
+            e.coreLight.range = 40f;
             e.coreLight.intensity = 0f;
             root.AddComponent<EngineHum>().engine = e;
             e.fire = EngineFire.Make(root.transform);
+            e.fire.transform.localPosition = new Vector3(0, 9.6f, -R + 4f);
             e.Combos.OnCombo = (d, m, bonus, disc) => { e.fire.Burst(8 + 4 * e.Combos.Tier, e.Combos.Tier >= 3 ? new Color(0.4f, 0.7f, 1f) : new Color(1f, 0.7f, 0.2f)); IsoCamera.Kick(0.06f + 0.03f * e.Combos.Tier); e.report?.Note(e.Heat); };
             e.Combos.OnBreak = () => e.fire.Smoke();
             e.Combos.Gentle = (h, a) => e.GentleAdd(h, a, Tune.RedComboStep);
@@ -159,15 +166,20 @@ namespace GrandEngine
         public static string SideName(int side) => SideOpen(side) ? "open" : $"stage {OpensAtStage(side)}";
         public static Color SideColor(int side) => SideOpen(side) ? new Color(1f, 0.6f, 0.2f) : new Color(0.2f, 0.2f, 0.22f);
 
+        static readonly Vector3 CoreSize = new Vector3(14f, 12f, 14f);
+
         static int SideOf(Vector2Int from)
         {
-            if (from.y > 3) return 0;
-            if (from.x > 3) return 1;
-            if (from.y < -3) return 2;
+            if (from.y > R) return 0;
+            if (from.x > R) return 1;
+            if (from.y < -R) return 2;
             return 3;
         }
 
-        public static bool SideAccepts(int side, OreType t) => SideOpen(side);
+        // v7.1: an open side takes coal (fuel, up to the chamber capacity), raw ore (no limit: it all smelts) and parts (they mend).
+        // Bars have nothing to do in the engine.
+        public static bool Feedable(OreType t) => t == OreType.Coal || Ore.Raw(t) || Ore.Part(t);
+        public static bool SideAccepts(int side, OreType t) => SideOpen(side) && Feedable(t);
 
         public Vector3 Centre3 => Vector3.zero;
 
@@ -179,13 +191,18 @@ namespace GrandEngine
         // Hand-fed items never block the belts: belts fill up to capacity counting only what is not hand-fed.
         int handItems;
         public bool BeltRoom => State != EngineState.Report && Count - handItems < GameState.Capacity;
-        public override bool CanTake(OreType t, Vector2Int from) => BeltRoom && SideAccepts(SideOf(from), t);
+        public override bool CanTake(OreType t, Vector2Int from) => State != EngineState.Report && SideAccepts(SideOf(from), t) && (t != OreType.Coal || BeltRoom);
         public override void Take(OreType t, Vector2Int from) => Add(t, false);
         public void AddFuel(OreType t) => Add(t, false); // combo arm pass-through
 
         // Hand feeding: the engineer is the sorter, any ore at any side.
         // During a burn your hand always has room (belts stop at capacity; overstuffing just runs hotter).
-        public bool HandFeed(OreType t) { if (!Room && !Running) return false; if (State == EngineState.Report) return false; Add(t, true); return true; }
+        public bool HandFeed(OreType t)
+        {
+            if (State == EngineState.Report || !Feedable(t)) return false;
+            if (t == OreType.Coal && !Room && !Running) return false;
+            Add(t, true); return true;
+        }
 
         // Q: the combo arm drops its loaded combo into the line, all at once, when you choose.
         public bool FireArm(List<OreType> items)
@@ -195,7 +212,7 @@ namespace GrandEngine
             float fuel = Fuel, heat = Heat;
             foreach (var t in items)
             {
-                contents.Add(t); fuel += Ore.Value(t); seen |= 1 << (int)t; GameState.Delivered(Ore.Value(t));
+                Store(t); fuel += Ore.Value(t); seen |= 1 << (int)t; GameState.Delivered(Ore.Value(t));
                 heat += GentleAdd(heat, Combo.HandHeat, Tune.RedFeedStep);
                 Combos.line.Add(t);
             }
@@ -218,18 +235,24 @@ namespace GrandEngine
             return s.ToString().Trim();
         }
 
+        // v7.1: coal goes in the chamber (the burn eats it), raw ore goes on the smelt pile, parts mend the engine.
+        void Store(OreType t)
+        {
+            if (t == OreType.Coal) contents.Add(t);
+            else if (Ore.Raw(t)) forgeIn[(int)t]++;
+            mendIn += Ore.Mend(t);
+        }
+
         void Add(OreType t, bool hand)
         {
             if (Running) { if (hand) handFed++; else beltItems++; }
-            contents.Add(t);
+            Store(t);
             Fuel += Ore.Value(t);
-            mendIn += Ore.Mend(t);
-            if ((int)t < 3) forgeIn[(int)t]++;
             seen |= 1 << (int)t;
             GameState.Delivered(Ore.Value(t));
-            if (Running && hand)
+            if (Running && hand && t == OreType.Coal) handItems++;
+            if (Running && hand && t != OreType.Coal)
             {
-                handItems++;
                 Telemetry.Log("feed", "item", t.ToString(), "heat", Heat, "in_red", InRed, "fuel", Fuel, "count", Count);
                 if (InRed) Fuel += Ore.Value(t) * (Tune.RedPay - 1f);
                 float fuel = Fuel, heat = Heat + GentleAdd(Heat, Combo.HandHeat, Tune.RedFeedStep);
@@ -356,7 +379,7 @@ namespace GrandEngine
                 "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat, "forged", forged, "output_waiting", output.Count);
             EndRun();
             Flash?.Invoke((redline ? "REDLINE" : flameOut ? "FLAMED OUT" : "SHIPPED") + (forged > 0 ? $"   FORGED {forged} BARS" : "") + $"   power x{Multiplier:0.##}" + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
-            var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(1f, 1.5f, 1f), Vector3.up * 8f, new Color(0.91f, 0.87f, 0.78f));
+            var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(2f, 3f, 2f), new Vector3(0, 18f, -R + 4f), new Color(0.91f, 0.87f, 0.78f));
             pod.AddComponent<Rise>();
         }
 
@@ -386,7 +409,7 @@ namespace GrandEngine
         {
             for (int i = 0; i < Mathf.Min(n, 24); i++)
             {
-                var g = Prim.Shape(PrimitiveType.Sphere, "Ember", null, Vector3.one * 0.35f, Vector3.up * 8f, new Color(1f, 0.45f, 0.1f), true);
+                var g = Prim.Shape(PrimitiveType.Sphere, "Ember", null, Vector3.one * 0.35f, new Vector3(0, 18f, -R + 4f), new Color(1f, 0.45f, 0.1f), true);
                 var m = Prim.Emissive(new Color(1f, 0.45f, 0.1f)); m.SetColor("_EmissionColor", new Color(1f, 0.5f, 0.15f) * 3f);
                 g.GetComponent<Renderer>().sharedMaterial = m;
                 g.layer = Layers.Debris;
@@ -492,33 +515,33 @@ namespace GrandEngine
             coreLight.intensity = (Running ? 1.5f + 25f * Mathf.Pow(r, 3f) : 0.3f) * flicker;
             coreLight.color = hot;
             if (Running) IsoCamera.Rumble(Mathf.Pow(Mathf.Max(0, r - 0.45f), 2f) * 1.1f);
-            core.localScale = new Vector3(3.2f, 5.6f, 3.2f) * (1f + (Running ? 0.03f * r * Mathf.Sin(Time.time * (10f + 40f * r)) : 0f) + 0.04f * StepPop);
+            core.localScale = CoreSize * (1f + (Running ? 0.03f * r * Mathf.Sin(Time.time * (10f + 40f * r)) : 0f) + 0.04f * StepPop);
         }
     }
 
     // The meltdown blast: wrecks what's inside the ring, kills the engineer if inside, big ones crater the land.
     public static class Blast
     {
+        // v7.1: distance from the engine's outer wall (it is a 31-tile square now)
+        public static float EdgeDist(Vector3 p) => Mathf.Max(0f, Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) - EngineCore.Half);
         public static int Detonate(float radius)
         {
             int n = 0;
             foreach (var b in Grid.all.ToArray())
             {
                 if (b is EngineCore || b.wrecked) continue;
-                var c = b.Centre; c.y = 0;
-                if (c.magnitude - 0.5f < radius) { b.Wreck(); n++; }
+                if (EdgeDist(b.Centre) - 0.5f < radius) { b.Wreck(); n++; }
             }
             var eng = Engineer.I;
             if (eng && radius > Tune.BlastBase + 0.1f)
             {
-                var p = eng.transform.position; p.y = 0;
-                if (p.magnitude < radius) eng.Die();
+                if (EdgeDist(eng.transform.position) < radius) eng.Die();
             }
             if (radius >= Tune.CraterRadius)
             {
                 // The crater can blast open a new rich vein at its rim
                 float a = Random.Range(0, Mathf.PI * 2);
-                var o = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(a) * (radius + 3)), Mathf.RoundToInt(Mathf.Sin(a) * (radius + 3)));
+                var o = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(a) * (radius + 3 + EngineCore.Half)), Mathf.RoundToInt(Mathf.Sin(a) * (radius + 3 + EngineCore.Half)));
                 bool free = true;
                 for (int x = -1; x < 4; x++) for (int y = -1; y < 4; y++) if (!Grid.Free(o + new Vector2Int(x, y))) free = false;
                 if (free) Deposit.Make(o, 3, (OreType)Random.Range(0, 3), 1.6f, null);
@@ -532,7 +555,7 @@ namespace GrandEngine
                 rb.linearVelocity = Random.insideUnitSphere * (6f + radius * 0.6f) + Vector3.up * 8f;
                 Object.Destroy(slag, 6f);
             }
-            BlastFlash.Make(radius);
+            BlastFlash.Make(radius + EngineCore.Half);
             return n;
         }
     }
@@ -562,12 +585,13 @@ namespace GrandEngine
         {
             if (gameObject.activeSelf != on) gameObject.SetActive(on);
             if (!on) return;
-            float len = 2 * Mathf.PI * radius / N;
+            float h = radius + EngineCore.Half, len = 8f * h / N;
             for (int i = 0; i < N; i++)
             {
-                float a = (i + 0.5f) / N * Mathf.PI * 2;
-                segs[i].localPosition = new Vector3(Mathf.Cos(a) * radius, 0.03f, Mathf.Sin(a) * radius);
-                segs[i].localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0);
+                int side = i * 4 / N; float u = ((i % (N / 4)) + 0.5f) / (N / 4) * 2f - 1f;
+                var d = Grid.Dirs[side]; var across = new Vector3(-d.y, 0, d.x);
+                segs[i].localPosition = new Vector3(d.x, 0, d.y) * h + across * (u * h) + Vector3.up * 0.03f;
+                segs[i].localRotation = Quaternion.LookRotation(across);
                 segs[i].localScale = new Vector3(0.12f, 0.04f, len * 0.7f);
             }
             float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * (hot ? 8f : 3f));

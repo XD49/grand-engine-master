@@ -17,7 +17,7 @@ namespace GrandEngine
 
     public static class Combo
     {
-        static Family F(OreType t) => Ore.FamilyOf(t);
+        static Family F(OreType t) => t == OreType.Coal ? (Family)(-1) : Ore.FamilyOf(t);
         static bool IsOre(OreType t) => !Ore.Processed(t);
 
         // Checked on the tail of the line, first match wins. Placeholder numbers from the Design Studio toy.

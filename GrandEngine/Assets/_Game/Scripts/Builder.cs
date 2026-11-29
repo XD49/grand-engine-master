@@ -161,6 +161,7 @@ namespace GrandEngine
                 case BKind.Rack: Rack.Make(origin); break;
                 case BKind.Arm: ComboArm.Make(origin); break;
                 case BKind.Inserter: Inserter.Make(origin, dir); break;
+                case BKind.Chest: Chest.Make(origin); break;
                 case BKind.Belt: lastBelt = BeltTile.Make(origin, dir); break;
                 case BKind.Splitter: Splitter.Make(origin, dir); break;
                 case BKind.Smelter: Smelter.Make(origin, dir); break;
@@ -179,8 +180,8 @@ namespace GrandEngine
             {
                 var m = Prim.Emissive(new Color(0.2f, 0.6f, 0.3f));
                 m.SetColor("_EmissionColor", new Color(0.3f, 1f, 0.45f) * 0.6f);
-                for (int x = -5; x <= 5; x++)
-                    for (int y = -5; y <= 5; y++)
+                for (int x = -EngineCore.R - 2; x <= EngineCore.R + 2; x++)
+                    for (int y = -EngineCore.R - 2; y <= EngineCore.R + 2; y++)
                     {
                         var t = new Vector2Int(x, y);
                         if (!Zone.NearEngine(t)) continue;

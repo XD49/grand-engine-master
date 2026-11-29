@@ -27,7 +27,7 @@ namespace GrandEngine
         static readonly BKind[][] TabKinds =
         {
             new BKind[0],
-            new[] { BKind.Belt, BKind.Inserter, BKind.Splitter },
+            new[] { BKind.Belt, BKind.Inserter, BKind.Splitter, BKind.Chest },
             new[] { BKind.Drill, BKind.BigDrill, BKind.Smelter, BKind.Assembler, BKind.Forge },
             new[] { BKind.Rack, BKind.Arm },
         };
@@ -115,6 +115,7 @@ namespace GrandEngine
                 case BKind.Assembler: return new Color(0.35f, 0.55f, 0.75f);
                 case BKind.Rack: return new Color(0.85f, 0.55f, 0.2f);
                 case BKind.Arm: return new Color(0.35f, 0.85f, 0.45f);
+                case BKind.Chest: return new Color(0.6f, 0.45f, 0.3f);
                 default: return new Color(0.95f, 0.8f, 0.25f);
             }
         }
@@ -125,7 +126,7 @@ namespace GrandEngine
             {
                 case BKind.Belt: return "BELT"; case BKind.Splitter: return "SPLIT"; case BKind.Smelter: return "SMELT"; case BKind.Forge: return "FORGE";
                 case BKind.Drill: return "DRILL"; case BKind.BigDrill: return "BIG\nDRILL"; case BKind.Assembler: return "ASM"; case BKind.Rack: return "RACK";
-                case BKind.Arm: return "ARM"; default: return "INS";
+                case BKind.Arm: return "ARM"; case BKind.Chest: return "CHEST"; default: return "INS";
             }
         }
 
@@ -142,6 +143,7 @@ namespace GrandEngine
                 case BKind.Assembler: return "Makes parts from 3-4 inputs. Click it for the recipe book.";
                 case BKind.Rack: return "Stoking rack by the engine: what an inserter puts on it becomes cards in your hand during a burn.";
                 case BKind.Arm: return "Combo arm against the engine: catches a combo from its belt; Q fires it in a burn.";
+                case BKind.Chest: return "Chest: holds 400 items. Hold E to put in everything you carry; click an item on its panel to take it. Inserters put into it and take out of it.";
                 default: return "Inserter: moves one item from the belt behind it into what is in front (engine, smelter, assembler, forge, rack). Belts can't do that on their own.";
             }
         }
@@ -181,7 +183,7 @@ namespace GrandEngine
 
             // ---- inventory
             var en0 = Engineer.I;
-            GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"INVENTORY      {en0?.carry.Count ?? 0}/{GameState.Carry} carried      embers {GameState.Embers}", mid);
+            GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"INVENTORY      {en0?.carry.Count ?? 0} carried      embers {GameState.Embers}", mid);
             float x0 = left.x + 12 * s, y0 = left.y + 46 * s;
             int n = 0;
             System.Func<Rect> next = () => { var r = new Rect(x0 + (n % 10) * (slot + gap), y0 + (n / 10) * (slot + gap), slot, slot); n++; return r; };

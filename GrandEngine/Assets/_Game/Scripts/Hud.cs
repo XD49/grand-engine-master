@@ -99,14 +99,14 @@ namespace GrandEngine
             int rackN = 0; foreach (var rk in Rack.All) rackN += rk.items.Count;
             GUI.Label(new Rect(x, y, w, 24 * s), Rack.All.Count == 0 ? $"No stoking rack placed yet ({Quick.KeyFor(BKind.Rack)})" : $"Racks {Rack.All.Count}: {rackN} cards ready", small);
             y += 24 * s;
-            GUI.Label(new Rect(x, y, w, 30 * s), (Power.Blackout > 0 ? $"BLACKOUT {Power.Blackout:0}s" : $"Power x{Power.Level:0.##}  field {Power.Radius:0}m") + $"    Embers {GameState.Embers}    Charges {GameState.Catalysts}    Carry {en.carry.Count}/{GameState.Carry}", small);
+            GUI.Label(new Rect(x, y, w, 30 * s), (Power.Blackout > 0 ? $"BLACKOUT {Power.Blackout:0}s" : $"Power x{Power.Level:0.##}  field {Power.Radius:0}m") + $"    Embers {GameState.Embers}    Charges {GameState.Catalysts}    Carry {en.carry.Count}", small);
             if (Tech.Active != null) { y += 26 * s; GUI.Label(new Rect(x, y, w, 26 * s), $"Researching {Tech.Active.name}: {Tech.ActiveProgress * 100:0}%  ({Tech.ResearchTime(Tech.Active) - Tech.ActiveT:0}s left)", small); }
 
             // ---- Top right: the engine
             float bw = 400 * s;
             var tr = Panel(new Rect(W - bw - 12 * s, 12 * s, bw, 236 * s));
             x = tr.x + 12 * s; y = tr.y + 8 * s; w = tr.width - 24 * s;
-            GUI.Label(new Rect(x, y, w, 28 * s), $"ENGINE  {e.Count}/{GameState.Capacity}   fuel {e.Fuel:0}", mid); y += 30 * s;
+            GUI.Label(new Rect(x, y, w, 28 * s), $"ENGINE  coal {e.Count}/{GameState.Capacity}   ore {e.ForgeIn}", mid); y += 30 * s;
             Bar(new Rect(x, y, w, 14 * s), e.Fill, e.Fill >= 1f ? new Color(1f, 0.35f, 0.2f) : new Color(0.25f, 0.8f, 0.85f)); y += 20 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), $"Factory {GameState.ValuePerMinute:N0} value/min (best {GameState.BestPerMinute:N0})    Variety x{e.Variety:0.0} ({e.Distinct} kinds)", small); y += 24 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), $"Charges {e.Sockets}/{Tech.SocketCap}  x{e.CatalystMult:0.00}   blast {e.BlastRadius:0} m", small); y += 26 * s;
@@ -118,7 +118,28 @@ namespace GrandEngine
                 GUI.Label(new Rect(cx + 16 * s, cy, w / 2 - 16 * s, 22 * s), $"{side} side: {EngineCore.SideName(i)}", small);
             }
             y += 46 * s;
-            GUI.Label(new Rect(x, y, w, 50 * s), $"Forged bars waiting: {e.output.Count}. Hold E here or use an inserter facing out.", small);
+            GUI.Label(new Rect(x, y, w, 50 * s), $"Bars waiting: {e.output.Count}. Coal burns, ore smelts. Hold E or use inserters.", small);
+
+            // ---- v7.1 chest panel: click an item to take all of it
+            var nc = en.NearChest;
+            if (nc && !e.Running)
+            {
+                var kinds = new List<OreType>();
+                foreach (var t in Ore.All) if (nc.CountOf(t) > 0) kinds.Add(t);
+                float cw = Mathf.Max(260f, 70f * kinds.Count + 24f) * s;
+                var cp = Panel(new Rect(W / 2 - cw / 2, H - 380 * s, cw, 92 * s));
+                GUI.Label(new Rect(cp.x + 12 * s, cp.y + 4 * s, cw - 24 * s, 24 * s), kinds.Count == 0 ? $"CHEST  empty   (hold E to store what you carry)" : $"CHEST  {nc.items.Count}/{Chest.Cap}   click to take all of one", small);
+                for (int i = 0; i < kinds.Count; i++)
+                {
+                    var r = new Rect(cp.x + 12 * s + i * 70 * s, cp.y + 30 * s, 64 * s, 54 * s);
+                    Fill(r, Ore.Color(kinds[i]) * new Color(1, 1, 1, 0.85f));
+                    if (GUI.Button(r, $"{Ore.Name(kinds[i])}\n{nc.CountOf(kinds[i])}", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(13 * s), fontStyle = FontStyle.Bold, wordWrap = true }))
+                    {
+                        for (int k = nc.items.Count - 1; k >= 0; k--) if (nc.items[k] == kinds[i]) en.Add(nc.TakeAt(k));
+                        Telemetry.Log("chest_take", "item", kinds[i].ToString());
+                    }
+                }
+            }
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
             if (e.Running) BurnUI(e, en, s, W, H);

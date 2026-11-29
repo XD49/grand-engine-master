@@ -8,7 +8,7 @@ namespace GrandEngine
     public class Engineer : MonoBehaviour
     {
         public static Engineer I;
-        public static readonly Vector3 PodPos = new Vector3(0, 0, -16f);
+        public static readonly Vector3 PodPos = new Vector3(0, 0, -20f);
         public readonly List<OreType> carry = new List<OreType>();
         readonly List<GameObject> stack = new List<GameObject>();
         CharacterController cc;
@@ -20,7 +20,8 @@ namespace GrandEngine
         public bool Dead => deadT > 0;
         public string Hint { get; private set; } = "";
         public float MineProgress => mineProgress;
-        public bool Full => carry.Count >= GameState.Carry;
+        public Chest NearChest; // v7.1: the HUD shows its panel
+        public bool Full => false; // v7.1: carry as much as you like
         // During a burn at the engine, 1-6 feed one item of that kind from your stack, in the order you press them.
         public bool FeedMode => !Dead && EngineCore.I && EngineCore.I.Running && EngineCore.I.InReach(transform.position);
         public static readonly K[] FeedKeys = { K.N1, K.N2, K.N3, K.N4, K.N5, K.N6 };
@@ -172,7 +173,7 @@ namespace GrandEngine
             var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
             var right = Quaternion.Euler(0, yaw, 0) * Vector3.right;
             var dir = fwd * m.y + right * m.x;
-            float slow = 1f - 0.03f * carry.Count; // a heavy stack slows you a little
+            const float slow = 1f; // v7.1: a heavy stack no longer slows you
             vy = cc.isGrounded ? -1f : vy - 20f * Time.deltaTime;
             cc.Move((dir * Tune.MoveSpeed * Mathf.Max(0.6f, slow) + Vector3.up * vy) * Time.deltaTime);
             if (dir.sqrMagnitude > 0.01f)
@@ -225,13 +226,17 @@ namespace GrandEngine
             var dep = Deposit.Nearest(p, 2.2f);
             if (dep && dep.drill != null) dep = null;
 
-            int oreIdx = -1; for (int i = carry.Count - 1; i >= 0; i--) if ((int)carry[i] < 3) { oreIdx = i; break; }
+            // v7.1: hold E at the engine loads coal (fuel) and raw ore (to smelt). Bars and parts stay with you.
+            int oreIdx = -1; for (int i = carry.Count - 1; i >= 0; i--) if (Ore.Raw(carry[i]) || carry[i] == OreType.Coal) { oreIdx = i; break; }
+            var chest = NearestOf<Chest>(p, 1.4f, c => true);
+            NearChest = chest;
             bool takeOut = atEngine && eng.output.Count > 0 && !Full && !eng.Running;
             if (wreck) Hint = "Repairing... walk past wrecks to fix them";
+            else if (chest) Hint = carry.Count > 0 ? $"Hold E: put everything you carry in the chest ({chest.items.Count} inside).   Click an item on the chest panel to take it" : $"Chest: {chest.items.Count} inside. Click an item on the chest panel to take it";
             else if (takeOut) Hint = $"Hold E: take the forged bars ({eng.output.Count} waiting)";
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? "Click cards to feed in order   (hold E feeds your ore)" : "Click cards to feed in order";
-            else if (atEngine && oreIdx >= 0) Hint = eng.Count >= GameState.Capacity ? "Engine is full" : eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load ore (ship the burn and it comes back as bars, x the multiplier)";
-            else if (atEngine && carry.Count > 0 && eng.CanIgnite) Hint = "Hold F: ignite   (by hand only ore goes in; burn parts as cards during the burn)";
+            else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)";
+            else if (atEngine && eng.Count == 0 && eng.ForgeIn > 0 && eng.State == EngineState.Idle) Hint = "The engine needs coal to ignite: mine coal and load it";
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : "");
             else if (atEngine && eng.CanIgnite) Hint = "Hold F: ignite the engine";
             else if (forge) Hint = $"Hold E: collect charges ({forge.Catalysts})";
@@ -248,6 +253,11 @@ namespace GrandEngine
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
             actT += Time.deltaTime;
 
+            if (chest)
+            {
+                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; for (int k = 0; k < 4 && carry.Count > 0 && chest.CanTake(carry[carry.Count - 1], chest.origin); k++) { chest.Take(carry[carry.Count - 1], chest.origin); RemoveTop(); } }
+                return;
+            }
             if (takeOut)
             {
                 if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; Add(eng.output[0]); eng.output.RemoveAt(0); }

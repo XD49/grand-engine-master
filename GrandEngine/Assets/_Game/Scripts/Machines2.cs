@@ -10,10 +10,11 @@ namespace GrandEngine
     public static class Zone
     {
         public static int Ring(Vector2Int t) => Mathf.Max(Mathf.Abs(t.x), Mathf.Abs(t.y));
-        public static bool NearEngine(Vector2Int t) => Ring(t) >= 4 && Ring(t) <= 5;
+        const int T = EngineCore.R + 1; // the ring of tiles touching the engine
+        public static bool NearEngine(Vector2Int t) => Ring(t) >= T && Ring(t) <= T + 1;
         // Arm slots: touching an engine side, not a corner.
-        public static bool ArmSlot(Vector2Int t) => Ring(t) == 4 && !(Mathf.Abs(t.x) == 4 && Mathf.Abs(t.y) == 4);
-        public static int FacingEngine(Vector2Int t) => t.y == 4 ? 2 : t.y == -4 ? 0 : t.x == 4 ? 3 : 1;
+        public static bool ArmSlot(Vector2Int t) => Ring(t) == T && !(Mathf.Abs(t.x) == T && Mathf.Abs(t.y) == T);
+        public static int FacingEngine(Vector2Int t) => t.y == T ? 2 : t.y == -T ? 0 : t.x == T ? 3 : 1;
     }
 
     // Stoking rack: belts (or inserters) fill it; during a burn its items are cards in your hand.
@@ -141,6 +142,49 @@ namespace GrandEngine
 
         public override List<OreType> Drain() { var l = new List<OreType>(held); held.Clear(); Refresh(); return l; }
         public override void OnWreck() => Drain();
+        void OnDestroy() => All.Remove(this);
+    }
+
+    // v7.1 chest: storage for the hand stage and for building a bus. Inserters put in and take out; E stores what you carry.
+    public class Chest : Building
+    {
+        public static readonly List<Chest> All = new List<Chest>();
+        public const int Cap = 400;
+        public readonly List<OreType> items = new List<OreType>();
+        readonly List<GameObject> vis = new List<GameObject>();
+
+        public static Chest Make(Vector2Int tile)
+        {
+            var go = new GameObject("Chest");
+            go.transform.position = Grid.ToWorld(tile);
+            var c = go.AddComponent<Chest>();
+            c.kind = BKind.Chest; c.origin = tile; c.dir = 0;
+            Prim.Box("Box", go.transform, new Vector3(0.86f, 0.6f, 0.86f), new Vector3(0, 0.3f, 0), new Color(0.45f, 0.32f, 0.2f));
+            Prim.Box("Band", go.transform, new Vector3(0.9f, 0.08f, 0.9f), new Vector3(0, 0.45f, 0), new Color(0.35f, 0.36f, 0.4f), false);
+            Grid.Register(c);
+            All.Add(c);
+            return c;
+        }
+
+        public override bool CanRotate => false;
+        public override bool CanTake(OreType t, Vector2Int from) => items.Count < Cap;
+        public override void Take(OreType t, Vector2Int from) { items.Add(t); Refresh(); }
+        public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Refresh(); return t; }
+        public int CountOf(OreType t) { int n = 0; foreach (var x in items) if (x == t) n++; return n; }
+
+        // the top shows up to 4 of the kinds inside
+        void Refresh()
+        {
+            foreach (var g in vis) Destroy(g);
+            vis.Clear();
+            var kinds = new List<OreType>();
+            foreach (var x in items) if (!kinds.Contains(x)) { kinds.Add(x); if (kinds.Count == 4) break; }
+            for (int i = 0; i < kinds.Count; i++)
+                vis.Add(Prim.Shape(PrimitiveType.Cube, "ChestItem", transform, Vector3.one * 0.2f, new Vector3(-0.2f + (i % 2) * 0.4f, 0.62f, i < 2 ? 0.2f : -0.2f), Ore.Color(kinds[i])));
+        }
+
+        public override List<OreType> Drain() { var l = new List<OreType>(items); items.Clear(); Refresh(); return l; }
+        public override void OnWreck() { }
         void OnDestroy() => All.Remove(this);
     }
 
@@ -285,6 +329,10 @@ namespace GrandEngine
                     for (int i = 0; i < r.items.Count; i++) if (front.CanTake(r.items[i], origin)) { hand = r.TakeAt(i); break; }
                 }
                 else if (back is Drill d && !d.wrecked && d.buffer.Count > 0 && front.CanTake(d.buffer.Peek(), origin)) hand = d.buffer.Dequeue();
+                else if (back is Chest ch && !ch.wrecked)
+                {
+                    for (int i = 0; i < ch.items.Count; i++) if (front.CanTake(ch.items[i], origin)) { hand = ch.TakeAt(i); break; }
+                }
                 else if (back is EngineCore ec && ec.output.Count > 0 && ec.OutputOpen(origin) && front.CanTake(ec.output[0], origin)) { hand = ec.output[0]; ec.output.RemoveAt(0); }
                 if (hand != null) { t = 0; handVis = ItemVis(hand.Value, boom); handVis.transform.localPosition = new Vector3(0, 0.12f, 0.6f); handVis.transform.localScale = Vector3.one * 0.25f; }
             }
