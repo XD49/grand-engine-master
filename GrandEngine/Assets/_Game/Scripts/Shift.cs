@@ -122,6 +122,7 @@ namespace GrandEngine
             if (Modal) return;
             var eng = EngineCore.I;
             if (shipped < quota || (eng && eng.Running)) return;
+            Sfx.Stage();
             Telemetry.Log("stage_end", "index", index + 1, "shipped", shipped, "quota", quota, "researched", Tech.Done.Count, "charges", GameState.Catalysts, "integrity", GameState.Integrity);
             var pool = new List<Reward>(RewardPool);
             picks = new List<Reward>();

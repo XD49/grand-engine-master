@@ -211,15 +211,15 @@ namespace GrandEngine
         static Recipe[] builds;
         public static Recipe[] Builds => builds ?? (builds = new[]
         {
-            B(BKind.Belt, 1.5f, FeB, FeB, G),
-            B(BKind.Inserter, 1.5f, G, CuB),
+            B(BKind.Belt, 1.5f, Fe, Fe, Fe, Fe), // v7.4.1: crude belts, inserters, drills and chests are hand-made from raw ore, so automation starts before the first bars
+            B(BKind.Inserter, 1.5f, Fe, Fe, Cu, Cu),
             B(BKind.Splitter, 2f, G, G, CuB, CuB),
-            B(BKind.Drill, 3f, G, G, G, FeB, FeB),
+            B(BKind.Drill, 3f, Fe, Fe, Fe, Fe, Fe, Fe, Cu, Cu, Cu),
             B(BKind.BigDrill, 6f, G, G, G, G, G, G, Ci, Ci),
             B(BKind.Assembler, 4f, G, G, G, G, CuB, CuB, CuB),
             B(BKind.Forge, 6f, Ci, Ci, Le),
             B(BKind.Rack, 2f, FeB, FeB, FeB, FeB),
-            B(BKind.Chest, 1f, FeB, FeB, FeB, FeB),
+            B(BKind.Chest, 1f, Fe, Fe, Fe, Fe),
             B(BKind.Arm, 5f, G, G, G, CuB, CuB),
         });
         public static Recipe For(BKind k) { foreach (var r in Builds) if (r.kind == k) return r; return null; }
@@ -339,7 +339,7 @@ namespace GrandEngine
             if (q.inner) return; // fed straight into the next step
             if (q.r.building) GameState.Stock[(int)q.r.kind] += q.r.amount;
             else { var en = Engineer.I; if (en) for (int k = 0; k < q.r.amount; k++) en.Add(q.r.item); }
-            Telemetry.Log("craft_done", "recipe", q.r.name);
+            Telemetry.Log("craft_done", "recipe", q.r.name); Sfx.Craft();
         }
 
         public static float Progress => Queue.Count == 0 ? 0 : T / Queue[0].r.time;

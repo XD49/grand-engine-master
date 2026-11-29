@@ -1,0 +1,79 @@
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // v7.4.1: small procedural sound effects (placeholders for real audio, like EngineHum).
+    // Every clip is made once from sine/square/noise at startup; a pool of sources plays them with pitch.
+    public static class Sfx
+    {
+        public static float Volume = 0.5f;
+        static AudioSource[] pool; static int next;
+        static AudioClip perfect, clean, shortS, over, bar, ignite, ship, boom, milestone, stage, research, place, craft, pick;
+        static float barT; static int barRun;
+
+        static void Init()
+        {
+            if (pool != null && pool[0]) return;
+            var go = new GameObject("Sfx"); Object.DontDestroyOnLoad(go);
+            pool = new AudioSource[10];
+            for (int i = 0; i < pool.Length; i++) { pool[i] = go.AddComponent<AudioSource>(); pool[i].playOnAwake = false; pool[i].spatialBlend = 0f; }
+            perfect = Make(0.45f, (t, k) => Bell(t, 1046.5f, 7f) * 0.6f + Bell(t - 0.07f, 1568f, 6f) * 0.5f);
+            clean = Make(0.18f, (t, k) => Sin(t, 330f) * Env(t, 18f) * 0.7f + Noise() * Env(t, 60f) * 0.25f);
+            shortS = Make(0.22f, (t, k) => Sin(t, 110f - 60f * k) * Env(t, 14f) * 0.8f);
+            over = Make(0.35f, (t, k) => (Square(t, 82f) * 0.5f + Noise() * 0.4f) * Env(t, 7f) * 0.7f);
+            bar = Make(0.12f, (t, k) => Bell(t, 1760f, 30f) * 0.45f + Bell(t, 2637f, 40f) * 0.2f);
+            ignite = Make(0.8f, (t, k) => Noise() * Mathf.Sin(k * Mathf.PI) * 0.45f + Sin(t, 55f + 40f * k) * Mathf.Sin(k * Mathf.PI) * 0.5f);
+            ship = Make(0.9f, (t, k) => (Bell(t, 196f, 3.5f) * 0.6f + Bell(t, 293.7f, 4f) * 0.35f + Noise() * Env(t, 40f) * 0.3f));
+            boom = Make(1.6f, (t, k) => (Noise() * 0.8f + Sin(t, 45f - 20f * k) * 0.8f) * Env(t, 2.2f));
+            milestone = Make(0.9f, (t, k) => Bell(t, 523.3f, 6f) * 0.4f + Bell(t - 0.1f, 659.3f, 6f) * 0.4f + Bell(t - 0.2f, 784f, 6f) * 0.4f + Bell(t - 0.3f, 1046.5f, 4f) * 0.5f);
+            stage = Make(1.6f, (t, k) => Bell(t, 261.6f, 2f) * 0.4f + Bell(t - 0.18f, 392f, 2f) * 0.4f + Bell(t - 0.36f, 523.3f, 1.6f) * 0.45f + Bell(t - 0.36f, 659.3f, 1.6f) * 0.3f);
+            research = Make(0.6f, (t, k) => Bell(t, 880f, 6f) * 0.4f + Bell(t - 0.12f, 1318.5f, 5f) * 0.4f);
+            place = Make(0.14f, (t, k) => Sin(t, 150f) * Env(t, 30f) * 0.7f + Noise() * Env(t, 80f) * 0.3f);
+            craft = Make(0.08f, (t, k) => Bell(t, 1200f, 50f) * 0.3f);
+            pick = Make(0.07f, (t, k) => Noise() * Env(t, 70f) * 0.5f + Sin(t, 700f) * Env(t, 60f) * 0.2f);
+        }
+
+        // ---- synthesis helpers
+        static uint seed = 12345;
+        static float Noise() { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return (seed / 4294967296f) * 2f - 1f; }
+        static float Sin(float t, float f) => Mathf.Sin(2f * Mathf.PI * f * t);
+        static float Square(float t, float f) => Mathf.Sin(2f * Mathf.PI * f * t) >= 0 ? 1f : -1f;
+        static float Env(float t, float decay) => t < 0 ? 0 : Mathf.Exp(-decay * t) * Mathf.Clamp01(t * 400f);
+        static float Bell(float t, float f, float decay) => t < 0 ? 0 : (Sin(t, f) * 0.8f + Sin(t, f * 2.01f) * 0.2f) * Env(t, decay);
+        static AudioClip Make(float len, System.Func<float, float, float> fn)
+        {
+            int rate = 44100, n = Mathf.CeilToInt(len * rate);
+            var d = new float[n];
+            for (int i = 0; i < n; i++) { float t = i / (float)rate; d[i] = Mathf.Clamp(fn(t, t / len), -1f, 1f) * Mathf.Clamp01((len - t) * 30f); }
+            var c = AudioClip.Create("sfx", n, 1, rate, false); c.SetData(d, 0); return c;
+        }
+
+        static void Play(AudioClip c, float vol = 1f, float pitch = 1f)
+        {
+            if (Volume <= 0) return;
+            Init();
+            var s = pool[next]; next = (next + 1) % pool.Length;
+            s.pitch = pitch; s.volume = Volume * vol; s.clip = c; s.Play();
+        }
+
+        // ---- the game's moments
+        // r: 0 short, 1 clean, 2 perfect, 3 over-rev. Perfect rises in pitch with the streak.
+        public static void Shift(int r, int streak) { Init(); Play(r == 2 ? perfect : r == 1 ? clean : r == 0 ? shortS : over, r == 2 ? 0.9f : 0.8f, r == 2 ? 1f + 0.06f * Mathf.Min(streak, 10) : 1f); }
+        // bars come in fast: a run of clinks climbs a little in pitch, capped so it never gets shrill
+        public static void Bar()
+        {
+            if (Time.time - barT < 0.06f) return;
+            barRun = Time.time - barT < 0.6f ? barRun + 1 : 0; barT = Time.time;
+            Init(); Play(bar, 0.45f, 1f + 0.03f * Mathf.Min(barRun, 12) + Random.Range(-0.02f, 0.02f));
+        }
+        public static void Ignite() { Init(); Play(ignite, 0.8f); }
+        public static void Ship() { Init(); Play(ship, 0.8f); }
+        public static void Boom() { Init(); Play(boom, 1f); }
+        public static void Milestone() { Init(); Play(milestone, 0.8f); }
+        public static void Stage() { Init(); Play(stage, 0.9f); }
+        public static void Research() { Init(); Play(research, 0.7f); }
+        public static void Place() { Init(); Play(place, 0.6f, Random.Range(0.95f, 1.05f)); }
+        public static void Craft() { Init(); Play(craft, 0.5f, Random.Range(0.97f, 1.03f)); }
+        public static void Pick() { Init(); Play(pick, 0.5f, Random.Range(0.9f, 1.1f)); }
+    }
+}

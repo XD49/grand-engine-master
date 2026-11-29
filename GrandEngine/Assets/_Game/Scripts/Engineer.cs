@@ -298,7 +298,7 @@ namespace GrandEngine
                 if (mineProgress >= 1f)
                 {
                     mineProgress = 0;
-                    Add(dep.type); IsoCamera.Kick(0.08f);
+                    Add(dep.type); IsoCamera.Kick(0.08f); Sfx.Pick();
                     Telemetry.HandMined++;
                     // v6.4: a rare find. Aurite veins hide them more often.
                     if (Random.value < (dep.type == OreType.Aurite ? Tune.ChargeAuriteOdds : Tune.ChargeHandOdds))

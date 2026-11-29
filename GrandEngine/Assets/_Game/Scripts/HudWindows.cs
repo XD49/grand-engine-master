@@ -39,7 +39,7 @@ namespace GrandEngine
         {
             Craft.Tick(Time.deltaTime);
             var doneNode = Tech.Tick(Time.deltaTime);
-            if (doneNode != null) { flash = "RESEARCHED: " + doneNode.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2.5f; }
+            if (doneNode != null) { Sfx.Research(); flash = "RESEARCHED: " + doneNode.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2.5f; }
             Telemetry.Tick();
             if (MarkOpen)
             {
@@ -216,7 +216,7 @@ namespace GrandEngine
                     if (Clicked(r) == 1) { int k = Mathf.Min(10, c); en.Take(t, k); Telemetry.Log("trash", "item", t.ToString(), "n", k); flash = $"THREW AWAY {k} {Ore.Name(t).ToUpper()}"; flashColor = new Color(1f, 0.7f, 0.5f); flashT = 1.2f; }
                 }
             while (n < 40) { var r = next(); Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); }
-            GUI.Label(new Rect(x0, left.yMax - 64 * s, pw - 24 * s, 56 * s), "Hover an item, press 1-0 to put it on the quickbar. Right-click carried items to throw them away.\nTAB close   T tech tree   ESC close all", small);
+            GUI.Label(new Rect(x0, left.yMax - 64 * s, pw - 24 * s, 56 * s), "Hover an item + 1-0: put it on the quickbar.  Right-click: throw away.\nTAB close   T tech tree   ESC close all", small);
 
             // ---- crafting
             float rx = right.x + 12 * s, ry = right.y + 8 * s, rw = right.width - 24 * s;
@@ -249,7 +249,7 @@ namespace GrandEngine
                 int click = Clicked(r);
                 if (click >= 0 && on) { int times = click == 1 ? 5 : 1; for (int j = 0; j < times; j++) if (!Craft.Add(rc)) break; }
             }
-            GUI.Label(new Rect(rx, right.yMax - 92 * s, rw, 86 * s), "Crafting uses what you carry. Click a building and the missing gears are made for you from your bars (and bars from ore). The queue runs while you play (bottom left, click to cancel a chain).\nThe engine forges ore into bars much faster. Locked items: tech tree (T).", small);
+            GUI.Label(new Rect(rx, right.yMax - 92 * s, rw, 86 * s), "Click to craft from what you carry; missing gears and bars are made for you. Crude belts, inserters, drills and chests take raw ore.\nThe engine smelts bars much faster. Locked: tech tree (T).", small);
         }
 
         void CraftQueue(float s, float W, float H)
@@ -293,6 +293,9 @@ namespace GrandEngine
             GUI.Label(new Rect(bot.x, bot.yMax - 24 * s, bw, 22 * s), "Quickbar: 1-0 picks.  TAB inventory + crafting.  T tech tree.  F9 note a feeling.", new GUIStyle(center) { fontSize = Mathf.RoundToInt(14 * s) });
         }
 
+        // v7.4.1: short part names so a node's cost fits
+        static string ShortCost(string c) => c.Replace("copper bar", "Cu bar").Replace("iron bar", "Fe bar").Replace("cut aurite", "Au cut");
+
         void TechTree(float s, float W, float H)
         {
             float nw = 230 * s, nh = 80 * s, cx = 262 * s, cy = 98 * s;
@@ -326,9 +329,9 @@ namespace GrandEngine
                 var ts = new GUIStyle(small) { fontStyle = FontStyle.Bold, wordWrap = false };
                 ts.normal.textColor = avail || done || queued ? Color.white : new Color(0.55f, 0.55f, 0.58f);
                 GUI.Label(new Rect(r.x + 8 * s, r.y + 6 * s, r.width - 12 * s, 24 * s), nd.name, ts);
-                var cs = new GUIStyle(small) { wordWrap = false };
+                var cs = new GUIStyle(small) { wordWrap = true, fontSize = Mathf.RoundToInt(small.fontSize * 0.88f) };
                 cs.normal.textColor = done ? new Color(0.6f, 1f, 0.6f) : afford ? new Color(1f, 0.85f, 0.4f) : new Color(0.65f, 0.6f, 0.55f);
-                GUI.Label(new Rect(r.x + 8 * s, r.y + 44 * s, r.width - 12 * s, 26 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : Tech.CostText(nd, false) + $"  {Tech.ResearchTime(nd):0}s", cs);
+                GUI.Label(new Rect(r.x + 8 * s, r.y + 30 * s, r.width - 12 * s, 46 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : ShortCost(Tech.CostText(nd, false)) + $"  {Tech.ResearchTime(nd):0}s", cs);
                 string need = ""; foreach (var rq in nd.req) if (!Tech.Done.Contains(rq)) need += (need.Length > 0 ? ", " : "") + Tech.Find(rq).name;
                 string tail = queued ? $"\nQueued #{qi + 1}: it starts when its parents are done and you carry the parts. Click to take it out of the queue."
                     : canQ ? (Tech.Active == null && avail && afford ? "\nClick to start." : "\nClick to queue it.") : "";

@@ -144,7 +144,7 @@ namespace GrandEngine
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
             var origin = drill && dep ? dep.origin : t;
             if (Check(sel, origin, dep, from) != null) return;
-            GameState.Stock[(int)sel]--;
+            GameState.Stock[(int)sel]--; Sfx.Place();
             Telemetry.Placed(sel, origin, true);
             if (sel == BKind.Belt && CanCross(origin))
             {

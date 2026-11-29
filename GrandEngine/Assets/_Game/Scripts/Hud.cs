@@ -32,7 +32,7 @@ namespace GrandEngine
             {
                 int fi = (int)bar - 3; int nx = GameState.NextMilestone(fi);
                 pop = $"{BarName(bar)} x{m}!"; popSub = $"{GameState.Smelted[fi]} smelted this run: each now scores {GameState.BarScore(bar):N0}" + (nx > 0 ? $"   next x{m * 2} at {nx}" : "");
-                popColor = new Color(1f, 0.85f, 0.3f); popT = 2.2f;
+                popColor = new Color(1f, 0.85f, 0.3f); popT = 2.2f; Sfx.Milestone(); IsoCamera.Kick(0.25f);
                 flash = $"MILESTONE   {BarName(bar)} x{m}"; flashColor = new Color(1f, 0.85f, 0.3f); flashT = 2.6f;
             };
             if (Shift.I) Shift.I.Flash = f;
@@ -105,7 +105,7 @@ namespace GrandEngine
             float shownK = sh.quota <= 0 ? 1 : Mathf.Clamp01(shownShipped / sh.quota);
             GUI.Label(new Rect(x, y, w, 24 * s), $"Wake the next stage: smelt {sh.quota:N0}   score {shownShipped:N0}", small); y += 24 * s;
             Bar(new Rect(x, y, w, 10 * s), shownK, sh.Progress >= 1 ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.6f, 0.2f));
-            DrawFloats(new Vector2(x + w * shownK, y), s); y += 14 * s;
+            DrawFloats(new Vector2(x + w + 70 * s, y), s); y += 14 * s; // v7.4.1: floaters rise beside the panel, not over the next line
             GUI.Label(new Rect(x, y, w, 46 * s), $"Omen: {Omens.Name}. {Omens.Text}", small); y += 42 * s;
             if (Tune.Combos)
             {
@@ -120,13 +120,13 @@ namespace GrandEngine
 
             // ---- Top right: the engine
             float bw = 400 * s;
-            var tr = Panel(new Rect(W - bw - 12 * s, 12 * s, bw, 262 * s));
+            var tr = Panel(new Rect(W - bw - 12 * s, 12 * s, bw, 266 * s));
             x = tr.x + 12 * s; y = tr.y + 8 * s; w = tr.width - 24 * s;
             GUI.Label(new Rect(x, y, w, 28 * s), $"ENGINE  coal {e.Count}/{GameState.Capacity}   ore {e.ForgeIn}/{GameState.Hopper}", mid); y += 30 * s;
             Bar(new Rect(x, y, w, 14 * s), e.Fill, e.Fill >= 1f ? new Color(1f, 0.35f, 0.2f) : new Color(0.25f, 0.8f, 0.85f)); y += 20 * s;
-            GUI.Label(new Rect(x, y, w, 24 * s), $"Factory {GameState.ValuePerMinute:N0} value/min (best {GameState.BestPerMinute:N0})    Variety x{e.Variety:0.0} ({e.Distinct} kinds)", small); y += 24 * s;
+            GUI.Label(new Rect(x, y, w, 24 * s), $"Factory {GameState.ValuePerMinute:N0}/min  (best {GameState.BestPerMinute:N0})", small); y += 24 * s;
             if (e.Sockets > 0 || GameState.Catalysts > 0) { GUI.Label(new Rect(x, y, w, 24 * s), $"Charges socketed {e.Sockets}/{Tech.SocketCap}  x{e.CatalystMult:0.00}   blast {e.BlastRadius:0} m", small); y += 26 * s; }
-            GUI.Label(new Rect(x, y, w, 22 * s), $"Ore hopper {e.ForgeIn}/{GameState.Hopper}   yield x{GameState.ForgeYield:0.0#}", small); y += 22 * s;
+            GUI.Label(new Rect(x, y, w, 24 * s), $"Ore hopper {e.ForgeIn}/{GameState.Hopper}   yield x{GameState.ForgeYield:0.0#}   variety x{e.Variety:0.0}", small); y += 24 * s;
             GUI.Label(new Rect(x, y, w, 22 * s), $"Bar tray {e.output.Count}/{Tune.TrayCap}" + (e.TrayFull ? "  FULL: no ore goes in" : ""), small); y += 24 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), MilestoneText(), small); y += 26 * s;
             GUI.Label(new Rect(x, y, w, 50 * s), QueueText(e), small);

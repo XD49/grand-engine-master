@@ -108,6 +108,7 @@ namespace GrandEngine
                 return $"Smelting {b.made}/{b.bars.Count} bars, {e.QueueLeft:0}s left   queue {e.queue.Count}/{GameState.QueueCap}" + (e.HotLevel > 0 ? $"   HOT x{e.HotMult(e.HotLevel):0.00}" : "")
                     + (e.TrayFull ? "\nPAUSED: the bar tray is full, take bars out" : e.QueueFull ? "\nQueue full: wait for a batch, then ignite" : "\nIgnite again now: the next batch stays hot");
             }
+            if (e.Running) return "Burning: shift in the window, HOLD F to ship.\nThe ore smelts into bars after you ship.";
             if (e.Warm) return $"Warm: ignite within {e.CoolIn:0}s to stay hot\n(next batch x{e.HotMult(e.HotNext):0.00} bars)";
             return "Cold. Load coal + ore, ignite and ship:\nthe ore smelts into bars over time.";
         }
@@ -148,7 +149,7 @@ namespace GrandEngine
                 if (f.age > 1.2f) { floats.RemoveAt(i); continue; }
                 float k = f.age / 1.2f;
                 st.normal.textColor = new Color(1f, 0.85f, 0.35f, 1f - k * k);
-                GUI.Label(new Rect(at.x - 60 * s + f.dx * s, at.y + 14 * s + k * 30 * s, 120 * s, 28 * s), f.t, st);
+                GUI.Label(new Rect(at.x - 60 * s + f.dx * s, at.y - 6 * s - k * 34 * s, 120 * s, 28 * s), f.t, st);
             }
         }
         void ComboBurst()
@@ -238,9 +239,9 @@ namespace GrandEngine
             float bw = w / 4f;
             float popK = 1f + 0.35f * e.StepPop;
             var multStyle = new GUIStyle(big) { fontSize = Mathf.RoundToInt(46 * s * popK) };
-            Box(new Rect(x, y, bw - 8 * s, 78 * s), "Multiplier", e.State == EngineState.Spooling ? "..." : $"x{e.Multiplier:0.#}", multStyle, Color.Lerp(new Color(0.94f, 0.48f, 0.23f), Color.white, e.StepPop));
+            Box(new Rect(x, y, bw - 8 * s, 78 * s), "Multiplier", e.State == EngineState.Spooling ? "..." : $"x{e.Multiplier:0.##}", multStyle, Color.Lerp(new Color(0.94f, 0.48f, 0.23f), Color.white, e.StepPop));
             var numStyle = new GUIStyle(mid) { fontSize = Mathf.RoundToInt(30 * s) };
-            Box(new Rect(x + bw, y, bw - 8 * s, 78 * s), "Forges if shipped now", $"{e.ForgePreview} bars", numStyle, Color.white, Tune.Combos ? $"from {e.ForgeIn} ore   stage +{e.Projected:N0}" : $"from {e.ForgeIn} ore   stage +{e.ForgeValue:N0}");
+            Box(new Rect(x + bw, y, bw - 8 * s, 78 * s), "Forges if shipped now", $"{e.ForgePreview} bars", numStyle, Color.white, Tune.Combos ? $"from {e.ForgeIn} ore   stage +{e.Projected:N0}" : $"{e.ForgeIn} ore  +{e.ForgeValue:N0} score");
             var stStyle = new GUIStyle(numStyle);
             if (L >= 2) stStyle.fontSize = Mathf.RoundToInt(stStyle.fontSize * (1f + 0.06f * Mathf.Abs(Mathf.Sin(Time.time * 26f))));
             if (Tune.Combos) Box(new Rect(x + bw * 2, y, bw - 8 * s, 78 * s), "Fire streak", cl.Streak > 1 ? $"{cl.Streak} (+{(cl.Streak - 1) * 10}%)" : $"{cl.Streak}", stStyle, TierColor(L), ComboLine.TierName(L), TierColor(L));
@@ -250,7 +251,7 @@ namespace GrandEngine
                 Box(new Rect(x + bw * 2, y, bw - 8 * s, 78 * s), "Perfect streak", $"{e.PerfectStreak}", stStyle, L > 0 ? TierColor(L) : Color.white,
                     L > 0 ? ComboLine.TierName(L) + $" +{(Tune.FireYield[L] - 1) * 100:0}% bars" : $"{nextAt} in a row: fire", L > 0 ? TierColor(L) : (Color?)null);
             }
-            Box(new Rect(x + bw * 3, y, bw - 8 * s, 78 * s), "Coal left", $"{e.Count}", numStyle, Color.white, $"dry in {Mathf.Max(0, e.StarveIn):0}s: feed coal");
+            Box(new Rect(x + bw * 3, y, bw - 8 * s, 78 * s), "Coal left", $"{e.Count}", numStyle, Color.white, e.Count == 0 ? "empty: feed coal" : $"dry in {Mathf.Max(0, e.StarveIn):0}s");
             y += 84 * s;
 
             // v6.6 shift log: one chip per gear shift this burn (+0.25 per step, doubled in the red)
@@ -416,7 +417,7 @@ namespace GrandEngine
                 en.FeedCard(cards[hover]);
                 Event.current.Use();
             }
-            GUI.Label(new Rect(0, baseY - 30 * s, W, 26 * s), (can ? (Tune.Combos ? "Click a card to feed it (orange = from your racks)" : "Click a card to feed it") : "Walk to the engine to feed your stack") + (hidden > 0 ? $"   +{hidden} more" : ""), lab);
+            if (!can || hidden > 0 || Tune.Combos) GUI.Label(new Rect(0, baseY - 30 * s, W, 26 * s), (can ? (Tune.Combos ? "Click a card to feed it (orange = from your racks)" : "") : "Walk to the engine to feed your stack") + (hidden > 0 ? $"   +{hidden} more" : ""), lab); // v7.4.1: the hint line below already says "click a card"
             var ready = ComboArm.NextReady();
             if (ready != null && can)
             {

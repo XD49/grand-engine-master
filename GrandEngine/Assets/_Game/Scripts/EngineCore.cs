@@ -169,7 +169,7 @@ namespace GrandEngine
                 GameState.Smelted[fi]++;
                 long sc = GameState.BarScore(bar);
                 OnBar?.Invoke(sc);
-                BarFly(bar);
+                BarFly(bar); Sfx.Bar();
                 int after = GameState.MilestoneLevel(fi);
                 if (after > before) { Telemetry.Log("milestone", "bar", bar.ToString(), "smelted", GameState.Smelted[fi], "mult", GameState.BarMult(fi)); OnMilestone?.Invoke(bar, GameState.BarMult(fi)); }
             }
@@ -394,7 +394,7 @@ namespace GrandEngine
             report.Note(Heat);
             Combos.ResetBurn();
             State = EngineState.Burning;
-            IsoCamera.Kick(0.4f);
+            IsoCamera.Kick(0.4f); Sfx.Ignite();
             burnStart = Time.time; beltItems = 0; handFed = 0;
             Telemetry.Log("ignite", "count", Count, "fuel", Fuel, "mix", Mix(contents), "charges", Sockets, "grace", grace, "limit", limit, "red_start", RedStart, "red_end", RedEnd, "capacity", GameState.Capacity, "embers", GameState.Embers);
         }
@@ -490,6 +490,7 @@ namespace GrandEngine
             Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Time.time - burnStart,
                 "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat, "forged", forged, "output_waiting", output.Count, "fire", tier, "best_perfect", BestPerfect, "hot", HotLevel, "queue", queue.Count);
             EndRun();
+            Sfx.Ship();
             Flash?.Invoke((redline ? "REDLINE" : flameOut ? "FLAMED OUT" : "SHIPPED") + (forged > 0 ? $"   {forged} BARS QUEUED" + (tier > 0 ? "   " + ComboLine.TierName(tier) : "") + (HotLevel > 0 ? $"   HOT x{HotMult(HotLevel):0.00}" : "") : "   no ore: nothing to smelt") + $"   power x{Last.mult:0.##}" + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
             var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(2f, 3f, 2f), new Vector3(0, 18f, -R + 4f), new Color(0.91f, 0.87f, 0.78f));
             pod.AddComponent<Rise>();
@@ -600,7 +601,12 @@ namespace GrandEngine
                     RollWindow();
                     State = EngineState.Burning;
                     StepPop = 1f;
-                    IsoCamera.Kick(0.12f + 0.04f * Pushes);
+                    // v7.4.1: each result feels different (sound, shake, fire)
+                    Sfx.Shift(sr, PerfectStreak);
+                    if (sr == 2) { IsoCamera.Kick(0.2f + 0.04f * Pushes); fire.Burst(8 + 2 * Mathf.Min(PerfectStreak, 8), new Color(1f, 0.85f, 0.3f)); }
+                    else if (sr == 1) IsoCamera.Kick(0.12f + 0.04f * Pushes);
+                    else if (sr == 0) IsoCamera.Kick(0.05f);
+                    else { IsoCamera.Kick(0.35f + 0.04f * Pushes); fire.Burst(6, new Color(1f, 0.25f, 0.15f)); }
                     report.steps.Add(Heat);
                     Telemetry.Log("push", "pushes", Pushes, "from", spoolFrom, "heat", Heat, "in_red", spoolFrom >= RedStart, "result", Tune.ShiftName[pendingShift], "mult", Multiplier, "projected", Projected, "count", Count);
                 }
@@ -641,6 +647,7 @@ namespace GrandEngine
         public static float EdgeDist(Vector3 p) => Mathf.Max(0f, Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) - EngineCore.Half);
         public static int Detonate(float radius)
         {
+            Sfx.Boom();
             int n = 0;
             foreach (var b in Grid.all.ToArray())
             {
