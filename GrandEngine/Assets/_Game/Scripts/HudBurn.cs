@@ -1,0 +1,330 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // v6.1 burn UI, modelled on the Design Studio combo toy: readouts with fire bands behind them,
+    // a ladder, an honest heat dial (the ceiling is always inside the red), the fuel line, and the
+    // carried stack fanned out as cards you click to feed.
+    public partial class Hud
+    {
+        struct Fx { public Vector2 p, v; public float t, life, r; public int kind; } // kind 0 fire, 1 blue, 2 smoke
+        readonly List<Fx> fx = new List<Fx>();
+        float flameT, emberAcc;
+        int prevStreak;
+        Rect fireBase; // where the flames stand (set each frame by the panel)
+        static Texture2D softTex, tongueTex, dialTex, roundTex;
+        static float dialRatio = -1;
+
+        static Texture2D MakeTex(int w, int h, System.Func<int, int, Color> f)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) t.SetPixel(x, y, f(x, y));
+            t.Apply();
+            return t;
+        }
+
+        static void EnsureTex(float redFrac)
+        {
+            if (!softTex) softTex = MakeTex(64, 64, (x, y) => { float d = Vector2.Distance(new Vector2(x, y), new Vector2(31.5f, 31.5f)) / 32f; float a = Mathf.Clamp01(1 - d); return new Color(1, 1, 1, a * a); });
+            if (!roundTex) roundTex = MakeTex(64, 64, (x, y) => { float d = Vector2.Distance(new Vector2(x, y), new Vector2(31.5f, 31.5f)); return new Color(1, 1, 1, Mathf.Clamp01(31f - d)); });
+            if (!tongueTex) tongueTex = MakeTex(32, 64, (x, y) =>
+            {
+                float v = y / 63f; // 0 bottom, 1 tip (IMGUI draws textures with y up)
+                float half = 0.5f * (1f - Mathf.Pow(v, 1.6f)) * (0.75f + 0.25f * Mathf.Sin(v * 3.1f));
+                float dx = Mathf.Abs(x / 31f - 0.5f);
+                float a = Mathf.Clamp01((half - dx) * 12f) * (1f - v * 0.85f);
+                return new Color(1, 1, 1, a);
+            });
+            if (!dialTex || Mathf.Abs(dialRatio - redFrac) > 0.001f)
+            {
+                dialRatio = redFrac;
+                dialTex = MakeTex(256, 136, (x, y) =>
+                {
+                    var c = new Vector2(127.5f, 8f);
+                    var d = new Vector2(x, y) - c;
+                    float r = d.magnitude;
+                    if (d.y < -2f || r > 124f || r < 70f) return Color.clear;
+                    float ang = Mathf.Atan2(Mathf.Max(d.y, 0), d.x) * Mathf.Rad2Deg; // 180 left .. 0 right
+                    float f = 1f - ang / 180f;
+                    Color col = f < redFrac * 0.55f ? new Color(0.35f, 0.75f, 0.35f) : f < redFrac ? new Color(1f, 0.78f, 0.25f) : new Color(0.9f, 0.25f, 0.22f);
+                    float edge = Mathf.Clamp01(124f - r) * Mathf.Clamp01(r - 70f);
+                    if (r > 118f) col = Color.Lerp(col, new Color(0.85f, 0.85f, 0.85f), 0.85f);
+                    col.a = edge;
+                    return col;
+                });
+            }
+        }
+
+        void BurnFxUpdate(float dt)
+        {
+            var e = EngineCore.I;
+            int streak = e.Running ? e.Combos.Streak : 0;
+            if (prevStreak >= 2 && streak == 0) Spawn(new Vector2(fireBase.center.x, fireBase.y), 26, fireBase.width * 0.6f, 35f, 12f, 1.4f, 40f, 2);
+            prevStreak = streak;
+            int L = e.Running ? e.Combos.Tier : 0;
+            if (L > 0)
+            {
+                flameT += dt;
+                emberAcc += new[] { 0f, 14f, 30f, 60f }[L] * dt;
+                while (emberAcc >= 1f) { emberAcc -= 1f; Spawn(new Vector2(fireBase.center.x, fireBase.y - 8f), 1, fireBase.width * 0.95f, new[] { 0f, 80f, 120f, 170f }[L], 3.5f, 0.9f, 50f, L == 3 ? 1 : 0); }
+            }
+            for (int i = fx.Count - 1; i >= 0; i--)
+            {
+                var p = fx[i];
+                p.t += dt;
+                if (p.t >= p.life) { fx.RemoveAt(i); continue; }
+                p.p += p.v * dt; p.v.x *= 0.97f;
+                fx[i] = p;
+            }
+            if (fx.Count > 900) fx.RemoveRange(0, fx.Count - 900);
+        }
+
+        void Spawn(Vector2 at, int n, float spread, float up, float r, float life, float vx, int kind)
+        {
+            float s = Screen.height / 1080f;
+            for (int i = 0; i < n; i++)
+                fx.Add(new Fx
+                {
+                    p = at + new Vector2((Random.value - 0.5f) * spread, (Random.value - 0.5f) * 20f * s),
+                    v = new Vector2((Random.value - 0.5f) * vx * s * 1.5f, -up * s * 1.5f * (0.6f + Random.value * 0.8f)),
+                    life = life * (0.6f + Random.value * 0.8f), r = r * s * 1.5f * (0.6f + Random.value * 0.8f), kind = kind
+                });
+        }
+
+        void ComboBurst()
+        {
+            int L = EngineCore.I.Combos.Tier;
+            Spawn(new Vector2(fireBase.center.x, fireBase.y - 40f * Screen.height / 1080f), 18 + Mathf.Max(1, L) * 14, fireBase.width * 0.5f, 90f, 3f + L, 0.8f, 260f, L == 3 ? 1 : 0);
+        }
+
+        static void Tint(Rect r, Texture t, Color c) { var o = GUI.color; GUI.color = c; GUI.DrawTexture(r, t); GUI.color = o; }
+
+        void FlameBand(float x0, float x1, float baseY, float h, int layer, Color c)
+        {
+            if (h <= 0) return;
+            int n = Mathf.Max(3, Mathf.RoundToInt((x1 - x0) / (22f * Screen.height / 1080f)));
+            float sw = (x1 - x0) / n;
+            for (int i = 0; i < n; i++)
+            {
+                float nz = 0.5f + 0.25f * Mathf.Sin(i * 1.7f + flameT * 7f + layer * 2.1f) + 0.25f * Mathf.Sin(i * 0.63f - flameT * 5.3f + layer);
+                float ph = h * (0.35f + 0.65f * nz), lean = Mathf.Sin(flameT * 3f + i + layer) * sw * 0.25f;
+                Tint(new Rect(x0 + i * sw - sw * 0.35f + lean, baseY - ph, sw * 1.7f, ph), tongueTex, c);
+            }
+        }
+
+        static Color FireCol(int L, int layer)
+        {
+            if (L == 3) return layer == 0 ? new Color(0.16f, 0.43f, 0.9f, 0.9f) : layer == 1 ? new Color(0.27f, 0.67f, 1f, 0.95f) : new Color(0.78f, 0.94f, 1f, 1f);
+            return layer == 0 ? new Color(0.78f, 0.16f, 0.04f, 0.9f) : layer == 1 ? new Color(0.96f, 0.43f, 0.08f, 0.95f) : new Color(1f, 0.86f, 0.35f, 1f);
+        }
+
+        void Box(Rect r, string label, string value, GUIStyle valStyle, Color valColor, string sub = null, Color? subColor = null)
+        {
+            var ls = new GUIStyle(small) { fontSize = Mathf.RoundToInt(small.fontSize * 0.8f), fontStyle = FontStyle.Bold };
+            ls.normal.textColor = new Color(0.75f, 0.75f, 0.78f);
+            GUI.Label(new Rect(r.x, r.y, r.width, r.height * 0.3f), label.ToUpper(), ls);
+            var vs = new GUIStyle(valStyle) { alignment = TextAnchor.UpperLeft, wordWrap = false };
+            vs.normal.textColor = valColor;
+            // halo so numbers stay readable over the flames
+            var halo = new GUIStyle(vs); halo.normal.textColor = new Color(0.08f, 0.08f, 0.1f, 0.85f);
+            var vr = new Rect(r.x, r.y + r.height * 0.28f, r.width, r.height * 0.55f);
+            foreach (var o in new[] { new Vector2(-2, 0), new Vector2(2, 0), new Vector2(0, -2), new Vector2(0, 2) }) GUI.Label(new Rect(vr.x + o.x, vr.y + o.y, vr.width, vr.height), value, halo);
+            GUI.Label(vr, value, vs);
+            if (sub != null)
+            {
+                var ss = new GUIStyle(ls); ss.normal.textColor = subColor ?? ls.normal.textColor;
+                GUI.Label(new Rect(r.x, r.yMax - r.height * 0.22f, r.width, r.height * 0.25f), sub, ss);
+            }
+        }
+
+        void BurnUI(EngineCore e, Engineer en, float s, float W, float H)
+        {
+            EnsureTex(e.RedStart / e.RedEnd);
+            var cl = e.Combos;
+            int L = cl.Tier;
+            float pw = Mathf.Min(720 * s, W - 2 * 700 * s * 0.62f), px = W / 2 - pw / 2;
+            pw = Mathf.Max(pw, 640 * s); px = W / 2 - pw / 2;
+            var panel = Panel(new Rect(px, 12 * s, pw, 318 * s));
+            if (L > 0) Fill(panel, L == 3 ? new Color(0.15f, 0.35f, 0.8f, 0.12f) : new Color(0.9f, 0.4f, 0.1f, 0.10f));
+            // border glow when on fire
+            if (L > 0) { var bc = L == 3 ? new Color(0.3f, 0.6f, 1f, 0.9f) : new Color(0.91f, 0.54f, 0.11f, 0.9f); Fill(new Rect(panel.x, panel.y, panel.width, 2 * s), bc); Fill(new Rect(panel.x, panel.yMax - 2 * s, panel.width, 2 * s), bc); Fill(new Rect(panel.x, panel.y, 2 * s, panel.height), bc); Fill(new Rect(panel.xMax - 2 * s, panel.y, 2 * s, panel.height), bc); }
+
+            float x = panel.x + 14 * s, y = panel.y + 10 * s, w = panel.width - 28 * s;
+            var readRect = new Rect(x, y, w, 78 * s);
+            fireBase = new Rect(panel.x + 4 * s, readRect.yMax + 4 * s, panel.width - 8 * s, 1);
+
+            // fire behind the readouts
+            if (L > 0)
+            {
+                float gh = (40 + L * 45) * s;
+                for (int i = 0; i < 8; i++) Fill(new Rect(panel.x, fireBase.y - gh * (i + 1) / 8f, panel.width, gh / 8f), L == 3 ? new Color(0.24f, 0.63f, 1f, (0.12f + L * 0.08f) * (1 - i / 8f)) : new Color(1f, 0.47f, 0.12f, (0.12f + L * 0.08f) * (1 - i / 8f)));
+                float fh = new[] { 0f, 22f, 40f, 62f }[L] * s * 1.4f;
+                for (int layer = 0; layer < 3; layer++) FlameBand(fireBase.x, fireBase.xMax, fireBase.y, fh * new[] { 1f, 0.72f, 0.45f }[layer], layer, FireCol(L, layer));
+            }
+            // particles (embers, sparks, smoke)
+            foreach (var p in fx)
+            {
+                float k = p.t / p.life;
+                Color c = p.kind == 2 ? new Color(0.55f, 0.55f, 0.55f, 0.45f * (1 - k * k))
+                    : p.kind == 1 ? Color.Lerp(new Color(0.75f, 0.95f, 1f), new Color(0.2f, 0.45f, 1f), k)
+                    : Color.Lerp(new Color(1f, 0.95f, 0.6f), new Color(0.95f, 0.25f, 0.05f), k);
+                if (p.kind != 2) c.a = 0.95f * (1 - k * k);
+                float rr = Mathf.Max(1, p.r * (p.kind == 2 ? 0.7f + k : 1 - k * 0.5f));
+                Tint(new Rect(p.p.x - rr, p.p.y - rr, rr * 2, rr * 2), softTex, c);
+            }
+
+            // readouts
+            float bw = w / 4f;
+            float popK = 1f + 0.35f * e.StepPop;
+            var multStyle = new GUIStyle(big) { fontSize = Mathf.RoundToInt(46 * s * popK) };
+            Box(new Rect(x, y, bw - 8 * s, 78 * s), "Multiplier", e.State == EngineState.Spooling ? "..." : $"x{e.Multiplier:0.#}", multStyle, Color.Lerp(new Color(0.94f, 0.48f, 0.23f), Color.white, e.StepPop));
+            var numStyle = new GUIStyle(mid) { fontSize = Mathf.RoundToInt(30 * s) };
+            Box(new Rect(x + bw, y, bw - 8 * s, 78 * s), "Pays if shipped now", $"{e.Projected:N0}", numStyle, Color.white);
+            var stStyle = new GUIStyle(numStyle);
+            if (L >= 2) stStyle.fontSize = Mathf.RoundToInt(stStyle.fontSize * (1f + 0.06f * Mathf.Abs(Mathf.Sin(Time.time * 26f))));
+            Box(new Rect(x + bw * 2, y, bw - 8 * s, 78 * s), "Fire streak", cl.Streak > 1 ? $"{cl.Streak} (+{(cl.Streak - 1) * 10}%)" : $"{cl.Streak}", stStyle, TierColor(L), ComboLine.TierName(L), TierColor(L));
+            Box(new Rect(x + bw * 3, y, bw - 8 * s, 78 * s), "Fuel value in", $"{e.Fuel:0}", numStyle, Color.white, $"chamber {e.Count}  dry in {Mathf.Max(0, e.StarveIn):0}s");
+            y += 84 * s;
+
+            // ladder
+            float lx = x;
+            var chip = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(small.fontSize * 0.8f) };
+            for (int i = 0; i < Tune.Ladder.Length; i++)
+            {
+                string t = $"x{Tune.Ladder[i]:0.#}";
+                float cw = (16 + 9 * t.Length) * s;
+                var r = new Rect(lx, y, cw, 22 * s);
+                bool on = i == e.Pushes, past = i < e.Pushes;
+                Fill(r, on ? new Color(0.94f, 0.48f, 0.23f) : new Color(1, 1, 1, past ? 0.18f : 0.06f));
+                chip.normal.textColor = on ? Color.black : past ? Color.white : new Color(0.65f, 0.65f, 0.68f);
+                GUI.Label(r, t, chip);
+                lx += cw + 4 * s;
+            }
+            y += 30 * s;
+
+            // honest heat dial
+            var dial = new Rect(x, y, 200 * s, 106 * s);
+            GUI.DrawTexture(dial, dialTex);
+            float hv = Mathf.Clamp01(e.Heat / e.RedEnd);
+            var pivot = new Vector2(dial.center.x, dial.yMax - dial.height * 8f / 136f);
+            var m0 = GUI.matrix;
+            GUIUtility.RotateAroundPivot(-90f + 180f * hv, pivot);
+            Fill(new Rect(pivot.x - 3 * s, pivot.y - 86 * s, 6 * s, 86 * s), new Color(0.12f, 0.12f, 0.13f));
+            GUI.matrix = m0;
+            Tint(new Rect(pivot.x - 11 * s, pivot.y - 11 * s, 22 * s, 22 * s), roundTex, new Color(0.12f, 0.12f, 0.13f));
+            var hs = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, fontStyle = FontStyle.Bold, wordWrap = false };
+            hs.normal.textColor = e.InRed ? new Color(1f, 0.4f, 0.35f) : Color.white;
+            GUI.Label(new Rect(dial.x - 20 * s, dial.yMax + 2 * s, dial.width + 40 * s, 22 * s), e.InRed ? "IN THE RED: it can blow" : "HEAT: safe until the red", hs);
+
+            // right of the dial: fuel line, arm, controls
+            float rx = dial.xMax + 18 * s, rw = panel.xMax - rx - 14 * s, ry = y;
+            var lab = new GUIStyle(small) { fontSize = Mathf.RoundToInt(small.fontSize * 0.8f), fontStyle = FontStyle.Bold }; lab.normal.textColor = new Color(0.75f, 0.75f, 0.78f);
+            GUI.Label(new Rect(rx, ry, rw, 20 * s), "FUEL LINE (since the last combo)", lab); ry += 20 * s;
+            for (int i = 0; i < Combo.LineMax; i++)
+            {
+                var c = new Rect(rx + i * 50 * s, ry, 44 * s, 44 * s);
+                Fill(c, new Color(1, 1, 1, 0.06f));
+                if (i < cl.line.Count) Gem(new Rect(c.x + 4 * s, c.y + 4 * s, 36 * s, 36 * s), cl.line[i], s);
+            }
+            var warn = new GUIStyle(small); warn.normal.textColor = new Color(1f, 0.6f, 0.4f);
+            GUI.Label(new Rect(rx + 4 * 50 * s + 6 * s, ry + 10 * s, rw - 206 * s, 30 * s), cl.line.Count >= Combo.LineMax ? "full: a miss breaks it" : "", warn);
+            ry += 52 * s;
+            var armSt = new GUIStyle(small); armSt.normal.textColor = cl.ArmReady ? new Color(0.6f, 1f, 0.7f) : new Color(0.75f, 0.75f, 0.78f);
+            GUI.Label(new Rect(rx, ry, rw, 22 * s), cl.ArmReady ? $"Combo arm READY: {cl.ArmCombo.name}  (Q)" : $"Combo arm loading from belts {cl.arm.Count}/3", armSt);
+            ry += 24 * s;
+            GUI.Label(new Rect(rx, ry, rw, 22 * s), "SPACE push    HOLD F ship    V vent", lab);
+            if (en.ShipHold > 0) Bar(new Rect(rx, ry + 22 * s, rw, 8 * s), en.ShipHold, new Color(0.4f, 1f, 0.5f));
+
+            // combo pop over the panel
+            if (popT > 0)
+            {
+                float k = Mathf.Clamp01(popT / 0.4f), grow = 1f + 0.25f * Mathf.Clamp01((popT - 1.3f) / 0.3f);
+                var c = popColor; c.a = k;
+                var st = new GUIStyle(big) { fontSize = Mathf.RoundToInt(44 * s * grow) }; st.normal.textColor = c;
+                var halo = new GUIStyle(st); halo.normal.textColor = new Color(0.05f, 0.05f, 0.07f, 0.8f * k);
+                float py = panel.yMax + 14 * s + (1.6f - popT) * 14 * s;
+                foreach (var o in new[] { new Vector2(-2, 0), new Vector2(2, 0), new Vector2(0, -2), new Vector2(0, 2) }) GUI.Label(new Rect(o.x, py + o.y, W, 60 * s), pop, halo);
+                GUI.Label(new Rect(0, py, W, 60 * s), pop, st);
+                var st2 = new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter }; st2.normal.textColor = new Color(1, 1, 1, k);
+                GUI.Label(new Rect(0, py + 52 * s, W, 30 * s), popSub, st2);
+            }
+
+            Codex(cl, s, W);
+            Hand(en, s, W, H);
+        }
+
+        void Gem(Rect r, OreType t, float s)
+        {
+            bool bar = Ore.Processed(t);
+            if (bar) { Fill(new Rect(r.x, r.y + r.height * 0.22f, r.width, r.height * 0.56f), Ore.Color(t) * 0.7f); Fill(new Rect(r.x + 3 * s, r.y + r.height * 0.22f + 3 * s, r.width - 6 * s, r.height * 0.56f - 6 * s), Ore.Color(t)); }
+            else { Tint(r, roundTex, Ore.Color(t) * 0.7f); Tint(new Rect(r.x + r.width * 0.12f, r.y + r.height * 0.12f, r.width * 0.76f, r.height * 0.76f), roundTex, Ore.Color(t)); }
+            var ls = new GUIStyle(center) { fontStyle = FontStyle.Bold, fontSize = Mathf.RoundToInt(15 * s) }; ls.normal.textColor = new Color(0, 0, 0, 0.8f);
+            GUI.Label(r, Short(t), ls);
+        }
+
+        void Codex(ComboLine cl, float s, float W)
+        {
+            float cw = 430 * s;
+            var cr = Panel(new Rect(W - cw - 12 * s, 260 * s, cw, (40 + 46 * Combo.Defs.Count) * s));
+            GUI.Label(new Rect(cr.x + 10 * s, cr.y + 6 * s, cw, 26 * s), "COMBOS", mid);
+            float cy = cr.y + 38 * s;
+            var name = new GUIStyle(small) { fontStyle = FontStyle.Bold };
+            var mul = new GUIStyle(small) { fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight }; mul.normal.textColor = new Color(0.94f, 0.48f, 0.23f);
+            var pat = new GUIStyle(small) { fontSize = Mathf.RoundToInt(small.fontSize * 0.85f) }; pat.normal.textColor = new Color(0.7f, 0.7f, 0.74f);
+            foreach (var d in Combo.Defs)
+            {
+                var row = new Rect(cr.x + 8 * s, cy, cw - 16 * s, 42 * s);
+                bool hot = cl.LastDef == d && popT > 0;
+                Fill(row, hot ? new Color(0.94f, 0.48f, 0.23f, 0.35f) : new Color(1, 1, 1, 0.05f));
+                GUI.Label(new Rect(row.x + 6 * s, row.y + 2 * s, row.width, 22 * s), d.known ? d.name : "???", name);
+                GUI.Label(new Rect(row.x, row.y + 2 * s, row.width - 8 * s, 22 * s), d.known ? $"x{d.mult}" : "", mul);
+                GUI.Label(new Rect(row.x + 6 * s, row.y + 21 * s, row.width, 22 * s), d.known ? d.pattern + (d.hits > 0 ? $"   ({d.hits} landed)" : "") : "land it to discover", pat);
+                cy += 46 * s;
+            }
+        }
+
+        // The carried stack, fanned like a hand of cards. Click one to feed it (or tap its number).
+        void Hand(Engineer en, float s, float W, float H)
+        {
+            int n = en.carry.Count;
+            float cwid = 92 * s, chei = 128 * s;
+            float baseY = H - 150 * s - chei;
+            var lab = new GUIStyle(center) { fontStyle = FontStyle.Bold };
+            if (n == 0) { GUI.Label(new Rect(0, baseY + chei * 0.4f, W, 30 * s), "Your stack is empty: mine, or empty a drill", lab); return; }
+            bool can = en.FeedMode;
+            float spacing = Mathf.Min(cwid * 0.82f, (W * 0.6f) / Mathf.Max(n, 1));
+            float total = spacing * (n - 1) + cwid, x0 = W / 2 - total / 2;
+            var mouse = Event.current.mousePosition;
+            int hover = -1;
+            for (int i = n - 1; i >= 0; i--) { var rr = new Rect(x0 + i * spacing, baseY, i == n - 1 ? cwid : spacing, chei); if (rr.Contains(mouse)) { hover = i; break; } }
+            uiRects.Add(new Rect(x0, baseY - 30 * s, total, chei + 40 * s));
+            for (int i = 0; i < n; i++)
+            {
+                var t = en.carry[i];
+                float a = n > 1 ? (i - (n - 1) / 2f) * (24f / Mathf.Max(n - 1, 1)) : 0;
+                float arc = Mathf.Abs(a) * 0.9f * s * 1.5f, lift = (i == hover && can) ? -22 * s : 0;
+                var r = new Rect(x0 + i * spacing, baseY + arc + lift, cwid, chei);
+                var m0 = GUI.matrix;
+                GUIUtility.RotateAroundPivot(a, new Vector2(r.center.x, r.yMax + chei * 0.2f));
+                Fill(new Rect(r.x + 3 * s, r.y + 4 * s, r.width, r.height), new Color(0, 0, 0, 0.35f));
+                Fill(r, i == hover && can ? new Color(1f, 0.6f, 0.25f) : new Color(0.55f, 0.55f, 0.6f));
+                Fill(new Rect(r.x + 2 * s, r.y + 2 * s, r.width - 4 * s, r.height - 4 * s), can ? new Color(0.16f, 0.16f, 0.19f, 0.97f) : new Color(0.16f, 0.16f, 0.19f, 0.7f));
+                Gem(new Rect(r.center.x - 26 * s, r.y + 22 * s, 52 * s, 52 * s), t, s);
+                var nm = new GUIStyle(center) { fontSize = Mathf.RoundToInt(15 * s), fontStyle = FontStyle.Bold, wordWrap = true };
+                GUI.Label(new Rect(r.x + 2 * s, r.y + 78 * s, r.width - 4 * s, 26 * s), Ore.Name(t), nm);
+                var v = new GUIStyle(center) { fontSize = Mathf.RoundToInt(13 * s) }; v.normal.textColor = new Color(0.7f, 0.7f, 0.74f);
+                GUI.Label(new Rect(r.x, r.y + 100 * s, r.width, 22 * s), $"value {Ore.Value(t)}", v);
+                int key = System.Array.IndexOf(Combo.Basic, t);
+                if (key >= 0) { var k = new GUIStyle(small) { fontSize = Mathf.RoundToInt(13 * s) }; k.normal.textColor = new Color(0.7f, 0.7f, 0.74f); GUI.Label(new Rect(r.x + 6 * s, r.y + 3 * s, 30 * s, 20 * s), (key + 1).ToString(), k); }
+                GUI.matrix = m0;
+            }
+            if (can && hover >= 0 && Event.current.type == EventType.MouseDown && Event.current.button == 0)
+            {
+                en.FeedIndex(hover);
+                Event.current.Use();
+            }
+            GUI.Label(new Rect(0, baseY - 30 * s, W, 26 * s), can ? "Click a card to feed it (or tap its number)" : "Walk to the engine to feed your stack", lab);
+        }
+    }
+}

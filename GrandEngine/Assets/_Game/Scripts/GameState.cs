@@ -17,6 +17,8 @@ namespace GrandEngine
 
         public const float CeilingMean = 100f, CeilingSd = 10f, CeilingPerTolerance = 12f;
         public const float HeatIdle = 5f, HeatPerOreBurning = 1f;
+        // v6.1 honest gauge: red band = mean +- RedHalf; the ceiling is always inside it; steps in the red are small
+        public const float RedHalf = 20f, RedFeedStep = 1f, RedComboStep = 2f, RedPushLo = 2f, RedPushHi = 4.5f;
         public const int VentsPerRun = 2;
         public const float VentFuelCut = 0.4f, VentHeat = 18f;
         public const float RepairShare = 0.5f;

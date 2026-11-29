@@ -33,6 +33,16 @@ namespace GrandEngine
         public float StepPop { get; private set; }
         public bool CanPush => State == EngineState.Burning && Count >= PushCostNow;
         public int PushCostNow => Tune.PushCost(Pushes);
+        // Honest gauge: the hidden ceiling always sits inside the red band, and every step inside the red is small.
+        public float RedStart => GameState.CeilingMean - Tune.RedHalf;
+        public float RedEnd => GameState.CeilingMean + Tune.RedHalf;
+        public bool InRed => Heat >= RedStart;
+        public float GentleAdd(float from, float add, float redCap)
+        {
+            float below = Mathf.Max(0, RedStart - from);
+            if (add <= below) return add;
+            return below + Mathf.Min(add - below, redCap);
+        }
         public float StarveIn => Count * Tune.BurnEat - eatT; // seconds until the chamber runs dry, with no more feed
         int seen; float eatT;
 
@@ -97,6 +107,7 @@ namespace GrandEngine
             e.fire = EngineFire.Make(root.transform);
             e.Combos.OnCombo = (d, m, bonus, disc) => { e.fire.Burst(8 + 4 * e.Combos.Tier, e.Combos.Tier >= 3 ? new Color(0.4f, 0.7f, 1f) : new Color(1f, 0.7f, 0.2f)); IsoCamera.Kick(0.06f + 0.03f * e.Combos.Tier); e.report?.Note(e.Heat); };
             e.Combos.OnBreak = () => e.fire.Smoke();
+            e.Combos.Gentle = (h, a) => e.GentleAdd(h, a, Tune.RedComboStep);
             e.ring = BlastRing.Make();
             Grid.Register(e);
             Grid.all.Remove(e); // the engine runs its own Update
@@ -138,7 +149,7 @@ namespace GrandEngine
             foreach (var t in Combos.arm)
             {
                 contents.Add(t); fuel += Ore.Value(t); seen |= 1 << (int)t; GameState.Delivered(Ore.Value(t));
-                heat += Combo.HandHeat;
+                heat += GentleAdd(heat, Combo.HandHeat, Tune.RedFeedStep);
                 Combos.line.Add(t);
             }
             Combos.arm.Clear();
@@ -161,7 +172,7 @@ namespace GrandEngine
             GameState.Delivered(Ore.Value(t));
             if (Running && hand)
             {
-                float fuel = Fuel, heat = Heat + Combo.HandHeat;
+                float fuel = Fuel, heat = Heat + GentleAdd(Heat, Combo.HandHeat, Tune.RedFeedStep);
                 Combos.Feed(t, true, ref fuel, ref heat);
                 Fuel = fuel; Heat = heat;
                 report?.Note(Heat); CheckMelt();
@@ -183,7 +194,7 @@ namespace GrandEngine
         public void Ignite()
         {
             if (!CanIgnite) return;
-            ceiling = Mathf.Max(55f, Prim.Gaussian(GameState.CeilingMean, Tune.CeilingSd));
+            ceiling = Mathf.Clamp(Prim.Gaussian(GameState.CeilingMean, Tune.CeilingSd), RedStart + 0.5f, RedEnd);
             Pushes = 0;
             VentsLeft = Tune.VentsPerRun;
             report = new RunReport { ceiling = ceiling, startHeat = Heat, catalysts = Sockets };
@@ -202,7 +213,7 @@ namespace GrandEngine
             for (int i = 0; i < cost; i++) contents.RemoveAt(0); // burned: its value stays in the pay
             float g = Mathf.Pow(Tune.IncGrowth, Pushes) * Omens.RampMult;
             spoolFrom = Heat;
-            spoolTo = Heat + Random.Range(Tune.IncLo * g, Tune.IncHi * g);
+            spoolTo = Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g), Random.Range(Tune.RedPushLo, Tune.RedPushHi));
             spoolT = 0;
             State = EngineState.Spooling;
             IsoCamera.Kick(0.2f);
@@ -225,7 +236,7 @@ namespace GrandEngine
         public float NextMeltOdds()
         {
             float g = Mathf.Pow(Tune.IncGrowth, Pushes) * Omens.RampMult;
-            float lo = Heat + Tune.IncLo * g, hi = Heat + Tune.IncHi * g;
+            float lo = Heat + GentleAdd(Heat, Tune.IncLo * g, Tune.RedPushLo), hi = Heat + GentleAdd(Heat, Tune.IncHi * g, Tune.RedPushHi);
             if (hi <= ceiling) return 0;
             if (lo > ceiling) return 1;
             return (hi - ceiling) / (hi - lo);

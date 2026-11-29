@@ -24,6 +24,7 @@ namespace GrandEngine
         // During a burn at the engine, 1-6 feed one item of that kind from your stack, in the order you press them.
         public bool FeedMode => !Dead && EngineCore.I && EngineCore.I.Running && EngineCore.I.InReach(transform.position);
         public static readonly K[] FeedKeys = { K.N1, K.N2, K.N3, K.N4, K.N5, K.N6 };
+        public bool FeedIndex(int i) { var eng = EngineCore.I; if (!FeedMode || i < 0 || i >= carry.Count) return false; if (!eng.HandFeed(carry[i])) return false; RemoveAt(i); return true; }
         public int CountOf(OreType t) { int n = 0; foreach (var c in carry) if (c == t) n++; return n; }
 
         public static Engineer Make(Vector3 pos)
@@ -199,7 +200,7 @@ namespace GrandEngine
 
             if (wreck && GameState.Credits < wreck.RepairCost) Hint = $"Need {wreck.RepairCost} to repair this wreck";
             else if (wreck) Hint = "Repairing... walk past wrecks to fix them";
-            else if (atEngine && carry.Count > 0 && eng.Running) Hint = "Tap 1-6 to feed in order   (hold E dumps your stack)";
+            else if (atEngine && carry.Count > 0 && eng.Running) Hint = "Click cards to feed in order   (hold E dumps your stack)";
             else if (atEngine && carry.Count > 0) Hint = eng.Count >= GameState.Capacity ? "Engine is full" : eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: feed the engine";
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a catalyst ({GameState.Catalysts})" + (eng.CanIgnite ? "   Hold F: ignite" : "");
             else if (atEngine && eng.CanIgnite) Hint = "Hold F: ignite the engine";
