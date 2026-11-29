@@ -9,7 +9,7 @@ namespace GrandEngine
     public partial class Hud
     {
         public static Building Open;
-        public static bool Openable(Building b) => b is Chest || b is Drill || b is Inserter || b is EngineCore;
+        public static bool Openable(Building b) => b is Chest || b is Drill || b is Inserter || b is EngineCore || b is Lab;
         public static void OpenWindow(Building b)
         {
             Open = b; InvOpen = TechOpen = false; Book = null;
@@ -45,6 +45,7 @@ namespace GrandEngine
             else if (b is EngineCore e) EngineWindow(e, en, reach, s, x, ref y, w);
             else if (b is Drill d) DrillWindow(d, en, reach, s, x, ref y, w);
             else if (b is Inserter ins) InserterWindow(ins, s, x, ref y, w);
+            else if (b is Lab lab) LabWindow(lab, en, reach, s, x, ref y, w);
             GUI.Label(new Rect(x, p.yMax - 30 * s, w, 24 * s), "Click: all of a kind   Right-click: 10   ESC close", small);
         }
 
@@ -116,6 +117,25 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 24 * s), "Accepts (none lit = anything). Inserters and your hand obey this:", small); y += 26 * s;
             if (ToggleRow(ch.Filter, Ore.All, s, x, ref y)) Telemetry.Log("chest_filter", "filter", FilterText(ch.Filter));
             LimitRow($"Limit {ch.Limit}", s, x, ref y, d => { ch.Limit = Mathf.Clamp(ch.Limit + d, 10, Chest.Cap); Telemetry.Log("chest_limit", "limit", ch.Limit); });
+        }
+
+        // v7.5 lab window: stock, research speed, what the next research needs
+        void LabWindow(Lab lab, Engineer en, bool reach, float s, float x, ref float y, float w)
+        {
+            GUI.Label(new Rect(x, y, w, 24 * s), $"Research speed x{Tech.Speed:0.0}  ({Lab.Working} lab{(Lab.Working == 1 ? "" : "s")}, +{Tech.LabBoost * 100:0}% each)", small); y += 26 * s;
+            var now = Tech.Active; var next = Tech.Waiting;
+            string st = now != null ? $"Researching {now.name}  {Tech.ActiveProgress * 100:0}%" : "Not researching.";
+            if (next != null) st += $"   Next: {next.name} needs {Tech.CostText(next, true)}";
+            else if (now == null) st += "   Queue research in the tech tree (T); it starts when the labs hold its parts.";
+            GUI.Label(new Rect(x, y, w, 44 * s), st, small); y += 48 * s;
+            GUI.Label(new Rect(x, y, w, 24 * s), "Inside (click to take back)", small); y += 26 * s;
+            var pick = ItemRow(lab.items, s, x, ref y, w, "Empty.", "take");
+            if (pick != null && reach)
+            {
+                int n = 0;
+                for (int k = lab.items.Count - 1; k >= 0 && n < lastCount; k--) if (lab.items[k] == pick.Value) { en.Add(lab.TakeAt(k)); n++; }
+            }
+            PutFromCarry(en, t => lab.Accepts(t), t => lab.Take(t, lab.origin), reach, s, x, ref y, w, "You carry (click to put in; 10 of each kind)");
         }
 
         void LimitRow(string label, float s, float x, ref float y, System.Action<int> step)

@@ -351,6 +351,11 @@ namespace GrandEngine
                 {
                     for (int i = 0; i < ch.items.Count; i++) if (Pass(ch.items[i]) && front.CanTake(ch.items[i], origin)) { hand = ch.TakeAt(i); break; }
                 }
+                else if (back is Lab lb && !lb.wrecked && front is Lab)
+                {
+                    // v7.5: lab to lab only (an inserter never empties a lab onto a belt), like Factorio
+                    for (int i = 0; i < lb.items.Count; i++) if (Pass(lb.items[i]) && front.CanTake(lb.items[i], origin)) { hand = lb.TakeAt(i); break; }
+                }
                 else if (back is EngineCore ec && ec.output.Count > 0 && ec.OutputOpen(origin))
                 {
                     for (int i = 0; i < ec.output.Count; i++) if (Pass(ec.output[i]) && front.CanTake(ec.output[i], origin)) { hand = ec.output[i]; ec.output.RemoveAt(i); break; }

@@ -164,6 +164,7 @@ namespace GrandEngine
                 case BKind.Arm: ComboArm.Make(origin); break;
                 case BKind.Inserter: Inserter.Make(origin, dir); break;
                 case BKind.Chest: Chest.Make(origin); break;
+                case BKind.Lab: Lab.Make(origin, dir); break;
                 case BKind.Belt: lastBelt = BeltTile.Make(origin, dir); break;
                 case BKind.Splitter: Splitter.Make(origin, dir); break;
                 case BKind.Smelter: Smelter.Make(origin, dir); break;

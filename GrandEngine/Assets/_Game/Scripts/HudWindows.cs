@@ -28,7 +28,7 @@ namespace GrandEngine
         {
             new BKind[0],
             new[] { BKind.Belt, BKind.Inserter, BKind.Splitter, BKind.Chest },
-            new[] { BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Forge },
+            new[] { BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Lab, BKind.Forge },
             new[] { BKind.Rack, BKind.Arm },
         };
         static readonly string[] Feelings = { "Fun", "Tense", "Proud", "Bored", "Confused", "Frustrated", "What now?", "Too grindy", "Too easy" };
@@ -118,6 +118,7 @@ namespace GrandEngine
                 case BKind.Rack: return new Color(0.85f, 0.55f, 0.2f);
                 case BKind.Arm: return new Color(0.35f, 0.85f, 0.45f);
                 case BKind.Chest: return new Color(0.6f, 0.45f, 0.3f);
+                case BKind.Lab: return new Color(0.45f, 0.75f, 1f);
                 default: return new Color(0.95f, 0.8f, 0.25f);
             }
         }
@@ -128,7 +129,7 @@ namespace GrandEngine
             {
                 case BKind.Belt: return "BELT"; case BKind.Splitter: return "SPLIT"; case BKind.Smelter: return "SMELT"; case BKind.Forge: return "FORGE";
                 case BKind.Drill: return "DRILL"; case BKind.BigDrill: return "BIG\nDRILL"; case BKind.Assembler: return "ASM"; case BKind.Rack: return "RACK";
-                case BKind.Arm: return "ARM"; case BKind.Chest: return "CHEST"; default: return "INS";
+                case BKind.Arm: return "ARM"; case BKind.Chest: return "CHEST"; case BKind.Lab: return "LAB"; default: return "INS";
             }
         }
 
@@ -145,6 +146,7 @@ namespace GrandEngine
                 case BKind.Assembler: return "Makes parts from 3-4 inputs. Click it for the recipe book.";
                 case BKind.Rack: return "Stoking rack by the engine: what an inserter puts on it becomes cards in your hand during a burn.";
                 case BKind.Arm: return "Combo arm against the engine: catches a combo from its belt; Q fires it in a burn.";
+                case BKind.Lab: return "Lab: holds research parts (gears, bars, circuits, cut aurite, lenses; 10 of each). Queued research starts from lab stock, and each lab makes research faster. Inserters feed it, and pass parts lab to lab.";
                 case BKind.Chest: return "Chest: holds 400 items. Hold E to put in everything you carry; click an item on its panel to take it. Inserters put into it and take out of it.";
                 default: return "Inserter: moves one item from the belt behind it into what is in front (engine, smelter, assembler, forge, rack). Belts can't do that on their own.";
             }
@@ -299,10 +301,10 @@ namespace GrandEngine
         void TechTree(float s, float W, float H)
         {
             float nw = 230 * s, nh = 80 * s, cx = 262 * s, cy = 98 * s;
-            float pw = 6 * cx + 30 * s, ph = 5 * cy + 110 * s;
+            float pw = 6 * cx + 30 * s, ph = 6 * cy + 110 * s;
             var p = Panel(new Rect(W / 2 - pw / 2, H / 2 - ph / 2 - 40 * s, pw, ph));
             Fill(p, new Color(0.05f, 0.06f, 0.09f, 0.85f));
-            GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, pw, 32 * s), $"TECH TREE      paid in parts you carry      embers {GameState.Embers}      researched {Tech.Done.Count}/{Tech.Nodes.Length}" + (Tech.Active != null ? $"      now: {Tech.Active.name} {Tech.ActiveProgress * 100:0}%" : ""), mid);
+            GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, pw, 32 * s), $"TECH TREE      paid from labs, then what you carry      speed x{Tech.Speed:0.0}      embers {GameState.Embers}      researched {Tech.Done.Count}/{Tech.Nodes.Length}" + (Tech.Active != null ? $"      now: {Tech.Active.name} {Tech.ActiveProgress * 100:0}%" : ""), mid);
             float ox = p.x + 18 * s, oy = p.y + 58 * s;
             System.Func<Tech.Node, Rect> R = nd => new Rect(ox + nd.col * cx, oy + nd.row * cy, nw, nh);
             // links first

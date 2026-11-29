@@ -250,7 +250,7 @@ namespace GrandEngine
             else if (Full) Hint = "Stack full: carry it to the engine";
             else if (GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = $"You have a combo arm: press {Quick.KeyFor(BKind.Arm)} and place it right against the engine";
             else if (GameState.Stock[(int)BKind.Rack] > 0 && Rack.All.Count == 0) Hint = $"You have a stoking rack: press {Quick.KeyFor(BKind.Rack)} and place it next to the engine";
-            else if (Tech.Active == null && Tech.AnyAffordable()) Hint = "You carry the parts for research: press T";
+            else if (Tech.Active == null && Tech.AnyAffordable()) Hint = Lab.Working > 0 ? "Parts for research are ready (you or the labs): press T" : "You carry the parts for research: press T";
             else Hint = "";
 
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }

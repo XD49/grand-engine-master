@@ -47,7 +47,7 @@ namespace GrandEngine
                 int k = 0; foreach (var u in c) if (u == t) k++;
                 if (sb.Length > 0) sb.Append(" + ");
                 sb.Append($"{k} {Ore.Name(t).ToLower()}");
-                if (have && en) sb.Append($" ({en.CountOf(t)})");
+                if (have && en) sb.Append($" ({en.CountOf(t) + Lab.Stock(t)})");
             }
             if (EmberCost(n) > 0) sb.Append($" + {EmberCost(n)} ember");
             return sb.ToString();
@@ -55,7 +55,7 @@ namespace GrandEngine
         static bool HasParts(Node n)
         {
             var en = Engineer.I; if (!en) return false; var c = PartsCost(n);
-            foreach (var t in c) { int k = 0; foreach (var u in c) if (u == t) k++; if (en.CountOf(t) < k) return false; }
+            foreach (var t in c) { int k = 0; foreach (var u in c) if (u == t) k++; if (en.CountOf(t) + Lab.Stock(t) < k) return false; }
             return true;
         }
         public static bool AnyAffordable() { foreach (var n in Nodes) if (Available(n) && Affordable(n)) return true; return false; }
@@ -64,6 +64,9 @@ namespace GrandEngine
         public static Node Active; public static float ActiveT;
         public static float ActiveProgress => Active == null ? 0 : ActiveT / ResearchTime(Active);
         public static bool Affordable(Node n) => HasParts(n) && GameState.Embers >= EmberCost(n);
+        // v7.5 labs: each working lab adds LabBoost to the research speed (Lab speed I raises it). Max 10 labs count.
+        public static float LabBoost = 0.5f; public static int LastFromLab;
+        public static float Speed => 1f + LabBoost * Mathf.Min(10, Lab.Working);
         public static float BeltMult = 1f, InserterMult = 1f, ArmMult = 1f, DrillMult = 1f;
         // v7.4: you start with crude belts, inserters and drills (half speed). Research makes them good.
         public const float Crude = 0.5f;
@@ -79,6 +82,9 @@ namespace GrandEngine
             new Node { id = "queue1", name = "Batch queue I", desc = "The engine queues 3 batches to smelt (was 2).", cost = 120, req = new string[0], col = 0, row = 3, apply = () => GameState.QueueCap = Mathf.Max(GameState.QueueCap, 3) },
             new Node { id = "smelt1", name = "Fast smelting I", desc = "The engine smelts bars 30% faster.", cost = 300, req = new[] { "queue1" }, col = 1, row = 3, apply = () => GameState.SmeltSpeed = Mathf.Max(GameState.SmeltSpeed, 1.3f) },
             new Node { id = "capacity1", name = "Engine capacity I", desc = "The chamber holds 6 more coal and the hopper 12 more ore.", cost = 150, req = new string[0], col = 0, row = 4, apply = () => GameState.Level[(int)Upg.Capacity]++ },
+            // v7.5 labs (row 5)
+            new Node { id = "labs", name = "Labs", desc = "Unlocks the lab: feed it parts and queued research starts from its stock. Each lab makes research 50% faster.", cost = 150, req = new[] { "inserters" }, col = 1, row = 5, apply = () => U(BKind.Lab) },
+            new Node { id = "labspeed1", name = "Lab speed I", desc = "Each lab adds 75% research speed (was 50%).", cost = 600, req = new[] { "labs" }, col = 2, row = 5, apply = () => LabBoost = Mathf.Max(LabBoost, 0.75f) },
             // column 1
             new Node { id = "automation", name = "Automation", desc = "Unlocks the assembler and the gear recipe (2 iron bar + 1 copper bar).", cost = 200, req = new[] { "drills" }, col = 1, row = 0, apply = () => { U(BKind.Assembler); RecipeOn[0] = true; } },
             new Node { id = "refining1", name = "Refining I", desc = "The engine makes 0.4 bars per ore at x1 (was 0.3).", cost = 200, req = new[] { "drills" }, col = 1, row = 2, apply = () => GameState.ForgeYield = Mathf.Max(GameState.ForgeYield, 0.4f) },
@@ -145,10 +151,13 @@ namespace GrandEngine
             if (!Available(n)) return false;
             if (Active != null) { Telemetry.Log("research_denied", "id", n.id, "why", "busy", "busy_with", Active.id); return false; }
             if (!Affordable(n)) { Telemetry.Log("research_denied", "id", n.id, "cost", CostText(n, true), "embers_needed", EmberCost(n), "embers", GameState.Embers); return false; }
-            foreach (var t in PartsCost(n)) Engineer.I.Take(t, 1);
+            // v7.5: labs pay first, then what you carry
+            int fromLab = 0;
+            foreach (var t in PartsCost(n)) { if (Lab.TakeOne(t)) fromLab++; else Engineer.I.Take(t, 1); }
+            LastFromLab = fromLab;
             GameState.Embers -= EmberCost(n);
             Active = n; ActiveT = 0;
-            Telemetry.Log("research_start", "id", n.id, "cost", CostText(n, false), "embers", EmberCost(n), "seconds", ResearchTime(n));
+            Telemetry.Log("research_start", "id", n.id, "cost", CostText(n, false), "embers", EmberCost(n), "seconds", ResearchTime(n), "from_lab", fromLab, "labs", Lab.Working);
             return true;
         }
 
@@ -156,7 +165,7 @@ namespace GrandEngine
         public static Node Tick(float dt)
         {
             if (Active == null) { StartFromQueue(); return null; }
-            ActiveT += dt;
+            ActiveT += dt * Speed;
             if (ActiveT < ResearchTime(Active)) return null;
             var n = Active; Active = null; ActiveT = 0;
             Done.Add(n.id);
@@ -179,6 +188,7 @@ namespace GrandEngine
             // v6.6: nothing is unlocked. You start with your hands. v7.1: except the chest, you need somewhere to put things.
             Unlocked[(int)BKind.Chest] = true;
             Unlocked[(int)BKind.Belt] = Unlocked[(int)BKind.Inserter] = Unlocked[(int)BKind.Drill] = true;
+            LabBoost = 0.5f; LastFromLab = 0;
             SocketCap = 2; ArmMult = 1f; BeltMult = InserterMult = DrillMult = Crude;
         }
     }
@@ -220,6 +230,7 @@ namespace GrandEngine
             B(BKind.Forge, 6f, Ci, Ci, Le),
             B(BKind.Rack, 2f, FeB, FeB, FeB, FeB),
             B(BKind.Chest, 1f, Fe, Fe, Fe, Fe),
+            B(BKind.Lab, 4f, G, G, G, CuB, CuB, FeB, FeB),
             B(BKind.Arm, 5f, G, G, G, CuB, CuB),
         });
         public static Recipe For(BKind k) { foreach (var r in Builds) if (r.kind == k) return r; return null; }
@@ -352,7 +363,7 @@ namespace GrandEngine
 
         public static void Reset()
         {
-            BKind[] d = { BKind.Belt, BKind.Inserter, BKind.Chest, BKind.Splitter, BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Rack, BKind.Arm, BKind.Forge };
+            BKind[] d = { BKind.Belt, BKind.Inserter, BKind.Chest, BKind.Splitter, BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Rack, BKind.Arm, BKind.Lab };
             for (int i = 0; i < 10; i++) Slot[i] = (int)d[i];
         }
 
