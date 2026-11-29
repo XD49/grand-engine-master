@@ -66,6 +66,8 @@ namespace GrandEngine
         public class Item { public OreType t; public float pos; public GameObject vis; public int fromSide; }
         public readonly List<Item> items = new List<Item>(); // index 0 = furthest along
         public float stalled;
+        public static bool MachineWarned;
+        public bool FeedsMachine { get { var b = Grid.At(Front); return b != null && !b.wrecked && !IsBeltLike(b); } }
         Transform corner;
 
         public static BeltTile Make(Vector2Int t, int dir)
@@ -148,8 +150,9 @@ namespace GrandEngine
                 it.pos = Mathf.Min(it.pos + step, Mathf.Max(max, it.pos));
                 if (i == 0 && it.pos >= 1f)
                 {
-                    if (Push(it.t, origin, Front)) { Destroy(it.vis); items.RemoveAt(0); i--; continue; }
+                    if (PushBelt(it.t, origin, Front)) { Destroy(it.vis); items.RemoveAt(0); i--; continue; }
                     blocked = true;
+                    if (!MachineWarned && stalled > 1.5f && FeedsMachine) { MachineWarned = true; EngineCore.I?.Flash?.Invoke("BELTS CAN'T FEED MACHINES: PUT AN INSERTER BETWEEN", new Color(1f, 0.75f, 0.3f)); Telemetry.Log("hint_inserter"); }
                 }
                 Place(it);
             }
@@ -241,11 +244,11 @@ namespace GrandEngine
             var t = buf.Peek();
             bool ok;
             if (filter >= 0)
-                ok = Ore.All[filter] == t ? Push(t, origin, LeftOut) : Push(t, origin + Right, RightOut);
+                ok = Ore.All[filter] == t ? PushBelt(t, origin, LeftOut) : PushBelt(t, origin + Right, RightOut);
             else
             {
-                ok = next == 0 ? Push(t, origin, LeftOut) || Push(t, origin + Right, RightOut)
-                               : Push(t, origin + Right, RightOut) || Push(t, origin, LeftOut);
+                ok = next == 0 ? PushBelt(t, origin, LeftOut) || PushBelt(t, origin + Right, RightOut)
+                               : PushBelt(t, origin + Right, RightOut) || PushBelt(t, origin, LeftOut);
                 if (ok) next ^= 1;
             }
             if (ok) buf.Dequeue();
@@ -305,7 +308,7 @@ namespace GrandEngine
 
         public override void Tick(float dt)
         {
-            if (output != null && Push(output.Value, origin, Front)) output = null;
+            if (output != null && PushBelt(output.Value, origin, Front)) output = null;
             bool working = output == null && input.Count > 0;
             if (working)
             {
@@ -437,7 +440,7 @@ namespace GrandEngine
                     case 2: inside = origin + new Vector2Int(j, 0); step = Vector2Int.down; break;
                     default: inside = origin + new Vector2Int(0, j); step = Vector2Int.left; break;
                 }
-                if (Push(buffer.Peek(), inside, inside + step)) { buffer.Dequeue(); rr = i + 1; return; }
+                if (PushBelt(buffer.Peek(), inside, inside + step)) { buffer.Dequeue(); rr = i + 1; return; }
             }
         }
 

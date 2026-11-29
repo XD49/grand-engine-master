@@ -52,7 +52,7 @@ namespace GrandEngine
 
         public override void Tick(float dt)
         {
-            if (output != null && Push(output.Value, origin, Front)) output = null;
+            if (output != null && PushBelt(output.Value, origin, Front)) output = null;
             bool working = output == null && Ready;
             if (working)
             {

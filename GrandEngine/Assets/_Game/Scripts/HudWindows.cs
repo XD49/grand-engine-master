@@ -36,6 +36,8 @@ namespace GrandEngine
         void WindowsUpdate()
         {
             Craft.Tick(Time.deltaTime);
+            var doneNode = Tech.Tick(Time.deltaTime);
+            if (doneNode != null) { flash = "RESEARCHED: " + doneNode.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2.5f; }
             Telemetry.Tick();
             if (MarkOpen)
             {
@@ -129,16 +131,16 @@ namespace GrandEngine
         {
             switch (k)
             {
-                case BKind.Belt: return "Moves ore. Drag to lay a straight line; draw across a belt to make a crossing.";
+                case BKind.Belt: return "Moves ore. Drag to lay a line; draw across a belt to make a crossing. Belts only feed belts: an inserter puts items into machines and the engine.";
                 case BKind.Splitter: return "Splits a belt in two. Click it to filter one ore type.";
                 case BKind.Smelter: return "Ore in, bar out. Bars are worth 3x their ore.";
                 case BKind.Forge: return "Charge forge: 1 lens + 2 cut aurite make one charge. Slow.";
                 case BKind.Drill: return "Goes on a small vein. Mines on its own; sometimes finds a charge.";
                 case BKind.BigDrill: return "Goes on a big vein. 3x a drill.";
                 case BKind.Assembler: return "Makes parts from 3-4 inputs. Click it for the recipe book.";
-                case BKind.Rack: return "Stoking rack by the engine: what lands on it becomes cards in your hand during a burn.";
+                case BKind.Rack: return "Stoking rack by the engine: what an inserter puts on it becomes cards in your hand during a burn.";
                 case BKind.Arm: return "Combo arm against the engine: catches a combo from its belt; Q fires it in a burn.";
-                default: return "Inserter: moves one item from behind it to in front of it.";
+                default: return "Inserter: moves one item from the belt behind it into what is in front (engine, smelter, assembler, forge, rack). Belts can't do that on their own.";
             }
         }
 
@@ -192,7 +194,7 @@ namespace GrandEngine
             {
                 var r = next();
                 Slot(r, new Color(0.8f, 0.35f, 1f), "CHRG", GameState.Catalysts.ToString(), false);
-                Hover(r, $"Charge x{GameState.Catalysts}: a rare find (hand mining, drills, the charge forge).\nPress C at the engine before you ignite to socket one (up to {Tech.SocketCap}).\nEach socketed charge: +{Tune.CatalystAdd}x pay, the red zone widens {Tune.ChargeRedWiden * 2:0} heat, the ceiling is harder to guess, the blast grows. A burn uses them up.");
+                Hover(r, $"Charge x{GameState.Catalysts}: a rare find (hand mining, drills, the charge forge).\nPress C at the engine before you ignite to socket one (up to {Tech.SocketCap}).\nEach socketed charge: more pay (+0.5x for the first, a bit less for each more), the red zone widens {Tune.ChargeRedWiden * 2:0} heat, the fuse is harder to guess, more Ember shards, a bigger blast. A burn uses them up.");
             }
             var en = Engineer.I;
             if (en)
@@ -288,7 +290,7 @@ namespace GrandEngine
             float pw = 5 * cx + 30 * s, ph = 5 * cy + 110 * s;
             var p = Panel(new Rect(W / 2 - pw / 2, H / 2 - ph / 2 - 40 * s, pw, ph));
             Fill(p, new Color(0.05f, 0.06f, 0.09f, 0.85f));
-            GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, pw, 32 * s), $"TECH TREE      credits {GameState.Credits:N0}      researched {Tech.Done.Count}/{Tech.Nodes.Length}", mid);
+            GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, pw, 32 * s), $"TECH TREE      credits {GameState.Credits:N0}      embers {GameState.Embers}      researched {Tech.Done.Count}/{Tech.Nodes.Length}" + (Tech.Active != null ? $"      now: {Tech.Active.name} {Tech.ActiveProgress * 100:0}%" : ""), mid);
             float ox = p.x + 18 * s, oy = p.y + 58 * s;
             System.Func<Tech.Node, Rect> R = nd => new Rect(ox + nd.col * cx, oy + nd.row * cy, nw, nh);
             // links first
@@ -305,24 +307,25 @@ namespace GrandEngine
             foreach (var nd in Tech.Nodes)
             {
                 var r = R(nd);
-                bool done = Tech.Done.Contains(nd.id), avail = Tech.Available(nd), afford = GameState.Credits >= nd.cost;
+                bool done = Tech.Done.Contains(nd.id), active = Tech.Active == nd, avail = Tech.Available(nd), afford = Tech.Affordable(nd);
                 var bg = done ? new Color(0.15f, 0.45f, 0.2f, 0.95f) : avail ? (afford ? new Color(0.55f, 0.32f, 0.08f, 0.95f) : new Color(0.3f, 0.2f, 0.1f, 0.95f)) : new Color(0.15f, 0.15f, 0.17f, 0.95f);
-                Fill(r, bg);
-                if (avail && afford) { float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f); Fill(new Rect(r.x, r.y, r.width, 3 * s), new Color(1f, 0.7f, 0.3f, k)); }
+                Fill(r, active ? new Color(0.12f, 0.3f, 0.45f, 0.95f) : bg);
+                if (active) Fill(new Rect(r.x, r.yMax - 6 * s, r.width * Tech.ActiveProgress, 6 * s), new Color(0.4f, 0.8f, 1f));
+                if (avail && afford && Tech.Active == null) { float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f); Fill(new Rect(r.x, r.y, r.width, 3 * s), new Color(1f, 0.7f, 0.3f, k)); }
                 var ts = new GUIStyle(small) { fontStyle = FontStyle.Bold, wordWrap = false };
                 ts.normal.textColor = avail || done ? Color.white : new Color(0.55f, 0.55f, 0.58f);
                 GUI.Label(new Rect(r.x + 8 * s, r.y + 6 * s, r.width - 12 * s, 24 * s), nd.name, ts);
                 var cs = new GUIStyle(small) { wordWrap = false };
                 cs.normal.textColor = done ? new Color(0.6f, 1f, 0.6f) : afford ? new Color(1f, 0.85f, 0.4f) : new Color(0.65f, 0.6f, 0.55f);
-                GUI.Label(new Rect(r.x + 8 * s, r.y + 44 * s, r.width - 12 * s, 26 * s), done ? "researched" : $"{nd.cost:N0}" + (avail ? "" : "   locked"), cs);
+                GUI.Label(new Rect(r.x + 8 * s, r.y + 44 * s, r.width - 12 * s, 26 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : $"{Tech.Cost(nd):N0}" + (Tech.EmberCost(nd) > 0 ? $" +{Tech.EmberCost(nd)} ember" : "") + $"  {Tech.ResearchTime(nd):0}s", cs);
                 string need = ""; foreach (var rq in nd.req) if (!Tech.Done.Contains(rq)) need += (need.Length > 0 ? ", " : "") + Tech.Find(rq).name;
-                Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : need.Length > 0 ? "Needs: " + need : afford ? "Click to research." : $"Costs {nd.cost:N0}: you have {GameState.Credits:N0}."));
+                Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ResearchTime(nd) - Tech.ActiveT:0}s left." : need.Length > 0 ? "Needs: " + need : $"Costs {Tech.Cost(nd):N0} credits" + (Tech.EmberCost(nd) > 0 ? $" + {Tech.EmberCost(nd)} Ember shards" : "") + $", takes {Tech.ResearchTime(nd):0}s.\nYou have {GameState.Credits:N0} credits, {GameState.Embers} embers." + (Tech.Active != null ? $"\nBusy: {Tech.Active.name} first." : afford ? "\nClick to start." : "")));
                 if (Clicked(r) >= 0 && avail)
                 {
-                    if (Tech.Research(nd)) { flash = "RESEARCHED: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }
+                    if (Tech.Research(nd)) { flash = "RESEARCHING: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }
                 }
             }
-            GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), "Click a glowing node to research it.   T / ESC close", small);
+            GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), "Click a glowing node to start it. One at a time; it keeps going while you play.  Ember shards come from shipping out of the red.   T / ESC close", small);
         }
 
         void RecipeBook(Assembler a, float s, float W, float H)

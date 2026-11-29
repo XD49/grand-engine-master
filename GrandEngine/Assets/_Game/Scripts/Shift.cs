@@ -26,8 +26,8 @@ namespace GrandEngine
         public static readonly Omen[] Pool =
         {
             new Omen { name = "Calm", text = "No omen this shift.", apply = () => { } },
-            new Omen { name = "Cold Heart", text = "The ceiling runs low: -15 heat.", apply = () => CeilingShift = -15 },
-            new Omen { name = "Warm Heart", text = "The relic is patient: ceiling +10.", apply = () => CeilingShift = 10 },
+            new Omen { name = "Cold Heart", text = "The red zone starts 15 heat lower.", apply = () => CeilingShift = -15 },
+            new Omen { name = "Warm Heart", text = "The relic is patient: the red zone starts 10 heat higher.", apply = () => CeilingShift = 10 },
             new Omen { name = "Copper Drought", text = "Copper drills run at 30%.", apply = () => CopperMult = 0.3f },
             new Omen { name = "Aurite Surge", text = "Aurite drills run three times as fast.", apply = () => AuriteMult = 3f },
             new Omen { name = "Sluggish Belts", text = "Belts crawl at 60% speed.", apply = () => BeltMult = 0.6f },

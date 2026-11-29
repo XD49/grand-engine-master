@@ -232,13 +232,13 @@ namespace GrandEngine
             else if (atEngine && eng.CanIgnite) Hint = "Hold F: ignite the engine";
             else if (forge) Hint = $"Hold E: collect charges ({forge.Catalysts})";
             else if (chargeDrill) Hint = "Hold E: take the charge this drill found";
-            else if (jam) Hint = "Hold E: take ore off the jammed belt";
+            else if (jam) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";
             else if (drill) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
             else if (dep) Hint = Full ? "Stack full: carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type)}   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)";
             else if (Full) Hint = "Stack full: carry it to the engine";
             else if (GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = $"You have a combo arm: press {Quick.KeyFor(BKind.Arm)} and place it right against the engine";
             else if (GameState.Stock[(int)BKind.Rack] > 0 && Rack.All.Count == 0) Hint = $"You have a stoking rack: press {Quick.KeyFor(BKind.Rack)} and place it next to the engine";
-            else if (Tech.Done.Count == 0 && GameState.Credits >= 120) Hint = "You can afford research: press T for the tech tree";
+            else if (Tech.Done.Count == 0 && Tech.Active == null && GameState.Credits >= 1200) Hint = "You can afford research: press T for the tech tree";
             else Hint = "";
 
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }

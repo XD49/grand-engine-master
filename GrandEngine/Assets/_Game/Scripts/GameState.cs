@@ -12,7 +12,7 @@ namespace GrandEngine
         public static float PushMult(int pushes) => pushes < Ladder.Length ? Ladder[pushes] : Ladder[Ladder.Length - 1] + 5f * (pushes - Ladder.Length + 1);
         public const float IncLo = 4f, IncHi = 30f, IncGrowth = 1.12f;
         public const float SpoolTime = 0.9f;
-        public const float RedlineOdds = 0.45f;
+        public const float RedlineOdds = 0.6f; // v6.5: ship with 60%+ of the fuse burned = redline
         public const float ShipHold = 0.4f;
 
         public const float CeilingMean = 100f, CeilingSd = 10f, CeilingPerTolerance = 12f;
@@ -27,6 +27,10 @@ namespace GrandEngine
         // v6.3: a meltdown is a real loss. Salvage 25% of the fuel value, pay 60% for the engine repair (net -35%).
         public const float SalvageShare = 0.25f, RepairShare = 0.6f;
         public const float RedPay = 2f; // anything done in the red pays double
+        // v6.5 hidden fuse: below the red nothing melts. In the red a hidden fuse burns (faster the deeper you are).
+        // Tolerance research makes it longer; charges make it harder to guess. Shipping from the red throws out Ember shards.
+        public const float FuseBase = 10f, FusePerTolerance = 4f, FuseSd = 2.5f, FuseMin = 6f, ChargeFuseSd = 1f, FuseDepthRate = 1.5f;
+        public const float EmberPerRedSec = 2.5f, EmberPerCharge = 0.25f;
         public const float RedlineMult = 1.3f;
 
         public const float FillBonusMin = 0.4f, FillBonusMax = 1.2f; // unused since v5 (rule 1 replaced it)
@@ -41,7 +45,8 @@ namespace GrandEngine
 
         // Stakes: one-use catalysts
         public const int Sockets = 6;
-        public const float CatalystAdd = 0.5f; // each socketed catalyst adds +0.5x pay (6 sockets = x4)
+        public const float CatalystAdd = 0.5f; // v6.5: the first charge adds +0.5x pay, each more adds 20% less (6 = x2.84)
+        public static float ChargeMult(int n) => 1f + CatalystAdd * (1f - Mathf.Pow(0.8f, n)) / 0.2f;
         public const float BlastBase = 3.5f, BlastPerCatalyst = 3.5f, CraterRadius = 18f;
         public const float RespawnTime = 4f;
         public const float WreckRepairShare = 0.5f;
@@ -52,7 +57,7 @@ namespace GrandEngine
 
         // Shifts
         public const float ShiftLength = 360f;
-        public const float FirstQuota = 150f, QuotaGrowth = 2.4f, OvershootBonus = 0.25f;
+        public const float FirstQuota = 250f, QuotaGrowth = 2.8f, OvershootBonus = 0.1f; // v6.5: tighter
 
         // Hand work
         public const float MoveSpeed = 4.5f;
@@ -82,6 +87,7 @@ namespace GrandEngine
         public static readonly int[] Stock = new int[Kinds];   // buildings in hand, by BKind
         public static readonly int[] Bought = new int[Kinds];
         public static int Catalysts;                       // carried by the engineer
+        public static int Embers;                          // v6.5: Ember shards, thrown out by ships from the red; research needs them
         public static int Streak;
         public static float LastShipTime = -999f;
         public static float SessionStart;
@@ -93,7 +99,7 @@ namespace GrandEngine
             Credits = 0; Runs = Meltdowns = Redlines = 0;
             for (int i = 0; i < Level.Length; i++) Level[i] = 0;
             for (int i = 0; i < Stock.Length; i++) { Stock[i] = 0; Bought[i] = 0; }
-            Catalysts = 0; Streak = 0; LastShipTime = -999f;
+            Catalysts = 0; Embers = 0; Streak = 0; LastShipTime = -999f;
             BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0; Combo.ResetCodex();
             delivered.Clear(); deliveredSum = 0; BestPerMinute = 0;
         }

@@ -87,6 +87,16 @@ namespace GrandEngine
             return true;
         }
 
+        // v6.5: belts, splitters, crossings, drills and machine outputs only hand items to belt pieces (and the combo arm,
+        // which is a kind of inserter). The engine, machines and racks need an inserter in between (Factorio rules).
+        public static bool IsBeltLike(Building b) => b is BeltTile || b is Splitter || b is Crossing || b is ComboArm;
+        protected static bool PushBelt(OreType t, Vector2Int from, Vector2Int to)
+        {
+            var b = Grid.At(to);
+            if (b == null || !IsBeltLike(b)) return false;
+            return Push(t, from, to);
+        }
+
         // A blast wreck keeps the outline: squashed and charred, repaired by hand.
         public void Wreck()
         {

@@ -217,7 +217,7 @@ namespace GrandEngine
                 if (l.p <= Hold && next > Hold && InMiddle(other)) { l.p = Hold; Place(l); continue; } // wait for the gap
                 if (l.p <= Hold && next > Hold) turn = 1 - i; // we went first; the other lane goes first next time
                 l.p = next;
-                if (l.p >= 1f && Push(l.t, origin, origin + Grid.Dirs[l.outDir])) { Destroy(l.vis); l.busy = false; continue; }
+                if (l.p >= 1f && PushBelt(l.t, origin, origin + Grid.Dirs[l.outDir])) { Destroy(l.vis); l.busy = false; continue; }
                 Place(l);
             }
         }

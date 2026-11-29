@@ -215,7 +215,7 @@ namespace GrandEngine
             Tint(new Rect(pivot.x - 11 * s, pivot.y - 11 * s, 22 * s, 22 * s), roundTex, new Color(0.12f, 0.12f, 0.13f));
             var hs = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, fontStyle = FontStyle.Bold, wordWrap = false };
             hs.normal.textColor = e.InRed ? new Color(1f, 0.4f, 0.35f) : Color.white;
-            GUI.Label(new Rect(dial.x - 20 * s, dial.yMax + 2 * s, dial.width + 40 * s, 22 * s), e.InRed ? "IN THE RED: everything pays x2" : "HEAT: safe until the red", hs);
+            GUI.Label(new Rect(dial.x - 20 * s, dial.yMax + 2 * s, dial.width + 40 * s, 22 * s), e.InRed ? "IN THE RED: pays x2, the fuse is burning" : "HEAT: nothing melts below the red", hs);
 
             // right of the dial: fuel line, arm, controls
             float rx = dial.xMax + 18 * s, rw = panel.xMax - rx - 14 * s, ry = y;

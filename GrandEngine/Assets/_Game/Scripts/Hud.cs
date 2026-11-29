@@ -97,7 +97,8 @@ namespace GrandEngine
             int rackN = 0; foreach (var rk in Rack.All) rackN += rk.items.Count;
             GUI.Label(new Rect(x, y, w, 24 * s), Rack.All.Count == 0 ? $"No stoking rack placed yet ({Quick.KeyFor(BKind.Rack)})" : $"Racks {Rack.All.Count}: {rackN} cards ready", small);
             y += 24 * s;
-            GUI.Label(new Rect(x, y, w, 30 * s), $"Credits {GameState.Credits:N0}    Charges {GameState.Catalysts}    Carry {en.carry.Count}/{GameState.Carry}", small);
+            GUI.Label(new Rect(x, y, w, 30 * s), $"Credits {GameState.Credits:N0}    Embers {GameState.Embers}    Charges {GameState.Catalysts}    Carry {en.carry.Count}/{GameState.Carry}", small);
+            if (Tech.Active != null) { y += 26 * s; GUI.Label(new Rect(x, y, w, 26 * s), $"Researching {Tech.Active.name}: {Tech.ActiveProgress * 100:0}%  ({Tech.ResearchTime(Tech.Active) - Tech.ActiveT:0}s left)", small); }
 
             // ---- Top right: the engine
             float bw = 400 * s;
@@ -106,7 +107,7 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 28 * s), $"ENGINE  {e.Count}/{GameState.Capacity}   fuel {e.Fuel:0}", mid); y += 30 * s;
             Bar(new Rect(x, y, w, 14 * s), e.Fill, e.Fill >= 1f ? new Color(1f, 0.35f, 0.2f) : new Color(0.25f, 0.8f, 0.85f)); y += 20 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), $"Factory {GameState.ValuePerMinute:N0} value/min (best {GameState.BestPerMinute:N0})    Variety x{e.Variety:0.0} ({e.Distinct} kinds)", small); y += 24 * s;
-            GUI.Label(new Rect(x, y, w, 24 * s), $"Charges {e.Sockets}/{Tech.SocketCap}  x{e.CatalystMult:0.00}   red +-{e.RedHalfNow:0}   blast {e.BlastRadius:0} m", small); y += 26 * s;
+            GUI.Label(new Rect(x, y, w, 24 * s), $"Charges {e.Sockets}/{Tech.SocketCap}  x{e.CatalystMult:0.00}   fuse ~{e.FuseMean:0}s   blast {e.BlastRadius:0} m", small); y += 26 * s;
             for (int i = 0; i < 4; i++)
             {
                 string side = i == 0 ? "N" : i == 1 ? "E" : i == 2 ? "S" : "W";
@@ -115,7 +116,7 @@ namespace GrandEngine
                 GUI.Label(new Rect(cx + 16 * s, cy, w / 2 - 16 * s, 22 * s), $"{side} side: {EngineCore.SideName(i)}", small);
             }
             y += 46 * s;
-            GUI.Label(new Rect(x, y, w, 50 * s), "Belts feed only their side's ore. Hand-feeding takes anything.", small);
+            GUI.Label(new Rect(x, y, w, 50 * s), "Inserters feed the engine from belts, each side only its ore. Your hands feed anything.", small);
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
             if (e.Running) BurnUI(e, en, s, W, H);
@@ -211,7 +212,8 @@ namespace GrandEngine
             y += 40 * s;
             var g = new Rect(x, y, 640 * s, 150 * s);
             Fill(g, new Color(0, 0, 0, 0.5f));
-            float max = Mathf.Max(r.ceiling * 1.15f, 1f);
+            float top = 0; foreach (var h0 in r.heatTrace) top = Mathf.Max(top, h0);
+            float max = Mathf.Max(r.ceiling * 1.3f, top * 1.1f, 1f);
             int n = r.heatTrace.Count;
             for (int i = 0; i < n; i++)
             {
@@ -220,7 +222,8 @@ namespace GrandEngine
                 Fill(new Rect(g.x + i * bwid, g.y + g.height * (1 - h / max), Mathf.Max(bwid - 1, 1), g.height * h / max), Color.Lerp(new Color(1f, 0.5f, 0.1f), Color.white, h / r.ceiling * 0.6f));
             }
             Fill(new Rect(g.x, g.y + g.height * (1 - r.ceiling / max), g.width, 2 * s), new Color(1f, 0.3f, 0.2f));
-            GUI.Label(new Rect(g.x + 6 * s, g.y + g.height * (1 - r.ceiling / max) - 22 * s, 300 * s, 22 * s), $"ceiling this run {r.ceiling:0}", small);
+            GUI.Label(new Rect(g.x + 6 * s, g.y + g.height * (1 - r.ceiling / max) - 22 * s, 300 * s, 22 * s), "red zone starts", small);
+            GUI.Label(new Rect(x, rect.yMax - 60 * s, 640 * s, 22 * s), $"Hidden fuse this run {r.fuse:0.0}s.   You burned {r.redTime:0.0}s of it in the red ({(r.fuse > 0 ? r.redTime / r.fuse * 100 : 0):0}%).", small);
             y += 160 * s;
             if (r.melted)
             {
@@ -231,7 +234,7 @@ namespace GrandEngine
             {
                 GUI.Label(new Rect(x, y, 640 * s, 50 * s), $"Fuel {r.fuel:0} x variety {r.variety:0.0} x overdrive {r.mult:0.#} x charges {r.catMult:0.00}" + (r.redline ? " x REDLINE 1.3" : "") + $" = {r.payout:N0}", small); y += 50 * s;
                 GUI.Label(new Rect(x, y - 24 * s, 640 * s, 26 * s), $"Combos {r.combos}, best fire streak {r.bestStreak}, combo bonus +{r.comboBonus:0} fuel (inside the fuel above)", small);
-                GUI.Label(new Rect(x, y, 640 * s, 26 * s), $"Pushes {r.steps.Count}.   The next push would have melted: {r.endOdds * 100:0}%" + (r.redline ? "  (45%+ = Redline)" : ""), small);
+                GUI.Label(new Rect(x, y, 640 * s, 26 * s), $"Pushes {r.steps.Count}.   Fuse burned {r.endOdds * 100:0}%" + (r.redline ? "  (60%+ = Redline)" : "") + (r.embers > 0 ? $"   Ember shards +{r.embers}" : "   No embers (ship from the red to get them)"), small);
             }
             GUI.Label(new Rect(x, rect.yMax - 34 * s, 640 * s, 26 * s), $"Vents {r.vents}.   Press any key to continue", small);
         }

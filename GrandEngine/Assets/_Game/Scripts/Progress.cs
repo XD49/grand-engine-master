@@ -22,6 +22,15 @@ namespace GrandEngine
         public static readonly bool[] Unlocked = new bool[GameState.Kinds];
         public static readonly bool[] RecipeOn = new bool[3];
         public static int SocketCap = 2;
+        // v6.5: research costs 10x, takes time (one at a time) and deeper columns need Ember shards.
+        static readonly int[] ColEmbers = { 0, 2, 4, 8, 15 };
+        static readonly float[] ColTime = { 30f, 60f, 120f, 180f, 300f };
+        public static long Cost(Node n) => n.cost * 10;
+        public static int EmberCost(Node n) => ColEmbers[n.col];
+        public static float ResearchTime(Node n) => ColTime[n.col];
+        public static Node Active; public static float ActiveT;
+        public static float ActiveProgress => Active == null ? 0 : ActiveT / ResearchTime(Active);
+        public static bool Affordable(Node n) => GameState.Credits >= Cost(n) && GameState.Embers >= EmberCost(n);
         public static float BeltMult = 1f, InserterMult = 1f, ArmMult = 1f;
 
         static void U(BKind k) => Unlocked[(int)k] = true;
@@ -43,31 +52,45 @@ namespace GrandEngine
             // column 2
             new Node { id = "electronics", name = "Electronics", desc = "Circuit recipe: 1 gear + 2 copper bar + 1 iron bar.", cost = 1500, req = new[] { "automation" }, col = 2, row = 0, apply = () => RecipeOn[1] = true },
             new Node { id = "fasthands", name = "Fast hands", desc = "Inserters and the combo arm work 40% faster.", cost = 1200, req = new[] { "automation" }, col = 2, row = 1, apply = () => { InserterMult = 1.4f; ArmMult = 1.4f; } },
-            new Node { id = "tolerance1", name = "Engine tolerance I", desc = "The red zone and the ceiling move up 12 heat: push further.", cost = 1000, req = new[] { "capacity2" }, col = 2, row = 2, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
+            new Node { id = "tolerance1", name = "Engine tolerance I", desc = "The red zone moves up 12 heat and its fuse lasts about 4 s longer.", cost = 1000, req = new[] { "capacity2" }, col = 2, row = 2, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
             new Node { id = "carry2", name = "Carry stack II", desc = "Carry 4 more by hand.", cost = 600, req = new[] { "carry1" }, col = 2, row = 3, apply = () => GameState.Level[(int)Upg.Carry]++ },
             new Node { id = "pick2", name = "Better pick II", desc = "Hand mining is 20% faster again.", cost = 500, req = new[] { "pick1" }, col = 2, row = 4, apply = () => GameState.Level[(int)Upg.Pick]++ },
             // column 3
             new Node { id = "optics", name = "Optics", desc = "Lens recipe: 1 circuit + 2 cut aurite + 1 gear.", cost = 4000, req = new[] { "electronics" }, col = 3, row = 0, apply = () => RecipeOn[2] = true },
             new Node { id = "capacity3", name = "Engine capacity III", desc = "The chamber holds 6 more.", cost = 2700, req = new[] { "capacity2" }, col = 3, row = 1, apply = () => GameState.Level[(int)Upg.Capacity]++ },
             new Node { id = "sockets3", name = "Charge sockets III", desc = "Socket all 6 charges in one burn.", cost = 3500, req = new[] { "sockets2", "tolerance1" }, col = 3, row = 2, apply = () => SocketCap = 6 },
-            new Node { id = "tolerance2", name = "Engine tolerance II", desc = "Red zone and ceiling up 12 more.", cost = 3000, req = new[] { "tolerance1" }, col = 3, row = 3, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
+            new Node { id = "tolerance2", name = "Engine tolerance II", desc = "Red zone up 12 more, fuse about 4 s longer.", cost = 3000, req = new[] { "tolerance1" }, col = 3, row = 3, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
             // column 4
             new Node { id = "chargeforge", name = "Charge forge", desc = "Unlocks the forge: 1 lens + 2 cut aurite make one charge (slow).", cost = 6000, req = new[] { "optics" }, col = 4, row = 0, apply = () => U(BKind.Forge) },
-            new Node { id = "tolerance3", name = "Engine tolerance III", desc = "Red zone and ceiling up 12 more.", cost = 8000, req = new[] { "tolerance2" }, col = 4, row = 3, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
+            new Node { id = "tolerance3", name = "Engine tolerance III", desc = "Red zone up 12 more, fuse about 4 s longer.", cost = 8000, req = new[] { "tolerance2" }, col = 4, row = 3, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
         };
 
         public static Node Find(string id) { foreach (var n in Nodes) if (n.id == id) return n; return null; }
-        public static bool Available(Node n) { if (Done.Contains(n.id)) return false; foreach (var r in n.req) if (!Done.Contains(r)) return false; return true; }
+        public static bool Available(Node n) { if (Done.Contains(n.id) || Active == n) return false; foreach (var r in n.req) if (!Done.Contains(r)) return false; return true; }
 
         public static bool Research(Node n)
         {
             if (!Available(n)) return false;
-            if (GameState.Credits < n.cost) { Telemetry.Log("research_denied", "id", n.id, "cost", n.cost, "short", n.cost - GameState.Credits); return false; }
-            GameState.Credits -= n.cost;
+            if (Active != null) { Telemetry.Log("research_denied", "id", n.id, "why", "busy", "busy_with", Active.id); return false; }
+            if (!Affordable(n)) { Telemetry.Log("research_denied", "id", n.id, "cost", Cost(n), "short", Cost(n) - GameState.Credits, "embers_needed", EmberCost(n), "embers", GameState.Embers); return false; }
+            GameState.Credits -= Cost(n);
+            GameState.Embers -= EmberCost(n);
+            Active = n; ActiveT = 0;
+            Telemetry.Log("research_start", "id", n.id, "cost", Cost(n), "embers", EmberCost(n), "seconds", ResearchTime(n));
+            return true;
+        }
+
+        // Returns the node that just finished, if any.
+        public static Node Tick(float dt)
+        {
+            if (Active == null) return null;
+            ActiveT += dt;
+            if (ActiveT < ResearchTime(Active)) return null;
+            var n = Active; Active = null; ActiveT = 0;
             Done.Add(n.id);
             n.apply();
-            Telemetry.Log("research", "id", n.id, "cost", n.cost, "researched", Done.Count);
-            return true;
+            Telemetry.Log("research", "id", n.id, "cost", Cost(n), "embers", EmberCost(n), "researched", Done.Count);
+            return n;
         }
 
         public static string UnlockedBy(BKind k)
@@ -78,7 +101,7 @@ namespace GrandEngine
 
         public static void Reset()
         {
-            Done.Clear();
+            Done.Clear(); Active = null; ActiveT = 0;
             for (int i = 0; i < Unlocked.Length; i++) Unlocked[i] = false;
             for (int i = 0; i < RecipeOn.Length; i++) RecipeOn[i] = false;
             U(BKind.Belt); U(BKind.Drill); U(BKind.Rack); U(BKind.Arm); U(BKind.Inserter);
@@ -197,7 +220,7 @@ namespace GrandEngine
                 PathNow = System.IO.Path.Combine(dir, name);
                 w = new StreamWriter(PathNow, true, new UTF8Encoding(false)) { AutoFlush = true };
             }
-            Log("session_start", "version", Application.version, "build", "graybox-v6.4", "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
+            Log("session_start", "version", Application.version, "build", "graybox-v6.5", "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
             Application.quitting += () => { Log("session_end", "minutes", (UnityEngine.Time.realtimeSinceStartup - started) / 60f, "runs", GameState.Runs, "meltdowns", GameState.Meltdowns, "researched", Tech.Done.Count); w?.Close(); w = null; };
         }
 
@@ -252,10 +275,10 @@ namespace GrandEngine
             Log("snapshot", "charges", GameState.Catalysts, "stock", st.ToString().Trim(), "placed", pl.ToString().Trim(),
                 "carry", en ? en.carry.Count : 0, "value_per_min", GameState.ValuePerMinute, "best_vpm", GameState.BestPerMinute,
                 "shift_left", sh ? sh.timeLeft : 0f, "quota", sh ? sh.quota : 0, "shipped", sh ? sh.shipped : 0,
-                "researched", Tech.Done.Count, "affordable_tech", AffordableTech(), "craft_queue", Craft.Queue.Count,
+                "researched", Tech.Done.Count, "researching", Tech.Active != null ? Tech.Active.id : "", "embers", GameState.Embers, "affordable_tech", AffordableTech(), "craft_queue", Craft.Queue.Count,
                 "engine_count", EngineCore.I ? EngineCore.I.Count : 0, "runs", GameState.Runs, "hand_mined", HandMined);
         }
 
-        static int AffordableTech() { int n = 0; foreach (var t in Tech.Nodes) if (Tech.Available(t) && t.cost <= GameState.Credits) n++; return n; }
+        static int AffordableTech() { int n = 0; foreach (var t in Tech.Nodes) if (Tech.Available(t) && Tech.Affordable(t)) n++; return n; }
     }
 }
