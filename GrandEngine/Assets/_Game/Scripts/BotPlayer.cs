@@ -26,7 +26,7 @@ namespace GrandEngine
         readonly List<string> built = new List<string>();
         int[] want = new int[Ore.All.Length];
 
-        static readonly string[] Wishlist = { "drills", "inserters", "belts", "automation", "capacity1", "refining1", "logistics", "capacity2", "electronics", "deepdrill", "refining2", "fastbelts", "sockets2", "tolerance1", "fasthands", "capacity3", "tolerance2", "refining3", "optics" };
+        static readonly string[] Wishlist = { "drills", "inserters", "belts", "automation", "capacity1", "refining1", "queue1", "smelt1", "logistics", "capacity2", "electronics", "deepdrill", "refining2", "fastbelts", "sockets2", "tolerance1", "fasthands", "capacity3", "tolerance2", "refining3", "optics" };
 
         public static BotPlayer Run(float speed, float minutes)
         {
@@ -119,7 +119,8 @@ namespace GrandEngine
                 // 1. burn when the engine is ready
                 if (E.State == EngineState.Idle && ReadyToBurn()) { yield return Burn(); continue; }
                 // 2. take bars out of the tray if nothing does it for us
-                if (E.State == EngineState.Idle && E.output.Count >= 10 && !outputLine) { yield return TakeBars(); continue; }
+                if (E.TrayFull && outChest && outChest.items.Count > 0) { yield return TakeAll(outChest); continue; } // v7.3: a full tray stops smelting
+                if (E.State == EngineState.Idle && (E.output.Count >= 10 && !outputLine || E.TrayFull)) { yield return TakeBars(); continue; }
                 // 3. craft research parts and buildings we can make right now
                 if (CraftSomething()) { yield return WaitCraft(); continue; }
                 // 4. place what we have in stock
@@ -134,6 +135,7 @@ namespace GrandEngine
         bool ReadyToBurn()
         {
             int needCoal = Mathf.Max(6, Mathf.RoundToInt(GameState.Capacity * 0.75f));
+            if (E.QueueFull) return false;
             if (E.Count + En.CountOf(OreType.Coal) < needCoal) return false;
             int ore = E.ForgeIn + Surplus(OreType.Iron) + Surplus(OreType.Copper);
             return ore >= GameState.Hopper / 2 || E.Count >= GameState.Capacity || coalLine;
@@ -436,7 +438,7 @@ namespace GrandEngine
             In.FakeRelease(K.Ignite); In.FakeRelease(K.Overdrive);
             foreach (var s in E.shifts) shiftCounts[s]++;
             bool melted = GameState.Meltdowns > melts;
-            int forged = E.output.Count + (outChest ? outChest.items.Count : 0) - outBefore;
+            int forged = E.Last != null ? E.Last.forged : 0; // v7.3: bars queue to smelt; count what the batch will make
             if (melted) meltdowns++; else if (shipping) ships++; else flameouts++;
             forgedTotal += Mathf.Max(0, forged);
             Note($"burn {burns}: {(melted ? "MELTDOWN" : shipping ? "shipped" : "flamed out")} at x{(E.Last != null ? E.Last.mult : 0):0.00}, shifts {string.Join("", E.shifts)}, forged {forged} bars, stage {Shift.I.shipped}/{Shift.I.quota}");

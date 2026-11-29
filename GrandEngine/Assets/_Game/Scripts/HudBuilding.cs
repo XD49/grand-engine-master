@@ -134,7 +134,8 @@ namespace GrandEngine
         void EngineWindow(EngineCore e, Engineer en, bool reach, float s, float x, ref float y, float w)
         {
             GUI.Label(new Rect(x, y, w, 24 * s), $"Coal {e.Count}/{GameState.Capacity}    Ore hopper {e.ForgeIn}/{GameState.Hopper}    yield x{GameState.ForgeYield:0.0#} per ore", small); y += 26 * s;
-            GUI.Label(new Rect(x, y, w, 24 * s), $"Bar tray {e.output.Count}/{Tune.TrayCap}" + (e.TrayFull ? "   FULL: no ore goes in until you take bars out" : "") + (e.Running ? "   (burning: bars come out after you ship)" : ""), small); y += 26 * s;
+            GUI.Label(new Rect(x, y, w, 24 * s), $"Bar tray {e.output.Count}/{Tune.TrayCap}" + (e.TrayFull ? "   FULL: no ore goes in and smelting waits until you take bars out" : ""), small); y += 26 * s;
+            GUI.Label(new Rect(x, y, w, 48 * s), QueueText(e), small); y += 48 * s;
             var pick = ItemRow(e.output, s, x, ref y, w, "No bars waiting.", "take");
             if (pick != null && reach && !e.Running)
             {

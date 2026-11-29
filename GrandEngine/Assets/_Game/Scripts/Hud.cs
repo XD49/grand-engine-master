@@ -27,7 +27,7 @@ namespace GrandEngine
         {
             System.Action<string, Color> f = (s, c) => { flash = s; flashColor = c; flashT = 2.6f; };
             EngineCore.I.Flash = f;
-            EngineCore.I.OnShip = p => Shift.I?.Shipped(p);
+            EngineCore.I.OnBar = p => Shift.I?.Shipped(p); // v7.3: the quota counts smelted bars (coal is fuel only)
             if (Shift.I) Shift.I.Flash = f;
             var cl = EngineCore.I.Combos;
             var prevC = cl.OnCombo; var prevB = cl.OnBreak;
@@ -114,9 +114,9 @@ namespace GrandEngine
             Bar(new Rect(x, y, w, 14 * s), e.Fill, e.Fill >= 1f ? new Color(1f, 0.35f, 0.2f) : new Color(0.25f, 0.8f, 0.85f)); y += 20 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), $"Factory {GameState.ValuePerMinute:N0} value/min (best {GameState.BestPerMinute:N0})    Variety x{e.Variety:0.0} ({e.Distinct} kinds)", small); y += 24 * s;
             if (e.Sockets > 0 || GameState.Catalysts > 0) { GUI.Label(new Rect(x, y, w, 24 * s), $"Charges socketed {e.Sockets}/{Tech.SocketCap}  x{e.CatalystMult:0.00}   blast {e.BlastRadius:0} m", small); y += 26 * s; }
-            GUI.Label(new Rect(x, y, w, 22 * s), $"Ore hopper {e.ForgeIn}/{GameState.Hopper}   yield x{GameState.ForgeYield:0.0#} per ore", small); y += 22 * s;
+            GUI.Label(new Rect(x, y, w, 22 * s), $"Ore hopper {e.ForgeIn}/{GameState.Hopper}   yield x{GameState.ForgeYield:0.0#}", small); y += 22 * s;
             GUI.Label(new Rect(x, y, w, 22 * s), $"Bar tray {e.output.Count}/{Tune.TrayCap}" + (e.TrayFull ? "  FULL: no ore goes in" : ""), small); y += 24 * s;
-            GUI.Label(new Rect(x, y, w, 50 * s), "Coal burns, ore smelts. South side only. Click the engine for its window.", small);
+            GUI.Label(new Rect(x, y, w, 50 * s), QueueText(e), small);
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
             if (e.Running) BurnUI(e, en, s, W, H);
@@ -236,7 +236,11 @@ namespace GrandEngine
             }
             else
             {
-                GUI.Label(new Rect(x, y, 640 * s, 50 * s), $"Fuel {r.fuel:0} x variety {r.variety:0.0} x overdrive {r.mult:0.#}" + (r.catMult != 1f ? $" x charges {r.catMult:0.00}" : "") + (r.redline ? " x REDLINE 1.3" : "") + $" = {r.payout:N0}", small); y += 50 * s;
+                if (Tune.Combos) GUI.Label(new Rect(x, y, 640 * s, 50 * s), $"Fuel {r.fuel:0} x variety {r.variety:0.0} x overdrive {r.mult:0.#}" + (r.catMult != 1f ? $" x charges {r.catMult:0.00}" : "") + (r.redline ? " x REDLINE 1.3" : "") + $" = {r.payout:N0}", small);
+                else GUI.Label(new Rect(x, y, 640 * s, 50 * s), r.forged > 0
+                    ? $"{r.oreIn} ore x overdrive {r.mult:0.##} x yield {GameState.ForgeYield:0.0#}" + (r.fireTier > 0 ? $" x {ComboLine.TierName(r.fireTier).ToLower()} {Tune.FireYield[r.fireTier]:0.##}" : "") + (r.hot > 0 ? $" x hot {1f + Tune.HotStep * r.hot:0.00}" : "") + $" = {r.forged} bars (+{r.batchValue:N0} to the stage), smelting in ~{r.batchSecs:0}s\nBest perfect streak {r.bestPerfect}"
+                    : "No ore in the hopper: the coal burned for nothing. Load ore to smelt bars (bars fill the quota).", small);
+                y += 50 * s;
                 if (Tune.Combos) GUI.Label(new Rect(x, y - 24 * s, 640 * s, 26 * s), $"Combos {r.combos}, best fire streak {r.bestStreak}, combo bonus +{r.comboBonus:0} fuel (inside the fuel above)", small);
                 GUI.Label(new Rect(x, y, 640 * s, 26 * s), $"Pushes {r.steps.Count}.   {r.endOdds * 100:0}% of the way to the limit" + (r.redline ? "  (60%+ = Redline)" : "") + (r.embers > 0 ? $"   Ember shards +{r.embers}" : "   No embers (clean shifts in the red give them)") + (r.mended > 0 ? $"   mended +{r.mended:0.#}%" : ""), small);
             }

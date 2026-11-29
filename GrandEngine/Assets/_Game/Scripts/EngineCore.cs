@@ -93,7 +93,68 @@ namespace GrandEngine
         readonly int[] forgeIn = new int[3];
         readonly float[] forgeFrac = new float[3];
         public int ForgeIn { get { return forgeIn[0] + forgeIn[1] + forgeIn[2]; } }
-        public int ForgePreview { get { int n = 0; for (int f = 0; f < 3; f++) n += Mathf.FloorToInt(forgeIn[f] * Multiplier * ForgeYield + forgeFrac[f]); return n; } }
+        public int ForgePreview { get { int n = 0; for (int f = 0; f < 3; f++) n += Mathf.FloorToInt(forgeIn[f] * YieldNow + forgeFrac[f]); return n; } }
+        public int ForgeValue { get { int v = 0; for (int f = 0; f < 3; f++) v += Mathf.FloorToInt(forgeIn[f] * YieldNow + forgeFrac[f]) * Ore.Value((OreType)(f + 3)); return v; } }
+
+        // v7.3 fire: perfect shifts in a row this burn. A clean shift holds it, a short or over-rev breaks it.
+        public int PerfectStreak { get; private set; }
+        public int BestPerfect { get; private set; }
+        public int FireTier => Tune.Combos ? Combos.Tier : PerfectStreak >= Tune.FireAt[3] ? 3 : PerfectStreak >= Tune.FireAt[2] ? 2 : PerfectStreak >= Tune.FireAt[1] ? 1 : 0;
+        public float FireYieldNow => Tune.FireYield[FireTier];
+        public float FireSpeedNow => Tune.FireSpeed[FireTier];
+
+        // v7.3 smelting queue: a shipped burn becomes a batch; bars come out one by one. Ignite again while it runs
+        // (or within CoolGrace seconds of it running dry) and the engine stays hot: each chained batch +HotStep bars.
+        public class Batch { public readonly List<OreType> bars = new List<OreType>(); public int made; public float t, speed; public int fire, hot; public float Left => (bars.Count - made) * Tune.BarTime / speed - t / speed; }
+        public readonly List<Batch> queue = new List<Batch>();
+        public int HotLevel { get; private set; }
+        float dryT; bool warm;
+        public bool Warm => queue.Count == 0 && warm;
+        public float CoolIn => Mathf.Max(0, Tune.CoolGrace - dryT);
+        public bool QueueFull => queue.Count >= GameState.QueueCap;
+        public bool Smelting => queue.Count > 0;
+        public float QueueLeft { get { float s = 0; foreach (var b in queue) s += b.Left; return s; } }
+        bool Chained => queue.Count > 0 || warm;
+        public int HotNext => Chained ? Mathf.Min(Tune.HotMax, HotLevel + 1) : 0;
+        public float HotMult(int lvl) => 1f + Tune.HotStep * lvl;
+        public float YieldNow => Multiplier * ForgeYield * FireYieldNow * HotMult(HotNext);
+        public float SpeedNow => (1f + Tune.MultSpeed * (Multiplier - 1f)) * FireSpeedNow * GameState.SmeltSpeed;
+        public System.Action<long> OnBar;
+
+        void ProcessQueue(float dt)
+        {
+            if (queue.Count == 0)
+            {
+                if (warm)
+                {
+                    dryT += dt;
+                    if (dryT >= Tune.CoolGrace)
+                    {
+                        warm = false;
+                        if (HotLevel > 0) { if (!Running) Flash?.Invoke("THE ENGINE COOLED   hot bonus back to 0", new Color(0.6f, 0.7f, 0.8f)); Telemetry.Log("engine_cooled", "hot", HotLevel); }
+                        HotLevel = 0;
+                    }
+                }
+                return;
+            }
+            if (TrayFull) return; // the tray is full: smelting waits until you take bars out
+            var b = queue[0];
+            b.t += dt * b.speed;
+            while (b.t >= Tune.BarTime && b.made < b.bars.Count && !TrayFull)
+            {
+                b.t -= Tune.BarTime;
+                var bar = b.bars[b.made++];
+                output.Add(bar);
+                GameState.BarsMade++;
+                OnBar?.Invoke(Ore.Value(bar));
+            }
+            if (b.made >= b.bars.Count)
+            {
+                queue.RemoveAt(0);
+                Telemetry.Log("batch_done", "bars", b.bars.Count, "queue", queue.Count, "hot", b.hot, "fire", b.fire);
+                if (queue.Count == 0) { warm = true; dryT = 0; if (!Running) Flash?.Invoke($"BATCH DONE   ignite within {Tune.CoolGrace:0}s to keep the engine hot", new Color(1f, 0.7f, 0.35f)); }
+            }
+        }
         readonly Renderer[] rims = new Renderer[4];
         int shownSides = -1;
         // v7 sides: they open one per engine stage (S first, then N, E, W). An open side takes ore in and gives bars out.
@@ -292,7 +353,7 @@ namespace GrandEngine
                 socketVis[i].sharedMaterial = Prim.Mat(i < Sockets ? new Color(0.8f, 0.35f, 1f) : new Color(0.15f, 0.12f, 0.18f));
         }
 
-        public bool CanIgnite => State == EngineState.Idle && Count > 0;
+        public bool CanIgnite => State == EngineState.Idle && Count > 0 && !QueueFull;
 
         public void Ignite()
         {
@@ -302,6 +363,7 @@ namespace GrandEngine
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
             redEmbers = 0; redWarned = false; mendIn = 0;
             Pushes = 0; Steps = 0; shifts.Clear(); Revving = false; Rev = 0; LastShift = -1; RollWindow();
+            PerfectStreak = 0; BestPerfect = 0;
             VentsLeft = Tune.VentsPerRun;
             report = new RunReport { ceiling = ceiling, grace = grace, limit = limit, startHeat = Heat, catalysts = Sockets };
             report.Note(Heat);
@@ -380,14 +442,19 @@ namespace GrandEngine
             if (embers > 0) { GameState.Embers += embers; EmberBurst(embers); }
             report.embers = embers;
             // v7: no money. The forge pays in bars, the power surges, the stage moves on.
-            int forged = 0;
+            // v7.3: the ore becomes a batch in the smelting queue; bars come out over time.
+            int forged = 0, hotNext = HotNext, tier = FireTier;
+            float yMult = Multiplier * ForgeYield * FireYieldNow * HotMult(hotNext);
+            var batch = new Batch { speed = SpeedNow, fire = tier, hot = hotNext };
             for (int f = 0; f < 3; f++)
             {
-                float y = forgeIn[f] * Multiplier * ForgeYield + forgeFrac[f];
+                float y = forgeIn[f] * yMult + forgeFrac[f];
                 int n = Mathf.FloorToInt(y); forgeFrac[f] = y - n; forged += n;
-                for (int k = 0; k < n; k++) output.Add((OreType)(f + 3));
+                for (int k = 0; k < n; k++) batch.bars.Add((OreType)(f + 3));
             }
-            report.forged = forged;
+            int bv = 0; foreach (var bb in batch.bars) bv += Ore.Value(bb);
+            if (forged > 0) { HotLevel = hotNext; queue.Add(batch); warm = false; dryT = 0; Telemetry.Log("batch_add", "bars", forged, "value", bv, "speed", batch.speed, "fire", tier, "hot", hotNext, "queue", queue.Count, "seconds", batch.Left); }
+            report.forged = forged; report.fireTier = tier; report.bestPerfect = BestPerfect; report.hot = forged > 0 ? hotNext : 0; report.batchValue = bv; report.batchSecs = forged > 0 ? batch.Left : 0; report.oreIn = ForgeIn;
             Power.OnShip(Multiplier);
             float mended = Mathf.Min(mendIn, Tune.IntegrityMax - GameState.Integrity);
             GameState.Integrity += mended; report.mended = mended;
@@ -396,9 +463,9 @@ namespace GrandEngine
             report.Finish(false, redline, Fuel, FillBonus, Variety, Multiplier, CatalystMult, 1f, p, 0, 0);
             OnShip?.Invoke(p);
             Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Time.time - burnStart,
-                "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat, "forged", forged, "output_waiting", output.Count);
+                "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat, "forged", forged, "output_waiting", output.Count, "fire", tier, "best_perfect", BestPerfect, "hot", HotLevel, "queue", queue.Count);
             EndRun();
-            Flash?.Invoke((redline ? "REDLINE" : flameOut ? "FLAMED OUT" : "SHIPPED") + (forged > 0 ? $"   FORGED {forged} BARS" : "") + $"   power x{Multiplier:0.##}" + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
+            Flash?.Invoke((redline ? "REDLINE" : flameOut ? "FLAMED OUT" : "SHIPPED") + (forged > 0 ? $"   {forged} BARS QUEUED" + (tier > 0 ? "   " + ComboLine.TierName(tier) : "") + (HotLevel > 0 ? $"   HOT x{HotMult(HotLevel):0.00}" : "") : "   no ore: nothing to smelt") + $"   power x{Last.mult:0.##}" + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
             var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(2f, 3f, 2f), new Vector3(0, 18f, -R + 4f), new Color(0.91f, 0.87f, 0.78f));
             pod.AddComponent<Rise>();
         }
@@ -467,6 +534,7 @@ namespace GrandEngine
         void Update()
         {
             float dt = Time.deltaTime;
+            ProcessQueue(dt);
             StepPop = Mathf.MoveTowards(StepPop, 0, dt * 2.5f);
             ShiftPop = Mathf.MoveTowards(ShiftPop, 0, dt * 1.2f);
             GameState.BestPerMinute = Mathf.Max(GameState.BestPerMinute, GameState.ValuePerMinute);
@@ -500,6 +568,8 @@ namespace GrandEngine
                     Steps += step;
                     if (red && (sr == 1 || sr == 2)) redEmbers += Tune.EmberPerRedShift + (sr == 2 ? Tune.EmberPerPerfect : 0);
                     shifts.Add(sr); LastShift = sr; ShiftPop = 1f;
+                    if (sr == 2) { PerfectStreak++; BestPerfect = Mathf.Max(BestPerfect, PerfectStreak); }
+                    else if (sr != 1) PerfectStreak = 0;
                     var sc = sr == 2 ? new Color(0.5f, 1f, 0.6f) : sr == 1 ? new Color(0.85f, 0.95f, 1f) : sr == 0 ? new Color(0.8f, 0.8f, 0.8f) : new Color(1f, 0.3f, 0.2f);
                     Flash?.Invoke(Tune.ShiftName[sr] + (red ? "  RED x2 STEP" : "") + $"   x{1f + Tune.PushStep * Steps:0.##}", sc);
                     RollWindow();
@@ -521,7 +591,7 @@ namespace GrandEngine
             }
 
             if (SidesOpen != shownSides) { shownSides = SidesOpen; for (int i = 0; i < 4; i++) if (rims[i]) rims[i].sharedMaterial = Prim.Mat(SideColor(i)); }
-            fire.SetTier(Running ? Combos.Tier : 0);
+            fire.SetTier(Running ? FireTier : Smelting ? 1 : 0);
             ring.Show(Sockets > 0 && State != EngineState.Report, BlastRadius, Running);
 
             // Tells: light, glow and shake follow the same honest ratio.
@@ -652,7 +722,7 @@ namespace GrandEngine
         public int vents, catalysts, wrecked, combos, bestStreak, embers;
         public float grace, limit, crack, mended;
         public readonly List<int> shifts = new List<int>();
-        public int forged;
+        public int forged, fireTier, bestPerfect, hot, batchValue, oreIn; public float batchSecs;
         public float comboBonus;
         public long payout, repair;
 

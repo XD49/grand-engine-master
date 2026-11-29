@@ -73,7 +73,8 @@ namespace GrandEngine
             new Node { id = "belts", name = "Belts", desc = "Unlocks belts (craft 10 from 2 iron bar + 1 gear).", cost = 40, req = new string[0], col = 0, row = 0, apply = () => U(BKind.Belt) },
             new Node { id = "inserters", name = "Inserters", desc = "Unlocks the inserter: it lifts from a belt, rack or drill into the next thing.", cost = 60, req = new string[0], col = 0, row = 1, apply = () => U(BKind.Inserter) },
             new Node { id = "drills", name = "Drills", desc = "Unlocks the drill: it mines a small vein into its own buffer. An inserter (or your hand) takes it out.", cost = 80, req = new string[0], col = 0, row = 2, apply = () => U(BKind.Drill) },
-            new Node { id = "stoking", name = "Stoking", desc = "Unlocks the stoking rack and the combo arm.", cost = 120, req = new string[0], col = 0, row = 3, apply = () => { U(BKind.Rack); U(BKind.Arm); } },
+            new Node { id = "queue1", name = "Batch queue I", desc = "The engine queues 3 batches to smelt (was 2).", cost = 120, req = new string[0], col = 0, row = 3, apply = () => GameState.QueueCap = Mathf.Max(GameState.QueueCap, 3) },
+            new Node { id = "smelt1", name = "Fast smelting I", desc = "The engine smelts bars 30% faster.", cost = 300, req = new[] { "queue1" }, col = 1, row = 3, apply = () => GameState.SmeltSpeed = Mathf.Max(GameState.SmeltSpeed, 1.3f) },
             new Node { id = "capacity1", name = "Engine capacity I", desc = "The chamber holds 6 more coal and the hopper 12 more ore.", cost = 150, req = new string[0], col = 0, row = 4, apply = () => GameState.Level[(int)Upg.Capacity]++ },
             // column 1
             new Node { id = "automation", name = "Automation", desc = "Unlocks the assembler and the gear recipe (2 iron bar + 1 copper bar).", cost = 200, req = new[] { "drills" }, col = 1, row = 0, apply = () => { U(BKind.Assembler); RecipeOn[0] = true; } },
@@ -394,7 +395,7 @@ namespace GrandEngine
                 PathNow = System.IO.Path.Combine(dir, name);
                 w = new StreamWriter(PathNow, true, new UTF8Encoding(false)) { AutoFlush = true };
             }
-            Log("session_start", "version", Application.version, "build", "graybox-v7.2", "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
+            Log("session_start", "version", Application.version, "build", "graybox-v7.3", "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
             Application.quitting += () => { Log("session_end", "minutes", (UnityEngine.Time.realtimeSinceStartup - started) / 60f, "runs", GameState.Runs, "meltdowns", GameState.Meltdowns, "researched", Tech.Done.Count); w?.Close(); w = null; };
         }
 

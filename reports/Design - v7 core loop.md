@@ -71,3 +71,11 @@ Any new content (a district, an ore, a tier) plugs into the same five steps.
 - **Throw away:** right-click a carried item in the inventory throws away 10.
 - **Burn cards:** at most 10 are shown; the rest are counted.
 - **Shift window:** half-width 0.065 to 0.05 (56 of 92 shifts were perfect in v7.1).
+
+## v7.3 changes (director, after the v7.2 bot run)
+
+- **Fire comes from skill, not ore.** Perfect shifts in a row build the fire: 2 = Heating up, 4 = On fire, 6 = Blazing. A clean shift holds the streak; a short shift or an over-rev breaks it. The tier when you ship gives the batch +15% / +35% / +60% bars and smelts it 15% / 30% / 50% faster. The v6 ore combos (fuel line, combo arm, stoking rack, codex) are off (`Tune.Combos = false`), and combo scoring is off with them.
+- **The engine smelts over time.** Shipping turns the hopper ore into a batch in a smelting queue. Bars come out one at a time (1 s per bar, divided by the batch speed). Batch bars = ore x overdrive x yield x fire x hot. Speed = (1 + 0.15 x (overdrive - 1)) x fire x research. Smelting waits while the bar tray is full.
+- **Chain ignite.** You can ignite again while batches smelt; the queue holds 2 batches to start. Ignite while the queue is running, or within 10 s of it running dry, and the engine stays hot: each chained batch +6% bars (up to +30%). After 10 s with an empty queue the engine cools and the hot bonus resets. Nothing is ever lost.
+- **The quota counts smelted bars.** Each bar adds its value (iron 3, copper 5, aurite 15) as it comes out. Coal is fuel only. Quota growth eases from x4 to x3 per stage.
+- **Research.** "Stoking" is replaced by **Batch queue I** (queue 3) and **Fast smelting I** (smelting 30% faster). Capacity I-III still grow the hopper.

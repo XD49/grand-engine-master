@@ -59,10 +59,17 @@ namespace GrandEngine
         void BurnFxUpdate(float dt)
         {
             var e = EngineCore.I;
-            int streak = e.Running ? e.Combos.Streak : 0;
+            int streak = e.Running ? (Tune.Combos ? e.Combos.Streak : e.PerfectStreak) : 0;
             if (prevStreak >= 2 && streak == 0) Spawn(new Vector2(fireBase.center.x, fireBase.y), 26, fireBase.width * 0.6f, 35f, 12f, 1.4f, 40f, 2);
+            if (!Tune.Combos && e.Running && streak == 0 && prevStreak >= 2) { pop = "STREAK BROKEN"; popSub = "a short shift or an over-rev breaks it (clean shifts hold it)"; popColor = new Color(0.65f, 0.65f, 0.68f); popT = 1.2f; }
             prevStreak = streak;
-            int L = e.Running ? e.Combos.Tier : 0;
+            int L = e.Running ? e.FireTier : 0;
+            if (!Tune.Combos && L > prevFire && e.Running)
+            {
+                pop = ComboLine.TierName(L); popSub = $"{e.PerfectStreak} perfect in a row: +{(Tune.FireYield[L] - 1) * 100:0}% bars, {(Tune.FireSpeed[L] - 1) * 100:0}% faster smelting"; popColor = TierColor(L); popT = 1.6f;
+                ComboBurst();
+            }
+            prevFire = L;
             if (L > 0)
             {
                 flameT += dt;
@@ -92,9 +99,23 @@ namespace GrandEngine
                 });
         }
 
+        // v7.3: the smelting queue in one or two lines
+        public static string QueueText(EngineCore e)
+        {
+            if (e.Smelting)
+            {
+                var b = e.queue[0];
+                return $"Smelting {b.made}/{b.bars.Count} bars, {e.QueueLeft:0}s left   queue {e.queue.Count}/{GameState.QueueCap}" + (e.HotLevel > 0 ? $"   HOT x{e.HotMult(e.HotLevel):0.00}" : "")
+                    + (e.TrayFull ? "\nPAUSED: the bar tray is full, take bars out" : e.QueueFull ? "\nQueue full: wait for a batch, then ignite" : "\nIgnite again now: the next batch stays hot");
+            }
+            if (e.Warm) return $"Warm: ignite within {e.CoolIn:0}s to stay hot\n(next batch x{e.HotMult(e.HotNext):0.00} bars)";
+            return "Cold. Load coal + ore, ignite and ship:\nthe ore smelts into bars over time.";
+        }
+
+        int prevFire;
         void ComboBurst()
         {
-            int L = EngineCore.I.Combos.Tier;
+            int L = EngineCore.I.FireTier;
             Spawn(new Vector2(fireBase.center.x, fireBase.y - 40f * Screen.height / 1080f), 18 + Mathf.Max(1, L) * 14, fireBase.width * 0.5f, 90f, 3f + L, 0.8f, 260f, L == 3 ? 1 : 0);
         }
 
@@ -134,6 +155,7 @@ namespace GrandEngine
             if (sub != null)
             {
                 var ss = new GUIStyle(ls); ss.normal.textColor = subColor ?? ls.normal.textColor;
+                Fill(new Rect(r.x - 2, r.yMax - r.height * 0.22f, r.width + 4, r.height * 0.25f), new Color(0.06f, 0.05f, 0.05f, 0.78f)); // v7.3: readable over the flames
                 GUI.Label(new Rect(r.x, r.yMax - r.height * 0.22f, r.width, r.height * 0.25f), sub, ss);
             }
         }
@@ -142,7 +164,7 @@ namespace GrandEngine
         {
             EnsureTex(e.RedStart / e.RedEnd);
             var cl = e.Combos;
-            int L = cl.Tier;
+            int L = e.FireTier;
             float pw = Mathf.Min(720 * s, W - 2 * 700 * s * 0.62f), px = W / 2 - pw / 2;
             pw = Mathf.Max(pw, 640 * s); px = W / 2 - pw / 2;
             var panel = Panel(new Rect(px, 12 * s, pw, (Tune.Combos ? 318 : 272) * s));
@@ -175,16 +197,22 @@ namespace GrandEngine
             }
 
             // readouts
-            float bw = w / (Tune.Combos ? 4f : 3f);
+            float bw = w / 4f;
             float popK = 1f + 0.35f * e.StepPop;
             var multStyle = new GUIStyle(big) { fontSize = Mathf.RoundToInt(46 * s * popK) };
             Box(new Rect(x, y, bw - 8 * s, 78 * s), "Multiplier", e.State == EngineState.Spooling ? "..." : $"x{e.Multiplier:0.#}", multStyle, Color.Lerp(new Color(0.94f, 0.48f, 0.23f), Color.white, e.StepPop));
             var numStyle = new GUIStyle(mid) { fontSize = Mathf.RoundToInt(30 * s) };
-            Box(new Rect(x + bw, y, bw - 8 * s, 78 * s), "Forges if shipped now", $"{e.ForgePreview} bars", numStyle, Color.white, $"from {e.ForgeIn} ore   stage +{e.Projected:N0}");
+            Box(new Rect(x + bw, y, bw - 8 * s, 78 * s), "Forges if shipped now", $"{e.ForgePreview} bars", numStyle, Color.white, Tune.Combos ? $"from {e.ForgeIn} ore   stage +{e.Projected:N0}" : $"from {e.ForgeIn} ore   stage +{e.ForgeValue:N0}");
             var stStyle = new GUIStyle(numStyle);
             if (L >= 2) stStyle.fontSize = Mathf.RoundToInt(stStyle.fontSize * (1f + 0.06f * Mathf.Abs(Mathf.Sin(Time.time * 26f))));
             if (Tune.Combos) Box(new Rect(x + bw * 2, y, bw - 8 * s, 78 * s), "Fire streak", cl.Streak > 1 ? $"{cl.Streak} (+{(cl.Streak - 1) * 10}%)" : $"{cl.Streak}", stStyle, TierColor(L), ComboLine.TierName(L), TierColor(L));
-            Box(new Rect(x + bw * (Tune.Combos ? 3 : 2), y, bw - 8 * s, 78 * s), "Coal left", $"{e.Count}", numStyle, Color.white, $"dry in {Mathf.Max(0, e.StarveIn):0}s: feed coal");
+            else
+            {
+                int nextAt = L < 3 ? Tune.FireAt[L + 1] : 0;
+                Box(new Rect(x + bw * 2, y, bw - 8 * s, 78 * s), "Perfect streak", $"{e.PerfectStreak}", stStyle, L > 0 ? TierColor(L) : Color.white,
+                    L > 0 ? ComboLine.TierName(L) + $" +{(Tune.FireYield[L] - 1) * 100:0}% bars" : $"{nextAt} in a row: fire", L > 0 ? TierColor(L) : (Color?)null);
+            }
+            Box(new Rect(x + bw * 3, y, bw - 8 * s, 78 * s), "Coal left", $"{e.Count}", numStyle, Color.white, $"dry in {Mathf.Max(0, e.StarveIn):0}s: feed coal");
             y += 84 * s;
 
             // v6.6 shift log: one chip per gear shift this burn (+0.25 per step, doubled in the red)
