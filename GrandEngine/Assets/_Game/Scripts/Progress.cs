@@ -25,12 +25,44 @@ namespace GrandEngine
         // v6.5: research costs 10x, takes time (one at a time) and deeper columns need Ember shards.
         static readonly int[] ColEmbers = { 0, 0, 2, 4, 8, 15 };
         static readonly float[] ColTime = { 20f, 30f, 60f, 120f, 180f, 300f };
-        public static long Cost(Node n) => n.cost * 2;
+        public static long Cost(Node n) => 0; // v7: no money
+        // v7: research is paid in parts, like Factorio's science packs (taken from what you carry)
+        static readonly OreType[][] ColParts =
+        {
+            new[] { OreType.Gear, OreType.Gear, OreType.IronBar, OreType.IronBar, OreType.IronBar },
+            new[] { OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.CopperBar, OreType.CopperBar, OreType.CopperBar, OreType.CopperBar, OreType.IronBar, OreType.IronBar },
+            new[] { OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.IronBar, OreType.IronBar, OreType.IronBar, OreType.IronBar, OreType.IronBar, OreType.IronBar },
+            new[] { OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear, OreType.Gear },
+            new[] { OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.AuriteCut, OreType.AuriteCut, OreType.AuriteCut, OreType.AuriteCut },
+            new[] { OreType.Lens, OreType.Lens, OreType.Lens, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit },
+        };
+        public static OreType[] PartsCost(Node n) => ColParts[n.col];
+        public static string CostText(Node n, bool have)
+        {
+            var en = Engineer.I; var sb = new StringBuilder(); var seen = new List<OreType>(); var c = PartsCost(n);
+            foreach (var t in c)
+            {
+                if (seen.Contains(t)) continue; seen.Add(t);
+                int k = 0; foreach (var u in c) if (u == t) k++;
+                if (sb.Length > 0) sb.Append(" + ");
+                sb.Append($"{k} {Ore.Name(t).ToLower()}");
+                if (have && en) sb.Append($" ({en.CountOf(t)})");
+            }
+            if (EmberCost(n) > 0) sb.Append($" + {EmberCost(n)} ember");
+            return sb.ToString();
+        }
+        static bool HasParts(Node n)
+        {
+            var en = Engineer.I; if (!en) return false; var c = PartsCost(n);
+            foreach (var t in c) { int k = 0; foreach (var u in c) if (u == t) k++; if (en.CountOf(t) < k) return false; }
+            return true;
+        }
+        public static bool AnyAffordable() { foreach (var n in Nodes) if (Available(n) && Affordable(n)) return true; return false; }
         public static int EmberCost(Node n) => ColEmbers[n.col];
         public static float ResearchTime(Node n) => ColTime[n.col];
         public static Node Active; public static float ActiveT;
         public static float ActiveProgress => Active == null ? 0 : ActiveT / ResearchTime(Active);
-        public static bool Affordable(Node n) => GameState.Credits >= Cost(n) && GameState.Embers >= EmberCost(n);
+        public static bool Affordable(Node n) => HasParts(n) && GameState.Embers >= EmberCost(n);
         public static float BeltMult = 1f, InserterMult = 1f, ArmMult = 1f;
 
         static void U(BKind k) => Unlocked[(int)k] = true;
@@ -73,11 +105,11 @@ namespace GrandEngine
         {
             if (!Available(n)) return false;
             if (Active != null) { Telemetry.Log("research_denied", "id", n.id, "why", "busy", "busy_with", Active.id); return false; }
-            if (!Affordable(n)) { Telemetry.Log("research_denied", "id", n.id, "cost", Cost(n), "short", Cost(n) - GameState.Credits, "embers_needed", EmberCost(n), "embers", GameState.Embers); return false; }
-            GameState.Credits -= Cost(n);
+            if (!Affordable(n)) { Telemetry.Log("research_denied", "id", n.id, "cost", CostText(n, true), "embers_needed", EmberCost(n), "embers", GameState.Embers); return false; }
+            foreach (var t in PartsCost(n)) Engineer.I.Take(t, 1);
             GameState.Embers -= EmberCost(n);
             Active = n; ActiveT = 0;
-            Telemetry.Log("research_start", "id", n.id, "cost", Cost(n), "embers", EmberCost(n), "seconds", ResearchTime(n));
+            Telemetry.Log("research_start", "id", n.id, "cost", CostText(n, false), "embers", EmberCost(n), "seconds", ResearchTime(n));
             return true;
         }
 
@@ -90,7 +122,7 @@ namespace GrandEngine
             var n = Active; Active = null; ActiveT = 0;
             Done.Add(n.id);
             n.apply();
-            Telemetry.Log("research", "id", n.id, "cost", Cost(n), "embers", EmberCost(n), "researched", Done.Count);
+            Telemetry.Log("research", "id", n.id, "embers", EmberCost(n), "researched", Done.Count);
             return n;
         }
 
@@ -152,8 +184,12 @@ namespace GrandEngine
         public static Recipe For(BKind k) { foreach (var r in Builds) if (r.kind == k) return r; return null; }
         public static Recipe ForItem(OreType t) { foreach (var r in Parts) if (r.item == t) return r; return null; }
 
-        public static readonly List<Recipe> Queue = new List<Recipe>();
+        // v7: one click plans the whole chain (bars -> gears -> belt), Factorio-style. Ingredients are taken when queued;
+        // inner steps feed the next step, only the last one lands in your stack or stock.
+        public class Job { public Recipe r; public bool inner; public int group; public List<OreType> taken; }
+        public static readonly List<Job> Queue = new List<Job>();
         public static float T;
+        static int nextGroup;
         public static float Time(Recipe r) => r.time;
         public static float Time(BKind k) => For(k).time;
 
@@ -180,50 +216,92 @@ namespace GrandEngine
             return sb.Length > 0 ? sb.ToString() : "nothing by hand (feed it to the engine)";
         }
 
-        public static bool CanMake(Recipe r)
+        static int[] Inventory()
         {
-            var en = Engineer.I; if (!en || !r.On) return false;
-            foreach (var t in r.ins) { int n = 0; foreach (var u in r.ins) if (u == t) n++; if (en.CountOf(t) < n) return false; }
+            var inv = new int[Ore.All.Length]; var en = Engineer.I;
+            if (en) foreach (var t in en.carry) inv[(int)t]++;
+            return inv;
+        }
+
+        // Depth-first: make what's missing from parts you can make by hand.
+        static bool Plan(Recipe r, int[] inv, List<Recipe> plan, int depth)
+        {
+            if (r == null || !r.On || depth > 6) return false;
+            var seen = new List<OreType>();
+            foreach (var t in r.ins)
+            {
+                if (seen.Contains(t)) continue; seen.Add(t);
+                int n = 0; foreach (var u in r.ins) if (u == t) n++;
+                while (inv[(int)t] < n)
+                {
+                    var sub = ForItem(t);
+                    if (!Plan(sub, inv, plan, depth + 1)) return false;
+                    inv[(int)t] += sub.amount;
+                }
+                inv[(int)t] -= n;
+            }
+            plan.Add(r);
             return true;
         }
 
+        public static bool CanMake(Recipe r) => Engineer.I && Plan(r, Inventory(), new List<Recipe>(), 0);
+        // How many steps a click would queue (1 = you have everything)
+        public static int Steps(Recipe r) { var p = new List<Recipe>(); return Plan(r, Inventory(), p, 0) ? p.Count : 0; }
+
         public static bool Add(Recipe r)
         {
-            if (!CanMake(r)) { Telemetry.Log("craft_denied", "recipe", r.name, "on", r.On); return false; }
-            var en = Engineer.I;
-            foreach (var t in r.ins) en.Take(t, 1);
+            var inv = Inventory(); var start = (int[])inv.Clone(); var plan = new List<Recipe>();
+            if (!Engineer.I || !Plan(r, inv, plan, 0)) { Telemetry.Log("craft_denied", "recipe", r.name, "on", r.On); return false; }
+            var en = Engineer.I; var taken = new List<OreType>();
+            // net use = start - end (inner outputs were added to inv and used again)
+            for (int i = 0; i < start.Length; i++)
+            {
+                int use = start[i] - inv[i];
+                if (i == (int)r.item && !r.building) use += 0; // the final output isn't in inv
+                for (int k = 0; k < use; k++) { en.Take((OreType)i, 1); taken.Add((OreType)i); }
+            }
+            int g = ++nextGroup;
+            for (int i = 0; i < plan.Count; i++)
+                Queue.Add(new Job { r = plan[i], inner = i < plan.Count - 1, group = g, taken = i == plan.Count - 1 ? taken : null });
             if (r.building) GameState.Bought[(int)r.kind]++;
-            Queue.Add(r);
-            Telemetry.Log("craft_queue", "recipe", r.name, "queue", Queue.Count);
+            Telemetry.Log("craft_queue", "recipe", r.name, "steps", plan.Count, "queue", Queue.Count);
             return true;
         }
         public static bool Add(BKind k) => Add(For(k));
 
+        // Cancelling any step cancels its whole chain and gives the parts back.
         public static void Cancel(int i)
         {
             if (i < 0 || i >= Queue.Count) return;
-            var r = Queue[i];
-            if (r.building) GameState.Bought[(int)r.kind] = Mathf.Max(0, GameState.Bought[(int)r.kind] - 1);
-            var en = Engineer.I; if (en) foreach (var t in r.ins) en.Add(t);
-            Queue.RemoveAt(i);
-            if (i == 0) T = 0;
-            Telemetry.Log("craft_cancel", "recipe", r.name);
+            int g = Queue[i].group; bool head = false;
+            var en = Engineer.I;
+            for (int j = Queue.Count - 1; j >= 0; j--)
+            {
+                var q = Queue[j]; if (q.group != g) continue;
+                if (j == 0) head = true;
+                if (q.taken != null && en) foreach (var t in q.taken) en.Add(t);
+                if (!q.inner && q.r.building) GameState.Bought[(int)q.r.kind] = Mathf.Max(0, GameState.Bought[(int)q.r.kind] - 1);
+                Queue.RemoveAt(j);
+            }
+            if (head) T = 0;
+            Telemetry.Log("craft_cancel", "group", g);
         }
 
         public static void Tick(float dt)
         {
             if (Queue.Count == 0) { T = 0; return; }
             T += dt;
-            var r = Queue[0];
-            if (T < r.time) return;
+            var q = Queue[0];
+            if (T < q.r.time) return;
             T = 0;
             Queue.RemoveAt(0);
-            if (r.building) GameState.Stock[(int)r.kind] += r.amount;
-            else { var en = Engineer.I; if (en) for (int k = 0; k < r.amount; k++) en.Add(r.item); }
-            Telemetry.Log("craft_done", "recipe", r.name);
+            if (q.inner) return; // fed straight into the next step
+            if (q.r.building) GameState.Stock[(int)q.r.kind] += q.r.amount;
+            else { var en = Engineer.I; if (en) for (int k = 0; k < q.r.amount; k++) en.Add(q.r.item); }
+            Telemetry.Log("craft_done", "recipe", q.r.name);
         }
 
-        public static float Progress => Queue.Count == 0 ? 0 : T / Queue[0].time;
+        public static float Progress => Queue.Count == 0 ? 0 : T / Queue[0].r.time;
     }
 
     // The quickbar: 10 slots, each holds a building kind (or nothing). Hover an item in the inventory and press 1-0 to set it.
@@ -280,7 +358,7 @@ namespace GrandEngine
                 PathNow = System.IO.Path.Combine(dir, name);
                 w = new StreamWriter(PathNow, true, new UTF8Encoding(false)) { AutoFlush = true };
             }
-            Log("session_start", "version", Application.version, "build", "graybox-v6.6", "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
+            Log("session_start", "version", Application.version, "build", "graybox-v7.0", "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
             Application.quitting += () => { Log("session_end", "minutes", (UnityEngine.Time.realtimeSinceStartup - started) / 60f, "runs", GameState.Runs, "meltdowns", GameState.Meltdowns, "researched", Tech.Done.Count); w?.Close(); w = null; };
         }
 

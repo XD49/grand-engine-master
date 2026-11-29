@@ -213,9 +213,9 @@ namespace GrandEngine
             // Repair aura: wrecks you walk past fix themselves (no key), as long as you can pay.
             var wreck = NearestWreck(p, Tune.RepairAura);
             repairT += Time.deltaTime;
-            if (wreck && repairT >= Tune.RepairTick && GameState.Credits >= wreck.RepairCost)
+            if (wreck && repairT >= Tune.RepairTick)
             {
-                repairT = 0; GameState.Credits -= wreck.RepairCost; wreck.Repair(); IsoCamera.Kick(0.03f);
+                repairT = 0; wreck.Repair(); IsoCamera.Kick(0.03f);
                 wreck = NearestWreck(p, Tune.RepairAura);
             }
             var forge = NearestOf<Forge>(p, 1.8f, f => f.Catalysts > 0);
@@ -225,10 +225,13 @@ namespace GrandEngine
             var dep = Deposit.Nearest(p, 2.2f);
             if (dep && dep.drill != null) dep = null;
 
-            if (wreck && GameState.Credits < wreck.RepairCost) Hint = $"Need {wreck.RepairCost} to repair this wreck";
-            else if (wreck) Hint = "Repairing... walk past wrecks to fix them";
-            else if (atEngine && eng.Running) Hint = carry.Count > 0 ? "Click cards to feed in order   (hold E dumps your stack)" : "Click cards to feed in order";
-            else if (atEngine && carry.Count > 0) Hint = eng.Count >= GameState.Capacity ? "Engine is full" : eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: feed the engine";
+            int oreIdx = -1; for (int i = carry.Count - 1; i >= 0; i--) if ((int)carry[i] < 3) { oreIdx = i; break; }
+            bool takeOut = atEngine && eng.output.Count > 0 && !Full && !eng.Running;
+            if (wreck) Hint = "Repairing... walk past wrecks to fix them";
+            else if (takeOut) Hint = $"Hold E: take the forged bars ({eng.output.Count} waiting)";
+            else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? "Click cards to feed in order   (hold E feeds your ore)" : "Click cards to feed in order";
+            else if (atEngine && oreIdx >= 0) Hint = eng.Count >= GameState.Capacity ? "Engine is full" : eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load ore (ship the burn and it comes back as bars, x the multiplier)";
+            else if (atEngine && carry.Count > 0 && eng.CanIgnite) Hint = "Hold F: ignite   (by hand only ore goes in; burn parts as cards during the burn)";
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : "");
             else if (atEngine && eng.CanIgnite) Hint = "Hold F: ignite the engine";
             else if (forge) Hint = $"Hold E: collect charges ({forge.Catalysts})";
@@ -239,15 +242,20 @@ namespace GrandEngine
             else if (Full) Hint = "Stack full: carry it to the engine";
             else if (GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = $"You have a combo arm: press {Quick.KeyFor(BKind.Arm)} and place it right against the engine";
             else if (GameState.Stock[(int)BKind.Rack] > 0 && Rack.All.Count == 0) Hint = $"You have a stoking rack: press {Quick.KeyFor(BKind.Rack)} and place it next to the engine";
-            else if (Tech.Done.Count == 0 && Tech.Active == null && GameState.Credits >= 1200) Hint = "You can afford research: press T for the tech tree";
+            else if (Tech.Active == null && Tech.AnyAffordable()) Hint = "You carry the parts for research: press T";
             else Hint = "";
 
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
             actT += Time.deltaTime;
 
-            if (atEngine && carry.Count > 0)
+            if (takeOut)
             {
-                if (actT >= Tune.HandFeedInterval) { actT = 0; if (eng.HandFeed(carry[carry.Count - 1])) RemoveTop(); }
+                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; Add(eng.output[0]); eng.output.RemoveAt(0); }
+                return;
+            }
+            if (atEngine && oreIdx >= 0)
+            {
+                if (actT >= Tune.HandFeedInterval) { actT = 0; if (eng.HandFeed(carry[oreIdx])) RemoveAt(oreIdx); }
                 return;
             }
             if (forge)
@@ -297,6 +305,7 @@ namespace GrandEngine
             var c = Prim.Shape(PrimitiveType.Cube, "Carried", backpack, new Vector3(0.5f, 0.5f, 1f), Vector3.zero, Ore.Color(t));
             int i = stack.Count;
             c.transform.localPosition = StackPos(i);
+            c.SetActive(i < 18);
             stack.Add(c);
         }
 
@@ -307,7 +316,7 @@ namespace GrandEngine
             carry.RemoveAt(i);
             Destroy(stack[i]);
             stack.RemoveAt(i);
-            for (int j = 0; j < stack.Count; j++) stack[j].transform.localPosition = StackPos(j);
+            for (int j = 0; j < stack.Count; j++) { stack[j].transform.localPosition = StackPos(j); stack[j].SetActive(j < 18); }
         }
 
         // v6.6 hand crafting: take n of an item from the stack. False (and nothing taken) if you don't have them.

@@ -1,0 +1,44 @@
+# Design - v7 core loop (no money)
+
+Agreed with the director on 2026-11-29. First built in graybox v7.0.
+
+## The loop (Factorio's, with the engine at the heart)
+1. **Gather**: mine by hand, then with drills.
+2. **Smelt**: ore becomes bars, by hand (2 ore to 1 bar), in the engine (the forge) or later in smelters.
+3. **Assemble**: bars become gears, then circuits, then lenses.
+4. **Spend** each part on one of three things:
+   - **Build**: buildings are crafted from parts.
+   - **Research**: tech is paid in parts, like Factorio's science packs.
+   - **Burn**: parts fed during a burn are fuel for the engine.
+5. **Grow**: each engine stage asks for more. It opens a new side and widens the power field, which brings new ore in range, so steps 1 to 4 repeat at a bigger scale.
+
+Any new content (a district, an ore, a tier) plugs into the same five steps.
+
+## The engine: forge + power plant (options A + B)
+- **Forge**: raw ore that goes into a burn comes out as bars when you ship.
+  - Bars out = ore in × multiplier × 0.5. At x1 that equals hand smelting; pushing is what makes it worth it.
+  - A meltdown loses the chamber.
+- **Power**: machines run only inside the engine's power field and need no fuel of their own. Belts, splitters and racks need no power.
+  - Idle: the field runs at x1.
+  - During a burn: the multiplier is the power level, and the whole factory speeds up.
+  - After a ship: the surge fades over 40 s.
+  - Meltdown: the factory blacks out for 25 s and the engine's integrity cracks.
+- **Sides**:
+  - One side is open at stage 1 (south). One more opens per stage, in the order N, E, W.
+  - An open side takes ore in and gives bars out, through inserters or by hand. The player decides each side's role.
+- **Map**: the whole map is open and visible from the start. The power field is the soft limit:
+  - Radius 13 m at stage 1, plus 8 m per stage.
+  - It grows slightly during burns.
+- **No money**:
+  - Shipping gives bars, power, stage progress and Embers (from clean shifts in the red).
+  - Embers pay for the deeper tech columns and the relic gifts.
+
+## Hand stage
+- Inventory is 40 slots.
+- Clicking a recipe auto-crafts the missing intermediates from what you carry. Example: an inserter from raw ore queues 6 steps.
+- Cancelling any step cancels its whole chain and refunds the parts.
+
+## Open questions for playtests
+- Forge yield (0.5) versus smelters: does the engine stay worth using once smelters exist?
+- Power field radius per stage versus the positions of the big veins (32–42 m).
+- The gear-shift window was tightened (half-width 0.085 to 0.065), since v6.6 testers hit perfect 30 times out of 52 shifts.

@@ -85,6 +85,22 @@ namespace GrandEngine
         BlastRing ring;
         public const float Half = 3.5f;
 
+        // v7 forge: raw ore that goes into a burn comes out as bars when you ship, x the multiplier (x0.5 base: at x1 it matches the hand).
+        public const float ForgeYield = 0.5f;
+        public readonly List<OreType> output = new List<OreType>();
+        readonly int[] forgeIn = new int[3];
+        readonly float[] forgeFrac = new float[3];
+        public int ForgeIn { get { return forgeIn[0] + forgeIn[1] + forgeIn[2]; } }
+        public int ForgePreview { get { int n = 0; for (int f = 0; f < 3; f++) n += Mathf.FloorToInt(forgeIn[f] * Multiplier * ForgeYield + forgeFrac[f]); return n; } }
+        readonly Renderer[] rims = new Renderer[4];
+        int shownSides = -1;
+        // v7 sides: they open one per engine stage (S first, then N, E, W). An open side takes ore in and gives bars out.
+        static readonly int[] OpenOrder = { 2, 0, 1, 3 };
+        public static int SidesOpen => Mathf.Clamp((Shift.I ? Shift.I.index : 0) + 1, 1, 4);
+        public static bool SideOpen(int side) { for (int i = 0; i < SidesOpen; i++) if (OpenOrder[i] == side) return true; return false; }
+        public static int OpensAtStage(int side) => System.Array.IndexOf(OpenOrder, side) + 1;
+        public bool OutputOpen(Vector2Int from) => SideOpen(SideOf(from));
+
         public static EngineCore Make()
         {
             var root = new GameObject("GrandEngine");
@@ -112,6 +128,7 @@ namespace GrandEngine
                 var dir = new Vector3(d.x, 0, d.y);
                 var rim = Prim.Box("Intake_" + SideName(i), root.transform, new Vector3(6.6f, 0.35f, 0.5f), dir * 3.2f + Vector3.up * 1f, SideColor(i));
                 rim.transform.localRotation = Quaternion.LookRotation(dir);
+                e.rims[i] = rim.GetComponent<Renderer>();
             }
             // Six catalyst sockets on the crown
             for (int i = 0; i < Tune.Sockets; i++)
@@ -139,8 +156,8 @@ namespace GrandEngine
             return e;
         }
 
-        public static string SideName(int side) => side == 0 ? "Iron" : side == 1 ? "Copper" : side == 2 ? "Aurite" : "Processed";
-        public static Color SideColor(int side) => side == 3 ? new Color(1f, 0.85f, 0.3f) : Ore.Color((OreType)side);
+        public static string SideName(int side) => SideOpen(side) ? "open" : $"stage {OpensAtStage(side)}";
+        public static Color SideColor(int side) => SideOpen(side) ? new Color(1f, 0.6f, 0.2f) : new Color(0.2f, 0.2f, 0.22f);
 
         static int SideOf(Vector2Int from)
         {
@@ -150,7 +167,7 @@ namespace GrandEngine
             return 3;
         }
 
-        public static bool SideAccepts(int side, OreType t) => side == 3 ? Ore.Processed(t) : !Ore.Part(t) && (int)Ore.FamilyOf(t) == side;
+        public static bool SideAccepts(int side, OreType t) => SideOpen(side);
 
         public Vector3 Centre3 => Vector3.zero;
 
@@ -207,6 +224,7 @@ namespace GrandEngine
             contents.Add(t);
             Fuel += Ore.Value(t);
             mendIn += Ore.Mend(t);
+            if ((int)t < 3) forgeIn[(int)t]++;
             seen |= 1 << (int)t;
             GameState.Delivered(Ore.Value(t));
             if (Running && hand)
@@ -318,7 +336,16 @@ namespace GrandEngine
             int embers = flameOut ? 0 : EmbersIfShipped;
             if (embers > 0) { GameState.Embers += embers; EmberBurst(embers); }
             report.embers = embers;
-            GameState.Credits += p;
+            // v7: no money. The forge pays in bars, the power surges, the stage moves on.
+            int forged = 0;
+            for (int f = 0; f < 3; f++)
+            {
+                float y = forgeIn[f] * Multiplier * ForgeYield + forgeFrac[f];
+                int n = Mathf.FloorToInt(y); forgeFrac[f] = y - n; forged += n;
+                for (int k = 0; k < n; k++) output.Add((OreType)(f + 3));
+            }
+            report.forged = forged;
+            Power.OnShip(Multiplier);
             float mended = Mathf.Min(mendIn, Tune.IntegrityMax - GameState.Integrity);
             GameState.Integrity += mended; report.mended = mended;
             GameState.Runs++;
@@ -326,9 +353,9 @@ namespace GrandEngine
             report.Finish(false, redline, Fuel, FillBonus, Variety, Multiplier, CatalystMult, 1f, p, 0, 0);
             OnShip?.Invoke(p);
             Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Time.time - burnStart,
-                "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat);
+                "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat, "forged", forged, "output_waiting", output.Count);
             EndRun();
-            Flash?.Invoke((redline ? $"REDLINE  +{p:N0}" : flameOut ? $"FLAMED OUT  +{p:N0}" : $"SHIPPED  +{p:N0}") + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
+            Flash?.Invoke((redline ? "REDLINE" : flameOut ? "FLAMED OUT" : "SHIPPED") + (forged > 0 ? $"   FORGED {forged} BARS" : "") + $"   power x{Multiplier:0.##}" + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
             var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(1f, 1.5f, 1f), Vector3.up * 8f, new Color(0.91f, 0.87f, 0.78f));
             pod.AddComponent<Rise>();
         }
@@ -339,7 +366,7 @@ namespace GrandEngine
             Revving = false;
             long salvage = Mathf.RoundToInt(Fuel * Tune.SalvageShare);
             long repair = Mathf.RoundToInt(Fuel * Tune.RepairShare);
-            GameState.Credits = System.Math.Max(0, GameState.Credits + salvage - repair);
+            Power.OnMeltdown();
             GameState.Runs++;
             GameState.Meltdowns++;
             float radius = BlastRadius;
@@ -350,7 +377,7 @@ namespace GrandEngine
             GameState.Integrity = Mathf.Max(0, GameState.Integrity - crack); report.crack = crack;
             Telemetry.Log("meltdown", "salvage", salvage, "repair", repair, "fuel", Fuel, "mult", Multiplier, "charges", report.catalysts, "pushes", report.steps.Count, "seconds", Time.time - burnStart, "wrecked", wrecked, "blast", radius, "limit", limit, "grace", grace, "shifts", ShiftLog(), "crack", crack, "integrity", GameState.Integrity, "heat", Heat);
             EndRun();
-            Flash?.Invoke($"MELTDOWN   the engine cracks -{crack:0}%", new Color(1f, 0.3f, 0.2f));
+            Flash?.Invoke($"MELTDOWN   the engine cracks -{crack:0}%   BLACKOUT", new Color(1f, 0.3f, 0.2f));
             if (GameState.Integrity <= 0) Shift.I?.EngineDark();
         }
 
@@ -381,6 +408,7 @@ namespace GrandEngine
             contents.Clear();
             Fuel = 0;
             seen = 0; eatT = 0; handItems = 0;
+            forgeIn[0] = forgeIn[1] = forgeIn[2] = 0;
             Pushes = 0; Steps = 0; Revving = false; Rev = 0; mendIn = 0;
             Heat = Tune.HeatIdle;
             Sockets = 0; // catalysts are used up by the burn
@@ -449,6 +477,7 @@ namespace GrandEngine
                 if (reportT > 12f) CloseReport();
             }
 
+            if (SidesOpen != shownSides) { shownSides = SidesOpen; for (int i = 0; i < 4; i++) if (rims[i]) rims[i].sharedMaterial = Prim.Mat(SideColor(i)); }
             fire.SetTier(Running ? Combos.Tier : 0);
             ring.Show(Sockets > 0 && State != EngineState.Report, BlastRadius, Running);
 
@@ -579,6 +608,7 @@ namespace GrandEngine
         public int vents, catalysts, wrecked, combos, bestStreak, embers;
         public float grace, limit, crack, mended;
         public readonly List<int> shifts = new List<int>();
+        public int forged;
         public float comboBonus;
         public long payout, repair;
 

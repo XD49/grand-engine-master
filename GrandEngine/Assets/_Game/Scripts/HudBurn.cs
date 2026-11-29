@@ -180,7 +180,7 @@ namespace GrandEngine
             var multStyle = new GUIStyle(big) { fontSize = Mathf.RoundToInt(46 * s * popK) };
             Box(new Rect(x, y, bw - 8 * s, 78 * s), "Multiplier", e.State == EngineState.Spooling ? "..." : $"x{e.Multiplier:0.#}", multStyle, Color.Lerp(new Color(0.94f, 0.48f, 0.23f), Color.white, e.StepPop));
             var numStyle = new GUIStyle(mid) { fontSize = Mathf.RoundToInt(30 * s) };
-            Box(new Rect(x + bw, y, bw - 8 * s, 78 * s), "Pays if shipped now", $"{e.Projected:N0}", numStyle, Color.white);
+            Box(new Rect(x + bw, y, bw - 8 * s, 78 * s), "Forges if shipped now", $"{e.ForgePreview} bars", numStyle, Color.white, $"from {e.ForgeIn} ore   stage +{e.Projected:N0}");
             var stStyle = new GUIStyle(numStyle);
             if (L >= 2) stStyle.fontSize = Mathf.RoundToInt(stStyle.fontSize * (1f + 0.06f * Mathf.Abs(Mathf.Sin(Time.time * 26f))));
             Box(new Rect(x + bw * 2, y, bw - 8 * s, 78 * s), "Fire streak", cl.Streak > 1 ? $"{cl.Streak} (+{(cl.Streak - 1) * 10}%)" : $"{cl.Streak}", stStyle, TierColor(L), ComboLine.TierName(L), TierColor(L));

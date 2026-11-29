@@ -91,6 +91,7 @@ namespace GrandEngine
             Telemetry.Begin();
             // v6.6: hand first. No starting buildings: mine, hand-craft, research.
             Shift.Make();
+            Power.Reset(); Power.Make();
             Builder.Make();
             var cam = IsoCamera.Make(eng.transform);
             PostFx(cam.GetComponent<Camera>());

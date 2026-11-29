@@ -180,7 +180,8 @@ namespace GrandEngine
             Fill(left, new Color(0.08f, 0.08f, 0.1f, 0.8f)); Fill(right, new Color(0.08f, 0.08f, 0.1f, 0.8f));
 
             // ---- inventory
-            GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"INVENTORY      credits {GameState.Credits:N0}", mid);
+            var en0 = Engineer.I;
+            GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"INVENTORY      {en0?.carry.Count ?? 0}/{GameState.Carry} carried      embers {GameState.Embers}", mid);
             float x0 = left.x + 12 * s, y0 = left.y + 46 * s;
             int n = 0;
             System.Func<Rect> next = () => { var r = new Rect(x0 + (n % 10) * (slot + gap), y0 + (n / 10) * (slot + gap), slot, slot); n++; return r; };
@@ -230,20 +231,20 @@ namespace GrandEngine
             {
                 var rc = recs[i];
                 var r = new Rect(rx + (i % 5) * (slot + gap), ry + (i / 5) * (slot + 28 * s), slot, slot);
-                bool on = rc.On, can = Craft.CanMake(rc);
+                bool on = rc.On; int steps = on ? Craft.Steps(rc) : 0; bool can = steps > 0;
                 Slot(r, rc.building ? KindColor(rc.kind) : Ore.Color(rc.item), on ? (rc.building ? Abbrev(rc.kind) : Short(rc.item)) : "?", "", !can);
                 var cs = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, fontSize = Mathf.RoundToInt(14 * s) };
                 cs.normal.textColor = can ? new Color(0.6f, 1f, 0.6f) : new Color(0.6f, 0.6f, 0.6f);
-                GUI.Label(new Rect(r.x - 6 * s, r.yMax + 1, r.width + 12 * s, 22 * s), !on ? "locked" : can ? "ready" : "need", cs);
+                GUI.Label(new Rect(r.x - 6 * s, r.yMax + 1, r.width + 12 * s, 22 * s), !on ? "locked" : steps == 1 ? "ready" : steps > 1 ? $"{steps} steps" : "need", cs);
                 string nm = rc.name.Replace(" x10", "");
                 string desc = rc.building ? KindDesc(rc.kind) + $"\nYou have {GameState.Stock[(int)rc.kind]}." : $"Fuel value {Ore.Value(rc.item)}. Used in: {Craft.UsedIn(rc.item)}";
                 Hover(r, on
-                    ? $"{rc.name}   {rc.time:0.#}s by hand\nNeeds: {Craft.Ingredients(rc, true)}   (you carry the number in brackets)\n{desc}\n\nClick: craft 1.   Right-click / shift-click: craft 5." + (rc.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(rc.kind)})." : "")
+                    ? $"{rc.name}   {rc.time:0.#}s by hand\nNeeds: {Craft.Ingredients(rc, true)}   (you carry the number in brackets)" + (steps > 1 ? $"\nMissing parts are crafted first ({steps} steps in all)." : "") + $"\n{desc}\n\nClick: craft 1.   Right-click / shift-click: craft 5." + (rc.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(rc.kind)})." : "")
                     : $"{nm}: locked.\nResearch \"{rc.lockedBy}\" in the tech tree (T).", rc.building ? (int)rc.kind : -1);
                 int click = Clicked(r);
                 if (click >= 0 && on) { int times = click == 1 ? 5 : 1; for (int j = 0; j < times; j++) if (!Craft.Add(rc)) break; }
             }
-            GUI.Label(new Rect(rx, right.yMax - 92 * s, rw, 86 * s), "Crafting uses what you carry: ore into bars, bars into gears, parts into buildings. It takes a few seconds; the queue runs while you play (bottom left, click to cancel).\nLocked items come from the tech tree (T).", small);
+            GUI.Label(new Rect(rx, right.yMax - 92 * s, rw, 86 * s), "Crafting uses what you carry. Click a building and the missing gears are made for you from your bars (and bars from ore). The queue runs while you play (bottom left, click to cancel a chain).\nThe engine forges ore into bars much faster. Locked items: tech tree (T).", small);
         }
 
         void CraftQueue(float s, float W, float H)
@@ -254,11 +255,11 @@ namespace GrandEngine
             GUI.Label(new Rect(p.x + 8 * s, p.y + 2 * s, 300 * s, 24 * s), $"Crafting ({Craft.Queue.Count})", small);
             for (int i = 0; i < Craft.Queue.Count && i < 8; i++)
             {
-                var q = Craft.Queue[i];
+                var q = Craft.Queue[i].r; bool inner = Craft.Queue[i].inner;
                 var r = new Rect(p.x + 8 * s + i * (slot + 4 * s), p.y + 28 * s, slot, slot);
                 Slot(r, q.building ? KindColor(q.kind) : Ore.Color(q.item), q.building ? Abbrev(q.kind) : Short(q.item), q.amount > 1 ? q.amount.ToString() : "", false);
                 if (i == 0) Bar(new Rect(r.x, r.yMax - 6 * s, r.width * Craft.Progress, 6 * s), 1, new Color(0.4f, 1f, 0.5f));
-                Hover(r, $"{q.name}: click to cancel (you get the parts back)");
+                Hover(r, $"{q.name}" + (inner ? " (for the next step)" : "") + ": click to cancel this chain (you get the parts back)");
                 if (Clicked(r) >= 0) { Craft.Cancel(i); break; }
             }
         }
@@ -293,7 +294,7 @@ namespace GrandEngine
             float pw = 6 * cx + 30 * s, ph = 5 * cy + 110 * s;
             var p = Panel(new Rect(W / 2 - pw / 2, H / 2 - ph / 2 - 40 * s, pw, ph));
             Fill(p, new Color(0.05f, 0.06f, 0.09f, 0.85f));
-            GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, pw, 32 * s), $"TECH TREE      credits {GameState.Credits:N0}      embers {GameState.Embers}      researched {Tech.Done.Count}/{Tech.Nodes.Length}" + (Tech.Active != null ? $"      now: {Tech.Active.name} {Tech.ActiveProgress * 100:0}%" : ""), mid);
+            GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, pw, 32 * s), $"TECH TREE      paid in parts you carry      embers {GameState.Embers}      researched {Tech.Done.Count}/{Tech.Nodes.Length}" + (Tech.Active != null ? $"      now: {Tech.Active.name} {Tech.ActiveProgress * 100:0}%" : ""), mid);
             float ox = p.x + 18 * s, oy = p.y + 58 * s;
             System.Func<Tech.Node, Rect> R = nd => new Rect(ox + nd.col * cx, oy + nd.row * cy, nw, nh);
             // links first
@@ -320,9 +321,9 @@ namespace GrandEngine
                 GUI.Label(new Rect(r.x + 8 * s, r.y + 6 * s, r.width - 12 * s, 24 * s), nd.name, ts);
                 var cs = new GUIStyle(small) { wordWrap = false };
                 cs.normal.textColor = done ? new Color(0.6f, 1f, 0.6f) : afford ? new Color(1f, 0.85f, 0.4f) : new Color(0.65f, 0.6f, 0.55f);
-                GUI.Label(new Rect(r.x + 8 * s, r.y + 44 * s, r.width - 12 * s, 26 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : $"{Tech.Cost(nd):N0}" + (Tech.EmberCost(nd) > 0 ? $" +{Tech.EmberCost(nd)} ember" : "") + $"  {Tech.ResearchTime(nd):0}s", cs);
+                GUI.Label(new Rect(r.x + 8 * s, r.y + 44 * s, r.width - 12 * s, 26 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : Tech.CostText(nd, false) + $"  {Tech.ResearchTime(nd):0}s", cs);
                 string need = ""; foreach (var rq in nd.req) if (!Tech.Done.Contains(rq)) need += (need.Length > 0 ? ", " : "") + Tech.Find(rq).name;
-                Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ResearchTime(nd) - Tech.ActiveT:0}s left." : need.Length > 0 ? "Needs: " + need : $"Costs {Tech.Cost(nd):N0} credits" + (Tech.EmberCost(nd) > 0 ? $" + {Tech.EmberCost(nd)} Ember shards" : "") + $", takes {Tech.ResearchTime(nd):0}s.\nYou have {GameState.Credits:N0} credits, {GameState.Embers} embers." + (Tech.Active != null ? $"\nBusy: {Tech.Active.name} first." : afford ? "\nClick to start." : "")));
+                Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ResearchTime(nd) - Tech.ActiveT:0}s left." : need.Length > 0 ? "Needs: " + need : $"Costs {Tech.CostText(nd, true)}, takes {Tech.ResearchTime(nd):0}s.\n(The number in brackets is what you carry.)" + (Tech.Active != null ? $"\nBusy: {Tech.Active.name} first." : afford ? "\nClick to start." : "")));
                 if (Clicked(r) >= 0 && avail)
                 {
                     if (Tech.Research(nd)) { flash = "RESEARCHING: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }

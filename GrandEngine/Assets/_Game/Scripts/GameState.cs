@@ -15,7 +15,7 @@ namespace GrandEngine
         public const float RedlineOdds = 0.6f; // v6.6: ship 60%+ of the way from the red's edge to the hidden limit = redline
         // v6.6 gear-shift push: hold SPACE, the rev needle climbs (faster as it goes); release inside the window.
         // The window sits somewhere near the top and moves a little every push; it narrows the deeper you are in the red.
-        public const float RevTime = 1.05f, WinCenterLo = 0.66f, WinCenterHi = 0.86f, WinHalf = 0.085f, WinShrink = 0.45f;
+        public const float RevTime = 1.05f, WinCenterLo = 0.66f, WinCenterHi = 0.86f, WinHalf = 0.065f, WinShrink = 0.45f;
         // heat factor and step size per result: short, clean, perfect, over-rev
         public static readonly float[] ShiftHeat = { 0.6f, 1f, 0.75f, 2.6f };
         public static readonly float[] ShiftStep = { 0.5f, 1f, 1f, 1f };
@@ -115,7 +115,7 @@ namespace GrandEngine
         }
 
         public static int Capacity => 12 + 6 * Level[(int)Upg.Capacity] + BonusCapacity;
-        public static int Carry => 16 + 4 * Level[(int)Upg.Carry] + BonusCarry; // v6.6: your stack is your inventory for hand crafting
+        public static int Carry => 40 + 10 * Level[(int)Upg.Carry] + BonusCarry; // v6.6: your stack is your inventory for hand crafting
         public static float MineTime => Tune.MineTime * Mathf.Pow(0.8f, Level[(int)Upg.Pick]);
         public static int Tolerance => Level[(int)Upg.Tolerance] + BonusTolerance;
         public static float CeilingMean => Tune.CeilingMean + Tune.CeilingPerTolerance * Tolerance + Omens.CeilingShift;

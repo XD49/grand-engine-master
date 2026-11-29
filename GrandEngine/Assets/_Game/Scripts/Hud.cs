@@ -89,7 +89,7 @@ namespace GrandEngine
             float x = tl.x + 12 * s, y = tl.y + 8 * s, w = tl.width - 24 * s;
             float integ = GameState.Integrity / Tune.IntegrityMax;
             GUI.Label(new Rect(x, y, w, 30 * s), $"ENGINE STAGE {sh.index + 1}", mid); y += 30 * s;
-            GUI.Label(new Rect(x, y, w, 22 * s), $"Engine integrity {GameState.Integrity:0}%  (meltdowns crack it; 0 ends the run)", small); y += 22 * s;
+            GUI.Label(new Rect(x, y, w, 22 * s), $"Integrity {GameState.Integrity:0}%  (meltdowns crack it)", small); y += 22 * s;
             Bar(new Rect(x, y, w, 8 * s), integ, integ > 0.5f ? new Color(0.55f, 0.85f, 1f) : integ > 0.25f ? new Color(1f, 0.7f, 0.25f) : new Color(1f, 0.3f, 0.2f)); y += 12 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), $"Wake the next stage: ship {sh.quota:N0}   shipped {sh.shipped:N0}", small); y += 24 * s;
             Bar(new Rect(x, y, w, 10 * s), sh.Progress, sh.Progress >= 1 ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.6f, 0.2f)); y += 14 * s;
@@ -99,7 +99,7 @@ namespace GrandEngine
             int rackN = 0; foreach (var rk in Rack.All) rackN += rk.items.Count;
             GUI.Label(new Rect(x, y, w, 24 * s), Rack.All.Count == 0 ? $"No stoking rack placed yet ({Quick.KeyFor(BKind.Rack)})" : $"Racks {Rack.All.Count}: {rackN} cards ready", small);
             y += 24 * s;
-            GUI.Label(new Rect(x, y, w, 30 * s), $"Credits {GameState.Credits:N0}    Embers {GameState.Embers}    Charges {GameState.Catalysts}    Carry {en.carry.Count}/{GameState.Carry}", small);
+            GUI.Label(new Rect(x, y, w, 30 * s), (Power.Blackout > 0 ? $"BLACKOUT {Power.Blackout:0}s" : $"Power x{Power.Level:0.##}  field {Power.Radius:0}m") + $"    Embers {GameState.Embers}    Charges {GameState.Catalysts}    Carry {en.carry.Count}/{GameState.Carry}", small);
             if (Tech.Active != null) { y += 26 * s; GUI.Label(new Rect(x, y, w, 26 * s), $"Researching {Tech.Active.name}: {Tech.ActiveProgress * 100:0}%  ({Tech.ResearchTime(Tech.Active) - Tech.ActiveT:0}s left)", small); }
 
             // ---- Top right: the engine
@@ -118,7 +118,7 @@ namespace GrandEngine
                 GUI.Label(new Rect(cx + 16 * s, cy, w / 2 - 16 * s, 22 * s), $"{side} side: {EngineCore.SideName(i)}", small);
             }
             y += 46 * s;
-            GUI.Label(new Rect(x, y, w, 50 * s), "Inserters feed the engine from belts, each side only its ore. Your hands feed anything.", small);
+            GUI.Label(new Rect(x, y, w, 50 * s), $"Forged bars waiting: {e.output.Count}. Hold E here or use an inserter facing out.", small);
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
             if (e.Running) BurnUI(e, en, s, W, H);
@@ -233,7 +233,7 @@ namespace GrandEngine
             y += 160 * s;
             if (r.melted)
             {
-                GUI.Label(new Rect(x, y, 640 * s, 50 * s), $"The chamber is lost. Salvage {r.payout}, repair -{r.repair}.   The engine cracked -{r.crack:0}% (integrity {GameState.Integrity:0}%).", small); y += 28 * s;
+                GUI.Label(new Rect(x, y, 640 * s, 50 * s), $"The chamber is lost and the factory blacks out.   The engine cracked -{r.crack:0}% (integrity {GameState.Integrity:0}%).", small); y += 28 * s;
                 GUI.Label(new Rect(x, y, 640 * s, 50 * s), r.catalysts > 0 ? $"{r.catalysts} charge(s) burned. Blast {r.blast:0} m wrecked {r.wrecked} building(s)." : $"Small blast ({r.blast:0} m), {r.wrecked} wrecked.", small);
             }
             else
