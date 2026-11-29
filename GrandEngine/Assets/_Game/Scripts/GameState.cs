@@ -24,7 +24,9 @@ namespace GrandEngine
         public const float RedHalf = 20f, RedFeedStep = 1f, RedComboStep = 2f, RedPushLo = 2f, RedPushHi = 4.5f;
         public const int VentsPerRun = 2;
         public const float VentFuelCut = 0.4f, VentHeat = 18f;
-        public const float RepairShare = 0.5f;
+        // v6.3: a meltdown is a real loss. Salvage 25% of the fuel value, pay 60% for the engine repair (net -35%).
+        public const float SalvageShare = 0.25f, RepairShare = 0.6f;
+        public const float RedPay = 2f; // anything done in the red pays double
         public const float RedlineMult = 1.3f;
 
         public const float FillBonusMin = 0.4f, FillBonusMax = 1.2f; // unused since v5 (rule 1 replaced it)
@@ -39,7 +41,7 @@ namespace GrandEngine
         public const float CatalystAdd = 0.5f; // each socketed catalyst adds +0.5x pay (6 sockets = x4)
         public const float BlastBase = 3.5f, BlastPerCatalyst = 3.5f, CraterRadius = 18f;
         public const float RespawnTime = 4f;
-        public const float WreckRepairShare = 0.15f;
+        public const float WreckRepairShare = 0.5f;
         public const float RepairAura = 2.5f, RepairTick = 0.08f; // walk past wrecks and they fix themselves
 
         // Streak
@@ -110,7 +112,7 @@ namespace GrandEngine
         public static int BestPerMinute;
 
         public static readonly string[] UpgNames = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)" };
-        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Stoking rack", "Combo arm", "Inserter" };
+        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Rack", "Combo arm", "Inserter" };
 
         public static long UpgCost(Upg u)
         {

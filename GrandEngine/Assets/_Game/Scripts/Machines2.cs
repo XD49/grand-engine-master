@@ -200,12 +200,23 @@ namespace GrandEngine
             l.vis.transform.position = Grid.ToWorld(origin) + new Vector3(d.x, 0, d.y) * (l.p - 0.5f) + Vector3.up * (l.outDir % 2 == 1 ? 0.34f : 0.26f);
         }
 
+        // Traffic: the middle of the crossing fits one item. An item waits at the edge (Hold) while the
+        // other lane's item is in the middle; when both arrive together they take turns.
+        const float Hold = 0.3f, Clear = 0.72f;
+        int turn;
+        static bool InMiddle(Lane l) => l.busy && l.p > Hold && l.p < Clear;
+
         public override void Tick(float dt)
         {
-            foreach (var l in lanes)
+            for (int k = 0; k < 2; k++)
             {
+                int i = (turn + k) % 2;
+                var l = lanes[i]; var other = lanes[1 - i];
                 if (!l.busy) continue;
-                l.p = Mathf.Min(1f, l.p + Tune.BeltSpeed * Omens.BeltMult * dt);
+                float next = Mathf.Min(1f, l.p + Tune.BeltSpeed * 0.8f * Omens.BeltMult * dt);
+                if (l.p <= Hold && next > Hold && InMiddle(other)) { l.p = Hold; Place(l); continue; } // wait for the gap
+                if (l.p <= Hold && next > Hold) turn = 1 - i; // we went first; the other lane goes first next time
+                l.p = next;
                 if (l.p >= 1f && Push(l.t, origin, origin + Grid.Dirs[l.outDir])) { Destroy(l.vis); l.busy = false; continue; }
                 Place(l);
             }

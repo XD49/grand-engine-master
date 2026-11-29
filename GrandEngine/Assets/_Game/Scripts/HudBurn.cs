@@ -215,7 +215,7 @@ namespace GrandEngine
             Tint(new Rect(pivot.x - 11 * s, pivot.y - 11 * s, 22 * s, 22 * s), roundTex, new Color(0.12f, 0.12f, 0.13f));
             var hs = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, fontStyle = FontStyle.Bold, wordWrap = false };
             hs.normal.textColor = e.InRed ? new Color(1f, 0.4f, 0.35f) : Color.white;
-            GUI.Label(new Rect(dial.x - 20 * s, dial.yMax + 2 * s, dial.width + 40 * s, 22 * s), e.InRed ? "IN THE RED: it can blow" : "HEAT: safe until the red", hs);
+            GUI.Label(new Rect(dial.x - 20 * s, dial.yMax + 2 * s, dial.width + 40 * s, 22 * s), e.InRed ? "IN THE RED: everything pays x2" : "HEAT: safe until the red", hs);
 
             // right of the dial: fuel line, arm, controls
             float rx = dial.xMax + 18 * s, rw = panel.xMax - rx - 14 * s, ry = y;
@@ -327,6 +327,13 @@ namespace GrandEngine
                 Event.current.Use();
             }
             GUI.Label(new Rect(0, baseY - 30 * s, W, 26 * s), can ? "Click a card to feed it (orange = from your racks)" : "Walk to the engine to feed your stack", lab);
+            var ready = ComboArm.NextReady();
+            if (ready != null && can)
+            {
+                var q = new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(28 * s * (1f + 0.08f * Mathf.Sin(Time.time * 9f))) };
+                q.normal.textColor = new Color(0.55f, 1f, 0.65f);
+                GUI.Label(new Rect(0, baseY - 70 * s, W, 40 * s), $"[Q]  FIRE THE COMBO ARM: {ready.Loaded.name}", q);
+            }
         }
     }
 }

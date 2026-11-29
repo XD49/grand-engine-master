@@ -108,6 +108,7 @@ namespace GrandEngine
             e.Combos.OnCombo = (d, m, bonus, disc) => { e.fire.Burst(8 + 4 * e.Combos.Tier, e.Combos.Tier >= 3 ? new Color(0.4f, 0.7f, 1f) : new Color(1f, 0.7f, 0.2f)); IsoCamera.Kick(0.06f + 0.03f * e.Combos.Tier); e.report?.Note(e.Heat); };
             e.Combos.OnBreak = () => e.fire.Smoke();
             e.Combos.Gentle = (h, a) => e.GentleAdd(h, a, Tune.RedComboStep);
+            e.Combos.BonusMult = () => e.InRed ? Tune.RedPay : 1f;
             e.ring = BlastRing.Make();
             Grid.Register(e);
             Grid.all.Remove(e); // the engine runs its own Update
@@ -175,6 +176,7 @@ namespace GrandEngine
             if (Running && hand)
             {
                 handItems++;
+                if (InRed) Fuel += Ore.Value(t) * (Tune.RedPay - 1f);
                 float fuel = Fuel, heat = Heat + GentleAdd(Heat, Combo.HandHeat, Tune.RedFeedStep);
                 Combos.Feed(t, true, ref fuel, ref heat);
                 Fuel = fuel; Heat = heat;
@@ -269,9 +271,9 @@ namespace GrandEngine
         void CheckMelt()
         {
             if (!Running || Heat <= ceiling) return;
-            long salvage = Mathf.RoundToInt(Fuel);
+            long salvage = Mathf.RoundToInt(Fuel * Tune.SalvageShare);
             long repair = Mathf.RoundToInt(Fuel * Tune.RepairShare);
-            GameState.Credits += salvage - repair;
+            GameState.Credits = System.Math.Max(0, GameState.Credits + salvage - repair);
             GameState.Runs++;
             GameState.Meltdowns++;
             float radius = BlastRadius;
@@ -326,6 +328,7 @@ namespace GrandEngine
                 {
                     Heat = spoolTo;
                     Pushes++;
+                    if (spoolFrom >= RedStart) { Pushes++; Flash?.Invoke("RED PUSH: DOUBLE STEP", new Color(1f, 0.35f, 0.25f)); }
                     State = EngineState.Burning;
                     StepPop = 1f;
                     IsoCamera.Kick(0.12f + 0.04f * Pushes);

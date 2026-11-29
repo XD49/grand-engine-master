@@ -233,6 +233,8 @@ namespace GrandEngine
             else if (drill) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
             else if (dep) Hint = Full ? "Stack full: carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type)}   (B {(dep.Big ? "6 big drill" : "5 drill")} here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)";
             else if (Full) Hint = "Stack full: carry it to the engine";
+            else if (GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = "You have a combo arm: press B, then 9, and place it right against the engine";
+            else if (GameState.Stock[(int)BKind.Rack] > 0 && Rack.All.Count == 0) Hint = "You have a stoking rack: press B, then 8, and place it next to the engine";
             else Hint = "";
 
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }

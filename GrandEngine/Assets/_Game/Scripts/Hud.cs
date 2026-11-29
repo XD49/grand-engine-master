@@ -232,7 +232,7 @@ namespace GrandEngine
             y += 160 * s;
             if (r.melted)
             {
-                GUI.Label(new Rect(x, y, 640 * s, 50 * s), $"Multipliers lost. Salvage {r.payout}, repair -{r.repair}. Net {r.payout - r.repair}.  Streak broken.", small); y += 28 * s;
+                GUI.Label(new Rect(x, y, 640 * s, 50 * s), $"Everything in the chamber is lost. Salvage {r.payout}, engine repair -{r.repair}.  NET {r.payout - r.repair}.", small); y += 28 * s;
                 GUI.Label(new Rect(x, y, 640 * s, 50 * s), r.catalysts > 0 ? $"{r.catalysts} catalyst(s) burned. Blast {r.blast:0} m wrecked {r.wrecked} building(s)." : $"Small blast ({r.blast:0} m), {r.wrecked} wrecked.", small);
             }
             else

@@ -56,6 +56,7 @@ namespace GrandEngine
             if (!on)
             {
                 ghost.gameObject.SetActive(false);
+                ShowSlots(null);
                 if (hover != null && !overUi)
                 {
                     if (In.LeftDown && (hover is Splitter || hover is Assembler)) hover.Click();
@@ -65,6 +66,7 @@ namespace GrandEngine
                 return;
             }
             if (In.Down(K.Rotate)) dir = (dir + 1) % 4;
+            ShowSlots(sel == BKind.Arm || sel == BKind.Rack ? sel : (BKind?)null);
             if (!hasGround || overUi || eng == null || eng.Dead) { ghost.gameObject.SetActive(false); return; }
 
             // Drills snap onto a whole vein
@@ -165,6 +167,28 @@ namespace GrandEngine
                 case BKind.Drill:
                 case BKind.BigDrill: Drill.Place(dep); break;
             }
+        }
+
+        // Where the combo arm / stoking rack may go: free tiles around the engine glow while one is selected.
+        readonly System.Collections.Generic.List<(Vector2Int t, GameObject g)> slots = new System.Collections.Generic.List<(Vector2Int, GameObject)>();
+        void ShowSlots(BKind? k)
+        {
+            if (slots.Count == 0 && k != null)
+            {
+                var m = Prim.Emissive(new Color(0.2f, 0.6f, 0.3f));
+                m.SetColor("_EmissionColor", new Color(0.3f, 1f, 0.45f) * 0.6f);
+                for (int x = -5; x <= 5; x++)
+                    for (int y = -5; y <= 5; y++)
+                    {
+                        var t = new Vector2Int(x, y);
+                        if (!Zone.NearEngine(t)) continue;
+                        var g = Prim.Box("Slot", null, new Vector3(0.7f, 0.04f, 0.7f), Grid.ToWorld(t) + Vector3.up * 0.03f, Color.white, false);
+                        g.GetComponent<Renderer>().sharedMaterial = m;
+                        slots.Add((t, g));
+                    }
+            }
+            foreach (var (t, g) in slots)
+                g.SetActive(k != null && Grid.Free(t) && (k == BKind.Rack || Zone.ArmSlot(t)));
         }
 
         // A straight belt running across the drag direction can become a crossing.

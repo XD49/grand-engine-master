@@ -86,7 +86,8 @@ namespace GrandEngine
         public float LastMult;
         public System.Action<ComboDef, float, float, bool> OnCombo; // def, mult, bonus, discovered
         public System.Action OnBreak;
-        public System.Func<float, float, float> Gentle; // heat added, softened inside the red band
+        public System.Func<float, float, float> Gentle;
+        public System.Func<float> BonusMult; // x2 in the red // heat added, softened inside the red band
 
         public int Tier => Streak >= 6 ? 3 : Streak >= 4 ? 2 : Streak >= 2 ? 1 : 0;
         public static string TierName(int t) => t == 3 ? "BLAZING" : t == 2 ? "ON FIRE" : t == 1 ? "HEATING UP" : "";
@@ -116,7 +117,7 @@ namespace GrandEngine
                 float m = Mathf.Min(Combo.Cap, d.mult * StreakBoost);
                 float sum = 0;
                 for (int i = line.Count - d.len; i < line.Count; i++) sum += Ore.Value(line[i]);
-                float bonus = sum * (m - 1f);
+                float bonus = sum * (m - 1f) * (BonusMult != null ? BonusMult() : 1f);
                 fuel += bonus;
                 float raw = (m - 1f) * Combo.HeatPerMult;
                 heat += Gentle != null ? Gentle(heat, raw) : raw;
