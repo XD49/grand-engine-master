@@ -936,6 +936,7 @@ STAGE.sound={
  }
 };
 function sndSync(){ const s=live.sound; const p=$("#snPreset"); if(p&&p.value!==s.preset){ p.value=s.preset; const t=$("#snTier"); if(t) t.textContent=preset().tier; }
+  const z=$("#snSize"); if(z&&+z.value!==(+s.size||0.5)){ z.value=s.size||0.5; $("#snSizeV").textContent=(s.size||0.5)+" m"; const t=$("#snTier"); if(t) t.textContent=preset().tier; if(typeof heavyCheck==="function") heavyCheck(); }
   document.querySelectorAll("#snStart button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===s.start)));
   document.querySelectorAll("#snCurve button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===s.curveMode)));
   document.querySelectorAll('input[name="snStyle"]').forEach(r=>{ r.checked=r.value===s.style; r.closest(".opt").classList.toggle("on",r.checked); }); }
