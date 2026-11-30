@@ -51,6 +51,7 @@ namespace GrandEngine
             Grid.Clear();
             Deposit.All.Clear();
             new GameObject("Factory").AddComponent<Factory>();
+            SlagField.Make();
             EngineCore.Make();
 
             // v7.1: every vein sits on the south side, the one side that is open and powered at stage 1.

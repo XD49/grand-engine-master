@@ -16,6 +16,9 @@ namespace GrandEngine
         public static readonly StringBuilder Log = new StringBuilder();
         public float speed = 4f, minutes = 40f;
         public float shiftSd = 0.035f;      // how far a human release lands from the window centre (rev units)
+        public bool scoop = true;           // v8-night: deals with slag (scoops puddles, breaks slagborn)
+        public string style = "normal";     // careful | normal | greedy: how far it pushes each burn
+        public int slagTrips;
         public string Status = "";
         public bool Finished;
         float t0, nextSnap, modalT;
@@ -49,7 +52,7 @@ namespace GrandEngine
         {
             Application.runInBackground = true;
             t0 = Time.time; nextSnap = 0;
-            Note($"bot start: speed x{speed}, {minutes} game minutes, shift error sd {shiftSd}");
+            Note($"bot start: speed x{speed}, {minutes} game minutes, shift error sd {shiftSd}, style {style}, scoop {scoop}");
             foreach (var id in Wishlist) { var n = Tech.Find(id); if (n != null) Tech.Click(n); }
             Note("queued research: " + string.Join(", ", Tech.Queue.ConvertAll(n => n.id)));
             StartCoroutine(Brain());
@@ -102,7 +105,7 @@ namespace GrandEngine
             var c = new int[Ore.All.Length]; foreach (var t in En.carry) c[(int)t]++;
             var sb = new StringBuilder(); for (int i = 0; i < c.Length; i++) if (c[i] > 0) sb.Append($"{(OreType)i}={c[i]} ");
             int chestN = 0; foreach (var ch in Chest.All) chestN += ch.items.Count;
-            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); engine lv {EngineTree.Level}; embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}");
+            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); engine lv {EngineTree.Level}; integrity {GameState.Integrity:0}; slag: {SlagField.Stats()}; embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}");
         }
 
         void Finish()
@@ -111,12 +114,13 @@ namespace GrandEngine
             Finished = true;
             StopAllCoroutines(); In.FakeClear(); Time.timeScale = 1f;
             var sh = Shift.I;
-            Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}");
+            Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}, integrity {GameState.Integrity:0}, style {style}, scoop {scoop}, slag trips {slagTrips}");
+            Note("SLAG: " + SlagField.Stats());
             try
             {
                 var dir = System.IO.Path.Combine(System.IO.Directory.GetParent(Application.dataPath).FullName, "PlaytestLogs");
                 System.IO.Directory.CreateDirectory(dir);
-                System.IO.File.WriteAllText(System.IO.Path.Combine(dir, $"bot_{System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture)}.txt"), Log.ToString());
+                System.IO.File.WriteAllText(System.IO.Path.Combine(dir, $"bot_{style}{(scoop ? "" : "_noscoop")}_{System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture)}.txt"), Log.ToString());
             }
             catch { }
         }
@@ -131,6 +135,9 @@ namespace GrandEngine
                 Want();
                 // 1. burn when the engine is ready
                 if (E.State == EngineState.Idle && ReadyToBurn()) { yield return Burn(); continue; }
+                // 1b. v8-night: slag that is about to wake, and slagborn on the move
+                var slag = SlagJob();
+                if (slag != null) { yield return slag; continue; }
                 // 2. take bars out of the tray if nothing does it for us
                 if (E.TrayFull && outChest && outChest.items.Count > 0) { yield return TakeAll(outChest); continue; } // v7.3: a full tray stops smelting
                 if (E.State == EngineState.Idle && (E.output.Count >= 10 && !outputLine || E.TrayFull)) { yield return TakeBars(); continue; }
@@ -429,6 +436,41 @@ namespace GrandEngine
             if (put > 0) Telemetry.Log("window_put", "item", "bot", "n", put, "into", "Engine");
         }
 
+        // ---------------- slag ----------------
+        IEnumerator SlagJob()
+        {
+            var f = SlagField.I;
+            if (!scoop || !f) return null;
+            Slagborn w = null; float bd = float.MaxValue;
+            foreach (var x in f.walkers) { float d = (x.transform.position - P).sqrMagnitude; if (d < bd) { bd = d; w = x; } }
+            if (w != null) return Hunt(w);
+            SlagPuddle pz = null; bd = float.MaxValue;
+            foreach (var q in f.puddles) { float d = (q.transform.position - P).sqrMagnitude; if ((q.Left < 40f || d < 49f) && d < bd) { bd = d; pz = q; } }
+            if (pz != null) return Scoop(pz);
+            return null;
+        }
+        IEnumerator Scoop(SlagPuddle q)
+        {
+            Status = "scooping slag"; slagTrips++;
+            yield return WalkTo(q.transform.position, 0.9f);
+            if (!q) yield break;
+            In.FakePress(K.Interact);
+            float t = 0; while (q && t < 3f) { t += Time.deltaTime; yield return null; }
+            In.FakeRelease(K.Interact);
+        }
+        IEnumerator Hunt(Slagborn w)
+        {
+            Status = "breaking a slagborn"; slagTrips++;
+            for (int k = 0; k < 4 && w; k++)
+            {
+                yield return WalkTo(w.transform.position, 1.1f);
+                if (!w) yield break;
+                In.FakePress(K.Interact);
+                float t = 0; while (w && t < 2.5f && (w.transform.position - P).magnitude < SlagTune.Reach + 0.3f) { t += Time.deltaTime; yield return null; }
+                In.FakeRelease(K.Interact);
+            }
+        }
+
         // ---------------- the burn ----------------
         float Gauss() { float u1 = 1f - Random.value, u2 = Random.value; return Mathf.Sqrt(-2f * Mathf.Log(u1)) * Mathf.Sin(2f * Mathf.PI * u2); }
 
@@ -443,7 +485,8 @@ namespace GrandEngine
             In.FakeRelease(K.Ignite);
             if (!E.Running) { Note("ignite failed"); yield break; }
             burns++;
-            float stopTell = Random.Range(0.8f, 0.93f); int maxPush = Random.Range(3, 7);
+            float stopTell = style == "careful" ? Random.Range(0.65f, 0.82f) : style == "greedy" ? Random.Range(0.9f, 0.99f) : Random.Range(0.8f, 0.93f);
+            int maxPush = style == "careful" ? Random.Range(2, 5) : style == "greedy" ? Random.Range(5, 9) : Random.Range(3, 7);
             float target = 0, next = Time.time + Random.Range(0.6f, 1.4f);
             bool shipping = false;
             while (E.Running)

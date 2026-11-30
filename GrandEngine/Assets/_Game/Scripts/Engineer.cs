@@ -20,6 +20,7 @@ namespace GrandEngine
         public bool Dead => deadT > 0;
         public string Hint { get; private set; } = "";
         public float MineProgress => mineProgress;
+        public float SlagHold; // v8-night: scoop / break progress
         public Chest NearChest; // v7.1: the HUD shows its panel
         public bool Full => false; // v7.1: carry as much as you like
         // During a burn at the engine, 1-6 feed one item of that kind from your stack, in the order you press them.
@@ -219,6 +220,9 @@ namespace GrandEngine
                 repairT = 0; wreck.Repair(); IsoCamera.Kick(0.03f);
                 wreck = NearestWreck(p, Tune.RepairAura);
             }
+            var sf = SlagField.I;
+            var puddle = sf ? sf.NearestPuddle(p, SlagTune.Reach) : null;
+            var walker = sf && puddle == null ? sf.NearestWalker(p, SlagTune.Reach + 0.3f) : null;
             var forge = NearestOf<Forge>(p, 1.8f, f => f.Catalysts > 0);
             var chargeDrill = NearestOf<Drill>(p, 2.4f, d => d.charges > 0);
             var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.items.Count > 0 && b.stalled > 0.8f);
@@ -233,6 +237,8 @@ namespace GrandEngine
             NearChest = chest;
             bool takeOut = atEngine && eng.output.Count > 0 && !Full && !eng.Running;
             if (wreck) Hint = "Repairing... walk past wrecks to fix them";
+            else if (puddle) Hint = $"Hold E: scoop the slag (it wakes in {puddle.Left:0}s)   {sf.BankLeft} more pays an ember";
+            else if (walker) Hint = walker.On != null ? $"Hold E: break the slagborn off the {walker.On.kind.ToString().ToLower()}" : "Hold E: break the slagborn";
             else if (chest) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (takeOut) Hint = $"Hold E: take the forged bars ({eng.output.Count} waiting)";
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? (Tune.Combos ? "Click cards to feed in order   (hold E feeds your ore)" : "Click a card to feed it   (hold E feeds your ore)") : (Tune.Combos ? "Click cards to feed in order" : "Click a card to feed it");
@@ -253,8 +259,18 @@ namespace GrandEngine
             else if (Tech.Active == null && Tech.AnyAffordable()) Hint = Lab.Working > 0 ? "Parts for research are ready (you or the labs): press T" : "You carry the parts for research: press T";
             else Hint = "";
 
-            if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
+            if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; SlagHold = 0; return; }
             actT += Time.deltaTime;
+
+            if (puddle || walker)
+            {
+                float need = puddle ? SlagTune.ScoopTime : SlagTune.BreakTime;
+                SlagHold += Time.deltaTime / need;
+                body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0);
+                if (SlagHold >= 1f) { SlagHold = 0; if (puddle) sf.Scooped1(puddle); else sf.Broke1(walker); IsoCamera.Kick(0.08f); }
+                return;
+            }
+            SlagHold = 0;
 
             if (chest)
             {

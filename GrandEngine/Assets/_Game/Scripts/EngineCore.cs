@@ -485,13 +485,16 @@ namespace GrandEngine
             GameState.Integrity += mended; report.mended = mended;
             GameState.Runs++;
             if (redline) GameState.Redlines++;
+            // v8-night: the ship's shockwave shatters slagborn; a redline spills slag
+            int shattered = flameOut ? 0 : SlagField.Shockwave(SlagField.WaveReach(Multiplier, tier), false);
+            if (redline) SlagField.Spill(SlagTune.Redline, "redline");
             report.Finish(false, redline, Fuel, FillBonus, Variety, Multiplier, CatalystMult, 1f, p, 0, 0);
             OnShip?.Invoke(p);
             Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Time.time - burnStart,
                 "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat, "forged", forged, "output_waiting", output.Count, "fire", tier, "best_perfect", BestPerfect, "hot", HotLevel, "queue", queue.Count);
             EndRun();
             Sfx.Ship();
-            Flash?.Invoke((redline ? "REDLINE" : flameOut ? "FLAMED OUT" : "SHIPPED") + (forged > 0 ? $"   {forged} BARS QUEUED" + (tier > 0 ? "   " + ComboLine.TierName(tier) : "") + (HotLevel > 0 ? $"   HOT x{HotMult(HotLevel):0.00}" : "") : "   no ore: nothing to smelt") + $"   power x{Last.mult:0.##}" + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
+            Flash?.Invoke((redline ? "REDLINE" : flameOut ? "FLAMED OUT" : "SHIPPED") + (forged > 0 ? $"   {forged} BARS QUEUED" + (tier > 0 ? "   " + ComboLine.TierName(tier) : "") + (HotLevel > 0 ? $"   HOT x{HotMult(HotLevel):0.00}" : "") : "   no ore: nothing to smelt") + $"   power x{Last.mult:0.##}" + (embers > 0 ? $"   +{embers} EMBER" : "") + (shattered > 0 ? $"   SHATTERED {shattered} SLAGBORN" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
             var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(2f, 3f, 2f), new Vector3(0, 18f, -R + 4f), new Color(0.91f, 0.87f, 0.78f));
             pod.AddComponent<Rise>();
         }
@@ -507,6 +510,8 @@ namespace GrandEngine
             GameState.Meltdowns++;
             float radius = BlastRadius;
             int wrecked = Blast.Detonate(radius);
+            SlagField.Shockwave(radius, true);
+            SlagField.Spill(SlagTune.MeltBase + SlagTune.MeltPerCharge * Sockets, "meltdown");
             report.Finish(true, false, Fuel, FillBonus, Variety, Multiplier, CatalystMult, 1f, salvage, repair, wrecked);
             report.blast = radius;
             float crack = Tune.CrackBase + Tune.CrackPerCharge * Sockets + Tune.CrackPerPush * Pushes;
@@ -594,6 +599,7 @@ namespace GrandEngine
                     Steps += step;
                     if (red && (sr == 1 || sr == 2)) redEmbers += Tune.EmberPerRedShift + (sr == 2 ? Tune.EmberPerPerfect + EngineTree.PerfectEmberBonus : 0);
                     shifts.Add(sr); LastShift = sr; ShiftPop = 1f;
+                    if (sr == 3) SlagField.Spill(SlagTune.OverRev, "over_rev");
                     if (sr == 2) { PerfectStreak++; BestPerfect = Mathf.Max(BestPerfect, PerfectStreak); }
                     else if (sr == 0 && PerfectStreak > 0 && EngineTree.Forgive()) Flash?.Invoke("SECOND WIND   the streak holds", new Color(0.6f, 0.9f, 1f));
                     else if (sr != 1) PerfectStreak = 0;

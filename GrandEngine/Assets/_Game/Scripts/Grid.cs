@@ -49,6 +49,7 @@ namespace GrandEngine
         public Vector2Int size = Vector2Int.one;
         public int dir;
         public bool wrecked;
+        public float slagJam; // v8-night: a slagborn sits on it (refreshed every frame while it sits)
         public Vector2Int[] foot; // explicit footprint (splitters); null = origin + size
         Material[] saved;
         Renderer[] rends;
@@ -137,7 +138,12 @@ namespace GrandEngine
             float dt = Time.deltaTime;
             var list = Grid.all;
             Power.Tick(dt);
-            for (int i = 0; i < list.Count; i++) if (!list[i].wrecked) list[i].Tick(dt * Power.At(list[i]));
+            for (int i = 0; i < list.Count; i++)
+            {
+                var b = list[i];
+                if (b.slagJam > 0) { b.slagJam -= dt; continue; } // v8-night: jammed by a slagborn
+                if (!b.wrecked) b.Tick(dt * Power.At(b));
+            }
         }
     }
 }
