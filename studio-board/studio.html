@@ -304,17 +304,19 @@ const verKeys=m=>m==="sound"?Object.keys(GAME.sound):SPEC[m].map(s=>s[0]);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const docs={}; // lab/<id> cache: {notes, versions:[{id,name,values,at,proposed}], active, attempts:[]}
 const live={}; MECH.forEach(m=>live[m]=clone(GAME[m]));
+// lab start for the shift window: the director wants the green zone later on the gauge (game v8.1 still has 0.66-0.86)
+const ENG_START=Object.assign(clone(GAME.engine),{winCenterLo:0.8,winCenterHi:0.9}); live.engine=clone(ENG_START);
 function D(id){ return docs[id]||(docs[id]={}); }
 function versionsOf(m){ return D(m).versions||[]; }
 function activeName(m){ const a=D(m).active; if(!a||a==="game") return baseName(m); const v=versionsOf(m).find(x=>x.id===a); return v?v.name:baseName(m); }
 function isEdited(m){ const a=D(m).active; const vals=(!a||a==="game")?{}:((versionsOf(m).find(x=>x.id===a)||{values:{}}).values); const base=Object.assign(clone(GAME[m]),vals);
-  if(m==="sound"){ const eb=Object.assign(clone(GAME.engine),vals.eng||{}); if(SPEC.engine.some(([k])=>!same(live.engine[k],eb[k]))) return true; }
+  if(m==="sound"){ const eb=Object.assign(clone(ENG_START),vals.eng||{}); if(SPEC.engine.some(([k])=>!same(live.engine[k],eb[k]))) return true; }
   return verKeys(m).some(k=>!same(live[m][k],base[k])); }
 // Sound & motion versions also carry the engine timing (the Engine page was folded into it)
 function withEng(m,vals){ const o=clone(vals); if(m==="sound") o.eng=clone(live.engine); return o; }
 let engFromSound=false;
 function setLive(m,vals){ const v=clone(vals||{}); const eng=v.eng; delete v.eng; live[m]=Object.assign(clone(GAME[m]),v);
-  if(m==="sound"){ live.engine=Object.assign(clone(GAME.engine),eng||{}); engFromSound=true; } }
+  if(m==="sound"){ live.engine=Object.assign(clone(ENG_START),eng||{}); engFromSound=true; } }
 
 // ================= pages =================
 const PAGES=[
@@ -619,7 +621,9 @@ const PRESETS={
  v8x:{name:"V8 · rumble",tier:"Tier 4: eight bangs, but each side's pipe gets them unevenly, so it burbles.",fire:evenF(8),bank:[0,1,0,0,1,1,1,0],idle:650,red:6500,punch:1.2,top:0.9,tau:1.1,pipe:2.5,v:true},
  v8f:{name:"V8 · scream",tier:"Tier 4 (other branch): the two sides take turns evenly, so it shrieks.",fire:evenF(8),bank:altB(8),idle:800,red:8500,punch:0.9,top:1.2,tau:0.9,pipe:1.8,v:true},
  v10:{name:"V10",tier:"Tier 5: ten bangs, a howl.",fire:evenF(10),bank:altB(10),idle:800,red:8700,punch:1,top:1.15,tau:0.8,pipe:1.7,v:true},
- v12:{name:"V12",tier:"Tier 6: twelve bangs, a smooth wail.",fire:evenF(12),bank:altB(12),idle:700,red:8200,punch:1,top:1.2,tau:0.7,pipe:1.6,v:true}
+ v12:{name:"V12",tier:"Tier 6: twelve bangs, a smooth wail.",fire:evenF(12),bank:altB(12),idle:700,red:8200,punch:1,top:1.2,tau:0.7,pipe:1.6,v:true},
+ grand:{name:"The Grand Engine · 30×30",tier:"The building-sized engine: ten cylinders taller than a house, two-stroke like a ship's engine. Each bang is a slow, deep thud you feel more than hear, with iron clanks and the blower's rising howl. Far too heavy to crank: it needs the starter.",
+  fire:evenF(20),bank:altB(20),idle:22,red:130,punch:1.5,top:0.8,tau:9,pipe:28,muf:0.18,clank:1,blower:1,heavy:true,v:true}
 };
 const preset=()=>PRESETS[live.sound.preset]||PRESETS.i4;
 const NPTS=7;
@@ -707,6 +711,7 @@ function catchEngine(){ dbgIn("engine caught, running"); EN.state="run"; EN.x=0.
   sndFlash(`It caught! Hold ${keyName(keymap["gas_"+live.sound.style])} for gas.`,"var(--ok)"); }
 function stall(msg){ dbgIn("STALL: "+msg); EN.state="crank"; EN.crank=0.8; EN.dying=true; EN.x=0; EN.gas=false; EN.steps=0; EN.combo=0; EN.gear=1; sndFlash(msg,"var(--bad)"); }
 function crankTap(){ const s=live.sound; if(EN.state==="run") return;
+  if(preset().heavy){ sndFlash("Far too heavy to crank by hand. Set Start to Starter (hold) and hold "+keyName(keymap.ignite)+".","var(--warn)"); return; }
   const inTime=EN.crank>0.05&&EN.time-EN.lastChuff<0.16; EN.state="crank"; EN.dying=false;
   EN.crank=Math.min(1.2,EN.crank+s.crankPush*(inTime?1.7:1)*(1-0.4*EN.crank)); crankCue();
   if(inTime) sndFlash("In time with the chuff: extra spin.","var(--ok)"); }
@@ -714,7 +719,7 @@ function resetSound(){ Object.assign(EN,{state:"off",x:0,thr:0,gas:false,gear:1,
 
 // ----- sound: our own light engine synth (idea from engine-sim: exhaust pulses through a pipe, then filtered) -----
 let AC=null, MASTER=null;
-const SY={th:0,e1:[0,0],e2:[0,0],buf:null,bi:0,lp1:0,lp2:0,prev:0,dc:0,dcp:0,nlp:0,rpm:0,thr:0,wp:0};
+const SY={th:0,e1:[0,0],e2:[0,0],buf:null,bi:0,lp1:0,lp2:0,prev:0,dc:0,dcp:0,nlp:0,rpm:0,thr:0,wp:0,ck:0,cn:0,cp:0,bp:0,bn:0};
 function ensureAudio(){ if(!SND.on) return; try{
   if(!AC){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return; AC=new A(); MASTER=AC.createGain(); MASTER.gain.value=SND.vol; MASTER.connect(AC.destination);
     SY.buf=[new Float32Array(4096),new Float32Array(4096)]; const sp=AC.createScriptProcessor(1024,0,1); sp.onaudioprocess=e=>synthBlock(e.outputBuffer.getChannelData(0),AC.sampleRate); sp.connect(MASTER); AC._sp=sp; }
@@ -725,12 +730,12 @@ function synthBlock(out,sr){
   const r0=SY.rpm, t0=SY.thr; SY.rpm=rpmT; SY.thr=thrT;
   const tauS=Math.max(2,P.tau*sr/1000), d1=Math.exp(-1/(tauS*0.3)), d2=Math.exp(-1/tauS);
   const D0=Math.max(8,Math.min(4000,Math.round(P.pipe*s.pipe*sr/1000))), D1=Math.max(8,Math.min(4000,Math.round(D0*1.13)));
-  const a=1-Math.exp(-2*Math.PI*s.muffle/sr), whine=cr&&s.start==="hold"&&EN.holding, buf=SY.buf;
+  const a=1-Math.exp(-2*Math.PI*s.muffle*(P.muf||1)/sr), ckD=Math.exp(-1/(0.018*sr)), whine=cr&&s.start==="hold"&&EN.holding, buf=SY.buf;
   for(let i=0;i<n;i++){
     const u=i/n, rpm=r0+(rpmT-r0)*u, thr=t0+(thrT-t0)*u, dth=rpm/60*360/sr;
     if(dth>0){ for(let c=0;c<N;c++){ const rel=((SY.th-P.fire[c])%720+720)%720; if(rel+dth>=720){
         let amp; if(run){ const miss=Math.random()<s.misfire||(EN.lim>0&&Math.random()<0.6); amp=miss?0.06:thr*(1+s.rough*(Math.random()*2-1)); } else amp=c===0?0.22:0.12;
-        const b=P.bank[c]; SY.e1[b]+=amp; SY.e2[b]+=amp; } }
+        const b=P.bank[c]; SY.e1[b]+=amp; SY.e2[b]+=amp; if(P.clank) SY.ck+=amp*(0.6+0.4*Math.random()); } }
       SY.th=(SY.th+dth)%720; }
     let mix=0;
     for(let b=0;b<2;b++){ SY.e1[b]*=d1; SY.e2[b]*=d2; const p=SY.e2[b]-SY.e1[b]; const B=buf[b]; const y=p-0.55*B[(SY.bi-(b?D1:D0))&4095]; B[SY.bi]=y; mix+=y; }
@@ -739,6 +744,8 @@ function synthBlock(out,sr){
     const dv=SY.lp2-SY.prev; SY.prev=SY.lp2;
     let sig=dv*28+SY.lp2*0.35;
     SY.nlp+=0.15*((Math.random()*2-1)-SY.nlp); if(rpm>0) sig+=SY.nlp*0.05*thr*(0.3+rpm/8000);
+    if(P.clank&&SY.ck>1e-4){ SY.ck*=ckD; SY.cn+=0.6*((Math.random()*2-1)-SY.cn); SY.cp+=2*Math.PI*(310+40*Math.random())/sr; sig+=SY.ck*(0.22*Math.sin(SY.cp)*(Math.random()*2-1)+0.12*((Math.random()*2-1)-SY.cn)); }
+    if(P.blower&&rpm>0){ const f=rpm/P.red; SY.bp+=2*Math.PI*(90+520*f)/sr; SY.bn+=0.02*((Math.random()*2-1)-SY.bn); sig+=thr*(0.035*f*Math.sin(SY.bp)+0.25*SY.bn*(0.3+f)); }
     if(whine){ SY.wp+=2*Math.PI*(160+EN.crank*900)/sr; sig+=0.05*Math.sin(SY.wp); }
     const y=sig-SY.dcp+0.995*SY.dc; SY.dcp=sig; SY.dc=y;
     out[i]=live_?Math.tanh(y*1.6)*0.6:0;
@@ -791,10 +798,11 @@ function drawSound(){
   if(run){ g.strokeStyle=css("--ok"); g.globalAlpha=0.55; g.beginPath(); g.arc(cx,cy,R,A(EN.center-h),A(EN.center+h)); g.stroke(); g.globalAlpha=1;
     g.lineWidth=16; g.strokeStyle=css("--ok"); g.beginPath(); g.arc(cx,cy,R,A(EN.center-h*L.perfectFrac),A(EN.center+h*L.perfectFrac)); g.stroke(); }
   g.lineWidth=1; g.fillStyle=css("--muted"); g.font="11px "+css("--mono"); g.textAlign="center";
-  for(let k=0;k<=Math.floor(P.red/1000);k++){ const x=(k*1000-P.idle)/(P.red-P.idle); if(x<-0.02) continue; const an=A(x); g.fillText(k,cx+Math.cos(an)*(R-22),cy+Math.sin(an)*(R-22)+4); }
+  const U=P.red>=2000?1000:P.red>=200?100:10;
+  for(let k=0;k<=Math.floor(P.red/U);k++){ const x=(k*U-P.idle)/(P.red-P.idle); if(x<-0.02) continue; const an=A(x); g.fillText(k,cx+Math.cos(an)*(R-22),cy+Math.sin(an)*(R-22)+4); }
   const an=A(EN.state==="crank"?EN.crank*0.0:EN.x); g.strokeStyle=css("--accent"); g.lineWidth=4; g.beginPath(); g.moveTo(cx,cy); g.lineTo(cx+Math.cos(an)*(R-6),cy+Math.sin(an)*(R-6)); g.stroke();
   g.fillStyle=css("--fg"); g.font="600 30px "+css("--mono"); g.fillText(run?String(EN.gear):"–",cx,cy+R*0.55);
-  g.font="12px "+css("--mono"); g.fillStyle=css("--muted"); g.fillText("×1000 rpm · gear",cx,cy+R*0.55+18); g.textAlign="left";
+  g.font="12px "+css("--mono"); g.fillStyle=css("--muted"); g.fillText((U===1?"":"×"+U+" ")+"rpm · gear",cx,cy+R*0.55+18); g.textAlign="left";
 }
 function drawLights(){ const box=$("#snLights"); if(!box) return; const ls=lightsState(), blink=Math.floor(EN.time*14)%2===0;
   box.querySelectorAll(".led").forEach((d,i)=>{ let c=""; if(ls.m==="r") c="r"; else if(ls.m==="b") c="b"; else if(ls.m==="w") c=blink?"w":"b"; else if(i<ls.n) c=i<6?"g":"y"; const cl="led"+(c?" "+c:""); if(d.className!==cl) d.className=cl; }); }
@@ -849,7 +857,6 @@ STAGE.sound={
    <div class="card">
     <label class="note" style="display:block">Engine <select id="snPreset">${Object.keys(PRESETS).map(k=>`<option value="${k}"${k===s.preset?" selected":""}>${esc(PRESETS[k].name)}</option>`).join("")}</select></label>
     <p class="note" id="snTier" style="margin:6px 0 10px">${esc(preset().tier)}</p>
-    <label class="note" style="display:block;margin:0 0 8px">Green zone sits at <b id="snZoneV"></b> of the dial<input type="range" id="snZone" min="0.4" max="0.95" step="0.01" style="width:100%;accent-color:var(--ok)" aria-label="Where the green zone sits"></label>
     <div class="row"><span class="note">Start</span><div class="seg" id="snStart"><button type="button" data-v="crank">Hand crank</button><button type="button" data-v="hold">Starter (hold)</button></div></div>
     <div class="row" style="margin-top:8px"><label class="note"><input type="checkbox" id="snOn"${SND.on?" checked":""}> Sound</label>
      <label class="note">Volume <input type="range" id="snVol" min="0" max="1" step="0.05" value="${SND.vol}" style="vertical-align:middle;accent-color:var(--accent)"></label></div>
@@ -864,11 +871,7 @@ STAGE.sound={
  mount(){
   fitCanvas($("#sndCanvas"),300); fitCanvas($("#sndCurve"),170); fitCanvas($("#sndTrace"),110); rebuildCurve();
   const setS=(k,v)=>{ live.sound[k]=v; onTuned("sound"); };
-  const zone=$("#snZone"), zoneV=()=>{ const L=live.engine, c=(L.winCenterLo+L.winCenterHi)/2; zone.value=c; $("#snZoneV").textContent=Math.round(c*100)+"%"+(L.winCenterHi>L.winCenterLo+0.005?" (moves "+Math.round(L.winCenterLo*100)+"–"+Math.round(L.winCenterHi*100)+"%)":""); };
-  zone.addEventListener("input",()=>{ const L=live.engine, spread=Math.max(0,L.winCenterHi-L.winCenterLo), c=+zone.value, top=0.99-L.winHalf;
-    L.winCenterLo=+Math.max(0.3,Math.min(top,c-spread/2)).toFixed(3); L.winCenterHi=+Math.max(0.3,Math.min(top,c+spread/2)).toFixed(3); rollWin(); zoneV(); onTuned("sound"); if(tab==="tune") renderTab(); });
-  zoneV();
-  $("#snPreset").addEventListener("change",e=>{ setS("preset",e.target.value); $("#snTier").textContent=preset().tier; });
+  $("#snPreset").addEventListener("change",e=>{ setS("preset",e.target.value); $("#snTier").textContent=preset().tier; if(preset().heavy&&live.sound.start==="crank"){ setS("start","hold"); renderStage(); } });
   $("#snStart").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ setS("start",b.dataset.v); renderStage(); }));
   $("#snCurve").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.v==="hand"&&!(live.sound.points&&live.sound.points.length===NPTS)) live.sound.points=naturalPts(); setS("curveMode",b.dataset.v); }));
   $("#snNat").addEventListener("click",()=>setS("curveMode","natural"));
@@ -995,7 +998,7 @@ function mountTune(m){
   } };
   sliders(m,box); if(m==="sound") sliders("engine",$("#tuneEng"));
   $("#tReset").addEventListener("click",()=>{ useVersion(m,D(m).active||"game",true); });
-  $("#tGame").addEventListener("click",()=>{ live[m]=clone(GAME[m]); if(m==="sound") live.engine=clone(GAME.engine); onTuned(m); renderTab(); });
+  $("#tGame").addEventListener("click",()=>{ live[m]=clone(GAME[m]); if(m==="sound") live.engine=clone(ENG_START); onTuned(m); renderTab(); });
   $("#vSave").addEventListener("click",()=>saveVersion(m));
   $("#vName").addEventListener("keydown",e=>{ if(e.key==="Enter") saveVersion(m); });
 }
