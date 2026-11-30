@@ -132,6 +132,21 @@ details.sec>div{padding:0 14px 14px}
 .q .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .soon{border:2px dashed var(--line);border-radius:10px;padding:22px;max-width:760px}
 .mobile-note{display:none}
+.sndwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+@media (max-width:1300px){.sndwrap{grid-template-columns:1fr}}
+.lights{display:flex;gap:7px;justify-content:center;margin:10px 0 4px}
+.led{width:22px;height:22px;border-radius:50%;background:var(--sunk);border:1px solid var(--line)}
+.led.g{background:#3fb96b;box-shadow:0 0 8px #3fb96b}.led.y{background:#e8b923;box-shadow:0 0 8px #e8b923}.led.b{background:#3f8cff;box-shadow:0 0 10px #3f8cff}
+.led.w{background:#fff;box-shadow:0 0 14px #9cc6ff}.led.r{background:#e5483b;box-shadow:0 0 10px #e5483b}
+.opts{display:grid;gap:6px;margin-top:6px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 9px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:13px;background:var(--bg)}
+.opt.on{border-color:var(--accent);background:var(--accent-soft)}
+.opt input{margin-top:3px;accent-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{all:unset;padding:5px 10px;font-size:13px;cursor:pointer;background:var(--panel)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+select{font:inherit;font-size:13.5px;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
 @media (max-width:900px){
   .app{grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr;height:auto}
   .pills{display:none}
@@ -181,7 +196,9 @@ const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim
 const GAME={
   engine:{revTime:1.05,winCenterLo:0.66,winCenterHi:0.86,winHalf:0.05,perfectFrac:0.333,shipHold:0.4,coldAfter:40,coldPower:0.5},
   strike:{dShort:4,dClean:8,dPerfect:14,dOver:8,rShort:3.5,rClean:5,rPerfect:6.5,rOver:5,delay:2,overDelay:3.5,missLo:4,missHi:7,cap:3,powerPer:0.08,powerCap:1.8},
-  raids:{firstLo:300,firstHi:420,gapCalm:240,gapHot:120,jitter:0.35,sizeBase:2,sizePerAtt:10}
+  raids:{firstLo:300,firstHi:420,gapCalm:240,gapHot:120,jitter:0.35,sizeBase:2,sizePerAtt:10},
+  sound:{preset:"thumper",style:"A",start:"crank",curveMode:"natural",points:null,punch:1,topEnd:1,weight:1,revSpeed:1,gearSlow:0.25,gearDrop:0.62,gears:5,
+    pipe:1,muffle:1500,rough:0.15,misfire:0.03,crankCatch:0.6,crankPush:0.18}
 };
 const SPEC={
   engine:[["revTime","Rev time (s to full)",0.5,2.5,0.05],["winCenterLo","Window centre, lowest",0.3,0.95,0.01],["winCenterHi","Window centre, highest",0.3,0.95,0.01],
@@ -192,7 +209,11 @@ const SPEC={
     ["delay","Landing delay (s)",0.5,5,0.25],["overDelay","Over-rev delay (s)",0.5,6,0.25],["missLo","Over-rev miss, least (m)",0,10,0.5],["missHi","Over-rev miss, most (m)",0,12,0.5],
     ["cap","Strikes stored at most",1,6,1],["powerPer","Power per shift + tier",0,0.2,0.01],["powerCap","Power cap",1,3,0.1]],
   raids:[["firstLo","First raid earliest (s)",60,900,30],["firstHi","First raid latest (s)",60,1200,30],["gapCalm","Gap at Attention 0 (s)",60,600,15],
-    ["gapHot","Gap at Attention 100 (s)",30,400,15],["jitter","Gap jitter ±",0,0.8,0.05],["sizeBase","Raid size at Attention 0",1,10,1],["sizePerAtt","Extra size at Attention 100",0,30,1]]
+    ["gapHot","Gap at Attention 100 (s)",30,400,15],["jitter","Gap jitter ±",0,0.8,0.05],["sizeBase","Raid size at Attention 0",1,10,1],["sizePerAtt","Extra size at Attention 100",0,30,1]],
+  sound:[["punch","Punch (pull off idle)",0.5,1.6,0.05],["topEnd","Top end (pull near redline)",0.5,1.6,0.05],["weight","Weight (slower to react)",0.4,2.5,0.05],
+    ["revSpeed","Rev speed overall",0.4,2,0.05],["gearSlow","Higher gears rev slower",0,0.7,0.05],["gearDrop","Revs kept after a shift",0.4,0.85,0.01],["gears","Gears",3,8,1],
+    ["pipe","Exhaust pipe length ×",0.4,2.2,0.05],["muffle","Muffler (lower = deeper)",300,4000,50],["rough","Roughness",0,0.6,0.01],["misfire","Misfires",0,0.2,0.005],
+    ["crankCatch","Crank speed to catch (share of idle)",0.2,1,0.05],["crankPush","Crank push per tap",0.05,0.5,0.01]]
 };
 
 // ================= keys (game actions from In.cs) =================
@@ -217,21 +238,36 @@ const LAB_ACTIONS=[
   {id:"labStrike",name:"Add a stored strike",def:"KeyM",used:"strike"},
   {id:"labReset",name:"Reset the toy",def:"Backspace",used:"all"}
 ];
-const ALL_ACTIONS=ACTIONS.concat(LAB_ACTIONS);
+const STYLES={
+  A:{name:"Space + click",desc:"Hold gas, click to shift"},
+  B:{name:"One key",desc:"Hold gas, let go to shift (how the game works now)"},
+  C:{name:"Left hand",desc:"Hold gas, tap another key to shift; the mouse stays free to aim"},
+  D:{name:"Mouse only",desc:"Hold the right button for gas, left-click to shift; WASD stays free"},
+  E:{name:"Double-tap",desc:"Hold gas, let go and tap it again quickly to shift"}};
+const STYLE_ACTIONS=[
+  {id:"gas_A",name:"A · gas",def:"Space",grp:"A"},{id:"shift_A",name:"A · shift",def:"Mouse0",grp:"A"},
+  {id:"gas_B",name:"B · gas (release shifts)",def:"Space",grp:"B"},
+  {id:"gas_C",name:"C · gas",def:"KeyQ",grp:"C"},{id:"shift_C",name:"C · shift",def:"KeyE",grp:"C"},
+  {id:"gas_D",name:"D · gas",def:"Mouse2",grp:"D"},{id:"shift_D",name:"D · shift",def:"Mouse0",grp:"D"},
+  {id:"gas_E",name:"E · gas (tap again shifts)",def:"Space",grp:"E"}];
+const ALL_ACTIONS=ACTIONS.concat(LAB_ACTIONS,STYLE_ACTIONS);
 let keymap={}; ALL_ACTIONS.forEach(a=>keymap[a.id]=a.def);
-const keyName=c=>{ if(!c) return "—"; if(c.startsWith("Key")) return c.slice(3); if(c.startsWith("Digit")) return c.slice(5);
+const keyName=c=>{ if(!c) return "—"; if(c==="Mouse0") return "Left click"; if(c==="Mouse2") return "Right click"; if(c==="Mouse1") return "Middle click"; if(c.startsWith("Key")) return c.slice(3); if(c.startsWith("Digit")) return c.slice(5);
   return ({Space:"Space",ShiftLeft:"L-Shift",ShiftRight:"R-Shift",ControlLeft:"L-Ctrl",AltLeft:"L-Alt",Escape:"Esc",Backspace:"Backspace",Enter:"Enter",Tab:"Tab",
     ArrowUp:"↑",ArrowDown:"↓",ArrowLeft:"←",ArrowRight:"→"})[c]||c; };
 const K=id=>`<kbd>${esc(keyName(keymap[id]))}</kbd>`;
 
 // ================= state per mechanic =================
-const MECH=["engine","strike","raids"];
+const MECH=["engine","strike","raids","sound"];
+const baseName=m=>m==="sound"?"Lab starting point":"Game v8.1";
+const verKeys=m=>m==="sound"?Object.keys(GAME.sound):SPEC[m].map(s=>s[0]);
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const docs={}; // lab/<id> cache: {notes, versions:[{id,name,values,at,proposed}], active, attempts:[]}
 const live={}; MECH.forEach(m=>live[m]=clone(GAME[m]));
 function D(id){ return docs[id]||(docs[id]={}); }
 function versionsOf(m){ return D(m).versions||[]; }
-function activeName(m){ const a=D(m).active; if(!a||a==="game") return "Game v8.1"; const v=versionsOf(m).find(x=>x.id===a); return v?v.name:"Game v8.1"; }
-function isEdited(m){ const a=D(m).active; const base=(!a||a==="game")?GAME[m]:(versionsOf(m).find(x=>x.id===a)||{values:GAME[m]}).values; return SPEC[m].some(([k])=>live[m][k]!==base[k]); }
+function activeName(m){ const a=D(m).active; if(!a||a==="game") return baseName(m); const v=versionsOf(m).find(x=>x.id===a); return v?v.name:baseName(m); }
+function isEdited(m){ const a=D(m).active; const base=Object.assign(clone(GAME[m]),(!a||a==="game")?{}:((versionsOf(m).find(x=>x.id===a)||{values:{}}).values)); return verKeys(m).some(k=>!same(live[m][k],base[k])); }
 
 // ================= pages =================
 const PAGES=[
@@ -239,6 +275,7 @@ const PAGES=[
   {id:"engine",name:"Engine",group:"Mechanics",toy:true},
   {id:"strike",name:"Strike call",group:"Mechanics",toy:true},
   {id:"raids",name:"Raids",group:"Mechanics",toy:true},
+  {id:"sound",name:"Sound & motion",group:"Mechanics",toy:true},
   {id:"tech",name:"Tech tree",group:"Coming",soon:"phase 2"},
   {id:"belts",name:"Belts & inserters",group:"Coming",soon:"phase 3"}
 ];
@@ -256,6 +293,7 @@ function buildRail(){
 }
 function go(id){
   if(!PAGES.find(p=>p.id===id)) id="engine";
+  if(page==="sound"&&id!=="sound"){ EN.gas=false; EN.holding=false; try{ if(AC) AC.suspend(); }catch(e){} }
   page=id; document.querySelectorAll("#rail button").forEach(b=>b.setAttribute("aria-current",b.dataset.page===id?"page":"false"));
   try{history.replaceState(null,"","#"+id);}catch(e){}
   const p=PAGES.find(x=>x.id===id);
@@ -274,7 +312,7 @@ function renderStage(){
   STAGE[page].mount&&STAGE[page].mount();
   checkFocus();
 }
-function checkFocus(){ const f=$("#focusbar"); if(f) f.classList.toggle("on", !document.hasFocus() && (page==="engine"||page==="strike")); }
+function checkFocus(){ const f=$("#focusbar"); if(f) f.classList.toggle("on", !document.hasFocus() && (page==="engine"||page==="strike"||page==="sound")); }
 window.addEventListener("focus",checkFocus); window.addEventListener("blur",checkFocus);
 
 function verLine(m){ return `<span class="ver">Playing: <b>${esc(activeName(m))}</b>${isEdited(m)?" (edited, not saved)":""}</span>`; }
@@ -298,10 +336,10 @@ function drawGauge(g,rv,show,last){
 }
 
 // ---------- attempts and feel readout ----------
-const sessionAttempts={engine:[],strike:[]};
-function logAttempt(m,rv,r){
+const sessionAttempts={engine:[],strike:[],sound:[]};
+function logAttempt(m,rv,r,extra){
   const L=live.engine; const err=(rv.rev-rv.center)/L.winHalf;
-  const a={r,e:+err.toFixed(3),v:D(m).active||"game",ed:isEdited(m)?1:0,t:Date.now()};
+  const a=Object.assign({r,e:+err.toFixed(3),v:D(m).active||"game",ed:isEdited(m)?1:0,t:Date.now()},extra||{});
   sessionAttempts[m].push(a);
   const all=(D(m).attempts||[]).concat([a]).slice(-300); D(m).attempts=all; queueWrite(m);
   drawFeel(m);
@@ -333,9 +371,13 @@ function drawFeel(m){
   // per version table from all saved attempts
   const all=D(m).attempts||[]; const by={};
   all.forEach(a=>{ const k=a.v+(a.ed?"*":""); (by[k]=by[k]||[0,0,0,0,0]); by[k][a.r]++; by[k][4]++; });
-  const rows=Object.keys(by).map(k=>{ const b=by[k]; const id=k.replace("*",""); const nm=id==="game"?"Game v8.1":((versionsOf(m).find(v=>v.id===id)||{}).name||"deleted version");
-    return `<tr><td>${esc(nm)}${k.endsWith("*")?" (edited)":""}</td><td class="n">${b[4]}</td><td class="n">${Math.round((b[1]+b[2])/b[4]*100)}%</td><td class="n">${Math.round(b[2]/b[4]*100)}%</td><td class="n">${Math.round(b[3]/b[4]*100)}%</td></tr>`; });
-  $("#feelTbl").innerHTML=rows.length?`<table><tr><th>All tries by version</th><th class="n">Tries</th><th class="n">Window</th><th class="n">Perfect</th><th class="n">Over</th></tr>${rows.join("")}</table>`:"";
+  const line=(nm,b)=>`<tr><td>${esc(nm)}</td><td class="n">${b[4]}</td><td class="n">${Math.round((b[1]+b[2])/b[4]*100)}%</td><td class="n">${Math.round(b[2]/b[4]*100)}%</td><td class="n">${Math.round(b[3]/b[4]*100)}%</td></tr>`;
+  const head=t=>`<tr><th>${t}</th><th class="n">Tries</th><th class="n">Window</th><th class="n">Perfect</th><th class="n">Over</th></tr>`;
+  const rows=Object.keys(by).map(k=>{ const id=k.replace("*",""); const nm=id==="game"?baseName(m):((versionsOf(m).find(v=>v.id===id)||{}).name||"deleted version"); return line(nm+(k.endsWith("*")?" (edited)":""),by[k]); });
+  let html=rows.length?`<table>${head("All tries by version")}${rows.join("")}</table>`:"";
+  if(m==="sound"){ const bs={}; all.forEach(a=>{ if(!a.s) return; (bs[a.s]=bs[a.s]||[0,0,0,0,0]); bs[a.s][a.r]++; bs[a.s][4]++; });
+    const sr=Object.keys(bs).sort().map(s=>line(s+". "+((STYLES[s]||{}).name||s),bs[s])); if(sr.length) html+=`<table style="margin-top:8px">${head("All tries by shift style")}${sr.join("")}</table>`; }
+  $("#feelTbl").innerHTML=html;
 }
 
 // ================= ENGINE =================
@@ -519,6 +561,296 @@ function drawRaids(){
   $("#rSweep").innerHTML=`<table><tr><th class="n">Attention</th><th class="n">Raids / 40 min</th><th class="n">Avg gap (min)</th><th class="n">Gleaners / raid</th><th class="n">Gleaners / 40 min</th></tr>${sw.join("")}</table>`;
 }
 
+// ================= SOUND & MOTION =================
+const evenF=n=>Array.from({length:n},(_,i)=>i*720/n), altB=n=>Array.from({length:n},(_,i)=>i%2);
+const PRESETS={
+ thumper:{name:"1 cylinder · thumper",tier:"Tier 0: the hand-crank shed engine. One big bang every two turns.",fire:[0],bank:[0],idle:900,red:6000,punch:1.3,top:0.75,tau:2.4,pipe:3.4},
+ twin:{name:"2 cylinders · twin",tier:"Tier 1: two bangs, uneven gap (270°), a lumpy beat.",fire:[0,270],bank:[0,0],idle:1000,red:8500,punch:1.15,top:0.9,tau:1.7,pipe:2.7},
+ i4:{name:"4 in a row",tier:"Tier 2: four even bangs, smooth and buzzy.",fire:evenF(4),bank:[0,0,0,0],idle:800,red:7000,punch:1,top:1,tau:1.2,pipe:2.2},
+ i6:{name:"6 in a row",tier:"Tier 3: six even bangs, silky.",fire:evenF(6),bank:[0,0,0,0,0,0],idle:700,red:6800,punch:1,top:1.05,tau:1,pipe:2},
+ v8x:{name:"V8 · rumble",tier:"Tier 4: eight bangs, but each side's pipe gets them unevenly, so it burbles.",fire:evenF(8),bank:[0,1,0,0,1,1,1,0],idle:650,red:6500,punch:1.2,top:0.9,tau:1.1,pipe:2.5,v:true},
+ v8f:{name:"V8 · scream",tier:"Tier 4 (other branch): the two sides take turns evenly, so it shrieks.",fire:evenF(8),bank:altB(8),idle:800,red:8500,punch:0.9,top:1.2,tau:0.9,pipe:1.8,v:true},
+ v10:{name:"V10",tier:"Tier 5: ten bangs, a howl.",fire:evenF(10),bank:altB(10),idle:800,red:8700,punch:1,top:1.15,tau:0.8,pipe:1.7,v:true},
+ v12:{name:"V12",tier:"Tier 6: twelve bangs, a smooth wail.",fire:evenF(12),bank:altB(12),idle:700,red:8200,punch:1,top:1.2,tau:0.7,pipe:1.6,v:true}
+};
+const preset=()=>PRESETS[live.sound.preset]||PRESETS.i4;
+const NPTS=7;
+function naturalPts(){ const P=preset(), s=live.sound, lp=s.punch*P.punch, te=s.topEnd*P.top;
+  const f=x=>Math.max(0.12,(1-Math.exp(-4*(x+0.1)*lp))*(1-0.62*Math.pow(x,2.2)/te));
+  const a=[]; for(let i=0;i<NPTS;i++) a.push(f(i/(NPTS-1))); const mx=Math.max(...a); return a.map(v=>+(v/mx).toFixed(3)); }
+function interp(p,x){ const n=p.length-1, t=Math.max(0,Math.min(1,x))*n, i=Math.min(n-1,Math.floor(t)), u=t-i;
+  const p0=p[Math.max(0,i-1)],p1=p[i],p2=p[i+1],p3=p[Math.min(n,i+2)];
+  return 0.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u); }
+function curvePts(){ const s=live.sound; return (s.curveMode==="hand"&&Array.isArray(s.points)&&s.points.length===NPTS)?s.points:naturalPts(); }
+let TQ=null, TQK=1;
+function torque(x){ return Math.max(0.05,interp(TQ||curvePts(),x)); }
+function rebuildCurve(){ TQ=curvePts(); const L=live.engine, c=(L.winCenterLo+L.winCenterHi)/2, a=0.12, n=80; let T=0;
+  for(let i=0;i<n;i++){ T+=(c-a)/n/torque(a+(c-a)*(i+0.5)/n); } TQK=T/(L.revTime*0.9); }
+
+const EN={state:"off",x:0,thr:0,gas:false,gear:1,center:0.76,crank:0,dying:false,hold:0,holding:false,steps:0,combo:0,best:0,idleT:0,lim:0,bog:0,relX:0,relT:-9,
+  lastChuff:-9,angle:0,vang:0,lastFireV:[],shake:0,puffs:[],trace:[],marks:[],time:0,lightN:0};
+const SND={on:true,vol:0.5,cues:true,ticks:true,shake:true};
+function rpmNow(){ const P=preset(); if(EN.state==="crank") return EN.crank*P.idle; if(EN.state!=="run") return 0; return P.idle+EN.x*(P.red-P.idle); }
+function rollWin(){ const L=live.engine; EN.center=L.winCenterLo+Math.random()*Math.max(0,L.winCenterHi-L.winCenterLo); EN.lightN=0; }
+function lightsState(){ const L=live.engine,h=L.winHalf,c=EN.center,x=EN.x; if(EN.state!=="run") return {n:0,m:""};
+  if(x>=c+h) return {n:10,m:"r"}; if(x>=c-h) return {n:10,m:Math.abs(x-c)<=h*L.perfectFrac?"w":"b"};
+  return {n:Math.max(0,Math.min(10,Math.floor((x-(c-h-0.3))/0.3*10))),m:""}; }
+function sndFlash(t,c){ const f=$("#snFlash"); if(f){ f.textContent=t; f.style.color=c||""; } }
+function sndRead(){ const s=(id,v)=>{const e=$(id); if(e) e.textContent=v;};
+  s("#snGear",EN.state==="run"?EN.gear+" / "+live.sound.gears:"–"); s("#snRpm",Math.round(rpmNow()/10)*10); s("#snSteps",EN.steps); s("#snCombo",EN.combo); s("#snBest",EN.best); s("#snStored",store.length); }
+function soundTick(dt){
+  if(page!=="sound") return;
+  const s=live.sound, L=live.engine, P=preset(), N=P.fire.length; EN.time+=dt;
+  if(EN.holding){ const need=EN.state==="run"?L.shipHold:L.shipHold*2.2; EN.hold+=dt/need;
+    if(EN.state!=="run"&&s.start==="hold"){ EN.state="crank"; EN.dying=false; EN.crank=Math.min(0.5,EN.crank+dt*1.4); }
+    if(EN.hold>=1){ EN.holding=false; EN.hold=0; if(EN.state==="run") shipBurn(); else if(s.start==="hold") catchEngine(); } }
+  if(EN.state==="crank"&&!(EN.holding&&s.start==="hold")){ EN.crank=Math.max(0,EN.crank-dt*(0.22+0.45*EN.crank)); if(EN.crank<=0.02){ EN.state="off"; EN.crank=0; EN.dying=false; } }
+  if(EN.state==="run"){
+    EN.thr+=((EN.gas?1:0)-EN.thr)*Math.min(1,dt*9/s.weight);
+    if(EN.bog>0) EN.bog-=dt; if(EN.lim>0) EN.lim-=dt;
+    const up=s.revSpeed*TQK*torque(EN.x)*EN.thr/(1+s.gearSlow*(EN.gear-1))*(EN.bog>0?0.35:1);
+    const down=(1-EN.thr)*(0.35+1.1*EN.x)*0.9/s.weight;
+    EN.x=Math.max(0,EN.x+(up-down)*dt);
+    if(EN.x>=1){ EN.x=1; if(EN.gas) shiftNow(1); }
+    if(EN.gas||EN.x>0.03) EN.idleT=0; else EN.idleT+=dt;
+    if(EN.idleT>=L.coldAfter) stall(`Stalled: it sat at idle for ${L.coldAfter} s.`);
+    const ls=lightsState(); if(EN.gas&&!ls.m&&ls.n>EN.lightN){ for(let i=EN.lightN;i<ls.n;i++) tickCue(i); } EN.lightN=ls.m?10:ls.n;
+  } else EN.thr=0;
+  // crank angle: real for the start, capped for the picture
+  const rpm=rpmNow(), dReal=rpm/60*360*dt, dVis=Math.min(dReal,1440*dt);
+  if(EN.state==="crank"&&dReal>0){ const rel=((EN.angle)%720+720)%720; if(rel+dReal>=720){ EN.lastChuff=EN.time; EN.puffs.push(puff(0,0.4));
+      if(!EN.dying&&EN.crank>=s.crankCatch){ if(Math.random()<0.65) catchEngine(); else { popCue(0.15); sndFlash("Sputter… keep cranking.","var(--warn)"); } } } }
+  EN.angle=(EN.angle+dReal)%720;
+  for(let c=0;c<N;c++){ const rel=((EN.vang-P.fire[c])%720+720)%720; if(dVis>0&&rel+dVis>=720){
+      if(EN.state==="run"){ EN.lastFireV[c]=EN.time; if(EN.puffs.length<90) EN.puffs.push(puff(c,0.5+EN.thr)); EN.shake=Math.min(1.5,EN.shake+(0.25+0.6*EN.thr)*(1-EN.x*0.7)*(N<=2?1.4:0.5)); } } }
+  EN.vang=(EN.vang+dVis)%720; EN.shake*=Math.pow(0.0005,dt);
+  for(const p of EN.puffs){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; } EN.puffs=EN.puffs.filter(p=>p.t<0.9);
+  EN.trace.push([EN.time,EN.x,EN.center]); while(EN.trace.length&&EN.trace[0][0]<EN.time-6) EN.trace.shift(); EN.marks=EN.marks.filter(m=>m[0]>EN.time-6);
+  drawSound(); drawLights(); drawCurve(); drawTrace(); sndRead(); sndState();
+  const hb=$("#snHold"); if(hb) hb.style.width=(EN.holding?Math.min(1,EN.hold)*100:0)+"%";
+}
+function puff(c,str){ return {c,t:0,x:0,y:0,vx:(Math.random()-0.3)*30,vy:-40-30*str,s:str}; }
+function sndState(){ const st=$("#snState"); if(!st) return; const L=live.engine, s=live.sound;
+  if(EN.state==="off"){ st.className="state idle"; st.textContent=s.start==="crank"?`Engine off. Tap ${keyName(keymap.ignite)} to crank it; tap right after each chuff to spin it faster.`:`Engine off. Hold ${keyName(keymap.ignite)} to run the starter.`; }
+  else if(EN.state==="crank"){ st.className="state cold"; st.textContent=EN.dying?"Winding down…":`Cranking: ${Math.round(EN.crank/s.crankCatch*100)}% of the speed it needs to catch.`; }
+  else{ st.className="state lit"; st.textContent=`Running · gear ${EN.gear} of ${s.gears}`+(EN.gear>=s.gears?` · top gear: hold ${keyName(keymap.ignite)} to ship`:"")+(EN.idleT>L.coldAfter-10?` · stalls in ${Math.ceil(L.coldAfter-EN.idleT)} s`:""); } }
+function shiftNow(atX){ if(EN.state!=="run") return; const L=live.engine, h=L.winHalf; let r;
+  if(atX>=1||atX>EN.center+h) r=3; else if(atX<EN.center-h) r=0; else r=Math.abs(atX-EN.center)<=h*L.perfectFrac?2:1;
+  resolveShift(r,atX); }
+function resolveShift(r,x){ const s=live.sound, P=preset();
+  logAttempt("sound",{rev:x,center:EN.center},r,{s:s.style,p:s.preset,g:EN.gear});
+  EN.marks.push([EN.time,x,r]);
+  if(r===1||r===2){ EN.steps++; EN.combo++; EN.best=Math.max(EN.best,EN.combo); } else EN.combo=0;
+  const top=EN.gear>=s.gears, rpm=rpmNow();
+  if(!top){ EN.x=Math.max(0,(rpm*s.gearDrop-P.idle)/(P.red-P.idle)); EN.gear++; } else EN.x=Math.max(0,EN.x*0.8);
+  if(r===0) EN.bog=0.35; if(r===3) EN.lim=0.3;
+  cue(r);
+  const g=top?"top gear":"gear "+EN.gear;
+  sndFlash(r===2?`PERFECT · into ${g} · combo ${EN.combo}`:r===1?`CLEAN · into ${g} · combo ${EN.combo}`:r===0?"SHORT: shifted too early, the engine bogs. Combo lost.":"OVER-REV: you hit the limiter. Combo lost.",
+    r===2?"var(--ok)":r===1?"var(--info)":r===0?"var(--muted)":"var(--bad)");
+  rollWin(); drawLights(); }
+function shipBurn(){ const S=live.strike;
+  if(EN.steps>=1){ const p=Math.min(S.powerCap,1+S.powerPer*(EN.steps+E.tier));
+    if(store.length<S.cap){ store.push(p); sndFlash(`Shipped ${EN.steps} shift${EN.steps>1?"s":""}: stored a strike of power ${p.toFixed(2)}.`,"var(--ok)"); }
+    else{ let lo=0; for(let i=1;i<store.length;i++) if(store[i]<store[lo]) lo=i; if(store[lo]<p){ store.splice(lo,1,p); sndFlash(`Shipped: swapped your weakest strike for ${p.toFixed(2)}.`,"var(--ok)"); } else sndFlash(`Shipped: strikes full (${S.cap}).`,"var(--muted)"); } }
+  else sndFlash("Shipped with no shift: no strike stored.","var(--muted)");
+  shipCue(); EN.steps=0; EN.gear=1; EN.x=Math.min(EN.x,0.1); rollWin(); }
+function catchEngine(){ EN.state="run"; EN.x=0.18; EN.thr=0.6; EN.gear=1; EN.idleT=0; EN.dying=false; rollWin(); popCue(0.3);
+  sndFlash(`It caught! Hold ${keyName(keymap["gas_"+live.sound.style])} for gas.`,"var(--ok)"); }
+function stall(msg){ EN.state="crank"; EN.crank=0.8; EN.dying=true; EN.x=0; EN.gas=false; EN.steps=0; EN.combo=0; EN.gear=1; sndFlash(msg,"var(--bad)"); }
+function crankTap(){ const s=live.sound; if(EN.state==="run") return;
+  const inTime=EN.crank>0.05&&EN.time-EN.lastChuff<0.16; EN.state="crank"; EN.dying=false;
+  EN.crank=Math.min(1.2,EN.crank+s.crankPush*(inTime?1.7:1)*(1-0.4*EN.crank)); crankCue();
+  if(inTime) sndFlash("In time with the chuff: extra spin.","var(--ok)"); }
+function resetSound(){ Object.assign(EN,{state:"off",x:0,thr:0,gas:false,gear:1,crank:0,dying:false,hold:0,holding:false,steps:0,combo:0,best:0,idleT:0,lim:0,bog:0,puffs:[],trace:[],marks:[]}); sndFlash("Reset. Engine off."); }
+
+// ----- sound: our own light engine synth (idea from engine-sim: exhaust pulses through a pipe, then filtered) -----
+let AC=null, MASTER=null;
+const SY={th:0,e1:[0,0],e2:[0,0],buf:null,bi:0,lp1:0,lp2:0,prev:0,dc:0,dcp:0,nlp:0,rpm:0,thr:0,wp:0};
+function ensureAudio(){ if(!SND.on) return; try{
+  if(!AC){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return; AC=new A(); MASTER=AC.createGain(); MASTER.gain.value=SND.vol; MASTER.connect(AC.destination);
+    SY.buf=[new Float32Array(4096),new Float32Array(4096)]; const sp=AC.createScriptProcessor(1024,0,1); sp.onaudioprocess=e=>synthBlock(e.outputBuffer.getChannelData(0),AC.sampleRate); sp.connect(MASTER); AC._sp=sp; }
+  if(AC.state==="suspended") AC.resume(); }catch(e){} }
+function synthBlock(out,sr){
+  const P=preset(), s=live.sound, n=out.length, N=P.fire.length, run=EN.state==="run", cr=EN.state==="crank";
+  const live_=SND.on&&page==="sound"; const rpmT=live_&&(run||cr)?rpmNow():0, thrT=run?(0.22+0.78*EN.thr):0.14;
+  const r0=SY.rpm, t0=SY.thr; SY.rpm=rpmT; SY.thr=thrT;
+  const tauS=Math.max(2,P.tau*sr/1000), d1=Math.exp(-1/(tauS*0.3)), d2=Math.exp(-1/tauS);
+  const D0=Math.max(8,Math.min(4000,Math.round(P.pipe*s.pipe*sr/1000))), D1=Math.max(8,Math.min(4000,Math.round(D0*1.13)));
+  const a=1-Math.exp(-2*Math.PI*s.muffle/sr), whine=cr&&s.start==="hold"&&EN.holding, buf=SY.buf;
+  for(let i=0;i<n;i++){
+    const u=i/n, rpm=r0+(rpmT-r0)*u, thr=t0+(thrT-t0)*u, dth=rpm/60*360/sr;
+    if(dth>0){ for(let c=0;c<N;c++){ const rel=((SY.th-P.fire[c])%720+720)%720; if(rel+dth>=720){
+        let amp; if(run){ const miss=Math.random()<s.misfire||(EN.lim>0&&Math.random()<0.6); amp=miss?0.06:thr*(1+s.rough*(Math.random()*2-1)); } else amp=c===0?0.22:0.12;
+        const b=P.bank[c]; SY.e1[b]+=amp; SY.e2[b]+=amp; } }
+      SY.th=(SY.th+dth)%720; }
+    let mix=0;
+    for(let b=0;b<2;b++){ SY.e1[b]*=d1; SY.e2[b]*=d2; const p=SY.e2[b]-SY.e1[b]; const B=buf[b]; const y=p-0.55*B[(SY.bi-(b?D1:D0))&4095]; B[SY.bi]=y; mix+=y; }
+    SY.bi=(SY.bi+1)&4095;
+    SY.lp1+=a*(mix-SY.lp1); SY.lp2+=a*(SY.lp1-SY.lp2);
+    const dv=SY.lp2-SY.prev; SY.prev=SY.lp2;
+    let sig=dv*28+SY.lp2*0.35;
+    SY.nlp+=0.15*((Math.random()*2-1)-SY.nlp); if(rpm>0) sig+=SY.nlp*0.05*thr*(0.3+rpm/8000);
+    if(whine){ SY.wp+=2*Math.PI*(160+EN.crank*900)/sr; sig+=0.05*Math.sin(SY.wp); }
+    const y=sig-SY.dcp+0.995*SY.dc; SY.dcp=sig; SY.dc=y;
+    out[i]=live_?Math.tanh(y*1.6)*0.6:0;
+  } }
+function tone(f,d,type,g,at,f2){ if(!AC||!SND.on||!SND.cues&&type!=="tick") return; const t=AC.currentTime+(at||0), o=AC.createOscillator(), v=AC.createGain();
+  o.type=type==="tick"?"square":(type||"sine"); o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  v.gain.setValueAtTime(0.0001,t); v.gain.exponentialRampToValueAtTime(g,t+0.006); v.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(v); v.connect(MASTER); o.start(t); o.stop(t+d+0.03); }
+function noiseBurst(d,g,lp,at,hp){ if(!AC||!SND.on) return; const t=AC.currentTime+(at||0), len=Math.ceil(AC.sampleRate*d), b=AC.createBuffer(1,len,AC.sampleRate), ch=b.getChannelData(0);
+  for(let i=0;i<len;i++) ch[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+  const src=AC.createBufferSource(); src.buffer=b; const f=AC.createBiquadFilter(); f.type="lowpass"; f.frequency.value=lp||3000; const v=AC.createGain(); v.gain.value=g;
+  let node=src; if(hp){ const h=AC.createBiquadFilter(); h.type="highpass"; h.frequency.value=hp; node.connect(h); node=h; } node.connect(f); f.connect(v); v.connect(MASTER); src.start(t); }
+function cue(r){ if(!SND.cues) return;
+  if(r===2){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,0.4,"triangle",0.15,i*0.045)); tone(2093,0.6,"sine",0.06,0.22); tone(70,0.3,"sine",0.4,0,40); noiseBurst(0.45,0.05,9000,0.06,4000); }
+  else if(r===1){ tone(659,0.18,"triangle",0.14); tone(988,0.28,"triangle",0.12,0.06); }
+  else if(r===0){ tone(200,0.32,"square",0.05,0,80); tone(90,0.35,"sine",0.22,0,45); }
+  else{ for(let k=0;k<5;k++) tone(118-k*4,0.05,"sawtooth",0.08,k*0.06); noiseBurst(0.12,0.45,1800,0.03); noiseBurst(0.1,0.4,1400,0.24); } }
+function tickCue(i){ if(SND.ticks) tone(700+i*95,0.045,"tick",0.03+i*0.004); }
+function crankCue(){ noiseBurst(0.05,0.16,3000,0,700); if(SND.cues) tone(130,0.06,"square",0.04); }
+function shipCue(){ noiseBurst(0.7,0.18,2500,0,200); tone(55,0.6,"sine",0.35,0,35); tone(220,0.5,"triangle",0.08,0.05,880); }
+function popCue(g){ noiseBurst(0.06,g||0.35,1200); }
+
+// ----- sound: picture -----
+function drawSound(){
+  const cv=$("#sndCanvas"); if(!cv) return; const g=cv.getContext("2d"), W=cv.clientWidth, H=300, P=preset(), N=P.fire.length, run=EN.state==="run";
+  g.clearRect(0,0,W,H); g.fillStyle=css("--panel"); g.fillRect(0,0,W,H);
+  g.save(); if(SND.shake&&EN.shake>0.02) g.translate((Math.random()-0.5)*EN.shake*5,(Math.random()-0.5)*EN.shake*5);
+  const EW=W*0.58, slots=P.v?N/2:N, gap=Math.min(EW/(slots+0.6),88), bore=gap*(P.v?0.5:0.62), r=Math.min(28,bore*0.45), l=r*2.7, baseY=H*0.8, x0=(EW-gap*(slots-1))/2;
+  const kk=[0,0]; const head=css("--brass"), hot=css("--accent");
+  for(let c=0;c<N;c++){
+    const b=P.bank[c], slot=P.v?kk[b]++:c, ang=P.v?(b?0.5:-0.5):0, cx=x0+slot*gap;
+    const ph=((EN.vang-P.fire[c])%360+360)%360*Math.PI/180, d=r*Math.cos(ph)+Math.sqrt(l*l-Math.pow(r*Math.sin(ph),2));
+    const top=l+r+bore*0.5, pinX=r*Math.sin(ph), pinY=-r*Math.cos(ph);
+    g.save(); g.translate(cx,baseY); g.rotate(ang);
+    g.strokeStyle=css("--line"); g.lineWidth=2; g.strokeRect(-bore/2,-top,bore,top-(l-r)+bore*0.1);
+    const ft=EN.time-(EN.lastFireV[c]||-9); if(run&&ft<0.09){ g.globalAlpha=1-ft/0.09; g.fillStyle=hot; g.fillRect(-bore/2+2,-top+2,bore-4,Math.max(4,top-d-bore*0.3-2)); g.globalAlpha=1; }
+    g.fillStyle=css("--muted"); g.fillRect(-bore/2+2,-d-bore*0.3,bore-4,bore*0.55);
+    g.strokeStyle=css("--fg"); g.lineWidth=3; g.beginPath(); g.moveTo(pinX,pinY); g.lineTo(0,-d); g.stroke();
+    g.fillStyle=b?hot:head; g.globalAlpha=0.85; g.fillRect(-bore/2-3,-top-10,bore+6,10); g.globalAlpha=1;
+    for(const p of EN.puffs){ if(p.c!==c) continue; g.globalAlpha=Math.max(0,(N>4?0.18:0.35)*(1-p.t/0.9)*p.s); g.fillStyle=css("--muted"); g.beginPath(); g.arc(p.x*0.6+bore*0.3,-top-14+p.y*0.7,3+p.t*(N>4?6:11),0,7); g.fill(); }
+    g.globalAlpha=1; g.restore();
+  }
+  for(let sl=0;sl<slots;sl++){ g.strokeStyle=css("--muted"); g.lineWidth=2; g.beginPath(); g.arc(x0+sl*gap,baseY,r,0,7); g.stroke(); }
+  g.restore();
+  g.fillStyle=css("--muted"); g.font="12px "+css("--mono"); g.fillText(P.name,10,18); if(rpmNow()/60*360>1440) g.fillText("pistons shown slowed down",10,H-8);
+  // tachometer
+  const R=Math.min(H*0.4,W*0.19), cx=W*0.79, cy=H*0.56, A=x=>Math.PI*(0.75+1.5*Math.max(0,Math.min(1.08,x)));
+  const L=live.engine, h=L.winHalf;
+  g.lineWidth=12; g.strokeStyle=css("--sunk"); g.beginPath(); g.arc(cx,cy,R,A(0),A(1)); g.stroke();
+  g.strokeStyle=css("--bad"); g.globalAlpha=0.5; g.beginPath(); g.arc(cx,cy,R,A(0.95),A(1)); g.stroke(); g.globalAlpha=1;
+  if(run){ g.strokeStyle=css("--ok"); g.globalAlpha=0.55; g.beginPath(); g.arc(cx,cy,R,A(EN.center-h),A(EN.center+h)); g.stroke(); g.globalAlpha=1;
+    g.lineWidth=16; g.strokeStyle=css("--ok"); g.beginPath(); g.arc(cx,cy,R,A(EN.center-h*L.perfectFrac),A(EN.center+h*L.perfectFrac)); g.stroke(); }
+  g.lineWidth=1; g.fillStyle=css("--muted"); g.font="11px "+css("--mono"); g.textAlign="center";
+  for(let k=0;k<=Math.floor(P.red/1000);k++){ const x=(k*1000-P.idle)/(P.red-P.idle); if(x<-0.02) continue; const an=A(x); g.fillText(k,cx+Math.cos(an)*(R-22),cy+Math.sin(an)*(R-22)+4); }
+  const an=A(EN.state==="crank"?EN.crank*0.0:EN.x); g.strokeStyle=css("--accent"); g.lineWidth=4; g.beginPath(); g.moveTo(cx,cy); g.lineTo(cx+Math.cos(an)*(R-6),cy+Math.sin(an)*(R-6)); g.stroke();
+  g.fillStyle=css("--fg"); g.font="600 30px "+css("--mono"); g.fillText(run?String(EN.gear):"–",cx,cy+R*0.55);
+  g.font="12px "+css("--mono"); g.fillStyle=css("--muted"); g.fillText("×1000 rpm · gear",cx,cy+R*0.55+18); g.textAlign="left";
+}
+function drawLights(){ const box=$("#snLights"); if(!box) return; const ls=lightsState(), blink=Math.floor(EN.time*14)%2===0;
+  box.querySelectorAll(".led").forEach((d,i)=>{ let c=""; if(ls.m==="r") c="r"; else if(ls.m==="b") c="b"; else if(ls.m==="w") c=blink?"w":"b"; else if(i<ls.n) c=i<6?"g":"y"; const cl="led"+(c?" "+c:""); if(d.className!==cl) d.className=cl; }); }
+function drawCurve(){
+  const cv=$("#sndCurve"); if(!cv) return; const g=cv.getContext("2d"), W=cv.clientWidth, H=170, L=live.engine, h=L.winHalf, pts=TQ||curvePts();
+  const X=x=>36+(W-46)*x, Y=v=>H-24-(H-36)*Math.min(1.1,v)/1.1;
+  g.clearRect(0,0,W,H); g.fillStyle=css("--panel"); g.fillRect(0,0,W,H);
+  g.fillStyle=css("--ok-soft"); g.fillRect(X(L.winCenterLo-h),8,X(L.winCenterHi+h)-X(L.winCenterLo-h),H-32);
+  if(EN.state==="run"){ g.fillStyle=css("--ok"); g.globalAlpha=0.25; g.fillRect(X(EN.center-h),8,X(EN.center+h)-X(EN.center-h),H-32); g.globalAlpha=1; }
+  g.strokeStyle=css("--line"); g.beginPath(); g.moveTo(36,H-24); g.lineTo(W-10,H-24); g.stroke();
+  g.fillStyle=css("--muted"); g.font="11px "+css("--mono"); g.fillText("idle",36,H-8); g.fillText("redline",W-56,H-8); g.fillText("where windows can be",X(L.winCenterLo-h)+3,20);
+  g.save(); g.translate(12,H/2+24); g.rotate(-Math.PI/2); g.fillText("pull",0,0); g.restore();
+  g.strokeStyle=css("--accent"); g.lineWidth=2.5; g.beginPath(); for(let i=0;i<=100;i++){ const x=i/100; const y=Y(torque(x)); i?g.lineTo(X(x),y):g.moveTo(X(x),y); } g.stroke();
+  const hand=live.sound.curveMode==="hand";
+  pts.forEach((v,i)=>{ g.beginPath(); g.arc(X(i/(NPTS-1)),Y(v),6,0,7); if(hand){ g.fillStyle=css("--accent"); g.fill(); } else { g.fillStyle=css("--panel"); g.fill(); g.strokeStyle=css("--accent"); g.lineWidth=2; g.stroke(); } });
+  if(EN.state==="run"){ g.fillStyle=css("--fg"); g.beginPath(); g.arc(X(EN.x),Y(torque(EN.x)),4,0,7); g.fill(); }
+}
+function drawTrace(){
+  const cv=$("#sndTrace"); if(!cv) return; const g=cv.getContext("2d"), W=cv.clientWidth, H=110, L=live.engine, h=L.winHalf, now=EN.time;
+  const X=t=>10+(W-20)*(1-(now-t)/6), Y=x=>H-10-(H-20)*x;
+  g.clearRect(0,0,W,H); g.fillStyle=css("--panel"); g.fillRect(0,0,W,H);
+  g.fillStyle=css("--ok-soft"); for(let i=1;i<EN.trace.length;i++){ const [t,,c]=EN.trace[i], t0=EN.trace[i-1][0]; g.fillRect(X(t0),Y(c+h),X(t)-X(t0)+1,Y(c-h)-Y(c+h)); }
+  g.strokeStyle=css("--accent"); g.lineWidth=2; g.beginPath(); EN.trace.forEach(([t,x],i)=>i?g.lineTo(X(t),Y(x)):g.moveTo(X(t),Y(x))); g.stroke();
+  const col=[css("--muted"),css("--info"),css("--ok"),css("--bad")]; for(const [t,x,r] of EN.marks){ g.fillStyle=col[r]; g.beginPath(); g.arc(X(t),Y(x),5,0,7); g.fill(); }
+  g.fillStyle=css("--muted"); g.font="11px "+css("--mono"); g.fillText("needle, last 6 s · dots are shifts",14,14);
+}
+
+// ----- sound: page -----
+function styleKeys(st){ const a=keymap["gas_"+st], b=keymap["shift_"+st];
+  return st==="B"?`gas ${keyName(a)} · let go to shift`:st==="E"?`gas ${keyName(a)} · let go, tap again to shift`:`gas ${keyName(a)} · shift ${keyName(b)}`; }
+STAGE.sound={
+ html:()=>{ const s=live.sound, st=s.style;
+  return `<div class="page-h"><h2>Sound and motion</h2><span id="verLine">${verLine("sound")}</span></div>
+  <p class="lede">Like a gas pedal: hold the gas and the needle climbs the way an engine pulls, slow off idle, fast through the middle, easing near redline. The shift lights fill as you get close; shift when they turn blue (flashing white is perfect). Start it by hand: tap ${K("ignite")}, and tap right after each chuff to spin it faster. Hold ${K("ignite")} while running to ship.</p>
+  <div class="sndwrap"><div>
+   <div class="card">
+    <div class="keys-strip"><span>${esc(styleKeys(st))}</span><span>${K("ignite")} ${s.start==="crank"?"tap: crank":"hold: starter"} · hold: ship</span><span>${K("labReset")} reset</span></div>
+    <canvas id="sndCanvas" aria-label="The engine: pistons, flames and the rev dial"></canvas>
+    <div class="lights" id="snLights" aria-hidden="true">${'<i class="led"></i>'.repeat(10)}</div>
+    <div class="holdbar" title="Hold progress"><i id="snHold"></i></div>
+    <div class="flash" id="snFlash">${EN.state==="run"?"Running.":"Engine off."}</div>
+    <div class="readout"><div><small>Gear</small><b id="snGear">–</b></div><div><small>rpm</small><b id="snRpm">0</b></div><div><small>Shifts this burn</small><b id="snSteps">0</b></div><div><small>Combo</small><b id="snCombo">0</b></div><div><small>Best</small><b id="snBest">0</b></div><div><small>Strikes stored</small><b id="snStored">0</b></div></div>
+    <div class="state idle" id="snState"></div>
+   </div>
+   <h3>How hard the engine pulls at each speed</h3>
+   <div class="card"><canvas id="sndCurve" aria-label="Pull curve. Drag a dot to draw your own."></canvas>
+    <div class="row" style="margin-top:6px"><span class="note">Curve</span><div class="seg" id="snCurve"><button type="button" data-v="natural">Natural (simulated)</button><button type="button" data-v="hand">Hand-drawn</button></div>
+     <button class="btn small" id="snNat" type="button">Back to natural</button><span class="note">Drag a dot to draw your own. The needle's speed follows the curve.</span></div>
+    <canvas id="sndTrace" style="margin-top:10px" aria-label="Needle over the last 6 seconds"></canvas></div>
+  </div><div>
+   <div class="card">
+    <label class="note" style="display:block">Engine <select id="snPreset">${Object.keys(PRESETS).map(k=>`<option value="${k}"${k===s.preset?" selected":""}>${esc(PRESETS[k].name)}</option>`).join("")}</select></label>
+    <p class="note" id="snTier" style="margin:6px 0 10px">${esc(preset().tier)}</p>
+    <div class="row"><span class="note">Start</span><div class="seg" id="snStart"><button type="button" data-v="crank">Hand crank</button><button type="button" data-v="hold">Starter (hold)</button></div></div>
+    <div class="row" style="margin-top:8px"><label class="note"><input type="checkbox" id="snOn"${SND.on?" checked":""}> Sound</label>
+     <label class="note">Volume <input type="range" id="snVol" min="0" max="1" step="0.05" value="${SND.vol}" style="vertical-align:middle;accent-color:var(--accent)"></label></div>
+    <div class="row"><label class="note"><input type="checkbox" id="snCues"${SND.cues?" checked":""}> Result sounds</label><label class="note"><input type="checkbox" id="snTicks"${SND.ticks?" checked":""}> Light ticks</label><label class="note"><input type="checkbox" id="snShake"${SND.shake?" checked":""}> Shake</label></div>
+    <p class="note" style="margin-bottom:0">Sound starts on your first key or click here (browsers need that).</p>
+   </div>
+   <h3>Shift style</h3>
+   <div class="opts" id="snStyles">${Object.keys(STYLES).map(k=>`<label class="opt${k===st?" on":""}"><input type="radio" name="snStyle" value="${k}"${k===st?" checked":""}><span><b>${k}. ${esc(STYLES[k].name)}</b><br><span class="note">${esc(STYLES[k].desc)} · ${esc(styleKeys(k))}</span></span></label>`).join("")}</div>
+   <p class="note">Rebind any of these on the Keys tab (clicks count too).</p>
+   ${feelHTML("sound")}
+  </div></div>`; },
+ mount(){
+  fitCanvas($("#sndCanvas"),300); fitCanvas($("#sndCurve"),170); fitCanvas($("#sndTrace"),110); rebuildCurve();
+  const setS=(k,v)=>{ live.sound[k]=v; onTuned("sound"); };
+  $("#snPreset").addEventListener("change",e=>{ setS("preset",e.target.value); $("#snTier").textContent=preset().tier; });
+  $("#snStart").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ setS("start",b.dataset.v); renderStage(); }));
+  $("#snCurve").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.v==="hand"&&!(live.sound.points&&live.sound.points.length===NPTS)) live.sound.points=naturalPts(); setS("curveMode",b.dataset.v); }));
+  $("#snNat").addEventListener("click",()=>setS("curveMode","natural"));
+  document.querySelectorAll('input[name="snStyle"]').forEach(r=>r.addEventListener("change",()=>{ setS("style",r.value); EN.gas=false; renderStage(); }));
+  $("#snOn").addEventListener("change",e=>{ SND.on=e.target.checked; if(SND.on) ensureAudio(); });
+  $("#snVol").addEventListener("input",e=>{ SND.vol=+e.target.value; if(MASTER) MASTER.gain.value=SND.vol; });
+  $("#snCues").addEventListener("change",e=>SND.cues=e.target.checked); $("#snTicks").addEventListener("change",e=>SND.ticks=e.target.checked); $("#snShake").addEventListener("change",e=>SND.shake=e.target.checked);
+  const cv=$("#sndCurve"); let drag=-1;
+  const pick=e=>{ const r=cv.getBoundingClientRect(), W=cv.clientWidth, H=170; return {x:(e.clientX-r.left-36)/(W-46), v:(H-24-(e.clientY-r.top))/(H-36)*1.1}; };
+  cv.addEventListener("pointerdown",e=>{ const p=pick(e), pts=curvePts(); let best=-1, bd=1e9; pts.forEach((v,i)=>{ const d=Math.abs(i/(NPTS-1)-p.x)*8+Math.abs(v-p.v); if(d<bd){bd=d;best=i;} });
+    if(best<0||Math.abs(best/(NPTS-1)-p.x)>0.09) return; drag=best; if(live.sound.curveMode!=="hand"){ live.sound.points=pts.slice(); live.sound.curveMode="hand"; } cv.setPointerCapture(e.pointerId); e.preventDefault(); });
+  cv.addEventListener("pointermove",e=>{ if(drag<0) return; const p=pick(e); const pts=live.sound.points.slice(); pts[drag]=+Math.max(0.05,Math.min(1.1,p.v)).toFixed(3); live.sound.points=pts; onTuned("sound"); });
+  cv.addEventListener("pointerup",()=>{ drag=-1; });
+  sndSync(); mountFeel("sound"); sndRead(); sndState(); drawSound(); drawCurve(); drawTrace();
+ }
+};
+function sndSync(){ const s=live.sound; const p=$("#snPreset"); if(p&&p.value!==s.preset){ p.value=s.preset; const t=$("#snTier"); if(t) t.textContent=preset().tier; }
+  document.querySelectorAll("#snStart button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===s.start)));
+  document.querySelectorAll("#snCurve button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===s.curveMode)));
+  document.querySelectorAll('input[name="snStyle"]').forEach(r=>{ r.checked=r.value===s.style; r.closest(".opt").classList.toggle("on",r.checked); }); }
+function soundInput(code,down){
+  const st=live.sound.style, acts=actionFor(code); if(!acts.length) return false;
+  const gas=acts.includes("gas_"+st), sh=acts.includes("shift_"+st), ign=acts.includes("ignite"), rst=acts.includes("labReset");
+  if(!(gas||sh||ign||rst)) return false;
+  if(down){ ensureAudio();
+    if(rst){ resetSound(); return true; }
+    if(ign){ if(EN.state==="run"||live.sound.start==="hold"){ if(!EN.holding){ EN.holding=true; EN.hold=0; } } else crankTap(); }
+    if(gas){ if(EN.state!=="run") sndFlash(live.sound.start==="crank"?`Start it first: tap ${keyName(keymap.ignite)} to crank.`:`Start it first: hold ${keyName(keymap.ignite)}.`,"var(--muted)");
+      else{ if(st==="E"&&!EN.gas&&EN.time-EN.relT<0.25&&EN.relX>0.2){ shiftNow(EN.relX); EN.relT=-9; } EN.gas=true; } }
+    if(sh) shiftNow(EN.x);
+  } else {
+    if(ign){ EN.holding=false; EN.hold=0; }
+    if(gas&&EN.gas){ EN.gas=false; if(EN.state==="run"){ if(st==="B"&&EN.x>0.2) shiftNow(EN.x); else if(st==="E"){ EN.relX=EN.x; EN.relT=EN.time; } if(st!=="E"&&EN.x>0.7&&Math.random()<0.5){ popCue(0.3); popCue(0.25); } } }
+  }
+  return true; }
+
 // ================= OVERVIEW and COMING pages =================
 const LOOP=[["Build","Plan, place and expand from above, like Factorio. Fix bottlenecks."],["Tend the engine","Ignite, rev and ship while you build so ore and bars keep flowing."],
  ["Raid hits","No countdown. An alarm, a banner, and the game swoops you into third person."],["Fight and strike","Defend with the gun. Hold Q to rev and call a stored engine strike."],["Repair","Back to Build mode (H). Fix what broke, ship again, keep building."]];
@@ -580,8 +912,9 @@ document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",
 
 function tuneHTML(m){ return `<p class="note" style="margin-top:0">Changes apply to the toy right away. Values in orange differ from the game. Save a version to keep them.</p>
   ${m==="strike"?`<p class="note">Rev timing (window, rev time) comes from the Engine page's version.</p>`:""}
+  ${m==="sound"?`<p class="note">The engine, shift style, start and curve are picked on the page and saved with a version too. The window's size and place come from the Engine page's version.</p>`:""}
   <div class="tune" id="tuneBox"></div>
-  <div class="row" style="margin-top:14px"><button class="btn small" id="tReset" type="button">Back to the active version</button><button class="btn small" id="tGame" type="button">Back to game values</button></div>
+  <div class="row" style="margin-top:14px"><button class="btn small" id="tReset" type="button">Back to the active version</button><button class="btn small" id="tGame" type="button">${m==="sound"?"Back to the lab start":"Back to game values"}</button></div>
   <h3>Save as a version</h3><div class="row"><input type="text" id="vName" placeholder="e.g. Wider window" maxlength="60"><button class="btn primary" id="vSave" type="button">Save version</button></div><div class="saved" id="vSaved"></div>`; }
 function mountTune(m){
   const box=$("#tuneBox");
@@ -597,7 +930,7 @@ function mountTune(m){
   $("#vSave").addEventListener("click",()=>saveVersion(m));
   $("#vName").addEventListener("keydown",e=>{ if(e.key==="Enter") saveVersion(m); });
 }
-function onTuned(m){ refreshVerLine(); if(m==="raids") drawRaids(); if(m==="engine"&&page==="strike") drawStrike(); }
+function onTuned(m){ refreshVerLine(); if(m==="raids") drawRaids(); if(m==="engine"&&page==="strike") drawStrike(); if(m==="sound"&&page==="sound"){ rebuildCurve(); sndSync(); drawCurve(); } }
 function saveVersion(m){
   const nm=($("#vName").value||"").trim()||("Version "+(versionsOf(m).length+1));
   const v={id:"v"+Date.now().toString(36),name:nm,values:clone(live[m]),at:new Date().toISOString(),proposed:false};
@@ -610,17 +943,17 @@ function useVersion(m,id,rerender){
 }
 let cmp={};
 function versionsHTML(m){
-  const vs=[{id:"game",name:"Game v8.1",values:GAME[m],game:true}].concat(versionsOf(m));
+  const vs=[{id:"game",name:baseName(m),values:GAME[m],game:true}].concat(versionsOf(m));
   const act=D(m).active||"game"; const ab=cmp[m]||[];
   return `<p class="note" style="margin-top:0">Pick a version to play it. Tick two to compare them and flip between them. Mark one <b>Propose to game</b> and tell me in chat; nothing changes in the game until you do.</p>
-   <div class="vlist">${vs.map(v=>`<div class="vcard${v.id===act?" on":""}"><div class="row" style="justify-content:space-between"><b>${esc(v.name)}${v.game?'<span class="tag game">in game</span>':""}${v.proposed?'<span class="tag prop">proposed</span>':""}${ab.includes(v.id)?'<span class="tag ab">'+(ab[0]===v.id?"A":"B")+'</span>':""}</b>
+   <div class="vlist">${vs.map(v=>`<div class="vcard${v.id===act?" on":""}"><div class="row" style="justify-content:space-between"><b>${esc(v.name)}${v.game&&m!=="sound"?'<span class="tag game">in game</span>':""}${v.proposed?'<span class="tag prop">proposed</span>':""}${ab.includes(v.id)?'<span class="tag ab">'+(ab[0]===v.id?"A":"B")+'</span>':""}</b>
      <label class="note"><input type="checkbox" data-cmp="${v.id}"${ab.includes(v.id)?" checked":""}> compare</label></div>
-     <div class="meta">${v.game?"From the code, v8.1":"Saved "+new Date(v.at).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})} · ${diffCount(m,v.values)} change${diffCount(m,v.values)===1?"":"s"} from game</div>
+     <div class="meta">${v.game?(m==="sound"?"Where the lab starts":"From the code, v8.1"):"Saved "+new Date(v.at).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})} · ${diffCount(m,v.values)} change${diffCount(m,v.values)===1?"":"s"} from game</div>
      <div class="row" style="margin-top:6px"><button class="btn small" data-use="${v.id}" type="button"${v.id===act?" disabled":""}>${v.id===act?"Playing":"Play this"}</button>
      ${v.game?"":`<button class="btn small" data-prop="${v.id}" type="button">${v.proposed?"Unmark proposal":"Propose to game"}</button><button class="btn small" data-export="${v.id}" type="button">Show numbers</button><button class="btn small" data-del="${v.id}" type="button">Delete</button>`}</div></div>`).join("")}</div>
    <div id="cmpBox" style="margin-top:14px"></div><pre class="export" id="expBox" hidden></pre>`;
 }
-function diffCount(m,vals){ return SPEC[m].filter(([k])=>vals[k]!==undefined&&vals[k]!==GAME[m][k]).length; }
+function diffCount(m,vals){ return verKeys(m).filter(k=>vals[k]!==undefined&&!same(vals[k],GAME[m][k])).length; }
 function mountVersions(m){
   const box=$("#tabbody");
   box.querySelectorAll("[data-use]").forEach(b=>b.addEventListener("click",()=>useVersion(m,b.dataset.use,true)));
@@ -631,9 +964,11 @@ function mountVersions(m){
   box.querySelectorAll("[data-cmp]").forEach(c=>c.addEventListener("change",()=>{ let ab=(cmp[m]||[]).filter(x=>x!==c.dataset.cmp); if(c.checked) ab.push(c.dataset.cmp); cmp[m]=ab.slice(-2); renderTab(); }));
   const ab=cmp[m]||[];
   if(ab.length===2){
-    const get=id=>id==="game"?{name:"Game v8.1",values:GAME[m]}:versionsOf(m).find(x=>x.id===id);
+    const get=id=>id==="game"?{name:baseName(m),values:GAME[m]}:versionsOf(m).find(x=>x.id===id);
     const A=get(ab[0]),B=get(ab[1]); if(!A||!B) return;
-    const rows=SPEC[m].map(([k,label,,,step])=>{ const a=A.values[k]??GAME[m][k], b=B.values[k]??GAME[m][k]; return `<tr${a!==b?' class="cur"':""}><td>${esc(label)}</td><td class="n">${fmt(a,step)}</td><td class="n">${fmt(b,step)}</td></tr>`; }).join("");
+    let rows=SPEC[m].map(([k,label,,,step])=>{ const a=A.values[k]??GAME[m][k], b=B.values[k]??GAME[m][k]; return `<tr${a!==b?' class="cur"':""}><td>${esc(label)}</td><td class="n">${fmt(a,step)}</td><td class="n">${fmt(b,step)}</td></tr>`; }).join("");
+    if(m==="sound"){ const nm={preset:k=>(PRESETS[k]||{}).name||k,style:k=>k+". "+((STYLES[k]||{}).name||k),start:k=>k==="crank"?"Hand crank":"Starter",curveMode:k=>k==="hand"?"Hand-drawn":"Natural"};
+      rows=[["preset","Engine"],["style","Shift style"],["start","Start"],["curveMode","Curve"]].map(([k,label])=>{ const a=A.values[k]??GAME[m][k], b=B.values[k]??GAME[m][k]; return `<tr${a!==b?' class="cur"':""}><td>${label}</td><td class="n">${esc(nm[k](a))}</td><td class="n">${esc(nm[k](b))}</td></tr>`; }).join("")+rows; }
     const att=D(m).attempts||[]; const rate=id=>{ const l=att.filter(a=>a.v===id&&!a.ed); return l.length?`${Math.round(l.filter(a=>a.r===1||a.r===2).length/l.length*100)}% in window (${l.length})`:"no tries"; };
     $("#cmpBox").innerHTML=`<h3 style="margin-top:0">A vs B</h3><div class="row" style="margin-bottom:8px"><button class="btn primary small" id="flip" type="button">Flip: play ${esc((D(m).active===ab[0]?B:A).name)}</button></div>
       <table><tr><th></th><th class="n">A: ${esc(A.name)}</th><th class="n">B: ${esc(B.name)}</th></tr>${rows}
@@ -644,14 +979,16 @@ function mountVersions(m){
 
 // ---------- keys tab ----------
 let waitingKey=null;
+const SOUND_SHARED=["ignite","labReset"];
+function clashOf(a){ const c=keymap[a.id]; return ALL_ACTIONS.some(b=>b!==a&&keymap[b.id]===c&&((a.grp||"")===(b.grp||"")||(a.grp&&!b.grp&&SOUND_SHARED.includes(b.id))||(b.grp&&!a.grp&&SOUND_SHARED.includes(a.id)))); }
 function keysHTML(){
-  const used=c=>ALL_ACTIONS.filter(a=>keymap[a.id]===c).length>1;
-  const row=a=>`<tr><td>${esc(a.name)}${a.used?` <span class="used">lab: ${a.used}</span>`:""}</td><td style="text-align:right"><button class="kb${waitingKey===a.id?" wait":""}${used(keymap[a.id])?" clash":""}" data-key="${a.id}" type="button">${waitingKey===a.id?"press a key…":esc(keyName(keymap[a.id]))}</button></td></tr>`;
-  const clashes=ALL_ACTIONS.filter(a=>used(keymap[a.id]));
-  return `<p class="note" style="margin-top:0">These are the game's own keys. Click a key, then press the new one (Esc cancels). The toys use them straight away. One key map for every toy.</p>
+  const row=a=>`<tr><td>${esc(a.name)}${a.used?` <span class="used">lab: ${a.used}</span>`:""}</td><td style="text-align:right"><button class="kb${waitingKey===a.id?" wait":""}${clashOf(a)?" clash":""}" data-key="${a.id}" type="button">${waitingKey===a.id?"press a key or click…":esc(keyName(keymap[a.id]))}</button></td></tr>`;
+  const clashes=ALL_ACTIONS.filter(clashOf);
+  return `<p class="note" style="margin-top:0">These are the game's own keys. Click a key, then press the new one or click a mouse button (Esc cancels). The toys use them straight away. One key map for every toy.</p>
    ${clashes.length?`<p class="note" style="color:var(--bad)">Two actions share a key: ${clashes.map(a=>esc(a.name)).join(", ")}.</p>`:""}
    <h3 style="margin-top:6px">Game keys</h3><table class="keytbl">${ACTIONS.map(row).join("")}</table>
    <h3>Lab-only keys</h3><table class="keytbl">${LAB_ACTIONS.map(row).join("")}</table>
+   <h3>Shift styles (Sound and motion page)</h3><p class="note" style="margin-top:0">Each style is tried on its own, so styles may share keys with each other and with the game.</p><table class="keytbl">${STYLE_ACTIONS.map(row).join("")}</table>
    <div class="row" style="margin-top:12px"><button class="btn small" id="kDef" type="button">Back to game defaults</button><button class="btn small" id="kExp" type="button">Show keys.json</button></div>
    <div class="saved" id="kSaved"></div><pre class="export" id="kOut" hidden></pre>`;
 }
@@ -676,6 +1013,7 @@ function typing(){ const a=document.activeElement; return a&&(a.tagName==="TEXTA
 document.addEventListener("keydown",e=>{
   if(waitingKey){ e.preventDefault(); if(e.code!=="Escape"){ keymap[waitingKey]=e.code; D("keys").map=clone(keymap); queueWrite("keys"); } waitingKey=null; keysChanged(); return; }
   if(typing()) return;
+  if(page==="sound"){ if(e.repeat){ if(actionFor(e.code).length) e.preventDefault(); return; } if(actionFor(e.code).length) e.preventDefault(); soundInput(e.code,true); return; }
   const acts=actionFor(e.code); if(!acts.length) return;
   if(PAGES.find(p=>p.id===page).toy) e.preventDefault();
   if(e.repeat) return; held.add(e.code);
@@ -685,21 +1023,30 @@ document.addEventListener("keydown",e=>{
   }
 });
 document.addEventListener("keyup",e=>{
-  held.delete(e.code); const acts=actionFor(e.code);
+  held.delete(e.code); if(page==="sound"){ soundInput(e.code,false); return; } const acts=actionFor(e.code);
   for(const a of acts){ if(a==="ignite"){ E.holding=false; E.hold=0; } if(a==="rev") eRelease(); if(a==="arm") sRelease(); }
 });
-window.addEventListener("blur",()=>{ held.clear(); E.holding=false; eRelease(); sRelease(); });
+window.addEventListener("blur",()=>{ held.clear(); E.holding=false; eRelease(); sRelease(); EN.gas=false; EN.holding=false; });
+const NOCLICK="button,input,select,textarea,label,a,summary,.opt,.seg,#sndCurve";
+document.addEventListener("mousedown",e=>{
+  const code="Mouse"+e.button;
+  if(waitingKey){ if(e.target.closest("[data-key]")) return; e.preventDefault(); e.stopPropagation(); keymap[waitingKey]=code; D("keys").map=clone(keymap); queueWrite("keys"); waitingKey=null; keysChanged(); return; }
+  if(page!=="sound"||!e.target.closest("#stage")||e.target.closest(NOCLICK)) return;
+  if(soundInput(code,true)) e.preventDefault();
+},true);
+document.addEventListener("mouseup",e=>{ if(page==="sound") soundInput("Mouse"+e.button,false); },true);
+document.addEventListener("contextmenu",e=>{ if(page==="sound"&&e.target.closest("#stage")&&!e.target.closest(NOCLICK)) e.preventDefault(); });
 function resetEngine(){ Object.assign(E,{lit:false,ever:false,steps:0,combo:0,best:0,idle:0,last:null,hold:0,holding:false,log:[]}); E.rv.on=false; const l=$("#eLog"); if(l) l.innerHTML=""; eFlash(`Reset. Hold ${keyName(keymap.ignite)} to ignite.`); updE(); }
 function resetStrike(){ Object.assign(S,{kills:0,thru:0,called:0,g:[],bolts:[],fx:[],last:null}); S.rv.on=false; sFlash("Reset the field."); updS(); }
 
 // ================= loop =================
 let lastT=performance.now(), raf=0;
-function tickAt(now){ const dt=Math.max(0,Math.min(0.1,(now-lastT)/1000)); lastT=now; engineTick(dt); strikeTick(dt); }
+function tickAt(now){ const dt=Math.max(0,Math.min(0.1,(now-lastT)/1000)); lastT=now; engineTick(dt); strikeTick(dt); soundTick(dt); }
 function frame(now){ tickAt(performance.now()); raf=requestAnimationFrame(frame); }
 function toyStop(){}
 raf=requestAnimationFrame(frame);
 setInterval(()=>{ const n=performance.now(); if(n-lastT>45) tickAt(n); },33); // keeps time moving if the frame loop is paused (some embedded views)
-window.addEventListener("resize",()=>{ if(page==="strike") fitStrike(); if(page==="raids"){ fitCanvas($("#rCanvas"),200); drawRaids(); } if($("#feel")){ fitCanvas($("#feel"),150); drawFeel(page); } });
+window.addEventListener("resize",()=>{ if(page==="strike") fitStrike(); if(page==="raids"){ fitCanvas($("#rCanvas"),200); drawRaids(); } if(page==="sound"){ fitCanvas($("#sndCanvas"),300); fitCanvas($("#sndCurve"),170); fitCanvas($("#sndTrace"),110); } if($("#feel")){ fitCanvas($("#feel"),150); drawFeel(page); } });
 
 // ================= storage =================
 let db=null; const sync=$("#sync"); const writing={}, pending={};
@@ -732,7 +1079,7 @@ async function connect(){
     err=>{ sync.textContent="Can't reach saved data ("+(err&&err.code||"error")+")"; });
 }
 function offline(){ if(sync.textContent.startsWith("Offline")) return; sync.textContent="Offline: saves on this device only";
-  ["engine","strike","raids","overview","tech","belts","keys","questions"].forEach(k=>{ const d=localGet(k); if(d) applyDoc(k,d); }); renderStage(); renderTab(); railHint(); }
+  ["engine","strike","raids","sound","overview","tech","belts","keys","questions"].forEach(k=>{ const d=localGet(k); if(d) applyDoc(k,d); }); renderStage(); renderTab(); railHint(); }
 
 // ================= start =================
 buildRail();
