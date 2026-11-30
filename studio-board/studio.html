@@ -241,8 +241,8 @@ const GAME={
     pipe:1,muffle:1500,rough:0.15,misfire:0.03,crankCatch:0.6,crankPush:0.18}
 };
 const SPEC={
-  engine:[["revTime","Rev time (s to full)",0.5,2.5,0.05],["winCenterLo","Window centre, lowest",0.3,0.95,0.01],["winCenterHi","Window centre, highest",0.3,0.95,0.01],
-    ["winHalf","Window half-width",0.02,0.15,0.005],["perfectFrac","Perfect share of window",0.1,0.8,0.01],["shipHold","Hold F to ignite/ship (s)",0.1,1.5,0.05],
+  engine:[["revTime","Rev time (s to full)",0.5,2.5,0.05],["winCenterLo","Green zone: earliest spot",0.3,0.97,0.01],["winCenterHi","Green zone: latest spot",0.3,0.97,0.01],
+    ["winHalf","Green zone width (half)",0.02,0.15,0.005],["perfectFrac","Perfect share of window",0.1,0.8,0.01],["shipHold","Hold F to ignite/ship (s)",0.1,1.5,0.05],
     ["coldAfter","Goes cold after (s idle)",10,120,5],["coldPower","Machine speed when cold",0.2,0.9,0.05]],
   strike:[["dShort","Damage: short",0,20,1],["dClean","Damage: clean",0,20,1],["dPerfect","Damage: perfect",0,30,1],["dOver","Damage: over-rev",0,20,1],
     ["rShort","Radius m: short",1,10,0.5],["rClean","Radius m: clean",1,10,0.5],["rPerfect","Radius m: perfect",1,12,0.5],["rOver","Radius m: over-rev",1,10,0.5],
@@ -849,6 +849,7 @@ STAGE.sound={
    <div class="card">
     <label class="note" style="display:block">Engine <select id="snPreset">${Object.keys(PRESETS).map(k=>`<option value="${k}"${k===s.preset?" selected":""}>${esc(PRESETS[k].name)}</option>`).join("")}</select></label>
     <p class="note" id="snTier" style="margin:6px 0 10px">${esc(preset().tier)}</p>
+    <label class="note" style="display:block;margin:0 0 8px">Green zone sits at <b id="snZoneV"></b> of the dial<input type="range" id="snZone" min="0.4" max="0.95" step="0.01" style="width:100%;accent-color:var(--ok)" aria-label="Where the green zone sits"></label>
     <div class="row"><span class="note">Start</span><div class="seg" id="snStart"><button type="button" data-v="crank">Hand crank</button><button type="button" data-v="hold">Starter (hold)</button></div></div>
     <div class="row" style="margin-top:8px"><label class="note"><input type="checkbox" id="snOn"${SND.on?" checked":""}> Sound</label>
      <label class="note">Volume <input type="range" id="snVol" min="0" max="1" step="0.05" value="${SND.vol}" style="vertical-align:middle;accent-color:var(--accent)"></label></div>
@@ -863,6 +864,10 @@ STAGE.sound={
  mount(){
   fitCanvas($("#sndCanvas"),300); fitCanvas($("#sndCurve"),170); fitCanvas($("#sndTrace"),110); rebuildCurve();
   const setS=(k,v)=>{ live.sound[k]=v; onTuned("sound"); };
+  const zone=$("#snZone"), zoneV=()=>{ const L=live.engine, c=(L.winCenterLo+L.winCenterHi)/2; zone.value=c; $("#snZoneV").textContent=Math.round(c*100)+"%"+(L.winCenterHi>L.winCenterLo+0.005?" (moves "+Math.round(L.winCenterLo*100)+"–"+Math.round(L.winCenterHi*100)+"%)":""); };
+  zone.addEventListener("input",()=>{ const L=live.engine, spread=Math.max(0,L.winCenterHi-L.winCenterLo), c=+zone.value, top=0.99-L.winHalf;
+    L.winCenterLo=+Math.max(0.3,Math.min(top,c-spread/2)).toFixed(3); L.winCenterHi=+Math.max(0.3,Math.min(top,c+spread/2)).toFixed(3); rollWin(); zoneV(); onTuned("sound"); if(tab==="tune") renderTab(); });
+  zoneV();
   $("#snPreset").addEventListener("change",e=>{ setS("preset",e.target.value); $("#snTier").textContent=preset().tier; });
   $("#snStart").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ setS("start",b.dataset.v); renderStage(); }));
   $("#snCurve").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.v==="hand"&&!(live.sound.points&&live.sound.points.length===NPTS)) live.sound.points=naturalPts(); setS("curveMode",b.dataset.v); }));
