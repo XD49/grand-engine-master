@@ -1,6 +1,6 @@
 # Plan: slice 1, drills as slot machines
 
-Status: **waiting for your approval**. Nothing is in the game yet.
+Status: **approved 2026-11-30 with two changes**: two jackpot sizes (a regular one every 2–4 minutes, a much rarer GRAND one), and holding E picks things up fast everywhere.
 Part of: `reports/Design - casino factory.md`
 
 **Branch:** `night/v8-casino`, made from v7.5. `main`, v7.4.1 and v7.5 stay untouched.
@@ -18,7 +18,8 @@ Walking through the drill field should feel like a casino floor. Every drill kee
 |---|---|---|
 | 1 ore | the rest | an ore cube pops over the drill + a small klink |
 | Double | 1 in 12 | 2 ore, two pops (one gold) + a bright two-note klink |
-| Jackpot | 1 in 250 | a pile of 10–25 ore spills beside the drill |
+| Jackpot | tuned to about one every 2–4 minutes of play | a pile of 8–15 ore spills beside the drill |
+| **GRAND JACKPOT** | tuned to about one every 15–20 minutes | a pile of 40–60 ore, a bigger column, a longer fanfare, a big kick |
 | Charge | 1 in 150 (unchanged) | purple orb, as now |
 
 ### 2. The sound of the floor
@@ -34,6 +35,7 @@ Walking through the drill field should feel like a casino floor. Every drill kee
 
 ### 4. Hand first: scoop it
 - **Too big for automation:** the pile won't fit in the drill's buffer, and inserters can't take from it. You run over and **hold E** to scoop it fast (about 30 ore in 1 s), with rising klinks.
+- **Fast pickup everywhere (your change):** holding E also empties drills, belts and chests and takes bars from the engine tray about 3 times faster than before.
 - **It waits:** a pile stays until you take it. In slice 2, Gleaners will come for it.
 
 ### 5. Hot floor: the engine makes the floor luckier ("master of the engine")
