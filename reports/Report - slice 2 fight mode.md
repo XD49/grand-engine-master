@@ -80,7 +80,7 @@ The bot plays in Build mode. It shoots any Gleaner within 14 m from the hip, cha
     1. Wrecked buildings stay broken until the bot happens to walk past.
     2. Gleaners empty chests and drill buffers mid-line.
     3. Each breach costs about 1.5 minutes.
-  - I'll measure this before tuning anything.
+  - **Not tuning this (your call, 2026-11-30):** today's 40-minute stage pacing will be replaced by the 16–24 hour tier plan (`Design - progression and tech tree.md`), so matching slice 1 no longer matters. Pace gets tuned once the tree is in its data table. For now the question is only whether the loop is fun.
 
 ## Casino words removed (your rule, 2026-11-30)
 - **Everything players can see or dig up uses engine words.** That covers in-game text, class and field names, file names, telemetry keys and code comments:
