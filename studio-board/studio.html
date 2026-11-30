@@ -839,7 +839,7 @@ function clunk(g,at,f){ if(!AC||!SND.on) return; const t=AC.currentTime+(at||0),
   v.gain.setValueAtTime(0.0001,t); v.gain.exponentialRampToValueAtTime(g,t+0.003); v.gain.exponentialRampToValueAtTime(0.0001,t+0.25); o.connect(v); v.connect(MIX?MIX.cue:MASTER); o.start(t); o.stop(t+0.3);
   noiseBurst(0.05,g*0.9,1100,at,120); }
 // recorded sounds (published next to the page in sfx/); loaded once audio starts, synth stands in until they arrive
-const SFX_FILES={gear:["sfx/gear-1.wav","sfx/gear-2.wav","sfx/gear-3.wav"],bonus:["sfx/bonus.wav"],good:["sfx/good.wav"],fail:["sfx/fail.wav"]}, SFX={};
+const SFX_FILES={gear:["sfx/gear-1.wav","sfx/gear-2.wav","sfx/gear-3.wav"],bonus:["sfx/bonus.wav"],good:["sfx/fail.wav"],fail:["sfx/good.wav"]} // swapped by the director: "Confirmation Fail" on a good shift, the phone notification on a miss, SFX={};
 function loadSfx(){ if(!AC||SFX._loading) return; SFX._loading=true;
   Object.entries(SFX_FILES).forEach(([k,list])=>{ SFX[k]=[]; list.forEach(u=>fetch(u).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(a=>AC.decodeAudioData(a)).then(b=>SFX[k].push(b)).catch(e=>dbgIn("sound file "+u+" failed: "+(e.message||e)))); }); }
 function playSfx(k,g,at,rate){ const L=SFX[k]; if(!AC||!SND.on||!L||!L.length) return false; const b=L[Math.floor(Math.random()*L.length)], t=AC.currentTime+(at||0);
