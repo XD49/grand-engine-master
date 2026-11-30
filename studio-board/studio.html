@@ -1521,7 +1521,10 @@ function mountNotes(m){
 // ================= input =================
 const held=new Set();
 function actionFor(code){ return ALL_ACTIONS.filter(a=>keymap[a.id]===code).map(a=>a.id); }
-function typing(){ const a=document.activeElement; return a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type==="text")||a.tagName==="SELECT"); }
+function typing(){ const a=document.activeElement;
+  // on a toy page, a picker or button the player just used must not swallow the game keys
+  if(a&&a!==document.body&&a.closest&&a.closest("#stage")&&PAGES.find(p=>p.id===page).toy&&(a.tagName==="SELECT"||a.tagName==="BUTTON"||(a.tagName==="INPUT"&&a.type!=="text"&&a.type!=="number"))){ a.blur(); return false; }
+  returna&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type==="text")||a.tagName==="SELECT"); }
 document.addEventListener("keydown",e=>{
   if(waitingKey){ e.preventDefault(); if(e.code!=="Escape"){ keymap[waitingKey]=e.code; D("keys").map=clone(keymap); queueWrite("keys"); } waitingKey=null; keysChanged(); return; }
   if(typing()) return;
