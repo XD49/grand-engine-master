@@ -132,6 +132,8 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 24 * s), MilestoneText(), small); y += 26 * s;
             GUI.Label(new Rect(x, y, w, 50 * s), QueueText(e), small);
             XpStrip(tr.x, tr.yMax + 6 * s, tr.width, s);
+            FloorStrip(tr.x, tr.yMax + 46 * s, tr.width, s);
+            PileLabels(s);
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
             if (e.Running) BurnUI(e, en, s, W, H);

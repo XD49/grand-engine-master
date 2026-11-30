@@ -219,6 +219,7 @@ namespace GrandEngine
                 repairT = 0; wreck.Repair(); IsoCamera.Kick(0.03f);
                 wreck = NearestWreck(p, Tune.RepairAura);
             }
+            var pile = JackpotPile.Nearest(p, Slots.PileReach);
             var forge = NearestOf<Forge>(p, 1.8f, f => f.Catalysts > 0);
             var chargeDrill = NearestOf<Drill>(p, 2.4f, d => d.charges > 0);
             var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.items.Count > 0 && b.stalled > 0.8f);
@@ -233,6 +234,7 @@ namespace GrandEngine
             NearChest = chest;
             bool takeOut = atEngine && eng.output.Count > 0 && !Full && !eng.Running;
             if (wreck) Hint = "Repairing... walk past wrecks to fix them";
+            else if (pile) Hint = $"Hold E: scoop the jackpot ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";
             else if (chest) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (takeOut) Hint = $"Hold E: take the forged bars ({eng.output.Count} waiting)";
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? (Tune.Combos ? "Click cards to feed in order   (hold E feeds your ore)" : "Click a card to feed it   (hold E feeds your ore)") : (Tune.Combos ? "Click cards to feed in order" : "Click a card to feed it");
@@ -256,6 +258,11 @@ namespace GrandEngine
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
             actT += Time.deltaTime;
 
+            if (pile)
+            {
+                if (actT >= Tune.PickupInterval * 0.3f) { actT = 0; Add(pile.TakeOne()); Sfx.Klink(1f + 0.02f * pile.ore.Count, false); }
+                return;
+            }
             if (chest)
             {
                 if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; for (int k = 0; k < 4; k++) { int j = carry.FindLastIndex(x => chest.Accepts(x)); if (j < 0) break; chest.Take(carry[j], chest.origin); RemoveAt(j); } }
@@ -298,7 +305,10 @@ namespace GrandEngine
                 if (mineProgress >= 1f)
                 {
                     mineProgress = 0;
-                    Add(dep.type); IsoCamera.Kick(0.08f); Sfx.Pick();
+                    // v8: a pick is a spin too (no drill: doubles and a rare jackpot at your feet)
+                    int got = Slots.SpinHand(transform.position, dep.type, dep.Rich);
+                    for (int g = 0; g < got; g++) Add(dep.type);
+                    IsoCamera.Kick(got > 1 ? 0.14f : 0.08f); Sfx.Pick();
                     Telemetry.HandMined++;
                     // v6.4: a rare find. Aurite veins hide them more often.
                     if (Random.value < (dep.type == OreType.Aurite ? Tune.ChargeAuriteOdds : Tune.ChargeHandOdds))

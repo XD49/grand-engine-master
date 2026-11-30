@@ -102,7 +102,7 @@ namespace GrandEngine
             var c = new int[Ore.All.Length]; foreach (var t in En.carry) c[(int)t]++;
             var sb = new StringBuilder(); for (int i = 0; i < c.Length; i++) if (c[i] > 0) sb.Append($"{(OreType)i}={c[i]} ");
             int chestN = 0; foreach (var ch in Chest.All) chestN += ch.items.Count;
-            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); engine lv {EngineTree.Level}; embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}");
+            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); engine lv {EngineTree.Level}; jackpots {Slots.Jackpots}; hot {(Slots.Hot ? Slots.HotMult.ToString("0.0") : "-")}; embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}");
         }
 
         void Finish()
@@ -111,7 +111,8 @@ namespace GrandEngine
             Finished = true;
             StopAllCoroutines(); In.FakeClear(); Time.timeScale = 1f;
             var sh = Shift.I;
-            Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}");
+            Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}, integrity {GameState.Integrity:0}");
+            Note($"SLOTS: spins {Slots.Spins}, doubles {Slots.Doubles}, jackpots {Slots.Jackpots}, grand {Slots.Grands} ({Slots.JackpotOre} ore), pot now {Slots.Pot:0}, pile trips {pileTrips}");
             try
             {
                 var dir = System.IO.Path.Combine(System.IO.Directory.GetParent(Application.dataPath).FullName, "PlaytestLogs");
@@ -131,6 +132,8 @@ namespace GrandEngine
                 Want();
                 // 1. burn when the engine is ready
                 if (E.State == EngineState.Idle && ReadyToBurn()) { yield return Burn(); continue; }
+                // 1b. v8: scoop jackpot piles (they are worth a trip)
+                if (JackpotPile.All.Count > 0) { yield return ScoopPile(); continue; }
                 // 2. take bars out of the tray if nothing does it for us
                 if (E.TrayFull && outChest && outChest.items.Count > 0) { yield return TakeAll(outChest); continue; } // v7.3: a full tray stops smelting
                 if (E.State == EngineState.Idle && (E.output.Count >= 10 && !outputLine || E.TrayFull)) { yield return TakeBars(); continue; }
@@ -427,6 +430,21 @@ namespace GrandEngine
                 if (ok && E.HandFeed(t)) { En.RemoveAt(j); put++; }
             }
             if (put > 0) Telemetry.Log("window_put", "item", "bot", "n", put, "into", "Engine");
+        }
+
+        // ---------------- jackpots ----------------
+        public int pileTrips;
+        IEnumerator ScoopPile()
+        {
+            JackpotPile best = null; float bd = float.MaxValue;
+            foreach (var q in JackpotPile.All) { if (!q) continue; float d = (q.transform.position - P).sqrMagnitude; if (d < bd) { bd = d; best = q; } }
+            if (best == null) { JackpotPile.All.RemoveAll(q => !q); yield break; }
+            Status = "scooping a jackpot"; pileTrips++;
+            yield return WalkTo(best.transform.position, 1.0f);
+            In.FakePress(K.Interact);
+            float t = 0; while (best && t < 8f) { t += Time.deltaTime; yield return null; }
+            In.FakeRelease(K.Interact);
+            if (best) { Note("could not scoop a pile; it stays"); JackpotPile.All.Remove(best); }
         }
 
         // ---------------- the burn ----------------

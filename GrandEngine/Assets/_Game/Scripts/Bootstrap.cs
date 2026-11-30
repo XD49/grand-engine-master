@@ -60,11 +60,11 @@ namespace GrandEngine
             (int x, int z, OreType t, float rate)[] starter = {
                 (-3, wall - 5, OreType.Coal, 0.6f), (-12, wall - 6, OreType.Iron, 0.6f), (8, wall - 5, OreType.Copper, 0.5f),
                 (15, wall - 11, OreType.Iron, 0.6f), (-18, wall - 12, OreType.Copper, 0.5f), (3, wall - 12, OreType.Coal, 0.6f), (-7, wall - 15, OreType.Aurite, 0.3f) };
-            foreach (var v in starter) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 2, v.t, v.rate, world);
+            foreach (var v in starter) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 2, v.t, v.rate, world, 0);
             (int x, int z, OreType t)[] big = { (-15, wall - 21, OreType.Iron), (10, wall - 20, OreType.Copper), (-2, wall - 22, OreType.Coal), (18, wall - 21, OreType.Aurite) };
-            foreach (var v in big) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 3, v.t, Random.Range(0.9f, 1.3f), world);
+            foreach (var v in big) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 3, v.t, Random.Range(0.9f, 1.3f), world, 1);
             (int x, int z, OreType t)[] far = { (-10, wall - 30, OreType.Iron), (6, wall - 31, OreType.Copper), (16, wall - 34, OreType.Coal), (-19, wall - 35, OreType.Aurite) };
-            foreach (var v in far) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 3, v.t, Random.Range(1.3f, 1.7f), world);
+            foreach (var v in far) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 3, v.t, Random.Range(1.3f, 1.7f), world, 2);
 
             // Ancient craters at the map's edge: the old civilisation's stakes, written on the land
             for (int i = 0; i < 3; i++)
@@ -96,7 +96,7 @@ namespace GrandEngine
             new GameObject("HUD").AddComponent<Hud>();
         }
 
-        static void PlaceAt(int x, int z, int size, OreType type, float rate, Transform parent)
+        static void PlaceAt(int x, int z, int size, OreType type, float rate, Transform parent, int ring)
         {
             for (int tries = 0; tries < 8; tries++)
             {
@@ -104,7 +104,7 @@ namespace GrandEngine
                 bool free = true;
                 for (int i = -1; i <= size; i++) for (int j = -1; j <= size; j++) if (!Grid.Free(o + new Vector2Int(i, j))) free = false;
                 if (!free) continue;
-                Deposit.Make(o, size, type, rate, parent);
+                Deposit.Make(o, size, type, rate, parent).ring = ring; // v8: ring 0 starter, 1 big, 2 far (richer jackpot piles)
                 return;
             }
         }

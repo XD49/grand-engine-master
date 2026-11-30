@@ -189,7 +189,9 @@ namespace GrandEngine
             var items = new List<OreType>(d.buffer);
             var pick = ItemRow(items, s, x, ref y, w, "The buffer is empty.", "take");
             if (pick != null && reach) { int n = 0; while (d.buffer.Count > 0 && n < lastCount) { en.Add(d.buffer.Dequeue()); n++; } Telemetry.Log("drill_take", "n", n); }
-            GUI.Label(new Rect(x, y, w, 40 * s), "The drill stops when its buffer is full. Put an inserter on it to move ore out.", small);
+            GUI.Label(new Rect(x, y, w, 40 * s), "The drill stops when its buffer is full. Put an inserter on it to move ore out.", small); y += 40 * s;
+            // v8: the drill is a slot machine; its odds are always shown
+            GUI.Label(new Rect(x, y, w, 46 * s), $"Every ore is a spin.   Double: {Slots.OneIn(Slots.DoubleOdds)}   JACKPOT ({Slots.PileLo(d.deposit ? d.deposit.Rich : 1f)}-{Slots.PileHi(d.deposit ? d.deposit.Rich : 1f)} ore{(d.deposit ? d.deposit.RingName : "")}): {Slots.OneIn(Slots.JackpotNow)}   GRAND POT ({Slots.Pot:0} ore now): {Slots.OneIn(Slots.GrandNow)}   (odds per spin, every drill rolls its own)" + (Slots.Hot ? $"   HOT FLOOR x{Slots.HotMult:0.0} for {Slots.HotLeft:0}s" : "   (a good ship makes the floor hot)"), new GUIStyle(small) { wordWrap = true });
         }
 
         void InserterWindow(Inserter ins, float s, float x, ref float y, float w)

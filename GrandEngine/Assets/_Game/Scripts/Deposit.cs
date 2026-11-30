@@ -13,6 +13,11 @@ namespace GrandEngine
         public OreType type;
         public float rate = 1f; // drill speed multiplier from the vein itself
         public Drill drill;
+        // v8: which ring the vein sits in (0 starter, 1 big, 2 far: powered only at later stages). Richer rings spill bigger jackpot piles.
+        public int ring;
+        public const float RichPerRing = 0.4f;
+        public float Rich => Mathf.Pow(1f + RichPerRing, ring);
+        public string RingName => ring == 0 ? "" : ring == 1 ? ", rich vein" : ", deep vein";
 
         public Vector3 Centre => new Vector3(origin.x + (size - 1) * 0.5f, 0, origin.y + (size - 1) * 0.5f);
         public bool Big => size >= 3;
@@ -384,6 +389,9 @@ namespace GrandEngine
         int rr;
         Transform head;
         public int charges; GameObject orb;
+        // v8: each drill clinks in its own note (a pentatonic scale, so the floor sounds musical)
+        static readonly float[] Scale = { 1f, 1.125f, 1.25f, 1.5f, 1.667f, 2f, 2.25f, 2.5f };
+        public float Note => Scale[Mathf.Abs(origin.x * 7 + origin.y * 13) % Scale.Length];
 
         // v6.4: now and then a drill turns up a charge. It waits on top of the drill until you take it (E).
         void FoundCharge()
@@ -420,7 +428,7 @@ namespace GrandEngine
             {
                 head.Rotate(0, 360f * dt * Mult, 0);
                 t += dt;
-                if (t >= Interval) { t = 0; buffer.Enqueue(deposit.type); if (Random.value < Tune.ChargeDrillOdds) FoundCharge(); }
+                if (t >= Interval) { t = 0; int n = Slots.Spin(this); for (int i = 0; i < n; i++) buffer.Enqueue(deposit.type); if (Random.value < Tune.ChargeDrillOdds) FoundCharge(); } // v8: every output is a spin
             }
             // v6.6: ore stays in the drill's buffer. Take it by hand or put an inserter on it.
         }

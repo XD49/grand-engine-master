@@ -8,7 +8,7 @@ namespace GrandEngine
     {
         public static float Volume = 0.5f;
         static AudioSource[] pool; static int next;
-        static AudioClip perfect, clean, shortS, over, bar, ignite, ship, boom, milestone, stage, research, place, craft, pick;
+        static AudioClip klink, jackpot, perfect, clean, shortS, over, bar, ignite, ship, boom, milestone, stage, research, place, craft, pick;
         static float barT; static int barRun;
 
         static void Init()
@@ -30,6 +30,8 @@ namespace GrandEngine
             research = Make(0.6f, (t, k) => Bell(t, 880f, 6f) * 0.4f + Bell(t - 0.12f, 1318.5f, 5f) * 0.4f);
             place = Make(0.14f, (t, k) => Sin(t, 150f) * Env(t, 30f) * 0.7f + Noise() * Env(t, 80f) * 0.3f);
             craft = Make(0.08f, (t, k) => Bell(t, 1200f, 50f) * 0.3f);
+            klink = Make(0.16f, (t, k) => Bell(t, 1318.5f, 22f) * 0.5f + Bell(t, 2637f, 35f) * 0.15f);
+            jackpot = Make(2.2f, (t, k) => { float a = 0; for (int i = 0; i < 14; i++) { float st = i * 0.11f; a += Bell(t - st, 1046.5f * Mathf.Pow(1.0595f, (i * 5) % 17), 9f) * 0.22f; } return a + Bell(t, 523.3f, 1.5f) * 0.3f + Noise() * Env(t, 3f) * 0.08f; });
             pick = Make(0.07f, (t, k) => Noise() * Env(t, 70f) * 0.5f + Sin(t, 700f) * Env(t, 60f) * 0.2f);
         }
 
@@ -74,6 +76,16 @@ namespace GrandEngine
         public static void Research() { Init(); Play(research, 0.7f); }
         public static void Place() { Init(); Play(place, 0.6f, Random.Range(0.95f, 1.05f)); }
         public static void Craft() { Init(); Play(craft, 0.5f, Random.Range(0.97f, 1.03f)); }
+        // v8 slots: a drill's klink (its own note), brighter on a double; the jackpot's coin shower
+        static float klinkT; static int klinkN;
+        public static void Klink(float note, bool dbl)
+        {
+            if (Time.unscaledTime - klinkT > 0.1f) { klinkT = Time.unscaledTime; klinkN = 0; }
+            if (++klinkN > 3 && !dbl) return; // never more than a few at once
+            Init(); Play(klink, dbl ? 0.5f : 0.22f, note * (dbl ? 1.5f : 1f));
+            if (dbl) Play(klink, 0.35f, note * 2f);
+        }
+        public static void Jackpot(bool grand) { Init(); Play(jackpot, 1f); Play(stage, 0.5f); if (grand) { Play(jackpot, 0.9f, 1.26f); Play(milestone, 0.8f); Play(boom, 0.4f); } }
         public static void Pick() { Init(); Play(pick, 0.5f, Random.Range(0.9f, 1.1f)); }
     }
 }

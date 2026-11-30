@@ -87,7 +87,7 @@ namespace GrandEngine
         public const float MoveSpeed = 4.5f;
         public const float MineTime = 1.4f;
         public const float HandFeedInterval = 0.18f;
-        public const float PickupInterval = 0.12f;
+        public const float PickupInterval = 0.04f; // v8: holding E picks up fast (was 0.12)
         public const float Reach = 14f;
 
         // Factory
@@ -124,7 +124,7 @@ namespace GrandEngine
             Credits = 0; Runs = Meltdowns = Redlines = 0;
             for (int i = 0; i < Level.Length; i++) Level[i] = 0;
             for (int i = 0; i < Stock.Length; i++) { Stock[i] = 0; Bought[i] = 0; }
-            Catalysts = 0; Embers = 0; Integrity = Tune.IntegrityMax; Streak = 0; EngineTree.Reset(); LastShipTime = -999f;
+            Catalysts = 0; Embers = 0; Integrity = Tune.IntegrityMax; Streak = 0; EngineTree.Reset(); Slots.Reset(); LastShipTime = -999f;
             BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0; ForgeYield = 0.3f; QueueCap = 2; SmeltSpeed = 1f; BarsMade = 0; Smelted[0] = Smelted[1] = Smelted[2] = 0; Combo.ResetCodex();
             delivered.Clear(); deliveredSum = 0; BestPerMinute = 0;
         }

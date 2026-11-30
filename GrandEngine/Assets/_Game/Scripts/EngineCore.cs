@@ -481,6 +481,7 @@ namespace GrandEngine
             if (forged > 0) { HotLevel = hotNext; queue.Add(batch); warm = false; dryT = 0; Telemetry.Log("batch_add", "bars", forged, "value", bv, "speed", batch.speed, "fire", tier, "hot", hotNext, "queue", queue.Count, "seconds", batch.Left); }
             report.forged = forged; report.fireTier = tier; report.bestPerfect = BestPerfect; report.hot = forged > 0 ? hotNext : 0; report.batchValue = bv; report.batchSecs = forged > 0 ? batch.Left : 0; report.oreIn = ForgeIn;
             Power.OnShip(Multiplier);
+            Slots.OnShip(Multiplier, tier); // v8: a good ship makes the floor hot
             float mended = Mathf.Min(mendIn, EngineTree.IntegrityCap - GameState.Integrity);
             GameState.Integrity += mended; report.mended = mended;
             GameState.Runs++;
