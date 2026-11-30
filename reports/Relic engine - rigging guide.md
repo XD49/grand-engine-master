@@ -98,17 +98,27 @@ Name the near-half parts so code knows which to hide: anything under `Block_S` n
 
 ## 5. Export to Unity
 
-- Export each engine as its own FBX, or all four in one; both work.
-- Use **File → Export → FBX** with these settings:
-  - Selected objects.
+Tested on 2026-12-01 with your south arm: it imports at the right size, and `RelicRig` drives it.
+
+- **Export settings** (File → Export → FBX):
+  - Selected objects only; Object Types: Empty and Mesh. Turn any curves (pipes) into meshes first, with Object → Convert → Mesh.
   - Apply Scalings: **FBX All**.
   - Forward: **-Z Forward**. Up: **Y Up**.
-  - Apply Transform: **on**.
-  - Leave "Add Leaf Bones" off; no armature is used.
-- **Before export, apply scale on every part (Ctrl+A → Scale)**, but **not location**: the origins are the pivots, so they must stay where you set them.
-- Empties export as empty GameObjects, which is what the pins and flames need.
-- Leave the materials as they are: I'll rebuild them in Unity with the 128 px textures and point filtering.
-- Put the files in `GrandEngine/Assets/_Game/Art/Relic/`. On import, if anything comes in 100× too big or rotated 90°, the export settings above weren't used.
+  - Apply Transform: **off**. This is the default, and it's what was tested.
+  - Leave "Add Leaf Bones" and "Bake Animation" off.
+- **Parent everything to one empty** named after the arm, like `RelicArm_S`, sitting at the world origin. Then the arm lands in Unity exactly where you modelled it on the 31 m square.
+- **Unity turns a Blender model 180° around the vertical axis.** The code turns it back when it places the arm, so model each side where it really is (south at Blender -Y) and don't rotate anything to compensate.
+- **Export with the crank at rest:** rotation 0, pistons sitting on their rods, flames at full size (scale 1).
+  - The code measures the rod length, throw and bore lines from this pose, so `rod_length` is only used by the Blender preview.
+  - If you ran `rig_preview.py`, set the crank's rotation back to 0 before exporting. Better still, reopen the file.
+- **Apply scale on every part (Ctrl+A → Scale), but not location.** The origins are the pivots, so they must stay where you set them.
+- Empties come in as empty GameObjects, which is what the pins and flames need.
+- Materials are replaced in code for now (placeholder steel and glowing flames). The 128 px textures come later.
+- Put the files in `GrandEngine/Assets/_Game/Resources/Relic/`, named `RelicArm_<side>.fbx`.
+- **To watch it run:** open `Assets/_Game/RelicPreview.unity` and press Play.
+  - Hold **Space** to rev.
+  - **0–4** sets the fire tier.
+  - **Q/E** orbits the camera, **W/S** zooms.
 
 ## 6. Checklist before you hand it over
 
@@ -118,7 +128,7 @@ Name the near-half parts so code knows which to hide: anything under `Block_S` n
 - [ ] Each crank's origin is on its axis and its local Y is the axis, with rotation applied.
 - [ ] Each piston's origin is at the wrist pin, directly above the crank axis.
 - [ ] Each rod's origin is at the big end, with local +Z along the rod.
-- [ ] `rod_length` is set on each crank.
+- [ ] The crank is at rotation 0 when you export (the code measures the rod length from the model).
 - [ ] Each flame empty is at its stack lip with +Z pointing out.
 - [ ] `rig_preview.py` runs on your model and nothing stretches or flies off.
 - [ ] There's a `Cut_<side>` mesh for each engine, with `cut_hatch` on the cut faces.
