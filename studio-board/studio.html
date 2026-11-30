@@ -238,7 +238,7 @@ const GAME={
   strike:{dShort:4,dClean:8,dPerfect:14,dOver:8,rShort:3.5,rClean:5,rPerfect:6.5,rOver:5,delay:2,overDelay:3.5,missLo:4,missHi:7,cap:3,powerPer:0.08,powerCap:1.8},
   raids:{firstLo:300,firstHi:420,gapCalm:240,gapHot:120,jitter:0.35,sizeBase:2,sizePerAtt:10},
   sound:{preset:"thumper",style:"A",start:"crank",curveMode:"natural",points:null,punch:1,topEnd:1,weight:1,revSpeed:1,gearSlow:0.25,gearDrop:0.62,gears:5,
-    pipe:1,muffle:1500,rough:0.15,misfire:0.03,crankCatch:0.6,crankPush:0.18,size:0.5}
+    pipe:1,muffle:1500,rough:0.15,misfire:0.03,crankCatch:0.6,crankPush:0.18,size:0.5,blast:0.6}
 };
 const SPEC={
   engine:[["revTime","Rev time (s to full)",0.5,2.5,0.05],["winCenterLo","Green zone: earliest spot",0.3,0.97,0.01],["winCenterHi","Green zone: latest spot",0.3,0.97,0.01],
@@ -253,7 +253,7 @@ const SPEC={
   sound:[["punch","Punch (pull off idle)",0.5,1.6,0.05],["topEnd","Top end (pull near redline)",0.5,1.6,0.05],["weight","Weight (slower to react)",0.4,2.5,0.05],
     ["revSpeed","Rev speed overall",0.4,2,0.05],["gearSlow","Higher gears rev slower",0,0.7,0.05],["gearDrop","Revs kept after a shift",0.4,0.85,0.01],["gears","Gears",3,8,1],
     ["pipe","Exhaust pipe length ×",0.4,2.2,0.05],["muffle","Muffler (lower = deeper)",300,4000,50],["rough","Roughness",0,0.6,0.01],["misfire","Misfires",0,0.2,0.005],
-    ["crankCatch","Crank speed to catch (share of idle)",0.2,1,0.05],["crankPush","Crank push per tap",0.05,0.5,0.01],["size","Engine size (m): 0.5 car, 30 building",0.5,30,0.5]]
+    ["crankCatch","Crank speed to catch (share of idle)",0.2,1,0.05],["crankPush","Crank push per tap",0.05,0.5,0.01],["size","Engine size (m): 0.5 car, 30 building",0.5,30,0.5],["blast","Big bangs: crack and debris (highs)",0,1,0.05]]
 };
 
 // ================= keys (game actions from In.cs) =================
@@ -725,7 +725,7 @@ function resetSound(){ Object.assign(EN,{state:"off",x:0,thr:0,gas:false,gear:1,
 
 // ----- sound: our own light engine synth (idea from engine-sim: exhaust pulses through a pipe, then filtered) -----
 let AC=null, MASTER=null;
-const SY={th:0,e1:[0,0],e2:[0,0],buf:null,bi:0,lp1:0,lp2:0,prev:0,dc:0,dcp:0,nlp:0,rpm:0,thr:0,wp:0,ck:0,cn:0,cp:0,bp:0,bn:0,bA:0,bB:0,bo:0,brn:0,brl:0,rv:null,ri:0,dcK:0.995};
+const SY={th:0,e1:[0,0],e2:[0,0],buf:null,bi:0,lp1:0,lp2:0,prev:0,dc:0,dcp:0,nlp:0,rpm:0,thr:0,wp:0,ck:0,cn:0,cp:0,bp:0,bn:0,bA:0,bB:0,bo:0,brn:0,brl:0,rv:null,ri:0,dcK:0.995,xA:0,xE:0,xS:0,xC:0,r1:0,r2:0,hp:0,hpp:0};
 function ensureAudio(){ if(!SND.on) return; try{
   if(!AC){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return; AC=new A(); MASTER=AC.createGain(); MASTER.gain.value=SND.vol; MASTER.connect(AC.destination);
     SY.buf=[new Float32Array(16384),new Float32Array(16384)]; const sp=AC.createScriptProcessor(1024,0,1); sp.onaudioprocess=e=>synthBlock(e.outputBuffer.getChannelData(0),AC.sampleRate); sp.connect(MASTER); AC._sp=sp; }
@@ -741,12 +741,14 @@ function synthBlock(out,sr){
   if(BM&&!SY.rv) SY.rv=[new Float32Array(8192),new Float32Array(8192),new Float32Array(8192)];
   const RD=[Math.round(0.029*sr),Math.round(0.043*sr),Math.round(0.061*sr)], rfb=0.6*BM;
   SY.dcK+=((0.995+0.0045*BM)-SY.dcK)*0.2;
+  // explosion: a full-band crack, a roar whose brightness sweeps down, debris crackle, plus the thump above
+  const BL=s.blast??0.6, xT=(0.05+0.35*BM)*sr, xDa=Math.exp(-1/(0.014*sr)), xDe=Math.exp(-1/xT), xDs=Math.exp(-1/(xT*0.45)), xDc=Math.exp(-1/(xT*0.7)), hpA=Math.exp(-2*Math.PI*900/sr);
   const a=1-Math.exp(-2*Math.PI*s.muffle*(P.muf||1)/sr), ckD=Math.exp(-1/(0.018*sr)), whine=cr&&s.start==="hold"&&EN.holding, buf=SY.buf;
   for(let i=0;i<n;i++){
     const u=i/n, rpm=r0+(rpmT-r0)*u, thr=t0+(thrT-t0)*u, dth=rpm/60*360/sr;
     if(dth>0){ for(let c=0;c<N;c++){ const rel=((SY.th-P.fire[c])%720+720)%720; if(rel+dth>=720){
         let amp; if(run){ const miss=Math.random()<s.misfire||(EN.lim>0&&Math.random()<0.6); amp=miss?0.06:thr*(1+s.rough*(Math.random()*2-1)); } else amp=c===0?0.22:0.12;
-        const b=P.bank[c]; SY.e1[b]+=amp; SY.e2[b]+=amp; if(P.clank) SY.ck+=P.clank*amp*(0.6+0.4*Math.random()); if(P.boom){ const e=amp*(0.85+0.3*Math.random()); SY.bA+=e; SY.bB+=e; } } }
+        const b=P.bank[c]; SY.e1[b]+=amp; SY.e2[b]+=amp; if(P.clank) SY.ck+=P.clank*amp*(0.6+0.4*Math.random()); if(P.boom){ const e=amp*(0.85+0.3*Math.random()); SY.bA+=e; SY.bB+=e; SY.xA+=e; SY.xE+=e; SY.xS=1; SY.xC+=e; } } }
       SY.th=(SY.th+dth)%720; }
     let mix=0;
     for(let b=0;b<2;b++){ SY.e1[b]*=d1; SY.e2[b]*=d2; const p=SY.e2[b]-SY.e1[b]; const B=buf[b]; const y=p-0.55*B[(SY.bi-(b?D1:D0))&16383]; B[SY.bi]=y; mix+=y; }
@@ -756,7 +758,12 @@ function synthBlock(out,sr){
     let sig=dv*28*(1-0.75*BM)+SY.lp2*0.35;
     if(BM){ SY.bA*=bDa; SY.bB*=bDb; const env=SY.bB-SY.bA*0.9, hot=SY.bA;
       SY.bo+=2*Math.PI*bF*(1+1.6*Math.min(1,hot))/sr; SY.brn+=rnA*((Math.random()*2-1)-SY.brn); SY.brl+=rnA*(SY.brn-SY.brl);
-      const boom=BM*Math.max(0,env)*(0.9*Math.sin(SY.bo)+2.2*SY.brl);
+      SY.xA*=xDa; SY.xE*=xDe; SY.xS*=xDs; SY.xC*=xDc;
+      const wn=Math.random()*2-1, fc=120+7000*SY.xS*SY.xS, g=1-Math.exp(-2*Math.PI*fc/sr); SY.r1+=g*(wn-SY.r1); SY.r2+=g*(SY.r1-SY.r2);
+      const hi=wn-SY.hpp*hpA; SY.hpp=wn; // highs of the crack
+      const crackle=Math.random()<SY.xC*260/sr?(Math.random()*2-1)*Math.min(1,SY.xC)*1.4:0;
+      const blastSig=BL*(SY.xA*1.8*hi+crackle+SY.xE*2.6*SY.r2)+SY.xE*0.8*SY.r2;
+      const boom=BM*(Math.max(0,env)*(0.8*Math.sin(SY.bo)+0.9*SY.brl)+blastSig);
       const R=SY.rv; let wet=0; for(let j=0;j<3;j++){ const v=R[j][(SY.ri-RD[j])&8191]; R[j][SY.ri]=boom+sig*0.3*BM+v*rfb; wet+=v; } SY.ri=(SY.ri+1)&8191;
       sig+=boom+wet*0.25*BM; }
     SY.nlp+=0.15*((Math.random()*2-1)-SY.nlp); if(rpm>0) sig+=SY.nlp*0.05*thr*(0.3+rpm/8000);
