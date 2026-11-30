@@ -650,7 +650,7 @@ function rebuildCurve(){ TQ=curvePts(); const L=live.engine, c=(L.winCenterLo+L.
 
 const EN={state:"off",x:0,thr:0,gas:false,gear:1,center:0.76,crank:0,dying:false,hold:0,holding:false,steps:0,combo:0,best:0,idleT:0,lim:0,bog:0,relX:0,relT:-9,
   lastChuff:-9,angle:0,vang:0,lastFireV:[],shake:0,puffs:[],trace:[],marks:[],time:0,lightN:0};
-const SND={on:true,vol:0.5,cues:true,ticks:true,shake:true,kit:"files"}; // kit: "files" (the director's recorded gear shifts and bonus + our bangs), "mech" (all synthesised iron), "classic" (the first chimes)
+const SND={on:true,vol:0.5,cues:true,ticks:true,shake:true,kit:"files"}; // kit: "files" (the director's recorded gear shifts, good, bonus and fail sounds + our bangs), "mech" (all synthesised iron), "classic" (the first chimes)
 function rpmNow(){ const P=preset(); if(EN.state==="crank") return EN.crank*P.idle; if(EN.state!=="run") return 0; return P.idle+EN.x*(P.red-P.idle); }
 function rollWin(){ const L=live.engine; EN.center=L.winCenterLo+Math.random()*Math.max(0,L.winCenterHi-L.winCenterLo); EN.lightN=0; }
 function lightsState(){ const L=live.engine,h=L.winHalf,c=EN.center,x=EN.x; if(EN.state!=="run") return {n:0,m:""};
@@ -839,7 +839,7 @@ function clunk(g,at,f){ if(!AC||!SND.on) return; const t=AC.currentTime+(at||0),
   v.gain.setValueAtTime(0.0001,t); v.gain.exponentialRampToValueAtTime(g,t+0.003); v.gain.exponentialRampToValueAtTime(0.0001,t+0.25); o.connect(v); v.connect(MIX?MIX.cue:MASTER); o.start(t); o.stop(t+0.3);
   noiseBurst(0.05,g*0.9,1100,at,120); }
 // recorded sounds (published next to the page in sfx/); loaded once audio starts, synth stands in until they arrive
-const SFX_FILES={gear:["sfx/gear-1.wav","sfx/gear-2.wav","sfx/gear-3.wav"],bonus:["sfx/bonus.wav"]}, SFX={};
+const SFX_FILES={gear:["sfx/gear-1.wav","sfx/gear-2.wav","sfx/gear-3.wav"],bonus:["sfx/bonus.wav"],good:["sfx/good.wav"],fail:["sfx/fail.wav"]}, SFX={};
 function loadSfx(){ if(!AC||SFX._loading) return; SFX._loading=true;
   Object.entries(SFX_FILES).forEach(([k,list])=>{ SFX[k]=[]; list.forEach(u=>fetch(u).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(a=>AC.decodeAudioData(a)).then(b=>SFX[k].push(b)).catch(e=>dbgIn("sound file "+u+" failed: "+(e.message||e)))); }); }
 function playSfx(k,g,at,rate){ const L=SFX[k]; if(!AC||!SND.on||!L||!L.length) return false; const b=L[Math.floor(Math.random()*L.length)], t=AC.currentTime+(at||0);
@@ -853,8 +853,8 @@ function cue(r){ if(!SND.cues) return; duck(r===2?1.4:0.45);
     // every shift: the gear going in (a recorded shift, slightly varied)
     if(!playSfx("gear",0.55,0,0.96+Math.random()*0.08)) clunk(0.3,0,90);
     if(r===2){ bang(0.5,0.05); if(!playSfx("bonus",0.6,0.08)) metal(440,1,0.1,0.1); }
-    else if(r===1) bang(0.42,0.05);
-    else thud(0.42,0.04);
+    else if(r===1){ bang(0.42,0.05); if(!playSfx("good",0.6,0.08)) metal(523,0.5,0.08,0.08); }
+    else if(!playSfx("fail",0.6,0.05)) thud(0.42,0.04);
     return; }
   if(SND.kit!=="classic"){
     if(r===2){ // perfect: the gear drops in hard, a ratchet runs up, a steel plate rings, steam lets go
