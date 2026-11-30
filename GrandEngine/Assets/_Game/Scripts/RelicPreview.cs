@@ -6,12 +6,15 @@ namespace GrandEngine
 {
     // A test bench for the director's relic arm, separate from the game. Open the RelicPreview scene and press Play.
     // Hold SPACE to rev, 0-4 sets the fire tier, Q/E orbits the camera, W/S zooms.
+    // With AllSides the south model is copied to all four sides of the 31 m square.
     public class RelicPreview : MonoBehaviour
     {
-        RelicRig rig;
+        RelicRig rig;                                       // the south arm; the others copy its rev and tier
+        readonly System.Collections.Generic.List<RelicRig> rigs = new System.Collections.Generic.List<RelicRig>();
+        public static bool AllSides = true;                 // the south model copied to all four sides
         Camera cam;
         Vector3 focus;
-        float yaw = 35f, dist = 26f;
+        float yaw = 35f, dist = 26f, pitch = 28f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -32,15 +35,23 @@ namespace GrandEngine
             if (prefab == null) { Debug.LogError("RelicPreview: Resources/Relic/RelicArm_S not found"); return null; }
             // Blender FBX lands turned 180 deg about up in Unity (Blender -Y south shows up at +Z); turn it back.
             // Keep the FBX root's own axis-conversion rotation and add the turn on top of it.
-            var arm = Instantiate(prefab, Vector3.zero, Quaternion.Euler(0f, 180f, 0f) * prefab.transform.rotation);
-            arm.name = "RelicArm_S";
-            rig = arm.AddComponent<RelicRig>();
-            rig.UseEngine = false;
-            rig.Init();
-
-            var b = new Bounds(arm.transform.position, Vector3.zero);
-            foreach (var r in arm.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
-            focus = b.center;
+            // Sides S, W, N, E: each copy is the south arm turned a further 90 deg about the centre.
+            string[] names = { "S", "W", "N", "E" };
+            var b = new Bounds(Vector3.zero, Vector3.zero);
+            for (int i = 0; i < (AllSides ? 4 : 1); i++)
+            {
+                var arm = Instantiate(prefab, Vector3.up * (0.004f * i), Quaternion.Euler(0f, 180f + 90f * i, 0f) * prefab.transform.rotation);
+                arm.name = "RelicArm_" + names[i];    // the small lift keeps overlapping decks from flickering
+                var r = arm.AddComponent<RelicRig>();
+                r.UseEngine = false;
+                r.Init();
+                if (i > 0) r.Step(0.9f * i);           // start each arm a quarter turn apart so they don't fire in lockstep
+                rigs.Add(r);
+                foreach (var rr in arm.GetComponentsInChildren<Renderer>()) b.Encapsulate(rr.bounds);
+            }
+            rig = rigs[0];
+            focus = AllSides ? new Vector3(0f, 4f, 0f) : b.center;
+            if (AllSides) dist = 40f;
             cam = Camera.main != null ? Camera.main : new GameObject("Camera").AddComponent<Camera>();
             cam.tag = "MainCamera";
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.1f, 0.11f, 0.13f);
@@ -48,11 +59,12 @@ namespace GrandEngine
             return rig;
         }
 
-        public void Place(float yawDeg = float.NaN, float d = float.NaN)
+        public void Place(float yawDeg = float.NaN, float d = float.NaN, float pitchDeg = float.NaN)
         {
+            if (!float.IsNaN(pitchDeg)) pitch = pitchDeg;
             if (!float.IsNaN(yawDeg)) yaw = yawDeg;
             if (!float.IsNaN(d)) dist = d;
-            var dir = Quaternion.Euler(28f, yaw, 0f) * Vector3.back;
+            var dir = Quaternion.Euler(pitch, yaw, 0f) * Vector3.back;
             cam.transform.position = focus + dir * dist;
             cam.transform.LookAt(focus);
         }
@@ -68,10 +80,11 @@ namespace GrandEngine
             if (k.digit2Key.wasPressedThisFrame) rig.Tier = 2;
             if (k.digit3Key.wasPressedThisFrame) rig.Tier = 3;
             if (k.digit4Key.wasPressedThisFrame) rig.Tier = 4;
+            foreach (var r in rigs) { r.Rev = rig.Rev; r.Tier = rig.Tier; }
             if (k.qKey.isPressed) yaw += 60f * Time.deltaTime;
             if (k.eKey.isPressed) yaw -= 60f * Time.deltaTime;
             if (k.wKey.isPressed) dist = Mathf.Max(6f, dist - 12f * Time.deltaTime);
-            if (k.sKey.isPressed) dist = Mathf.Min(80f, dist + 12f * Time.deltaTime);
+            if (k.sKey.isPressed) dist = Mathf.Min(120f, dist + 20f * Time.deltaTime);
             Place();
         }
 

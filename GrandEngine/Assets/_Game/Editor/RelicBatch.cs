@@ -38,6 +38,7 @@ namespace GrandEngine.EditorTools
                 Debug.Log($"RELIC {n}: " + (t == null ? "MISSING" : $"pos {t.position} size {(r != null ? r.bounds.size.ToString() : "-")}"));
             }
             var cam = Camera.main;
+            var rigs = Object.FindObjectsByType<RelicRig>(FindObjectsSortMode.None);
             var rt = new RenderTexture(960, 600, 24);
             cam.targetTexture = rt;
             string dir = Path.GetFullPath("../ArtSource/_RelicReference/unity_check");
@@ -45,8 +46,11 @@ namespace GrandEngine.EditorTools
             rig.Rev = 0.6f;
             for (int f = 0; f < 4; f++)
             {
-                if (f == 2) bench.Place(150f, 22f);
-                for (int s = 0; s < 9; s++) rig.Step(1f / 60f);
+                if (f == 0) bench.Place(35f, 40f, 30f);
+                if (f == 1) bench.Place(160f, 34f, 24f);
+                if (f == 2) bench.Place(0f, 58f, 89f);
+                if (f == 3) bench.Place(-20f, 20f, 12f);
+                for (int s = 0; s < 9; s++) foreach (var r in rigs) { r.Rev = 0.6f; r.Step(1f / 60f); }
                 var p1 = Find(rig, "Piston_1").position.y; var p2 = Find(rig, "Piston_2").position.y;
                 Debug.Log($"RELIC frame {f}: angle {rig.Angle:0} piston1 y {p1:0.000} piston2 y {p2:0.000} flame1 {Find(rig, "Flame_1").localScale.y:0.00}");
                 cam.Render();
