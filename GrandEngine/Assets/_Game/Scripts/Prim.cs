@@ -40,12 +40,15 @@ namespace GrandEngine
             return m;
         }
 
+        // Destroy that also works in edit mode (the batch checks build scenes without Play).
+        public static void Kill(Object o) { if (Application.isPlaying) Object.Destroy(o); else Object.DestroyImmediate(o); }
+
         // Box with its pivot at the bottom centre (art spec convention).
         public static GameObject Box(string name, Transform parent, Vector3 size, Vector3 localPos, Color c, bool collider = true)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
-            if (!collider) Object.Destroy(go.GetComponent<Collider>());
+            if (!collider) Kill(go.GetComponent<Collider>());
             go.transform.SetParent(parent, false);
             go.transform.localScale = size;
             go.transform.localPosition = localPos + Vector3.up * size.y * 0.5f;
@@ -57,7 +60,7 @@ namespace GrandEngine
         {
             var go = GameObject.CreatePrimitive(t);
             go.name = name;
-            if (!collider) Object.Destroy(go.GetComponent<Collider>());
+            if (!collider) Kill(go.GetComponent<Collider>());
             go.transform.SetParent(parent, false);
             go.transform.localScale = scale;
             go.transform.localPosition = localPos;

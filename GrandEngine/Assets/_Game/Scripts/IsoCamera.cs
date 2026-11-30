@@ -59,6 +59,25 @@ namespace GrandEngine
             transform.rotation = Quaternion.Slerp(isoRot, frot, fk);
         }
 
+        float relicK;
+        const float RelicGlide = 1.1f;   // seconds to glide in or out
+        public float RelicBlend => relicK;
+
+        // Glides from the iso view to the director's camera (perspective), like the fight swoop.
+        void RelicGlideView(Quaternion isoRot, Vector3 jitter)
+        {
+            if (relicK <= 0f || Fight.Blend > 0f || RelicView.ActiveSide < 0) return;
+            float s = Mathf.SmoothStep(0f, 1f, relicK);
+            float ortho = cam.orthographicSize;
+            cam.orthographic = false;
+            cam.fieldOfView = Mathf.Lerp(60f, RelicView.VFov(cam.aspect), s);
+            float dIso = ortho / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            var isoPos = focus - isoRot * Vector3.forward * dIso;
+            int side = RelicView.ActiveSide;
+            transform.position = Vector3.Lerp(isoPos, RelicView.Pos(side), s) + transform.rotation * jitter * 0.12f;
+            transform.rotation = Quaternion.Slerp(isoRot, RelicView.Rot(side), s);
+        }
+
         void LateUpdate()
         {
             if (In.Down(K.RotLeft)) yawTarget -= 90f;
@@ -68,7 +87,13 @@ namespace GrandEngine
             if (In.Down(K.Cam)) BurnCamOn = !BurnCamOn;
             var e = EngineCore.I; var en = Engineer.I;
             bool burnView = BurnCamOn && !Fight.On && e && en && e.Running && e.InReach(en.transform.position);
-            burnK = Mathf.MoveTowards(burnK, burnView ? 1f : 0f, Time.deltaTime / 0.6f);
+            // Relic: the burn view is the director's Blender camera at the side you stand at, with that arm cut open.
+            bool relic = RelicView.Has;
+            if (relic && burnView && relicK <= 0f) RelicView.ActiveSide = RelicView.SideAt(en.transform.position);
+            relicK = Mathf.MoveTowards(relicK, relic && burnView ? 1f : 0f, Time.deltaTime / RelicGlide);
+            if (relic) RelicView.Xray(RelicView.Sides, relicK > 0.35f ? RelicView.ActiveSide : -1);
+            if (relic && relicK <= 0f && !burnView) RelicView.ActiveSide = -1;
+            burnK = Mathf.MoveTowards(burnK, burnView && !relic ? 1f : 0f, Time.deltaTime / 0.6f);
             float k = Mathf.SmoothStep(0, 1, burnK);
             var tp = target ? target.position : focus; var toEng = new Vector3(-tp.x, 0, -tp.z); var want = target ? Vector3.Lerp(tp, tp + (toEng.sqrMagnitude > 0.01f ? toEng.normalized * 2.5f : Vector3.zero) + Vector3.up * 2.2f, k) : focus; // v7.1: swoop toward the wall you stand at
             focus = Vector3.Lerp(focus, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
@@ -79,6 +104,7 @@ namespace GrandEngine
             transform.position = focus - rot * Vector3.forward * 60f + rot * jitter;
             cam.orthographicSize = Mathf.Lerp(size, 6.8f, k) + shake * 0.15f;
             FightView(rot, jitter);
+            RelicGlideView(rot, jitter);
             kick = Mathf.MoveTowards(kick, 0, 2.5f * Time.deltaTime);
             rumble = 0f;
         }

@@ -66,6 +66,12 @@ namespace GrandEngine
             return true;
         }
 
+        public Transform Part(string n) => Find(n);
+        // Turns the crank on by a set angle (used to start the four arms out of step).
+        public void Phase(float deg) { if (!Init()) return; Angle += deg; Step(0f); }
+        public bool Turning = true;   // false: the crank winds down and stops (engine not running)
+        float speed;
+
         Transform Find(string n)
         {
             foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name == n) return t;
@@ -74,7 +80,7 @@ namespace GrandEngine
 
         void Update()
         {
-            if (UseEngine && EngineCore.I != null) { Rev = EngineCore.I.Rev; Tier = EngineCore.I.FireTier; }
+            if (UseEngine && EngineCore.I != null) { Rev = EngineCore.I.Rev; Tier = EngineCore.I.FireTier; Turning = EngineCore.I.Running; }
             Step(Time.deltaTime);
         }
 
@@ -82,7 +88,9 @@ namespace GrandEngine
         {
             if (!Init()) return;
             float before = Angle;
-            Angle += Mathf.Lerp(IdleDegPerSec, TopDegPerSec, Rev * Rev) * dt;
+            float want = Turning ? Mathf.Lerp(IdleDegPerSec, TopDegPerSec, Rev * Rev) : 0f;
+            speed = UseEngine ? Mathf.MoveTowards(speed, want, (Turning ? 2000f : 150f) * dt) : want; // the bench follows the key directly
+            Angle += speed * dt;
             crank.rotation = Quaternion.AngleAxis(Angle, axis) * crankRest;
             for (int i = 0; i < 4; i++)
             {
@@ -98,7 +106,7 @@ namespace GrandEngine
                 }
                 if (flames[i] == null) continue;
                 // Fire when this cylinder's firing point passes during the step.
-                if (Mathf.Floor((Angle - FirePhase[i]) / 720f) > Mathf.Floor((before - FirePhase[i]) / 720f)) pulse[i] = 1f;
+                if (speed > 1f && Mathf.Floor((Angle - FirePhase[i]) / 720f) > Mathf.Floor((before - FirePhase[i]) / 720f)) pulse[i] = 1f;
                 pulse[i] = Mathf.Max(0f, pulse[i] - dt * 5f);
                 float size = pulse[i] * (0.35f + 0.65f * Rev) * (1f + 0.25f * Tier);
                 flames[i].localScale = flameRest[i] * Mathf.Max(0.001f, size);

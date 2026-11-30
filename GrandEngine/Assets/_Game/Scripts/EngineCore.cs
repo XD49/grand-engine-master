@@ -209,6 +209,7 @@ namespace GrandEngine
             e.kind = BKind.Belt; // not buildable; never wrecked
             e.origin = new Vector2Int(-R, -R);
             e.size = new Vector2Int(2 * R + 1, 2 * R + 1);
+            if (RelicOn && MakeRelic(e, root)) return Finish(e, root);
             var steel = new Color(0.36f, 0.38f, 0.42f);
             float W = 2 * R + 1, P = R - 1.6f;
             Prim.Box("Plinth", root.transform, new Vector3(W, 1.6f, W), Vector3.zero, new Color(0.26f, 0.27f, 0.3f));
@@ -248,10 +249,62 @@ namespace GrandEngine
             e.coreLight.type = LightType.Point;
             e.coreLight.range = 40f;
             e.coreLight.intensity = 0f;
+            e.fireAt = new Vector3(0, 9.6f, -R + 4f);
+            return Finish(e, root);
+        }
+
+        // The relic in place of the graybox block (reports/Plan - relic swap-in.md). The rules and the
+        // 31 x 31 footprint stay as they were; the old block's tells move to the beam pit and the side edges.
+        public static bool RelicOn = true;
+        public RelicSide[] Relic;
+        Vector3 coreSize = CoreSize, fireAt;
+        static bool MakeRelic(EngineCore e, GameObject root)
+        {
+            e.Relic = RelicBuild.Make(root.transform, true);
+            if (e.Relic == null) return false;
+            float W = 2 * R + 1;
+            // one invisible block keeps walkers and raiders off the platform, like the old plinth
+            var col = root.AddComponent<BoxCollider>();
+            col.size = new Vector3(W, 3f, W); col.center = new Vector3(0f, 1.5f, 0f);
+            // side open/closed: a thin strip along each edge in front of the pipe mouths
+            for (int i = 0; i < 4; i++)
+            {
+                var d = Grid.Dirs[i];
+                var dir = new Vector3(d.x, 0, d.y);
+                var rim = Prim.Box("Intake_" + i, root.transform, new Vector3(W - 1f, 0.05f, 0.3f), dir * (Half - 0.22f), SideColor(i), false);
+                rim.transform.localRotation = Quaternion.LookRotation(dir);
+                e.rims[i] = rim.GetComponent<Renderer>();
+            }
+            // heat glow: the floor of the beam pit between the four flywheels
+            e.coreSize = new Vector3(5.6f, 0.03f, 5.6f);
+            var pit = Prim.Shape(PrimitiveType.Cylinder, "Core", root.transform, e.coreSize, new Vector3(0f, 0.04f, 0f), Color.black);
+            e.core = pit.transform;
+            e.coreMat = Prim.Emissive(new Color(0.25f, 0.13f, 0.08f));
+            pit.GetComponent<Renderer>().sharedMaterial = e.coreMat;
+            // catalyst sockets: a ring round the pit
+            for (int i = 0; i < Tune.Sockets; i++)
+            {
+                float a = (i + 0.5f) / Tune.Sockets * Mathf.PI * 2f;
+                var s = Prim.Shape(PrimitiveType.Sphere, "Socket", root.transform, Vector3.one * 0.6f, new Vector3(Mathf.Sin(a) * 2.2f, 0.35f, Mathf.Cos(a) * 2.2f), new Color(0.15f, 0.12f, 0.18f));
+                e.socketVis.Add(s.GetComponent<Renderer>());
+            }
+            var lg = new GameObject("CoreLight");
+            lg.transform.SetParent(root.transform, false);
+            lg.transform.localPosition = new Vector3(0f, 4f, 0f);
+            e.coreLight = lg.AddComponent<Light>();
+            e.coreLight.type = LightType.Point;
+            e.coreLight.range = 30f;
+            e.coreLight.intensity = 0f;
+            e.fireAt = new Vector3(0f, 1.5f, 0f);
+            return true;
+        }
+
+        static EngineCore Finish(EngineCore e, GameObject root)
+        {
             if (DraftOne.On) root.AddComponent<EngineVoice>().engine = e; // Engine Draft 1 voice
             else root.AddComponent<EngineHum>().engine = e;
             e.fire = EngineFire.Make(root.transform);
-            e.fire.transform.localPosition = new Vector3(0, 9.6f, -R + 4f);
+            e.fire.transform.localPosition = e.fireAt;
             e.Combos.OnCombo = (d, m, bonus, disc) => { e.fire.Burst(8 + 4 * e.Combos.Tier, e.Combos.Tier >= 3 ? new Color(0.4f, 0.7f, 1f) : new Color(1f, 0.7f, 0.2f)); IsoCamera.Kick(0.06f + 0.03f * e.Combos.Tier); e.report?.Note(e.Heat); };
             e.Combos.OnBreak = () => e.fire.Smoke();
             e.Combos.Gentle = (h, a) => e.GentleAdd(h, a, Tune.RedComboStep);
@@ -663,7 +716,7 @@ namespace GrandEngine
             coreLight.intensity = (Running ? 1.5f + 25f * Mathf.Pow(r, 3f) : 0.3f) * flicker;
             coreLight.color = hot;
             if (Running) IsoCamera.Rumble(Mathf.Pow(Mathf.Max(0, r - 0.45f), 2f) * 1.1f);
-            core.localScale = CoreSize * (1f + (Running ? 0.03f * r * Mathf.Sin(Time.time * (10f + 40f * r)) : 0f) + 0.04f * StepPop);
+            core.localScale = coreSize * (1f + (Running ? 0.03f * r * Mathf.Sin(Time.time * (10f + 40f * r)) : 0f) + 0.04f * StepPop);
         }
     }
 
