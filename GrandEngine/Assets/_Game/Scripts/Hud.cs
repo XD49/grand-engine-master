@@ -209,7 +209,7 @@ namespace GrandEngine
                 var r = Panel(new Rect(W / 2 - 420 * s, H / 2 - 140 * s, 840 * s, 260 * s));
                 Fill(r, new Color(0.03f, 0.12f, 0.06f, 0.8f));
                 GUI.Label(new Rect(r.x, r.y + 14 * s, r.width, 50 * s), $"THE ENGINE WAKES  -  STAGE {sh.index + 2}", big);
-                GUI.Label(new Rect(r.x, r.y + 66 * s, r.width, 30 * s), $"Next stage wants {(long)(Tune.FirstQuota * Mathf.Pow(Tune.QuotaGrowth, sh.index + 1)):N0} shipped. Pick a gift from the relic:", center);
+                GUI.Label(new Rect(r.x, r.y + 66 * s, r.width, 30 * s), $"Next stage wants {(long)(Tune.FirstQuota * Pacing.Quota * Mathf.Pow(Tune.QuotaGrowth, sh.index + 1)):N0} shipped. Pick a gift from the relic:", center);
                 for (int i = 0; i < sh.picks.Count; i++)
                     if (GUI.Button(new Rect(r.x + 30 * s + i * 265 * s, r.y + 120 * s, 250 * s, 100 * s), sh.picks[i].name)) { sh.Pick(i); break; }
             }

@@ -16,6 +16,8 @@ namespace GrandEngine
             public string[] req;
             public int col, row;
             public System.Action apply;
+            // from techs.csv (null/0 = the old per-column defaults)
+            public OreType[] parts; public int embers; public float time;
         }
 
         public static readonly HashSet<string> Done = new HashSet<string>();
@@ -37,7 +39,7 @@ namespace GrandEngine
             new[] { OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.AuriteCut, OreType.AuriteCut, OreType.AuriteCut, OreType.AuriteCut },
             new[] { OreType.Lens, OreType.Lens, OreType.Lens, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit },
         };
-        public static OreType[] PartsCost(Node n) => ColParts[n.col];
+        public static OreType[] PartsCost(Node n) => n.parts ?? ColParts[n.col];
         public static string CostText(Node n, bool have)
         {
             var en = Engineer.I; var sb = new StringBuilder(); var seen = new List<OreType>(); var c = PartsCost(n);
@@ -59,8 +61,8 @@ namespace GrandEngine
             return true;
         }
         public static bool AnyAffordable() { foreach (var n in Nodes) if (Available(n) && Affordable(n)) return true; return false; }
-        public static int EmberCost(Node n) => ColEmbers[n.col];
-        public static float ResearchTime(Node n) => ColTime[n.col];
+        public static int EmberCost(Node n) => n.parts != null ? n.embers : ColEmbers[n.col];
+        public static float ResearchTime(Node n) => (n.time > 0 ? n.time : ColTime[n.col]) * Pacing.ResearchTime;
         public static Node Active; public static float ActiveT;
         public static float ActiveProgress => Active == null ? 0 : ActiveT / ResearchTime(Active);
         public static bool Affordable(Node n) => HasParts(n) && GameState.Embers >= EmberCost(n);
@@ -73,7 +75,11 @@ namespace GrandEngine
 
         static void U(BKind k) => Unlocked[(int)k] = true;
 
-        public static readonly Node[] Nodes =
+        // The effects live here; names, places, costs and times come from Resources/Data/techs.csv (see Pacing).
+        static Node[] nodes;
+        public static Node[] Nodes => nodes ?? (nodes = Pacing.LoadTechs(Builtin));
+        public static void ReloadNodes() => nodes = null;
+        static readonly Node[] Builtin =
         {
             // v6.6 column 0: you start with only your hands. These are the first things to research.
             new Node { id = "belts", name = "Better belts", desc = "Belts run at full speed (crude belts crawl at half).", cost = 40, req = new string[0], col = 0, row = 0, apply = () => BeltMult = Mathf.Max(BeltMult, 1f) },

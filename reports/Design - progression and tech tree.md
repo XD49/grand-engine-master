@@ -81,11 +81,19 @@ Hours are a first-time target. A skilled player should take about 3–4 hours, a
 - **The big world** (slice 3) gives travel time and richer far veins, which is part of where the hours come from.
 - **Slices 4–8** (drones, trains, call-downs, roll-crafting, turrets) slot into tiers 2–4 above.
 
-## Not decided yet (for you)
-1. Quickgold as a fluid (new mechanic) or a solid ore?
-2. Chips as the research currency (casino theme), or another name?
-3. The Dark Tide during the Awakening: yes, or a calm finish?
-4. Your **[EQ]** and **[VEH]** designs (later).
+## Decided (2026-11-30)
+1. **Quickgold is a fluid.** Pipes, pumps and a refinery arrive at tier 3, like oil in Factorio.
+2. **Chips are "keys" in-game** (iron, copper, steel, gilt, lens, charm, sun keys). See the Keys tab of the sheet.
+3. **The Dark Tide hits during the Awakening,** as chaotic as Helldivers' extraction. See `Design - fight progression.md`.
+4. **Free play after the Awakening** will be encouraged. Plan it later.
+
+## The first-draft tree
+- **Where:** the Google Sheet "Grand Engine - pacing and tech tree", Techs tab: 67 techs over tiers 0–6.
+- **Its formulas check the hours:** with the lab counts assumed per tier, research takes 22–66% of each tier, and the whole tree takes about 5.4 lab-hours of a 11.5-hour factory run.
+- **The game reads the Live tabs** (today's 26 techs, the tiers and the knobs). The draft tree goes live tier by tier, as each slice adds the code for its techs.
+
+## Still open (for you, later)
+1. Your **[EQ]** and **[VEH]** designs.
 
 ## Order of work
 1. **Now:** finish slice 2 and test whether the main loop is fun.

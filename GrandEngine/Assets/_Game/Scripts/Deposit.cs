@@ -16,7 +16,7 @@ namespace GrandEngine
         // v8: which ring the vein sits in (0 starter, 1 big, 2 far: powered only at later stages). Richer rings surge bigger.
         public int ring;
         public const float RichPerRing = 0.4f;
-        public float Rich => Mathf.Pow(1f + RichPerRing, ring);
+        public float Rich => Mathf.Pow(1f + RichPerRing, ring) * Pacing.Richness;
         public string RingName => ring == 0 ? "" : ring == 1 ? ", rich vein" : ", deep vein";
 
         public Vector3 Centre => new Vector3(origin.x + (size - 1) * 0.5f, 0, origin.y + (size - 1) * 0.5f);

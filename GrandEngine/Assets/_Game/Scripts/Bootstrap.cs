@@ -102,6 +102,7 @@ namespace GrandEngine
             var eng = Engineer.Make(new Vector3(0, 0, -19f));
             Tech.Reset(); Quick.Reset(); Craft.Queue.Clear(); Craft.T = 0;
             Telemetry.Begin();
+            Pacing.Begin(); // tiers and the pace clock (Resources/Data/tiers.csv)
             // v6.6: hand first. No starting buildings: mine, hand-craft, research.
             Shift.Make();
             Power.Reset(); Power.Make();

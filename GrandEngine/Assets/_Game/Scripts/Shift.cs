@@ -80,7 +80,7 @@ namespace GrandEngine
         {
             index = i;
             timeLeft = 0;
-            quota = (long)(Tune.FirstQuota * Mathf.Pow(Tune.QuotaGrowth, i));
+            quota = (long)(Tune.FirstQuota * Pacing.Quota * Mathf.Pow(Tune.QuotaGrowth, i));
             shipped = 0;
             Omens.Clear();
             Telemetry.Log("stage_start", "index", i + 1, "quota", quota);
@@ -115,6 +115,7 @@ namespace GrandEngine
 
         void Update()
         {
+            Pacing.Tick(Time.deltaTime);
             if (over)
             {
                 if (In.Down(K.Confirm)) Restart();

@@ -1,0 +1,6 @@
+knob,value,what it does
+research_cost,1,"Multiplies every tech's part cost (rounded, at least 1 of each part)"
+research_time,1,Multiplies every tech's research time
+quota,1,Multiplies the ore each stage wants shipped
+threat,1,Multiplies raid and breach size
+richness,1,Multiplies vein richness (bigger surges)

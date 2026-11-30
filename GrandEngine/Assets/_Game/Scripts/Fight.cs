@@ -42,7 +42,7 @@ namespace GrandEngine
         public static bool BreachLive => BreachSide >= 0 && BreachT >= 0;
         public static bool CanBreach => Charges > 0 && !Breaching && BreachCool <= 0;
         public static float RaidIn => NextRaid - T;
-        public static int RaidSizeNow => Mathf.RoundToInt(2f + 10f * Attention / 100f);
+        public static int RaidSizeNow => Mathf.Max(1, Mathf.RoundToInt((2f + 10f * Attention / 100f) * Pacing.Threat));
         public static string SideName(int s) => s == 0 ? "north" : s == 1 ? "east" : s == 2 ? "south" : "west";
         public static int SideOfPos(Vector3 p) => Mathf.Abs(p.x) > Mathf.Abs(p.z) ? (p.x > 0 ? 1 : 3) : (p.z > 0 ? 0 : 2);
         public static Vector3 Out(int s) => new Vector3(Grid.Dirs[s].x, 0, Grid.Dirs[s].y);
