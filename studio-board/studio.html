@@ -146,6 +146,44 @@ details.sec>div{padding:0 14px 14px}
 .seg button{all:unset;padding:5px 10px;font-size:13px;cursor:pointer;background:var(--panel)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tt-bar input[type=text]{width:200px}
+.board-wrap{position:relative;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--sunk);height:calc(100vh - 250px);min-height:440px}
+.board{position:absolute;left:0;top:0;transform-origin:0 0}
+.tcol{position:absolute;top:0;border-right:1px dashed var(--line)}
+.tcol h4{margin:0;padding:8px 12px;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tcard{position:absolute;width:250px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--b,var(--line));border-radius:6px;padding:6px 8px 7px;font-size:12.5px;line-height:1.35;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:opacity .15s}
+.tcard .th{display:flex;justify-content:space-between;gap:6px;cursor:grab;font-weight:600;font-size:13px;touch-action:none}
+.tcard .th small{font-weight:400;color:var(--muted);font-size:11px;white-space:nowrap}
+.tcard .kr{margin-top:3px;color:var(--muted);font-size:11.5px}
+.tcard .ds{margin-top:2px;color:var(--fg);opacity:.85}
+.tcard.sel{outline:3px solid var(--accent);outline-offset:1px}
+.tcard.dim{opacity:.25}
+.tcard.ph{border-style:dashed}
+.tcard.start{border-left-color:var(--fg);background:var(--bg)}
+.tcard .wb{display:inline-block;min-width:16px;height:16px;border-radius:8px;background:var(--bad);color:#fff;font-size:11px;text-align:center;line-height:16px;margin-left:4px}
+.kd{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.35);margin-right:2px;vertical-align:-1px}
+.ichips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.ichip{all:unset;cursor:pointer;font-size:11.5px;padding:2px 6px;border-radius:4px;border:1px solid var(--line);background:var(--bg);display:inline-flex;gap:4px;align-items:center}
+.ichip:focus-visible{outline:2px solid var(--accent)}
+.ichip i{width:8px;height:8px;border-radius:2px;background:var(--k);border:1px solid rgba(0,0,0,.25)}
+.ichip.up{background:var(--info-soft);border-color:var(--info)} .ichip.down{background:var(--ok-soft);border-color:var(--ok)} .ichip.me{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ichip.wi{border-color:var(--bad)}
+.dr{font-size:10px;color:var(--warn);font-weight:700;margin-left:4px;text-transform:uppercase}
+#ttSvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+#ttSvg path{fill:none;stroke:var(--muted);stroke-width:1.3;opacity:.45}
+#ttSvg path.hi{stroke:var(--accent);stroke-width:2.4;opacity:.95}
+#ttSvg path.rc{stroke:var(--ok);stroke-width:2.2;opacity:.9;stroke-dasharray:5 4}
+.form label{display:block;margin:8px 0;font-size:13px}
+.form input[type=text],.form input[type=number],.form select,.form textarea{display:block;width:100%;box-sizing:border-box;margin-top:3px;font:inherit;font-size:13.5px;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.form textarea{min-height:58px;resize:vertical}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kt{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border:1px solid var(--line);border-radius:5px;font-size:12px;margin:2px 2px 0 0;opacity:.5}
+.kt[aria-pressed="true"]{opacity:1;border-color:var(--fg);font-weight:600}
+.rrow{display:grid;grid-template-columns:1fr 64px 28px;gap:6px;margin:4px 0}
+.rrow select,.rrow input{margin:0!important}
+.wlist{margin:6px 0 0;padding-left:18px;font-size:13px} .wlist li{margin:4px 0} .wlist button{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline;font-size:13px;margin-right:8px}
 select{font:inherit;font-size:13.5px;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
 @media (max-width:900px){
   .app{grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr;height:auto}
@@ -276,7 +314,7 @@ const PAGES=[
   {id:"strike",name:"Strike call",group:"Mechanics",toy:true},
   {id:"raids",name:"Raids",group:"Mechanics",toy:true},
   {id:"sound",name:"Sound & motion",group:"Mechanics",toy:true},
-  {id:"tech",name:"Tech tree",group:"Coming",soon:"phase 2"},
+  {id:"tech",name:"Tech tree",group:"Planning",planner:true},
   {id:"belts",name:"Belts & inserters",group:"Coming",soon:"phase 3"}
 ];
 let page="engine", tab="tune";
@@ -297,8 +335,9 @@ function go(id){
   page=id; document.querySelectorAll("#rail button").forEach(b=>b.setAttribute("aria-current",b.dataset.page===id?"page":"false"));
   try{history.replaceState(null,"","#"+id);}catch(e){}
   const p=PAGES.find(x=>x.id===id);
-  document.querySelectorAll("#tabs button").forEach(b=>{ const t=b.dataset.tab; b.hidden=(!p.toy&&(t==="tune"||t==="versions")); });
-  if(!p.toy&&(tab==="tune"||tab==="versions")) tab="notes";
+  document.querySelectorAll("#tabs button").forEach(b=>{ const t=b.dataset.tab; b.hidden=(!p.toy&&!p.planner&&(t==="tune"||t==="versions"));
+    if(t==="tune") b.textContent=p.planner?"Edit":"Tune"; if(t==="versions") b.textContent=p.planner?"Copies":"Versions"; });
+  if(!p.toy&&!p.planner&&(tab==="tune"||tab==="versions")) tab="notes";
   renderStage(); renderTab();
 }
 window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if(h&&h!==page) go(h); });
@@ -874,7 +913,7 @@ STAGE.overview={
    <tr><td>4 The logistics leap</td><td class="n">5.5–7.5</td><td>north breach</td><td>lens</td><td>engine cores, trains, logistic drones</td></tr>
    <tr><td>5 Throughput</td><td class="n">7.5–9.5</td><td>all 4</td><td>charm + sun</td><td>charms, top belts, the 4 throats</td></tr>
    <tr><td>6 The Awakening</td><td class="n">9.5–11.5</td><td>all 4</td><td>all</td><td>the Vigil and the Awakening burn</td></tr></table>
-   <p class="note">Numbers live in the <a href="https://claude.ai/artifact/RwYSrh5TxDeqDNR5WWP6iy" target="_blank" rel="noopener">tech tree sheet</a> until the Tech tree planner (phase 2) replaces it.</p></div></details>
+   <p class="note">Numbers live in the <a href="https://claude.ai/artifact/RwYSrh5TxDeqDNR5WWP6iy" target="_blank" rel="noopener">tech tree sheet</a> and in the Tech tree planner page.</p></div></details>
   <details class="sec"><summary>Fight progression</summary><div>
    <table><tr><th>Zone</th><th>Enemies</th><th>Shards</th><th>Tier</th></tr><tr><td>Home</td><td>Gleaners</td><td>common</td><td class="n">0–1</td></tr><tr><td>Outskirts</td><td>+ Brutes, first dens</td><td>common</td><td class="n">1–2</td></tr>
    <tr><td>Wilds</td><td>+ armoured Gleaners</td><td>rare</td><td class="n">3–4</td></tr><tr><td>Deep</td><td>+ flyers, Brute packs</td><td>deep</td><td class="n">4–5</td></tr><tr><td>The Dark</td><td>+ den champions</td><td>deep, most</td><td class="n">5–6</td></tr></table>
@@ -890,18 +929,467 @@ STAGE.overview={
     b.addEventListener("click",()=>{ D("questions").answers=Object.assign({},D("questions").answers||{},{[q.id]:o}); queueWrite("questions"); r.querySelectorAll(".btn").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }); r.appendChild(b); });
    box.appendChild(d); } }
 };
-STAGE.tech={ html:()=>`<div class="page-h"><h2>Tech tree planner</h2><span class="ver">phase 2 · next</span></div>
-  <div class="soon"><p><b>Coming next.</b> A canvas of tech cards you drag around, with the items each tech unlocks shown as item cards beside it, and recipe links so you can see which item feeds the next one. Research is paid in keys.</p>
-  <p class="note">We'll talk through the design before I build it. Write ideas in Notes on the right; they're saved for me.</p></div>` };
 STAGE.belts={ html:()=>`<div class="page-h"><h2>Belts and inserters</h2><span class="ver">phase 3</span></div>
   <div class="soon"><p><b>Coming after the tech tree.</b> A grid sandbox: belts, splitters, inserters, a miner, a smelter and the engine, with items per minute and jams. Hand first: you feed by hand before you unlock the machines.</p>
   <p>Spin switches to try: <b>A. Heartbeat belts</b> (belts pulse with the engine) · <b>B. Engine-fed inserters</b> (perfect shifts speed them up) · <b>C. Pressure lines</b> (jams build pressure; Vent clears them in a burst).</p>
   <p class="note">Write rough ideas in Notes on the right.</p></div>` };
 
+// ================= TECH TREE PLANNER (phase 2) =================
+const KEYC=[["white","Iron key","#f3f1ea"],["red","Copper key","#d65745"],["green","Steel key","#46a35a"],["blue","Gilt key","#3b78d8"],["black","Lens key","#2a2a2a"],["purple","Charm key","#8d5bd1"],["gold","Sun key","#e2b33c"]];
+const KCOL=Object.fromEntries(KEYC.map(k=>[k[0],k[2]])), KNAME=Object.fromEntries(KEYC.map(k=>[k[0],k[1]])), KORDER=KEYC.map(k=>k[0]);
+const KLET={w:"white",r:"red",g:"green",b:"blue",k:"black",p:"purple",y:"gold"};
+const TT_TIERS=[["Hands",0,0.5,1],["Automation",0.5,1.75,4],["Steel and the east",1.75,3.5,8],["The new resource",3.5,5.5,12],["The logistics leap",5.5,7.5,20],["Throughput",7.5,9.5,30],["The Awakening",9.5,11.5,40]];
+const TT_THREAT=[["Brute",2,"turret1"],["Armoured Gleaner",3,"turret2"],["Flyer",4,"riskdial"],["Den champion",5,"vigilwards"],["Dark Tide",6,"awakening"]];
+const KIND={raw:["Raw","#9a8f80"],fluid:["Fluid","#c9a227"],part:["Part","#7fa3a8"],machine:["Machine","#777f8a"],ammo:["Ammo","#b5654f"],fitting:["Fitting (goes in a machine)","#a07cc5"],key:["Key",""]};
+const JUMP=6; // warn when a tier costs more than this many times the tier before
+const TT_SEED_TECHS=`belts|Better belts|0|Logistics||10|5|w|Belts run at full speed (crude belts crawl at half)
+inserters|Better inserters|0|Logistics||10|5|w|Inserters swing at full speed
+drills|Better drills|0|Mining||10|5|w|Drills mine at full speed
+queue1|Batch queue I|0|Engine||10|5|w|The engine queues 3 batches
+capacity1|Engine capacity I|0|Engine||15|5|w|6 more coal and 12 more ore in the engine
+labs|Labs|0|Research|inserters|15|5|w|The lab building
+mending|Field mending|0|Fight||10|5|w|The Diver heals sooner after a hit
+pullcord|Pull cord|0|Starter||10|5|w|NEW. Pull the cord: far fewer turns of the handle to start the engine
+automation|Automation|1|Factory|drills|20|10|wr|Assembler and the gear recipe
+electronics|Electronics|1|Factory|automation|30|10|wr|Circuit recipe
+logistics|Logistics|1|Logistics|belts|30|10|wr|Splitter with ore filters
+refining1|Refining I|1|Engine|drills|40|10|wr|0.4 bars per ore
+smelt1|Fast smelting I|1|Engine|queue1|40|10|wr|The engine smelts 30% faster
+deepdrill|Deep drilling|1|Mining|drills|50|10|wr|Big drill for 3x3 veins
+labspeed1|Lab speed I|1|Research|labs|50|10|wr|Each lab adds 75% speed
+sockets2|Charge sockets II|1|Engine|capacity1|50|10|wr|4 charges in one burn
+tolerance1|Engine tolerance I|1|Engine|capacity1|50|10|wr|The red zone moves up 12 heat
+strike1|Strike reach I|1|Fight|mending|40|10|wr|The engine strike reaches 6 m further
+breach_east|East seal rite|1|Fight|automation|60|10|wr|A breach charge for the east side
+eq1|[EQ-1]|1|Equipment|mending|50|10|wr|Your design|1
+estarter|Electric starter|1|Starter|pullcord electronics|40|10|wr|NEW. Hold to start the engine, no cranking
+steel|Engine plate|2|Factory|electronics|50|15|wr|Engine plate: iron bar + coal at the forge
+steelkey|Steel keys|2|Research|steel|50|15|wr|The steel key recipe
+fastbelts|Fast belts|2|Logistics|logistics steelkey|75|15|wrg|Belts 30% faster
+fasthands|Fast hands|2|Logistics|automation steelkey|75|15|wrg|Inserters 40% faster
+rails|Rails|2|Logistics|steel steelkey|100|15|wrg|Rails and a hand cart (slice 5)
+drones1|Build drones mk1|2|Logistics|electronics steelkey|100|15|wrg|Build drones extend your reach (slice 4)
+turret1|Gun turret|2|Fight|steelkey|75|15|wrg|The first turret (slice 8)
+walls2|Reinforced walls|2|Fight|steel|50|15|wr|Walls 30 to 60 hp, and gates
+capacity2|Engine capacity II|2|Engine|capacity1 steelkey|75|15|wrg|6 more coal and 12 more ore
+refining2|Refining II|2|Engine|refining1 steelkey|100|15|wrg|0.5 bars per ore
+tolerance2|Engine tolerance II|2|Engine|tolerance1 steelkey|100|15|wrg|The red zone moves up 12 more
+veh1|[VEH-1]|2|Vehicle|steel steelkey|100|15|wrg|Your design|1
+supply|Supply drop|2|Fight|strike1 steelkey|75|15|wrg|Call down ammo and health (slice 6)
+breach_west|West seal rite|2|Fight|breach_east steelkey|120|15|wrg|A breach charge for the west side
+startermach|Starter machine|2|Starter|estarter steelkey|75|15|wrg|NEW. Turns over V8 and bigger engines, which are too heavy to crank
+autorestart|Auto-restart|2|Starter|startermach|100|15|wrg|NEW. The factory restarts a stalled engine for you
+quickgold|Quickgold wells|3|Factory|steelkey breach_west|100|20|wrg|A pump on Quickgold wells (west side)
+pipes|Pipes and pumps|3|Logistics|quickgold|100|20|wrg|Pipes, pumps and tanks
+refinery|Quickgold refinery|3|Factory|pipes|150|20|wrg|Refines Quickgold into gilt and brimstone
+giltkey|Gilt keys|3|Research|refinery|150|20|wrg|The gilt key recipe
+giltcirc|Gilt circuits|3|Factory|giltkey|200|20|wrgb|Gilt circuit recipe
+optics|Optics|3|Factory|giltcirc|200|20|wrgb|Lens recipe
+eq2|[EQ-2]|3|Equipment|eq1 giltkey|150|20|wrgb|Your design|1
+turret2|Piercing rounds|3|Fight|turret1 giltkey|150|20|wrgb|More damage for the gun and turrets
+calldown|Turret pod call-down|3|Fight|supply giltkey|150|20|wrgb|Call a turret pod onto the ground (slice 6)
+rollcraft|Roll-crafting|3|Equipment|giltkey|200|20|wrgb|Make guns from rolled parts (slice 7)
+sockets3|Charge sockets III|3|Engine|sockets2 tolerance1 giltkey|200|20|wrgb|All 6 charges in one burn
+denscan|Den scanner|3|Fight|giltkey|150|20|wrgb|Shows Gleaner dens on the map
+breach_north|North seal rite|3|Fight|breach_west giltkey|250|20|wrgb|A breach charge for the north side
+enginecore|Engine cores|4|Factory|giltcirc optics|250|30|wrgb|Engine core recipe
+lenskey|Lens keys|4|Research|enginecore|250|30|wrgb|The lens key recipe
+trains2|Full trains|4|Logistics|rails lenskey|300|30|wrgbk|Stations, signals and the engine hub (slice 5)
+logdrones|Logistic drones|4|Logistics|drones1 lenskey|300|30|wrgbk|Drones carry items between chests
+chargeforge|Charge forge|4|Engine|optics lenskey|300|30|wrgbk|The forge makes charges
+refining3|Refining III|4|Engine|refining2 lenskey|300|30|wrgbk|0.6 bars per ore
+tolerance3|Engine tolerance III|4|Engine|tolerance2 lenskey|300|30|wrgbk|The red zone moves up 12 more
+veh2|[VEH-2]|4|Vehicle|veh1 lenskey|300|30|wrgbk|Your design|1
+eq3|[EQ-3]|4|Equipment|eq2 lenskey|300|30|wrgbk|Your design|1
+riskdial|Turret risk dial|4|Fight|turret2 lenskey|300|30|wrgbk|Safe, Hot and Redline turrets (slice 8)
+groundstrike|Strike from the ground|4|Fight|calldown lenskey|250|30|wrgbk|The Diver calls the engine strike
+charmkey|Charm keys|5|Research|lenskey|300|45|wrgbk|The charm key recipe
+speedcharm|Speed charms|5|Factory|charmkey|300|45|wrgbkp|Machines work faster
+prodcharm|Productivity charms|5|Factory|speedcharm|400|45|wrgbkp|Machines make extra output
+topbelts|Top belts|5|Logistics|fastbelts charmkey|300|45|wrgbkp|The fastest belts
+giantdrill|Giant drill|5|Mining|deepdrill charmkey|300|45|wrgbkp|Giant drill for 4x4 mother lodes
+sunkey|Sun keys|5|Research|lenskey|300|45|wrgbk|The sun key recipe
+vigilwards|Vigil wards|5|Fight|riskdial sunkey|400|45|wrgbky|Heavy defences for the Dark Tide
+throats|The four throats|5|Engine|prodcharm sunkey breach_north|500|45|wrgbkpy|Opens the 4 throats
+awakening|The Awakening rite|6|Engine|throats vigilwards|1000|60|wrgbkpy|Starts the Vigil and the Awakening burn
+deep_refining|Deep refining (repeats)|6|Engine|awakening|1000|60|wrgbkpy|5% more bars per level, no cap, for free play`;
+// id|name|kind|unlocked by ("" = you start with it)|made at|recipe|key colour
+const TT_SEED_ITEMS=`ore_iron|Iron ore|raw||drill|
+ore_copper|Copper ore|raw||drill|
+coal|Coal|raw||drill|
+bar_iron|Iron bar|part||engine|ore_iron*1
+bar_copper|Copper bar|part||engine|ore_copper*1
+crank|Hand crank|machine||hand|bar_iron*2
+belt|Belt|machine||hand|bar_iron*1
+inserter|Inserter|machine||hand|bar_iron*1 bar_copper*1
+drill|Drill|machine||hand|bar_iron*3
+wall|Wall|machine||hand|bar_iron*2
+key_white|Iron key|key||hand|bar_iron*1 coal*1|white
+key_red|Copper key|key||hand|gear*1 bar_copper*1|red
+pullcord|Pull cord|machine|pullcord|hand|bar_iron*2 coal*1
+lab|Lab|machine|labs|hand|bar_iron*4 bar_copper*2
+assembler|Assembler|machine|automation|hand|bar_iron*6 gear*3
+gear|Gear|part|automation|assembler|bar_iron*2
+circuit|Circuit|part|electronics|assembler|bar_copper*3 bar_iron*1
+splitter|Splitter|machine|logistics|assembler|belt*2 bar_iron*2
+big_drill|Big drill|machine|deepdrill|assembler|drill*1 bar_iron*8
+estarter|Electric starter|machine|estarter|assembler|circuit*2 gear*2 bar_copper*4
+plate|Engine plate|part|steel|engine|bar_iron*1 coal*1
+key_green|Steel key|key|steelkey|assembler|plate*1 inserter*1 belt*1|green
+rail|Rail|machine|rails|assembler|plate*1 bar_iron*1
+drone|Build drone|machine|drones1|assembler|circuit*2 plate*1
+turret|Gun turret|machine|turret1|assembler|gear*5 plate*2
+rwall|Reinforced wall|machine|walls2|assembler|wall*1 plate*1
+startermach|Starter machine|machine|startermach|assembler|estarter*1 plate*4 gear*6
+governor|Restart governor|machine|autorestart|assembler|circuit*3 plate*1
+quickgold|Quickgold|fluid|quickgold|pump|
+pipe|Pipe|machine|pipes|assembler|bar_iron*1
+gilt|Gilt|part|refinery|refinery|quickgold*10
+brimstone|Brimstone|part|refinery|refinery|quickgold*10
+key_blue|Gilt key|key|giltkey|assembler|gilt_circ*2 plate*1 brimstone*1|blue
+gilt_circ|Gilt circuit|part|giltcirc|assembler|circuit*2 gilt*1
+lens|Lens|part|optics|assembler|gilt*1 plate*1
+pierce|Piercing rounds|ammo|turret2|assembler|plate*1 brimstone*1
+core|Engine core|part|enginecore|assembler|gilt_circ*2 lens*1 plate*2
+key_black|Lens key|key|lenskey|assembler|core*1 lens*1 gilt_circ*2|black
+charge|Charge|part|chargeforge|engine|brimstone*2 lens*1
+speed_charm|Speed charm|fitting|speedcharm|assembler|gilt_circ*3 core*1
+prod_charm|Productivity charm|fitting|prodcharm|assembler|speed_charm*1 gilt_circ*3
+top_belt|Top belt|machine|topbelts|assembler|belt*1 gilt_circ*2
+giant_drill|Giant drill|machine|giantdrill|assembler|big_drill*1 core*2
+key_purple|Charm key|key|charmkey|assembler|speed_charm*1 big_drill*1 rail*2|purple
+key_gold|Sun key|key|sunkey|assembler|core*1 lens*1 top_belt*1 charge*1|gold`;
+function ttSeed(){
+  const techs=TT_SEED_TECHS.split("\n").map(l=>{ const [id,name,tier,branch,req,units,sec,k,desc,ph]=l.split("|");
+    return {id,name,tier:+tier,branch,req:req?req.split(" "):[],units:+units,sec:+sec,keys:k.split("").map(c=>KLET[c]),desc,ph:!!ph}; });
+  const items=TT_SEED_ITEMS.split("\n").map(l=>{ const [id,name,kind,by,at,rec,key]=l.split("|");
+    return Object.assign({id,name,kind,by,at,recipe:rec?rec.split(" ").map(s=>{ const [a,n]=s.split("*"); return [a,+n]; }):[]},key?{key}:{}); });
+  return {techs,items,pos:{}};
+}
+function TT(){ const d=D("tech"); if(!d.tree) d.tree=ttSeed(); return d.tree; }
+let ttSel=null, ttZoom=0.85, ttMsg="";
+const ttNewId=p=>p+Date.now().toString(36)+Math.floor(Math.random()*36).toString(36);
+
+// ---------- analysis ----------
+function ttAnalyse(T){
+  const tm={}, im={}; T.techs.forEach(t=>tm[t.id]=t); T.items.forEach(i=>im[i.id]=i);
+  const ancMemo={};
+  const anc=id=>{ if(ancMemo[id]) return ancMemo[id]; const s=new Set(); ancMemo[id]=s; const st=[...((tm[id]||{}).req||[])];
+    while(st.length){ const x=st.pop(); if(s.has(x)) continue; s.add(x); ((tm[x]||{}).req||[]).forEach(y=>st.push(y)); } return s; };
+  const users={}; T.items.forEach(i=>i.recipe.forEach(([a])=>(users[a]=users[a]||[]).push(i.id)));
+  const keyItem={}; T.items.forEach(i=>{ if(i.kind==="key"&&i.key) keyItem[i.key]=i; });
+  const W=[]; const add=(lvl,text,ref)=>W.push(Object.assign({lvl,text},ref));
+  const tn=id=>tm[id]?tm[id].name:id, inm=id=>im[id]?im[id].name:id;
+  const startOf=i=>i.by==="";
+  for(const t of T.techs){
+    for(const r of t.req){ if(!tm[r]) add("bad",`${t.name} needs "${r}", which doesn't exist.`,{tech:t.id});
+      else if(tm[r].tier>t.tier) add("warn",`${t.name} (tier ${t.tier}) needs ${tm[r].name} from a later tier (${tm[r].tier}).`,{tech:t.id}); }
+    if(anc(t.id).has(t.id)) add("bad",`${t.name} is in a loop: it ends up needing itself.`,{tech:t.id});
+    for(const c of t.keys){ const k=keyItem[c];
+      if(!k) add("bad",`${t.name} costs ${KNAME[c]}s, but no item makes them.`,{tech:t.id});
+      else if(k.by&&k.by!==t.id&&!anc(t.id).has(k.by)) add(tm[k.by]&&anc(k.by).has(t.id)?"bad":"warn",`${t.name} costs ${KNAME[c]}s, but their recipe comes from ${tn(k.by)}, which ${tm[k.by]&&anc(k.by).has(t.id)?"comes after it":"isn't on its path"}.`,{tech:t.id}); }
+  }
+  for(const i of T.items){
+    if(!startOf(i)&&!tm[i.by]){ add("bad",`${i.name} isn't unlocked by any tech.`,{item:i.id}); continue; }
+    for(const [a] of i.recipe){ const g=im[a];
+      if(!g){ add("bad",`${i.name} needs "${a}", which doesn't exist.`,{item:i.id}); continue; }
+      if(startOf(g)||g.by===i.by) continue;
+      if(!tm[g.by]) continue;
+      if(startOf(i)){ add("bad",`${i.name} is there from the start, but needs ${g.name}, which only comes with ${tn(g.by)}.`,{item:i.id}); continue; }
+      if(anc(i.by).has(g.by)) continue;
+      if(anc(g.by).has(i.by)) add("bad",`Loop: ${i.name} (${tn(i.by)}) needs ${g.name}, but ${g.name} comes later, with ${tn(g.by)}.`,{item:i.id});
+      else if(tm[g.by].tier>tm[i.by].tier) add("bad",`${i.name} (tier ${tm[i.by].tier}) needs ${g.name} from tier ${tm[g.by].tier}.`,{item:i.id});
+      else add("warn",`${i.name} needs ${g.name} (${tn(g.by)}), which isn't on the path to ${tn(i.by)}. Fine only if players always get it first.`,{item:i.id});
+    }
+    if((i.kind==="part"||i.kind==="raw"||i.kind==="fluid")&&!(users[i.id]||[]).length) add("warn",`Nothing uses ${i.name}.`,{item:i.id});
+    if(i.kind==="key"&&!T.techs.some(t=>t.keys.includes(i.key))) add("warn",`No tech costs ${i.name}s.`,{item:i.id});
+  }
+  // tiers
+  const maxT=Math.max(6,...T.techs.map(t=>t.tier));
+  const tiers=[]; for(let n=0;n<=maxT;n++){ const ts=T.techs.filter(t=>t.tier===n); const by={}; KORDER.forEach(c=>by[c]=0);
+    ts.forEach(t=>t.keys.forEach(c=>by[c]+=t.units)); const total=Object.values(by).reduce((a,b)=>a+b,0);
+    const labMin=ts.reduce((s,t)=>s+t.units*t.sec,0)/60; const info=TT_TIERS[n]; const labs=info?info[3]:0; const tierMin=info?(info[2]-info[1])*60:0;
+    tiers.push({n,count:ts.length,by,total,labMin,labs,wall:labs?labMin/labs:0,tierMin,share:tierMin&&labs?labMin/labs/tierMin:null}); }
+  tiers.forEach((t,n)=>{ const p=tiers[n-1]; t.jump=p&&p.total?t.total/p.total:null;
+    if(t.jump&&t.jump>JUMP) add("warn",`Tier ${n} costs ${t.jump.toFixed(1)}x the keys of tier ${n-1} (${t.total} vs ${p.total}).`,{tier:n});
+    if(t.share!=null&&t.count&&(t.share<0.2||t.share>0.6)) add("warn",`Tier ${n}: research takes ${Math.round(t.share*100)}% of the tier's time with ${t.labs} labs. The sheet aims for 20 to 60%.`,{tier:n}); });
+  for(const [en,et,ans] of TT_THREAT){ const a=tm[ans]; if(!a) add("warn",`${en} (tier ${et}) has no answer: ${ans} is missing.`,{});
+    else if(a.tier>et) add("bad",`${en} arrives in tier ${et}, but its answer, ${a.name}, is tier ${a.tier}.`,{tech:ans}); }
+  const wT={}, wI={}; W.forEach(w=>{ if(w.tech) wT[w.tech]=(wT[w.tech]||0)+1; if(w.item) wI[w.item]=(wI[w.item]||0)+1; });
+  return {tm,im,anc,users,keyItem,W,wT,wI,tiers};
+}
+function ttChain(A,id){ // upstream and downstream items of an item
+  const up=new Set(), down=new Set(); const st=[id];
+  while(st.length){ const x=st.pop(); ((A.im[x]||{}).recipe||[]).forEach(([a])=>{ if(!up.has(a)){ up.add(a); st.push(a); } }); }
+  const s2=[id]; while(s2.length){ const x=s2.pop(); (A.users[x]||[]).forEach(u=>{ if(!down.has(u)){ down.add(u); s2.push(u); } }); }
+  up.delete(id); down.delete(id); return {up,down};
+}
+const kdot=c=>`<span class="kd" style="background:${KCOL[c]}" title="${esc(KNAME[c])}"></span>`;
+const icol=i=>i.kind==="key"?KCOL[i.key]||"#ccc":(KIND[i.kind]||KIND.part)[1];
+
+// ---------- stage ----------
+STAGE.tech={
+ html:()=>`<div class="page-h"><h2>Tech tree planner</h2><span class="ver" id="ttVer"></span></div>
+  <div class="tt-bar"><input type="text" id="ttFind" placeholder="Find a tech or item…" list="ttAll" aria-label="Find a tech or item"><datalist id="ttAll"></datalist>
+   <button class="btn small" id="ttAddT" type="button">+ Tech</button><button class="btn small" id="ttAddI" type="button">+ Item</button>
+   <button class="btn small" id="ttZo" type="button" aria-label="Zoom out">−</button><button class="btn small" id="ttZi" type="button" aria-label="Zoom in">+</button>
+   <button class="btn small" id="ttTidy" type="button">Tidy layout</button><span class="note" id="ttWarnSum"></span></div>
+  <div class="board-wrap" id="ttWrap"><div id="ttSizer" style="position:relative"><div class="board" id="ttBoard"></div></div></div>
+  <p class="note">Drag a card by its title. Click a tech to see what it needs; click an item to light up its whole recipe chain (blue feeds it, green uses it). Esc clears. Edit on the right.</p>
+  <details class="sec" id="ttWarnSec" open><summary>Warnings</summary><div id="ttWarn"></div></details>
+  <details class="sec"><summary>Key costs per tier</summary><div id="ttTiers"></div></details>
+  <details class="sec"><summary>Back to the game</summary><div>
+   <p>This makes the files the game would read. <b>Nothing in the game changes</b> until you approve it in chat. Today the game still pays research in parts and embers; switching it to keys is a code change I'd plan with you first.</p>
+   <div class="row"><button class="btn small" id="ttExpT" type="button">Show techs.csv</button><button class="btn small" id="ttExpI" type="button">Show recipes.csv</button></div>
+   <pre class="export" id="ttExp" hidden></pre></div></details>`,
+ mount(){
+  $("#ttAddT").addEventListener("click",()=>ttAddTech());
+  $("#ttAddI").addEventListener("click",()=>ttAddItem(ttSel&&ttSel.t==="tech"?ttSel.id:""));
+  $("#ttZo").addEventListener("click",()=>{ ttZoom=Math.max(0.4,+(ttZoom-0.15).toFixed(2)); ttScale(); });
+  $("#ttZi").addEventListener("click",()=>{ ttZoom=Math.min(1.3,+(ttZoom+0.15).toFixed(2)); ttScale(); });
+  $("#ttTidy").addEventListener("click",()=>{ const b=$("#ttTidy"); if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="Click again: put every card back in its column"; return; } TT().pos={}; ttChanged(false); });
+  $("#ttFind").addEventListener("change",e=>{ const q=e.target.value.trim().toLowerCase(); if(!q) return; const T=TT();
+    const t=T.techs.find(x=>x.name.toLowerCase()===q)||T.techs.find(x=>x.name.toLowerCase().includes(q)); const i=T.items.find(x=>x.name.toLowerCase()===q)||T.items.find(x=>x.name.toLowerCase().includes(q));
+    const hit=(i&&(!t||i.name.toLowerCase()===q))?{t:"item",id:i.id}:t?{t:"tech",id:t.id}:null; if(hit){ ttSelect(hit,true); e.target.value=""; } });
+  $("#ttExpT").addEventListener("click",()=>{ const e=$("#ttExp"); e.hidden=false; e.textContent=ttCsvTechs(); });
+  $("#ttExpI").addEventListener("click",()=>{ const e=$("#ttExp"); e.hidden=false; e.textContent=ttCsvItems(); });
+  $("#ttWrap").addEventListener("click",e=>{ if(!e.target.closest(".tcard")) ttSelect(null); });
+  ttDraw();
+ }
+};
+function ttScale(){ const b=$("#ttBoard"), s=$("#ttSizer"); if(!b) return; b.style.transform=`scale(${ttZoom})`; s.style.width=(b._w*ttZoom)+"px"; s.style.height=(b._h*ttZoom)+"px"; }
+function ttDraw(){
+  const board=$("#ttBoard"); if(!board) return; const wrap=$("#ttWrap"); const sx=wrap.scrollLeft, sy=wrap.scrollTop;
+  const T=TT(), A=ttAnalyse(T); ttA=A;
+  const CW=290, maxT=A.tiers.length-1;
+  // selection sets
+  let litT=null, litI=null, chain=null;
+  if(ttSel&&ttSel.t==="tech"&&A.tm[ttSel.id]){ litT=new Set([ttSel.id,...A.anc(ttSel.id)]); }
+  if(ttSel&&ttSel.t==="item"&&A.im[ttSel.id]){ chain=ttChain(A,ttSel.id); litI=new Set([ttSel.id,...chain.up,...chain.down]); litT=new Set(); litI.forEach(i=>{ const it=A.im[i]; litT.add(it.by===""?"_start":(A.tm[it.by]?it.by:"_loose")); }); }
+  const itemsOf=id=>T.items.filter(i=>id==="_start"?i.by==="":id==="_loose"?(i.by!==""&&!A.tm[i.by]):i.by===id);
+  const chip=i=>`<button type="button" class="ichip${chain?(i.id===ttSel.id?" me":chain.up.has(i.id)?" up":chain.down.has(i.id)?" down":""):""}${A.wI[i.id]?" wi":""}" data-item="${esc(i.id)}" style="--k:${icol(i)}" title="${esc(i.name)}${i.recipe.length?": "+esc(i.recipe.map(([a,n])=>n+" "+((A.im[a]||{}).name||a)).join(" + ")):""}${i.at?" ("+esc(i.at)+")":""}"><i></i>${esc(i.name)}</button>`;
+  const cards=[];
+  const startItems=itemsOf("_start"), loose=itemsOf("_loose");
+  cards.push({id:"_start",tier:0,html:`<div class="th"><span>You start with</span></div><div class="ichips">${startItems.map(chip).join("")}</div>`,cls:"start"});
+  if(loose.length) cards.push({id:"_loose",tier:0,html:`<div class="th"><span>Not unlocked by anything</span></div><div class="ichips">${loose.map(chip).join("")}</div>`,cls:"start"});
+  const BR=["Starter","Engine","Factory","Research","Mining","Logistics","Fight","Equipment","Vehicle"];
+  const sorted=T.techs.slice().sort((a,b)=>a.tier-b.tier||((BR.indexOf(a.branch)+99)%108)-((BR.indexOf(b.branch)+99)%108));
+  for(const t of sorted){ const its=itemsOf(t.id);
+    cards.push({id:t.id,tier:t.tier,cls:(t.ph?" ph":""),b:t.keys.length?KCOL[t.keys[t.keys.length-1]]:"",
+      html:`<div class="th"><span>${esc(t.name)}${/^NEW\./.test(t.desc||"")?'<span class="dr">new</span>':""}${A.wT[t.id]?`<span class="wb" title="${A.wT[t.id]} warning(s)">${A.wT[t.id]}</span>`:""}</span><small>${esc(t.branch||"")}</small></div>
+       <div class="kr">${t.keys.map(kdot).join("")} ${t.units} × ${t.sec}s · ${t.units*t.keys.length} keys</div>
+       ${t.desc?`<div class="ds">${esc(t.desc.replace(/^NEW\.\s*/,""))}</div>`:""}${its.length?`<div class="ichips">${its.map(chip).join("")}</div>`:""}`}); }
+  let h=`<svg id="ttSvg"></svg>`;
+  for(let n=0;n<=maxT;n++){ const tr=A.tiers[n], info=TT_TIERS[n];
+    h+=`<div class="tcol" style="left:${n*CW}px;width:${CW}px"><h4>Tier ${n}${info?" · "+esc(info[0]):""}<br><span style="text-transform:none;letter-spacing:0">${info?info[1]+"–"+info[2]+" h · ":""}${tr.total} keys</span></h4></div>`; }
+  h+=cards.map(c=>`<div class="tcard ${c.cls||""}${ttSel&&ttSel.t==="tech"&&ttSel.id===c.id?" sel":""}${litT&&!litT.has(c.id)?" dim":""}" data-tech="${esc(c.id)}" style="${c.b?"--b:"+c.b+";":""}left:${0}px;top:0px">${c.html}</div>`).join("");
+  board.innerHTML=h;
+  // layout
+  const colY=Array(maxT+1).fill(58); let W=(maxT+1)*CW+40, H=600;
+  board.querySelectorAll(".tcard").forEach(el=>{ const c=cards.find(x=>x.id===el.dataset.tech); const p=T.pos[c.id];
+    let x,y; if(p){ [x,y]=p; } else { x=c.tier*CW+20; y=colY[c.tier]; colY[c.tier]+=el.offsetHeight+12; }
+    el.style.left=x+"px"; el.style.top=y+"px"; W=Math.max(W,x+300); H=Math.max(H,y+el.offsetHeight+40); });
+  board.querySelectorAll(".tcol").forEach(c=>c.style.height=H+"px");
+  board.style.width=W+"px"; board.style.height=H+"px"; board._w=W; board._h=H; ttScale();
+  ttLines(A,litT,chain);
+  wrap.scrollLeft=sx; wrap.scrollTop=sy;
+  // wire
+  board.querySelectorAll(".tcard").forEach(el=>ttDragWire(el));
+  board.querySelectorAll("[data-item]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); ttSelect({t:"item",id:b.dataset.item}); }));
+  // panels
+  const bad=A.W.filter(w=>w.lvl==="bad").length, warn=A.W.length-bad;
+  $("#ttWarnSum").innerHTML=A.W.length?`<span style="color:var(--bad)">${bad} problem${bad===1?"":"s"}</span>, ${warn} to check`:"No warnings";
+  $("#ttVer").textContent=`${T.techs.length} techs · ${T.items.length} items${D("tech").tree&&D("tech").updatedAt?"":" · from the sheet draft"}`;
+  $("#ttAll").innerHTML=T.techs.map(t=>`<option value="${esc(t.name)}">`).join("")+T.items.map(i=>`<option value="${esc(i.name)}">`).join("");
+  const wl=w=>`<li style="color:${w.lvl==="bad"?"var(--bad)":"var(--fg)"}">${w.lvl==="bad"?"<b>Problem:</b> ":""}${esc(w.text)} ${w.tech||w.item?`<button type="button" data-wt="${esc(w.tech||"")}" data-wi="${esc(w.item||"")}">show</button>`:""}</li>`;
+  $("#ttWarn").innerHTML=A.W.length?`<p class="note" style="margin-top:0">Problems break the order players unlock things in. The rest are worth a look.</p><ul class="wlist">${A.W.slice().sort((a,b)=>(a.lvl==="bad"?0:1)-(b.lvl==="bad"?0:1)).map(wl).join("")}</ul>`:`<p>No warnings.</p>`;
+  $("#ttWarn").querySelectorAll("[data-wt]").forEach(b=>b.addEventListener("click",()=>ttSelect(b.dataset.wi?{t:"item",id:b.dataset.wi}:{t:"tech",id:b.dataset.wt},true)));
+  $("#ttTiers").innerHTML=`<p class="note" style="margin-top:0">One key of each colour shown, per unit. Labs per tier and tier hours come from the sheet. Research should take 20 to 60% of a tier's time.</p>
+   <div style="overflow:auto"><table><tr><th>Tier</th><th class="n">Techs</th>${KORDER.map(c=>`<th class="n">${kdot(c)}</th>`).join("")}<th class="n">Keys</th><th class="n">× before</th><th class="n">Lab min</th><th class="n">Labs</th><th class="n">Real min</th><th class="n">Of tier</th></tr>
+   ${A.tiers.map(t=>`<tr><td>${t.n} ${TT_TIERS[t.n]?esc(TT_TIERS[t.n][0]):""}</td><td class="n">${t.count}</td>${KORDER.map(c=>`<td class="n">${t.by[c]||""}</td>`).join("")}<td class="n"><b>${t.total}</b></td>
+    <td class="n"${t.jump>JUMP?' style="color:var(--bad)"':""}>${t.jump?t.jump.toFixed(1):"—"}</td><td class="n">${Math.round(t.labMin)}</td><td class="n">${t.labs||"—"}</td><td class="n">${t.labs?Math.round(t.wall):"—"}</td>
+    <td class="n"${t.share!=null&&t.count&&(t.share<0.2||t.share>0.6)?' style="color:var(--bad)"':""}>${t.share!=null?Math.round(t.share*100)+"%":"—"}</td></tr>`).join("")}</table></div>`;
+}
+let ttA=null;
+function ttLines(A,litT,chain){
+  const svg=$("#ttSvg"), board=$("#ttBoard"); if(!svg) return; const T=TT();
+  const box=id=>{ const el=board.querySelector(`.tcard[data-tech="${CSS.escape(id)}"]`); return el?{x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight,el}:null; };
+  const curve=(x1,y1,x2,y2)=>{ const d=Math.max(40,Math.abs(x2-x1)/2); return `M${x1},${y1} C${x1+d},${y1} ${x2-d},${y2} ${x2},${y2}`; };
+  let p="";
+  for(const t of T.techs){ const b=box(t.id); if(!b) continue;
+    for(const r of t.req){ const a=box(r); if(!a) continue; const hi=ttSel&&ttSel.t==="tech"&&litT&&litT.has(t.id)&&litT.has(r);
+      p+=`<path class="${hi?"hi":""}" d="${curve(a.x+a.w,a.y+16,b.x,b.y+16)}"/>`; } }
+  if(chain){ const set=new Set([ttSel.id,...chain.up,...chain.down]);
+    const cp=id=>{ const el=board.querySelector(`[data-item="${CSS.escape(id)}"]`); if(!el) return null; const c=el.closest(".tcard"); return {x:c.offsetLeft+el.offsetLeft,y:c.offsetTop+el.offsetTop,w:el.offsetWidth,h:el.offsetHeight}; };
+    set.forEach(id=>{ const it=A.im[id]; if(!it) return; const b=cp(id); if(!b) return;
+      it.recipe.forEach(([a])=>{ if(!set.has(a)) return; const s=cp(a); if(!s) return; p+=`<path class="rc" d="${curve(s.x+s.w,s.y+s.h/2,b.x,b.y+b.h/2)}"/>`; }); }); }
+  svg.setAttribute("width",board._w); svg.setAttribute("height",board._h); svg.innerHTML=p;
+}
+function ttDragWire(el){
+  const hd=el.querySelector(".th"); if(!hd) return;
+  hd.addEventListener("pointerdown",e=>{ if(e.button!==0) return; e.preventDefault(); const sx=e.clientX, sy=e.clientY, ox=el.offsetLeft, oy=el.offsetTop; let moved=false;
+    try{ hd.setPointerCapture(e.pointerId); }catch(_){}
+    const mv=ev=>{ const dx=(ev.clientX-sx)/ttZoom, dy=(ev.clientY-sy)/ttZoom; if(!moved&&Math.hypot(dx,dy)<4) return; moved=true; hd.style.cursor="grabbing";
+      el.style.left=Math.max(0,ox+dx)+"px"; el.style.top=Math.max(40,oy+dy)+"px"; ttLines(ttA,null,null); };
+    const up=ev=>{ hd.removeEventListener("pointermove",mv); hd.removeEventListener("pointerup",up); hd.style.cursor="";
+      if(moved){ TT().pos[el.dataset.tech]=[Math.round(el.offsetLeft),Math.round(el.offsetTop)]; ttSave(); ttDraw(); }
+      else if(el.dataset.tech[0]!=="_") ttSelect({t:"tech",id:el.dataset.tech}); };
+    hd.addEventListener("pointermove",mv); hd.addEventListener("pointerup",up); });
+  el.addEventListener("click",e=>{ if(e.target.closest("[data-item]")||e.target.closest(".th")) return; e.stopPropagation(); if(el.dataset.tech[0]!=="_") ttSelect({t:"tech",id:el.dataset.tech}); });
+}
+function ttSelect(s,scroll){
+  ttSel=s; ttMsg=""; ttDraw(); if(s){ tab="tune"; } renderTab();
+  if(scroll&&s){ const b=$("#ttBoard"); const el=s.t==="tech"?b.querySelector(`.tcard[data-tech="${CSS.escape(s.id)}"]`):b.querySelector(`[data-item="${CSS.escape(s.id)}"]`);
+    if(el) el.scrollIntoView({block:"center",inline:"center",behavior:"smooth"}); }
+}
+document.addEventListener("keydown",e=>{ if(page==="tech"&&e.key==="Escape"&&!typing()&&ttSel) ttSelect(null); });
+function ttSave(){ queueWrite("tech"); }
+function ttChanged(keepTab){ ttSave(); if(page==="tech"){ ttDraw(); if(!keepTab) renderTab(); } }
+function ttAddTech(){ const T=TT(); const tier=ttSel&&ttSel.t==="tech"&&ttAnalyse(T).tm[ttSel.id]?ttAnalyse(T).tm[ttSel.id].tier:0;
+  const t={id:ttNewId("t"),name:"New tech",tier,branch:"",req:[],units:10*(tier+1),sec:[5,10,15,20,30,45,60][tier]||60,keys:KORDER.slice(0,Math.min(7,tier+1)),desc:"",ph:false};
+  T.techs.push(t); ttSel={t:"tech",id:t.id}; tab="tune"; ttChanged(); ttMsg="Added. Name it on the right."; renderTab(); const n=$("#fName"); if(n){ n.focus(); n.select(); } }
+function ttAddItem(by){ const T=TT(); const i={id:ttNewId("i"),name:"New item",kind:"part",by:by||"",at:"assembler",recipe:[]};
+  T.items.push(i); ttSel={t:"item",id:i.id}; tab="tune"; ttChanged(); renderTab(); const n=$("#fName"); if(n){ n.focus(); n.select(); } }
+
+// ---------- edit tab ----------
+function ttEditHTML(){
+  const T=TT(), A=ttA||ttAnalyse(T);
+  if(!ttSel||(ttSel.t==="tech"&&!A.tm[ttSel.id])||(ttSel.t==="item"&&!A.im[ttSel.id])){ ttSel=null;
+    return `<p class="note" style="margin-top:0">Click a tech or an item on the board to edit it. Edits save as you go; save a copy first if you want to try something big.</p>
+     <div class="row"><button class="btn small" id="eAddT" type="button">+ Add a tech</button><button class="btn small" id="eAddI" type="button">+ Add an item</button></div>
+     <h3>Keys</h3><p class="note" style="margin-top:0">Research is paid in keys, one colour per tier, crafted from items like science packs. Late techs need every colour, so old key lines stay useful.</p>
+     <table>${KEYC.map(([c,n])=>{ const k=A.keyItem[c]; return `<tr><td>${kdot(c)} ${esc(n)}</td><td>${k?esc(k.recipe.map(([a,q])=>q+" "+((A.im[a]||{}).name||a)).join(" + ")):"<i>no recipe</i>"}</td></tr>`; }).join("")}</table>
+     <h3>Starter branch</h3><p class="note" style="margin-top:0">From the hand-crank design: crank → pull cord → electric starter → starter machine (V8 and up) → auto-restart. Marked <span class="dr">new</span>; it isn't in the sheet yet.</p>`;
+  }
+  const opts=(list,cur)=>list.map(([v,l])=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(l)}</option>`).join("");
+  const wl=A.W.filter(w=>(ttSel.t==="tech"&&w.tech===ttSel.id)||(ttSel.t==="item"&&w.item===ttSel.id));
+  const warnBox=wl.length?`<ul class="wlist" style="margin:0 0 8px">${wl.map(w=>`<li style="color:${w.lvl==="bad"?"var(--bad)":"var(--fg)"}">${esc(w.text)}</li>`).join("")}</ul>`:"";
+  const nav=`<div class="row" style="margin-bottom:6px"><button class="linkbtn" id="eBack" type="button">← All</button>${ttMsg?`<span class="note">${esc(ttMsg)}</span>`:""}</div>`;
+  const del=`<div class="row" style="margin-top:14px"><button class="btn small" id="eDel" type="button">Delete</button></div>`;
+  if(ttSel.t==="tech"){ const t=A.tm[ttSel.id]; const its=T.items.filter(i=>i.by===t.id);
+    const branches=[...new Set(T.techs.map(x=>x.branch).filter(Boolean))];
+    const reqOpts=T.techs.filter(x=>x.id!==t.id&&!t.req.includes(x.id)&&x.tier<=t.tier&&!A.anc(x.id).has(t.id)).sort((a,b)=>b.tier-a.tier||a.name.localeCompare(b.name));
+    return `${nav}<h3 style="margin-top:0">Tech</h3>${warnBox}<div class="form">
+     <label>Name<input type="text" id="fName" data-f="name" value="${esc(t.name)}" maxlength="60"></label>
+     <div class="two"><label>Tier<select data-f="tier" data-num="1">${opts(Array.from({length:Math.max(8,t.tier+2)},(_,n)=>[String(n),n+(TT_TIERS[n]?" "+TT_TIERS[n][0]:"")]),String(t.tier))}</select></label>
+      <label>Branch<input type="text" data-f="branch" value="${esc(t.branch||"")}" list="ttBr"><datalist id="ttBr">${branches.map(b=>`<option value="${esc(b)}">`).join("")}</datalist></label></div>
+     <div class="two"><label>Units<input type="number" min="1" step="1" data-f="units" data-num="1" value="${t.units}"></label><label>Seconds per unit<input type="number" min="1" step="1" data-f="sec" data-num="1" value="${t.sec}"></label></div>
+     <div style="margin:6px 0">Keys per unit<br>${KEYC.map(([c,n])=>`<button type="button" class="kt" data-kc="${c}" aria-pressed="${t.keys.includes(c)}">${kdot(c)}${esc(n.replace(" key",""))}</button>`).join("")}</div>
+     <p class="note">Costs <b>${t.units*t.keys.length} keys</b> (${t.units} of each colour) and ${Math.round(t.units*t.sec/60)} lab minutes (${Math.round(t.units*t.sec/60/(TT_TIERS[t.tier]?TT_TIERS[t.tier][3]:1))} min with tier ${t.tier}'s ${TT_TIERS[t.tier]?TT_TIERS[t.tier][3]:1} labs).</p>
+     <div style="margin:8px 0">Needs first<div class="ichips">${t.req.map(r=>`<span class="ichip" style="cursor:default">${esc(A.tm[r]?A.tm[r].name:r)} <button type="button" class="linkbtn" data-unreq="${esc(r)}" aria-label="Remove ${esc(A.tm[r]?A.tm[r].name:r)}" style="margin:0;text-decoration:none">×</button></span>`).join("")||'<span class="note">Nothing</span>'}</div>
+      <select id="fAddReq" style="margin-top:6px"><option value="">+ needs another tech…</option>${reqOpts.map(x=>`<option value="${esc(x.id)}">T${x.tier} · ${esc(x.name)}</option>`).join("")}</select></div>
+     <label>What it does<textarea data-f="desc">${esc(t.desc||"")}</textarea></label>
+     <label><input type="checkbox" data-f="ph" ${t.ph?"checked":""}> Placeholder (your design later)</label>
+     <div style="margin:8px 0">Unlocks items<div class="ichips">${its.map(i=>`<button type="button" class="ichip" data-goitem="${esc(i.id)}" style="--k:${icol(i)}"><i></i>${esc(i.name)}</button>`).join("")||'<span class="note">No items. Upgrades are fine without one.</span>'}</div>
+      <div class="row" style="margin-top:6px"><button class="btn small" id="eNewItem" type="button">+ New item here</button></div></div>
+     <p class="note">Unlocks next: ${T.techs.filter(x=>x.req.includes(t.id)).map(x=>esc(x.name)).join(", ")||"nothing yet"}.</p></div>${del}`;
+  }
+  const i=A.im[ttSel.id]; const allI=T.items.filter(x=>x.id!==i.id).sort((a,b)=>a.name.localeCompare(b.name));
+  const ats=[...new Set(["hand","engine","assembler","refinery","drill","pump",...T.items.map(x=>x.at).filter(Boolean)])];
+  return `${nav}<h3 style="margin-top:0">Item</h3>${warnBox}<div class="form">
+   <label>Name<input type="text" id="fName" data-f="name" value="${esc(i.name)}" maxlength="60"></label>
+   <div class="two"><label>Kind<select data-f="kind">${opts(Object.entries(KIND).map(([k,v])=>[k,v[0]]),i.kind)}</select></label>
+    <label>Made at<input type="text" data-f="at" value="${esc(i.at||"")}" list="ttAt"><datalist id="ttAt">${ats.map(a=>`<option value="${esc(a)}">`).join("")}</datalist></label></div>
+   ${i.kind==="key"?`<label>Key colour<select data-f="key">${opts(KEYC.map(([c,n])=>[c,n]),i.key||"")}</select></label>`:""}
+   <label>Unlocked by<select data-f="by">${opts([["","You start with it"]].concat(T.techs.slice().sort((a,b)=>a.tier-b.tier||a.name.localeCompare(b.name)).map(t=>[t.id,"T"+t.tier+" · "+t.name])),i.by)}</select></label>
+   <div style="margin:8px 0">Recipe${i.recipe.map(([a,n],k)=>`<div class="rrow"><select data-ri="${k}">${opts(allI.map(x=>[x.id,x.name]).concat(A.im[a]?[]:[[a,a+" (missing)"]]),a)}</select><input type="number" min="1" step="1" value="${n}" data-rn="${k}" aria-label="Amount"><button type="button" class="btn small" data-rx="${k}" aria-label="Remove ingredient">×</button></div>`).join("")||'<div class="note">No recipe (mined, pumped or found).</div>'}
+    <select id="fAddIng" style="margin-top:6px"><option value="">+ add an ingredient…</option>${opts(allI.filter(x=>!i.recipe.some(([a])=>a===x.id)).map(x=>[x.id,x.name]),"")}</select></div>
+   <p class="note">Used in: ${(A.users[i.id]||[]).map(u=>`<button type="button" class="linkbtn" data-goitem="${esc(u)}">${esc(A.im[u].name)}</button>`).join("")||"nothing yet"}${i.kind==="key"?` · Paid into ${T.techs.filter(t=>t.keys.includes(i.key)).length} techs`:""}</p>
+   ${i.by&&A.tm[i.by]?`<p><button type="button" class="linkbtn" id="eGoTech">Go to ${esc(A.tm[i.by].name)}</button></p>`:""}</div>${del}`;
+}
+function ttEditMount(){
+  const box=$("#tabbody"), T=TT();
+  const q=s=>box.querySelector(s), qa=s=>box.querySelectorAll(s);
+  if(q("#eAddT")) q("#eAddT").addEventListener("click",()=>ttAddTech());
+  if(q("#eAddI")) q("#eAddI").addEventListener("click",()=>ttAddItem(""));
+  if(!ttSel) return;
+  const obj=ttSel.t==="tech"?T.techs.find(x=>x.id===ttSel.id):T.items.find(x=>x.id===ttSel.id); if(!obj) return;
+  q("#eBack").addEventListener("click",()=>ttSelect(null));
+  qa("[data-f]").forEach(inp=>inp.addEventListener("change",()=>{ const f=inp.dataset.f; let v=inp.type==="checkbox"?inp.checked:inp.value;
+    if(inp.dataset.num) v=Math.max(f==="tier"?0:1,Math.round(+v||0)); if(f==="name") v=v.trim()||obj.name;
+    obj[f]=v; if(f==="kind"&&v==="key"&&!obj.key) obj.key="white"; ttMsg=""; ttChanged(!(f==="tier"||f==="kind"||f==="by"));
+    if(f==="tier"||f==="kind"||f==="by") renderTab(); }));
+  qa("[data-kc]").forEach(b=>b.addEventListener("click",()=>{ const c=b.dataset.kc; obj.keys=obj.keys.includes(c)?obj.keys.filter(x=>x!==c):KORDER.filter(x=>x===c||obj.keys.includes(x)); ttChanged(); }));
+  qa("[data-unreq]").forEach(b=>b.addEventListener("click",()=>{ obj.req=obj.req.filter(x=>x!==b.dataset.unreq); ttChanged(); }));
+  if(q("#fAddReq")) q("#fAddReq").addEventListener("change",e=>{ if(e.target.value){ obj.req.push(e.target.value); ttChanged(); } });
+  qa("[data-goitem]").forEach(b=>b.addEventListener("click",()=>ttSelect({t:"item",id:b.dataset.goitem},true)));
+  if(q("#eNewItem")) q("#eNewItem").addEventListener("click",()=>ttAddItem(obj.id));
+  if(q("#eGoTech")) q("#eGoTech").addEventListener("click",()=>ttSelect({t:"tech",id:obj.by},true));
+  qa("[data-ri]").forEach(s=>s.addEventListener("change",()=>{ obj.recipe[+s.dataset.ri][0]=s.value; ttChanged(); }));
+  qa("[data-rn]").forEach(s=>s.addEventListener("change",()=>{ obj.recipe[+s.dataset.rn][1]=Math.max(1,Math.round(+s.value||1)); ttChanged(true); }));
+  qa("[data-rx]").forEach(s=>s.addEventListener("click",()=>{ obj.recipe.splice(+s.dataset.rx,1); ttChanged(); }));
+  if(q("#fAddIng")) q("#fAddIng").addEventListener("change",e=>{ if(e.target.value){ obj.recipe.push([e.target.value,1]); ttChanged(); } });
+  q("#eDel").addEventListener("click",()=>{ const b=q("#eDel");
+    if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent=ttSel.t==="tech"?"Click again: delete it (its items stay, marked as not unlocked)":"Click again: delete it (recipes using it will warn)"; return; }
+    if(ttSel.t==="tech"){ T.techs=T.techs.filter(x=>x!==obj); T.techs.forEach(x=>x.req=x.req.filter(r=>r!==obj.id)); delete T.pos[obj.id]; }
+    else T.items=T.items.filter(x=>x!==obj);
+    ttSel=null; ttChanged(); });
+}
+
+// ---------- copies (versions of the whole tree) ----------
+let ttCmp=[];
+function ttCopiesHTML(){
+  const cs=D("tech").copies||[];
+  const list=[{id:"cur",name:"Current board",cur:true}].concat(cs);
+  return `<p class="note" style="margin-top:0">Save a copy of the whole tree before trying something big. Tick two to compare them. Loading a copy replaces the board (save the current one first if you want to keep it).</p>
+   <div class="row"><input type="text" id="cName" placeholder="e.g. Cheaper tier 1" maxlength="60"><button class="btn primary small" id="cSave" type="button">Save a copy</button></div><div class="saved" id="cSaved"></div>
+   <div class="vlist" style="margin-top:10px">${list.map(c=>`<div class="vcard${c.cur?" on":""}"><div class="row" style="justify-content:space-between"><b>${esc(c.name)}${ttCmp.includes(c.id)?'<span class="tag ab">'+(ttCmp[0]===c.id?"A":"B")+'</span>':""}</b>
+     <label class="note"><input type="checkbox" data-ccmp="${c.id}"${ttCmp.includes(c.id)?" checked":""}> compare</label></div>
+     <div class="meta">${c.cur?"What you see on the board":"Saved "+new Date(c.at).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})} · ${(c.cur?TT():c.tree).techs.length} techs</div>
+     ${c.cur?"":`<div class="row" style="margin-top:6px"><button class="btn small" data-cload="${c.id}" type="button">Load onto the board</button><button class="btn small" data-cdel="${c.id}" type="button">Delete</button></div>`}</div>`).join("")}
+     <div class="vcard"><b>The sheet draft</b><div class="meta">67 techs from the Claude Sheet, plus the starter branch</div><div class="row" style="margin-top:6px"><button class="btn small" data-cload="seed" type="button">Load onto the board</button></div></div></div>
+   <div id="ttCmpBox" style="margin-top:14px"></div>`;
+}
+function ttCopiesMount(){
+  const box=$("#tabbody"); const d=D("tech");
+  const save=()=>{ const nm=($("#cName").value||"").trim()||("Copy "+((d.copies||[]).length+1)); d.copies=(d.copies||[]).concat([{id:"c"+Date.now().toString(36),name:nm,at:new Date().toISOString(),tree:clone(TT())}]); queueWrite("tech"); renderTab(); $("#cSaved").textContent=`Saved "${nm}".`; };
+  $("#cSave").addEventListener("click",save); $("#cName").addEventListener("keydown",e=>{ if(e.key==="Enter") save(); });
+  box.querySelectorAll("[data-cload]").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="Click again: replace the board"; return; }
+    const id=b.dataset.cload; d.tree=id==="seed"?ttSeed():clone((d.copies||[]).find(c=>c.id===id).tree); ttSel=null; ttChanged(); }));
+  box.querySelectorAll("[data-cdel]").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="Click again to delete"; return; }
+    d.copies=(d.copies||[]).filter(c=>c.id!==b.dataset.cdel); ttCmp=ttCmp.filter(x=>x!==b.dataset.cdel); queueWrite("tech"); renderTab(); }));
+  box.querySelectorAll("[data-ccmp]").forEach(c=>c.addEventListener("change",()=>{ let ab=ttCmp.filter(x=>x!==c.dataset.ccmp); if(c.checked) ab.push(c.dataset.ccmp); ttCmp=ab.slice(-2); renderTab(); }));
+  if(ttCmp.length===2){ const get=id=>id==="cur"?{name:"Current board",tree:TT()}:(d.copies||[]).find(c=>c.id===id); const A=get(ttCmp[0]), B=get(ttCmp[1]); if(A&&B) $("#ttCmpBox").innerHTML=ttCompare(A,B); }
+}
+function ttCompare(A,B){
+  const ta=A.tree, tb=B.tree; const ma=Object.fromEntries(ta.techs.map(t=>[t.id,t])), mb=Object.fromEntries(tb.techs.map(t=>[t.id,t]));
+  const ia=Object.fromEntries(ta.items.map(t=>[t.id,t])), ib=Object.fromEntries(tb.items.map(t=>[t.id,t]));
+  const lines=[];
+  tb.techs.forEach(t=>{ if(!ma[t.id]) lines.push(`<li>B adds tech <b>${esc(t.name)}</b> (tier ${t.tier})</li>`); });
+  ta.techs.forEach(t=>{ if(!mb[t.id]) lines.push(`<li>B drops tech <b>${esc(t.name)}</b></li>`); });
+  ta.techs.forEach(a=>{ const b=mb[a.id]; if(!b) return; const ch=[];
+    if(a.name!==b.name) ch.push(`name ${esc(a.name)} → ${esc(b.name)}`); if(a.tier!==b.tier) ch.push(`tier ${a.tier} → ${b.tier}`);
+    if(a.units!==b.units) ch.push(`units ${a.units} → ${b.units}`); if(a.sec!==b.sec) ch.push(`${a.sec}s → ${b.sec}s`);
+    if(!same(a.keys,b.keys)) ch.push(`keys ${a.keys.map(kdot).join("")} → ${b.keys.map(kdot).join("")}`); if(!same(a.req.slice().sort(),b.req.slice().sort())) ch.push("needs changed");
+    if(ch.length) lines.push(`<li><b>${esc(b.name)}</b>: ${ch.join(", ")}</li>`); });
+  tb.items.forEach(i=>{ if(!ia[i.id]) lines.push(`<li>B adds item <b>${esc(i.name)}</b></li>`); });
+  ta.items.forEach(i=>{ if(!ib[i.id]) lines.push(`<li>B drops item <b>${esc(i.name)}</b></li>`); });
+  ta.items.forEach(a=>{ const b=ib[a.id]; if(!b) return; const ch=[]; if(a.name!==b.name) ch.push("renamed"); if(a.by!==b.by) ch.push("unlocked by another tech"); if(!same(a.recipe,b.recipe)) ch.push("recipe changed"); if(ch.length) lines.push(`<li><b>${esc(b.name)}</b>: ${ch.join(", ")}</li>`); });
+  const xa=ttAnalyse(ta), xb=ttAnalyse(tb); const n=Math.max(xa.tiers.length,xb.tiers.length);
+  let rows=""; for(let k=0;k<n;k++){ const a=xa.tiers[k]||{total:0,share:null}, b=xb.tiers[k]||{total:0,share:null}; rows+=`<tr${a.total!==b.total?' class="cur"':""}><td>Tier ${k}</td><td class="n">${a.total}</td><td class="n">${b.total}</td></tr>`; }
+  const wa=xa.W.filter(w=>w.lvl==="bad").length, wb=xb.W.filter(w=>w.lvl==="bad").length;
+  return `<h3 style="margin-top:0">A: ${esc(A.name)} vs B: ${esc(B.name)}</h3>
+   <table><tr><th>Keys</th><th class="n">A</th><th class="n">B</th></tr>${rows}<tr><td>Problems</td><td class="n">${wa}</td><td class="n">${wb}</td></tr></table>
+   <h3>What B changes</h3>${lines.length?`<ul class="wlist">${lines.join("")}</ul>`:"<p class='note'>They're the same.</p>"}`;
+}
+
+// ---------- export ----------
+const csvq=v=>{ v=String(v??""); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+function ttCsvTechs(){ const T=TT(), A=ttAnalyse(T);
+  const rows=[["id","name","tier","branch","requires","units","seconds_per_unit","keys","research_s","unlocks","description"]];
+  T.techs.slice().sort((a,b)=>a.tier-b.tier).forEach(t=>rows.push([t.id,t.name,t.tier,t.branch,t.req.join(" "),t.units,t.sec,t.keys.map(c=>c+"*1").join(" "),t.units*t.sec,T.items.filter(i=>i.by===t.id).map(i=>i.id).join(" "),(t.desc||"").replace(/^NEW\.\s*/,"")]));
+  return "# techs.csv (planned format, pays in keys). Not in the game until you approve.\n"+rows.map(r=>r.map(csvq).join(",")).join("\n"); }
+function ttCsvItems(){ const T=TT();
+  const rows=[["id","name","kind","made_at","unlocked_by","recipe","key"]];
+  T.items.forEach(i=>rows.push([i.id,i.name,i.kind,i.at||"",i.by||"start",i.recipe.map(([a,n])=>a+"*"+n).join(" "),i.key||""]));
+  return "# recipes.csv (planned). Not in the game until you approve.\n"+rows.map(r=>r.map(csvq).join(",")).join("\n"); }
+
 // ================= side panel =================
 function renderTab(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
   const box=$("#tabbody"); const m=page;
+  if(m==="tech"&&tab==="tune"){ box.innerHTML=ttEditHTML(); ttEditMount(); return; }
+  if(m==="tech"&&tab==="versions"){ box.innerHTML=ttCopiesHTML(); ttCopiesMount(); return; }
   if(tab==="tune") box.innerHTML=tuneHTML(m), mountTune(m);
   else if(tab==="versions") box.innerHTML=versionsHTML(m), mountVersions(m);
   else if(tab==="keys") box.innerHTML=keysHTML(), mountKeys();
