@@ -697,15 +697,15 @@ function resolveShift(r,x){ const s=live.sound, P=preset();
   sndFlash(r===2?`PERFECT · into ${g} · combo ${EN.combo}`:r===1?`CLEAN · into ${g} · combo ${EN.combo}`:r===0?"SHORT: shifted too early, the engine bogs. Combo lost.":"OVER-REV: you hit the limiter. Combo lost.",
     r===2?"var(--ok)":r===1?"var(--info)":r===0?"var(--muted)":"var(--bad)");
   rollWin(); drawLights(); }
-function shipBurn(){ const S=live.strike;
+function shipBurn(){ dbgIn("ship"); const S=live.strike;
   if(EN.steps>=1){ const p=Math.min(S.powerCap,1+S.powerPer*(EN.steps+E.tier));
     if(store.length<S.cap){ store.push(p); sndFlash(`Shipped ${EN.steps} shift${EN.steps>1?"s":""}: stored a strike of power ${p.toFixed(2)}.`,"var(--ok)"); }
     else{ let lo=0; for(let i=1;i<store.length;i++) if(store[i]<store[lo]) lo=i; if(store[lo]<p){ store.splice(lo,1,p); sndFlash(`Shipped: swapped your weakest strike for ${p.toFixed(2)}.`,"var(--ok)"); } else sndFlash(`Shipped: strikes full (${S.cap}).`,"var(--muted)"); } }
   else sndFlash("Shipped with no shift: no strike stored.","var(--muted)");
   shipCue(); EN.steps=0; EN.gear=1; EN.x=Math.min(EN.x,0.1); rollWin(); }
-function catchEngine(){ EN.state="run"; EN.x=0.18; EN.thr=0.6; EN.gear=1; EN.idleT=0; EN.dying=false; rollWin(); popCue(0.3);
+function catchEngine(){ dbgIn("engine caught, running"); EN.state="run"; EN.x=0.18; EN.thr=0.6; EN.gear=1; EN.idleT=0; EN.dying=false; rollWin(); popCue(0.3);
   sndFlash(`It caught! Hold ${keyName(keymap["gas_"+live.sound.style])} for gas.`,"var(--ok)"); }
-function stall(msg){ EN.state="crank"; EN.crank=0.8; EN.dying=true; EN.x=0; EN.gas=false; EN.steps=0; EN.combo=0; EN.gear=1; sndFlash(msg,"var(--bad)"); }
+function stall(msg){ dbgIn("STALL: "+msg); EN.state="crank"; EN.crank=0.8; EN.dying=true; EN.x=0; EN.gas=false; EN.steps=0; EN.combo=0; EN.gear=1; sndFlash(msg,"var(--bad)"); }
 function crankTap(){ const s=live.sound; if(EN.state==="run") return;
   const inTime=EN.crank>0.05&&EN.time-EN.lastChuff<0.16; EN.state="crank"; EN.dying=false;
   EN.crank=Math.min(1.2,EN.crank+s.crankPush*(inTime?1.7:1)*(1-0.4*EN.crank)); crankCue();
@@ -887,7 +887,12 @@ function sndSync(){ const s=live.sound; const p=$("#snPreset"); if(p&&p.value!==
 // lab check: shows what the page actually receives (frames per second and the last key or click)
 let dbgFrames=0, dbgT0=performance.now(), dbgFps=0, dbgLast="", dbgHeld=new Set();
 function dbgShow(){ const d=$("#snDbg"); if(d) d.textContent=`Lab check: ${dbgFps} frames/s · held: ${[...dbgHeld].map(keyName).join(" + ")||"nothing"} · last: ${dbgLast||"no input yet"}`; }
-function dbgIn(s){ dbgLast=s+" ("+new Date().toLocaleTimeString()+")"; dbgShow(); }
+let dbgSave="", dbgLog=[], dbgDirty=false;
+function dbgIn(s){ dbgLast=s+" ("+new Date().toLocaleTimeString()+")"; dbgShow();
+  dbgLog.push({t:new Date().toISOString(),ev:s,st:EN.state,gas:EN.gas,gear:EN.gear,x:+EN.x.toFixed(2),fps:dbgFps,held:[...dbgHeld].join("+"),focus:document.hasFocus(),act:(document.activeElement||{}).tagName||"",style:live.sound.style});
+  dbgLog=dbgLog.slice(-80); dbgDirty=true; }
+setInterval(()=>{ if(!dbgDirty) return; dbgDirty=false; D("debug").log=dbgLog.slice(); D("debug").save=dbgSave; D("debug").ua=navigator.userAgent; D("debug").sync=sync.textContent; queueWrite("debug"); },4000);
+window.addEventListener("error",e=>{ dbgIn("ERROR "+(e.message||"")+" line "+(e.lineno||"")); });
 function soundInput(code,down){
   const st=live.sound.style, acts=actionFor(code); if(!acts.length) return false;
   const gas=acts.includes("gas_"+st), sh=acts.includes("shift_"+st), ign=acts.includes("ignite"), rst=acts.includes("labReset");
@@ -1076,7 +1081,7 @@ function typing(){ const a=document.activeElement;
 document.addEventListener("keydown",e=>{
   if(waitingKey){ e.preventDefault(); if(e.code!=="Escape"){ keymap[waitingKey]=e.code; D("keys").map=clone(keymap); queueWrite("keys"); } waitingKey=null; keysChanged(); return; }
   if(typing()) return;
-  if(page==="sound"){ if(!e.repeat){ dbgHeld.add(e.code); dbgShow(); } if(e.repeat){ if(actionFor(e.code).length) e.preventDefault(); return; } if(actionFor(e.code).length) e.preventDefault(); soundInput(e.code,true); return; }
+  if(page==="sound"){ if(!e.repeat){ dbgHeld.add(e.code); dbgIn("key "+keyName(e.code)+(actionFor(e.code).length?"":" (no action)")); } if(e.repeat){ if(actionFor(e.code).length) e.preventDefault(); return; } if(actionFor(e.code).length) e.preventDefault(); soundInput(e.code,true); return; }
   const acts=actionFor(e.code); if(!acts.length) return;
   if(PAGES.find(p=>p.id===page).toy) e.preventDefault();
   if(e.repeat) return; held.add(e.code);
@@ -1098,7 +1103,8 @@ document.addEventListener("mousedown",e=>{
   if(page!=="sound"||!e.target.closest("#stage")||e.target.closest(NOCLICK)) return;
   if(soundInput(code,true)) e.preventDefault();
 },true);
-document.addEventListener("mouseup",e=>{ if(page==="sound") soundInput("Mouse"+e.button,false); },true);
+document.addEventListener("mouseup",e=>{ if(page==="sound"){ dbgIn("up "+keyName("Mouse"+e.button)); soundInput("Mouse"+e.button,false); } },true);
+document.addEventListener("pointerdown",e=>{ if(page==="sound") dbgIn("pointerdown "+e.pointerType+" btn"+e.button+" on "+(e.target.id||e.target.tagName)); },true);
 document.addEventListener("contextmenu",e=>{ if(page==="sound"&&e.target.closest("#stage")&&!e.target.closest(NOCLICK)) e.preventDefault(); });
 function resetEngine(){ Object.assign(E,{lit:false,ever:false,steps:0,combo:0,best:0,idle:0,last:null,hold:0,holding:false,log:[]}); E.rv.on=false; const l=$("#eLog"); if(l) l.innerHTML=""; eFlash(`Reset. Hold ${keyName(keymap.ignite)} to ignite.`); updE(); }
 function resetStrike(){ Object.assign(S,{kills:0,thru:0,called:0,g:[],bolts:[],fx:[],last:null}); S.rv.on=false; sFlash("Reset the field."); updS(); }
@@ -1121,8 +1127,8 @@ function queueWrite(id,done){ D(id).updatedAt=new Date().toISOString(); pending[
 async function flush(id){
   if(writing[id]){ writing["t"+id]=setTimeout(()=>flush(id),400); return; }
   const cbs=pending[id]||[]; pending[id]=[]; writing[id]=true;
-  try{ if(db) await db.collection("lab").doc(id).set(clone(D(id))); else localSet(id,D(id)); cbs.forEach(f=>f()); }
-  catch(e){ sync.textContent="Not saved: "+(e&&e.message||"try again"); }
+  try{ if(db) await Promise.race([db.collection("lab").doc(id).set(clone(D(id))),new Promise((_,no)=>setTimeout(()=>no(new Error("save timed out")),8000))]); else localSet(id,D(id)); cbs.forEach(f=>f()); if(id!=="debug") dbgSave="saved "+id+" "+new Date().toLocaleTimeString(); }
+  catch(e){ sync.textContent="Not saved: "+(e&&e.message||"try again"); dbgSave="FAILED "+id+": "+(e&&e.message||e); }
   finally{ writing[id]=false; }
 }
 function applyDoc(id,d){
