@@ -132,6 +132,7 @@ details.sec>div{padding:0 14px 14px}
 .q .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .soon{border:2px dashed var(--line);border-radius:10px;padding:22px;max-width:760px}
 .mobile-note{display:none}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:10px}.dash .wide{grid-column:1/-1}.dash h4{margin:0 0 6px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}@media (max-width:700px){.dash{grid-template-columns:1fr}}
 .sndwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
 @media (max-width:1300px){.sndwrap{grid-template-columns:1fr}}
 .lights{display:flex;gap:7px;justify-content:center;margin:10px 0 4px}
@@ -230,6 +231,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const fmt=(v,step)=>step<1?(+v).toFixed(String(step).split(".")[1].length):String(Math.round(v));
+const SP=()=>page==="sound"||page==="dash"; // pages that run the engine toy
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
 // ================= game values (copied from code, v8.1) =================
@@ -326,6 +328,7 @@ const PAGES=[
   {id:"strike",name:"Strike call",group:"Mechanics",toy:true},
   {id:"raids",name:"Raids",group:"Mechanics",toy:true},
   {id:"sound",name:"Sound & motion",group:"Mechanics",toy:true},
+  {id:"dash",name:"Engine dashboard",group:"Mechanics",toy:true},
   {id:"tech",name:"Tech tree ↗",group:"Planning"},
   {id:"belts",name:"Belts & inserters",group:"Coming",soon:"phase 3"}
 ];
@@ -344,7 +347,7 @@ function buildRail(){
 function go(id){
   if(id==="engine") id="sound"; // the Engine page now lives inside Sound & motion
   if(!PAGES.find(p=>p.id===id)) id="sound";
-  if(page==="sound"&&id!=="sound"){ EN.gas=false; EN.holding=false; try{ if(AC) AC.suspend(); }catch(e){} }
+  if(SP()&&id!=="sound"&&id!=="dash"){ EN.gas=false; EN.holding=false; try{ if(AC) AC.suspend(); }catch(e){} }
   page=id; document.querySelectorAll("#rail button").forEach(b=>b.setAttribute("aria-current",b.dataset.page===id?"page":"false"));
   try{history.replaceState(null,"","#"+id);}catch(e){}
   const p=PAGES.find(x=>x.id===id);
@@ -364,7 +367,7 @@ function renderStage(){
   STAGE[page].mount&&STAGE[page].mount();
   checkFocus();
 }
-function checkFocus(){ const f=$("#focusbar"); if(f) f.classList.toggle("on", !document.hasFocus() && (page==="engine"||page==="strike"||page==="sound")); }
+function checkFocus(){ const f=$("#focusbar"); if(f) f.classList.toggle("on", !document.hasFocus() && (page==="engine"||page==="strike"||SP())); }
 window.addEventListener("focus",checkFocus); window.addEventListener("blur",checkFocus);
 
 function verLine(m){ return `<span class="ver">Playing: <b>${esc(activeName(m))}</b>${isEdited(m)?" (edited, not saved)":""}</span>`; }
@@ -660,7 +663,7 @@ function sndFlash(t,c){ const f=$("#snFlash"); if(f){ f.textContent=t; f.style.c
 function sndRead(){ const s=(id,v)=>{const e=$(id); if(e) e.textContent=v;};
   s("#snGear",EN.state==="run"?EN.gear+" / "+live.sound.gears:"–"); s("#snRpm",Math.round(rpmNow()/10)*10); s("#snSteps",EN.steps); s("#snCombo",EN.combo); s("#snBest",EN.best); s("#snStored",store.length); }
 function soundTick(dt){
-  if(page!=="sound") return;
+  if(!SP()) return;
   const s=live.sound, L=live.engine, P=preset(), N=P.fire.length; EN.time+=dt;
   if(EN.holding){ const need=EN.state==="run"?L.shipHold:L.shipHold*2.2; EN.hold+=dt/need;
     if(EN.state!=="run"&&s.start==="hold"){ EN.state="crank"; EN.dying=false; EN.crank=Math.min(0.5,EN.crank+dt*1.4); }
@@ -687,7 +690,7 @@ function soundTick(dt){
   EN.vang=(EN.vang+dVis)%720; EN.shake*=Math.pow(0.0005,dt);
   for(const p of EN.puffs){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; } EN.puffs=EN.puffs.filter(p=>p.t<0.9);
   EN.trace.push([EN.time,EN.x,EN.center]); while(EN.trace.length&&EN.trace[0][0]<EN.time-6) EN.trace.shift(); EN.marks=EN.marks.filter(m=>m[0]>EN.time-6);
-  drawSound(); drawLights(); drawCurve(); drawTrace(); sndRead(); sndState();
+  drawSound(); drawLights(); drawCurve(); drawTrace(); sndRead(); sndState(); if(page==="dash") dashDraw(dt);
   const hb=$("#snHold"); if(hb) hb.style.width=(EN.holding?Math.min(1,EN.hold)*100:0)+"%";
 }
 function puff(c,str){ return {c,t:0,x:0,y:0,vx:(Math.random()-0.3)*30,vy:-40-30*str,s:str}; }
@@ -700,8 +703,8 @@ function shiftNow(atX){ if(EN.state!=="run") return; const L=live.engine, h=L.wi
   resolveShift(r,atX); }
 function resolveShift(r,x){ const s=live.sound, P=preset();
   logAttempt("sound",{rev:x,center:EN.center},r,{s:s.style,p:s.preset,g:EN.gear});
-  EN.marks.push([EN.time,x,r]);
   if(r===1||r===2){ EN.steps++; EN.combo++; EN.best=Math.max(EN.best,EN.combo); } else EN.combo=0;
+  EN.marks.push([EN.time,x,r,EN.combo]); if(typeof dashShift==="function") dashShift(r);
   EN.perf=r===2?(EN.perf||0)+1:0; /* perfects in a row; anything less than perfect starts it over */
   const top=EN.gear>=s.gears, rpm=rpmNow();
   if(!top){ EN.x=Math.max(0,(rpm*s.gearDrop-P.idle)/(P.red-P.idle)); EN.gear++; } else EN.x=Math.max(0,EN.x*0.8);
@@ -728,6 +731,7 @@ function crankTap(){ const s=live.sound; if(EN.state==="run") return;
 function resetSound(){ Object.assign(EN,{state:"off",x:0,thr:0,gas:false,gear:1,crank:0,dying:false,hold:0,holding:false,steps:0,combo:0,perf:0,best:0,idleT:0,lim:0,bog:0,puffs:[],trace:[],marks:[]}); sndFlash("Reset. Engine off."); }
 
 // ----- sound: our own light engine synth (idea from engine-sim: exhaust pulses through a pipe, then filtered) -----
+let SCOPE=null; // dashboard scope: listens to the engine + cues bus
 let AC=null, MASTER=null, MIX=null; // MIX: engine gain -> bass/treble EQ -> bus; cues -> cue gain -> bus; bus -> limiter -> MASTER (volume)
 const SY={th:0,e1:[0,0],e2:[0,0],buf:null,bi:0,lp1:0,lp2:0,prev:0,dc:0,dcp:0,nlp:0,rpm:0,thr:0,wp:0,ck:0,cn:0,cp:0,bp:0,bn:0,bA:0,bB:0,bo:0,brn:0,brl:0,rc:null,cx1:0,cx2:0,cy1:0,cy2:0,dcK:0.995,xA:0,xE:0,xS:0,xC:0,r1:0,r2:0,hp:0,hpp:0};
 const SY2=JSON.parse(JSON.stringify(SY)); // state for the car-size layer
@@ -736,7 +740,7 @@ function ensureAudio(){ if(!SND.on) return; try{
     MIX={eng:AC.createGain(),lo:AC.createBiquadFilter(),hi:AC.createBiquadFilter(),cue:AC.createGain(),bus:AC.createGain(),lim:AC.createDynamicsCompressor(),key:""};
     MIX.lo.type="lowshelf"; MIX.lo.frequency.value=140; MIX.hi.type="highshelf"; MIX.hi.frequency.value=3200;
     MIX.lim.threshold.value=-4; MIX.lim.knee.value=2; MIX.lim.ratio.value=20; MIX.lim.attack.value=0.002; MIX.lim.release.value=0.12;
-    MIX.eng.connect(MIX.lo); MIX.lo.connect(MIX.hi); MIX.hi.connect(MIX.bus); MIX.cue.connect(MIX.bus); MIX.bus.connect(MIX.lim); MIX.lim.connect(MASTER);
+    MIX.eng.connect(MIX.lo); MIX.lo.connect(MIX.hi); MIX.hi.connect(MIX.bus); MIX.cue.connect(MIX.bus); MIX.bus.connect(MIX.lim); MIX.lim.connect(MASTER); SCOPE=AC.createAnalyser(); SCOPE.fftSize=8192; MIX.hi.connect(SCOPE);
     SY.buf=[new Float32Array(16384),new Float32Array(16384)]; const sp=AC.createScriptProcessor(1024,0,1); sp.onaudioprocess=e=>synthBlock(e.outputBuffer.getChannelData(0),AC.sampleRate); sp.connect(MIX.eng); AC._sp=sp; mixSync(); loadSfx(); }
   if(AC.state==="suspended") AC.resume(); }catch(e){} }
 // one engine voice (pulses, pipe, muffler, body); adds its raw signal into out
@@ -797,7 +801,7 @@ function synthVoice(out,sr,P,SY,rpmT,lvl,main,eG){
 // the whole sound: the engine voice, the car-size layer on top (big engines), then the room and the output stage
 function synthBlock(out,sr){
   const P=preset(), s=live.sound, n=out.length, run=EN.state==="run", cr=EN.state==="crank";
-  const live_=SND.on&&page==="sound"; const rpmT=live_&&(run||cr)?rpmNow():0;
+  const live_=SND.on&&SP(); const rpmT=live_&&(run||cr)?rpmNow():0;
   // crossfade by revs: low revs = big explosions, high revs = the car engine takes over
   const fr=rpmT>0?Math.max(0,Math.min(1,(rpmT-P.idle)/(P.red-P.idle))):0; SY.fr=(SY.fr??0)+(fr-(SY.fr??0))*0.35;
   const xf=(P.k||1)>1?(s.revFade??1):0, g=Math.min(1,SY.fr/Math.max(0.05,s.carBy??0.35)), eG=(1-xf)+xf*(0.04+1.36*Math.cos(g*Math.PI/2)), cG=(1-xf)+xf*(0.3+1.1*Math.sin(g*Math.PI/2));
@@ -1046,6 +1050,136 @@ function soundInput(code,down){
   }
   return true; }
 
+// ================= ENGINE DASHBOARD (try-out of new engine displays; same engine, keys and sound as Sound & motion) =================
+const DASH={fw:0,fwSpd:0,heat:0,fx:[],popT:-9,popR:-1,sg:1,buf:null,show:{fly:true,scope:true,exh:true,trace:true}};
+try{ const s=JSON.parse(localStorage.getItem("dashShow")||"null"); if(s) Object.assign(DASH.show,s); }catch(e){}
+const DASH_PANELS=[["fly","Flywheel"],["scope","Engine scope"],["exh","Exhaust flames"],["trace","Shift trace"]];
+STAGE.dash={
+ html:()=>{ const s=live.sound;
+  return `<div class="page-h"><h2>Engine dashboard</h2><span>${verLine("sound")}</span></div>
+  <p class="lede">A try-out of new engine displays. It runs the same engine, keys and sound as Sound &amp; motion (load "1st DRAFT" on the Versions tab). Hold ${K("gas_"+s.style)} for gas, ${K("shift_"+s.style)} to shift. Turn panels on and off to compare.</p>
+  <div class="row" id="dShow">${DASH_PANELS.map(([k,n])=>`<label class="note"><input type="checkbox" data-k="${k}"${DASH.show[k]?" checked":""}> ${n}</label>`).join("")}</div>
+  <div class="dash">
+   <div class="card dmain wide">
+    <div class="keys-strip"><span>${esc(styleKeys(s.style))}</span><span>${K("ignite")} ${s.start==="crank"?"tap: crank":"hold: starter"} · hold: ship</span><span>${K("labReset")} reset</span></div>
+    <canvas id="sndCanvas" aria-label="The engine: pistons and the rev dial"></canvas>
+    <div class="lights" id="snLights" aria-hidden="true">${'<i class="led"></i>'.repeat(10)}</div>
+    <div class="holdbar" title="Hold progress"><i id="snHold"></i></div>
+    <div class="flash" id="snFlash">${EN.state==="run"?"Running.":"Engine off."}</div>
+    <div class="state idle" id="snState"></div>
+   </div>
+   <div class="card" id="dp_fly"${DASH.show.fly?"":" hidden"}><h4>Flywheel</h4><canvas id="dFly" aria-label="Flywheel spinning at the engine speed, with the rev ring around it"></canvas></div>
+   <div class="card" id="dp_scope"${DASH.show.scope?"":" hidden"}><h4>Engine scope</h4><canvas id="dScope" aria-label="Oscilloscope of the engine sound"></canvas></div>
+   <div class="card wide" id="dp_exh"${DASH.show.exh?"":" hidden"}><h4>Exhaust</h4><canvas id="dExh" aria-label="Exhaust stacks: flames on every bang, glowing near redline"></canvas></div>
+   <div class="card wide" id="dp_trace"${DASH.show.trace?"":" hidden"}><h4>Shift trace</h4><canvas id="dTrace" aria-label="The needle over the last 6 seconds, with a dot for every shift"></canvas></div>
+  </div>`; },
+ mount(){
+  dashFit(); rebuildCurve();
+  document.querySelectorAll("#dShow input").forEach(c=>c.addEventListener("change",()=>{ DASH.show[c.dataset.k]=c.checked; const p=$("#dp_"+c.dataset.k); if(p) p.hidden=!c.checked;
+    try{ localStorage.setItem("dashShow",JSON.stringify(DASH.show)); }catch(e){} dashFit(); }));
+  sndRead(); sndState(); drawSound(); dashDraw(0);
+ }
+};
+function dashFit(){ fitCanvas($("#sndCanvas"),300); fitCanvas($("#dFly"),300); fitCanvas($("#dScope"),300); fitCanvas($("#dExh"),150); fitCanvas($("#dTrace"),170); }
+function dashOn(id){ const c=$(id); return c&&!c.closest("[hidden]")?c:null; }
+function dashShift(r){ if(page!=="dash") return; DASH.popT=EN.time; DASH.popR=r;
+  const pipes=dashPipes(); if(!pipes) return;
+  for(const p of pipes){ const n=r===2?9:r===1?5:r===3?4:4;
+    for(let i=0;i<n;i++) DASH.fx.push({x:p.x+(Math.random()-0.5)*6,y:p.top,vx:(Math.random()-0.5)*(r===3?160:60),vy:-(r===2?260:r===1?180:r===3?120:60)*(0.6+Math.random()*0.6),t:0,life:r===0?1.1:r===2?0.55:0.4,r:r===2?16:r===1?11:r===0?9:3,kind:r===2?1:r===1?0:r===0?2:3}); }
+  if(DASH.fx.length>400) DASH.fx.splice(0,DASH.fx.length-400); }
+function dashPipes(){ const cv=$("#dExh"); if(!cv) return null; const W=cv.clientWidth, H=150, N=Math.min(12,preset().fire.length), out=[];
+  for(let i=0;i<N;i++){ const x=N===1?W/2:W*(0.2+0.6*i/(N-1)); out.push({x,top:H-58,base:H-8,c:i}); } return out; }
+function dashDraw(dt){ if(page!=="dash") return;
+  const run=EN.state==="run";
+  const hot=run?Math.max(0,Math.min(1,(EN.x-0.8)/0.2))*(0.3+0.7*EN.thr)+(EN.lim>0?0.6:0):0;
+  DASH.heat+=(Math.min(1,hot)-DASH.heat)*Math.min(1,dt*(hot>DASH.heat?3:0.7));
+  dashFly(dt); dashScope(); dashExh(dt); dashTrace(); }
+const TACH_A=x=>Math.PI*(0.75+1.5*Math.max(0,Math.min(1.04,x)));
+function dashRing(g,cx,cy,R,w){ const L=live.engine,h=L.winHalf,run=EN.state==="run";
+  g.lineCap="butt"; g.lineWidth=w; g.strokeStyle=css("--sunk"); g.beginPath(); g.arc(cx,cy,R,TACH_A(0),TACH_A(1)); g.stroke();
+  g.strokeStyle=css("--bad"); g.globalAlpha=0.55; g.beginPath(); g.arc(cx,cy,R,TACH_A(0.95),TACH_A(1)); g.stroke(); g.globalAlpha=1;
+  if(run){ g.strokeStyle=css("--ok"); g.globalAlpha=0.5; g.beginPath(); g.arc(cx,cy,R,TACH_A(EN.center-h),TACH_A(EN.center+h)); g.stroke(); g.globalAlpha=1;
+    g.strokeStyle=css("--accent"); g.lineWidth=w*0.55; g.beginPath(); g.arc(cx,cy,R,TACH_A(0),TACH_A(EN.x)); g.stroke();
+    g.lineWidth=w+6; g.strokeStyle=css("--ok"); g.beginPath(); g.arc(cx,cy,R,TACH_A(EN.center-h*live.engine.perfectFrac),TACH_A(EN.center+h*live.engine.perfectFrac)); g.stroke(); } }
+function dashFly(dt){ const cv=dashOn("#dFly"); if(!cv) return; const g=cv.getContext("2d"), W=cv.clientWidth, H=300;
+  const run=EN.state==="run", tgt=run?0.6+3.4*EN.x:EN.state==="crank"?EN.crank*1.3:0; // turns per second, as shown
+  DASH.fwSpd+=(tgt-DASH.fwSpd)*Math.min(1,dt*(run?4:1.2)); DASH.fw=(DASH.fw+DASH.fwSpd*2*Math.PI*dt)%(2*Math.PI);
+  g.clearRect(0,0,W,H); g.fillStyle=css("--panel"); g.fillRect(0,0,W,H);
+  g.save(); if(SND.shake&&EN.shake>0.02) g.translate((Math.random()-0.5)*EN.shake*4,(Math.random()-0.5)*EN.shake*4);
+  const cx=W/2, cy=H/2+4, R=Math.min(W*0.36,H*0.36);
+  dashRing(g,cx,cy,R+22,10);
+  // the iron wheel
+  const rimW=R*0.2, blur=Math.min(1.4,DASH.fwSpd*2*Math.PI/30), copies=blur>0.12?7:1;
+  const gr=g.createRadialGradient(cx-R*0.3,cy-R*0.3,R*0.2,cx,cy,R*1.05); gr.addColorStop(0,"#8a9099"); gr.addColorStop(1,"#3b4048");
+  g.lineWidth=rimW; g.strokeStyle=gr; g.beginPath(); g.arc(cx,cy,R-rimW/2,0,7); g.stroke();
+  if(DASH.heat>0.02){ g.strokeStyle=`rgba(255,${Math.round(110-60*DASH.heat)},30,${(DASH.heat*0.7).toFixed(3)})`; g.beginPath(); g.arc(cx,cy,R-rimW/2,0,7); g.stroke(); }
+  if(blur>0.12){ g.fillStyle=`rgba(120,128,138,${Math.min(0.45,blur*0.4).toFixed(3)})`; g.beginPath(); g.arc(cx,cy,R-rimW,0,7); g.fill(); }
+  for(let k=0;k<copies;k++){ const a0=DASH.fw-blur*k/copies; g.globalAlpha=copies>1?0.5/(1+k*0.6):1;
+    for(let s=0;s<6;s++){ const a=a0+s*Math.PI/3, ca=Math.cos(a), sa=Math.sin(a), w1=R*0.09, w2=R*0.045;
+      g.fillStyle="#666c75"; g.beginPath(); g.moveTo(cx-sa*w1,cy+ca*w1); g.lineTo(cx+ca*(R-rimW)-sa*w2,cy+sa*(R-rimW)+ca*w2); g.lineTo(cx+ca*(R-rimW)+sa*w2,cy+sa*(R-rimW)-ca*w2); g.lineTo(cx+sa*w1,cy-ca*w1); g.fill(); }
+    for(let b=0;b<12;b++){ const a=a0+b*Math.PI/6+0.26; g.fillStyle="#2a2e34"; g.beginPath(); g.arc(cx+Math.cos(a)*(R-rimW/2),cy+Math.sin(a)*(R-rimW/2),rimW*0.14,0,7); g.fill(); } }
+  g.globalAlpha=1;
+  g.fillStyle="#4d535c"; g.beginPath(); g.arc(cx,cy,R*0.19,0,7); g.fill(); g.fillStyle="#2a2e34"; g.beginPath(); g.arc(cx,cy,R*0.07,0,7); g.fill();
+  // flash on a shift: white for perfect, blue for good, red for over-rev
+  const ft=EN.time-DASH.popT; if(ft<0.35&&DASH.popR>=1){ const c=DASH.popR===2?"255,255,255":DASH.popR===1?"90,170,255":"255,80,60";
+    g.strokeStyle=`rgba(${c},${(0.9*(1-ft/0.35)).toFixed(3)})`; g.lineWidth=6+20*ft; g.beginPath(); g.arc(cx,cy,R+4+ft*60,0,7); g.stroke(); }
+  g.restore();
+  g.fillStyle=css("--fg"); g.font="600 20px "+css("--mono"); g.textAlign="center"; g.fillText(run?String(Math.round(rpmNow()/10)*10):"–",cx,H-14);
+  g.font="11px "+css("--mono"); g.fillStyle=css("--muted"); g.fillText("rpm",cx+52,H-14); g.textAlign="left"; }
+function dashScope(){ const cv=dashOn("#dScope"); if(!cv) return; const g=cv.getContext("2d"), W=cv.clientWidth, H=300, mid=H/2;
+  const ls=lightsState(), ft=EN.time-DASH.popT;
+  let col=ls.m==="w"?"234,255,242":ls.m==="b"?"93,255,154":(ls.m==="r"||EN.lim>0)?"255,90,74":"47,191,106";
+  g.fillStyle="#06120c"; g.fillRect(0,0,W,H);
+  g.strokeStyle="rgba(60,255,140,0.08)"; g.lineWidth=1; for(let i=1;i<8;i++){ g.beginPath(); g.moveTo(W*i/8,0); g.lineTo(W*i/8,H); g.stroke(); } for(let i=1;i<6;i++){ g.beginPath(); g.moveTo(0,H*i/6); g.lineTo(W,H*i/6); g.stroke(); }
+  if(ft<0.3&&DASH.popR>=0){ const c=DASH.popR===2?"255,255,255":DASH.popR===1?"90,170,255":DASH.popR===3?"255,80,60":"120,120,120"; g.fillStyle=`rgba(${c},${(0.35*(1-ft/0.3)).toFixed(3)})`; g.fillRect(0,0,W,H); }
+  const P=preset(), bps=EN.state==="run"?rpmNow()/120*P.fire.length:0;
+  g.fillStyle=`rgba(${col},0.8)`; g.font="11px "+css("--mono"); g.fillText("ENGINE SCOPE"+(bps?` · ${Math.round(bps)} bangs/s`:""),10,16);
+  if(!SCOPE||!AC||AC.state!=="running"||!SND.on){ g.strokeStyle=`rgba(${col},0.7)`; g.beginPath(); g.moveTo(0,mid); g.lineTo(W,mid); g.stroke(); g.fillText("no sound yet: press a key here",10,H-12); return; }
+  const n=SCOPE.fftSize; if(!DASH.buf||DASH.buf.length!==n) DASH.buf=new Float32Array(n); const b=DASH.buf; SCOPE.getFloatTimeDomainData(b);
+  const span=Math.min(n-1024,Math.round(AC.sampleRate*0.12)); let st=n-span-1024, best=0; // start on the loudest bang in the first part so the picture holds still
+  for(let i=n-span-1024;i<n-span;i++){ const v=Math.abs(b[i]); if(v>best){ best=v; st=i; } } st=Math.max(0,st-30);
+  let pk=0.02; for(let i=st;i<st+span;i++) pk=Math.max(pk,Math.abs(b[i])); DASH.sg+=(0.42*H/pk-DASH.sg)*0.15;
+  g.save(); g.shadowColor=`rgba(${col},0.9)`; g.shadowBlur=8; g.strokeStyle=`rgba(${col},0.95)`; g.lineWidth=1.6; g.beginPath();
+  const per=span/W; for(let x=0;x<W;x++){ let lo=1,hi=-1; const i0=st+Math.floor(x*per), i1=st+Math.floor((x+1)*per); for(let i=i0;i<=i1;i++){ const v=b[i]; if(v<lo) lo=v; if(v>hi) hi=v; }
+    g.moveTo(x+0.5,mid-hi*DASH.sg); g.lineTo(x+0.5,mid-lo*DASH.sg+0.5); }
+  g.stroke(); g.restore(); }
+function dashExh(dt){ const cv=dashOn("#dExh"); if(!cv) return; const g=cv.getContext("2d"), W=cv.clientWidth, H=150, run=EN.state==="run", pipes=dashPipes(), P=preset();
+  g.clearRect(0,0,W,H); g.fillStyle=css("--panel"); g.fillRect(0,0,W,H);
+  // limiter crackle
+  if(run&&EN.lim>0&&Math.random()<0.5){ const p=pipes[Math.floor(Math.random()*pipes.length)]; for(let i=0;i<3;i++) DASH.fx.push({x:p.x,y:p.top,vx:(Math.random()-0.5)*200,vy:-80-Math.random()*120,t:0,life:0.3,r:2.5,kind:3}); }
+  // stacks
+  const pw=Math.max(10,Math.min(22,W/(pipes.length*3.2)));
+  for(const p of pipes){ const c=P.fire.length>12?Math.floor(p.c*P.fire.length/pipes.length):p.c, ft=EN.time-(EN.lastFireV[c]||-9), bang=run&&ft<0.1?1-ft/0.1:0;
+    const heat=Math.min(1,DASH.heat+bang*0.25*DASH.heat), r=Math.round(74+(255-74)*heat), gg=Math.round(79+(90-79)*heat), bb=Math.round(87-60*heat);
+    g.fillStyle=`rgb(${r},${gg},${bb})`; g.fillRect(p.x-pw/2,p.top,pw,p.base-p.top); g.fillStyle="rgba(0,0,0,0.35)"; g.fillRect(p.x-pw/2-2,p.top-3,pw+4,5);
+    if(bang>0){ const len=(14+90*EN.thr*(0.35+0.65*EN.x))*bang, w=pw*0.55*(0.6+0.4*bang);
+      g.save(); g.globalCompositeOperation="lighter";
+      const grd=g.createLinearGradient(0,p.top,0,p.top-len); grd.addColorStop(0,EN.thr<0.4?"rgba(120,170,255,0.9)":"rgba(255,240,180,0.95)"); grd.addColorStop(0.35,"rgba(255,150,40,0.8)"); grd.addColorStop(1,"rgba(255,60,20,0)");
+      g.fillStyle=grd; g.beginPath(); g.moveTo(p.x-w,p.top); g.quadraticCurveTo(p.x-w*0.6,p.top-len*0.6,p.x+(Math.random()-0.5)*4,p.top-len); g.quadraticCurveTo(p.x+w*0.6,p.top-len*0.6,p.x+w,p.top); g.fill(); g.restore(); } }
+  // particles: 0 fire, 1 white-hot (perfect), 2 smoke, 3 spark
+  for(const f of DASH.fx){ f.t+=dt; f.x+=f.vx*dt; f.y+=f.vy*dt; f.vy+=(f.kind===3?300:f.kind===2?-20:-60)*dt; f.vx*=Math.pow(0.2,dt); }
+  DASH.fx=DASH.fx.filter(f=>f.t<f.life&&f.y>-40);
+  for(const f of DASH.fx){ const k=1-f.t/f.life, rad=f.r*(f.kind===2?1+f.t*2:0.6+0.6*k);
+    g.save(); if(f.kind!==2) g.globalCompositeOperation="lighter";
+    g.fillStyle=f.kind===1?`rgba(220,240,255,${(0.85*k).toFixed(3)})`:f.kind===0?`rgba(255,${Math.round(120+100*k)},40,${(0.8*k).toFixed(3)})`:f.kind===2?`rgba(140,140,140,${(0.35*k).toFixed(3)})`:`rgba(255,120,60,${k.toFixed(3)})`;
+    g.beginPath(); g.arc(f.x,f.y,rad,0,7); g.fill(); g.restore(); }
+  g.fillStyle=css("--muted"); g.font="11px "+css("--mono"); g.fillText(DASH.heat>0.5?"pipes glowing: near redline":"",10,16); }
+function dashTrace(){ const cv=dashOn("#dTrace"); if(!cv) return; const g=cv.getContext("2d"), W=cv.clientWidth, H=170, h=live.engine.winHalf, now=EN.time;
+  const X=t=>10+(W-20)*(1-(now-t)/6), Y=x=>H-14-(H-30)*Math.min(1.05,x);
+  g.clearRect(0,0,W,H); g.fillStyle=css("--panel"); g.fillRect(0,0,W,H);
+  g.fillStyle=css("--ok-soft"); for(let i=1;i<EN.trace.length;i++){ const [t,,c]=EN.trace[i], t0=EN.trace[i-1][0]; g.fillRect(X(t0),Y(c+h),X(t)-X(t0)+1,Y(c-h)-Y(c+h)); }
+  g.fillStyle=css("--bad"); g.globalAlpha=0.12; g.fillRect(10,Y(1.05),W-20,Y(0.95)-Y(1.05)); g.globalAlpha=1;
+  if(EN.trace.length>1){ const grd=g.createLinearGradient(0,Y(1),0,H); grd.addColorStop(0,"rgba(255,140,40,0.28)"); grd.addColorStop(1,"rgba(255,140,40,0)");
+    g.fillStyle=grd; g.beginPath(); g.moveTo(X(EN.trace[0][0]),H-14); EN.trace.forEach(([t,x])=>g.lineTo(X(t),Y(x))); g.lineTo(X(EN.trace[EN.trace.length-1][0]),H-14); g.fill();
+    g.save(); g.shadowColor=css("--accent"); g.shadowBlur=8; g.strokeStyle=css("--accent"); g.lineWidth=2.5; g.beginPath(); EN.trace.forEach(([t,x],i)=>i?g.lineTo(X(t),Y(x)):g.moveTo(X(t),Y(x))); g.stroke(); g.restore(); }
+  const col=[css("--muted"),css("--info"),css("--ok"),css("--bad")];
+  g.font="600 11px "+css("--mono"); g.textAlign="center";
+  for(const [t,x,r,cb] of EN.marks){ const px=X(t), py=Y(x);
+    if(r===2){ g.save(); g.shadowColor="#fff"; g.shadowBlur=12; g.fillStyle="#fff"; g.beginPath(); g.arc(px,py,6,0,7); g.fill(); g.restore(); g.strokeStyle=col[2]; g.lineWidth=2.5; g.beginPath(); g.arc(px,py,9,0,7); g.stroke(); }
+    else { g.fillStyle=col[r]; g.beginPath(); g.arc(px,py,5.5,0,7); g.fill(); }
+    if((r===1||r===2)&&cb>=2){ g.fillStyle=r===2?css("--ok"):css("--info"); g.fillText("×"+cb,px,py-14); } }
+  g.textAlign="left"; g.fillStyle=css("--muted"); g.font="11px "+css("--mono"); g.fillText("needle, last 6 s · white = perfect, blue = clean, red = over-rev",14,14); }
+
 // ================= OVERVIEW and COMING pages =================
 const LOOP=[["Build","Plan, place and expand from above, like Factorio. Fix bottlenecks."],["Tend the engine","Ignite, rev and ship while you build so ore and bars keep flowing."],
  ["Raid hits","No countdown. An alarm, a banner, and the game swoops you into third person."],["Fight and strike","Defend with the gun. Hold Q to rev and call a stored engine strike."],["Repair","Back to Build mode (H). Fix what broke, ship again, keep building."]];
@@ -1099,7 +1233,7 @@ STAGE.tech={ html:()=>`<div class="page-h"><h2>Tech tree</h2><span class="ver">p
 // ================= side panel =================
 function renderTab(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
-  const box=$("#tabbody"); const m=page;
+  const box=$("#tabbody"); const m=page==="dash"?"sound":page; // the dashboard tunes the same engine
   if(tab==="tune") box.innerHTML=tuneHTML(m), mountTune(m);
   else if(tab==="versions") box.innerHTML=versionsHTML(m), mountVersions(m);
   else if(tab==="keys") box.innerHTML=keysHTML(), mountKeys();
@@ -1131,7 +1265,7 @@ function mountTune(m){
   $("#vName").addEventListener("keydown",e=>{ if(e.key==="Enter") saveVersion(m); });
 }
 function heavyCheck(){ if(preset().heavy&&live.sound.start==="crank"){ live.sound.start="hold"; sndSync(); sndFlash("This size is too heavy to crank by hand, so Start is now the starter (hold "+keyName(keymap.ignite)+").","var(--warn)"); } const t=$("#snTier"); if(t) t.textContent=preset().tier; }
-function onTuned(m){ refreshVerLine(); if(m==="sound"&&page==="sound") heavyCheck(); if(m==="raids") drawRaids(); if(m==="engine"&&page==="strike") drawStrike(); if(m==="sound"&&page==="sound"){ rebuildCurve(); sndSync(); drawCurve(); } }
+function onTuned(m){ refreshVerLine(); if(m==="sound"&&SP()) heavyCheck(); if(m==="raids") drawRaids(); if(m==="engine"&&page==="strike") drawStrike(); if(m==="sound"&&SP()){ rebuildCurve(); sndSync(); drawCurve(); } }
 function saveVersion(m){
   const nm=($("#vName").value||"").trim()||("Version "+(versionsOf(m).length+1));
   const v={id:"v"+Date.now().toString(36),name:nm,values:withEng(m,live[m]),at:new Date().toISOString(),proposed:false};
@@ -1218,7 +1352,7 @@ function typing(){ const a=document.activeElement;
 document.addEventListener("keydown",e=>{
   if(waitingKey){ e.preventDefault(); if(e.code!=="Escape"){ keymap[waitingKey]=e.code; D("keys").map=clone(keymap); queueWrite("keys"); } waitingKey=null; keysChanged(); return; }
   if(typing()) return;
-  if(page==="sound"){ if(!e.repeat){ dbgHeld.add(e.code); dbgIn("key "+keyName(e.code)+(actionFor(e.code).length?"":" (no action)")); } if(e.repeat){ if(actionFor(e.code).length) e.preventDefault(); return; } if(actionFor(e.code).length) e.preventDefault(); soundInput(e.code,true); return; }
+  if(SP()){ if(!e.repeat){ dbgHeld.add(e.code); dbgIn("key "+keyName(e.code)+(actionFor(e.code).length?"":" (no action)")); } if(e.repeat){ if(actionFor(e.code).length) e.preventDefault(); return; } if(actionFor(e.code).length) e.preventDefault(); soundInput(e.code,true); return; }
   const acts=actionFor(e.code); if(!acts.length) return;
   if(PAGES.find(p=>p.id===page).toy) e.preventDefault();
   if(e.repeat) return; held.add(e.code);
@@ -1228,33 +1362,33 @@ document.addEventListener("keydown",e=>{
   }
 });
 document.addEventListener("keyup",e=>{
-  held.delete(e.code); dbgHeld.delete(e.code); if(page==="sound"){ dbgShow(); soundInput(e.code,false); return; } const acts=actionFor(e.code);
+  held.delete(e.code); dbgHeld.delete(e.code); if(SP()){ dbgShow(); soundInput(e.code,false); return; } const acts=actionFor(e.code);
   for(const a of acts){ if(a==="ignite"){ E.holding=false; E.hold=0; } if(a==="rev") eRelease(); if(a==="arm") sRelease(); }
 });
-window.addEventListener("blur",()=>{ held.clear(); dbgHeld.clear(); if(page==="sound") dbgIn("the page lost focus"); E.holding=false; eRelease(); sRelease(); EN.gas=false; EN.holding=false; });
+window.addEventListener("blur",()=>{ held.clear(); dbgHeld.clear(); if(SP()) dbgIn("the page lost focus"); E.holding=false; eRelease(); sRelease(); EN.gas=false; EN.holding=false; });
 const NOCLICK="button,input,select,textarea,label,a,summary,.opt,.seg,#sndCurve";
 document.addEventListener("mousedown",e=>{
   const code="Mouse"+e.button;
-  if(page==="sound") dbgIn(keyName(code)+" "+(!e.target.closest("#stage")?"outside the play area":e.target.closest(NOCLICK)?"on a control (ignored)":"in the play area"));
+  if(SP()) dbgIn(keyName(code)+" "+(!e.target.closest("#stage")?"outside the play area":e.target.closest(NOCLICK)?"on a control (ignored)":"in the play area"));
   if(waitingKey){ if(e.target.closest("[data-key]")) return; e.preventDefault(); e.stopPropagation(); keymap[waitingKey]=code; D("keys").map=clone(keymap); queueWrite("keys"); waitingKey=null; keysChanged(); return; }
-  if(page!=="sound"||!e.target.closest("#stage")||e.target.closest(NOCLICK)) return;
+  if(!SP()||!e.target.closest("#stage")||e.target.closest(NOCLICK)) return;
   if(soundInput(code,true)) e.preventDefault();
 },true);
-document.addEventListener("mouseup",e=>{ if(page==="sound"){ dbgIn("up "+keyName("Mouse"+e.button)); soundInput("Mouse"+e.button,false); } },true);
-document.addEventListener("pointerdown",e=>{ if(page==="sound") dbgIn("pointerdown "+e.pointerType+" btn"+e.button+" on "+(e.target.id||e.target.tagName)); },true);
-document.addEventListener("contextmenu",e=>{ if(page==="sound"&&e.target.closest("#stage")&&!e.target.closest(NOCLICK)) e.preventDefault(); });
+document.addEventListener("mouseup",e=>{ if(SP()){ dbgIn("up "+keyName("Mouse"+e.button)); soundInput("Mouse"+e.button,false); } },true);
+document.addEventListener("pointerdown",e=>{ if(SP()) dbgIn("pointerdown "+e.pointerType+" btn"+e.button+" on "+(e.target.id||e.target.tagName)); },true);
+document.addEventListener("contextmenu",e=>{ if(SP()&&e.target.closest("#stage")&&!e.target.closest(NOCLICK)) e.preventDefault(); });
 function resetEngine(){ Object.assign(E,{lit:false,ever:false,steps:0,combo:0,best:0,idle:0,last:null,hold:0,holding:false,log:[]}); E.rv.on=false; const l=$("#eLog"); if(l) l.innerHTML=""; eFlash(`Reset. Hold ${keyName(keymap.ignite)} to ignite.`); updE(); }
 function resetStrike(){ Object.assign(S,{kills:0,thru:0,called:0,g:[],bolts:[],fx:[],last:null}); S.rv.on=false; sFlash("Reset the field."); updS(); }
 
 // ================= loop =================
 let lastT=performance.now(), raf=0;
 function tickAt(now){ const dt=Math.max(0,Math.min(0.1,(now-lastT)/1000)); lastT=now;
-  if(page==="sound"){ dbgFrames++; if(now-dbgT0>=1000){ dbgFps=Math.round(dbgFrames*1000/(now-dbgT0)); dbgFrames=0; dbgT0=now; dbgShow(); } } engineTick(dt); strikeTick(dt); soundTick(dt); }
+  if(SP()){ dbgFrames++; if(now-dbgT0>=1000){ dbgFps=Math.round(dbgFrames*1000/(now-dbgT0)); dbgFrames=0; dbgT0=now; dbgShow(); } } engineTick(dt); strikeTick(dt); soundTick(dt); }
 function frame(now){ tickAt(performance.now()); raf=requestAnimationFrame(frame); }
 function toyStop(){}
 raf=requestAnimationFrame(frame);
 setInterval(()=>{ const n=performance.now(); if(n-lastT>45) tickAt(n); },33); // keeps time moving if the frame loop is paused (some embedded views)
-window.addEventListener("resize",()=>{ if(page==="strike") fitStrike(); if(page==="raids"){ fitCanvas($("#rCanvas"),200); drawRaids(); } if(page==="sound"){ fitCanvas($("#sndCanvas"),300); fitCanvas($("#sndCurve"),170); fitCanvas($("#sndTrace"),110); } if($("#feel")){ fitCanvas($("#feel"),150); drawFeel(page); } });
+window.addEventListener("resize",()=>{ if(page==="strike") fitStrike(); if(page==="raids"){ fitCanvas($("#rCanvas"),200); drawRaids(); } if(SP()){ fitCanvas($("#sndCanvas"),300); fitCanvas($("#sndCurve"),170); fitCanvas($("#sndTrace"),110); } if(page==="dash") dashFit(); if($("#feel")){ fitCanvas($("#feel"),150); drawFeel(page); } });
 
 // ================= storage =================
 let db=null; const sync=$("#sync"); const writing={}, pending={};
