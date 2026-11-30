@@ -27,7 +27,7 @@ namespace GrandEngine
         static readonly BKind[][] TabKinds =
         {
             new BKind[0],
-            new[] { BKind.Belt, BKind.Inserter, BKind.Splitter, BKind.Chest },
+            new[] { BKind.Belt, BKind.Inserter, BKind.Splitter, BKind.Chest, BKind.Wall },
             new[] { BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Lab, BKind.Forge },
             new[] { BKind.Rack, BKind.Arm },
         };
@@ -121,6 +121,7 @@ namespace GrandEngine
                 case BKind.Arm: return new Color(0.35f, 0.85f, 0.45f);
                 case BKind.Chest: return new Color(0.6f, 0.45f, 0.3f);
                 case BKind.Lab: return new Color(0.45f, 0.75f, 1f);
+                case BKind.Wall: return new Color(0.5f, 0.52f, 0.56f);
                 default: return new Color(0.95f, 0.8f, 0.25f);
             }
         }
@@ -131,7 +132,7 @@ namespace GrandEngine
             {
                 case BKind.Belt: return "BELT"; case BKind.Splitter: return "SPLIT"; case BKind.Smelter: return "SMELT"; case BKind.Forge: return "FORGE";
                 case BKind.Drill: return "DRILL"; case BKind.BigDrill: return "BIG\nDRILL"; case BKind.Assembler: return "ASM"; case BKind.Rack: return "RACK";
-                case BKind.Arm: return "ARM"; case BKind.Chest: return "CHEST"; case BKind.Lab: return "LAB"; default: return "INS";
+                case BKind.Arm: return "ARM"; case BKind.Chest: return "CHEST"; case BKind.Lab: return "LAB"; case BKind.Wall: return "WALL"; default: return "INS";
             }
         }
 
@@ -149,6 +150,7 @@ namespace GrandEngine
                 case BKind.Rack: return "Stoking rack by the engine: what an inserter puts on it becomes cards in your hand during a burn.";
                 case BKind.Arm: return "Combo arm against the engine: catches a combo from its belt; Q fires it in a burn.";
                 case BKind.Lab: return "Lab: holds research parts (gears, bars, circuits, cut aurite, lenses; 10 of each). Queued research starts from lab stock, and each lab makes research faster. Inserters feed it, and pass parts lab to lab.";
+                case BKind.Wall: return "Wall: blocks Gleaners. About 3 times as tough as other buildings; Brutes chew through. Leave gaps and hold them with your gun.";
                 case BKind.Chest: return "Chest: holds 400 items. Hold E to put in everything you carry; click an item on its panel to take it. Inserters put into it and take out of it.";
                 default: return "Inserter: moves one item from the belt behind it into what is in front (engine, smelter, assembler, forge, rack). Belts can't do that on their own.";
             }
@@ -367,16 +369,16 @@ namespace GrandEngine
                 Slot(new Rect(r.x + 8 * s, r.y + 8 * s, 70 * s, 70 * s), Ore.Color(rc.outT), on ? rc.name.ToUpper() : "?", "", !on);
                 var ts = new GUIStyle(mid); ts.normal.textColor = on ? Color.white : new Color(0.55f, 0.55f, 0.58f);
                 GUI.Label(new Rect(r.x + 92 * s, r.y + 6 * s, 400 * s, 30 * s), $"{rc.name}   value {Ore.Value(rc.outT)}   {rc.time:0}s   ({60f / rc.time:0.#}/min)", ts);
-                // ingredient chips
+                // ingredient tags
                 float ix = r.x + 92 * s;
                 var listed = new System.Collections.Generic.List<OreType>();
                 foreach (var t in rc.ins)
                 {
                     if (listed.Contains(t)) continue; listed.Add(t);
                     int c = 0; foreach (var u in rc.ins) if (u == t) c++;
-                    var chip = new Rect(ix, r.y + 44 * s, 150 * s, 32 * s);
-                    Fill(chip, Ore.Color(t) * 0.6f + new Color(0, 0, 0, 0.4f));
-                    GUI.Label(chip, $" {c} x {Ore.Name(t)}", new GUIStyle(small) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false });
+                    var tag = new Rect(ix, r.y + 44 * s, 150 * s, 32 * s);
+                    Fill(tag, Ore.Color(t) * 0.6f + new Color(0, 0, 0, 0.4f));
+                    GUI.Label(tag, $" {c} x {Ore.Name(t)}", new GUIStyle(small) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false });
                     ix += 158 * s;
                 }
                 if (!on) GUI.Label(new Rect(ix + 6 * s, r.y + 46 * s, 260 * s, 30 * s), $"Research \"{(i == 1 ? "Electronics" : i == 2 ? "Optics" : "Automation")}\" (T)", small);

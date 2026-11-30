@@ -109,6 +109,7 @@ namespace GrandEngine
             Flash?.Invoke(picks[k].name.ToUpper(), new Color(0.4f, 1f, 0.6f));
             picks = null;
             Time.timeScale = 1;
+            Fight.OnStage(); // v8 slice 2: a cleared stage earns a breach charge
             Begin(index + 1);
         }
 

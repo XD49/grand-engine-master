@@ -15,6 +15,30 @@ namespace GrandEngine
         Transform body, backpack;
         float actT, mineProgress, vy, repairT;
         public float deadT;
+        // v8 slice 2: the Diver can be hurt. Down at 0: the carry spills, a drop pod brings you back.
+        public float hp = Fight.DiverHp;
+        float hurtT = 99f; bool podSent;
+        public float HurtAgo => hurtT;
+        public void Hurt(float d)
+        {
+            if (Dead || d <= 0) return;
+            hp -= d; hurtT = 0;
+            IsoCamera.Kick(0.1f + d * 0.01f); Sfx.Hurt();
+            if (hp <= 0) Down();
+        }
+        void Down()
+        {
+            var spill = new List<OreType>(carry);
+            while (carry.Count > 0) RemoveTop();
+            if (spill.Count > 0) Spill.MakeMixed(transform.position, spill);
+            deadT = Fight.DownTime; hp = 0;
+            body.gameObject.SetActive(false);
+            cc.enabled = false;
+            mineProgress = 0;
+            Telemetry.Log("downed", "spilled", spill.Count);
+            EngineCore.I?.Flash?.Invoke(spill.Count > 0 ? $"YOU WENT DOWN   {spill.Count} items spilled where you fell" : "YOU WENT DOWN", new Color(1f, 0.3f, 0.25f));
+            Fight.OnDowned();
+        }
         bool holding;
         public float ShipHold { get; private set; }
         public bool Dead => deadT > 0;
@@ -84,6 +108,7 @@ namespace GrandEngine
             if (Dead) return;
             deadT = Tune.RespawnTime;
             while (carry.Count > 0) RemoveTop(); // what you carried burns with you
+            Fight.OnDowned(); // v8: a breach fails if you go down
             body.gameObject.SetActive(false);
             cc.enabled = false;
             mineProgress = 0;
@@ -93,6 +118,7 @@ namespace GrandEngine
         {
             transform.position = PodPos;
             cc.enabled = true;
+            hp = Fight.DiverHp; podSent = false;
             body.gameObject.SetActive(true);
             IsoCamera.Kick(0.2f);
         }
@@ -102,12 +128,15 @@ namespace GrandEngine
             if (Dead)
             {
                 deadT -= Time.deltaTime;
-                Hint = $"Reprinting at the rebirth pod... {Mathf.CeilToInt(deadT)}";
+                Hint = $"Drop pod incoming... {Mathf.CeilToInt(deadT)}";
+                if (!podSent && deadT <= 0.6f) { podSent = true; DropPod.Make(PodPos, 0.6f); }
                 if (deadT <= 0) { deadT = 0; Respawn(); }
                 return;
             }
             if (Shift.I && Shift.I.Modal) return;
             if (Hud.Typing) return;
+            hurtT += Time.deltaTime;
+            if (hurtT > Fight.RegenDelay) hp = Mathf.Min(Fight.DiverHp, hp + Fight.RegenRate * Time.deltaTime);
             Move();
             Act();
             EngineKeys();
@@ -169,14 +198,17 @@ namespace GrandEngine
         void Move()
         {
             var m = In.Move();
-            float yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f;
+            float yaw = Fight.Blend > 0.5f ? Fight.Yaw : IsoCamera.I ? IsoCamera.I.Yaw : 45f;
             var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
             var right = Quaternion.Euler(0, yaw, 0) * Vector3.right;
             var dir = fwd * m.y + right * m.x;
             const float slow = 1f; // v7.1: a heavy stack no longer slows you
             vy = cc.isGrounded ? -1f : vy - 20f * Time.deltaTime;
-            cc.Move((dir * Tune.MoveSpeed * Mathf.Max(0.6f, slow) + Vector3.up * vy) * Time.deltaTime);
-            if (dir.sqrMagnitude > 0.01f)
+            float run = In.Held(K.Run) ? Fight.RunMult : 1f;
+            cc.Move((dir * Tune.MoveSpeed * run * Mathf.Max(0.6f, slow) + Vector3.up * vy) * Time.deltaTime);
+            if (Fight.On && (Fight.Aiming || In.LeftHeld))
+                body.rotation = Quaternion.Slerp(body.rotation, Quaternion.Euler(0, Fight.Yaw, 0), 1f - Mathf.Exp(-20f * Time.deltaTime));
+            else if (dir.sqrMagnitude > 0.01f)
                 body.rotation = Quaternion.Slerp(body.rotation, Quaternion.LookRotation(dir), 1f - Mathf.Exp(-14f * Time.deltaTime));
             body.localPosition = new Vector3(0, dir.sqrMagnitude > 0.01f ? Mathf.Abs(Mathf.Sin(Time.time * 11f)) * 0.06f : 0, 0);
         }
@@ -211,6 +243,9 @@ namespace GrandEngine
             var p = transform.position;
             var eng = EngineCore.I;
             bool atEngine = eng && eng.InReach(p);
+            // v8 slice 2: at a sealed side with a breach charge, hold E to start the breach raid
+            int sideHere = Fight.SideOfPos(p);
+            bool sealHere = atEngine && !EngineCore.SideOpen(sideHere) && Fight.Charges > 0 && !Fight.Breaching;
             // Repair aura: wrecks you walk past fix themselves (no key), as long as you can pay.
             var wreck = NearestWreck(p, Tune.RepairAura);
             repairT += Time.deltaTime;
@@ -219,7 +254,7 @@ namespace GrandEngine
                 repairT = 0; wreck.Repair(); IsoCamera.Kick(0.03f);
                 wreck = NearestWreck(p, Tune.RepairAura);
             }
-            var pile = JackpotPile.Nearest(p, Slots.PileReach);
+            var pile = Spill.Nearest(p, Surges.PileReach);
             var forge = NearestOf<Forge>(p, 1.8f, f => f.Catalysts > 0);
             var chargeDrill = NearestOf<Drill>(p, 2.4f, d => d.charges > 0);
             var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.items.Count > 0 && b.stalled > 0.8f);
@@ -233,8 +268,9 @@ namespace GrandEngine
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             NearChest = chest;
             bool takeOut = atEngine && eng.output.Count > 0 && !Full && !eng.Running;
-            if (wreck) Hint = "Repairing... walk past wrecks to fix them";
-            else if (pile) Hint = $"Hold E: scoop the jackpot ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";
+            if (sealHere) Hint = Fight.CanBreach ? $"Hold E: BREACH the {Fight.SideName(sideHere)} side   (3 waves; if you go down, it fails)" : $"Breach ready again in {Fight.BreachCool:0}s";
+            else if (wreck) Hint = "Repairing... walk past wrecks to fix them";
+            else if (pile) Hint = $"Hold E: gather the spill ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";
             else if (chest) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (takeOut) Hint = $"Hold E: take the forged bars ({eng.output.Count} waiting)";
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? (Tune.Combos ? "Click cards to feed in order   (hold E feeds your ore)" : "Click a card to feed it   (hold E feeds your ore)") : (Tune.Combos ? "Click cards to feed in order" : "Click a card to feed it");
@@ -258,6 +294,12 @@ namespace GrandEngine
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
             actT += Time.deltaTime;
 
+            if (sealHere && Fight.CanBreach)
+            {
+                mineProgress = actT / Fight.BreachHold;
+                if (actT >= Fight.BreachHold) { actT = 0; mineProgress = 0; Fight.StartBreach(sideHere); }
+                return;
+            }
             if (pile)
             {
                 if (actT >= Tune.PickupInterval * 0.3f) { actT = 0; Add(pile.TakeOne()); Sfx.Klink(1f + 0.02f * pile.ore.Count, false); }
@@ -305,8 +347,8 @@ namespace GrandEngine
                 if (mineProgress >= 1f)
                 {
                     mineProgress = 0;
-                    // v8: a pick is a spin too (no drill: doubles and a rare jackpot at your feet)
-                    int got = Slots.SpinHand(transform.position, dep.type, dep.Rich);
+                    // v8: a pick is a strike too (no drill: twins and a rare surge at your feet)
+                    int got = Surges.StrikeHand(transform.position, dep.type, dep.Rich);
                     for (int g = 0; g < got; g++) Add(dep.type);
                     IsoCamera.Kick(got > 1 ? 0.14f : 0.08f); Sfx.Pick();
                     Telemetry.HandMined++;

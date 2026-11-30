@@ -100,14 +100,14 @@ namespace GrandEngine
     }
 
     public enum Upg { Capacity, Carry, Pick, Tolerance }
-    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill, Assembler, Rack, Arm, Inserter, Chest, Lab }
+    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill, Assembler, Rack, Arm, Inserter, Chest, Lab, Wall }
 
     public static class GameState
     {
         public static long Credits;
         public static int Runs, Meltdowns, Redlines;
         public static readonly int[] Level = new int[4];
-        public const int Kinds = 12;
+        public const int Kinds = 13;
         public static readonly int[] Stock = new int[Kinds];   // buildings in hand, by BKind
         public static readonly int[] Bought = new int[Kinds];
         public static int Catalysts;                       // carried by the engineer
@@ -124,7 +124,7 @@ namespace GrandEngine
             Credits = 0; Runs = Meltdowns = Redlines = 0;
             for (int i = 0; i < Level.Length; i++) Level[i] = 0;
             for (int i = 0; i < Stock.Length; i++) { Stock[i] = 0; Bought[i] = 0; }
-            Catalysts = 0; Embers = 0; Integrity = Tune.IntegrityMax; Streak = 0; EngineTree.Reset(); Slots.Reset(); LastShipTime = -999f;
+            Catalysts = 0; Embers = 0; Integrity = Tune.IntegrityMax; Streak = 0; EngineTree.Reset(); Surges.Reset(); LastShipTime = -999f;
             BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0; ForgeYield = 0.3f; QueueCap = 2; SmeltSpeed = 1f; BarsMade = 0; Smelted[0] = Smelted[1] = Smelted[2] = 0; Combo.ResetCodex();
             delivered.Clear(); deliveredSum = 0; BestPerMinute = 0;
         }
@@ -159,7 +159,7 @@ namespace GrandEngine
         public static int BestPerMinute;
 
         public static readonly string[] UpgNames = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)" };
-        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Rack", "Combo arm", "Inserter", "Chest", "Lab" };
+        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Rack", "Combo arm", "Inserter", "Chest", "Lab", "Wall" };
 
         public static long UpgCost(Upg u)
         {

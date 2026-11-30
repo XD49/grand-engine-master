@@ -49,13 +49,14 @@ namespace GrandEngine
         {
             Application.runInBackground = true;
             t0 = Time.time; nextSnap = 0;
+            Fight.OnNote = Note;
             Note($"bot start: speed x{speed}, {minutes} game minutes, shift error sd {shiftSd}");
             foreach (var id in Wishlist) { var n = Tech.Find(id); if (n != null) Tech.Click(n); }
             Note("queued research: " + string.Join(", ", Tech.Queue.ConvertAll(n => n.id)));
             StartCoroutine(Brain());
         }
 
-        void OnDestroy() { In.FakeClear(); if (Time.timeScale > 1f) Time.timeScale = 1f; }
+        void OnDestroy() { if (Fight.OnNote == (System.Action<string>)Note) Fight.OnNote = null; In.FakeClear(); if (Time.timeScale > 1f) Time.timeScale = 1f; }
 
         void Update()
         {
@@ -79,6 +80,7 @@ namespace GrandEngine
             }
             if (sh && sh.index != lastStage) { lastStage = sh.index; Note($"STAGE {sh.index + 1} begins, quota {sh.quota}"); }
             SpendPoints();
+            AutoFire();
             if (GT >= nextSnap) { nextSnap += 120f; Snapshot(); }
             if (GT >= minutes * 60f) Finish();
         }
@@ -102,7 +104,7 @@ namespace GrandEngine
             var c = new int[Ore.All.Length]; foreach (var t in En.carry) c[(int)t]++;
             var sb = new StringBuilder(); for (int i = 0; i < c.Length; i++) if (c[i] > 0) sb.Append($"{(OreType)i}={c[i]} ");
             int chestN = 0; foreach (var ch in Chest.All) chestN += ch.items.Count;
-            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); engine lv {EngineTree.Level}; jackpots {Slots.Jackpots}; hot {(Slots.Hot ? Slots.HotMult.ToString("0.0") : "-")}; embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}");
+            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); engine lv {EngineTree.Level}; surges {Surges.SurgeHits}; resonance {(Surges.Resonant ? Surges.ResonanceMult.ToString("0.0") : "-")}; embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}");
         }
 
         void Finish()
@@ -112,7 +114,8 @@ namespace GrandEngine
             StopAllCoroutines(); In.FakeClear(); Time.timeScale = 1f;
             var sh = Shift.I;
             Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}, integrity {GameState.Integrity:0}");
-            Note($"SLOTS: spins {Slots.Spins}, doubles {Slots.Doubles}, jackpots {Slots.Jackpots}, grand {Slots.Grands} ({Slots.JackpotOre} ore), pot now {Slots.Pot:0}, pile trips {pileTrips}");
+            Note($"FIGHT: raids {Fight.Raids}, breaches won {Fight.Breaches} failed {Fight.BreachFails}, sides open {Fight.OpenCount}, kills {Fight.Kills}, stolen {Fight.Stolen} ore (of {Surges.Strikes} strikes), downs {Fight.Downs}, buildings broken {Fight.Broken}, engine bites {Fight.Bites}, cracked {Fight.Cracked:0.0}%, defend trips {defends}");
+            Note($"SURGES: strikes {Surges.Strikes}, twins {Surges.Twins}, surges {Surges.SurgeHits}, deep {Surges.DeepHits} ({Surges.SurgeOre} ore), swell now {Surges.Swell:0}, pile trips {pileTrips}");
             try
             {
                 var dir = System.IO.Path.Combine(System.IO.Directory.GetParent(Application.dataPath).FullName, "PlaytestLogs");
@@ -130,10 +133,13 @@ namespace GrandEngine
             {
                 if (En.Dead) { Status = "dead, waiting"; In.FakeMove = Vector2.zero; yield return null; continue; }
                 Want();
+                // 0. v8 slice 2: fight Gleaners near the floor, then open sealed sides when quiet
+                if (Threat() != null) { yield return Defend(25f); continue; }
+                if (BreachReady()) { yield return DoBreach(); continue; }
                 // 1. burn when the engine is ready
                 if (E.State == EngineState.Idle && ReadyToBurn()) { yield return Burn(); continue; }
-                // 1b. v8: scoop jackpot piles (they are worth a trip)
-                if (JackpotPile.All.Count > 0) { yield return ScoopPile(); continue; }
+                // 1b. v8: gather spills (they are worth a trip)
+                if (Spill.All.Count > 0) { yield return GatherSpill(); continue; }
                 // 2. take bars out of the tray if nothing does it for us
                 if (E.TrayFull && outChest && outChest.items.Count > 0) { yield return TakeAll(outChest); continue; } // v7.3: a full tray stops smelting
                 if (E.State == EngineState.Idle && (E.output.Count >= 10 && !outputLine || E.TrayFull)) { yield return TakeBars(); continue; }
@@ -436,19 +442,19 @@ namespace GrandEngine
             if (put > 0) Telemetry.Log("window_put", "item", "bot", "n", put, "into", "Engine");
         }
 
-        // ---------------- jackpots ----------------
+        // ---------------- spills ----------------
         public int pileTrips;
-        IEnumerator ScoopPile()
+        IEnumerator GatherSpill()
         {
-            JackpotPile best = null; float bd = float.MaxValue;
-            foreach (var q in JackpotPile.All) { if (!q) continue; float d = (q.transform.position - P).sqrMagnitude; if (d < bd) { bd = d; best = q; } }
-            if (best == null) { JackpotPile.All.RemoveAll(q => !q); yield break; }
-            Status = "scooping a jackpot"; pileTrips++;
+            Spill best = null; float bd = float.MaxValue;
+            foreach (var q in Spill.All) { if (!q) continue; float d = (q.transform.position - P).sqrMagnitude; if (d < bd) { bd = d; best = q; } }
+            if (best == null) { Spill.All.RemoveAll(q => !q); yield break; }
+            Status = "gathering a spill"; pileTrips++;
             yield return WalkTo(best.transform.position, 1.0f);
             In.FakePress(K.Interact);
             float t = 0; while (best && t < 8f) { t += Time.deltaTime; yield return null; }
             In.FakeRelease(K.Interact);
-            if (best) { Note("could not scoop a pile; it stays"); JackpotPile.All.Remove(best); }
+            if (best) { Note("could not gather a spill; it stays"); Spill.All.Remove(best); }
         }
 
         // ---------------- the burn ----------------
@@ -495,6 +501,93 @@ namespace GrandEngine
             tm = 0; while (E.State == EngineState.Report && tm < 3f) { tm += Time.deltaTime; yield return null; }
             if (E.State == EngineState.Report) In.FakeTap(K.Overdrive);
             yield return null; yield return null;
+        }
+
+        // ---------------- fighting (v8 slice 2) ----------------
+        public int defends;
+        Gleaner Nearest(float range)
+        {
+            Gleaner best = null; float bd = range * range;
+            foreach (var g in Gleaner.All) { if (!g) continue; var d = g.transform.position - P; d.y = 0; if (d.sqrMagnitude < bd) { bd = d.sqrMagnitude; best = g; } }
+            return best;
+        }
+        // shoot from the hip at anything close, whatever else the bot is doing
+        void AutoFire()
+        {
+            if (!En || En.Dead || Gleaner.All.Count == 0) return;
+            var g = Nearest(14f);
+            if (g) Fight.BotShoot(g);
+        }
+        Gleaner Threat()
+        {
+            var g = Nearest(22f);
+            if (g) return g;
+            foreach (var x in Gleaner.All) if (x && x.loot.Count > 0 && (x.transform.position - P).magnitude < 30f) return x;
+            return null;
+        }
+        IEnumerator Defend(float maxT)
+        {
+            defends++;
+            Status = "defending";
+            float t = 0;
+            while (t < maxT)
+            {
+                if (En.Dead) { In.FakeMove = Vector2.zero; yield break; }
+                var g = Threat();
+                if (!g) break;
+                var d = g.transform.position - P; d.y = 0;
+                float m = d.magnitude;
+                In.FakeMove = m > 9f ? ToInput(d.normalized) : m < 4f ? ToInput(-d.normalized) : Vector2.zero;
+                Fight.BotShoot(g);
+                t += Time.deltaTime;
+                yield return null;
+            }
+            In.FakeMove = Vector2.zero;
+        }
+        bool BreachReady()
+        {
+            if (!Fight.CanBreach || Fight.RaidIn < 60f || E.State != EngineState.Idle || E.Running) return false;
+            foreach (var g in Gleaner.All) if (g) return false;
+            return true;
+        }
+        IEnumerator DoBreach()
+        {
+            int side = -1;
+            foreach (var s in new[] { 0, 1, 3 }) if (!Fight.Open[s]) { side = s; break; }
+            if (side < 0) yield break;
+            Status = "breaching " + Fight.SideName(side);
+            float c = EngineCore.Half + 4f;
+            // walk round the engine by its corners, then to the seal
+            var seal = Fight.Out(side) * (EngineCore.Half + 1.2f);
+            var corner = new Vector3(Mathf.Sign(seal.x == 0 ? P.x + 0.01f : seal.x) * c, 0, Mathf.Sign(seal.z == 0 ? P.z + 0.01f : seal.z) * c);
+            var near = new Vector3(Mathf.Sign(corner.x) * c, 0, -c); // the south corner on the same side
+            if (side == 0) { yield return WalkTo(new Vector3(c, 0, -c), 1.5f); yield return WalkTo(new Vector3(c, 0, c), 1.5f); }
+            else { yield return WalkTo(near, 1.5f); }
+            yield return WalkTo(seal, 1.0f);
+            In.FakePress(K.Interact);
+            float t = 0; while (!Fight.Breaching && t < 4f) { t += Time.deltaTime; yield return null; }
+            In.FakeRelease(K.Interact);
+            if (!Fight.Breaching) { if (!Fight.StartBreach(side)) { Note("could not start a breach"); yield break; } }
+            int fails = Fight.BreachFails;
+            t = 0;
+            while (Fight.Breaching && t < 240f)
+            {
+                if (En.Dead) { In.FakeMove = Vector2.zero; yield return null; t += Time.deltaTime; continue; }
+                var g = Nearest(40f);
+                if (g)
+                {
+                    var d = g.transform.position - P; d.y = 0; float m = d.magnitude;
+                    In.FakeMove = m > 10f ? ToInput(d.normalized) : m < 4f ? ToInput(-d.normalized) : Vector2.zero;
+                    Fight.BotShoot(g);
+                }
+                else { var d = seal + Fight.Out(side) * 3f - P; d.y = 0; In.FakeMove = d.magnitude > 2f ? ToInput(d.normalized) : Vector2.zero; }
+                t += Time.deltaTime;
+                yield return null;
+            }
+            In.FakeMove = Vector2.zero;
+            Note(Fight.Open[side] ? $"breach done: {Fight.SideName(side)} open" : Fight.BreachFails > fails ? "breach failed, will retry" : "breach still running after 240 s");
+            yield return WalkTo(side == 0 ? new Vector3(c, 0, c) : near, 2f);
+            if (side == 0) yield return WalkTo(new Vector3(c, 0, -c), 2f);
         }
 
         // ---------------- walking ----------------

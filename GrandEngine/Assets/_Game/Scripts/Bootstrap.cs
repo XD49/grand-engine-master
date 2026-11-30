@@ -51,6 +51,7 @@ namespace GrandEngine
             Grid.Clear();
             Deposit.All.Clear();
             new GameObject("Factory").AddComponent<Factory>();
+            Fight.Make(); // v8 slice 2: before the engine, which reads which sides are open
             EngineCore.Make();
 
             // v7.1: every vein sits on the south side, the one side that is open and powered at stage 1.
@@ -65,6 +66,20 @@ namespace GrandEngine
             foreach (var v in big) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 3, v.t, Random.Range(0.9f, 1.3f), world, 1);
             (int x, int z, OreType t)[] far = { (-10, wall - 30, OreType.Iron), (6, wall - 31, OreType.Copper), (16, wall - 34, OreType.Coal), (-19, wall - 35, OreType.Aurite) };
             foreach (var v in far) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 3, v.t, Random.Range(1.3f, 1.7f), world, 2);
+
+            // v8 slice 2: veins behind the sealed sides (rich ones), the reward for a breach raid
+            int[] closed = { 0, 1, 3 };
+            OreType[][] sideOre = { new[] { OreType.Iron, OreType.Coal, OreType.Copper, OreType.Iron }, new[] { OreType.Copper, OreType.Coal, OreType.Aurite, OreType.Copper }, new[] { OreType.Iron, OreType.Copper, OreType.Coal, OreType.Aurite } };
+            (int o, int a)[] spots = { (5, -9), (9, 6), (14, -2), (19, 8) };
+            for (int c = 0; c < 3; c++)
+            {
+                var d = Grid.Dirs[closed[c]]; var ac = new Vector2Int(-d.y, d.x);
+                for (int k = 0; k < 4; k++)
+                {
+                    var t = d * (EngineCore.R + 1 + spots[k].o) + ac * (spots[k].a + Random.Range(-1, 2));
+                    PlaceAt(t.x, t.y, k == 3 ? 3 : 2, sideOre[c][k], k == 3 ? 1.1f : 0.6f, world, 1);
+                }
+            }
 
             // Ancient craters at the map's edge: the old civilisation's stakes, written on the land
             for (int i = 0; i < 3; i++)
@@ -104,7 +119,7 @@ namespace GrandEngine
                 bool free = true;
                 for (int i = -1; i <= size; i++) for (int j = -1; j <= size; j++) if (!Grid.Free(o + new Vector2Int(i, j))) free = false;
                 if (!free) continue;
-                Deposit.Make(o, size, type, rate, parent).ring = ring; // v8: ring 0 starter, 1 big, 2 far (richer jackpot piles)
+                Deposit.Make(o, size, type, rate, parent).ring = ring; // v8: ring 0 starter, 1 big, 2 far (richer surges)
                 return;
             }
         }

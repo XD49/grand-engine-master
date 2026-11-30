@@ -30,7 +30,7 @@ namespace GrandEngine
         public static float Radius => (BaseReach + ReachPerStage * Stage) * (1f + BurnReach * Mathf.Max(0, Level - 1f));
         public static float HalfWidth => EngineCore.Half + Overhang;
 
-        public static bool Needs(Building b) => !(b is BeltTile || b is Splitter || b is Crossing || b is Rack || b is Chest || b is EngineCore);
+        public static bool Needs(Building b) => !(b is BeltTile || b is Splitter || b is Crossing || b is Rack || b is Chest || b is EngineCore || b is Wall);
         public static bool Covers(Vector3 p)
         {
             float reach = Radius;

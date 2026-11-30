@@ -37,6 +37,28 @@ namespace GrandEngine
         public static void Kick(float amount) { if (I) I.kick = Mathf.Max(I.kick, amount); }
         public static void Rumble(float amount) { if (I) I.rumble = Mathf.Max(I.rumble, amount); }
 
+        // v8 slice 2: Fight mode swoops from the iso view down to over the Diver's right shoulder (perspective).
+        void FightView(Quaternion isoRot, Vector3 jitter)
+        {
+            float fb = Fight.Blend;
+            if (fb <= 0f || !target) { cam.orthographic = true; return; }
+            float fk = Mathf.SmoothStep(0f, 1f, fb);
+            float ortho = cam.orthographicSize;
+            cam.orthographic = false;
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, Fight.Aiming ? 42f : 60f, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
+            float dIso = ortho / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            var isoPos = focus - isoRot * Vector3.forward * dIso;
+            var frot = Quaternion.Euler(Fight.Pitch, Fight.Yaw, 0f);
+            var pivot = target.position + Vector3.up * 1.6f + frot * Vector3.right * 1.0f;
+            float dist = Fight.Aiming ? 2.2f : 3.8f;
+            var back = -(frot * Vector3.forward);
+            int mask = ~((1 << Layers.Player) | (1 << Layers.Debris));
+            if (Physics.SphereCast(target.position + Vector3.up * 1.6f, 0.25f, (pivot + back * dist - (target.position + Vector3.up * 1.6f)).normalized, out var hit, dist + 0.6f, mask, QueryTriggerInteraction.Ignore)) dist = Mathf.Max(0.5f, hit.distance - 0.1f);
+            var fpos = pivot + back * dist;
+            transform.position = Vector3.Lerp(isoPos, fpos, fk) + transform.rotation * jitter * 0.15f;
+            transform.rotation = Quaternion.Slerp(isoRot, frot, fk);
+        }
+
         void LateUpdate()
         {
             if (In.Down(K.RotLeft)) yawTarget -= 90f;
@@ -45,7 +67,7 @@ namespace GrandEngine
             // Burn cam: during a burn at the engine, swoop in low and close; pull back out to build.
             if (In.Down(K.Cam)) BurnCamOn = !BurnCamOn;
             var e = EngineCore.I; var en = Engineer.I;
-            bool burnView = BurnCamOn && e && en && e.Running && e.InReach(en.transform.position);
+            bool burnView = BurnCamOn && !Fight.On && e && en && e.Running && e.InReach(en.transform.position);
             burnK = Mathf.MoveTowards(burnK, burnView ? 1f : 0f, Time.deltaTime / 0.6f);
             float k = Mathf.SmoothStep(0, 1, burnK);
             var tp = target ? target.position : focus; var toEng = new Vector3(-tp.x, 0, -tp.z); var want = target ? Vector3.Lerp(tp, tp + (toEng.sqrMagnitude > 0.01f ? toEng.normalized * 2.5f : Vector3.zero) + Vector3.up * 2.2f, k) : focus; // v7.1: swoop toward the wall you stand at
@@ -56,6 +78,7 @@ namespace GrandEngine
             transform.rotation = rot;
             transform.position = focus - rot * Vector3.forward * 60f + rot * jitter;
             cam.orthographicSize = Mathf.Lerp(size, 6.8f, k) + shake * 0.15f;
+            FightView(rot, jitter);
             kick = Mathf.MoveTowards(kick, 0, 2.5f * Time.deltaTime);
             rumble = 0f;
         }

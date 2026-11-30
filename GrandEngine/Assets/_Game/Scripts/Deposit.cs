@@ -13,7 +13,7 @@ namespace GrandEngine
         public OreType type;
         public float rate = 1f; // drill speed multiplier from the vein itself
         public Drill drill;
-        // v8: which ring the vein sits in (0 starter, 1 big, 2 far: powered only at later stages). Richer rings spill bigger jackpot piles.
+        // v8: which ring the vein sits in (0 starter, 1 big, 2 far: powered only at later stages). Richer rings surge bigger.
         public int ring;
         public const float RichPerRing = 0.4f;
         public float Rich => Mathf.Pow(1f + RichPerRing, ring);
@@ -428,7 +428,7 @@ namespace GrandEngine
             {
                 head.Rotate(0, 360f * dt * Mult, 0);
                 t += dt;
-                if (t >= Interval) { t = 0; int n = Slots.Spin(this); for (int i = 0; i < n; i++) buffer.Enqueue(deposit.type); if (Random.value < Tune.ChargeDrillOdds) FoundCharge(); } // v8: every output is a spin
+                if (t >= Interval) { t = 0; int n = Surges.Strike(this); for (int i = 0; i < n; i++) buffer.Enqueue(deposit.type); if (Random.value < Tune.ChargeDrillOdds) FoundCharge(); } // v8: every output is a strike
             }
             // v6.6: ore stays in the drill's buffer. Take it by hand or put an inserter on it.
         }

@@ -187,6 +187,7 @@ namespace GrandEngine
             for (int i = 0; i < RecipeOn.Length; i++) RecipeOn[i] = false;
             // v6.6: nothing is unlocked. You start with your hands. v7.1: except the chest, you need somewhere to put things.
             Unlocked[(int)BKind.Chest] = true;
+            Unlocked[(int)BKind.Wall] = true; // v8 slice 2: walls from the start, built by hand
             Unlocked[(int)BKind.Belt] = Unlocked[(int)BKind.Inserter] = Unlocked[(int)BKind.Drill] = true;
             LabBoost = 0.5f; LastFromLab = 0;
             SocketCap = 2; ArmMult = 1f; BeltMult = InserterMult = DrillMult = Crude;
@@ -232,6 +233,7 @@ namespace GrandEngine
             B(BKind.Chest, 1f, Fe, Fe, Fe, Fe),
             B(BKind.Lab, 4f, G, G, G, CuB, CuB, FeB, FeB),
             B(BKind.Arm, 5f, G, G, G, CuB, CuB),
+            B(BKind.Wall, 1f, FeB, FeB),
         });
         public static Recipe For(BKind k) { foreach (var r in Builds) if (r.kind == k) return r; return null; }
         public static Recipe ForItem(OreType t) { foreach (var r in Parts) if (r.item == t) return r; return null; }
@@ -363,7 +365,7 @@ namespace GrandEngine
 
         public static void Reset()
         {
-            BKind[] d = { BKind.Belt, BKind.Inserter, BKind.Chest, BKind.Splitter, BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Rack, BKind.Arm, BKind.Lab };
+            BKind[] d = { BKind.Belt, BKind.Inserter, BKind.Chest, BKind.Splitter, BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Rack, BKind.Wall, BKind.Lab }; // v8: the wall takes the combo arm's slot (combos are off)
             for (int i = 0; i < 10; i++) Slot[i] = (int)d[i];
         }
 

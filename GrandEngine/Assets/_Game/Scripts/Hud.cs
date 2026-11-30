@@ -98,7 +98,7 @@ namespace GrandEngine
             float x = tl.x + 12 * s, y = tl.y + 8 * s, w = tl.width - 24 * s;
             float integ = GameState.Integrity / EngineTree.IntegrityCap;
             GUI.Label(new Rect(x, y, w, 30 * s), $"ENGINE STAGE {sh.index + 1}", mid); y += 30 * s;
-            GUI.Label(new Rect(x, y, w, 22 * s), $"Integrity {GameState.Integrity:0}/{EngineTree.IntegrityCap:0}  (meltdowns crack it)", small); y += 22 * s;
+            GUI.Label(new Rect(x, y, w, 22 * s), $"Integrity {GameState.Integrity:0}/{EngineTree.IntegrityCap:0}  (meltdowns, bites crack it)", small); y += 22 * s;
             Bar(new Rect(x, y, w, 8 * s), integ, integ > 0.5f ? new Color(0.55f, 0.85f, 1f) : integ > 0.25f ? new Color(1f, 0.7f, 0.25f) : new Color(1f, 0.3f, 0.2f)); y += 12 * s;
             // v7.4 C: the score rolls up instead of jumping
             if (sh.shipped < shownShipped || sh.index != shownStage) { shownShipped = sh.shipped; shownStage = sh.index; }
@@ -133,22 +133,25 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 50 * s), QueueText(e), small);
             XpStrip(tr.x, tr.yMax + 6 * s, tr.width, s);
             FloorStrip(tr.x, tr.yMax + 46 * s, tr.width, s);
+            FightStrip(tr.x, tr.yMax + 82 * s, tr.width, s);
             PileLabels(s);
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
             if (e.Running) BurnUI(e, en, s, W, H);
 
             // ---- Bottom: hotbar, hint, controls
-            if (!e.Running) Quickbar(s, W, H);
+            if (!e.Running && !Fight.On) Quickbar(s, W, H);
+            FightHud(s, W, H);
             if (b.on) GUI.Label(new Rect(0, H - 282 * s, W, 28 * s), $"BUILD: {GameState.BNames[(int)b.sel].Replace(" x10", "")}  facing {"NESW"[b.dir]}   {b.Status}", new GUIStyle(center) { fontStyle = FontStyle.Bold });
 
             if (en.MineProgress > 0) Bar(new Rect(W / 2 - 100 * s, H - 124 * s, 200 * s, 10 * s), en.MineProgress, new Color(1f, 0.6f, 0.2f));
             GUI.Label(new Rect(0, H - 110 * s, W, 34 * s), en.Hint, new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter });
             if (!e.Running && en.ShipHold > 0) Bar(new Rect(W / 2 - 100 * s, H - 80 * s, 200 * s, 10 * s), en.ShipHold, new Color(1f, 0.55f, 0.15f));
-            string ctrl = e.Running
+            string ctrl = Fight.On && !e.Running ? "WASD move    SHIFT run    MOUSE look    LEFT fire    RIGHT aim    E gather / mine / take    H build mode"
+                : e.Running
                 ? "HOLD SPACE rev, let go in the window to shift    Click cards (1-6) to feed" + (Tune.Combos ? "    Q combo arm" : "") + "    HOLD F ship    V vent"
                 : b.on ? "Left-drag lay belts (straight; draw across a belt to cross it)    Right-click pick up    R rotate    1-0 pick    B exit build"
-                : "WASD walk    E hand work    1-0 / B build    TAB inventory    T tech tree    HOLD F ignite" + (GameState.Catalysts > 0 ? "    C charge" : "") + "    Z/X camera    Y burn cam    F9 note";
+                : "WASD walk    E hand work    1-0 / B build    TAB inventory    T tech tree    HOLD F ignite" + (GameState.Catalysts > 0 ? "    C charge" : "") + "    Z/X camera    Y burn cam    H fight mode    F9 note";
             GUI.Label(new Rect(0, H - 70 * s, W, 30 * s), ctrl, center);
 
             // Hover info for splitters

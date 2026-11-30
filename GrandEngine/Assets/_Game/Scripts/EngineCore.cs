@@ -184,8 +184,8 @@ namespace GrandEngine
         int shownSides = -1;
         // v7 sides: they open one per engine stage (S first, then N, E, W). An open side takes ore in and gives bars out.
         static readonly int[] OpenOrder = { 2, 0, 1, 3 };
-        public static int SidesOpen => 1; // v7.2: the south side only, for now
-        public static bool SideOpen(int side) { for (int i = 0; i < SidesOpen; i++) if (OpenOrder[i] == side) return true; return false; }
+        public static int SidesOpen => Fight.OpenCount; // v8 slice 2: the south side is open; the others open by breach raids
+        public static bool SideOpen(int side) => Fight.Open[side];
         public static int OpensAtStage(int side) => System.Array.IndexOf(OpenOrder, side) + 1;
         public bool OutputOpen(Vector2Int from) => SideOpen(SideOf(from));
 
@@ -481,7 +481,8 @@ namespace GrandEngine
             if (forged > 0) { HotLevel = hotNext; queue.Add(batch); warm = false; dryT = 0; Telemetry.Log("batch_add", "bars", forged, "value", bv, "speed", batch.speed, "fire", tier, "hot", hotNext, "queue", queue.Count, "seconds", batch.Left); }
             report.forged = forged; report.fireTier = tier; report.bestPerfect = BestPerfect; report.hot = forged > 0 ? hotNext : 0; report.batchValue = bv; report.batchSecs = forged > 0 ? batch.Left : 0; report.oreIn = ForgeIn;
             Power.OnShip(Multiplier);
-            Slots.OnShip(Multiplier, tier); // v8: a good ship makes the floor hot
+            Surges.OnShip(Multiplier, tier); // v8: a good ship makes the ground resonate
+            Fight.OnShip(Steps, tier); // v8 slice 2: Attention and the engine strike
             float mended = Mathf.Min(mendIn, EngineTree.IntegrityCap - GameState.Integrity);
             GameState.Integrity += mended; report.mended = mended;
             GameState.Runs++;

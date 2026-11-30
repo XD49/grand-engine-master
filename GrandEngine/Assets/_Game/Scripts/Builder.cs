@@ -44,6 +44,7 @@ namespace GrandEngine
         void Update()
         {
             var eng = Engineer.I;
+            if (Fight.On) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; } // v8: no building in Fight mode
             if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
             if (In.Down(K.Build)) { on = !on; last = null; }
             // v6.4: 1-0 follow the quickbar (set it from the inventory, TAB)
@@ -164,6 +165,7 @@ namespace GrandEngine
                 case BKind.Arm: ComboArm.Make(origin); break;
                 case BKind.Inserter: Inserter.Make(origin, dir); break;
                 case BKind.Chest: Chest.Make(origin); break;
+                case BKind.Wall: Wall.Make(origin); break;
                 case BKind.Lab: Lab.Make(origin, dir); break;
                 case BKind.Belt: lastBelt = BeltTile.Make(origin, dir); break;
                 case BKind.Splitter: Splitter.Make(origin, dir); break;

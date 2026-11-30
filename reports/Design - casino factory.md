@@ -8,6 +8,26 @@ Date: 2026-11-30, agreed in chat. This is the one reference for the v8 direction
 
 **Unique selling point:** two views of one world. Nobody has paired a deep factory game with real ground combat.
 
+## Words: design terms vs what the player sees (your rule, 2026-11-30)
+- **We design with casino mechanics everywhere,** and docs use casino words so we understand each other.
+- **The player never sees casino words.** In-game text, the HUD, banners and store pages use engine and world words. The odds stay honest and shown, just phrased in the fiction.
+- **In-game words (approved 2026-11-30; the code uses them too, so nothing casino shows even in the source):**
+
+| Design term | In-game word | Example on screen |
+|---|---|---|
+| spin / roll | strike | "every strike can surge" |
+| double | twin strike | "TWIN" |
+| jackpot | **Surge** | "SURGE!  14 iron   (1 in 300)" |
+| GRAND jackpot | **Deep Surge** | "DEEP SURGE!!!" |
+| progressive pot | **the Swell** | "SWELL 86" |
+| jackpot pile | spill | "Hold E: gather the spill (14 iron)" |
+| hot floor | **Resonance** | "RESONANCE x1.6  42s" |
+| mini jackpot from a Gleaner | hoard | "A Gleaner's hoard!  (1 in 40)" |
+| breach spin | breach bounty | "EAST SIDE OPEN!  Bounty: 18 copper" |
+| triple | x3 | "x3 BOUNTY" |
+| research chips | **keys** (iron, copper, steel, gilt...) | "Needs 40 steel keys" |
+| casino / dopamine | never said | — |
+
 ## Pillars
 - **Hand first, automation later:** you start on foot (hands, pick, gun), then come drills, drones, trains, turrets and vehicles.
 - **Master of the engine:** the burn is the heart. A good ship makes the floor luckier and fires the engine strike, your biggest weapon.

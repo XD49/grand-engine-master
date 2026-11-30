@@ -254,9 +254,9 @@ namespace GrandEngine
             Box(new Rect(x + bw * 3, y, bw - 8 * s, 78 * s), "Coal left", $"{e.Count}", numStyle, Color.white, e.Count == 0 ? "empty: feed coal" : $"dry in {Mathf.Max(0, e.StarveIn):0}s");
             y += 84 * s;
 
-            // v6.6 shift log: one chip per gear shift this burn (+0.25 per step, doubled in the red)
+            // v6.6 shift log: one tag per gear shift this burn (+0.25 per step, doubled in the red)
             float lx = x;
-            var chip = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(small.fontSize * 0.8f) };
+            var tag = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(small.fontSize * 0.8f) };
             string[] sw = { "SHORT", "CLEAN", "PERFECT", "OVER" };
             Color[] sc = { new Color(0.55f, 0.55f, 0.6f), new Color(0.94f, 0.48f, 0.23f), new Color(1f, 0.85f, 0.3f), new Color(1f, 0.3f, 0.25f) };
             int from = Mathf.Max(0, e.shifts.Count - 9);
@@ -267,11 +267,11 @@ namespace GrandEngine
                 var r = new Rect(lx, y, cw, 22 * s);
                 bool last = i == e.shifts.Count - 1;
                 Fill(r, last ? Color.Lerp(sc[k], Color.white, e.ShiftPop * 0.6f) : sc[k] * new Color(1, 1, 1, 0.45f));
-                chip.normal.textColor = last ? Color.black : Color.white;
-                GUI.Label(r, sw[k], chip);
+                tag.normal.textColor = last ? Color.black : Color.white;
+                GUI.Label(r, sw[k], tag);
                 lx += cw + 4 * s;
             }
-            if (e.shifts.Count == 0) { chip.normal.textColor = new Color(0.65f, 0.65f, 0.68f); chip.alignment = TextAnchor.MiddleLeft; GUI.Label(new Rect(lx, y, 520 * s, 22 * s), "No shifts yet: hold SPACE to rev, let go in the window", chip); }
+            if (e.shifts.Count == 0) { tag.normal.textColor = new Color(0.65f, 0.65f, 0.68f); tag.alignment = TextAnchor.MiddleLeft; GUI.Label(new Rect(lx, y, 520 * s, 22 * s), "No shifts yet: hold SPACE to rev, let go in the window", tag); }
             y += 30 * s;
 
             // honest heat dial
