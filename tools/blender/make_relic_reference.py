@@ -130,7 +130,7 @@ for z in (0.35, 1.45):
 text("Label_Player", "player 1.8 m", (0, -HALF - 3.4, 0.02), 0.4)
 for o in REF.objects: o.hide_select = True
 
-# ---------------- RIG_EXAMPLE (one bank of a south arm, beside the platform) ----------------
+# ---------------- RIG_EXAMPLE (one inline-4 arm, vertical pistons, beside the platform) ----------------
 CUR[0] = RIG
 OX, CZ = 26.0, 2.3                         # off to the east so it never overlaps your model
 CY = -8.6                                  # crank centre (arm runs along Y like the south arm)
@@ -138,9 +138,9 @@ crank = cyl("Crank", 0.24, 7.2, (OX, CY, CZ), M_RIG, rot=(math.pi / 2, 0, 0), v=
 bpy.ops.object.select_all(action="DESELECT"); crank.select_set(True); bpy.context.view_layer.objects.active = crank
 bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)           # unrotated object: spins about its local Y
 crank["rod_length"] = 1.6
-PIN_DEG = [0, 90, 270, 180]; YS = [-6.1 + 4.5, -4.6 + 4.5, -3.1 + 4.5, -1.6 + 4.5]   # cylinder spacing 1.5 m
+PIN_DEG = [0, 180, 180, 0]          # inline-4: pins 1 and 4 up together, 2 and 3 down
 THROW = 0.5
-cyl_y = [CY - 2.5 + i * 1.5 + 0.25 for i in range(4)]
+cyl_y = [CY - 2.5 + i * 1.5 + 0.25 for i in range(4)]   # cylinder spacing 1.5 m, one straight row
 for i, y in enumerate(cyl_y):
     a = math.radians(PIN_DEG[i])
     p = empty(f"Pin_{i + 1}", (OX + THROW * math.sin(a), y, CZ + THROW * math.cos(a)), "SPHERE", 0.18, parent=crank)
@@ -152,35 +152,33 @@ for k in range(6):   # spokes so you can see it spin
     ang = k * math.pi / 3
     sp = box(f"Flywheel_spoke{k}", (0.2, 0.32, 1.5), (OX + 0.75 * math.sin(ang), CY + 4.0, CZ + 0.75 * math.cos(ang)), M_RIG, rot=(0, ang, 0))
     parent_keep(sp, fly)
-# one bank (L = leaning toward -X), pistons modelled anywhere along their bore, origin at the wrist pin
-for side, s in (("L", -1), ("R", 1)):
-    d = Vector((s * math.sqrt(0.5), 0, math.sqrt(0.5)))
-    tilt = (0, s * math.pi / 4, 0)
-    for i, y in enumerate(cyl_y):
-        wp = Vector((OX, y, CZ)) + d * 2.2
-        pis = cyl(f"Piston_{i + 1}{side}", 0.55, 0.7, wp + d * 0.25, M_RIG, rot=tilt, v=12)
-        # put the origin on the wrist pin (the rod's small end)
-        bpy.ops.object.select_all(action="DESELECT"); pis.select_set(True); bpy.context.view_layer.objects.active = pis
-        S.cursor.location = wp; bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
-        rod = box(f"Rod_{i + 1}{side}", (0.16, 0.12, 1.6), (OX, y, CZ + 0.8), M_RIG)   # points up local +Z from its origin
-        bpy.ops.object.select_all(action="DESELECT"); rod.select_set(True); bpy.context.view_layer.objects.active = rod
-        S.cursor.location = (OX, y, CZ); bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
-        # exhaust stack with its flame point
-        base = Vector((OX + s * 2.7, y, 5.0))
-        cyl(f"Stack_{i + 1}{side}", 0.33, 1.5, base + Vector((0, 0, 0.75)), M_RIG, v=8)
-        fl = empty(f"Flame_{i + 1}{side}", base + Vector((0, 0, 1.55)), "SINGLE_ARROW", 0.8)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=5, radius=0.35, location=fl.location + Vector((0, 0, 0.5)))
-        fm_ = link(bpy.context.object); fm_.name = f"FlameMesh_{i + 1}{side}"; fm_.scale = (1, 1, 1.8); fm_.data.materials.append(M_FLAME)
-        parent_keep(fm_, fl)
+# one straight row, pistons stand vertical above the crank; origin at the wrist pin
+for i, y in enumerate(cyl_y):
+    wp = Vector((OX, y, CZ + 2.2))
+    pis = cyl(f"Piston_{i + 1}", 0.55, 0.7, wp + Vector((0, 0, 0.25)), M_RIG, v=12)
+    bpy.ops.object.select_all(action="DESELECT"); pis.select_set(True); bpy.context.view_layer.objects.active = pis
+    S.cursor.location = wp; bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+    bore = cyl(f"Bore_{i + 1}_guide", 0.6, 1.9, (OX, y, CZ + 2.95), M_RIG, v=12)   # where the cylinder wall goes
+    bore.display_type = "WIRE"; bore.hide_render = True
+    rod = box(f"Rod_{i + 1}", (0.16, 0.12, 1.6), (OX, y, CZ + 0.8), M_RIG)   # points up local +Z from its origin
+    bpy.ops.object.select_all(action="DESELECT"); rod.select_set(True); bpy.context.view_layer.objects.active = rod
+    S.cursor.location = (OX, y, CZ); bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+    # exhaust stack on top, with its flame point
+    base = Vector((OX + 1.1, y, 4.6))
+    cyl(f"Stack_{i + 1}", 0.3, 2.2, base + Vector((0, 0, 1.1)), M_RIG, v=8)
+    fl = empty(f"Flame_{i + 1}", base + Vector((0, 0, 2.25)), "SINGLE_ARROW", 0.8)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=5, radius=0.35, location=fl.location + Vector((0, 0, 0.5)))
+    fm_ = link(bpy.context.object); fm_.name = f"FlameMesh_{i + 1}"; fm_.scale = (1, 1, 1.8); fm_.data.materials.append(M_FLAME)
+    parent_keep(fm_, fl)
 S.cursor.location = (0, 0, 0)
 text("Label_Rig", "RIG EXAMPLE: names + pivots the code drives\n(see rig_preview.py in the Text editor)", (OX, CY - 6.5, 0.02), 0.6)
 
 # ---------------- preview script (same maths the game will use) ----------------
 PREVIEW = '''# Rig preview: Run Script, then press Play (Space). Uses the same maths the game will use.
-# The crank spins about its local Y. Each Piston_<n><side> slides along the line from the crank
+# The crank spins about its local Y. Each Piston_<n> slides along the line from the crank
 # axis to its own origin (the wrist pin), held by a rod of crank["rod_length"] to Pin_<n>.
-# Rod_<n><side> sits on Pin_<n> and points (local +Z) at the wrist pin.
-# Flame_<n><side> lights up just after its piston passes the top.
+# Rod_<n> sits on Pin_<n> and points (local +Z) at the wrist pin.
+# Flame_<n> lights up just after its piston passes the top.
 import bpy, math
 from mathutils import Vector, Matrix
 

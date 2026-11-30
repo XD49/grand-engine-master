@@ -38,7 +38,7 @@ To make a mouth that a belt runs into:
 
 ## 2. What the code moves
 
-Each of the four engines is a V8 with one crank, eight pistons, eight rods, one flywheel and eight stacks with fire. Name each engine by side, `Engine_S`, `Engine_N`, `Engine_E` and `Engine_W`, and put the parts inside it:
+Each of the four engines is a straight 4: one row of four cylinders standing **vertical** above the crank. So each engine has one crank, four pistons, four rods, one flywheel and four stacks with fire. Name each engine by side, `Engine_S`, `Engine_N`, `Engine_E` and `Engine_W`, and put the parts inside it:
 
 ```
 Engine_S                (empty; origin anywhere, usually the arm's centre on the ground)
@@ -46,31 +46,30 @@ Engine_S                (empty; origin anywhere, usually the arm's centre on the
 ├─ Crank_S              spins about its own local Y axis
 │  ├─ Pin_S_1 … Pin_S_4 empties at each crank pin centre, children of the crank
 │  └─ Flywheel_S        child of the crank (spins with it), or a separate object on the same axis
-├─ Piston_S_1L … 4L     origin on the wrist pin; slides along its cylinder's axis
-├─ Piston_S_1R … 4R
-├─ Rod_S_1L … 4R        origin on the crank pin; local +Z points along the rod to the wrist pin
-├─ Flame_S_1L … 4R      empty at each stack's lip, +Z (Blender) pointing out of the stack
+├─ Piston_S_1 … 4       origin on the wrist pin; slides straight up and down its cylinder
+├─ Rod_S_1 … 4          origin on the crank pin; local +Z points along the rod to the wrist pin
+├─ Flame_S_1 … 4        empty at each stack's lip, +Z (Blender) pointing out of the stack
 │  └─ FlameMesh_…       the fire itself, child of the empty
-└─ Cut_S                the section-cut version of the near bank (see section 4)
+└─ Cut_S                the section-cut casing, near half removed (see section 4)
 ```
 
-Numbering: cylinder 1 is nearest the centre pit. **L** is the bank leaning left when you stand at the lever looking toward the pit, and **R** leans right. Cylinders 1L and 1R share Pin 1, as on a real V8.
+Numbering: cylinder 1 is nearest the centre pit, cylinder 4 nearest the bellhousing.
 
 ### Pivots: the part that matters
 
 1. **Crank:** set the origin on the crank axis and apply rotation and scale (Ctrl+A → Rotation & Scale), so the object's local Y is the crank axis. Code only ever sets the angle about local Y.
    - Model the crank so its local Y points from the bellhousing toward the pit. This can be any direction in the world; just apply the rotation afterwards.
-2. **Pins:** place one empty at the centre of each crank pin (the offset journal the rod hangs on), then parent it to the crank. Keep the offset from the crank axis to the pin's centre the same for all four; this is the throw. The example file uses 0.5 m. The four pins sit at 0°, 90°, 270° and 180° around the axis, as on a real cross-plane V8.
-3. **Pistons:** set each piston's origin on the wrist pin (where the rod's small end attaches), with the piston at its rest pose anywhere in its bore. Code reads the line from the crank axis to this origin as the cylinder's axis, so **the origin must sit on the bore's centre line**. Rotation can be anything; code only moves the piston along that line.
+2. **Pins:** place one empty at the centre of each crank pin (the offset journal the rod hangs on), then parent it to the crank. Keep the offset from the crank axis to the pin's centre the same for all four; this is the throw. The example file uses 0.5 m. The pins of cylinders 1 and 4 point the same way, and the pins of 2 and 3 point the opposite way (0°, 180°, 180°, 0°), as on a real straight 4. So pistons 1 and 4 rise together while 2 and 3 fall.
+3. **Pistons:** set each piston's origin on the wrist pin (where the rod's small end attaches), with the piston anywhere in its bore. The bore stands vertical, straight above the crank axis, so **the origin must sit directly above the crank axis**. Code reads the line from the crank axis up to this origin as the cylinder's axis, and only moves the piston along it.
 4. **Rods:** set the origin at the centre of the big end (on the crank pin), with the rod modelled along local +Z and its length to the wrist pin as a custom property `rod_length` on the crank (1.6 m in the example). Code places the rod on its pin and aims +Z at the wrist pin.
 5. **Flywheel:** set its origin on the crank axis. Parenting it to the crank is simplest.
 6. **Flames:** use an empty at the stack lip with Blender +Z pointing out of the stack. The fire mesh is a child of it, modelled at full size (the biggest fire you'd ever want). Code scales the empty from 0 up to 1, so the fire grows out of the lip.
 
-Check: the rod length must be bigger than the throw plus the piston's sideways offset, or the piston can't reach. The usual ratio is rod = 3 to 3.5 × throw.
+Check: the rod must be longer than the throw. The usual ratio is rod = 3 to 3.5 × throw.
 
 ### Try it in Blender
 
-The file's `RIG_EXAMPLE` collection is a small working rig, built off to the east so it never overlaps your model. Open the Text Editor, pick `rig_preview.py`, press **Run Script**, then play the timeline (Space). It uses the same maths the game will use. If you name your own parts the same way (`Crank`, `Pin_<n>`, `Piston_<n><side>`, `Rod_<n><side>`, `Flame_<n><side>`), the script drives your model too. That's the quickest way to test your pivots before export.
+The file's `RIG_EXAMPLE` collection is a small working straight-4 rig. It has wire guides (`Bore_<n>_guide`) showing where each cylinder wall goes, and it's built off to the east so it never overlaps your model. Open the Text Editor, pick `rig_preview.py`, press **Run Script**, then play the timeline (Space). It uses the same maths the game will use. If you name your own parts the same way (`Crank`, `Pin_<n>`, `Piston_<n>`, `Rod_<n>`, `Flame_<n>`), the script drives your model too. That's the quickest way to test your pivots before export.
 
 ## 3. How the code will drive it
 
@@ -79,23 +78,23 @@ This is my side; it's here so you know what each name feeds.
 - **Crank angle:** each frame, `angle += speed × dt`, where speed comes from the engine's rev. It runs slow at idle, fast at the top, and drops to zero when the side stalls. The flywheel turns with it.
 - **Pistons:** for each piston, take its pin's position, project it onto the bore line, and slide the piston to the point that is exactly `rod_length` from the pin. This is the standard slider-crank, solved exactly, so it never stretches.
 - **Rods:** placed on their pin, aimed at their piston.
-- **Fire:** each cylinder fires as its piston passes the top. The cross-plane order is 1-8-4-3-6-5-7-2. The flame empty is scaled up quickly, then shrinks.
+- **Fire:** each cylinder fires as its piston passes the top, in the straight-4 order 1-3-4-2. The flame empty is scaled up quickly, then shrinks.
   - Fire size and colour come from rev, so idle gives small puffs.
   - The fire tier (from the shift streak, 0 to 4) adds height and changes colour. At the top tier every stack burns at once.
-- **Ship moment:** at the hold before the beam fires, the crank spins up hard and all 32 stacks fire together.
+- **Ship moment:** at the hold before the beam fires, the crank spins up hard and all 16 stacks fire together.
 
 Shaking, glow and sound are added by code, so you don't need to model them.
 
 ## 4. The section cut (F view)
 
-Code can't cut meshes at runtime cheaply, so the cut view is a swap. When F glides the camera in, the near bank's whole casing hides and a pre-cut version appears in its place.
+Code can't cut meshes at runtime cheaply, so the cut view is a swap. When F glides the camera in, the near half of the casing hides and a pre-cut version appears in its place.
 
 - **`Block_S`** is the normal engine.
-- **`Cut_S`** is a copy of the casing for the near bank (the one the camera sees), already sliced through the cylinder centres. Cap the cut faces with a separate material named `cut_hatch`, which I'll give a hatched texture.
+- **`Cut_S`** is a copy of the casing, already sliced through the cylinder centres on a vertical plane along the row, with the half nearest the camera removed. Cap the cut faces with a separate material named `cut_hatch`, which I'll give a hatched texture.
 - The pistons, rods and crank are the same moving objects in both views. Don't duplicate them.
-- In my V8 test, the cut is a plane through one bank's cylinder axes, with everything on the near side removed. The camera looks at it about 45° down. A Boolean Difference with a big box does it. Apply the modifier before export.
+- With vertical cylinders the camera can look at the cut almost straight from the side. A Boolean Difference with a big box does it. Apply the modifier before export.
 
-Name the near-bank parts so code knows which to hide: anything under `Block_S` named `*_Near` hides when the cut shows.
+Name the near-half parts so code knows which to hide: anything under `Block_S` named `*_Near` hides when the cut shows.
 
 ## 5. Export to Unity
 
@@ -117,7 +116,7 @@ Name the near-bank parts so code knows which to hide: anything under `Block_S` n
 - [ ] Each mouth is centred on a tile column, at least 1.0 m wide and 1.2 m tall, with its floor at 0 to 0.12 m, and named `Mouth_<side>_<n>`.
 - [ ] Each lever box is reachable: the player stands within 1.6 m of the edge, or on the platform.
 - [ ] Each crank's origin is on its axis and its local Y is the axis, with rotation applied.
-- [ ] Each piston's origin is on the bore centre line, at the wrist pin.
+- [ ] Each piston's origin is at the wrist pin, directly above the crank axis.
 - [ ] Each rod's origin is at the big end, with local +Z along the rod.
 - [ ] `rod_length` is set on each crank.
 - [ ] Each flame empty is at its stack lip with +Z pointing out.
