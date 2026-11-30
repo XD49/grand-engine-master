@@ -131,7 +131,11 @@ namespace GrandEngine
             Sfx.Alarm(); IsoCamera.Kick(0.3f);
             Note($"RAID: {what} at the {SideName(RaidSide)} (attention {Attention:0})");
             Telemetry.Log("raid", "side", SideName(RaidSide), "gleaners", RaidSize, "brutes", RaidBrutes, "attention", Attention);
+#if UNITY_EDITOR
             if (!BotPlayer.I) swoopPending = true;
+#else
+            swoopPending = true;
+#endif
             NextRaid = T + RaidGap();
         }
 
