@@ -1,0 +1,571 @@
+<title>Grand Engine Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column logbook of collapsible panels, sticky header with jump chips; toys sit inside panels. */
+:root{
+  --bg:#eef0f2; --panel:#ffffff; --sunk:#e3e6ea; --line:#cfd4da; --fg:#1b2027; --muted:#5b6470;
+  --accent:#d0661c; --accent-ink:#ffffff; --accent-soft:#fbe3d1; --brass:#9a7a2e;
+  --ok:#2f7d4f; --ok-soft:#dcefe2; --warn:#a86a00; --warn-soft:#f7ead0; --bad:#b33a2e; --bad-soft:#f6dcd8; --info:#2f5f9e; --info-soft:#dde7f5;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14171b; --panel:#1c2026; --sunk:#252a31; --line:#343a43; --fg:#e6e8eb; --muted:#9aa3ae;
+  --accent:#f08a3e; --accent-ink:#1a0f06; --accent-soft:#3a2516; --brass:#d1b36a;
+  --ok:#6cc08e; --ok-soft:#1d3326; --warn:#e3b04f; --warn-soft:#3a2e15; --bad:#ef7c6f; --bad-soft:#3d1f1b; --info:#86aee6; --info-soft:#1d2a3d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1c2026; --sunk:#252a31; --line:#343a43; --fg:#e6e8eb; --muted:#9aa3ae;
+  --accent:#f08a3e; --accent-ink:#1a0f06; --accent-soft:#3a2516; --brass:#d1b36a;
+  --ok:#6cc08e; --ok-soft:#1d3326; --warn:#e3b04f; --warn-soft:#3a2e15; --bad:#ef7c6f; --bad-soft:#3d1f1b; --info:#86aee6; --info-soft:#1d2a3d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:760px;margin:0 auto}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.01em;margin:0;line-height:1;text-transform:uppercase}
+h1 span{color:var(--accent)}
+.tag{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;font-size:13px;text-decoration:none;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.chips a:focus-visible,.chips a:hover{border-color:var(--accent)}
+.sync{font-size:12px;color:var(--muted)}
+.pillars{margin:16px 0 6px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pillar{background:var(--panel);border:1px solid var(--line);padding:10px 12px;border-radius:6px}
+.pillar b{display:block;font-family:var(--display);font-size:19px;text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
+.pillar small{color:var(--muted);font-size:12.5px}
+@media (max-width:420px){.pillars{grid-template-columns:1fr}}
+.howto{font-size:13px;color:var(--muted);margin:10px 0 14px}
+section.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:10px 0;scroll-margin-top:120px}
+section.panel>button.head{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;cursor:pointer}
+section.panel>button.head:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
+.head .t{flex:1;min-width:0}
+.head .t b{display:block;font-family:var(--display);font-weight:600;font-size:21px;line-height:1.1;letter-spacing:.01em}
+.head .t small{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
+.head .caret{color:var(--muted);transition:transform .15s}
+section.open .head .caret{transform:rotate(90deg)}
+.pill{flex:none;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;text-transform:uppercase;letter-spacing:.04em}
+.s-agreed{background:var(--ok-soft);color:var(--ok)} .s-open{background:var(--info-soft);color:var(--info)}
+.s-needs{background:var(--accent-soft);color:var(--accent)} .s-parked{background:var(--sunk);color:var(--muted)} .s-next{background:var(--warn-soft);color:var(--warn)}
+.toy-badge{flex:none;font-family:var(--mono);font-size:11px;color:var(--brass);border:1px solid var(--brass);border-radius:4px;padding:1px 5px}
+.body{display:none;padding:0 14px 16px;border-top:1px solid var(--line)}
+section.open .body{display:block}
+.body h3{font-family:var(--display);font-weight:600;font-size:16px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
+.body ul{margin:6px 0;padding-left:20px}
+.body li{margin:3px 0}
+.body p{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--sunk);font-weight:600;font-size:12.5px}
+tr:last-child td{border-bottom:none}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12.5px}
+textarea{width:100%;min-height:84px;font:inherit;font-size:14.5px;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:9px 10px;resize:vertical}
+textarea:focus{outline:2px solid var(--accent);outline-offset:0}
+.saved{font-size:12px;color:var(--muted);margin-top:4px;min-height:18px}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:8px 13px;cursor:pointer;touch-action:manipulation}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tune{display:grid;gap:10px;margin-top:6px}
+.tune label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13.5px;align-items:center}
+.tune label input{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.tune .v{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.tune .v.diff{color:var(--accent);font-weight:600}
+.toy{background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:8px}
+.gauge{position:relative;height:34px;background:var(--panel);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.gauge .win{position:absolute;top:0;bottom:0;background:var(--ok-soft);border-left:1px solid var(--ok);border-right:1px solid var(--ok)}
+.gauge .perf{position:absolute;top:0;bottom:0;background:var(--ok);opacity:.55}
+.gauge .needle{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--accent);left:0}
+.gauge .ticks{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--muted);padding:0 3px}
+.holdbtn{width:100%;padding:16px;font-size:17px;font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;user-select:none;-webkit-user-select:none;touch-action:none}
+.holdbtn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.readout div{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px 8px}
+.readout small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.readout b{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.log{display:flex;gap:4px;flex-wrap:wrap;min-height:24px;margin-top:8px}
+.log span{font-family:var(--mono);font-size:11.5px;padding:2px 6px;border-radius:4px}
+.r0{background:var(--sunk);color:var(--muted);border:1px solid var(--line)} .r1{background:var(--info-soft);color:var(--info)} .r2{background:var(--ok-soft);color:var(--ok)} .r3{background:var(--bad-soft);color:var(--bad)}
+.flash{font-weight:600;min-height:24px;margin-top:8px}
+.state{font-family:var(--mono);font-size:13px;padding:6px 8px;border-radius:5px;margin-top:8px}
+.state.cold{background:var(--info-soft);color:var(--info)} .state.lit{background:var(--accent-soft);color:var(--accent)} .state.idle{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+canvas{display:block;width:100%;max-width:100%;border-radius:6px;background:var(--panel);border:1px solid var(--line);touch-action:none}
+.steps{display:grid;gap:6px;margin-top:8px}
+.step{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.step b{font-family:var(--display);font-size:17px;font-weight:600}
+.step.on{border-color:var(--accent);background:var(--accent-soft)}
+.step .k{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:18px}
+.step p{margin:2px 0 0;font-size:13.5px;display:none}
+.step.on p{display:block}
+.q{border:1px solid var(--line);border-radius:6px;padding:10px;margin:8px 0;background:var(--panel)}
+.q b{display:block;margin-bottom:6px}
+.q .row .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.note{font-size:12.5px;color:var(--muted)}
+a{color:var(--accent)}
+footer{margin-top:24px;font-size:13px;color:var(--muted)}
+footer ul{padding-left:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="brand"><h1>Grand Engine <span>Studio</span></h1><span class="tag">v8.1 · night/v8-casino</span></div>
+  <nav class="chips" id="chips" aria-label="Panels"></nav>
+  <div class="sync" id="sync">Connecting…</div>
+</header>
+
+<div class="pillars">
+  <div class="pillar"><b>Hand first</b><small>Automation later. You do it by hand before a machine does it for you.</small></div>
+  <div class="pillar"><b>Master of the engine</b><small>The engine is the skill: rev, shift, ship. Odds stay honest and visible.</small></div>
+</div>
+<p class="howto">Tap a panel to open it. Notes save as you type. Sliders change the toys right away; <b>Save as proposal</b> stores the numbers for Claude. Nothing changes in the game until you say so in chat.</p>
+
+<main id="panels"></main>
+
+<footer>
+  <b>Links</b>
+  <ul>
+    <li><a href="https://claude.ai/artifact/RwYSrh5TxDeqDNR5WWP6iy">Tech tree sheet</a> (Claude Sheet: tiers, keys, 67 techs, live tabs)</li>
+    <li>Retired, kept read-only: <a href="https://claude.ai/artifact/CBtNd2sEpnr5iuk5GhDTgU">old studio board</a>, <a href="https://claude.ai/artifact/2E9A4Fs74Ej5y6Sxasaibh">Design Studio</a> (belt sketches live there), <a href="https://claude.ai/artifact/RkPF8E8zyAvyNUnrupTFeB">old progression whiteboard</a></li>
+    <li>Design docs live in the repo under <code>reports/</code>.</li>
+  </ul>
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+// ---------- game values (from code, v8.1) ----------
+const GAME = {
+  engine:{revTime:1.05, winHalf:0.05, perfectFrac:0.333, coldAfter:40, coldPower:0.5},
+  strike:{dShort:4,dClean:8,dPerfect:14,dOver:8, rShort:3.5,rClean:5,rPerfect:6.5,rOver:5, delay:2, overDelay:3.5, cap:3},
+  raids:{firstLo:300, firstHi:420, gapCalm:240, gapHot:120, jitter:0.35, sizeBase:2, sizePerAtt:10}
+};
+const TUNE_SPEC = {
+  engine:[
+    ["revTime","Rev time (s to full)",0.5,2.5,0.05],["winHalf","Window half-width",0.02,0.12,0.005],
+    ["perfectFrac","Perfect share of window",0.15,0.7,0.01],["coldAfter","Goes cold after (s idle)",10,120,5],["coldPower","Machine speed when cold",0.2,0.9,0.05]],
+  strike:[
+    ["dShort","Damage: short",0,20,1],["dClean","Damage: clean",0,20,1],["dPerfect","Damage: perfect",0,30,1],["dOver","Damage: over-rev",0,20,1],
+    ["rShort","Radius m: short",1,10,0.5],["rClean","Radius m: clean",1,10,0.5],["rPerfect","Radius m: perfect",1,12,0.5],["rOver","Radius m: over-rev",1,10,0.5],
+    ["delay","Landing delay (s)",0.5,5,0.25],["overDelay","Over-rev delay (s)",0.5,6,0.25],["cap","Strikes stored at most",1,6,1]],
+  raids:[
+    ["firstLo","First raid earliest (s)",60,900,30],["firstHi","First raid latest (s)",60,1200,30],
+    ["gapCalm","Gap at Attention 0 (s)",60,600,15],["gapHot","Gap at Attention 100 (s)",30,400,15],
+    ["jitter","Gap jitter ±",0,0.8,0.05],["sizeBase","Raid size at Attention 0",1,10,1],["sizePerAtt","Extra size at Attention 100",0,30,1]]
+};
+const live = JSON.parse(JSON.stringify(GAME)); // what the toys use now
+
+// ---------- panels ----------
+const P = [
+ {id:"loop",title:"Pillars and the core loop",sub:"Factorio's loop, plus an engine you tend",status:"agreed"},
+ {id:"engine",title:"The engine",sub:"Ignite, rev, shift, ship. A cold engine halves machines.",status:"agreed",toy:true,tune:"engine"},
+ {id:"strike",title:"The strike call",sub:"Ships store strikes; rev and shift to call one in the fight",status:"agreed",toy:true,tune:"strike"},
+ {id:"raids",title:"Raids and Attention",sub:"Surprise raids on a rough interval, sized by Attention",status:"agreed",toy:true,tune:"raids"},
+ {id:"belts",title:"Belts and inserters",sub:"Our own spin. The sandbox comes next.",status:"next"},
+ {id:"progression",title:"Progression, 8–12 h",sub:"Seven tiers to the Awakening, with keys and breaches",status:"open"},
+ {id:"fight",title:"Fight progression",sub:"The zone ladder, call-downs, the Dark Tide",status:"open"},
+ {id:"later",title:"Later: exploration and missions",sub:"Parked until the first loop is polished",status:"parked"},
+ {id:"questions",title:"Open questions",sub:"Tap an answer. Claude reads them when you say so.",status:"needs"},
+ {id:"builds",title:"Builds and playtests",sub:"What each build changed",status:"open"}
+];
+const STATUS = {agreed:["s-agreed","Agreed"],open:["s-open","Open"],needs:["s-needs","Needs you"],parked:["s-parked","Parked"],next:["s-next","Next up"]};
+
+const CONTENT = {
+loop:`
+ <p><b>In one line:</b> you build, build, build like Factorio. While you build you keep the engine lit, rev it and ship it so ore and bars keep flowing. Then the Dark attacks without warning and you drop into third person to defend.</p>
+ <h3>Step through the loop</h3>
+ <div class="steps" id="loopSteps"></div>`,
+engine:`
+ <ul>
+  <li><b>Ignite</b> starts a burn. <b>Rev</b> by holding; <b>shift</b> by letting go inside the green window. The darker middle is perfect.</li>
+  <li><b>Ship</b> ends the burn. A ship with at least one shift stores an engine strike (power 1.0–1.8).</li>
+  <li><b>Cold engine:</b> once lit, 40 s with no burn and no smelting turns it cold. Machines run at half speed until you ignite again. It never breaks.</li>
+  <li><b>Combos</b> are the reward for tending well: chained clean or perfect shifts.</li>
+ </ul>
+ <h3>Try it</h3>
+ <div class="toy" id="engineToy">
+  <div class="row"><button class="btn primary" id="eIgnite" type="button">Ignite</button><button class="btn" id="eShip" type="button" disabled>Ship</button><span class="note">Hold the big button, or Space on a keyboard.</span></div>
+  <div class="gauge" id="eGauge" style="margin-top:10px"><div class="win"></div><div class="perf"></div><div class="needle"></div><div class="ticks"><span>0</span><span>rev</span><span>max</span></div></div>
+  <button class="btn holdbtn" id="eHold" type="button" disabled style="margin-top:10px">Hold to rev</button>
+  <div class="readout"><div><small>Shifts</small><b id="eSteps">0</b></div><div><small>Combo</small><b id="eCombo">0</b></div><div><small>Strikes</small><b id="eStored">0</b></div></div>
+  <div class="log" id="eLog"></div>
+  <div class="flash" id="eFlash"></div>
+  <div class="state idle" id="eState">Engine never lit</div>
+ </div>
+ <p class="note">A toy of the shift and the cold timer. It leaves out heat, charges and meltdowns.</p>`,
+strike:`
+ <ul>
+  <li>A ship with at least one shift stores a strike, up to 3. Better ships store stronger ones.</li>
+  <li>In Fight mode, <b>hold Q</b> to rev and aim; release in the window. It lands 2 s later.</li>
+  <li><b>Short</b> 4 dmg in 3.5 m · <b>clean</b> 8 in 5 m · <b>perfect</b> 14 in 6.5 m · <b>over-rev</b> 8 in 5 m, 3.5 s late and 4–7 m off. All times ship power.</li>
+  <li>Gleaners have 3 hp and run 5 m/s. Brutes have 12 hp and walk 2.4 m/s.</li>
+ </ul>
+ <h3>Try it</h3>
+ <div class="toy">
+  <canvas id="sCanvas" width="680" height="440" aria-label="Strike field: tap to aim"></canvas>
+  <div class="row" style="margin-top:8px"><button class="btn" id="sRaid" type="button">Send a raid</button><button class="btn" id="sShip" type="button">Ship a burn (+1 strike)</button>
+   <label class="note">Ship power <input id="sPow" type="range" min="1" max="1.8" step="0.1" value="1.4" style="vertical-align:middle;accent-color:var(--accent)"> <span id="sPowV" class="tune v">1.4</span></label></div>
+  <div class="gauge" id="sGauge" style="margin-top:10px"><div class="win"></div><div class="perf"></div><div class="needle"></div><div class="ticks"><span>0</span><span>rev</span><span>max</span></div></div>
+  <button class="btn holdbtn" id="sHold" type="button" style="margin-top:10px">Hold to call a strike</button>
+  <div class="readout"><div><small>Stored</small><b id="sStored">3</b></div><div><small>Kills</small><b id="sKills">0</b></div><div><small>Got through</small><b id="sThru">0</b></div></div>
+  <div class="flash" id="sFlash">Tap the field to aim, then hold and release.</div>
+ </div>`,
+raids:`
+ <ul>
+  <li>No countdown. The first raid comes at 5–7 min. After that the gap is 4 min at Attention 0 and 2 min at 100, ±35%.</li>
+  <li>An alarm and a "RAID!" banner name the side; the game swoops you into Fight mode once any window closes.</li>
+  <li>Size: 2 Gleaners at Attention 0 up to 12 at 100 (times the threat knob). Brutes join later.</li>
+  <li>Attention rises with your winnings (surges, ships) and cools over time. It is shown on the HUD.</li>
+ </ul>
+ <h3>Try it</h3>
+ <div class="toy">
+  <label class="note" for="rAtt">Attention held at <b id="rAttV">30</b></label>
+  <input id="rAtt" type="range" min="0" max="100" step="5" value="30" style="width:100%;accent-color:var(--accent)">
+  <canvas id="rCanvas" width="680" height="170" aria-label="Raid timeline, first 60 minutes"></canvas>
+  <div class="row" style="margin-top:8px"><button class="btn" id="rRoll" type="button">Roll again</button><span class="note" id="rStats"></span></div>
+ </div>
+ <p class="note">The real game moves Attention up and down; this holds it still so you can feel each level.</p>`,
+belts:`
+ <p><b>Your call (2026-11-30):</b> a space to design belts and inserters as our own spin, with a sandbox to try ideas. That is the next step after this board.</p>
+ <h3>What the game has now</h3>
+ <ul>
+  <li>Crude belts crawl at half speed until <i>Better belts</i>; splitters with ore filters come with <i>Logistics</i>.</li>
+  <li>Inserters swing at half speed until <i>Better inserters</i>; <i>Fast hands</i> speeds them and the combo arm.</li>
+  <li>The combo arm (Q in Build mode) is the hand-first link between belts and the engine.</li>
+ </ul>
+ <h3>Questions to start from</h3>
+ <ul>
+  <li>What can a belt or inserter do that only makes sense next to an engine you rev by hand?</li>
+  <li>Where does the hand stay in the loop once belts carry the ore?</li>
+  <li>What should a player see on a belt that tells them the engine is about to go cold?</li>
+ </ul>
+ <p class="note">Write rough ideas below. The old belt sketches stay in the retired Design Studio until the new sandbox lands.</p>`,
+progression:`
+ <p>The factory side is about 1/4 of Factorio: 8–12 hours to the Awakening. Fighting adds another 8–12, so a first world takes 16–24 hours.</p>
+ <div class="tbl"><table>
+  <tr><th>Tier</th><th>Hours</th><th>Side</th><th>Key</th><th>New</th></tr>
+  <tr><td>0 Hands</td><td class="n">0–0.5</td><td>south</td><td>iron</td><td>drills, belts, inserters, walls</td></tr>
+  <tr><td>1 Automation</td><td class="n">0.5–1.75</td><td>south</td><td>copper</td><td>assemblers, labs, splitters, [EQ-1]</td></tr>
+  <tr><td>2 Steel and the east</td><td class="n">1.75–3.5</td><td>east breach</td><td>steel</td><td>engine plate, rails, drones, turret, [VEH-1]</td></tr>
+  <tr><td>3 The new resource</td><td class="n">3.5–5.5</td><td>west breach</td><td>gilt</td><td>Quickgold (fluid), pipes, refinery, [EQ-2]</td></tr>
+  <tr><td>4 The logistics leap</td><td class="n">5.5–7.5</td><td>north breach</td><td>lens</td><td>engine cores, trains, logistic drones</td></tr>
+  <tr><td>5 Throughput</td><td class="n">7.5–9.5</td><td>all 4</td><td>charm + sun</td><td>charms, top belts, the 4 throats</td></tr>
+  <tr><td>6 The Awakening</td><td class="n">9.5–11.5</td><td>all 4</td><td>all</td><td>the Vigil and the Awakening burn</td></tr>
+ </table></div>
+ <p>Research takes 22–66% of each tier at the assumed lab counts, about 5.4 lab-hours in all. Edit the numbers in the <a href="https://claude.ai/artifact/RwYSrh5TxDeqDNR5WWP6iy">tech tree sheet</a>; the Live tabs feed the game when you ask Claude to sync.</p>`,
+fight:`
+ <h3>The zone ladder is the difficulty</h3>
+ <div class="tbl"><table>
+  <tr><th>Zone</th><th>Enemies</th><th>Shards</th><th>Tier</th></tr>
+  <tr><td>Home</td><td>Gleaners</td><td>common</td><td class="n">0–1</td></tr>
+  <tr><td>Outskirts</td><td>+ Brutes, first dens</td><td>common</td><td class="n">1–2</td></tr>
+  <tr><td>Wilds</td><td>+ armoured Gleaners</td><td>rare</td><td class="n">3–4</td></tr>
+  <tr><td>Deep</td><td>+ flyers, Brute packs</td><td>deep</td><td class="n">4–5</td></tr>
+  <tr><td>The Dark</td><td>+ den champions</td><td>deep, most</td><td class="n">5–6</td></tr>
+ </table></div>
+ <h3>Call-downs, one new role per tier</h3>
+ <ul><li>1 engine strike · 2 supply drop · 3 turret pod · 4 strike from the ground · 5 Vigil wards · any: your [EQ]/[VEH]</li></ul>
+ <h3>Lessons taken from Helldivers</h3>
+ <ul>
+  <li>Deeper zones drop rarer shards, so players climb on purpose.</li>
+  <li>The end is the peak: missions end with a return under rising pressure, and the Dark Tide during the Awakening is the biggest of all.</li>
+  <li>Objectives pay, kills only roll small.</li>
+  <li>A failed finale never ends the world: rebuild and try again.</li>
+ </ul>`,
+later:`
+ <ul>
+  <li>Go out and attack the Dark's dens, like Factorio's nest clearing, in third person.</li>
+  <li>Drop-in missions: hold the outpost, salvage, silence a beacon, den purge. About 15–20 min each.</li>
+  <li>Free play after the Awakening: repeating research, a rising Dark, a wider world, records.</li>
+ </ul>
+ <p class="note">Noted only. The first loop comes first.</p>`,
+questions:`<div id="qs"></div>`,
+builds:`
+ <div class="tbl"><table>
+  <tr><th>Build</th><th>What changed</th></tr>
+  <tr><td>v8.1 loop</td><td>Surprise raids that swoop you into Fight mode; stored strikes called with rev and shift; the cold engine.</td></tr>
+  <tr><td>v8.0</td><td>Pacing read from data (knobs, techs, tiers) with a PACE line in the bot report.</td></tr>
+  <tr><td>v7.5</td><td>Kept safe on its own tag.</td></tr>
+  <tr><td>v7.4.1</td><td>Last joint version on main. Kept safe.</td></tr>
+ </table></div>
+ <p><b>Bot run of v8.1 (40 min):</b> 15 raids, 12 strikes called (short 3, clean 2, perfect 6, over-rev 1), 23 strike kills, no errors.</p>
+ <p><b>To play tonight:</b> <code>Builds/GrandEngine_Graybox_v8.1-loop/GrandEngine.exe</code>, with the sheet <code>reports/Playtest sheet - first loop v8.1.md</code>.</p>`
+};
+
+const QUESTIONS = [
+ {id:"q_eqveh",q:"EQ and VEH: when do you want to design them?",opts:["After the first loop","Start sketching now","Let Claude draft a first pass"]},
+ {id:"q_shards",q:"Shard names in game",opts:["One material, three grades","Three different finds"]},
+ {id:"q_homeraid",q:"Should home raids cost a drop pod?",opts:["Free at home (Claude's pick)","Cost a pod"]},
+ {id:"q_missions",q:"How are the 12–18 missions made?",opts:["Hand-placed","Generated from dens and outposts","A mix"]},
+ {id:"q_strikeaim",q:"Strike aim on a pad later",opts:["Aim where the camera looks","Throw a marker like a grenade"]}
+];
+
+const LOOP = [
+ ["Build","Plan, place and expand from above, like Factorio. Fix bottlenecks."],
+ ["Tend the engine","Ignite, rev and ship while you build so ore and bars keep flowing. Watch for the moment to rev. Combos are the bonus."],
+ ["Raid hits","No countdown. An alarm, a banner, and the game swoops you into third person."],
+ ["Fight and strike","Defend the factory with the gun. Hold Q to rev and release in the window to call a stored engine strike."],
+ ["Repair","Back to Build mode (H). Fix what broke, ship again to restock strikes, and keep building."]
+];
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (v,step) => step < 1 ? (+v).toFixed(String(step).split(".")[1].length) : String(Math.round(v));
+
+// ---------- render panels ----------
+const host = $("#panels"), chips = $("#chips");
+for (const p of P){
+  const [cls,label] = STATUS[p.status];
+  const a = document.createElement("a"); a.href = "#"+p.id; a.textContent = p.title.split(/[,:]/)[0]; chips.appendChild(a);
+  a.addEventListener("click", e => { e.preventDefault(); openPanel(p.id, true); });
+  const s = document.createElement("section"); s.className = "panel"; s.id = p.id;
+  s.innerHTML = `<button class="head" type="button" aria-expanded="false"><span class="t"><b>${esc(p.title)}</b><small>${esc(p.sub)}</small></span>${p.toy?'<span class="toy-badge">TOY</span>':''}<span class="pill ${cls}">${label}</span><span class="caret" aria-hidden="true">›</span></button>
+  <div class="body">${CONTENT[p.id]}
+   ${p.tune?`<h3>Tune</h3><div class="tune" id="tune-${p.id}"></div><div class="row" style="margin-top:10px"><button class="btn primary" type="button" data-save="${p.id}">Save as proposal</button><button class="btn" type="button" data-reset="${p.id}">Back to game values</button></div><div class="saved" id="tsaved-${p.id}"></div>`:''}
+   <h3>Your notes</h3><textarea id="notes-${p.id}" placeholder="Ideas, changes, what felt off…"></textarea><div class="saved" id="nsaved-${p.id}"></div>
+  </div>`;
+  host.appendChild(s);
+  s.querySelector(".head").addEventListener("click", () => openPanel(p.id, false, true));
+}
+function openPanel(id, scroll, toggle){
+  const s = document.getElementById(id); if (!s) return;
+  const open = toggle ? !s.classList.contains("open") : true;
+  s.classList.toggle("open", open); s.querySelector(".head").setAttribute("aria-expanded", open);
+  if (open){ try{ history.replaceState(null,"","#"+id);}catch(e){} onOpen(id); }
+  if (scroll) s.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto":"smooth", block:"start"});
+}
+function onOpen(id){ if (id==="raids") drawRaids(); if (id==="strike") resizeStrike(); }
+window.addEventListener("hashchange", () => openPanel(location.hash.slice(1), true));
+
+// loop stepper
+(function(){
+  const box = $("#loopSteps"); let cur = 0;
+  LOOP.forEach(([t,d],i)=>{ const el=document.createElement("div"); el.className="step"+(i===0?" on":""); el.tabIndex=0; el.setAttribute("role","button");
+    el.innerHTML=`<span class="k">${i+1}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div>`;
+    const go=()=>{box.children[cur].classList.remove("on"); cur=i; el.classList.add("on");};
+    el.addEventListener("click",go); el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+    box.appendChild(el);});
+  const nx=document.createElement("button"); nx.className="btn"; nx.type="button"; nx.textContent="Next step ›"; nx.style.marginTop="8px";
+  nx.addEventListener("click",()=>box.children[(cur+1)%LOOP.length].click()); box.after(nx);
+})();
+
+// questions
+(function(){
+  const box = $("#qs");
+  for (const q of QUESTIONS){
+    const d=document.createElement("div"); d.className="q"; d.innerHTML=`<b>${esc(q.q)}</b><div class="row"></div>`;
+    const r=d.querySelector(".row");
+    q.opts.forEach(o=>{const b=document.createElement("button"); b.type="button"; b.className="btn"; b.textContent=o; b.setAttribute("aria-pressed","false"); b.dataset.q=q.id; b.dataset.opt=o;
+      b.addEventListener("click",()=>saveAnswer(q.id,o)); r.appendChild(b);});
+    box.appendChild(d);
+  }
+})();
+function showAnswer(qid, opt){ document.querySelectorAll(`[data-q="${qid}"]`).forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.opt===opt))); }
+
+// tuning UI
+function buildTune(id){
+  const box = $("#tune-"+id); if (!box) return; box.innerHTML="";
+  for (const [k,label,min,max,step] of TUNE_SPEC[id]){
+    const l=document.createElement("label");
+    l.innerHTML=`<span>${esc(label)}</span><span class="v" id="tv-${id}-${k}"></span><input type="range" id="t-${id}-${k}" min="${min}" max="${max}" step="${step}">`;
+    box.appendChild(l);
+    const inp=l.querySelector("input"); inp.value=live[id][k];
+    const show=()=>{const v=$("#tv-"+id+"-"+k); v.textContent=fmt(live[id][k],step)+(live[id][k]!==GAME[id][k]?"  (game "+fmt(GAME[id][k],step)+")":""); v.classList.toggle("diff",live[id][k]!==GAME[id][k]);};
+    inp.addEventListener("input",()=>{live[id][k]=+inp.value; show(); if(id==="raids") drawRaids(); if(id==="strike") updStrikeUI();});
+    show();
+  }
+}
+["engine","strike","raids"].forEach(buildTune);
+document.querySelectorAll("[data-reset]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.reset; live[id]=JSON.parse(JSON.stringify(GAME[id])); buildTune(id); if(id==="raids") drawRaids();}));
+document.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>saveTune(b.dataset.save)));
+
+// ---------- shared rev ----------
+function Rev(){ return {on:false,rev:0,center:0.76,
+  start(){this.on=true;this.rev=0;this.center=0.66+Math.random()*0.2;},
+  tick(dt,T){this.rev=Math.min(1,this.rev+dt/T*(0.55+0.9*this.rev));},
+  result(half,frac){const r=this.rev; if(r>=1||r>this.center+half) return 3; if(r<this.center-half) return 0; return Math.abs(r-this.center)<=half*frac?2:1;}}; }
+const RNAME=["SHORT","CLEAN","PERFECT","OVER-REV"];
+function drawGauge(g, rv, half, frac, show){
+  const w=g.querySelector(".win"), p=g.querySelector(".perf"), n=g.querySelector(".needle");
+  w.style.display=p.style.display=show?"block":"none";
+  w.style.left=((rv.center-half)*100)+"%"; w.style.width=(half*200)+"%";
+  p.style.left=((rv.center-half*frac)*100)+"%"; p.style.width=(half*frac*200)+"%";
+  n.style.left=`calc(${rv.rev*100}% - 1.5px)`;
+}
+function bindHold(btn, down, up){
+  btn.addEventListener("pointerdown",e=>{if(btn.disabled)return; e.preventDefault(); try{btn.setPointerCapture(e.pointerId);}catch(_){} down();});
+  btn.addEventListener("pointerup",up); btn.addEventListener("pointercancel",up);
+  btn.addEventListener("contextmenu",e=>e.preventDefault());
+}
+
+// ---------- engine toy ----------
+const E={lit:false,ever:false,steps:0,combo:0,stored:0,idle:0,rv:Rev()};
+const eG=$("#eGauge"), eHold=$("#eHold");
+function eFlash(t,c){const f=$("#eFlash"); f.textContent=t; f.style.color=c||"";}
+$("#eIgnite").addEventListener("click",()=>{E.lit=true;E.ever=true;E.steps=0;E.idle=0;$("#eShip").disabled=false;eHold.disabled=false;$("#eIgnite").disabled=true;$("#eLog").innerHTML="";eFlash("Burn lit. Rev and shift.");updE();});
+$("#eShip").addEventListener("click",()=>{
+  if(E.steps>=1){const p=Math.min(1.8,1+0.08*E.steps); if(E.stored<live.strike.cap)E.stored++; eFlash(`Shipped ${E.steps} shift${E.steps>1?"s":""}: stored a strike of power ${p.toFixed(2)}`,"var(--ok)");}
+  else eFlash("Shipped with no shift: no strike stored","var(--muted)");
+  E.lit=false;E.idle=0;$("#eShip").disabled=true;eHold.disabled=true;$("#eIgnite").disabled=false;updE();});
+function eDown(){if(!E.lit)return;E.rv.start();eHold.classList.add("on");}
+function eUp(){if(!E.rv.on)return;E.rv.on=false;eHold.classList.remove("on");const r=E.rv.result(live.engine.winHalf,live.engine.perfectFrac);
+  const s=document.createElement("span");s.className="r"+r;s.textContent=RNAME[r];$("#eLog").appendChild(s);
+  if(r===1||r===2){E.steps++;E.combo++;eFlash(r===2?`PERFECT · combo ${E.combo}`:`CLEAN · combo ${E.combo}`,r===2?"var(--ok)":"var(--info)");}
+  else if(r===0){E.combo=0;eFlash("SHORT: let go too early. Combo lost.","var(--muted)");}
+  else{E.combo=0;eFlash("OVER-REV: past the window. Combo lost.","var(--bad)");}
+  updE();}
+bindHold(eHold,eDown,eUp);
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat&&document.activeElement.tagName!=="TEXTAREA"&&$("#engine").classList.contains("open")&&E.lit){e.preventDefault();eDown();}});
+document.addEventListener("keyup",e=>{if(e.code==="Space"&&E.rv.on){e.preventDefault();eUp();}});
+function updE(){$("#eSteps").textContent=E.steps;$("#eCombo").textContent=E.combo;$("#eStored").textContent=E.stored;}
+function engineState(){const st=$("#eState"); const ca=live.engine.coldAfter;
+  if(E.lit){st.className="state lit";st.textContent="LIT: burning. Machines at 100%.";return;}
+  if(!E.ever){st.className="state idle";st.textContent="Engine never lit. Machines at 100% (it only goes cold once lit).";return;}
+  if(E.idle>=ca){st.className="state cold";st.textContent=`ENGINE COLD: ignite it. Machines at ${Math.round(live.engine.coldPower*100)}%.`;}
+  else{st.className="state idle";st.textContent=`Idle. Engine cold in ${Math.ceil(ca-E.idle)} s.`;}}
+
+// ---------- strike toy ----------
+const sc=$("#sCanvas"), sx=sc.getContext("2d");
+const M=10; // px per metre on the 680x440 canvas: a 68 m x 44 m field
+const S={stored:3,kills:0,thru:0,aim:{x:34,y:14},g:[],bolts:[],fx:[],rv:Rev(),msgT:0};
+const FAC={x:34,y:36,r:3};
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function resizeStrike(){}
+function sFlash(t,c){const f=$("#sFlash");f.textContent=t;f.style.color=c||"";}
+function updStrikeUI(){$("#sStored").textContent=S.stored;$("#sKills").textContent=S.kills;$("#sThru").textContent=S.thru;$("#sHold").disabled=false;}
+$("#sPow").addEventListener("input",e=>{$("#sPowV").textContent=(+e.target.value).toFixed(1);});
+$("#sRaid").addEventListener("click",()=>{
+  const n=8; for(let i=0;i<n;i++){const side=Math.random(); const x=side<0.5?Math.random()*68:(side<0.75?0:68); const y=side<0.5?0:Math.random()*20;
+    S.g.push({x,y,hp:3,max:3,sp:5,brute:false,delay:i*0.4});}
+  S.g.push({x:Math.random()*68,y:0,hp:12,max:12,sp:2.4,brute:true,delay:1});
+  sFlash("RAID! 8 Gleaners and a Brute from the north.","var(--bad)");});
+$("#sShip").addEventListener("click",()=>{if(S.stored<live.strike.cap){S.stored++;sFlash("Shipped a burn: +1 strike stored.","var(--ok)");}else sFlash(`Already holding the most strikes (${live.strike.cap}).`,"var(--muted)");updStrikeUI();});
+function aimAt(e){const r=sc.getBoundingClientRect();S.aim.x=Math.max(0,Math.min(68,(e.clientX-r.left)/r.width*68));S.aim.y=Math.max(0,Math.min(44,(e.clientY-r.top)/r.height*44));}
+sc.addEventListener("pointerdown",e=>{e.preventDefault();aimAt(e);});
+sc.addEventListener("pointermove",e=>{if(e.buttons)aimAt(e);});
+function sDown(){if(S.stored<=0){sFlash("NO STRIKES STORED: ship a burn with at least one shift.","var(--muted)");return;}S.rv.start();$("#sHold").classList.add("on");}
+function sUp(){if(!S.rv.on)return;S.rv.on=false;$("#sHold").classList.remove("on");
+  const r=S.rv.result(live.engine.winHalf,live.engine.perfectFrac); const L=live.strike; const pw=+$("#sPow").value;
+  const dmg=[L.dShort,L.dClean,L.dPerfect,L.dOver][r]*pw, rad=[L.rShort,L.rClean,L.rPerfect,L.rOver][r];
+  let at={x:S.aim.x,y:S.aim.y}, delay=L.delay;
+  if(r===3){const a=Math.random()*Math.PI*2, d=4+Math.random()*3; at={x:at.x+Math.cos(a)*d,y:at.y+Math.sin(a)*d}; delay=L.overDelay;}
+  S.stored--; S.bolts.push({x:at.x,y:at.y,t:0,delay,dmg,rad,r});
+  sFlash(`STRIKE CALLED: ${RNAME[r]} · ${dmg.toFixed(0)} damage, ${rad} m`+(r===3?" · late and off target":"")+` (${S.stored} left)`, r===2?"var(--ok)":r===3?"var(--bad)":r===0?"var(--muted)":"var(--info)");
+  updStrikeUI();}
+bindHold($("#sHold"),sDown,sUp);
+function stepStrike(dt){
+  for(const g of S.g){ if(g.delay>0){g.delay-=dt;continue;} const dx=FAC.x-g.x, dy=FAC.y-g.y, d=Math.hypot(dx,dy); if(d<FAC.r){g.dead=true;S.thru++;continue;} g.x+=dx/d*g.sp*dt; g.y+=dy/d*g.sp*dt; if(g.hit>0)g.hit-=dt; }
+  for(const b of S.bolts){ b.t+=dt; if(!b.done&&b.t>=b.delay){ b.done=true; let k=0;
+      for(const g of S.g){ if(g.dead||g.delay>0)continue; if(Math.hypot(g.x-b.x,g.y-b.y)<=b.rad){ g.hp-=b.dmg; g.hit=0.2; if(g.hp<=0){g.dead=true;k++;} } }
+      S.kills+=k; S.fx.push({x:b.x,y:b.y,rad:b.rad,t:0}); if(k) sFlash(`Blast: ${k} kill${k>1?"s":""}.`,"var(--ok)"); } }
+  S.bolts=S.bolts.filter(b=>!b.done); S.g=S.g.filter(g=>!g.dead);
+  for(const f of S.fx) f.t+=dt; S.fx=S.fx.filter(f=>f.t<0.6);
+  updStrikeUI();
+}
+function drawStrike(){
+  const W=sc.width,H=sc.height; sx.clearRect(0,0,W,H);
+  sx.fillStyle=css("--panel"); sx.fillRect(0,0,W,H);
+  sx.strokeStyle=css("--line"); sx.lineWidth=1;
+  for(let x=0;x<=68;x+=5){sx.beginPath();sx.moveTo(x*M,0);sx.lineTo(x*M,H);sx.stroke();}
+  for(let y=0;y<=44;y+=5){sx.beginPath();sx.moveTo(0,y*M);sx.lineTo(W,y*M);sx.stroke();}
+  // factory
+  sx.fillStyle=css("--brass"); sx.fillRect((FAC.x-FAC.r)*M,(FAC.y-FAC.r)*M,FAC.r*2*M,FAC.r*2*M);
+  sx.fillStyle=css("--muted"); sx.font="12px "+css("--mono"); sx.fillText("factory",(FAC.x-FAC.r)*M,(FAC.y+FAC.r)*M+14);
+  sx.fillText("5 m grid",6,H-6);
+  // aim marker with clean radius, or live rev window colour
+  const L=live.strike; const ar=S.rv.on?L.rClean:L.rClean;
+  sx.strokeStyle=css("--accent"); sx.setLineDash([6,5]); sx.lineWidth=2; sx.beginPath(); sx.arc(S.aim.x*M,S.aim.y*M,ar*M,0,7); sx.stroke(); sx.setLineDash([]);
+  sx.beginPath(); sx.moveTo(S.aim.x*M-6,S.aim.y*M); sx.lineTo(S.aim.x*M+6,S.aim.y*M); sx.moveTo(S.aim.x*M,S.aim.y*M-6); sx.lineTo(S.aim.x*M,S.aim.y*M+6); sx.stroke();
+  // bolts (beam marks)
+  for(const b of S.bolts){ const k=Math.min(1,b.t/b.delay); sx.strokeStyle=css("--accent"); sx.globalAlpha=0.35+0.5*k; sx.lineWidth=2; sx.beginPath(); sx.arc(b.x*M,b.y*M,b.rad*M,0,7); sx.stroke();
+    sx.fillStyle=css("--accent"); sx.beginPath(); sx.arc(b.x*M,b.y*M,3+5*k,0,7); sx.fill(); sx.globalAlpha=1; }
+  for(const f of S.fx){ sx.fillStyle=css("--accent"); sx.globalAlpha=0.5*(1-f.t/0.6); sx.beginPath(); sx.arc(f.x*M,f.y*M,f.rad*M*(0.6+0.4*f.t/0.6),0,7); sx.fill(); sx.globalAlpha=1; }
+  for(const g of S.g){ if(g.delay>0)continue; sx.fillStyle=g.hit>0?css("--accent"):css("--bad"); const rr=g.brute?9:5; sx.beginPath(); sx.arc(g.x*M,g.y*M,rr,0,7); sx.fill();
+    if(g.hp<g.max){ sx.fillStyle=css("--fg"); sx.fillRect(g.x*M-rr,g.y*M-rr-5,rr*2*g.hp/g.max,2); } }
+}
+
+// ---------- raid sim ----------
+const rc=$("#rCanvas"), rx=rc.getContext("2d"); let seed=12345;
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+$("#rRoll").addEventListener("click",()=>{seed=(Math.random()*1e9)|0;drawRaids();});
+$("#rAtt").addEventListener("input",e=>{$("#rAttV").textContent=e.target.value;drawRaids();});
+function drawRaids(){
+  const L=live.raids, att=+$("#rAtt").value, rnd=mul(seed);
+  const lo=Math.min(L.firstLo,L.firstHi), hi=Math.max(L.firstLo,L.firstHi);
+  const raids=[]; let t=lo+rnd()*(hi-lo); const size=Math.max(1,Math.round(L.sizeBase+L.sizePerAtt*att/100));
+  while(t<3600){raids.push(t); const gap=(L.gapCalm+(L.gapHot-L.gapCalm)*att/100)*(1-L.jitter+rnd()*2*L.jitter); t+=Math.max(10,gap);}
+  const W=rc.width,H=rc.height,pad=24,x=s=>pad+(W-2*pad)*s/3600;
+  rx.clearRect(0,0,W,H); rx.fillStyle=css("--panel"); rx.fillRect(0,0,W,H);
+  rx.strokeStyle=css("--line"); rx.fillStyle=css("--muted"); rx.font="12px "+css("--mono"); rx.lineWidth=1;
+  for(let m=0;m<=60;m+=10){rx.beginPath();rx.moveTo(x(m*60),30);rx.lineTo(x(m*60),H-34);rx.stroke(); rx.fillText(m+"m",x(m*60)-8,H-16);}
+  rx.fillStyle=css("--sunk"); rx.fillRect(x(0),H-34,x(2400)-x(0),6); rx.fillStyle=css("--muted"); rx.fillText("a 40-min session",x(0),H-2);
+  for(const r of raids){ const h=Math.min(90,10+size*5); rx.fillStyle=css("--bad"); rx.fillRect(x(r)-3,H-34-h,6,h); }
+  rx.fillStyle=css("--fg"); rx.font="13px "+css("--body"); rx.fillText(`Raid size at Attention ${att}: ${size} Gleaners`,pad,18);
+  const in40=raids.filter(r=>r<2400).length; const gaps=raids.slice(1).map((r,i)=>r-raids[i]); const avg=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:0;
+  $("#rStats").textContent=`${in40} raids in 40 min · first at ${(raids[0]/60).toFixed(1)} min · gaps avg ${(avg/60).toFixed(1)} min`;
+}
+
+// ---------- main loop ----------
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(E.rv.on){E.rv.tick(dt,live.engine.revTime); if(E.rv.rev>=1)eUp();}
+  drawGauge(eG,E.rv,live.engine.winHalf,live.engine.perfectFrac,E.rv.on);
+  if(!E.lit&&E.ever)E.idle+=dt; engineState();
+  if(S.rv.on){S.rv.tick(dt,live.engine.revTime); if(S.rv.rev>=1)sUp();}
+  drawGauge($("#sGauge"),S.rv,live.engine.winHalf,live.engine.perfectFrac,S.rv.on);
+  if($("#strike").classList.contains("open")){stepStrike(dt);drawStrike();}
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+drawRaids(); drawStrike(); updStrikeUI();
+
+// ---------- storage (db, with a local fallback) ----------
+let db=null; const cache={}; const sync=$("#sync");
+function stamp(id,el,txt){const e=$(el);if(e)e.textContent=txt;}
+function localGet(k){try{return JSON.parse(localStorage.getItem("ges:"+k)||"null");}catch(e){return null;}}
+function localSet(k,v){try{localStorage.setItem("ges:"+k,JSON.stringify(v));}catch(e){}}
+async function write(id, patch){
+  cache[id]=Object.assign({},cache[id]||{},patch,{updatedAt:new Date().toISOString()});
+  if(db){ await db.collection("board").doc(id).set(cache[id]); } else localSet(id,cache[id]);
+}
+const timers={};
+document.querySelectorAll("textarea[id^=notes-]").forEach(t=>{
+  const id=t.id.slice(6);
+  t.addEventListener("input",()=>{stamp(id,"#nsaved-"+id,"Saving…"); clearTimeout(timers[id]);
+    timers[id]=setTimeout(async()=>{try{await write(id,{notes:t.value}); stamp(id,"#nsaved-"+id, db?"Saved for Claude":"Saved on this device only");}catch(e){stamp(id,"#nsaved-"+id,"Not saved: "+(e&&e.message||"try again"));}},700);});
+});
+async function saveTune(id){
+  const el="#tsaved-"+id; stamp(id,el,"Saving…");
+  try{ await write(id,{proposal:Object.assign({},live[id])}); stamp(id,el,(db?"Proposal saved for Claude":"Saved on this device only")+" · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+". Say \"check the board\" in chat to apply."); }
+  catch(e){ stamp(id,el,"Not saved: "+(e&&e.message||"try again")); }
+}
+async function saveAnswer(qid,opt){ showAnswer(qid,opt); try{ await write("questions",{answers:Object.assign({},(cache.questions||{}).answers||{},{[qid]:opt})}); }catch(e){ sync.textContent="Answer not saved: "+(e&&e.message||"try again"); } }
+function apply(id,d){
+  cache[id]=d;
+  const t=$("#notes-"+id); if(t && d.notes!=null && document.activeElement!==t) t.value=d.notes;
+  if(d.updatedAt){const s=$("#nsaved-"+id); if(s&&d.notes) s.textContent="Last saved "+new Date(d.updatedAt).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});}
+  if(d.proposal && TUNE_SPEC[id]){ const s=$("#tsaved-"+id); if(s) s.textContent="A saved proposal exists ("+new Date(d.updatedAt).toLocaleDateString()+"). Moving a slider and saving replaces it."; }
+  if(id==="questions"&&d.answers) for(const q in d.answers) showAnswer(q,d.answers[q]);
+}
+(async function(){
+  const to=setTimeout(()=>{ if(!db){ sync.textContent="Offline: notes save on this device only."; loadLocal(); } },10000);
+  try{ db = window.claude ? await window.claude.use("db") : null; }catch(e){ db=null; }
+  clearTimeout(to);
+  if(!db){ sync.textContent="Offline: notes save on this device only."; loadLocal(); return; }
+  sync.textContent="Loading notes…";
+  db.collection("board").onSnapshot(snap=>{ for(const d of snap.docs) apply(d.id,d.data()||{}); sync.textContent="Synced. Claude can read your notes and proposals."; },
+    err=>{ sync.textContent="Can't reach saved notes ("+(err&&err.code||"error")+")."; });
+})();
+function loadLocal(){ for(const p of P){ const d=localGet(p.id); if(d) apply(p.id,d); } }
+
+if(location.hash) openPanel(location.hash.slice(1), true); else openPanel("loop");
+})();
+</script>
