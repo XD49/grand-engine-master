@@ -54,7 +54,7 @@ namespace GrandEngine
         public static float SmeltMult => Has("f_smelt") ? 1.25f : 1f;
         public static float HotStep => Tune.HotStep * (Has("f_hot") ? 1.3f : 1f);
         public static bool WhiteHeat => Has("f_white");
-        public static float PerfectFrac => Has("u_window") ? 0.5f : 1f / 3f;
+        public static float PerfectFrac => Has("u_window") ? 0.345f : 0.23f; // Engine Draft 1: perfect is 23% of the window; Wide throat keeps "half again as wide" (was 1/3 and 0.5)
         public static int PerfectEmberBonus => Has("u_embers") ? 1 : 0;
         public static float IntegrityCap => Tune.IntegrityMax + (Has("h_integ") ? 25f : 0f);
         public static float BlastMult => Has("h_blast") ? 0.7f : 1f;

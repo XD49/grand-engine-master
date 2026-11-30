@@ -40,6 +40,8 @@ namespace GrandEngine
             Fight.OnDowned();
         }
         bool holding;
+        bool qRev, eLatch; // Engine Draft 1 left hand: Q gas, E shift (E does not also interact while it shifts)
+        public bool HoldingIgnite => holding;
         public float ShipHold { get; private set; }
         public bool Dead => deadT > 0;
         public string Hint { get; private set; } = "";
@@ -153,7 +155,15 @@ namespace GrandEngine
                 if (eng.State == EngineState.Report) eng.CloseReport();
                 else if (eng.Running) eng.BeginRev();
             }
-            if (eng.Revving && !In.Held(K.Overdrive)) eng.ReleaseRev();
+            if (eng.Revving && !qRev && !In.Held(K.Overdrive)) eng.ReleaseRev();
+            // Engine Draft 1 left hand: hold Q for gas, press E to shift; let go of Q without E and the revs just fall back
+            if (!Fight.On && eng.Running)
+            {
+                if (In.Down(K.Gas) && !eng.Revving) { eng.BeginRev(); qRev = eng.Revving; }
+                if (qRev && eng.Revving && In.Down(K.ShiftUp)) { eng.ReleaseRev(); qRev = false; eLatch = true; }
+                else if (qRev && eng.Revving && !In.Held(K.Gas)) { eng.CancelRev(); qRev = false; }
+            }
+            if (qRev && !eng.Revving) qRev = false; // over-revved (auto shift) or the burn ended
             // F: hold at the engine to ignite; hold during a burn to ship.
             if (In.Down(K.Ignite))
             {
@@ -176,7 +186,7 @@ namespace GrandEngine
                 }
             }
             if (In.Down(K.Vent)) eng.Vent();
-            if (Tune.Combos && !Fight.On && In.Down(K.Arm) && eng.Running)
+            if (Tune.Combos && !Fight.On && In.RightDown && eng.Running) // Draft 1: Q is the gas now, so the combo arm fires on right-click (key to be chosen later)
             {
                 var arm = ComboArm.NextReady();
                 if (arm != null) eng.FireArm(arm.Unload());
@@ -291,6 +301,7 @@ namespace GrandEngine
             else if (Tech.Active == null && Tech.AnyAffordable()) Hint = Lab.Working > 0 ? "Parts for research are ready (you or the labs): press T" : "You carry the parts for research: press T";
             else Hint = "";
 
+            if (eLatch) { if (!In.Held(K.Interact)) eLatch = false; mineProgress = 0; actT = 0; return; }
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
             actT += Time.deltaTime;
 

@@ -61,7 +61,7 @@ namespace GrandEngine
             if (Volume <= 0) return;
             Init();
             var s = pool[next]; next = (next + 1) % pool.Length;
-            s.pitch = pitch; s.volume = Volume * vol; s.clip = c; s.Play();
+            s.pitch = pitch; s.volume = Volume * vol / (DraftOne.On ? DraftOne.CueLvl : 1f); // MasterLimiter adds the Draft 1 cue level to the whole mix s.clip = c; s.Play();
         }
 
         // ---- the game's moments

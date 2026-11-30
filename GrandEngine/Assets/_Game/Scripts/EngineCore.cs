@@ -248,7 +248,8 @@ namespace GrandEngine
             e.coreLight.type = LightType.Point;
             e.coreLight.range = 40f;
             e.coreLight.intensity = 0f;
-            root.AddComponent<EngineHum>().engine = e;
+            if (DraftOne.On) root.AddComponent<EngineVoice>().engine = e; // Engine Draft 1 voice
+            else root.AddComponent<EngineHum>().engine = e;
             e.fire = EngineFire.Make(root.transform);
             e.fire.transform.localPosition = new Vector3(0, 9.6f, -R + 4f);
             e.Combos.OnCombo = (d, m, bonus, disc) => { e.fire.Burst(8 + 4 * e.Combos.Tier, e.Combos.Tier >= 3 ? new Color(0.4f, 0.7f, 1f) : new Color(1f, 0.7f, 0.2f)); IsoCamera.Kick(0.06f + 0.03f * e.Combos.Tier); e.report?.Note(e.Heat); };
@@ -395,7 +396,7 @@ namespace GrandEngine
         public void Ignite()
         {
             if (!CanIgnite) return;
-            EverLit = true; coldT = 0;
+            EverLit = true; coldT = 0; ShiftSounds.ResetRun();
             ceiling = RedStart; // only drawn in the black box (where the red begins)
             grace = RedStart + GraceNow;
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
@@ -428,7 +429,16 @@ namespace GrandEngine
             if (State != EngineState.Burning) return;
             int r = Rev >= 1f || Rev > WinHi ? 3 : Rev < WinLo ? 0 : Mathf.Abs(Rev - WinCenter) <= WinHalf * EngineTree.PerfectFrac ? 2 : 1;
             Telemetry.Log("shift", "result", Tune.ShiftName[r], "rev", Rev, "win_lo", WinLo, "win_hi", WinHi, "heat", Heat, "in_red", InRed);
+            if (DraftOne.On) ShiftSounds.Shift(r); // Draft 1: the shift sounds on the release, like the lab
             Push(r);
+        }
+
+        // Draft 1 left-hand keys: let go of the gas (Q) without shifting (E). Nothing is spent; the revs fall back.
+        public void CancelRev()
+        {
+            if (!Revving) return;
+            Revving = false; Rev = 0;
+            Telemetry.Log("rev_cancel");
         }
 
         // Kept for scripts/tests: an instant clean shift.
@@ -471,6 +481,7 @@ namespace GrandEngine
         // flameOut: the chamber ran dry mid-burn. It ships at the current multiplier, but never as a redline.
         void Ship(bool flameOut)
         {
+            ShiftSounds.ResetRun(); // Draft 1: shipping ends the combo and the perfect run
             if (State != EngineState.Burning) return;
             float odds = NextMeltOdds();
             bool redline = !flameOut && Pushes > 0 && odds >= Tune.RedlineOdds;
@@ -618,7 +629,7 @@ namespace GrandEngine
                     State = EngineState.Burning;
                     StepPop = 1f;
                     // v7.4.1: each result feels different (sound, shake, fire)
-                    Sfx.Shift(sr, PerfectStreak);
+                    if (!DraftOne.On) Sfx.Shift(sr, PerfectStreak);
                     if (sr == 2) { IsoCamera.Kick(0.2f + 0.04f * Pushes); fire.Burst(8 + 2 * Mathf.Min(PerfectStreak, 8), new Color(1f, 0.85f, 0.3f)); }
                     else if (sr == 1) IsoCamera.Kick(0.12f + 0.04f * Pushes);
                     else if (sr == 0) IsoCamera.Kick(0.05f);

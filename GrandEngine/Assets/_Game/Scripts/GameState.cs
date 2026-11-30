@@ -18,7 +18,7 @@ namespace GrandEngine
         public const float RedlineOdds = 0.6f; // v6.6: ship 60%+ of the way from the red's edge to the hidden limit = redline
         // v6.6 gear-shift push: hold SPACE, the rev needle climbs (faster as it goes); release inside the window.
         // The window sits somewhere near the top and moves a little every push; it narrows the deeper you are in the red.
-        public const float RevTime = 1.05f, WinCenterLo = 0.66f, WinCenterHi = 0.86f, WinHalf = 0.05f, WinShrink = 0.45f;
+        public const float RevTime = 1.05f, WinCenterLo = 0.77f, WinCenterHi = 0.93f, WinHalf = 0.045f, WinShrink = 0.45f; // Engine Draft 1 green zone (was 0.66-0.86, 0.05)
         // heat factor and step size per result: short, clean, perfect, over-rev
         public static readonly float[] ShiftHeat = { 0.6f, 1f, 0.75f, 2.6f };
         public static readonly float[] ShiftStep = { 0.5f, 1f, 1f, 1f };
@@ -29,7 +29,7 @@ namespace GrandEngine
         public const int EmberPerRedShift = 1, EmberPerPerfect = 1;
         // v6.6 engine integrity: meltdowns crack the relic; feeding it assembled goods mends it. 0 = the engine goes dark.
         public const float IntegrityMax = 100f, CrackBase = 18f, CrackPerCharge = 6f, CrackPerPush = 1.5f;
-        public const float ShipHold = 0.4f;
+        public const float ShipHold = 0.45f; // Engine Draft 1 (was 0.4)
 
         public const float CeilingMean = 100f, CeilingSd = 10f, CeilingPerTolerance = 12f;
         public const float HeatIdle = 5f, HeatPerOreBurning = 1f;

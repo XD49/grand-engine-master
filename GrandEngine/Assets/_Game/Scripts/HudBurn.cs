@@ -271,7 +271,7 @@ namespace GrandEngine
                 GUI.Label(r, sw[k], tag);
                 lx += cw + 4 * s;
             }
-            if (e.shifts.Count == 0) { tag.normal.textColor = new Color(0.65f, 0.65f, 0.68f); tag.alignment = TextAnchor.MiddleLeft; GUI.Label(new Rect(lx, y, 520 * s, 22 * s), "No shifts yet: hold SPACE to rev, let go in the window", tag); }
+            if (e.shifts.Count == 0) { tag.normal.textColor = new Color(0.65f, 0.65f, 0.68f); tag.alignment = TextAnchor.MiddleLeft; GUI.Label(new Rect(lx, y, 520 * s, 22 * s), "No shifts yet: hold Q to rev, press E in the window", tag); }
             y += 30 * s;
 
             // honest heat dial
@@ -310,7 +310,7 @@ namespace GrandEngine
             }
             else
             {
-                GUI.Label(new Rect(rx, ry, rw, 20 * s), "SHIFT: hold SPACE, let go in the orange (gold = perfect)", lab); ry += 26 * s;
+                GUI.Label(new Rect(rx, ry, rw, 20 * s), "SHIFT: hold Q, press E in the orange (gold = perfect)", lab); ry += 26 * s;
             }
             // rev gauge: hold SPACE, let go inside the window (gold core = perfect)
             var gauge = new Rect(rx, ry, rw, 16 * s);
@@ -321,7 +321,7 @@ namespace GrandEngine
             Fill(new Rect(gauge.x + gauge.width * 0.985f, gauge.y, gauge.width * 0.015f, gauge.height), new Color(1f, 0.25f, 0.2f, 0.9f));
             if (e.Revving || e.Rev > 0) Fill(new Rect(gauge.x + gauge.width * e.Rev - 2 * s, gauge.y - 3 * s, 4 * s, gauge.height + 6 * s), Color.white);
             ry += 20 * s;
-            GUI.Label(new Rect(rx, ry, rw, 22 * s), e.State == EngineState.Spooling ? "shifting..." : "HOLD SPACE rev, let go in the window    HOLD F ship    V vent", lab);
+            GUI.Label(new Rect(rx, ry, rw, 22 * s), e.State == EngineState.Spooling ? "shifting..." : "HOLD Q rev, E shift    HOLD F ship    V vent", lab);
             if (en.ShipHold > 0) Bar(new Rect(rx, ry + 22 * s, rw, 8 * s), en.ShipHold, new Color(0.4f, 1f, 0.5f));
 
             // combo pop over the panel
@@ -423,7 +423,7 @@ namespace GrandEngine
             {
                 var q = new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(28 * s * (1f + 0.08f * Mathf.Sin(Time.time * 9f))) };
                 q.normal.textColor = new Color(0.55f, 1f, 0.65f);
-                GUI.Label(new Rect(0, baseY - 70 * s, W, 40 * s), $"[Q]  FIRE THE COMBO ARM: {ready.Loaded.name}", q);
+                GUI.Label(new Rect(0, baseY - 70 * s, W, 40 * s), $"[RIGHT-CLICK]  FIRE THE COMBO ARM: {ready.Loaded.name}", q);
             }
         }
     }
