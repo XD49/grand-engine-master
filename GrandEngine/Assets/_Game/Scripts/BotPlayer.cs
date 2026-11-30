@@ -341,6 +341,10 @@ namespace GrandEngine
         bool CraftSomething()
         {
             if (Craft.Queue.Count > 0) return false;
+            // v8: a ready build plan comes before the next research (else research can eat the iron forever)
+            var k0 = NeededKind();
+            if (k0.HasValue && Craft.CanMake(Craft.For(k0.Value))) { Craft.Add(k0.Value); Status = "crafting " + k0.Value; return true; }
+            if (k0.HasValue) return false; // save the ore for the build; Gather() fetches what it needs
             var n = NextResearch();
             if (n != null && (Tech.Active == null || Tech.ActiveProgress > 0.5f))
             {

@@ -38,7 +38,23 @@ Plan: `reports/Plan - slice 1 drill slots.md`.
 - **GRAND:** rare, as intended: 2 in the biggest run.
 - **Stage pace:**
   - Overall, no faster than v7.5 (run 3 reached stage 5 at 35.4 vs 37.1 minutes), so the extra ore didn't break the economy.
-  - **Not explained yet:** stage 1 came later in all 3 runs (13–20 min vs 10.3). Run 1 barely built: its bot kept hand-mining. It may be bot luck (two v7.4.1 runs earlier differed by up to 6 minutes), or the pile trips may be pulling the bot away early. Worth a look before we compare slices.
+  - **Stage 1 came later in these runs (13–20 min vs 10.3). Found and fixed:** it was a bot bug, not the game. The bot spent its iron on research parts before building its coal line, which run 1 didn't build until minute 37. Now it saves the ore for the next build first (`BotPlayer.CraftSomething`).
+
+## Bot re-test after the fix (3 runs of 40 minutes, with options A, C and D)
+
+| | Run 1 | Run 2 | Run 3 | v7.5 (one earlier run) |
+|---|---|---|---|---|
+| Coal line built | 1.4 min | 1.5 | 1.5 | — |
+| Stage 1 cleared | 8.9 min | 7.5 | 6.3 | 10.3 |
+| Stage 3 cleared | 16.5 | 16.3 | 15.0 | 24.7 |
+| Stage 5 cleared | 30.8 | 28.9 | 26.6 | 37.1 |
+| Spins | 3,118 | 4,283 | 5,424 | — |
+| Jackpots | 15 | 39 | 45 | — |
+| GRAND (ore paid) | 3 (293) | 3 (765) | 5 (906) | — |
+
+- **All 3 runs now build early and reach stage 6**, with no place failures and no console errors.
+- **Faster than v7.5:** stage 5 comes 6–10 minutes sooner. Some of that is the extra ore from jackpots and GRANDs, and some may be the bot fix, because the v7.5 run had the same bot. I'll keep an eye on it: the slice 2 raids will take ore away, so I won't tune it down yet.
+- **GRAND:** 3–5 per 40 minutes, paying 60–300 ore each. Rare and big, as intended.
 - **Not bot-tested:** options C and D (pot and vein rings) were checked by hand in the Editor:
   - a deep-vein GRAND paid 56 ore and reset the pot to 25
   - a deep-vein pile came out at 16
@@ -48,4 +64,4 @@ Plan: `reports/Plan - slice 1 drill slots.md`.
 `GrandEngine/Screenshots/e_jackpots.png` (a GRAND and a regular jackpot) and `e_pot2.png` (pot on the HUD). These stay local and aren't committed, as before.
 
 ## What's next
-Slice 2 is the big world map. Its plan is in `reports/Plan - slice 2 big world map.md`, waiting for your approval.
+Slice 2 is the fight-mode prototype. Its plan is in `reports/Plan - slice 2 fight mode prototype.md`, waiting for your approval.
