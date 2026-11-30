@@ -176,7 +176,7 @@ namespace GrandEngine
                 }
             }
             if (In.Down(K.Vent)) eng.Vent();
-            if (Tune.Combos && In.Down(K.Arm) && eng.Running)
+            if (Tune.Combos && !Fight.On && In.Down(K.Arm) && eng.Running)
             {
                 var arm = ComboArm.NextReady();
                 if (arm != null) eng.FireArm(arm.Unload());

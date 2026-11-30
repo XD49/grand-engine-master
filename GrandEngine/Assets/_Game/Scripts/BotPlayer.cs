@@ -115,7 +115,7 @@ namespace GrandEngine
             var sh = Shift.I;
             Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}, integrity {GameState.Integrity:0}");
             Note(Pacing.PaceLine());
-            Note($"FIGHT: raids {Fight.Raids}, breaches won {Fight.Breaches} failed {Fight.BreachFails}, sides open {Fight.OpenCount}, kills {Fight.Kills}, stolen {Fight.Stolen} ore (of {Surges.Strikes} strikes), downs {Fight.Downs}, buildings broken {Fight.Broken}, engine bites {Fight.Bites}, cracked {Fight.Cracked:0.0}%, defend trips {defends}");
+            Note($"FIGHT: raids {Fight.Raids}, breaches won {Fight.Breaches} failed {Fight.BreachFails}, sides open {Fight.OpenCount}, kills {Fight.Kills}, stolen {Fight.Stolen} ore (of {Surges.Strikes} strikes), downs {Fight.Downs}, buildings broken {Fight.Broken}, engine bites {Fight.Bites}, cracked {Fight.Cracked:0.0}%, defend trips {defends}, strikes called {StrikeCall.Called} (short/clean/perfect/over {StrikeCall.Results[0]}/{StrikeCall.Results[1]}/{StrikeCall.Results[2]}/{StrikeCall.Results[3]}) kills {StrikeCall.Kills}, stored {StrikeCall.Stored.Count}");
             Note($"SURGES: strikes {Surges.Strikes}, twins {Surges.Twins}, surges {Surges.SurgeHits}, deep {Surges.DeepHits} ({Surges.SurgeOre} ore), swell now {Surges.Swell:0}, pile trips {pileTrips}");
             try
             {
@@ -539,12 +539,25 @@ namespace GrandEngine
                 var d = g.transform.position - P; d.y = 0;
                 float m = d.magnitude;
                 In.FakeMove = m > 9f ? ToInput(d.normalized) : m < 4f ? ToInput(-d.normalized) : Vector2.zero;
+                BotStrike(g);
                 Fight.BotShoot(g);
                 t += Time.deltaTime;
                 yield return null;
             }
             In.FakeMove = Vector2.zero;
         }
+        // v8.1: call a stored strike on a pack of 3 or more, with a human-ish spread of shifts
+        void BotStrike(Gleaner g)
+        {
+            if (StrikeCall.Stored.Count == 0 || strikeCool > Time.time) return;
+            int near = 0; var c = g.transform.position;
+            foreach (var x in Gleaner.All) if (x) { var d = x.transform.position - c; d.y = 0; if (d.magnitude <= 5f) near++; }
+            if (near < 3) return;
+            float r = Random.value;
+            StrikeCall.Call(c, r < 0.15f ? 0 : r < 0.5f ? 1 : r < 0.9f ? 2 : 3);
+            strikeCool = Time.time + 4f;
+        }
+        float strikeCool;
         bool BreachReady()
         {
             if (!Fight.CanBreach || Fight.RaidIn < 60f || E.State != EngineState.Idle || E.Running) return false;

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace GrandEngine
 {
     // v8 slice 2: Fight mode (H), the Diver's gun, Gleaners and Brutes, raids at the open sides,
-    // breach raids that open a sealed side, Attention, and the engine strike on every ship.
+    // breach raids that open a sealed side, Attention, and stored engine strikes (v8.1: called with Q).
     // Plan: reports/Plan - slice 2 fight mode prototype.md
     public class Fight : MonoBehaviour
     {
@@ -12,7 +12,7 @@ namespace GrandEngine
         public const float SwitchTime = 0.6f, FireRate = 5f, GunRange = 35f, GunDamage = 1f;
         public const float DiverHp = 100f, RegenDelay = 6f, RegenRate = 5f, DownTime = 8f, RunMult = 1.5f;
         public const float BuildingHp = 10f, WallHp = 30f;
-        public const float FirstRaid = 360f, RaidEvery = 180f, RaidWarn = 20f, BruteFrom = 600f;
+        public const float FirstRaidLo = 300f, FirstRaidHi = 420f, RaidGapCalm = 240f, RaidGapHot = 120f, RaidJitter = 0.35f, BruteFrom = 600f; // v8.1: surprise raids, no countdown
         public const float AttSurge = 12f, AttDeep = 35f, AttPerStep = 3f, AttCoolPerSec = 0.1f; // cools 1 every 10 s
         public const float BiteCrack = 0.5f;           // engine integrity (%) per Gleaner bite
         public const float StrikeBase = 12f, StrikePer = 6f, StrikeCap = 45f;
@@ -33,6 +33,7 @@ namespace GrandEngine
         public static float Cracked;
         public static System.Action<string> OnNote;
         static float fireT;
+        static bool swoopPending;
         static bool lowWarned;
         struct Pending { public float at; public int side; public bool brute, breach; }
         static readonly List<Pending> pending = new List<Pending>();
@@ -59,13 +60,14 @@ namespace GrandEngine
 
         public static void Make()
         {
-            On = false; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; NextRaid = FirstRaid; RaidQuietUntil = 0; RaidWarned = false; RaidSide = -1;
+            On = false; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; NextRaid = Random.Range(FirstRaidLo, FirstRaidHi); RaidQuietUntil = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1;
             Charges = 0; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
             pending.Clear(); Gleaner.All.Clear();
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
+            I.gameObject.AddComponent<StrikeCall>();
         }
 
         void Update()
@@ -75,9 +77,15 @@ namespace GrandEngine
             bool modal = (sh && sh.Modal) || Hud.Typing;
             if (!modal && en && In.Down(K.Fight))
             {
-                On = !On;
+                On = !On; swoopPending = false;
                 if (On) { Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; }
                 Telemetry.Log("mode", "fight", On);
+            }
+            // v8.1: a raid swoops you into Fight mode (after any open window closes). H takes you back.
+            if (swoopPending && !modal && en && !Hud.WindowOpen)
+            {
+                swoopPending = false;
+                if (!On) { On = true; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
             }
             Blend = Mathf.MoveTowards(Blend, On ? 1f : 0f, Time.unscaledDeltaTime / SwitchTime);
             bool look = On && !modal && !Hud.WindowOpen && !(en && en.FeedMode) && Application.isFocused;
@@ -106,26 +114,25 @@ namespace GrandEngine
         }
 
         // ---------------- raids ----------------
+        // v8.1: raids come on a rough interval with no countdown, like Factorio. Attention makes them
+        // bigger and more frequent (shown on the HUD). The alarm sounds as they appear at the edge.
+        public static float RaidGap() => Mathf.Lerp(RaidGapCalm, RaidGapHot, Attention / 100f) * Random.Range(1f - RaidJitter, 1f + RaidJitter);
         void RaidTick()
         {
             bool quiet = Breaching || T < RaidQuietUntil;
-            if (quiet && NextRaid - T < RaidWarn + 5f) { NextRaid = Mathf.Max(T, RaidQuietUntil) + RaidWarn + 5f; RaidWarned = false; }
-            if (!RaidWarned && NextRaid - T <= RaidWarn)
-            {
-                RaidWarned = true;
-                RaidSide = PickSide(); RaidSize = RaidSizeNow; RaidBrutes = T >= BruteFrom ? 1 + RaidSize / 8 : 0;
-                string what = $"{RaidSize} Gleaners" + (RaidBrutes > 0 ? $" + {RaidBrutes} Brute" + (RaidBrutes > 1 ? "s" : "") : "");
-                Flash($"RAID in {RaidWarn:0}s: {what} at the {SideName(RaidSide)} side", Red);
-                Sfx.Alarm(); Note($"RAID warning: {what} at the {SideName(RaidSide)} (attention {Attention:0})");
-            }
-            if (RaidWarned && T >= NextRaid)
-            {
-                RaidWarned = false; Raids++;
-                for (int i = 0; i < RaidSize; i++) pending.Add(new Pending { at = T + i * 0.4f, side = RaidSide });
-                for (int i = 0; i < RaidBrutes; i++) pending.Add(new Pending { at = T + 1f + i * 1.5f, side = RaidSide, brute = true });
-                Telemetry.Log("raid", "side", SideName(RaidSide), "gleaners", RaidSize, "brutes", RaidBrutes, "attention", Attention);
-                NextRaid = T + RaidEvery;
-            }
+            if (quiet && NextRaid - T < 5f) NextRaid = Mathf.Max(T, RaidQuietUntil) + 5f + Random.Range(0f, 30f);
+            if (quiet || T < NextRaid) return;
+            Raids++;
+            RaidSide = PickSide(); RaidSize = RaidSizeNow; RaidBrutes = T >= BruteFrom ? 1 + RaidSize / 8 : 0;
+            string what = $"{RaidSize} Gleaners" + (RaidBrutes > 0 ? $" + {RaidBrutes} Brute" + (RaidBrutes > 1 ? "s" : "") : "");
+            for (int i = 0; i < RaidSize; i++) pending.Add(new Pending { at = T + i * 0.4f, side = RaidSide });
+            for (int i = 0; i < RaidBrutes; i++) pending.Add(new Pending { at = T + 1f + i * 1.5f, side = RaidSide, brute = true });
+            Flash($"RAID!   {what} at the {SideName(RaidSide)} side", Red);
+            Sfx.Alarm(); IsoCamera.Kick(0.3f);
+            Note($"RAID: {what} at the {SideName(RaidSide)} (attention {Attention:0})");
+            Telemetry.Log("raid", "side", SideName(RaidSide), "gleaners", RaidSize, "brutes", RaidBrutes, "attention", Attention);
+            if (!BotPlayer.I) swoopPending = true;
+            NextRaid = T + RaidGap();
         }
 
         // An open side, leaning toward the one with the most loot lying around.
@@ -229,8 +236,7 @@ namespace GrandEngine
         public static void OnShip(float steps, int tier)
         {
             Attention = Mathf.Min(100f, Attention + AttPerStep * steps);
-            float reach = Mathf.Min(StrikeCap, StrikeBase + StrikePer * (steps + tier));
-            StrikeWave.Make(reach);
+            StrikeCall.OnShip(steps, tier); // v8.1: ships store strikes; you call them in a fight
         }
 
         public static void Crack(float pct)

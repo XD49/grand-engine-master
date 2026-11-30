@@ -22,6 +22,7 @@ namespace GrandEngine
                 if (Blackout > 0) return 0f;
                 var e = EngineCore.I;
                 if (e && e.Running) return e.Multiplier;
+                if (e && e.Cold) return EngineCore.ColdPower; // v8.1: a cold engine runs the factory at half speed
                 if (Surge > 0) return Mathf.Lerp(1f, SurgeMult, Surge / SurgeTime);
                 return 1f;
             }

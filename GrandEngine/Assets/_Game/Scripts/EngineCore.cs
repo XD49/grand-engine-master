@@ -110,6 +110,13 @@ namespace GrandEngine
         public int HotLevel { get; private set; }
         float dryT; bool warm;
         public bool Warm => queue.Count == 0 && warm;
+        // v8.1 first loop: once lit, an engine left idle goes cold and the machines in its field run at half speed.
+        // It never breaks: ignite it again. Cold comes ColdAfter seconds after the last batch (or burn) ends.
+        public const float ColdAfter = 40f, ColdPower = 0.5f;
+        public bool EverLit { get; private set; }
+        public bool Cold => EverLit && !Running && queue.Count == 0 && coldT >= ColdAfter;
+        public float ColdIn => Mathf.Max(0, ColdAfter - coldT);
+        float coldT; bool wasCold;
         public float CoolIn => Mathf.Max(0, Tune.CoolGrace - dryT);
         public bool QueueFull => queue.Count >= GameState.QueueCap + EngineTree.QueueBonus;
         public bool Smelting => queue.Count > 0;
@@ -144,6 +151,10 @@ namespace GrandEngine
         {
             if (queue.Count == 0)
             {
+                if (!Running) coldT += dt;
+                bool cold = Cold;
+                if (cold && !wasCold) { Flash?.Invoke("THE ENGINE WENT COLD   machines at half speed: ignite it to wake the factory", new Color(0.6f, 0.75f, 0.95f)); Telemetry.Log("engine_cold"); }
+                wasCold = cold;
                 if (warm)
                 {
                     dryT += dt;
@@ -156,6 +167,7 @@ namespace GrandEngine
                 }
                 return;
             }
+            wasCold = false; coldT = 0;
             if (TrayFull) return; // the tray is full: smelting waits until you take bars out
             var b = queue[0];
             b.t += dt * b.speed;
@@ -383,6 +395,7 @@ namespace GrandEngine
         public void Ignite()
         {
             if (!CanIgnite) return;
+            EverLit = true; coldT = 0;
             ceiling = RedStart; // only drawn in the black box (where the red begins)
             grace = RedStart + GraceNow;
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));

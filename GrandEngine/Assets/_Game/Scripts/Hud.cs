@@ -115,7 +115,7 @@ namespace GrandEngine
                 GUI.Label(new Rect(x, y, w, 24 * s), Rack.All.Count == 0 ? $"No stoking rack placed yet ({Quick.KeyFor(BKind.Rack)})" : $"Racks {Rack.All.Count}: {rackN} cards ready", small);
                 y += 24 * s;
             }
-            GUI.Label(new Rect(x, y, w, 30 * s), (Power.Blackout > 0 ? $"BLACKOUT {Power.Blackout:0}s" : $"Power x{Power.Level:0.##}  field {Power.Radius:0}m") + $"    Embers {GameState.Embers}" + (GameState.Catalysts > 0 ? $"    Charges {GameState.Catalysts} (C)" : "") + $"    Carry {en.carry.Count}", small);
+            GUI.Label(new Rect(x, y, w, 30 * s), (Power.Blackout > 0 ? $"BLACKOUT {Power.Blackout:0}s" : $"Power x{Power.Level:0.##}  field {Power.Radius:0}m" + EngineWord()) + $"    Embers {GameState.Embers}" + (GameState.Catalysts > 0 ? $"    Charges {GameState.Catalysts} (C)" : "") + $"    Carry {en.carry.Count}", small);
             if (Tech.Active != null) { y += 26 * s; GUI.Label(new Rect(x, y, w, 26 * s), $"Researching {Tech.Active.name}: {Tech.ActiveProgress * 100:0}%  ({Tech.ResearchTime(Tech.Active) - Tech.ActiveT:0}s left)" + (Tech.Queue.Count > 0 ? $"   +{Tech.Queue.Count} queued" : ""), small); }
             else if (Tech.Queue.Count > 0) { y += 26 * s; GUI.Label(new Rect(x, y, w, 26 * s), $"Research queue: {Tech.Waiting.name} waits for {Tech.CostText(Tech.Waiting, true)}", small); }
 
@@ -147,7 +147,7 @@ namespace GrandEngine
             if (en.MineProgress > 0) Bar(new Rect(W / 2 - 100 * s, H - 124 * s, 200 * s, 10 * s), en.MineProgress, new Color(1f, 0.6f, 0.2f));
             GUI.Label(new Rect(0, H - 110 * s, W, 34 * s), en.Hint, new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter });
             if (!e.Running && en.ShipHold > 0) Bar(new Rect(W / 2 - 100 * s, H - 80 * s, 200 * s, 10 * s), en.ShipHold, new Color(1f, 0.55f, 0.15f));
-            string ctrl = Fight.On && !e.Running ? "WASD move    SHIFT run    MOUSE look    LEFT fire    RIGHT aim    E gather / mine / take    H build mode"
+            string ctrl = Fight.On && !e.Running ? "WASD move    SHIFT run    MOUSE look    LEFT fire    RIGHT aim    Q hold: call a strike    E gather / mine / take    H build mode"
                 : e.Running
                 ? "HOLD SPACE rev, let go in the window to shift    Click cards (1-6) to feed" + (Tune.Combos ? "    Q combo arm" : "") + "    HOLD F ship    V vent"
                 : b.on ? "Left-drag lay belts (straight; draw across a belt to cross it)    Right-click pick up    R rotate    1-0 pick    B exit build"
@@ -271,6 +271,15 @@ namespace GrandEngine
         {
             int[] c = new int[4]; foreach (var x in r.shifts) c[x]++;
             return $"{c[2]} perfect, {c[1]} clean, {c[0]} short, {c[3]} over-rev";
+        }
+
+        // v8.1: the engine state next to power, so tending it is never a guess.
+        static string EngineWord()
+        {
+            var e = EngineCore.I;
+            if (!e || !e.EverLit || e.Running || e.Smelting) return "";
+            if (e.Cold) return "  (ENGINE COLD: ignite it)";
+            return e.ColdIn < 20f ? $"  (engine cold in {e.ColdIn:0}s)" : "";
         }
 
         static string ArmStatus()
