@@ -238,7 +238,7 @@ const GAME={
   strike:{dShort:4,dClean:8,dPerfect:14,dOver:8,rShort:3.5,rClean:5,rPerfect:6.5,rOver:5,delay:2,overDelay:3.5,missLo:4,missHi:7,cap:3,powerPer:0.08,powerCap:1.8},
   raids:{firstLo:300,firstHi:420,gapCalm:240,gapHot:120,jitter:0.35,sizeBase:2,sizePerAtt:10},
   sound:{preset:"thumper",style:"A",start:"crank",curveMode:"natural",points:null,punch:1,topEnd:1,weight:1,revSpeed:1,gearSlow:0.25,gearDrop:0.62,gears:5,
-    pipe:1,muffle:1500,rough:0.15,misfire:0.03,crankCatch:0.6,crankPush:0.18,size:0.5,blast:0.6,fast:0,chamber:0.4,open:0.15,verb:0.15,space:0.5,shell:0.5}
+    pipe:1,muffle:1500,rough:0.15,misfire:0.03,crankCatch:0.6,crankPush:0.18,size:0.5,blast:0.6,fast:0,chamber:0.4,open:0.15,verb:0.15,space:0.5,shell:0.5,boomLvl:0.6,carLayer:0.5}
 };
 const SPEC={
   engine:[["revTime","Rev time (s to full)",0.5,2.5,0.05],["winCenterLo","Green zone: earliest spot",0.3,0.97,0.01],["winCenterHi","Green zone: latest spot",0.3,0.97,0.01],
@@ -255,7 +255,7 @@ const SPEC={
     ["pipe","Exhaust pipe length ×",0.4,2.2,0.05],["muffle","Muffler (lower = deeper)",300,4000,50],["rough","Roughness",0,0.6,0.01],["misfire","Misfires",0,0.2,0.005],
     ["crankCatch","Crank speed to catch (share of idle)",0.2,1,0.05],["crankPush","Crank push per tap",0.05,0.5,0.01],["size","Engine size (m): 0.5 car, 30 building",0.5,30,0.5],["blast","Big bangs: crack and debris (highs)",0,1,0.05],["fast","Big engine revs: 0 real (slow), 1 as fast as a car",0,1,0.05],
     ["chamber","Muffler chamber ring (its size follows the engine)",0,1,0.05],["open","Straight pipe (lets sound skip the muffler)",0,1,0.05],["shell","Block crack (part of each bang comes off the engine, not the pipe)",0,1,0.05],
-    ["verb","Reverb amount",0,1,0.05],["space","Reverb space: shed to cathedral",0,1,0.05]]
+    ["boomLvl","Explosion loudness",0,1.5,0.05],["carLayer","Car engine layer on top (big engines)",0,1.5,0.05],["verb","Reverb amount",0,1,0.05],["space","Reverb space: shed to cathedral",0,1,0.05]]
 };
 
 // ================= keys (game actions from In.cs) =================
@@ -729,13 +729,15 @@ function resetSound(){ Object.assign(EN,{state:"off",x:0,thr:0,gas:false,gear:1,
 // ----- sound: our own light engine synth (idea from engine-sim: exhaust pulses through a pipe, then filtered) -----
 let AC=null, MASTER=null;
 const SY={th:0,e1:[0,0],e2:[0,0],buf:null,bi:0,lp1:0,lp2:0,prev:0,dc:0,dcp:0,nlp:0,rpm:0,thr:0,wp:0,ck:0,cn:0,cp:0,bp:0,bn:0,bA:0,bB:0,bo:0,brn:0,brl:0,rc:null,cx1:0,cx2:0,cy1:0,cy2:0,dcK:0.995,xA:0,xE:0,xS:0,xC:0,r1:0,r2:0,hp:0,hpp:0};
+const SY2=JSON.parse(JSON.stringify(SY)); // state for the car-size layer
 function ensureAudio(){ if(!SND.on) return; try{
   if(!AC){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return; AC=new A(); MASTER=AC.createGain(); MASTER.gain.value=SND.vol; MASTER.connect(AC.destination);
     SY.buf=[new Float32Array(16384),new Float32Array(16384)]; const sp=AC.createScriptProcessor(1024,0,1); sp.onaudioprocess=e=>synthBlock(e.outputBuffer.getChannelData(0),AC.sampleRate); sp.connect(MASTER); AC._sp=sp; }
   if(AC.state==="suspended") AC.resume(); }catch(e){} }
-function synthBlock(out,sr){
-  const P=preset(), s=live.sound, n=out.length, N=P.fire.length, run=EN.state==="run", cr=EN.state==="crank";
-  const live_=SND.on&&page==="sound"; const rpmT=live_&&(run||cr)?rpmNow():0, thrT=run?(0.22+0.78*EN.thr):0.14;
+// one engine voice (pulses, pipe, muffler, body); adds its raw signal into out
+function synthVoice(out,sr,P,SY,rpmT,lvl,main){
+  const s=live.sound, n=out.length, N=P.fire.length, run=EN.state==="run", cr=EN.state==="crank";
+  const thrT=run?(0.22+0.78*EN.thr):0.14, XL=s.boomLvl??0.6;
   const r0=SY.rpm, t0=SY.thr; SY.rpm=rpmT; SY.thr=thrT;
   const K=P.k||1, BM=P.boom||0;
   // the bang itself: a short pressure pulse per cylinder (small engines) ...
@@ -750,10 +752,8 @@ function synthBlock(out,sr){
   const a=1-Math.exp(-2*Math.PI*s.muffle*(P.muf||1)/sr);
   const fCh=Math.max(16,330/Math.pow(K,0.6)), Q=0.8+7*(s.chamber??0.4), w=2*Math.PI*Math.min(fCh,sr/4)/sr, al=Math.sin(w)/(2*Q), cw=Math.cos(w), A0=1+al;
   const cb0=al/A0, cb2=-al/A0, ca1=-2*cw/A0, ca2=(1-al)/A0, chG=(s.chamber??0.4)*1.5, open=s.open??0.15, shell=s.shell??0.5;
-  // reverb (Schroeder/Freeverb style): 4 damped combs into 2 all-passes; space sets the room size
-  const sp=s.space??0.5, RV=s.verb??0.15, rsc=(0.35+1.65*sp)*sr/44100, RD=[1116,1188,1277,1356].map(d=>Math.round(d*rsc)), AD=[Math.round(556*rsc),Math.round(441*rsc)], rfb=0.72+0.26*sp, damp=0.35-0.15*sp;
-  if(!SY.rc){ SY.rc=[0,1,2,3].map(()=>new Float32Array(8192)); SY.rcf=[0,0,0,0]; SY.ra=[new Float32Array(4096),new Float32Array(4096)]; SY.ri=0; }
-  const ckD=Math.exp(-1/(0.018*sr)), whine=cr&&s.start==="hold"&&EN.holding, buf=SY.buf;
+  // (the room / reverb is added once for the whole mix in synthBlock)
+  const ckD=Math.exp(-1/(0.018*sr)), whine=main&&cr&&s.start==="hold"&&EN.holding, buf=SY.buf;
   SY.dcK+=((0.995+0.0045*BM)-SY.dcK)*0.2;
   for(let i=0;i<n;i++){
     const u=i/n, rpm=r0+(rpmT-r0)*u, thr=t0+(thrT-t0)*u, dth=rpm/60*360/sr;
@@ -770,8 +770,8 @@ function synthBlock(out,sr){
       const wn=Math.random()*2-1, fc=120+7000*SY.xS*SY.xS, g=1-Math.exp(-2*Math.PI*fc/sr); SY.r1+=g*(wn-SY.r1); SY.r2+=g*(SY.r1-SY.r2);
       const hi=wn-SY.hpp*hpA; SY.hpp=wn;
       const crackle=Math.random()<SY.xC*260/sr?(Math.random()*2-1)*Math.min(1,SY.xC)*1.4:0;
-      XB=bG*BM*BL*(SY.xA*1.8*hi+crackle+SY.xE*1.2*SY.r2);
-      X=bG*BM*(env*(0.8*Math.sin(SY.bo)+0.9*SY.brl)+BL*(SY.xA*1.8*hi+crackle+SY.xE*2.6*SY.r2)+SY.xE*0.8*SY.r2); }
+      XB=XL*bG*BM*BL*(SY.xA*1.8*hi+crackle+SY.xE*1.2*SY.r2);
+      X=XL*bG*BM*(env*(0.8*Math.sin(SY.bo)+0.9*SY.brl)+BL*(SY.xA*1.8*hi+crackle+SY.xE*2.6*SY.r2)+SY.xE*0.8*SY.r2); }
     let pipe=0;
     for(let b=0;b<2;b++){ SY.e1[b]*=d1; SY.e2[b]*=d2; const p=SY.e2[b]-SY.e1[b]+X*0.5; const B=buf[b]; const y=p-0.55*B[(SY.bi-(b?D1:D0))&16383]; B[SY.bi]=y; pipe+=y; }
     SY.bi=(SY.bi+1)&16383;
@@ -787,6 +787,22 @@ function synthBlock(out,sr){
     if(P.clank&&SY.ck>1e-4){ SY.ck*=ckD; SY.cn+=0.6*((Math.random()*2-1)-SY.cn); SY.cp+=2*Math.PI*(310+40*Math.random())/sr; sig+=SY.ck*(0.22*Math.sin(SY.cp)*(Math.random()*2-1)+0.12*((Math.random()*2-1)-SY.cn)); }
     if(P.blower&&rpm>0){ const f=rpm/P.red; SY.bp+=2*Math.PI*(90+520*f)/sr; SY.bn+=0.02*((Math.random()*2-1)-SY.bn); sig+=P.blower*thr*(0.035*f*Math.sin(SY.bp)+0.25*SY.bn*(0.3+f)); }
     if(whine){ SY.wp+=2*Math.PI*(160+EN.crank*900)/sr; sig+=0.05*Math.sin(SY.wp); }
+    out[i]+=sig*lvl;
+  } }
+// the whole sound: the engine voice, the car-size layer on top (big engines), then the room and the output stage
+function synthBlock(out,sr){
+  const P=preset(), s=live.sound, n=out.length, run=EN.state==="run", cr=EN.state==="crank";
+  const live_=SND.on&&page==="sound"; const rpmT=live_&&(run||cr)?rpmNow():0;
+  out.fill(0); synthVoice(out,sr,P,SY,rpmT,1,true);
+  const CL=(P.k||1)>1?(s.carLayer??0.5):0;
+  if(CL>0.001){ const C=PRESETS[s.preset]||PRESETS.i4;
+    // same pedal position on the car-size engine: below idle (cranking) scales with idle, above it maps idle..red onto idle..red
+    const rc=rpmT<=0?0:rpmT<P.idle?rpmT*C.idle/P.idle:C.idle+(rpmT-P.idle)/(P.red-P.idle)*(C.red-C.idle);
+    if(!SY2.buf) SY2.buf=[new Float32Array(16384),new Float32Array(16384)];
+    synthVoice(out,sr,C,SY2,rc,CL*2.6,false); }
+  const sp=s.space??0.5, RV=s.verb??0.15, rsc=(0.35+1.65*sp)*sr/44100, RD=[1116,1188,1277,1356].map(d=>Math.round(d*rsc)), AD=[Math.round(556*rsc),Math.round(441*rsc)], rfb=0.72+0.26*sp, damp=0.35-0.15*sp;
+  if(!SY.rc){ SY.rc=[0,1,2,3].map(()=>new Float32Array(8192)); SY.rcf=[0,0,0,0]; SY.ra=[new Float32Array(4096),new Float32Array(4096)]; SY.ri=0; }
+  for(let i=0;i<n;i++){ let sig=out[i];
     // reverb: the room the engine sits in
     if(RV>0.001){ const ri=SY.ri, inp=sig*0.03; let wet=0;
       for(let j=0;j<4;j++){ const R=SY.rc[j], y=R[(ri-RD[j])&8191]; SY.rcf[j]=y*(1-damp)+SY.rcf[j]*damp; R[ri]=inp+SY.rcf[j]*rfb; wet+=y; }
