@@ -151,6 +151,8 @@ details.sec>div{padding:0 14px 14px}
 .board-wrap{position:relative;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--sunk);height:calc(100vh - 250px);min-height:440px}
 .board{position:absolute;left:0;top:0;transform-origin:0 0}
 .tcol{position:absolute;top:0;border-right:1px dashed var(--line)}
+.tcol.band{border-right:0;border-top:2px solid var(--line)}
+.tstep{position:absolute;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
 .tcol h4{margin:0;padding:8px 12px;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .tcard{position:absolute;width:250px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--b,var(--line));border-radius:6px;padding:6px 8px 7px;font-size:12.5px;line-height:1.35;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:opacity .15s}
 .tcard .th{display:flex;justify-content:space-between;gap:6px;cursor:grab;font-weight:600;font-size:13px;touch-action:none}
@@ -1067,7 +1069,7 @@ function ttSeed(){
   return {techs,items,pos:{}};
 }
 function TT(){ const d=D("tech"); if(!d.tree) d.tree=ttSeed(); return d.tree; }
-let ttSel=null, ttZoom=0.85, ttMsg="";
+let ttSel=null, ttZoom=0.85, ttMsg="", ttLay=(()=>{ try{ return localStorage.getItem("gel:ttLay")||"down"; }catch(e){ return "down"; } })();
 const ttNewId=p=>p+Date.now().toString(36)+Math.floor(Math.random()*36).toString(36);
 
 // ---------- analysis ----------
@@ -1133,7 +1135,7 @@ STAGE.tech={
   <div class="tt-bar"><input type="text" id="ttFind" placeholder="Find a tech or item…" list="ttAll" aria-label="Find a tech or item"><datalist id="ttAll"></datalist>
    <button class="btn small" id="ttAddT" type="button">+ Tech</button><button class="btn small" id="ttAddI" type="button">+ Item</button>
    <button class="btn small" id="ttZo" type="button" aria-label="Zoom out">−</button><button class="btn small" id="ttZi" type="button" aria-label="Zoom in">+</button>
-   <button class="btn small" id="ttTidy" type="button">Tidy layout</button><span class="note" id="ttWarnSum"></span></div>
+   <button class="btn small" id="ttLay" type="button"></button><button class="btn small" id="ttTidy" type="button">Tidy layout</button><span class="note" id="ttWarnSum"></span></div>
   <div class="board-wrap" id="ttWrap"><div id="ttSizer" style="position:relative"><div class="board" id="ttBoard"></div></div></div>
   <p class="note">Drag a card by its title. Click a tech to see what it needs; click an item to light up its whole recipe chain (blue feeds it, green uses it). Esc clears. Edit on the right.</p>
   <details class="sec" id="ttWarnSec" open><summary>Warnings</summary><div id="ttWarn"></div></details>
@@ -1147,7 +1149,9 @@ STAGE.tech={
   $("#ttAddI").addEventListener("click",()=>ttAddItem(ttSel&&ttSel.t==="tech"?ttSel.id:""));
   $("#ttZo").addEventListener("click",()=>{ ttZoom=Math.max(0.4,+(ttZoom-0.15).toFixed(2)); ttScale(); });
   $("#ttZi").addEventListener("click",()=>{ ttZoom=Math.min(1.3,+(ttZoom+0.15).toFixed(2)); ttScale(); });
-  $("#ttTidy").addEventListener("click",()=>{ const b=$("#ttTidy"); if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="Click again: put every card back in its column"; return; } TT().pos={}; ttChanged(false); });
+  $("#ttTidy").addEventListener("click",()=>{ const b=$("#ttTidy"); if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="Click again: put every card back in its column"; return; } if(ttLay==="down") TT().posD={}; else TT().pos={}; ttChanged(false); });
+  const lb=$("#ttLay"); const lt=()=>lb.textContent=ttLay==="down"?"Layout: down ↓":"Layout: across →"; lt();
+  lb.addEventListener("click",()=>{ ttLay=ttLay==="down"?"across":"down"; try{ localStorage.setItem("gel:ttLay",ttLay); }catch(e){} lt(); ttDraw(); });
   $("#ttFind").addEventListener("change",e=>{ const q=e.target.value.trim().toLowerCase(); if(!q) return; const T=TT();
     const t=T.techs.find(x=>x.name.toLowerCase()===q)||T.techs.find(x=>x.name.toLowerCase().includes(q)); const i=T.items.find(x=>x.name.toLowerCase()===q)||T.items.find(x=>x.name.toLowerCase().includes(q));
     const hit=(i&&(!t||i.name.toLowerCase()===q))?{t:"item",id:i.id}:t?{t:"tech",id:t.id}:null; if(hit){ ttSelect(hit,true); e.target.value=""; } });
@@ -1179,17 +1183,36 @@ function ttDraw(){
       html:`<div class="th"><span>${esc(t.name)}${/^NEW\./.test(t.desc||"")?'<span class="dr">new</span>':""}${A.wT[t.id]?`<span class="wb" title="${A.wT[t.id]} warning(s)">${A.wT[t.id]}</span>`:""}</span><small>${esc(t.branch||"")}</small></div>
        <div class="kr">${t.keys.map(kdot).join("")} ${t.units} × ${t.sec}s · ${t.units*t.keys.length} keys</div>
        ${t.desc?`<div class="ds">${esc(t.desc.replace(/^NEW\.\s*/,""))}</div>`:""}${its.length?`<div class="ichips">${its.map(chip).join("")}</div>`:""}`}); }
+  // steps inside a tier: a tech sits one step after any same-tier tech it needs, or whose item it uses
+  const step={}; const S=id=>{ if(step[id]!=null) return step[id]; step[id]=0; const t=A.tm[id]; if(!t) return 0; const deps=new Set(t.req);
+    T.items.filter(i=>i.by===id).forEach(i=>i.recipe.forEach(([a])=>{ const g=A.im[a]; if(g&&g.by&&g.by!==id&&A.tm[g.by]&&!A.anc(g.by).has(id)) deps.add(g.by); }));
+    let d=0; deps.forEach(r=>{ const p=A.tm[r]; if(p&&p.tier===t.tier) d=Math.max(d,S(r)+1); }); return step[id]=d; };
+  cards.forEach(c=>c.step=c.id[0]==="_"?0:S(c.id));
+  const nSteps=[]; for(let n=0;n<=maxT;n++) nSteps[n]=Math.max(1,...cards.filter(c=>c.tier===n).map(c=>c.step+1));
+  const down=ttLay==="down", PK=down?"posD":"pos"; if(!T[PK]) T[PK]={};
   let h=`<svg id="ttSvg"></svg>`;
   for(let n=0;n<=maxT;n++){ const tr=A.tiers[n], info=TT_TIERS[n];
-    h+=`<div class="tcol" style="left:${n*CW}px;width:${CW}px"><h4>Tier ${n}${info?" · "+esc(info[0]):""}<br><span style="text-transform:none;letter-spacing:0">${info?info[1]+"–"+info[2]+" h · ":""}${tr.total} keys</span></h4></div>`; }
-  h+=cards.map(c=>`<div class="tcard ${c.cls||""}${ttSel&&ttSel.t==="tech"&&ttSel.id===c.id?" sel":""}${litT&&!litT.has(c.id)?" dim":""}" data-tech="${esc(c.id)}" style="${c.b?"--b:"+c.b+";":""}left:${0}px;top:0px">${c.html}</div>`).join("");
+    h+=`<div class="tcol${down?" band":""}" data-tier="${n}"><h4>Tier ${n}${info?" · "+esc(info[0]):""}${down?" · ":"<br>"}<span style="text-transform:none;letter-spacing:0">${info?info[1]+"–"+info[2]+" h · ":""}${tr.total} keys${nSteps[n]>1?" · "+nSteps[n]+" steps":""}</span></h4></div>`;
+    for(let s=0;s<nSteps[n];s++) h+=`<div class="tstep" data-tier="${n}" data-step="${s}">step ${s+1}</div>`; }
+  h+=cards.map(c=>`<div class="tcard ${c.cls||""}${ttSel&&ttSel.t==="tech"&&ttSel.id===c.id?" sel":""}${litT&&!litT.has(c.id)?" dim":""}" data-tech="${esc(c.id)}" style="${c.b?"--b:"+c.b+";":""}left:0px;top:0px">${c.html}</div>`).join("");
   board.innerHTML=h;
-  // layout
-  const colY=Array(maxT+1).fill(58); let W=(maxT+1)*CW+40, H=600;
-  board.querySelectorAll(".tcard").forEach(el=>{ const c=cards.find(x=>x.id===el.dataset.tech); const p=T.pos[c.id];
-    let x,y; if(p){ [x,y]=p; } else { x=c.tier*CW+20; y=colY[c.tier]; colY[c.tier]+=el.offsetHeight+12; }
-    el.style.left=x+"px"; el.style.top=y+"px"; W=Math.max(W,x+300); H=Math.max(H,y+el.offsetHeight+40); });
-  board.querySelectorAll(".tcol").forEach(c=>c.style.height=H+"px");
+  const els={}; board.querySelectorAll(".tcard").forEach(el=>els[el.dataset.tech]=el);
+  const CARD=262, PER=5; let W=600, H=400;
+  const put=(c,x,y)=>{ const el=els[c.id]; const p=T[PK][c.id]; if(p) [x,y]=p; el.style.left=x+"px"; el.style.top=y+"px"; W=Math.max(W,x+CARD+40); H=Math.max(H,y+el.offsetHeight+40); };
+  const stepEl=(n,s)=>board.querySelector(`.tstep[data-tier="${n}"][data-step="${s}"]`), colEl=n=>board.querySelector(`.tcol[data-tier="${n}"]`);
+  if(down){ let y=0;
+    for(let n=0;n<=maxT;n++){ const top=y; y+=40;
+      for(let s=0;s<nSteps[n];s++){ const row=cards.filter(c=>c.tier===n&&c.step===s); const se=stepEl(n,s); se.style.left="8px"; se.style.top=(y+6)+"px";
+        for(let k=0;k<Math.max(1,row.length);k+=PER){ const part=row.slice(k,k+PER); let rh=60;
+          part.forEach((c,i)=>{ put(c,70+i*CARD,y); rh=Math.max(rh,els[c.id].offsetHeight); }); y+=rh+(k+PER<row.length?14:34); } }
+      const ce=colEl(n); ce.style.left="0px"; ce.style.top=top+"px"; ce.dataset.h=y-top; y+=10; }
+    H=Math.max(H,y); board.querySelectorAll(".tcol").forEach(c=>{ c.style.width=W+"px"; c.style.height=c.dataset.h+"px"; });
+  } else { let x=0;
+    for(let n=0;n<=maxT;n++){ const left=x;
+      for(let s=0;s<nSteps[n];s++){ let y=78; const se=stepEl(n,s); se.style.left=(x+20)+"px"; se.style.top="52px";
+        cards.filter(c=>c.tier===n&&c.step===s).forEach(c=>{ put(c,x+20,y); y+=els[c.id].offsetHeight+12; }); x+=CARD+28; }
+      const ce=colEl(n); ce.style.left=left+"px"; ce.style.top="0px"; ce.style.width=(x-left)+"px"; }
+    W=Math.max(W,x+40); board.querySelectorAll(".tcol").forEach(c=>c.style.height=H+"px"); }
   board.style.width=W+"px"; board.style.height=H+"px"; board._w=W; board._h=H; ttScale();
   ttLines(A,litT,chain);
   wrap.scrollLeft=sx; wrap.scrollTop=sy;
@@ -1215,10 +1238,11 @@ function ttLines(A,litT,chain){
   const svg=$("#ttSvg"), board=$("#ttBoard"); if(!svg) return; const T=TT();
   const box=id=>{ const el=board.querySelector(`.tcard[data-tech="${CSS.escape(id)}"]`); return el?{x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight,el}:null; };
   const curve=(x1,y1,x2,y2)=>{ const d=Math.max(40,Math.abs(x2-x1)/2); return `M${x1},${y1} C${x1+d},${y1} ${x2-d},${y2} ${x2},${y2}`; };
+  const vcurve=(x1,y1,x2,y2)=>{ const d=Math.max(30,Math.abs(y2-y1)/2); return `M${x1},${y1} C${x1},${y1+d} ${x2},${y2-d} ${x2},${y2}`; };
   let p="";
   for(const t of T.techs){ const b=box(t.id); if(!b) continue;
     for(const r of t.req){ const a=box(r); if(!a) continue; const hi=ttSel&&ttSel.t==="tech"&&litT&&litT.has(t.id)&&litT.has(r);
-      p+=`<path class="${hi?"hi":""}" d="${curve(a.x+a.w,a.y+16,b.x,b.y+16)}"/>`; } }
+      p+=`<path class="${hi?"hi":""}" d="${ttLay==="down"?vcurve(a.x+a.w/2,a.y+a.h,b.x+b.w/2,b.y):curve(a.x+a.w,a.y+16,b.x,b.y+16)}"/>`; } }
   if(chain){ const set=new Set([ttSel.id,...chain.up,...chain.down]);
     const cp=id=>{ const el=board.querySelector(`[data-item="${CSS.escape(id)}"]`); if(!el) return null; const c=el.closest(".tcard"); return {x:c.offsetLeft+el.offsetLeft,y:c.offsetTop+el.offsetTop,w:el.offsetWidth,h:el.offsetHeight}; };
     set.forEach(id=>{ const it=A.im[id]; if(!it) return; const b=cp(id); if(!b) return;
@@ -1232,7 +1256,7 @@ function ttDragWire(el){
     const mv=ev=>{ const dx=(ev.clientX-sx)/ttZoom, dy=(ev.clientY-sy)/ttZoom; if(!moved&&Math.hypot(dx,dy)<4) return; moved=true; hd.style.cursor="grabbing";
       el.style.left=Math.max(0,ox+dx)+"px"; el.style.top=Math.max(40,oy+dy)+"px"; ttLines(ttA,null,null); };
     const up=ev=>{ hd.removeEventListener("pointermove",mv); hd.removeEventListener("pointerup",up); hd.style.cursor="";
-      if(moved){ TT().pos[el.dataset.tech]=[Math.round(el.offsetLeft),Math.round(el.offsetTop)]; ttSave(); ttDraw(); }
+      if(moved){ TT()[ttLay==="down"?"posD":"pos"][el.dataset.tech]=[Math.round(el.offsetLeft),Math.round(el.offsetTop)]; ttSave(); ttDraw(); }
       else if(el.dataset.tech[0]!=="_") ttSelect({t:"tech",id:el.dataset.tech}); };
     hd.addEventListener("pointermove",mv); hd.addEventListener("pointerup",up); });
   el.addEventListener("click",e=>{ if(e.target.closest("[data-item]")||e.target.closest(".th")) return; e.stopPropagation(); if(el.dataset.tech[0]!=="_") ttSelect({t:"tech",id:el.dataset.tech}); });
