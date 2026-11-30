@@ -629,7 +629,7 @@ let presetKey="", presetVal=null;
 function preset(){ const base=PRESETS[live.sound.preset]||PRESETS.i4, m=Math.max(0.5,+live.sound.size||0.5), key=live.sound.preset+"|"+m;
   if(key===presetKey) return presetVal;
   const k=m/0.5, big=Math.min(1,Math.log(k)/Math.log(60));
-  presetVal=k<=1?base:Object.assign({},base,{idle:base.idle/k,red:base.red/k,pipe:base.pipe*k,tau:base.tau*Math.sqrt(k),muf:Math.pow(k,-0.4),clank:big,blower:big,heavy:m>=3,
+  presetVal=k<=1?base:Object.assign({},base,{idle:base.idle/k,red:base.red/k,pipe:base.pipe*k,tau:base.tau*Math.sqrt(k),muf:Math.pow(k,-0.4),clank:big,blower:big,heavy:m>=3,boom:big,
     tier:base.tier+` Scaled up to ${m} m: about ${Math.round(base.idle/k)}–${Math.round(base.red/k)} rpm${m>=3?", too heavy to crank by hand":""}.`});
   presetKey=key; return presetVal; }
 const NPTS=7;
@@ -725,7 +725,7 @@ function resetSound(){ Object.assign(EN,{state:"off",x:0,thr:0,gas:false,gear:1,
 
 // ----- sound: our own light engine synth (idea from engine-sim: exhaust pulses through a pipe, then filtered) -----
 let AC=null, MASTER=null;
-const SY={th:0,e1:[0,0],e2:[0,0],buf:null,bi:0,lp1:0,lp2:0,prev:0,dc:0,dcp:0,nlp:0,rpm:0,thr:0,wp:0,ck:0,cn:0,cp:0,bp:0,bn:0};
+const SY={th:0,e1:[0,0],e2:[0,0],buf:null,bi:0,lp1:0,lp2:0,prev:0,dc:0,dcp:0,nlp:0,rpm:0,thr:0,wp:0,ck:0,cn:0,cp:0,bp:0,bn:0,bA:0,bB:0,bo:0,brn:0,brl:0,rv:null,ri:0,dcK:0.995};
 function ensureAudio(){ if(!SND.on) return; try{
   if(!AC){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return; AC=new A(); MASTER=AC.createGain(); MASTER.gain.value=SND.vol; MASTER.connect(AC.destination);
     SY.buf=[new Float32Array(16384),new Float32Array(16384)]; const sp=AC.createScriptProcessor(1024,0,1); sp.onaudioprocess=e=>synthBlock(e.outputBuffer.getChannelData(0),AC.sampleRate); sp.connect(MASTER); AC._sp=sp; }
@@ -736,24 +736,34 @@ function synthBlock(out,sr){
   const r0=SY.rpm, t0=SY.thr; SY.rpm=rpmT; SY.thr=thrT;
   const tauS=Math.max(2,P.tau*sr/1000), d1=Math.exp(-1/(tauS*0.3)), d2=Math.exp(-1/tauS);
   const D0=Math.max(8,Math.min(14000,Math.round(P.pipe*s.pipe*sr/1000))), D1=Math.max(8,Math.min(16000,Math.round(D0*1.13)));
+  // explosion layer for big engines: a deep body that drops in pitch, a low rumble, and the hall it echoes in
+  const BM=P.boom||0, bT=(0.04+0.2*BM)*sr, bDa=Math.exp(-1/(0.006*sr)), bDb=Math.exp(-1/bT), bF=48-18*BM, rnA=1-Math.exp(-2*Math.PI*140/sr);
+  if(BM&&!SY.rv) SY.rv=[new Float32Array(8192),new Float32Array(8192),new Float32Array(8192)];
+  const RD=[Math.round(0.029*sr),Math.round(0.043*sr),Math.round(0.061*sr)], rfb=0.6*BM;
+  SY.dcK+=((0.995+0.0045*BM)-SY.dcK)*0.2;
   const a=1-Math.exp(-2*Math.PI*s.muffle*(P.muf||1)/sr), ckD=Math.exp(-1/(0.018*sr)), whine=cr&&s.start==="hold"&&EN.holding, buf=SY.buf;
   for(let i=0;i<n;i++){
     const u=i/n, rpm=r0+(rpmT-r0)*u, thr=t0+(thrT-t0)*u, dth=rpm/60*360/sr;
     if(dth>0){ for(let c=0;c<N;c++){ const rel=((SY.th-P.fire[c])%720+720)%720; if(rel+dth>=720){
         let amp; if(run){ const miss=Math.random()<s.misfire||(EN.lim>0&&Math.random()<0.6); amp=miss?0.06:thr*(1+s.rough*(Math.random()*2-1)); } else amp=c===0?0.22:0.12;
-        const b=P.bank[c]; SY.e1[b]+=amp; SY.e2[b]+=amp; if(P.clank) SY.ck+=P.clank*amp*(0.6+0.4*Math.random()); } }
+        const b=P.bank[c]; SY.e1[b]+=amp; SY.e2[b]+=amp; if(P.clank) SY.ck+=P.clank*amp*(0.6+0.4*Math.random()); if(P.boom){ const e=amp*(0.85+0.3*Math.random()); SY.bA+=e; SY.bB+=e; } } }
       SY.th=(SY.th+dth)%720; }
     let mix=0;
     for(let b=0;b<2;b++){ SY.e1[b]*=d1; SY.e2[b]*=d2; const p=SY.e2[b]-SY.e1[b]; const B=buf[b]; const y=p-0.55*B[(SY.bi-(b?D1:D0))&16383]; B[SY.bi]=y; mix+=y; }
     SY.bi=(SY.bi+1)&16383;
     SY.lp1+=a*(mix-SY.lp1); SY.lp2+=a*(SY.lp1-SY.lp2);
     const dv=SY.lp2-SY.prev; SY.prev=SY.lp2;
-    let sig=dv*28+SY.lp2*0.35;
+    let sig=dv*28*(1-0.75*BM)+SY.lp2*0.35;
+    if(BM){ SY.bA*=bDa; SY.bB*=bDb; const env=SY.bB-SY.bA*0.9, hot=SY.bA;
+      SY.bo+=2*Math.PI*bF*(1+1.6*Math.min(1,hot))/sr; SY.brn+=rnA*((Math.random()*2-1)-SY.brn); SY.brl+=rnA*(SY.brn-SY.brl);
+      const boom=BM*Math.max(0,env)*(0.9*Math.sin(SY.bo)+2.2*SY.brl);
+      const R=SY.rv; let wet=0; for(let j=0;j<3;j++){ const v=R[j][(SY.ri-RD[j])&8191]; R[j][SY.ri]=boom+sig*0.3*BM+v*rfb; wet+=v; } SY.ri=(SY.ri+1)&8191;
+      sig+=boom+wet*0.25*BM; }
     SY.nlp+=0.15*((Math.random()*2-1)-SY.nlp); if(rpm>0) sig+=SY.nlp*0.05*thr*(0.3+rpm/8000);
     if(P.clank&&SY.ck>1e-4){ SY.ck*=ckD; SY.cn+=0.6*((Math.random()*2-1)-SY.cn); SY.cp+=2*Math.PI*(310+40*Math.random())/sr; sig+=SY.ck*(0.22*Math.sin(SY.cp)*(Math.random()*2-1)+0.12*((Math.random()*2-1)-SY.cn)); }
     if(P.blower&&rpm>0){ const f=rpm/P.red; SY.bp+=2*Math.PI*(90+520*f)/sr; SY.bn+=0.02*((Math.random()*2-1)-SY.bn); sig+=P.blower*thr*(0.035*f*Math.sin(SY.bp)+0.25*SY.bn*(0.3+f)); }
     if(whine){ SY.wp+=2*Math.PI*(160+EN.crank*900)/sr; sig+=0.05*Math.sin(SY.wp); }
-    const y=sig-SY.dcp+0.995*SY.dc; SY.dcp=sig; SY.dc=y;
+    const y=sig-SY.dcp+SY.dcK*SY.dc; SY.dcp=sig; SY.dc=y;
     out[i]=live_?Math.tanh(y*1.6)*0.6:0;
   } }
 function tone(f,d,type,g,at,f2){ if(!AC||!SND.on||!SND.cues&&type!=="tick") return; const t=AC.currentTime+(at||0), o=AC.createOscillator(), v=AC.createGain();
