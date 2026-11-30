@@ -238,7 +238,7 @@ const GAME={
   strike:{dShort:4,dClean:8,dPerfect:14,dOver:8,rShort:3.5,rClean:5,rPerfect:6.5,rOver:5,delay:2,overDelay:3.5,missLo:4,missHi:7,cap:3,powerPer:0.08,powerCap:1.8},
   raids:{firstLo:300,firstHi:420,gapCalm:240,gapHot:120,jitter:0.35,sizeBase:2,sizePerAtt:10},
   sound:{preset:"thumper",style:"A",start:"crank",curveMode:"natural",points:null,punch:1,topEnd:1,weight:1,revSpeed:1,gearSlow:0.25,gearDrop:0.62,gears:5,
-    pipe:1,muffle:1500,rough:0.15,misfire:0.03,crankCatch:0.6,crankPush:0.18,size:0.5,blast:0.6}
+    pipe:1,muffle:1500,rough:0.15,misfire:0.03,crankCatch:0.6,crankPush:0.18,size:0.5,blast:0.6,fast:0}
 };
 const SPEC={
   engine:[["revTime","Rev time (s to full)",0.5,2.5,0.05],["winCenterLo","Green zone: earliest spot",0.3,0.97,0.01],["winCenterHi","Green zone: latest spot",0.3,0.97,0.01],
@@ -253,7 +253,7 @@ const SPEC={
   sound:[["punch","Punch (pull off idle)",0.5,1.6,0.05],["topEnd","Top end (pull near redline)",0.5,1.6,0.05],["weight","Weight (slower to react)",0.4,2.5,0.05],
     ["revSpeed","Rev speed overall",0.4,2,0.05],["gearSlow","Higher gears rev slower",0,0.7,0.05],["gearDrop","Revs kept after a shift",0.4,0.85,0.01],["gears","Gears",3,8,1],
     ["pipe","Exhaust pipe length ×",0.4,2.2,0.05],["muffle","Muffler (lower = deeper)",300,4000,50],["rough","Roughness",0,0.6,0.01],["misfire","Misfires",0,0.2,0.005],
-    ["crankCatch","Crank speed to catch (share of idle)",0.2,1,0.05],["crankPush","Crank push per tap",0.05,0.5,0.01],["size","Engine size (m): 0.5 car, 30 building",0.5,30,0.5],["blast","Big bangs: crack and debris (highs)",0,1,0.05]]
+    ["crankCatch","Crank speed to catch (share of idle)",0.2,1,0.05],["crankPush","Crank push per tap",0.05,0.5,0.01],["size","Engine size (m): 0.5 car, 30 building",0.5,30,0.5],["blast","Big bangs: crack and debris (highs)",0,1,0.05],["fast","Big engine revs: 0 real (slow), 1 as fast as a car",0,1,0.05]]
 };
 
 // ================= keys (game actions from In.cs) =================
@@ -626,11 +626,12 @@ const PRESETS={
 // Engine size: a bigger engine turns slower (piston speed is limited), has longer pipes, longer and lower bangs,
 // and more iron in the sound. 0.5 m is the presets as tuned; 30 m is a building-sized engine.
 let presetKey="", presetVal=null;
-function preset(){ const base=PRESETS[live.sound.preset]||PRESETS.i4, m=Math.max(0.5,+live.sound.size||0.5), key=live.sound.preset+"|"+m;
+function preset(){ const base=PRESETS[live.sound.preset]||PRESETS.i4, m=Math.max(0.5,+live.sound.size||0.5), fast=Math.max(0,Math.min(1,+live.sound.fast||0)), key=live.sound.preset+"|"+m+"|"+fast;
   if(key===presetKey) return presetVal;
   const k=m/0.5, big=Math.min(1,Math.log(k)/Math.log(60));
-  presetVal=k<=1?base:Object.assign({},base,{idle:base.idle/k,red:base.red/k,pipe:base.pipe*k,tau:base.tau*Math.sqrt(k),muf:Math.pow(k,-0.4),clank:big,blower:big,heavy:m>=3,boom:big,
-    tier:base.tier+` Scaled up to ${m} m: about ${Math.round(base.idle/k)}–${Math.round(base.red/k)} rpm${m>=3?", too heavy to crank by hand":""}.`});
+  const rk=Math.pow(k,1-fast); // how much size slows the rpm (fast=1 keeps car rpm)
+  presetVal=k<=1?base:Object.assign({},base,{idle:base.idle/rk,red:base.red/rk,pipe:base.pipe*k,tau:base.tau*Math.sqrt(k),muf:Math.pow(k,-0.4),clank:big,blower:big,heavy:m>=3,boom:big,
+    tier:base.tier+` Scaled up to ${m} m: about ${Math.round(base.idle/rk)}–${Math.round(base.red/rk)} rpm${m>=3?", too heavy to crank by hand":""}.`});
   presetKey=key; return presetVal; }
 const NPTS=7;
 function naturalPts(){ const P=preset(), s=live.sound, lp=s.punch*P.punch, te=s.topEnd*P.top;
@@ -737,12 +738,13 @@ function synthBlock(out,sr){
   const tauS=Math.max(2,P.tau*sr/1000), d1=Math.exp(-1/(tauS*0.3)), d2=Math.exp(-1/tauS);
   const D0=Math.max(8,Math.min(14000,Math.round(P.pipe*s.pipe*sr/1000))), D1=Math.max(8,Math.min(16000,Math.round(D0*1.13)));
   // explosion layer for big engines: a deep body that drops in pitch, a low rumble, and the hall it echoes in
-  const BM=P.boom||0, bT=(0.04+0.2*BM)*sr, bDa=Math.exp(-1/(0.006*sr)), bDb=Math.exp(-1/bT), bF=48-18*BM, rnA=1-Math.exp(-2*Math.PI*140/sr);
+  const bps=Math.max(1,rpmT/120*N), gapCap=Math.max(0.012,2.2/bps), bG=1/(1+bps/20); // many bangs a second: each one quieter so the sum stays clean
+  const BM=P.boom||0, bT=Math.min(0.04+0.2*BM,gapCap)*sr, bDa=Math.exp(-1/(0.006*sr)), bDb=Math.exp(-1/bT), bF=48-18*BM, rnA=1-Math.exp(-2*Math.PI*140/sr);
   if(BM&&!SY.rv) SY.rv=[new Float32Array(8192),new Float32Array(8192),new Float32Array(8192)];
   const RD=[Math.round(0.029*sr),Math.round(0.043*sr),Math.round(0.061*sr)], rfb=0.6*BM;
   SY.dcK+=((0.995+0.0045*BM)-SY.dcK)*0.2;
   // explosion: a full-band crack, a roar whose brightness sweeps down, debris crackle, plus the thump above
-  const BL=s.blast??0.6, xT=(0.05+0.35*BM)*sr, xDa=Math.exp(-1/(0.014*sr)), xDe=Math.exp(-1/xT), xDs=Math.exp(-1/(xT*0.45)), xDc=Math.exp(-1/(xT*0.7)), hpA=Math.exp(-2*Math.PI*900/sr);
+  const BL=s.blast??0.6, xT=Math.min(0.05+0.35*BM,gapCap*1.3)*sr, xDa=Math.exp(-1/(0.014*sr)), xDe=Math.exp(-1/xT), xDs=Math.exp(-1/(xT*0.45)), xDc=Math.exp(-1/(xT*0.7)), hpA=Math.exp(-2*Math.PI*900/sr);
   const a=1-Math.exp(-2*Math.PI*s.muffle*(P.muf||1)/sr), ckD=Math.exp(-1/(0.018*sr)), whine=cr&&s.start==="hold"&&EN.holding, buf=SY.buf;
   for(let i=0;i<n;i++){
     const u=i/n, rpm=r0+(rpmT-r0)*u, thr=t0+(thrT-t0)*u, dth=rpm/60*360/sr;
@@ -763,7 +765,7 @@ function synthBlock(out,sr){
       const hi=wn-SY.hpp*hpA; SY.hpp=wn; // highs of the crack
       const crackle=Math.random()<SY.xC*260/sr?(Math.random()*2-1)*Math.min(1,SY.xC)*1.4:0;
       const blastSig=BL*(SY.xA*1.8*hi+crackle+SY.xE*2.6*SY.r2)+SY.xE*0.8*SY.r2;
-      const boom=BM*(Math.max(0,env)*(0.8*Math.sin(SY.bo)+0.9*SY.brl)+blastSig);
+      const boom=bG*BM*(Math.max(0,env)*(0.8*Math.sin(SY.bo)+0.9*SY.brl)+blastSig);
       const R=SY.rv; let wet=0; for(let j=0;j<3;j++){ const v=R[j][(SY.ri-RD[j])&8191]; R[j][SY.ri]=boom+sig*0.3*BM+v*rfb; wet+=v; } SY.ri=(SY.ri+1)&8191;
       sig+=boom+wet*0.25*BM; }
     SY.nlp+=0.15*((Math.random()*2-1)-SY.nlp); if(rpm>0) sig+=SY.nlp*0.05*thr*(0.3+rpm/8000);
