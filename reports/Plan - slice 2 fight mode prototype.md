@@ -97,9 +97,13 @@ Status: **waiting for your approval**. Nothing in this slice is built yet.
   1. **Earn it:** clearing a stage no longer opens the next side by itself. It gives you a **breach charge**, shown on the engine.
   2. **Pick your moment:** when you're ready (walls built, carry banked), hold E on that side's seal, or press "Breach" in the engine window.
   3. **The warning:** "BREACH in 20s: the east side". This is your time to get in place.
-  4. **The seal cracks open** and the side's field and power reach go live at once. A **breach raid** comes straight at it: 3 waves over about 90 s, about 1.5 times a normal raid, with a Brute in it from stage 2.
-  5. **Hold the line:** when the last wave is dead or gone, the operation ends. A **breach spin** pays a bonus pile on the new side. Its odds and size show on the banner, and the more of the waves you killed, the better the roll.
-- **No fail state:** the side stays open whatever happens. A bad breach costs stolen ore, wrecked buildings and engine cracks, which is punishment enough.
+  4. **The seal cracks open** and a **breach raid** comes straight at it: 3 waves over about 90 s, about 1.5 times a normal raid, with a Brute in it from stage 2. The new side's power isn't live yet.
+  5. **Win: survive all 3 waves.** The side opens for good, its field and power reach go live, and a **breach spin** pays a bonus pile on the new side. Its odds and size show on the banner, and the more of the waves you killed, the better the roll.
+- **You can fail (your call, 2026-11-30):** if the Diver is **downed during the breach**, the operation fails.
+  - The seal slams shut and the side stays closed. The waves still on the field fight on as a normal raid.
+  - You keep the breach charge, so you can **raid that side again** after a 2-minute cooldown.
+  - What you lost stays lost: the ore you carried spills where you fell, as normal.
+  - The banner says why it failed and when you can try again.
 - **Why it's good:** growth becomes a decision. Open early for more power and room, or wait and build walls first. Each new side is a new front to hold for the rest of the world.
 - **Normal timed raids stay paused** during a breach and for 60 s after, so the two never stack.
 - **The first side** (south) is open from the start, as now. Its first raid comes at about minute 6.
@@ -123,7 +127,8 @@ Status: **waiting for your approval**. Nothing in this slice is built yet.
   - buildings wrecked per raid: a few, never the whole floor
   - how often the bot gets downed
   - engine integrity never drops below ~50% from raids alone
-  - every breach runs: the bot starts one as soon as it has a charge and no raid is due within 60 s
+  - every breach runs: the bot starts one as soon as it has a charge and no raid is due within 60 s, and retries after a failure
+  - how many breaches fail, and how much a failure delays the stage pace
   - stage pace stays within ~15% of slice 1
 - **I check by hand in the Editor:** the switch, the camera near buildings, hits, the strike from the ground. Screenshots go to `Screenshots/f_*`.
 - **You:** I make a Windows build (graybox-v8.0-fight, private prerelease) so you can play it. **The real test is your hands.** Aim feel, the camera and the switch all need your notes.
@@ -149,5 +154,5 @@ Status: **waiting for your approval**. Nothing in this slice is built yet.
 ## Decisions for you
 1. **Approve:** approve this slice, or change it.
 2. **Gleaners hurt you and wreck the base:** decided by you on 2026-11-30. Walls are in.
-3. **Raids at the open sides, engine crackable, sides opened by breach raids:** decided by you on 2026-11-30 (sections 4c and 5b).
+3. **Raids at the open sides, engine crackable, sides opened by breach raids you can fail and retry:** decided by you on 2026-11-30 (sections 4c and 5b).
 4. **Switch key:** H (my pick), or another key you like?

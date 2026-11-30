@@ -69,7 +69,7 @@ Date: 2026-11-30, agreed in chat. This is the one reference for the v8 direction
 - **Attention:** jackpots and big ships raise it.
 - **Raids:** they come on a timer whatever you do, and their size follows Attention. You get a warning that shows the side.
 - **Front lines:** the engine's sealed sides are armour. Raids hit only the open sides, and you wall each one from the outside.
-- **Breach raids:** you open a new side when you choose, by starting a raid operation at it. Growth is a decision, and each side is a new front.
+- **Breach raids:** you open a new side when you choose, by starting a raid operation at it. If you're downed during it, the side stays shut and you raid it again. Growth is a decision, and each side is a new front.
 - **The heart:** Gleaners that break through crack the engine a little; a good ship mends it.
 - **Dens:** they sit out in the zones, with richer land nearer to them.
 
