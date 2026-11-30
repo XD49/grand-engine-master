@@ -737,7 +737,7 @@ async function flush(id){
   catch(e){ sync.textContent="Not saved: "+(e&&e.message||"try again"); }
   finally{ writing[id]=false; }
 }
-function applyDoc(id,d){ if(writing[id]||(pending[id]&&writing["t"+id])) return; docs[id]=d||{}; }
+function applyDoc(id,d){ if(writing[id]||(pending[id]&&writing["t"+id])) return; docs[id]=clone(d||{}); /* saved data arrives read-only; keep our own copy */ }
 async function connect(){
   const to=setTimeout(()=>{ if(!db) offline(); },10000);
   try{ db=window.claude&&window.claude.use?await window.claude.use("db"):null; }catch(e){ db=null; }

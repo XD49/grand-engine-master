@@ -1133,7 +1133,7 @@ async function flush(id){
 }
 function applyDoc(id,d){
   if(writing[id]||(pending[id]&&writing["t"+id])) return; // our own write in flight wins
-  docs[id]=d||{};
+  docs[id]=clone(d||{}); // saved data arrives read-only; keep our own copy
   if(id==="keys"&&d.map){ Object.assign(keymap,d.map); railHint(); }
   if(MECH.includes(id)&&d.active&&d.active!=="game"&&!(id==="engine"&&engFromSound)){ const v=(d.versions||[]).find(x=>x.id===d.active); if(v&&!loaded[id]){ if(id==="sound"&&!v.values.eng){ const e=clone(live.engine); setLive(id,v.values); live.engine=e; } else setLive(id,v.values); } }
   loaded[id]=true;
