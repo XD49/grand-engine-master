@@ -86,3 +86,9 @@ GM, the team role that owns engine truth, lore and names (the Lexicon). Rules: `
 
 ## Update 2026-12-01: #22 (a) answered
 - Systems gave the clock: deep cold by hand only ~0:00-0:02; first ignition = first heat (small ring); ring grows at Automation (~0:40) and tier 1 complete (~2:05), then per side woken. Added as a table in World environment v0 section 3. Next: #22 (b) points of interest.
+
+## Update 2026-12-01 (resume)
+- #26: Throne surround v0 (A hoppers, B firing-order floor, C moat, D Deep Grate; rec A+B) + Art brief sent to Lead (13c2ddd). Card eng-throne-surround waits on Art renders.
+- #22: POI list in environment v0 section 3b; ring clock in section 3. Card gm-environment v2 waits on Art paintings (POIs + before/after).
+- #7: Loop names v2 batch 1 + cards gm-names-v2-1, gm-fall-name, gm-edge-name (74b5109). Picture scripts in scratchpad 581e523d.../names_sheet.py, fall_edge.py.
+- Next: Lexicon knock-ons; names batch 2 after the director answers.
