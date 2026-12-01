@@ -168,10 +168,25 @@ Everything above "UPDATE" is history. Uncommitted at this point; the Lead commit
 - Sheet: `tools/comfy/make_ps2_try_sheet.py` -> reports/board/img/"Art - PS2 look on other models.png".
 - Note on the card: big flat walls at 1.5x want one more dirt step (larger streaks).
 
-**#31 (waiting):** engine P1 revise with the GM (ruin-to-rebuilt stages at 1.5x; a Casting Wheel on each side; front wheel clear of the front wall). Wait for the GM's brief.
+**#31 (2026-12-01): Grand Engine v1 grey box: done, sent to the GM.** Brief: reports/Mechanist - Grand Engine design v1.md section 5.
+- Script `tools/blender/make_engine_v1.py`. Run it on the P1 blend with `--factory-startup`; it saves the new file ArtSource/Relic/EngineV1/PH_GrandEngine_v1_s0_v01.blend and renders EV1_*.png.
+- Build:
+  - Steps are 4 side wedges per tier (k 0 S, 1 E, 2 N, 3 W), cut with the arm channel, the flywheel bay (±4.2 at 1x, back to y -11.6) and a gearbox alcove.
+  - Ruin copies are bitten by random boxes, with frost on treads 1-2 and rubble.
+  - Each corner tower carries an Exhaust stack, with a stub version and a cracked south version.
+  - Pit floor, plus a pulley at the bay mouth. The fallen apex pieces lie at the north foot.
+  - Old arm Tower/Stack/Flame parts are deleted.
+  - A Temple empty scales the temple. `build_props(s)` rebuilds the human parts at real size (hopper, lever box, Driver, the 7 m Casting Wheel, ramp, tray) and the Ground2 with the pits cut in.
+  - `set_stage(n)` for n in 0, 1, 2, 4.
+- Sheets: `tools/comfy/make_engine_v1_sheets.py` writes "Art - Engine v1 stages.png", "Art - Engine v1 side layout.png" and "Art - Engine v1 2x check.png". Dimension pixel points are hard-coded from the PIX log, so re-read them if the cameras change.
+- Choices to confirm with the GM:
+  - At stage 1 the south quarter is fully clean (section 5), not only free of frost (table).
+  - The Casting Wheel keeps its 7 m at 2x.
+  - The fallen cap pieces don't show from the SE iso.
 
 **Open / next:**
-1. #31: wait for the GM's brief. Wait for the director on #32, the pyramid card and the 3 Playtest 1 cards.
+0. Coming: #36, a second raid enemy that hunts the player (Helldivers-style), next to the Siphon. Systems will ask for its stage-0 look. Engine work (#31) comes first.
+1. Wait for the GM/director on #31 (engine v1) and #32, the pyramid card and the 3 Playtest 1 cards.
 2. **#26 (GM leads):** the engine is option 2, the **Flywheel Throne**. Art helps with grey-box options for the empty area around the 4 towers once the GM asks.
 3. **#27 (after the GM's environment v2):** art direction for the land's change, before (cold, dead) and after (lush trees, water, an engine-driven utopia).
 4. Paint the points of interest when the GM sends a list.
