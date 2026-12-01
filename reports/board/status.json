@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "R11-R13 bot test plans written (slow/fast builder, never ships; reports/Systems - Bot test plans R11-R13.md)",
-      "waiting": "Director: sys-wall; Coder: R1b re-run with fixed bot tier-1 build, then R11-R13 (needs bot_no_ship knob); Art: wall shapes once picked",
+      "doing": "Retune 4 (raids sized to one gun: scale 2.0, ramp 0.03 to +25%, strain_per_raider 2, max_alive 30, wave gap 18 s; iron vein note) in reports/Systems - Build A retune 4.md",
+      "waiting": "Director: sys-wall; Coder: R1c (retune 4, bot_hold_side 0 vs 1, per-raid fire time), then R11-R13 (needs bot_no_ship knob); Art: wall shapes once picked",
       "blocked": ""
     },
     {
