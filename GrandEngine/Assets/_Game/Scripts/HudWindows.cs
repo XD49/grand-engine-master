@@ -150,7 +150,7 @@ namespace GrandEngine
                 case BKind.Rack: return "Stoking rack by the engine: what an inserter puts on it becomes cards in your hand during a burn.";
                 case BKind.Arm: return "Combo arm against the engine: catches a combo from its belt; Q fires it in a burn.";
                 case BKind.Lab: return "Lab: holds research parts (gears, bars, circuits, cut aurite, lenses; 10 of each). Queued research starts from lab stock, and each lab makes research faster. Inserters feed it, and pass parts lab to lab.";
-                case BKind.Wall: return "Wall: blocks Gleaners. About 3 times as tough as other buildings; Brutes chew through. Leave gaps and hold them with your gun.";
+                case BKind.Wall: return "Wall: slows raiders; they will break through. Go where they break in.";
                 case BKind.Chest: return "Chest: holds 400 items. Hold E to put in everything you carry; click an item on its panel to take it. Inserters put into it and take out of it.";
                 default: return "Inserter: moves one item from the belt behind it into what is in front (engine, smelter, assembler, forge, rack). Belts can't do that on their own.";
             }

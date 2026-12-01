@@ -56,9 +56,10 @@ namespace GrandEngine
                 GUI.Label(br, banner, bst);
             }
             // edge arrow toward that side
-            if (side >= 0 && cam)
+            var hole = Fight.Breaching ? null : Fight.Hole; // wall v3: the arrow points at the break-in hole
+            if ((side >= 0 || hole != null) && cam)
             {
-                var wp = Fight.Out(side) * (EngineCore.Half + 14f);
+                var wp = hole != null ? hole.Centre + Vector3.up * 2f : Fight.Out(side) * (EngineCore.Half + 14f);
                 var v = cam.WorldToScreenPoint(wp);
                 var c = new Vector2(W * 0.5f, H * 0.5f);
                 var p = new Vector2(v.x, H - v.y);
@@ -72,8 +73,11 @@ namespace GrandEngine
                 }
                 var ast = new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter };
                 ast.normal.textColor = Fight.Breaching ? FGold : FRed;
-                Fill(new Rect(p.x - 52 * s, p.y - 16 * s, 104 * s, 32 * s), new Color(0, 0, 0, 0.5f));
-                GUI.Label(new Rect(p.x - 52 * s, p.y - 16 * s, 104 * s, 32 * s), Fight.Breaching ? "BREACH" : "RAID", ast);
+                string tag = Fight.Breaching ? "BREACH" : hole != null ? "BREAK-IN" : "RAID";
+                float bw = hole != null && !Fight.Breaching ? 70 * s : 52 * s;
+                if (hole != null && !off) p.y -= 40 * s; // on screen: sit above the hole
+                Fill(new Rect(p.x - bw, p.y - 16 * s, bw * 2, 32 * s), new Color(0, 0, 0, 0.5f));
+                GUI.Label(new Rect(p.x - bw, p.y - 16 * s, bw * 2, 32 * s), tag, ast);
             }
             // markers over Gleaners
             if (cam)

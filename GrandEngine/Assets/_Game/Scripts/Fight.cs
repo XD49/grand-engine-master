@@ -13,7 +13,8 @@ namespace GrandEngine
         public const float DiverHp = 100f, DownTime = 8f, RunMult = 1.5f;
         public static float RegenDelay => Knobs.Get("regen_delay", 7f);
         public static float RegenRate => Knobs.Get("regen_rate", 4f);
-        public const float BuildingHp = 10f, WallHp = 30f;
+        public const float BuildingHp = 10f, WallH = 4f; // wall v3: 4 m, you can't see or shoot over it
+        public static float WallHp => Knobs.Get("wall_hp", 60f); // wall v3: Factorio's stone-wall rate (was const 30)
         public const float BiteCrack = 0.5f;           // engine integrity (%) per Gleaner bite
         public const float StrikeBase = 12f, StrikePer = 6f, StrikeCap = 45f;
         public const float BreachWarn = 20f, BreachWaveGap = 30f, BreachCooldown = 120f, BreachQuiet = 60f, BreachHold = 1.5f;
@@ -77,7 +78,7 @@ namespace GrandEngine
         public static void Make()
         {
             On = false; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1;
-            TellUntil = -1f; raidLive = false; Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
+            TellUntil = -1f; raidLive = false; hole = null; alarmed = false; Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
@@ -229,11 +230,27 @@ namespace GrandEngine
         }
 
         // ---------------- the raid report, the held bounty, wreck markers (Build A item 3) ----------------
+        // Wall v3: the break-in. The first wall tile wrecked in a raid rings the alarm and marks the hole;
+        // raiders that meet a wall crowd to the open hole instead of chewing a new one. Mending it closes it.
+        static Building hole; static bool alarmed;
+        public static Building Hole => hole && hole.wrecked ? hole : null;
+        public static void OnWallWrecked(Building w)
+        {
+            if (!raidLive || Hole != null) return;
+            hole = w;
+            Telemetry.Log("break_in", "side", SideName(SideOfPos(w.Centre)), "x", w.origin.x, "y", w.origin.y, "first", !alarmed, "t", Mathf.Round(T));
+            if (alarmed) return;
+            alarmed = true;
+            Sfx.Alarm();
+            Flash($"BREAK-IN at the {SideName(SideOfPos(w.Centre))} wall", new Color(1f, 0.3f, 0.2f));
+            WreckMarker.MarkBreakIn(w);
+        }
+
         static bool AnyRaider() { foreach (var g in Gleaner.All) if (g && g.raider) return true; return false; }
         static void StartTally(int size)
         {
             if (raidLive) { rSize += size; return; } // overlapping raids report together
-            raidLive = true; rSize = size; rShots = rHits = 0;
+            raidLive = true; rSize = size; rShots = rHits = 0; hole = null; alarmed = false;
             rKills = RaidKills; rStolen = Stolen; rBroken = Broken; rDowns = Downs; rEscaped = Escaped;
         }
         // Held: you stayed up and at most raid_held_escape of the raiders got away. One rule, easy to swap.
@@ -559,8 +576,12 @@ namespace GrandEngine
             return n;
         }
 
-        static void Make(Building b)
+        public static void MarkBreakIn(Building b) { if (b && !marks.ContainsKey(b)) Make(b, true); }
+
+        static Material mRed;
+        static void Make(Building b, bool breakIn = false)
         {
+            if (breakIn && !mRed) { mRed = Prim.Emissive(new Color(1f, 0.15f, 0.1f)); mRed.SetColor("_EmissionColor", new Color(1f, 0.12f, 0.08f) * 5f); }
             if (!m) { m = Prim.Emissive(new Color(1f, 0.45f, 0.2f)); m.SetColor("_EmissionColor", new Color(1f, 0.4f, 0.15f) * 3f); }
             var go = new GameObject("WreckMarker");
             go.transform.position = b.Centre;
@@ -573,6 +594,11 @@ namespace GrandEngine
             s.GetComponent<Renderer>().sharedMaterial = m;
             s.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             foreach (var c in go.GetComponentsInChildren<Collider>()) Destroy(c);
+            if (breakIn)
+            {
+                p.GetComponent<Renderer>().sharedMaterial = mRed; s.GetComponent<Renderer>().sharedMaterial = mRed;
+                go.transform.localScale = Vector3.one * 1.8f; // taller than the 4 m wall around it
+            }
             w.pin = p.transform;
             marks[b] = w;
         }
@@ -597,11 +623,14 @@ namespace GrandEngine
             go.transform.position = Grid.ToWorld(tile);
             var w = go.AddComponent<Wall>();
             w.kind = BKind.Wall; w.origin = tile; w.dir = 0;
-            Prim.Box("Block", go.transform, new Vector3(1f, 1.4f, 1f), Vector3.zero, new Color(0.42f, 0.43f, 0.46f));
-            Prim.Box("Cap", go.transform, new Vector3(1.04f, 0.12f, 1.04f), new Vector3(0, 1.4f, 0), new Color(0.6f, 0.5f, 0.25f), false);
+            var blk = Prim.Box("Block", go.transform, new Vector3(1f, Fight.WallH, 1f), Vector3.zero, new Color(0.42f, 0.43f, 0.46f));
+            var cap = Prim.Box("Cap", go.transform, new Vector3(1.04f, 0.12f, 1.04f), new Vector3(0, Fight.WallH, 0), new Color(0.6f, 0.5f, 0.25f), false);
+            WallFade.Apply(blk.GetComponent<Renderer>(), cap.GetComponent<Renderer>()); // dithers out between the camera and the Driver
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layers.Wall; // the camera's sphere cast skips walls
             Grid.Register(w);
             return w;
         }
         public override bool CanRotate => false;
+        public override void OnWreck() => Fight.OnWallWrecked(this);
     }
 }

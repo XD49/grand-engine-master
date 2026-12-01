@@ -78,3 +78,4 @@ surge_ramp_max,0.25,Retune 3: the surge ramp stops at this share
 bot_hold_side,1,Bot only: 1 = during the tell the bot walks to the raid side and stays in Fight there until the raid ends
 bot_no_ship,0,Bot only: 1 = the bot builds and mines but never ships; its burns flame out (R13)
 world_seed,2,Test only: 0 = a new world each start; any other number = the same world and start every time
+wall_hp,60,"Wall v3: hit points of one wall tile (Factorio stone-wall rate: a Siphon ~60 s alone, a pack of 8 ~8 s)"

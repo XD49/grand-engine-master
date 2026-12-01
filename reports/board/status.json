@@ -3,14 +3,14 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "First 10 minutes v1 (playtest items 1-4, 15-17, 20): card sys-first10 with timeline picture; reports/Systems - First 10 minutes v1.md",
-      "waiting": "Director: sys-first10; Coder: bot freeze fix, R1b re-run + R11-R13 on retune 5, wall v3",
+      "doing": "#36 first raid as a real fight: hunter enemy (hunts the Driver, dodgeable pounce) + 3-wave first raid; card sys-first-raid with 3 pictures; reports/Systems - First raid fight.md",
+      "waiting": "Director: sys-factorio-study, sys-first-raid; GM: hunter name; Art: hunter look; Coder: wall v3 (#34)",
       "blocked": ""
     },
     {
       "dept": "coder",
-      "doing": "Playtest 1 batch 2 in: heat idle + start rumble + cold cough (9, 10), heat glow on the relic stacks and pipes (12), the lab needle curve (7, revs now 2-4 s). Not committed",
-      "waiting": "Systems: raid/defence tuning (wave_hold_strain 80?), iron veins in the power field; the Lead's commit",
+      "doing": "#34 wall v3 in (4 m wall, wall_hp 60, break-in alarm + hole, raiders crowd through, wall fade). Next: #25 sound A/B switch, then rename batch 1",
+      "waiting": "The Lead's commit of wall v3",
       "blocked": ""
     },
     {

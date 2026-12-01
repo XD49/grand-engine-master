@@ -5,7 +5,7 @@ namespace GrandEngine
 {
     public static class Layers
     {
-        public const int Player = 8, Debris = 9;
+        public const int Player = 8, Debris = 9, Wall = 10;
         public static void Setup() => Physics.IgnoreLayerCollision(Player, Debris, true);
     }
 

@@ -23,6 +23,7 @@ namespace GrandEngine
         Vector3 home;
         Component target; Vector3 tpos; bool targetEngine, targetPlayer;
         float thinkT, actT, flashT, age, lunge;
+        bool viaHole; // wall v3: heading for the raid's break-in hole
         int engineBites;
         Transform body, sack;
         Renderer[] rends; Material[] mats;
@@ -201,10 +202,19 @@ namespace GrandEngine
         void MoveTo(Vector3 dest, float dt, bool rush = false)
         {
             var p = transform.position;
+            // Wall v3: once a raider meets a wall and the raid has a hole within 30 m, it crowds through that hole.
+            var hole = Fight.Hole;
+            if (viaHole && (hole == null || Flat(hole.Centre - p).sqrMagnitude < 0.5f)) viaHole = false;
+            if (viaHole) dest = hole.Centre;
             var dir = Flat(dest - p);
             if (dir.sqrMagnitude < 0.0001f) return;
             dir.Normalize();
             var ahead = Grid.At(Grid.ToTile(p + dir * 0.75f));
+            if (ahead is Wall && !ahead.wrecked && hole != null && !rush)
+            {
+                if (!viaHole && Flat(hole.Centre - p).sqrMagnitude < 900f) { viaHole = true; dest = hole.Centre; }
+                if (viaHole && WallStep(p, hole.Centre, out var step)) { dir = step; ahead = null; }
+            }
             if (ahead != null && !ahead.wrecked && (Component)ahead != target && Blocks(ahead) && (!rush || ahead is EngineCore)) // a charge goes past buildings
             {
                 if (ahead is EngineCore)
@@ -223,6 +233,21 @@ namespace GrandEngine
             transform.position = p + dir * Speed * dt;
             body.rotation = Quaternion.Slerp(body.rotation, Quaternion.LookRotation(dir), 1f - Mathf.Exp(-10f * dt));
             if (!brute) body.localPosition += Vector3.up * Mathf.Abs(Mathf.Sin(age * 18f)) * 0.06f;
+        }
+
+        // A step toward the hole that isn't into a standing wall: straight, else along one axis (walking the wall's face).
+        bool WallStep(Vector3 p, Vector3 to, out Vector3 dir)
+        {
+            var d = Flat(to - p);
+            var ax = new Vector3(Mathf.Sign(d.x), 0, 0); var az = new Vector3(0, 0, Mathf.Sign(d.z));
+            var first = Mathf.Abs(d.x) > Mathf.Abs(d.z) ? ax : az; var second = first == ax ? az : ax;
+            foreach (var c in new[] { d.normalized, first, second })
+            {
+                if (c.sqrMagnitude < 0.5f) continue;
+                var b = Grid.At(Grid.ToTile(p + c * 0.75f));
+                if (b == null || b.wrecked || !Blocks(b)) { dir = c; return true; }
+            }
+            dir = d; return false;
         }
 
         bool Blocks(Building b)

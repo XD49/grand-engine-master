@@ -52,7 +52,7 @@ namespace GrandEngine
             var pivot = target.position + Vector3.up * 1.6f + frot * Vector3.right * 1.0f;
             float dist = Fight.Aiming ? 2.2f : 3.8f;
             var back = -(frot * Vector3.forward);
-            int mask = ~((1 << Layers.Player) | (1 << Layers.Debris));
+            int mask = ~((1 << Layers.Player) | (1 << Layers.Debris) | (1 << Layers.Wall)); // wall v3: walls fade instead of pulling the camera in
             if (Physics.SphereCast(target.position + Vector3.up * 1.6f, 0.25f, (pivot + back * dist - (target.position + Vector3.up * 1.6f)).normalized, out var hit, dist + 0.6f, mask, QueryTriggerInteraction.Ignore)) dist = Mathf.Max(0.5f, hit.distance - 0.1f);
             var fpos = pivot + back * dist;
             transform.position = Vector3.Lerp(isoPos, fpos, fk) + transform.rotation * jitter * ShakeFight; // item 12: was 0.15
@@ -109,6 +109,7 @@ namespace GrandEngine
             RelicGlideView(rot, jitter);
             kick = Mathf.MoveTowards(kick, 0, 2.5f * Time.deltaTime);
             rumble = 0f;
+            WallFade.Set(cam, target); // wall v3: dither walls between the camera and the Driver
         }
     }
 }
