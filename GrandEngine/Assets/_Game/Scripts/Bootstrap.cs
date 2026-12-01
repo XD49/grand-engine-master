@@ -117,6 +117,7 @@ namespace GrandEngine
             Builder.Make();
             var cam = IsoCamera.Make(eng.transform);
             PostFx(cam.GetComponent<Camera>());
+            { var al = cam.GetComponent<AudioListener>(); if (al && !al.GetComponent<MasterLimiter>()) al.gameObject.AddComponent<MasterLimiter>(); } // after a restart the engine voice found the old (dying) listener
             new GameObject("HUD").AddComponent<Hud>();
         }
 

@@ -181,6 +181,7 @@ namespace GrandEngine
                 float layer = subLvl * (0.75f * Mathf.Sin((float)(subPh * 6.2831853)) + 2.5f * nlp) + rattleLvl * nn * (rattlePh < 0.5 ? 1f : 0.2f);
                 bool ducked = audioTime < duckUntil;
                 float wantG = DraftOne.EngLvl * (ducked ? 1f - dd : 1f) * SoundSet.EngineGain; // #25 mix
+                if (catchT < 4f) wantG *= Mathf.Lerp(SoundSet.CatchGain, 1f, catchT / 4f); // round 2: the catch keeps its weight, fading to the running level
                 engGain += (ducked ? aDuck : aBack) * (wantG - engGain);
                 float v = (hi.Do(lo.Do(mono[i])) + layer) * engGain / DraftOne.CueLvl; // MasterLimiter adds the cue level back to the whole mix
                 for (int c = 0; c < channels; c++) data[i * channels + c] = v;
@@ -372,7 +373,7 @@ namespace GrandEngine
             for (int i = 0; i < data.Length; i += channels)
             {
                 float pk = 0f;
-                for (int c = 0; c < channels; c++) { data[i + c] *= DraftOne.CueLvl; pk = Mathf.Max(pk, Mathf.Abs(data[i + c])); }
+                for (int c = 0; c < channels; c++) { data[i + c] *= DraftOne.CueLvl * SoundSet.MasterGain; pk = Mathf.Max(pk, Mathf.Abs(data[i + c])); }
                 env += (pk > env ? aA : aR) * (pk - env);
                 float over = env > 1e-6f ? 20f * Mathf.Log10(env) - 20f * Mathf.Log10(th) : -99f, red = 0f;
                 if (over > knee / 2) red = over * (1f - 1f / ratio);

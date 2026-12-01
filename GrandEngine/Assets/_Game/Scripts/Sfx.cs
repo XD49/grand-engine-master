@@ -74,7 +74,7 @@ namespace GrandEngine
             if (Volume <= 0) return;
             Init();
             var s = pool[next]; next = (next + 1) % pool.Length;
-            s.pitch = pitch; s.volume = Volume * vol * SoundSet.Gain(GroupOf(c)) / (DraftOne.On ? DraftOne.CueLvl : 1f); // MasterLimiter adds the Draft 1 cue level to the whole mix
+            s.pitch = pitch; s.volume = Volume * vol * SoundSet.Gain(GroupOf(c)) * SoundSet.GainOld(GroupOf(c)) * (c == boom ? SoundSet.StrikeGain : 1f) / (DraftOne.On ? DraftOne.CueLvl : 1f); // MasterLimiter adds the Draft 1 cue level to the whole mix
             s.clip = c; s.Play(); // was inside the comment above since 9fdc973, so no Sfx cue played
             LoudLog.Track(s, GroupOf(c));
         }

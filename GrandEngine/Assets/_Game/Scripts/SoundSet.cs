@@ -13,6 +13,7 @@ namespace GrandEngine
         public static bool B { get; private set; }
         public static bool NewMix { get; private set; }
         public static float EngineGain = 1f; // read on the audio thread (EngineVoice), so cached here
+        public static float CatchGain = 1f, MasterGain = 1f, StrikeGain = 1f; // round 2: the catch burst, the master lift, the strike boom
         static readonly float[] gain = { 1f, 1f, 1f, 1f };
         static SoundSet I;
         float showT; string showS; bool logged;
@@ -33,8 +34,10 @@ namespace GrandEngine
         // only the fight duck of the factory group applies.
         // Sound's measured offsets (reports/Sound - loudness offsets.md): B's combat and factory clips sit under the ladder, so they rise.
         public static float GainB(Grp g) => !NewMix ? 1f
-            : g == Grp.Factory ? Db("snd_b_factory_db", 3.9f) * (Fight.On || Fight.RaidLive ? Db("snd_fight_duck_db", -8f) : 1f)
-            : g == Grp.Combat ? Db("snd_b_combat_db", 2.9f) : 1f;
+            : g == Grp.Factory ? Db("snd_b_factory_db", 8.5f) * (Fight.On || Fight.RaidLive ? Db("snd_fight_duck_db", -8f) : 1f)
+            : g == Grp.Combat ? Db("snd_b_combat_db", 5.7f) : 1f;
+        // Round 2: set B has no clip for chip, place, craft or bar, so those set-A cues still play in B; they get B's extra lift too.
+        public static float GainOld(Grp g) => B && NewMix && g == Grp.Factory ? Db("snd_b_factory_old_db", 2.3f) : 1f;
 
         static float Db(string knob, float def) => Mathf.Pow(10f, Knobs.Get(knob, def) / 20f);
         // Offsets from today's levels, worked out from the cue volumes in Sfx.cs against ignition (0.8 = 0 dB):
@@ -42,11 +45,14 @@ namespace GrandEngine
         static void Recalc()
         {
             bool fight = Fight.On || Fight.RaidLive;
-            gain[(int)Grp.Engine] = NewMix ? Db("snd_new_engine_db", 0f) : 1f;
+            gain[(int)Grp.Engine] = NewMix ? Db("snd_new_engine_db", 3.4f) : 1f;
             gain[(int)Grp.Combat] = NewMix ? Db("snd_new_combat_db", -3.7f) : 1f;
-            gain[(int)Grp.Factory] = NewMix ? Db("snd_new_factory_db", -5.6f) * (fight ? Db("snd_fight_duck_db", -8f) : 1f) : 1f;
+            gain[(int)Grp.Factory] = NewMix ? Db("snd_new_factory_db", -3.3f) * (fight ? Db("snd_fight_duck_db", -8f) : 1f) : 1f;
             gain[(int)Grp.UI] = NewMix ? Db("snd_new_ui_db", -13f) : 1f;
-            EngineGain = NewMix ? Db("snd_new_engine_run_db", -10.3f) : 1f; // the running/idle voice only; ignition, shift and strike cues stay at snd_new_engine_db
+            EngineGain = NewMix ? Db("snd_new_engine_run_db", -10.3f) : 1f;
+            CatchGain = NewMix ? Db("snd_new_catch_db", 3.4f) : 1f;
+            StrikeGain = NewMix ? Db("snd_new_strike_db", 5.2f) : 1f;
+            MasterGain = NewMix ? Db("snd_master_db", 3f) : 1f; // the running/idle voice only; ignition, shift and strike cues stay at snd_new_engine_db
         }
 
         public static void Toggle(bool set)
