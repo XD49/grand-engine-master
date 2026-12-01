@@ -2,6 +2,54 @@
  "dept": "mechanist",
  "cards": [
   {
+   "id": "eng-throne-pyramid",
+   "title": "Grand Engine: a pyramid with four corner towers",
+   "question": "Which pyramid for the Grand Engine's end silhouette?",
+   "summary": "Your ask: a pyramid with four corner towers, and no glow from below. Art grey-boxed three. The light now comes from the top: tower caps burn when their side is awake, and the apex is where the ship beam fires. The pyramid also grows as you wake each side.",
+   "images": [
+    {
+     "src": "img/Art - Throne pyramid P1 P2 P3.png",
+     "caption": "Top row: far side view (the silhouette). Bottom row: iso. All four sides awake"
+    },
+    {
+     "src": "img/Art - Throne pyramid P1 growth.png",
+     "caption": "How it grows: 0, 2 and 4 sides awake (shown on P1; works the same for P2)"
+    }
+   ],
+   "details": [
+    "P2, iron frame (my pick after seeing the renders): the four corner towers lean in and meet in an iron crown at 27 m; the beam fires out of the crown. It is the clearest pyramid from far away, and its open lattice keeps the engine visible inside. It also hides the arms' own exhaust stacks, which poke through P1 and P3.",
+    "P1, stepped pyramid: four stone steps with a tall stone cap. Solid and temple-like, but from the side it still reads a bit like a castle with a roof. Feed hoppers fit on the lowest step.",
+    "P3, stone mound: low and massive; the least like a pyramid.",
+    "Growth: asleep, the engine is low with dark towers. Each side you wake lifts and lights its corner (for P2, its frame leg rises). With all four awake the pyramid closes at the top and the apex burns. The end silhouette is earned.",
+    "The glow from below is gone everywhere (the Deep Grate is dropped). The god under Home will show only at the Awakening, by breaking the ground (to be explored later).",
+    "Grey box only (stage 0)."
+   ],
+   "recommended": "p2",
+   "options": [
+    {
+     "id": "p2",
+     "label": "P2, iron frame",
+     "detail": "Clearest pyramid; engine still visible inside."
+    },
+    {
+     "id": "p1",
+     "label": "P1, stepped pyramid",
+     "detail": "Solid stone temple; hoppers on the steps."
+    },
+    {
+     "id": "p1p2",
+     "label": "P1 steps + P2 frame",
+     "detail": "Stone steps below, iron frame to the crown above."
+    },
+    {
+     "id": "p3",
+     "label": "P3, stone mound",
+     "detail": "Low and massive."
+    }
+   ],
+   "report": "reports/Mechanist - Throne surround v0.md"
+  },
+  {
    "id": "gm-god-engine",
    "title": "God Engine: how we see it, and when",
    "question": "Which reveal for the God Engines?",

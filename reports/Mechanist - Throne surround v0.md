@@ -59,3 +59,6 @@ Pick: **P1**, with the feed hoppers (A) on the lower steps and the firing-order 
 - **P3:** sloped stone fill in each quadrant up to the top of the cylinder blocks.
 - **Renders:** iso, top, a far side view (to judge the silhouette against the sky), plus for P1 only a 3-step growth strip: 0 sides awake (low, towers short and dark), 2 sides, 4 sides (full pyramid, all lit, apex burning). 1600×900, renders in `ArtSource/Relic/Options/renders/`.
 - Leave out any glow from below.
+
+### v1 renders (Art, 2026-12-01)
+- Pick changed to **P2, iron frame**: from the far side view it is the clearest pyramid; P1 reads a bit like a castle with a roof, and P1/P3 have the arm exhaust stacks poking through the slope. Card: eng-throne-pyramid (options P2, P1, P1+P2 mix, P3).
