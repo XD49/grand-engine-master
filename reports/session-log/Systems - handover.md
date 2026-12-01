@@ -123,3 +123,7 @@ Rules:
 - status.json systems line set to plates; LD nudged with the P1 summary (queued). Next: fold in the LD read, then tell the Lead sys-plates-out is ready.
 - LD ✓ P1 (±7 belt/splitter only ≤0.75 m; walk lane B4 → row 5). Doc final; Lead told card sys-plates-out ready.
 - Coder: PC1 reading-1 logs not landed yet; minute-by-minute (burns/walk/fight) comes when they do.
+- Lead posted sys-plates-out on board v87 and committed it. Waiting on the director's pick and the PC1 logs.
+- Director picked P2 (9×2 shelf, LOCKED) + 'move the stair in 1 block'. Draft: engine-brief/Systems - P2 shelf and the stair moved in.md (flights into a face slot at o −1.2..0, foot ±7.5, deck o −2.25..0 with a centre grate). LD + GM reads asked; then a short note to the Lead, and the P2 code notes for the Coder through the Lead.
+- GM ✓ stairs in the face (the Offering Table, 3 spouts). Deck D-balcony vs D-in sent to the Lead with stairs_in_deck.png (pick D-balcony). LD v06 on hold.
+- GM: D-in is fine too (bronze Inspection Port grate). Split: LD and Systems for the balcony, the GM fine with either. Lead told.
