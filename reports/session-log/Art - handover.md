@@ -261,3 +261,9 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
 - art-frost-crust-tex: B (hoarfrost), "the looks still need fixing". Round 3: tools/blender/make_frostcrust_r3.py (v03). It paints one UV frost decal per slot (960x528 px = 7.5x4.1 m): numpy ferns with lit and shadow edges, blue shadows, brighter copper ore_r3, a ragged damp halo under the fern tips, and 6-sided leaning shards. Blender's Python has no PIL, so the script uses its own numpy line drawing + k-means quant16.
 - Variants: B1 crystal crust (my pick), B2 fern lace, B3 frost crown. Renders crust_r3_{B1,B2,B3}[_close]_v03, thawed, game; card "Art - Frost crust round 3 hoarfrost.png" (tools/comfy/make_frostcrust_r3_sheet.py).
 - Gasket v04 committed in 8bf8a19; the LD's next yard card carries it.
+
+## 2026-12-02 — Frost crust round 4 (v04, not committed yet; the Lead commits)
+- Director on r3: build on B1, add a bit of frost crown, and "the ore patch is a square... cheap" → 3 natural outlines, using the rule agreed with the LD (drills stay on the 2x2 vein squares; outline holds every vein whole with >= 0.25 m margin; spill <= 1 m; nuggets up to 0.3 m outside as decor).
+- tools/blender/make_frostcrust_r4.py (imports r3 helpers): signed-distance outlines O1 blob (superellipse n=3 + lobes, pad 1.0, LD + my pick), O2 pebble pools + bridge (pad 1.0), O3 cluster (one mound per vein, pad 0.7); B1 plates/ferns follow the outline; crown = two arcs of 14 tall shards. Writes crust_r4_tiles_v04.txt (vein boxes per option).
+- Card: tools/comfy/make_frostcrust_r4_sheet.py → reports/board/img/Art - Frost crust round 4 ore outlines.png; it carries the seam option as a separate Systems question (would change the drill rule).
+- Rerun clean after the PC restart (exit 0, all files 02:03).
