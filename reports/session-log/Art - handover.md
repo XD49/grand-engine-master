@@ -267,3 +267,9 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
 - tools/blender/make_frostcrust_r4.py (imports r3 helpers): signed-distance outlines O1 blob (superellipse n=3 + lobes, pad 1.0, LD + my pick), O2 pebble pools + bridge (pad 1.0), O3 cluster (one mound per vein, pad 0.7); B1 plates/ferns follow the outline; crown = two arcs of 14 tall shards. Writes crust_r4_tiles_v04.txt (vein boxes per option).
 - Card: tools/comfy/make_frostcrust_r4_sheet.py → reports/board/img/Art - Frost crust round 4 ore outlines.png; it carries the seam option as a separate Systems question (would change the drill rule).
 - Rerun clean after the PC restart (exit 0, all files 02:03).
+
+## 2026-12-02 — Gasket game model (stage 0 FBX for Unity; not committed)
+- Director rule (via the Lead): the Coder makes no layout geometry; LD + Art model it. Exported Gasket v04 to GrandEngine/Assets/_Game/Art/Layout/PH_Gasket_s0_v04.fbx with tools/blender/make_gasket_export_s0.py. Notes: reports/Art - Gasket game model s0.md.
+- Format proposed to the Coder (no reply yet): pivot at the engine centre, world-aligned (Unity X/Z = world x/y; the build is turned 180 deg because exports map Blender -Y to Unity +Z), Gasket > Face_S/E/N/W > Wall_<face>_<end>, Sill, Piers, PierDots, Fallen, COL_* boxes. Re-import check: all nodes in place (south at Z -48.5).
+- Fixed: foundation blocks now sit on tile edges (x.5) and the old 34-block overrun into the port and corners is gone.
+- Open for LD: the 48.5 m line straddles tile rows 48 and 49; the ±12 port edge is mid-tile. Joins with the Z2 trays were asked of the LD (queued); I offered to run Blender for its trays and stairs.
