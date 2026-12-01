@@ -1,7 +1,14 @@
-# Level Designer: engine working grey box s0 (v07b)
+# Level Designer: engine working grey box s0 (v07c)
 2026-12-02. Step 2 and step 3 of the Lead's working grey box brief. **Status: v05 at row 73 (reading 1, locked): tray option A (director-locked) is in. 0 clashes.** The centre plates are unchanged (the bar plate output question is open with Systems and the GM).
 
 Picture: `reports/board/img/Level Designer - Engine working grey box s0 v05.png`. v01–v04 files are kept.
+
+**v07c (2026-12-02): Art's Inspection Port v01 in the deck's centre strip, on every face. 0 clashes.** Picture: `reports/board/img/Level Designer - Inspection Port in grey box v07c.png`.
+- Trays v05c: the `PulpitGrate` slats and the pan under them are gone, so you look down through the Port to the Casting Wheel notch. The full-deck collider stays (the Port is visual only).
+- New empty `InspectionPort_root` at a 0, o −1.0, deck top 3.9, with the same turn as `LeverBox_root`. The Coder parents `PH_InspectionPort_s0_v01` to it with a zero local transform. The scripts fall back to the slats if the FBX is missing.
+- Checked: the pad sits at o −1.95..−1.02, under the lever box plinth (o −1.84..−1.06) and the lever boss (a +0.74, o −1.55). The ring is at o −0.98..−0.02. The Master's stand spot (o −0.4) is on the ring.
+- The front and back rail posts (a ±0.7) stand on the Port's frame rim, 0.06 m deep.
+- Trays FBX: 54 objects. Clash check: the IsoLimit allow list now includes the Port.
 
 **v07b (2026-12-02): Art's outline v12 (the Casting Wheel notch under the grate, x ±1.2, o −2.0..0, z 1.3..2.2). 0 clashes.** Nothing else changed. Check render: `ArtSource/Environment/EngineGreyBox/renders/LB_place_iso_SW_v07b.png`.
 

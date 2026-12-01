@@ -23,7 +23,7 @@ LAY = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Layout")
 SRC = os.path.join(ROOT, "ArtSource", "Environment", "EngineGreyBox")
 RD = os.path.join(SRC, "renders")
 for d in (SRC, RD): os.makedirs(d, exist_ok=True)
-VER = "v07b"
+VER = "v07c"
 ROW = int(os.environ.get("GASKET_ROW", "73"))
 FACE, PULPIT_H = 23.5, 3.9
 RISER, TREAD, N_RISE, FOOT_X, FLIGHT_O = 0.195, 0.25, 20, 7.5, (-1.55, -0.35)   # v06: stairs moved in (face slot)
@@ -318,6 +318,17 @@ def main():
             o.data.transform(m); o["solid"] = "leverbox"; o.name = "LB_" + o.name + "_S"
             for fn, deg in FACES[1:]: rot_obj_copy(o, deg, fn, cs)      # v07: every face's deck carries one
         print("LEVERBOX at", tuple(round(v, 3) for v in m.translation), round(math.degrees(m.to_euler().z), 1))
+    # v07c: Art's Inspection Port (PH_InspectionPort_s0_v01) in the deck's centre strip, every face (visual; the deck collider stays)
+    ipr = [o for o in trays if o.type == "EMPTY" and o.name.startswith("InspectionPort_root")]
+    ipf = next((f for f in (os.path.join(LAY, "..", "Props", "PH_InspectionPort_s0_v01.fbx"),
+                            os.path.join(ROOT, "ArtSource", "Props", "InspectionPort", "PH_InspectionPort_s0_v01.fbx")) if os.path.exists(f)), None)
+    if ipr and ipf:
+        m = ipr[0].matrix_world.copy()
+        for o in import_fbx(ipf, cs):
+            if o.type != "MESH": bpy.data.objects.remove(o); continue
+            o.data.transform(m); o["solid"] = "port"; o.name = "IP_" + o.name + "_S"
+            for fn, deg in FACES[1:]: rot_obj_copy(o, deg, fn, cs)
+        print("PORT at", tuple(round(v, 3) for v in m.translation), round(math.degrees(m.to_euler().z), 1))
     gk = {49: "PH_Gasket_s0_v05.fbx", 73: os.path.basename(sorted(glob.glob(os.path.join(LAY, "PH_Gasket_s0_v*.fbx")))[-1])}.get(ROW)   # 73: newest (v07)
     if gk:
         for o in import_fbx(os.path.join(LAY, gk), cs):

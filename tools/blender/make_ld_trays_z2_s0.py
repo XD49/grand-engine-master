@@ -21,7 +21,7 @@
 import bpy, bmesh, math, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-VER = "v05b"
+VER = "v05c"
 FBX_DIR = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Layout")
 SRC = os.path.join(ROOT, "ArtSource", "Environment", "Trays")
 RD = os.path.join(SRC, "renders")
@@ -47,6 +47,11 @@ LB_O = -1.45                               # root o (body back edge at o -1.9, j
 if DECK == "in": LEVER_O = LB_O - 0.1      # lever boss: (a +0.74, o -1.55)
 LEVER_A = 0.74 if DECK == "in" else 0.0
 LB_FBX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "GrandEngine", "Assets", "_Game", "Art", "Props", "PH_LeverBox_s0_v01.fbx")
+# v05c: Art's Inspection Port (cast bronze, visual only) fills the centre strip x +-1.2, o -2..0; pivot = strip centre top (o -1.0)
+_R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+IP_FBX = next((f for f in (os.path.join(_R, "GrandEngine", "Assets", "_Game", "Art", "Props", "PH_InspectionPort_s0_v01.fbx"),
+                           os.path.join(_R, "ArtSource", "Props", "InspectionPort", "PH_InspectionPort_s0_v01.fbx")) if os.path.exists(f)), None)
+IP_O = -1.0
 
 PAL = {"stone": "#8E877D", "stone2": "#A49C90", "iron": "#4A4C52", "brass": "#C9A227", "brass2": "#9C7A1E",
        "fuel": "#2B2B2E", "ore": "#9A5530", "hazard": "#E8C020", "bay": "#7FA7C9", "deck": "#6E6A64",
@@ -159,10 +164,11 @@ def build(exp):
     # ---------- the Pulpit deck + lever pivot (v05: DECK "in" or "balcony") ----------
     d0, d1 = DECK_O; top, bot = PULPIT_H, PULPIT_H - 0.3
     if DECK == "in":     # solid sides, bronze Inspection Port grate over x +-1.2 (see-through look, solid collider)
-        part("Pulpit", [S(-2.0, -1.2, d0, d1, bot, top), S(1.2, 2.0, d0, d1, bot, top), S(-1.2, 1.2, d0, d1, bot, bot + 0.05)],
+        pan = [] if IP_FBX else [S(-1.2, 1.2, d0, d1, bot, bot + 0.05)]   # v05c: open under the Port, you see the Casting Wheel notch
+        part("Pulpit", [S(-2.0, -1.2, d0, d1, bot, top), S(1.2, 2.0, d0, d1, bot, top)] + pan,
              "deck", exp, col_boxes=[S(-2.0, 2.0, d0, d1, bot, top)])
         slats = [S(-1.2, 1.2, o, o + 0.05, top - 0.06, top) for o in [d0 + 0.05 + 0.2 * k for k in range(int((d1 - d0) / 0.2))]]
-        part("PulpitGrate", slats + [S(-1.2, -1.15, d0, d1, top - 0.06, top), S(1.15, 1.2, d0, d1, top - 0.06, top)], "valve", exp, colliders=False)
+        if not IP_FBX: part("PulpitGrate", slats + [S(-1.2, -1.15, d0, d1, top - 0.06, top), S(1.15, 1.2, d0, d1, top - 0.06, top)], "valve", exp, colliders=False)
         part("PulpitPost", [S(x - 0.15, x + 0.15, o - 0.15, o + 0.15, 2.2, bot) for x in (-1.85, 1.85) for o in (d0 + 0.15, d1 - 0.15)],
              "stone", exp)                                                                 # stands on step 0's roof (2.2)
         rails = [(d1 - 0.06, d1), (d0, d0 + 0.06)]                                         # front and back rails
@@ -179,6 +185,8 @@ def build(exp):
     if DECK == "in":     # v05b: where the Coder parents Art's lever box (zero local transform); its +Z turn faces the box south
         lb = bpy.data.objects.new("LeverBox_root", None); lb.empty_display_type = "SINGLE_ARROW"; lb.empty_display_size = 0.8
         lb.location = (0.0, -FACE - LB_O, PULPIT_H); exp.objects.link(lb)
+        ip = bpy.data.objects.new("InspectionPort_root", None); ip.empty_display_type = "SINGLE_ARROW"; ip.empty_display_size = 0.6
+        ip.location = (0.0, -FACE - IP_O, PULPIT_H); exp.objects.link(ip)   # v05c: Art's Port, same turn as the lever box
 
     # ---------- two walkable stairs (same place): feet at +-8.5, climbing inward along the face to the Pulpit ----------
     for side, nm in ((-1, "L"), (1, "R")):
@@ -297,6 +305,15 @@ def main():
             for cl in list(o.users_collection): cl.objects.unlink(o)
             ctx.objects.link(o)
             if o.parent is None: o.parent = lbroot; o.matrix_parent_inverse.identity()
+    if DECK == "in" and IP_FBX:                     # context only: Art's Inspection Port under its root
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.fbx(filepath=IP_FBX, axis_forward="-Z", axis_up="Y")
+        iproot = bpy.data.objects["InspectionPort_root"]
+        for o in set(bpy.data.objects) - before:
+            o["art"] = 1
+            for cl in list(o.users_collection): cl.objects.unlink(o)
+            ctx.objects.link(o)
+            if o.parent is None: o.parent = iproot; o.matrix_parent_inverse.identity()
 
     # ---- renders (Workbench) ----
     sc.render.engine = "BLENDER_WORKBENCH"
@@ -320,7 +337,7 @@ def main():
     # Same as Art's Gasket: the turn is applied into the mesh data, so every node exports with an identity rotation.
     for o in bpy.data.objects:
         if o.get("art"): continue                                    # Art's lever box rides on its root
-        if o.name == "LeverBox_root": o.rotation_euler.z += math.pi
+        if o.name in ("LeverBox_root", "InspectionPort_root"): o.rotation_euler.z += math.pi
         if o.type == "MESH":
             for v in o.data.vertices: v.co.x, v.co.y = -v.co.x, -v.co.y
             o.data.update()

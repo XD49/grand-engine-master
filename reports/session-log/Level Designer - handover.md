@@ -138,3 +138,4 @@
 - UI: the lever box placement (v06b/v07) is OK. Both clashes are solved and no back lamps are needed. The root is in the UI's Pulpit spec.
 - v07b: Art's outline v12 (the wheel notch) with 0 clashes. v07 sheet OK by Systems + Art; panel 3 relabelled as a plan. Waiting: the Lead's commit and card.
 - The Lead committed v07b and the relabelled sheet (22d4adb). HOLD until the director answers the v07 card.
+- v07c / trays v05c: Art's Inspection Port v01 replaces the PulpitGrate slats and pan (`InspectionPort_root` at o −1.0, same turn as the lever box). 0 clashes. Sheet: `reports/board/img/Level Designer - Inspection Port in grey box v07c.png`. Waiting: the Lead's commit. Still on HOLD for the v07 card.
