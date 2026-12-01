@@ -1,0 +1,63 @@
+# UI Designer: engine instruments on the Stroke Pulpit
+
+UI Designer, 2026-12-02.
+- **What changed:** the director locked that **F works only on the Pulpit, at the lever** (`Studio - Locked.md`, C3). The instruments therefore live on the lever box.
+- **Picture:** `reports/board/img/UI Designer - Pulpit instruments.png`.
+- **Script:** `tools/ui-mockups/pulpit.py`.
+- **Proposal 5** (a mini rev dial by the crosshair in fights) is folded in here as section 3.
+
+## 1. One face, three sizes
+The rev instrument is drawn the same way everywhere, so the player learns it once.
+
+| Where | Size | Who makes it | Moving parts |
+|---|---|---|---|
+| **Lever box** on the Pulpit (world) | dial about 0.6 m across (Art's call) | Art models; Coder wires | needle, shift window, lamps, drums |
+| **Burn HUD** (after the F glide) | dial 560 px wide at 1080p | Coder (`HudBurn`) | everything, with the chained-shift timing |
+| **Mini dial**, fight mode, while Q is held | 150 px wide | Coder (`HudFight`) | needle, window, firing row |
+
+- The lever box is the "real" instrument, and the burn HUD is its close-up.
+- When F glides the camera in, the HUD instrument fades in over the world box in the same layout. The player sees the box *become* the HUD, rather than two different gauges.
+- This follows the PS2-era diegetic pattern in my HUD research.
+
+## 2. The lever box: what each part reads
+
+| # | Part | Reads | World build note (for Art and the Coder) |
+|---|---|---|---|
+| 1 | **Shift lamps** (7: 3 green, 2 amber, 2 red) | live revs; blink in the shift window | emissive dots. They always follow the live revs and never hold after a shift (no-pause lock) |
+| 2 | **Firing-order row** (4 lamps marked 1-3-4-2) | one lamp per shift in its grade colour; empties after the 4th lamp or on a miss | emissive dots. This is the Style Guide's core symbol (Art fix 3) |
+| 3 | **Rev dial** | brass needle; orange window; gold perfect core; red melt zone | **The shift window moves every push**, so it can't be a painted face. It needs a ring mesh or a shader with window start, window end and perfect width as inputs. Only the red zone and the ticks are painted |
+| 4 | **Ratio drum** (left) | ratio, e.g. "2.75", rolling up over 0.25 s each push | a number texture on wheels, or a scrolling UV. Rolling wheels are period-right and read as "ratio" without a word |
+| 5 | **Bars-if-shipped drum** (right) | bars you get if you ship now | same as 4 |
+| 6 | **Fuel sight glass** (left edge) | fuel left, 12 marks draining down | a vertical glass tube and an emissive fill. "Dry in 6 s" stays on the HUD only |
+| 7 | **The lever** | hold F pulls it down to ship; the HUD shows a brass ring filling while you hold | the lever pivot. Art already has lever boxes on the relic (`relic-build-state`) |
+
+- The labels (RATIO, BARS IF SHIPPED, FUEL) are stamped plates in the 15 px caps style. The GM may want the Ancients' versions on the world box; the HUD keeps plain words.
+- **Readability at the F camera:** the camera ends behind and above the platform, looking over the lever into the bay (GM, Lever position).
+  - The box face tilts about 45° toward that camera.
+  - Nothing tall stands between the camera and the box (Coder objective 5).
+  - Even so, the HUD close-up is what the player reads in a burn. The world box only has to be recognisable from the iso camera and in the cut-away.
+- **Art fix 1 applies:** the dial's inner disc is haze #3A3F46, not near-black.
+
+## 3. Fight mode: the mini dial (proposal 5)
+
+| Position and size (1080p) | Show / hide | Contents |
+|---|---|---|
+| Right of and below the crosshair: the dial's top-left at (crosshair + 48, crosshair + 34); 150 × 90 | **Q pressed:** it fades in over 0.1 s. **E released and the shift graded:** the grade tag shows for 0.45 s, then the dial fades over 0.2 s. **Q let go without a shift:** it fades over 0.2 s | the needle, the window, the perfect core, the red zone, and the firing row above it at 12 px. No numbers, no ratio |
+
+- It never covers the crosshair, and it sits inside the 25% to 75% band where the player already looks.
+- **A MISS keeps the big kick and the red burst** (Systems' condition). In fight mode the fight shake cap of 0.25 still applies.
+- **The Power Stroke bars stay bottom right**, as in HUD v1. The bar being charged fills left to right.
+
+## 4. For the Coder: what to read
+- Revs and window: `e.Heat`, `e.WinHalf`, `EngineTree.PerfectFrac`, the red start (as `HudBurn` draws today).
+- Shifts: `e.shifts`, `e.LastShift`, `e.ShiftPop`.
+- Ratio: `e.Multiplier`.
+- Fuel: the burn's fuel count, as today's fuel strip.
+- Ship hold: `en.ShipHold`.
+- Fight: `StrikeCall.Stored`, `StrikeCall.Cap`, `StrikeCall.Charge`.
+
+These are the same fields `HudBurn` already uses. The world box needs the same values pushed to its lamp, drum and ring materials.
+
+## 5. Open, for the Lead to route
+- **Art:** model the lever box to this layout at stage 0, including the ring mesh or shader for the moving window. Art's call on the size, as long as the order stays the same.
+- **GM:** the Ancient names on the world plates, if wanted.

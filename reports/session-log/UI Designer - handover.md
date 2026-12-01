@@ -80,3 +80,13 @@ First job (UI audit + HUD v1) is **done as a draft** and sent to the Lead with a
 ## Notes
 - Locked rules that shape the UI: no wave text (sys-first-raid), hide casino words, Blow-by is sound and sight only (GM), the lever/Pulpit above the centre output, trays (2 intake + 1 output or 5).
 - Today's breach banner shows "wave 1/3": flagged in the audit as breaking the no-wave-text rule.
+
+## Pulpit instruments, icon set, two proposal pictures (2026-12-02)
+- F works only on the Stroke Pulpit (director-locked), so the engine instruments live on the lever box there.
+- Done, not committed:
+  - `reports/UI Designer - Pulpit instruments.md` + `reports/board/img/UI Designer - Pulpit instruments.png` + `tools/ui-mockups/pulpit.py`. One dial face, three sizes: lever box ~0.6 m (Art), burn HUD 560 px, fight mini dial 150 px while Q is held (proposal 5).
+  - `reports/UI Designer - Hotbar icon set v1.md` + png + `tools/ui-mockups/icons.py`. 13 BKind icons in 7 families; ran-out slots (proposal 1); 5 building state icons for Art (proposal 3).
+  - `reports/UI Designer - Proposals Alt labels and carry auto-hide.md` + `reports/board/img/UI Designer - Proposal Alt labels.png` (`altlabels.py`) + `reports/board/img/UI Designer - Proposal Carry auto-hide.png` (`carry.py`). Both need the director; the Lead puts them on a card.
+- Open, routed via the Lead: Art models the lever box (the moving shift window needs a ring mesh or shader) and draws the state icons; the GM names the Ancient plates.
+- Proposal 6 (alert row, minimap) is parked until the big map.
+- Next: whatever the Lead sends; burn and fight final pictures if asked.
