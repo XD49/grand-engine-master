@@ -154,7 +154,9 @@ namespace GrandEngine
         {
             if (LineDone) { Line = ""; return; }
             var s = steps[Cur];
-            Line = s.text.Replace("{n}", Mathf.Min(s.goal, Progress(s)).ToString()).Replace("{goal}", s.goal.ToString());
+            string text = s.text; int bar = text.IndexOf('|'); // "mouths text|Z2 trays text"
+            if (bar >= 0) text = Layout.TraysOn ? text.Substring(bar + 1) : text.Substring(0, bar);
+            Line = text.Replace("{n}", Mathf.Min(s.goal, Progress(s)).ToString()).Replace("{goal}", s.goal.ToString());
         }
         static bool checking;
         static void Check()

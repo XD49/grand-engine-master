@@ -16,6 +16,7 @@ namespace GrandEngine
         public static void Build()
         {
             Knobs.Reload(); // the layout knobs are read below, before Pacing.Begin
+            Layout.BeginWorld(); // Z2 tray upgrades start shut
             EngineCore.R = Mathf.FloorToInt(15 * Layout.Scale + 0.5f); // layout test bed: 23 at 1.5x
             GameState.Reset();
             Omens.Clear();

@@ -1,6 +1,6 @@
 step,text,counter,goal,also
 1,Gather the spilled coal and ore ({n}/{goal}),pickup,30,
-2,Feed the engine past the line,fill,1,ignite
+2,Feed the engine past the line|Fill the fuel and ore basins,fill,1,ignite
 3,Wake the engine: hold F,ignite,1,
 4,Shift gears ({n}/{goal}),shift,3,
 5,"Ship the burn, then walk down and pick up the bars",bars_taken,1,

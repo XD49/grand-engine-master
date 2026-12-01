@@ -4,6 +4,12 @@ Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
 
+## DONE 2026-12-02 ~02:30: Z2 trays BUILT + TESTED (uncommitted; the Lead commits)
+- Files: Layout.cs (Mouth.opens + live `open`, Tray list, Upgrades/BeginWorld/Upgrade, TrayLayout/TraysOn/TrayOverride, LoadTrays: one mouth per column, split = inner fuel + outer ore + an extra ore tile past the outer column; ZoneSays: stair apron 2x3 at |offset| 7..8 = "Keep the stair foot clear", low bay |offset|<=5 x 4 out = belts/inserters/splitters/walls only; F10 toggles trays; LayoutMarks.MakeTrays graybox basins/plates/2 stairs/Pulpit+lever/aprons), Builder.cs (ZoneSays first), Bootstrap.cs (Layout.BeginWorld), Tutorial.cs (text "a|b" = mouths|trays), BotPlayer.cs (feed rows 1 tile further out; bar output = inserter + 3 belts + chest past the bay), new Resources/Data/trays.csv, tutorial.csv step 2, knobs.csv (tray_layout 2, tray_side_out 0, split_fuel_cap 6, split_ore_cap 12, stair_count 2, stair_apron_along 2, stair_apron_out 3, pulpit_h 3.9, lever_use_r 1.5, centre_bay_low 1, centre_bay_half 5, centre_bay_depth 4).
+- Tests: compile clean, 28 pass; tutorial walk passes (step 2 = "Fill the fuel and ore basins"); bot 14 min: no zone refusals, first raid 12.0 held 0 downs, 7 ships, iron line 8 failed placements (was 9 before trays).
+- Not built: per-half caps (halves share chamber 12 / hopper 24), tray_sort, out_faces_start/max, the side_out upgrade in the tech tree (knob tray_side_out 1 opens it for tests), the Pulpit lever function (held). Stairs are visual (no walk-time check possible yet).
+- NEXT: build line A + Gasket v04 + ore knobs (`reports/Level Designer - Phase 1 build line symmetric.md`; no Gasket code exists yet).
+
 ## DONE 2026-12-02 ~02:20: tutorial + retune TESTED (after the PC restart)
 - Compile clean, tests 28 pass (1 skipped as before). tut_t1.cs: steps 1-12 all advance in order, unlocks fire (belt +24, drill, inserter, lab, wall), the hint queue works; live values mine 0.8 / eat 2.5 / grace 20 / tier 0 'load 8 more to ignite'. Fixed: a step 2 finished by an ignite now also counts for step 3 (Tutorial.CheckNow carries the also-event); the objective box grows to fit (it clipped '(0/30)').
 - Bot 20 min (tutorial off, L2, retune b): first raid 12.2 min via first_raid_by_min (Noise alone didn't get there), held 11/13 killed, 0 downs; 12 burns, 1 flame-out; research 0/26 in 20 min (bot); iron line 9 failed placements as before.
@@ -32,20 +38,34 @@ Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Loc
 - Sound round 3 trims done (knobs): B strike -4 dB = new knob snd_b_strike_db -4 (SoundSet.StrikeB, the boom clip is shared by both sets); A factory -3 dB = snd_new_factory_db -6.3, and snd_b_factory_old_db 5.3 (+3) so the set-A cues B still plays stay where they were. Nothing else changed. The mix locks after the UI sounds are in the script.
 - NEXT: tutorial when Systems sends the build order (sys-tutorial approved, 15 lessons). Mouths/lever held.
 
-## Older NOW (after 3rd compaction, 2026-12-01 night)
-- #36 hunter + dash: pushed 82eb4f1.
-- **Order: engine layout test bed (step 2b) -> K1 (visual only) -> finish the raid addendum.**
-- **Raid addendum: built, uncommitted, in the tree.** Files: Ruin.cs (new), Fight, Gleaner, Grid, Builder, Hud, HudFight, Engineer, knobs.csv. First-raid test: 10 Siphons + 3 hunters, 272 s, ruins made, no wave text, quiet end line. Still to do: editor tests + report.
-- **Layout test bed: built (uncommitted).**
-  - New: Scripts/Layout.cs (Layout + LayoutMarks), Resources/Data/mouths.csv.
-  - EngineCore.R is now static (15 x engine_scale, 23 at 1.5); Half is a property. MakeOutline = stepped grey pyramid.
-  - Mouth checks in CanTake / OutputOpen / InReach / HandAccepts; Engineer takeOut at the out mouth; Engineer.PodPos follows Half.
-  - Bootstrap: Knobs.Reload first; map_half_m; Layout.PlaceVeins; start_belts.
-  - Power.BaseReach = field_base_m - Half (from the centre); Fight.EdgeFar = past ring 2.
-  - BotPlayer: L-shaped lines to mouths (LinePath), rows relative to B; FeedSpots.
-  - Keys: F10 cycles the mouths (M1/M2/M3/off), F11 the ore layout (O1/O2/O3/today). Both restart the world.
-  - Screenshots: reports/board/img/Coder - layout M1 O2 iso.png and overview.png.
-
+## Older NOW (after 3rd compaction, 2026-12-01 night)
+
+- #36 hunter + dash: pushed 82eb4f1.
+
+- **Order: engine layout test bed (step 2b) -> K1 (visual only) -> finish the raid addendum.**
+
+- **Raid addendum: built, uncommitted, in the tree.** Files: Ruin.cs (new), Fight, Gleaner, Grid, Builder, Hud, HudFight, Engineer, knobs.csv. First-raid test: 10 Siphons + 3 hunters, 272 s, ruins made, no wave text, quiet end line. Still to do: editor tests + report.
+
+- **Layout test bed: built (uncommitted).**
+
+  - New: Scripts/Layout.cs (Layout + LayoutMarks), Resources/Data/mouths.csv.
+
+  - EngineCore.R is now static (15 x engine_scale, 23 at 1.5); Half is a property. MakeOutline = stepped grey pyramid.
+
+  - Mouth checks in CanTake / OutputOpen / InReach / HandAccepts; Engineer takeOut at the out mouth; Engineer.PodPos follows Half.
+
+  - Bootstrap: Knobs.Reload first; map_half_m; Layout.PlaceVeins; start_belts.
+
+  - Power.BaseReach = field_base_m - Half (from the centre); Fight.EdgeFar = past ring 2.
+
+  - BotPlayer: L-shaped lines to mouths (LinePath), rows relative to B; FeedSpots.
+
+  - Keys: F10 cycles the mouths (M1/M2/M3/off), F11 the ore layout (O1/O2/O3/today). Both restart the world.
+
+  - Screenshots: reports/board/img/Coder - layout M1 O2 iso.png and overview.png.
+
+
+
 - Round 8: mouths HELD (mouth_layout 0, F10 removed; code stays data-driven). Glowplug used in the raid note.
 - Bot 30 min: M1+O2 first belt 2.1 min, first raid 16.5 (lost, 4 destroyed); no mouths+O2 first belt 2.0, first raid 16.4 (held). Raid comes later than the 8-12 band.
 - Sound offsets applied (snd_new_engine_run_db -10.3, A combat -3.7 / factory -5.6, B +2.9 / +3.9); LoudLog loudness_2026-12-02_00-17-01 (A), 00-18-31 (B) sent to Sound.

@@ -9,8 +9,8 @@
     },
     {
       "dept": "coder",
-      "doing": "Tutorial frame built + tested (steps 1-12 pass, unlocks, hints; the hang was a recursion, fixed); first-10 retune (b) wired as knobs; mine_rhythm built; bot first raid 12.2 min, held",
-      "waiting": "The Lead's commit of the tutorial + retune; then Z2 trays",
+      "doing": "Z2 trays built + tested (twin basins, plates, 2 stairs + aprons, low centre bay; tutorial + bot 14 min pass, raid 12.0 held). Next: build line A + Gasket v04 + ore knobs",
+      "waiting": "The Lead's commit of Z2 (uncommitted in the tree)",
       "blocked": ""
     },
     {

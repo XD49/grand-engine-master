@@ -221,7 +221,7 @@ namespace GrandEngine
             if (cu != null) plans.Add(new Plan { name = "copper drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Drill] && Tech.Unlocked[(int)BKind.Inserter], act = () => ChestDrill(cu) });
             var fe = VeinFor(OreType.Iron, false);
             if (fe != null) plans.Add(new Plan { name = "iron drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Drill] && Tech.Unlocked[(int)BKind.Inserter], act = () => ChestDrill(fe) });
-            plans.Add(new Plan { name = "output inserter + chest for bars", kinds = new[] { BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Inserter], act = () => OutputLine() });
+            plans.Add(new Plan { name = "output inserter + chest for bars", kinds = Layout.TraysOn ? new[] { BKind.Inserter, BKind.Belt, BKind.Belt, BKind.Belt, BKind.Chest } : new[] { BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Inserter], act = () => OutputLine() });
             var fe2 = VeinFor(OreType.Iron, true, fe);
             if (fe2 != null) plans.Add(new Plan { name = "iron line to the engine", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Inserter, BKind.Belt }, ok = () => Tech.Unlocked[(int)BKind.Belt] && Tech.Unlocked[(int)BKind.Drill], act = () => Line(fe2, () => oreLine = true) });
             var cu2 = VeinFor(OreType.Copper, false, cu);
@@ -280,7 +280,7 @@ namespace GrandEngine
                 if (mx == int.MinValue || Mathf.Abs(tx - x) < Mathf.Abs(mx - x)) mx = tx;
             }
             if (mx == int.MinValue) return null;
-            int row = B - (d.type == OreType.Coal ? 2 : 3);
+            int row = B - (d.type == OreType.Coal ? 2 : 3) - (Layout.TraysOn ? 1 : 0); // Z2: run the rows past the stair-foot aprons (3 tiles out)
             if (top >= row - 1) return null;
             for (int y = top + 1; y < row; y++) { l.Add(new Vector2Int(x, y)); dirs.Add(0); }
             if (x != mx)
@@ -372,6 +372,20 @@ namespace GrandEngine
         }
         IEnumerator OutputLine()
         {
+            if (Layout.TraysOn)
+            {
+                // Z2: only low parts in the centre bay (4 tiles out), so: inserter at the bar plate, 3 belts out, the chest past the bay
+                int bay = Knobs.GetI("centre_bay_depth", 4);
+                var ins = new Vector2Int(0, B); var ch = new Vector2Int(0, B - bay);
+                bool free = Grid.Free(ins) && Grid.Free(ch);
+                for (int y = B - 1; y > B - bay; y--) free &= Grid.Free(new Vector2Int(0, y));
+                if (!free) yield break;
+                yield return Place(BKind.Inserter, ins, 2);
+                for (int y = B - 1; y > B - bay; y--) yield return Place(BKind.Belt, new Vector2Int(0, y), 2);
+                yield return Place(BKind.Chest, ch, 0);
+                if (Grid.At(ch) is Chest c0) { outChest = c0; outputLine = true; }
+                yield break;
+            }
             int x0 = Layout.MouthsOn ? 0 : 4, x1 = Layout.MouthsOn ? 0 : 12; // the output mouth is the centre tile
             for (int x = x0; x <= x1; x++)
             {

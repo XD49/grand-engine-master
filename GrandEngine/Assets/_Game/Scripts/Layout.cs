@@ -14,25 +14,38 @@ namespace GrandEngine
     // filled by the preset; a row in knobs.csv overrides that one value.
     public static class Layout
     {
-        public static int MouthOverride = -1, OreOverride = -1; // set by the keys; survive the knob reload of a new world
+        public static int MouthOverride = -1, OreOverride = -1, TrayOverride = -1; // set by the keys; survive the knob reload of a new world
+        // Z2 twin basins (Locked sys-engine-trays-sym, Systems' build sheet in reports/engine-brief/Systems - Engine trays.md).
+        // tray_layout 2 = Z2 (rows in Resources/Data/trays.csv), 0 = off (mouth_layout / whole sides). F10 toggles it (a fresh world).
+        public static int TrayLayout => TrayOverride >= 0 ? TrayOverride : (Knobs.GetI("tray_layout", 2) == 2 ? 2 : 0);
+        public static bool TraysOn => TrayLayout == 2;
         public static float Scale => Mathf.Max(1f, Knobs.Get("engine_scale", 1.5f));
         public static int Mouths => MouthOverride >= 0 ? MouthOverride : Mathf.Clamp(Knobs.GetI("mouth_layout", 0), 0, 3);
         public static int OreSet => OreOverride >= 0 ? OreOverride : Mathf.Clamp(Knobs.GetI("ore_layout", 4), 0, 4);
-        public static bool MouthsOn => Mouths > 0;
+        public static bool MouthsOn => Mouths > 0 || TraysOn;
         public static bool OreOn => OreSet > 0;
         public static bool Outline => Scale > 1.01f;
-        public static string Name => (MouthsOn ? "M" + Mouths : "whole sides") + " + " + (OreSet == 4 ? "L2 Three Rings" : OreOn ? "O" + OreSet : "today's veins") + $"  (engine x{Scale:0.0#})";
+        public static string Name => (TraysOn ? "Z2 trays" : MouthsOn ? "M" + Mouths : "whole sides") + " + " + (OreSet == 4 ? "L2 Three Rings" : OreOn ? "O" + OreSet : "today's veins") + $"  (engine x{Scale:0.0#})";
 
         // ---------------- mouths ----------------
         public enum Role { Fuel, Ore, Any, Out }
-        public struct Mouth { public int offset; public Role role; public bool open; }
+        public struct Mouth { public int offset; public Role role; public string opens, tray; public bool open => string.IsNullOrEmpty(opens) || Upgrades.Contains(opens); }
+        // a tray as drawn (Z2): id, role (split/out), first offset along the face, width along, depth out, the upgrade that opens it
+        public struct Tray { public string id, role, opens; public int offset, width, depth; public bool open => string.IsNullOrEmpty(opens) || Upgrades.Contains(opens); }
+        public static readonly List<Tray> Trays = new List<Tray>();
+        // upgrades that open trays (side_out). Cleared with each new world; tray_side_out 1 opens side_out from the start (a test switch)
+        public static readonly HashSet<string> Upgrades = new HashSet<string>();
+        public static void Upgrade(string id) { if (Upgrades.Add(id)) Telemetry.Log("tray_upgrade", "id", id); }
+        public static void BeginWorld() { Upgrades.Clear(); if (Knobs.GetI("tray_side_out", 0) == 1) Upgrades.Add("side_out"); }
         static List<Mouth> mouths; static int mouthsFor = -1;
         public static List<Mouth> List
         {
             get
             {
-                if (mouths != null && mouthsFor == Mouths) return mouths;
-                mouths = new List<Mouth>(); mouthsFor = Mouths;
+                int key = TraysOn ? 100 : Mouths;
+                if (mouths != null && mouthsFor == key) return mouths;
+                mouths = new List<Mouth>(); mouthsFor = key; Trays.Clear();
+                if (TraysOn) { LoadTrays(); return mouths; }
                 var ta = Resources.Load<TextAsset>("Data/mouths");
                 if (ta == null) return mouths;
                 var rows = Pacing.Csv(ta.text);
@@ -41,11 +54,50 @@ namespace GrandEngine
                     var r = rows[i];
                     if (r.Length < 3 || r[0].Trim() != "M" + Mouths || !int.TryParse(r[1].Trim(), out int off)) continue;
                     var role = r[2].Trim() == "fuel" ? Role.Fuel : r[2].Trim() == "ore" ? Role.Ore : r[2].Trim() == "out" ? Role.Out : Role.Any;
-                    bool open = r.Length < 4 || r[3].Trim() == "" || r[3].Trim() == "0"; // upgrades that open mouths come later
-                    mouths.Add(new Mouth { offset = off, role = role, open = open });
+                    string opens = r.Length < 4 || r[3].Trim() == "0" ? "" : r[3].Trim();
+                    mouths.Add(new Mouth { offset = off, role = role, opens = opens });
                 }
                 return mouths;
             }
+        }
+
+        // Z2: each tray becomes one mouth per tile along the face, so belts, inserters, hand feeding and the bot work as with mouths.
+        // split: the column nearer the face centre is fuel, the other is ore, and the ring tile just past the outer column feeds ore
+        // too (the basin's outer side). out: every column is an output tile. Per-half caps are not separate: the halves share the
+        // engine's chamber (12 coal = 2 x split_fuel_cap 6) and hopper (24 = 2 x split_ore_cap 12).
+        static void LoadTrays()
+        {
+            var ta = Resources.Load<TextAsset>("Data/trays");
+            if (ta == null) return;
+            var rows = Pacing.Csv(ta.text);
+            for (int i = 1; i < rows.Count; i++)
+            {
+                var r = rows[i];
+                if (r.Length < 7 || r[0].Trim() != "Z2" || !int.TryParse(r[3].Trim(), out int off)) continue;
+                int.TryParse(r[4].Trim(), out int w); int.TryParse(r[5].Trim(), out int dp);
+                string role = r[2].Trim(), opens = r[6].Trim() == "0" ? "" : r[6].Trim();
+                Trays.Add(new Tray { id = r[1].Trim(), role = role, offset = off, width = Mathf.Max(1, w), depth = Mathf.Max(1, dp), opens = opens });
+                int inner = Mathf.Abs(off) < Mathf.Abs(off + w - 1) ? off : off + w - 1, outer = inner == off ? off + w - 1 : off;
+                for (int c = off; c < off + w; c++)
+                    mouths.Add(new Mouth { offset = c, role = role == "out" ? Role.Out : role == "split" ? (c == inner ? Role.Fuel : Role.Ore) : role == "fuel" ? Role.Fuel : role == "ore" ? Role.Ore : Role.Any, opens = opens, tray = r[1].Trim() });
+                if (role == "split") mouths.Add(new Mouth { offset = outer + (outer < 0 ? -1 : 1), role = Role.Ore, opens = opens, tray = r[1].Trim() });
+            }
+        }
+
+        // Z2 build rules near each face: the stair feet keep a no-build apron (stair_apron 2 along x 3 out), and the centre bay
+        // (centre_bay_half 5 either side, centre_bay_depth 4 out) takes only low parts: belts, inserters, splitters, walls.
+        public static string ZoneSays(BKind k, Vector2Int t)
+        {
+            if (!TraysOn) return null;
+            for (int s = 0; s < 4; s++)
+            {
+                var d = Grid.Dirs[s]; int row = t.x * d.x + t.y * d.y - T, a = Mathf.Abs(OffsetOf(t, s));
+                if (row < 0) continue;
+                if (Knobs.GetI("stair_count", 2) >= 2 && row < Knobs.GetI("stair_apron_out", 3) && a >= 7 && a < 7 + Knobs.GetI("stair_apron_along", 2)) return "Keep the stair foot clear";
+                if (Knobs.GetI("centre_bay_low", 1) == 1 && row < Knobs.GetI("centre_bay_depth", 4) && a <= Knobs.GetI("centre_bay_half", 5)
+                    && k != BKind.Belt && k != BKind.Inserter && k != BKind.Splitter && k != BKind.Wall) return "Only low parts in front of the bar plates: belts, inserters, splitters, walls";
+            }
+            return null;
         }
 
         public static int T => EngineCore.R + 1; // the edge ring: the tiles just outside the engine
@@ -313,10 +365,11 @@ namespace GrandEngine
         {
             var k = UnityEngine.InputSystem.Keyboard.current; if (k == null) return;
             if (k.f11Key.wasPressedThisFrame) { OreOverride = (OreSet + 1) % 5; Restart(); }
+            if (k.f10Key.wasPressedThisFrame) { TrayOverride = TraysOn ? 0 : 2; Restart(); } // Z2 trays on/off
         }
         static void Restart()
         {
-            Telemetry.Log("layout_switch", "mouths", Mouths, "ore", OreSet);
+            Telemetry.Log("layout_switch", "mouths", Mouths, "ore", OreSet, "trays", TrayLayout);
             Shift.Restart();
         }
     }
@@ -343,6 +396,7 @@ namespace GrandEngine
             col.size = new Vector3(W, 3f, W); col.center = new Vector3(0, 1.5f, 0);
             var marks = root.gameObject.AddComponent<LayoutMarks>();
             if (Layout.MouthsOn) marks.MakePads(root);
+            if (Layout.TraysOn) marks.MakeTrays(root);
         }
 
         void MakePads(Transform root)
@@ -364,6 +418,51 @@ namespace GrandEngine
             }
         }
 
+        // Z2 graybox: basins and plates set into the bottom step (top at 1 m, 0.4 m proud of the face), two stairs climbing inward
+        // to the Pulpit (pulpit_h 3.9 m) and the stair-foot aprons on the ground. Visual only: the Pulpit / lever station is held.
+        void MakeTrays(Transform root)
+        {
+            float pulpitH = Knobs.Get("pulpit_h", 3.9f);
+            for (int s = 0; s < 4; s++)
+            {
+                var d = Grid.Dirs[s]; var dir = new Vector3(d.x, 0, d.y);
+                Vector3 Size(float along, float h, float outw) => new Vector3(Mathf.Abs(dir.z) * along + Mathf.Abs(dir.x) * outw, h, Mathf.Abs(dir.x) * along + Mathf.Abs(dir.z) * outw);
+                Vector3 At(float off) { int a = Mathf.FloorToInt(off); float f = off - a; var p = Vector3.Lerp(Grid.ToWorld(Layout.TileOf(s, a)), Grid.ToWorld(Layout.TileOf(s, a + 1)), f); p.y = 0; return p - dir * 0.5f; } // on the face line
+                foreach (var t in Layout.Trays)
+                {
+                    float dim = t.open ? 1f : 0.35f;
+                    if (t.role == "split")
+                    {
+                        int inner = Mathf.Abs(t.offset) < Mathf.Abs(t.offset + t.width - 1) ? t.offset : t.offset + t.width - 1;
+                        for (int c = t.offset; c < t.offset + t.width; c++)
+                        {
+                            var col = c == inner ? new Color(0.1f, 0.1f, 0.11f) : new Color(0.62f, 0.33f, 0.18f);
+                            Prim.Box("Basin_" + t.id, root, Size(0.95f, 1f, t.depth), At(c) - dir * (t.depth * 0.5f - 0.4f) + Vector3.up * 0.5f, col * dim, false);
+                        }
+                        Prim.Box("BasinRim_" + t.id, root, Size(t.width, 0.12f, 0.18f), At(t.offset + (t.width - 1) * 0.5f) + dir * 0.38f + Vector3.up * 1.02f, new Color(0.72f, 0.58f, 0.3f), false);
+                    }
+                    else
+                    {
+                        var plate = Prim.Box("Plate_" + t.id, root, Size(t.width - 0.05f, 1f, t.depth), At(t.offset + (t.width - 1) * 0.5f) - dir * (t.depth * 0.5f - 0.4f) + Vector3.up * 0.5f, new Color(0.78f, 0.62f, 0.28f) * dim, false);
+                        if (t.open) plate.GetComponent<Renderer>().sharedMaterial = Prim.Emissive(new Color(0.55f, 0.4f, 0.15f));
+                    }
+                }
+                if (Knobs.GetI("stair_count", 2) < 2) continue;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    for (int i = 0; i < 6; i++) // 6 steps from the foot (7.5) inward to 2.5, the last at the Pulpit's height
+                    {
+                        float h = pulpitH * (i + 1) / 6f;
+                        Prim.Box("Stair", root, Size(1f, h, 1.2f), At(side * (7.5f - i)) - dir * 0.3f + Vector3.up * h * 0.5f, new Color(0.36f, 0.34f, 0.32f), false);
+                    }
+                    // the no-build apron at the stair foot (2 along x 3 out)
+                    Prim.Box("StairApron", root, Size(2f, 0.03f, 3f), At(side * 7.5f) + dir * 2f + Vector3.up * 0.02f, new Color(0.75f, 0.6f, 0.12f), false);
+                }
+                Prim.Box("Pulpit", root, Size(4f, 0.3f, 1.8f), At(0f) + dir * 0.4f + Vector3.up * pulpitH, new Color(0.45f, 0.42f, 0.38f), false);
+                Prim.Box("PulpitLever", root, Size(0.15f, 1.1f, 0.15f), At(0f) + dir * 0.9f + Vector3.up * (pulpitH + 0.7f), new Color(0.75f, 0.2f, 0.15f), false);
+            }
+        }
+
         float born;
         void Start() { born = Time.time; }
         // the test bed's tag: which layout this world is, and the keys (bright for a few seconds after a switch)
@@ -372,7 +471,7 @@ namespace GrandEngine
             bool fresh = Time.time - born < 6f;
             var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / (fresh ? 40f : 70f)) };
             st.normal.textColor = fresh ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 1f, 1f, 0.45f);
-            GUI.Label(new Rect(12, Screen.height * 0.5f, Screen.width * 0.6f, 60), "Layout test: " + Layout.Name + "   (F11 ore)", st);
+            GUI.Label(new Rect(12, Screen.height * 0.5f, Screen.width * 0.6f, 60), "Layout test: " + Layout.Name + "   (F11 ore, F10 trays)", st);
         }
 
         void Update()

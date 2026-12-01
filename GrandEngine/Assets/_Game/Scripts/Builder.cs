@@ -139,6 +139,7 @@ namespace GrandEngine
                 if (k == BKind.BigDrill && !dep.Big) return $"Small vein: use the drill ({Quick.KeyFor(BKind.Drill)})";
                 return null;
             }
+            var zone = Layout.ZoneSays(k, origin); if (zone != null) return zone; // Z2: stair aprons, the low centre bay
             if (k == BKind.Belt && CanCross(origin)) return null;
             if (!Grid.Free(origin)) return "Tile is taken";
             if (k == BKind.Rack && !Zone.NearEngine(origin)) return "Racks go next to the engine (within 2 tiles)";
