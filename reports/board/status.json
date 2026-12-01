@@ -3,14 +3,14 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Engine step 2a done: 3 mouth layouts + 3 ore distances as settings (mouths.csv, ore_layout, map_half_m, field_base_m); card sys-engine-layout (3 pictures). Raid addendum engine-at-0% row set to D",
-      "waiting": "Director: sys-engine-layout, sys-tutorial; Coder: test bed for the layout settings",
+      "doing": "Engine layout v2 done: mouth settings, 2×3 tray output that grows, walk-up lever (GM Stroke Pulpit) with stair lane + walk times; card sys-engine-layout ready (5 pictures)",
+      "waiting": "Director: sys-engine-layout, sys-tutorial",
       "blocked": ""
     },
     {
       "dept": "coder",
-      "doing": "#36 hunter core + dash in (not committed); tested live: one pouncer at a time, dash dodges 4/4",
-      "waiting": "The Lead's commit; K1 kill reward next (visual only) unless told otherwise",
+      "doing": "Engine layout test bed (1.5x outline, mouths M1-M3, ore O1-O3, F10/F11 switch): built, bot run on M1+O2",
+      "waiting": "The Lead's commit of the test bed + raid addendum",
       "blocked": ""
     },
     {
@@ -29,6 +29,12 @@
       "dept": "mechanist",
       "doing": "gm-environment final with Art paintings; gm-who-is-who + updated names/edge cards sent",
       "waiting": "Director answers: who-is-who, loop names, edge name, environment",
+      "blocked": ""
+    },
+    {
+      "dept": "level",
+      "doing": "Ore rings + map size v1 done (L1/L2/L3, pick L2, 4 maps); next: tutorial start area",
+      "waiting": "Director: pick L1/L2/L3; ore stays put at 2x?",
       "blocked": ""
     }
   ]
