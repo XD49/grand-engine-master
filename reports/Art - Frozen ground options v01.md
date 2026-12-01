@@ -68,3 +68,22 @@ Art Director, 2026-12-02. This comes from the director's note on art-frost-s5. A
 - **Asked Systems + LD:**
   - Does the build area follow the heat circles (thawed = buildable), or stay the square quarter?
   - What grows the radius: stage, running time, Warmth?
+
+## v04: reconciled with Systems + LD (2026-12-02), FINAL sheet
+**Card:** `reports/board/img/Art - Frozen ground heat v04.png` (script `tools/comfy/make_frost_heat_radial_v04.py`; renders `frostheat_*_v04.png`). v03 is kept.
+
+**Reads on v03:**
+- **Systems** (doc `reports/engine-brief/Systems - Radial heat (frost) mechanic.md`): the circle comes from the engine centre, R = 46 + 10 per stage. Thawed means powered (the frost line is the power line). A stall doesn't shrink it; only a blackout brings frost back, for 25 s. A newly opened face rolls its front out at 2 m/s.
+- **LD:** the face-centred circle wrapped the corners and thawed sealed veins, so it is not OK. Clip at the diagonals. The soft look stays inside R and frost starts at R. The trays and stair feet must be warm from minute 1, so 9 m was too small.
+
+**v04:**
+- **Shape:** one circle from the engine centre, lit only in the quarters of open faces (a fan at the start). The edge into a sealed quarter is the straight diagonal.
+- **Moments:**
+  1. First fire: the south front rolls out over about 5 s.
+  2. Stage 0: R 46, which is 22.5 m out of the face.
+  3. Stage 2: R 66.
+  4. East face opened at stage 3: its front rolls out at 2 m/s.
+- **Look:** the damp ring is R−3..R, and the noise only pushes inward, so nothing past R ever looks thawed.
+- **Frozen veins** thaw as their own face's front passes.
+
+**Answer in the director's words:** "Yes, radial: the heat is a circle from the engine, from the south side only first. It grows with each stage, and every face you open sends its own heat out. Where it's frozen, machines don't run."

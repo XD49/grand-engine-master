@@ -20,7 +20,7 @@ import make_forecourt_s0 as FC
 R, P = FC.R, FC.P
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
-VER = arg("--ver", "v10")      # v10: plate bay filled (P2 shelf) + stair slots + COL cut under flight/landing/deck (D-in); v09: hood top 1.80 (LD); v08: intake A (trays out): recess = plate bay +-5, Lips mouths +-11.5/+-13.5 in the outer face + hood brows; v07: + the 8 intake mouths cut out of COL_Engine (Lead); v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
+VER = arg("--ver", "v11")      # v11: = v10 with the deck 2.0 deep (Lead), COL roof cut o -2.0; v10: plate bay filled (P2 shelf) + stair slots + COL cut under flight/landing/deck (D-in); v09: hood top 1.80 (LD); v08: intake A (trays out): recess = plate bay +-5, Lips mouths +-11.5/+-13.5 in the outer face + hood brows; v07: + the 8 intake mouths cut out of COL_Engine (Lead); v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
 GM4 = VER >= "v04"
 COLCUT = VER >= "v06"
 MOUTHCOL = VER >= "v07"
@@ -63,7 +63,7 @@ if VER >= "v09": HOOD = (10.3, 14.7, float(arg("--hoodpj", "0.3")), 1.52, 1.68)
 #   - COL_Engine (solid to 3.0) cut under the flight, the landing and the deck: x -8.5..8.5, o -2.25..0, 2.2..3.0 on the step 0
 #     roof, plus the stair slots down to the ground. The deck itself (x +-2, top 3.9, bronze grate x +-1.2) is the LD's model.
 FILL = STAIRS = VER >= "v10"
-SLOT_X, SLOT_O, DECK_X, DECK_O, COL_TOP = (4.6, 8.5), 1.55, 8.5, float(arg("--decko", "2.25")), 3.0
+SLOT_X, SLOT_O, DECK_X, DECK_O, COL_TOP = (4.6, 8.5), 1.55, 8.5, float(arg("--decko", "2.0" if VER >= "v11" else "2.25")), 3.0
 
 def rotk(parts, k):                                          # k = 0 south (face at y = -H), 1 east, 2 north, 3 west (world axes)
     return FC.rot(parts, k)
