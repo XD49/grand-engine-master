@@ -752,14 +752,14 @@
     },
     {
       "id": "art-first-look",
-      "title": "First look v02: the world, region by region",
+      "title": "First look v03: the world, region by region",
       "question": "Is this the right look for the world (cold desert, A), and does the Home-to-edge strip read right?",
       "summary": "Our grey boxes (with the GM's 8 fixes) painted over with the new still-image model and a depth lock, so our shapes stay put. The toy-like colours are fixed. Shown: the Wilds in 3 climates, Home at dusk and stalled, and one picture per region from Home to the edge.",
       "details": [
         "Colour fix: no more green sky or blue plastic. Prompts now name every colour and ask for a muted painting, and each picture starts from our grey render.",
         "Climate A is the GM's pick: tan-grey dust near Home, grey snow growing toward the edge, rust-red enemies readable on both.",
         "The strip uses one camera height in all 5 regions. The smoke wall (the Last Exhaust) comes closer in each.",
-        "Open: the edge picture has too little snow, and the Home dusk crop is close. Both get fixed in the next pass.",
+        "v03 adds the GM's lore notes: fire glows only inside the engine; the engine is round, not spiky; a salt crust in the Wilds; a frozen coolant lake in the Deep; soot-snow at the edge; frost taking the ground when the engine stalls.",
         "Concept pictures only. Nothing AI-made goes into the game."
       ],
       "recommended": "a",
@@ -773,7 +773,7 @@
           ],
           "images": [
             {
-              "file": "reports/board/img/Art - first look v02 region strip.png",
+              "file": "reports/board/img/Art - first look v03 region strip.png",
               "caption": "Home to the edge, same camera height"
             }
           ]
@@ -800,16 +800,20 @@
       "report": "reports/Art - First look v02 and palette v2.md",
       "images": [
         {
+          "file": "reports/board/img/Art - first look v03 region strip.png",
+          "caption": "Region strip: Home, Outskirts, Wilds, Deep, the Last Exhaust"
+        },
+        {
+          "file": "reports/board/img/Art - first look v03 Home dusk and stalled.png",
+          "caption": "Home: Grand Engine running at dusk / stalled with frost"
+        },
+        {
           "file": "reports/board/img/Art - first look v02 Wilds A B C.png",
           "caption": "Same Wilds view: A cold desert, B snow tundra, C hot desert"
         },
         {
-          "file": "reports/board/img/Art - first look v02 Home dusk and stalled.png",
-          "caption": "Home: Grand Engine running at dusk / stalled at night with frost"
-        },
-        {
-          "file": "reports/board/img/Art - first look v02 region strip.png",
-          "caption": "Region strip: Home, Outskirts, Wilds, Deep, the Last Exhaust"
+          "file": "reports/board/img/Art - first look v03 fixes.png",
+          "caption": "Lore fixes: salt crust, coolant lake, edge snow"
         },
         {
           "file": "reports/board/img/Art - first look v02 colour fix.png",

@@ -56,3 +56,25 @@ All are in `ArtSource/Concept/FirstLook/sdxl/`. Board sheets are in `reports/boa
 - At night the enemy hide is low contrast on the ground, so the lanterns carry the read.
 - The Last Exhaust has no sun; it keeps its own brown-black ceiling.
 - Sheet: `reports/board/img/Art - palette v2 day and night sky.png`. Made by `tools/comfy/make_board_sheets_v02.py`.
+
+## 4. v03: the GM's lore notes
+New grey boxes come from `tools/blender/make_firstlook_v03.py`. It adds four things to the v02 scenes through a save hook:
+- a salt pan in the Wilds;
+- frost patches around Home stalled;
+- an ice lake in the Deep;
+- snow drifts at the edge.
+
+| Note | Fix | Pick |
+|---|---|---|
+| Fire only inside the engine, not on the ground | The model would not paint small mouths, so the glow is taken from our grey render's fire parts (mouths, pit, stack lips) and screened on in #FF7A2E. | `FL_home_dusk_v03c_glow.png` |
+| No spikes: holy things are round | The prompt says smooth, round forms; spikes, thorns and saw blades are negatives. | `FL_home_stalled_v03b_s2.png` |
+| Frost ring when stalled | Frost now covers the ground. A sharp ring edge is still weak. | same |
+| Deep: green-white ice lake, steaming centre | Added a lake with open dark water at its centre. The green tint and steam are faint. | `FL_strip4_deep_v03_s1.png` |
+| Wilds A: salt pan | White salt crust lines. A full pan does not read from this camera. | `FL_wilds_A_v03_s2.png` |
+| Edge: more snow | Soot-snow drifts. | `FL_strip5_edge_v03_s2.png` |
+
+Sheets: `reports/board/img/Art - first look v03 *.png` (region strip, Home dusk and stalled, fixes).
+
+**Open after the v03 lore check (GM, for a later pass):**
+- In Wilds A the bore towers glow orange, but they are dead and cold. The cause is the lit tower and dot row in the v02 Wilds grey box (`tower(..., lit=(i == 2))`, `big_dots`). Fix: a Wilds grey box without them, and "unlit" in the prompt.
+- The green ice tint and the steam are left to a hand paint-over (the GM agrees).

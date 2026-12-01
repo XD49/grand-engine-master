@@ -336,12 +336,16 @@
           "caption": "The same Wilds view: A cold desert, B snow tundra, C hot desert"
         },
         {
-          "src": "img/Art - first look v02 region strip.png",
+          "src": "img/Art - first look v03 region strip.png",
           "caption": "A, region by region from Home to the edge (the edge's name waits on its own card)"
         },
         {
-          "src": "img/Art - first look v02 Home dusk and stalled.png",
-          "caption": "Home: the Grand Engine running at dusk, and stalled at night"
+          "src": "img/Art - first look v03 Home dusk and stalled.png",
+          "caption": "Home: the Grand Engine running at dusk; stalled, frost takes the ground"
+        },
+        {
+          "src": "img/Art - first look v03 fixes.png",
+          "caption": "Close-ups: Wilds salt crust, the Deep's frozen coolant lake, the edge's soot-snow"
         },
         {
           "src": "img/Mechanist - world cross-section.png",
@@ -355,7 +359,7 @@
         "The ending pays it off: at the Awakening the world thaws. Lakes melt, green rivers run, grass comes back.",
         "Home: tan-grey dust, old paving, still air, clear pale sky. Outskirts: cold steppe, dry canals, dead orchards in rows. Wilds: iron rock, red scree, salt pans, warm craters with steam. Deep: black rock like machined metal, frozen green lakes, rime on the temples. The edge: soot-snow, no sun, Siphon lanterns.",
         "Real places to look at: the Gobi in winter, the Tibetan plateau, the Atacama highlands.",
-        "The paintings are a first pass. Art's next pass adds more snow at the edge and a clearer frost ring round the stalled engine."
+        "The paintings are a first pass. The green tint on the ice, the steam and a sharp frost-ring edge need a hand paint-over later."
       ],
       "table": {
         "columns": [
