@@ -1,72 +1,68 @@
-# Level Designer: handover (2026-12-02, round 2)
+# Level Designer: handover (2026-12-02, round 3)
 
-**State:** PAUSED. Card ld-court-r3 is up (board v62), and the files were committed by the Lead (346ccc2). The Lead holds the R3 asks until the director answers. Landmarks (job 6) waits until the Lead says go.
+**State:** the card draft for the symmetric phase 1 yard + port B has gone to the Lead. Waiting on the card and on Systems' symmetric Y2 numbers. Landmarks (job 6) wait.
 
-## Locked by the director (2026-12-02, `Studio - Locked.md`)
-- **ld-map-rings: L2.** The ore stays put when the engine toggles 2×.
-- **ld-start-area: S2, try it first.** The court must be symmetric on all faces.
-- **ld-raid-routes: R3 Smoke fronts** ("the hardest, I like it"). The old roads (R2) are dropped.
+## Locked by the director (`Studio - Locked.md`)
+- **ld-map-rings: L2.** The ore stays put when the engine is 2×.
+- **ld-start-area: S2.** The court is symmetric on every face.
+- **ld-raid-routes: R3 smoke fronts.**
+- **ld-court-r3:**
+  - **Port B:** the Gasket on every face, with one 24 m intake port per face (not the triple port).
+  - Frozen ore and R3 as drawn.
+  - **"The phase 1 buildable layout is not symmetric: fix it."**
+  - Watch the trays: sys-engine-trays wants Y2 symmetric, with stairs from both sides.
+- **Frost crust look:** reopened ("needs textures"). Art redoes it. Frozen ore itself stays locked.
 
-## Done, waiting for the card
-| Doc | Picture (reports/board/img/) |
-|---|---|
-| `reports/Level Designer - Start area v2.md` (one square court, 97 × 97 m, 8 gaps, the same on every face; sealed faces get frozen ore in the same 4 slots) | `Level Designer - start area v2 symmetric court.png` |
-| `reports/Level Designer - Raid routes v2 (R3 smoke fronts).md` (40 m fronts that move each surge; gap-seek 20 m; one hole per front within 12 m; open gate = kill funnel; nest pulls the front; concrete asks to Systems, Coder, Art and Sound) | `Level Designer - R3 fronts and the court wall.png` |
+## Waiting for the card (sent to the Lead 2026-12-02)
+- **Doc:** `reports/Level Designer - Phase 1 yard symmetric + port B.md`.
+- **Pictures:** `Level Designer - phase 1 yard now vs symmetric.png`, `Level Designer - court with port B.png`. Script: `tools/level/ld_sym.py`.
+- **Cause:**
+  - my S2 yard was uneven;
+  - `Layout.cs` `PlaceRings` jitters, rolls and flips ring 0.
+  - `Ruin.cs` isn't involved, and `Power.Covers` is already symmetric.
+- **Fix:**
+  - stairs on both sides (±7..8), a centred pile 6 m out;
+  - ring 0 fixed and mirrored: inner pairs on the tray lines (±10.5, 16 m out; coal on the fuel side, iron on the ore side); outer pairs at ±24, 19 m out (copper | iron);
+  - port B centred at −12..+12.
+- **Card questions:**
+  1. the symmetric yard as drawn;
+  2. ore by side (my pick) or the irons as the inner pair.
 
-**Decisions on that card:**
-1. Is the symmetric court right?
-2. Ore on the sealed faces: 4 frozen slots (my pick) or L2's 2 pockets?
-3. Is R3 + the court "hardest" enough, or harder?
-4. (added 2026-12-02) **The intake ports vs Systems' Y2 tray lanes:**
-   - A, a triple port ★: 10 m gate + 4 m ore slit + 4 m fuel slit;
-   - B, one 24 m port;
-   - C, one gate (fails).
-   - Picture: `Level Designer - Gasket ports vs tray lanes.png`. Script: `tools/level/ld_ports.py`.
+## Sent
+- **Systems:** asked for the symmetric Y2 offsets and to keep the trays within tiles ±11. My stand-in: fuel −11..−10, ore +10..+11, stairs ±7..8.
+- **Art:** port B numbers: 24 m centred, corners 6 m, 8 pieces of 33.5 m (268 m in all).
 
-## Older docs (still valid where not replaced)
-- `Level Designer - Ore rings and map size.md`: L2, locked.
-- `Level Designer - Start area v1.md`: the lesson table still holds for the south face.
-- `Level Designer - Raid routes v1.md`: superseded.
-
-## Asks sent directly (2026-12-02)
-- **GM:** the court wall's name and lore, and a name for the smoke fronts.
-- **Art:** the stage-0 foundation (8 pieces of ~41.5 m, 0.6 m high, 1 m thick, 1 m tiles), later the frost crust and the front fog.
-- **GM answered:** the wall is the Gasket (centre gates = intake ports, corners = exhaust ports; build action "reseal the Gasket"), and fronts are the Blow-by. Folded into both docs. Art hasn't replied yet.
-
-**Held by the Lead until the card:** the Systems, Coder, Art (front) and Sound asks in the R3 doc.
-
-## Replies while paused (2026-12-02)
-- **Systems:** R3 numbers proposed in `reports/Systems - R3 smoke fronts numbers.md`:
-  - front width scales with raid points;
-  - `front_holes_max` 2/3/4 by tier;
-  - off-line group 1 in 4, then 1 in 3;
-  - `gap_cap` 6;
-  - nest shift 0–30°.
-  - Systems agrees with ports A. Open sub-question: are the slits real gaps (`gap_cap` 6 each, harder, Systems' pick) or grates (belts only)?
-- **Art:** the Gasket stage-0 grey box, `reports/board/img/Art - Forecourt wall v0.png` (made by `tools/blender/make_forecourt_s0.py`). It still has 8 m gates; it waits for the ports answer. The Lead corrected the order: Art does the Blow-by look first (locked), and the frost crust waits for the card like the ports. The slit question and Systems' "harder still" option are on ld-court-r3.
-- **Art's Blow-by looks:** `reports/board/img/Art - Smoke front looks v0.png`, with A a bank, B a ground crawl with end stacks, C a stack curtain. Art and I both pick B. My wishes: the stacks keep standing until the raid ends, and on big raids each front gets its own pair. The Lead is putting it on the board.
-- **Art's frost crust looks:** `reports/board/img/Art - Frost crust looks v0.png`, with A an ice sheet, B hoarfrost, C a smoke cap. Art and I both pick B. My limit: the rime creeps no more than 1 m past the slot, off the mouth and tray lanes. On the board via the Lead.
+## Earlier work (still valid where not replaced)
+- `Level Designer - Ore rings and map size.md` (L2).
+- `Level Designer - Start area v1.md`: the lessons.
+- `Level Designer - Start area v2.md`: the court. The ports section is replaced by port B.
+- `Level Designer - Raid routes v2 (R3 smoke fronts).md`: R3. The names are the Gasket and the Blow-by.
+- Systems' R3 numbers (a proposal): `reports/Systems - R3 smoke fronts numbers.md`, with `gap_cap` 6, `front_holes_max` by tier and so on.
+- **Art:**
+  - Gasket grey box: `Art - Forecourt wall v0.png`. It now needs port B.
+  - Blow-by looks: B is the pick (stacks stay up; one pair per front on big raids).
+  - Frost crust looks v0: being redone.
 
 ## Settled with Systems
 - flush ore;
 - 2 iron : 1 coal;
-- no ore on mouth lines or stair aprons;
+- no ore on stair aprons;
 - the bot reads the knobs;
-- edge spawn, about 14 s walk-in, no extra tell;
-- `start_belts` 24, and lesson 6 says 17 m;
-- foundation walls at half price (`foundation_wall_cost_mult` 0.5).
+- edge spawn, about 14 s walk-in;
+- `start_belts` 24;
+- foundation walls at half price.
 
 ## Next
-- Answer GM and Art when they reply.
-- After the card: update the docs, the status line, and report to the Lead.
-- Then landmarks (job 6), when the Lead says go.
+- When Systems sends the symmetric Y2 numbers, redraw with `ld_sym.py` if the trays moved.
+- After the card: final numbers to the Coder (a fixed ring-0 table, `ring0_fixed`).
+- Then landmarks, when the Lead says go.
 
-## Files and tools
-- **The scripts** are in `tools/level/`:
-  - `ld_maps.py` (ring maps), `ld_start.py` (start area v1), `ld_raids.py` (R1–R3 v1);
-  - `ld_court.py` (the symmetric court + R3 vs the wall).
+## Tools
+- The scripts are in `tools/level/`:
+  - `ld_maps.py`, `ld_start.py`, `ld_raids.py`, `ld_court.py`, `ld_ports.py`, `ld_sym.py`.
   - Run `python <script> "D:/Game Dev/Dopamine Factory/reports/board/img"`.
 - **Code facts:**
-  - `Layout.cs`: the ore presets and `PlaceVeins`;
-  - `Power.Covers`: the field is a rectangle per open side, `HalfWidth` = edge + 6;
-  - `Fight.EdgeFar`: where raiders spawn.
+  - `Layout.cs` `PlaceRings`: L2;
+  - `Power.Covers`: a rectangle per open side, `HalfWidth` = edge + 6;
+  - `Grid`: tile centres on integers; `EngineCore.R` is 23 at 1.5×;
+  - `Fight.EdgeFar`.
