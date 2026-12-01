@@ -11,7 +11,7 @@ import make_board_visuals as V
 R = V.R
 
 OUT = os.path.join(V.ROOT, "ArtSource", "Board", "Colours")
-VER = "v01"
+VER = "v02"   # v02: Systems answers for #6 (Knocker, 3 damage looks + mending, ore-only pickups, tell lights)
 
 # ---------- the two colour sets: today's game (from the C# code) and the draft plan ----------
 # "now" values are the Color() literals in GrandEngine/Assets/_Game/Scripts (sRGB floats -> hex)
@@ -25,7 +25,7 @@ NOW = dict(
     wall="#6B6E75", wall_cap="#998040", lamp_ok="#4DFF73",
     soot=None, crack=None, wreck="#171414", repair=None,
     ore_iron="#8C9199", ore_copper="#D97333", coal="#212124", charge="#CC73FF", hoard="#FFD94D", carry_ring=None,
-    tracer="#FFCC66",
+    tracer="#FFCC66", knock_ring=None, tell=None, mend=None,
 )
 DRAFT = dict(
     ground="#7A6C5A", ground2="#736654", rock="#5F5A54",
@@ -36,11 +36,11 @@ DRAFT = dict(
     machine="#6B6E78", band="#F2B226", belt="#55575C", smelter="#7A6A60", assembler="#68707C", lab="#707890",
     wall="#8A8478", wall_cap="#8E9199", lamp_ok="#5ED16A",
     soot="#4E4943", crack="#FF5A2E", wreck="#5E4E44", repair="#5ED16A",
-    ore_iron="#8C9199", ore_copper="#D97333", coal="#4A4A4E", charge="#B47CFF", hoard="#FFD94D", carry_ring="#F2B226",
-    tracer="#FFCC66",
+    ore_iron="#8C9199", ore_copper="#D97333", coal="#4A4A4E", charge="#B47CFF", hoard="#FFD94D", carry_ring=None,
+    tracer="#FFCC66", knock_ring="#FF3B2E", tell="#FF7040", mend="#5ED16A",
 )
 GLOWS = {"field", "visor", "lantern", "breach_lantern", "caller_lantern", "brute_eye", "lamp_ok", "crack", "repair",
-         "charge", "tracer", "ring", "carry_ring"}
+         "charge", "tracer", "ring", "carry_ring", "knock_ring", "tell", "mend"}
 
 C = {}
 def k(name):
@@ -107,7 +107,9 @@ def brute(x, y, face=180.0):
     V.obj("Hulk", [V.xf(p, M) for p in B], k("brute"))
     V.obj("Arms", [V.xf(p, M) for p in A], k("brute_arm"))
     V.obj("Legs", [V.xf(p, M) for p in L], k("brute_arm"))
-    V.obj("Eyes", [V.xf(R.p_box((-0.45, 0.6, 1.5), (0.45, 0.65, 1.62)), M)], k("brute_eye"))
+    V.obj("Eyes", [V.xf(R.p_box((-0.55, 0.6, 1.45), (0.55, 0.66, 1.65)), M)], k("brute_eye"))
+    if C["knock_ring"]:   # Knocker = danger red, the only enemy with a ground ring: spot it first
+        ring("KnockRing", (x, y, 0.03), 1.75, 1.55, "knock_ring", 32)
     if C["plate"]:   # pale armour plates: "aim for the red" (SD-007 armour reads at a glance)
         V.obj("Plates", [V.xf(p, M) for p in (R.p_box((-0.8, -0.3, 1.6), (-0.1, 0.4, 1.95)), R.p_box((0.1, -0.3, 1.6), (0.8, 0.4, 1.95)),
                                               R.p_box((-0.55, 0.6, 0.6), (0.55, 0.68, 1.35)))], k("plate"))
@@ -131,20 +133,23 @@ def drill(x, y, state="ok"):
     damage(x, y, 1.8 * sq, 0.9, state)
 
 def damage(x, y, top, half, state):
-    if state in ("damaged", "critical") and C["soot"]:
+    if state == "damaged" and C["soot"]:
         box("Soot", (x - half * 0.7, y - half - 0.01, top * 0.45), (x + half * 0.3, y - half + 0.02, top * 0.9), "soot")
         box("Soot2", (x + half * 0.1, y - half * 0.6, top - 0.01), (x + half * 0.5, y + half * 0.2, top + 0.02), "soot")
-    if state == "critical" and C["crack"]:
+    if state == "damaged" and C["crack"]:     # under half: soot + hot cracks + a thin smoke
         for i, (a, b) in enumerate(((-0.6, 0.35), (0.1, 0.7), (-0.2, 0.15))):
             box("Crack", (x + a * half, y - half - 0.03, top * b), (x + a * half + 0.5, y - half + 0.0, top * b + 0.07), "crack")
-        cyl("Smoke", (x, y, top), (x + 0.25, y + 0.2, top + 1.6), 0.2, "rock", 8, r2=0.45)
+        cyl("Smoke", (x, y, top), (x + 0.2, y + 0.15, top + 1.1), 0.15, "rock", 8, r2=0.32)
     if state == "wreck" and C["crack"]:
         box("Crack", (x - half * 0.5, y - half - 0.03, top * 0.4), (x + half * 0.4, y - half, top * 0.6), "crack")
     if state in ("wreck",) and C["repair"]:
         ring("RepairRing", (x, y, 0.03), half + 0.6, half + 0.45, "repair", 24)
-    if state == "repair" and C["repair"]:
+    if state == "repair" and C["mend"]:      # being mended: green glow bands + sparks while the Driver is close
         for z in (0.5, 1.1):
-            box("Scan", (x - half - 0.02, y - half - 0.02, top * z / 1.8), (x + half + 0.02, y + half + 0.02, top * z / 1.8 + 0.035), "repair")
+            box("Scan", (x - half - 0.02, y - half - 0.02, top * z / 1.8), (x + half + 0.02, y + half + 0.02, top * z / 1.8 + 0.035), "mend")
+        for i in range(7):
+            a = 1.9 * i; r = half + 0.15 + 0.1 * (i % 3)
+            sphere("Spark", (x + r * math.cos(a), y + r * math.sin(a), top * (0.3 + 0.1 * (i % 6))), 0.05, "mend")
 
 def wall(x, y, state="ok"):
     sq = 0.35 if state == "wreck" else 1.0
@@ -207,24 +212,31 @@ def raid_scene():
     machine(1.5, 6, "smelter"); machine(3.0, 6, "assembler", 1.0); machine(4.5, 6, "lab", 0.7, dome=True)
     belt(1.5, 4.5, 4.5, 4.5, items=((2, 4.5, "coal"), (3.5, 4.5, "ore_copper")))
     # the wall line with damage states where the raid hits
-    states = {-3: "damaged", -1: "critical", 1: "wreck", 3: "repair"}
+    states = {-3: "damaged", 1: "wreck", 3: "repair"}
     for y in range(-7, 10):
         wall(9.0, y, states.get(y, "ok"))
     # the player defending, tracer to a gleaner
     player(6.5, 0.5, face=0)
     cyl("Tracer", (7.4, 0.8, 1.05), (12.8, 1.6, 0.6), 0.03, "tracer", 6)
+    # the engine's own wall: Siphons with nothing to take bite it; integrity shows as cracks
+    gleaner(-10.6, 12.5, 180); gleaner(-10.8, 15.0, 170)
+    if C["crack"]:
+        for (y0, z0) in ((11.8, 0.4), (12.9, 0.8), (14.6, 0.3), (15.4, 0.9)):
+            box("RelicCrack", (-12.03, y0, z0), (-11.98, y0 + 0.6, z0 + 0.08), "crack")
+    # the tell: enemy-orange light pillars on the horizon on the raid's side (5-8 s before the swoop)
+    if C["tell"]:
+        for (x, y) in ((30, -6), (33, 1), (31, 7), (36, -2), (34, 11)):
+            cyl("Tell", (x, y, 0), (x, y, 14), 0.35, "tell", 8, r2=0.06)
     # the raid
     for (x, y, f) in ((12.8, 1.6, 180), (14, -2.5, 160), (15.5, 3.5, 200), (13.5, 6, 190), (16.5, -0.5, 175)):
         gleaner(x, y, f)
     gleaner(18.0, 2.2, 0, sack="ore_copper"); gleaner(17.0, 7.5, 20, sack="ore_iron")   # running home with ore
-    gleaner(11.0, -5.0, 150, lantern="breach_lantern", stripe=bool(C["ring"]))
-    gleaner(12.5, -6.5, 160, lantern="breach_lantern", stripe=bool(C["ring"]))
-    brute(10.6, -1.0, 180)
-    # pickups
-    pile(5.0, -3.5, "ore_copper", 6, "carry_ring", 0.5)        # your spilled carry
-    pile(-1.0, -3.2, "ore_iron", 5, None, 0.45)                 # surge spill by the drills
-    sphere("Charge", (2.5, -5.0, 0.6), 0.28, "charge")
-    pile(15.5, -5.5, "hoard", 6, None, 0.5)                     # a hoard dropped by a killed gleaner
+    gleaner(11.0, -5.0, 150); gleaner(12.5, -6.5, 160)
+    brute(10.6, -1.0, 180)   # the Knocker
+    # pickups: ore only, the same piles as the factory's own spills
+    pile(-1.0, -3.2, "ore_iron", 5, None, 0.45)                 # surge spill by the drills (a lure)
+    pile(13.8, -3.6, "ore_copper", 6, None, 0.5)                # kill drop from a dead Siphon
+    pile(5.0, -3.5, "ore_iron", 4, None, 0.4)                   # raid bounty landing
 
 def finish(sky_key):
     setup_glows()
@@ -243,20 +255,24 @@ def third():
 # ---------- line-ups ----------
 def lineup_actors(sky_key):
     V.reset(); box("Ground", (-40, -40, -0.1), (40, 40, 0), "ground")
-    xs = (-7.0, -4.4, -1.8, 0.8, 3.6, 6.8)
+    xs = (-6.6, -3.6, -0.8, 2.6, 6.4)
     player(xs[0], 0, face=-90)
     gleaner(xs[1], 0, face=-90)
     gleaner(xs[2], 0, face=0, sack="ore_copper")
-    gleaner(xs[3], 0, face=-90, lantern="breach_lantern", stripe=bool(C["ring"]))
-    brute(xs[4], 0, face=-90)
-    gleaner(xs[5], 0.3, face=-90, lantern="caller_lantern", caller=True)
+    brute(xs[3], 0, face=-90)
+    gleaner(xs[4], 0.3, face=-90, lantern="caller_lantern", caller=True)
     return xs
 
 def lineup_states():
     V.reset(); box("Ground", (-40, -40, -0.1), (40, 40, 0), "ground")
     xs = (-6.0, -3.0, 0.0, 3.0, 6.0)
-    for x, s in zip(xs, ("ok", "damaged", "critical", "wreck", "repair")):
+    for x, s in zip(xs[:4], ("ok", "damaged", "wreck", "repair")):
         drill(x, 0, s)
+    # the engine wall shows integrity as cracks
+    box("EngineWall", (xs[4] - 1.0, -0.6, 0), (xs[4] + 1.0, 0.6, 1.4), "relic")
+    if C["crack"]:
+        for (a, z0) in ((-0.8, 0.3), (-0.1, 0.8), (0.3, 0.2), (0.5, 1.05)):
+            box("WallCrack", (xs[4] + a, -0.63, z0), (xs[4] + a + 0.45, -0.6, z0 + 0.07), "crack")
     return xs
 
 def floor_labels(xs, names, y=-1.7):
@@ -290,20 +306,19 @@ def jobs_sheet(path):
     T("Grey-box colour plan (DRAFT): one colour, one job", -4.8, 4.5, 0.27)
     T("Built on the palette card's 'lift all'. Glows (*) are the only bright things.", -4.8, 4.15, 0.13, "sand")
     rows = [
-        ("YOU AND YOURS", [("#F2B226", "signal yellow *", "the Driver, your ring, bands on your things, your dropped carry")]),
+        ("YOU AND YOURS", [("#F2B226", "signal yellow *", "the Driver, your ring, bands on your buildings and walls")]),
         ("ENEMIES", [("#6A2E28", "rust red hide", "every enemy body; warm-red family = hostile"),
-                     ("#FF7040", "orange lantern *", "Siphon (thief): small, many, goes for ore"),
-                     ("#D97333", "ore on its back", "a Siphon running home with your ore, in the ore's colour"),
-                     ("#FF3B2E", "danger red *", "Breach Siphon stripe, Brute eyes: comes for you"),
-                     ("#FFF1C0", "white lantern * (later)", "Lantern-bearer: tallest light, kill it first"),
-                     ("#C9B99A", "pale plates (later)", "armour, when it comes: shoot the red, not the pale")]),
+                     ("#FF7040", "orange light *", "Siphon lanterns, and the tell: light pillars on the raid side"),
+                     ("#D97333", "ore on its back", "a fleeing Siphon with your ore, in the ore's colour"),
+                     ("#FF3B2E", "danger red *", "Knocker only: eye bar + ground ring. Spot it first"),
+                     ("#FFF1C0", "white lantern * (later)", "Blowlamp, when it comes: tallest light")]),
         ("BUILDINGS", [("#6B6E78", "steel body", "machines, drills; shape tells the kind, not colour"),
                        ("#55575C", "belt", "neutral, so the items on it carry the colour")]),
-        ("STATE", [("#5ED16A", "green *", "working lamp, repair ring, being repaired"),
-                   ("#FF5A2E", "hot cracks *", "critical damage (below 1/3), plus smoke"),
+        ("STATE", [("#5ED16A", "green *", "working lamp; being mended: glow + sparks"),
+                   ("#FF5A2E", "hot cracks *", "damaged (under half), and engine wall integrity"),
                    ("#5E4E44", "slag", "wrecked: squashed + slag, never black"),
-                   ("#73B3FF", "field blue *", "the engine's power field and its turrets' reach")]),
-        ("PICKUPS", [("#B47CFF", "violet *", "rare: charges, lenses"), ("#FFD94D", "gold", "kill drops and the raid bounty")]),
+                   ("#73B3FF", "field blue *", "the engine's power field")]),
+        ("PICKUPS", [("#D97333", "ore piles", "kill drops + bounty: same as the factory's own spills")]),
     ]
     cols = {0: (-4.8, rows[:2]), 1: (0.2, rows[2:])}
     for ci, (x0, part) in cols.items():
@@ -330,11 +345,11 @@ def main():
         render(third(), [(lab[0].replace("Factory view", "") + "  (third person)", "bone")], P("third_" + tag))
         V.save_blend(os.path.join(OUT, "PH_ColourPlan_raid_%s_s0_%s.blend" % (tag, VER)))
         xs = lineup_actors(sky)
-        floor_labels(xs, ("Driver (you)", "Siphon", "Siphon + ore", "Breach Siphon", "Brute", "Lantern-bearer (later)"))
+        floor_labels(xs, ("Driver (you)", "Siphon", "Siphon + ore", "Knocker", "Blowlamp (later)"))
         finish(sky)
         render(R.cam("C_line", (0, -16.5, 2.6), look=(0, 0, 1.2), lens=26), [(("NOW" if tag == "now" else "DRAFT") + ": who is who", "bone")], P("actors_" + tag))
         xs = lineup_states()
-        floor_labels(xs, ("Healthy", "Damaged", "Critical", "Wrecked", "Repairing"))
+        floor_labels(xs, ("Whole", "Damaged", "Wrecked", "Being mended", "Engine wall"))
         finish(sky)
         render(R.cam("C_line", (0, -14.5, 4.0), look=(0, 0, 0.9), lens=28), [(("NOW" if tag == "now" else "DRAFT") + ": building states", "bone")], P("states_" + tag))
     V.stack([P("raid_now"), P("raid_draft")], P("raid_compare"))

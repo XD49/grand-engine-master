@@ -5,13 +5,16 @@
       "id": "art-colours",
       "title": "Grey-box colours for the loop (draft)",
       "question": "Use this colour plan for the Milestone 1 grey boxes?",
-      "summary": "One colour, one job: you can tell in a glance what is yours, what is hostile, what is hurt and what to pick up. It builds on the palette card's 'lift all' option.",
+      "summary": "One colour, one job: you can tell in a glance what is yours, what is hostile, what is hurt and what to pick up. It builds on the palette card's 'lift all' option and on Systems' list of what must stand out in a raid.",
       "details": [
-        "Yellow = you and yours: the Driver, your ring in a fight, thin bands on your buildings and walls, and the ring round ore you dropped.",
-        "Rust red = enemies. Each type is marked by its light: orange (Siphon), red with a back stripe (Breach Siphon), a red eye bar (Brute). A Siphon running home carries your ore on its back in the ore's colour, so you can see what it stole.",
-        "Buildings are plain steel; their shape tells the kind. Their state shows in colour: soot = damaged, hot cracks and smoke = critical, squashed slag = wrecked (never black), a green ring or green bands = repair.",
-        "Only glows are bright: lanterns, eyes, lamps, the power field and pickups. In the grey squint test the Driver, the enemies and the pickups still stand out.",
-        "Made for the Milestone 1 loop (Systems' loop page: Siphons, Brutes, breaches, kill drops, mending). Lantern-bearers and armour plates come later; their colours are reserved (shown as 'later'). New enemy types get a light from the red family or a new shape, never yellow, green or blue.",
+        "What must pop, from Systems: 1) which side the raid comes from, 2) the Knocker, 3) a Siphon carrying your ore.",
+        "1) The tell: orange light pillars rise on the horizon on the raid's side for 5-8 s before the swoop. Orange is the enemy-light colour, so the pillars say 'they are coming from there'.",
+        "2) The Knocker is the only thing in danger red: a wide red eye bar and a red ring on the ground, so you spot it first and save the Power Stroke for it.",
+        "3) A Siphon's sack shows the stolen ore's own colour (today a white cube): a coloured sack on a fleeing Siphon is ore you are about to lose.",
+        "Yellow = you and yours: the Driver, your ring in a fight, thin bands on your buildings and walls. Rust red bodies = enemies.",
+        "Buildings are plain steel; their shape tells the kind. Three looks: whole, damaged under half (soot, hot cracks, a thin smoke), wrecked (squashed slag, never black). Being mended: green glow bands and sparks while the Driver is close. The engine wall shows integrity with the same hot cracks.",
+        "Pickups are ore only: kill drops and the raid bounty land as ore piles that look the same as the factory's own spills.",
+        "Only glows are bright. In the grey squint test the Driver, the Knocker, the enemies and the lights still stand out. The Blowlamp comes later; its white light is reserved.",
         "The pictures compare the exact colours from today's code ('now') with the plan ('draft'), in the same scene and the same light."
       ],
       "table": {
@@ -27,19 +30,24 @@
             "#7A6C5A dust checker"
           ],
           [
+            "Raid side (the tell)",
+            "nothing",
+            "orange light pillars on the horizon"
+          ],
+          [
+            "Knocker",
+            "#3D2121, red eye bar",
+            "#7A3A2E, wide red eye bar + red ground ring"
+          ],
+          [
             "Siphon body",
             "#211C26 near-black",
-            "#6A2E28 rust red, light by type"
+            "#6A2E28 rust red, orange lantern"
           ],
           [
             "Stolen ore on a Siphon",
             "a white cube",
             "the ore's own colour"
-          ],
-          [
-            "Brute",
-            "#3D2121",
-            "#7A3A2E, red eye bar"
           ],
           [
             "Belts",
@@ -49,12 +57,17 @@
           [
             "Damage",
             "whole, or wrecked #171414",
-            "damaged, critical, wrecked, repairing"
+            "whole, damaged, wrecked, being mended"
+          ],
+          [
+            "Pickups",
+            "ore piles",
+            "ore piles (unchanged)"
           ],
           [
             "Your things",
             "yellow Driver only",
-            "yellow Driver, ring, bands, your dropped ore"
+            "yellow Driver, ring, bands"
           ]
         ]
       },
@@ -65,20 +78,21 @@
           "label": "Yes, use this plan",
           "detail": "The Coder changes the colours in code when the loop build needs them; no models change.",
           "examples": [
-            "A Siphon with an orange block on its back is running home with your copper: shoot it first",
-            "A wall with glowing cracks and smoke is about to fall; a green ring marks the wreck you can mend by walking past"
+            "Orange pillars rise behind the east wall: the raid is coming from there",
+            "A red ring on the ground: that is the Knocker, save the Power Stroke for it",
+            "A Siphon with an orange sack is running home with your copper: shoot it first"
           ],
           "images": [
             {
-              "file": "ArtSource/Board/Colours/colours_third_draft_v01.png",
-              "caption": "Third person in a raid"
+              "file": "ArtSource/Board/Colours/colours_third_draft_v02.png",
+              "caption": "Third person in a raid, with the tell pillars"
             },
             {
-              "file": "ArtSource/Board/Colours/colours_actors_compare_v01.png",
+              "file": "ArtSource/Board/Colours/colours_actors_compare_v02.png",
               "caption": "Who is who: now and draft"
             },
             {
-              "file": "ArtSource/Board/Colours/colours_states_compare_v01.png",
+              "file": "ArtSource/Board/Colours/colours_states_compare_v02.png",
               "caption": "Building states: now and draft"
             }
           ]
@@ -86,9 +100,9 @@
         {
           "id": "shapes",
           "label": "Yes, but enemies differ by shape only",
-          "detail": "All enemy lights one colour; types are told apart by size and silhouette. Fewer colours to learn, slower to read in a crowd.",
+          "detail": "All enemy lights one colour, no ground ring; the Knocker is told apart by size and silhouette. Fewer colours to learn, slower to spot in a crowd.",
           "examples": [
-            "Every Siphon has the same orange light; a Breach Siphon is told apart only by how it moves"
+            "The Knocker keeps the same orange light as a Siphon and is told apart only by its size"
           ]
         },
         {
@@ -98,7 +112,7 @@
           "examples": [],
           "images": [
             {
-              "file": "ArtSource/Board/Colours/colours_raid_now_v01.png",
+              "file": "ArtSource/Board/Colours/colours_raid_now_v02.png",
               "caption": "Today's colours in a raid"
             }
           ]
@@ -107,16 +121,16 @@
       "report": "reports/Art - Grey-box colour plan v0.md",
       "images": [
         {
-          "file": "ArtSource/Board/Colours/colours_raid_compare_v01.png",
+          "file": "ArtSource/Board/Colours/colours_raid_compare_v02.png",
           "caption": "Same raid, now (top) and draft (bottom), from the factory view"
         },
         {
-          "file": "ArtSource/Board/Colours/colours_jobs_v01.png",
+          "file": "ArtSource/Board/Colours/colours_jobs_v02.png",
           "caption": "One colour, one job: the draft list"
         },
         {
-          "file": "ArtSource/Board/Colours/colours_raid_draft_grey_v01.png",
-          "caption": "Squint test: the draft in grey; you, the enemies and the pickups still stand out"
+          "file": "ArtSource/Board/Colours/colours_raid_draft_grey_v02.png",
+          "caption": "Squint test: the draft in grey; you, the Knocker and the enemies still stand out"
         }
       ]
     },
