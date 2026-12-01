@@ -15,6 +15,8 @@ namespace GrandEngine
 
         public static void Build()
         {
+            Knobs.Reload(); // the layout knobs are read below, before Pacing.Begin
+            EngineCore.R = Mathf.FloorToInt(15 * Layout.Scale + 0.5f); // layout test bed: 23 at 1.5x
             GameState.Reset();
             Omens.Clear();
             Layers.Setup();
@@ -29,13 +31,14 @@ namespace GrandEngine
             ground.name = "Ground";
             ground.transform.SetParent(world, false);
             ground.transform.position = new Vector3(0.5f, 0, 0.5f);
-            ground.transform.localScale = new Vector3(12f, 1f, 12f); // 120 x 120 m
+            float mh = Layout.MapHalf; // layout test bed: map_half_m (60 on today's map)
+            ground.transform.localScale = new Vector3(mh / 5f, 1f, mh / 5f);
             var tex = new Texture2D(2, 2) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
             tex.SetPixels(new[] { new Color(0.2f, 0.21f, 0.22f), new Color(0.23f, 0.24f, 0.25f), new Color(0.23f, 0.24f, 0.25f), new Color(0.2f, 0.21f, 0.22f) });
             tex.Apply();
             var gm = new Material(Prim.Lit) { mainTexture = tex };
             gm.SetTexture("_BaseMap", tex);
-            gm.SetTextureScale("_BaseMap", new Vector2(60f, 60f));
+            gm.SetTextureScale("_BaseMap", new Vector2(mh, mh));
             gm.SetFloat("_Smoothness", 0.1f);
             ground.GetComponent<Renderer>().sharedMaterial = gm;
 
@@ -58,6 +61,8 @@ namespace GrandEngine
             // Starter veins (2x2, small drill) a few steps from the engine wall; big veins (3x3) at the back of the field;
             // a last row further out that the field only reaches at later stages. Veins never run dry.
             int wall = -EngineCore.R - 1;
+            if (Layout.OreOn) Layout.PlaceVeins(world, PlaceAt);
+            else {
             (int x, int z, OreType t, float rate)[] starter = {
                 (-3, wall - 5, OreType.Coal, 0.6f), (-12, wall - 6, OreType.Iron, 0.6f), (8, wall - 5, OreType.Copper, 0.5f),
                 (15, wall - 11, OreType.Iron, 0.6f), (-18, wall - 12, OreType.Copper, 0.5f), (3, wall - 12, OreType.Coal, 0.6f), (-7, wall - 15, OreType.Aurite, 0.3f),
@@ -81,12 +86,13 @@ namespace GrandEngine
                     PlaceAt(t.x, t.y, k == 3 ? 3 : 2, sideOre[c][k], k == 3 ? 1.1f : 0.6f, world, 1);
                 }
             }
+            }
 
             // Ancient craters at the map's edge: the old civilisation's stakes, written on the land
             for (int i = 0; i < 3; i++)
             {
                 float a = Random.Range(0, Mathf.PI * 2);
-                var c = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Random.Range(50f, 56f);
+                var c = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Random.Range(mh * 0.83f, mh * 0.93f);
                 var crater = Prim.Shape(PrimitiveType.Cylinder, "AncientCrater", world, new Vector3(16f, 0.01f, 16f), c, new Color(0.11f, 0.1f, 0.1f));
                 crater.transform.position = c + Vector3.up * 0.01f;
             }
@@ -94,13 +100,14 @@ namespace GrandEngine
             // Rocks for scale, out at the edge (not on the build grid)
             for (int i = 0; i < 40; i++)
             {
-                var p = Random.insideUnitCircle.normalized * Random.Range(48f, 58f);
+                var p = Random.insideUnitCircle.normalized * Random.Range(mh * 0.8f, mh * 0.97f);
                 var r = Prim.Box("Rock", world, new Vector3(Random.Range(0.5f, 1.6f), Random.Range(0.4f, 1.2f), Random.Range(0.5f, 1.6f)), new Vector3(p.x, 0, p.y), new Color(0.3f, 0.29f, 0.28f));
                 r.transform.rotation = Quaternion.Euler(0, Random.Range(0, 360f), 0);
             }
 
             Engineer.MakePod();
-            var eng = Engineer.Make(new Vector3(0, 0, -19f));
+            var eng = Engineer.Make(Engineer.PodPos + new Vector3(0, 0, 1f));
+            if (Layout.OreOn) GameState.Stock[(int)BKind.Belt] += Mathf.RoundToInt(Layout.P("start_belts")); // the starting belt pile
             Tech.Reset(); Quick.Reset(); Craft.Queue.Clear(); Craft.T = 0;
             Telemetry.Begin();
             Pacing.Begin(); // tiers and the pace clock (Resources/Data/tiers.csv)

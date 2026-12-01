@@ -10,7 +10,7 @@ namespace GrandEngine
     public static class Zone
     {
         public static int Ring(Vector2Int t) => Mathf.Max(Mathf.Abs(t.x), Mathf.Abs(t.y));
-        const int T = EngineCore.R + 1; // the ring of tiles touching the engine
+        static int T => EngineCore.R + 1; // the ring of tiles touching the engine
         public static bool NearEngine(Vector2Int t) => Ring(t) >= T && Ring(t) <= T + 1;
         // Arm slots: touching an engine side, not a corner.
         public static bool ArmSlot(Vector2Int t) => Ring(t) == T && !(Mathf.Abs(t.x) == T && Mathf.Abs(t.y) == T);

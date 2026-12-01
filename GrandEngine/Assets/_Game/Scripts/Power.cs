@@ -9,7 +9,7 @@ namespace GrandEngine
     // It reaches Reach metres out from the wall and runs a little past the engine's corners. Each stage reaches further.
     public static class Power
     {
-        public const float BaseReach = 24f, ReachPerStage = 8f, Overhang = 6f, SurgeTime = 40f, BlackoutTime = 25f, BurnReach = 0.06f;
+        public const float BaseReachOld = 24f, ReachPerStage = 8f, Overhang = 6f, SurgeTime = 40f, BlackoutTime = 25f, BurnReach = 0.06f;
         public static float Surge, SurgeMult = 1f, Blackout;
         static readonly LineRenderer[] rings = new LineRenderer[4];
         static float shownR = -1f; static int shownMode = -1, shownSides = -1;
@@ -28,6 +28,7 @@ namespace GrandEngine
             }
         }
         // how far out from the engine wall the field reaches (shown as "field N m")
+        public static float BaseReach => Layout.FieldBase; // layout test bed: field_base_m (24 on today's map)
         public static float Radius => (BaseReach + ReachPerStage * Stage) * (1f + BurnReach * Mathf.Max(0, Level - 1f));
         public static float HalfWidth => EngineCore.Half + Overhang;
 

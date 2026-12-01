@@ -16,7 +16,9 @@ namespace GrandEngine
         public static float DashCd => Knobs.Get("dash_cd_s", 1f);
         public static float RegenDelay => Knobs.Get("regen_delay", 7f);
         public static float RegenRate => Knobs.Get("regen_rate", 4f);
-        public const float BuildingHp = 10f, WallH = 4f; // wall v3: 4 m, you can't see or shoot over it
+        public const float WallH = 4f;
+        public static float BuildingHp => Knobs.Get("building_hp", 25f); // raid addendum B (was 10)
+        public static float ChestHp => Knobs.Get("chest_hp", 15f); // wall v3: 4 m, you can't see or shoot over it
         public static float WallHp => Knobs.Get("wall_hp", 60f); // wall v3: Factorio's stone-wall rate (was const 30)
         public const float BiteCrack = 0.5f;           // engine integrity (%) per Gleaner bite
         public const float StrikeBase = 12f, StrikePer = 6f, StrikeCap = 45f;
@@ -92,11 +94,11 @@ namespace GrandEngine
         public static void Make()
         {
             On = false; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1;
-            TellUntil = -1f; raidLive = false; hole = null; alarmed = false; Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
+            TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
-            pending.Clear(); Gleaner.All.Clear(); PounceHolder = null; pounceFreeAt = 0f; RaidHunters = HunterKills = 0;
+            pending.Clear(); Gleaner.All.Clear(); Ruin.ClearAll(); PounceHolder = null; pounceFreeAt = 0f; RaidHunters = HunterKills = 0;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();
@@ -155,7 +157,14 @@ namespace GrandEngine
             else if (GameState.Integrity > 40f) lowWarned = false;
         }
 
-        // ---------------- raids (Build A item 2: Director decides when and how big; this runs the tell and the waves) ----------------
+        // ---------------- raids (Build A item 2: Director decides when and how big; this runs the tell and the groups) ----------------
+        // Raid addendum A: no waves the player can see. The points are spent as a stream of groups of 1-6, each after a
+        // random gap (group_gap_min_s..group_gap_max_s); the sizes ramp up then die out over 60-150 s. 1-2 directions;
+        // one group in 4 comes in 30-60 deg off the main line. The tell is the world only (rumble, shriek, dust, birds):
+        // no text, no countdown. Code and telemetry still say "raid" and "wave".
+        static readonly List<float> gaps = new List<float>();
+        public static int FirstSiphons => Knobs.GetI("first_raid_siphons", 10);
+        public static int FirstHunters => Knobs.GetI("first_raid_hunters", 3);
         public static void StartRaid(int points, int knockers)
         {
             Raids++;
@@ -164,43 +173,100 @@ namespace GrandEngine
             if (fromNest) points = Mathf.RoundToInt(points * Knobs.Get("nest_raid_mult", 1.2f));
             RaidSide = fromNest ? nest.side : PickSide();
             RaidBrutes = knockers;
+            bool first = Raids == 1 && knockers == 0;
             int hp = Mathf.Max(1, Knobs.GetI("hunter_points", 2));
             RaidHunters = Mathf.Max(0, Mathf.RoundToInt(points * Knobs.Get("hunter_share", 0.25f) / hp)); // #36: a share of the points buys hunters
             RaidSize = Mathf.Max(1, points - knockers * Knobs.GetI("knocker_points", 6) - RaidHunters * hp);
-            string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} hunters" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "");
-            // item 1: the tell. Lights and rumble for 5-8 s, then they come over the edge.
+            if (first) { RaidSize = FirstSiphons; RaidHunters = FirstHunters; } // the lesson raid: a fixed budget
+            string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} Glowplugs" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "");
+            // the tell: rumble for 5-8 s, then the first group comes over the edge
             tellHeavy = RaidBrutes > 0;
             float tell = tellHeavy ? TellHeavy : Random.Range(TellLo, TellHi);
             TellUntil = T + tell;
-            // the waves: Siphons split evenly, Knockers in the second wave
-            waves.Clear(); wavesSent = 0; waveHeldNow = false; waveAt = TellUntil;
-            int wc = Mathf.Max(1, Knobs.GetI("wave_count", 3)), be = BiterEvery, k = 0;
-            for (int w = 0; w < wc; w++)
+            waves.Clear(); gaps.Clear(); wavesSent = 0; waveHeldNow = false; waveAt = TellUntil;
+            // group sizes: Siphons in random groups of 1..group_max, arranged to ramp up and die out
+            int gmax = Mathf.Max(1, Knobs.GetI("group_max", 6));
+            var sizes = new List<int>();
+            if (first)
+            {
+                int ng = Mathf.Max(1, Knobs.GetI("first_raid_groups", 6)), left = RaidSize;
+                for (int g = 0; g < ng; g++) { int rest = ng - g; int s = rest == 1 ? left : Mathf.Clamp(Random.Range(1, 4), 1, Mathf.Max(1, left - (rest - 1))); sizes.Add(Mathf.Max(0, s)); left -= s; }
+            }
+            else
+            {
+                for (int left = RaidSize; left > 0;) { int s = Random.Range(1, Mathf.Min(gmax, left) + 1); sizes.Add(s); left -= s; }
+                sizes.Sort(); var up = new List<int>(); var down = new List<int>();
+                for (int i = 0; i < sizes.Count; i++) (i % 2 == 0 ? up : down).Add(sizes[i]);
+                down.Reverse(); up.AddRange(down); sizes = up; // small, bigger, biggest, smaller, small
+            }
+            int ngr = sizes.Count;
+            // directions: the main side, sometimes a second open side; some groups come in off the line
+            int side2 = Random.value < Knobs.Get("raid_second_side_share", 0.3f) ? PickSideExcept(RaidSide) : -1;
+            float offShare = Knobs.Get("group_offline_share", 0.25f);
+            int be = BiterEvery, k = 0;
+            for (int g = 0; g < ngr; g++)
             {
                 var list = new List<Pending>();
-                int n = RaidSize / wc + (w < RaidSize % wc ? 1 : 0);
-                for (int i = 0; i < n; i++, k++) list.Add(new Pending { side = RaidSide, biter = be > 0 && k % be == be - 1, raider = true, hasPos = fromNest, pos = fromNest ? nest.transform.position : Vector3.zero });
-                // #36: hunters come as a pack of 2-3 that flank (30-60 deg apart): most in the second wave, the rest in the last
-                int hw = wc == 1 ? RaidHunters : w == Mathf.Min(1, wc - 1) ? Mathf.CeilToInt(RaidHunters * 2f / 3f) : w == wc - 1 ? RaidHunters - Mathf.CeilToInt(RaidHunters * 2f / 3f) : 0;
-                for (int i = 0; i < hw; i++)
-                {
-                    int inPack = i % 3, packN = Mathf.Min(3, hw - (i - inPack));
-                    float gap = Random.Range(30f, 60f), spread = (inPack - (packN - 1) * 0.5f) * gap;
-                    list.Add(new Pending { side = RaidSide, hunter = true, raider = true, spread = spread, shriek = inPack == 0 });
-                }
-                if (w == Mathf.Min(1, wc - 1)) for (int i = 0; i < RaidBrutes; i++) list.Add(new Pending { side = RaidSide, brute = true, raider = true, hasPos = fromNest, pos = fromNest ? nest.transform.position : Vector3.zero });
+                int side = side2 >= 0 && g % 3 == 2 ? side2 : RaidSide;
+                float off = Random.value < offShare ? Random.Range(30f, 60f) * (Random.value < 0.5f ? -1f : 1f) : 0f;
+                for (int i = 0; i < sizes[g]; i++, k++) list.Add(new Pending { side = side, biter = be > 0 && k % be == be - 1, raider = true, spread = off, hasPos = fromNest, pos = fromNest ? nest.transform.position : Vector3.zero });
                 waves.Add(list);
             }
+            // hunters: packs of 2-3 that flank (30-60 deg apart), never in the first group.
+            // The lesson raid: Siphons only in the first 2 groups; the hunters together in the 3rd or 4th; the last one in one of the last 2.
+            if (RaidHunters > 0)
+            {
+                var packs = new List<int>();
+                if (first) { if (RaidHunters > 1) packs.Add(RaidHunters - 1); packs.Add(1); }
+                else for (int left = RaidHunters; left > 0;) { int n = left <= 3 ? left : left == 4 ? 2 : Random.Range(2, 4); packs.Add(n); left -= n; }
+                for (int pk = 0; pk < packs.Count; pk++)
+                {
+                    int g = ngr <= 1 ? 0
+                        : first ? (pk == 0 && packs.Count > 1 ? Mathf.Min(ngr - 1, Random.Range(2, 4)) : Mathf.Max(0, ngr - 1 - Random.Range(0, 2)))
+                        : Random.Range(1, ngr);
+                    int side = waves[g].Count > 0 ? waves[g][0].side : RaidSide;
+                    float baseOff = waves[g].Count > 0 ? waves[g][0].spread : 0f, gap = Random.Range(30f, 60f);
+                    for (int i = 0; i < packs[pk]; i++)
+                        waves[g].Add(new Pending { side = side, hunter = true, raider = true, spread = baseOff + (i - (packs[pk] - 1) * 0.5f) * gap, shriek = i == 0 });
+                }
+            }
+            // Knockers: with the biggest group
+            if (RaidBrutes > 0)
+            {
+                int big = 0; for (int g = 1; g < ngr; g++) if (waves[g].Count > waves[big].Count) big = g;
+                for (int i = 0; i < RaidBrutes; i++) waves[big].Add(new Pending { side = waves[big].Count > 0 ? waves[big][0].side : RaidSide, brute = true, raider = true, hasPos = fromNest, pos = fromNest ? nest.transform.position : Vector3.zero });
+            }
+            waves.RemoveAll(w => w.Count == 0);
+            // the gaps: random, then fitted so the whole attack lasts about raid_span_min_s..raid_span_max_s
+            float gmin = Knobs.Get("group_gap_min_s", 4f), gmx = Knobs.Get("group_gap_max_s", 25f), sum = 0f;
+            for (int g = 0; g < waves.Count; g++) { float v = g == 0 ? 0f : Random.Range(gmin, gmx); gaps.Add(v); sum += v; }
+            float smin = Knobs.Get("raid_span_min_s", 60f), smax = Knobs.Get("raid_span_max_s", 150f);
+            if (waves.Count > 2 && sum > 0f && (sum < smin || sum > smax))
+            {
+                float f = Mathf.Clamp(sum, smin, smax) / sum;
+                for (int g = 1; g < gaps.Count; g++) gaps[g] = Mathf.Max(3f, gaps[g] * f);
+            }
+            // the world tell: a distant rumble and a shriek from that side, dust and birds rising there. No text.
             string from = fromNest ? $"the nest at the {SideName(RaidSide)}" : $"the {SideName(RaidSide)}";
-            Flash(tellHeavy ? $"THE GROUND SHAKES HARD   something heavy is coming from {from}" : $"THE GROUND SHAKES   something is coming from {from}", Red);
-            Sfx.Alarm(); IsoCamera.Kick(tellHeavy ? 0.4f : 0.2f);
+            if (!firstHintShown) { firstHintShown = true; Flash("They come when the engine is loud.", new Color(0.85f, 0.85f, 0.85f)); }
+            Sfx.Squeal(true); IsoCamera.Kick(tellHeavy ? 0.4f : 0.2f);
+            RaidFx.Dust(Out(RaidSide) * EdgeFar, 6); RaidFx.Birds(Out(RaidSide) * (EdgeFar - 10f));
+            if (side2 >= 0) RaidFx.Dust(Out(side2) * EdgeFar, 3);
             if (!sun) { var go = GameObject.Find("Sun"); if (go) { sun = go.GetComponent<Light>(); if (sun) { sunC = sun.color; sunI = sun.intensity; } } }
-            Note($"RAID: {what} from {from} ({points} points, haul {Director.Haul:0}, tell {tell:0.0}s, {wc} waves)");
-            Telemetry.Log("raid", "side", SideName(RaidSide), "gleaners", RaidSize, "hunters", RaidHunters, "brutes", RaidBrutes, "points", points, "haul", Director.Haul, "tell", tell, "nest", fromNest);
+            Note($"RAID: {what} from {from}{(side2 >= 0 ? $" + the {SideName(side2)}" : "")} ({points} points, haul {Director.Haul:0}, tell {tell:0.0}s, {waves.Count} groups over {SumGaps():0}s)");
+            Telemetry.Log("raid", "side", SideName(RaidSide), "side2", side2 >= 0 ? SideName(side2) : "", "gleaners", RaidSize, "hunters", RaidHunters, "brutes", RaidBrutes, "points", points, "haul", Director.Haul, "tell", tell, "nest", fromNest, "groups", waves.Count, "span", SumGaps());
             StartTally(RaidSize + RaidBrutes + RaidHunters);
         }
+        static bool firstHintShown;
+        static float SumGaps() { float s = 0f; foreach (var g in gaps) s += g; return s; }
+        public static float EdgeFar => Layout.OreOn ? Mathf.Min(EngineCore.Half + Layout.P("ore_ring2_max_m") + 6f, Layout.MapHalf - 4f) : Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f); // raiders come from just past ring 2
+        static int PickSideExcept(int not)
+        {
+            var l = new List<int>(); for (int s = 0; s < 4; s++) if (Open[s] && s != not) l.Add(s);
+            return l.Count == 0 ? -1 : l[Random.Range(0, l.Count)];
+        }
 
-        // Waves every wave_gap_s. While Strain is high the next wave waits; if it stays very high the last wave shrinks.
+        // Groups after their random gaps. While Strain is high the next group waits; if it stays very high the last group shrinks.
         void WaveTick()
         {
             if (waves.Count == 0 || Telling || T < waveAt) return;
@@ -210,20 +276,21 @@ namespace GrandEngine
                 return;
             }
             waveHeldNow = false;
-            var w = waves[0]; waves.RemoveAt(0);
+            var w = waves[0]; waves.RemoveAt(0); if (gaps.Count > 0) gaps.RemoveAt(0);
             if (waves.Count == 0 && wavesSent > 0 && Director.Shrink)
             {
                 int cut = Mathf.RoundToInt(w.Count * Knobs.Get("wave_shrink", 0.3f)), done = 0;
-                for (int i = w.Count - 1; i >= 0 && done < cut; i--) if (!w[i].brute) { w.RemoveAt(i); done++; }
+                for (int i = w.Count - 1; i >= 0 && done < cut; i--) if (!w[i].brute && !w[i].hunter) { w.RemoveAt(i); done++; }
                 rSize -= done;
                 Note($"LAST WAVE SHRUNK by {done} (strain {Director.Strain:0})"); Telemetry.Log("wave_shrunk", "cut", done);
             }
-            var chew = w.Count > 0 ? WaveBreachTile(w[0]) : null; // wall v3 gather: the whole wave chews one tile
+            var chew = w.Count > 0 ? WaveBreachTile(w[0]) : null; // wall v3 gather: the whole group chews one tile
             if (chew) Telemetry.Log("wave_breach_tile", "x", chew.origin.x, "y", chew.origin.y);
             for (int i = 0; i < w.Count; i++) { var p = w[i]; p.at = T + i * 0.4f + (p.brute ? 1f : 0f); p.chew = chew; pending.Add(p); }
+            if (w.Count > 0 && !w[0].hasPos) RaidFx.Dust(Quaternion.Euler(0, w[0].spread, 0) * Out(w[0].side) * EdgeFar, 2); // dust where they come over the edge
+            Telemetry.Log("raid_group", "n", w.Count, "side", w.Count > 0 ? SideName(w[0].side) : "", "off", w.Count > 0 ? w[0].spread : 0f);
             wavesSent++;
-            waveAt = T + Knobs.Get("wave_gap_s", 20f);
-            if (wavesSent > 1) Flash($"RAID WAVE {wavesSent}/{wavesSent + waves.Count}   {w.Count} more", Red);
+            waveAt = T + (gaps.Count > 0 ? gaps[0] : 0f);
         }
 
         // Strays (the director's light constant pressure): a few quiet Siphons with no tell, after a long calm.
@@ -246,9 +313,7 @@ namespace GrandEngine
             if (left > 0) return;
             TellUntil = -1f;
             if (sun) { sun.color = sunC; sun.intensity = sunI; }
-            string what = $"{RaidSize} Siphons" + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "");
-            Flash($"RAID!   {what} at the {SideName(RaidSide)} side", Red);
-            Sfx.Alarm(); IsoCamera.Kick(0.3f);
+            IsoCamera.Kick(0.3f); // raid addendum A: no banner; they just come over the edge
 #if UNITY_EDITOR
             if (!BotPlayer.I) swoopPending = true;
 #else
@@ -259,7 +324,8 @@ namespace GrandEngine
         // ---------------- the raid report, the held bounty, wreck markers (Build A item 3) ----------------
         // Wall v3: the break-in. The first wall tile wrecked in a raid rings the alarm and marks the hole;
         // raiders that meet a wall crowd to the open hole instead of chewing a new one. Mending it closes it.
-        static Building hole; static bool alarmed;
+        static Vector2Int holeT; static bool holeSet, alarmed;
+        public static bool IsHoleTile(Vector2Int t) => holeSet && holeT == t;
 
         // Wall v3 gather (Systems, 596dbce): a wave picks one breach tile, the first standing wall tile on the line
         // from its spawn centre to the engine. Up to wall_chew_max raiders chew a tile at once; the rest take the tile
@@ -303,57 +369,56 @@ namespace GrandEngine
             }
             return best;
         }
-        public static Building Hole => hole && hole.wrecked ? hole : null;
+        // the hole is a tile: open while no standing wall is on it (wrecked by a blast, or destroyed and not rebuilt)
+        public static Vector3? Hole => holeSet && !(Grid.At(holeT) is Wall w && !w.wrecked) ? Grid.ToWorld(holeT) : (Vector3?)null;
         public static void OnWallWrecked(Building w)
         {
             if (!raidLive || Hole != null) return;
-            hole = w;
+            holeT = w.origin; holeSet = true;
             Telemetry.Log("break_in", "side", SideName(SideOfPos(w.Centre)), "x", w.origin.x, "y", w.origin.y, "first", !alarmed, "t", Mathf.Round(T));
             if (alarmed) return;
             alarmed = true;
             Sfx.Alarm();
             Flash($"BREAK-IN at the {SideName(SideOfPos(w.Centre))} wall", new Color(1f, 0.3f, 0.2f));
-            WreckMarker.MarkBreakIn(w);
+            if (w.wrecked) WreckMarker.MarkBreakIn(w); // a destroyed wall's ghost carries the red pin instead
         }
 
         static bool AnyRaider() { foreach (var g in Gleaner.All) if (g && g.raider) return true; return false; }
         static void StartTally(int size)
         {
             if (raidLive) { rSize += size; return; } // overlapping raids report together
-            raidLive = true; rSize = size; rShots = rHits = 0; hole = null; alarmed = false; chewers.Clear();
+            raidLive = true; rSize = size; rShots = rHits = 0; holeSet = false; alarmed = false; chewers.Clear(); LostKinds.Clear();
+            rBase = 0; foreach (var b in Grid.all) if (b && !(b is EngineCore)) rBase++;
             rKills = RaidKills; rStolen = Stolen; rBroken = Broken; rDowns = Downs; rEscaped = Escaped;
         }
         // Held: you stayed up and at most raid_held_escape of the raiders got away. One rule, easy to swap.
         public static bool RaidHeld(int size, int escaped, int downs) => downs == 0 && escaped <= size * Knobs.Get("raid_held_escape", 0.34f) + 1e-4f;
+        // raid addendum B/C: what died this raid (by kind), for the quiet line; the base size at the start (death-spiral guard)
+        public static readonly List<BKind> LostKinds = new List<BKind>();
+        static int rBase;
         static void EndRaid()
         {
             raidLive = false;
             Director.OnRaidEnd();
             int kills = RaidKills - rKills, lost = Stolen - rStolen, wrecked = Broken - rBroken, downs = Downs - rDowns, esc = Escaped - rEscaped;
             bool held = RaidHeld(rSize, esc, downs);
-            int marked = WreckMarker.MarkAll();
-            string tail = (wrecked > 0 ? $", {wrecked} wrecked" : "") + (downs > 0 ? ", you went down" : "") + (marked > 0 ? "   wrecks marked: walk past to mend" : "");
-            int side = RaidSide >= 0 ? RaidSide : 2;
-            if (held)
+            WreckMarker.MarkAll(); // blast wrecks get a pin; destroyed buildings already show as ghosts
+            if (held) Held++; else Lost++;
+            // raid addendum A: no banner, no payout (the bounty drops from kills). A quiet line: what you lost.
+            var parts = new List<string>();
+            if (lost > 0) parts.Add($"{lost} ore");
+            var byKind = new Dictionary<BKind, int>();
+            foreach (var k in LostKinds) byKind[k] = byKind.TryGetValue(k, out var n) ? n + 1 : 1;
+            foreach (var kv in byKind) { string nm = GameState.BNames[(int)kv.Key].Replace(" x10", "").ToLower(); parts.Add($"{kv.Value} {nm}{(kv.Value > 1 && !nm.EndsWith("s") ? "s" : "")}"); }
+            Flash(parts.Count == 0 ? "Quiet again." : $"Quiet again.   Lost: {string.Join(", ", parts)}.", new Color(0.8f, 0.8f, 0.8f));
+            Note($"RAID {(held ? "HELD" : "LOST")}: {rSize} raiders, {kills} killed, {esc} got away, {lost} ore lost, {wrecked} destroyed of {rBase}, downs {downs}{GunTail}");
+            Telemetry.Log("raid_end", "held", held, "size", rSize, "kills", kills, "escaped", esc, "lost", lost, "wrecked", wrecked, "base", rBase, "downs", downs);
+            // raid addendum C: the death-spiral guard. A raid that destroyed a quarter of the base buys a long rest.
+            if (rBase > 0 && wrecked >= rBase * Knobs.Get("spiral_share", 0.25f))
             {
-                Held++;
-                bool x3 = Random.value < RaidBountyX3;
-                int n = Random.Range(RaidBountyMin, RaidBountyMax + 1) * (x3 ? 3 : 1);
-                var t = SideOre(side);
-                var at = LastKillAt.sqrMagnitude > 1f ? LastKillAt : WallPoint(side, Vector3.zero, 3f);
-                Spill.MakeAt(at, t, n);
-                SurgeColumn.Make(at, Ore.Color(t), x3);
-                Sfx.Surge(x3); IsoCamera.Kick(0.3f);
-                Flash($"RAID HELD   {kills} down, {lost} ore lost{tail}   BOUNTY +{n} {Ore.Name(t).ToLower()}" + (x3 ? "  x3!" : "") + $"   ({RaidBountyMin}-{RaidBountyMax}, x3 at 1 in {Mathf.RoundToInt(1f / RaidBountyX3)})", Gold);
-                Note($"RAID HELD: {rSize} raiders, {kills} killed, {esc} got away, {lost} ore lost, {wrecked} wrecked; bounty {n} {t}{(x3 ? " (x3)" : "")}{GunTail}");
-                Telemetry.Log("raid_end", "held", true, "size", rSize, "kills", kills, "escaped", esc, "lost", lost, "wrecked", wrecked, "downs", downs, "bounty", n, "x3", x3);
-            }
-            else
-            {
-                Lost++;
-                Flash($"RAID LOST   {esc} got away with {lost} ore{tail}", Red);
-                Note($"RAID LOST: {rSize} raiders, {kills} killed, {esc} got away, {lost} ore lost, {wrecked} wrecked, downs {downs}{GunTail}");
-                Telemetry.Log("raid_end", "held", false, "size", rSize, "kills", kills, "escaped", esc, "lost", lost, "wrecked", wrecked, "downs", downs);
+                RaidQuietUntil = Mathf.Max(RaidQuietUntil, T + Knobs.Get("relax_s", 60f) + Knobs.Get("spiral_rest_s", 240f));
+                Note($"SPIRAL REST: {wrecked}/{rBase} destroyed, next raid not before {RaidQuietUntil / 60f:0.0} min");
+                Telemetry.Log("spiral_rest", "destroyed", wrecked, "base", rBase, "until", RaidQuietUntil);
             }
             LastKillAt = Vector3.zero;
         }
@@ -378,7 +443,8 @@ namespace GrandEngine
         {
             float far = Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f);
             var at = p.hasPos ? p.pos + new Vector3(Random.Range(-3f, 3f), 0, Random.Range(-3f, 3f)) : Out(p.side) * far + Across(p.side) * Random.Range(-Power.HalfWidth, Power.HalfWidth);
-            if (p.hunter && !p.hasPos) at = Quaternion.Euler(0, p.spread, 0) * Out(p.side) * far; // the pack flanks
+            if (p.hunter && !p.hasPos) at = Out(p.side) * far; // the pack flanks (spread below)
+            if (!p.hasPos && p.spread != 0f) at = Quaternion.Euler(0, p.spread, 0) * at; // a group off the main line
             var g = Gleaner.Make(at, p.side, p.brute, p.breach, p.hunter);
             if (p.shriek) Sfx.Squeal(true); // the pack announces itself
             g.biter = p.biter; g.raider = p.raider; g.stray = p.stray; g.chewTile = p.chew;

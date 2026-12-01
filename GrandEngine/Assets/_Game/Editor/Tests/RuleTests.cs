@@ -221,11 +221,11 @@ namespace GrandEngine.Tests
         [Test]
         public void BotRoute_GoesRoundTheEngine()
         {
-            var south = new Vector3(1.5f, 0, -16.2f); var north = new Vector3(2f, 0, 18.5f);
+            float h = EngineCore.Half; var south = new Vector3(1.5f, 0, -h - 0.7f); var north = new Vector3(2f, 0, h + 3f); // any engine size (layout test bed)
             var route = BotPlayer.RouteAroundEngine(south, north);
             Assert.AreEqual(2, route.Count, "south to north needs two corners");
             foreach (var c in route) Assert.Greater(Mathf.Max(Mathf.Abs(c.x), Mathf.Abs(c.z)), EngineCore.Half + 1f);
-            Assert.AreEqual(0, BotPlayer.RouteAroundEngine(south, new Vector3(10f, 0, -30f)).Count, "a clear line needs no detour");
+            Assert.AreEqual(0, BotPlayer.RouteAroundEngine(south, new Vector3(10f, 0, -h - 14f)).Count, "a clear line needs no detour");
         }
 
         // ---------------- engine words only (hide-casino-words rule) ----------------

@@ -31,7 +31,10 @@ namespace GrandEngine
         public static float Gain(Grp g) => gain[(int)g];
         // Set B clips are already mixed to Sound's ladder (README volumes), so the new-mix offsets don't stack on them;
         // only the fight duck of the factory group applies.
-        public static float GainB(Grp g) => g == Grp.Factory && NewMix && (Fight.On || Fight.RaidLive) ? Db("snd_fight_duck_db", -8f) : 1f;
+        // Sound's measured offsets (reports/Sound - loudness offsets.md): B's combat and factory clips sit under the ladder, so they rise.
+        public static float GainB(Grp g) => !NewMix ? 1f
+            : g == Grp.Factory ? Db("snd_b_factory_db", 3.9f) * (Fight.On || Fight.RaidLive ? Db("snd_fight_duck_db", -8f) : 1f)
+            : g == Grp.Combat ? Db("snd_b_combat_db", 2.9f) : 1f;
 
         static float Db(string knob, float def) => Mathf.Pow(10f, Knobs.Get(knob, def) / 20f);
         // Offsets from today's levels, worked out from the cue volumes in Sfx.cs against ignition (0.8 = 0 dB):
@@ -40,10 +43,10 @@ namespace GrandEngine
         {
             bool fight = Fight.On || Fight.RaidLive;
             gain[(int)Grp.Engine] = NewMix ? Db("snd_new_engine_db", 0f) : 1f;
-            gain[(int)Grp.Combat] = NewMix ? Db("snd_new_combat_db", -10f) : 1f;
-            gain[(int)Grp.Factory] = NewMix ? Db("snd_new_factory_db", -15.5f) * (fight ? Db("snd_fight_duck_db", -8f) : 1f) : 1f;
+            gain[(int)Grp.Combat] = NewMix ? Db("snd_new_combat_db", -3.7f) : 1f;
+            gain[(int)Grp.Factory] = NewMix ? Db("snd_new_factory_db", -5.6f) * (fight ? Db("snd_fight_duck_db", -8f) : 1f) : 1f;
             gain[(int)Grp.UI] = NewMix ? Db("snd_new_ui_db", -13f) : 1f;
-            EngineGain = gain[(int)Grp.Engine];
+            EngineGain = NewMix ? Db("snd_new_engine_run_db", -10.3f) : 1f; // the running/idle voice only; ignition, shift and strike cues stay at snd_new_engine_db
         }
 
         public static void Toggle(bool set)

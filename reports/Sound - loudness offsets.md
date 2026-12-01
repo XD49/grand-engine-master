@@ -16,3 +16,14 @@ Notes:
 3. Set B is quieter than A for combat and factory because the README volumes are for the ladder in absolute terms but the old cues are louder. Simplest: raise B volumes by the offsets (gun +2.9 dB is about x1.4, picks +3.9 dB about x1.57) instead of stacking F7 on B.
 4. Not verified: idle at -30 (the logged idle phase is engine-off, -43/-46), UI (no events logged), factory ducking in a fight (no factory cues during the raid), the cold cue (engine stays at -15.6 during cold because the cough is not wired yet), drill loop.
 5. After applying, re-run the same scripted log; expected total in a raid falls from -14 to about -19 dBFS, so the master gain may need a small lift. Add UI events and a few factory cues inside the raid to the script.
+
+## Round 2 (logs 2026-12-02 00:17 set A, 00:18 set B, max per phase, dBFS)
+| Item | A | B | Target | Result |
+|---|---|---|---|---|
+| Engine running | -25.9 | -25.9 | -26 | OK |
+| Combat in raid | -20.1 | -22.8 | -20 | A OK; B 2.8 dB low |
+| Ignition (engine group) | -15.4 | -15.4 | -12 (reference) | **3.4 dB low**: the -10.3 offset also hit the catch; ignition clip not wired yet |
+| Strike (engine group) | -15.2 | -15.2 | about -10 | 5.2 dB low (+5 now, not +3: the reference moved) |
+| Factory idle+mining | -32.3 | -34.6 | -30 | A 2.3 low; **B moved only -0.7 instead of +3.9: offset looks not applied** |
+| UI | no data | no data | -26 | unverified |
+Next knobs: ignition and shift +3.4, strike +5.2 (separate), factory A +2.3 more, factory B +4.6 more (or find why snd_b_factory_db did nothing), gun clips for B: raise baked peak by about 2 dB if the volume is clamped at 1.0. Raid total is -21.6 (A) and -27.3 (B); after these fixes lift master by about 3 dB and re-measure; B's total is 4 dB under A at the same engine level, so check what A adds that B does not.

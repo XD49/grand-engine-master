@@ -4,13 +4,32 @@ Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
 
-## NOW (latest Lead order)
-1. Heat pitch + start rumble + needle: DONE, committed (655d581). Glow on hold; the glow code is REMOVED in the working tree (RelicBuild.cs HeatParts/SetHeat, EngineCore SetHeat line), uncommitted; the Lead decides.
-2. **#34 wall v3** (`reports/Systems - Wall v3.md`, Option 1): IN PROGRESS, no code written yet. Plan: `wall_hp` knob 60 (replaces const Fight.WallHp 30, Grid.cs:53); wall 4.0 m high (Fight.cs:592 Wall.Make); per-raid break-in hole (first wall wrecked while raidLive -> Sfx.Alarm, Flash "BREAK-IN at the <side> wall", marker); Gleaner.MoveTo steers to the hole within ~30 m else bites; walls on layer 10, skipped by IsoCamera.FightView sphere cast (line 55); dither-fade wall shader from Resources/Relic/Section.shader with a global camera->Driver segment; hint text HudWindows.cs:153 "Wall: slows raiders; they will break through. Go where they break in."
-3. **#25 sound A/B switch** (`reports/Sound - Test switch list.md`): F9 Recorded (A) / Engine (B), 2 s on screen, PlayerPrefs, default A; copy ArtSource/Sound/RewardSet-engine/*.wav to Resources/Sfx_engine/ (ShiftSounds.cs:33 loads Resources/Sfx/); Mix old/new toggle; telemetry; no scene reload.
-4. Then rename pass batch 1 (`reports/Mechanist - Rename list batch 1.md`), on-screen text only.
-Do NOT build: first-10 retune, 1.5x engine scale, Casting Wheel. Queued: #8 Flywheel Throne plan (waits GM #26), #28 night-swarm light fps test.
-Retune 5 batch stopped (R1b x2, R11 x2 done, R12 s1 partial; logs 20-30-40, 21-17-42, 21-44-59, 22-10-03, 22-28-14), not analysed; the Lead said fine.
+## NOW (after 3rd compaction, 2026-12-01 night)
+- #36 hunter + dash: pushed 82eb4f1.
+- **Order: engine layout test bed (step 2b) -> K1 (visual only) -> finish the raid addendum.**
+- **Raid addendum: built, uncommitted, in the tree.** Files: Ruin.cs (new), Fight, Gleaner, Grid, Builder, Hud, HudFight, Engineer, knobs.csv. First-raid test: 10 Siphons + 3 hunters, 272 s, ruins made, no wave text, quiet end line. Still to do: editor tests + report.
+- **Layout test bed: built (uncommitted).**
+  - New: Scripts/Layout.cs (Layout + LayoutMarks), Resources/Data/mouths.csv.
+  - EngineCore.R is now static (15 x engine_scale, 23 at 1.5); Half is a property. MakeOutline = stepped grey pyramid.
+  - Mouth checks in CanTake / OutputOpen / InReach / HandAccepts; Engineer takeOut at the out mouth; Engineer.PodPos follows Half.
+  - Bootstrap: Knobs.Reload first; map_half_m; Layout.PlaceVeins; start_belts.
+  - Power.BaseReach = field_base_m - Half (from the centre); Fight.EdgeFar = past ring 2.
+  - BotPlayer: L-shaped lines to mouths (LinePath), rows relative to B; FeedSpots.
+  - Keys: F10 cycles the mouths (M1/M2/M3/off), F11 the ore layout (O1/O2/O3/today). Both restart the world.
+  - Screenshots: reports/board/img/Coder - layout M1 O2 iso.png and overview.png.
+
+- Round 8: mouths HELD (mouth_layout 0, F10 removed; code stays data-driven). Glowplug used in the raid note.
+- Bot 30 min: M1+O2 first belt 2.1 min, first raid 16.5 (lost, 4 destroyed); no mouths+O2 first belt 2.0, first raid 16.4 (held). Raid comes later than the 8-12 band.
+- Sound offsets applied (snd_new_engine_run_db -10.3, A combat -3.7 / factory -5.6, B +2.9 / +3.9); LoudLog loudness_2026-12-02_00-17-01 (A), 00-18-31 (B) sent to Sound.
+- Editor tests 28 pass, 1 skipped (BotRoute test now scales with Half). NEXT: K1, then tutorial when Systems sends the order.
+
+## Older NOW (after 2nd compaction, 2026-12-01 late)
+- Done + committed by Lead: wall v3 (6142529), wall gather (1b2874a), sound A/B + Sfx fix, rename batch 1.
+- Done, reported, NOT yet committed: sound jobs (EngineSet clips, LoudLog.cs), engine brief `reports/engine-brief/Coder - engine objectives.md`.
+- **DONE (uncommitted, reported): #36 hunter core** from `reports/Systems - First raid fight.md`: third Gleaner type (hunter flag), circle at 6-8 m, one-pouncer token in Fight, pounce tell 0.5 s / 4 m leap / 12 dmg / 1.5 s stuck, bite 6 dps, hp 8, speed 6; dash on Space in Fight mode (dash_m 3, dash_cd_s 1). Wave framing (addendum A) and base damage (addendum B) wait for the Lead.
+- **IN PROGRESS: raid addendum** (Lead order after #36): random groups (raid_block in Fight.StartRaid/WaveTick), no raid/wave text, quiet end line, Ruin.cs (destroyed at 0 hp, spill, ruin + click rebuild at full price), building_hp 25 / chest_hp 15, Siphons bite empty drills, Knockers go straight to the engine, spiral rest. Engine at 0% stays as today. Hole is now a tile (Fight.Hole is Vector3?).
+- Then K1 kill reward (visual only), spec in reports/Mechanist files.
+Do NOT build: first-10 retune, 1.5x engine scale, Casting Wheel. Queued: #8 (waits engine design), #28 fps test.
 
 ## Older notes below
 ## R1b, in progress (the Lead is waiting on this report)

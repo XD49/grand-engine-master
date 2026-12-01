@@ -9,7 +9,7 @@
     },
     {
       "dept": "coder",
-      "doing": "Engine layout test bed (1.5x outline, mouths M1-M3, ore O1-O3, F10/F11 switch): built, bot run on M1+O2",
+      "doing": "Test bed done (1.5x outline, ore O1-O3 + map, field_base_m; mouths built but held at 0); sound offsets applied; next K1",
       "waiting": "The Lead's commit of the test bed + raid addendum",
       "blocked": ""
     },

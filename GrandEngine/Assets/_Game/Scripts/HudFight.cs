@@ -13,8 +13,7 @@ namespace GrandEngine
             var r = Panel(new Rect(x, y, w, 50 * s));
             var st = new GUIStyle(small) { wordWrap = false, clipping = TextClipping.Overflow };
             float a = Fight.Attention / 100f;
-            string raid = Fight.Breaching ? "raids paused (breach)"
-                : Fight.T < Fight.RaidQuietUntil ? $"raids paused {Fight.RaidQuietUntil - Fight.T:0}s"
+            string raid = Fight.Breaching || Fight.T < Fight.RaidQuietUntil ? "the ground is quiet for now" // raid addendum A: no "raid" word, no countdown
                 : Director.M == Director.Mood.Relax ? "the ground is quiet for now"
                 : "ships make Noise; at full, they come";
             string strikes = !StrikeCall.Unlocked ? ""
@@ -44,8 +43,7 @@ namespace GrandEngine
             }
             else
             {
-                int raiders = 0; foreach (var g in Gleaner.All) if (g && !g.fleeing && !g.hunter) raiders++; // #36: the hunter's name stays off the banner until the director picks it
-                if (raiders > 0) { banner = $"RAID!   {raiders} Siphons out of the Cold Smoke, {Fight.SideName(Fight.RaidSide)} side"; side = Fight.RaidSide; }
+                // raid addendum A: no raid banner and no arrow to the side; the world tells you (and the break-in arrow)
             }
             if (banner != null)
             {
@@ -59,7 +57,7 @@ namespace GrandEngine
             var hole = Fight.Breaching ? null : Fight.Hole; // wall v3: the arrow points at the break-in hole
             if ((side >= 0 || hole != null) && cam)
             {
-                var wp = hole != null ? hole.Centre + Vector3.up * 2f : Fight.Out(side) * (EngineCore.Half + 14f);
+                var wp = hole != null ? hole.Value + Vector3.up * 2f : Fight.Out(side) * (EngineCore.Half + 14f);
                 var v = cam.WorldToScreenPoint(wp);
                 var c = new Vector2(W * 0.5f, H * 0.5f);
                 var p = new Vector2(v.x, H - v.y);
@@ -73,7 +71,7 @@ namespace GrandEngine
                 }
                 var ast = new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter };
                 ast.normal.textColor = Fight.Breaching ? FGold : FRed;
-                string tag = Fight.Breaching ? "BREACH" : hole != null ? "BREAK-IN" : "RAID";
+                string tag = Fight.Breaching ? "BREACH" : "BREAK-IN";
                 float bw = hole != null && !Fight.Breaching ? 70 * s : 52 * s;
                 if (hole != null && !off) p.y -= 40 * s; // on screen: sit above the hole
                 Fill(new Rect(p.x - bw, p.y - 16 * s, bw * 2, 32 * s), new Color(0, 0, 0, 0.5f));

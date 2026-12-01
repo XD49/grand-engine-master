@@ -152,7 +152,8 @@ namespace GrandEngine
             if (actT <= 0)
             {
                 actT = 0.25f;
-                if (!TakeOne()) { thinkT = 0; target = null; if (loot.Count > 0) fleeing = true; }
+                if (target is Drill bd && bd && !bd.wrecked && bd.buffer.Count == 0 && !Calm) { actT = 1f; bd.Damage(1f); lunge = 1f; Sfx.Bite(); } // the drill itself
+                else if (!TakeOne()) { thinkT = 0; target = null; if (loot.Count > 0) fleeing = true; }
                 else if (loot.Count >= Cap) fleeing = true;
             }
         }
@@ -167,6 +168,7 @@ namespace GrandEngine
                 targetEngine = true; tpos = Fight.WallPoint(side, transform.position); return;
             }
             if (loot.Count >= Cap) { fleeing = true; return; }
+            if (brute && !guardAt.HasValue) { int bs0 = NearestOpen(transform.position); if (bs0 >= 0) { targetEngine = true; tpos = Fight.WallPoint(bs0, transform.position); return; } } // raid addendum B: Knockers wreck their way to the engine
             if (biter && playerOk) { targetPlayer = true; return; }
             if (!brute && !Calm && loot.Count == 0 && playerOk && pd < 5f) { targetPlayer = true; return; }
             var p = transform.position;
@@ -177,11 +179,20 @@ namespace GrandEngine
             if (target) return;
             foreach (var b in Grid.all) { if (!(b is Drill dr) || dr.wrecked || dr.buffer.Count == 0) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } }
             if (target) return;
+            if (!Calm) foreach (var b in Grid.all) { if (!(b is Drill dr) || dr.wrecked) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } } // raid addendum B: an empty drill gets bitten
+            if (target) return;
             // nothing lying around: go for the engine's winnings at the nearest open side
             int best = -1; float bs = float.MaxValue;
             for (int s = 0; s < 4; s++) { if (!Fight.Open[s]) continue; float d = Flat(Fight.WallPoint(s, p) - p).sqrMagnitude; if (d < bs) { bs = d; best = s; } }
             if (best < 0) { fleeing = true; return; }
             targetEngine = true; tpos = Fight.WallPoint(best, p);
+        }
+
+        static int NearestOpen(Vector3 p)
+        {
+            int best = -1; float bs = float.MaxValue;
+            for (int s = 0; s < 4; s++) { if (!Fight.Open[s]) continue; float d = Flat(Fight.WallPoint(s, p) - p).sqrMagnitude; if (d < bs) { bs = d; best = s; } }
+            return best;
         }
 
         float TargetReach()
@@ -222,8 +233,8 @@ namespace GrandEngine
             var p = transform.position;
             // Wall v3: once a raider meets a wall and the raid has a hole within 30 m, it crowds through that hole.
             var hole = Fight.Hole;
-            if (viaHole && (hole == null || Flat(hole.Centre - p).sqrMagnitude < 0.5f)) viaHole = false;
-            if (viaHole) dest = hole.Centre;
+            if (viaHole && (hole == null || Flat(hole.Value - p).sqrMagnitude < 0.5f)) viaHole = false;
+            if (viaHole) dest = hole.Value;
             var dir = Flat(dest - p);
             if (dir.sqrMagnitude < 0.0001f) return;
             dir.Normalize();
@@ -241,8 +252,8 @@ namespace GrandEngine
             }
             if (ahead is Wall && !ahead.wrecked && hole != null && !rush)
             {
-                if (!viaHole && Flat(hole.Centre - p).sqrMagnitude < 900f) { viaHole = true; dest = hole.Centre; }
-                if (viaHole && WallStep(p, hole.Centre, out var step)) { dir = step; ahead = null; }
+                if (!viaHole && Flat(hole.Value - p).sqrMagnitude < 900f) { viaHole = true; dest = hole.Value; }
+                if (viaHole && WallStep(p, hole.Value, out var step)) { dir = step; ahead = null; }
             }
             else if (ahead is Wall && !ahead.wrecked && hole == null && !rush)
             {

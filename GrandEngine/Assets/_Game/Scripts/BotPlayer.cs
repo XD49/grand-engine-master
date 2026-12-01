@@ -255,12 +255,40 @@ namespace GrandEngine
             }
             return best;
         }
-        List<Vector2Int> LineTiles(Deposit d)
+        // B: the south edge ring (the row of tiles touching the engine), for any engine size
+        static int B => -(EngineCore.R + 1);
+        List<Vector2Int> LineTiles(Deposit d) => LinePath(d, out _);
+        // Layout test bed: with mouths, the line runs north from the vein to a row (fuel row B-2, ore row B-3),
+        // along it to the mouth's column, then north into the mouth. Without mouths it is the old straight line.
+        List<Vector2Int> LinePath(Deposit d, out List<int> dirs)
         {
+            dirs = new List<int>();
             int x = d.origin.x, top = d.origin.y + d.size - 1;
-            if (Mathf.Abs(x) > EngineCore.R || top > -19) return null;
             var l = new List<Vector2Int>();
-            for (int y = top + 1; y <= -16; y++) { var t = new Vector2Int(x, y); if (!Grid.Free(t)) return null; l.Add(t); }
+            if (!Layout.MouthsOn)
+            {
+                if (Mathf.Abs(x) > EngineCore.R || top > B - 3) return null;
+                for (int y = top + 1; y <= B; y++) { var t = new Vector2Int(x, y); if (!Grid.Free(t)) return null; l.Add(t); dirs.Add(0); }
+                return l;
+            }
+            int mx = int.MinValue;
+            foreach (var m in Layout.List)
+            {
+                if (!m.open || m.role == Layout.Role.Out || !Layout.Takes(m.role, d.type)) continue;
+                int tx = Layout.TileOf(2, m.offset).x;
+                if (mx == int.MinValue || Mathf.Abs(tx - x) < Mathf.Abs(mx - x)) mx = tx;
+            }
+            if (mx == int.MinValue) return null;
+            int row = B - (d.type == OreType.Coal ? 2 : 3);
+            if (top >= row - 1) return null;
+            for (int y = top + 1; y < row; y++) { l.Add(new Vector2Int(x, y)); dirs.Add(0); }
+            if (x != mx)
+            {
+                int sx = mx > x ? 1 : -1, hd = sx > 0 ? 1 : 3;
+                for (int xx = x; xx != mx; xx += sx) { l.Add(new Vector2Int(xx, row)); dirs.Add(hd); }
+            }
+            for (int y = row; y <= B; y++) { l.Add(new Vector2Int(mx, y)); dirs.Add(0); }
+            foreach (var t in l) if (!Grid.Free(t)) return null;
             return l;
         }
         Vector2Int[] ChestTiles(Deposit d)
@@ -268,7 +296,7 @@ namespace GrandEngine
             // try north, then the other sides: inserter tile, chest tile, inserter facing
             int x = d.origin.x, y = d.origin.y, s = d.size;
             var opts = new[] { (new Vector2Int(x, y + s), new Vector2Int(x, y + s + 1), 0), (new Vector2Int(x, y - 1), new Vector2Int(x, y - 2), 2), (new Vector2Int(x - 1, y), new Vector2Int(x - 2, y), 3), (new Vector2Int(x + s, y), new Vector2Int(x + s + 1, y), 1) };
-            foreach (var (a, b, dir) in opts) if (Grid.Free(a) && Grid.Free(b) && b.y < -16) return new[] { a, b, new Vector2Int(dir, 0) };
+            foreach (var (a, b, dir) in opts) if (Grid.Free(a) && Grid.Free(b) && b.y < B) return new[] { a, b, new Vector2Int(dir, 0) };
             return null;
         }
 
@@ -320,14 +348,14 @@ namespace GrandEngine
 
         IEnumerator Line(Deposit d, System.Action done)
         {
-            var tiles = LineTiles(d);
+            var tiles = LinePath(d, out var dirs);
             if (tiles == null) { Note("line path blocked: " + d.type); yield break; }
             yield return Place(BKind.Drill, d.origin, 0);
             yield return Place(BKind.Inserter, tiles[0], 0);
             for (int i = 1; i < tiles.Count - 1; i++)
             {
                 if (GameState.Stock[(int)BKind.Belt] <= 0) { Craft.Add(BKind.Belt); yield return WaitCraft(); }
-                yield return Place(BKind.Belt, tiles[i], 0);
+                yield return Place(BKind.Belt, tiles[i], dirs[i]);
             }
             yield return Place(BKind.Inserter, tiles[tiles.Count - 1], 0);
             done();
@@ -343,9 +371,10 @@ namespace GrandEngine
         }
         IEnumerator OutputLine()
         {
-            for (int x = 4; x <= 12; x++)
+            int x0 = Layout.MouthsOn ? 0 : 4, x1 = Layout.MouthsOn ? 0 : 12; // the output mouth is the centre tile
+            for (int x = x0; x <= x1; x++)
             {
-                var a = new Vector2Int(x, -16); var b = new Vector2Int(x, -17);
+                var a = new Vector2Int(x, B); var b = new Vector2Int(x, B - 1);
                 if (!Grid.Free(a) || !Grid.Free(b)) continue;
                 yield return Place(BKind.Inserter, a, 2);
                 yield return Place(BKind.Chest, b, 0);
@@ -357,7 +386,7 @@ namespace GrandEngine
         IEnumerator Labs()
         {
             int placed = 0;
-            for (int z = -18; z >= -30 && placed < 2; z--)
+            for (int z = B - 2; z >= B - 14 && placed < 2; z--)
                 for (int x = -10; x <= 10 && placed < 2; x++)
                 {
                     var t = new Vector2Int(x, z);
@@ -395,19 +424,19 @@ namespace GrandEngine
         }
         IEnumerator ExtraDrillAct(OreType t) { var d = VeinFor(t, false); if (d == null) { Note("no free vein for an extra " + t + " drill"); yield break; } yield return ChestDrill(d); }
 
-        // R1c assembler lines, hung off the engine's output chest C at (x,-17); s = +1 or -1 is the side the circuit line takes.
-        //  gear:    C -> ins (x,-18) -> gear asm (x,-19) -> belt (x,-20) -> ins (x,-21) -> gear chest (x,-22)
-        //  circuit: C -> bar-filtered ins (x+s,-17) -> belts (x+2s,-17..-20) -> ins (x+2s,-21) -> circuit asm (x+2s,-22)
-        //           gear chest -> ins (x+s,-22) -> circuit asm;  circuit asm -> belt (x+2s,-23) -> ins (x+2s,-24) -> chest (x+2s,-25)
+        // R1c assembler lines, hung off the engine's output chest C at (x,(B - 1)); s = +1 or -1 is the side the circuit line takes.
+        //  gear:    C -> ins (x,(B - 2)) -> gear asm (x,(B - 3)) -> belt (x,(B - 4)) -> ins (x,(B - 5)) -> gear chest (x,(B - 6))
+        //  circuit: C -> bar-filtered ins (x+s,(B - 1)) -> belts (x+2s,-17..-20) -> ins (x+2s,(B - 5)) -> circuit asm (x+2s,(B - 6))
+        //           gear chest -> ins (x+s,(B - 6)) -> circuit asm;  circuit asm -> belt (x+2s,(B - 7)) -> ins (x+2s,(B - 8)) -> chest (x+2s,(B - 9))
         Assembler gearAsm; int asmSide;
         bool FreeAll(int x, int y0, int y1) { for (int y = y0; y >= y1; y--) if (!Grid.Free(new Vector2Int(x, y))) return false; return true; }
-        bool CircuitRoom(int x, int s) => s != 0 && FreeAll(x + s, -17, -17) && FreeAll(x + s, -22, -22) && FreeAll(x + 2 * s, -17, -25);
+        bool CircuitRoom(int x, int s) => s != 0 && FreeAll(x + s, (B - 1), (B - 1)) && FreeAll(x + s, (B - 6), (B - 6)) && FreeAll(x + 2 * s, (B - 1), (B - 9));
         int? AsmLayout(bool circuit = false)
         {
             if (!outChest) return null;
             int x = outChest.origin.x;
             if (circuit) return CircuitRoom(x, asmSide) ? asmSide : (int?)null;
-            if (!FreeAll(x, -18, -22)) return null;
+            if (!FreeAll(x, (B - 2), (B - 6))) return null;
             foreach (int s in new[] { 1, -1 }) if (CircuitRoom(x, s)) return s;
             return 0; // the gear line fits; the circuit line will not
         }
@@ -417,30 +446,30 @@ namespace GrandEngine
             var s = AsmLayout(); if (s == null) { Note("no room for the gear line"); yield break; }
             asmSide = s.Value;
             int x = outChest.origin.x;
-            yield return Place(BKind.Inserter, new Vector2Int(x, -18), 2);
-            yield return Place(BKind.Assembler, new Vector2Int(x, -19), 2);
-            gearAsm = Grid.At(new Vector2Int(x, -19)) as Assembler;
+            yield return Place(BKind.Inserter, new Vector2Int(x, (B - 2)), 2);
+            yield return Place(BKind.Assembler, new Vector2Int(x, (B - 3)), 2);
+            gearAsm = Grid.At(new Vector2Int(x, (B - 3))) as Assembler;
             if (gearAsm) gearAsm.SetRecipe(0);
-            yield return PlaceBelt(new Vector2Int(x, -20), 2);
-            yield return Place(BKind.Inserter, new Vector2Int(x, -21), 2);
-            yield return Place(BKind.Chest, new Vector2Int(x, -22), 0);
-            if (Grid.At(new Vector2Int(x, -22)) is Chest c) craftChests.Add(c);
+            yield return PlaceBelt(new Vector2Int(x, (B - 4)), 2);
+            yield return Place(BKind.Inserter, new Vector2Int(x, (B - 5)), 2);
+            yield return Place(BKind.Chest, new Vector2Int(x, (B - 6)), 0);
+            if (Grid.At(new Vector2Int(x, (B - 6))) is Chest c) craftChests.Add(c);
         }
         IEnumerator CircuitLine()
         {
             var so = AsmLayout(true); if (so == null) { Note("no room for the circuit line"); yield break; }
             int s = so.Value, x = outChest.origin.x, cx = x + 2 * s, toward = s > 0 ? 1 : 3;
-            yield return Place(BKind.Inserter, new Vector2Int(x + s, -17), toward);
-            if (Grid.At(new Vector2Int(x + s, -17)) is Inserter fi) { fi.SetFilter(OreType.IronBar, true); fi.SetFilter(OreType.CopperBar, true); }
-            for (int y = -17; y >= -20; y--) yield return PlaceBelt(new Vector2Int(cx, y), 2);
-            yield return Place(BKind.Inserter, new Vector2Int(cx, -21), 2);
-            yield return Place(BKind.Assembler, new Vector2Int(cx, -22), 2);
-            if (Grid.At(new Vector2Int(cx, -22)) is Assembler a) a.SetRecipe(1);
-            yield return Place(BKind.Inserter, new Vector2Int(x + s, -22), toward);
-            yield return PlaceBelt(new Vector2Int(cx, -23), 2);
-            yield return Place(BKind.Inserter, new Vector2Int(cx, -24), 2);
-            yield return Place(BKind.Chest, new Vector2Int(cx, -25), 0);
-            if (Grid.At(new Vector2Int(cx, -25)) is Chest c) craftChests.Add(c);
+            yield return Place(BKind.Inserter, new Vector2Int(x + s, (B - 1)), toward);
+            if (Grid.At(new Vector2Int(x + s, (B - 1))) is Inserter fi) { fi.SetFilter(OreType.IronBar, true); fi.SetFilter(OreType.CopperBar, true); }
+            for (int y = (B - 1); y >= (B - 4); y--) yield return PlaceBelt(new Vector2Int(cx, y), 2);
+            yield return Place(BKind.Inserter, new Vector2Int(cx, (B - 5)), 2);
+            yield return Place(BKind.Assembler, new Vector2Int(cx, (B - 6)), 2);
+            if (Grid.At(new Vector2Int(cx, (B - 6))) is Assembler a) a.SetRecipe(1);
+            yield return Place(BKind.Inserter, new Vector2Int(x + s, (B - 6)), toward);
+            yield return PlaceBelt(new Vector2Int(cx, (B - 7)), 2);
+            yield return Place(BKind.Inserter, new Vector2Int(cx, (B - 8)), 2);
+            yield return Place(BKind.Chest, new Vector2Int(cx, (B - 9)), 0);
+            if (Grid.At(new Vector2Int(cx, (B - 9))) is Chest c) craftChests.Add(c);
         }
 
         IEnumerator Place(BKind k, Vector2Int tile, int dir)
@@ -541,15 +570,31 @@ namespace GrandEngine
             In.FakeRelease(K.Interact);
         }
 
-        Vector3 EngineSpot() => new Vector3(1.5f, 0, -16.2f); // reach ends at |z| 17.1
+        Vector3 EngineSpot() => Layout.MouthsOn ? new Vector3(0f, 0, B - 1.2f) : new Vector3(1.5f, 0, -16.2f); // at the output mouth (old: reach ends at |z| 17.1)
+        // where to stand to feed: one spot per input mouth on the south side (M1's two mouths share the output spot)
+        List<Vector3> FeedSpots()
+        {
+            var l = new List<Vector3>();
+            if (!Layout.MouthsOn) { l.Add(EngineSpot()); return l; }
+            foreach (var m in Layout.List)
+            {
+                if (!m.open || m.role == Layout.Role.Out) continue;
+                var w = Grid.ToWorld(Layout.TileOf(2, m.offset)) + new Vector3(0, 0, -1.2f);
+                if ((w - EngineSpot()).sqrMagnitude < 6f) w = EngineSpot();
+                if (!l.Contains(w)) l.Add(w);
+            }
+            return l;
+        }
 
-        IEnumerator LoadEngineIfNear() { if (Mathf.Abs(P.z) < 22f && E.State == EngineState.Idle) yield return LoadEngine(); }
+        IEnumerator LoadEngineIfNear() { if (Mathf.Abs(P.z) < EngineCore.Half + 6.5f && E.State == EngineState.Idle) yield return LoadEngine(); }
         IEnumerator LoadEngine(bool feedFirst = false)
         {
             Status = "loading the engine (window put)";
-            yield return WalkTo(EngineSpot(), 0.4f);
-            Want();
             int put = 0, give = feedFirst ? CarriedRawForEngine() : 0;
+            foreach (var spot in FeedSpots())
+            {
+            yield return WalkTo(spot, 0.4f);
+            Want();
             for (int j = En.carry.Count - 1; j >= 0; j--)
             {
                 var t = En.carry[j];
@@ -557,6 +602,7 @@ namespace GrandEngine
                 bool forced = feedFirst && raw && give > 0 && En.CountOf(t) > wantBuild[(int)t];
                 bool ok = t == OreType.Coal || ((raw || t == OreType.Aurite) && Surplus(t) > 0) || forced;
                 if (ok && E.HandFeed(t)) { En.RemoveAt(j); put++; if (raw) give--; }
+            }
             }
             if (put > 0) Telemetry.Log("window_put", "item", "bot", "n", put, "into", "Engine");
             if (feedFirst && put == 0) feedBlockT = Time.time + 10f; // the hopper took nothing: don't loop on it

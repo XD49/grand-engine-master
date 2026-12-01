@@ -142,6 +142,7 @@ namespace GrandEngine
             // ---- Bottom: hotbar, hint, controls
             if (!e.Running && !Fight.On) Quickbar(s, W, H);
             FightHud(s, W, H);
+            if (!b.on && Ruin.Hover != null) GUI.Label(new Rect(0, H - 282 * s, W, 28 * s), Ruin.Hover.HintText, new GUIStyle(center) { fontStyle = FontStyle.Bold });
             if (b.on) GUI.Label(new Rect(0, H - 282 * s, W, 28 * s), $"BUILD: {GameState.BNames[(int)b.sel].Replace(" x10", "")}  facing {"NESW"[b.dir]}   {b.Status}", new GUIStyle(center) { fontStyle = FontStyle.Bold });
 
             if (en.MineProgress > 0) Bar(new Rect(W / 2 - 100 * s, H - 124 * s, 200 * s, 10 * s), en.MineProgress, new Color(1f, 0.6f, 0.2f));

@@ -84,8 +84,8 @@ namespace GrandEngine
         readonly List<Renderer> socketVis = new List<Renderer>();
         BlastRing ring;
         // v7.1: the Grand Engine is huge: 31 x 31 tiles (-15..15). One side faces your whole factory.
-        public const int R = 15;
-        public const float Half = R + 0.5f;
+        public static int R = 15; // layout test bed: 15 x engine_scale (23 at 1.5), set when the world is built
+        public static float Half => R + 0.5f;
 
         // v7 forge: raw ore that goes into a burn comes out as bars when you ship, x the multiplier (x0.5 base: at x1 it matches the hand).
         public static float ForgeYield => GameState.ForgeYield;
@@ -199,7 +199,7 @@ namespace GrandEngine
         public static int SidesOpen => Fight.OpenCount; // v8 slice 2: the south side is open; the others open by breach raids
         public static bool SideOpen(int side) => Fight.Open[side];
         public static int OpensAtStage(int side) => System.Array.IndexOf(OpenOrder, side) + 1;
-        public bool OutputOpen(Vector2Int from) => SideOpen(SideOf(from));
+        public bool OutputOpen(Vector2Int from) => SideOpen(SideOf(from)) && Layout.OutputAt(from);
 
         public static EngineCore Make()
         {
@@ -209,6 +209,7 @@ namespace GrandEngine
             e.kind = BKind.Belt; // not buildable; never wrecked
             e.origin = new Vector2Int(-R, -R);
             e.size = new Vector2Int(2 * R + 1, 2 * R + 1);
+            if (Layout.Outline) { MakeOutline(e, root); return Finish(e, root); }
             if (RelicOn && MakeRelic(e, root)) return Finish(e, root);
             var steel = new Color(0.36f, 0.38f, 0.42f);
             float W = 2 * R + 1, P = R - 1.6f;
@@ -299,6 +300,40 @@ namespace GrandEngine
             return true;
         }
 
+        // Layout test bed: the 1.5x engine as a flat stepped pyramid outline (grey boxes) with its mouths.
+        static void MakeOutline(EngineCore e, GameObject root)
+        {
+            LayoutMarks.Build(e, root.transform);
+            float W = 2 * R + 1;
+            for (int i = 0; i < 4; i++)
+            {
+                var d = Grid.Dirs[i];
+                var dir = new Vector3(d.x, 0, d.y);
+                var rim = Prim.Box("Intake_" + i, root.transform, new Vector3(W - 1f, 0.05f, 0.3f), dir * (Half + 0.05f), SideColor(i), false);
+                rim.transform.localRotation = Quaternion.LookRotation(dir);
+                e.rims[i] = rim.GetComponent<Renderer>();
+            }
+            e.coreSize = new Vector3(5.6f, 0.03f, 5.6f);
+            var pit = Prim.Shape(PrimitiveType.Cylinder, "Core", root.transform, e.coreSize, new Vector3(0f, 8.85f, 0f), Color.black);
+            e.core = pit.transform;
+            e.coreMat = Prim.Emissive(new Color(0.25f, 0.13f, 0.08f));
+            pit.GetComponent<Renderer>().sharedMaterial = e.coreMat;
+            for (int i = 0; i < Tune.Sockets; i++)
+            {
+                float a = (i + 0.5f) / Tune.Sockets * Mathf.PI * 2f;
+                var s = Prim.Shape(PrimitiveType.Sphere, "Socket", root.transform, Vector3.one * 0.6f, new Vector3(Mathf.Sin(a) * 3.4f, 9.1f, Mathf.Cos(a) * 3.4f), new Color(0.15f, 0.12f, 0.18f));
+                e.socketVis.Add(s.GetComponent<Renderer>());
+            }
+            var lg = new GameObject("CoreLight");
+            lg.transform.SetParent(root.transform, false);
+            lg.transform.localPosition = new Vector3(0f, 12f, 0f);
+            e.coreLight = lg.AddComponent<Light>();
+            e.coreLight.type = LightType.Point;
+            e.coreLight.range = 40f;
+            e.coreLight.intensity = 0f;
+            e.fireAt = new Vector3(0f, 10f, 0f);
+        }
+
         static EngineCore Finish(EngineCore e, GameObject root)
         {
             if (DraftOne.On) root.AddComponent<EngineVoice>().engine = e; // Engine Draft 1 voice
@@ -335,7 +370,7 @@ namespace GrandEngine
 
         public Vector3 Centre3 => Vector3.zero;
 
-        public bool InReach(Vector3 p) => Mathf.Abs(p.x) < Half + 1.6f && Mathf.Abs(p.z) < Half + 1.6f;
+        public bool InReach(Vector3 p) => Layout.MouthsOn ? Layout.NearAnyMouth(p) : Mathf.Abs(p.x) < Half + 1.6f && Mathf.Abs(p.z) < Half + 1.6f;
 
         bool Room => State != EngineState.Report && Count < GameState.Capacity;
 
@@ -353,7 +388,7 @@ namespace GrandEngine
         public void ResetSettings() { CoalLimit = -1; for (int i = 0; i < 3; i++) OreOff[i] = false; }
         public override bool CanTake(OreType t, Vector2Int from)
         {
-            if (State == EngineState.Report || !SideAccepts(SideOf(from), t)) return false;
+            if (State == EngineState.Report || !SideAccepts(SideOf(from), t) || !Layout.InputAt(from, t)) return false;
             if (t == OreType.Coal) return BeltRoom && (CoalLimit < 0 || Count - handItems < CoalLimit);
             if (Ore.Raw(t)) return OreRoom && !OreOff[(int)t];
             return true;
@@ -361,6 +396,7 @@ namespace GrandEngine
         public bool HandAccepts(OreType t)
         {
             if (State == EngineState.Report || !Feedable(t)) return false;
+            if (Layout.MouthsOn && Engineer.I && !Layout.HandFeedOk(Engineer.I.transform.position, t)) return false; // E: hand feed at the mouths
             if (t == OreType.Coal) return Room || Running;
             if (Ore.Raw(t)) return OreRoom;
             return true;

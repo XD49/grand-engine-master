@@ -44,6 +44,7 @@ namespace GrandEngine
         void Update()
         {
             var eng = Engineer.I;
+            Ruin.Hover = null;
             if (Fight.On) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; } // v8: no building in Fight mode
             if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
             if (In.Down(K.Build)) { on = !on; last = null; }
@@ -59,6 +60,13 @@ namespace GrandEngine
             {
                 ghost.gameObject.SetActive(false);
                 ShowSlots(null);
+                var ruin = hasGround && hover == null && !overUi ? Ruin.At(tile) : null;
+                Ruin.Hover = ruin;
+                if (ruin != null && eng != null && !eng.Dead)
+                {
+                    if (In.LeftDown) Rebuild(ruin, eng.transform.position);
+                    else if (In.RightDown) ruin.Clear();
+                }
                 if (hover != null && !overUi)
                 {
                     if (In.LeftDown) { if (hover is Splitter || hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); }
@@ -137,6 +145,20 @@ namespace GrandEngine
             if (k == BKind.Arm && !Zone.ArmSlot(origin)) return "The combo arm goes right against an engine side";
             if (k == BKind.Splitter && !Grid.Free(origin + Grid.Dirs[(dir + 1) % 4])) return "Splitter needs 2 free tiles";
             return null;
+        }
+
+        // Raid addendum B: rebuild a ruin. It costs the item again (its full recipe): no refund, no free rebuild.
+        public void Rebuild(Ruin r, Vector3 from)
+        {
+            if (GameState.Stock[(int)r.kind] <= 0) { EngineCore.I?.Flash?.Invoke($"No {GameState.BNames[(int)r.kind].Replace(" x10", "")} to rebuild with: craft one (TAB)", new Color(0.7f, 0.7f, 0.7f)); return; }
+            var keepSel = sel; int keepDir = dir; bool keepOn = on;
+            sel = r.kind; dir = r.dir;
+            int before = GameState.Stock[(int)r.kind];
+            TryPlace(r.origin, from);
+            bool done = GameState.Stock[(int)r.kind] < before;
+            sel = keepSel; dir = keepDir; on = keepOn; lastBelt = null;
+            if (done) { Telemetry.Log("rebuild", "kind", r.kind.ToString()); r.Clear(); }
+            else EngineCore.I?.Flash?.Invoke(Check(r.kind, r.origin, r.dep, from) ?? "Can't rebuild here", new Color(0.7f, 0.7f, 0.7f));
         }
 
         void TryPlace(Vector2Int t, Vector3 from)

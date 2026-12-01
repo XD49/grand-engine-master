@@ -21,7 +21,7 @@ namespace GrandEngine
         {
             var en = Engineer.I; if (!en || !b) return false;
             var p = en.transform.position;
-            if (b is EngineCore) return Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) - EngineCore.Half <= 6f;
+            if (b is EngineCore) return Layout.MouthsOn ? Layout.NearMouth(p, 6f, false) : Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) - EngineCore.Half <= 6f;
             return Vector3.Distance(new Vector3(p.x, 0, p.z), new Vector3(b.transform.position.x, 0, b.transform.position.z)) <= Reach;
         }
 

@@ -50,14 +50,14 @@ namespace GrandEngine
         public int dir;
         public bool wrecked;
         public float hp = -1; // v8 slice 2: -1 = full health
-        public float MaxHp => kind == BKind.Wall ? Fight.WallHp : Fight.BuildingHp;
+        public float MaxHp => kind == BKind.Wall ? Fight.WallHp : kind == BKind.Chest ? Fight.ChestHp : Fight.BuildingHp;
         public float HpFrac => hp < 0 ? 1f : hp / MaxHp;
         public void Damage(float d)
         {
             if (wrecked || this is EngineCore) return;
             if (hp < 0) hp = MaxHp;
             hp -= d;
-            if (hp <= 0) { hp = -1; Wreck(); Fight.Broken++; Telemetry.Log("wrecked_by_gleaner", "kind", kind.ToString()); }
+            if (hp <= 0) { hp = -1; Fight.Broken++; Telemetry.Log("wrecked_by_gleaner", "kind", kind.ToString()); Ruin.Break(this); } // raid addendum B: gone, contents spill, a ghost stays
         }
         public Vector2Int[] foot; // explicit footprint (splitters); null = origin + size
         Material[] saved;

@@ -8,7 +8,7 @@ namespace GrandEngine
     public class Engineer : MonoBehaviour
     {
         public static Engineer I;
-        public static readonly Vector3 PodPos = new Vector3(0, 0, -20f);
+        public static Vector3 PodPos => new Vector3(0, 0, -EngineCore.Half - 4.5f); // just off the south edge (any engine size)
         public readonly List<OreType> carry = new List<OreType>();
         readonly List<GameObject> stack = new List<GameObject>();
         CharacterController cc;
@@ -136,7 +136,7 @@ namespace GrandEngine
             if (Dead)
             {
                 deadT -= Time.deltaTime;
-                Hint = $"Drop pod incoming... {Mathf.CeilToInt(deadT)}";
+                Hint = $"Drop pod on its way... {Mathf.CeilToInt(deadT)}";
                 if (!podSent && deadT <= 0.6f) { podSent = true; DropPod.Make(PodPos, 0.6f); }
                 if (deadT <= 0) { deadT = 0; Respawn(); }
                 return;
@@ -281,6 +281,15 @@ namespace GrandEngine
                 repairT = 0; wreck.Repair(); IsoCamera.Kick(0.03f);
                 wreck = NearestWreck(p, Tune.RepairAura);
             }
+            else if (!wreck && repairT >= Tune.RepairTick) // raid addendum B: scratches mend free as you walk past
+            {
+                foreach (var b in Grid.all)
+                {
+                    if (b.wrecked || b.hp < 0 || b is EngineCore) continue;
+                    var v = b.Centre - p; v.y = 0; float r = Tune.RepairAura + (b.size.x - 1) * 0.5f;
+                    if (v.sqrMagnitude < r * r) { b.hp = -1; repairT = 0; break; }
+                }
+            }
             var pile = Spill.Nearest(p, Surges.PileReach);
             var forge = NearestOf<Forge>(p, 1.8f, f => f.Catalysts > 0);
             var chargeDrill = NearestOf<Drill>(p, 2.4f, d => d.charges > 0);
@@ -294,7 +303,7 @@ namespace GrandEngine
             for (int i = carry.Count - 1; i >= 0; i--) if (Ore.Raw(carry[i]) || carry[i] == OreType.Coal) { oreHeld = true; if (atEngine && eng.HandAccepts(carry[i])) { oreIdx = i; break; } }
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             NearChest = chest;
-            bool takeOut = atEngine && eng.output.Count > 0 && !Full && !eng.Running;
+            bool takeOut = atEngine && (!Layout.MouthsOn || Layout.NearMouth(p, Layout.HandReach, false)) && eng.output.Count > 0 && !Full && !eng.Running;
             if (sealHere) Hint = Fight.CanBreach ? $"Hold E: BREACH the {Fight.SideName(sideHere)} side   (3 waves; if you go down, it fails)" : $"Breach ready again in {Fight.BreachCool:0}s";
             else if (wreck) Hint = "Repairing... walk past wrecks to fix them";
             else if (pile) Hint = $"Hold E: gather the spill ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";

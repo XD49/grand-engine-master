@@ -65,3 +65,6 @@ Rules:
   - Note: the `raid1_timeline.png` picture still shows waves; redraw it if it's shown again.
 - **Tutorial series v1:** `Systems - Tutorial series v1.md`, card `sys-tutorial` (pictures `ArtSource/Board/Loop/tutorial_*.png`, script `make_tutorial.py`). Waiting on the director.
 - **Engine step 2a:** `engine-brief/Systems - Engine layout options.md`, card `sys-engine-layout` (pictures `ArtSource/Board/Engine/layout_*.png`, script `make_layout.py`). The raid addendum's engine-at-0% row is now locked D (all buildings stop; the mend action is TBD with the GM).
+- **Round 8:** layout v2 (mouth settings, T2 tray, walk-up lever with the GM's Stroke Pulpit, stair apron, walk times). Tutorial lessons 3 and 5 now include the climb.
+- **2026-12-02:** the Level Designer (local_38b1b103-2777-461a-93c7-1b313f6a40d8) now owns ore patch placement, map size, O1–O3 and field_base_m. Systems keeps the numbers inside each patch. Ore and map notes have been sent to them.
+- **2026-12-02 answers to the Level Designer:** raiders spawn at the map edge (about 14 s walk-in), with no extra tell timer. `start_belts` is 24. Walls on the forecourt foundation cost half to build and to rebuild (`foundation_wall_cost_mult` 0.5).
