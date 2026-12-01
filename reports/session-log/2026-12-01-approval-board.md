@@ -59,3 +59,12 @@ Locked: palette v2 (5 states), edge = Cold Smoke, names batch 1, God Engine reve
 - Director approved the working plan (lock, then build; tracks first-10 → engine → fight feel; parked list; max 5 answer-first cards). Team rules 14–16; work list #30–#34.
 - Answers: sys-first10 revise (tutorial; Factorio first 10–30 min study first), eng-scale 1.5x, eng-bar-mechanism M1 (one per side), eng-throne-pyramid revise toward P1 (ruin to rebuilt, lore, wheel clear of wall), gm-fall-name The Great Burnout, gm-kill-reward revise (weaker enemy?), art-ps2-calib approved, try on other models.
 - Relayed to all 5 departments. Coder: heat pitch + needle, then wall v3 + sound A/B switch.
+
+## Late 2026-12-01: fixes landed, hunter direction, 5 cards up (handover point)
+- Landed and pushed: batch 2 (heat pitch + start rumble, needle curve via RevCurve.cs, temporary glow kept; proper heat hook = #35 with the engine build), Sfx cues fix (gun, pick, hits, alarm were silenced since 9fdc973), wall v3 (6142529), #25 sound switch F8/F7 (03ada6c), rename batch 1 on screen (0858034: Siphon, Knocker, Cold Smoke, Pry bar, Power Stroke).
+- Director direction: raids must overwhelm like Helldivers; two enemy kinds (stealer + killer); a good first raid before the Knocker. Systems wrote `reports/Systems - First raid fight.md` (hunter 8 hp, 6 m/s, pounce 12 dmg after 0.5 s tell, player dash 3 m) → card sys-first-raid (board v51).
+- Board v51 has 5 answer-first cards (the max): eng-design-v1 (locks the engine; most important), sys-first-raid, sys-factorio-study, gm-kill-reward v2, art-ps2-try. When answered: lock rows, relay, then the Coder builds engine v1 (+#35, scale 1.5, Casting Wheel) and the hunter (#36).
+- Coder now: wall gather fix (Systems Wall v3.md, 596dbce: one breach tile per wave, wall_chew_max 6, wall_gather_m 6, wall_hp 60, first hole 8–10 s, fallback 25). Then answer the hunter/dash sizing questions (Gleaner state vs new class).
+- Rev speed flag for the director after PC1 play: rev to green ~2.1 s gear 1, ~4.2 s gear 8; knob DraftOne.RevSpeed.
+- Waiting on the director: the 5 cards; push the raw PC1 log yes/no; the stock sound site (licence); rev feel. Not yet told: rename batch 1 is in (PC1 can pull).
+- Sound: eng_ignite_rumble.wav + eng_cold_cough.wav, F7 offsets by ear, gun/hit clips. GM: hunter name + lore after the card. Art: hunter art later.
