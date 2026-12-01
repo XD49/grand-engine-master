@@ -162,8 +162,16 @@ Everything above "UPDATE" is history. Uncommitted at this point; the Lead commit
 - Burst: Siphon/Knocker from `make_creatures_s0` (sack removed), ico-ball fire, stacked pillar, gem nuggets in 4 ore colours.
 - Gotcha: big bash heredocs fail here. Write the snippet to the scratchpad and insert it with python.
 
+**#32 (2026-12-01): PS2 r4 look on other models: done, card sent.** r4 was APPROVED ("I like this look now... try this on other models or places too, before we commit?").
+- Script `tools/blender/make_ps2_tex_try.py` (v12; run `-b --factory-startup`). It adds the P1 pyramid engine at (45,30) and a drill, 2 smelters and walls at (63,9) to the calib scene, gives every PH_ material a photo tile (PHOTOKEY map) and the emissives a glow, renders clean, joins per model (engine per quadrant plus the centre), bakes with the grime4 `mask_group`/`bake`, then renders dirt. Outputs: ArtSource/Concept/T19_Calib/try/T32_*_v12.png and T32_try_scene_v12.blend.
+- Gotcha: the engine quadrants are linked copies. Give each object its own mesh (`o.data = o.data.copy()`) before joining, or all 4 dirt maps stack on one mesh and the engine goes black.
+- Sheet: `tools/comfy/make_ps2_try_sheet.py` -> reports/board/img/"Art - PS2 look on other models.png".
+- Note on the card: big flat walls at 1.5x want one more dirt step (larger streaks).
+
+**#31 (waiting):** engine P1 revise with the GM (ruin-to-rebuilt stages at 1.5x; a Casting Wheel on each side; front wheel clear of the front wall). Wait for the GM's brief.
+
 **Open / next:**
-1. Wait for the director on art-ps2-calib r4, the pyramid card and the 3 Playtest 1 cards.
+1. #31: wait for the GM's brief. Wait for the director on #32, the pyramid card and the 3 Playtest 1 cards.
 2. **#26 (GM leads):** the engine is option 2, the **Flywheel Throne**. Art helps with grey-box options for the empty area around the 4 towers once the GM asks.
 3. **#27 (after the GM's environment v2):** art direction for the land's change, before (cold, dead) and after (lush trees, water, an engine-driven utopia).
 4. Paint the points of interest when the GM sends a list.
