@@ -300,3 +300,6 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
 - Outline v05 DONE: Casting Wheel slot (x ±1.2, o -2..-7.1) and flywheel bay (x ±3.5, o -7..-8), both from y 1.0 up through step 1. The FBX colours are now sRGB, so the stone is no longer near-black. Checked with the LD's trays v03 (world-aligned; the LD dropped its mouth panels, so the outline owns the arches).
   - The GM picked a bevel shaft at 2:1 for the drive; the LD models it.
   - The Gasket export script got the same sRGB fix, ready for v06.
+- Gasket v06 DONE (READING 1): PH_Gasket_s0_v06.fbx. Wall on row 73 (72.5..73.5), 8 × 57 tiles, port 25 m, court 147 m, colours, and Seal_<face> (rubble + COL_Seal) per face. v05 kept.
+- Director locked frost O1 Blob. The next frost step uses the LD's blob rule.
+- GM picked the drive: a brass ring gear on the flywheel's FRONT face near the rim, a pinion at (o -7.0, y 1.1) starting the shaft, and bevel at the Casting Wheel; the Casting Wheel turns slower overall. Relayed to Systems and the LD (grey box parts).

@@ -10,16 +10,20 @@
 # v05 (director locked port 25 m, 2026-12-02; the LD's grid numbers): wall on tile row 49 (48.5..49.5, centre 49), port tiles -12..+12
 # (+-12.5, whole sill tiles), 8 pieces of 33 tiles (+-12.5..+-45.5), corners tiles 46..49 open, court 99 m outside; piers on tiles
 # +-13..14 (centre +-13.5, 1.6 m square). v04 is kept: -- --ver v04 --port 12 --half 48.5 --pier 12.8
-# Run: blender -b --factory-startup --python tools/blender/make_gasket_export_s0.py -- --ver v05 --port 12.5 --half 49 --pier 13.5
+# v06 (director READING 1, 2026-12-02): wall on tile row 73 (72.5..73.5), 8 pieces of 57 tiles (+-12.5..+-69.5), corners tiles 70..73
+# open, court 147 m; colours in the FBX (sRGB); per face a Seal_<face> empty (rubble filling the port + COL_Seal_<face>) the Coder
+# toggles when that face opens. v05 = -- --ver v05 --half 49 --seal 0; v04 = -- --ver v04 --port 12 --half 48.5 --pier 12.8 --end 45.5 --seal 0
+# Run: blender -b --factory-startup --python tools/blender/make_gasket_export_s0.py -- --ver v06 --half 73
 import bpy, math, os, sys, random
 sys.path.insert(0, os.path.dirname(__file__))
 import make_gasket_portb_s0 as G
 FC, R, P = G.FC, G.R, G.P
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
-VER = arg("--ver", "v05")
-FC.HALF = G.HALF = float(arg("--half", "49"))                 # wall centre line (v04 48.5)
-FC.CORNER = FC.HALF - 45.5                                    # pieces end at +-45.5 in both versions
+VER = arg("--ver", "v06")
+FC.HALF = G.HALF = float(arg("--half", "73"))                 # wall centre line = tile row (v04 48.5, v05 49)
+FC.CORNER = FC.HALF - float(arg("--end", str(FC.HALF - 3.5)))  # pieces end 3.5 m inside the line (corner tiles open): v05 45.5, v06 69.5
+SEAL = arg("--seal", "1") == "1"
 PIER = float(arg("--pier", "13.5"))                           # pier centre along the face (v04 12.8 = PORT + 0.8)
 ROOT = R.ROOT if hasattr(R, "ROOT") else os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUTDIR = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Layout"); os.makedirs(OUTDIR, exist_ok=True)
@@ -102,6 +106,23 @@ def col_box(name, k, x0, x1, y0, y1, z1, parent):
     o.data.materials.clear(); o.parent = parent; o.display_type = "WIRE"; o.hide_render = True
     return o
 
+def seal(k, face, rng):
+    """the rubble that shuts a sealed port: tumbled blocks across the port (tiles -12..12) on the wall row, 0.6-1.7 m high"""
+    parts = []
+    x = -PORT + 0.1
+    while x < PORT - 0.4:
+        w = rng.uniform(0.7, 1.6); x1 = min(x + w, PORT - 0.1)
+        for row in (-1, 1):
+            h = rng.uniform(0.6, 1.7); yc = -HALF + row * rng.uniform(0.15, 0.45); d = rng.uniform(0.5, 0.9)
+            parts.append(FC.quad_block(x, x1, yc - d / 2, yc + d / 2, [h + rng.uniform(-0.25, 0.15) for _ in range(4)]))
+        x = x1 + rng.uniform(0.02, 0.12)
+    for _ in range(14):                                                    # spill on both sides of the line
+        cx, cy = rng.uniform(-PORT, PORT), -HALF + rng.choice((-1, 1)) * rng.uniform(0.9, 2.2); sz = rng.uniform(0.15, 0.4)
+        parts.append(R.p_box((cx - sz, cy - sz, 0), (cx + sz, cy + sz, sz * 1.1)))
+    e = bpy.data.objects.new("Seal_" + FACES[k], None); bpy.context.scene.collection.objects.link(e); e.parent = face
+    R.obj("SealRubble_" + FACES[k], FC.rot(parts, k), "fc_fallen").parent = e
+    col_box("COL_Seal_" + FACES[k], k, -PORT, PORT, -HALF - 0.9, -HALF + 0.9, 1.8, e)
+
 def build():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     rng = random.Random(7)                                          # same seed as the v04 grey box (tiles now grid-aligned, so the breakage differs)
@@ -124,6 +145,7 @@ def build():
             col_box("COL_Wall_%s_%s" % (FACES[k], SIDE[k][i]), k, a, b, y0, y1, HT, face)
             c = sx * PIER
             col_box("COL_Pier_%s_%s" % (FACES[k], SIDE[k][i]), k, c - 0.95, c + 0.95, -HALF - 0.95, -HALF + 0.95, 3.4, face)
+        if SEAL: seal(k, face, rng)
     for key, nm in MATN.items():
         for m in bpy.data.materials:
             if m.name in ("M_" + key, "PH_" + key): m.name = nm
@@ -164,13 +186,13 @@ if __name__ == "__main__":
             ws = [o.matrix_world @ v.co for v in o.data.vertices]
             # Unity (bake axis conversion) = Blender world with -Y forward -> +Z: unity X = -bx, unity Z = -by
             ux = [-p.x for p in ws]; uz = [-p.y for p in ws]
-            if o.name.startswith(("Wall_", "COL_", "Sill_")):
+            if o.name.startswith(("Wall_", "COL_", "Sill_", "SealRubble_")):
                 print("NODE %-18s parent %-8s unityX %7.2f..%7.2f unityZ %7.2f..%7.2f top %.2f" % (o.name, o.parent.name if o.parent else "-", min(ux), max(ux), min(uz), max(uz), max(p.z for p in ws)))
         if o.name.startswith("COL_"): o.hide_render = True
     P.workbench(bg=(0.62, 0.66, 0.72)); bpy.context.scene.display.shading.show_cavity = True
-    R.obj("Ground", [R.p_box((-90, -90, -0.2), (90, 90, 0))], "fc_ground")
+    G2 = HALF + 20; R.obj("Ground", [R.p_box((-G2, -G2, -0.2), (G2, G2, 0))], "fc_ground")
     os.makedirs(RD, exist_ok=True); FC.RD = RD; FC.VER = VER
-    FC.shot("fbx_reimport_overview", FC.iso_cam("C_fbx_over", (0, 0, 2), 130))
+    FC.shot("fbx_reimport_overview", FC.iso_cam("C_fbx_over", (0, 0, 2), HALF * 2.65))
     FC.shot("fbx_reimport_port", FC.iso_cam("C_fbx_port", (0, HALF, 0.5), 36))
-    c = R.cam("C_fbx_plan", (0, 0, 300), look=(0, 0, 0), ortho=108); c.data.clip_end = 3000
+    c = R.cam("C_fbx_plan", (0, 0, 300), look=(0, 0, 0), ortho=HALF * 2.2); c.data.clip_end = 3000
     FC.shot("fbx_reimport_plan", c, 1200, 1200)

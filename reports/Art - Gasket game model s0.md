@@ -49,3 +49,18 @@ Gasket
 - **Piers:** on tiles ±13..14, centred at ±13.5, 1.6 m square on a 1.9 m plinth. The 1-3-4-2 dots are on the port face.
 - **Check:** re-imported, and every node is on those numbers (south at Unity Z −49). Renders: `ArtSource/Environment/Forecourt/renders/FC_fbx_reimport_{plan,overview,port}_v05.png`.
 - **v04 is kept** (rebuild with `-- --ver v04 --port 12 --half 48.5 --pier 12.8`). The tile-row question in "Open" above is answered by v05.
+
+## v06 (2026-12-02): director READING 1 (the far wall)
+- **File:** `GrandEngine/Assets/_Game/Art/Layout/PH_Gasket_s0_v06.fbx`, 7,808 verts / 11,904 tris (colliders not counted), 57 nodes. Same format, pivot and names as v05. v05 is kept.
+- **Wall:** tile row 73 (72.5..73.5, centre 73), 49 m out from the 1.5x engine face. Wall-position rule: the wall fills tile row N, spanning N-0.5..N+0.5.
+- **Pieces:** 8 pieces of 57 tiles each (±12.5..±69.5). The corner tiles ±70..73 stay open. The court is 147 m outside.
+- **Port and piers:** as v05. The port spans tiles −12..+12 (25 m); the piers are centred at ±13.5.
+- **New, per face:**
+  - `Seal_<face>` is an empty holding `SealRubble_<face>`: tumbled blocks 0.6–1.7 m high filling the port, with spill on both sides.
+  - `COL_Seal_<face>` is a box ±12.5 × 1.8 m deep × 1.8 m high.
+  - The Coder toggles the whole Seal when a face opens.
+- **Colours:** the FBX now carries the sRGB colours. v04 and v05 came in plain 0.8 grey.
+- **Check:** re-imported, and every node sits on those numbers (south at Unity Z −73). Renders: `ArtSource/Environment/Forecourt/renders/FC_fbx_reimport_{plan,overview,port}_v06.png`.
+- **Rebuild older versions:**
+  - v05: `-- --ver v05 --half 49 --seal 0`
+  - v04: `-- --ver v04 --port 12 --half 48.5 --pier 12.8 --end 45.5 --seal 0`
