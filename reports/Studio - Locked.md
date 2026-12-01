@@ -95,6 +95,10 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-02 | art-ps2-try | **Between round 2 and round 3**: pull the grime back a little, then make the full set that way. | Art |
 | 2026-12-02 | art-blowby-look | **A, rolling bank**: one dense dark wall (not the recommended B). | Art, Coder, Sound |
 | 2026-12-02 | art-frost-crust | **Revise**: "nothing looks nice right now... maybe it needs textures". | Art, Level Designer |
+| 2026-12-02 | sys-engine-trays-sym | **Z2, twin basins**: a twin basin at each end of every face (fuel half inside, ore half outside), 3 bar plates in the centre, 5 trays opened in steps, two stairs climbing inward to the one Pulpit. Fully symmetric. | Systems, Level Designer, Art, Coder |
+| 2026-12-02 | ld-yard-symmetric | **Revise**: "Symmetry, I was thinking about the buildable area... the line that you highlight, not the ore spawning." Make the **buildable-area outline** symmetric; the ore placement was not the ask. | Level Designer, Coder |
+| 2026-12-02 | art-ps2-fullset | **Yes, lock this look**: the full set at "between" grime (tex v17) is the engine's PS2 look. | Art, Coder |
+| 2026-12-02 | art-frost-crust-tex | **B, hoarfrost**, "I like the idea, but the looks still need fixing." | Art |
 
 ## Not locked yet (on the board)
 - Engine: objectives approved; next a play test of mouths, ore distance and the 1.5x outline, then the shape and the Art direction pass.
