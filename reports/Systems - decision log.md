@@ -33,7 +33,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 ## Entries
 
 ### SD-001 Balance rule: buff the alternatives, tune threat through behaviour
-- Status: Proposed
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-economy, approved as a group)
 - Area: fight, economy
 - Decision: When one tool or build dominates, raise the alternatives first. Make enemies harder through behaviour (tells, limited visible ammo, flinching, slower turns), not by weakening the player's favourite tool. A tool must "do what it says on the box".
 - Why: The fun of a power fantasy is the tool working. Arrowhead lost a large share of players in 2024 by nerfing favourites, then won them back with this rule.
@@ -43,7 +43,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: playtests ask "which tool felt useless?" and "which one felt nerfed?"
 
 ### SD-002 Automation removes chores, never the skill moment
-- Status: Proposed
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-factory, approved as a group)
 - Area: engine, factory
 - Decision: Every chore can be automated. The engine's rev, shift and push-or-ship decision is never automated. Engine upgrades amplify good shifts ("a perfect gives more"), never replace them ("auto-perfect").
 - Why: The burn is the heart of the game ("master of the engine"). Sim v1 shows no simple rule plays it well, so it stays a decision every time rather than becoming a chore.
@@ -53,7 +53,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: late-game playtests still score the burn as fun, not as upkeep.
 
 ### SD-003 First automation under 8 minutes
-- Status: Proposed
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-factory, approved as a group)
 - Area: pacing
 - Decision: A new player has a drill feeding a belt into the engine within 8 minutes of starting a world.
 - Why: Wube found 30–45 min to automation was far too long and made the game look like a Minecraft clone. Our factory is 4x shorter, and automation is the promise.
@@ -63,7 +63,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: the bot pace line gets a "first automation at mm:ss" field; human playtests time it.
 
 ### SD-004 Copy tools early, drones in two steps
-- Status: Proposed
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-factory, approved as a group)
 - Area: factory
 - Decision: Ghost placement, copy-paste and undo from minute one. Blueprints at tier 1. Upgrade planner with tier 2 belts. Build drones (they place ghosts) at tier 2. Logistic drones (they move items) at tier 4, with a throughput below the top belt.
 - Why: Repeating builds is a chore with no decision in it. Factorio gates these tools for a 40-hour game; ours is 4x shorter. Logistic drones stay weaker than belts so the belt puzzle keeps mattering.
@@ -73,7 +73,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: bot logs how many buildings were placed by hand against by copy and drones per tier.
 
 ### SD-005 No pollution, no nest expansion; capped Attention drives raids
-- Status: Proposed (matches the casino factory doc)
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-economy, approved as a group)
 - Area: fight, pacing
 - Decision: Raids are driven by Attention (your winnings) and Dark pressure, not pollution. Dens never spread. Attention has a cap, and the raid size it can buy has a ceiling per tier.
 - Why: Keep Factorio's good part (pressure follows your growth, and you can read it) and drop what Wube itself called busywork (FFF-445). The cap is Factorio's FFF-283 lesson: pressure must follow size without snowballing.
@@ -83,7 +83,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: bot runs: raid size against Attention against defence; no run where raids outgrow the tier's defence.
 
 ### SD-006 Weak gun, strong factory-made tools
-- Status: Proposed
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-fight, approved as a group)
 - Area: fight, factory
 - Decision: The Diver's own gun handles chaff (Gleaners) and has unlimited basic ammo. Anything big (Brutes, plated and heavy enemies, big packs) needs what the factory makes: strikes, call-downs, piercing rounds, turrets.
 - Why: This is the main bridge from factory to fight. A strong gun would make the factory irrelevant in a fight.
@@ -93,7 +93,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: playtests ask "did you need the factory to win that fight?"
 
 ### SD-007 Three armour levels, never immune
-- Status: Proposed
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-fight, approved as a group)
 - Area: fight
 - Decision: Enemies have no armour, plates or heavy armour. Weapons have a pierce level. Pierce above armour = 100% damage, equal = 65%, lower = 25%. Weak spots on heavies take full damage.
 - Why: The right tool must matter, so piercing rounds and call-downs are worth making. A single-player game must not lock out a player with the wrong kit, so damage never drops to 0.
@@ -103,7 +103,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: fight bot: time to kill a plated Gleaner with the gun only against piercing rounds.
 
 ### SD-008 Raid director: budget, spacing, tells, callers
-- Status: Proposed
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-fight, approved as a group)
 - Area: fight, pacing
 - Decision: Each raid has a points budget from Attention and Dark pressure. Gleaner 1 point, Brute 6, heavies more; at most one heavy at a time, spaced. Raids spend near the loot they want. Before a raid lands, a 5–8 s physical tell (lights on the horizon, a rumble). A Lantern-bearer can raise its lantern to call an extra wave; killing it during the raise stops the wave.
 - Why: Pressure you can read and partly stop makes failure feel like your own, which is HD2's "trainwreck in slow motion". It keeps the director's "no countdown" while still giving an "oh no" beat.
@@ -113,7 +113,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: playtest "surprise raids: exciting or annoying?" stays at 4+; the bot logs heavies per raid.
 
 ### SD-009 Home goods safe, carried goods at risk
-- Status: Proposed (mostly in already)
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-economy, approved as a group)
 - Area: economy
 - Decision: Bars, keys and anything in a chest or the engine are safe from death. What the Diver carries (ore, shards, loot) spills as a pile on going down, and must be picked up before Gleaners take it.
 - Why: HD2's split: there is always something to lose, never everything. The spill turns death into a short rescue mission, and Gleaners hunting piles is already our enemy rule.
@@ -123,7 +123,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: playtest "losing my carry felt fair?"
 
 ### SD-010 Measure the build / fight split
-- Status: Proposed
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-split: "rising, factory first")
 - Area: pacing
 - Decision: The bot pace line logs the share of time in Fight mode per tier. Target about 75/25 at tier 0, about 55/45 at tiers 1–3, about 45/55 at tiers 4–6, about 50/50 over a world. Most fight time should be fights the player chose (breaches, dens, missions), not home raids.
 - Why: The director's frame is half and half. Without a number we cannot tune it.
@@ -143,7 +143,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: bot and playtests: do players leave the home zone by tier 2? If not, revisit.
 
 ### SD-012 Roll rules
-- Status: Proposed
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-economy, approved as a group)
 - Area: economy
 - Decision: (1) Rolls on drills and kills are frequent and small, so they read as fair statistics. (2) Rolls on gear are rare and big, so they read as a gamble. (3) No reroll, scrap or recycle loop may pay back more than it costs. (4) A roll must not create a chore (sorting, carrying back, new recipes); if it does, cut it.
 - Why: Factorio's quality system is the closest precedent for our casino layer: it works as statistics at scale, its loop is capped (25% recycler), and it still became optional because it added complexity.
@@ -153,7 +153,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: balance sim on every reroll loop: expected value per cycle must be below 1.
 
 ### SD-013 Clean ratios and a live needs / gets readout
-- Status: Proposed
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-factory, approved as a group)
 - Area: factory
 - Decision: Recipe times and belt speeds give small whole-number ratios (1:1, 1:2, 2:3). Every machine shows "needs X/s, gets Y/s" on hover.
 - Why: The ratio puzzle is fun; the calculator in a second window is a chore.
@@ -163,7 +163,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: playtests: did anyone reach for a calculator?
 
 ### SD-014 Soft failures, one hard failure
-- Status: Proposed (matches today's design)
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-factory, approved as a group)
 - Area: engine, factory
 - Decision: Everything fails softly and visibly: a cold engine runs the factory at half speed, wrecked buildings mend, starved machines show an icon. The meltdown is the one hard failure, and it is local (you lose the chamber).
 - Why: Factorio's brownout keeps the player fixing problems, not restarting. A single hard failure makes the push-or-ship risk mean something.
@@ -173,7 +173,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: playtest "the cold engine: fair?"
 
 ### SD-015 Field turrets need no ammo
-- Status: Proposed
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-fight, approved as a group)
 - Area: fight, factory
 - Decision: Turrets inside the engine's power field run on power and need no ammo. Special ammo (piercing rounds and others) is a factory product the Diver and call-downs use by choice.
 - Why: Turret top-ups are a classic Factorio chore with no decision in it. The power field ties defence to the engine.
@@ -183,7 +183,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: playtest: any trip made only to refill something counts as a chore.
 
 ### SD-016 Strike charges instead of cooldowns; no shooting while revving
-- Status: Proposed (mostly in)
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-fight, approved as a group)
 - Area: fight, engine
 - Decision: Ships store strike charges (up to 3, in v8.1). Factory-made call-downs are stored as items. A short cooldown floor of about 15 s between strikes stops a full stock being dumped at once. The Diver cannot shoot while revving.
 - Why: HD2 paces fights with cooldowns. Ours paces them with production, which ties the fight to the factory. The friction of revving under fire is HD2's stratagem-code lesson.
@@ -191,3 +191,13 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Turned down: Pure cooldowns (cuts the factory link). No floor (stock-dump trivialises big raids).
 - Numbers: 15 s floor (guess).
 - Check: fight bot: strikes per raid; playtest "did the strike feel earned?"
+
+### SD-017 Every call-down is revved
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-revshift: "every call-down is revved"; the director added "might need to play test to confirm")
+- Area: fight, engine
+- Decision: Every call-down (the engine strike now; supply drops and turret pods later) is called with rev and shift, and the shift grade sets how well it lands (short, clean, perfect, over-rev).
+- Why: Rev and shift is the game's spine; using it for every call makes it the one fight skill, like Helldivers' stratagem codes.
+- Reference: H1, change.
+- Turned down: engine strike only, with number keys for the other call-downs (Systems had recommended this, to keep quick calls in a crisis).
+- Numbers: in Milestone 1 the only call-down is the engine strike; it moves onto the burn's Q gas + E shift (`Systems - Loop v1.md`).
+- Check: the playtest asks "did revving every call feel good, or slow in a crisis?" Revisit when the second call-down arrives.

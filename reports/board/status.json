@@ -15,8 +15,8 @@
     },
     {
       "dept": "art",
-      "doing": "M1: readable grey-box colour plan (draft)",
-      "waiting": "Engine pick",
+      "doing": "#6 grey-box colour plan: draft card art-colours with mockups is in art.json",
+      "waiting": "Systems' answers on what must stand out (asked via the Lead); director's answer on art-colours and art-palette",
       "blocked": ""
     },
     {
@@ -27,8 +27,8 @@
     },
     {
       "dept": "mechanist",
-      "doing": "M1 #7: loop names drafted (reports/Mechanist - Loop names v0.md); names ready for the Systems loop page",
-      "waiting": "God name (locks #7); Lead: is Embers the currency Slag shards was meant to replace?",
+      "doing": "M1 #7: loop names v0 done; one card (names + casino-word fixes) drafted, with 2 before/after HUD mocks in board/img/",
+      "waiting": "God name: then I post the card",
       "blocked": ""
     }
   ]
