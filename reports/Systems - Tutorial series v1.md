@@ -30,9 +30,9 @@ Times are targets for a first-time player. **Each lesson:**
 |---|---|---|---|---|---|---|
 | 1 | **Move and gather** | 0:00 | you wake by the cold engine; the spilled pile is in view | "Gather the spilled coal and ore (0/30)" | nothing for 20 s: the pile glints | — |
 | 2 | **Feed the engine** | 0:20 | the pile is in your hands | "Feed the engine past the line" | coal only: "Add ore: coal burns, ore becomes bars" (`ignite_needs_ore`) | — |
-| 3 | **Wake it** (the hand crank) | 0:40 | the load is past the line | "Crank the engine awake" | 3 off-beat pulls: "Pull on the chuff" | — |
+| 3 | **Wake it** (the hand crank) | 0:40 | the load is past the line | "Climb to the lever and crank the engine awake" | 3 off-beat pulls: "Pull on the chuff" | — |
 | 4 | **Rev and shift** | 1:00 | the safe first burn (60 s, it can't melt down) | "Shift gears (0/3)" | released too early twice: "Let go when the needle is in the band" | — |
-| 5 | **Ship and collect** | 1:40 | the 3rd shift | "Ship the burn, then pick up the bars" | bars on the ground for 15 s: they glint | **ship once** → hand mining tool |
+| 5 | **Ship and collect** | 1:40 | the 3rd shift | "Ship the burn, then walk down and pick up the bars" | bars on the ground for 15 s: they glint | **ship once** → hand mining tool |
 | 6 | **Mine by hand** | 2:00 | the pile is gone | "Mine coal (0/15)" at the vein 10 m away | 3 off-beat strikes: "Strike in time for a twin" | — |
 | 7 | **Keep it hot** | 2:40 | the second burn ships | "Feed it again before it cools" | it goes cold the first time: "Cold engine: the field runs at half speed" | **mine 20 by hand** → **drill** |
 | 8 | **The drill** | 3:00 | the drill glows in the build menu | "Place a drill on coal" | placed off ore: a red outline | — |
@@ -74,3 +74,6 @@ No more objective lines. The research list is the goal list from then on.
 ## Open question for the director (on the card)
 - **Objective line or none?** Factorio's tutorial uses one; its freeplay uses none.
 - Systems' pick: the line for lessons 1–12 only, gone by minute 10. After that the game says nothing.
+
+## Update (round 8): the walk-up lever
+The lever is now a raised platform reached by a stair in the engine's face (`engine-brief/Systems - Engine layout options.md` §1d). Lessons 3 and 5 now include the climb and the walk down, about 4 s and 3 s, so each gets 5 s more.

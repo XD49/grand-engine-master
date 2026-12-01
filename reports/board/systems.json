@@ -283,46 +283,63 @@
     },
     {
       "id": "sys-engine-layout",
-      "title": "Where the engine takes ore in, gives bars out, and how far the ore lies",
-      "question": "Build these 3 mouth layouts and 3 ore distances as switchable settings, and pick them by playing 5 short sessions?",
-      "summary": "Your answers A–E: the output owns the centre, a few fixed mouths, the 1.5× pyramid (47 tiles), ore a bit further away, and decide by play before the shape. Every option below is a setting (a mouth table, an ore preset, the map size), so the Coder's test bed switches them and you choose by feel.",
+      "title": "Engine layout v2: mouths as settings, an output that grows, and the walk-up lever",
+      "question": "Make the mouths free settings, give each side a 2×3 bars tray whose faces open as the factory grows, and pick it all by play?",
+      "summary": "Your revise: mouth count per type and their range are now settings, not presets. The output must never be the bottleneck. Late game a side makes 3–6 bars/s; one belt carries 6.5/s and one inserter 1.1/s. A 2×3 tray that opens 1 → 3 belt faces gives up to 19.5/s per side, always at least 2× ahead. The lever is your locked walk-up station (the GM's Stroke Pulpit): a stair in the face to a platform above the output. The walk is about 15 m (4 s walk, 2.7 s sprint) and never crosses a mouth or a belt.",
       "images": [
         {
-          "file": "ArtSource/Board/Engine/layout_mouths.png",
-          "caption": "Mouths per side: M1 centre bay (feed and collect on one spot), M2 spread (room for inserters, upgrades add mouths), M3 corners in (a ring belt feeds 2 sides)."
+          "file": "ArtSource/Board/Engine/layout_output.png",
+          "caption": "Output options: T1 one tile (the one-line limit), T2 a 2×3 tray (pick), T3 three trays sorted by bar type, T4 more output tiles later."
+        },
+        {
+          "file": "ArtSource/Board/Engine/layout_mouthset.png",
+          "caption": "Input mouths as settings: how many of each type, their range from the centre, their order, and whether upgrades open them."
+        },
+        {
+          "file": "ArtSource/Board/Engine/layout_lever.png",
+          "caption": "The walk-up lever: a stair in the face to the platform above the output. A no-build lane keeps the way clear; floor → lever about 15 m, 4 s walk / 2.7 s sprint."
         },
         {
           "file": "ArtSource/Board/Engine/layout_ore.png",
-          "caption": "Ore distance: O1 close (160 m map), O2 a bit further (224 m map), O3 one starter pair close and the rest far (256 m map)."
+          "caption": "Ore distance (unchanged): O1 close, O2 a bit further (pick), O3 starter close and the rest far."
         },
         {
-          "file": "ArtSource/Board/Engine/layout_test.png",
-          "caption": "Decide by play: sessions 1–3 pick the mouths with O2, sessions 4–5 pick the ore distance. About 1 hour."
+          "file": "ArtSource/Board/Engine/layout_test2.png",
+          "caption": "Decide by play: change the settings live in the test bed; a late save shows the bottleneck fast."
         }
       ],
       "details": [
-        "M1 is best for the tutorial (2 m between feeding and bars) but crowded; M2 leaves room to grow (2 → 4 mouths per side); M3 invites a ring belt but splits feeding and bars by 20 m.",
-        "O1 makes the belt lesson weak (carrying barely hurts); O2 makes carrying hurt, then the belt fixes it; O3 keeps the tutorial close and then opens a main-bus game.",
-        "A bigger map means raiders walk further and the power field must grow to reach the starter ore (a knob).",
-        "Systems' pick to start the test bed: M1 + O2.",
-        "After the pick, the GM and Art shape the 1.5× pyramid around the winning mouths."
+        "Numbers: a belt carries about 6.5 items/s, an inserter about 1.1/s. A late side takes in 3 items/s and makes 3–6 bars/s; the whole engine 12–24 bars/s.",
+        "Rule: at every stage a side can give out at least 2× the bars it makes, so the engine never holds the factory back.",
+        "T2 starts with 1 open face (one spot to collect, good for the tutorial) and opens 3 belt faces with upgrades (19.5/s); inserters can take from any of its 7 edge tiles.",
+        "T3 (trays sorted by bar type) also works, but it removes the sorting puzzle; Systems would keep it as a later upgrade.",
+        "Mouth defaults: 1 fuel + 2 ore per side at 5–15 tiles from the centre, fuel inner; upgrades open more, up to your counts.",
+        "Rev and shift work only on the platform; F glides in when you step onto it. A burn becomes load → climb (4 s) → shift → walk down (3 s) for the bars, a beat in a 30 s burn. Hand feeding mid-burn means leaving the lever: a real choice, and why belts feel like relief.",
+        "The stair foot sits 7–8 tiles from the centre with a small no-build patch in front; the fuel mouth goes on the other side, and the mouths on the stair side start 10 tiles out.",
+        "Meanwhile the Coder builds only the 1.5× outline and the ore and map knobs.",
+        "Lever: the Pulpit is the pick; beside-the-tray and split-tray stay switchable in the test bed (lever_pos)."
       ],
-      "recommended": "play",
+      "recommended": "t2",
       "options": [
         {
-          "id": "play",
-          "label": "Build all as settings, I pick by play (recommended)",
-          "detail": "5 sessions of 10 min: M1/M2/M3 with O2, then the best mouths with O1 and O3."
+          "id": "t2",
+          "label": "T2 tray + mouth settings, I pick by play (recommended)",
+          "detail": "A 2×3 tray whose faces open with upgrades; all settings live in the test bed."
         },
         {
-          "id": "m1o2",
-          "label": "Just build M1 + O2",
-          "detail": "Skip the comparison; start from Systems' pick."
+          "id": "t3",
+          "label": "T3: three trays sorted by type",
+          "detail": "The engine sorts bars into iron, copper and other."
+        },
+        {
+          "id": "t4",
+          "label": "T4: more output tiles open along the side",
+          "detail": "1 → 3 single tiles with upgrades."
         },
         {
           "id": "revise",
           "label": "Revise",
-          "detail": "Tell me what to change or add."
+          "detail": "Tell me what to change."
         }
       ],
       "report": "reports/engine-brief/Systems - Engine layout options.md"
