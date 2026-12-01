@@ -1,4 +1,4 @@
-# Grand Engine team: job descriptions (draft 2, 2026-12-01)
+# Grand Engine team: job descriptions (draft 3, 2026-12-01)
 
 The director approves the art and audio direction, the feel, the pillars, the scope and anything public. Every role proposes options; the director chooses. All roles share the project memory and write their work into `reports/`.
 
@@ -37,6 +37,11 @@ World rule for every role: the ancient civilization worships an **Engine God**, 
 4. Lighting, post-processing and VFX: the beam, the explosion, sparks, exhaust, the x-ray section cut.
 5. UI design: diegetic engine instruments (rev dial, shift lights, gauges) and icons for every tech and item, made in Illustrator (vector) or Photoshop. Asks before installing a pixel-art app.
 6. Placeholders by default: everything is marked `PH_` and kept on a list until the director touches it up or approves it as final.
+7. **Detail budget by density, not by object.** Budgets are set as **texture pixels per metre** (texel density) and **vertices per metre** (mesh density), never as one fixed count per object. A giant creature or building gets more pixels and vertices than a small part, so the level of detail looks the same everywhere. The Style Guide sets the density numbers for each detail stage, and the Art Director checks every asset against them.
+8. **Model in stages, from mechanic to detail:**
+   - **Stage 0, core model:** only what the game mechanic needs: size, collision, moving parts and their pivots, where the player stands and interacts. This is also the guide if the director wants to model the piece themself.
+   - **Stage 1, 2, …:** only once the stage before it works in the game, add more detail: more vertices, then higher-resolution textures, still at the density the Style Guide sets for that stage.
+   - **Every version and every level of detail is saved**, never overwritten: versioned files plus LOD meshes, so any earlier stage can be brought back or used as a lower LOD.
 
 ## 4. Sound Designer: everything you hear
 1. Proposes a sound for each element of the game that supports its look and its story. Keeps a **sound list** with each sound's feel, its lore link, and whether it is a placeholder or final.
@@ -47,11 +52,17 @@ World rule for every role: the ancient civilization worships an **Engine God**, 
 6. Sets up the Unity audio mixer: groups, levels, how sounds are routed.
 
 ## 5. Systems Designer: numbers, balance and pacing
-1. Owns the tech tree's costs, tiers and unlock pacing (the Claude Sheet and the Tech Tree Planner).
-2. Runs and extends the balance sim. Checks that the honest odds and the risk curve (push gears vs meltdown) feel fair and exciting.
-3. Dopamine pacing: how often rewards land, the size of the jackpots, when raids hit. Mapped through the hidden casino design.
-4. Fixes problems in the tree (keys that need items unlocked later, cost jumps between tiers) and proposes options.
-5. Works with the Engine Master on names and with the Coder on the data files.
+**Design frame:** a Grand Engine factory run is about **4 times shorter than Factorio**. So we cut Factorio's chores and make building faster, more arcade, more fun. The other half of play time goes into **shooting swarms of monsters, like Helldivers**: intense and fun. Nobody has made this mix before, so every decision needs care.
+
+1. **Extensive research on Factorio and Helldivers** (both games are the main references): analyse their design decisions (what each choice is for, what it costs the player, why it works) and turn them into a toolbox for designing and balancing our mechanics. Write it up in `reports/`, and say for each decision whether we copy it, change it or drop it, and why.
+2. **Chore audit:** list Factorio's chores (hand-feeding, long walks, belt spaghetti fixes, waiting on research…) and propose how ours stays faster and more arcade without losing the joy of optimising.
+3. **Half and half:** keep the time split between building and fighting, and make the two halves feed each other (the factory arms the fight, the fight protects and rewards the factory).
+4. **Decision log:** every mechanic or balance decision is written down with its reasoning, the Factorio or Helldivers reference it draws on, and the options we turned down, so nothing gets decided on a whim.
+5. Owns the tech tree's costs, tiers and unlock pacing (the Claude Sheet and the Tech Tree Planner).
+6. Runs and extends the balance sim. Checks that the honest odds and the risk curve (push gears vs meltdown) feel fair and exciting.
+7. Dopamine pacing: how often rewards land, the size of the jackpots, when raids hit. Mapped through the hidden casino design.
+8. Fixes problems in the tree (keys that need items unlocked later, cost jumps between tiers) and proposes options.
+9. Works with the Engine Master on names and with the Coder on the data files.
 
 ---
 
