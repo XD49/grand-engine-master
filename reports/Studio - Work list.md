@@ -46,6 +46,7 @@ Parked until the loop is fun: #22, #23, #27, #28, #29, music. No new cards on pa
 | 31 | Engine P1 revise: ruin-to-rebuilt progression, lore for why the design is so, 1.5x size (director also mentions 2x), Casting Wheel placement one per side (in and out on the same side), front wheel clear of the front wall | GM | Art (grey box, renders) | now | | A card with renders |
 | 32 | PS2 look (round 4, approved) tried on other models and places before committing | Art | | next (after #31 renders) | | A card with pictures |
 | 33 | Kill reward revise: does K1 make a weak enemy weaker? Answer with Systems' tougher-enemy numbers | GM | Systems | now | | Revised card |
+| 35 | Shared engine heat hook: EngineCore publishes a global heat value + hot colour; any model's glowing parts read it (subgraph or HeatGlow component). Build with the engine (#8), about 2 h | Coder | Art | waiting | engine design lock (#31) | Part of the engine build |
 | 34 | Wall v3 build (`reports/Systems - Wall v3.md`, locked) and the in-game sound A/B switch (#25) | Coder | Systems, Sound | next (after heat pitch + needle) | | In the next build |
 
 ## Foundation rules (can come to the board anytime)
