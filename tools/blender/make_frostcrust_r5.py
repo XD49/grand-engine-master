@@ -3,7 +3,7 @@
 # ring 0 repeats on each sealed face): two 2x2 veins 3 m apart (ShapeVeins[0] = (0,0),(3,0), foot 5 x 2), types Iron, Coal, Copper.
 # Outline = the LD's blob rule (patch_look 1, round 4 O1): a superellipse round the vein box with 2-3 lobes; every vein whole with
 # >= 0.25 m margin; spill <= patch_pad_m (1 m); loose stones in the spill. A new seed per patch, so no two patches match.
-# One FBX per ore type: GrandEngine/Assets/_Game/Art/Ore/PH_OrePatch_<Ore>_s0_v08.fbx (+ its PNGs next to it). Pivot = the centre of
+# One FBX per ore type: GrandEngine/Assets/_Game/Art/Ore/PH_OrePatch_<Ore>_s0_v09.fbx (+ its PNGs next to it). Pivot = the centre of
 # the pair's 5 x 2 foot, on the ground; long axis along Unity X; world-aligned convention (mesh turned 180 deg, like the Gasket).
 #   OrePatch_<Ore>
 #     OreDecal      quad 10 x 6 m, alpha-blended (128 px/m, 16 colours), M_OreDecal_<Ore>
@@ -18,13 +18,13 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 import make_frostcrust_r4 as R4
 F3, FT, R, P, SF, V, FC0 = R4.F3, R4.FT, R4.R, R4.P, R4.SF, R4.V, R4.FC0
-VER = "v08"; R4.VER = VER; FT.VER = VER
+VER = "v09"; R4.VER = VER; FT.VER = VER
 RD, TEXD = R4.RD, R4.TEXD
 hexf = R4.hexf
 OUTDIR = os.path.join(R.ROOT, "GrandEngine", "Assets", "_Game", "Art", "Ore"); os.makedirs(OUTDIR, exist_ok=True)
 # ore look per type: bed, nugget, rim (copper = round 3; iron and coal match Ore.Color in GameState.cs)
 ORES = {"Iron":   ("#4A4440", "#5C6168", "#8A4A2A"),          # grey-blue metal + rust (pale nuggets read as frost)
-        "Coal":   ("#8A7E70", "#2E2C2E", "#6A6662"),          # dark lumps on a lighter bed, pale glint rim (never near-black)
+        "Coal":   ("#6E6458", "#2E2C2E", "#585450"),          # v09 director: a bit darker (v08 bed #8A7E70); lumps stay at the 0.26 floor (never near-black)
         "Copper": ("#4A3E38", "#D9773A", "#5E9A7A")}
 ROWY = {"Iron": 8.0, "Coal": 0.0, "Copper": -8.0}
 FX, TX = -5.0, 5.0                                                        # frozen / thawed render slots

@@ -1,8 +1,10 @@
-# Art - Frozen ore patch game model, stage 0 (frost step 5, v08)
+# Art - Frozen ore patch game model, stage 0 (frost step 5, v09)
 
 Art Director, 2026-12-02. This builds the director-locked frost round 4 pick (O1 Blob) as game files. The Lead OK'd it with the card at the end.
 
-Card: `reports/board/img/Art - Frost crust step 5 ore patches.png`.
+Card: `reports/board/img/Art - Frost crust step 5 ore patches.png` (now shows v09).
+
+**v09 (2026-12-02, director YES on art-frost-s5 with "make coal a bit darker"):** only coal changed. Its bed goes #8A7E70 to #6E6458 and its rim #6A6662 to #585450; the lumps stay #2E2C2E at the 0.26 floor, so it is darker but never near-black and still separates from the court dust #7A756C. Iron and copper are rebuilt with the same look. Use v09; v08 is kept.
 
 ## Why 3 files
 Frozen ore only appears as the ring-0 starter **pair** copied onto a sealed face (`Layout.FrozenSlots`, `ShapeVeins[0]`). A pair is two 2 x 2 veins 3 m apart, a 5 x 2 tile foot. The types are Iron, Coal and Copper. That gives one prefab per ore type.
@@ -10,17 +12,18 @@ Frozen ore only appears as the ring-0 starter **pair** copied onto a sealed face
 ## Files
 | File | What |
 |---|---|
-| `GrandEngine/Assets/_Game/Art/Ore/PH_OrePatch_{Iron,Coal,Copper}_s0_v08.fbx` | The game models |
-| `GrandEngine/Assets/_Game/Art/Ore/{oredecal,frostdecal}_<Ore>_v08.png` | The decal textures the FBX references (128 px/m, 16 colours, alpha) |
+| `GrandEngine/Assets/_Game/Art/Ore/PH_OrePatch_{Iron,Coal,Copper}_s0_v09.fbx` | The game models |
+| `GrandEngine/Assets/_Game/Art/Ore/{oredecal,frostdecal}_<Ore>_v09.png` | The decal textures the FBX references (128 px/m, 16 colours, alpha) |
 | `tools/blender/make_frostcrust_r5.py` | Generator (imports the r4 module; never overwrites an FBX) |
-| `ArtSource/Environment/FrostCrust/PH_FrostCrust_r5_v08.blend` | Source scene |
-| `ArtSource/Environment/FrostCrust/renders/crust_r5_*_v08.png` | Frozen and thawed renders per ore, plus a game-distance view |
+| `ArtSource/Environment/FrostCrust/PH_FrostCrust_r5_v09.blend` | Source scene |
+| `ArtSource/Environment/FrostCrust/renders/crust_r5_*_v09.png` | Frozen and thawed renders per ore, plus a game-distance view |
 | `tools/comfy/make_frostcrust_r5_sheet.py` | Builds the card |
 
-**Superseded, not used:** v05, v06 and v07 in the same `Art/Ore/` folder.
+**Superseded, not used:** v05, v06, v07 and v08 in the same `Art/Ore/` folder.
 - v05 had pale iron nuggets that read as frost and flat coal, and its PNGs were not next to the FBX.
 - v06 had the PNGs fixed but the same colours.
 - v07 had the colours fixed, but its loose bits went up to 0.18 m past the 1 m pad.
+- v08 was the approved look with the lighter coal.
 - They can be deleted (with the `.fbm` folders and the `.meta` files Unity made). I left them because I don't delete files outside a clean rebuild.
 
 ## Format

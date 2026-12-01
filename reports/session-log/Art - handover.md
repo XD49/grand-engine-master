@@ -322,3 +322,15 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
 - Lead: outline go for collider cuts only (slots + mouth openings), no recess. Outline v07 = v06 + the 8 intake mouths cut out of COL_Engine (checked). The Lead keeps all versions (ore v05/v06 stay on disk, uncommitted). Lead committed ore v07; v08 (pad clip) is the one to use.
 - Systems: tray redo A "the Lips" would make the face behind the trays solid, with arches and a hood (engine-brief/Systems - Intake trays out of the outline.md); only the plate bay x ±5 stays recessed. Outline work waits for the director's tray pick.
 - Lead committed and pushed everything (ed96866). The frost card shows v08 (board v86). The icons went to the UI Designer. Old ore versions are kept on disk, out of the game. HOLD the lever box + recess until the director picks a tray shape.
+
+## 2026-12-02 (late): coal v09, frozen-ground options, outline v08 (intake A)
+- **Coal v09:** `PH_OrePatch_{Iron,Coal,Copper}_s0_v09.fbx`. Only the coal bed and rim are darker; the frost card was rebuilt with v09. The ore notes doc is updated.
+- **Frozen ground (director's note on art-frost-s5):** options A/B/C, with B as my lean. Doc: `reports/Art - Frozen ground options v01.md`; card: `reports/board/img/Art - Frozen ground options v01.png`. Systems and the LD were asked; their reads are pending and go into the doc.
+- **Outline v08:**
+  - The recess is now only the plate bay (±5).
+  - The Lips mouths are at ±11.5/±13.5 in the outer face, with a hood brow per side.
+  - COL_Engine is solid behind the trays, with 16 mouth cuts.
+  - Section v08 in the outline doc.
+  - The LD needs to re-run the grey box clash with v08 and its new trays.
+- **Pulpit lever box (UI ask 2):** still held. Ask the Lead whether the trays-out pick moves the Pulpit.
+- Nothing committed (the Lead commits).

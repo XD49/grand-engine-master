@@ -82,3 +82,24 @@ Art Director, 2026-12-02, made on the Lead's go-ahead under rule 17: layout geom
 - **File:** `GrandEngine/Assets/_Game/Art/Layout/PH_EngineOutline_s0_v07.fbx`. Same as v06, plus one box per mouth cut out of `COL_Engine`: x 10.5 ± 0.8 (both sides of each face), from the sill 0.15 to the crown 1.95, and 2 m deep from the recess back wall. The collider is now 248 verts / 444 tris. The visible meshes are unchanged.
 - **Check:** with the LD's triangle test, all 8 mouths now have side walls in the collider (v06 had none), and the slots stay clear. The recess is still not widened.
 - **Rebuild v06:** `-- --ver v06`.
+
+## v08 (2026-12-02): intake A, the trays stick out (sys-trays-out A, locked)
+- **File:** `GrandEngine/Assets/_Game/Art/Layout/PH_EngineOutline_s0_v08.fbx`, 8,008 verts / 13,332 tris, 59 nodes. v07 is kept.
+- **The intake recess is gone.** The recess shrinks to the plate bay: x ±5, 2 m deep (o −2..0), open top. The Casting Wheel slot and the flywheel bay are unchanged. Behind the trays (x ±10..15), the face is solid at 23.5.
+- **The "Lips" mouths (GM §5):**
+  - One arch per basin, cut into the outer face, centred x ±11.5 (fuel) and ±13.5 (ore).
+  - Each is 1.4 m wide, with the sill at 0.1 (the brass lip) and the crown at 1.3. The carved band is 0.2 m with 16 ticks and the open-valve keystone. The bands of the two arches meet at x ±12.5.
+  - 0.6 m straight in, then the chute drops out of sight, as in v04.
+  - The poppet valve sits in the head (0.44 m disc at 1.0 m), still its own node.
+  - Names: `Arch_<Face>_<Side>_Fuel|Ore`, `Valve_<Face>_<Side>_Fuel|Ore`.
+- **Smaller than the v03–v07 arches** (1.6 × 1.8). This lets the hood brow stay at about 1.8 m, as Systems and the GM asked.
+- **Hood:** `Hood_<Face>_<Side>`, one brow per side over both mouths. It runs x ±10.3..14.7 and projects 0.3 m from the face, over the back 0.3 m strip only. The slab is 1.55..1.75 with a sloped cap to 1.97 at the wall. Material M_PH_IntakeBand. Look only.
+- **COL_Engine:**
+  - The side boxes now run from x ±5 (the plate bay), so the face is solid to 3 m behind the trays.
+  - The 16 mouths are cut out of it: x ± 0.7, sill to crown, 2 m deep from the outer face.
+  - The slot and bay cuts are as in v06.
+- **Not in this file:** the trays themselves (the LD's twin pits 2 m out, the apron and the rims). The old `LD_Trays_Z2_s0.fbx` basins sat inside the recess and no longer fit.
+- **Renders:**
+  - `renders/FC_EO_iso_v08.png` (all 4 faces);
+  - `renders/FC_EO_lips_a_v08.png` (one Lips pair with its hood).
+- **Rebuild v07:** `-- --ver v07`.

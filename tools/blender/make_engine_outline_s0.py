@@ -20,7 +20,7 @@ import make_forecourt_s0 as FC
 R, P = FC.R, FC.P
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
-VER = arg("--ver", "v07")      # v07: + the 8 intake mouths cut out of COL_Engine (Lead); v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
+VER = arg("--ver", "v08")      # v08: intake A (trays out): recess = plate bay +-5, Lips mouths +-11.5/+-13.5 in the outer face + hood brows; v07: + the 8 intake mouths cut out of COL_Engine (Lead); v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
 GM4 = VER >= "v04"
 COLCUT = VER >= "v06"
 MOUTHCOL = VER >= "v07"
@@ -45,6 +45,15 @@ FACES = "SENW"
 # slopes down into a dark chute (dark, not near-black); 0.2 m carved band (outer 2.0 m) with 16 tick notches + the open-valve keystone;
 # a lifted poppet valve head (0.8 m disc) in the top of the opening, its own node so the code can drop it shut later. Visual only.
 AX, AR, ASILL, ASPRING = 10.5, 0.8, 0.15, 1.15                # centre x, head radius, sill, spring line (sill + 1.8 - r)
+# v08 (2026-12-02, sys-trays-out A locked): the trays stick 2 m OUT of the face, so the intake recess goes. The recess shrinks to the
+# plate bay (x +-5, 2 m deep, open top); the face is solid behind the trays and carries the GM "Lips" mouths: one arch per basin,
+# centred x +-11.5 (fuel) and +-13.5 (ore), cut into the OUTER face; one hood brow over both per side (projects 0.3 m, top ~1.85 m,
+# over the back 0.3 m strip only). Arches are smaller so the brow stays at ~1.8 m: 1.4 m wide, sill 0.1 (the brass lip), crown 1.3.
+TRAYA = VER >= "v08"
+AXS, FY = (AX,), (H if TRAYA else IN)                        # arch centres (local x > 0) and the wall plane (|y|) they are cut into
+if TRAYA:
+    RX = 5.0; AXS = (11.5, 13.5); AR, ASILL, ASPRING = 0.7, 0.1, 0.6
+HOOD = (10.3, 14.7, 0.3, 1.55, 1.85)                         # v08 brow: x0, x1, projection, bottom, top
 
 def rotk(parts, k):                                          # k = 0 south (face at y = -H), 1 east, 2 north, 3 west (world axes)
     return FC.rot(parts, k)
@@ -71,18 +80,18 @@ def loft(a, b):
 
 def arch_cutters(k):
     out = []
-    for sx in (-1, 1):
-        x0 = sx * AX
-        out.append(loft(arch_ring(x0, -IN - 0.3, ASILL), arch_ring(x0, -IN + 0.6, ASILL)))       # 0.6 m straight in
+    for sx, ax in [(a, b) for a in (-1, 1) for b in AXS]:
+        x0 = sx * ax
+        out.append(loft(arch_ring(x0, -FY - 0.3, ASILL), arch_ring(x0, -FY + 0.6, ASILL)))       # 0.6 m straight in
         if GM4:   # v04: a 0.5 m lip at the 0.6 m mark, then the floor slopes down below the ground, out of sight
-            out.append(loft(arch_ring(x0, -IN + 0.59, -0.35), arch_ring(x0, -IN + 2.0, -0.9)))
+            out.append(loft(arch_ring(x0, -FY + 0.59, -0.35), arch_ring(x0, -FY + 2.0, -0.9)))
         else:
-            out.append(loft(arch_ring(x0, -IN + 0.55, ASILL), arch_ring(x0, -IN + 2.0, 0.03)))     # the chute, floor sloping down
+            out.append(loft(arch_ring(x0, -FY + 0.55, ASILL), arch_ring(x0, -FY + 2.0, 0.03)))     # the chute, floor sloping down
     return rotk(out, k)
 
 def band_parts(x0, k):
     """carved band round the head and sides (0.2 m, outer 2.0 m), proud 0.04 of the back wall; 16 ticks; keystone"""
-    y0, y1 = -IN - 0.04, -IN + 0.001
+    y0, y1 = -FY - 0.04, -FY + 0.001
     band, ticks, key = [], [], []
     band.append(R.p_box((x0 - AR - 0.2, y0, ASILL), (x0 - AR, y1, ASPRING)))
     band.append(R.p_box((x0 + AR, y0, ASILL), (x0 + AR + 0.2, y1, ASPRING)))
@@ -93,7 +102,7 @@ def band_parts(x0, k):
         band.append((p, [(0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6), (0, 1, 3, 2), (4, 6, 7, 5)]))
     for sx in (-1, 1):                                                     # 4 ticks up each side + 8 round the head = 16 fires
         for j in range(4):
-            z = ASILL + 0.18 + j * 0.27; xc = x0 + sx * (AR + 0.1)
+            z = (ASILL + 0.1 + j * (ASPRING - ASILL - 0.15) / 3) if TRAYA else (ASILL + 0.18 + j * 0.27); xc = x0 + sx * (AR + 0.1)
             ticks.append(R.p_box((xc - 0.07, y0 - 0.012, z - 0.025), (xc + 0.07, y0 + 0.01, z + 0.025)))
     for i in range(8):
         a = math.pi * (i + 0.5) / 8
@@ -106,10 +115,10 @@ def band_parts(x0, k):
     return rotk(band, k), rotk(ticks, k), rotk(key, k)
 
 def valve_parts(x0, k):
-    zc, vr = (1.68, 0.28) if GM4 else (1.45, 0.4)                          # v04: up in the arch head (crown 1.95), 0.56 m disc
-    return rotk([R.p_cyl((x0, -IN + 0.25, zc), (x0, -IN + 0.33, zc), vr, 16),             # lifted poppet head
-                 R.p_cyl((x0, -IN + 0.33, zc), (x0, -IN + 0.45, zc), vr, 16, r2=vr * 0.3), # fillet
-                 R.p_cyl((x0, -IN + 0.45, zc), (x0, -IN + 1.4, zc), 0.05, 8)], k)        # stem into the chute
+    zc, vr = (ASPRING + 0.4, 0.22) if TRAYA else ((1.68, 0.28) if GM4 else (1.45, 0.4))                          # v04: up in the arch head (crown 1.95), 0.56 m disc
+    return rotk([R.p_cyl((x0, -FY + 0.25, zc), (x0, -FY + 0.33, zc), vr, 16),             # lifted poppet head
+                 R.p_cyl((x0, -FY + 0.33, zc), (x0, -FY + 0.45, zc), vr, 16, r2=vr * 0.3), # fillet
+                 R.p_cyl((x0, -FY + 0.45, zc), (x0, -FY + 1.4, zc), 0.05, 8)], k)        # stem into the chute
 
 def cut_step0(step0):
     """v03: Step0 = one box minus the recesses (open top) and the 8 arch tunnels (EXACT boolean; new faces take the cutter material)"""
@@ -139,9 +148,9 @@ def cut_step0(step0):
         for k in range(4):                                      # undo FC.rot k: local = R(-k) * world
             cs, sn = [(1, 0), (0, 1), (-1, 0), (0, -1)][k]
             lx, ly = c.x * cs + c.y * sn, -c.x * sn + c.y * cs
-            if ly < -IN + 0.005 and ly > -H: continue
-            if abs(abs(lx) - AX) <= AR + 0.01 and -IN + 0.005 < ly < -IN + 2.05 and c.z < STEP_H - 0.1:
-                poly.material_index = dd if (GM4 and ly > -IN + 0.62) else di; break
+            if ly < -FY + 0.005 and ly > -H: continue
+            if min(abs(abs(lx) - a) for a in AXS) <= AR + 0.01 and -FY + 0.005 < ly < -FY + 2.05 and c.z < STEP_H - 0.1:
+                poly.material_index = dd if (GM4 and ly > -FY + 0.62) else di; break
 
 def cut_slots(obj, mat):
     """v05, per face (local south, ly = -r): the notch's open top runs back over the Casting Wheel and the bevel shaft to the
@@ -164,9 +173,9 @@ def cut_mouths(obj):
     import bmesh
     coll = bpy.data.collections.new("MouthCutters"); bpy.context.scene.collection.children.link(coll); cuts = []
     for k in range(4):
-        for sx in (-1, 1):
-            x0 = sx * AX
-            c = R.obj("CUT_Mouth_%d_%d" % (k, sx), rotk([R.p_box((x0 - AR, -IN - 0.1, ASILL), (x0 + AR, -IN + 2.0, ASPRING + AR))], k), "eng0", coll=coll)
+        for sx, ax in [(a, b) for a in (-1, 1) for b in AXS]:
+            x0 = sx * ax
+            c = R.obj("CUT_Mouth_%d_%d_%d" % (k, sx, int(ax * 10)), rotk([R.p_box((x0 - AR, -FY - 0.1, ASILL), (x0 + AR, -FY + 2.0, ASPRING + AR))], k), "eng0", coll=coll)
             bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(c.data); bm.free(); cuts.append(c)
     m = obj.modifiers.new("Mouths", "BOOLEAN"); m.operation = "DIFFERENCE"; m.solver = "EXACT"
     m.operand_type = "COLLECTION"; m.collection = coll
@@ -188,14 +197,22 @@ def build():
     if ARCHES:
         st0 = R.obj("Step0", [R.p_box((-H, -H, (-1.0 if GM4 else 0)), (H, H, STEP_H))], "eng0"); st0.parent = root; cut_step0(st0)   # v04: box goes 1 m below ground so the chute drops out of sight
         for k in range(4):
-            for i, sx in enumerate((-1, 1)):
-                b, t, kk = band_parts(sx * AX, k); nm = "%s_%s" % (FACES[k], SIDE[k][i])
+            for i, sx, ax in [(i, sx, ax) for i, sx in enumerate((-1, 1)) for ax in AXS]:
+                b, t, kk = band_parts(sx * ax, k); nm = "%s_%s" % (FACES[k], SIDE[k][i]) + (("_Fuel" if ax < 12.5 else "_Ore") if TRAYA else "")
                 parts = [R.obj("ArchBand_" + nm, b, "band"), R.obj("ArchTicks_" + nm, t, "arch_dark"), R.obj("ArchKey_" + nm, kk, "brass")]
                 bpy.ops.object.select_all(action="DESELECT")
                 for o in parts: o.select_set(True)
                 bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join()
                 a = bpy.context.view_layer.objects.active; a.name = a.data.name = "Arch_" + nm; a.parent = root
-                R.obj("Valve_" + nm, valve_parts(sx * AX, k), "valve").parent = root
+                R.obj("Valve_" + nm, valve_parts(sx * ax, k), "valve").parent = root
+            if TRAYA:                                        # v08: one hood brow per side over both Lips mouths (a slab + a sloped cap)
+                for i, sx in enumerate((-1, 1)):
+                    x0, x1, pj, zb, zt = HOOD; a0, a1 = sorted((sx * x0, sx * x1))
+                    slab = R.p_box((a0, -H - pj, zb), (a1, -H + 0.001, zt - 0.1))
+                    cap = ([(a0, -H - pj, zt - 0.1), (a1, -H - pj, zt - 0.1), (a1, -H + 0.001, zt - 0.1), (a0, -H + 0.001, zt - 0.1),
+                            (a0, -H - pj, zt - 0.02), (a1, -H - pj, zt - 0.02), (a1, -H + 0.001, zt + 0.12), (a0, -H + 0.001, zt + 0.12)],
+                           [(0, 3, 2, 1), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)])
+                    R.obj("Hood_%s_%s" % (FACES[k], SIDE[k][i]), rotk([slab, cap], k), "band").parent = root
     else:
         R.obj("Step0", step0_parts(), "eng0").parent = root
     for i in range(1, 4):
@@ -257,7 +274,7 @@ if __name__ == "__main__":
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SRC, "PH_EngineOutline_s0_%s.blend" % VER))
     # check: re-import with the Gasket and the LD's trays, print Unity-axis bounds, render
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-    for f in ("PH_EngineOutline_s0_%s.fbx" % VER, "PH_Gasket_s0_v04.fbx", "LD_Trays_Z2_s0.fbx"):
+    for f in ("PH_EngineOutline_s0_%s.fbx" % VER, "PH_Gasket_s0_v04.fbx") + (() if TRAYA else ("LD_Trays_Z2_s0.fbx",)):   # v08: the old in-recess trays no longer fit
         if os.path.exists(os.path.join(OUTDIR, f)): bpy.ops.import_scene.fbx(filepath=os.path.join(OUTDIR, f), axis_forward="-Z", axis_up="Y")
     for o in bpy.data.objects:
         if o.type == "MESH" and (o.name.startswith(("Step", "Intake_", "COL_Engine", "Core", "Basin_inL", "Plate_out"))):
@@ -271,3 +288,6 @@ if __name__ == "__main__":
     FC.shot("EO_iso", FC.iso_cam("C_eo", (0, 0, 3), 70))
     FC.shot("EO_recess_south", FC.iso_cam("C_rs", (0, 23.5, 1.5), 22))      # Blender +Y = Unity -Z (south)
     FC.shot("EO_recess_north_trays", FC.iso_cam("C_rn", (0, -23.5, 1.5), 22, yaw=225))
+    if TRAYA:                                                   # which side faces the camera depends on the import; render both
+        FC.shot("EO_lips_a", FC.iso_cam("C_la", (-12.5, 23.5, 0.9), 9, yaw=225))
+        FC.shot("EO_lips_b", FC.iso_cam("C_lb", (12.5, -23.5, 0.9), 9, yaw=45))
