@@ -1,0 +1,73 @@
+# Systems: R3 smoke fronts, the numbers (answers to the Level Designer)
+
+Systems Designer, 2026-12-02. Answers the Systems asks in `Level Designer - Raid routes v2 (R3 smoke fronts).md`. It follows the raid addendum in `Systems - First raid fight.md`: raids come as groups with no visible waves, the base can be destroyed, and the numbers are hardcore.
+
+## 1. Front size and count
+**Confirmed:**
+- `front_w_m` 40.
+- `front_shift_deg` 30–60, never the same spot twice in a row.
+- `front_count` 1.
+
+**Two retunes against raid points:**
+- **Big raids:** `front_count` 2, with the raid points split **60/40** (`front_split` 0.6). The second front opens **at least 90° away** (`front2_min_deg` 90), so one wall face can't cover both. Each of the two fronts is **30 m wide**, so the total stays close to one 40 m front, spread out.
+- **Front width grows with raid points:** `front_w_m` = 30 + 1 m per 10 raid points, from 30 up to `front_w_max_m` 60. Small early raids are about 30–35 m wide; late raids reach 60 m.
+
+## 2. Holes per front: hardness by tier
+**Kept:** `front_gather_m` 12 and `gap_seek_m` 20.
+
+**New:** a cap on chewed holes per front, `front_holes_max`, that rises with the tier:
+
+| Tier | `front_holes_max` | Holes in a full-wall raid (front + off-line group + Knocker) |
+|---|---|---|
+| 0–1 | 2 | 2–4 |
+| 2 | 3 | 3–5 |
+| 3+ | 4 | 4–6 |
+
+**How the cap works:** a group that can't start a new hole joins the nearest hole of its own front, even one more than 12 m away.
+
+**Why:** at tier 1 the player has a gun and a few walls. The wall should buy them time, so they learn that holes are "where to stand". Later raids spread wider.
+
+## 3. The off-line group
+- **Kept:** 1 in 4 (`group_offline_share` 0.25) for tiers 0–1.
+- **Harder later:** it rises to **0.33 from tier 2**, through a new knob `group_offline_share_t2`.
+- **Where it comes from:** the off-line group spawns 30–60° off the front, inside the open faces' sectors only. It never comes out of a sealed face.
+
+## 4. The nest
+- **Confirmed:** `nest_front_pull_deg` 30.
+- **New:** while a nest stands, the front's `front_shift_deg` is cut to 0–30, so it still moves a little.
+- **Clearing the nest:** raid points drop **20%** for the next 2 raids (`nest_clear_relief` 0.2), so destroying it feels like a reward.
+
+## 5. The open gate: a kill funnel, with a cap
+**Yes, it's the reward.** It's the skill Helldivers and tower-defence games teach: leave a door, guard the door.
+
+**Cap:** at most **6 raiders inside one gap's funnel at a time** (`gap_cap` 6). Past that:
+- extra raiders chew the nearest wall tile within `front_gather_m`, which counts as a new hole under the `front_holes_max` cap;
+- **Hunters** ignore the cap. They come through the gate and go for you.
+- **Knockers** never gap-seek. They walk straight at the engine, as in wall v3.
+
+The gate then takes the bulk of a raid, but not all of it. A 40 m front with 20+ raiders still opens 1–2 holes beside it.
+
+## Pass check: losses against the bot passes
+These fold into the raid addendum's hardcore numbers. The Coder's bot runs three passes: no walls, fully walled, and one gate left open.
+
+| Pass (tier 1 raid, player not defending) | Buildings destroyed |
+|---|---|
+| No walls | 6–10 (as the raid addendum) |
+| Fully walled | 3–6 |
+| One gate open | 4–7 (the funnel is only good if you're at it) |
+
+| Pass (bot defending) | Buildings destroyed |
+|---|---|
+| No walls | 1–3 |
+| Fully walled | 0–2 |
+| One gate open, bot at the gate | 0–1 |
+
+**If walled and undefended loses fewer than 3:** the wall is too strong. Raise `front_holes_max` by 1 or cut `WallHp` 60 → 45.
+
+## New and changed knobs (`knobs.csv`, Raid section)
+`front_w_m` 40, `front_w_max_m` 60, `front_shift_deg` 30–60, `front_count` 1, `front_split` 0.6, `front2_min_deg` 90, `front_gather_m` 12, `gap_seek_m` 20, `front_holes_max` 2/3/4 by tier, `group_offline_share` 0.25, `group_offline_share_t2` 0.33, `nest_front_pull_deg` 30, `nest_clear_relief` 0.2, `gap_cap` 6.
+
+## For the director's card (the Level Designer's question 3)
+The Systems view to put on it:
+- **The pick:** "gate funnel with a cap, holes rising by tier". It's hard from the start, gets harder with tiers, and skill is always rewarded.
+- **Option "harder still":** `front_holes_max` 4 from tier 0 and no gap-seek.

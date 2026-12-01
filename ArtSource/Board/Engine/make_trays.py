@@ -36,7 +36,7 @@ def side(cx, ey, T, trays, label=""):
 
 # 1. Three layouts
 T = 15.0
-s = title("Every mouth a tray: 3 layouts (one side shown)", "pits at the foot of the face; the engine pulls from the intake pits and drops bars into the output pits. Dashed red = the Pulpit above")
+s = title("Every mouth a tray: 3 layouts (one side shown)", "trays at the foot of the face; the engine pulls from the intake trays and drops bars into the output trays. Dashed red = the Pulpit above")
 L = [("Y1: 3 trays (2 in, 1 out)", [("ore", -12, 2, 2, 1), ("out", -1, 3, 2, 1), ("fuel", 5, 2, 2, 1)], "simplest: in · out · in"),
      ("Y2: 5 trays (2 in, 3 out), pick", [("ore", -12, 2, 2, 1), ("out", -4, 2, 2, 1), ("out", -1, 3, 2, 1), ("out", 3, 2, 2, 1), ("fuel", 8, 2, 2, 1)], "most room; later each output takes one bar type"),
      ("Y3: troughs (2 long in, 1 out)", [("ore", -15, 6, 1, 1), ("out", -1, 3, 2, 1), ("fuel", 5, 6, 1, 1)], "a row of inserters: Factorio smelter look")]
@@ -45,17 +45,17 @@ for i, (n, trays, note) in enumerate(L):
     s += f'<rect x="24" y="{y0}" width="952" height="156" rx="8" fill="#33302a"/>'
     s += side(290, y0 + 14, T, trays)
     s += tx(640, y0 + 40, n, "#e9e6df", "k") + tx(640, y0 + 66, note, "#d8d2c6")
-    s += tx(640, y0 + 92, ["in 6.6/s (inserters) · out 6.5 → 19.5/s", "in 6.6/s · out 6.5 → 19.5/s across 3 pits", "in 8.8/s · out 6.5 → 19.5/s"][i], "#7fe08a", "k")
+    s += tx(640, y0 + 92, ["in 6.6/s (inserters) · out 6.5 → 19.5/s", "in 6.6/s · out 6.5 → 19.5/s across 3 trays", "in 8.8/s · out 6.5 → 19.5/s"][i], "#7fe08a", "k")
     s += tx(640, y0 + 118, "late need: in 3/s, out 6/s → ✓ 2× or more", "#b9b4aa")
-for j, (c, l) in enumerate([(FUEL, "fuel pit"), (ORE, "ore pit"), (OUTC, "bar pit"), ("#8a7a5a", "stair"), (LEV, "Pulpit (above)")]):
+for j, (c, l) in enumerate([(FUEL, "fuel tray"), (ORE, "ore tray"), (OUTC, "bar tray"), ("#8a7a5a", "stair"), (LEV, "Pulpit (above)")]):
     s += f'<rect x="{470+j*102}" y="72" width="10" height="10" fill="{c}"/>' + tx(484 + j * 102, 82, l, "#b9b4aa")
 sc['layouts'] = s
 
-# 2. How an intake pit is fed
-s = title("How an intake pit is filled: hand, belt or inserter, on any edge", "a typed pit: the ore pit takes ore only; a wrong item stops at the edge, so the engine never eats a mistake")
+# 2. How an intake tray is fed
+s = title("How an intake tray is filled: hand, belt or inserter, on any edge", "a typed tray: the ore tray takes ore only; a wrong item stops at the edge, so the engine never eats a mistake")
 T = 34; cx, ry = 330, 200
 s += f'<rect x="{cx-7*T}" y="{ry-2*T}" width="{14*T}" height="{2*T}" fill="#3e3a33" stroke="#6a6050"/>' + tx(cx, ry - 0.9 * T, "engine face", "#8a8070", "m", "middle")
-s += f'<rect x="{cx-T}" y="{ry}" width="{2*T}" height="{2*T}" fill="{ORE}"/>' + tx(cx, ry + T + 5, "ore pit", "#1d1f24", "k", "middle")
+s += f'<rect x="{cx-T}" y="{ry}" width="{2*T}" height="{2*T}" fill="{ORE}"/>' + tx(cx, ry + T + 5, "ore tray", "#1d1f24", "k", "middle")
 for k in range(5): s += f'<circle cx="{cx-0.6*T+(k%3)*0.6*T}" cy="{ry+0.4*T+(k//3)*0.9*T}" r="5" fill="#2f4f66"/>'
 # edge tiles
 for (ex, ey) in [(-2, 0), (-2, 1), (1, 0), (1, 1), (-1, 2), (0, 2)]:
@@ -73,8 +73,8 @@ s += tx(cx + 1.2 * T, ry + 2.6 * T, "coal on the ore belt: stops here", FUEL, "k
 s += tx(cx - 6.5 * T, ry + 5.6 * T, "green dashes = edge tiles: any of them works", "#7fe08a", "k")
 rows = [("By hand", "stand at any edge, hold E: your whole carry of the right type pours in", "instant"),
         ("Belt", "a belt ending into any edge tile tips its items in", "6.5/s"),
-        ("Inserter", "on any edge tile, dropping into the pit", "1.1/s each"),
-        ("Full pit", "belts and inserters wait; you see the pile", "fuel 12 · ore 24+12/lvl")]
+        ("Inserter", "on any edge tile, dropping into the tray", "1.1/s each"),
+        ("Full tray", "belts and inserters wait; you see the pile", "fuel 12 · ore 24+12/lvl")]
 for j, (a, b, c) in enumerate(rows):
     y = 120 + j * 100
     s += f'<rect x="640" y="{y}" width="336" height="88" rx="6" fill="#33302a"/>' + tx(656, y + 28, a, "#e9e6df", "k") + tx(960, y + 28, c, "#7fe08a", "k", "end")
@@ -82,7 +82,7 @@ for j, (a, b, c) in enumerate(rows):
 sc['feed'] = s
 
 # 3. Y2 opens in steps
-s = title("Y2 opens in steps: it starts as 3 pits, grows to 5", "the side bar pits sit under grates until their upgrade; later a sorting upgrade gives each bar pit one bar type")
+s = title("Y2 opens in steps: it starts as 3 trays, grows to 5", "the side bar trays sit under grates until their upgrade; later a sorting upgrade gives each bar tray one bar type")
 T = 15.0
 steps = [("Start (tutorial)", [("ore", -12, 2, 2, 1), ("out", -4, 2, 2, 0), ("out", -1, 3, 2, 1), ("out", 3, 2, 2, 0), ("fuel", 8, 2, 2, 1)], "out 6.5/s"),
          ("Side outputs 1 + 2", [("ore", -12, 2, 2, 1), ("out", -4, 2, 2, 1), ("out", -1, 3, 2, 1), ("out", 3, 2, 2, 1), ("fuel", 8, 2, 2, 1)], "out 19.5/s"),
