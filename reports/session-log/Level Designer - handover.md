@@ -1,5 +1,17 @@
 # Level Designer: handover (2026-12-02, round 6, trays v02)
 
+## Round 8 (2026-12-02)
+- **Trays v03:** dropped MouthArch/MouthValve (Art's outline owns the arches); re-exported `LD_Trays_Z2_s0.fbx` (49 objects, world-aligned south, 180° in the mesh).
+- **Gasket twice as far v2:** ore moves out with the wall (director: "some stay in, some out"). Reading 1 (pick, Systems D1): row 73, ring 0 and 1 in, ring 2 56-66 out, map ±120. Card v81 waits for the director.
+- **Working grey box s0 v01** (`reports/Level Designer - Engine working grey box s0.md`): `tools/blender/make_ld_engine_greybox_s0.py` (`GASKET_ROW`, built 73) + `tools/blender/ld_greybox_clash.py`. 19 clashes, all 4 faces: bot spots on belts (Systems), ±12 mouth back tile in step 0 (pick: Art widens recess to ±12.5), reserves inside the outline (Art's slots). B10 x-ray not built (waits for C3 numbers).
+- **Director locked reading 1** (row 73). Build sheet section 0 has the numbers (+ Systems: front = max(wall+35, ring2+6), `foundation_wall_cost_mult` 0.35, ring 2 power at stage 5).
+- **Grey box v02:** Art's Gasket v06 (seals dropped), flywheel drive `Drive_*` (mine, Systems A7/A8), drive render, clash check fixed (loop_triangles; box colliders count if a volume sits inside). 23 clashes. Top bevel point to Systems (shaft at a +0.6 misses the flywheel axis; pick: top end at a 0).
+- O1 blob rule confirmed to Art (+ nuggets stay within the 1 m pad).
+- **Director: trays too small** (want 2x2, out of the outline). Systems leads the trays-out card (`reports/engine-brief/Systems - Intake trays out of the outline.md`, pick A twin 4x2 at +-11..14 rows 0-1). My read sent: ±10 side column is belt-only (±9 no-build); ore lanes ±13..15 meet the piers. The ±12.5 recess widening is dropped.
+- **Grey box v03:** trays = `VOL_TraySlot` (|a| 9.5..16.5, o -2..3), basins/gutters/intake mouths left out, Systems A bot spots, no-build ±5.5..9.5. Clash 2 (Art COL_Engine). Art reviewed v02 OK. File list sent to the Lead.
+- Read on trays-out sent: ✓ A (Systems corrected: no-build ±6..8, ±9 is a pick-up tile, 8 points per side). A8 shaft now from (0, o −6.8, y 4.5). Section 0 map wording: 240 × 240 (±120).
+- **Next:** after the trays pick, build the trays (v04 trays script + FBX), put the mouths back in the grey box, re-run the clash check.
+
 ## Round 7 (2026-12-02)
 - Director (play test): Gasket ~twice as far. Options doc: reports/Level Designer - Gasket twice as far.md, picture ...Gasket twice as far.png, script tools/level/ld_gasket_far.py. Pick: reading 1 = wall row 73 (49 m out), court 147, 8 x 57 tiles, ring 2 -> 56-66 m out, map +-120, new knob front_wall_gap_m 35, field_base_m stays 46. Reading 2 = row 97, court 195, needs ring 3, map +-150. Sent to Systems for the mechanic check and to the Lead. The working grey box frame waits on this pick.
 - Director LOCKED the 25 m port: wall on tile row 49 (48.5..49.5), port tiles -12..+12, 8 pieces of 33 tiles (+-12.5..45.5), corners tiles +-46..49 open, court 99 m. Build sheet section 4 + ore band [48.5, 49.5] updated; field_base_m 46 and ore knobs unchanged. Trays fit (x +-11.5 inside +-12.5), no re-export.

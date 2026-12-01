@@ -90,3 +90,7 @@ First job (UI audit + HUD v1) is **done as a draft** and sent to the Lead with a
 - Open, routed via the Lead: Art models the lever box (the moving shift window needs a ring mesh or shader) and draws the state icons; the GM names the Ancient plates.
 - Proposal 6 (alert row, minimap) is parked until the big map.
 - Next: whatever the Lead sends; burn and fight final pictures if asked.
+
+## Alt labels + carry auto-hide locked (2026-12-02)
+- The director said yes to both (ui-alt-labels A: hold, not toggle; ui-carry-autohide A). Section 8 was added to the HUD v1 build spec for the Coder; corner 5 now points to 8B. Not committed.
+- The GM plate names are folded into the Pulpit spec (glyphs on world plates, lore names in the codex). The spec does not depend on where the Pulpit sits (tray redo).

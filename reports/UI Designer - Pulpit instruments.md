@@ -31,7 +31,22 @@ The rev instrument is drawn the same way everywhere, so the player learns it onc
 | 6 | **Fuel sight glass** (left edge) | fuel left, 12 marks draining down | a vertical glass tube and an emissive fill. "Dry in 6 s" stays on the HUD only |
 | 7 | **The lever** | hold F pulls it down to ship; the HUD shows a brass ring filling while you hold | the lever pivot. Art already has lever boxes on the relic (`relic-build-state`) |
 
-- The labels (RATIO, BARS IF SHIPPED, FUEL) are stamped plates in the 15 px caps style. The GM may want the Ancients' versions on the world box; the HUD keeps plain words.
+- **Plates (GM, Lexicon "Ancient plates on the Pulpit lever box"):**
+  - The Ancients wrote in timing marks, so each world plate carries a **glyph, not words**.
+  - The Ancient name is a lore name, used only in the codex and tooltips.
+  - The HUD keeps the plain words (RATIO, BARS IF SHIPPED, FUEL) in the 15 px caps style.
+  - If the world box needs readable words, stamp the plain HUD words on bolted steel plates (the Master's own labels).
+
+  | Part | Lore name | Plate glyph |
+  |---|---|---|
+  | the box | the Lectern | the plus |
+  | 1 shift lamps | the Watch-lamps | a rising dot row |
+  | 2 firing-order row | the Verse | the 1-3-4-2 dots |
+  | 3 rev dial | the Turn-Eye | a tick ring |
+  | 4 ratio drum | the Reckoner | two meshing circles |
+  | 5 bars-if-shipped drum | the Offering Tally | the plus in a ring |
+  | 6 fuel glass | the Thirst Glass | the open-valve mark |
+  | 7 lever | the Throw | the four-stroke glyph, power panel filled |
 - **Readability at the F camera:** the camera ends behind and above the platform, looking over the lever into the bay (GM, Lever position).
   - The box face tilts about 45° toward that camera.
   - Nothing tall stands between the camera and the box (Coder objective 5).
@@ -66,4 +81,4 @@ These are the same fields `HudBurn` already uses. The world box needs the same v
 
 ## 5. Open, for the Lead to route
 - **Art:** model the lever box to this layout at stage 0, including the ring mesh or shader for the moving window. Art's call on the size, as long as the order stays the same.
-- **GM:** the Ancient names on the world plates, if wanted.
+- **GM:** done. The plate glyphs and lore names are in section 2.

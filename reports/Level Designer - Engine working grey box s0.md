@@ -1,0 +1,114 @@
+# Level Designer: engine working grey box s0 (v03)
+2026-12-02. Step 2 and step 3 of the Lead's working grey box brief. **Status: v03 built at row 73 (reading 1, locked). Art reviewed v02: OK. The intake trays are a SLOT until the director picks the trays-out card (Systems leads).**
+
+Picture: `reports/board/img/Level Designer - Engine working grey box s0 v03.png`. v01 and v02 files are kept.
+
+**v03 (director: the trays are too small; they must be 2×2 and stick out of the outline):**
+- The basins and gutters are left out of the grey box, and the fuel/ore mouths (±10..12) with their inserter, hand and belt volumes.
+- New `VOL_TraySlot_L/R_S` (teal): |a| 9.5..16.5, o −2..3. It covers Systems' options A, B and C (`reports/engine-brief/Systems - Intake trays out of the outline.md`).
+- Bot spots are Systems' A spots: fuel (±9, o 2.5), ore (±16, o 2.5), bars (±2, o 2.5).
+- Stair no-build stays tiles ±6..8 (±5.5..8.5), rows 0–2: column ±9 is the inner side pick-up tile (Systems A, corrected). The face walk lane stops at ±9.5.
+- `LD_Trays_Z2_s0.fbx` in Unity is unchanged (plates, stairs, Pulpit still right). Its basins get replaced after the pick.
+- **Clash: 2, both Art's `COL_Engine` filling the drive slots** (Art cuts them in outline v06). Every other v02 point is gone with the slot, or fixed by Systems.
+
+## What it is
+Every working part of one face, from Systems' parts list (`reports/engine-brief/Systems - Engine grey box parts list.md`), mirrored to all 4 faces, so a test shows nothing blocks anything.
+- **Solids:**
+  - Art's outline **v05**: the recess, the Casting Wheel slot x ±1.2 o −2..−7.1, and the flywheel bay x ±3.5 o −7..−8.
+  - My trays v03.
+  - Art's Gasket **v06**, at tile row 73.
+  - The flywheel drive (new, mine).
+- **Clearance volumes:** see-through, coloured by type, on their own collection.
+
+**v02 changes:**
+- Art's real Gasket v06 replaces my placeholder. Its sealed-port rubble is dropped, because the grey box shows every face open.
+- The flywheel drive is added.
+- The Casting Wheel reserve now matches the slot.
+- A drive render is added.
+- The clash check is fixed: it had filled in cut holes, which gave false hits on the slots.
+
+The row is still a variable (`GASKET_ROW`). 73 is the locked one; 49 uses Art's v05.
+
+## Flywheel drive (parts list A7/A8, Systems; mine to grey box, Art reviews)
+Names `Drive_<part>_S` (copies `_E`, `_N`, `_W`). They're solids in the blend, not exported to Unity yet; tell me if the Coder wants them.
+
+| Part | Numbers (a = along the face, o = out from the face, y = height) |
+|---|---|
+| `Flywheel` | Ø 6.8, 0.8 thick (o −7.9..−7.1), centre (0, y 4.5), axis along o |
+| `FlyHub` | Ø 1.0, o −8.0..−7.0 |
+| `HubBevel` | Ø 0.5 pinion on the hub at (0, o −7.0, y 4.5) |
+| `Shaft` | Ø 0.15, from (0, o −6.8, y 4.5) to (+0.6, o −4.2, y 3.0) (A8 updated: the top end on the flywheel axis, so both pairs are plain bevels) |
+| `ShaftBevelTop` / `ShaftBevelLow` | Ø 0.5 at the top (1:1 with the hub) / Ø 0.4 at the low end |
+| `CastWheel` | Ø 3.5, 0.8 wide (a ±0.4), centre (o −4.2, y 3.0), axle along a |
+| `CastAxle` / `AxleBevel` | Ø 0.2 axle a ±1.15 / Ø 0.8 bevel at a 0.8..1.0 (2:1, the Casting Wheel slower) |
+
+**One geometry point for Systems/Art:**
+- The shaft runs at a +0.6, but the flywheel's axis is at a 0. So the top pair's axes don't meet, and a plain bevel pair can't mesh there: it would need a skew pair.
+- In the render the two top gears sit side by side.
+- **Fix, my pick:** put the shaft's top end at a 0, just in front of the pinion (o −6.8). The shaft then slants in the plane through the axis, and the top pair is an ordinary bevel pair. The low end stays at a +0.6 on the axle.
+- It's a look-only fix; nothing else moves.
+
+## Files
+| File | What |
+|---|---|
+| `tools/blender/make_ld_engine_greybox_s0.py` | Builds the grey box: imports the outline, trays and Gasket; adds the drive and the volumes; mirrors ×4; renders; exports. `GASKET_ROW=73` |
+| `tools/blender/ld_greybox_clash.py` | Step 3 clash check: lists every solid inside a volume it must not touch, and writes the report |
+| `ArtSource/Environment/EngineGreyBox/LD_EngineGB_s0_row73_v03.blend` | The grey box. Collections: Solids / Volumes |
+| `ArtSource/Environment/EngineGreyBox/LD_EngineGB_shapes_row73_v03.json` | Each volume's exact shape (box or cylinder) |
+| `ArtSource/Environment/EngineGreyBox/LD_EngineGB_clash_row73_v03.json` | Raw clash pairs |
+| `ArtSource/Environment/EngineGreyBox/renders/LD_EngineGB_*_row73_v03.png` | 9 renders: iso_all, iso_S, iso_S_views, plan_S, drive_S, eye_mouth_inL, eye_mouth_inR, eye_plates, eye_pulpit |
+| `GrandEngine/Assets/_Game/Art/Layout/LD_EngineGB_Volumes_s0.fbx` | **Unity export: the south-face volumes only** (101 objects under root `GB_Volumes_S`). Unity toggles them; the Coder rotates them for E/N/W, like the trays |
+| `reports/Level Designer - Engine grey box clash report.md` | The clash report (made by the script) |
+| `reports/board/img/Level Designer - Engine working grey box s0 v03.png` | Board picture (4 views) |
+
+**Solids are not exported again.** They are already in Unity: `PH_EngineOutline_s0_v05.fbx`, `LD_Trays_Z2_s0.fbx` and `PH_Gasket_s0_v06.fbx`.
+
+**Frame:** the same as Art's and the trays: metres, FBX_SCALE_ALL, forward −Z, up Y, world-aligned south (Unity −Z), pivot at the engine centre.
+
+## Volumes (names `VOL_<Type>_<id>_S`; copies `_E`, `_N`, `_W`)
+| Type | Colour | Parts list | Shape |
+|---|---|---|---|
+| Insert | yellow | B1 | own tile + front + back, 0.1–1.0 m, at every mouth |
+| Mouth | orange | B2 | the 1 × 1 drop tile at the face |
+| Belt | grey | B3 | 0.12 m lanes: fuel/ore ±10, ±11, ±12 out to the wall + 6 m; bars −4, −3, −1, 0, 1, 3, 4 out to o 4.5 |
+| Walk | green | B4 | face lane, each stair tread + 2.0 m, landings, Pulpit deck |
+| Hand | cyan | B5 | r 3 m cylinder at each mouth |
+| Lever | blue | B7 | r 1.5 ring at (0, o 0.9). F works only here (B6 = B7, locked) |
+| IsoLimit | white | B8 | low bay: nothing over 0.5 m (stairs and Pulpit allowed); within 7 m of the face: nothing over 4.9 m |
+| Cam3p | lilac | B9 | 3rd-person camera space over the flights, every 3 treads, head + 1.8..4.4 m |
+| NoBuild | red | B11 | stair feet ±5.5..8.5 rows 0–2; the bay ±5 rows 0–3 |
+| Bot | purple | B12 | standing spots (±10.5, o 3), (±11.5, o 3), (0, o 3), r 0.35 h 1.8 |
+| Reserve | pink | A7/A8 | Casting Wheel slot a ±1.2, o −7.1..−2.0, y 1.0..4.8; flywheel bay a ±3.5, o −8..−7, y 1..8. Only `Drive_*` may be inside |
+
+**B10 (the F x-ray view) is not built.** It waits on the C3 camera numbers from the code.
+
+## Clash check v02 (row 73, before the slot): 23 clashes, the same on all 4 faces. v03: 2 left (point 4)
+The full list is in `reports/Level Designer - Engine grey box clash report.md`. Volumes are shrunk 0.02 m, so touching faces don't count. Box colliders also count when a volume sits inside them.
+
+1. **Bot spots stand on belt lanes (9). For Systems.**
+   - (±10.5, o 3) is on belts ±10/±11; (±11.5, o 3) on ±11/±12; (0, o 3) on bar belt 0.
+   - Suggestion: (±8.8, o 2.5) and (±2, o 5).
+2. **The ±12 ore mouth's inserter back tile is inside step 0 (4).**
+   - The recess ends at ±11.5, so the back tile (o −1..0, a 11.5..12.5) hits `Step0` and `COL_Engine`.
+   - **My pick:** Art widens the recess to ±12.5. Alternatives: Systems moves that mouth to ±11, or that inserter gets no back tile.
+3. **Belts ±12 touch the wall pieces (8). For Art: 5 cm.**
+   - The v06 pieces' footing ends at a ±12.45, not ±12.5, so it sits 5 cm inside the port's edge tile, where the ±12 ore belt runs.
+   - Fix: trim the piece ends to ±12.5.
+4. **`COL_Engine` fills the slots (2). For Art.**
+   - The engine collider is one solid box (±23.5, 0..3 m), so the Casting Wheel slot and the flywheel bay are inside it.
+   - The meshes are cut correctly (`Step0`/`Step1` are clear).
+   - Fix: split `COL_Engine` around the slot and the bay, or accept it if nothing needs to enter there (the camera does for the F view).
+
+**Clear:**
+- walk lanes, treads and the deck; belts against the engine and no-build; the lever ring; the 3rd-person camera; both iso limits;
+- the inserters at ±10 and ±11, and the bar mouths;
+- the drive inside its slot and bay.
+
+## Notes
+- **Art (review):**
+  - Do the outline v05, the trays v03 and the Gasket v06 sit right together?
+  - Points 2, 3 and 4.
+  - The drive look (render `drive_S`).
+- **Coder:** the volumes FBX has the same names as the shapes JSON. `vol_kind` is a custom property on each object, and is also the second part of the name. Trigger-only.
+- **Systems:** points 1 and 2, and the top bevel geometry.
+- **Re-run:** `GASKET_ROW=73 blender -b --factory-startup --python tools/blender/make_ld_engine_greybox_s0.py`, then the same with `ld_greybox_clash.py`.

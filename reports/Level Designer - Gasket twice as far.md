@@ -126,6 +126,16 @@ The front must stay out past the last ore and give the same 7 s from the front t
 ## For Systems to check (the mechanic side)
 **Done (2026-12-02):** `Systems - Gasket distance options (mechanics).md` and `Systems - First 10 minutes with the far wall.md`. Systems picks D1 (= reading 1) with ring 0 unchanged. The open point is ring 2 at 55 or 56 m. The list below is what I asked.
 
+**Systems' answers for reading 1 (2026-12-02; full text at the end of `Systems - First 10 minutes with the far wall.md`):** it passes.
+- **Ring 1 richness:** stays 0.9–1.3. The open port lets raiders straight in, so the ring isn't really safe. Power reaches it at stage 2.
+- **Ring 2:** strays start with the first drill there, after the first attack.
+  - New: power reaches ring 2 (56–66 m out) only when the field is at least 80 m from the centre. That's **stage 5, not stage 3**.
+  - Systems accepts this for M1. A local power post can come later.
+- **Front:** `front_wall_gap_m` 35 is OK. The front sits at max(wall + 35, ring 2 outer edge + 6). With reading 1 the wall + 35 is further (ring 2 + 6 is only 72 m out), so the front is unchanged.
+- **Wall cost:** `foundation_wall_cost_mult` **0.35**, so a full seal costs about 160 wall items (today 132).
+- **Times:** 10 s from the wall to the engine is fine. The first attack goes for ring 0 drills, about 6.6 s inside the wall.
+- **Grey box:** at row 73 it is already built that way.
+
 1. Ring 1 inside the wall: is it right that ring 1 is safe ground in phase 1 (raids reach it only through the wall)? Its richness ×0.9–1.3 may want a step down.
 2. Ring 2 at 56–66 m out: drill outposts outside the wall. Should the stray rule (strays go for buffers) apply to ring 2 drills from the start?
 3. The new knob `front_wall_gap_m` 35 (7 s front to wall).

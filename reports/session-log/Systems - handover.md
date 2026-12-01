@@ -102,3 +102,15 @@ Rules:
 - GM picked the bevel shaft (2:1 brass bevel gears) for the flywheel → Casting Wheel drive; A8 updated.
 - LOCKED: Gasket reading 1 (row 73). Parts list A12 set to row 73. Systems knobs for the Coder: front_wall_gap_m 35, foundation_wall_cost_mult 0.35. HUD v1 final; frost O1. C3 still with the director.
 - LOCKED: C3 F only on the Pulpit (B6 = B7). Parts list marked.
+- Art outline v05 cuts both slots (A7 slot o −2..−7.1, A8 bay). Open: shaft start (rim ring gear vs axle) to settle with the GM; Systems proposes the axle.
+- GM final drive: rim ring gear → pinion (0, o −7.0, y 1.1) → bevel shaft; in the 0.3 m band. My axle proposal is withdrawn. Casting Wheel animates at half the flywheel's speed.
+- GM FINAL drive: hub pinion bevel (0, o −7.0, y 4.5) → shaft (+0.6, −7.0, 4.5)→(+0.6, −4.2, 3.0) → bigger bevel on the CW axle, 2:1 slower. Band updated. Art + LD told. The ring gear is an optional non-driving detail.
+- LD clash check (row 73): bot spots moved to feed (±9.0, o 2.5), bars (±2, o 2.5); recess widened to ±12.5 with the ore half of each basin 2 m (±11..12). Art + LD told.
+
+## 2026-12-02: intake trays out of the outline (director: 2x2, stick out, side feeds)
+- Doc: engine-brief/Systems - Intake trays out of the outline.md; pictures ArtSource/Board/Engine/out_*.png (make_trays_out.py); card sys-trays-out in board/systems.json (HOLD until the LD and GM reads are in).
+- Pick A: twin 4x2 per side (fuel ±11..12, ore ±13..14, rows 0-1), 8 feeds; plates stay; apron ±6..9.5; bot spots ±9 / ±16 / ±2 at o 2.5; the intake recess goes; the ±12.5 widening is dropped.
+- Waiting: LD read, GM look read (apron + hood + arch).
+- GM ✓ A (the Lips: apron, hood over the back 0.3 m, rims); apron top 0.0-0.05. LD drive fix: the shaft top at x 0 (o −6.8). The Coder's spool rules are in; bot 3 burns/14 min at reading 1 to check.
+- Bot spots for A checked vs lanes (front-only bot tray line); stair apron back to ±6..8.5 so column ±9 takes the inner inserter's pick; pictures re-rendered; LD told.
+- LD ✓ A (flags: ±9 pick tile, fixed; ring 2 belts jog in to ≤ ±12 for the port). The card sys-trays-out is cleared to post. LD grey box v03 no-build to change ±5.5..9.5 → ±6..8.5.

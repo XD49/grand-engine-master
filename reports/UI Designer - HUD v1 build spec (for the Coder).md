@@ -100,7 +100,7 @@ Background: `reports/UI Designer - UI audit and HUD v1.md` (the audit, the burn 
 | 2b | Noise ring | the gauge's outer dashed ring, 5 px | no number | `Fight.Attention` | always (faint); glows at full (Blow-by far beat) |
 | 3 | **Trays + stage goal** plate | left of the gauge: `x` W-580 … W-242, `y` 38, width 338 | rows: L3 18 px name, a 150 × 12 bar, a 20 px bold value | fuel `GameState.Hopper` (or the fuel tray), ore `e.ForgeIn` / `GameState.Capacity`, bars `e.output.Count` / `Tune.TrayCap`, stage `sh.shipped` / `sh.quota` | always |
 | 4 | **Prompt band + hotbar** | bottom centre (section 1) | L2b 26 px + key cap; slots 68 | `en.Hint`, `Quick.Slot`, `GameState.Stock`, `Tutorial.Glow` | prompt: while you stand at something; hotbar: build mode, not `e.Running`, not `Fight.On` |
-| 5 | **Carry + Power** plate | bottom left: `x` 24, bottom at 1072 (`B-8`), width 300 | L3 15 px caps label + 22 px bold value | `en.carry.Count` / its cap; `Power.Level`, `Power.Blackout` | Carry always; the Power row only when `Power.Level < 1` or `Power.Blackout` (then the bar and number turn danger red with "BLACKOUT") |
+| 5 | **Carry + Power** plate | bottom left: `x` 24, bottom at 1072 (`B-8`), width 300 | L3 15 px caps label + 22 px bold value | `en.carry.Count` / its cap; `Power.Level`, `Power.Blackout` | Carry auto-hides (section 8B); the Power row only when `Power.Level < 1` or `Power.Blackout` (then the bar and number turn danger red with "BLACKOUT") |
 | 6 | Craft queue | bottom right (section 1) | icons | the craft queue | only while crafting |
 
 ### Tray rows and the symmetric layout
@@ -203,5 +203,42 @@ The win (`WinBreach`) stays as it is in M1. "A side opens" is not an M1 moment (
 3. The bottom stack: move the hotbar to `B-8`, add the prompt band, remove the controls line and help line, add the progress underline.
 4. The four corners: objective + research, the engine gauge + tray plate, carry/power.
 5. Fills and markers (Art fixes 1, 2 and 4); hook up the world decals (fix 5) with Art.
+
+## 8. Amendment 2026-12-02: two director-locked additions
+The director said yes to both on the board (cards ui-alt-labels A and ui-carry-autohide A). Pictures: `reports/board/img/UI Designer - Proposal Alt labels.png` and `... - Proposal Carry auto-hide.png`. Build them after section 7, steps 1-4.
+
+### 8A. Hold Alt: world labels (ui-alt-labels A)
+- **Input:** a **hold**, not a toggle. Labels show while Alt is down and fade out over 0.15 s on release. A "toggle" option in settings is allowed later; the default is hold.
+- **What gets a label:** every tray, basin, drill buffer and machine on screen.
+  - It shows the item name and `count / cap`, e.g. "ore 14 / 24".
+  - An inserter shows its route instead, e.g. "ore → tray".
+  - Use the counts the buildings already have; no new data.
+- **Look:**
+  - 20 px at 1080p (× `s`), name in bone at 67%, value bold.
+  - Haze plate `#3A3F46` at 90%, 2 px border in the value colour at 60%, radius 4.
+  - A 2 px stem, 16 px long, down to the building. Anchor 1.2 m above the building's top, centred.
+- **Value colours:** as the tray rows. Full = white-heat `#FFD98A`. Starving or no fuel = cold `#9CC8F0`. Otherwise bone.
+- **Building state icon:** if a state icon is showing (hotbar icon set v1, section 3), it rides at the front of the label at 24 px.
+- **Rules:**
+  - Only buildings on screen.
+  - Off in fight mode: Alt does nothing there.
+  - A label never covers the player or the prompt band (918-958). If it would, hide that label.
+  - Overlapping labels: keep the nearest one to the camera and drop the farther one.
+- **Prompt band:** while Alt is held and nothing else uses the band, show `[Alt]  held: what is inside everything` for the first 3 times only (tutorial hint), then never.
+
+### 8B. Carry auto-hide (ui-carry-autohide A)
+This replaces "Carry always" in section 2, corner 5. The plate keeps its size and position; only its visibility changes.
+- **Hidden by default.** The plate shows (alpha 1) while any of these is true:
+  1. **Change:** for 3 s after `en.carry.Count` changes, with the change after the value in white-heat 18 px ("+6", "−4"). Each new change restarts the 3 s and replaces the number.
+  2. **Near the cap:** count ≥ 80% of the cap. The value turns amber `#D8A24A`. At the cap it reads **FULL** in white-heat.
+  3. **Power:** `Power.Level < 1` or `Power.Blackout` (the Power row is unchanged).
+  4. **At a tray or basin** with the E prompt showing.
+  5. **TAB is open.**
+  6. **Tutorial steps 1-3:** always shown.
+  7. **Settings:** "Always show carry" is on (default off).
+- **When none is true:** fade to 0 over 0.3 s. When one becomes true: fade in over 0.1 s.
+- **One timer and two thresholds in one place.** Show-time 3 s and the near-cap fraction 0.8 go in `knobs.csv` so Systems can tune them.
+- **5:4 lift (section 4) still applies** when the plate is shown.
+
 
 Questions → the UI Designer (via the Lead).

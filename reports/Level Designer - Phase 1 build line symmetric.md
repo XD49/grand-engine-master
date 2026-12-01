@@ -14,6 +14,30 @@ The trays are Z2 (locked). The Gasket is port B, **25 m** (director, 2026-12-02:
 
 Coordinates: metres from the engine centre. The fixed 1.5x square edge is at 23.5 (`ring_ref_half_m`). "Out" means metres out from that edge. Tiles are centred on whole metres (`Grid.ToWorld`).
 
+## 0. LOCKED 2026-12-02: the far wall (Gasket reading 1). Where this section differs from 1–4, it wins
+The director picked **reading 1** on the Gasket card. The details are in `Level Designer - Gasket twice as far.md`, and Systems' mechanic check passed.
+
+| | Was (row 49) | **Now (reading 1)** |
+|---|---|---|
+| Gasket line | tile row 49 (48.5..49.5), 25 m out | **tile row 73 (72.5..73.5), 49 m out from the 1.5x face** |
+| Court | 99 × 99 m | **147 × 147 m** |
+| Pieces | 8 × 33 tiles (±12.5..±45.5) | **8 × 57 tiles (±12.5..±69.5)**, 456 m in all |
+| Exhaust corners | tiles ±46..49 open | **tiles ±70..73 open** |
+| Port, piers, sill | 25 m (tiles −12..+12), piers on ±13..14 | unchanged |
+| Art's model | `PH_Gasket_s0_v05.fbx` | **`PH_Gasket_s0_v06.fbx`** |
+| Ore ring 0 (4 pairs, ±30°) | 14.5–16.5 out, inside | unchanged, inside |
+| Ore ring 1 (6 patches) | 32–38 out, outside | **unchanged numbers, now inside** (7 m clear of the wall) |
+| Ore ring 2 (8 blocks) | 45–55 out, outside | **`ore_ring2_min_m` 56, `ore_ring2_max_m` 66, outside** (56 keeps the 5 m clear with the 1 m pad) |
+| Ore check band (`ore_gasket_clear_m` 5) | [48.5, 49.5] | **[72.5, 73.5]** |
+| Map | `map_half_m` 112 (224 m) | **map 240 × 240 m (`map_half_m` ±120)** |
+| Raid front | `Fight.EdgeFar` = ring 2 max + 6 | **new knob `front_wall_gap_m` 35. The front = max(wall + 35, ring 2 outer edge + 6), clamped to `map_half_m` − 4** |
+| Wall cost in the port | `foundation_wall_cost_mult` 0.5 | **0.35** (Systems: a full seal costs about 160 wall items) |
+| Power (`field_base_m` 46) | the quarter reaches the wall at once | **unchanged knob**. The quarter reaches ring 1 at stage 2, the wall at stage 4, and ring 2 at stage 5 (Systems accepts this for M1) |
+
+- **Belts through the port** are unchanged (fuel ±10, ore ±11 and ±12). The trays and the stairs don't move.
+- **The first 10 minutes are unchanged** (Systems): iron line by about 6 min, first attack by 12 min.
+- **Grey box:** the working grey box (`Level Designer - Engine working grey box s0.md`) is built at row 73.
+
 ---
 
 ## 1. The build line: square ring lit by quarter (LOCKED A)
@@ -92,6 +116,7 @@ Sizes at the start (south open): the quarter is 47 m wide at the engine and 92 m
 - **Art** makes the in-game look on the frost r3 slot, frozen and thawed. If Art needs a bigger pad to read as a blob, `patch_pad_m` and `ore_ring0_max_m` move together: max = 25 − 5 − 2 − pad.
 
 ## 4. The Gasket (port B, Art v04): geometry for the Coder
+**Superseded by section 0 (row 73, Art v06).** The table below is the row-49 version. Port, sill, piers and belts still hold.
 
 Locked with the build line; the port width was re-locked at **25 m** by the director on 2026-12-02 (`Studio - Locked.md`). Source: Art's `PH_Gasket_s0_v05.fbx` (`reports/Art - Gasket game model s0.md`).
 

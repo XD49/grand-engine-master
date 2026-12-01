@@ -438,6 +438,42 @@
         }
       ],
       "report": "reports/engine-brief/Systems - Engine trays.md"
+    },
+    {
+      "id": "sys-trays-out",
+      "title": "Intake trays: bigger, and out of the engine",
+      "question": "Which tray shape do we build?",
+      "summary": "You said the fuel and ore intakes are too small, at least 2×2, and should stick out of the engine so inserters can feed from the sides too. Yes. Every option below makes each intake 2×2 and puts it in front of the face, fed from the front and the sides. They stay sunk pits with a lit brass lip, so ground belts still tip in and inserters drop in. The bar plates stay in the centre under the Pulpit, and the stairs don't move.",
+      "images": [
+        "ArtSource/Board/Engine/out_options.png",
+        "ArtSource/Board/Engine/out_detail.png",
+        "ArtSource/Board/Engine/out_section.png"
+      ],
+      "details": "A: per side one 4×2 twin tray (fuel 2×2 inside, ore 2×2 outside), 2 m out, 8 feed points (4 front, 2 per side). B: separate 2×2 fuel and ore trays with a 1 m feed lane between, 2 m out, 12 feed tiles, 1 m wider. C: the twin tray half in the face, 1 m out, 6 feed points. Art's outline loses the intake recess (the face gets a carved arch and a hopper hood behind each tray); the centre recess stays for the bar plates.",
+      "recommended": "a",
+      "options": [
+        {
+          "id": "a",
+          "label": "A: twin tray out front (recommended)",
+          "detail": "Fuel 2×2 + ore 2×2 side by side, 2 m out, fed from the front and both sides. Keeps the twin-basin idea."
+        },
+        {
+          "id": "b",
+          "label": "B: four separate trays",
+          "detail": "A fuel box and an ore box per side with a feed lane between. Clearest, 1 m wider."
+        },
+        {
+          "id": "c",
+          "label": "C: half out",
+          "detail": "The twin tray half in the face, 1 m out. Fewer side feeds."
+        },
+        {
+          "id": "revise",
+          "label": "Revise",
+          "detail": "Tell us what to change."
+        }
+      ],
+      "report": "reports/engine-brief/Systems - Intake trays out of the outline.md"
     }
   ],
   "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: sys-pressure (B, surges and rests) and sys-calldowns (A) decided. Open: sys-wall (the wall in third person)."

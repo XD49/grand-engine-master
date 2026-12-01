@@ -1,0 +1,410 @@
+[
+ {
+  "volume": "VOL_Insert_m12_S",
+  "solid": "COL_Engine",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Insert_m12_S",
+  "solid": "Step0",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Insert_p12_S",
+  "solid": "COL_Engine",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Insert_p12_S",
+  "solid": "Step0",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Belt_m12_S",
+  "solid": "GBWall_Wall_S_W",
+  "kind": "Belt",
+  "why": "belts lie on open ground or the port sill"
+ },
+ {
+  "volume": "VOL_Belt_p12_S",
+  "solid": "GBWall_Wall_S_E",
+  "kind": "Belt",
+  "why": "belts lie on open ground or the port sill"
+ },
+ {
+  "volume": "VOL_Bot_m11_5_S",
+  "solid": "VOL_Belt_m12_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m11_5_S",
+  "solid": "VOL_Belt_m11_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m10_5_S",
+  "solid": "VOL_Belt_m11_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m10_5_S",
+  "solid": "VOL_Belt_m10_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p0_S",
+  "solid": "VOL_Belt_p0_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p10_5_S",
+  "solid": "VOL_Belt_p10_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p10_5_S",
+  "solid": "VOL_Belt_p11_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p11_5_S",
+  "solid": "VOL_Belt_p11_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p11_5_S",
+  "solid": "VOL_Belt_p12_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_S",
+  "solid": "COL_Engine",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_Flywheel_S",
+  "solid": "COL_Engine",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Insert_m12_E",
+  "solid": "COL_Engine",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Insert_m12_E",
+  "solid": "Step0",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Insert_p12_E",
+  "solid": "COL_Engine",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Insert_p12_E",
+  "solid": "Step0",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Belt_m12_E",
+  "solid": "GBWall_Wall_E_S",
+  "kind": "Belt",
+  "why": "belts lie on open ground or the port sill"
+ },
+ {
+  "volume": "VOL_Belt_p12_E",
+  "solid": "GBWall_Wall_E_N",
+  "kind": "Belt",
+  "why": "belts lie on open ground or the port sill"
+ },
+ {
+  "volume": "VOL_Bot_m11_5_E",
+  "solid": "VOL_Belt_m12_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m11_5_E",
+  "solid": "VOL_Belt_m11_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m10_5_E",
+  "solid": "VOL_Belt_m11_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m10_5_E",
+  "solid": "VOL_Belt_m10_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p0_E",
+  "solid": "VOL_Belt_p0_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p10_5_E",
+  "solid": "VOL_Belt_p10_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p10_5_E",
+  "solid": "VOL_Belt_p11_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p11_5_E",
+  "solid": "VOL_Belt_p11_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p11_5_E",
+  "solid": "VOL_Belt_p12_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_E",
+  "solid": "COL_Engine",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_Flywheel_E",
+  "solid": "COL_Engine",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Insert_m12_N",
+  "solid": "COL_Engine",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Insert_m12_N",
+  "solid": "Step0",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Insert_p12_N",
+  "solid": "COL_Engine",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Insert_p12_N",
+  "solid": "Step0",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Belt_m12_N",
+  "solid": "GBWall_Wall_N_E",
+  "kind": "Belt",
+  "why": "belts lie on open ground or the port sill"
+ },
+ {
+  "volume": "VOL_Belt_p12_N",
+  "solid": "GBWall_Wall_N_W",
+  "kind": "Belt",
+  "why": "belts lie on open ground or the port sill"
+ },
+ {
+  "volume": "VOL_Bot_m11_5_N",
+  "solid": "VOL_Belt_m12_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m11_5_N",
+  "solid": "VOL_Belt_m11_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m10_5_N",
+  "solid": "VOL_Belt_m11_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m10_5_N",
+  "solid": "VOL_Belt_m10_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p0_N",
+  "solid": "VOL_Belt_p0_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p10_5_N",
+  "solid": "VOL_Belt_p10_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p10_5_N",
+  "solid": "VOL_Belt_p11_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p11_5_N",
+  "solid": "VOL_Belt_p11_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p11_5_N",
+  "solid": "VOL_Belt_p12_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_N",
+  "solid": "COL_Engine",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_Flywheel_N",
+  "solid": "COL_Engine",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Insert_m12_W",
+  "solid": "COL_Engine",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Insert_m12_W",
+  "solid": "Step0",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Insert_p12_W",
+  "solid": "COL_Engine",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Insert_p12_W",
+  "solid": "Step0",
+  "kind": "Insert",
+  "why": "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"
+ },
+ {
+  "volume": "VOL_Belt_m12_W",
+  "solid": "GBWall_Wall_W_N",
+  "kind": "Belt",
+  "why": "belts lie on open ground or the port sill"
+ },
+ {
+  "volume": "VOL_Belt_p12_W",
+  "solid": "GBWall_Wall_W_S",
+  "kind": "Belt",
+  "why": "belts lie on open ground or the port sill"
+ },
+ {
+  "volume": "VOL_Bot_m11_5_W",
+  "solid": "VOL_Belt_m12_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m11_5_W",
+  "solid": "VOL_Belt_m11_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m10_5_W",
+  "solid": "VOL_Belt_m11_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m10_5_W",
+  "solid": "VOL_Belt_m10_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p0_W",
+  "solid": "VOL_Belt_p0_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p10_5_W",
+  "solid": "VOL_Belt_p10_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p10_5_W",
+  "solid": "VOL_Belt_p11_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p11_5_W",
+  "solid": "VOL_Belt_p11_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p11_5_W",
+  "solid": "VOL_Belt_p12_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_W",
+  "solid": "COL_Engine",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_Flywheel_W",
+  "solid": "COL_Engine",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ }
+]
