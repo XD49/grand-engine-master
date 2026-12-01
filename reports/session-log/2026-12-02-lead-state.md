@@ -53,3 +53,10 @@ No answer-first cards open right now. Next: Art's frost and ore patch card.
 
 ## Older
 - **Tray redo drafted (Systems):** card sys-trays-out in reports/board/systems.json, doc "Systems - Intake trays out of the outline.md". A (pick) 4×2 twin tray per side, 2 m out, 8 feed points; B separate 2×2 + lane; C half out. HOLD the card until Systems says the LD + GM reads are in. Then post, retire ld-trays-z2-s0.
+
+## Night (director asleep, "show me tomorrow")
+- Locked since the self-clear: lever box v01 yes (7f65ed1); heat = build area, radial, base 50 + 15/stage, past the wall at stage 2, all builds need heat except footing walls (95bb659, objectives v17); heat look card yes (ae90f99).
+- Grey box v07 built, clash 0, committed 85b0005; Systems OK; **waiting on Art's OK -> post card "grey box engine v07" with the sheet.** Grate notch agreed -> Art outline v12 -> LD v07b after the card.
+- Coder: P2/stairs/deck on outline v11 -> radial heat (Systems hand-off sent) -> lever box wiring (root a0 o-1.45 z3.9, 180 deg).
+- PC1: 33c3783 checks, then R3 six-pass rerun on 537301d (front_holes_max 3).
+- Morning report to the director: grey box v07 card, what got built + tested overnight, PC1 numbers.
