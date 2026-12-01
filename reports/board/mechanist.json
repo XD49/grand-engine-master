@@ -1,0 +1,107 @@
+{
+  "dept": "mechanist",
+  "cards": [
+    {
+      "id": "hm-god-name",
+      "title": "The god's name and role",
+      "question": "Which grand name for the Engine God?",
+      "summary": "Revised as you asked: each name is a grand word + an engine term, like 'Prime Mover'. Each comes with the god's role in this world, because the name and the role go together.",
+      "details": [
+        "The god's role, the core that fits every option: the god is the engine that keeps the world moving. Each day is one of its cycles. It never speaks; it runs. It gives (ore in, metal out of the relic's mouths is its blessing) but it must be tended: fed, cranked and never pushed past the redline.",
+        "The fall: the Ancients broke that rule. They pushed the last Grand Ignition past the redline, the blast scarred the continent with craters, and the god stalled. Since then the world has only been coasting, slowly running down.",
+        "Your part: you are the first in an age to turn it by hand again. Every burn is worship; shipping at the right gear is the virtue; a meltdown is a small echo of the Fall. The one long world is the god waking up, arm by arm.",
+        "Comic engine names (like your 'Engine Man') go to other characters: a separate idea list in the Lexicon, not this card.",
+        "Collision check: none of the four names below turned up as a game title or a known god."
+      ],
+      "table": {
+        "columns": ["", "The Great Flywheel", "The Eternal Combustion", "The Sovereign Piston", "The First Turner"],
+        "rows": [
+          ["Short form", "the Flywheel", "the Combustion", "the Piston", "the Turner"],
+          ["What the god is", "The stored spin that keeps the world turning between beats", "The fire inside every cylinder; all heat and life are its burning", "The push that turns stillness into motion", "The hand that turned the world the very first time"],
+          ["Why the world runs down", "Since the Fall the world coasts on the Flywheel's last spin, slowing", "Its fire was turned on the world in the Fall and has burned low", "It was driven past the redline and seized", "It let go of the crank when the Ancients betrayed it"],
+          ["What you are doing", "Spinning it back up before it stops", "Rekindling it, one cylinder at a time", "Freeing it, arm by arm", "Taking the crank in its place"],
+          ["A line on screen", "\"The Flywheel stirs.\"", "\"The Combustion burns again.\"", "\"The Piston rises.\"", "\"You turn as the Turner turned.\""],
+          ["Feel", "Calm, vast, patient", "Fiery, a little witty (a pun on internal combustion)", "Heavy, forceful", "Personal; you mirror the god"]
+        ]
+      },
+      "recommended": "flywheel",
+      "options": [
+        {
+          "id": "flywheel",
+          "label": "The Great Flywheel",
+          "detail": "Majestic and calm. The flywheel really is what keeps an engine turning between firings, so the lore is engine-true: the world is coasting and slowing, which gives the game its urgency.",
+          "examples": ["\"The Flywheel stirs.\"", "Carving: a great ring with four spokes", "Stall banner: \"The Flywheel slows.\""]
+        },
+        {
+          "id": "combustion",
+          "label": "The Eternal Combustion",
+          "detail": "Grand and fiery, and a pun on 'internal combustion'. Players may smile at it; it fits the fire tiers and the beam.",
+          "examples": ["\"The Combustion burns again.\"", "Fire tier banner: \"WHITE HEAT: the Combustion answers\""]
+        },
+        {
+          "id": "piston",
+          "label": "The Sovereign Piston",
+          "detail": "Heavy and forceful; the god as pure push. Fits the vertical pistons you see in the x-ray.",
+          "examples": ["\"The Piston rises.\"", "Ship banner: \"The Sovereign Piston strikes\""]
+        },
+        {
+          "id": "turner",
+          "label": "The First Turner",
+          "detail": "The god who turned the world by hand, as you do now. Makes the hand crank a holy act.",
+          "examples": ["\"You turn as the Turner turned.\"", "Crank prompt: \"Turn for the Turner\""]
+        }
+      ],
+      "report": "reports/Mechanist - God name and edge zone options.md"
+    },
+    {
+      "id": "hm-edge-zone",
+      "title": "Edge zone name",
+      "question": "Which Exhaust name for the edge of the world?",
+      "summary": "Revised as you asked: you liked 'Exhaust', but it's a common engine word we'll need elsewhere (exhaust pipes, the exhaust stroke). Each option below keeps 'Exhaust' and makes it unique, with its lore.",
+      "details": [
+        "The edge zone is the outermost ring of the world, with the thickening fog, where the Siphons come from.",
+        "Shared lore for all options: the fog is the smoke of the last Grand Ignition. It never cleared. The craters on the map are where that blast hit; the edge is where its smoke still hangs.",
+        "Knock-on name: the T6 threat (today's 'Dark Tide') becomes the Backdraught: the old smoke rolling back toward the relic.",
+        "Collision check: none of these turned up as a game place name."
+      ],
+      "table": {
+        "columns": ["", "The Ancient Exhaust", "The Last Exhaust", "The Grand Exhaust", "The Fourth Stroke"],
+        "rows": [
+          ["Lore in one line", "The smoke of the Ancients' last burn, older than anyone remembers", "The old age's final exhaust stroke, which never finished", "The smoke of the Grand Ignition itself", "The fourth of the four strokes (intake, compression, power, exhaust), where the old age ended"],
+          ["On screen", "\"Siphons come out of the Ancient Exhaust.\"", "\"Out in the Last Exhaust.\"", "\"The Grand Exhaust thickens.\"", "\"The Fourth Stroke stirs.\""],
+          ["Short form", "the Exhaust", "the Last", "the Exhaust", "the Fourth"],
+          ["Risk", "None; clear and plain", "None", "'Grand' is already used a lot (Grand Engine, Grand Ignition, the title)", "Needs players to know the four strokes"]
+        ]
+      },
+      "recommended": "last",
+      "options": [
+        {
+          "id": "last",
+          "label": "The Last Exhaust",
+          "detail": "Unique and carries the story: the old world's final breath out, still hanging at the edge. Its short form 'the Last' sounds ominous.",
+          "examples": ["\"Out in the Last Exhaust.\"", "Map label: THE LAST EXHAUST", "\"Something moves in the Last.\""]
+        },
+        {
+          "id": "ancient",
+          "label": "The Ancient Exhaust",
+          "detail": "Your own idea. The clearest: anyone can tell it's old smoke.",
+          "examples": ["\"Siphons come out of the Ancient Exhaust.\"", "Map label: ANCIENT EXHAUST"]
+        },
+        {
+          "id": "grand",
+          "label": "The Grand Exhaust",
+          "detail": "Pairs with the Grand Ignition: the cause and its smoke. Risk: 'Grand' everywhere.",
+          "examples": ["\"The Grand Exhaust thickens.\""]
+        },
+        {
+          "id": "fourth",
+          "label": "The Fourth Stroke",
+          "detail": "The most lore-heavy: the edge is the last stroke of the old cycle. Strange and memorable, less obvious.",
+          "examples": ["\"The Fourth Stroke stirs.\"", "Map label: THE FOURTH STROKE"]
+        }
+      ],
+      "report": "reports/Mechanist - God name and edge zone options.md"
+    }
+  ],
+  "needs": "a) Decision kinds: mostly pick one (styles, names); pick several (which renames to apply); yes/no (is this part real or a deliberate fantasy); later, approve a batch of names (e.g. the 67 techs as one list with a per-row keep/change). b) To judge: side-by-side tables of the same slots in each option; sample lines as they'd appear on screen (banners, item names); for engine-truth cards, a picture of the part in question (e.g. a screenshot of the stacks); a link to the report section. c) Back besides the choice: a free note (best part: the director's own name ideas); a 'talk to me first' flag for lore questions, which work better as a chat than a click; and per-row edits for name lists (type a better name in place). d) Board help: a 'decided' log so every team chat can check what's locked (names especially, since everyone uses them); my status and what I'm blocked on; and a lexicon view later, i.e. a searchable list of every approved name."
+}

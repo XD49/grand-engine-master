@@ -1,0 +1,105 @@
+{
+  "dept": "coder",
+  "cards": [
+    {
+      "id": "code-next",
+      "title": "Next coder job",
+      "question": "What should the Coder do next?",
+      "summary": "The build on branch night/engine-draft1-unity (v8.2 plus the relic) works, but it has two bugs that make the bot's numbers untrustworthy, and nobody has played v8.0 to v8.2 by hand yet.",
+      "details": [
+        "Bug 1, tier order: the pace line says tier 2 at 0:09 and tier 3 at 0:15, before tier 1 at 0:19. Opening sides by winning breaches counts as a tier on its own, so the tiers skip ahead. Until it is fixed, every pacing number is wrong.",
+        "Bug 2, stuck walks: since the relic went in, the bot gets stuck 3 times in 20 minutes and teleports (0 times before). The relic's invisible collider or the lever boxes block its paths. A player may snag on the same spots.",
+        "Fixing both takes about half a day and changes no feel or numbers. After the fix I run a 40-minute bot baseline so later changes have something to compare against.",
+        "The build script means one command to build, zip, label and publish a GitHub prerelease. Today it is done by hand, and the version label is typed into the code. The tests are about 15 quick checks of the engine rules (shift grades, cold engine, quota), so feel changes can't break the rules without anyone noticing."
+      ],
+      "table": {
+        "columns": ["", "Fix bugs now", "Wait for playtest", "Script + tests first"],
+        "rows": [
+          ["Time", "about half a day", "0 until you play", "about 1 day"],
+          ["You get", "trustworthy bot numbers, no snags", "your feel notes first", "faster, safer builds"],
+          ["Risk", "none to feel", "the Coder sits idle", "the bugs stay a day longer"]
+        ]
+      },
+      "recommended": "fix-now",
+      "options": [
+        {
+          "id": "fix-now",
+          "label": "Fix tier order and stuck walks now",
+          "detail": "I do it while you playtest v8.2. Your playtest is not blocked.",
+          "examples": [
+            "Pace line after the fix: tier 1 Automation at 0:19, then tier 2, then tier 3, in that order",
+            "Bot log after the fix: 'teleports 0' over 40 minutes",
+            "A new 40-minute baseline report, with tier times, burns, raids and strikes called"
+          ]
+        },
+        {
+          "id": "wait",
+          "label": "Wait for my v8.2 playtest",
+          "detail": "Nothing changes until your notes come in, then I fix what you felt first.",
+          "examples": [
+            "You play v8.2-draft1 for 30 to 40 minutes with the playtest sheet",
+            "I turn your notes into a fix list ranked by how much they hurt the fun"
+          ]
+        },
+        {
+          "id": "build-script",
+          "label": "Build script and tests first",
+          "detail": "Tooling first, then the two bugs.",
+          "examples": [
+            "One command: 'build graybox-v8.3' makes the exe, the zip and the GitHub prerelease",
+            "Test example: 'a release at 0.85 in the 0.77 to 0.93 zone grades as perfect' runs in seconds"
+          ]
+        }
+      ],
+      "report": "reports/Coder - state of the build.md"
+    },
+    {
+      "id": "code-casino-words",
+      "title": "Casino words in game text",
+      "question": "Replace the casino words the High Mechanist found in the game's text now?",
+      "summary": "Six spots in the game still show casino words: 'pays', 'payouts', 'cards', 'in your hand' and 'odds'. Players must only see engine words. It is a text-only change of about 10 lines, with no rule or number changes.",
+      "details": [
+        "The proposed words come from the High Mechanist's Lexicon v0. If you approve different words in the big rename pass, I swap them again: it is the same 10 lines.",
+        "Numbers like '1 in 300' stay: the Lexicon keeps them, because they are the honest odds pillar. Only the word 'odds' goes.",
+        "Some 'card' lines show only when the old combo burn is switched on (it is off), but they are in the build, so I change them too.",
+        "Out of scope: words in code comments, telemetry keys and design docs. Players never see those."
+      ],
+      "table": {
+        "columns": ["Where", "Now", "Proposed"],
+        "rows": [
+          ["Shift.cs:34 (omen)", "Heat jumps 25% bigger, pays 20% more.", "Heat jumps 25% bigger, yields 20% more."],
+          ["Shift.cs:35 (omen)", "Offer: payouts x2, but every blast x2.", "Offer: output x2, but every blast x2."],
+          ["HudBurn.cs:290 (burn dial)", "IN THE RED: pays x2. How far can it go?", "IN THE RED: output x2. How far can it go?"],
+          ["HudWindows.cs:210 (charge hover)", "more pay (+0.5x for the first ...)", "more output (+0.5x for the first ...)"],
+          ["Engineer.cs:286, HudBurn.cs:386 (hints)", "Click a card to feed it / No cards: carry coal ...", "Click a lump to stoke it / Nothing to stoke: carry coal ..."],
+          ["HudWindows.cs:150 (rack)", "... becomes cards in your hand during a burn.", "... is ready to stoke during a burn."],
+          ["HudBuilding.cs:194 (drill window)", "(odds per strike, every drill strikes on its own)", "(chance per strike, every drill strikes on its own)"]
+        ]
+      },
+      "recommended": "now",
+      "options": [
+        {
+          "id": "now",
+          "label": "Yes, replace them now",
+          "detail": "About 30 minutes. It goes into the next build, so the playtest build is already clean.",
+          "examples": [
+            "Burn dial reads 'IN THE RED: output x2. How far can it go?'",
+            "Engine hint reads 'Click a lump to stoke it   (hold E feeds your ore)'",
+            "I search all player-facing text for pay, card, hand, odds, jackpot, spin and bet, and report 0 left"
+          ]
+        },
+        {
+          "id": "with-rename",
+          "label": "Do it with the big rename pass",
+          "detail": "Wait until you approve the full Lexicon, then change every name in one go.",
+          "examples": [
+            "The 67 techs, the keys and these 6 spots renamed together, in one build",
+            "The v8.2 playtest build still says 'pays x2' and 'Click a card'"
+          ]
+        }
+      ],
+      "report": "reports/Mechanist - Research v1.md"
+    }
+  ],
+  "needs": "a) Decisions I bring: what to build or fix next (pick one); go or no-go to publish a build as a prerelease (yes/no); bug priority (rank); feel calls with 2 to 4 options (pick one); 'did this playtest change work?' (yes/no plus notes). b) What you need to see on a card: the build version and branch; how to test it in 3 steps or fewer (keys, minute, what to look for); before and after, as numbers from the bot log (for example tier times, ores lost, strikes called) and, when it is visual, a screenshot or a short clip; time and risk per option. c) What I need back: a priority when there are several jobs; your playtest notes (the 1 to 5 scores and the best and worst moment); 'talk to me first' when you want to discuss before I build; a deadline only if one exists. d) Board help: a build status strip (latest build, branch, what is in it, its download link); a short bug list with priority that you can reorder; a 'waiting on the director' and 'in progress' queue per chat, so you see who is blocked on you; a place to drop playtest notes straight from the phone."
+}

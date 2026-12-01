@@ -13,3 +13,9 @@
 3. Token pacing: at 36% weekly used with 3d10h left on 2026-12-01 ~12:00, we are under pace. Check get_usage before big work.
 4. Clear department chats when they get long (handover routine in the team rules, rule 6).
 5. Still open from before: the director's feedback on the relic look, cut colour, lever box.
+
+## Update: Approval Board
+- Director's phone **Approval Board**: https://claude.ai/artifact/AvbqHcKtgsFCEREF2atYXv (source studio-board/approval-board.html, not committed). Decisions go in db collection `decisions` (memory approval-board). 14 open: Mechanist 3, Art 6, Sound 4, Coder 1. Systems Designer still researching (waiting on its Helldivers 2 helper).
+- Reports in (not committed): Mechanist x3, Art style guide, Sound x4, Coder x2.
+- Next: read the board's answers, relay each to its department, commit the reports + board page.
+- Role 1 renamed again: **Grand Mechanist** (was High Mechanist), GM for short, director's call.

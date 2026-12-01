@@ -1,0 +1,241 @@
+{
+  "dept": "systems",
+  "cards": [
+    {
+      "id": "sys-veins",
+      "title": "Do veins run out?",
+      "question": "Should ore veins ever run out?",
+      "summary": "In Factorio, ore patches running out is what pushes you to build outposts and trains. Today our veins never run out. This decides what pulls players away from home.",
+      "details": [
+        "Running out pushes expansion, but it also means rebuilding mines again and again, which is a chore. Wube cut outposts from one Space Age planet for exactly that reason (Friday Facts 417).",
+        "Without it, players leave home only for richer far veins (1.4x richer every ~60 tiles), ores that only exist further out, and dens guarding rich land.",
+        "'Runs cold' is a casino-style middle option: the vein never empties, but its shown surge odds drop slowly as you mine it."
+      ],
+      "table": {
+        "columns": ["", "Never", "Runs cold", "Runs out"],
+        "rows": [
+          ["Push to expand", "weak", "medium", "strong"],
+          ["Mine rebuilds", "none", "rare", "often"],
+          ["New rule to learn", "no", "small", "no"]
+        ]
+      },
+      "recommended": "never",
+      "options": [
+        {
+          "id": "never",
+          "label": "Never run out (as now)",
+          "detail": "Expansion is pulled by richness and far-only ores. If bots show players stay home past tier 2, we bring this back.",
+          "examples": [
+            "Minute 5: you put your first drill on the iron vein by the relic. It will still be running at hour 12.",
+            "Hour 5: the home veins still run, but they are too poor for tier 3. You go 120 tiles out because that vein is about 2x richer and the Quickgold you need is only out there."
+          ]
+        },
+        {
+          "id": "cold",
+          "label": "Veins run cold",
+          "detail": "A vein never empties, but its surge odds drop as it is mined, down to a floor. Fresh veins roll hotter.",
+          "examples": [
+            "Minute 5: the starter vein shows 'surge 1 in 300' and pays a surge in your first few minutes.",
+            "Hour 5: the old home veins show '1 in 600'. You move drills to a fresh vein for the better odds, not because the old one is empty, and the old drills keep running."
+          ]
+        },
+        {
+          "id": "out",
+          "label": "Run out, like Factorio",
+          "detail": "Each vein holds a fixed amount, and its drills stop when it is empty.",
+          "examples": [
+            "Minute 5: the same as today. The vein shows 'about 8,000 ore left'.",
+            "Hour 5: two home veins are empty and their drills have stopped. You rebuild them at an outpost 150 tiles out and lay a rail line home before tier 3 can start."
+          ]
+        }
+      ],
+      "report": "reports/Systems - decision log.md (SD-011)"
+    },
+    {
+      "id": "sys-revshift",
+      "title": "Rev and shift in the fight",
+      "question": "Which fight call-downs use rev and shift?",
+      "summary": "Helldivers makes you type a code to call each strike; our version of that is rev and shift. This decides how much of the fight uses the engine skill.",
+      "details": [
+        "Rev and shift is the game's spine: the same skill drives the burn and the strike. Using it for everything makes it the one fight skill, but every call gets slower, and the Diver cannot shoot while revving.",
+        "Using it only for the engine strike keeps the strike special and lets supply drops and turret pods be quick to call in a crisis."
+      ],
+      "table": {
+        "columns": ["", "Strike only", "All call-downs"],
+        "rows": [
+          ["Time to call a supply drop", "about 0.5 s", "about 2 s"],
+          ["Is the strike special?", "yes", "less"],
+          ["Skill in every call", "no", "yes"]
+        ]
+      },
+      "recommended": "strike",
+      "options": [
+        {
+          "id": "strike",
+          "label": "Engine strike only",
+          "detail": "Hold Q to rev and shift for the engine strike. Other call-downs: press a number key, then throw the marker.",
+          "examples": [
+            "Minute 5: your first raid. You have one stored strike: hold Q, shift on gold, and a perfect strike lands 2 s later and clears 6 Gleaners.",
+            "Hour 5: a Brute pack hits the east side. You press 2 and throw a turret pod (lands in 3 s, no revving), then hold Q for the strike on the Brutes while the turret keeps the small ones off you."
+          ]
+        },
+        {
+          "id": "all",
+          "label": "Every call-down",
+          "detail": "Every call-down is revved, and the shift quality sets how well it lands.",
+          "examples": [
+            "Minute 5: the same as 'strike only', because the strike is your only call-down this early.",
+            "Hour 5: low on health in a Brute pack, you rev for a supply drop. A short shift gives 2 crates instead of 4, an over-rev lands the turret pod 5 m off, and you cannot shoot for about 2 s for each call."
+          ]
+        }
+      ],
+      "report": "reports/Systems - Factorio and Helldivers design study.md (sections H1, H2)"
+    },
+    {
+      "id": "sys-split",
+      "title": "Build vs fight time",
+      "question": "How should build and fight time split over a world?",
+      "summary": "You set half and half. This decides whether it is half from the start, or whether fighting grows as the factory grows.",
+      "details": [
+        "The bot measures it as the share of time in Fight mode per tier. Raid gaps, den rewards and missions are the knobs.",
+        "In both options most fight time is fights the player chooses (breaches, dens, missions), not surprise home raids. Home raids stay 1 to 2 minutes each."
+      ],
+      "table": {
+        "columns": ["Build / fight", "Rising", "Even"],
+        "rows": [
+          ["Tier 0 (first 30 min)", "75 / 25", "50 / 50"],
+          ["Tiers 1-3", "55 / 45", "50 / 50"],
+          ["Tiers 4-6", "45 / 55", "50 / 50"],
+          ["Whole world", "about 50 / 50", "50 / 50"]
+        ]
+      },
+      "recommended": "rising",
+      "options": [
+        {
+          "id": "rising",
+          "label": "Rising (factory first)",
+          "detail": "Teach the factory first; fighting grows with breaches, dens and missions.",
+          "examples": [
+            "Minute 5: no raid yet. You are laying your first belt into the engine. The first raid (4 Gleaners) comes at minute 5 to 7.",
+            "Hour 5: you build for about 12 minutes, then choose a 15-minute den clear in the Wilds for rare shards, with a short home raid in between."
+          ]
+        },
+        {
+          "id": "even",
+          "label": "Even from the start",
+          "detail": "Half the time is fighting from minute one.",
+          "examples": [
+            "Minute 5: your second raid is already landing. A den sits next to the starter veins, and you have fought about 2 of your first 5 minutes.",
+            "Hour 5: much the same as 'rising'. The difference is all in the first hour."
+          ]
+        }
+      ],
+      "report": "reports/Systems - Factorio and Helldivers design study.md (section 4.2)"
+    },
+    {
+      "id": "sys-rules-factory",
+      "title": "Factory rules (5)",
+      "question": "Approve the five factory rules: fewer chores, same puzzles?",
+      "summary": "How our factory stays about 4x shorter than Factorio while keeping its fun: copy tools early, clean ratios, soft failures, and the engine skill never automated.",
+      "details": [
+        "SD-002: automation removes chores, never the rev and shift. Engine upgrades make good shifts pay more; they never shift for you.",
+        "SD-003: a new player has a drill feeding a belt into the engine within 8 minutes (Factorio's old tutorial took 30 to 45, and Wube called that too long).",
+        "SD-004: ghosts, copy-paste and undo from minute one; blueprints at tier 1; build drones at tier 2; logistic drones at tier 4, carrying less than the best belt so belts still matter.",
+        "SD-013: recipes give clean ratios (1:1, 1:2, 2:3), and every machine shows 'needs X/s, gets Y/s' on hover. No calculator needed.",
+        "SD-014: everything fails softly (a cold engine runs the factory at half speed, wrecked buildings mend). The meltdown is the one hard failure, and it is local."
+      ],
+      "recommended": "approve",
+      "options": [
+        {
+          "id": "approve",
+          "label": "Approve all five",
+          "detail": "They shape the next tech-tree pass and the build tools.",
+          "examples": [
+            "Minute 5: you place one drill, copy-paste it twice along the vein, and belt all three into the engine. One drill sits idle and its hover says 'needs 1.0/s, gets 0.5/s'.",
+            "Hour 5: you paste a saved smelting block and build drones put it down while you fight. You still rev and shift every burn yourself."
+          ]
+        },
+        {
+          "id": "factorio",
+          "label": "Closer to Factorio",
+          "detail": "Copy tools and drones come late, ratios are free, and you work them out yourself.",
+          "examples": [
+            "Minute 5: you are still hand-placing drills one by one, with no copy-paste yet.",
+            "Hour 5: blueprints have just unlocked. You check ratios in a calculator in another window, and building takes about twice as long as with 'approve'."
+          ]
+        }
+      ],
+      "report": "reports/Systems - decision log.md (SD-002, 003, 004, 013, 014)"
+    },
+    {
+      "id": "sys-rules-fight",
+      "title": "Fight rules (5)",
+      "question": "Approve the five fight rules: the factory is your armoury?",
+      "summary": "How fights tie back to the factory: a weak gun, factory-made power, raids you can read, and armour that rewards the right tool.",
+      "details": [
+        "SD-006: the Diver's gun (unlimited basic ammo) handles small Gleaners. Anything big needs what the factory makes: strikes, call-downs, piercing rounds, turrets.",
+        "SD-007: three armour levels (none, plated, heavy). The right pierce does 100% damage, equal does 65%, lower does 25%, never 0.",
+        "SD-008: each raid spends a points budget (Gleaner 1, Brute 6), heavies come one at a time, and a 5 to 8 s warning (lights on the horizon, a rumble) replaces a countdown. Lantern-bearers raise a lantern to call an extra wave; kill one in time and the wave never comes.",
+        "SD-015: turrets inside the engine's power field run on power, with no ammo to refill.",
+        "SD-016: ships store strike charges (up to 3) instead of cooldowns, with a 15 s floor between strikes. You cannot shoot while revving."
+      ],
+      "recommended": "approve",
+      "options": [
+        {
+          "id": "approve",
+          "label": "Approve all five",
+          "detail": "They shape the raid sim, the enemy list and the call-down table.",
+          "examples": [
+            "Minute 5: lights on the horizon and a rumble, then 4 Gleaners. Your gun drops each in 3 hits. One raises its lantern, you shoot it first, and no second wave comes.",
+            "Hour 5: plated Gleaners shrug off your basic rounds (25% damage). You switch to piercing rounds from the factory and call a strike on the Brute. The power-field turrets hold the other side without a refill."
+          ]
+        },
+        {
+          "id": "helldivers",
+          "label": "Closer to Helldivers",
+          "detail": "Call-downs run on cooldowns, wrong-pierce does 0 damage, and turrets need ammo.",
+          "examples": [
+            "Minute 5: a raid arrives with no warning. Your strike is on a 60 s cooldown whether or not you shipped.",
+            "Hour 5: plated Gleaners are immune to your gun, so you must have piercing rounds on you. You walk back to top up the turrets' ammo after each raid."
+          ]
+        }
+      ],
+      "report": "reports/Systems - decision log.md (SD-006, 007, 008, 015, 016)"
+    },
+    {
+      "id": "sys-rules-economy",
+      "title": "Economy and balance rules (4)",
+      "question": "Approve the four economy and balance rules: honest odds, fair risk?",
+      "summary": "How rolls, risk and raids stay fair over a long world, and how we fix things that get too strong.",
+      "details": [
+        "SD-001: when one tool dominates, make the others better and make enemies smarter; don't weaken the fun tool first (Helldivers lost many players in 2024 by doing that).",
+        "SD-005: no pollution and no spreading dens. Your winnings (Attention) draw raids, and Attention has a cap so raids never outgrow your defence.",
+        "SD-009: bars, keys and anything in a chest or the engine are always safe. What the Diver carries spills on going down, and Gleaners go for the pile.",
+        "SD-012: small rolls (drills, kills) are frequent and fair; big rolls (gear) are rare and exciting. No reroll loop ever pays back more than it costs, and a roll that creates a chore gets cut."
+      ],
+      "recommended": "approve",
+      "options": [
+        {
+          "id": "approve",
+          "label": "Approve all four",
+          "detail": "They become the base rules for the economy and the balance sim.",
+          "examples": [
+            "Minute 5: you go down with 30 ore on you. It spills, two Gleaners run for it, and you respawn at the engine 8 s later and shoot them before they get home. Your chest of bars was never at risk.",
+            "Hour 5: one gun roll is clearly the best. Instead of weakening it, the next patch makes two other rolls better and gives plated Gleaners a dodge."
+          ]
+        },
+        {
+          "id": "stakes",
+          "label": "Higher stakes",
+          "detail": "Going down loses everything you carry for good, and raids grow with time with no cap.",
+          "examples": [
+            "Minute 5: you go down and your 30 ore is simply gone. Nothing to chase.",
+            "Hour 5: a slow builder faces raids sized for a bigger base, because the raid size grew with time, not with their winnings."
+          ]
+        }
+      ],
+      "report": "reports/Systems - decision log.md (SD-001, 005, 009, 012)"
+    }
+  ],
+  "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing (time per tier, raid size against Attention, burn odds), a one-line 'minute 5 / hour 5' example of what the player feels, and a link to the report section. A loop diagram for how the build and fight halves feed each other would help once. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. A priority helps; deadlines are rarely needed. d. Board extras: a status line per department (working / waiting / blocked on which card), and a 'pick several' card type so the director can approve some rules from a group and leave others. SD-010 (the build/fight split) is the sys-split card and SD-011 is the sys-veins card, so all 16 rules are covered. Status now: phase 1 study done, waiting for answers."
+}

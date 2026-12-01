@@ -26,7 +26,7 @@ World rule for every role: the ancient civilization worships an **Engine God**, 
 8. Watches every team chat: one using too much gets a tighter brief, a cheaper model, or a clear and hand-over.
 9. Shares the limit fairly: other projects' agents (scheduled tasks, other chats) use the same weekly limit, so the Lead leaves them room and never starves them.
 
-## 1. High Mechanist: engine truth, lore and names
+## 1. Grand Mechanist (GM): engine truth, lore and names
 (Working name; renamed from "Grand Engine Master" because that is now the game's title.)
 1. Researches deeply and becomes the team's expert on real engines.
 2. Technical and narrative consultant: every engine part and every story element is checked by them.
@@ -76,7 +76,7 @@ World rule for every role: the ancient civilization worships an **Engine God**, 
 6. Runs and extends the balance sim. Checks that the honest odds and the risk curve (push gears vs meltdown) feel fair and exciting.
 7. Dopamine pacing: how often rewards land, the size of the jackpots, when raids hit. Mapped through the hidden casino design.
 8. Fixes problems in the tree (keys that need items unlocked later, cost jumps between tiers) and proposes options.
-9. Works with the High Mechanist on names and with the Coder on the data files.
+9. Works with the Grand Mechanist on names and with the Coder on the data files.
 
 ---
 
