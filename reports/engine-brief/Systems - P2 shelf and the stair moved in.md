@@ -25,7 +25,7 @@ Systems Designer, 2026-12-02. A follow-up to `sys-plates-out`, where the directo
 | Landings | x ±3.75..2.0 | x ±2.75..2.0 (0.75 m) |
 | Pulpit deck (top 3.9) | x ±2, o −0.6..1.65 | **OPEN: D-in** x ±2, o −2.25..0 (nothing over the shelf), or **D-balcony** stays at o −0.6..1.65 (over the shelf's centre 4 m; the LD's pick) |
 | Lever (B7 ring 1.5 m) | (0, o 0.9) | D-in (0, o −0.75); D-balcony unchanged |
-| Face slot (Art) | — | x ±2..8.5, o −1.55..0 (cut through steps 0 and 1), **open to the sky** like the Casting Wheel slot, so there's 2.0 m head room over every tread |
+| Face slot (Art) | — | **x ±4.6..8.5, o −1.55..0, ground to 2.2 (step 0 top), open to the sky**. Above 2.2 (x < 4.6) the treads stand on step 0's roof. **COL_Engine (solid to 3.0) is cut** under the whole flight, the landing and the deck (x ±2..8.5, o −2.25..0, up to 3.0) (LD, outline v09) like the Casting Wheel slot, so there's 2.0 m head room over every tread |
 
 ## The checks the Lead asked for
 - **Shelf picks:**
@@ -39,7 +39,7 @@ Systems Designer, 2026-12-02. A follow-up to `sys-plates-out`, where the directo
     - copper 5.5/s.
   - An inserter only picks from the shelf tile it faces.
 - **No-build:**
-  - **Stair foot:** tile ±8, rows 0–1 (edges ±7.5..8.5), the walk-in to the foot landing. That's smaller than today's ±5.5..8.5, rows 0–2, and column ±9 stays free for the fuel Lip's inner pick.
+  - **Stair foot:** tile ±8, **rows 0–4** (edges ±7.5..8.5), a walk-in lane from the row-5 walk lane to the foot landing, so a player can't wall off their own stair (LD). That's smaller than today's ±5.5..8.5, rows 0–2, and column ±9 stays free for the fuel Lip's inner pick.
   - **Low bay:** edges **±6.5, rows 0–4** (the shelf, its side drops on ±6, and the front drops on row 3; belts, inserters, splitters and chests up to 1 m). It keeps the Casting Wheel in view.
 - **Bot spots:**
   - The bot's output line uses one front pick per zone (tiles −3, 0, +3, lanes out from row 3). The bar spot moves to **(±1.5, o 3.5)**: it's off those lanes, and the shelf front is 1.5 m away.
@@ -53,6 +53,8 @@ Systems Designer, 2026-12-02. A follow-up to `sys-plates-out`, where the directo
   - The deck now sits above the Casting Wheel's gate, so from iso it hides the wheel's lower front (o −2, y 1.6..3.6); the top half and the back still show.
   - **Fix:** make the deck's centre strip x ±1.2 an **iron grate** (see-through texture, solid collider). The Master looks down through it at the wheel's gate.
 - **Walk lane (B4):** stays at **row 5**, as the LD set for P1 (row 2 is all front picks).
+- **Stairs:** tread 0.25 (unchanged), foot ±7.5 → top ±2.75, landing ±2..2.75 (0.75 × 1.2 m, LD ✓).
+- **3rd-person camera on the flight:** bias it out front, o −1.55..+0.45, over the open low bay. Centred, it clips step 0 on the low treads (LD).
 
 ## For the Coder (after the lock, through the Lead)
 - **The shelf:**
@@ -64,7 +66,7 @@ Systems Designer, 2026-12-02. A follow-up to `sys-plates-out`, where the directo
   - stairs and deck move: `pulpit_o` −1.125 (the deck's centre), `stair_o` −0.95 (the flights' centre), foot ±7.5;
   - the lever spot is at (0, o −0.75, 3.9);
   - `centre_bay_low` covers edges ±6.5, rows 0–4;
-  - the stair no-build is tile ±8, rows 0–1.
+  - the stair no-build is tile ±8, rows 0–4; the camera bias on the stairs is o −1.55..+0.45.
 - **The bot:** the bar spot is (±1.5, o 3.5), and `OutputLine` uses front picks −3, 0, +3.
 
 ## Reads
@@ -82,4 +84,4 @@ Systems Designer, 2026-12-02. A follow-up to `sys-plates-out`, where the directo
     - "Offering Plates" is retired.
 
 **Picture:** `ArtSource/Board/Engine/stairs_in_deck.png` (D-balcony vs D-in, made by `make_stairs_in.py`).
-**Systems' pick: D-balcony.** The director's words name the stair. The balcony needs no new cut at deck height and the lever doesn't move. The Casting Wheel stays in view, and the iso camera sees the bars under the deck. If "on top" covers the deck too, D-in with the grate works.
+**Team pick: D-in with the bronze Inspection Port** (LD changed to it, GM ✓, Systems agrees). It's the only way nothing stands over the shelf, which is what the director asked for, and the grate gives the Master a look down at the Casting Wheel. D-balcony is the cheaper fallback.
