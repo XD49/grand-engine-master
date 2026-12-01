@@ -612,7 +612,59 @@ namespace GrandEngine
             return new Vector2(Vector3.Dot(dir, r), Vector3.Dot(dir, f));
         }
 
+        // The engine is a 31 x 31 block at the origin. Walking straight at a target behind it got the bot stuck
+        // (its sidestep can't round 31 m), so the walk goes round the engine's corners first when it has to.
         IEnumerator WalkTo(Vector3 target, float stop)
+        {
+            foreach (var wp in RouteAroundEngine(P, target)) yield return Step(wp, 1.5f);
+            yield return Step(target, stop);
+        }
+
+        static List<Vector3> RouteAroundEngine(Vector3 from, Vector3 to)
+        {
+            float h = EngineCore.Half + 0.35f, k = EngineCore.Half + 3f; // block plus the walker's radius; corners well clear
+            var path = new List<Vector3>();
+            if (!HitsBlock(from, to, h)) return path;
+            var cs = new[] { new Vector3(k, 0, k), new Vector3(-k, 0, k), new Vector3(-k, 0, -k), new Vector3(k, 0, -k) };
+            float best = float.MaxValue;
+            foreach (var c in cs)
+            {
+                if (HitsBlock(from, c, h) || HitsBlock(c, to, h)) continue;
+                float len = Flat(from, c) + Flat(c, to);
+                if (len < best) { best = len; path = new List<Vector3> { c }; }
+            }
+            if (path.Count > 0) return path;
+            for (int i = 0; i < 4; i++)
+                foreach (int j in new[] { (i + 1) % 4, (i + 3) % 4 })
+                {
+                    if (HitsBlock(from, cs[i], h) || HitsBlock(cs[j], to, h)) continue;
+                    float len = Flat(from, cs[i]) + Flat(cs[i], cs[j]) + Flat(cs[j], to);
+                    if (len < best) { best = len; path = new List<Vector3> { cs[i], cs[j] }; }
+                }
+            return path; // empty when the target is on the block itself: walk straight as before
+        }
+
+        static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0; return (b - a).magnitude; }
+
+        // Does the flat segment a-b pass through the square |x|,|z| < h? (slab test)
+        static bool HitsBlock(Vector3 a, Vector3 b, float h)
+        {
+            if (Mathf.Abs(b.x) < h && Mathf.Abs(b.z) < h) return false; // target on the block: nothing to route round
+            if (Mathf.Abs(a.x) < h && Mathf.Abs(a.z) < h) return false;
+            float t0 = 0f, t1 = 1f;
+            float[] p = { a.x, a.z }, d = { b.x - a.x, b.z - a.z };
+            for (int i = 0; i < 2; i++)
+            {
+                if (Mathf.Abs(d[i]) < 1e-5f) { if (Mathf.Abs(p[i]) >= h) return false; continue; }
+                float u = (-h - p[i]) / d[i], v = (h - p[i]) / d[i];
+                if (u > v) { var s = u; u = v; v = s; }
+                t0 = Mathf.Max(t0, u); t1 = Mathf.Min(t1, v);
+                if (t0 >= t1) return false;
+            }
+            return true;
+        }
+
+        IEnumerator Step(Vector3 target, float stop)
         {
             float started = Time.time, lastCheck = Time.time, avoidUntil = 0; var lastP = P; int side = 1;
             while (true)

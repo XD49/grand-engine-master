@@ -110,9 +110,12 @@ namespace GrandEngine
 
         static void Check()
         {
+            // Tiers are a ladder: a tier counts only once the one before it is reached.
+            // (Before, winning breaches opened sides 2 and 3 and "reached" tiers 2-3 ahead of tier 1 Automation.)
             foreach (var t in Tiers)
             {
-                if (t.reachedAt >= 0 || !Reached(t.when)) continue;
+                if (t.reachedAt >= 0) continue;
+                if (!Reached(t.when)) break;
                 t.reachedAt = T;
                 Telemetry.Log("tier", "index", t.index, "name", t.name, "minute", T / 60f, "target", t.target);
             }
