@@ -53,7 +53,7 @@ def chain():
     ratio = "".join(bar(t, t + .25, "#D8A24A", "roll + 1.12x") for t, g, c in SH[:3])
     dots = "".join(bar(t, t + .15, c, "") for t, g, c in SH) + bar(2.7, 3.0, O, "row empties")
     ring = "".join(bar(t, t + .3, G, "gold ring") for t, g, c in SH[:2])
-    shake = bar(0, .1, "#FF7A26", "") + bar(.9, 1.0, "#FF7A26", "") + '<div class="abs" style="left:%dpx;top:8px;font:500 15px Bahnschrift;color:#C9CBD1">perfect 0.08 each, clean / short 0; total capped at 0.15 per second</div>' % (tx(1.82))
+    shake = bar(0, .1, "#FF7A26", "") + bar(.9, 1.0, "#FF7A26", "") + bar(2.55, 3.2, "#E8553C", "MISS: big kick + red burst") + '<div class="abs" style="left:%dpx;top:8px;font:500 15px Bahnschrift;color:#C9CBD1">perfect 0.08, clean 0, capped 0.15/s</div>' % (tx(1.08))
     word = bar(.9, 1.9, "#FF7A26", "L0 RHYTHM tier word (only on a tier up)") + '<div class="abs" style="left:%dpx;top:8px;font:500 15px Bahnschrift;color:#C9CBD1">max one L0 word per 2 s</div>' % (tx(2.62))
     today = "".join(bar(t, t + 1.6, "#E8553C", "today: pop + sentence 1.6 s", op=.55) for t, g, c in SH[:2]) + bar(1.75, 3.3, "#E8553C", "piles up under the next one", op=.55)
     lanes = (lane("Grade tag", "fixed slot above the lights; 0.45 s", tag) + lane("Ratio", "rolls up 0.25 s, pops 1.12x", ratio)
@@ -70,7 +70,7 @@ def chain():
             'The needle and the window are never covered: tags sit above the lights, the ring sits outside the arc. '
             'The shift lights always follow the live revs (no hold after a shift). '
             'The dot row lights in firing order 1-3-4-2, one dot per shift in its grade colour; after the 4th it empties and starts again, so you can feel the rhythm. '
-            'Words above L2 only on a Rhythm tier up or RHYTHM BROKEN; the long "how it works" sentences become one-time hints. Sound for each grade is Sound\'s call.</div></div>')
+            'A miss (short or over-rev) keeps the big kick and the red burst, outside the cap, so a bad shift always reads. Words above L2 only on a Rhythm tier up or RHYTHM BROKEN; the long "how it works" sentences become one-time hints. Sound for each grade is Sound\'s call.</div></div>')
     render("Chained shifts feedback", page(body, h=1080), h=1080)
 
 if __name__ == "__main__":

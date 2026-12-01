@@ -40,14 +40,21 @@ Each shift sets `pop` / `popSub` (`HudBurn.cs:62–69`), which show for **1.6 s*
    - A short or over-rev shift (which breaks Rhythm) empties the row.
 7. **Gold ring:** perfect shifts only, 0.3 s.
 8. **Shift lights** always follow the live revs. They do not hold after a shift, because the gas is live again.
-9. **Shake:** 0.08 per perfect shift, and 0 for clean, short or over-rev. The total is capped at 0.15 per second. In v1 it was 0.12 for clean and 0.2 for perfect, which adds up when shifts chain. No flash per shift.
+9. **Shake:** 0.08 per perfect shift and 0 for a clean shift. Good shifts together are capped at 0.15 per second. In v1 it was 0.12 for clean and 0.2 for perfect, which adds up when shifts chain. No flash per shift.
+   - The kick at the start of every shift (`EngineCore.cs:569`, `Kick(0.2f)`) goes too, or it adds up the same way.
+   - **A MISS stays big (Systems' condition).**
+     - A MISS is a short shift or an over-rev.
+     - It keeps today's over-rev kick, `0.35 + 0.04 × Pushes`, and the red fire burst (`EngineCore.cs:770`).
+     - A short shift now gets the same kick and burst (today it is `Kick(0.05f)` with no burst, `EngineCore.cs:769`).
+     - A MISS is **not** counted against the 0.15 per second cap.
+     - So a bad shift always reads clearly, even in a fast chain.
 10. **Words above L2:** only on a Rhythm tier-up (an L0 word, 1.0 s) or RHYTHM BROKEN (in the grade-tag slot, steel_hi, 0.6 s).
     - At most one L0 word per 2 s; a bigger one replaces it.
     - The `popSub` sentences become one-time hints shown under the objective.
 11. **Sound:** a sound for each grade is Sound's call. A chain may want rising pitch; that is for the Lead to raise with Sound if wanted.
 
 ## What this changes from v1
-- Moments list v1, clean shift: shake 0.12 → 0. Perfect shift: 0.2 → 0.08, with the cap.
+- Moments list v1, clean shift: shake 0.12 → 0. Perfect shift: 0.2 → 0.08, with the cap. Short shift: 0.05 → the big MISS kick and red burst, the same as an over-rev.
 - Shift word 0.6 s → 0.45 s.
 - The shift log becomes the dot row.
 
