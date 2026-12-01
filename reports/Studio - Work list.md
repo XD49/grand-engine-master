@@ -6,10 +6,16 @@ Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a d
 
 ## Milestone 1: First Playable Loop
 
+**Working plan (approved 2026-12-01, `studio-board/working-plan.html`): lock, then build.** The Coder builds only from rows in `Studio - Locked.md`. Tracks in order:
+1. **First 10 minutes** (tutorial + retune): #30, then a card, then the Coder.
+2. **The engine**: #31 design lock, then #8 build (model, glow, tile fit, F range, camera) in one pass.
+3. **Fight feel**: wall v3, #33 kill reward, Sound's gun and hit clips.
+Parked until the loop is fun: #22, #23, #27, #28, #29, music. No new cards on parked items unless the director asks.
+
 | # | Task | Owner | Helpers | Status | Needs first | Output |
 |---|---|---|---|---|---|---|
-| 1 | The loop on one page: minutes 0–30, build → engine → raid → defend → reward, with a diagram | Systems | GM (names), Coder (what the build does today) | now | | `reports/Systems - Loop v1.md` + a board card with the diagram |
-| 2 | Fix the 2 bugs: tier order, stuck walks | Coder | | now | | Commit-ready changes, reported to the Lead |
+| 1 | The loop on one page: minutes 0–30, build → engine → raid → defend → reward, with a diagram | Systems | GM (names), Coder (what the build does today) | **done** | | `reports/Systems - Loop v1.md` + a board card with the diagram |
+| 2 | Fix the 2 bugs: tier order, stuck walks | Coder | | **done** | | Commit-ready changes, reported to the Lead |
 | 3 | Rough loop end to end: raids matter, the base can be hurt, defence pays off | Coder | Systems (numbers) | waiting | #1 approved, #2 | Build A |
 | 4 | Loop sound list: raid alarm, gun, hits, enemy, engine under load, build placement | Sound | Systems (which moments) | now | | `reports/Sound - Loop sound list.md` |
 | 5 | Sound rules for the whole game: loudness, formats, licence log (`Rule:` card) | Sound | | now | | A board card |
@@ -28,14 +34,19 @@ Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a d
 | 19 | Style calibration v3 (director: almost there, too clean; add imperfections, edge wear, decals). Earlier v2: concept frame = level B (locked). Redo the **in-game** frame: research how PS2-era games made textures (photo-sourced, painted over), textures from real photos that paint in detail the model can't show, at low pixel res | Art | | now | | A board card with the in-game test |
 | 20 | Wall redesign v2: functions tied to when each wall unlocks; Factorio-weak walls, easy breaches that lead to fights | Systems | Art (shapes), Coder (camera) | now | | A board card with mockups |
 | 21 | Download the still-image model + ControlNet (director OK'd), then first look v02 at level B with GM's fixes | Art | GM | now | | A board card |
-| 22 | Environment v2: cold world locked. Answer: is phase 0 all deep cold, by hand? Points of interest that make exploring worth it. Earlier brief: environment world-building: what does the world look like region by region? Cold is liked; a desert only if intentional. Biomes, weather, ground, sky | GM | Art (pictures) | now | #21 for paintings | A board card with pictures |
-| 23 | Palette v3: a 5th, darker night state; flashlight; enemy lights | Art | Coder (#28) | now | | A board card |
+| 22 | Environment v2: cold world locked. Answer: is phase 0 all deep cold, by hand? Points of interest that make exploring worth it. Earlier brief: environment world-building: what does the world look like region by region? Cold is liked; a desert only if intentional. Biomes, weather, ground, sky | GM | Art (pictures) | **parked** (working plan) | #21 for paintings | A board card with pictures |
+| 23 | Palette v3: a 5th, darker night state; flashlight; enemy lights | Art | Coder (#28) | **parked** (working plan) | | A board card |
 | 24 | Sound rule v2 needs an **audio demo** before approval. Rule: engine loud only at ignition, else behind but never gone (cold is heard at once), never annoying; get the stock-sound licence file from the director's laptop | Sound | Lead (laptop) | now | | Revised rule card |
 | 25 | Reward sounds: engine + steel approved; put the new set in the game to try, keep the old bells | Sound | Coder | now | | Bells card with audio |
-| 26 | Engine option 2: explore what fills the empty area around the 4 towers (grey-box options) | GM | Art | now | | A board card with mockups |
-| 27 | Art direction for the land's change: before (cold, dead) and after (lush, water, engine-driven utopia) | Art | GM | next | #22 | A board card with paintings |
-| 28 | Feasibility test: a night swarm where every enemy carries a light (emissive vs real lights), frame rate | Coder | Art | next (after R1c) | | Numbers + a short clip/screenshot |
-| 29 | God Engine look and reveal: what it looks like, its size next to the Grand Engine, how the player first sees it. Director's option: a giant shadow beyond the fog/edge; when the fog lifts you see the real thing, but can't go there or do anything yet. GM and Art add their own options | GM | Art (grey boxes, paintings) | now | | A board card with mockups |
+| 26 | Engine option 2: explore what fills the empty area around the 4 towers (grey-box options) | GM | Art | replaced by #31 | | A board card with mockups |
+| 27 | Art direction for the land's change: before (cold, dead) and after (lush, water, engine-driven utopia) | Art | GM | **parked** (working plan) | #22 | A board card with paintings |
+| 28 | Feasibility test: a night swarm where every enemy carries a light (emissive vs real lights), frame rate | Coder | Art | **parked** (working plan) | | Numbers + a short clip/screenshot |
+| 29 | God Engine look and reveal: what it looks like, its size next to the Grand Engine, how the player first sees it. Director's option: a giant shadow beyond the fog/edge; when the fog lifts you see the real thing, but can't go there or do anything yet. GM and Art add their own options | GM | Art (grey boxes, paintings) | **parked** (working plan) | | A board card with mockups |
+| 30 | Factorio study: how Factorio teaches its factory in the first 10–30 minutes, in depth; present the learning (card with pictures). Then: list every mechanic our player must learn, as a tutorial series one by one, and fold in first-10 v1 | Systems | GM (names), Coder (what the build does) | now | | `reports/Systems - Factorio first 30 min study.md` + card |
+| 31 | Engine P1 revise: ruin-to-rebuilt progression, lore for why the design is so, 1.5x size (director also mentions 2x), Casting Wheel placement one per side (in and out on the same side), front wheel clear of the front wall | GM | Art (grey box, renders) | now | | A card with renders |
+| 32 | PS2 look (round 4, approved) tried on other models and places before committing | Art | | next (after #31 renders) | | A card with pictures |
+| 33 | Kill reward revise: does K1 make a weak enemy weaker? Answer with Systems' tougher-enemy numbers | GM | Systems | now | | Revised card |
+| 34 | Wall v3 build (`reports/Systems - Wall v3.md`, locked) and the in-game sound A/B switch (#25) | Coder | Systems, Sound | next (after heat pitch + needle) | | In the next build |
 
 ## Foundation rules (can come to the board anytime)
 

@@ -54,3 +54,8 @@ Locked: palette v2 (5 states), edge = Cold Smoke, names batch 1, God Engine reve
 - Coder diagnosis committed (2736d9c). Fixing now: 5 Space off during a burn (bot to Q/E), 6 F ignite range for the relic, 11 louder gun/mining, 12 shake re-enabled. 8 engine edge waits for the size change.
 - Waiting on the director: next batch (10 heat pitch 2-3 h, 12 glow 1-2 h, 7 needle 2 h); push the raw PC1 log yes/no; stock sound site for the licence.
 - When the Coder reports: commit, push, tell the director PC1 can `git pull origin night/engine-draft1-unity`.
+
+## Working plan approved + board round 6
+- Director approved the working plan (lock, then build; tracks first-10 → engine → fight feel; parked list; max 5 answer-first cards). Team rules 14–16; work list #30–#34.
+- Answers: sys-first10 revise (tutorial; Factorio first 10–30 min study first), eng-scale 1.5x, eng-bar-mechanism M1 (one per side), eng-throne-pyramid revise toward P1 (ruin to rebuilt, lore, wheel clear of wall), gm-fall-name The Great Burnout, gm-kill-reward revise (weaker enemy?), art-ps2-calib approved, try on other models.
+- Relayed to all 5 departments. Coder: heat pitch + needle, then wall v3 + sound A/B switch.

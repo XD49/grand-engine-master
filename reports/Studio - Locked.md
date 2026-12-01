@@ -61,6 +61,16 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | snd-rule-audio | **Sound rule approved** (the loudness mix). Director hasn't chosen between their own recorded sounds and our proposal yet: **needs a space in the game to test new sounds** side by side. Licence file: check on Playtester PC1. | Sound, Coder |
 | 2026-12-01 | sys-wall-v2 | **Revise, simpler**: start with **one wall like Factorio's**: a medium wall that breaks at about Factorio's rate, **4 m tall**, and all enemies break in. Later: a wall you can walk on. Note both as the 2 wall options. | Systems, Coder, Art |
 | 2026-12-01 | (director) | **Playtest 1 fixes batch 2 approved**: heat pitch + start rumble (Sound's spec v0), engine glow visible on the relic, needle curve ported. | Coder, Sound |
+| 2026-12-01 | (director) | **Working plan approved** (studio-board/working-plan.html): **lock, then build** (the Coder builds only from locked rows; small bug fixes with the director's OK); **track order**: 1 first 10 minutes, 2 the engine, 3 fight feel; **parked** until the loop is fun: God Engine reveal details, sky/night/flashlight, land before/after, lore names not on screen, music (PS2 texture work only as the director asked on art-ps2-calib); **at most 5 "answer first" cards** at a time. | All |
+| 2026-12-01 | (director) | Engine **glow waits for the engine design lock**; heat pitch, start rumble and needle go ahead (model-independent). | Coder |
+| 2026-12-01 | sys-first10 | **Revise**: the first 10 minutes must also be a **tutorial** for someone who never played: list every mechanic the player must learn and teach them one by one in a series. **First study in depth how Factorio teaches its factory in the first 10–30 minutes and present that learning** before planning ours. | Systems, GM, Coder |
+| 2026-12-01 | eng-scale | **Try 1.5x first.** | GM, Art, Coder |
+| 2026-12-01 | eng-bar-mechanism | **M1, the Casting Wheel.** Open: where it goes; **one per side**, so what goes in on a side comes out on the same side. | GM, Art, Coder |
+| 2026-12-01 | eng-throne-pyramid | **Revise toward P1**, with the progression idea: the engine slowly rebuilds and **starts out looking like a ruin**. Add more detail and **lore for why it's designed this way**; consider the director's note on 2x size; **the front wheel must not intersect the front wall**. | GM, Art |
+| 2026-12-01 | gm-fall-name | **The Great Burnout.** | All |
+| 2026-12-01 | gm-kill-reward | **Revise**: the director likes K1's look but asks: **would it make an already weak enemy weaker?** | GM, Systems |
+| 2026-12-01 | art-ps2-calib | **Round 4 look approved** ("I like this look now"). **Before committing, try it on other models and places.** | Art |
 
 ## Not locked yet (on the board)
-- Engine: option 2 picked; the area around the towers is still being explored.
+- Engine: P1 pyramid with ruin-to-rebuilt progression is being revised (GM + Art); size 1.5x and the Casting Wheel are locked.
+- First 10 minutes: waiting on Systems' Factorio study.

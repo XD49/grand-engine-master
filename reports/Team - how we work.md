@@ -26,4 +26,6 @@ The goal is a polished loop that is fun to play: build the factory, feed the eng
     - If you need something from another department, ask the Lead; don't build your own version.
 12. **Status line.** At the end of each turn, update your line in `reports/board/status.json` with what you're working on, what you're waiting on, and what you're blocked by.
 13. **Pictures on cards.** A card about how something looks or sounds must show it: mockups, renders, swatches, or clips.
-
+14. **Lock, then build** (director, 2026-12-01). A design goes card → the director's yes → `Studio - Locked.md` → build → playtest. The Coder builds only from locked rows; if a design is still open, the Coder works on another track. Small bug fixes that change no design can go in with the director's OK.
+15. **Tracks** (in this order): 1 first 10 minutes, 2 the engine, 3 fight feel. Work on your track's tasks first. Parked until the loop is fun: God Engine reveal details, sky/night/flashlight, land before/after, lore names not on screen, music. No new cards on parked items unless the director asks.
+16. **At most 5 "answer first" cards** on the board at a time. The Lead chooses which.
