@@ -84,6 +84,12 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | art-ps2-try | **Revise**: **dirt must follow the architecture**, where water falls and flows, not splatted everywhere. **Brick lines must continue into the door**; every added texture element needs its own depth and grime, thought through one by one. **Check with the GM that the engine details are lore-accurate.** | Art, GM |
 | 2026-12-01 | (director) | **The lever is up on the engine**: the player **walks up into the engine just to reach the lever** (a raised station, e.g. stairs to a platform behind or above the centre output), so belts and the tray below stay clear. | GM, Systems, Coder, Art |
 
+| 2026-12-02 | art-ps2-try | **Revise, nearly there**: "I like it a lot more now." **More grime, same method** (water-flow grime from the architecture). | Art |
+| 2026-12-02 | sys-engine-layout | **T2 tray picked, then revise: make every mouth a tray.** Director's idea: **2 intake trays + 1 output tray**, or **5: 2 intake (1 fuel, 1 ore) + 3 output trays**. Systems + GM bring options with pictures. Pulpit lever and mouth settings stand. | Systems, GM, Coder, Art |
+| 2026-12-02 | ld-map-rings | **L2 Three Rings, South First** (224 x 224 m): ring 0 at 14-20 m, ring 1 at 30-38 m, ring 2 at 45-55 m from the fixed 1.5x square; reserve ring 14.5 m; **ore stays put when the engine toggles 2x**. L1/L3 stay as test settings. | Level Designer, Systems, Coder |
+| 2026-12-02 | ld-start-area | **S2, try it first**: the old knee-high forecourt wall is liked. **Revise: the court must be symmetric on all sides**, not made only for the south side (each face gets the same forecourt; only the south opens first). | Level Designer, GM, Art, Systems |
+| 2026-12-02 | ld-raid-routes | **R3 Smoke fronts**: broad swarms from wide fog fronts that shift each surge. "It will be the hardest and I like it." | Level Designer, Systems, Coder, Art, Sound |
+
 ## Not locked yet (on the board)
 - Engine: objectives approved; next a play test of mouths, ore distance and the 1.5x outline, then the shape and the Art direction pass.
 - First 10 minutes: waiting on Systems' Factorio study.
