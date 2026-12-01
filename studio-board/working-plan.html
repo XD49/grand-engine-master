@@ -1,0 +1,166 @@
+<title>Milestone 1 Working Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one narrow reading column (phone first); a gate strip, three track lanes, a parked shelf, then the asks. */
+:root{
+  --bg:#eceae6; --panel:#f8f7f4; --ink:#22242a; --muted:#5d6068; --line:#cfccc5;
+  --ember:#c2551c; --ember-soft:#f3dccd; --steel:#3c5468; --steel-soft:#d9e2ea; --ok:#2f6b3f; --ok-soft:#d7e8da;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17191d; --panel:#21242a; --ink:#e6e4df; --muted:#a3a6ad; --line:#363a42;
+  --ember:#ec8048; --ember-soft:#3e2619; --steel:#8fb0cb; --steel-soft:#22313d; --ok:#7cc28d; --ok-soft:#1e3324; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17191d; --panel:#21242a; --ink:#e6e4df; --muted:#a3a6ad; --line:#363a42;
+  --ember:#ec8048; --ember-soft:#3e2619; --steel:#8fb0cb; --steel-soft:#22313d; --ok:#7cc28d; --ok-soft:#1e3324; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px;display:flex;flex-direction:column;gap:34px}
+h1,h2,h3{font-family:var(--display);letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:2.4rem}
+h2{font-size:1.6rem;margin-bottom:10px}
+h3{font-size:1.2rem}
+p{margin:0}
+.eyebrow{font:500 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ember)}
+.lead{color:var(--muted);max-width:62ch;margin-top:8px}
+section{display:flex;flex-direction:column;gap:12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px}
+.fact b{display:block;font:700 1.5rem var(--display)}
+.fact span{color:var(--muted);font-size:.86rem}
+/* gate strip */
+.gate{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.step{flex:1 1 120px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;position:relative}
+.step .n{font:500 .7rem var(--mono);color:var(--muted)}
+.step b{display:block;font-family:var(--display);font-size:1.1rem}
+.step p{font-size:.84rem;color:var(--muted)}
+.step.lock{border-color:var(--ember);background:var(--ember-soft)}
+.rule{border-left:3px solid var(--ember);padding:4px 0 4px 12px}
+.rule b{font-weight:600}
+/* tracks */
+.track{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.track header{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.pill{font:500 .7rem var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.now{background:var(--ember-soft);color:var(--ember)}
+.next{background:var(--steel-soft);color:var(--steel)}
+.later{background:var(--ok-soft);color:var(--ok)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.86rem}
+.chain span{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:3px 8px}
+.chain i{font-style:normal;color:var(--muted)}
+.chain span.you{border-color:var(--ember);color:var(--ember);font-weight:600}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.small{font-size:.86rem;color:var(--muted)}
+.parked{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.parked div{border:1px dashed var(--line);border-radius:6px;padding:10px;font-size:.88rem}
+.parked div b{display:block;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+.tbl{overflow-x:auto}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.asks{display:flex;flex-direction:column;gap:8px}
+.ask{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ember);border-radius:6px;padding:12px}
+.ask b{display:block}
+.ask .opt{color:var(--muted);font-size:.86rem;margin-top:3px}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Grand Engine Master · Lead proposal · 1 Dec 2026</p>
+    <h1>How we work from here</h1>
+    <p class="lead">Your question was right: we should lock a design before we write code for it. This page turns that into one rule and three tracks, and asks you four short questions.</p>
+  </header>
+
+  <section>
+    <h2>Where we are</h2>
+    <div class="facts">
+      <div class="fact"><b>Playtest 1</b><span>The first 10 minutes are bad. Combos, the drill roll and the beam kill are good.</span></div>
+      <div class="fact"><b>5 fixes in</b><span>Space, F, engine edge, louder sounds, shake. PC1 can pull now.</span></div>
+      <div class="fact"><b>29 tasks</b><span>Open across 5 departments. Too many threads at once.</span></div>
+      <div class="fact"><b>Engine not locked</b><span>Pyramid and size are still cards, so code on the engine has to wait.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>One rule: lock, then build</h2>
+    <div class="gate">
+      <div class="step"><span class="n">1</span><b>Idea</b><p>Your note, a playtest, or a department.</p></div>
+      <div class="step"><span class="n">2</span><b>Card</b><p>Options with pictures or sound, and one pick.</p></div>
+      <div class="step lock"><span class="n">3</span><b>Your yes</b><p>Goes on the Locked list.</p></div>
+      <div class="step"><span class="n">4</span><b>Build</b><p>The Coder builds only from locked rows.</p></div>
+      <div class="step"><span class="n">5</span><b>Play</b><p>PC1 pulls, you play, the Playtester logs.</p></div>
+      <div class="step"><span class="n">6</span><b>Notes</b><p>I sort them into fixes and new cards.</p></div>
+    </div>
+    <p class="rule"><b>No code on unlocked designs.</b> If the design isn't locked, the Coder works on another track. Small bug fixes that don't change a design can still go in at once, with your OK.</p>
+  </section>
+
+  <section>
+    <h2>Three tracks, in this order</h2>
+    <p class="small">Each track ends with a build you play. Times are rough guesses.</p>
+
+    <article class="track">
+      <header><h3>1. The first 10 minutes</h3><span class="pill now">Now</span></header>
+      <p>This is your biggest note: the opening must be clear and fun before anything else.</p>
+      <div class="chain"><span class="you">Card: first 10 min</span><i>→</i><span>Coder: retune + flush ore + tougher Siphons</span><i>→</i><span>Playtest 2</span></div>
+      <ul>
+        <li>Already being built (doesn't touch the engine's shape): heat pitch with start rumble, and the needle curve.</li>
+        <li>About 1 day of Coder work after your yes on the card.</li>
+      </ul>
+    </article>
+
+    <article class="track">
+      <header><h3>2. The engine</h3><span class="pill next">Lock design first</span></header>
+      <p>The engine is the centre of the game, so we lock its whole design once and then build it in one pass.</p>
+      <div class="chain"><span class="you">Cards: pyramid, size, bar mechanism</span><i>→</i><span>GM + Art: one final grey box</span><i>→</i><span class="you">Your yes on a render</span><i>→</i><span>Coder builds once</span><i>→</i><span>Playtest 3</span></div>
+      <ul>
+        <li>The one build covers the model, the glow, fitting it to the tiles, the F range and the camera.</li>
+        <li>The glow is on hold until then. I've asked the Coder whether it can plug into any model.</li>
+        <li>About 1 day of design, then 1–2 days of code.</li>
+      </ul>
+    </article>
+
+    <article class="track">
+      <header><h3>3. Fight feel</h3><span class="pill later">After 1, alongside 2</span></header>
+      <p>Raids that feel like a swarm, and a kill reward that fits the world.</p>
+      <div class="chain"><span class="you">Card: kill reward</span><i>→</i><span>Wall v3 (locked)</span><i>→</i><span>Sound's gun and hit clips</span><i>→</i><span>with Playtest 3 or 4</span></div>
+      <ul>
+        <li>Tougher, bigger enemies are already part of the first-10-minutes card.</li>
+      </ul>
+    </article>
+  </section>
+
+  <section>
+    <h2>Parked until the loop is fun</h2>
+    <p class="small">The departments keep notes on these, but no new cards come to you unless you ask. They show on the board as "When you have time".</p>
+    <div class="parked">
+      <div><b>God Engine reveal</b>R1 + R2 locked; the details wait.</div>
+      <div><b>Sky, night and flashlight</b>Palette v2 locked; the light-swarm test waits.</div>
+      <div><b>PS2 textures</b>Calibration round 4 is on the board; next round waits.</div>
+      <div><b>Land before and after</b>Waits for the environment.</div>
+      <div><b>Lore names</b>Only names you see on screen go ahead ("The Great …" card stays).</div>
+      <div><b>Music</b>Paused, as before.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Who does what</h2>
+    <div class="tbl"><table>
+      <tr><th>Who</th><th>Does</th><th>How you see it</th></tr>
+      <tr><td><b>You</b></td><td>Answer cards; play builds on PC1; give notes in any form, voice is fine.</td><td>The board, at most 5 "answer first" cards at a time.</td></tr>
+      <tr><td><b>Lead</b></td><td>Orders the cards, keeps the Locked list and work list, relays, commits and pushes, sorts playtest notes.</td><td>A short reply each time you check in: built / needs you / next.</td></tr>
+      <tr><td><b>GM, Art, Systems, Sound</b></td><td>Work only on the current track; free lane only when blocked.</td><td>Cards with pictures or sound and one pick.</td></tr>
+      <tr><td><b>Coder</b></td><td>Builds from locked rows only; runs the bot tests.</td><td>A build to pull, and a Playtest card.</td></tr>
+      <tr><td><b>Playtester PC1</b></td><td>Pulls each build, logs your session and notes.</td><td>A log summary in the playtest report.</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>What I need from you</h2>
+    <div class="asks">
+      <div class="ask"><b>1. The rule "lock, then build"</b><p class="opt">Yes · Change it</p></div>
+      <div class="ask"><b>2. The track order: first 10 minutes → engine → fight feel</b><p class="opt">Yes · Different order</p></div>
+      <div class="ask"><b>3. Park the six items above</b><p class="opt">Yes · Keep some going (which?)</p></div>
+      <div class="ask"><b>4. At most 5 "answer first" cards at a time</b><p class="opt">Yes · More · Fewer</p></div>
+    </div>
+    <p class="small">After your yes: I update "Team - how we work", the work list and the board order, and tell each department its track.</p>
+  </section>
+</div>
