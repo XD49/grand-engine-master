@@ -243,3 +243,9 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
 - NEXT: Gasket port B (one 24 m port per face) gate geometry, then the UI style check + FULL stamp / frost ring decals.
 - DONE Gasket port B: tools/blender/make_gasket_portb_s0.py (imports make_forecourt_s0, GATE 12.5, VER v02): port = tiles -12..+12 (25 m, per LD doc, not 24), flush worn sill (0.06 m) in the port, two ruined piers per port (1.6 m sq, 2.4-3.4 m, at +-13.3), south demo with basin-lane belts and a player funnel. Card: tools/comfy/make_gasket_portb_sheet.py -> Art - Gasket port B v0.png.
 - NEXT: UI style check (reports/board/img/UI Designer - *.png) + the FULL stamp and frost ring as world decals.
+
+## 2026-12-02: UI style check + world decals (Lead's order, item 5) DONE
+- Note: reports/Art - HUD v1 style check.md. Verdict: passes. Fixes: dial and slot fills too dark (#2D2F35, lift them to haze); diamond used for both ammo and enemy markers (spikes for enemies, bars for ammo); stroke lights as a 1-3-4-2 row; no red discs in game; FULL tag and frost ellipse become decals.
+- Font pick: Barlow Condensed (text and numbers) + Big Shoulders Display (L0 moment words), both OFL. Not downloaded. Bahnschrift can't ship.
+- Decals: ArtSource/UI/Decals/DECAL_full_stamp_v01.png (2x1 m), DECAL_frost_ring_v01.png (3x3 m); card "Art - World decals FULL stamp and frost ring.png"; script tools/comfy/make_ui_world_decals.py.
+- NEXT: waiting on the director's answers (PS2 set, frost round 2, port B, decals); Blow-by A when the Coder or Sound asks.
