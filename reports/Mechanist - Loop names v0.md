@@ -97,6 +97,11 @@ These are the words to use in the loop page, marked **draft** until locked:
 - breach bounty
 - Old Parts / Cores
 
+## Pictures for the card
+Each picture shows the real build screen on top and the same screen with the new words painted in below. The screenshots are from v7.3, so the top raid shot still says "Jackpot... POT"; the current build already shows Surge and Swell there.
+- `reports/board/img/Mechanist - loop words raid.png`: Siphons, the Last Exhaust, Noise, pry bar, Power Strokes, Surge and Swell.
+- `reports/board/img/Mechanist - loop words burn.png`: ratio, rhythm, stokes.
+
 ## 7. What the director decides (one card, after the god name)
 1. The three clash fixes: Power Stroke, Pry bar, Old Parts.
 2. The engine and enemy names: Waking Engine, ENGINE STALLS, Knocker, Blowlamp, Noise, Relief Driver.
