@@ -95,7 +95,7 @@
       "id": "sys-first10",
       "title": "The first 10 minutes",
       "question": "Fix the opening this way: a long safe first burn, faster rhythm mining, ore further out and flush, bigger Siphons?",
-      "summary": "Your playtest: the engine dies ~10 s after ignition, mining takes minutes for a tiny burn, ore is too close and sticks up, Siphons are too easy. Proposal: a coal pile at the engine and a 60 s safe first burn; each coal burns longer; hand mining twice as fast, with a rhythm strike that can roll twins and surges (the slot machine, by hand); ore 2-3 belts out and flush with the floor; Siphons 5 hp and 1.4x bigger.",
+      "summary": "Your playtest log: early burns were 1-12 coal, 11 flameouts and 0 ships in stage 1; the first ship came at 20:41, the first research at 14:30, and only 1 raid in 39 min. Shifting works (111 of 126 clean or perfect). The gap is the load: coal alone makes nothing, and small loads die in seconds. Proposal: a coal + ore pile at the engine, a minimum load to ignite, a 60 s safe first burn, longer-burning coal, faster rhythm mining, ore further out and flush, bigger Siphons.",
       "images": [
         {
           "file": "ArtSource/Board/Loop/first10_v1.png",
@@ -103,20 +103,27 @@
         }
       ],
       "details": [
-        "0:00 coal pile at the engine, 0:30 first ignition (60 s, can't die), 1:30 rhythm mining, 3:00 the drill, 4:30 first belt, 6:30 first combo, 8:00 first raid.",
+        "Log: ignite loads 12, 12, 1, 3, 1, 5, 4, 6 in the first 8 min; each flamed out in 1.5-12 s. Stage 1 took 13.5 min.",
+        "Ignite needs at least 8 items in tier 0, and some ore: 'coal burns, ore becomes bars'.",
+        "0:00 coal + ore pile, 0:30 first ignition (60 s, can't die), 1:30 rhythm mining, 3:00 the drill, 4:30 first belt, 6:30 first combo, 8-12 min first raid.",
         "Burn per coal 1.5 s -> 2.5 s; the 'ignite within 10 s' grace becomes 20 s in tier 0.",
         "Hand mining 1.4 s -> 0.8 s per ore; a strike in time can roll a twin (1 in 6) or a surge (1 in 30).",
-        "Starter ore 10-12 tiles from the engine (was 5-6), flush with the ground so you can build on it.",
-        "Siphons 3 -> 5 hp and about 1.3 m tall; Knockers 24 hp and 1.5x bigger. Raids get a bit smaller so fights take about a third longer, not double.",
-        "Kept and leaned on: combos, the drill rolls, Siphons stealing, the burst in the beam.",
+        "Starter ore 10-12 tiles from the engine (was 5-6), flush with the ground.",
+        "Siphons 3 -> 5 hp and about 1.3 m tall; Knockers 24 hp, 1.5x bigger; raids a bit smaller, so fights run about a third longer.",
+        "Needs your OK: the first raid comes by 12 min even if you haven't shipped much (first raid only; all later raids still come from shipping).",
         "Full write-up: reports/Systems - First 10 minutes v1.md"
       ],
       "recommended": "yes",
       "options": [
         {
           "id": "yes",
-          "label": "Build it (recommended)",
-          "detail": "All changes become knobs so the next playtest can tune them."
+          "label": "Build it, with the first-raid rule (recommended)",
+          "detail": "All changes as knobs; the first raid is guaranteed by 12 min."
+        },
+        {
+          "id": "yes_no_raid_rule",
+          "label": "Build it, no first-raid rule",
+          "detail": "Raids stay purely from shipping, even the first."
         },
         {
           "id": "yes_no_rhythm",

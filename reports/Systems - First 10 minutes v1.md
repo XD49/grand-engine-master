@@ -10,10 +10,21 @@ Systems Designer, 2026-12-01. Input: `reports/Playtest 1 - director 2026-12-01.m
 - **The starter veins are 5–6 tiles from the engine wall**, so one belt reaches them. Their base box is 0.5 m tall, so they sit above the floor.
 - **A Siphon has 3 hp and is about 0.9 m tall**: three hits, and small on screen. The gun fires 5 shots a second.
 
+## What the director's log shows (PC1, 39 min, from the playtest notes' log summary)
+- **Ignite loads were tiny and coal-heavy:** 12, 12, 1, 3, 1, 5, 4, 6 between 1:28 and 7:57. Each one flamed out after 1.5–12 s, with 0–3 pushes.
+- **Stage 1 had 11 flameouts and 0 ships. The first ship came at 20:41.** Stage 1 took 13.5 min, and the first research started at 14:30.
+- **Only 1 raid in 39 min.** Raids come from ships, so no ships means no raids. The bots got several because they ship from minute 2.
+- **Shifting works:** 126 shifts, 61 clean and 50 perfect. The skill part is fine; the problem is everything before it.
+- **The read:**
+  - The player didn't know a burn needs ore as well as coal. Coal alone makes nothing (the bot code even has a rule for it).
+  - The player didn't know a burn needs a full load to last.
+  - So every early burn was a short, empty flameout. That one gap delays shipping, research and raids by about 15–20 min.
+- **So the fix is teaching the load, not only longer burns.** Three rules join the knobs below: `ignite_min_load`, `ignite_needs_ore` and `first_raid_by_min`.
+
 ## The target, minute by minute (a first-time player)
 | Time | The player does | The player feels |
 |---|---|---|
-| **0:00–0:30** | Wakes beside the cold engine. A **spilled coal pile** lies at its foot. Picks it up fast (hold E) and feeds the engine. | "I know what to do." |
+| **0:00–0:30** | Wakes beside the cold engine. A **spilled pile of coal and iron ore** lies at its foot. Picks it up fast (hold E) and loads the engine past the line on the gauge. | "I know what to do." |
 | **0:30–1:30** | **First ignition: a long, safe burn (about 60 s).** Learns rev and shift with time to try. The first ship throws out bars. | "It's alive, and it's mine." |
 | **1:30–3:00** | Walks about 10 m to the coal vein and **hand-mines in a rhythm**: a well-timed strike can roll a twin or a surge (the slot machine, by hand). The second burn is about 40 s. | "Mining is a little game, not a chore." |
 | **3:00–4:30** | First research: **the drill**. Places it on coal. The drill's ore rolls (the slot machine) start. | "Now it works without me." |
@@ -29,7 +40,10 @@ Systems Designer, 2026-12-01. Input: `reports/Playtest 1 - director 2026-12-01.m
 ## Knob changes (all become knobs in `knobs.csv`, so playtests can tune them)
 | Knob | Today | **Proposal** | Fixes |
 |---|---|---|---|
-| `start_coal_pile` (new) | 0 | **20 coal on the floor** by the engine | item 2: the first burn needs no mining |
+| `start_coal_pile` (new) | 0 | **20 coal + 10 iron ore on the floor** by the engine | item 2: the first burn needs no mining, and it has ore, so it makes bars |
+| `ignite_min_load` (new) | 1 | **8 items in tier 0** (the gauge marks the line; F says "load more" until then) | the log: no more 1–5 item ignites |
+| `ignite_needs_ore` (new) | off | **on in tier 0**: a coal-only load won't light; the hint says "Add ore: coal burns, ore becomes bars" | the log: coal-only burns made nothing, so 0 ships in stage 1 |
+| `first_raid_by_min` (new) | — | **12**: the first raid comes by 12 min even if Noise is low (first raid only) | the log: 1 raid in 39 min. **Needs the director's OK:** it bends the locked "raids come from shipping" rule for the first raid only |
 | `first_burn_floor_s` (new) | — | **60**: burn 1 can't flame out before 60 s; burn 2 before 40 s | items 1, 3 |
 | `burn_eat_s` (was `BurnEat`) | 1.5 | **2.5** | item 2: each coal is worth more burn. A full chamber of 12 lasts 30 s |
 | `cool_grace_s` (was `CoolGrace`) | 10 | **20** in tier 0, 10 from tier 1 | item 1: the second 10-second clock |
@@ -56,6 +70,7 @@ Systems Designer, 2026-12-01. Input: `reports/Playtest 1 - director 2026-12-01.m
   - the Siphon scale: small, but the Art proportions follow.
 
 ## Pass check (playtest window 1, then the bot)
+- First ship by 2:00 (log: 20:41). Stage 1 done by about 6 min (log: 13.5). First research by about 3:30 (log: 14:30). At least 1 raid by 12 min.
 - First ignition lasts at least 60 s.
 - The engine never sits cold for more than 30 s in the first 5 min.
 - First drill by about 3:30, first belt by about 5:00, first raid at 8–10 min.

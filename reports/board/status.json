@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Retune 5 (strain_per_raider 3, wave gap 14 s, raid scale 2.2, bot_hold_side 1 default; held 60-85%) in reports/Systems - Build A retune 5.md; R11-R13 go after the bot freeze fix; wall v2 card sys-wall-v2",
-      "waiting": "Director: sys-wall-v2; Coder: bot freeze fix, then R1b re-run + R11-R13 on retune 5 (R13 needs bot_no_ship)",
+      "doing": "First 10 minutes v1 (playtest items 1-4, 15-17, 20): card sys-first10 with timeline picture; reports/Systems - First 10 minutes v1.md",
+      "waiting": "Director: sys-first10; Coder: bot freeze fix, R1b re-run + R11-R13 on retune 5, wall v3",
       "blocked": ""
     },
     {
