@@ -10,7 +10,7 @@ Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a d
 1. **First 10 minutes** (tutorial + retune): #30, then a card, then the Coder.
 2. **The engine**: #31 design lock, then #8 build (model, glow, tile fit, F range, camera) in one pass.
 3. **Fight feel**: wall v3, #33 kill reward, Sound's gun and hit clips.
-Parked until the loop is fun: #22, #23, #27, #28, #29, music. No new cards on parked items unless the director asks.
+Parked until the loop is fun: #22, #23, #27, #28, #29, #43, music. No new cards on parked items unless the director asks.
 
 | # | Task | Owner | Helpers | Status | Needs first | Output |
 |---|---|---|---|---|---|---|
@@ -55,6 +55,7 @@ Parked until the loop is fun: #22, #23, #27, #28, #29, music. No new cards on pa
 | 40 | UI audit (18 pieces today; 6 kept, rest to F12 debug) + HUD v1 mockup with text hierarchy and moments list (UI juice) | UI Designer | Art (style check, FULL stamp + frost ring decals), Systems (ammo, Blow-by beat timings, M1 moments), Sound (reward sounds), GM (words: ratio, rhythm, cards, Take up arms), Coder (after lock) | card ui-hud-v1 open | | `reports/UI Designer - UI audit and HUD v1.md` + card |
 | 41 | Fix the "wave 1/3" breach banner (breaks the no-wave-text rule) | Coder | UI Designer (wording) | after HUD v1 lock | | |
 | 42 | Symmetric trays (Y2, stairs from both sides) + symmetric phase 1 build area + port B Gasket | Systems, Level Designer | Art (gate, frost crust textured), Coder (after lock) | revise in progress | | new cards |
+| 43 | RGB mocap (video to animation) for the player and enemies. Research done: reports/Lead - RGB mocap research.md. Best free tool RGB MoCap (FlowHMR); model licences (SMPL-X, MANO, SAM 3D Body, GVHMR) must be cleared before shipping | Lead | Art, Coder | **parked** (director, 2026-12-02) until fight feel (track 3) | | A test clip on our rig in Unity |
 
 ## Foundation rules (can come to the board anytime)
 
