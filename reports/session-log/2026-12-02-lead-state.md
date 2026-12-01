@@ -39,4 +39,17 @@ No answer-first cards open right now. Next: Art's frost and ore patch card.
 ## Latest (after 9ee63ac)
 - **Coder 9ee63ac pushed:** no-pause shift, nest relief, FBX import hook (outline v05, Gasket v06, trays x4), Gasket reading 1 (row 73). PC1 asked to run tutorial + bot 20 seed 2 + seed 0 x2; watch burns (3 vs 8 before).
 - **LD working grey box v02** built at row 73; 23 clashes (same on 4 faces): bot spots on belts (Systems); ±12 inserter in step 0, wall ends 5 cm into port, COL_Engine fills slots (Art). Relayed. Art reviewing; LD sends the file list after Art's OK. LD section 0 says "map 120": asked to write "map 240 (±120)".
+- **Tray redo (done):** locked A, see below.
+
+## Latest (after 8817af4, before the Lead self-clear)
+- **Locked today:** ui-alt-labels a, ui-carry-autohide a, sys-trays-out A, art-frost-s5 a (coal darker), sys-plates-out P2 (one 9x2 shelf), stairs moved 2 rows into the face, sys-stairs-deck D-in (deck in the face + Inspection Port grate). All in Studio - Locked.md; objectives page v13; board v92.
+- **Systems' final Coder notes** for P2 + stairs + deck: committed 8817af4, sent to the Coder (after its queue, ideally after outline v10 + LD v06). Lever spot must be a knob (LD is re-placing the box).
+- **Open card:** art-leverbox-v01 (the only one). On answer: lock, tell Art + Coder.
+- **In flight:** Systems -> radial heat mechanic (frozen ground revise: heat spreads radially from the south face first) to Lead + Art -> new card. LD: grey box v06 + clash check + lever box re-place (iso + F-eye pics, root/facing). Art: outline v10 (stair slot, deck, plate bay, COL cuts), Dial_Red from e.RedStart, glyph plate.
+- **Coder queue:** outline v09 + trays v04 -> ore v09 -> Alt labels/carry auto-hide + 32 px icon clamp -> P2/stairs/deck -> lever box wiring.
+- **PC1:** test of 846bc14 outstanding (tutorial, bot 20 seed 2, seed 0; burns 3 vs 8, PLACEHOLDER lines, HudV1 errors) -> relay to Coder.
+- **Never:** delete ore v05-v07 for Art (refused; keep all versions). Stray board copy 3R5p5XXU6Y9zXh8J5zQjuX: only on the director's yes.
+- **Still due:** morning report for the director.
+
+## Older
 - **Tray redo drafted (Systems):** card sys-trays-out in reports/board/systems.json, doc "Systems - Intake trays out of the outline.md". A (pick) 4×2 twin tray per side, 2 m out, 8 feed points; B separate 2×2 + lane; C half out. HOLD the card until Systems says the LD + GM reads are in. Then post, retire ld-trays-z2-s0.
