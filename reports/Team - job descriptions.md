@@ -49,7 +49,7 @@ World rule for every role: the ancient civilization worships an **Engine God**, 
 2. Style: low poly with low-resolution realistic textures (PS2 / Half-Life 1), 128 px, forged steel but never near-black. Keeps a **Style Guide** that also covers how the Engine-God culture looks: symbols, carvings, temple shapes.
 3. 3D models, rigging and animation in Blender. Works around the director's hero models (the relic) and follows the rigging guide names and pivots. Never redoes the director's work.
 4. Lighting, post-processing and VFX: the beam, the explosion, sparks, exhaust, the x-ray section cut.
-5. ~~UI design: diegetic engine instruments (rev dial, shift lights, gauges) and icons for every tech and item, made in Illustrator (vector) or Photoshop.~~ **Proposed 2026-12-02: moves to the UI Designer (section 7).** Art keeps only the UI's place in the Style Guide (palette, type feel, metal and glass materials for the instruments) and a style check on the UI Designer's mockups.
+5. ~~UI design: diegetic engine instruments (rev dial, shift lights, gauges) and icons for every tech and item, made in Illustrator (vector) or Photoshop.~~ **2026-12-02: moved to the UI Designer (section 7).** Art keeps only the UI's place in the Style Guide (palette, type feel, metal and glass materials for the instruments) and a style check on the UI Designer's mockups.
 6. Placeholders by default: everything is marked `PH_` and kept on a list until the director touches it up or approves it as final.
 7. **Detail budget by density, not by object.** Budgets are set as **texture pixels per metre** (texel density) and **vertices per metre** (mesh density), never as one fixed count per object. A giant creature or building gets more pixels and vertices than a small part, so the level of detail looks the same everywhere. The Style Guide sets the density numbers for each detail stage, and the Art Director checks every asset against them.
 8. **Model in stages, from mechanic to detail:**
@@ -97,7 +97,7 @@ World rule for every role: the ancient civilization worships an **Engine God**, 
 
 ---
 
-## 7. UI Designer (PROPOSED 2026-12-02, waiting for the director's yes): everything you read
+## 7. UI Designer (approved 2026-12-02; chat local_88d3cb88-ac8c-438d-89b9-9296dd6318b3): everything you read
 **Design frame:** two cameras and two moods. In build mode (iso) the player plans a factory and needs to read a lot at a glance; in fight mode (third person) the screen must stay almost empty so the swarm reads. The engine itself is the biggest instrument, so wherever possible information lives **on the engine and in the world** (diegetic), and the flat HUD only carries what the world can't show. Player text uses engine words only (hide-casino-words).
 
 1. **Research first:** study how Factorio (hotbar, alt-mode overlays, the map, tooltips, the tech screen) and Helldivers (minimal HUD, stratagem input, pings, diegetic map) show information, plus PS2-era HUDs for the look. Write it up in `reports/` with copy / change / drop and why.

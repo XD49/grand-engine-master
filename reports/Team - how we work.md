@@ -5,7 +5,7 @@ Read this first, then your own section in `reports/Team - job descriptions.md`.
 ## People
 - **Director**: the user. Creative director and artist. Has the final say on feel, pillars, art and audio direction, scope, and anything public.
 - **Lead**: the chat "Grand Engine" (session `local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`). Plans, hands out work, checks it, and asks the director for approvals.
-- **Team chats**: Grand Mechanist, Coder / Playtester, Art Director, Sound Designer, Systems Designer, Level Designer (from 2026-12-02).
+- **Team chats**: Grand Mechanist, Coder / Playtester, Art Director, Sound Designer, Systems Designer, Level Designer (from 2026-12-02), UI Designer (from 2026-12-02).
 
 ## Rules
 1. **Memory first.** Project memory is loaded for you (MEMORY.md and the files it links). Read the memories that touch your role before you start. Key ones: engine-worship-lore, hide-casino-words, design-frame-factorio-helldivers, art-density-and-stages, core-loop-direction, one-long-world, plan-needs-approval, game-title.
