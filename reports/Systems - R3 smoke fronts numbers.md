@@ -124,3 +124,8 @@ The Systems view to put on it:
 - **Changes:**
   - `front_holes_max` 2 → **3** (tier 0–1); `wall_hp` stays 60. Rerun the same six passes.
   - Waiting on the Coder: do Siphons attack buildings that aren't blocking them? If not, add a small wreck share instead of cutting `building_hp`.
+
+## Coder answers 2026-12-02 (R3 passes on 11e0244 are void)
+- **The bot froze in all 6 passes.** At last action 8.9–15.6 of 40 min the bar tray was 40/40 and ReadyToBurn ignored it, so nothing burned. Fixed (ReadyToBurn false when TrayFull; also Mine() stopped retrying frozen veins). The "too little wrecked" verdict waits for the rerun on the fixes, with front_holes_max 3.
+- **Siphons already go for buildings that aren't in their way** (Gleaner.Think, nearest first: spills, then chests with items, then drills with a buffer, then any drill if not Calm; 1 dmg/s). The low loss came from having few drills by 14 min, not from building_hp. **No wreck-share spec needed**; judge on the clean rerun.
+- **Clean burn rhythm before the freeze** (hold1 wall2): ignite to ship 0.2–0.4 min, 9–15 bars a burn, about 1 burn per 0.6 min; stage 1 done at 8.4 min. On target.

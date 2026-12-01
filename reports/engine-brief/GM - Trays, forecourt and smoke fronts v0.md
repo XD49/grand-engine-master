@@ -74,3 +74,10 @@ Director: the intake trays are too small. Fuel-in and ore-in should each be **at
 ### The stair move (director: "the stairs come in 1 tile so they don't sit over the shelf")
 - GM preference: **cut the stairs into the face** rather than standing them in front of it. Today they run at o 0.45..1.65; moving them in 1 tile puts them at about o −0.55..0.65. That's the director's ask, and it reads as an Ancient stair carved into step 1 (the v2 lore: "a stair cut into the step face"). If the step allows, go **fully in (outer edge flush at o 0)**, which is cleaner still: nothing stands over the Table but the Pulpit deck.
 - Keep the head room (2.0 m over each tread) and the 35° pitch; the landing still meets the deck at x ±2..3.18. Systems and the LD set the exact numbers.
+
+### GM read of Systems' "P2 shelf and the stairs moved in" (agreed)
+- **Stairs in a slot cut into the face, open to the sky:** yes. It's the Ancient stair carved into step 1. The slot walls carry the step-edge **tick-ring line** down each flight; the treads are worn stone, hollowed in the middle.
+- **Deck moved in (o −2.25..0):** yes. The Master now stands *inside* the god's face, which is closer to the v2 lore ("climbed one step into the god").
+- **The deck's centre grate (x ±1.2): the Inspection Port.** It's a plain engine word: the hatch a mechanic looks through at the working parts. It's **cast bronze** (an Ancient holy part, not iron and not the player's steel), its bars cut as the **four-stroke glyph** in four panels, and it's framed by a tick ring. The four-stroke glyph moves from the deck floor to this grate. Lore: the Master reads the god through it, watching the wheel's gate while giving the rhythm.
+- **Shelf zones iron · any · copper with low brass ribs:** yes. Each rib is a **plus** in profile at its ends. The end zones get a small inlaid dot mark (iron 1 dot, copper 2 dots); the centre "any" zone keeps the big plus. No words on the table.
+- **Name:** **the Offering Table** (Ancient), "bar shelf" on screen. "Offering Plates" is retired with P1.

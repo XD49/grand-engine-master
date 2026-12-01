@@ -142,3 +142,8 @@ Rules:
 - Heat lock amended by the Lead: B +15/stage (46/61/76/91/106), past the wall at stage 2; doc header fixed. front_holes_max 2→3 is csv-only (knobs.csv), so PC1 can rerun without code.
 - Director yes on the heat card ('reach some ore in the beginning'): R46 missed the outer ring-0 patches (48–50) → heat_base_m 50 (50/65/80/95/110) + ring-0 radial placement check. Coder hand-off sent (field_shape 2, arc line, 4 knobs, CanPlace heat check + footing exception, ring-0 check, bot check). Lead told; Art needs R0 = 26.5 m out.
 - Lead crossed again (lock +15, 46); replied: done; asked them to amend Studio - Locked heat_base 46→50. Art told the final: +15, base 50, start 26.5 m out; +10 retired.
+- LD grey box v07 (0 clashes) ✓; Casting Wheel notch under the grate (x ±1.2, o −2..0, z 1.3..2.2) ✓.
+- Lead: Studio - Locked.md has heat_base_m 50 (95bb659); objectives v17. Closed.
+- Art: heat reference v05 + frost mask shader plan v01 use 50/+15; +10 retired.
+- 5182f14 read sent: low ship = bot stall (window put, hopper 0, tray 40, carry frozen; iron line belts fail). No retune; Coder to fix bot. Raids still held 12.0, 0 destroyed. Waiting R3 rerun on 537301d.
+- Coder: R3 6 passes void (tray-full freeze, fixed + frozen-vein mining fixed). Siphons already target drills -> no wreck spec. Bot feed rows moved to 5/6: flagged that row 5 is the player walk lane (bot-only is OK). Waiting clean rerun.
