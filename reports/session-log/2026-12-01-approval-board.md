@@ -28,3 +28,10 @@
   - 8 mouths.
 - Give the Coder the decided renames as code changes: Siphon, Crude, Driver, Slag shards, Plug/Cam/Crown keys, Yield cams.
 - Loader helper: the scratchpad `load.py` may be gone after a reboot. To rebuild it: read the dept JSON, then ArtifactData `set` / `update` on `decisions/<id>` with dept, order and status open.
+
+## Later on 2026-12-01 (after compaction)
+- Locked: culture A+B+C; Loop v3 with the nest; raids come from engine shipping; nest = Warm Crater (crater fuel later; the nest teaches the airstrike = Power Stroke); side order is the player's choice (1-3-4-2 easter egg parked); concept art stays PS2, not too real.
+- Board cards added: gm-lore, sys-pressure, sys-calldowns (replaced sys-nest), art-concept, art-first-look (PS1 option removed), art-ps2-calib, snd-rule-audio.
+- Waiting on the director: the ComfyUI still-image model download (8-15 GB) and every open card.
+- Build A is feature-complete with retunes 1 and 2 (7d659cc). The Coder is running R1b (2:20 h, 2 seeds, about 2 h real time). After that come R11-R13, then the Lead makes the first Playtest card (#11).
+- Art is idle: next is the first-look v02 at the chosen PS2 level, after the calibration answer. GM: loop-names card waits on the god name (call-down names in 5b). Sound: #9 placeholders with the Coder after Build A.
