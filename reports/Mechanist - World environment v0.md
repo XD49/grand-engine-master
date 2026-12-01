@@ -32,6 +32,21 @@ Pictures: `reports/board/img/Mechanist - world cross-section.png` (mine, a diagr
   - Art gets two fixed before/after pairs: before vs. after first ignition, and the ring at Automation vs. at tier 1.
 - **After the Awakening the world thaws:** ice lakes melt, green rivers run again, grass comes back. The open world after the ending looks different from the one you fought through.
 
+## 3b. Points of interest: why exploring is worth it (answers art-first-look "barren land")
+Every one has a **reason to go** (loot or power), a **lore hook**, and a **look you can spot from far off** (smoke, glow, silhouette), so the cold desert reads as a map of places, not empty ground.
+| Point | Where | Reason to go (game) | Lore | Look (for Art) |
+|---|---|---|---|---|
+| **Warm crater** | Outskirts, Wilds | Rich fuel deposit; a small warm zone where stalls are slower | A God Engine's spark that fell in the Fall and still smoulders | Steam column, moss ring, dark wet ground in the frost |
+| **Dead small engine** | Everywhere, thicker further out | Salvage: Old Parts, one-off tech pieces | The Ancients' small household engines, frozen mid-stroke | Rusted block half buried, flywheel sticking up like a ruin |
+| **Frozen caravan / wreck field** | Outskirts, Wilds, on old roads | Supply caches (ore, belts, ammo) | Ancients fleeing toward the last warm places | Line of wagons and haulers in a straight row, frost-capped |
+| **Shrine** | Along old roads | Small lasting boost after a short rite (crank it, light it); lore page | Roadside stops where travellers kept the firing-order rite | Small lever box and a dial stone; lights up once you work it |
+| **Coolant spring** | Wilds | Coolant for higher-tier machines; a place to build out | Where the world's water still moves, a little | Pale-green open pool in white ice, steam at the edge |
+| **Flywheel plaza** | Wilds, Deep | A fight arena: a set-piece raid or boss guard; loot after | The Ancients' public squares round a great flywheel | Round paved plaza, a huge flywheel standing on edge in the middle |
+| **Siphon nest** | Deep, edge | Clear it to stop raids from that side; stolen fuel to take back | The Siphons' camps, built from what they stole | Lanterns, patched tents on scrap, heat glow; reads at night |
+| **God Engine temple** | Deep, far landmarks | Late-game goal; the way into the God Engines' story | The temples of the many God Engines, now cold | Huge silhouette on the horizon, seen from Home: gives the map a direction |
+- **Spacing rule (draft, Systems to check):** something worth seeing every ~30–60 s of walking; a big landmark always on the horizon.
+- **Before/after:** each point changes after the Awakening (craters cool into lakes, springs become rivers, plazas fill with grass), so the ending shows on the same map.
+
 ## 4. Region by region, from Home to the edge
 Temperatures are a feel guide for Art and Sound, not numbers shown in the game.
 | | **Home** | **Outskirts** | **Wilds** | **Deep** | **The edge** (name on the names card) |
