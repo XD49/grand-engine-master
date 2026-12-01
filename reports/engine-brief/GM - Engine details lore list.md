@@ -51,3 +51,10 @@ Letters or alphabets; fantasy runes; skulls, faces, statues of people; gothic ar
 | 5 | Louvres under tower caps; drain slots at the plinth? | **Keep + change** | Louvres yes. Drains become **coolant drains**: the temple was cooled with the God Engines' coolant (the world's water), so pale-green stains and white salt crust run from each drain (matches the environment doc). |
 | 6 | One guardian plate per side; which mark? | **Change** | The **plus with that side's arm filled in**, plus that side's number in dots. **South 1, east 3, north 4, west 2**, so waking the sides in play order follows the firing order 1-3-4-2 (the lore easter egg). |
 | 7 | Frost, soot, rain streaks; anything lore-specific? | **Keep + add** | Add **over-rev burn scars**: heat-blued, cracked stone in rays around the tower tops and the apex (the Burnout blew out of the top); **impact marks** where the cap pieces fell on the north foot; frost thicker on the north (shade). Restored quarters: fresh soot, no frost, oil drips under the heads. Nothing burns from below. |
+
+## Agreed with Art (2026-12-02)
+- Art agrees with the list as written; it's in `Art - PS2 texture test round 2.png` (SE corner).
+- Readability: from the iso camera only step 3's 1-3-4-2 row and step 4's vents read; the step 1–2 valve marks are a fine secondary band. All four stay, with step 3 as the main one.
+- Glow: one emissive strip per side with a per-dot index; the shader lights index ≤ firing phase (Coder, later; no extra draw calls).
+- Governor crown: tested in the shape step (after the play test). Keep the arms short and the spindle tall so the tip stays a point (GM agrees).
+- Still to show: north frost, impact marks at the north foot, fresh soot and oil on restored quarters (needs a north view).
