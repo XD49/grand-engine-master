@@ -87,3 +87,14 @@ Art Director, 2026-12-02. This comes from the director's note on art-frost-s5. A
 - **Frozen veins** thaw as their own face's front passes.
 
 **Answer in the director's words:** "Yes, radial: the heat is a circle from the engine, from the south side only first. It grows with each stage, and every face you open sends its own heat out. Where it's frozen, machines don't run."
+
+## v05: heat = build area against the Gasket wall (director, 2026-12-02)
+**Director:** "Maybe i think the build area also should be the same as heat area too. It should be abit bigger that the wall right ?"
+
+**Cards:**
+- `reports/board/img/Art - Heat and the wall v05.png`: Systems' options A/B/C. A: R 76 from minute 1. B: +15 a stage, past the wall at stage 2 (Systems' pick). C: capped at 76.
+- `reports/board/img/Art - Heat and the wall v05_locked.png`: the Lead's lock 5d9a19e, R 46 + 10 a stage, past the wall at stage 3.
+
+**Script:** `tools/comfy/make_frost_heat_wall_v05.py [options|locked]`. Shared helpers are in `tools/comfy/heat_frost_lib.py`, and the eye render is `tools/blender/render_heat_eye.py` (the real outline v11, Gasket v07 and trays). Renders are in `ArtSource/Environment/FrostCrust/renders/heat_wall_v05/`.
+
+**What each card shows:** top views of the south fan per stage; an eye view looking south at the wall; the square-wall fact (the wall mid at R 76, the corners at R 104, cold/warm labels); the footing in green (walls always allowed); ring 0 and ring 1.
