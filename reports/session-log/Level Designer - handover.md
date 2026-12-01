@@ -118,3 +118,15 @@
   - `Power.Covers`: a rectangle per open side, `HalfWidth` = edge + 6;
   - `Grid`: tile centres on integers; `EngineCore.R` is 23 at 1.5×;
   - `Fight.EdgeFar`.
+
+## 2026-12-02: v06b (deck D-in locked) + lever box placement + frost radial read
+- Grey box v06b and trays v05b (deck o −2.0..0) on outline v11: **4 clashes**, all the bar bot spots (Systems).
+- Lever box at the deck BACK, face out: `LeverBox_root` (a 0, o −1.45, z 3.9, 180° about up). `Lever_pivot` is at (a 0.74, o −1.55, z 4.06).
+  - Pictures: `reports/board/img/Level Designer - Lever box placement v01.png`.
+  - Render script: scratchpad `lb_sheet.py` (opens the v06b blend; renders `ArtSource/Environment/EngineGreyBox/renders/LB_place_*`).
+  - B9: clear, except that with your back to the box the camera pulls in to 1.35 m.
+- Frost v03 read sent to Art + Lead:
+  - Engine-centre circle clipped at the sealed diagonals (Systems' doc). Art's face-centred circles wrap the corners and thaw sealed veins.
+  - The build area follows the heat by the tile-centre rule. The soft look stays inside R.
+  - At the card's 9 m first light, the intake trays and stair feet sit in frost.
+- Waiting: Lead commit; UI check of the placement; Systems bot spot.

@@ -1,7 +1,22 @@
-# Level Designer: engine working grey box s0 (v06)
+# Level Designer: engine working grey box s0 (v06b)
 2026-12-02. Step 2 and step 3 of the Lead's working grey box brief. **Status: v05 at row 73 (reading 1, locked): tray option A (director-locked) is in. 0 clashes.** The centre plates are unchanged (the bar plate output question is open with Systems and the GM).
 
 Picture: `reports/board/img/Level Designer - Engine working grey box s0 v05.png`. v01–v04 files are kept.
+
+**v06b (2026-12-02): deck D-in locked, lever box placed.** Outline v11 is in. **4 clashes left**, all the bar bot spots (±1.5, o 3.5) on the lanes of front picks ±1/±2 (Systems' call). The stair slot, COL cut and deck-vs-reserve clashes are gone.
+- **Deck:** 2.0 m deep (o −2.0..0), per Systems' locked numbers. It's clear of the Casting Wheel reserve.
+- **Lever box** (Art `PH_LeverBox_s0_v01`), at the deck's BACK with its face out (south). Picture: `reports/board/img/Level Designer - Lever box placement v01.png`.
+  - **Root:** the new empty `LeverBox_root` in the trays FBX, at (a 0, o −1.45, z 3.9), turned 180° about up so the model's front (−Y) faces south. The Coder parents the model under it with a zero local transform.
+  - **Lever:** `Lever_pivot` moved to the lever boss (a +0.74, o −1.55, z 4.06), and `VOL_Lever_S` moved with it.
+  - **Why:**
+    - The factory camera sees the face from both turns that face south.
+    - The box's view-shadow falls back into the engine, not over the Inspection Port. Only the gate's top ~0.5 m is behind the box.
+    - The player stands in front of it at o −0.4, with an 0.8 m lane to the front rail. That lane also joins the two landings.
+  - **F eye:** about (a +0.25, o +0.05, z 5.5), looking at the dial with the Casting Wheel behind.
+  - **Turned down:** a side slab, because it would block a stair landing's way onto the deck.
+- **B9 (3rd-person camera on the deck):**
+  - Clear (3.8 m) facing in, on the slabs and on the landings.
+  - With your back to the box, the camera pulls in to about 1.35 m. That's expected, and it doesn't hit the engine.
 
 **v06 (2026-12-02): P2 bar shelf + stairs moved in.** Numbers are from `reports/engine-brief/Systems - P2 shelf and the stair moved in.md`. Picture: `reports/board/img/Level Designer - Engine working grey box s0 v06.png`.
 - **Trays v05** (`LD_Trays_Z2_s0.fbx`, re-exported with the deck IN):

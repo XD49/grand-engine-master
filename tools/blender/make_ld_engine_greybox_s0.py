@@ -23,11 +23,12 @@ LAY = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Layout")
 SRC = os.path.join(ROOT, "ArtSource", "Environment", "EngineGreyBox")
 RD = os.path.join(SRC, "renders")
 for d in (SRC, RD): os.makedirs(d, exist_ok=True)
-VER = "v06"
+VER = "v07"
 ROW = int(os.environ.get("GASKET_ROW", "73"))
 FACE, PULPIT_H = 23.5, 3.9
 RISER, TREAD, N_RISE, FOOT_X, FLIGHT_O = 0.195, 0.25, 20, 7.5, (-1.55, -0.35)   # v06: stairs moved in (face slot)
-DECK_O, LEVER_O = (-2.25, 0.0), -0.75     # v06: deck "in" (team pick, waits for the director; balcony was o -0.6..1.65, lever 0.9)
+DECK_O, LEVER_O, LEVER_A, LB_O = (-2.0, 0.0), -1.55, 0.74, -1.45   # v06b: lever box at the deck's back, face out; lever boss (a 0.74, o -1.55)
+# was: DECK_O, LEVER_O = (-2.0, 0.0), -0.75     # v06b: deck D-in LOCKED (director 2026-12-02), 2.0 m deep (Systems: clear of the Casting Wheel reserve)
 FACES = (("S", 0), ("E", 90), ("N", 180), ("W", 270))
 
 MOUTH_IN = []      # v03: the intake trays are a SLOT (director: trays 2x2 and out of the outline; Systems redo card).
@@ -201,11 +202,11 @@ def volumes(c, wall_in_o):
         # B11 stair-foot no-build (tiles +-6..8, rows 0-2)
         vol_box("VOL_NoBuild_stair%s_S" % nm, "NoBuild", F(side * 7.5, side * 8.5, 0.0, 5.0, 0.0, 0.3), c)  # v06: tile +-8, rows 0-4 (the walk-in)
     vol_box("VOL_Walk_deck_S", "Walk", F(-2.0, 2.0, DECK_O[0] + 0.06, DECK_O[1] - 0.06, PULPIT_H, PULPIT_H + 2.0), c)
-    vol_cyl("VOL_Lever_S", "Lever", 0.0, LEVER_O, 1.5, PULPIT_H, PULPIT_H + 1.8, c)                          # B7 (= B6 target)
+    vol_cyl("VOL_Lever_S", "Lever", LEVER_A, LEVER_O, 1.5, PULPIT_H, PULPIT_H + 1.8, c)                          # B7 (= B6 target)
     vol_box("VOL_IsoLimit_bay_S", "IsoLimit", F(-6.5, 6.5, 0.0, 5.0, 1.0, 12.0), c)                          # v06: low bay, nothing over 1.0
     vol_box("VOL_IsoLimit_face_S", "IsoLimit", F(-5, 5, 0.0, 7.0, 4.9, 12.0), c)                             # B8: nothing over 4.9 within 7 m
     vol_box("VOL_NoBuild_bay_S", "NoBuild", F(-6.5, 6.5, 0.0, 5.0, 0.0, 0.3), c)                             # B11 low parts only (v06 +-6.5, rows 0-4)
-    for a, oo in ((-16, 2.5), (-9, 2.5), (-1.5, 3.5), (1.5, 3.5), (9, 2.5), (16, 2.5)):                        # B12 bot spots (Systems A)
+    for a, oo in ((-16, 2.5), (-9, 2.5), (-5, 3.5), (5, 3.5), (9, 2.5), (16, 2.5)):                        # B12 bot spots (Systems A)
         vol_cyl("VOL_Bot_%s_S" % (("m%g" % -a) if a < 0 else ("p%g" % a)).replace(".", "_"), "Bot", a, oo, 0.35, 0.0, 1.8, c)
     vol_box("VOL_Reserve_CastWheel_S", "Reserve", F(-1.2, 1.2, -7.1, -2.0, 1.0, 4.8), c)                      # A7 slot
     vol_box("VOL_Reserve_Flywheel_S", "Reserve", F(-3.5, 3.5, -8.0, -7.0, 1.0, 8.0), c)                       # A8
@@ -307,6 +308,16 @@ def main():
         for o in meshes: rot_obj_copy(o, deg, fn, cs)
     for o in trays:
         if o.type == "EMPTY" and o.name.startswith("Lever_pivot"): o.name = "Lever_pivot_S"
+    # v06b: Art's lever box (PH_LeverBox_s0_v01) on its root from the trays FBX (south only; a solid for the clash check)
+    lbr = [o for o in trays if o.type == "EMPTY" and o.name.startswith("LeverBox_root")]
+    lbf = os.path.join(LAY, "..", "Props", "PH_LeverBox_s0_v01.fbx")
+    if lbr and os.path.exists(lbf):
+        m = lbr[0].matrix_world.copy()
+        for o in import_fbx(lbf, cs):
+            if o.type != "MESH": bpy.data.objects.remove(o); continue
+            o.data.transform(m); o["solid"] = "leverbox"; o.name = "LB_" + o.name + "_S"
+            for fn, deg in FACES[1:]: rot_obj_copy(o, deg, fn, cs)      # v07: every face's deck carries one
+        print("LEVERBOX at", tuple(round(v, 3) for v in m.translation), round(math.degrees(m.to_euler().z), 1))
     gk = {49: "PH_Gasket_s0_v05.fbx", 73: os.path.basename(sorted(glob.glob(os.path.join(LAY, "PH_Gasket_s0_v*.fbx")))[-1])}.get(ROW)   # 73: newest (v07)
     if gk:
         for o in import_fbx(os.path.join(LAY, gk), cs):
@@ -341,7 +352,7 @@ def main():
     shot(cam("C_eye_mouthW", (16.5, s + 6.5, 1.8), (12.5, FACE + 1.0, 0.0), lens=24), "eye_mouth_inL")   # west basin (a = -10.5 -> x +10.5)
     shot(cam("C_eye_mouthE", (-16.5, s + 6.5, 1.8), (-12.5, FACE + 1.0, 0.0), lens=24), "eye_mouth_inR")
     shot(cam("C_eye_plates", (0.0, s + 6.0, 1.7), (0.0, FACE - 1.0, 0.6), lens=24), "eye_plates")
-    shot(cam("C_eye_pulpit", (0.0, FACE + LEVER_O - 0.4, PULPIT_H + 1.7), (0.0, FACE + 14.0, 0.0), lens=20), "eye_pulpit")   # from the Pulpit, out over the face
+    shot(cam("C_eye_pulpit", (-0.3, FACE - 0.1, PULPIT_H + 1.6), (0.0, FACE + LB_O + 0.025, PULPIT_H + 0.8), lens=24), "eye_pulpit")   # v06b F eye: in front of the box, onto the dial
     ol = [o for o in bpy.data.objects if o.get("solid") == "outline"]          # the drive, outline hidden
     for o in ol: o.hide_render = True
     shot(cam("C_drive_S", (-9.0, FACE + 4.0, 9.0), (0.0, FACE - 5.5, 3.5), lens=30), "drive_S")

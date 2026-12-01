@@ -1,0 +1,98 @@
+[
+ {
+  "volume": "VOL_Bot_m1_5_S",
+  "solid": "VOL_Belt_sfm2_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_S",
+  "solid": "VOL_Belt_sfm1_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_S",
+  "solid": "VOL_Belt_sfp1_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_S",
+  "solid": "VOL_Belt_sfp2_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_E",
+  "solid": "VOL_Belt_sfm2_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_E",
+  "solid": "VOL_Belt_sfm1_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_E",
+  "solid": "VOL_Belt_sfp1_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_E",
+  "solid": "VOL_Belt_sfp2_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_N",
+  "solid": "VOL_Belt_sfm2_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_N",
+  "solid": "VOL_Belt_sfm1_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_N",
+  "solid": "VOL_Belt_sfp1_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_N",
+  "solid": "VOL_Belt_sfp2_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_W",
+  "solid": "VOL_Belt_sfm2_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_W",
+  "solid": "VOL_Belt_sfm1_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_W",
+  "solid": "VOL_Belt_sfp1_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_W",
+  "solid": "VOL_Belt_sfp2_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ }
+]

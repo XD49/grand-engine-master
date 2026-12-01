@@ -21,7 +21,7 @@
 import bpy, bmesh, math, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-VER = "v05"
+VER = "v05b"
 FBX_DIR = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Layout")
 SRC = os.path.join(ROOT, "ArtSource", "Environment", "Trays")
 RD = os.path.join(SRC, "renders")
@@ -38,8 +38,15 @@ FLIGHT_O = (-1.55, -0.35)                  # v05: the flight runs IN a face slot
 FOOT_X = 7.5                               # v05: foot +-7.5 (ground landing +-7.5..8.5 in the slot), top +-2.75
 SHELF_O = (0.0, 2.0)                       # v05: the P2 bar shelf, rows 0-1, x +-4.5
 DECK = os.environ.get("DECK", "in")        # "in": deck x +-2, o -2.25..0 (team pick); "balcony": o -0.6..1.65 (v04)
-DECK_O = (-2.25, 0.0) if DECK == "in" else (-0.6, 1.65)
+DECK_O = (-2.0, 0.0) if DECK == "in" else (-0.6, 1.65)
 LEVER_O = -0.75 if DECK == "in" else 0.9
+# v05b: the lever box (Art PH_LeverBox_s0_v01: root = floor centre, front -Y, lever boss at local (0.74, 0.1, 0.16)).
+# Placed at the BACK of the D-in deck, face out to the south: the factory camera sees its face, the F eye stands in front of it,
+# and its view-shadow falls back into the face instead of over the Inspection Port's line to the Casting Wheel's gate.
+LB_O = -1.45                               # root o (body back edge at o -1.9, just inside the back rail)
+if DECK == "in": LEVER_O = LB_O - 0.1      # lever boss: (a +0.74, o -1.55)
+LEVER_A = 0.74 if DECK == "in" else 0.0
+LB_FBX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "GrandEngine", "Assets", "_Game", "Art", "Props", "PH_LeverBox_s0_v01.fbx")
 
 PAL = {"stone": "#8E877D", "stone2": "#A49C90", "iron": "#4A4C52", "brass": "#C9A227", "brass2": "#9C7A1E",
        "fuel": "#2B2B2E", "ore": "#9A5530", "hazard": "#E8C020", "bay": "#7FA7C9", "deck": "#6E6A64",
@@ -168,7 +175,10 @@ def build(exp):
         rcol.append(S(-2.0, 2.0, r0, r1, top, top + 1.0))
     part("PulpitRail", rail, "iron", exp, col_boxes=rcol)
     lev = bpy.data.objects.new("Lever_pivot", None); lev.empty_display_type = "ARROWS"; lev.empty_display_size = 0.5
-    lev.location = (0.0, -FACE - LEVER_O, PULPIT_H); exp.objects.link(lev)
+    lev.location = (LEVER_A, -FACE - LEVER_O, PULPIT_H + (0.16 if DECK == "in" else 0.0)); exp.objects.link(lev)
+    if DECK == "in":     # v05b: where the Coder parents Art's lever box (zero local transform); its +Z turn faces the box south
+        lb = bpy.data.objects.new("LeverBox_root", None); lb.empty_display_type = "SINGLE_ARROW"; lb.empty_display_size = 0.8
+        lb.location = (0.0, -FACE - LB_O, PULPIT_H); exp.objects.link(lb)
 
     # ---------- two walkable stairs (same place): feet at +-8.5, climbing inward along the face to the Pulpit ----------
     for side, nm in ((-1, "L"), (1, "R")):
@@ -245,7 +255,7 @@ def context(ctx):
         mesh_obj("Bar", [S(xx, xx + 0.4, oo, oo + 0.25, PLATE_TOP - 0.08, PLATE_TOP + 0.04)], "bar", ctx)
     x, y = 8.0, -FACE - 2.5                                           # the Driver (1.8 m) on the east walk-in tile
     mesh_obj("Driver", [box(x - 0.25, x + 0.25, y - 0.15, y + 0.15, 0, 1.45), box(x - 0.14, x + 0.14, y - 0.14, y + 0.14, 1.45, 1.8)], "driver", ctx)
-    x, y, z = 0.0, -FACE - LEVER_O, PULPIT_H
+    x, y, z = (0.0, -FACE + 0.4, PULPIT_H) if DECK == "in" else (0.0, -FACE - LEVER_O, PULPIT_H)   # v05b: stands in front of the box
     mesh_obj("DriverPulpit", [box(x - 0.25, x + 0.25, y - 0.15, y + 0.15, z, z + 1.45), box(x - 0.14, x + 0.14, y - 0.14, y + 0.14, z + 1.45, z + 1.8)], "driver", ctx)
 
 
@@ -278,6 +288,15 @@ def main():
     root = bpy.data.objects.new("Trays_S", None); exp.objects.link(root)            # one root, like Art's "Gasket"
     for o in list(exp.objects):
         if o is not root: o.parent = root
+    if DECK == "in" and os.path.exists(LB_FBX):     # context only: Art's model under the root (not exported here)
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.fbx(filepath=LB_FBX, axis_forward="-Z", axis_up="Y")
+        lbroot = bpy.data.objects["LeverBox_root"]
+        for o in set(bpy.data.objects) - before:
+            o["art"] = 1
+            for cl in list(o.users_collection): cl.objects.unlink(o)
+            ctx.objects.link(o)
+            if o.parent is None: o.parent = lbroot; o.matrix_parent_inverse.identity()
 
     # ---- renders (Workbench) ----
     sc.render.engine = "BLENDER_WORKBENCH"
@@ -300,6 +319,8 @@ def main():
     # ---- world-aligned (Coder 2026-12-02): turn 180 deg about the centre so the south face lands at Unity -Z.
     # Same as Art's Gasket: the turn is applied into the mesh data, so every node exports with an identity rotation.
     for o in bpy.data.objects:
+        if o.get("art"): continue                                    # Art's lever box rides on its root
+        if o.name == "LeverBox_root": o.rotation_euler.z += math.pi
         if o.type == "MESH":
             for v in o.data.vertices: v.co.x, v.co.y = -v.co.x, -v.co.y
             o.data.update()
