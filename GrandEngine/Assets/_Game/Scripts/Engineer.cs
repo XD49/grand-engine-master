@@ -19,6 +19,8 @@ namespace GrandEngine
         public float hp = Fight.DiverHp;
         float hurtT = 99f; bool podSent;
         public float HurtAgo => hurtT;
+        Vector3 knock; // Build A item 8: a Knocker's charge shoves you
+        public void Knock(Vector3 v) { v.y = 0; knock = v; }
         public void Hurt(float d)
         {
             if (Dead || d <= 0) return;
@@ -215,7 +217,8 @@ namespace GrandEngine
             const float slow = 1f; // v7.1: a heavy stack no longer slows you
             vy = cc.isGrounded ? -1f : vy - 20f * Time.deltaTime;
             float run = In.Held(K.Run) ? Fight.RunMult : 1f;
-            cc.Move((dir * Tune.MoveSpeed * run * Mathf.Max(0.6f, slow) + Vector3.up * vy) * Time.deltaTime);
+            cc.Move((dir * Tune.MoveSpeed * run * Mathf.Max(0.6f, slow) + Vector3.up * vy + knock) * Time.deltaTime);
+            knock = Vector3.MoveTowards(knock, Vector3.zero, 30f * Time.deltaTime);
             if (Fight.On && (Fight.Aiming || In.LeftHeld))
                 body.rotation = Quaternion.Slerp(body.rotation, Quaternion.Euler(0, Fight.Yaw, 0), 1f - Mathf.Exp(-20f * Time.deltaTime));
             else if (dir.sqrMagnitude > 0.01f)
@@ -255,7 +258,7 @@ namespace GrandEngine
             bool atEngine = eng && eng.InReach(p);
             // v8 slice 2: at a sealed side with a breach charge, hold E to start the breach raid
             int sideHere = Fight.SideOfPos(p);
-            bool sealHere = atEngine && !EngineCore.SideOpen(sideHere) && Fight.Charges > 0 && !Fight.Breaching;
+            bool sealHere = atEngine && !EngineCore.SideOpen(sideHere) && Fight.CanBreach;
             // Repair aura: wrecks you walk past fix themselves (no key), as long as you can pay.
             var wreck = NearestWreck(p, Tune.RepairAura);
             repairT += Time.deltaTime;

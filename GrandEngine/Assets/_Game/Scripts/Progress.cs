@@ -177,6 +177,7 @@ namespace GrandEngine
             Done.Add(n.id);
             n.apply();
             Telemetry.Log("research", "id", n.id, "embers", EmberCost(n), "researched", Done.Count);
+            Fight.OnResearch(); // Build A item 5: the tier-1 research set earns the first breach charge
             return n;
         }
 

@@ -80,7 +80,6 @@ namespace GrandEngine
             }
             if (sh && sh.index != lastStage) { lastStage = sh.index; Note($"STAGE {sh.index + 1} begins, quota {sh.quota}"); }
             SpendPoints();
-            AutoFire();
             if (GT >= nextSnap) { nextSnap += 120f; Snapshot(); }
             if (GT >= minutes * 60f) Finish();
         }
@@ -115,7 +114,7 @@ namespace GrandEngine
             var sh = Shift.I;
             Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}, integrity {GameState.Integrity:0}");
             Note(Pacing.PaceLine());
-            Note($"FIGHT: raids {Fight.Raids}, breaches won {Fight.Breaches} failed {Fight.BreachFails}, sides open {Fight.OpenCount}, kills {Fight.Kills}, stolen {Fight.Stolen} ore (of {Surges.Strikes} strikes), downs {Fight.Downs}, buildings broken {Fight.Broken}, engine bites {Fight.Bites}, cracked {Fight.Cracked:0.0}%, defend trips {defends}, strikes called {StrikeCall.Called} (short/clean/perfect/over {StrikeCall.Results[0]}/{StrikeCall.Results[1]}/{StrikeCall.Results[2]}/{StrikeCall.Results[3]}) kills {StrikeCall.Kills}, stored {StrikeCall.Stored.Count}");
+            Note($"FIGHT: raids {Fight.Raids}, breaches won {Fight.Breaches} failed {Fight.BreachFails}, sides open {Fight.OpenCount}, kills {Fight.Kills}, stolen {Fight.Stolen} ore (of {Surges.Strikes} strikes), downs {Fight.Downs}, buildings broken {Fight.Broken}, engine bites {Fight.Bites}, cracked {Fight.Cracked:0.0}%, defend trips {defends}, raids held/lost {Fight.Held}/{Fight.Lost}, gun hits {hits}/{shots} ({(shots > 0 ? 100f * hits / shots : 0):0}%), tier 1 complete {(Fight.Tier1Done ? "yes" : $"no ({Fight.Tier1Left()} left)")}, strikes called {StrikeCall.Called} (short/clean/perfect/over {StrikeCall.Results[0]}/{StrikeCall.Results[1]}/{StrikeCall.Results[2]}/{StrikeCall.Results[3]}) kills {StrikeCall.Kills}, stored {StrikeCall.Stored.Count}");
             Note($"SURGES: strikes {Surges.Strikes}, twins {Surges.Twins}, surges {Surges.SurgeHits}, deep {Surges.DeepHits} ({Surges.SurgeOre} ore), swell now {Surges.Swell:0}, pile trips {pileTrips}");
             try
             {
@@ -512,12 +511,39 @@ namespace GrandEngine
             foreach (var g in Gleaner.All) { if (!g) continue; var d = g.transform.position - P; d.y = 0; if (d.sqrMagnitude < bd) { bd = d.sqrMagnitude; best = g; } }
             return best;
         }
-        // shoot from the hip at anything close, whatever else the bot is doing
-        void AutoFire()
+        // ---- Build A item 6: fight like a person, in Fight mode, with aim error ----
+        // A new target takes a reaction time. The aim starts a few degrees off and settles while you track;
+        // it lags a moving target and gets worse while you walk. Shots are real raycasts, so misses are misses.
+        public const float AimReact = 0.3f, AimErrStart = 7f, AimErrFloor = 1.8f, AimSettle = 0.8f, AimLag = 0.12f, AimWalkErr = 1.5f, TurnRate = 540f;
+        public int shots, hits;
+        Gleaner aimAt; float aimT; Vector2 aimBias; Vector3 aimLast, aimVel;
+
+        void EnterFight() { if (!Fight.On) In.FakeTap(K.Fight); }
+        void LeaveFight() { if (Fight.On) In.FakeTap(K.Fight); aimAt = null; }
+
+        // Turn toward g and fire when settled enough. Call once a frame while fighting.
+        void AimAndFire(Gleaner g)
         {
-            if (!En || En.Dead || Gleaner.All.Count == 0) return;
-            var g = Nearest(14f);
-            if (g) Fight.BotShoot(g);
+            if (!g || En.Dead) return;
+            float dt = Mathf.Max(Time.deltaTime, 1e-4f);
+            var gp = g.transform.position;
+            if (g != aimAt) { aimAt = g; aimT = 0; aimBias = Random.insideUnitCircle * AimErrStart; aimLast = gp; aimVel = Vector3.zero; }
+            aimT += dt;
+            aimVel = Vector3.Lerp(aimVel, (gp - aimLast) / dt, 1f - Mathf.Exp(-8f * dt)); aimLast = gp;
+            float k = Mathf.Clamp01(aimT / AimSettle);
+            float err = Mathf.Lerp(AimErrStart, AimErrFloor, k) + (In.FakeMove.HasValue && In.FakeMove.Value.sqrMagnitude > 0.01f ? AimWalkErr : 0f);
+            var from = P + Vector3.up * 1.3f;
+            var to = gp - aimVel * AimLag + Vector3.up * (g.brute ? 1f : 0.6f);
+            var dir = (to - from).normalized;
+            // turn the view (the camera follows Fight.Yaw) at a human turn rate
+            float want = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+            Fight.Yaw = Mathf.MoveTowardsAngle(Fight.Yaw, want, TurnRate * dt);
+            if (aimT < AimReact || Mathf.Abs(Mathf.DeltaAngle(Fight.Yaw, want)) > 8f || Fight.Blend < 0.7f) return;
+            var bias = aimBias * (1f - k);
+            var jit = new Vector2(Gauss(), Gauss()) * err * 0.5f;
+            var shot = Quaternion.AngleAxis(bias.x + jit.x, Vector3.up) * Quaternion.AngleAxis(bias.y + jit.y, Vector3.Cross(dir, Vector3.up).normalized) * dir;
+            int r = Fight.BotFire(shot);
+            if (r >= 0) { shots++; hits += r; }
         }
         Gleaner Threat()
         {
@@ -530,21 +556,23 @@ namespace GrandEngine
         {
             defends++;
             Status = "defending";
+            EnterFight();
             float t = 0;
             while (t < maxT)
             {
-                if (En.Dead) { In.FakeMove = Vector2.zero; yield break; }
+                if (En.Dead) { In.FakeMove = Vector2.zero; break; }
                 var g = Threat();
                 if (!g) break;
                 var d = g.transform.position - P; d.y = 0;
                 float m = d.magnitude;
                 In.FakeMove = m > 9f ? ToInput(d.normalized) : m < 4f ? ToInput(-d.normalized) : Vector2.zero;
                 BotStrike(g);
-                Fight.BotShoot(g);
+                AimAndFire(g);
                 t += Time.deltaTime;
                 yield return null;
             }
             In.FakeMove = Vector2.zero;
+            LeaveFight();
         }
         // v8.1: call a stored strike on a pack of 3 or more, with a human-ish spread of shifts
         void BotStrike(Gleaner g)
@@ -584,6 +612,7 @@ namespace GrandEngine
             if (!Fight.Breaching) { if (!Fight.StartBreach(side)) { Note("could not start a breach"); yield break; } }
             int fails = Fight.BreachFails;
             t = 0;
+            EnterFight();
             while (Fight.Breaching && t < 240f)
             {
                 if (En.Dead) { In.FakeMove = Vector2.zero; yield return null; t += Time.deltaTime; continue; }
@@ -592,13 +621,14 @@ namespace GrandEngine
                 {
                     var d = g.transform.position - P; d.y = 0; float m = d.magnitude;
                     In.FakeMove = m > 10f ? ToInput(d.normalized) : m < 4f ? ToInput(-d.normalized) : Vector2.zero;
-                    Fight.BotShoot(g);
+                    AimAndFire(g);
                 }
                 else { var d = seal + Fight.Out(side) * 3f - P; d.y = 0; In.FakeMove = d.magnitude > 2f ? ToInput(d.normalized) : Vector2.zero; }
                 t += Time.deltaTime;
                 yield return null;
             }
             In.FakeMove = Vector2.zero;
+            LeaveFight();
             Note(Fight.Open[side] ? $"breach done: {Fight.SideName(side)} open" : Fight.BreachFails > fails ? "breach failed, will retry" : "breach still running after 240 s");
             yield return WalkTo(side == 0 ? new Vector3(c, 0, c) : near, 2f);
             if (side == 0) yield return WalkTo(new Vector3(c, 0, -c), 2f);
@@ -607,7 +637,7 @@ namespace GrandEngine
         // ---------------- walking ----------------
         Vector2 ToInput(Vector3 dir)
         {
-            float yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f;
+            float yaw = Fight.Blend > 0.5f ? Fight.Yaw : IsoCamera.I ? IsoCamera.I.Yaw : 45f; // the same rule as Engineer.Move
             var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var r = Quaternion.Euler(0, yaw, 0) * Vector3.right;
             return new Vector2(Vector3.Dot(dir, r), Vector3.Dot(dir, f));
         }

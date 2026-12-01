@@ -10,7 +10,7 @@ namespace GrandEngine
     {
         // ---- tuning (numbers from the slice 2 plan)
         public const float SwitchTime = 0.6f, FireRate = 5f, GunRange = 35f, GunDamage = 1f;
-        public const float DiverHp = 100f, RegenDelay = 6f, RegenRate = 5f, DownTime = 8f, RunMult = 1.5f;
+        public const float DiverHp = 100f, RegenDelay = 8f, RegenRate = 3f, DownTime = 8f, RunMult = 1.5f;
         public const float BuildingHp = 10f, WallHp = 30f;
         public const float FirstRaidLo = 300f, FirstRaidHi = 420f, RaidGapCalm = 240f, RaidGapHot = 120f, RaidJitter = 0.35f, BruteFrom = 600f; // v8.1: surprise raids, no countdown
         public const float AttSurge = 12f, AttDeep = 35f, AttPerStep = 3f, AttCoolPerSec = 0.1f; // cools 1 every 10 s
@@ -19,6 +19,9 @@ namespace GrandEngine
         public const float BreachWarn = 20f, BreachWaveGap = 30f, BreachCooldown = 120f, BreachQuiet = 60f, BreachHold = 1.5f;
         public const float DropPlus = 0.25f, DropHoard = 1f / 40f, BruteDropPlus = 0.5f, BruteDropHoard = 0.1f;
         public const int BountyMin = 12, BountyMax = 24; public const float BountyX3 = 0.1f;
+        public const float TellLo = 5f, TellHi = 7f, TellHeavy = 8f;      // Build A item 1: the tell before a raid (heavier with a Brute)
+        public const int RaidBountyMin = 8, RaidBountyMax = 16; public const float RaidBountyX3 = 0.1f; // Build A item 3: the raid-held bounty
+        public const int BiterEvery = 4; // Build A item 8: 1 in 4 Siphons in a raid wave goes for the Driver from any range
 
         public static Fight I;
         public static bool On, Aiming;
@@ -26,22 +29,29 @@ namespace GrandEngine
         public static int RaidSide = -1, RaidSize, RaidBrutes;
         public static bool RaidWarned;
         public static int Charges;
+        public static bool Tier1Done; // Build A item 5: the tier-1 research set is done
+        public const int Tier1Cols = 2; // columns 0-2 of techs.csv
         public static readonly bool[] Open = new bool[4];
         public static int BreachSide = -1, BreachWave, BreachTotal;
         public static float BreachT, BreachCool;
+        public static float TellUntil = -1f; static bool tellHeavy; static Light sun; static Color sunC; static float sunI;
+        public static bool Telling => TellUntil >= 0;
+        // the live raid's tally (Build A item 3)
+        static bool raidLive; static int rKills, rStolen, rBroken, rDowns, rEscaped, rSize;
+        public static Vector3 LastKillAt; public static int Escaped, Held, Lost, RaidKills;
         public static int Kills, Stolen, Downs, Raids, Breaches, BreachFails, Broken, Bites;
         public static float Cracked;
         public static System.Action<string> OnNote;
         static float fireT;
         static bool swoopPending;
         static bool lowWarned;
-        struct Pending { public float at; public int side; public bool brute, breach; }
+        struct Pending { public float at; public int side; public bool brute, breach, biter; }
         static readonly List<Pending> pending = new List<Pending>();
 
         public static int OpenCount { get { int n = 0; foreach (var o in Open) if (o) n++; return n; } }
         public static bool Breaching => BreachSide >= 0;
         public static bool BreachLive => BreachSide >= 0 && BreachT >= 0;
-        public static bool CanBreach => Charges > 0 && !Breaching && BreachCool <= 0;
+        public static bool CanBreach => Tier1Done && Charges > 0 && !Breaching && BreachCool <= 0;
         public static float RaidIn => NextRaid - T;
         public static int RaidSizeNow => Mathf.Max(1, Mathf.RoundToInt((2f + 10f * Attention / 100f) * Pacing.Threat));
         public static string SideName(int s) => s == 0 ? "north" : s == 1 ? "east" : s == 2 ? "south" : "west";
@@ -61,7 +71,8 @@ namespace GrandEngine
         public static void Make()
         {
             On = false; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; NextRaid = Random.Range(FirstRaidLo, FirstRaidHi); RaidQuietUntil = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1;
-            Charges = 0; for (int i = 0; i < 4; i++) Open[i] = i == 2;
+            TellUntil = -1f; raidLive = false; Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
+            Charges = 0; Tier1Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
             pending.Clear(); Gleaner.All.Clear();
@@ -106,9 +117,11 @@ namespace GrandEngine
             Attention = Mathf.Max(0, Attention - AttCoolPerSec * dt);
             BreachCool = Mathf.Max(0, BreachCool - dt);
             RaidTick();
+            TellTick();
             BreachTick();
             for (int i = pending.Count - 1; i >= 0; i--)
-                if (T >= pending[i].at) { var p = pending[i]; pending.RemoveAt(i); Spawn(p.side, p.brute, p.breach); }
+                if (T >= pending[i].at) { var p = pending[i]; pending.RemoveAt(i); Spawn(p.side, p.brute, p.breach, p.biter); }
+            if (raidLive && !Telling && !pending.Exists(p => !p.breach) && !AnyRaider()) EndRaid();
             if (!lowWarned && GameState.Integrity < 30f) { lowWarned = true; Flash("ENGINE INTEGRITY BELOW 30%   defend it, ship well to mend", Red); }
             else if (GameState.Integrity > 40f) lowWarned = false;
         }
@@ -119,24 +132,88 @@ namespace GrandEngine
         public static float RaidGap() => Mathf.Lerp(RaidGapCalm, RaidGapHot, Attention / 100f) * Random.Range(1f - RaidJitter, 1f + RaidJitter);
         void RaidTick()
         {
-            bool quiet = Breaching || T < RaidQuietUntil;
+            bool quiet = Breaching || T < RaidQuietUntil || Telling;
             if (quiet && NextRaid - T < 5f) NextRaid = Mathf.Max(T, RaidQuietUntil) + 5f + Random.Range(0f, 30f);
             if (quiet || T < NextRaid) return;
             Raids++;
             RaidSide = PickSide(); RaidSize = RaidSizeNow; RaidBrutes = T >= BruteFrom ? 1 + RaidSize / 8 : 0;
             string what = $"{RaidSize} Gleaners" + (RaidBrutes > 0 ? $" + {RaidBrutes} Brute" + (RaidBrutes > 1 ? "s" : "") : "");
-            for (int i = 0; i < RaidSize; i++) pending.Add(new Pending { at = T + i * 0.4f, side = RaidSide });
-            for (int i = 0; i < RaidBrutes; i++) pending.Add(new Pending { at = T + 1f + i * 1.5f, side = RaidSide, brute = true });
+            // Build A item 1: the tell. Lights and rumble for 5-8 s, then they come over the edge.
+            tellHeavy = RaidBrutes > 0;
+            float tell = tellHeavy ? TellHeavy : Random.Range(TellLo, TellHi);
+            TellUntil = T + tell;
+            for (int i = 0; i < RaidSize; i++) pending.Add(new Pending { at = TellUntil + i * 0.4f, side = RaidSide, biter = i % BiterEvery == BiterEvery - 1 });
+            for (int i = 0; i < RaidBrutes; i++) pending.Add(new Pending { at = TellUntil + 1f + i * 1.5f, side = RaidSide, brute = true });
+            Flash(tellHeavy ? $"THE GROUND SHAKES HARD   something heavy is coming from the {SideName(RaidSide)}" : $"THE GROUND SHAKES   something is coming from the {SideName(RaidSide)}", Red);
+            Sfx.Alarm(); IsoCamera.Kick(tellHeavy ? 0.4f : 0.2f);
+            if (!sun) { var go = GameObject.Find("Sun"); if (go) { sun = go.GetComponent<Light>(); if (sun) { sunC = sun.color; sunI = sun.intensity; } } }
+            Note($"RAID: {what} at the {SideName(RaidSide)} (attention {Attention:0}, tell {tell:0.0}s)");
+            Telemetry.Log("raid", "side", SideName(RaidSide), "gleaners", RaidSize, "brutes", RaidBrutes, "attention", Attention, "tell", tell);
+            StartTally(RaidSize + RaidBrutes);
+            NextRaid = TellUntil + RaidGap();
+        }
+
+        // The tell: red pulsing light and a rumble that grows; at the end the raid is over the edge.
+        void TellTick()
+        {
+            if (!Telling) return;
+            float left = TellUntil - T, k = 1f - Mathf.Clamp01(left / TellHeavy);
+            float pulse = 0.5f + 0.5f * Mathf.Sin(T * (tellHeavy ? 9f : 6f));
+            if (sun) { sun.color = Color.Lerp(sunC, new Color(1f, 0.3f, 0.2f), 0.35f + 0.4f * pulse); sun.intensity = sunI * (0.75f - 0.2f * pulse); }
+            IsoCamera.Kick((tellHeavy ? 0.06f : 0.03f) + (tellHeavy ? 0.1f : 0.05f) * k * pulse);
+            if (left > 0) return;
+            TellUntil = -1f;
+            if (sun) { sun.color = sunC; sun.intensity = sunI; }
+            string what = $"{RaidSize} Gleaners" + (RaidBrutes > 0 ? $" + {RaidBrutes} Brute" + (RaidBrutes > 1 ? "s" : "") : "");
             Flash($"RAID!   {what} at the {SideName(RaidSide)} side", Red);
             Sfx.Alarm(); IsoCamera.Kick(0.3f);
-            Note($"RAID: {what} at the {SideName(RaidSide)} (attention {Attention:0})");
-            Telemetry.Log("raid", "side", SideName(RaidSide), "gleaners", RaidSize, "brutes", RaidBrutes, "attention", Attention);
 #if UNITY_EDITOR
             if (!BotPlayer.I) swoopPending = true;
 #else
             swoopPending = true;
 #endif
-            NextRaid = T + RaidGap();
+        }
+
+        // ---------------- the raid report, the held bounty, wreck markers (Build A item 3) ----------------
+        static bool AnyRaider() { foreach (var g in Gleaner.All) if (g && !g.breach) return true; return false; }
+        static void StartTally(int size)
+        {
+            if (raidLive) { rSize += size; return; } // overlapping raids report together
+            raidLive = true; rSize = size;
+            rKills = RaidKills; rStolen = Stolen; rBroken = Broken; rDowns = Downs; rEscaped = Escaped;
+        }
+        // Held: you stayed up and at most a quarter of the raiders got away. One rule, easy to swap.
+        public static bool RaidHeld(int size, int escaped, int downs) => downs == 0 && escaped * 4 <= size;
+        static void EndRaid()
+        {
+            raidLive = false;
+            int kills = RaidKills - rKills, lost = Stolen - rStolen, wrecked = Broken - rBroken, downs = Downs - rDowns, esc = Escaped - rEscaped;
+            bool held = RaidHeld(rSize, esc, downs);
+            int marked = WreckMarker.MarkAll();
+            string tail = (wrecked > 0 ? $", {wrecked} wrecked" : "") + (downs > 0 ? ", you went down" : "") + (marked > 0 ? "   wrecks marked: walk past to mend" : "");
+            int side = RaidSide >= 0 ? RaidSide : 2;
+            if (held)
+            {
+                Held++;
+                bool x3 = Random.value < RaidBountyX3;
+                int n = Random.Range(RaidBountyMin, RaidBountyMax + 1) * (x3 ? 3 : 1);
+                var t = SideOre(side);
+                var at = LastKillAt.sqrMagnitude > 1f ? LastKillAt : WallPoint(side, Vector3.zero, 3f);
+                Spill.MakeAt(at, t, n);
+                SurgeColumn.Make(at, Ore.Color(t), x3);
+                Sfx.Surge(x3); IsoCamera.Kick(0.3f);
+                Flash($"RAID HELD   {kills} down, {lost} ore lost{tail}   BOUNTY +{n} {Ore.Name(t).ToLower()}" + (x3 ? "  x3!" : "") + $"   ({RaidBountyMin}-{RaidBountyMax}, x3 at 1 in {Mathf.RoundToInt(1f / RaidBountyX3)})", Gold);
+                Note($"RAID HELD: {rSize} raiders, {kills} killed, {esc} got away, {lost} ore lost, {wrecked} wrecked; bounty {n} {t}{(x3 ? " (x3)" : "")}");
+                Telemetry.Log("raid_end", "held", true, "size", rSize, "kills", kills, "escaped", esc, "lost", lost, "wrecked", wrecked, "downs", downs, "bounty", n, "x3", x3);
+            }
+            else
+            {
+                Lost++;
+                Flash($"RAID LOST   {esc} got away with {lost} ore{tail}", Red);
+                Note($"RAID LOST: {rSize} raiders, {kills} killed, {esc} got away, {lost} ore lost, {wrecked} wrecked, downs {downs}");
+                Telemetry.Log("raid_end", "held", false, "size", rSize, "kills", kills, "escaped", esc, "lost", lost, "wrecked", wrecked, "downs", downs);
+            }
+            LastKillAt = Vector3.zero;
         }
 
         // An open side, leaning toward the one with the most loot lying around.
@@ -152,20 +229,26 @@ namespace GrandEngine
             return 2;
         }
 
-        static void Spawn(int side, bool brute, bool breach)
+        static void Spawn(int side, bool brute, bool breach, bool biter = false)
         {
             float far = Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f);
             var at = Out(side) * far + Across(side) * Random.Range(-Power.HalfWidth, Power.HalfWidth);
-            Gleaner.Make(at, side, brute, breach);
+            Gleaner.Make(at, side, brute, breach).biter = biter;
         }
 
         // ---------------- breach raids ----------------
-        public static void OnStage()
+        // Build A item 5: tiers gate by research, not by stages (a stage clear is a gift pick only).
+        // Tier 1 is complete when every tech in columns 0-2 is researched; that earns the first breach charge,
+        // and no breach can start before it, even with a charge left over.
+        public static int Tier1Left() { int n = 0; foreach (var t in Tech.Nodes) if (t.col <= Tier1Cols && !Tech.Done.Contains(t.id)) n++; return n; }
+        public static void OnResearch()
         {
-            if (OpenCount + Charges >= 4) return;
-            Charges++;
-            Note($"BREACH CHARGE earned ({Charges})");
-            Telemetry.Log("breach_charge", "charges", Charges);
+            if (Tier1Done || Tier1Left() > 0) return;
+            Tier1Done = true;
+            if (OpenCount + Charges < 4) Charges++;
+            Flash("TIER 1 COMPLETE   a breach charge: hold E at a sealed side of the engine", Gold);
+            Note($"TIER 1 COMPLETE at {T / 60f:0.0} min: breach charge earned ({Charges})");
+            Telemetry.Log("tier1_complete", "charges", Charges, "researched", Tech.Done.Count);
         }
 
         public static bool StartBreach(int side)
@@ -266,29 +349,31 @@ namespace GrandEngine
             IsoCamera.Kick(0.015f);
         }
 
-        // The bot fires from the hip at a Gleaner (it stays in Build mode).
-        public static void BotShoot(Gleaner g)
+        // Build A item 6: the bot fires along its own (imperfect) aim, in Fight mode, at the gun's fire rate.
+        // Returns -1 if the gun was not ready, 0 for a miss, 1 for a hit.
+        public static int BotFire(Vector3 dir)
         {
             var en = Engineer.I;
-            if (!g || !en || en.Dead || fireT > 0) return;
+            if (!en || en.Dead || fireT > 0) return -1;
             fireT = 1f / FireRate;
             var from = en.transform.position + Vector3.up * 1.3f;
-            var to = g.transform.position + Vector3.up * (g.brute ? 1f : 0.6f);
-            var dir = (to - from).normalized + Random.insideUnitSphere * 0.04f;
-            Shoot(from, dir.normalized, GunRange, from);
+            var muzzle = from + Quaternion.Euler(0, Yaw, 0) * new Vector3(0.3f, 0, 0.55f);
+            return Shoot(from, dir.normalized, GunRange, muzzle) ? 1 : 0;
         }
 
-        static void Shoot(Vector3 from, Vector3 dir, float range, Vector3 muzzle)
+        static bool Shoot(Vector3 from, Vector3 dir, float range, Vector3 muzzle)
         {
             var end = from + dir * range;
+            bool hitOne = false;
             if (Physics.Raycast(from, dir, out var hit, range, ShotMask, QueryTriggerInteraction.Ignore))
             {
                 end = hit.point;
                 var g = hit.collider.GetComponentInParent<Gleaner>();
-                if (g) { g.Hit(GunDamage, dir); HitMarkT = 0.12f; Sfx.Tick(); }
+                if (g) { g.Hit(GunDamage, dir); HitMarkT = 0.12f; Sfx.Tick(); hitOne = true; }
             }
             Tracer.Make(muzzle, end);
             Sfx.Shot();
+            return hitOne;
         }
     }
 
@@ -384,6 +469,50 @@ namespace GrandEngine
             if (k >= 1f && t - Time.deltaTime < dur) { IsoCamera.Kick(0.4f); Sfx.Boom(); }
             if (t > dur + 1.2f) Destroy(gameObject);
         }
+    }
+
+    // Build A item 3: after a raid, a beacon over each wreck ("back to a damaged base"). It goes when the wreck is mended.
+    public class WreckMarker : MonoBehaviour
+    {
+        static readonly Dictionary<Building, WreckMarker> marks = new Dictionary<Building, WreckMarker>();
+        static Material m;
+        Building b; Transform pin; float t;
+        public static int Count => marks.Count;
+
+        public static int MarkAll()
+        {
+            int n = 0;
+            foreach (var b in Grid.all) if (b && b.wrecked && !(b is EngineCore) && !marks.ContainsKey(b)) { Make(b); n++; }
+            return n;
+        }
+
+        static void Make(Building b)
+        {
+            if (!m) { m = Prim.Emissive(new Color(1f, 0.45f, 0.2f)); m.SetColor("_EmissionColor", new Color(1f, 0.4f, 0.15f) * 3f); }
+            var go = new GameObject("WreckMarker");
+            go.transform.position = b.Centre;
+            var w = go.AddComponent<WreckMarker>(); w.b = b;
+            var p = Prim.Shape(PrimitiveType.Cube, "Pin", go.transform, new Vector3(0.35f, 0.35f, 0.35f), Vector3.up * 3f, Color.white);
+            p.transform.localRotation = Quaternion.Euler(45f, 0, 45f);
+            p.GetComponent<Renderer>().sharedMaterial = m;
+            p.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var s = Prim.Shape(PrimitiveType.Cylinder, "Stem", go.transform, new Vector3(0.06f, 1f, 0.06f), Vector3.up * 1.8f, Color.white);
+            s.GetComponent<Renderer>().sharedMaterial = m;
+            s.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            foreach (var c in go.GetComponentsInChildren<Collider>()) Destroy(c);
+            w.pin = p.transform;
+            marks[b] = w;
+        }
+
+        void Update()
+        {
+            if (!b || !b.wrecked) { Destroy(gameObject); return; }
+            t += Time.deltaTime;
+            pin.localPosition = Vector3.up * (3f + 0.25f * Mathf.Sin(t * 3f));
+            pin.Rotate(0, 90f * Time.deltaTime, 0, Space.World);
+        }
+
+        void OnDestroy() { if (b != null && marks.TryGetValue(b, out var w) && w == this) marks.Remove(b); }
     }
 
     // v8 slice 2: walls. Cheap, tough, block Gleaners (Brutes chew through).

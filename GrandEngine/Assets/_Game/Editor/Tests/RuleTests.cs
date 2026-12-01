@@ -120,6 +120,43 @@ namespace GrandEngine.Tests
             }
         }
 
+        // ---------------- Build A: raids and tier gates ----------------
+        [Test]
+        public void TierOne_IsTheColumns0To2ResearchSet()
+        {
+            int n = 0; foreach (var t in Tech.Nodes) if (t.col <= Fight.Tier1Cols) n++;
+            Assert.AreEqual(17, n, "Loop v3: tier 1 complete = the 17 techs in columns 0-2");
+            var done = new HashSet<string>(Tech.Done);
+            try
+            {
+                Tech.Done.Clear();
+                Assert.AreEqual(17, Fight.Tier1Left());
+                foreach (var t in Tech.Nodes) if (t.col <= Fight.Tier1Cols) Tech.Done.Add(t.id);
+                Assert.AreEqual(0, Fight.Tier1Left());
+            }
+            finally { Tech.Done.Clear(); foreach (var d in done) Tech.Done.Add(d); }
+        }
+
+        [Test]
+        public void Breach_NeedsTierOneEvenWithACharge()
+        {
+            int c = Fight.Charges; bool t1 = Fight.Tier1Done;
+            try
+            {
+                Fight.Charges = 1; Fight.Tier1Done = false;
+                Assert.IsFalse(Fight.CanBreach, "a leftover charge must not open a breach before tier 1 is complete");
+                Fight.Tier1Done = true;
+                Assert.AreEqual(!Fight.Breaching && Fight.BreachCool <= 0, Fight.CanBreach);
+            }
+            finally { Fight.Charges = c; Fight.Tier1Done = t1; }
+        }
+
+        [TestCase(12, 0, 0, true, TestName = "Raid held: nobody got away")]
+        [TestCase(12, 3, 0, true, TestName = "Raid held: a quarter got away")]
+        [TestCase(12, 4, 0, false, TestName = "Raid lost: a third got away")]
+        [TestCase(12, 0, 1, false, TestName = "Raid lost: you went down")]
+        public void RaidHeld(int size, int escaped, int downs, bool held) => Assert.AreEqual(held, Fight.RaidHeld(size, escaped, downs));
+
         // ---------------- the bot's walk round the engine ----------------
         [Test]
         public void BotRoute_GoesRoundTheEngine()

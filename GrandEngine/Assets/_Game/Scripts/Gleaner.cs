@@ -10,7 +10,9 @@ namespace GrandEngine
     public class Gleaner : MonoBehaviour
     {
         public static readonly List<Gleaner> All = new List<Gleaner>();
-        public bool brute, breach, fleeing;
+        public bool brute, breach, fleeing, biter; // biter (Build A item 8): goes for the Driver from any range
+        public float chargeT; // a Knocker that is hit charges the Driver
+        public const float ChargeTime = 3f, ChargeHit = 15f, ChargeKnock = 9f;
         public int side;
         public float hp;
         public readonly List<OreType> loot = new List<OreType>();
@@ -22,9 +24,9 @@ namespace GrandEngine
         Renderer[] rends; Material[] mats;
         static Material white, lantern, bruteEye;
 
-        public int Cap => brute ? 12 : 6;
+        public int Cap => brute ? 12 : 10;
         public float MaxHp => brute ? 12f : 3f;
-        float Speed => brute ? 2.4f : fleeing && loot.Count > 0 ? 3.4f : 5f;
+        float Speed => brute ? (chargeT > 0 ? 4.8f : 2.4f) : fleeing && loot.Count > 0 ? 3.4f : 5f;
 
         public static int CountBreach() { int n = 0; foreach (var g in All) if (g && g.breach && !g.fleeing) n++; return n; }
 
@@ -82,6 +84,19 @@ namespace GrandEngine
             bool playerOk = en && !en.Dead;
             float pd = playerOk ? Flat(en.transform.position - p).magnitude : 999f;
             actT -= dt;
+            // a charging Knocker rushes the Driver; the first contact hits hard and shoves
+            if (chargeT > 0)
+            {
+                chargeT -= dt;
+                if (!playerOk) chargeT = 0;
+                else if (pd < 1.8f)
+                {
+                    chargeT = 0; actT = 1.4f; lunge = 1f; Sfx.Bite();
+                    en.Hurt(ChargeHit); en.Knock(Flat(en.transform.position - p).normalized * ChargeKnock);
+                    Telemetry.Log("knocker_charge_hit");
+                }
+                else { MoveTo(en.transform.position, dt, true); return; }
+            }
             // bite the Diver when close
             if (playerOk && pd < (brute ? 2.3f : 1.5f))
             {
@@ -123,6 +138,7 @@ namespace GrandEngine
                 targetEngine = true; tpos = Fight.WallPoint(side, transform.position); return;
             }
             if (loot.Count >= Cap) { fleeing = true; return; }
+            if (biter && playerOk) { targetPlayer = true; return; }
             if (!brute && loot.Count == 0 && playerOk && pd < 5f) { targetPlayer = true; return; }
             var p = transform.position;
             float bd = float.MaxValue;
@@ -172,14 +188,14 @@ namespace GrandEngine
         }
 
         // Walk straight at dest. A building in the way gets bitten (Gleaners only bite tall things; Brutes smash all).
-        void MoveTo(Vector3 dest, float dt)
+        void MoveTo(Vector3 dest, float dt, bool rush = false)
         {
             var p = transform.position;
             var dir = Flat(dest - p);
             if (dir.sqrMagnitude < 0.0001f) return;
             dir.Normalize();
             var ahead = Grid.At(Grid.ToTile(p + dir * 0.75f));
-            if (ahead != null && !ahead.wrecked && (Component)ahead != target && Blocks(ahead))
+            if (ahead != null && !ahead.wrecked && (Component)ahead != target && Blocks(ahead) && (!rush || ahead is EngineCore)) // a charge goes past buildings
             {
                 if (ahead is EngineCore)
                 {
@@ -219,6 +235,7 @@ namespace GrandEngine
             flashT = 0.07f;
             for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = white;
             if (!brute) transform.position += Flat(dir).normalized * 0.12f;
+            else if (chargeT <= 0 && !fleeing && hp > 0) { chargeT = ChargeTime; Telemetry.Log("knocker_charge"); }
             if (hp <= 0) Kill(false);
         }
         void Unflash() { for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = mats[i]; }
@@ -242,7 +259,7 @@ namespace GrandEngine
             }
             else if (r < mini + plus) for (int k = 0; k < (brute ? 4 : 2); k++) drop.Add(t);
             if (drop.Count > 0) Spill.MakeMixed(p, drop);
-            Fight.Kills++;
+            Fight.Kills++; if (!breach) { Fight.LastKillAt = p; Fight.RaidKills++; }
             Sfx.Squeal(brute);
             for (int i = 0; i < (brute ? 10 : 5); i++)
             {
@@ -259,6 +276,7 @@ namespace GrandEngine
         void Escape()
         {
             Fight.Stolen += loot.Count;
+            if (!breach) Fight.Escaped++;
             if (loot.Count > 0) Telemetry.Log("gleaner_escape", "stolen", loot.Count);
             All.Remove(this);
             Destroy(gameObject);

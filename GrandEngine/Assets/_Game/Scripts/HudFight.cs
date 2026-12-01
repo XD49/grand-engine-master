@@ -21,10 +21,11 @@ namespace GrandEngine
             Bar(new Rect(r.x + 10 * s, r.y + 25 * s, r.width - 20 * s, 4 * s), a, Color.Lerp(new Color(1f, 0.8f, 0.4f), FRed, a));
             string br = Fight.Breaching ? $"BREACH at the {Fight.SideName(Fight.BreachSide)}: wave {Mathf.Max(1, Fight.BreachWave)}/3, {Gleaner.CountBreach()} left"
                 : Fight.BreachCool > 0 ? $"Breach charges {Fight.Charges}   retry in {Fight.BreachCool:0}s"
-                : Fight.Charges > 0 ? $"Breach charges {Fight.Charges}: hold E at a sealed side of the engine"
-                : $"Sides open {Fight.OpenCount}/4   clear a stage for a breach charge";
+                : Fight.CanBreach ? $"Breach charges {Fight.Charges}: hold E at a sealed side of the engine"
+                : !Fight.Tier1Done ? $"Sides open {Fight.OpenCount}/4   finish the tier 1 research for a breach charge ({Fight.Tier1Left()} left)"
+                : $"Sides open {Fight.OpenCount}/4";
             var st2 = new GUIStyle(st);
-            if (Fight.Charges > 0 && !Fight.Breaching && Fight.BreachCool <= 0) st2.normal.textColor = FGold;
+            if (Fight.CanBreach) st2.normal.textColor = FGold;
             GUI.Label(new Rect(r.x + 10 * s, r.y + 28 * s, r.width - 20 * s, 22 * s), br, st2);
         }
 
