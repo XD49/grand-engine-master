@@ -190,3 +190,16 @@ The director asked for room for comic names like "Engine Man", for other charact
 | Score | **bars** (the real count) | No points; the engine's output is the score. |
 | "Surge 1 in 300" as a live meter | **don't show the odds** | Showing a live chance is a casino tell; show the Surge only when it happens. |
 | Fight-mode prompt | **"H  To arms"** | Shorter and louder than "Take up arms" (also fine, as the fallback). Not an engine word, but a call to fight should be the plainest words we have. |
+
+## Ancient plates on the Pulpit lever box (GM, 2026-12-02, for UI Designer - Pulpit instruments)
+Rule (Engine details lore list): the Ancients wrote in **timing marks, not letters**. So each world plate carries a **glyph**, and the Ancient name is the lore name (codex, tooltip, the GM's texts). The HUD keeps the plain words (RATIO, BARS IF SHIPPED, FUEL). If the world box needs readable words, use the plain HUD words stamped in the player's steel, as if the Master labelled it.
+| # | Part | Ancient name | Glyph on the plate | Why |
+|---|---|---|---|---|
+| — | The lever box itself | **the Lectern** | the plus | It stands on the Pulpit; the priest "reads" the god from it |
+| 1 | Shift lamps (7) | **the Watch-lamps** | a row of dots rising left to right | They watch the revs climb and tell the hand when |
+| 2 | Firing-order row 1-3-4-2 | **the Verse** | the 1-3-4-2 dot row | The firing order is the prayer; each good shift speaks one line |
+| 3 | Rev dial | **the Turn-Eye** | a tick ring | The god's eye: how fast it turns |
+| 4 | Ratio drum | **the Reckoner** | two meshing circles (a gear pair) | It reckons the gear ratio; the same pair as the bevel drive |
+| 5 | Bars-if-shipped drum | **the Offering Tally** | the plus inside a ring | What the god would give if the stroke were thrown now |
+| 6 | Fuel sight glass | **the Thirst Glass** | the open-valve mark | How thirsty the god is; the intake mark |
+| 7 | The lever (hold F, ship) | **the Throw** | the four-stroke glyph with its power panel filled | The crank's throw and the great stroke out, both at once |
