@@ -50,7 +50,7 @@ Rules:
 - Names: Siphon, Driver and Crude are locked. Knocker, Noise, Power Stroke and nest are GM drafts. The code still says "Gleaners", "Brute" and "breach charge" until GM task #7.
 
 ## Open questions
-- Coder: does the x-ray section shader work on many wall tiles, and at what cost? Can the camera sphere cast skip a wall layer?
+- (Answered) Coder: wall fade = dithered clip, ~half a day; sphere cast skips a wall layer (IsoCamera.cs:55). Ship together. See Wall redesign.
 - Art: low-wall and gate shapes in PS2 style, a Siphon climb animation, and whether a grate reads at 128 px.
 - Is `surge_ramp` 0.05 the right step? Only a playtest can tell (0.03 is gentle, 0.08 is steep).
 - With B's bigger surges, do downs stay near 1 per 4 raids late in tier 1? Check this in R1b and R11.

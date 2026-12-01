@@ -60,3 +60,8 @@ desktop.ini
 chat-log/
 .claude/settings.local.json
 __pycache__/
+
+# ambientCG extras: keep only the photo maps
+ArtSource/_PhotoSource/**/*.usdc
+ArtSource/_PhotoSource/**/*.mtlx
+ArtSource/_PhotoSource/**/*.tres

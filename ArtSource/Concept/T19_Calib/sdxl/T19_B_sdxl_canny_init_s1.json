@@ -1,0 +1,15 @@
+{
+ "model": "sd_xl_base_1.0 + xinsir_union_sdxl_promax",
+ "image": "../../ArtSource/Concept/T19_Calib/T19_B_ingame_x2_v02.png",
+ "cn": "canny",
+ "strength": 0.7,
+ "end": 0.8,
+ "init": true,
+ "denoise": 0.8,
+ "seed": 1,
+ "steps": 30,
+ "cfg": 6.0,
+ "prompt": "PlayStation 2 era video game screenshot, 2004, low poly, a round stone tower with a steel dome cap, dark doorway, row of glowing orange lights, two small four-legged rust red creatures with tiny lanterns, frost pale ground, cold blue grey dusk, realistic but simplified textures, lightly painted, muted colours, clean readable shapes",
+ "negative": "skulls, gothic, candles, latin text, letters, words, watermark, logo, chrome, hot rod, sci-fi panels, neon, high poly, smooth subdivision surfaces, photoreal 4k, glossy modern render, anime, black metal, rust, blurry, motion blur, people crowd",
+ "seconds": 18.0
+}

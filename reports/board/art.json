@@ -856,91 +856,68 @@
     },
     {
       "id": "art-ps2-calib",
-      "title": "Rule: how real is our PS2? (style test)",
-      "question": "Which level of realism should the textures and the concept art aim for?",
-      "summary": "The same scene four ways: one bore tower and two Siphons at cold dusk, rendered at true PS2 size (500 x 282, sharp pixels). Models, light and camera are the same in every version; only the textures change. Each level also has one concept frame, made from that render and shown at the same PS2 size. Art's pick is B.",
+      "title": "Rule: how real is our PS2? (round 2: textures from real photos)",
+      "question": "Are game textures made this way (real photo, then painted, baked and reduced) the right PS2 look?",
+      "summary": "Round 1 picked level B, but its in-game textures read as noise on a base colour. Round 2 makes every game texture the way PS2-era studios did: start from a real photo, grade it to our palette, bake light and shadow in, paint in the detail the model can't show (stone courses, steel seams and rivets, hide plates), then shrink it to 128 px with only 16 colours. Same scene, light and camera as round 1.",
       "details": [
-        "All textures are 128 px tiles with sharp (point-filtered) pixels: 128 px per metre on the tower and creatures, 64 px per metre on the ground. That is inside the 64-128 px/m rule.",
-        "A, photo-real: fine grit, cracks, pits and a strong bump map. It looks noisy and busy at this size; this is the 'too real' trap.",
-        "B, simple real and lightly painted: a few broad tones per material, soft variation, a gentle bump map. Stone still reads as stone and steel as steel, and the shapes and the orange dots read first.",
-        "C, painted and stylised: almost flat colour with a few strokes and no bump map. It reads cleanly but drifts toward a cartoon look and away from forged steel.",
-        "D, modern concept art shrunk to PS2 size: even when shrunk, the haze, light rays and fine detail still read as a modern painting. This is the 'too high-res' risk from the earlier paint-over.",
-        "The zoom picture shows single texels at x4. A is speckle noise, B has broad patches, C is nearly flat.",
-        "Concept frames are Meshy paint-overs of each render (9 credits each, 36 in all). They are references only. The A frame added rust to the tower, which is against the lore.",
-        "If B is picked: write it into the Style Guide as the texture rule (few tones, soft painted variation, no fine grit or cracks, gentle normals), and make future concept frames to match B."
+        "Research (Polycount threads by developers from that era, and a breakdown of Shadow of the Colossus):",
+        "  - PS2 textures were mostly 128 x 128 with 16 colours (4-bit), so they fit the 8 KB texture cache;",
+        "  - artists started from photos, then cut them up and painted over them (one guess: 75% painted, 25% photo);",
+        "  - light and shadow were painted in or baked to vertex colours, with no normal maps;",
+        "  - textures tiled widely.",
+        "Our steps per material: real photo (CC0 scan from ambientCG) -> graded to our palette (rust and hue removed) -> the scan's AO and light from above baked in -> painted detail -> 128 px, sharpened, 16 colours.",
+        "Rules kept: 128 px/m on the tower and creatures, 64 px/m on the ground, sharp pixels, no normal map.",
+        "Result: the noise is gone. Each surface carries the photo's real character, plus big painted details that read at PS2 size.",
+        "Limit: the test uses box projection, so seams fall where the world grid puts them. Real assets get UVs, so courses, seams and rivets sit where we choose.",
+        "The light is still the old dark dusk, the same for every version. The day and night sky is next (#23).",
+        "Also done (#21): the still-image model (SDXL) and ControlNet are installed and work, at about 20 s a picture. The first test holds the layout well; small creatures still drift. Concept v02 will use depth renders from Blender to fix that."
       ],
-      "recommended": "B",
+      "recommended": "photo",
       "options": [
         {
-          "id": "B",
-          "label": "B: simple real, lightly painted (Art's pick)",
-          "detail": "Few broad tones per material, soft variation, gentle bump. Concept art is made at this level and checked at PS2 size.",
+          "id": "photo",
+          "label": "Yes: this is the texture method",
+          "detail": "All game textures follow these 5 steps. Art writes it into the Style Guide and re-does the relic steel the same way.",
           "examples": [
-            "The B concept frame becomes the reference for v02 of the first-look pictures"
+            "Next: tower and Siphon tiles made with proper UVs, then the factory buildings"
           ],
           "images": [
             {
-              "file": "reports/board/img/Art - PS2 calib B in-game.png",
-              "caption": "B in-game at PS2 size, its 128 px tiles below (stone, steel, Siphon hide)"
+              "file": "reports/board/img/Art - PS2 calib v2 photo method in-game.png",
+              "caption": "Round 2 in-game at PS2 size (x2): photo-sourced, painted, 16 colours"
             },
             {
-              "file": "reports/board/img/Art - PS2 calib B concept.png",
-              "caption": "B concept frame at PS2 size"
+              "file": "reports/board/img/Art - PS2 calib v2 how a texture is made.png",
+              "caption": "Steps for stone, steel and hide: photo, graded, baked light and AO, painted detail, then the final 128 px tile with 16 colours at x2"
             }
           ]
         },
         {
-          "id": "A",
-          "label": "A: photo-real 128 px",
-          "detail": "Full grit, cracks and pits. This is the look the director warned about.",
-          "examples": [],
-          "images": [
-            {
-              "file": "reports/board/img/Art - PS2 calib A in-game.png",
-              "caption": "A in-game at PS2 size, its tiles below"
-            },
-            {
-              "file": "reports/board/img/Art - PS2 calib A concept.png",
-              "caption": "A concept frame at PS2 size"
-            }
-          ]
+          "id": "more_photo",
+          "label": "Keep more of the photo",
+          "detail": "Less grading and painting, so more of the real surface shows (closer to A, without the grit).",
+          "examples": []
         },
         {
-          "id": "C",
-          "label": "C: painted, stylised",
-          "detail": "Flat colour, no bump map. Cleanest, but further from forged steel.",
-          "examples": [],
-          "images": [
-            {
-              "file": "reports/board/img/Art - PS2 calib C in-game.png",
-              "caption": "C in-game at PS2 size, its tiles below"
-            },
-            {
-              "file": "reports/board/img/Art - PS2 calib C concept.png",
-              "caption": "C concept frame at PS2 size"
-            }
-          ]
-        },
-        {
-          "id": "between",
-          "label": "Between two levels",
-          "detail": "Say which two (for example B with a little more grit), and Art makes one more version.",
+          "id": "more_paint",
+          "label": "More painted",
+          "detail": "Stronger painted light and bigger shapes, less photo.",
           "examples": []
         }
       ],
       "report": "reports/Art - PS2 style calibration v0.md",
       "images": [
         {
-          "file": "reports/board/img/Art - PS2 calib compare.png",
-          "caption": "A photo-real | B simple real (pick, orange frame) / C painted | D modern concept art shrunk to PS2 size"
+          "file": "reports/board/img/Art - PS2 calib v2 compare.png",
+          "caption": "Top left: round 1 B (noise). Top right: round 2 photo method (orange frame). Bottom left: B concept frame (the target). Bottom right: round 2 close-up at x2"
         },
         {
-          "file": "reports/board/img/Art - PS2 calib zoom ABC.png",
-          "caption": "Zoom x4 on the front Siphon and steps: A, B, C"
+          "file": "reports/board/img/Art - PS2 calib v2 how a texture is made.png",
+          "caption": "How a texture is made, 5 steps per material"
         },
         {
-          "file": "reports/board/img/Art - PS2 calib D concept.png",
-          "caption": "D: modern concept painting at PS2 size, still too high-res in feel"
+          "file": "reports/board/img/Art - PS2 calib v2 photo method in-game.png",
+          "caption": "Round 2 in-game, full frame"
         }
       ]
     }

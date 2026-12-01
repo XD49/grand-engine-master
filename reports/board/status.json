@@ -15,8 +15,8 @@
     },
     {
       "dept": "art",
-      "doing": "#19: PS2 style test, one tower and two Siphons at 4 levels (A photo-real, B simple real, C painted, D modern concept shrunk); card art-ps2-calib, Art picks B",
-      "waiting": "director on art-ps2-calib, art-first-look (model download OK), art-concept, art-colours, art-palette; then v02 first look with the GM's 8 fixes",
+      "doing": "#19 round 2: game textures from real photos, the PS2 way (photo, graded, baked light, painted detail, 16 colours), card art-ps2-calib; #21 SDXL + ControlNet installed and tested",
+      "waiting": "director on art-ps2-calib round 2; next: first look v02 at level B with the GM's 8 fixes (SDXL + depth ControlNet), then palette v2 with day and night sky (#23)",
       "blocked": ""
     },
     {
