@@ -371,7 +371,10 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
     const shown = rows.filter(r => filter === "all" ? true : filter === "done" ? r.status === "decided" : filter === "back" ? r.status === "revise" : (r.status !== "decided" && r.status !== "revise"));
     if (rows.length === 0) { list.append(el("p", "note", "Nothing is waiting. When a department chat needs a call from you, the Lead adds it here.")); return; }
     let any = false;
-    DEPTS.forEach(dp => {
+    const known = new Set(DEPTS.map(d => d.id));
+    const depts = DEPTS.concat(rows.some(r => !known.has(r.dept)) ? [{ id: "__other", name: "Other" }] : []);
+    rows.forEach(r => { if (!known.has(r.dept)) r.dept = "__other"; });
+    depts.forEach(dp => {
       const mine = shown.filter(r => r.dept === dp.id).sort((a, b) => (a.order || 0) - (b.order || 0));
       const total = rows.filter(r => r.dept === dp.id);
       if (!mine.length && filter !== "open") return;
