@@ -49,7 +49,7 @@ World rule for every role: the ancient civilization worships an **Engine God**, 
 2. Style: low poly with low-resolution realistic textures (PS2 / Half-Life 1), 128 px, forged steel but never near-black. Keeps a **Style Guide** that also covers how the Engine-God culture looks: symbols, carvings, temple shapes.
 3. 3D models, rigging and animation in Blender. Works around the director's hero models (the relic) and follows the rigging guide names and pivots. Never redoes the director's work.
 4. Lighting, post-processing and VFX: the beam, the explosion, sparks, exhaust, the x-ray section cut.
-5. UI design: diegetic engine instruments (rev dial, shift lights, gauges) and icons for every tech and item, made in Illustrator (vector) or Photoshop. Asks before installing a pixel-art app.
+5. ~~UI design: diegetic engine instruments (rev dial, shift lights, gauges) and icons for every tech and item, made in Illustrator (vector) or Photoshop.~~ **Proposed 2026-12-02: moves to the UI Designer (section 7).** Art keeps only the UI's place in the Style Guide (palette, type feel, metal and glass materials for the instruments) and a style check on the UI Designer's mockups.
 6. Placeholders by default: everything is marked `PH_` and kept on a list until the director touches it up or approves it as final.
 7. **Detail budget by density, not by object.** Budgets are set as **texture pixels per metre** (texel density) and **vertices per metre** (mesh density), never as one fixed count per object. A giant creature or building gets more pixels and vertices than a small part, so the level of detail looks the same everywhere. The Style Guide sets the density numbers for each detail stage, and the Art Director checks every asset against them.
 8. **Model in stages, from mechanic to detail:**
@@ -94,6 +94,25 @@ World rule for every role: the ancient civilization worships an **Engine God**, 
 
 **Does not own:** numbers and balance (Systems), lore and names (GM), the look (Art), code (Coder).
 **First job:** take over ore spawn rules and map size for the engine play test (O1/O2/O3 from `reports/engine-brief/Systems - Engine layout options.md`), then the start area for the tutorial.
+
+---
+
+## 7. UI Designer (PROPOSED 2026-12-02, waiting for the director's yes): everything you read
+**Design frame:** two cameras and two moods. In build mode (iso) the player plans a factory and needs to read a lot at a glance; in fight mode (third person) the screen must stay almost empty so the swarm reads. The engine itself is the biggest instrument, so wherever possible information lives **on the engine and in the world** (diegetic), and the flat HUD only carries what the world can't show. Player text uses engine words only (hide-casino-words).
+
+1. **Research first:** study how Factorio (hotbar, alt-mode overlays, the map, tooltips, the tech screen) and Helldivers (minimal HUD, stratagem input, pings, diegetic map) show information, plus PS2-era HUDs for the look. Write it up in `reports/` with copy / change / drop and why.
+2. **The UI map:** one list of every screen and HUD element: what it shows, when it appears, when it hides, and which mode it belongs to. Nothing goes on screen without a line on this list.
+3. **HUD layout for both modes:** build mode (hotbar, the item in hand, power, tray states, the objective line) and fight mode (health, ammo, dash, the Blow-by warning, hit and kill feedback). Rules for what fades when you switch.
+4. **The engine instruments:** the rev dial, shift lights and gauges on the Pulpit and the engine faces. The UI Designer designs what they show and how they read; Art paints the final material.
+5. **Icons:** every item, building and tech, as one set on one grid and size, readable at hotbar size. Follows Art's Style Guide; Art checks the style.
+6. **Feedback and teaching:** tutorial prompts and the objective line, ghosts and build previews, wrong-item feedback at a tray, raid warnings, flash text (e.g. "GUSHER!"), pings and markers. All of it fits the "no wave text" rule.
+7. **Menus:** title, pause, settings, key bindings, save and load, and the tech tree screen.
+8. **Mockups first:** every proposal is a clickable mockup (an artifact the director can try on the phone or PC) or an in-game screenshot mockup, with 2–4 options and a pick, before the Coder builds it. Then a short spec for the Coder (layout, states, sizes, which data it reads).
+9. **Readability:** font sizes at 1080p and on the PC1 laptop, colour-blind safe colours, controller support later.
+10. **Works with:** Art (Style Guide, palette, final paint), Systems (which numbers the player needs, and when), GM (words, names, the Lexicon), Coder (builds it in Unity), Sound (UI sounds), Level Designer (the map screen, markers in the world).
+
+**Does not own:** the look of the world (Art), numbers (Systems), names and lore (GM), code (Coder).
+**First job:** a UI audit of the current build: a screenshot of every HUD piece today, what it shows and when, and what is missing or confusing (Playtest 1 notes). Then HUD v1 for build mode and fight mode (the trays, the Pulpit, the Blow-by warning) as a mockup card.
 
 ---
 
