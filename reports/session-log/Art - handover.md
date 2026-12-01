@@ -339,3 +339,15 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
 - **Outline v09:** the hood is ≤ 1.80 (LD rule); it otherwise equals v08, so use v09. The LD trays v04 (2 m out pits) are in. The LD should clash-check v09 + trays v04; then the Coder can switch.
 - **Pulpit lever box v01 (Lead: "Start the lever box"):** `PH_LeverBox_s0_v01.fbx` (2,060 verts / 3,512 tris, 43 nodes) as a 45° lectern with the UI layout on the face. Every moving part is its own node with a pivot. The lever is a floor throw in a brass quadrant (not a side arm, to avoid the slot-machine look). Doc: `reports/Art - Lever box game model s0.md`; card: `reports/board/img/Art - Pulpit lever box v01.png`. **Placement is HELD** until Systems confirms the stairs; the Pulpit stays at x ±2, top 3.9. Old drafts are in $TMP and were never shared.
 - **NEXT:** when the LD's v06 layout (P2 shelf) lands, build outline v10 with the plate bay (x ±5) filled solid. The slot and flywheel bay stay, and so do the COL cuts. An LD hood-flush answer is still open (`--hoodpj 0` would mean a new version).
+- **LD (2026-12-02):** outline v09 + trays v04 + Gasket v07 give 0 clashes (grey box v05c). The hood brow stays at o 0..0.3 (no flush version needed). The Coder can switch to v09. The hood question is closed.
+- **Systems (2026-12-02):** (1) Ring-1 patches in a sealed quarter's frost: "call them a reward; no clamp". This conflicts with the Lead's settled ring-1 ±45° clamp, so I asked the Lead; the frost card v02 stays as it is until the Lead answers. (2) P2: fill the plate bay in the next outline (shelf x ±4.5, o 0..2). The stair slot in steps 0/1 (x ±2..8.5, o −1.55..0, open to the sky) is HELD until the Lead locks the deck and Systems sends the final numbers. Outline v10 = the bay filled, after the LD's v06 layout.
+- **Lead (2026-12-02):** lever box v01 is committed; the UI Designer is reviewing it and the Coder knows. Outline v10 heads-up:
+  - The team recommends deck D-in (the director hasn't answered). If it's picked, the deck goes into the face with the GM's bronze "Inspection Port" grate in its centre.
+  - Either way, COL_Engine (solid to 3.0 m) gets cut under the whole stair flight, the landing and the deck. The stair slot is x ±4.6..8.5, from the ground to 2.2 m.
+  - v10 = the plate bay filled + these cuts. WAIT for the LD's v06 and the deck pick. The ring-1 clamp question to the Lead is still open.
+- **Systems (final v10 numbers, 2026-12-02):** the ring-1 ±45° clamp stands (frost v02 is final; the "no clamp" note is withdrawn).
+  - Slot: x ±4.6..8.5, o −1.55..0, from the ground to 2.2 m (the top of step 0), open to the sky.
+  - COL_Engine cut: x ±2..8.5, o −1.55..0, up to 3.0.
+  - If D-in: the deck at x ±2, o −2.25..0, top 3.9; the COL cut goes to o −2.25 there; bronze Inspection Port grate at x ±1.2.
+  - If D-balcony: no extra cut.
+  - Systems says the slot can be cut now, but the Lead said wait for the LD's v06 + the deck pick, so I'm HOLDING v10 (the Lead's call wins).

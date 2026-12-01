@@ -109,3 +109,6 @@ Art Director, 2026-12-02, made on the Lead's go-ahead under rule 17: layout geom
 - **Hood:** slab 1.52..1.58, with a sloped cap 1.66 at the front and 1.80 at the wall. It still projects 0.3 m over the tray's back strip, per the GM. Change it with `-- --hoodpj 0` if the LD wants it flush (o ≤ 0).
 - **Arches and positions:** as v08. One per basin at ±11.5 / ±13.5 (the LD's alternative and the GM's spec), with the plate bay ±5 kept (Systems: hold it until sys-plates-out).
 - **Use v09, not v08.**
+
+## v09 checked (LD, 2026-12-02)
+- v09 + trays v04 + Gasket v07: 0 clashes (grey box v05c). The brow stays at o 0..0.3; at 1.52 m and up it clears every inserter volume (top 1.0) and the pit. The Coder can switch to v09.
