@@ -63,6 +63,7 @@ namespace GrandEngine
                 if ((kb != null && kb.anyKey.wasPressedThisFrame) || (ms != null && (ms.leftButton.wasPressedThisFrame || ms.rightButton.wasPressedThisFrame))) e.CloseReport();
             }
             WindowsUpdate();
+            V1Update(Time.unscaledDeltaTime);
             flashT -= Time.unscaledDeltaTime;
             popT -= Time.unscaledDeltaTime;
             BurnFxUpdate(Time.unscaledDeltaTime);
@@ -93,67 +94,28 @@ namespace GrandEngine
             float s = Screen.height / 1080f;
             float W = Screen.width, H = Screen.height;
 
-            // ---- Top left: shift, quota, omen, streak, wallet
-            var tl = Panel(new Rect(12 * s, 12 * s, 430 * s, 246 * s));
-            float x = tl.x + 12 * s, y = tl.y + 8 * s, w = tl.width - 24 * s;
-            float integ = GameState.Integrity / EngineTree.IntegrityCap;
-            GUI.Label(new Rect(x, y, w, 30 * s), $"ENGINE STAGE {sh.index + 1}", mid); y += 30 * s;
-            GUI.Label(new Rect(x, y, w, 22 * s), $"Integrity {GameState.Integrity:0}/{EngineTree.IntegrityCap:0}  (meltdowns, bites crack it)", small); y += 22 * s;
-            Bar(new Rect(x, y, w, 8 * s), integ, integ > 0.5f ? new Color(0.55f, 0.85f, 1f) : integ > 0.25f ? new Color(1f, 0.7f, 0.25f) : new Color(1f, 0.3f, 0.2f)); y += 12 * s;
-            // v7.4 C: the score rolls up instead of jumping
-            if (sh.shipped < shownShipped || sh.index != shownStage) { shownShipped = sh.shipped; shownStage = sh.index; }
-            shownShipped = Mathf.MoveTowards(shownShipped, sh.shipped, Mathf.Max(20f, (sh.shipped - shownShipped) * 4f) * Time.unscaledDeltaTime);
-            float shownK = sh.quota <= 0 ? 1 : Mathf.Clamp01(shownShipped / sh.quota);
-            GUI.Label(new Rect(x, y, w, 24 * s), $"Wake the next stage: smelt {sh.quota:N0}   score {shownShipped:N0}", small); y += 24 * s;
-            Bar(new Rect(x, y, w, 10 * s), shownK, sh.Progress >= 1 ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.6f, 0.2f));
-            DrawFloats(new Vector2(x + w + 70 * s, y), s); y += 14 * s; // v7.4.1: floaters rise beside the panel, not over the next line
-            GUI.Label(new Rect(x, y, w, 46 * s), $"Omen: {Omens.Name}. {Omens.Text}", small); y += 42 * s;
-            if (Tune.Combos)
-            {
-                GUI.Label(new Rect(x, y, w, 24 * s), ArmStatus(), small); y += 24 * s;
-                int rackN = 0; foreach (var rk in Rack.All) rackN += rk.items.Count;
-                GUI.Label(new Rect(x, y, w, 24 * s), Rack.All.Count == 0 ? $"No stoking rack placed yet ({Quick.KeyFor(BKind.Rack)})" : $"Racks {Rack.All.Count}: {rackN} cards ready", small);
-                y += 24 * s;
-            }
-            GUI.Label(new Rect(x, y, w, 30 * s), (Power.Blackout > 0 ? $"BLACKOUT {Power.Blackout:0}s" : $"Power x{Power.Level:0.##}  field {Power.Radius:0}m" + EngineWord()) + $"    Embers {GameState.Embers}" + (GameState.Catalysts > 0 ? $"    Charges {GameState.Catalysts} (C)" : "") + $"    Carry {en.carry.Count}", small);
-            if (Tech.Active != null) { y += 26 * s; GUI.Label(new Rect(x, y, w, 26 * s), $"Researching {Tech.Active.name}: {Tech.ActiveProgress * 100:0}%  ({Tech.ResearchTime(Tech.Active) - Tech.ActiveT:0}s left)" + (Tech.Queue.Count > 0 ? $"   +{Tech.Queue.Count} queued" : ""), small); }
-            else if (Tech.Queue.Count > 0) { y += 26 * s; GUI.Label(new Rect(x, y, w, 26 * s), $"Research queue: {Tech.Waiting.name} waits for {Tech.CostText(Tech.Waiting, true)}", small); }
-
-            // ---- Top right: the engine
-            float bw = 400 * s;
-            var tr = Panel(new Rect(W - bw - 12 * s, 12 * s, bw, 266 * s));
-            x = tr.x + 12 * s; y = tr.y + 8 * s; w = tr.width - 24 * s;
-            GUI.Label(new Rect(x, y, w, 28 * s), $"ENGINE  coal {e.Count}/{GameState.Capacity}   ore {e.ForgeIn}/{GameState.Hopper}", mid); y += 30 * s;
-            Bar(new Rect(x, y, w, 14 * s), e.Fill, e.Fill >= 1f ? new Color(1f, 0.35f, 0.2f) : new Color(0.25f, 0.8f, 0.85f)); y += 20 * s;
-            GUI.Label(new Rect(x, y, w, 24 * s), $"Factory {GameState.ValuePerMinute:N0}/min  (best {GameState.BestPerMinute:N0})", small); y += 24 * s;
-            if (e.Sockets > 0 || GameState.Catalysts > 0) { GUI.Label(new Rect(x, y, w, 24 * s), $"Charges socketed {e.Sockets}/{Tech.SocketCap}  x{e.CatalystMult:0.00}   blast {e.BlastRadius:0} m", small); y += 26 * s; }
-            GUI.Label(new Rect(x, y, w, 24 * s), $"Ore hopper {e.ForgeIn}/{GameState.Hopper}   yield x{GameState.ForgeYield:0.0#}   variety x{e.Variety:0.0}", small); y += 24 * s;
-            GUI.Label(new Rect(x, y, w, 22 * s), $"Bar tray {e.output.Count}/{Tune.TrayCap}" + (e.TrayFull ? "  FULL: no ore goes in" : ""), small); y += 24 * s;
-            GUI.Label(new Rect(x, y, w, 24 * s), MilestoneText(), small); y += 26 * s;
-            GUI.Label(new Rect(x, y, w, 50 * s), QueueText(e), small);
-            XpStrip(tr.x, tr.yMax + 6 * s, tr.width, s);
-            FloorStrip(tr.x, tr.yMax + 46 * s, tr.width, s);
-            FightStrip(tr.x, tr.yMax + 82 * s, tr.width, s);
+            // ---- HUD v1 (ui-hud-v1 = A): four corners; the old numbers live behind F12
+            Objective(s, W);
+            EngineCorner(e, s, W);
+            if (DebugOn) DebugBlock(e, en, sh, s, W);
             PileLabels(s);
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
             if (e.Running) BurnUI(e, en, s, W, H);
 
-            // ---- Bottom: hotbar, hint, controls
-            if (!e.Running && !Fight.On) Quickbar(s, W, H);
+            // ---- Bottom: hotbar on the edge, the prompt band above it, carry/power bottom left
+            if (hotbarK > 0.01f) Quickbar(s, W, H);
             FightHud(s, W, H);
-            if (!b.on && Ruin.Hover != null) GUI.Label(new Rect(0, H - 282 * s, W, 28 * s), Ruin.Hover.HintText, new GUIStyle(center) { fontStyle = FontStyle.Bold });
-            if (b.on) GUI.Label(new Rect(0, H - 282 * s, W, 28 * s), $"BUILD: {GameState.BNames[(int)b.sel].Replace(" x10", "")}  facing {"NESW"[b.dir]}   {b.Status}", new GUIStyle(center) { fontStyle = FontStyle.Bold });
-
-            if (en.MineProgress > 0) Bar(new Rect(W / 2 - 100 * s, H - 124 * s, 200 * s, 10 * s), en.MineProgress, new Color(1f, 0.6f, 0.2f));
-            GUI.Label(new Rect(0, H - 110 * s, W, 34 * s), en.Hint, new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter });
-            if (!e.Running && en.ShipHold > 0) Bar(new Rect(W / 2 - 100 * s, H - 80 * s, 200 * s, 10 * s), en.ShipHold, new Color(1f, 0.55f, 0.15f));
-            string ctrl = Fight.On && !e.Running ? "WASD move    SHIFT run    MOUSE look    LEFT fire    RIGHT aim    " + (StrikeCall.Unlocked ? "Q hold + E: Power Stroke    " : "") + "E gather / mine / take    H build mode"
-                : e.Running
-                ? "HOLD Q rev, E shift (or hold SPACE, let go)    Click cards (1-6) to feed" + (Tune.Combos ? "    RIGHT-CLICK combo arm" : "") + "    HOLD F ship    V vent"
-                : b.on ? "Left-drag lay belts (straight; draw across a belt to cross it)    Right-click pick up    R rotate    1-0 pick    B exit build"
-                : "WASD walk    E hand work    1-0 / B build    TAB inventory    T tech tree    HOLD F ignite" + (GameState.Catalysts > 0 ? "    C charge" : "") + "    Z/X camera    Y burn cam    H fight mode    F9 note";
-            GUI.Label(new Rect(0, H - 70 * s, W, 30 * s), ctrl, center);
+            CarryPlate(en, s, W, H);
+            if (!e.Running)
+            {
+                string prompt = en.Hint; float prog = 0f; Color pc = CBrass;
+                if (!b.on && Ruin.Hover != null && string.IsNullOrEmpty(prompt)) prompt = Ruin.Hover.HintText;
+                if (en.MineProgress > 0) prog = en.MineProgress;
+                if (en.ShipHold > 0) { prog = en.ShipHold; pc = CEmber; }
+                PromptBand(prompt, prog, pc, s, W);
+            }
+            if (b.on && !WindowOpen) BuildLabel(b, s);
 
             // Hover info for splitters
             if (!b.on && In.MouseGround(out var mp) && Grid.At(Grid.ToTile(mp)) is Splitter so)

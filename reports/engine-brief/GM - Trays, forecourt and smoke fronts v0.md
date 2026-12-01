@@ -57,3 +57,9 @@ Director: the intake trays are too small. Fuel-in and ore-in should each be **at
 - That's why they're low and open on three sides: anyone could come to them from any direction. The Ancients called them **the Lips** (Ancient register; on screen still "fuel tray" / "ore tray").
 - **Ruin vs restored:** ruin = the lip cracked, its channel choked with frost and the grate gone; restored = a clean basin, an open channel, the brass lip lit.
 - **v2 (with Systems' twin pick):** one shared lip per side holding two 2×2 basins (fuel inside, ore outside, iron divider). It's a lighter cast stone apron at +0.1 m, 0.3 m wider than the basins all round, with a carved edge. A **hood** projects as a brow round each mouth arch, up to ~1.8 m, over the back 0.3 m strip only (never over a basin). If the basins touch the face, drop the grated channel.
+
+## 6. Bar plates out of the outline (director picked the Lips; Systems P1)
+- Three brass dishes (2×2, 3×2, 2×2) 2 m out in front of the face, under the Pulpit and the two flights; the plate recess is filled.
+- **Look:** brass dishes on short round plinths (top 0.5 m, lip 5–10 cm, plus-stamped), never stone, so they contrast with the stone Lips. The face gutter becomes a brass channel with a short spout over each plate's back edge.
+- **Lore (replaces "tucked under the Master"):** **"Every bar passes under the Master's feet."** The god leans out at the Lips to take and gives at the centre, beneath the Pulpit; the Master stands over the giving, never on it.
+- **Check passed (Systems):** at the iso pitch the sight line from a plate is ~1.7 m up at the deck edge, under the deck (3.6 m), so the bars stay visible.

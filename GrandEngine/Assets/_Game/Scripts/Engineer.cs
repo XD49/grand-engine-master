@@ -304,7 +304,7 @@ namespace GrandEngine
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             NearChest = chest;
             bool takeOut = atEngine && (!Layout.MouthsOn || Layout.NearMouth(p, Layout.HandReach, false)) && eng.output.Count > 0 && !Full && !eng.Running;
-            if (sealHere) Hint = Fight.CanBreach ? $"Hold E: BREACH the {Fight.SideName(sideHere)} side   (3 waves; if you go down, it fails)" : $"Breach ready again in {Fight.BreachCool:0}s";
+            if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
             else if (wreck) Hint = "Repairing... walk past wrecks to fix them";
             else if (pile) Hint = $"Hold E: gather the spill ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";
             else if (chest) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";

@@ -61,15 +61,17 @@ namespace GrandEngine
             var e = EngineCore.I;
             int streak = e.Running ? (Tune.Combos ? e.Combos.Streak : e.PerfectStreak) : 0;
             if (prevStreak >= 2 && streak == 0) Spawn(new Vector2(fireBase.center.x, fireBase.y), 26, fireBase.width * 0.6f, 35f, 12f, 1.4f, 40f, 2);
-            if (!Tune.Combos && e.Running && streak == 0 && prevStreak >= 2) { pop = "STREAK BROKEN"; popSub = "a short shift or an over-rev breaks it (clean shifts hold it)"; popColor = new Color(0.65f, 0.65f, 0.68f); popT = 1.2f; }
+            if (!Tune.Combos && e.Running && streak == 0 && prevStreak >= 2) { brokenAt = Time.unscaledTime; OnceHint("rhythm_broken", "A short shift or an over-rev breaks the rhythm. Clean shifts hold it."); }
             prevStreak = streak;
             int L = e.Running ? e.FireTier : 0;
             if (!Tune.Combos && L > prevFire && e.Running)
             {
-                pop = ComboLine.TierName(L); popSub = $"{e.PerfectStreak} perfect in a row: +{(Tune.FireYield[L] - 1) * 100:0}% bars, {(Tune.FireSpeed[L] - 1) * 100:0}% faster smelting"; popColor = TierColor(L); popT = 1.6f;
+                pop = ComboLine.TierName(L); popSub = ""; popColor = TierColor(L); popT = 1.0f; // chained shifts: an L0 word, 1.0 s
+                OnceHint("tier" + L, $"{e.PerfectStreak} perfect in a row: +{(Tune.FireYield[L] - 1) * 100:0}% bars, {(Tune.FireSpeed[L] - 1) * 100:0}% faster smelting.");
                 ComboBurst();
             }
             prevFire = L;
+            ShiftFxUpdate(e);
             if (L > 0)
             {
                 flameT += dt;
@@ -237,9 +239,12 @@ namespace GrandEngine
 
             // readouts
             float bw = w / 4f;
-            float popK = 1f + 0.35f * e.StepPop;
+            // chained shifts: the ratio rolls up over 0.25 s and pops to 1.12x for 0.12 s (a new shift snaps and rolls again)
+            float rollK = Mathf.Clamp01((Time.unscaledTime - rollAt) / 0.25f);
+            float shownMult = Mathf.Lerp(rollFrom, e.Multiplier, rollK);
+            float popK = Time.unscaledTime - rollAt < 0.12f ? 1.12f : 1f;
             var multStyle = new GUIStyle(big) { fontSize = Mathf.RoundToInt(46 * s * popK) };
-            Box(new Rect(x, y, bw - 8 * s, 78 * s), "Multiplier", e.Spooling ? "..." : $"x{e.Multiplier:0.##}", multStyle, Color.Lerp(new Color(0.94f, 0.48f, 0.23f), Color.white, e.StepPop));
+            Box(new Rect(x, y, bw - 8 * s, 78 * s), "Ratio", $"x{shownMult:0.##}", multStyle, Color.Lerp(new Color(0.94f, 0.48f, 0.23f), Color.white, 1f - rollK));
             var numStyle = new GUIStyle(mid) { fontSize = Mathf.RoundToInt(30 * s) };
             Box(new Rect(x + bw, y, bw - 8 * s, 78 * s), "Forges if shipped now", $"{e.ForgePreview} bars", numStyle, Color.white, Tune.Combos ? $"from {e.ForgeIn} ore   stage +{e.Projected:N0}" : $"{e.ForgeIn} ore  +{e.ForgeValue:N0} score");
             var stStyle = new GUIStyle(numStyle);
@@ -254,29 +259,16 @@ namespace GrandEngine
             Box(new Rect(x + bw * 3, y, bw - 8 * s, 78 * s), "Coal left", $"{e.Count}", numStyle, Color.white, e.Count == 0 ? "empty: feed coal" : $"dry in {Mathf.Max(0, e.StarveIn):0}s");
             y += 84 * s;
 
-            // v6.6 shift log: one tag per gear shift this burn (+0.25 per step, doubled in the red)
-            float lx = x;
-            var tag = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(small.fontSize * 0.8f) };
-            string[] sw = { "SHORT", "CLEAN", "PERFECT", "OVER" };
-            Color[] sc = { new Color(0.55f, 0.55f, 0.6f), new Color(0.94f, 0.48f, 0.23f), new Color(1f, 0.85f, 0.3f), new Color(1f, 0.3f, 0.25f) };
-            int from = Mathf.Max(0, e.shifts.Count - 9);
-            for (int i = from; i < e.shifts.Count; i++)
-            {
-                int k = e.shifts[i];
-                float cw = (16 + 9 * sw[k].Length) * s;
-                var r = new Rect(lx, y, cw, 22 * s);
-                bool last = i == e.shifts.Count - 1;
-                Fill(r, last ? Color.Lerp(sc[k], Color.white, e.ShiftPop * 0.6f) : sc[k] * new Color(1, 1, 1, 0.45f));
-                tag.normal.textColor = last ? Color.black : Color.white;
-                GUI.Label(r, sw[k], tag);
-                lx += cw + 4 * s;
-            }
-            if (e.shifts.Count == 0) { tag.normal.textColor = new Color(0.65f, 0.65f, 0.68f); tag.alignment = TextAnchor.MiddleLeft; GUI.Label(new Rect(lx, y, 520 * s, 22 * s), "No shifts yet: hold Q to rev, press E in the window", tag); }
+            // chained shifts (Art fix 3): the firing-order row (1-3-4-2) and the grade tag in a fixed slot beside it
+            FiringRow(new Rect(x, y - 2 * s, 150 * s, 26 * s), s);
+            GradeTag(new Rect(x + 170 * s, y - 10 * s, w - 170 * s, 40 * s), e, s);
             y += 30 * s;
 
             // honest heat dial
             var dial = new Rect(x, y, 200 * s, 106 * s);
             GUI.DrawTexture(dial, dialTex);
+            float ringA = 1f - (Time.unscaledTime - ringAt) / 0.3f; // a perfect: a gold ring outside the arc, 0.3 s
+            if (ringA > 0f) Border(new Rect(dial.x - 6 * s, dial.y - 6 * s, dial.width + 12 * s, dial.height + 12 * s), 3 * s, A(CBrass, ringA));
             float hv = Mathf.Clamp01(e.Heat / e.RedEnd);
             var pivot = new Vector2(dial.center.x, dial.yMax - dial.height * 8f / 136f);
             var m0 = GUI.matrix;

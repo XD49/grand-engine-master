@@ -780,6 +780,16 @@ namespace GrandEngine
             UpdateTail(dt);
         }
 
+        // good-shift shake budget: at most 0.15 in any second
+        float kickWinT = -9f, kickWinSum;
+        void GoodKick(float k)
+        {
+            if (Time.time - kickWinT > 1f) { kickWinT = Time.time; kickWinSum = 0f; }
+            k = Mathf.Min(k, 0.15f - kickWinSum);
+            if (k <= 0f) return;
+            kickWinSum += k; IsoCamera.Kick(k);
+        }
+
         // the spool lands: the heat reaches its target and the shift's grade and step count
         void SettleSpool()
         {
@@ -797,14 +807,13 @@ namespace GrandEngine
                     if (sr == 2) { PerfectStreak++; BestPerfect = Mathf.Max(BestPerfect, PerfectStreak); }
                     else if (sr == 0 && PerfectStreak > 0 && EngineTree.Forgive()) Flash?.Invoke("SECOND WIND   the streak holds", new Color(0.6f, 0.9f, 1f));
                     else if (sr != 1) PerfectStreak = 0;
-                    var sc = sr == 2 ? new Color(0.5f, 1f, 0.6f) : sr == 1 ? new Color(0.85f, 0.95f, 1f) : sr == 0 ? new Color(0.8f, 0.8f, 0.8f) : new Color(1f, 0.3f, 0.2f);
-                    Flash?.Invoke(Tune.ShiftName[sr] + (red ? "  RED x2 STEP" : "") + $"   x{1f + Tune.PushStep * Steps:0.##}", sc);
+                    // UI chained shifts: no flash per shift (the HUD's grade tag says it, 0.45 s, newest wins)
                     StepPop = 1f;
-                    // v7.4.1: each result feels different (sound, shake, fire)
+                    // v7.4.1: each result feels different (sound, shake, fire). Chained shifts (UI rule 9): perfect 0.08, clean 0,
+                    // good shifts capped at 0.15 a second; a MISS (short or over-rev) stays big, outside the cap.
                     if (!DraftOne.On) Sfx.Shift(sr, PerfectStreak);
-                    if (sr == 2) { IsoCamera.Kick(0.2f + 0.04f * Pushes); fire.Burst(8 + 2 * Mathf.Min(PerfectStreak, 8), new Color(1f, 0.85f, 0.3f)); }
-                    else if (sr == 1) IsoCamera.Kick(0.12f + 0.04f * Pushes);
-                    else if (sr == 0) IsoCamera.Kick(0.05f);
+                    if (sr == 2) { GoodKick(0.08f); fire.Burst(8 + 2 * Mathf.Min(PerfectStreak, 8), new Color(1f, 0.85f, 0.3f)); }
+                    else if (sr == 1) { }
                     else { IsoCamera.Kick(0.35f + 0.04f * Pushes); fire.Burst(6, new Color(1f, 0.25f, 0.15f)); }
                     report.steps.Add(Heat);
                     Telemetry.Log("push", "pushes", Pushes, "from", spoolFrom, "heat", Heat, "in_red", spoolFrom >= RedStart, "result", Tune.ShiftName[pendingShift], "mult", Multiplier, "projected", Projected, "count", Count);

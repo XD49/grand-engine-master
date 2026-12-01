@@ -131,8 +131,11 @@ namespace GrandEngine
                 var b = r.bounds;
                 ext = Mathf.Max(ext, Mathf.Abs(b.min.x), Mathf.Abs(b.max.x), Mathf.Abs(b.min.z), Mathf.Abs(b.max.z));
             }
-            if (ext > 1f && Mathf.Abs(EngineCore.Half - ext) > 0.05f) arm.localScale *= EngineCore.Half / ext;
+            if (ext > 1f && Mathf.Abs(EngineCore.Half - ext) > 0.05f) { arm.localScale *= EngineCore.Half / ext; ArmScale = EngineCore.Half / ext; }
+            else ArmScale = 1f;
         }
+        // C3: how much FitToFootprint scaled the arms (about the engine centre); the director's camera scales with them
+        public static float ArmScale = 1f;
     }
 
     // The control stand at the outer end of each arm, where the player stands to run that side.
@@ -144,7 +147,21 @@ namespace GrandEngine
         Material lamp;
         int lastPushes = -1;
         float gearAng, throttleAng;
-        public static readonly Vector3 Spot = new Vector3(1.5f, 0f, -15.0f);   // south coordinates; the player stands at z -16.2 in front
+        // South coordinates. C3: the R = 15 number (z -15) is gone: the LD's Lever_pivot on the trays module (the Pulpit) when it
+        // is in, else the deck's outer edge at today's engine size (Half - 0.5), 1.5 m east of the centre line.
+        public static Vector3 Spot
+        {
+            get
+            {
+                if (Layout.TraysOn)
+                {
+                    var src = LayoutModels.Source(LayoutModels.Trays);
+                    var p = src ? LayoutModels.Find(src, "Lever_pivot") : null;
+                    if (p) return p.position; // on the Pulpit deck (y 3.9 in v03)
+                }
+                return new Vector3(1.5f, 0f, -(EngineCore.Half - 0.5f));
+            }
+        }
 
         public static LeverBox Make(Transform holder, int side)
         {
@@ -204,8 +221,10 @@ namespace GrandEngine
     // with that side's arm cut open.
     public static class RelicView
     {
-        // Blender (x, y, z) -> Unity (x, z, y), south arm.
-        public static readonly Vector3 CamPos = new Vector3(-9.861f, 2.189f, -15.123f);
+        // Blender (x, y, z) -> Unity (x, z, y), south arm, at the Blender arm's own size. C3: scaled with the arm (RelicBuild.ArmScale),
+        // so the framing holds at any engine size instead of sitting at the R = 15 edge.
+        static readonly Vector3 CamPosBlend = new Vector3(-9.861f, 2.189f, -15.123f);
+        public static Vector3 CamPos => CamPosBlend * RelicBuild.ArmScale;
         public static readonly Vector3 CamFwd = new Vector3(0.882f, 0.275f, 0.383f);
         public const float CamHFov = 104.25f;          // 14 mm lens on a 36 mm sensor, horizontal
         public static int ActiveSide = -1;

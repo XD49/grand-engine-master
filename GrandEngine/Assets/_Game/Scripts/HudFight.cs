@@ -34,25 +34,8 @@ namespace GrandEngine
         {
             var cam = Camera.main; var en = Engineer.I;
             // banner: raid warning or breach status
-            string banner = null; Color bc = FRed; int side = -1;
-            if (Fight.Breaching)
-            {
-                side = Fight.BreachSide; bc = FGold;
-                banner = Fight.BreachT < 0 ? $"BREACH in {-Fight.BreachT:0}s   the {Fight.SideName(side)} side"
-                    : $"BREACH   wave {Fight.BreachWave}/3   {Gleaner.CountBreach()} left   stay up!";
-            }
-            else
-            {
-                // raid addendum A: no raid banner and no arrow to the side; the world tells you (and the break-in arrow)
-            }
-            if (banner != null)
-            {
-                var bst = new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter };
-                bst.normal.textColor = Color.Lerp(bc, Color.white, 0.25f + 0.25f * Mathf.Sin(Time.unscaledTime * 5f));
-                var br = new Rect(W * 0.5f - 330 * s, 16 * s, 660 * s, 36 * s);
-                Fill(br, new Color(0, 0, 0, 0.5f));
-                GUI.Label(br, banner, bst);
-            }
+            // #41: no top banner; the objective line (top left) says "Get to / Hold the <side> seal" with its bar
+            int side = Fight.Breaching ? Fight.BreachSide : -1;
             // edge arrow toward that side
             var hole = Fight.Breaching ? null : Fight.Hole; // wall v3: the arrow points at the break-in hole
             if ((side >= 0 || hole != null) && cam)
@@ -71,7 +54,7 @@ namespace GrandEngine
                 }
                 var ast = new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter };
                 ast.normal.textColor = Fight.Breaching ? FGold : FRed;
-                string tag = Fight.Breaching ? "BREACH" : "BREAK-IN";
+                string tag = Fight.Breaching ? "SEAL" : "BREAK-IN";
                 float bw = hole != null && !Fight.Breaching ? 70 * s : 52 * s;
                 if (hole != null && !off) p.y -= 40 * s; // on screen: sit above the hole
                 Fill(new Rect(p.x - bw, p.y - 16 * s, bw * 2, 32 * s), new Color(0, 0, 0, 0.5f));
@@ -95,15 +78,15 @@ namespace GrandEngine
                             var d = (q - c).normalized;
                             float k = Mathf.Min((W * 0.5f - 30 * s) / Mathf.Max(0.001f, Mathf.Abs(d.x)), (H * 0.5f - 30 * s) / Mathf.Max(0.001f, Mathf.Abs(d.y)));
                             q = c + d * k;
-                            Fill(new Rect(q.x - 9 * s, q.y - 9 * s, 18 * s, 18 * s), new Color(0, 0, 0, 0.55f));
-                            Fill(new Rect(q.x - 5 * s, q.y - 5 * s, 10 * s, 10 * s), g.Pouncing ? new Color(1f, 0.75f, 0.4f) : FRed);
+                            Star(q, 30 * s, new Color(0, 0, 0, 0.5f));
+                            Star(q, 22 * s, g.Pouncing ? CHeat : CDanger); // Art fix 2: a spiked star, not a diamond
                             continue;
                         }
                     }
                     if (v.z < 0) continue;
-                    gst.normal.textColor = g.fleeing ? FGold : FRed;
-                    string t = g.loot.Count > 0 ? $"! {g.loot.Count}" : "!";
-                    GUI.Label(new Rect(v.x - 40 * s, H - v.y - 12 * s, 80 * s, 24 * s), t, gst);
+                    gst.normal.textColor = g.fleeing ? CBrass : CDanger;
+                    Star(new Vector2(v.x, H - v.y), 18 * s, g.fleeing ? CBrass : CDanger);
+                    if (g.loot.Count > 0) GUI.Label(new Rect(v.x + 8 * s, H - v.y - 22 * s, 60 * s, 20 * s), g.loot.Count.ToString(), gst);
                     if (g.hp < g.MaxHp) Bar(new Rect(v.x - 18 * s, H - v.y + 10 * s, 36 * s, 4 * s), g.hp / g.MaxHp, FRed);
                 }
             }
@@ -137,16 +120,38 @@ namespace GrandEngine
                 Fill(new Rect(track.x + track.width * (StrikeCall.WinCenter - StrikeCall.PerfectHalf), track.y, track.width * 2f * StrikeCall.PerfectHalf, track.height), FGold);
                 Fill(new Rect(track.x + track.width * StrikeCall.Rev - 2 * s, track.y - 4 * s, 4 * s, track.height + 8 * s), Color.white);
             }
-            // health
+            // HUD v1 fight bottom: Power Stroke charges bottom right (short rounded bars; no ammo counter in M1)
+            if (Fight.On && StrikeCall.Unlocked && !EngineCore.I.Running)
+            {
+                var pr = Plate(new Rect(W - 304 * s, 990 * s, 280 * s, 58 * s));
+                GUI.Label(new Rect(pr.x + 12 * s, pr.y + 2 * s, pr.width, 20 * s), "POWER STROKE", Txt(15, CSteelHi));
+                int cap = StrikeCall.Cap; float gap = 8 * s, bw = (pr.width - 24 * s - gap * (cap - 1)) / cap;
+                for (int i = 0; i < cap; i++)
+                {
+                    var r = new Rect(pr.x + 12 * s + i * (bw + gap), pr.y + 30 * s, bw, 14 * s);
+                    Rounded(r, CSteelLo);
+                    if (i < StrikeCall.Stored.Count) Rounded(r, CBrass);
+                    else if (i == StrikeCall.Stored.Count && StrikeCall.Charge > 0) Rounded(new Rect(r.x, r.y, Mathf.Max(r.height, r.width * StrikeCall.Charge), r.height), A(CBrass, 0.55f));
+                }
+            }
+            // health: bottom left (24..324, 960..1048)
             if (en && (Fight.On || en.hp < Fight.DiverHp || en.Dead))
             {
-                var hr = new Rect(W * 0.5f - 160 * s, H - 150 * s, 320 * s, 40 * s);
-                Fill(hr, new Color(0, 0, 0, 0.45f));
-                var hst = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
-                string ht = en.Dead ? "DOWN   the pod is on its way" : $"HEALTH {en.hp:0}   carry {en.carry.Count}";
-                GUI.Label(new Rect(hr.x, hr.y + 2 * s, hr.width, 20 * s), ht, hst);
+                var hr = Plate(new Rect(24 * s, 960 * s, 300 * s, 88 * s));
+                string ht = en.Dead ? "DOWN   the pod is on its way" : "HEALTH";
+                GUI.Label(new Rect(hr.x + 12 * s, hr.y + 6 * s, hr.width - 24 * s, 22 * s), ht, Txt(15, en.Dead ? CDanger : CSteelHi));
+                if (!en.Dead) GUI.Label(new Rect(hr.x + 12 * s, hr.y + 4 * s, hr.width - 24 * s, 26 * s), $"{en.hp:0}", Txt(22, CBone, true, TextAnchor.MiddleRight));
                 float f = en.hp / Fight.DiverHp;
-                Bar(new Rect(hr.x + 10 * s, hr.y + 25 * s, hr.width - 20 * s, 8 * s), f, f > 0.5f ? new Color(0.45f, 0.9f, 0.5f) : f > 0.25f ? new Color(1f, 0.75f, 0.3f) : FRed);
+                int seg = 10; float sg = 4 * s, sw = (hr.width - 24 * s - sg * (seg - 1)) / seg;
+                var hc = f > 0.5f ? CBone : f > 0.25f ? CBrass : CDanger;
+                for (int i = 0; i < seg; i++)
+                {
+                    var r = new Rect(hr.x + 12 * s + i * (sw + sg), hr.y + 40 * s, sw, 16 * s);
+                    Fill(r, CSteelLo);
+                    float k = Mathf.Clamp01(f * seg - i);
+                    if (k > 0) Fill(new Rect(r.x, r.y, r.width * k, r.height), hc);
+                }
+                GUI.Label(new Rect(hr.x + 12 * s, hr.y + 60 * s, hr.width - 24 * s, 22 * s), $"carry {en.carry.Count}", Txt(15, CSteelHi));
                 if (en.HurtAgo < 0.25f) Fill(new Rect(0, 0, W, H), new Color(1f, 0.1f, 0.05f, 0.18f * (1f - en.HurtAgo / 0.25f)));
                 if (!en.Dead && f < 0.5f) // #36: a red screen edge below half health, pulsing faster below a quarter
                 {

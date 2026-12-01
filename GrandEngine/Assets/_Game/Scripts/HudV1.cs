@@ -1,0 +1,355 @@
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // HUD v1 (ui-hud-v1 = A, four corners; UI Designer build spec 2026-12-02). Values are 1080p pixels times s.
+    // Corners: objective (top left), engine gauge + trays plate (top right), carry/power (bottom left), craft queue (bottom right).
+    // Bottom centre: the prompt band (918-958) and the hotbar on the bottom edge (slot tops at H - 76 s). F12 = the debug block.
+    public partial class Hud
+    {
+        // Style Guide palette
+        static readonly Color CBrass = Hex(0xD8A24A), CBone = Hex(0xE6DDC8), CHaze = Hex(0x3A3F46), CSteelLo = Hex(0x4C4F57),
+            CSteelHi = Hex(0x8E9199), CHeat = Hex(0xFFD98A), CCold = Hex(0x9CC8F0), CDanger = Hex(0xE8553C), CEmber = Hex(0xFF7A26),
+            CTopBlue = Hex(0x6FA8DC), CDebug = Hex(0x9FE8A0);
+        static Color Hex(int h, float a = 1f) => new Color(((h >> 16) & 255) / 255f, ((h >> 8) & 255) / 255f, (h & 255) / 255f, a);
+        static Color A(Color c, float a) { c.a = a; return c; }
+
+        public static readonly bool V1 = true;
+        public static bool DebugOn; // (not "Debug": that would hide UnityEngine.Debug in the Hud partials) F12: the old numbers (integrity, omen, field, value, milestones, floor, Noise, XP)
+        float pickT = -9f; int pickKind = -1; // the hotbar item name, 1.5 s after a pick
+        float statusT; string statusText = "";
+        float hotbarK = 1f; // the hotbar slides down and fades in fight and burn
+        string oneHint = ""; float oneHintT;
+        static bool warnedSeal; static int fightsSeen; bool wasFight;
+        static Texture2D starTex;
+        static Font mono; static Font Mono => mono ? mono : (mono = Font.CreateDynamicFontFromOSFont(new[] { "Consolas", "Courier New" }, 14));
+
+        void V1Update(float dt)
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && kb.f12Key.wasPressedThisFrame) DebugOn = !DebugOn;
+            var b = Builder.I;
+            if (b && b.on && (int)b.sel != pickKind) { pickKind = (int)b.sel; pickT = Time.unscaledTime; }
+            if (b && !b.on) pickKind = -1;
+            if (b && b.Status != "") { statusT = 1.5f; statusText = b.Status; } else statusT -= dt;
+            var e = EngineCore.I;
+            hotbarK = Mathf.MoveTowards(hotbarK, e.Running || Fight.On ? 0f : 1f, dt / (e.Running ? 0.35f : 0.25f));
+            oneHintT -= dt;
+            if (Fight.On && !wasFight) { if (fightsSeen++ < 2) ShowHint("WASD move   SHIFT run   LEFT fire   RIGHT aim   H back to building"); }
+            wasFight = Fight.On;
+            var en = Engineer.I;
+            if (!warnedSeal && en && en.Hint.StartsWith("Hold E: Pry open")) { warnedSeal = true; ShowHint("If you go down while the seal is open, it fails."); }
+        }
+
+        // L4 hint under the objective: 1.5 s + 0.3 s per word, at least 3 s
+        public static float HintTime(string t) => string.IsNullOrEmpty(t) ? 0f : Mathf.Max(3f, 1.5f + 0.3f * t.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries).Length);
+        void ShowHint(string t) { oneHint = t; oneHintT = HintTime(t); }
+
+        // a plate: haze 88%, 2 px steel_hi border at 33%
+        Rect Plate(Rect r, float a = 1f)
+        {
+            uiRects.Add(r);
+            Fill(r, A(CHaze, 0.88f * a));
+            Border(r, 2f * Screen.height / 1080f, A(CSteelHi, 0.33f * a));
+            return r;
+        }
+        static void Border(Rect r, float t, Color c)
+        {
+            Fill(new Rect(r.x, r.y, r.width, t), c); Fill(new Rect(r.x, r.yMax - t, r.width, t), c);
+            Fill(new Rect(r.x, r.y + t, t, r.height - 2 * t), c); Fill(new Rect(r.xMax - t, r.y + t, t, r.height - 2 * t), c);
+        }
+        GUIStyle Txt(float px, Color c, bool bold = false, TextAnchor al = TextAnchor.MiddleLeft)
+        {
+            var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(px * Screen.height / 1080f), fontStyle = bold ? FontStyle.Bold : FontStyle.Normal, alignment = al, wordWrap = false, clipping = TextClipping.Overflow };
+            st.normal.textColor = c;
+            return st;
+        }
+
+        // text over the world: a 2 px dark shadow first so bone reads on bright ground
+        static void Shadowed(Rect r, string t, GUIStyle st)
+        {
+            var c = st.normal.textColor; float s = Screen.height / 1080f;
+            st.normal.textColor = new Color(0, 0, 0, 0.7f * c.a);
+            GUI.Label(new Rect(r.x + 2 * s, r.y + 2 * s, r.width, r.height), t, st);
+            st.normal.textColor = c;
+            GUI.Label(r, t, st);
+        }
+
+        // ---- 1: the objective line, research and the hint (top left)
+        void Objective(float s, float W)
+        {
+            if (EngineCore.I.Running) { BurnHint(s); return; } // the burn instrument owns the top centre: only the hint shows
+            var sh = Shift.I;
+            string line; float bar = -1f; bool breach = Fight.Breaching;
+            if (breach)
+            {
+                string side = Fight.SideName(Fight.BreachSide);
+                if (Fight.BreachT < 0) { line = $"Get to the {side} seal"; bar = -Fight.BreachT / Fight.BreachWarn; }
+                else { line = $"Hold the {side} seal"; bar = Fight.BreachFill; }
+            }
+            else if (Tutorial.Active) { string r = Tutorial.Shown13; line = r != "" ? r : Tutorial.Line; }
+            else line = sh ? $"Wake engine stage {sh.index + 2}: smelt {sh.quota:N0} bars" : "";
+            float a = Fight.On && !breach ? 0.55f : 1f;
+            float x = 40 * s, y = 36 * s;
+            if (!string.IsNullOrEmpty(line))
+            {
+                var st = Txt(30, A(CBone, a), true); st.wordWrap = true; st.clipping = TextClipping.Clip;
+                float h = st.CalcHeight(new GUIContent(line), 760 * s);
+                Fill(new Rect(x - 18 * s, y + 8 * s, 6 * s, 20 * s), A(CBrass, a)); // the brass tick
+                Shadowed(new Rect(x, y, 760 * s, h), line, st);
+                y += Mathf.Max(36 * s, h);
+                if (bar >= 0f)
+                {
+                    var tr = new Rect(x, y + 2 * s, 300 * s, 10 * s);
+                    Fill(tr, CSteelLo); Fill(new Rect(tr.x, tr.y, tr.width * Mathf.Clamp01(bar), tr.height), CBrass);
+                    y += 16 * s;
+                }
+            }
+            y = Mathf.Max(y, 82 * s);
+            if (Tech.Active != null)
+            {
+                float rx = 70 * s;
+                var st = Txt(18, A(CBone, a));
+                string nm = $"Researching {Tech.Active.name}";
+                float tw = st.CalcSize(new GUIContent(nm)).x;
+                Shadowed(new Rect(rx, y, tw, 24 * s), nm, st);
+                var br = new Rect(rx + tw + 12 * s, y + 8 * s, 120 * s, 8 * s);
+                Fill(br, CSteelLo); Fill(new Rect(br.x, br.y, br.width * Tech.ActiveProgress, br.height), CTopBlue);
+                Shadowed(new Rect(br.xMax + 10 * s, y, 80 * s, 24 * s), $"{Tech.ActiveProgress * 100:0}%", st);
+                y += 30 * s;
+            }
+            y = Mathf.Max(y, 112 * s);
+            string hint = !string.IsNullOrEmpty(Tutorial.HintNow) ? Tutorial.HintNow : oneHintT > 0 ? oneHint : "";
+            if (hint != "")
+            {
+                var st = Txt(18, A(CBone, 0.9f * Mathf.Clamp01(Tutorial.HintNow != "" ? 1f : oneHintT / 0.3f))); st.wordWrap = true; st.clipping = TextClipping.Clip;
+                float h = Mathf.Min(st.CalcHeight(new GUIContent(hint), 640 * s), 50 * s);
+                Shadowed(new Rect(70 * s, y, 640 * s, h), hint, st);
+                y += h + 6 * s;
+            }
+            debugY = Mathf.Max(150 * s, y + 8 * s);
+        }
+        float debugY;
+        void BurnHint(float s)
+        {
+            string hint = oneHintT > 0 ? oneHint : "";
+            if (hint == "") return;
+            var st = Txt(18, A(CBone, 0.9f * Mathf.Clamp01(oneHintT / 0.3f))); st.wordWrap = true; st.clipping = TextClipping.Clip;
+            Shadowed(new Rect(40 * s, 36 * s, 460 * s, 60 * s), hint, st);
+        }
+
+        // ---- 2: the engine gauge (time until cold, Noise ring) and 3: the trays plate (top right)
+        void EngineCorner(EngineCore e, float s, float W)
+        {
+            EnsureTex(0.5f);
+            var c = new Vector2(W - 132 * s, 116 * s); float R = 90 * s;
+            uiRects.Add(new Rect(c.x - R, c.y - R, 2 * R, 2 * R));
+            // the Noise ring: 24 dashes, lit as Noise climbs; glows at full
+            float noise = Mathf.Clamp01(Fight.Attention / 100f);
+            int lit = Mathf.RoundToInt(noise * 24);
+            for (int i = 0; i < 24; i++)
+            {
+                float ang = (i / 24f) * Mathf.PI * 2f - Mathf.PI * 0.5f;
+                var p = c + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (R + 6 * s);
+                var col = i < lit ? (noise >= 1f ? A(CDanger, 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 8f)) : A(CBrass, 0.9f)) : A(CSteelHi, 0.25f);
+                float d = 5 * s;
+                GUI.color = col; GUI.DrawTexture(new Rect(p.x - d / 2, p.y - d / 2, d, d), roundTex); GUI.color = Color.white;
+            }
+            GUI.color = A(CSteelHi, 0.5f); GUI.DrawTexture(new Rect(c.x - R, c.y - R, 2 * R, 2 * R), roundTex);
+            GUI.color = A(CHaze, 0.9f); GUI.DrawTexture(new Rect(c.x - R + 2 * s, c.y - R + 2 * s, 2 * R - 4 * s, 2 * R - 4 * s), roundTex); GUI.color = Color.white;
+            float t = e.Smelting ? e.QueueLeft + Tune.CoolGrace : e.Warm ? e.CoolIn : 0f;
+            string big = e.Running ? "LIT" : t > 0 ? $"{(int)t / 60}:{(int)t % 60:00}" : "COLD";
+            string sub = e.Running ? "burning" : t > 0 ? "until cold" : $"coal {e.Count}";
+            GUI.Label(new Rect(c.x - R, c.y - 30 * s, 2 * R, 46 * s), big, Txt(40, t > 0 || e.Running ? CHeat : CCold, true, TextAnchor.MiddleCenter));
+            GUI.Label(new Rect(c.x - R, c.y + 16 * s, 2 * R, 22 * s), sub, Txt(16, CBone, false, TextAnchor.MiddleCenter));
+
+            // the trays plate: fuel, ore, bars, stage goal. In fight mode the rows fold into the gauge.
+            if (Fight.On) return;
+            var sh = Shift.I;
+            var pr = Plate(new Rect(W - 580 * s, 38 * s, 338 * s, 4 * 30 * s + 16 * s));
+            if (e.TrayFull) Border(pr, 2 * s, CBrass);
+            float y = pr.y + 8 * s;
+            Row(pr, ref y, "FUEL", e.Fill, $"{e.Count}/{GameState.Capacity}", e.Fill < 0.25f ? CCold : CBrass, CBone, s);
+            float of = GameState.Hopper > 0 ? e.ForgeIn / (float)GameState.Hopper : 0f;
+            Row(pr, ref y, "ORE", of, $"{e.ForgeIn}/{GameState.Hopper}", CBrass, CBone, s);
+            Row(pr, ref y, "BARS", e.output.Count / (float)Mathf.Max(1, Tune.TrayCap), e.TrayFull ? "FULL" : $"{e.output.Count}/{Tune.TrayCap}", CBrass, e.TrayFull ? CHeat : CBone, s);
+            if (sh)
+            {
+                if (sh.shipped < shownShipped || sh.index != shownStage) { shownShipped = sh.shipped; shownStage = sh.index; }
+                shownShipped = Mathf.MoveTowards(shownShipped, sh.shipped, Mathf.Max(20f, (sh.shipped - shownShipped) * 4f) * Time.unscaledDeltaTime);
+                Row(pr, ref y, $"STAGE {sh.index + 1}", sh.quota <= 0 ? 1 : shownShipped / sh.quota, $"{shownShipped:N0}", sh.Progress >= 1 ? CHeat : CBrass, CBone, s);
+                DrawFloats(new Vector2(pr.x - 60 * s, y - 20 * s), s);
+            }
+        }
+        void Row(Rect pr, ref float y, string name, float f, string val, Color barC, Color valC, float s)
+        {
+            GUI.Label(new Rect(pr.x + 12 * s, y, 80 * s, 26 * s), name, Txt(18, CBone));
+            var br = new Rect(pr.x + 96 * s, y + 7 * s, 150 * s, 12 * s);
+            Fill(br, CSteelLo); Fill(new Rect(br.x, br.y, br.width * Mathf.Clamp01(f), br.height), barC);
+            GUI.Label(new Rect(br.xMax + 8 * s, y, pr.xMax - br.xMax - 16 * s, 26 * s), val, Txt(20, valC, true, TextAnchor.MiddleRight));
+            y += 30 * s;
+        }
+
+        // ---- 5: carry + power (bottom left)
+        void CarryPlate(Engineer en, float s, float W, float H)
+        {
+            if (Fight.On || EngineCore.I.Running || en.hp < Fight.DiverHp || en.Dead) return; // the health plate takes the corner
+            bool pw = Power.Level < 1f || Power.Blackout > 0;
+            float bottom = W / 2 - 376 * s < 340 * s ? 990 * s : H - 8 * s; // 5:4: lift above the slot row
+            float h = pw ? 96 * s : 52 * s;
+            var r = Plate(new Rect(24 * s, bottom - h, 300 * s, h));
+            float y = r.y + 6 * s;
+            GUI.Label(new Rect(r.x + 12 * s, y, 120 * s, 40 * s), "CARRY", Txt(15, CSteelHi));
+            GUI.Label(new Rect(r.x + 100 * s, y, r.width - 112 * s, 40 * s), $"{en.carry.Count}", Txt(22, CBone, true, TextAnchor.MiddleRight));
+            if (!pw) return;
+            y += 44 * s;
+            bool bo = Power.Blackout > 0;
+            GUI.Label(new Rect(r.x + 12 * s, y, 120 * s, 22 * s), bo ? "BLACKOUT" : "POWER", Txt(15, bo ? CDanger : CSteelHi));
+            GUI.Label(new Rect(r.x + 100 * s, y, r.width - 112 * s, 22 * s), bo ? $"{Power.Blackout:0}s" : $"x{Power.Level:0.##}", Txt(22, bo ? CDanger : CBone, true, TextAnchor.MiddleRight));
+            var br = new Rect(r.x + 12 * s, y + 28 * s, r.width - 24 * s, 8 * s);
+            Fill(br, CSteelLo); Fill(new Rect(br.x, br.y, br.width * Mathf.Clamp01(bo ? 0f : Power.Level), br.height), bo || Power.Level < 0.5f ? CDanger : CBrass);
+        }
+
+        // ---- 4: the prompt band (918-958): one message, the first word a key cap when it is a key
+        void PromptBand(string text, float progress, Color progC, float s, float W)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            string cap = null, body = text;
+            int colon = text.IndexOf(':');
+            if (colon > 0 && colon <= 7)
+            {
+                string k = text.Substring(0, colon);
+                string key = k.StartsWith("Hold ") ? k.Substring(5) : k;
+                if (key.Length <= 5 && key.ToUpper() == key) { cap = k; body = text.Substring(colon + 1).TrimStart(); if (body.Length > 0) body = char.ToUpper(body[0]) + body.Substring(1); }
+            }
+            var st = Txt(26, CBone, true);
+            var cs = Txt(20, CHaze, true, TextAnchor.MiddleCenter);
+            float capW = cap != null ? cs.CalcSize(new GUIContent(cap)).x + 20 * s : 0f;
+            float maxW = Mathf.Min(900 * s, W - 2 * 340 * s);
+            float bw = Mathf.Min(st.CalcSize(new GUIContent(body)).x, maxW - capW - (cap != null ? 12 * s : 0));
+            float total = capW + (cap != null ? 12 * s : 0) + bw;
+            float x = W / 2 - total / 2, y = 918 * s;
+            if (cap != null)
+            {
+                var kr = new Rect(x, y + 6 * s, capW, 28 * s);
+                Fill(kr, A(CBone, 0.92f)); Border(kr, 2 * s, A(CSteelHi, 0.6f));
+                GUI.Label(kr, cap, cs);
+                x += capW + 12 * s;
+            }
+            // a soft shadow behind the words so they read on bright ground
+            st.clipping = TextClipping.Clip;
+            Shadowed(new Rect(x, y, bw, 40 * s), body, st);
+            if (progress > 0f) Fill(new Rect(x, 956 * s, bw * Mathf.Clamp01(progress), 3 * s), progC);
+        }
+
+        // the build label at the cursor: "8 belts   R rotate", or the error in danger red for 1.5 s
+        void BuildLabel(Builder b, float s)
+        {
+            var m = Event.current.mousePosition;
+            bool err = statusT > 0f && statusText != "";
+            string nm = GameState.BNames[(int)b.sel].Replace(" x10", "").ToLower();
+            string t = err ? statusText : $"{GameState.Stock[(int)b.sel]} {nm}   R rotate";
+            var st = Txt(18, err ? CDanger : CBone, true);
+            var sz = st.CalcSize(new GUIContent(t));
+            var r = new Rect(m.x + 20 * s, m.y + 14 * s, sz.x + 12 * s, 26 * s);
+            Fill(r, A(CHaze, 0.8f));
+            GUI.Label(new Rect(r.x + 6 * s, r.y, sz.x, r.height), t, st);
+        }
+
+        // the F12 block: mono green on black 66%, under the objective
+        void DebugBlock(EngineCore e, Engineer en, Shift sh, float s, float W)
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"stage {sh.index + 1}   integrity {GameState.Integrity:0}/{EngineTree.IntegrityCap:0}   layout {Layout.Name}");
+            sb.AppendLine($"omen: {Omens.Name}. {Omens.Text}");
+            sb.AppendLine($"power x{Power.Level:0.##}  field {Power.Radius:0}m{EngineWord()}   embers {GameState.Embers}   charges {GameState.Catalysts}");
+            sb.AppendLine($"factory {GameState.ValuePerMinute:N0}/min (best {GameState.BestPerMinute:N0})   yield x{GameState.ForgeYield:0.0#}   variety x{e.Variety:0.0}");
+            if (e.Sockets > 0) sb.AppendLine($"sockets {e.Sockets}/{Tech.SocketCap} x{e.CatalystMult:0.00}  blast {e.BlastRadius:0} m");
+            sb.AppendLine(MilestoneText());
+            sb.AppendLine(QueueText(e).Replace("\n", "   "));
+            sb.AppendLine($"noise {Fight.Attention:0}   sides open {Fight.OpenCount}/4   pry bars {Fight.Charges}" + (Fight.Breaching ? $"   breach wave {Mathf.Max(1, Fight.BreachWave)}/3, {Gleaner.CountBreach()} left" : ""));
+            if (Tune.Combos) sb.AppendLine(ArmStatus());
+            var st = new GUIStyle(GUI.skin.label) { font = Mono, fontSize = Mathf.RoundToInt(14 * s), wordWrap = false };
+            st.normal.textColor = CDebug;
+            string txt = sb.ToString().TrimEnd();
+            var sz = st.CalcSize(new GUIContent(txt));
+            var r = new Rect(24 * s, debugY, Mathf.Max(430 * s, sz.x + 20 * s), sz.y + 12 * s);
+            Fill(r, new Color(0, 0, 0, 0.66f));
+            GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, sz.x, sz.y), txt, st);
+            float y = r.yMax + 6 * s;
+            XpStrip(r.x, y, 430 * s, s);
+            FloorStrip(r.x, y + 40 * s, 430 * s, s);
+            FightStrip(r.x, y + 76 * s, 430 * s, s);
+        }
+
+        // ---- chained shifts (UI Designer, the no-pause lock): every per-shift piece ends within 0.45 s; the newest shift wins
+        int seenShifts; float gradeAt = -9f, rollAt = -9f, rollFrom = 1f, ringAt = -9f, brokenAt = -9f, lastMult = 1f;
+        int grade = -1, dotN; readonly int[] dotG = new int[4];
+        static readonly int[] FireOrder = { 0, 2, 3, 1 }; // shift k lights cylinder 1, 3, 4, 2
+        static readonly System.Collections.Generic.HashSet<string> hintsShown = new System.Collections.Generic.HashSet<string>();
+        void OnceHint(string id, string t) { if (hintsShown.Add(id)) ShowHint(t); }
+        void ShiftFxUpdate(EngineCore e)
+        {
+            if (!e.Running || e.shifts.Count < seenShifts) { seenShifts = e.shifts.Count; dotN = 0; lastMult = rollFrom = e.Multiplier; return; }
+            if (e.shifts.Count == seenShifts) { if (Time.unscaledTime - rollAt > 0.25f) lastMult = e.Multiplier; return; }
+            seenShifts = e.shifts.Count;
+            grade = e.LastShift; gradeAt = Time.unscaledTime;
+            rollFrom = lastMult; rollAt = Time.unscaledTime; lastMult = e.Multiplier;
+            if (grade == 2) ringAt = Time.unscaledTime;
+            if (grade == 0 || grade == 3) dotN = 0; // a miss breaks the rhythm: the row empties
+            else { if (dotN >= 4) dotN = 0; dotG[FireOrder[dotN]] = grade; dotN++; }
+        }
+        static Color GradeColor(int g) => g == 2 ? CBrass : g == 1 ? CBone : CSteelHi;
+        void FiringRow(Rect r, float s)
+        {
+            float d = 18 * s, gap = (r.width - 4 * d) / 3f;
+            var lab = Txt(11, A(CSteelHi, 0.8f), false, TextAnchor.UpperCenter);
+            for (int c = 0; c < 4; c++)
+            {
+                var p = new Rect(r.x + c * (d + gap), r.y, d, d);
+                bool lit = false; for (int k = 0; k < dotN; k++) if (FireOrder[k] == c) lit = true;
+                GUI.color = A(CSteelLo, 1f); GUI.DrawTexture(p, roundTex);
+                if (lit) { GUI.color = GradeColor(dotG[c]); GUI.DrawTexture(new Rect(p.x + 2 * s, p.y + 2 * s, d - 4 * s, d - 4 * s), roundTex); }
+                GUI.color = Color.white;
+                GUI.Label(new Rect(p.x - 4 * s, p.yMax, d + 8 * s, 12 * s), (c + 1).ToString(), lab);
+            }
+        }
+        void GradeTag(Rect r, EngineCore e, float s)
+        {
+            float t = Time.unscaledTime - gradeAt;
+            string word; Color c; float a;
+            if (t < 0.45f && grade >= 0)
+            {
+                word = grade == 0 ? "SHORT" : grade == 1 ? "CLEAN" : grade == 2 ? "PERFECT" : "OVER-REV";
+                c = GradeColor(grade);
+                a = t < 0.06f ? t / 0.06f : t < 0.31f ? 1f : 1f - (t - 0.31f) / 0.14f;
+            }
+            else if (Time.unscaledTime - brokenAt < 0.6f && brokenAt > gradeAt) { word = "RHYTHM BROKEN"; c = CSteelHi; a = 1f - Mathf.Clamp01((Time.unscaledTime - brokenAt - 0.45f) / 0.15f); }
+            else if (Time.unscaledTime - brokenAt < 0.45f + 0.6f && brokenAt <= gradeAt && brokenAt > 0 && t >= 0.45f && t < 1.05f) { word = "RHYTHM BROKEN"; c = CSteelHi; a = 1f - Mathf.Clamp01((t - 0.9f) / 0.15f); }
+            else if (e.shifts.Count == 0) { word = "Hold Q to rev, press E in the window"; c = A(CSteelHi, 0.9f); a = 1f; GUI.Label(r, word, Txt(18, c)); return; }
+            else return;
+            Shadowed(r, word, Txt(38, A(c, Mathf.Clamp01(a)), true));
+        }
+
+        // a spiked 4-point star (Art fix 2): the astroid |x|^0.5 + |y|^0.5 < 1
+        static void Star(Vector2 p, float size, Color c)
+        {
+            if (!starTex) starTex = MakeTex(64, 64, (x, y) =>
+            {
+                float u = Mathf.Abs(x - 31.5f) / 32f, v = Mathf.Abs(y - 31.5f) / 32f;
+                float d = Mathf.Sqrt(u) + Mathf.Sqrt(v);
+                return new Color(1, 1, 1, Mathf.Clamp01((1f - d) * 14f));
+            });
+            GUI.color = c; GUI.DrawTexture(new Rect(p.x - size / 2, p.y - size / 2, size, size), starTex); GUI.color = Color.white;
+        }
+        static void Rounded(Rect r, Color c)
+        {
+            // short rounded bar: a fill with round caps
+            float h = r.height;
+            GUI.color = c;
+            GUI.DrawTexture(new Rect(r.x, r.y, h, h), roundTex); GUI.DrawTexture(new Rect(r.xMax - h, r.y, h, h), roundTex);
+            GUI.color = Color.white;
+            Fill(new Rect(r.x + h / 2, r.y, r.width - h, h), c);
+        }
+    }
+}

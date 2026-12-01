@@ -283,7 +283,7 @@ namespace GrandEngine
                 foreach (var g in Gleaner.All) if (g && g.brute && (g.transform.position - en.transform.position).sqrMagnitude < 900f) { Hint("knocker"); break; }
             // hints on screen: one at a time
             if (hintLeft > 0f) { hintLeft -= dt; if (hintLeft <= 0f) HintNow = ""; }
-            if (hintLeft <= 0f && queue.Count > 0) { var h = queue.Dequeue(); HintNow = h.text; hintLeft = Kn("hint_show_s", 6f); Telemetry.Log("hint", "id", h.id); }
+            if (hintLeft <= 0f && queue.Count > 0) { var h = queue.Dequeue(); HintNow = h.text; hintLeft = Hud.HintTime(h.text); /* HUD v1: 1.5 s + 0.3 s a word, at least 3 s */ Telemetry.Log("hint", "id", h.id); }
             // the pile glints when nobody has touched it for 20 s
             if (step == 1 && Pile && Time.time - lastPickup > 20f) Hint("pile");
             Text();
@@ -310,9 +310,10 @@ namespace GrandEngine
         }
         void OnDestroy() { if (glint) Destroy(glint.gameObject); }
 
+        // HUD v1: the objective line and the hint are drawn by Hud (top left); this old draw is off
         void OnGUI()
         {
-            if (!Tutorial.Active) return;
+            if (!Tutorial.Active || Hud.V1) return;
             float s = Screen.height / 1080f;
             string raid = Tutorial.Shown13;
             string line = raid != "" ? raid : Tutorial.Line;

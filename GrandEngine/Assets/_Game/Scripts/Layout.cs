@@ -556,6 +556,7 @@ namespace GrandEngine
         // the test bed's tag: which layout this world is, and the keys (bright for a few seconds after a switch)
         void OnGUI()
         {
+            if (!Hud.DebugOn) return; // HUD v1: the layout tag is in the F12 block
             bool fresh = Time.time - born < 6f;
             var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / (fresh ? 40f : 70f)) };
             st.normal.textColor = fresh ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 1f, 1f, 0.45f);

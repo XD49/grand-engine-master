@@ -156,20 +156,21 @@ namespace GrandEngine
             }
         }
 
+        // HUD v1 slot plate: steel_lo 90%, 2 px steel_hi border at 40%; selected = 3 px brass; empty stock = the icon at 40%
         void Slot(Rect r, Color c, string label, string count, bool dim, bool sel = false)
         {
-            Fill(r, new Color(0.12f, 0.12f, 0.14f, 0.95f));
-            var inner = new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6);
-            var cc = dim ? Color.Lerp(c, new Color(0.2f, 0.2f, 0.22f), 0.75f) : c;
-            Fill(inner, cc * 0.75f + new Color(0, 0, 0, 0.25f));
-            if (sel) { Fill(new Rect(r.x, r.y, r.width, 3), new Color(1f, 0.6f, 0.2f)); Fill(new Rect(r.x, r.yMax - 3, r.width, 3), new Color(1f, 0.6f, 0.2f)); }
             float s = Screen.height / 1080f;
+            Fill(r, A(CSteelLo, 0.9f));
+            Border(r, 2 * s, A(CSteelHi, 0.4f));
+            var inner = new Rect(r.x + 6 * s, r.y + 6 * s, r.width - 12 * s, r.height - 12 * s);
+            Fill(inner, A(c * 0.8f, dim ? 0.4f : 0.9f));
+            if (sel) Border(r, 3 * s, CBrass);
             var ls = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = Mathf.RoundToInt(14 * s), wordWrap = false };
             ls.normal.textColor = dim ? new Color(0.6f, 0.6f, 0.6f) : Color.white;
             GUI.Label(new Rect(inner.x, inner.y + 2, inner.width, inner.height * 0.62f), label, ls);
             if (count.Length > 0)
             {
-                var cs = new GUIStyle(ls) { alignment = TextAnchor.LowerRight, fontSize = Mathf.RoundToInt(15 * s) };
+                var cs = new GUIStyle(ls) { alignment = TextAnchor.LowerRight, fontSize = Mathf.RoundToInt(18 * s) }; cs.normal.textColor = CBone;
                 GUI.Label(new Rect(inner.x, inner.y, inner.width - 3, inner.height - 1), count, cs);
             }
         }
@@ -258,48 +259,64 @@ namespace GrandEngine
             GUI.Label(new Rect(rx, right.yMax - 92 * s, rw, 86 * s), "Click to craft from what you carry; missing gears and bars are made for you. Crude belts, inserters, drills and chests take raw ore.\nThe engine smelts bars much faster. Locked: tech tree (T).", small);
         }
 
+        // HUD v1: bottom right, right edge at 1896, bottom at 1072, up to 4 icons of 44 px, only while crafting
         void CraftQueue(float s, float W, float H)
         {
-            if (Craft.Queue.Count == 0) return;
-            float slot = 46 * s;
-            var p = Panel(new Rect(12 * s, H - 300 * s, Mathf.Min(8, Craft.Queue.Count) * (slot + 4 * s) + 16 * s, slot + 40 * s));
-            GUI.Label(new Rect(p.x + 8 * s, p.y + 2 * s, 300 * s, 24 * s), $"Crafting ({Craft.Queue.Count})", small);
-            for (int i = 0; i < Craft.Queue.Count && i < 8; i++)
+            if (Craft.Queue.Count == 0 || EngineCore.I.Running || Fight.On) return;
+            float slot = 44 * s, gap = 6 * s; int n = Mathf.Min(4, Craft.Queue.Count);
+            float pw = n * slot + (n - 1) * gap + 16 * s, ph = slot + 34 * s;
+            var p = Plate(new Rect(W - 24 * s - pw, H - 8 * s - ph, pw, ph));
+            GUI.Label(new Rect(p.x + 8 * s, p.y + 2 * s, pw, 22 * s), Craft.Queue.Count > 4 ? $"CRAFTING  +{Craft.Queue.Count - 4}" : "CRAFTING", Txt(13, CSteelHi));
+            for (int i = 0; i < n; i++)
             {
                 var q = Craft.Queue[i].r; bool inner = Craft.Queue[i].inner;
-                var r = new Rect(p.x + 8 * s + i * (slot + 4 * s), p.y + 28 * s, slot, slot);
+                var r = new Rect(p.x + 8 * s + i * (slot + gap), p.y + 26 * s, slot, slot);
                 Slot(r, q.building ? KindColor(q.kind) : Ore.Color(q.item), q.building ? Abbrev(q.kind) : Short(q.item), q.amount > 1 ? q.amount.ToString() : "", false);
-                if (i == 0) Bar(new Rect(r.x, r.yMax - 6 * s, r.width * Craft.Progress, 6 * s), 1, new Color(0.4f, 1f, 0.5f));
+                if (i == 0) Fill(new Rect(r.x, r.yMax - 4 * s, r.width * Craft.Progress, 4 * s), CBrass);
                 Hover(r, $"{q.name}" + (inner ? " (for the next step)" : "") + ": click to cancel this chain (you get the parts back)");
                 if (Clicked(r) >= 0) { Craft.Cancel(i); break; }
             }
         }
 
+        // HUD v1: ten 68 px slots, 8 px gaps, on the bottom edge (slot tops at H - 76 s), no panel; each slot is its own plate
         void Quickbar(float s, float W, float H)
         {
-            float slot = 72 * s, gap = 6 * s, bw = 10 * (slot + gap) + 12 * s;
-            var bot = Panel(new Rect(W / 2 - bw / 2, H - 250 * s, bw, slot + 30 * s));
+            float slot = 68 * s, gap = 8 * s, bw = 10 * slot + 9 * gap;
+            float drop = (1f - hotbarK) * 76 * s; // slides down and fades into fight / burn
+            float x0 = W / 2 - bw / 2, top = H - 76 * s + drop;
             var b = Builder.I;
+            var oc = GUI.color; GUI.color = new Color(1, 1, 1, hotbarK);
+            var nl = Txt(13, CSteelHi, false, TextAnchor.UpperLeft);
             for (int i = 0; i < 10; i++)
             {
-                var r = new Rect(bot.x + 6 * s + i * (slot + gap), bot.y + 4 * s, slot, slot);
                 int ki = Quick.Slot[i];
-                var nl = new GUIStyle(small) { fontSize = Mathf.RoundToInt(13 * s), alignment = TextAnchor.UpperLeft };
-                if (ki < 0) { Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); GUI.Label(new Rect(r.x + 3, r.y, 30, 20), ((i + 1) % 10).ToString(), nl); continue; }
+                bool selK = ki >= 0 && b.on && (int)b.sel == ki;
+                var r = new Rect(x0 + i * (slot + gap), top - (selK ? 6 * s : 0), slot, slot);
+                if (hotbarK > 0.9f) uiRects.Add(r);
+                var keyR = new Rect(r.x + 5 * s, r.y + 2 * s, 30 * s, 18 * s);
+                bool on = ki >= 0 && (Tech.Unlocked[ki] || GameState.Stock[ki] > 0);
+                if (ki < 0 || !on && Tutorial.Active) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, ((i + 1) % 10).ToString(), nl); continue; } // tutorial: unlocked items only
                 var k = (BKind)ki;
-                bool on = Tech.Unlocked[ki] || GameState.Stock[ki] > 0;
-                if (Tutorial.Active && !on) { Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); GUI.Label(new Rect(r.x + 3, r.y, 30, 20), ((i + 1) % 10).ToString(), nl); continue; } // tutorial: unlocked items only
                 float glow = Time.time - Tutorial.Glow[ki];
-                if (glow < Knobs.Get("unlock_glow_s", 2f)) Fill(new Rect(r.x - 4 * s, r.y - 4 * s, r.width + 8 * s, r.height + 8 * s), new Color(1f, 0.8f, 0.3f, 0.9f * (1f - glow / Knobs.Get("unlock_glow_s", 2f)) * (0.6f + 0.4f * Mathf.Sin(Time.time * 12f))));
-                Slot(r, KindColor(k), on ? Abbrev(k) : "?", on ? GameState.Stock[ki].ToString() : "", !on || GameState.Stock[ki] == 0, b.on && b.sel == k);
-                GUI.Label(new Rect(r.x + 3, r.y, 30, 20), ((i + 1) % 10).ToString(), nl);
+                if (glow < Knobs.Get("unlock_glow_s", 2f)) Fill(new Rect(r.x - 4 * s, r.y - 4 * s, r.width + 8 * s, r.height + 8 * s), A(CHeat, 0.9f * (1f - glow / Knobs.Get("unlock_glow_s", 2f)) * (0.6f + 0.4f * Mathf.Sin(Time.time * 12f))));
+                if (!on) Fill(r, A(CHaze, 0.8f));
+                else Slot(r, KindColor(k), Abbrev(k), GameState.Stock[ki].ToString(), GameState.Stock[ki] == 0, selK);
+                GUI.Label(keyR, ((i + 1) % 10).ToString(), nl);
                 Hover(r, on ? $"{GameState.BNames[ki].Replace(" x10", "")}: {GameState.Stock[ki]} in stock" + (GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nRight-click clears the slot."
                             : $"Locked: research \"{Tech.UnlockedBy(k)}\" (T)", ki);
                 int c = Clicked(r);
                 if (c == 0 && on) { b.sel = k; b.on = true; }
                 else if (c == 1) Quick.Slot[i] = -1;
             }
-            GUI.Label(new Rect(bot.x, bot.yMax - 24 * s, bw, 22 * s), "Quickbar: 1-0 picks.  TAB inventory + crafting.  T tech tree.  F9 note a feeling.", new GUIStyle(center) { fontSize = Mathf.RoundToInt(14 * s) });
+            GUI.color = oc;
+            // the item name for 1.5 s after a pick, then a 0.3 s fade (970-992)
+            float age = Time.unscaledTime - pickT;
+            if (pickKind >= 0 && age < 1.8f)
+            {
+                float a = Mathf.Clamp01((1.8f - age) / 0.3f) * hotbarK;
+                Shadowed(new Rect(0, 970 * s + drop, W, 22 * s), GameState.BNames[pickKind].Replace(" x10", ""), Txt(18, A(CBone, a), true, TextAnchor.MiddleCenter));
+            }
+            // the help line moved to the Esc / help page (HUD v1)
         }
 
         // v7.4.1: short part names so a node's cost fits

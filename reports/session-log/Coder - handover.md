@@ -1,8 +1,17 @@
-# Coder handover (updated 2026-12-02 ~03:40)
+# Coder handover (updated 2026-12-02 ~04:45)
 
 Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push or switch branches; the Lead commits.
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
+
+## DONE 2026-12-02 ~04:45: HUD v1 + #41 + chained-shift feedback + C3 R=15 fixes (uncommitted)
+- New `Scripts/HudV1.cs` (palette, plates, objective + research + L4 hint top left, engine gauge with the Noise ring + trays plate top right, carry/power bottom left, prompt band 918-958 with key caps and a progress underline, build label at the cursor, F12 debug block, spiked star markers, chained-shift helpers). Flag is `Hud.DebugOn` (not `Debug`: it would hide UnityEngine.Debug).
+- Hud.cs OnGUI: old top-left/top-right panels, controls line and H-282 labels gone. HudWindows: hotbar 10 x 68 on the edge (H-76), no panel, item name 1.5 s; help line removed; craft queue bottom right (4 x 44). Slot() restyled (also used by the inventory).
+- #41: breach banner gone (objective "Get to / Hold the <side> seal" + bar = Fight.BreachFill); "SEAL CRACKS" flash, other waves Kick 0.15; prompt "Hold E: Pry open the <side> seal" + one-time going-down hint; fight strip only in F12. Layout test tag only in F12. Tutorial hints: 1.5 s + 0.3 s/word (min 3); TutorialHud's old draw is off (Hud draws it).
+- Chained shifts: no per-shift flash; grade tag 0.45 s in a fixed slot; firing-order dots 1-3-4-2 replace the shift log; ratio roll 0.25 s + 1.12 pop; gold ring 0.3 s on perfect; RHYTHM BROKEN 0.6 s; tier word 1.0 s, its sentence a one-time hint. Shake: perfect 0.08 (cap 0.15/s), clean 0, short + over-rev = 0.35+0.04*Pushes + red burst.
+- C3: LeverBox.Spot = the trays' Lever_pivot (0, 3.9, -24.4) when trays are on, else (1.5, 0, -(Half-0.5)); RelicView.CamPos = Blender pos x RelicBuild.ArmScale. The relic is not built in the layout-bed world, so these only act when it is. F-on-Pulpit still waits for the lever station.
+- Checked: compile clean, 28 tests pass, screenshots (build, F12, fight, prompt band, burn), bot 4 min 0 teleports.
+- Not done: world decals (FULL stamp, frost ring) wait on Art; mode slide for the tray rows (they just hide in fight); 4:3 / 5:4 only by formula, not eyeballed.
 
 ## DONE 2026-12-02 ~04:00: Systems shift rules + Gasket reading 1 (uncommitted)
 - Release mid-spool: graded at release, held (queuedShift, telemetry shift_held), lands in SettleSpool's end; a ship drops it. spool_rev_mult knob (1); the mid-spool rev uses the next gear. The 0.2 kick per shift is gone (UI rule 9).

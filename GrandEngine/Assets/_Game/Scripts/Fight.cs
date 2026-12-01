@@ -74,6 +74,18 @@ namespace GrandEngine
 
         public static int OpenCount { get { int n = 0; foreach (var o in Open) if (o) n++; return n; } }
         public static bool Breaching => BreachSide >= 0;
+        // #41 the seal bar: breach raiders killed / BreachTotal (spawned so far, minus the ones still to come and the ones alive)
+        public static float BreachFill
+        {
+            get
+            {
+                if (!Breaching || BreachTotal <= 0) return 0f;
+                int spawned = 0;
+                for (int w = 0; w < BreachWave; w++) spawned += BreachTotal / 3 + (w == 2 ? BreachTotal % 3 : 0);
+                int pend = 0; foreach (var p in pending) if (p.breach && !p.brute) pend++;
+                return Mathf.Clamp01((spawned - pend - Gleaner.CountBreach()) / (float)BreachTotal);
+            }
+        }
         public static bool BreachLive => BreachSide >= 0 && BreachT >= 0;
         public static bool CanBreach => Tier1Done && Charges > 0 && !Breaching && BreachCool <= 0;
         public static int RaidSizeNow => Director.PointsNow;
@@ -516,7 +528,7 @@ namespace GrandEngine
             if (!CanBreach || Open[side]) return false;
             BreachSide = side; BreachT = -BreachWarn; BreachWave = 0;
             BreachTotal = Mathf.Max(6, Mathf.RoundToInt(1.5f * RaidSizeNow));
-            Flash($"BREACH in {BreachWarn:0}s: the {SideName(side)} side. Get in place!", Gold);
+            // #41: no flash; the objective line says "Get to the <side> seal" with a draining bar
             Sfx.Alarm(); IsoCamera.Kick(0.2f);
             Note($"BREACH started at the {SideName(side)} side ({BreachTotal} Siphons in 3 waves)");
             Telemetry.Log("breach_start", "side", SideName(side), "gleaners", BreachTotal);
@@ -533,8 +545,8 @@ namespace GrandEngine
                 int n = BreachTotal / 3 + (w == 2 ? BreachTotal % 3 : 0);
                 for (int i = 0; i < n; i++) pending.Add(new Pending { at = T + i * 0.35f, side = BreachSide, breach = true });
                 if (w == 2 && Shift.I && Shift.I.index >= 1) pending.Add(new Pending { at = T + 1.5f, side = BreachSide, brute = true, breach = true });
-                if (w == 0) { Flash("THE SEAL CRACKS   hold the line: 3 waves", Gold); IsoCamera.Kick(0.45f); Sfx.Boom(); }
-                else Flash($"BREACH WAVE {w + 1}/3", Gold);
+                if (w == 0) { Flash("SEAL CRACKS", Gold); IsoCamera.Kick(0.45f); Sfx.Boom(); } // #41: two words, no wave count
+                else IsoCamera.Kick(0.15f); // #41: no word; the kick and the seal bar's jump say it
             }
             if (BreachWave >= 3 && !pending.Exists(p => p.breach) && Gleaner.CountBreach() == 0) WinBreach();
         }
