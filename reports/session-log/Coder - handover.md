@@ -1,8 +1,18 @@
-# Coder handover (2026-12-01)
+# Coder handover (2026-12-01, updated after compaction ~23:00)
 
 Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push or switch branches; the Lead commits.
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
+Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
 
+## NOW (latest Lead order)
+1. Heat pitch + start rumble + needle: DONE, committed (655d581). Glow on hold; the glow code is REMOVED in the working tree (RelicBuild.cs HeatParts/SetHeat, EngineCore SetHeat line), uncommitted; the Lead decides.
+2. **#34 wall v3** (`reports/Systems - Wall v3.md`, Option 1): IN PROGRESS, no code written yet. Plan: `wall_hp` knob 60 (replaces const Fight.WallHp 30, Grid.cs:53); wall 4.0 m high (Fight.cs:592 Wall.Make); per-raid break-in hole (first wall wrecked while raidLive -> Sfx.Alarm, Flash "BREAK-IN at the <side> wall", marker); Gleaner.MoveTo steers to the hole within ~30 m else bites; walls on layer 10, skipped by IsoCamera.FightView sphere cast (line 55); dither-fade wall shader from Resources/Relic/Section.shader with a global camera->Driver segment; hint text HudWindows.cs:153 "Wall: slows raiders; they will break through. Go where they break in."
+3. **#25 sound A/B switch** (`reports/Sound - Test switch list.md`): F9 Recorded (A) / Engine (B), 2 s on screen, PlayerPrefs, default A; copy ArtSource/Sound/RewardSet-engine/*.wav to Resources/Sfx_engine/ (ShiftSounds.cs:33 loads Resources/Sfx/); Mix old/new toggle; telemetry; no scene reload.
+4. Then rename pass batch 1 (`reports/Mechanist - Rename list batch 1.md`), on-screen text only.
+Do NOT build: first-10 retune, 1.5x engine scale, Casting Wheel. Queued: #8 Flywheel Throne plan (waits GM #26), #28 night-swarm light fps test.
+Retune 5 batch stopped (R1b x2, R11 x2 done, R12 s1 partial; logs 20-30-40, 21-17-42, 21-44-59, 22-10-03, 22-28-14), not analysed; the Lead said fine.
+
+## Older notes below
 ## R1b, in progress (the Lead is waiting on this report)
 - **Seed 1 is done:** `GrandEngine/PlaytestLogs/bot_2026-12-01_15-00-57.txt`.
 - **Seed 2** runs in Unity Play mode, started at about 15:01 by `BotPlayer.Run(8f, 140f)`. Its log is the newest `PlaytestLogs/bot_*.txt` after `15-00-57`. Check it with:
@@ -62,9 +72,10 @@ Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 li
 - 8 was done before the Lead said "wait for item 13"; it self-fits to `EngineCore.Half`, so a size change re-fits it. The Lead may ask to revert.
 - Diagnosis of 7, 10, 12: `reports/Coder - Playtest 1 diagnosis.md` (not built; waits for the director).
 
-## Done 2026-12-01 night: Playtest 1 items 7, 9, 10, 12 glow (director yes)
+## Done 2026-12-01 night: Playtest 1 items 7, 9, 10 (director yes; 12 glow on hold)
+- **Next (Lead, rule: build only from locked rows in Studio - Locked.md, see Team - how we work rules 14-16):** #34 wall v3 (`reports/Systems - Wall v3.md`) + #25 in-game sound A/B switch (`reports/Sound - Test switch list.md`). NOT yet: first-10 retune, 1.5x engine scale, Casting Wheel.
 - 9/10 `EngineVoice.cs`: hot idle floor xIdle = 0.18 + 0.2 x clamp01(Tell), smoothed 1.5 s; sub rumble layer (catch burst 0.45 decaying over 4 s to 0.08, follows thr); rattle from Tell 0.7 (max 0.18); going cold = 0.3 s sag + `Sfx.Cough` placeholder. Loads `Resources/Sfx/eng_ignite_rumble` and `eng_cold_cough` when Sound delivers them (then the synth burst / cough placeholder step aside).
-- 12 glow: `RelicBuild.HeatParts` gives Stack_*, StackBases and Pipes two shared emissive materials; `EngineCore` drives them from the same heat colour as the old core.
+- 12 glow: ON HOLD (engine design not locked). A relic-parts version was built and removed again. Proposed instead: a global heat value any model reads (see report to the Lead).
 - 7 needle: `RevCurve.cs` = lab naturalPts/interp/torque/TQK with Draft 1 values (Punch 0.5, Top end 0.5, Rev speed 0.5, Gear slow 0.15, 8 gears in `DraftOne`). A rev starts at 0.12. Time to the green zone: ~2.1 s in gear 1, ~4.2 s in gear 8 (was ~1 s). Bot ships earlier so a rev isn't cut off by an empty chamber.
 
 ## Paused 2026-12-01 late: retune 5 batch (`reports/Systems - Build A retune 5.md`, `reports/Systems - Bot test plans R11-R13.md`)
