@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Cards sys-pressure (raids from engine shipping + tension director) and sys-nest (4 twists, Warm Crater recommended, GM crater lore) on the board; 'nest' replaces burrow/den in Systems docs",
-      "waiting": "Director: sys-pressure shape and sys-nest twist",
+      "doing": "Warm Crater picked: crater fuel, the strike arc (Power Stroke unlocks at the first nest) and a call-down roster drafted (reports/Systems - Call-downs and crater fuel.md); card sys-calldowns made",
+      "waiting": "Director: sys-pressure shape and sys-calldowns (crater fuel timing); GM: names for the call-downs and crater fuel",
       "blocked": ""
     },
     {
@@ -15,8 +15,8 @@
     },
     {
       "dept": "art",
-      "doing": "#18: universe first look with the GM: 2 ComfyUI paint-overs (Home, Wilds) at PS2 and PS1 looks, card art-first-look, plan in reports/Art - Universe first look plan.md",
-      "waiting": "director on art-first-look (PS1 or PS2, OK to download a still-image model + ControlNet), art-concept, art-colours, art-palette; GM lore check",
+      "doing": "#19: PS2 style test, one tower and two Siphons at 4 levels (A photo-real, B simple real, C painted, D modern concept shrunk); card art-ps2-calib, Art picks B",
+      "waiting": "director on art-ps2-calib, art-first-look (model download OK), art-concept, art-colours, art-palette; then v02 first look with the GM's 8 fixes",
       "blocked": ""
     },
     {

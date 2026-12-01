@@ -1,0 +1,69 @@
+image-to-image 01a23058-5275-7339-bc60-01e9587302ca
+[image-to-image] IN_PROGRESS 10%
+[image-to-image] IN_PROGRESS 30%
+[image-to-image] SUCCEEDED 100%
+      ok in 16s
+{
+  "schema_version": "meshy.cli/v1",
+  "command": "image-to-image.create",
+  "ok": true,
+  "result": {
+    "task": {
+      "task_id": "01a23058-5275-7339-bc60-01e9587302ca",
+      "resource": "image-to-image",
+      "endpoint": "/openapi/v1/image-to-image",
+      "type": "image-to-image",
+      "name": null,
+      "status": "SUCCEEDED",
+      "progress": 100,
+      "preceding_tasks": null,
+      "created_at": 1796107425439,
+      "started_at": 1796107425450,
+      "finished_at": 1796107437469,
+      "expires_at": 1796366637469,
+      "face_count": null,
+      "consumed_credits": 9,
+      "model_urls": {},
+      "image_urls": [
+        "https://assets.meshy.ai/d58d4d65-0c91-4367-bd34-862669ed01c7/uploads/image_01a23058-5275-7339-bc60-01e9587302ca_0.png?Expires=1796366637&Signature=bCoy8wcxZ8rrKStLVvKYBq2hP0jgmIK9ehqwAlmli1imKPKuSWziO~8WMi3c0ld9pg~jk83oS8G~OMrIbkPa~PaeEYH8Wn3QzO-H6F-9A8RWo84qZ0Y1SnvR6Cjq8JtQiSFwuxTZ~vrQy~Q6Q9bpcY8SVHufCfeUs-kd0gt2NdSfDySC7xMwot3jybdLuvyAxxcEC-1iayEIUODDX4nLDWsl7Vjijt-eiNSZE3RI3vIpHnBn3Js3JAXWRDENiMxrmmrT49ao5mw2mk8fKNW8x3Mk6l3BM~qWHceOuyM3e-l0qHhs8bin4RHaKfysXPfd5~ylSVC-sgTQw68sCYrslQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+      ],
+      "texture_urls": [],
+      "thumbnail_url": null,
+      "thumbnail_urls": null,
+      "alpha_thumbnail_url": null,
+      "result": null,
+      "printability": null,
+      "task_error": null
+    },
+    "submission": {
+      "state": "accepted",
+      "operation_id": "778be73a-7b90-4794-92d1-15e857f0253f",
+      "task_id": "01a23058-5275-7339-bc60-01e9587302ca",
+      "request_id": null
+    },
+    "downloads": {
+      "state": "completed",
+      "files": [
+        {
+          "key": "image.0",
+          "path": "D:\\Game Dev\\Dopamine Factory\\ArtSource\\Concept\\T19_Calib\\meshy_C_v01\\image_0.png",
+          "status": "written",
+          "bytes": 928999,
+          "sha256": "d014765e1416d3c5bea3c5bf098faabe8b1139d5ea993507a052a102c96a582e",
+          "error": null
+        }
+      ],
+      "metadata_path": "D:\\Game Dev\\Dopamine Factory\\ArtSource\\Concept\\T19_Calib\\meshy_C_v01\\meta.json",
+      "material_links": null,
+      "skipped": []
+    },
+    "saved_json": null,
+    "wait": {
+      "timed_out": false,
+      "elapsed_seconds": 15.97,
+      "polls": 4
+    }
+  },
+  "error": null,
+  "warnings": []
+}

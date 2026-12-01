@@ -853,6 +853,96 @@
           "caption": "The grey box that Wilds was painted from"
         }
       ]
+    },
+    {
+      "id": "art-ps2-calib",
+      "title": "Rule: how real is our PS2? (style test)",
+      "question": "Which level of realism should the textures and the concept art aim for?",
+      "summary": "The same scene four ways: one bore tower and two Siphons at cold dusk, rendered at true PS2 size (500 x 282, sharp pixels). Models, light and camera are the same in every version; only the textures change. Each level also has one concept frame, made from that render and shown at the same PS2 size. Art's pick is B.",
+      "details": [
+        "All textures are 128 px tiles with sharp (point-filtered) pixels: 128 px per metre on the tower and creatures, 64 px per metre on the ground. That is inside the 64-128 px/m rule.",
+        "A, photo-real: fine grit, cracks, pits and a strong bump map. It looks noisy and busy at this size; this is the 'too real' trap.",
+        "B, simple real and lightly painted: a few broad tones per material, soft variation, a gentle bump map. Stone still reads as stone and steel as steel, and the shapes and the orange dots read first.",
+        "C, painted and stylised: almost flat colour with a few strokes and no bump map. It reads cleanly but drifts toward a cartoon look and away from forged steel.",
+        "D, modern concept art shrunk to PS2 size: even when shrunk, the haze, light rays and fine detail still read as a modern painting. This is the 'too high-res' risk from the earlier paint-over.",
+        "The zoom picture shows single texels at x4. A is speckle noise, B has broad patches, C is nearly flat.",
+        "Concept frames are Meshy paint-overs of each render (9 credits each, 36 in all). They are references only. The A frame added rust to the tower, which is against the lore.",
+        "If B is picked: write it into the Style Guide as the texture rule (few tones, soft painted variation, no fine grit or cracks, gentle normals), and make future concept frames to match B."
+      ],
+      "recommended": "B",
+      "options": [
+        {
+          "id": "B",
+          "label": "B: simple real, lightly painted (Art's pick)",
+          "detail": "Few broad tones per material, soft variation, gentle bump. Concept art is made at this level and checked at PS2 size.",
+          "examples": [
+            "The B concept frame becomes the reference for v02 of the first-look pictures"
+          ],
+          "images": [
+            {
+              "file": "reports/board/img/Art - PS2 calib B in-game.png",
+              "caption": "B in-game at PS2 size, its 128 px tiles below (stone, steel, Siphon hide)"
+            },
+            {
+              "file": "reports/board/img/Art - PS2 calib B concept.png",
+              "caption": "B concept frame at PS2 size"
+            }
+          ]
+        },
+        {
+          "id": "A",
+          "label": "A: photo-real 128 px",
+          "detail": "Full grit, cracks and pits. This is the look the director warned about.",
+          "examples": [],
+          "images": [
+            {
+              "file": "reports/board/img/Art - PS2 calib A in-game.png",
+              "caption": "A in-game at PS2 size, its tiles below"
+            },
+            {
+              "file": "reports/board/img/Art - PS2 calib A concept.png",
+              "caption": "A concept frame at PS2 size"
+            }
+          ]
+        },
+        {
+          "id": "C",
+          "label": "C: painted, stylised",
+          "detail": "Flat colour, no bump map. Cleanest, but further from forged steel.",
+          "examples": [],
+          "images": [
+            {
+              "file": "reports/board/img/Art - PS2 calib C in-game.png",
+              "caption": "C in-game at PS2 size, its tiles below"
+            },
+            {
+              "file": "reports/board/img/Art - PS2 calib C concept.png",
+              "caption": "C concept frame at PS2 size"
+            }
+          ]
+        },
+        {
+          "id": "between",
+          "label": "Between two levels",
+          "detail": "Say which two (for example B with a little more grit), and Art makes one more version.",
+          "examples": []
+        }
+      ],
+      "report": "reports/Art - PS2 style calibration v0.md",
+      "images": [
+        {
+          "file": "reports/board/img/Art - PS2 calib compare.png",
+          "caption": "A photo-real | B simple real (pick, orange frame) / C painted | D modern concept art shrunk to PS2 size"
+        },
+        {
+          "file": "reports/board/img/Art - PS2 calib zoom ABC.png",
+          "caption": "Zoom x4 on the front Siphon and steps: A, B, C"
+        },
+        {
+          "file": "reports/board/img/Art - PS2 calib D concept.png",
+          "caption": "D: modern concept painting at PS2 size, still too high-res in feel"
+        }
+      ]
     }
   ],
   "needs": "a) Decisions I bring: pick one (most often), yes/no, a number or range (densities, budgets), and approve an image or a build (renders and in-game screenshots of each stage, before/after). Sometimes pick several (e.g. which finishes to keep). b) To judge a card the director must see: images first (renders, in-game screenshots at the real camera, before/after side by side, sharp pixels not smoothed), palette swatches drawn from the hex values, small comparison tables, and a link to the report section. c) Back besides the choice: an optional note, and a way to mark 'show me a sketch first' or 'talk to me first'; for image approvals, 'approve as final' vs 'approve this stage, keep going' (that drops the PH_ prefix or not). d) Also helpful: each team's status line (working, waiting, blocked on which card), a queue showing what each answer unblocks, a gallery of approved art (the look reference everyone builds against), and the PH_ placeholder list with each item's stage so the director can see what's still placeholder."

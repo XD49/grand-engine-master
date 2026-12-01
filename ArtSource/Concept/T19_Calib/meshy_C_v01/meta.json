@@ -1,0 +1,25 @@
+{
+  "resource": "image-to-image",
+  "task": {
+    "id": "01a23058-5275-7339-bc60-01e9587302ca",
+    "type": "image-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796107425439,
+    "started_at": 1796107425450,
+    "finished_at": 1796107437469,
+    "expires_at": 1796366637469,
+    "image_urls": [
+      "https://assets.meshy.ai/d58d4d65-0c91-4367-bd34-862669ed01c7/uploads/image_01a23058-5275-7339-bc60-01e9587302ca_0.png?Expires=1796366637&Signature=bCoy8wcxZ8rrKStLVvKYBq2hP0jgmIK9ehqwAlmli1imKPKuSWziO~8WMi3c0ld9pg~jk83oS8G~OMrIbkPa~PaeEYH8Wn3QzO-H6F-9A8RWo84qZ0Y1SnvR6Cjq8JtQiSFwuxTZ~vrQy~Q6Q9bpcY8SVHufCfeUs-kd0gt2NdSfDySC7xMwot3jybdLuvyAxxcEC-1iayEIUODDX4nLDWsl7Vjijt-eiNSZE3RI3vIpHnBn3Js3JAXWRDENiMxrmmrT49ao5mw2mk8fKNW8x3Mk6l3BM~qWHceOuyM3e-l0qHhs8bin4RHaKfysXPfd5~ylSVC-sgTQw68sCYrslQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "nano-banana-pro",
+    "prompt": "Repaint this low-resolution video game frame as a concept frame for the same game. Keep the exact camera, framing and every shape: the round stone tower with a flat domed steel cap like a piston crown, three dark grooved bands, a row of small glowing orange dots, a tall dark doorway in a square steel frame, round stone steps; two small four-legged rust-red creatures with a box of scrap on their backs and a tiny orange lantern on a stalk; three smaller towers in the distance; flat frost-pale ground; a low wall of grey-brown smoke on the horizon; cold blue-grey dusk, the only warm light is the orange dots and lanterns. Low-poly shapes with hard flat facets stay low-poly. Style: stylised and painted, flat colour shapes with a few visible brush strokes, simple bold light and shadow, almost no texture detail, like a hand-painted stylised game. No text, no letters, no watermark, no logos, no rust on the tower."
+  },
+  "saved_files": [
+    "D:\\Game Dev\\Dopamine Factory\\ArtSource\\Concept\\T19_Calib\\meshy_C_v01\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T06:44:01.899Z"
+}

@@ -1,0 +1,25 @@
+{
+  "resource": "image-to-image",
+  "task": {
+    "id": "01a23058-5241-7225-b0d1-efd886076542",
+    "type": "image-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796107425003,
+    "started_at": 1796107425020,
+    "finished_at": 1796107442544,
+    "expires_at": 1796366642544,
+    "image_urls": [
+      "https://assets.meshy.ai/d58d4d65-0c91-4367-bd34-862669ed01c7/uploads/image_01a23058-5241-7225-b0d1-efd886076542_0.png?Expires=1796366642&Signature=SAHVT7m04CAqEQPqp9F1WWC5TMvbgn75pAYO5OiI4WPMz51Q-ga9rWRV9M4p9tS4hFm6Ck0REm02Yk1CPtg1YFwsUxaPHCHwKs0ZhfsyQ2kv2~3VxI-E71Q8EI7OwH1n56kd9uwjotcFL9yziIw31CkohQycMJBcIFHwS1KzSBwRfgQ892pxbpkyoFtS8I9MvnnqaVImGrlUF9eutCVNbp-8CM3wcvHULldFB3ErlwOwSLNNooLIGMhBNA9ONNalAf4mqfG-n7EyR6KOtfNXmQh1UF10VrkcyW8vk8l7XJOmMZTsGGU6lcaM6iDioYLvwKCsN-mCa0OdsgldPV3EMg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "nano-banana-pro",
+    "prompt": "Repaint this low-resolution video game frame as a polished modern digital concept art painting for the same game. Keep the exact camera, framing and every shape: the round stone tower with a flat domed steel cap like a piston crown, three dark grooved bands, a row of small glowing orange dots, a tall dark doorway in a square steel frame, round stone steps; two small four-legged rust-red creatures with a box of scrap on their backs and a tiny orange lantern on a stalk; three smaller towers in the distance; flat frost-pale ground; a low wall of grey-brown smoke on the horizon; cold blue-grey dusk, the only warm light is the orange dots and lanterns. Low-poly shapes with hard flat facets stay low-poly. Style: a rich, high-detail matte painting with atmospheric haze, soft volumetric light, painterly brush work and fine surface detail, the kind of concept art made for a modern big-budget game. No text, no letters, no watermark, no logos, no rust on the tower."
+  },
+  "saved_files": [
+    "D:\\Game Dev\\Dopamine Factory\\ArtSource\\Concept\\T19_Calib\\meshy_D_v01\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T06:44:06.737Z"
+}
