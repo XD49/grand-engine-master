@@ -132,3 +132,4 @@ Rules:
 - Lead: sys-stairs-deck recommends D-in, relabelled picture on board v91, committed. Waiting on the director's pick.
 - Art: the Lead's ring-1 ±45° clamp stands (my reward note withdrawn); sent the final slot numbers (x ±4.6..8.5 to 2.2; COL cut to 3.0; the deck part waits).
 - Art logged the v10 plan (bay fill, slot, COL cut, D-in extras); holding until LD v06 + deck pick per the Lead. No rush needed.
+- Deck D-in LOCKED: doc marked LOCKED, LD v06 numbers sent, final Coder notes sent through the Lead. Radial heat mechanic written (Systems - Radial heat (frost) mechanic.md + heat_radial.png): heat = power field, a circle from the centre per open quarter, 46 + 10/stage, a 2nd face rolls a front at 2 m/s. Sent to the Lead + Art.
