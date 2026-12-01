@@ -181,8 +181,8 @@ Everything in the game today is a placeholder. Stage = where it stands on the sc
 |---|---|---|---|
 | PH_Engineer | Player | Unity capsule, sphere, cubes (`Engineer.cs`) | pre-0 (code primitives) |
 | PH_DropPod | Player drop pod and pod base | capsule, cylinder, boxes (`Fight.cs`, `Engineer.cs`) | pre-0 |
-| PH_Gleaner | Enemy, normal | capsule body, cube legs, sphere lantern (`Gleaner.cs`) | pre-0 |
-| PH_GleanerBrute | Enemy, brute | cubes (`Gleaner.cs`) | pre-0 |
+| PH_Siphon (was PH_Gleaner) | Enemy, swarmer | in game: code primitives (`Gleaner.cs`); stage 0 model ready in `ArtSource/Creatures/Siphon/` | pre-0 in game, s0 ready |
+| PH_Knocker (was PH_GleanerBrute) | Enemy, tank | in game: cubes (`Gleaner.cs`); stage 0 model ready in `ArtSource/Creatures/Knocker/` | pre-0 in game, s0 ready |
 | PH_Drill | Mining drill | boxes, cylinder head (`Deposit.cs`) | pre-0 |
 | PH_Smelter, PH_Forge | Machines | boxes (`Deposit.cs`) | pre-0 |
 | PH_Assembler, PH_Lab | Machines | boxes (`Assembler.cs`, `Lab.cs`) | pre-0 |

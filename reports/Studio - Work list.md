@@ -19,7 +19,7 @@ Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a d
 | 9 | Placeholder sounds into the build | Coder | Sound | waiting | #4 | In build B |
 | 10 | Bot test plans for raids and pacing | Systems | Coder | next | #1 | In `reports/Systems - decision log.md` |
 | 11 | Playtest card after every build | Lead | Coder (build notes) | waiting | #3 | A board card |
-| 12 | Stage-0 enemy grey boxes: Siphon and Knocker (pivots, sack, lantern; sizes match today's colliders) | Art | Coder (collider sizes), Systems (roles) | now | | `ArtSource/Enemies/PH_*` + FBX + renders; not in the game until asked |
+| 12 | Stage-0 enemy grey boxes: Siphon and Knocker (pivots, sack, lantern; sizes match today's colliders) | Art | Coder (collider sizes), Systems (roles) | **done** (`ArtSource/Creatures/`) | | `ArtSource/Enemies/PH_*` + FBX + renders; not in the game until asked |
 
 ## Foundation rules (can come to the board anytime)
 
