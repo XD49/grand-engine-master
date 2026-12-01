@@ -1,5 +1,6 @@
 # Mechanist: the hunter's name, lore and look (task #36)
 Grand Mechanist, 2026-12-01. Role from `Systems - First raid fight.md` (locked: build it). The rule (gm-loop-names): a name comes with its lore, game function and look. Plain engine words on screen (hm-style).
+**Status: working name only.** It stays in code and off the banner until the director picks it on the card with Art's renders.
 
 ## Pick: **Glowplug** (plural Glowplugs)
 - **The word:** a glow plug is the hot tip that lights a cold diesel engine. It glows first, then the engine fires.
