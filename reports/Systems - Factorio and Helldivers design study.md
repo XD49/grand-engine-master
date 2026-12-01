@@ -17,7 +17,7 @@ Systems Designer, 2026-12-01. Phase 1 research. **Everything here is a proposal.
 | Time to the main goal, first player | about 40–50 h (often 50–120 h) | n/a | **16–24 h**: 8–12 h of factory + 8–12 h of fight, interleaved |
 | Skilled / speedrun | 8 h achievement; about 1 h 15 m any% | n/a | 3–4 h skilled; about 1.5 h speedrun |
 | Time to first automation | 30–45 min in the old tutorial, which Wube called too long (FFF-241) | n/a | **under 8 min** (SD-003) |
-| A unit of fighting | a biter attack (seconds to minutes) | a mission (15–40 min), an operation (1–3 missions) | a home raid (1–2 min), a breach (2–4 min), a den (5–10 min), later a mission (15–20 min) |
+| A unit of fighting | a biter attack (seconds to minutes) | a mission (15–40 min), an operation (1–3 missions) | a home raid (1–2 min), a breach (2–4 min), a nest (5–10 min), later a mission (15–20 min) |
 
 **What "4 times shorter" really means.** We are not making Factorio at 4x speed. We keep Factorio's *beats* (feel a chore, then build the machine that removes it; hit a wall; make a logistics leap; take a final exam) and cut the *distance between beats*. Each beat stays, and the walking, waiting and sorting between beats is what we cut. Wube did the same to Space Age: their first internal playthrough took 370 h, and they cut recipe steps, plant types (12 to 2) and outposts until it fit in days (FFF-417). Our tier plan already has about 60 techs against Factorio's 100+. That is the right direction.
 
@@ -57,11 +57,11 @@ Each row: what Factorio does, what it is for, what it costs the player, why it w
 |---|---|---|---|---|---|
 | F13 | **Pollution draws attacks.** Machines emit a cloud; nests that soak it up send waves. FFF-283 capped how much a nest can store so a big base draws more than a small one. | Enemies are a consequence of your growth, not a timer, and you can read the pressure on the map. | Builders who hate fighting turn on peaceful mode. | You control the pressure. | **Change.** Our pollution is **Attention**: your winnings draw Gleaners. Keep both Factorio lessons: the pressure follows your size, and it is capped so it never snowballs past what defence can answer (SD-005). Drop the smoke cloud. |
 | F14 | **Evolution factor** (time, pollution, nest kills) unlocks bigger enemies at thresholds. | The threat curve grows with you. | A slow player gets punished by the clock. | Defence tech lands just before each new enemy size. | **Change** (our **Dark pressure**): drive it mostly by tier and Attention and only a little by wall-clock, so slow builders are not punished. Keep "defence lands one tier first". |
-| F15 | **Nest expansion:** biters build new nests in your land. In 2.1 (FFF-445) Wube cut it to fewer, bigger expansions because small ones "annoy the player and create busywork", while saying they like fighting biters. | Keeps the map alive. | Busywork; outposts cut off. | Only when it makes fights, not chores. | **Drop.** Dens stay put and raids come to you. This is Wube's own lesson (SD-005). |
+| F15 | **Nest expansion:** biters build new nests in your land. In 2.1 (FFF-445) Wube cut it to fewer, bigger expansions because small ones "annoy the player and create busywork", while saying they like fighting biters. | Keeps the map alive. | Busywork; outposts cut off. | Only when it makes fights, not chores. | **Drop.** Nests stay put and raids come to you. This is Wube's own lesson (SD-005). |
 | F16 | **Turret ammo, wall repair, destroyed outposts.** | Defence costs the factory something. | Classic chores: ammo top-ups, repair walks. | Bots fix it late in the game. | **Change.** Field turrets need no ammo (the engine's power field feeds them); walls mend as you walk past (already in) and build drones rebuild ghosts. Special ammo is a factory product for the Diver and for call-downs, where using it is a choice, not upkeep (SD-015). |
 | F17 | **Power is its own build** (steam ratios, solar, nuclear), and a shortage causes a **brownout**: everything slows, nothing stops. | A second ratio puzzle; a soft, visible failure. | One more chore chain. | The failure tells you what is wrong without wrecking anything. | **Change.** The engine *is* the power plant, so there is no steam chain. **Copy** the brownout as our **cold engine** (half speed, never broken). |
 | F18 | **Safe start, richness grows with distance.** | A fair start; the prize is far away. | Walking. | Going out is the main risk for the main reward. | **Copy** (already in the world plan: 1.4x per ~60 tiles, zones). |
-| F19 | **Ore patches run dry,** which forces outposts. | Turns a solved base into a new problem with no script. | Rebuilding mines again and again. | It is Factorio's expansion engine. | **Drop for now.** Veins never run dry. Expansion is pulled instead by richer far veins, ores that only exist out there, and dens guarding rich land. Revisit if bots show players never leave home (SD-011). |
+| F19 | **Ore patches run dry,** which forces outposts. | Turns a solved base into a new problem with no script. | Rebuilding mines again and again. | It is Factorio's expansion engine. | **Drop for now.** Veins never run dry. Expansion is pulled instead by richer far veins, ores that only exist out there, and nests guarding rich land. Revisit if bots show players never leave home (SD-011). |
 
 ### 1.4 Rolls, spoilage, and how Wube cuts
 
@@ -94,12 +94,12 @@ Each row: what Factorio does, what it is for, what it costs the player, why it w
 | H6 | **Telegraphed, interruptible escalation:** only enemies that have spotted you call reinforcements, the call has a visible cue (orange mist, a flare), and killing the caller stops it. | Spikes you can see coming and might stop, so failure feels like your own fault. | Missed callers cascade. | Skill decides how bad it gets. | **Copy.** A **Lantern-bearer** Gleaner raises its lantern to call more; kill it during the raise and the extra wave never comes. Raids keep a short, physical tell (lights on the horizon, a rumble, 5–8 s) instead of a countdown, which fits "surprise raids" and still gives the "oh no" beat (SD-008). |
 | H7 | **Spawn director:** a finite enemy budget placed by distance to players; heavies spread out in time after "too many heavies" complaints; patrols scale with player count. | Pressure where the player is, without unfair spikes. | Earlier versions spiked heavies. | Steady pressure you can read. | **Copy.** A raid is a **points budget** set by Attention and Dark pressure. Heavies cost many points and come at most one at a time, spaced. Raids spend the budget near the loot they want (SD-008). |
 | H8 | **Mission = drop, objectives, extraction under rising pressure,** with a timer. | A natural three-act climax without scripting. | Long missions; a wipe at the end costs samples. | Every mission has a peak. | **Copy for missions later** (already in the fight plan). **Change for home:** home raids are short spikes (1–2 min); a breach is the home version of an extraction (hold the side). "Cash out or push on" is our extraction choice. |
-| H9 | **Stealth or loud** as a moment-to-moment risk dial. | Another path for solo players. | Complexity. | Fighting is optional at each moment. | **Drop for home raids** (the base is loud by nature). Park for den missions later. |
+| H9 | **Stealth or loud** as a moment-to-moment risk dial. | Another path for solo players. | Complexity. | Fighting is optional at each moment. | **Drop for home raids** (the base is loud by nature). Park for nest missions later. |
 | H10 | **Difficulty 1–10 picked by the player; better currencies gated by difficulty** (rare samples from 4, super from 6). | Players climb on purpose. | The top end became a min-max race (Pilestedt agreed). | Steep rewards pull you upward. | **Change:** difficulty is distance (Home → the Dark), already planned. **Copy** the gating: rare shards only from the Wilds out. |
 | H11 | **Currency at risk vs currency safe.** Samples drop on death and only count if extracted; medals and credits are safe on pickup. Low caps push spending. | Risk on the upgrade currency gives tension; safe currencies avoid rage. | Lost samples in water hurt. | You always have something to lose, never everything. | **Copy.** What the factory makes at home (bars, keys) is always safe. What the Diver carries in a fight (ore, shards, loot) spills on going down and must be picked up. Gleaners go for spills, which creates instant rescue missions (SD-009). |
 | H12 | **Reinforcement budget** (5 lives per player, then 1 per 2 min); your gear stays on your body. | Death is cheap, running out is expensive. | Long walks back. | Your corpse becomes an objective. | **Change.** Home: free respawn at the engine after 8 s (already). Missions later: a drop-pod budget. The spill pile is our "run back to your body". |
 | H13 | **Mostly horizontal progression:** new verbs (stratagems), modest % upgrades (ship modules). | A new player with a good tool still helps. | A late sample grind with nothing to buy. | Unlocks change how you play, not just numbers. | **Copy.** One new fight verb per tier (already planned). Engine-bay upgrades stay modest (+10–25%). Every currency needs a sink at every stage of the game. |
-| H14 | **Galactic War and a human Game Master:** one shared war; every mission is a vote; losses become legend. | Gives each 20-minute mission a reason. | One mission's impact is invisible. | A story the community writes. | **Change.** We have one long world, not a shared one. The **Dark's front** is a visible line on the map that your fights push back and that creeps forward on its own very slowly. It only raises raid size and den strength; it never builds anything in your land (F15). A scripted "Dark director" can throw events later. **Park** until missions exist. |
+| H14 | **Galactic War and a human Game Master:** one shared war; every mission is a vote; losses become legend. | Gives each 20-minute mission a reason. | One mission's impact is invisible. | A story the community writes. | **Change.** We have one long world, not a shared one. The **Dark's front** is a visible line on the map that your fights push back and that creeps forward on its own very slowly. It only raises raid size and nest strength; it never builds anything in your land (F15). A scripted "Dark director" can throw events later. **Park** until missions exist. |
 | H15 | **Heavy, clunky handling:** weight, slow reloads, stamina, diving. | Fragility; being outnumbered feels real. | Feels sluggish next to other shooters. | Supports "trainwreck in slow motion". | **Change.** Lighter and more arcade than HD2: our players are half factory players. The weight goes into the **call-downs** (heavy, slow, devastating), not into the Diver's walk. |
 | H16 | **Watering holes:** devices that pull a split squad back together (resupply, dropped samples, respawn placement). | Third person splits players up. | none | Shared points of interest. | **Change.** Single-player: the **engine** is the watering hole. You respawn there, strikes come from it, and supply is there, so fights keep pulling you back to the heart of the base. |
 | H17 | **No timed content** ("Warbonds never expire"). | No fear of missing out. | none | No dread on login. | **Copy** in spirit: nothing in the world is missable or timed. |
@@ -128,7 +128,7 @@ A **chore** is a task the player must repeat that has no decision in it. Factori
 | Turret ammo top-ups | Ammo is a resource | Field turrets run on the engine's power; no ammo (SD-015). | proposal |
 | Wall repair and rebuilding after attacks | Damage persists | Walls mend as you walk past (in), drones rebuild ghosts later. Raids steal; they rarely wreck. | in |
 | Patch depletion and new outposts | Push expansion | Veins never run dry for now; expansion is pulled by richness and rare ores (SD-011). | in |
-| Clearing nests that expanded | Keeps the map alive | No expansion. Dens are fixed targets you choose to hit (SD-005). | in (design) |
+| Clearing nests that expanded | Keeps the map alive | No expansion. Nests are fixed targets you choose to hit (SD-005). | in (design) |
 | Pollution management | Pressure system | No pollution. Attention, which you control by how hard you push (SD-005). | in |
 | Power ratio builds | Second puzzle | The engine is the power plant. | in |
 | Train signals and deadlocks | Skill ceiling | No signals at first; point-to-point lines. | proposal |
@@ -166,7 +166,7 @@ A **chore** is a task the player must repeat that has no decision in it. Factori
 **Fight → Factory: the fight protects and pays the factory.**
 1. **Protect the winnings.** Gleaners steal piles, chests and the bar tray. Every kill is a roll that pays ore. *(in)*
 2. **Open new sides.** A breach opens a side of the relic, with richer veins behind it. *(in)*
-3. **Clear dens** to reach rich land and rare ores the factory needs for the next tier.
+3. **Clear nests** to reach rich land and rare ores the factory needs for the next tier.
 4. **Shards** from fights pay for engine-bay upgrades, which make the factory and the burn better.
 5. **Lower the pressure.** Winning fights pushes the Dark back (H14, later).
 
@@ -179,17 +179,17 @@ The director's target is half and half. Factorio's attacks are short interruptio
 | Phase | Build / fight (proposal) | Why |
 |---|---|---|
 | Tier 0 (first 30 min) | about 75 / 25 | Learn the factory first. Raids are small and teach the strike. |
-| Tiers 1–3 | about 55 / 45 | Breaches and the first dens. |
-| Tiers 4–6 | about 45 / 55 | Missions and dens in the Deep, then the Dark Tide. |
+| Tiers 1–3 | about 55 / 45 | Breaches and the first nests. |
+| Tiers 4–6 | about 45 / 55 | Missions and nests in the Deep, then the Dark Tide. |
 | **Whole world** | **about 50 / 50** | the director's frame |
 
-**How to measure it:** the bot pace line logs the share of time in Fight mode per tier (SD-010). Raid gaps and den rewards are the knobs.
+**How to measure it:** the bot pace line logs the share of time in Fight mode per tier (SD-010). Raid gaps and nest rewards are the knobs.
 
 **How to keep it from feeling like an interruption** (Factorio's peaceful-mode players warn us):
 - The factory keeps running in Fight mode, so a fight never costs production.
 - A raid gives a 5–8 s physical tell before the swoop (H6), and never cancels an action in progress.
-- Raids are short (1–2 min). Long fights are always ones the player chose to start (breaches, dens, missions).
-- **Most fight time should be chosen, not forced.** In the plan's 8–12 hours of fighting, home raids are only 1.5–2 hours. The rest is breaches, dens and missions the player picks. That is how we keep half the time on fighting without making builders feel attacked.
+- Raids are short (1–2 min). Long fights are always ones the player chose to start (breaches, nests, missions).
+- **Most fight time should be chosen, not forced.** In the plan's 8–12 hours of fighting, home raids are only 1.5–2 hours. The rest is breaches, nests and missions the player picks. That is how we keep half the time on fighting without making builders feel attacked.
 
 ### 4.3 Dopamine pacing across the halves (design view)
 - **Build half:** small, steady wins (bars flying out, milestone doubles, drill surges), with a big, chosen risk every few minutes (push or ship).

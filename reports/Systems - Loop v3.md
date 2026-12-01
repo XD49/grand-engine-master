@@ -29,7 +29,7 @@ The engine burn is the factory loop's pulse. It is the one big gamble inside it,
 - You fight with the gun and the Power Stroke.
 - **Back to a damaged base:** the raid report says what was lost and wrecked; wrecks are marked; walk past them to mend. Then the factory loop picks up where it was.
 
-**Way out 2, the nest (you choose to go; approved). Its one twist is card `sys-nest` (recommended: the Hoard, it keeps the ore the Siphons stole):**
+**Way out 2, the nest (you choose to go; approved). Its one twist is card `sys-nest` (recommended: the Warm Crater; nests sit on burst cylinders that leak the god's heat, and breaking one lets you build a heat tap there that runs the engine hotter):**
 - From tier 1, a Siphon **nest** can dig in at the edge of the side, one at a time. Its marker grows on the map.
 - If you go out and clear it, you get an ore bounty, and Noise drops, so the next raid comes later and smaller.
 - If you leave it, the next raid comes from it, a bit bigger.
@@ -95,7 +95,7 @@ Q gas + E shift, like the burn. Damage 4 / 8 / 14 / 8 by grade, × ship power 1.
 4. The Power Stroke on Q/E, with the 15 s floor.
 5. **Tier gates by research, not by stages:** a stage clear gives a gift pick only. **The first pry bar comes when the tier-1 research set is done** (see "Bot check" below), and a breach cannot start before that, even with a pry bar left over (`Fight.OnStage`, `Fight.CanBreach`).
 6. The bot fights in Fight mode (for #10).
-7. **The nest (approved):** reuses the breach waves and bounty; clearing it drops Noise. Plus its one twist, once card `sys-nest` is answered (the Hoard needs a per-nest store of stolen ore and a spill on death).
+7. **The nest (approved):** reuses the breach waves and bounty; clearing it drops Noise. Plus its one twist, once card `sys-nest` is answered (the Warm Crater needs a crater spot under each nest and one heat-tap building that raises ship power while it stands).
 8. **Raid pressure that bites** (see "Bot check" below): Siphon biters, Knocker charges, slower regen, a bigger carry. Numbers in the table there.
 
 **Not in Milestone 1:** the second side and beyond, Blowlamps, armour levels, turrets (tier 2), copy-paste. **[EQ-1]**, the tier-1 equipment roll in the progression plan, stays a placeholder until the director designs it.
