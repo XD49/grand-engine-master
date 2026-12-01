@@ -21,7 +21,9 @@ Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a d
 | 11 | Playtest card after every build | Lead | Coder (build notes) | waiting | #3 | A board card |
 | 12 | Stage-0 enemy grey boxes: Siphon and Knocker (pivots, sack, lantern; sizes match today's colliders) | Art | Coder (collider sizes), Systems (roles) | **done** (`ArtSource/Creatures/`) | | `ArtSource/Enemies/PH_*` + FBX + renders; not in the game until asked |
 | 13 | Swap today's enemy primitives for the Siphon and Knocker grey boxes (`reports/Art - Enemy grey boxes s0.md`) | Coder | Art | waiting | #3 (after Build A) | Build B |
-| 14 | Stage-0 building grey boxes for the first side: drill, wall, smelter (same method as #12) | Art | Coder (footprints) | now | | `ArtSource/Buildings/PH_*` |
+| 14 | Stage-0 building grey boxes for the first side: drill, wall, smelter (same method as #12) | Art | Coder (footprints) | **done** (`ArtSource/Buildings/`: Drill, Big drill, Wall, Smelter) | | `ArtSource/Buildings/PH_*` |
+| 16 | Swap today's building primitives for the #14 grey boxes; consider a side-facing smelter glow window (`reports/Art - Building grey boxes s0.md`) | Coder | Art | waiting | #3 (after Build A) | Build B |
+| 17 | Stage-0 grey boxes: belt and inserter (same method as #12, #14) | Art | Coder (sizes) | now | | `ArtSource/Buildings/` |
 
 ## Foundation rules (can come to the board anytime)
 

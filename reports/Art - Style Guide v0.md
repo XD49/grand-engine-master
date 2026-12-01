@@ -183,12 +183,12 @@ Everything in the game today is a placeholder. Stage = where it stands on the sc
 | PH_DropPod | Player drop pod and pod base | capsule, cylinder, boxes (`Fight.cs`, `Engineer.cs`) | pre-0 |
 | PH_Siphon (was PH_Gleaner) | Enemy, swarmer | in game: code primitives (`Gleaner.cs`); stage 0 model ready in `ArtSource/Creatures/Siphon/` | pre-0 in game, s0 ready |
 | PH_Knocker (was PH_GleanerBrute) | Enemy, tank | in game: cubes (`Gleaner.cs`); stage 0 model ready in `ArtSource/Creatures/Knocker/` | pre-0 in game, s0 ready |
-| PH_Drill | Mining drill | boxes, cylinder head (`Deposit.cs`) | pre-0 |
-| PH_Smelter, PH_Forge | Machines | boxes (`Deposit.cs`) | pre-0 |
+| PH_Drill, PH_BigDrill | Mining drill (2×2, 3×3) | in game: boxes, cylinder head (`Deposit.cs`); stage 0 ready in `ArtSource/Buildings/Drill/`, `BigDrill/` | pre-0 in game, s0 ready |
+| PH_Smelter, PH_Forge | Machines | in game: boxes (`Deposit.cs`); Smelter stage 0 ready in `ArtSource/Buildings/Smelter/` | pre-0 in game, Smelter s0 ready |
 | PH_Assembler, PH_Lab | Machines | boxes (`Assembler.cs`, `Lab.cs`) | pre-0 |
 | PH_Belt, PH_Splitter, PH_Crossing, PH_Inserter | Logistics | boxes (`Deposit.cs`, `Machines2.cs`) | pre-0 |
 | PH_Rack, PH_ComboArm, PH_Chest | Storage and combo | boxes (`Machines2.cs`) | pre-0 |
-| PH_Wall | Defence wall | boxes (`Fight.cs`) | pre-0 |
+| PH_Wall | Defence wall | in game: boxes (`Fight.cs`); stage 0 ready in `ArtSource/Buildings/Wall/` | pre-0 in game, s0 ready |
 | PH_OreDeposit, PH_OreItem | Ore patches and carried items | random cubes (`Deposit.cs`) | pre-0 |
 | PH_PowerPole | Power | `Power.cs` primitives | pre-0 |
 | PH_LeverBox | Burn controls at each arm | boxes, sphere knob (`RelicBuild.cs`) | pre-0, mechanic proven, ready for stage 0 model |
