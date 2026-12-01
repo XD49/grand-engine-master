@@ -84,3 +84,5 @@ snd_new_combat_db,-10,"#25 new mix: gun, hits, enemies, alarm, dB from today (ta
 snd_new_factory_db,-15.5,"#25 new mix: place, craft, pick, bar cues, dB from today (target about -18 dB)"
 snd_new_ui_db,-13,"#25 new mix: research, milestone, stage, surge cues, dB from today (target about -14 dB)"
 snd_fight_duck_db,-8,"#25 new mix: factory cues are ducked this much in a fight or raid"
+wall_chew_max,6,"Wall v3 gather: at most this many raiders chew one wall tile at once; the rest take the tile beside it"
+wall_gather_m,6,"Wall v3 gather: a raider at the wall joins a tile being chewed within this many metres"

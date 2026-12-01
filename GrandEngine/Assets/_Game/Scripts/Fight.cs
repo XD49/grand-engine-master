@@ -51,7 +51,7 @@ namespace GrandEngine
         static float fireT;
         static bool swoopPending;
         static bool lowWarned;
-        struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos; public Vector3 pos; }
+        struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos; public Vector3 pos; public Building chew; }
         static readonly List<Pending> pending = new List<Pending>();
         static readonly List<List<Pending>> waves = new List<List<Pending>>(); // item 2: a raid's waves still to come
         static float waveAt; static int wavesSent; static bool waveHeldNow;
@@ -193,7 +193,9 @@ namespace GrandEngine
                 rSize -= done;
                 Note($"LAST WAVE SHRUNK by {done} (strain {Director.Strain:0})"); Telemetry.Log("wave_shrunk", "cut", done);
             }
-            for (int i = 0; i < w.Count; i++) { var p = w[i]; p.at = T + i * 0.4f + (p.brute ? 1f : 0f); pending.Add(p); }
+            var chew = w.Count > 0 ? WaveBreachTile(w[0]) : null; // wall v3 gather: the whole wave chews one tile
+            if (chew) Telemetry.Log("wave_breach_tile", "x", chew.origin.x, "y", chew.origin.y);
+            for (int i = 0; i < w.Count; i++) { var p = w[i]; p.at = T + i * 0.4f + (p.brute ? 1f : 0f); p.chew = chew; pending.Add(p); }
             wavesSent++;
             waveAt = T + Knobs.Get("wave_gap_s", 20f);
             if (wavesSent > 1) Flash($"RAID WAVE {wavesSent}/{wavesSent + waves.Count}   {w.Count} more", Red);
@@ -233,6 +235,49 @@ namespace GrandEngine
         // Wall v3: the break-in. The first wall tile wrecked in a raid rings the alarm and marks the hole;
         // raiders that meet a wall crowd to the open hole instead of chewing a new one. Mending it closes it.
         static Building hole; static bool alarmed;
+
+        // Wall v3 gather (Systems, 596dbce): a wave picks one breach tile, the first standing wall tile on the line
+        // from its spawn centre to the engine. Up to wall_chew_max raiders chew a tile at once; the rest take the tile
+        // beside it. Raiders at the wall join a tile being chewed within wall_gather_m.
+        static Building WaveBreachTile(Pending p)
+        {
+            float far = Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f);
+            var from = p.hasPos ? p.pos : Out(p.side) * far;
+            var to = Vector3.zero; // the wave's target: the engine
+            float len = Flat(to - from).magnitude;
+            for (float d = 0; d < len; d += 0.4f)
+            {
+                var b = Grid.At(Grid.ToTile(Vector3.MoveTowards(from, to, d)));
+                if (b is Wall && !b.wrecked) return b;
+                if (b is EngineCore) break;
+            }
+            return null;
+        }
+        static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+        static readonly Dictionary<Building, Dictionary<Gleaner, float>> chewers = new Dictionary<Building, Dictionary<Gleaner, float>>();
+        public static void Chewed(Building w, Gleaner g)
+        {
+            if (!chewers.TryGetValue(w, out var d)) chewers[w] = d = new Dictionary<Gleaner, float>();
+            d[g] = T;
+        }
+        // raiders that bit this tile in the last 1.5 s (not counting `self`)
+        public static int ChewCount(Building w, Gleaner self)
+        {
+            if (!w || !chewers.TryGetValue(w, out var d)) return 0;
+            int n = 0; foreach (var kv in d) if (kv.Key && kv.Key != self && T - kv.Value < 1.5f) n++;
+            return n;
+        }
+        // the nearest standing wall tile being chewed within r of p
+        public static Building ChewedNear(Vector3 p, float r)
+        {
+            Building best = null; float bd = r * r;
+            foreach (var kv in chewers)
+            {
+                var w = kv.Key; if (!w || w.wrecked || ChewCount(w, null) == 0) continue;
+                float d = Flat(w.Centre - p).sqrMagnitude; if (d < bd) { bd = d; best = w; }
+            }
+            return best;
+        }
         public static Building Hole => hole && hole.wrecked ? hole : null;
         public static void OnWallWrecked(Building w)
         {
@@ -250,7 +295,7 @@ namespace GrandEngine
         static void StartTally(int size)
         {
             if (raidLive) { rSize += size; return; } // overlapping raids report together
-            raidLive = true; rSize = size; rShots = rHits = 0; hole = null; alarmed = false;
+            raidLive = true; rSize = size; rShots = rHits = 0; hole = null; alarmed = false; chewers.Clear();
             rKills = RaidKills; rStolen = Stolen; rBroken = Broken; rDowns = Downs; rEscaped = Escaped;
         }
         // Held: you stayed up and at most raid_held_escape of the raiders got away. One rule, easy to swap.
@@ -309,7 +354,7 @@ namespace GrandEngine
             float far = Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f);
             var at = p.hasPos ? p.pos + new Vector3(Random.Range(-3f, 3f), 0, Random.Range(-3f, 3f)) : Out(p.side) * far + Across(p.side) * Random.Range(-Power.HalfWidth, Power.HalfWidth);
             var g = Gleaner.Make(at, p.side, p.brute, p.breach);
-            g.biter = p.biter; g.raider = p.raider; g.stray = p.stray;
+            g.biter = p.biter; g.raider = p.raider; g.stray = p.stray; g.chewTile = p.chew;
         }
 
         // ---------------- breach raids ----------------

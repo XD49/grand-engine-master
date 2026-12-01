@@ -24,6 +24,7 @@ namespace GrandEngine
         Component target; Vector3 tpos; bool targetEngine, targetPlayer;
         float thinkT, actT, flashT, age, lunge;
         bool viaHole; // wall v3: heading for the raid's break-in hole
+        public Building chewTile; // wall v3 gather: the wave's breach tile
         int engineBites;
         Transform body, sack;
         Renderer[] rends; Material[] mats;
@@ -215,6 +216,17 @@ namespace GrandEngine
                 if (!viaHole && Flat(hole.Centre - p).sqrMagnitude < 900f) { viaHole = true; dest = hole.Centre; }
                 if (viaHole && WallStep(p, hole.Centre, out var step)) { dir = step; ahead = null; }
             }
+            else if (ahead is Wall && !ahead.wrecked && hole == null && !rush)
+            {
+                // Wall v3 gather: chew the wave's tile, or one being chewed nearby, together; full -> the tile beside it.
+                var t = PickChew(p, ahead);
+                if (t != ahead)
+                {
+                    var to = Flat(t.Centre - p);
+                    if (Grid.At(Grid.ToTile(p + to.normalized * 0.75f)) == t || to.sqrMagnitude < 1.7f) ahead = t; // at it: bite it
+                    else if (WallStep(p, t.Centre, out var step)) { dir = step; ahead = null; }
+                }
+            }
             if (ahead != null && !ahead.wrecked && (Component)ahead != target && Blocks(ahead) && (!rush || ahead is EngineCore)) // a charge goes past buildings
             {
                 if (ahead is EngineCore)
@@ -226,13 +238,33 @@ namespace GrandEngine
                 else
                 {
                     Face(ahead.Centre);
-                    if (actT <= 0) { actT = 1f; ahead.Damage(brute ? 5f : 1f); lunge = 1f; Sfx.Bite(); }
+                    if (actT <= 0) { actT = 1f; if (ahead is Wall) Fight.Chewed(ahead, this); ahead.Damage(brute ? 5f : 1f); lunge = 1f; Sfx.Bite(); }
                     return;
                 }
             }
             transform.position = p + dir * Speed * dt;
             body.rotation = Quaternion.Slerp(body.rotation, Quaternion.LookRotation(dir), 1f - Mathf.Exp(-10f * dt));
             if (!brute) body.localPosition += Vector3.up * Mathf.Abs(Mathf.Sin(age * 18f)) * 0.06f;
+        }
+
+        Building PickChew(Vector3 p, Building ahead)
+        {
+            Building t = null;
+            if (chewTile && !chewTile.wrecked && Flat(chewTile.Centre - p).sqrMagnitude < 40f * 40f) t = chewTile;
+            if (!t) t = Fight.ChewedNear(p, Knobs.Get("wall_gather_m", 6f));
+            if (!t) return ahead;
+            int max = Knobs.GetI("wall_chew_max", 6);
+            if (Fight.ChewCount(t, this) < max) return t;
+            if (Flat(t.Centre - p).sqrMagnitude > 9f) return t; // queue: walk up to within 3 m first
+            Building best = null; int bn = int.MaxValue; // full: the standing wall tile beside it with the fewest chewers
+            foreach (var d in Grid.Dirs)
+            {
+                var b = Grid.At(t.origin + d);
+                if (!(b is Wall) || b.wrecked) continue;
+                int n = Fight.ChewCount(b, this); if (n < bn) { bn = n; best = b; }
+            }
+            if (best) chewTile = best;
+            return best ? best : t;
         }
 
         // A step toward the hole that isn't into a standing wall: straight, else along one axis (walking the wall's face).
