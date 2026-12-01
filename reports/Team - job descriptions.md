@@ -80,7 +80,7 @@ World rule for every role: the ancient civilization worships an **Engine God**, 
 
 ---
 
-## 6. Level Designer (PROPOSED, waiting for the director's yes): the world you walk in
+## 6. Level Designer (approved 2026-12-02; chat local_38b1b103-2777-461a-93c7-1b313f6a40d8): the world you walk in
 **Design frame:** one long, persistent world (Factorio-style), big and procedural, with the Grand Engine at its heart. Half the time you build in it, half the time you fight in it. The Level Designer makes the land work for both.
 
 1. **Research first:** study how Factorio and Helldivers build their maps (Factorio's map generator: start area, ore patch size and spacing, how distance raises reward and danger; Helldivers: objectives, sight lines, enemy approach routes, cover). Write it up in `reports/` and say for each idea whether we copy it, change it or drop it, and why.
