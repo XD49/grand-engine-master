@@ -51,7 +51,7 @@ Parked until the loop is fun: #22, #23, #27, #28, #29, music. No new cards on pa
 | 34 | Wall v3 build (`reports/Systems - Wall v3.md`, locked) and the in-game sound A/B switch (#25) | Coder | Systems, Sound | next (after heat pitch + needle) | | In the next build |
 | 37 | Ore rings + map size for the engine play test: L1 Tight Yard 160 m, L2 Three Rings 224 m (pick), L3 Far Fields 256 m; ore measured from the fixed 1.5x square | Level Designer | Systems (amounts), Coder (knobs after lock) | card up (ld-map-rings) | director's pick | `reports/Level Designer - Ore rings and map size.md` + card |
 | 38 | Tutorial start area (south forecourt): S1 straight lines, S2 + knee-high ruined forecourt wall with gaps (pick), S3 fan | Level Designer | Systems (lesson 6 distance, wall discount), GM (wall lore + name), Art (stage-0 ruin), Coder (after lock) | card up (ld-start-area) | director's pick | `reports/Level Designer - Start area v1.md` + card |
-| 39 | Raids in the world: nest sites, routes, walls and breaches, so raids feel natural, not waves | Level Designer | Systems, GM | next | | Options + map pictures |
+| 39 | Raids in the world: R1 open edge, R2 old roads (pick), R3 smoke fronts | Level Designer | Systems (tell timer, nest weight), GM (road name), Art, Sound | card up (ld-raid-routes) | director's pick | Options + map pictures |
 
 ## Foundation rules (can come to the board anytime)
 
