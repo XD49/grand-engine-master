@@ -9,8 +9,8 @@
     },
     {
       "dept": "coder",
-      "doing": "Z2 trays built + tested (twin basins, plates, 2 stairs + aprons, low centre bay; tutorial + bot 14 min pass, raid 12.0 held). Next: build line A + Gasket v04 + ore knobs",
-      "waiting": "The Lead's commit of Z2 (uncommitted in the tree)",
+      "doing": "Z2 trays + build line A (square ring by quarter) + Gasket port B + ore 5 m clear of the Gasket + blob patches built + tested (bot 20 min: raid 12.0 held, 4 place fails). Next: R3 + frozen ore",
+      "waiting": "The Lead's commit of Z2 + build line A (uncommitted in the tree)",
       "blocked": ""
     },
     {
@@ -33,8 +33,8 @@
     },
     {
       "dept": "level",
-      "doing": "ld-buildline A locked: build sheet for the Coder done (square ring by quarter, ore 5 m clear of the Gasket: ring 0 at 14.5-16.5 m, ring 1 from 32 m; blob patch outline rule; Gasket v04 geometry)",
-      "waiting": "Art: in-game look of the blob patch outline (rule sent)",
+      "doing": "Z2 trays stage 0 grey box exported (GrandEngine/Assets/_Game/Art/Layout/LD_Trays_Z2_s0.fbx): basins, plates, walkable stairs, Pulpit deck, aprons, low bay; build line needs no 3D",
+      "waiting": "Coder: confirm the FBX format; Art: the engine-face recess join; Systems: stair_apron_along 3?",
       "blocked": ""
     },
     {

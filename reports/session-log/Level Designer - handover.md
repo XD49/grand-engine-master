@@ -1,4 +1,11 @@
-# Level Designer: handover (2026-12-02, round 5)
+# Level Designer: handover (2026-12-02, round 6)
+
+## Round 6: layout 3D (Lead rule 17: no layout geometry in code)
+- Built the Z2 trays stage 0 grey box in Blender 5.1 ("C:/Program Files/Blender Foundation/Blender 5.1/blender.exe"): tools/blender/make_ld_trays_z2_s0.py -> GrandEngine/Assets/_Game/Art/Layout/LD_Trays_Z2_s0.fbx (+ blend and renders in ArtSource/Environment/Trays). Sheet: reports/Level Designer - Z2 trays grey box s0.md; picture: Level Designer - Z2 trays grey box s0.png.
+- Format sent to the Coder (metres, forward -Z, up Y, pivot at the engine centre, south face only, COL_ colliders); waiting on their OK.
+- Joins sent to Art: belt lanes at +-10/+-11 (OK), and the engine face needs a recess x +-11.5, 1.6 deep, about 1.9 high.
+- Open for Systems: no-build under the low flight -> stair_apron_along 3?
+- Build line A: no 3D (live LineRenderer overlay).
 
 **State:** ld-buildline **A is locked**. The build sheet for the Coder is done: `reports/Level Designer - Phase 1 build line symmetric.md` (sections 1 build line, 2 ore distance, 3 patch shape, 4 the Gasket v04). Waiting on Art's in-game blob look. Landmarks (job 6) wait for the Lead's go.
 
