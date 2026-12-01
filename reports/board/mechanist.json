@@ -2,6 +2,119 @@
  "dept": "mechanist",
  "cards": [
   {
+   "id": "eng-scale",
+   "title": "Engine size: 1×, 1.5× or 2×?",
+   "question": "How big should the Grand Engine be?",
+   "summary": "Your playtest note: the engine looks small and should feel like a factory, maybe 2× bigger. Art built the pyramid at three sizes next to the Driver, a drill and a belt.",
+   "images": [
+    {
+     "src": "img/Art - P1 scale.png",
+     "caption": "Top: 1×, 1.5×, 2× at the same factory camera. Bottom: 1.5× from the 3rd-person camera, and at today's zoom"
+    }
+   ],
+   "details": [
+    "1.5× (44 m base, crown ~40 m): my pick to try first. It reads as a factory hall and fills the 3rd-person view, but the four lever boxes stay a short walk apart.",
+    "2× (58 m): a landmark, but walking round it takes much longer, and the base, raid paths and ore all move out.",
+    "Any growth means the factory camera must zoom out further near the engine: at today's zoom 1.5× shows only one corner (bottom right picture).",
+    "Knock-ons for Systems and the Coder: walking times, ore distance (fits your note that ore is too close), camera zoom."
+   ],
+   "recommended": "x15",
+   "options": [
+    {
+     "id": "x15",
+     "label": "1.5×",
+     "detail": "Factory hall; try in the game first."
+    },
+    {
+     "id": "x2",
+     "label": "2×",
+     "detail": "Landmark; bigger knock-ons."
+    },
+    {
+     "id": "x1",
+     "label": "Keep 1×",
+     "detail": "No change."
+    }
+   ],
+   "report": "reports/Mechanist - Playtest 1 engine and rewards v0.md"
+  },
+  {
+   "id": "eng-bar-mechanism",
+   "title": "How the engine throws out bars",
+   "question": "Which mechanism makes and throws the bars?",
+   "summary": "You liked the bars being thrown out but wanted a real mechanism, and later a way to collect them automatically.",
+   "images": [
+    {
+     "src": "img/Art - P1 casting wheel.png",
+     "caption": "M1 Casting Wheel (big), the automatic version, and M2 / M3 thumbnails"
+    }
+   ],
+   "details": [
+    "M1 Casting Wheel (my pick): a 7 m wheel of moulds beside the engine, driven from the flywheel. Glowing metal is poured into each mould; at the top the mould tips and the bar flips out in an arc onto a ramp and into a tray. Real copper refineries cast this way.",
+    "It shows the engine's work: the wheel turns faster when the engine runs hot.",
+    "Lore: the Offering Wheel. The Ancients laid out each bar as an offering, one per turn.",
+    "Automatic later: a 'Bar chute' tech adds a chute under the tray, so an inserter can take bars and put them on a belt. Before that you take bars by hand, as today.",
+    "M2 Kicker Press: a hammer stamps each bar and an arm kicks it out. M3 Bar Cannon: lobs bars onto a heap (the biggest throw, the least engine-true)."
+   ],
+   "recommended": "m1",
+   "options": [
+    {
+     "id": "m1",
+     "label": "M1 Casting Wheel",
+     "detail": "Real, keeps the throw, clear spot for automation."
+    },
+    {
+     "id": "m2",
+     "label": "M2 Kicker Press",
+     "detail": "Hammer + kick."
+    },
+    {
+     "id": "m3",
+     "label": "M3 Bar Cannon",
+     "detail": "Biggest throw."
+    }
+   ],
+   "report": "reports/Mechanist - Playtest 1 engine and rewards v0.md"
+  },
+  {
+   "id": "gm-kill-reward",
+   "title": "Kill reward: what bursts out of a Siphon",
+   "question": "What is the pillar and burst when an enemy dies?",
+   "summary": "You love the explosion pillar and the burst, but no coins, and it needs a reason. My answer: the Siphon's stolen fuel tank bursts.",
+   "images": [
+    {
+     "src": "img/Art - P1 tank burst.png",
+     "caption": "Top: the tank bursts, the flame pillar, ore nuggets spray. Bottom: the rare Gusher, and a Knocker burst"
+    }
+   ],
+   "details": [
+    "K1 Tank burst (my pick): every Siphon carries the fuel it stole in a tank on its back (that is the 'siphon'). Kill it and the tank bursts: the fuel catches as a pillar of flame, and the ore it stole sprays out as glowing nuggets in the ore's colours. You get your stuff back, with a bang.",
+    "Rare: 'GUSHER!' A Siphon with a full tank: a 15 m pillar and a fountain of nuggets (today's hoard).",
+    "Knockers carry a bigger tank: a wider pillar and more ore.",
+    "Bonus: the tank is a readable weak spot on the enemy.",
+    "Other options: K2 Scrap shower (they break into bolts and gears), K3 Ember return (a spark streaks back to your engine)."
+   ],
+   "recommended": "k1",
+   "options": [
+    {
+     "id": "k1",
+     "label": "K1 Tank burst + Gusher",
+     "detail": "Fuel pillar, ore nuggets."
+    },
+    {
+     "id": "k2",
+     "label": "K2 Scrap shower",
+     "detail": "Bolts and gears."
+    },
+    {
+     "id": "k3",
+     "label": "K3 Ember return",
+     "detail": "A spark flies home to the engine."
+    }
+   ],
+   "report": "reports/Mechanist - Playtest 1 engine and rewards v0.md"
+  },
+  {
    "id": "eng-throne-pyramid",
    "title": "Grand Engine: a pyramid with four corner towers",
    "question": "Which pyramid for the Grand Engine's end silhouette?",
