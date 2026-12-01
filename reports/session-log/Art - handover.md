@@ -109,6 +109,12 @@ Everything above "UPDATE" is history. Uncommitted at this point; the Lead commit
   - Gotchas: blended alpha doesn't show inside the haze volume, so use the dithered default; ground decals lie edge-on from the calib camera.
 - Cards updated: art-first-look (v03), art-palette (+ deep night), art-ps2-calib (round 3).
 
+**#26 Throne surround grey boxes: DONE (2026-12-01).**
+- Script `tools/blender/make_throne_surround.py -- <A|B|C|D|AB> [overwrite]` opens the v02 throne blend (never saved over), adds the option in a `Surround_<X>` collection, saves a copy, renders the 6 v02 cameras.
+- Blends: `ArtSource/Relic/Options/Surround/PH_RelicOpt2_Surround{A,B,C,D,AB}_s0_v01.blend`. Renders: `ArtSource/Relic/Options/renders/PH_RelicOpt2_Surround<X>_s0_v01_<1_top..6_centre>.png`.
+- A: hopper (top z 4.9, under the headers) + chute to the block + belt stub from the SE ground (kept behind the station camera) + sunken ash pit with grate at the outer corner. B: brass dial on the centre pit floor, 4 quadrant sectors 1-3-4-2, sector 1 (SE) lit ember. C: moat 15.5–17.5 m out, 1 m deep, coolant on S+E and ice on N+W (split at the SW corner, so the iso shows both), 4 bridges with low curbs. D: L-shaped grate per quadrant over a 6 m shaft, dull orange glow plane at the bottom; the towers stand on cross beams.
+- Next: GM builds the card. Then the points of interest (World environment v0 3b): stage-0 shapes only while idle; paintings wait for the director's answer on environment v2.
+
 **Open / next:**
 1. Wait for the director on art-ps2-calib r3 and art-palette deep night.
 2. **#26 (GM leads):** the engine is option 2, the **Flywheel Throne**. Art helps with grey-box options for the empty area around the 4 towers once the GM asks.
