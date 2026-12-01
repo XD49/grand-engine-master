@@ -2,77 +2,172 @@
   "dept": "systems",
   "cards": [
     {
-      "id": "sys-loop",
-      "title": "The first side (Loop v3)",
-      "question": "Is this the shape and the first side we build for Milestone 1?",
-      "summary": "Revised after your note. The factory loop never stops (build, test, research, build more, with the engine burn as its pulse). Raids interrupt it: drop everything, fight, come back to a damaged base. Milestone 1 is the whole south side, tier 0 + tier 1, about 2:15 h of play, ending at the east breach. New tech and bigger raids grow the side; the first 30 minutes are the first playtest.",
+      "id": "sys-pressure",
+      "title": "Raid pressure: which shape?",
+      "question": "Raids now come from your engine shipping, and a hidden director keeps you 'a little overwhelmed'. Which pressure shape do you want first?",
+      "summary": "Building never calls raids now. Each ship adds Noise; at 100 a raid comes. Raid size grows with the total you have shipped (Haul), so a slow builder gets smaller raids at a similar rhythm and a fast builder gets bigger ones. A hidden pressure meter (Strain: raiders alive, your health, wrecks, ore lost) is kept in a band by a director with three moods: build-up, peak, relax. All three options below are knob settings of the same system, retuned after playtests.",
       "images": [
         {
-          "file": "ArtSource/Board/Loop/loop_v3.png",
-          "caption": "Top: the factory loop with the raid as an interruption, and a burrow you choose as the second way out. Middle: the whole game, Milestone 1 boxed. Bottom: the first side against time: tech unlocks, raids growing, three peaks."
+          "file": "ArtSource/Board/Loop/pressure_v1.png",
+          "caption": "Strain over 30 minutes for each option. Green band = 'a little overwhelmed'. Red stripes = raids."
         }
       ],
       "details": [
-        "Tech across the side: drill lines by 0:05; better drills, belts and inserters in tier 0; Automation (assemblers) at about 0:40; Labs and Logistics at 0:50; the big drill at 1:10; Electronics (circuits) at 1:25; tier 1 complete at about 2:08.",
-        "Raids: about every 4 minutes in tier 0 and every 6 in tier 1, growing from 10 to about 78 points. The factory keeps running while you fight.",
-        "Three peaks: the first Knocker (0:27), the big raid with 2 Knockers (1:47), and the east breach (2:15), which is the finish line.",
-        "Knockers come in during tier 1, one tier earlier than the progression plan said, so the side ends with the bigger raids you asked for.",
-        "Pry bars only from tier completion: the first one when tier 1's research is done. Stage clears give gifts only. No breach before that.",
-        "Fighting is about 20% in tier 0, rising to about 30% in tier 1.",
-        "The first bot runs said fights were too safe (no one ever went down), so raids now push harder: some Siphons go for you directly, and a Knocker that is hit charges you."
+        "Noise per ship: about 10 for a normal ship, up to 30 for a greedy one; a slow floor of +2 a minute so nobody waits forever.",
+        "Raid size: 6 + 1.2 x the square root of everything shipped. 25 bars = 12 points, 300 = 27, 1,000 = 44, 3,000 = 72.",
+        "The director: when it's calm too long, raids come sooner and a few stray Siphons sneak in; when you are swamped, the next wave waits; after a raid, 60 s of quiet to mend.",
+        "Never: no raid while you are down, none in the first 4 minutes, none during a breach.",
+        "Bot checks: a slow builder and a fast builder must both sit in the band 50-70% of the time, with raid counts within 30% of each other.",
+        "Full write-up: reports/Systems - Tension director.md"
       ],
       "table": {
         "columns": [
           "",
-          "With a small burrow",
-          "Raids only"
+          "A. Steady band",
+          "B. Surges and rests",
+          "C. Rising tide"
         ],
         "rows": [
           [
-            "Ways into a fight",
-            "raids + burrows you choose",
-            "raids only"
+            "Raids in 30 min",
+            "about 5",
+            "about 3, bigger",
+            "about 8, one big"
           ],
           [
-            "Burrows from",
-            "~0:50 (tier 1), one at a time",
-            "later milestone"
+            "Between raids",
+            "a few strays, short rest",
+            "real calm (2 min)",
+            "pressure keeps climbing"
           ],
           [
-            "What clearing one gives",
-            "Noise down (next raid later, smaller) + ore",
-            "-"
+            "Minute 5 feels",
+            "a little busy",
+            "quiet, then a jolt",
+            "calm"
           ],
           [
-            "Extra work for Build A",
-            "small: reuses the breach waves and bounty",
-            "none"
+            "Minute 25 feels",
+            "a little overwhelmed, steady",
+            "big spike, then quiet",
+            "boss raid coming"
           ]
         ]
       },
-      "recommended": "burrow",
+      "recommended": "steady",
       "options": [
         {
-          "id": "burrow",
-          "label": "Yes, with a small burrow",
-          "detail": "Loop v3 as drawn, plus the player-chosen fight: a Siphon burrow at the side's edge from tier 1.",
-          "examples": [
-            "Minute 5: your first drill line runs; no raids yet.",
-            "Hour 1:15: a burrow is swelling at the south edge. You finish your circuit line, then go out and clear it, so the next raid comes later and smaller."
-          ]
+          "id": "steady",
+          "label": "A. Steady band (recommended)",
+          "detail": "Always a little pressured, small dips after each raid. Closest to 'a little overwhelmed all the time'."
         },
         {
-          "id": "raidsonly",
-          "label": "Yes, raids only",
-          "detail": "Loop v3 as drawn; going out on your own waits for a later milestone.",
-          "examples": [
-            "Minute 5: the same quiet build.",
-            "Hour 1:15: you are wiring your circuit line when the tell hits; 50 Siphons and a Knocker come for your drills."
+          "id": "surges",
+          "label": "B. Surges and rests",
+          "detail": "Fewer, bigger raids with real calm between. Sharper highs, more pure factory time."
+        },
+        {
+          "id": "tide",
+          "label": "C. Rising tide",
+          "detail": "Pressure climbs toward a big raid, then resets. A countdown to a boss fight."
+        }
+      ],
+      "report": "reports/Systems - Tension director.md"
+    },
+    {
+      "id": "sys-nest",
+      "title": "The nest: one twist",
+      "question": "You can go out and destroy the nest. Which one twist should it have?",
+      "summary": "The nest is the place the raiders come from, on the first side, in tier 1. You choose when to go and smash it. Four twists below; each is one rule on top of 'walk out, fight through, break it'. Names are drafts; the lore angle comes from the GM.",
+      "images": [
+        {
+          "file": "ArtSource/Board/Nest/nest_hoard.png",
+          "caption": "The Hoard: everything the Siphons stole from you piles up in the nest."
+        },
+        {
+          "file": "ArtSource/Board/Nest/nest_mock.png",
+          "caption": "The Mock Engine: a crude copy of your engine that beats like it; a Power Stroke on its beat cracks it."
+        },
+        {
+          "file": "ArtSource/Board/Nest/nest_noise.png",
+          "caption": "It Feeds on Your Noise: the nest swells with every ship; full means the next raid."
+        },
+        {
+          "file": "ArtSource/Board/Nest/nest_alarm.png",
+          "caption": "The Alarm: hitting the nest calls a raid on your base; a race on two fronts."
+        }
+      ],
+      "details": [
+        "Scope: Milestone 1, first side, tier 1. One nest, one twist. The fight uses the gun and the Power Stroke you already have.",
+        "Why the Hoard is recommended: every raid you lost now has a payback you can see. It turns losses into a reason to go out, and the spill is a big, happy payout (the stolen ore plus a bonus).",
+        "The Mock Engine is the most engine-themed and fits the lore best, but it needs a rhythm read on the nest (more work).",
+        "Feeds on Noise ties straight into the new raid clock: smashing it resets Noise, so it is a choice 'go now or ship more first'.",
+        "The Alarm is the most tense but punishes the player for going out; it might fight the 'little overwhelmed, not too much' rule."
+      ],
+      "table": {
+        "columns": [
+          "",
+          "Hoard",
+          "Mock Engine",
+          "Feeds on Noise",
+          "Alarm"
+        ],
+        "rows": [
+          [
+            "What you get",
+            "your stolen ore back + bonus",
+            "a big drop + a part",
+            "Noise reset, fewer raids for a while",
+            "a big drop"
+          ],
+          [
+            "Why go now",
+            "the pile is big",
+            "you have strokes ready",
+            "the next raid is close",
+            "you are ready to defend"
+          ],
+          [
+            "Risk",
+            "low",
+            "medium (timing)",
+            "medium",
+            "high (base under attack)"
+          ],
+          [
+            "Build cost",
+            "small",
+            "medium",
+            "small",
+            "small"
           ]
+        ]
+      },
+      "recommended": "hoard",
+      "options": [
+        {
+          "id": "hoard",
+          "label": "The Hoard (recommended)",
+          "detail": "The nest keeps all the ore the Siphons stole. Break it and it all spills back, plus extra."
+        },
+        {
+          "id": "mock",
+          "label": "The Mock Engine",
+          "detail": "The nest is a crude copy of your engine and beats like it. Only a revved Power Stroke on its beat cracks it."
+        },
+        {
+          "id": "noise",
+          "label": "It Feeds on Your Noise",
+          "detail": "The nest grows with each ship; when full it sends the next raid. Smash it to reset the clock."
+        },
+        {
+          "id": "alarm",
+          "label": "The Alarm",
+          "detail": "Hitting the nest calls a raid on your base at once. Kill the nest before the base falls."
         }
       ],
       "report": "reports/Systems - Loop v3.md"
     }
   ],
-  "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: task #1 revised again (Loop v3: the whole first side) for the director; task #10 paused until it is answered."
+  "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: sys-loop v3 approved (with the nest). Two new cards: sys-pressure (raid pressure shape) and sys-nest (the nest twist). Task #10 bot plans resume next."
 }

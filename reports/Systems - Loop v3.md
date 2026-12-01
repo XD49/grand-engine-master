@@ -1,6 +1,6 @@
 # Systems: the first side (Loop v3)
 
-Systems Designer, 2026-12-01. Milestone 1, work list task #1. **Draft for the director's yes** (board card `sys-loop`). Replaces `Systems - Loop v2.md`.
+Systems Designer, 2026-12-01. Milestone 1, work list task #1. **Approved 2026-12-01 with the nest** (card `sys-loop`, choice "burrow"). **Raids now come from engine shipping:** see `Systems - Tension director.md` (card `sys-pressure`). The nest's twist is card `sys-nest`. Replaces `Systems - Loop v2.md`.
 Diagram: `ArtSource/Board/Loop/loop_v3.png` (source `loop_v3.html`).
 
 **What changed from v2 (the director's notes):**
@@ -8,7 +8,7 @@ Diagram: `ArtSource/Board/Loop/loop_v3.png` (source `loop_v3.html`).
 - **The scope.** Milestone 1 is the **whole first side**: tier 0 plus tier 1, everything before the east breach. That is about 1:45 h of factory time, so about **2:15 h of play**. The first 30 minutes are the first playtest window, not the whole milestone.
 - **Kept from v2:** the whole-game strip, no breach inside the side, the first Knocker as a peak, and pry bars only from tier completion.
 
-**Names:** locked: Siphon, Driver. Draft (GM loop names v0): Knocker, Noise, Power Stroke, pry bar, Relief Driver. "Burrow" (below) is a new draft word for the GM.
+**Names:** locked: Siphon, Driver. Draft (GM loop names v0): Knocker, Noise, Power Stroke, pry bar, Relief Driver. "Nest" (was "burrow", below) is a draft word; the GM decides.
 
 ![The first side](../ArtSource/Board/Loop/loop_v3.png)
 
@@ -29,8 +29,8 @@ The engine burn is the factory loop's pulse. It is the one big gamble inside it,
 - You fight with the gun and the Power Stroke.
 - **Back to a damaged base:** the raid report says what was lost and wrecked; wrecks are marked; walk past them to mend. Then the factory loop picks up where it was.
 
-**Way out 2, a burrow (you choose to go):**
-- From tier 1, a Siphon **burrow** can dig in at the edge of the side, one at a time. Its marker grows on the map.
+**Way out 2, the nest (you choose to go; approved). Its one twist is card `sys-nest` (recommended: the Hoard, it keeps the ore the Siphons stole):**
+- From tier 1, a Siphon **nest** can dig in at the edge of the side, one at a time. Its marker grows on the map.
 - If you go out and clear it, you get an ore bounty, and Noise drops, so the next raid comes later and smaller.
 - If you leave it, the next raid comes from it, a bit bigger.
 - **This is a card option for M1.** It is small because it reuses the breach code (waves at a spot, then a bounty). If the director says "later", the diagram's dashed path stays a placeholder and Milestone 1 has raids only.
@@ -50,7 +50,7 @@ The engine burn is the factory loop's pulse. It is the one big gamble inside it,
 | 0:31–0:40 | 0 | stage 2 clears | 30, 33 | "One more round: assemblers are next." |
 | **0:40** | **1** | **Automation: assemblers** (gears by machine) | | The tier-1 door. Hands get freed again. |
 | 0:40–1:00 | 1 | **Labs** (research runs itself), **Logistics** (splitters), Refining I, Fast smelting | every ~6 min: 36, 39, 42 | The factory sprawls; you rebuild by choice. |
-| **~0:50** | 1 | | the first **burrow** (if in M1) | A fight you choose. |
+| **~0:50** | 1 | | the first **nest** (if in M1) | A fight you choose. |
 | 1:00–1:20 | 1 | Engine capacity II, **Deep drilling** (big drill), stage 3 clears | from 1:00, a Knocker in every second raid: 45 (with a Knocker), 48, 51 (with a Knocker) points | Raids grow with your factory. |
 | 1:20–1:40 | 1 | **Electronics: circuits**, Fast belts, Engine tolerance I, sockets II | a Knocker in every raid: 60–66 points | The base is a machine now. |
 | **~1:47** | 1 | | **the big raid: 2 Knockers + 78 Siphons (90 points)** from two directions | **Peak 2**, the side's biggest fight before the breach. |
@@ -66,9 +66,9 @@ The engine burn is the factory loop's pulse. It is the one big gamble inside it,
 | Knob | Today (v8.2) | Loop v3 |
 |---|---|---|
 | First raid | 5–7 min | keep |
-| Gap | 4 → 2 min with Noise | **tier 0: about 4 min; tier 1: about 6 min** (fewer, bigger raids as the factory grows) |
-| Size | 2 + 10 × Noise/100 Siphons | **points = 3.7 × √(play minutes) × (1 + Noise/100)**; Siphon 1, Knocker 6; the two peak raids × 1.3 |
-| Noise (typical) | | 0 → 50 over tier 0, 50 → 90 over tier 1 |
+| Gap | 4 → 2 min with Noise | **when Noise reaches 100; Noise fills only from engine ships** (about 10 per ship, +2/min floor), held in the pressure band by the tension director. About 4–6 min for a typical player. |
+| Size | 2 + 10 × Noise/100 Siphons | **points = 6 + 1.2 × √Haul** (Haul = bars shipped in total); Siphon 1, Knocker 6; the two peak raids × 1.3. *(Was 3.7 × √(play minutes); replaced so slow builders don't get big raids for free.)* |
+| Noise from drill surges | yes | **removed**: building never calls raids, only the engine does |
 | Knockers | from 10:00 | **one herald at about 0:27, then from 1:00 one in every second raid, from 1:20 one in every raid, 2 in the big raid** |
 | Arrival | all at once | 3 waves about 20 s apart; at most 40 raiders alive |
 | Sizes | 2–12 | 10 at the first raid, about 36 at the start of tier 1, about 90 at the big raid |
@@ -90,12 +90,12 @@ Q gas + E shift, like the burn. Damage 4 / 8 / 14 / 8 by grade, × ship power 1.
 
 ## What Build A needs (changes from v2 in bold)
 1. **The tell** (5–8 s), heavier for a Knocker.
-2. **Raid size by points with the new time-based formula; gaps by tier (4 → 6 min); Knockers on the v3 schedule** (replaces `BruteFrom = 600`).
+2. **Raids from shipping plus the tension director** (`Systems - Tension director.md`): Noise only from ships (remove `Fight.OnSurge` Noise), a raid at Noise 100, size from Haul, Strain meter, three moods (build-up with strays, peak with held waves, relax), all numbers in `knobs.csv`; the bot logs `STRAIN` and `MOOD`. Knockers on the v3 schedule (replaces `BruteFrom = 600`).
 3. Raid-held bounty and the raid report line, **plus wreck markers after the raid** ("back to a damaged base").
 4. The Power Stroke on Q/E, with the 15 s floor.
 5. **Tier gates by research, not by stages:** a stage clear gives a gift pick only. **The first pry bar comes when the tier-1 research set is done** (see "Bot check" below), and a breach cannot start before that, even with a pry bar left over (`Fight.OnStage`, `Fight.CanBreach`).
 6. The bot fights in Fight mode (for #10).
-7. **Only if the card picks it:** the burrow, reusing the breach waves and bounty, with a Noise drop when it is cleared.
+7. **The nest (approved):** reuses the breach waves and bounty; clearing it drops Noise. Plus its one twist, once card `sys-nest` is answered (the Hoard needs a per-nest store of stolen ore and a spill on death).
 8. **Raid pressure that bites** (see "Bot check" below): Siphon biters, Knocker charges, slower regen, a bigger carry. Numbers in the table there.
 
 **Not in Milestone 1:** the second side and beyond, Blowlamps, armour levels, turrets (tier 2), copy-paste. **[EQ-1]**, the tier-1 equipment roll in the progression plan, stays a placeholder until the director designs it.
@@ -137,9 +137,9 @@ The bot never gets hurt for two reasons. It shoots perfectly from Build mode at 
 - If downs stay at 0, raise the biter share to 1 in 3 before touching damage.
 
 ## For Art (task #6), unchanged in substance
-Two enemies (Siphon, Knocker). Knockers are rare in tier 0 and common late in tier 1. Ore spills are the only pickup. Damage looks: whole / damaged / wrecked, plus "being mended". Wreck markers after a raid are new. If the burrow is in, it needs a mound that grows at the side's edge.
+Two enemies (Siphon, Knocker). Knockers are rare in tier 0 and common late in tier 1. Ore spills are the only pickup. Damage looks: whole / damaged / wrecked, plus "being mended". Wreck markers after a raid are new. If the nest is in, it needs a mound that grows at the side's edge.
 
 ## What the playtests should tell us
 - **Window 1 (30 min):** did raids feel like interruptions you wanted to answer, or chores? Did the first Knocker feel like the high point?
-- **Window 2 (the whole side):** did the factory keep pulling you back between raids? Did tier 1 feel like a new game (assemblers, labs)? Did the big raid feel earned? If burrows are in, did you go out by choice?
+- **Window 2 (the whole side):** did the factory keep pulling you back between raids? Did tier 1 feel like a new game (assemblers, labs)? Did the big raid feel earned? If nests are in, did you go out by choice?
 - At the breach: did you want to see the east?

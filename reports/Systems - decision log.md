@@ -75,7 +75,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 ### SD-005 No pollution, no nest expansion; capped Attention drives raids
 - Status: Approved (2026-12-01, director on the Approval Board, card sys-rules-economy, approved as a group)
 - Area: fight, pacing
-- Decision: Raids are driven by Attention (your winnings) and Dark pressure, not pollution. Dens never spread. Attention has a cap, and the raid size it can buy has a ceiling per tier.
+- Decision: Raids are driven by Attention (your winnings) and Dark pressure, not pollution. Nests never spread. Attention has a cap, and the raid size it can buy has a ceiling per tier.
 - Why: Keep Factorio's good part (pressure follows your growth, and you can read it) and drop what Wube itself called busywork (FFF-445). The cap is Factorio's FFF-283 lesson: pressure must follow size without snowballing.
 - Reference: F13, F14, F15, change and drop.
 - Turned down: Pure timer raids (no link to how you play). Factorio-style expansion (busywork).
@@ -125,7 +125,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 ### SD-010 Measure the build / fight split
 - Status: Approved (2026-12-01, director on the Approval Board, card sys-split: "rising, factory first")
 - Area: pacing
-- Decision: The bot pace line logs the share of time in Fight mode per tier. Target about 75/25 at tier 0, about 55/45 at tiers 1–3, about 45/55 at tiers 4–6, about 50/50 over a world. Most fight time should be fights the player chose (breaches, dens, missions), not home raids.
+- Decision: The bot pace line logs the share of time in Fight mode per tier. Target about 75/25 at tier 0, about 55/45 at tiers 1–3, about 45/55 at tiers 4–6, about 50/50 over a world. Most fight time should be fights the player chose (breaches, nests, missions), not home raids.
 - Why: The director's frame is half and half. Without a number we cannot tune it.
 - Reference: design frame; H8 (chosen missions) and F13 (forced attacks).
 - Turned down: 50/50 from minute one (the factory needs teaching first; open question 3 in the study).
@@ -135,7 +135,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 ### SD-011 Veins never run dry (for now)
 - Status: Approved (2026-12-01, director on the Approval Board, card sys-veins: "veins never run out (as now)"; relayed by the Lead)
 - Area: world
-- Decision: Veins do not deplete. Expansion is pulled by richness growing with distance, ores that only exist further out, and dens guarding rich land.
+- Decision: Veins do not deplete. Expansion is pulled by richness growing with distance, ores that only exist further out, and nests guarding rich land.
 - Why: Depletion is Factorio's expansion engine, but it also means rebuilding mines, which is a chore. Wube cut outposts on Vulcanus for the same reason (FFF-417).
 - Reference: F19, drop; F18, copy.
 - Turned down: Factorio depletion (chore). "A vein runs cold" as a casino twist (kept as an option for the director).
@@ -202,6 +202,26 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Numbers: in Milestone 1 the only call-down is the engine strike; it moves onto the burn's Q gas + E shift (`Systems - Loop v1.md`).
 - Check: the playtest asks "did revving every call feel good, or slow in a crisis?" Revisit when the second call-down arrives.
 
+### SD-018 The first side: factory loop with interrupts, plus the nest
+- Status: Approved (2026-12-01, director on the Approval Board, card sys-loop v3, choice "burrow", now called the nest)
+- Area: loop, scope
+- Decision: The factory loop never stops; raids interrupt it; the nest is a fight the player chooses. Milestone 1 is the whole first side (tier 0 + 1, about 2:15 h of play), ending at the east breach. Tier gates by research, not stages.
+- Why: The director's notes on v1 and v2: a long game, the factory as the core, one side for M1.
+- Reference: `Systems - Loop v3.md`.
+- Turned down: raids only in M1 (no nest).
+- Numbers: in Loop v3; raid numbers now in SD-019.
+- Check: R1a, R1b, R10.
+
+### SD-019 Raids come from engine shipping, held by a tension director
+- Status: Draft (2026-12-01; the director asked for it; the pressure shape is card sys-pressure)
+- Area: fight, pacing
+- Decision: Noise fills only from engine ships (about 10 per ship, +2/min floor); a raid comes at 100. Raid size = 6 + 1.2 × √Haul. Drill-surge Noise is removed. A hidden Strain meter is kept in a band (35–65) by a director with build-up (faster Noise, stray Siphons), peak (held waves) and relax (60 s quiet) moods.
+- Why: The director: "triggered by our engine shipping and not through the building progression ... a little bit overwhelmed all the time, but not too much and not too little."
+- Reference: `Systems - Tension director.md`; Left 4 Dead's director (build-up, peak, relax).
+- Turned down: raid size from play minutes or tier (slow builders would face big raids for nothing).
+- Numbers: all in the knobs table of the Tension director page (guesses).
+- Check: R11, R12, R13.
+
 ## Bot test plans: raids and pacing (work list #10, draft)
 Systems, 2026-12-01. These are the bot runs that check the numbers in `Systems - Loop v1.md` before a person plays. The Coder runs them; Systems reads the logs and moves the numbers. Names follow the GM's draft words (Knocker, Noise, Power Stroke).
 
@@ -242,4 +262,4 @@ Each run is `BotPlayer.Run(8, minutes)` on a new world, with 5 seeds per run unl
 R8 first (the Coder's 40-minute baseline). Then, once Build A lands: R1, R2, R4, R5. Then R3, R6, R7, R9. Systems writes a short result table into this log after each batch and moves the numbers on the loop page.
 
 ### Tier check
-`tiers.csv` puts tier 1 "Automation" at a 30-minute factory-time target. That matches Loop v2: the first 30 minutes of play are tier 0, and tier 1 opens just after. R8 reports the real time. The plan is paused until the director answers `sys-loop` v3. **Loop v3 changes to apply when it resumes:** R1 becomes two runs, R1a (the first 30 minutes, playtest window 1) and R1b (the whole first side to the east breach, about 2:20 h: tier 1 by 0:40 ±10 min, tier 1 complete by 2:00–2:20, breach won). R5 follows the v3 Knocker schedule (a herald at 0:27, then from 1:00). R6 runs the v3 size formula (3.7 × √minutes × (1 + Noise/100)) over the whole side. If the burrow is picked, add R10: the bot clears burrows when idle; check that Noise falls and the next raid comes later.
+`tiers.csv` puts tier 1 "Automation" at a 30-minute factory-time target. That matches Loop v2: the first 30 minutes of play are tier 0, and tier 1 opens just after. R8 reports the real time. **Loop v3 changes to apply when it resumes:** R1 becomes two runs, R1a (the first 30 minutes, playtest window 1) and R1b (the whole first side to the east breach, about 2:20 h: tier 1 by 0:40 ±10 min, tier 1 complete by 2:00–2:20, breach won). R5 follows the v3 Knocker schedule (a herald at 0:27, then from 1:00). R6 runs the new size formula (6 + 1.2 × √Haul, SD-019) over the whole side. The nest was picked (SD-018), so add R10: the bot clears nests when idle; check that Noise falls and the next raid comes later. **New for SD-019:** R11 slow builder, R12 fast builder, R11 vs R12 on the same seeds, and R13 never ships (setups and pass bands in `Systems - Tension director.md`, section 6). The plan is no longer paused.
