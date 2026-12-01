@@ -48,7 +48,7 @@ Background: `reports/UI Designer - UI audit and HUD v1.md` (the audit, the burn 
   - Do not go below 6 px.
 - **The prompt band is fixed at `y` 918–958 in every mode.**
   - This includes build, fight and hand mining.
-  - "H  To arms", "E  Pour 18 ore into the tray", "Hold E  Breach the east seal" and the ruin hover all use this one band.
+  - "H  To arms", "E  Pour 18 ore into the tray", "Hold E  Pry open the east seal" and the ruin hover all use this one band.
   - The band never moves when the hotbar hides, so the player's eye never has to hunt for it.
 - **Clearance check: passes.**
   - Prompt bottom 958 vs item name top 970: 12 px clear.
@@ -156,7 +156,7 @@ The F12 block:
 |---|---|---|
 | Health segments + dash pips | bottom left, `x` 24 … 324, `y` 960 … 1048 | as in the v1 fight picture |
 | **Power Stroke charges** | bottom right, `x` 1616 … 1896, `y` 990 … 1048 | **short rounded bars, not diamonds** (Art fix 2). Lit bars are brass; empty bars are steel_lo; the one charging fills left to right. **No ammo counter in M1** (Systems) |
-| Prompt band | `x` centred, at most 900 wide (510 … 1410), `y` 918 … 958 | "H  To arms" (Blow-by near beat), "Hold E  Breach the east seal" |
+| Prompt band | `x` centred, at most 900 wide (510 … 1410), `y` 918 … 958 | "H  To arms" (Blow-by near beat), "Hold E  Pry open the east seal" |
 | Crosshair | centre | — |
 | Enemy markers | over raiders / at the screen edge | **spiked**: a 4-point star in danger red (Art fix 2), not diamonds |
 
@@ -175,7 +175,7 @@ Locked rule (sys-first-raid, raid addendum A): **no wave text on screen.** The b
 | `Fight.cs:473` (flash at the start) | `BREACH in 20s: the east side. Get in place!` | **no flash** (the objective line above carries it) |
 | `Fight.cs:490` (flash, group 1) | `THE SEAL CRACKS   hold the line: 3 waves` | L0 moment **"SEAL CRACKS"** (2 words, 0.9 s), keeping today's Kick 0.45 and boom. No subline |
 | `Fight.cs:491` (flash, groups 2 and 3) | `BREACH WAVE 2/3` | **no word.** A small Kick (0.15) and the seal bar's jump say it |
-| `Engineer.cs:307` (the prompt at a sealed side) | `Hold E: BREACH the east side   (3 waves; if you go down, it fails)` | prompt band: **"Hold E  Breach the east seal"**. The "if you go down, it fails" warning becomes a one-time L4 hint under the objective, the first time only |
+| `Engineer.cs:307` (the prompt at a sealed side) | `Hold E: BREACH the east side   (3 waves; if you go down, it fails)` | prompt band: **"Hold E  Pry open the east seal"**. The "if you go down, it fails" warning becomes a one-time L4 hint under the objective, the first time only |
 | `HudFight.cs:23` (the fight strip) | `BREACH at the east: wave 1/3, 12 left` | → **F12 debug only.** Debug may say "wave"; code and telemetry keep "wave" too, as Fight.cs:164 says |
 
 The win (`WinBreach`) stays as it is in M1. "A side opens" is not an M1 moment (Systems): the breach comes after M1, so #41 is a text fix only for now.

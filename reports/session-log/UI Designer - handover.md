@@ -55,9 +55,9 @@ First job (UI audit + HUD v1) is **done as a draft** and sent to the Lead with a
   - No breach banner.
   - The objective line says "Get to / Hold the east seal" with one seal bar.
   - The moment word is "SEAL CRACKS".
-  - The prompt is "Hold E  Breach the east seal".
+  - The prompt is "Hold E  Pry open the east seal" (the GM's change: "pry bar" is a locked name).
   - Wave text appears only in debug.
-  - The GM still needs to confirm these words.
+  - The GM confirmed these words. The spec was committed as b344981; the "Pry open" line changed after that commit.
 - **Next:** the research write-up, the engine instruments on the Pulpit, the hotbar icon set, and the burn and fight final pictures if the Lead asks for them.
 
 ## Notes
