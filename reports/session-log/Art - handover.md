@@ -230,3 +230,16 @@ Everything above "UPDATE" is history. Uncommitted at this point; the Lead commit
 - Card: tools/comfy/make_frostcrust_sheet.py -> reports/board/img/Art - Frost crust looks v0.png.
 - Heads-up from the Lead: UI duty (instruments, icons) may move to a new UI Designer; Art would keep the Style Guide. No action until the director decides.
 - LD backs frost crust B. Limit: the rime creep onto the ground stays within ~1 m of the slot (ring-0 slots sit near the mouth and tray lanes; frost there would read as a blocker). The v0 frost plate is already ±1.0 m in x and ±0.9 m in y past the veins; keep it so.
+
+## 2026-12-02: director answers (Lead relay), work order
+1. art-ps2-try: grime BETWEEN round 2 and round 3; make the full set that way.
+2. art-blowby-look: A, the rolling bank (not B); it's the base for the Coder and Sound.
+3. art-frost-crust: REVISE, "Nothing looks nice right now... maybe it needs textures"; try textured versions and make a new card.
+4. Gasket = port B: one wide 24 m port per face. Make the gate geometry.
+5. UI Designer: style check of HUD v1 mockups (reports/board/img/UI Designer - *.png) + the FULL stamp and frost ring as world decals.
+Order: ps2 set -> frost crust -> gate -> UI style check.
+- DONE ps2 full set: tools/blender/make_ps2_bigtex_r4.py (v17, knobs 1.27/0.1/1.17/0.9/0.2, rust halfway; adds tower_E/N/W sheets) -> tex/v17, bigtex/*_v17. Card tools/comfy/make_ps2_set_sheet.py -> reports/board/img/Art - PS2 texture full set.png.
+- DONE frost crust round 2 textured: tools/blender/make_frostcrust_tex.py (v02; numpy textures from Rock064/Snow015, reduce16, Closest; blob_poly ragged decals; per-slot cams ortho 9 yaw 20 at 640x360) -> ArtSource/Environment/FrostCrust/tex + renders/*_tex_v02. Card tools/comfy/make_frostcrust_tex_sheet.py -> Art - Frost crust round 2 textured.png.
+- NEXT: Gasket port B (one 24 m port per face) gate geometry, then the UI style check + FULL stamp / frost ring decals.
+- DONE Gasket port B: tools/blender/make_gasket_portb_s0.py (imports make_forecourt_s0, GATE 12.5, VER v02): port = tiles -12..+12 (25 m, per LD doc, not 24), flush worn sill (0.06 m) in the port, two ruined piers per port (1.6 m sq, 2.4-3.4 m, at +-13.3), south demo with basin-lane belts and a player funnel. Card: tools/comfy/make_gasket_portb_sheet.py -> Art - Gasket port B v0.png.
+- NEXT: UI style check (reports/board/img/UI Designer - *.png) + the FULL stamp and frost ring as world decals.
