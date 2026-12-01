@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Build A retune 1 for the Coder (reports/Systems - Build A retune 1.md): raid stopgaps until the tension director, research costs about 3-4x up in techs.csv, bot think time",
-      "waiting": "Director: sys-pressure and sys-calldowns; Coder: next bot run with retune 1",
+      "doing": "Build A retune 2 (reports/Systems - Build A retune 2.md): raid size curve, fuller raids, fewer strays, nest spotting; Coder calls confirmed; R1b plan",
+      "waiting": "Coder: retune 2 + R1b run (2:20 h, 2 seeds); director: sys-pressure, sys-calldowns",
       "blocked": ""
     },
     {

@@ -70,6 +70,8 @@ Never: no raid while the Driver is down, none in the first 4 minutes, none durin
 | **R11 vs R12** | same seeds | raids per hour within 30% of each other; points per raid follow Haul |
 | **R13 Never ships** | the bot builds but never ships, 30 min | a raid about every 15 min from the floor; strays keep Strain off 0 |
 
+**Pass bands revised after Build A (retune 2):** "in the band 50–70% of play time" above is replaced. During raids, Strain is in the band at least 50% of the Peak time and over 80 less than 10%. Over the whole run, Strain is over 5 for 35–55% of the time, with no stretch at 0 longer than 3 min after the first raid. Tier 0 is about 75% factory time, so the band is for fights, and the hum between raids comes from strays.
+
 The bot logs a `STRAIN` line every 10 s and a `MOOD` line on each change, so the curve can be drawn after the run.
 
 ## The director's choice (card `sys-pressure`)
