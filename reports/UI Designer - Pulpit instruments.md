@@ -37,6 +37,12 @@ The rev instrument is drawn the same way everywhere, so the player learns it onc
   - Nothing tall stands between the camera and the box (Coder objective 5).
   - Even so, the HUD close-up is what the player reads in a burn. The world box only has to be recognisable from the iso camera and in the cut-away.
 - **Art fix 1 applies:** the dial's inner disc is haze #3A3F46, not near-black.
+- **The spec does not depend on where the Pulpit sits.** The director's intake tray redo may move the Pulpit. Only these things are fixed, all relative to the box itself:
+  - the parts and their order on the face;
+  - the face tilts toward wherever the F camera ends;
+  - nothing tall stands between that camera and the box.
+  - The HUD close-up is screen space, so it never moves with the box.
+  - If the box moves, Art and the Coder only re-aim the tilt. The fade from box to HUD keeps working, because it starts from wherever the box is on screen.
 
 ## 3. Fight mode: the mini dial (proposal 5)
 
