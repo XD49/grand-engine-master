@@ -1,0 +1,1 @@
+f=$(cat | tr -d '\n' | sed -n 's/.*"transcript_path" *: *"\([^"]*\)".*/\1/p' | sed 's/\\/\//g'); d="D:/Game Dev/Dopamine Factory/chat-log"; mkdir -p "$d"; cp "$f" "$d/$(date +%Y%m%d-%H%M)-$(basename "$f")"

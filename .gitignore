@@ -56,3 +56,6 @@ desktop.ini
 
 # playtest logs (local)
 **/PlaytestLogs/
+
+chat-log/
+.claude/settings.local.json
