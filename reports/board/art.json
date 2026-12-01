@@ -763,6 +763,96 @@
           "caption": "3: Blender painterly, no AI"
         }
       ]
+    },
+    {
+      "id": "art-first-look",
+      "title": "Universe first look: 2 test pictures (ComfyUI)",
+      "question": "Is this the right first look, and should the game look PS2 or PS1?",
+      "summary": "The GM and Art picked two scenes from the lore: Home (the Waking Engine at dusk) and the Wilds (a bore-temple circle). Each is our Blender grey box painted over in ComfyUI on this PC, then shown at a PS2 and a PS1 look.",
+      "details": [
+        "Lore rule from the GM: a cold blue-grey world; the only warm light is engine fire. The Last Exhaust smoke wall is on the horizon.",
+        "Workflow: grey box (our real shapes) -> ComfyUI paint-over (18-38 s per picture) -> console look. Prompts and settings are saved with every picture.",
+        "ComfyUI here has only the Wan 2.2 video model (no still-image model, no ControlNet). It works, but it holds small details poorly: faint dot rows, a weak crater pool.",
+        "Big step up: a still-image model (SDXL about 7 GB or Flux about 12 GB) plus a depth/line ControlNet (1-3 GB) to lock our shapes. That needs your OK to download.",
+        "PS1 vs PS2: PS1 is chunkier, with dither, 15-bit colour and half the resolution; PS2 is cleaner and easier to read in a swarm. Our locked style is PS2.",
+        "Concept pictures only; nothing AI-made goes into the game."
+      ],
+      "recommended": "ps2_download",
+      "options": [
+        {
+          "id": "ps2_download",
+          "label": "Good start: keep PS2, OK the model download",
+          "detail": "Add a still-image model + ControlNet, redo both scenes at full detail, then one scene per region.",
+          "examples": [
+            "Same two scenes again with crisp dot rows, the broken tower and the crater pool held exactly"
+          ],
+          "images": [
+            {
+              "file": "reports/board/img/Art - first look 1 Home PS2.png",
+              "caption": "Home, PS2 look"
+            },
+            {
+              "file": "reports/board/img/Art - first look 2 Wilds PS2.png",
+              "caption": "Wilds, PS2 look"
+            }
+          ]
+        },
+        {
+          "id": "ps1",
+          "label": "Go PS1",
+          "detail": "Lower resolution, dithered 15-bit colour, wobbly textures in the game too.",
+          "examples": [],
+          "images": [
+            {
+              "file": "reports/board/img/Art - first look 1 Home PS1.png",
+              "caption": "Home, PS1 look"
+            },
+            {
+              "file": "reports/board/img/Art - first look 2 Wilds PS1.png",
+              "caption": "Wilds, PS1 look"
+            }
+          ]
+        },
+        {
+          "id": "ps2_nodownload",
+          "label": "Keep PS2, no new downloads",
+          "detail": "Keep using the installed Wan model; less detail, faster to accept.",
+          "examples": []
+        },
+        {
+          "id": "redo",
+          "label": "Different scenes or mood",
+          "detail": "Tell the GM and Art what to change in the scene plan.",
+          "examples": []
+        }
+      ],
+      "report": "reports/Art - Universe first look plan.md",
+      "images": [
+        {
+          "file": "reports/board/img/Art - first look 1 Home PS2.png",
+          "caption": "Home: the Waking Engine at dusk (PS2 look)"
+        },
+        {
+          "file": "reports/board/img/Art - first look 2 Wilds PS2.png",
+          "caption": "Wilds: the bore-temple circle, Siphons at their nest (PS2 look)"
+        },
+        {
+          "file": "reports/board/img/Art - first look 1 Home PS2 vs PS1.png",
+          "caption": "Same picture: PS2 (left) and PS1 (right)"
+        },
+        {
+          "file": "reports/board/img/Art - first look 2 Wilds PS2 vs PS1.png",
+          "caption": "Same picture: PS2 (left) and PS1 (right)"
+        },
+        {
+          "file": "reports/board/img/Art - first look 1 Home grey box.png",
+          "caption": "The grey box that Home was painted from (our real shapes)"
+        },
+        {
+          "file": "reports/board/img/Art - first look 2 Wilds grey box.png",
+          "caption": "The grey box that Wilds was painted from"
+        }
+      ]
     }
   ],
   "needs": "a) Decisions I bring: pick one (most often), yes/no, a number or range (densities, budgets), and approve an image or a build (renders and in-game screenshots of each stage, before/after). Sometimes pick several (e.g. which finishes to keep). b) To judge a card the director must see: images first (renders, in-game screenshots at the real camera, before/after side by side, sharp pixels not smoothed), palette swatches drawn from the hex values, small comparison tables, and a link to the report section. c) Back besides the choice: an optional note, and a way to mark 'show me a sketch first' or 'talk to me first'; for image approvals, 'approve as final' vs 'approve this stage, keep going' (that drops the PH_ prefix or not). d) Also helpful: each team's status line (working, waiting, blocked on which card), a queue showing what each answer unblocks, a gallery of approved art (the look reference everyone builds against), and the PH_ placeholder list with each item's stage so the director can see what's still placeholder."

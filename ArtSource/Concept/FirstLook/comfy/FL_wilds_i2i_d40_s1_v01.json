@@ -1,0 +1,12 @@
+{
+ "mode": "i2i",
+ "image": "ArtSource/Concept/FirstLook/FL_wilds_grey_v01.png",
+ "denoise": 0.4,
+ "seed": 1,
+ "steps": 30,
+ "cfg": 5.0,
+ "prompt": "A screenshot from a PlayStation 2 era 3D video game from 2003. A wide eye-level view of a cold, barren frost-pale plain at blue-grey dusk. A ring of round stone towers stands in the middle: each tower is a thick pale stone drum like an engine cylinder, with a domed forged-steel top like a piston crown, carved grooves, a row of four carved dots above a dark doorway. One tower is broken in half. In the middle of the ring lies a dead, cold engine block. On the right, a crater with a dark still pool, and on its rim a heap of scrap metal with a warm orange glow inside. Small thin four-legged scavenger creatures with tiny orange lanterns creep near the scrap heap. On the horizon, a low dense wall of grey-brown smoke. Low poly models with hard edges, small low-resolution realistic textures of stone and steel, slightly blurry texture filtering, simple vertex lighting, distance fog, the only warm light is the orange fire glow, everything else cold blue-grey.",
+ "negative": "skulls, gothic, candles, latin text, letters, words, watermark, logo, chrome, hot rod, sci-fi panels, neon, high poly, smooth subdivision surfaces, photoreal 4k, glossy modern render, anime, black metal, rust, blurry, motion blur, people crowd",
+ "model": "wan2.2_ti2v_5B_fp16",
+ "seconds": 18.0
+}

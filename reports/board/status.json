@@ -15,8 +15,8 @@
     },
     {
       "dept": "art",
-      "doing": "#18: concept-art methods card (art-concept) ready: one test scene made 3 ways (AI from text, AI paint-over of our grey box, Blender painterly) + human-artist costs; notes in reports/Art - Concept art methods v0.md",
-      "waiting": "director on art-concept, art-colours and art-palette; splitter and crossing on hold",
+      "doing": "#18: universe first look with the GM: 2 ComfyUI paint-overs (Home, Wilds) at PS2 and PS1 looks, card art-first-look, plan in reports/Art - Universe first look plan.md",
+      "waiting": "director on art-first-look (PS1 or PS2, OK to download a still-image model + ControlNet), art-concept, art-colours, art-palette; GM lore check",
       "blocked": ""
     },
     {
@@ -27,8 +27,8 @@
     },
     {
       "dept": "mechanist",
-      "doing": "#15 Lore whole picture v0 done (with region map + timeline); #7 loop-names card ready to post",
-      "waiting": "God name (locks #7 and the god part of #15)",
+      "doing": "Lore check of first look v01 done (in Art plan section 8); #7 loop-names card ready to post",
+      "waiting": "God name (locks #7); Art v02 images after style calibration #19",
       "blocked": ""
     }
   ]

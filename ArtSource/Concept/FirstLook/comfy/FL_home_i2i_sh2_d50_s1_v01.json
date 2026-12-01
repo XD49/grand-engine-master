@@ -1,0 +1,13 @@
+{
+ "mode": "i2i",
+ "image": "ArtSource/Concept/FirstLook/FL_home_grey_v01.png",
+ "denoise": 0.5,
+ "shift": 2.0,
+ "seed": 1,
+ "steps": 30,
+ "cfg": 5.0,
+ "prompt": "A screenshot from a PlayStation 2 era 3D video game from 2003, a three-quarter view from above. A colossal ancient engine stands on a stone plateau at cold blue-grey dusk: a plus-shaped machine of four long forged-steel engine blocks with rows of vertical cylinders, huge spoked flywheels, four tall exhaust towers each crowned with small orange flames, and a pale beam of light rising from a glowing pit at its centre. Around it on the frost-pale ground stand small round domed stone shrines with rows of carved dots over their doors. In the foreground, small crude player-built machines: bolted box furnaces, a drill, a short conveyor belt and a chest, new and dented. A tiny worker figure stands at a lever box beside the engine. A shallow crater with a dark pool in the middle distance, and a low dense wall of grey-brown smoke far away on the horizon. Low poly models with hard edges, small low-resolution realistic textures of steel and stone, simple vertex lighting, distance fog. The only warm light is the orange engine fire; everything else is cold blue-grey.",
+ "negative": "skulls, gothic, candles, latin text, letters, words, watermark, logo, chrome, hot rod, sci-fi panels, neon, high poly, smooth subdivision surfaces, photoreal 4k, glossy modern render, anime, black metal, rust, blurry, motion blur, people crowd",
+ "model": "wan2.2_ti2v_5B_fp16",
+ "seconds": 28.0
+}
