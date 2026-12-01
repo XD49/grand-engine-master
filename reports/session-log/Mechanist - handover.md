@@ -92,3 +92,7 @@ GM, the team role that owns engine truth, lore and names (the Lexicon). Rules: `
 - #22: POI list in environment v0 section 3b; ring clock in section 3. Card gm-environment v2 waits on Art paintings (POIs + before/after).
 - #7: Loop names v2 batch 1 + cards gm-names-v2-1, gm-fall-name, gm-edge-name (74b5109). Picture scripts in scratchpad 581e523d.../names_sheet.py, fall_edge.py.
 - Next: Lexicon knock-ons; names batch 2 after the director answers.
+
+## Update 2026-12-01 (later)
+- On the board (v46), waiting on the director: eng-throne-pyramid (pick P2), gm-god-engine (R1+R2, Ring), gm-fall-name (Great Silence), eng-scale (1.5x), eng-bar-mechanism (M1 Casting Wheel), gm-kill-reward (K1 Tank burst + Gusher). Docs: Throne surround v0 s5, God Engine look and reveal v0, Playtest 1 engine and rewards v0. Rename list batch 1 sent to Coder via Lead.
+- Next when answers come: lock in Lexicon/lore; Sleeper explanation + R2 later; names batch 2.
