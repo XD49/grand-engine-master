@@ -116,6 +116,80 @@ namespace GrandEngine
             for (int s = 0; s < 4; s++) if (seals[s]) seals[s].SetActive((open & (1 << s)) == 0);
         }
 
+        // ---- R3 gap-seek: what raiders can't walk over, and where the gaps are
+        // a barrier tile on the Gasket row: a footing piece, a sealed port, or anything solid built on the sill or a corner
+        public static bool Barrier(Vector2Int t, out int face)
+        {
+            int k = KindAt(t, out face);
+            if (k == 0) return false;
+            if (k == 1) return true;
+            if (k == 2 && !EngineCore.SideOpen(face)) return true;
+            var b = Grid.At(t); return b != null && !b.wrecked && Gleaner.Solid(b);
+        }
+        static float M(int face, Vector3 v) => Vector3.Dot(v, Fight.Out(face));
+        public static bool Crosses(int face, Vector3 p, Vector3 dest) => (M(face, p) > Row) != (M(face, dest) > Row);
+        static Vector2Int RowTile(int face, int i) { var d = Grid.Dirs[face]; return d * Row + new Vector2Int(-d.y, d.x) * i; }
+        // the nearest passable run on this face's row within maxDist (along the row) that has room under the cap
+        public static bool FindGap(int face, Vector3 p, bool ignoreCap, float maxDist, out Vector3 a, out Vector3 b, out int key)
+        {
+            a = b = Vector3.zero; key = -1;
+            int R = Row; float along = Vector3.Dot(p, Fight.Across(face)), best = maxDist; bool found = false;
+            float per8 = Knobs.Get("gap_cap_per_8m", 6f);
+            int s = int.MinValue;
+            for (int i = -R; i <= R + 1; i++)
+            {
+                bool pass = i <= R && !Barrier(RowTile(face, i), out _);
+                if (pass) { if (s == int.MinValue) s = i; continue; }
+                if (s == int.MinValue) continue;
+                int s0 = s, e = i - 1, len = e - s0 + 1, k = face * 1000 + s0 + 500; s = int.MinValue;
+                if (s0 == -R || e == R) len *= 2; // a corner gap: this face's 3 m + the next face's 3 m
+                int cap = Mathf.Max(1, Mathf.RoundToInt(per8 * len / 8f));
+                if (!ignoreCap && Gleaner.GapLoad(k) >= cap) continue;
+                float lo = s0 + 0.4f, hi = e - 0.4f; if (lo > hi) lo = hi = (s0 + e) * 0.5f;
+                float t = Mathf.Clamp(along, lo, hi), dist = Mathf.Abs(t - along);
+                if (dist > best) continue;
+                best = dist; found = true; key = k;
+                bool outside = M(face, p) > R;
+                a = Fight.Out(face) * (R + (outside ? 1.6f : -1.6f)) + Fight.Across(face) * t;
+                b = Fight.Out(face) * (R + (outside ? -1.6f : 1.6f)) + Fight.Across(face) * t;
+            }
+            return found;
+        }
+        public static Building NearestWallOnRow(int face, Vector3 p)
+        {
+            Building best = null; float bd = float.MaxValue, along = Vector3.Dot(p, Fight.Across(face));
+            for (int i = -Row; i <= Row; i++)
+            {
+                var w = Grid.At(RowTile(face, i));
+                if (!(w is Wall) || w.wrecked) continue;
+                float d = Mathf.Abs(i - along); if (d < bd) { bd = d; best = w; }
+            }
+            return best;
+        }
+        // the point 1.6 m off the row in front of `at`, on p's side
+        public static Vector3 Beside(int face, Vector3 at, Vector3 p) => Fight.Out(face) * (Row + (M(face, p) > Row ? 1.6f : -1.6f)) + Fight.Across(face) * Vector3.Dot(at, Fight.Across(face));
+
+        // Bot test (R3 passes): wall the open faces' gaps. mode 1 = every sill and corner tile; 2 = the same but leave the port
+        // open at -4..+3 (8 m). Returns the walls made.
+        public static int TestWalls(int mode)
+        {
+            if (!On || mode <= 0) return 0;
+            int n = 0;
+            for (int s = 0; s < 4; s++)
+            {
+                if (!EngineCore.SideOpen(s)) continue;
+                for (int i = -Row; i <= Row; i++)
+                {
+                    var t = RowTile(s, i); int k = KindAt(t);
+                    if (k != 2 && k != 3) continue;
+                    if (mode == 2 && k == 2 && i >= -4 && i <= 3) continue;
+                    if (!Grid.Free(t)) continue;
+                    Wall.Make(t); n++;
+                }
+            }
+            return n;
+        }
+
         // For the ore clearance rule: the square-distance range [mMin, mMax] of a tile rect grown by pad metres.
         public static void SquareRange(RectInt r, float pad, out float mMin, out float mMax)
         {

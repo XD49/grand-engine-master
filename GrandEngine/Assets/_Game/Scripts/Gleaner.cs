@@ -27,6 +27,8 @@ namespace GrandEngine
         float thinkT, actT, flashT, age, lunge;
         bool viaHole; // wall v3: heading for the raid's break-in hole
         public Building chewTile; // wall v3 gather: the wave's breach tile
+        public int front; // R3: the front this raider came from (id + 1, 0 none)
+        public int gapKey = -1, gapStage; Vector3 gapA, gapB; Building gapWall; // R3 gap-seek: 1 to the outer point, 2 to the inner point, 3 chewing a wall on the row
         int engineBites;
         Transform body, sack;
         Renderer[] rends; Material[] mats;
@@ -239,6 +241,7 @@ namespace GrandEngine
             var dir = Flat(dest - p);
             if (dir.sqrMagnitude < 0.0001f) return;
             dir.Normalize();
+            if (!brute && Gasket.On) GapSeek(p, dest, ref dir); // R3: Knockers step over the footing; the rest find a gap
             var ahead = Grid.At(Grid.ToTile(p + dir * 0.75f));
             if (hunter)
             {
@@ -412,7 +415,13 @@ namespace GrandEngine
         {
             Building t = null;
             if (chewTile && !chewTile.wrecked && Flat(chewTile.Centre - p).sqrMagnitude < 40f * 40f) t = chewTile;
-            if (!t) t = Fight.ChewedNear(p, Knobs.Get("wall_gather_m", 6f));
+            if (!t && front > 0)
+            {
+                // R3: join this front's hole within front_gather_m; at front_holes_max, its nearest hole anywhere
+                t = Fronts.HoleNear(front - 1, p, Fronts.GatherM);
+                if (!t && Fronts.HoleCount(front - 1) >= Fronts.HolesMax) t = Fronts.HoleNear(front - 1, p, 999f);
+            }
+            else if (!t) t = Fight.ChewedNear(p, Knobs.Get("wall_gather_m", 6f));
             if (!t) return ahead;
             int max = Knobs.GetI("wall_chew_max", 6);
             if (Fight.ChewCount(t, this) < max) return t;
@@ -443,11 +452,43 @@ namespace GrandEngine
             dir = d; return false;
         }
 
-        bool Blocks(Building b)
+        bool Blocks(Building b) => brute || Solid(b);
+        public static bool Solid(Building b) => b is EngineCore || b is Wall || b is Chest || b is Drill || b is Assembler || b is Lab || b is Smelter || b is Forge || b is Rack;
+
+        // R3 gap-seek (ld-raid-routes R3): the Gasket footing is knee-high. A Siphon or Glowplug whose next step crosses it walks to
+        // a gap instead (an open port sill or a corner gap): two waypoints, 1.6 m outside then 1.6 m inside. A gap takes
+        // gap_cap_per_8m raiders per 8 m at once (hunters ignore it); within gap_seek_m, else (no wall ahead) any gap.
+        // No gap at all (every gap walled): walk to the nearest wall on the row and chew it.
+        void GapSeek(Vector3 p, Vector3 dest, ref Vector3 dir)
         {
-            if (b is EngineCore || brute) return true;
-            return b is Wall || b is Chest || b is Drill || b is Assembler || b is Lab || b is Smelter || b is Forge || b is Rack;
+            if (gapStage == 3)
+            {
+                if (gapWall && !gapWall.wrecked) { dir = Flat(gapWall.Centre - p).normalized; return; }
+                gapStage = 0; gapWall = null;
+            }
+            if (gapStage == 1 || gapStage == 2)
+            {
+                var wp = gapStage == 1 ? gapA : gapB;
+                if (Flat(wp - p).sqrMagnitude < 0.5f)
+                {
+                    if (gapStage == 1 && gapWall) { gapStage = 3; chewTile = gapWall; dir = Flat(gapWall.Centre - p).normalized; return; }
+                    if (gapStage == 2) { gapStage = 0; gapKey = -1; return; }
+                    gapStage = 2; wp = gapB;
+                }
+                var to = Flat(wp - p); if (to.sqrMagnitude > 0.0001f) dir = to.normalized;
+                return;
+            }
+            var nt = Grid.ToTile(p + dir * 0.75f);
+            if (!Gasket.Barrier(nt, out int face) || !Gasket.Crosses(face, p, dest)) return;
+            bool wall = Grid.At(nt) is Wall w0 && !w0.wrecked;
+            bool ok = Gasket.FindGap(face, p, hunter, Knobs.Get("gap_seek_m", 20f), out gapA, out gapB, out gapKey);
+            if (!ok && !wall) ok = Gasket.FindGap(face, p, true, 999f, out gapA, out gapB, out gapKey);
+            if (ok) { gapStage = 1; gapWall = null; dir = Flat(gapA - p).normalized; return; }
+            if (wall) return; // a wall straight ahead: chew it, as before
+            gapWall = Gasket.NearestWallOnRow(face, p); if (!gapWall) return;
+            gapA = Gasket.Beside(face, gapWall.Centre, p); gapKey = -1; gapStage = 1; dir = Flat(gapA - p).normalized;
         }
+        public static int GapLoad(int key) { int n = 0; foreach (var g in All) if (g && g.gapKey == key && (g.gapStage == 1 || g.gapStage == 2)) n++; return n; }
 
         void Face(Vector3 at) { var d = Flat(at - transform.position); if (d.sqrMagnitude > 0.01f) body.rotation = Quaternion.LookRotation(d); }
 

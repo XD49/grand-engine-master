@@ -372,8 +372,12 @@ namespace GrandEngine
             int sh0 = Mathf.Clamp(Knobs.GetI("patch_shape_r0", 1), 1, 4) - 1, sh1 = Mathf.Clamp(Knobs.GetI("patch_shape_r1", 2), 1, 4) - 1, sh2 = Mathf.Clamp(Knobs.GetI("patch_shape_r2", 3), 1, 4) - 1;
             float g0 = Knobs.Get("patch_gap_r0", 8f), g1 = Knobs.Get("patch_gap_r1", 10f), g2 = Knobs.Get("patch_gap_r2", 12f);
             float field = Power.HalfWidth; // ring 0 stays powered from minute one
+            var ring0 = new List<Deposit>();
+            System.Action<int, int, int, OreType, float, Transform, int> rec = (x, z, sz, t, rate, par, ring) => { int c = Deposit.All.Count; placeAt(x, z, sz, t, rate, par, ring); if (Deposit.All.Count > c) ring0.Add(Deposit.All[Deposit.All.Count - 1]); };
+            int pat0 = Patches.Count;
             for (int i = 0; i < n0; i++)
-                PlaceOne(n0 == 1 ? 0f : -s0 / 2f + s0 * i / (n0 - 1), s0 / Mathf.Max(1, n0) * 0.3f, P("ore_ring0_min_m"), P("ore_ring0_max_m"), sh0, g0, r0[i % r0.Length], 0.6f, 0, field, parent, placeAt);
+                PlaceOne(n0 == 1 ? 0f : -s0 / 2f + s0 * i / (n0 - 1), s0 / Mathf.Max(1, n0) * 0.3f, P("ore_ring0_min_m"), P("ore_ring0_max_m"), sh0, g0, r0[i % r0.Length], 0.6f, 0, field, parent, rec);
+            if (Knobs.GetI("frozen_slots", 1) == 1) FrozenSlots(ring0, pat0, parent, placeAt);
             for (int i = 0; i < n1; i++)
                 PlaceOne(n1 == 1 ? 0f : -s1 / 2f + s1 * i / (n1 - 1), s1 / Mathf.Max(1, n1) * 0.3f, P("ore_ring1_min_m"), P("ore_ring1_max_m"), sh1, g1, r1[i % r1.Length], Random.Range(0.9f, 1.3f), 1, 0f, parent, placeAt);
             for (int i = 0; i < n2; i++)
@@ -388,6 +392,30 @@ namespace GrandEngine
                     float off = per == 1 ? 0f : Mathf.Lerp(-22f, 22f, k / (float)(per - 1));
                     PlaceOne(sideDeg[c] + off, 8f, P("ore_sealed_min_m"), P("ore_sealed_max_m"), 3, g1, sideOre[c][k % 2], 1.1f, 1, 0f, parent, placeAt);
                 }
+        }
+
+        // R3 frozen ore (ld-court-r3): the same ring-0 slots turned 90/180/270 deg onto the E, N and W faces. Each is frozen
+        // (can't be mined or drilled) until its face opens.
+        static void FrozenSlots(List<Deposit> ring0, int pat0, Transform parent, System.Action<int, int, int, OreType, float, Transform, int> placeAt)
+        {
+            int pat1 = Patches.Count;
+            for (int k = 1; k <= 3; k++)
+            {
+                foreach (var d in ring0)
+                {
+                    var o = d.origin; int n = d.size;
+                    for (int r = 0; r < k; r++) o = new Vector2Int(-(o.y + n - 1), o.x); // turn the square 90 deg counter-clockwise
+                    int c = Deposit.All.Count;
+                    placeAt(o.x, o.y, n, d.type, d.rate, parent, 0);
+                    if (Deposit.All.Count > c) { var nd = Deposit.All[Deposit.All.Count - 1]; int face = Fight.SideOfPos(nd.Centre); if (!Fight.Open[face]) nd.Freeze(face); }
+                }
+                for (int i = pat0; i < pat1; i++)
+                {
+                    var f = Patches[i];
+                    for (int r = 0; r < k; r++) f = new RectInt(-(f.yMax - 1), f.xMin, f.height, f.width);
+                    Patches.Add(f);
+                }
+            }
         }
 
         // No vein on a mouth's line out to vein_corridor_clear_m tiles (the belt corridors stay clear).

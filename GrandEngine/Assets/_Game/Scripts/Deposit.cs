@@ -19,6 +19,27 @@ namespace GrandEngine
         public float Rich => Mathf.Pow(1f + RichPerRing, ring) * Pacing.Richness;
         public string RingName => ring == 0 ? "" : ring == 1 ? ", rich vein" : ", deep vein";
 
+        // R3 frozen ore (ld-court-r3): ring 0 repeats on each sealed face (N, E, W), frozen under a frost crust until that face opens
+        public int frozenFace = -1;
+        public bool Frozen => frozenFace >= 0 && !Fight.Open[frozenFace];
+        GameObject frost;
+        public void Freeze(int face)
+        {
+            frozenFace = face;
+            if (frost) Destroy(frost);
+            frost = new GameObject("Frost"); frost.transform.SetParent(transform, false);
+            Prim.Box("Crust", frost.transform, new Vector3(size + 0.3f, 0.32f, size + 0.3f), Vector3.zero, new Color(0.7f, 0.82f, 0.92f), false);
+            for (int i = 0; i < size * 3; i++)
+            {
+                float h = size * 0.45f, s = Random.Range(0.12f, 0.22f);
+                var c = Prim.Box("Ice", frost.transform, new Vector3(s, Random.Range(0.35f, 0.8f), s), new Vector3(Random.Range(-h, h), 0.3f, Random.Range(-h, h)), new Color(0.82f, 0.92f, 1f), false);
+                c.transform.localRotation = Quaternion.Euler(Random.Range(-25f, 25f), Random.Range(0f, 360f), Random.Range(-25f, 25f));
+            }
+        }
+        void Update()
+        {
+            if (frost && !Frozen) { Destroy(frost); frost = null; Telemetry.Log("ore_thaw", "type", type.ToString(), "face", Fight.SideName(frozenFace), "x", origin.x, "y", origin.y); }
+        }
         public Vector3 Centre => new Vector3(origin.x + (size - 1) * 0.5f, 0, origin.y + (size - 1) * 0.5f);
         public bool Big => size >= 3;
         public float OmenRate => type == OreType.Copper ? Omens.CopperMult : type == OreType.Aurite ? Omens.AuriteMult : 1f;
@@ -54,6 +75,7 @@ namespace GrandEngine
             float bd = float.MaxValue;
             foreach (var d in All)
             {
+                if (d.Frozen) continue; // R3: frozen ore can't be mined by hand
                 var v = d.Centre - p; v.y = 0;
                 float r = range + (d.size - 2) * 0.5f;
                 if (v.sqrMagnitude < r * r && v.sqrMagnitude < bd) { bd = v.sqrMagnitude; best = d; }

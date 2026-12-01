@@ -45,7 +45,7 @@ namespace GrandEngine
         public static readonly bool[] Open = new bool[4];
         public static int BreachSide = -1, BreachWave, BreachTotal;
         public static float BreachT, BreachCool;
-        public static float TellUntil = -1f; static bool tellHeavy; static Light sun; static Color sunC; static float sunI;
+        public static float TellUntil = -1f; static bool tellHeavy, frontTell, nearDone; static Light sun; static Color sunC; static float sunI;
         public static bool Telling => TellUntil >= 0;
         // the live raid's tally (Build A item 3)
         static bool raidLive; public static bool RaidLive => raidLive; static int rKills, rStolen, rBroken, rDowns, rEscaped, rSize;
@@ -56,7 +56,7 @@ namespace GrandEngine
         static float fireT;
         static bool swoopPending;
         static bool lowWarned;
-        struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos, hunter, shriek; public float spread; public Vector3 pos; public Building chew; }
+        struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos, hunter, shriek; public float spread; public Vector3 pos; public Building chew; public int front; public bool hasG; public Vector3 gpos; } // R3: front = front id + 1 (0 none); gpos = the group's point on its front
         // #36: one hunter at a time pounces (the token); a short gap after each pounce
         public static Gleaner PounceHolder; static float pounceFreeAt;
         public static int RaidHunters, HunterKills;
@@ -93,7 +93,7 @@ namespace GrandEngine
 
         public static void Make()
         {
-            On = false; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1;
+            On = false; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
             TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
@@ -172,6 +172,17 @@ namespace GrandEngine
             bool fromNest = nest != null; // a nest you left: the raid comes from it, a bit bigger
             if (fromNest) points = Mathf.RoundToInt(points * Knobs.Get("nest_raid_mult", 1.2f));
             RaidSide = fromNest ? nest.side : PickSide();
+            // R3 smoke fronts: the raid comes out of a fog bank (the Blow-by) on a bearing that moves each raid; big raids from 2 fronts
+            bool fr = Fronts.On && OpenCount > 0; float fdeg = 0f, fdeg2 = float.NaN; int f1 = 0, f2 = 0;
+            if (fr)
+            {
+                fdeg = Fronts.Pick(fromNest ? nest.transform.position : (Vector3?)null);
+                if (!fromNest) RaidSide = SideOfPos(Fronts.Dir(fdeg));
+                if (points >= Knobs.GetI("front2_points", 60)) fdeg2 = Fronts.PickSecond(fdeg);
+                float fw = float.IsNaN(fdeg2) ? Fronts.Width(points) : Knobs.Get("front_w_m", 30f);
+                f1 = Fronts.Add(fdeg, fw).id + 1;
+                if (!float.IsNaN(fdeg2)) f2 = Fronts.Add(fdeg2, fw).id + 1;
+            }
             RaidBrutes = knockers;
             bool first = Raids == 1 && knockers == 0;
             int hp = Mathf.Max(1, Knobs.GetI("hunter_points", 2));
@@ -181,7 +192,8 @@ namespace GrandEngine
             string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} Glowplugs" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "");
             // the tell: rumble for 5-8 s, then the first group comes over the edge
             tellHeavy = RaidBrutes > 0;
-            float tell = tellHeavy ? TellHeavy : Random.Range(TellLo, TellHi);
+            float tell = fr ? Fronts.TellFar : tellHeavy ? TellHeavy : Random.Range(TellLo, TellHi); // R3: far beat front_tell_far_s, near beat front_tell_near_s before they come
+            frontTell = fr; nearDone = false;
             TellUntil = T + tell;
             waves.Clear(); gaps.Clear(); wavesSent = 0; waveHeldNow = false; waveAt = TellUntil;
             // group sizes: Siphons in random groups of 1..group_max, arranged to ramp up and die out
@@ -201,15 +213,24 @@ namespace GrandEngine
             }
             int ngr = sizes.Count;
             // directions: the main side, sometimes a second open side; some groups come in off the line
-            int side2 = Random.value < Knobs.Get("raid_second_side_share", 0.3f) ? PickSideExcept(RaidSide) : -1;
-            float offShare = Knobs.Get("group_offline_share", 0.25f);
+            int side2 = !fr && Random.value < Knobs.Get("raid_second_side_share", 0.3f) ? PickSideExcept(RaidSide) : -1;
+            float offShare = fr ? Fronts.OfflineShare : Knobs.Get("group_offline_share", 0.25f);
+            int c1 = 0, c2 = 0; float split = Knobs.Get("front_split", 0.6f);
             int be = BiterEvery, k = 0;
             for (int g = 0; g < ngr; g++)
             {
                 var list = new List<Pending>();
                 int side = side2 >= 0 && g % 3 == 2 ? side2 : RaidSide;
                 float off = Random.value < offShare ? Random.Range(30f, 60f) * (Random.value < 0.5f ? -1f : 1f) : 0f;
-                for (int i = 0; i < sizes[g]; i++, k++) list.Add(new Pending { side = side, biter = be > 0 && k % be == be - 1, raider = true, spread = off, hasPos = fromNest, pos = fromNest ? nest.transform.position : Vector3.zero });
+                int fid = 0;
+                if (fr)
+                {
+                    fid = f2 > 0 && c2 < (c1 + c2 + sizes[g]) * (1f - split) ? f2 : f1;
+                    if (fid == f2) c2 += sizes[g]; else c1 += sizes[g];
+                    var fo = Fronts.Get(fid - 1); off = Fronts.Offline(fo.deg, off); // the off-line group stays in the open sectors
+                    side = SideOfPos(Fronts.Dir(fo.deg + off));
+                }
+                for (int i = 0; i < sizes[g]; i++, k++) list.Add(new Pending { side = side, biter = be > 0 && k % be == be - 1, raider = true, spread = off, hasPos = fromNest, pos = fromNest ? nest.transform.position : Vector3.zero, front = fid });
                 waves.Add(list);
             }
             // hunters: packs of 2-3 that flank (30-60 deg apart), never in the first group.
@@ -227,14 +248,14 @@ namespace GrandEngine
                     int side = waves[g].Count > 0 ? waves[g][0].side : RaidSide;
                     float baseOff = waves[g].Count > 0 ? waves[g][0].spread : 0f, gap = Random.Range(30f, 60f);
                     for (int i = 0; i < packs[pk]; i++)
-                        waves[g].Add(new Pending { side = side, hunter = true, raider = true, spread = baseOff + (i - (packs[pk] - 1) * 0.5f) * gap, shriek = i == 0 });
+                        waves[g].Add(new Pending { side = side, hunter = true, raider = true, spread = baseOff + (i - (packs[pk] - 1) * 0.5f) * gap, shriek = i == 0, front = waves[g].Count > 0 ? waves[g][0].front : f1 });
                 }
             }
             // Knockers: with the biggest group
             if (RaidBrutes > 0)
             {
                 int big = 0; for (int g = 1; g < ngr; g++) if (waves[g].Count > waves[big].Count) big = g;
-                for (int i = 0; i < RaidBrutes; i++) waves[big].Add(new Pending { side = waves[big].Count > 0 ? waves[big][0].side : RaidSide, brute = true, raider = true, hasPos = fromNest, pos = fromNest ? nest.transform.position : Vector3.zero });
+                for (int i = 0; i < RaidBrutes; i++) waves[big].Add(new Pending { side = waves[big].Count > 0 ? waves[big][0].side : RaidSide, brute = true, raider = true, hasPos = fromNest, pos = fromNest ? nest.transform.position : Vector3.zero, front = waves[big].Count > 0 ? waves[big][0].front : f1 });
             }
             waves.RemoveAll(w => w.Count == 0);
             // the gaps: random, then fitted so the whole attack lasts about raid_span_min_s..raid_span_max_s
@@ -248,9 +269,14 @@ namespace GrandEngine
             }
             // the world tell: a distant rumble and a shriek from that side, dust and birds rising there. No text.
             string from = fromNest ? $"the nest at the {SideName(RaidSide)}" : $"the {SideName(RaidSide)}";
+            if (fr) { from += $" (front {fdeg:0} deg, {Fronts.Live[0].width:0} m" + (f2 > 0 ? $", 2nd front {fdeg2:0} deg" : "") + ")"; Telemetry.Log("front", "deg", fdeg, "w", Fronts.Live[0].width, "deg2", f2 > 0 ? fdeg2 : 999f, "holes_max", Fronts.HolesMax, "tell_far", tell); }
             if (!firstHintShown) { firstHintShown = true; Flash("They come when the engine is loud.", new Color(0.85f, 0.85f, 0.85f)); }
-            Sfx.Squeal(true); IsoCamera.Kick(tellHeavy ? 0.4f : 0.2f);
-            RaidFx.Dust(Out(RaidSide) * EdgeFar, 6); RaidFx.Birds(Out(RaidSide) * (EdgeFar - 10f));
+            if (fr) Fronts.FarBeat(); // R3: the far beat (dust all along the front, the bank rises); the shriek waits for the near beat
+            else
+            {
+                Sfx.Squeal(true); IsoCamera.Kick(tellHeavy ? 0.4f : 0.2f);
+                RaidFx.Dust(Out(RaidSide) * EdgeFar, 6); RaidFx.Birds(Out(RaidSide) * (EdgeFar - 10f));
+            }
             if (side2 >= 0) RaidFx.Dust(Out(side2) * EdgeFar, 3);
             if (!sun) { var go = GameObject.Find("Sun"); if (go) { sun = go.GetComponent<Light>(); if (sun) { sunC = sun.color; sunI = sun.intensity; } } }
             Note($"RAID: {what} from {from}{(side2 >= 0 ? $" + the {SideName(side2)}" : "")} ({points} points, haul {Director.Haul:0}, tell {tell:0.0}s, {waves.Count} groups over {SumGaps():0}s)");
@@ -284,10 +310,17 @@ namespace GrandEngine
                 rSize -= done;
                 Note($"LAST WAVE SHRUNK by {done} (strain {Director.Strain:0})"); Telemetry.Log("wave_shrunk", "cut", done);
             }
+            if (w.Count > 0 && w[0].front > 0 && !w[0].hasPos)
+            {
+                // R3: the group comes out of a random point along its front (hunters each their own point)
+                var gp = Fronts.GroupPoint(w[0].front - 1, w[0].spread);
+                for (int i = 0; i < w.Count; i++) { var q = w[i]; q.hasG = true; q.gpos = q.hunter ? Fronts.GroupPoint(q.front - 1, q.spread) : gp; w[i] = q; }
+            }
             var chew = w.Count > 0 ? WaveBreachTile(w[0]) : null; // wall v3 gather: the whole group chews one tile
+            if (chew && w[0].front > 0 && Fronts.HoleCount(w[0].front - 1) >= Fronts.HolesMax) chew = Fronts.HoleNear(w[0].front - 1, chew.Centre, 999f); // R3: front_holes_max per front
             if (chew) Telemetry.Log("wave_breach_tile", "x", chew.origin.x, "y", chew.origin.y);
             for (int i = 0; i < w.Count; i++) { var p = w[i]; p.at = T + i * 0.4f + (p.brute ? 1f : 0f); p.chew = chew; pending.Add(p); }
-            if (w.Count > 0 && !w[0].hasPos) RaidFx.Dust(Quaternion.Euler(0, w[0].spread, 0) * Out(w[0].side) * EdgeFar, 2); // dust where they come over the edge
+            if (w.Count > 0 && !w[0].hasPos) RaidFx.Dust(w[0].hasG ? w[0].gpos : Quaternion.Euler(0, w[0].spread, 0) * Out(w[0].side) * EdgeFar, 2); // dust where they come over the edge
             Telemetry.Log("raid_group", "n", w.Count, "side", w.Count > 0 ? SideName(w[0].side) : "", "off", w.Count > 0 ? w[0].spread : 0f);
             wavesSent++;
             waveAt = T + (gaps.Count > 0 ? gaps[0] : 0f);
@@ -307,6 +340,13 @@ namespace GrandEngine
         {
             if (!Telling) return;
             float left = TellUntil - T, k = 1f - Mathf.Clamp01(left / TellHeavy);
+            if (frontTell)
+            {
+                // R3: the far beat is a low rumble while the bank rises; the near beat (front_tell_near_s before) shrieks, rolls the bank in, reddens the sky
+                if (left > Fronts.TellNear) { IsoCamera.Kick(0.015f); return; }
+                if (!nearDone) { nearDone = true; Fronts.NearBeat(); Telemetry.Log("front_near", "t", Mathf.Round(T)); }
+                k = 1f - Mathf.Clamp01(left / Mathf.Max(0.1f, Fronts.TellNear));
+            }
             float pulse = 0.5f + 0.5f * Mathf.Sin(T * (tellHeavy ? 9f : 6f));
             if (sun) { sun.color = Color.Lerp(sunC, new Color(1f, 0.3f, 0.2f), 0.35f + 0.4f * pulse); sun.intensity = sunI * (0.75f - 0.2f * pulse); }
             IsoCamera.Kick((tellHeavy ? 0.06f : 0.03f) + (tellHeavy ? 0.1f : 0.05f) * k * pulse);
@@ -333,7 +373,7 @@ namespace GrandEngine
         static Building WaveBreachTile(Pending p)
         {
             float far = Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f);
-            var from = p.hasPos ? p.pos : Out(p.side) * far;
+            var from = p.hasPos ? p.pos : p.hasG ? p.gpos : Out(p.side) * far;
             var to = Vector3.zero; // the wave's target: the engine
             float len = Flat(to - from).magnitude;
             for (float d = 0; d < len; d += 0.4f)
@@ -350,6 +390,7 @@ namespace GrandEngine
         {
             if (!chewers.TryGetValue(w, out var d)) chewers[w] = d = new Dictionary<Gleaner, float>();
             d[g] = T;
+            if (g && g.front > 0) Fronts.AddHole(g.front - 1, w); // R3: the hole counts for this raider's front
         }
         // raiders that bit this tile in the last 1.5 s (not counting `self`)
         public static int ChewCount(Building w, Gleaner self)
@@ -399,6 +440,7 @@ namespace GrandEngine
         static void EndRaid()
         {
             raidLive = false;
+            Fronts.EndRaid(); // the banks thin out
             Director.OnRaidEnd();
             int kills = RaidKills - rKills, lost = Stolen - rStolen, wrecked = Broken - rBroken, downs = Downs - rDowns, esc = Escaped - rEscaped;
             bool held = RaidHeld(rSize, esc, downs);
@@ -445,7 +487,9 @@ namespace GrandEngine
             var at = p.hasPos ? p.pos + new Vector3(Random.Range(-3f, 3f), 0, Random.Range(-3f, 3f)) : Out(p.side) * far + Across(p.side) * Random.Range(-Power.HalfWidth, Power.HalfWidth);
             if (p.hunter && !p.hasPos) at = Out(p.side) * far; // the pack flanks (spread below)
             if (!p.hasPos && p.spread != 0f) at = Quaternion.Euler(0, p.spread, 0) * at; // a group off the main line
-            var g = Gleaner.Make(at, p.side, p.brute, p.breach, p.hunter);
+            if (p.hasG && !p.hasPos) at = p.gpos + new Vector3(Random.Range(-2.5f, 2.5f), 0, Random.Range(-2.5f, 2.5f)); // R3: out of the front
+            var g = Gleaner.Make(at, p.hasG ? SideOfPos(at) : p.side, p.brute, p.breach, p.hunter);
+            g.front = p.front;
             if (p.shriek) Sfx.Squeal(true); // the pack announces itself
             g.biter = p.biter; g.raider = p.raider; g.stray = p.stray; g.chewTile = p.chew;
         }

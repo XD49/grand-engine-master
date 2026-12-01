@@ -82,9 +82,16 @@ namespace GrandEngine
             if (sh && sh.index != lastStage) { lastStage = sh.index; Note($"STAGE {sh.index + 1} begins, quota {sh.quota}"); }
             SpendPoints();
             if (GT >= nextSnap) { nextSnap += 120f; Snapshot(); }
+            if (!testWalls && Knobs.GetI("bot_wall_mode", 0) > 0 && GT >= Knobs.Get("bot_wall_at_min", 9f) * 60f)
+            {
+                // R3 bot passes: wall the Gasket gaps (1 = all, 2 = leave the port open 8 m)
+                testWalls = true; int n = Gasket.TestWalls(Knobs.GetI("bot_wall_mode", 0));
+                Note($"TEST WALLS mode {Knobs.GetI("bot_wall_mode", 0)}: {n} walls on the Gasket gaps");
+            }
             if (GT >= minutes * 60f) Finish();
         }
         readonly HashSet<string> doneSeen = new HashSet<string>();
+        bool testWalls;
 
         // v7.5-night: spend engine points as soon as they come, in a fixed order (shift skill first)
         static readonly string[] TreeOrder = { "u_window", "f_queue", "f_smelt", "u_forgive", "h_integ", "f_hot", "u_embers", "h_blast", "h_grace", "f_white" };
@@ -248,7 +255,7 @@ namespace GrandEngine
             Deposit best = null; float bd = float.MaxValue;
             foreach (var d in Deposit.All)
             {
-                if (d.type != t || d.Big || d == not || d.drill != null || !Power.Covers(d.Centre)) continue;
+                if (d.type != t || d.Big || d == not || d.drill != null || d.Frozen || !Power.Covers(d.Centre)) continue;
                 if (line && LineTiles(d) == null) continue;
                 if (!line && ChestTiles(d) == null) continue;
                 float dist = (d.Centre - Engineer.PodPos).sqrMagnitude;

@@ -135,6 +135,7 @@ namespace GrandEngine
             {
                 if (dep == null) return "Drills go on an ore vein";
                 if (dep.drill != null) return "This vein already has a drill";
+                if (dep.Frozen) return "Frozen: this face is still sealed";
                 if (k == BKind.Drill && dep.Big) return $"Big vein: needs the big drill ({Quick.KeyFor(BKind.BigDrill)})";
                 if (k == BKind.BigDrill && !dep.Big) return $"Small vein: use the drill ({Quick.KeyFor(BKind.Drill)})";
                 return null;
