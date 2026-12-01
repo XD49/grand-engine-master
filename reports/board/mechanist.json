@@ -78,38 +78,42 @@
   },
   {
    "id": "gm-kill-reward",
-   "title": "Kill reward: what bursts out of a Siphon",
-   "question": "What is the pillar and burst when an enemy dies?",
-   "summary": "You love the explosion pillar and the burst, but no coins, and it needs a reason. My answer: the Siphon's stolen fuel tank bursts.",
+   "title": "Kill reward v2: the tank burst doesn't weaken enemies",
+   "question": "Lock K1 Tank burst as a reward visual only?",
+   "summary": "Your question: would the tank burst make an already weak enemy weaker? No. The tank is armoured and bursts only when the enemy dies, so it changes no fight numbers. Systems is making the enemies tougher separately (numbers below, proposed).",
    "images": [
     {
+     "src": "img/Mechanist - kill reward numbers.png",
+     "caption": "Systems' tougher-enemy numbers (proposed) and the tank rules"
+    },
+    {
      "src": "img/Art - P1 tank burst.png",
-     "caption": "Top: the tank bursts, the flame pillar, ore nuggets spray. Bottom: the rare Gusher, and a Knocker burst"
+     "caption": "The visual you liked: tank bursts, flame pillar, ore nuggets; the rare Gusher; the Knocker burst"
     }
    ],
    "details": [
-    "K1 Tank burst (my pick): every Siphon carries the fuel it stole in a tank on its back (that is the 'siphon'). Kill it and the tank bursts: the fuel catches as a pillar of flame, and the ore it stole sprays out as glowing nuggets in the ore's colours. You get your stuff back, with a bang.",
-    "Rare: 'GUSHER!' A Siphon with a full tank: a 15 m pillar and a fountain of nuggets (today's hoard).",
-    "Knockers carry a bigger tank: a wider pillar and more ore.",
-    "Bonus: the tank is a readable weak spot on the enemy.",
-    "Other options: K2 Scrap shower (they break into bolts and gears), K3 Ember return (a spark streaks back to your engine)."
+    "The tank takes no extra damage and has no weak spot. It bursts only at death, so killing a Siphon takes exactly as long as without it.",
+    "No chain blast: a burst never hurts other Siphons (Systems: it would undo the tougher enemies).",
+    "Tougher enemies (Systems, proposed, tied to the First 10 minutes revision): Siphon 3 → 5 hp and 0.9 → 1.3 m tall; Knocker 12 → 24 hp and 1.5× bigger. Raids get slightly fewer points so each fight takes ~35% more gun time. Reference: Helldivers' bugs.",
+    "Later, on the fight-feel track (proposed): only the Knocker's tank becomes a weak spot (×2 damage), so flanking a big one pays off. Siphons stay plain.",
+    "What it is (unchanged): Siphons carry the fuel they stole in a tank; it bursts into a flame pillar and your ore sprays back as glowing nuggets. Rare: 'GUSHER!'"
    ],
-   "recommended": "k1",
+   "recommended": "yes",
    "options": [
     {
-     "id": "k1",
-     "label": "K1 Tank burst + Gusher",
-     "detail": "Fuel pillar, ore nuggets."
+     "id": "yes",
+     "label": "Yes, lock K1 (visual only)",
+     "detail": "Tank burst + Gusher; no weak spot, no chain blast."
     },
     {
-     "id": "k2",
-     "label": "K2 Scrap shower",
-     "detail": "Bolts and gears."
+     "id": "knocker",
+     "label": "Yes, and the Knocker weak spot now",
+     "detail": "Add the ×2 Knocker tank weak spot in this pass."
     },
     {
-     "id": "k3",
-     "label": "K3 Ember return",
-     "detail": "A spark flies home to the engine."
+     "id": "other",
+     "label": "Change",
+     "detail": "Say what."
     }
    ],
    "report": "reports/Mechanist - Playtest 1 engine and rewards v0.md"

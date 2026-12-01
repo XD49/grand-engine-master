@@ -43,3 +43,9 @@ Grey box or paint-over (method 2). Files: `ArtSource/Concept/Playtest1/`; board 
 
 ## 5. Cards
 Three small cards (one decision each): `eng-scale` (1×/1.5×/2×), `eng-bar-mechanism` (M1/M2/M3), `gm-kill-reward` (K1/K2/K3).
+
+## 3b. v2 (#33): does K1 weaken enemies? No
+- Tank = armoured, no weak spot, bursts only at death; chain blast off. Systems agrees (a chain blast would undo the hp rise).
+- Systems proposed (not locked): Siphon 3->5 hp, 0.9->1.3 m; Knocker 12->24 hp, x1.5; raid scale 2.2->1.8 (~35% more gun time).
+- Later (track 3, proposed): Knocker tank = weak spot x2 only.
+- Card gm-kill-reward revised.
