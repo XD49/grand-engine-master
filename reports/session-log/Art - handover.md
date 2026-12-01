@@ -375,3 +375,5 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
   - It compiles clean in the running editor, and the mask shape is verified in an off-screen render. Colour is not judged yet (the scene was dark).
   - The FrostPreview.cs slider driver is parked in tools/unity (the editor was in Play Mode).
   - Waiting on the Coder: the interface OK and the wiring. See the "Built v01" section of the plan doc.
+- **LD:** the outline v12 clash check is 0 (grey box v07b) and the notch opens cleanly under the grate (render: ArtSource/Environment/EngineGreyBox/renders/LB_place_iso_SW_v07b.png). Panel 3 was in fact a plan view, and the LD relabelled it.
+- **Coder:** OK on the global names. The material is now Resources/Frost/M_FrostGround.mat (moved, same GUID), and FrostPreview.cs is in Art/Shaders/Frost. It compiled clean, and Resources.Load works. The radial field is the Coder's next job after P2; then judge the colour in the lit game.

@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: M_FrostGround_v01
+  m_Name: M_FrostGround
   m_Shader: {fileID: 4800000, guid: d6ec638541ef4e4aa3081377202278ec, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0

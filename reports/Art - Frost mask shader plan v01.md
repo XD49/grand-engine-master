@@ -72,3 +72,8 @@
 - Set the 4 globals from the radial Power field each frame.
 - Put `M_FrostGround_v01` on the Ground plane, or load it.
 - Make `Power.Covers` the same rule as `HeatS() >= 0`.
+
+**Update (the Coder's OK on the interface, 2026-12-02):**
+- The material moved to `Assets/_Game/Resources/Frost/M_FrostGround.mat` (same GUID). Code loads it with `Resources.Load("Frost/M_FrostGround")`. The shader, include and textures stay in `Art/Shaders/Frost/`.
+- `Art/Shaders/Frost/FrostPreview.cs` (edit mode only) is now in Assets; the Coder removes it when Power sets the globals. It compiles clean, and Resources.Load returns the material with GrandEngine/FrostGround.
+- `_HeatWarmth` = saturate(Level − 1) during a burn, otherwise 0 (the Coder).
