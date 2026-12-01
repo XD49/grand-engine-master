@@ -25,3 +25,13 @@ No answer-first cards open right now. Next: Art's frost and ore patch card.
 - Coder order: bot scripts to tools/bot/ → Z2 trays → build line A + Gasket v04 + ore (O1 default) → R3 + frozen ore → HUD v1 + #41 (GM words OK).
 - Open card: art-frost-r4 (O1/O2/O3). Stray board copy https://claude.ai/artifact/3R5p5XXU6Y9zXh8J5zQjuX: ask the director before deleting.
 - Morning report for the director: what was built and tested, PC1 numbers, anything broken.
+
+## Night state (latest, before the Lead self-clear)
+- **Unity freezes fixed** (Tutorial.cs recursion guard); Remote Control on for all 8 chats.
+- **PC1 runs bots:** Z2 check pushed (reports/playtest/2026-12-02_02-39_*): tutorial PASS, iron line 5.7 min, raid 12.0 held 11/13.
+- **Rule 17 (director):** layout 3D comes from LD/Art as FBX; Coder imports + logic only (code boxes = logged PLACEHOLDER). Now also: Systems + GM + Art review a layout model against the mechanic before it goes on a card (cb304fa).
+- **Board v80.** Open cards: art-frost-r4 (O1/O2/O3), ui-hud-v1-final (Coder builds HUD v1 only after the confirm), ld-trays-z2-s0 = **ON HOLD "UNDER REVIEW"** (v2).
+- **In flight: trays review.** Director asked how inserters pick up from a high tray. Systems leads a review of LD_Trays_Z2_s0.fbx with GM + Art (belts into basins, inserters off plates, hand feed, bot routes vs the code). When its fix list arrives: relay to the LD, LD fixes, corrected render back on card ld-trays-z2-s0 (v3, normal status). LD is holding.
+- **Waiting on the director:** port width 25 m (recommended) or 23 m. Then lock, update the objectives page, relay to LD, Art, Coder. Stray board copy 3R5p5XXU6Y9zXh8J5zQjuX: delete only on a yes.
+- **Coder queue:** R3 + frozen ore → FBX import hook + axis pick (per-face modules) → HUD v1 + #41 after the confirm. Each item: Lead commits, sends PC1 the check, relays results.
+- **Morning report** due to the director: built + tested, PC1 numbers, anything broken.
