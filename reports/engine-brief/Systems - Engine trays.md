@@ -68,7 +68,21 @@ Systems Designer, 2026-12-02. Card `sys-engine-trays`. Pictures: `ArtSource/Boar
 - **The lever stays on the Pulpit**, above the centre output.
 - **With Y2,** the two side output trays sit just outside the platform's edges (±3..4), with the stair slot further out at −8..−7. Nothing is under the stair.
 - **The walk:** floor → lever stays about 15 m (4 s).
-- *Waiting on the GM: the trays as pits at the foot of step 1, and the Y2 side trays vs the Casting Wheel and the stair slot.*
+- **GM shape** (`GM - Trays, forecourt and smoke fronts v0.md` §1):
+  - **Intakes:** sunk stone basins with iron rims and a carved mouth behind ("the Intake Basin").
+  - **Outputs:** raised brass plates on a short plinth ("the Offering Plate").
+  - **In and out differ at a glance**, and each shows its state: an empty basin means starving, full plates mean backed up.
+- **Y2 with the GM's fork:** the Casting Wheel ramp forks through a rocking gate and drops one bar per plate in turn.
+  - **Systems' rule for the gate:** it **skips a plate that is full or still shut**, so one jammed plate never stalls the engine.
+  - With the sorting upgrade, the gate sends each bar type to its plate.
+- **Positions stay as above:** the centre plate is under the Pulpit, and the side plates at ±3..4 are just outside its edges. They're reached from the front and the sides, and there's at least 3 m clear above.
+
+## Keep clear in front of the face (GM §1, as build rules)
+- **The gutter:** the side plates at ±3..4 sit beyond the 3 m Pulpit. The fork is a visible **brass gutter along the face at about 1 m up**, and bars roll along it out to the side plates. It's part of the face, not a building, so nothing is placed on it.
+- **Basin mouths:** no building over an intake tray or its carved mouth (the edge tiles stay buildable, because inserters and belts go there).
+- **The centre bay is kept low:** from offset −5 to +5, out to 4 tiles from the face, only belts, inserters, splitters and walls lower than the plates (about 0.5 m) can be built. The factory camera must always see the Casting Wheel's flip. Knob `centre_bay_low` 1 (half-width 5, depth 4).
+- **The stair-foot apron:** no-build, as before.
+- **The Gasket wall:** its gaps line up with the tray lanes, so belts pass straight through. The Level Designer places the wall and its gaps on the forecourt foundation (S2).
 
 ## The mouth table becomes a tray table (`Resources/Data/trays.csv`)
 ```
@@ -104,6 +118,6 @@ Y3,fuel1,fuel,5,6,1,0,
 - `mouths.csv` (replaced by `trays.csv`).
 
 ## Tutorial (Systems - Tutorial series v1)
-- **Lesson 2:** "Feed the engine past the line" becomes **"Fill the fuel pit and the ore pit"**. The pits fill visibly, and there's no gauge line to explain.
-- **Lesson 10 (the inserter):** "Put an inserter at the engine's mouth" becomes **"Put an inserter beside the ore pit"**. Any edge tile works, so it can't be misplaced.
-- **Player words:** "fuel pit", "ore pit" and "bar pit" (the GM may name them; Hide casino words: none here).
+- **Lesson 2:** "Feed the engine past the line" becomes **"Fill the fuel tray and the ore tray"**. The trays fill visibly, and there's no gauge line to explain.
+- **Lesson 10 (the inserter):** "Put an inserter at the engine's mouth" becomes **"Put an inserter beside the ore tray"**. Any edge tile works, so it can't be misplaced.
+- **Player words (GM):** "fuel tray", "ore tray" and "bar tray". The Ancient names are the Intake Basin and the Offering Plate.

@@ -1,43 +1,55 @@
-# Level Designer: handover (2026-12-02)
+# Level Designer: handover (2026-12-02, round 2)
 
-**State: paused by the Lead.** There are 5 answer-first cards on the board, the limit. Wait for the director's picks before any new work; the Lead will wake you with the answers and the held asks.
+**State:** start area v2 and the R3 plan are done and sent to the Lead for one card. Landmarks (job 6) waits until the Lead says go.
 
-## Done (all proposals, waiting for the director)
-| Work list | Card | Doc | Pictures (reports/board/img/) | My pick |
-|---|---|---|---|---|
-| #37 | ld-map-rings | `reports/Level Designer - Ore rings and map size.md` | `Level Designer - map L1/L2/L3.png`, `map options compared.png` | **L2** Three Rings, South First, 224 × 224 m; ore stays put at 2× (rings measured from the fixed 1.5× square) |
-| #38 | ld-start-area | `reports/Level Designer - Start area v1.md` | `start area options.png`, `start area S2 lessons.png` | **S2** straight lines + the old forecourt foundation (knee-high, with gaps) |
-| #39 | ld-raid-routes | `reports/Level Designer - Raid routes v1.md` | `raid routes options.png`, `raid routes R2 moments.png` | **R2** old roads (3 per open side, raiders spawn at the road end at the map edge) |
+## Locked by the director (2026-12-02, `Studio - Locked.md`)
+- **ld-map-rings: L2.** The ore stays put when the engine toggles 2×.
+- **ld-start-area: S2, try it first.** The court must be symmetric on all faces.
+- **ld-raid-routes: R3 Smoke fronts** ("the hardest, I like it"). The old roads (R2) are dropped.
 
-**#37 and #38 also have a yes/no question each:** whether the ore stays put when the engine is 2×, and whether the start area gets the ruin.
+## Done, waiting for the card
+| Doc | Picture (reports/board/img/) |
+|---|---|
+| `reports/Level Designer - Start area v2.md` (one square court, 97 × 97 m, 8 gaps, the same on every face; sealed faces get frozen ore in the same 4 slots) | `Level Designer - start area v2 symmetric court.png` |
+| `reports/Level Designer - Raid routes v2 (R3 smoke fronts).md` (40 m fronts that move each surge; gap-seek 20 m; one hole per front within 12 m; open gate = kill funnel; nest pulls the front; concrete asks to Systems, Coder, Art and Sound) | `Level Designer - R3 fronts and the court wall.png` |
 
-## Settled with Systems (already written into the docs)
-- **Systems' 7 ore notes** are in a section of the ore doc:
-  - flush ore;
-  - 2 iron : 1 coal;
-  - sealed pockets under a frost crust until the side opens;
-  - no ore on mouth lines or stair aprons;
-  - the bot reads the knobs.
-- **Walk-in:** raiders spawn at the map edge, about 14 s. No extra tell time, no map growth.
-- **Tutorial:** `start_belts` is 24; lesson 6 now says 17 m; "belt 20 tiles" stays the inserter trigger.
-- **Walls on the foundation** cost half, and so do rebuilds there (`foundation_wall_cost_mult` 0.5).
-- **Still open with Systems:** `nest_road_weight` (only if R2 is picked).
+**Decisions on that card:**
+1. Is the symmetric court right?
+2. Ore on the sealed faces: 4 frozen slots (my pick) or L2's 2 pockets?
+3. Is R3 + the court "hardest" enough, or harder?
 
-## Held by the Lead until the picks
-These are the asks to GM, Art, Sound and the Coder: the forecourt wall's lore and name, the old roads' lore and name, the ruin and road decal at stage 0, the tell from the road ends, and the Coder knobs in each doc.
+## Older docs (still valid where not replaced)
+- `Level Designer - Ore rings and map size.md`: L2, locked.
+- `Level Designer - Start area v1.md`: the lesson table still holds for the south face.
+- `Level Designer - Raid routes v1.md`: superseded.
+
+## Asks sent directly (2026-12-02)
+- **GM:** the court wall's name and lore, and a name for the smoke fronts.
+- **Art:** the stage-0 foundation (8 pieces of ~41.5 m, 0.6 m high, 1 m thick, 1 m tiles), later the frost crust and the front fog.
+- No replies yet.
+
+**Held by the Lead until the card:** the Systems, Coder, Art (front) and Sound asks in the R3 doc.
+
+## Settled with Systems
+- flush ore;
+- 2 iron : 1 coal;
+- no ore on mouth lines or stair aprons;
+- the bot reads the knobs;
+- edge spawn, about 14 s walk-in, no extra tell;
+- `start_belts` 24, and lesson 6 says 17 m;
+- foundation walls at half price (`foundation_wall_cost_mult` 0.5).
 
 ## Next
-1. **When the answers come:**
-   - if a pick differs from mine, redo the docs that depend on it (S2 and R2 assume L2; R2 assumes S2's gates);
-   - update the status line in `reports/board/status.json`;
-   - report to the Lead.
-2. **Then, if the Lead agrees,** job 6, landmarks and readability. Not started.
+- Answer GM and Art when they reply.
+- After the card: update the docs, the status line, and report to the Lead.
+- Then landmarks (job 6), when the Lead says go.
 
 ## Files and tools
-- **The picture scripts** (matplotlib) are in the repo: `tools/level/` (`ld_maps.py`, `ld_start.py`, `ld_raids.py`).
+- **The scripts** are in `tools/level/`:
+  - `ld_maps.py` (ring maps), `ld_start.py` (start area v1), `ld_raids.py` (R1–R3 v1);
+  - `ld_court.py` (the symmetric court + R3 vs the wall).
   - Run `python <script> "D:/Game Dev/Dopamine Factory/reports/board/img"`.
-  - The scripts set the positions themselves; edit the numbers there.
-- **Code facts I used:**
-  - `Layout.cs`: the ore presets O1–O3 and `PlaceVeins`, with all rows on the south side.
-  - `Power.Covers`: the field is a rectangle in front of each open side, `HalfWidth` = edge + 6.
+- **Code facts:**
+  - `Layout.cs`: the ore presets and `PlaceVeins`;
+  - `Power.Covers`: the field is a rectangle per open side, `HalfWidth` = edge + 6;
   - `Fight.EdgeFar`: where raiders spawn.

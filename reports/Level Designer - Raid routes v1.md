@@ -1,5 +1,7 @@
 # Level Designer: raid routes in the world (v1, proposal)
 
+> **Superseded 2026-12-02:** the director picked **R3 Smoke fronts**. See `Level Designer - Raid routes v2 (R3 smoke fronts).md`.
+
 Level Designer, 2026-12-02. Work list #39. Built on L2 (`Level Designer - Ore rings and map size.md`) and S2 (`Level Designer - Start area v1.md`). Both are still waiting for the director, so if they change, this changes too.
 **Pictures:**
 - `reports/board/img/Level Designer - raid routes options.png`: R1, R2 and R3 side by side.

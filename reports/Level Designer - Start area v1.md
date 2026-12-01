@@ -1,5 +1,7 @@
 # Level Designer: the start area for the 15 tutorial lessons (v1, proposal)
 
+> **2026-12-02:** S2 picked; the court is now symmetric on every face. See `Level Designer - Start area v2.md`. The lesson table below still holds for the south face.
+
 Level Designer, 2026-12-02. Serves `Systems - Tutorial series v1.md`.
 - **Built on:** the L2 ring distances (`Level Designer - Ore rings and map size.md`), and the round 8 engine face: the Stroke Pulpit, the stair, the tray and the mouths (`engine-brief/Systems - Engine layout options.md` §1d).
 - **Pictures:**

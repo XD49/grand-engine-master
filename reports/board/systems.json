@@ -346,29 +346,30 @@
     },
     {
       "id": "sys-engine-trays",
-      "title": "Every mouth a tray: 2 intake pits and 1–3 bar pits per side",
-      "question": "Make every mouth a pit: one fuel pit and one ore pit, with a bar pit that grows from 1 to 3 (Y2)?",
-      "summary": "Your ask: \"2 intake trays and 1 output tray? Or maybe 5??\" Intake pits are typed (fuel or ore) and fill by hand, belt or inserter from any edge; wrong items stop at the edge. One belt into a pit already carries 2× what a late side needs, so inputs are never the limit. Y2 starts as 3 pits (the tutorial is unchanged) and opens 2 more bar pits with upgrades, up to 19.5 bars/s per side, then a sorting upgrade. The Pulpit stays above the centre bar pit.",
+      "title": "Every mouth a tray: 2 intake trays and 1–3 bar trays per side",
+      "question": "Make every mouth a tray: one fuel tray and one ore tray, with a bar tray that grows from 1 to 3 (Y2)?",
+      "summary": "Your ask: \"2 intake trays and 1 output tray? Or maybe 5??\" Intake trays are typed (fuel or ore) and fill by hand, belt or inserter from any edge; wrong items stop at the edge. One belt into a tray already carries 2× what a late side needs, so inputs are never the limit. Y2 starts as 3 trays (the tutorial is unchanged) and opens 2 more bar trays with upgrades, up to 19.5 bars/s per side, then a sorting upgrade. The Pultray stays above the centre bar tray.",
       "images": [
         {
           "file": "ArtSource/Board/Engine/trays_layouts.png",
-          "caption": "Three layouts: Y1 3 pits (in, out, in), Y2 5 pits (2 in, 3 out, pick), Y3 long troughs for rows of inserters."
+          "caption": "Three layouts: Y1 3 trays (in, out, in), Y2 5 trays (2 in, 3 out, pick), Y3 long troughs for rows of inserters."
         },
         {
           "file": "ArtSource/Board/Engine/trays_feed.png",
-          "caption": "How an intake pit fills: hand (hold E at any edge), belt or inserter on any edge tile; a wrong item stops at the edge."
+          "caption": "How an intake tray fills: hand (hold E at any edge), belt or inserter on any edge tile; a wrong item stops at the edge."
         },
         {
           "file": "ArtSource/Board/Engine/trays_growth.png",
-          "caption": "Y2 opens in steps: 3 pits at the start, the side bar pits open with upgrades, then each can take one bar type."
+          "caption": "Y2 opens in steps: 3 trays at the start, the side bar trays open with upgrades, then each can take one bar type."
         }
       ],
       "details": [
         "Numbers per side, late game: need about 3 items/s in and 6 bars/s out. Every layout gives at least 2× that.",
-        "Pit sizes: fuel pit 12 (the chamber), ore pit 24 +12 per level (the hopper). You see the pile in it, so no hidden counter.",
+        "Tray sizes: fuel tray 12 (the chamber), ore tray 24 +12 per level (the hopper). You see the pile in it, so no hidden counter.",
         "Y1 is the simplest; Y2 adds room to grow and a later sorting upgrade; Y3 suits long inserter rows but adds chores.",
         "All of it is a table the Coder reads (trays.csv) plus a tray_layout switch, so you can try Y1, Y2 and Y3 live.",
-        "Tutorial: \"Fill the fuel pit and the ore pit\"; the inserter lesson can no longer be misplaced (any edge tile works)."
+        "Tutorial: \"Fill the fuel tray and the ore tray\"; the inserter lesson can no longer be misplaced (any edge tile works).",
+        "Look (GM): intakes are sunk stone basins, outputs raised brass plates, so in and out differ at a glance. An empty basin means starving, full plates mean backed up. With 3 bar trays, the Casting Wheel ramp forks through a rocking gate that skips a full or shut plate."
       ],
       "recommended": "y2",
       "options": [
