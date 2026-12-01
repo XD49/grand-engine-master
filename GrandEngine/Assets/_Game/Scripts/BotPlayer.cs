@@ -115,7 +115,7 @@ namespace GrandEngine
             Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}, integrity {GameState.Integrity:0}");
             Note(Pacing.PaceLine());
             Note($"FIGHT: raids {Fight.Raids}, breaches won {Fight.Breaches} failed {Fight.BreachFails}, sides open {Fight.OpenCount}, kills {Fight.Kills}, stolen {Fight.Stolen} ore (of {Surges.Strikes} strikes), downs {Fight.Downs}, buildings broken {Fight.Broken}, engine bites {Fight.Bites}, cracked {Fight.Cracked:0.0}%, defend trips {defends}, raids held/lost {Fight.Held}/{Fight.Lost}, gun hits {hits}/{shots} ({(shots > 0 ? 100f * hits / shots : 0):0}%), tier 1 complete {(Fight.Tier1Done ? "yes" : $"no ({Fight.Tier1Left()} left)")}, strikes called {StrikeCall.Called} (short/clean/perfect/over {StrikeCall.Results[0]}/{StrikeCall.Results[1]}/{StrikeCall.Results[2]}/{StrikeCall.Results[3]}) kills {StrikeCall.Kills}, stored {StrikeCall.Stored.Count}");
-            Note($"DIRECTOR: raids {Director.RaidCount}, strain in band {100f * Director.BandShare:0}% of the time, held waves {Director.HeldWaves}, strays {Director.Strays}, haul {Director.Haul:0}; nests made {Nest.Made} killed {Nest.Killed} (first seen {(Nest.FirstSeenAt < 0 ? "never" : (Nest.FirstSeenAt / 60f).ToString("0.0") + " min")}), nest trips {nestTrips}, hold trips {holdTrips}; stroke unlocked {StrikeCall.Unlocked}, charge {StrikeCall.Charge * 100f:0}%; bot think {thinkTotal / 60f:0.0} min");
+            Note($"DIRECTOR: raids {Director.RaidCount}, strain in band {100f * Director.BandShare:0}% of the time, held waves {Director.HeldWaves}, strays {Director.Strays}, haul {Director.Haul:0}; nests made {Nest.Made} killed {Nest.Killed} (first seen {(Nest.FirstSeenAt < 0 ? "never" : (Nest.FirstSeenAt / 60f).ToString("0.0") + " min")}), nest trips {nestTrips}, hold trips {holdTrips}, ship re-presses {stuckPresses}; stroke unlocked {StrikeCall.Unlocked}, charge {StrikeCall.Charge * 100f:0}%; bot think {thinkTotal / 60f:0.0} min");
             Note($"SURGES: strikes {Surges.Strikes}, twins {Surges.Twins}, surges {Surges.SurgeHits}, deep {Surges.DeepHits} ({Surges.SurgeOre} ore), swell now {Surges.Swell:0}, pile trips {pileTrips}");
             try
             {
@@ -580,6 +580,7 @@ namespace GrandEngine
         // ---------------- the burn ----------------
         float Gauss() { float u1 = 1f - Random.value, u2 = Random.value; return Mathf.Sqrt(-2f * Mathf.Log(u1)) * Mathf.Sin(2f * Mathf.PI * u2); }
 
+        public int stuckPresses;
         IEnumerator Burn()
         {
             yield return LoadEngine(HopperLow());
@@ -593,21 +594,26 @@ namespace GrandEngine
             burns++;
             float stopTell = Random.Range(0.8f, 0.93f); int maxPush = Random.Range(3, 7);
             float target = 0, next = Time.time + Random.Range(0.6f, 1.4f);
-            bool shipping = false;
+            bool shipping = false; float pressT = Time.time;
             while (E.Running)
             {
+                // A press made while the Driver is downed is lost (Engineer.Update skips input), so re-press:
+                // a lost F press used to leave the bot "burning" forever (R1c hold 0, 42 min).
+                if (En && En.Dead) { pressT = Time.time; yield return null; continue; }
+                if (shipping && E.State == EngineState.Burning && Time.time - pressT > Tune.ShipHold + 1.5f)
+                { In.FakeRelease(K.Ignite); yield return null; In.FakePress(K.Ignite); pressT = Time.time; stuckPresses++; continue; }
                 if (E.Revving)
                 {
-                    if (E.Rev >= target) { In.FakeRelease(K.Overdrive); next = Time.time + Random.Range(0.5f, 1.6f); }
+                    if (E.Rev >= target || Time.time - pressT > 6f) { In.FakeRelease(K.Overdrive); next = Time.time + Random.Range(0.5f, 1.6f); }
                 }
                 else if (E.State == EngineState.Burning && !shipping && Time.time >= next)
                 {
                     bool starving = E.StarveIn < 2.5f;
                     if (starving) { var cards = En.Cards(); int ci = cards.FindIndex(c => c.t == OreType.Coal); if (ci >= 0) { En.FeedCard(cards[ci]); starving = false; } }
                     bool wantShip = E.Tell >= stopTell || E.Pushes >= maxPush || starving || !E.CanPush;
-                    if (wantShip && E.Pushes > 0 || starving) { shipping = true; In.FakePress(K.Ignite); }
-                    else if (E.CanPush) { target = Mathf.Clamp(E.WinCenter + Gauss() * shiftSd, 0.3f, 0.99f); In.FakePress(K.Overdrive); }
-                    else { shipping = true; In.FakePress(K.Ignite); }
+                    if (wantShip && E.Pushes > 0 || starving) { shipping = true; In.FakePress(K.Ignite); pressT = Time.time; }
+                    else if (E.CanPush) { target = Mathf.Clamp(E.WinCenter + Gauss() * shiftSd, 0.3f, 0.99f); In.FakePress(K.Overdrive); pressT = Time.time; }
+                    else { shipping = true; In.FakePress(K.Ignite); pressT = Time.time; }
                 }
                 yield return null;
             }

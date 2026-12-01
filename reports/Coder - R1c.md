@@ -23,3 +23,8 @@ Hold 1 RAID lines (raiders / killed / shots / hits / fire_s): 16/14/89/43/18, 22
 - **Hold 1 is now too calm on Strain:** Peak over 50 only 2% of the time (band ≥ 40%), mean Peak Strain 15. Raids are held, but they never feel close. Raids could grow a little, or `strain_per_raider` could go back up.
 - **The 3rd iron vein works:** "third iron drill to a chest" was built in both runs (skipped in R1b). Hold 1 got to the gear and circuit lines and 13 techs; tier 1 has 4 left at 1:20.
 - **Hold 0 run hung at 38 min (a bot bug, not the game's):** after 2 downs in raid 4 (36.5 min) the bot dropped everything it carried, then sat in "burning" for 42 min. The engine was full, but nothing shipped, research stopped at 8, and no more raids came (haul froze at 1574, Strain 0). The rows up to 36 min are valid (4 raids). Cause not found yet; likely the burn loop waiting on an engine state after a down. Not fixed.
+
+## Fix after R1c: the bot freeze
+- Cause: while the Driver is downed, `Engineer.Update` skips input, so a "hold F to ship" press made in that moment was lost. The bot's burn loop pressed only once, so it waited forever while the engine sat in Burning.
+- Fix (`BotPlayer.Burn`): wait while downed; if still Burning 2 s after a ship press, press F again; let go of a rev after 6 s. The DIRECTOR line now shows "ship re-presses N".
+- Checked live (no unit test; it needs the whole scene): 6 downs mid-burn, the bot kept shipping; 3 forced lost presses, the bot re-pressed and every burn finished. Edit-mode tests pass.
