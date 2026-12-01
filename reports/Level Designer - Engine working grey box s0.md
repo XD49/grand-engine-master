@@ -1,7 +1,13 @@
-# Level Designer: engine working grey box s0 (v06b)
+# Level Designer: engine working grey box s0 (v07)
 2026-12-02. Step 2 and step 3 of the Lead's working grey box brief. **Status: v05 at row 73 (reading 1, locked): tray option A (director-locked) is in. 0 clashes.** The centre plates are unchanged (the bar plate output question is open with Systems and the GM).
 
 Picture: `reports/board/img/Level Designer - Engine working grey box s0 v05.png`. v01–v04 files are kept.
+
+**v07 (2026-12-02): everything together, 0 clashes.** Presentation sheet: `reports/board/img/Level Designer - Grey box engine v07.png`.
+- What's in it: Art's outline v11, trays v05b, the P2 shelf, the stairs in the slot, deck IN (o −2.0..0) and lever box v01.
+- The lever box is on every face's deck, at the v06b spot.
+- The bar bot spots moved to (±5, o 3.5), per Systems' final call.
+- Renders: `ArtSource/Environment/EngineGreyBox/renders/PRES_v07_*` (script: scratchpad `pres_v07.py`).
 
 **v06b (2026-12-02): deck D-in locked, lever box placed.** Outline v11 is in. **4 clashes left**, all the bar bot spots (±1.5, o 3.5) on the lanes of front picks ±1/±2 (Systems' call). The stair slot, COL cut and deck-vs-reserve clashes are gone.
 - **Deck:** 2.0 m deep (o −2.0..0), per Systems' locked numbers. It's clear of the Casting Wheel reserve.

@@ -130,3 +130,9 @@
   - The build area follows the heat by the tile-centre rule. The soft look stays inside R.
   - At the card's 9 m first light, the intake trays and stair feet sit in frost.
 - Waiting: Lead commit; UI check of the placement; Systems bot spot.
+
+## 2026-12-02: grey box v07 (director's "final look")
+- Everything together on outline v11: **0 clashes**. The bar bot spots are at (±5, o 3.5), and the lever box is mirrored to all 4 decks.
+- Sheet: `reports/board/img/Level Designer - Grey box engine v07.png`. Systems and Art have been asked to look first; then it goes to the Lead with the count and the root.
+- Art's question (the Casting Wheel slot out to the face under the grate): LD says yes, x ±1.2, o −2.0..0, from z 1.3 (clear of the gutter top at 1.2) to 2.2.
+- UI: the lever box placement (v06b/v07) is OK. Both clashes are solved and no back lamps are needed. The root is in the UI's Pulpit spec.
