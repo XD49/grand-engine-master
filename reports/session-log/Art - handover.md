@@ -59,3 +59,32 @@ Notes:
 - Board card dept ids must be one of mechanist, systems, art, sound, coder or lead.
 - **Rename** (pending the director's answer): the base machine is now the **Grand Engine**; the gods are **God Engines**. Use these in captions.
 - Go ahead: first look v02 (depth renders), then the GM's environment set, then #23.
+
+## First look v02: where it stopped (handover point)
+**Done:**
+- `tools/blender/make_firstlook_v02.py` (`-- wilds|home|night|all`) builds all 8 GM fixes.
+  - Home: a new `engine()`, which is 4 straight blocks with 4 heads each, glowing mouths, spoked flywheels with barring holes, 4 stacks, and the pit.
+  - Wilds: the camera is raised to z 10, the dead engine sits in the centre, the crowns are flat (`tower()`), and the nest is on the rim over a burst cylinder.
+  - One large lit dot row per scene, tan-grey Home ground, no mounds.
+- Each scene also renders a **depth** pass (mist, inverted).
+- Outputs in `ArtSource/Concept/FirstLook/`: `FL_{wilds,home,home_stalled}_{grey,depth}_v02.png` and `.blend`.
+- The Home grey box now reads as an engine. The smoke wall still reads as a flat-topped ridge, so make it puffier or leave it to the paint.
+- `tools/comfy/comfy_sdxl_cn.py` has a new `--init-image` option: depth control plus a start from the grey render.
+- Prompts are in `ArtSource/Concept/FirstLook/sdxl/*.txt`: Wilds A cold desert, B tundra, C hot desert; Home dusk; Home stalled at night.
+
+**SDXL first results** (`sdxl/FL_wilds_A_depth_s1.png`, `FL_wilds_A_depthinit_s1.png`):
+- The depth control holds the layout well: the ring, the empty centre and four-legged creatures, no more dogs.
+- The colours are wrong: a green sky, blue plastic-looking blobs, and a ball in the centre.
+- Try next:
+  - depth strength 0.7 with end 0.6–0.7, cfg 7;
+  - name the colours in the prompt (pale stone towers, dark steel caps, grey-blue overcast sky);
+  - negatives: toy, plastic, cartoon, blue;
+  - init-image denoise 0.95 or not at all.
+- If it still looks toy-like, try a PS2-style LoRA or a better SDXL fine-tune. That is a download, so ask the director first.
+
+**Still to do:**
+1. Tune the settings, then run Wilds A, B and C, Home dusk and Home stalled, 2–3 seeds each.
+2. PS2-size versions via `tools/blender/make_console_look.py` (PS2 only).
+3. The region strip: needs a grey box per region from `reports/Mechanist - World environment v0.md` at one camera height.
+4. Send the file names to the GM (card gm-environment) and the Lead (card art-first-look v02).
+5. Then #23.
