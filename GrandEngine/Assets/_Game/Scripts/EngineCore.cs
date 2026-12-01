@@ -401,7 +401,7 @@ namespace GrandEngine
             if (Ore.Raw(t)) return OreRoom;
             return true;
         }
-        public override void Take(OreType t, Vector2Int from) => Add(t, false);
+        public override void Take(OreType t, Vector2Int from) { Add(t, false); if (Tutorial.Active) Tutorial.Ev(Grid.At(from) is Inserter ? "ins_in" : "belt_in", t.ToString()); }
         public void AddFuel(OreType t) => Add(t, false); // combo arm pass-through
 
         // Hand feeding: the engineer is the sorter, any ore at any side.
@@ -480,12 +480,27 @@ namespace GrandEngine
                 socketVis[i].sharedMaterial = Prim.Mat(i < Sockets ? new Color(0.8f, 0.35f, 1f) : new Color(0.15f, 0.12f, 0.18f));
         }
 
-        public bool CanIgnite => State == EngineState.Idle && Count > 0 && !QueueFull;
+        public bool CanIgnite => State == EngineState.Idle && Count > 0 && !QueueFull && LoadNeed == "";
+        // first-10 trial, tier 0 only: a load of ignite_min_load (coal + ore) that holds ore. "" = fine, else the hint tail.
+        public string LoadNeed
+        {
+            get
+            {
+                if (!Pacing.Tier0) return "";
+                int need = Knobs.GetI("ignite_min_load", 8) - (Count + ForgeIn);
+                if (need > 0) return $"   load {need} more to ignite";
+                if (Knobs.GetI("ignite_needs_ore", 1) != 0 && ForgeIn == 0) return "   add ore to ignite";
+                return "";
+            }
+        }
+        public int BurnNo; // burns lit this world (1 = the first)
+        // first-10 trial: burn 1 can't flame out before first_burn_floor_s, burn 2 before second_burn_floor_s
+        float BurnFloor => BurnNo == 1 ? Knobs.Get("first_burn_floor_s", 60f) : BurnNo == 2 ? Knobs.Get("second_burn_floor_s", 40f) : 0f;
 
         public void Ignite()
         {
             if (!CanIgnite) return;
-            EverLit = true; coldT = 0; ShiftSounds.ResetRun();
+            EverLit = true; coldT = 0; ShiftSounds.ResetRun(); BurnNo++;
             ceiling = RedStart; // only drawn in the black box (where the red begins)
             grace = RedStart + GraceNow;
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
@@ -573,6 +588,7 @@ namespace GrandEngine
         {
             ShiftSounds.ResetRun(); // Draft 1: shipping ends the combo and the perfect run
             if (State != EngineState.Burning) return;
+            int oreKinds = (forgeIn[0] > 0 ? 1 : 0) + (forgeIn[1] > 0 ? 1 : 0) + (forgeIn[2] > 0 ? 1 : 0);
             float odds = NextMeltOdds();
             bool redline = !flameOut && Pushes > 0 && odds >= Tune.RedlineOdds;
             report.endOdds = odds;
@@ -603,7 +619,7 @@ namespace GrandEngine
             if (redline) GameState.Redlines++;
             report.Finish(false, redline, Fuel, FillBonus, Variety, Multiplier, CatalystMult, 1f, p, 0, 0);
             OnShip?.Invoke(p);
-            Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Time.time - burnStart,
+            Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Time.time - burnStart, "ores", oreKinds,
                 "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat, "forged", forged, "output_waiting", output.Count, "fire", tier, "best_perfect", BestPerfect, "hot", HotLevel, "queue", queue.Count);
             EndRun();
             Sfx.Ship();
@@ -684,7 +700,7 @@ namespace GrandEngine
             {
                 // Rule 1: the burn eats fuel
                 eatT += dt;
-                if (eatT >= Tune.BurnEat) { eatT = 0; if (contents.Count > 0) contents.RemoveAt(0); }
+                if (eatT >= Tune.BurnEat) { eatT = 0; if (contents.Count > (Time.time - burnStart < BurnFloor ? 1 : 0)) contents.RemoveAt(0); } // the floor keeps the last item until it passes
                 handItems = Mathf.Min(handItems, contents.Count);
                 if (InRed && !redWarned) { redWarned = true; Flash?.Invoke("IN THE RED: PAYS DOUBLE. HOW FAR WILL IT GO?", new Color(1f, 0.35f, 0.25f)); Telemetry.Log("enter_red", "heat", Heat, "pushes", Pushes, "seconds", Time.time - burnStart); }
                 if (Revving && State == EngineState.Burning)

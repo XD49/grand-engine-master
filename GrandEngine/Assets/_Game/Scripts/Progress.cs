@@ -431,6 +431,7 @@ namespace GrandEngine
 
         public static void Log(string ev, params object[] kv)
         {
+            Tutorial.Tele(ev, kv); // the tutorial counts what the game logs
             if (w == null) return;
             var s = new StringBuilder(160);
             s.Append("{\"ev\":\"").Append(ev).Append('"');

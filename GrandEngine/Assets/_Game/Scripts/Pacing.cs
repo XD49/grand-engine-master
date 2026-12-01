@@ -107,6 +107,7 @@ namespace GrandEngine
         }
 
         public static void Tick(float dt) { T += dt; Check(); }
+        public static bool Tier0 => Tiers.Count < 2 || Tiers[1].reachedAt < 0; // Hands: before tier 1 Automation
 
         static void Check()
         {

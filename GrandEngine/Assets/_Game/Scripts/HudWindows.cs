@@ -288,6 +288,9 @@ namespace GrandEngine
                 if (ki < 0) { Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); GUI.Label(new Rect(r.x + 3, r.y, 30, 20), ((i + 1) % 10).ToString(), nl); continue; }
                 var k = (BKind)ki;
                 bool on = Tech.Unlocked[ki] || GameState.Stock[ki] > 0;
+                if (Tutorial.Active && !on) { Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); GUI.Label(new Rect(r.x + 3, r.y, 30, 20), ((i + 1) % 10).ToString(), nl); continue; } // tutorial: unlocked items only
+                float glow = Time.time - Tutorial.Glow[ki];
+                if (glow < Knobs.Get("unlock_glow_s", 2f)) Fill(new Rect(r.x - 4 * s, r.y - 4 * s, r.width + 8 * s, r.height + 8 * s), new Color(1f, 0.8f, 0.3f, 0.9f * (1f - glow / Knobs.Get("unlock_glow_s", 2f)) * (0.6f + 0.4f * Mathf.Sin(Time.time * 12f))));
                 Slot(r, KindColor(k), on ? Abbrev(k) : "?", on ? GameState.Stock[ki].ToString() : "", !on || GameState.Stock[ki] == 0, b.on && b.sel == k);
                 GUI.Label(new Rect(r.x + 3, r.y, 30, 20), ((i + 1) % 10).ToString(), nl);
                 Hover(r, on ? $"{GameState.BNames[ki].Replace(" x10", "")}: {GameState.Stock[ki]} in stock" + (GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nRight-click clears the slot."

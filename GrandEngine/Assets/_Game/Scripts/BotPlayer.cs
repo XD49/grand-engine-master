@@ -48,6 +48,7 @@ namespace GrandEngine
         void Start()
         {
             Application.runInBackground = true;
+            Tutorial.Off(); // the bot plays today's game (tutorial_on 0)
             t0 = Time.time; nextSnap = 0;
             Fight.OnNote = Note;
             Note($"bot start: speed x{speed}, {minutes} game minutes, shift error sd {shiftSd}");

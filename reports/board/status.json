@@ -9,8 +9,8 @@
     },
     {
       "dept": "coder",
-      "doing": "Sound round 2 done (catch +3.4, strike +5.2, factory B fix, master +3, limiter-after-restart fix); K1 tank burst done (tank on Siphon/Knocker, flame pillar + hot nuggets, GUSHER text); L2 Three Rings built as ore_layout 4 (default)",
-      "waiting": "The Lead's commit of sound round 2 + K1 + L2; Systems' tutorial build order",
+      "doing": "Tutorial frame built + tested (steps 1-12 pass, unlocks, hints; the hang was a recursion, fixed); first-10 retune (b) wired as knobs; mine_rhythm built; bot first raid 12.2 min, held",
+      "waiting": "The Lead's commit of the tutorial + retune; then Z2 trays",
       "blocked": ""
     },
     {

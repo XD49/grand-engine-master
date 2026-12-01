@@ -4,7 +4,12 @@ Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
 
-## NOW (2026-12-02, after 5th compaction): tutorial frame + first-10 retune, all UNTESTED (Unity hung)
+## DONE 2026-12-02 ~02:20: tutorial + retune TESTED (after the PC restart)
+- Compile clean, tests 28 pass (1 skipped as before). tut_t1.cs: steps 1-12 all advance in order, unlocks fire (belt +24, drill, inserter, lab, wall), the hint queue works; live values mine 0.8 / eat 2.5 / grace 20 / tier 0 'load 8 more to ignite'. Fixed: a step 2 finished by an ignite now also counts for step 3 (Tutorial.CheckNow carries the also-event); the objective box grows to fit (it clipped '(0/30)').
+- Bot 20 min (tutorial off, L2, retune b): first raid 12.2 min via first_raid_by_min (Noise alone didn't get there), held 11/13 killed, 0 downs; 12 burns, 1 flame-out; research 0/26 in 20 min (bot); iron line 9 failed placements as before.
+- Not checked: 'bot reaches step 12 by 8:00 with tutorial_on 1' (the bot forces the tutorial off); the mine_rhythm 1.3x tapper check (needs a scripted tapper).
+
+## Earlier NOW (2026-12-02, after 5th compaction): tutorial frame + first-10 retune
 - **Unity PID 4636 hung** (0% CPU, every `unity command` times out) since ~00:52 on the first tutorial play eval (`<scratchpad>/tut_t1.cs`). Lead: DON'T kill it until the Lead replies (the director may have unsaved work in it). Background job btd8oe3m5 is still waiting on it.
 - **Tutorial frame built, compiles (last good recompile), never run.** New: Scripts/Tutorial.cs (static Tutorial + TutorialHud), Resources/Data/tutorial.csv (steps 1-12: step,text,counter,goal,also), hints.csv (id,trigger,text,skip_if). Hooks: Progress.cs Telemetry.Log -> Tutorial.Tele; Engineer.cs pickup / bars_taken / hand_in / mined events, hand mining gated by Tutorial.CanMine (opens on the first ship); EngineCore.Take -> belt_in / ins_in; Bootstrap -> Tutorial.Begin(world); BotPlayer.Start -> Tutorial.Off() (the bot plays tutorial_on 0); HudWindows.Quickbar draws locked slots empty + unlock glow.
   - Begin: locks Belt, Inserter, Drill, Wall, Lab (chest stays open: Systems), zero belts, a 30-item pile (start_coal_pile 20 + start_ore_pile 10) at (2.5, 0, -Half-2.5). Unlocks: ship 1 -> mine; mine 20 -> drill; carry 30 -> belt (+start_belts); belt 20 -> inserter; combo 1 -> lab; kill 10 -> wall.

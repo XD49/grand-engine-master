@@ -119,6 +119,7 @@ namespace GrandEngine
             PostFx(cam.GetComponent<Camera>());
             { var al = cam.GetComponent<AudioListener>(); if (al && !al.GetComponent<MasterLimiter>()) al.gameObject.AddComponent<MasterLimiter>(); } // after a restart the engine voice found the old (dying) listener
             new GameObject("HUD").AddComponent<Hud>();
+            Tutorial.Begin(world); // tutorial_on: the rigged start, the objective line and the hints
         }
 
         static void PlaceAt(int x, int z, int size, OreType type, float rate, Transform parent, int ring)

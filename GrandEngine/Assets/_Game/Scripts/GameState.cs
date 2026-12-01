@@ -52,7 +52,7 @@ namespace GrandEngine
 
         public const float FillBonusMin = 0.4f, FillBonusMax = 1.2f; // unused since v5 (rule 1 replaced it)
         // v5 rule 1: the burn eats fuel. One item every BurnEat seconds; push k costs 1 + k/2 items. Empty = flame-out (auto ship, no redline).
-        public const float BurnEat = 1.5f;
+        public static float BurnEat => Knobs.Get("burn_eat_s", 2.5f); // first-10 trial (was const 1.5)
         public static int PushCost(int pushes) => 1 + pushes / 2;
         public const float GearTime = 6f, CircuitTime = 10f, LensTime = 16f; // v6.4: slower, 3-4 inputs
         // v6.4 charges (waystones): rare finds only, never bought. Each socketed charge widens the red and blurs the ceiling.
@@ -79,7 +79,9 @@ namespace GrandEngine
         // v7.4 B: smelt this many bars of one type in a run and that type's score doubles (each step).
         public static readonly int[] MilestoneAt = { 100, 300, 800, 2000, 5000 }; // v7.4.1: first x2 later (stage 2 went by in 3 min)
         // v7.3 smelting: shipping queues a batch; bars come out one per BarTime / speed.
-        public const float BarTime = 1.0f, CoolGrace = 10f, HotStep = 0.06f, MultSpeed = 0.15f;
+        public const float BarTime = 1.0f, HotStep = 0.06f, MultSpeed = 0.15f;
+        // first-10 trial: 20 s in tier 0, 10 s from tier 1 (was const 10)
+        public static float CoolGrace => Pacing.Tier0 ? Knobs.Get("cool_grace_s", 20f) : Knobs.Get("cool_grace_t1_s", 10f);
         public const int HotMax = 5;
         // v7.3 fire from perfect shifts in a row: 2 heating up, 4 on fire, 6 blazing. Bonus to the batch's bars and speed.
         public static readonly float[] FireYield = { 1f, 1.15f, 1.35f, 1.6f, 1.9f }, FireSpeed = { 1f, 1.15f, 1.3f, 1.5f, 1.75f };
@@ -89,7 +91,7 @@ namespace GrandEngine
 
         // Hand work
         public const float MoveSpeed = 4.5f;
-        public const float MineTime = 1.4f;
+        public static float MineTime => Knobs.Get("mine_time_s", 0.8f); // first-10 trial (was const 1.4)
         public const float HandFeedInterval = 0.18f;
         public const float PickupInterval = 0.04f; // v8: holding E picks up fast (was 0.12)
         public const float Reach = 14f;

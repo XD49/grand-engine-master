@@ -310,16 +310,17 @@ namespace GrandEngine
             else if (chest) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (takeOut) Hint = $"Hold E: take the forged bars ({eng.output.Count} waiting)";
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? (Tune.Combos ? "Click cards to feed in order   (hold E feeds your ore)" : "Click a card to feed it   (hold E feeds your ore)") : (Tune.Combos ? "Click cards to feed in order" : "Click a card to feed it");
-            else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   Hold F: ignite" : "");
-            else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.TrayFull ? $"The bar tray is full ({eng.output.Count}): take bars out before loading more ore" : eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal" + (eng.CanIgnite ? "   Hold F: ignite" : "");
+            else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
+            else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.TrayFull ? $"The bar tray is full ({eng.output.Count}): take bars out before loading more ore" : eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
             else if (atEngine && eng.Count == 0 && eng.ForgeIn > 0 && eng.State == EngineState.Idle) Hint = "The engine needs coal to ignite: mine coal and load it";
-            else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : "");
+            else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? "Hold F: ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? $"Hold F: ignite within {eng.CoolIn:0}s to keep the engine hot" : "Hold F: ignite the engine";
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge) Hint = $"Hold E: collect charges ({forge.Catalysts})";
             else if (chargeDrill) Hint = "Hold E: take the charge this drill found";
             else if (jam) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";
             else if (drill) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
+            else if (dep && !Tutorial.CanMine) Hint = "";
             else if (dep) Hint = Full ? "Stack full: carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type)}   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)";
             else if (Full) Hint = "Stack full: carry it to the engine";
             else if (GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = $"You have a combo arm: press {Quick.KeyFor(BKind.Arm)} and place it right against the engine";
@@ -339,7 +340,7 @@ namespace GrandEngine
             }
             if (pile)
             {
-                if (actT >= Tune.PickupInterval * 0.3f) { actT = 0; Add(pile.TakeOne()); Sfx.Klink(1f + 0.02f * pile.ore.Count, false); }
+                if (actT >= Tune.PickupInterval * 0.3f) { actT = 0; Add(pile.TakeOne()); Sfx.Klink(1f + 0.02f * pile.ore.Count, false); Tutorial.Ev("pickup"); }
                 return;
             }
             if (chest)
@@ -349,12 +350,12 @@ namespace GrandEngine
             }
             if (takeOut)
             {
-                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; Add(eng.output[0]); eng.output.RemoveAt(0); }
+                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; Add(eng.output[0]); eng.output.RemoveAt(0); Tutorial.Ev("bars_taken"); }
                 return;
             }
             if (atEngine && oreIdx >= 0)
             {
-                if (actT >= Tune.HandFeedInterval) { actT = 0; if (eng.HandFeed(carry[oreIdx])) RemoveAt(oreIdx); }
+                if (actT >= Tune.HandFeedInterval) { actT = 0; var fed = carry[oreIdx]; if (eng.HandFeed(fed)) { RemoveAt(oreIdx); Tutorial.Ev("hand_in", fed.ToString()); } }
                 return;
             }
             if (forge)
@@ -377,17 +378,21 @@ namespace GrandEngine
                 if (actT >= Tune.PickupInterval) { actT = 0; Add(drill.buffer.Dequeue()); }
                 return;
             }
-            if (dep && !Full)
+            if (dep && !Full && Tutorial.CanMine) // tutorial: hand mining opens with the first ship
             {
-                mineProgress += Time.deltaTime / GameState.MineTime;
                 body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
                 int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); } // item 11: a chip on every swing
-                if (mineProgress >= 1f)
+                int got = 0;
+                if (Knobs.GetI("mine_rhythm", 1) != 0) got = RhythmStrike(dep);
+                else
                 {
-                    mineProgress = 0;
+                    mineProgress += Time.deltaTime / GameState.MineTime;
                     // v8: a pick is a strike too (no drill: twins and a rare surge at your feet)
-                    int got = Surges.StrikeHand(transform.position, dep.type, dep.Rich);
-                    for (int g = 0; g < got; g++) Add(dep.type);
+                    if (mineProgress >= 1f) { mineProgress = 0; got = Surges.StrikeHand(transform.position, dep.type, dep.Rich); }
+                }
+                if (got > 0)
+                {
+                    for (int g = 0; g < got; g++) { Add(dep.type); Tutorial.Ev("mined", dep.type.ToString()); }
                     IsoCamera.Kick(got > 1 ? 0.14f : 0.08f); Sfx.Pick();
                     Telemetry.HandMined++;
                     // v6.4: a rare find. Aurite veins hide them more often.
@@ -400,6 +405,42 @@ namespace GrandEngine
                     }
                 }
             }
+        }
+
+        // First-10 trial, mine_rhythm (Systems 2026-12-02). Holding E strikes plainly each time the pick is ready (1 ore).
+        // A fresh tap within mine_sweet_s of ready is the sweet spot: twin 1 in 6 (2 ore), surge 1 in 30 (mine_surge_n ore + a glint).
+        // A late tap is plain. An early tap is off-beat: the pick staggers, ready slips mine_offbeat_s, and the next strike can't roll.
+        float readyAt; bool noRoll;
+        int RhythmStrike(Deposit dep)
+        {
+            float now = Time.time, mt = GameState.MineTime;
+            bool press = In.Down(K.Interact);
+            mineProgress = Mathf.Clamp01(1f - (readyAt - now) / mt);
+            if (press && now < readyAt)
+            {
+                readyAt += Knobs.Get("mine_offbeat_s", 0.2f); noRoll = true;
+                body.localPosition = new Vector3(0.08f, -0.04f, 0); IsoCamera.Kick(0.03f);
+                Telemetry.Log("mine_strike", "kind", "offbeat");
+                return 0;
+            }
+            if (!press && now < readyAt) return 0;
+            int got = 1; string kind = press ? "tap" : "hold";
+            if (press && now - readyAt <= Knobs.Get("mine_sweet_s", 0.25f) && !noRoll)
+            {
+                float r = Random.value, so = Knobs.Get("mine_surge_odds", 1f / 30f), to = Knobs.Get("mine_twin_odds", 1f / 6f);
+                kind = "sweet";
+                if (r < so)
+                {
+                    got = Knobs.GetI("mine_surge_n", 5); kind = "surge";
+                    SurgeColumn.Make(dep.transform.position, Ore.Color(dep.type)); Sfx.Surge(false); IsoCamera.Kick(0.45f);
+                }
+                else if (r < so + to) { got = 2; kind = "twin"; Sfx.Klink(1.25f, true); }
+                else Sfx.Klink(1f, false);
+            }
+            else Sfx.Klink(1f, false);
+            noRoll = false; readyAt = now + mt;
+            Telemetry.Log("mine_strike", "kind", kind, "n", got);
+            return got;
         }
 
         public void Add(OreType t)

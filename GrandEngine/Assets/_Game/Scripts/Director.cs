@@ -114,7 +114,8 @@ namespace GrandEngine
             else calmT = strayT = 0f;
 
             // a raid when Noise is full and nothing forbids it
-            if (Fight.Attention >= 100f && CanRaid(en))
+            bool firstDue = RaidCount == 0 && K("first_raid_by_min", 12f) > 0f && Fight.T >= K("first_raid_by_min", 12f) * 60f; // first-10 trial: first raid only
+            if ((Fight.Attention >= 100f || firstDue) && CanRaid(en))
             {
                 bool burning = EngineCore.I && EngineCore.I.Running;
                 burnWaitT = burning ? burnWaitT + dt : 0f;
