@@ -73,7 +73,7 @@ namespace GrandEngine
         {
             var en = Engineer.I;
             // Strain
-            int alive = 0; foreach (var g in Gleaner.All) if (g && !g.fleeing && !g.guardAt.HasValue) alive++; // strays and nest Siphons count; a guard at its post does not
+            float alive = 0, hw = K("strain_per_hunter", 5f) / Mathf.Max(0.01f, K("strain_per_raider", 2f)); foreach (var g in Gleaner.All) if (g && !g.fleeing && !g.guardAt.HasValue) alive += g.hunter ? hw : 1f; // #36: a hunter weighs strain_per_hunter // strays and nest Siphons count; a guard at its post does not
             aliveSmooth = Mathf.Lerp(aliveSmooth, alive, 1f - Mathf.Exp(-dt / 5f));
             float fade = Mathf.Exp(-dt * 3f / Mathf.Max(1f, K("strain_fade_s", 60f)));
             wreckHeat = wreckHeat * fade + K("strain_per_wreck", 5f) * (Fight.Broken - lastBroken); lastBroken = Fight.Broken;

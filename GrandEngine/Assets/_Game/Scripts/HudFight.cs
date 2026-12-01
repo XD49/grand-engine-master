@@ -44,7 +44,7 @@ namespace GrandEngine
             }
             else
             {
-                int raiders = 0; foreach (var g in Gleaner.All) if (g && !g.fleeing) raiders++;
+                int raiders = 0; foreach (var g in Gleaner.All) if (g && !g.fleeing && !g.hunter) raiders++; // #36: the hunter's name stays off the banner until the director picks it
                 if (raiders > 0) { banner = $"RAID!   {raiders} Siphons out of the Cold Smoke, {Fight.SideName(Fight.RaidSide)} side"; side = Fight.RaidSide; }
             }
             if (banner != null)
@@ -86,7 +86,22 @@ namespace GrandEngine
                 foreach (var g in Gleaner.All)
                 {
                     if (!g) continue;
-                    var v = cam.WorldToScreenPoint(g.transform.position + Vector3.up * (g.brute ? 2.6f : 1.7f));
+                    var v = cam.WorldToScreenPoint(g.transform.position + Vector3.up * (g.brute ? 2.6f : g.hunter ? 1.3f : 1.7f));
+                    if (g.hunter && !g.fleeing)
+                    {
+                        // #36: a screen-edge marker for every hunter off screen (Helldivers-style)
+                        var c = new Vector2(W * 0.5f, H * 0.5f); var q = new Vector2(v.x, H - v.y);
+                        if (v.z < 0) q = c - (q - c);
+                        if (v.z < 0 || q.x < 30 * s || q.x > W - 30 * s || q.y < 30 * s || q.y > H - 30 * s)
+                        {
+                            var d = (q - c).normalized;
+                            float k = Mathf.Min((W * 0.5f - 30 * s) / Mathf.Max(0.001f, Mathf.Abs(d.x)), (H * 0.5f - 30 * s) / Mathf.Max(0.001f, Mathf.Abs(d.y)));
+                            q = c + d * k;
+                            Fill(new Rect(q.x - 9 * s, q.y - 9 * s, 18 * s, 18 * s), new Color(0, 0, 0, 0.55f));
+                            Fill(new Rect(q.x - 5 * s, q.y - 5 * s, 10 * s, 10 * s), g.Pouncing ? new Color(1f, 0.75f, 0.4f) : FRed);
+                            continue;
+                        }
+                    }
                     if (v.z < 0) continue;
                     gst.normal.textColor = g.fleeing ? FGold : FRed;
                     string t = g.loot.Count > 0 ? $"! {g.loot.Count}" : "!";
@@ -135,6 +150,12 @@ namespace GrandEngine
                 float f = en.hp / Fight.DiverHp;
                 Bar(new Rect(hr.x + 10 * s, hr.y + 25 * s, hr.width - 20 * s, 8 * s), f, f > 0.5f ? new Color(0.45f, 0.9f, 0.5f) : f > 0.25f ? new Color(1f, 0.75f, 0.3f) : FRed);
                 if (en.HurtAgo < 0.25f) Fill(new Rect(0, 0, W, H), new Color(1f, 0.1f, 0.05f, 0.18f * (1f - en.HurtAgo / 0.25f)));
+                if (!en.Dead && f < 0.5f) // #36: a red screen edge below half health, pulsing faster below a quarter
+                {
+                    float a = (0.5f - f) * 0.9f * (f < 0.25f ? 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 9f) : 1f), e = 40 * s;
+                    var rc = new Color(0.8f, 0.05f, 0.03f, a);
+                    Fill(new Rect(0, 0, W, e), rc); Fill(new Rect(0, H - e, W, e), rc); Fill(new Rect(0, e, e, H - 2 * e), rc); Fill(new Rect(W - e, e, e, H - 2 * e), rc);
+                }
             }
         }
     }

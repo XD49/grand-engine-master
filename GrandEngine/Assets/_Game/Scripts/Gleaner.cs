@@ -11,6 +11,8 @@ namespace GrandEngine
     {
         public static readonly List<Gleaner> All = new List<Gleaner>();
         public bool brute, breach, fleeing, biter, raider;
+        public bool hunter; // #36: the hunter (working name Glowplug): wants the Driver, never ore or buildings
+        int hState; float hT; Vector3 hFrom, hTo; bool hHit; float orbitDir = 1f; Transform head; // 0 circle, 1 tell, 2 leap, 3 stuck
         public bool stray; // retune 2: with stray_biters 0, a stray never goes for the Driver (it wants buffers and spills)
         bool Calm => stray && Knobs.GetI("stray_biters", 0) == 0;
         public Vector3? guardAt; // the herald Knocker: holds this spot by the first nest, goes for the Driver who comes close // raider: part of a raid (the raid report counts these) // biter (Build A item 8): goes for the Driver from any range
@@ -31,20 +33,20 @@ namespace GrandEngine
         static Material white, lantern, bruteEye;
 
         public int Cap => brute ? 12 : Knobs.GetI("siphon_carry", 8);
-        public float MaxHp => brute ? 12f : 3f;
-        float Speed => brute ? (chargeT > 0 ? 4.8f : 2.4f) : fleeing && loot.Count > 0 ? 3.4f : 5f;
+        public float MaxHp => brute ? 12f : hunter ? Knobs.Get("hunter_hp", 8f) : 3f;
+        float Speed => hunter ? Knobs.Get("hunter_speed", 6f) : brute ? (chargeT > 0 ? 4.8f : 2.4f) : fleeing && loot.Count > 0 ? 3.4f : 5f;
 
         public static int CountBreach() { int n = 0; foreach (var g in All) if (g && g.breach && !g.fleeing) n++; return n; }
 
-        public static Gleaner Make(Vector3 at, int side, bool brute, bool breach)
+        public static Gleaner Make(Vector3 at, int side, bool brute, bool breach, bool hunter = false)
         {
             if (!white) { white = Prim.Emissive(Color.white); white.SetColor("_EmissionColor", Color.white * 2f); }
             if (!lantern) { lantern = Prim.Emissive(new Color(1f, 0.6f, 0.2f)); lantern.SetColor("_EmissionColor", new Color(1f, 0.55f, 0.15f) * 4f); }
             if (!bruteEye) { bruteEye = Prim.Emissive(new Color(1f, 0.2f, 0.15f)); bruteEye.SetColor("_EmissionColor", new Color(1f, 0.15f, 0.1f) * 5f); }
-            var go = new GameObject(brute ? "Knocker" : "Siphon"); // rename batch 1 (class stays Gleaner)
+            var go = new GameObject(brute ? "Knocker" : hunter ? "Glowplug" : "Siphon"); // rename batch 1 (class stays Gleaner)
             go.transform.position = new Vector3(at.x, 0, at.z);
             var g = go.AddComponent<Gleaner>();
-            g.brute = brute; g.breach = breach; g.side = side; g.home = go.transform.position; g.hp = g.MaxHp;
+            g.brute = brute; g.hunter = hunter; g.breach = breach; g.side = side; g.home = go.transform.position; g.hp = g.MaxHp;
             g.body = new GameObject("Body").transform; g.body.SetParent(go.transform, false);
             var dark = new Color(0.13f, 0.11f, 0.15f);
             if (brute)
@@ -56,6 +58,20 @@ namespace GrandEngine
                 Prim.Shape(PrimitiveType.Cube, "Legs", g.body, new Vector3(1.1f, 0.5f, 0.8f), new Vector3(0, 0.25f, 0), dark);
                 var eye = Prim.Shape(PrimitiveType.Cube, "Eyes", g.body, new Vector3(0.9f, 0.15f, 0.1f), new Vector3(0, 1.55f, 0.62f), Color.white);
                 eye.GetComponent<Renderer>().sharedMaterial = bruteEye;
+            }
+            else if (hunter)
+            {
+                // grey box: low and long (1.8 m nose to tail, 0.9 m high), a hard blunt head, red eyes, legs coiled
+                var col = go.AddComponent<BoxCollider>(); col.size = new Vector3(0.8f, 0.9f, 1.8f); col.center = new Vector3(0, 0.45f, 0);
+                var rust = new Color(0.36f, 0.14f, 0.1f);
+                Prim.Shape(PrimitiveType.Cube, "Body", g.body, new Vector3(0.6f, 0.42f, 1.3f), new Vector3(0, 0.55f, -0.1f), rust);
+                for (int i = 0; i < 4; i++)
+                    Prim.Shape(PrimitiveType.Cube, "Leg", g.body, new Vector3(0.12f, 0.4f, 0.22f), new Vector3(i < 2 ? -0.34f : 0.34f, 0.2f, i % 2 == 0 ? -0.5f : 0.35f), dark);
+                Prim.Shape(PrimitiveType.Cube, "Tail", g.body, new Vector3(0.06f, 0.06f, 0.5f), new Vector3(0, 0.62f, -0.95f), dark);
+                g.head = Prim.Shape(PrimitiveType.Cylinder, "Head", g.body, new Vector3(0.34f, 0.25f, 0.34f), new Vector3(0, 0.62f, 0.75f), new Color(0.32f, 0.3f, 0.3f)).transform;
+                g.head.localRotation = Quaternion.Euler(90, 0, 0);
+                var eyes = Prim.Shape(PrimitiveType.Cube, "Eyes", g.body, new Vector3(0.36f, 0.08f, 0.08f), new Vector3(0, 0.82f, 0.62f), Color.white);
+                eyes.GetComponent<Renderer>().sharedMaterial = bruteEye;
             }
             else
             {
@@ -103,6 +119,7 @@ namespace GrandEngine
                 }
                 else { MoveTo(en.transform.position, dt, true); return; }
             }
+            if (hunter) { HunterTick(en, playerOk, pd, dt); return; }
             // bite the Diver when close
             if (playerOk && pd < (brute ? 2.3f : 1.5f) && !Calm)
             {
@@ -211,6 +228,17 @@ namespace GrandEngine
             if (dir.sqrMagnitude < 0.0001f) return;
             dir.Normalize();
             var ahead = Grid.At(Grid.ToTile(p + dir * 0.75f));
+            if (hunter)
+            {
+                // #36: a hunter never bites buildings: it steps around them (through the hole when there is one)
+                if (ahead != null && !ahead.wrecked && Blocks(ahead))
+                {
+                    if (ahead is EngineCore) { var a = Fight.Across(Fight.SideOfPos(p)); dir = a * Mathf.Sign(Vector3.Dot(dest - p, a) + 0.001f); }
+                    else if (WallStep(p, dest, out var st)) dir = st;
+                    else { var sd = Vector3.Cross(Vector3.up, dir) * orbitDir; if (!WallStep(p, p + sd * 3f, out dir)) { orbitDir = -orbitDir; return; } }
+                }
+                Step(dir, dt); return;
+            }
             if (ahead is Wall && !ahead.wrecked && hole != null && !rush)
             {
                 if (!viaHole && Flat(hole.Centre - p).sqrMagnitude < 900f) { viaHole = true; dest = hole.Centre; }
@@ -242,9 +270,130 @@ namespace GrandEngine
                     return;
                 }
             }
-            transform.position = p + dir * Speed * dt;
+            Step(dir, dt);
+        }
+
+        void Step(Vector3 dir, float dt, float mult = 1f)
+        {
+            transform.position += dir * Speed * mult * dt;
             body.rotation = Quaternion.Slerp(body.rotation, Quaternion.LookRotation(dir), 1f - Mathf.Exp(-10f * dt));
             if (!brute) body.localPosition += Vector3.up * Mathf.Abs(Mathf.Sin(age * 18f)) * 0.06f;
+        }
+
+        // ---------------- #36 the hunter ----------------
+        // Circles the Driver at 6-8 m. One hunter at a time holds the pounce token (Fight): it closes in, crouches with its
+        // head glowing for 0.5 s (hiss), then leaps 4 m in a straight line; a hit does 12, then it is stuck 1.5 s either way.
+        // Up close it bites (6/s). While the Driver is down it guards the nearest Siphon. It never touches ore or buildings.
+        static Material glowHead, headMat;
+        public static float HunterDmgMult => Fight.Raids <= 1 ? Knobs.Get("first_raid_hunter_dmg_mult", 0.75f) : 1f;
+        public bool Pouncing => hState == 1 || hState == 2;
+        public bool Stuck => hState == 3;
+
+        void HunterTick(Engineer en, bool playerOk, float pd, float dt)
+        {
+            var p = transform.position;
+            body.localScale = Vector3.one;
+            if (!fleeing && age > 150f) fleeing = true;
+            if (fleeing && hState == 0)
+            {
+                Fight.ReleasePounce(this);
+                MoveTo(home, dt);
+                if (Flat(home - transform.position).magnitude < 1.2f) Escape();
+                return;
+            }
+            float pounceM = Knobs.Get("hunter_pounce_m", 4f);
+            if (hState == 1) // the tell: crouch, head glows, hiss
+            {
+                hT -= dt;
+                body.localScale = new Vector3(1.08f, 0.7f, 1.05f);
+                Face(p + hTo); // the aim is locked when the tell starts: a dash during the tell dodges
+                if (hT <= 0f)
+                {
+                    hFrom = p; hTo = p + hTo * pounceM; hT = 0f; hHit = false; hState = 2;
+                    Sfx.Bite(); lunge = 1f;
+                }
+                return;
+            }
+            if (hState == 2) // the leap: a straight line, it can not turn
+            {
+                float leapS = Knobs.Get("hunter_leap_s", 0.3f);
+                hT = Mathf.Min(1f, hT + dt / leapS);
+                var np = Vector3.Lerp(hFrom, hTo, hT);
+                var b = Grid.At(Grid.ToTile(np + Flat(hTo - hFrom).normalized * 0.5f));
+                if (b != null && !b.wrecked && Blocks(b)) hT = 1f; // hit a building: the leap ends there
+                else transform.position = np;
+                body.localPosition = new Vector3(0, Mathf.Sin(hT * Mathf.PI) * 0.7f, 0);
+                if (!hHit && playerOk && Flat(en.transform.position - transform.position).magnitude < 1.1f)
+                {
+                    hHit = true;
+                    float dmg = Knobs.Get("hunter_pounce_dmg", 12f) * HunterDmgMult;
+                    en.Hurt(dmg); en.Knock(Flat(hTo - hFrom).normalized * 6f);
+                    Telemetry.Log("hunter_pounce", "hit", true, "dmg", dmg);
+                }
+                if (hT >= 1f)
+                {
+                    if (!hHit) Telemetry.Log("hunter_pounce", "hit", false);
+                    hState = 3; hT = Knobs.Get("hunter_recover_s", 1.5f); HeadGlow(false);
+                }
+                return;
+            }
+            if (hState == 3) // stuck after the leap: the moment to shoot it
+            {
+                hT -= dt;
+                body.localScale = new Vector3(1.05f, 0.8f, 1f);
+                if (hT <= 0f) { hState = 0; Fight.ReleasePounce(this); }
+                return;
+            }
+            if (!playerOk)
+            {
+                // the Driver is down: guard the loot (stay by the nearest Siphon)
+                Fight.ReleasePounce(this);
+                Gleaner best = null; float bd = float.MaxValue;
+                foreach (var g in All) { if (!g || g.hunter || g.brute) continue; float d = Flat(g.transform.position - p).sqrMagnitude; if (d < bd) { bd = d; best = g; } }
+                if (best && bd > 16f) MoveTo(best.transform.position, dt);
+                return;
+            }
+            // up close: bite
+            if (pd < 1.5f)
+            {
+                Face(en.transform.position);
+                if (actT <= 0) { actT = 0.5f; en.Hurt(Knobs.Get("hunter_bite_dps", 6f) * 0.5f * HunterDmgMult); lunge = 1f; Sfx.Bite(); }
+                return;
+            }
+            // the pounce token: the holder closes in, then tells
+            bool mine = Fight.PounceHolder == this || Fight.TryPounce(this, pd);
+            if (mine)
+            {
+                if (pd > pounceM * 0.85f) { MoveTo(en.transform.position, dt); return; }
+                var aim = Flat(en.transform.position - transform.position); if (aim.sqrMagnitude < 0.01f) aim = body.forward;
+                hTo = aim.normalized; // hTo holds the locked direction during the tell
+                hState = 1; hT = Knobs.Get("hunter_pounce_tell_s", 0.5f); HeadGlow(true); Sfx.Squeal(false);
+                Telemetry.Log("hunter_tell");
+                return;
+            }
+            // circle at 6-8 m
+            if (pd > 11f) { MoveTo(en.transform.position, dt); return; }
+            var to = Flat(p - en.transform.position).normalized;
+            var tan = Vector3.Cross(Vector3.up, to) * orbitDir;
+            var want = (tan + to * Mathf.Clamp((7f - pd) * 0.7f, -1f, 1f)).normalized;
+            if (!Free(p, want)) want = tan;                                    // blocked: go round without closing in
+            if (!Free(p, want)) { orbitDir = -orbitDir; want = -tan; }         // still blocked: turn around along the circle
+            if (!Free(p, want)) { MoveTo(en.transform.position, dt); return; } // boxed in: walk at the Driver (it steps around)
+            Step(want, dt, 0.8f);
+        }
+
+        bool Free(Vector3 p, Vector3 d) { var b = Grid.At(Grid.ToTile(p + d * 0.75f)); return b == null || b.wrecked || !Blocks(b); }
+
+        void HeadGlow(bool on)
+        {
+            if (!head) return;
+            if (!glowHead) { glowHead = Prim.Emissive(new Color(1f, 0.75f, 0.45f)); glowHead.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.3f) * 6f); }
+            var r = head.GetComponent<Renderer>();
+            int i = System.Array.IndexOf(rends, r);
+            if (i < 0) return;
+            if (!headMat) headMat = mats[i];
+            mats[i] = on ? glowHead : headMat;
+            if (flashT <= 0) r.sharedMaterial = mats[i];
         }
 
         Building PickChew(Vector3 p, Building ahead)
@@ -301,7 +450,7 @@ namespace GrandEngine
             hp -= dmg;
             flashT = 0.07f;
             for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = white;
-            if (!brute) transform.position += Flat(dir).normalized * 0.12f;
+            if (!brute && !Pouncing) transform.position += Flat(dir).normalized * 0.12f;
             else if (chargeT <= 0 && !fleeing && hp > 0) { chargeT = ChargeTime; Telemetry.Log("knocker_charge"); }
             if (hp <= 0) Kill(false);
         }
@@ -314,6 +463,24 @@ namespace GrandEngine
         {
             if (!this || !gameObject) return;
             var p = transform.position;
+            Fight.ReleasePounce(this);
+            if (hunter)
+            {
+                // a hard crack and a short burst; no ore. The heat it stole goes back to the engine: a little Power Stroke charge.
+                Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
+                Fight.HunterKills++;
+                Sfx.Die(true);
+                StrikeCall.AddCharge(Knobs.Get("hunter_kill_charge", 0.03f));
+                for (int i = 0; i < 6; i++)
+                {
+                    var c = Prim.Shape(PrimitiveType.Cube, "Gib", null, Vector3.one * 0.2f, p + Vector3.up * 0.5f, new Color(0.36f, 0.14f, 0.1f), true);
+                    c.layer = Layers.Debris;
+                    var rb = c.AddComponent<Rigidbody>(); rb.linearVelocity = Random.insideUnitSphere * 5f + Vector3.up * 3f;
+                    Destroy(c, 1.5f);
+                }
+                Telemetry.Log("hunter_kill", "strike", strike);
+                All.Remove(this); Destroy(gameObject); return;
+            }
             var drop = new List<OreType>(loot);
             var t = loot.Count > 0 && Ore.Raw(loot[0]) ? loot[0] : Random.value < 0.5f ? OreType.Iron : OreType.Copper;
             float r = Random.value;
@@ -349,6 +516,6 @@ namespace GrandEngine
             Destroy(gameObject);
         }
 
-        void OnDestroy() { All.Remove(this); }
+        void OnDestroy() { All.Remove(this); Fight.ReleasePounce(this); }
     }
 }

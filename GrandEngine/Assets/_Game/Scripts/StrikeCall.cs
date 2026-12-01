@@ -66,6 +66,17 @@ namespace GrandEngine
             Telemetry.Log("strike_stored", "power", p, "stored", Stored.Count);
         }
 
+        // #36: a hunter kill gives back a little charge (the heat it stole)
+        public static void AddCharge(float c)
+        {
+            if (!Unlocked || c <= 0f || Stored.Count >= Cap) return;
+            Charge += c;
+            if (Charge < 1f) return;
+            Charge -= 1f; Stored.Add(1f);
+            EngineCore.I?.Flash?.Invoke($"POWER STROKE CHARGED   {Stored.Count}/{Cap} stored", new Color(1f, 0.85f, 0.3f));
+            Telemetry.Log("strike_stored", "power", 1f, "stored", Stored.Count, "from", "kills");
+        }
+
         static float TakeBest()
         {
             int b = 0; for (int i = 1; i < Stored.Count; i++) if (Stored[i] > Stored[b]) b = i;

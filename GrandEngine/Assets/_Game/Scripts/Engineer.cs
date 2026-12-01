@@ -20,6 +20,8 @@ namespace GrandEngine
         float hurtT = 99f; bool podSent;
         public float HurtAgo => hurtT;
         Vector3 knock; // Build A item 8: a Knocker's charge shoves you
+        float dashT, dashCd; Vector3 dashDir; // #36: Space in Fight mode: a quick sidestep dash
+        public float DashCooldown => dashCd;
         public void Knock(Vector3 v) { v.y = 0; knock = v; }
         public void Hurt(float d)
         {
@@ -30,10 +32,11 @@ namespace GrandEngine
         }
         void Down()
         {
-            var spill = new List<OreType>(carry);
-            while (carry.Count > 0) RemoveTop();
+            bool first = Fight.Downs == 0 && Knobs.GetI("first_down_soft", 1) == 1; // #36: the first down ever: no spill, a short wait (the lesson)
+            var spill = new List<OreType>();
+            if (!first) { spill.AddRange(carry); while (carry.Count > 0) RemoveTop(); }
             if (spill.Count > 0) Spill.MakeMixed(transform.position, spill);
-            deadT = Fight.DownTime; hp = 0;
+            deadT = first ? Knobs.Get("first_down_s", 4f) : Fight.DownTime; hp = 0;
             body.gameObject.SetActive(false);
             cc.enabled = false;
             mineProgress = 0;
@@ -142,6 +145,8 @@ namespace GrandEngine
             if (Hud.Typing) return;
             hurtT += Time.deltaTime;
             if (hurtT > Fight.RegenDelay) hp = Mathf.Min(Fight.DiverHp, hp + Fight.RegenRate * Time.deltaTime);
+            dashCd -= Time.deltaTime; dashT -= Time.deltaTime;
+            if (Fight.On && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
             Move();
             Act();
             EngineKeys();
@@ -203,6 +208,18 @@ namespace GrandEngine
             if (In.Down(K.Catalyst) && eng.InReach(transform.position) && GameState.Catalysts > 0 && eng.CanSocket) { GameState.Catalysts--; eng.InsertCatalyst(); Telemetry.Log("charge_socket", "sockets", eng.Sockets, "left", GameState.Catalysts); }
         }
 
+        const float DashTime = 0.15f;
+        void Dash()
+        {
+            var m = In.Move();
+            float yaw = Fight.Blend > 0.5f ? Fight.Yaw : IsoCamera.I ? IsoCamera.I.Yaw : 45f;
+            var d = Quaternion.Euler(0, yaw, 0) * new Vector3(m.x, 0, m.y);
+            if (d.sqrMagnitude < 0.01f) d = Quaternion.Euler(0, yaw, 0) * Vector3.right; // no direction held: sidestep right
+            dashDir = d.normalized; dashT = DashTime; dashCd = Fight.DashCd;
+            Sfx.Chip();
+            Telemetry.Log("dash");
+        }
+
         void Move()
         {
             var m = In.Move();
@@ -213,7 +230,8 @@ namespace GrandEngine
             const float slow = 1f; // v7.1: a heavy stack no longer slows you
             vy = cc.isGrounded ? -1f : vy - 20f * Time.deltaTime;
             float run = In.Held(K.Run) ? Fight.RunMult : 1f;
-            cc.Move((dir * Tune.MoveSpeed * run * Mathf.Max(0.6f, slow) + Vector3.up * vy + knock) * Time.deltaTime);
+            var dash = dashT > 0f ? dashDir * (Fight.DashM / DashTime) : Vector3.zero;
+            cc.Move((dir * Tune.MoveSpeed * run * Mathf.Max(0.6f, slow) + Vector3.up * vy + knock + dash) * Time.deltaTime);
             knock = Vector3.MoveTowards(knock, Vector3.zero, 30f * Time.deltaTime);
             if (Fight.On && (Fight.Aiming || In.LeftHeld))
                 body.rotation = Quaternion.Slerp(body.rotation, Quaternion.Euler(0, Fight.Yaw, 0), 1f - Mathf.Exp(-20f * Time.deltaTime));

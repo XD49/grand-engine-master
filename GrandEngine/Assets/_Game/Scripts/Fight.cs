@@ -10,7 +10,10 @@ namespace GrandEngine
     {
         // ---- tuning (numbers from the slice 2 plan)
         public const float SwitchTime = 0.6f, FireRate = 5f, GunRange = 35f, GunDamage = 1f;
-        public const float DiverHp = 100f, DownTime = 8f, RunMult = 1.5f;
+        public const float DiverHp = 100f, RunMult = 1.5f;
+        public static float DownTime => Knobs.Get("down_time_s", 6f); // #36: 8 -> 6
+        public static float DashM => Knobs.Get("dash_m", 3f);
+        public static float DashCd => Knobs.Get("dash_cd_s", 1f);
         public static float RegenDelay => Knobs.Get("regen_delay", 7f);
         public static float RegenRate => Knobs.Get("regen_rate", 4f);
         public const float BuildingHp = 10f, WallH = 4f; // wall v3: 4 m, you can't see or shoot over it
@@ -27,7 +30,7 @@ namespace GrandEngine
         static int RaidBountyMin => Knobs.GetI("raid_bounty_min", 8);
         static int RaidBountyMax => Knobs.GetI("raid_bounty_max", 16);
         static float RaidBountyX3 => Knobs.Get("raid_bounty_x3", 0.1f);           // item 3: the raid-held bounty
-        public static int BiterEvery => Mathf.Max(1, Knobs.GetI("biter_every", 5)); // item 8: 1 Siphon in N goes for the Driver
+        public static int BiterEvery => Mathf.Max(0, Knobs.GetI("biter_every", 0)); // #36: 0 = no biters (hunters do that job) // item 8: 1 Siphon in N goes for the Driver
 
         public static Fight I;
         public static bool On, Aiming;
@@ -51,7 +54,18 @@ namespace GrandEngine
         static float fireT;
         static bool swoopPending;
         static bool lowWarned;
-        struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos; public Vector3 pos; public Building chew; }
+        struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos, hunter, shriek; public float spread; public Vector3 pos; public Building chew; }
+        // #36: one hunter at a time pounces (the token); a short gap after each pounce
+        public static Gleaner PounceHolder; static float pounceFreeAt;
+        public static int RaidHunters, HunterKills;
+        public static bool TryPounce(Gleaner g, float pd)
+        {
+            if (PounceHolder && PounceHolder != g && !PounceHolder.fleeing) return false;
+            if (T < pounceFreeAt || pd > 9f) return false;
+            PounceHolder = g; return true;
+        }
+        public static void ReleasePounce(Gleaner g) { if (g != null && PounceHolder == g) { PounceHolder = null; pounceFreeAt = T + Knobs.Get("hunter_pounce_gap_s", 0.8f); } }
+        public static int HuntersAlive() { int n = 0; foreach (var g in Gleaner.All) if (g && g.hunter && !g.fleeing) n++; return n; }
         static readonly List<Pending> pending = new List<Pending>();
         static readonly List<List<Pending>> waves = new List<List<Pending>>(); // item 2: a raid's waves still to come
         static float waveAt; static int wavesSent; static bool waveHeldNow;
@@ -82,7 +96,7 @@ namespace GrandEngine
             Charges = 0; Tier1Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
-            pending.Clear(); Gleaner.All.Clear();
+            pending.Clear(); Gleaner.All.Clear(); PounceHolder = null; pounceFreeAt = 0f; RaidHunters = HunterKills = 0;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();
@@ -133,6 +147,7 @@ namespace GrandEngine
                 if (T < pending[i].at) continue;
                 var p = pending[i];
                 if (!p.breach && alive >= maxAlive) continue; // at most max_alive raiders at once: the rest wait
+                if (p.hunter && HuntersAlive() >= Knobs.GetI("max_hunters", 8)) continue; // #36: at most max_hunters at once
                 pending.RemoveAt(i); Spawn(p); alive++;
             }
             if (raidLive && !Telling && waves.Count == 0 && !pending.Exists(p => p.raider) && !AnyRaider()) EndRaid();
@@ -149,8 +164,10 @@ namespace GrandEngine
             if (fromNest) points = Mathf.RoundToInt(points * Knobs.Get("nest_raid_mult", 1.2f));
             RaidSide = fromNest ? nest.side : PickSide();
             RaidBrutes = knockers;
-            RaidSize = Mathf.Max(1, points - knockers * Knobs.GetI("knocker_points", 6));
-            string what = $"{RaidSize} Siphons" + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "");
+            int hp = Mathf.Max(1, Knobs.GetI("hunter_points", 2));
+            RaidHunters = Mathf.Max(0, Mathf.RoundToInt(points * Knobs.Get("hunter_share", 0.25f) / hp)); // #36: a share of the points buys hunters
+            RaidSize = Mathf.Max(1, points - knockers * Knobs.GetI("knocker_points", 6) - RaidHunters * hp);
+            string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} hunters" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "");
             // item 1: the tell. Lights and rumble for 5-8 s, then they come over the edge.
             tellHeavy = RaidBrutes > 0;
             float tell = tellHeavy ? TellHeavy : Random.Range(TellLo, TellHi);
@@ -162,7 +179,15 @@ namespace GrandEngine
             {
                 var list = new List<Pending>();
                 int n = RaidSize / wc + (w < RaidSize % wc ? 1 : 0);
-                for (int i = 0; i < n; i++, k++) list.Add(new Pending { side = RaidSide, biter = k % be == be - 1, raider = true, hasPos = fromNest, pos = fromNest ? nest.transform.position : Vector3.zero });
+                for (int i = 0; i < n; i++, k++) list.Add(new Pending { side = RaidSide, biter = be > 0 && k % be == be - 1, raider = true, hasPos = fromNest, pos = fromNest ? nest.transform.position : Vector3.zero });
+                // #36: hunters come as a pack of 2-3 that flank (30-60 deg apart): most in the second wave, the rest in the last
+                int hw = wc == 1 ? RaidHunters : w == Mathf.Min(1, wc - 1) ? Mathf.CeilToInt(RaidHunters * 2f / 3f) : w == wc - 1 ? RaidHunters - Mathf.CeilToInt(RaidHunters * 2f / 3f) : 0;
+                for (int i = 0; i < hw; i++)
+                {
+                    int inPack = i % 3, packN = Mathf.Min(3, hw - (i - inPack));
+                    float gap = Random.Range(30f, 60f), spread = (inPack - (packN - 1) * 0.5f) * gap;
+                    list.Add(new Pending { side = RaidSide, hunter = true, raider = true, spread = spread, shriek = inPack == 0 });
+                }
                 if (w == Mathf.Min(1, wc - 1)) for (int i = 0; i < RaidBrutes; i++) list.Add(new Pending { side = RaidSide, brute = true, raider = true, hasPos = fromNest, pos = fromNest ? nest.transform.position : Vector3.zero });
                 waves.Add(list);
             }
@@ -171,8 +196,8 @@ namespace GrandEngine
             Sfx.Alarm(); IsoCamera.Kick(tellHeavy ? 0.4f : 0.2f);
             if (!sun) { var go = GameObject.Find("Sun"); if (go) { sun = go.GetComponent<Light>(); if (sun) { sunC = sun.color; sunI = sun.intensity; } } }
             Note($"RAID: {what} from {from} ({points} points, haul {Director.Haul:0}, tell {tell:0.0}s, {wc} waves)");
-            Telemetry.Log("raid", "side", SideName(RaidSide), "gleaners", RaidSize, "brutes", RaidBrutes, "points", points, "haul", Director.Haul, "tell", tell, "nest", fromNest);
-            StartTally(RaidSize + RaidBrutes);
+            Telemetry.Log("raid", "side", SideName(RaidSide), "gleaners", RaidSize, "hunters", RaidHunters, "brutes", RaidBrutes, "points", points, "haul", Director.Haul, "tell", tell, "nest", fromNest);
+            StartTally(RaidSize + RaidBrutes + RaidHunters);
         }
 
         // Waves every wave_gap_s. While Strain is high the next wave waits; if it stays very high the last wave shrinks.
@@ -353,7 +378,9 @@ namespace GrandEngine
         {
             float far = Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f);
             var at = p.hasPos ? p.pos + new Vector3(Random.Range(-3f, 3f), 0, Random.Range(-3f, 3f)) : Out(p.side) * far + Across(p.side) * Random.Range(-Power.HalfWidth, Power.HalfWidth);
-            var g = Gleaner.Make(at, p.side, p.brute, p.breach);
+            if (p.hunter && !p.hasPos) at = Quaternion.Euler(0, p.spread, 0) * Out(p.side) * far; // the pack flanks
+            var g = Gleaner.Make(at, p.side, p.brute, p.breach, p.hunter);
+            if (p.shriek) Sfx.Squeal(true); // the pack announces itself
             g.biter = p.biter; g.raider = p.raider; g.stray = p.stray; g.chewTile = p.chew;
         }
 
