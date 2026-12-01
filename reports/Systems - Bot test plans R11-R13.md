@@ -2,10 +2,10 @@
 
 Systems Designer, 2026-12-01. These runs check the locked rule: **raid rate comes from shipping, and slow builders must not get a calmer game** (Studio - Locked, 2026-12-01). They replace the setups in `Systems - Tension director.md` §6 and use the B pass bands from `Systems - Build A retune 3.md`.
 
-**Run them only after R1b passes** with the fixed bot tier-1 build. If the bot economy still stalls, the runs measure the bot, not the game.
+**Go (2026-12-01, after R1c):** run them once the Coder fixes the bot freeze (stuck in "burning" after two downs); they can share a batch with the R1b re-run on retune 5. The R11/R12 Strain, held and downs bands are retune 5's.
 
 ## Common setup
-- Build: retune 3 knobs applied (raid size held at 6 / 2.6 if R1b keeps it there). Speed 8, same as R1b.
+- Build: **retune 5** knobs (`Systems - Build A retune 5.md`), **`bot_hold_side` 1** in all three runs. Speed 8, same as R1b.
 - Seeds: the same 2 seeds as R1b, so R11 and R12 compare on the same maps.
 - Length: 60 min of game time each.
 - The bot's speed knob is its think time (`bot_think_lo` / `bot_think_hi`, today 2 / 4 s).
@@ -22,7 +22,7 @@ Systems Designer, 2026-12-01. These runs check the locked rule: **raid rate come
 - In raids: Strain over 50 for at least 40% of the Peak time, and over 90 less than 10%.
 - Between raids: Strain under 10 for at least 70% of the time.
 - Raid peaks rise over the first 6 raids, on average (`surge_ramp`).
-- Downs: none in the first 3 raids, then about 1 per 4 raids.
+- Downs: none in the first 3 raids, then about 1 per 4 raids. Raids held 60–85%.
 - R11: at least one raid every 12 min after the first (with B, raids come about every 8 min for a steady shipper).
 - R12: raids no closer than 4 min apart (relax 120 s plus three waves).
 
