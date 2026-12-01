@@ -103,6 +103,7 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-02 | ld-buildline | **A, square build ring lit by quarter.** "The only thing I don't like is how close the ore patch is to the wall": move the ore patches further from the wall | Level Designer, Coder |
 | 2026-12-02 | art-frost-crust-r3 | **Revise on B1 Crystal crust**: add a bit of B3 Frost crown (the 3D ice popping out, top left). "The ice is nice now." The square ore patch looks cheap; the patch shape must change (not a square) | Art, Level Designer |
 | 2026-12-02 | (director) | **Bot runs move to PC1.** The Coder codes + compiles + quick tests on this PC and moves on; the Playtester (PC1) pulls each Lead commit, runs the bot passes and **pushes its logs into `reports/playtest/`** (logs only; everything else is still committed by the Lead). The Lead relays the results to the Coder. Night order: bot scripts to tools/ → Z2 trays → build line A + Gasket + ore → R3 + frozen ore → HUD v1 | Coder, Playtester (PC1), Lead |
+| 2026-12-02 | (director) | **No layout geometry made in code.** The Level Designer (layout) and Art model every visible piece in Blender, grey boxes included; the Coder imports the FBX (Art/Layout/) and keeps logic + colliders. Code boxes only as logged placeholders. First: LD models the Z2 trays + stairs, Art exports Gasket v04 | Level Designer, Art, Coder |
 
 ## Not locked yet (on the board)
 - Engine: objectives approved; next a play test of mouths, ore distance and the 1.5x outline, then the shape and the Art direction pass.
