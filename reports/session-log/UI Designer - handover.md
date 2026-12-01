@@ -41,6 +41,25 @@ First job (UI audit + HUD v1) is **done as a draft** and sent to the Lead with a
 - All routed answers are in. Nothing open but the director's card.
 - Plan for v2 (only after the director answers ui-hud-v1): fold in all of the above + the Lead's locked facts, re-render with tools/ui-mockups/.
 
+## HUD v1 locked: final A (2026-12-02)
+- The director locked **A (four corners)** with one change: "please make the hot bar as close to the bottom as possible."
+- Done (not committed; the Lead commits):
+  - `reports/UI Designer - HUD v1 build spec (for the Coder).md`: the build spec. It covers the px boxes at 1080p (× s), what each element reads, the show rules, the code moves, the order of work, and the Work list #41 wave-text fix.
+  - `reports/board/img/UI Designer - HUD v1 final A build mode.png`: the picture, made by the script `tools/ui-mockups/final.py`, which reads Art's decals straight from `ArtSource/UI/Decals/`.
+- **The bottom stack at 1080p:**
+  - Hotbar slots at y 1004–1072, which leaves an **8 px margin** at the bottom (never go below 6 px).
+  - Item name at y 970–992.
+  - **Prompt band at y 918–958**, fixed in every mode. "H  To arms" uses this band.
+  - Carry and the craft queue have their bottoms at 1072.
+- **The #41 fix:**
+  - No breach banner.
+  - The objective line says "Get to / Hold the east seal" with one seal bar.
+  - The moment word is "SEAL CRACKS".
+  - The prompt is "Hold E  Breach the east seal".
+  - Wave text appears only in debug.
+  - The GM still needs to confirm these words.
+- **Next:** the research write-up, the engine instruments on the Pulpit, the hotbar icon set, and the burn and fight final pictures if the Lead asks for them.
+
 ## Notes
 - Locked rules that shape the UI: no wave text (sys-first-raid), hide casino words, Blow-by is sound and sight only (GM), the lever/Pulpit above the centre output, trays (2 intake + 1 output or 5).
 - Today's breach banner shows "wave 1/3": flagged in the audit as breaking the no-wave-text rule.
