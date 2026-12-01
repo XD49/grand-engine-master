@@ -121,3 +121,63 @@ Y3,fuel1,fuel,5,6,1,0,
 - **Lesson 2:** "Feed the engine past the line" becomes **"Fill the fuel tray and the ore tray"**. The trays fill visibly, and there's no gauge line to explain.
 - **Lesson 10 (the inserter):** "Put an inserter at the engine's mouth" becomes **"Put an inserter beside the ore tray"**. Any edge tile works, so it can't be misplaced.
 - **Player words (GM):** "fuel tray", "ore tray" and "bar tray". The Ancient names are the Intake Basin and the Offering Plate.
+
+---
+# Revise (director, 2026-12-02): symmetric, with stairs up from both sides
+**The director's answer on sys-engine-trays:** Revise Y2. Five trays opened in steps is liked, but make it symmetric, and "the stairs can go up from both sides so it is also symmetric. Can we try?"
+
+**Pictures:** `ArtSource/Board/Engine/sym_layouts.png`, `sym_stairs.png` and `sym_growth.png` (script `make_trays_sym.py`).
+
+## Fixed in every option
+- **Two stairs** climb inward inside the face, from feet at −8..−7 and +7..+8, to the one Pulpit (3.9 m) above the centre plate.
+  - Each stair foot has its own 2×3 no-build apron.
+  - The walk to the lever is about 15 m, 4 s walking or 2.7 s sprinting, from either foot.
+- **The three bar plates** at −4..−3, −1..+1 and +3..+4, with the brass gutter at 1 m and the rocking gate. Unchanged.
+- **Everything sits within tiles ±11** (the Level Designer's rule), inside the 24 m port at −12..+12 (locked with ld-court-r3, port B), so every belt runs straight out through the Gasket wall with 0.5 m spare.
+
+## Three ways to make the intakes symmetric
+| | Z1: mirrored shapes, typed | **Z2: twin basins (pick)** | Z3: both on both sides |
+|---|---|---|---|
+| Intakes | ore 2×2 at −11..−10, fuel 2×2 at +10..+11 | a **split 2×2 basin at each end**: fuel half inside (−10, +10), ore half outside (−11, +11), with an iron divider | fuel 1×2 at ±9 + ore 2×2 at −11..−10 / +10..+11 (the fuel basin touches the stair apron) |
+| Trays | 5 | **5** | 7 |
+| Symmetric? | the shape is, the colours aren't | **fully, including types** | fully |
+| Feeding | coal always from the right, ore from the left | **coal and ore from either end** | from either end |
+| Per type, per side, by inserter | 6.6/s | **3.3/s per half, at each end (6.6/s per type)** | 3.3/s fuel + 6.6/s ore at each end |
+| By belt | 19.5/s | 13/s per half (2 belts) | similar |
+| Need (late) | about 1.5/s per type | ✓ at least 4× | ✓ |
+| Read at a glance | clear | clear: each half's pile shows its type | busy: 7 pits to tell apart |
+
+## Systems' pick: Z2, twin basins, opened in steps
+- **Capacity per side is unchanged:** each fuel half holds 6 (two halves make the chamber's 12), and each ore half holds 12 + 6 per level (two make the hopper's 24 + 12).
+- **Wrong items stop at the half's edge,** as before. A belt carrying coal and ore on its two lanes can feed a basin from the front tile: the left lane tips into one half and the right lane into the other. One belt then feeds both types.
+- **Steps:**
+  1. **Start:** both basins and the centre plate open, and both stairs too.
+  2. **Upgrade:** both side plates open together, to keep the symmetry.
+  3. **The sorting upgrade.**
+- **Tutorial:** lesson 2 reads "Fill the fuel and ore basins". Words stay "fuel tray / ore tray" (the halves); the GM may name the twin basin.
+
+## trays.csv rows (added)
+```
+Z1,ore1,ore,-11,2,2,0,
+Z1,outL,out,-4,2,2,side_out,any
+Z1,out,out,-1,3,2,0,any
+Z1,outR,out,3,2,2,side_out,any
+Z1,fuel1,fuel,10,2,2,0,
+Z2,inL,split,-11,2,2,0,
+Z2,outL,out,-4,2,2,side_out,any
+Z2,out,out,-1,3,2,0,any
+Z2,outR,out,3,2,2,side_out,any
+Z2,inR,split,10,2,2,0,
+```
+- **A new role, `split`:** the column nearer the centre is fuel, the outer column is ore.
+- **New knobs:**
+  - `stair_count` 2 (1 = the old single stair, `stair_side`);
+  - `tray_layout` default Z2;
+  - `split_fuel_cap` 6;
+  - `split_ore_cap` 12 (+6 per level).
+
+## Ring 0 with Z2 (for the Level Designer)
+- **Inner pair on each basin's line at about 16 m:** with Z2, each end takes both types, so make each inner pair **coal + iron**, one of each.
+  - One two-lane belt then carries coal on the inner lane and iron on the outer lane straight in. Each lane tips into its own half of the twin basin.
+- **Outer pair at ±24, about 19 m (copper | iron):** unchanged.
+- **If the director picks Z1,** the Level Designer's own version stands: coal on the fuel side and iron on the ore side.

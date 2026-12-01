@@ -396,6 +396,48 @@
         }
       ],
       "report": "reports/engine-brief/Systems - Engine trays.md"
+    },
+    {
+      "id": "sys-engine-trays-sym",
+      "title": "Engine trays, symmetric: stairs up from both sides",
+      "question": "Which symmetric tray layout do we build?",
+      "summary": "You asked: \"make it symmetric, the stairs can go up from both sides. Can we try?\" Yes. Two stairs now climb inside the face from both ends to the one Pulpit, and you reach the lever in about 4 s from either side. The three bar plates stay in the centre. The only question is the intakes: fuel and ore can't both sit in one mirrored spot, so here are 3 ways. Everything sits within ±11 tiles, inside the 24 m port you picked, so every belt runs straight out.",
+      "images": [
+        "ArtSource/Board/Engine/sym_layouts.png",
+        "ArtSource/Board/Engine/sym_stairs.png",
+        "ArtSource/Board/Engine/sym_growth.png"
+      ],
+      "details": [
+        "Z1: ore basin on the left, fuel on the right. The shape is symmetric, the colours are not.",
+        "Z2 (pick): a twin basin at each end, fuel half inside and ore half outside. Fully symmetric, still 5 trays, and coal and ore can come from either end. A two-lane belt (coal on one lane, ore on the other) feeds both halves at once.",
+        "Z3: a separate fuel basin and ore basin at each end. Fully symmetric, but 7 pits to tell apart.",
+        "Opened in steps, as you liked: it starts with the 2 basins and the centre plate, then both side plates open together, then the sorting upgrade.",
+        "Every layout still carries at least 2x what a side needs late in the game, so it is never the bottleneck."
+      ],
+      "recommended": "z2",
+      "options": [
+        {
+          "id": "z2",
+          "label": "Z2: twin basins (recommended)",
+          "detail": "A twin basin at each end (fuel inside, ore outside). Fully symmetric, 5 trays."
+        },
+        {
+          "id": "z1",
+          "label": "Z1: mirrored shapes, typed",
+          "detail": "Ore basin left, fuel basin right. The shape is symmetric, the colours are not."
+        },
+        {
+          "id": "z3",
+          "label": "Z3: both on both sides (7 trays)",
+          "detail": "A separate fuel basin and ore basin at each end. 7 trays."
+        },
+        {
+          "id": "revise",
+          "label": "Revise",
+          "detail": "Tell us what to change."
+        }
+      ],
+      "report": "reports/engine-brief/Systems - Engine trays.md"
     }
   ],
   "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: sys-pressure (B, surges and rests) and sys-calldowns (A) decided. Open: sys-wall (the wall in third person)."

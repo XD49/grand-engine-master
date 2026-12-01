@@ -73,3 +73,11 @@ Rules:
 - **R3 numbers (2026-12-02):** `Systems - R3 smoke fronts numbers.md` (front width scales with raid points, 2 fronts in big raids, `front_holes_max` 2/3/4 by tier, off-line 0.25 → 0.33 from tier 2, nest relief, `gap_cap` 6, loss targets for the bot passes). Sent to the Level Designer and the Lead. The trays card is final (typo fixed, pictures re-rendered with tray words).
 - **Ports:** agreed with the Level Designer's option A (a 10 m gate plus ore and fuel slits per face). Systems' pick: the slits count as gaps (`gap_cap` 6 each), or grates as the easier alternative. Noted in the R3 numbers doc.
 - **Tutorial build order (2026-12-02):** `Systems - Tutorial build order (for the Coder).md` (frame F1–F6, 15 steps with text, done-when, hint, unlock and knobs, unlock counters, pass check). Sent to the Coder (local_34151e61-5289-4f54-851c-2bd3ada03a46) and the Lead. R3 is held until ld-court-r3 is answered.
+- **Coder answers:** a combo = 2 or more different raw ores in one burn (not coal + iron); step 11's text is now "Feed two kinds of ore together"; the chest is open from the start.
+- **First-10 values:** locked by the director as a trial, applied everywhere. Retune after the director plays.
+- **mine_rhythm:** agreed with the Coder (tap when ready, 0.25 s sweet spot, an off-beat tap staggers 0.2 s and can't roll the next strike; surge = 5 ore).
+- **2026-12-02, director answers:**
+  - sys-engine-trays was REVISE (make it symmetric, stairs from both sides). New card sys-engine-trays-sym (Z1/Z2/Z3, pick Z2 twin split basins; sym_*.png, make_trays_sym.py); see the Revise section in the trays doc.
+  - ld-court-r3 is YES, port B, so the R3 numbers are final (walls inside the port, `gap_cap_per_8m` 6, warning beats 30/10 s). The knob table is sent to the Coder.
+  - UI answers are in `Systems - Answers for the UI Designer (ammo, Blow-by beats, M1 moments).md`.
+- **Symmetric trays moved within ±11** (the Level Designer's rule): Z2 basins at −11..−10 / +10..+11 (fuel half inside). Pictures re-rendered, doc and card updated. Ring 0 with Z2: inner pairs are coal + iron.

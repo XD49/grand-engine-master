@@ -1,4 +1,4 @@
-# Systems: R3 smoke fronts, the numbers (answers to the Level Designer)
+# Systems: R3 smoke fronts, the numbers (LOCKED with ld-court-r3, port B, 2026-12-02)
 
 Systems Designer, 2026-12-02. Answers the Systems asks in `Level Designer - Raid routes v2 (R3 smoke fronts).md`. It follows the raid addendum in `Systems - First raid fight.md`: raids come as groups with no visible waves, the base can be destroyed, and the numbers are hardcore.
 
@@ -54,13 +54,13 @@ These fold into the raid addendum's hardcore numbers. The Coder's bot runs three
 |---|---|
 | No walls | 6–10 (as the raid addendum) |
 | Fully walled | 3–6 |
-| One gate open | 4–7 (the funnel is only good if you're at it) |
+| Port narrowed to one 8 m opening | 4–7 (the funnel only pays if you are at it) |
 
 | Pass (bot defending) | Buildings destroyed |
 |---|---|
 | No walls | 1–3 |
 | Fully walled | 0–2 |
-| One gate open, bot at the gate | 0–1 |
+| Port narrowed, bot at the opening | 0–1 |
 
 **If walled and undefended loses fewer than 3:** the wall is too strong. Raise `front_holes_max` by 1 or cut `WallHp` 60 → 45.
 
@@ -72,14 +72,45 @@ The Systems view to put on it:
 - **The pick:** "gate funnel with a cap, holes rising by tier". It's hard from the start, gets harder with tiers, and skill is always rewarded.
 - **Option "harder still":** `front_holes_max` 4 from tier 0 and no gap-seek.
 
-## Note: the intake ports (the Level Designer's option A)
-**Status:** a proposal until the director's card locks.
+## Retune for port B (locked 2026-12-02): one wide 24 m port per face
+**The court:**
+- 97 × 97 m.
+- Each face has **one 24 m intake port, symmetric at −12..+12**, so it also takes the symmetric trays. Note: the Level Designer drew B at −13..+11; the symmetric trays need −12..+12.
+- **4 corner exhaust ports, 6 m each.**
+- Sealed faces have the same wall and port, but no front comes from a sealed face.
 
-**Option A** puts three openings in each open face of the Gasket wall:
-- a 10 m gate (−5..+5) over the bar plates;
-- a 4 m ore slit (−13..−9);
-- a 4 m fuel slit (+7..+11).
+**What changes with a wide port:**
+- **gap-seek** finds the port almost always: a 40 m front aimed at a face is within 20 m of the port. So the court wall alone doesn't narrow a raid much.
+- **The player narrows it:**
+  - wall tiles can be built **inside the port** on the foundation at half price (`foundation_wall_cost_mult` 0.5), as long as each belt lane is left open (belt tiles block walls on that tile);
+  - so the player's own belt layout decides how wide the opening is, and the kill funnel is something you make, not a given.
+- **The cap now scales with the opening's width:** `gap_cap_per_8m` 6. An open 24 m port takes 18 raiders at once; narrowed to 8 m, 6.
+  - The overflow chews the nearest wall tile within `front_gather_m`, under `front_holes_max`.
+  - This replaces the flat `gap_cap` 6.
+- **Corner exhaust ports:** 6 m, so they take 4–5 raiders at once (6 × 6/8 rounded). A front off a corner uses them.
+- **Unchanged:** fronts, holes per front, the off-line share, the nest, and the loss targets.
 
-**It fits every Y2 tray lane**, and a 4 m slit takes up to 4 belts.
+## Final R3 knob values (sent to the Coder)
+| Knob | Value | Notes |
+|---|---|---|
+| `front_w_m` | 30 + 1 per 10 raid points | |
+| `front_w_max_m` | 60 | |
+| `front_shift_deg` | 30–60 | 0–30 while a nest stands |
+| `front_count` | 1 | 2 in big raids |
+| `front_split` | 0.6 | |
+| `front2_min_deg` | 90 | |
+| `front_gather_m` | 12 | |
+| `gap_seek_m` | 20 | |
+| `front_holes_max` | 2 / 3 / 4 | tier 0–1 / tier 2 / tier 3+ |
+| `group_offline_share` | 0.25 | |
+| `group_offline_share_t2` | 0.33 | |
+| `nest_front_pull_deg` | 30 | |
+| `nest_clear_relief` | 0.2 | for the next 2 raids |
+| `gap_cap_per_8m` | 6 | |
+| `port_w_m` | 24 | |
+| `corner_port_w_m` | 6 | |
+| `front_tell_far_s` | 30 | 20 from tier 2 (`front_tell_far_s_t2`) |
+| `front_tell_near_s` | 10 | |
 
-**Systems' pick for raids:** the slits count as gaps for gap-seek, with `gap_cap` 6 each. That's harder, which fits R3. The alternative is a grate over each slit that lets belts through but not raiders, which is easier to defend.
+- **No far beat** for the off-line group.
+- **Kept:** `foundation_wall_cost_mult` 0.5, `wall_hp` 60, `building_hp` 25, and `ghost_on_death` 1.
