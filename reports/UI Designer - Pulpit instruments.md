@@ -82,3 +82,20 @@ These are the same fields `HudBurn` already uses. The world box needs the same v
 ## 5. Open, for the Lead to route
 - **Art:** model the lever box to this layout at stage 0, including the ring mesh or shader for the moving window. Art's call on the size, as long as the order stays the same.
 - **GM:** done. The plate glyphs and lore names are in section 2.
+
+## Deck D-in check (2026-12-02)
+The director picked deck D-in: the deck moves into the engine face, with the bronze Inspection Port grate at x ±1.2, and the lever moves to (0, o −0.75).
+- **Still works:**
+  - the face layout;
+  - the burn HUD and the mini dial (both screen space);
+  - the fade from the box to the HUD.
+- **Clash 1:** at x 0 the 1.3 m box stands on the grate and blocks the iso view through it to the Casting Wheel's gate.
+- **Clash 2:** with the F eye at o −1.15 (on the engine side of the lever), the face points inward, so iso sees the box's back.
+- **Asked via the Lead:**
+  - the LD places the box and lever out of the grate's view line, with the low edge pointing at the F eye, and shows one iso and one F-eye picture;
+  - optional: lamps on the back for iso.
+- **Solved (LD v06b, `reports/board/img/Level Designer - Lever box placement v01.png`):**
+  - The box moves to the deck's back with its face out (south). `LeverBox_root` is at a 0, o −1.45, z 3.9, turned 180°. The lever boss is at a +0.74, o −1.55, z 4.06. The player stands at o −0.4.
+  - The grate stays open from both south-facing camera turns.
+  - Iso and the F eye both see the dial, and the lever is on the player's right as in the layout.
+  - UI OK. No lamps are needed on the back.

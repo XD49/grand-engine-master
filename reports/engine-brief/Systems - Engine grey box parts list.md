@@ -44,8 +44,8 @@ Draw them see-through, one colour per type.
 | B3 | **Belt lanes** | grey | 1 tile wide, **0.12 m high** (Coder ✓); belts have **no collider** (walkable): from each input mouth straight out (−Z) to the port; from the plate inserters out through the low bay | belt track 0.12 m; 6.5 items/s. The inserter base has a 0.2 m box collider, under the step height, so you walk over it |
 | B4 | **Walk paths** | green | **capsule r 0.35, h 1.8**: a lane along the face at o 2–3 (row 2), x −15..+15; both stairs (1.2 m wide, 2.0 m head room) to the deck; the port sill | `Engineer.cc` 0.35 / 1.8; sprint 6.75 m/s |
 | B5 | **Hand reach** | cyan | a 3 m radius cylinder (height doesn't count) around every open mouth tile's centre | `mouth_hand_reach_m` 3 (`HandFeedOk`, `NearMouth`) |
-| B6 | **F (burn view) stand zone** | blue | **= B7, the lever ring on the Pulpit (LOCKED 2026-12-02, director yes on C3).** Code today is still B5 (within 3 m of any mouth) until the Coder changes it | `EngineCore.InReach` → `Layout.NearAnyMouth`. **Code mismatch, see C3** |
-| B7 | **Lever stand spot** | blue, solid ring | 1.5 m radius on the deck around (0, o 0.9) | `lever_use_r` 1.5 |
+| B6 | **F (burn view) stand zone** | blue | **= B7, the lever ring on the Pulpit (LOCKED 2026-12-02, director yes on C3); the ring is now centred on the lever boss (+0.74, o −1.55, 4.06).** Code today is still B5 (within 3 m of any mouth) until the Coder changes it | `EngineCore.InReach` → `Layout.NearAnyMouth`. **Code mismatch, see C3** |
+| B7 | **Lever stand spot** | blue, solid ring | 1.5 m radius around the lever boss (+0.74, o −1.55, 4.06): the lever box at the deck's back, face out (deck D-in, o −2.0..0; LD v06b, 2026-12-02). The player stands at about o −0.4 | `lever_use_r` 1.5 |
 | B8 | **Iso camera view** | white | ortho, **pitch 35°, yaw 45°** (90° steps), size 10. **Rules:** nothing over 0.5 m in the low bay (x ±5, o 0..4); nothing over 4.9 m within **7 m of the face** (4.9 / tan 35°) at x ±5, so the plates, the gate and the lever stay visible | `IsoCamera` |
 | B9 | **3rd-person camera** | white | a 4.4 m sphere around the head (pivot +1.6 m; distance 3.8, aiming 2.2; pitch −15..60) on the stairs and the deck. Solids here make the camera pull in | `IsoCamera` line 53–56 |
 | B10 | **F x-ray view** | white | a frustum from the relic camera to the lever and dial (horizontal FOV 104°) | `RelicView.CamPos` (−9.86, 2.19, −15.12), forward (0.88, 0.28, 0.38). **R = 15 numbers, see C3** |
@@ -82,5 +82,5 @@ Draw them see-through, one colour per type.
 ## Pass check (the working grey box)
 - **The bot** feeds both basins of every open face from B12 and takes bars from all three plates, with no stuck walk (a log line per spot).
 - **Inserters:** one into each basin half and one from each plate. Every one moves items (Telemetry `ins_in`, plus bar pickups).
-- **The player** walks up both stairs to the lever ring without jumping, and the 3rd-person camera never pulls in closer than 1.5 m on the flight.
+- **The player** walks up both stairs to the lever ring without jumping, and the 3rd-person camera never pulls in closer than 1.5 m on the flight. (On the deck, with your back to the lever box, it pulls in to 1.35 m; accepted, LD v06b ray test.)
 - **Iso screenshot at each of the 4 yaws:** the plates, the gate and the lever are visible on the camera-facing faces.

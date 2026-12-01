@@ -54,19 +54,20 @@ Systems Designer, 2026-12-02. For the Lead and Art (Art leads the look and the c
 ## Open for Art and the Lead
 - **The diagonal edge into a sealed quarter is straight.** If the director wants it rounder, the source could sit on the face instead of the centre. But then heat wraps round the corners into sealed quarters, which breaks the gate. Systems' read: keep the centre source and soften the look.
 
-## LOCKED 2026-12-02 (Lead 5d9a19e, director: "Agree. Start small")
+## LOCKED 2026-12-02 (director: "Agree. Start small"; the Lead amended the lock to option B)
 **What's locked:**
 - The build area is the heat area.
-- R = **46 + 10 per stage** (a row of the table below with +10, not +15): 46 / 56 / 66 / 76 / 86.
-- The heat passes the Gasket wall on the axis at **stage 3**, then keeps growing outside for ring 2.
+- **Every building needs heat to be placed, except walls on the Gasket footing.**
+- R = **46 + 15 per stage**: 46 / 61 / 76 / 91 / 106.
+- The heat passes the Gasket wall on the axis at **stage 2**, then keeps growing outside for ring 2.
 
 **What that gives:**
-- **Ring 1:** the axis patches at stage 1 (56 ≥ 55.5); the ±45° flanks at stage 2 (66 ≥ 65.2).
-- **Ring 2:** the axis at stage 4 (86 ≥ 79.5).
-- **The court's corners (104):** stage 6.
-- **Kept:** every building needs heat, except walls on the Gasket footing.
+- **Ring 1:** the axis patches at stage 1 (61 ≥ 55.5); the ±45° flanks at stage 2 (76 ≥ 65.2).
+- **Ring 2:** the axis at stage 3 (91 ≥ 79.5).
+- **The court's corners (104):** stage 4.
+- **Knobs:** `heat_base_m` 46, `heat_per_stage_m` **15**, `heat_warm_mps` 2, `heat_face_bonus_m` 0.
 
-The look card (Art v04) is waiting for a yes. The Coder hand-off waits for it.
+The earlier "+10" sections above are replaced by this. Art's v05 confirm sheet is on the board; the Coder hand-off waits for the director's yes.
 
 ## Update 2026-12-02: build area = heat, reaching a bit past the wall (director)
 **The director:** "Maybe i think the build area also should be the same as heat area too. It should be abit bigger that the wall right ?"

@@ -114,3 +114,13 @@ The Systems view to put on it:
 
 - **No far beat** for the off-line group.
 - **Kept:** `foundation_wall_cost_mult` 0.5, `wall_hp` 60, `building_hp` 25, and `ghost_on_death` 1.
+
+## Bot passes on 11e0244 (PC1, logs b4a2e84): verdict 2026-12-02
+- **On target:** first raid at 12.0 ✓; the bot-defended passes are held and lose 0–2 buildings ✓.
+- **Off target:**
+  - Undefended passes wreck only 2 buildings, against targets of 6–10 / 3–6 / 4–7. The raids win by carrying ore away (43 / 26).
+  - The narrowed port held with no defender.
+  - There was only 1 raid in 40 min, because the bot ships too little (4–11 burns; 30 bars in hold1 wall2).
+- **Changes:**
+  - `front_holes_max` 2 → **3** (tier 0–1); `wall_hp` stays 60. Rerun the same six passes.
+  - Waiting on the Coder: do Siphons attack buildings that aren't blocking them? If not, add a small wreck share instead of cutting `building_hp`.

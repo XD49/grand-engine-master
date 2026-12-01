@@ -24,7 +24,7 @@ Systems Designer, 2026-12-02. A follow-up to `sys-plates-out`, where the directo
 | Foot landing | on the ground in front of the face | **x ±7.5..8.5, o −1.55..0**, ground level inside the slot, entered from tile ±8, row 0 |
 | Landings | x ±3.75..2.0 | x ±2.75..2.0 (0.75 m) |
 | Pulpit deck (top 3.9) | x ±2, o −0.6..1.65 | **D-in (LOCKED, director 2026-12-02):** x ±2, **o −2.0..0** (2.0 m deep, LD v06: −2.25 cut 0.25 m into the Casting Wheel reserve), top 3.9; nothing over the shelf. Its centre strip x ±1.2 is the GM's cast-bronze **Inspection Port** grate (see-through, solid collider) |
-| Lever (B7 ring 1.5 m) | (0, o 0.9) | **(0, o −0.75, 3.9)** |
+| Lever (B7 ring 1.5 m) | (0, o 0.9) | **lever boss (+0.74, o −1.55, 4.06)**: the lever box sits at the deck's back, face out (UI clash fix, LD v06b); the B7 ring (r 1.5) is centred on it, and the player stands at about o −0.4 |
 | Face slot (Art) | — | **x ±4.6..8.5, o −1.55..0, ground to 2.2 (step 0 top), open to the sky**. Above 2.2 (x < 4.6) the treads stand on step 0's roof. **COL_Engine (solid to 3.0) is cut** under the whole flight, the landing and the deck (x ±2..8.5, o −2.0..0, up to 3.0) (LD, outline v09) like the Casting Wheel slot, so there's 2.0 m head room over every tread |
 
 ## The checks the Lead asked for
@@ -64,7 +64,7 @@ Systems Designer, 2026-12-02. A follow-up to `sys-plates-out`, where the directo
   - the bars' landing zone follows the sorting upgrade (none = any, then spill outward).
 - **Layout:**
   - stairs and deck move: `pulpit_o` −1.0 (the deck's centre, deck o −2.0..0), `stair_o` −0.95 (the flights' centre), foot ±7.5;
-  - the lever spot is at (0, o −0.75, 3.9);
+  - the lever boss is at (+0.74, o −1.55, 4.06), with the B7 ring r 1.5 centred on it (LD v06b);
   - `centre_bay_low` covers edges ±6.5, rows 0–4;
   - the stair no-build is tile ±8, rows 0–4; the camera bias on the stairs is o −1.55..+0.45.
 - **The bot:** the bar spot is (±5, o 3.5), and `OutputLine` uses front picks −3, 0, +3.

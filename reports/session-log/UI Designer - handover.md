@@ -94,3 +94,5 @@ First job (UI audit + HUD v1) is **done as a draft** and sent to the Lead with a
 ## Alt labels + carry auto-hide locked (2026-12-02)
 - The director said yes to both (ui-alt-labels A: hold, not toggle; ui-carry-autohide A). Section 8 was added to the HUD v1 build spec for the Coder; corner 5 now points to 8B. Not committed.
 - The GM plate names are folded into the Pulpit spec (glyphs on world plates, lore names in the codex). The spec does not depend on where the Pulpit sits (tray redo).
+- Art state icons v01: OK for HUD v1 (notes: a 32 px minimum on screen; NoInput #343A44 nit for v02). Art lever box v01: OK (notes: draw the red zone from e.RedStart in the ring shader; where the 4 glyph plates go). Deck D-in: two placement clashes sent to the Lead for the LD (the box blocks the Inspection Port; the face points inward). Waiting for the LD's placement to check again.
+- Deck D-in: the LD placed the box at the deck's back, face out (v06b). Both clashes are solved; UI OK sent.
