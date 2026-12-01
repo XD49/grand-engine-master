@@ -2,6 +2,72 @@
  "dept": "mechanist",
  "cards": [
   {
+   "id": "gm-god-engine",
+   "title": "God Engine: how we see it, and when",
+   "question": "Which reveal for the God Engines?",
+   "summary": "Your idea (a huge shadow beyond the smoke, revealed when the smoke lifts, but you can't go there yet) is option R1. GM and Art add the god under Home (R2) and temples on the horizon (R3). My pick: R1 + R2 together, both paying off at the Awakening.",
+   "images": [
+    {
+     "src": "img/Art - God Engine R1 horizon strip.png",
+     "caption": "R1, your idea: the same view from Home at 0 h, side 1, side 3, the Awakening"
+    },
+    {
+     "src": "img/Art - God Engine R2 under Home.png",
+     "caption": "R2: the Deep Grate glows at 0 h; at the Awakening the flywheel rim breaks the ground beside the base"
+    },
+    {
+     "src": "img/Art - God Engine three looks.png",
+     "caption": "Three looks at one scale; the Grand Engine is the 5 px mark"
+    },
+    {
+     "src": "img/Art - God Engine size strip.png",
+     "caption": "Size: ×20 / ×100 / ×1000 the Grand Engine"
+    },
+    {
+     "src": "img/Art - God Engine R3 temples.png",
+     "caption": "R3: temple towers on the horizon"
+    },
+    {
+     "src": "img/Art - God Engine extra lightning.png",
+     "caption": "Art's extra: at night, lightning shows the god whole for one frame"
+    }
+   ],
+   "details": [
+    "R1 (your idea): from minute one a pale shape in the edge smoke. It never glows while asleep; one slow dust puff a day is its heartbeat. Each side you wake thins the smoke a step. At the Awakening the smoke lifts, top first, and you see it cold and whole.",
+    "R2: the first God Engine is under Home. You feel it before you see it: the Deep Grate glows with your engine's beat, and cracks open as you wake each side. At the Awakening its flywheel rim rises out of the ground 400 m from your base, the one you actually turn over.",
+    "R3: temple towers on the horizon as landmarks; later you look down a sealed shaft at a cold god.",
+    "Art's extra: at night, lightning behind the smoke shows the god whole and sharp for one frame. Systems can time it to raid storms. Fits with R1.",
+    "Where they stand: Systems says players enter the Deep from about 8 h in. So the far God Engines stand past the last breach, in the smoke, across a barrier you can see (a chasm, frozen sea or cliff). You see them all game and reach them only after the ending. The Deep keeps its temples, facing the gods across the gap.",
+    "Look: the Standing Wheel (a flywheel as tall as a mountain + a cylinder ridge) for the far gods, the Buried God for the one under Home.",
+    "Size: about 40× the Grand Engine (Art's number), between the ×20 and ×100 panels: about 1.2 km wide and 400–800 m tall. One of its flywheels is bigger than all of Home.",
+    "Grey box only (stage 0). Paintings come after you pick."
+   ],
+   "recommended": "r1r2",
+   "options": [
+    {
+     "id": "r1r2",
+     "label": "R1 + R2 (+ lightning)",
+     "detail": "Far gods as shadows in the smoke; the god under Home felt, then risen. Both pay off at the Awakening."
+    },
+    {
+     "id": "r1",
+     "label": "R1 only (your idea)",
+     "detail": "Shadows in the smoke, lifted at the end."
+    },
+    {
+     "id": "r2",
+     "label": "R2 only",
+     "detail": "Only the god under Home; no far gods shown."
+    },
+    {
+     "id": "r3",
+     "label": "R3, temples",
+     "detail": "Temples as landmarks; the gods are seen only inside them."
+    }
+   ],
+   "report": "reports/Mechanist - God Engine look and reveal v0.md"
+  },
+  {
    "id": "eng-throne-surround",
    "title": "Flywheel Throne: what fills the empty quadrants",
    "question": "Which option fills the area around the 4 towers?",
