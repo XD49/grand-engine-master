@@ -49,3 +49,8 @@ Director answered all open cards. Locked rows added for: gm-who-is-who (many God
 
 ## Board answers round 5
 Locked: palette v2 (5 states), edge = Cold Smoke, names batch 1, God Engine reveal R1+R2 (Sleeper liked, explain more), sound rule approved (needs an in-game A/B space; licence asked of Playtester PC1). Revise: PS2 calib (grime floats), throne surround (pyramid with 4 corner towers; glow-from-below not working), Fall name ("The Great ..." but not Stall), wall (one Factorio-like 4 m wall, all break in; walkable wall later). Director playtests Build A on PC1.
+
+## Playtest 1 fixes (in flight)
+- Coder diagnosis committed (2736d9c). Fixing now: 5 Space off during a burn (bot to Q/E), 6 F ignite range for the relic, 11 louder gun/mining, 12 shake re-enabled. 8 engine edge waits for the size change.
+- Waiting on the director: next batch (10 heat pitch 2-3 h, 12 glow 1-2 h, 7 needle 2 h); push the raw PC1 log yes/no; stock sound site for the licence.
+- When the Coder reports: commit, push, tell the director PC1 can `git pull origin night/engine-draft1-unity`.
