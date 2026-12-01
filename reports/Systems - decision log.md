@@ -201,3 +201,45 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Turned down: engine strike only, with number keys for the other call-downs (Systems had recommended this, to keep quick calls in a crisis).
 - Numbers: in Milestone 1 the only call-down is the engine strike; it moves onto the burn's Q gas + E shift (`Systems - Loop v1.md`).
 - Check: the playtest asks "did revving every call feel good, or slow in a crisis?" Revisit when the second call-down arrives.
+
+## Bot test plans: raids and pacing (work list #10, draft)
+Systems, 2026-12-01. These are the bot runs that check the numbers in `Systems - Loop v1.md` before a person plays. The Coder runs them; Systems reads the logs and moves the numbers. Names follow the GM's draft words (Knocker, Noise, Power Stroke).
+
+### What the bot needs first (Build A item 5)
+Today the bot (`BotPlayer`) aims perfectly from Build mode, defends only when a raider is within 22 m, and calls a strike only on a pack of 3 or more. So it never tests third person, and fights look too safe.
+1. **Fight in Fight mode:** switch with H, walk and aim through the real third-person controls, and give aim a human error (like `shiftSd` for shifts). Proposal: aim error sd 1.5° and a 0.25 s reaction delay.
+2. **Use the Power Stroke on Knockers:** fire on any Knocker, or a pack of 3 or more, with the Q/E grade spread it already uses for burns.
+3. **Three play styles**, picked with a `style` argument on `BotPlayer.Run`:
+   - **defender**: drops everything when the tell starts.
+   - **builder**: finishes the current build step first, then defends.
+   - **ignorer**: never defends. This one measures what a raid costs.
+4. **New log lines** (Telemetry plus the bot log):
+   - A `RAID n` line when each raid ends: time, side, Noise, points, Siphons, Knockers, waves, seconds, kills, ore stolen, ore saved, bounty, buildings wrecked, engine bites, Power Strokes called and their grades, and Driver downs.
+   - A `SPLIT` line at the end: seconds in Fight mode against Build mode.
+   - A `GAP` line: the longest stretch with nothing to do (no build, burn or fight).
+
+### Runs
+Each run is `BotPlayer.Run(8, minutes)` on a new world, with 5 seeds per run unless the table says otherwise. Bands are first guesses; outside a band means "look", not "fail".
+
+| Run | Setup | What it checks | Pass band |
+|---|---|---|---|
+| **R1 Baseline** | defender, 30 min | the loop page timeline | first ship by 1:30; drill to belt to engine by 8:00 (SD-003); raid 1 at 5:00–7:00; 6 ±1 raids; stage 1 by 15–20 min; breach won by 25 min; fight share 20–35% |
+| **R2 Ignore** | ignorer, 30 min, same seeds as R1 | raids matter | each raid costs **60–90 s of factory output** (ore stolen, plus downtime from wrecked buildings, against R1); integrity stays above 0 by minute 30 (a soft failure, SD-014) |
+| **R3 Late defender** | builder, 30 min | the cost of finishing a build first | output sits between R1 and R2; no raid takes more than 3 buildings |
+| **R4 Hold pays** | defender, 30 min | the reward beat | a held raid pays **25–40 s of output** (drops plus bounty); one bounty in 10 triples, so look for 2–6 triples over 50 raids (10 seeds) |
+| **R5 Knocker check** | defender, 30 min | the Knocker and the Power Stroke | Knockers only from 10:00, never 2 at once; a perfect Power Stroke kills a Knocker in one hit; 1+ Power Stroke per raid with a Knocker; the 15 s floor never broken |
+| **R6 Raid size curve** | defender, 60 min | points grow, raids stay readable | points per raid follow (6 + 3n) × (1 + Noise/100) within ±1; a raid lasts 45–90 s; at most 40 raiders alive at once |
+| **R7 Noise** | defender, 30 min, twice: always ship at x2 vs push to x4+ | big ships draw bigger, sooner raids | the greedy run sees 15–30% more raid points and shorter gaps; gaps stay 2–4 min |
+| **R8 Pacing** | defender, 40 min (the Coder's #2 re-run) | research and tiers after the bug fix | research 15+ of 26 by 40 min; no stuck-walk teleports; PACE line read against tiers.csv |
+| **R9 Knob sweep** | defender, 30 min, `threat` knob 0.7 / 1.0 / 1.4 | how much one knob moves the fight | fight share and ore lost change smoothly; pick the knob value that keeps R1 in band |
+
+### How to read them
+- **Output** = bars shipped per minute, averaged over the 2 minutes before and after a raid. R1 minus R2 per raid is the "cost of ignoring"; the bounty plus drops over that is the "pay for holding".
+- **Fight share** = Fight-mode seconds ÷ total. The locked split is factory first, about 75/25 at tier 0.
+- **The dead minute:** if any `GAP` is over 90 s in R1, the loop page has a hole; Systems fixes it with the next build step or a sooner raid.
+
+### Order
+R8 first (the Coder's 40-minute baseline). Then, once Build A lands: R1, R2, R4, R5. Then R3, R6, R7, R9. Systems writes a short result table into this log after each batch and moves the numbers on the loop page.
+
+### Open point for the Lead
+`tiers.csv` puts tier 1 "Automation" (the research node) at a **30-minute** target, from the 8–12 h plan. The loop page means "first drill line" by 5–8 minutes, which is not the same thing. R8 will report both; whoever owns `tiers.csv` (Coder) should check the 30-minute target still fits the loop page.
