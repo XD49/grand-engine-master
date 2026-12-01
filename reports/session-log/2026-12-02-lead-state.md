@@ -32,6 +32,6 @@ No answer-first cards open right now. Next: Art's frost and ore patch card.
 - **Rule 17 (director):** layout 3D comes from LD/Art as FBX; Coder imports + logic only (code boxes = logged PLACEHOLDER). Now also: Systems + GM + Art review a layout model against the mechanic before it goes on a card (cb304fa).
 - **Board v80.** Open cards: art-frost-r4 (O1/O2/O3), ui-hud-v1-final (Coder builds HUD v1 only after the confirm), ld-trays-z2-s0 = **ON HOLD "UNDER REVIEW"** (v2).
 - **In flight: trays review.** Director asked how inserters pick up from a high tray. Systems leads a review of LD_Trays_Z2_s0.fbx with GM + Art (belts into basins, inserters off plates, hand feed, bot routes vs the code). When its fix list arrives: relay to the LD, LD fixes, corrected render back on card ld-trays-z2-s0 (v3, normal status). LD is holding.
-- **Waiting on the director:** port width 25 m (recommended) or 23 m. Then lock, update the objectives page, relay to LD, Art, Coder. Stray board copy 3R5p5XXU6Y9zXh8J5zQjuX: delete only on a yes.
+- **Port 25 m locked** (director, 2026-12-02); objectives page v9; relayed to LD, Art (Gasket v05), Coder (footing row 49). Stray board copy 3R5p5XXU6Y9zXh8J5zQjuX: delete only on a yes.
 - **Coder queue:** R3 + frozen ore → FBX import hook + axis pick (per-face modules) → HUD v1 + #41 after the confirm. Each item: Lead commits, sends PC1 the check, relays results.
 - **Morning report** due to the director: built + tested, PC1 numbers, anything broken.
