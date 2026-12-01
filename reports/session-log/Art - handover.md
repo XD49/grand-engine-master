@@ -255,3 +255,9 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
 - GM detail: brass stroke dots 1-3-4-2 on each pier's port face (first one bigger). New close-up shot "dots".
 - Outputs: FC_*_v03.png, PH_Gasket_portB_s0_v03.blend; card "Art - Gasket port B v1.png" (v0 card and v02 kept). Sheet script takes the VER argument.
 - v04 (LD grid fix): game tiles are centred on whole metres (Grid.ToWorld). Belts at ±10 (fuel) and ±11 (ore), spanning ±9.5..11.5. Sill and demo walls snapped to the grid (wall tiles 3..9 each side). Piers were already outside the port (±12..13.6). Card v1 re-rendered from v04.
+
+## 2026-12-02: director answers + frost crust round 3 (B only)
+- art-ps2-fullset: YES, locked (v17 "between" set is the engine's PS2 look). Trays locked as Z2 twin basins (for the engine-face model later).
+- art-frost-crust-tex: B (hoarfrost), "the looks still need fixing". Round 3: tools/blender/make_frostcrust_r3.py (v03). It paints one UV frost decal per slot (960x528 px = 7.5x4.1 m): numpy ferns with lit and shadow edges, blue shadows, brighter copper ore_r3, a ragged damp halo under the fern tips, and 6-sided leaning shards. Blender's Python has no PIL, so the script uses its own numpy line drawing + k-means quant16.
+- Variants: B1 crystal crust (my pick), B2 fern lace, B3 frost crown. Renders crust_r3_{B1,B2,B3}[_close]_v03, thawed, game; card "Art - Frost crust round 3 hoarfrost.png" (tools/comfy/make_frostcrust_r3_sheet.py).
+- Gasket v04 committed in 8bf8a19; the LD's next yard card carries it.
