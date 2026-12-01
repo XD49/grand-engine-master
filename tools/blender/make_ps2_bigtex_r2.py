@@ -18,7 +18,9 @@ G4, T, S, V = BT.G4, BT.T, BT.S, BT.V
 VER = "v15"
 T.VER = VER; T.TEX = os.path.join(S.OUT, "tex", VER); os.makedirs(T.TEX, exist_ok=True)
 OUTR = BT.OUTR
-STEP_H = 2.6 * BT.SC                                  # riser height in metres (tier spacing 2.6 local)
+STEP_H = 2.6 * BT.SC
+# grime knobs (round 2 = these defaults; round 3 "more grime, same method" raises them in make_ps2_bigtex_r3.py)
+GAIN, DENS, LEN, OPAC, JOINT = 1.0, 0.0, 1.0, 0.85, 0.0                                  # riser height in metres (tier spacing 2.6 local)
 
 # ---------------- helpers ----------------
 def blur(a, r):
@@ -66,9 +68,9 @@ class Sheet2:
         """soot going UP from a hot opening (heat rises)"""
         x0, x1 = max(0, x0), min(s.W, x1); nz = noise1(x1 - x0, step, s.rng); nz2 = noise1(x1 - x0, 3, s.rng)
         for i, x in enumerate(range(x0, x1)):
-            w = amt * max(0.0, (nz[i] - (1 - density)) / density) ** 1.2
+            dn = min(0.95, density + DENS); w = amt * GAIN * max(0.0, (nz[i] - (1 - dn)) / dn) ** 1.2
             if w <= 0.01: continue
-            Lx = int(L * (0.5 + 0.7 * nz2[i])); ya = max(0, y - Lx)
+            Lx = int(L * LEN * (0.5 + 0.7 * nz2[i])); ya = max(0, y - Lx)
             t = np.arange(y - ya)[::-1] / max(1, Lx); s.g[kind][ya:y, x] += w * (1 - t) ** 0.8
     def plus_mark(s, cx, cy, arm, w, filled_side, ht=-2.0):
         """the plus (the Grand Engine), carved; the arm of this side is filled (sunk deeper, darker)"""
@@ -82,9 +84,9 @@ class Sheet2:
         if x1 <= x0 or y >= s.H: return
         nz = noise1(x1 - x0, step, s.rng); nz2 = noise1(x1 - x0, 3, s.rng)
         for i, x in enumerate(range(x0, x1)):
-            w = amt * max(0.0, (nz[i] - (1 - density)) / density) ** 1.5
+            dn = min(0.95, density + DENS); w = amt * GAIN * max(0.0, (nz[i] - (1 - dn)) / dn) ** 1.5
             if w <= 0.01: continue
-            Lx = int(L * (0.45 + 0.8 * nz2[i])); y1 = min(s.H, y + Lx)
+            Lx = int(L * LEN * (0.45 + 0.8 * nz2[i])); y1 = min(s.H, y + Lx)
             col = s.h[y:y1, x]; base = np.percentile(col[:16], 75)    # mortar joints don't stop it; a ledge top does
             up = col > base + 0.9; up[:3] = False
             stop = int(np.argmax(up)) if up.any() else len(col)
@@ -92,6 +94,7 @@ class Sheet2:
             if stop < len(col): s.g[kind][y + stop - 2:y + stop + 1, x] += w * 0.6
     def pool(s, y0, y1, kind, amt, rag=20):
         """damp rising from a ledge or the ground: ragged top, strongest at the bottom"""
+        rag = int(rag * LEN); y0 = int(y1 - (y1 - y0) * LEN); amt = amt * GAIN
         top = (y0 + noise1(s.W, 10, s.rng) * rag).astype(int)
         for x in range(s.W):
             if top[x] < y1: s.g[kind][top[x]:y1, x] += amt * np.linspace(0.25, 1.0, y1 - top[x])
@@ -111,7 +114,7 @@ class Sheet2:
         bare = edge & s.iron & (wear_n > 0.45); col[bare] = col[bare] * 0.4 + np.array([0.62, 0.6, 0.57]) * 0.6
         chip = edge & ~s.iron & (gy < -0.3) & (wear_n > 0.8); col[chip] *= 1.18
         for k, (mode, tint) in GRIME.items():
-            a = np.clip(blur(s.g[k], 1), 0, 1)[..., None] * 0.85; tint = np.array(tint)
+            a = np.clip(blur(s.g[k], 1), 0, 1)[..., None] * OPAC; tint = np.array(tint)
             col = col * (1 - a + a * tint) if mode == "mul" else col * (1 - a) + tint * a
         return T.reduce16(np.clip(col, 0, 1), seed)
 
@@ -174,7 +177,7 @@ def step_sheet(stone, iron, k, seed=3):
     if k == 3:                                                       # the prayer, big, along the whole face
         s.block(0, cor, W, cor + 72, 1.0); script_band(s, 6, W - 6, cor + 14, 44, True); y0 = cor + 72
     keep = [(x, y0 + 30, x + 56, y0 + 62) for x in range(24, W, 128)] if k == 4 else []
-    masonry(s, y0, plinth, (ch,), (96, 128, 160, 192) if k < 3 else (80, 112, 144), keep)
+    rows = masonry(s, y0, plinth, (ch,), (96, 128, 160, 192) if k < 3 else (80, 112, 144), keep)
     x = -32; nb = 0
     while x < W:                                                     # plinth blocks; a dot every 4th (the stroke count)
         s.block(x, plinth, x + 128, H, 2.0)
@@ -191,6 +194,8 @@ def step_sheet(stone, iron, k, seed=3):
             s.set_h(x0_, y0_, x1_, y1_, -5.0); ys, xs = s._r(x0_, y0_, x1_, y1_); s.tone[ys, xs] = 0.25
             s.rise(x0_ - 4, x1_ + 4, y0_, "soot", 1.0, 150, 0.75, 3)
     s.drip(0, W, cor, "water", 1.2, 240, 0.55, 5)                   # rain over the cornice
+    if JOINT:                                                        # weathered bed joints: each course lip sheds a little water
+        for (_, yb) in rows: s.drip(0, W, yb, "water", JOINT, 60, 0.35, 4)
     if k == 1:
         for vx in (88, 344):                                         # coolant drains: pale-green stain, white salt crust
             s.set_h(vx, plinth + 8, vx + 48, plinth + 26, -3.0)
@@ -210,7 +215,7 @@ def tower_sheet(stone, iron, bronze, seed=5, side="S"):
     ch = 80
     lv = (W // 2 - 96, 40, W // 2 + 96, 120)
     gp = (W // 2 - 64, 320, W // 2 + 64, 480)
-    masonry(s, 0, H, (ch,), (128, 192, 256), [lv, gp], 120)          # courses run right up to the door ring
+    rows = masonry(s, 0, H, (ch,), (128, 192, 256), [lv, gp], 120)   # courses run right up to the door ring
     for by in (160, 560):
         s.plate(0, by, W, by + 28, 2.2)
         for rx in range(16, W, 32): s.rivet(rx, by + 8); s.rivet(rx, by + 20)
@@ -246,6 +251,8 @@ def tower_sheet(stone, iron, bronze, seed=5, side="S"):
         for _ in range(int(s.rng.integers(60, 130))):
             s.set_h(int(x), y, int(x) + 2, y + 2, -2.2); y += 2; x += s.rng.normal(0, 1.1)
             if not 2 < x < W - 4: break
+    if JOINT:
+        for (_, yb) in rows: s.drip(0, W, yb, "water", JOINT, 60, 0.35, 4)
     s.pool(H - 48, H, "damp", 1.0, 26)
     return s.done(seed)
 
@@ -315,7 +322,7 @@ def door_cam_old(objs):
     c = S.R.cam("C_bt_door", (cx + 2.2, y0 - 7.5, z0 + 1.7), look=(cx, y0, z0 + 1.6), lens=30); c.data.clip_end = 2000
     return ("door", c)
 
-if __name__ == "__main__":
+def run():
     sc = S.build(); T.texture_scene()
     objs = BT.append(); BT.TRY.texture_new()
     bpy.context.view_layer.update()
@@ -346,3 +353,6 @@ if __name__ == "__main__":
     BT.OUTR = OUTR; BT.VER = VER
     BT.render_all(cl, "R2")
     V.save_blend(os.path.join(OUTR, "BT_scene_%s.blend" % VER))
+
+if __name__ == "__main__":
+    run()
