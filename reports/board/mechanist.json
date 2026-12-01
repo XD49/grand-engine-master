@@ -2,105 +2,309 @@
   "dept": "mechanist",
   "cards": [
     {
-      "id": "hm-god-name",
-      "title": "The god's name and role",
-      "question": "Which grand name for the Engine God?",
-      "summary": "Revised as you asked: each name is a grand word + an engine term, like 'Prime Mover'. Each comes with the god's role in this world, because the name and the role go together.",
-      "details": [
-        "The god's role, the core that fits every option: the god is the engine that keeps the world moving. Each day is one of its cycles. It never speaks; it runs. It gives (ore in, metal out of the relic's mouths is its blessing) but it must be tended: fed, cranked and never pushed past the redline.",
-        "The fall: the Ancients broke that rule. They pushed the last Grand Ignition past the redline, the blast scarred the continent with craters, and the god stalled. Since then the world has only been coasting, slowly running down.",
-        "Your part: you are the first in an age to turn it by hand again. Every burn is worship; shipping at the right gear is the virtue; a meltdown is a small echo of the Fall. The one long world is the god waking up, arm by arm.",
-        "Comic engine names (like your 'Engine Man') go to other characters: a separate idea list in the Lexicon, not this card.",
-        "Collision check: none of the four names below turned up as a game title or a known god."
-      ],
-      "table": {
-        "columns": ["", "The Great Flywheel", "The Eternal Combustion", "The Sovereign Piston", "The First Turner"],
-        "rows": [
-          ["Short form", "the Flywheel", "the Combustion", "the Piston", "the Turner"],
-          ["What the god is", "The stored spin that keeps the world turning between beats", "The fire inside every cylinder; all heat and life are its burning", "The push that turns stillness into motion", "The hand that turned the world the very first time"],
-          ["Why the world runs down", "Since the Fall the world coasts on the Flywheel's last spin, slowing", "Its fire was turned on the world in the Fall and has burned low", "It was driven past the redline and seized", "It let go of the crank when the Ancients betrayed it"],
-          ["What you are doing", "Spinning it back up before it stops", "Rekindling it, one cylinder at a time", "Freeing it, arm by arm", "Taking the crank in its place"],
-          ["A line on screen", "\"The Flywheel stirs.\"", "\"The Combustion burns again.\"", "\"The Piston rises.\"", "\"You turn as the Turner turned.\""],
-          ["Feel", "Calm, vast, patient", "Fiery, a little witty (a pun on internal combustion)", "Heavy, forceful", "Personal; you mirror the god"]
-        ]
-      },
-      "recommended": "flywheel",
-      "options": [
+      "id": "gm-loop-names",
+      "title": "Names the loop shows on screen",
+      "question": "Use these names in the Milestone 1 loop?",
+      "summary": "Every word the first loop shows: the engine, enemies, raid words, call-downs, and the casino words that must go. Plain engine words, as you locked. The pictures show today's screens with the new words painted in.",
+      "images": [
         {
-          "id": "flywheel",
-          "label": "The Great Flywheel",
-          "detail": "Majestic and calm. The flywheel really is what keeps an engine turning between firings, so the lore is engine-true: the world is coasting and slowing, which gives the game its urgency.",
-          "examples": ["\"The Flywheel stirs.\"", "Carving: a great ring with four spokes", "Stall banner: \"The Flywheel slows.\""]
+          "src": "img/Mechanist - loop words raid.png",
+          "caption": "Raid screen: now (top), new words (bottom)"
         },
         {
-          "id": "combustion",
-          "label": "The Eternal Combustion",
-          "detail": "Grand and fiery, and a pun on 'internal combustion'. Players may smile at it; it fits the fire tiers and the beam.",
-          "examples": ["\"The Combustion burns again.\"", "Fire tier banner: \"WHITE HEAT: the Combustion answers\""]
-        },
-        {
-          "id": "piston",
-          "label": "The Sovereign Piston",
-          "detail": "Heavy and forceful; the god as pure push. Fits the vertical pistons you see in the x-ray.",
-          "examples": ["\"The Piston rises.\"", "Ship banner: \"The Sovereign Piston strikes\""]
-        },
-        {
-          "id": "turner",
-          "label": "The First Turner",
-          "detail": "The god who turned the world by hand, as you do now. Makes the hand crank a holy act.",
-          "examples": ["\"You turn as the Turner turned.\"", "Crank prompt: \"Turn for the Turner\""]
+          "src": "img/Mechanist - loop words burn.png",
+          "caption": "Burn screen: now (top), new words (bottom)"
         }
       ],
-      "report": "reports/Mechanist - God name and edge zone options.md"
-    },
-    {
-      "id": "hm-edge-zone",
-      "title": "Edge zone name",
-      "question": "Which Exhaust name for the edge of the world?",
-      "summary": "Revised as you asked: you liked 'Exhaust', but it's a common engine word we'll need elsewhere (exhaust pipes, the exhaust stroke). Each option below keeps 'Exhaust' and makes it unique, with its lore.",
       "details": [
-        "The edge zone is the outermost ring of the world, with the thickening fog, where the Siphons come from.",
-        "Shared lore for all options: the fog is the smoke of the last Grand Ignition. It never cleared. The craters on the map are where that blast hit; the edge is where its smoke still hangs.",
-        "Knock-on name: the T6 threat (today's 'Dark Tide') becomes the Backdraught: the old smoke rolling back toward the relic.",
-        "Collision check: none of these turned up as a game place name."
+        "Three words mean two things today, so they change. The call-down becomes the Power Stroke ('strike' stays for the drill roll). The breach token becomes a Pry bar ('charge' stays for the catalyst). The permanent unlocks become Old Parts ('relic' was also the engine).",
+        "Engine: THE WAKING ENGINE everywhere (locked). 'THE ENGINE GOES DARK' becomes THE ENGINE STALLS, which echoes the Fall.",
+        "Enemies: Siphon (locked), Knocker for the brute (it knocks walls down, like engine knock), Blowlamp for the lantern-bearer (real hot-bulb engines were lit with one). Every enemy home is a nest.",
+        "Raid words: 'Attention' becomes Noise (your engine's noise draws them). 'Drop pod' becomes Relief Driver ('drop pod' is Helldivers' word).",
+        "Call-downs, one family: everything the engine throws is a stroke. Power Stroke, Service Crate (supply), Magneto (turret, sparks until it runs down), Gasket Ring (walls), Firing Order (barrage, 4 hits landing 1-3-4-2), Long Stroke (deep strike), the Waking Stroke (finale).",
+        "Warm Crater fuel: the building is a Crater Bore, the fuel is a Hot Bulb (real engines that ran on outside heat). Research: Stroke charge I-V.",
+        "Casino words out (with the big rename pass, as you locked): cards become Stokes, combos become Blends, streak becomes Rhythm, pays becomes yield, the 'payouts x2' offer becomes Run rich, multiplier becomes ratio, odds becomes chance. Omens: Blood Moon becomes Red Mist, Pact of Ash becomes Rich Mixture.",
+        "One open word: the research currency is 'Embers' in the build, but the locked renames list 'Slag shards'. My pick: keep Embers (a good engine word) and save Slag shards for a darker second shard later. Saying yes keeps Embers.",
+        "Raid pressure: Systems' 'surges and rests' must never show as 'surge' on screen (Surge is your locked reward word). On screen: wave and lull.",
+        "The edge zone name has its own card (gm-edge-name)."
       ],
       "table": {
-        "columns": ["", "The Ancient Exhaust", "The Last Exhaust", "The Grand Exhaust", "The Fourth Stroke"],
+        "columns": [
+          "Now on screen",
+          "New",
+          "Why"
+        ],
         "rows": [
-          ["Lore in one line", "The smoke of the Ancients' last burn, older than anyone remembers", "The old age's final exhaust stroke, which never finished", "The smoke of the Grand Ignition itself", "The fourth of the four strokes (intake, compression, power, exhaust), where the old age ended"],
-          ["On screen", "\"Siphons come out of the Ancient Exhaust.\"", "\"Out in the Last Exhaust.\"", "\"The Grand Exhaust thickens.\"", "\"The Fourth Stroke stirs.\""],
-          ["Short form", "the Exhaust", "the Last", "the Exhaust", "the Fourth"],
-          ["Risk", "None; clear and plain", "None", "'Grand' is already used a lot (Grand Engine, Grand Ignition, the title)", "Needs players to know the four strokes"]
+          [
+            "THE GRAND ENGINE / the relic",
+            "THE WAKING ENGINE",
+            "Locked: the god is the Grand Engine"
+          ],
+          [
+            "THE ENGINE GOES DARK",
+            "THE ENGINE STALLS",
+            "A stall echoes the Fall"
+          ],
+          [
+            "Strike (call-down)",
+            "Power Stroke",
+            "'Strike' is the drill roll"
+          ],
+          [
+            "Breach charges",
+            "Pry bars",
+            "'Charge' is the catalyst"
+          ],
+          [
+            "Relics (unlocks)",
+            "Old Parts",
+            "'Relic' was the engine"
+          ],
+          [
+            "Brute",
+            "Knocker",
+            "Engine knock: heavy damage"
+          ],
+          [
+            "Lantern-bearer",
+            "Blowlamp",
+            "Lit hot-bulb engines"
+          ],
+          [
+            "den / burrow",
+            "nest",
+            "Your word"
+          ],
+          [
+            "Attention",
+            "Noise",
+            "Engine noise draws them"
+          ],
+          [
+            "Drop pod",
+            "Relief Driver",
+            "Not Helldivers' word"
+          ],
+          [
+            "Cards / hand",
+            "Stokes",
+            "Casino word out"
+          ],
+          [
+            "Combos",
+            "Blends",
+            "Casino word out"
+          ],
+          [
+            "Streak",
+            "Rhythm",
+            "Casino word out"
+          ],
+          [
+            "Multiplier",
+            "ratio",
+            "Casino word out"
+          ]
         ]
       },
-      "recommended": "last",
+      "recommended": "yes",
       "options": [
         {
+          "id": "yes",
+          "label": "Yes, use all of them",
+          "detail": "The Coder applies them in the big rename pass; I update the Lexicon.",
+          "examples": [
+            "\"RAID: 6 Siphons, south side. Noise 100\"",
+            "\"POWER STROKE CALLED\"",
+            "\"Perfect rhythm\""
+          ]
+        },
+        {
+          "id": "some",
+          "label": "Yes, but change some",
+          "detail": "Name the ones to change in the note; the rest go ahead.",
+          "examples": [
+            "\"Keep Brute, rest OK\""
+          ]
+        }
+      ],
+      "report": "reports/Mechanist - Loop names v0.md"
+    },
+    {
+      "id": "gm-edge-name",
+      "title": "Edge zone name: more options",
+      "question": "Which name for the smoke at the world's edge?",
+      "summary": "You liked 'Exhaust' but worried it's too common. You're right: the Waking Engine has its own exhaust towers, so 'the Exhaust' can't also be a place. Here are options, with how each reads in a raid banner.",
+      "images": [
+        {
+          "src": "img/Mechanist - edge name options.png",
+          "caption": "Each name as a map label and a raid banner"
+        }
+      ],
+      "details": [
+        "Lore for every option: the smoke of the Grand Ignition never cleared. It hangs at the edge of the world, the coldest place, and the Siphons live in it.",
+        "The Choke: a choke is how you start a cold engine (it chokes the air so the fuel catches). The god's smoke chokes the world, and the edge is where the cold is deepest. Short, plain, used nowhere else in the game.",
+        "The Last Exhaust is already locked. If you keep it, nothing changes.",
+        "The final rush stays 'the Backdraught' whatever you pick."
+      ],
+      "table": {
+        "columns": [
+          "",
+          "The Choke",
+          "The Last Exhaust",
+          "The Ancient Exhaust",
+          "The Blow-by",
+          "The Soot Wall"
+        ],
+        "rows": [
+          [
+            "Lore",
+            "Smoke that chokes the world; a cold engine starts on the choke",
+            "The god's last breath out",
+            "The Ancients' old smoke",
+            "Gas leaking from the god's burst cylinders",
+            "A wall of the god's soot"
+          ],
+          [
+            "Short form",
+            "the Choke",
+            "the Last",
+            "the Ancient",
+            "the Blow-by",
+            "the Soot"
+          ],
+          [
+            "Risk",
+            "None",
+            "Still 'exhaust'",
+            "'Ancient' is also the people",
+            "Obscure word",
+            "No story"
+          ]
+        ]
+      },
+      "recommended": "choke",
+      "options": [
+        {
+          "id": "choke",
+          "label": "The Choke",
+          "detail": "Engine-true, tied to the cold, used nowhere else.",
+          "examples": [
+            "\"RAID: 6 Siphons out of the Choke\"",
+            "\"Something moves in the Choke.\""
+          ]
+        },
+        {
           "id": "last",
-          "label": "The Last Exhaust",
-          "detail": "Unique and carries the story: the old world's final breath out, still hanging at the edge. Its short form 'the Last' sounds ominous.",
-          "examples": ["\"Out in the Last Exhaust.\"", "Map label: THE LAST EXHAUST", "\"Something moves in the Last.\""]
+          "label": "The Last Exhaust (keep)",
+          "detail": "Already locked; the clash with the engine's exhausts stays.",
+          "examples": [
+            "\"Out in the Last Exhaust.\""
+          ]
         },
         {
           "id": "ancient",
           "label": "The Ancient Exhaust",
-          "detail": "Your own idea. The clearest: anyone can tell it's old smoke.",
-          "examples": ["\"Siphons come out of the Ancient Exhaust.\"", "Map label: ANCIENT EXHAUST"]
+          "detail": "Your idea. Clear that it's old smoke.",
+          "examples": [
+            "\"Siphons out of the Ancient Exhaust\""
+          ]
         },
         {
-          "id": "grand",
-          "label": "The Grand Exhaust",
-          "detail": "Pairs with the Grand Ignition: the cause and its smoke. Risk: 'Grand' everywhere.",
-          "examples": ["\"The Grand Exhaust thickens.\""]
+          "id": "blowby",
+          "label": "The Blow-by",
+          "detail": "The most engine-true, the least known.",
+          "examples": [
+            "\"Siphons out of the Blow-by\""
+          ]
         },
         {
-          "id": "fourth",
-          "label": "The Fourth Stroke",
-          "detail": "The most lore-heavy: the edge is the last stroke of the old cycle. Strange and memorable, less obvious.",
-          "examples": ["\"The Fourth Stroke stirs.\"", "Map label: THE FOURTH STROKE"]
+          "id": "soot",
+          "label": "The Soot Wall",
+          "detail": "The plainest.",
+          "examples": [
+            "\"Siphons out of the Soot Wall\""
+          ]
         }
       ],
-      "report": "reports/Mechanist - God name and edge zone options.md"
+      "report": "reports/Mechanist - Loop names v0.md"
+    },
+    {
+      "id": "gm-environment",
+      "title": "What the world looks like (draft)",
+      "question": "Which kind of land for the whole world?",
+      "summary": "Yes, a desert, but on purpose: a cold desert. The world is dry because the god's coolant stopped moving, and cold because its fire went out. The only warm place is the ring round your engine, and it grows as you wake the arms.",
+      "images": [
+        {
+          "src": "img/Mechanist - world cross-section.png",
+          "caption": "Home to the edge: ground, sky, weather and cold (diagram). Art's paintings get added here."
+        }
+      ],
+      "details": [
+        "Why a desert: the god ran the weather. Its heat drove the winds and its cooling system moved the water; the Ancients' rivers were its coolant. When it stalled, the pumps stopped: rivers froze or dried into salt pans with a pale green stain.",
+        "What falls is grey snow: frost mixed with the god's soot. It thickens toward the edge.",
+        "The warm ring: a running engine keeps thawed ground and dry grass around it. If it stalls, frost creeps in within a minute. At night frost pushes in; at dawn it pulls back. Each side you open grows the ring.",
+        "The ending pays it off: at the Awakening the world thaws. Lakes melt, green rivers run, grass comes back.",
+        "Home: tan-grey dust, old paving, still air, clear pale sky. Outskirts: cold steppe, dry canals, dead orchards in rows. Wilds: iron rock, red scree, salt pans, warm craters with steam. Deep: black rock like machined metal, frozen green lakes, rime on the temples. The edge: soot-snow, no sun, Siphon lanterns.",
+        "Real places to look at: the Gobi in winter, the Tibetan plateau, the Atacama highlands."
+      ],
+      "table": {
+        "columns": [
+          "",
+          "A. Cold desert",
+          "B. Snow tundra",
+          "C. Hot desert"
+        ],
+        "rows": [
+          [
+            "Fighting the cold",
+            "Yes: colder the further you go",
+            "Yes, but the same everywhere",
+            "No"
+          ],
+          [
+            "Readability",
+            "Good: enemies stand out on dust and grey snow",
+            "White ground tires the eye over 16-24 h",
+            "Red enemies hide on orange sand"
+          ],
+          [
+            "Story",
+            "The desert is the Fall's scar; it thaws at the end",
+            "Says cold, not dead engine",
+            "Contradicts the cooling god"
+          ]
+        ]
+      },
+      "recommended": "cold",
+      "options": [
+        {
+          "id": "cold",
+          "label": "A. Cold desert",
+          "detail": "Dust near Home, grey snow toward the edge, salt pans and frozen green lakes.",
+          "examples": [
+            "Home: +8 C by day, frost at night",
+            "Wilds: steam rising from a warm crater on grey snow"
+          ]
+        },
+        {
+          "id": "tundra",
+          "label": "B. Snow tundra",
+          "detail": "Snow everywhere from the start.",
+          "examples": [
+            "White ground at Home and at the edge alike"
+          ]
+        },
+        {
+          "id": "hot",
+          "label": "C. Hot desert",
+          "detail": "Sand and heat.",
+          "examples": [
+            "Dunes round the Waking Engine"
+          ]
+        }
+      ],
+      "report": "reports/Mechanist - World environment v0.md"
     }
   ],
   "needs": "a) Decision kinds: mostly pick one (styles, names); pick several (which renames to apply); yes/no (is this part real or a deliberate fantasy); later, approve a batch of names (e.g. the 67 techs as one list with a per-row keep/change). b) To judge: side-by-side tables of the same slots in each option; sample lines as they'd appear on screen (banners, item names); for engine-truth cards, a picture of the part in question (e.g. a screenshot of the stacks); a link to the report section. c) Back besides the choice: a free note (best part: the director's own name ideas); a 'talk to me first' flag for lore questions, which work better as a chat than a click; and per-row edits for name lists (type a better name in place). d) Board help: a 'decided' log so every team chat can check what's locked (names especially, since everyone uses them); my status and what I'm blocked on; and a lexicon view later, i.e. a searchable list of every approved name."

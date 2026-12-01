@@ -1,6 +1,6 @@
 # Mechanist: Loop names v0 (task #7)
 
-Grand Mechanist, 2026-12-01. Status: **draft**. Locks after the director answers the god name.
+Grand Mechanist, 2026-12-01. Status: **draft, on the board as card gm-loop-names**. The god name is locked (gm-lore, 2026-12-01).
 Covers only the words the Milestone 1 loop shows on screen: build → feed and burn the engine → raid → defend → reward.
 Rules used: the locked naming style (plain engine words for the player, mythic words for the Ancients only), no casino words, **clarity beats flavour**.
 Source: a sweep of every on-screen string in `GrandEngine/Assets/_Game/Scripts/` (file:line refs below).
@@ -22,7 +22,7 @@ Source: a sweep of every on-screen string in `GrandEngine/Assets/_Game/Scripts/`
 ## 1. The engine (depends on the god name)
 | Now on screen | Proposed | Verdict | Note |
 |---|---|---|---|
-| THE GRAND ENGINE / ENGINE / the relic / the chamber | **THE WAKING ENGINE**; "the engine" for short | Propose (after the god name) | If the god is the Grand Engine, the base machine must never carry the god's name. Use one name everywhere. |
+| THE GRAND ENGINE / ENGINE / the relic / the chamber | **THE WAKING ENGINE**; "the engine" for short | Locked (gm-lore) | If the god is the Grand Engine, the base machine must never carry the god's name. Use one name everywhere. |
 | THE ENGINE GOES DARK | **THE ENGINE STALLS** | Propose | A stall echoes the Fall, and "dark" belonged to the old edge name. |
 | Wake it again (ENTER) | Keep | Keep | Fits the Waking Engine. |
 | THE ENGINE WAKES - STAGE n | Keep | Keep | |
@@ -118,6 +118,21 @@ Systems doc words to update: Quickgold → **Crude** (locked), "Dark Tide" → *
 Each picture shows the real build screen on top and the same screen with the new words painted in below. The screenshots are from v7.3, so the top raid shot still says "Jackpot... POT"; the current build already shows Surge and Swell there.
 - `reports/board/img/Mechanist - loop words raid.png`: Siphons, the Last Exhaust, Noise, pry bar, Power Strokes, Surge and Swell.
 - `reports/board/img/Mechanist - loop words burn.png`: ratio, rhythm, stokes.
+
+## 6b. Edge zone name options (director: "Exhaust" is too common in engine talk)
+The clash is real: the Waking Engine has its own exhaust towers, and Systems uses "the exhaust stroke". So "the Exhaust" alone can't mean a place.
+| Option | Lore fit | On screen | Short form | Risk |
+|---|---|---|---|---|
+| **The Last Exhaust** (locked now) | The god's last breath out, which never cleared | "6 Siphons out of the Last Exhaust" | the Last | Still says "exhaust" next to the engine's own exhausts |
+| **The Ancient Exhaust** (director's idea) | The Ancients' smoke, older than memory | "Siphons out of the Ancient Exhaust" | the Ancient | "Ancient" is also the people's name, so it reads as "their exhaust", not the god's |
+| **The Choke** (recommended) | A **choke** is how you start a cold engine. The god's smoke chokes the world, and the edge is where the cold is deepest: the place you must clear to start the god. | "6 Siphons out of the Choke" | the Choke | Plain and short; nothing else in the game uses it |
+| **The Blow-by** | Blow-by is gas that leaks past worn piston rings. The god's burst cylinders still leak smoke at the edge. | "Siphons out of the Blow-by" | the Blow-by | Engine-true but obscure; players won't know the word |
+| **The Soot Wall** | Plain: a wall of the god's soot | "Siphons out of the Soot Wall" | the Soot | Clear, but flat; no story in it |
+Pick: **The Choke**. It is a real engine word, it says "smoke you can't breathe", and it ties the edge to the cold: a cold engine is started on the choke. If the director wants to keep "Exhaust", **The Last Exhaust** stays (already locked; nothing to change).
+Knock-on: the final rush stays **the Backdraught** with any pick.
+
+## 6c. Raid pressure words (from Systems' locked "surges and rests")
+If the raid pressure shape ever shows on screen, don't call it a "surge": **Surge** is the locked reward word. On screen use **wave** for the push and **lull** for the rest. Inside design docs, "surge" is fine.
 
 ## 7. What the director decides (one card, after the god name)
 1. The three clash fixes: Power Stroke, Pry bar, Old Parts.

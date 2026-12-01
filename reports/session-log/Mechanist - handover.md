@@ -42,3 +42,13 @@ GM, the team role that owns engine truth, lore and names (the Lexicon). Rules: `
 ## Waiting on the director
 - The god's name and the edge-zone name (board cards).
 - After that, rename the 67/71 techs in Style A. That is my next big job.
+
+## Update (2026-12-01, after the second compaction)
+- God name LOCKED (gm-lore): world = Grand Engine (god), player = Grand Engine Master, base machine = Waking Engine.
+- board/mechanist.json now holds 3 cards (old hm-* cards are archived):
+  - gm-loop-names (#7): yes / change some. Pictures: the loop-words raid and burn mocks.
+  - gm-edge-name (#7): The Choke (rec), Last Exhaust (keep), Ancient Exhaust, Blow-by, Soot Wall. Picture: edge name options.png.
+  - gm-environment (#22): A cold desert (rec), B snow tundra, C hot desert. Picture: world cross-section.png. Waiting on Art's v02 paintings before the Lead posts it.
+- New file: reports/Mechanist - World environment v0.md. Loop names v0 gained sections 6b (edge options) and 6c (on screen, use wave/lull, never "surge").
+- Scripts are in the scratchpad: env.ps1 (diagrams), cards.py (card JSON). They may be lost on reboot.
+- Next: add Art's paintings to gm-environment; after the director answers, update the Lexicon and Lore Bible; then rename the 67/71 techs.
