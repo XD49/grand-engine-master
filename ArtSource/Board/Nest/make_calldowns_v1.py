@@ -33,11 +33,11 @@ for v in (0, 2, 4, 6, 8):
 A(f'<text x="{X(0.9):.0f}" y="{Y(0)-60:.0f}" class="k" style="fill:#f0c24a">first nest: the first strike</text>')
 A(f'<circle cx="{X(0.85):.0f}" cy="{Y(0.4):.0f}" r="9" fill="#f0c24a"/>')
 A(f'<text x="{X(2.6):.0f}" y="{Y(0.6)-90:.0f}" class="s">precious: save it for the nest</text>')
-A(f'<text x="{X(15.3):.0f}" y="{Y(7.2):.0f}" class="s" text-anchor="end">constant: the Tide, strikes all the time</text>')
+A(f'<text x="{X(15.3):.0f}" y="{Y(7.2):.0f}" class="s" text-anchor="end">constant: the Backdraught, strikes all the time</text>')
 # roster icons row
 RY = 200
-A(f'<text x="40" y="{RY-52}" class="h">Call-downs (working names)</text>')
-roster = [(0.85, 'Power Stroke', '#f0c24a'), (2.5, 'Supply', '#4f9fe0'), (3.5, 'Turret', '#4f9fe0'), (5.5, 'Wall', '#4f9fe0'), (9, 'Barrage', '#4f9fe0'), (12, 'Stack breaker', '#4f9fe0'), (16, 'Waking Stroke', '#e07f4f')]
+A(f'<text x="40" y="{RY-52}" class="h">Call-downs (GM draft names)</text>')
+roster = [(0.85, 'Power Stroke', '#f0c24a'), (2.5, 'Service Crate', '#4f9fe0'), (3.5, 'Magneto', '#4f9fe0'), (5.5, 'Gasket Ring', '#4f9fe0'), (9, 'Firing Order', '#4f9fe0'), (12, 'Long Stroke', '#4f9fe0'), (16, 'Waking Stroke', '#e07f4f')]
 for i, (h, name, c) in enumerate(roster):
     x = X(h); y = RY + (0 if i % 2 == 0 else 46)
     A(f'<line x1="{x:.0f}" y1="{y+12}" x2="{x:.0f}" y2="{GY0}" stroke="{c}" stroke-width="2" opacity="0.6"/>')

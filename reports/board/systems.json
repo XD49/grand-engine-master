@@ -78,7 +78,7 @@
       "id": "sys-calldowns",
       "title": "Crater fuel and the strike",
       "question": "When should crater fuel unlock, so you go back to your first nest?",
-      "summary": "From your Warm Crater pick. The airstrike is the Power Stroke: you first get it at the first nest (about 0:50), where the first Knocker now guards the nest. Strikes start precious (one every ~7 min, hold 2) and grow with research until, against the Tide, you call them all the time. More call-downs (supply, turret, wall, barrage...) are made in the factory from tier 2. The nest you kill leaves a warm crater you can't use yet; a heat tap later turns it into a fuel that outclasses coal. The one choice for you: when that tap unlocks.",
+      "summary": "From your Warm Crater pick. The airstrike is the Power Stroke: you first get it at the first nest (about 0:50), where the first Knocker now guards the nest. Strikes start precious (one every ~7 min, hold 2) and grow with research until, against the Backdraught, you call them all the time. More call-downs (Service Crate, Magneto, Gasket Ring, Firing Order..., GM draft names) are made in the factory from tier 2. The nest you kill leaves a warm crater you can't use yet; a Crater Bore later turns it into a fuel that outclasses coal. The one choice for you: when that Crater Bore unlocks.",
       "images": [
         {
           "file": "ArtSource/Board/Nest/calldowns_v1.png",
@@ -89,8 +89,8 @@
         "The nest: very high health against guns (they do a fifth of their damage to scrap), and it spawns Siphons while hit. Two good strikes plus the gun break it. Gun only is possible but slow and costly.",
         "Every call-down is revved, as you decided: pick it, aim, rev and shift.",
         "Only the Power Stroke charges from your ships. The others are made in the factory as shells, so late in the game you mass-produce them.",
-        "Crater fuel: burns 4x as long as coal and makes each ship 25% bigger. One tap per crater, so more fuel means clearing more nests.",
-        "Raids still come from shipping: bigger ships make bigger raids, the first fuelled ships spike Noise ('they smelled the god's heat'), and each working tap adds a little Noise per minute.",
+        "Crater fuel: burns 4x as long as coal and makes each ship 25% bigger. One Crater Bore per crater, so more fuel means clearing more nests.",
+        "Raids still come from shipping: bigger ships make bigger raids, the first fuelled ships spike Noise ('they smelled the god's heat'), and each working Crater Bore adds a little Noise per minute.",
         "The trip back: a small cold nest has squatted on your first crater. One strike breaks it. What took two precious strikes at 0:50 now takes one.",
         "Changes Loop v3 a little: the first Knocker moves from the 0:27 raid to guarding the first nest, so peak 1 is 'first nest, first Knocker, first strike' at about 0:50.",
         "Full write-up: reports/Systems - Call-downs and crater fuel.md"
@@ -118,7 +118,7 @@
           [
             "Shares its tier with",
             "engine plate (light)",
-            "Quickgold, the other new resource",
+            "Crude, the other new resource",
             "trains, drones"
           ],
           [
@@ -139,7 +139,7 @@
         {
           "id": "tier3",
           "label": "B. Tier 3",
-          "detail": "With Quickgold: tier 3 becomes 'the fuel and fluid tier'. Crowded."
+          "detail": "With Crude: tier 3 becomes 'the fuel and fluid tier'. Crowded."
         },
         {
           "id": "tier4",

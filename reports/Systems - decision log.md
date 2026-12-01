@@ -195,7 +195,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 ### SD-017 Every call-down is revved
 - Status: Approved (2026-12-01, director on the Approval Board, card sys-revshift: "every call-down is revved"; the director added "might need to play test to confirm")
 - Area: fight, engine
-- Decision: Every call-down (the engine strike now; supply drops and turret pods later) is called with rev and shift, and the shift grade sets how well it lands (short, clean, perfect, over-rev).
+- Decision: Every call-down (the engine strike now; Service Crates and turret pods later) is called with rev and shift, and the shift grade sets how well it lands (short, clean, perfect, over-rev).
 - Why: Rev and shift is the game's spine; using it for every call makes it the one fight skill, like Helldivers' stratagem codes.
 - Reference: H1, change.
 - Turned down: engine strike only, with number keys for the other call-downs (Systems had recommended this, to keep quick calls in a crisis).
@@ -225,7 +225,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 ### SD-020 The nest's twist: the Warm Crater; crater fuel later
 - Status: Twist approved (2026-12-01, director, card sys-nest: "the Warm Crater"). Unlock timing is Draft (card sys-calldowns).
 - Area: fight, factory, resources
-- Decision: A killed nest leaves a warm crater (the god's burst cylinder). Later, a heat tap there makes a fuel that outclasses coal (4× burn time, +25% ship power). One tap per crater. Proposed unlock: late tier 2. Ties to Noise: bigger ships grow Haul, the switch spikes Noise, and each tap adds +1 Noise/min to the floor.
+- Decision: A killed nest leaves a warm crater (the god's burst cylinder). Later, a Crater Bore there makes a fuel that outclasses coal (4× burn time, +25% ship power). One Crater Bore per crater. Proposed unlock: late tier 2. Ties to Noise: bigger ships grow Haul, the switch spikes Noise, and each tap adds +1 Noise/min to the floor.
 - Why: The director: "the [nest] become our new resource as well, and maybe that is like a new fuel for us instead of coal ... we can go back to our old nest that we killed."
 - Reference: `Systems - Call-downs and crater fuel.md`; Factorio's push to expand for resources (F19).
 - Turned down: the Hoard, the Mock Engine, Feeds on Noise, the Alarm (card options).
@@ -235,7 +235,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 ### SD-021 The strike arc: the Power Stroke unlocks at the first nest, precious to constant
 - Status: Draft (2026-12-01, from the director's notes on sys-nest). Amends SD-016's numbers; SD-017 (every call-down is revved) holds.
 - Area: fight
-- Decision: The airstrike is the Power Stroke. It unlocks when the first nest is spotted (about 0:50), not at minute 1. Ships fill a stroke charge: 1 per 10 ships and 2 held in tier 1, rising to 1 per ship and 8 held in tier 6. The herald Knocker moves from the 0:27 raid to guarding the first nest. Other call-downs (supply, turret, wall, barrage, stack breaker, the Waking Stroke) are factory-made shells from tier 2.
+- Decision: The airstrike is the Power Stroke. It unlocks when the first nest is spotted (about 0:50), not at minute 1. Ships fill a stroke charge: 1 per 10 ships and 2 held in tier 1, rising to 1 per ship and 8 held in tier 6. The herald Knocker moves from the 0:27 raid to guarding the first nest. Other call-downs (supply, turret, wall, Firing Order, Long Stroke, the Waking Stroke) are factory-made shells from tier 2.
 - Why: The director: the nest is "the first time we learn to use airstrikes ... a very rare, very ultimate weapon, and at the end you feel like you have to use it all the time."
 - Reference: Helldivers stratagems (H1, H2); `Systems - Call-downs and crater fuel.md`.
 - Turned down: a separate airstrike beside the Power Stroke (two near-identical strikes).

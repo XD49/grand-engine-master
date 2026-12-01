@@ -35,7 +35,7 @@ Each row: what Factorio does, what it is for, what it costs the player, why it w
 |---|---|---|---|---|---|
 | F1 | **Hand labour first, then build the machine that replaces it** (hand mine → burner drill; hand feed → inserter; hand build → blueprints + robots). | Each machine is a felt relief from a pain you carried yourself. kovarex keeps one human on the ground so later tools feel earned. | An early slog. Wube found the old opening looked like "a Minecraft clone" and took 30–45 min to reach automation (FFF-241). | The same beat repeats at every scale for 50 hours. | **Change.** Keep the beat, shorten the hand stage to minutes (SD-003). One exception on purpose: **the engine's rev and shift is never automated**. Automation removes chores, never the skill moment (SD-002). The hand crank → kick start → electric starter path is F1 applied to the engine itself. |
 | F2 | **Research is paid in manufactured science packs**, one new pack per tier, late techs needing several. | The pack is both the reward currency and an exam: you only advance by proving you automated the last tier. Research speed becomes a readout of your factory. | Each pack is a new production line; blue science (oil) is the famous wall. | Progress is a number the player makes themselves ("science per minute"). | **Copy** (it is already our **keys**). **Change** the cost: fewer steps per key (2–3 intermediates, not 4–5) and one key per tier, no optional colours. |
-| F3 | **One mid-game new mechanic** (oil: fluids, pipes, refineries) to break the routine. | Stops the mid-game becoming "more of the same". | The biggest wall for new players. | New rules, not just new ore. | **Copy** (Quickgold, decided). **Change:** teach it in one step. Pipes snap like belts, show flow on hover, and no fluid mixing puzzles. The point is a new shape of build, not a plumbing test. |
+| F3 | **One mid-game new mechanic** (oil: fluids, pipes, refineries) to break the routine. | Stops the mid-game becoming "more of the same". | The biggest wall for new players. | New rules, not just new ore. | **Copy** (Crude, decided). **Change:** teach it in one step. Pipes snap like belts, show flow on hover, and no fluid mixing puzzles. The point is a new shape of build, not a plumbing test. |
 | F4 | **Logistics leaps:** belts → trains → robots, each making the old base feel slow. | Rebuilding becomes a choice the player wants. | Rebuilds take hours. | Each leap is a power fantasy. | **Copy** the leaps (rails at tier 2, logistic drones at tier 4). **Change:** a leap must save time on its first use, and the old build must keep working while you replace it. |
 | F5 | **Logistic robots arrive late.** In FFF-225 Wube measured robots at 2x or more the throughput of the best belt and worried that bot-only factories are dull. | The player has felt every chore the bots remove. | Late bots can make belts and layout puzzles pointless. | Twinsen's rule: the best way to play should also be the most fun way. | **Change.** Build drones (they place ghosts) come early at tier 2, because building is a chore we want gone fast. Logistic drones (they move items) come at tier 4 and carry less than a top belt, so belts stay the backbone of the puzzle (SD-004). |
 | F6 | **Infinite research** after the rocket. | An endless sink and free-play goal. | none | "Number goes up" never ends. | **Copy** for free play after the Awakening (already planned). |
@@ -132,7 +132,7 @@ A **chore** is a task the player must repeat that has no decision in it. Factori
 | Pollution management | Pressure system | No pollution. Attention, which you control by how hard you push (SD-005). | in |
 | Power ratio builds | Second puzzle | The engine is the power plant. | in |
 | Train signals and deadlocks | Skill ceiling | No signals at first; point-to-point lines. | proposal |
-| Fluid plumbing puzzles | Oil wall | Quickgold pipes snap like belts, no mixing (F3). | proposal |
+| Fluid plumbing puzzles | Oil wall | Crude pipes snap like belts, no mixing (F3). | proposal |
 | Spoilage | Gleba theme | None. | dropped |
 
 **What we keep on purpose, because it is the fun:**
@@ -157,7 +157,7 @@ A **chore** is a task the player must repeat that has no decision in it. Factori
 
 **Factory → Fight: the factory is your armoury.**
 1. **Engine strikes** are stored by ships (up to 3). A better ship stores a stronger strike. *(in)*
-2. **Call-downs** (supply drop, turret pod, later more) are built by the factory and called in the fight (H2, H3).
+2. **Call-downs** (Service Crate, turret pod, later more) are built by the factory and called in the fight (H2, H3).
 3. **Piercing rounds** and other special ammo are factory products; plated and heavy Gleaners need them (H4).
 4. **Turrets and walls** hold a front while you are elsewhere.
 5. **Gear and vehicles** come from roll-crafting (EQ, VEH, designed by the director later).
@@ -180,7 +180,7 @@ The director's target is half and half. Factorio's attacks are short interruptio
 |---|---|---|
 | Tier 0 (first 30 min) | about 75 / 25 | Learn the factory first. Raids are small and teach the strike. |
 | Tiers 1–3 | about 55 / 45 | Breaches and the first nests. |
-| Tiers 4–6 | about 45 / 55 | Missions and nests in the Deep, then the Dark Tide. |
+| Tiers 4–6 | about 45 / 55 | Missions and nests in the Deep, then the Backdraught. |
 | **Whole world** | **about 50 / 50** | the director's frame |
 
 **How to measure it:** the bot pace line logs the share of time in Fight mode per tier (SD-010). Raid gaps and nest rewards are the knobs.

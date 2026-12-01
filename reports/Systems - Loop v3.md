@@ -95,7 +95,7 @@ Q gas + E shift, like the burn. Damage 4 / 8 / 14 / 8 by grade, × ship power 1.
 4. The Power Stroke on Q/E, with the 15 s floor, **unlocked when the first nest is spotted; a stroke charge filled by ships (1 per 10, hold 2)**.
 5. **Tier gates by research, not by stages:** a stage clear gives a gift pick only. **The first pry bar comes when the tier-1 research set is done** (see "Bot check" below), and a breach cannot start before that, even with a pry bar left over (`Fight.OnStage`, `Fight.CanBreach`).
 6. The bot fights in Fight mode (for #10).
-7. **The nest (approved):** reuses the breach waves and bounty; clearing it drops Noise. **Nest health 45, guns do ×0.2, spawns 3 Siphons per 10 s while hit, regen 2/s after 8 s; the herald Knocker guards the first. Killing it leaves a warm crater marker (no tap in M1).**
+7. **The nest (approved):** reuses the breach waves and bounty; clearing it drops Noise. **Nest health 45, guns do ×0.2, spawns 3 Siphons per 10 s while hit, regen 2/s after 8 s; the herald Knocker guards the first. Killing it leaves a warm crater marker (no Crater Bore in M1).**
 8. **Raid pressure that bites** (see "Bot check" below): Siphon biters, Knocker charges, slower regen, a bigger carry. Numbers in the table there.
 
 **Not in Milestone 1:** the second side and beyond, Blowlamps, armour levels, turrets (tier 2), copy-paste. **[EQ-1]**, the tier-1 equipment roll in the progression plan, stays a placeholder until the director designs it.

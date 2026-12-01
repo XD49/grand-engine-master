@@ -2,13 +2,13 @@
 
 Systems Designer, 2026-12-01. This page follows the director's pick on `sys-nest`: **The Warm Crater**. **Draft.** Board card `sys-calldowns` asks for the one real choice: when crater fuel unlocks.
 Picture: `ArtSource/Board/Nest/calldowns_v1.png` (source `make_calldowns_v1.py`).
-Names are working labels. The GM names them with engine words; casino words are out.
+Names are GM drafts (Loop names v0, section 5b); they go to the director with the loop-names card.
 
 **The director's ask, in short:**
 - The cleared nest's crater becomes a new fuel, "instead of coal". It is unlocked later ("second or third phase"), so you go back to the old nest you killed.
 - The nest has very high health. Guns can chip it, but it is where you **first learn the airstrike**: rare, precious, saved for the nest.
 - Late in the game, enemies are "so large and so often" that you call strikes all the time.
-- There should be many call-downs: airstrike, turret drop, supply drop and more.
+- There should be many call-downs: airstrike, Magneto, Service Crate and more.
 
 ## 1. The airstrike is the Power Stroke
 - **One system, not two.** The Power Stroke is already the revved call-down from the engine (SD-016, SD-017). It becomes the airstrike: the engine throws a stroke from the sky where you aim.
@@ -28,7 +28,7 @@ Names are working labels. The GM names them with engine words; casino words are 
 | guard | the herald Knocker at the first nest; later nests get 1–2 Knockers | |
 
 ## 2. The strike arc: from precious to constant
-Rarity comes from **how fast ships fill the stroke charge** and **how many strokes you can hold**. Both grow with tiers through research ("Strike charge I–V", working names). Enemies grow faster still: Knocker packs at tier 4, flyers at tier 5, the Dark Tide at tier 6.
+Rarity comes from **how fast ships fill the stroke charge** and **how many strokes you can hold**. Both grow with tiers through research ("Stroke charge I–V", GM draft). Enemies grow faster still: Knocker packs at tier 4, flyers at tier 5, the Backdraught at tier 6.
 
 | Tier (play time, rough) | Ships per stroke | Stored (max) | Floor between strikes | Strokes per raid, typical | Feel |
 |---|---|---|---|---|---|
@@ -37,7 +37,7 @@ Rarity comes from **how fast ships fill the stroke charge** and **how many strok
 | 3 (4:45–8:00) | 4 | 4 | 12 s | 1–2 | |
 | 4 (8:00–11:30) | 2 | 5 | 10 s | 2–4 | part of every raid |
 | 5 (11:30–15:30) | 1 | 6 | 8 s | 4–6 | |
-| 6 (15:30–20:00) | 1 | 8 | 5 s | as many as you have | **Constant:** you are calling strikes non-stop against the Tide |
+| 6 (15:30–20:00) | 1 | 8 | 5 s | as many as you have | **Constant:** you are calling strikes non-stop against the Backdraught |
 
 - A ship about every 40 s in tier 1 gives a stroke about every 7 minutes. That is about 1 per raid at most, and saving 2 for the nest takes about 15 minutes.
 - It is all tied to shipping, so the factory arms the fight. A greedy ship can also add charge (the charge per ship follows the same "this ship vs your average" rule as Noise, capped at ×2).
@@ -46,46 +46,46 @@ Rarity comes from **how fast ships fill the stroke charge** and **how many strok
 - **Every call-down is revved** (SD-017): pick it (number keys or a wheel), aim, rev and shift.
 - **Only the Power Stroke charges from ships.** All the others are **made in the factory** as shells (assembler items) and loaded at the engine, as SD-016 already says ("factory-made call-downs are stored as items"). This is how the late game gets "use it all the time": you mass-produce them.
 
-| # | Call-down (working name) | What it does | Unlocks (tier, play time) | How you get it | In M1 |
+| # | Call-down (GM draft name) | What it does | Unlocks (tier, play time) | How you get it | In M1 |
 |---|---|---|---|---|---|
 | 1 | **Power Stroke** (the airstrike) | a heavy blow where you aim; kills a Knocker, cracks nests | first nest, tier 1, ~0:50 | stroke charge from ships | **yes** |
-| 2 | **Supply drop** | a crate: Driver health, a fast-mend kit, 1 stroke charge | tier 2 start, ~2:30 | shell, assembler | no |
-| 3 | **Turret drop** | a sentry that fires for 45 s, then runs dry | tier 2 mid, ~3:30 (the plan's "first turret") | shell | no |
-| 4 | **Wall drop** | a ring of scrap walls lands around a spot | tier 3, ~5:30 | shell | no |
-| 5 | **Barrage** | a walking line of 5 strokes | tier 4, ~9:00 | shell | no |
-| 6 | **Stack breaker** | a deep strike for tall stack nests and armoured enemies | tier 5, ~12:00 | shell | no |
+| 2 | **Service Crate** | a crate: Driver health, a fast-mend kit, 1 stroke charge | tier 2 start, ~2:30 | shell, assembler | no |
+| 3 | **Magneto** | a sentry that fires for 45 s, then runs dry | tier 2 mid, ~3:30 (the plan's "first turret") | shell | no |
+| 4 | **Gasket Ring** | a ring of scrap walls lands around a spot | tier 3, ~5:30 | shell | no |
+| 5 | **Firing Order** | 4 strokes land along a line in the order 1-3-4-2, like an engine's firing order | tier 4, ~9:00 | shell | no |
+| 6 | **Long Stroke** | a deep strike for tall stack nests and armoured enemies | tier 5, ~12:00 | shell | no |
 | 7 | **The Waking Stroke** | the engine's full blow across a whole front; one per Awakening burn | tier 6, ~16:00 | from the Awakening burn | no |
 
 - The **Relief Driver** (respawn) is not on this list. It is automatic, not called.
-- **Turrets check:** SD-015 turned down permanent "turrets anywhere". A timed turret drop that runs dry is a call-down, not a building, so it keeps that rule.
-- **The supply drop's stroke charge** is a deliberate link: in the mid game, factory shells can top up the precious strike.
+- **Turrets check:** SD-015 turned down permanent "turrets anywhere". A timed Magneto that runs dry is a call-down, not a building, so it keeps that rule.
+- **The Service Crate's stroke charge** is a deliberate link: in the mid game, factory shells can top up the precious strike.
 
 ## 4. Crater fuel (from the director's Warm Crater pick)
 **In Milestone 1:**
 - A destroyed nest leaves a **warm crater**. It has a map marker, steam, and a glow at night (GM lore: the god's burst cylinder still leaks heat).
-- Walking up to it shows one line: "The heat runs deep. You need a way to tap it." There is no tap yet. It is a promise.
+- Walking up to it shows one line: "The heat runs deep. You need a way to tap it." There is no Crater Bore yet. It is a promise.
 
 **When it unlocks:** this is the card's choice.
-- **Recommended: late tier 2, about 4:00–4:45 of play.** The research "Heat tap" needs engine plate (tier 2's new material), so it comes "after many upgrades", as the director said. It lands just before tier 3 brings Quickgold, so the two new resources don't crowd one tier.
-- Other options: tier 3, alongside Quickgold (two new resources at once); or tier 4 (a long wait, about 8 h).
+- **Recommended: late tier 2, about 4:00–4:45 of play.** The research "Crater Bore" needs engine plate (tier 2's new material), so it comes "after many upgrades", as the director said. It lands just before tier 3 brings Crude, so the two new resources don't crowd one tier.
+- Other options: tier 3, alongside Crude (two new resources at once); or tier 4 (a long wait, about 8 h).
 
 **The return beat ("back to our old nest"):**
-1. Research Heat tap. The south crater's marker pings: the first nest you killed, about 3 h ago.
+1. Research Crater Bore. The south crater's marker pings: the first nest you killed, about 3 h ago.
 2. Walk back. A small **cold nest** has squatted on it (a few Siphons).
 3. **One stroke breaks it.** What took 2 precious strokes and a minute of gunfire at 0:50 now takes one. The strike arc, shown in one moment.
-4. Build the **heat tap** on the crater.
+4. Build the **Crater Bore** on the crater.
 5. The first crater-fuelled ship is big, and a raid follows soon (below).
 
 **How crater fuel works:**
-- The heat tap makes **heat cells** (working name) slowly: about 1 every 8 s per crater.
-- In the engine, a heat cell **replaces coal**. It burns 4× as long and gives **+25% ship power** (more bars per ship).
+- The Crater Bore makes **Hot Bulbs** slowly: about 1 every 8 s per crater.
+- In the engine, a Hot Bulb **replaces coal**. It burns 4× as long and gives **+25% ship power** (more bars per ship).
 - Coal stays useful (the forge, engine plate, early game). Crater fuel outclasses it in the engine.
-- **One tap per crater.** More fuel means more craters, which means clearing nests on the other sides. Crater fuel pulls the player out to fight.
+- **One Crater Bore per crater.** More fuel means more craters, which means clearing nests on the other sides. Crater fuel pulls the player out to fight.
 
 **How it ties to Noise (the raid rule stays "from engine shipping"):**
 - **Bigger ships, more Haul:** raid size grows with Haul, so raids grow faster once you burn crater fuel.
 - **The switch spike:** Noise per ship compares each ship with your last 5. The first crater-fuelled ships are much bigger than your average, so Noise jumps and a raid comes soon after the switch. "They smelled the god's heat."
-- **The glow:** each working heat tap adds **+1 Noise per minute** to the floor. Tapping more craters means a faster raid clock. It is the player's own power-for-pressure choice.
+- **The glow:** each working Crater Bore adds **+1 Noise per minute** to the floor. Tapping more craters means a faster raid clock. It is the player's own power-for-pressure choice.
 
 ## 5. Bot checks (added to the #10 plan)
 | Run | Setup | Pass band |
@@ -95,4 +95,4 @@ Rarity comes from **how fast ships fill the stroke charge** and **how many strok
 | **R16 Crater switch** | late tier 2, switch from coal to crater fuel | a raid within 3 min of the first crater-fuelled ship; Strain stays in the band after the first raid |
 
 ## Not in Milestone 1
-Call-downs 2–7, heat taps and heat cells, the cold-nest return. Milestone 1 has the Power Stroke from the first nest, and the warm crater marker.
+Call-downs 2–7, Crater Bores and Hot Bulbs, the cold-nest return. Milestone 1 has the Power Stroke from the first nest, and the warm crater marker.
