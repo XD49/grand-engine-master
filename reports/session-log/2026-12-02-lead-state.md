@@ -60,3 +60,5 @@ No answer-first cards open right now. Next: Art's frost and ore patch card.
 - Coder: P2/stairs/deck on outline v11 -> radial heat (Systems hand-off sent) -> lever box wiring (root a0 o-1.45 z3.9, 180 deg).
 - PC1: 33c3783 checks, then R3 six-pass rerun on 537301d (front_holes_max 3).
 - Morning report to the director: grey box v07 card, what got built + tested overnight, PC1 numbers.
+- **45e1172 radial heat in** (Coder): R 50/65/80/95, ring 0 8/8 warm at stage 0 (meets the director's "reach some ore at the start" note), frost edge = field arc, FrostPreview.cs gone. Bot 20 seed 2: 0 too-cold, 0 place fails, 15 burns, raid held. Nothing buildable before the first ignite (Systems asked to OK). Bot plan stalls at "two labs" (never reaches ring 1) -> Coder fixes after lever box wiring. Blackout frost creep not done.
+- PC1 asked to run the checks on 45e1172 instead of a03e855. Art asked to judge the frost colour from a Coder capture.
