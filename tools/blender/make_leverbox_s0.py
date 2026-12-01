@@ -37,7 +37,10 @@ NAMES = dict(body="M_LB_Body", body_lo="M_LB_BodyDark", panel="M_LB_Panel", haze
              red="M_LB_DialRed", tick="M_LB_Ticks", brass="M_LB_Brass", lamp_g="M_LB_LampGreen", lamp_a="M_LB_LampAmber", lamp_r="M_LB_LampRed",
              lamp_off="M_LB_LampOff", glass="M_LB_Glass", fuel="M_LB_FuelFill", drum="M_LB_DrumDigits", plate="M_LB_Plate",
              driver="M_Driver", floor="M_Floor", glyph="M_LB_Glyphs")
-TEXMAP = dict(glyph="T_LB_Glyphs_v02.png", drum="T_LB_Digits_v02.png")      # v02: image nodes (the FBX carries the names; renders use them)
+GLY = arg("--glyphs", "v02")                        # which glyph atlas the renders (and the blend) use; the FBX only names the material
+RONLY = "--renders-only" in argv                      # re-render an existing version with new textures: no export, no blend save
+TAG = VER + ("" if GLY == "v02" else "_g" + GLY[1:])  # render suffix, e.g. v02_g04
+TEXMAP = dict(glyph="T_LB_Glyphs_%s.png" % GLY, drum="T_LB_Digits_v02.png")      # v02: image nodes (the FBX carries the names; renders use them)
 def srgb2lin(h):
     c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
@@ -260,21 +263,23 @@ def tree(o):
 if __name__ == "__main__":
     root = build()
     path = os.path.join(OUTDIR, "PH_LeverBox_s0_%s.fbx" % VER)
-    if os.path.exists(path): print("EXISTS, not overwriting:", path); sys.exit(0)
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in tree(root): o.select_set(True)
-    bpy.ops.export_scene.fbx(filepath=path, use_selection=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
-                             bake_space_transform=False, object_types={"EMPTY", "MESH"}, use_mesh_modifiers=True,
-                             add_leaf_bones=False, bake_anim=False, mesh_smooth_type="FACE")
-    print("EXPORTED", path)
-    ms = [o for o in tree(root) if o.type == "MESH"]
-    print("STATS verts %d tris %d nodes %d" % (sum(len(o.data.vertices) for o in ms),
-          sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in ms), len(list(tree(root)))))
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SRC, "PH_LeverBox_s0_%s.blend" % VER))
+    if os.path.exists(path) and not RONLY: print("EXISTS, not overwriting:", path); sys.exit(0)
+    if not RONLY:
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in tree(root): o.select_set(True)
+        bpy.ops.export_scene.fbx(filepath=path, use_selection=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
+                                 bake_space_transform=False, object_types={"EMPTY", "MESH"}, use_mesh_modifiers=True,
+                                 add_leaf_bones=False, bake_anim=False, mesh_smooth_type="FACE")
+        print("EXPORTED", path)
+        ms = [o for o in tree(root) if o.type == "MESH"]
+        print("STATS verts %d tris %d nodes %d" % (sum(len(o.data.vertices) for o in ms),
+              sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in ms), len(list(tree(root)))))
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SRC, "PH_LeverBox_s0_%s.blend" % VER))
     # renders: the face straight on (to compare with the UI picture), the player's view, and the box beside a 1.8 m Driver
     P.workbench(bg=(0.30, 0.31, 0.34)); sc = bpy.context.scene; sc.display.shading.show_cavity = True
     obj("Floor", [box((-4, -4, -0.05), (4, 4, 0))], "floor")
     drv = P.driver(-1.15, 0.0); drv.data.materials.clear(); drv.data.materials.append(mat("driver"))
+    bpy.context.view_layer.update()                            # world matrices are stale when the export step was skipped
     face = bpy.data.objects["Face"]; c = face.matrix_world.translation; nrm = face.matrix_world.to_3x3() @ Vector((0, -1, 0))
     shots = [("face", R.cam("C_face", tuple(c + nrm * 3), look=tuple(c), ortho=1.25), 1600, 1000),
              ("player", R.cam("C_pl", tuple(c + Vector((-0.5, -1.2, 0.9))), look=tuple(c), lens=35), 1600, 900),
@@ -288,4 +293,4 @@ if __name__ == "__main__":
                   ("lever", R.cam("C_lp", (0.15, -1.6, 1.35), look=(BW, -0.1, 0.65), lens=35), 1200, 1000)]
     for nm, cam, w, h in shots:
         sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = w, h
-        sc.render.filepath = os.path.join(RD, "LB_%s_%s.png" % (nm, VER)); bpy.ops.render.render(write_still=True); print("WROTE", sc.render.filepath)
+        sc.render.filepath = os.path.join(RD, "LB_%s_%s.png" % (nm, TAG)); assert not os.path.exists(sc.render.filepath) or not RONLY, sc.render.filepath; bpy.ops.render.render(write_still=True); print("WROTE", sc.render.filepath)

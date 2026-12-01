@@ -62,3 +62,12 @@ Same box as v01: every node name and pivot is kept. v01 is kept as it was.
 - **Sheet:** `reports/board/img/Art - Lever box v02 glyphs and red zone.png`, for the director's card.
 - **Not checked in Unity:** the shader compile and the FBX import are the Coder's check (the Art no-editor rule).
 - **First try:** a first v02 try, with the lever plate hidden behind the quadrant post, is kept in `ArtSource/Props/LeverBox/_superseded_tryouts/`. Don't use it.
+
+## Glyphs v04 (2026-12-02): the GM's Lexicon marks
+The UI style check passed, but three v02 glyphs were pictures. The Ancients write in timing marks (`reports/Mechanist - Lexicon v0.md`, rows 5–7), so those three are redrawn. v03 is a step in between and is superseded. **Use `tools/unity/LeverBox/T_LB_Glyphs_v04.png`** (made by `tools/comfy/make_leverbox_decals_v04.py`). The cells are the same as v02, so the v02 FBX UVs fit. Only the texture on M_LB_Glyphs changes.
+- **Fuel cell, the Thirst Glass:** the open-valve mark, a dot over an open notch.
+- **Bars cell, the Offering Tally:** the plus inside a ring.
+- **Lever cell, the Throw:** the four-stroke glyph with the power panel filled. It reads **clockwise**, like the crank (the GM): intake top left (down chevron), squeeze top right (two bars), **power bottom right (filled)**, breathe bottom left (up chevron). The same order is used everywhere: `make_board_visuals.sym_glyph` is fixed to match, and the Inspection Port grate should follow it too.
+- **Kept:** ratio, as two gears (the GM: that is the Reckoner's mark, a gear pair); revs, as the dial; the plus.
+- **Renders:** `renders/LB_*_v02_g04.png`. The script's new `--glyphs v04 --renders-only` mode renders without exporting.
+- **Sheet:** `reports/board/img/Art - Lever box glyphs v04 and red zone.png`. The v02 sheet is superseded.

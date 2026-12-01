@@ -377,7 +377,8 @@ def sym_ticks(R0=1.0, n=32, needle=True):
     return P
 
 def sym_glyph(s=1.0):
-    """four-stroke glyph: intake (down chevron), squeeze (two bars), fire (ember disc), breathe (up chevron)"""
+    """four-stroke glyph, read CLOCKWISE like the crank (GM 2026-12-02): intake top left (down chevron), squeeze top right (two bars),
+    fire/power bottom right (ember disc), breathe bottom left (up chevron)"""
     P = {"steel_lo": [], "ember": []}
     q = 0.5 * s
     for cx, cy in ((-q, q), (q, q), (-q, -q), (q, -q)):                  # panel frames
@@ -387,8 +388,8 @@ def sym_glyph(s=1.0):
     k = 0.16 * s
     P["steel_lo"] += [rbox(-q - k * .7, q + 0.05 * s, .38 * s, .08 * s, -40), rbox(-q + k * .7, q + 0.05 * s, .38 * s, .08 * s, 40)]
     P["steel_lo"] += [rbox(q, q + .12 * s, .5 * s, .08 * s), rbox(q, q - .12 * s, .5 * s, .08 * s)]
-    P["ember"].append(disc(-q, -q, .18 * s, 0, 0.06))
-    P["steel_lo"] += [rbox(q - k * .7, -q - 0.05 * s, .38 * s, .08 * s, 40), rbox(q + k * .7, -q - 0.05 * s, .38 * s, .08 * s, -40)]
+    P["ember"].append(disc(q, -q, .18 * s, 0, 0.06))
+    P["steel_lo"] += [rbox(-q - k * .7, -q - 0.05 * s, .38 * s, .08 * s, 40), rbox(-q + k * .7, -q - 0.05 * s, .38 * s, .08 * s, -40)]
     return P
 
 def sym_plus(s=1.0, key="steel_lo"):
