@@ -150,7 +150,7 @@ namespace GrandEngine
             RaidSide = fromNest ? nest.side : PickSide();
             RaidBrutes = knockers;
             RaidSize = Mathf.Max(1, points - knockers * Knobs.GetI("knocker_points", 6));
-            string what = $"{RaidSize} Gleaners" + (RaidBrutes > 0 ? $" + {RaidBrutes} Brute" + (RaidBrutes > 1 ? "s" : "") : "");
+            string what = $"{RaidSize} Siphons" + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "");
             // item 1: the tell. Lights and rumble for 5-8 s, then they come over the edge.
             tellHeavy = RaidBrutes > 0;
             float tell = tellHeavy ? TellHeavy : Random.Range(TellLo, TellHi);
@@ -204,7 +204,7 @@ namespace GrandEngine
         {
             int side = PickSide();
             for (int i = 0; i < n; i++) pending.Add(new Pending { at = T + i * 0.8f, side = side, stray = true });
-            Note($"STRAYS: {n} Gleaners sneak in at the {SideName(side)} (strain {Director.Strain:0})");
+            Note($"STRAYS: {n} Siphons sneak in at the {SideName(side)} (strain {Director.Strain:0})");
             Telemetry.Log("strays", "n", n, "side", SideName(side));
         }
 
@@ -219,7 +219,7 @@ namespace GrandEngine
             if (left > 0) return;
             TellUntil = -1f;
             if (sun) { sun.color = sunC; sun.intensity = sunI; }
-            string what = $"{RaidSize} Gleaners" + (RaidBrutes > 0 ? $" + {RaidBrutes} Brute" + (RaidBrutes > 1 ? "s" : "") : "");
+            string what = $"{RaidSize} Siphons" + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "");
             Flash($"RAID!   {what} at the {SideName(RaidSide)} side", Red);
             Sfx.Alarm(); IsoCamera.Kick(0.3f);
 #if UNITY_EDITOR
@@ -322,8 +322,8 @@ namespace GrandEngine
             if (Tier1Done || Tier1Left() > 0) return;
             Tier1Done = true;
             if (OpenCount + Charges < 4) Charges++;
-            Flash("TIER 1 COMPLETE   a breach charge: hold E at a sealed side of the engine", Gold);
-            Note($"TIER 1 COMPLETE at {T / 60f:0.0} min: breach charge earned ({Charges})");
+            Flash("TIER 1 COMPLETE   a pry bar: hold E at a sealed side of the engine", Gold);
+            Note($"TIER 1 COMPLETE at {T / 60f:0.0} min: pry bar earned ({Charges})");
             Telemetry.Log("tier1_complete", "charges", Charges, "researched", Tech.Done.Count);
         }
 
@@ -334,7 +334,7 @@ namespace GrandEngine
             BreachTotal = Mathf.Max(6, Mathf.RoundToInt(1.5f * RaidSizeNow));
             Flash($"BREACH in {BreachWarn:0}s: the {SideName(side)} side. Get in place!", Gold);
             Sfx.Alarm(); IsoCamera.Kick(0.2f);
-            Note($"BREACH started at the {SideName(side)} side ({BreachTotal} Gleaners in 3 waves)");
+            Note($"BREACH started at the {SideName(side)} side ({BreachTotal} Siphons in 3 waves)");
             Telemetry.Log("breach_start", "side", SideName(side), "gleaners", BreachTotal);
             return true;
         }

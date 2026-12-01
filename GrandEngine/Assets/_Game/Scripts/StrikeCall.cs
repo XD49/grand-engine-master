@@ -46,7 +46,7 @@ namespace GrandEngine
             if (Unlocked) return;
             Unlocked = true; Charge = 0f;
             if (Stored.Count == 0) Stored.Add(1.2f);
-            EngineCore.I?.Flash?.Invoke("THE ENGINE LEARNS TO STRIKE   the Power Stroke: in Fight mode hold Q to rev, E to shift. Ships charge it.", new Color(1f, 0.85f, 0.3f));
+            EngineCore.I?.Flash?.Invoke("THE ENGINE LEARNS THE POWER STROKE: in Fight mode hold Q to rev, E to shift. Ships charge it.", new Color(1f, 0.85f, 0.3f));
             Fight.Note("POWER STROKE unlocked (first nest spotted)");
             Telemetry.Log("stroke_unlock");
         }

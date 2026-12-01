@@ -22,9 +22,9 @@ namespace GrandEngine
             GUI.Label(new Rect(r.x + 10 * s, r.y + 3 * s, r.width - 20 * s, 22 * s), $"Noise {Fight.Attention:0}   {raid}{strikes}", st);
             Bar(new Rect(r.x + 10 * s, r.y + 25 * s, r.width - 20 * s, 4 * s), a, Color.Lerp(new Color(1f, 0.8f, 0.4f), FRed, a));
             string br = Fight.Breaching ? $"BREACH at the {Fight.SideName(Fight.BreachSide)}: wave {Mathf.Max(1, Fight.BreachWave)}/3, {Gleaner.CountBreach()} left"
-                : Fight.BreachCool > 0 ? $"Breach charges {Fight.Charges}   retry in {Fight.BreachCool:0}s"
-                : Fight.CanBreach ? $"Breach charges {Fight.Charges}: hold E at a sealed side of the engine"
-                : !Fight.Tier1Done ? $"Sides open {Fight.OpenCount}/4   finish the tier 1 research for a breach charge ({Fight.Tier1Left()} left)"
+                : Fight.BreachCool > 0 ? $"Pry bars {Fight.Charges}   retry in {Fight.BreachCool:0}s"
+                : Fight.CanBreach ? $"Pry bars {Fight.Charges}: hold E at a sealed side of the engine"
+                : !Fight.Tier1Done ? $"Sides open {Fight.OpenCount}/4   finish the tier 1 research for a pry bar ({Fight.Tier1Left()} left)"
                 : $"Sides open {Fight.OpenCount}/4";
             var st2 = new GUIStyle(st);
             if (Fight.CanBreach) st2.normal.textColor = FGold;
@@ -45,7 +45,7 @@ namespace GrandEngine
             else
             {
                 int raiders = 0; foreach (var g in Gleaner.All) if (g && !g.fleeing) raiders++;
-                if (raiders > 0) { banner = $"RAID   {raiders} Gleaners on the floor"; side = Fight.RaidSide; }
+                if (raiders > 0) { banner = $"RAID!   {raiders} Siphons out of the Cold Smoke, {Fight.SideName(Fight.RaidSide)} side"; side = Fight.RaidSide; }
             }
             if (banner != null)
             {

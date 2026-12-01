@@ -40,7 +40,7 @@ namespace GrandEngine
             if (!white) { white = Prim.Emissive(Color.white); white.SetColor("_EmissionColor", Color.white * 2f); }
             if (!lantern) { lantern = Prim.Emissive(new Color(1f, 0.6f, 0.2f)); lantern.SetColor("_EmissionColor", new Color(1f, 0.55f, 0.15f) * 4f); }
             if (!bruteEye) { bruteEye = Prim.Emissive(new Color(1f, 0.2f, 0.15f)); bruteEye.SetColor("_EmissionColor", new Color(1f, 0.15f, 0.1f) * 5f); }
-            var go = new GameObject(brute ? "Brute" : "Gleaner");
+            var go = new GameObject(brute ? "Knocker" : "Siphon"); // rename batch 1 (class stays Gleaner)
             go.transform.position = new Vector3(at.x, 0, at.z);
             var g = go.AddComponent<Gleaner>();
             g.brute = brute; g.breach = breach; g.side = side; g.home = go.transform.position; g.hp = g.MaxHp;
@@ -290,7 +290,7 @@ namespace GrandEngine
             {
                 for (int k = 0; k < (brute ? 12 : 6); k++) drop.Add(t);
                 SurgeColumn.Make(p, Ore.Color(t)); Sfx.Surge(false);
-                EngineCore.I?.Flash?.Invoke($"A {(brute ? "Brute" : "Gleaner")}'s hoard!   (1 in {Mathf.RoundToInt(1f / mini)})", new Color(1f, 0.85f, 0.3f));
+                EngineCore.I?.Flash?.Invoke($"A {(brute ? "Knocker" : "Siphon")}'s hoard!   (1 in {Mathf.RoundToInt(1f / mini)})", new Color(1f, 0.85f, 0.3f));
             }
             else if (r < mini + plus) for (int k = 0; k < (brute ? 4 : 2); k++) drop.Add(t);
             if (drop.Count > 0) Spill.MakeMixed(p, drop);

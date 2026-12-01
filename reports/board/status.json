@@ -9,8 +9,8 @@
     },
     {
       "dept": "coder",
-      "doing": "#25 sound A/B switch in (F8 set A/B, F7 mix old/new) + fixed silent Sfx cues (bug since 9fdc973). Next: rename batch 1",
-      "waiting": "The Lead's commit of the sound switch",
+      "doing": "Rename batch 1 in (Siphon, Knocker, Power Stroke, pry bar, Cold Smoke; on-screen text only). Queue empty after this",
+      "waiting": "The Lead's commit; next order (wall v3 one-tile gathering per 596dbce?)",
       "blocked": ""
     },
     {
