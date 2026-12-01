@@ -12,13 +12,37 @@
         "The proposal keeps the semitone-per-combo ladder you already like, but fills it with engine sounds instead of bells."
       ],
       "table": {
-        "columns": ["Moment", "Today", "Proposed"],
+        "columns": [
+          "Moment",
+          "Today",
+          "Proposed"
+        ],
         "rows": [
-          ["Good shift", "Bang + recorded bell", "Bang + short struck-steel clang"],
-          ["Perfect shift", "Bang + 'Powerful Reward' stinger", "Bigger bang + rising gear-whine swell"],
-          ["Perfect streak", "Pitch climbs per perfect", "Pitch climbs and an extra engine layer joins each tier (crackle, flame, roar)"],
-          ["Big ship / beam", "None yet", "Held breath, heavy release, long bass tail"],
-          ["Missed shift", "Recorded 'fail'", "Dead thud and grinding teeth"]
+          [
+            "Good shift",
+            "Bang + recorded bell",
+            "Bang + short struck-steel clang"
+          ],
+          [
+            "Perfect shift",
+            "Bang + 'Powerful Reward' stinger",
+            "Bigger bang + rising gear-whine swell"
+          ],
+          [
+            "Perfect streak",
+            "Pitch climbs per perfect",
+            "Pitch climbs and an extra engine layer joins each tier (crackle, flame, roar)"
+          ],
+          [
+            "Big ship / beam",
+            "None yet",
+            "Held breath, heavy release, long bass tail"
+          ],
+          [
+            "Missed shift",
+            "Recorded 'fail'",
+            "Dead thud and grinding teeth"
+          ]
         ]
       },
       "recommended": "yes",
@@ -65,23 +89,71 @@
         "Not tested yet by ear: numbers are standard game-audio starting points and will be tuned in the first mix pass. There is no clip because a rule has nothing to hear yet."
       ],
       "table": {
-        "columns": ["Rule", "Setting"],
+        "columns": [
+          "Rule",
+          "Setting"
+        ],
         "rows": [
-          ["Master output", "About -16 LUFS in a busy raid, peaks never above -1 dBFS. The existing MasterLimiter stays last in the chain."],
-          ["Engine voice (reference, 0 dB)", "Loudest sustained sound at all times"],
-          ["Gun and enemies", "About -6 dB under the engine"],
-          ["Factory background (belts, drills, hum)", "About -14 dB under the engine, ducked 8 dB in a fight"],
-          ["Strikes, meltdown, beam peaks", "Up to +4 dB over the engine, short only (under 3 s)"],
-          ["UI sounds", "About -12 dB under the engine"],
-          ["Music (when it returns)", "About -10 dB under the engine, ducked under rewards"],
-          ["Source files", "WAV, 48 kHz, 24-bit, mono for sounds in the world, stereo only for ambience and music. Peak normalised to -3 dBFS."],
-          ["Unity import", "Under 0.5 s: PCM, load into memory. Under 5 s: Vorbis in memory. Loops, ambience and music: Vorbis, streaming. 3D sounds forced to mono."],
-          ["File names", "category_thing_variant, lowercase, for example gun_shot_01.wav, enemy_gleaner_die_03.wav"],
-          ["Variants", "At least 3 for any sound that repeats, plus random pitch of 3%"],
-          ["Voice limits", "Max 8 hit sounds at once, 4 belt voices, oldest dropped first"],
-          ["Licences allowed", "Our own synth; CC0; paid or bundle licences that allow selling a game (read the licence first). CC-BY only with the credit added to the credits screen. Never NonCommercial, ShareAlike or GPL."],
-          ["Licence log", "A row for every non-synth file before it is imported: source link, author, licence, date, proof. A saved copy of the download page goes in reports/sound-licenses/."],
-          ["The 7 unknown files", "Stay as placeholders marked UNKNOWN, may be heard in team builds only, never in a build shown outside the team, and are replaced by our own sounds in the first placeholder pass (build B)."]
+          [
+            "Master output",
+            "About -16 LUFS in a busy raid, peaks never above -1 dBFS. The existing MasterLimiter stays last in the chain."
+          ],
+          [
+            "Engine voice (reference, 0 dB)",
+            "Loudest sustained sound at all times"
+          ],
+          [
+            "Gun and enemies",
+            "About -6 dB under the engine"
+          ],
+          [
+            "Factory background (belts, drills, hum)",
+            "About -14 dB under the engine, ducked 8 dB in a fight"
+          ],
+          [
+            "Strikes, meltdown, beam peaks",
+            "Up to +4 dB over the engine, short only (under 3 s)"
+          ],
+          [
+            "UI sounds",
+            "About -12 dB under the engine"
+          ],
+          [
+            "Music (when it returns)",
+            "About -10 dB under the engine, ducked under rewards"
+          ],
+          [
+            "Source files",
+            "WAV, 48 kHz, 24-bit, mono for sounds in the world, stereo only for ambience and music. Peak normalised to -3 dBFS."
+          ],
+          [
+            "Unity import",
+            "Under 0.5 s: PCM, load into memory. Under 5 s: Vorbis in memory. Loops, ambience and music: Vorbis, streaming. 3D sounds forced to mono."
+          ],
+          [
+            "File names",
+            "category_thing_variant, lowercase, for example gun_shot_01.wav, enemy_gleaner_die_03.wav"
+          ],
+          [
+            "Variants",
+            "At least 3 for any sound that repeats, plus random pitch of 3%"
+          ],
+          [
+            "Voice limits",
+            "Max 8 hit sounds at once, 4 belt voices, oldest dropped first"
+          ],
+          [
+            "Licences allowed",
+            "Our own synth; CC0; paid or bundle licences that allow selling a game (read the licence first). CC-BY only with the credit added to the credits screen. Never NonCommercial, ShareAlike or GPL."
+          ],
+          [
+            "Licence log",
+            "A row for every non-synth file before it is imported: source link, author, licence, date, proof. A saved copy of the download page goes in reports/sound-licenses/."
+          ],
+          [
+            "The 7 unknown files",
+            "Stay as placeholders marked UNKNOWN, may be heard in team builds only, never in a build shown outside the team, and are replaced by our own sounds in the first placeholder pass (build B)."
+          ]
         ]
       },
       "recommended": "approve",
@@ -110,7 +182,17 @@
           "examples": []
         }
       ],
-      "report": "reports/Sound - license log.md"
+      "report": "reports/Sound - license log.md",
+      "images": [
+        {
+          "file": "reports/board/img/Sound - loudness ladder.png",
+          "caption": "Loudness ladder: every layer against the engine (0 dB), with fight ducking"
+        },
+        {
+          "file": "reports/board/img/Sound - file path.png",
+          "caption": "From source WAV to Unity import, by length"
+        }
+      ]
     }
   ],
   "needs": "a) Decision kinds: yes/no or pick-one for rules, 'approve a sound' once clips exist, a free note (where files came from, 'too harsh'). b) To judge a sound card the director must hear it: playable clips with an A/B compare (same moment, two versions), tables, and links to report sections. Rule cards with only numbers need no clip. c) Back besides the choice: a note, a 1-5 rating per clip, and 'play me more variants'. d) Board help: a Sound status line and a queue of open sound cards."
