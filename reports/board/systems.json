@@ -2,123 +2,94 @@
   "dept": "systems",
   "cards": [
     {
-      "id": "sys-wall",
-      "title": "The wall in third person",
-      "question": "What should walls do in a fight, now that you fight from behind your Driver?",
-      "summary": "Today's wall is 1.5 m tall, but your gun fires from 1.35 m: you can see over it, but you can't shoot over it, and Siphons hide behind it. The camera also snaps into your back when a wall is behind you. Proposal: walls shape where raiders go and slow them down, and never hide them. Five building blocks below; I recommend low walls + gates + camera fade now, ramparts as a later upgrade.",
+      "id": "sys-wall-v2",
+      "title": "Wall v2: weak walls, one job per tier",
+      "question": "Do walls work like Factorio's: weak, so almost every raid breaks in and you fight at the hole?",
+      "summary": "Your note: walls very weak, so raids break in and you fight. Rule: walls never stop a raid, they choose WHERE it breaks in. Each tier adds a wall with a new job: fence (tells you where), gate (bait, you pick the spot), plated wall (hard sides), snag line (kill zone), then rampart and mending wall later. The hole is where the fight starts, so you don't need to see raiders over the wall.",
       "images": [
         {
-          "file": "ArtSource/Board/Wall/wall_today.png",
-          "caption": "Today: the wall is above the gun, Siphons hide behind it."
+          "file": "ArtSource/Board/Wall/wall2_family.png",
+          "caption": "A. The family: one new wall job per tier (recommended)."
         },
         {
-          "file": "ArtSource/Board/Wall/wall_low.png",
-          "caption": "A. Low wall: shoot over it; Siphons climb it slowly."
+          "file": "ArtSource/Board/Wall/wall2_breakin.png",
+          "caption": "How a raid plays: they chew the fence, the hole is the fight."
         },
         {
-          "file": "ArtSource/Board/Wall/wall_rampart.png",
-          "caption": "B. Rampart: walk up and fight from the top."
+          "file": "ArtSource/Board/Wall/wall2_killzone.png",
+          "caption": "Tier 1: hard sides, a bait gate and a snag-line kill zone."
         },
         {
-          "file": "ArtSource/Board/Wall/wall_gate.png",
-          "caption": "C. Gate: opens for you, shut to them."
+          "file": "ArtSource/Board/Wall/wall2_m1lite.png",
+          "caption": "B. Milestone 1 lite: fence and gate only."
         },
         {
-          "file": "ArtSource/Board/Wall/wall_grate.png",
-          "caption": "D. Grate: see and shoot through, raiders can't pass."
-        },
-        {
-          "file": "ArtSource/Board/Wall/wall_fade.png",
-          "caption": "E. Camera fade: a wall behind you turns see-through."
+          "file": "ArtSource/Board/Wall/wall2_strong.png",
+          "caption": "C. Strong walls (today): raids bounce off, fewer fights."
         }
       ],
       "details": [
-        "Camera facts: over the right shoulder, 3.8 m back, about 2.6 m up, 15 degrees down.",
-        "Low walls turn walls into a fight tool: a slow-down line inside your field of fire.",
-        "Gates are needed with any closed wall, so you can walk out to a nest.",
-        "The camera fade fixes the view whatever shape you pick, with a see-through dither (cheap, about half a day for the Coder).",
-        "Ramparts (walk on top) are the most fun but need new movement: better as a tier-2 or tier-3 'fort' tech.",
-        "Grates keep 'walls stop raiders' if you want walls to block, not just slow.",
-        "Flat drawings only. Art makes the real shapes once you pick.",
-        "Full write-up: reports/Systems - Wall redesign.md"
+        "Factorio's walls are cheap and weak: they buy seconds and steer the swarm. Here the 'turret' in tier 0-1 is you.",
+        "Scrap fence (tier 0, ~0:08): 12 hp, 1 ore. A Siphon pack chews a tile in about 2 s.",
+        "Gate (tier 0, ~0:20): 8 hp, the weakest tile, so raiders go for it. You choose the fight spot.",
+        "Plated wall (tier 1, ~0:45): 40 hp. Holds so the swarm piles at your gate, not ten holes.",
+        "Snag line (tier 1, ~1:20): low, never blocks, raiders cross at half speed: a kill zone as Knockers arrive.",
+        "Rampart (tier 2, with turrets) and mending wall (tier 3, fed scrap by belt) come later.",
+        "A hole gives an alarm and a marker; patch it by hand (hold E, 1 ore). One gate hole per raid, not ten.",
+        "Walls keep today's height; the see-through fade stays, so a wall never blocks your camera.",
+        "Full write-up: reports/Systems - Wall v2.md"
       ],
       "table": {
         "columns": [
           "",
-          "See enemies",
-          "Shoot them",
-          "Stops raiders",
+          "Walls in M1",
+          "Fights per raid",
+          "Tier 1 gets new wall job",
           "Build cost"
         ],
         "rows": [
           [
-            "Today's wall",
-            "partly",
+            "A. Full family",
+            "4",
+            "almost every raid",
+            "yes (plated, snag)",
+            "medium"
+          ],
+          [
+            "B. M1 lite",
+            "2",
+            "almost every raid",
             "no",
-            "yes",
-            "-"
-          ],
-          [
-            "A. Low wall",
-            "yes",
-            "yes",
-            "slows",
             "small"
           ],
           [
-            "B. Rampart",
-            "yes, from above",
-            "yes",
-            "yes",
-            "big"
-          ],
-          [
-            "C. Gate",
-            "-",
-            "-",
-            "yes, weaker",
-            "small"
-          ],
-          [
-            "D. Grate",
-            "yes",
-            "yes",
-            "yes, weaker",
-            "small"
-          ],
-          [
-            "E. Fade",
-            "fixes the camera",
-            "-",
-            "-",
-            "small"
+            "C. Strong walls",
+            "1",
+            "only when a Knocker opens one",
+            "no",
+            "none"
           ]
         ]
       },
-      "recommended": "low_gate_fade",
+      "recommended": "family",
       "options": [
         {
-          "id": "low_gate_fade",
-          "label": "Low walls + gates + fade (recommended)",
-          "detail": "Walls slow raiders in your line of fire; gates let you out; the camera never gets blocked. Ramparts come later as an upgrade."
+          "id": "family",
+          "label": "The full family (recommended)",
+          "detail": "Fence + gate in tier 0, plated wall + snag line in tier 1; rampart and mending wall later."
         },
         {
-          "id": "rampart_gate_fade",
-          "label": "Ramparts + gates + fade",
-          "detail": "Keep tall walls and let you climb them: the base becomes a fort from Milestone 1."
+          "id": "m1lite",
+          "label": "Milestone 1 lite",
+          "detail": "Fence + gate only for now; the other walls come with later tiers."
         },
         {
-          "id": "grate_gate_fade",
-          "label": "Grates + gates + fade",
-          "detail": "Full-height walls you can see and shoot through: walls still stop raiders."
-        },
-        {
-          "id": "fade_only",
-          "label": "Keep today's wall, add gates + fade",
-          "detail": "The smallest change: the view is fixed, but you still can't shoot over a wall."
+          "id": "strong",
+          "label": "Keep strong walls",
+          "detail": "Today's 30 hp walls: raids mostly bounce off and you fight less."
         }
       ],
-      "report": "reports/Systems - Wall redesign.md"
+      "report": "reports/Systems - Wall v2.md"
     }
   ],
   "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: sys-pressure (B, surges and rests) and sys-calldowns (A) decided. Open: sys-wall (the wall in third person)."
