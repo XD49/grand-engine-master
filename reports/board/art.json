@@ -10,7 +10,7 @@
         "What must pop, from Systems: 1) which side the raid comes from, 2) the Knocker, 3) a Siphon carrying your ore.",
         "1) The tell: orange light pillars rise on the horizon on the raid's side for 5-8 s before the swoop. Orange is the enemy-light colour, so the pillars say 'they are coming from there'.",
         "2) The Knocker is the only thing in danger red: a wide red eye bar and a red ring on the ground, so you spot it first and save the Power Stroke for it.",
-        "3) A Siphon's sack shows the stolen ore's own colour (today a white cube): a coloured sack on a fleeing Siphon is ore you are about to lose.",
+        "3) A Siphon's sack already shows the stolen ore's colour in today's build; on the lighter rust-red body it reads much better than on today's near-black. A coloured sack on a fleeing Siphon is ore you are about to lose.",
         "Yellow = you and yours: the Driver, your ring in a fight, thin bands on your buildings and walls. Rust red bodies = enemies.",
         "Buildings are plain steel; their shape tells the kind. Three looks: whole, damaged under half (soot, hot cracks, a thin smoke), wrecked (squashed slag, never black). Being mended: green glow bands and sparks while the Driver is close. The engine wall shows integrity with the same hot cracks.",
         "Pickups are ore only: kill drops and the raid bounty land as ore piles that look the same as the factory's own spills.",
@@ -46,8 +46,8 @@
           ],
           [
             "Stolen ore on a Siphon",
-            "a white cube",
-            "the ore's own colour"
+            "ore-coloured sack (already in the game)",
+            "same sack, reads better on a rust-red body"
           ],
           [
             "Belts",
@@ -84,15 +84,15 @@
           ],
           "images": [
             {
-              "file": "ArtSource/Board/Colours/colours_third_draft_v02.png",
+              "file": "ArtSource/Board/Colours/colours_third_draft_v03.png",
               "caption": "Third person in a raid, with the tell pillars"
             },
             {
-              "file": "ArtSource/Board/Colours/colours_actors_compare_v02.png",
+              "file": "ArtSource/Board/Colours/colours_actors_compare_v03.png",
               "caption": "Who is who: now and draft"
             },
             {
-              "file": "ArtSource/Board/Colours/colours_states_compare_v02.png",
+              "file": "ArtSource/Board/Colours/colours_states_compare_v03.png",
               "caption": "Building states: now and draft"
             }
           ]
@@ -112,7 +112,7 @@
           "examples": [],
           "images": [
             {
-              "file": "ArtSource/Board/Colours/colours_raid_now_v02.png",
+              "file": "ArtSource/Board/Colours/colours_raid_now_v03.png",
               "caption": "Today's colours in a raid"
             }
           ]
@@ -121,15 +121,15 @@
       "report": "reports/Art - Grey-box colour plan v0.md",
       "images": [
         {
-          "file": "ArtSource/Board/Colours/colours_raid_compare_v02.png",
+          "file": "ArtSource/Board/Colours/colours_raid_compare_v03.png",
           "caption": "Same raid, now (top) and draft (bottom), from the factory view"
         },
         {
-          "file": "ArtSource/Board/Colours/colours_jobs_v02.png",
+          "file": "ArtSource/Board/Colours/colours_jobs_v03.png",
           "caption": "One colour, one job: the draft list"
         },
         {
-          "file": "ArtSource/Board/Colours/colours_raid_draft_grey_v02.png",
+          "file": "ArtSource/Board/Colours/colours_raid_draft_grey_v03.png",
           "caption": "Squint test: the draft in grey; you, the Knocker and the enemies still stand out"
         }
       ]

@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "#10 bot test plans written (9 runs, decision log); #1 loop card on the board",
-      "waiting": "Build A (bot fights in Fight mode) before the runs; director's answer on sys-loop",
+      "doing": "#1 Loop v2 ready (card sys-loop revised: tier 0 only, no breach, first Knocker as the peak)",
+      "waiting": "Director's answer on sys-loop v2; #10 paused",
       "blocked": ""
     },
     {
@@ -15,7 +15,7 @@
     },
     {
       "dept": "art",
-      "doing": "#6 grey-box colour plan: draft card art-colours updated to Systems' answers (v02 pictures) in art.json",
+      "doing": "#6 grey-box colour plan: draft card art-colours updated to Systems' answers (v03 pictures) in art.json",
       "waiting": "director's answer on art-colours and art-palette",
       "blocked": ""
     },

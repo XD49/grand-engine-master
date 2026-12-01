@@ -3,15 +3,15 @@
 Art Director, 2026-12-01. **Draft** until the director answers the board card `art-colours`. Built on the palette card's recommended "lift all" (also not locked yet).
 Scope follows Systems' answers for Art (end of `reports/Systems - Loop v1.md`): two enemies, **Siphon** and **Knocker**; ore-only pickups; 3 damage looks plus "being mended"; the engine wall shows integrity as cracks. The player is the **Driver**. The Blowlamp comes later; its colour is reserved.
 
-Pictures: `ArtSource/Board/Colours/*_v02.png` (generator `tools/blender/make_colour_plan.py`; v01 kept). "Now" uses the exact `Color()` values from the C# code; "draft" uses this plan; same scene, same light.
+Pictures: `ArtSource/Board/Colours/*_v03.png` (generator `tools/blender/make_colour_plan.py`; v01 and v02 kept; v03 fixes the "now" sack). "Now" uses the exact `Color()` values from the C# code; "draft" uses this plan; same scene, same light.
 
 ## What must pop in a raid (Systems' top 3) and how
 1. **Which side the raid comes from:** the tell is orange light pillars on the horizon on that side for 5–8 s before the swoop. Orange = enemy light.
 2. **The Knocker:** the only thing in danger red (wide eye bar + a red ring on the ground). Spot it first; save the Power Stroke for it.
-3. **A Siphon carrying ore:** its sack is the stolen ore's own colour (today a white cube).
+3. **A Siphon carrying ore:** its sack is the stolen ore's own colour. The build already does this (Gleaner.cs `ShowSack`); the lighter rust-red body makes it read.
 
 ## The rule: one colour, one job
-- **Value first.** The world (ground, rocks, steel) sits in the middle values with low colour. Only actors, states and lights are saturated, and only **glows** are bright. Squint test: `colours_raid_draft_grey_v02.png`.
+- **Value first.** The world (ground, rocks, steel) sits in the middle values with low colour. Only actors, states and lights are saturated, and only **glows** are bright. Squint test: `colours_raid_draft_grey_v03.png`.
 - **Hue = meaning.** A hue is never used for two jobs. Shape tells the kind of building or enemy; colour tells whose it is and what state it is in.
 
 | Job | Colour | Hex | Where |
@@ -34,7 +34,7 @@ Pictures: `ArtSource/Board/Colours/*_v02.png` (generator `tools/blender/make_col
 
 ## What changes from today (for the Coder, after approval)
 1. Ground `#333638` to dust; the ancient crater `0.11` and charred wrecks `0.09` lift to slag. (Bootstrap.cs, Grid.cs `Wreck`)
-2. Siphon bodies `(0.13, 0.11, 0.15)` to rust red; the Knocker to `#7A3A2E` with a wider eye bar and a danger-red ground ring. The stolen-ore sack takes the ore's colour. (Gleaner.cs `Make`)
+2. Siphon bodies `(0.13, 0.11, 0.15)` to rust red; the Knocker to `#7A3A2E` with a wider eye bar and a danger-red ground ring. The sack already takes the ore's colour; keep it. (Gleaner.cs `Make`)
 3. Belts teal to neutral steel. (Machines2.cs, Deposit.cs)
 4. New: the damaged look (today a building is either whole or wrecked), the green mending glow and sparks, the Driver's yellow ring in fight mode, the yellow band on owned buildings, cracks on the engine wall by integrity.
 5. New: the tell pillars on the raid's side (with the tell Systems asks to wire).

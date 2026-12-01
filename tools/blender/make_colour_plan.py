@@ -11,7 +11,7 @@ import make_board_visuals as V
 R = V.R
 
 OUT = os.path.join(V.ROOT, "ArtSource", "Board", "Colours")
-VER = "v02"   # v02: Systems answers for #6 (Knocker, 3 damage looks + mending, ore-only pickups, tell lights)
+VER = "v03"   # v03: "now" sack fixed (the game already colours it by ore, Gleaner.cs ShowSack); v02: Systems answers for #6
 
 # ---------- the two colour sets: today's game (from the C# code) and the draft plan ----------
 # "now" values are the Color() literals in GrandEngine/Assets/_Game/Scripts (sRGB floats -> hex)
@@ -94,8 +94,8 @@ def gleaner(x, y, face=180.0, lantern="lantern", stripe=False, caller=False, sac
         V.obj("Stripe", [V.xf(R.p_box((-0.08, -0.4, 0.84), (0.08, 0.45, 0.9)), M)], k("breach_lantern"))
     lr = 0.24 if caller else 0.13
     sphere("Lantern", tuple(M @ Vector((0, 0.32 * s, 0.75 + pole + lr * 0.8))), lr, lantern)
-    if sack:   # stolen ore rides on its back in the ore's colour (in the game today: a white cube)
-        V.obj("Sack", [V.xf(R.p_box((-0.2, -0.55, 0.8), (0.2, -0.15, 1.2)), M)], k(sack if C["ring"] else "helmet"))
+    if sack:   # stolen ore rides on its back in the ore's colour
+        V.obj("Sack", [V.xf(R.p_box((-0.2, -0.55, 0.8), (0.2, -0.15, 1.2)), M)], k(sack))   # both sets: the game already colours the sack by ore (Gleaner.cs ShowSack)
     if caller and C["ring"]:
         V.obj("Halo", [V.xf(R.p_ring((0, 0.32 * s, 0.75 + pole + lr), "y", 0.55, 0.45, 0.04, 20), M)], k(lantern))
 
