@@ -82,6 +82,7 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | gm-hunter-name | **The hunter is the Glowplug** (on screen too). | Coder, GM, Art, Sound |
 | 2026-12-01 | sys-engine-layout | **Revise before building**: add settings for **how many mouths per type** and **where the range of mouths sits**. At factory scale the engine must not become **the bottleneck because there is only one output line**: maybe a bigger output, like a **2x3 tray or 3 trays in front of the engine**. And **where is the lever** if the output is in the centre? | Systems, GM, Coder |
 | 2026-12-01 | art-ps2-try | **Revise**: **dirt must follow the architecture**, where water falls and flows, not splatted everywhere. **Brick lines must continue into the door**; every added texture element needs its own depth and grime, thought through one by one. **Check with the GM that the engine details are lore-accurate.** | Art, GM |
+| 2026-12-01 | (director) | **The lever is up on the engine**: the player **walks up into the engine just to reach the lever** (a raised station, e.g. stairs to a platform behind or above the centre output), so belts and the tray below stay clear. | GM, Systems, Coder, Art |
 
 ## Not locked yet (on the board)
 - Engine: objectives approved; next a play test of mouths, ore distance and the 1.5x outline, then the shape and the Art direction pass.
