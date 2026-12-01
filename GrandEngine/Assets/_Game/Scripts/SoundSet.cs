@@ -3,7 +3,7 @@ using UnityEngine;
 namespace GrandEngine
 {
     // #25 (reports/Sound - Test switch list.md): in-game A/B switches so the director can compare by ear.
-    //   F8  Sound set: Recorded (A, today) / Engine (B, Resources/Sfx_engine). Reward cues only: bell, bonus-2/3, fail.
+    //   F8  Sound set: Recorded (A, today) / Engine (B, Resources/Sfx_engine): bell, bonus-2/3, fail; gun, hit, die, pick.
     //   F7  Mix: old / new. New = Sound's loudness ladder as dB offsets per group (knobs snd_new_*_db), factory ducked in a fight.
     // Both are remembered between sessions (PlayerPrefs), shown on screen for 2 s, logged in telemetry. No scene reload.
     public class SoundSet : MonoBehaviour
@@ -29,6 +29,9 @@ namespace GrandEngine
         }
 
         public static float Gain(Grp g) => gain[(int)g];
+        // Set B clips are already mixed to Sound's ladder (README volumes), so the new-mix offsets don't stack on them;
+        // only the fight duck of the factory group applies.
+        public static float GainB(Grp g) => g == Grp.Factory && NewMix && (Fight.On || Fight.RaidLive) ? Db("snd_fight_duck_db", -8f) : 1f;
 
         static float Db(string knob, float def) => Mathf.Pow(10f, Knobs.Get(knob, def) / 20f);
         // Offsets from today's levels, worked out from the cue volumes in Sfx.cs against ignition (0.8 = 0 dB):

@@ -76,6 +76,7 @@ namespace GrandEngine
             var s = pool[next]; next = (next + 1) % pool.Length;
             s.pitch = pitch; s.volume = Volume * vol * SoundSet.Gain(GroupOf(c)) / (DraftOne.On ? DraftOne.CueLvl : 1f); // MasterLimiter adds the Draft 1 cue level to the whole mix
             s.clip = c; s.Play(); // was inside the comment above since 9fdc973, so no Sfx cue played
+            LoudLog.Track(s, GroupOf(c));
         }
 
         // ---- the game's moments
@@ -106,13 +107,67 @@ namespace GrandEngine
             if (dbl) Play(klink, 0.35f, note * 2f);
         }
         public static void Surge(bool deep) { Init(); Play(surge, 1f); Play(stage, 0.5f); if (deep) { Play(surge, 0.9f, 1.26f); Play(milestone, 0.8f); Play(boom, 0.4f); } }
-        public static void Shot() { Init(); Play(shot, 1f, Random.Range(0.92f, 1.08f)); }
+        // #25 set B (Sound's EngineSet, F8): baked near full scale, so these play at the README volumes
+        // on the same scale as the ignition rumble (EngineVoice: 1.0 / CueLvl, no Sfx.Volume): gun 0.40, hit 0.25, die 0.32, pick 0.25.
+        static AudioClip[] gunB, hitB, dieB, pickB; static bool loadedB;
+        static AudioClip[] LoadB(string n, int count)
+        {
+            var l = new System.Collections.Generic.List<AudioClip>();
+            for (int i = 1; i <= count; i++) { var c = Resources.Load<AudioClip>($"Sfx_engine/{n}_{i:00}"); if (c) l.Add(c); }
+            return l.Count > 0 ? l.ToArray() : null;
+        }
+        static bool B(ref AudioClip[] set)
+        {
+            if (!SoundSet.B) return false;
+            if (!loadedB) { loadedB = true; gunB = LoadB("gun_shot", 4); hitB = LoadB("hit_splat", 3); dieB = LoadB("enemy_die", 2); pickB = LoadB("mine_pick", 3); }
+            return set != null;
+        }
+        const float Ign = 1f; // the ignition rumble = 0 dB on Sound's ladder
+        static int hitsLive; static float hitsT; static float dieWindow; static int diesInWindow;
+        static AudioClip Any(AudioClip[] a) => a[Random.Range(0, a.Length)];
+        public static void Shot()
+        {
+            Init();
+            if (B(ref gunB)) { PlayB(gunB == null ? null : Any(gunB), SoundSet.Grp.Combat, Ign * 0.40f, Random.Range(0.97f, 1.03f)); return; }
+            Play(shot, 1f, Random.Range(0.92f, 1.08f));
+        }
+        public static void Hit() // a bullet hits a raider or a nest
+        {
+            Init();
+            if (B(ref hitB))
+            {
+                if (Time.time > hitsT) { hitsLive = 0; hitsT = Time.time + 0.3f; }
+                if (hitsLive >= 8) return; // max 8 at once
+                hitsLive++; PlayB(Any(hitB), SoundSet.Grp.Combat, Ign * 0.25f, Random.Range(0.95f, 1.05f)); return;
+            }
+            Tick();
+        }
+        public static void Die(bool big) // a raider dies
+        {
+            Init();
+            if (B(ref dieB))
+            {
+                if (Time.time - dieWindow > 1f) { dieWindow = Time.time; diesInWindow = 0; }
+                if (diesInWindow >= 4) return; // at most 4 per second
+                diesInWindow++; PlayB(Any(dieB), SoundSet.Grp.Combat, Ign * 0.32f, big ? 0.8f : Random.Range(0.95f, 1.05f)); return;
+            }
+            Squeal(big);
+        }
+        // set-B clips skip the old cue-group offsets: their README volumes are already Sound's ladder
+        static void PlayB(AudioClip c, SoundSet.Grp g, float vol, float pitch)
+        {
+            if (!c || Volume <= 0) return;
+            var s = pool[next]; next = (next + 1) % pool.Length;
+            s.pitch = pitch; s.volume = Mathf.Clamp01(vol * SoundSet.GainB(g) / (DraftOne.On ? DraftOne.CueLvl : 1f)); // like the rumble: not scaled by Sfx.Volume
+            s.clip = c; s.Play();
+            LoudLog.Track(s, g);
+        }
         public static void Tick() { Init(); Play(tick, 0.5f, Random.Range(0.95f, 1.1f)); }
         public static void Hurt() { Init(); Play(hurt, 0.8f); }
         public static void Bite() { Init(); Play(bite, 0.35f, Random.Range(0.85f, 1.15f)); }
         public static void Squeal(bool big) { Init(); Play(squeal, big ? 0.8f : 0.5f, big ? 0.55f : Random.Range(0.9f, 1.2f)); }
         public static void Alarm() { Init(); Play(alarm, 0.7f); }
-        public static void Pick() { Init(); Play(pick, 1f, Random.Range(0.9f, 1.1f)); }
+        public static void Pick(float rise = 1f) { Init(); if (B(ref pickB)) { PlayB(Any(pickB), SoundSet.Grp.Factory, Ign * 0.25f, rise * Random.Range(0.97f, 1.03f)); return; } Play(pick, 1f, Random.Range(0.9f, 1.1f)); }
         public static void Cough() { Init(); Play(cough, 0.8f); }
         public static void Chip() { Init(); Play(chip, 0.6f, Random.Range(0.85f, 1.15f)); } // each pick swing
     }

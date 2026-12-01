@@ -97,6 +97,8 @@ namespace GrandEngine
         public void DuckFor(float seconds) { duckUntil = (float)audioTime + seconds; }
         public float RpmNorm => x;
 
+        void PlayOne(AudioClip c, float vol) { oneShot.Stop(); oneShot.clip = c; oneShot.volume = vol; oneShot.Play(); LoudLog.Track(oneShot, SoundSet.Grp.Engine); } // a plain Play so LoudLog can follow it
+
         void Update()
         {
             var e = engine; if (e == null) return;
@@ -107,12 +109,12 @@ namespace GrandEngine
             if (running && !wasRunning) // caught: the one loud moment, then it settles to a steady rumble
             {
                 simState = 2; x = 0.18f; thr = 0.6f; dying = false; caughtFlag = true;
-                if (rumbleClip) oneShot.PlayOneShot(rumbleClip, 1f / DraftOne.CueLvl);
+                if (rumbleClip) PlayOne(rumbleClip, 1f / DraftOne.CueLvl);
             }
             if (!running && wasRunning) // going cold: a quick sag (0.3 s), the rumble fades, then a cough
             {
                 simState = 1; crankSim = 1f; dying = true;
-                if (coughClip) oneShot.PlayOneShot(coughClip, 0.8f / DraftOne.CueLvl); else Sfx.Cough();
+                if (coughClip) PlayOne(coughClip, 1f / DraftOne.CueLvl); else Sfx.Cough(); // EngineSet README: baked at -6 dB, play at 1.0
             }
             float heat = Mathf.Clamp01(e.Tell);
             xIdle += (0.18f + 0.2f * heat - xIdle) * Mathf.Min(1f, dt / 1.5f);
@@ -162,6 +164,7 @@ namespace GrandEngine
             float aDuck = 1f - Mathf.Exp(-1f / (0.012f * rate)), aBack = 1f - Mathf.Exp(-1f / (0.18f * rate));
             if (caughtFlag) { caughtFlag = false; catchT = 0f; if (!rumbleClip) subLvl = SubBurst; }
             float aFall = 1f - Mathf.Exp(-1f / (0.3f * rate / 3f)), aSub = 1f - Mathf.Exp(-1f / (0.25f * rate));
+            double ls = 0; // LoudLog: this block's energy
             for (int i = 0; i < n; i++)
             {
                 audioTime += 1.0 / rate;
@@ -181,7 +184,9 @@ namespace GrandEngine
                 engGain += (ducked ? aDuck : aBack) * (wantG - engGain);
                 float v = (hi.Do(lo.Do(mono[i])) + layer) * engGain / DraftOne.CueLvl; // MasterLimiter adds the cue level back to the whole mix
                 for (int c = 0; c < channels; c++) data[i * channels + c] = v;
+                ls += v * v;
             }
+            if (LoudLog.On) LoudLog.AddEngine(ls, rate);
         }
 
     }

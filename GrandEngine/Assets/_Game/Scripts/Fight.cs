@@ -502,8 +502,8 @@ namespace GrandEngine
             {
                 end = hit.point;
                 var g = hit.collider.GetComponentInParent<Gleaner>();
-                if (g) { g.Hit(GunDamage, dir); HitMarkT = 0.12f; Sfx.Tick(); hitOne = true; }
-                else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(GunDamage, true); HitMarkT = 0.12f; Sfx.Tick(); hitOne = true; } }
+                if (g) { g.Hit(GunDamage, dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; }
+                else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(GunDamage, true); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; } }
             }
             if (raidLive) { rShots++; if (hitOne) rHits++; }
             Tracer.Make(muzzle, end);

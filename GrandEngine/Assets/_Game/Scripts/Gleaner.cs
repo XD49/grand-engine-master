@@ -327,7 +327,7 @@ namespace GrandEngine
             else if (r < mini + plus) for (int k = 0; k < (brute ? 4 : 2); k++) drop.Add(t);
             if (drop.Count > 0) Spill.MakeMixed(p, drop);
             Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
-            Sfx.Squeal(brute);
+            Sfx.Die(brute);
             for (int i = 0; i < (brute ? 10 : 5); i++)
             {
                 var c = Prim.Shape(PrimitiveType.Cube, "Gib", null, Vector3.one * (brute ? 0.3f : 0.18f), p + Vector3.up * 0.7f, new Color(0.15f, 0.12f, 0.16f), true);
