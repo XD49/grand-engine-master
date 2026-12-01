@@ -1,0 +1,37 @@
+# Art: the Inspection Port, stage 0 game model (v01, 2026-12-02)
+This is the cast-bronze grate in the Pulpit deck's centre strip. It replaces the LD's grey-box `PulpitGrate` slats in the same hole. The Lead gave the go after the GM's clockwise-glyph ruling.
+
+**Sources:**
+- GM - Trays, forecourt and smoke fronts v0.md: cast bronze; the four-stroke glyph in four panels, framed by a tick ring.
+- GM - Engine details lore list.md: the glyph reads clockwise, like the crank.
+- Systems - P2 shelf and the stair moved in.md: D-in is locked; the strip is x ±1.2, o −2.0..0, top 3.9; it is see-through with a solid collider.
+
+## Files
+These are not in Assets; the Coder places them.
+- `ArtSource/Props/InspectionPort/PH_InspectionPort_s0_v01.fbx` + `.blend`, made by `tools/blender/make_inspection_port_s0.py`. It has 632 verts, 1044 tris and 8 nodes.
+- Renders: `ArtSource/Props/InspectionPort/renders/IP_{top,eye,iso}_v01.png`. They show the lever box v02 as the LD places it, a stand-in Casting Wheel, and a 1.8 m Driver.
+
+## Placement
+The frame matches `LeverBox_root`: Z up, +Y = into the face, −Y = out (south).
+- The pivot is the strip's centre on top: a 0, o −1.0, z 3.9.
+- South face: place it at world (0, −FACE + 1.0, 3.9) = (0, −22.5, 3.9), with no rotation. Other faces: yaw it like the lever box.
+- It is visual only: the LD's full-deck collider stays.
+
+## Layout
+The strip is 2.4 × 2.0 m.
+- **Back metre (o −2.0..−1.0): a solid bronze pad, `IP_Pad`.** The lever box (root o −1.45, plinth o −1.84..−1.06) and its throw stand here, and they block the view down anyway.
+- **Front metre (o −1.0..0): the Port.** The Master stands here at the F eye.
+  - The tick ring (`IP_Ring`, r 0.43..0.48, centred at o −0.5) carries 16 raised ticks for the 16 fires (`IP_RingTicks`). The tick nearest the god is bigger.
+  - Inside the ring is the four-stroke glyph as cast bars (`IP_Glyph`): a 0.58 m square of 2 × 2 panels, with open gaps between the bars. Read as the Master faces the god:
+    - **far left:** intake (a down chevron, pointing at you);
+    - **far right:** squeeze (two bars);
+    - **near right:** power (a solid plate, worn-bright bronze, `IP_Glyph_Power`);
+    - **near left:** breathe (an up chevron).
+    That reads clockwise.
+  - Slats parallel to the face (`IP_Slats`, every 0.12 m, with two bearers under them) fill the rest. You look down through them at the Casting Wheel's gate (the outline v12 notch).
+- **Colour:** M_IP_Bronze #A57A3E, M_IP_BronzeDark #7A5A30 (the pad), M_IP_BronzeWorn #C99A52 (the ticks and the power panel). Bronze is darker than the lever box's brass, as the GM's holy-bronze rule asks.
+
+## Open
+- **The LD:** take out `PulpitGrate` and leave the hole for this model (or keep the slats as the fallback).
+- **The GM:** check the look.
+- **Stage 1 (later):** the 128 px bronze texture, and wear on the walked panels.
