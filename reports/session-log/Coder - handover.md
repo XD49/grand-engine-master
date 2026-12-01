@@ -62,6 +62,11 @@ Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 li
 - 8 was done before the Lead said "wait for item 13"; it self-fits to `EngineCore.Half`, so a size change re-fits it. The Lead may ask to revert.
 - Diagnosis of 7, 10, 12: `reports/Coder - Playtest 1 diagnosis.md` (not built; waits for the director).
 
+## Done 2026-12-01 night: Playtest 1 items 7, 9, 10, 12 glow (director yes)
+- 9/10 `EngineVoice.cs`: hot idle floor xIdle = 0.18 + 0.2 x clamp01(Tell), smoothed 1.5 s; sub rumble layer (catch burst 0.45 decaying over 4 s to 0.08, follows thr); rattle from Tell 0.7 (max 0.18); going cold = 0.3 s sag + `Sfx.Cough` placeholder. Loads `Resources/Sfx/eng_ignite_rumble` and `eng_cold_cough` when Sound delivers them (then the synth burst / cough placeholder step aside).
+- 12 glow: `RelicBuild.HeatParts` gives Stack_*, StackBases and Pipes two shared emissive materials; `EngineCore` drives them from the same heat colour as the old core.
+- 7 needle: `RevCurve.cs` = lab naturalPts/interp/torque/TQK with Draft 1 values (Punch 0.5, Top end 0.5, Rev speed 0.5, Gear slow 0.15, 8 gears in `DraftOne`). A rev starts at 0.12. Time to the green zone: ~2.1 s in gear 1, ~4.2 s in gear 8 (was ~1 s). Bot ships earlier so a rev isn't cut off by an empty chamber.
+
 ## Paused 2026-12-01 late: retune 5 batch (`reports/Systems - Build A retune 5.md`, `reports/Systems - Bot test plans R11-R13.md`)
 - Applied: knobs strain_per_raider 3, wave_gap_s 14, raid_size_scale 2.2, bot_hold_side 1 (also the code default); new knob `bot_no_ship` (BotPlayer.Burn: no revs, no coal, no ship, burns flame out). Tests 28 pass.
 - **Paused at 22:28 for the Playtest 1 fixes.** Done: R1b s1 `bot_2026-12-01_20-30-40`, R1b s2 `21-17-42`, R11 s1 `21-44-59`, R11 s2 `22-10-03`, R12 s1 partial 45.6 of 60 min `22-28-14`. Left: R12 s1 (re-run), R12 s2, R13 s1, s2. Not analyzed yet.

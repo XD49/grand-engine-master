@@ -18,6 +18,8 @@ namespace GrandEngine
         public const float EngLvl = 0.85f, EqBass = -2f, EqTreble = -6f, Duck = 0.2f, CueLvl = 1.6f;
         // feel
         public const float Weight = 0.8f, GearDrop = 0.62f;
+        // rev and shift feel (Engine draft 1.md): the needle's speed follows the natural torque curve (Playtest 1 item 7)
+        public const float Punch = 0.5f, TopEnd = 0.5f, RevSpeed = 0.5f, GearSlow = 0.15f; public const int Gears = 8;
     }
 
     // The lab's engine preset after scaling to size (lab: preset()).
@@ -55,6 +57,14 @@ namespace GrandEngine
         // main-thread sim (lab soundTick)
         int simState; float x, thr, crankSim, lim, xBase; bool wasRunning, dying, wasRevving;
         int lightN;
+        // Playtest 1 items 9 + 10 (Sound - Engine and weapon spec v0, sections 1-2): hot idle floor, start rumble, cold cough
+        float xIdle = 0.18f;                       // the floor the revs settle to: 0.18 + 0.2 x heat, smoothed over ~1.5 s
+        volatile float subT, rattleT;              // targets for the audio thread
+        float subLvl, rattleLvl, catchT = 99f;    // audio-thread levels; seconds since the catch
+        volatile bool caughtFlag;
+        double subPh, rattlePh; uint nz = 0x1234567u; float nlp;
+        AudioClip rumbleClip, coughClip; AudioSource oneShot;
+        public const float SubRun = 0.08f, SubBurst = 0.45f, RattleMax = 0.18f; // about -14 dB under the 0 dB catch burst
 
         float engGain = DraftOne.EngLvl;
         float[] mono = new float[4096];
@@ -70,6 +80,10 @@ namespace GrandEngine
             var src = GetComponent<AudioSource>();
             src.clip = AudioClip.Create("engine-carrier", rate, 1, rate, false);
             src.loop = true; src.spatialBlend = 0f; src.volume = 1f; src.Play();
+            // Sound's baked clips when they arrive (Resources/Sfx/eng_ignite_rumble, eng_cold_cough); synth placeholders until then
+            rumbleClip = Resources.Load<AudioClip>("Sfx/eng_ignite_rumble");
+            coughClip = Resources.Load<AudioClip>("Sfx/eng_cold_cough");
+            oneShot = gameObject.AddComponent<AudioSource>(); oneShot.playOnAwake = false; oneShot.spatialBlend = 0f;
             MasterLimiter.Ensure();
         }
 
@@ -90,14 +104,26 @@ namespace GrandEngine
             bool running = e.Running;
             bool startHeld = e.State == EngineState.Idle && Engineer.I != null && Engineer.I.HoldingIgnite;
 
-            if (running && !wasRunning) { simState = 2; x = 0.18f; thr = 0.6f; dying = false; } // caught
-            if (!running && wasRunning) { simState = 1; crankSim = 1f; dying = true; } // the burn ended: it winds down
+            if (running && !wasRunning) // caught: the one loud moment, then it settles to a steady rumble
+            {
+                simState = 2; x = 0.18f; thr = 0.6f; dying = false; caughtFlag = true;
+                if (rumbleClip) oneShot.PlayOneShot(rumbleClip, 1f / DraftOne.CueLvl);
+            }
+            if (!running && wasRunning) // going cold: a quick sag (0.3 s), the rumble fades, then a cough
+            {
+                simState = 1; crankSim = 1f; dying = true;
+                if (coughClip) oneShot.PlayOneShot(coughClip, 0.8f / DraftOne.CueLvl); else Sfx.Cough();
+            }
+            float heat = Mathf.Clamp01(e.Tell);
+            xIdle += (0.18f + 0.2f * heat - xIdle) * Mathf.Min(1f, dt / 1.5f);
+            subT = running ? SubRun * (0.8f + 0.4f * thr) : 0f;
+            rattleT = running ? Mathf.Clamp01((Mathf.Clamp(e.Tell, 0f, 1.2f) - 0.7f) / 0.4f) * RattleMax : 0f;
             wasRunning = running;
 
             if (!running)
             {
                 if (startHeld && !dying) { simState = 1; crankSim = Mathf.Min(0.5f, crankSim + dt * 1.4f); }
-                else if (simState == 1) { crankSim = Mathf.Max(0f, crankSim - dt * (0.22f + 0.45f * crankSim)); if (crankSim <= 0.02f) { simState = 0; crankSim = 0; dying = false; } }
+                else if (simState == 1) { crankSim = Mathf.Max(0f, crankSim - dt * (dying ? 3.5f : 0.22f + 0.45f * crankSim)); if (crankSim <= 0.02f) { simState = 0; crankSim = 0; dying = false; } }
                 thr = 0;
             }
             else
@@ -106,7 +132,7 @@ namespace GrandEngine
                 thr += ((gas ? 1f : 0f) - thr) * Mathf.Min(1f, dt * 9f / DraftOne.Weight);
                 if (gas && !wasRevving) { xBase = x; lightN = 0; }
                 if (gas) x = Mathf.Max(x, xBase + (1f - xBase) * Mathf.Clamp01(e.Rev));
-                else x = Mathf.Max(0f, x - (1f - thr) * (0.35f + 1.1f * x) * 0.9f / DraftOne.Weight * dt);
+                else x = Mathf.Max(xIdle, x - (1f - thr) * (0.35f + 1.1f * x) * 0.9f / DraftOne.Weight * dt); // settles at the hot idle, not at zero
                 if (lim > 0) lim -= dt;
                 // the light ticks as the revs climb toward the green zone (lab tickCue)
                 if (gas)
@@ -134,13 +160,26 @@ namespace GrandEngine
             syn.Block(mono, n, rate);
             float dd = Mathf.Clamp(DraftOne.Duck, 0f, 0.95f);
             float aDuck = 1f - Mathf.Exp(-1f / (0.012f * rate)), aBack = 1f - Mathf.Exp(-1f / (0.18f * rate));
+            if (caughtFlag) { caughtFlag = false; catchT = 0f; if (!rumbleClip) subLvl = SubBurst; }
+            float aFall = 1f - Mathf.Exp(-1f / (0.3f * rate / 3f)), aSub = 1f - Mathf.Exp(-1f / (0.25f * rate));
             for (int i = 0; i < n; i++)
             {
                 audioTime += 1.0 / rate;
+                // sub rumble layer: never silent while running; after the catch the burst decays to the running level over ~4 s
+                catchT += 1f / rate;
+                float want = subT;
+                if (want > 0f && catchT < 4f && !rumbleClip) want = Mathf.Lerp(SubBurst, want, Mathf.SmoothStep(0f, 1f, catchT / 4f));
+                subLvl += (want > subLvl ? aSub : (subT <= 0f ? aFall : aSub)) * (want - subLvl);
+                rattleLvl += aSub * (rattleT - rattleLvl);
+                subPh += 38.0 / rate; if (subPh > 1) subPh -= 1;
+                rattlePh += (syn.P.idle / 60f * 3f) / rate; if (rattlePh > 1) rattlePh -= 1;
+                nz ^= nz << 13; nz ^= nz >> 17; nz ^= nz << 5; float nn = nz / 4294967296f * 2f - 1f;
+                nlp += 0.02f * (nn - nlp);
+                float layer = subLvl * (0.75f * Mathf.Sin((float)(subPh * 6.2831853)) + 2.5f * nlp) + rattleLvl * nn * (rattlePh < 0.5 ? 1f : 0.2f);
                 bool ducked = audioTime < duckUntil;
-                float want = DraftOne.EngLvl * (ducked ? 1f - dd : 1f);
-                engGain += (ducked ? aDuck : aBack) * (want - engGain);
-                float v = hi.Do(lo.Do(mono[i])) * engGain / DraftOne.CueLvl; // MasterLimiter adds the cue level back to the whole mix
+                float wantG = DraftOne.EngLvl * (ducked ? 1f - dd : 1f);
+                engGain += (ducked ? aDuck : aBack) * (wantG - engGain);
+                float v = (hi.Do(lo.Do(mono[i])) + layer) * engGain / DraftOne.CueLvl; // MasterLimiter adds the cue level back to the whole mix
                 for (int c = 0; c < channels; c++) data[i * channels + c] = v;
             }
         }

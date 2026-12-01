@@ -8,7 +8,7 @@ namespace GrandEngine
     {
         public static float Volume = 0.5f;
         static AudioSource[] pool; static int next;
-        static AudioClip klink, surge, perfect, clean, shortS, over, bar, ignite, ship, boom, milestone, stage, research, place, craft, pick, chip, shot, tick, hurt, bite, squeal, alarm;
+        static AudioClip klink, surge, perfect, clean, shortS, over, bar, ignite, ship, boom, milestone, stage, research, place, craft, pick, chip, cough, shot, tick, hurt, bite, squeal, alarm;
         static float barT; static int barRun;
 
         static void Init()
@@ -40,6 +40,8 @@ namespace GrandEngine
             alarm = Make(1.3f, (t, k) => Square(t, ((int)(t * 5f)) % 2 == 0 ? 660f : 440f) * 0.22f * Mathf.Clamp01((1.3f - t) * 3f));
             // Playtest 1 item 11: the old pick and shot were 0.07-0.14 s clicks, lost under the engine. Louder, longer placeholders until Sound's clips.
             pick = Make(0.2f, (t, k) => Noise() * Env(t, 35f) * 0.8f + Bell(t, 520f, 20f) * 0.5f + Sin(t, 140f) * Env(t, 25f) * 0.5f);
+            // placeholder for Sound's eng_cold_cough.wav: one low cough, then three cooling ticks
+            cough = Make(2.5f, (t, k) => (Noise() * 0.6f + Sin(t, 60f) * 0.8f) * Env(t, 9f) * 0.7f + Bell(t - 0.9f, 2100f, 60f) * 0.25f + Bell(t - 1.5f, 1900f, 60f) * 0.2f + Bell(t - 2.1f, 1700f, 60f) * 0.15f);
             chip = Make(0.07f, (t, k) => Noise() * Env(t, 90f) * 0.6f + Bell(t, 1100f, 70f) * 0.3f);
         }
 
@@ -101,6 +103,7 @@ namespace GrandEngine
         public static void Squeal(bool big) { Init(); Play(squeal, big ? 0.8f : 0.5f, big ? 0.55f : Random.Range(0.9f, 1.2f)); }
         public static void Alarm() { Init(); Play(alarm, 0.7f); }
         public static void Pick() { Init(); Play(pick, 1f, Random.Range(0.9f, 1.1f)); }
+        public static void Cough() { Init(); Play(cough, 0.8f); }
         public static void Chip() { Init(); Play(chip, 0.6f, Random.Range(0.85f, 1.15f)); } // each pick swing
     }
 }

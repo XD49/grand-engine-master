@@ -472,8 +472,9 @@ namespace GrandEngine
             if (State != EngineState.Burning || Revving) return;
             int cost = PushCostNow;
             if (Count < cost) { Flash?.Invoke($"NEED {cost} FUEL TO PUSH", new Color(1f, 0.6f, 0.3f)); return; }
-            Revving = true; Rev = 0;
+            Revving = true; Rev = RevCurve.Start; revThr = 0f;
         }
+        float revThr;
 
         public void ReleaseRev()
         {
@@ -652,7 +653,12 @@ namespace GrandEngine
                 if (InRed && !redWarned) { redWarned = true; Flash?.Invoke("IN THE RED: PAYS DOUBLE. HOW FAR WILL IT GO?", new Color(1f, 0.35f, 0.25f)); Telemetry.Log("enter_red", "heat", Heat, "pushes", Pushes, "seconds", Time.time - burnStart); }
                 if (Revving && State == EngineState.Burning)
                 {
-                    Rev += dt / Tune.RevTime * (0.55f + 0.9f * Rev);
+                    // Playtest 1 item 7: the lab's natural curve (studio.html soundTick): the needle climbs fast, then slows toward redline
+                    revThr += (1f - revThr) * Mathf.Min(1f, dt * 9f / DraftOne.Weight);
+                    int gear = Mathf.Min(Pushes + 1, DraftOne.Gears);
+                    float up = DraftOne.RevSpeed * RevCurve.K * RevCurve.Torque(Rev) * revThr / (1f + DraftOne.GearSlow * (gear - 1));
+                    float down = (1f - revThr) * (0.35f + 1.1f * Rev) * 0.9f / DraftOne.Weight;
+                    Rev = Mathf.Max(0f, Rev + (up - down) * dt);
                     if (Rev >= 1f) { Rev = 1f; ReleaseRev(); }
                 }
                 if (State == EngineState.Burning && contents.Count == 0) { Ship(true); return; }
@@ -715,6 +721,8 @@ namespace GrandEngine
             coreMat.SetColor("_EmissionColor", hot * glow);
             coreLight.intensity = (Running ? 1.5f + 25f * Mathf.Pow(r, 3f) : 0.3f) * flicker;
             coreLight.color = hot;
+            // Playtest 1 item 12: the relic shows the heat on its stacks (bright) and pipes (a dull red until it runs hot)
+            if (Relic != null) RelicBuild.SetHeat(hot * glow * 1.4f, hot * Mathf.Max(0f, glow - 0.2f) * 0.6f);
             if (Running) IsoCamera.Rumble(0.03f + Mathf.Pow(Mathf.Max(0, r - 0.45f), 2f) * 1.1f); // item 12: a light rumble the whole burn, growing with heat
             core.localScale = coreSize * (1f + (Running ? 0.03f * r * Mathf.Sin(Time.time * (10f + 40f * r)) : 0f) + 0.04f * StepPop);
         }

@@ -9,7 +9,7 @@
     },
     {
       "dept": "coder",
-      "doing": "Playtest 1 fixes 5, 6, 8, 11 in (Space idle in burns, F ignite from third person drops to the burn view, relic deck fitted to the grid, louder gun and pick sounds). Retune 5 batch paused: 4.75 of 8 runs. Not committed",
+      "doing": "Playtest 1 batch 2 in: heat idle + start rumble + cold cough (9, 10), heat glow on the relic stacks and pipes (12), the lab needle curve (7, revs now 2-4 s). Not committed",
       "waiting": "Systems: raid/defence tuning (wave_hold_strain 80?), iron veins in the power field; the Lead's commit",
       "blocked": ""
     },
@@ -21,8 +21,8 @@
     },
     {
       "dept": "sound",
-      "doing": "Ready: engine reward set (ArtSource/Sound/RewardSet-engine) and loudness demo mp3",
-      "waiting": "Coder wires the switch after R1c (#25); director's answer on the Rule card; licence file",
+      "doing": "Track 3 clips delivered: gun, hit, die, mining in ArtSource/Sound/EngineSet/",
+      "waiting": "Coder A/B switch; licence proof for stock sounds",
       "blocked": ""
     },
     {

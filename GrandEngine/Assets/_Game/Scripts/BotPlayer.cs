@@ -612,7 +612,7 @@ namespace GrandEngine
                 else if (noShip) { } // R13: never rev, never feed coal, never ship: the burn runs until it flames out
                 else if (E.State == EngineState.Burning && !shipping && Time.time >= next)
                 {
-                    bool starving = E.StarveIn < 2.5f;
+                    bool starving = E.StarveIn < 1f + 2.3f * (1f + DraftOne.GearSlow * Mathf.Min(E.Pushes, DraftOne.Gears - 1)); // item 7: a rev now takes ~2-4 s; don't start one the fuel can't finish
                     if (starving) { var cards = En.Cards(); int ci = cards.FindIndex(c => c.t == OreType.Coal); if (ci >= 0) { En.FeedCard(cards[ci]); starving = false; } }
                     bool wantShip = E.Tell >= stopTell || E.Pushes >= maxPush || starving || !E.CanPush;
                     if (wantShip && E.Pushes > 0 || starving) { shipping = true; In.FakePress(K.Ignite); pressT = Time.time; }

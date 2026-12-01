@@ -86,7 +86,7 @@ namespace GrandEngine
                 r.Phase(90f * i);                                              // a quarter turn apart so they don't fire in lockstep
                 var s = new RelicSide { side = g, holder = h, rig = r };
                 for (int m = 1; m <= 40; m++) { var t = r.Part("Mouth_S_" + m); if (t == null) break; s.mouths.Add(t); }
-                if (useEngine) FitToFootprint(arm.transform);                  // Playtest 1 item 8: the deck edge meets the grid edge
+                if (useEngine) { FitToFootprint(arm.transform); HeatParts(r); }   // before SetupCut, which keeps these parts' materials for the x-ray swap                  // Playtest 1 item 8: the deck edge meets the grid edge
                 s.lever = LeverBox.Make(h, g);
                 s.SetupCut(sh, Steel);
                 sides[g] = s;
@@ -97,6 +97,32 @@ namespace GrandEngine
         // The Blender arm's deck stops about 1 m short of the engine's 31 x 31 footprint (EngineCore.Half), so inserters on the
         // first buildable tile reached over nothing. Scale the arm (about the engine centre) until its outer edge is the grid edge.
         // The lever box is not part of the arm, so it stays where it was and now stands on the deck edge.
+        // Playtest 1 item 12: the heat glow shows on the exhaust stacks, their bases and the pipe run (the old glowing core is hidden
+        // in the beam pit). They share two emissive copies of their own materials, so one call sets the glow on all four sides.
+        static Material heatSteel, heatPipe;
+        static void HeatParts(RelicRig rig)
+        {
+            foreach (var r in rig.GetComponentsInChildren<Renderer>(true))
+            {
+                bool stack = r.name == "StackBases" || r.name.StartsWith("Stack_"), pipe = r.name == "Pipes";
+                if (!stack && !pipe || r.sharedMaterial == null) continue;
+                ref Material m = ref (stack ? ref heatSteel : ref heatPipe);
+                if (m == null)
+                {
+                    m = new Material(r.sharedMaterial) { name = stack ? "RelicHeat_Steel" : "RelicHeat_Pipe" };
+                    m.EnableKeyword("_EMISSION");
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                    m.SetColor("_EmissionColor", Color.black);
+                }
+                r.sharedMaterial = m;
+            }
+        }
+        public static void SetHeat(Color stacks, Color pipes)
+        {
+            if (heatSteel) heatSteel.SetColor("_EmissionColor", stacks);
+            if (heatPipe) heatPipe.SetColor("_EmissionColor", pipes);
+        }
+
         static void FitToFootprint(Transform arm)
         {
             float ext = 0f;
