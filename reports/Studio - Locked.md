@@ -38,6 +38,7 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | art-palette | **Revise**: the sky must follow a **day and night cycle**. | Art |
 | 2026-12-01 | snd-rule-audio | **Revise**: the engine is **loud only during the ignition**; otherwise it sits behind everything, **never gone**, so you hear at once when it goes cold, and never annoying. The project's sounds are stock effects; their licence file is on the director's laptop. | Sound, Coder |
 | 2026-12-01 | snd-bells | **Revise**: the director needs to **hear** the reward-sound options before choosing (audio mockups). | Sound |
+| 2026-12-01 | (director) | **Engine names change**: the engine you operate in the base is **the Grand Engine** (replaces "Waking Engine"); the god becomes **the God Engine(s)** or something equally plain ("easy to understand"). The player is still the Grand Engine Master. GM is drafting the exact god name and knock-on changes; this replaces the gm-lore naming. | All |
 
 ## Not locked yet (on the board)
 - Engine pick (eng-relic-option) and the collider fix (eng-code-notes): still open.
