@@ -1,5 +1,7 @@
 # Level Designer: the phase 1 yard made symmetric, with the port B Gasket (card draft)
 
+> **Superseded 2026-12-02.** The director meant the build line (the power field outline), not the ore. See `Level Designer - Phase 1 build line symmetric.md`.
+
 Level Designer, 2026-12-02. This answers the director on ld-court-r3 (`Studio - Locked.md`):
 > "Yes, port B … The phase 1 buildable layout is not symmetric: fix it." The trays are also being made symmetric (sys-engine-trays: Y2 kept, stairs up from both sides).
 

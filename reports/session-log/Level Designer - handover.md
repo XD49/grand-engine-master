@@ -1,6 +1,6 @@
-# Level Designer: handover (2026-12-02, round 3)
+# Level Designer: handover (2026-12-02, round 4)
 
-**State:** the card draft for the symmetric phase 1 yard + port B has gone to the Lead. Waiting on the card and on Systems' symmetric Y2 numbers. Landmarks (job 6) wait.
+**State:** a new card draft (ld-yard-symmetric v2: the build line) has gone to the Lead. Waiting on the director. Landmarks (job 6) wait.
 
 ## Locked by the director (`Studio - Locked.md`)
 - **ld-map-rings: L2.** The ore stays put when the engine is 2×.
@@ -11,25 +11,23 @@
   - Frozen ore and R3 as drawn.
   - **"The phase 1 buildable layout is not symmetric: fix it."**
   - Watch the trays: sys-engine-trays wants Y2 symmetric, with stairs from both sides.
+- **sys-engine-trays: Z2 twin basins, LOCKED** (±10..11, fuel inner, ore outer; stairs ±7..8 both sides).
+- **ld-yard-symmetric v1: REVISE.** The director meant the highlighted build line, not the ore.
 - **Frost crust look:** reopened ("needs textures"). Art redoes it. Frozen ore itself stays locked.
 
-## Waiting for the card (sent to the Lead 2026-12-02)
-- **Doc:** `reports/Level Designer - Phase 1 yard symmetric + port B.md`.
-- **Pictures:** `Level Designer - phase 1 yard now vs symmetric.png`, `Level Designer - court with port B.png`. Script: `tools/level/ld_sym.py`.
+## Waiting for the card: ld-yard-symmetric v2 (sent 2026-12-02)
+- **Doc:** `reports/Level Designer - Phase 1 build line symmetric.md`. Picture: `Level Designer - phase 1 build line today vs symmetric.png`. Script: `tools/level/ld_field.py`.
 - **Cause:**
-  - my S2 yard was uneven;
-  - `Layout.cs` `PlaceRings` jitters, rolls and flips ring 0.
-  - `Ruin.cs` isn't involved, and `Power.Covers` is already symmetric.
-- **Fix:**
-  - stairs on both sides (±7..8), a centred pile 6 m out;
-  - ring 0 fixed and mirrored: inner pairs on the basin lines (±11.5, 16 m out; coal west, iron east); outer pairs at ±25, 19 m out (copper | iron);
-  - port B centred over tiles −12..+12 (25 m; Systems' Z2 twin basins at ±11..12, fuel inner, ore outer).
-- **Card questions:**
-  1. the symmetric yard as drawn;
-  2. port B at 25 m rather than 24, so the outer basin lanes clear.
-- Systems' locked R3 retune: walls can be built inside the port at half price (not on belt tiles); `gap_cap_per_8m` 6.
+  - the line is the power field outline (`Power.cs` Make/Tick): a 59 × 22.5 m box drawn only on open faces;
+  - in phase 1 it's on one face only, and 2 open sides make an L with a notch;
+  - nothing else limits building (Builder.Check).
+- **Options:**
+  - A ★: a square ring out to 46 m, split on the diagonals; the open quarter lit, sealed quarters dashed and dim;
+  - B: the whole ring powered;
+  - or keep today's box.
+- Ore unchanged in all of them.
 
-## Card ld-yard-symmetric is up; waiting for the director (the trays card first)
+## Superseded: the v1 yard draft (moved the ore; not what the director meant)
 - **Z2 version is ready:**
   - pictures `... phase 1 yard now vs symmetric (Z2).png` and `... court with port B (Z2).png`;
   - section "Z2 version" in the yard doc.
