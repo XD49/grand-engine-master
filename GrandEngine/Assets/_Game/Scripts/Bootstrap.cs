@@ -42,6 +42,16 @@ namespace GrandEngine
             gm.SetTextureScale("_BaseMap", new Vector2(mh, mh));
             gm.SetFloat("_Smoothness", 0.1f);
             ground.GetComponent<Renderer>().sharedMaterial = gm;
+            // rule 17: the trays' basin pits sink below the ground (to -0.55), so the ground gets holes cut under them
+            var holes = LayoutModels.GroundHoles();
+            if (holes.Count > 0)
+            {
+                var cut = LayoutModels.GroundMesh(new Vector2(0.5f - mh, 0.5f - mh), new Vector2(0.5f + mh, 0.5f + mh), holes);
+                ground.transform.position = Vector3.zero; ground.transform.localScale = Vector3.one;
+                ground.GetComponent<MeshFilter>().sharedMesh = cut;
+                ground.GetComponent<MeshCollider>().sharedMesh = cut;
+                gm.SetTextureScale("_BaseMap", Vector2.one);
+            }
 
             // Sun
             var sun = new GameObject("Sun").AddComponent<Light>();

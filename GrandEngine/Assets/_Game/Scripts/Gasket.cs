@@ -4,16 +4,16 @@ using UnityEngine;
 namespace GrandEngine
 {
     // The Gasket: the old knee-high forecourt footing round the court (Locked ld-buildline A + port B, Level Designer build sheet
-    // "Phase 1 build line symmetric" section 4, Art v04 make_gasket_portb_s0.py). A square at gasket_half_m 48.5 from the centre,
+    // "Phase 1 build line symmetric" section 4, Art v04 make_gasket_portb_s0.py). A square at gasket_half_m 49.5 (outer line) from the centre,
     // 1 m thick, 0.6 m high. One intake port per face, -12..+12 (a flush sill you walk over), and a 6 m exhaust gap at each corner
     // (the pieces stop 3 m short of the corner). Two ruined piers flank each port with the stroke dots 1-3-4-2.
     // Build rules: the footing row takes only walls (at foundation_wall_cost_mult 0.5); the sill also takes belts and splitters.
     // A sealed face's port is shut (a rubble seal) until that face opens. L2 maps only (ore_layout 4); gasket_on 0 turns it off.
-    // Grid: the footing is drawn on the tile row at 48 (47.5..48.5), so a wall sits on whole tiles; Art's line is 48..49.
+    // Grid: the footing is drawn on the tile row at 49 (48.5..49.5, gasket_half_m 49.5), so a wall sits on whole tiles (Art v05, the 25 m port).
     public static class Gasket
     {
         public static bool On => Layout.OreOn && Layout.OreSet == 4 && Knobs.GetI("gasket_on", 1) == 1;
-        public static float Line => Knobs.Get("gasket_half_m", 48.5f);
+        public static float Line => Knobs.Get("gasket_half_m", 49.5f);
         public static int Row => Mathf.FloorToInt(Line); // the tile row the footing sits on (48)
         public static int PortHalf => Mathf.RoundToInt(Knobs.Get("gasket_port_half_m", 12f));
         public static float CornerGap => Knobs.Get("gasket_corner_m", 3f); // per face: the pieces stop this far short of the corner line
@@ -67,6 +67,18 @@ namespace GrandEngine
             if (!On) return;
             var root = new GameObject("Gasket").transform; root.SetParent(parent, false);
             var rng = new System.Random(7);
+            // rule 17: Art's Gasket (walls, sills, piers, dots, fallen blocks, COL_* boxes). The rubble seals stay code until the
+            // model has its Seal_<face> + COL_Seal parts; the code boxes below are only the fallback.
+            var model = LayoutModels.Place(LayoutModels.Gasket, root, Quaternion.identity, null, Layers.Wall);
+            if (model)
+            {
+                // Art v06: Face_<f> > Seal_<f> (SealRubble_<f> + COL_Seal_<f>), shown as a whole while that face is sealed
+                bool all = true;
+                for (int s = 0; s < 4; s++) { var t = LayoutModels.Find(model, "Seal_" + "NESW"[s]); seals[s] = t ? t.gameObject : null; if (!t) all = false; }
+                if (!all) { LayoutModels.Placeholder("Gasket Seal_<face> (port rubble seals)"); foreach (var g in seals) if (g) g.SetActive(false); MakeSeals(root, rng); }
+                Tick();
+                return;
+            }
             float r = Row, h = Height, end = Line - CornerGap;
             var stone = new Color(0.55f, 0.52f, 0.48f); var broke = new Color(0.47f, 0.44f, 0.41f); var sill = new Color(0.61f, 0.58f, 0.54f);
             for (int s = 0; s < 4; s++)
@@ -88,7 +100,7 @@ namespace GrandEngine
                 // the piers, just outside the port (+-12..13.6), with the stroke dots on the port face
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    float c = side * (PortHalf + 0.8f), ph = 2.4f + (float)rng.NextDouble();
+                    float c = side * (PortHalf + 1.5f), ph = 2.4f + (float)rng.NextDouble(); // Art v05: piers centred 13.5 out
                     Prim.Box("PierPlinth", root, Sz(1.9f, 0.3f, 1.9f), o * r + a * c, broke, true);
                     Prim.Box("Pier", root, Sz(1.6f, ph, 1.6f), o * r + a * c, new Color(0.69f, 0.66f, 0.61f), true);
                     int[] stroke = { 1, 3, 4, 2 };
@@ -98,13 +110,24 @@ namespace GrandEngine
                         Prim.Box("StrokeDot" + stroke[j], root, Sz(0.06f, dz, dz), o * r + a * (c - side * 0.82f) + Vector3.up * (2.1f - j * 0.32f), new Color(0.78f, 0.62f, 0.28f), false);
                     }
                 }
-                // the seal: a rubble bank across a sealed port, gone when the face opens
+            }
+            MakeSeals(root, rng);
+            Tick();
+        }
+
+        // the seal: a rubble bank across a sealed port, gone when the face opens (PLACEHOLDER until Art's Seal parts)
+        static void MakeSeals(Transform root, System.Random rng)
+        {
+            float r = Row; var broke = new Color(0.47f, 0.44f, 0.41f);
+            for (int s = 0; s < 4; s++)
+            {
+                var d = Grid.Dirs[s]; var o = new Vector3(d.x, 0, d.y); var a = new Vector3(-d.y, 0, d.x);
+                Vector3 Sz(float along, float y, float thick) => new Vector3(Mathf.Abs(a.x) * along + Mathf.Abs(o.x) * thick, y, Mathf.Abs(a.z) * along + Mathf.Abs(o.z) * thick);
                 var seal = new GameObject("PortSeal_" + "NESW"[s]).transform; seal.SetParent(root, false);
                 for (int i = -PortHalf; i <= PortHalf; i++)
                     Prim.Box("Rubble", seal, Sz(1f, 1.1f + (float)rng.NextDouble() * 0.7f, 1.4f), o * r + a * i, broke * 0.85f, true);
                 seals[s] = seal.gameObject;
             }
-            Tick();
         }
 
         public static void Tick()
@@ -204,7 +227,7 @@ namespace GrandEngine
             float clear = Knobs.Get("ore_gasket_clear_m", 5f);
             if (clear <= 0f || !On) return false;
             SquareRange(foot, Knobs.Get("patch_pad_m", 1f), out float lo, out float hi);
-            return hi > Line - 0.5f - clear && lo < Line + 0.5f + clear;
+            return hi > Row - 0.5f - clear && lo < Row + 0.5f + clear; // the band is the footing's tile row (48.5..49.5 on the 25 m port)
         }
     }
 }

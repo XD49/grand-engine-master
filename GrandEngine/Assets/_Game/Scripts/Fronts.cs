@@ -17,9 +17,18 @@ namespace GrandEngine
         public static readonly List<Front> Live = new List<Front>();
         public static float Last = float.NaN;
         static int nextId;
+        // Systems R3: clearing a nest buys quiet: raid points drop nest_clear_relief for the next nest_clear_raids raids
+        public static int Relief;
+        public static void NestCleared() => Relief = Knobs.GetI("nest_clear_raids", 2);
+        public static int Relieve(int points)
+        {
+            if (Relief <= 0) return points;
+            Relief--;
+            return Mathf.Max(1, Mathf.RoundToInt(points * (1f - Mathf.Clamp01(Knobs.Get("nest_clear_relief", 0.2f)))));
+        }
         public static void Reset()
         {
-            Last = float.NaN; Live.Clear(); nextId = 0;
+            Last = float.NaN; Live.Clear(); nextId = 0; Relief = 0;
             foreach (var b in Object.FindObjectsByType<BlowBy>()) if (b) Object.Destroy(b.gameObject);
         }
 

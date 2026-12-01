@@ -77,6 +77,12 @@ namespace GrandEngine
         public System.Action<long> OnShip;
 
         float ceiling, spoolFrom, spoolTo, spoolT;
+        // Director lock "A: no pause after a shift": the heat eases up over the spool in the background while the state stays
+        // Burning, so the gas works again at once. A shift released mid-spool settles the old spool first, then starts its own.
+        bool spooling; public bool Spooling => spooling;
+        // Systems: a release during the spool can't shift yet; it is graded at the release and lands at the spool end (-1 = none)
+        int queuedShift = -1; public bool ShiftQueued => queuedShift >= 0;
+        static float SpoolRevMult => Knobs.Get("spool_rev_mult", 1f);
         RunReport report;
         Material coreMat;
         Light coreLight;
@@ -304,6 +310,8 @@ namespace GrandEngine
         static void MakeOutline(EngineCore e, GameObject root)
         {
             LayoutMarks.Build(e, root.transform);
+            var m = root.GetComponent<LayoutMarks>().model;
+            if (m && BindOutline(e, root, m)) return;
             float W = 2 * R + 1;
             for (int i = 0; i < 4; i++)
             {
@@ -332,6 +340,37 @@ namespace GrandEngine
             e.coreLight.range = 40f;
             e.coreLight.intensity = 0f;
             e.fireAt = new Vector3(0f, 10f, 0f);
+        }
+
+        // rule 17: Art's outline carries the tells (Intake_0..3 rims, Core, Socket_0..5, CoreLight, FireAt); the code drives them
+        static bool BindOutline(EngineCore e, GameObject root, GameObject m)
+        {
+            var core = LayoutModels.Find(m, "Core");
+            if (!core || !core.GetComponent<Renderer>()) return false;
+            for (int i = 0; i < 4; i++)
+            {
+                var t = LayoutModels.Find(m, "Intake_" + i);
+                var r = t ? t.GetComponent<Renderer>() : null;
+                if (!r) return false;
+                r.sharedMaterial = Prim.Mat(SideColor(i));
+                e.rims[i] = r;
+            }
+            e.core = core; e.coreSize = core.localScale;
+            e.coreMat = Prim.Emissive(new Color(0.25f, 0.13f, 0.08f));
+            core.GetComponent<Renderer>().sharedMaterial = e.coreMat;
+            for (int i = 0; i < Tune.Sockets; i++)
+            {
+                var t = LayoutModels.Find(m, "Socket_" + i);
+                if (t && t.GetComponent<Renderer>()) e.socketVis.Add(t.GetComponent<Renderer>());
+            }
+            var lt = LayoutModels.Find(m, "CoreLight");
+            var lg = lt ? lt.gameObject : new GameObject("CoreLight");
+            if (!lt) { lg.transform.SetParent(root.transform, false); lg.transform.localPosition = new Vector3(0f, 12f, 0f); }
+            e.coreLight = lg.AddComponent<Light>();
+            e.coreLight.type = LightType.Point; e.coreLight.range = 40f; e.coreLight.intensity = 0f;
+            var fa = LayoutModels.Find(m, "FireAt");
+            e.fireAt = fa ? root.transform.InverseTransformPoint(fa.position) : new Vector3(0f, 10f, 0f);
+            return true;
         }
 
         static EngineCore Finish(EngineCore e, GameObject root)
@@ -505,7 +544,7 @@ namespace GrandEngine
             grace = RedStart + GraceNow;
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
             redEmbers = 0; redWarned = false; mendIn = 0;
-            Pushes = 0; Steps = 0; shifts.Clear(); Revving = false; Rev = 0; LastShift = -1; RollWindow();
+            Pushes = 0; Steps = 0; shifts.Clear(); Revving = false; Rev = 0; LastShift = -1; RollWindow(); spooling = false; queuedShift = -1;
             PerfectStreak = 0; BestPerfect = 0;
             VentsLeft = Tune.VentsPerRun;
             report = new RunReport { ceiling = ceiling, grace = grace, limit = limit, startHeat = Heat, catalysts = Sockets };
@@ -535,6 +574,7 @@ namespace GrandEngine
             int r = Tune.Grade(Rev, WinCenter, WinHalf, WinHalf * EngineTree.PerfectFrac);
             Telemetry.Log("shift", "result", Tune.ShiftName[r], "rev", Rev, "win_lo", WinLo, "win_hi", WinHi, "heat", Heat, "in_red", InRed);
             if (DraftOne.On) ShiftSounds.Shift(r); // Draft 1: the shift sounds on the release, like the lab
+            if (spooling) { queuedShift = r; Telemetry.Log("shift_held", "result", Tune.ShiftName[r], "spool_t", spoolT); return; } // lands at the spool end
             Push(r);
         }
 
@@ -554,14 +594,16 @@ namespace GrandEngine
             if (State != EngineState.Burning) return;
             int cost = PushCostNow;
             if (Count < cost) { Flash?.Invoke($"NEED {cost} FUEL TO PUSH", new Color(1f, 0.6f, 0.3f)); return; }
+            if (spooling) { queuedShift = -1; SettleSpool(); if (State != EngineState.Burning) return; } // scripts only: the last shift's spool lands first (its grade, its step)
             for (int i = 0; i < cost; i++) contents.RemoveAt(0); // burned: its value stays in the pay
             float g = Mathf.Pow(Tune.IncGrowth, Pushes) * Omens.RampMult, f = Tune.ShiftHeat[result];
             pendingShift = result;
             spoolFrom = Heat;
             spoolTo = Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g) * f, Random.Range(Tune.RedPushLo, Tune.RedPushHi) * f);
             spoolT = 0;
-            State = EngineState.Spooling;
-            IsoCamera.Kick(0.2f);
+            spooling = true;
+            RollWindow(); // the next rev's window is set now, so it can't move under a rev that starts mid-spool
+            // UI rule 9: no kick at the start of every shift; the result's own kick comes at the spool end
         }
 
         public void Vent()
@@ -588,6 +630,8 @@ namespace GrandEngine
         {
             ShiftSounds.ResetRun(); // Draft 1: shipping ends the combo and the perfect run
             if (State != EngineState.Burning) return;
+            queuedShift = -1; // a held release is dropped: the ship ends the burn
+            if (spooling) { SettleSpool(); if (State != EngineState.Burning) return; } // a ship mid-spool counts the shift first
             int oreKinds = (forgeIn[0] > 0 ? 1 : 0) + (forgeIn[1] > 0 ? 1 : 0) + (forgeIn[2] > 0 ? 1 : 0);
             float odds = NextMeltOdds();
             bool redline = !flameOut && Pushes > 0 && odds >= Tune.RedlineOdds;
@@ -677,7 +721,7 @@ namespace GrandEngine
             Fuel = 0;
             seen = 0; eatT = 0; handItems = 0;
             forgeIn[0] = forgeIn[1] = forgeIn[2] = 0;
-            Pushes = 0; Steps = 0; Revving = false; Rev = 0; mendIn = 0;
+            Pushes = 0; Steps = 0; Revving = false; Rev = 0; mendIn = 0; spooling = false; queuedShift = -1;
             Heat = Tune.HeatIdle;
             Sockets = 0; // catalysts are used up by the burn
             RefreshSockets();
@@ -707,22 +751,41 @@ namespace GrandEngine
                 {
                     // Playtest 1 item 7: the lab's natural curve (studio.html soundTick): the needle climbs fast, then slows toward redline
                     revThr += (1f - revThr) * Mathf.Min(1f, dt * 9f / DraftOne.Weight);
-                    int gear = Mathf.Min(Pushes + 1, DraftOne.Gears);
-                    float up = DraftOne.RevSpeed * RevCurve.K * RevCurve.Torque(Rev) * revThr / (1f + DraftOne.GearSlow * (gear - 1));
+                    int gear = Mathf.Min(Pushes + (spooling ? 1 : 0) + 1, DraftOne.Gears); // mid-spool the rev is already in the next gear
+                    float up = DraftOne.RevSpeed * RevCurve.K * RevCurve.Torque(Rev) * revThr / (1f + DraftOne.GearSlow * (gear - 1)) * (spooling ? SpoolRevMult : 1f);
                     float down = (1f - revThr) * (0.35f + 1.1f * Rev) * 0.9f / DraftOne.Weight;
                     Rev = Mathf.Max(0f, Rev + (up - down) * dt);
                     if (Rev >= 1f) { Rev = 1f; ReleaseRev(); }
                 }
                 if (State == EngineState.Burning && contents.Count == 0) { Ship(true); return; }
             }
-            if (State == EngineState.Spooling)
+            if (spooling && State == EngineState.Burning)
             {
                 spoolT += dt / Tune.SpoolTime;
                 Heat = Mathf.Lerp(spoolFrom, spoolTo, Mathf.SmoothStep(0, 1, spoolT));
                 report.Note(Heat);
                 CheckMelt();
-                if (!Running) return;
-                if (spoolT >= 1f)
+                if (!Running) { spooling = false; return; }
+                if (spoolT >= 1f) SettleSpool();
+            }
+            else if (State == EngineState.Idle)
+            {
+                Heat = Mathf.MoveTowards(Heat, Tune.HeatIdle, 0.5f * dt);
+            }
+            else if (State == EngineState.Report)
+            {
+                reportT += dt;
+                if (reportT > 12f) CloseReport();
+            }
+            UpdateTail(dt);
+        }
+
+        // the spool lands: the heat reaches its target and the shift's grade and step count
+        void SettleSpool()
+        {
+            if (!spooling) return;
+            spooling = false;
+            {
                 {
                     Heat = spoolTo;
                     Pushes++;
@@ -736,8 +799,6 @@ namespace GrandEngine
                     else if (sr != 1) PerfectStreak = 0;
                     var sc = sr == 2 ? new Color(0.5f, 1f, 0.6f) : sr == 1 ? new Color(0.85f, 0.95f, 1f) : sr == 0 ? new Color(0.8f, 0.8f, 0.8f) : new Color(1f, 0.3f, 0.2f);
                     Flash?.Invoke(Tune.ShiftName[sr] + (red ? "  RED x2 STEP" : "") + $"   x{1f + Tune.PushStep * Steps:0.##}", sc);
-                    RollWindow();
-                    State = EngineState.Burning;
                     StepPop = 1f;
                     // v7.4.1: each result feels different (sound, shake, fire)
                     if (!DraftOne.On) Sfx.Shift(sr, PerfectStreak);
@@ -749,15 +810,11 @@ namespace GrandEngine
                     Telemetry.Log("push", "pushes", Pushes, "from", spoolFrom, "heat", Heat, "in_red", spoolFrom >= RedStart, "result", Tune.ShiftName[pendingShift], "mult", Multiplier, "projected", Projected, "count", Count);
                 }
             }
-            else if (State == EngineState.Idle)
-            {
-                Heat = Mathf.MoveTowards(Heat, Tune.HeatIdle, 0.5f * dt);
-            }
-            else if (State == EngineState.Report)
-            {
-                reportT += dt;
-                if (reportT > 12f) CloseReport();
-            }
+            if (queuedShift >= 0 && State == EngineState.Burning) { int q = queuedShift; queuedShift = -1; Push(q); } // the held release lands now
+        }
+
+        void UpdateTail(float dt)
+        {
 
             if (SidesOpen != shownSides) { shownSides = SidesOpen; for (int i = 0; i < 4; i++) if (rims[i]) rims[i].sharedMaterial = Prim.Mat(SideColor(i)); }
             fire.SetTier(Running ? FireTier : Smelting ? 1 : 0);

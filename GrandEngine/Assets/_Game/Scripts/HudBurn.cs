@@ -239,7 +239,7 @@ namespace GrandEngine
             float bw = w / 4f;
             float popK = 1f + 0.35f * e.StepPop;
             var multStyle = new GUIStyle(big) { fontSize = Mathf.RoundToInt(46 * s * popK) };
-            Box(new Rect(x, y, bw - 8 * s, 78 * s), "Multiplier", e.State == EngineState.Spooling ? "..." : $"x{e.Multiplier:0.##}", multStyle, Color.Lerp(new Color(0.94f, 0.48f, 0.23f), Color.white, e.StepPop));
+            Box(new Rect(x, y, bw - 8 * s, 78 * s), "Multiplier", e.Spooling ? "..." : $"x{e.Multiplier:0.##}", multStyle, Color.Lerp(new Color(0.94f, 0.48f, 0.23f), Color.white, e.StepPop));
             var numStyle = new GUIStyle(mid) { fontSize = Mathf.RoundToInt(30 * s) };
             Box(new Rect(x + bw, y, bw - 8 * s, 78 * s), "Forges if shipped now", $"{e.ForgePreview} bars", numStyle, Color.white, Tune.Combos ? $"from {e.ForgeIn} ore   stage +{e.Projected:N0}" : $"{e.ForgeIn} ore  +{e.ForgeValue:N0} score");
             var stStyle = new GUIStyle(numStyle);
@@ -321,7 +321,7 @@ namespace GrandEngine
             Fill(new Rect(gauge.x + gauge.width * 0.985f, gauge.y, gauge.width * 0.015f, gauge.height), new Color(1f, 0.25f, 0.2f, 0.9f));
             if (e.Revving || e.Rev > 0) Fill(new Rect(gauge.x + gauge.width * e.Rev - 2 * s, gauge.y - 3 * s, 4 * s, gauge.height + 6 * s), Color.white);
             ry += 20 * s;
-            GUI.Label(new Rect(rx, ry, rw, 22 * s), e.State == EngineState.Spooling ? "shifting..." : "HOLD Q rev, E shift    HOLD F ship    V vent", lab);
+            GUI.Label(new Rect(rx, ry, rw, 22 * s), e.Spooling ? "shifting..." : "HOLD Q rev, E shift    HOLD F ship    V vent", lab);
             if (en.ShipHold > 0) Bar(new Rect(rx, ry + 22 * s, rw, 8 * s), en.ShipHold, new Color(0.4f, 1f, 0.5f));
 
             // combo pop over the panel

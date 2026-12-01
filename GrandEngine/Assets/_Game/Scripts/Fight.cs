@@ -171,6 +171,8 @@ namespace GrandEngine
             var nest = Nest.I;
             bool fromNest = nest != null; // a nest you left: the raid comes from it, a bit bigger
             if (fromNest) points = Mathf.RoundToInt(points * Knobs.Get("nest_raid_mult", 1.2f));
+            int relief = Fronts.Relief; points = Fronts.Relieve(points);
+            if (relief > 0) Note($"RELIEF: a cleared nest keeps this raid smaller ({points} points, {Fronts.Relief} more)");
             RaidSide = fromNest ? nest.side : PickSide();
             // R3 smoke fronts: the raid comes out of a fog bank (the Blow-by) on a bearing that moves each raid; big raids from 2 fronts
             bool fr = Fronts.On && OpenCount > 0; float fdeg = 0f, fdeg2 = float.NaN; int f1 = 0, f2 = 0;
@@ -285,7 +287,7 @@ namespace GrandEngine
         }
         static bool firstHintShown;
         static float SumGaps() { float s = 0f; foreach (var g in gaps) s += g; return s; }
-        public static float EdgeFar => Layout.OreOn ? Mathf.Min(EngineCore.Half + Layout.P("ore_ring2_max_m") + 6f, Layout.MapHalf - 4f) : Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f); // raiders come from just past ring 2
+        public static float EdgeFar => Layout.OreOn ? Mathf.Min(Mathf.Max(EngineCore.Half + Layout.P("ore_ring2_max_m") + 6f, GrandEngine.Gasket.On ? GrandEngine.Gasket.Line + Knobs.Get("front_wall_gap_m", 35f) : 0f), Layout.MapHalf - 4f) : Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f); // raiders come from just past ring 2
         static int PickSideExcept(int not)
         {
             var l = new List<int>(); for (int s = 0; s < 4; s++) if (Open[s] && s != not) l.Add(s);

@@ -674,7 +674,7 @@ namespace GrandEngine
                 if (E.Revving)
                 {
                     // Draft 1 keys: hold Q (gas), tap E to shift at the target; let go of Q to give up (Space no longer revs)
-                    if (E.Rev >= target) { In.FakeTap(K.ShiftUp); yield return null; In.FakeRelease(K.Gas); next = Time.time + Random.Range(0.5f, 1.6f); }
+                    if (E.Rev >= target) { In.FakeTap(K.ShiftUp); yield return null; In.FakeRelease(K.Gas); next = Time.time + Random.Range(0.15f, 0.4f); } // no pause after a shift: a quick human gap
                     else if (Time.time - pressT > 6f) { In.FakeRelease(K.Gas); next = Time.time + Random.Range(0.5f, 1.6f); }
                 }
                 else if (noShip) { } // R13: never rev, never feed coal, never ship: the burn runs until it flames out

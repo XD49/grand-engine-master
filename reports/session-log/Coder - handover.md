@@ -1,8 +1,22 @@
-# Coder handover (2026-12-01, updated after compaction ~23:00)
+# Coder handover (updated 2026-12-02 ~03:40)
 
 Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push or switch branches; the Lead commits.
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
+
+## DONE 2026-12-02 ~04:00: Systems shift rules + Gasket reading 1 (uncommitted)
+- Release mid-spool: graded at release, held (queuedShift, telemetry shift_held), lands in SettleSpool's end; a ship drops it. spool_rev_mult knob (1); the mid-spool rev uses the next gear. The 0.2 kick per shift is gone (UI rule 9).
+- Reading 1: gasket_half_m 73.5 (row 73), gasket_model_ver 6 (Seal_<face> toggled by Tick, code seals only if missing), L2 preset ring 2 56-66 + map 120, front_wall_gap_m 35 in Fight.EdgeFar (= 108.5), foundation_wall_cost_mult 0.35.
+- Bots: 14 min with models (row 49): raid held, 0 destroyed, 4 place fails, 2 teleports. 14 min reading 1: raid held, 0 teleports, but only 3 burns (8 before): watch on PC1.
+- NEXT: HUD v1 + #41 with UI chained-shift rules; C3 R=15 fixes (RelicBuild.cs:147 LeverBox.Spot, :208 RelicView.CamPos); F-on-Pulpit waits for the lever station.
+
+## DONE 2026-12-02 ~03:40: no-pause shift + 25 m port + nest relief + layout model import (uncommitted; R3 is fb01ade)
+- No pause after a shift (director lock A): EngineCore keeps State = Burning through the spool (private `spooling`, public `Spooling`); the heat eases in the background; SettleSpool() applies the grade/step at spool end, or first when the next shift (Push) or a ship lands mid-spool; RollWindow moved to Push so a rev started mid-spool grades on a fixed window. HudBurn uses e.Spooling. Bot post-shift wait 0.15-0.4 s. Bot 6 min: shifts graded right, ~3 s apart.
+- 25 m port: gasket_half_m 49.5 (row 49 = 48.5..49.5), gasket_corner_m 4 (wall ends 45.5 like Art v05), TooClose band = Row +-0.5, fallback piers at 13.5.
+- nest_clear_relief 0.2 + nest_clear_raids 2: Nest.Kill -> Fronts.NestCleared; Fight.StartRaid -> Fronts.Relieve (bot note RELIEF).
+- Import hook (rule 17): new LayoutModels.cs. Loads Assets/_Game/Art/Layout/<prefix>* (highest, or pinned: gasket_model_ver 5, outline_model_ver 0 = highest; layout_models 0 = code boxes). COL_* -> hidden MeshCollider (trays + Gasket on Wall layer 10; COL_Engine default layer). Outline v05 replaces code steps + root BoxCollider; EngineCore.BindOutline drives its Intake_0..3 / Core / Socket_0..5 / CoreLight / FireAt. Trays module x4 (FaceRot). Gasket v05 + code rubble seals (PLACEHOLDER log until Seal parts). Ground = cut mesh with holes under trays meshes below -0.1 (basins). Missing file -> code boxes + "PLACEHOLDER:" log.
+- Mouth pads/slots (code boxes) are no longer drawn with the trays model.
+- Open: Gasket v06 (far wall, row 73) not used; v06 has seals. Builds need Resources/Layout copies.
 
 ## DONE ~03:05: R3 smoke fronts + frozen ore BUILT + TESTED (uncommitted). Stopped here: usage limit.
 - Files: new Fronts.cs (fronts + BlowBy bank), Fight.cs, Gleaner.cs (gap-seek, PickChew per front, Solid), Gasket.cs (Barrier/FindGap/TestWalls), Deposit.cs (frozenFace, frost crust, Nearest skip), Layout.cs (FrozenSlots), Builder.cs, BotPlayer.cs (bot_wall_mode), knobs.csv (+26 R3 rows), tools/bot/run.sh + bot_run.cs (knob=value args), tools/bot/README.md (6 passes).

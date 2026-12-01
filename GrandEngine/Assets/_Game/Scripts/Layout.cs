@@ -168,7 +168,7 @@ namespace GrandEngine
             new float[] { 8, 14, 20, 26, 30, 38, -1, 6, 20, 80, 40, 20 },
             new float[] { 14, 20, 30, 38, 45, 55, -1, 10, 30, 112, 46, 30 },
             new float[] { 30, 32, 40, 48, 60, 72, 10, 15, 40, 128, 36, 30 },
-            new float[] { 14.5f, 16.5f, 32, 38, 45, 55, -1, 16, 30, 112, 46, 24 } }; // L2: distances from the fixed 1.5x square (ring_ref_half_m); ring 0 14.5-16.5 and ring 1 from 32 keep ore_gasket_clear_m 5 from the Gasket (ld-buildline A)
+            new float[] { 14.5f, 16.5f, 32, 38, 56, 66, -1, 16, 30, 120, 46, 24 } }; // reading 1 (ld-gasket-far): ring 2 56-66 outside the row-73 wall, map 240 // L2: distances from the fixed 1.5x square (ring_ref_half_m); ring 0 14.5-16.5 and ring 1 from 32 keep ore_gasket_clear_m 5 from the Gasket (ld-buildline A)
         static readonly string[] PresetKeys = { "ore_ring0_min_m", "ore_ring0_max_m", "ore_ring1_min_m", "ore_ring1_max_m", "ore_ring2_min_m", "ore_ring2_max_m", "ore_starter_pair_m", "ore_sealed_min_m", "ore_sealed_max_m", "map_half_m", "field_base_m", "start_belts" };
         public static float P(string key)
         {
@@ -455,24 +455,36 @@ namespace GrandEngine
     public class LayoutMarks : MonoBehaviour
     {
         readonly List<Renderer> pads = new List<Renderer>();
+        public GameObject model; // Art's engine outline, when it loaded
         readonly List<Color> baseCol = new List<Color>();
         int shownSides = -1;
 
         public static void Build(EngineCore e, Transform root)
         {
             int R = EngineCore.R; float W = 2 * R + 1;
-            var grey = new[] { new Color(0.42f, 0.42f, 0.44f), new Color(0.47f, 0.47f, 0.49f), new Color(0.52f, 0.52f, 0.54f), new Color(0.57f, 0.57f, 0.59f) };
-            int steps = 4; float stepH = 2.2f;
-            for (int i = 0; i < steps; i++)
-            {
-                float w = W - i * 2f * Mathf.Round(R * 0.22f);
-                Prim.Box("Step" + i, root, new Vector3(w, stepH, w), new Vector3(0, i * stepH, 0), grey[i], false);
-            }
-            var col = root.gameObject.AddComponent<BoxCollider>();
-            col.size = new Vector3(W, 3f, W); col.center = new Vector3(0, 1.5f, 0);
             var marks = root.gameObject.AddComponent<LayoutMarks>();
-            if (Layout.MouthsOn) marks.MakePads(root);
-            if (Layout.TraysOn) marks.MakeTrays(root);
+            // rule 17: the engine outline is Art's model (steps, recesses, arches, COL_Engine); the code steps are only a fallback
+            marks.model = LayoutModels.Place(LayoutModels.Outline, root, Quaternion.identity);
+            if (!marks.model)
+            {
+                var grey = new[] { new Color(0.42f, 0.42f, 0.44f), new Color(0.47f, 0.47f, 0.49f), new Color(0.52f, 0.52f, 0.54f), new Color(0.57f, 0.57f, 0.59f) };
+                int steps = 4; float stepH = 2.2f;
+                for (int i = 0; i < steps; i++)
+                {
+                    float w = W - i * 2f * Mathf.Round(R * 0.22f);
+                    Prim.Box("Step" + i, root, new Vector3(w, stepH, w), new Vector3(0, i * stepH, 0), grey[i], false);
+                }
+                var col = root.gameObject.AddComponent<BoxCollider>();
+                col.size = new Vector3(W, 3f, W); col.center = new Vector3(0, 1.5f, 0);
+            }
+            if (Layout.MouthsOn && !Layout.TraysOn) marks.MakePads(root);
+            if (Layout.TraysOn)
+            {
+                // rule 17: the LD's trays module (basins, plates, stairs, Pulpit deck) turned onto each face; code boxes only as a fallback
+                bool any = false;
+                for (int s = 0; s < 4; s++) if (LayoutModels.Place(LayoutModels.Trays, root, LayoutModels.FaceRot(s), "NESW"[s].ToString(), Layers.Wall)) any = true;
+                if (!any) { marks.MakePads(root); marks.MakeTrays(root); }
+            }
         }
 
         void MakePads(Transform root)

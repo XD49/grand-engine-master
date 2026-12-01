@@ -152,6 +152,7 @@ namespace GrandEngine
         void Kill()
         {
             Killed++;
+            Fronts.NestCleared();
             var at = transform.position;
             bool x3 = Random.value < K("raid_bounty_x3", 0.1f);
             int n = Random.Range(Knobs.GetI("nest_bounty_min", 12), Knobs.GetI("nest_bounty_max", 24) + 1) * (x3 ? 3 : 1);
