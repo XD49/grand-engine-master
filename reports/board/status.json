@@ -3,14 +3,14 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "#1 Loop v2 ready (card sys-loop revised: tier 0 only, no breach, first Knocker as the peak)",
-      "waiting": "Director's answer on sys-loop v2; #10 paused",
+      "doing": "#1 Loop v3 ready (card sys-loop: factory loop + raid interrupts, M1 = the whole first side)",
+      "waiting": "Director's answer on sys-loop v3; #10 paused",
       "blocked": ""
     },
     {
       "dept": "coder",
-      "doing": "#2: both bugs fixed in code (Pacing.cs, BotPlayer.cs), compiles clean; 40-min bot check running",
-      "waiting": "Bot result, then #3 (Systems loop page approval), #8 (engine pick), #9 (sound list)",
+      "doing": "#2 done: tier order + stuck walks fixed (Pacing.cs, BotPlayer.cs), 40-min bot run: 0 teleports, tiers in order, 0 errors. Not committed",
+      "waiting": "#3 (sys-loop approval), #8 (engine pick), #9 (Lead's go on placeholder sounds)",
       "blocked": ""
     },
     {

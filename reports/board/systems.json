@@ -3,88 +3,75 @@
   "cards": [
     {
       "id": "sys-loop",
-      "title": "The first 30 minutes (v2)",
-      "question": "Is this the opening 30 minutes we build toward for Milestone 1?",
-      "summary": "Revised after your note: the first 30 minutes are only tier 0, about 2-3% of a 16-24 hour game. No breach and no second side; the east opens in tier 2 (about 1:45-3:30 h). The peak is now the first Knocker at about minute 27, and the half hour ends at the door to tier 1 (assemblers).",
+      "title": "The first side (Loop v3)",
+      "question": "Is this the shape and the first side we build for Milestone 1?",
+      "summary": "Revised after your note. The factory loop never stops (build, test, research, build more, with the engine burn as its pulse). Raids interrupt it: drop everything, fight, come back to a damaged base. Milestone 1 is the whole south side, tier 0 + tier 1, about 2:15 h of play, ending at the east breach. New tech and bigger raids grow the side; the first 30 minutes are the first playtest.",
       "images": [
         {
-          "file": "ArtSource/Board/Loop/loop_v2.png",
-          "caption": "Top: the 7-beat loop. Middle: the whole game by tier, with the first 30 minutes marked. Bottom: minutes 0-30, six raids, the first Knocker as the peak."
+          "file": "ArtSource/Board/Loop/loop_v3.png",
+          "caption": "Top: the factory loop with the raid as an interruption, and a burrow you choose as the second way out. Middle: the whole game, Milestone 1 boxed. Bottom: the first side against time: tech unlocks, raids growing, three peaks."
         }
       ],
       "details": [
-        "Where it sits: tier 0 (hands, drills, belts) is the first 30-40 minutes. Tier 1 (assemblers, labs) starts just after minute 30. The east breach is tier 2, the west tier 3, the north tier 4, the Awakening about 11.5 factory hours in.",
-        "Six raids that grow: 9, 13, 18, 23, 29 Siphons, then the first Knocker + 30 Siphons at minute 27. Fighting is about 20% of the half hour.",
-        "Stage 1 clears at about minute 17 with a gift pick, but no pry bar. Pry bars now come from tiers, so breaches follow the tiers.",
-        "Nothing from later tiers is used: the gifts are tier-0 items, and Knockers return as normal enemies only with the east breach in tier 2.",
-        "For later (not this milestone): stage quotas that triple every stage grow far too fast for a 16-24 hour game; they will be tied to each tier's products, measured by the bot runs."
+        "Tech across the side: drill lines by 0:05; better drills, belts and inserters in tier 0; Automation (assemblers) at about 0:40; Labs and Logistics at 0:50; the big drill at 1:10; Electronics (circuits) at 1:25; tier 1 complete at about 2:08.",
+        "Raids: about every 4 minutes in tier 0 and every 6 in tier 1, growing from 10 to about 78 points. The factory keeps running while you fight.",
+        "Three peaks: the first Knocker (0:27), the big raid with 2 Knockers (1:47), and the east breach (2:15), which is the finish line.",
+        "Knockers come in during tier 1, one tier earlier than the progression plan said, so the side ends with the bigger raids you asked for.",
+        "Pry bars only from tier completion: the first one at stage 4 (= tier 1 complete). No breach before that.",
+        "Fighting is about 20% in tier 0, rising to about 30% in tier 1."
       ],
       "table": {
         "columns": [
           "",
-          "First Knocker (rec.)",
-          "Biggest swarm",
-          "Research leap"
+          "With a small burrow",
+          "Raids only"
         ],
         "rows": [
           [
-            "Peak at ~27 min",
-            "1 Knocker + 30 Siphons",
-            "36 Siphons, no Knocker",
-            "Automation research lands at ~30"
+            "Ways into a fight",
+            "raids + burrows you choose",
+            "raids only"
           ],
           [
-            "New enemy in 30 min",
-            "yes, once",
-            "no",
-            "no"
+            "Burrows from",
+            "~0:50 (tier 1), one at a time",
+            "later milestone"
           ],
           [
-            "Power Stroke matters",
-            "a lot",
-            "some",
-            "some"
+            "What clearing one gives",
+            "Noise down (next raid later, smaller) + ore",
+            "-"
           ],
           [
-            "Uses later content",
-            "a taste only",
-            "none",
-            "pulls tier 1 a little earlier"
+            "Extra work for Build A",
+            "small: reuses the breach waves and bounty",
+            "none"
           ]
         ]
       },
-      "recommended": "knocker",
+      "recommended": "burrow",
       "options": [
         {
-          "id": "knocker",
-          "label": "Peak: the first Knocker",
-          "detail": "One lone Knocker in raid 6; Knockers come back as normal enemies in tier 2.",
+          "id": "burrow",
+          "label": "Yes, with a small burrow",
+          "detail": "Loop v3 as drawn, plus the player-chosen fight: a Siphon burrow at the side's edge from tier 1.",
           "examples": [
-            "Minute 5: your first drill line feeds the engine; no raid yet.",
-            "Minute 27: the ground shakes harder than before; a Knocker smashes your wall and your stored perfect Power Stroke drops it in one hit."
+            "Minute 5: your first drill line runs; no raids yet.",
+            "Hour 1:15: a burrow is swelling at the south edge. You finish your circuit line, then go out and clear it, so the next raid comes later and smaller."
           ]
         },
         {
-          "id": "swarm",
-          "label": "Peak: the biggest swarm",
-          "detail": "No Knocker before tier 2; raid 6 is just the largest wave of Siphons.",
+          "id": "raidsonly",
+          "label": "Yes, raids only",
+          "detail": "Loop v3 as drawn; going out on your own waits for a later milestone.",
           "examples": [
             "Minute 5: the same quiet build.",
-            "Minute 27: 36 Siphons in 3 waves from two directions; Power Strokes clear the packs."
-          ]
-        },
-        {
-          "id": "research",
-          "label": "Peak: the research leap",
-          "detail": "Raids stay steady; the high point is Automation landing at about minute 30 and assemblers unlocking.",
-          "examples": [
-            "Minute 5: the same quiet build.",
-            "Minute 30: Automation is done; you place your first assembler as the session ends."
+            "Hour 1:15: you are wiring your circuit line when the tell hits; 50 Siphons and a Knocker come for your drills."
           ]
         }
       ],
-      "report": "reports/Systems - Loop v2.md"
+      "report": "reports/Systems - Loop v3.md"
     }
   ],
-  "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: task #1 revised (Loop v2) for the director; task #10 paused until it is answered."
+  "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: task #1 revised again (Loop v3: the whole first side) for the director; task #10 paused until it is answered."
 }

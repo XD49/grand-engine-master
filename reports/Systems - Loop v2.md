@@ -1,6 +1,6 @@
 # Systems: the first loop on one page (v2)
 
-Systems Designer, 2026-12-01. Milestone 1, work list task #1. **Draft for the director's yes** (board card `sys-loop`). Replaces `Systems - Loop v1.md`.
+Systems Designer, 2026-12-01. Milestone 1, work list task #1. **Superseded by `Systems - Loop v3.md`**: the director asked for the factory loop as the core, with raids as interruptions, and Milestone 1 as the whole first side.
 Diagram: `ArtSource/Board/Loop/loop_v2.png` (source `loop_v2.html`).
 
 **What changed from v1 (the director's note: "we are supposed to be like a very long game"):**
