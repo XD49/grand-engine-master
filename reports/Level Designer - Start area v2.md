@@ -35,8 +35,42 @@ Level Designer, 2026-12-02. This revises `Level Designer - Start area v1.md` aft
 - Like everything else, it's measured from the fixed 1.5× square, so **it stays put if the engine is shown at 2×.** At 2×, the yard between the face and the wall is 18 m.
 
 ## Needs the director's decision
-1. **The ore on the sealed faces:** the same 4 slots as the south, frozen (★ my pick, symmetric), or L2's 2 pockets at 16–30 m (they would straddle the new wall)?
+1. **The intake ports:** A, the triple port (★), B, one wide port, or C, one gate (see "The intake ports vs the tray lanes" below).
+2. **The ore on the sealed faces:** the same 4 slots as the south, frozen (★ my pick, symmetric), or L2's 2 pockets at 16–30 m (they would straddle the new wall)?
+
+## Names from the GM (2026-12-02, `engine-brief/GM - Trays, forecourt and smoke fronts v0.md` §2–3)
+- **The wall is the Gasket.** The build action is "reseal the Gasket": the footing survived the Great Burnout, which is why walls cost half here.
+- **The 8 gaps are ports.** The 4 centre gates are **intake ports**; the 4 corner openings are **exhaust ports**, in line with the corner towers.
+- **Look:** dressed blocks, a tick-ring line on top, 1-3-4-2 dots on the gate posts. The player's walls on top are bolted steel, so old and new read apart (for Art).
+
+## The intake ports vs the tray lanes (Systems, 2026-12-02)
+Systems' new rule (from the GM, via `engine-brief/Systems - Engine trays.md`, Y2): **the ports must line up with the tray lanes so belts pass straight through.**
+
+Per face, in tiles from the face's centre:
+
+| What | Tiles |
+|---|---|
+| ore tray | −12..−11 |
+| stair apron (walk lane, doesn't cross the wall) | −8..−7 |
+| bar plates | −4..−3, −1..+1, +3..+4 |
+| fuel tray | +8..+9 |
+| kept clear: a low centre bay | −5..+5, 4 out |
+
+**Picture:** `reports/board/img/Level Designer - Gasket ports vs tray lanes.png` (script `tools/level/ld_ports.py`).
+- Ring 0 (14–20 m) is inside the court, so only belts to ring 1 and beyond cross the Gasket.
+- **Today's 8 m gate (−4..+4) doesn't fit:**
+  - it misses the +3..+4 plate by a tile;
+  - it has no room at all for the ore and fuel lanes.
+
+| | Openings per face | Open | Notes |
+|---|---|---|---|
+| **A. Triple intake port ★** | the 10 m centre gate (= the bay) + a 4 m ore slit (−13..−9) + a 4 m fuel slit (+7..+11) | 18 m | Every belt is straight. The lore can keep 8 ports: one wide intake port with **two old piers** standing in it. You seal unused slits with your own steel. The slits are natural R3 funnels |
+| B. One wide intake port | −13..+11 | 24 m | simple, but a third of the face is open, so the wall stops little |
+| C. One centre gate, bend belts | 10 m gate | 10 m | the plate lanes already fill the gate, so ore and fuel can't jog in. Breaks the straight-belt rule |
+
+- With **A**, a face is 18 m open + the corners, against 8 m in the first draft.
+- So R3's gap-seek finds a port more often. That is what we want: **the player's own belts decide which openings must stay open and get guarded.**
 
 ## Asks already sent (2026-12-02)
-- **GM:** the court wall's name and lore (draft: "the old forecourt wall"), and a name for the smoke fronts.
+- **GM:** the court wall's name and lore, and a name for the smoke fronts. Answered above.
 - **Art:** the stage-0 foundation with the numbers above, later the frost crust, and the front visuals.

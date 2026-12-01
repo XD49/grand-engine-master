@@ -6,6 +6,11 @@ Level Designer, 2026-12-02. The director picked **R3** on ld-raid-routes:
 This replaces the R2 plan in `Level Designer - Raid routes v1.md`; the old roads are dropped. It's built on L2 (locked) and start area v2 (the symmetric court).
 **Picture:** `reports/board/img/Level Designer - R3 fronts and the court wall.png`, three moments: A no walls yet, B walled all round, C one gate left open. The script is `tools/level/ld_court.py`.
 
+**Names (GM, 2026-12-02):**
+- On screen, a smoke front is **the Blow-by** (Cold Smoke leaking past the Gasket). If that name is dropped, "smoke front" stays a team-only word.
+- The court wall is **the Gasket**. Its centre gates are **intake ports** and its corner openings are **exhaust ports**.
+- For Art: the bank thins at the warm ring, so raiders step out of the fog near the base, then pour in through the ports.
+
 ## What a smoke front is
 - **A fog bank about 40 m wide** (`front_w_m`), in the Cold Smoke at the map edge.
   - It sits only in the sector of a face that is open: in Milestone 1, the south half of the map.

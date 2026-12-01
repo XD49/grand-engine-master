@@ -1,6 +1,6 @@
 # Level Designer: handover (2026-12-02, round 2)
 
-**State:** start area v2 and the R3 plan are done and sent to the Lead for one card. Landmarks (job 6) waits until the Lead says go.
+**State:** PAUSED. Card ld-court-r3 is up (board v62), and the files were committed by the Lead (346ccc2). The Lead holds the R3 asks until the director answers. Landmarks (job 6) waits until the Lead says go.
 
 ## Locked by the director (2026-12-02, `Studio - Locked.md`)
 - **ld-map-rings: L2.** The ore stays put when the engine toggles 2×.
@@ -17,6 +17,11 @@
 1. Is the symmetric court right?
 2. Ore on the sealed faces: 4 frozen slots (my pick) or L2's 2 pockets?
 3. Is R3 + the court "hardest" enough, or harder?
+4. (added 2026-12-02) **The intake ports vs Systems' Y2 tray lanes:**
+   - A, a triple port ★: 10 m gate + 4 m ore slit + 4 m fuel slit;
+   - B, one 24 m port;
+   - C, one gate (fails).
+   - Picture: `Level Designer - Gasket ports vs tray lanes.png`. Script: `tools/level/ld_ports.py`.
 
 ## Older docs (still valid where not replaced)
 - `Level Designer - Ore rings and map size.md`: L2, locked.
