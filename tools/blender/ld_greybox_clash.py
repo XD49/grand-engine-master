@@ -7,7 +7,7 @@ import bpy, os, re, json, math
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC = os.path.join(ROOT, "ArtSource", "Environment", "EngineGreyBox")
-VER = "v05b"
+VER = "v05c"
 ROW = int(os.environ.get("GASKET_ROW", "73"))
 EPS = 0.02           # volumes are shrunk by this much, so touching faces don't count
 

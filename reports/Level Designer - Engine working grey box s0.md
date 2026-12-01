@@ -3,6 +3,8 @@
 
 Picture: `reports/board/img/Level Designer - Engine working grey box s0 v05.png`. v01–v04 files are kept.
 
+**v05c (2026-12-02): re-run on Art's outline v09, 0 clashes.** Two arches per side at ±11.5 / ±13.5; the hood is ≤ 1.80 and its brow projects 0.3 m over the pit's back strip above 1.52 m. That's clear of every insert volume (top 1.0 m), so it's kept. Renders are `*_row73_v05c.png`.
+
 **v05b (2026-12-02): re-run on Art's outline v08, 0 clashes.** The intake recess is gone, and two Lips arches per tray sit at |a| 11.5 / 13.5 with the hood brow (o 0..0.3, y 1.55..1.97).
 - The first run had 16 hits, one per side-feed inserter on row 0 (±10 and ±15): Art's arch frame (o 0..0.12, up to 1.54 m) sits inside the inserter's drop/pick tile.
 - That frame sits on the pit's back wall (o 0..0.15), 0.38 m behind where the arm drops (tile centre o 0.5). So the Insert rule now allows `Arch_*`, like the basin itself.
