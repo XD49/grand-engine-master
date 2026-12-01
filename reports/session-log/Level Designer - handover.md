@@ -10,6 +10,7 @@
 - **Director: trays too small** (want 2x2, out of the outline). Systems leads the trays-out card (`reports/engine-brief/Systems - Intake trays out of the outline.md`, pick A twin 4x2 at +-11..14 rows 0-1). My read sent: ±10 side column is belt-only (±9 no-build); ore lanes ±13..15 meet the piers. The ±12.5 recess widening is dropped.
 - **Grey box v03:** trays = `VOL_TraySlot` (|a| 9.5..16.5, o -2..3), basins/gutters/intake mouths left out, Systems A bot spots, no-build ±5.5..9.5. Clash 2 (Art COL_Engine). Art reviewed v02 OK. File list sent to the Lead.
 - Read on trays-out sent: ✓ A (Systems corrected: no-build ±6..8, ±9 is a pick-up tile, 8 points per side). A8 shaft now from (0, o −6.8, y 4.5). Section 0 map wording: 240 × 240 (±120).
+- **Grey box v04:** outline v06 + Gasket v07 → 0 clashes. Drive looks per Art (shaft 0.2 + bearing, toothed bevels 10/10, 8/16). Blob rule addition applied by Art (ore patches v08).
 - **Next:** after the trays pick, build the trays (v04 trays script + FBX), put the mouths back in the grey box, re-run the clash check.
 
 ## Round 7 (2026-12-02)

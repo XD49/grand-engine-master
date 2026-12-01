@@ -23,7 +23,7 @@ LAY = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Layout")
 SRC = os.path.join(ROOT, "ArtSource", "Environment", "EngineGreyBox")
 RD = os.path.join(SRC, "renders")
 for d in (SRC, RD): os.makedirs(d, exist_ok=True)
-VER = "v03"
+VER = "v04"
 ROW = int(os.environ.get("GASKET_ROW", "73"))
 FACE, PULPIT_H = 23.5, 3.9
 RISER, TREAD, N_RISE, FOOT_X, FLIGHT_O = 0.195, 0.25, 20, 8.5, (0.45, 1.65)
@@ -81,12 +81,14 @@ def box_geo(b):
     return v, f
 
 
-def cyl_axis(p0, p1, r, n=16):
-    """cylinder between two import-space points"""
+def cyl_axis(p0, p1, r, n=16, teeth=0):
+    """cylinder between two import-space points; teeth > 0 cuts that many chunky notches (Art: read as gears)"""
+    if teeth: n = teeth * 4
     from mathutils import Vector
     a, b = Vector(p0), Vector(p1); d = (b - a).normalized()
     u = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))).normalized(); w = d.cross(u)
-    v = [tuple(q + r * (math.cos(2 * math.pi * i / n) * u + math.sin(2 * math.pi * i / n) * w)) for q in (a, b) for i in range(n)]
+    rr = [r * (0.8 if teeth and i % 4 >= 2 else 1.0) for i in range(n)]
+    v = [tuple(q + rr[i] * (math.cos(2 * math.pi * i / n) * u + math.sin(2 * math.pi * i / n) * w)) for q in (a, b) for i in range(n)]
     f = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
     return v, f
 
@@ -102,15 +104,18 @@ def drive(c):
     parts = [("Flywheel", P(0, -7.9, 4.5), P(0, -7.1, 4.5), 3.4, mf, 48),          # D 6.8, 0.8 thick, bay o -8..-7
              ("FlyHub", P(0, -8.0, 4.5), P(0, -7.0, 4.5), 0.5, mf, 16),           # hub D 1.0
              ("HubBevel", P(0, -7.0, 4.5), P(0, -6.8, 4.5), 0.25, mb, 16),        # pinion D 0.5 on the hub
-             ("Shaft", tuple(s0), tuple(s0 + d * (L - 0.4)), 0.075, mf, 12),      # D 0.15, x +0.6, o -7.0 -> -4.2
+             ("Shaft", tuple(s0), tuple(s0 + d * (L - 0.4)), 0.1, mf, 12),        # D 0.2 (Art: reads from the factory view; Systems had 0.15)
              ("ShaftBevelTop", tuple(s0), tuple(s0 + d * 0.2), 0.25, mb, 16),     # D 0.5 (1:1 with the hub pinion, axes meet)
              ("ShaftBevelLow", tuple(s0 + d * (L - 0.6)), tuple(s0 + d * (L - 0.4)), 0.2, mb, 16),   # D 0.4
              ("CastWheel", P(-0.4, -4.2, 3.0), P(0.4, -4.2, 3.0), 1.75, mc, 40),  # D 3.5, 0.8 wide, axle along a
              ("CastAxle", P(-1.15, -4.2, 3.0), P(1.15, -4.2, 3.0), 0.1, mf, 12),
              ("AxleBevel", P(0.8, -4.2, 3.0), P(1.0, -4.2, 3.0), 0.4, mb, 16)]    # D 0.8 on the axle (2:1, wheel slower)
     out = []
+    mid = s0 + d * (L / 2)
+    parts.append(("ShaftBearing", tuple(mid - d * 0.18), tuple(mid + d * 0.18), 0.25, mf, 4))   # Art: a bearing block halfway
+    teeth = {"HubBevel": 10, "ShaftBevelTop": 10, "ShaftBevelLow": 8, "AxleBevel": 16}            # 1:1 top pair, 2:1 low pair
     for nm, a, b, r, m, n in parts:
-        v, f = cyl_axis(a, b, r, n); o = mesh_from("Drive_%s_S" % nm, v, f, c, m); o["solid"] = "drive"; out.append(o)
+        v, f = cyl_axis(a, b, r, n, teeth.get(nm, 0)); o = mesh_from("Drive_%s_S" % nm, v, f, c, m); o["solid"] = "drive"; out.append(o)
     return out
 
 
@@ -271,7 +276,7 @@ def main():
         for o in meshes: rot_obj_copy(o, deg, fn, cs)
     for o in trays:
         if o.type == "EMPTY" and o.name.startswith("Lever_pivot"): o.name = "Lever_pivot_S"
-    gk = {49: "PH_Gasket_s0_v05.fbx", 73: "PH_Gasket_s0_v06.fbx"}.get(ROW)
+    gk = {49: "PH_Gasket_s0_v05.fbx", 73: os.path.basename(sorted(glob.glob(os.path.join(LAY, "PH_Gasket_s0_v*.fbx")))[-1])}.get(ROW)   # 73: newest (v07)
     if gk:
         for o in import_fbx(os.path.join(LAY, gk), cs):
             if "Seal" in o.name: bpy.data.objects.remove(o); continue

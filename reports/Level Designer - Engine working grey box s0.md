@@ -1,7 +1,16 @@
-# Level Designer: engine working grey box s0 (v03)
+# Level Designer: engine working grey box s0 (v04)
 2026-12-02. Step 2 and step 3 of the Lead's working grey box brief. **Status: v03 built at row 73 (reading 1, locked). Art reviewed v02: OK. The intake trays are a SLOT until the director picks the trays-out card (Systems leads).**
 
-Picture: `reports/board/img/Level Designer - Engine working grey box s0 v03.png`. v01 and v02 files are kept.
+Picture: `reports/board/img/Level Designer - Engine working grey box s0 v04.png`. v01–v03 files are kept.
+
+**v04 (2026-12-02): 0 clashes.**
+- Art's outline **v06**: `COL_Engine` is cut round the Casting Wheel slot and the flywheel bay.
+- Art's Gasket **v07**: the wall ends sit exactly at ±12.5.
+- Drive looks, from Art's review:
+  - the shaft is Ø 0.2 (Systems had 0.15; it's look only), with a bearing block halfway;
+  - the gears have chunky teeth: hub pinion 10 and shaft top 10 (1:1); shaft low 8 and axle 16 (2:1).
+- The script now takes the newest Gasket for row 73.
+
 
 **v03 (director: the trays are too small; they must be 2×2 and stick out of the outline):**
 - The basins and gutters are left out of the grey box, and the fuel/ore mouths (±10..12) with their inserter, hand and belt volumes.
@@ -53,10 +62,10 @@ Names `Drive_<part>_S` (copies `_E`, `_N`, `_W`). They're solids in the blend, n
 |---|---|
 | `tools/blender/make_ld_engine_greybox_s0.py` | Builds the grey box: imports the outline, trays and Gasket; adds the drive and the volumes; mirrors ×4; renders; exports. `GASKET_ROW=73` |
 | `tools/blender/ld_greybox_clash.py` | Step 3 clash check: lists every solid inside a volume it must not touch, and writes the report |
-| `ArtSource/Environment/EngineGreyBox/LD_EngineGB_s0_row73_v03.blend` | The grey box. Collections: Solids / Volumes |
-| `ArtSource/Environment/EngineGreyBox/LD_EngineGB_shapes_row73_v03.json` | Each volume's exact shape (box or cylinder) |
-| `ArtSource/Environment/EngineGreyBox/LD_EngineGB_clash_row73_v03.json` | Raw clash pairs |
-| `ArtSource/Environment/EngineGreyBox/renders/LD_EngineGB_*_row73_v03.png` | 9 renders: iso_all, iso_S, iso_S_views, plan_S, drive_S, eye_mouth_inL, eye_mouth_inR, eye_plates, eye_pulpit |
+| `ArtSource/Environment/EngineGreyBox/LD_EngineGB_s0_row73_v04.blend` | The grey box. Collections: Solids / Volumes |
+| `ArtSource/Environment/EngineGreyBox/LD_EngineGB_shapes_row73_v04.json` | Each volume's exact shape (box or cylinder) |
+| `ArtSource/Environment/EngineGreyBox/LD_EngineGB_clash_row73_v04.json` | Raw clash pairs |
+| `ArtSource/Environment/EngineGreyBox/renders/LD_EngineGB_*_row73_v04.png` | 9 renders: iso_all, iso_S, iso_S_views, plan_S, drive_S, eye_mouth_inL, eye_mouth_inR, eye_plates, eye_pulpit |
 | `GrandEngine/Assets/_Game/Art/Layout/LD_EngineGB_Volumes_s0.fbx` | **Unity export: the south-face volumes only** (101 objects under root `GB_Volumes_S`). Unity toggles them; the Coder rotates them for E/N/W, like the trays |
 | `reports/Level Designer - Engine grey box clash report.md` | The clash report (made by the script) |
 | `reports/board/img/Level Designer - Engine working grey box s0 v03.png` | Board picture (4 views) |
