@@ -180,3 +180,13 @@ The director asked for room for comic names like "Engine Man", for other charact
    | Dark shards | **Slag shards** | |
    | lens / charm / sun keys | **plug / cam / crown keys** | engine parts instead of trinkets |
 3. **The 67 techs and the keys:** the rename pass starts once the style is picked (it's my next job).
+
+## On-screen words for the HUD (GM, 2026-12-02, for the UI Designer's HUD v1 card; the director confirms on that card)
+| Today | On screen | Why |
+|---|---|---|
+| Multiplier | **ratio** ("ratio ×3.2") | A gear ratio: the engine word for "how much the turn is multiplied", and it fits the gear-push risk. OK. |
+| Streak / "STREAK BROKEN" | **rhythm** / **"RHYTHM BROKEN"** | The chuff rhythm, the same word as rhythm cranking. OK. |
+| Cards (the fuel and ore pieces you click to feed a burn) | **loads**: "Click a load to feed it", "Racks 2: 6 loads ready", "No loads: carry coal…" | Plain: you load the firebox. Not "charges" (that's the catalyst), not "shots" or "rounds" (gun words in the fight). The fan of cards becomes a **feed row** of loads (UI). |
+| Score | **bars** (the real count) | No points; the engine's output is the score. |
+| "Surge 1 in 300" as a live meter | **don't show the odds** | Showing a live chance is a casino tell; show the Surge only when it happens. |
+| Fight-mode prompt | **"H  To arms"** | Shorter and louder than "Take up arms" (also fine, as the fallback). Not an engine word, but a call to fight should be the plainest words we have. |
