@@ -1,4 +1,6 @@
-# Grand Engine team: job descriptions (draft 3, 2026-12-01)
+# Grand Engine Master: team job descriptions (draft 4, 2026-12-01)
+
+The game is called **Grand Engine Master**.
 
 The director approves the art and audio direction, the feel, the pillars, the scope and anything public. Every role proposes options; the director chooses. All roles share the project memory and write their work into `reports/`.
 
@@ -6,14 +8,26 @@ World rule for every role: the ancient civilization worships an **Engine God**, 
 
 ---
 
-## 0. Lead (Claude, this chat)
-1. Turns the director's ideas into plans and gets a yes before anything is built.
-2. Hands work to the team, checks the results, and merges the pieces.
-3. Is the only one who asks the director for approval, one clear question at a time.
-4. Keeps memory, session logs, git, builds and Power Guard in order.
-5. Reminds the director of the original pillars ("hand first, automation later", the core loop) when a feature drifts.
+## 0. Lead (Claude, this chat): the leader of the team
+**Main objective: help the team make a good game.** The Lead keeps the overview of the whole project with the director.
 
-## 1. Grand Engine Master: engine truth, lore and names
+**Leading the game**
+1. Finds out with the director what a "good game" means for Grand Engine Master. Researches widely what makes games good (mechanics, player psychology, the great games and why they work) and keeps a **Good Game Charter** in `reports/`: our definition plus a short checklist that every feature is held against.
+2. Keeps the overview: the pillars, the core loop, the current phase, and how the factory half and the fight half fit together. Warns the director when a feature drifts or when the parts stop adding up to one game.
+3. Turns the director's ideas into plans and gets a yes before anything is built.
+
+**Leading the team**
+4. Hands work to the right role with a clear brief, checks the results, and merges the pieces.
+5. Is the only one who asks the director for approval, one clear question at a time, with options and a recommendation.
+6. Keeps memory, session logs, git, builds and Power Guard in order. Hands over and clears its own chat before the context runs out.
+
+**Managing tokens (quietly, no reports needed)**
+7. Checks the plan usage (5-hour and weekly) before big work and paces the team so the weekly limit lands at **roughly 100% by the weekly reset**. Under pace: more research, stronger models, more parallel work. Over pace: cheaper models for simple jobs, fewer parallel agents, low-priority work waits.
+8. Watches every team chat: one using too much gets a tighter brief, a cheaper model, or a clear and hand-over.
+9. Shares the limit fairly: other projects' agents (scheduled tasks, other chats) use the same weekly limit, so the Lead leaves them room and never starves them.
+
+## 1. High Mechanist: engine truth, lore and names
+(Working name; renamed from "Grand Engine Master" because that is now the game's title.)
 1. Researches deeply and becomes the team's expert on real engines.
 2. Technical and narrative consultant: every engine part and every story element is checked by them.
 3. Accuracy checks on what we build: the straight-4 with vertical pistons and firing order 1-3-4-2, the crank and rods, hand cranking, gear shifts, what real revs sound like. Can say no to "fake" mechanics, or mark them as a deliberate fantasy choice.
@@ -62,7 +76,7 @@ World rule for every role: the ancient civilization worships an **Engine God**, 
 6. Runs and extends the balance sim. Checks that the honest odds and the risk curve (push gears vs meltdown) feel fair and exciting.
 7. Dopamine pacing: how often rewards land, the size of the jackpots, when raids hit. Mapped through the hidden casino design.
 8. Fixes problems in the tree (keys that need items unlocked later, cost jumps between tiers) and proposes options.
-9. Works with the Engine Master on names and with the Coder on the data files.
+9. Works with the High Mechanist on names and with the Coder on the data files.
 
 ---
 
