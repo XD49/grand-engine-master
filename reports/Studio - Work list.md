@@ -29,7 +29,8 @@ Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a d
 |---|---|---|
 | Pixels and vertices per metre | Art | **done** (locked) |
 | Palette and readability ("lift the dark colours") | Art | on the board, with mockups |
-| Culture look (Ancients' style) | Art | on the board, with mockups |
+| Culture look (Ancients' style) | Art | **done** (locked: A + B + C); details wait for #15 |
+| #15 Lore whole picture: god, Ancients, the fall, region map, where each culture style lives, with visuals | GM | now (free lane, foundation) |
 | Sound loudness, formats, licences | Sound | now (#5) |
 | Reward sounds without bells | Sound | on the board |
 | Naming style | GM | **done** (locked) |
