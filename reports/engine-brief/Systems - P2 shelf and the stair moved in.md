@@ -23,9 +23,9 @@ Systems Designer, 2026-12-02. A follow-up to `sys-plates-out`, where the directo
 | Flights (1.2 m wide, 20 risers, unchanged) | o 0.45..1.65; foot ±8.5 → top ±3.75 | **o −1.55..−0.35, two rows in, in a slot in the face** (LD: one row in still overhangs row 0 by 0.65 m; the 0.35 m strip keeps the gutter clear); foot **±7.5** → top **±2.75** (shifted 1 m inward, so the foot has a ground landing inside the slot) |
 | Foot landing | on the ground in front of the face | **x ±7.5..8.5, o −1.55..0**, ground level inside the slot, entered from tile ±8, row 0 |
 | Landings | x ±3.75..2.0 | x ±2.75..2.0 (0.75 m) |
-| Pulpit deck (top 3.9) | x ±2, o −0.6..1.65 | **D-in (LOCKED, director 2026-12-02):** x ±2, o −2.25..0, top 3.9; nothing over the shelf. Its centre strip x ±1.2 is the GM's cast-bronze **Inspection Port** grate (see-through, solid collider) |
+| Pulpit deck (top 3.9) | x ±2, o −0.6..1.65 | **D-in (LOCKED, director 2026-12-02):** x ±2, **o −2.0..0** (2.0 m deep, LD v06: −2.25 cut 0.25 m into the Casting Wheel reserve), top 3.9; nothing over the shelf. Its centre strip x ±1.2 is the GM's cast-bronze **Inspection Port** grate (see-through, solid collider) |
 | Lever (B7 ring 1.5 m) | (0, o 0.9) | **(0, o −0.75, 3.9)** |
-| Face slot (Art) | — | **x ±4.6..8.5, o −1.55..0, ground to 2.2 (step 0 top), open to the sky**. Above 2.2 (x < 4.6) the treads stand on step 0's roof. **COL_Engine (solid to 3.0) is cut** under the whole flight, the landing and the deck (x ±2..8.5, o −2.25..0, up to 3.0) (LD, outline v09) like the Casting Wheel slot, so there's 2.0 m head room over every tread |
+| Face slot (Art) | — | **x ±4.6..8.5, o −1.55..0, ground to 2.2 (step 0 top), open to the sky**. Above 2.2 (x < 4.6) the treads stand on step 0's roof. **COL_Engine (solid to 3.0) is cut** under the whole flight, the landing and the deck (x ±2..8.5, o −2.0..0, up to 3.0) (LD, outline v09) like the Casting Wheel slot, so there's 2.0 m head room over every tread |
 
 ## The checks the Lead asked for
 - **Shelf picks:**
@@ -41,8 +41,8 @@ Systems Designer, 2026-12-02. A follow-up to `sys-plates-out`, where the directo
 - **No-build:**
   - **Stair foot:** tile ±8, **rows 0–4** (edges ±7.5..8.5), a walk-in lane from the row-5 walk lane to the foot landing, so a player can't wall off their own stair (LD). That's smaller than today's ±5.5..8.5, rows 0–2, and column ±9 stays free for the fuel Lip's inner pick.
   - **Low bay:** edges **±6.5, rows 0–4** (the shelf, its side drops on ±6, and the front drops on row 3; belts, inserters, splitters and chests up to 1 m). It keeps the Casting Wheel in view.
-- **Bot spots:**
-  - The bot's output line uses one front pick per zone (tiles −3, 0, +3, lanes out from row 3). The bar spot moves to **(±1.5, o 3.5)**: it's off those lanes, and the shelf front is 1.5 m away.
+- **Bot spots** (LD v06: the bar spot moves to **(±5, o 3.5)**, off every pick and drop tile (front picks drop only on −4..+4 of row 3; side picks drop on ±6, rows 0–1), 1.6 m from the shelf corner, 0 clashes):
+  - The bot's output line uses one front pick per zone (tiles −3, 0, +3, lanes out from row 3). The bar spot moves to **(±5, o 3.5)**: it's off those lanes and every drop tile; the shelf corner is 1.6 m away.
   - The fuel (±9, o 2.5) and ore (±16, o 2.5) spots don't change.
 - **Pulpit reach:**
   - F works only on the deck (B6 = B7). The lever ring moves with the deck.
@@ -63,11 +63,11 @@ Systems Designer, 2026-12-02. A follow-up to `sys-plates-out`, where the directo
   - pick tiles = tiles edge-adjacent outside the shelf, with an inserter facing away;
   - the bars' landing zone follows the sorting upgrade (none = any, then spill outward).
 - **Layout:**
-  - stairs and deck move: `pulpit_o` −1.125 (the deck's centre), `stair_o` −0.95 (the flights' centre), foot ±7.5;
+  - stairs and deck move: `pulpit_o` −1.0 (the deck's centre, deck o −2.0..0), `stair_o` −0.95 (the flights' centre), foot ±7.5;
   - the lever spot is at (0, o −0.75, 3.9);
   - `centre_bay_low` covers edges ±6.5, rows 0–4;
   - the stair no-build is tile ±8, rows 0–4; the camera bias on the stairs is o −1.55..+0.45.
-- **The bot:** the bar spot is (±1.5, o 3.5), and `OutputLine` uses front picks −3, 0, +3.
+- **The bot:** the bar spot is (±5, o 3.5), and `OutputLine` uses front picks −3, 0, +3.
 
 ## Reads
 - LD (crossed the draft): **2 rows in**, o −1.55..−0.35 (taken). The LD would keep the deck as a balcony over the shelf: the iso camera sees under it, the lever doesn't move, and the Casting Wheel view stays. That's the open D-in / D-balcony question.
