@@ -71,3 +71,15 @@ These fold into the raid addendum's hardcore numbers. The Coder's bot runs three
 The Systems view to put on it:
 - **The pick:** "gate funnel with a cap, holes rising by tier". It's hard from the start, gets harder with tiers, and skill is always rewarded.
 - **Option "harder still":** `front_holes_max` 4 from tier 0 and no gap-seek.
+
+## Note: the intake ports (the Level Designer's option A)
+**Status:** a proposal until the director's card locks.
+
+**Option A** puts three openings in each open face of the Gasket wall:
+- a 10 m gate (−5..+5) over the bar plates;
+- a 4 m ore slit (−13..−9);
+- a 4 m fuel slit (+7..+11).
+
+**It fits every Y2 tray lane**, and a 4 m slit takes up to 4 belts.
+
+**Systems' pick for raids:** the slits count as gaps for gap-seek, with `gap_cap` 6 each. That's harder, which fits R3. The alternative is a grate over each slit that lets belts through but not raiders, which is easier to defend.
