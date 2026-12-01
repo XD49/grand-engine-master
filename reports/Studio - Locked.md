@@ -25,6 +25,7 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | sys-loop | **Loop v3 approved, with the nest (burrow)** as a fight you choose from tier 1. The nest gets **one twist** (Systems is exploring options for a card). | Systems, Coder, Art, GM |
 | 2026-12-01 | (director) | **Raid rate is driven by engine shipping, not by building progression or play time**; slow builders must not get a calmer game. Target feel: **always a little overwhelmed, never too much or too little**; tune by playtest. | Systems, Coder |
 | 2026-12-01 | (director) | **Concept art stays on the PS2 look** (not PS1), and not too high resolution. The textures must **not be too real** (a past project overshot). **Test first:** style calibration card (#19). | Art |
+| 2026-12-01 | sys-nest | **Nest twist = the Warm Crater**: a cleared nest crater becomes a new resource, likely a **new fuel beyond coal**, unlocked in a later phase (you return to the old nest). The nest is very tough; it's where you **first learn the airstrike**, rare and ultimate early, used constantly late game when overwhelmed. **Many call-downs**: airstrike, airdropped turret, supply drop and more (Systems is drafting the roster and timing). | Systems, Coder, GM, Art |
 
 ## Not locked yet (on the board)
 - God name: the director leans towards "the Grand Engine is the god, the player is its Master"; GM proposes "the Waking Engine" for the base machine.
