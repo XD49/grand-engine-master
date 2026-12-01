@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Tutorial build order for the Coder done (Systems - Tutorial build order (for the Coder).md)",
-      "waiting": "Director: ld-court-r3 (R3 held), sys-engine-trays; Coder questions",
+      "doing": "Symmetric trays card sys-engine-trays-sym (pick Z2 twin basins, two stairs); R3 final for port B (knobs sent to the Coder); UI answers written",
+      "waiting": "Director: sys-engine-trays-sym; Level Designer: port B at −12..+12; director playtest of the first-10 trial values",
       "blocked": ""
     },
     {
@@ -33,8 +33,14 @@
     },
     {
       "dept": "level",
-      "doing": "Start area v2 (symmetric court) + R3 smoke-fronts plan done; asks sent to GM (court name/lore) and Art (stage-0 foundation)",
-      "waiting": "Director: card for start area v2 + R3 plan; GM, Art replies",
+      "doing": "ld-buildline A locked: build sheet for the Coder done (square ring by quarter, ore 5 m clear of the Gasket: ring 0 at 14.5-16.5 m, ring 1 from 32 m; blob patch outline rule; Gasket v04 geometry)",
+      "waiting": "Art: in-game look of the blob patch outline (rule sent)",
+      "blocked": ""
+    },
+    {
+      "dept": "ui",
+      "doing": "HUD v1 final A locked: Coder build spec done (hotbar 8 px from the bottom edge at 1080p, fixed prompt band 918-958, #41 wave-text fix) + final A build-mode picture",
+      "waiting": "Lead: commit and hand the spec to the Coder; GM: confirm the breach words (Hold the east seal, SEAL CRACKS)",
       "blocked": ""
     }
   ]

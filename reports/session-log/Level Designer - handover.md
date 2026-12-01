@@ -1,6 +1,13 @@
-# Level Designer: handover (2026-12-02, round 4)
+# Level Designer: handover (2026-12-02, round 5)
 
-**State:** a new card draft (ld-yard-symmetric v2: the build line) has gone to the Lead. Waiting on the director. Landmarks (job 6) wait.
+**State:** ld-buildline **A is locked**. The build sheet for the Coder is done: `reports/Level Designer - Phase 1 build line symmetric.md` (sections 1 build line, 2 ore distance, 3 patch shape, 4 the Gasket v04). Waiting on Art's in-game blob look. Landmarks (job 6) wait for the Lead's go.
+
+## Round 5 (2026-12-02)
+- Director on ld-buildline: A, but "the ore patch is too close to the wall". On art-frost-crust-r3: the square patch "looks very cheap".
+- **Ore distance:** new knob `ore_gasket_clear_m` 5 (patch grown by the pad, square distance to the band 48–49; also guards the corners). `ore_ring0_min/max_m` 14.5/16.5 (was 14/20), `ore_ring1_min_m` 32 (was 30). All inside L2's bands. L2 preset row in Layout.cs should follow.
+- **Patch shape:** `patch_look` 1 blob (pick; 0 squares, 2 cluster), `patch_pad_m` 1.0, `patch_noise` 0.15, `patch_scatter_n` 4. Look only; drills still on the vein squares. Rule sent to Art (asked for the in-game look on the frost r3 slot, frozen + thawed).
+- Pictures: `Level Designer - ore further from the wall.png`, `Level Designer - ore patch shapes.png` (script `tools/level/ld_patch.py`).
+- If Art wants a bigger pad: `ore_ring0_max_m` = 24.5 − 5 − 2 − pad.
 
 ## Locked by the director (`Studio - Locked.md`)
 - **ld-map-rings: L2.** The ore stays put when the engine is 2×.
