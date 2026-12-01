@@ -5,7 +5,7 @@
       "id": "snd-bells",
       "title": "Reward sounds: no chimes",
       "question": "May reward sounds be built from engine and struck-steel sounds only, with no bells, chimes or rising jingles?",
-      "summary": "Bells, 'bonus' stings and rising chime runs sound like a slot machine. The game must feel thrilling without sounding like a casino, so I propose rewards come from the engine itself.",
+      "summary": "Bells, 'bonus' stings and rising chime runs sound like a slot machine. I propose rewards come from the engine itself. You asked to hear it first: each option below has a short clip, loudness-matched so none sounds louder just because it is louder.",
       "details": [
         "Today the good shift plays a bang plus a recorded bell, and the perfect shift plays a recorded 'Powerful Reward'. Both are the casino-sounding ones.",
         "Research (reports/Sound - research v0.md, section 4): give very big feedback to only about 10% of events; rise a semitone per step and add layers as a streak grows; tie rewards to a real accomplishment.",
@@ -75,18 +75,45 @@
           ]
         }
       ],
-      "report": "reports/Sound - research v0.md"
+      "report": "reports/Sound - research v0.md",
+      "audio": [
+        {
+          "file": "ArtSource/Board/Sound/snd-bells_keep_1_good.mp3",
+          "caption": "No (keep): good shift = bang + the recorded bell (existing stock file)"
+        },
+        {
+          "file": "ArtSource/Board/Sound/snd-bells_keep_2_perfect.mp3",
+          "caption": "No (keep): perfect shift = bang + recorded 'Powerful Reward' (existing stock file)"
+        },
+        {
+          "file": "ArtSource/Board/Sound/snd-bells_yes_1_good.mp3",
+          "caption": "Yes: good shift = bang + short struck-steel clang (synthesised)"
+        },
+        {
+          "file": "ArtSource/Board/Sound/snd-bells_yes_2_perfect.mp3",
+          "caption": "Yes: perfect shift = whine swell, crackle, bigger bang, steel (synthesised)"
+        },
+        {
+          "file": "ArtSource/Board/Sound/snd-bells_yes_3_streak_ladder.mp3",
+          "caption": "Yes: four good shifts in a row, a semitone higher each, crackle joins at step 3 (synthesised)"
+        },
+        {
+          "file": "ArtSource/Board/Sound/snd-bells_mix_tierup.mp3",
+          "caption": "Mix: tier-up = engine swell and a deep steel gong (synthesised)"
+        }
+      ]
     },
     {
       "id": "snd-rule-audio",
       "title": "Rule: sound loudness, formats and licences",
       "question": "Approve these sound rules for the whole game?",
-      "summary": "One set of rules so every sound sits right in the mix, loads fast and is safe to sell. Once locked, every department follows it. This is a Rule card and can be answered any time.",
+      "summary": "One set of rules so every sound sits right in the mix, loads fast and is safe to sell. Updated after your note: the engine sits low and is always present, ignition is the one loud engine moment, and going cold is heard at once. This is a Rule card and can be answered any time.",
       "details": [
-        "Loudness: the engine voice is the reference. Everything else is set against it, in dB, so I can mix by numbers and not by guessing.",
+        "Engine: when it is idle or running it sits low in the mix, always there but never annoying. Ignition is the only loud engine moment. If the engine goes cold, the hum stops or changes, so you know instantly without having to look.",
+        "Everything else is set against the ignition moment, in dB, so I can mix by numbers and not by guessing.",
         "Formats: we make sounds at high quality and let Unity compress them on import, so we never lose quality by re-compressing.",
-        "Licences: no sound enters the project without a row in the licence log (reports/Sound - license log.md). The 7 files already in the game have no known source; they get a time limit.",
-        "Not tested yet by ear: numbers are standard game-audio starting points and will be tuned in the first mix pass. There is no clip because a rule has nothing to hear yet."
+        "Licences: no sound enters the project without a row in the licence log (reports/Sound - license log.md). You said all sounds now in the project are stock effects with the licence file on your laptop; the 7 files stay marked UNKNOWN until that file is logged.",
+        "Not tested by ear yet: the numbers are standard game-audio starting points and get tuned in the first mix pass."
       ],
       "table": {
         "columns": [
@@ -95,32 +122,44 @@
         ],
         "rows": [
           [
-            "Master output",
-            "About -16 LUFS in a busy raid, peaks never above -1 dBFS. The existing MasterLimiter stays last in the chain."
+            "Ignition (reference, 0 dB)",
+            "The one loud engine moment: starter, first catch, the burst of the first revs"
           ],
           [
-            "Engine voice (reference, 0 dB)",
-            "Loudest sustained sound at all times"
+            "Engine idle",
+            "About -18 dB. Low, steady, always present, never annoying (no sharp highs, no big pulses)"
+          ],
+          [
+            "Engine running / revving",
+            "About -14 dB, rises a little with revs but stays behind everything important"
+          ],
+          [
+            "Engine goes cold",
+            "The hum stops or sags in pitch, then a cough and cooling ticks at about -6 dB, short. You hear the change at once"
           ],
           [
             "Gun and enemies",
-            "About -6 dB under the engine"
-          ],
-          [
-            "Factory background (belts, drills, hum)",
-            "About -14 dB under the engine, ducked 8 dB in a fight"
+            "About -8 dB"
           ],
           [
             "Strikes, meltdown, beam peaks",
-            "Up to +4 dB over the engine, short only (under 3 s)"
+            "Up to +2 dB, short only (under 3 s)"
+          ],
+          [
+            "Factory background (belts, drills, machine hum)",
+            "About -18 dB, hums at the engine's pitch so it stops when the engine goes cold; ducked a further 8 dB in a fight"
           ],
           [
             "UI sounds",
-            "About -12 dB under the engine"
+            "About -14 dB"
           ],
           [
             "Music (when it returns)",
-            "About -10 dB under the engine, ducked under rewards"
+            "About -16 dB, ducked under rewards and fights"
+          ],
+          [
+            "Master output",
+            "About -16 LUFS in a busy raid, peaks never above -1 dBFS; the MasterLimiter stays last"
           ],
           [
             "Source files",
@@ -128,15 +167,15 @@
           ],
           [
             "Unity import",
-            "Under 0.5 s: PCM, load into memory. Under 5 s: Vorbis in memory. Loops, ambience and music: Vorbis, streaming. 3D sounds forced to mono."
+            "Under 0.5 s: PCM, in memory. Under 5 s: Vorbis in memory. Loops, ambience, music: Vorbis, streaming. 3D sounds forced to mono."
           ],
           [
             "File names",
-            "category_thing_variant, lowercase, for example gun_shot_01.wav, enemy_gleaner_die_03.wav"
+            "category_thing_variant, lowercase, for example gun_shot_01.wav"
           ],
           [
             "Variants",
-            "At least 3 for any sound that repeats, plus random pitch of 3%"
+            "At least 3 for any repeating sound, plus random pitch of 3%"
           ],
           [
             "Voice limits",
@@ -144,15 +183,15 @@
           ],
           [
             "Licences allowed",
-            "Our own synth; CC0; paid or bundle licences that allow selling a game (read the licence first). CC-BY only with the credit added to the credits screen. Never NonCommercial, ShareAlike or GPL."
+            "Our own synth; CC0; paid or stock licences that allow selling a game (read the licence first). CC-BY only with the credit on the credits screen. Never NonCommercial, ShareAlike or GPL."
           ],
           [
             "Licence log",
-            "A row for every non-synth file before it is imported: source link, author, licence, date, proof. A saved copy of the download page goes in reports/sound-licenses/."
+            "A row for every non-synth file: source link, author, licence, date, proof (saved licence file in reports/sound-licenses/)."
           ],
           [
-            "The 7 unknown files",
-            "Stay as placeholders marked UNKNOWN, may be heard in team builds only, never in a build shown outside the team, and are replaced by our own sounds in the first placeholder pass (build B)."
+            "The 7 existing files",
+            "Marked UNKNOWN until the stock licence file from the director's laptop is logged. If it covers them, they become OK."
           ]
         ]
       },
@@ -163,14 +202,15 @@
           "label": "Approve as written",
           "detail": "I lock it in Studio - Locked and mix by these numbers. I can still tune the dB values after the first listening pass and show you the change.",
           "examples": [
-            "A raid with 20 Gleaners, a Brute and a strike: the engine stays clearly audible, the gun sits under it, and the strike peaks over it for under 3 seconds.",
-            "A new splat sound from Freesound can be added only after its row is in the licence log with a CC0 or paid-licence proof."
+            "A raid with 20 Gleaners, a Brute and a strike: the engine hum sits low behind them, the strike peaks for under 3 seconds.",
+            "The engine stalls mid-raid: the hum sags and stops and a cough and cooling ticks play, so you know before you look at the gauge.",
+            "Ignition: the starter and first catch are the loudest engine sound in the whole session."
           ]
         },
         {
           "id": "strict",
-          "label": "Approve, and replace the 7 files before any team build",
-          "detail": "Same rules, but the 7 unknown files go out right away and the next build has no unknown files at all.",
+          "label": "Approve, and replace the 7 files if the licence file does not cover them",
+          "detail": "Same rules. If the stock licence file on your laptop does not cover the 7 files, I replace them with our own sounds in the first placeholder pass.",
           "examples": [
             "Cost: the shift sounds have no recorded gear clunk until the new synth ones are ready."
           ]

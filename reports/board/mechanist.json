@@ -2,10 +2,106 @@
   "dept": "mechanist",
   "cards": [
     {
+      "id": "gm-who-is-who",
+      "title": "Who is who: Grand Engine and God Engines",
+      "question": "Which name for the gods?",
+      "summary": "Your idea, made plain: the machine you run is the Grand Engine (so you are its Master), and the gods are giant engines out in the world. One picture shows who is who.",
+      "images": [
+        {
+          "src": "img/Mechanist - who is who.png",
+          "caption": "You run the Grand Engine; the Grand Engine wakes the God Engines"
+        }
+      ],
+      "details": [
+        "The Grand Engine: the machine in your base. It is already called that on screen, so this removes a rename. 'Waking Engine' retires.",
+        "My pick is the plural, God Engines: giant, cold engines asleep across the world, one in the heart of each holy place. It is easier to understand than 'the whole world is a god', and it gives the map real landmarks you can see from far away.",
+        "The story stays the same: the Ancients over-revved the God Engines until they ran away and stalled. The craters are their burst cylinders. Your Grand Engine is the starter that turns them over again.",
+        "The Awakening (16-24 h): your Grand Engine turns over the first God Engine, the one under Home. The others wait out in the one long world: the open-ended game after the ending.",
+        "The fall's name changes: 'Grand Ignition' would now sound like your engine. New name: the Runaway (a real engine fault: it over-revs by itself until it wrecks itself).",
+        "One risk: Grand Engine and God Engine both start with G. Size fixes it: the God Engines are huge and cold, yours is small and lit."
+      ],
+      "table": {
+        "columns": [
+          "",
+          "God Engines (many)",
+          "The God Engine (one)",
+          "Sleeping Engines",
+          "Elder Engines"
+        ],
+        "rows": [
+          [
+            "What it is",
+            "Giant engines across the world, one per holy place",
+            "The whole world is one god",
+            "Same as God Engines; the name says their state",
+            "Same as God Engines; the name says they're old"
+          ],
+          [
+            "On screen",
+            "\"A God Engine stirs in the Deep\"",
+            "\"The God Engine stirs\"",
+            "\"A Sleeping Engine stirs\"",
+            "\"An Elder Engine stirs\""
+          ],
+          [
+            "Easy to understand",
+            "Yes",
+            "Harder: a god you can't see",
+            "Yes, but doesn't say god",
+            "Yes, but doesn't say god"
+          ],
+          [
+            "After the ending",
+            "Wake the others",
+            "Nothing left to wake",
+            "Wake the others",
+            "Wake the others"
+          ]
+        ]
+      },
+      "recommended": "many",
+      "options": [
+        {
+          "id": "many",
+          "label": "God Engines (many)",
+          "detail": "Your name, plural: giant gods you can see and wake one by one.",
+          "examples": [
+            "\"A GOD ENGINE STIRS IN THE DEEP\"",
+            "Map label: GOD ENGINE"
+          ]
+        },
+        {
+          "id": "one",
+          "label": "The God Engine (one)",
+          "detail": "Your name, singular: the world itself is the god, as in lore v0.",
+          "examples": [
+            "\"THE GOD ENGINE STIRS\""
+          ]
+        },
+        {
+          "id": "sleeping",
+          "label": "Sleeping Engines",
+          "detail": "Plain, says what they are now.",
+          "examples": [
+            "\"A SLEEPING ENGINE STIRS\""
+          ]
+        },
+        {
+          "id": "elder",
+          "label": "Elder Engines",
+          "detail": "Plain, says they are old.",
+          "examples": [
+            "\"AN ELDER ENGINE STIRS\""
+          ]
+        }
+      ],
+      "report": "reports/Mechanist - Loop names v0.md"
+    },
+    {
       "id": "gm-loop-names",
       "title": "Names the loop shows on screen",
       "question": "Use these names in the Milestone 1 loop?",
-      "summary": "Every word the first loop shows: the engine, enemies, raid words, call-downs, and the casino words that must go. Plain engine words, as you locked. The pictures show today's screens with the new words painted in.",
+      "summary": "Every word the first loop shows: the engine, enemies, raid words, call-downs, and the casino words that must go. Plain engine words, as you locked. Uses the names from the 'Who is who' card: your machine is the Grand Engine. The pictures show today's screens with the new words painted in.",
       "images": [
         {
           "src": "img/Mechanist - loop words raid.png",
@@ -18,10 +114,10 @@
       ],
       "details": [
         "Three words mean two things today, so they change. The call-down becomes the Power Stroke ('strike' stays for the drill roll). The breach token becomes a Pry bar ('charge' stays for the catalyst). The permanent unlocks become Old Parts ('relic' was also the engine).",
-        "Engine: THE WAKING ENGINE everywhere (locked). 'THE ENGINE GOES DARK' becomes THE ENGINE STALLS, which echoes the Fall.",
+        "Engine: THE GRAND ENGINE stays (your idea on the 'Who is who' card; it's what the build already says). 'THE ENGINE GOES DARK' becomes THE GRAND ENGINE STALLS, which echoes the Fall.",
         "Enemies: Siphon (locked), Knocker for the brute (it knocks walls down, like engine knock), Blowlamp for the lantern-bearer (real hot-bulb engines were lit with one). Every enemy home is a nest.",
         "Raid words: 'Attention' becomes Noise (your engine's noise draws them). 'Drop pod' becomes Relief Driver ('drop pod' is Helldivers' word).",
-        "Call-downs, one family: everything the engine throws is a stroke. Power Stroke, Service Crate (supply), Magneto (turret, sparks until it runs down), Gasket Ring (walls), Firing Order (barrage, 4 hits landing 1-3-4-2), Long Stroke (deep strike), the Waking Stroke (finale).",
+        "Call-downs, one family: everything the engine throws is a stroke. Power Stroke, Service Crate (supply), Magneto (turret, sparks until it runs down), Gasket Ring (walls), Firing Order (barrage, 4 hits landing 1-3-4-2), Long Stroke (deep strike), the Waking Stroke (finale: it wakes a God Engine).",
         "Warm Crater fuel: the building is a Crater Bore, the fuel is a Hot Bulb (real engines that ran on outside heat). Research: Stroke charge I-V.",
         "Casino words out (with the big rename pass, as you locked): cards become Stokes, combos become Blends, streak becomes Rhythm, pays becomes yield, the 'payouts x2' offer becomes Run rich, multiplier becomes ratio, odds becomes chance. Omens: Blood Moon becomes Red Mist, Pact of Ash becomes Rich Mixture.",
         "One open word: the research currency is 'Embers' in the build, but the locked renames list 'Slag shards'. My pick: keep Embers (a good engine word) and save Slag shards for a darker second shard later. Saying yes keeps Embers.",
@@ -37,12 +133,12 @@
         "rows": [
           [
             "THE GRAND ENGINE / the relic",
-            "THE WAKING ENGINE",
-            "Locked: the god is the Grand Engine"
+            "THE GRAND ENGINE everywhere",
+            "Your machine; 'relic' goes"
           ],
           [
             "THE ENGINE GOES DARK",
-            "THE ENGINE STALLS",
+            "THE GRAND ENGINE STALLS",
             "A stall echoes the Fall"
           ],
           [
@@ -134,7 +230,7 @@
       "id": "gm-edge-name",
       "title": "Edge zone name: more options",
       "question": "Which name for the smoke at the world's edge?",
-      "summary": "You liked 'Exhaust' but worried it's too common. You're right: the Waking Engine has its own exhaust towers, so 'the Exhaust' can't also be a place. Here are options, with how each reads in a raid banner.",
+      "summary": "You liked 'Exhaust' but worried it's too common. You're right: the Grand Engine has its own exhaust towers, so 'the Exhaust' can't also be a place. Here are options, with how each reads in a raid banner.",
       "images": [
         {
           "src": "img/Mechanist - edge name options.png",
@@ -142,8 +238,8 @@
         }
       ],
       "details": [
-        "Lore for every option: the smoke of the Grand Ignition never cleared. It hangs at the edge of the world, the coldest place, and the Siphons live in it.",
-        "The Choke: a choke is how you start a cold engine (it chokes the air so the fuel catches). The god's smoke chokes the world, and the edge is where the cold is deepest. Short, plain, used nowhere else in the game.",
+        "Lore for every option: when the God Engines ran away and stalled, their smoke never cleared. It hangs at the edge of the world, the coldest place, and the Siphons live in it.",
+        "The Choke: a choke is how you start a cold engine (it chokes the air so the fuel catches). The God Engines' smoke chokes the world, and the edge is where the cold is deepest. Short, plain, used nowhere else in the game.",
         "The Last Exhaust is already locked. If you keep it, nothing changes.",
         "The final rush stays 'the Backdraught' whatever you pick."
       ],
@@ -160,10 +256,10 @@
           [
             "Lore",
             "Smoke that chokes the world; a cold engine starts on the choke",
-            "The god's last breath out",
+            "The God Engines' last breath out",
             "The Ancients' old smoke",
-            "Gas leaking from the god's burst cylinders",
-            "A wall of the god's soot"
+            "Gas leaking from the God Engines' burst cylinders",
+            "A wall of the God Engines' soot"
           ],
           [
             "Short form",
@@ -233,7 +329,7 @@
       "id": "gm-environment",
       "title": "What the world looks like (draft)",
       "question": "Which kind of land for the whole world?",
-      "summary": "Yes, a desert, but on purpose: a cold desert. The world is dry because the god's coolant stopped moving, and cold because its fire went out. The only warm place is the ring round your engine, and it grows as you wake the arms.",
+      "summary": "Yes, a desert, but on purpose: a cold desert. The world is dry because the God Engines' coolant stopped moving, and cold because their fire went out. The only warm place is the ring round your engine, and it grows as you wake the arms.",
       "images": [
         {
           "src": "img/Mechanist - world cross-section.png",
@@ -242,7 +338,7 @@
       ],
       "details": [
         "Why a desert: the god ran the weather. Its heat drove the winds and its cooling system moved the water; the Ancients' rivers were its coolant. When it stalled, the pumps stopped: rivers froze or dried into salt pans with a pale green stain.",
-        "What falls is grey snow: frost mixed with the god's soot. It thickens toward the edge.",
+        "What falls is grey snow: frost mixed with the God Engines' soot. It thickens toward the edge.",
         "The warm ring: a running engine keeps thawed ground and dry grass around it. If it stalls, frost creeps in within a minute. At night frost pushes in; at dawn it pulls back. Each side you open grows the ring.",
         "The ending pays it off: at the Awakening the world thaws. Lakes melt, green rivers run, grass comes back.",
         "Home: tan-grey dust, old paving, still air, clear pale sky. Outskirts: cold steppe, dry canals, dead orchards in rows. Wilds: iron rock, red scree, salt pans, warm craters with steam. Deep: black rock like machined metal, frozen green lakes, rime on the temples. The edge: soot-snow, no sun, Siphon lanterns.",
@@ -300,7 +396,7 @@
           "label": "C. Hot desert",
           "detail": "Sand and heat.",
           "examples": [
-            "Dunes round the Waking Engine"
+            "Dunes round the Grand Engine"
           ]
         }
       ],

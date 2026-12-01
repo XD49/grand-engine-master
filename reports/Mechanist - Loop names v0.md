@@ -138,3 +138,16 @@ If the raid pressure shape ever shows on screen, don't call it a "surge": **Surg
 1. The three clash fixes: Power Stroke, Pry bar, Old Parts.
 2. The engine and enemy names: Waking Engine, ENGINE STALLS, Knocker, Blowlamp, Noise, Relief Driver.
 3. The casino-word fixes: Stokes, Blends, Rhythm, yield, Run rich, Red Mist, Rich Mixture. These overlap the board card "Casino words in the game's text", owned by the Coder, so merge them into it or hand them to it.
+
+## 8. Director's new naming idea (2026-12-01, card gm-who-is-who, draft)
+Director: "Can we have the engine we operate as the grand engine. And the god engines can be 'God engines'."
+- Base machine = **the Grand Engine** (the build already says this; one rename fewer). "Waking Engine" retires. The player stays the Grand Engine Master.
+- Gods = **God Engines** (GM pick: plural). Giant cold engines across the world, one per holy place. The Grand Engine is their starter.
+- The Fall "Grand Ignition" becomes **the Runaway** (a real fault where an engine over-revs itself to destruction), because "Grand" now belongs to your engine.
+- **Knock-ons once the director approves** (held until then):
+  - Lore whole picture v0: section 1 (god = God Engines, not the whole world), the Fall's name, the Awakening (turn the first God Engine, under Home; the rest are the post-game), and close the "other engines to relight" open question.
+  - Region map + timeline pictures: relabel.
+  - World environment v0: "the god's coolant" becomes "the God Engines' coolant".
+  - Lexicon: relic slot, god, the Fall.
+  - Locked line gm-lore needs amending (Lead).
+  - Call-down "Waking Stroke" stays (it wakes a God Engine).
