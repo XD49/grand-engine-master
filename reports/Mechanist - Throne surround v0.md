@@ -30,3 +30,32 @@ Base: `ArtSource/Relic/Options/PH_RelicOpt2_FlywheelThrone_s0_v02.blend`, render
 
 ## 4. Card
 - Card id `eng-throne-surround` in `reports/board/mechanist.json`, once Art's renders are in. Choices: A+B (rec), A only, B only, C, D, mix other.
+
+## 5. v1: the director's answer (2026-12-01) and new options
+Director: *"The end silhouette should be similar to a pyramid; it's more like a cathedral now. Maybe a pyramid with four corner towers?"* And: the glow from below (Deep Grate, surround D, R2's grate glow) *"is not working"*.
+
+**What replaces the glow from below: light from the top.** The engine's life shows at its crown and its towers, not in a pit:
+- each corner tower's top burns when its arm is awake (dark = asleep, lit = awake), which you can read from anywhere in the base;
+- the pyramid's apex is where the ship beam already fires (~49 m), so every ship lights the peak;
+- the warm ring (frost melting round the base) stays the ground-level sign of heat.
+The god under Home (R2) is kept but not shown by a glow; it shows only at the Awakening, as the ground breaking (to be explored later, as the director said). Surround option D is dropped.
+
+**The pyramid grows as you play:** asleep, the engine is low and flat; each side you wake raises its corner tower (and lights it); with all four awake the silhouette is a complete pyramid with four lit corner towers and a burning apex. The end silhouette is earned.
+
+| | **P1. Stepped pyramid** (recommended) | **P2. Iron frame** | **P3. Stone mound** |
+|---|---|---|---|
+| What it is | The plinth becomes 3–4 stepped tiers rising to the drive hub; the four arms lie on the steps; four tall corner towers at the base corners | The four corner towers lean inward and meet in an iron crown over the hub (an open lattice pyramid); the beam fires out of the crown | The four bare quadrants are filled with sloping stone up to the arms' height; the whole engine sits in a stone pyramid with the arms in channels; corner towers on the corners |
+| Silhouette | Solid, temple-like (style A + B) | Tall and sharp; reads at any distance | Low and massive |
+| Fills the quadrants | Yes (the steps) | No (they stay open under the frame) | Yes, fully |
+| Keeps the cut-away / x-ray | Yes: steps stay under the blocks | Yes: frame is open | Hardest: the stone hides the lower blocks |
+| Hoppers (surround A) | Fit on the steps | Fit under the frame | No room |
+Pick: **P1**, with the feed hoppers (A) on the lower steps and the firing-order dial (B) on the top floor round the hub.
+
+### Brief for Art (grey boxes, stage 0)
+- Copy of `PH_RelicOpt2_FlywheelThrone_s0_v02.blend` again. Save as `ArtSource/Relic/Options/Pyramid/PH_RelicOpt2_Pyramid{P1,P2,P3}_s0_v01.blend`.
+- All three: four **corner towers** at the plinth corners, tall enough that the pyramid's apex is about the old beam start; tower tops lit (ember) in the "awake" render, dark in the "asleep" render.
+- **P1:** 3–4 steps, each about 2–3 m high, from the plinth edge up to the hub; the arms rest on the steps; hoppers on the lowest step.
+- **P2:** the four towers lean in and join an iron crown ring over the hub; open lattice between them; the beam exits the crown.
+- **P3:** sloped stone fill in each quadrant up to the top of the cylinder blocks.
+- **Renders:** iso, top, a far side view (to judge the silhouette against the sky), plus for P1 only a 3-step growth strip: 0 sides awake (low, towers short and dark), 2 sides, 4 sides (full pyramid, all lit, apex burning). 1600×900, renders in `ArtSource/Relic/Options/renders/`.
+- Leave out any glow from below.

@@ -21,10 +21,10 @@ Pictures: `reports/board/img/Mechanist - lore timeline.png` and `reports/board/i
 
 ## 3. The Fall (name open: the director turned down "the Runaway"; options on the names card)
 - The Ancients wanted more than the God Engines gave. In **the Fall** they pushed the God Engines past the redline.
-- **The God Engines stalled.** The blast burst cylinders across the land (today's **craters**). Their last breath out never cleared. That smoke still hangs at the world's edge: **The Last Exhaust** (locked).
+- **The God Engines stalled.** The blast burst cylinders across the land (today's **craters**). Their last breath out never cleared. That smoke still hangs at the world's edge: **The Cold Smoke** (locked).
 - The Ancients are gone: burned in the blast, or scattered into the smoke. Their temples stand cold. **The Grand Engine survived**, because it was built never to break, but no one has known the rites since.
 - **Why raiders now:**
-  - The **Siphons** (locked) are scavengers who live in the Last Exhaust's smoke and steal fire and metal to survive the cold.
+  - The **Siphons** (locked) are scavengers who live in the Cold Smoke and steal fire and metal to survive the cold.
   - A running engine is the only warm, loud thing in a dead world, so **your engine's noise draws them** (draft name "Noise").
   - The **Knockers** (draft) are their heavy brutes. The **Governors** (draft) are the Ancients' own guardians, built to stop anyone over-revving the God Engines again. They wake as you do.
   - The final rush, today's "Dark Tide" (draft name: **the Backdraught**), is the old smoke rolling back in when the first God Engine starts to turn.
@@ -37,7 +37,7 @@ Same rings as the world map plan. The further out you go, the older and grander 
 | **Outskirts** | The Ancients' towns, where people lived and tended | **B** + **C** | Flywheel plazas (now Siphon dens in broken rings), seal-door gates, market rings |
 | **Wilds** | Pilgrim lands and lesser engines | **A** + **C** | Stone circles of bore towers around dead small engines; first craters |
 | **Deep** | The holy heart: the great temples and the burst cylinders | **A** + **B** + **C**, at their grandest | Giant bore temples facing the God Engines across the barrier (draft #29: the far God Engines stand in the edge smoke, past the last breach), the biggest flywheel plazas, crater lakes; the hardest dens |
-| **The Last Exhaust** (locked) | The God Engines' final breath: smoke, cold, Siphon country | **C** only, half buried | Fallen walls covered in script, giant engine parts sticking out of the ash; the Ancients' last unfinished works |
+| **The Cold Smoke** (locked) | The God Engines' final breath: smoke, cold, Siphon country | **C** only, half buried | Fallen walls covered in script, giant engine parts sticking out of the ash; the Ancients' last unfinished works |
 
 ## 5. Where the player fits: waking the God Engines (16–24 h, locked length)
 - **You are a newcomer** who finds the Grand Engine cold and learns its rites by hand: crank, feed, shift, ship. Each skill is a rite the Ancients knew. (Other options, such as "an echo printed by the engine", stay open for later.)

@@ -1,7 +1,7 @@
 # Mechanist: God Engine look and reveal v0 (task #29)
 Grand Mechanist, 2026-12-01. GM leads, Art helps.
 Director: *"a big shadow beyond the fog or the edge, so it's seen as something extremely big; if we finally remove the fog, we see the real thing, and we cannot go there or do anything yet. Maybe that's one option."*
-Locked lore this must fit: many God Engines, the first one sleeps **under Home**, the others are in **the Deep** inside bore temples; the edge smoke (working name the Last Exhaust; "the Pall" proposed) is their last breath; the Awakening at 16–24 h turns over the one under Home, then the world thaws; the others wait for the open-ended game after.
+Locked lore this must fit: many God Engines, the first one sleeps **under Home**, the others are in **the Deep** inside bore temples; the edge smoke (the Cold Smoke, locked) is their last breath; the Awakening at 16–24 h turns over the one under Home, then the world thaws; the others wait for the open-ended game after.
 
 ## 1. What a God Engine looks like
 Rule: it must read as **an engine** at silhouette distance, through smoke, in one glance. Its parts are the same family as the Grand Engine (cylinders, flywheel, exhaust towers), only enormous, so the player sees that their engine is the small starter for this one.

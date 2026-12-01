@@ -160,46 +160,53 @@
   },
   {
    "id": "gm-fall-name",
-   "title": "Name for the Fall",
-   "question": "What do we call the day the God Engines stalled?",
-   "summary": "'The Runaway' is out. New options, each shown in an intro line.",
+   "title": "The Fall: more \"The Great ...\" names",
+   "question": "Which \"The Great ...\" for the day the God Engines stalled?",
+   "summary": "You want to keep \"The Great ...\" but Stall isn't cool enough. Six new ones, each in an intro line.",
    "images": [
     {
-     "src": "img/Mechanist - fall and edge names.png",
-     "caption": "Left: the Fall in a lore line. Right: the edge in a raid banner"
+     "src": "img/Mechanist - fall names great.png",
+     "caption": "Each name in the intro line, with why it fits"
     }
    ],
    "details": [
-    "The Great Stall: the player already knows STALL from their own engine. Same word, giant size. Plain and easy to understand.",
-    "The Redline ties to the on-screen REDLINE, but that is a game state, not a disaster.",
-    "The Last Ignition is nice, but 'ignition' is your own engine's word."
+    "The Great Silence: the engines went quiet. It ties to the sound rule you set: an engine is never silent, so you hear at once when it goes cold. Silence is the scariest thing in this world.",
+    "The Great Quench: a forge word, the fire put out all at once.",
+    "The Great Seizure: engine-true (pistons lock solid) and sounds like a disaster.",
+    "The Great Misfire: says the Ancients got the rite wrong.",
+    "The Great Burnout and The Great Cold are the plainest."
    ],
-   "recommended": "stall",
+   "recommended": "silence",
    "options": [
     {
-     "id": "stall",
-     "label": "The Great Stall",
-     "detail": "Plain, ties to the stall the player knows."
+     "id": "silence",
+     "label": "The Great Silence",
+     "detail": "Quiet = dead; ties to the sound rule."
     },
     {
-     "id": "redline",
-     "label": "The Redline",
-     "detail": "Ties to REDLINE on screen."
+     "id": "quench",
+     "label": "The Great Quench",
+     "detail": "Fire put out at once."
     },
     {
-     "id": "seizing",
-     "label": "The Seizing",
-     "detail": "Engine-true, a bit harder to read."
+     "id": "seizure",
+     "label": "The Great Seizure",
+     "detail": "Pistons locked solid."
     },
     {
-     "id": "lastign",
-     "label": "The Last Ignition",
-     "detail": "Poetic; clashes with your engine's ignition."
+     "id": "misfire",
+     "label": "The Great Misfire",
+     "detail": "The rite done wrong."
     },
     {
-     "id": "blowout",
-     "label": "The Blowout",
-     "detail": "Loud; but the gods stalled, they didn't break."
+     "id": "burnout",
+     "label": "The Great Burnout",
+     "detail": "Pushed until they burned out."
+    },
+    {
+     "id": "cold",
+     "label": "The Great Cold",
+     "detail": "Plainest."
     }
    ],
    "report": "reports/Mechanist - Loop names v2.md"

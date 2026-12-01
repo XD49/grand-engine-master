@@ -1,6 +1,7 @@
 # Mechanist: Loop names v2, batch 1 (task #7)
 Grand Mechanist, 2026-12-01. Director's new method (gm-loop-names): **a name is finished only with its lore, its game function and its art idea**, shown together. One panel per name. Batch 1 = the names the player sees most in Milestone 1.
 Picture: `reports/board/img/Mechanist - names v2 batch 1.png`.
+**Director, 2026-12-01: batch 1 approved (all five). Edge = the Cold Smoke (locked). The Fall: keep "The Great ...", but not Stall: see section 6b.**
 
 ## 1. Siphon (locked; shown for completeness)
 - **Lore:** scavengers who live in the smoke at the edge and steal fire and metal to survive the cold. To siphon = to suck fuel out of a tank: that is what they do to your belts and your engine.

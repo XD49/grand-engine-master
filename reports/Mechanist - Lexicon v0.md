@@ -13,7 +13,15 @@ Grand Mechanist, 2026-12-01. Status: **draft for ideation**, with the director's
   - Speed / Productivity charms → **Speed / Yield cams**
 
   The code changes go to the Coder through the Lead.
-- **Still open:** the god's name (grand word + engine term) and the edge-zone name (built on "Exhaust"). Both are on the board, revised.
+- **Names batch 1, approved (gm-names-v2-1, 2026-12-01):**
+  - Brute → **Knocker**
+  - Attention → **Noise** (the raid meter)
+  - call-down "strike" → **Power Stroke** ("strike" now only means the drill roll)
+  - breach "charge" → **Pry bar** ("charge" now only means the catalyst)
+  - Siphon: confirmed.
+- **Edge zone, locked (gm-edge-name, 2026-12-01): the Cold Smoke.** It replaces "the Last Exhaust" everywhere ("6 Siphons out of the Cold Smoke").
+- **Engine names (locked):** the base machine = **the Grand Engine**; the gods = **the God Engines**.
+- **Still open:** the Fall's name (director wants "The Great ...", but not "Stall"; new options on the board).
 
 ## 1. Naming rules for the Engine-God world
 
@@ -128,7 +136,7 @@ The Ancients worshipped the service manual. Holy text reads like part numbers, s
 | research chips | **keys** |
 | cash out | ship |
 | bust | meltdown |
-| house edge | Attention |
+| house edge | **Noise** (approved; was Attention) |
 | casino / dopamine | never said |
 
 **Proposed new entries (for the director):**
