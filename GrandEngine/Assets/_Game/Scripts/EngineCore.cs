@@ -715,7 +715,7 @@ namespace GrandEngine
             coreMat.SetColor("_EmissionColor", hot * glow);
             coreLight.intensity = (Running ? 1.5f + 25f * Mathf.Pow(r, 3f) : 0.3f) * flicker;
             coreLight.color = hot;
-            if (Running) IsoCamera.Rumble(Mathf.Pow(Mathf.Max(0, r - 0.45f), 2f) * 1.1f);
+            if (Running) IsoCamera.Rumble(0.03f + Mathf.Pow(Mathf.Max(0, r - 0.45f), 2f) * 1.1f); // item 12: a light rumble the whole burn, growing with heat
             core.localScale = coreSize * (1f + (Running ? 0.03f * r * Mathf.Sin(Time.time * (10f + 40f * r)) : 0f) + 0.04f * StepPop);
         }
     }

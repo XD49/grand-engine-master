@@ -55,10 +55,12 @@ namespace GrandEngine
             int mask = ~((1 << Layers.Player) | (1 << Layers.Debris));
             if (Physics.SphereCast(target.position + Vector3.up * 1.6f, 0.25f, (pivot + back * dist - (target.position + Vector3.up * 1.6f)).normalized, out var hit, dist + 0.6f, mask, QueryTriggerInteraction.Ignore)) dist = Mathf.Max(0.5f, hit.distance - 0.1f);
             var fpos = pivot + back * dist;
-            transform.position = Vector3.Lerp(isoPos, fpos, fk) + transform.rotation * jitter * 0.15f;
+            transform.position = Vector3.Lerp(isoPos, fpos, fk) + transform.rotation * jitter * ShakeFight; // item 12: was 0.15
             transform.rotation = Quaternion.Slerp(isoRot, frot, fk);
         }
 
+        // Playtest 1 item 12: shake in the close views, as a share of the iso view's shake (a closer camera needs less to feel the same)
+        public static float ShakeRelic = 0.6f, ShakeFight = 0.5f;
         float relicK;
         const float RelicGlide = 1.1f;   // seconds to glide in or out
         public float RelicBlend => relicK;
@@ -74,7 +76,7 @@ namespace GrandEngine
             float dIso = ortho / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             var isoPos = focus - isoRot * Vector3.forward * dIso;
             int side = RelicView.ActiveSide;
-            transform.position = Vector3.Lerp(isoPos, RelicView.Pos(side), s) + transform.rotation * jitter * 0.12f;
+            transform.position = Vector3.Lerp(isoPos, RelicView.Pos(side), s) + transform.rotation * jitter * ShakeRelic; // Playtest 1 item 12: was 0.12, too small to feel
             transform.rotation = Quaternion.Slerp(isoRot, RelicView.Rot(side), s);
         }
 
