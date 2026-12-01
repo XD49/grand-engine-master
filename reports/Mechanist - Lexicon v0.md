@@ -21,7 +21,8 @@ Grand Mechanist, 2026-12-01. Status: **draft for ideation**, with the director's
   - Siphon: confirmed.
 - **Edge zone, locked (gm-edge-name, 2026-12-01): the Cold Smoke.** It replaces "the Last Exhaust" everywhere ("6 Siphons out of the Cold Smoke").
 - **Engine names (locked):** the base machine = **the Grand Engine**; the gods = **the God Engines**.
-- **Still open:** the Fall's name (director wants "The Great ...", but not "Stall"; new options on the board).
+- **The Fall = the Great Burnout** (locked 2026-12-01, gm-fall-name).
+- **Engine look locked (2026-12-01):** scale 1.5× to try first; bars come out of a **Casting Wheel** on each side (lore: the Offering Wheel). Pyramid shape: P1 stepped pyramid, being revised (#31).
 
 ## 1. Naming rules for the Engine-God world
 

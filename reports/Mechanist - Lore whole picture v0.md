@@ -19,8 +19,8 @@ Pictures: `reports/board/img/Mechanist - lore timeline.png` and `reports/board/i
   - **C. Firing-order script:** dots, notches and tick rings carved on everything. Doors, walls, the Grand Engine itself, and our HUD dials.
 - Their masterpiece was the **Grand Engine**: four arms of four cylinders, sixteen fires, built to turn over the God Engine under Home, and from there the others.
 
-## 3. The Fall (name open: the director turned down "the Runaway"; options on the names card)
-- The Ancients wanted more than the God Engines gave. In **the Fall** they pushed the God Engines past the redline.
+## 3. The Great Burnout (locked 2026-12-01; was "the Fall")
+- The Ancients wanted more than the God Engines gave. In **the Great Burnout** they pushed the God Engines past the redline.
 - **The God Engines stalled.** The blast burst cylinders across the land (today's **craters**). Their last breath out never cleared. That smoke still hangs at the world's edge: **The Cold Smoke** (locked).
 - The Ancients are gone: burned in the blast, or scattered into the smoke. Their temples stand cold. **The Grand Engine survived**, because it was built never to break, but no one has known the rites since.
 - **Why raiders now:**
@@ -43,7 +43,7 @@ Same rings as the world map plan. The further out you go, the older and grander 
 - **You are a newcomer** who finds the Grand Engine cold and learns its rites by hand: crank, feed, shift, ship. Each skill is a rite the Ancients knew. (Other options, such as "an echo printed by the engine", stay open for later.)
 - **Each opened side wakes one arm** (the breaches). Four arms awake means the Grand Engine runs whole.
 - **The Awakening** (end of the 16–24 h): you turn over the first God Engine, under Home. That brings the Backdraught and the Vigil, a stand on all four fronts at once. Then it catches and the world starts to thaw: warmer, richer, open to explore, and in the end peaceful (director). The other God Engines wait out in the one long world after the ending.
-- **The moral thread:** the Ancients' sin was not stopping. Every good ship at the right gear is the virtue, and every meltdown is a small echo of the Fall. At the Awakening you face the same choice they did: push past the redline, or not. (Draft; the ending's details come later.)
+- **The moral thread:** the Ancients' sin was not stopping. Every good ship at the right gear is the virtue, and every meltdown is a small echo of the Great Burnout. At the Awakening you face the same choice they did: push past the redline, or not. (Draft; the ending's details come later.)
 
 ## Parked (director, 2026-12-01: "let's think later", no work now)
 - **1-3-4-2 should play a role later in the game.**
