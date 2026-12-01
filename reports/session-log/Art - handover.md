@@ -122,8 +122,20 @@ Everything above "UPDATE" is history. Uncommitted at this point; the Lead commit
 
 **#29 v2 (GM final picks, doc section 7): DONE.** Modes `v2 | lineup | home2` in `make_godengine.py` (~40x: Ring, Cathedral, Sleeper; Home on a 60 m plateau, cliff, then a frozen sea as the barrier, god 3.5 km out). Sheets: `Art - God Engine v2 {silhouettes in fog, reveal strip, size line-up, under Home}.png`. The v1 sheets (x100, L1/L2/L3) are kept but superseded. Open: the Sleeper is very faint in fog (only ~200 m high); give it more height if the director likes it.
 
+**Director answers (2026-12-01):**
+- Palette v2 is approved (4 skies plus a 5th deep night).
+- PS2 calib r3 is "floating", so round 4 is done.
+- Throne surround: the director wants a pyramid-like end silhouette, maybe 4 corner towers; the glow from below doesn't work. GM writes the brief, then Art grey-boxes it.
+
+**#19 round 4: DONE.** `tools/blender/make_ps2_tex_grime4.py -- render|cards` (v11):
+- Joins each tower (and all the rocks) into one model and gives it a "Dirt" UV.
+- Bakes a dirt map in Cycles, emission from the DirtMask group: AO (cavity, ground contact), a ground band with noise, vertical soot streaks on walls, and lighter edges from bevel vs face normal.
+- The map is 16 grey levels, point-filtered, multiplied over the albedo with a x1.3 lift. Decals are gone.
+- Sheets: `Art - PS2 calib v4 {grime baked in-game, floating vs baked, how grime is put on}.png` (the last from `tools/comfy/make_ps2_calib_v4_sheet.py`).
+- Gotcha: tower parts have their origin at 0, so group them by bounding-box centre.
+
 **Open / next:**
-1. Wait for the director on art-ps2-calib r3 and art-palette deep night.
+1. Wait for the director on art-ps2-calib r4. Wait for GM's pyramid throne brief, then grey-box it.
 2. **#26 (GM leads):** the engine is option 2, the **Flywheel Throne**. Art helps with grey-box options for the empty area around the 4 towers once the GM asks.
 3. **#27 (after the GM's environment v2):** art direction for the land's change, before (cold, dead) and after (lush trees, water, an engine-driven utopia).
 4. Paint the points of interest when the GM sends a list.
