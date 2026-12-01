@@ -77,3 +77,8 @@ Art Director, 2026-12-02, made on the Lead's go-ahead under rule 17: layout geom
 - **Check:** I re-imported it and ran the LD's own triangle test. Both reserves are clear on all 4 faces. Control boxes on the collider top and on the slot floor (y < 1.0) still hit, so it stays solid there.
 - **Not changed:** the intake recess (x ±11.5). Its ±12.5 widening was dropped, because the tray redo may remove the recess.
 - **Rebuild v05:** `-- --ver v05`.
+
+## v07 (2026-12-02): the intake mouths are also cut out of COL_Engine (Lead)
+- **File:** `GrandEngine/Assets/_Game/Art/Layout/PH_EngineOutline_s0_v07.fbx`. Same as v06, plus one box per mouth cut out of `COL_Engine`: x 10.5 ± 0.8 (both sides of each face), from the sill 0.15 to the crown 1.95, and 2 m deep from the recess back wall. The collider is now 248 verts / 444 tris. The visible meshes are unchanged.
+- **Check:** with the LD's triangle test, all 8 mouths now have side walls in the collider (v06 had none), and the slots stay clear. The recess is still not widened.
+- **Rebuild v06:** `-- --ver v06`.

@@ -20,9 +20,10 @@ import make_forecourt_s0 as FC
 R, P = FC.R, FC.P
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
-VER = arg("--ver", "v06")      # v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
+VER = arg("--ver", "v07")      # v07: + the 8 intake mouths cut out of COL_Engine (Lead); v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
 GM4 = VER >= "v04"
 COLCUT = VER >= "v06"
+MOUTHCOL = VER >= "v07"
 SLOTS = VER >= "v05"                                         # v05: Casting Wheel slot + flywheel bay (Systems parts list A7/A8)                                           # v03 rebuild: -- --ver v03
 ARCHES = arg("--arches", "1") == "1"                         # v01/v02: -- --arches 0
 DEPTH = float(arg("--depth", "2.0")); LINTEL = arg("--lintel", "0") == "1"
@@ -158,6 +159,22 @@ def cut_slots(obj, mat):
     for c in cuts: bpy.data.objects.remove(c)
     bpy.data.collections.remove(coll)
 
+def cut_mouths(obj):
+    """v07: the intake mouths (arch x AX +-AR, sill to crown, 2 m deep into the chute) cut out of the collider, one box per mouth"""
+    import bmesh
+    coll = bpy.data.collections.new("MouthCutters"); bpy.context.scene.collection.children.link(coll); cuts = []
+    for k in range(4):
+        for sx in (-1, 1):
+            x0 = sx * AX
+            c = R.obj("CUT_Mouth_%d_%d" % (k, sx), rotk([R.p_box((x0 - AR, -IN - 0.1, ASILL), (x0 + AR, -IN + 2.0, ASPRING + AR))], k), "eng0", coll=coll)
+            bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(c.data); bm.free(); cuts.append(c)
+    m = obj.modifiers.new("Mouths", "BOOLEAN"); m.operation = "DIFFERENCE"; m.solver = "EXACT"
+    m.operand_type = "COLLECTION"; m.collection = coll
+    bpy.ops.object.select_all(action="DESELECT"); obj.select_set(True); bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier="Mouths")
+    for c in cuts: bpy.data.objects.remove(c)
+    bpy.data.collections.remove(coll)
+
 def collider_parts():
     p = [R.p_box((-IN, -IN, 0), (IN, IN, 3.0))]
     for k in range(4):
@@ -199,6 +216,7 @@ def build():
         bpy.context.view_layer.update(); s.data.transform(s.matrix_basis); s.matrix_basis.identity(); s.parent = root
     if COLCUT:                                               # v06: the core box gets the same slot cut as the steps, then the side boxes join it
         col = R.obj("COL_Engine", collider_parts()[:1], "eng0"); cut_slots(col, "eng0")
+        if MOUTHCOL: cut_mouths(col)
         rest = R.obj("COL_rest", collider_parts()[1:], "eng0")
         bpy.ops.object.select_all(action="DESELECT"); col.select_set(True); rest.select_set(True); bpy.context.view_layer.objects.active = col
         bpy.ops.object.join(); col = bpy.context.view_layer.objects.active; col.name = col.data.name = "COL_Engine"
