@@ -53,3 +53,9 @@ Notes:
 - Keep the green ice dull so it doesn't clash with the mend glow.
 - In the Wilds, the snow is sooty grey with rock showing.
 - The only warm lights are the engine fire and the Siphon lanterns.
+
+## Lead notes (72f9fd5, everything above is committed)
+- The photos are in LFS. ambientCG usdc, mtlx and tres extras are git-ignored; keep only the maps we use.
+- Board card dept ids must be one of mechanist, systems, art, sound, coder or lead.
+- **Rename** (pending the director's answer): the base machine is now the **Grand Engine**; the gods are **God Engines**. Use these in captions.
+- Go ahead: first look v02 (depth renders), then the GM's environment set, then #23.
