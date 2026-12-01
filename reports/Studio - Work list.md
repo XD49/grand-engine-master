@@ -35,6 +35,7 @@ Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a d
 | 26 | Engine option 2: explore what fills the empty area around the 4 towers (grey-box options) | GM | Art | now | | A board card with mockups |
 | 27 | Art direction for the land's change: before (cold, dead) and after (lush, water, engine-driven utopia) | Art | GM | next | #22 | A board card with paintings |
 | 28 | Feasibility test: a night swarm where every enemy carries a light (emissive vs real lights), frame rate | Coder | Art | next (after R1c) | | Numbers + a short clip/screenshot |
+| 29 | God Engine look and reveal: what it looks like, its size next to the Grand Engine, how the player first sees it. Director's option: a giant shadow beyond the fog/edge; when the fog lifts you see the real thing, but can't go there or do anything yet. GM and Art add their own options | GM | Art (grey boxes, paintings) | now | | A board card with mockups |
 
 ## Foundation rules (can come to the board anytime)
 
