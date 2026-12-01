@@ -95,6 +95,8 @@
 - `start_belts` 24;
 - foundation walls at half price.
 
+- 2026-12-02: **trays v04** (A, director-locked: 4x2 twin pit per side at rows 0-1, fuel +-11..12, ore +-13..14) re-exported to `LD_Trays_Z2_s0.fbx`; **grey box v05** with tray feed volumes (front row 2 cols +-11..14, sides +-10/+-15 rows 0-1), slot removed, against outline v07 + Gasket v07: **0 clashes**. Plates untouched (bar plate output open: Systems + GM). Art to ask about frozen ground round frozen veins.
+
 ## Next
 - When Systems sends the symmetric Y2 numbers, redraw with `ld_sym.py` if the trays moved.
 - After the card: final numbers to the Coder (a fixed ring-0 table, `ring0_fixed`).

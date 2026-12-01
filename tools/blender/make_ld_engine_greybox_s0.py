@@ -23,7 +23,7 @@ LAY = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Layout")
 SRC = os.path.join(ROOT, "ArtSource", "Environment", "EngineGreyBox")
 RD = os.path.join(SRC, "renders")
 for d in (SRC, RD): os.makedirs(d, exist_ok=True)
-VER = "v04"
+VER = "v05"
 ROW = int(os.environ.get("GASKET_ROW", "73"))
 FACE, PULPIT_H = 23.5, 3.9
 RISER, TREAD, N_RISE, FOOT_X, FLIGHT_O = 0.195, 0.25, 20, 8.5, (0.45, 1.65)
@@ -31,7 +31,11 @@ FACES = (("S", 0), ("E", 90), ("N", 180), ("W", 270))
 
 MOUTH_IN = []      # v03: the intake trays are a SLOT (director: trays 2x2 and out of the outline; Systems redo card).
                    # Was [-12, -11, -10, 10, 11, 12]. The slot volume VOL_TraySlot marks where any option goes.
-TRAY_SLOT = (9.5, 16.5, -2.0, 3.0)                   # |a| 9.5..16.5, o -2..3: covers options A, B and C
+# v05: director picked trays-out A. One 4x2 twin tray per side (fuel tiles +-11..12, ore +-13..14, rows 0-1), from
+#      LD_Trays_Z2_s0.fbx v04. 8 feed points per side: front row 2 on columns +-11..14 (pick row 3), inner side column
+#      +-10 rows 0-1 (pick +-9), outer side column +-15 rows 0-1 (pick +-16).
+TRAY_FRONT = (11, 12, 13, 14)
+TRAY_PORT_COLS = (11, 12)         # front belts that run on out through the port (tiles -12..+12); 13/14 stop before the piers
 MOUTH_BAR = [-4, -3, -1, 0, 1, 3, 4]
 VCOL = {"Insert": "#F2D530", "Mouth": "#F28A30", "Belt": "#9A9A9A", "Walk": "#4CCB6A", "Hand": "#38C8E0",
         "Lever": "#3C78F0", "IsoLimit": "#FFFFFF", "Cam3p": "#E6E6FF", "NoBuild": "#E03C3C", "Bot": "#A050E0",
@@ -152,6 +156,18 @@ def volumes(c, wall_in_o):
     for a in MOUTH_BAR:                                                                                    # B3 bars out through the low bay
         vol_box("VOL_Belt_%s_S" % tid(a), "Belt", F(a - 0.5, a + 0.5, 1.0, 4.5, 0.0, 0.12), c)
     # B4 walk: the row-2 lane, both stairs (tread top + 2.0 m), the landings and the deck
+    for sd in (-1, 1):                                                                                    # v05 tray feeds (A)
+        for a in TRAY_FRONT:                                                                              # front: own row 2, pick row 3, drop row 1
+            a = sd * a
+            vol_box("VOL_Insert_tf%s_S" % tid(a), "Insert", F(a - 0.5, a + 0.5, 1.0, 4.0, 0.1, 1.0), c)
+            end = wall_in_o + 6.0 if abs(a) in TRAY_PORT_COLS else wall_in_o - 2.0
+            vol_box("VOL_Belt_tf%s_S" % tid(a), "Belt", F(a - 0.5, a + 0.5, 3.0, end, 0.0, 0.12), c)
+        for a, a_pick, a_drop in ((10, 9, 11), (15, 16, 14)):                                              # sides: rows 0 and 1
+            for r in (0, 1):
+                lo, hi = sorted((sd * (a_pick), sd * (a_drop)))
+                vol_box("VOL_Insert_ts%s_r%d_S" % (tid(sd * a), r), "Insert", F(lo - 0.5, hi + 0.5, r, r + 1.0, 0.1, 1.0), c)
+        vol_box("VOL_Mouth_tray%s_S" % ("L" if sd < 0 else "R"), "Mouth", F(sd * 10.5, sd * 14.5, 0.0, 2.0, -0.45, 0.05), c)   # the pit = drop area
+        vol_cyl("VOL_Hand_tray%s_S" % ("L" if sd < 0 else "R"), "Hand", sd * 12.5, 1.0, 3.0, 0.0, 2.0, c)
     vol_box("VOL_Walk_face_S", "Walk", F(-9.5, 9.5, 2.0, 3.0, 0.0, 2.0), c)                                 # v03: stops at the tray slot
     for side, nm in ((-1, "L"), (1, "R")):
         for i in range(N_RISE - 1):
@@ -172,9 +188,6 @@ def volumes(c, wall_in_o):
     vol_box("VOL_NoBuild_bay_S", "NoBuild", F(-5, 5, 0.0, 4.0, 0.0, 0.3), c)                                 # B11 low parts only
     for a, oo in ((-16, 2.5), (-9, 2.5), (-2, 2.5), (2, 2.5), (9, 2.5), (16, 2.5)):                        # B12 bot spots (Systems A)
         vol_cyl("VOL_Bot_%s_S" % (("m%g" % -a) if a < 0 else ("p%g" % a)).replace(".", "_"), "Bot", a, oo, 0.35, 0.0, 1.8, c)
-    for sd, nm in ((-1, "L"), (1, "R")):
-        x0, x1, o0, o1 = TRAY_SLOT
-        vol_box("VOL_TraySlot_%s_S" % nm, "TraySlot", F(sd * x0, sd * x1, o0, o1, 0.0, 1.8), c)
     vol_box("VOL_Reserve_CastWheel_S", "Reserve", F(-1.2, 1.2, -7.1, -2.0, 1.0, 4.8), c)                      # A7 slot
     vol_box("VOL_Reserve_Flywheel_S", "Reserve", F(-3.5, 3.5, -8.0, -7.0, 1.0, 8.0), c)                       # A8
 
@@ -268,8 +281,7 @@ def main():
     print("OUTLINE", os.path.basename(outline))
     trays = import_fbx(os.path.join(LAY, "LD_Trays_Z2_s0.fbx"), cs)
     meshes = [o for o in trays if o.type == "MESH"]
-    for o in [o for o in meshes if re.match(r"^(COL_)?(Basin|Gutter)", o.name)]:   # v03: the intake trays wait for the redo
-        meshes.remove(o); trays.remove(o); bpy.data.objects.remove(o)
+    # v05: the A twin trays are back in (trays v04)
     for o in meshes:
         o["solid"] = "trays"; o.name = o.name + "_S"
     for fn, deg in FACES[1:]:
@@ -307,8 +319,8 @@ def main():
     vols("work"); shot(cam("C_iso_S", (-40, s + 40, 40), (0, s - 2, 1.0), ortho=34), "iso_S")
     vols("view"); shot(bpy.data.objects["C_iso_S"], "iso_S_views"); vols("work")
     shot(cam("C_plan_S", (0, s + 2, 80), (0, s + 2, 0), ortho=34), "plan_S", 1600, 1000)
-    shot(cam("C_eye_mouthW", (13.5, s + 5.5, 1.7), (10.5, FACE - 1.0, 0.6), lens=24), "eye_mouth_inL")   # west basin (a = -10.5 -> x +10.5)
-    shot(cam("C_eye_mouthE", (-13.5, s + 5.5, 1.7), (-10.5, FACE - 1.0, 0.6), lens=24), "eye_mouth_inR")
+    shot(cam("C_eye_mouthW", (16.5, s + 6.5, 1.8), (12.5, FACE + 1.0, 0.0), lens=24), "eye_mouth_inL")   # west basin (a = -10.5 -> x +10.5)
+    shot(cam("C_eye_mouthE", (-16.5, s + 6.5, 1.8), (-12.5, FACE + 1.0, 0.0), lens=24), "eye_mouth_inR")
     shot(cam("C_eye_plates", (0.0, s + 6.0, 1.7), (0.0, FACE - 1.0, 0.6), lens=24), "eye_plates")
     shot(cam("C_eye_pulpit", (0.0, FACE + 0.3, PULPIT_H + 1.7), (0.0, FACE + 14.0, 0.0), lens=20), "eye_pulpit")   # from the Pulpit, out over the face
     ol = [o for o in bpy.data.objects if o.get("solid") == "outline"]          # the drive, outline hidden

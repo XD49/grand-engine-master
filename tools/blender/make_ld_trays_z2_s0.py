@@ -3,6 +3,9 @@
 # Numbers: reports/engine-brief/Systems - Engine trays.md (LOCKED Z2 section) + GrandEngine/Assets/_Game/Resources/Data/trays.csv.
 # v02: Systems' mechanic review (reports/engine-brief/Systems - Z2 trays grey box review.md): inserters and ground belts
 #      must reach, so the basins sink (rim +0.10, floor -0.45) and the plates drop to 0.50, all inside a 2 m open recess.
+# v04: director picked trays-out A (reports/engine-brief/Systems - Intake trays out of the outline.md): one 4x2 twin tray
+#      per side, OUT of the outline: fuel tiles +-11..12, ore +-13..14, rows 0-1 (o 0..2); sunk pit, lit lip on the 3 open sides.
+#      Fed from the front (row 2) and the sides (columns +-10 and +-15). The plates stay in the centre bay (outline recess x +-5).
 # Sheet: reports/Level Designer - Z2 trays grey box s0.md
 #
 # Frame: metres, pivot = engine centre (0,0,0). Blender: x = along the south face (east +), -y = south (out), z = up.
@@ -15,7 +18,7 @@
 import bpy, bmesh, math, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-VER = "v03"
+VER = "v04"
 FBX_DIR = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Layout")
 SRC = os.path.join(ROOT, "ArtSource", "Environment", "Trays")
 RD = os.path.join(SRC, "renders")
@@ -25,7 +28,8 @@ for d in (FBX_DIR, SRC, RD): os.makedirs(d, exist_ok=True)
 FACE = 23.5          # face line, m from the centre
 PULPIT_H = 3.9       # pulpit_h (Systems knob)
 RIM, FLOOR, PLATE_TOP = 0.10, -0.45, 0.50  # basin rim / basin floor / plate pick height (Systems v02)
-TRAY_IN, TRAY_OUT = -2.0, 0.0              # basins and plates sit fully inside the 2 m recess; nothing past the face line
+TRAY_IN, TRAY_OUT = -2.0, 0.0              # the plates sit inside the 2 m centre bay (x +-5)
+PIT_O = (0.0, 2.0)                         # v04: the intake twin trays stick out 2 m (rows 0-1)
 RISER, TREAD, N_RISE = 0.195, 0.25, 20     # 20 x 0.195 = 3.9 m; tread 0.25 m (38 deg) so rows 0-1 keep 2.2 m clear at x +-5.5
 FLIGHT_O = (0.45, 1.65)                    # the flight runs along the face, 1.2 m wide (unchanged place)
 FOOT_X = 8.5                               # the flight starts at the outer edge of the stair-foot tiles (+-7..8)
@@ -94,22 +98,24 @@ def part(name, boxes, key, c, colliders=True, col_boxes=None):
 
 def build(exp):
     W = 0.15                                                               # stone wall thickness
-    # ---------- intake basins: sunk pits (rim +0.10, floor -0.45) inside the recess (o -2..0); inner fuel, outer ore ----------
+    # ---------- intake twin trays (A, locked): sunk pits OUT of the outline, rows 0-1 (o 0..2); inner fuel 2x2, outer ore 2x2 ----------
     for side, tid in ((-1, "inL"), (1, "inR")):
-        inner, outer = side * 10, side * 11
-        lo, hi = min(inner, outer) - 0.5, max(inner, outer) + 0.5           # x span of the 2x2 tray
-        walls = [S(lo, hi, TRAY_IN, TRAY_OUT, FLOOR - 0.1, FLOOR),             # floor slab
-                 S(lo, hi, TRAY_OUT - W, TRAY_OUT, FLOOR, RIM),                 # front wall, its face on the face line
-                 S(lo, hi, TRAY_IN, TRAY_IN + W, FLOOR, RIM),                   # back wall, under the mouth arch
-                 S(lo, lo + W, TRAY_IN, TRAY_OUT, FLOOR, RIM),                  # side walls
-                 S(hi - W, hi, TRAY_IN, TRAY_OUT, FLOOR, RIM)]
-        part("Basin_" + tid, walls, "stone", exp)                              # collider = the pit itself (floor + rim walls)
-        mid = (inner + outer) / 2
-        part("BasinDivider_" + tid, [S(mid - 0.05, mid + 0.05, TRAY_IN + W, TRAY_OUT - W, FLOOR, RIM + 0.05)], "iron", exp, colliders=False)
-        part("BasinLip_" + tid, [S(lo, hi, TRAY_OUT - 0.1, TRAY_OUT, RIM, RIM + 0.02)], "lip", exp, colliders=False)
-        part("BasinFuel_" + tid, [S(inner - 0.5 + (W if side > 0 else 0.05), inner + 0.5 - (0.05 if side > 0 else W), TRAY_IN + W, TRAY_OUT - W, FLOOR, FLOOR + 0.02)], "fuel", exp, colliders=False)
-        part("BasinOre_" + tid, [S(outer - 0.5 + (0.05 if side > 0 else W), outer + 0.5 - (W if side > 0 else 0.05), TRAY_IN + W, TRAY_OUT - W, FLOOR, FLOOR + 0.02)], "ore", exp, colliders=False)
-        # (the mouth arches + valves are carved into step 0 by Art's PH_EngineOutline_s0_v03: not in this file)
+        lo, hi = sorted((side * 10.5, side * 14.5))                          # x span of the 4x2 twin
+        fl, fh = sorted((side * 10.5, side * 12.5)); ol, oh = sorted((side * 12.5, side * 14.5))
+        o0, o1 = PIT_O
+        walls = [S(lo, hi, o0, o1, FLOOR - 0.1, FLOOR),                       # floor slab
+                 S(lo, hi, o1 - W, o1, FLOOR, RIM),                           # front wall (row 2 feeds over it)
+                 S(lo, hi, o0, o0 + W, FLOOR, RIM),                           # back wall, against the engine face
+                 S(lo, lo + W, o0, o1, FLOOR, RIM),                           # side walls (columns +-10 / +-15 feed over them)
+                 S(hi - W, hi, o0, o1, FLOOR, RIM)]
+        part("Basin_" + tid, walls, "stone", exp)                            # collider = the pit itself (floor + rim walls)
+        mid = side * 12.5
+        part("BasinDivider_" + tid, [S(mid - 0.05, mid + 0.05, o0 + W, o1 - W, FLOOR, RIM + 0.05)], "iron", exp, colliders=False)
+        part("BasinLip_" + tid, [S(lo, hi, o1 - 0.1, o1, RIM, RIM + 0.02),     # lit lip on the 3 open sides
+                                 S(lo, lo + 0.1, o0, o1, RIM, RIM + 0.02), S(hi - 0.1, hi, o0, o1, RIM, RIM + 0.02)], "lip", exp, colliders=False)
+        part("BasinFuel_" + tid, [S(fl + 0.08, fh - 0.08, o0 + W, o1 - W, FLOOR, FLOOR + 0.02)], "fuel", exp, colliders=False)
+        part("BasinOre_" + tid, [S(ol + 0.08, oh - 0.08, o0 + W, o1 - W, FLOOR, FLOOR + 0.02)], "ore", exp, colliders=False)
+        # (the hopper hood and the mouth arch on the face behind each tray are Art's / the GM's look: not in this file)
 
     # ---------- offering plates: brass dishes (8 cm lip) on a low plinth, pick height 0.50, inside the recess ----------
     for tid, a0, a1 in (("outL", -4, -3), ("out", -1, 1), ("outR", 3, 4)):
@@ -175,23 +181,27 @@ def build(exp):
 
 def context(ctx):
     # ghost of the engine's bottom step (2.2 m), with the 2.0 m deep open-topped notch at x +-11.5 (no lintel)
-    mesh_obj("GhostEngineStep", [S(-23.5, -11.5, -5.0, 0.0, 0, 2.2), S(11.5, 23.5, -5.0, 0.0, 0, 2.2),
-                                 S(-11.5, 11.5, -5.0, TRAY_IN, 0, 2.2)], "ghost", ctx)
+    mesh_obj("GhostEngineStep", [S(-23.5, -5.0, -5.0, 0.0, 0, 2.2), S(5.0, 23.5, -5.0, 0.0, 0, 2.2),
+                                 S(-5.0, 5.0, -5.0, TRAY_IN, 0, 2.2)], "ghost", ctx)          # v04: only the centre bay is recessed
     mesh_obj("GhostEngineStep2", [S(-18.5, 18.5, -12.0, -5.0, 2.2, 4.4)], "ghost", ctx)
     # ground (with the recess floor), leaving the two basin pits open
-    mesh_obj("Ground", [box(-30, 30, -FACE - 14, -FACE, -0.05, 0),
-                        S(-9.5, 9.5, TRAY_IN, 0.0, -0.05, 0)], "ground", ctx)
+    mesh_obj("Ground", [S(-30, 30, 2.0, 14.0, -0.05, 0), S(-30, -14.5, 0.0, 2.0, -0.05, 0), S(-10.5, 10.5, 0.0, 2.0, -0.05, 0),
+                        S(14.5, 30, 0.0, 2.0, -0.05, 0), S(-5.0, 5.0, TRAY_IN, 0.0, -0.05, 0)], "ground", ctx)   # the pits stay open
     # ground belts (0.2 m) into the west basin: fuel lane -10, ore lane -11, ending on the mouth tile (row 0, o 0..1)
-    mesh_obj("BeltFuel", [S(-10.45, -9.55, 0.0, 13.0, 0, 0.2)], "belt", ctx)
-    mesh_obj("BeltOre", [S(-11.45, -10.55, 0.0, 13.0, 0, 0.2)], "belt", ctx)
-    for a in (10, 11):
-        mesh_obj("BeltEast", [S(a - 0.45, a + 0.45, 0.0, 13.0, 0, 0.2)], "belt", ctx)
+    # front feeds (row 2 out): a fuel belt on column -11 and an ore belt on column -13 tip over the front lip
+    mesh_obj("BeltFuel", [S(-11.45, -10.55, 2.0, 13.0, 0, 0.12)], "belt", ctx)
+    mesh_obj("BeltOre", [S(-13.45, -12.55, 2.0, 13.0, 0, 0.12)], "belt", ctx)
+    for a in (11, 13):
+        mesh_obj("BeltEast", [S(a - 0.45, a + 0.45, 2.0, 13.0, 0, 0.12)], "belt", ctx)
+    # a side feed: an inserter on column -15 (row 1) picks ore from -16 and drops into the ore half
+    x = -15.0
+    mesh_obj("InserterSide", [S(x - 0.35, x + 0.35, 1.15, 1.85, 0, 0.3), S(x - 0.08, x + 0.08, 1.42, 1.58, 0.3, 0.8)], "ins", ctx)
     for k in range(5):
-        mesh_obj("CoalBelt", [S(-10.15, -9.85, 0.6 + 2.0 * k, 0.9 + 2.0 * k, 0.2, 0.4)], "coal", ctx)
-        mesh_obj("OreBelt", [S(-11.15, -10.85, 1.4 + 2.0 * k, 1.7 + 2.0 * k, 0.2, 0.42)], "orelump", ctx)
-    for (x, o) in ((-10.2, -0.5), (-9.8, -1.1), (-10.1, -1.6)):
+        mesh_obj("CoalBelt", [S(-11.15, -10.85, 2.6 + 2.0 * k, 2.9 + 2.0 * k, 0.12, 0.32)], "coal", ctx)
+        mesh_obj("OreBelt", [S(-13.15, -12.85, 3.4 + 2.0 * k, 3.7 + 2.0 * k, 0.12, 0.34)], "orelump", ctx)
+    for (x, o) in ((-11.2, 0.6), (-11.8, 1.1), (-11.1, 1.6)):
         mesh_obj("CoalIn", [S(x - 0.15, x + 0.15, o - 0.15, o + 0.15, FLOOR, FLOOR + 0.25)], "coal", ctx)
-    for (x, o) in ((-11.1, -0.6), (-10.8, -1.4)):
+    for (x, o) in ((-13.1, 0.6), (-13.8, 1.4)):
         mesh_obj("OreIn", [S(x - 0.15, x + 0.15, o - 0.15, o + 0.15, FLOOR, FLOOR + 0.3)], "orelump", ctx)
     # an inserter on the mouth tile in front of the east side plate (x 3, row 0): base to 0.3, arm 0.7 back to the plate
     x = 3.0
@@ -256,9 +266,9 @@ def main():
     c3 = cam("C_stair", (9.0, -FACE - 7.0, 1.7), (0, 0, 0), lens=24); aim(c3, (2.5, -FACE - 0.2, 0.9))
     shot(c3, os.path.join(RD, "LD_Trays_Z2_eye_%s.png" % VER))
     c5 = cam("C_basin", (0, 0, 0), (0, 0, 0), ortho=8)                    # close iso on the west basin + belts
-    bt = (-10.5, -FACE - 0.5, 0.0); c5.location = (bt[0] + 20, bt[1] - 20, bt[2] + 19.8); aim(c5, bt)
+    bt = (-12.5, -FACE - 1.0, 0.0); c5.location = (bt[0] + 20, bt[1] - 20, bt[2] + 19.8); aim(c5, bt)
     shot(c5, os.path.join(RD, "LD_Trays_Z2_basin_%s.png" % VER))
-    c4 = cam("C_plan", (0, -FACE - 3.0, 60), (0, 0, 0), ortho=27); aim(c4, (0, -FACE - 3.0, 0))
+    c4 = cam("C_plan", (0, -FACE - 3.0, 60), (0, 0, 0), ortho=34); aim(c4, (0, -FACE - 3.0, 0))
     shot(c4, os.path.join(RD, "LD_Trays_Z2_plan_%s.png" % VER), 1600, 700)
 
     # ---- world-aligned (Coder 2026-12-02): turn 180 deg about the centre so the south face lands at Unity -Z.

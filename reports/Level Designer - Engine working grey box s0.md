@@ -1,7 +1,17 @@
-# Level Designer: engine working grey box s0 (v04)
-2026-12-02. Step 2 and step 3 of the Lead's working grey box brief. **Status: v03 built at row 73 (reading 1, locked). Art reviewed v02: OK. The intake trays are a SLOT until the director picks the trays-out card (Systems leads).**
+# Level Designer: engine working grey box s0 (v05)
+2026-12-02. Step 2 and step 3 of the Lead's working grey box brief. **Status: v05 at row 73 (reading 1, locked): tray option A (director-locked) is in. 0 clashes.** The centre plates are unchanged (the bar plate output question is open with Systems and the GM).
 
-Picture: `reports/board/img/Level Designer - Engine working grey box s0 v04.png`. v01–v03 files are kept.
+Picture: `reports/board/img/Level Designer - Engine working grey box s0 v05.png`. v01–v04 files are kept.
+
+**v05 (2026-12-02): tray option A in, 0 clashes.** Against Art's outline **v07** (recess only the centre bay, mouth arch over each tray) and Gasket v07.
+- Trays v04 (`LD_Trays_Z2_s0.fbx`, re-exported): per side one 4×2 twin pit at rows 0–1 (o 0..2), fuel tiles ±11..12 (inner), ore ±13..14 (outer). Floor −0.45, rim +0.10, iron divider at ±12.5, lit lip on the front and both side edges. Names unchanged: `Basin_inL/inR`, `BasinDivider_`, `BasinLip_`, `BasinFuel_`, `BasinOre_` (+ `COL_Basin_*`).
+- The `VOL_TraySlot` volumes are gone. New volumes per side (names end `_S`):
+  - `VOL_Insert_tf<col>` ×4: front feeds on row 2, columns ±11..14 (own tile + pick row 3 + drop row 1).
+  - `VOL_Insert_ts<±10|±15>_r0/_r1` ×4: side feeds on rows 0 and 1; ±10 picks from ±9, ±15 picks from ±16.
+  - `VOL_Belt_tf<col>` ×4: belt lanes from row 3 out. Columns ±11, ±12 run through the port to the wall + 6 m; ±13, ±14 stop 2 m short of the wall (piers on ±13..14), so those belts jog in.
+  - `VOL_Mouth_trayL/R` (the whole pit is the drop area) and `VOL_Hand_trayL/R` (r 3 m at the tray centre, ±12.5, o 1).
+- The volumes FBX is now 127 objects. The eye_mouth renders look at the trays.
+
 
 **v04 (2026-12-02): 0 clashes.**
 - Art's outline **v06**: `COL_Engine` is cut round the Casting Wheel slot and the flywheel bay.
