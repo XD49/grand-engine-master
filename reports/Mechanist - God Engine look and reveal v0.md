@@ -68,3 +68,12 @@ Files: `ArtSource/Concept/GodEngine/`, renders to `reports/board/img/` with name
 
 ## 6. Card
 `gm-god-engine` in `reports/board/mechanist.json` once the pictures are in: three questions in one card are too many, so the card asks **which reveal** (R4 rec, R1, R2, R3) and shows the look (L1/L3) and size (×100) as the recommended defaults the director can change.
+
+## 7. v0.1: merged with the Art Director's ideas (2026-12-01)
+Art's ideas fit this proposal, and these changes replace the matching parts above:
+- **Size: ~40× (Art's 30–50×), not ×100.** About 1.2 km wide and 400–800 m tall: landscape, not a building, and one of its flywheels is bigger than all of Home. It still reads as a mountain, and it can be shown whole when the fog lifts (×100 was harder to frame). Plinth = 29 m, towers 13 m, beam ~49 m.
+- **Looks: 3 silhouettes to test.** Ring = my L1 (a giant upright flywheel, half sunk, its rim a broken moon arch in the fog). **Cathedral** (new from Art: a row of colossal cylinders with stacks, a mountain range with a too-regular rhythm). Sleeper = my L3 (a low crank-case ridge with one con-rod standing like a fallen tower). My L2 Crown is dropped from the card.
+- **From Home:** always there as a pale, colder shape behind 2–3 layers of fog. It **never glows while asleep**. Its only sign of life is one slow puff of dust off its top per in-game day, like a heartbeat. This goes into R1.
+- **Fog lift in bands, top first:** stacks, then body, while the base stays in ground mist. Low sun behind it, so it stays mostly a rim-lit silhouette and the detail is earned later. This replaces "you see them whole" in R1.
+- **Unreachable, shown in the world:** a chasm, a frozen sea or a cliff wall between Home's land and the god. This also answers conflict 1 (§4): the barrier is the reason you can't walk there before the ending.
+- **Pictures, Art renders:** (1) Ring, Cathedral and Sleeper in fog from the Home camera; (2) a size line-up: God Engine, Grand Engine, player; (3) a reveal strip: fog, half-lift, clear. Plus, from my brief, if time allows: (4) R2's two frames, the Grate glow and the flywheel rim breaking the ground at Home.
