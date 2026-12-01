@@ -72,6 +72,20 @@ The south face is shown. The other faces are the same layout turned 90°, with t
    - port B centred.
 2. **Port B at 25 m (tiles −12..+12) instead of 24 m,** so the outer basin lanes pass clear: yes?
 
+## Z2 version, ready if the director picks Z2 on the trays card (2026-12-02)
+Systems' final Z2: a twin basin at **−11..−10 and +10..+11**. The fuel half is the inner column (±10), the ore half the outer one (±11).
+
+**Pictures:** `Level Designer - phase 1 yard now vs symmetric (Z2).png` and `Level Designer - court with port B (Z2).png`.
+
+- **Port B goes back to the locked 24 m,** centred (−12..+12 m). The basins' outer edge is ±11.5 m, so each side has 0.5 m spare. The 25 m question above is dropped.
+- **The inner pairs are mixed and mirrored:** one coal vein and one iron vein each, on each basin's line (±10.5, 16 m out).
+  - A two-lane belt runs straight into the basin, and each lane tips into its own half.
+  - Coal and iron come from both ends, as Systems asked.
+- **The outer pairs** stay at ±24, 19 m out (copper | iron). Their gap to the inner pairs is 8.5 m.
+- **Still 2 iron : 1 coal : 1 copper** across ring 0, counted in veins: 4 iron, 2 coal, 2 copper.
+- **The first belt:** coal 16 m out on the basin line, about 16 tiles.
+- **If the director picks Z1** (one ore end and one fuel end), the version above stands, with coal on the fuel side and iron on the ore side, but with Z1's offsets (±10..11) and the 24 m port.
+
 ## Depends on
 - **Systems' symmetric Y2 (Z2, drafted 2026-12-02):** the numbers above. It still goes on Systems' own card; if the basins move, the inner pairs move with them.
 - **Art:** the Gasket grey box changes from 8 m gates to the 25 m port. Its corners stay as they are.

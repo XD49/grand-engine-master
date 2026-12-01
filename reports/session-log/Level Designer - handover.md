@@ -29,7 +29,18 @@
   2. port B at 25 m rather than 24, so the outer basin lanes clear.
 - Systems' locked R3 retune: walls can be built inside the port at half price (not on belt tiles); `gap_cap_per_8m` 6.
 
-## Sent
+## Card ld-yard-symmetric is up; waiting for the director (the trays card first)
+- **Z2 version is ready:**
+  - pictures `... phase 1 yard now vs symmetric (Z2).png` and `... court with port B (Z2).png`;
+  - section "Z2 version" in the yard doc.
+- **Systems' final Z2:** basins at ±10..11, so the **port is back to 24 m**.
+  - Inner pairs coal + iron, mirrored at ±10.5, 16 m out; outer copper | iron at ±24, 19 m out.
+  - **If Z1:** the original split (coal on the fuel side, iron on the ore side) with 24 m.
+- `ld_sym.py` now writes the (Z2) files. The non-Z2 pictures are the older 25 m draft.
+- **Art:** told 24 m, 8 pieces of 33.5 m (268 m).
+- The Lead said: no new draft until the director answers.
+
+## Sent (earlier)
 - **Systems:** sent their Z2 numbers, and I asked them for a symmetric port; done: the port is tiles −12..+12.
 - **Art:** the corrected numbers: port 25 m centred (tiles −12..+12), corners 6 m, 8 pieces of 33 m (264 m).
 
