@@ -53,3 +53,4 @@ Art Director, 2026-12-02. This comes from the director's note on art-frost-s5. A
   - C = the field × Warmth (stall), with night later.
   - Team pick: B; A is the fallback if the ground mask has to wait.
 - **Answer for the director:** "Procedural, yes. It follows the engine's reach now; heat and day/night later."
+- **Ring 1 (settled, Lead 2026-12-02):** Systems clamps the ring-1 spread to ±45°, so no ring-1 patch sits in a sealed quarter. The card v02 says so (final).
