@@ -58,6 +58,8 @@ The engine burn is the factory loop's pulse. It is the one big gamble inside it,
 | **~2:08** | 1 | **the tier-1 research set is done = tier 1 complete → the first pry bar** | | "The east is calling." |
 | **~2:15** | → 2 | **the east breach: the finish line** (hold E at the east seal, 3 waves over 60 s; win and the east opens) | | **Peak 3, the end of Milestone 1.** |
 
+**Which side opens (director, 2026-12-01):** the player chooses. "East" in this page is the example: an adjacent side, the fun default. Nothing in the rules fixes a side order; the pry bar opens any sealed side. Following the firing order 1-3-4-2 (N, S, W, E) may become a later bonus.
+
 **Time split:** about 20% fighting in tier 0 and about 30% in tier 1. This is the locked "rising split" (factory first, fighting grows).
 
 ## The numbers (draft, tuned by the bot plans in #10)

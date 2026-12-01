@@ -1,0 +1,140 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // Build A item 2: raids come from engine shipping, held in a pressure band by a tension director.
+    // Spec: reports/Systems - Tension director.md. Every number is a knob in Resources/Data/knobs.csv.
+    //  - Noise (Fight.Attention, 0-100) is the raid clock. It fills only from ships (scale-free: this ship vs your
+    //    last 5) plus a slow floor. At 100 a raid starts and Noise goes back to 0.
+    //  - Haul (bars shipped in total) sets the raid's size: points = base + scale x sqrt(Haul).
+    //  - Strain (hidden, 0-100) is what the player feels: raiders alive, health missing, wrecks and theft.
+    //  - Moods: Build-up (calm pushes Noise faster, then strays come), Peak (a raid: waves wait while Strain is high),
+    //    Relax (after a raid: Noise frozen, no strays).
+    // The rule that decides WHEN and HOW BIG is all here; Fight runs the tell and the waves.
+    public static class Director
+    {
+        public enum Mood { BuildUp, Peak, Relax }
+        public static Mood M;
+        public static float Strain, Haul, InBandT, TotalT;
+        public static bool Holding, Shrink;
+        public static int HeldWaves, Strays, RaidCount;
+        static float aliveSmooth, wreckHeat, oreHeat, calmT, strayT, relaxUntil, logT, overT, burnWaitT;
+        static int lastBroken, lastStolen;
+        static readonly Queue<int> lastShips = new Queue<int>();
+
+        static float K(string k, float d) => Knobs.Get(k, d);
+
+        public static void Reset()
+        {
+            M = Mood.BuildUp; Strain = Haul = InBandT = TotalT = 0; Holding = Shrink = false; HeldWaves = Strays = RaidCount = 0;
+            aliveSmooth = wreckHeat = oreHeat = calmT = strayT = relaxUntil = logT = overT = burnWaitT = 0;
+            lastBroken = lastStolen = 0; lastShips.Clear();
+        }
+
+        // ---------------- Noise and Haul: from ships only ----------------
+        // Returns this ship's size against your recent average (1 = an average ship), also used by the stroke charge.
+        public static float OnShip(int bars)
+        {
+            if (bars <= 0) return 0f;
+            float avg = bars; if (lastShips.Count > 0) { avg = 0; foreach (var b in lastShips) avg += b; avg /= lastShips.Count; }
+            float ratio = bars / Mathf.Max(1f, avg);
+            lastShips.Enqueue(bars); while (lastShips.Count > 5) lastShips.Dequeue();
+            Haul += bars;
+            if (M != Mood.Relax)
+            {
+                float n = Mathf.Min(K("noise_ship_cap", 30f), K("noise_per_ship", 10f) * ratio) * CalmBoost;
+                Fight.Attention = Mathf.Min(100f, Fight.Attention + n);
+            }
+            return ratio;
+        }
+
+        static float CalmBoost => M == Mood.BuildUp && calmT >= K("calm_after_s", 60f) ? K("calm_boost", 1.5f) : 1f;
+
+        // Raid size in points (Siphon 1, Knocker knocker_points).
+        public static int PointsNow => Mathf.Max(1, Mathf.RoundToInt((K("raid_size_base", 6f) + K("raid_size_scale", 1.2f) * Mathf.Sqrt(Haul)) * Pacing.Threat));
+
+        // Knockers: none before the first nest is spotted (its guard is the herald), then every second raid, then every raid.
+        public static int KnockersNow()
+        {
+            if (Nest.FirstSeenAt < 0) return 0;
+            float m = (Fight.T - Nest.FirstSeenAt) / 60f;
+            if (m >= K("knocker_all_after_nest_min", 30f)) return 1;
+            if (m >= K("knocker_half_after_nest_min", 10f)) return RaidCount % 2 == 1 ? 1 : 0;
+            return 0;
+        }
+
+        // ---------------- the tick ----------------
+        public static void Tick(float dt)
+        {
+            var en = Engineer.I;
+            // Strain
+            int alive = 0; foreach (var g in Gleaner.All) if (g && !g.fleeing) alive++;
+            aliveSmooth = Mathf.Lerp(aliveSmooth, alive, 1f - Mathf.Exp(-dt / 5f));
+            float fade = Mathf.Exp(-dt * 3f / Mathf.Max(1f, K("strain_fade_s", 60f)));
+            wreckHeat = wreckHeat * fade + K("strain_per_wreck", 5f) * (Fight.Broken - lastBroken); lastBroken = Fight.Broken;
+            oreHeat = oreHeat * fade + K("strain_per_ore", 1f) * (Fight.Stolen - lastStolen); lastStolen = Fight.Stolen;
+            float hpMiss = en ? (en.Dead ? 100f : 100f * (1f - en.hp / Fight.DiverHp)) : 0f;
+            float raw = Mathf.Clamp(K("strain_per_raider", 2f) * aliveSmooth + K("strain_per_hp", 0.5f) * hpMiss + wreckHeat + oreHeat, 0f, 100f);
+            float tau = raw > Strain ? 1f : Mathf.Max(1f, K("strain_fall_s", 30f)) / 3f;
+            Strain = Mathf.Lerp(Strain, raw, 1f - Mathf.Exp(-dt / tau));
+            TotalT += dt; if (Strain >= K("band_low", 35f) && Strain <= K("band_high", 65f)) InBandT += dt;
+
+            // mood
+            var was = M;
+            M = Fight.RaidLive ? Mood.Peak : Fight.T < relaxUntil ? Mood.Relax : Mood.BuildUp;
+            if (M != was) { Fight.Note($"MOOD {was} -> {M} (strain {Strain:0}, noise {Fight.Attention:0})"); Telemetry.Log("mood", "mood", M.ToString(), "strain", Strain, "noise", Fight.Attention); }
+
+            if (M == Mood.Peak)
+            {
+                float hold = K("wave_hold_strain", 80f), release = K("wave_release_strain", 60f);
+                if (!Holding && Strain > hold) Holding = true;
+                else if (Holding && Strain < release) Holding = false;
+                overT = Strain > K("wave_shrink_strain", 90f) ? overT + dt : 0f;
+                if (overT >= K("wave_shrink_after_s", 10f)) Shrink = true;
+            }
+            else { Holding = false; overT = 0f; }
+
+            if (M == Mood.BuildUp)
+            {
+                bool calm = Strain < K("band_low", 35f);
+                calmT = calm ? calmT + dt : 0f; strayT = calm ? strayT + dt : 0f;
+                Fight.Attention = Mathf.Min(100f, Fight.Attention + K("noise_floor_per_min", 2f) / 60f * dt * CalmBoost);
+                if (strayT >= K("stray_after_s", 90f) && Fight.T >= K("first_raid_min", 4f) * 60f && !Fight.Breaching && en && !en.Dead)
+                {
+                    int n = Random.Range(Knobs.GetI("stray_min", 2), Knobs.GetI("stray_max", 4) + 1);
+                    Fight.SpawnStrays(n); Strays += n; strayT = 0f; // more strays after another stretch of calm
+                }
+            }
+            else calmT = strayT = 0f;
+
+            // a raid when Noise is full and nothing forbids it
+            if (Fight.Attention >= 100f && CanRaid(en))
+            {
+                bool burning = EngineCore.I && EngineCore.I.Running;
+                burnWaitT = burning ? burnWaitT + dt : 0f;
+                if (!burning || burnWaitT >= K("tell_burn_wait_s", 20f))
+                {
+                    burnWaitT = 0f; Fight.Attention = 0f; RaidCount++; Shrink = false; HeldWaves = 0;
+                    Fight.StartRaid(PointsNow, KnockersNow());
+                }
+            }
+
+            logT += dt;
+            if (logT >= 10f)
+            {
+                logT = 0f;
+                Fight.Note($"STRAIN {Strain:0} mood {M} noise {Fight.Attention:0} alive {alive} haul {Haul:0} points {PointsNow}");
+                Telemetry.Log("strain", "strain", Strain, "mood", M.ToString(), "noise", Fight.Attention, "alive", alive, "haul", Haul);
+            }
+        }
+
+        // Never: before first_raid_min, while the Driver is down, during a breach, during a tell or a raid, during the breather.
+        static bool CanRaid(Engineer en) => Fight.T >= K("first_raid_min", 4f) * 60f && en && !en.Dead && !Fight.Breaching
+            && Fight.T >= Fight.RaidQuietUntil && !Fight.Telling && !Fight.RaidLive && M == Mood.BuildUp;
+
+        public static void OnRaidEnd() => relaxUntil = Fight.T + K("relax_s", 60f);
+        public static void OnHeldWave() => HeldWaves++;
+        public static float BandShare => TotalT > 0 ? InBandT / TotalT : 0f;
+    }
+}

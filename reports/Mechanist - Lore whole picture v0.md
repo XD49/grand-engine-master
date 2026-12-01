@@ -45,6 +45,15 @@ Same rings as the world map plan. The further out you go, the older and grander 
 - **The Awakening** (end of the 16–24 h): you turn the god over. That brings the Backdraught and the Vigil, a stand on all four fronts at once. Then the Grand Engine catches and the world starts running again: warmer, richer, and open to explore. That is the one long world after the ending.
 - **The moral thread:** the Ancients' sin was not stopping. Every good ship at the right gear is the virtue, and every meltdown is a small echo of the Fall. At the Awakening you face the same choice they did: push past the redline, or not. (Draft; the ending's details come later.)
 
+## Parked (director, 2026-12-01: "let's think later", no work now)
+- **1-3-4-2 should play a role later in the game.**
+  - The player chooses which side to wake; adjacent sides are the fun default.
+  - Waking the sides in the order 1-3-4-2 may become an easter egg or bonus.
+- **Lore idea from the Lead, not approved:**
+  - 1-3-4-2 is only the first verse, and each arm you wake teaches its own verse.
+  - The Waking Engine has 16 fires, so the god's full firing order stays a mystery.
+- **GM note for when it's picked up:** a real 16-cylinder firing order exists to borrow, so the "full verse" can be engine-true.
+
 ## Open (for later, not needed for this card)
 - Who exactly the Siphons are: descendants of the Ancients, or something the blast made.
 - Whether other Waking Engines exist out in the world to relight.

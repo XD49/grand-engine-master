@@ -559,7 +559,7 @@ namespace GrandEngine
             report.forged = forged; report.fireTier = tier; report.bestPerfect = BestPerfect; report.hot = forged > 0 ? hotNext : 0; report.batchValue = bv; report.batchSecs = forged > 0 ? batch.Left : 0; report.oreIn = ForgeIn;
             Power.OnShip(Multiplier);
             Surges.OnShip(Multiplier, tier); // v8: a good ship makes the ground resonate
-            Fight.OnShip(Steps, tier); // v8 slice 2: Attention and the engine strike
+            Fight.OnShip(Steps, tier, flameOut ? 0 : forged); // Build A: Noise, Haul and the stroke charge come from ships
             float mended = Mathf.Min(mendIn, EngineTree.IntegrityCap - GameState.Integrity);
             GameState.Integrity += mended; report.mended = mended;
             GameState.Runs++;

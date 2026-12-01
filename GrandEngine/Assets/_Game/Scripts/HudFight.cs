@@ -15,9 +15,11 @@ namespace GrandEngine
             float a = Fight.Attention / 100f;
             string raid = Fight.Breaching ? "raids paused (breach)"
                 : Fight.T < Fight.RaidQuietUntil ? $"raids paused {Fight.RaidQuietUntil - Fight.T:0}s"
-                : $"raids come without warning  ~{Fight.RaidSizeNow} Gleaners";
-            string strikes = StrikeCall.Stored.Count > 0 ? $"   Strikes {StrikeCall.Stored.Count}/{StrikeCall.Cap} (Q in Fight mode)" : "   Strikes 0: ship with a shift";
-            GUI.Label(new Rect(r.x + 10 * s, r.y + 3 * s, r.width - 20 * s, 22 * s), $"Attention {Fight.Attention:0}   {raid}{strikes}", st);
+                : Director.M == Director.Mood.Relax ? "the ground is quiet for now"
+                : "ships make Noise; at full, they come";
+            string strikes = !StrikeCall.Unlocked ? ""
+                : $"   Power Stroke {StrikeCall.Stored.Count}/{StrikeCall.Cap}" + (StrikeCall.Stored.Count < StrikeCall.Cap ? $" (charge {StrikeCall.Charge * 100f:0}%)" : "") + (StrikeCall.FloorLeft > 0 ? $" {StrikeCall.FloorLeft:0}s" : "");
+            GUI.Label(new Rect(r.x + 10 * s, r.y + 3 * s, r.width - 20 * s, 22 * s), $"Noise {Fight.Attention:0}   {raid}{strikes}", st);
             Bar(new Rect(r.x + 10 * s, r.y + 25 * s, r.width - 20 * s, 4 * s), a, Color.Lerp(new Color(1f, 0.8f, 0.4f), FRed, a));
             string br = Fight.Breaching ? $"BREACH at the {Fight.SideName(Fight.BreachSide)}: wave {Mathf.Max(1, Fight.BreachWave)}/3, {Gleaner.CountBreach()} left"
                 : Fight.BreachCool > 0 ? $"Breach charges {Fight.Charges}   retry in {Fight.BreachCool:0}s"
@@ -111,7 +113,7 @@ namespace GrandEngine
                 var gr = new Rect(W * 0.5f - 200 * s, H * 0.5f + 60 * s, 400 * s, 54 * s);
                 Fill(gr, new Color(0, 0, 0, 0.55f));
                 var lst = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
-                GUI.Label(new Rect(gr.x, gr.y + 2 * s, gr.width, 20 * s), "CALLING A STRIKE   release Q in the window", lst);
+                GUI.Label(new Rect(gr.x, gr.y + 2 * s, gr.width, 20 * s), "POWER STROKE   press E in the window (let go of Q to cancel)", lst);
                 var track = new Rect(gr.x + 12 * s, gr.y + 28 * s, gr.width - 24 * s, 14 * s);
                 Fill(track, new Color(0.15f, 0.15f, 0.17f, 0.9f));
                 Fill(new Rect(track.x + track.width * StrikeCall.WinLo, track.y, track.width * (StrikeCall.WinHi - StrikeCall.WinLo), track.height), new Color(1f, 0.6f, 0.25f, 0.9f));

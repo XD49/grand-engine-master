@@ -46,7 +46,7 @@ The target is the **band: Strain 35–65**, "a little overwhelmed". It works in 
 | **Peak** | during a raid | Waves come every 20 s. If Strain goes over 80, **the next wave waits** until Strain drops under 60. If it stays over 90 for 10 s, the last wave shrinks by 30%. |
 | **Relax** | after a raid ends | Noise is frozen for 60 s and there are no strays. This is time to mend and breathe. |
 
-Never: no raid while the Driver is down, none in the first 4 minutes, and none during the breach.
+Never: no raid while the Driver is down, none in the first 4 minutes, none during the breach, and **no tell during a burn** (it starts when the burn ships, at most 20 s later; Build A retune 1).
 
 ## 5. Knobs for playtests (one table, in `knobs.csv`)
 | Knob | Start value | What it moves |

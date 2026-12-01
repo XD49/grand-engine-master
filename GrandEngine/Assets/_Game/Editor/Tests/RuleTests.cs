@@ -153,9 +153,69 @@ namespace GrandEngine.Tests
 
         [TestCase(12, 0, 0, true, TestName = "Raid held: nobody got away")]
         [TestCase(12, 3, 0, true, TestName = "Raid held: a quarter got away")]
-        [TestCase(12, 4, 0, false, TestName = "Raid lost: a third got away")]
+        [TestCase(12, 4, 0, true, TestName = "Raid held: a third got away")]
+        [TestCase(12, 5, 0, false, TestName = "Raid lost: more than a third got away")]
         [TestCase(12, 0, 1, false, TestName = "Raid lost: you went down")]
         public void RaidHeld(int size, int escaped, int downs, bool held) => Assert.AreEqual(held, Fight.RaidHeld(size, escaped, downs));
+
+        // ---------------- Build A items 2, 4, 7: the tension director, the stroke charge, the nest ----------------
+        [Test]
+        public void Noise_ComesFromShipsAgainstYourOwnAverage()
+        {
+            Director.Reset(); Fight.Attention = 0;
+            for (int i = 0; i < 5; i++) Director.OnShip(10);
+            float per = Knobs.Get("noise_per_ship", 10f);
+            Assert.AreEqual(5 * per, Fight.Attention, 0.01f, "five average ships");
+            float before = Fight.Attention;
+            Assert.AreEqual(3f, Director.OnShip(30), 0.01f, "a ship 3x your average");
+            Assert.AreEqual(Mathf.Min(Knobs.Get("noise_ship_cap", 30f), 3f * per), Fight.Attention - before, 0.01f, "capped");
+            Assert.AreEqual(0f, Director.OnShip(0), "a flameout ships nothing");
+            Director.Reset(); Fight.Attention = 0;
+        }
+
+        [Test]
+        public void RaidPoints_GrowWithTheSquareRootOfHaul()
+        {
+            Director.Reset();
+            int p0 = Director.PointsNow; Director.Haul = 100; int p1 = Director.PointsNow; Director.Haul = 400; int p2 = Director.PointsNow;
+            Assert.Less(p0, p1); Assert.Less(p1, p2);
+            Assert.Less(p2 - p1, 2 * (p1 - p0) + 2, "sqrt: 4x the haul is not 4x the raid");
+            Director.Reset();
+        }
+
+        [Test]
+        public void Stroke_LockedUntilTheNestThenOnePerTenShipsHoldTwo()
+        {
+            StrikeCall.Reset();
+            for (int i = 0; i < 20; i++) StrikeCall.OnShip(2, 1, 1f);
+            Assert.AreEqual(0, StrikeCall.Stored.Count, "locked before the first nest");
+            StrikeCall.Unlock();
+            Assert.AreEqual(1, StrikeCall.Stored.Count, "the first stroke comes with the unlock");
+            int ships = Knobs.GetI("stroke_ships", 10);
+            for (int i = 0; i < ships - 1; i++) StrikeCall.OnShip(2, 1, 1f);
+            Assert.AreEqual(1, StrikeCall.Stored.Count);
+            StrikeCall.OnShip(2, 1, 1f);
+            Assert.AreEqual(2, StrikeCall.Stored.Count, "one stroke per stroke_ships average ships");
+            for (int i = 0; i < 30; i++) StrikeCall.OnShip(2, 1, 1f);
+            Assert.AreEqual(StrikeCall.Cap, StrikeCall.Stored.Count, "held at stroke_hold");
+            StrikeCall.Reset();
+        }
+
+        [Test]
+        public void Nest_GunsDoAFifthStrokesDoFull()
+        {
+            var go = new GameObject("NestTest");
+            try
+            {
+                var n = go.AddComponent<Nest>(); n.hp = 45f;
+                n.Hit(1f, true);
+                Assert.AreEqual(45f - Knobs.Get("nest_gun_mult", 0.2f), n.hp, 0.001f);
+                n.Hit(10f, false);
+                Assert.AreEqual(35f - Knobs.Get("nest_gun_mult", 0.2f), n.hp, 0.001f);
+                Assert.IsTrue(StrikeCall.Unlocked, "hitting a nest counts as spotting it");
+            }
+            finally { Object.DestroyImmediate(go); Nest.ResetAll(); StrikeCall.Reset(); }
+        }
 
         // ---------------- the bot's walk round the engine ----------------
         [Test]

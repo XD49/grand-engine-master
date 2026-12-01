@@ -68,7 +68,7 @@ namespace GrandEngine
         public static bool Affordable(Node n) => HasParts(n) && GameState.Embers >= EmberCost(n);
         // v7.5 labs: each working lab adds LabBoost to the research speed (Lab speed I raises it). Max 10 labs count.
         public static float LabBoost = 0.5f; public static int LastFromLab;
-        public static float Speed => 1f + LabBoost * Mathf.Min(10, Lab.Working);
+        public static float Speed => 1f + LabBoost * Mathf.Min(Knobs.GetI("lab_cap", 4), Lab.Working);
         public static float BeltMult = 1f, InserterMult = 1f, ArmMult = 1f, DrillMult = 1f;
         // v7.4: you start with crude belts, inserters and drills (half speed). Research makes them good.
         public const float Crude = 0.5f;

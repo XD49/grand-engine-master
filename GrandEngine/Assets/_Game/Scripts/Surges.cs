@@ -70,7 +70,6 @@ namespace GrandEngine
             if (deep) Swell = SwellSeed;
             else if (Resonant) n = Mathf.RoundToInt(n * (1f + 0.25f * (ResonanceMult - 1f)));
             if (deep) DeepHits++; else SurgeHits++;
-            Fight.OnSurge(deep); // v8 slice 2: surges draw Gleaners
             SurgeOre += n;
             if (d) Spill.Make(d, n); else Spill.MakeAt(at, t, n);
             SurgeColumn.Make(d ? d.Centre : at, Ore.Color(t), deep);

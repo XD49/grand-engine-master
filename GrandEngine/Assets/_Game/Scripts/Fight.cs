@@ -10,22 +10,27 @@ namespace GrandEngine
     {
         // ---- tuning (numbers from the slice 2 plan)
         public const float SwitchTime = 0.6f, FireRate = 5f, GunRange = 35f, GunDamage = 1f;
-        public const float DiverHp = 100f, RegenDelay = 8f, RegenRate = 3f, DownTime = 8f, RunMult = 1.5f;
+        public const float DiverHp = 100f, DownTime = 8f, RunMult = 1.5f;
+        public static float RegenDelay => Knobs.Get("regen_delay", 7f);
+        public static float RegenRate => Knobs.Get("regen_rate", 4f);
         public const float BuildingHp = 10f, WallHp = 30f;
-        public const float FirstRaidLo = 300f, FirstRaidHi = 420f, RaidGapCalm = 240f, RaidGapHot = 120f, RaidJitter = 0.35f, BruteFrom = 600f; // v8.1: surprise raids, no countdown
-        public const float AttSurge = 12f, AttDeep = 35f, AttPerStep = 3f, AttCoolPerSec = 0.1f; // cools 1 every 10 s
         public const float BiteCrack = 0.5f;           // engine integrity (%) per Gleaner bite
         public const float StrikeBase = 12f, StrikePer = 6f, StrikeCap = 45f;
         public const float BreachWarn = 20f, BreachWaveGap = 30f, BreachCooldown = 120f, BreachQuiet = 60f, BreachHold = 1.5f;
         public const float DropPlus = 0.25f, DropHoard = 1f / 40f, BruteDropPlus = 0.5f, BruteDropHoard = 0.1f;
         public const int BountyMin = 12, BountyMax = 24; public const float BountyX3 = 0.1f;
-        public const float TellLo = 5f, TellHi = 7f, TellHeavy = 8f;      // Build A item 1: the tell before a raid (heavier with a Brute)
-        public const int RaidBountyMin = 8, RaidBountyMax = 16; public const float RaidBountyX3 = 0.1f; // Build A item 3: the raid-held bounty
-        public const int BiterEvery = 4; // Build A item 8: 1 in 4 Siphons in a raid wave goes for the Driver from any range
+        // Build A: loop numbers live in knobs.csv (Knobs); these read them.
+        static float TellLo => Knobs.Get("tell_lo", 5f);
+        static float TellHi => Knobs.Get("tell_hi", 7f);
+        static float TellHeavy => Knobs.Get("tell_heavy", 8f);                     // item 1: the tell, longer with a Knocker
+        static int RaidBountyMin => Knobs.GetI("raid_bounty_min", 8);
+        static int RaidBountyMax => Knobs.GetI("raid_bounty_max", 16);
+        static float RaidBountyX3 => Knobs.Get("raid_bounty_x3", 0.1f);           // item 3: the raid-held bounty
+        public static int BiterEvery => Mathf.Max(1, Knobs.GetI("biter_every", 5)); // item 8: 1 Siphon in N goes for the Driver
 
         public static Fight I;
         public static bool On, Aiming;
-        public static float Blend, Yaw = 45f, Pitch = 15f, T, Attention, HitMarkT, NextRaid, RaidQuietUntil;
+        public static float Blend, Yaw = 45f, Pitch = 15f, T, Attention, HitMarkT, RaidQuietUntil; // Attention = Noise, the raid clock (Director)
         public static int RaidSide = -1, RaidSize, RaidBrutes;
         public static bool RaidWarned;
         public static int Charges;
@@ -37,7 +42,7 @@ namespace GrandEngine
         public static float TellUntil = -1f; static bool tellHeavy; static Light sun; static Color sunC; static float sunI;
         public static bool Telling => TellUntil >= 0;
         // the live raid's tally (Build A item 3)
-        static bool raidLive; static int rKills, rStolen, rBroken, rDowns, rEscaped, rSize;
+        static bool raidLive; public static bool RaidLive => raidLive; static int rKills, rStolen, rBroken, rDowns, rEscaped, rSize;
         public static Vector3 LastKillAt; public static int Escaped, Held, Lost, RaidKills;
         public static int Kills, Stolen, Downs, Raids, Breaches, BreachFails, Broken, Bites;
         public static float Cracked;
@@ -45,15 +50,16 @@ namespace GrandEngine
         static float fireT;
         static bool swoopPending;
         static bool lowWarned;
-        struct Pending { public float at; public int side; public bool brute, breach, biter; }
+        struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos; public Vector3 pos; }
         static readonly List<Pending> pending = new List<Pending>();
+        static readonly List<List<Pending>> waves = new List<List<Pending>>(); // item 2: a raid's waves still to come
+        static float waveAt; static int wavesSent; static bool waveHeldNow;
 
         public static int OpenCount { get { int n = 0; foreach (var o in Open) if (o) n++; return n; } }
         public static bool Breaching => BreachSide >= 0;
         public static bool BreachLive => BreachSide >= 0 && BreachT >= 0;
         public static bool CanBreach => Tier1Done && Charges > 0 && !Breaching && BreachCool <= 0;
-        public static float RaidIn => NextRaid - T;
-        public static int RaidSizeNow => Mathf.Max(1, Mathf.RoundToInt((2f + 10f * Attention / 100f) * Pacing.Threat));
+        public static int RaidSizeNow => Director.PointsNow;
         public static string SideName(int s) => s == 0 ? "north" : s == 1 ? "east" : s == 2 ? "south" : "west";
         public static int SideOfPos(Vector3 p) => Mathf.Abs(p.x) > Mathf.Abs(p.z) ? (p.x > 0 ? 1 : 3) : (p.z > 0 ? 0 : 2);
         public static Vector3 Out(int s) => new Vector3(Grid.Dirs[s].x, 0, Grid.Dirs[s].y);
@@ -65,12 +71,12 @@ namespace GrandEngine
             return Out(s) * (EngineCore.Half + off) + Across(s) * a;
         }
         static readonly Color Red = new Color(1f, 0.35f, 0.25f), Gold = new Color(1f, 0.85f, 0.3f);
-        static void Flash(string s, Color c) => EngineCore.I?.Flash?.Invoke(s, c);
-        static void Note(string s) => OnNote?.Invoke(s);
+        public static void Flash(string s, Color c) => EngineCore.I?.Flash?.Invoke(s, c);
+        public static void Note(string s) => OnNote?.Invoke(s);
 
         public static void Make()
         {
-            On = false; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; NextRaid = Random.Range(FirstRaidLo, FirstRaidHi); RaidQuietUntil = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1;
+            On = false; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1;
             TellUntil = -1f; raidLive = false; Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
@@ -114,43 +120,91 @@ namespace GrandEngine
             if (dt <= 0) return;
 
             T += dt;
-            Attention = Mathf.Max(0, Attention - AttCoolPerSec * dt);
             BreachCool = Mathf.Max(0, BreachCool - dt);
-            RaidTick();
+            Director.Tick(dt); // item 2: decides when a raid comes and how big
             TellTick();
+            WaveTick();
+            Nest.Tick();      // item 7
             BreachTick();
+            int alive = Gleaner.All.Count, maxAlive = Knobs.GetI("max_alive", 40);
             for (int i = pending.Count - 1; i >= 0; i--)
-                if (T >= pending[i].at) { var p = pending[i]; pending.RemoveAt(i); Spawn(p.side, p.brute, p.breach, p.biter); }
-            if (raidLive && !Telling && !pending.Exists(p => !p.breach) && !AnyRaider()) EndRaid();
+            {
+                if (T < pending[i].at) continue;
+                var p = pending[i];
+                if (!p.breach && alive >= maxAlive) continue; // at most max_alive raiders at once: the rest wait
+                pending.RemoveAt(i); Spawn(p); alive++;
+            }
+            if (raidLive && !Telling && waves.Count == 0 && !pending.Exists(p => p.raider) && !AnyRaider()) EndRaid();
             if (!lowWarned && GameState.Integrity < 30f) { lowWarned = true; Flash("ENGINE INTEGRITY BELOW 30%   defend it, ship well to mend", Red); }
             else if (GameState.Integrity > 40f) lowWarned = false;
         }
 
-        // ---------------- raids ----------------
-        // v8.1: raids come on a rough interval with no countdown, like Factorio. Attention makes them
-        // bigger and more frequent (shown on the HUD). The alarm sounds as they appear at the edge.
-        public static float RaidGap() => Mathf.Lerp(RaidGapCalm, RaidGapHot, Attention / 100f) * Random.Range(1f - RaidJitter, 1f + RaidJitter);
-        void RaidTick()
+        // ---------------- raids (Build A item 2: Director decides when and how big; this runs the tell and the waves) ----------------
+        public static void StartRaid(int points, int knockers)
         {
-            bool quiet = Breaching || T < RaidQuietUntil || Telling;
-            if (quiet && NextRaid - T < 5f) NextRaid = Mathf.Max(T, RaidQuietUntil) + 5f + Random.Range(0f, 30f);
-            if (quiet || T < NextRaid) return;
             Raids++;
-            RaidSide = PickSide(); RaidSize = RaidSizeNow; RaidBrutes = T >= BruteFrom ? 1 + RaidSize / 8 : 0;
+            var nest = Nest.I;
+            bool fromNest = nest != null; // a nest you left: the raid comes from it, a bit bigger
+            if (fromNest) points = Mathf.RoundToInt(points * Knobs.Get("nest_raid_mult", 1.2f));
+            RaidSide = fromNest ? nest.side : PickSide();
+            RaidBrutes = knockers;
+            RaidSize = Mathf.Max(1, points - knockers * Knobs.GetI("knocker_points", 6));
             string what = $"{RaidSize} Gleaners" + (RaidBrutes > 0 ? $" + {RaidBrutes} Brute" + (RaidBrutes > 1 ? "s" : "") : "");
-            // Build A item 1: the tell. Lights and rumble for 5-8 s, then they come over the edge.
+            // item 1: the tell. Lights and rumble for 5-8 s, then they come over the edge.
             tellHeavy = RaidBrutes > 0;
             float tell = tellHeavy ? TellHeavy : Random.Range(TellLo, TellHi);
             TellUntil = T + tell;
-            for (int i = 0; i < RaidSize; i++) pending.Add(new Pending { at = TellUntil + i * 0.4f, side = RaidSide, biter = i % BiterEvery == BiterEvery - 1 });
-            for (int i = 0; i < RaidBrutes; i++) pending.Add(new Pending { at = TellUntil + 1f + i * 1.5f, side = RaidSide, brute = true });
-            Flash(tellHeavy ? $"THE GROUND SHAKES HARD   something heavy is coming from the {SideName(RaidSide)}" : $"THE GROUND SHAKES   something is coming from the {SideName(RaidSide)}", Red);
+            // the waves: Siphons split evenly, Knockers in the second wave
+            waves.Clear(); wavesSent = 0; waveHeldNow = false; waveAt = TellUntil;
+            int wc = Mathf.Max(1, Knobs.GetI("wave_count", 3)), be = BiterEvery, k = 0;
+            for (int w = 0; w < wc; w++)
+            {
+                var list = new List<Pending>();
+                int n = RaidSize / wc + (w < RaidSize % wc ? 1 : 0);
+                for (int i = 0; i < n; i++, k++) list.Add(new Pending { side = RaidSide, biter = k % be == be - 1, raider = true, hasPos = fromNest, pos = fromNest ? nest.transform.position : Vector3.zero });
+                if (w == Mathf.Min(1, wc - 1)) for (int i = 0; i < RaidBrutes; i++) list.Add(new Pending { side = RaidSide, brute = true, raider = true, hasPos = fromNest, pos = fromNest ? nest.transform.position : Vector3.zero });
+                waves.Add(list);
+            }
+            string from = fromNest ? $"the nest at the {SideName(RaidSide)}" : $"the {SideName(RaidSide)}";
+            Flash(tellHeavy ? $"THE GROUND SHAKES HARD   something heavy is coming from {from}" : $"THE GROUND SHAKES   something is coming from {from}", Red);
             Sfx.Alarm(); IsoCamera.Kick(tellHeavy ? 0.4f : 0.2f);
             if (!sun) { var go = GameObject.Find("Sun"); if (go) { sun = go.GetComponent<Light>(); if (sun) { sunC = sun.color; sunI = sun.intensity; } } }
-            Note($"RAID: {what} at the {SideName(RaidSide)} (attention {Attention:0}, tell {tell:0.0}s)");
-            Telemetry.Log("raid", "side", SideName(RaidSide), "gleaners", RaidSize, "brutes", RaidBrutes, "attention", Attention, "tell", tell);
+            Note($"RAID: {what} from {from} ({points} points, haul {Director.Haul:0}, tell {tell:0.0}s, {wc} waves)");
+            Telemetry.Log("raid", "side", SideName(RaidSide), "gleaners", RaidSize, "brutes", RaidBrutes, "points", points, "haul", Director.Haul, "tell", tell, "nest", fromNest);
             StartTally(RaidSize + RaidBrutes);
-            NextRaid = TellUntil + RaidGap();
+        }
+
+        // Waves every wave_gap_s. While Strain is high the next wave waits; if it stays very high the last wave shrinks.
+        void WaveTick()
+        {
+            if (waves.Count == 0 || Telling || T < waveAt) return;
+            if (wavesSent > 0 && Director.Holding)
+            {
+                if (!waveHeldNow) { waveHeldNow = true; Director.OnHeldWave(); Note($"WAVE HELD (strain {Director.Strain:0})"); Telemetry.Log("wave_held", "strain", Director.Strain); }
+                return;
+            }
+            waveHeldNow = false;
+            var w = waves[0]; waves.RemoveAt(0);
+            if (waves.Count == 0 && wavesSent > 0 && Director.Shrink)
+            {
+                int cut = Mathf.RoundToInt(w.Count * Knobs.Get("wave_shrink", 0.3f)), done = 0;
+                for (int i = w.Count - 1; i >= 0 && done < cut; i--) if (!w[i].brute) { w.RemoveAt(i); done++; }
+                rSize -= done;
+                Note($"LAST WAVE SHRUNK by {done} (strain {Director.Strain:0})"); Telemetry.Log("wave_shrunk", "cut", done);
+            }
+            for (int i = 0; i < w.Count; i++) { var p = w[i]; p.at = T + i * 0.4f + (p.brute ? 1f : 0f); pending.Add(p); }
+            wavesSent++;
+            waveAt = T + Knobs.Get("wave_gap_s", 20f);
+            if (wavesSent > 1) Flash($"RAID WAVE {wavesSent}/{wavesSent + waves.Count}   {w.Count} more", Red);
+        }
+
+        // Strays (the director's light constant pressure): a few quiet Siphons with no tell, after a long calm.
+        public static void SpawnStrays(int n)
+        {
+            int side = PickSide();
+            for (int i = 0; i < n; i++) pending.Add(new Pending { at = T + i * 0.8f, side = side, stray = true });
+            Note($"STRAYS: {n} Gleaners sneak in at the {SideName(side)} (strain {Director.Strain:0})");
+            Telemetry.Log("strays", "n", n, "side", SideName(side));
         }
 
         // The tell: red pulsing light and a rumble that grows; at the end the raid is over the edge.
@@ -175,18 +229,19 @@ namespace GrandEngine
         }
 
         // ---------------- the raid report, the held bounty, wreck markers (Build A item 3) ----------------
-        static bool AnyRaider() { foreach (var g in Gleaner.All) if (g && !g.breach) return true; return false; }
+        static bool AnyRaider() { foreach (var g in Gleaner.All) if (g && g.raider) return true; return false; }
         static void StartTally(int size)
         {
             if (raidLive) { rSize += size; return; } // overlapping raids report together
             raidLive = true; rSize = size;
             rKills = RaidKills; rStolen = Stolen; rBroken = Broken; rDowns = Downs; rEscaped = Escaped;
         }
-        // Held: you stayed up and at most a quarter of the raiders got away. One rule, easy to swap.
-        public static bool RaidHeld(int size, int escaped, int downs) => downs == 0 && escaped * 4 <= size;
+        // Held: you stayed up and at most raid_held_escape of the raiders got away. One rule, easy to swap.
+        public static bool RaidHeld(int size, int escaped, int downs) => downs == 0 && escaped <= size * Knobs.Get("raid_held_escape", 0.34f) + 1e-4f;
         static void EndRaid()
         {
             raidLive = false;
+            Director.OnRaidEnd();
             int kills = RaidKills - rKills, lost = Stolen - rStolen, wrecked = Broken - rBroken, downs = Downs - rDowns, esc = Escaped - rEscaped;
             bool held = RaidHeld(rSize, esc, downs);
             int marked = WreckMarker.MarkAll();
@@ -216,6 +271,9 @@ namespace GrandEngine
             LastKillAt = Vector3.zero;
         }
 
+        // For the nest: an open side, or -1 if none is open.
+        public static int PickSideFor() { for (int s = 0; s < 4; s++) if (Open[s]) return PickSide(); return -1; }
+
         // An open side, leaning toward the one with the most loot lying around.
         static int PickSide()
         {
@@ -229,11 +287,12 @@ namespace GrandEngine
             return 2;
         }
 
-        static void Spawn(int side, bool brute, bool breach, bool biter = false)
+        static void Spawn(Pending p)
         {
             float far = Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f);
-            var at = Out(side) * far + Across(side) * Random.Range(-Power.HalfWidth, Power.HalfWidth);
-            Gleaner.Make(at, side, brute, breach).biter = biter;
+            var at = p.hasPos ? p.pos + new Vector3(Random.Range(-3f, 3f), 0, Random.Range(-3f, 3f)) : Out(p.side) * far + Across(p.side) * Random.Range(-Power.HalfWidth, Power.HalfWidth);
+            var g = Gleaner.Make(at, p.side, p.brute, p.breach);
+            g.biter = p.biter; g.raider = p.raider;
         }
 
         // ---------------- breach raids ----------------
@@ -318,12 +377,13 @@ namespace GrandEngine
         }
 
         // ---------------- engine hooks ----------------
-        public static void OnSurge(bool deep) => Attention = Mathf.Min(100f, Attention + (deep ? AttDeep : AttSurge));
+        // Build A item 2: building never calls raids; drill surges no longer add Noise. Only ships do.
+        public static void OnSurge(bool deep) { }
 
-        public static void OnShip(float steps, int tier)
+        public static void OnShip(float steps, int tier, int bars)
         {
-            Attention = Mathf.Min(100f, Attention + AttPerStep * steps);
-            StrikeCall.OnShip(steps, tier); // v8.1: ships store strikes; you call them in a fight
+            float ratio = Director.OnShip(bars);       // Noise and Haul
+            StrikeCall.OnShip(steps, tier, ratio);     // item 4: ships fill the stroke charge
         }
 
         public static void Crack(float pct)
@@ -370,6 +430,7 @@ namespace GrandEngine
                 end = hit.point;
                 var g = hit.collider.GetComponentInParent<Gleaner>();
                 if (g) { g.Hit(GunDamage, dir); HitMarkT = 0.12f; Sfx.Tick(); hitOne = true; }
+                else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(GunDamage, true); HitMarkT = 0.12f; Sfx.Tick(); hitOne = true; } }
             }
             Tracer.Make(muzzle, end);
             Sfx.Shot();

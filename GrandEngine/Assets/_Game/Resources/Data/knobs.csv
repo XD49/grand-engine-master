@@ -4,3 +4,67 @@ research_time,1,Multiplies every tech's research time
 quota,1,Multiplies the ore each stage wants shipped
 threat,1,Multiplies raid and breach size
 richness,1,Multiplies vein richness (bigger surges)
+noise_per_ship,10,"Tension director: Noise one average ship adds (raids come at 100). Noise fills only from engine ships"
+noise_ship_cap,30,Tension director: the most Noise one big ship can add
+noise_floor_per_min,2,Tension director: Noise per minute even with no ships
+first_raid_min,4,Tension director: no raid before this many minutes
+raid_size_base,6,Raid points = base + scale x sqrt(bars shipped in total)
+raid_size_scale,1.2,Raid points = base + scale x sqrt(bars shipped in total)
+knocker_points,6,Raid points one Knocker costs (a Siphon costs 1)
+knocker_half_after_nest_min,10,Minutes after the first nest is spotted: a Knocker in every second raid
+knocker_all_after_nest_min,30,Minutes after the first nest is spotted: a Knocker in every raid
+band_low,35,Tension director: the low edge of the 'a little overwhelmed' Strain band
+band_high,65,Tension director: the high edge of the Strain band
+calm_after_s,60,Tension director: seconds under the band before Noise fills faster
+calm_boost,1.5,Tension director: Noise fill multiplier when it has been calm
+stray_after_s,90,Tension director: seconds of calm before a few strays come (no tell)
+stray_min,2,Strays per visit (lowest)
+stray_max,4,Strays per visit (highest)
+wave_count,3,Raid waves
+wave_gap_s,20,Seconds between raid waves
+wave_hold_strain,80,The next wave waits while Strain is over this...
+wave_release_strain,60,...until Strain drops under this
+wave_shrink_strain,90,If Strain stays over this...
+wave_shrink_after_s,10,...for this many seconds...
+wave_shrink,0.3,...the last wave shrinks by this share
+relax_s,60,Seconds after a raid with Noise frozen and no strays
+max_alive,40,Most raiders alive at once
+tell_burn_wait_s,20,A raid's tell waits for a running burn to ship (at most this long)
+strain_per_raider,2,Strain per raider alive
+strain_per_hp,0.5,Strain per % of Driver health missing
+strain_per_wreck,5,Strain per building wrecked (fades)
+strain_per_ore,1,Strain per ore stolen (fades)
+strain_fade_s,60,Seconds for wreck and theft Strain to fade
+strain_fall_s,30,Seconds for Strain to fall back to 0 when nothing happens
+tell_lo,5,Raid tell: shortest (seconds)
+tell_hi,7,Raid tell: longest without a Knocker
+tell_heavy,8,Raid tell with a Knocker
+raid_bounty_min,8,Raid-held bounty: least ore
+raid_bounty_max,16,Raid-held bounty: most ore
+raid_bounty_x3,0.1,Raid-held bounty: chance it triples
+raid_held_escape,0.34,A raid is held if you stayed up and at most this share got away
+biter_every,5,1 Siphon in this many goes for the Driver from any range
+knocker_charge_hit,12,Damage of a Knocker's charge
+regen_delay,7,Seconds after a hit before the Driver heals
+regen_rate,4,Driver health healed per second
+siphon_carry,8,Ore a Siphon can carry
+nest_first_after_s,600,Seconds after Automation before the first nest digs in
+nest_every_s,900,Seconds after a nest is killed before the next one
+nest_hp,45,Nest health
+nest_gun_mult,0.2,Gun damage multiplier against a nest
+nest_spawn,3,Siphons a nest sends out while it is being hit...
+nest_spawn_every_s,10,...every this many seconds
+nest_regen,2,Nest health back per second...
+nest_regen_after_s,8,...after this many seconds without a hit
+nest_spot_m,35,Metres from the nest that count as spotting it
+nest_noise_drop,40,Noise removed when a nest is killed
+nest_raid_mult,1.2,A raid that comes from a nest you left is this much bigger
+nest_bounty_min,12,Nest bounty: least ore
+nest_bounty_max,24,Nest bounty: most ore
+stroke_ships,10,Average ships per stored Power Stroke
+stroke_hold,2,Power Strokes you can hold
+stroke_floor_s,15,Seconds between Power Strokes
+stroke_ship_cap,2,One big ship fills at most this many ships' worth of stroke charge
+lab_cap,4,Most labs that speed up research
+bot_think_lo,2,Bot only: shortest pause between build decisions (seconds)
+bot_think_hi,4,Bot only: longest pause between build decisions (seconds)

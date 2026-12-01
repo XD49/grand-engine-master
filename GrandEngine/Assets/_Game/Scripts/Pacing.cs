@@ -95,7 +95,7 @@ namespace GrandEngine
         // ---------------- tiers and the pace line ----------------
         public static void Begin()
         {
-            knobsLoaded = false; LoadKnobs(); Tech.ReloadNodes(); // re-read the sheet every new world (Play mode may keep statics)
+            knobsLoaded = false; LoadKnobs(); Knobs.Reload(); Tech.ReloadNodes(); // re-read the sheet every new world (Play mode may keep statics)
             T = 0; Tiers.Clear();
             var rows = Read("tiers"); if (rows == null) return;
             foreach (var r in rows)

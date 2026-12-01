@@ -147,7 +147,7 @@ namespace GrandEngine
             if (en.MineProgress > 0) Bar(new Rect(W / 2 - 100 * s, H - 124 * s, 200 * s, 10 * s), en.MineProgress, new Color(1f, 0.6f, 0.2f));
             GUI.Label(new Rect(0, H - 110 * s, W, 34 * s), en.Hint, new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter });
             if (!e.Running && en.ShipHold > 0) Bar(new Rect(W / 2 - 100 * s, H - 80 * s, 200 * s, 10 * s), en.ShipHold, new Color(1f, 0.55f, 0.15f));
-            string ctrl = Fight.On && !e.Running ? "WASD move    SHIFT run    MOUSE look    LEFT fire    RIGHT aim    Q hold: call a strike    E gather / mine / take    H build mode"
+            string ctrl = Fight.On && !e.Running ? "WASD move    SHIFT run    MOUSE look    LEFT fire    RIGHT aim    " + (StrikeCall.Unlocked ? "Q hold + E: Power Stroke    " : "") + "E gather / mine / take    H build mode"
                 : e.Running
                 ? "HOLD Q rev, E shift (or hold SPACE, let go)    Click cards (1-6) to feed" + (Tune.Combos ? "    RIGHT-CLICK combo arm" : "") + "    HOLD F ship    V vent"
                 : b.on ? "Left-drag lay belts (straight; draw across a belt to cross it)    Right-click pick up    R rotate    1-0 pick    B exit build"
