@@ -79,3 +79,8 @@ bot_hold_side,1,Bot only: 1 = during the tell the bot walks to the raid side and
 bot_no_ship,0,Bot only: 1 = the bot builds and mines but never ships; its burns flame out (R13)
 world_seed,2,Test only: 0 = a new world each start; any other number = the same world and start every time
 wall_hp,60,"Wall v3: hit points of one wall tile (Factorio stone-wall rate: a Siphon ~60 s alone, a pack of 8 ~8 s)"
+snd_new_engine_db,0,"#25 new mix (F7): engine voice and shift/strike cues, dB from today (ignition = 0 dB)"
+snd_new_combat_db,-10,"#25 new mix: gun, hits, enemies, alarm, dB from today (target about -8 dB under ignition)"
+snd_new_factory_db,-15.5,"#25 new mix: place, craft, pick, bar cues, dB from today (target about -18 dB)"
+snd_new_ui_db,-13,"#25 new mix: research, milestone, stage, surge cues, dB from today (target about -14 dB)"
+snd_fight_duck_db,-8,"#25 new mix: factory cues are ducked this much in a fight or raid"

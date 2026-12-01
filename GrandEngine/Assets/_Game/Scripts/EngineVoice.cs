@@ -177,7 +177,7 @@ namespace GrandEngine
                 nlp += 0.02f * (nn - nlp);
                 float layer = subLvl * (0.75f * Mathf.Sin((float)(subPh * 6.2831853)) + 2.5f * nlp) + rattleLvl * nn * (rattlePh < 0.5 ? 1f : 0.2f);
                 bool ducked = audioTime < duckUntil;
-                float wantG = DraftOne.EngLvl * (ducked ? 1f - dd : 1f);
+                float wantG = DraftOne.EngLvl * (ducked ? 1f - dd : 1f) * SoundSet.EngineGain; // #25 mix
                 engGain += (ducked ? aDuck : aBack) * (wantG - engGain);
                 float v = (hi.Do(lo.Do(mono[i])) + layer) * engGain / DraftOne.CueLvl; // MasterLimiter adds the cue level back to the whole mix
                 for (int c = 0; c < channels; c++) data[i * channels + c] = v;

@@ -9,8 +9,8 @@
     },
     {
       "dept": "coder",
-      "doing": "#34 wall v3 in (4 m wall, wall_hp 60, break-in alarm + hole, raiders crowd through, wall fade). Next: #25 sound A/B switch, then rename batch 1",
-      "waiting": "The Lead's commit of wall v3",
+      "doing": "#25 sound A/B switch in (F8 set A/B, F7 mix old/new) + fixed silent Sfx cues (bug since 9fdc973). Next: rename batch 1",
+      "waiting": "The Lead's commit of the sound switch",
       "blocked": ""
     },
     {

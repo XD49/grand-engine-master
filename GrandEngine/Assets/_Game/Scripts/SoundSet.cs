@@ -1,0 +1,79 @@
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // #25 (reports/Sound - Test switch list.md): in-game A/B switches so the director can compare by ear.
+    //   F8  Sound set: Recorded (A, today) / Engine (B, Resources/Sfx_engine). Reward cues only: bell, bonus-2/3, fail.
+    //   F7  Mix: old / new. New = Sound's loudness ladder as dB offsets per group (knobs snd_new_*_db), factory ducked in a fight.
+    // Both are remembered between sessions (PlayerPrefs), shown on screen for 2 s, logged in telemetry. No scene reload.
+    public class SoundSet : MonoBehaviour
+    {
+        public enum Grp { Engine, Combat, Factory, UI }
+        const string KeySet = "snd_set_b", KeyMix = "snd_mix_new";
+        public static bool B { get; private set; }
+        public static bool NewMix { get; private set; }
+        public static float EngineGain = 1f; // read on the audio thread (EngineVoice), so cached here
+        static readonly float[] gain = { 1f, 1f, 1f, 1f };
+        static SoundSet I;
+        float showT; string showS; bool logged;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (I) return;
+            var go = new GameObject("SoundSet"); DontDestroyOnLoad(go);
+            I = go.AddComponent<SoundSet>();
+            B = PlayerPrefs.GetInt(KeySet, 0) == 1;
+            NewMix = PlayerPrefs.GetInt(KeyMix, 0) == 1;
+            Recalc();
+        }
+
+        public static float Gain(Grp g) => gain[(int)g];
+
+        static float Db(string knob, float def) => Mathf.Pow(10f, Knobs.Get(knob, def) / 20f);
+        // Offsets from today's levels, worked out from the cue volumes in Sfx.cs against ignition (0.8 = 0 dB):
+        // gun 1.0 (+2) -> -8 is -10 dB; place 0.6 (-2.5) -> -18 is -15.5; research 0.7 (-1) -> -14 is -13. Engine stays.
+        static void Recalc()
+        {
+            bool fight = Fight.On || Fight.RaidLive;
+            gain[(int)Grp.Engine] = NewMix ? Db("snd_new_engine_db", 0f) : 1f;
+            gain[(int)Grp.Combat] = NewMix ? Db("snd_new_combat_db", -10f) : 1f;
+            gain[(int)Grp.Factory] = NewMix ? Db("snd_new_factory_db", -15.5f) * (fight ? Db("snd_fight_duck_db", -8f) : 1f) : 1f;
+            gain[(int)Grp.UI] = NewMix ? Db("snd_new_ui_db", -13f) : 1f;
+            EngineGain = gain[(int)Grp.Engine];
+        }
+
+        public static void Toggle(bool set)
+        {
+            if (set) { B = !B; PlayerPrefs.SetInt(KeySet, B ? 1 : 0); }
+            else { NewMix = !NewMix; PlayerPrefs.SetInt(KeyMix, NewMix ? 1 : 0); }
+            PlayerPrefs.Save();
+            Recalc();
+            if (I) { I.showT = 2f; I.showS = set ? "Sound set: " + (B ? "Engine (B)" : "Recorded (A)") : "Mix: " + (NewMix ? "new" : "old"); }
+            Telemetry.Log("sound_set", "set", B ? "B" : "A", "mix", NewMix ? "new" : "old");
+        }
+
+        void Update()
+        {
+            if (!logged && !string.IsNullOrEmpty(Telemetry.PathNow)) { logged = true; Telemetry.Log("sound_set", "set", B ? "B" : "A", "mix", NewMix ? "new" : "old"); }
+            if (!Hud.Typing)
+            {
+                if (In.Down(K.SoundSet)) Toggle(true);
+                if (In.Down(K.SoundMix)) Toggle(false);
+            }
+            Recalc();
+            showT -= Time.unscaledDeltaTime;
+        }
+
+        void OnGUI()
+        {
+            if (showT <= 0f || string.IsNullOrEmpty(showS)) return;
+            float s = Screen.height / 1080f * 1.4f;
+            var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(22 * s), fontStyle = FontStyle.Bold };
+            st.normal.textColor = new Color(1f, 0.85f, 0.4f, Mathf.Clamp01(showT * 2f));
+            var r = new Rect(Screen.width * 0.5f - 260 * s, Screen.height * 0.22f, 520 * s, 44 * s);
+            var old = GUI.color; GUI.color = new Color(0, 0, 0, 0.55f * Mathf.Clamp01(showT * 2f)); GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = old;
+            GUI.Label(r, showS, st);
+        }
+    }
+}

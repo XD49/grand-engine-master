@@ -14,7 +14,7 @@ namespace GrandEngine
     {
         public static int Combo, PerfectRun;
         static AudioSource[] pool; static int next;
-        static AudioClip[] gear, bonus; static AudioClip bell, fail, bang; static AudioClip[] ticks;
+        static AudioClip[] gear, bonus, bonusB; static AudioClip bell, fail, bang, bellB, failB; static AudioClip[] ticks;
         const float Gain = 1f; // cue gains below are the lab's; MasterLimiter adds the lab cue level (1.6) to the whole mix
 
         static void Init()
@@ -26,17 +26,20 @@ namespace GrandEngine
             gear = new[] { L("gear-1"), L("gear-2"), L("gear-3") };
             bonus = new[] { L("bonus-2"), L("bonus-3") };
             bell = L("bell"); fail = L("fail");
+            // #25 set B (engine and steel), same names in Resources/Sfx_engine; SoundSet.B picks it (F8)
+            bonusB = new[] { LB("bonus-2") ?? bonus[0], LB("bonus-3") ?? bonus[1] }; bellB = LB("bell") ?? bell; failB = LB("fail") ?? fail;
             bang = Bake(0.5f, BangFn);
             ticks = new AudioClip[10];
             for (int i = 0; i < 10; i++) { int k = i; ticks[i] = Bake(0.06f, (d, sr) => TickFn(d, sr, k)); }
         }
+        static AudioClip LB(string n) { var c = Resources.Load<AudioClip>("Sfx_engine/" + n); return c ? c : null; }
         static AudioClip L(string n) { var c = Resources.Load<AudioClip>("Sfx/" + n); if (!c) Debug.LogWarning("ShiftSounds: missing Resources/Sfx/" + n); return c; }
 
         static void Play(AudioClip c, float vol, float at = 0f, float pitch = 1f)
         {
             if (!c || Sfx.Volume <= 0) return;
             var s = pool[next]; next = (next + 1) % pool.Length;
-            s.Stop(); s.clip = c; s.volume = Mathf.Clamp01(vol * Gain); s.pitch = pitch;
+            s.Stop(); s.clip = c; s.volume = Mathf.Clamp01(vol * Gain * SoundSet.Gain(SoundSet.Grp.Engine)); s.pitch = pitch;
             if (at > 0) s.PlayScheduled(AudioSettings.dspTime + at); else s.Play();
         }
 
@@ -53,10 +56,11 @@ namespace GrandEngine
             {
                 float pu = Mathf.Pow(2f, Mathf.Min(Mathf.Max(0, PerfectRun - 1), 12) / 12f);
                 Play(bang, 0.42f, 0.05f);
-                Play(bonus[Random.Range(0, bonus.Length)], 0.95f, 0.08f, pu);
+                var bs = SoundSet.B ? bonusB : bonus;
+                Play(bs[Random.Range(0, bs.Length)], 0.95f, 0.08f, pu);
             }
-            else if (r == 1) { Play(bang, 0.42f, 0.05f); Play(bell, 0.6f, 0.08f); }
-            else Play(fail, 0.6f, 0.05f);
+            else if (r == 1) { Play(bang, 0.42f, 0.05f); Play(SoundSet.B ? bellB : bell, 0.6f, 0.08f); }
+            else Play(SoundSet.B ? failB : fail, 0.6f, 0.05f);
         }
 
         public static void ResetRun() { Combo = 0; PerfectRun = 0; }

@@ -60,12 +60,22 @@ namespace GrandEngine
             var c = AudioClip.Create("sfx", n, 1, rate, false); c.SetData(d, 0); return c;
         }
 
+        // #25 mix groups (Sound's loudness ladder): which group each cue belongs to
+        static SoundSet.Grp GroupOf(AudioClip c)
+        {
+            if (c == shot || c == tick || c == hurt || c == bite || c == squeal || c == alarm) return SoundSet.Grp.Combat;
+            if (c == place || c == craft || c == pick || c == chip || c == bar) return SoundSet.Grp.Factory; // klink (strikes) stays with the engine
+            if (c == milestone || c == stage || c == research || c == surge) return SoundSet.Grp.UI;
+            return SoundSet.Grp.Engine;
+        }
+
         static void Play(AudioClip c, float vol = 1f, float pitch = 1f)
         {
             if (Volume <= 0) return;
             Init();
             var s = pool[next]; next = (next + 1) % pool.Length;
-            s.pitch = pitch; s.volume = Volume * vol / (DraftOne.On ? DraftOne.CueLvl : 1f); // MasterLimiter adds the Draft 1 cue level to the whole mix s.clip = c; s.Play();
+            s.pitch = pitch; s.volume = Volume * vol * SoundSet.Gain(GroupOf(c)) / (DraftOne.On ? DraftOne.CueLvl : 1f); // MasterLimiter adds the Draft 1 cue level to the whole mix
+            s.clip = c; s.Play(); // was inside the comment above since 9fdc973, so no Sfx cue played
         }
 
         // ---- the game's moments
