@@ -222,6 +222,26 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Numbers: all in the knobs table of the Tension director page (guesses).
 - Check: R11, R12, R13.
 
+### SD-020 The nest's twist: the Warm Crater; crater fuel later
+- Status: Twist approved (2026-12-01, director, card sys-nest: "the Warm Crater"). Unlock timing is Draft (card sys-calldowns).
+- Area: fight, factory, resources
+- Decision: A killed nest leaves a warm crater (the god's burst cylinder). Later, a heat tap there makes a fuel that outclasses coal (4× burn time, +25% ship power). One tap per crater. Proposed unlock: late tier 2. Ties to Noise: bigger ships grow Haul, the switch spikes Noise, and each tap adds +1 Noise/min to the floor.
+- Why: The director: "the [nest] become our new resource as well, and maybe that is like a new fuel for us instead of coal ... we can go back to our old nest that we killed."
+- Reference: `Systems - Call-downs and crater fuel.md`; Factorio's push to expand for resources (F19).
+- Turned down: the Hoard, the Mock Engine, Feeds on Noise, the Alarm (card options).
+- Numbers: guesses in the page.
+- Check: R16.
+
+### SD-021 The strike arc: the Power Stroke unlocks at the first nest, precious to constant
+- Status: Draft (2026-12-01, from the director's notes on sys-nest). Amends SD-016's numbers; SD-017 (every call-down is revved) holds.
+- Area: fight
+- Decision: The airstrike is the Power Stroke. It unlocks when the first nest is spotted (about 0:50), not at minute 1. Ships fill a stroke charge: 1 per 10 ships and 2 held in tier 1, rising to 1 per ship and 8 held in tier 6. The herald Knocker moves from the 0:27 raid to guarding the first nest. Other call-downs (supply, turret, wall, barrage, stack breaker, the Waking Stroke) are factory-made shells from tier 2.
+- Why: The director: the nest is "the first time we learn to use airstrikes ... a very rare, very ultimate weapon, and at the end you feel like you have to use it all the time."
+- Reference: Helldivers stratagems (H1, H2); `Systems - Call-downs and crater fuel.md`.
+- Turned down: a separate airstrike beside the Power Stroke (two near-identical strikes).
+- Numbers: the arc table in the page.
+- Check: R14, R15.
+
 ## Bot test plans: raids and pacing (work list #10, draft)
 Systems, 2026-12-01. These are the bot runs that check the numbers in `Systems - Loop v1.md` before a person plays. The Coder runs them; Systems reads the logs and moves the numbers. Names follow the GM's draft words (Knocker, Noise, Power Stroke).
 
@@ -262,4 +282,4 @@ Each run is `BotPlayer.Run(8, minutes)` on a new world, with 5 seeds per run unl
 R8 first (the Coder's 40-minute baseline). Then, once Build A lands: R1, R2, R4, R5. Then R3, R6, R7, R9. Systems writes a short result table into this log after each batch and moves the numbers on the loop page.
 
 ### Tier check
-`tiers.csv` puts tier 1 "Automation" at a 30-minute factory-time target. That matches Loop v2: the first 30 minutes of play are tier 0, and tier 1 opens just after. R8 reports the real time. **Loop v3 changes to apply when it resumes:** R1 becomes two runs, R1a (the first 30 minutes, playtest window 1) and R1b (the whole first side to the east breach, about 2:20 h: tier 1 by 0:40 ±10 min, tier 1 complete by 2:00–2:20, breach won). R5 follows the v3 Knocker schedule (a herald at 0:27, then from 1:00). R6 runs the new size formula (6 + 1.2 × √Haul, SD-019) over the whole side. The nest was picked (SD-018), so add R10: the bot clears nests when idle; check that Noise falls and the next raid comes later. **New for SD-019:** R11 slow builder, R12 fast builder, R11 vs R12 on the same seeds, and R13 never ships (setups and pass bands in `Systems - Tension director.md`, section 6). The plan is no longer paused.
+`tiers.csv` puts tier 1 "Automation" at a 30-minute factory-time target. That matches Loop v2: the first 30 minutes of play are tier 0, and tier 1 opens just after. R8 reports the real time. **Loop v3 changes to apply when it resumes:** R1 becomes two runs, R1a (the first 30 minutes, playtest window 1) and R1b (the whole first side to the east breach, about 2:20 h: tier 1 by 0:40 ±10 min, tier 1 complete by 2:00–2:20, breach won). R5 follows the v3 Knocker schedule (a herald at 0:27, then from 1:00). R6 runs the new size formula (6 + 1.2 × √Haul, SD-019) over the whole side. The nest was picked (SD-018), so add R10: the bot clears nests when idle; check that Noise falls and the next raid comes later. **New for SD-019:** R11 slow builder, R12 fast builder, R11 vs R12 on the same seeds, and R13 never ships (setups and pass bands in `Systems - Tension director.md`, section 6). **For SD-020 and SD-021:** R14 first nest, R15 strike arc, R16 crater switch (in `Systems - Call-downs and crater fuel.md`, section 5). The plan is no longer paused.

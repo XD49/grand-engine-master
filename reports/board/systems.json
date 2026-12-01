@@ -75,100 +75,80 @@
       "report": "reports/Systems - Tension director.md"
     },
     {
-      "id": "sys-nest",
-      "title": "The nest: one twist",
-      "question": "You can go out and destroy the nest. Which one twist should it have?",
-      "summary": "The nest is where the raiders live, on the first side, in tier 1. Siphons build it from engine scrap over a crater: a burst cylinder that still leaks a little of the god's heat, so nests stay warm and glow at night. You choose when to go out and smash it. Four twists below; each is one rule on top of 'walk out, fight through, break it'. Raids still come only from your engine shipping.",
+      "id": "sys-calldowns",
+      "title": "Crater fuel and the strike",
+      "question": "When should crater fuel unlock, so you go back to your first nest?",
+      "summary": "From your Warm Crater pick. The airstrike is the Power Stroke: you first get it at the first nest (about 0:50), where the first Knocker now guards the nest. Strikes start precious (one every ~7 min, hold 2) and grow with research until, against the Tide, you call them all the time. More call-downs (supply, turret, wall, barrage...) are made in the factory from tier 2. The nest you kill leaves a warm crater you can't use yet; a heat tap later turns it into a fuel that outclasses coal. The one choice for you: when that tap unlocks.",
       "images": [
         {
-          "file": "ArtSource/Board/Nest/nest_crater.png",
-          "caption": "The Warm Crater (recommended): break the nest and the crater is yours; a heat tap there runs your engine hotter."
-        },
-        {
-          "file": "ArtSource/Board/Nest/nest_hoard.png",
-          "caption": "The Hoard: everything the Siphons stole from you piles up in the nest."
-        },
-        {
-          "file": "ArtSource/Board/Nest/nest_mock.png",
-          "caption": "The Mock Engine: a crude copy of your engine that beats like it; a Power Stroke on its beat cracks it."
-        },
-        {
-          "file": "ArtSource/Board/Nest/nest_noise.png",
-          "caption": "It Feeds on Your Noise: the nest swells with every ship; full means the next raid."
+          "file": "ArtSource/Board/Nest/calldowns_v1.png",
+          "caption": "Top: when each call-down arrives. Middle: strikes per raid over the whole game, from precious to constant. Bottom: the crater fuel unlock options and the trip back to your first nest."
         }
       ],
       "details": [
-        "Scope: Milestone 1, first side, tier 1. One nest, one twist. The fight uses the gun and the Power Stroke you already have.",
-        "Why the Warm Crater is recommended: the fight pays back into the factory for good. A heat tap makes your engine run hotter, so ships get bigger, so Noise rises and raids come sooner and bigger. You choose more power and more pressure, and the raid rule stays 'from shipping'. It is also the lore: the god's heat, taken back.",
-        "Runner-up, the Hoard: every raid you lost has a payback you can see, and the spill is a big, happy payout. It can sit on a crater too, so it could be added later.",
-        "The Mock Engine is very engine-themed, but it needs a rhythm read on the nest (more work).",
-        "Feeds on Noise turns the nest into the raid clock you can see and attack: 'go now or ship more first'.",
-        "Dropped: The Alarm (hitting the nest calls a raid on your base). It punishes going out and fights the 'a little overwhelmed, not too much' rule."
+        "The nest: very high health against guns (they do a fifth of their damage to scrap), and it spawns Siphons while hit. Two good strikes plus the gun break it. Gun only is possible but slow and costly.",
+        "Every call-down is revved, as you decided: pick it, aim, rev and shift.",
+        "Only the Power Stroke charges from your ships. The others are made in the factory as shells, so late in the game you mass-produce them.",
+        "Crater fuel: burns 4x as long as coal and makes each ship 25% bigger. One tap per crater, so more fuel means clearing more nests.",
+        "Raids still come from shipping: bigger ships make bigger raids, the first fuelled ships spike Noise ('they smelled the god's heat'), and each working tap adds a little Noise per minute.",
+        "The trip back: a small cold nest has squatted on your first crater. One strike breaks it. What took two precious strikes at 0:50 now takes one.",
+        "Changes Loop v3 a little: the first Knocker moves from the 0:27 raid to guarding the first nest, so peak 1 is 'first nest, first Knocker, first strike' at about 0:50.",
+        "Full write-up: reports/Systems - Call-downs and crater fuel.md"
       ],
       "table": {
         "columns": [
           "",
-          "Warm Crater",
-          "Hoard",
-          "Mock Engine",
-          "Feeds on Noise"
+          "A. Late tier 2",
+          "B. Tier 3",
+          "C. Tier 4"
         ],
         "rows": [
           [
-            "What you get",
-            "a heat tap for good: bigger ships",
-            "your stolen ore back + bonus",
-            "a big drop + a part",
-            "Noise reset, raids later"
+            "Play time",
+            "about 4:00-4:45",
+            "about 5:00-8:00",
+            "about 8:00-11:30"
           ],
           [
-            "Why go now",
-            "you want more power",
-            "the pile is big",
-            "you have strokes ready",
-            "the next raid is close"
+            "Time since the first nest",
+            "about 3 h",
+            "about 5 h",
+            "about 8 h"
           ],
           [
-            "Risk",
-            "more power = more raids",
-            "low",
-            "medium (timing)",
-            "medium"
+            "Shares its tier with",
+            "engine plate (light)",
+            "Quickgold, the other new resource",
+            "trains, drones"
           ],
           [
-            "Build cost",
-            "small (one building)",
-            "small",
-            "medium",
-            "small"
+            "Feel",
+            "a reward for opening the east",
+            "a big tier, two new resources",
+            "a long promise"
           ]
         ]
       },
-      "recommended": "crater",
+      "recommended": "tier2",
       "options": [
         {
-          "id": "crater",
-          "label": "The Warm Crater (recommended)",
-          "detail": "Break the nest and the crater is yours. Build a heat tap on it: your engine runs hotter, ships grow, and so do the raids."
+          "id": "tier2",
+          "label": "A. Late tier 2 (recommended)",
+          "detail": "After many upgrades (it needs engine plate), right before tier 3. A reward for opening the east."
         },
         {
-          "id": "hoard",
-          "label": "The Hoard",
-          "detail": "The nest keeps all the ore the Siphons stole. Break it and it all spills back, plus extra."
+          "id": "tier3",
+          "label": "B. Tier 3",
+          "detail": "With Quickgold: tier 3 becomes 'the fuel and fluid tier'. Crowded."
         },
         {
-          "id": "mock",
-          "label": "The Mock Engine",
-          "detail": "The nest is a crude copy of your engine and beats like it. Only a revved Power Stroke on its beat cracks it."
-        },
-        {
-          "id": "noise",
-          "label": "It Feeds on Your Noise",
-          "detail": "The nest grows with each ship; when full it sends the next raid. Smash it to reset the clock."
+          "id": "tier4",
+          "label": "C. Tier 4",
+          "detail": "A long wait: the crater stays a promise for about 8 hours."
         }
       ],
-      "report": "reports/Systems - Loop v3.md"
+      "report": "reports/Systems - Call-downs and crater fuel.md"
     }
   ],
-  "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: sys-loop v3 approved (with the nest). Two new cards: sys-pressure (raid pressure shape) and sys-nest (the nest twist). Task #10 bot plans resume next."
+  "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: sys-nest decided (the Warm Crater). Open: sys-pressure (raid pressure shape) and sys-calldowns (when crater fuel unlocks). Task #10 bot plans next."
 }
