@@ -139,7 +139,7 @@ namespace GrandEngine
                 if (k == BKind.BigDrill && !dep.Big) return $"Small vein: use the drill ({Quick.KeyFor(BKind.Drill)})";
                 return null;
             }
-            var zone = Layout.ZoneSays(k, origin); if (zone != null) return zone; // Z2: stair aprons, the low centre bay
+            var zone = Layout.ZoneSays(k, origin) ?? Gasket.BuildSays(k, origin); if (zone != null) return zone; // Z2 aprons + low bay; the Gasket footing / sill
             if (k == BKind.Belt && CanCross(origin)) return null;
             if (!Grid.Free(origin)) return "Tile is taken";
             if (k == BKind.Rack && !Zone.NearEngine(origin)) return "Racks go next to the engine (within 2 tiles)";
@@ -168,7 +168,8 @@ namespace GrandEngine
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
             var origin = drill && dep ? dep.origin : t;
             if (Check(sel, origin, dep, from) != null) return;
-            GameState.Stock[(int)sel]--; Sfx.Place();
+            if (!(sel == BKind.Wall && Gasket.WallIsFree(origin))) GameState.Stock[(int)sel]--; // foundation walls: foundation_wall_cost_mult
+            Sfx.Place();
             Telemetry.Placed(sel, origin, true);
             if (sel == BKind.Belt && CanCross(origin))
             {

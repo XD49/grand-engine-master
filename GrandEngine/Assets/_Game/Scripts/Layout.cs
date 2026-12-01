@@ -168,7 +168,7 @@ namespace GrandEngine
             new float[] { 8, 14, 20, 26, 30, 38, -1, 6, 20, 80, 40, 20 },
             new float[] { 14, 20, 30, 38, 45, 55, -1, 10, 30, 112, 46, 30 },
             new float[] { 30, 32, 40, 48, 60, 72, 10, 15, 40, 128, 36, 30 },
-            new float[] { 14, 20, 30, 38, 45, 55, -1, 16, 30, 112, 46, 24 } }; // L2: distances from the fixed 1.5x square (ring_ref_half_m)
+            new float[] { 14.5f, 16.5f, 32, 38, 45, 55, -1, 16, 30, 112, 46, 24 } }; // L2: distances from the fixed 1.5x square (ring_ref_half_m); ring 0 14.5-16.5 and ring 1 from 32 keep ore_gasket_clear_m 5 from the Gasket (ld-buildline A)
         static readonly string[] PresetKeys = { "ore_ring0_min_m", "ore_ring0_max_m", "ore_ring1_min_m", "ore_ring1_max_m", "ore_ring2_min_m", "ore_ring2_max_m", "ore_starter_pair_m", "ore_sealed_min_m", "ore_sealed_max_m", "map_half_m", "field_base_m", "start_belts" };
         public static float P(string key)
         {
@@ -305,12 +305,60 @@ namespace GrandEngine
                 for (int k = 0; k < 12 && RefDist(foot) < dmin; k++) { foot.x += Mathf.RoundToInt(Mathf.Sign(dir.x) * (Mathf.Abs(dir.x) > 0.3f ? 1 : 0)); foot.y += Mathf.RoundToInt(Mathf.Sign(dir.y) * (Mathf.Abs(dir.y) > 0.3f ? 1 : 0)); }
                 if (RefDist(foot) < Reserve || foot.xMin < -mh || foot.xMax > mh || foot.yMin < -mh || foot.yMax > mh) continue;
                 if (maxAbsX > 0f && (foot.xMin < -maxAbsX || foot.xMax > maxAbsX)) continue;
+                if (Gasket.TooClose(foot)) continue; // no patch (grown by patch_pad_m) within ore_gasket_clear_m of the Gasket
                 float g = 999f; foreach (var o in Patches) g = Mathf.Min(g, Gap(foot, o));
                 if (g > best) { best = g; bestFoot = foot; bestAlong = alongX; }
                 if (g >= gap) break;
             }
             if (best < 0f) { Debug.LogWarning($"L2: no room for a ring {ring} patch at {deg:0} deg"); return; }
             Lay(bestFoot, shape, bestAlong, Random.value < 0.5f, Random.value < 0.5f, t, rate, ring, parent, placeAt);
+        }
+        // patch_look (ld-buildline section 3): 0 = the square vein bases, 1 = one ragged blob of ore-stained ground per patch
+        // (flush; the veins' ore bits sit on it, loose stones in the spill), 2 = cluster (not built yet: draws as 0).
+        // Look only: the veins are still the same 2x2 / 3x3 drill squares.
+        public static bool PatchBlob => OreOn && OreSet == 4 && Knobs.GetI("patch_look", 1) == 1;
+        public static void MakePatchLooks(Transform parent)
+        {
+            if (!PatchBlob) return;
+            float pad = Knobs.Get("patch_pad_m", 1f), noise = Knobs.Get("patch_noise", 0.15f); int scatter = Knobs.GetI("patch_scatter_n", 4);
+            var used = new HashSet<Deposit>();
+            foreach (var foot in Patches)
+            {
+                float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; Deposit first = null;
+                foreach (var d in Deposit.All)
+                {
+                    if (used.Contains(d)) continue;
+                    var c = d.origin;
+                    if (c.x < foot.xMin - 3 || c.x > foot.xMax + 2 || c.y < foot.yMin - 3 || c.y > foot.yMax + 2) continue;
+                    used.Add(d); if (!first) first = d;
+                    x0 = Mathf.Min(x0, c.x - 0.5f); x1 = Mathf.Max(x1, c.x + d.size - 0.5f); z0 = Mathf.Min(z0, c.y - 0.5f); z1 = Mathf.Max(z1, c.y + d.size - 0.5f);
+                }
+                if (!first) continue;
+                float cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f, hx = (x1 - x0) * 0.5f, hz = (z1 - z0) * 0.5f;
+                float p1 = Random.Range(0f, 6.28f), p2 = Random.Range(0f, 6.28f), p3 = Random.Range(0f, 6.28f);
+                float Ell(float a, float b, float t) => a * b / Mathf.Sqrt(Mathf.Pow(b * Mathf.Cos(t), 2) + Mathf.Pow(a * Mathf.Sin(t), 2));
+                float Box(float t) => Mathf.Min(hx / Mathf.Max(1e-4f, Mathf.Abs(Mathf.Cos(t))), hz / Mathf.Max(1e-4f, Mathf.Abs(Mathf.Sin(t))));
+                float R(float t)
+                {
+                    float r = Ell(1.12f * hx, 1.25f * hz, t) * (1f + noise * (0.5f * Mathf.Sin(2 * t + p1) + 0.3f * Mathf.Sin(3 * t + p2) + 0.2f * Mathf.Sin(5 * t + p3))) + 0.35f * pad;
+                    return Mathf.Max(Box(t) + 0.25f, Mathf.Min(r, Ell(hx + pad, hz + pad, t))); // never cuts into a vein, at most the pad of spill
+                }
+                const int N = 28;
+                var v = new Vector3[N + 1]; var tri = new int[N * 3];
+                v[0] = new Vector3(cx, 0.03f, cz);
+                for (int i = 0; i < N; i++) { float t = i * Mathf.PI * 2f / N, r = R(t); v[i + 1] = new Vector3(cx + Mathf.Cos(t) * r, 0.03f, cz + Mathf.Sin(t) * r); }
+                for (int i = 0; i < N; i++) { tri[i * 3] = 0; tri[i * 3 + 1] = (i + 1) % N + 1; tri[i * 3 + 2] = i + 1; } // clockwise from above = facing up
+                var mesh = new Mesh { vertices = v, triangles = tri }; mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                var go = new GameObject("PatchBlob_" + first.type); go.transform.SetParent(parent, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial = Prim.Mat(Color.Lerp(new Color(0.17f, 0.15f, 0.13f), Ore.Color(first.type), 0.22f), 0.15f);
+                for (int k = 0; k < scatter; k++)
+                {
+                    float t = Random.Range(0f, Mathf.PI * 2f), r = Random.Range(Box(t) + 0.3f, Mathf.Max(Box(t) + 0.35f, R(t))), s = Random.Range(0.3f, 0.6f);
+                    var st = Prim.Box("Stone", go.transform, new Vector3(s, s * 0.6f, s * 0.8f), new Vector3(cx + Mathf.Cos(t) * r, 0f, cz + Mathf.Sin(t) * r), new Color(0.33f, 0.31f, 0.29f), false);
+                    st.transform.localRotation = Quaternion.Euler(0, Random.Range(0, 360f), 0);
+                }
+            }
         }
         static void PlaceRings(Transform parent, System.Action<int, int, int, OreType, float, Transform, int> placeAt)
         {
@@ -437,13 +485,13 @@ namespace GrandEngine
                         for (int c = t.offset; c < t.offset + t.width; c++)
                         {
                             var col = c == inner ? new Color(0.1f, 0.1f, 0.11f) : new Color(0.62f, 0.33f, 0.18f);
-                            Prim.Box("Basin_" + t.id, root, Size(0.95f, 1f, t.depth), At(c) - dir * (t.depth * 0.5f - 0.4f) + Vector3.up * 0.5f, col * dim, false);
+                            Prim.Box("Basin_" + t.id, root, Size(0.95f, 1f, t.depth), At(c) - dir * (t.depth * 0.5f - 0.4f), col * dim, false);
                         }
-                        Prim.Box("BasinRim_" + t.id, root, Size(t.width, 0.12f, 0.18f), At(t.offset + (t.width - 1) * 0.5f) + dir * 0.38f + Vector3.up * 1.02f, new Color(0.72f, 0.58f, 0.3f), false);
+                        Prim.Box("BasinRim_" + t.id, root, Size(t.width, 0.12f, 0.18f), At(t.offset + (t.width - 1) * 0.5f) + dir * 0.38f + Vector3.up * 1f, new Color(0.72f, 0.58f, 0.3f), false);
                     }
                     else
                     {
-                        var plate = Prim.Box("Plate_" + t.id, root, Size(t.width - 0.05f, 1f, t.depth), At(t.offset + (t.width - 1) * 0.5f) - dir * (t.depth * 0.5f - 0.4f) + Vector3.up * 0.5f, new Color(0.78f, 0.62f, 0.28f) * dim, false);
+                        var plate = Prim.Box("Plate_" + t.id, root, Size(t.width - 0.05f, 1f, t.depth), At(t.offset + (t.width - 1) * 0.5f) - dir * (t.depth * 0.5f - 0.4f), new Color(0.78f, 0.62f, 0.28f) * dim, false);
                         if (t.open) plate.GetComponent<Renderer>().sharedMaterial = Prim.Emissive(new Color(0.55f, 0.4f, 0.15f));
                     }
                 }
@@ -453,13 +501,13 @@ namespace GrandEngine
                     for (int i = 0; i < 6; i++) // 6 steps from the foot (7.5) inward to 2.5, the last at the Pulpit's height
                     {
                         float h = pulpitH * (i + 1) / 6f;
-                        Prim.Box("Stair", root, Size(1f, h, 1.2f), At(side * (7.5f - i)) - dir * 0.3f + Vector3.up * h * 0.5f, new Color(0.36f, 0.34f, 0.32f), false);
+                        Prim.Box("Stair", root, Size(1f, h, 1.2f), At(side * (7.5f - i)) - dir * 0.3f, new Color(0.36f, 0.34f, 0.32f), false);
                     }
                     // the no-build apron at the stair foot (2 along x 3 out)
                     Prim.Box("StairApron", root, Size(2f, 0.03f, 3f), At(side * 7.5f) + dir * 2f + Vector3.up * 0.02f, new Color(0.75f, 0.6f, 0.12f), false);
                 }
-                Prim.Box("Pulpit", root, Size(4f, 0.3f, 1.8f), At(0f) + dir * 0.4f + Vector3.up * pulpitH, new Color(0.45f, 0.42f, 0.38f), false);
-                Prim.Box("PulpitLever", root, Size(0.15f, 1.1f, 0.15f), At(0f) + dir * 0.9f + Vector3.up * (pulpitH + 0.7f), new Color(0.75f, 0.2f, 0.15f), false);
+                Prim.Box("Pulpit", root, Size(4f, 0.3f, 1.8f), At(0f) + dir * 0.4f + Vector3.up * (pulpitH - 0.3f), new Color(0.45f, 0.42f, 0.38f), false);
+                Prim.Box("PulpitLever", root, Size(0.15f, 1.1f, 0.15f), At(0f) + dir * 0.9f + Vector3.up * pulpitH, new Color(0.75f, 0.2f, 0.15f), false);
             }
         }
 

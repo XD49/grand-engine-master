@@ -31,12 +31,13 @@ namespace GrandEngine
             var d = root.AddComponent<Deposit>();
             d.origin = origin; d.size = size; d.type = type; d.rate = rate;
             root.transform.position = d.Centre;
-            Prim.Box("Base", root.transform, new Vector3(size - 0.05f, 0.5f, size - 0.05f), Vector3.zero, new Color(0.32f, 0.27f, 0.23f));
+            float bh = Layout.PatchBlob ? 0.06f : 0.5f; // patch_look 1: a flush base, the blob is the ground stain
+            Prim.Box("Base", root.transform, new Vector3(size - 0.05f, bh, size - 0.05f), Vector3.zero, Layout.PatchBlob ? new Color(0.2f, 0.18f, 0.16f) : new Color(0.32f, 0.27f, 0.23f));
             int n = size * size * 2 + 2;
             for (int i = 0; i < n; i++)
             {
                 float h = size * 0.42f;
-                var p = new Vector3(Random.Range(-h, h), 0.5f, Random.Range(-h, h));
+                var p = new Vector3(Random.Range(-h, h), bh, Random.Range(-h, h));
                 var b = Prim.Box("Bit", root.transform, Vector3.one * Random.Range(0.2f, 0.32f + 0.06f * size), p, Ore.Color(type), false);
                 b.transform.localRotation = Random.rotation;
             }
