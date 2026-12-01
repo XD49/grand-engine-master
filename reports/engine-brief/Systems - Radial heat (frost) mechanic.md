@@ -53,3 +53,51 @@ Systems Designer, 2026-12-02. For the Lead and Art (Art leads the look and the c
 
 ## Open for Art and the Lead
 - **The diagonal edge into a sealed quarter is straight.** If the director wants it rounder, the source could sit on the face instead of the centre. But then heat wraps round the corners into sealed quarters, which breaks the gate. Systems' read: keep the centre source and soften the look.
+
+## LOCKED 2026-12-02 (Lead 5d9a19e, director: "Agree. Start small")
+**What's locked:**
+- The build area is the heat area.
+- R = **46 + 10 per stage** (a row of the table below with +10, not +15): 46 / 56 / 66 / 76 / 86.
+- The heat passes the Gasket wall on the axis at **stage 3**, then keeps growing outside for ring 2.
+
+**What that gives:**
+- **Ring 1:** the axis patches at stage 1 (56 ≥ 55.5); the ±45° flanks at stage 2 (66 ≥ 65.2).
+- **Ring 2:** the axis at stage 4 (86 ≥ 79.5).
+- **The court's corners (104):** stage 6.
+- **Kept:** every building needs heat, except walls on the Gasket footing.
+
+The look card (Art v04) is waiting for a yes. The Coder hand-off waits for it.
+
+## Update 2026-12-02: build area = heat, reaching a bit past the wall (director)
+**The director:** "Maybe i think the build area also should be the same as heat area too. It should be abit bigger that the wall right ?"
+
+**What changes:**
+- "Build area = heat area" now means **every building needs heat to be placed**: belts, chests and walls too, not only powered machines.
+- **One exception, so sealing is never gated:** a wall on the Gasket footing can always be built.
+- **Walls need no power, so wall defences work anywhere.** Future turrets would count as machines: they need heat.
+
+**One geometry fact for the pictures:**
+- The Gasket is a **square** (outer line 73.5 m from the centre).
+- A circle passes the middle of a wall side first (76 = 2.5 m outside) and reaches the court's corners only at **104** (× 1.41).
+- "Just past the wall" on the axis therefore leaves the court's corners cold until the circle reaches 104.
+
+| | **A: warm court from minute 1** | **B: grow to the wall by stage 2 (pick)** | C: the court is the bubble |
+|---|---|---|---|
+| R from the centre, stages 0 / 1 / 2 / 3 / 4 | 76 / 86 / 96 / 106 / 116 | **46 / 61 / 76 / 91 / 106** (+15 a stage) | 46 / 61 / 76 / 76 (cap) |
+| Past the wall on the axis | from minute 1 | **stage 2** | stage 2, and never further |
+| Court corners (104) | stage 3 | stage 4 | never (cap 76), or cap 105 and it's 31 m past the wall mid |
+| Ring 0 (first drill) | ✓ | ✓ stage 0 | ✓ stage 0 |
+| **Ring 1 gating** | **gone**: all of ring 1 (±45°) is warm at minute 1 | the axis patches at stage 1, the ±45° flanks at stage 2 (today all at stage 2) | as B |
+| Ring 2 (outside the wall, near edge 79.5 on the axis) | stage 1 | **stage 3** (today stage 5) | **never by the engine**: it needs a new local heat building (a "heat post" that warms about 12 m and has to be fed). New content, so not M1 |
+| What growth means | nothing inside the court; only outposts | the court fills in 2 stages, then outposts | the court fills, then nothing; outposts are a separate system |
+| Cost | the first 10 minutes lose distance gating (ring 1's richer ore is open at once, so the tutorial must hold the player at ring 0) | +15 a stage reaches the map edge sooner (120 on the axis by stage 5) | new content; the heat bubble reads strongly as "home", but outposts sit unheated and unprotected |
+| Wall | footing walls exempt, always buildable | same | same |
+
+**Systems' pick: B.**
+- It keeps the growth the director asked for ("radial expand… south side only first").
+- It is "a bit bigger than the wall" from stage 2.
+- Ring 1 still opens in steps.
+- Ring 2 outposts come at stage 3, which suits the outposts.
+- **Knob change:** `heat_per_stage_m` 10 → 15 (`heat_base_m` 46 unchanged).
+- **The first 10 minutes:** unchanged; at stage 0 the heat is 22.5 m out of the face. With "everything needs heat", the first belts must also stay inside that, which they do (ring 0 is 14.5–16.5 m out).
+- **Code:** `Building.CanPlace` gets a heat check (`Power.Covers`) for every kind except a wall on `Gasket.Says` footing tiles.
