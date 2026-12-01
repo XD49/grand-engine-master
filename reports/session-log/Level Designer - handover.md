@@ -22,15 +22,16 @@
   - `Ruin.cs` isn't involved, and `Power.Covers` is already symmetric.
 - **Fix:**
   - stairs on both sides (±7..8), a centred pile 6 m out;
-  - ring 0 fixed and mirrored: inner pairs on the tray lines (±10.5, 16 m out; coal on the fuel side, iron on the ore side); outer pairs at ±24, 19 m out (copper | iron);
-  - port B centred at −12..+12.
+  - ring 0 fixed and mirrored: inner pairs on the basin lines (±11.5, 16 m out; coal west, iron east); outer pairs at ±25, 19 m out (copper | iron);
+  - port B centred over tiles −12..+12 (25 m; Systems' Z2 twin basins at ±11..12, fuel inner, ore outer).
 - **Card questions:**
   1. the symmetric yard as drawn;
-  2. ore by side (my pick) or the irons as the inner pair.
+  2. port B at 25 m rather than 24, so the outer basin lanes clear.
+- Systems' locked R3 retune: walls can be built inside the port at half price (not on belt tiles); `gap_cap_per_8m` 6.
 
 ## Sent
-- **Systems:** asked for the symmetric Y2 offsets and to keep the trays within tiles ±11. My stand-in: fuel −11..−10, ore +10..+11, stairs ±7..8.
-- **Art:** port B numbers: 24 m centred, corners 6 m, 8 pieces of 33.5 m (268 m in all).
+- **Systems:** sent their Z2 numbers, and I asked them for a symmetric port; done: the port is tiles −12..+12.
+- **Art:** the corrected numbers: port 25 m centred (tiles −12..+12), corners 6 m, 8 pieces of 33 m (264 m).
 
 ## Earlier work (still valid where not replaced)
 - `Level Designer - Ore rings and map size.md` (L2).

@@ -34,19 +34,20 @@ The south face is shown. The other faces are the same layout turned 90°, with t
 |---|---|
 | Bar plates | −4..−3, −1..+1, +3..+4 (Systems' Y2, already mirrored) |
 | Stairs | **both sides**, ±7..8, each with its 2 × 3 apron |
-| Trays | fuel −11..−10, ore +10..+11. Mirrored places; Systems is redrawing the real numbers |
+| Trays | **Systems' Z2: a twin basin at each end, −12..−11 and +11..+12.** Fuel is the inner half, ore the outer, so each end takes both. Everything sits inside −12..+12 |
 | Low centre bay | −5..+5, 4 out (Systems) |
 | Spilled pile | **centred**, 2 × 2, about 6 m out, just past the low bay |
-| Ring 0, inner pairs | on each tray's line, 16 m out: **coal on the fuel side, iron on the ore side**. Their belts run straight into the tray |
-| Ring 0, outer pairs | at ±24 across, 19 m out: **copper (fuel side), iron (ore side)**. Each belt turns in to join its side's tray line. The gap to the inner pair is 8.5 m (≥ 8). The bearing is about 29.5°, inside the ±30° rule and the power field |
-| The Gasket | 25 m out. **Port B: one 24 m intake port, centred (−12..+12)**. The exhaust ports are the corner openings, 6 m (3 m each side) |
+| Ring 0, inner pairs | on each basin's line (±11.5), 16 m out: **coal west, iron east**. Their belts run straight into the basin |
+| Ring 0, outer pairs | at ±25 across, 19 m out: **copper west, iron east**. Each belt turns in to join its side's basin line. The gap to the inner pair is 8.5 m (≥ 8). The bearing is just under 30°, inside the rule and the power field |
+| The Gasket | 25 m out. **Port B: one intake port over tiles −12..+12, centred, 25 m wide.** The exhaust ports are the corner openings, 6 m (3 m each side) |
 
-- **The shape is mirror-symmetric; the ore colours are not.** Ring 0 has to be 2 iron : 1 coal : 1 copper (Systems), which can't be mirrored by colour. So coal and copper share the fuel side, and the two irons the ore side. Each side's ore matches its tray.
-- **Port B fits every lane straight**, as long as Systems keeps every tray within tiles ±11. That leaves 0.5 m spare inside the 24 m port. I've asked Systems for that.
+- **The shape is mirror-symmetric; the ore colours are not.** Ring 0 has to be 2 iron : 1 coal : 1 copper (Systems). Every basin takes both fuel and ore, so any ore can go on either side. Coal is an inner pair so the first belt stays short.
+- **Port B is 25 m, not 24.** Systems' basins reach tile ±12, and a tile is 1 m centred on its number, so the outer basin lanes run to ±12.5 m. A 24 m port (±12 m) would put half a tile of wall on those lanes. Tiles −12..+12 means 25 m: it keeps the director's one wide port and the straight belts.
+- **Walls inside the port (Systems' locked R3 retune):** walls can go on the foundation inside the port at half price, but not on belt tiles. So you narrow the port into your own funnel. The raider cap per gap scales with width: `gap_cap_per_8m` 6.
 - **The lessons still work:**
-  - the coal pair sits 16 m out, straight on the fuel tray's line, so the first belt is about 16 tiles (`start_belts` 24 still covers it);
+  - the coal pair sits 16 m out, straight on a basin's line, so the first belt is about 16 tiles (`start_belts` 24 still covers it);
   - the pile is where you wake, in front of the plates.
-- **R3 with port B:** each open face has one 24 m port plus the corners. Gap-seek (20 m) finds the port from most of a front, so the port is where you fight. Systems' `gap_cap` 6 applies to the port.
+- **R3 with port B:** each open face has one 25 m port plus the corners. Gap-seek (20 m) finds the port from most of a front, so the port is where you fight. The cap is `gap_cap_per_8m` 6, so a 25 m port takes about 19 at once unless you wall it down.
 
 ## For the Coder (after the card)
 1. **L2 ring 0 becomes a fixed table:**
@@ -58,14 +59,19 @@ The south face is shown. The other faces are the same layout turned 90°, with t
 2. **The sealed faces** get the same 4 slots, frozen (locked: frozen ore). This replaces `sealed_pockets_per_side`.
 3. **The pile:** centred, about 6 m out.
 4. **The Gasket:**
-   - foundation pieces from the corner openings (3 m) to the port (±12) on each face;
-   - walls snap on at `foundation_wall_cost_mult` 0.5.
+   - foundation pieces from the corner openings (3 m) to the port (±12.5) on each face: 8 pieces of 33 m;
+   - walls snap on at `foundation_wall_cost_mult` 0.5, also inside the port (not on belt tiles).
 5. **The bot** reads the table, not positions.
 
 ## Needs the director's decision (one card)
-1. **The symmetric phase 1 yard as drawn** (stairs both sides, centred pile, ring 0 mirrored on the tray lines, port B 24 m centred): yes?
-2. **Ore colours by side:** coal + copper on the fuel side, iron + iron on the ore side (★ each side matches its tray), or the 2 irons as the inner pair (coal and copper further out, so the first coal belt is about 24 m long and runs across the yard)?
+1. **The symmetric phase 1 yard as drawn:** yes?
+   - stairs on both sides;
+   - Systems' twin basins at both ends;
+   - a centred pile;
+   - ring 0 mirrored on the basin lines;
+   - port B centred.
+2. **Port B at 25 m (tiles −12..+12) instead of 24 m,** so the outer basin lanes pass clear: yes?
 
 ## Depends on
-- **Systems' symmetric Y2 redraw:** the tray numbers above are my stand-in until it arrives. If the trays move, the inner pairs move with them, still on the tray lines.
-- **Art:** the Gasket grey box changes from 8 m gates to the 24 m port. Its corners stay as they are.
+- **Systems' symmetric Y2 (Z2, drafted 2026-12-02):** the numbers above. It still goes on Systems' own card; if the basins move, the inner pairs move with them.
+- **Art:** the Gasket grey box changes from 8 m gates to the 25 m port. Its corners stay as they are.
