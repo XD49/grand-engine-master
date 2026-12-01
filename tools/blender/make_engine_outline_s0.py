@@ -20,8 +20,9 @@ import make_forecourt_s0 as FC
 R, P = FC.R, FC.P
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
-VER = arg("--ver", "v05")      # v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
+VER = arg("--ver", "v06")      # v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
 GM4 = VER >= "v04"
+COLCUT = VER >= "v06"
 SLOTS = VER >= "v05"                                         # v05: Casting Wheel slot + flywheel bay (Systems parts list A7/A8)                                           # v03 rebuild: -- --ver v03
 ARCHES = arg("--arches", "1") == "1"                         # v01/v02: -- --arches 0
 DEPTH = float(arg("--depth", "2.0")); LINTEL = arg("--lintel", "0") == "1"
@@ -196,7 +197,14 @@ def build():
         s = bpy.context.active_object; s.name = "Socket_%d" % i; s.data.name = s.name
         s.data.materials.append(R.mat("sock")); s.parent = root
         bpy.context.view_layer.update(); s.data.transform(s.matrix_basis); s.matrix_basis.identity(); s.parent = root
-    col = R.obj("COL_Engine", collider_parts(), "eng0"); col.data.materials.clear(); col.parent = root; col.hide_render = True
+    if COLCUT:                                               # v06: the core box gets the same slot cut as the steps, then the side boxes join it
+        col = R.obj("COL_Engine", collider_parts()[:1], "eng0"); cut_slots(col, "eng0")
+        rest = R.obj("COL_rest", collider_parts()[1:], "eng0")
+        bpy.ops.object.select_all(action="DESELECT"); col.select_set(True); rest.select_set(True); bpy.context.view_layer.objects.active = col
+        bpy.ops.object.join(); col = bpy.context.view_layer.objects.active; col.name = col.data.name = "COL_Engine"
+    else:
+        col = R.obj("COL_Engine", collider_parts(), "eng0")
+    col.data.materials.clear(); col.parent = root; col.hide_render = True
     for nm, z in (("FireAt", 10.0), ("CoreLight", 12.0)):
         e = bpy.data.objects.new(nm, None); e.location = (0, 0, z); bpy.context.scene.collection.objects.link(e); e.parent = root
     for m in bpy.data.materials:

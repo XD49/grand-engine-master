@@ -64,3 +64,8 @@ Gasket
 - **Rebuild older versions:**
   - v05: `-- --ver v05 --half 49 --seal 0`
   - v04: `-- --ver v04 --port 12 --half 48.5 --pier 12.8 --end 45.5 --seal 0`
+
+## v07 (2026-12-02): wall ends stop at the port edge
+- **File:** `GrandEngine/Assets/_Game/Art/Layout/PH_Gasket_s0_v07.fbx`. Same as v06 (7,808 verts / 11,904 tris, 57 nodes) except for one change.
+- **The change:** the footing no longer overhangs 5 cm into the port (tile ±12). Every `Wall_<face>_<end>` now ends exactly at ±12.5. The corner-end overhang stays. Colliders and the Seal are unchanged (they were already at ±12.5).
+- **Rebuild v06:** `-- --ver v06`.

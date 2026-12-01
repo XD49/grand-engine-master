@@ -313,3 +313,9 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
   - The reserve clash in Step0/Step1 does not reproduce on v05 (I re-ran their tri test). The only real hit is my COL_Engine box, which ignores the slots.
   - The ±12 ore mouth back tile really is in Step0. The LD picks widening the recess to ±12.5; Systems decides.
   - NEXT (needs the go): outline v06 = cut the slots (+ recesses) out of COL_Engine, plus the ±12.5 recess if Systems picks it. The lever/dial camera read waits for the lever part.
+- LD final blob rule addition: nuggets stay inside the 1 m pad too. The decal's loose bits and scuff halo reached 1.18 m, so they are clipped. Ore patches are now v08 (same shape); the card is redone at v08. v05/v06/v07 in Art/Ore are superseded (the Lead deletes them).
+- Outline v06: COL_Engine cut round the Casting Wheel slot + flywheel bay (checked with the LD's tri test, all 4 faces). The recess is NOT widened: the Lead and LD say hold until the trays card (trays move out of the outline).
+- Gasket v07: the footing stops at ±12.5 at the port end (it overhung 5 cm into the port). v06 is kept.
+- Reviewed the LD's drive parts (grey box v02): OK for stage 0. Notes: thicken the shaft (≥ 0.2 m, a bearing block midway) and give the bevels chunky teeth (8-12) so they read as gears from the factory view.
+- Building state icons v01 for the UI Designer: GrandEngine/Assets/_Game/Art/UI/StateIcons/ICO_State_*_v01.png. Card: reports/board/img/Art - Building state icons v01.png. Script: tools/comfy/make_state_icons.py.
+- HELD: the Pulpit lever box model (UI Designer's layout) until the tray redo is picked; the ring/shader for the dial shift window comes with it.

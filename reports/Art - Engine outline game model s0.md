@@ -70,3 +70,10 @@ Art Director, 2026-12-02, made on the Lead's go-ahead under rule 17: layout geom
 - **COL_Engine is unchanged** (solid to 3 m). The slots sit behind the trays, where the player can't walk.
 - **Checked with the LD's trays v03** (world-aligned, Face_S). The trays sit in the south recess; their mouth panels are gone and the arches are only in this file.
 - **Renders:** `renders/FC_EO_slots_trays_v05.png`, `FC_EO_slots_v05.png`, `FC_EO_trays_v03_game_v05.png`.
+
+## v06 (2026-12-02): COL_Engine cut round the slots (LD grey box clash)
+- **File:** `GrandEngine/Assets/_Game/Art/Layout/PH_EngineOutline_s0_v06.fbx`. The visible meshes are the same as v05 (4,204 verts / 7,068 tris, 35 nodes).
+- **What changed:** `COL_Engine`'s core box now gets the same cut as the steps: the Casting Wheel slot (x ±1.2, o −2..−7.1) and the flywheel bay (x ±3.5, o −7..−8), from y 1.0 up, on all 4 faces. The side boxes are unchanged. The collider is 176 verts / 300 tris.
+- **Check:** I re-imported it and ran the LD's own triangle test. Both reserves are clear on all 4 faces. Control boxes on the collider top and on the slot floor (y < 1.0) still hit, so it stays solid there.
+- **Not changed:** the intake recess (x ±11.5). Its ±12.5 widening was dropped, because the tray redo may remove the recess.
+- **Rebuild v05:** `-- --ver v05`.

@@ -1,4 +1,4 @@
-# Art - Frozen ore patch game model, stage 0 (frost step 5, v07)
+# Art - Frozen ore patch game model, stage 0 (frost step 5, v08)
 
 Art Director, 2026-12-02. This builds the director-locked frost round 4 pick (O1 Blob) as game files. The Lead OK'd it with the card at the end.
 
@@ -10,16 +10,17 @@ Frozen ore only appears as the ring-0 starter **pair** copied onto a sealed face
 ## Files
 | File | What |
 |---|---|
-| `GrandEngine/Assets/_Game/Art/Ore/PH_OrePatch_{Iron,Coal,Copper}_s0_v07.fbx` | The game models |
-| `GrandEngine/Assets/_Game/Art/Ore/{oredecal,frostdecal}_<Ore>_v07.png` | The decal textures the FBX references (128 px/m, 16 colours, alpha) |
+| `GrandEngine/Assets/_Game/Art/Ore/PH_OrePatch_{Iron,Coal,Copper}_s0_v08.fbx` | The game models |
+| `GrandEngine/Assets/_Game/Art/Ore/{oredecal,frostdecal}_<Ore>_v08.png` | The decal textures the FBX references (128 px/m, 16 colours, alpha) |
 | `tools/blender/make_frostcrust_r5.py` | Generator (imports the r4 module; never overwrites an FBX) |
-| `ArtSource/Environment/FrostCrust/PH_FrostCrust_r5_v07.blend` | Source scene |
-| `ArtSource/Environment/FrostCrust/renders/crust_r5_*_v07.png` | Frozen and thawed renders per ore, plus a game-distance view |
+| `ArtSource/Environment/FrostCrust/PH_FrostCrust_r5_v08.blend` | Source scene |
+| `ArtSource/Environment/FrostCrust/renders/crust_r5_*_v08.png` | Frozen and thawed renders per ore, plus a game-distance view |
 | `tools/comfy/make_frostcrust_r5_sheet.py` | Builds the card |
 
-**Superseded, not used:** v05 and v06 in the same `Art/Ore/` folder.
+**Superseded, not used:** v05, v06 and v07 in the same `Art/Ore/` folder.
 - v05 had pale iron nuggets that read as frost and flat coal, and its PNGs were not next to the FBX.
 - v06 had the PNGs fixed but the same colours.
+- v07 had the colours fixed, but its loose bits went up to 0.18 m past the 1 m pad.
 - They can be deleted (with the `.fbm` folders and the `.meta` files Unity made). I left them because I don't delete files outside a clean rebuild.
 
 ## Format
@@ -48,5 +49,5 @@ OrePatch_<Ore>
 ## Outline rule (O1, LD's wording)
 - The shape is a superellipse round the vein box with 2-3 lobes.
 - Every vein stays whole with ≥ 0.25 m margin.
-- Spill is at most `patch_pad_m` (1 m), with loose stones in it.
+- Spill is at most `patch_pad_m` (1 m), with loose stones in it. Loose bits, nuggets and the scuff halo also stay inside that 1 m (LD final, v08).
 - Each patch has its own seed, and the same seed is used frozen and thawed.

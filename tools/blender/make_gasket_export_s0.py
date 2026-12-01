@@ -20,7 +20,8 @@ import make_gasket_portb_s0 as G
 FC, R, P = G.FC, G.R, G.P
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
-VER = arg("--ver", "v06")
+VER = arg("--ver", "v07")                                     # v07: the footing stops at the port edge (LD clash: it ran 5 cm into tile +-12); v06 = -- --ver v06
+TRIM = VER >= "v07"
 FC.HALF = G.HALF = float(arg("--half", "73"))                 # wall centre line = tile row (v04 48.5, v05 49)
 FC.CORNER = FC.HALF - float(arg("--end", str(FC.HALF - 3.5)))  # pieces end 3.5 m inside the line (corner tiles open): v05 45.5, v06 69.5
 SEAL = arg("--seal", "1") == "1"
@@ -54,7 +55,8 @@ def piece(k, side, rng):
     y0, y1 = -HALF - FC.TH / 2, -HALF + FC.TH / 2
     J = 0.015
     good, broke, low, foot, fallen = [], [], [], [], []
-    foot.append(R.p_box((a0 - 0.05, y0 - 0.12, -0.02), (a1 + 0.05, y1 + 0.12, 0.1)))
+    po0, po1 = (0.05, 0.0) if (TRIM and side > 0) else ((0.0, 0.05) if TRIM else (0.0, 0.0))   # v07: no overhang at the port end
+    foot.append(R.p_box((a0 - (0.05 - po0), y0 - 0.12, -0.02), (a1 + (0.05 - po1), y1 + 0.12, 0.1)))
     for s0, s1 in spans:
         x0, x1 = s0 + J, s1 - J
         r = rng.random()
