@@ -86,7 +86,10 @@ Sizes at the start (south open): the quarter is 47 m wide at the engine and 92 m
 
 - The blob is look only: belts, drills and walls can go on the spill tiles (they're free ground).
 - **Frozen slots:** the frost decal follows the same outline (Art).
-- **Art** has the rule (sent 2026-12-02) and makes the in-game look on the frost r3 slot, frozen and thawed. If Art needs a bigger pad to read as a blob, `patch_pad_m` and `ore_ring0_max_m` move together: max = 24.5 − 5 − 2 − pad.
+- **Agreed with Art (2026-12-02):** Art paints a free, natural outline, but it frames the drill squares; it doesn't define which tiles are ore. The outline holds every vein square whole (≥ 0.25 m margin) and spills ≤ `patch_pad_m` past them. Decoration nuggets go up to 0.3 m outside the outline, still within the pad. Tile count unchanged (ring-0 pair = 8 tiles).
+  - Art's card options: O1 rounded blob (= `patch_look` 1, my pick), O2 pebble pools (one pool per vein plus a bridge), O3 rock seam.
+  - **O3 needs a drill rule change:** "a tile is ore if its centre is inside the outline", Factorio-style drills covering an area. That's a Systems/Coder question, asked separately on the card.
+- **Art** makes the in-game look on the frost r3 slot, frozen and thawed. If Art needs a bigger pad to read as a blob, `patch_pad_m` and `ore_ring0_max_m` move together: max = 24.5 − 5 − 2 − pad.
 
 ## 4. The Gasket (port B, Art v04): geometry for the Coder
 
