@@ -100,6 +100,10 @@
 - 2026-12-02: read for Systems' bar plates P1: OK, but the ±7 drop tiles under the flight only clear 0.78–1.37 m (step colliders), so belt/splitter only (≤ 0.75 m). Bot spots (±2, o 3.5) clear. Row 2 is no longer a walk lane (walk B4 moves to row 5 in v06). P1 goes into grey box v06 after the director picks.
 - 2026-12-02: read for Art's frozen ground: B (sealed quarter) is my pick if ring 1 stays out of the sealed quarters (its 160° fan crosses the diagonals) and the melt runs from the face outward with the power radius, not from the port. A is the fallback.
 
+- 2026-12-02: director picked bar plates **P2** (9x2 shelf x +-4.5 rows 0-1) and stairs moved in. Read for Systems' stair doc: OK with flags: tread 0.28 (foot +-7.5 -> top +-2.18, deck x +-2.18 o -2.25..0, lever (0,-0.75)); the slot is only needed at x +-4.6..8.5 (above 2.2 the flight stands on step 0's roof); COL_Engine (to 3.0) must be cut under the flight + deck; Cam3p biased out front (o -1.2..0.8); no-build tile +-8 rows 0-4 (walk-in). Outline v09 checked = grey box v05c, 0 clashes. NEXT: grey box v06 (P2 shelf + stairs moved in) once Systems settles.
+
+- 2026-12-02: **trays v05 + grey box v06** (P2 shelf + stairs in; deck IN exported, balcony blend only). 43 clash groups: 34 wait on Art (stair slot + COL cut in outline), 5 deck-IN vs Casting Wheel reserve (0.25 m; deck 2.0 deep or trim reserve), 4 bar bot spots on lanes +-1/+-2. Balcony variant flag: the landing (o -1.55..-0.35) meets the balcony deck (o -0.6..1.65) over only 0.25 m, so the balcony deck must reach back to o -1.55. Shelf object names replace the plate names (Coder).
+
 ## Next
 - When Systems sends the symmetric Y2 numbers, redraw with `ld_sym.py` if the trays moved.
 - After the card: final numbers to the Coder (a fixed ring-0 table, `ring0_fixed`).

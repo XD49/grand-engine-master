@@ -23,10 +23,11 @@ LAY = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Layout")
 SRC = os.path.join(ROOT, "ArtSource", "Environment", "EngineGreyBox")
 RD = os.path.join(SRC, "renders")
 for d in (SRC, RD): os.makedirs(d, exist_ok=True)
-VER = "v05c"
+VER = "v06"
 ROW = int(os.environ.get("GASKET_ROW", "73"))
 FACE, PULPIT_H = 23.5, 3.9
-RISER, TREAD, N_RISE, FOOT_X, FLIGHT_O = 0.195, 0.25, 20, 8.5, (0.45, 1.65)
+RISER, TREAD, N_RISE, FOOT_X, FLIGHT_O = 0.195, 0.25, 20, 7.5, (-1.55, -0.35)   # v06: stairs moved in (face slot)
+DECK_O, LEVER_O = (-2.25, 0.0), -0.75     # v06: deck "in" (team pick, waits for the director; balcony was o -0.6..1.65, lever 0.9)
 FACES = (("S", 0), ("E", 90), ("N", 180), ("W", 270))
 
 MOUTH_IN = []      # v03: the intake trays are a SLOT (director: trays 2x2 and out of the outline; Systems redo card).
@@ -36,7 +37,9 @@ MOUTH_IN = []      # v03: the intake trays are a SLOT (director: trays 2x2 and o
 #      +-10 rows 0-1 (pick +-9), outer side column +-15 rows 0-1 (pick +-16).
 TRAY_FRONT = (11, 12, 13, 14)
 TRAY_PORT_COLS = (11, 12)         # front belts that run on out through the port (tiles -12..+12); 13/14 stop before the piers
-MOUTH_BAR = [-4, -3, -1, 0, 1, 3, 4]
+MOUTH_BAR = []     # v06: the three plates are replaced by the P2 shelf (x +-4.5, rows 0-1), volumes in volumes()
+SHELF_FRONT = range(-4, 5)                # 9 front picks on row 2
+SHELF_ZONES = (-3, 0, 3)                  # iron / any / copper zone centres (hand + bot output lanes)
 VCOL = {"Insert": "#F2D530", "Mouth": "#F28A30", "Belt": "#9A9A9A", "Walk": "#4CCB6A", "Hand": "#38C8E0",
         "Lever": "#3C78F0", "IsoLimit": "#FFFFFF", "Cam3p": "#E6E6FF", "NoBuild": "#E03C3C", "Bot": "#A050E0",
         "Reserve": "#FF60C0", "TraySlot": "#20B0A0"}
@@ -168,25 +171,41 @@ def volumes(c, wall_in_o):
                 vol_box("VOL_Insert_ts%s_r%d_S" % (tid(sd * a), r), "Insert", F(lo - 0.5, hi + 0.5, r, r + 1.0, 0.1, 1.0), c)
         vol_box("VOL_Mouth_tray%s_S" % ("L" if sd < 0 else "R"), "Mouth", F(sd * 10.5, sd * 14.5, 0.0, 2.0, -0.45, 0.05), c)   # the pit = drop area
         vol_cyl("VOL_Hand_tray%s_S" % ("L" if sd < 0 else "R"), "Hand", sd * 12.5, 1.0, 3.0, 0.0, 2.0, c)
-    vol_box("VOL_Walk_face_S", "Walk", F(-9.5, 9.5, 2.0, 3.0, 0.0, 2.0), c)                                 # v03: stops at the tray slot
+    # v06 P2 shelf: 9 front picks (row 2), 4 side picks (column +-5 rows 0-1, drop on +-6), lanes out of the low bay
+    for a in SHELF_FRONT:
+        vol_box("VOL_Insert_sf%s_S" % tid(a), "Insert", F(a - 0.5, a + 0.5, 1.0, 4.0, 0.1, 1.0), c)
+        vol_box("VOL_Belt_sf%s_S" % tid(a), "Belt", F(a - 0.5, a + 0.5, 3.0, 5.0, 0.0, 0.12), c)
+    for sd in (-1, 1):
+        for r in (0, 1):
+            lo, hi = sorted((sd * 4, sd * 6))
+            vol_box("VOL_Insert_ss%s_r%d_S" % (tid(sd * 5), r), "Insert", F(lo - 0.5, hi + 0.5, r, r + 1.0, 0.1, 1.0), c)
+        vol_box("VOL_Belt_ss%s_S" % tid(sd * 6), "Belt", F(sd * 5.5, sd * 6.5, 0.0, 5.0, 0.0, 0.12), c)
+    vol_box("VOL_Mouth_shelf_S", "Mouth", F(-4.5, 4.5, 0.0, 2.0, 0.42, 0.5), c)
+    for a in SHELF_ZONES:
+        vol_cyl("VOL_Hand_shelf%s_S" % tid(a), "Hand", a, 1.0, 3.0, 0.0, 2.0, c)
+    # v06 walk: the face lane on row 5, the walk-in to each stair foot (tile +-8, rows 0-4) and the foot landing in the slot
+    vol_box("VOL_Walk_face_S", "Walk", F(-8.5, 8.5, 5.0, 6.0, 0.0, 2.0), c)
+    for sd, nm in ((-1, "L"), (1, "R")):
+        vol_box("VOL_Walk_in%s_S" % nm, "Walk", F(sd * 7.5, sd * 8.5, 0.0, 5.0, 0.0, 2.0), c)
+        vol_box("VOL_Walk_foot%s_S" % nm, "Walk", F(sd * 7.5, sd * 8.5, FLIGHT_O[0], 0.0, 0.0, 2.0), c)
     for side, nm in ((-1, "L"), (1, "R")):
         for i in range(N_RISE - 1):
             xo, xi = FOOT_X - TREAD * i, FOOT_X - TREAD * (i + 1); z = RISER * (i + 1)
-            vol_box("VOL_Walk_stair%s_%02d_S" % (nm, i), "Walk", F(side * xi, side * xo, 0.5, 1.55, z, z + 2.0), c)
+            vol_box("VOL_Walk_stair%s_%02d_S" % (nm, i), "Walk", F(side * xi, side * xo, FLIGHT_O[0] + 0.1, FLIGHT_O[1] - 0.1, z, z + 2.0), c)   # inside the two rails
         x_top = FOOT_X - TREAD * (N_RISE - 1)
-        vol_box("VOL_Walk_landing%s_S" % nm, "Walk", F(side * 2.0, side * x_top, 0.5, 1.55, PULPIT_H, PULPIT_H + 2.0), c)
+        vol_box("VOL_Walk_landing%s_S" % nm, "Walk", F(side * 2.0, side * x_top, FLIGHT_O[0] + 0.1, FLIGHT_O[1] - 0.1, PULPIT_H, PULPIT_H + 2.0), c)
         # B9 3rd-person camera: 1 m either side of the flight centreline, from head height (tread + 1.8) up to tread + 4.4
         for i in range(0, N_RISE - 1, 3):
             j = min(i + 3, N_RISE - 1); xo, xi = FOOT_X - TREAD * i, FOOT_X - TREAD * j; z = RISER * (i + 1)
-            vol_box("VOL_Cam3p_%s_%02d_S" % (nm, i), "Cam3p", F(side * xi, side * xo, 0.05, 2.05, z + 1.8, z + 4.4), c)
+            vol_box("VOL_Cam3p_%s_%02d_S" % (nm, i), "Cam3p", F(side * xi, side * xo, FLIGHT_O[0], FLIGHT_O[1] + 0.8, z + 1.8, z + 4.4), c)   # v06: biased out front
         # B11 stair-foot no-build (tiles +-6..8, rows 0-2)
-        vol_box("VOL_NoBuild_stair%s_S" % nm, "NoBuild", F(side * 5.5, side * 8.5, 0.0, 3.0, 0.0, 0.3), c)  # tiles +-6..8, rows 0-2 (Systems A: +-9 is a pick-up tile)
-    vol_box("VOL_Walk_deck_S", "Walk", F(-2.0, 2.0, -0.5, 1.55, PULPIT_H, PULPIT_H + 2.0), c)
-    vol_cyl("VOL_Lever_S", "Lever", 0.0, 0.9, 1.5, PULPIT_H, PULPIT_H + 1.8, c)                              # B7 (= B6 target)
-    vol_box("VOL_IsoLimit_bay_S", "IsoLimit", F(-5, 5, 0.0, 4.0, 0.5, 12.0), c)                              # B8: low bay, nothing over 0.5
+        vol_box("VOL_NoBuild_stair%s_S" % nm, "NoBuild", F(side * 7.5, side * 8.5, 0.0, 5.0, 0.0, 0.3), c)  # v06: tile +-8, rows 0-4 (the walk-in)
+    vol_box("VOL_Walk_deck_S", "Walk", F(-2.0, 2.0, DECK_O[0] + 0.06, DECK_O[1] - 0.06, PULPIT_H, PULPIT_H + 2.0), c)
+    vol_cyl("VOL_Lever_S", "Lever", 0.0, LEVER_O, 1.5, PULPIT_H, PULPIT_H + 1.8, c)                          # B7 (= B6 target)
+    vol_box("VOL_IsoLimit_bay_S", "IsoLimit", F(-6.5, 6.5, 0.0, 5.0, 1.0, 12.0), c)                          # v06: low bay, nothing over 1.0
     vol_box("VOL_IsoLimit_face_S", "IsoLimit", F(-5, 5, 0.0, 7.0, 4.9, 12.0), c)                             # B8: nothing over 4.9 within 7 m
-    vol_box("VOL_NoBuild_bay_S", "NoBuild", F(-5, 5, 0.0, 4.0, 0.0, 0.3), c)                                 # B11 low parts only
-    for a, oo in ((-16, 2.5), (-9, 2.5), (-2, 2.5), (2, 2.5), (9, 2.5), (16, 2.5)):                        # B12 bot spots (Systems A)
+    vol_box("VOL_NoBuild_bay_S", "NoBuild", F(-6.5, 6.5, 0.0, 5.0, 0.0, 0.3), c)                             # B11 low parts only (v06 +-6.5, rows 0-4)
+    for a, oo in ((-16, 2.5), (-9, 2.5), (-1.5, 3.5), (1.5, 3.5), (9, 2.5), (16, 2.5)):                        # B12 bot spots (Systems A)
         vol_cyl("VOL_Bot_%s_S" % (("m%g" % -a) if a < 0 else ("p%g" % a)).replace(".", "_"), "Bot", a, oo, 0.35, 0.0, 1.8, c)
     vol_box("VOL_Reserve_CastWheel_S", "Reserve", F(-1.2, 1.2, -7.1, -2.0, 1.0, 4.8), c)                      # A7 slot
     vol_box("VOL_Reserve_Flywheel_S", "Reserve", F(-3.5, 3.5, -8.0, -7.0, 1.0, 8.0), c)                       # A8
@@ -322,7 +341,7 @@ def main():
     shot(cam("C_eye_mouthW", (16.5, s + 6.5, 1.8), (12.5, FACE + 1.0, 0.0), lens=24), "eye_mouth_inL")   # west basin (a = -10.5 -> x +10.5)
     shot(cam("C_eye_mouthE", (-16.5, s + 6.5, 1.8), (-12.5, FACE + 1.0, 0.0), lens=24), "eye_mouth_inR")
     shot(cam("C_eye_plates", (0.0, s + 6.0, 1.7), (0.0, FACE - 1.0, 0.6), lens=24), "eye_plates")
-    shot(cam("C_eye_pulpit", (0.0, FACE + 0.3, PULPIT_H + 1.7), (0.0, FACE + 14.0, 0.0), lens=20), "eye_pulpit")   # from the Pulpit, out over the face
+    shot(cam("C_eye_pulpit", (0.0, FACE + LEVER_O - 0.4, PULPIT_H + 1.7), (0.0, FACE + 14.0, 0.0), lens=20), "eye_pulpit")   # from the Pulpit, out over the face
     ol = [o for o in bpy.data.objects if o.get("solid") == "outline"]          # the drive, outline hidden
     for o in ol: o.hide_render = True
     shot(cam("C_drive_S", (-9.0, FACE + 4.0, 9.0), (0.0, FACE - 5.5, 3.5), lens=30), "drive_S")

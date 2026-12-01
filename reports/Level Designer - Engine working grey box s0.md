@@ -1,7 +1,29 @@
-# Level Designer: engine working grey box s0 (v05)
+# Level Designer: engine working grey box s0 (v06)
 2026-12-02. Step 2 and step 3 of the Lead's working grey box brief. **Status: v05 at row 73 (reading 1, locked): tray option A (director-locked) is in. 0 clashes.** The centre plates are unchanged (the bar plate output question is open with Systems and the GM).
 
 Picture: `reports/board/img/Level Designer - Engine working grey box s0 v05.png`. v01–v04 files are kept.
+
+**v06 (2026-12-02): P2 bar shelf + stairs moved in.** Numbers are from `reports/engine-brief/Systems - P2 shelf and the stair moved in.md`. Picture: `reports/board/img/Level Designer - Engine working grey box s0 v06.png`.
+- **Trays v05** (`LD_Trays_Z2_s0.fbx`, re-exported with the deck IN):
+  - **The shelf:** `Plinth_shelf` (collider, top 0.5), `Plate_shelf`, `PlateLip_shelf`, `PlateRib_shelf` (ribs at ±1.5) and `PlateZone_iron/any/copper`. **These replace `Plinth_/Plate_/PlateLip_outL/out/outR`, so the Coder needs to know.**
+  - **Gutter:** `Gutter_L/R` on the face (o −0.2..0), plus `GutterSpout_m3/0/p3`.
+  - **Stairs:** in the face slot at o −1.55..−0.35, foot ±7.5, top ±2.75, landing ±2..2.75. Rails on both sides of the upper half. `StairFoot_L/R` is the ground landing in the slot, and `Apron_` is tile ±8, rows 0–4.
+  - **Deck (env `DECK`):**
+    - `in` (default, team pick): x ±2, o −2.25..0, with `PulpitGrate` over x ±1.2 (look only; the collider is the full deck), 4 `PulpitPost` on step 0's roof, and front and back rails. The lever is at (0, o −0.75).
+    - `balcony`: as v04. It's built as `LD_Trays_Z2_s0_v05_balcony.blend` and its renders, not exported.
+- **Volumes:**
+  - **Picks:** `VOL_Insert_sf<col>` for the 9 front picks; `VOL_Insert_ss<±5>_r0/r1` for the side picks.
+  - **Lanes:** `VOL_Belt_sf<col>` (o 3..5) and `VOL_Belt_ss<±6>`.
+  - **Shelf:** `VOL_Mouth_shelf`, and `VOL_Hand_shelf` at −3, 0, +3.
+  - **Walk:** the face lane is now on row 5. `VOL_Walk_in` is tile ±8, rows 0–4, and `VOL_Walk_foot` is the foot landing.
+  - **Zones:** the low bay / IsoLimit is ±6.5, rows 0–4, nothing over 1.0. The stair no-build is tile ±8, rows 0–4.
+  - **3rd-person camera:** o −1.55..+0.45.
+  - **Bot spots:** (±1.5, o 3.5).
+- **Clash: 43 groups.**
+  - **34 wait on Art:** walk (28) and 3rd-person camera (6) against `Step0` / `COL_Engine`. Outline v09 has no stair slot yet (x ±4.6..8.5, o −1.55..0, 0..2.2) and no COL cut under the flight and deck (to 3.0).
+  - **5 for Systems:** the deck IN reaches o −2.25, which is 0.25 m into the Casting Wheel reserve (o ≤ −2.0, up to 4.8). The wheel itself is still 0.37 m clear at deck height (front edge o −2.62 at y 3.75). Fix: a deck 2.0 m deep (o −2.0..0), or the reserve front trimmed to −2.25.
+  - **4 for Systems:** the bar bot spots (±1.5, o 3.5) sit on the lanes of front picks ±1 and ±2. They're only free when the bot's own line uses lanes −3/0/+3. Keep them as bot-only, or move them to the row-5 walk lane.
+  - The rule changes: Insert allows `PlateRib_`/`PlateZone_`; the iso low bay allows the gutter spouts and the deck's grate and posts.
 
 **v05c (2026-12-02): re-run on Art's outline v09, 0 clashes.** Two arches per side at ±11.5 / ±13.5; the hood is ≤ 1.80 and its brow projects 0.3 m over the pit's back strip above 1.52 m. That's clear of every insert volume (top 1.0 m), so it's kept. Renders are `*_row73_v05c.png`.
 

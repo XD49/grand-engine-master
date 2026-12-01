@@ -1,0 +1,1034 @@
+[
+ {
+  "volume": "VOL_Walk_stairL_01_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_02_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_03_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_04_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_05_S",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_05_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_06_S",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_06_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_07_S",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_07_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_08_S",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_08_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_09_S",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_09_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Cam3p_L_00_S",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_L_00_S",
+  "solid": "Step0",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_L_03_S",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Walk_stairR_01_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_02_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_03_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_04_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_05_S",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_05_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_06_S",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_06_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_07_S",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_07_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_08_S",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_08_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_09_S",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_09_S",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Cam3p_R_00_S",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_R_00_S",
+  "solid": "Step0",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_R_03_S",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_S",
+  "solid": "VOL_Belt_sfm2_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_S",
+  "solid": "VOL_Belt_sfm1_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_S",
+  "solid": "VOL_Belt_sfp1_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_S",
+  "solid": "VOL_Belt_sfp2_S",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_S",
+  "solid": "COL_Pulpit_S",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_S",
+  "solid": "COL_PulpitRail_S",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_S",
+  "solid": "Pulpit_S",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_S",
+  "solid": "PulpitGrate_S",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_S",
+  "solid": "PulpitRail_S",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Walk_stairL_01_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_02_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_03_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_04_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_05_E",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_05_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_06_E",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_06_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_07_E",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_07_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_08_E",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_08_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_09_E",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_09_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Cam3p_L_00_E",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_L_00_E",
+  "solid": "Step0",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_L_03_E",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Walk_stairR_01_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_02_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_03_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_04_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_05_E",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_05_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_06_E",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_06_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_07_E",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_07_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_08_E",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_08_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_09_E",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_09_E",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Cam3p_R_00_E",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_R_00_E",
+  "solid": "Step0",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_R_03_E",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_E",
+  "solid": "VOL_Belt_sfm2_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_E",
+  "solid": "VOL_Belt_sfm1_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_E",
+  "solid": "VOL_Belt_sfp1_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_E",
+  "solid": "VOL_Belt_sfp2_E",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_E",
+  "solid": "COL_Pulpit_E",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_E",
+  "solid": "COL_PulpitRail_E",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_E",
+  "solid": "Pulpit_E",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_E",
+  "solid": "PulpitGrate_E",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_E",
+  "solid": "PulpitRail_E",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Walk_stairL_01_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_02_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_03_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_04_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_05_N",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_05_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_06_N",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_06_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_07_N",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_07_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_08_N",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_08_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_09_N",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_09_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Cam3p_L_00_N",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_L_00_N",
+  "solid": "Step0",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_L_03_N",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Walk_stairR_01_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_02_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_03_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_04_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_05_N",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_05_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_06_N",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_06_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_07_N",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_07_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_08_N",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_08_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_09_N",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_09_N",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Cam3p_R_00_N",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_R_00_N",
+  "solid": "Step0",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_R_03_N",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_N",
+  "solid": "VOL_Belt_sfm2_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_N",
+  "solid": "VOL_Belt_sfm1_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_N",
+  "solid": "VOL_Belt_sfp1_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_N",
+  "solid": "VOL_Belt_sfp2_N",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_N",
+  "solid": "COL_Pulpit_N",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_N",
+  "solid": "COL_PulpitRail_N",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_N",
+  "solid": "Pulpit_N",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_N",
+  "solid": "PulpitGrate_N",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_N",
+  "solid": "PulpitRail_N",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Walk_stairL_01_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_02_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_03_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_04_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_05_W",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_05_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_06_W",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_06_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_07_W",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_07_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_08_W",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_08_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_09_W",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairL_09_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Cam3p_L_00_W",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_L_00_W",
+  "solid": "Step0",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_L_03_W",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Walk_stairR_01_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_02_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_03_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_04_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_05_W",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_05_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_06_W",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_06_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_07_W",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_07_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_08_W",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_08_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_09_W",
+  "solid": "COL_Engine",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Walk_stairR_09_W",
+  "solid": "Step0",
+  "kind": "Walk",
+  "why": "no collider under 2.0 m over a walk lane, tread or deck"
+ },
+ {
+  "volume": "VOL_Cam3p_R_00_W",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_R_00_W",
+  "solid": "Step0",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Cam3p_R_03_W",
+  "solid": "COL_Engine",
+  "kind": "Cam3p",
+  "why": "the 3rd-person camera must not hit anything over the flight above head height"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_W",
+  "solid": "VOL_Belt_sfm2_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_m1_5_W",
+  "solid": "VOL_Belt_sfm1_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_W",
+  "solid": "VOL_Belt_sfp1_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Bot_p1_5_W",
+  "solid": "VOL_Belt_sfp2_W",
+  "kind": "Bot",
+  "why": "a bot spot is free standing room, not on a belt lane"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_W",
+  "solid": "COL_Pulpit_W",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_W",
+  "solid": "COL_PulpitRail_W",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_W",
+  "solid": "Pulpit_W",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_W",
+  "solid": "PulpitGrate_W",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ },
+ {
+  "volume": "VOL_Reserve_CastWheel_W",
+  "solid": "PulpitRail_W",
+  "kind": "Reserve",
+  "why": "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"
+ }
+]
