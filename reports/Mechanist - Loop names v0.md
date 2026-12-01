@@ -50,6 +50,7 @@ Template: an enemy's name says what it does wrong to your engine.
 | Lantern-bearer (design only, not built) | **Blowlamp** | Propose | Real hot-bulb engines were lit with a blowlamp, and the raised flame is the call for another wave. Kill it mid-raise. |
 | Plated / heavy (design only) | **Slagback** (plated), **Seizer** (heaviest) | Propose | Kept for later tiers, so the list is ready. |
 | RAID! / RAID | Keep | Keep | Plain and instant. Clarity first. |
+| den / burrow (design docs) | **nest** | Propose (director's own word) | One word for every enemy home. Lore: Siphons build nests of scrap over warm craters. |
 | BREACH, THE SEAL CRACKS, hold the line, BREACH FAILED | Keep | Keep | |
 | Attention n | **Noise n** | Propose | "Your engine's noise draws Siphons" reads at once and is engine-true. "Attention" is the design term for the house edge. |
 | Bounty (breach reward) | **Breach bounty** | Locked | |
@@ -96,6 +97,22 @@ These are the words to use in the loop page, marked **draft** until locked:
 - mend
 - breach bounty
 - Old Parts / Cores
+
+## 5b. Call-downs and crater fuel (asked by Systems, `Systems - Call-downs and crater fuel.md`)
+The family idea: everything the engine **throws** is a stroke, and everything the factory **makes** to be dropped is named after the engine part it acts like. Only the Power Stroke is in Milestone 1; the rest are named now so the list stays one family.
+| # | Working name | Proposed | Why it fits |
+|---|---|---|---|
+| 1 | Power Stroke (airstrike) | **Power Stroke** | Keep. The power stroke is the one that drives an engine. |
+| 2 | Supply drop | **Service Crate** | A service is an engine's maintenance: health, a mend kit, a stroke charge. |
+| 3 | Turret drop | **Magneto** (or "Magneto turret") | A magneto makes sparks on its own until it runs down. The sentry fires for 45 s, then goes dry. |
+| 4 | Wall drop | **Gasket Ring** | A gasket seals a joint: a ring of walls seals a spot. |
+| 5 | Barrage | **Firing Order** | A walking line of strokes landing one after another. Suggestion for Systems: 4 strokes landing in the order 1-3-4-2, so the holy sequence is something you see and hear. |
+| 6 | Stack breaker | **Long Stroke** | A long-stroke engine hits deeper: the deep strike for tall stack nests and armour. |
+| 7 | The Waking Stroke | **The Waking Stroke** | Keep. It's the engine's full blow at the Awakening. If the director drops "Waking Engine", use **Grand Stroke** instead. |
+| - | Heat tap (building) | **Crater Bore** | You sink a bore into the god's burst cylinder. It matches style A (bore temples): the player repeats what the Ancients did. "Heat tap" also works if plain is preferred. |
+| - | Heat cell (fuel) | **Hot Bulb** | Real hot-bulb engines ran on heat from outside: a glowing bulb that replaces coal. |
+| - | "Strike charge I–V" (research) | **Stroke charge I–V** | It follows the Power Stroke. |
+Systems doc words to update: Quickgold → **Crude** (locked), "Dark Tide" → **the Backdraught** (draft), "Haul" and "Strain" are fine.
 
 ## Pictures for the card
 Each picture shows the real build screen on top and the same screen with the new words painted in below. The screenshots are from v7.3, so the top raid shot still says "Jackpot... POT"; the current build already shows Surge and Swell there.
