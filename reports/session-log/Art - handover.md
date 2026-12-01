@@ -215,3 +215,9 @@ Everything above "UPDATE" is history. Uncommitted at this point; the Lead commit
 - Sheet: tools/comfy/make_forecourt_sheet.py -> reports/board/img/Art - Forecourt wall v0.png.
 - Numbers: walls at +-48.5 m (97 m square), 8 m gates, 6 m corner gaps, 8 pieces of 41.5 m, 1 m x 0.6 m blocks per 1 m tile on a 0.1 m footing. ~25% broken sloped tops, ~10% low stubs (no new gaps), fallen blocks outside only.
 - Not committed (the Lead commits). Next from the LD: frozen crust on sealed-side ore, R3 smoke fronts. Grime pass on the wall comes with the PS2 method later.
+
+## 2026-12-02: R3 smoke front looks v0 (Lead order: smoke fronts before the frozen crust)
+- Script tools/blender/make_smokefront_s0.py (Eevee; imports make_forecourt_s0 for the court). Fog = low-poly icosphere puffs, a soft alpha edge via Layer Weight facing, surface_render_method BLENDED. Pale Cold Smoke ring at the map edge (±112 m); front at radius 104 m, -105 deg, 40 m wide, 13 m deep. `-- A B C` picks the looks.
+- Out: ArtSource/Environment/SmokeFront/renders/SF_{A,B,C}_{iso,pulpit}_v01.png + PH_SmokeFront_{A,B,C}_s0_v01.blend.
+- Card: tools/comfy/make_smokefront_sheet.py -> reports/board/img/Art - Smoke front looks v0.png. A rolling bank / B ground crawl + end stacks (my pick) / C stack curtain.
+- Known: Cold Smoke puffs show disc rims in BLENDED; soften (higher facing power) in the next pass. Next: the frozen crust waits on the director's court card.
