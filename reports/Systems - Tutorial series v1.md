@@ -33,7 +33,7 @@ Times are targets for a first-time player. **Each lesson:**
 | 3 | **Wake it** (the hand crank) | 0:40 | the load is past the line | "Climb to the lever and crank the engine awake" | 3 off-beat pulls: "Pull on the chuff" | — |
 | 4 | **Rev and shift** | 1:00 | the safe first burn (60 s, it can't melt down) | "Shift gears (0/3)" | released too early twice: "Let go when the needle is in the band" | — |
 | 5 | **Ship and collect** | 1:40 | the 3rd shift | "Ship the burn, then walk down and pick up the bars" | bars on the ground for 15 s: they glint | **ship once** → hand mining tool |
-| 6 | **Mine by hand** | 2:00 | the pile is gone | "Mine coal (0/15)" at the vein 10 m away | 3 off-beat strikes: "Strike in time for a twin" | — |
+| 6 | **Mine by hand** | 2:00 | the pile is gone | "Mine coal (0/15)" at the vein 17 m away (Level Designer start area S2) | 3 off-beat strikes: "Strike in time for a twin" | — |
 | 7 | **Keep it hot** | 2:40 | the second burn ships | "Feed it again before it cools" | it goes cold the first time: "Cold engine: the field runs at half speed" | **mine 20 by hand** → **drill** |
 | 8 | **The drill** | 3:00 | the drill glows in the build menu | "Place a drill on coal" | placed off ore: a red outline | — |
 | 9 | **The belt** | 4:00 | the drill's buffer fills while you carry by hand | "Belt the drill to the engine" | wrong item on a typed lane: "This side takes coal and ore on separate lanes" | **carry 30 by hand** → **belt** |
@@ -77,3 +77,8 @@ No more objective lines. The research list is the goal list from then on.
 
 ## Update (round 8): the walk-up lever
 The lever is now a raised platform reached by a stair in the engine's face (`engine-brief/Systems - Engine layout options.md` §1d). Lessons 3 and 5 now include the climb and the walk down, about 4 s and 3 s, so each gets 5 s more.
+
+## Update (2026-12-02): the Level Designer's start area S2
+- **Distances:** the coal pair is 17 m out on the fuel-mouth line. The first belt is about 20 tiles to the coal and 23 to the iron.
+- **Starting belts:** `start_belts` is **24**, enough for the coal line plus slack. You make the iron line yourself, which teaches crafting. The "carry 30 by hand → belt" unlock stays as it is.
+- **The inserter unlock** ("belt 20 tiles") still fires on the coal line.

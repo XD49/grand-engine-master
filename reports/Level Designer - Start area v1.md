@@ -39,7 +39,7 @@ The first 20 minutes happen in **the south forecourt**, the ground in front of t
 - **The old foundation gives the start its "hand-made" feeling** (job description item 4) and tells the lore without a word: the Ancients walled this court.
 - **It's job 5 (raids in the world) at a small scale.** Raids come through gaps, so the first breach happens somewhere you can read. That's "something happening, not a wave" (round 7).
 - **It's knee-high,** so the iso camera and third person both see over it, and it blocks no shots. Raiders walk through the gaps; they don't climb it.
-- After lesson 15, putting walls on the foundation costs less than open ground (the amount is Systems'). That's a hint, not a rule: you can wall anywhere.
+- After lesson 15, **walls on the foundation tiles cost half** (Systems, `foundation_wall_cost_mult` 0.5), and rebuilding there is half too, so "a rebuild costs the same as the build" still holds. It's a rigged-start gift that hints where walls go. You can wall anywhere.
 
 ## Lesson by lesson (S2), with walk times at 4.5 m/s
 
@@ -58,9 +58,9 @@ The first 20 minutes happen in **the south forecourt**, the ground in front of t
 
 ## Changes asked of others
 - **Systems:**
-  - Lesson 6 text: "the vein 10 m away" becomes 17 m.
+  - Lesson 6 text now says 17 m (done by Systems). `start_belts` 24.
   - Confirm `belt 20 tiles` still fits; if the coal pair moves, the trigger moves with it.
-  - Should building a wall on the foundation cost less, and if so, by how much?
+  - Foundation walls at half price (answered: `foundation_wall_cost_mult` 0.5).
 - **GM:** what the forecourt wall was, and its name (draft: "the old forecourt wall").
 - **Art:** the knee-high ruin at stage 0 (size and collision only): 0.6 m high, 1 m thick, about 70 m of foundation in 5 pieces.
 - **Coder (after lock):**

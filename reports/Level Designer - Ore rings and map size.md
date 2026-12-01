@@ -98,6 +98,22 @@ Most of this is already in `Layout.cs` (the presets match O1–O3). **New knobs:
 ## Later (not this test)
 The test map stops at ring 2 plus the danger band. In the full world, the rings keep going (Wilds, Deep, the edge: `Mechanist - World environment v0.md` and `Plan - slice 3 big world map.md`), with richness rising with distance, and the danger band becomes the first of many nest zones.
 
+## Systems' handover notes, folded in (2026-12-02)
+1. **Flush ore:** every patch is 0.05 m tall, like a decal (approved in First 10 minutes v1). You can build on it and it blocks nothing. That holds for every ring and option.
+2. **Iron 2 : 1 coal in ring 0.** L2's ring 0 is 2 iron pairs + 1 coal pair + 1 copper pair, so it fits. The ring-0 list is fixed, not rolled.
+3. **Sealed-side pockets stay out of reach until their side opens.** They all lie outside the open side's power field (Power.cs covers open sides only), so a drill there doesn't run. **New rule:** a sealed pocket is under a **frost crust** that can't be mined by hand. The crust thaws when that side wakes, which matches the warm ring in `Mechanist - World environment v0.md`.
+4. **Clear paths:** no vein on a mouth's line for 6 tiles (`vein_corridor_clear_m`). **No vein ever on a stair apron** (2 × 3 at the stair foot, offset −7..−8 on every side). The 14.5 m reserve already covers both. The rule stays in the code for when `reserve_m` is set lower.
+5. **The tutorial depends on distance:** ring 0 in L2 is the same as O2 (14–20 m). In the start area (S2), the first belt is about 20 tiles (coal) and the iron belt about 23. Systems set `start_belts` to 24 (the coal line plus slack; you build the iron line yourself). Lesson 6 now says 17 m.
+6. **The bot** (BotPlayer.cs) must read the ring and start-area knobs, not hardcoded positions. That's on the Coder list.
+7. **Raid walk-in. ⚠ A clash.**
+   - Systems' first attack at 8–12 min assumes about **20–30 s** of walk-in.
+   - In L2, raiders spawn 10 m past ring 2 (65 m from the edge). The first drill is 17 m out, so that's **48 m, about 10 s** at Siphon speed (5 m/s).
+   - **The fixes:**
+     - (a) Spawn at the map edge in the danger band. That's 85 m from the edge, **about 14 s**.
+     - (b) Grow the map to ±150. That's about 25 s, but it adds a lot of empty ground.
+     - (c) Keep the spawn and let Systems add about 15 s to the tell or the timer.
+   - **Settled with Systems (2026-12-02): (a) only.** Spawn at the map edge, about 14 s. Systems adds no timer: the world tell starts at spawn, and 14 s is enough to run 60 m back. A tell-lead knob comes only if playtests show players can't get back.
+
 ## Needs the director's decision
 1. **Pick L1, L2 or L3** to play first (my pick: L2).
 2. **Should the ore stay put when the engine is 2×** (rings measured from a fixed square)? I recommend yes.
