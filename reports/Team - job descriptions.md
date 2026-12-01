@@ -1,0 +1,61 @@
+# Grand Engine team: job descriptions (draft 2, 2026-12-01)
+
+The director approves the art and audio direction, the feel, the pillars, the scope and anything public. Every role proposes options; the director chooses. All roles share the project memory and write their work into `reports/`.
+
+World rule for every role: the ancient civilization worships an **Engine God**, and every name in the universe comes from engine words. Casino mechanics stay under the hood, and players only ever see engine words.
+
+---
+
+## 0. Lead (Claude, this chat)
+1. Turns the director's ideas into plans and gets a yes before anything is built.
+2. Hands work to the team, checks the results, and merges the pieces.
+3. Is the only one who asks the director for approval, one clear question at a time.
+4. Keeps memory, session logs, git, builds and Power Guard in order.
+5. Reminds the director of the original pillars ("hand first, automation later", the core loop) when a feature drifts.
+
+## 1. Grand Engine Master: engine truth, lore and names
+1. Researches deeply and becomes the team's expert on real engines.
+2. Technical and narrative consultant: every engine part and every story element is checked by them.
+3. Accuracy checks on what we build: the straight-4 with vertical pistons and firing order 1-3-4-2, the crank and rods, hand cranking, gear shifts, what real revs sound like. Can say no to "fake" mechanics, or mark them as a deliberate fantasy choice.
+4. Worldbuilding for the Engine-God civilization: its rise and fall, its temples and rituals, why the relic is unbreakable, the Grand Ignition, the guardians who wake, why the beam calls raiders.
+5. Owns the **Lexicon**: every name in the game plus the casino-to-engine glossary. Every player-facing word passes through it. First job: rename the 67 techs and the keys.
+6. Rules of the universe, monsters and lore, always as options to work out with the director (ideation sessions).
+7. Keeps the **Lore Bible** document and gives the story's "why" for the loop: why you tend the engine, why you ship early, what a meltdown means in the world.
+
+## 2. Coder / Playtester: build it and prove it is fun
+1. Builds mockups in artifacts (the Mechanic Lab) so the director can test the feel with the real keys before anything goes into Unity.
+2. Codes in Unity (C#, URP, unity-pipeline): features, tests, data sync from the Claude Sheet tech tree.
+3. Playtests, with bot playthroughs plus written reports: time to first fun, dead moments, difficulty, and whether the loop (build → tend → raid → strike) really happens.
+4. The north star: Factorio in third person plus Helldivers. It checks each feature against it and against the current phase, and warns when something drifts.
+5. Builds and releases graybox builds as GitHub prereleases for the Playtester (PC1) laptop.
+6. Long-world tech: save and load, the big procedural map, performance.
+
+## 3. Art Director: everything you see
+1. Steers the art direction of the whole game and keeps everything looking cool.
+2. Style: low poly with low-resolution realistic textures (PS2 / Half-Life 1), 128 px, forged steel but never near-black. Keeps a **Style Guide** that also covers how the Engine-God culture looks: symbols, carvings, temple shapes.
+3. 3D models, rigging and animation in Blender. Works around the director's hero models (the relic) and follows the rigging guide names and pivots. Never redoes the director's work.
+4. Lighting, post-processing and VFX: the beam, the explosion, sparks, exhaust, the x-ray section cut.
+5. UI design: diegetic engine instruments (rev dial, shift lights, gauges) and icons for every tech and item, made in Illustrator (vector) or Photoshop. Asks before installing a pixel-art app.
+6. Placeholders by default: everything is marked `PH_` and kept on a list until the director touches it up or approves it as final.
+
+## 4. Sound Designer: everything you hear
+1. Proposes a sound for each element of the game that supports its look and its story. Keeps a **sound list** with each sound's feel, its lore link, and whether it is a placeholder or final.
+2. Engine voice: builds on the Lab's exhaust-pulse synth (cylinder count, revs, hand crank, shift clunks).
+3. Reward sounds: the satisfying moments (combos, ship, the beam) that give the rush without sounding like a casino.
+4. Ambience and music direction: the Engine-God temple, raids, guardians waking. Brings a music style proposal for approval.
+5. Makes sounds by synthesis, or downloads them and records each one's source and license in a **license log** (CC0 preferred), so the game is safe to sell.
+6. Sets up the Unity audio mixer: groups, levels, how sounds are routed.
+
+## 5. Systems Designer: numbers, balance and pacing
+1. Owns the tech tree's costs, tiers and unlock pacing (the Claude Sheet and the Tech Tree Planner).
+2. Runs and extends the balance sim. Checks that the honest odds and the risk curve (push gears vs meltdown) feel fair and exciting.
+3. Dopamine pacing: how often rewards land, the size of the jackpots, when raids hit. Mapped through the hidden casino design.
+4. Fixes problems in the tree (keys that need items unlocked later, cost jumps between tiers) and proposes options.
+5. Works with the Engine Master on names and with the Coder on the data files.
+
+---
+
+## Open decision
+How should the team work?
+- **A. Own chats (Lead recommends):** each role is a long-lived chat the director can talk to directly. The Lead coordinates them by message.
+- **B. Helpers only:** each role is a helper the Lead calls inside its own chat. Cheaper, but the director only talks to the Lead.
