@@ -96,3 +96,8 @@ GM, the team role that owns engine truth, lore and names (the Lexicon). Rules: `
 ## Update 2026-12-01 (later)
 - On the board (v46), waiting on the director: eng-throne-pyramid (pick P2), gm-god-engine (R1+R2, Ring), gm-fall-name (Great Silence), eng-scale (1.5x), eng-bar-mechanism (M1 Casting Wheel), gm-kill-reward (K1 Tank burst + Gusher). Docs: Throne surround v0 s5, God Engine look and reveal v0, Playtest 1 engine and rewards v0. Rename list batch 1 sent to Coder via Lead.
 - Next when answers come: lock in Lexicon/lore; Sleeper explanation + R2 later; names batch 2.
+
+## Note 2026-12-01: #36 hunter enemy (Systems owns the role; GM names it after)
+- Locked direction: the first raid has Siphons (steal) + a new hunter that attacks the Driver, Helldivers-style, before Knockers.
+- Draft name ideas to test against the role: Swarf (sharp metal shavings; a cutting swarm), Rasp (a file; they grind), Tappet (named for their ticking), Glowplug (drawn to the Driver's body heat). Lore hook: Siphons want your fuel; the hunters want your heat, the warmest thing outside the engine.
+- Wait for Systems' role, then do name + lore + function + look (names rule). #31 engine card stays first.
