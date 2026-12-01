@@ -150,8 +150,20 @@ Everything above "UPDATE" is history. Uncommitted at this point; the Lead commit
 - Sheets: `Art - Throne pyramid {P1 P2 P3, P1 growth}.png`.
 - Known: the arms' exhaust towers (15.7 m) still break the P1 and P3 slope lines.
 
+**Playtest 1 pictures (GM brief: Mechanist - Playtest 1 engine and rewards v0 §4): DONE.**
+- Script: `tools/blender/make_playtest1.py -- scale|wheel|burst`.
+  - `scale` and `wheel` run on the PyramidP2 blend; `burst` runs with `--factory-startup`.
+  - Renders go to `ArtSource/Concept/Playtest1/renders/PT1_*_v01.png`; blends to `PT1_casting_wheel_s0_v01.blend` and `PT1_tank_burst_s0_v01.blend`.
+- Sheets: `tools/comfy/make_playtest1_sheets.py` -> `Art - P1 {scale, casting wheel, tank burst}.png`.
+- Scale: the engine is parented to an empty and scaled.
+  - Factory cam = IsoCamera (ortho, pitch 35, yaw 45), ortho 150 for all three.
+  - The game-zoom shot is 20 m tall; the 3rd-person cam is vfov 60, 3.8 m behind.
+- Wheel: a 7 m wheel at (8, -20.5) with 10 moulds, spout, arc dots, ramp and tray, then the auto frame with chute, inserter and belt. M2 and M3 are at x 80 and x 130.
+- Burst: Siphon/Knocker from `make_creatures_s0` (sack removed), ico-ball fire, stacked pillar, gem nuggets in 4 ore colours.
+- Gotcha: big bash heredocs fail here. Write the snippet to the scratchpad and insert it with python.
+
 **Open / next:**
-1. Wait for the director on art-ps2-calib r4 and on the pyramid card.
+1. Wait for the director on art-ps2-calib r4, the pyramid card and the 3 Playtest 1 cards.
 2. **#26 (GM leads):** the engine is option 2, the **Flywheel Throne**. Art helps with grey-box options for the empty area around the 4 towers once the GM asks.
 3. **#27 (after the GM's environment v2):** art direction for the land's change, before (cold, dead) and after (lush trees, water, an engine-driven utopia).
 4. Paint the points of interest when the GM sends a list.
