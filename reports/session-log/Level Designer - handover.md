@@ -34,7 +34,7 @@ These are the asks to GM, Art, Sound and the Coder: the forecourt wall's lore an
 2. **Then, if the Lead agrees,** job 6, landmarks and readability. Not started.
 
 ## Files and tools
-- **The picture scripts** (matplotlib) are in the shared notes folder: `C:\Users\User\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\side-session-notes\local_02a763ff-6e6d-45ad-a30e-983ccab19d7e\level-designer-scripts\` (`ld_maps.py`, `ld_start.py`, `ld_raids.py`).
+- **The picture scripts** (matplotlib) are in the repo: `tools/level/` (`ld_maps.py`, `ld_start.py`, `ld_raids.py`).
   - Run `python <script> "D:/Game Dev/Dopamine Factory/reports/board/img"`.
   - The scripts set the positions themselves; edit the numbers there.
 - **Code facts I used:**
