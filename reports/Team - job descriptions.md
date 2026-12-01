@@ -80,6 +80,23 @@ World rule for every role: the ancient civilization worships an **Engine God**, 
 
 ---
 
+## 6. Level Designer (PROPOSED, waiting for the director's yes): the world you walk in
+**Design frame:** one long, persistent world (Factorio-style), big and procedural, with the Grand Engine at its heart. Half the time you build in it, half the time you fight in it. The Level Designer makes the land work for both.
+
+1. **Research first:** study how Factorio and Helldivers build their maps (Factorio's map generator: start area, ore patch size and spacing, how distance raises reward and danger; Helldivers: objectives, sight lines, enemy approach routes, cover). Write it up in `reports/` and say for each idea whether we copy it, change it or drop it, and why.
+2. **World map rules:** map size, the generator's rules (ore patches, rock, water/cold, open ground), how the world gets richer and more dangerous the further you go from the engine, and the reserved clear ring around the engine (room for 1.5x and 2x).
+3. **Ore patches:** where and how far apart they spawn, their size and shape, and the space between them, so every patch makes a belt worth building. Systems sets the amounts and rates; the Level Designer places them.
+4. **The start area:** the first 20 minutes happen in one hand-made-feeling spot (the rigged start pile, the first patches, the first wall line) that serves the 15 tutorial lessons.
+5. **Raids in the world:** where raids come from (the Cold Smoke, the nest), the routes they take, where walls make sense and where breaches will happen, so a raid reads as something natural, not a wave.
+6. **Landmarks and readability:** what you see from the engine, how you find your way in a big world (towers, ruins, the God Engine's shadow), what the iso camera and third person each need from the ground.
+7. **Grey-box first:** every proposal is a top-down map plus an in-game grey box the director can walk on PC1, with options and the reason for each. No art detail before the layout is played.
+8. **Works with:** Systems (numbers, pacing, raid budgets), GM (place names and lore, what ruins mean), Art (how the land looks, PS2 budgets per metre), Coder (generator code, map knobs, performance), Sound (ambience zones).
+
+**Does not own:** numbers and balance (Systems), lore and names (GM), the look (Art), code (Coder).
+**First job:** take over ore spawn rules and map size for the engine play test (O1/O2/O3 from `reports/engine-brief/Systems - Engine layout options.md`), then the start area for the tutorial.
+
+---
+
 ## Open decision
 How should the team work?
 - **A. Own chats (Lead recommends):** each role is a long-lived chat the director can talk to directly. The Lead coordinates them by message.
