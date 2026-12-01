@@ -14,10 +14,10 @@ Rule: it must read as **an engine** at silhouette distance, through smoke, in on
 Pick: **L1 for the far ones, L3 for the one under Home** (it is buried by definition). L2 stays for later temples.
 
 ## 2. Size next to the Grand Engine
-The Grand Engine is about 40 m across (7 m flywheels), the Driver 1.8 m.
+The Grand Engine plinth is about 30 m across (7 m flywheels; Art's moat sits 15.5 m out from the centre), the Driver 1.8 m.
 | | ×20 | **×100** (recommended) | ×1000 |
 |---|---|---|---|
-| God Engine | ~800 m; flywheel ~140 m | ~4 km; **flywheel ~700 m**, a mountain | ~40 km; past the sky |
+| God Engine | ~600 m; flywheel ~140 m | ~3 km; **flywheel ~700 m**, a mountain | ~30 km; past the sky |
 | Reads as | A huge building; walkable | **A mountain that is a machine** | Weather, not an object |
 | Problem | Not "extremely big" (director) | None | Can't show its shape: becomes just a wall |
 Pick: **×100.** Seen from Home through smoke it fills a slice of the horizon; with the fog gone you see it whole.
@@ -54,7 +54,7 @@ Pick: **×100.** Seen from Home through smoke it fills a slice of the horizon; w
 
 ## 4. Conflicts with the locked lore (flag)
 1. **Edge vs. Deep.** The lore puts the God Engines in the **Deep** (inside temples), not at the edge. The director's "beyond the fog or the edge" fits if the edge smoke drifts over the Deep, so from Home they stand in the smoke. **Question for Systems/Lead:** can the player walk into the Deep before the Awakening? If yes, they would reach a god early; then either the Deep stays closed until after the ending, or the gods stand beyond the edge. My suggestion: the gods stand **in the smoke past the last breach**: seen all game, reached only after the ending.
-2. **Day/night and draw distance.** A 4 km machine on the horizon needs a far skyline layer (a matte painting or low-poly card), not real geometry. Coder/Art to check it works with the night state and the fog.
+2. **Day/night and draw distance.** A 3 km machine on the horizon needs a far skyline layer (a matte painting or low-poly card), not real geometry. Coder/Art to check it works with the night state and the fog.
 3. **The Backdraught** (the smoke rolling back in at the Awakening) and "the smoke lifts" happen at the same time. Order: the Backdraught rushes in first (the final fight), then the god catches and the smoke clears. No real conflict, but it should be written in that order.
 
 ## 5. Brief for Art (pictures for the card)
