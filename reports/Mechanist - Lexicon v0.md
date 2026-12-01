@@ -19,6 +19,7 @@ Grand Mechanist, 2026-12-01. Status: **draft for ideation**, with the director's
   - call-down "strike" → **Power Stroke** ("strike" now only means the drill roll)
   - breach "charge" → **Pry bar** ("charge" now only means the catalyst)
   - Siphon: confirmed.
+- **The hunter, locked (gm-hunter-name, 2026-12-01): the Glowplug** (plural Glowplugs), on screen too. "Siphons want your fuel. Glowplugs want your heat." See `Mechanist - Hunter name v0.md`.
 - **Edge zone, locked (gm-edge-name, 2026-12-01): the Cold Smoke.** It replaces "the Last Exhaust" everywhere ("6 Siphons out of the Cold Smoke").
 - **Engine names (locked):** the base machine = **the Grand Engine**; the gods = **the God Engines**.
 - **The Fall = the Great Burnout** (locked 2026-12-01, gm-fall-name).
