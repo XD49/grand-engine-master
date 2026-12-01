@@ -4,6 +4,15 @@ Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
 
+## DONE 2026-12-02 ~06:30: outline v09 + ore v09 (uncommitted)
+- knobs: outline_model_ver 9 (intake A, hood <= 1.80, solid face behind trays v04; no collider over the pits, checked by rays), ore_model_ver 9 (darker coal).
+- LayoutModels cache is now keyed by prefix + pin (it outlived Play mode, so a knob change kept loading the old version).
+- Bot 6 min: 0 teleports; 3 place fails = "no Belt in stock" on the iron line (first run to reach it). It's a bot economy gap, not the trays: the lanes are shorter now (end at row 2).
+- Trays v05 (LD, 1fee210) checked: the basins are unchanged (±10.5..14.5, z -23.5..-25.5). The shelf is now in the model (Plate_shelf x ±4.48, out of the face, top 0.5; PlateZone_iron/any/copper); Lever_pivot is at (0, 3.9, -22.75) and LeverBox.Spot reads it. The code still has the 3 out mouths on row 0: they change with P2.
+- Queue item 5 (after P2/stairs/deck): wire PH_LeverBox_s0_v01 (director-locked art-leverbox-v01, 7f65ed1): needle, dial window, lamps, number wheels, FuelFill, lever; red zone from e.RedStart/RedEnd (never 0.86); position + facing as knobs until the LD re-places it.
+- P2 corrections (Lead): deck o -2.0..0 (pulpit_o -1.0), COL cut o -2.0..0, bar bot spot (±5, o 3.5). No radial heat (draft).
+- NEXT (Lead order): P2 brass shelf + stairs in the face + deck D-in, from "Systems - P2 shelf and the stair moved in.md" (For the Coder, LOCKED), once Art's outline v10 and the LD's v06 FBX land. Lever box v01 (Art/Props/PH_LeverBox_s0_v01.fbx): wire it, don't place it; the red zone comes from e.RedStart/RedEnd, never 0.86.
+
 ## DONE 2026-12-02 ~06:00: A trays, v08 ore patches, Alt labels, carry auto-hide, state icons (uncommitted)
 - Models: gasket_model_ver 7; outline_model_ver pinned to 7 (v08/v09 are on disk and "0 = highest" would load v09 before the LD's clash check).
 - A trays (trays v04): trays.csv inL split -14 w4, inR split 11 w4. A split tray = inner half fuel (+-11..12), outer half ore (+-13..14) (`Layout.SplitFuel`); the old extra ring-tile ore mouth only for 2-wide trays. `Layout.ClaimTrays` (called in EngineCore.Make) puts the pit tiles (rows 0-1) in the grid as the engine: nothing can be built there, and `InputAt` takes an item when the belt / inserter on `from` points (its Front) into a tray tile of the right kind (`TrayTile`, `TrayFed`). Side feeds work from columns +-10 (fuel) / +-15 (ore), front feeds from row 2.
