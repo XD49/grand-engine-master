@@ -1,0 +1,170 @@
+<title>Engine Objectives</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#eceae6; --panel:#f8f7f4; --ink:#22242a; --muted:#5d6068; --line:#cfccc5;
+  --ember:#c2551c; --ember-soft:#f3dccd; --steel:#3c5468; --steel-soft:#d9e2ea; --ok:#2f6b3f; --ok-soft:#d7e8da;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17191d; --panel:#21242a; --ink:#e6e4df; --muted:#a3a6ad; --line:#363a42;
+  --ember:#ec8048; --ember-soft:#3e2619; --steel:#8fb0cb; --steel-soft:#22313d; --ok:#7cc28d; --ok-soft:#1e3324; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17191d; --panel:#21242a; --ink:#e6e4df; --muted:#a3a6ad; --line:#363a42;
+  --ember:#ec8048; --ember-soft:#3e2619; --steel:#8fb0cb; --steel-soft:#22313d; --ok:#7cc28d; --ok-soft:#1e3324; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px;display:flex;flex-direction:column;gap:32px}
+h1,h2,h3{font-family:var(--display);letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:2.4rem} h2{font-size:1.6rem;margin-bottom:8px} h3{font-size:1.2rem}
+p{margin:0}
+.eyebrow{font:500 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ember)}
+.lead{color:var(--muted);max-width:62ch;margin-top:8px}
+section{display:flex;flex-direction:column;gap:12px}
+.gate{display:flex;flex-wrap:wrap;gap:6px}
+.step{flex:1 1 150px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px}
+.step .n{font:500 .7rem var(--mono);color:var(--muted)}
+.step b{display:block;font-family:var(--display);font-size:1.1rem}
+.step p{font-size:.84rem;color:var(--muted)}
+.step.now{border-color:var(--ember);background:var(--ember-soft)}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.group header{display:flex;gap:10px;align-items:baseline}
+.group header .k{font:700 1.4rem var(--display);color:var(--ember)}
+.group .q{color:var(--muted);font-size:.88rem}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+li b{font-weight:600}
+.tag{font:500 .66rem var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:99px;background:var(--steel-soft);color:var(--steel);white-space:nowrap;margin-left:4px}
+.tag.l{background:var(--ok-soft);color:var(--ok)}
+.tag.you{background:var(--ember-soft);color:var(--ember)}
+.small{font-size:.86rem;color:var(--muted)}
+.asks{display:flex;flex-direction:column;gap:8px}
+.ask{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ember);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.ask .pick{font-size:.88rem}
+.ask .pick b{color:var(--ok)}
+.ask .opt{color:var(--muted);font-size:.86rem}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Grand Engine Master · Engine brief · step 1 of 3 · 1 Dec 2026</p>
+    <h1>What the engine must solve</h1>
+    <p class="lead">GM, Art, Systems, Coder and Sound each wrote what the engine has to do, before anyone draws it. I merged 56 lines into 7 groups. Your three notes from the card are inside, marked <span class="tag you">your note</span>. Already locked items are marked <span class="tag l">locked</span>.</p>
+  </header>
+
+  <section>
+    <div class="gate">
+      <div class="step now"><span class="n">Step 1 · now</span><b>Objectives</b><p>What it must solve. You OK this list.</p></div>
+      <div class="step"><span class="n">Step 2</span><b>Layout</b><p>All departments place every feature on one face of the pyramid, as grey boxes.</p></div>
+      <div class="step"><span class="n">Step 3</span><b>Art direction pass</b><p>A picture story, ruin to crown, so we all hold the same image.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The objectives</h2>
+
+    <article class="group">
+      <header><span class="k">1</span><h3>How it works: one path you can see</h3></header>
+      <p class="q">Your question: "How does the engine work?"</p>
+      <ul>
+        <li>The <b>whole working path shows on the model</b>: fuel and ore in → burn → crank and pistons → Casting Wheel → bars out. Each step is a part you can point at.<span class="tag">GM</span><span class="tag">Art</span></li>
+        <li>Every part has a <b>lore reason</b> (a temple of the four strokes), so nothing is just decoration.<span class="tag">GM</span></li>
+        <li><b>What you hear has a visible cause</b>: exhausts puff on each firing, the wheel spins at the pitch you hear.<span class="tag">Sound</span></li>
+      </ul>
+    </article>
+
+    <article class="group">
+      <header><span class="k">2</span><h3>What goes in</h3></header>
+      <p class="q">Your question: "How does it receive ore?"</p>
+      <ul>
+        <li><b>Clear, open mouths</b> with nothing in front of them: no walls, pipes or decoration.<span class="tag you">your note 1</span><span class="tag">all</span></li>
+        <li>The <b>same mouths</b> for hand, belt and inserter, so you learn one place by hand and a machine takes over later.<span class="tag">Systems</span><span class="tag">GM</span></li>
+        <li>Mouths sit <b>on whole tiles</b>, and the engine's edge sits on the last tile, so an inserter next to it always reaches (Playtest note 8).<span class="tag">Coder</span><span class="tag">Systems</span></li>
+        <li>Sorting is <b>by side and type only</b>: one fuel lane and one ore lane; wrong items stop the belt. No filter screens.<span class="tag">Systems</span></li>
+      </ul>
+    </article>
+
+    <article class="group">
+      <header><span class="k">3</span><h3>What comes back out</h3></header>
+      <p class="q">Your question: "How does it spit ore back?"</p>
+      <ul>
+        <li>Bars come out <b>on the same side they went in</b>, from that side's Casting Wheel.<span class="tag l">locked</span></li>
+        <li><b>One output point per side, near the middle</b>, on one tile a belt or an inserter can pick from.<span class="tag you">your note 2</span><span class="tag">GM</span><span class="tag">Systems</span></li>
+        <li><b>Nothing is deleted</b>: wrong items and spills come back out at the output. A mistake costs time, never stuff.<span class="tag">Systems</span></li>
+        <li>Bars travel <b>a path you can watch</b> to the tray (cap 40; a full tray pauses intake).<span class="tag">Coder</span><span class="tag">Systems</span></li>
+      </ul>
+    </article>
+
+    <article class="group">
+      <header><span class="k">4</span><h3>Your station and the skill</h3></header>
+      <ul>
+        <li>The <b>lever box faces the working parts</b>, so you crank and shift what you're watching, within F range on every side.<span class="tag l">locked: rev-and-shift, hand crank</span><span class="tag">GM</span><span class="tag">Coder</span></li>
+        <li><b>A safe first ignition</b>: a minimum load, and the first burn can't melt down (Playtest 1: 11 flameouts before the first ship).<span class="tag">Systems</span></li>
+        <li><b>Skill raises the rate but is never needed to survive</b>: a belt-fed burn with no shifting still smelts, slower.<span class="tag">Systems</span></li>
+        <li><b>Heat is a choice</b>: chain burns hot for a bonus; letting it go cold slows you down but breaks nothing.<span class="tag">Systems</span></li>
+      </ul>
+    </article>
+
+    <article class="group">
+      <header><span class="k">5</span><h3>Read it at a glance</h3></header>
+      <ul>
+        <li>The <b>silhouette is a stepped pyramid</b> with four corner towers and a lit tip, from the iso camera and from far away.<span class="tag l">locked: P1</span><span class="tag">Art</span></li>
+        <li><b>All four sides are the same</b>, the same way round. Learn one face and you know all four.<span class="tag">all</span></li>
+        <li>The <b>eye goes in order</b>: the lit tower (which sides are awake) → this side's flywheel (is it running?) → in and out.<span class="tag">Art</span></li>
+        <li><b>State from far off</b> (asleep, running, hot, stalling, cold) in colour, light and sound, not texture. Going cold is heard within 0.3 s.<span class="tag">Art</span><span class="tag">Sound</span><span class="tag">GM</span></li>
+        <li><b>Readable in all three cameras</b>: iso building, 3rd person in a raid, and the F x-ray, which never hides the lever or dial.<span class="tag l">locked: F x-ray</span><span class="tag">Art</span><span class="tag">Coder</span></li>
+      </ul>
+    </article>
+
+    <article class="group">
+      <header><span class="k">6</span><h3>Growth, the crown and the fight</h3></header>
+      <ul>
+        <li>It <b>starts as a ruin</b> and is rebuilt side by side. Each stage changes the <b>shape and the sound</b>, not just the surface.<span class="tag l">locked: ruin start</span><span class="tag">Art</span><span class="tag">Sound</span></li>
+        <li>It <b>ends with a crown worth finishing</b>: the most detailed part, with a lore job (the beam fires from it).<span class="tag you">your note 3</span><span class="tag">GM</span><span class="tag">Art</span></li>
+        <li>It <b>grows 1.5× → 2× by one number</b>, never moving your base. The human-sized parts (lever, mouths, tray, stairs) stay human-sized.<span class="tag l">locked: 1.5×</span><span class="tag">GM</span><span class="tag">Systems</span></li>
+        <li><b>Raids want it</b>: bites crack it, cracks lower its output, and mending costs the full price (your hardcore note).<span class="tag">Systems</span></li>
+        <li>It <b>helps in a fight only when you pay</b>: a revved shift fires a strike. It has no free turret.<span class="tag">Systems</span></li>
+      </ul>
+    </article>
+
+    <article class="group">
+      <header><span class="k">7</span><h3>Build rules (so code and art fit)</h3></header>
+      <ul>
+        <li><b>Settle the size before the art detail</b>: size touches the grid, ports, camera, reach, walls and the map.<span class="tag">Coder</span></li>
+        <li><b>Simple box colliders</b> separate from the look; moving parts and x-ray parts are their own closed pieces; sides that open are their own pieces.<span class="tag">Coder</span></li>
+        <li><b>Heat from one value</b> that every glow, sound and shake reads (#35).<span class="tag">Coder</span></li>
+        <li><b>Big surfaces get their detail from the texture</b>, not the mesh (the PS2 way), within fixed per-metre budgets with LODs, so raids stay smooth.<span class="tag">Art</span><span class="tag">Coder</span></li>
+      </ul>
+    </article>
+  </section>
+
+  <section>
+    <h2>Five choices that shape the layout</h2>
+    <p class="small">The team has a pick for each. You can answer "yes to all picks", or change any. The rest of the open questions (camera zoom, x-ray method, voices, budgets) the team settles in step 2.</p>
+    <div class="asks">
+      <div class="ask"><b>A. What owns the centre of each face?</b>
+        <p class="pick">Pick: <b>the output</b> (the Casting Wheel and its tray), as your note says. The input mouths sit on both sides of it, and the lever box stands just in front, facing the wheel.</p>
+        <p class="opt">Other options: the flywheel bay in the centre, or the lever box in the centre.</p></div>
+      <div class="ask"><b>B. How many mouths per side?</b>
+        <p class="pick">Pick: <b>a few fixed mouths</b> (about 3 in, 1 out). They're easier to read, and they turn feeding into a ratio puzzle.</p>
+        <p class="opt">Other option: every edge tile takes items, as today.</p></div>
+      <div class="ask"><b>C. Does the 2× size take tiles you built on?</b>
+        <p class="pick">Pick: <b>no</b>. The 2× space is reserved and clear from the start, so growth never breaks your base.</p>
+        <p class="opt">Other option: it grows over your buildings.</p></div>
+      <div class="ask"><b>D. When raiders crack a side to 0%?</b>
+        <p class="pick">Pick: <b>that side closes until you mend it</b> at full price. The other sides keep running.</p>
+        <p class="opt">Other option: the whole engine stops.</p></div>
+      <div class="ask"><b>E. Do you feed by hand at the same mouth the inserters use later?</b>
+        <p class="pick">Pick: <b>yes</b>, so you learn one place and the machine takes your job.</p>
+        <p class="opt">Other option: a separate hand hopper.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What happens after your OK</h2>
+    <ul>
+      <li><b>Step 2:</b> GM leads a layout pass with all departments. They place every feature on one face as grey boxes, with 2–3 options and pictures, and send you one card.</li>
+      <li><b>Step 3:</b> Art draws the art direction pass, a short picture story from ruin to crown, for your yes. Then the Coder builds the engine once.</li>
+      <li>Each department's full list is in <span style="font-family:var(--mono);font-size:.85em">reports/engine-brief/</span>.</li>
+    </ul>
+  </section>
+</div>
