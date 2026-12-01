@@ -1,4 +1,4 @@
-# Systems: the P2 bar shelf and the stairs moved in
+# Systems: the P2 bar shelf and the stairs moved in (LOCKED)
 
 Systems Designer, 2026-12-02. A follow-up to `sys-plates-out`, where the director picked **P2** (one 9×2 shelf, LOCKED).
 
@@ -23,8 +23,8 @@ Systems Designer, 2026-12-02. A follow-up to `sys-plates-out`, where the directo
 | Flights (1.2 m wide, 20 risers, unchanged) | o 0.45..1.65; foot ±8.5 → top ±3.75 | **o −1.55..−0.35, two rows in, in a slot in the face** (LD: one row in still overhangs row 0 by 0.65 m; the 0.35 m strip keeps the gutter clear); foot **±7.5** → top **±2.75** (shifted 1 m inward, so the foot has a ground landing inside the slot) |
 | Foot landing | on the ground in front of the face | **x ±7.5..8.5, o −1.55..0**, ground level inside the slot, entered from tile ±8, row 0 |
 | Landings | x ±3.75..2.0 | x ±2.75..2.0 (0.75 m) |
-| Pulpit deck (top 3.9) | x ±2, o −0.6..1.65 | **OPEN: D-in** x ±2, o −2.25..0 (nothing over the shelf), or **D-balcony** stays at o −0.6..1.65 (over the shelf's centre 4 m; the LD's pick) |
-| Lever (B7 ring 1.5 m) | (0, o 0.9) | D-in (0, o −0.75); D-balcony unchanged |
+| Pulpit deck (top 3.9) | x ±2, o −0.6..1.65 | **D-in (LOCKED, director 2026-12-02):** x ±2, o −2.25..0, top 3.9; nothing over the shelf. Its centre strip x ±1.2 is the GM's cast-bronze **Inspection Port** grate (see-through, solid collider) |
+| Lever (B7 ring 1.5 m) | (0, o 0.9) | **(0, o −0.75, 3.9)** |
 | Face slot (Art) | — | **x ±4.6..8.5, o −1.55..0, ground to 2.2 (step 0 top), open to the sky**. Above 2.2 (x < 4.6) the treads stand on step 0's roof. **COL_Engine (solid to 3.0) is cut** under the whole flight, the landing and the deck (x ±2..8.5, o −2.25..0, up to 3.0) (LD, outline v09) like the Casting Wheel slot, so there's 2.0 m head room over every tread |
 
 ## The checks the Lead asked for
@@ -84,4 +84,4 @@ Systems Designer, 2026-12-02. A follow-up to `sys-plates-out`, where the directo
     - "Offering Plates" is retired.
 
 **Picture:** `ArtSource/Board/Engine/stairs_in_deck.png` (D-balcony vs D-in, made by `make_stairs_in.py`).
-**Team pick: D-in with the bronze Inspection Port** (LD changed to it, GM ✓, Systems agrees). It's the only way nothing stands over the shelf, which is what the director asked for, and the grate gives the Master a look down at the Casting Wheel. D-balcony is the cheaper fallback.
+**LOCKED: D-in with the bronze Inspection Port** (director 2026-12-02). (LD changed to it, GM ✓, Systems agrees). It's the only way nothing stands over the shelf, which is what the director asked for, and the grate gives the Master a look down at the Casting Wheel. D-balcony is the cheaper fallback.

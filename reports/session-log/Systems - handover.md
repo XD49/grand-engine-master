@@ -127,3 +127,8 @@ Rules:
 - Director picked P2 (9×2 shelf, LOCKED) + 'move the stair in 1 block'. Draft: engine-brief/Systems - P2 shelf and the stair moved in.md (flights into a face slot at o −1.2..0, foot ±7.5, deck o −2.25..0 with a centre grate). LD + GM reads asked; then a short note to the Lead, and the P2 code notes for the Coder through the Lead.
 - GM ✓ stairs in the face (the Offering Table, 3 spouts). Deck D-balcony vs D-in sent to the Lead with stairs_in_deck.png (pick D-balcony). LD v06 on hold.
 - GM: D-in is fine too (bronze Inspection Port grate). Split: LD and Systems for the balcony, the GM fine with either. Lead told.
+- LD ✓ stairs in (slot x ±4.6..8.5 to 2.2; cut COL_Engine to 3.0 under the flight + deck; camera bias out; no-build tile ±8 rows 0–4); LD now leans D-in → team pick D-in. Lead told.
+- Stair move LOCKED (babd075); card sys-stairs-deck posted. Asked the Lead to flip its recommendation to D-in; LD camera bias fixed to o −1.55..+0.45; settled numbers sent to the LD for v06.
+- Lead: sys-stairs-deck recommends D-in, relabelled picture on board v91, committed. Waiting on the director's pick.
+- Art: the Lead's ring-1 ±45° clamp stands (my reward note withdrawn); sent the final slot numbers (x ±4.6..8.5 to 2.2; COL cut to 3.0; the deck part waits).
+- Art logged the v10 plan (bay fill, slot, COL cut, D-in extras); holding until LD v06 + deck pick per the Lead. No rush needed.
