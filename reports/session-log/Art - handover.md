@@ -184,6 +184,14 @@ Everything above "UPDATE" is history. Uncommitted at this point; the Lead commit
   - The Casting Wheel keeps its 7 m at 2x.
   - The fallen cap pieces don't show from the SE iso.
 
+**Round 7 (2026-12-01):**
+- art-ps2-try was answered "Revise", so I made a plan and 2 cards: reports/Art - PS2 materials plan.md, "Art - PS2 big-object texture test.png" and "Art - PS2 material set.png".
+- `tools/blender/make_ps2_bigtex.py` (v13) appends the engine v1 SE corner and bakes the dirt. It renders A (1 m tiles), then swaps the albedo image to 4 m sheets (painted in numpy by the `Sheet` class: raised, sunk, rivet, glyph) and renders B.
+- Gotcha: call `view_layer.update()` before reading matrix_world after changing the appended Temple empty.
+- eng-design-v1 was answered "Change some" (inserter openings blocked, return tray near the middle, the top needs detail). A joint brainstorm runs on it; step 1 is done: reports/engine-brief/Art - engine objectives.md. Wait for the Lead's merge.
+
+- **Glowplug v0 (GM hunter brief, reports/Mechanist - Hunter name v0.md):** grey box done. Script `tools/blender/make_glowplug.py` builds `glowplug(name, loc, yaw, pitch, pose, hot)` with poses stand, crouch, leap and stuck (+X is forward; pitch > 0 is nose down). Body is a lofted dart (`hull`), with swept fins, a hex+thread+tip plug head, coiled-piston legs and a cut-cable tail. Renders go to ArtSource/Creatures/Glowplug/renders/GP_*_v01.png and the blend to PH_Glowplug_s0_v01.blend. Sheet: `tools/comfy/make_glowplug_sheet.py` makes reports/board/img/Art - Glowplug v0.png. The GM builds the name card from it.
+
 **Open / next:**
 0. Coming: #36, a second raid enemy that hunts the player (Helldivers-style), next to the Siphon. Systems will ask for its stage-0 look. Engine work (#31) comes first.
 1. Wait for the GM/director on #31 (engine v1) and #32, the pyramid card and the 3 Playtest 1 cards.
