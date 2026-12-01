@@ -25,6 +25,7 @@ Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a d
 | 16 | Swap today's building primitives for the #14 grey boxes; consider a side-facing smelter glow window (`reports/Art - Building grey boxes s0.md`) | Coder | Art | waiting | #3 (after Build A) | Build B |
 | 17 | Stage-0 grey boxes: belt and inserter (same method as #12, #14) | Art | Coder (sizes) | **done** | | `ArtSource/Buildings/` |
 | 18 | `Rule:` how we make concept art (director: 3D mock-up renders aren't good enough for lore and art direction). 3–4 methods, the same test scene each way, with a recommendation | Art | GM (lore scene) | now | | A board card with samples |
+| 19 | `Rule:` style calibration: how real is our PS2? One subject at 3–4 realism levels, true low-res, sharp pixels, in-game view plus concept frame | Art | | now | | A board card |
 
 ## Foundation rules (can come to the board anytime)
 
