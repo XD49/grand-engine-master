@@ -42,3 +42,23 @@ Each `M_LB_*` material has its Base Color set to the sRGB hex: Body, BodyDark, P
 - Placement on the Pulpit waits for Systems' stairs check.
 - The UI Designer should check the part order and sizes against the layout. The dial is 0.66 m across, about the "world dial 0.6 m" in their note.
 - Later: digit and glyph textures, and the window shader (Coder/UI).
+
+## v02: glyph plates, drum digits, moving red zone (2026-12-02, the Lead's OK)
+Same box as v01: every node name and pivot is kept. v01 is kept as it was.
+- **Files** (nothing goes into Assets; the Coder places them):
+  - `ArtSource/Props/LeverBox/PH_LeverBox_s0_v02.fbx` + `.blend` (made by `tools/blender/make_leverbox_s0.py -- --ver v02`; 2228 verts, 3792 tris, 44 nodes).
+  - `tools/unity/LeverBox/T_LB_Glyphs_v02.png` (256 x 128 atlas, 4 x 2 cells of 64: fuel, ratio, bars, revs / lever, plus, blank, blank) and `T_LB_Digits_v02.png` (64 x 256, digit d at v = 0.75 + 0.1 d; Point filter). Both are made by `tools/comfy/make_leverbox_decals_v02.py`.
+  - `tools/unity/LeverBox/LB_DialBand.shader` (`GrandEngine/LB_DialBand`).
+- **Dial_Red** is now the full arc (UV u 0..1, the same as Dial_Ring). LB_DialBand draws only u in [_RedStart, _RedEnd] (alpha clip). The units are dial units. HudBurn draws the dial as Heat / e.RedEnd, so today `_RedStart = e.RedStart / e.RedEnd` and `_RedEnd = 1`. Optional: `_Pulse` 0..1 (for example e.Closeness while InRed) adds a throbbing glow.
+- **Plates** (one node, `Plates`, material `M_LB_Glyphs`, which takes T_LB_Glyphs_v02). They are 0.05 m square brass:
+  - fuel, above the glass;
+  - ratio and bars, under their drum windows;
+  - revs, under the dial (clear of the needle tail);
+  - a blank tag by the lamps.
+  The v01 boxes with reversed z are gone.
+- **New node:** `Lever_Plate` (the lever glyph, on the box front, right side, next to the throw; the quadrant post hid it).
+- **Drums:** `M_LB_DrumDigits` takes T_LB_Digits_v02; the UVs are unchanged. The renders show 9 / **0** / 1 reading up the window.
+- **Renders:** `ArtSource/Props/LeverBox/renders/LB_{face,player,scale,close,lever}_v02.png`. They are Workbench renders, so the red zone is cut at 0.78 to fake the shader.
+- **Sheet:** `reports/board/img/Art - Lever box v02 glyphs and red zone.png`, for the director's card.
+- **Not checked in Unity:** the shader compile and the FBX import are the Coder's check (the Art no-editor rule).
+- **First try:** a first v02 try, with the lever plate hidden behind the quadrant post, is kept in `ArtSource/Props/LeverBox/_superseded_tryouts/`. Don't use it.

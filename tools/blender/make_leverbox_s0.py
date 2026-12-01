@@ -9,6 +9,12 @@
 # face looks at where the F camera ends. Dial about 0.66 m across (the spec: "about 0.6 m, Art's call"). Same order as the UI picture.
 # Format = the Gasket's: 1 m, Y up, forward -Z / up Y, FBX_SCALE_ALL; pivot = floor centre of the box. Colours: sRGB hex in Base Color.
 # Run: blender -b --factory-startup --python tools/blender/make_leverbox_s0.py [-- --ver v01]
+# v02 (2026-12-02, the Lead's OK: "fits the locked v01 ... node names and pivots unchanged ... nothing goes into Assets"):
+#   - Dial_Red is the FULL arc (UV u 0..1, the same u as Dial_Ring); the LB_DialBand shader (tools/unity/LeverBox/) shows only
+#     u in [_RedStart, _RedEnd] (from e.RedStart / e.RedEnd), so the red zone moves with the engine, not with the mesh.
+#   - Plates: square 0.05 m brass glyph plates with front UVs into T_LB_Glyphs_v02 (material M_LB_Glyphs; 4 x 2 cells: fuel, ratio,
+#     bars, revs / lever, plus, blank, blank); the two v01 plate boxes with reversed z are gone. A lever plate sits on the quadrant post.
+#   - Drums keep their UVs; M_LB_DrumDigits takes T_LB_Digits_v02. Exports to ArtSource/Props/LeverBox/ (the Coder places it).
 import bpy, math, os, sys
 from mathutils import Vector, Matrix, Euler
 sys.path.insert(0, os.path.dirname(__file__))
@@ -17,18 +23,21 @@ R = P.R
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
 VER = arg("--ver", "v01")
+V2 = VER >= "v02"
 ROOT = R.ROOT
-OUTDIR = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Props"); os.makedirs(OUTDIR, exist_ok=True)
 SRC = os.path.join(ROOT, "ArtSource", "Props", "LeverBox"); RD = os.path.join(SRC, "renders"); os.makedirs(RD, exist_ok=True)
+OUTDIR = SRC if V2 else os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Props")     # v02+: never into Assets
+TEX = os.path.join(ROOT, "tools", "unity", "LeverBox")
 
 COL = dict(body="#5C6168", body_lo="#4A4F57", panel="#6B6E78", haze="#3A3F46", bezel="#2A2E34", ring="#555B64", red="#D04030",
            tick="#E6DDC8", brass="#C9973F", lamp_g="#6ACB5A", lamp_a="#F0A040", lamp_r="#D04030", lamp_off="#4C4F57",
-           glass="#9CC8F0", fuel="#F08A30", drum="#E6DDC8", plate="#8E9199", driver="#EDEDED", floor="#8E877D")
+           glass="#9CC8F0", fuel="#F08A30", drum="#E6DDC8", plate="#8E9199", driver="#EDEDED", floor="#8E877D", glyph="#C9973F")
 EMIT = {"lamp_g", "lamp_a", "lamp_r", "fuel"}
 NAMES = dict(body="M_LB_Body", body_lo="M_LB_BodyDark", panel="M_LB_Panel", haze="M_LB_DialFace", bezel="M_LB_Bezel", ring="M_LB_DialRing",
              red="M_LB_DialRed", tick="M_LB_Ticks", brass="M_LB_Brass", lamp_g="M_LB_LampGreen", lamp_a="M_LB_LampAmber", lamp_r="M_LB_LampRed",
              lamp_off="M_LB_LampOff", glass="M_LB_Glass", fuel="M_LB_FuelFill", drum="M_LB_DrumDigits", plate="M_LB_Plate",
-             driver="M_Driver", floor="M_Floor")
+             driver="M_Driver", floor="M_Floor", glyph="M_LB_Glyphs")
+TEXMAP = dict(glyph="T_LB_Glyphs_v02.png", drum="T_LB_Digits_v02.png")      # v02: image nodes (the FBX carries the names; renders use them)
 def srgb2lin(h):
     c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
@@ -43,6 +52,10 @@ def mat(k):
             if k in EMIT and "Emission Color" in b.inputs:
                 b.inputs["Emission Color"].default_value = [int(COL[k][i:i + 2], 16) / 255 for i in (1, 3, 5)] + [1]
                 b.inputs["Emission Strength"].default_value = 1.0
+        if V2 and k in TEXMAP and b:
+            im = bpy.data.images.load(os.path.join(TEX, TEXMAP[k])); im.colorspace_settings.name = "sRGB"
+            tn = m.node_tree.nodes.new("ShaderNodeTexImage"); tn.image = im; tn.interpolation = "Closest" if k == "drum" else "Linear"
+            m.node_tree.links.new(tn.outputs["Color"], b.inputs["Base Color"])
         MATS[k] = m
     return MATS[k]
 
@@ -90,6 +103,22 @@ def halfdisc(r, y0, y1, n=40, cx=0.0, cz=0.0):
     for i in range(n): f.append((i + 1, m + i + 1, m + i + 2, i + 2))
     f.append((0, m, m + 1, 1)); f.append((0, n + 1, m + n + 1, m))
     return v, f, None
+
+CELL_BLANK = (0.625, 0.25)                          # UV of the middle of a blank brass cell (sides and backs of the plates)
+def plate(cu, cw, col, row, hu=0.025, hw=0.025, y=0.0, t=0.004, inner=False):
+    """a square glyph plate in the face frame (x = u, z = w, front at -y): the front quad maps one 64 px atlas cell (4 x 2 cells,
+    row 0 on top of the image), the sides and back sit on blank brass; inner = only the middle of the cell (no rivets: the small lamp tag)"""
+    u0, u1 = col * 0.25, (col + 1) * 0.25; v1, v0 = 1 - row * 0.5, 1 - (row + 1) * 0.5
+    if inner: u0, u1, v0, v1 = u0 + 0.08, u1 - 0.08, v0 + 0.2, v1 - 0.2
+    a, b = (cu - hu, cw - hw), (cu + hu, cw + hw); yf, yb = y - t, y
+    v = [(a[0], yf, a[1]), (b[0], yf, a[1]), (b[0], yf, b[1]), (a[0], yf, b[1])]
+    uv = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+    f = [(0, 1, 2, 3)]                                                   # front faces -y
+    v += [(a[0], yf, a[1]), (b[0], yf, a[1]), (b[0], yf, b[1]), (a[0], yf, b[1]),
+          (a[0], yb, a[1]), (b[0], yb, a[1]), (b[0], yb, b[1]), (a[0], yb, b[1])]
+    uv += [CELL_BLANK] * 8
+    f += [(11, 10, 9, 8), (8, 9, 5, 4), (9, 10, 6, 5), (10, 11, 7, 6), (11, 8, 4, 7)]   # back +y, sides outward
+    return v, f, uv
 
 def obj(name, parts, key, parent=None, loc=(0, 0, 0), rot=None):
     """parts in the parent's frame; the object's origin goes to loc (its pivot), verts are stored relative to it"""
@@ -145,7 +174,8 @@ def build():
     obj("Dial_Bezel", [arc(RO, RB, 0, 1, -0.016, 0.0, cz=DC)], "bezel", face)
     obj("Dial_Ring", [arc(RI, RO, 0, 1, -0.010, 0.0, cz=DC)], "ring", face)
     obj("Dial_Face", [halfdisc(RF, -0.006, 0.0, cz=DC)], "haze", face)
-    obj("Dial_Red", [arc(RO + 0.004, RB - 0.004, 0.86, 1.0, -0.021, -0.015, n=8, cz=DC)], "red", face)
+    if V2: obj("Dial_Red", [arc(RO + 0.004, RB - 0.004, 0, 1, -0.021, -0.015, n=40, cz=DC)], "red", face)   # full arc; the shader cuts it
+    else: obj("Dial_Red", [arc(RO + 0.004, RB - 0.004, 0.86, 1.0, -0.021, -0.015, n=8, cz=DC)], "red", face)
     ticks = []
     for i in range(21):
         a = math.pi * (1 - i / 20); r0 = RF - (0.045 if i % 5 == 0 else 0.025)
@@ -185,8 +215,12 @@ def build():
     for i, u in enumerate((0.29, 0.35, 0.41)):
         obj("Drum_Bars_%d" % i, [cyl((u - 0.022, 0.012, wc), (u + 0.022, 0.012, wc), wr, 20)], "drum", face, (u, 0.012, wc))
     # glyph plates (stage 0: blank bolted steel; the glyph or HUD word goes on a decal later): fuel, ratio, bars, the lamps
-    obj("Plates", [box((-0.455, -0.004, -0.165), (-0.385, 0.0, -0.140)), box((-0.40, -0.004, -0.180), (-0.31, 0.0, -0.198)),
-                   box((0.30, -0.004, -0.180), (0.40, 0.0, -0.198)), box((-0.215, -0.004, 0.258), (-0.16, 0.0, 0.282))], "plate", face)
+    if V2:   # fuel above the glass, ratio + bars under their drum windows, revs under the dial (clear of the needle tail), the lamp tag blank
+        obj("Plates", [plate(-0.42, 0.25, 0, 0), plate(-0.355, -0.30, 1, 0), plate(0.35, -0.30, 2, 0), plate(0.0, -0.20, 3, 0),
+                       plate(-0.1875, 0.27, 2, 1, hu=0.0275, hw=0.012, inner=True)], "glyph", face)
+    else:
+        obj("Plates", [box((-0.455, -0.004, -0.165), (-0.385, 0.0, -0.140)), box((-0.40, -0.004, -0.180), (-0.31, 0.0, -0.198)),
+                       box((0.30, -0.004, -0.180), (0.40, 0.0, -0.198)), box((-0.215, -0.004, 0.258), (-0.16, 0.0, 0.282))], "plate", face)
     # the Throw: a tall floor lever beside the box (an engine-room / signal-box throw, NOT a short side arm), in a notched brass quadrant
     # (the tick-ring glyph). Pivot near the floor; at rest it leans 12 deg back (away from the player); the code turns it about its local X
     # toward the player (-y), about 50 deg, to pull it down and ship. Grip at about 1.25 m.
@@ -208,6 +242,8 @@ def build():
         qa.append(box((px - 0.065, yy - 0.012, zz - 0.012), (px - 0.045, yy + 0.012, zz + 0.012)))
     qa.append(box((px - 0.065, py - 0.02, 0.10), (px - 0.045, py + 0.02, pz + QR - 0.05)))   # quadrant post from the base
     obj("Lever_Quadrant", qa, "brass", root)
+    if V2:   # the lever glyph on the box front (-y), right side next to the throw, where the player sees it (the quadrant post hides it)
+        obj("Lever_Plate", [plate(BW - 0.09, 0.47, 0, 1, y=-BD)], "glyph", root)
     L = 1.10; ang = math.radians(12); tip = Vector((0, math.sin(ang) * L, math.cos(ang) * L))
     top = (px, py + tip.y, pz + tip.z)
     lev = obj("Lever", [cyl((px, py, pz), top, 0.022, 10), cyl((px - 0.035, py, pz), (px + 0.035, py, pz), 0.04, 12),
@@ -243,6 +279,13 @@ if __name__ == "__main__":
     shots = [("face", R.cam("C_face", tuple(c + nrm * 3), look=tuple(c), ortho=1.25), 1600, 1000),
              ("player", R.cam("C_pl", tuple(c + Vector((-0.5, -1.2, 0.9))), look=tuple(c), lens=35), 1600, 900),
              ("scale", R.cam("C_sc", (3.2, -4.0, 2.8), look=(0, 0, 0.8), lens=50), 1600, 900)]
+    if V2:   # renders only (after the export + blend save): show the textures, and cut Dial_Red to a sample band as the shader would
+        sc.display.shading.color_type = "TEXTURE"
+        red = bpy.data.objects["Dial_Red"]; rs = float(arg("--red", "0.78"))
+        vv, ff, uu = arc(RO + 0.004, RB - 0.004, rs, 1.0, -0.021, -0.015, n=10, cz=DC)
+        me = bpy.data.meshes.new("Dial_Red_render"); me.from_pydata(vv, [], ff); me.materials.append(mat("red")); red.data = me
+        shots += [("close", R.cam("C_cl", tuple(c + nrm * 0.95 + Vector((0, 0, 0.05))), look=tuple(c), lens=35), 1600, 1000),
+                  ("lever", R.cam("C_lp", (0.15, -1.6, 1.35), look=(BW, -0.1, 0.65), lens=35), 1200, 1000)]
     for nm, cam, w, h in shots:
         sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = w, h
         sc.render.filepath = os.path.join(RD, "LB_%s_%s.png" % (nm, VER)); bpy.ops.render.render(write_still=True); print("WROTE", sc.render.filepath)
