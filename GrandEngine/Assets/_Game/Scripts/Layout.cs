@@ -449,6 +449,12 @@ namespace GrandEngine
                 if (RefDist(foot) < Reserve || foot.xMin < -mh || foot.xMax > mh || foot.yMin < -mh || foot.yMax > mh) continue;
                 if (maxAbsX > 0f && (foot.xMin < -maxAbsX || foot.xMax > maxAbsX)) continue;
                 if (Gasket.TooClose(foot)) continue; // no patch (grown by patch_pad_m) within ore_gasket_clear_m of the Gasket
+                if (ring == 0 && Power.Shape == 2) // radial heat: all of ring 0 warm at stage 0 (farthest corner within heat_base_m - 1)
+                {
+                    float far = 0f, lim = Knobs.Get("heat_base_m", 50f) - 1f;
+                    foreach (var cx in new[] { foot.xMin - 0.5f, foot.xMax - 0.5f }) foreach (var cz in new[] { foot.yMin - 0.5f, foot.yMax - 0.5f }) far = Mathf.Max(far, new Vector2(cx, cz).magnitude);
+                    if (far > lim) continue;
+                }
                 float g = 999f; foreach (var o in Patches) g = Mathf.Min(g, Gap(foot, o));
                 if (g > best) { best = g; bestFoot = foot; bestAlong = alongX; }
                 if (g >= gap) break;

@@ -111,7 +111,7 @@ namespace GrandEngine
             var c = new int[Ore.All.Length]; foreach (var t in En.carry) c[(int)t]++;
             var sb = new StringBuilder(); for (int i = 0; i < c.Length; i++) if (c[i] > 0) sb.Append($"{(OreType)i}={c[i]} ");
             int chestN = 0; foreach (var ch in Chest.All) chestN += ch.items.Count;
-            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); engine lv {EngineTree.Level}; surges {Surges.SurgeHits}; resonance {(Surges.Resonant ? Surges.ResonanceMult.ToString("0.0") : "-")}; embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}");
+            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); engine lv {EngineTree.Level}; heat R {Power.HeatR:0} faces {Power.FaceR[0]:0}/{Power.FaceR[1]:0}/{Power.FaceR[2]:0}/{Power.FaceR[3]:0}; surges {Surges.SurgeHits}; resonance {(Surges.Resonant ? Surges.ResonanceMult.ToString("0.0") : "-")}; embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}");
         }
 
         void Finish()
@@ -176,6 +176,7 @@ namespace GrandEngine
             if (E.QueueFull || E.TrayFull) return false; // a full tray takes no ore: Burn() looped on it and the bars were never taken (R3 passes froze at 9-16 min)
             if (E.Count + En.CountOf(OreType.Coal) < needCoal) return false;
             int ore = E.ForgeIn + Surplus(OreType.Iron) + Surplus(OreType.Copper);
+            if (Power.Shape == 2 && !E.EverLit) ore = E.ForgeIn + En.CountOf(OreType.Iron) + En.CountOf(OreType.Copper); // radial heat: nothing builds before the first fire, so light it early with any ore
             return ore >= Mathf.Min(GameState.Hopper / 2, 12); // v7.4.1: never burn coal alone (it scores nothing)
         }
 
@@ -310,13 +311,18 @@ namespace GrandEngine
         }
 
         // R1c: a step that can never fit (no free vein, no room) is skipped, so it can't block the steps after it
+        // Radial heat: everything is frost until the first ignite and the front rolls out, so the bot makes its plan (which picks veins
+        // in the heat) and builds only once some open face's heat has reached R
+        static bool HeatReady { get { if (Power.Shape != 2) return true; var r = Power.FaceR; float R = Power.HeatR - 0.5f; foreach (var f in r) if (f >= R) return true; return false; } }
         void SkipDead()
         {
+            if (!HeatReady) return;
             var ps = Plans();
             while (planIdx < ps.Count && ps[planIdx].skip != null && ps[planIdx].skip()) { Note($"SKIPPED {ps[planIdx].name}: no room or no vein"); planIdx++; }
         }
         BKind? NeededKind()
         {
+            if (!HeatReady) return null;
             SkipDead();
             var ps = Plans();
             if (planIdx >= ps.Count) return null;
@@ -335,6 +341,7 @@ namespace GrandEngine
 
         IEnumerator NextBuild()
         {
+            if (!HeatReady) return null;
             SkipDead();
             var ps = Plans();
             if (planIdx >= ps.Count) return null;
@@ -638,7 +645,7 @@ namespace GrandEngine
                 var t = En.carry[j];
                 bool raw = t == OreType.Iron || t == OreType.Copper;
                 bool forced = feedFirst && raw && give > 0 && En.CountOf(t) > wantBuild[(int)t];
-                bool ok = t == OreType.Coal || ((raw || t == OreType.Aurite) && Surplus(t) > 0) || forced;
+                bool ok = t == OreType.Coal || ((raw || t == OreType.Aurite) && Surplus(t) > 0) || forced || (raw && Power.Shape == 2 && !E.EverLit); // radial heat: the first fire takes any ore (nothing builds before it)
                 if (ok && E.HandFeed(t)) { En.RemoveAt(j); put++; if (raw) give--; }
             }
             }

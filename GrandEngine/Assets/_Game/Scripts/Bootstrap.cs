@@ -52,6 +52,7 @@ namespace GrandEngine
                 ground.GetComponent<MeshCollider>().sharedMesh = cut;
                 gm.SetTextureScale("_BaseMap", Vector2.one);
             }
+            Power.UseFrostGround(ground.GetComponent<Renderer>()); // radial heat: Art's frost ground (world-space, so the hole cut and scale don't matter)
 
             // Sun
             var sun = new GameObject("Sun").AddComponent<Light>();

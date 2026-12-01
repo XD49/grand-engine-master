@@ -126,6 +126,15 @@ namespace GrandEngine
             else { last = null; lastBelt = null; }
         }
 
+        // Radial heat (Locked: the build area is the heat area): every building needs heat to be placed, except a wall on the Gasket
+        // footing or port sill (so sealing is never gated). A drill is judged at its vein's centre, the rest at the origin tile.
+        public const string ColdSays = "Too cold to build here";
+        public static bool TooCold(BKind k, Vector2Int origin, Deposit dep)
+        {
+            if (Power.Shape != 2) return false;
+            if (k == BKind.Wall && Gasket.KindAt(origin) != 0) return false;
+            return !Power.Covers(dep != null ? dep.Centre : Grid.ToWorld(origin));
+        }
         string Check(BKind k, Vector2Int origin, Deposit dep, Vector3 from)
         {
             if (GameState.Stock[(int)k] <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x10", "")} left: craft more (TAB)" : $"Locked: research \"{Tech.UnlockedBy(k)}\" (T)";
@@ -136,11 +145,13 @@ namespace GrandEngine
                 if (dep == null) return "Drills go on an ore vein";
                 if (dep.drill != null) return "This vein already has a drill";
                 if (dep.Frozen) return "Frozen: this face is still sealed";
+                if (TooCold(k, origin, dep)) return ColdSays;
                 if (k == BKind.Drill && dep.Big) return $"Big vein: needs the big drill ({Quick.KeyFor(BKind.BigDrill)})";
                 if (k == BKind.BigDrill && !dep.Big) return $"Small vein: use the drill ({Quick.KeyFor(BKind.Drill)})";
                 return null;
             }
             var zone = Layout.ZoneSays(k, origin) ?? Gasket.BuildSays(k, origin); if (zone != null) return zone; // Z2 aprons + low bay; the Gasket footing / sill
+            if (TooCold(k, origin, null)) return ColdSays;
             if (k == BKind.Belt && CanCross(origin)) return null;
             if (!Grid.Free(origin)) return "Tile is taken";
             if (k == BKind.Rack && !Zone.NearEngine(origin)) return "Racks go next to the engine (within 2 tiles)";

@@ -29,7 +29,44 @@ namespace GrandEngine
         }
         // how far out from the engine wall the field reaches (shown as "field N m")
         public static float BaseReach => Layout.FieldBase; // layout test bed: field_base_m (24 on today's map)
-        public static float Radius => (BaseReach + ReachPerStage * Stage) * (1f + BurnReach * Mathf.Max(0, Level - 1f));
+        public static float Radius => Shape == 2 ? HeatR - EngineCore.Half : (BaseReach + ReachPerStage * Stage) * (1f + BurnReach * Mathf.Max(0, Level - 1f));
+        // Radial heat (Locked 2026-12-02, Systems' radial heat mechanic): R from the engine centre = heat_base_m + heat_per_stage_m x stage
+        // (+ heat_face_bonus_m per extra open face), x the burn swell. Each open face's own front rolls out from the face at heat_warm_mps
+        // from when it opened (the south face: from the first ignite) until it reaches R. A sealed face is 0 (frozen).
+        public static float HeatR => (Knobs.Get("heat_base_m", 50f) + Knobs.Get("heat_per_stage_m", 15f) * Stage + Knobs.Get("heat_face_bonus_m", 0f) * Mathf.Max(0, EngineCore.SidesOpen - 1)) * (1f + BurnReach * Mathf.Max(0, Level - 1f));
+        static readonly float[] openAt = { -1f, -1f, -1f, -1f }, rf = new float[4];
+        static int rfFrame = -1;
+        static void TrackOpen()
+        {
+            var e = EngineCore.I; bool lit = e && e.EverLit;
+            for (int s = 0; s < 4; s++)
+                if (!EngineCore.SideOpen(s)) openAt[s] = -1f;
+                else if (openAt[s] < 0f && lit) openAt[s] = Time.time;
+        }
+        // each face's heat radius (m from the centre; 0 = sealed or not lit yet), N E S W in FaceOf order, the same as Art's _HeatR
+        public static float[] FaceR
+        {
+            get
+            {
+                if (rfFrame == Time.frameCount) return rf;
+                rfFrame = Time.frameCount; TrackOpen();
+                float R = HeatR, warm = Knobs.Get("heat_warm_mps", 2f);
+                for (int s = 0; s < 4; s++) rf[s] = openAt[s] < 0f ? 0f : Mathf.Min(R, EngineCore.Half + (Time.time - openAt[s]) * warm);
+                return rf;
+            }
+        }
+        // signed metres inside the heat edge (> 0 warm). Mirrors Art's HeatS (Heat.hlsl) exactly; the engine centre is the origin.
+        public static float HeatS(float x, float z)
+        {
+            var r = FaceR; int q = FaceOf(x, z); float R = r[q];
+            if (R <= 0f) return -1000f;
+            float s = R - Mathf.Sqrt(x * x + z * z);
+            var d = Grid.Dirs[q]; var n = Grid.Dirs[(q + 1) & 3];
+            float u = x * d.x + z * d.y, w = x * n.x + z * n.y;
+            if (r[(q + 1) & 3] <= 0f) s = Mathf.Min(s, (u - w) * 0.70710678f);
+            if (r[(q + 3) & 3] <= 0f) s = Mathf.Min(s, (u + w) * 0.70710678f);
+            return s;
+        }
         public static float HalfWidth => EngineCore.Half + Overhang;
 
         public static bool Needs(Building b) => !(b is BeltTile || b is Splitter || b is Crossing || b is Rack || b is Chest || b is EngineCore || b is Wall);
@@ -38,6 +75,7 @@ namespace GrandEngine
         static int FaceOf(float x, float z) => Mathf.Abs(z) >= Mathf.Abs(x) ? (z >= 0 ? 0 : 2) : (x >= 0 ? 1 : 3);
         public static bool Covers(Vector3 p)
         {
+            if (Shape == 2) return Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) >= EngineCore.Half - 0.5f && HeatS(p.x, p.z) >= 0f; // outside the engine, inside the heat
             if (Shape == 1)
             {
                 float m = Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z));
@@ -61,7 +99,53 @@ namespace GrandEngine
 
         public static void OnShip(float mult) { SurgeMult = Mathf.Max(1f, mult); Surge = SurgeTime; }
         public static void OnMeltdown() { Blackout = BlackoutTime; Surge = 0; }
-        public static void Reset() { Surge = 0; SurgeMult = 1f; Blackout = 0; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; }
+        public static void Reset() { Surge = 0; SurgeMult = 1f; Blackout = 0; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; for (int s = 0; s < 4; s++) { openAt[s] = -1f; shownRf[s] = -1f; } rfFrame = -1; loggedStage = -1; }
+        static readonly float[] shownRf = { -1f, -1f, -1f, -1f };
+        static int loggedStage = -1;
+        // field_shape 2: one quarter's outline = an arc at radius R (+-45 deg, or where the circle leaves the engine face when R < Half x 1.41)
+        // with the diagonal from the engine corner where the neighbour is sealed (or colder: a front still rolling out); fill = the whole quarter
+        static Vector3[] Arc(int s, float h, float R, float Rprev, float Rnext, bool merge, bool fill)
+        {
+            var d = Grid.Dirs[s]; var o = new Vector3(d.x, 0, d.y); var a = new Vector3(-d.y, 0, d.x); var up = Vector3.up * (fill ? 0.04f : 0.12f);
+            var pts = new System.Collections.Generic.List<Vector3>();
+            if (R <= h + 0.01f) return pts.ToArray();
+            float diag = h * 1.41421356f, tmax = R >= diag ? 45f : Mathf.Acos(h / R) * Mathf.Rad2Deg;
+            System.Func<float, float, Vector3?> end = (Rn, sgn) => // the diagonal's inner end on the +a (sgn 1) or -a (sgn -1) side
+            {
+                if (R < diag) return null;
+                if (fill || !merge || Rn <= 0f) return o * h + a * (h * sgn) + up;
+                if (Rn < R - 0.05f) return (o + a * sgn).normalized * Mathf.Max(Rn, diag) + up;
+                return null;
+            };
+            var e0 = end(Rprev, 1f); if (e0.HasValue) pts.Add(e0.Value);
+            int n = Mathf.Max(8, Mathf.CeilToInt(tmax * 2f / 3f));
+            for (int i = 0; i <= n; i++) { float t = (tmax - 2f * tmax * i / n) * Mathf.Deg2Rad; pts.Add((o * Mathf.Cos(t) + a * Mathf.Sin(t)) * R + up); }
+            var e1 = end(Rnext, -1f); if (e1.HasValue) pts.Add(e1.Value);
+            return pts.ToArray();
+        }
+        static void FillPoly(Mesh mesh, Vector3[] v)
+        {
+            mesh.Clear(); if (v.Length < 3) return;
+            var t = new System.Collections.Generic.List<int>();
+            for (int i = 1; i < v.Length - 1; i++) { t.Add(0); t.Add(i); t.Add(i + 1); t.Add(0); t.Add(i + 1); t.Add(i); } // both sides
+            mesh.vertices = v; mesh.triangles = t.ToArray(); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+        }
+        static Material frostMat;
+        // Art's frost ground (Resources/Frost/M_FrostGround, shader GrandEngine/FrostGround) on the Ground when the heat is radial
+        public static void UseFrostGround(Renderer ground)
+        {
+            if (Shape != 2 || !ground) return;
+            if (!frostMat) frostMat = Resources.Load<Material>("Frost/M_FrostGround");
+            if (frostMat) ground.sharedMaterial = frostMat;
+        }
+        static void SetHeatGlobals()
+        {
+            var r = FaceR; var e = EngineCore.I;
+            Shader.SetGlobalVector("_HeatR", new Vector4(r[0], r[1], r[2], r[3]));
+            Shader.SetGlobalVector("_HeatCentre", Vector4.zero);
+            Shader.SetGlobalFloat("_HeatWarmth", e && e.Running ? Mathf.Clamp01(Level - 1f) : 0f);
+            Shader.SetGlobalFloat("_HeatBuild", Builder.I && Builder.I.on ? 1f : 0f);
+        }
 
         public static void Make()
         {
@@ -141,7 +225,34 @@ namespace GrandEngine
             float r = Radius;
             int mode = Blackout > 0 ? 2 : Level > 1.01f ? 1 : 0;
             int sides = EngineCore.SidesOpen;
-            if (Shape == 1)
+            if (Shape == 2)
+            {
+                SetHeatGlobals();
+                if (Stage != loggedStage) { loggedStage = Stage; Telemetry.Log("heat_r", "stage", Stage, "r", Mathf.Round(HeatR)); }
+                var fr = FaceR; float h = EngineCore.Half; bool moved = sides != shownSides;
+                for (int s = 0; s < 4; s++) moved |= Mathf.Abs(fr[s] - shownRf[s]) > 0.05f;
+                if (moved)
+                {
+                    bool sidesChanged = sides != shownSides; shownSides = sides; shownR = r;
+                    for (int s = 0; s < 4; s++)
+                    {
+                        shownRf[s] = fr[s];
+                        bool lit = fr[s] > h + 0.01f, open = EngineCore.SideOpen(s);
+                        rings[s].enabled = lit; fills[s].gameObject.SetActive(lit); dashes[s].enabled = !open;
+                        if (lit)
+                        {
+                            var p = Arc(s, h, fr[s], fr[(s + 3) & 3], fr[(s + 1) & 3], true, false); rings[s].positionCount = p.Length; rings[s].SetPositions(p);
+                            FillPoly(fills[s].sharedMesh, Arc(s, h, fr[s], 0f, 0f, false, true));
+                        }
+                    }
+                    if (sidesChanged || Mathf.Abs(HeatR - dashR) > 1f) // a sealed quarter: the dim dashed arc where its heat would reach
+                    {
+                        dashR = HeatR;
+                        for (int s = 0; s < 4; s++) { var p = Arc(s, h, dashR, 0f, 0f, false, false); dashes[s].positionCount = p.Length; dashes[s].SetPositions(p); }
+                    }
+                }
+            }
+            else if (Shape == 1)
             {
                 if (Mathf.Abs(r - shownR) > 0.05f || sides != shownSides)
                 {

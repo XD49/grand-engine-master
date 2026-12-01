@@ -1,8 +1,19 @@
-# Coder handover (updated 2026-12-02 ~09:00)
+# Coder handover (updated 2026-12-02 ~10:30)
 
 Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push or switch branches; the Lead commits.
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
+
+## DONE 2026-12-02 ~10:30: radial heat + frost ground (uncommitted)
+- knobs: field_shape 2, heat_base_m 50, heat_per_stage_m 15, heat_warm_mps 2, heat_face_bonus_m 0.
+- Power.cs: HeatR (base + per stage x stage + face bonus, x burn swell); FaceR[4] per face (0 = sealed / not lit; the front rolls out from Half at heat_warm_mps from the face's open time, south = first ignite via EngineCore.EverLit); HeatS mirrors Art's Heat.hlsl; Covers (shape 2) = outside the engine && HeatS >= 0. Radius = HeatR - Half for the old callers (Fight, Nest, HUD).
+- Field line: arcs per lit quarter (diagonal where the neighbour is sealed or colder), fill per quarter, sealed quarters a dashed arc at R. Telemetry heat_r on each stage change.
+- Frost: Power sets _HeatR / _HeatCentre (0) / _HeatWarmth (saturate(Level-1) while burning) / _HeatBuild (Builder on) each tick; Bootstrap puts Resources/Frost/M_FrostGround on Ground. Art's FrostPreview.cs (+ meta) removed.
+- Builder.TooCold: "Too cold to build here" for every kind, except a wall on a Gasket footing or sill tile; drills judged at the vein centre.
+- Layout.PlaceOne ring 0: farthest footprint corner <= heat_base_m - 1.
+- Bot: HeatReady gates the plan list (built once, so it must wait for the heat) and builds; before the first fire it burns and hand-loads any ore. Snapshot shows heat R + faces.
+- Checks: 28 tests; play: R 50/65/80/95, ring 0 8/8 warm at stage 0, ring 1 6/18 at stage 1 (the other 12 lie in the sealed E/W quarters on seed 2), ring 2 4/32 at stage 3; frost edge and arc line match in a screenshot. Bot 20 (seed 2): 0 too-cold fails, 0 place fails, first burn 0.8 min, 15 burns, raid held. The bot never reached ring 1: its plan stalls at "two labs" (research 1/26), a bot plan-order issue.
+- Not done: the blackout frost creep (look only), a ring-1 bot check.
 
 ## DONE 2026-12-02 ~09:00: bot freeze fix + outline v12 (uncommitted)
 - BotPlayer.ReadyToBurn: false while E.QueueFull || E.TrayFull (the 9-16 min freeze: tray 40 -> Burn -> LoadEngine loop, all 6 R3 passes + PC1).
