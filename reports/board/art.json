@@ -404,10 +404,12 @@
     },
     {
       "id": "art-palette",
-      "title": "Rule: palette v2, the sky through the day",
-      "question": "Use these four sky states (dawn, day, dusk, night) for the game?",
-      "summary": "You asked for a day and night cycle. The sky, sun, fog and ground light move through four states, and the game blends between them. Engine fire, the smoke band, enemy hide and lanterns stay the same all day, so they always read.",
+      "title": "Rule: palette v2, the sky through the day (+ deep night)",
+      "question": "Use the four sky states, plus a darker deep night lit by the flashlight and enemy lanterns?",
+      "summary": "You liked the four states and asked for a darker night with a flashlight. The deep night mockup is our own grey box with real lights: the player's flashlight cone and a lantern on each Siphon. The dead towers stay dark.",
       "details": [
+        "Deep night (5th state): sky top #1C2130, horizon #3A4050, a faint moon. On purpose it goes under the 0.25 floor, but only for the sky and unlit ground. Lit things stay readable.",
+        "The mockup is lighting in Blender, not AI, so it shows what the engine would do. The Coder tests whether Unity can run a lit swarm (#28).",
         "Still kept: nothing darker than 0.25 value, even at night. The night sky is slate blue (0.32), not black.",
         "Night: rust-red enemies are low contrast on the night ground, so their lanterns carry them. That is the Siphon lantern's job.",
         "Day is the brightest and calmest, dusk is the most dramatic, and the engine fire is the warmest light in every state.",
@@ -419,7 +421,8 @@
           "Dawn",
           "Day",
           "Dusk",
-          "Night"
+          "Night",
+          "Deep night"
         ],
         "rows": [
           [
@@ -427,28 +430,32 @@
             "#5F6F8A",
             "#8AA2BE",
             "#48556E",
-            "#343C52"
+            "#343C52",
+            "#1C2130"
           ],
           [
             "Horizon",
             "#D9A985",
             "#D2D3D0",
             "#A97B63",
-            "#474A5C"
+            "#474A5C",
+            "#3A4050"
           ],
           [
             "Sun / moon",
             "#F0C49A",
             "#F5EFE3",
             "#E08A5A",
-            "#BFC9DA"
+            "#BFC9DA",
+            "#9EB2E6 (faint)"
           ],
           [
             "Fog",
             "#9C948F",
             "#B3B2AC",
             "#6A6670",
-            "#40465A"
+            "#40465A",
+            "#1E2230"
           ]
         ]
       },
@@ -456,7 +463,7 @@
       "options": [
         {
           "id": "yes",
-          "label": "Yes, use the four states",
+          "label": "Yes, 4 states + deep night",
           "detail": "Systems sets the day length; the Coder blends the states.",
           "examples": [],
           "images": [
@@ -481,6 +488,10 @@
       ],
       "report": "reports/Art - First look v02 and palette v2.md",
       "images": [
+        {
+          "file": "reports/board/img/Art - palette v2 deep night mockup.png",
+          "caption": "Deep night: the flashlight cone and Siphon lanterns are the only light"
+        },
         {
           "file": "reports/board/img/Art - palette v2 day and night sky.png",
           "caption": "Dawn, day, dusk, night: same view, swatches beside"
@@ -823,68 +834,53 @@
     },
     {
       "id": "art-ps2-calib",
-      "title": "Rule: how real is our PS2? (round 2: textures from real photos)",
-      "question": "Are game textures made this way (real photo, then painted, baked and reduced) the right PS2 look?",
-      "summary": "Round 1 picked level B, but its in-game textures read as noise on a base colour. Round 2 makes every game texture the way PS2-era studios did: start from a real photo, grade it to our palette, bake light and shadow in, paint in the detail the model can't show (stone courses, steel seams and rivets, hide plates), then shrink it to 128 px with only 16 colours. Same scene, light and camera as round 1.",
+      "title": "Rule: how real is our PS2? (round 3: wear and grime)",
+      "question": "Is the photo method with wear, grime and decals the right PS2 look for game textures?",
+      "summary": "You said round 2 was almost there but too clean. Round 3 keeps the same photo method and adds three PS2-era layers: wear in the texture, grime on the model, and a few soot decals. Same scene, light and camera.",
       "details": [
-        "Research (Polycount threads by developers from that era, and a breakdown of Shadow of the Colossus):",
-        "  - PS2 textures were mostly 128 x 128 with 16 colours (4-bit), so they fit the 8 KB texture cache;",
-        "  - artists started from photos, then cut them up and painted over them (one guess: 75% painted, 25% photo);",
-        "  - light and shadow were painted in or baked to vertex colours, with no normal maps;",
-        "  - textures tiled widely.",
-        "Our steps per material: real photo (CC0 scan from ambientCG) -> graded to our palette (rust and hue removed) -> the scan's AO and light from above baked in -> painted detail -> 128 px, sharpened, 16 colours.",
-        "Rules kept: 128 px/m on the tower and creatures, 64 px/m on the ground, sharp pixels, no normal map.",
-        "Result: the noise is gone. Each surface carries the photo's real character, plus big painted details that read at PS2 size.",
-        "Limit: the test uses box projection, so seams fall where the world grid puts them. Real assets get UVs, so courses, seams and rivets sit where we choose.",
-        "The light is still the old dark dusk, the same for every version. The day and night sky is next (#23).",
-        "Also done (#21): the still-image model (SDXL) and ControlNet are installed and work, at about 20 s a picture. The first test holds the layout well; small creatures still drift. Concept v02 will use depth renders from Blender to fix that."
+        "Wear (in the 128 px texture): chipped block corners, rain streaks under joints and rivets, scratches on steel, scars on hide, and slow dirt blotches. Kept small and scattered, because tiles repeat.",
+        "Grime (on the model, like PS2 vertex colours): darker at the ground and in slow patches, so one tile looks different up and down the tower. No extra texture memory.",
+        "Decals (alpha quads, as PS2 games used): soot drips under the lit dot row and down the door frame. 64 px, 16 colours.",
+        "The creatures get no grime, so the rust-red hide stays readable.",
+        "Limit: decals on the ground lie edge-on from this low camera. They belong to the higher game camera and get tested there.",
+        "Script: tools/blender/make_ps2_tex_wear.py (round 3, v10)."
       ],
-      "recommended": "photo",
+      "recommended": "yes",
       "options": [
         {
-          "id": "photo",
-          "label": "Yes: this is the texture method",
-          "detail": "All game textures follow these 5 steps. Art writes it into the Style Guide and re-does the relic steel the same way.",
-          "examples": [
-            "Next: tower and Siphon tiles made with proper UVs, then the factory buildings"
-          ],
+          "id": "yes",
+          "label": "Yes, this is the PS2 look",
+          "detail": "Every game texture is made this way.",
+          "examples": [],
           "images": [
             {
-              "file": "reports/board/img/Art - PS2 calib v2 photo method in-game.png",
-              "caption": "Round 2 in-game at PS2 size (x2): photo-sourced, painted, 16 colours"
-            },
-            {
-              "file": "reports/board/img/Art - PS2 calib v2 how a texture is made.png",
-              "caption": "Steps for stone, steel and hide: photo, graded, baked light and AO, painted detail, then the final 128 px tile with 16 colours at x2"
+              "file": "reports/board/img/Art - PS2 calib v3 worn in-game.png",
+              "caption": "Round 3 in-game frame, PS2 pixels x2"
             }
           ]
         },
         {
-          "id": "more_photo",
-          "label": "Keep more of the photo",
-          "detail": "Less grading and painting, so more of the real surface shows (closer to A, without the grit).",
+          "id": "more",
+          "label": "More wear and grime",
+          "detail": "Push the dirt and wear further.",
           "examples": []
         },
         {
-          "id": "more_paint",
-          "label": "More painted",
-          "detail": "Stronger painted light and bigger shapes, less photo.",
+          "id": "less",
+          "label": "Less: closer to round 2",
+          "detail": "Keep only the grime on the model.",
           "examples": []
         }
       ],
       "report": "reports/Art - PS2 style calibration v0.md",
       "images": [
         {
-          "file": "reports/board/img/Art - PS2 calib v2 compare.png",
-          "caption": "Top left: round 1 B (noise). Top right: round 2 photo method (orange frame). Bottom left: B concept frame (the target). Bottom right: round 2 close-up at x2"
+          "file": "reports/board/img/Art - PS2 calib v3 clean vs worn.png",
+          "caption": "Top: round 2 clean | round 3 worn. Bottom: the same zoomed, door and Siphons"
         },
         {
-          "file": "reports/board/img/Art - PS2 calib v2 how a texture is made.png",
-          "caption": "How a texture is made, 5 steps per material"
-        },
-        {
-          "file": "reports/board/img/Art - PS2 calib v2 photo method in-game.png",
-          "caption": "Round 2 in-game, full frame"
+          "file": "reports/board/img/Art - PS2 calib v3 worn in-game.png",
+          "caption": "Round 3 in-game frame"
         }
       ]
     }

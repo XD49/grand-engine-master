@@ -1,0 +1,16 @@
+{
+ "model": "sd_xl_base_1.0 + xinsir_union_sdxl_promax",
+ "image": "FL_wilds_deepnight_depth_v01.png",
+ "cn": "depth",
+ "strength": 0.7,
+ "end": 0.65,
+ "init": true,
+ "init_image": "FL_wilds_deepnight_grey_v01.png",
+ "denoise": 0.75,
+ "seed": 1,
+ "steps": 30,
+ "cfg": 7.0,
+ "prompt": "Muted matte painting, 2004 PS2 game concept art, simple low poly shapes, weathered real materials. Deep night, very dark slate-blue sky, no moon. A ring of dead pale grey stone towers with dark steel caps, unlit, cold, barely visible. A white flashlight beam cuts a bright cone across the frozen dusty ground toward three small rust-red four-legged creatures, each carrying one small glowing orange lantern that lights the ground around it. Darkness everywhere else.",
+ "negative": "skulls, gothic, candles, latin text, letters, words, watermark, logo, chrome, hot rod, sci-fi panels, neon, high poly, smooth subdivision surfaces, photoreal 4k, glossy modern render, anime, black metal, rust, blurry, motion blur, people crowd, toy, plastic, cartoon, miniature, clay, 3d render, saturated, paper texture, parchment, glowing towers, orange towers, lit windows, daylight, moon, horses, dogs",
+ "seconds": 16.0
+}

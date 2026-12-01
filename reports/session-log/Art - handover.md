@@ -1,4 +1,4 @@
-# Art - handover (2026-12-01)
+# Art - handover (2026-12-01, updated late on the same day)
 
 The Art Director chat is near its context limit. This is everything a fresh Art chat needs.
 
@@ -88,3 +88,33 @@ Notes:
 3. The region strip: needs a grey box per region from `reports/Mechanist - World environment v0.md` at one camera height.
 4. Send the file names to the GM (card gm-environment) and the Lead (card art-first-look v02).
 5. Then #23.
+
+
+---
+## UPDATE (latest; read this first)
+Everything above "UPDATE" is history. Uncommitted at this point; the Lead commits.
+
+**Done this session:**
+- **First look v02/v03 (#21, #22):** colours fixed (muted "matte painting" prompts, `--neg-add`, init from the grey render). Painted Wilds A/B/C, Home dusk and stalled, and a 5-region strip, then the GM's lore notes in v03.
+  - Scripts: `tools/blender/make_regionstrip.py`, `make_firstlook_v03.py`.
+  - Picks are in `reports/Art - First look v02 and palette v2.md`, sections 2 and 4.
+  - Board sheets: `tools/comfy/make_board_sheets_v02.py`.
+  - Director: **A (cold desert) is the pick.** The GM leads on points of interest; Art paints them when the GM has a list.
+- **#23 palette v2:** four sky states with hex values. The director liked them and asked for a 5th, darker night with a flashlight.
+  - Done as a Blender lighting mockup: `tools/blender/make_night_mockup.py`, giving `FL_wilds_deepnight_*_v01`. It has a player flashlight spot and a lantern point light on each Siphon, and the towers are never lit.
+  - The SDXL paint-over of it lost the beam, so it isn't used.
+  - The Coder tests lit swarms (#28); don't test that yourself.
+- **#19 round 3:** wear, grime and decals, via `tools/blender/make_ps2_tex_wear.py` (current is v10).
+  - Wear in the texture; grime on the model like vertex colours (not on Hide); soot-drip decals aimed by screen pixel and ray cast.
+  - Gotchas: blended alpha doesn't show inside the haze volume, so use the dithered default; ground decals lie edge-on from the calib camera.
+- Cards updated: art-first-look (v03), art-palette (+ deep night), art-ps2-calib (round 3).
+
+**Open / next:**
+1. Wait for the director on art-ps2-calib r3 and art-palette deep night.
+2. **#26 (GM leads):** the engine is option 2, the **Flywheel Throne**. Art helps with grey-box options for the empty area around the 4 towers once the GM asks.
+3. **#27 (after the GM's environment v2):** art direction for the land's change, before (cold, dead) and after (lush trees, water, an engine-driven utopia).
+4. Paint the points of interest when the GM sends a list.
+5. Small: the Wilds bore towers must never glow. The v02/v03 Wilds grey box still has `lit=(i == 2)` and `big_dots`; reuse the night-mockup monkeypatch, which turns both off.
+6. Hand paint-over later: green ice tint, lake steam, a sharp frost ring edge.
+
+**ComfyUI:** start it headless with the desktop app's arguments; the `--front-end-root` and `--database-url` arguments are needed (exact command in this chat's history; also in AppData/Roaming/ComfyUI/logs, swap port 8000 for 8188 and add `--disable-auto-launch`). Stop it after use.
