@@ -28,6 +28,8 @@ Every sound or music file that is not made by us goes here **before** it is used
 | bonus-3 | `.../Sfx/bonus-3.wav` | perfect shift ("Powerful Reward") | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | 2026-11-30 | none known | none | UNKNOWN |
 | fail | `.../Sfx/fail.wav` | missed shift ("Confirmation Fail") | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | 2026-11-30 | none known | none | UNKNOWN |
 
+Director, 2026-12-01: all sounds now in the project are stock effects; the licence file is on the director's laptop. Log it here when it arrives (source, licence text, proof), then change the 7 rows to OK or REMOVE.
+
 The 7 rows above were added to the game before this log existed. Their origin must be found (ask the director where they were downloaded) or they get replaced with synth sounds before any public build.
 
 ## Trusted sources (to check each file, not blanket approval)

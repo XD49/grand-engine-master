@@ -132,6 +132,10 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
 .shotBtn img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; image-rendering: pixelated; }
 .shotBtn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .shots figcaption { font-size: 0.75rem; color: var(--muted); }
+.clips { display: grid; gap: 10px; margin: 8px 0; }
+.clip { margin: 0; display: grid; gap: 4px; }
+.clip figcaption { font-size: 0.8rem; color: var(--muted); }
+.clip audio { width: 100%; }
 .viewer { position: fixed; inset: 0; z-index: 20; background: rgba(10, 10, 12, 0.92); display: grid; align-content: center; justify-items: center; gap: 10px;
   padding: calc(env(safe-area-inset-top, 0px) + 56px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) max(12px, env(safe-area-inset-left, 0px)); }
 .viewer img { max-width: 100%; max-height: 78vh; object-fit: contain; image-rendering: pixelated; }
@@ -226,6 +230,18 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
     });
     return g;
   }
+  function clips(list) {
+    const g = el("div", "clips");
+    list.forEach(a => {
+      const s = String(a && a.src || ""); const src = /^snd\/[A-Za-z0-9_.\-]+\.mp3$/i.test(s) ? s : ""; if (!src) return;
+      const f = el("figure", "clip");
+      if (a.caption) f.append(el("figcaption", null, a.caption));
+      const au = document.createElement("audio"); au.controls = true; au.preload = "none"; au.src = src;
+      au.addEventListener("play", () => document.querySelectorAll("audio").forEach(o => { if (o !== au) o.pause(); }));
+      f.append(au); g.append(f);
+    });
+    return g;
+  }
   function openViewer(src, cap) {
     const v = $("#viewer"); $("#viewerImg").src = src; $("#viewerImg").alt = cap; $("#viewerCap").textContent = cap;
     v.hidden = false; $("#viewerClose").focus();
@@ -255,6 +271,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
     if (r.question) c.append(el("p", "q", r.question));
     if (r.summary) c.append(el("p", "ctx", r.summary));
     if (Array.isArray(r.images) && r.images.length) c.append(gallery(r.images, "shots"));
+    if (Array.isArray(r.audio) && r.audio.length) c.append(clips(r.audio));
     if (r.context) c.append(el("p", "ctx", r.context));
     const hasMore = (Array.isArray(r.details) && r.details.length) || (r.table && Array.isArray(r.table.rows) && r.table.rows.length);
     if (hasMore) {

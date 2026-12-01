@@ -99,7 +99,7 @@ Names follow the Locked list (plain engine words): Diver, Gleaner, Brute, Attent
 The factory background (section 7) and all P3 items wait until the loop is playable.
 
 ## 10. Mix notes for the loop
-- Engine voice is always the loudest sustained sound; gun and enemies sit about 6 dB below it, strikes and meltdown peak above it.
+- Director (2026-12-01): the engine sits low and is always present; ignition is the one loud engine moment; going cold must be heard at once (hum stops or sags, cough, cooling ticks). Reference 0 dB = ignition; idle about -18, running about -14, gun and enemies about -8, strikes and meltdown up to +2 (short). See the Rule card.
 - Fight mode ducks Factory sounds by 8 dB and raises Combat.
 - Max voices for hits and splats is 8, with the oldest dropped, so a swarm cannot clip the mix.
 - Every repeating sound has at least 3 variants and random pitch of plus or minus 3%.
