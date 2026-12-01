@@ -2,6 +2,60 @@
  "dept": "mechanist",
  "cards": [
   {
+   "id": "eng-throne-surround",
+   "title": "Flywheel Throne: what fills the empty quadrants",
+   "question": "Which option fills the area around the 4 towers?",
+   "summary": "You picked the Flywheel Throne but the ground between the arms was empty. Art grey-boxed four ideas, each with a job in the game, plus my recommended mix (A + B).",
+   "images": [
+    {
+     "src": "img/Mechanist - throne surround options.png",
+     "caption": "Rows: iso, top, centre. Columns: today, A, B, C, D, A + B"
+    }
+   ],
+   "details": [
+    "A. Feed hoppers: a hopper and an ash pit per quadrant. Belts end here, so the factory visibly feeds the engine: you see fuel shrink and ash grow, and a starving arm shows an empty hopper.",
+    "B. Firing-order floor: a brass dial on the centre floor, one sector per arm, numbered 1-3-4-2. Each sector lights as its arm fires; a stalled arm goes dark. It gives the hand-crank rhythm a picture.",
+    "C. Coolant moat: a ring of coolant round the plinth with 4 bridges. Steam when hot, ice when the engine stalls; the bridges are chokepoints in a raid. Cost: it blocks building next to the engine.",
+    "D. Deep Grate: grates over a shaft with the God Engine's glow below. It fills the most floor and is the strongest mood, but on its own it does no job; it could come later, with the God Engine reveal.",
+    "My pick, A + B: both do a job the player uses every minute (feeding, rhythm). Honest note: D fills the empty floor best, and it can be added on top later.",
+    "Grey boxes only (stage 0). The 'third person' camera is left off: it only sees the flywheel, so all five look the same there."
+   ],
+   "recommended": "ab",
+   "options": [
+    {
+     "id": "ab",
+     "label": "A + B (feed + floor dial)",
+     "detail": "Belts end at the engine; the floor shows the firing rhythm."
+    },
+    {
+     "id": "abd",
+     "label": "A + B + D",
+     "detail": "Same, plus the Deep Grate in the leftover floor."
+    },
+    {
+     "id": "a",
+     "label": "A only",
+     "detail": "Feed hoppers and ash pits."
+    },
+    {
+     "id": "b",
+     "label": "B only",
+     "detail": "The floor dial."
+    },
+    {
+     "id": "c",
+     "label": "C, coolant moat",
+     "detail": "Heat you can see; raid chokepoints."
+    },
+    {
+     "id": "d",
+     "label": "D, Deep Grate",
+     "detail": "Mood and lore first."
+    }
+   ],
+   "report": "reports/Mechanist - Throne surround v0.md"
+  },
+  {
    "id": "gm-names-v2-1",
    "title": "Names v2, batch 1: lore + game job + look",
    "question": "Approve these five names?",
