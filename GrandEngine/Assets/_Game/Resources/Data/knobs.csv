@@ -233,7 +233,7 @@ front2_points,60,"R3: raids of this many points or more come from 2 fronts (Code
 front_split,0.6,"R3: share of the groups on the first front in a 2-front raid"
 front2_min_deg,90,"R3: the second front is at least this far round from the first"
 front_gather_m,12,"R3: a raider at a wall joins its front's hole within this (m)"
-front_holes_max,2,"R3: holes one front chews at once, tier 0-1"
+front_holes_max,3,"R3: holes one front chews at once, tier 0-1"
 front_holes_max_t2,3,"R3: holes per front from tier 2"
 front_holes_max_t3,4,"R3: holes per front from tier 3"
 group_offline_share_t2,0.33,"R3: share of off-line groups from tier 2"
