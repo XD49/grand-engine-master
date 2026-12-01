@@ -70,6 +70,7 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | gm-fall-name | **The Great Burnout.** | All |
 | 2026-12-01 | gm-kill-reward | **Revise**: the director likes K1's look but asks: **would it make an already weak enemy weaker?** | GM, Systems |
 | 2026-12-01 | art-ps2-calib | **Round 4 look approved** ("I like this look now"). **Before committing, try it on other models and places.** | Art |
+| 2026-12-01 | (director) | **Why enemies feel weak: they don't attack the player, so there's no threat.** A raid must feel **overwhelming, like Helldivers**. The first raid needs **two enemy kinds**: one **steals your resources** (Siphon), one **tries to kill you**. **The first raid alone must be a good fight before the Knocker appears.** | Systems, GM, Art, Coder |
 
 ## Not locked yet (on the board)
 - Engine: P1 pyramid with ruin-to-rebuilt progression is being revised (GM + Art); size 1.5x and the Casting Wheel are locked.
