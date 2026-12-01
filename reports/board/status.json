@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "R3 smoke fronts numbers done (Systems - R3 smoke fronts numbers.md); trays card final",
-      "waiting": "Level Designer: R3 card with the director; Lead: post sys-engine-trays",
+      "doing": "Tutorial build order for the Coder done (Systems - Tutorial build order (for the Coder).md)",
+      "waiting": "Director: ld-court-r3 (R3 held), sys-engine-trays; Coder questions",
       "blocked": ""
     },
     {

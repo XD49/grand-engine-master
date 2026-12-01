@@ -37,7 +37,10 @@ namespace GrandEngine
             : g == Grp.Factory ? Db("snd_b_factory_db", 8.5f) * (Fight.On || Fight.RaidLive ? Db("snd_fight_duck_db", -8f) : 1f)
             : g == Grp.Combat ? Db("snd_b_combat_db", 5.7f) : 1f;
         // Round 2: set B has no clip for chip, place, craft or bar, so those set-A cues still play in B; they get B's extra lift too.
-        public static float GainOld(Grp g) => B && NewMix && g == Grp.Factory ? Db("snd_b_factory_old_db", 2.3f) : 1f;
+        public static float GainOld(Grp g) => B && NewMix && g == Grp.Factory ? Db("snd_b_factory_old_db", 5.3f) : 1f;
+
+        // Round 3: the strike boom is one clip for both sets; B's strike sits 4 dB under A's.
+        public static float StrikeB => B && NewMix ? Db("snd_b_strike_db", -4f) : 1f;
 
         static float Db(string knob, float def) => Mathf.Pow(10f, Knobs.Get(knob, def) / 20f);
         // Offsets from today's levels, worked out from the cue volumes in Sfx.cs against ignition (0.8 = 0 dB):
@@ -47,7 +50,7 @@ namespace GrandEngine
             bool fight = Fight.On || Fight.RaidLive;
             gain[(int)Grp.Engine] = NewMix ? Db("snd_new_engine_db", 3.4f) : 1f;
             gain[(int)Grp.Combat] = NewMix ? Db("snd_new_combat_db", -3.7f) : 1f;
-            gain[(int)Grp.Factory] = NewMix ? Db("snd_new_factory_db", -3.3f) * (fight ? Db("snd_fight_duck_db", -8f) : 1f) : 1f;
+            gain[(int)Grp.Factory] = NewMix ? Db("snd_new_factory_db", -6.3f) * (fight ? Db("snd_fight_duck_db", -8f) : 1f) : 1f;
             gain[(int)Grp.UI] = NewMix ? Db("snd_new_ui_db", -13f) : 1f;
             EngineGain = NewMix ? Db("snd_new_engine_run_db", -10.3f) : 1f;
             CatchGain = NewMix ? Db("snd_new_catch_db", 3.4f) : 1f;
