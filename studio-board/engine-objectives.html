@@ -53,9 +53,10 @@ li b{font-weight:600}
 
   <section>
     <div class="gate">
-      <div class="step now"><span class="n">Step 1 · now</span><b>Objectives</b><p>What it must solve. You OK this list.</p></div>
-      <div class="step"><span class="n">Step 2</span><b>Layout</b><p>All departments place every feature on one face of the pyramid, as grey boxes.</p></div>
-      <div class="step"><span class="n">Step 3</span><b>Art direction pass</b><p>A picture story, ruin to crown, so we all hold the same image.</p></div>
+      <div class="step"><span class="n">Step 1 · done</span><b>Objectives</b><p>Approved with your answers below.</p></div>
+      <div class="step now"><span class="n">Step 2 · now</span><b>Play test the layout</b><p>Mouth positions, ore patch distance and the 1.5× outline, as options you play on PC1.</p></div>
+      <div class="step"><span class="n">Step 3</span><b>Shape</b><p>GM + Art place every feature on the pyramid around the mouths you picked.</p></div>
+      <div class="step"><span class="n">Step 4</span><b>Art direction pass</b><p>A picture story, ruin to crown, so we all hold the same image.</p></div>
     </div>
   </section>
 
@@ -88,7 +89,8 @@ li b{font-weight:600}
       <p class="q">Your question: "How does it spit ore back?"</p>
       <ul>
         <li>Bars come out <b>on the same side they went in</b>, from that side's Casting Wheel.<span class="tag l">locked</span></li>
-        <li><b>One output point per side, near the middle</b>, on one tile a belt or an inserter can pick from.<span class="tag you">your note 2</span><span class="tag">GM</span><span class="tag">Systems</span></li>
+        <li><b>One output point per side, in the middle</b>, on one tile a belt or an inserter can pick from.<span class="tag you">your note 2 + answer A</span><span class="tag">GM</span><span class="tag">Systems</span></li>
+        <li><b>Ore patches sit far enough from the engine</b> that the base between them is worth building (Playtest 1: "one belt is enough"). The map likely grows to make room.<span class="tag you">your answer A</span><span class="tag">Systems</span></li>
         <li><b>Nothing is deleted</b>: wrong items and spills come back out at the output. A mistake costs time, never stuff.<span class="tag">Systems</span></li>
         <li>Bars travel <b>a path you can watch</b> to the tray (cap 40; a full tray pauses intake).<span class="tag">Coder</span><span class="tag">Systems</span></li>
       </ul>
@@ -120,8 +122,8 @@ li b{font-weight:600}
       <ul>
         <li>It <b>starts as a ruin</b> and is rebuilt side by side. Each stage changes the <b>shape and the sound</b>, not just the surface.<span class="tag l">locked: ruin start</span><span class="tag">Art</span><span class="tag">Sound</span></li>
         <li>It <b>ends with a crown worth finishing</b>: the most detailed part, with a lore job (the beam fires from it).<span class="tag you">your note 3</span><span class="tag">GM</span><span class="tag">Art</span></li>
-        <li>It <b>grows 1.5× → 2× by one number</b>, never moving your base. The human-sized parts (lever, mouths, tray, stairs) stay human-sized.<span class="tag l">locked: 1.5×</span><span class="tag">GM</span><span class="tag">Systems</span></li>
-        <li><b>Raids want it</b>: bites crack it, cracks lower its output, and mending costs the full price (your hardcore note).<span class="tag">Systems</span></li>
+        <li><b>1.5× is tested first</b> as a pyramid outline you walk around; 2× is only a fallback if 1.5× doesn't feel big enough. The human-sized parts (lever, mouths, tray, stairs) stay human-sized at any size.<span class="tag you">your answer C</span><span class="tag">GM</span><span class="tag">Systems</span></li>
+        <li><b>Raids want it</b>: bites crack it, cracks lower its output. <b>At 0% every building stops</b> until you mend it with an action (maybe a jump start).<span class="tag you">your answer D</span><span class="tag">Systems</span></li>
         <li>It <b>helps in a fight only when you pay</b>: a revved shift fires a strike. It has no free turret.<span class="tag">Systems</span></li>
       </ul>
     </article>
@@ -138,33 +140,30 @@ li b{font-weight:600}
   </section>
 
   <section>
-    <h2>Five choices that shape the layout</h2>
-    <p class="small">The team has a pick for each. You can answer "yes to all picks", or change any. The rest of the open questions (camera zoom, x-ray method, voices, budgets) the team settles in step 2.</p>
+    <h2>Your answers</h2>
     <div class="asks">
-      <div class="ask"><b>A. What owns the centre of each face?</b>
-        <p class="pick">Pick: <b>the output</b> (the Casting Wheel and its tray), as your note says. The input mouths sit on both sides of it, and the lever box stands just in front, facing the wheel.</p>
-        <p class="opt">Other options: the flywheel bay in the centre, or the lever box in the centre.</p></div>
-      <div class="ask"><b>B. How many mouths per side?</b>
-        <p class="pick">Pick: <b>a few fixed mouths</b> (about 3 in, 1 out). They're easier to read, and they turn feeding into a ratio puzzle.</p>
-        <p class="opt">Other option: every edge tile takes items, as today.</p></div>
-      <div class="ask"><b>C. Does the 2× size take tiles you built on?</b>
-        <p class="pick">Pick: <b>no</b>. The 2× space is reserved and clear from the start, so growth never breaks your base.</p>
-        <p class="opt">Other option: it grows over your buildings.</p></div>
-      <div class="ask"><b>D. When raiders crack a side to 0%?</b>
-        <p class="pick">Pick: <b>that side closes until you mend it</b> at full price. The other sides keep running.</p>
-        <p class="opt">Other option: the whole engine stops.</p></div>
-      <div class="ask"><b>E. Do you feed by hand at the same mouth the inserters use later?</b>
-        <p class="pick">Pick: <b>yes</b>, so you learn one place and the machine takes your job.</p>
-        <p class="opt">Other option: a separate hand hopper.</p></div>
+      <div class="ask"><b>A. The output owns the centre of each face: agreed.</b>
+        <p class="pick">It changes how you build, so we <b>decide it by playing first</b>, before the engine's shape. That includes <b>where ore patches spawn</b>: a bit further from the engine, so the <b>map likely gets bigger</b>. Systems brings options with reasons; you play them.</p></div>
+      <div class="ask"><b>B. A few fixed mouths per side: agreed.</b>
+        <p class="pick">Where they go is part of the same play test (options with reasons).</p></div>
+      <div class="ask"><b>C. 2× is a fallback only.</b>
+        <p class="pick">You first walk around a <b>1.5× pyramid outline</b> in the game and tell us if it already feels big enough.</p></div>
+      <div class="ask"><b>D. Engine at 0%: every building stops.</b>
+        <p class="pick">You have to do something to mend it, <b>maybe a jump start</b>. Systems and GM design that action later.</p></div>
+      <div class="ask"><b>E. Hand feeding at the same mouths: yes.</b></div>
     </div>
   </section>
 
   <section>
-    <h2>What happens after your OK</h2>
+    <h2>The adjusted plan</h2>
     <ul>
-      <li><b>Step 2:</b> GM leads a layout pass with all departments. They place every feature on one face as grey boxes, with 2–3 options and pictures, and send you one card.</li>
-      <li><b>Step 3:</b> Art draws the art direction pass, a short picture story from ruin to crown, for your yes. Then the Coder builds the engine once.</li>
-      <li>Each department's full list is in <span style="font-family:var(--mono);font-size:.85em">reports/engine-brief/</span>.</li>
+      <li><b>Step 2a, Systems (design):</b> 2–3 layouts of mouths + output per side and 2–3 ore patch distances, each with why, the map size it needs, and what it does to the first 10 minutes. One card with pictures.</li>
+      <li><b>Step 2b, Coder (test build, in parallel):</b> a flat <b>1.5× pyramid outline</b> at the engine, mouths and output placed from a small table, an ore-distance knob and a bigger map, so each option is a setting, not new code.</li>
+      <li><b>Step 2c, you play on PC1:</b> the scale (is 1.5× enough?), then the options. You pick by feel.</li>
+      <li><b>Step 3:</b> GM + Art build the shape around the mouths you picked (your notes: clear mouths, output in the middle, a detailed crown).</li>
+      <li><b>Step 4:</b> Art direction pass, a short picture story from ruin to crown. Then the Coder builds the engine once.</li>
+      <li><b>Later:</b> Systems + GM design the "jump start" mend for a cracked engine.</li>
     </ul>
+    <p class="small">Each department's full list is in reports/engine-brief/.</p>
   </section>
 </div>
