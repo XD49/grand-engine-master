@@ -17,18 +17,22 @@ Grand Mechanist, 2026-12-02. Director's answers via the Lead: (1) every mouth be
 - **Lore line:** *"Fire and food go in at the basins, the offering comes out on the plates, and the Master stands above both."*
 - **Rebuild stages:** in the ruin the basins are choked with frost and rubble, and the plates are toppled; restoring a side clears its basins and stands its plates up.
 
-## 2. The forecourt wall (for the Level Designer)
-A knee-high ruined wall in front of every face.
+## 2. The forecourt wall: **the Gasket** (v1, for the Level Designer, ld-start-area)
+Facts (Level Designer v1): a knee-high ruined foundation of a square court, 97 × 97 m, 25 m out from each face; a centre gate on each face and an opening at each corner (8 gaps). The player builds walls on it at half price; raiders come through the gaps.
 | Name | Word | Why |
 |---|---|---|
-| **The Gasket** (GM pick) | the seal ring between two engine parts | Plain engine word; it's literally the ring that seals the temple off from the world, and it's the same on every face like a real gasket |
-| The Kneeling Wall | — | Says the lore, but it isn't an engine word |
-| The Threshold | — | Clear, but generic |
-- **Lore:** the people never entered the temple. They **knelt behind the Gasket** (its top is at hand height when kneeling) and watched the Master climb. Only the Master and the offerings crossed it. That's why it's knee-high: it was never a defence, it's a line.
-- **Look:** carved stone, a tick-ring line along its top, the 1-3-4-2 dots at each gap. Ruined: broken into stretches, half buried in frost. It has **gaps where the belts will run** (the old processional lanes), so it never blocks the factory.
-- **In play** (Systems/Level Designer to decide): the start area's edge, cover in a raid, the frame for the first lesson. It **can't be rebuilt as a wall**: it's a line, not a fort (the real walls are the player's own).
+| **The Gasket** (GM pick) | the seal between an engine's block and its head | A plain engine word. A head gasket is a flat ring with **ports** cut through it, just like this wall. "Reseal the Gasket" is the build action |
+| The old forecourt wall (draft) | — | Clear, but not an engine word |
+| The Threshold / the Kneeling Wall | — | Lore words, not engine words |
+- **What the Ancients built it for:** the court of the Grand Engine. The Gasket **sealed the temple from the world**: inside it was the god's, outside it was the people's. The people knelt along it (it's knee-high in its ruin, but it was once a full wall) and watched the Master climb.
+- **Why 8 openings:** a gasket has ports. The **4 centre gates are the intake ports**: the offering roads ran straight in to each arm's basins. The **4 corner openings are the exhaust ports**: they line up with the corner towers (each side's great exhaust), and the procession left through them. **In at the centre, out at the corners**: the court itself breathes like a stroke.
+- **Why it's ruined:** the Great Burnout's blast went outward from the engine and knocked the wall down to its footing. The footing still holds, which is why **building on it costs half**: you're resealing an old gasket, not laying a new one.
+- **Why raiders use the gaps:** smoke leaks through a broken gasket. The ports were made to let things through, so the Cold Smoke and what lives in it come in the same way. Sealing the ports is the player's choice (the price is the factory's lanes).
+- **Look:** big dressed blocks (Engine details lore list), a tick-ring line along its top, the 1-3-4-2 dots on each gate's posts; the corner openings frame the towers. Ruined: broken stretches, frost in the joints. The player's walls on top are bolted steel (their own work), so the old and the new read apart.
+- **Stages:** only the south faces matter at the start; each side you wake shows its stretch more cleanly (rubble cleared), but the wall itself stays a footing until the player builds on it.
 
-## 3. Smoke fronts (lore note, no card)
-- The raids roll in **with the Cold Smoke itself**: a broad bank of fog that moves in from the edge. The Siphons and Glowplugs travel inside it, because the smoke carries the cold they live in.
-- **The warm ring pushes back:** the front thins as it reaches the engine's warm ring, so the enemies step out of the fog near your base. That gives the "here they come" beat and keeps them visible where you fight.
-- After a raid the front pulls back toward the edge; a bigger engine (a bigger warm ring) meets it further out.
+## 3. Raids: smoke fronts, the **Blow-by** (v1; sound and sight only, no text)
+- **Name:** GM pick **the Blow-by**: in an engine, blow-by is the burnt gas that leaks *past* the piston rings into where it shouldn't be. It's the Cold Smoke leaking past the Gasket into your court. It's a plain engine word and pairs with the Gasket. Fallback: keep "smoke front" (plain, team-only).
+- **Lore:** the Cold Smoke is the God Engines' last breath, and it still moves. Each surge pushes a bank of it in from the map edge, and the Siphons and Glowplugs travel inside it, because the smoke carries the cold they live in.
+- **The warm ring pushes back:** the bank thins as it reaches the engine's warm ring, so the enemies step out of the fog near your base (the "here they come" beat), then pour in through the Gasket's ports.
+- It moves each surge (R3), so the player learns to read where the next bank is building on the horizon. A bigger warm ring meets it further out.
