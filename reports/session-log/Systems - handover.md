@@ -114,3 +114,12 @@ Rules:
 - GM ✓ A (the Lips: apron, hood over the back 0.3 m, rims); apron top 0.0-0.05. LD drive fix: the shaft top at x 0 (o −6.8). The Coder's spool rules are in; bot 3 burns/14 min at reading 1 to check.
 - Bot spots for A checked vs lanes (front-only bot tray line); stair apron back to ±6..8.5 so column ±9 takes the inner inserter's pick; pictures re-rendered; LD told.
 - LD ✓ A (flags: ±9 pick tile, fixed; ring 2 belts jog in to ≤ ±12 for the port). The card sys-trays-out is cleared to post. LD grey box v03 no-build to change ±5.5..9.5 → ±6..8.5.
+
+## 2026-12-02: bar plates out? (director's follow-up after picking trays A)
+- Doc engine-brief/Systems - Bar plates out of the outline.md; pictures plates_*.png (make_plates_out.py); card sys-plates-out (HOLD for the LD + GM reads).
+- Key number: today 7 front picks = 7.7 bars/s < 12 needed late, so P1 (three plates out, 15 picks, 16.5/s) is the pick. Low bay ±7.5 rows 0-4; stair-foot no-build ±7.5..8.5; bar bot spots (±2, o 3.5); the plate recess is filled.
+- Frost (Art leads): Systems says frosted ground is look-only for M1; the mask = the power field (sealed quarters frosted, frost retreats as the field grows); optional EngineCore.Warmth 0..1 (rise 5 s, fall over cool_grace_s) instead of Heat. A (skirt per patch) now.
+- GM ✓ P1 (brass dishes on round plinths, spouts; 'Every bar passes under the Master's feet'); iso check done, visible. Waiting on the LD read.
+- status.json systems line set to plates; LD nudged with the P1 summary (queued). Next: fold in the LD read, then tell the Lead sys-plates-out is ready.
+- LD ✓ P1 (±7 belt/splitter only ≤0.75 m; walk lane B4 → row 5). Doc final; Lead told card sys-plates-out ready.
+- Coder: PC1 reading-1 logs not landed yet; minute-by-minute (burns/walk/fight) comes when they do.

@@ -474,6 +474,42 @@
         }
       ],
       "report": "reports/engine-brief/Systems - Intake trays out of the outline.md"
+    },
+    {
+      "id": "sys-plates-out",
+      "title": "Bar plates: out of the engine too",
+      "question": "Should the bar plates come out like the trays?",
+      "summary": "You asked if the bar plates should come out too. Yes, and the numbers agree. Bars leave a plate only by inserter. Picked from the front only, today's plates give 7.7 bars/s, and late in the game a side needs 12 (2× what it makes). Out front, inserters can pick from the sides as well. The Pulpit and the stairs stay where they are; the plates sit under them.",
+      "images": [
+        "ArtSource/Board/Engine/plates_options.png",
+        "ArtSource/Board/Engine/plates_detail.png",
+        "ArtSource/Board/Engine/plates_rate.png"
+      ],
+      "details": "P1: three brass plates (2×2, 3×2, 2×2), 2 m out under the Pulpit and the flights. 15 pick tiles = 16.5 bars/s. Keeps the sorting upgrade (iron · any · copper). P2: one 9×2 shelf, 13 picks = 14.3/s; sorting needs marked zones. P3: stay in the recess, 7 picks = 7.7/s, below 2× late. With P1 or P2 the face has no recesses left except the Casting Wheel and flywheel slots.",
+      "recommended": "p1",
+      "options": [
+        {
+          "id": "p1",
+          "label": "P1: three plates out (recommended)",
+          "detail": "Three brass plates out front under the Pulpit, picked from the front and sides. 16.5 bars/s."
+        },
+        {
+          "id": "p2",
+          "label": "P2: one long shelf",
+          "detail": "One 9×2 brass shelf out front. 14.3 bars/s; sorting is harder."
+        },
+        {
+          "id": "p3",
+          "label": "P3: stay in (today)",
+          "detail": "Plates stay in the recess, front picks only. 7.7 bars/s, too slow late."
+        },
+        {
+          "id": "revise",
+          "label": "Revise",
+          "detail": "Tell us what to change."
+        }
+      ],
+      "report": "reports/engine-brief/Systems - Bar plates out of the outline.md"
     }
   ],
   "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: sys-pressure (B, surges and rests) and sys-calldowns (A) decided. Open: sys-wall (the wall in third person)."
