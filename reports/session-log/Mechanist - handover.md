@@ -83,3 +83,6 @@ GM, the team role that owns engine truth, lore and names (the Lexicon). Rules: `
 4. **#26 Flywheel Throne surround** (GM owns, Art helps): grey-box options for the empty area round the 4 towers, on one card with mockups.
    - Draft ideas: lever-box shrines plus a firing-order dial floor; a coolant moat ring; a paved flywheel plaza with script; a grated shaft down to the God Engine under Home (glow); operator catwalks between the towers.
    - Base files: `ArtSource/Relic/Options/PH_RelicOpt2_*_s0_v02.blend` (read only; ask Art for grey boxes).
+
+## Update 2026-12-01: #22 (a) answered
+- Systems gave the clock: deep cold by hand only ~0:00-0:02; first ignition = first heat (small ring); ring grows at Automation (~0:40) and tier 1 complete (~2:05), then per side woken. Added as a table in World environment v0 section 3. Next: #22 (b) points of interest.

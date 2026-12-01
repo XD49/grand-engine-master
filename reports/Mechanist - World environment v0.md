@@ -19,6 +19,17 @@ Pictures: `reports/board/img/Mechanist - world cross-section.png` (mine, a diagr
 - **It is gameplay you can read at a glance.** If the engine stalls, frost creeps in from the ring's edge within about a minute and the Driver's breath shows. Relight it and the frost pulls back.
 - **Day and night (locked sky cycle):** nights are colder, so frost pushes toward the ring after dark and pulls back at dawn. Dusks are long and orange.
 - **Waking arms grows the ring.** Each side you open pushes the frost line further out, so the player sees their progress in the land itself.
+- **The ring on a clock** (Systems' numbers, Loop v3 + bot runs R1b/R1c, first-time player; the bot is ~30% faster):
+  | When | What the player does | The ring |
+  |---|---|---|
+  | 0:00–0:02 | Cold open, all by hand: mine, feed, crank. No raids (raids come only from shipping). | None. Deep frost on everything, breath shows. |
+  | ~0:01–0:02 | **First ignition** (the tutorial's first burn) | **First heat:** frost melts back a small ring round the engine. The first big reward moment. |
+  | 0:05–0:27 | Tier 0 machines; first drill line ~0:05; first raid ~0:10–0:12, then every ~8 min | Small ring; still breathes in and out with stalls and night. |
+  | ~0:40 (bot 0:27) | **Automation**: the engine runs itself | Ring grows, step 1. |
+  | ~2:00–2:10 | Tier 1 complete (east breach ~2:15) | Ring grows, step 2. |
+  | Later | Each side woken | Ring grows a step per side (see above). |
+  - So phase 0 is **not** long: deep cold by hand is only the first 1–2 minutes. That is on purpose: a short, harsh open makes the first heat land.
+  - Art gets two fixed before/after pairs: before vs. after first ignition, and the ring at Automation vs. at tier 1.
 - **After the Awakening the world thaws:** ice lakes melt, green rivers run again, grass comes back. The open world after the ending looks different from the one you fought through.
 
 ## 4. Region by region, from Home to the edge
