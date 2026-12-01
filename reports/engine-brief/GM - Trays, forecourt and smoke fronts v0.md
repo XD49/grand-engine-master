@@ -44,3 +44,15 @@ Systems' limits: one per basin, centred at x ±10.5, about 2 m wide, cut into th
 - **Frame:** a carved ring band **0.2 m wide** round the head and down the sides (outer width 2.0 m), with **16 tick notches** on the band (16 fires) and the **open-valve mark** (a dot over an open notch) as the keystone at the top.
 - **Optional detail:** a cast-iron **poppet valve head** (a mushroom disc, ~0.8 m across) hanging in the top of the opening, lifted open: the god breathing in. Static for now; later it could drop shut when that basin runs empty (a starving tell).
 - **Ruin vs restored:** ruin = frost and rubble in the sill, the valve head missing or fallen; restored = clean, with a faint warm draught (heat shimmer) at the top of the opening.
+
+## 5. Intake basins that stick out (director, after seeing the engine; Systems leads the layout)
+Director: the intake trays are too small. Fuel-in and ore-in should each be **at least 2×2 tiles**, **sticking out of the engine outline** so inserters can feed from the sides too.
+**Shape (one per input, so two per side):**
+- **The Intake Basin becomes a "lip"**: a low stone block jutting out from the face into the court, with a **sunk 2×2 basin** in it. Its rim is at ground level +0.1 m (as now) and it has **no walls above 0.1 m on three sides**, so inserters reach it from the front, the left and the right. Keep one clear tile round its three open sides (Systems sets the exact lanes).
+- **From the basin to the mouth:** a **sunk stone channel** under a brass grate (rim height, walkable, nothing at 0.1–1.0 m) runs from the basin's back edge to the face. The **mouth arch stays in the face wall** right behind it (same arch as v04, centred on the channel). The load slides down the channel and into the dark mouth, so the player sees offering → channel → mouth → engine.
+- **Fuel vs ore at a glance:** the **fuel basin** has a soot-darkened iron rim and the power-stroke glyph on its front lip; the **ore basin** has an ore-stained rim and the open-valve mark. Both get the lit brass lip (the fill-state tell stays).
+- **Bar plates stay** under the Pulpit in the centre recess (raised brass, unchanged), so the face still reads: **two stone lips reaching out, the brass plates tucked under the Master's Pulpit.**
+**Lore: the people's offering place.**
+- The Intake Basins are the only part of the god that **reaches out past its own wall line into the court**, the people's ground inside the Gasket. **"The god leans out to take, and gives from within."** The people never climbed; they brought fuel and ore to the lips at their own level. The Master stood above, at the Pulpit.
+- That's why they're low and open on three sides: anyone could come to them from any direction. The Ancients called them **the Lips** (Ancient register; on screen still "fuel tray" / "ore tray").
+- **Ruin vs restored:** ruin = the lip cracked, its channel choked with frost and the grate gone; restored = a clean basin, an open channel, the brass lip lit.
