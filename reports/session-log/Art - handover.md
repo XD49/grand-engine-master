@@ -209,3 +209,9 @@ Everything above "UPDATE" is history. Uncommitted at this point; the Lead commit
 6. Hand paint-over later: green ice tint, lake steam, a sharp frost ring edge.
 
 **ComfyUI:** start it headless with the desktop app's arguments; the `--front-end-root` and `--database-url` arguments are needed (exact command in this chat's history; also in AppData/Roaming/ComfyUI/logs, swap port 8000 for 8188 and add `--disable-auto-launch`). Stop it after use.
+
+## 2026-12-02: forecourt wall v0 (LD request), done
+- Stage-0 grey box of the old forecourt wall: tools/blender/make_forecourt_s0.py (Workbench), out in ArtSource/Environment/Forecourt/ (renders FC_*_v01.png, PH_Forecourt_s0_v01.blend).
+- Sheet: tools/comfy/make_forecourt_sheet.py -> reports/board/img/Art - Forecourt wall v0.png.
+- Numbers: walls at +-48.5 m (97 m square), 8 m gates, 6 m corner gaps, 8 pieces of 41.5 m, 1 m x 0.6 m blocks per 1 m tile on a 0.1 m footing. ~25% broken sloped tops, ~10% low stubs (no new gaps), fallen blocks outside only.
+- Not committed (the Lead commits). Next from the LD: frozen crust on sealed-side ore, R3 smoke fronts. Grime pass on the wall comes with the PS2 method later.
