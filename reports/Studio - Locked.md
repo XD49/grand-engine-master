@@ -22,6 +22,8 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | (director) | **Cards about looks must show pictures** (mockups, renders, swatches). | All |
 | 2026-12-01 | (director) | **Rule questions for the whole game can come anytime** (density, palette, sound loudness and licences, naming), marked `Rule:`. **No double work**: one owner per task in the work list. | All |
 | 2026-12-01 | art-culture | Culture styles: **A Bore temples + B Gear liturgy + C Firing-order script** (director liked options 1 and 3). More styles (e.g. D Exhaust cathedrals) may be added later. **The lore whole picture comes first** (GM); Art details no culture until it's approved. | GM, Art |
+| 2026-12-01 | sys-loop | **Loop v3 approved, with the nest (burrow)** as a fight you choose from tier 1. The nest gets **one twist** (Systems is exploring options for a card). | Systems, Coder, Art, GM |
+| 2026-12-01 | (director) | **Raid rate is driven by engine shipping, not by building progression or play time**; slow builders must not get a calmer game. Target feel: **always a little overwhelmed, never too much or too little**; tune by playtest. | Systems, Coder |
 
 ## Not locked yet (on the board)
 - God name: the director leans towards "the Grand Engine is the god, the player is its Master"; GM proposes "the Waking Engine" for the base machine.
