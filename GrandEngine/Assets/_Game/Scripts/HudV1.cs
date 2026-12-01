@@ -39,6 +39,8 @@ namespace GrandEngine
             wasFight = Fight.On;
             var en = Engineer.I;
             if (!warnedSeal && en && en.Hint.StartsWith("Hold E: Pry open")) { warnedSeal = true; ShowHint("If you go down while the seal is open, it fails."); }
+            AltUpdate(dt);
+            if (en) CarryUpdate(en, Power.Level < 1f || Power.Blackout > 0, dt);
         }
 
         // L4 hint under the objective: 1.5 s + 0.3 s per word, at least 3 s
@@ -195,19 +197,25 @@ namespace GrandEngine
         {
             if (Fight.On || EngineCore.I.Running || en.hp < Fight.DiverHp || en.Dead) return; // the health plate takes the corner
             bool pw = Power.Level < 1f || Power.Blackout > 0;
+            float k = carryK; if (k <= 0.01f) return; // ui-carry-autohide A: shows only when it matters (CarryUpdate)
             float bottom = W / 2 - 376 * s < 340 * s ? 990 * s : H - 8 * s; // 5:4: lift above the slot row
             float h = pw ? 96 * s : 52 * s;
-            var r = Plate(new Rect(24 * s, bottom - h, 300 * s, h));
+            var r = Plate(new Rect(24 * s, bottom - h, 300 * s, h), k);
             float y = r.y + 6 * s;
-            GUI.Label(new Rect(r.x + 12 * s, y, 120 * s, 40 * s), "CARRY", Txt(15, CSteelHi));
-            GUI.Label(new Rect(r.x + 100 * s, y, r.width - 112 * s, 40 * s), $"{en.carry.Count}", Txt(22, CBone, true, TextAnchor.MiddleRight));
+            int n = en.carry.Count, cap = Knobs.GetI("carry_cap", 0);
+            bool full = cap > 0 && n >= cap, near = cap > 0 && n >= cap * Knobs.Get("carry_near_cap", 0.8f);
+            GUI.Label(new Rect(r.x + 12 * s, y, 120 * s, 40 * s), "CARRY", Txt(15, A(CSteelHi, k)));
+            bool changed = Time.unscaledTime - carryChangeT < Knobs.Get("carry_show_s", 3f) && carryDelta != 0;
+            float valR = r.width - 112 * s - (changed ? 56 * s : 0f);
+            GUI.Label(new Rect(r.x + 100 * s, y, valR, 40 * s), full ? "FULL" : $"{n}", Txt(22, A(full ? CHeat : near ? CBrass : CBone, k), true, TextAnchor.MiddleRight));
+            if (changed) GUI.Label(new Rect(r.x + 100 * s + valR + 8 * s, y, 48 * s, 40 * s), carryDelta > 0 ? $"+{carryDelta}" : $"\u2212{-carryDelta}", Txt(18, A(CHeat, k), true));
             if (!pw) return;
             y += 44 * s;
             bool bo = Power.Blackout > 0;
-            GUI.Label(new Rect(r.x + 12 * s, y, 120 * s, 22 * s), bo ? "BLACKOUT" : "POWER", Txt(15, bo ? CDanger : CSteelHi));
-            GUI.Label(new Rect(r.x + 100 * s, y, r.width - 112 * s, 22 * s), bo ? $"{Power.Blackout:0}s" : $"x{Power.Level:0.##}", Txt(22, bo ? CDanger : CBone, true, TextAnchor.MiddleRight));
+            GUI.Label(new Rect(r.x + 12 * s, y, 120 * s, 22 * s), bo ? "BLACKOUT" : "POWER", Txt(15, A(bo ? CDanger : CSteelHi, k)));
+            GUI.Label(new Rect(r.x + 100 * s, y, r.width - 112 * s, 22 * s), bo ? $"{Power.Blackout:0}s" : $"x{Power.Level:0.##}", Txt(22, A(bo ? CDanger : CBone, k), true, TextAnchor.MiddleRight));
             var br = new Rect(r.x + 12 * s, y + 28 * s, r.width - 24 * s, 8 * s);
-            Fill(br, CSteelLo); Fill(new Rect(br.x, br.y, br.width * Mathf.Clamp01(bo ? 0f : Power.Level), br.height), bo || Power.Level < 0.5f ? CDanger : CBrass);
+            Fill(br, A(CSteelLo, k)); Fill(new Rect(br.x, br.y, br.width * Mathf.Clamp01(bo ? 0f : Power.Level), br.height), A(bo || Power.Level < 0.5f ? CDanger : CBrass, k));
         }
 
         // ---- 4: the prompt band (918-958): one message, the first word a key cap when it is a key

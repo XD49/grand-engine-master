@@ -52,6 +52,13 @@ namespace GrandEngine
         public float hp = -1; // v8 slice 2: -1 = full health
         public float MaxHp => kind == BKind.Wall ? Fight.WallHp : kind == BKind.Chest ? Fight.ChestHp : Fight.BuildingHp;
         public float HpFrac => hp < 0 ? 1f : hp / MaxHp;
+        // HUD v1 Alt labels (ui-alt-labels A): what the building holds (name, count, cap; cap 0 = no cap), or where it moves things
+        public virtual bool AltInfo(out string name, out int n, out int cap) { name = null; n = cap = 0; return false; }
+        public virtual string AltRoute => null;
+        // Building state icons (UI hotbar icon set v1, section 3): the raw state this frame, 0 = none, 1 Damaged, 2 No power,
+        // 3 No fuel, 4 No input, 5 Output full (the lowest number wins). StateIcons adds the 1.5 s grace.
+        public virtual int RawState => BaseState;
+        protected int BaseState => wrecked ? 0 : hp >= 0 && HpFrac < 0.999f ? 1 : Power.Needs(this) && Power.At(this) < 0.5f ? 2 : 0;
         public void Damage(float d)
         {
             if (wrecked || this is EngineCore) return;

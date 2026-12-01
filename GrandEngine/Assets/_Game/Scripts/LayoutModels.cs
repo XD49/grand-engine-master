@@ -15,13 +15,14 @@ namespace GrandEngine
         const string Dir = "Assets/_Game/Art/Layout";
         static readonly Dictionary<string, GameObject> cache = new Dictionary<string, GameObject>();
 
-        // a pinned version (knob <prefix knob> = N picks _vNN), else the highest; the Gasket is pinned to v05 (the 49 m lock: v06 is the far-wall reading)
+        // a pinned version (knob <prefix knob> = N picks _vNN), else the highest; the Gasket is pinned by gasket_model_ver (7 = reading 1)
         static int Pin(string prefix) => prefix == Gasket ? Knobs.GetI("gasket_model_ver", 5) : prefix == Outline ? Knobs.GetI("outline_model_ver", 0) : 0;
         public static GameObject Source(string prefix)
         {
             if (!On) return null;
-            if (cache.TryGetValue(prefix, out var hit) && hit) return hit;
             int pin = Pin(prefix); string want = pin > 0 ? $"{prefix}_v{pin:00}" : null;
+            string ck = prefix + "#" + pin; // keyed by the pin too: the cache outlives Play mode when the domain doesn't reload
+            if (cache.TryGetValue(ck, out var hit) && hit) return hit;
             GameObject best = null;
 #if UNITY_EDITOR
             string bestName = null, bestPath = null;
@@ -37,7 +38,7 @@ namespace GrandEngine
             foreach (var go in Resources.LoadAll<GameObject>("Layout"))
                 if (go.name.StartsWith(prefix) && (want == null || go.name == want) && (best == null || string.CompareOrdinal(go.name, best.name) > 0)) best = go;
 #endif
-            cache[prefix] = best;
+            cache[ck] = best;
             return best;
         }
 
@@ -57,6 +58,59 @@ namespace GrandEngine
                 if (colLayer >= 0) mf.gameObject.layer = colLayer;
             }
             Telemetry.Log("layout_model", "model", src.name, "tag", tag ?? "");
+            return go;
+        }
+
+        // Art's ore patch game model (Art - Ore patch game model s0.md): one PH_OrePatch_<Ore>_s0_vNN per ore type, the ring-0
+        // starter pair (two 2x2 veins 3 m apart, a 5 x 2 foot). Pinned by ore_model_ver (8 = the approved v08; 0 = off, code blob).
+        // Pivot at the foot centre on the ground, long axis along X. Decals get an alpha-blended, point-filtered material here.
+        public static GameObject OrePatch(OreType t)
+        {
+            int ver = Knobs.GetI("ore_model_ver", 8);
+            if (!On || ver <= 0) return null;
+            string key = $"PH_OrePatch_{t}_s0_v{ver:00}";
+            if (cache.TryGetValue(key, out var hit)) return hit;
+            GameObject go = null;
+#if UNITY_EDITOR
+            go = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Game/Art/Ore/{key}.fbx");
+#else
+            go = Resources.Load<GameObject>("Ore/" + key);
+#endif
+            if (!go) Placeholder(key);
+            cache[key] = go;
+            return go;
+        }
+        static readonly Dictionary<Texture, Material> decalMats = new Dictionary<Texture, Material>();
+        public static GameObject PlaceOrePatch(OreType t, Vector3 at, bool alongZ, Transform parent)
+        {
+            var src = OrePatch(t);
+            if (!src) return null;
+            var go = Object.Instantiate(src, at, Quaternion.Euler(0, alongZ ? 90f : 0f, 0) * src.transform.rotation);
+            go.name = src.name;
+            if (parent) go.transform.SetParent(parent, true);
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!r.name.Contains("Decal")) continue;
+                bool frost = r.name.StartsWith("Frost");
+                var tex = r.sharedMaterial ? r.sharedMaterial.mainTexture : null;
+#if UNITY_EDITOR
+                if (!tex) tex = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Game/Art/Ore/{(frost ? "frostdecal" : "oredecal")}_{t}_v{Knobs.GetI("ore_model_ver", 8):00}.png");
+#endif
+                if (!tex) continue;
+                if (!decalMats.TryGetValue(tex, out var m) || !m)
+                {
+                    tex.filterMode = FilterMode.Point;
+                    m = new Material(Prim.Lit) { color = Color.white, mainTexture = tex };
+                    m.SetTexture("_BaseMap", tex);
+                    m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetFloat("_ZWrite", 0f); m.SetFloat("_Smoothness", 0.1f);
+                    m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                    m.renderQueue = 3000 + (frost ? 1 : 0); // OreDecal under FrostDecal
+                    decalMats[tex] = m;
+                }
+                r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            Telemetry.Log("layout_model", "model", src.name, "tag", alongZ ? "z" : "x");
             return go;
         }
 

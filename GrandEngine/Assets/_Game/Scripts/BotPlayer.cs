@@ -295,7 +295,8 @@ namespace GrandEngine
                 int sx = mx > x ? 1 : -1, hd = sx > 0 ? 1 : 3;
                 for (int xx = x; xx != mx; xx += sx) { l.Add(new Vector2Int(xx, row)); dirs.Add(hd); }
             }
-            for (int y = row; y <= B; y++) { l.Add(new Vector2Int(mx, y)); dirs.Add(0); }
+            int stop = B - (Layout.TraysOn ? Layout.SplitDepth : 0); // A trays: the lane ends on the front feed tile (row 2) and tips into the pit
+            for (int y = row; y <= stop; y++) { l.Add(new Vector2Int(mx, y)); dirs.Add(0); }
             foreach (var t in l) if (!Grid.Free(t)) return null;
             return l;
         }
@@ -592,7 +593,9 @@ namespace GrandEngine
             In.FakeRelease(K.Interact);
         }
 
-        Vector3 EngineSpot() => Layout.MouthsOn ? new Vector3(0f, 0, B - 1.2f) : new Vector3(1.5f, 0, -16.2f); // at the output mouth (old: reach ends at |z| 17.1)
+        // Systems' A spots (Intake trays out of the outline): bars (2, o 2.5), fuel (+-9, o 2.5), ore (+-16, o 2.5), off every bot lane
+        static float SpotO => -(EngineCore.Half + Knobs.Get("bot_spot_out_m", 2.5f));
+        Vector3 EngineSpot() => Layout.TraysOn ? new Vector3(2f, 0, SpotO) : Layout.MouthsOn ? new Vector3(0f, 0, B - 1.2f) : new Vector3(1.5f, 0, -16.2f); // at the output mouth (old: reach ends at |z| 17.1)
         // where to stand to feed: one spot per input mouth on the south side (M1's two mouths share the output spot)
         List<Vector3> FeedSpots()
         {
@@ -601,6 +604,13 @@ namespace GrandEngine
             foreach (var m in Layout.List)
             {
                 if (!m.open || m.role == Layout.Role.Out) continue;
+                if (Layout.TraysOn)
+                {
+                    float sx = Mathf.Sign(Layout.TileOf(2, m.offset).x);
+                    var a = new Vector3(sx * (m.role == Layout.Role.Fuel ? Knobs.Get("bot_spot_fuel_x", 9f) : Knobs.Get("bot_spot_ore_x", 16f)), 0, SpotO);
+                    if (!l.Contains(a)) l.Add(a);
+                    continue;
+                }
                 var w = Grid.ToWorld(Layout.TileOf(2, m.offset)) + new Vector3(0, 0, -1.2f);
                 if ((w - EngineSpot()).sqrMagnitude < 6f) w = EngineSpot();
                 if (!l.Contains(w)) l.Add(w);

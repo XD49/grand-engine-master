@@ -385,6 +385,7 @@ namespace GrandEngine
             e.Combos.BonusMult = () => e.InRed ? Tune.RedPay : 1f;
             e.ring = BlastRing.Make();
             Grid.Register(e);
+            Layout.ClaimTrays(e); // A trays: the pit tiles out of the face are the engine's
             Grid.all.Remove(e); // the engine runs its own Update
             return e;
         }

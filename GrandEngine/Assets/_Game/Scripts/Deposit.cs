@@ -23,6 +23,13 @@ namespace GrandEngine
         public int frozenFace = -1;
         public bool Frozen => frozenFace >= 0 && !Fight.Open[frozenFace];
         GameObject frost;
+        // Art's ore patch model (v08) brings its own Frost node: it replaces the Crust/Ice boxes and hides when the face opens
+        public void UseModelFrost(GameObject f)
+        {
+            if (frost) Destroy(frost);
+            frost = frozenFace >= 0 ? f : null; // an open-face pair just hides it (no thaw event)
+            if (f) f.SetActive(Frozen);
+        }
         public void Freeze(int face)
         {
             frozenFace = face;
@@ -38,7 +45,7 @@ namespace GrandEngine
         }
         void Update()
         {
-            if (frost && !Frozen) { Destroy(frost); frost = null; Telemetry.Log("ore_thaw", "type", type.ToString(), "face", Fight.SideName(frozenFace), "x", origin.x, "y", origin.y); }
+            if (frost && !Frozen) { if (frost.transform.parent == transform) Destroy(frost); else frost.SetActive(false); frost = null; Telemetry.Log("ore_thaw", "type", type.ToString(), "face", Fight.SideName(frozenFace), "x", origin.x, "y", origin.y); }
         }
         public Vector3 Centre => new Vector3(origin.x + (size - 1) * 0.5f, 0, origin.y + (size - 1) * 0.5f);
         public bool Big => size >= 3;
@@ -332,6 +339,8 @@ namespace GrandEngine
 
         public override bool OutputsTo(Vector2Int to) => to == Front;
         public override bool CanTake(OreType ore, Vector2Int from) => Ore.Raw(ore) && from != Front && input.Count < 2;
+        public override bool AltInfo(out string name, out int n, out int cap) { name = "ore"; n = input.Count; cap = 2; return true; }
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : output != null ? 5 : input.Count == 0 ? 4 : 0; } }
         public override void Take(OreType ore, Vector2Int from) => input.Enqueue(ore);
 
         public override void Tick(float dt)
@@ -377,6 +386,8 @@ namespace GrandEngine
         }
 
         public override bool CanTake(OreType ore, Vector2Int from) => stock < 3 && ((ore == OreType.Lens && lens < 1) || (ore == OreType.AuriteCut && cut < 2));
+        public override bool AltInfo(out string name, out int n, out int cap) { name = "charges"; n = stock; cap = 3; return true; }
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : stock >= 3 ? 5 : lens < 1 || cut < 2 ? 4 : 0; } }
         public override void Take(OreType ore, Vector2Int from) { if (ore == OreType.Lens) lens++; else cut++; }
         public float Progress => t / Tune.ForgeTime;
         public string Info => $"Charge forge: lens {lens}/1, cut aurite {cut}/2   {Mathf.RoundToInt(Progress * 100)}%   charges waiting {stock}";
@@ -427,6 +438,8 @@ namespace GrandEngine
 
         public int TakeCharges() { int n = charges; charges = 0; if (orb) Destroy(orb); orb = null; return n; }
 
+        public override bool AltInfo(out string name, out int n, out int cap) { name = deposit ? Ore.Name(deposit.type).ToLower() : "ore"; n = buffer.Count; cap = 6; return true; }
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : buffer.Count >= 6 ? 5 : 0; } }
         public float Mult => (kind == BKind.BigDrill ? Tune.BigDrillMult : 1f) * Tech.DrillMult; // v7.4: crude drills mine at half speed until researched
         public float Interval => Tune.DrillInterval / (deposit.rate * Mult * deposit.OmenRate);
 

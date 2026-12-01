@@ -32,6 +32,8 @@ namespace GrandEngine
         public int CountOf(OreType t) { int n = 0; foreach (var x in items) if (x == t) n++; return n; }
         public bool Accepts(OreType t) => IsPack(t) && CountOf(t) < PerKind;
         public override bool CanRotate => false;
+        public override bool AltInfo(out string name, out int n, out int cap) { name = "packs"; n = items.Count; cap = PerKind * Packs.Length; return true; }
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : items.Count == 0 ? 4 : 0; } }
         public override bool OutputsTo(Vector2Int to) => false;
         public override bool CanTake(OreType t, Vector2Int from) => Accepts(t);
         public override void Take(OreType t, Vector2Int from) => items.Add(t);

@@ -1,6 +1,6 @@
 layout,id,role,offset,width,depth,opens_at,sort
-Z2,inL,split,-11,2,2,0,
+Z2,inL,split,-14,4,2,0,
 Z2,outL,out,-4,2,2,side_out,any
 Z2,out,out,-1,3,2,0,any
 Z2,outR,out,3,2,2,side_out,any
-Z2,inR,split,10,2,2,0,
+Z2,inR,split,11,4,2,0,

@@ -1,8 +1,18 @@
-# Coder handover (updated 2026-12-02 ~04:45)
+# Coder handover (updated 2026-12-02 ~06:00)
 
 Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push or switch branches; the Lead commits.
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
+
+## DONE 2026-12-02 ~06:00: A trays, v08 ore patches, Alt labels, carry auto-hide, state icons (uncommitted)
+- Models: gasket_model_ver 7; outline_model_ver pinned to 7 (v08/v09 are on disk and "0 = highest" would load v09 before the LD's clash check).
+- A trays (trays v04): trays.csv inL split -14 w4, inR split 11 w4. A split tray = inner half fuel (+-11..12), outer half ore (+-13..14) (`Layout.SplitFuel`); the old extra ring-tile ore mouth only for 2-wide trays. `Layout.ClaimTrays` (called in EngineCore.Make) puts the pit tiles (rows 0-1) in the grid as the engine: nothing can be built there, and `InputAt` takes an item when the belt / inserter on `from` points (its Front) into a tray tile of the right kind (`TrayTile`, `TrayFed`). Side feeds work from columns +-10 (fuel) / +-15 (ore), front feeds from row 2.
+- Stair apron: knobs stair_apron_from 6, stair_apron_along 3 = x 6..8.5 rows 0-2; column 9 buildable.
+- Bot: spots from knobs bot_spot_out_m 2.5, bot_spot_fuel_x 9, bot_spot_ore_x 16, bars at (2, o 2.5); its tray lane ends on row 2 (B - SplitDepth). MakeTrays fallback boxes now sit out of the face.
+- Ore patches: knob ore_model_ver 8 (v09 waits). `LayoutModels.PlaceOrePatch` loads Art/Ore/PH_OrePatch_<Ore>_s0_vNN, makes the decals alpha-blended + point-filtered. `Layout.OrePatchModel` swaps the code blob for every ring-0 5x2 pair (south ones thawed, 12 frozen); `Deposit.UseModelFrost` replaces the Crust/Ice boxes; Frost hides on thaw (checked: north open -> 4/4 hidden).
+- HUD (`Scripts/HudAlt.cs`): building virtuals `AltInfo` / `AltRoute` / `RawState` (Grid.cs Building + Drill, Smelter, Forge, Chest, Inserter, Lab, Assembler). Hold Alt (not in fight) -> labels 20 px, nearest wins, never over the player or the prompt band, engine basins + bar plates per open side, the state icon leads; prompt band "ALT: Held: ..." the first 3 holds. State icons: ICO_State_*_v01 point-filtered, >= 32 px x s, brightness pulse 1 s, grace state_icon_grace_s 1.5, fight shows Damaged only. No fuel (3) is unused: no building burns fuel today. Carry plate auto-hides (carry_show_s 3, carry_near_cap 0.8 of carry_cap 0 = off: no carry cap exists, carry_always 0), change shown as +N / -N. `Hud.AltForce` is a test hook.
+- Checked: compile clean, 28 tests pass, screenshots (Alt on/off, icons, carry +2, frozen + thawed patches), bot 5 min x2: coal lane ends at (-11,-26) into the fuel pit, 12/12 coal, 0 place fails, 0 teleports.
+- Waiting: PC1 reading-1 logs for Systems' minute-by-minute (none newer than 03:00); bar plates out (sys-plates-out card) not locked, plates still inside.
 
 ## DONE 2026-12-02 ~04:45: HUD v1 + #41 + chained-shift feedback + C3 R=15 fixes (uncommitted)
 - New `Scripts/HudV1.cs` (palette, plates, objective + research + L4 hint top left, engine gauge with the Noise ring + trays plate top right, carry/power bottom left, prompt band 918-958 with key caps and a progress underline, build label at the cursor, F12 debug block, spiked star markers, chained-shift helpers). Flag is `Hud.DebugOn` (not `Debug`: it would hide UnityEngine.Debug).

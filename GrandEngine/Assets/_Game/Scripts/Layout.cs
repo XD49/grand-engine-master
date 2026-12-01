@@ -79,11 +79,65 @@ namespace GrandEngine
                 Trays.Add(new Tray { id = r[1].Trim(), role = role, offset = off, width = Mathf.Max(1, w), depth = Mathf.Max(1, dp), opens = opens });
                 int inner = Mathf.Abs(off) < Mathf.Abs(off + w - 1) ? off : off + w - 1, outer = inner == off ? off + w - 1 : off;
                 for (int c = off; c < off + w; c++)
-                    mouths.Add(new Mouth { offset = c, role = role == "out" ? Role.Out : role == "split" ? (c == inner ? Role.Fuel : Role.Ore) : role == "fuel" ? Role.Fuel : role == "ore" ? Role.Ore : Role.Any, opens = opens, tray = r[1].Trim() });
-                if (role == "split") mouths.Add(new Mouth { offset = outer + (outer < 0 ? -1 : 1), role = Role.Ore, opens = opens, tray = r[1].Trim() });
+                    mouths.Add(new Mouth { offset = c, role = role == "out" ? Role.Out : role == "split" ? (SplitFuel(c, off, w) ? Role.Fuel : Role.Ore) : role == "fuel" ? Role.Fuel : role == "ore" ? Role.Ore : Role.Any, opens = opens, tray = r[1].Trim() });
+                if (role == "split" && w <= 2) mouths.Add(new Mouth { offset = outer + (outer < 0 ? -1 : 1), role = Role.Ore, opens = opens, tray = r[1].Trim() }); // the old 2-wide basin's ring tile
             }
         }
 
+        // A split tray: the half nearer the face centre is fuel, the outer half ore (trays v04: fuel +-11..12, ore +-13..14).
+        public static bool SplitFuel(int c, int off, int w)
+        {
+            int k = Mathf.Abs(off) < Mathf.Abs(off + w - 1) ? c - off : off + w - 1 - c; // 0 = the column nearest the centre
+            return k < (w + 1) / 2;
+        }
+
+        // Z2 A trays (trays v04, Locked sys-engine-trays-sym): each split tray is a sunk pit OUT of the face, rows 0..depth-1.
+        // Its tiles belong to the engine in the grid, so nothing can be built there, and a belt or inserter pointing into one feeds it.
+        public static bool TrayTile(Vector2Int t, out Role role)
+        {
+            role = Role.Any;
+            if (!TraysOn) return false;
+            var l = List;
+            for (int s = 0; s < 4; s++)
+            {
+                var d = Grid.Dirs[s]; int row = t.x * d.x + t.y * d.y - T;
+                if (row < 0) continue;
+                int off = OffsetOf(t, s);
+                foreach (var tr in Trays)
+                {
+                    if (tr.role != "split" || !tr.open || row >= tr.depth || off < tr.offset || off >= tr.offset + tr.width) continue;
+                    foreach (var m in l) if (m.tray == tr.id && m.offset == off) { role = m.role; return true; }
+                }
+            }
+            return false;
+        }
+        public static int SplitDepth { get { var l = List; int dp = 0; foreach (var tr in Trays) if (tr.role == "split") dp = Mathf.Max(dp, tr.depth); return dp; } }
+        // The engine owns the tray tiles (all four sides; closed sides refuse items in EngineCore.SideAccepts).
+        public static void ClaimTrays(Building e)
+        {
+            if (!TraysOn) return;
+            var l = List;
+            for (int s = 0; s < 4; s++)
+                foreach (var tr in Trays)
+                {
+                    if (tr.role != "split" || !tr.open) continue;
+                    for (int c = tr.offset; c < tr.offset + tr.width; c++)
+                        for (int r = 0; r < tr.depth; r++)
+                        {
+                            var t = TileOf(s, c) + Grid.Dirs[s] * r;
+                            if (Grid.Free(t)) Grid.map[t] = e;
+                        }
+                }
+        }
+        // Which tray tile does the belt / inserter on `from` point into? (null building: any tray tile next to it, e.g. a test)
+        static bool TrayFed(Vector2Int from, out Role role)
+        {
+            role = Role.Any;
+            var b = Grid.At(from);
+            if (b != null && !(b is EngineCore)) return TrayTile(b.Front, out role);
+            for (int i = 0; i < 4; i++) if (TrayTile(from + Grid.Dirs[i], out role)) return true;
+            return false;
+        }
         // Z2 build rules near each face: the stair feet keep a no-build apron (stair_apron 2 along x 3 out), and the centre bay
         // (centre_bay_half 5 either side, centre_bay_depth 4 out) takes only low parts: belts, inserters, splitters, walls.
         public static string ZoneSays(BKind k, Vector2Int t)
@@ -93,7 +147,8 @@ namespace GrandEngine
             {
                 var d = Grid.Dirs[s]; int row = t.x * d.x + t.y * d.y - T, a = Mathf.Abs(OffsetOf(t, s));
                 if (row < 0) continue;
-                if (Knobs.GetI("stair_count", 2) >= 2 && row < Knobs.GetI("stair_apron_out", 3) && a >= 7 && a < 7 + Knobs.GetI("stair_apron_along", 2)) return "Keep the stair foot clear";
+                int af = Knobs.GetI("stair_apron_from", 6); // A trays: x +-6..8.5, rows 0-2 (column 9 stays buildable: the side feed picks from it)
+                if (Knobs.GetI("stair_count", 2) >= 2 && row < Knobs.GetI("stair_apron_out", 3) && a >= af && a < af + Knobs.GetI("stair_apron_along", 3)) return "Keep the stair foot clear";
                 if (Knobs.GetI("centre_bay_low", 1) == 1 && row < Knobs.GetI("centre_bay_depth", 4) && a <= Knobs.GetI("centre_bay_half", 5)
                     && k != BKind.Belt && k != BKind.Inserter && k != BKind.Splitter && k != BKind.Wall) return "Only low parts in front of the bar plates: belts, inserters, splitters, walls";
             }
@@ -128,7 +183,12 @@ namespace GrandEngine
         }
         public static bool Takes(Role r, OreType t) => r == Role.Fuel ? t == OreType.Coal || Ore.Part(t) : r == Role.Ore ? Ore.Raw(t) || Ore.Part(t) : r == Role.Any && EngineCore.Feedable(t);
         // Can an item come in from this tile (a belt end or an inserter on the mouth)?
-        public static bool InputAt(Vector2Int from, OreType t) => !MouthsOn || MouthAt(from, out var m) && m.role != Role.Out && Takes(m.role, t);
+        public static bool InputAt(Vector2Int from, OreType t)
+        {
+            if (!MouthsOn) return true;
+            if (TraysOn) return TrayFed(from, out var r) && Takes(r, t); // A trays: the tile pointed into must be a tray tile of the right kind
+            return MouthAt(from, out var m) && m.role != Role.Out && Takes(m.role, t);
+        }
         public static bool OutputAt(Vector2Int from) => !MouthsOn || MouthAt(from, out var m) && m.role == Role.Out;
         // Hand feeding and collecting: you stand at a mouth of an open side.
         public static bool NearMouth(Vector3 p, float reach, bool input)
@@ -324,6 +384,7 @@ namespace GrandEngine
             var used = new HashSet<Deposit>();
             foreach (var foot in Patches)
             {
+                if (OrePatchModel(foot, parent, used)) continue; // ring-0 starter pairs: Art's v08 model (frozen ones show its Frost)
                 float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; Deposit first = null;
                 foreach (var d in Deposit.All)
                 {
@@ -359,6 +420,24 @@ namespace GrandEngine
                     st.transform.localRotation = Quaternion.Euler(0, Random.Range(0, 360f), 0);
                 }
             }
+        }
+        // A 5 x 2 (or 2 x 5) ring-0 pair of one ore type gets Art's PH_OrePatch model instead of the code blob; its Frost node
+        // replaces the deposits' Crust/Ice boxes and hides on thaw. False (code blob) when it isn't such a pair or the file is missing.
+        static bool OrePatchModel(RectInt foot, Transform parent, HashSet<Deposit> used)
+        {
+            bool alongZ = foot.height > foot.width;
+            if ((alongZ ? foot.height : foot.width) != 5 || (alongZ ? foot.width : foot.height) != 2) return false;
+            var mine = new List<Deposit>();
+            foreach (var d in Deposit.All)
+                if (!used.Contains(d) && d.ring == 0 && d.size == 2 && foot.Contains(d.origin) && foot.Contains(d.origin + Vector2Int.one)) mine.Add(d);
+            if (mine.Count != 2 || mine[0].type != mine[1].type || mine[0].type == OreType.Aurite) return false;
+            var at = new Vector3((foot.xMin + foot.xMax - 1) * 0.5f, 0f, (foot.yMin + foot.yMax - 1) * 0.5f);
+            var go = LayoutModels.PlaceOrePatch(mine[0].type, at, alongZ, parent);
+            if (!go) return false;
+            var frost = LayoutModels.Find(go, "Frost");
+            foreach (var d in mine) { used.Add(d); if (frost) d.UseModelFrost(frost.gameObject); }
+            if (frost && mine[0].frozenFace < 0) frost.gameObject.SetActive(false);
+            return true;
         }
         static void PlaceRings(Transform parent, System.Action<int, int, int, OreType, float, Transform, int> placeAt)
         {
@@ -521,13 +600,12 @@ namespace GrandEngine
                     float dim = t.open ? 1f : 0.35f;
                     if (t.role == "split")
                     {
-                        int inner = Mathf.Abs(t.offset) < Mathf.Abs(t.offset + t.width - 1) ? t.offset : t.offset + t.width - 1;
                         for (int c = t.offset; c < t.offset + t.width; c++)
                         {
-                            var col = c == inner ? new Color(0.1f, 0.1f, 0.11f) : new Color(0.62f, 0.33f, 0.18f);
-                            Prim.Box("Basin_" + t.id, root, Size(0.95f, 1f, t.depth), At(c) - dir * (t.depth * 0.5f - 0.4f), col * dim, false);
+                            var col = Layout.SplitFuel(c, t.offset, t.width) ? new Color(0.1f, 0.1f, 0.11f) : new Color(0.62f, 0.33f, 0.18f);
+                            Prim.Box("Basin_" + t.id, root, Size(0.95f, 0.12f, t.depth - 0.05f), At(c) + dir * (t.depth * 0.5f) - Vector3.up * 0.4f, col * dim, false);
                         }
-                        Prim.Box("BasinRim_" + t.id, root, Size(t.width, 0.12f, 0.18f), At(t.offset + (t.width - 1) * 0.5f) + dir * 0.38f + Vector3.up * 1f, new Color(0.72f, 0.58f, 0.3f), false);
+                        Prim.Box("BasinRim_" + t.id, root, Size(t.width, 0.1f, 0.18f), At(t.offset + (t.width - 1) * 0.5f) + dir * t.depth + Vector3.up * 0.05f, new Color(0.72f, 0.58f, 0.3f), false);
                     }
                     else
                     {

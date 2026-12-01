@@ -1,0 +1,208 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // Building state icons (UI Designer - Hotbar icon set v1, section 3; Art ICO_State_*_v01): one icon per building, the worst
+    // state wins, a state must last state_icon_grace_s (1.5 s) first. Billboards drawn in screen space over the building,
+    // 1.2 m above its top, about 0.5 m across but never under 32 px (x UI scale), point-filtered, pulsing in brightness (1 s).
+    // Hidden in fight mode except Damaged.
+    public static class StateIcons
+    {
+        public static readonly string[] Names = { "", "Damaged", "NoPower", "NoFuel", "NoInput", "OutputFull" };
+        static readonly Texture2D[] tex = new Texture2D[6];
+        static bool loaded;
+        struct Seen { public int raw; public float since; }
+        static readonly Dictionary<Building, Seen> seen = new Dictionary<Building, Seen>();
+        static readonly Dictionary<Building, float> tops = new Dictionary<Building, float>();
+        public static Texture2D Tex(int st)
+        {
+            if (!loaded)
+            {
+                loaded = true;
+                for (int i = 1; i < 6; i++)
+                {
+#if UNITY_EDITOR
+                    tex[i] = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Game/Art/UI/StateIcons/ICO_State_{Names[i]}_v01.png");
+#else
+                    tex[i] = Resources.Load<Texture2D>($"UI/StateIcons/ICO_State_{Names[i]}_v01");
+#endif
+                    if (tex[i]) tex[i].filterMode = FilterMode.Point;
+                }
+            }
+            return st > 0 && st < 6 ? tex[st] : null;
+        }
+        // the state to show now (after the grace), 0 = none
+        public static int Shown(Building b)
+        {
+            int raw = b.RawState;
+            if (!seen.TryGetValue(b, out var s) || s.raw != raw) { s = new Seen { raw = raw, since = Time.time }; seen[b] = s; }
+            return raw > 0 && Time.time - s.since >= Knobs.Get("state_icon_grace_s", 1.5f) ? raw : 0;
+        }
+        // world point 1.2 m over the building's top (the top is measured once from its renderers)
+        public static Vector3 Anchor(Building b)
+        {
+            if (!tops.TryGetValue(b, out var top))
+            {
+                top = 0.5f;
+                foreach (var r in b.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, r.bounds.max.y);
+                tops[b] = top;
+            }
+            var c = b.transform.position;
+            if (b.size.x > 1 || b.size.y > 1) c = new Vector3(b.origin.x + (b.size.x - 1) * 0.5f, 0f, b.origin.y + (b.size.y - 1) * 0.5f);
+            return new Vector3(c.x, top + 1.2f, c.z);
+        }
+        public static void Forget() { seen.Clear(); tops.Clear(); }
+        public static void Prune() { var dead = new List<Building>(); foreach (var k in seen.Keys) if (!k) dead.Add(k); foreach (var k in dead) { seen.Remove(k); tops.Remove(k); } }
+    }
+
+    public partial class Hud
+    {
+        float altK; bool altWas; static int altPresses;
+        public static bool AltForce; // tests and screenshots: acts as a held Alt
+        float carryK, carryChangeT = -99f; int carryLast = -1, carryDelta;
+
+        // ---- building state icons over the world
+        void StateIconPass(float s)
+        {
+            var cam = Camera.main; if (!cam || Event.current.type != EventType.Repaint) return;
+            if (Time.frameCount % 300 == 0) StateIcons.Prune();
+            float pulse = 0.78f + 0.22f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f);
+            foreach (var b in Grid.all)
+            {
+                if (!b || b.wrecked) continue;
+                int st = StateIcons.Shown(b);
+                if (st == 0 || (Fight.On && st != 1)) continue;
+                var tx = StateIcons.Tex(st); if (!tx) continue;
+                var w = StateIcons.Anchor(b);
+                var p = cam.WorldToScreenPoint(w); if (p.z <= 0) continue;
+                float px = Mathf.Max(32f * s, Mathf.Abs(cam.WorldToScreenPoint(w + cam.transform.right * 0.5f).x - p.x));
+                var r = new Rect(p.x - px * 0.5f, Screen.height - p.y - px, px, px);
+                if (r.xMax < 0 || r.x > Screen.width || r.yMax < 0 || r.y > Screen.height) continue;
+                var old = GUI.color; GUI.color = new Color(pulse, pulse, pulse, 1f);
+                GUI.DrawTexture(r, tx, ScaleMode.ScaleToFit, true);
+                GUI.color = old;
+            }
+        }
+
+        // ---- hold Alt: what is inside everything (ui-alt-labels A)
+        void AltUpdate(float dt)
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            bool held = (AltForce || kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed)) && !Fight.On;
+            if (held && !altWas) altPresses++;
+            altWas = held;
+            altK = held ? Mathf.MoveTowards(altK, 1f, dt / 0.1f) : Mathf.MoveTowards(altK, 0f, dt / 0.15f);
+        }
+        // the prompt band line while Alt is held (the first 3 holds only)
+        string AltPrompt => altK > 0.5f && altPresses <= 3 ? "ALT: Held: what is inside everything" : null;
+
+        struct AltLabel { public Vector3 w; public string name, value; public Color vc; public int st; public float dist; }
+        readonly List<AltLabel> altList = new List<AltLabel>();
+        readonly List<Rect> altTaken = new List<Rect>();
+        void AltLabels(float s)
+        {
+            if (altK <= 0.01f || Fight.On || Event.current.type != EventType.Repaint) return;
+            var cam = Camera.main; if (!cam) return;
+            altList.Clear(); altTaken.Clear();
+            var cp = cam.transform.position;
+            foreach (var b in Grid.all)
+            {
+                if (!b || b.wrecked) continue;
+                string name, value; Color vc = CBone;
+                if (b.AltInfo(out name, out int n, out int cap))
+                {
+                    value = cap > 0 ? $"{n} / {cap}" : $"{n}";
+                    vc = cap > 0 && n >= cap ? CHeat : n == 0 ? CCold : CBone;
+                }
+                else if (b.AltRoute != null) { name = ""; value = b.AltRoute; }
+                else continue;
+                var w = StateIcons.Anchor(b);
+                altList.Add(new AltLabel { w = w, name = name, value = value, vc = vc, st = StateIcons.Shown(b), dist = (w - cp).sqrMagnitude });
+            }
+            EngineAltLabels(cp);
+            altList.Sort((a, c) => a.dist.CompareTo(c.dist)); // nearest first: it keeps its place, the farther one drops
+            // keep-out: the player and the prompt band
+            var en = Engineer.I; Rect player = default; bool hasPlayer = false;
+            if (en)
+            {
+                var a = cam.WorldToScreenPoint(en.transform.position); var b2 = cam.WorldToScreenPoint(en.transform.position + Vector3.up * 2f);
+                if (a.z > 0) { float top = Screen.height - b2.y, bot = Screen.height - a.y; player = new Rect(a.x - 40 * s, top - 8 * s, 80 * s, bot - top + 16 * s); hasPlayer = true; }
+            }
+            var band = new Rect(0, 918 * s, Screen.width, 40 * s);
+            var nameSt = Txt(20, A(CBone, 0.67f * altK)); var valSt = Txt(20, CBone, true);
+            foreach (var l in altList)
+            {
+                var p = cam.WorldToScreenPoint(l.w); if (p.z <= 0) continue;
+                float x = p.x, yb = Screen.height - p.y; // the stem foot
+                valSt.normal.textColor = A(l.vc, altK);
+                var nc = string.IsNullOrEmpty(l.name) ? Vector2.zero : nameSt.CalcSize(new GUIContent(l.name + " "));
+                var vcz = valSt.CalcSize(new GUIContent(l.value));
+                var tx = StateIcons.Tex(l.st);
+                float icon = tx ? 24 * s + 4 * s : 0f, pad = 8 * s, h = 28 * s;
+                float wdt = pad * 2 + icon + nc.x + vcz.x;
+                var r = new Rect(x - wdt * 0.5f, yb - 16 * s - h, wdt, h);
+                if (r.xMax < 0 || r.x > Screen.width || r.yMax < 0 || r.y > Screen.height) continue;
+                if (hasPlayer && r.Overlaps(player) || r.Overlaps(band)) continue;
+                bool clash = false; foreach (var t in altTaken) if (t.Overlaps(r)) { clash = true; break; }
+                if (clash) continue;
+                altTaken.Add(r);
+                Fill(new Rect(x - 1 * s, yb - 16 * s, 2 * s, 16 * s), A(l.vc, 0.6f * altK)); // the stem
+                Fill(r, A(CHaze, 0.9f * altK));
+                Border(r, 2 * s, A(l.vc, 0.6f * altK));
+                float cx = r.x + pad;
+                if (tx) { var old = GUI.color; GUI.color = new Color(1, 1, 1, altK); GUI.DrawTexture(new Rect(cx, r.y + (h - 24 * s) * 0.5f, 24 * s, 24 * s), tx, ScaleMode.ScaleToFit, true); GUI.color = old; cx += icon; }
+                if (nc.x > 0) { GUI.Label(new Rect(cx, r.y, nc.x, h), l.name + " ", nameSt); cx += nc.x; }
+                GUI.Label(new Rect(cx, r.y, vcz.x + 2, h), l.value, valSt);
+            }
+        }
+        // the engine's basins (fuel, ore) and bar plates on each open side; counts are the engine's shared chamber / hopper / tray
+        void EngineAltLabels(Vector3 cp)
+        {
+            var e = EngineCore.I; if (!e || !Layout.TraysOn) return;
+            var list = Layout.List;
+            for (int side = 0; side < 4; side++)
+            {
+                if (!EngineCore.SideOpen(side)) continue;
+                var d = Grid.Dirs[side]; var dir = new Vector3(d.x, 0, d.y);
+                foreach (var tr in Layout.Trays)
+                {
+                    if (!tr.open) continue;
+                    if (tr.role == "split")
+                    {
+                        float fs = 0, os = 0; int fn = 0, on = 0;
+                        for (int c = tr.offset; c < tr.offset + tr.width; c++) if (Layout.SplitFuel(c, tr.offset, tr.width)) { fs += c; fn++; } else { os += c; on++; }
+                        if (fn > 0) Add(side, fs / fn, dir * (tr.depth * 0.5f - 0.5f), "fuel", e.Count, GameState.Capacity);
+                        if (on > 0) Add(side, os / on, dir * (tr.depth * 0.5f - 0.5f), "ore", e.ForgeIn, GameState.Hopper);
+                    }
+                    else if (tr.id == "out") Add(side, tr.offset + (tr.width - 1) * 0.5f, -dir * 1f, "bars", e.output.Count, Tune.TrayCap);
+                }
+            }
+            void Add(int side, float off, Vector3 shift, string name, int n, int cap)
+            {
+                int a = Mathf.FloorToInt(off); float f = off - a;
+                var w = Vector3.Lerp(Grid.ToWorld(Layout.TileOf(side, a)), Grid.ToWorld(Layout.TileOf(side, a + 1)), f) + shift;
+                w.y = 1.3f;
+                var vc = cap > 0 && n >= cap ? CHeat : n == 0 ? CCold : CBone;
+                altList.Add(new AltLabel { w = w, name = name, value = $"{n} / {cap}", vc = vc, dist = (w - cp).sqrMagnitude });
+            }
+        }
+
+        // ---- carry auto-hide (ui-carry-autohide A): the plate alpha (carryK) and the last change (carryDelta), once per frame
+        void CarryUpdate(Engineer en, bool power, float dt)
+        {
+            int n = en.carry.Count;
+            if (carryLast >= 0 && n != carryLast) { carryDelta = n - carryLast; carryChangeT = Time.unscaledTime; }
+            carryLast = n;
+            int cap = Knobs.GetI("carry_cap", 0);
+            bool show = Time.unscaledTime - carryChangeT < Knobs.Get("carry_show_s", 3f)
+                || cap > 0 && n >= cap * Knobs.Get("carry_near_cap", 0.8f)
+                || power
+                || !string.IsNullOrEmpty(en.Hint) && en.Hint.StartsWith("E") && Layout.NearAnyMouth(en.transform.position)
+                || InvOpen
+                || Tutorial.Active && Tutorial.Cur < 3
+                || Knobs.GetI("carry_always", 0) == 1;
+            carryK = show ? Mathf.MoveTowards(carryK, 1f, dt / 0.1f) : Mathf.MoveTowards(carryK, 0f, dt / 0.3f);
+        }
+    }
+}

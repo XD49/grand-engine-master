@@ -26,6 +26,8 @@ namespace GrandEngine
         Renderer flag;
 
         public Recipe R => Recipes[recipe];
+        public override bool AltInfo(out string name, out int n, out int cap) { name = R.name.ToLower(); n = held.Count; cap = R.ins.Length; return true; }
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : held.Count == 0 ? 4 : 0; } }
 
         public static Assembler Make(Vector2Int tile, int dir)
         {

@@ -99,6 +99,8 @@ namespace GrandEngine
             EngineCorner(e, s, W);
             if (DebugOn) DebugBlock(e, en, sh, s, W);
             PileLabels(s);
+            StateIconPass(s); // building state icons (Art ICO_State v01)
+            AltLabels(s);     // hold Alt: what is inside everything
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
             if (e.Running) BurnUI(e, en, s, W, H);
@@ -113,6 +115,7 @@ namespace GrandEngine
                 if (!b.on && Ruin.Hover != null && string.IsNullOrEmpty(prompt)) prompt = Ruin.Hover.HintText;
                 if (en.MineProgress > 0) prog = en.MineProgress;
                 if (en.ShipHold > 0) { prog = en.ShipHold; pc = CEmber; }
+                if (string.IsNullOrEmpty(prompt) && AltPrompt != null) prompt = AltPrompt;
                 PromptBand(prompt, prog, pc, s, W);
             }
             if (b.on && !WindowOpen) BuildLabel(b, s);

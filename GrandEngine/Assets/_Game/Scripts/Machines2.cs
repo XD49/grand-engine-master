@@ -150,6 +150,7 @@ namespace GrandEngine
     {
         public static readonly List<Chest> All = new List<Chest>();
         public const int Cap = 400;
+        public override bool AltInfo(out string name, out int n, out int cap) { name = "chest"; n = items.Count; cap = Cap; return true; }
         public readonly List<OreType> items = new List<OreType>();
         readonly List<GameObject> vis = new List<GameObject>();
 
@@ -307,6 +308,9 @@ namespace GrandEngine
         }
 
         Vector2Int Back => origin - Grid.Dirs[dir];
+        static string Short(Building b) => b == null ? "ground" : b is EngineCore ? "tray" : b is BeltTile ? "belt" : b is Chest ? "chest" : b is Drill ? "drill" : b.kind.ToString().ToLower();
+        public override string AltRoute => (hand != null ? Ore.Name(hand.Value).ToLower() : Short(Grid.At(Back))) + " \u2192 " + Short(Grid.At(Front));
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : hand == null ? 4 : 0; } }
         public override bool CanRotate => true;
         public override bool OutputsTo(Vector2Int to) => to == Front;
 
