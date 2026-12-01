@@ -58,6 +58,8 @@ Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 li
 - 6: F worked in third person, but the burn then ran in Fight mode where Q/E are stroke keys. Igniting now calls `Fight.ToEngine()`; the engine hint shows "Hold F: ignite" even while carrying ore.
 - 8: `RelicBuild.FitToFootprint` scales each arm so the deck edge = `EngineCore.Half` (14.5 -> 15.5 m, about 7%); lever boxes not scaled.
 - 11: louder, longer `Sfx.Shot`/`Sfx.Pick`, new `Sfx.Chip` on each pick swing. Sound's real clips can replace them.
+- 12 shake: close-view shake scales `IsoCamera.ShakeRelic` 0.6 / `ShakeFight` 0.5 (were 0.12 / 0.15) and a light 0.03 rumble for the whole burn (`EngineCore`). 1.5 cm spread at low heat, more when hot.
+- 8 was done before the Lead said "wait for item 13"; it self-fits to `EngineCore.Half`, so a size change re-fits it. The Lead may ask to revert.
 - Diagnosis of 7, 10, 12: `reports/Coder - Playtest 1 diagnosis.md` (not built; waits for the director).
 
 ## Paused 2026-12-01 late: retune 5 batch (`reports/Systems - Build A retune 5.md`, `reports/Systems - Bot test plans R11-R13.md`)
