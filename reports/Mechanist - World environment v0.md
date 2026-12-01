@@ -1,6 +1,6 @@
 # Mechanist: World environment v0 (task #22)
 
-Grand Mechanist, 2026-12-01. Status: **draft**. Builds on the approved Lore whole picture v0.
+Grand Mechanist, 2026-12-01. Status: **cold world LOCKED** (gm-environment, 2026-12-01; Frostpunk-like is OK; the world turns peaceful at the end). Names updated to God Engines. Builds on the approved Lore whole picture v0.
 Director's ask: "Can we design the environment too? Are we in a desert? What should this world look like?" Cold is liked; a desert only if it is on purpose.
 Pictures: `reports/board/img/Mechanist - world cross-section.png` (mine, a diagram). Paintings per region come from Art (ComfyUI first look v02).
 
@@ -8,9 +8,9 @@ Pictures: `reports/board/img/Mechanist - world cross-section.png` (mine, a diagr
 **Yes, a desert, on purpose: a cold desert.** The world is dry because its water stopped moving, and cold because its fire went out. The only warm place is the ring around your engine.
 
 ## 2. Why it is a desert (the lore reason)
-- The Grand Engine ran the world's weather. Its heat drove the winds, and its **cooling system moved the water**: the Ancients' rivers were the god's coolant, pumped round the land and back.
-- At the Grand Ignition the god stalled. **The pumps stopped.** Rivers froze in the hills or dried into **salt pans** (white crust with a pale green stain, like dried coolant).
-- No heat means little rain or snow. What does fall is **grey snow**: frost mixed with the god's soot. It thickens toward the edge.
+- The God Engines ran the world's weather. Their heat drove the winds, and their **cooling system moved the water**: the Ancients' rivers were the God Engines' coolant, pumped round the land and back.
+- At the Fall the God Engines stalled. **The pumps stopped.** Rivers froze in the hills or dried into **salt pans** (white crust with a pale green stain, like dried coolant).
+- No heat means little rain or snow. What does fall is **grey snow**: frost mixed with the God Engines' soot. It thickens toward the edge.
 - So the land looks like a real high cold desert: dust, bare rock, salt flats, frost, thin wind. Real places to look at: the Gobi in winter, the Tibetan plateau, the Atacama altiplano.
 - **Coolant green** is the world's water colour: frozen lakes are pale green-white ice. Art note: keep the ice pale and dull so it never clashes with the bright green "being mended" glow.
 
@@ -30,7 +30,7 @@ Temperatures are a feel guide for Art and Sound, not numbers shown in the game.
 | Weather | Still and dry, light dust | Wind, morning frost, light grey-snow flurries | Gusty wind, drifting grey snow, morning ground mist | Strong wind, frequent grey snow, rime fog round the shafts | Grey snow always falling, smoke fog, short sight lines |
 | Sky | Clear, pale cold blue, low sun; at night stars and engine glow on the smoke | Same blue; a brown band on the horizon toward the edge | Hazier; the sun dimmer; the brown band higher | Dim; the sun a pale disc; the smoke wall stands on the horizon | No sun: a brown-black ceiling; rust glow by day, black at night but for Siphon lanterns |
 | Feel (day / night) | +8 °C / −2 °C (warm ring stays above freezing while the engine runs) | 0 / −8 | −5 / −15 | −15 / −25 | −30 and below |
-| How the cooling shows | Frost creeps in when the engine stalls | Dry canals (the god's coolant channels): white salt lines, green-stained stone | Frozen green streams; dead small engines rimed with frost | Rime on the giant temples, icicles from bore-tower lips, frozen oil seeps | Everything rimed; colour drains to grey |
+| How the cooling shows | Frost creeps in when the engine stalls | Dry canals (the God Engines' coolant channels): white salt lines, green-stained stone | Frozen green streams; dead small engines rimed with frost | Rime on the giant temples, icicles from bore-tower lips, frozen oil seeps | Everything rimed; colour drains to grey |
 | Culture (locked) | C on the engine, small A shrines | B + C | A + C | A + B + C, grandest | C, half buried |
 
 ## 5. Options for the director (the card)

@@ -52,3 +52,34 @@ GM, the team role that owns engine truth, lore and names (the Lexicon). Rules: `
 - New file: reports/Mechanist - World environment v0.md. Loop names v0 gained sections 6b (edge options) and 6c (on screen, use wave/lull, never "surge").
 - Scripts are in the scratchpad: env.ps1 (diagrams), cards.py (card JSON). They may be lost on reboot.
 - Next: add Art's paintings to gm-environment; after the director answers, update the Lexicon and Lore Bible; then rename the 67/71 techs.
+
+## HANDOVER 2026-12-01 (late): GM context near full. Start here.
+**Director answers** (Studio - Locked.md, lines 41-48):
+- God Engines (many) LOCKED; the base machine = Grand Engine.
+- "the Runaway" rejected.
+- Edge name: revise (Last Exhaust is the working name).
+- Loop names: NEW METHOD.
+- Cold world LOCKED (Frostpunk-like OK, peaceful at the end).
+- Engine = option 2 Flywheel Throne, but the area around the 4 towers is empty.
+
+**Done this chat (uncommitted):** God Engines knock-ons applied to `Mechanist - Lore whole picture v0.md` and `Mechanist - World environment v0.md`. The Fall is now "the Fall (name open)".
+
+**To do, in order** (Work list #7, #22, #26). Keep turns lean; no progress pings to the Lead.
+1. **Knock-ons left:**
+   - Relabel the region map and timeline: rerun scratchpad `lore.ps1`, changing "the Waking Engine (draft)" to "the Grand Engine" and "the Grand Ignition" to "the Fall"; add God Engine markers in the Deep.
+   - Lexicon (`Mechanist - Lexicon v0.md`): relic slot = Grand Engine, gods = God Engines, the Fall's name open.
+   - Scratchpad: C:\Users\User\AppData\Local\Temp\claude\8e4063593a6fe97b\c23a2819-d4d4-4c85-9d3c-4b74cf1ed631\scratchpad (lore.ps1, mock.ps1, env.ps1, who.ps1, cards*.py). It may be gone after a reboot.
+2. **#7 names v2.** Rule: a name is finished only with its LORE + GAME FUNCTION + ART/DESIGN IDEA, one panel per name, with a picture. Start with the most-used on-screen names, not all at once.
+   - Suggested first batch: Siphon, Knocker, Noise, Power Stroke, Pry bar.
+   - Also new options:
+     - Fall name, draft ideas: the Redline (ties to the on-screen REDLINE), the Great Stall, the Seizing, the Last Ignition, the Blowout.
+     - Edge name, draft ideas: the Cold Smoke, the Pall, the Smother, the Dead Air, the Soot Sea.
+   - Cards: gm-loop-names and gm-edge-name in board/mechanist.json get replaced.
+3. **#22 environment v2:**
+   - (a) Is phase 0 all deep cold, worked by hand, before the engine first gives heat? Check `Systems - Loop v3.md` and `Design - progression and tech tree.md` (tier 0 hand crank). Likely answer: yes. The warm ring starts at zero, and the first ignition melts the frost round the engine: the first big reward moment.
+   - (b) Points of interest so the cold desert isn't barren. Ideas: warm craters (fuel), dead small engines (salvage, Old Parts), Ancient shrines (lore plus small boosts), God Engine temples as far landmarks, frozen caravans or wreck fields (caches), coolant springs, Siphon nests, flywheel plazas (fight arenas).
+   - (c) Director also asked for the land's before/after art direction: lush trees, water, an engine-driven utopia at the end?
+   - Card gm-environment: replace it with a v2 card holding these answers, with pictures from Art.
+4. **#26 Flywheel Throne surround** (GM owns, Art helps): grey-box options for the empty area round the 4 towers, on one card with mockups.
+   - Draft ideas: lever-box shrines plus a firing-order dial floor; a coolant moat ring; a paved flywheel plaza with script; a grated shaft down to the God Engine under Home (glow); operator catwalks between the towers.
+   - Base files: `ArtSource/Relic/Options/PH_RelicOpt2_*_s0_v02.blend` (read only; ask Art for grey boxes).
