@@ -26,7 +26,7 @@
 ## Asks sent directly (2026-12-02)
 - **GM:** the court wall's name and lore, and a name for the smoke fronts.
 - **Art:** the stage-0 foundation (8 pieces of ~41.5 m, 0.6 m high, 1 m thick, 1 m tiles), later the frost crust and the front fog.
-- No replies yet.
+- **GM answered:** the wall is the Gasket (centre gates = intake ports, corners = exhaust ports; build action "reseal the Gasket"), and fronts are the Blow-by. Folded into both docs. Art hasn't replied yet.
 
 **Held by the Lead until the card:** the Systems, Coder, Art (front) and Sound asks in the R3 doc.
 

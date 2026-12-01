@@ -27,3 +27,6 @@ Notes:
 | Factory idle+mining | -32.3 | -34.6 | -30 | A 2.3 low; **B moved only -0.7 instead of +3.9: offset looks not applied** |
 | UI | no data | no data | -26 | unverified |
 Next knobs: ignition and shift +3.4, strike +5.2 (separate), factory A +2.3 more, factory B +4.6 more (or find why snd_b_factory_db did nothing), gun clips for B: raise baked peak by about 2 dB if the volume is clamped at 1.0. Raid total is -21.6 (A) and -27.3 (B); after these fixes lift master by about 3 dB and re-measure; B's total is 4 dB under A at the same engine level, so check what A adds that B does not.
+
+## Round 3 (logs 2026-12-02 00:27 A, 00:28 B), judged against the new ignition level (A -13.1, B -13.8; master +3 moved the whole scale)
+Running -26.0 (target ignition-14: -27.1 / -27.8) +1.1 / +1.8 OK. Combat A -19.9 (target -21.1) +1.2 OK; B -21.4 (target -21.8) OK. Strike A -9.3 (target -11.1) +1.8 OK; **B -6.9 (target -11.8) +4.9 too loud**: B strike -4 dB. Factory A -27.7 (target -31.1) **+3.4 too loud**: A factory -3 dB; B -30.0 (target -31.8) +1.8 OK. UI still no data. Raid total -18.4 / -19.6, close enough. With these two small trims the mix matches the approved ladder within about 2 dB; lock it after UI is in the script.

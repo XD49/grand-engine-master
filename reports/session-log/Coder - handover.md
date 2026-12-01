@@ -4,7 +4,13 @@ Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
 
-## NOW (after 3rd compaction, 2026-12-01 night)
+## NOW (2026-12-02, after 4th compaction)
+- Test bed + raid addendum committed by the Lead (4525f1e).
+- Sound round 2 done, uncommitted: knobs snd_new_catch_db 3.4, snd_new_strike_db 5.2, snd_master_db 3, snd_b_factory_old_db 2.3 (set B has no chip/place/craft clips, so the set-A chip dominated factory B), snd_b_factory_db 8.5, snd_b_combat_db 5.7 (gun B was ~0.35, not clamped, so raised the knob instead of re-baking). SoundSet CatchGain/StrikeGain/MasterGain/GainOld; EngineVoice catch lerp; Sfx boom x StrikeGain. FIX: MasterLimiter was lost after a world restart (Ensure found the dying listener); Bootstrap now adds it to the new camera. LoudLog 00-27-58 (A) / 00-28-50 (B) sent to Sound.
+- K1 done, uncommitted: new Scripts/TankBurst.cs (AddTank on Siphon/Knocker bodies, not Glowplugs; Make = flame pillar + point light + ore-coloured hot nuggets that arc, land, cool; Gusher taller + fountain; camera kick). Gleaner.cs: AddTank in Make, TankBurst.Make at the death drop, hoard Flash -> "GUSHER!   a Siphon's full tank". Visual only: armoured, no weak spot, no chain blast. Shots: reports/board/img/Coder - K1 tanks / tank burst / gusher.png. Tests 28 pass.
+- NEXT: tutorial when Systems sends the build order (sys-tutorial approved, 15 lessons). Mouths/lever held.
+
+## Older NOW (after 3rd compaction, 2026-12-01 night)
 - #36 hunter + dash: pushed 82eb4f1.
 - **Order: engine layout test bed (step 2b) -> K1 (visual only) -> finish the raid addendum.**
 - **Raid addendum: built, uncommitted, in the tree.** Files: Ruin.cs (new), Fight, Gleaner, Grid, Builder, Hud, HudFight, Engineer, knobs.csv. First-raid test: 10 Siphons + 3 hunters, 272 s, ruins made, no wave text, quiet end line. Still to do: editor tests + report.

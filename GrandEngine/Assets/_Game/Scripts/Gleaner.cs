@@ -83,6 +83,7 @@ namespace GrandEngine
                 var l = Prim.Shape(PrimitiveType.Sphere, "Lantern", g.body, Vector3.one * 0.26f, new Vector3(0, 1.28f, 0.34f), Color.white);
                 l.GetComponent<Renderer>().sharedMaterial = lantern;
             }
+            if (!hunter) TankBurst.AddTank(g.body, brute); // K1: the tank of stolen fuel on its back
             g.sack = Prim.Shape(PrimitiveType.Cube, "Sack", g.body, Vector3.one * 0.34f, new Vector3(0, brute ? 2.05f : 0.95f, -0.35f), Color.white).transform;
             g.sack.gameObject.SetActive(false);
             g.rends = g.body.GetComponentsInChildren<Renderer>(true);
@@ -500,9 +501,10 @@ namespace GrandEngine
             {
                 for (int k = 0; k < (brute ? 12 : 6); k++) drop.Add(t);
                 SurgeColumn.Make(p, Ore.Color(t)); Sfx.Surge(false);
-                EngineCore.I?.Flash?.Invoke($"A {(brute ? "Knocker" : "Siphon")}'s hoard!   (1 in {Mathf.RoundToInt(1f / mini)})", new Color(1f, 0.85f, 0.3f));
+                EngineCore.I?.Flash?.Invoke($"GUSHER!   a {(brute ? "Knocker" : "Siphon")}'s full tank", new Color(1f, 0.85f, 0.3f)); // K1 (gm-kill-reward)
             }
             else if (r < mini + plus) for (int k = 0; k < (brute ? 4 : 2); k++) drop.Add(t);
+            TankBurst.Make(p, drop, brute, r < mini); // K1: the tank bursts, a pillar of flame, the ore sprays out as hot nuggets
             if (drop.Count > 0) Spill.MakeMixed(p, drop);
             Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
             Sfx.Die(brute);
