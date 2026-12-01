@@ -35,3 +35,8 @@ No answer-first cards open right now. Next: Art's frost and ore patch card.
 - **Port 25 m locked** (director, 2026-12-02); objectives page v9; relayed to LD, Art (Gasket v05), Coder (footing row 49). Stray board copy 3R5p5XXU6Y9zXh8J5zQjuX: delete only on a yes.
 - **Coder queue:** R3 + frozen ore → FBX import hook + axis pick (per-face modules) → HUD v1 + #41 after the confirm. Each item: Lead commits, sends PC1 the check, relays results.
 - **Morning report** due to the director: built + tested, PC1 numbers, anything broken.
+
+## Latest (after 9ee63ac)
+- **Coder 9ee63ac pushed:** no-pause shift, nest relief, FBX import hook (outline v05, Gasket v06, trays x4), Gasket reading 1 (row 73). PC1 asked to run tutorial + bot 20 seed 2 + seed 0 x2; watch burns (3 vs 8 before).
+- **LD working grey box v02** built at row 73; 23 clashes (same on 4 faces): bot spots on belts (Systems); ±12 inserter in step 0, wall ends 5 cm into port, COL_Engine fills slots (Art). Relayed. Art reviewing; LD sends the file list after Art's OK. LD section 0 says "map 120": asked to write "map 240 (±120)".
+- **Tray redo drafted (Systems):** card sys-trays-out in reports/board/systems.json, doc "Systems - Intake trays out of the outline.md". A (pick) 4×2 twin tray per side, 2 m out, 8 feed points; B separate 2×2 + lane; C half out. HOLD the card until Systems says the LD + GM reads are in. Then post, retire ld-trays-z2-s0.

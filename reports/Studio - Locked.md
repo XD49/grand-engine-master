@@ -111,6 +111,8 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-02 | ui-hud-v1-final | **Yes, build HUD v1** as on the card (hotbar as low as possible, #41 wave-banner fix); plus the chained-shift feedback rules (feedback ≤ 0.45 s, a new shift cuts the old) | Coder, UI Designer |
 | 2026-12-02 | ld-gasket-far | **Reading 1: Gasket wall twice as far from the face** = 49 m out (wall row 73), court 147 m, 8 × 57 tiles, port 25 m. Ore moves out too: ring 0 stays 14.5-16.5 m, ring 1 32-38 m inside, ring 2 56-66 m outside; map 240 m; `front_wall_gap_m` 35; ring 2 power at stage 5 | Level Designer, Art, Systems, Coder |
 | 2026-12-02 | (director, C3) | **F (burn view) works only on the Pulpit**, at the lever, once the lever station lands; until then "near a mouth" stays. Hand feeding (E) stays at the trays: feed below, climb, burn | Coder, Systems, GM |
+| 2026-12-02 | ui-alt-labels a | **Hold Alt to show labels** on trays, basins, drills and inserters (what they hold, cap, where they move things; state icon leads). Hold, not toggle; off in fight mode; never covers the player or the prompt band | UI, Coder |
+| 2026-12-02 | ui-carry-autohide a | **Carry number auto-hides** when it hasn't changed; shows when it matters (amends HUD v1 "always on") | UI, Coder |
 
 ## Not locked yet (on the board)
 - Engine: objectives approved; next a play test of mouths, ore distance and the 1.5x outline, then the shape and the Art direction pass.

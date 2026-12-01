@@ -303,3 +303,13 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
 - Gasket v06 DONE (READING 1): PH_Gasket_s0_v06.fbx. Wall on row 73 (72.5..73.5), 8 × 57 tiles, port 25 m, court 147 m, colours, and Seal_<face> (rubble + COL_Seal) per face. v05 kept.
 - Director locked frost O1 Blob. The next frost step uses the LD's blob rule.
 - GM picked the drive: a brass ring gear on the flywheel's FRONT face near the rim, a pinion at (o -7.0, y 1.1) starting the shaft, and bevel at the Casting Wheel; the Casting Wheel turns slower overall. Relayed to Systems and the LD (grey box parts).
+- GM changed the drive: it starts at the flywheel HUB (pinion bevel at (0, o -7.0, y 4.5)), the shaft runs to (+0.6, o -4.2, y 3.0), and a larger bevel sits on the Casting Wheel axle. The rim ring gear is detail only. Outline v05 slot clears it (checked); no change needed. Systems is sending the exact band.
+- Coder confirmed: row 49 = 48.5..49.5 matches, the corner-gap knob is 4, COL_* is prefix-matched into hidden MeshColliders, the outline loader takes the highest version (v05). The Gasket stays pinned at v05 (knob gasket_model_ver) until v06 is committed. I told them to switch to 6 then.
+- Frost step 5 DONE (Lead OK, builds the locked O1): PH_OrePatch_{Iron,Coal,Copper}_s0_v07.fbx + decal PNGs in GrandEngine/Assets/_Game/Art/Ore/. One per frozen ore type; frozen ore is only ever the ring-0 pair.
+  - Pivot at the 5x2 foot centre, Frost empty to toggle on thaw, no colliders. 924 verts / 1,548 tris each; the ice is dense (flagged).
+  - Card: reports/board/img/Art - Frost crust step 5 ore patches.png. Notes: reports/Art - Ore patch game model s0.md.
+  - v05/v06 in Art/Ore are superseded (colours, PNG placement). My removal of them was blocked, so the Lead deletes them.
+- Reviewed the LD's engine working grey box s0 v01: OK.
+  - The reserve clash in Step0/Step1 does not reproduce on v05 (I re-ran their tri test). The only real hit is my COL_Engine box, which ignores the slots.
+  - The ±12 ore mouth back tile really is in Step0. The LD picks widening the recess to ±12.5; Systems decides.
+  - NEXT (needs the go): outline v06 = cut the slots (+ recesses) out of COL_Engine, plus the ±12.5 recess if Systems picks it. The lever/dial camera read waits for the lever part.
