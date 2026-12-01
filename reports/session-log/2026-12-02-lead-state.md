@@ -8,7 +8,10 @@
 - UI Designer HUD v1 build spec committed (b344981): hotbar 8 px from the bottom, #41 wave-banner fix plan.
 
 ## Waiting
-- **GM:** confirm the fight words "Get to / Hold the east seal", "SEAL CRACKS", "Hold E  Breach the east seal". After OK, tell the Coder.
+- **GM answered:** OK "Get to / Hold the east seal" and "SEAL CRACKS"; the prompt becomes **"Hold E  Pry open the east seal"** (pry bar is a locked name; "breach" may stay in code). Tell the Coder and UI Designer after the restart.
+
+## After the restart (director paused everyone; all chats idle)
+Send "continue" to: Art (was rerunning frost round 4 with the LD's final blob rule, no report yet) and Coder (reopen Unity, recompile, tutorial test, + the GM's prompt word). Others have nothing open.
 - **Art:** frost crust round 4 (B1 + crown, 2-3 non-square ore patch outlines, LD's blob rule) for one new card.
 - **Coder:** Unity froze again (tutorial loop bug, fixed in Tutorial.cs, untested). After the restart: reopen Unity, recompile, tutorial walk-through, bot run for the first raid by minute 12, then the queue: Z2 trays → build line, Gasket and ore knobs → R3 and frozen ore → HUD v1 + #41.
 - **Director (no rush):** PC1 raw logs push, stock sound licence source, rev-speed feel.
