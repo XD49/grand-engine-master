@@ -1,6 +1,8 @@
 # Team working plan v3 (Lead, 2026-12-01). Waiting on the director's yes
 
 ## Milestone 1: First Playable Loop
+**Update (director, 2026-12-01):** Milestone 1 = **the whole first side** (tier 0 + tier 1, everything before the east breach). The factory loop runs on its own (build → test → research → build more); raids **interrupt** it; later you can also choose to go raiding. New tech and bigger raids grow the first side. The first 30 minutes are only the first playtest window.
+
 **Goal:** a polished loop that is fun to play. You build the factory, feed the engine, a raid comes, you drop into third person and defend the base, you repair and upgrade, and the next raid hits harder.
 **Done when:** the director plays a 30-minute session, scores it, and says "this is fun, move on". Nothing else moves on until then.
 We don't know how many rounds it takes. We plan for many tweaks and keep going until it's fun.

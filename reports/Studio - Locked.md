@@ -18,6 +18,7 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | art-density | Density: stage 1 = 64 px/m, 2 verts/m; stage 2 = 128 px/m, 3 verts/m (creatures 4). | Art |
 | 2026-11-30 | (director) | **Game length: 8–12 h factory + 8–12 h fighting = about 16–24 h to wake the engine**, then one long open-ended world. Tier hours: `reports/Design - progression and tech tree.md` (east breach is tier 2, about 1:45–3:30 h). | All |
 | 2026-12-01 | (director) | **Milestone 1 = a first playable, polished loop**: build the factory, defend the base from raids. Nothing else moves on until this loop is fun. | All |
+| 2026-12-01 | (director) | **Loop shape:** the factory loop runs on its own whenever you're free (build, test, research, build more); raids **interrupt** it (Factorio-style); player-chosen raids come later. **M1 scope = the whole first side** (new tech + bigger raids before the second side). | All |
 | 2026-12-01 | (director) | **Cards about looks must show pictures** (mockups, renders, swatches). | All |
 | 2026-12-01 | (director) | **Rule questions for the whole game can come anytime** (density, palette, sound loudness and licences, naming), marked `Rule:`. **No double work**: one owner per task in the work list. | All |
 
