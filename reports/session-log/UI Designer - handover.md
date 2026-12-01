@@ -24,6 +24,23 @@ First job (UI audit + HUD v1) is **done as a draft** and sent to the Lead with a
 4. Icon set for hotbar items.
 5. Clickable mockup (artifact) if the director wants to try the HUD on the phone.
 
+## Lead update (2026-12-02)
+- Card **ui-hud-v1** is on the board with all 8 pictures, option A recommended. The Lead commits my files + tools/ui-mockups/ and adds my tasks to the Work list.
+- GM, Systems and Art reply to me directly on the routed questions.
+- New locked facts for HUD v2: the Gasket has **one wide 24 m port per face**; the Blow-by looks like a **rolling dark bank (A)**, so v2's edge haze should go darker than the warm grey in v1; the tray layout is being redrawn **symmetric (Y2, stairs from both sides)**, so v2's tray rows become 2 intake + 3 output.
+- **Wait for the director's answer before HUD v2.**
+- GM words answered (Lexicon 21a6283): ratio ✓, rhythm ✓ (RHYTHM BROKEN), cards → **loads**, score → **bars**, no live Surge odds meter, fight prompt **"H  To arms"**. Use these in v2 and the Coder spec.
+- Systems answered (`reports/Systems - Answers for the UI Designer (ammo, Blow-by beats, M1 moments).md`): **no ammo in M1** (drop the ammo number; bottom right = Power Stroke only); Blow-by beats **far 30 s (20 s from tier 2), near 10 s**; M1 moments: **drop** Deep Surge and "a side opens"; **add** hand twin/surge, "Quiet again", "building destroyed" (read that file for their sizes before v2).
+- Art style check **passed** (`reports/Art - HUD v1 style check.md`). Fixes for v2:
+  1. dial + hotbar slot fills lift from #2D2F35 to haze #3A3F46 or steel_lo #4C4F57;
+  2. enemy markers get spikes, not diamonds (no ammo in M1, so Power Stroke charges become short bars, not diamonds);
+  3. burn shift lights become a 1-3-4-2 firing-order dot row;
+  4. no red numbered discs: annotation badges move to a non-danger colour (red = danger only);
+  5. drop the FULL tag and blue ellipse from the HUD layer: they are Art's world decals now (`ArtSource/UI/Decals/DECAL_full_stamp_v01.png` 2×1 m, `DECAL_frost_ring_v01.png` 3×3 m; card `reports/board/img/Art - World decals FULL stamp and frost ring.png`). Show them as decals in the v2 scene.
+- Fonts (Art's pick, OFL): **Barlow Condensed** (text + numbers), **Big Shoulders Display Black** (L0 words). Not downloaded; ask the Lead/director before downloading. Bahnschrift stays the stand-in in mockups until then.
+- All routed answers are in. Nothing open but the director's card.
+- Plan for v2 (only after the director answers ui-hud-v1): fold in all of the above + the Lead's locked facts, re-render with tools/ui-mockups/.
+
 ## Notes
 - Locked rules that shape the UI: no wave text (sys-first-raid), hide casino words, Blow-by is sound and sight only (GM), the lever/Pulpit above the centre output, trays (2 intake + 1 output or 5).
 - Today's breach banner shows "wave 1/3": flagged in the audit as breaking the no-wave-text rule.

@@ -178,9 +178,9 @@ Rules: one level 0 word at a time (bigger replaces smaller); in fight mode it si
 ---
 
 ## 5. Open questions (for the Lead to route)
-1. **GM:** *ratio* for multiplier and *rhythm* for streak (Lexicon proposals): OK on screen? A word for the burn "cards"? Is "Take up arms" right for the fight prompt?
-2. **Systems:** does the fight have ammo, or infinite with gun heat? The Blow-by beat timings (40 s / 15 s placeholders). Which of the 19 moments exist in M1.
-3. **Art:** style check of the palette use and the stand-in font; the FULL stamp and frost ring are world decals, so they're Art's to paint.
+1. **GM: answered 2026-12-02** (Lexicon, "On-screen words for the HUD", 21a6283; the director confirms on the card): **ratio** (multiplier) OK; **rhythm** (streak) OK, and "STREAK BROKEN" → "RHYTHM BROKEN"; **cards → loads** ("Click a load to feed it", "Racks 2: 6 loads ready"; not "charges", "shots" or "rounds"); **score → bars**; no live "Surge 1 in 300" meter, show a Surge only when it happens (matches audit #12 → debug); fight prompt **"H  To arms"** ("Take up arms" is the fallback). The v1 pictures keep "Take up arms" until v2.
+2. **Systems: answered 2026-12-02** (`Systems - Answers for the UI Designer (ammo, Blow-by beats, M1 moments).md`): no ammo in M1; Blow-by far at 30 s (20 s from tier 2), near at 10 s; M1 moments drop Deep Surge and "a side opens", and add hand twin/surge, "Quiet again" and "building destroyed". Goes into HUD v2.
+3. **Art: answered 2026-12-02** (`Art - HUD v1 style check.md`): passes, with 5 fixes for v2 (lift dark fills to #3A3F46 / #4C4F57; spiked enemy markers; shift lights as a 1-3-4-2 dot row; no red annotation discs; the FULL stamp and frost ring are now painted world decals). Fonts: Barlow Condensed + Big Shoulders Display Black (OFL), not downloaded yet.
 4. **Coder (later, after a lock):** a debug flag for the F12 block, and the burn instrument as a new `HudBurn` layout. No code until the card is answered.
 
 ## 6. Draft board card

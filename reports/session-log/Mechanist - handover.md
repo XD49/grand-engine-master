@@ -101,3 +101,6 @@ GM, the team role that owns engine truth, lore and names (the Lexicon). Rules: `
 - Locked direction: the first raid has Siphons (steal) + a new hunter that attacks the Driver, Helldivers-style, before Knockers.
 - Draft name ideas to test against the role: Swarf (sharp metal shavings; a cutting swarm), Rasp (a file; they grind), Tappet (named for their ticking), Glowplug (drawn to the Driver's body heat). Lore hook: Siphons want your fuel; the hunters want your heat, the warmest thing outside the engine.
 - Wait for Systems' role, then do name + lore + function + look (names rule). #31 engine card stays first.
+
+## Rule reminder (Lead, 2026-12-02)
+- **Only the Lead commits.** GM leaves files uncommitted and sends the Lead the paths.
