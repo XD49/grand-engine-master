@@ -3,6 +3,12 @@
 
 Picture: `reports/board/img/Level Designer - Engine working grey box s0 v05.png`. v01–v04 files are kept.
 
+**v05b (2026-12-02): re-run on Art's outline v08, 0 clashes.** The intake recess is gone, and two Lips arches per tray sit at |a| 11.5 / 13.5 with the hood brow (o 0..0.3, y 1.55..1.97).
+- The first run had 16 hits, one per side-feed inserter on row 0 (±10 and ±15): Art's arch frame (o 0..0.12, up to 1.54 m) sits inside the inserter's drop/pick tile.
+- That frame sits on the pit's back wall (o 0..0.15), 0.38 m behind where the arm drops (tile centre o 0.5). So the Insert rule now allows `Arch_*`, like the basin itself.
+- The hood brow starts at 1.55 m, above every insert volume (top 1.0 m): clear.
+- Renders are `*_row73_v05b.png`.
+
 **v05 (2026-12-02): tray option A in, 0 clashes.** Against Art's outline **v07** (recess only the centre bay, mouth arch over each tray) and Gasket v07.
 - Trays v04 (`LD_Trays_Z2_s0.fbx`, re-exported): per side one 4×2 twin pit at rows 0–1 (o 0..2), fuel tiles ±11..12 (inner), ore ±13..14 (outer). Floor −0.45, rim +0.10, iron divider at ±12.5, lit lip on the front and both side edges. Names unchanged: `Basin_inL/inR`, `BasinDivider_`, `BasinLip_`, `BasinFuel_`, `BasinOre_` (+ `COL_Basin_*`).
 - The `VOL_TraySlot` volumes are gone. New volumes per side (names end `_S`):
