@@ -9,16 +9,53 @@
       "details": [
         "The relic's plus shape (four arms around the beam pit) is the holy sign in every option. Shape rule in all options: circles and plus signs = the Engine God (old, holy); boxes and bolted plates = the player's own builds (new, crude); spikes and lopsided shapes = enemies.",
         "A and D are building shapes; B and C are surface marks. That's why the recommendation mixes one of each.",
-        "Cost: A is cheap (cylinders on a grid, reads clearly from the factory view). C is nearly free (decals on any surface, and the same marks become UI ticks and icons). B is medium. D is the most modelling work (tall thin pipes, many parts)."
+        "Cost: A is cheap (cylinders on a grid, reads clearly from the factory view). C is nearly free (decals on any surface, and the same marks become UI ticks and icons). B is medium. D is the most modelling work (tall thin pipes, many parts).",
+        "The pictures are stage 0 grey-box mockups: shapes and colours only. The white figure is the player (1.8 m) for scale."
       ],
       "table": {
-        "columns": ["", "A Bore temples", "B Gear liturgy", "C Firing-order script", "D Exhaust cathedrals"],
+        "columns": [
+          "",
+          "A Bore temples",
+          "B Gear liturgy",
+          "C Firing-order script",
+          "D Exhaust cathedrals"
+        ],
         "rows": [
-          ["Shape", "Round towers like cylinder bores, domed tops like piston crowns", "Rings, gear teeth, round seal-doors", "Dots, notches and tick rings carved on surfaces", "Tall stacks as spires, trumpet tops, pipe buttresses"],
-          ["Seen from the factory view", "Clear round footprints, plus-shaped layouts", "Ring plazas like flywheels", "Hardly at all (it's surface detail)", "Strong skyline, cluttered top view"],
-          ["Up close", "Bore shaft going down into the dark", "Toothed halo over a door", "Rows of 1-3-4-2 dots, four-panel glyph", "Soot-stained spire lips"],
-          ["Ties to the HUD", "Weak", "Medium (dial rims)", "Strong (rev dial ticks = holy script)", "Weak"],
-          ["Work", "Low", "Medium", "Very low", "High"]
+          [
+            "Shape",
+            "Round towers like cylinder bores, domed tops like piston crowns",
+            "Rings, gear teeth, round seal-doors",
+            "Dots, notches and tick rings carved on surfaces",
+            "Tall stacks as spires, trumpet tops, pipe buttresses"
+          ],
+          [
+            "Seen from the factory view",
+            "Clear round footprints, plus-shaped layouts",
+            "Ring plazas like flywheels",
+            "Hardly at all (it's surface detail)",
+            "Strong skyline, cluttered top view"
+          ],
+          [
+            "Up close",
+            "Bore shaft going down into the dark",
+            "Toothed halo over a door",
+            "Rows of 1-3-4-2 dots, four-panel glyph",
+            "Soot-stained spire lips"
+          ],
+          [
+            "Ties to the HUD",
+            "Weak",
+            "Medium (dial rims)",
+            "Strong (rev dial ticks = holy script)",
+            "Weak"
+          ],
+          [
+            "Work",
+            "Low",
+            "Medium",
+            "Very low",
+            "High"
+          ]
         ]
       },
       "recommended": "ac",
@@ -32,6 +69,20 @@
             "Over each door, a carved row of four dots lit in the order 1-3-4-2",
             "The rev dial's tick ring uses the same notches, so the HUD reads as holy script",
             "Tech icons built from the four-stroke glyph: four panels (intake, squeeze, fire, breathe)"
+          ],
+          "images": [
+            {
+              "file": "ArtSource/Board/Culture/culture_AC_temple_v01.png",
+              "caption": "Bore temple carved with firing-order script"
+            },
+            {
+              "file": "ArtSource/Board/Culture/culture_AC_door_v01.png",
+              "caption": "Door close-up: the 4 dots light 1-3-4-2"
+            },
+            {
+              "file": "ArtSource/Board/Culture/culture_A_ring_iso_v01.png",
+              "caption": "Factory view: a ring of bore towers round a dead relic"
+            }
           ]
         },
         {
@@ -41,6 +92,16 @@
           "examples": [
             "A ring of 8 bore towers around a dead relic, like a stone circle",
             "Piston-crown domes, 12-sided, with one chamfer"
+          ],
+          "images": [
+            {
+              "file": "ArtSource/Board/Culture/culture_A_temple_v01.png",
+              "caption": "Bore temple, plain surfaces"
+            },
+            {
+              "file": "ArtSource/Board/Culture/culture_A_ring_iso_v01.png",
+              "caption": "Factory view: a stone circle of 8 bore towers"
+            }
           ]
         },
         {
@@ -50,6 +111,20 @@
           "examples": [
             "A flywheel plaza: a 20 m round floor with a toothed rim, seen as a giant gear from the factory view",
             "Round seal-doors that turn to open"
+          ],
+          "images": [
+            {
+              "file": "ArtSource/Board/Culture/culture_B_plaza_v01.png",
+              "caption": "Flywheel plaza and drum temple"
+            },
+            {
+              "file": "ArtSource/Board/Culture/culture_BC_plaza_iso_v01.png",
+              "caption": "Factory view: the plaza reads as a giant gear"
+            },
+            {
+              "file": "ArtSource/Board/Culture/culture_BC_door_v01.png",
+              "caption": "Round seal door with script"
+            }
           ]
         },
         {
@@ -59,10 +134,34 @@
           "examples": [
             "A cathedral of 16 stacks in four rows, the tallest 25 m, soot above every lip",
             "Header-pipe buttresses sweeping down to the ground"
+          ],
+          "images": [
+            {
+              "file": "ArtSource/Board/Culture/culture_D_cathedral_v01.png",
+              "caption": "Exhaust cathedral: 16 stacks, pipe buttresses"
+            },
+            {
+              "file": "ArtSource/Board/Culture/culture_DC_cathedral_v01.png",
+              "caption": "With dot rows and a tick band on the nave"
+            },
+            {
+              "file": "ArtSource/Board/Culture/culture_DC_iso_v01.png",
+              "caption": "Factory view: strong skyline, busy from above"
+            }
           ]
         }
       ],
-      "report": "reports/Art - Style Guide v0.md (section 4)"
+      "report": "reports/Art - Style Guide v0.md (section 4)",
+      "images": [
+        {
+          "file": "ArtSource/Board/Culture/culture_compare_v01.png",
+          "caption": "The four looks side by side: A top-left, B top-right, C bottom-left, D bottom-right"
+        },
+        {
+          "file": "ArtSource/Board/Culture/culture_symbols_v01.png",
+          "caption": "C's three core symbols, and the HUD rev dial that uses the same ticks"
+        }
+      ]
     },
     {
       "id": "art-density",
@@ -76,17 +175,67 @@
         "Characters for comparison: Kratos (God of War II) 5,700 polygons, Silent Hill 2 characters about 6,000."
       ],
       "table": {
-        "columns": ["", "Stage 0 (mechanic)", "Stage 1", "Stage 2"],
+        "columns": [
+          "",
+          "Stage 0 (mechanic)",
+          "Stage 1",
+          "Stage 2"
+        ],
         "rows": [
-          ["Texture", "Flat colour", "64 px/m (one 128 px tile every 2 m)", "128 px/m (one 128 px tile every 1 m)"],
-          ["Lever box front, 1 m tall", "1 colour", "64 pixels tall", "128 pixels tall"],
-          ["Player, 1.8 m", "Capsule-like blocks", "about 115 px tall, 128 px texture", "about 230 px tall, 256 px texture"],
-          ["Relic arm side, 15 m long", "Flat steel", "960 px along its length (tiled)", "1,920 px along its length (tiled)"],
-          ["Curves", "1 vertex per metre, 6–12 sides", "2 per metre, 6–16 sides", "3 per metre, 8–32 sides (creatures 4)"],
-          ["0.3 m pipe", "6 sides", "6 sides", "8 sides"],
-          ["4 m flywheel", "12 sides", "16 sides", "32 sides"],
-          ["Player triangles", "about 300", "about 800", "1,500–3,000"],
-          ["Swarm enemy triangles", "about 100", "about 400", "500–1,500"]
+          [
+            "Texture",
+            "Flat colour",
+            "64 px/m (one 128 px tile every 2 m)",
+            "128 px/m (one 128 px tile every 1 m)"
+          ],
+          [
+            "Lever box front, 1 m tall",
+            "1 colour",
+            "64 pixels tall",
+            "128 pixels tall"
+          ],
+          [
+            "Player, 1.8 m",
+            "Capsule-like blocks",
+            "about 115 px tall, 128 px texture",
+            "about 230 px tall, 256 px texture"
+          ],
+          [
+            "Relic arm side, 15 m long",
+            "Flat steel",
+            "960 px along its length (tiled)",
+            "1,920 px along its length (tiled)"
+          ],
+          [
+            "Curves",
+            "1 vertex per metre, 6–12 sides",
+            "2 per metre, 6–16 sides",
+            "3 per metre, 8–32 sides (creatures 4)"
+          ],
+          [
+            "0.3 m pipe",
+            "6 sides",
+            "6 sides",
+            "8 sides"
+          ],
+          [
+            "4 m flywheel",
+            "12 sides",
+            "16 sides",
+            "32 sides"
+          ],
+          [
+            "Player triangles",
+            "about 300",
+            "about 800",
+            "1,500–3,000"
+          ],
+          [
+            "Swarm enemy triangles",
+            "about 100",
+            "about 400",
+            "500–1,500"
+          ]
         ]
       },
       "recommended": "yes",
@@ -95,19 +244,27 @@
           "id": "yes",
           "label": "Yes, use these numbers",
           "detail": "Stage 1 = 64 px/m, 2 v/m; stage 2 = 128 px/m, 3 v/m (creatures 4).",
-          "examples": ["The relic arm today: 8,766 vertices, 2.3 per metre on average = already stage 1–2"]
+          "examples": [
+            "The relic arm today: 8,766 vertices, 2.3 per metre on average = already stage 1–2"
+          ]
         },
         {
           "id": "chunkier",
           "label": "Chunkier (closer to Half-Life 1)",
           "detail": "Stage 1 = 32 px/m, stage 2 = 64 px/m; curves 1.5 and 2 per metre.",
-          "examples": ["A 0.3 m pipe stays 6 sides even at stage 2", "Player texture 128 px, visibly pixelated in third person"]
+          "examples": [
+            "A 0.3 m pipe stays 6 sides even at stage 2",
+            "Player texture 128 px, visibly pixelated in third person"
+          ]
         },
         {
           "id": "finer",
           "label": "Finer (late PS2 / early Half-Life 2)",
           "detail": "Stage 1 = 128 px/m, stage 2 = 256 px/m; curves 3 and 5 per metre.",
-          "examples": ["Player texture 512 px", "4 m flywheel at 48 sides; about 2× the memory and modelling time"]
+          "examples": [
+            "Player texture 512 px",
+            "4 m flywheel at 48 sides; about 2× the memory and modelling time"
+          ]
         }
       ],
       "report": "reports/Art - Style Guide v0.md (section 5)"
@@ -119,16 +276,41 @@
       "summary": "You said near-black isn't appealing. A few things in the game today are still close to black and read as holes.",
       "details": [
         "New rule: nothing the player looks at is darker than value 0.25 (#404040). Only bore liners and holes may go to 0.16. Black only means 'lamp off'.",
-        "This changes colours in code only: no models, no relic files."
+        "This changes colours in code only: no models, no relic files.",
+        "The scene pictures use a sun plus neutral light, so the colours read as they would in the game. The ground is the same in all three."
       ],
       "table": {
-        "columns": ["Thing", "Now", "After"],
+        "columns": [
+          "Thing",
+          "Now",
+          "After"
+        ],
         "rows": [
-          ["Background / fog", "#14171A (0.08)", "#3A3F46 dusty haze"],
-          ["Gleaner hide", "#3D2121 (0.24 / 0.13)", "#6A2E28 dark rust red"],
-          ["Lever box gate, rail, knob, grip", "#1F1F21 (0.12–0.15)", "#A39784 burnished steel (polished by hands)"],
-          ["Relic steel", "#6B6E78", "#6B6E78 (no change, already right)"],
-          ["Bore liner", "#29292E (0.16)", "No change (allowed: it's a hole)"]
+          [
+            "Background / fog",
+            "#14171A (0.08)",
+            "#3A3F46 dusty haze"
+          ],
+          [
+            "Gleaner hide",
+            "#3D2121 (0.24 / 0.13)",
+            "#6A2E28 dark rust red"
+          ],
+          [
+            "Lever box gate, rail, knob, grip",
+            "#1F1F21 (0.12–0.15)",
+            "#A39784 burnished steel (polished by hands)"
+          ],
+          [
+            "Relic steel",
+            "#6B6E78",
+            "#6B6E78 (no change, already right)"
+          ],
+          [
+            "Bore liner",
+            "#29292E (0.16)",
+            "No change (allowed: it's a hole)"
+          ]
         ]
       },
       "recommended": "yes",
@@ -137,22 +319,54 @@
           "id": "yes",
           "label": "Yes, lift all of them",
           "detail": "All four rows change as in the table.",
-          "examples": ["Gleaners read as dark red beasts against a grey-brown haze instead of black blobs on black"]
+          "examples": [
+            "Gleaners read as dark red beasts against a grey-brown haze instead of black blobs on black"
+          ],
+          "images": [
+            {
+              "file": "ArtSource/Board/Palette/palette_yes_v01.png",
+              "caption": "Lift all: dusty haze, rust-red gleaners, burnished lever box"
+            }
+          ]
         },
         {
           "id": "some",
           "label": "Lift enemies and lever box, keep the dark sky",
           "detail": "The night-like background stays; only objects get lighter.",
-          "examples": ["Keeps the moody black sky; fire still pops more"]
+          "examples": [
+            "Keeps the moody black sky; fire still pops more"
+          ],
+          "images": [
+            {
+              "file": "ArtSource/Board/Palette/palette_some_v01.png",
+              "caption": "Lift objects, keep the dark sky"
+            }
+          ]
         },
         {
           "id": "no",
           "label": "No, keep today's colours",
           "detail": "Revisit when real textures go in.",
-          "examples": []
+          "examples": [],
+          "images": [
+            {
+              "file": "ArtSource/Board/Palette/palette_now_v01.png",
+              "caption": "Today's colours"
+            }
+          ]
         }
       ],
-      "report": "reports/Art - Style Guide v0.md (sections 2 and 8)"
+      "report": "reports/Art - Style Guide v0.md (sections 2 and 8)",
+      "images": [
+        {
+          "file": "ArtSource/Board/Palette/palette_compare_v01.png",
+          "caption": "Same scene three ways: now, lift objects only, lift all"
+        },
+        {
+          "file": "ArtSource/Board/Palette/palette_swatches_v01.png",
+          "caption": "Swatch sheet: what changes, the value floor, and the full palette"
+        }
+      ]
     },
     {
       "id": "art-first-job",
@@ -180,13 +394,18 @@
           "id": "creatures",
           "label": "Gleaners first (swarm fights)",
           "detail": "Stage 0 normal Gleaner and brute; the relic stays grey for now.",
-          "examples": ["Normal Gleaner about 100 tris at stage 0, brute about 200"]
+          "examples": [
+            "Normal Gleaner about 100 tris at stage 0, brute about 200"
+          ]
         },
         {
           "id": "buildings",
           "label": "Factory buildings first",
           "detail": "Stage 0 drill, smelter and belt to set the look of the factory view.",
-          "examples": ["PH_Drill_s0_v01.blend with a turning head pivot", "Belt 0.92 × 1 m with an item track"]
+          "examples": [
+            "PH_Drill_s0_v01.blend with a turning head pivot",
+            "Belt 0.92 × 1 m with an item track"
+          ]
         }
       ],
       "report": "reports/Art - Style Guide v0.md (sections 7 and 8)"
@@ -201,11 +420,27 @@
         "Capped keeps every curve smooth enough (up to 32 sides) and lets 30+ swarm enemies share the screen with a guardian."
       ],
       "table": {
-        "columns": ["Creature", "Strict same density", "Capped (like Shadow of the Colossus)"],
+        "columns": [
+          "Creature",
+          "Strict same density",
+          "Capped (like Shadow of the Colossus)"
+        ],
         "rows": [
-          ["Player, 1.8 m", "about 2,000 tris", "about 2,000 tris"],
-          ["Gleaner brute, 4 m", "about 10,000 tris", "about 4,000 tris"],
-          ["Guardian, 30 m", "about 550,000 tris (more than a whole frame)", "about 8,000–20,000 tris"]
+          [
+            "Player, 1.8 m",
+            "about 2,000 tris",
+            "about 2,000 tris"
+          ],
+          [
+            "Gleaner brute, 4 m",
+            "about 10,000 tris",
+            "about 4,000 tris"
+          ],
+          [
+            "Guardian, 30 m",
+            "about 550,000 tris (more than a whole frame)",
+            "about 8,000–20,000 tris"
+          ]
         ]
       },
       "recommended": "capped",
@@ -214,13 +449,17 @@
           "id": "capped",
           "label": "Capped: more in total, less per metre",
           "detail": "Curves up to 32 sides; giants up to 3–4× the player (up to about 10× for a rare boss).",
-          "examples": ["A 30 m guardian: about 15,000 tris and many 128 px textures, like Shadow of the Colossus's Argus at 21,256"]
+          "examples": [
+            "A 30 m guardian: about 15,000 tris and many 128 px textures, like Shadow of the Colossus's Argus at 21,256"
+          ]
         },
         {
           "id": "strict",
           "label": "Strict: same density at every size",
           "detail": "No cap; giants carry their full share.",
-          "examples": ["Needs LODs on every giant and few on screen at once"]
+          "examples": [
+            "Needs LODs on every giant and few on screen at once"
+          ]
         }
       ],
       "report": "reports/Art - Style Guide v0.md (section 5.3)"
@@ -241,7 +480,9 @@
           "id": "test",
           "label": "Try it on one material first",
           "detail": "One hammered-steel texture three ways: procedural, AI draft + clean-up, and you compare.",
-          "examples": ["T_ForgedSteel_Hammered_albedo_128.png in three versions side by side on the relic block"]
+          "examples": [
+            "T_ForgedSteel_Hammered_albedo_128.png in three versions side by side on the relic block"
+          ]
         },
         {
           "id": "yes",
