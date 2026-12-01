@@ -179,7 +179,7 @@ Everything above "UPDATE" is history. Uncommitted at this point; the Lead commit
   - A Temple empty scales the temple. `build_props(s)` rebuilds the human parts at real size (hopper, lever box, Driver, the 7 m Casting Wheel, ramp, tray) and the Ground2 with the pits cut in.
   - `set_stage(n)` for n in 0, 1, 2, 4.
 - Sheets: `tools/comfy/make_engine_v1_sheets.py` writes "Art - Engine v1 stages.png", "Art - Engine v1 side layout.png" and "Art - Engine v1 2x check.png". Dimension pixel points are hard-coded from the PIX log, so re-read them if the cameras change.
-- Choices to confirm with the GM:
+- GM CONFIRMED all 3 (card eng-design-v1 built; waiting for the director):
   - At stage 1 the south quarter is fully clean (section 5), not only free of frost (table).
   - The Casting Wheel keeps its 7 m at 2x.
   - The fallen cap pieces don't show from the SE iso.

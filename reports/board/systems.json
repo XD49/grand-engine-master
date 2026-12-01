@@ -185,6 +185,54 @@
         }
       ],
       "report": "reports/Systems - Factorio first 30 min study.md"
+    },
+    {
+      "id": "sys-first-raid",
+      "title": "The first raid as a real fight: a hunter that comes for you",
+      "question": "Add a second enemy that hunts the Driver, with a dodgeable pounce, and make the first raid the fight lesson?",
+      "summary": "You found it: nothing attacks you, so there's no threat. Today 1 Siphon in 7 nibbles you for 5 a second with no tell. Proposal: Siphons keep stealing ore and never attack you; a new hunter (GM names it, Art draws it) wants only you. It's low and fast (just under your sprint), comes in packs of 2-3, circles, and pounces one at a time after a 0.5 s crouch-and-glow tell. Sidestep the leap, and it's stuck 1.5 s for you to shoot. Every raid becomes a choice: save yourself or save your ore.",
+      "images": [
+        {
+          "file": "ArtSource/Board/Fight/raid1_roles.png",
+          "caption": "Two enemies, two jobs: the Siphon steals, the hunter hunts you."
+        },
+        {
+          "file": "ArtSource/Board/Fight/raid1_pounce.png",
+          "caption": "The pounce: circle, 0.5 s tell, straight leap, stuck 1.5 s."
+        },
+        {
+          "file": "ArtSource/Board/Fight/raid1_timeline.png",
+          "caption": "The first raid as the fight lesson: thieves first, then hunters, then both."
+        }
+      ],
+      "details": [
+        "Hunter: 8 hp (about 2.5 s of fire), 6 m/s (your sprint is 6.75), pounce 12 damage, bite 6/s, about 1.8 m long and 0.9 m high.",
+        "Readable: a shriek and red eyes on arrival, screen-edge markers for hunters off screen, a red edge and heartbeat when you're hurt.",
+        "New: a sidestep dash (3 m, 1 s cooldown) so the pounce is fair. Today there's only sprint.",
+        "Down: heal starts after 4 s (was 7) at 8/s; down for 6 s; while you're down the hunters go for the ore. Your first down ever spills nothing.",
+        "First raid (about 8-10 min): 6 Siphons, then 2 hunters, then 4 Siphons + 1 hunter. Hunter damage x0.75 this once.",
+        "Later raids: 25% of raid points go to hunters (2 points each), at most 8 alive; the Knocker still comes later as the big one.",
+        "Full write-up: reports/Systems - First raid fight.md"
+      ],
+      "recommended": "yes",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Build it (recommended)",
+          "detail": "Hunter + dash + the 3-wave first raid; all numbers as knobs."
+        },
+        {
+          "id": "yes_spit",
+          "label": "Build it, and add a spitter later",
+          "detail": "Same, with a ranged variant planned for late tier 1."
+        },
+        {
+          "id": "revise",
+          "label": "Revise",
+          "detail": "Tell me what to change."
+        }
+      ],
+      "report": "reports/Systems - First raid fight.md"
     }
   ],
   "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: sys-pressure (B, surges and rests) and sys-calldowns (A) decided. Open: sys-wall (the wall in third person)."

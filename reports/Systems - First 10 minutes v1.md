@@ -75,3 +75,6 @@ Systems Designer, 2026-12-01. Input: `reports/Playtest 1 - director 2026-12-01.m
 - The engine never sits cold for more than 30 s in the first 5 min.
 - First drill by about 3:30, first belt by about 5:00, first raid at 8–10 min.
 - The bot: Automation still around 0:30–0:40, and raids held 60–85%.
+
+## Update (#36): the first raid is the fight lesson
+The 8–10 min first raid is now specified in `Systems - First raid fight.md`: 10 Siphons and 3 hunters (a new enemy that hunts the Driver) in 3 waves, with a dodgeable pounce. It's the tutorial's fight step, and it'll be folded into the tutorial series.
