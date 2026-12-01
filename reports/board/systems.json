@@ -36,7 +36,7 @@
         "Camera facts: over the right shoulder, 3.8 m back, about 2.6 m up, 15 degrees down.",
         "Low walls turn walls into a fight tool: a slow-down line inside your field of fire.",
         "Gates are needed with any closed wall, so you can walk out to a nest.",
-        "The camera fade fixes the view whatever shape you pick, using the engine's x-ray look.",
+        "The camera fade fixes the view whatever shape you pick, with a see-through dither (cheap, about half a day for the Coder).",
         "Ramparts (walk on top) are the most fun but need new movement: better as a tier-2 or tier-3 'fort' tech.",
         "Grates keep 'walls stop raiders' if you want walls to block, not just slow.",
         "Flat drawings only. Art makes the real shapes once you pick.",

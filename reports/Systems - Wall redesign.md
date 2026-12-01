@@ -35,8 +35,11 @@ Walls should **shape where raiders go** (lanes and choke points) and **slow** th
 - `wall_low_h` 0.9 m; `wall_climb_s` 1.5 (Siphons), Knockers break through.
 - `gate_hp` 15 (wall 30); `gate_open_m` 2.0 (opens when the Driver is this close).
 - `grate_hp` 20; `grate_bite_reach` 0.6 m.
-- `cam_fade_alpha` 0.25; the camera's sphere cast ignores walls (they fade instead).
+- `cam_fade_dither` 0.75 (share of wall pixels clipped away; replaces `cam_fade_alpha` 0.25, see the Coder's answer below); the camera's sphere cast ignores walls (they fade instead).
 
 ## Open questions for Art and the Coder
 - **Art:** low-wall and gate shapes in the PS2 style (scrap and engine parts); a climbing animation for Siphons; whether a grate reads at 128 px.
-- **Coder:** does the x-ray section shader work on many small wall tiles at once, and at what cost? Can the camera sphere cast skip the wall layer?
+- ~~**Coder:** does the x-ray shader work on many wall tiles, and can the sphere cast skip walls?~~ **Answered (Coder, 2026-12-01):**
+  - The x-ray shader cuts rather than fades, so it leaves no ghost. Use a **dithered clip** on wall tiles between the camera and the Driver instead. It stays opaque, sorts cleanly, fits the PS2 look and costs about the same as now, as long as all walls share one material. Add a shadow pass. About half a day.
+  - Walls go on their own physics layer, and the camera's sphere cast skips it (IsoCamera.cs:55, about 5 lines). The gun and enemies still hit walls.
+  - **Ship the fade and the sphere-cast skip together.** Without the fade, the camera sits behind a solid wall.
