@@ -9,7 +9,7 @@
     },
     {
       "dept": "coder",
-      "doing": "R1c done (reports/Coder - R1c.md): retune 4 + 3rd iron vein + bot_hold_side. Hold 1: 5/7 raids held, 0 downs (passes); hold 0: 0/4 held, 3 downs. Hold 1 now too calm (Peak>50 only 2%). Bot freeze after downs fixed (re-presses ship). Waiting for retune 5 before R11-R13. Not committed",
+      "doing": "Playtest 1 fixes 5, 6, 8, 11 in (Space idle in burns, F ignite from third person drops to the burn view, relic deck fitted to the grid, louder gun and pick sounds). Retune 5 batch paused: 4.75 of 8 runs. Not committed",
       "waiting": "Systems: raid/defence tuning (wave_hold_strain 80?), iron veins in the power field; the Lead's commit",
       "blocked": ""
     },

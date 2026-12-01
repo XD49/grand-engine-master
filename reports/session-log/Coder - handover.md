@@ -53,9 +53,17 @@ Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 li
    - The second call-down comes in late tier 2.
    - The wall is being redesigned for third person; Systems may ask for camera facts, such as whether walls can fade or cut away.
 
-## In progress 2026-12-01 late: retune 5 batch (`reports/Systems - Build A retune 5.md`, `reports/Systems - Bot test plans R11-R13.md`)
+## Done 2026-12-01 late: Playtest 1 fixes 5, 6, 8, 11 (director: "fix them now")
+- 5: Space no longer revs (only closes the report), `Engineer.EngineKeys`. Bot now revs with Q (Gas) and shifts with E (ShiftUp).
+- 6: F worked in third person, but the burn then ran in Fight mode where Q/E are stroke keys. Igniting now calls `Fight.ToEngine()`; the engine hint shows "Hold F: ignite" even while carrying ore.
+- 8: `RelicBuild.FitToFootprint` scales each arm so the deck edge = `EngineCore.Half` (14.5 -> 15.5 m, about 7%); lever boxes not scaled.
+- 11: louder, longer `Sfx.Shot`/`Sfx.Pick`, new `Sfx.Chip` on each pick swing. Sound's real clips can replace them.
+- Diagnosis of 7, 10, 12: `reports/Coder - Playtest 1 diagnosis.md` (not built; waits for the director).
+
+## Paused 2026-12-01 late: retune 5 batch (`reports/Systems - Build A retune 5.md`, `reports/Systems - Bot test plans R11-R13.md`)
 - Applied: knobs strain_per_raider 3, wave_gap_s 14, raid_size_scale 2.2, bot_hold_side 1 (also the code default); new knob `bot_no_ship` (BotPlayer.Burn: no revs, no coal, no ship, burns flame out). Tests 28 pass.
-- Batch script `<scratchpad>/batch5.sh` (background job bqrzlhj6f): R1b seed 1, 2 (140 min), then R11 (think 6/8), R12 (1/2), R13 (no ship), each on seeds 1 and 2 for 60 min. It sets world_seed in knobs.csv per run and puts it back to 2 at the end. Each run prints its log path.
+- **Paused at 22:28 for the Playtest 1 fixes.** Done: R1b s1 `bot_2026-12-01_20-30-40`, R1b s2 `21-17-42`, R11 s1 `21-44-59`, R11 s2 `22-10-03`, R12 s1 partial 45.6 of 60 min `22-28-14`. Left: R12 s1 (re-run), R12 s2, R13 s1, s2. Not analyzed yet.
+- Batch script `<scratchpad>/batch5.sh` (background job bqrzlhj6f, stopped): R1b seed 1, 2 (140 min), then R11 (think 6/8), R12 (1/2), R13 (no ship), each on seeds 1 and 2 for 60 min. It sets world_seed in knobs.csv per run and puts it back to 2 at the end. Each run prints its log path.
 - After the batch (code edits recompile and would break the run): #25, wire Sound's engine reward set (`ArtSource/Sound/RewardSet-engine/`, README has the replacement table) behind a switch such as `ShiftSounds.EngineSet` that loads `Sfx` or a new `Sfx_engine` folder. Keep the old bells and the same volumes; the old set stays the default.
 - **Queue after the batch report (Lead, in this order):**
   1. Wall v3 (`reports/Systems - Wall v3.md`): one wall, 4 m, `wall_hp` 60 knob; all raiders chew through and crowd the first hole; break-in alarm + marker on the first hole; dither fade and sphere-cast skip required at 4 m; keep cost and mend-by-walking.

@@ -8,7 +8,7 @@ namespace GrandEngine
     {
         public static float Volume = 0.5f;
         static AudioSource[] pool; static int next;
-        static AudioClip klink, surge, perfect, clean, shortS, over, bar, ignite, ship, boom, milestone, stage, research, place, craft, pick, shot, tick, hurt, bite, squeal, alarm;
+        static AudioClip klink, surge, perfect, clean, shortS, over, bar, ignite, ship, boom, milestone, stage, research, place, craft, pick, chip, shot, tick, hurt, bite, squeal, alarm;
         static float barT; static int barRun;
 
         static void Init()
@@ -32,13 +32,15 @@ namespace GrandEngine
             craft = Make(0.08f, (t, k) => Bell(t, 1200f, 50f) * 0.3f);
             klink = Make(0.16f, (t, k) => Bell(t, 1318.5f, 22f) * 0.5f + Bell(t, 2637f, 35f) * 0.15f);
             surge = Make(2.2f, (t, k) => { float a = 0; for (int i = 0; i < 14; i++) { float st = i * 0.11f; a += Bell(t - st, 1046.5f * Mathf.Pow(1.0595f, (i * 5) % 17), 9f) * 0.22f; } return a + Bell(t, 523.3f, 1.5f) * 0.3f + Noise() * Env(t, 3f) * 0.08f; });
-            shot = Make(0.14f, (t, k) => Noise() * Env(t, 40f) * 0.6f + Sin(t, 95f - 45f * k) * Env(t, 26f) * 0.7f);
+            shot = Make(0.32f, (t, k) => Noise() * Env(t, 25f) * 0.9f + Sin(t, 80f - 40f * k) * Env(t, 14f) * 0.9f + Noise() * Env(t, 8f) * 0.2f);
             tick = Make(0.05f, (t, k) => Bell(t, 2400f, 80f) * 0.45f);
             hurt = Make(0.28f, (t, k) => Sin(t, 120f - 55f * k) * Env(t, 11f) * 0.8f + Noise() * Env(t, 30f) * 0.3f);
             bite = Make(0.1f, (t, k) => Noise() * Env(t, 50f) * 0.5f + Square(t, 180f) * Env(t, 40f) * 0.2f);
             squeal = Make(0.32f, (t, k) => Sin(t, 950f - 550f * k) * Env(t, 9f) * 0.4f + Noise() * Env(t, 40f) * 0.2f);
             alarm = Make(1.3f, (t, k) => Square(t, ((int)(t * 5f)) % 2 == 0 ? 660f : 440f) * 0.22f * Mathf.Clamp01((1.3f - t) * 3f));
-            pick = Make(0.07f, (t, k) => Noise() * Env(t, 70f) * 0.5f + Sin(t, 700f) * Env(t, 60f) * 0.2f);
+            // Playtest 1 item 11: the old pick and shot were 0.07-0.14 s clicks, lost under the engine. Louder, longer placeholders until Sound's clips.
+            pick = Make(0.2f, (t, k) => Noise() * Env(t, 35f) * 0.8f + Bell(t, 520f, 20f) * 0.5f + Sin(t, 140f) * Env(t, 25f) * 0.5f);
+            chip = Make(0.07f, (t, k) => Noise() * Env(t, 90f) * 0.6f + Bell(t, 1100f, 70f) * 0.3f);
         }
 
         // ---- synthesis helpers
@@ -92,12 +94,13 @@ namespace GrandEngine
             if (dbl) Play(klink, 0.35f, note * 2f);
         }
         public static void Surge(bool deep) { Init(); Play(surge, 1f); Play(stage, 0.5f); if (deep) { Play(surge, 0.9f, 1.26f); Play(milestone, 0.8f); Play(boom, 0.4f); } }
-        public static void Shot() { Init(); Play(shot, 0.35f, Random.Range(0.92f, 1.08f)); }
+        public static void Shot() { Init(); Play(shot, 1f, Random.Range(0.92f, 1.08f)); }
         public static void Tick() { Init(); Play(tick, 0.5f, Random.Range(0.95f, 1.1f)); }
         public static void Hurt() { Init(); Play(hurt, 0.8f); }
         public static void Bite() { Init(); Play(bite, 0.35f, Random.Range(0.85f, 1.15f)); }
         public static void Squeal(bool big) { Init(); Play(squeal, big ? 0.8f : 0.5f, big ? 0.55f : Random.Range(0.9f, 1.2f)); }
         public static void Alarm() { Init(); Play(alarm, 0.7f); }
-        public static void Pick() { Init(); Play(pick, 0.5f, Random.Range(0.9f, 1.1f)); }
+        public static void Pick() { Init(); Play(pick, 1f, Random.Range(0.9f, 1.1f)); }
+        public static void Chip() { Init(); Play(chip, 0.6f, Random.Range(0.85f, 1.15f)); } // each pick swing
     }
 }

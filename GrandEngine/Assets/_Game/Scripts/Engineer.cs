@@ -46,6 +46,7 @@ namespace GrandEngine
         public bool HoldingIgnite => holding;
         public float ShipHold { get; private set; }
         public bool Dead => deadT > 0;
+        int lastSwing;
         public string Hint { get; private set; } = "";
         public float MineProgress => mineProgress;
         public Chest NearChest; // v7.1: the HUD shows its panel
@@ -151,13 +152,8 @@ namespace GrandEngine
             var eng = EngineCore.I;
             if (!eng) return;
             bool near = eng.InReach(transform.position);
-            // v6.6 SPACE: hold to rev the engine, release inside the window to shift (or tap to close the report).
-            if (In.Down(K.Overdrive))
-            {
-                if (eng.State == EngineState.Report) eng.CloseReport();
-                else if (eng.Running) eng.BeginRev();
-            }
-            if (eng.Revving && !qRev && !In.Held(K.Overdrive)) eng.ReleaseRev();
+            // Playtest 1 item 5: Space no longer revs (Q/E do); a stray press during a burn does nothing. It only closes the report.
+            if (In.Down(K.Overdrive) && eng.State == EngineState.Report) eng.CloseReport();
             // Engine Draft 1 left hand: hold Q for gas, press E to shift; let go of Q without E and the revs just fall back
             if (!Fight.On && eng.Running)
             {
@@ -181,7 +177,7 @@ namespace GrandEngine
                     ShipHold += Time.deltaTime / Tune.ShipHold;
                     if (ShipHold >= 1f)
                     {
-                        if (idle) { eng.Ignite(); holding = false; ShipHold = 0; }
+                        if (idle) { eng.Ignite(); holding = false; ShipHold = 0; if (Fight.On && eng.Running) Fight.ToEngine(); } // item 6: igniting from third person drops into the burn view, where Q/E rev and shift
                         else if (eng.State == EngineState.Burning) { eng.Ship(); holding = false; ShipHold = 0; }
                         else ShipHold = 1f; // still spooling: ships the moment the push settles
                     }
@@ -287,8 +283,8 @@ namespace GrandEngine
             else if (chest) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (takeOut) Hint = $"Hold E: take the forged bars ({eng.output.Count} waiting)";
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? (Tune.Combos ? "Click cards to feed in order   (hold E feeds your ore)" : "Click a card to feed it   (hold E feeds your ore)") : (Tune.Combos ? "Click cards to feed in order" : "Click a card to feed it");
-            else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)";
-            else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.TrayFull ? $"The bar tray is full ({eng.output.Count}): take bars out before loading more ore" : eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal";
+            else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   Hold F: ignite" : "");
+            else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.TrayFull ? $"The bar tray is full ({eng.output.Count}): take bars out before loading more ore" : eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal" + (eng.CanIgnite ? "   Hold F: ignite" : "");
             else if (atEngine && eng.Count == 0 && eng.ForgeIn > 0 && eng.State == EngineState.Idle) Hint = "The engine needs coal to ignite: mine coal and load it";
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : "");
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? "Hold F: ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? $"Hold F: ignite within {eng.CoolIn:0}s to keep the engine hot" : "Hold F: ignite the engine";
@@ -358,6 +354,7 @@ namespace GrandEngine
             {
                 mineProgress += Time.deltaTime / GameState.MineTime;
                 body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
+                int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); } // item 11: a chip on every swing
                 if (mineProgress >= 1f)
                 {
                     mineProgress = 0;

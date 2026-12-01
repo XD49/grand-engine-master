@@ -585,6 +585,7 @@ namespace GrandEngine
         {
             yield return LoadEngine(HopperLow());
             if (!E.CanIgnite) yield break;
+            LeaveFight();
             Status = "burning";
             int melts = GameState.Meltdowns, outBefore = E.output.Count + (outChest ? outChest.items.Count : 0);
             In.FakePress(K.Ignite);
@@ -604,7 +605,9 @@ namespace GrandEngine
                 { In.FakeRelease(K.Ignite); yield return null; In.FakePress(K.Ignite); pressT = Time.time; stuckPresses++; continue; }
                 if (E.Revving)
                 {
-                    if (E.Rev >= target || Time.time - pressT > 6f) { In.FakeRelease(K.Overdrive); next = Time.time + Random.Range(0.5f, 1.6f); }
+                    // Draft 1 keys: hold Q (gas), tap E to shift at the target; let go of Q to give up (Space no longer revs)
+                    if (E.Rev >= target) { In.FakeTap(K.ShiftUp); yield return null; In.FakeRelease(K.Gas); next = Time.time + Random.Range(0.5f, 1.6f); }
+                    else if (Time.time - pressT > 6f) { In.FakeRelease(K.Gas); next = Time.time + Random.Range(0.5f, 1.6f); }
                 }
                 else if (noShip) { } // R13: never rev, never feed coal, never ship: the burn runs until it flames out
                 else if (E.State == EngineState.Burning && !shipping && Time.time >= next)
@@ -613,12 +616,12 @@ namespace GrandEngine
                     if (starving) { var cards = En.Cards(); int ci = cards.FindIndex(c => c.t == OreType.Coal); if (ci >= 0) { En.FeedCard(cards[ci]); starving = false; } }
                     bool wantShip = E.Tell >= stopTell || E.Pushes >= maxPush || starving || !E.CanPush;
                     if (wantShip && E.Pushes > 0 || starving) { shipping = true; In.FakePress(K.Ignite); pressT = Time.time; }
-                    else if (E.CanPush) { target = Mathf.Clamp(E.WinCenter + Gauss() * shiftSd, 0.3f, 0.99f); In.FakePress(K.Overdrive); pressT = Time.time; }
+                    else if (E.CanPush) { target = Mathf.Clamp(E.WinCenter + Gauss() * shiftSd, 0.3f, 0.99f); In.FakePress(K.Gas); pressT = Time.time; }
                     else { shipping = true; In.FakePress(K.Ignite); pressT = Time.time; }
                 }
                 yield return null;
             }
-            In.FakeRelease(K.Ignite); In.FakeRelease(K.Overdrive);
+            In.FakeRelease(K.Ignite); In.FakeRelease(K.Gas);
             foreach (var s in E.shifts) shiftCounts[s]++;
             bool melted = GameState.Meltdowns > melts;
             int forged = E.Last != null ? E.Last.forged : 0; // v7.3: bars queue to smelt; count what the batch will make

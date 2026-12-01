@@ -86,11 +86,26 @@ namespace GrandEngine
                 r.Phase(90f * i);                                              // a quarter turn apart so they don't fire in lockstep
                 var s = new RelicSide { side = g, holder = h, rig = r };
                 for (int m = 1; m <= 40; m++) { var t = r.Part("Mouth_S_" + m); if (t == null) break; s.mouths.Add(t); }
+                if (useEngine) FitToFootprint(arm.transform);                  // Playtest 1 item 8: the deck edge meets the grid edge
                 s.lever = LeverBox.Make(h, g);
                 s.SetupCut(sh, Steel);
                 sides[g] = s;
             }
             return sides;
+        }
+
+        // The Blender arm's deck stops about 1 m short of the engine's 31 x 31 footprint (EngineCore.Half), so inserters on the
+        // first buildable tile reached over nothing. Scale the arm (about the engine centre) until its outer edge is the grid edge.
+        // The lever box is not part of the arm, so it stays where it was and now stands on the deck edge.
+        static void FitToFootprint(Transform arm)
+        {
+            float ext = 0f;
+            foreach (var r in arm.GetComponentsInChildren<Renderer>())
+            {
+                var b = r.bounds;
+                ext = Mathf.Max(ext, Mathf.Abs(b.min.x), Mathf.Abs(b.max.x), Mathf.Abs(b.min.z), Mathf.Abs(b.max.z));
+            }
+            if (ext > 1f && Mathf.Abs(EngineCore.Half - ext) > 0.05f) arm.localScale *= EngineCore.Half / ext;
         }
     }
 

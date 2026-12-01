@@ -363,6 +363,14 @@ namespace GrandEngine
             return c[best] > 0 ? (OreType)best : OreType.Iron;
         }
 
+        // Playtest 1 item 6: leave third person for the engine (the burn uses Q/E, which are the stroke keys in Fight mode).
+        public static void ToEngine()
+        {
+            if (!On) return;
+            On = false; swoopPending = false; Aiming = false;
+            Telemetry.Log("mode", "fight", false, "auto", "ignite");
+        }
+
         public static void OnDowned()
         {
             Downs++;
