@@ -29,6 +29,16 @@ GM, the team role that owns engine truth, lore and names (the Lexicon). Rules: `
   - The x-ray should cut Block only.
   - The crank direction for each arm, and the 45° phasing.
 
+## Update (later on 2026-12-01)
+- v02 grey boxes have passed my check. The cards are in `reports/board/eng.json`, which Art owns. I sent 5 wording fixes; I sign off once they're in.
+- The director wants the god to be "the Grand Engine" and the player "the Grand Engine Master". My feedback, now with the director:
+  - The world itself is the Grand Engine.
+  - The relic is its pony/starting engine, working name "the Waking Engine".
+  - The Last Exhaust (the director's pick) is the god's final stroke.
+  - The relic option I recommend is still Flywheel Throne.
+- **Hold all file changes until the director approves.** Then rename the relic slot in the Lexicon and update the Lore Bible.
+- The Lead says a new team plan is coming: a milestone task plus a free lane for each department.
+
 ## Waiting on the director
 - The god's name and the edge-zone name (board cards).
 - After that, rename the 67/71 techs in Style A. That is my next big job.

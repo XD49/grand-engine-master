@@ -1,0 +1,10 @@
+{
+  "updated": "2026-12-01",
+  "lines": [
+    {"dept": "systems",   "doing": "M1 step 0: the loop on one page", "waiting": "", "blocked": ""},
+    {"dept": "coder",     "doing": "M1 step 1: fix tier order + stuck walks", "waiting": "", "blocked": ""},
+    {"dept": "art",       "doing": "M1: readable grey-box colour plan (draft)", "waiting": "Engine pick", "blocked": ""},
+    {"dept": "sound",     "doing": "M1: loop sound list + sound rules", "waiting": "", "blocked": ""},
+    {"dept": "mechanist", "doing": "M1: names the loop shows on screen", "waiting": "God name", "blocked": ""}
+  ]
+}

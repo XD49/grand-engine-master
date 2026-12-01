@@ -1,0 +1,43 @@
+# Studio: Work list (who is doing what)
+
+Read this before starting any task. One owner per task. If your task isn't here, ask the Lead to add it first.
+Never start a task another department owns. If you need its result, ask the Lead.
+Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a decision or another task), **done**.
+
+## Milestone 1: First Playable Loop
+
+| # | Task | Owner | Helpers | Status | Needs first | Output |
+|---|---|---|---|---|---|---|
+| 1 | The loop on one page: minutes 0–30, build → engine → raid → defend → reward, with a diagram | Systems | GM (names), Coder (what the build does today) | now | | `reports/Systems - Loop v1.md` + a board card with the diagram |
+| 2 | Fix the 2 bugs: tier order, stuck walks | Coder | | now | | Commit-ready changes, reported to the Lead |
+| 3 | Rough loop end to end: raids matter, the base can be hurt, defence pays off | Coder | Systems (numbers) | waiting | #1 approved, #2 | Build A |
+| 4 | Loop sound list: raid alarm, gun, hits, enemy, engine under load, build placement | Sound | Systems (which moments) | now | | `reports/Sound - Loop sound list.md` |
+| 5 | Sound rules for the whole game: loudness, formats, licence log (`Rule:` card) | Sound | | now | | A board card |
+| 6 | Grey-box colour plan, readable at a glance: player, enemies, buildings, damage, pickups | Art | Systems (what must stand out) | now | | A board card with mockups |
+| 7 | Names the loop shows on screen: UI, enemies, buildings, raid words | GM | Systems | waiting | God name answer | Lexicon update |
+| 8 | Build the chosen engine (relic) grey box with the collider fix | Coder | Art (model), GM (truth) | waiting | Engine pick | In build B or C |
+| 9 | Placeholder sounds into the build | Coder | Sound | waiting | #4 | In build B |
+| 10 | Bot test plans for raids and pacing | Systems | Coder | next | #1 | In `reports/Systems - decision log.md` |
+| 11 | Playtest card after every build | Lead | Coder (build notes) | waiting | #3 | A board card |
+
+## Foundation rules (can come to the board anytime)
+
+| Topic | Owner | Status |
+|---|---|---|
+| Pixels and vertices per metre | Art | **done** (locked) |
+| Palette and readability ("lift the dark colours") | Art | on the board, with mockups |
+| Culture look (Ancients' style) | Art | on the board, with mockups |
+| Sound loudness, formats, licences | Sound | now (#5) |
+| Reward sounds without bells | Sound | on the board |
+| Naming style | GM | **done** (locked) |
+| Casino words out of the game's text | Coder | on the board |
+
+## Free lane (only when loop work is done or blocked)
+
+| Department | Items |
+|---|---|
+| Systems | Tech tree pacing after M1, economy sheet |
+| Coder | Tests, groundwork for saving |
+| Sound | Music direction (paused until the loop is fun) |
+| Art | Giants budget, AI texture tests, enemy and building grey boxes |
+| GM | Lore Bible, god lore (after the god name is locked) |

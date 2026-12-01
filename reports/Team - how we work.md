@@ -14,5 +14,16 @@ Read this first, then your own section in `reports/Team - job descriptions.md`.
 4. **Files.** Write your work in `reports/` with your role in the file name (e.g. `reports/Mechanist - Lexicon v0.md`). Only edit files your role owns. **Do not commit or push, and do not switch branches.** The Lead commits. The Coder edits Unity code only when the Lead hands it a task.
 5. **World rule.** The ancient civilization worships the **Engine God**. Every name comes from engine words. Casino mechanics stay hidden: players only ever see engine words.
 6. **Tokens and clearing.** Be efficient: use subagents for wide research and keep your context lean. The Lead watches each chat's size and clears it when it gets long. When the Lead asks for a handover (or your chat feels long), write `reports/session-log/<Role> - handover.md` (what you were doing, what is done, what is next, the files that matter), tell the Lead, and stop. The Lead clears your chat, then messages you "continue: read your handover note", and you pick up from it.
-7. **Phase 1 is research.** Every department starts with preliminary research and information gathering. Finish all of it, then send the Lead one report when everything is done. No mid-way reports, and no building yet.
+7. **Phase 1 research is done** (2026-12-01). We are now in **Milestone 1** (see below).
 8. **Options, not orders.** For creative choices, bring the director 2 to 4 options with a recommendation.
+
+## Milestone 1: First Playable Loop (from 2026-12-01)
+The goal is a polished loop that is fun to play: build the factory, feed the engine, defend the base from raids in third person, repair, upgrade, repeat. The full plan is in `reports/Lead - Team working plan.md`.
+9. **Loop work first.** Work on your own list only when your loop work is done or blocked. Free-lane work never jumps ahead of the loop.
+10. **Foundation rules can come anytime.** Questions that set rules for the whole game can go to the board at any time, marked `Rule:` in the title, because they hold for the rest of the project. Examples: pixels or vertices per metre, LODs, texture sizes, palette and readability, sound loudness, formats and licences, naming style, folder layout. Once locked, everyone follows them.
+11. **One shared list, so nobody does work twice.** Before starting any task, read `reports/Studio - Locked.md` (what's decided) and `reports/Studio - Work list.md` (who is doing what).
+    - If your task isn't on the work list, ask the Lead to add it before you start. Never start a task another department already owns.
+    - If you need something from another department, ask the Lead; don't build your own version.
+12. **Status line.** At the end of each turn, update your line in `reports/board/status.json` with what you're working on, what you're waiting on, and what you're blocked by.
+13. **Pictures on cards.** A card about how something looks or sounds must show it: mockups, renders, swatches, or clips.
+

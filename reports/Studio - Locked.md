@@ -1,7 +1,7 @@
 # Studio: Locked decisions
 
 The director's answers. Read this before starting any task. Use only locked names and numbers, or mark yours as **draft**.
-The Lead adds a line after every board answer. Card backups: `reports/board/archive/`.
+The Lead adds a line after every board answer. Card backups: `reports/board/archive/`. Who does what: `reports/Studio - Work list.md`.
 
 | Date | Card | Decision | Affects |
 |---|---|---|---|
@@ -18,8 +18,10 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | art-density | Density: stage 1 = 64 px/m, 2 verts/m; stage 2 = 128 px/m, 3 verts/m (creatures 4). | Art |
 | 2026-12-01 | (director) | **Milestone 1 = a first playable, polished loop**: build the factory, defend the base from raids. Nothing else moves on until this loop is fun. | All |
 | 2026-12-01 | (director) | **Cards about looks must show pictures** (mockups, renders, swatches). | All |
+| 2026-12-01 | (director) | **Rule questions for the whole game can come anytime** (density, palette, sound loudness and licences, naming), marked `Rule:`. **No double work**: one owner per task in the work list. | All |
 
 ## Not locked yet (on the board)
 - God name: the director leans towards "the Grand Engine is the god, the player is its Master"; GM proposes "the Waking Engine" for the base machine.
 - Engine pick: GM and Art recommend 2, Flywheel Throne.
 - Collider fix; casino words in the game's text; reward sounds without bells.
+- Rule: palette (lift the dark colours); Rule: culture look. Both have mockups.

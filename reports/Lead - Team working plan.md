@@ -43,6 +43,12 @@ After every build you get one **Playtest card** on the board: 1–5 scores for f
 
 **Free-lane rule:** free-lane work never needs you, and it never jumps ahead of loop work. It reaches the board only when it needs your decision, marked **When you have time**.
 
+## Foundation rules (director, 2026-12-01)
+Questions that set rules for the whole game can come to the board at any time, marked `Rule:`. Examples: pixels or vertices per metre, palette, sound loudness and licences, naming. They don't expire.
+
+## No double work (director, 2026-12-01)
+`reports/Studio - Work list.md` has one owner per task. Check it, and the locked list, before starting anything. A task that isn't on the list goes to the Lead first.
+
 ## How we stay together
 - **Locked list:** `reports/Studio - Locked.md`. Everyone reads it before starting a task.
 - **Ripple notes:** after each of your answers, the Lead tells every department it affects.
