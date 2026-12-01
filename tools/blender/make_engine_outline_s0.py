@@ -144,14 +144,18 @@ def cut_step0(step0):
 def cut_slots(obj, mat):
     """v05, per face (local south, ly = -r): the notch's open top runs back over the Casting Wheel and the bevel shaft to the
     flywheel bay (slot x +-1.2, r 21.6..16.4), and the flywheel bay x +-3.5, r 16.5..15.5; both from y 1.0 up through step 1"""
-    boxes = []
-    for k in range(4):
-        boxes += rotk([R.p_box((-1.2, -IN - 0.1, 1.0), (1.2, -16.4, 2 * STEP_H + 0.3)),
-                       R.p_box((-3.5, -16.5, 1.0), (3.5, -15.5, 2 * STEP_H + 0.3))], k)
-    cut = R.obj("CUT_Slots_" + obj.name, boxes, mat)
-    m = obj.modifiers.new("Slots", "BOOLEAN"); m.operation = "DIFFERENCE"; m.solver = "EXACT"; m.object = cut
+    import bmesh
+    coll = bpy.data.collections.new("SlotCutters"); bpy.context.scene.collection.children.link(coll); cuts = []
+    for k in range(4):                                       # one object per box (overlapping boxes in one mesh break EXACT)
+        for j, bx in enumerate((((-1.2, -IN - 0.1, 1.0), (1.2, -16.4, 2 * STEP_H + 0.3)), ((-3.5, -16.5, 1.0), (3.5, -15.5, 2 * STEP_H + 0.3)))):
+            c = R.obj("CUT_Slot_%d_%d" % (k, j), rotk([R.p_box(*bx)], k), mat, coll=coll)
+            bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(c.data); bm.free(); cuts.append(c)
+    m = obj.modifiers.new("Slots", "BOOLEAN"); m.operation = "DIFFERENCE"; m.solver = "EXACT"
+    m.operand_type = "COLLECTION"; m.collection = coll
     bpy.ops.object.select_all(action="DESELECT"); obj.select_set(True); bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.modifier_apply(modifier="Slots"); bpy.data.objects.remove(cut)
+    bpy.ops.object.modifier_apply(modifier="Slots")
+    for c in cuts: bpy.data.objects.remove(c)
+    bpy.data.collections.remove(coll)
 
 def collider_parts():
     p = [R.p_box((-IN, -IN, 0), (IN, IN, 3.0))]

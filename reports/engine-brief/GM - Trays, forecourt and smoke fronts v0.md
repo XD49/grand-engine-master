@@ -18,7 +18,7 @@ Grand Mechanist, 2026-12-02. Director's answers via the Lead: (1) every mouth be
 - **Rebuild stages:** in the ruin the basins are choked with frost and rubble, and the plates are toppled; restoring a side clears its basins and stands its plates up.
 
 ## 2. The forecourt wall: **the Gasket** (v1, for the Level Designer, ld-start-area)
-Facts (Level Designer v1): a knee-high ruined foundation of a square court, 97 × 97 m, 25 m out from each face; a centre gate on each face and an opening at each corner (8 gaps). The player builds walls on it at half price; raiders come through the gaps.
+Facts (Level Designer v1): a knee-high ruined foundation of a square court, **147 × 147 m, 49 m out from each face** (locked 2026-12-02; was 97 m / 25 m); a centre gate on each face and an opening at each corner (8 gaps). The player builds walls on it at half price; raiders come through the gaps.
 | Name | Word | Why |
 |---|---|---|
 | **The Gasket** (GM pick) | the seal between an engine's block and its head | A plain engine word. A head gasket is a flat ring with **ports** cut through it, just like this wall. "Reseal the Gasket" is the build action |

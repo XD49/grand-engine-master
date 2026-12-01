@@ -101,3 +101,4 @@ Rules:
 - Art's exact flywheel numbers are in A8 (Ø 6.8, bay x ±3.5, o −7.0..−8.0); belt band 0.3 m; GM to pick a quarter-turn belt or a bevel shaft. UI shake retune: no clash.
 - GM picked the bevel shaft (2:1 brass bevel gears) for the flywheel → Casting Wheel drive; A8 updated.
 - LOCKED: Gasket reading 1 (row 73). Parts list A12 set to row 73. Systems knobs for the Coder: front_wall_gap_m 35, foundation_wall_cost_mult 0.35. HUD v1 final; frost O1. C3 still with the director.
+- LOCKED: C3 F only on the Pulpit (B6 = B7). Parts list marked.

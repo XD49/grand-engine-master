@@ -50,3 +50,6 @@ This replaces the L1/L2/L3 pick above. The station is a **raised platform you wa
 - **Above the offering, never on it:** the bars land below the pulpit. The priest gives the rhythm; the wheel gives the offering down to the people. The tray is the people's, the lever is the Master's.
 - **Facing in:** a mechanic faces the machine, not the crowd. The pulpit has no view of the base, only of the god's working parts; that is the Ancients' humility.
 - The pulpit's floor carries the **four-stroke glyph**, and its rail is a **tick ring** (Engine details lore list). Each pulpit has its side's guardian plate (south 1, east 3, north 4, west 2).
+
+## Locked (director, 2026-12-02)
+- **F (the burn view) works only on the Stroke Pulpit**, at the lever. Hand-feeding (E) stays at the trays. Lore: the tray is the people's, the lever the Master's; the climb is the rite.

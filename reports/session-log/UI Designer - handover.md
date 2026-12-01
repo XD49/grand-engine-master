@@ -65,6 +65,18 @@ First job (UI audit + HUD v1) is **done as a draft** and sent to the Lead with a
 - Done, not committed: `reports/UI Designer - Chained shifts feedback.md`, `reports/board/img/UI Designer - Chained shifts feedback.png`, `tools/ui-mockups/chain.py`.
 - The rules: each shift's feedback is 0.45 s at most, the newest shift wins, and nothing covers the needle. The shift log becomes the 1-3-4-2 dot row. Shake is 0.08 on a perfect only, capped at 0.15 per second.
 
+## HUD research (2026-12-02)
+- The director confirmed ui-hud-v1-final. The Coder builds HUD v1 with the chained-shift rules.
+- Done, not committed: `reports/UI Designer - HUD research (Factorio, Helldivers, PS2).md`, `reports/board/img/UI Designer - HUD research sheet.png`, `tools/ui-mockups/research.py`.
+- Proposals from the research:
+  1. A faded icon in empty hotbar slots.
+  2. Hold Alt for world labels on trays and buildings.
+  3. Building state icons: inserter idle, drill buffer full (these are Art decals).
+  4. Carry auto-hides.
+  5. A Q-held mini rev dial in fights.
+  6. Later: an alert row and a minimap.
+- Next (unless the Lead says otherwise): the engine instruments on the Pulpit, then the hotbar icon set.
+
 ## Notes
 - Locked rules that shape the UI: no wave text (sys-first-raid), hide casino words, Blow-by is sound and sight only (GM), the lever/Pulpit above the centre output, trays (2 intake + 1 output or 5).
 - Today's breach banner shows "wave 1/3": flagged in the audit as breaking the no-wave-text rule.
