@@ -20,6 +20,8 @@ Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a d
 | 10 | Bot test plans for raids and pacing | Systems | Coder | next | #1 | In `reports/Systems - decision log.md` |
 | 11 | Playtest card after every build | Lead | Coder (build notes) | waiting | #3 | A board card |
 | 12 | Stage-0 enemy grey boxes: Siphon and Knocker (pivots, sack, lantern; sizes match today's colliders) | Art | Coder (collider sizes), Systems (roles) | **done** (`ArtSource/Creatures/`) | | `ArtSource/Enemies/PH_*` + FBX + renders; not in the game until asked |
+| 13 | Swap today's enemy primitives for the Siphon and Knocker grey boxes (`reports/Art - Enemy grey boxes s0.md`) | Coder | Art | waiting | #3 (after Build A) | Build B |
+| 14 | Stage-0 building grey boxes for the first side: drill, wall, smelter (same method as #12) | Art | Coder (footprints) | now | | `ArtSource/Buildings/PH_*` |
 
 ## Foundation rules (can come to the board anytime)
 
