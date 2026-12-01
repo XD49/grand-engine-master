@@ -1,0 +1,61 @@
+{
+  "choice": "all",
+  "decidedAt": "2026-12-01T05:24:07.917Z",
+  "dept": "systems",
+  "details": [
+    "Rev and shift is the game's spine: the same skill drives the burn and the strike. Using it for everything makes it the one fight skill, but every call gets slower, and the Diver cannot shoot while revving.",
+    "Using it only for the engine strike keeps the strike special and lets supply drops and turret pods be quick to call in a crisis."
+  ],
+  "note": "Yes but we might need to play test to confirm.",
+  "options": [
+    {
+      "detail": "Hold Q to rev and shift for the engine strike. Other call-downs: press a number key, then throw the marker.",
+      "examples": [
+        "Minute 5: your first raid. You have one stored strike: hold Q, shift on gold, and a perfect strike lands 2 s later and clears 6 Gleaners.",
+        "Hour 5: a Brute pack hits the east side. You press 2 and throw a turret pod (lands in 3 s, no revving), then hold Q for the strike on the Brutes while the turret keeps the small ones off you."
+      ],
+      "id": "strike",
+      "label": "Engine strike only"
+    },
+    {
+      "detail": "Every call-down is revved, and the shift quality sets how well it lands.",
+      "examples": [
+        "Minute 5: the same as 'strike only', because the strike is your only call-down this early.",
+        "Hour 5: low on health in a Brute pack, you rev for a supply drop. A short shift gives 2 crates instead of 4, an over-rev lands the turret pod 5 m off, and you cannot shoot for about 2 s for each call."
+      ],
+      "id": "all",
+      "label": "Every call-down"
+    }
+  ],
+  "order": 2,
+  "question": "Which fight call-downs use rev and shift?",
+  "recommended": "strike",
+  "report": "reports/Systems - Factorio and Helldivers design study.md (sections H1, H2)",
+  "status": "decided",
+  "summary": "Helldivers makes you type a code to call each strike; our version of that is rev and shift. This decides how much of the fight uses the engine skill.",
+  "table": {
+    "columns": [
+      "",
+      "Strike only",
+      "All call-downs"
+    ],
+    "rows": [
+      [
+        "Time to call a supply drop",
+        "about 0.5 s",
+        "about 2 s"
+      ],
+      [
+        "Is the strike special?",
+        "yes",
+        "less"
+      ],
+      [
+        "Skill in every call",
+        "no",
+        "yes"
+      ]
+    ]
+  },
+  "title": "Rev and shift in the fight"
+}

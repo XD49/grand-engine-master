@@ -1,0 +1,75 @@
+{
+  "choice": "",
+  "decidedAt": "2026-12-01T05:38:32.927Z",
+  "dept": "art",
+  "details": [
+    "New rule: nothing the player looks at is darker than value 0.25 (#404040). Only bore liners and holes may go to 0.16. Black only means 'lamp off'.",
+    "This changes colours in code only: no models, no relic files."
+  ],
+  "note": "Cant see. With visual i need to see it. Please remember. Presentation please",
+  "options": [
+    {
+      "detail": "All four rows change as in the table.",
+      "examples": [
+        "Gleaners read as dark red beasts against a grey-brown haze instead of black blobs on black"
+      ],
+      "id": "yes",
+      "label": "Yes, lift all of them"
+    },
+    {
+      "detail": "The night-like background stays; only objects get lighter.",
+      "examples": [
+        "Keeps the moody black sky; fire still pops more"
+      ],
+      "id": "some",
+      "label": "Lift enemies and lever box, keep the dark sky"
+    },
+    {
+      "detail": "Revisit when real textures go in.",
+      "examples": [],
+      "id": "no",
+      "label": "No, keep today's colours"
+    }
+  ],
+  "order": 3,
+  "question": "Lift the background, enemies and lever box off near-black?",
+  "recommended": "yes",
+  "report": "reports/Art - Style Guide v0.md (sections 2 and 8)",
+  "status": "revise",
+  "summary": "You said near-black isn't appealing. A few things in the game today are still close to black and read as holes.",
+  "table": {
+    "columns": [
+      "Thing",
+      "Now",
+      "After"
+    ],
+    "rows": [
+      [
+        "Background / fog",
+        "#14171A (0.08)",
+        "#3A3F46 dusty haze"
+      ],
+      [
+        "Gleaner hide",
+        "#3D2121 (0.24 / 0.13)",
+        "#6A2E28 dark rust red"
+      ],
+      [
+        "Lever box gate, rail, knob, grip",
+        "#1F1F21 (0.12–0.15)",
+        "#A39784 burnished steel (polished by hands)"
+      ],
+      [
+        "Relic steel",
+        "#6B6E78",
+        "#6B6E78 (no change, already right)"
+      ],
+      [
+        "Bore liner",
+        "#29292E (0.16)",
+        "No change (allowed: it's a hole)"
+      ]
+    ]
+  },
+  "title": "Lift the dark colours"
+}

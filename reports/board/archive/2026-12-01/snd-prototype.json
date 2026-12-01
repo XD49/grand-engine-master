@@ -1,0 +1,46 @@
+{
+  "dept": "sound",
+  "details": [
+    "Everything is built from our own synth, so there is no license work. Each is a short clip with two or three variants to compare.",
+    "Order after the first three follows your choice and the Lead's plan."
+  ],
+  "options": [
+    {
+      "detail": "The start, the payoff and the failure of the engine.",
+      "examples": [
+        "Crank: ratchet clicks, the first catch, a rhythm bonus clack, and a stall coughing out.",
+        "Beam: a rising whine and thrum, a hard crack, a long bass tail, in small and big sizes.",
+        "Meltdown: pitch collapse, metal shriek, a flat bang, power hum dropping out, then cooling ticks."
+      ],
+      "id": "set1",
+      "label": "Crank + beam + meltdown"
+    },
+    {
+      "detail": "Starts with the fight half of the game.",
+      "examples": [
+        "Raid warning: a low horn with the engine flattening.",
+        "Swarm: a chitter and scrape bed that grows with enemy count.",
+        "Gun: mechanical clack and bang, no laser."
+      ],
+      "id": "set2",
+      "label": "Raid warning + swarm + gun"
+    },
+    {
+      "detail": "The Factorio half of the game, always heard.",
+      "examples": [
+        "Belt: low rattle that rises with speed.",
+        "Drill: steady chugging bore, pitch by tier.",
+        "Machines: a hum that follows the engine's rpm."
+      ],
+      "id": "set3",
+      "label": "Belts + drill + machines hum"
+    }
+  ],
+  "order": 4,
+  "question": "Which sounds should I prototype first, once making sounds is allowed?",
+  "recommended": "set1",
+  "report": "reports/Sound - sound list v0.md",
+  "status": "open",
+  "summary": "Pick the three moments that matter most for how the game feels. I build them in the Lab so you can listen and approve before anything goes into Unity.",
+  "title": "First sounds to prototype"
+}

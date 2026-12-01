@@ -1,0 +1,81 @@
+{
+  "dept": "coder",
+  "details": [
+    "The proposed words come from the High Mechanist's Lexicon v0. If you approve different words in the big rename pass, I swap them again: it is the same 10 lines.",
+    "Numbers like '1 in 300' stay: the Lexicon keeps them, because they are the honest odds pillar. Only the word 'odds' goes.",
+    "Some 'card' lines show only when the old combo burn is switched on (it is off), but they are in the build, so I change them too.",
+    "Out of scope: words in code comments, telemetry keys and design docs. Players never see those."
+  ],
+  "options": [
+    {
+      "detail": "About 30 minutes. It goes into the next build, so the playtest build is already clean.",
+      "examples": [
+        "Burn dial reads 'IN THE RED: output x2. How far can it go?'",
+        "Engine hint reads 'Click a lump to stoke it   (hold E feeds your ore)'",
+        "I search all player-facing text for pay, card, hand, odds, jackpot, spin and bet, and report 0 left"
+      ],
+      "id": "now",
+      "label": "Yes, replace them now"
+    },
+    {
+      "detail": "Wait until you approve the full Lexicon, then change every name in one go.",
+      "examples": [
+        "The 67 techs, the keys and these 6 spots renamed together, in one build",
+        "The v8.2 playtest build still says 'pays x2' and 'Click a card'"
+      ],
+      "id": "with-rename",
+      "label": "Do it with the big rename pass"
+    }
+  ],
+  "order": 2,
+  "question": "Replace the casino words the High Mechanist found in the game's text now?",
+  "recommended": "now",
+  "report": "reports/Mechanist - Research v1.md",
+  "status": "open",
+  "summary": "Six spots in the game still show casino words: 'pays', 'payouts', 'cards', 'in your hand' and 'odds'. Players must only see engine words. It is a text-only change of about 10 lines, with no rule or number changes.",
+  "table": {
+    "columns": [
+      "Where",
+      "Now",
+      "Proposed"
+    ],
+    "rows": [
+      [
+        "Shift.cs:34 (omen)",
+        "Heat jumps 25% bigger, pays 20% more.",
+        "Heat jumps 25% bigger, yields 20% more."
+      ],
+      [
+        "Shift.cs:35 (omen)",
+        "Offer: payouts x2, but every blast x2.",
+        "Offer: output x2, but every blast x2."
+      ],
+      [
+        "HudBurn.cs:290 (burn dial)",
+        "IN THE RED: pays x2. How far can it go?",
+        "IN THE RED: output x2. How far can it go?"
+      ],
+      [
+        "HudWindows.cs:210 (charge hover)",
+        "more pay (+0.5x for the first ...)",
+        "more output (+0.5x for the first ...)"
+      ],
+      [
+        "Engineer.cs:286, HudBurn.cs:386 (hints)",
+        "Click a card to feed it / No cards: carry coal ...",
+        "Click a lump to stoke it / Nothing to stoke: carry coal ..."
+      ],
+      [
+        "HudWindows.cs:150 (rack)",
+        "... becomes cards in your hand during a burn.",
+        "... is ready to stoke during a burn."
+      ],
+      [
+        "HudBuilding.cs:194 (drill window)",
+        "(odds per strike, every drill strikes on its own)",
+        "(chance per strike, every drill strikes on its own)"
+      ]
+    ]
+  },
+  "title": "Casino words in game text"
+}

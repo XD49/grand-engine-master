@@ -1,0 +1,25 @@
+# Studio: Locked decisions
+
+The director's answers. Read this before starting any task. Use only locked names and numbers, or mark yours as **draft**.
+The Lead adds a line after every board answer. Card backups: `reports/board/archive/`.
+
+| Date | Card | Decision | Affects |
+|---|---|---|---|
+| 2026-12-01 | sys-split | Build vs fight time: **rising, factory first**. Teach the factory first; fighting grows with breaches, dens and missions. | Systems, Coder |
+| 2026-12-01 | sys-veins | Ore veins **never run out**. Revisit if bots show players stay home past tier 2. | Systems, Coder |
+| 2026-12-01 | sys-revshift | **Every call-down is revved**; shift quality sets how well it lands. Director: "might need to play test to confirm". | Systems, Coder, Sound |
+| 2026-12-01 | sys-rules-factory | The 5 factory rules are approved (see `reports/Systems - decision log.md`). | Systems, Coder |
+| 2026-12-01 | sys-rules-fight | The 5 fight rules are approved (same file). | Systems, Coder, Art |
+| 2026-12-01 | sys-rules-economy | The 4 economy and balance rules are approved (same file). | Systems, Coder |
+| 2026-12-01 | hm-style | Naming: **plain engine words for player-facing names** (A), **mythic names for the Ancients** (B). | All |
+| 2026-12-01 | hm-renames | **Rename all**: Siphon, Crude, Driver, Slag shards, Plug/Cam/Crown keys, Yield cams. | Coder, GM |
+| 2026-12-01 | hm-edge-zone | Edge zone = **The Last Exhaust**. | GM, Art, Systems |
+| 2026-12-01 | hm-stacks | **Redesign the Grand Engine**: requirements first, then grey-box options (4 are on the board). | GM, Art |
+| 2026-12-01 | art-density | Density: stage 1 = 64 px/m, 2 verts/m; stage 2 = 128 px/m, 3 verts/m (creatures 4). | Art |
+| 2026-12-01 | (director) | **Milestone 1 = a first playable, polished loop**: build the factory, defend the base from raids. Nothing else moves on until this loop is fun. | All |
+| 2026-12-01 | (director) | **Cards about looks must show pictures** (mockups, renders, swatches). | All |
+
+## Not locked yet (on the board)
+- God name: the director leans towards "the Grand Engine is the god, the player is its Master"; GM proposes "the Waking Engine" for the base machine.
+- Engine pick: GM and Art recommend 2, Flywheel Throne.
+- Collider fix; casino words in the game's text; reward sounds without bells.

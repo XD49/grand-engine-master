@@ -1,0 +1,46 @@
+{
+  "choice": "other",
+  "decidedAt": "2026-12-01T05:16:13.509Z",
+  "dept": "mechanist",
+  "details": [
+    "Tall open trumpets on top of the head read as intake (velocity stacks, like a drag racer). Pipes that leave the side of the head and turn up read as exhaust (like a tractor or a ship).",
+    "Either is fine if we choose it on purpose. Real exhaust flame comes about 120 to 140 degrees after each firing; the code fires it at the firing point, which reads better and can stay."
+  ],
+  "note": "I think with this new knowledge we have to design the Grand engine again. Can we start with just the the requirement from the game. How the engine work in the game its function. Everything we have of the engine. Give that infromation to GM and please have GM and art director come up with ideas for the engine please. Can be just grey box. But a more functional and lore accurate gray box mockup. I wants options too",
+  "options": [
+    {
+      "detail": "True to real engines. Flames walk 1-3-4-2 along each arm.",
+      "examples": [
+        "Lore: the god's breath",
+        "Sound: a bark from each stack in firing order"
+      ],
+      "id": "exhaust",
+      "label": "They are exhaust stacks"
+    },
+    {
+      "detail": "A deliberate fantasy choice: the relic breathes fire in, not out.",
+      "examples": [
+        "Lore: the god inhales fire",
+        "Sound: a pop and a cough instead of a bark"
+      ],
+      "id": "intake",
+      "label": "They are intake stacks: keep the fire as backfire"
+    },
+    {
+      "detail": "Keep the trumpets, move the fire to new exhaust pipes. Costs modelling time.",
+      "examples": [
+        "Trumpets stay dark",
+        "Fire comes from side pipes at the corners"
+      ],
+      "id": "move",
+      "label": "Intake on top, add exhaust pipes for the fire"
+    }
+  ],
+  "order": 3,
+  "question": "Are the relic's fire stacks exhaust or intake?",
+  "recommended": "exhaust",
+  "report": "reports/Mechanist - Relic accuracy note.md",
+  "status": "decided",
+  "summary": "The four tall stacks on each arm throw fire. On a real engine, fire comes out of the exhaust; fire from intake stacks is a backfire. I need to know which they are in your model so the lore, the sound and the flame timing match.",
+  "title": "Fire stacks"
+}

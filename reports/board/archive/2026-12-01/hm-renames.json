@@ -1,0 +1,96 @@
+{
+  "choice": "all",
+  "decidedAt": "2026-12-01T05:13:05.505Z",
+  "dept": "mechanist",
+  "details": [
+    "The edge zone ('the Dark') has its own card. If it changes, Dark shards and the Dark Tide follow it.",
+    "Code changes are small: the names live in a few data files and HUD strings (list in Research v1, section C1). The Coder does them when the Lead hands it the task."
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Every row in the table changes.",
+      "examples": [
+        "RAID! 6 Siphons and a Brute",
+        "Needs 40 Plug keys",
+        "Crude wells"
+      ],
+      "id": "all",
+      "label": "Rename all of them"
+    },
+    {
+      "detail": "The most visible names change; keys and resources wait for the tech rename.",
+      "examples": [
+        "RAID! 6 Siphons",
+        "Driver HP"
+      ],
+      "id": "enemies",
+      "label": "Only Gleaner and Diver for now"
+    },
+    {
+      "detail": "Revisit when the tech tree is renamed.",
+      "examples": [
+        "RAID! 6 Gleaners",
+        "Needs 40 Lens keys"
+      ],
+      "id": "keep",
+      "label": "Keep all names for now"
+    }
+  ],
+  "order": 2,
+  "question": "Rename the names that aren't engine words?",
+  "recommended": "all",
+  "report": "reports/Mechanist - Research v1.md",
+  "status": "decided",
+  "summary": "A few names in the game today break the rule that every name comes from an engine word. Renaming now is cheap; later it touches more code and art.",
+  "table": {
+    "columns": [
+      "Now",
+      "Proposed",
+      "Why"
+    ],
+    "rows": [
+      [
+        "Gleaner",
+        "Siphon",
+        "They come to steal your winnings; siphoning fuel is the engine version"
+      ],
+      [
+        "Quickgold",
+        "Crude",
+        "The deep-well fluid; plain engine word (alt: Ichor)"
+      ],
+      [
+        "Diver (fight view)",
+        "Driver",
+        "'Diver' echoes Helldivers too closely"
+      ],
+      [
+        "Dark shards",
+        "Slag shards",
+        "Slag is the engine's waste"
+      ],
+      [
+        "Lens keys",
+        "Plug keys",
+        "Spark plug"
+      ],
+      [
+        "Charm keys",
+        "Cam keys",
+        "Camshaft"
+      ],
+      [
+        "Sun keys",
+        "Crown keys",
+        "The piston crown"
+      ],
+      [
+        "Speed / Productivity charms",
+        "Speed / Yield cams",
+        "Charms aren't engine words"
+      ]
+    ]
+  },
+  "title": "Renames"
+}

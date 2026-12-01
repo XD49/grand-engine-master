@@ -1,0 +1,40 @@
+{
+  "choice": "approve",
+  "decidedAt": "2026-12-01T05:28:56.452Z",
+  "dept": "systems",
+  "details": [
+    "SD-002: automation removes chores, never the rev and shift. Engine upgrades make good shifts pay more; they never shift for you.",
+    "SD-003: a new player has a drill feeding a belt into the engine within 8 minutes (Factorio's old tutorial took 30 to 45, and Wube called that too long).",
+    "SD-004: ghosts, copy-paste and undo from minute one; blueprints at tier 1; build drones at tier 2; logistic drones at tier 4, carrying less than the best belt so belts still matter.",
+    "SD-013: recipes give clean ratios (1:1, 1:2, 2:3), and every machine shows 'needs X/s, gets Y/s' on hover. No calculator needed.",
+    "SD-014: everything fails softly (a cold engine runs the factory at half speed, wrecked buildings mend). The meltdown is the one hard failure, and it is local."
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "They shape the next tech-tree pass and the build tools.",
+      "examples": [
+        "Minute 5: you place one drill, copy-paste it twice along the vein, and belt all three into the engine. One drill sits idle and its hover says 'needs 1.0/s, gets 0.5/s'.",
+        "Hour 5: you paste a saved smelting block and build drones put it down while you fight. You still rev and shift every burn yourself."
+      ],
+      "id": "approve",
+      "label": "Approve all five"
+    },
+    {
+      "detail": "Copy tools and drones come late, ratios are free, and you work them out yourself.",
+      "examples": [
+        "Minute 5: you are still hand-placing drills one by one, with no copy-paste yet.",
+        "Hour 5: blueprints have just unlocked. You check ratios in a calculator in another window, and building takes about twice as long as with 'approve'."
+      ],
+      "id": "factorio",
+      "label": "Closer to Factorio"
+    }
+  ],
+  "order": 4,
+  "question": "Approve the five factory rules: fewer chores, same puzzles?",
+  "recommended": "approve",
+  "report": "reports/Systems - decision log.md (SD-002, 003, 004, 013, 014)",
+  "status": "decided",
+  "summary": "How our factory stays about 4x shorter than Factorio while keeping its fun: copy tools early, clean ratios, soft failures, and the engine skill never automated.",
+  "title": "Factory rules (5)"
+}

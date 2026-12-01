@@ -1,0 +1,96 @@
+{
+  "choice": "last",
+  "decidedAt": "2026-12-01T05:26:53.680Z",
+  "dept": "mechanist",
+  "details": [
+    "The edge zone is the outermost ring of the world, with the thickening fog, where the Siphons come from.",
+    "Shared lore for all options: the fog is the smoke of the last Grand Ignition. It never cleared. The craters on the map are where that blast hit; the edge is where its smoke still hangs.",
+    "Knock-on name: the T6 threat (today's 'Dark Tide') becomes the Backdraught: the old smoke rolling back toward the relic.",
+    "Collision check: none of these turned up as a game place name."
+  ],
+  "note": "I like exhaust. But im afraid we will have to use this word elsewhere too since it is a very common engine words. Can we add somethingnmore. ? Ancient exhaust ?   Can we have options ?   And how this will fit with the lore too",
+  "options": [
+    {
+      "detail": "Unique and carries the story: the old world's final breath out, still hanging at the edge. Its short form 'the Last' sounds ominous.",
+      "examples": [
+        "\"Out in the Last Exhaust.\"",
+        "Map label: THE LAST EXHAUST",
+        "\"Something moves in the Last.\""
+      ],
+      "id": "last",
+      "label": "The Last Exhaust"
+    },
+    {
+      "detail": "Your own idea. The clearest: anyone can tell it's old smoke.",
+      "examples": [
+        "\"Siphons come out of the Ancient Exhaust.\"",
+        "Map label: ANCIENT EXHAUST"
+      ],
+      "id": "ancient",
+      "label": "The Ancient Exhaust"
+    },
+    {
+      "detail": "Pairs with the Grand Ignition: the cause and its smoke. Risk: 'Grand' everywhere.",
+      "examples": [
+        "\"The Grand Exhaust thickens.\""
+      ],
+      "id": "grand",
+      "label": "The Grand Exhaust"
+    },
+    {
+      "detail": "The most lore-heavy: the edge is the last stroke of the old cycle. Strange and memorable, less obvious.",
+      "examples": [
+        "\"The Fourth Stroke stirs.\"",
+        "Map label: THE FOURTH STROKE"
+      ],
+      "id": "fourth",
+      "label": "The Fourth Stroke"
+    }
+  ],
+  "order": 5,
+  "question": "Which Exhaust name for the edge of the world?",
+  "recommended": "last",
+  "report": "reports/Mechanist - God name and edge zone options.md",
+  "status": "decided",
+  "summary": "Revised as you asked: you liked 'Exhaust', but it's a common engine word we'll need elsewhere (exhaust pipes, the exhaust stroke). Each option below keeps 'Exhaust' and makes it unique, with its lore.",
+  "table": {
+    "columns": [
+      "",
+      "The Ancient Exhaust",
+      "The Last Exhaust",
+      "The Grand Exhaust",
+      "The Fourth Stroke"
+    ],
+    "rows": [
+      [
+        "Lore in one line",
+        "The smoke of the Ancients' last burn, older than anyone remembers",
+        "The old age's final exhaust stroke, which never finished",
+        "The smoke of the Grand Ignition itself",
+        "The fourth of the four strokes (intake, compression, power, exhaust), where the old age ended"
+      ],
+      [
+        "On screen",
+        "\"Siphons come out of the Ancient Exhaust.\"",
+        "\"Out in the Last Exhaust.\"",
+        "\"The Grand Exhaust thickens.\"",
+        "\"The Fourth Stroke stirs.\""
+      ],
+      [
+        "Short form",
+        "the Exhaust",
+        "the Last",
+        "the Exhaust",
+        "the Fourth"
+      ],
+      [
+        "Risk",
+        "None; clear and plain",
+        "None",
+        "'Grand' is already used a lot (Grand Engine, Grand Ignition, the title)",
+        "Needs players to know the four strokes"
+      ]
+    ]
+  },
+  "title": "Edge zone name"
+}

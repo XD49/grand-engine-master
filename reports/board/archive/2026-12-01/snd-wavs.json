@@ -1,0 +1,39 @@
+{
+  "dept": "sound",
+  "details": [
+    "The files are in GrandEngine/Assets/_Game/Resources/Sfx/. Their names (Game Bonus Bell, Powerful Reward, Confirmation Fail) look like they were picked from a downloaded pack.",
+    "If you know the pack or the site, I log it and check the license. If not, I replace them with our own synthesised versions, which also solves the casino-sound question on the previous card."
+  ],
+  "options": [
+    {
+      "detail": "Write the site or pack name in the note. I check the license and log it.",
+      "examples": [
+        "Note example: 'Freesound pack by <name>' or 'Sonniss GDC 2025 bundle'."
+      ],
+      "id": "know",
+      "label": "I know where they came from"
+    },
+    {
+      "detail": "I make synth versions of all 7: three gear clunks, a struck-steel clang, two perfect-shift swells and a fail thud. You approve each in the Lab.",
+      "examples": [
+        "Gear clunk: a heavy iron tooth locking, 0.3 seconds, three slightly different takes.",
+        "Fail: a dead low thud with a short grind, no musical note."
+      ],
+      "id": "replace",
+      "label": "Don't know: replace them"
+    },
+    {
+      "detail": "They stay as placeholders marked UNKNOWN in the license log. Must be resolved before any public build.",
+      "examples": [],
+      "id": "later",
+      "label": "Keep them for now, decide before release"
+    }
+  ],
+  "order": 3,
+  "question": "Do you remember where the 7 recorded sound files came from?",
+  "recommended": "replace",
+  "report": "reports/Sound - license log.md",
+  "status": "open",
+  "summary": "Seven sounds are in the game with no record of their source or license: the three gear shifts, the bell, the two 'Powerful Reward' sounds and the fail sound. We cannot sell the game with sounds of unknown license.",
+  "title": "Where did the 7 sounds come from?"
+}

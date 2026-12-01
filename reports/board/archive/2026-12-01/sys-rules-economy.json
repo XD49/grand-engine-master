@@ -1,0 +1,39 @@
+{
+  "choice": "approve",
+  "decidedAt": "2026-12-01T05:30:11.195Z",
+  "dept": "systems",
+  "details": [
+    "SD-001: when one tool dominates, make the others better and make enemies smarter; don't weaken the fun tool first (Helldivers lost many players in 2024 by doing that).",
+    "SD-005: no pollution and no spreading dens. Your winnings (Attention) draw raids, and Attention has a cap so raids never outgrow your defence.",
+    "SD-009: bars, keys and anything in a chest or the engine are always safe. What the Diver carries spills on going down, and Gleaners go for the pile.",
+    "SD-012: small rolls (drills, kills) are frequent and fair; big rolls (gear) are rare and exciting. No reroll loop ever pays back more than it costs, and a roll that creates a chore gets cut."
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "They become the base rules for the economy and the balance sim.",
+      "examples": [
+        "Minute 5: you go down with 30 ore on you. It spills, two Gleaners run for it, and you respawn at the engine 8 s later and shoot them before they get home. Your chest of bars was never at risk.",
+        "Hour 5: one gun roll is clearly the best. Instead of weakening it, the next patch makes two other rolls better and gives plated Gleaners a dodge."
+      ],
+      "id": "approve",
+      "label": "Approve all four"
+    },
+    {
+      "detail": "Going down loses everything you carry for good, and raids grow with time with no cap.",
+      "examples": [
+        "Minute 5: you go down and your 30 ore is simply gone. Nothing to chase.",
+        "Hour 5: a slow builder faces raids sized for a bigger base, because the raid size grew with time, not with their winnings."
+      ],
+      "id": "stakes",
+      "label": "Higher stakes"
+    }
+  ],
+  "order": 6,
+  "question": "Approve the four economy and balance rules: honest odds, fair risk?",
+  "recommended": "approve",
+  "report": "reports/Systems - decision log.md (SD-001, 005, 009, 012)",
+  "status": "decided",
+  "summary": "How rolls, risk and raids stay fair over a long world, and how we fix things that get too strong.",
+  "title": "Economy and balance rules (4)"
+}

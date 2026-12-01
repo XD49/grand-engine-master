@@ -1,0 +1,56 @@
+{
+  "dept": "art",
+  "details": [
+    "Shadow of the Colossus giants were 6,000–21,000 triangles each, only 3–4 times the hero, though many times bigger. Big things got more in total, but fewer per metre.",
+    "Capped keeps every curve smooth enough (up to 32 sides) and lets 30+ swarm enemies share the screen with a guardian."
+  ],
+  "options": [
+    {
+      "detail": "Curves up to 32 sides; giants up to 3–4× the player (up to about 10× for a rare boss).",
+      "examples": [
+        "A 30 m guardian: about 15,000 tris and many 128 px textures, like Shadow of the Colossus's Argus at 21,256"
+      ],
+      "id": "capped",
+      "label": "Capped: more in total, less per metre"
+    },
+    {
+      "detail": "No cap; giants carry their full share.",
+      "examples": [
+        "Needs LODs on every giant and few on screen at once"
+      ],
+      "id": "strict",
+      "label": "Strict: same density at every size"
+    }
+  ],
+  "order": 5,
+  "question": "Should a giant get the same detail per metre as the player, or a capped budget?",
+  "recommended": "capped",
+  "report": "reports/Art - Style Guide v0.md (section 5.3)",
+  "status": "open",
+  "summary": "This sets how big guardians and bosses are built. Strict density makes giants enormously heavy; real PS2 games capped them.",
+  "table": {
+    "columns": [
+      "Creature",
+      "Strict same density",
+      "Capped (like Shadow of the Colossus)"
+    ],
+    "rows": [
+      [
+        "Player, 1.8 m",
+        "about 2,000 tris",
+        "about 2,000 tris"
+      ],
+      [
+        "Gleaner brute, 4 m",
+        "about 10,000 tris",
+        "about 4,000 tris"
+      ],
+      [
+        "Guardian, 30 m",
+        "about 550,000 tris (more than a whole frame)",
+        "about 8,000–20,000 tris"
+      ]
+    ]
+  },
+  "title": "Giants and density"
+}

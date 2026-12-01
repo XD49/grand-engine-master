@@ -1,0 +1,75 @@
+{
+  "choice": "never",
+  "decidedAt": "2026-12-01T05:21:00.888Z",
+  "dept": "systems",
+  "details": [
+    "Running out pushes expansion, but it also means rebuilding mines again and again, which is a chore. Wube cut outposts from one Space Age planet for exactly that reason (Friday Facts 417).",
+    "Without it, players leave home only for richer far veins (1.4x richer every ~60 tiles), ores that only exist further out, and dens guarding rich land.",
+    "'Runs cold' is a casino-style middle option: the vein never empties, but its shown surge odds drop slowly as you mine it."
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Expansion is pulled by richness and far-only ores. If bots show players stay home past tier 2, we bring this back.",
+      "examples": [
+        "Minute 5: you put your first drill on the iron vein by the relic. It will still be running at hour 12.",
+        "Hour 5: the home veins still run, but they are too poor for tier 3. You go 120 tiles out because that vein is about 2x richer and the Quickgold you need is only out there."
+      ],
+      "id": "never",
+      "label": "Never run out (as now)"
+    },
+    {
+      "detail": "A vein never empties, but its surge odds drop as it is mined, down to a floor. Fresh veins roll hotter.",
+      "examples": [
+        "Minute 5: the starter vein shows 'surge 1 in 300' and pays a surge in your first few minutes.",
+        "Hour 5: the old home veins show '1 in 600'. You move drills to a fresh vein for the better odds, not because the old one is empty, and the old drills keep running."
+      ],
+      "id": "cold",
+      "label": "Veins run cold"
+    },
+    {
+      "detail": "Each vein holds a fixed amount, and its drills stop when it is empty.",
+      "examples": [
+        "Minute 5: the same as today. The vein shows 'about 8,000 ore left'.",
+        "Hour 5: two home veins are empty and their drills have stopped. You rebuild them at an outpost 150 tiles out and lay a rail line home before tier 3 can start."
+      ],
+      "id": "out",
+      "label": "Run out, like Factorio"
+    }
+  ],
+  "order": 1,
+  "question": "Should ore veins ever run out?",
+  "recommended": "never",
+  "report": "reports/Systems - decision log.md (SD-011)",
+  "status": "decided",
+  "summary": "In Factorio, ore patches running out is what pushes you to build outposts and trains. Today our veins never run out. This decides what pulls players away from home.",
+  "table": {
+    "columns": [
+      "",
+      "Never",
+      "Runs cold",
+      "Runs out"
+    ],
+    "rows": [
+      [
+        "Push to expand",
+        "weak",
+        "medium",
+        "strong"
+      ],
+      [
+        "Mine rebuilds",
+        "none",
+        "rare",
+        "often"
+      ],
+      [
+        "New rule to learn",
+        "no",
+        "small",
+        "no"
+      ]
+    ]
+  },
+  "title": "Do veins run out?"
+}

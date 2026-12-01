@@ -1,0 +1,44 @@
+{
+  "dept": "art",
+  "details": [
+    "The relic: your meshes are on budget, but everything shows one flat grey. The 128 px steel textures (hammered, gunmetal, blued, burnished) already exist and aren't used.",
+    "Material only means: your meshes and files are not changed. If your meshes have no UVs, a world-projected (box) mapping shader does it without UVs.",
+    "Stage 0 = mechanic model only: right size, pivots and where the player touches it, flat colours. You approve it in game before any detail."
+  ],
+  "options": [
+    {
+      "detail": "Hammered steel on casings, gunmetal on cranks and pistons, blued on stacks, burnished on the lever; then the two stage 0 models.",
+      "examples": [
+        "Before: one flat #6B6E78 grey everywhere. After: hammer dimples on the block, blue heat tint on the stack lips",
+        "PH_LeverBox_s0_v01.blend: gate, throttle and lamp on their real pivots",
+        "PH_Gleaner_s0_v01.blend: an 8-sided body replacing the 550-vertex Unity capsule"
+      ],
+      "id": "steel",
+      "label": "Steel on the relic, then stage 0 lever box and Gleaner"
+    },
+    {
+      "detail": "Stage 0 normal Gleaner and brute; the relic stays grey for now.",
+      "examples": [
+        "Normal Gleaner about 100 tris at stage 0, brute about 200"
+      ],
+      "id": "creatures",
+      "label": "Gleaners first (swarm fights)"
+    },
+    {
+      "detail": "Stage 0 drill, smelter and belt to set the look of the factory view.",
+      "examples": [
+        "PH_Drill_s0_v01.blend with a turning head pivot",
+        "Belt 0.92 × 1 m with an item track"
+      ],
+      "id": "buildings",
+      "label": "Factory buildings first"
+    }
+  ],
+  "order": 4,
+  "question": "What should the art team make first?",
+  "recommended": "steel",
+  "report": "reports/Art - Style Guide v0.md (sections 7 and 8)",
+  "status": "open",
+  "summary": "All in-game art except your relic is still code-made boxes and spheres. One first job proves the look and the workflow.",
+  "title": "First art job"
+}

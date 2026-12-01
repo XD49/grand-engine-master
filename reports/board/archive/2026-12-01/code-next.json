@@ -1,0 +1,74 @@
+{
+  "dept": "coder",
+  "details": [
+    "Bug 1, tier order: the pace line says tier 2 at 0:09 and tier 3 at 0:15, before tier 1 at 0:19. Opening sides by winning breaches counts as a tier on its own, so the tiers skip ahead. Until it is fixed, every pacing number is wrong.",
+    "Bug 2, stuck walks: since the relic went in, the bot gets stuck 3 times in 20 minutes and teleports (0 times before). The relic's invisible collider or the lever boxes block its paths. A player may snag on the same spots.",
+    "Fixing both takes about half a day and changes no feel or numbers. After the fix I run a 40-minute bot baseline so later changes have something to compare against.",
+    "The build script means one command to build, zip, label and publish a GitHub prerelease. Today it is done by hand, and the version label is typed into the code. The tests are about 15 quick checks of the engine rules (shift grades, cold engine, quota), so feel changes can't break the rules without anyone noticing."
+  ],
+  "options": [
+    {
+      "detail": "I do it while you playtest v8.2. Your playtest is not blocked.",
+      "examples": [
+        "Pace line after the fix: tier 1 Automation at 0:19, then tier 2, then tier 3, in that order",
+        "Bot log after the fix: 'teleports 0' over 40 minutes",
+        "A new 40-minute baseline report, with tier times, burns, raids and strikes called"
+      ],
+      "id": "fix-now",
+      "label": "Fix tier order and stuck walks now"
+    },
+    {
+      "detail": "Nothing changes until your notes come in, then I fix what you felt first.",
+      "examples": [
+        "You play v8.2-draft1 for 30 to 40 minutes with the playtest sheet",
+        "I turn your notes into a fix list ranked by how much they hurt the fun"
+      ],
+      "id": "wait",
+      "label": "Wait for my v8.2 playtest"
+    },
+    {
+      "detail": "Tooling first, then the two bugs.",
+      "examples": [
+        "One command: 'build graybox-v8.3' makes the exe, the zip and the GitHub prerelease",
+        "Test example: 'a release at 0.85 in the 0.77 to 0.93 zone grades as perfect' runs in seconds"
+      ],
+      "id": "build-script",
+      "label": "Build script and tests first"
+    }
+  ],
+  "order": 1,
+  "question": "What should the Coder do next?",
+  "recommended": "fix-now",
+  "report": "reports/Coder - state of the build.md",
+  "status": "open",
+  "summary": "The build on branch night/engine-draft1-unity (v8.2 plus the relic) works, but it has two bugs that make the bot's numbers untrustworthy, and nobody has played v8.0 to v8.2 by hand yet.",
+  "table": {
+    "columns": [
+      "",
+      "Fix bugs now",
+      "Wait for playtest",
+      "Script + tests first"
+    ],
+    "rows": [
+      [
+        "Time",
+        "about half a day",
+        "0 until you play",
+        "about 1 day"
+      ],
+      [
+        "You get",
+        "trustworthy bot numbers, no snags",
+        "your feel notes first",
+        "faster, safer builds"
+      ],
+      [
+        "Risk",
+        "none to feel",
+        "the Coder sits idle",
+        "the bugs stay a day longer"
+      ]
+    ]
+  },
+  "title": "Next coder job"
+}

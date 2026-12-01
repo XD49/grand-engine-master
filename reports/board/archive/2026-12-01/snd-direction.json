@@ -1,0 +1,89 @@
+{
+  "dept": "sound",
+  "details": [
+    "A is the cheapest and safest: almost everything is synthesised by us, so there is no license risk. B has the most fight energy but needs a composer, or paid or royalty-free packs. C is warm and human but is weaker for the swarm fights.",
+    "In every option the music is tuned to the engine's own note and tempo, so the god's voice and the score never fight. We can start with A and add B's raid layer later without throwing anything away."
+  ],
+  "options": [
+    {
+      "detail": "Low drone and percussion made from engine, iron and stone. The engine's idle is the bass. No melody.",
+      "examples": [
+        "Crank: ratchet clicks tapped against the chuff; each good tap gets a brighter clack; on catch, a low thump-puh.",
+        "Raid: no countdown. The idle flattens a half-tone, a low horn you feel more than hear, then anvil strikes on every second chuff.",
+        "Reward: a big ship is a held breath, a heavy release, and a struck-steel gong. No chimes, no coins.",
+        "Reference tracks: Hans Zimmer, 'Dune' (2021) main drones; Factorio ambient score (Petr Wajsar); Death Stranding ambient; Sunn O))) 'Aghartha'."
+      ],
+      "id": "a",
+      "label": "A: the god is the instrument (B's raid layer can be added later)"
+    },
+    {
+      "detail": "Composed rhythmic score: metal percussion, bowed iron, low brass, choir-like pads. Layers grow from calm to raid to guardian wake.",
+      "examples": [
+        "Crank: same iron ratchet, but a slow metal pulse starts under it as the engine catches.",
+        "Raid: low brass hits with a driving metal beat; each wave adds a layer.",
+        "Reward: a rising choir pad cut by a hard hit at the moment of the ship.",
+        "Reference tracks: Helldivers 2 main theme (Wilbert Roget II); Doom (2016) 'BFG Division' (Mick Gordon); Warhammer 40,000: Mechanicus OST (Guillaume David), 'Warriors of Mars' and 'Noosphere'."
+      ],
+      "id": "b",
+      "label": "B: industrial ritual score"
+    },
+    {
+      "detail": "Hurdy-gurdy, bowed saw, accordion drones and found-metal percussion, as if descendants sing to the god. Raids switch to a driving stomp.",
+      "examples": [
+        "Crank: ratchet with a slow bowed-saw note under it.",
+        "Raid: foot stomps, hurdy-gurdy drone, a shouted chant.",
+        "Reward: accordion swell and a deep bell.",
+        "Reference tracks: Frostpunk OST (Piotr Musiał); Wardruna 'Helvegen'; Red Dead Redemption 2 campfire songs."
+      ],
+      "id": "c",
+      "label": "C: steam-age folk"
+    }
+  ],
+  "order": 1,
+  "question": "Which overall sound and music direction for Grand Engine Master?",
+  "recommended": "a",
+  "report": "reports/Sound - direction options.md",
+  "status": "open",
+  "summary": "This sets how the whole game sounds and how much music we have to make or license. The engine stays the lead voice in every option; only the score around it changes.",
+  "table": {
+    "columns": [
+      "",
+      "A: God is the instrument",
+      "B: Industrial ritual",
+      "C: Steam-age folk"
+    ],
+    "rows": [
+      [
+        "Feel",
+        "Heavy, ancient, holy, lots of silence",
+        "Big, ritual, cinematic",
+        "Worn, warm, a little sad"
+      ],
+      [
+        "Crank",
+        "Iron ratchet, then one low thump as the god catches",
+        "Same, with a slow metal pulse building under it",
+        "Same, with a bowed saw holding one note"
+      ],
+      [
+        "Raid",
+        "Engine note flattens, anvil and piston rhythm locked to the chuff",
+        "Low brass and metal percussion, climbing layers",
+        "Driving stomp, hurdy-gurdy drone"
+      ],
+      [
+        "Reward (big ship)",
+        "Engine swell and a struck-steel gong",
+        "Choir-like pad rising into a hit",
+        "Accordion swell over a bell"
+      ],
+      [
+        "Cost / risk",
+        "Lowest. All synth.",
+        "Highest. Composer or packs.",
+        "Medium. Instruments to license or record."
+      ]
+    ]
+  },
+  "title": "Sound and music direction"
+}

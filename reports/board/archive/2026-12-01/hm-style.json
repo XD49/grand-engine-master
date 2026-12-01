@@ -1,0 +1,133 @@
+{
+  "choice": "ab",
+  "decidedAt": "2026-12-01T05:12:40.637Z",
+  "dept": "mechanist",
+  "details": [
+    "All three styles use only engine words. They differ in voice: A is plain workshop words made holy, B is old-sounding compound words like Norse sagas, C is holy text that reads like a service manual.",
+    "My pick is A + B: A for everything the player clicks (items, techs, HUD), so it stays instantly clear, and B only for the Ancients (ruins, guardians, lore items), so the old faith sounds mythic.",
+    "Ruled out by research: Latin-style prayers (Warhammer 40k's signature), spark-as-soul (Transformers), 'Prime Mover' and 'Redline' as names (existing game titles)."
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Clear HUD and tech tree; mythic ruins and lore.",
+      "examples": [
+        "Tech: Timing Chain",
+        "Ruin: Sumpholm",
+        "Guardian order: the Gasketwards, who serve the Governors"
+      ],
+      "id": "ab",
+      "label": "A for player names, B for the Ancients"
+    },
+    {
+      "detail": "Plain engine words made holy. Clearest, least mythic.",
+      "examples": [
+        "The Sump",
+        "Governors",
+        "Spark Oil",
+        "The Turning"
+      ],
+      "id": "a",
+      "label": "A Liturgy everywhere"
+    },
+    {
+      "detail": "Compound words everywhere. Most mythic; tech names get harder to read.",
+      "examples": [
+        "Crankcraft",
+        "Emberbolt",
+        "Knockborn",
+        "Boreheart"
+      ],
+      "id": "b",
+      "label": "B Old Iron Tongue everywhere"
+    },
+    {
+      "detail": "Holy text as part numbers and fault codes. Strange and funny; cold.",
+      "examples": [
+        "Unit One",
+        "Inspectors",
+        "Revision B",
+        "Code 13s"
+      ],
+      "id": "c",
+      "label": "C The Manual everywhere"
+    }
+  ],
+  "order": 1,
+  "question": "Which naming style for the Engine-God world?",
+  "recommended": "ab",
+  "report": "reports/Mechanist - Lexicon v0.md",
+  "status": "decided",
+  "summary": "Every name in the game (techs, items, places, monsters, the god) gets built from this. The 67-tech rename waits on this pick.",
+  "table": {
+    "columns": [
+      "",
+      "A Liturgy",
+      "B Old Iron Tongue",
+      "C The Manual"
+    ],
+    "rows": [
+      [
+        "The god",
+        "The Fourfold",
+        "The Ironbreath",
+        "The Specification"
+      ],
+      [
+        "The relic",
+        "The Grand Engine",
+        "Fourfold Forge",
+        "Unit One"
+      ],
+      [
+        "Centre pit / beam",
+        "The Bore / the Stroke",
+        "Boreheart / the Skystroke",
+        "Datum Zero / Full Output"
+      ],
+      [
+        "A ruin",
+        "The Sump",
+        "Sumpholm",
+        "Service Bay 7"
+      ],
+      [
+        "Edge zone",
+        "The Exhaust",
+        "Ashmanifold",
+        "Out of Tolerance"
+      ],
+      [
+        "Guardians",
+        "Governors",
+        "Gasketwards",
+        "Inspectors"
+      ],
+      [
+        "Raiders",
+        "Siphons",
+        "Knockborn",
+        "Code 13s"
+      ],
+      [
+        "An item",
+        "Spark Oil",
+        "Emberbolt",
+        "Torque Spec"
+      ],
+      [
+        "A tech",
+        "Timing Chain",
+        "Crankcraft",
+        "Revision B"
+      ],
+      [
+        "A ritual",
+        "The Turning",
+        "The Firing of Four",
+        "Recitation of 1-3-4-2"
+      ]
+    ]
+  },
+  "title": "Naming style"
+}

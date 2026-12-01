@@ -1,0 +1,182 @@
+{
+  "dept": "art",
+  "details": [
+    "Shared changes in all four: long-stroke cylinders (bore 1.2 m, stroke 1.8 m: taller and slower-looking than today's car-like 1.5 × 1.0 m). Exhaust on one side of each head, intakes on the other, so each corner tower takes exactly one arm. Visual deck lowered to 1.4 m so the burn camera (2.19 m up) sees the engine instead of the deck edge. 8 mouths per side (4 in option 3).",
+    "These are stage 0 grey boxes: shapes, sizes and moving parts only, flat colours. About 8–14k triangles for the whole relic. Your current relic files are untouched; these are new PH_ files.",
+    "Each picture set: factory view, the burn camera with the x-ray cut, the operator station, the centre. Six views per option are in ArtSource/Relic/Options/renders/."
+  ],
+  "images": [
+    {
+      "caption": "All four from the factory view: 1 top-left, 2 top-right, 3 bottom-left, 4 bottom-right",
+      "src": "img/PH_RelicOptions_s0_v02_compare_iso.jpg"
+    }
+  ],
+  "options": [
+    {
+      "detail": "Keep today's plus, made engine-true: flywheels inward around a combining gear, hand crank at each outer end.",
+      "examples": [
+        "From the factory view: four long blocks, four dark towers with 16 flames, a brass gear in the pit",
+        "In the burn view: pistons 1 and 4 up, 2 and 3 down behind the orange cut, the flywheel beyond them"
+      ],
+      "id": "front",
+      "images": [
+        {
+          "caption": "Factory view",
+          "src": "img/PH_RelicOpt1_s0_v02_2_iso.jpg"
+        },
+        {
+          "caption": "Third person at the lever box",
+          "src": "img/PH_RelicOpt1_s0_v02_3_third.jpg"
+        },
+        {
+          "caption": "Burn camera with the x-ray cut",
+          "src": "img/PH_RelicOpt1_s0_v02_4_xray.jpg"
+        }
+      ],
+      "label": "1 Front Crank"
+    },
+    {
+      "detail": "Huge spoked flywheels at the outer ends, right behind the lever box. Recommended if the god is the Great Flywheel; otherwise 1.",
+      "examples": [
+        "Every side greets you with a 7 m sacred wheel turning behind the levers",
+        "Starting: lever a barring bar into the rim holes, then the starter upgrades replace the bar"
+      ],
+      "id": "throne",
+      "images": [
+        {
+          "caption": "Factory view",
+          "src": "img/PH_RelicOpt2_s0_v02_2_iso.jpg"
+        },
+        {
+          "caption": "Third person at the lever box",
+          "src": "img/PH_RelicOpt2_s0_v02_3_third.jpg"
+        },
+        {
+          "caption": "Burn camera with the x-ray cut",
+          "src": "img/PH_RelicOpt2_s0_v02_4_xray.jpg"
+        }
+      ],
+      "label": "2 Flywheel Throne"
+    },
+    {
+      "detail": "One 22 m chimney in the centre carries all exhaust; the beam is its fire. Corners become smelting crucibles.",
+      "examples": [
+        "The 16 fire ports around the chimney base flash in firing order, running round the ring",
+        "Ore goes in at the corner mouths, into glowing crucibles heated by the exhaust"
+      ],
+      "id": "spire",
+      "images": [
+        {
+          "caption": "Factory view",
+          "src": "img/PH_RelicOpt3_s0_v02_2_iso.jpg"
+        },
+        {
+          "caption": "Third person at the lever box",
+          "src": "img/PH_RelicOpt3_s0_v02_3_third.jpg"
+        },
+        {
+          "caption": "Burn camera with the x-ray cut",
+          "src": "img/PH_RelicOpt3_s0_v02_4_xray.jpg"
+        }
+      ],
+      "label": "3 Exhaust Spire"
+    },
+    {
+      "detail": "Open inverted engines on A-frame columns: crossheads, rods and spoked flywheels all visible without the x-ray.",
+      "examples": [
+        "Walking past an arm you see four crossheads pumping up and down between columns",
+        "The most ancient-looking; the heaviest to detail later"
+      ],
+      "id": "iron",
+      "images": [
+        {
+          "caption": "Factory view",
+          "src": "img/PH_RelicOpt4_s0_v02_2_iso.jpg"
+        },
+        {
+          "caption": "Third person at the lever box",
+          "src": "img/PH_RelicOpt4_s0_v02_3_third.jpg"
+        },
+        {
+          "caption": "Burn camera with the x-ray cut",
+          "src": "img/PH_RelicOpt4_s0_v02_4_xray.jpg"
+        }
+      ],
+      "label": "4 Old Iron (bold)"
+    }
+  ],
+  "order": 7,
+  "question": "Which grey-box design should the Grand Engine (the relic) follow?",
+  "recommended": "throne",
+  "report": "reports/Engine - requirements v0.md; grey boxes in ArtSource/Relic/Options/ (script tools/blender/make_relic_options.py)",
+  "status": "open",
+  "summary": "Four grey-box options built from the game's requirements (reports/Engine - requirements v0.md) and checked for engine truth by the Grand Mechanist. All four keep the 31 m square, four identical sides, the lever box spot, the director's burn camera and the x-ray cut. Each is still a straight 4 with vertical pistons, firing 1-3-4-2.",
+  "table": {
+    "columns": [
+      "",
+      "1 Front Crank",
+      "2 Flywheel Throne",
+      "3 Exhaust Spire",
+      "4 Old Iron"
+    ],
+    "rows": [
+      [
+        "Big idea",
+        "Today's layout made honest",
+        "Giant flywheels where you stand",
+        "All fire goes up one central chimney",
+        "Open engine on columns, every part visible"
+      ],
+      [
+        "At the lever box you see",
+        "Hand crank + chain case up to the crank nose",
+        "A 7 m spoked flywheel with barring-bar holes, drop gearbox beside you",
+        "Hand crank + chain case, crucibles of molten ore at the corners",
+        "Hand crank; crossheads sliding in guides right above you"
+      ],
+      [
+        "Centre",
+        "Combining gear under a vertical shaft; beam rides the shaft",
+        "Smaller combining gear fed by front power take-offs",
+        "22 m chimney with a crown of 16 fire ports; the beam is its fire column",
+        "Combining gear, like option 1"
+      ],
+      [
+        "Corners",
+        "4 exhaust towers, 4 flames each",
+        "4 exhaust towers",
+        "4 smelting crucibles (exhaust heat), mouths beside them",
+        "4 exhaust towers"
+      ],
+      [
+        "Real (engine truth)",
+        "Hand crank at the front nose; ship-style combining gear; one-sided exhaust",
+        "Barring bar in the rim; marine drop gearbox; front power take-off",
+        "Ship funnels merge exhausts; waste-heat smelting is real",
+        "Inverted crosshead engine (steamships, early diesels)"
+      ],
+      [
+        "Fantasy",
+        "Chain-driven hand crank (crank is 4 m up); beam on the shaft",
+        "Operator at the flywheel end instead of the front",
+        "The beam is fire; no mechanical drive to the centre",
+        "Almost none: the most honest"
+      ],
+      [
+        "Triangles (stage 0)",
+        "8.9k",
+        "11.1k",
+        "8.1k",
+        "13.9k"
+      ],
+      [
+        "Art cost later",
+        "Medium",
+        "Medium",
+        "Lowest",
+        "Highest"
+      ]
+    ]
+  },
+  "title": "Grand Engine redesign"
+}

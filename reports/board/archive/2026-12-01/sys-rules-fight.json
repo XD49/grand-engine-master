@@ -1,0 +1,40 @@
+{
+  "choice": "approve",
+  "decidedAt": "2026-12-01T05:31:18.585Z",
+  "dept": "systems",
+  "details": [
+    "SD-006: the Diver's gun (unlimited basic ammo) handles small Gleaners. Anything big needs what the factory makes: strikes, call-downs, piercing rounds, turrets.",
+    "SD-007: three armour levels (none, plated, heavy). The right pierce does 100% damage, equal does 65%, lower does 25%, never 0.",
+    "SD-008: each raid spends a points budget (Gleaner 1, Brute 6), heavies come one at a time, and a 5 to 8 s warning (lights on the horizon, a rumble) replaces a countdown. Lantern-bearers raise a lantern to call an extra wave; kill one in time and the wave never comes.",
+    "SD-015: turrets inside the engine's power field run on power, with no ammo to refill.",
+    "SD-016: ships store strike charges (up to 3) instead of cooldowns, with a 15 s floor between strikes. You cannot shoot while revving."
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "They shape the raid sim, the enemy list and the call-down table.",
+      "examples": [
+        "Minute 5: lights on the horizon and a rumble, then 4 Gleaners. Your gun drops each in 3 hits. One raises its lantern, you shoot it first, and no second wave comes.",
+        "Hour 5: plated Gleaners shrug off your basic rounds (25% damage). You switch to piercing rounds from the factory and call a strike on the Brute. The power-field turrets hold the other side without a refill."
+      ],
+      "id": "approve",
+      "label": "Approve all five"
+    },
+    {
+      "detail": "Call-downs run on cooldowns, wrong-pierce does 0 damage, and turrets need ammo.",
+      "examples": [
+        "Minute 5: a raid arrives with no warning. Your strike is on a 60 s cooldown whether or not you shipped.",
+        "Hour 5: plated Gleaners are immune to your gun, so you must have piercing rounds on you. You walk back to top up the turrets' ammo after each raid."
+      ],
+      "id": "helldivers",
+      "label": "Closer to Helldivers"
+    }
+  ],
+  "order": 5,
+  "question": "Approve the five fight rules: the factory is your armoury?",
+  "recommended": "approve",
+  "report": "reports/Systems - decision log.md (SD-006, 007, 008, 015, 016)",
+  "status": "decided",
+  "summary": "How fights tie back to the factory: a weak gun, factory-made power, raids you can read, and armour that rewards the right tool.",
+  "title": "Fight rules (5)"
+}

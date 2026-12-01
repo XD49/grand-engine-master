@@ -1,0 +1,32 @@
+{
+  "dept": "art",
+  "details": [
+    "Collider: the visual deck is now 1.4 m but the engine's collision box is still 3 m tall, so the player would hit an invisible wall above the deck. Fix: lower the box to 1.4 m, or add a visible edge wall.",
+    "X-ray cut: fire now comes out of corner towers or the chimney, not stacks on the arm, so the cut should cover the engine block only.",
+    "Arm phasing: the four arms fire 45° apart (today 90°) for a smoother 16-cylinder sound. The arms are rotated copies, so all four turn the centre gear the same way; no per-arm reversal is needed.",
+    "Mouths: 8 per side instead of 20 (any tile of an open side still works for inserters)."
+  ],
+  "options": [
+    {
+      "detail": "Collider 1.4 m, block-only cut, 45° phasing, 8 mouths.",
+      "examples": [],
+      "id": "yes",
+      "label": "Yes, plan all four"
+    },
+    {
+      "detail": "The deck gets a 3 m rim wall instead of a lower collider.",
+      "examples": [
+        "A low parapet with gaps only at the mouths"
+      ],
+      "id": "wall",
+      "label": "Yes, but keep the 3 m collider with a visible edge wall"
+    }
+  ],
+  "order": 8,
+  "question": "OK to plan these small code changes with whichever design you pick?",
+  "recommended": "yes",
+  "report": "reports/Engine - requirements v0.md (sections 1, 2, 5, 6)",
+  "status": "open",
+  "summary": "All four options need the same few changes. None are built; they go to the Coder only after you choose.",
+  "title": "Code changes the redesign needs"
+}

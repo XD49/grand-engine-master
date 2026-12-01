@@ -1,40 +1,69 @@
-# Team working plan v2 (Lead, 2026-12-01). Waiting on the director's yes
+# Team working plan v3 (Lead, 2026-12-01). Waiting on the director's yes
 
-The director's feedback: departments finish their part of the milestone, then keep working on their own. The milestone waits for them; nobody waits for the milestone.
+## Milestone 1: First Playable Loop
+**Goal:** a polished loop that is fun to play. You build the factory, feed the engine, a raid comes, you drop into third person and defend the base, you repair and upgrade, and the next raid hits harder.
+**Done when:** the director plays a 30-minute session, scores it, and says "this is fun, move on". Nothing else moves on until then.
+We don't know how many rounds it takes. We plan for many tweaks and keep going until it's fun.
 
-## The best move now: 2 answers from you unblock everyone
-1. **God name (hm-god-name):** "The Grand Engine is the god, you are its Master." GM agrees and suggests:
-   - The whole world is the Grand Engine, stalled long ago.
-   - The machine in your base is its small starting engine, working name **"the Waking Engine"**. Real giant engines were started by a small "pony engine", so the base machine is never called the Grand Engine.
-   - Edge zone **The Last Exhaust** = the god's final exhaust before it stalled.
-   - "Great Flywheel" becomes a sacred part, not the god.
-2. **Engine pick (eng-relic-option):** GM and Art both say **2, Flywheel Throne**. On a stalled giant engine, you turn it over by hand with a bar in the flywheel rim, and that is the Master's first act. Option 1 is the safe fallback.
+### Where we start
+The current build (`night/engine-draft1-unity`, v8.2) already has:
+- a working factory (13 buildings, belts, research);
+- the engine burn (rev and shift);
+- a rough raid fight (third person, Gleaners and Brutes, raids every 2–4 minutes).
 
-With those 2 answers, the Coder can start building and everyone has locked names.
+Its weak points:
+- Nobody has played v8.1 or newer by hand.
+- The fight is a prototype, and the bot never fights.
+- 2 bugs make the bot's numbers untrustworthy.
 
-## Milestone 1, "The Waking Engine": a small playable slice
-Each department has a **Milestone task** (feeds the slice, done first) and a **Free lane** (its own list, worked whenever the milestone task is done or blocked). Free-lane work never waits on you. It comes to the board as cards only when it needs a decision.
+So we **polish what we have**. We don't build new systems.
 
-| Department | Milestone task (first) | Free lane (after, or while blocked) |
+## The steps (repeat 2 and 3 as often as needed)
+
+| Step | What happens | Who leads | Ends with |
+|---|---|---|---|
+| **0. The loop on one page** | Minute by minute, what you do in the first 30 minutes: build → engine → raid → defend → reward. With a diagram. | Systems (GM for names) | Your yes on one card |
+| **1. Rough loop, end to end** | Fix the 2 bugs. Connect the loop so every raid matters (the base can be hurt, defence pays off). Make sure a raid can be played start to finish. | Coder | Build A + your first playtest |
+| **2. Feel pass** | Shooting and hits feel punchy. Enemies are easy to read. Building snaps cleanly. Placeholder sounds for the key moments. Clear grey-box colours. | Coder + Sound + Art | Build B + playtest |
+| **3. Tune** | Raid timing, difficulty curve, rewards, numbers. The bot runs the long tests; you play the short ones. | Systems + Coder | Build C + playtest scores |
+| **4. Polish** | The engine (your relic pick), key art, sound, UI, juice. | All | Your "it's fun" |
+
+After every build you get one **Playtest card** on the board: 1–5 scores for factory, fight and "want one more round", your best and worst moment, and the top thing to fix. That card decides the next round.
+
+## Each department during Milestone 1
+
+| Department | Loop work (first) | Free lane (only when the loop work is done or blocked) |
 |---|---|---|
-| Grand Mechanist | Lore 1-pager for the Grand Engine and Waking Engine; names for the relic's parts; Lexicon update | Lore Bible chapters, tech names, enemy names |
-| Art Director | Final stage-0 grey box of the chosen relic; culture and palette **mockups** (redo) | Enemy and building grey boxes, texture tests, style sheet |
-| Systems | Numbers for the slice: crank rhythm, stall, first raid timing (the rising split is decided) | Tech tree pacing, raid scaling, economy sheet |
-| Sound | 5 prototype sounds: crank, engine idle and rev, stall, raid alarm | Sound list, music sketches, license log |
-| Coder | Build the chosen relic in Unity: collider fix, x-ray, renames; then a test build | Bug fixes, tools, playtest checklist, tests |
-| Lead | Card order, locked list, notes to the departments, commits | Board phase 1 |
+| Systems | Loop page, raid and reward numbers, difficulty curve, bot test plans | Tech tree pacing for after the milestone |
+| Coder | The builds: bugs, loop wiring, feel, tuning; runs the bot | Tests, save system groundwork |
+| Sound | Sounds for the loop: raid alarm, gun, hits, enemy, engine under load, build placement | Music direction (paused until the loop is fun) |
+| Art | Clear grey-box colours for the loop (player, enemies, buildings, damage); the chosen engine | Culture and palette **with mockups**, giants, texture tests |
+| GM | Only the names the loop shows on screen (UI, enemies, buildings), and checking engine truth | Lore Bible, god lore |
+| Lead | Card order, locked list, relays, commits, playtest cards | Board upgrades |
 
-## How we stay together while working apart
-1. **Locked list** `reports/Studio - Locked.md`: every decision with its date and the departments it affects. Every department reads it before a task and uses only locked names or ones marked draft.
-2. **Notes to the departments:** after each batch of answers, the Lead tells each affected department what changed for them.
-3. **Joint tasks have one owner:** the engine is GM + Art; the feel of rev and shift is Systems + Sound + Coder. Helpers send their input to the owner through the Lead.
-4. **Status line:** each department ends a turn with one line in `reports/board/status.json`: milestone / free lane / blocked by. The Lead shows it at the top of the board.
-5. **Board order:** cards that block other work go on top, marked **Answer first**. Free-lane cards are marked **When you have time**.
-6. **Pictures rule:** a card about looks needs pictures, or the Lead sends it back.
-7. **Milestone check:** when all milestone tasks are in, the Coder makes a build and you play it. Your playtest notes start Milestone 2.
+**Free-lane rule:** free-lane work never needs you, and it never jumps ahead of loop work. It reaches the board only when it needs your decision, marked **When you have time**.
+
+## How we stay together
+- **Locked list:** `reports/Studio - Locked.md`. Everyone reads it before starting a task.
+- **Ripple notes:** after each of your answers, the Lead tells every department it affects.
+- **One owner per joint task.** Helpers send their input to the owner through the Lead.
+- **Status line:** each department ends a turn with a line in `reports/board/status.json`. The Lead shows it on the board.
+- **Board order:** **Answer first** (blocks the loop) or **When you have time**.
+- **Pictures rule:** cards about looks must show pictures.
+
+## Board cleanup done today
+Removed 9 cards that no longer fit this plan (backups in `reports/board/archive/2026-12-01/`):
+- code-next, art-first-job: replaced by this plan;
+- art-comfyui, art-giants, art-culture, art-palette: Art's free lane; they come back later, with mockups;
+- snd-direction, snd-prototype, snd-wavs: music is paused; loop sounds go first; the license question comes back before release.
+
+Still open:
+- engine pick and collider fix;
+- god name (waiting for your feedback);
+- casino words in the game's text;
+- reward sounds without bells.
 
 ## What I do once you say yes
-- Write the locked list.
-- Re-order the board.
-- Send each department its milestone task, free lane and the new rules (also added to `reports/Team - how we work.md`).
-- Build the status strip and locked log on the board.
+1. Send each department its Milestone 1 role and the rules (also added to `reports/Team - how we work.md`).
+2. Systems writes the loop page (step 0), and the Coder starts the 2 bug fixes at the same time.
+3. Re-order the board and add the status line.

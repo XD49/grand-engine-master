@@ -1,0 +1,78 @@
+{
+  "dept": "sound",
+  "details": [
+    "Today the good shift plays a bang plus a recorded bell, and the perfect shift plays a recorded 'Powerful Reward'. Both are the casino-sounding ones.",
+    "Research (reports/Sound - research v0.md, section 4): give very big feedback to only about 10% of events; rise a semitone per step and add layers as a streak grows; tie rewards to a real accomplishment.",
+    "The proposal keeps the semitone-per-combo ladder you already like, but fills it with engine sounds instead of bells."
+  ],
+  "options": [
+    {
+      "detail": "Replace the bell and the 'Powerful Reward' stinger with synthesised engine and metal sounds.",
+      "examples": [
+        "Good shift: the engine catches with a punchy bang, then a short dull steel clang, like a hammer on an anvil.",
+        "Perfect x4: the bang is wider, a gear whine climbs a semitone per perfect, and a flame crackle is added at 'On fire'.",
+        "Perfect x6 (Blazing): a low roar sits under the engine; no melody anywhere."
+      ],
+      "id": "yes",
+      "label": "Yes: engine and steel only"
+    },
+    {
+      "detail": "Keep the recorded bell and reward sounds you picked in Draft 1. Still needs the license check on the files.",
+      "examples": [
+        "Good shift: bang + 'Game Bonus Bell' (as now).",
+        "Perfect shift: bang + 'Powerful Reward 1 or 2' (as now)."
+      ],
+      "id": "keep",
+      "label": "No: keep the bell and stinger"
+    },
+    {
+      "detail": "Engine-only for most rewards, and a deep struck-steel gong, never a bright bell, for tier-ups and big ships.",
+      "examples": [
+        "Tier up: a low gong you can feel in the chest, with the engine swelling under it."
+      ],
+      "id": "mix",
+      "label": "Mix: engine first, a soft steel bell only for the biggest moments"
+    }
+  ],
+  "order": 2,
+  "question": "May reward sounds be built from engine and struck-steel sounds only, with no bells, chimes or rising jingles?",
+  "recommended": "yes",
+  "report": "reports/Sound - research v0.md",
+  "status": "open",
+  "summary": "Bells, 'bonus' stings and rising chime runs sound like a slot machine. The game must feel thrilling without sounding like a casino, so I propose rewards come from the engine itself.",
+  "table": {
+    "columns": [
+      "Moment",
+      "Today",
+      "Proposed"
+    ],
+    "rows": [
+      [
+        "Good shift",
+        "Bang + recorded bell",
+        "Bang + short struck-steel clang"
+      ],
+      [
+        "Perfect shift",
+        "Bang + 'Powerful Reward' stinger",
+        "Bigger bang + rising gear-whine swell"
+      ],
+      [
+        "Perfect streak",
+        "Pitch climbs per perfect",
+        "Pitch climbs and an extra engine layer joins each tier (crackle, flame, roar)"
+      ],
+      [
+        "Big ship / beam",
+        "None yet",
+        "Held breath, heavy release, long bass tail"
+      ],
+      [
+        "Missed shift",
+        "Recorded 'fail'",
+        "Dead thud and grinding teeth"
+      ]
+    ]
+  },
+  "title": "Reward sounds: no chimes"
+}

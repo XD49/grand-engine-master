@@ -1,0 +1,111 @@
+{
+  "choice": "yes",
+  "decidedAt": "2026-12-01T05:37:40.123Z",
+  "dept": "art",
+  "details": [
+    "Texture density = texture pixels per metre of surface. Mesh density = vertices per metre around curves (flat faces cost nothing, round things get more sides when they're bigger).",
+    "Why these: in the third-person camera one metre is about 250 screen pixels at 1080p. At 128 px/m each texture pixel is about 2 screen pixels wide: chunky and sharp like PS2. At 64 px/m it's about 4 screen pixels (fine for the factory view, where one metre is only 54–80 screen pixels).",
+    "Real games: Half-Life 1 world about 39 px/m. PS2 games mostly used 128 px textures (Shadow of the Colossus giants: mostly 128 px). Half-Life 2 about 210 px/m. Modern third-person games often about 512 px/m.",
+    "Characters for comparison: Kratos (God of War II) 5,700 polygons, Silent Hill 2 characters about 6,000."
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Stage 1 = 64 px/m, 2 v/m; stage 2 = 128 px/m, 3 v/m (creatures 4).",
+      "examples": [
+        "The relic arm today: 8,766 vertices, 2.3 per metre on average = already stage 1–2"
+      ],
+      "id": "yes",
+      "label": "Yes, use these numbers"
+    },
+    {
+      "detail": "Stage 1 = 32 px/m, stage 2 = 64 px/m; curves 1.5 and 2 per metre.",
+      "examples": [
+        "A 0.3 m pipe stays 6 sides even at stage 2",
+        "Player texture 128 px, visibly pixelated in third person"
+      ],
+      "id": "chunkier",
+      "label": "Chunkier (closer to Half-Life 1)"
+    },
+    {
+      "detail": "Stage 1 = 128 px/m, stage 2 = 256 px/m; curves 3 and 5 per metre.",
+      "examples": [
+        "Player texture 512 px",
+        "4 m flywheel at 48 sides; about 2× the memory and modelling time"
+      ],
+      "id": "finer",
+      "label": "Finer (late PS2 / early Half-Life 2)"
+    }
+  ],
+  "order": 2,
+  "question": "Approve these detail numbers for stage 1 and stage 2 art?",
+  "recommended": "yes",
+  "report": "reports/Art - Style Guide v0.md (section 5)",
+  "status": "decided",
+  "summary": "Every model and texture is checked against these numbers, so detail looks the same on a bolt and on a building. They set the PS2 look in numbers.",
+  "table": {
+    "columns": [
+      "",
+      "Stage 0 (mechanic)",
+      "Stage 1",
+      "Stage 2"
+    ],
+    "rows": [
+      [
+        "Texture",
+        "Flat colour",
+        "64 px/m (one 128 px tile every 2 m)",
+        "128 px/m (one 128 px tile every 1 m)"
+      ],
+      [
+        "Lever box front, 1 m tall",
+        "1 colour",
+        "64 pixels tall",
+        "128 pixels tall"
+      ],
+      [
+        "Player, 1.8 m",
+        "Capsule-like blocks",
+        "about 115 px tall, 128 px texture",
+        "about 230 px tall, 256 px texture"
+      ],
+      [
+        "Relic arm side, 15 m long",
+        "Flat steel",
+        "960 px along its length (tiled)",
+        "1,920 px along its length (tiled)"
+      ],
+      [
+        "Curves",
+        "1 vertex per metre, 6–12 sides",
+        "2 per metre, 6–16 sides",
+        "3 per metre, 8–32 sides (creatures 4)"
+      ],
+      [
+        "0.3 m pipe",
+        "6 sides",
+        "6 sides",
+        "8 sides"
+      ],
+      [
+        "4 m flywheel",
+        "12 sides",
+        "16 sides",
+        "32 sides"
+      ],
+      [
+        "Player triangles",
+        "about 300",
+        "about 800",
+        "1,500–3,000"
+      ],
+      [
+        "Swarm enemy triangles",
+        "about 100",
+        "about 400",
+        "500–1,500"
+      ]
+    ]
+  },
+  "title": "Detail density"
+}

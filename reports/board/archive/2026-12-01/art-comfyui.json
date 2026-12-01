@@ -1,0 +1,37 @@
+{
+  "dept": "art",
+  "details": [
+    "Today the 128 px steel textures are made procedurally in Blender (noise maths): clean, but they look generated.",
+    "AI drafts would be cleaned up by hand (tiling, palette, 128 px size) and marked PH_ until you approve each one.",
+    "Risks: a look that drifts from yours, and questions about AI art if the game goes public. You decide; there's no recommendation from art on this one beyond trying it on one material first."
+  ],
+  "options": [
+    {
+      "detail": "One hammered-steel texture three ways: procedural, AI draft + clean-up, and you compare.",
+      "examples": [
+        "T_ForgedSteel_Hammered_albedo_128.png in three versions side by side on the relic block"
+      ],
+      "id": "test",
+      "label": "Try it on one material first"
+    },
+    {
+      "detail": "Any texture may start as an AI draft; all are cleaned up and marked PH_.",
+      "examples": [],
+      "id": "yes",
+      "label": "Yes, use it for drafts"
+    },
+    {
+      "detail": "Procedural in Blender plus hand work in Photoshop only.",
+      "examples": [],
+      "id": "no",
+      "label": "No AI textures"
+    }
+  ],
+  "order": 6,
+  "question": "May the art team draft textures with ComfyUI (installed on this PC)?",
+  "recommended": "test",
+  "report": "reports/Art - Style Guide v0.md (section 11)",
+  "status": "open",
+  "summary": "Textures are the slowest art to make by hand. ComfyUI can draft tileable 128 px steel and stone, which the team then fixes in Photoshop.",
+  "title": "AI texture drafts"
+}

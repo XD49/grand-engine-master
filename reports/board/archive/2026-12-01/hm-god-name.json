@@ -1,0 +1,112 @@
+{
+  "choice": "other",
+  "decidedAt": "2026-12-01T05:36:29.837Z",
+  "dept": "mechanist",
+  "details": [
+    "The god's role, the core that fits every option: the god is the engine that keeps the world moving. Each day is one of its cycles. It never speaks; it runs. It gives (ore in, metal out of the relic's mouths is its blessing) but it must be tended: fed, cranked and never pushed past the redline.",
+    "The fall: the Ancients broke that rule. They pushed the last Grand Ignition past the redline, the blast scarred the continent with craters, and the god stalled. Since then the world has only been coasting, slowly running down.",
+    "Your part: you are the first in an age to turn it by hand again. Every burn is worship; shipping at the right gear is the virtue; a meltdown is a small echo of the Fall. The one long world is the god waking up, arm by arm.",
+    "Comic engine names (like your 'Engine Man') go to other characters: a separate idea list in the Lexicon, not this card.",
+    "Collision check: none of the four names below turned up as a game title or a known god."
+  ],
+  "note": "If god is the engine.. then I want the engine to be name “Grand Engine” since it is the name if the game too.  And we the llayer are the “Grand Engine Master”. What di you think please give me feed backd first before wr approve",
+  "options": [
+    {
+      "detail": "Majestic and calm. The flywheel really is what keeps an engine turning between firings, so the lore is engine-true: the world is coasting and slowing, which gives the game its urgency.",
+      "examples": [
+        "\"The Flywheel stirs.\"",
+        "Carving: a great ring with four spokes",
+        "Stall banner: \"The Flywheel slows.\""
+      ],
+      "id": "flywheel",
+      "label": "The Great Flywheel"
+    },
+    {
+      "detail": "Grand and fiery, and a pun on 'internal combustion'. Players may smile at it; it fits the fire tiers and the beam.",
+      "examples": [
+        "\"The Combustion burns again.\"",
+        "Fire tier banner: \"WHITE HEAT: the Combustion answers\""
+      ],
+      "id": "combustion",
+      "label": "The Eternal Combustion"
+    },
+    {
+      "detail": "Heavy and forceful; the god as pure push. Fits the vertical pistons you see in the x-ray.",
+      "examples": [
+        "\"The Piston rises.\"",
+        "Ship banner: \"The Sovereign Piston strikes\""
+      ],
+      "id": "piston",
+      "label": "The Sovereign Piston"
+    },
+    {
+      "detail": "The god who turned the world by hand, as you do now. Makes the hand crank a holy act.",
+      "examples": [
+        "\"You turn as the Turner turned.\"",
+        "Crank prompt: \"Turn for the Turner\""
+      ],
+      "id": "turner",
+      "label": "The First Turner"
+    }
+  ],
+  "order": 4,
+  "question": "Which grand name for the Engine God?",
+  "recommended": "flywheel",
+  "report": "reports/Mechanist - God name and edge zone options.md",
+  "status": "revise",
+  "summary": "Revised as you asked: each name is a grand word + an engine term, like 'Prime Mover'. Each comes with the god's role in this world, because the name and the role go together.",
+  "table": {
+    "columns": [
+      "",
+      "The Great Flywheel",
+      "The Eternal Combustion",
+      "The Sovereign Piston",
+      "The First Turner"
+    ],
+    "rows": [
+      [
+        "Short form",
+        "the Flywheel",
+        "the Combustion",
+        "the Piston",
+        "the Turner"
+      ],
+      [
+        "What the god is",
+        "The stored spin that keeps the world turning between beats",
+        "The fire inside every cylinder; all heat and life are its burning",
+        "The push that turns stillness into motion",
+        "The hand that turned the world the very first time"
+      ],
+      [
+        "Why the world runs down",
+        "Since the Fall the world coasts on the Flywheel's last spin, slowing",
+        "Its fire was turned on the world in the Fall and has burned low",
+        "It was driven past the redline and seized",
+        "It let go of the crank when the Ancients betrayed it"
+      ],
+      [
+        "What you are doing",
+        "Spinning it back up before it stops",
+        "Rekindling it, one cylinder at a time",
+        "Freeing it, arm by arm",
+        "Taking the crank in its place"
+      ],
+      [
+        "A line on screen",
+        "\"The Flywheel stirs.\"",
+        "\"The Combustion burns again.\"",
+        "\"The Piston rises.\"",
+        "\"You turn as the Turner turned.\""
+      ],
+      [
+        "Feel",
+        "Calm, vast, patient",
+        "Fiery, a little witty (a pun on internal combustion)",
+        "Heavy, forceful",
+        "Personal; you mirror the god"
+      ]
+    ]
+  },
+  "title": "The god's name and role"
+}
