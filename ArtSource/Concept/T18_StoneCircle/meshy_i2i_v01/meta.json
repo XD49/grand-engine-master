@@ -1,0 +1,25 @@
+{
+  "resource": "image-to-image",
+  "task": {
+    "id": "01a23049-2e29-7780-8c73-38c009360596",
+    "type": "image-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796106433829,
+    "started_at": 1796106433840,
+    "finished_at": 1796106448657,
+    "expires_at": 1796365648657,
+    "image_urls": [
+      "https://assets.meshy.ai/d58d4d65-0c91-4367-bd34-862669ed01c7/uploads/image_01a23049-2e29-7780-8c73-38c009360596_0.png?Expires=1796365648&Signature=Stufiep3nYYIheGo0gkUK5MZZUu~SvY05mNaPOcje2BHxd0Xfv9TMBQTF1dqJOtkgsGxoLCb0FP447IuYXSfcs6vaHDspIOeNHdGmSXL-avA6zvhlEGw5tnkjhU~qG-j8nbudIMoUTjO61MPh0ee16OzHXgIjqnJfrxvWyJ3fCAPF-mKn4U9JlDOEMTmwGnTGYAlE8Sbbbo40GePgiYWzcL60oSSuNU9q4DmpEo1YHq9kPcACmNGAoqJG3tmeCDS6QMmls6H~dq69-nJQphKCt9CviSWkNYRUf6X6nnzV2eIPtosVJlwp9HMS3xDJJGekmgr1ip3pWMzRjutSA8SNA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "nano-banana-pro",
+    "prompt": "Repaint this 3D grey-box render as a finished painterly concept art matte painting for a video game. Keep the exact composition, camera angle, horizon line, and the position, size and shape of every object: the round stone towers with domed metal caps, carved grooves and rings of glowing amber dots, their dark doorways, the low broken engine block and the fallen tower in the middle, the rocks, the tall column of smoke on the horizon, and the small four-legged rust-red scavenger creatures with tiny orange lanterns on the left. Turn it into dusk: low warm sun from the upper left behind the towers, long shadows toward the viewer, an orange and dusty mauve sky, soft warm atmospheric haze that makes the far hills and the creatures fade, the smoke column dark and billowing with an orange fire glow at its base. Give the stone weathered, chipped texture and the metal caps worn steel. Loose, confident digital painting with visible brush strokes. No text, no watermark, no logos."
+  },
+  "saved_files": [
+    "D:\\Game Dev\\Dopamine Factory\\ArtSource\\Concept\\T18_StoneCircle\\meshy_i2i_v01\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T06:27:30.201Z"
+}

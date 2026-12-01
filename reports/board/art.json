@@ -631,6 +631,138 @@
         }
       ],
       "report": "reports/Art - Style Guide v0.md (section 11)"
+    },
+    {
+      "id": "art-concept",
+      "title": "Rule: how we make concept art",
+      "question": "Which way should Art make concept art for the lore and the world?",
+      "summary": "One test scene made four ways: a Bore stone circle in the Wilds at dusk, the Waking Engine's smoke on the horizon, Siphons in the haze. Options 1-3 were all made on this PC today.",
+      "details": [
+        "Test scene from the GM's lore v0. It is a test only, not a culture design (culture detail waits for lore #15).",
+        "1 AI from text (Meshy): 20 s and 9 credits per picture. Rich and moody, but it invents its own shapes: the Siphons became different creatures and the camera rose.",
+        "2 AI paint-over (Meshy, our grey box as the layout): 16 s and 9 credits. It kept our tower shapes, the camera, the Siphons and the dusk; it moved the smoke closer and added a second fallen tower. A one-hour grey box comes first.",
+        "3 Better Blender, no AI: fog, low sun and a painterly filter. About an hour of setup, then 2 minutes per render. It works, but it still looks like a 3D mock-up.",
+        "4 Human concept artist: best quality and fully owned. A rough guide is US$150-600 per finished scene and 3-7 days each with changes; a style pack of 5 is about US$1,000-3,000 over 2-4 weeks. No sample.",
+        "Credits: the Meshy account has 2,584 credits (822 come back each month), which is about 280 pictures. The two test pictures used 18.",
+        "Not tried: ComfyUI on this PC (free, private, holds shapes even tighter). It is installed and the GPU is enough (RTX 5060 Ti, 16 GB), but it has no image model yet; it needs a 7-12 GB model download, which needs your OK.",
+        "AI pictures are references only. Nothing AI-made goes into the game; in-game assets stay hand-built to the PS2 style."
+      ],
+      "table": {
+        "columns": [
+          "",
+          "Speed per picture",
+          "Holds our shapes (A/B/C, Siphons)",
+          "Cost",
+          "Set-up"
+        ],
+        "rows": [
+          [
+            "1 AI from text",
+            "20 s",
+            "Low: invents shapes",
+            "9 credits",
+            "Ready now"
+          ],
+          [
+            "2 AI paint-over",
+            "16 s + a grey box",
+            "High: keeps layout and shapes",
+            "9 credits",
+            "Ready now"
+          ],
+          [
+            "3 Blender painterly",
+            "2 min + a grey box",
+            "Exact, but looks 3D",
+            "Free",
+            "Ready now"
+          ],
+          [
+            "4 Human artist",
+            "3-7 days",
+            "High, after a brief",
+            "US$150-600 each",
+            "Find and brief someone"
+          ]
+        ]
+      },
+      "recommended": "mix",
+      "options": [
+        {
+          "id": "mix",
+          "label": "Mix: 1 for mood, 2 for anything with our shapes",
+          "detail": "Quick text pictures to explore mood and lore; once a place or culture shape matters, Art makes a grey box and paints it over. A human artist later for key art.",
+          "examples": [
+            "Lore regions: 4-6 text pictures each to find the mood, then one paint-over per approved place",
+            "Culture A/B/C: grey box first, then paint-over, so the locked shapes stay"
+          ],
+          "images": [
+            {
+              "file": "reports/board/img/Art - concept 2 AI paint-over.png",
+              "caption": "2: our grey box painted over, shapes kept"
+            },
+            {
+              "file": "reports/board/img/Art - concept 1 AI from text.png",
+              "caption": "1: from text only, shapes drift"
+            }
+          ]
+        },
+        {
+          "id": "paintover",
+          "label": "Paint-over only (2)",
+          "detail": "Every concept picture starts from our grey box. Slower to start, always on model.",
+          "examples": [],
+          "images": [
+            {
+              "file": "reports/board/img/Art - concept 0 grey box input.png",
+              "caption": "The grey box it starts from (about an hour)"
+            }
+          ]
+        },
+        {
+          "id": "text",
+          "label": "Text only (1)",
+          "detail": "Fastest; fine for mood boards; shapes are redrawn later.",
+          "examples": []
+        },
+        {
+          "id": "blender",
+          "label": "Blender only, no AI (3)",
+          "detail": "Keeps everything in our own tools; lower ceiling.",
+          "examples": [],
+          "images": [
+            {
+              "file": "reports/board/img/Art - concept 3 Blender painterly.png",
+              "caption": "3: Blender with fog, low sun and a painterly filter"
+            }
+          ]
+        },
+        {
+          "id": "human",
+          "label": "Hire a concept artist (4)",
+          "detail": "Best quality; AI drafts become the brief. Costs money and takes weeks.",
+          "examples": []
+        }
+      ],
+      "report": "reports/Art - Concept art methods v0.md",
+      "images": [
+        {
+          "file": "reports/board/img/Art - concept compare 2x2.png",
+          "caption": "Same scene: grey box (top left), 1 AI from text (top right), 2 AI paint-over (bottom left), 3 Blender painterly (bottom right)"
+        },
+        {
+          "file": "reports/board/img/Art - concept 2 AI paint-over.png",
+          "caption": "2: AI paint-over of our grey box"
+        },
+        {
+          "file": "reports/board/img/Art - concept 1 AI from text.png",
+          "caption": "1: AI from text only"
+        },
+        {
+          "file": "reports/board/img/Art - concept 3 Blender painterly.png",
+          "caption": "3: Blender painterly, no AI"
+        }
+      ]
     }
   ],
   "needs": "a) Decisions I bring: pick one (most often), yes/no, a number or range (densities, budgets), and approve an image or a build (renders and in-game screenshots of each stage, before/after). Sometimes pick several (e.g. which finishes to keep). b) To judge a card the director must see: images first (renders, in-game screenshots at the real camera, before/after side by side, sharp pixels not smoothed), palette swatches drawn from the hex values, small comparison tables, and a link to the report section. c) Back besides the choice: an optional note, and a way to mark 'show me a sketch first' or 'talk to me first'; for image approvals, 'approve as final' vs 'approve this stage, keep going' (that drops the PH_ prefix or not). d) Also helpful: each team's status line (working, waiting, blocked on which card), a queue showing what each answer unblocks, a gallery of approved art (the look reference everyone builds against), and the PH_ placeholder list with each item's stage so the director can see what's still placeholder."

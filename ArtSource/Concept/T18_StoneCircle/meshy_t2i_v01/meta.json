@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a23048-a89d-7248-b251-7b9e5d2bccf4",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796106398089,
+    "started_at": 1796106398101,
+    "finished_at": 1796106415369,
+    "expires_at": 1796365615369,
+    "image_urls": [
+      "https://assets.meshy.ai/d58d4d65-0c91-4367-bd34-862669ed01c7/uploads/image_01a23048-a89d-7248-b251-7b9e5d2bccf4_0.png?Expires=1796365615&Signature=op5Izac-NlFXPzK0zltPEsE5hHX33~QgMDmleD-M87yPAIhecEGBo2c0oCyqil-jXgSaIZ-Xy7cUbMUiRuEzBCiSvQIkyetcZPpChnJPnEXKpG5BKBr9laZ-N0kkg2OENwAVQOnOSYlg6TI8cGErFwuEEleTj-cWi86hVUaBp0gFgr7Ht5SGwFM~EIv1AtU-Ajc~aoGeoLR0joghlWfa2whyjU4EfGV3BdWd1MrXX30rTcbLcRVhGem0u--6wTSKjjKw9A-b0oaPpvsQnR4NnSrviHFdb81kcAR1TEOy9BA82D7M-ux3QefTGmFYdGJBK4Ochfjpi5pxPCeeS~P~zg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "nano-banana-pro",
+    "prompt": "A painterly concept art matte painting for a video game, wide establishing shot at eye level. A ring of seven squat round stone towers stands on a barren dusty plain at dusk. Each tower looks like an engine cylinder bore turned into a temple: a thick round stone drum with a domed metal cap like a piston crown, three carved horizontal grooves near the top, a ring of small glowing amber dots below the grooves, and a tall dark doorway with a metal frame. One tower has fallen and lies broken on its side. In the middle of the circle sits a dead, rusted small engine block, half sunk in the dust. Far away on the horizon, a single huge column of dark smoke rises and bends in the wind, lit orange at its base by a distant fire. In the left middle ground, in the warm haze, a pack of six small four-legged scavenger creatures with rust-red bodies, thin dark legs and a small glowing orange lantern on a stalk over each head creep toward the towers. Low sun behind the towers from the upper left, long shadows toward the viewer, warm orange and dusty mauve sky, soft atmospheric haze, muted earthy palette with small amber light accents. Painted in a loose, confident digital painting style with visible brush strokes, like a production concept painting for a game. No text, no watermark, no logos."
+  },
+  "saved_files": [
+    "D:\\Game Dev\\Dopamine Factory\\ArtSource\\Concept\\T18_StoneCircle\\meshy_t2i_v01\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T06:26:59.637Z"
+}
