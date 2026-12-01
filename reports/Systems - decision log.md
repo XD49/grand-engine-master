@@ -223,11 +223,11 @@ Each run is `BotPlayer.Run(8, minutes)` on a new world, with 5 seeds per run unl
 
 | Run | Setup | What it checks | Pass band |
 |---|---|---|---|
-| **R1 Baseline** | defender, 30 min | the loop page timeline | first ship by 1:30; drill to belt to engine by 8:00 (SD-003); raid 1 at 5:00–7:00; 6 ±1 raids; stage 1 by 15–20 min; breach won by 25 min; fight share 20–35% |
+| **R1 Baseline** | defender, 30 min | the loop page timeline | first ship by 1:30; drill to belt to engine by 8:00 (SD-003); raid 1 at 5:00–7:00; 6 ±1 raids; stage 1 by 15–20 min; no breach and only one Knocker in 30 min; fight share 15–30% |
 | **R2 Ignore** | ignorer, 30 min, same seeds as R1 | raids matter | each raid costs **60–90 s of factory output** (ore stolen, plus downtime from wrecked buildings, against R1); integrity stays above 0 by minute 30 (a soft failure, SD-014) |
 | **R3 Late defender** | builder, 30 min | the cost of finishing a build first | output sits between R1 and R2; no raid takes more than 3 buildings |
 | **R4 Hold pays** | defender, 30 min | the reward beat | a held raid pays **25–40 s of output** (drops plus bounty); one bounty in 10 triples, so look for 2–6 triples over 50 raids (10 seeds) |
-| **R5 Knocker check** | defender, 30 min | the Knocker and the Power Stroke | Knockers only from 10:00, never 2 at once; a perfect Power Stroke kills a Knocker in one hit; 1+ Power Stroke per raid with a Knocker; the 15 s floor never broken |
+| **R5 Knocker check** | defender, 30 min | the Knocker and the Power Stroke | in tier 0 only the one herald Knocker (about 27:00); after tier 2 never 2 at once; a perfect Power Stroke kills a Knocker in one hit; 1+ Power Stroke per raid with a Knocker; the 15 s floor never broken |
 | **R6 Raid size curve** | defender, 60 min | points grow, raids stay readable | points per raid follow (6 + 3n) × (1 + Noise/100) within ±1; a raid lasts 45–90 s; at most 40 raiders alive at once |
 | **R7 Noise** | defender, 30 min, twice: always ship at x2 vs push to x4+ | big ships draw bigger, sooner raids | the greedy run sees 15–30% more raid points and shorter gaps; gaps stay 2–4 min |
 | **R8 Pacing** | defender, 40 min (the Coder's #2 re-run) | research and tiers after the bug fix | research 15+ of 26 by 40 min; no stuck-walk teleports; PACE line read against tiers.csv |
@@ -241,5 +241,5 @@ Each run is `BotPlayer.Run(8, minutes)` on a new world, with 5 seeds per run unl
 ### Order
 R8 first (the Coder's 40-minute baseline). Then, once Build A lands: R1, R2, R4, R5. Then R3, R6, R7, R9. Systems writes a short result table into this log after each batch and moves the numbers on the loop page.
 
-### Open point for the Lead
-`tiers.csv` puts tier 1 "Automation" (the research node) at a **30-minute** target, from the 8–12 h plan. The loop page means "first drill line" by 5–8 minutes, which is not the same thing. R8 will report both; whoever owns `tiers.csv` (Coder) should check the 30-minute target still fits the loop page.
+### Tier check
+`tiers.csv` puts tier 1 "Automation" at a 30-minute factory-time target. That matches Loop v2: the first 30 minutes of play are tier 0, and tier 1 opens just after. R8 reports the real time. The plan is paused until the director answers `sys-loop` v2 (Loop v2 removes the breach from the first 30 minutes).

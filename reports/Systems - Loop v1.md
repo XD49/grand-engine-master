@@ -1,6 +1,6 @@
 # Systems: the first loop on one page (v1)
 
-Systems Designer, 2026-12-01. Milestone 1, work list task #1. **Draft for the director's yes** (board card `sys-loop`).
+Systems Designer, 2026-12-01. Milestone 1, work list task #1. **Superseded by `Systems - Loop v2.md`**: the director sent v1 back because the breach at minute 20 is too early for a long game.
 Diagram: `ArtSource/Board/Loop/loop_v1.png` (source `loop_v1.html`).
 
 - **Built from what v8.2 already has** (`reports/Coder - state of the build.md`). Every item below is marked **in** (works today), **tune** (works, numbers change) or **wire** (a small change for Build A). There are no new systems.
