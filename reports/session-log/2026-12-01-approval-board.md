@@ -35,3 +35,11 @@
 - Waiting on the director: the ComfyUI still-image model download (8-15 GB) and every open card.
 - Build A is feature-complete with retunes 1 and 2 (7d659cc). The Coder is running R1b (2:20 h, 2 seeds, about 2 h real time). After that come R11-R13, then the Lead makes the first Playtest card (#11).
 - Art is idle: next is the first-look v02 at the chosen PS2 level, after the calibration answer. GM: loop-names card waits on the god name (call-down names in 5b). Sound: #9 placeholders with the Coder after Build A.
+
+## Board answers round 3 (2026-12-01, evening)
+The director answered every card. All are locked in `Studio - Locked.md`; new tasks #20–#25 are in the Work list.
+- Locked: lore v0 (god = Grand Engine, player = Grand Engine Master, base = Waking Engine; hm-god-name closed), casino words with the rename pass, pressure = surges and rests that grow, second call-down late tier 2, concept method = mix, first look OK + model download OK, colour plan OK.
+- Revise: PS2 calibration (B for concept only; in-game textures from real photos, the PS2-era way), palette (day and night sky), sound rule (engine loud only at ignition), bells (needs audio mockups).
+- New: wall redesign for third person (Systems #20), environment world-building, with cold liked and desert only if intentional (GM #22), edge-zone name options in GM's names card.
+- Licence file: asked "Playtester (PC1)" (Remote Control) for the stock SFX licence; no reply channel, so check with the director if nothing arrives.
+- Still open: eng-relic-option, eng-code-notes. R1b seed 2 is still pending from the Coder.

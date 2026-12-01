@@ -14,7 +14,7 @@ Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a d
 | 4 | Loop sound list: raid alarm, gun, hits, enemy, engine under load, build placement | Sound | Systems (which moments) | now | | `reports/Sound - Loop sound list.md` |
 | 5 | Sound rules for the whole game: loudness, formats, licence log (`Rule:` card) | Sound | | now | | A board card |
 | 6 | Grey-box colour plan, readable at a glance: player, enemies, buildings, damage, pickups | Art | Systems (what must stand out) | now | | A board card with mockups |
-| 7 | Names the loop shows on screen: UI, enemies, buildings, raid words | GM | Systems | drafted (`reports/Mechanist - Loop names v0.md`) | God name answer to lock | Lexicon update |
+| 7 | Names the loop shows on screen: UI, enemies, buildings, raid words, call-downs; include edge-zone name options (director: "exhaust" is too common, e.g. "Ancient Exhaust") | GM | Systems | now (god name locked via gm-lore) | | A names card on the board |
 | 8 | Build the chosen engine (relic) grey box with the collider fix | Coder | Art (model), GM (truth) | waiting | Engine pick | In build B or C |
 | 9 | Placeholder sounds into the build | Coder | Sound | waiting | #4 | In build B |
 | 10 | Bot test plans for raids and pacing | Systems | Coder | next | #1 | In `reports/Systems - decision log.md` |
@@ -24,21 +24,27 @@ Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a d
 | 14 | Stage-0 building grey boxes for the first side: drill, wall, smelter (same method as #12) | Art | Coder (footprints) | **done** (`ArtSource/Buildings/`: Drill, Big drill, Wall, Smelter) | | `ArtSource/Buildings/PH_*` |
 | 16 | Swap today's building primitives for the #14 grey boxes; consider a side-facing smelter glow window (`reports/Art - Building grey boxes s0.md`) | Coder | Art | waiting | #3 (after Build A) | Build B |
 | 17 | Stage-0 grey boxes: belt and inserter (same method as #12, #14) | Art | Coder (sizes) | **done** | | `ArtSource/Buildings/` |
-| 18 | `Rule:` how we make concept art (director: 3D mock-up renders aren't good enough for lore and art direction). 3–4 methods, the same test scene each way, with a recommendation | Art | GM (lore scene) | now | | A board card with samples |
-| 19 | `Rule:` style calibration: how real is our PS2? One subject at 3–4 realism levels, true low-res, sharp pixels, in-game view plus concept frame | Art | | now | | A board card |
+| 18 | Concept-art method | Art | GM | **done** (locked: mix 1 + 2) | | |
+| 19 | Style calibration v2: concept frame = level B (locked). Redo the **in-game** frame: research how PS2-era games made textures (photo-sourced, painted over), textures from real photos that paint in detail the model can't show, at low pixel res | Art | | now | | A board card with the in-game test |
+| 20 | Wall redesign for third person: what the wall is for in a fight, walk on it?, doors?, how to shoot what you can't see; must not block the view | Systems | Art (shapes), Coder (camera) | now | | A board card with mockups |
+| 21 | Download the still-image model + ControlNet (director OK'd), then first look v02 at level B with GM's fixes | Art | GM | now | | A board card |
+| 22 | Environment world-building: what does the world look like region by region? Cold is liked; a desert only if intentional. Biomes, weather, ground, sky | GM | Art (pictures) | now | #21 for paintings | A board card with pictures |
+| 23 | Palette v2: sky follows a day and night cycle | Art | | next (after #19) | | A board card |
+| 24 | Sound rule v2: engine loud only at ignition, else behind but never gone (cold is heard at once), never annoying; get the stock-sound licence file from the director's laptop | Sound | Lead (laptop) | now | | Revised rule card |
+| 25 | Reward sounds: audio mockups the director can listen to, one per option | Sound | | now | | Bells card with audio |
 
 ## Foundation rules (can come to the board anytime)
 
 | Topic | Owner | Status |
 |---|---|---|
 | Pixels and vertices per metre | Art | **done** (locked) |
-| Palette and readability ("lift the dark colours") | Art | on the board, with mockups |
+| Palette and readability ("lift the dark colours") | Art | revise: day and night sky (#23) |
 | Culture look (Ancients' style) | Art | **done** (locked: A + B + C); details wait for #15 |
-| #15 Lore whole picture: god, Ancients, the fall, region map, where each culture style lives, with visuals | GM | now (free lane, foundation) |
-| Sound loudness, formats, licences | Sound | now (#5) |
-| Reward sounds without bells | Sound | on the board |
+| #15 Lore whole picture | GM | **done** (locked v0) |
+| Sound loudness, formats, licences | Sound | revise (#24) |
+| Reward sounds without bells | Sound | revise: audio mockups (#25) |
 | Naming style | GM | **done** (locked) |
-| Casino words out of the game's text | GM owns the word list (`reports/Mechanist - Loop names v0.md` section 5); Coder applies it | on the board (when to apply) |
+| Casino words out of the game's text | GM owns the word list (`reports/Mechanist - Loop names v0.md` section 5); Coder applies it | **locked**: with the big rename pass |
 
 ## Free lane (only when loop work is done or blocked)
 

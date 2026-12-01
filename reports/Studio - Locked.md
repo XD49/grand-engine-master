@@ -27,9 +27,18 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | (director) | **Concept art stays on the PS2 look** (not PS1), and not too high resolution. The textures must **not be too real** (a past project overshot). **Test first:** style calibration card (#19). | Art |
 | 2026-12-01 | sys-nest | **Nest twist = the Warm Crater**: a cleared nest crater becomes a new resource, likely a **new fuel beyond coal**, unlocked in a later phase (you return to the old nest). The nest is very tough; it's where you **first learn the airstrike**, rare and ultimate early, used constantly late game when overwhelmed. **Many call-downs**: airstrike, airdropped turret, supply drop and more (Systems is drafting the roster and timing). | Systems, Coder, GM, Art |
 | 2026-12-01 | (director) | **Side order is the player's choice** (B). Opening **adjacent** sides is the fun default, so the east breach plan stands. Following the firing order 1-3-4-2 can be a later **easter egg or bonus**. The firing order should play a bigger role later in the game; **ideas parked, think later**. | Systems, GM |
+| 2026-12-01 | gm-lore | **Lore whole picture v0 approved** ("build on this"): the world is the **Grand Engine** (the god), stalled at the Grand Ignition; the player is the **Grand Engine Master**; the base machine is the god's starter, the **Waking Engine**. This answers the god-name card (director's own idea). | All |
+| 2026-12-01 | code-casino-words | Casino words come out of the game's text **with the big rename pass** (GM's word list, Coder applies). | Coder, GM |
+| 2026-12-01 | sys-pressure | Raid pressure shape = **B, surges and rests**, and **each surge a little more intense than the last** (amount set by playtest). | Systems, Coder |
+| 2026-12-01 | sys-calldowns | Second call-down (after Power Stroke) arrives **late tier 2** (A). | Systems, Coder, GM |
+| 2026-12-01 | art-colours | Grey-box colour plan approved. Director's note: **the wall needs a redesign**: it blocks the view and hurts combat. Open questions: what is the wall for in third person, can you walk on it, does it have doors, how do you shoot what you can't see? | Art, Systems, Coder |
+| 2026-12-01 | art-concept | Concept-art method = **mix**: method 1 (ComfyUI paint) for mood, method 2 (paint over our grey-box renders) for anything with our shapes. | Art |
+| 2026-12-01 | art-first-look | First look is a good start: **OK to download the still-image model** (and ControlNet) and continue. Director wants **deeper environment world-building**: what does this world look like? The director likes **fighting the cold**. A desert is possible but must be **intentional**, thought through. | Art, GM |
+| 2026-12-01 | art-ps2-calib | **Level B** (simple real, lightly painted), but **only the concept frame works**; the in-game frame doesn't (reads as noise over base colour). Game textures must **come from real photos**, made the way PS2-era games made them, and **paint in detail the model can't show**, at low pixel res. Art researches PS2-era texture making and redoes the in-game test. | Art |
+| 2026-12-01 | art-palette | **Revise**: the sky must follow a **day and night cycle**. | Art |
+| 2026-12-01 | snd-rule-audio | **Revise**: the engine is **loud only during the ignition**; otherwise it sits behind everything, **never gone**, so you hear at once when it goes cold, and never annoying. The project's sounds are stock effects; their licence file is on the director's laptop. | Sound, Coder |
+| 2026-12-01 | snd-bells | **Revise**: the director needs to **hear** the reward-sound options before choosing (audio mockups). | Sound |
 
 ## Not locked yet (on the board)
-- God name: the director leans towards "the Grand Engine is the god, the player is its Master"; GM proposes "the Waking Engine" for the base machine.
-- Engine pick: GM and Art recommend 2, Flywheel Throne.
-- Collider fix; casino words in the game's text; reward sounds without bells.
-- Rule: palette (lift the dark colours), with mockups.
+- Engine pick (eng-relic-option) and the collider fix (eng-code-notes): still open.
+- Edge zone: "The Last Exhaust" is locked, but the director asked for name options (e.g. "Ancient Exhaust") since "exhaust" is a common engine word; GM to offer options with the names card.
