@@ -15,8 +15,8 @@
     },
     {
       "dept": "art",
-      "doing": "#19 round 2: game textures from real photos, the PS2 way (photo, graded, baked light, painted detail, 16 colours), card art-ps2-calib; #21 SDXL + ControlNet installed and tested",
-      "waiting": "director on art-ps2-calib round 2; next: first look v02 at level B with the GM's 8 fixes (SDXL + depth ControlNet), then palette v2 with day and night sky (#23)",
+      "doing": "#21/#22 first look v02 painted (colour fix, Wilds A/B/C, Home dusk + stalled, region strip); #23 palette v2 with dawn/day/dusk/night sky",
+      "waiting": "director on art-first-look v02 and art-palette v2; GM has the painting names for gm-environment",
       "blocked": ""
     },
     {
@@ -27,8 +27,8 @@
     },
     {
       "dept": "mechanist",
-      "doing": "#7 cards ready: gm-loop-names + gm-edge-name; #22 card gm-environment drafted (cold desert), waiting on Art paintings",
-      "waiting": "Art v02 paintings for #22 (after #19/#21)",
+      "doing": "gm-environment final with Art paintings; gm-who-is-who + updated names/edge cards sent",
+      "waiting": "Director answers: who-is-who, loop names, edge name, environment",
       "blocked": ""
     }
   ]

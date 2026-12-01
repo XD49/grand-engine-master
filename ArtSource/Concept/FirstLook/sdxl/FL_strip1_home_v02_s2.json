@@ -1,0 +1,16 @@
+{
+ "model": "sd_xl_base_1.0 + xinsir_union_sdxl_promax",
+ "image": "FL_strip1_home_depth_v02.png",
+ "cn": "depth",
+ "strength": 0.7,
+ "end": 0.65,
+ "init": true,
+ "init_image": "FL_strip1_home_grey_v02.png",
+ "denoise": 0.95,
+ "seed": 2,
+ "steps": 30,
+ "cfg": 7.0,
+ "prompt": "Muted matte painting, 2004 PS2 game concept art, simple low poly shapes, weathered real materials, eye-level view. Home: a huge ancient steel engine in the distance glowing with orange fire, smoke from its stacks, old stone paving with dot carvings, two small round stone shrines. Packed tan-grey dust, dry grass tufts and lichen. Still air. Clear pale cold blue sky, low sun.",
+ "negative": "skulls, gothic, candles, latin text, letters, words, watermark, logo, chrome, hot rod, sci-fi panels, neon, high poly, smooth subdivision surfaces, photoreal 4k, glossy modern render, anime, black metal, rust, blurry, motion blur, people crowd, toy, plastic, cartoon, miniature, clay, 3d render, bright blue, green sky, sphere, ball, ocean, beach, saturated, paper texture, parchment, people, horses",
+ "seconds": 18.0
+}

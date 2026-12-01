@@ -1,0 +1,16 @@
+{
+ "model": "sd_xl_base_1.0 + xinsir_union_sdxl_promax",
+ "image": "FL_strip1_home_depth_v02.png",
+ "cn": "depth",
+ "strength": 0.7,
+ "end": 0.65,
+ "init": false,
+ "init_image": null,
+ "denoise": 0.85,
+ "seed": 1,
+ "steps": 30,
+ "cfg": 7.0,
+ "prompt": "Muted matte painting, 2004 PS2 game concept art, simple low poly shapes, eye-level view. A huge ancient steel engine in the distance with glowing orange furnace mouths and smoke from its stacks, two small round stone shrines, bare packed tan-grey dust ground, a few sparse dry grass tufts, a brown smoke band low on the horizon. Dawn: low sun on the horizon, pale peach-gold horizon fading to slate blue sky above, long soft shadows, cold air.",
+ "negative": "skulls, gothic, candles, latin text, letters, words, watermark, logo, chrome, hot rod, sci-fi panels, neon, high poly, smooth subdivision surfaces, photoreal 4k, glossy modern render, anime, black metal, rust, blurry, motion blur, people crowd, toy, plastic, cartoon, miniature, clay, 3d render, green sky, sphere, ball, ocean, saturated, paper texture, parchment, people, wheat field, tall grass, meadow, pitch black",
+ "seconds": 18.0
+}

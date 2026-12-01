@@ -1,0 +1,16 @@
+{
+ "model": "sd_xl_base_1.0 + xinsir_union_sdxl_promax",
+ "image": "FL_home_stalled_depth_v02.png",
+ "cn": "depth",
+ "strength": 0.7,
+ "end": 0.65,
+ "init": true,
+ "init_image": "FL_home_stalled_grey_v02.png",
+ "denoise": 0.95,
+ "seed": 1,
+ "steps": 30,
+ "cfg": 7.0,
+ "prompt": "Muted matte painting, 2004 PS2 game concept art, simple low poly shapes, weathered real materials, dark blue night sky, faint moonlight. A huge ancient grey steel engine: four long straight engine blocks in a plus shape, rows of cylinder heads, big spoked dark iron flywheels, four tall exhaust stacks. Small round domed pale stone shrines. The engine is stalled: cold, dark, no fire, no glow. Tan-grey dust ground, pale white frost creeping in from the edges toward the engine.",
+ "negative": "skulls, gothic, candles, latin text, letters, words, watermark, logo, chrome, hot rod, sci-fi panels, neon, high poly, smooth subdivision surfaces, photoreal 4k, glossy modern render, anime, black metal, rust, blurry, motion blur, people crowd, toy, plastic, cartoon, miniature, clay, 3d render, bright blue, green sky, sphere, ball, ocean, beach, saturated, orange towers, glowing towers, paper texture, parchment, horses, dogs",
+ "seconds": 18.0
+}

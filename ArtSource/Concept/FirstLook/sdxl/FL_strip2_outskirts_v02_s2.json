@@ -1,0 +1,16 @@
+{
+ "model": "sd_xl_base_1.0 + xinsir_union_sdxl_promax",
+ "image": "FL_strip2_outskirts_depth_v02.png",
+ "cn": "depth",
+ "strength": 0.7,
+ "end": 0.65,
+ "init": true,
+ "init_image": "FL_strip2_outskirts_grey_v02.png",
+ "denoise": 0.95,
+ "seed": 2,
+ "steps": 30,
+ "cfg": 7.0,
+ "prompt": "Muted matte painting, 2004 PS2 game concept art, simple low poly shapes, weathered real materials, eye-level view. Outskirts: a dead orchard of bare grey trees in straight rows, a round stone plaza with a giant iron gear laid in it, frozen cart ruts, a dry canal with white salt lines and green-stained stone. Frozen dirt, pale dry grass, morning frost, light grey snow flurries. Pale blue sky, a brown band on the horizon.",
+ "negative": "skulls, gothic, candles, latin text, letters, words, watermark, logo, chrome, hot rod, sci-fi panels, neon, high poly, smooth subdivision surfaces, photoreal 4k, glossy modern render, anime, black metal, rust, blurry, motion blur, people crowd, toy, plastic, cartoon, miniature, clay, 3d render, bright blue, green sky, sphere, ball, ocean, beach, saturated, paper texture, parchment, people, horses",
+ "seconds": 18.0
+}

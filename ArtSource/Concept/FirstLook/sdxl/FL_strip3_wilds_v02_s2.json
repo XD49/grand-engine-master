@@ -1,0 +1,16 @@
+{
+ "model": "sd_xl_base_1.0 + xinsir_union_sdxl_promax",
+ "image": "FL_strip3_wilds_depth_v02.png",
+ "cn": "depth",
+ "strength": 0.7,
+ "end": 0.65,
+ "init": true,
+ "init_image": "FL_strip3_wilds_grey_v02.png",
+ "denoise": 0.95,
+ "seed": 2,
+ "steps": 30,
+ "cfg": 7.0,
+ "prompt": "Muted matte painting, 2004 PS2 game concept art, simple low poly shapes, weathered real materials, eye-level view. Wilds: a ring of pale grey stone towers with dark steel caps around a dead frosted engine, a warm crater with rising steam and a moss ring. Dark iron rock, grey snow in the shade, a salt pan, scattered rocks. Gusty wind, drifting grey snow, hazy dim sun, a high brown smoke band on the horizon.",
+ "negative": "skulls, gothic, candles, latin text, letters, words, watermark, logo, chrome, hot rod, sci-fi panels, neon, high poly, smooth subdivision surfaces, photoreal 4k, glossy modern render, anime, black metal, rust, blurry, motion blur, people crowd, toy, plastic, cartoon, miniature, clay, 3d render, bright blue, green sky, sphere, ball, ocean, beach, saturated, paper texture, parchment, people, horses",
+ "seconds": 18.0
+}

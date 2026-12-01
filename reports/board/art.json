@@ -404,45 +404,51 @@
     },
     {
       "id": "art-palette",
-      "title": "Lift the dark colours",
-      "question": "Lift the background, enemies and lever box off near-black?",
-      "summary": "You said near-black isn't appealing. A few things in the game today are still close to black and read as holes.",
+      "title": "Rule: palette v2, the sky through the day",
+      "question": "Use these four sky states (dawn, day, dusk, night) for the game?",
+      "summary": "You asked for a day and night cycle. The sky, sun, fog and ground light move through four states, and the game blends between them. Engine fire, the smoke band, enemy hide and lanterns stay the same all day, so they always read.",
       "details": [
-        "New rule: nothing the player looks at is darker than value 0.25 (#404040). Only bore liners and holes may go to 0.16. Black only means 'lamp off'.",
-        "This changes colours in code only: no models, no relic files.",
-        "The scene pictures use a sun plus neutral light, so the colours read as they would in the game. The ground is the same in all three."
+        "Still kept: nothing darker than 0.25 value, even at night. The night sky is slate blue (0.32), not black.",
+        "Night: rust-red enemies are low contrast on the night ground, so their lanterns carry them. That is the Siphon lantern's job.",
+        "Day is the brightest and calmest, dusk is the most dramatic, and the engine fire is the warmest light in every state.",
+        "The pictures are mood paintings of the same Home view. The hex values are the draft numbers for the Coder's sky and fog."
       ],
       "table": {
         "columns": [
-          "Thing",
-          "Now",
-          "After"
+          "",
+          "Dawn",
+          "Day",
+          "Dusk",
+          "Night"
         ],
         "rows": [
           [
-            "Background / fog",
-            "#14171A (0.08)",
-            "#3A3F46 dusty haze"
+            "Sky top",
+            "#5F6F8A",
+            "#8AA2BE",
+            "#48556E",
+            "#343C52"
           ],
           [
-            "Gleaner hide",
-            "#3D2121 (0.24 / 0.13)",
-            "#6A2E28 dark rust red"
+            "Horizon",
+            "#D9A985",
+            "#D2D3D0",
+            "#A97B63",
+            "#474A5C"
           ],
           [
-            "Lever box gate, rail, knob, grip",
-            "#1F1F21 (0.12–0.15)",
-            "#A39784 burnished steel (polished by hands)"
+            "Sun / moon",
+            "#F0C49A",
+            "#F5EFE3",
+            "#E08A5A",
+            "#BFC9DA"
           ],
           [
-            "Relic steel",
-            "#6B6E78",
-            "#6B6E78 (no change, already right)"
-          ],
-          [
-            "Bore liner",
-            "#29292E (0.16)",
-            "No change (allowed: it's a hole)"
+            "Fog",
+            "#9C948F",
+            "#B3B2AC",
+            "#6A6670",
+            "#40465A"
           ]
         ]
       },
@@ -450,54 +456,34 @@
       "options": [
         {
           "id": "yes",
-          "label": "Yes, lift all of them",
-          "detail": "All four rows change as in the table.",
-          "examples": [
-            "Gleaners read as dark red beasts against a grey-brown haze instead of black blobs on black"
-          ],
-          "images": [
-            {
-              "file": "ArtSource/Board/Palette/palette_yes_v01.png",
-              "caption": "Lift all: dusty haze, rust-red gleaners, burnished lever box"
-            }
-          ]
-        },
-        {
-          "id": "some",
-          "label": "Lift enemies and lever box, keep the dark sky",
-          "detail": "The night-like background stays; only objects get lighter.",
-          "examples": [
-            "Keeps the moody black sky; fire still pops more"
-          ],
-          "images": [
-            {
-              "file": "ArtSource/Board/Palette/palette_some_v01.png",
-              "caption": "Lift objects, keep the dark sky"
-            }
-          ]
-        },
-        {
-          "id": "no",
-          "label": "No, keep today's colours",
-          "detail": "Revisit when real textures go in.",
+          "label": "Yes, use the four states",
+          "detail": "Systems sets the day length; the Coder blends the states.",
           "examples": [],
           "images": [
             {
-              "file": "ArtSource/Board/Palette/palette_now_v01.png",
-              "caption": "Today's colours"
+              "file": "reports/board/img/Art - palette v2 day and night sky.png",
+              "caption": "Four sky states with swatches"
             }
           ]
-        }
-      ],
-      "report": "reports/Art - Style Guide v0.md (sections 2 and 8)",
-      "images": [
-        {
-          "file": "ArtSource/Board/Palette/palette_compare_v01.png",
-          "caption": "Same scene three ways: now, lift objects only, lift all"
         },
         {
-          "file": "ArtSource/Board/Palette/palette_swatches_v01.png",
-          "caption": "Swatch sheet: what changes, the value floor, and the full palette"
+          "id": "darker",
+          "label": "Darker nights",
+          "detail": "Night closer to black; fire and lanterns pop more, harder to read the ground.",
+          "examples": []
+        },
+        {
+          "id": "redo",
+          "label": "Show me another pass first",
+          "detail": "Say which state feels off.",
+          "examples": []
+        }
+      ],
+      "report": "reports/Art - First look v02 and palette v2.md",
+      "images": [
+        {
+          "file": "reports/board/img/Art - palette v2 day and night sky.png",
+          "caption": "Dawn, day, dusk, night: same view, swatches beside"
         }
       ]
     },
@@ -766,91 +752,68 @@
     },
     {
       "id": "art-first-look",
-      "title": "Universe first look: 2 test pictures (ComfyUI)",
-      "question": "Is this the right first look, and should the game look PS2 or PS1?",
-      "summary": "The GM and Art picked two scenes from the lore: Home (the Waking Engine at dusk) and the Wilds (a bore-temple circle). Each is our Blender grey box painted over in ComfyUI on this PC, then shown at a PS2 and a PS1 look.",
+      "title": "First look v02: the world, region by region",
+      "question": "Is this the right look for the world (cold desert, A), and does the Home-to-edge strip read right?",
+      "summary": "Our grey boxes (with the GM's 8 fixes) painted over with the new still-image model and a depth lock, so our shapes stay put. The toy-like colours are fixed. Shown: the Wilds in 3 climates, Home at dusk and stalled, and one picture per region from Home to the edge.",
       "details": [
-        "Lore rule from the GM: a cold blue-grey world; the only warm light is engine fire. The Last Exhaust smoke wall is on the horizon.",
-        "Workflow: grey box (our real shapes) -> ComfyUI paint-over (18-38 s per picture) -> console look. Prompts and settings are saved with every picture.",
-        "ComfyUI here has only the Wan 2.2 video model (no still-image model, no ControlNet). It works, but it holds small details poorly: faint dot rows, a weak crater pool.",
-        "Big step up: a still-image model (SDXL about 7 GB or Flux about 12 GB) plus a depth/line ControlNet (1-3 GB) to lock our shapes. That needs your OK to download.",
-        "PS1 vs PS2: PS1 is chunkier, with dither, 15-bit colour and half the resolution; PS2 is cleaner and easier to read in a swarm. Our locked style is PS2.",
-        "Concept pictures only; nothing AI-made goes into the game."
+        "Colour fix: no more green sky or blue plastic. Prompts now name every colour and ask for a muted painting, and each picture starts from our grey render.",
+        "Climate A is the GM's pick: tan-grey dust near Home, grey snow growing toward the edge, rust-red enemies readable on both.",
+        "The strip uses one camera height in all 5 regions. The smoke wall (the Last Exhaust) comes closer in each.",
+        "Open: the edge picture has too little snow, and the Home dusk crop is close. Both get fixed in the next pass.",
+        "Concept pictures only. Nothing AI-made goes into the game."
       ],
-      "recommended": "ps2_download",
+      "recommended": "a",
       "options": [
         {
-          "id": "ps2_download",
-          "label": "Good start: keep PS2, OK the model download",
-          "detail": "Add a still-image model + ControlNet, redo both scenes at full detail, then one scene per region.",
+          "id": "a",
+          "label": "Yes: cold desert (A), strip OK",
+          "detail": "The GM builds regions on A; Art details each region next.",
           "examples": [
-            "Same two scenes again with crisp dot rows, the broken tower and the crater pool held exactly"
+            "Home tan-grey, Outskirts frozen dirt, Wilds grey snow, Deep rime, edge grey-black"
           ],
           "images": [
             {
-              "file": "reports/board/img/Art - first look 1 Home PS2.png",
-              "caption": "Home, PS2 look"
-            },
-            {
-              "file": "reports/board/img/Art - first look 2 Wilds PS2.png",
-              "caption": "Wilds, PS2 look"
+              "file": "reports/board/img/Art - first look v02 region strip.png",
+              "caption": "Home to the edge, same camera height"
             }
           ]
         },
         {
-          "id": "ps1",
-          "label": "Go PS1",
-          "detail": "Lower resolution, dithered 15-bit colour, wobbly textures in the game too.",
+          "id": "b",
+          "label": "Snow tundra (B) instead",
+          "detail": "Snow from the start; less change as you travel.",
           "examples": [],
           "images": [
             {
-              "file": "reports/board/img/Art - first look 1 Home PS1.png",
-              "caption": "Home, PS1 look"
-            },
-            {
-              "file": "reports/board/img/Art - first look 2 Wilds PS1.png",
-              "caption": "Wilds, PS1 look"
+              "file": "reports/board/img/Art - first look v02 Wilds A B C.png",
+              "caption": "Wilds A, B, C"
             }
           ]
         },
         {
-          "id": "ps2_nodownload",
-          "label": "Keep PS2, no new downloads",
-          "detail": "Keep using the installed Wan model; less detail, faster to accept.",
-          "examples": []
-        },
-        {
           "id": "redo",
-          "label": "Different scenes or mood",
-          "detail": "Tell the GM and Art what to change in the scene plan.",
+          "label": "Show me another pass first",
+          "detail": "Say what feels off in the note.",
           "examples": []
         }
       ],
-      "report": "reports/Art - Universe first look plan.md",
+      "report": "reports/Art - First look v02 and palette v2.md",
       "images": [
         {
-          "file": "reports/board/img/Art - first look 1 Home PS2.png",
-          "caption": "Home: the Waking Engine at dusk (PS2 look)"
+          "file": "reports/board/img/Art - first look v02 Wilds A B C.png",
+          "caption": "Same Wilds view: A cold desert, B snow tundra, C hot desert"
         },
         {
-          "file": "reports/board/img/Art - first look 2 Wilds PS2.png",
-          "caption": "Wilds: the bore-temple circle, Siphons at their nest (PS2 look)"
+          "file": "reports/board/img/Art - first look v02 Home dusk and stalled.png",
+          "caption": "Home: Grand Engine running at dusk / stalled at night with frost"
         },
         {
-          "file": "reports/board/img/Art - first look 1 Home PS2 vs PS1.png",
-          "caption": "Same picture: PS2 (left) and PS1 (right)"
+          "file": "reports/board/img/Art - first look v02 region strip.png",
+          "caption": "Region strip: Home, Outskirts, Wilds, Deep, the Last Exhaust"
         },
         {
-          "file": "reports/board/img/Art - first look 2 Wilds PS2 vs PS1.png",
-          "caption": "Same picture: PS2 (left) and PS1 (right)"
-        },
-        {
-          "file": "reports/board/img/Art - first look 1 Home grey box.png",
-          "caption": "The grey box that Home was painted from (our real shapes)"
-        },
-        {
-          "file": "reports/board/img/Art - first look 2 Wilds grey box.png",
-          "caption": "The grey box that Wilds was painted from"
+          "file": "reports/board/img/Art - first look v02 colour fix.png",
+          "caption": "Before and after the colour fix"
         }
       ]
     },

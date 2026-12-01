@@ -1,0 +1,16 @@
+{
+ "model": "sd_xl_base_1.0 + xinsir_union_sdxl_promax",
+ "image": "FL_wilds_depth_v02.png",
+ "cn": "depth",
+ "strength": 0.7,
+ "end": 0.65,
+ "init": true,
+ "init_image": "FL_wilds_grey_v02.png",
+ "denoise": 0.95,
+ "seed": 1,
+ "steps": 30,
+ "cfg": 7.0,
+ "prompt": "Muted matte painting, 2004 PS2 game concept art, simple low poly shapes, weathered real materials, overcast grey-blue sky. A ring of eight tall pale grey stone towers with dark steel caps, one tower broken, a dead grey engine at the centre. Small dark rust-red four-legged creatures, each with one tiny lantern. A crater rim with a glowing scrap nest, the only bright colour. Distant brown smoke haze. Cold desert: flat tan-grey dust, pale salt crust with a faint green stain, patches of sooty grey snow, bare dark rocks. Cold light.",
+ "negative": "skulls, gothic, candles, latin text, letters, words, watermark, logo, chrome, hot rod, sci-fi panels, neon, high poly, smooth subdivision surfaces, photoreal 4k, glossy modern render, anime, black metal, rust, blurry, motion blur, people crowd, toy, plastic, cartoon, miniature, clay, 3d render, bright blue, green sky, sphere, ball, ocean, beach, saturated, orange towers, glowing towers, paper texture, parchment",
+ "seconds": 18.0
+}

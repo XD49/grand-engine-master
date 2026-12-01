@@ -1,0 +1,16 @@
+{
+ "model": "sd_xl_base_1.0 + xinsir_union_sdxl_promax",
+ "image": "FL_home_depth_v02.png",
+ "cn": "depth",
+ "strength": 0.7,
+ "end": 0.65,
+ "init": true,
+ "init_image": "FL_home_grey_v02.png",
+ "denoise": 0.98,
+ "seed": 1,
+ "steps": 30,
+ "cfg": 7.0,
+ "prompt": "Muted matte painting, 2004 PS2 game concept art, simple low poly shapes. Dusk. A huge ancient steel engine glowing with fire: bright orange furnace mouths in rows along four long straight engine blocks in a plus shape, flames and smoke from four tall exhaust stacks, big spoked dark iron flywheels. Warm orange firelight on the tan-grey dust around it, cold blue-grey dusk sky and blue shadows beyond. Small round domed pale stone shrines.",
+ "negative": "skulls, gothic, candles, latin text, letters, words, watermark, logo, chrome, hot rod, sci-fi panels, neon, high poly, smooth subdivision surfaces, photoreal 4k, glossy modern render, anime, black metal, rust, blurry, motion blur, people crowd, toy, plastic, cartoon, miniature, clay, 3d render, bright blue, green sky, sphere, ball, ocean, saturated, paper texture, parchment, floating, grass, trees",
+ "seconds": 18.0
+}
