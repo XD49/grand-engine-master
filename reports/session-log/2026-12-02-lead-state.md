@@ -1,0 +1,17 @@
+# Lead state, 2026-12-02 (before the director's PC restart)
+
+## Done today
+- First-10 numbers on everywhere as a trial; UI Designer chat started (local_88d3cb88-ac8c-438d-89b9-9296dd6318b3).
+- RGB mocap research (reports/Lead - RGB mocap research.md, with the director's video transcript). Parked as Work list #43 until fight feel.
+- Locked: ui-hud-v1 A (hotbar as low as possible), ld-buildline A (ore further from the wall), art-frost-crust-r3 revise (B1 + a bit of frost crown; square ore patch looks cheap). Objectives page v8.
+- Level Designer build sheet committed (7895b38): ore 5 m clear of the Gasket, blob patch, Gasket v04 geometry.
+- UI Designer HUD v1 build spec committed (b344981): hotbar 8 px from the bottom, #41 wave-banner fix plan.
+
+## Waiting
+- **GM:** confirm the fight words "Get to / Hold the east seal", "SEAL CRACKS", "Hold E  Breach the east seal". After OK, tell the Coder.
+- **Art:** frost crust round 4 (B1 + crown, 2-3 non-square ore patch outlines, LD's blob rule) for one new card.
+- **Coder:** Unity froze again (tutorial loop bug, fixed in Tutorial.cs, untested). After the restart: reopen Unity, recompile, tutorial walk-through, bot run for the first raid by minute 12, then the queue: Z2 trays → build line, Gasket and ore knobs → R3 and frozen ore → HUD v1 + #41.
+- **Director (no rush):** PC1 raw logs push, stock sound licence source, rev-speed feel.
+
+## Board
+No answer-first cards open right now. Next: Art's frost and ore patch card.
