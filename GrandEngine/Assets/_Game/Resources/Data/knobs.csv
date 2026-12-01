@@ -179,6 +179,7 @@ field_shape,2,"Build line: 2 = radial heat (Locked 2026-12-02: a circle from the
 heat_base_m,50,"Radial heat: R at stage 0, metres from the engine centre (Locked option B: 50 / 65 / 80 / 95 / 110)"
 heat_per_stage_m,15,"Radial heat: R grows this much per stage (m)"
 heat_warm_mps,2,"Radial heat: a newly opened face's front rolls out from the face at this speed (m/s) until it reaches R; the south face starts at the first ignite"
+heat_blackout_creep,1,"Radial heat, look only: how far the drawn frost creeps in during a blackout (meltdown), as a share of the way from the heat edge to the engine face (0 = off, 1 = right up to the face); it retreats at heat_warm_mps when power returns. The build and power rule never moves"
 heat_face_bonus_m,0,"Radial heat: each extra open face adds this to R (m); 0 for M1"
 field_fill_alpha,0.025,"Build line: how strong the faint fill of an open quarter is (0 = none)"
 ore_gasket_clear_m,5,"L2: no ore patch (grown by patch_pad_m) within this many metres of the Gasket band, either side"

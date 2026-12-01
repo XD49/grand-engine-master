@@ -99,7 +99,7 @@ namespace GrandEngine
 
         public static void OnShip(float mult) { SurgeMult = Mathf.Max(1f, mult); Surge = SurgeTime; }
         public static void OnMeltdown() { Blackout = BlackoutTime; Surge = 0; }
-        public static void Reset() { Surge = 0; SurgeMult = 1f; Blackout = 0; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; for (int s = 0; s < 4; s++) { openAt[s] = -1f; shownRf[s] = -1f; } rfFrame = -1; loggedStage = -1; }
+        public static void Reset() { Surge = 0; SurgeMult = 1f; Blackout = 0; Creep = 0f; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; for (int s = 0; s < 4; s++) { openAt[s] = -1f; shownRf[s] = -1f; } rfFrame = -1; loggedStage = -1; }
         static readonly float[] shownRf = { -1f, -1f, -1f, -1f };
         static int loggedStage = -1;
         // field_shape 2: one quarter's outline = an arc at radius R (+-45 deg, or where the circle leaves the engine face when R < Half x 1.41)
@@ -138,10 +138,26 @@ namespace GrandEngine
             if (!frostMat) frostMat = Resources.Load<Material>("Frost/M_FrostGround");
             if (frostMat) ground.sharedMaterial = frostMat;
         }
+        // Blackout frost creep (Systems' radial heat doc): look only. Over the 25 s blackout the frost the shader draws creeps in from the edge
+        // toward the face, then retreats at heat_warm_mps when power returns. FaceR / HeatS / Covers (the build and power rule) never move.
+        public static float Creep;
+        static void TickCreep(float dt)
+        {
+            if (Blackout > 0f) { Creep = Mathf.MoveTowards(Creep, 1f, dt / BlackoutTime); return; }
+            if (Creep <= 0f) return;
+            float span = Mathf.Max(1f, (HeatR - EngineCore.Half) * Knobs.Get("heat_blackout_creep", 1f));
+            Creep = Mathf.MoveTowards(Creep, 0f, dt * Knobs.Get("heat_warm_mps", 2f) / span);
+        }
+        static float LookR(float r)
+        {
+            if (r <= 0f || Creep <= 0f) return r;
+            float face = EngineCore.Half, k = Mathf.Clamp01(Knobs.Get("heat_blackout_creep", 1f));
+            return Mathf.Max(face, r - Mathf.SmoothStep(0f, 1f, Creep) * k * (r - face));
+        }
         static void SetHeatGlobals()
         {
             var r = FaceR; var e = EngineCore.I;
-            Shader.SetGlobalVector("_HeatR", new Vector4(r[0], r[1], r[2], r[3]));
+            Shader.SetGlobalVector("_HeatR", new Vector4(LookR(r[0]), LookR(r[1]), LookR(r[2]), LookR(r[3])));
             Shader.SetGlobalVector("_HeatCentre", Vector4.zero);
             Shader.SetGlobalFloat("_HeatWarmth", e && e.Running ? Mathf.Clamp01(Level - 1f) : 0f);
             Shader.SetGlobalFloat("_HeatBuild", Builder.I && Builder.I.on ? 1f : 0f);
@@ -227,6 +243,7 @@ namespace GrandEngine
             int sides = EngineCore.SidesOpen;
             if (Shape == 2)
             {
+                TickCreep(dt);
                 SetHeatGlobals();
                 if (Stage != loggedStage) { loggedStage = Stage; Telemetry.Log("heat_r", "stage", Stage, "r", Mathf.Round(HeatR)); }
                 var fr = FaceR; float h = EngineCore.Half; bool moved = sides != shownSides;

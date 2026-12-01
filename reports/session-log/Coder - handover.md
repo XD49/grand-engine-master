@@ -1,8 +1,12 @@
-# Coder handover (updated 2026-12-02 ~13:30)
+# Coder handover (updated 2026-12-02 ~14:30)
 
 Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push or switch branches; the Lead commits.
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
+
+## DONE 2026-12-02 ~14:30: morning captures + blackout frost creep (uncommitted; 6987fff has the earlier work)
+- Morning captures in reports/playtest/morning-2026-12-02/ (1 F view at the south Pulpit = the burn swoop, relic is off; 2 iso south face; 3 frost edge build mode stage 0; 4 Too cold cursor).
+- Blackout frost creep (Power.cs, look only): Power.Creep 0..1 rises over the 25 s blackout and falls at heat_warm_mps after; only the shader's _HeatR uses LookR(). FaceR/HeatS/Covers unchanged. Knob heat_blackout_creep 1 (share of the way from the edge to the face). Check: look R 50 -> 36.7 (12.5 s) -> 23.5 (25 s, the face) -> back to 50 in 13 s; true R 50 throughout.
 
 ## DONE 2026-12-02 ~13:30: lever box v02, inspection ports, frost values, Too cold UI, bot stall (uncommitted)
 - Lever box v02: PH_LeverBox_s0_v02.fbx + Art/Props/LeverBox/ (LB_DialBand.shader compiles; T_LB_Digits_v02 Point; T_LB_Glyphs_v04 on M_LB_Glyphs_v04; importer remaps DrumDigits->_v02, Glyphs->_v04, DialRed->M_LB_DialBand). Needle = Heat/RedEnd (same as the HUD dial); band _RedStart = RedStart/RedEnd, _RedEnd 1, _Pulse = Closeness while InRed. Drums roll with lever_box_drum_sign -1 (digit d at -36*d deg); live reads 1.00 / 001.
