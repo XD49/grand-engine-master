@@ -53,6 +53,13 @@ Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 li
    - The second call-down comes in late tier 2.
    - The wall is being redesigned for third person; Systems may ask for camera facts, such as whether walls can fade or cut away.
 
+## Done 2026-12-01 night: retune 4 + R1c (report `reports/Coder - R1c.md`; open: bot hangs in "burning" after being downed mid-burn, hold-0 log from 38 min) (`reports/Systems - Build A retune 4.md`)
+- Applied: retune 4 knobs; a 3rd small iron vein at (-8, wall-9) in `Bootstrap.cs`; `shots, hits, fire_s` on RAID HELD/LOST lines (`Fight.cs`); bot knob `bot_hold_side` (`BotPlayer.HoldSide`, spot `bot_hold_dist` 8 m out from the wall); new knob `world_seed` (2 for R1c; 0 = random world).
+- R1c: 80 min each, hold 0, then hold 1, run back to back by one background job (started about 18:50). Logs = the two newest `bot_*.txt`. Check that the hold-1 log's DIRECTOR line has hold trips > 0.
+- Temporary pass bands: at least 1 raid in 3 held, at most 1 down per 2 raids. Raid points 26–32 at 0:40. Also check copper carried stays under ~60, and that iron isn't the only thing short.
+- Then report to the Lead in under 10 lines and write `reports/Coder - R1c.md`.
+- **Queued after R1c (Lead, Work list):** #8 engine = option 2 Flywheel Throne, plan the four code changes (build waits for GM's #26); #28 night-swarm light test (emissive only vs real point lights, fps at 30/60/100 enemies); #25 wire Sound's new reward-sound set as a switch next to the old bells.
+
 ## Done 2026-12-01 evening: R1b re-run
 - Report: `reports/Coder - R1b re-run.md`. Logs `bot_2026-12-01_17-06-40.txt`, `bot_2026-12-01_17-52-51.txt`.
 - Bot: assembler lines, big iron drills, the engine fed first after Automation, impossible steps skipped. Retune 3 in knobs.csv (raid size kept at 6/2.6) + the surge ramp in Director.cs.

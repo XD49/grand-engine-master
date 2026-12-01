@@ -233,7 +233,7 @@ namespace GrandEngine
         static void StartTally(int size)
         {
             if (raidLive) { rSize += size; return; } // overlapping raids report together
-            raidLive = true; rSize = size;
+            raidLive = true; rSize = size; rShots = rHits = 0;
             rKills = RaidKills; rStolen = Stolen; rBroken = Broken; rDowns = Downs; rEscaped = Escaped;
         }
         // Held: you stayed up and at most raid_held_escape of the raiders got away. One rule, easy to swap.
@@ -258,14 +258,14 @@ namespace GrandEngine
                 SurgeColumn.Make(at, Ore.Color(t), x3);
                 Sfx.Surge(x3); IsoCamera.Kick(0.3f);
                 Flash($"RAID HELD   {kills} down, {lost} ore lost{tail}   BOUNTY +{n} {Ore.Name(t).ToLower()}" + (x3 ? "  x3!" : "") + $"   ({RaidBountyMin}-{RaidBountyMax}, x3 at 1 in {Mathf.RoundToInt(1f / RaidBountyX3)})", Gold);
-                Note($"RAID HELD: {rSize} raiders, {kills} killed, {esc} got away, {lost} ore lost, {wrecked} wrecked; bounty {n} {t}{(x3 ? " (x3)" : "")}");
+                Note($"RAID HELD: {rSize} raiders, {kills} killed, {esc} got away, {lost} ore lost, {wrecked} wrecked; bounty {n} {t}{(x3 ? " (x3)" : "")}{GunTail}");
                 Telemetry.Log("raid_end", "held", true, "size", rSize, "kills", kills, "escaped", esc, "lost", lost, "wrecked", wrecked, "downs", downs, "bounty", n, "x3", x3);
             }
             else
             {
                 Lost++;
                 Flash($"RAID LOST   {esc} got away with {lost} ore{tail}", Red);
-                Note($"RAID LOST: {rSize} raiders, {kills} killed, {esc} got away, {lost} ore lost, {wrecked} wrecked, downs {downs}");
+                Note($"RAID LOST: {rSize} raiders, {kills} killed, {esc} got away, {lost} ore lost, {wrecked} wrecked, downs {downs}{GunTail}");
                 Telemetry.Log("raid_end", "held", false, "size", rSize, "kills", kills, "escaped", esc, "lost", lost, "wrecked", wrecked, "downs", downs);
             }
             LastKillAt = Vector3.zero;
@@ -421,6 +421,9 @@ namespace GrandEngine
             return Shoot(from, dir.normalized, GunRange, muzzle) ? 1 : 0;
         }
 
+        // retune 4: gun use per raid, for the RAID lines (fire_s = shots / fire rate)
+        static int rShots, rHits;
+        static string GunTail => $", shots {rShots}, hits {rHits}, fire_s {rShots / FireRate:0}";
         static bool Shoot(Vector3 from, Vector3 dir, float range, Vector3 muzzle)
         {
             var end = from + dir * range;
@@ -432,6 +435,7 @@ namespace GrandEngine
                 if (g) { g.Hit(GunDamage, dir); HitMarkT = 0.12f; Sfx.Tick(); hitOne = true; }
                 else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(GunDamage, true); HitMarkT = 0.12f; Sfx.Tick(); hitOne = true; } }
             }
+            if (raidLive) { rShots++; if (hitOne) rHits++; }
             Tracer.Make(muzzle, end);
             Sfx.Shot();
             return hitOne;

@@ -18,7 +18,7 @@ namespace GrandEngine
             GameState.Reset();
             Omens.Clear();
             Layers.Setup();
-            Random.InitState(System.Environment.TickCount);
+            { int sd = Knobs.GetI("world_seed", 0); Random.InitState(sd != 0 ? sd : System.Environment.TickCount); } // R1c: a fixed seed for paired bot runs
             GameState.SessionStart = Time.time;
             Time.timeScale = 1;
 
@@ -60,7 +60,8 @@ namespace GrandEngine
             int wall = -EngineCore.R - 1;
             (int x, int z, OreType t, float rate)[] starter = {
                 (-3, wall - 5, OreType.Coal, 0.6f), (-12, wall - 6, OreType.Iron, 0.6f), (8, wall - 5, OreType.Copper, 0.5f),
-                (15, wall - 11, OreType.Iron, 0.6f), (-18, wall - 12, OreType.Copper, 0.5f), (3, wall - 12, OreType.Coal, 0.6f), (-7, wall - 15, OreType.Aurite, 0.3f) };
+                (15, wall - 11, OreType.Iron, 0.6f), (-18, wall - 12, OreType.Copper, 0.5f), (3, wall - 12, OreType.Coal, 0.6f), (-7, wall - 15, OreType.Aurite, 0.3f),
+                (-8, wall - 9, OreType.Iron, 0.6f) }; // retune 4: a third small iron vein inside the early field (raid side)
             foreach (var v in starter) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 2, v.t, v.rate, world, 0);
             (int x, int z, OreType t)[] big = { (-15, wall - 21, OreType.Iron), (10, wall - 20, OreType.Copper), (-2, wall - 22, OreType.Coal), (18, wall - 21, OreType.Aurite) };
             foreach (var v in big) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 3, v.t, Random.Range(0.9f, 1.3f), world, 1);

@@ -115,7 +115,7 @@ namespace GrandEngine
             Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}, integrity {GameState.Integrity:0}");
             Note(Pacing.PaceLine());
             Note($"FIGHT: raids {Fight.Raids}, breaches won {Fight.Breaches} failed {Fight.BreachFails}, sides open {Fight.OpenCount}, kills {Fight.Kills}, stolen {Fight.Stolen} ore (of {Surges.Strikes} strikes), downs {Fight.Downs}, buildings broken {Fight.Broken}, engine bites {Fight.Bites}, cracked {Fight.Cracked:0.0}%, defend trips {defends}, raids held/lost {Fight.Held}/{Fight.Lost}, gun hits {hits}/{shots} ({(shots > 0 ? 100f * hits / shots : 0):0}%), tier 1 complete {(Fight.Tier1Done ? "yes" : $"no ({Fight.Tier1Left()} left)")}, strikes called {StrikeCall.Called} (short/clean/perfect/over {StrikeCall.Results[0]}/{StrikeCall.Results[1]}/{StrikeCall.Results[2]}/{StrikeCall.Results[3]}) kills {StrikeCall.Kills}, stored {StrikeCall.Stored.Count}");
-            Note($"DIRECTOR: raids {Director.RaidCount}, strain in band {100f * Director.BandShare:0}% of the time, held waves {Director.HeldWaves}, strays {Director.Strays}, haul {Director.Haul:0}; nests made {Nest.Made} killed {Nest.Killed} (first seen {(Nest.FirstSeenAt < 0 ? "never" : (Nest.FirstSeenAt / 60f).ToString("0.0") + " min")}), nest trips {nestTrips}; stroke unlocked {StrikeCall.Unlocked}, charge {StrikeCall.Charge * 100f:0}%; bot think {thinkTotal / 60f:0.0} min");
+            Note($"DIRECTOR: raids {Director.RaidCount}, strain in band {100f * Director.BandShare:0}% of the time, held waves {Director.HeldWaves}, strays {Director.Strays}, haul {Director.Haul:0}; nests made {Nest.Made} killed {Nest.Killed} (first seen {(Nest.FirstSeenAt < 0 ? "never" : (Nest.FirstSeenAt / 60f).ToString("0.0") + " min")}), nest trips {nestTrips}, hold trips {holdTrips}; stroke unlocked {StrikeCall.Unlocked}, charge {StrikeCall.Charge * 100f:0}%; bot think {thinkTotal / 60f:0.0} min");
             Note($"SURGES: strikes {Surges.Strikes}, twins {Surges.Twins}, surges {Surges.SurgeHits}, deep {Surges.DeepHits} ({Surges.SurgeOre} ore), swell now {Surges.Swell:0}, pile trips {pileTrips}");
             try
             {
@@ -135,6 +135,7 @@ namespace GrandEngine
                 if (En.Dead) { Status = "dead, waiting"; In.FakeMove = Vector2.zero; yield return null; continue; }
                 Want();
                 // 0. v8 slice 2: fight Gleaners near the floor, then open sealed sides when quiet
+                if (Knobs.GetI("bot_hold_side", 0) == 1 && (Fight.Telling || Fight.RaidLive)) { yield return HoldSide(); continue; }
                 if (Threat() != null) { yield return Defend(25f); continue; }
                 if (BreachReady()) { yield return DoBreach(); continue; }
                 if (NestReady()) { yield return NestTrip(); continue; }
@@ -693,6 +694,36 @@ namespace GrandEngine
             In.FakeMove = Vector2.zero;
             LeaveFight();
         }
+        // Retune 4 (bot_hold_side 1): during the tell, walk to the raid side and stay in Fight there until the raid is over,
+        // like a person who heard the alarm. It keeps near its spot and shoots whatever comes in range.
+        public int holdTrips;
+        IEnumerator HoldSide()
+        {
+            holdTrips++;
+            int side = Fight.RaidSide;
+            var spot = Fight.Out(side) * (EngineCore.Half + Knobs.Get("bot_hold_dist", 8f));
+            Status = "holding the " + Fight.SideName(side) + " side";
+            if (!En.Dead) yield return WalkTo(spot, 2f);
+            EnterFight();
+            float t = 0;
+            while ((Fight.Telling || Fight.RaidLive || Threat() != null) && t < 300f)
+            {
+                if (En.Dead) { In.FakeMove = Vector2.zero; t += Time.deltaTime; yield return null; continue; }
+                var g = Nearest(30f);
+                if (g)
+                {
+                    var d = g.transform.position - P; d.y = 0; var home = spot - P; home.y = 0;
+                    In.FakeMove = d.magnitude < 4f ? ToInput(-d.normalized) : home.magnitude > 8f ? ToInput(home.normalized) : Vector2.zero;
+                    BotStrike(g); AimAndFire(g);
+                }
+                else { var home = spot - P; home.y = 0; In.FakeMove = home.magnitude > 2f ? ToInput(home.normalized) : Vector2.zero; }
+                t += Time.deltaTime;
+                yield return null;
+            }
+            In.FakeMove = Vector2.zero;
+            LeaveFight();
+        }
+
         // v8.1: call a stored strike on a pack of 3 or more, with a human-ish spread of shifts
         // Build A item 4: strokes are precious. Save them for a Knocker, or a big pack when both are stored and no nest is up.
         void BotStrike(Gleaner g)
