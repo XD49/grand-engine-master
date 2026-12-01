@@ -71,7 +71,12 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | gm-kill-reward | **Revise**: the director likes K1's look but asks: **would it make an already weak enemy weaker?** | GM, Systems |
 | 2026-12-01 | art-ps2-calib | **Round 4 look approved** ("I like this look now"). **Before committing, try it on other models and places.** | Art |
 | 2026-12-01 | (director) | **Why enemies feel weak: they don't attack the player, so there's no threat.** A raid must feel **overwhelming, like Helldivers**. The first raid needs **two enemy kinds**: one **steals your resources** (Siphon), one **tries to kill you**. **The first raid alone must be a good fight before the Knocker appears.** | Systems, GM, Art, Coder |
+| 2026-12-01 | sys-factorio-study | **Yes: plan our tutorial the Factorio way** (Systems' study). | Systems, GM, Coder |
+| 2026-12-01 | gm-kill-reward | **K1, visual only: try it and see.** | Coder, GM, Art |
+| 2026-12-01 | sys-first-raid | **Build it** (hunter, pounce, dash, first raid taught in waves). Director's notes: **waves must not feel like waves**; it should feel like something natural happening, not a game telling you "wave 2". **Enemies must be able to break your base too, like Factorio, and rebuilding costs the full price, so it punishes.** Combat is **hardcore** (that's why Helldivers is the reference). | Systems, Coder, GM, Art |
+| 2026-12-01 | art-ps2-try | **Revise**: on other models the **materials don't look right**; we need more materials to translate the look. **Big objects need more detail in the texture**: some elements of a big building can exist **only in the texture**. Can we do that? | Art |
+| 2026-12-01 | eng-design-v1 | **Change some** ("I like most of it"): 1. too many things block the openings where inserters put ore and fuel in; 2. the return-ore tray on the right side feels wrong, it should be **near the middle**; 3. the finished pyramid's top element needs more detail. **Process: GM, Art, Coder and Lead discuss every engine feature together** (what goes where, how it fits the pyramid, how ore goes in and comes back out, how the engine works), **starting from the objectives: what the design must address or solve**. End with an **Art direction pass that tells the story**, so everyone shares the same image. | GM, Art, Coder, Systems, Sound |
 
 ## Not locked yet (on the board)
-- Engine: P1 pyramid with ruin-to-rebuilt progression is being revised (GM + Art); size 1.5x and the Casting Wheel are locked.
+- Engine: design v1 back for a joint brainstorm (objectives first, then features and layout, then an Art direction pass); size 1.5x and the Casting Wheel are locked.
 - First 10 minutes: waiting on Systems' Factorio study.
