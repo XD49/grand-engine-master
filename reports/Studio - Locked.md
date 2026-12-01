@@ -60,6 +60,7 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | gm-names-v2-1 | **Names batch 1 approved**: Siphon, Knocker, Noise, Power Stroke, Pry bar. | Coder, GM |
 | 2026-12-01 | snd-rule-audio | **Sound rule approved** (the loudness mix). Director hasn't chosen between their own recorded sounds and our proposal yet: **needs a space in the game to test new sounds** side by side. Licence file: check on Playtester PC1. | Sound, Coder |
 | 2026-12-01 | sys-wall-v2 | **Revise, simpler**: start with **one wall like Factorio's**: a medium wall that breaks at about Factorio's rate, **4 m tall**, and all enemies break in. Later: a wall you can walk on. Note both as the 2 wall options. | Systems, Coder, Art |
+| 2026-12-01 | (director) | **Playtest 1 fixes batch 2 approved**: heat pitch + start rumble (Sound's spec v0), engine glow visible on the relic, needle curve ported. | Coder, Sound |
 
 ## Not locked yet (on the board)
 - Engine: option 2 picked; the area around the towers is still being explored.
