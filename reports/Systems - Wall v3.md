@@ -43,3 +43,19 @@ This replaces v2 (the family) and v1. The camera fixes from v1 stay.
 - Ramp tiles up, a walkable top, and you shoot down at the crowd chewing below.
 - New movement (ramps, edges, falling off), so it's a later tech, likely with turrets in tier 2.
 - No work now.
+
+## Update after the first build (Coder flag, 2026-12-01)
+**Problem:** the first hole opened about 35 s after the wave reached the wall (target: 15 s). Raiders spread along the wall and each chewed alone at 1 hp/s.
+
+**Pick: raiders gather on one tile (small AI change). `wall_hp` stays 60.** Factorio's rate comes from packs chewing together. One weak tile would make every wall paper.
+- **The wave picks one breach tile:**
+  - Draw a line from the wave's spawn centre to its target, and take the first wall tile on that line.
+  - Every raider in that wave goes to that tile and chews it.
+  - Up to `wall_chew_max` 6 raiders chew one tile at once. The rest queue within 3 m, and they chew the tile beside it if it's full.
+- **Raiders already at the wall join a tile being chewed within `wall_gather_m` 6 m**, rather than starting their own.
+- **Result:**
+  - 6 Siphons: 60 hp ÷ 6 per second ≈ 10 s.
+  - A Knocker plus 3 Siphons: about 8 s.
+  - The first hole lands at about 10–15 s.
+- Hunters (#36, if approved) don't chew: they wait at the breach tile and come through the hole first.
+- **Fallback, only if the AI change slips:** `wall_hp` 25 (gives about 25 s with today's spreading). It's a weaker wall, so it's a stopgap only.
