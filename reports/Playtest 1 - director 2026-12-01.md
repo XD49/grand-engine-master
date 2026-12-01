@@ -43,3 +43,13 @@ Director also asked: "What was the Coder doing the whole day? It's the same as y
 - **Sound:** 9–11 specs (rumble at start, idle pitch with heat) for the Coder.
 - **GM + Art:** 13 (engine 2× scale study on the pyramid), 14 (bar-throw mechanism), 19 (what the reward burst is in the lore, not coins).
 - **Coder after that:** 7 needle graph, 16 flush ore.
+
+## Log summary (from Playtester PC1; raw file stays on PC1 until the director OKs pushing it)
+File on PC1: `GrandEngine\PlaytestLogs\session_2026-12-01_21-46-28.jsonl`, build graybox-v8.2-draft1, ~39 min of game time.
+- **Burns:** 29 ignites. Early ignite loads were tiny: coal 12, 12, 1, 3, 1, 5, 4, 6 (0:01:28–0:07:57), each a flameout of 1.5–12 s with 0–3 pushes. **11 flameouts in stage 1, 0 ships; first ship at 20:41.** 9 ships and 17 flameouts total. 2 meltdowns (integrity 100→73→43). Ship payouts 129–1026, max mult 5, max 10 pushes.
+- **Gear shifts:** 126: clean 61, perfect 50, over-rev 9, short 6 (rev cancels 23). Shifting itself works.
+- **Stages:** S1 done at 13:32 (2040/2000). S2 at 23:44 (6010/6000). S3 not met (8630/18000).
+- **Research:** first started at 14:30. 5 done.
+- **Build:** first inserter 5:43, belt 5:50, drill 6:19. End: 13 belts, 4 drills, 8 inserters, no assembler. Hand-mined 148.
+- **Fight:** **only 1 raid in 39 min**; 17 kills, 1 escape; 6 surges.
+- **Stuck points:** stage 1 took 13.5 min of tiny burns. Matches the director's note: very little fuel, the engine ends in seconds.
