@@ -78,3 +78,19 @@ Systems Designer, 2026-12-01. Input: `reports/Playtest 1 - director 2026-12-01.m
 
 ## Update (#36): the first raid is the fight lesson
 The 8–10 min first raid is now specified in `Systems - First raid fight.md`: 10 Siphons and 3 hunters (a new enemy that hunts the Driver) in 3 waves, with a dodgeable pounce. It's the tutorial's fight step, and it'll be folded into the tutorial series.
+
+## Status (2026-12-02)
+- **Locked as a trial by the director:** "try it with this first, can change later". The values apply everywhere, and the Coder is putting them in.
+- **After the director plays,** Systems retunes from what they say and the bot log.
+- **What to watch first:**
+  - first ship by 2:00;
+  - hand mining keeping up with a burn (`mine_time_s` 0.8);
+  - the cooling clock (`cool_grace_s` 20).
+
+## `mine_rhythm`, spelled out (agreed with the Coder, 2026-12-02)
+- **Hold E:** plain strikes every `mine_time_s` (1 ore, no roll), as today.
+- **Tap E once the pick is ready:**
+  - **within `mine_sweet_s` 0.25 s of ready:** the sweet spot. Roll a twin (`mine_twin_odds` 1/6, 2 ore) or a surge (`mine_surge_odds` 1/30, `mine_surge_n` 5 ore, a glint on the vein);
+  - **later:** a plain strike.
+- **Early tap (off-beat):** the pick staggers. Ready moves `mine_offbeat_s` 0.2 s later, and the next strike can't roll. It also counts toward the "Strike in time for a twin" hint. This stops mashing from farming the window.
+- **Target:** steady tapping gets about 1.3× the ore of holding; mashing gets less than holding.

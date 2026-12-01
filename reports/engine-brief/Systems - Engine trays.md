@@ -181,3 +181,65 @@ Z2,inR,split,10,2,2,0,
   - One two-lane belt then carries coal on the inner lane and iron on the outer lane straight in. Each lane tips into its own half of the twin basin.
 - **Outer pair at ±24, about 19 m (copper | iron):** unchanged.
 - **If the director picks Z1,** the Level Designer's own version stands: coal on the fuel side and iron on the ore side.
+
+---
+# LOCKED: Z2 twin basins (director, 2026-12-02, sys-engine-trays-sym). Coder build sheet
+**When:** build after the tutorial is tested. Until then the tutorial runs on today's mouths, with the fallback text.
+
+## Positions, per face (tiles from the face centre; every face the same, rotated)
+| id | role | tiles (along the face) | size (along × out) | opens | notes |
+|---|---|---|---|---|---|
+| inL | split | −11..−10 | 2×2 | start | fuel half = the inner column (−10), ore half = the outer column (−11) |
+| outL | out | −4..−3 | 2×2 | `side_out` upgrade | raised brass plate |
+| out | out | −1..+1 | 3×2 | start | under the Pulpit |
+| outR | out | +3..+4 | 2×2 | `side_out` upgrade | opens with outL (one upgrade, so it stays symmetric) |
+| inR | split | +10..+11 | 2×2 | start | fuel half = inner (+10), ore half = outer (+11) |
+| stairL | stair foot | −8..−7 | 2×3 apron, no-build | start | climbs inward inside the face to the Pulpit |
+| stairR | stair foot | +7..+8 | 2×3 apron, no-build | start | mirror |
+| bay | low zone | −5..+5, 4 tiles out | — | always | only belts, inserters, splitters and walls (≤ 0.5 m) |
+
+**Everything sits within ±11.5 m,** inside the 24 m port (±12 m).
+
+## trays.csv (Z2)
+```
+layout,id,role,offset,width,depth,opens_at,sort
+Z2,inL,split,-11,2,2,0,
+Z2,outL,out,-4,2,2,side_out,any
+Z2,out,out,-1,3,2,0,any
+Z2,outR,out,3,2,2,side_out,any
+Z2,inR,split,10,2,2,0,
+```
+**`split`:** the column nearer the face centre is fuel, the other column is ore.
+
+**Each half:**
+- takes only its type; wrong items stop at the edge;
+- belt or inserter on any edge tile of that half (front, outer side), or hand E;
+- **a two-lane belt into the front edge:** each lane tips into the half it faces.
+
+## Opening order
+1. **Start:** inL, inR, the centre plate, and both stairs.
+2. **Upgrade `side_out`:** outL + outR together. The output goes from 6.5 to 19.5 bars/s per face.
+3. **Upgrade `tray_sort`:** each plate can be set to one bar type or "any". The gate routes to it, and skips a plate that is full or shut.
+
+## Knobs
+| Knob | Value | Notes |
+|---|---|---|
+| `tray_layout` | Z2 | Y1/Y2/Z1/Z3 stay as test settings |
+| `split_fuel_cap` | 6 per half | two halves = the 12 chamber |
+| `split_ore_cap` | 12 per half, +6 per level | two halves = the 24 + 12 hopper |
+| `out_faces_start` | 1 | |
+| `out_faces_max` | 3 | |
+| `tray_sort_upgrade` | 1 | |
+| `stair_count` | 2 | 1 = the old single stair |
+| `stair_apron` | 2×3 | |
+| `pulpit_h` | 3.9 m | |
+| `lever_use_r` | 1.5 | |
+| `centre_bay_low` | 1 | half-width 5, depth 4, max height 0.5 m |
+
+- **The gate** drops one bar per open plate in turn, and skips a plate that is full or shut.
+- **The brass gutter** at 1 m is part of the face, not a building.
+
+## Pass check
+- **The walk:** from either stair foot to the lever in about 4 s at walk speed.
+- **No bottleneck:** a bot with 1 belt per half and 3 plates open is never limited by the trays (per type per face, at least 2× the late need).
+- **Tutorial lesson 2** reads "Fill the fuel and ore basins". Any half can be fed by hand.

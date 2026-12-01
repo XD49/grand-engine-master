@@ -38,7 +38,7 @@ Times are targets for a first-time player. **Each lesson:**
 | 8 | **The drill** | 3:00 | the drill glows in the build menu | "Place a drill on coal" | placed off ore: a red outline | — |
 | 9 | **The belt** | 4:00 | the drill's buffer fills while you carry by hand | "Belt the drill to the engine" | wrong item on a typed lane: "This side takes coal and ore on separate lanes" | **carry 30 by hand** → **belt** |
 | 10 | **The inserter** | 5:00 | the belt reaches the engine edge | "Put an inserter at the engine's mouth" | it's placed off a mouth: the mouth tiles light up | **belt 20 tiles** → **inserter** |
-| 11 | **Mixed feed** (the first combo) | 6:30 | an iron vein is in view | "Feed coal and iron together" | 3 burns with one ore only: "Mix ores for a combo" | **first combo** → **research desk** |
+| 11 | **Mixed feed** (the first combo) | 6:30 | an iron vein is in view | "Feed two kinds of ore together" | 3 burns with one ore only: "Mix two ores for a combo" | **first combo** → **research desk** |
 | 12 | **Research** | 7:30 | the research desk is in the build menu | "Pick your first research" | — | research becomes the goal list from here |
 | 13 | **Shoot** | 8–12 | the first Siphon group walks to your drill. No tell text: a rumble from that direction | "They're taking your ore. Stop them." | 5 s of no fire while they steal: "Click to shoot" | — |
 | 14 | **Dodge** | +0:30 | hunters arrive in the 3rd or 4th group | none: the pounce tell shows itself | hit by a pounce: "Dash to the side: [key]" | — |

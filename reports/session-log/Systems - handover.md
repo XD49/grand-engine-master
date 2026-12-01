@@ -81,3 +81,5 @@ Rules:
   - ld-court-r3 is YES, port B, so the R3 numbers are final (walls inside the port, `gap_cap_per_8m` 6, warning beats 30/10 s). The knob table is sent to the Coder.
   - UI answers are in `Systems - Answers for the UI Designer (ammo, Blow-by beats, M1 moments).md`.
 - **Symmetric trays moved within ±11** (the Level Designer's rule): Z2 basins at −11..−10 / +10..+11 (fuel half inside). Pictures re-rendered, doc and card updated. Ring 0 with Z2: inner pairs are coal + iron.
+- **Level Designer:** told the 24 m port fits (basins ±10..11, edge ±11.5 m); ring-0 inner pairs on ±10.5. Their doc: Level Designer - Phase 1 yard symmetric + port B.md
+- **Z2 locked (sys-engine-trays-sym):** Coder build sheet added at the end of the trays doc; sent to the Coder, to build after the tutorial test.
