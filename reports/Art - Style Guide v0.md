@@ -186,7 +186,7 @@ Everything in the game today is a placeholder. Stage = where it stands on the sc
 | PH_Drill, PH_BigDrill | Mining drill (2×2, 3×3) | in game: boxes, cylinder head (`Deposit.cs`); stage 0 ready in `ArtSource/Buildings/Drill/`, `BigDrill/` | pre-0 in game, s0 ready |
 | PH_Smelter, PH_Forge | Machines | in game: boxes (`Deposit.cs`); Smelter stage 0 ready in `ArtSource/Buildings/Smelter/` | pre-0 in game, Smelter s0 ready |
 | PH_Assembler, PH_Lab | Machines | boxes (`Assembler.cs`, `Lab.cs`) | pre-0 |
-| PH_Belt, PH_Splitter, PH_Crossing, PH_Inserter | Logistics | boxes (`Deposit.cs`, `Machines2.cs`) | pre-0 |
+| PH_Belt, PH_Splitter, PH_Crossing, PH_Inserter | Logistics | boxes (`Deposit.cs`, `Machines2.cs`); Belt and Inserter stage 0 ready in `ArtSource/Buildings/{Belt,Inserter}/` | pre-0 in game, Belt + Inserter s0 ready |
 | PH_Rack, PH_ComboArm, PH_Chest | Storage and combo | boxes (`Machines2.cs`) | pre-0 |
 | PH_Wall | Defence wall | in game: boxes (`Fight.cs`); stage 0 ready in `ArtSource/Buildings/Wall/` | pre-0 in game, s0 ready |
 | PH_OreDeposit, PH_OreItem | Ore patches and carried items | random cubes (`Deposit.cs`) | pre-0 |
