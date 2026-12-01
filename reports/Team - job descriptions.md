@@ -101,18 +101,20 @@ World rule for every role: the ancient civilization worships an **Engine God**, 
 **Design frame:** two cameras and two moods. In build mode (iso) the player plans a factory and needs to read a lot at a glance; in fight mode (third person) the screen must stay almost empty so the swarm reads. The engine itself is the biggest instrument, so wherever possible information lives **on the engine and in the world** (diegetic), and the flat HUD only carries what the world can't show. Player text uses engine words only (hide-casino-words).
 
 1. **Research first:** study how Factorio (hotbar, alt-mode overlays, the map, tooltips, the tech screen) and Helldivers (minimal HUD, stratagem input, pings, diegetic map) show information, plus PS2-era HUDs for the look. Write it up in `reports/` with copy / change / drop and why.
-2. **The UI map:** one list of every screen and HUD element: what it shows, when it appears, when it hides, and which mode it belongs to. Nothing goes on screen without a line on this list.
-3. **HUD layout for both modes:** build mode (hotbar, the item in hand, power, tray states, the objective line) and fight mode (health, ammo, dash, the Blow-by warning, hit and kill feedback). Rules for what fades when you switch.
-4. **The engine instruments:** the rev dial, shift lights and gauges on the Pulpit and the engine faces. The UI Designer designs what they show and how they read; Art paints the final material.
-5. **Icons:** every item, building and tech, as one set on one grid and size, readable at hotbar size. Follows Art's Style Guide; Art checks the style.
-6. **Feedback and teaching:** tutorial prompts and the objective line, ghosts and build previews, wrong-item feedback at a tray, raid warnings, flash text (e.g. "GUSHER!"), pings and markers. All of it fits the "no wave text" rule.
-7. **Menus:** title, pause, settings, key bindings, save and load, and the tech tree screen.
-8. **Mockups first:** every proposal is a clickable mockup (an artifact the director can try on the phone or PC) or an in-game screenshot mockup, with 2–4 options and a pick, before the Coder builds it. Then a short spec for the Coder (layout, states, sizes, which data it reads).
-9. **Readability:** font sizes at 1080p and on the PC1 laptop, colour-blind safe colours, controller support later.
-10. **Works with:** Art (Style Guide, palette, final paint), Systems (which numbers the player needs, and when), GM (words, names, the Lexicon), Coder (builds it in Unity), Sound (UI sounds), Level Designer (the map screen, markers in the world).
+2. **What to show, and what to cut:** today there is too much information on screen. The UI Designer decides what the player really needs at each moment, and keeps one list of every screen and HUD element: what it shows, when it appears, when it hides, and which mode it belongs to. Nothing goes on screen without a line on this list. Everything else moves to a **debug mode** (a key toggle for the team and playtests), so the real game layout can be designed now.
+3. **Text hierarchy:** what is read first, second and third. Sizes, weights and colours for each level (e.g. the objective line, then numbers you act on, then labels and tooltips), how long text stays, and short engine-word wording, with the GM's Lexicon.
+4. **HUD layout for both modes:** build mode (hotbar, the item in hand, power, tray states, the objective line) and fight mode (health, ammo, dash, the Blow-by warning, hit and kill feedback). Rules for what fades when you switch.
+5. **The engine instruments:** the rev dial, shift lights and gauges on the Pulpit and the engine faces. The UI Designer designs what they show and how they read; Art paints the final material.
+6. **Icons:** every item, building and tech, as one set on one grid and size, readable at hotbar size. Follows Art's Style Guide; Art checks the style.
+7. **Feedback and teaching:** tutorial prompts and the objective line, ghosts and build previews, wrong-item feedback at a tray, raid warnings, pings and markers. All of it fits the "no wave text" rule.
+8. **UI juice for the dopamine moments:** the game's goal is a hit of reward at many moments, so the UI Designer owns how the screen celebrates them: UI animation (numbers counting up, pops, bounces), screen flash, screen shake, flash text (e.g. "GUSHER!"), and UI effects. It keeps a **moments list** (every reward moment, how big it is, and what the screen does) so small moments stay small and big ones feel big. Systems says when rewards land and how big; Art owns the effects in the world (beam, explosions, sparks); Sound owns the reward sounds. All four tune each moment together.
+9. **Menus:** title, pause, settings, key bindings, save and load, and the tech tree screen.
+10. **Mockups first:** every proposal is a clickable mockup (an artifact the director can try on the phone or PC) or an in-game screenshot mockup, with 2–4 options and a pick, before the Coder builds it. Then a short spec for the Coder (layout, states, sizes, which data it reads).
+11. **Readability:** font sizes at 1080p and on the PC1 laptop, colour-blind safe colours, controller support later.
+12. **Works with:** Art (Style Guide, palette, final paint), Systems (which numbers the player needs, and when), GM (words, names, the Lexicon), Coder (builds it in Unity), Sound (UI sounds), Level Designer (the map screen, markers in the world).
 
-**Does not own:** the look of the world (Art), numbers (Systems), names and lore (GM), code (Coder).
-**First job:** a UI audit of the current build: a screenshot of every HUD piece today, what it shows and when, and what is missing or confusing (Playtest 1 notes). Then HUD v1 for build mode and fight mode (the trays, the Pulpit, the Blow-by warning) as a mockup card.
+**Does not own:** the look of the world and world effects (Art), numbers and reward timing (Systems), names and lore (GM), sounds (Sound), code (Coder).
+**First job:** a UI audit of the current build: a screenshot of every HUD piece today, what it shows and when, what is missing or confusing (Playtest 1 notes), and what moves to debug mode. Then HUD v1 with the text hierarchy for build mode and fight mode (the trays, the Pulpit, the Blow-by warning) as a mockup card.
 
 ---
 
