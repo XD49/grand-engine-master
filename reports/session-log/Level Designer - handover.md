@@ -136,3 +136,4 @@
 - Sheet: `reports/board/img/Level Designer - Grey box engine v07.png`. Systems and Art have been asked to look first; then it goes to the Lead with the count and the root.
 - Art's question (the Casting Wheel slot out to the face under the grate): LD says yes, x ±1.2, o −2.0..0, from z 1.3 (clear of the gutter top at 1.2) to 2.2.
 - UI: the lever box placement (v06b/v07) is OK. Both clashes are solved and no back lamps are needed. The root is in the UI's Pulpit spec.
+- v07b: Art's outline v12 (the wheel notch) with 0 clashes. v07 sheet OK by Systems + Art; panel 3 relabelled as a plan. Waiting: the Lead's commit and card.

@@ -1,7 +1,9 @@
-# Level Designer: engine working grey box s0 (v07)
+# Level Designer: engine working grey box s0 (v07b)
 2026-12-02. Step 2 and step 3 of the Lead's working grey box brief. **Status: v05 at row 73 (reading 1, locked): tray option A (director-locked) is in. 0 clashes.** The centre plates are unchanged (the bar plate output question is open with Systems and the GM).
 
 Picture: `reports/board/img/Level Designer - Engine working grey box s0 v05.png`. v01–v04 files are kept.
+
+**v07b (2026-12-02): Art's outline v12 (the Casting Wheel notch under the grate, x ±1.2, o −2.0..0, z 1.3..2.2). 0 clashes.** Nothing else changed. Check render: `ArtSource/Environment/EngineGreyBox/renders/LB_place_iso_SW_v07b.png`.
 
 **v07 (2026-12-02): everything together, 0 clashes.** Presentation sheet: `reports/board/img/Level Designer - Grey box engine v07.png`.
 - What's in it: Art's outline v11, trays v05b, the P2 shelf, the stairs in the slot, deck IN (o −2.0..0) and lever box v01.
