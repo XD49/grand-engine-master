@@ -254,3 +254,4 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
 - make_gasket_portb_s0.py now has a PORT knob (`-- --port 12.5 --ver vXX` for 25 m); default 12 = 24 m; pieces 33.5 m x 8 = 268 m. Belts on lanes +-10.5/11.5.
 - GM detail: brass stroke dots 1-3-4-2 on each pier's port face (first one bigger). New close-up shot "dots".
 - Outputs: FC_*_v03.png, PH_Gasket_portB_s0_v03.blend; card "Art - Gasket port B v1.png" (v0 card and v02 kept). Sheet script takes the VER argument.
+- v04 (LD grid fix): game tiles are centred on whole metres (Grid.ToWorld). Belts at ±10 (fuel) and ±11 (ore), spanning ±9.5..11.5. Sill and demo walls snapped to the grid (wall tiles 3..9 each side). Piers were already outside the port (±12..13.6). Card v1 re-rendered from v04.

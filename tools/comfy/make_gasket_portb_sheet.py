@@ -1,7 +1,7 @@
 # Board sheet: the Gasket with port B (one 25 m intake port per face), stage-0 grey box. Art, 2026-12-02.
 # Run after tools/blender/make_gasket_portb_s0.py. v02 = 25 m (card v0), v03 = locked 24 m + pier dots (card v1): python ... v03
 import sys
-VER = sys.argv[1] if len(sys.argv) > 1 else "v03"
+VER = sys.argv[1] if len(sys.argv) > 1 else "v04"
 import os
 from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -37,12 +37,12 @@ img.paste(ld("eye", hw, hh, (0, 150, 1600, 150 + int(1600 * hh / hw))), (PS + 24
 if VER != "v02":
     img.paste(ld("dots", 400, 300), (1600 - 408, 628)); cap(d, (1600 - 398, 636), "Pier dots, 1-3-4-2", 14, ORANGE)
 y = 630
-for j, t in enumerate(("Port: -12..+12 m on every face (24 m, locked; Systems' Z2 basin lanes at +-10..12 m fit inside). Eight wall pieces of 33.5 m, 268 m in all.",
+for j, t in enumerate(("Port: -12..+12 m on every face (24 m, locked; basin belts centred at +-10 fuel and +-11 ore, spanning +-9.5..11.5 m). Eight wall pieces of 33.5 m, 268 m in all.",
                        "Sill: inside the port the old footing survives as a worn, flush sill of 1 m tiles (0.06 m). You walk over it; walls can be built on it at half price,",
-                       "    but not on belt tiles, so you narrow the port into your own funnel (demo: 15 wall tiles leave a 5 m gap).",
-                       "Piers: two ruined piers (1.6 m square, 2.4-3.4 m) flank each port, so a port reads as a port from far away (lore: one port, two old piers).",
+                       "    but not on belt tiles, so you narrow the port into your own funnel (demo: 14 wall tiles, 3..9 each side, leave a 5 m gap).",
+                       "Piers: two ruined piers (1.6 m square, 2.4-3.4 m) stand on the wall pieces just outside each port (+-12..13.6 m), so a port reads as a port from far away (lore: one port, two old piers).",
                        "    On each pier's port face: the four stroke dots in brass, 1-3-4-2 top to bottom, the first one bigger (GM's port detail).",
                        "Corners (exhaust ports) and the knee-high foundation are unchanged from v0.")):
     d.text((16, y + j * 24), t, font=F(15, False), fill=TXT)
-d.text((16, 972), "Grey box (Workbench). Numbers: Level Designer - Phase 1 yard symmetric + port B.md. Files: tools/blender/make_gasket_portb_s0.py, ArtSource/Environment/Forecourt/ (v03; the 25 m v02 is kept).", font=F(14, False), fill=GREY)
+d.text((16, 972), "Grey box (Workbench). Numbers: Level Designer - Phase 1 yard symmetric + port B.md. Files: tools/blender/make_gasket_portb_s0.py, ArtSource/Environment/Forecourt/ (%s; the 25 m v02 and v03 are kept)" % VER + ".", font=F(14, False), fill=GREY)
 p = os.path.join(IMG, "Art - Gasket port B %s.png" % ("v0" if VER == "v02" else "v1")); img.save(p); print("WROTE", p)
