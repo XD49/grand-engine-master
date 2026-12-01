@@ -32,6 +32,22 @@ Director, 2026-12-01: all sounds now in the project are stock effects; the licen
 
 The 7 rows above were added to the game before this log existed. Their origin must be found (ask the director where they were downloaded) or they get replaced with synth sounds before any public build.
 
+
+## Download pack checked 2026-12-01 (`all_sound.zip`, from the director)
+The director supplied the zip they downloaded on 2026-11-24 (10 inner zips, no licence text, no readme, no PDF). File names carry a `-YYYY-MM-DD-HH-MM-SS-utc` stamp, which looks like an **Envato Elements** download (my inference, not confirmed: the files do not name the site). One WAV carries the tag "Logic Pro X, 2017-06-14", so it was made by a third-party author. The game files appear to be trimmed mono copies of these (matched by name and length).
+
+| Original file | Pack file name | In the game as | Used? |
+|---|---|---|---|
+| Car gear shift 62086 / 62089 / 62098 (BW = Blastwave-style numbering) | `CarGearShift_BW.62086/62089/62098.wav` | gear-1, gear-2, gear-3 | yes |
+| Game Bonus Bell | `Game Bonus Bell.wav/.mp3` | bell | yes (set A) |
+| Powerful Reward 1 / 2 | `Powerful Reward 1/2.wav/.mp3` | bonus-2, bonus-3 | yes (set A) |
+| Confirmation Fail | `Confirmation Fail.wav` | fail | yes |
+| Bonus Reward, Money Reward 1/2, Phone Notification Interface, Explosion 1-5 | as named | not in the game | no |
+
+**What the check found:** the zip proves where the files came from but NOT their licence. A licence is a separate document or an account record. If these came from Envato Elements, the licence is per project and only holds for items that were registered to a project at download time, and it is shown as a licence certificate in the director's Envato account (download history). Nothing in the files lets me confirm that.
+**What is needed to turn the 7 rows to OK:** the site name, and for each of the 7 items a licence certificate or the account's project record (screenshot or PDF) saved in `reports/sound-licenses/`. If the items were never registered, register them for this project now, or replace them with our own sounds (set B).
+**Not-in-game files** (Money Reward, Bonus Reward, Phone Notification, Explosions): do not import. Money Reward and the bell sounds are casino-like anyway.
+
 ## Trusted sources (to check each file, not blanket approval)
 - Freesound.org: filter by CC0; per-file license is on the sound's page.
 - OpenGameArt.org: check each asset; many are CC-BY or GPL.

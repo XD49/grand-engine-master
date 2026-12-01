@@ -134,8 +134,24 @@ Everything above "UPDATE" is history. Uncommitted at this point; the Lead commit
 - Sheets: `Art - PS2 calib v4 {grime baked in-game, floating vs baked, how grime is put on}.png` (the last from `tools/comfy/make_ps2_calib_v4_sheet.py`).
 - Gotcha: tower parts have their origin at 0, so group them by bounding-box centre.
 
+**#26 v1 Throne pyramid (GM brief, Throne surround v0 section 5): DONE.**
+- Script: `tools/blender/make_throne_pyramid.py -- <P1|P2|P3> [overwrite]`, run on the v02 blend (never saved over).
+- Blends: `ArtSource/Relic/Options/Pyramid/PH_RelicOpt2_Pyramid{P1,P2,P3}_s0_v01.blend`.
+- Renders: `renders/PH_RelicOpt2_Pyramid<P>_s0_v01_{1_iso,2_top,3_side_awake,4_side_asleep}` (Workbench, sky background). P1 also has `5_grow_0, 6_grow_2, 7_grow_4, 8_growside_0, 9_growside_2`.
+- P1 shape:
+  - Steps are 4 quadrant blocks per tier (tops 4.0 / 6.6 / 9.2 / 11.8 m) with 2 m channels where the arms lie.
+  - Corner towers are 10 m; their caps are ember when awake, dark when asleep.
+  - Above the steps: an open post gallery, then a stone cap to 24 m with an ember tip, and the beam out of the top.
+  - Hoppers sit on step 1; the dial plates 1-3-4-2 are on the top floor.
+- Growth: `set_state(awake, low)`; asleep quadrants drop to step 1.
+- P2: corner towers 9 m, leaning legs to an iron crown at 27 m, lattice ties and X braces between the legs.
+- P3: stone frustum to 9.8 m with the arm channels cut by boolean; corner towers 8.5 m.
+- The PitGlow is hidden in all renders (no glow from below).
+- Sheets: `Art - Throne pyramid {P1 P2 P3, P1 growth}.png`.
+- Known: the arms' exhaust towers (15.7 m) still break the P1 and P3 slope lines.
+
 **Open / next:**
-1. Wait for the director on art-ps2-calib r4. Wait for GM's pyramid throne brief, then grey-box it.
+1. Wait for the director on art-ps2-calib r4 and on the pyramid card.
 2. **#26 (GM leads):** the engine is option 2, the **Flywheel Throne**. Art helps with grey-box options for the empty area around the 4 towers once the GM asks.
 3. **#27 (after the GM's environment v2):** art direction for the land's change, before (cold, dead) and after (lush trees, water, an engine-driven utopia).
 4. Paint the points of interest when the GM sends a list.

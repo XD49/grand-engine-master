@@ -57,6 +57,11 @@ Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 li
 - Applied: knobs strain_per_raider 3, wave_gap_s 14, raid_size_scale 2.2, bot_hold_side 1 (also the code default); new knob `bot_no_ship` (BotPlayer.Burn: no revs, no coal, no ship, burns flame out). Tests 28 pass.
 - Batch script `<scratchpad>/batch5.sh` (background job bqrzlhj6f): R1b seed 1, 2 (140 min), then R11 (think 6/8), R12 (1/2), R13 (no ship), each on seeds 1 and 2 for 60 min. It sets world_seed in knobs.csv per run and puts it back to 2 at the end. Each run prints its log path.
 - After the batch (code edits recompile and would break the run): #25, wire Sound's engine reward set (`ArtSource/Sound/RewardSet-engine/`, README has the replacement table) behind a switch such as `ShiftSounds.EngineSet` that loads `Sfx` or a new `Sfx_engine` folder. Keep the old bells and the same volumes; the old set stays the default.
+- **Queue after the batch report (Lead, in this order):**
+  1. Wall v3 (`reports/Systems - Wall v3.md`): one wall, 4 m, `wall_hp` 60 knob; all raiders chew through and crowd the first hole; break-in alarm + marker on the first hole; dither fade and sphere-cast skip required at 4 m; keep cost and mend-by-walking.
+  2. #25: in-game A/B sound switch (director tests new sounds against their own recorded ones); Sound sends a list of events. Supersedes the plain EngineSet switch above.
+  3. Rename pass batch 1: Siphon, Knocker, Noise, Power Stroke, Pry bar; edge zone = "Cold Smoke". Final list: `reports/Mechanist - Rename list batch 1.md` (on-screen text only, with file:line; class, field and telemetry names may stay).
+  - The director playtests on PC1 from the pushed branch: report commit-ready changes to the Lead promptly.
 - Then analyze with r1c.py against the retune 5 bands, write `reports/Coder - retune 5 batch.md`, report to the Lead in under 10 lines.
 
 ## Done 2026-12-01 night: retune 4 + R1c (report `reports/Coder - R1c.md`; bot freeze fixed after: a ship press lost while downed, now re-pressed in BotPlayer.Burn. Next: wait for Systems retune 5, then R11-R13) (`reports/Systems - Build A retune 4.md`)
