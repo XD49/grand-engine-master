@@ -233,6 +233,53 @@
         }
       ],
       "report": "reports/Systems - First raid fight.md"
+    },
+    {
+      "id": "sys-tutorial",
+      "title": "The tutorial: 15 lessons in your real save, the Factorio way",
+      "question": "Teach the game as these 15 lessons, one new thing each, with one objective line for lessons 1–12?",
+      "summary": "Your notes on sys-first10 and sys-factorio-study: every mechanic taught one by one, the Factorio way. A rigged start (spilled coal + ore), one objective line, items unlocked by doing the pain, and hints only after a mistake. No \"wave\" words; the fight lessons react to what you see.",
+      "images": [
+        {
+          "file": "ArtSource/Board/Loop/tutorial_ladder.png",
+          "caption": "The 15 lessons: engine first, then the factory, then the fight, about 12 minutes in all."
+        },
+        {
+          "file": "ArtSource/Board/Loop/tutorial_line.png",
+          "caption": "Option A: one objective line, top left, for lessons 1–12, gone by minute 10."
+        },
+        {
+          "file": "ArtSource/Board/Loop/tutorial_noline.png",
+          "caption": "Option B: no line at all; the pile, the glow and the hints only."
+        }
+      ],
+      "details": [
+        "It is the first 20 minutes of your real save, not a separate level (one long world).",
+        "Unlock by doing: ship once → mining tool; mine 20 by hand → drill; carry 30 → belt; belt 20 tiles → inserter; first combo → research desk; kill 10 → wall.",
+        "Hints fire once, only after a mistake (a coal-only load, an inserter off the mouth, a missed pounce), and skip if you already do it right.",
+        "Keeps First 10 minutes v1: the starter pile, a safe 60 s first burn, first ship by 2:00, first drill by 3:30, first attack at 8–12 min.",
+        "Lesson 3 is the hand crank (your approved idea). If it is not built yet, it is one key to ignite.",
+        "After lesson 15 the game says nothing; the research list is the goal list. Never explained: ratios, the hidden ceiling, sockets."
+      ],
+      "recommended": "line",
+      "options": [
+        {
+          "id": "line",
+          "label": "Yes, with the objective line (recommended)",
+          "detail": "Lessons 1–12 show one line, then it goes."
+        },
+        {
+          "id": "noline",
+          "label": "Yes, with no objective line",
+          "detail": "Harder: you learn only from the pile, the glow and the hints."
+        },
+        {
+          "id": "revise",
+          "label": "Revise",
+          "detail": "Tell me what to change."
+        }
+      ],
+      "report": "reports/Systems - Tutorial series v1.md"
     }
   ],
   "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: sys-pressure (B, surges and rests) and sys-calldowns (A) decided. Open: sys-wall (the wall in third person)."

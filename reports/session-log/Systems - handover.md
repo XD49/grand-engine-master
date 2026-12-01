@@ -55,3 +55,12 @@ Rules:
 - Is `surge_ramp` 0.05 the right step? Only a playtest can tell (0.03 is gentle, 0.08 is steep).
 - With B's bigger surges, do downs stay near 1 per 4 raids late in tier 1? Check this in R1b and R11.
 - The Gasket Ring (a ring of scrap walls) should use whatever wall shape the director picks on sys-wall.
+
+## Round 7 work (2026-12-01)
+- **Engine brief step 1:** `reports/engine-brief/Systems - engine objectives.md` (12 objectives + 5 open questions). Next: the joint brainstorm.
+- **First raid addendum** (in `Systems - First raid fight.md`):
+  - no visible waves (random groups of 1–6 at gaps of 4–25 s, a world tell only, no "raid" words);
+  - buildings are destroyed and leave ghosts, with a full-price rebuild;
+  - hardcore targets.
+  - Note: the `raid1_timeline.png` picture still shows waves; redraw it if it's shown again.
+- **Tutorial series v1:** `Systems - Tutorial series v1.md`, card `sys-tutorial` (pictures `ArtSource/Board/Loop/tutorial_*.png`, script `make_tutorial.py`). Waiting on the director.
