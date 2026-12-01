@@ -2,6 +2,55 @@
  "dept": "mechanist",
  "cards": [
   {
+   "id": "gm-hunter-name",
+   "title": "The hunter: name it Glowplug?",
+   "question": "Name the new hunter enemy \"Glowplug\"?",
+   "summary": "The new enemy from the first raid fight (#36) hunts YOU, not your ore. Its head glows, then it leaps, just like a glow plug lights a cold diesel. The name teaches the dodge: \"Siphons want your fuel. Glowplugs want your heat.\"",
+   "images": [
+    {
+     "src": "img/Art - Glowplug v0.png",
+     "caption": "Art's grey box: side view next to the Driver and a Siphon (1 m tiles), a pack of 3 circling at 7 m, and the pounce: crouch with the tip lit, leap 4 m, stuck after a sidestep"
+    }
+   ],
+   "details": [
+    "Lore: the Siphons breed Glowplugs as guard hounds. They run on stolen heat, and out in the Cold Smoke the warmest thing that moves is you. That's why they guard the loot while you're down.",
+    "Function (Systems): 8 hp, 6 m/s, packs of 2-3 that circle at 6-8 m; the pounce is a 0.5 s glow, a 4 m leap and 12 damage, then stuck for 1.5 s. A sidestep dodges it.",
+    "On death: the stolen heat cracks out of its head and streaks back to your engine as a little Power Stroke charge (the Siphon's tank burst gives ore).",
+    "Look: the same scrap family as the Siphon, but a flat, long dart instead of a tall hunch. No sack, no lantern; the only bright light is the plug tip. Grey box only: no glow effect yet.",
+    "On screen once picked: \"RAID! 6 Siphons and 2 Glowplugs out of the Cold Smoke, south side\" and the first-sight hint \"GLOWPLUGS hunt YOU. Watch the head glow, then dodge.\"",
+    "Other names: Backfire (short and violent, but an odd plural and close to a gun word), Rasp (a file, not an engine word), Tappet (an engine part, but sounds cute)."
+   ],
+   "recommended": "glowplug",
+   "options": [
+    {
+     "id": "glowplug",
+     "label": "Glowplug",
+     "detail": "The name teaches the tell."
+    },
+    {
+     "id": "backfire",
+     "label": "Backfire",
+     "detail": "Short and violent."
+    },
+    {
+     "id": "rasp",
+     "label": "Rasp",
+     "detail": "Short, like its hiss."
+    },
+    {
+     "id": "tappet",
+     "label": "Tappet",
+     "detail": "An engine part."
+    },
+    {
+     "id": "other",
+     "label": "Other names",
+     "detail": "GM brings more."
+    }
+   ],
+   "report": "reports/Mechanist - Hunter name v0.md"
+  },
+  {
    "id": "eng-design-v1",
    "title": "Grand Engine v1: lock the engine design",
    "question": "Lock this engine design so the Coder can build it?",
