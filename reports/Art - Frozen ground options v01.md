@@ -93,7 +93,8 @@ Art Director, 2026-12-02. This comes from the director's note on art-frost-s5. A
 
 **Cards:**
 - `reports/board/img/Art - Heat and the wall v05.png`: Systems' options A/B/C. A: R 76 from minute 1. B: +15 a stage, past the wall at stage 2 (Systems' pick). C: capped at 76.
-- `reports/board/img/Art - Heat and the wall v05_locked.png`: the Lead's lock 5d9a19e, R 46 + 10 a stage, past the wall at stage 3.
+- `reports/board/img/Art - Heat and the wall v05_locked.png`: **SUPERSEDED** (the +10 lock 5d9a19e, retired). The lock is B, amended by the Lead in 7a8bbc4, with base 50 from 95bb659: R 50/65/80/95/110, past the wall at stage 2.
+- **Build reference (use this):** `reports/board/img/Art - Heat build reference v05.png` (`tools/comfy/make_heat_build_ref_v05.py`): stages 0–4 at R 50..110, the eye views at stages 0 and 2, and v04's first fire and east front.
 
 **Script:** `tools/comfy/make_frost_heat_wall_v05.py [options|locked]`. Shared helpers are in `tools/comfy/heat_frost_lib.py`, and the eye render is `tools/blender/render_heat_eye.py` (the real outline v11, Gasket v07 and trays). Renders are in `ArtSource/Environment/FrostCrust/renders/heat_wall_v05/`.
 

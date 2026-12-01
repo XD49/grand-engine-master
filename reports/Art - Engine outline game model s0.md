@@ -123,3 +123,10 @@ Per face, using o = metres into the face from the face line:
 - **Unchanged:** the deck (x ±2, top 3.9, bronze grate x ±1.2, posts), the shelf and the stairs are the LD's models. The Casting Wheel slot and flywheel bay, the Lips mouths, the hoods and the mouth collider cuts are as in v09.
 - **Check:** a Blender ray point test on all 4 faces (bay solid, slots open, roof cut, solid beside and behind) all passed. The LD's clash run with grey box v06 confirms next.
 - **Note:** the Casting Wheel slot still starts at o 2.0 (its old recess back wall), so the 2 m in front of it is solid stone under the deck. If the grate should look down onto the wheel, the slot needs to run out to the face. That is a question for the LD and Systems.
+
+## v12 (2026-12-02): the Casting Wheel notch out to the face
+- The LD asked for it, and Systems and the Lead OK'd it. The Casting Wheel slot now runs out to the face under the deck grate, so the grate looks down onto the wheel's gate.
+- The notch: per face, x ±1.2, o −2.0..0, from z 1.3 up through the step 0 roof (2.2), open above. It starts at 1.3 to stay clear of the face gutter top (1.2). It meets the old slot at o 2.0.
+- The cut is in both the visual Step0 and COL_Engine (where the collider is solid to 3.0, the notch is cut up to 3.2). Everything else is as v11.
+- The ray point test passed on all 4 faces: notch points are open, points below 1.3 and beside the notch at x 1.5 are solid, and every v11 point is unchanged.
+- File: `GrandEngine/Assets/_Game/Art/Layout/PH_EngineOutline_s0_v12.fbx`. The blend is in `ArtSource/Environment/EngineOutline/`; the renders are `FC_EO_*_v12.png`. v11 is kept.

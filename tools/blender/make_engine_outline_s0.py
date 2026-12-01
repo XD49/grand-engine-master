@@ -20,7 +20,7 @@ import make_forecourt_s0 as FC
 R, P = FC.R, FC.P
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
-VER = arg("--ver", "v11")      # v11: = v10 with the deck 2.0 deep (Lead), COL roof cut o -2.0; v10: plate bay filled (P2 shelf) + stair slots + COL cut under flight/landing/deck (D-in); v09: hood top 1.80 (LD); v08: intake A (trays out): recess = plate bay +-5, Lips mouths +-11.5/+-13.5 in the outer face + hood brows; v07: + the 8 intake mouths cut out of COL_Engine (Lead); v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
+VER = arg("--ver", "v12")      # v12: Casting Wheel notch run out to the face under the deck grate (LD + Systems + Lead); v11: = v10 with the deck 2.0 deep (Lead), COL roof cut o -2.0; v10: plate bay filled (P2 shelf) + stair slots + COL cut under flight/landing/deck (D-in); v09: hood top 1.80 (LD); v08: intake A (trays out): recess = plate bay +-5, Lips mouths +-11.5/+-13.5 in the outer face + hood brows; v07: + the 8 intake mouths cut out of COL_Engine (Lead); v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
 GM4 = VER >= "v04"
 COLCUT = VER >= "v06"
 MOUTHCOL = VER >= "v07"
@@ -63,6 +63,9 @@ if VER >= "v09": HOOD = (10.3, 14.7, float(arg("--hoodpj", "0.3")), 1.52, 1.68)
 #   - COL_Engine (solid to 3.0) cut under the flight, the landing and the deck: x -8.5..8.5, o -2.25..0, 2.2..3.0 on the step 0
 #     roof, plus the stair slots down to the ground. The deck itself (x +-2, top 3.9, bronze grate x +-1.2) is the LD's model.
 FILL = STAIRS = VER >= "v10"
+# v12 (2026-12-02, LD, OK Systems + Lead): the Casting Wheel slot runs out to the face under the deck grate, so the grate looks
+#   down onto the wheel's gate: x +-1.2, o -2.0..0, from z 1.3 (clear of the face gutter top 1.2) up through the step 0 roof (2.2)
+NOTCH = VER >= "v12"
 SLOT_X, SLOT_O, DECK_X, DECK_O, COL_TOP = (4.6, 8.5), 1.55, 8.5, float(arg("--decko", "2.0" if VER >= "v11" else "2.25")), 3.0
 
 def rotk(parts, k):                                          # k = 0 south (face at y = -H), 1 east, 2 north, 3 west (world axes)
@@ -202,6 +205,7 @@ def stair_boxes(col):
         a0, a1 = sorted((sx * SLOT_X[0], sx * SLOT_X[1]))
         bx.append(((a0, -H - 0.2, -1.2), (a1, -H + SLOT_O, (COL_TOP + 0.2) if col else STEP_H + 0.3)))
     if col: bx.append(((-DECK_X, -H - 0.2, STEP_H), (DECK_X, -H + DECK_O, COL_TOP + 0.2)))
+    if NOTCH: bx.append(((-1.2, -H - 0.2, 1.3), (1.2, -IN + 0.1, (COL_TOP + 0.2) if col else STEP_H + 0.3)))   # meets the slot at -IN - 0.1
     return bx
 
 def cut_stairs(obj, mat, col=False):
