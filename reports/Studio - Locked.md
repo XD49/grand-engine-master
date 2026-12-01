@@ -99,6 +99,9 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-02 | ld-yard-symmetric | **Revise**: "Symmetry, I was thinking about the buildable area... the line that you highlight, not the ore spawning." Make the **buildable-area outline** symmetric; the ore placement was not the ask. | Level Designer, Coder |
 | 2026-12-02 | art-ps2-fullset | **Yes, lock this look**: the full set at "between" grime (tex v17) is the engine's PS2 look. | Art, Coder |
 | 2026-12-02 | art-frost-crust-tex | **B, hoarfrost**, "I like the idea, but the looks still need fixing." | Art |
+| 2026-12-02 | ui-hud-v1 | **A, four corners.** "Make the hot bar as close to the bottom as possible." | UI Designer, Coder |
+| 2026-12-02 | ld-buildline | **A, square build ring lit by quarter.** "The only thing I don't like is how close the ore patch is to the wall": move the ore patches further from the wall | Level Designer, Coder |
+| 2026-12-02 | art-frost-crust-r3 | **Revise on B1 Crystal crust**: add a bit of B3 Frost crown (the 3D ice popping out, top left). "The ice is nice now." The square ore patch looks cheap; the patch shape must change (not a square) | Art, Level Designer |
 
 ## Not locked yet (on the board)
 - Engine: objectives approved; next a play test of mouths, ore distance and the 1.5x outline, then the shape and the Art direction pass.
