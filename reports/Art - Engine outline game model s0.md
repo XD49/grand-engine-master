@@ -112,3 +112,14 @@ Art Director, 2026-12-02, made on the Lead's go-ahead under rule 17: layout geom
 
 ## v09 checked (LD, 2026-12-02)
 - v09 + trays v04 + Gasket v07: 0 clashes (grey box v05c). The brow stays at o 0..0.3; at 1.52 m and up it clears every inserter volume (top 1.0) and the pit. The Coder can switch to v09.
+
+## v10 (2026-12-02): P2 shelf + stairs in the face + deck D-in
+**FBX:** `GrandEngine/Assets/_Game/Art/Layout/PH_EngineOutline_s0_v10.fbx` (8,020 verts / 13,356 tris, 59 nodes). **Blend:** `ArtSource/Environment/EngineOutline/PH_EngineOutline_s0_v10.blend`. **Renders:** `FC_EO_*_v10.png`, including `EO_stairs_a/b`. Built with `-- --ver v10` (now the default). v09 is kept.
+
+Per face, using o = metres into the face from the face line:
+- **Plate bay filled.** The face is now flat and solid across x ±5 (the director picked P2, a brass shelf out front, modelled by the LD). The collider front is one box per face.
+- **Stair slots.** One slot per side at x ±4.6..8.5, o −1.55..0. Each runs from below the ground up through step 0 (2.2) and is open to the sky. Both Step0 and COL_Engine are cut.
+- **COL_Engine roof cut** under the flight, the landing and the deck: x −8.5..8.5, o −2.25..0, from 2.2 to the 3.0 collider top. The step 0 roof itself stays solid. To use the deck depth of −2.0 if Systems changes it, rebuild with `--decko 2.0` as a new version.
+- **Unchanged:** the deck (x ±2, top 3.9, bronze grate x ±1.2, posts), the shelf and the stairs are the LD's models. The Casting Wheel slot and flywheel bay, the Lips mouths, the hoods and the mouth collider cuts are as in v09.
+- **Check:** a Blender ray point test on all 4 faces (bay solid, slots open, roof cut, solid beside and behind) all passed. The LD's clash run with grey box v06 confirms next.
+- **Note:** the Casting Wheel slot still starts at o 2.0 (its old recess back wall), so the 2 m in front of it is solid stone under the deck. If the grate should look down onto the wheel, the slot needs to run out to the face. That is a question for the LD and Systems.

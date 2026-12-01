@@ -133,3 +133,5 @@ Rules:
 - Art: the Lead's ring-1 ±45° clamp stands (my reward note withdrawn); sent the final slot numbers (x ±4.6..8.5 to 2.2; COL cut to 3.0; the deck part waits).
 - Art logged the v10 plan (bay fill, slot, COL cut, D-in extras); holding until LD v06 + deck pick per the Lead. No rush needed.
 - Deck D-in LOCKED: doc marked LOCKED, LD v06 numbers sent, final Coder notes sent through the Lead. Radial heat mechanic written (Systems - Radial heat (frost) mechanic.md + heat_radial.png): heat = power field, a circle from the centre per open quarter, 46 + 10/stage, a 2nd face rolls a front at 2 m/s. Sent to the Lead + Art.
+- LD v06 flags: deck → o −2.0..0 (pulpit_o −1.0; COL cut o −2.0), bar bot spot bot-only; Lead told. Art v03 heat (face-centred, 9 m start) crossed my doc: answered (power follows the heat, by stage, no stall shrink, centre source per quarter, ≥ 22.5 m out at stage 0).
+- v06 calls: deck o −2.0..0; bar bot spot → (±5, o 3.5) (off all pick/drop tiles; replaces bot-only). Sent to the Lead + LD. Heat numbers to Art: 22.5/32.5/42.5 m out (46 + 10/stage from the centre), optional 5 s first-light roll-out.

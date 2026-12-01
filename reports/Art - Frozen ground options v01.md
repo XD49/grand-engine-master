@@ -54,3 +54,17 @@ Art Director, 2026-12-02. This comes from the director's note on art-frost-s5. A
   - Team pick: B; A is the fallback if the ground mask has to wait.
 - **Answer for the director:** "Procedural, yes. It follows the engine's reach now; heat and day/night later."
 - **Ring 1 (settled, Lead 2026-12-02):** Systems clamps the ring-1 spread to ±45°, so no ring-1 patch sits in a sealed quarter. The card v02 says so (final).
+
+## v03: Revise to radial heat (director, 2026-12-02)
+**Director:** "I think it should be representation of heat which is radial . Which at first it from one side so the radial expand from the engine from south side only first".
+
+**Card:** `reports/board/img/Art - Frozen ground heat v03.png` (script `tools/comfy/make_frost_heat_radial.py`; renders `ArtSource/Environment/FrostCrust/renders/frostheat_*_v03.png`). The v01 and v02 cards and their script are kept.
+
+- **Frost means no heat.** Heat is a set of circles, one from the centre of each warm face, instead of the square quarter. Each face has one number, its heat radius.
+- **South first.** The south face is warm from first light. Its circle grows as the engine runs and grows. The card shows 9 m, then 22 m (ring 0 thaws), then 44 m (ring 1 thaws and the circle wraps the corners).
+- **More faces.** Opening a face starts its own circle (the card shows the east face at 18 m). Circles merge where they meet.
+- **Procedural.** It is a ground-shader mask: the distance to each warm face, minus its radius, plus a seed noise wobble. A 3 m damp ring (darker dust) trails just inside the front. A stall can shrink the circles later (Warmth); night stays parked.
+- **Frozen veins.** The crust is the frost under the vein, so the same front melts both. East veins thaw once the east circle reaches them. South veins have no crust, only frosty ground until the circle arrives.
+- **Asked Systems + LD:**
+  - Does the build area follow the heat circles (thawed = buildable), or stay the square quarter?
+  - What grows the radius: stage, running time, Warmth?

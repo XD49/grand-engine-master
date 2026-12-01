@@ -20,7 +20,7 @@ import make_forecourt_s0 as FC
 R, P = FC.R, FC.P
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
-VER = arg("--ver", "v09")      # v09: hood top 1.80 (LD); v08: intake A (trays out): recess = plate bay +-5, Lips mouths +-11.5/+-13.5 in the outer face + hood brows; v07: + the 8 intake mouths cut out of COL_Engine (Lead); v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
+VER = arg("--ver", "v10")      # v10: plate bay filled (P2 shelf) + stair slots + COL cut under flight/landing/deck (D-in); v09: hood top 1.80 (LD); v08: intake A (trays out): recess = plate bay +-5, Lips mouths +-11.5/+-13.5 in the outer face + hood brows; v07: + the 8 intake mouths cut out of COL_Engine (Lead); v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
 GM4 = VER >= "v04"
 COLCUT = VER >= "v06"
 MOUTHCOL = VER >= "v07"
@@ -56,6 +56,14 @@ if TRAYA:
 HOOD = (10.3, 14.7, 0.3, 1.55, 1.85)                         # v08 brow: x0, x1, projection, bottom, top
 # v09 (LD v05 rule: the hood stays <= 1.8 m): brow slab 1.52..1.58, sloped cap to 1.66 at the front and 1.80 at the wall
 if VER >= "v09": HOOD = (10.3, 14.7, float(arg("--hoodpj", "0.3")), 1.52, 1.68)
+# v10 (2026-12-02, director: bar plates P2 + deck D-in; Systems final numbers, LD grey box v06): per face (local south, o = metres
+#   into the face from the face line, so o -1.55..0 = y -H..-H+1.55):
+#   - the plate bay recess (x +-5) is FILLED solid: the face is flat; the bars go out to the 9 x 2 brass shelf (LD model).
+#   - stair slot per side: x +-4.6..8.5, o -1.55..0, from below the ground up through step 0 (2.2), open to the sky.
+#   - COL_Engine (solid to 3.0) cut under the flight, the landing and the deck: x -8.5..8.5, o -2.25..0, 2.2..3.0 on the step 0
+#     roof, plus the stair slots down to the ground. The deck itself (x +-2, top 3.9, bronze grate x +-1.2) is the LD's model.
+FILL = STAIRS = VER >= "v10"
+SLOT_X, SLOT_O, DECK_X, DECK_O, COL_TOP = (4.6, 8.5), 1.55, 8.5, float(arg("--decko", "2.25")), 3.0
 
 def rotk(parts, k):                                          # k = 0 south (face at y = -H), 1 east, 2 north, 3 west (world axes)
     return FC.rot(parts, k)
@@ -129,7 +137,7 @@ def cut_step0(step0):
     rec = []
     for k in range(4):
         rec += rotk([R.p_box((-RX, -H - 0.2, (-1.1 if GM4 else -0.2)), (RX, -IN, (RH if LINTEL else STEP_H + 0.2)))], k)
-    objs = [R.obj("CUT_Recess", rec, "eng0", coll=coll)]
+    objs = [] if FILL else [R.obj("CUT_Recess", rec, "eng0", coll=coll)]
     for k in range(4): objs.append(R.obj("CUT_Arch_%d" % k, arch_cutters(k), "arch_dark", coll=coll))
     for o in objs:
         bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
@@ -186,9 +194,34 @@ def cut_mouths(obj):
     for c in cuts: bpy.data.objects.remove(c)
     bpy.data.collections.remove(coll)
 
+def stair_boxes(col):
+    """v10, per face (local south): the two stair slots (ground up through step 0, open top); for the collider also the roof cut
+    under the flight, landing and deck (2.2 .. above 3.0)"""
+    bx = []
+    for sx in (-1, 1):
+        a0, a1 = sorted((sx * SLOT_X[0], sx * SLOT_X[1]))
+        bx.append(((a0, -H - 0.2, -1.2), (a1, -H + SLOT_O, (COL_TOP + 0.2) if col else STEP_H + 0.3)))
+    if col: bx.append(((-DECK_X, -H - 0.2, STEP_H), (DECK_X, -H + DECK_O, COL_TOP + 0.2)))
+    return bx
+
+def cut_stairs(obj, mat, col=False):
+    import bmesh
+    coll = bpy.data.collections.new("StairCutters"); bpy.context.scene.collection.children.link(coll); cuts = []
+    for k in range(4):
+        for j, b in enumerate(stair_boxes(col)):              # one object per box (overlapping boxes in one mesh break EXACT)
+            c = R.obj("CUT_Stair_%d_%d" % (k, j), rotk([R.p_box(*b)], k), mat, coll=coll)
+            bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(c.data); bm.free(); cuts.append(c)
+    m = obj.modifiers.new("Stairs", "BOOLEAN"); m.operation = "DIFFERENCE"; m.solver = "EXACT"
+    m.operand_type = "COLLECTION"; m.collection = coll
+    bpy.ops.object.select_all(action="DESELECT"); obj.select_set(True); bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier="Stairs")
+    for c in cuts: bpy.data.objects.remove(c)
+    bpy.data.collections.remove(coll)
+
 def collider_parts():
     p = [R.p_box((-IN, -IN, 0), (IN, IN, 3.0))]
     for k in range(4):
+        if FILL: p += rotk([R.p_box((-IN, -H, 0), (IN, -IN, 3.0)), R.p_box((IN, -H, 0), (H, -IN, 3.0))], k); continue
         p += rotk([R.p_box((-IN, -H, 0), (-RX, -IN, 3.0)), R.p_box((RX, -H, 0), (IN, -IN, 3.0)), R.p_box((IN, -H, 0), (H, -IN, 3.0))]
                   + ([R.p_box((-RX, -H, RH), (RX, -IN, 3.0))] if LINTEL else []), k)
     return p
@@ -222,6 +255,7 @@ def build():
         so = R.obj("Step%d" % i, [R.p_box((-w, -w, i * STEP_H), (w, w, (i + 1) * STEP_H))], "eng%d" % i); so.parent = root
         if SLOTS and i == 1: cut_slots(so, "eng1")
     if SLOTS: cut_slots(bpy.data.objects["Step0"], "eng0")
+    if STAIRS: cut_stairs(bpy.data.objects["Step0"], "eng0")
     # Intake rims, code order Grid.Dirs = N, E, S, W: on the ground just inside the face line (Half - 0.22, 0.3 deep, 0.05 high)
     for i, k in enumerate((2, 1, 0, 3)):                      # Dirs index -> rotk face
         c = -(H - 0.22)
@@ -236,7 +270,16 @@ def build():
     if COLCUT:                                               # v06: the core box gets the same slot cut as the steps, then the side boxes join it
         col = R.obj("COL_Engine", collider_parts()[:1], "eng0"); cut_slots(col, "eng0")
         if MOUTHCOL: cut_mouths(col)
-        rest = R.obj("COL_rest", collider_parts()[1:], "eng0")
+        if STAIRS:                                           # v10: cut the core and each face's front box on their own, then join
+            cut_stairs(col, "eng0", col=True); parts = collider_parts()[1:]; rest_objs = []
+            for k in range(4):
+                fr = R.obj("COL_front_%d" % k, [parts[2 * k]], "eng0"); cut_stairs(fr, "eng0", col=True); rest_objs.append(fr)
+                rest_objs.append(R.obj("COL_corner_%d" % k, [parts[2 * k + 1]], "eng0"))
+            bpy.ops.object.select_all(action="DESELECT")
+            for o in rest_objs: o.select_set(True)
+            bpy.context.view_layer.objects.active = rest_objs[0]; bpy.ops.object.join(); rest = bpy.context.view_layer.objects.active
+        else:
+            rest = R.obj("COL_rest", collider_parts()[1:], "eng0")
         bpy.ops.object.select_all(action="DESELECT"); col.select_set(True); rest.select_set(True); bpy.context.view_layer.objects.active = col
         bpy.ops.object.join(); col = bpy.context.view_layer.objects.active; col.name = col.data.name = "COL_Engine"
     else:
@@ -293,3 +336,6 @@ if __name__ == "__main__":
     if TRAYA:                                                   # which side faces the camera depends on the import; render both
         FC.shot("EO_lips_a", FC.iso_cam("C_la", (-12.5, 23.5, 0.9), 9, yaw=225))
         FC.shot("EO_lips_b", FC.iso_cam("C_lb", (12.5, -23.5, 0.9), 9, yaw=45))
+    if STAIRS:
+        FC.shot("EO_stairs_a", FC.iso_cam("C_sa", (0, 23.5, 1.5), 14, yaw=225))
+        FC.shot("EO_stairs_b", FC.iso_cam("C_sb", (0, -23.5, 1.5), 14, yaw=45))
