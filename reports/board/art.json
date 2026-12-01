@@ -2,6 +2,125 @@
   "dept": "art",
   "cards": [
     {
+      "id": "art-colours",
+      "title": "Grey-box colours for the loop (draft)",
+      "question": "Use this colour plan for the Milestone 1 grey boxes?",
+      "summary": "One colour, one job: you can tell in a glance what is yours, what is hostile, what is hurt and what to pick up. It builds on the palette card's 'lift all' option.",
+      "details": [
+        "Yellow = you and yours: the Driver, your ring in a fight, thin bands on your buildings and walls, and the ring round ore you dropped.",
+        "Rust red = enemies. Each type is marked by its light: orange (Siphon), red with a back stripe (Breach Siphon), a red eye bar (Brute). A Siphon running home carries your ore on its back in the ore's colour, so you can see what it stole.",
+        "Buildings are plain steel; their shape tells the kind. Their state shows in colour: soot = damaged, hot cracks and smoke = critical, squashed slag = wrecked (never black), a green ring or green bands = repair.",
+        "Only glows are bright: lanterns, eyes, lamps, the power field and pickups. In the grey squint test the Driver, the enemies and the pickups still stand out.",
+        "Made for the Milestone 1 loop (Systems' loop page: Siphons, Brutes, breaches, kill drops, mending). Lantern-bearers and armour plates come later; their colours are reserved (shown as 'later'). New enemy types get a light from the red family or a new shape, never yellow, green or blue.",
+        "The pictures compare the exact colours from today's code ('now') with the plan ('draft'), in the same scene and the same light."
+      ],
+      "table": {
+        "columns": [
+          "Thing",
+          "Now",
+          "Draft"
+        ],
+        "rows": [
+          [
+            "Ground",
+            "#333638 near-black",
+            "#7A6C5A dust checker"
+          ],
+          [
+            "Siphon body",
+            "#211C26 near-black",
+            "#6A2E28 rust red, light by type"
+          ],
+          [
+            "Stolen ore on a Siphon",
+            "a white cube",
+            "the ore's own colour"
+          ],
+          [
+            "Brute",
+            "#3D2121",
+            "#7A3A2E, red eye bar"
+          ],
+          [
+            "Belts",
+            "#336B75 teal",
+            "#55575C neutral (items carry the colour)"
+          ],
+          [
+            "Damage",
+            "whole, or wrecked #171414",
+            "damaged, critical, wrecked, repairing"
+          ],
+          [
+            "Your things",
+            "yellow Driver only",
+            "yellow Driver, ring, bands, your dropped ore"
+          ]
+        ]
+      },
+      "recommended": "yes",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, use this plan",
+          "detail": "The Coder changes the colours in code when the loop build needs them; no models change.",
+          "examples": [
+            "A Siphon with an orange block on its back is running home with your copper: shoot it first",
+            "A wall with glowing cracks and smoke is about to fall; a green ring marks the wreck you can mend by walking past"
+          ],
+          "images": [
+            {
+              "file": "ArtSource/Board/Colours/colours_third_draft_v01.png",
+              "caption": "Third person in a raid"
+            },
+            {
+              "file": "ArtSource/Board/Colours/colours_actors_compare_v01.png",
+              "caption": "Who is who: now and draft"
+            },
+            {
+              "file": "ArtSource/Board/Colours/colours_states_compare_v01.png",
+              "caption": "Building states: now and draft"
+            }
+          ]
+        },
+        {
+          "id": "shapes",
+          "label": "Yes, but enemies differ by shape only",
+          "detail": "All enemy lights one colour; types are told apart by size and silhouette. Fewer colours to learn, slower to read in a crowd.",
+          "examples": [
+            "Every Siphon has the same orange light; a Breach Siphon is told apart only by how it moves"
+          ]
+        },
+        {
+          "id": "no",
+          "label": "No, keep today's colours for now",
+          "detail": "Revisit when real textures go in.",
+          "examples": [],
+          "images": [
+            {
+              "file": "ArtSource/Board/Colours/colours_raid_now_v01.png",
+              "caption": "Today's colours in a raid"
+            }
+          ]
+        }
+      ],
+      "report": "reports/Art - Grey-box colour plan v0.md",
+      "images": [
+        {
+          "file": "ArtSource/Board/Colours/colours_raid_compare_v01.png",
+          "caption": "Same raid, now (top) and draft (bottom), from the factory view"
+        },
+        {
+          "file": "ArtSource/Board/Colours/colours_jobs_v01.png",
+          "caption": "One colour, one job: the draft list"
+        },
+        {
+          "file": "ArtSource/Board/Colours/colours_raid_draft_grey_v01.png",
+          "caption": "Squint test: the draft in grey; you, the enemies and the pickups still stand out"
+        }
+      ]
+    },
+    {
       "id": "art-culture",
       "title": "Culture look",
       "question": "Which look for the Engine-God culture's buildings and symbols?",

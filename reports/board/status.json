@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "#1 loop page ready (card sys-loop), GM draft names in, Art answers for #6 added; next #10 bot test plans",
-      "waiting": "Director's yes on sys-loop",
+      "doing": "#10 bot test plans written (9 runs, decision log); #1 loop card on the board",
+      "waiting": "Build A (bot fights in Fight mode) before the runs; director's answer on sys-loop",
       "blocked": ""
     },
     {
