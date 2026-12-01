@@ -292,7 +292,7 @@ namespace GrandEngine
             float far = Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f);
             var at = p.hasPos ? p.pos + new Vector3(Random.Range(-3f, 3f), 0, Random.Range(-3f, 3f)) : Out(p.side) * far + Across(p.side) * Random.Range(-Power.HalfWidth, Power.HalfWidth);
             var g = Gleaner.Make(at, p.side, p.brute, p.breach);
-            g.biter = p.biter; g.raider = p.raider;
+            g.biter = p.biter; g.raider = p.raider; g.stray = p.stray;
         }
 
         // ---------------- breach raids ----------------

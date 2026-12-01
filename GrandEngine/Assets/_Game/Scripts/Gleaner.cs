@@ -11,6 +11,8 @@ namespace GrandEngine
     {
         public static readonly List<Gleaner> All = new List<Gleaner>();
         public bool brute, breach, fleeing, biter, raider;
+        public bool stray; // retune 2: with stray_biters 0, a stray never goes for the Driver (it wants buffers and spills)
+        bool Calm => stray && Knobs.GetI("stray_biters", 0) == 0;
         public Vector3? guardAt; // the herald Knocker: holds this spot by the first nest, goes for the Driver who comes close // raider: part of a raid (the raid report counts these) // biter (Build A item 8): goes for the Driver from any range
         public float chargeT; // a Knocker that is hit charges the Driver
         public const float ChargeTime = 3f, ChargeKnock = 9f;
@@ -100,7 +102,7 @@ namespace GrandEngine
                 else { MoveTo(en.transform.position, dt, true); return; }
             }
             // bite the Diver when close
-            if (playerOk && pd < (brute ? 2.3f : 1.5f))
+            if (playerOk && pd < (brute ? 2.3f : 1.5f) && !Calm)
             {
                 Face(en.transform.position);
                 if (actT <= 0) { actT = brute ? 1.4f : 1f; en.Hurt(brute ? 15f : 5f); lunge = 1f; Sfx.Bite(); }
@@ -147,7 +149,7 @@ namespace GrandEngine
             }
             if (loot.Count >= Cap) { fleeing = true; return; }
             if (biter && playerOk) { targetPlayer = true; return; }
-            if (!brute && loot.Count == 0 && playerOk && pd < 5f) { targetPlayer = true; return; }
+            if (!brute && !Calm && loot.Count == 0 && playerOk && pd < 5f) { targetPlayer = true; return; }
             var p = transform.position;
             float bd = float.MaxValue;
             foreach (var pl in Spill.All) { if (!pl || pl.ore.Count == 0) continue; float d = Flat(pl.transform.position - p).sqrMagnitude; if (d < bd) { bd = d; target = pl; tpos = pl.transform.position; } }

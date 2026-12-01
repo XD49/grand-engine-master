@@ -174,12 +174,12 @@ namespace GrandEngine.Tests
         }
 
         [Test]
-        public void RaidPoints_GrowWithTheSquareRootOfHaul()
+        public void RaidPoints_GrowWithARootOfHaul()
         {
             Director.Reset();
             int p0 = Director.PointsNow; Director.Haul = 100; int p1 = Director.PointsNow; Director.Haul = 400; int p2 = Director.PointsNow;
             Assert.Less(p0, p1); Assert.Less(p1, p2);
-            Assert.Less(p2 - p1, 2 * (p1 - p0) + 2, "sqrt: 4x the haul is not 4x the raid");
+            Assert.Less(p2 - p1, 2 * (p1 - p0) + 2, "a root: 4x the haul is not 4x the raid");
             Director.Reset();
         }
 

@@ -19,6 +19,7 @@ namespace GrandEngine
         public static float Strain, Haul, InBandT, TotalT;
         public static bool Holding, Shrink;
         public static int HeldWaves, Strays, RaidCount;
+        static int strayVisits; // stray visits since the last raid (at most stray_per_gap)
         static float aliveSmooth, wreckHeat, oreHeat, calmT, strayT, relaxUntil, logT, overT, burnWaitT;
         static int lastBroken, lastStolen;
         static readonly Queue<int> lastShips = new Queue<int>();
@@ -29,7 +30,7 @@ namespace GrandEngine
         {
             M = Mood.BuildUp; Strain = Haul = InBandT = TotalT = 0; Holding = Shrink = false; HeldWaves = Strays = RaidCount = 0;
             aliveSmooth = wreckHeat = oreHeat = calmT = strayT = relaxUntil = logT = overT = burnWaitT = 0;
-            lastBroken = lastStolen = 0; lastShips.Clear();
+            lastBroken = lastStolen = 0; strayVisits = 0; lastShips.Clear();
         }
 
         // ---------------- Noise and Haul: from ships only ----------------
@@ -51,8 +52,8 @@ namespace GrandEngine
 
         static float CalmBoost => M == Mood.BuildUp && calmT >= K("calm_after_s", 60f) ? K("calm_boost", 1.5f) : 1f;
 
-        // Raid size in points (Siphon 1, Knocker knocker_points).
-        public static int PointsNow => Mathf.Max(1, Mathf.RoundToInt((K("raid_size_base", 6f) + K("raid_size_scale", 1.2f) * Mathf.Sqrt(Haul)) * Pacing.Threat));
+        // Raid size in points (Siphon 1, Knocker knocker_points). Retune 2: Haul^power (cube root), not a square root.
+        public static int PointsNow => Mathf.Max(1, Mathf.RoundToInt((K("raid_size_base", 6f) + K("raid_size_scale", 2.6f) * Mathf.Pow(Haul, K("raid_size_power", 0.33f))) * Pacing.Threat));
 
         // Knockers: none before the first nest is spotted (its guard is the herald), then every second raid, then every raid.
         public static int KnockersNow()
@@ -69,7 +70,7 @@ namespace GrandEngine
         {
             var en = Engineer.I;
             // Strain
-            int alive = 0; foreach (var g in Gleaner.All) if (g && !g.fleeing) alive++;
+            int alive = 0; foreach (var g in Gleaner.All) if (g && !g.fleeing && !g.guardAt.HasValue) alive++; // strays and nest Siphons count; a guard at its post does not
             aliveSmooth = Mathf.Lerp(aliveSmooth, alive, 1f - Mathf.Exp(-dt / 5f));
             float fade = Mathf.Exp(-dt * 3f / Mathf.Max(1f, K("strain_fade_s", 60f)));
             wreckHeat = wreckHeat * fade + K("strain_per_wreck", 5f) * (Fight.Broken - lastBroken); lastBroken = Fight.Broken;
@@ -100,10 +101,11 @@ namespace GrandEngine
                 bool calm = Strain < K("band_low", 35f);
                 calmT = calm ? calmT + dt : 0f; strayT = calm ? strayT + dt : 0f;
                 Fight.Attention = Mathf.Min(100f, Fight.Attention + K("noise_floor_per_min", 2f) / 60f * dt * CalmBoost);
-                if (strayT >= K("stray_after_s", 90f) && Fight.T >= K("first_raid_min", 4f) * 60f && !Fight.Breaching && en && !en.Dead)
+                bool strayOk = strayVisits < Knobs.GetI("stray_per_gap", 1) && (Knobs.GetI("stray_after_first_raid", 1) == 0 || RaidCount > 0);
+                if (strayOk && strayT >= K("stray_after_s", 150f) && Fight.T >= K("first_raid_min", 4f) * 60f && !Fight.Breaching && en && !en.Dead)
                 {
-                    int n = Random.Range(Knobs.GetI("stray_min", 2), Knobs.GetI("stray_max", 4) + 1);
-                    Fight.SpawnStrays(n); Strays += n; strayT = 0f; // more strays after another stretch of calm
+                    int n = Random.Range(Knobs.GetI("stray_min", 1), Knobs.GetI("stray_max", 3) + 1);
+                    Fight.SpawnStrays(n); Strays += n; strayT = 0f; strayVisits++;
                 }
             }
             else calmT = strayT = 0f;
@@ -115,7 +117,7 @@ namespace GrandEngine
                 burnWaitT = burning ? burnWaitT + dt : 0f;
                 if (!burning || burnWaitT >= K("tell_burn_wait_s", 20f))
                 {
-                    burnWaitT = 0f; Fight.Attention = 0f; RaidCount++; Shrink = false; HeldWaves = 0;
+                    burnWaitT = 0f; Fight.Attention = 0f; RaidCount++; strayVisits = 0; Shrink = false; HeldWaves = 0;
                     Fight.StartRaid(PointsNow, KnockersNow());
                 }
             }

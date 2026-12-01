@@ -48,13 +48,21 @@ namespace GrandEngine
             if (Fight.T < nextAt || Fight.Breaching) return;
             int side = Fight.PickSideFor();
             if (side < 0) return;
-            Make(side);
+            if (!Make(side)) nextAt = Fight.T + 10f; // the Driver is too close to every spot: try again soon
         }
 
-        static void Make(int side)
+        // Retune 2: at least nest_min_dist_m from the Driver, on this side's half of the ground (120 x 120 m).
+        static bool Make(int side)
         {
-            float far = Mathf.Min(EngineCore.Half + Power.Radius + 10f, 54f);
-            var at = Fight.Out(side) * far + Fight.Across(side) * Random.Range(-Power.HalfWidth * 0.5f, Power.HalfWidth * 0.5f);
+            var en = Engineer.I;
+            float min = K("nest_min_dist_m", 60f), near = Mathf.Min(EngineCore.Half + Power.Radius + 10f, 54f);
+            Vector3 at = Vector3.zero; bool found = false;
+            for (int i = 0; i < 40 && !found; i++)
+            {
+                at = Fight.Out(side) * Random.Range(near, 56f) + Fight.Across(side) * Random.Range(-50f, 50f);
+                found = Mathf.Abs(at.x) <= 56f && Mathf.Abs(at.z) <= 56f && (!en || Flat(en.transform.position - at).magnitude >= min);
+            }
+            if (!found) return false;
             var go = new GameObject("Nest");
             go.transform.position = new Vector3(at.x, 0, at.z);
             var n = go.AddComponent<Nest>();
@@ -89,6 +97,7 @@ namespace GrandEngine
             Fight.Flash($"SOMETHING DIGS IN past the {Fight.SideName(side)} side   a nest (go and look)", new Color(1f, 0.55f, 0.25f));
             Fight.Note($"NEST dug in at the {Fight.SideName(side)} side (#{Made}{(n.guard ? ", herald Knocker guarding" : "")})");
             Telemetry.Log("nest_made", "side", Fight.SideName(side), "n", Made, "guard", n.guard != null);
+            return true;
         }
 
         void Live()

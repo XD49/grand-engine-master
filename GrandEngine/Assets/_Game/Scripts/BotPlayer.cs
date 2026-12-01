@@ -614,7 +614,7 @@ namespace GrandEngine
             Status = look ? "going to look at the nest" : "attacking the nest";
             Note(look ? "NEST: going to look" : $"NEST: attacking with {StrikeCall.Stored.Count} strokes, nest hp {n.hp:0}");
             var np = n.transform.position; var d0 = np - P; d0.y = 0;
-            var stand = np - d0.normalized * (look ? 25f : 13f);
+            var stand = np - d0.normalized * (look ? Mathf.Max(5f, Knobs.Get("nest_spot_m", 20f) - 5f) : 13f);
             yield return WalkTo(stand, 2f);
             if (look || !Nest.I) { nestGiveUpUntil = Fight.T + 20f; yield break; }
             EnterFight();
