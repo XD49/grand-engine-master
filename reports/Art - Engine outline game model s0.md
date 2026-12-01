@@ -35,3 +35,29 @@ Art Director, 2026-12-02, made on the Lead's go-ahead under rule 17: layout geom
 - **Not modelled yet:** the GM's mouth arch on the notch back wall. It needs the GM's shape.
 - **v01 is kept** (`-- --ver v01 --depth 1.6 --lintel 1` rebuilds it). The Coder should use v02; v01 can leave Assets when the Lead says.
 - **Renders:** `renders/FC_EO_iso_v02.png`, `FC_EO_recess_with_trays_v02.png` (shown with the LD's v01 trays), `FC_EO_recess_south_empty_v02.png`.
+
+## v03 (2026-12-02): the GM intake arches
+- **Spec:** the GM's brief (`reports/engine-brief/GM - Trays, forecourt and smoke fronts v0.md`, section 4) inside Systems' limits: one arch per basin at x ±10.5, cut into the recess back wall only, visual only.
+- **File:** `PH_EngineOutline_s0_v03.fbx`, 4,052 verts / 6,764 tris, 35 nodes. The recess is the same as v02 (x ±11.5, 2.0 m, open notch). COL_Engine is unchanged: the arches have no collider.
+- **Shape:** the opening is 1.6 × 1.8 m with a round head (r 0.8) and a 0.15 m sill. It runs 0.6 m straight in, then the floor slopes down into a chute 2.0 m deep. The tunnel faces are M_PH_IntakeDark #4A4542, which is dark but not near-black.
+- **Arch_<face>_<end> (8, one mesh each):**
+  - a 0.2 m carved band (2.0 m outer), 0.04 m proud of the wall, in M_PH_IntakeBand
+  - 16 tick notches (4 up each side, 8 round the head)
+  - the brass keystone (M_PH_Brass) with the open-valve mark: a dot over an open notch
+- **Valve_<face>_<end> (8, own node):** a lifted poppet head (0.8 m disc), fillet and stem in the top of the opening, in M_PH_IntakeValve. It is its own node so the code can hide it or drop it shut later.
+- **Not modelled:** the ruin state (frost, rubble on the sill, valve missing) and the restored state (clean, heat shimmer). Those are stage 1 work or code toggles.
+- **Hierarchy added:** `Arch_{S_W,S_E,E_S,E_N,N_E,N_W,W_N,W_S}` and `Valve_*` under EngineOutline. Step0 is now a single mesh: one box minus the recesses and tunnels, with an EXACT boolean.
+- **v02 is kept** (`-- --ver v02 --arches 0`).
+- **Renders:**
+  - `renders/FC_EO_iso_v03.png`
+  - `FC_EO_arch_close_v03.png` (eye level)
+  - `FC_EO_recess_game_v03.png` (game camera on the south recess)
+- **Check against trays v02 (2026-12-02):** fits (recess, pits, sill above the basin rim, stairs and pulpit clear). The LD's mouth panels doubled my arches; the proposal is that this file owns them. Renders: `renders/FC_EO_trays_v02_{arch_close,game}_v03.png`.
+
+## v04 (2026-12-02): the GM's fixes, plus colours in the FBX
+- **File:** `PH_EngineOutline_s0_v04.fbx`, 4,068 verts / 6,796 tris, 35 nodes. v03 is kept.
+- **Chute:** a 0.5 m lip at the 0.6 m mark, then the floor slopes down to −0.9 m, out of sight. **Step0 now runs from −1.0 m**; the game ground hides everything below 0.
+- **Deep faces:** everything past the lip is M_PH_IntakeDeep #34302D.
+- **Valve:** a 0.56 m disc centred at 1.68 m (crown 1.95), so the dark opening shows below it.
+- **Bug fixed:** the FBX carries the node Base Color, not the viewport colour. Every earlier export (outline v01–v03, Gasket v04/v05) came into Unity as 0.8 grey. Both scripts now copy the colour before export. The Gasket gets it with v06.
+- **Render:** `renders/FC_EO_trays_v02_arch_close_v04.png`. The mouth now reads as a dark hole.

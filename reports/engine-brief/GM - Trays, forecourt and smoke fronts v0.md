@@ -36,3 +36,11 @@ Facts (Level Designer v1): a knee-high ruined foundation of a square court, 97 �
 - **Lore:** the Cold Smoke is the God Engines' last breath, and it still moves. Each surge pushes a bank of it in from the map edge, and the Siphons and Glowplugs travel inside it, because the smoke carries the cold they live in.
 - **The warm ring pushes back:** the bank thins as it reaches the engine's warm ring, so the enemies step out of the fog near your base (the "here they come" beat), then pour in through the Gasket's ports.
 - It moves each surge (R3), so the player learns to read where the next bank is building on the horizon. A bigger warm ring meets it further out.
+
+## 4. The intake mouth arch (for Art, on PH_EngineOutline_s0_v02)
+Systems' limits: one per basin, centred at x ±10.5, about 2 m wide, cut into the recess back wall only (o −2.0 and deeper), sill ≥ the 0.1 m basin rim, visual only (no collider).
+- **Shape: an intake port, round-headed** (culture A, round like a bore; never pointed, which reads gothic). Opening **1.6 m wide × 1.8 m high**, semicircular head (radius 0.8 m), **sill at 0.15 m**.
+- **Depth:** 0.6 m straight in, then the floor slopes down into darkness (the chute to the arm). The inside is painted dark, but not near-black.
+- **Frame:** a carved ring band **0.2 m wide** round the head and down the sides (outer width 2.0 m), with **16 tick notches** on the band (16 fires) and the **open-valve mark** (a dot over an open notch) as the keystone at the top.
+- **Optional detail:** a cast-iron **poppet valve head** (a mushroom disc, ~0.8 m across) hanging in the top of the opening, lifted open: the god breathing in. Static for now; later it could drop shut when that basin runs empty (a starving tell).
+- **Ruin vs restored:** ruin = frost and rubble in the sill, the valve head missing or fallen; restored = clean, with a faint warm draught (heat shimmer) at the top of the opening.

@@ -1,4 +1,9 @@
-# Level Designer: handover (2026-12-02, round 6)
+# Level Designer: handover (2026-12-02, round 6, trays v02)
+
+## Round 7 (2026-12-02)
+- Director (play test): Gasket ~twice as far. Options doc: reports/Level Designer - Gasket twice as far.md, picture ...Gasket twice as far.png, script tools/level/ld_gasket_far.py. Pick: reading 1 = wall row 73 (49 m out), court 147, 8 x 57 tiles, ring 2 -> 56-66 m out, map +-120, new knob front_wall_gap_m 35, field_base_m stays 46. Reading 2 = row 97, court 195, needs ring 3, map +-150. Sent to Systems for the mechanic check and to the Lead. The working grey box frame waits on this pick.
+- Director LOCKED the 25 m port: wall on tile row 49 (48.5..49.5), port tiles -12..+12, 8 pieces of 33 tiles (+-12.5..45.5), corners tiles +-46..49 open, court 99 m. Build sheet section 4 + ore band [48.5, 49.5] updated; field_base_m 46 and ore knobs unchanged. Trays fit (x +-11.5 inside +-12.5), no re-export.
+- NEXT (Lead, director-approved): full WORKING grey box of the engine, step 2. Inputs: Systems' parts list (Systems leads), Art's PH_EngineOutline_s0_v02 (2 m open recess) and PH_Gasket_s0_v05 as references, same frame. Solid parts as grey boxes plus see-through clearance volumes (inserter reach, belt lanes, walk paths, hand reach, F/lever stand, camera views, no-build) in their own collection, coloured by type and exported separately. One face, mirrored to 4. Step 3: a clash-check script in tools/blender/ that reports each solid inside a volume it must not touch. Renders: iso, plan, and eye level at each mouth and at the Pulpit. Art reviews; then the file list goes to the Lead. Trays v02 becomes part of it.
 
 ## Round 6: layout 3D (Lead rule 17: no layout geometry in code)
 - Built the Z2 trays stage 0 grey box in Blender 5.1 ("C:/Program Files/Blender Foundation/Blender 5.1/blender.exe"): tools/blender/make_ld_trays_z2_s0.py -> GrandEngine/Assets/_Game/Art/Layout/LD_Trays_Z2_s0.fbx (+ blend and renders in ArtSource/Environment/Trays). Sheet: reports/Level Designer - Z2 trays grey box s0.md; picture: Level Designer - Z2 trays grey box s0.png.
@@ -6,6 +11,7 @@
 - Joins sent to Art: belt lanes at +-10/+-11 (OK), and the engine face needs a recess x +-11.5, 1.6 deep, about 1.9 high.
 - Open for Systems: no-build under the low flight -> stair_apron_along 3?
 - Build line A: no 3D (live LineRenderer overlay).
+- v02 DONE (Systems' fix list, reports/engine-brief/Systems - Z2 trays grey box review.md): basins sunk (rim 0.10, floor -0.45), plates 0.50 dishes, all in a 2 m open recess (o -2..0), sloped gutter 1.2->0.6, mouth arches + valve bands, lit brass lips, apron +-5.5..8.5, treads 0.25 + thin stringers (2.2 m clear at x 5.5), colliders stop at o 0 except stairs/rails/Pulpit. FBX same path (53 objects), blend _v02, renders _v02 (+ basin close-up), picture '... grey box s0 v02.png'. Next: Art updates the outline FBX recess; the Coder needs ground holes for the basin pits. The port width (25 m vs 23 m) is with the director.
 
 **State:** ld-buildline **A is locked**. The build sheet for the Coder is done: `reports/Level Designer - Phase 1 build line symmetric.md` (sections 1 build line, 2 ore distance, 3 patch shape, 4 the Gasket v04). Waiting on Art's in-game blob look. Landmarks (job 6) wait for the Lead's go.
 

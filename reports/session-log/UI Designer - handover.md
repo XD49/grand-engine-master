@@ -60,6 +60,11 @@ First job (UI audit + HUD v1) is **done as a draft** and sent to the Lead with a
   - The GM confirmed these words. The spec was committed as b344981; the "Pry open" line changed after that commit.
 - **Next:** the research write-up, the engine instruments on the Pulpit, the hotbar icon set, and the burn and fight final pictures if the Lead asks for them.
 
+## Chained shifts (2026-12-02)
+- Background: the director locked no pause after a shift, so shifts chain about once a second. The ui-hud-v1-final card is still with the director, and the Coder builds only after it's confirmed.
+- Done, not committed: `reports/UI Designer - Chained shifts feedback.md`, `reports/board/img/UI Designer - Chained shifts feedback.png`, `tools/ui-mockups/chain.py`.
+- The rules: each shift's feedback is 0.45 s at most, the newest shift wins, and nothing covers the needle. The shift log becomes the 1-3-4-2 dot row. Shake is 0.08 on a perfect only, capped at 0.15 per second.
+
 ## Notes
 - Locked rules that shape the UI: no wave text (sys-first-raid), hide casino words, Blow-by is sound and sight only (GM), the lever/Pulpit above the centre output, trays (2 intake + 1 output or 5).
 - Today's breach banner shows "wave 1/3": flagged in the audit as breaking the no-wave-text rule.

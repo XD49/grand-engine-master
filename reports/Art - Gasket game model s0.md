@@ -40,3 +40,12 @@ Gasket
 ## Open: needs the LD (and the Coder)
 - **The line sits between two tile rows.** The 1 m wall centred on 48.5 m spans 48..49 m, so it covers half of tile row 48 and half of row 49. A wall built "on the foundation" therefore needs a rule: which row, or should the line move to 48 m or 49 m?
 - **The port edge falls mid-tile.** The 24 m port edge at ±12 is the middle of tile 12, so the port's end tiles are half tiles. The sill has half strips there.
+
+## v05 (2026-12-02): director locked the port at 25 m (the LD's grid numbers)
+- **File:** `GrandEngine/Assets/_Game/Art/Layout/PH_Gasket_s0_v05.fbx`, 4,168 verts / 6,444 tris. Same format, names, pivot and COL_* boxes as v04. Run: `... make_gasket_export_s0.py -- --ver v05 --port 12.5 --half 49 --pier 13.5`.
+- **Wall:** tile row 49 (48.5..49.5, centre 49). This row is the one "build on the foundation" uses; the inner face is 25 m from the 1.5x engine face.
+- **Port:** tiles −12..+12 (±12.5, 25 m), all whole sill tiles, so there are no half strips any more.
+- **Pieces:** 8 of 33 tiles (±12.5..±45.5). The corners are tiles ±46..49, open. The court is 99 m outside.
+- **Piers:** on tiles ±13..14, centred at ±13.5, 1.6 m square on a 1.9 m plinth. The 1-3-4-2 dots are on the port face.
+- **Check:** re-imported, and every node is on those numbers (south at Unity Z −49). Renders: `ArtSource/Environment/Forecourt/renders/FC_fbx_reimport_{plan,overview,port}_v05.png`.
+- **v04 is kept** (rebuild with `-- --ver v04 --port 12 --half 48.5 --pier 12.8`). The tile-row question in "Open" above is answered by v05.

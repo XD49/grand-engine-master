@@ -50,3 +50,15 @@ Gun and splats go to the Combat group, drills to Factory. The mixer is not set u
 2. Add the heat floor to `EngineVoice` (formula in section 2).
 3. Add the catch burst and sub layer; add the cold cough.
 4. Include these in the A/B switch (task #25) where there is an old version to compare.
+
+## 4. Chained shifts (no pause after a shift, director lock 2026-12-02)
+Shifts can now follow each other with no gap. Rules so they never clip or pile up (for the Coder):
+| Rule | Setting |
+|---|---|
+| Voice cap | Shift reward sounds (bang, clang, whine, stinger): max 3 at once, oldest fades in 60 ms, never cut hard |
+| Gear clunk | Max 1 at a time, a new shift retriggers it (fade the old one 30 ms); 3 variants, never the same twice in a row |
+| Tail trim | Each reward tail is cut to 0.6 s when a new shift lands; the new bang always wins |
+| Level stack | Rewards go through one Rewards group with a limiter; stacked sounds are summed then capped at +2 dB, so a fast chain is never louder than the one-shot peak |
+| Streak ladder | A semitone per perfect, capped at +7 semitones; the crackle and roar layers are sustained loops that fade in and out, not retriggered per shift |
+| Rate limit | Bang at most every 80 ms; closer shifts play only the clunk and the engine pitch step |
+| Test | Fire 10 shifts at 150 ms spacing with the LoudLog on: peak must stay under -1 dBFS and the Rewards group under +2 dB vs ignition |

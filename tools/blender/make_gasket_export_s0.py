@@ -7,12 +7,20 @@
 # the layout is turned 180 deg about Z before export: Unity (X, Z) = world (x, y) of Grid.ToWorld, south face at -Z, east at +X.
 # Hierarchy: Gasket > Face_S/E/N/W > Wall_<face>_<end> x2 (whole + broken + stub tiles + footing, one mesh), Sill, Piers, PierDots, Fallen,
 # COL_Wall_<compass> x2, COL_Pier_<compass> x2 (hidden boxes: the Coder makes colliders from COL_*; none on the sill or rubble).
-# Run: blender -b --factory-startup --python tools/blender/make_gasket_export_s0.py
+# v05 (director locked port 25 m, 2026-12-02; the LD's grid numbers): wall on tile row 49 (48.5..49.5, centre 49), port tiles -12..+12
+# (+-12.5, whole sill tiles), 8 pieces of 33 tiles (+-12.5..+-45.5), corners tiles 46..49 open, court 99 m outside; piers on tiles
+# +-13..14 (centre +-13.5, 1.6 m square). v04 is kept: -- --ver v04 --port 12 --half 48.5 --pier 12.8
+# Run: blender -b --factory-startup --python tools/blender/make_gasket_export_s0.py -- --ver v05 --port 12.5 --half 49 --pier 13.5
 import bpy, math, os, sys, random
 sys.path.insert(0, os.path.dirname(__file__))
 import make_gasket_portb_s0 as G
 FC, R, P = G.FC, G.R, G.P
-VER = "v04"
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
+VER = arg("--ver", "v05")
+FC.HALF = G.HALF = float(arg("--half", "49"))                 # wall centre line (v04 48.5)
+FC.CORNER = FC.HALF - 45.5                                    # pieces end at +-45.5 in both versions
+PIER = float(arg("--pier", "13.5"))                           # pier centre along the face (v04 12.8 = PORT + 0.8)
 ROOT = R.ROOT if hasattr(R, "ROOT") else os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUTDIR = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Layout"); os.makedirs(OUTDIR, exist_ok=True)
 SRC = os.path.join(ROOT, "ArtSource", "Environment", "Forecourt"); RD = os.path.join(SRC, "renders")
@@ -20,7 +28,8 @@ FACES = "SENW"                                   # k = 0 south, 1 east, 2 north,
 SIDE = {0: ("W", "E"), 1: ("S", "N"), 2: ("E", "W"), 3: ("N", "S")}   # side -1 / +1 of face k, in compass words after rotation
 MATN = {"fc_stone": "M_PH_GasketStone", "fc_broken": "M_PH_GasketBroken", "fc_foot": "M_PH_GasketFooting",
         "fc_fallen": "M_PH_GasketRubble", "fc_sill": "M_PH_Sill", "fc_sill2": "M_PH_SillWorn", "pier": "M_PH_Pier", "brass": "M_PH_Brass"}
-HALF, HT, PORT, CORNER = FC.HALF, FC.HT, G.PORT, FC.CORNER
+HALF, HT, CORNER = FC.HALF, FC.HT, FC.CORNER
+PORT = G.PORT = float(arg("--port", "12.5"))                 # port half width (v04 12)
 
 def join(objs, name):
     objs = [o for o in objs if o]
@@ -65,6 +74,29 @@ def piece(k, side, rng):
         if parts: out.append(R.obj("FC_%s_%d%s" % (nm, k, "W" if side < 0 else "E"), FC.rot(parts, k), key))
     return out
 
+def sill(k, rng):
+    a, b = [], []
+    m = int(math.floor(PORT - 0.5 + 1e-6))
+    spans = [(xc - 0.485, xc + 0.485) for xc in range(-m, m + 1)]
+    if PORT - (m + 0.5) > 0.05: spans += [(-PORT + 0.015, -m - 0.515), (m + 0.515, PORT - 0.015)]   # half tiles (24 m port only)
+    for x0, x1 in spans:
+        part = R.p_box((x0, -HALF - 0.48, 0), (x1, -HALF + 0.48, rng.uniform(0.04, 0.07)))
+        (a if rng.random() < 0.7 else b).append(part)
+    s1 = R.obj("Sill_%d" % k, FC.rot(a, k), "fc_sill"); s2 = R.obj("SillWorn_%d" % k, FC.rot(b, k), "fc_sill2")
+    return s1, s2
+
+def piers(k, rng):
+    parts, dots = [], []
+    for sx in (-1, 1):
+        cx = sx * PIER; h = [rng.uniform(2.4, 3.4) for _ in range(4)]
+        parts.append(FC.quad_block(cx - 0.8, cx + 0.8, -HALF - 0.8, -HALF + 0.8, h))
+        parts.append(R.p_box((cx - 0.95, -HALF - 0.95, 0), (cx + 0.95, -HALF + 0.95, 0.3)))     # plinth
+        fx = cx - sx * 0.8                                                  # GM: stroke dots 1-3-4-2 on the port face
+        for j, n in enumerate((1, 3, 4, 2)):
+            z = 2.1 - j * 0.32; r = 0.07 + 0.025 * (n == 1)
+            dots.append(R.p_cyl((fx, -HALF, z), (fx - sx * 0.04, -HALF, z), r, 10))
+    return R.obj("Piers_%d" % k, FC.rot(parts, k), "pier"), R.obj("PierDots_%d" % k, FC.rot(dots, k), "brass")
+
 def col_box(name, k, x0, x1, y0, y1, z1, parent):
     o = R.obj(name, FC.rot([R.p_box((x0, y0, 0), (x1, y1, z1))], k), "fc_stone")
     o.data.materials.clear(); o.parent = parent; o.display_type = "WIRE"; o.hide_render = True
@@ -81,8 +113,8 @@ def build():
             parts = piece(k, side, rng)
             fallen += [o for o in parts if "_Fallen_" in o.name]
             w = join([o for o in parts if "_Fallen_" not in o.name], "Wall_%s_%s" % (FACES[k], SIDE[k][i])); w.parent = face
-        G.sill(k, rng); G.piers(k, rng)
-        join([bpy.data.objects["Sill_%d" % k], bpy.data.objects["SillWorn_%d" % k]], "Sill_" + FACES[k]).parent = face
+        s1, s2 = sill(k, rng); piers(k, rng)
+        join([s1, s2], "Sill_" + FACES[k]).parent = face
         bpy.data.objects["Piers_%d" % k].name = "Piers_" + FACES[k]; bpy.data.objects["Piers_" + FACES[k]].parent = face
         bpy.data.objects["PierDots_%d" % k].name = "PierDots_" + FACES[k]; bpy.data.objects["PierDots_" + FACES[k]].parent = face
         if fallen: join(fallen, "Fallen_" + FACES[k]).parent = face
@@ -90,7 +122,7 @@ def build():
         for i, sx in enumerate((-1, 1)):
             a, b = sorted((sx * PORT, sx * (HALF - CORNER)))
             col_box("COL_Wall_%s_%s" % (FACES[k], SIDE[k][i]), k, a, b, y0, y1, HT, face)
-            c = sx * (PORT + 0.8)
+            c = sx * PIER
             col_box("COL_Pier_%s_%s" % (FACES[k], SIDE[k][i]), k, c - 0.95, c + 0.95, -HALF - 0.95, -HALF + 0.95, 3.4, face)
     for key, nm in MATN.items():
         for m in bpy.data.materials:
@@ -113,6 +145,9 @@ if __name__ == "__main__":
     if os.path.exists(path): print("EXISTS, not overwriting:", path); sys.exit(0)
     bpy.ops.object.select_all(action="DESELECT")
     for o in tree(root): o.select_set(True)
+    for m in bpy.data.materials:                                   # FBX carries the node Base Color, not diffuse_color: copy it (fixed 2026-12-02; earlier exports came in 0.8 grey)
+        m.use_nodes = True; b = m.node_tree.nodes.get("Principled BSDF")
+        if b: b.inputs["Base Color"].default_value = [((c * 12.92) if c <= 0.0031308 else (1.055 * c ** (1 / 2.4) - 0.055)) for c in m.diffuse_color[:3]] + [1.0]   # sRGB hex values, like the LD files (Unity reads FBX colours as sRGB)
     bpy.ops.export_scene.fbx(filepath=path, use_selection=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
                              bake_space_transform=False, object_types={"EMPTY", "MESH"}, use_mesh_modifiers=True,
                              add_leaf_bones=False, bake_anim=False, mesh_smooth_type="FACE")
@@ -136,6 +171,6 @@ if __name__ == "__main__":
     R.obj("Ground", [R.p_box((-90, -90, -0.2), (90, 90, 0))], "fc_ground")
     os.makedirs(RD, exist_ok=True); FC.RD = RD; FC.VER = VER
     FC.shot("fbx_reimport_overview", FC.iso_cam("C_fbx_over", (0, 0, 2), 130))
-    FC.shot("fbx_reimport_port", FC.iso_cam("C_fbx_port", (0, 48.5, 0.5), 36))
+    FC.shot("fbx_reimport_port", FC.iso_cam("C_fbx_port", (0, HALF, 0.5), 36))
     c = R.cam("C_fbx_plan", (0, 0, 300), look=(0, 0, 0), ortho=108); c.data.clip_end = 3000
     FC.shot("fbx_reimport_plan", c, 1200, 1200)

@@ -83,3 +83,21 @@ Rules:
 - **Symmetric trays moved within ±11** (the Level Designer's rule): Z2 basins at −11..−10 / +10..+11 (fuel half inside). Pictures re-rendered, doc and card updated. Ring 0 with Z2: inner pairs are coal + iron.
 - **Level Designer:** told the 24 m port fits (basins ±10..11, edge ±11.5 m); ring-0 inner pairs on ±10.5. Their doc: Level Designer - Phase 1 yard symmetric + port B.md
 - **Z2 locked (sys-engine-trays-sym):** Coder build sheet added at the end of the trays doc; sent to the Coder, to build after the tutorial test.
+- **Z2 grey box review (2026-12-02):** engine-brief/Systems - Z2 trays grey box review.md (sunk basins with a +0.1 m lip, 0.5 m plates, everything inside a 2 m open notch, stair no-build ±6..8, bot spots 2.5 m out; GM: arch + dish lip; Art: lit lip, no lintel). Sent to the Lead and the Level Designer.
+- **Working grey box, step 1 (2026-12-02):** engine-brief/Systems - Engine grey box parts list.md (A solids, B clearance volumes, C overlap rules, C3 R=15 leftovers: LeverBox.Spot, RelicView.CamPos, F near any mouth). Waiting on the GM (Casting Wheel, relic positions, arch) and the Coder (numbers, colliders, names), then send to the Level Designer and the Lead.
+- **LD trays v02 checked** (the grey box list updated: treads 0.25/38°, apron ±5.5..8.5, wall = variable W). **Gasket 2× farther:** Systems - Gasket distance options (mechanics).md; pick D1 (~73.5 m from the centre) with ring 2 moved to 55–65 m. Sent to the LD and the Lead.
+
+## 2026-12-02 (late): far wall, parts list sent, spool rule
+- **Far wall:** `Systems - First 10 minutes with the far wall.md`.
+  - S1 (ring 0 stays) = the LD's reading 1 (row 73): the first 10 minutes are unchanged. Systems ✓.
+  - S2 (all rings ×2) needs `field_base_m` 60 + `start_belts` 70, or a starter pair (L2 skips `ore_starter_pair_m` today).
+  - Answers to the LD's 5 checks: keep ring 1's richness; strays on ring 2 from its first drill; ring 2 is powered only at stage 5; `front_wall_gap_m` 35 ✓; `foundation_wall_cost_mult` 0.35; the first attack is fine.
+- **Grey box parts list:** the GM's check and the Coder's check are folded in (step offset 0.35, belt 0.12 with no collider, COL_ names, south face world-aligned, C3 file:lines RelicBuild.cs:147 / :208). Sent to the LD and the Lead.
+  - Open: Art's flywheel numbers (asked; also the notch slot over the Casting Wheel to o −6.2); the director's answer on C3 (F only on the Pulpit, the Lead is asking).
+- **R3:** `front2_points` 60 confirmed.
+- **Director-locked: no pause after a shift** (gas live during the 0.6 s spool). Balance OK (+15–25% shifts per burn). Told the Coder: queue a release made mid-spool (today Push() drops it when not Burning); new knob `spool_rev_mult` 1.
+- **Waiting on:** the Gasket distance card (S1 / reading 1 recommended); first-10 retune after the director plays.
+- GM fix: A8 flywheel reserve x ±3.5 (not ±0.6); A4 Art v04 valve disc 0.56 m at y 1.68, chute to −0.9 m. Art told.
+- Art's exact flywheel numbers are in A8 (Ø 6.8, bay x ±3.5, o −7.0..−8.0); belt band 0.3 m; GM to pick a quarter-turn belt or a bevel shaft. UI shake retune: no clash.
+- GM picked the bevel shaft (2:1 brass bevel gears) for the flywheel → Casting Wheel drive; A8 updated.
+- LOCKED: Gasket reading 1 (row 73). Parts list A12 set to row 73. Systems knobs for the Coder: front_wall_gap_m 35, foundation_wall_cost_mult 0.35. HUD v1 final; frost O1. C3 still with the director.

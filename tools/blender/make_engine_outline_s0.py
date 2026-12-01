@@ -12,14 +12,18 @@
 # Colliders: COL_* boxes (hidden): the core block + the recess sides and lintels to 3 m, the same 3 m as today's BoxCollider.
 # v02 (2026-12-02, Systems + LD tray v02: basins sunk, plates 0.5 m): recess 2.0 m deep, OPEN-TOPPED notch (no lintel) so the sky lights
 # the basins and plates; the GM's mouth arch goes on the notch back wall (not modelled here yet).
-# Run: blender -b --factory-startup --python tools/blender/make_engine_outline_s0.py [-- --ver v01 --depth 1.6 --lintel 1]
+# v03 (2026-12-02): the GM intake arches in the recess back walls (see AX/AR below). v02 = -- --ver v02 --arches 0
+# Run: blender -b --factory-startup --python tools/blender/make_engine_outline_s0.py [-- --ver v01 --depth 1.6 --lintel 1 --arches 0]
 import bpy, math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import make_forecourt_s0 as FC
 R, P = FC.R, FC.P
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
-VER = arg("--ver", "v02")                                    # v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02)
+VER = arg("--ver", "v05")      # v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
+GM4 = VER >= "v04"
+SLOTS = VER >= "v05"                                         # v05: Casting Wheel slot + flywheel bay (Systems parts list A7/A8)                                           # v03 rebuild: -- --ver v03
+ARCHES = arg("--arches", "1") == "1"                         # v01/v02: -- --arches 0
 DEPTH = float(arg("--depth", "2.0")); LINTEL = arg("--lintel", "0") == "1"
 ROOT = R.ROOT
 OUTDIR = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Layout"); os.makedirs(OUTDIR, exist_ok=True)
@@ -28,9 +32,17 @@ RR = 23; W = 2 * RR + 1; H = W / 2.0                       # 47 m, face at 23.5
 STEP_H, SHRINK = 2.2, 2 * round(RR * 0.22)                  # 2.2 m, 10 m
 RX, RD_, RH, LH = 11.5, DEPTH, (1.9 if LINTEL else STEP_H), STEP_H                     # recess half width, depth, height; lintel top = step top
 IN = H - RD_                                                 # 21.9: recess back wall
-R.PAL.update(eng0="#6B6B70", eng1="#78787D", eng2="#85858A", eng3="#929297", rim="#8C8C8C", core="#402114", sock="#26202E")
+R.PAL.update(arch_deep="#34302D", arch_dark="#4A4542", band="#9A948A", valve="#5E5F66", brass="#C9973F", eng0="#6B6B70", eng1="#78787D", eng2="#85858A", eng3="#929297", rim="#8C8C8C", core="#402114", sock="#26202E")
 MATN = {"eng0": "M_PH_EngineStep0", "eng1": "M_PH_EngineStep1", "eng2": "M_PH_EngineStep2", "eng3": "M_PH_EngineStep3",
-        "rim": "M_PH_EngineRim", "core": "M_PH_EngineCore", "sock": "M_PH_EngineSocket"}
+        "rim": "M_PH_EngineRim", "core": "M_PH_EngineCore", "sock": "M_PH_EngineSocket",
+        "arch_dark": "M_PH_IntakeDark", "arch_deep": "M_PH_IntakeDeep", "band": "M_PH_IntakeBand", "valve": "M_PH_IntakeValve", "brass": "M_PH_Brass"}
+SIDE = {0: ("W", "E"), 1: ("S", "N"), 2: ("E", "W"), 3: ("N", "S")}   # local x < 0 / > 0 of face k, in compass words
+FACES = "SENW"
+# GM intake arch (reports/engine-brief/GM - Trays, forecourt and smoke fronts v0.md section 4; Systems limits): one per basin at
+# x +-10.5, cut into the recess back wall only; opening 1.6 x 1.8 m, round head r 0.8, sill 0.15 m; 0.6 m straight in, then the floor
+# slopes down into a dark chute (dark, not near-black); 0.2 m carved band (outer 2.0 m) with 16 tick notches + the open-valve keystone;
+# a lifted poppet valve head (0.8 m disc) in the top of the opening, its own node so the code can drop it shut later. Visual only.
+AX, AR, ASILL, ASPRING = 10.5, 0.8, 0.15, 1.15                # centre x, head radius, sill, spring line (sill + 1.8 - r)
 
 def rotk(parts, k):                                          # k = 0 south (face at y = -H), 1 east, 2 north, 3 west (world axes)
     return FC.rot(parts, k)
@@ -45,6 +57,102 @@ def step0_parts():
         p += rotk([R.p_box((IN, -H, 0), (H, -IN, STEP_H))], k)                                         # one corner square per face
     return p
 
+def arch_ring(x0, y, sill, r=AR, n=14):
+    pts = [(x0 - r, y, sill), (x0 + r, y, sill)]
+    pts += [(x0 + r * math.cos(math.pi * i / n), y, ASPRING + r * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    return pts
+
+def loft(a, b):
+    n = len(a); v = a + b
+    f = [tuple(reversed(range(n))), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    return v, f
+
+def arch_cutters(k):
+    out = []
+    for sx in (-1, 1):
+        x0 = sx * AX
+        out.append(loft(arch_ring(x0, -IN - 0.3, ASILL), arch_ring(x0, -IN + 0.6, ASILL)))       # 0.6 m straight in
+        if GM4:   # v04: a 0.5 m lip at the 0.6 m mark, then the floor slopes down below the ground, out of sight
+            out.append(loft(arch_ring(x0, -IN + 0.59, -0.35), arch_ring(x0, -IN + 2.0, -0.9)))
+        else:
+            out.append(loft(arch_ring(x0, -IN + 0.55, ASILL), arch_ring(x0, -IN + 2.0, 0.03)))     # the chute, floor sloping down
+    return rotk(out, k)
+
+def band_parts(x0, k):
+    """carved band round the head and sides (0.2 m, outer 2.0 m), proud 0.04 of the back wall; 16 ticks; keystone"""
+    y0, y1 = -IN - 0.04, -IN + 0.001
+    band, ticks, key = [], [], []
+    band.append(R.p_box((x0 - AR - 0.2, y0, ASILL), (x0 - AR, y1, ASPRING)))
+    band.append(R.p_box((x0 + AR, y0, ASILL), (x0 + AR + 0.2, y1, ASPRING)))
+    n = 16
+    for i in range(n):
+        a0, a1 = math.pi * i / n, math.pi * (i + 1) / n
+        p = [(x0 + rr * math.cos(a), yy, ASPRING + rr * math.sin(a)) for a in (a0, a1) for rr in (AR, AR + 0.2) for yy in (y0, y1)]
+        band.append((p, [(0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6), (0, 1, 3, 2), (4, 6, 7, 5)]))
+    for sx in (-1, 1):                                                     # 4 ticks up each side + 8 round the head = 16 fires
+        for j in range(4):
+            z = ASILL + 0.18 + j * 0.27; xc = x0 + sx * (AR + 0.1)
+            ticks.append(R.p_box((xc - 0.07, y0 - 0.012, z - 0.025), (xc + 0.07, y0 + 0.01, z + 0.025)))
+    for i in range(8):
+        a = math.pi * (i + 0.5) / 8
+        xc, zc = x0 + (AR + 0.1) * math.cos(a), ASPRING + (AR + 0.1) * math.sin(a)
+        ticks.append(R.p_box((xc - 0.03, y0 - 0.012, zc - 0.03), (xc + 0.03, y0 + 0.01, zc + 0.03)))
+    kz = ASPRING + AR + 0.1                                                # keystone: the open-valve mark (a dot over an open notch)
+    key.append(R.p_box((x0 - 0.12, y0 - 0.05, kz - 0.13), (x0 + 0.12, y0, kz + 0.14)))
+    key.append(R.p_cyl((x0, y0 - 0.05, kz + 0.07), (x0, y0 - 0.08, kz + 0.07), 0.035, 10))
+    ticks.append(R.p_box((x0 - 0.03, y0 - 0.062, kz - 0.11), (x0 + 0.03, y0 - 0.049, kz + 0.01)))
+    return rotk(band, k), rotk(ticks, k), rotk(key, k)
+
+def valve_parts(x0, k):
+    zc, vr = (1.68, 0.28) if GM4 else (1.45, 0.4)                          # v04: up in the arch head (crown 1.95), 0.56 m disc
+    return rotk([R.p_cyl((x0, -IN + 0.25, zc), (x0, -IN + 0.33, zc), vr, 16),             # lifted poppet head
+                 R.p_cyl((x0, -IN + 0.33, zc), (x0, -IN + 0.45, zc), vr, 16, r2=vr * 0.3), # fillet
+                 R.p_cyl((x0, -IN + 0.45, zc), (x0, -IN + 1.4, zc), 0.05, 8)], k)        # stem into the chute
+
+def cut_step0(step0):
+    """v03: Step0 = one box minus the recesses (open top) and the 8 arch tunnels (EXACT boolean; new faces take the cutter material)"""
+    import bmesh
+    coll = bpy.data.collections.new("Cutters"); bpy.context.scene.collection.children.link(coll)
+    rec = []
+    for k in range(4):
+        rec += rotk([R.p_box((-RX, -H - 0.2, (-1.1 if GM4 else -0.2)), (RX, -IN, (RH if LINTEL else STEP_H + 0.2)))], k)
+    objs = [R.obj("CUT_Recess", rec, "eng0", coll=coll)]
+    for k in range(4): objs.append(R.obj("CUT_Arch_%d" % k, arch_cutters(k), "arch_dark", coll=coll))
+    for o in objs:
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
+    m = step0.modifiers.new("Cut", "BOOLEAN"); m.operation = "DIFFERENCE"; m.solver = "EXACT"
+    m.operand_type = "COLLECTION"; m.collection = coll
+    if hasattr(m, "material_mode"): m.material_mode = "TRANSFER"
+    bpy.ops.object.select_all(action="DESELECT"); step0.select_set(True); bpy.context.view_layer.objects.active = step0
+    bpy.ops.object.modifier_apply(modifier="Cut")
+    for o in objs: bpy.data.objects.remove(o)
+    bpy.data.collections.remove(coll)
+    # the tunnel faces (behind the back wall, inside an arch) get the dark material; the boolean does not carry it over here
+    me = step0.data
+    if R.mat("arch_dark").name not in [m.name for m in me.materials if m]: me.materials.append(R.mat("arch_dark"))
+    di = [i for i, m in enumerate(me.materials) if m and m.name == R.mat("arch_dark").name][0]
+    me.materials.append(R.mat("arch_deep")); dd = len(me.materials) - 1
+    for poly in me.polygons:
+        c = poly.center
+        for k in range(4):                                      # undo FC.rot k: local = R(-k) * world
+            cs, sn = [(1, 0), (0, 1), (-1, 0), (0, -1)][k]
+            lx, ly = c.x * cs + c.y * sn, -c.x * sn + c.y * cs
+            if ly < -IN + 0.005 and ly > -H: continue
+            if abs(abs(lx) - AX) <= AR + 0.01 and -IN + 0.005 < ly < -IN + 2.05 and c.z < STEP_H - 0.1:
+                poly.material_index = dd if (GM4 and ly > -IN + 0.62) else di; break
+
+def cut_slots(obj, mat):
+    """v05, per face (local south, ly = -r): the notch's open top runs back over the Casting Wheel and the bevel shaft to the
+    flywheel bay (slot x +-1.2, r 21.6..16.4), and the flywheel bay x +-3.5, r 16.5..15.5; both from y 1.0 up through step 1"""
+    boxes = []
+    for k in range(4):
+        boxes += rotk([R.p_box((-1.2, -IN - 0.1, 1.0), (1.2, -16.4, 2 * STEP_H + 0.3)),
+                       R.p_box((-3.5, -16.5, 1.0), (3.5, -15.5, 2 * STEP_H + 0.3))], k)
+    cut = R.obj("CUT_Slots_" + obj.name, boxes, mat)
+    m = obj.modifiers.new("Slots", "BOOLEAN"); m.operation = "DIFFERENCE"; m.solver = "EXACT"; m.object = cut
+    bpy.ops.object.select_all(action="DESELECT"); obj.select_set(True); bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier="Slots"); bpy.data.objects.remove(cut)
+
 def collider_parts():
     p = [R.p_box((-IN, -IN, 0), (IN, IN, 3.0))]
     for k in range(4):
@@ -55,10 +163,24 @@ def collider_parts():
 def build():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     root = bpy.data.objects.new("EngineOutline", None); bpy.context.scene.collection.objects.link(root)
-    R.obj("Step0", step0_parts(), "eng0").parent = root
+    if ARCHES:
+        st0 = R.obj("Step0", [R.p_box((-H, -H, (-1.0 if GM4 else 0)), (H, H, STEP_H))], "eng0"); st0.parent = root; cut_step0(st0)   # v04: box goes 1 m below ground so the chute drops out of sight
+        for k in range(4):
+            for i, sx in enumerate((-1, 1)):
+                b, t, kk = band_parts(sx * AX, k); nm = "%s_%s" % (FACES[k], SIDE[k][i])
+                parts = [R.obj("ArchBand_" + nm, b, "band"), R.obj("ArchTicks_" + nm, t, "arch_dark"), R.obj("ArchKey_" + nm, kk, "brass")]
+                bpy.ops.object.select_all(action="DESELECT")
+                for o in parts: o.select_set(True)
+                bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join()
+                a = bpy.context.view_layer.objects.active; a.name = a.data.name = "Arch_" + nm; a.parent = root
+                R.obj("Valve_" + nm, valve_parts(sx * AX, k), "valve").parent = root
+    else:
+        R.obj("Step0", step0_parts(), "eng0").parent = root
     for i in range(1, 4):
         w = W / 2.0 - i * SHRINK / 2.0
-        R.obj("Step%d" % i, [R.p_box((-w, -w, i * STEP_H), (w, w, (i + 1) * STEP_H))], "eng%d" % i).parent = root
+        so = R.obj("Step%d" % i, [R.p_box((-w, -w, i * STEP_H), (w, w, (i + 1) * STEP_H))], "eng%d" % i); so.parent = root
+        if SLOTS and i == 1: cut_slots(so, "eng1")
+    if SLOTS: cut_slots(bpy.data.objects["Step0"], "eng0")
     # Intake rims, code order Grid.Dirs = N, E, S, W: on the ground just inside the face line (Half - 0.22, 0.3 deep, 0.05 high)
     for i, k in enumerate((2, 1, 0, 3)):                      # Dirs index -> rotk face
         c = -(H - 0.22)
@@ -92,6 +214,9 @@ if __name__ == "__main__":
     if os.path.exists(path): print("EXISTS, not overwriting:", path); sys.exit(0)
     bpy.ops.object.select_all(action="DESELECT")
     for o in tree(root): o.select_set(True)
+    for m in bpy.data.materials:                                   # FBX carries the node Base Color, not diffuse_color: copy it (fixed 2026-12-02; earlier exports came in 0.8 grey)
+        m.use_nodes = True; b = m.node_tree.nodes.get("Principled BSDF")
+        if b: b.inputs["Base Color"].default_value = [((c * 12.92) if c <= 0.0031308 else (1.055 * c ** (1 / 2.4) - 0.055)) for c in m.diffuse_color[:3]] + [1.0]   # sRGB hex values, like the LD files (Unity reads FBX colours as sRGB)
     bpy.ops.export_scene.fbx(filepath=path, use_selection=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
                              bake_space_transform=False, object_types={"EMPTY", "MESH"}, use_mesh_modifiers=True,
                              add_leaf_bones=False, bake_anim=False, mesh_smooth_type="FACE")

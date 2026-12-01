@@ -278,3 +278,22 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
 - Engine outline game model DONE (Lead go, rule 17): GrandEngine/Assets/_Game/Art/Layout/PH_EngineOutline_s0_v01.fbx by tools/blender/make_engine_outline_s0.py; notes reports/Art - Engine outline game model s0.md. Recess x ±11.5, 1.6 deep, 1.9 high on all 4 faces; the LD's trays fit it; no Pulpit slot needed in the outline (deck is above step 0 and clear of step 1). Exported world-aligned (no Coder answer yet). Relic untouched.
 - Systems asked for a visual read on a tray fix (basins sunk: rim +0.1, floor -0.45; plates top 0.5; both fully in a ~2 m recess so belts reach). My read: readable at pitch 35 on camera-facing faces, if (1) a 0.1 m lit brass lip on basin rims and plate fronts and (2) no lintel: the recess becomes an open notch in step 0. When the LD re-exports, update PH_EngineOutline recess depth (1.6 -> ~2 m) and drop the lintel (new version v02).
 - Outline v02 DONE: PH_EngineOutline_s0_v02.fbx, recess 2.0 m deep, open notch (no lintel), per Systems + LD v02 trays. GM mouth arch on the notch back wall not modelled (needs the GM's shape). v01 kept. Re-check with the LD's v02 trays when they export.
+- Gasket v05 DONE (director locked 25 m port): PH_Gasket_s0_v05.fbx, wall row 49, port tiles -12..12, 8 x 33 tiles, piers on tiles 13-14, court 99 m. v04 kept. Systems: the GM will send the mouth arch (limits: one per basin at x ±10.5, ~2 m wide, in the back wall only, sill >= 0.1 m, visual only) -> add to engine outline v03 when it comes.
+- Engine outline v03 DONE (GM intake arch): PH_EngineOutline_s0_v03.fbx. 8 arches at x ±10.5 in the recess back walls: a 1.6x1.8 opening with an r 0.8 head and a dark chute, a band with 16 ticks and a brass open-valve keystone, and Valve_* as its own node. No collider. Ruin and restored states are not modelled. v02 kept. Notes in reports/Art - Engine outline game model s0.md. Still waiting on the Coder's axis choice; re-check against the LD's v02 trays when they export.
+- Lead (2026-12-02): the director approved a full WORKING grey box of the engine: all working parts of one face plus clearance volumes, mirrored x4. Systems writes the parts list and the LD models it. My job is the visual review before it goes to the Lead: the lever and dial are visible in all 3 cameras, the recess is lit, nothing hides a mouth. My outline (v03) and Gasket (v05) are its frame. Waiting for the LD's model.
+- Re-checked outline v03 against the LD's trays v02 (renders FC_EO_trays_v02_{arch_close,game}_v03.png). Everything fits except the mouth arches, which doubled up: the LD's flat MouthArch/MouthValve panels hid my carved arch. I proposed the outline owns the arches and the LD drops those 4 nodes; waiting for the LD's OK. Flagged to the Lead for the Coder: the game ground needs holes under the basin pits. Gasket v06 is on hold until the director picks the new wall distance (about 2x farther).
+- Outline v04 (GM fixes): PH_EngineOutline_s0_v04.fbx, 4,068 verts / 6,796 tris, 35 nodes. v03 kept.
+  - A 0.5 m lip at the 0.6 m mark, then the chute floor slopes to -0.9. Step0 now runs from -1.0 m.
+  - Deep faces get M_PH_IntakeDeep #34302D.
+  - Valve is 0.56 m across at z 1.68.
+  - FIXED: the light walls were a real bug: the FBX had no colours (node Base Color unset). Both scripts fixed; outline v04 re-exported with colours; Gasket v04/v05 still grey until v06.
+  - Sent to the GM and the Lead; v04 section added to the outline notes.
+- Sent Systems the flywheel numbers for parts list A8.
+  - Ø 6.8 (relic 4.5 × 1.516), 0.8 thick, centre (0, o -7.5, y 4.5), 6 spokes, hub Ø 1.0, crank at y 4.5.
+  - Corrected the reserve to a bay slot x ±3.5, o -7.0..-8.0, y 1.0..8.0.
+  - The quarter-turn belt to the Casting Wheel needs the GM's pick.
+  - My next outline version cuts the flywheel bay and the Casting Wheel slot once A7/A8 are final.
+- Coder picked (b), world-aligned.
+  - I told them the v05 wall is 48.5..49.5, and the Coder wrote 49..50; they must confirm.
+  - Node names are face-qualified.
+  - Seal_<face> + COL_Seal_<face> come in Gasket v06.
