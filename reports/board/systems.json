@@ -137,6 +137,54 @@
         }
       ],
       "report": "reports/Systems - First 10 minutes v1.md"
+    },
+    {
+      "id": "sys-factorio-study",
+      "title": "How Factorio teaches the first 30 minutes",
+      "question": "Is this the right model for our tutorial: learn by doing, one machine per pain, hints only when you hit a problem?",
+      "summary": "You asked for this before we plan ours. Factorio teaches by doing: a rigged start (a drill and furnace handed to you), then one machine per pain you just felt (drill, furnace, belts, power, lab, assemblers). Hints fire on what you do and skip themselves if you already know. Wube once tried giving automation for free and went back: the hand work must be felt, but kept short. Their old tutorial took 30-45 min to reach automation and they called it a failure; our playtest had 13.5 min of hand burns.",
+      "images": [
+        {
+          "file": "ArtSource/Board/Loop/factorio_ladder.png",
+          "caption": "The order: one machine per pain, about 0-40 min for a new player."
+        },
+        {
+          "file": "ArtSource/Board/Loop/factorio_tools.png",
+          "caption": "The tools: objectives, rigged start, hints on action or trouble, research by doing."
+        },
+        {
+          "file": "ArtSource/Board/Loop/factorio_lessons.png",
+          "caption": "What we take, plus our two extras: the burn skill and early fights."
+        }
+      ],
+      "details": [
+        "Sources: Wube's Friday Facts (#241, #284, #327, #342, #361, #376, #397), the wiki, and the 2.0 game data files.",
+        "Hints have a trigger (e.g. after 30 belts) and a skip rule (you already did it right). Some wait for others.",
+        "In 2.0 research starts by doing: craft 50 iron plates and steam power unlocks.",
+        "Never explained: ratios, main bus, pollution, defence. Players discover them.",
+        "Factorio's fights come after about 2 hours; ours come in minutes, so our fight lesson follows Helldivers, not Factorio.",
+        "Next, after your answer: our mechanic list as a tutorial series in this order, folding in the first-10-minutes proposal.",
+        "Full study: reports/Systems - Factorio first 30 min study.md"
+      ],
+      "recommended": "yes",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, plan our tutorial this way (recommended)",
+          "detail": "Rigged start, one machine per pain, objectives, hints only on trouble, research by doing."
+        },
+        {
+          "id": "scripted",
+          "label": "More scripted",
+          "detail": "Step-by-step tutorial levels with locked recipes, like Factorio's Tutorial campaign."
+        },
+        {
+          "id": "revise",
+          "label": "Revise",
+          "detail": "Tell me what to look at more."
+        }
+      ],
+      "report": "reports/Systems - Factorio first 30 min study.md"
     }
   ],
   "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: sys-pressure (B, surges and rests) and sys-calldowns (A) decided. Open: sys-wall (the wall in third person)."
