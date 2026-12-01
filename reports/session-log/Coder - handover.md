@@ -1,0 +1,54 @@
+# Coder handover (2026-12-01)
+
+Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push or switch branches; the Lead commits.
+Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
+
+## R1b, in progress (the Lead is waiting on this report)
+- **Seed 1 is done:** `GrandEngine/PlaytestLogs/bot_2026-12-01_15-00-57.txt`.
+- **Seed 2** runs in Unity Play mode, started at about 15:01 by `BotPlayer.Run(8f, 140f)`. Its log is the newest `PlaytestLogs/bot_*.txt` after `15-00-57`. Check it with:
+  `unity command script eval "return GrandEngine.BotPlayer.I.Status + \" t=\" + GrandEngine.Fight.T + \" fin=\" + GrandEngine.BotPlayer.I.Finished;"` (t is in seconds; it ends at 8400).
+- When it ends:
+  1. Stop Play mode: `unity command editor.playmode stop`.
+  2. Run the analyzer on each log: `python <scratchpad>/r1b.py <log>`. It prints Peak band %, Peak over 80, Strain > 5 %, the longest Strain-0 stretch, and haul/points at 40, 80 and 120 min. The scratchpad may be gone; the script just parses the `[mm.m] STRAIN s mood M noise n alive a haul h points p` lines.
+  3. Also grep the logs for: `FINISH|PACE|FIGHT:|DIRECTOR:|RESEARCHED|NEST|POWER STROKE|RAID:|RAID HELD|RAID LOST|BREACH`.
+  4. Compare with the pass bands in `reports/Systems - Build A retune 2.md` (R1b section).
+  5. Write `reports/Coder - R1b.md`, then report to the Lead.
+
+**Seed 1 results (vs the bands):**
+- Automation at 0:24 (band 0:30–0:45, early). First nest dug in at 34 min (band 45–60) and was killed at 50.6. 4 nests, 3 killed, about 45–57 s each with 1 stroke + gun.
+- Raid points: 27 at 40 min, 31 at 80, 32 at 120 (bands about 30 / 45–55 / 70–90). Raids held/lost 2/8, 7 downs in 10 raids.
+- Tier 1 not complete (3 left). No breach.
+- Strain: Peak in band 31%, Peak over 80 31%, Strain > 5 for 13% of the run, longest Strain-0 stretch 30.8 min (from 74 min).
+- **Main finding, a bot limit, not a game bug:** from 72 to 106 min the bot never burned. The hopper was empty because all its iron went into hand-crafted research parts. Its build plan stops after "two labs": no assemblers, no more iron drills. So Haul stalled at about 960–1140 and the raids stopped growing.
+- **Proposed next (needs the Lead's OK, it's a big change):** extend the bot's build plan for tier 1 (assembler gear and circuit lines, more iron drills), then re-run R1b.
+
+## Uncommitted (my work)
+- **New:** `GrandEngine/Assets/_Game/Scripts/Director.cs`, `Knobs.cs`, `Nest.cs` (plus their .meta files), `reports/Coder - Build A items 2, 4, 7.md`, this file.
+- **Changed:** Fight, Gleaner, StrikeCall, BotPlayer, EngineCore, Surges, Hud, HudFight, Pacing, Progress (.cs); `Resources/Data/knobs.csv` (about 66 rows, retune 1 + 2); `techs.csv` (retune 1 costs); `Editor/Tests/RuleTests.cs`; the coder line of status.json.
+
+## What's built (Build A complete: items 1–8, retune 1 + 2)
+- **Tension director:** `Director.cs`. Noise comes from ships, plus a floor. Points = 6 + 2.6 × Haul^0.33. Strain and moods. 2 waves 12 s apart. Strays: at most 1 visit between raids, none before the first raid, and they never bite.
+- **Nest:** `Nest.cs`. Digs in 10 min after Automation, at least 60 m from the Driver; spotted within 20 m. The herald Knocker guards the first one. Health 45, guns ×0.2, spits Siphons while hit, regenerates. The warm crater (`WarmCrater`) stays after a kill.
+- **Power Stroke:** `StrikeCall.cs`. Unlocks when the first nest is spotted, with 1 free stroke. Ships charge it (1 per 10 average ships), it holds 2, 15 s floor. In Fight mode: Q to rev, E to shift.
+- **Knobs:** every loop number is in `Resources/Data/knobs.csv`, read by `Knobs.Get(key, default)` and re-read in `Pacing.Begin`.
+- **Gotcha:** a MonoBehaviour must not have a static `Reset()`; Unity calls it on AddComponent. That's why it's `Nest.ResetAll`.
+
+## Tests and tools
+- `unity command test run --mode editor --filter GrandEngine.Tests --filter-type testName`: 28 pass, 1 skipped (casino words, until the rename).
+- Recompile: `unity command script recompile`, then poll `script recompile_status`.
+- **Bot run:**
+  - Start Play mode, then `script eval "await Wait.Until(() => GrandEngine.Engineer.I != null); GrandEngine.BotPlayer.Run(8f, MIN); return \"started\";" --timeout 120`.
+  - Real time: 40 game min ≈ 17 real min; 140 game min ≈ 30–60 real min.
+  - Watch for the log with a background loop of at most 10 min, and relaunch it when it times out.
+- **Edits:** python scripts in the scratchpad with exact-count replacements; .cs files are LF, knobs.csv is CRLF.
+
+## Next tasks (in order, each after the Lead says go)
+1. Finish the R1b report (above).
+2. #9 placeholder sounds. Rule: the engine is loud only at ignition, quiet otherwise but never silent.
+3. #13 and #16 grey-box swaps (see the Lead's working plan, `reports/Lead - Team working plan.md`).
+4. The rename pass: casino words and the GM's names (Gleaner→Siphon, Brute→Knocker, Attention→Noise, and so on), after the GM's names card. Then un-ignore the casino-words test.
+5. The relic engine, once the director picks it.
+6. **Board FYI:**
+   - Raid pressure will become "surges and rests, each a little stronger" (a Systems knob is coming).
+   - The second call-down comes in late tier 2.
+   - The wall is being redesigned for third person; Systems may ask for camera facts, such as whether walls can fade or cut away.
