@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Warm Crater picked: crater fuel, the strike arc (Power Stroke unlocks at the first nest) and a call-down roster drafted (reports/Systems - Call-downs and crater fuel.md); card sys-calldowns made",
-      "waiting": "Director: sys-pressure shape and sys-calldowns (crater fuel timing); GM: names for the call-downs and crater fuel",
+      "doing": "Build A retune 1 for the Coder (reports/Systems - Build A retune 1.md): raid stopgaps until the tension director, research costs about 3-4x up in techs.csv, bot think time",
+      "waiting": "Director: sys-pressure and sys-calldowns; Coder: next bot run with retune 1",
       "blocked": ""
     },
     {
