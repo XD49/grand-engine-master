@@ -77,3 +77,8 @@ Art's ideas fit this proposal, and these changes replace the matching parts abov
 - **Fog lift in bands, top first:** stacks, then body, while the base stays in ground mist. Low sun behind it, so it stays mostly a rim-lit silhouette and the detail is earned later. This replaces "you see them whole" in R1.
 - **Unreachable, shown in the world:** a chasm, a frozen sea or a cliff wall between Home's land and the god. This also answers conflict 1 (§4): the barrier is the reason you can't walk there before the ending.
 - **Pictures, Art renders:** (1) Ring, Cathedral and Sleeper in fog from the Home camera; (2) a size line-up: God Engine, Grand Engine, player; (3) a reveal strip: fog, half-lift, clear. Plus, from my brief, if time allows: (4) R2's two frames, the Grate glow and the flywheel rim breaking the ground at Home.
+
+## 8. Conflict 1 settled with Systems (2026-12-01)
+- Systems: the player goes **into the Deep from tier 4 (~8–15 h on the 16–24 h clock)** on missions and den purges. So God Engines inside the Deep would be reachable long before the Awakening.
+- **Decision (proposed on the card):** the far God Engines stand **in the edge smoke, past the last breach, beyond the barrier** (chasm / frozen sea / cliff). They are seen all game and reached only in the open-ended game after the ending. The Deep stays a fight space.
+- **Lore knock-on (draft, director to confirm on the card):** the Deep keeps the **great bore temples**, but they are **facing temples**: the Ancients' last pilgrim stop, built on the barrier's edge, looking out at their gods across the gap. Their shafts are sealed. The first God Engine is still under Home (unchanged).

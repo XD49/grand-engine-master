@@ -36,7 +36,7 @@ Same rings as the world map plan. The further out you go, the older and grander 
 | **Home** | The Grand Engine's plateau, kept clear by the Ancients | **C** on the engine; a few small **A** shrines | The Grand Engine, lever-box shrines; the first God Engine sleeps below, low operator houses |
 | **Outskirts** | The Ancients' towns, where people lived and tended | **B** + **C** | Flywheel plazas (now Siphon dens in broken rings), seal-door gates, market rings |
 | **Wilds** | Pilgrim lands and lesser engines | **A** + **C** | Stone circles of bore towers around dead small engines; first craters |
-| **Deep** | The holy heart: the great temples and the burst cylinders | **A** + **B** + **C**, at their grandest | The God Engines themselves, inside giant bore temples over open shafts, the biggest flywheel plazas, crater lakes; the hardest dens |
+| **Deep** | The holy heart: the great temples and the burst cylinders | **A** + **B** + **C**, at their grandest | Giant bore temples facing the God Engines across the barrier (draft #29: the far God Engines stand in the edge smoke, past the last breach), the biggest flywheel plazas, crater lakes; the hardest dens |
 | **The Last Exhaust** (locked) | The God Engines' final breath: smoke, cold, Siphon country | **C** only, half buried | Fallen walls covered in script, giant engine parts sticking out of the ash; the Ancients' last unfinished works |
 
 ## 5. Where the player fits: waking the God Engines (16–24 h, locked length)
