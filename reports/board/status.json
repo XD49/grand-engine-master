@@ -3,26 +3,26 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Retune 4 (raids sized to one gun: scale 2.0, ramp 0.03 to +25%, strain_per_raider 2, max_alive 30, wave gap 18 s; iron vein note) in reports/Systems - Build A retune 4.md",
-      "waiting": "Director: sys-wall; Coder: R1c (retune 4, bot_hold_side 0 vs 1, per-raid fire time), then R11-R13 (needs bot_no_ship knob); Art: wall shapes once picked",
+      "doing": "Retune 5 (strain_per_raider 3, wave gap 14 s, raid scale 2.2, bot_hold_side 1 default; held 60-85%) in reports/Systems - Build A retune 5.md; R11-R13 go after the bot freeze fix; wall v2 card sys-wall-v2",
+      "waiting": "Director: sys-wall-v2; Coder: bot freeze fix, then R1b re-run + R11-R13 on retune 5 (R13 needs bot_no_ship)",
       "blocked": ""
     },
     {
       "dept": "coder",
-      "doing": "R1b re-run done (reports/Coder - R1b re-run.md): bot tier-1 build fixed, retune 3 applied (raid size 6/2.6), economy holds, tier 1 at 2:03 in seed 1; raids held 0/23, Peak>90 26-32%. Not committed",
+      "doing": "R1c done (reports/Coder - R1c.md): retune 4 + 3rd iron vein + bot_hold_side. Hold 1: 5/7 raids held, 0 downs (passes); hold 0: 0/4 held, 3 downs. Hold 1 now too calm (Peak>50 only 2%). Bot freeze after downs fixed (re-presses ship). Waiting for retune 5 before R11-R13. Not committed",
       "waiting": "Systems: raid/defence tuning (wave_hold_strain 80?), iron veins in the power field; the Lead's commit",
       "blocked": ""
     },
     {
       "dept": "art",
-      "doing": "#21/#22 first look v03 painted with the GM's lore notes (colour fix, Wilds A/B/C, Home dusk + stalled, region strip); #23 palette v2 with dawn/day/dusk/night sky",
-      "waiting": "director on art-first-look v03 and art-palette v2; GM has the painting names for gm-environment",
+      "doing": "#19 round 3 (wear, grime, decals) and #23 deep night mockup (flashlight + lantern lights) on the cards",
+      "waiting": "director on art-ps2-calib r3 and art-palette (deep night); GM's list of points of interest; GM's lead on #26; #27 after GM's environment v2",
       "blocked": ""
     },
     {
       "dept": "sound",
-      "doing": "Revised snd-rule-audio (engine low, ignition loud, going cold audible); made 6 reward mockup clips in ArtSource/Board/Sound/",
-      "waiting": "Lead puts clips on the board; stock licence file from the director's laptop; Build A for placeholder sounds (#9)",
+      "doing": "Ready: engine reward set (ArtSource/Sound/RewardSet-engine) and loudness demo mp3",
+      "waiting": "Coder wires the switch after R1c (#25); director's answer on the Rule card; licence file",
       "blocked": ""
     },
     {
