@@ -221,3 +221,12 @@ Everything above "UPDATE" is history. Uncommitted at this point; the Lead commit
 - Out: ArtSource/Environment/SmokeFront/renders/SF_{A,B,C}_{iso,pulpit}_v01.png + PH_SmokeFront_{A,B,C}_s0_v01.blend.
 - Card: tools/comfy/make_smokefront_sheet.py -> reports/board/img/Art - Smoke front looks v0.png. A rolling bank / B ground crawl + end stacks (my pick) / C stack curtain.
 - Known: Cold Smoke puffs show disc rims in BLENDED; soften (higher facing power) in the next pass. Next: the frozen crust waits on the director's court card.
+- Lead (2026-12-02): frost crust AND Gasket ports wait on director card ld-court-r3; hold the gates (LD triple-port idea: 10 m gate -5..+5, 4 m ore slit -13..-9, 4 m fuel slit +7..+11; corners stay 6 m).
+- LD backs Blow-by look B. Next pass, if B is picked: the stacks stay standing while the fog moves in (width still reads after the bank thins at the warm ring); on big raids each of the two fronts gets its own pair of stacks.
+
+## 2026-12-02: frost crust looks v0 (Lead go; LD start area v2 sealed-side ore)
+- Script tools/blender/make_frostcrust_s0.py (Eevee; reuses make_smokefront_s0 fog_mat/puffs/nodeify/shot; renders moved to ArtSource/Environment/FrostCrust/renders/crust_*_v01.png; PH_FrostCrust_s0_v01.blend).
+- One ring-0 pair (two 2x2 flush copper veins). Rows: A ice sheet, B hoarfrost (my pick), C Cold Smoke cap; frozen left, thawed right (wet ring + puddles). Close-ups use yaw 0 so frozen/thawed sit side by side; one game-zoom iso.
+- Card: tools/comfy/make_frostcrust_sheet.py -> reports/board/img/Art - Frost crust looks v0.png.
+- Heads-up from the Lead: UI duty (instruments, icons) may move to a new UI Designer; Art would keep the Style Guide. No action until the director decides.
+- LD backs frost crust B. Limit: the rime creep onto the ground stays within ~1 m of the slot (ring-0 slots sit near the mouth and tray lanes; frost there would read as a blocker). The v0 frost plate is already ±1.0 m in x and ±0.9 m in y past the veins; keep it so.

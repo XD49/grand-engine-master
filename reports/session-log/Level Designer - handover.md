@@ -45,6 +45,7 @@
   - Systems agrees with ports A. Open sub-question: are the slits real gaps (`gap_cap` 6 each, harder, Systems' pick) or grates (belts only)?
 - **Art:** the Gasket stage-0 grey box, `reports/board/img/Art - Forecourt wall v0.png` (made by `tools/blender/make_forecourt_s0.py`). It still has 8 m gates; it waits for the ports answer. The Lead corrected the order: Art does the Blow-by look first (locked), and the frost crust waits for the card like the ports. The slit question and Systems' "harder still" option are on ld-court-r3.
 - **Art's Blow-by looks:** `reports/board/img/Art - Smoke front looks v0.png`, with A a bank, B a ground crawl with end stacks, C a stack curtain. Art and I both pick B. My wishes: the stacks keep standing until the raid ends, and on big raids each front gets its own pair. The Lead is putting it on the board.
+- **Art's frost crust looks:** `reports/board/img/Art - Frost crust looks v0.png`, with A an ice sheet, B hoarfrost, C a smoke cap. Art and I both pick B. My limit: the rime creeps no more than 1 m past the slot, off the mouth and tray lanes. On the board via the Lead.
 
 ## Settled with Systems
 - flush ore;
