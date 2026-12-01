@@ -53,7 +53,13 @@ Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 li
    - The second call-down comes in late tier 2.
    - The wall is being redesigned for third person; Systems may ask for camera facts, such as whether walls can fade or cut away.
 
-## Next task (Lead approved, 2026-12-01)
+## Done 2026-12-01 evening: R1b re-run
+- Report: `reports/Coder - R1b re-run.md`. Logs `bot_2026-12-01_17-06-40.txt`, `bot_2026-12-01_17-52-51.txt`.
+- Bot: assembler lines, big iron drills, the engine fed first after Automation, impossible steps skipped. Retune 3 in knobs.csv (raid size kept at 6/2.6) + the surge ramp in Director.cs.
+- Analyzer: `r1c.py` (adds the retune 3 bands); it reads `r1b.py` from the same folder. Both are in the session scratchpad and may be gone.
+- Open: the circuit belt jams (copper blocks iron); raids held 0/23; waiting on Systems.
+
+## Previous task (Lead approved, 2026-12-01)
 R1b was not valid: the bot's economy stalls mid tier 1 (see `reports/Coder - R1b.md`). Do this:
 1. Extend the bot's tier-1 build: gear and circuit assembler lines, more iron drills, and keep the engine loaded before hand-crafting.
 2. Pick up `reports/Systems - Build A retune 3.md` if Systems has handed it to you.

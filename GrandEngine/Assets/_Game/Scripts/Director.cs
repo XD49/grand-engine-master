@@ -19,6 +19,9 @@ namespace GrandEngine
         public static float Strain, Haul, InBandT, TotalT;
         public static bool Holding, Shrink;
         public static int HeldWaves, Strays, RaidCount;
+        public static int SessionRaids; // retune 3: raids since the game was loaded (not reset by Reset), for the surge ramp
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void NewSession() => SessionRaids = 0;
+        public static float SurgeMult => 1f + Mathf.Min(K("surge_ramp", 0.05f) * SessionRaids, K("surge_ramp_max", 0.5f));
         static int strayVisits; // stray visits since the last raid (at most stray_per_gap)
         static float aliveSmooth, wreckHeat, oreHeat, calmT, strayT, relaxUntil, logT, overT, burnWaitT;
         static int lastBroken, lastStolen;
@@ -53,7 +56,7 @@ namespace GrandEngine
         static float CalmBoost => M == Mood.BuildUp && calmT >= K("calm_after_s", 60f) ? K("calm_boost", 1.5f) : 1f;
 
         // Raid size in points (Siphon 1, Knocker knocker_points). Retune 2: Haul^power (cube root), not a square root.
-        public static int PointsNow => Mathf.Max(1, Mathf.RoundToInt((K("raid_size_base", 6f) + K("raid_size_scale", 2.6f) * Mathf.Pow(Haul, K("raid_size_power", 0.33f))) * Pacing.Threat));
+        public static int PointsNow => Mathf.Max(1, Mathf.RoundToInt((K("raid_size_base", 6f) + K("raid_size_scale", 2.6f) * Mathf.Pow(Haul, K("raid_size_power", 0.33f))) * Pacing.Threat * SurgeMult));
 
         // Knockers: none before the first nest is spotted (its guard is the herald), then every second raid, then every raid.
         public static int KnockersNow()
@@ -119,6 +122,7 @@ namespace GrandEngine
                 {
                     burnWaitT = 0f; Fight.Attention = 0f; RaidCount++; strayVisits = 0; Shrink = false; HeldWaves = 0;
                     Fight.StartRaid(PointsNow, KnockersNow());
+                    SessionRaids++;
                 }
             }
 

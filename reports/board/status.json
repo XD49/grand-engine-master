@@ -9,8 +9,8 @@
     },
     {
       "dept": "coder",
-      "doing": "Build A items 2, 4, 7 + retune 1 built and bot-tested (reports/Coder - Build A items 2, 4, 7.md): tension director, nest + warm crater, Power Stroke unlock; knobs in knobs.csv; 28 tests pass. Not committed",
-      "waiting": "Systems tuning (raid size grows fast, strays frequent, Automation at 36 min); the Lead's commit; #8 (engine pick), #9 (placeholder sounds)",
+      "doing": "R1b re-run done (reports/Coder - R1b re-run.md): bot tier-1 build fixed, retune 3 applied (raid size 6/2.6), economy holds, tier 1 at 2:03 in seed 1; raids held 0/23, Peak>90 26-32%. Not committed",
+      "waiting": "Systems: raid/defence tuning (wave_hold_strain 80?), iron veins in the power field; the Lead's commit",
       "blocked": ""
     },
     {
