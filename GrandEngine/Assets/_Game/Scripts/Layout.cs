@@ -7,7 +7,8 @@ namespace GrandEngine
     // Every option is a setting so the director picks by playing:
     //   engine_scale 1.5   the engine footprint (R = 15 x scale, 47 x 47 tiles at 1.5); 1 = the relic as it was
     //   mouth_layout 1-3   M1 centre bay / M2 spread / M3 corners in, centre out (rows in Resources/Data/mouths.csv); 0 = whole sides
-    //   ore_layout 1-3     O1 close / O2 a bit further / O3 one starter close, the rest far; 0 = today's map
+    //   ore_layout 1-4     O1 close / O2 a bit further / O3 one starter close, the rest far; 4 = L2 Three Rings (LOCKED
+    //                      ld-map-rings, reports/Level Designer - Ore rings and map size.md); 0 = today's map
     // F11 cycles the ore layout (a fresh world). The mouths are ON HOLD (Lead, board round 8): mouth_layout 0 until Systems'
     // revision; the port code stays data-driven (mouths.csv rows: count, offset, role per layout). The ring knobs (ore_ring0_min_m ...) are
     // filled by the preset; a row in knobs.csv overrides that one value.
@@ -16,11 +17,11 @@ namespace GrandEngine
         public static int MouthOverride = -1, OreOverride = -1; // set by the keys; survive the knob reload of a new world
         public static float Scale => Mathf.Max(1f, Knobs.Get("engine_scale", 1.5f));
         public static int Mouths => MouthOverride >= 0 ? MouthOverride : Mathf.Clamp(Knobs.GetI("mouth_layout", 0), 0, 3);
-        public static int OreSet => OreOverride >= 0 ? OreOverride : Mathf.Clamp(Knobs.GetI("ore_layout", 2), 0, 3);
+        public static int OreSet => OreOverride >= 0 ? OreOverride : Mathf.Clamp(Knobs.GetI("ore_layout", 4), 0, 4);
         public static bool MouthsOn => Mouths > 0;
         public static bool OreOn => OreSet > 0;
         public static bool Outline => Scale > 1.01f;
-        public static string Name => (MouthsOn ? "M" + Mouths : "whole sides") + " + " + (OreOn ? "O" + OreSet : "today's veins") + $"  (engine x{Scale:0.0#})";
+        public static string Name => (MouthsOn ? "M" + Mouths : "whole sides") + " + " + (OreSet == 4 ? "L2 Three Rings" : OreOn ? "O" + OreSet : "today's veins") + $"  (engine x{Scale:0.0#})";
 
         // ---------------- mouths ----------------
         public enum Role { Fuel, Ore, Any, Out }
@@ -114,12 +115,13 @@ namespace GrandEngine
         static readonly float[][] Presets = {
             new float[] { 8, 14, 20, 26, 30, 38, -1, 6, 20, 80, 40, 20 },
             new float[] { 14, 20, 30, 38, 45, 55, -1, 10, 30, 112, 46, 30 },
-            new float[] { 30, 32, 40, 48, 60, 72, 10, 15, 40, 128, 36, 30 } };
+            new float[] { 30, 32, 40, 48, 60, 72, 10, 15, 40, 128, 36, 30 },
+            new float[] { 14, 20, 30, 38, 45, 55, -1, 16, 30, 112, 46, 24 } }; // L2: distances from the fixed 1.5x square (ring_ref_half_m)
         static readonly string[] PresetKeys = { "ore_ring0_min_m", "ore_ring0_max_m", "ore_ring1_min_m", "ore_ring1_max_m", "ore_ring2_min_m", "ore_ring2_max_m", "ore_starter_pair_m", "ore_sealed_min_m", "ore_sealed_max_m", "map_half_m", "field_base_m", "start_belts" };
         public static float P(string key)
         {
             int i = System.Array.IndexOf(PresetKeys, key);
-            float def = i < 0 ? 0f : Presets[Mathf.Clamp(OreSet, 1, 3) - 1][i];
+            float def = i < 0 ? 0f : Presets[Mathf.Clamp(OreSet, 1, 4) - 1][i];
             return Knobs.Get(key, def);
         }
         public static float MapHalf => OreOn ? P("map_half_m") : 60f;
@@ -128,6 +130,7 @@ namespace GrandEngine
         // Veins: distances are from the engine edge, on the side that opens first (south); sealed sides get rich ones.
         public static void PlaceVeins(Transform parent, System.Action<int, int, int, OreType, float, Transform, int> placeAt)
         {
+            if (OreSet == 4) { PlaceRings(parent, placeAt); return; }
             int edge = -EngineCore.R - 1; // the south edge ring (z)
             float lat = EngineCore.Half + 4f;
             float pair = P("ore_starter_pair_m");
@@ -172,6 +175,121 @@ namespace GrandEngine
             }
         }
 
+        // ---------------- L2 Three Rings (LOCKED ld-map-rings) ----------------
+        // Rings count from a FIXED square (ring_ref_half_m 23.5, the 1.5x edge), so the ore stays put when the engine is 2x.
+        // Nothing closer than reserve_m to that square. South first: ring 0 fans ore_ring0_spread_deg round south, ring 1
+        // ore_ring1_spread_deg, ring 2 goes all round; 2 sealed pockets on each closed side. A patch is a cluster of one ore along
+        // one belt lane, lying across the line to the engine. Shapes: 1 pair (2 of 2x2, 5x2), 2 line (3 of 3x3, 11x3),
+        // 3 block (4 of 3x3, 7x7), 4 L (3 of 3x3, 7x7). patch_gap_rN is the least edge-to-edge gap to any other patch.
+        public static float RefHalf => Knobs.Get("ring_ref_half_m", 23.5f);
+        public static float Reserve => Knobs.Get("reserve_m", 14.5f);
+        public static readonly List<RectInt> Patches = new List<RectInt>(); // footprints placed this world (tiles), for the gap rule and tests
+
+        static readonly Vector2Int[][] ShapeVeins = {
+            new[] { new Vector2Int(0, 0), new Vector2Int(3, 0) },
+            new[] { new Vector2Int(0, 0), new Vector2Int(4, 0), new Vector2Int(8, 0) },
+            new[] { new Vector2Int(0, 0), new Vector2Int(4, 0), new Vector2Int(0, 4), new Vector2Int(4, 4) },
+            new[] { new Vector2Int(0, 0), new Vector2Int(4, 0), new Vector2Int(0, 4) } };
+        static readonly int[] ShapeSize = { 2, 3, 3, 3 };
+        static readonly Vector2Int[] ShapeFoot = { new Vector2Int(5, 2), new Vector2Int(11, 3), new Vector2Int(7, 7), new Vector2Int(7, 7) };
+
+        // Distance (m) from a tile rect to the reference square: 0 if it touches it.
+        public static float RefDist(RectInt r)
+        {
+            float h = RefHalf;
+            float ax = r.xMin - 0.5f <= 0f && r.xMax - 0.5f >= 0f ? 0f : Mathf.Min(Mathf.Abs(r.xMin - 0.5f), Mathf.Abs(r.xMax - 0.5f));
+            float az = r.yMin - 0.5f <= 0f && r.yMax - 0.5f >= 0f ? 0f : Mathf.Min(Mathf.Abs(r.yMin - 0.5f), Mathf.Abs(r.yMax - 0.5f));
+            return new Vector2(Mathf.Max(ax - h, 0f), Mathf.Max(az - h, 0f)).magnitude;
+        }
+        // Edge-to-edge gap (m) between two tile rects.
+        public static float Gap(RectInt a, RectInt b)
+        {
+            float dx = Mathf.Max(0, Mathf.Max(a.xMin - b.xMax, b.xMin - a.xMax));
+            float dz = Mathf.Max(0, Mathf.Max(a.yMin - b.yMax, b.yMin - a.yMax));
+            return new Vector2(dx, dz).magnitude;
+        }
+        // The point on a bearing (deg, 0 = south, +90 = east) at a given distance from the reference square.
+        static Vector2 OnBearing(float deg, float d)
+        {
+            var dir = new Vector2(Mathf.Sin(deg * Mathf.Deg2Rad), -Mathf.Cos(deg * Mathf.Deg2Rad));
+            float lo = 0f, hi = 400f, h = RefHalf;
+            for (int i = 0; i < 40; i++)
+            {
+                float m = (lo + hi) * 0.5f; var q = dir * m;
+                float sd = new Vector2(Mathf.Max(Mathf.Abs(q.x) - h, 0f), Mathf.Max(Mathf.Abs(q.y) - h, 0f)).magnitude;
+                if (sd < d) lo = m; else hi = m;
+            }
+            return dir * lo;
+        }
+        static RectInt Foot(int shape, Vector2 centre, bool alongX)
+        {
+            var f = ShapeFoot[shape]; if (!alongX) f = new Vector2Int(f.y, f.x);
+            return new RectInt(Mathf.RoundToInt(centre.x - (f.x - 1) * 0.5f), Mathf.RoundToInt(centre.y - (f.y - 1) * 0.5f), f.x, f.y);
+        }
+        static void Lay(RectInt foot, int shape, bool alongX, bool flipX, bool flipZ, OreType t, float rate, int ring, Transform parent, System.Action<int, int, int, OreType, float, Transform, int> placeAt)
+        {
+            int sz = ShapeSize[shape];
+            foreach (var v0 in ShapeVeins[shape])
+            {
+                var v = alongX ? v0 : new Vector2Int(v0.y, v0.x);
+                int x = flipX ? foot.width - sz - v.x : v.x, z = flipZ ? foot.height - sz - v.y : v.y;
+                placeAt(foot.xMin + x, foot.yMin + z, sz, t, rate, parent, ring);
+            }
+            Patches.Add(foot);
+        }
+        // Place one patch on a bearing: try many bearings/distances inside the band, keep the one with the widest gap.
+        static void PlaceOne(float deg, float jitter, float dmin, float dmax, int shape, float gap, OreType t, float rate, int ring, float maxAbsX, Transform parent, System.Action<int, int, int, OreType, float, Transform, int> placeAt)
+        {
+            float mh = MapHalf - 6f, best = -1f; RectInt bestFoot = default; bool bestAlong = true;
+            dmin = Mathf.Max(dmin, Reserve);
+            for (int tries = 0; tries < 60; tries++)
+            {
+                float a = deg + (tries == 0 ? 0f : Random.Range(-jitter, jitter));
+                float d = Random.Range(dmin, Mathf.Max(dmin, dmax));
+                var dir = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), -Mathf.Cos(a * Mathf.Deg2Rad));
+                bool alongX = Mathf.Abs(dir.y) >= Mathf.Abs(dir.x); // lie across the line to the engine
+                var f = ShapeFoot[shape]; float depth = alongX ? f.y : f.x;
+                var foot = Foot(shape, OnBearing(a, d) + dir * (depth * 0.5f), alongX);
+                for (int k = 0; k < 12 && RefDist(foot) < dmin; k++) { foot.x += Mathf.RoundToInt(Mathf.Sign(dir.x) * (Mathf.Abs(dir.x) > 0.3f ? 1 : 0)); foot.y += Mathf.RoundToInt(Mathf.Sign(dir.y) * (Mathf.Abs(dir.y) > 0.3f ? 1 : 0)); }
+                if (RefDist(foot) < Reserve || foot.xMin < -mh || foot.xMax > mh || foot.yMin < -mh || foot.yMax > mh) continue;
+                if (maxAbsX > 0f && (foot.xMin < -maxAbsX || foot.xMax > maxAbsX)) continue;
+                float g = 999f; foreach (var o in Patches) g = Mathf.Min(g, Gap(foot, o));
+                if (g > best) { best = g; bestFoot = foot; bestAlong = alongX; }
+                if (g >= gap) break;
+            }
+            if (best < 0f) { Debug.LogWarning($"L2: no room for a ring {ring} patch at {deg:0} deg"); return; }
+            Lay(bestFoot, shape, bestAlong, Random.value < 0.5f, Random.value < 0.5f, t, rate, ring, parent, placeAt);
+        }
+        static void PlaceRings(Transform parent, System.Action<int, int, int, OreType, float, Transform, int> placeAt)
+        {
+            Patches.Clear();
+            // ring 0: fixed list, 2 iron + 1 coal + 1 copper, coal in the middle; inside the start power field
+            var r0 = new[] { OreType.Iron, OreType.Coal, OreType.Iron, OreType.Copper };
+            var r1 = new[] { OreType.Iron, OreType.Copper, OreType.Coal, OreType.Iron, OreType.Aurite, OreType.Copper };
+            var r2 = new[] { OreType.Iron, OreType.Copper, OreType.Coal, OreType.Aurite };
+            int n0 = Knobs.GetI("ore_ring0_n", 4), n1 = Knobs.GetI("ore_ring1_n", 6), n2 = Knobs.GetI("ore_ring2_n", 8);
+            float s0 = Knobs.Get("ore_ring0_spread_deg", 60f), s1 = Knobs.Get("ore_ring1_spread_deg", 160f);
+            int sh0 = Mathf.Clamp(Knobs.GetI("patch_shape_r0", 1), 1, 4) - 1, sh1 = Mathf.Clamp(Knobs.GetI("patch_shape_r1", 2), 1, 4) - 1, sh2 = Mathf.Clamp(Knobs.GetI("patch_shape_r2", 3), 1, 4) - 1;
+            float g0 = Knobs.Get("patch_gap_r0", 8f), g1 = Knobs.Get("patch_gap_r1", 10f), g2 = Knobs.Get("patch_gap_r2", 12f);
+            float field = Power.HalfWidth; // ring 0 stays powered from minute one
+            for (int i = 0; i < n0; i++)
+                PlaceOne(n0 == 1 ? 0f : -s0 / 2f + s0 * i / (n0 - 1), s0 / Mathf.Max(1, n0) * 0.3f, P("ore_ring0_min_m"), P("ore_ring0_max_m"), sh0, g0, r0[i % r0.Length], 0.6f, 0, field, parent, placeAt);
+            for (int i = 0; i < n1; i++)
+                PlaceOne(n1 == 1 ? 0f : -s1 / 2f + s1 * i / (n1 - 1), s1 / Mathf.Max(1, n1) * 0.3f, P("ore_ring1_min_m"), P("ore_ring1_max_m"), sh1, g1, r1[i % r1.Length], Random.Range(0.9f, 1.3f), 1, 0f, parent, placeAt);
+            for (int i = 0; i < n2; i++)
+                PlaceOne((i + 0.5f) * 360f / Mathf.Max(1, n2), 360f / Mathf.Max(1, n2) * 0.3f, P("ore_ring2_min_m"), P("ore_ring2_max_m"), sh2, g2, r2[i % r2.Length], Random.Range(1.3f, 1.7f), 2, 0f, parent, placeAt);
+            // sealed pockets: rich L-shaped patches on each closed side (N, E, W), the reward when that side wakes
+            int per = Knobs.GetI("sealed_pockets_per_side", 0);
+            float[] sideDeg = { 180f, 90f, -90f };
+            OreType[][] sideOre = { new[] { OreType.Iron, OreType.Coal }, new[] { OreType.Copper, OreType.Aurite }, new[] { OreType.Iron, OreType.Copper } };
+            for (int c = 0; c < 3; c++)
+                for (int k = 0; k < per; k++)
+                {
+                    float off = per == 1 ? 0f : Mathf.Lerp(-22f, 22f, k / (float)(per - 1));
+                    PlaceOne(sideDeg[c] + off, 8f, P("ore_sealed_min_m"), P("ore_sealed_max_m"), 3, g1, sideOre[c][k % 2], 1.1f, 1, 0f, parent, placeAt);
+                }
+        }
+
         // No vein on a mouth's line out to vein_corridor_clear_m tiles (the belt corridors stay clear).
         static bool Blocked(Vector2Int o, int size)
         {
@@ -194,7 +312,7 @@ namespace GrandEngine
         public static void Keys()
         {
             var k = UnityEngine.InputSystem.Keyboard.current; if (k == null) return;
-            if (k.f11Key.wasPressedThisFrame) { OreOverride = (OreSet + 1) % 4; Restart(); }
+            if (k.f11Key.wasPressedThisFrame) { OreOverride = (OreSet + 1) % 5; Restart(); }
         }
         static void Restart()
         {
