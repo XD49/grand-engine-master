@@ -2,63 +2,6 @@
   "dept": "sound",
   "cards": [
     {
-      "id": "snd-direction",
-      "title": "Sound and music direction",
-      "question": "Which overall sound and music direction for Grand Engine Master?",
-      "summary": "This sets how the whole game sounds and how much music we have to make or license. The engine stays the lead voice in every option; only the score around it changes.",
-      "details": [
-        "A is the cheapest and safest: almost everything is synthesised by us, so there is no license risk. B has the most fight energy but needs a composer, or paid or royalty-free packs. C is warm and human but is weaker for the swarm fights.",
-        "In every option the music is tuned to the engine's own note and tempo, so the god's voice and the score never fight. We can start with A and add B's raid layer later without throwing anything away."
-      ],
-      "table": {
-        "columns": ["", "A: God is the instrument", "B: Industrial ritual", "C: Steam-age folk"],
-        "rows": [
-          ["Feel", "Heavy, ancient, holy, lots of silence", "Big, ritual, cinematic", "Worn, warm, a little sad"],
-          ["Crank", "Iron ratchet, then one low thump as the god catches", "Same, with a slow metal pulse building under it", "Same, with a bowed saw holding one note"],
-          ["Raid", "Engine note flattens, anvil and piston rhythm locked to the chuff", "Low brass and metal percussion, climbing layers", "Driving stomp, hurdy-gurdy drone"],
-          ["Reward (big ship)", "Engine swell and a struck-steel gong", "Choir-like pad rising into a hit", "Accordion swell over a bell"],
-          ["Cost / risk", "Lowest. All synth.", "Highest. Composer or packs.", "Medium. Instruments to license or record."]
-        ]
-      },
-      "recommended": "a",
-      "options": [
-        {
-          "id": "a",
-          "label": "A: the god is the instrument",
-          "detail": "Low drone and percussion made from engine, iron and stone. The engine's idle is the bass. No melody.",
-          "examples": [
-            "Crank: ratchet clicks tapped against the chuff; each good tap gets a brighter clack; on catch, a low thump-puh.",
-            "Raid: no countdown. The idle flattens a half-tone, a low horn you feel more than hear, then anvil strikes on every second chuff.",
-            "Reward: a big ship is a held breath, a heavy release, and a struck-steel gong. No chimes, no coins.",
-            "Reference tracks: Hans Zimmer, 'Dune' (2021) main drones; Factorio ambient score (Petr Wajsar); Death Stranding ambient; Sunn O))) 'Aghartha'."
-          ]
-        },
-        {
-          "id": "b",
-          "label": "B: industrial ritual score",
-          "detail": "Composed rhythmic score: metal percussion, bowed iron, low brass, choir-like pads. Layers grow from calm to raid to guardian wake.",
-          "examples": [
-            "Crank: same iron ratchet, but a slow metal pulse starts under it as the engine catches.",
-            "Raid: low brass hits with a driving metal beat; each wave adds a layer.",
-            "Reward: a rising choir pad cut by a hard hit at the moment of the ship.",
-            "Reference tracks: Helldivers 2 main theme (Wilbert Roget II); Doom (2016) 'BFG Division' (Mick Gordon); Warhammer 40,000: Mechanicus OST (Guillaume David), 'Warriors of Mars' and 'Noosphere'."
-          ]
-        },
-        {
-          "id": "c",
-          "label": "C: steam-age folk",
-          "detail": "Hurdy-gurdy, bowed saw, accordion drones and found-metal percussion, as if descendants sing to the god. Raids switch to a driving stomp.",
-          "examples": [
-            "Crank: ratchet with a slow bowed-saw note under it.",
-            "Raid: foot stomps, hurdy-gurdy drone, a shouted chant.",
-            "Reward: accordion swell and a deep bell.",
-            "Reference tracks: Frostpunk OST (Piotr Musiał); Wardruna 'Helvegen'; Red Dead Redemption 2 campfire songs."
-          ]
-        }
-      ],
-      "report": "reports/Sound - direction options.md"
-    },
-    {
       "id": "snd-bells",
       "title": "Reward sounds: no chimes",
       "question": "May reward sounds be built from engine and struck-steel sounds only, with no bells, chimes or rising jingles?",
@@ -93,7 +36,7 @@
         {
           "id": "keep",
           "label": "No: keep the bell and stinger",
-          "detail": "Keep the recorded bell and reward sounds you picked in Draft 1. Still needs the license check on the files.",
+          "detail": "Keep the recorded bell and reward sounds you picked in Draft 1. Still needs the licence check on the files (see the Rule card).",
           "examples": [
             "Good shift: bang + 'Game Bonus Bell' (as now).",
             "Perfect shift: bang + 'Powerful Reward 1 or 2' (as now)."
@@ -101,7 +44,7 @@
         },
         {
           "id": "mix",
-          "label": "Mix: engine first, a soft steel bell only for the biggest moments",
+          "label": "Mix: engine first, a deep steel gong only for the biggest moments",
           "detail": "Engine-only for most rewards, and a deep struck-steel gong, never a bright bell, for tier-ups and big ships.",
           "examples": [
             "Tier up: a low gong you can feel in the chest, with the engine swelling under it."
@@ -111,84 +54,64 @@
       "report": "reports/Sound - research v0.md"
     },
     {
-      "id": "snd-wavs",
-      "title": "Where did the 7 sounds come from?",
-      "question": "Do you remember where the 7 recorded sound files came from?",
-      "summary": "Seven sounds are in the game with no record of their source or license: the three gear shifts, the bell, the two 'Powerful Reward' sounds and the fail sound. We cannot sell the game with sounds of unknown license.",
+      "id": "snd-rule-audio",
+      "title": "Rule: sound loudness, formats and licences",
+      "question": "Approve these sound rules for the whole game?",
+      "summary": "One set of rules so every sound sits right in the mix, loads fast and is safe to sell. Once locked, every department follows it. This is a Rule card and can be answered any time.",
       "details": [
-        "The files are in GrandEngine/Assets/_Game/Resources/Sfx/. Their names (Game Bonus Bell, Powerful Reward, Confirmation Fail) look like they were picked from a downloaded pack.",
-        "If you know the pack or the site, I log it and check the license. If not, I replace them with our own synthesised versions, which also solves the casino-sound question on the previous card."
+        "Loudness: the engine voice is the reference. Everything else is set against it, in dB, so I can mix by numbers and not by guessing.",
+        "Formats: we make sounds at high quality and let Unity compress them on import, so we never lose quality by re-compressing.",
+        "Licences: no sound enters the project without a row in the licence log (reports/Sound - license log.md). The 7 files already in the game have no known source; they get a time limit.",
+        "Not tested yet by ear: numbers are standard game-audio starting points and will be tuned in the first mix pass. There is no clip because a rule has nothing to hear yet."
       ],
-      "recommended": "replace",
+      "table": {
+        "columns": ["Rule", "Setting"],
+        "rows": [
+          ["Master output", "About -16 LUFS in a busy raid, peaks never above -1 dBFS. The existing MasterLimiter stays last in the chain."],
+          ["Engine voice (reference, 0 dB)", "Loudest sustained sound at all times"],
+          ["Gun and enemies", "About -6 dB under the engine"],
+          ["Factory background (belts, drills, hum)", "About -14 dB under the engine, ducked 8 dB in a fight"],
+          ["Strikes, meltdown, beam peaks", "Up to +4 dB over the engine, short only (under 3 s)"],
+          ["UI sounds", "About -12 dB under the engine"],
+          ["Music (when it returns)", "About -10 dB under the engine, ducked under rewards"],
+          ["Source files", "WAV, 48 kHz, 24-bit, mono for sounds in the world, stereo only for ambience and music. Peak normalised to -3 dBFS."],
+          ["Unity import", "Under 0.5 s: PCM, load into memory. Under 5 s: Vorbis in memory. Loops, ambience and music: Vorbis, streaming. 3D sounds forced to mono."],
+          ["File names", "category_thing_variant, lowercase, for example gun_shot_01.wav, enemy_gleaner_die_03.wav"],
+          ["Variants", "At least 3 for any sound that repeats, plus random pitch of 3%"],
+          ["Voice limits", "Max 8 hit sounds at once, 4 belt voices, oldest dropped first"],
+          ["Licences allowed", "Our own synth; CC0; paid or bundle licences that allow selling a game (read the licence first). CC-BY only with the credit added to the credits screen. Never NonCommercial, ShareAlike or GPL."],
+          ["Licence log", "A row for every non-synth file before it is imported: source link, author, licence, date, proof. A saved copy of the download page goes in reports/sound-licenses/."],
+          ["The 7 unknown files", "Stay as placeholders marked UNKNOWN, may be heard in team builds only, never in a build shown outside the team, and are replaced by our own sounds in the first placeholder pass (build B)."]
+        ]
+      },
+      "recommended": "approve",
       "options": [
         {
-          "id": "know",
-          "label": "I know where they came from",
-          "detail": "Write the site or pack name in the note. I check the license and log it.",
-          "examples": ["Note example: 'Freesound pack by <name>' or 'Sonniss GDC 2025 bundle'."]
-        },
-        {
-          "id": "replace",
-          "label": "Don't know: replace them",
-          "detail": "I make synth versions of all 7: three gear clunks, a struck-steel clang, two perfect-shift swells and a fail thud. You approve each in the Lab.",
+          "id": "approve",
+          "label": "Approve as written",
+          "detail": "I lock it in Studio - Locked and mix by these numbers. I can still tune the dB values after the first listening pass and show you the change.",
           "examples": [
-            "Gear clunk: a heavy iron tooth locking, 0.3 seconds, three slightly different takes.",
-            "Fail: a dead low thud with a short grind, no musical note."
+            "A raid with 20 Gleaners, a Brute and a strike: the engine stays clearly audible, the gun sits under it, and the strike peaks over it for under 3 seconds.",
+            "A new splat sound from Freesound can be added only after its row is in the licence log with a CC0 or paid-licence proof."
           ]
         },
         {
-          "id": "later",
-          "label": "Keep them for now, decide before release",
-          "detail": "They stay as placeholders marked UNKNOWN in the license log. Must be resolved before any public build.",
+          "id": "strict",
+          "label": "Approve, and replace the 7 files before any team build",
+          "detail": "Same rules, but the 7 unknown files go out right away and the next build has no unknown files at all.",
+          "examples": [
+            "Cost: the shift sounds have no recorded gear clunk until the new synth ones are ready."
+          ]
+        },
+        {
+          "id": "change",
+          "label": "Change something",
+          "detail": "Use the note to say which row to change.",
           "examples": []
         }
       ],
       "report": "reports/Sound - license log.md"
-    },
-    {
-      "id": "snd-prototype",
-      "title": "First sounds to prototype",
-      "question": "Which sounds should I prototype first, once making sounds is allowed?",
-      "summary": "Pick the three moments that matter most for how the game feels. I build them in the Lab so you can listen and approve before anything goes into Unity.",
-      "details": [
-        "Everything is built from our own synth, so there is no license work. Each is a short clip with two or three variants to compare.",
-        "Order after the first three follows your choice and the Lead's plan."
-      ],
-      "recommended": "set1",
-      "options": [
-        {
-          "id": "set1",
-          "label": "Crank + beam + meltdown",
-          "detail": "The start, the payoff and the failure of the engine.",
-          "examples": [
-            "Crank: ratchet clicks, the first catch, a rhythm bonus clack, and a stall coughing out.",
-            "Beam: a rising whine and thrum, a hard crack, a long bass tail, in small and big sizes.",
-            "Meltdown: pitch collapse, metal shriek, a flat bang, power hum dropping out, then cooling ticks."
-          ]
-        },
-        {
-          "id": "set2",
-          "label": "Raid warning + swarm + gun",
-          "detail": "Starts with the fight half of the game.",
-          "examples": [
-            "Raid warning: a low horn with the engine flattening.",
-            "Swarm: a chitter and scrape bed that grows with enemy count.",
-            "Gun: mechanical clack and bang, no laser."
-          ]
-        },
-        {
-          "id": "set3",
-          "label": "Belts + drill + machines hum",
-          "detail": "The Factorio half of the game, always heard.",
-          "examples": [
-            "Belt: low rattle that rises with speed.",
-            "Drill: steady chugging bore, pitch by tier.",
-            "Machines: a hum that follows the engine's rpm."
-          ]
-        }
-      ],
-      "report": "reports/Sound - sound list v0.md"
     }
   ],
-  "needs": "a) Decision kinds: pick one (direction, first prototype set), yes/no (engine-only rewards), approve a sound (each prototype clip, later), and a free note (where the 7 files came from). Later: rank (which monster sounds), a number/range (volume balance). b) To judge a card the director must hear it: playable sound clips on the card with an A/B/C compare (same moment, three versions), plus tables like the ones here and links to report sections; reference tracks as links to listen. c) Back besides the choice: a note (where files came from, 'too harsh'), a 1-5 rating per clip, and 'play me more variants'. A 'talk to me first' flag is wanted on the direction card. d) Board help: a Sound status line (waiting on / blocked on, e.g. 'blocked: license of the 7 files'), a queue showing which sound cards are open, and the date a card was answered so I know what to build next."
+  "needs": "a) Decision kinds: yes/no or pick-one for rules, 'approve a sound' once clips exist, a free note (where files came from, 'too harsh'). b) To judge a sound card the director must hear it: playable clips with an A/B compare (same moment, two versions), tables, and links to report sections. Rule cards with only numbers need no clip. c) Back besides the choice: a note, a 1-5 rating per clip, and 'play me more variants'. d) Board help: a Sound status line and a queue of open sound cards."
 }
