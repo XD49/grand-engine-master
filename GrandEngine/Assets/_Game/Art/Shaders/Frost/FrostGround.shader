@@ -1,0 +1,125 @@
+// Frost ground v01: warm court ground inside the heat, frozen crust outside, the edge exactly on the build line. Art, 2026-12-02.
+// Mask maths + globals: Heat.hlsl (one heat source, set by the game's radial Power field). Look: reports/board/img/
+//   Art - Heat build reference v05.png. Frost = 1 at s <= 0 and fades out over _FrostBlend (3 m) INSIDE the line, pushed further
+//   in by the noise (0.._FrostWobble m); the damp ring is R - _DampWidth .. R; warmth tints the inside only.
+// Build mode (_HeatBuild 1): the 1 m grid on warm ground (tile edges at n + 0.5, as Bootstrap's checker) + the orange edge line.
+Shader "GrandEngine/FrostGround"
+{
+    Properties
+    {
+        _WarmTex ("Warm ground", 2D) = "grey" {}
+        _FrostTex ("Frost crust", 2D) = "white" {}
+        _NoiseTex ("Noise (R blob, G grain, B cracks)", 2D) = "grey" {}
+        _WarmTile ("Warm tile (m)", Float) = 4
+        _FrostTile ("Frost tile (m)", Float) = 4
+        _NoiseTile ("Noise tile (m)", Float) = 16
+        _FrostBlend ("Frost blend inside the line (m)", Float) = 3
+        _FrostWobble ("Inward wobble (m)", Float) = 2
+        _DampWidth ("Damp ring (m)", Float) = 3
+        _DampDark ("Damp darkening", Range(0, 1)) = 0.28
+        _WarmTintAmt ("Warmth tint at full burn", Range(0, 1)) = 0.25
+        _WarmTintColor ("Warmth tint colour", Color) = (1.35, 1.0, 0.7, 1)
+        _GridDark ("Build grid darkening", Range(0, 1)) = 0.18
+        _LineColor ("Edge line colour", Color) = (1, 0.69, 0.29, 1)
+        _LineWidth ("Edge line width (m)", Float) = 0.25
+        _Gloss ("Gloss warm", Range(0, 1)) = 0.08
+        _FrostGloss ("Gloss frost", Range(0, 1)) = 0.35
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Heat.hlsl"
+        ENDHLSL
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            TEXTURE2D(_WarmTex); SAMPLER(sampler_WarmTex);
+            TEXTURE2D(_FrostTex); SAMPLER(sampler_FrostTex);
+            TEXTURE2D(_NoiseTex); SAMPLER(sampler_NoiseTex);
+            CBUFFER_START(UnityPerMaterial)
+                float4 _WarmTex_ST, _FrostTex_ST, _NoiseTex_ST;
+                float _WarmTile, _FrostTile, _NoiseTile, _FrostBlend, _FrostWobble, _DampWidth, _DampDark;
+                float _WarmTintAmt; float4 _WarmTintColor; float _GridDark; float4 _LineColor; float _LineWidth;
+                float _Gloss, _FrostGloss;
+            CBUFFER_END
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 normalWS : TEXCOORD1; };
+
+            Varyings vert(Attributes i)
+            {
+                Varyings o;
+                o.positionWS = TransformObjectToWorld(i.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.normalWS = TransformObjectToWorldNormal(i.normalOS);
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                float2 xz = i.positionWS.xz;
+                float3 warm = SAMPLE_TEXTURE2D(_WarmTex, sampler_WarmTex, xz / _WarmTile).rgb;
+                float3 ice = SAMPLE_TEXTURE2D(_FrostTex, sampler_FrostTex, xz / _FrostTile).rgb;
+                float3 nz = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, xz / _NoiseTile).rgb;
+
+                float s = HeatS(xz);
+                float frost = FrostFromS(s, nz.r, _FrostBlend, _FrostWobble);
+                float damp = s > 0 ? 1 - saturate(s / max(_DampWidth, 0.01)) : 0;     // R - damp .. R, under the frost fade
+
+                // warm side: damp ring, warmth tint (inside only), build grid
+                float3 g = warm * (1 - _DampDark * damp * (0.7 + 0.3 * nz.g));
+                g = lerp(g, g * _WarmTintColor.rgb, _HeatWarmth * _WarmTintAmt * HeatInside(xz, s));
+                if (_HeatBuild > 0.5 && s >= 0)
+                {
+                    float2 f = abs(frac(xz + 0.5) - 0.5);                         // 0 on the tile edges (n + 0.5)
+                    float2 w = fwidth(xz) * 1.2;
+                    float line1 = 1 - saturate(min(f.x / w.x, f.y / w.y));
+                    g *= 1 - _GridDark * line1;
+                }
+                float3 albedo = lerp(g, ice, frost);
+                float gloss = lerp(lerp(_Gloss, _Gloss + 0.25, damp), _FrostGloss, frost);
+
+                float3 n = normalize(i.normalWS);
+                Light L = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                float atten = L.shadowAttenuation * L.distanceAttenuation;
+                float nl = saturate(dot(n, L.direction));
+                float3 v = normalize(GetWorldSpaceViewDir(i.positionWS));
+                float3 h = normalize(L.direction + v);
+                float spec = pow(saturate(dot(n, h)), 8.0 + gloss * 64.0) * gloss;
+                float3 c = albedo * (SampleSH(n) + L.color * nl * atten) + L.color * spec * atten;
+
+                if (_HeatBuild > 0.5)                                             // the orange edge line, just inside s = 0
+                {
+                    float aw = max(fwidth(s), 1e-4);
+                    float edge = saturate((s + aw) / aw) * saturate((_LineWidth - s) / aw);
+                    c = lerp(c, _LineColor.rgb, edge);
+                }
+                return half4(c, 1);
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On ColorMask R
+            HLSLPROGRAM
+            #pragma vertex dv
+            #pragma fragment df
+            struct A { float4 positionOS : POSITION; };
+            float4 dv(A i) : SV_POSITION { return TransformObjectToHClip(i.positionOS.xyz); }
+            half4 df() : SV_Target { return 0; }
+            ENDHLSL
+        }
+    }
+}

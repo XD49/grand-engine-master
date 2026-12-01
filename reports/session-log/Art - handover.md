@@ -371,3 +371,7 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
 - **v05 _locked (+10) sheet:** marked SUPERSEDED in the frozen-ground doc, which now points to the build reference (R 50..110).
 - **Outline v12:** the Casting Wheel notch (x ±1.2, o −2.0..0, z 1.3..2.2+), cut in both Step0 and COL. The point test passed on all 4 faces. `PH_EngineOutline_s0_v12.fbx`, with a doc section. The Coder can switch from v11.
 - **Next:** the frost-mask shader, once the Lead OKs the plan v01.
+- **Frost-ground shader v01 is BUILT** in `Assets/_Game/Art/Shaders/Frost/` (Heat.hlsl, FrostGround.shader, M_FrostGround_v01.mat, 3 textures at 128 px). The Lead OK'd it with one heat source: the Coder's radial Power field sets `_HeatR/_HeatCentre/_HeatWarmth/_HeatBuild`.
+  - It compiles clean in the running editor, and the mask shape is verified in an off-screen render. Colour is not judged yet (the scene was dark).
+  - The FrostPreview.cs slider driver is parked in tools/unity (the editor was in Play Mode).
+  - Waiting on the Coder: the interface OK and the wiring. See the "Built v01" section of the plan doc.

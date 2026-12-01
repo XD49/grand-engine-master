@@ -50,3 +50,25 @@
 ## Questions for the Lead
 - Keep the 1 m build grid on the warm ground in build mode only, or drop it?
 - OK to put the shader under `Resources/Frost/` (it's an Art-owned file in the game tree, like the Relic Section shader)?
+
+## Built v01 (2026-12-02, after the Lead's OK)
+**Files:** everything is in `GrandEngine/Assets/_Game/Art/Shaders/Frost/`.
+- `Heat.hlsl`: the one heat rule, plus the globals `_HeatR` (N, E, S, W = Power.FaceOf 0..3), `_HeatCentre`, `_HeatWarmth`, `_HeatBuild`.
+- `FrostGround.shader` (`GrandEngine/FrostGround`): a ForwardLit pass and a DepthOnly pass.
+- `M_FrostGround_v01.mat`: tiles of 4 / 4 / 16 m, a 3 m blend, a 2 m wobble, a 3 m damp ring and a 0.25 m edge line.
+- `T_WarmGround_v01.png`, `T_FrostCrust_v01.png`, `T_FrostNoise_v01.png`: 128 px and tileable, made by `tools/comfy/make_frost_ground_tex_v01.py`.
+
+**Build mode** (`_HeatBuild` 1) shows the 1 m grid on warm ground only (tile edges at n + 0.5, as Bootstrap's checker) and the orange line just inside s = 0.
+
+**The edit-mode slider driver** `tools/unity/FrostPreview.cs` is NOT in Assets. The editor was in Play Mode, so I kept a new C# file out to avoid a recompile. Copy it in when it's useful.
+
+**Checked in the open editor** (script eval, read-only, no scene change):
+- The shader imports with no errors and `isSupported` is true; the material is wired to it.
+- An off-screen render (`tools/unity/frost_preview_render.cs`) shows these right: the south fan at R 50, the straight diagonals into sealed quarters, S+E open at R 80 with the build line, and R 110.
+- Picture: `ArtSource/Environment/FrostCrust/renders/frost_shader_v01/frostground_unity_preview_v01.png`.
+- The colours look dark and blue because the play scene was dark at the time. **Check the colour and the warmth tint in the lit game scene.**
+
+**The Coder's side:**
+- Set the 4 globals from the radial Power field each frame.
+- Put `M_FrostGround_v01` on the Ground plane, or load it.
+- Make `Power.Covers` the same rule as `HeatS() >= 0`.
