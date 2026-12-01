@@ -15,7 +15,7 @@ Director's words: *"I like P1 with the progression idea of how the engine slowly
 | Stage | When | What you see |
 |---|---|---|
 | **0. Ruin** | Start, before the first ignition | Broken steps with rubble; the apex cap lies in pieces at the foot of the north side; three towers are broken stubs, the south one cracked; frost on everything; script dark |
-| **1. First fire** | First ignition (~0:02) | The **south** arm runs: its hopper, flywheel and Casting Wheel move; the south tower cap lights; frost melts off the south steps. The rest is still ruin. |
+| **1. First fire** | First ignition (~0:02) | The **south** arm runs: its hopper, flywheel and Casting Wheel move; the south quarter is restored clean and its tower lit (rebuilt in one short moment, like the other sides). The rest is still ruin. |
 | **2. Second side** | East breach (~2:15) | The east quarter rebuilds: steps clean, rubble gone, the east tower stands whole and lit, script on its step edges glows faintly |
 | **3. Third side** | North breach (tier 4) | Same for the north; the fallen cap pieces are cleared |
 | **4. Whole** | Fourth side | The west quarter rebuilds and the **apex cap goes back on and lights**; the beam fires from the tip; the full pyramid silhouette |
@@ -43,3 +43,8 @@ Seen from outside, facing one side:
 
 ## 6. Card
 `eng-design-v1`: one question, "Lock this engine design?" (yes / change some), with the stage strip, the side layout and the lore. On yes: `Studio - Locked.md`, then the Coder.
+
+## 7. Art's v1 renders (2026-12-01) and three confirmed choices
+- Sheets: `Art - Engine v1 stages.png`, `Art - Engine v1 side layout.png`, `Art - Engine v1 2x check.png`. Blend `ArtSource/Relic/EngineV1/PH_GrandEngine_v1_s0_v01.blend`.
+- The wheel clears each bay wall by 1.05 m, with 1.05 m behind it; the pit is 1 m below.
+- Confirmed: (1) stage 1 restores the whole south quarter clean; (2) the Casting Wheel stays 7 m at 2× (bars are human-sized, so its moulds are too); (3) the fallen cap pieces lie at the north foot.

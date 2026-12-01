@@ -2,6 +2,50 @@
  "dept": "mechanist",
  "cards": [
   {
+   "id": "eng-design-v1",
+   "title": "Grand Engine v1: lock the engine design",
+   "question": "Lock this engine design so the Coder can build it?",
+   "summary": "Your picks put together: the P1 stepped pyramid at 1.5×, starting as a ruin and rebuilding side by side, with a Casting Wheel on every side and the flywheel in its own bay so it never touches a wall. Once you say yes, the Coder builds it in one pass.",
+   "images": [
+    {
+     "src": "img/Art - Engine v1 stages.png",
+     "caption": "Ruin → first fire (south) → east rebuilt → whole"
+    },
+    {
+     "src": "img/Art - Engine v1 side layout.png",
+     "caption": "One side: hopper left, flywheel in its bay, Casting Wheel right; the wheel clears the walls by 1.05 m"
+    },
+    {
+     "src": "img/Art - Engine v1 2x check.png",
+     "caption": "Ready for 2×: the engine scales, the lever box, hopper, tray and Driver stay human-sized"
+    }
+   ],
+   "details": [
+    "Why a stepped pyramid: the Ancients built the Grand Engine as a temple, and their rite was a climb. The four steps are the four strokes: intake at the bottom (where you feed it), then compression, power and exhaust at the top. The apex is where the power leaves as the beam.",
+    "The steps carry the heat up and out, so frost never settles on a running engine. The four corner towers are the four sides' watch towers, and each is its arm's one great exhaust.",
+    "Why a ruin: the Great Burnout threw the apex down and toppled three towers; only the core survived. You don't build the Grand Engine, you restore it.",
+    "How it rebuilds: at the start it is a frosted ruin. The first ignition restores the south quarter. Each side you open rebuilds its quarter in one short moment (the stones lift into place, the tower lights). With all four, the apex goes back on and the beam fires.",
+    "Every side is laid out the same: fuel in on the left (hopper), the flywheel in the middle with the lever box in front, bars out on the right (the Casting Wheel flips them onto a ramp into a tray). Input and output on the same side, as you asked.",
+    "The flywheel stands in an open notch cut through the steps, with a pit below, so it never touches a wall.",
+    "Size 1.5× (44 m base). To try 2× later, only the stone and the machinery grow; the parts you touch stay human-sized, so it's one number to change.",
+    "No glow from below; the light is at the top (tower caps, apex, beam). Grey box (stage 0)."
+   ],
+   "recommended": "yes",
+   "options": [
+    {
+     "id": "yes",
+     "label": "Yes, lock it",
+     "detail": "The Coder builds it in one pass."
+    },
+    {
+     "id": "change",
+     "label": "Change some",
+     "detail": "Say what."
+    }
+   ],
+   "report": "reports/Mechanist - Grand Engine design v1.md"
+  },
+  {
    "id": "eng-scale",
    "title": "Engine size: 1×, 1.5× or 2×?",
    "question": "How big should the Grand Engine be?",
