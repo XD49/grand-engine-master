@@ -58,16 +58,17 @@ Systems Designer, 2026-12-02. For the Lead and Art (Art leads the look and the c
 **What's locked:**
 - The build area is the heat area.
 - **Every building needs heat to be placed, except walls on the Gasket footing.**
-- R = **46 + 15 per stage**: 46 / 61 / 76 / 91 / 106.
+- R = **50 + 15 per stage**: 50 / 65 / 80 / 95 / 110. The base was raised from 46 for the director's note "make sure it reach some ore in the begining too": at 46 the two outer ring-0 patches (iron at −30°, copper at +30°) poked 2–4 m past the heat.
 - The heat passes the Gasket wall on the axis at **stage 2**, then keeps growing outside for ring 2.
 
 **What that gives:**
-- **Ring 1:** the axis patches at stage 1 (61 ≥ 55.5); the ±45° flanks at stage 2 (76 ≥ 65.2).
-- **Ring 2:** the axis at stage 3 (91 ≥ 79.5).
-- **The court's corners (104):** stage 4.
-- **Knobs:** `heat_base_m` 46, `heat_per_stage_m` **15**, `heat_warm_mps` 2, `heat_face_bonus_m` 0.
+- **Ring 0:** fully warm at stage 0. Placement also checks that every ring-0 tile is inside R0 − 1.
+- **Ring 1:** the axis patches at stage 1 (65 ≥ 55.5); the ±45° flanks at stage 2 (80; they sit at 65.2, right on the edge at stage 1).
+- **Ring 2:** the near edge on the axis just at stage 2 (80 ≥ 79.5); most of it at stage 3.
+- **The court's corners (104):** stage 4 (110).
+- **Knobs:** `heat_base_m` **50**, `heat_per_stage_m` **15**, `heat_warm_mps` 2, `heat_face_bonus_m` 0.
 
-The earlier "+10" sections above are replaced by this. Art's v05 confirm sheet is on the board; the Coder hand-off waits for the director's yes.
+The earlier "+10" sections above are replaced by this. Director yes on the heat card, 2026-12-02. Art's v05 confirm sheet is on the board; the Coder hand-off waits for the director's yes.
 
 ## Update 2026-12-02: build area = heat, reaching a bit past the wall (director)
 **The director:** "Maybe i think the build area also should be the same as heat area too. It should be abit bigger that the wall right ?"

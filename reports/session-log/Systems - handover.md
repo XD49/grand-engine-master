@@ -140,3 +140,5 @@ Rules:
 - Heat LOCKED (Lead 5d9a19e): build area = heat, 46 + 10/stage, past the wall at stage 3. Coder hand-off held until the look card is answered.
 - LD v06b: lever boss (+0.74, o −1.55, 4.06), B6/B7 ring moved (parts list + P2 doc); deck camera 1.35 m accepted; bar spots (±5, o 3.5) resent. Lead told (Coder note 4).
 - Heat lock amended by the Lead: B +15/stage (46/61/76/91/106), past the wall at stage 2; doc header fixed. front_holes_max 2→3 is csv-only (knobs.csv), so PC1 can rerun without code.
+- Director yes on the heat card ('reach some ore in the beginning'): R46 missed the outer ring-0 patches (48–50) → heat_base_m 50 (50/65/80/95/110) + ring-0 radial placement check. Coder hand-off sent (field_shape 2, arc line, 4 knobs, CanPlace heat check + footing exception, ring-0 check, bot check). Lead told; Art needs R0 = 26.5 m out.
+- Lead crossed again (lock +15, 46); replied: done; asked them to amend Studio - Locked heat_base 46→50. Art told the final: +15, base 50, start 26.5 m out; +10 retired.
