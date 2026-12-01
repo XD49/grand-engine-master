@@ -115,6 +115,13 @@ Everything above "UPDATE" is history. Uncommitted at this point; the Lead commit
 - A: hopper (top z 4.9, under the headers) + chute to the block + belt stub from the SE ground (kept behind the station camera) + sunken ash pit with grate at the outer corner. B: brass dial on the centre pit floor, 4 quadrant sectors 1-3-4-2, sector 1 (SE) lit ember. C: moat 15.5–17.5 m out, 1 m deep, coolant on S+E and ice on N+W (split at the SW corner, so the iso shows both), 4 bridges with low curbs. D: L-shaped grate per quadrant over a 6 m shaft, dull orange glow plane at the bottom; the towers stand on cross beams.
 - Next: GM builds the card. Then the points of interest (World environment v0 3b): stage-0 shapes only while idle; paintings wait for the director's answer on environment v2.
 
+**#29 God Engine look and reveal: pictures DONE (2026-12-01), GM builds the card.**
+- Blender: `tools/blender/make_godengine.py -- looks|ge|horizon|home` (Eevee, a custom fog shader: distance fog plus a mist layer that lifts top-down; `set_fog(k, H, mist, col)`). `home` runs on the Surround D blend. Blends: `ArtSource/Concept/GodEngine/GE_GodEngine_{horizon,home}_s0_v01.blend`; renders in `ArtSource/Concept/GodEngine/renders/`.
+- Sheets: `tools/comfy/make_godengine_sheets.py` -> `reports/board/img/Art - God Engine {three looks, size strip, R1 horizon strip, R2 under Home, R3 temples, extra lightning}.png`.
+- Gotchas: `R.cam` clips at 400 m (the wrapper sets 80 km). Fog colour must match the sky at the horizon, or the fogged god shows as a hard flat shape. Don't scale the Surround D ground (it covers the shafts); use a ring. Grate bars hide the glow at low angles, so use a steep camera.
+
+**#29 v2 (GM final picks, doc section 7): DONE.** Modes `v2 | lineup | home2` in `make_godengine.py` (~40x: Ring, Cathedral, Sleeper; Home on a 60 m plateau, cliff, then a frozen sea as the barrier, god 3.5 km out). Sheets: `Art - God Engine v2 {silhouettes in fog, reveal strip, size line-up, under Home}.png`. The v1 sheets (x100, L1/L2/L3) are kept but superseded. Open: the Sleeper is very faint in fog (only ~200 m high); give it more height if the director likes it.
+
 **Open / next:**
 1. Wait for the director on art-ps2-calib r3 and art-palette deep night.
 2. **#26 (GM leads):** the engine is option 2, the **Flywheel Throne**. Art helps with grey-box options for the empty area around the 4 towers once the GM asks.
