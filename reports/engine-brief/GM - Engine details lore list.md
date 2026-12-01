@@ -40,3 +40,14 @@ Letters or alphabets; fantasy runes; skulls, faces, statues of people; gothic ar
 1. Are the four step motifs (open valve, closed valve, dot row, vents) readable at 128 px/m from the factory camera, or should only step 3's dot row carry the script?
 2. Can the dot row light dot by dot in firing order with the glow atlas (one emissive strip per side)?
 3. Does the Governor crown work as the apex in the far side view and keep the pyramid silhouette?
+
+## Art's 7 questions (art-ps2-try round 8), GM answers
+| # | Art's draft | GM | Answer |
+|---|---|---|---|
+| 1 | Firing-order script only, replacing the v13 runes; a frieze band or only the dial and doors? | **Keep** | Both: each step gets its band under the cornice (step motifs above), step 3's big 1-3-4-2 dot row is the main one, plus the dial and doors. If it's too busy at 128 px/m, keep only step 3, the doors and the dial. |
+| 2 | Ashlar in 0.5 m courses, a heavier plinth course; do courses count strokes? | **Keep + change** | Courses get **shorter going up** (compression: the stone squeezes). One small dot every 4th block on the plinth course only (the stroke count); nothing on the other courses. |
+| 3 | Iron clamps with 2 rivets, riveted tower bands; iron, steel, or brass/bronze? | **Change** | **Cast iron** for structure (clamps, tower bands = liner rings), mid grey, not near-black. **Brass/bronze** for the holy and working parts (dial, lever box, Casting Wheel moulds, tray, the Governor crown). **Bolted steel** = the player's own parts only. |
+| 4 | Round seal-door with a toothed ring frame instead of a square iron door? | **Keep** | Yes: culture B for doors. Its lock is the 1-3-4-2 dots on the ring, with a plus at the centre. |
+| 5 | Louvres under tower caps; drain slots at the plinth? | **Keep + change** | Louvres yes. Drains become **coolant drains**: the temple was cooled with the God Engines' coolant (the world's water), so pale-green stains and white salt crust run from each drain (matches the environment doc). |
+| 6 | One guardian plate per side; which mark? | **Change** | The **plus with that side's arm filled in**, plus that side's number in dots. **South 1, east 3, north 4, west 2**, so waking the sides in play order follows the firing order 1-3-4-2 (the lore easter egg). |
+| 7 | Frost, soot, rain streaks; anything lore-specific? | **Keep + add** | Add **over-rev burn scars**: heat-blued, cracked stone in rays around the tower tops and the apex (the Burnout blew out of the top); **impact marks** where the cap pieces fell on the north foot; frost thicker on the north (shade). Restored quarters: fresh soot, no frost, oil drips under the heads. Nothing burns from below. |
