@@ -26,6 +26,7 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | (director) | **Raid rate is driven by engine shipping, not by building progression or play time**; slow builders must not get a calmer game. Target feel: **always a little overwhelmed, never too much or too little**; tune by playtest. | Systems, Coder |
 | 2026-12-01 | (director) | **Concept art stays on the PS2 look** (not PS1), and not too high resolution. The textures must **not be too real** (a past project overshot). **Test first:** style calibration card (#19). | Art |
 | 2026-12-01 | sys-nest | **Nest twist = the Warm Crater**: a cleared nest crater becomes a new resource, likely a **new fuel beyond coal**, unlocked in a later phase (you return to the old nest). The nest is very tough; it's where you **first learn the airstrike**, rare and ultimate early, used constantly late game when overwhelmed. **Many call-downs**: airstrike, airdropped turret, supply drop and more (Systems is drafting the roster and timing). | Systems, Coder, GM, Art |
+| 2026-12-01 | (director) | **Side order is the player's choice** (B). Opening **adjacent** sides is the fun default, so the east breach plan stands. Following the firing order 1-3-4-2 can be a later **easter egg or bonus**. The firing order should play a bigger role later in the game; **ideas parked, think later**. | Systems, GM |
 
 ## Not locked yet (on the board)
 - God name: the director leans towards "the Grand Engine is the god, the player is its Master"; GM proposes "the Waking Engine" for the base machine.
