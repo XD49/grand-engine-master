@@ -620,7 +620,7 @@ namespace GrandEngine
             yield return Step(target, stop);
         }
 
-        static List<Vector3> RouteAroundEngine(Vector3 from, Vector3 to)
+        public static List<Vector3> RouteAroundEngine(Vector3 from, Vector3 to)
         {
             float h = EngineCore.Half + 0.35f, k = EngineCore.Half + 3f; // block plus the walker's radius; corners well clear
             var path = new List<Vector3>();

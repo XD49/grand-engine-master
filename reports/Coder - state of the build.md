@@ -91,7 +91,7 @@ Last prerelease: `graybox-v8.2-draft1` (2026-11-30). `main` is still v7.4, the l
 
 ## Known bugs and risks
 1. **The burn HUD covers the stack tops** in the director's camera framing.
-2. **The bot gets stuck walking** 3 times in 20 minutes on the relic build and teleports. The relic's collider or the lever boxes likely changed the walk paths. This is not seen in older logs.
+2. **The bot gets stuck walking** 3 times in 20 minutes on the relic build and teleports. (Correction, same day: it isn't the relic. The slice 2 logs show it too: the bot walked straight into the 31 m engine block when crossing to the far side. Fixed; see `Coder - fix tier order and stuck walks.md`.)
 3. **Tier order in the PACE line looks wrong:** tier 2 is reached at 0:09 and tier 3 at 0:15, before tier 1 at 0:19. The tier conditions (`sides:2` and `sides:3`) don't require the earlier tier, so winning breaches skips ahead. Pacing numbers can't be trusted until this is fixed.
 4. **Research is slow on this branch:** 4 of 26 in 20 minutes, against 19–21 of 26 in 40 minutes before. That may only be the shorter run, plus the bot spending time on breaches. Needs a 40-minute re-run.
 5. **Fights are too safe for the bot:**

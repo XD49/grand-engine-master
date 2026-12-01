@@ -9,13 +9,13 @@
     },
     {
       "dept": "coder",
-      "doing": "#2 done: tier order + stuck walks fixed (Pacing.cs, BotPlayer.cs), 40-min bot run: 0 teleports, tiers in order, 0 errors. Not committed",
+      "doing": "Free lane: 17 edit-mode rule tests pass (Editor/Tests/RuleTests.cs); save groundwork plan written (proposal only). Not committed",
       "waiting": "#3 (sys-loop approval), #8 (engine pick), #9 (Lead's go on placeholder sounds)",
       "blocked": ""
     },
     {
       "dept": "art",
-      "doing": "#14: Drill, Big drill, Wall, Smelter stage-0 grey boxes done in ArtSource/Buildings/ (FBX + renders), notes in reports/Art - Building grey boxes s0.md",
+      "doing": "#17: Belt and Inserter stage-0 grey boxes done in ArtSource/Buildings/ (FBX + renders), notes in reports/Art - Logistics grey boxes s0.md",
       "waiting": "director's answer on art-colours and art-palette; the Coder swaps grey boxes in after Build A (#13)",
       "blocked": ""
     },
@@ -27,8 +27,8 @@
     },
     {
       "dept": "mechanist",
-      "doing": "M1 #7: loop names v0 done; one card (names + casino-word fixes) drafted, with 2 before/after HUD mocks in board/img/",
-      "waiting": "God name: then I post the card",
+      "doing": "#15 Lore whole picture v0 done (with region map + timeline); #7 loop-names card ready to post",
+      "waiting": "God name (locks #7 and the god part of #15)",
       "blocked": ""
     }
   ]

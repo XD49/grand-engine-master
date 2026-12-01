@@ -1,0 +1,156 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace GrandEngine.Tests
+{
+    // Edit-mode checks of the game's rules: fast, no scene, no Play mode.
+    // Run: unity command test run --mode editor --filter GrandEngine.Tests
+    public class RuleTests
+    {
+        // ---------------- the shift grade (engine shift and strike call share it) ----------------
+        const float C = 0.85f, H = Tune.WinHalf; // a window centre inside the Draft 1 zone 0.77-0.93
+        static float P => H * 0.23f;           // Draft 1 perfect share
+
+        [TestCase(0.70f, 0, TestName = "Grade: well before the window is short")]
+        [TestCase(0.80f, 0, TestName = "Grade: just before the window is short")]
+        [TestCase(0.81f, 1, TestName = "Grade: early in the window is clean")]
+        [TestCase(0.85f, 2, TestName = "Grade: the window centre is perfect")]
+        [TestCase(0.86f, 2, TestName = "Grade: just off centre is still perfect")]
+        [TestCase(0.89f, 1, TestName = "Grade: late in the window is clean")]
+        [TestCase(0.90f, 3, TestName = "Grade: past the window is over-rev")]
+        [TestCase(1.00f, 3, TestName = "Grade: hitting the limiter is over-rev")]
+        public void Grade(float rev, int expected) => Assert.AreEqual(expected, Tune.Grade(rev, C, H, P));
+
+        [Test]
+        public void Grade_WiderPerfectZoneOnlyTurnsCleanIntoPerfect()
+        {
+            // Wide throat (engine tree) widens perfect; it must never change short or over-rev.
+            for (float r = 0.6f; r <= 1.0f; r += 0.005f)
+            {
+                int narrow = Tune.Grade(r, C, H, H * 0.23f), wide = Tune.Grade(r, C, H, H * 0.345f);
+                if (narrow == 0 || narrow == 3) Assert.AreEqual(narrow, wide, $"rev {r}");
+                else Assert.GreaterOrEqual(wide, narrow, $"rev {r}");
+            }
+        }
+
+        [Test]
+        public void Draft1Zone_FitsUnderTheLimiter()
+        {
+            Assert.Less(Tune.WinCenterHi + Tune.WinHalf, 1f, "the latest window must close before the rev limiter");
+            Assert.Greater(Tune.WinCenterLo - Tune.WinHalf, 0f);
+        }
+
+        // ---------------- economy rules ----------------
+        [Test]
+        public void PushCost_NeverDropsAsYouPush()
+        {
+            for (int p = 0; p < 20; p++) Assert.LessOrEqual(Tune.PushCost(p), Tune.PushCost(p + 1));
+            Assert.AreEqual(1, Tune.PushCost(0));
+        }
+
+        [Test]
+        public void ChargeMult_GrowsButLessForEachMore()
+        {
+            Assert.AreEqual(1f, Tune.ChargeMult(0), 1e-4f);
+            float last = 1f, lastGain = float.MaxValue;
+            for (int n = 1; n <= 6; n++)
+            {
+                float m = Tune.ChargeMult(n), gain = m - last;
+                Assert.Greater(gain, 0f, $"charge {n} adds nothing");
+                Assert.Less(gain, lastGain + 1e-5f, $"charge {n} adds more than the one before");
+                last = m; lastGain = gain;
+            }
+        }
+
+        [Test]
+        public void Odds_AreShownHonestly()
+        {
+            Assert.AreEqual("1 in 300", Surges.OneIn(1f / 300f));
+            Assert.AreEqual("never", Surges.OneIn(0f));
+        }
+
+        // ---------------- data from the sheet ----------------
+        [Test]
+        public void Csv_ReadsQuotedCommasAndEscapes()
+        {
+            var rows = Pacing.Csv("a,b\n1,\"two, \"\"quoted\"\"\"\n");
+            Assert.AreEqual(2, rows.Count);
+            Assert.AreEqual("two, \"quoted\"", rows[1][1]);
+        }
+
+        [Test]
+        public void TiersCsv_IsInOrderAndTargetsRise()
+        {
+            var ta = Resources.Load<TextAsset>("Data/tiers");
+            Assert.IsNotNull(ta, "Resources/Data/tiers.csv is missing");
+            var rows = Pacing.Csv(ta.text);
+            float last = -1f;
+            for (int i = 1; i < rows.Count; i++)
+            {
+                Assert.AreEqual((i - 1).ToString(), rows[i][0].Trim(), "tier indexes must run 0, 1, 2...");
+                float t = float.Parse(rows[i][2], System.Globalization.CultureInfo.InvariantCulture);
+                Assert.Greater(t, last, $"tier {i - 1} target must come after the one before");
+                last = t;
+            }
+        }
+
+        [Test]
+        public void Tiers_AreALadder()
+        {
+            // The bug fixed on 2026-12-01: opening sides "reached" tiers 2 and 3 before tier 1 Automation.
+            var open = (bool[])Fight.Open.Clone(); var done = new HashSet<string>(Tech.Done);
+            try
+            {
+                Pacing.Begin();
+                Tech.Done.Clear();
+                for (int i = 0; i < 4; i++) Fight.Open[i] = i < 3; // 3 sides open, Automation not researched
+                Pacing.Tick(1f);
+                foreach (var t in Pacing.Tiers) if (t.index >= 1) Assert.Less(t.reachedAt, 0f, $"tier {t.index} reached before tier 1");
+                Tech.Done.Add("automation");
+                Pacing.Tick(1f);
+                foreach (var t in Pacing.Tiers) if (t.index >= 1 && t.index <= 3) Assert.GreaterOrEqual(t.reachedAt, 0f, $"tier {t.index} should follow tier 1");
+            }
+            finally
+            {
+                for (int i = 0; i < 4; i++) Fight.Open[i] = open[i];
+                Tech.Done.Clear(); foreach (var d in done) Tech.Done.Add(d);
+            }
+        }
+
+        // ---------------- the bot's walk round the engine ----------------
+        [Test]
+        public void BotRoute_GoesRoundTheEngine()
+        {
+            var south = new Vector3(1.5f, 0, -16.2f); var north = new Vector3(2f, 0, 18.5f);
+            var route = BotPlayer.RouteAroundEngine(south, north);
+            Assert.AreEqual(2, route.Count, "south to north needs two corners");
+            foreach (var c in route) Assert.Greater(Mathf.Max(Mathf.Abs(c.x), Mathf.Abs(c.z)), EngineCore.Half + 1f);
+            Assert.AreEqual(0, BotPlayer.RouteAroundEngine(south, new Vector3(10f, 0, -30f)).Count, "a clear line needs no detour");
+        }
+
+        // ---------------- engine words only (hide-casino-words rule) ----------------
+        static readonly Regex Literal = new Regex("\"(?:[^\"\\\\]|\\\\.)*\"");
+        static readonly Regex Casino = new Regex(@"\b(jackpots?|payouts?|pays|spins?|bets?|gamble|casino|odds|cards?|in your hand)\b", RegexOptions.IgnoreCase);
+
+        [Test, Ignore("Known leaks waiting on board card code-casino-words; un-ignore once the words are replaced")]
+        public void PlayerText_HasNoCasinoWords()
+        {
+            var hits = new List<string>();
+            foreach (var f in Directory.GetFiles(Path.Combine(Application.dataPath, "_Game/Scripts"), "*.cs"))
+            {
+                var lines = File.ReadAllLines(f);
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    var line = lines[i];
+                    if (line.TrimStart().StartsWith("//") || line.Contains("Telemetry.Log")) continue;
+                    foreach (Match m in Literal.Matches(line))
+                        if (Casino.IsMatch(m.Value)) hits.Add($"{Path.GetFileName(f)}:{i + 1} {m.Value}");
+                }
+            }
+            Assert.IsEmpty(hits, "Casino words in player text:\n" + string.Join("\n", hits));
+        }
+    }
+}

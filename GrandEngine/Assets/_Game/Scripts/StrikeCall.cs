@@ -93,7 +93,7 @@ namespace GrandEngine
         void Release()
         {
             Revving = false;
-            int r = Rev >= 1f || Rev > WinHi ? 3 : Rev < WinLo ? 0 : Mathf.Abs(Rev - WinCenter) <= PerfectHalf ? 2 : 1;
+            int r = Tune.Grade(Rev, WinCenter, Tune.WinHalf, PerfectHalf);
             Call(Aim, r);
         }
 

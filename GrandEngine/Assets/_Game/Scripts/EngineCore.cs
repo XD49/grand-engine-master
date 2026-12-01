@@ -480,7 +480,7 @@ namespace GrandEngine
             if (!Revving) return;
             Revving = false;
             if (State != EngineState.Burning) return;
-            int r = Rev >= 1f || Rev > WinHi ? 3 : Rev < WinLo ? 0 : Mathf.Abs(Rev - WinCenter) <= WinHalf * EngineTree.PerfectFrac ? 2 : 1;
+            int r = Tune.Grade(Rev, WinCenter, WinHalf, WinHalf * EngineTree.PerfectFrac);
             Telemetry.Log("shift", "result", Tune.ShiftName[r], "rev", Rev, "win_lo", WinLo, "win_hi", WinHi, "heat", Heat, "in_red", InRed);
             if (DraftOne.On) ShiftSounds.Shift(r); // Draft 1: the shift sounds on the release, like the lab
             Push(r);

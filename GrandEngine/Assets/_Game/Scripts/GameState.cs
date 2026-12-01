@@ -23,6 +23,10 @@ namespace GrandEngine
         public static readonly float[] ShiftHeat = { 0.6f, 1f, 0.75f, 2.6f };
         public static readonly float[] ShiftStep = { 0.5f, 1f, 1f, 1f };
         public static readonly string[] ShiftName = { "SHORT SHIFT", "CLEAN SHIFT", "PERFECT SHIFT", "OVER-REV" };
+        // One rule for every rev-and-release (the engine shift and the strike call): 0 short, 1 clean, 2 perfect, 3 over-rev.
+        // Covered by Editor/Tests/RuleTests.cs.
+        public static int Grade(float rev, float center, float half, float perfectHalf)
+            => rev >= 1f || rev > center + half ? 3 : rev < center - half ? 0 : Mathf.Abs(rev - center) <= perfectHalf ? 2 : 1;
         // v6.6 risk: no fuse, no timer. Inside the red there is a hidden safe margin (about 3-5 clean pushes deep, never shown),
         // then the real limit hides a random way further on. Over-revs eat the margin fast. Tolerance research grows it.
         public const float RedGrace = 16f, GracePerTolerance = 3f, LimitSd = 9f, ChargeLimitSd = 2.5f;
