@@ -18,3 +18,10 @@ Send "continue" to: Art (was rerunning frost round 4 with the LD's final blob ru
 
 ## Board
 No answer-first cards open right now. Next: Art's frost and ore patch card.
+
+## Night plan (director OK, 2026-12-02)
+- Tutorial committed (5a22dae): 12 steps pass, first raid 12.2 min, no freeze.
+- Bot runs move to Playtester (PC1) (Remote Control peer "Playtester (PC1)"). PC1 pulls each Lead commit, runs tools/bot/, pushes logs only to reports/playtest/. Lead relays results to the Coder; Lead `git pull --rebase` before each commit.
+- Coder order: bot scripts to tools/bot/ → Z2 trays → build line A + Gasket v04 + ore (O1 default) → R3 + frozen ore → HUD v1 + #41 (GM words OK).
+- Open card: art-frost-r4 (O1/O2/O3). Stray board copy https://claude.ai/artifact/3R5p5XXU6Y9zXh8J5zQjuX: ask the director before deleting.
+- Morning report for the director: what was built and tested, PC1 numbers, anything broken.
