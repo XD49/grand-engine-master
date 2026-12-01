@@ -20,6 +20,7 @@ R = P.R
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
 VER = arg("--ver", "v01")
+RONLY = "--renders-only" in argv                       # card renders of an existing version: no export, no blend save
 ROOT = R.ROOT
 SRC = os.path.join(ROOT, "ArtSource", "Props", "InspectionPort"); RD = os.path.join(SRC, "renders"); os.makedirs(RD, exist_ok=True)
 
@@ -123,16 +124,17 @@ def tree(o):
 if __name__ == "__main__":
     root = build()
     path = os.path.join(SRC, "PH_InspectionPort_s0_%s.fbx" % VER)
-    if os.path.exists(path): print("EXISTS, not overwriting:", path); sys.exit(0)
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in tree(root): o.select_set(True)
-    bpy.ops.export_scene.fbx(filepath=path, use_selection=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
+    if os.path.exists(path) and not RONLY: print("EXISTS, not overwriting:", path); sys.exit(0)
+    if not RONLY:
+      bpy.ops.object.select_all(action="DESELECT")
+      for o in tree(root): o.select_set(True)
+      bpy.ops.export_scene.fbx(filepath=path, use_selection=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
                              bake_space_transform=False, object_types={"EMPTY", "MESH"}, add_leaf_bones=False, bake_anim=False,
                              mesh_smooth_type="FACE")
-    ms = [o for o in tree(root) if o.type == "MESH"]
-    print("EXPORTED", path, "STATS verts %d tris %d nodes %d" % (sum(len(o.data.vertices) for o in ms),
+      ms = [o for o in tree(root) if o.type == "MESH"]
+      print("EXPORTED", path, "STATS verts %d tris %d nodes %d" % (sum(len(o.data.vertices) for o in ms),
           sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in ms), len(list(tree(root)))))
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SRC, "PH_InspectionPort_s0_%s.blend" % VER))
+      bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SRC, "PH_InspectionPort_s0_%s.blend" % VER))
     # context for the renders only: the deck sides, the lever box v02 (as the LD places it), the Casting Wheel slot below, a 1.8 m Driver
     obj("Deck_L", [box((-2.0, -1.0, -0.3), (-1.2, 1.0, 0))], "deck"); obj("Deck_R", [box((1.2, -1.0, -0.3), (2.0, 1.0, 0))], "deck")
     obj("Pit", [box((-1.2, -1.0, -2.6), (1.2, 1.0, -1.7))], "pit")
@@ -149,9 +151,17 @@ if __name__ == "__main__":
     drv.hide_render = True
     shots = [("top", R.cam("C_top", (0, -0.5, 6), look=(0, -0.49, 0), ortho=2.8), 1600, 1400),
              ("eye", R.cam("C_eye", (-0.2, -1.9, 1.75), look=(0, -0.45, -0.3), lens=28), 1600, 1000)]
-    for nm, cam, w, h in shots:
+    for nm, cam, w, h in (shots if not RONLY else []):
         sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = w, h
         sc.render.filepath = os.path.join(RD, "IP_%s_%s.png" % (nm, VER)); bpy.ops.render.render(write_still=True); print("WROTE", sc.render.filepath)
     drv.hide_render = False
     sc.camera = R.cam("C_iso", (3.6, -4.2, 3.4), look=(0, 0, 0.3), lens=35); sc.render.resolution_x, sc.render.resolution_y = 1600, 1000
-    sc.render.filepath = os.path.join(RD, "IP_iso_%s.png" % VER); bpy.ops.render.render(write_still=True); print("WROTE", sc.render.filepath)
+    if not RONLY:
+        sc.render.filepath = os.path.join(RD, "IP_iso_%s.png" % VER); bpy.ops.render.render(write_still=True); print("WROTE", sc.render.filepath)
+    else:   # card views: the Master's own look down (eye 1.65 m, standing at o -0.15, the box behind the ring) and a factory-style iso
+        drv.hide_render = True
+        for nm, cam in (("card_master", R.cam("C_m", (0.0, -1.45, 1.65), look=(0, -0.35, 0.0), lens=24)),
+                        ("card_iso", R.cam("C_i", (-4.2, -5.0, 5.2), look=(0, 0.0, 0.2), lens=40))):
+            sc.camera = cam; out = os.path.join(RD, "IP_%s_%s.png" % (nm, VER))
+            if os.path.exists(out): print("EXISTS", out); continue
+            sc.render.filepath = out; bpy.ops.render.render(write_still=True); print("WROTE", out)

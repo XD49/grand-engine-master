@@ -35,3 +35,13 @@ The strip is 2.4 × 2.0 m.
 - **The LD:** take out `PulpitGrate` and leave the hole for this model (or keep the slats as the fallback).
 - **The GM:** check the look.
 - **Stage 1 (later):** the 128 px bronze texture, and wear on the walked panels.
+
+## GM OK (2026-12-02)
+- v01 is OK. The clockwise order is right as the Master faces the god, and the big tick toward the god reads as TDC. Bronze darker than the lever's brass is right.
+- **The power panel stays solid**, as on the Throw: it is the glyph's one fixed mark, under the Master's front foot, and worn bright. If the Coder's iso check shows the Casting Wheel's gate hidden, open the other three panels wider (fewer or thinner bars). Never pierce power.
+
+## LD OK (2026-12-02)
+- In the game on every face (Trays v05c), 0 clashes. PulpitGrate and its pan are gone. The Coder parents the FBX to `InspectionPort_root` (a 0, o −1.0, top 3.9, same turn as LeverBox_root) with a zero local transform.
+- The pad covers o −1.95..−1.02, so the lever box plinth and boss sit on solid bronze. The ring covers o −0.98..−0.02, which takes in the Master's stand spot (o −0.4).
+- **Rule for later versions:** keep the frame's outer 6 cm rim solid. The LD's rail posts (a ±0.7, 6 cm square) stand on it at o −0.06..0 and o −2.0..−1.94.
+- Card sheet: reports/board/img/Art - Inspection Port v01.png (script tools/comfy/make_inspection_port_sheet_v01.py; renders IP_card_master_v01 / IP_card_iso_v01).
