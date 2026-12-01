@@ -89,6 +89,7 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-02 | ld-map-rings | **L2 Three Rings, South First** (224 x 224 m): ring 0 at 14-20 m, ring 1 at 30-38 m, ring 2 at 45-55 m from the fixed 1.5x square; reserve ring 14.5 m; **ore stays put when the engine toggles 2x**. L1/L3 stay as test settings. | Level Designer, Systems, Coder |
 | 2026-12-02 | ld-start-area | **S2, try it first**: the old knee-high forecourt wall is liked. **Revise: the court must be symmetric on all sides**, not made only for the south side (each face gets the same forecourt; only the south opens first). | Level Designer, GM, Art, Systems |
 | 2026-12-02 | ld-raid-routes | **R3 Smoke fronts**: broad swarms from wide fog fronts that shift each surge. "It will be the hardest and I like it." | Level Designer, Systems, Coder, Art, Sound |
+| 2026-12-02 | (director, chat) | **First-10 retune: use Systems' numbers everywhere, as a trial** ("try it with this first, can change later"): mine_time_s 0.8, burn_eat_s 2.5, cool_grace_s 20, first_burn_floor_s 60, ignite_min_load 8 + needs ore, mine_rhythm on, first_raid_by_min 12 (reports/Systems - Tutorial build order (for the Coder).md). All stay knobs. | Coder, Systems |
 
 ## Not locked yet (on the board)
 - Engine: objectives approved; next a play test of mouths, ore distance and the 1.5x outline, then the shape and the Art direction pass.
