@@ -103,3 +103,9 @@ Art Director, 2026-12-02, made on the Lead's go-ahead under rule 17: layout geom
   - `renders/FC_EO_iso_v08.png` (all 4 faces);
   - `renders/FC_EO_lips_a_v08.png` (one Lips pair with its hood).
 - **Rebuild v07:** `-- --ver v07`.
+
+## v09 (2026-12-02): hood under 1.8 m (LD grey box v05 rule)
+- **File:** `PH_EngineOutline_s0_v09.fbx`. Same as v08 (8,008 verts / 13,332 tris, 59 nodes) except the hood brows.
+- **Hood:** slab 1.52..1.58, with a sloped cap 1.66 at the front and 1.80 at the wall. It still projects 0.3 m over the tray's back strip, per the GM. Change it with `-- --hoodpj 0` if the LD wants it flush (o ≤ 0).
+- **Arches and positions:** as v08. One per basin at ±11.5 / ±13.5 (the LD's alternative and the GM's spec), with the plate bay ±5 kept (Systems: hold it until sys-plates-out).
+- **Use v09, not v08.**

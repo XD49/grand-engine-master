@@ -104,3 +104,9 @@ GM, the team role that owns engine truth, lore and names (the Lexicon). Rules: `
 
 ## Rule reminder (Lead, 2026-12-02)
 - **Only the Lead commits.** GM leaves files uncommitted and sends the Lead the paths.
+
+## Update 2026-12-02 (after compaction)
+- Locked today: Lips A (twin 2×2 stone basins), Gasket 49 m out, F on the Pulpit only, **bar plates P2 = one 9×2 brass shelf**.
+- Done: Trays doc §7 = the **Offering Table** ("bar shelf" on screen): brass top 0.5 m on 4 low round pillars, 3 gutter spouts, 3 inlaid plus marks as future sorting zones. Stairs: GM prefers cut into the face (1 tile in, or flush if step 1 allows); sent to Systems, who sets the numbers with the LD.
+- Uncommitted for the Lead: reports/engine-brief/GM - Trays, forecourt and smoke fronts v0.md, GM - Lever position.md, Mechanist - Lexicon v0.md (Pulpit plates), this note.
+- Next: Systems' stair numbers → check head room and lore; cracked-engine mend with Systems; Governor crown + north wear with Art in the shape step; a Gasket/Blow-by names card with a picture, if the Lead wants one.

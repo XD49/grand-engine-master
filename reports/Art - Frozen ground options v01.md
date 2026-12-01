@@ -4,7 +4,7 @@ Art Director, 2026-12-02. This comes from the director's note on art-frost-s5. A
 
 **The director:** "If the vein is frozen, the ground is probably frozen too, right? Then how can we transition between the two? Are they procedurally generated, based on engine activity and days and nights?"
 
-**Card:** `reports/board/img/Art - Frozen ground options v01.png` (script `tools/comfy/make_frost_ground_options.py`).
+**Card:** `reports/board/img/Art - Frozen ground options v02.png` (v02 after the Systems + LD reads; v01 kept) (script `tools/comfy/make_frost_ground_options.py`).
 - The top row shows the whole court from above, one map per option.
 - The bottom row shows close-ups of one frozen pair, the melt when a face opens, and C's breathing ring.
 - These are schematic plans made with the real v09 ore and frost decals, not renders.
@@ -35,3 +35,21 @@ Art Director, 2026-12-02. This comes from the director's note on art-frost-s5. A
 - **Systems:** should frost ever do anything (no building, slower belts)? Is there an engine heat value C could read later?
 - **LD:** does B's quarter clash with the ring-0 positions or the build line? Which do you prefer?
 - Their reads go here when they come in.
+
+## Reads (2026-12-02) and v02
+- **Systems:**
+  - No new rules: frost is look only, and it should show the build line.
+  - Don't read `EngineCore.Heat`, because it twitches. If C needs a number, add `EngineCore.Warmth`: 0..1, rising over 5 s while running and falling over `cool_grace_s` 20 s.
+  - Make the mask the power field (`Power.Covers`, field_shape 1), so B comes for free and C is later the field × Warmth.
+  - Order: A is the cheapest now.
+- **LD:**
+  - B is the pick. Its quarter is exactly the locked build-line quarter, so the frost edge is the sealed dashed line. Ring 0 is clean.
+  - Clash 1: ring 1 fans out ±80°, so some ring-1 patches cross into a sealed quarter's frost. Clamp it to ≤ 90°, or call them a sealed-side reward (GM/Systems).
+  - Clash 2: melt from the face outward, following the power radius, not from the port.
+- **v02 = the merged B: "frost = the power field".**
+  - Outside the lit field is frozen. Sealed quarters are fully frozen.
+  - Opening a face lights its quarter from the face outward (about 10 s). Each stage (+8 m) pushes the frost back.
+  - The vein frost goes when the light reaches the vein.
+  - C = the field × Warmth (stall), with night later.
+  - Team pick: B; A is the fallback if the ground mask has to wait.
+- **Answer for the director:** "Procedural, yes. It follows the engine's reach now; heat and day/night later."

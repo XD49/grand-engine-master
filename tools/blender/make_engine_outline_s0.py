@@ -20,7 +20,7 @@ import make_forecourt_s0 as FC
 R, P = FC.R, FC.P
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
-VER = arg("--ver", "v08")      # v08: intake A (trays out): recess = plate bay +-5, Lips mouths +-11.5/+-13.5 in the outer face + hood brows; v07: + the 8 intake mouths cut out of COL_Engine (Lead); v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
+VER = arg("--ver", "v09")      # v09: hood top 1.80 (LD); v08: intake A (trays out): recess = plate bay +-5, Lips mouths +-11.5/+-13.5 in the outer face + hood brows; v07: + the 8 intake mouths cut out of COL_Engine (Lead); v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
 GM4 = VER >= "v04"
 COLCUT = VER >= "v06"
 MOUTHCOL = VER >= "v07"
@@ -54,6 +54,8 @@ AXS, FY = (AX,), (H if TRAYA else IN)                        # arch centres (loc
 if TRAYA:
     RX = 5.0; AXS = (11.5, 13.5); AR, ASILL, ASPRING = 0.7, 0.1, 0.6
 HOOD = (10.3, 14.7, 0.3, 1.55, 1.85)                         # v08 brow: x0, x1, projection, bottom, top
+# v09 (LD v05 rule: the hood stays <= 1.8 m): brow slab 1.52..1.58, sloped cap to 1.66 at the front and 1.80 at the wall
+if VER >= "v09": HOOD = (10.3, 14.7, float(arg("--hoodpj", "0.3")), 1.52, 1.68)
 
 def rotk(parts, k):                                          # k = 0 south (face at y = -H), 1 east, 2 north, 3 west (world axes)
     return FC.rot(parts, k)

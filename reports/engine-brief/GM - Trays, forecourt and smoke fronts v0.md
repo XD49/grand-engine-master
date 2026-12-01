@@ -63,3 +63,14 @@ Director: the intake trays are too small. Fuel-in and ore-in should each be **at
 - **Look:** brass dishes on short round plinths (top 0.5 m, lip 5–10 cm, plus-stamped), never stone, so they contrast with the stone Lips. The face gutter becomes a brass channel with a short spout over each plate's back edge.
 - **Lore (replaces "tucked under the Master"):** **"Every bar passes under the Master's feet."** The god leans out at the Lips to take and gives at the centre, beneath the Pulpit; the Master stands over the giving, never on it.
 - **Check passed (Systems):** at the iso pitch the sight line from a plate is ~1.7 m up at the deck edge, under the deck (3.6 m), so the bars stay visible.
+
+## 7. P2, the director's pick: one 9×2 brass shelf (replaces §6's three plates)
+- **On screen:** "bar shelf". **Ancient name: the Offering Table**: one long table under the Master where the people came to take the god's gift.
+- **Look:** a brass top 9×2 m, top at 0.5 m, with a 5–10 cm raised lip all round, resting on **four round cast-iron pillars** with tick-ring collars (low, so inserters reach it from the front and both ends). The front edge carries the **1-3-4-2 dot row**; the top has three faint inlaid plus marks, one per third (they become the sorting zones later: brass dividers drop in at the marks).
+- **The gutter:** one brass channel along the face with **three spouts** over the shelf's back edge (one per third); the rocking gate picks the spout. Bars spread along the table rather than heap in one place.
+- **Lore:** "Every bar passes under the Master's feet" still holds: the table runs under the Pulpit. **"The god takes at the Lips and lays its gift on the Table."**
+- **Contrast kept:** stone Lips at the ends, one long brass Table in the middle, the Pulpit above.
+
+### The stair move (director: "the stairs come in 1 tile so they don't sit over the shelf")
+- GM preference: **cut the stairs into the face** rather than standing them in front of it. Today they run at o 0.45..1.65; moving them in 1 tile puts them at about o −0.55..0.65. That's the director's ask, and it reads as an Ancient stair carved into step 1 (the v2 lore: "a stair cut into the step face"). If the step allows, go **fully in (outer edge flush at o 0)**, which is cleaner still: nothing stands over the Table but the Pulpit deck.
+- Keep the head room (2.0 m over each tread) and the 35° pitch; the landing still meets the deck at x ±2..3.18. Systems and the LD set the exact numbers.

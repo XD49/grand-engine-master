@@ -6,7 +6,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RD = os.path.join(ROOT, "ArtSource", "Environment", "FrostCrust", "renders"); IMG = os.path.join(ROOT, "reports", "board", "img")
 F = lambda s, b=True: ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf" if b else "C:/Windows/Fonts/arial.ttf", s)
 ORANGE, TXT, BG, GREY, CY = (255, 176, 74), (240, 236, 228), (34, 32, 34), (160, 156, 150), (120, 210, 255)
-VER = "v08"
+VER = "v09"
 def ld(n, w, h): return Image.open(os.path.join(RD, n)).convert("RGB").resize((w, h), Image.LANCZOS)
 def cap(d, xy, t, s=13, fill=TXT):
     x, y = xy; d.rectangle([x - 5, y - 3, x + d.textlength(t, font=F(s)) + 5, y + s + 5], fill=(20, 18, 20)); d.text((x, y), t, font=F(s), fill=fill)

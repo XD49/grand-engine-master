@@ -334,3 +334,6 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
   - The LD needs to re-run the grey box clash with v08 and its new trays.
 - **Pulpit lever box (UI ask 2):** still held. Ask the Lead whether the trays-out pick moves the Pulpit.
 - Nothing committed (the Lead commits).
+- **Lead (late):** outline v07 committed (28fbaa1); Coder and LD use v07 for now; v08 waits for the new trays. UI OK'd the state icons. For a later icon v02 only: NoInput has about 330 px of #343A44, a bit darker than the plate fill #3A3F46. It's barely visible, so leave it for now.
+- **Frost options v02:** Systems + LD reads folded in (B = the power field; melts from the face). The card is `Art - Frozen ground options v02.png`, and the doc has a Reads section. Open for the GM/Systems: ring 1's spread vs B.
+- **Outline v09:** the hood is ≤ 1.80 (LD rule); it otherwise equals v08, so use v09. The LD trays v04 (2 m out pits) are in. The LD should clash-check v09 + trays v04; then the Coder can switch.
