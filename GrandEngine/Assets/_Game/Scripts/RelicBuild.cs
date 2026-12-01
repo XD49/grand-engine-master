@@ -153,12 +153,7 @@ namespace GrandEngine
         {
             get
             {
-                if (Layout.TraysOn)
-                {
-                    var src = LayoutModels.Source(LayoutModels.Trays);
-                    var p = src ? LayoutModels.Find(src, "Lever_pivot") : null;
-                    if (p) return p.position; // on the Pulpit deck (y 3.9 in v03)
-                }
+                if (Layout.TraysOn) return Layout.LeverSouth; // P2: the lever spot knobs (or the LD's Lever_pivot with lever_spot_model 1)
                 return new Vector3(1.5f, 0f, -(EngineCore.Half - 0.5f));
             }
         }

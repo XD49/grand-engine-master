@@ -1,8 +1,26 @@
-# Coder handover (updated 2026-12-02 ~06:00)
+# Coder handover (updated 2026-12-02 ~09:00)
 
 Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push or switch branches; the Lead commits.
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
+
+## DONE 2026-12-02 ~09:00: bot freeze fix + outline v12 (uncommitted)
+- BotPlayer.ReadyToBurn: false while E.QueueFull || E.TrayFull (the 9-16 min freeze: tray 40 -> Burn -> LoadEngine loop, all 6 R3 passes + PC1).
+- BotPlayer.Mine: skips d.Frozen veins (second freeze).
+- Bot feed rows 6 (coal) / 7 (ore): row 5 is the walk lane (Systems).
+- outline_model_ver 12; climb check: up one flight, deck y 3.98, down the other; 28 tests pass.
+- Checks: 14-min bot = 5 plans, 7 burns (1 meltdown), held 13/13, 0 place fails, 0 teleports, no freeze, ignites from the deck. 7-min bot rows 6/7 clean.
+- Next: radial heat + Art's frost globals (remove FrostPreview.cs, ping Art), then lever box wiring (LD pivot 0.74, o -1.55), then Systems' minute-by-minute from PC1's clean bot 20.
+
+## DONE 2026-12-02 ~08:00: P2 bar shelf, stairs in, deck D-in (uncommitted)
+- outline_model_ver 11 (COL cut to o -2.0). LD trays v06 checked in play: stairs o -1.55..-0.35, foot +-7.5 to top +-2.75, deck x +-2 o -2..0 top 3.9, grate, rails; the player walks up one flight, across the deck (y 3.98) and down the other.
+- Shelf: trays.csv `Z2,shelf,out,-4,9,2,0,zoned` (replaces outL/out/outR). Claimed by the engine (rows 0-1). Zones iron -4..-2 / any -1..1 / copper 2..4 (shelf_any_half 1). `Layout.ShelfTile`, `ShelfPick` (the inserter's Back must be a shelf tile), `OutputAt` uses it. `EngineCore.ShelfZones()` puts each waiting bar in a zone in order: no sort = any, spill to the emptier end (shelf_zone_cap 14); upgrade `shelf_sort` (knob shelf_sort 1 = test switch; nothing grants it in game yet) = iron/copper to their zones, a full zone spills to any. Inserter takes only from its zone. Zones are recomputed live, so bars "slide" to refill (a free pick takes the spill).
+- Hand collect: NearMouth checks both shelf rows (bar spot (5, o 3.5) is in reach). HUD Alt: 3 labels (iron bars / bars / copper bars, n/14).
+- Zones: stair no-build tile +-8 rows 0-4 (stair_apron_from 8, along 1, out 5); low bay edges +-6.5 rows 0-4 (centre_bay_half 6, depth 5) and chests are low parts now.
+- Deck/lever: knobs lever_spot_x 0, lever_spot_o -0.75 (LeverBox.Spot uses them; lever_spot_model 1 = the LD's Lever_pivot, now at (0.74, 4.06, -21.95)), lever_use_r 1.5, ignite_on_deck 1 = F ignites only at the lever (Engineer `near`; hint "Up the stair at the lever, hold F"). pulpit_o, stair_o knobs.
+- Camera: `Layout.OnStairs` (o -2.0..+0.45, |x| <= 8.5, y > 0.3) pushes the iso focus out by stair_cam_bias_m 1.5. There is no 3rd-person factory camera, so the bias is on the iso one.
+- Bot: bar spot (5, o 3.5) knobs bot_spot_bar_x/o; OutputLine = 3 lanes (picks 0, -3, +3 on row 2, belts rows 3-4, chests row 5); FullestOut() empties the fullest; ToDeck() climbs the + flight before ignite, WalkTo goes OffDeck() first when y > 1.5.
+- MakeTrays fallback (no LD model) moved to the P2 layout.
 
 ## DONE 2026-12-02 ~06:30: outline v09 + ore v09 (uncommitted)
 - knobs: outline_model_ver 9 (intake A, hood <= 1.80, solid face behind trays v04; no collider over the pits, checked by rays), ore_model_ver 9 (darker coal).

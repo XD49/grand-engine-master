@@ -31,12 +31,12 @@ namespace GrandEngine
         public enum Role { Fuel, Ore, Any, Out }
         public struct Mouth { public int offset; public Role role; public string opens, tray; public bool open => string.IsNullOrEmpty(opens) || Upgrades.Contains(opens); }
         // a tray as drawn (Z2): id, role (split/out), first offset along the face, width along, depth out, the upgrade that opens it
-        public struct Tray { public string id, role, opens; public int offset, width, depth; public bool open => string.IsNullOrEmpty(opens) || Upgrades.Contains(opens); }
+        public struct Tray { public string id, role, opens, sort; public int offset, width, depth; public bool open => string.IsNullOrEmpty(opens) || Upgrades.Contains(opens); }
         public static readonly List<Tray> Trays = new List<Tray>();
         // upgrades that open trays (side_out). Cleared with each new world; tray_side_out 1 opens side_out from the start (a test switch)
         public static readonly HashSet<string> Upgrades = new HashSet<string>();
         public static void Upgrade(string id) { if (Upgrades.Add(id)) Telemetry.Log("tray_upgrade", "id", id); }
-        public static void BeginWorld() { Upgrades.Clear(); if (Knobs.GetI("tray_side_out", 0) == 1) Upgrades.Add("side_out"); }
+        public static void BeginWorld() { Upgrades.Clear(); if (Knobs.GetI("tray_side_out", 0) == 1) Upgrades.Add("side_out"); if (Knobs.GetI("shelf_sort", 0) == 1) Upgrades.Add("shelf_sort"); }
         static List<Mouth> mouths; static int mouthsFor = -1;
         public static List<Mouth> List
         {
@@ -76,7 +76,7 @@ namespace GrandEngine
                 if (r.Length < 7 || r[0].Trim() != "Z2" || !int.TryParse(r[3].Trim(), out int off)) continue;
                 int.TryParse(r[4].Trim(), out int w); int.TryParse(r[5].Trim(), out int dp);
                 string role = r[2].Trim(), opens = r[6].Trim() == "0" ? "" : r[6].Trim();
-                Trays.Add(new Tray { id = r[1].Trim(), role = role, offset = off, width = Mathf.Max(1, w), depth = Mathf.Max(1, dp), opens = opens });
+                Trays.Add(new Tray { id = r[1].Trim(), role = role, offset = off, width = Mathf.Max(1, w), depth = Mathf.Max(1, dp), opens = opens, sort = r.Length > 7 ? r[7].Trim() : "" });
                 int inner = Mathf.Abs(off) < Mathf.Abs(off + w - 1) ? off : off + w - 1, outer = inner == off ? off + w - 1 : off;
                 for (int c = off; c < off + w; c++)
                     mouths.Add(new Mouth { offset = c, role = role == "out" ? Role.Out : role == "split" ? (SplitFuel(c, off, w) ? Role.Fuel : Role.Ore) : role == "fuel" ? Role.Fuel : role == "ore" ? Role.Ore : Role.Any, opens = opens, tray = r[1].Trim() });
@@ -120,7 +120,7 @@ namespace GrandEngine
             for (int s = 0; s < 4; s++)
                 foreach (var tr in Trays)
                 {
-                    if (tr.role != "split" || !tr.open) continue;
+                    if ((tr.role != "split" && tr.role != "out") || !tr.open) continue; // P2: the bar shelf (out) sits out of the face too
                     for (int c = tr.offset; c < tr.offset + tr.width; c++)
                         for (int r = 0; r < tr.depth; r++)
                         {
@@ -129,6 +129,85 @@ namespace GrandEngine
                         }
                 }
         }
+        // P2 bar shelf (Locked sys-p2-shelf): one out tray x -4..+4, rows 0-1, out of the face. Zones by column: iron (offset < -h),
+        // any (-h..+h), copper (> +h), h = shelf_any_half 1. zone -1 = an unzoned out tray (every bar).
+        public static bool ShelfTile(Vector2Int t, out int zone)
+        {
+            zone = -1;
+            if (!TraysOn) return false;
+            var l = List;
+            for (int s = 0; s < 4; s++)
+            {
+                var d = Grid.Dirs[s]; int row = t.x * d.x + t.y * d.y - T;
+                if (row < 0) continue;
+                int off = OffsetOf(t, s);
+                foreach (var tr in Trays)
+                {
+                    if (tr.role != "out" || !tr.open || row >= tr.depth || off < tr.offset || off >= tr.offset + tr.width) continue;
+                    int h = Knobs.GetI("shelf_any_half", 1);
+                    zone = tr.sort == "zoned" ? (off < -h ? 0 : off > h ? 2 : 1) : -1;
+                    return true;
+                }
+            }
+            return false;
+        }
+        public static bool HasShelf { get { var l = List; foreach (var tr in Trays) if (tr.role == "out") return true; return false; } }
+        // An inserter picks from the shelf tile behind it (it faces away from the shelf). Null building (a test): any shelf tile next to it.
+        public static bool ShelfPick(Vector2Int from, out int zone)
+        {
+            zone = -1;
+            var b = Grid.At(from);
+            if (b != null && !(b is EngineCore)) return ShelfTile(b.origin - Grid.Dirs[b.dir], out zone);
+            for (int i = 0; i < 4; i++) if (ShelfTile(from + Grid.Dirs[i], out zone)) return true;
+            return false;
+        }
+        // P2 deck D-in (Locked sys-p2-stairs-in): the Pulpit deck x +-deck_half_m 2, o -2.0..0 (pulpit_o -1.0), top pulpit_h 3.9; the lever
+        // spot (lever_spot_x, lever_spot_o, top) with reach lever_use_r 1.5 is the only place F ignites (ignite_on_deck 1). Knobs until
+        // the LD re-places the box and lever; lever_spot_model 1 reads the LD's Lever_pivot instead. South frame: o = -z - Half.
+        public static Vector3 FaceToWorld(int s, float x, float y, float o) => LayoutModels.FaceRot(s) * new Vector3(x, y, -(EngineCore.Half + o));
+        public static Vector3 LeverSouth
+        {
+            get
+            {
+                if (Knobs.GetI("lever_spot_model", 0) == 1)
+                {
+                    var src = LayoutModels.Source(LayoutModels.Trays);
+                    var p = src ? LayoutModels.Find(src, "Lever_pivot") : null;
+                    if (p) return p.position;
+                }
+                return new Vector3(Knobs.Get("lever_spot_x", 0f), Knobs.Get("pulpit_h", 3.9f), -(EngineCore.Half + Knobs.Get("lever_spot_o", -0.75f)));
+            }
+        }
+        public static bool IgniteOnDeck => TraysOn && Knobs.GetI("ignite_on_deck", 1) == 1;
+        // On the deck of an open side, within the lever reach (height: feet above the deck top minus a step).
+        public static bool AtLever(Vector3 p)
+        {
+            var ls = LeverSouth; float r = Knobs.Get("lever_use_r", 1.5f);
+            for (int s = 0; s < 4; s++)
+            {
+                var w = LayoutModels.FaceRot(s) * ls;
+                if (p.y < w.y - 0.5f) continue;
+                var d = p - w; d.y = 0;
+                if (d.sqrMagnitude <= r * r) return true;
+            }
+            return false;
+        }
+        // On a flight or the deck (Systems: the camera bias band o -1.55..+0.45 along +-2..8.5): the face's outward direction.
+        public static bool OnStairs(Vector3 p, out Vector3 outward)
+        {
+            outward = Vector3.zero;
+            if (!TraysOn) return false;
+            for (int s = 0; s < 4; s++)
+            {
+                var q = Quaternion.Inverse(LayoutModels.FaceRot(s)); var l = q * p; // to the south frame
+                float o = -l.z - EngineCore.Half, a = Mathf.Abs(l.x);
+                if (o < Knobs.Get("stair_cam_o_min", -2.0f) || o > Knobs.Get("stair_cam_o_max", 0.45f) || a > 8.5f || p.y < 0.3f) continue;
+                outward = LayoutModels.FaceRot(s) * Vector3.back;
+                return true;
+            }
+            return false;
+        }
+        public static string ZoneName(int z) => z == 0 ? "iron" : z == 2 ? "copper" : "any";
         // Which tray tile does the belt / inserter on `from` point into? (null building: any tray tile next to it, e.g. a test)
         static bool TrayFed(Vector2Int from, out Role role)
         {
@@ -147,10 +226,10 @@ namespace GrandEngine
             {
                 var d = Grid.Dirs[s]; int row = t.x * d.x + t.y * d.y - T, a = Mathf.Abs(OffsetOf(t, s));
                 if (row < 0) continue;
-                int af = Knobs.GetI("stair_apron_from", 6); // A trays: x +-6..8.5, rows 0-2 (column 9 stays buildable: the side feed picks from it)
+                int af = Knobs.GetI("stair_apron_from", 8); // P2: tile +-8, rows 0-4 (the walk-in lane to the foot landing); column 9 stays buildable
                 if (Knobs.GetI("stair_count", 2) >= 2 && row < Knobs.GetI("stair_apron_out", 3) && a >= af && a < af + Knobs.GetI("stair_apron_along", 3)) return "Keep the stair foot clear";
-                if (Knobs.GetI("centre_bay_low", 1) == 1 && row < Knobs.GetI("centre_bay_depth", 4) && a <= Knobs.GetI("centre_bay_half", 5)
-                    && k != BKind.Belt && k != BKind.Inserter && k != BKind.Splitter && k != BKind.Wall) return "Only low parts in front of the bar plates: belts, inserters, splitters, walls";
+                if (Knobs.GetI("centre_bay_low", 1) == 1 && row < Knobs.GetI("centre_bay_depth", 5) && a <= Knobs.GetI("centre_bay_half", 6)
+                    && k != BKind.Belt && k != BKind.Inserter && k != BKind.Splitter && k != BKind.Wall && k != BKind.Chest) return "Only low parts around the bar shelf: belts, inserters, splitters, chests, walls";
             }
             return null;
         }
@@ -189,7 +268,7 @@ namespace GrandEngine
             if (TraysOn) return TrayFed(from, out var r) && Takes(r, t); // A trays: the tile pointed into must be a tray tile of the right kind
             return MouthAt(from, out var m) && m.role != Role.Out && Takes(m.role, t);
         }
-        public static bool OutputAt(Vector2Int from) => !MouthsOn || MouthAt(from, out var m) && m.role == Role.Out;
+        public static bool OutputAt(Vector2Int from) => !MouthsOn || (TraysOn && HasShelf ? ShelfPick(from, out _) : MouthAt(from, out var m) && m.role == Role.Out);
         // Hand feeding and collecting: you stand at a mouth of an open side.
         public static bool NearMouth(Vector3 p, float reach, bool input)
         {
@@ -199,8 +278,12 @@ namespace GrandEngine
                 foreach (var m in List)
                 {
                     if (!m.open || (input ? m.role == Role.Out : m.role != Role.Out)) continue;
-                    var w = Grid.ToWorld(TileOf(s, m.offset)); w.y = p.y;
-                    if ((w - p).sqrMagnitude <= reach * reach) return true;
+                    int rows = 1; if (m.role == Role.Out) foreach (var tr in Trays) if (tr.id == m.tray && tr.role == "out") rows = tr.depth; // P2: any shelf row
+                    for (int r = 0; r < rows; r++)
+                    {
+                        var w = Grid.ToWorld(TileOf(s, m.offset) + Grid.Dirs[s] * r); w.y = p.y;
+                        if ((w - p).sqrMagnitude <= reach * reach) return true;
+                    }
                 }
             }
             return false;
@@ -609,23 +692,27 @@ namespace GrandEngine
                     }
                     else
                     {
-                        var plate = Prim.Box("Plate_" + t.id, root, Size(t.width - 0.05f, 1f, t.depth), At(t.offset + (t.width - 1) * 0.5f) - dir * (t.depth * 0.5f - 0.4f), new Color(0.78f, 0.62f, 0.28f) * dim, false);
+                        // P2: the bar shelf out of the face, top 0.5
+                        var plate = Prim.Box("Plate_" + t.id, root, Size(t.width - 0.05f, 0.5f, t.depth), At(t.offset + (t.width - 1) * 0.5f) + dir * (t.depth * 0.5f), new Color(0.78f, 0.62f, 0.28f) * dim, false);
                         if (t.open) plate.GetComponent<Renderer>().sharedMaterial = Prim.Emissive(new Color(0.55f, 0.4f, 0.15f));
                     }
                 }
                 if (Knobs.GetI("stair_count", 2) < 2) continue;
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    for (int i = 0; i < 6; i++) // 6 steps from the foot (7.5) inward to 2.5, the last at the Pulpit's height
+                    float so = Knobs.Get("stair_o", -0.95f);
+                    for (int i = 0; i < 5; i++) // P2: 5 blocks from the foot (7.5) inward to the landing (2.75), in the face slot (o -1.55..-0.35)
                     {
-                        float h = pulpitH * (i + 1) / 6f;
-                        Prim.Box("Stair", root, Size(1f, h, 1.2f), At(side * (7.5f - i)) - dir * 0.3f, new Color(0.36f, 0.34f, 0.32f), false);
+                        float h = pulpitH * (i + 1) / 5f;
+                        Prim.Box("Stair", root, Size(0.95f, h, 1.2f), At(side * (7.0f - i * 0.95f)) + dir * (0.5f + so), new Color(0.36f, 0.34f, 0.32f), false);
                     }
-                    // the no-build apron at the stair foot (2 along x 3 out)
-                    Prim.Box("StairApron", root, Size(2f, 0.03f, 3f), At(side * 7.5f) + dir * 2f + Vector3.up * 0.02f, new Color(0.75f, 0.6f, 0.12f), false);
+                    // the stair-foot no-build (tile +-8, rows 0-4)
+                    Prim.Box("StairApron", root, Size(1f, 0.03f, 5f), At(side * 8f) + dir * 3f + Vector3.up * 0.02f, new Color(0.75f, 0.6f, 0.12f), false);
                 }
-                Prim.Box("Pulpit", root, Size(4f, 0.3f, 1.8f), At(0f) + dir * 0.4f + Vector3.up * (pulpitH - 0.3f), new Color(0.45f, 0.42f, 0.38f), false);
-                Prim.Box("PulpitLever", root, Size(0.15f, 1.1f, 0.15f), At(0f) + dir * 0.9f + Vector3.up * pulpitH, new Color(0.75f, 0.2f, 0.15f), false);
+                float po = Knobs.Get("pulpit_o", -1.0f);
+                Prim.Box("Pulpit", root, Size(4f, 0.3f, 2f), At(0f) + dir * (0.5f + po) + Vector3.up * (pulpitH - 0.3f), new Color(0.45f, 0.42f, 0.38f), false);
+                var ls = LayoutModels.FaceRot(s) * Layout.LeverSouth;
+                Prim.Box("PulpitLever", root, Size(0.15f, 1.1f, 0.15f), new Vector3(ls.x, pulpitH, ls.z), new Color(0.75f, 0.2f, 0.15f), false);
             }
         }
 

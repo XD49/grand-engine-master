@@ -157,6 +157,7 @@ namespace GrandEngine
             var eng = EngineCore.I;
             if (!eng) return;
             bool near = eng.InReach(transform.position);
+            if (Layout.IgniteOnDeck && eng.State == EngineState.Idle) near = Layout.AtLever(transform.position); // P2: F ignites only at the lever on the deck
             // Playtest 1 item 5: Space no longer revs (Q/E do); a stray press during a burn does nothing. It only closes the report.
             if (In.Down(K.Overdrive) && eng.State == EngineState.Report) eng.CloseReport();
             // Engine Draft 1 left hand: hold Q for gas, press E to shift; let go of Q without E and the revs just fall back
@@ -265,6 +266,8 @@ namespace GrandEngine
             return best;
         }
 
+        // P2: off the deck the hint sends you up to the lever
+        string HF => !Layout.IgniteOnDeck || Layout.AtLever(transform.position) ? "Hold F" : "Up the stair at the lever, hold F";
         void Act()
         {
             var p = transform.position;
@@ -310,11 +313,11 @@ namespace GrandEngine
             else if (chest) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (takeOut) Hint = $"Hold E: take the forged bars ({eng.output.Count} waiting)";
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? (Tune.Combos ? "Click cards to feed in order   (hold E feeds your ore)" : "Click a card to feed it   (hold E feeds your ore)") : (Tune.Combos ? "Click cards to feed in order" : "Click a card to feed it");
-            else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
+            else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
             else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.TrayFull ? $"The bar tray is full ({eng.output.Count}): take bars out before loading more ore" : eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
             else if (atEngine && eng.Count == 0 && eng.ForgeIn > 0 && eng.State == EngineState.Idle) Hint = "The engine needs coal to ignite: mine coal and load it";
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
-            else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? "Hold F: ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? $"Hold F: ignite within {eng.CoolIn:0}s to keep the engine hot" : "Hold F: ignite the engine";
+            else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? HF + ": ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? HF + $": ignite within {eng.CoolIn:0}s to keep the engine hot" : HF + ": ignite the engine";
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge) Hint = $"Hold E: collect charges ({forge.Catalysts})";
             else if (chargeDrill) Hint = "Hold E: take the charge this drill found";

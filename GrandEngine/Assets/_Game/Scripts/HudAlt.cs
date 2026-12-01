@@ -175,7 +175,17 @@ namespace GrandEngine
                         if (fn > 0) Add(side, fs / fn, dir * (tr.depth * 0.5f - 0.5f), "fuel", e.Count, GameState.Capacity);
                         if (on > 0) Add(side, os / on, dir * (tr.depth * 0.5f - 0.5f), "ore", e.ForgeIn, GameState.Hopper);
                     }
-                    else if (tr.id == "out") Add(side, tr.offset + (tr.width - 1) * 0.5f, -dir * 1f, "bars", e.output.Count, Tune.TrayCap);
+                    else if (tr.role == "out" && tr.sort == "zoned")
+                    {
+                        // P2 bar shelf: one label per zone (iron / any / copper), over the zone's middle column
+                        int h = Knobs.GetI("shelf_any_half", 1), cap = Knobs.GetI("shelf_zone_cap", 14); var zs = e.ShelfZones(); var n = new int[3];
+                        foreach (var k in zs) n[k]++;
+                        float lo = tr.offset, hi = tr.offset + tr.width - 1;
+                        Add(side, (lo + (-h - 1)) * 0.5f, dir * (tr.depth * 0.5f - 0.5f), "iron bars", n[0], cap);
+                        Add(side, 0f, dir * (tr.depth * 0.5f - 0.5f), "bars", n[1], cap);
+                        Add(side, (hi + (h + 1)) * 0.5f, dir * (tr.depth * 0.5f - 0.5f), "copper bars", n[2], cap);
+                    }
+                    else if (tr.role == "out" && tr.id == "out") Add(side, tr.offset + (tr.width - 1) * 0.5f, -dir * 1f, "bars", e.output.Count, Tune.TrayCap);
                 }
             }
             void Add(int side, float off, Vector3 shift, string name, int n, int cap)

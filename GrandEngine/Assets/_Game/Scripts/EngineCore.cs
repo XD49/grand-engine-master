@@ -421,6 +421,28 @@ namespace GrandEngine
         // v7.2: the hopper holds a set amount of ore, and while the bar tray is full no ore goes in.
         public bool HopperFull => ForgeIn >= GameState.Hopper;
         public bool TrayFull => output.Count >= Tune.TrayCap;
+        // P2 bar shelf: the zone each waiting bar lies in (0 iron, 1 any, 2 copper), filled in order. Without the shelf_sort upgrade every
+        // bar lands in "any" and spills outward (to the emptier end zone) when it is full; with it the gutter drops iron and copper bars
+        // in their own zones (anything else in "any"), and a full zone spills to "any", then the other end. shelf_zone_cap bars per zone.
+        public int[] ShelfZones()
+        {
+            var z = new int[output.Count]; var n = new int[3];
+            int cap = Mathf.Max(1, Knobs.GetI("shelf_zone_cap", 14));
+            bool sort = Layout.Upgrades.Contains("shelf_sort");
+            for (int i = 0; i < output.Count; i++)
+            {
+                var t = output[i];
+                int k = sort ? (t == OreType.IronBar ? 0 : t == OreType.CopperBar ? 2 : 1) : 1;
+                if (n[k] >= cap)
+                {
+                    int a = k == 1 ? (n[0] <= n[2] ? 0 : 2) : 1, b = k == 1 ? 2 - a : 2 - k;
+                    k = n[a] < cap ? a : n[b] < cap ? b : (n[0] <= n[1] && n[0] <= n[2] ? 0 : n[1] <= n[2] ? 1 : 2);
+                }
+                n[k]++; z[i] = k;
+            }
+            return z;
+        }
+        public int ShelfCount(int zone) { int c = 0; foreach (var k in ShelfZones()) if (k == zone) c++; return c; }
         public bool OreRoom => !HopperFull && !TrayFull;
         // Engine window settings for inserters: a coal limit (-1 = fill the chamber) and per-ore intake toggles.
         public int CoalLimit = -1;

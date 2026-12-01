@@ -154,7 +154,7 @@ namespace GrandEngine
                 // 1b. v8: gather spills (they are worth a trip)
                 if (Spill.All.Count > 0) { yield return GatherSpill(); continue; }
                 // 2. take bars out of the tray if nothing does it for us
-                if (E.TrayFull && outChest && outChest.items.Count > 0) { yield return TakeAll(outChest); continue; } // v7.3: a full tray stops smelting
+                if (E.TrayFull && FullestOut() is Chest fo && fo.items.Count > 0) { yield return TakeAll(fo); continue; } // v7.3: a full tray stops smelting
                 if (E.State == EngineState.Idle && (E.output.Count >= 10 && !outputLine || E.TrayFull)) { yield return TakeBars(); continue; }
                 // 3. craft research parts and buildings we can make right now
                 if (CraftSomething()) { yield return WaitCraft(); continue; }
@@ -173,7 +173,7 @@ namespace GrandEngine
         bool ReadyToBurn()
         {
             int needCoal = Mathf.Max(6, Mathf.RoundToInt(GameState.Capacity * 0.75f));
-            if (E.QueueFull) return false;
+            if (E.QueueFull || E.TrayFull) return false; // a full tray takes no ore: Burn() looped on it and the bars were never taken (R3 passes froze at 9-16 min)
             if (E.Count + En.CountOf(OreType.Coal) < needCoal) return false;
             int ore = E.ForgeIn + Surplus(OreType.Iron) + Surplus(OreType.Copper);
             return ore >= Mathf.Min(GameState.Hopper / 2, 12); // v7.4.1: never burn coal alone (it scores nothing)
@@ -228,7 +228,7 @@ namespace GrandEngine
             if (cu != null) plans.Add(new Plan { name = "copper drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Drill] && Tech.Unlocked[(int)BKind.Inserter], act = () => ChestDrill(cu) });
             var fe = VeinFor(OreType.Iron, false);
             if (fe != null) plans.Add(new Plan { name = "iron drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Drill] && Tech.Unlocked[(int)BKind.Inserter], act = () => ChestDrill(fe) });
-            plans.Add(new Plan { name = "output inserter + chest for bars", kinds = Layout.TraysOn ? new[] { BKind.Inserter, BKind.Belt, BKind.Belt, BKind.Belt, BKind.Chest } : new[] { BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Inserter], act = () => OutputLine() });
+            plans.Add(new Plan { name = "output inserter + chest for bars", kinds = Layout.TraysOn ? new[] { BKind.Inserter, BKind.Belt, BKind.Belt, BKind.Chest, BKind.Inserter, BKind.Belt, BKind.Belt, BKind.Chest, BKind.Inserter, BKind.Belt, BKind.Belt, BKind.Chest } : new[] { BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Inserter], act = () => OutputLine() });
             var fe2 = VeinFor(OreType.Iron, true, fe);
             if (fe2 != null) plans.Add(new Plan { name = "iron line to the engine", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Inserter, BKind.Belt }, ok = () => Tech.Unlocked[(int)BKind.Belt] && Tech.Unlocked[(int)BKind.Drill], act = () => Line(fe2, () => oreLine = true) });
             var cu2 = VeinFor(OreType.Copper, false, cu);
@@ -287,7 +287,7 @@ namespace GrandEngine
                 if (mx == int.MinValue || Mathf.Abs(tx - x) < Mathf.Abs(mx - x)) mx = tx;
             }
             if (mx == int.MinValue) return null;
-            int row = B - (d.type == OreType.Coal ? 2 : 3) - (Layout.TraysOn ? 1 : 0); // Z2: run the rows past the stair-foot aprons (3 tiles out)
+            int row = Layout.TraysOn ? B - Knobs.GetI("stair_apron_out", 5) - 1 - (d.type == OreType.Coal ? 0 : 1) : B - (d.type == OreType.Coal ? 2 : 3); // Z2 P2: past the stair-foot no-build (rows 0-4) and the walk lane (row 5): coal row 6, ore row 7
             if (top >= row - 1) return null;
             for (int y = top + 1; y < row; y++) { l.Add(new Vector2Int(x, y)); dirs.Add(0); }
             if (x != mx)
@@ -382,16 +382,20 @@ namespace GrandEngine
         {
             if (Layout.TraysOn)
             {
-                // Z2: only low parts in the centre bay (4 tiles out), so: inserter at the bar plate, 3 belts out, the chest past the bay
-                int bay = Knobs.GetI("centre_bay_depth", 4);
-                var ins = new Vector2Int(0, B); var ch = new Vector2Int(0, B - bay);
-                bool free = Grid.Free(ins) && Grid.Free(ch);
-                for (int y = B - 1; y > B - bay; y--) free &= Grid.Free(new Vector2Int(0, y));
-                if (!free) yield break;
-                yield return Place(BKind.Inserter, ins, 2);
-                for (int y = B - 1; y > B - bay; y--) yield return Place(BKind.Belt, new Vector2Int(0, y), 2);
-                yield return Place(BKind.Chest, ch, 0);
-                if (Grid.At(ch) is Chest c0) { outChest = c0; outputLine = true; }
+                // P2 bar shelf: one front pick per zone (tiles -3, 0, +3 on row 2, facing out), belts out from row 3, the chest at the
+                // bay's edge (centre_bay_depth 5 = row 5). The centre (any) chest first: without the sorting upgrade every bar lands there.
+                int bay = Knobs.GetI("centre_bay_depth", 5), row0 = Layout.SplitDepth; // the shelf is rows 0-1
+                foreach (int x in new[] { 0, -3, 3 })
+                {
+                    var ins = new Vector2Int(x, B - row0); var ch = new Vector2Int(x, B - bay);
+                    bool free = Grid.Free(ins) && Grid.Free(ch);
+                    for (int y = B - row0 - 1; y > B - bay; y--) free &= Grid.Free(new Vector2Int(x, y));
+                    if (!free) continue;
+                    yield return Place(BKind.Inserter, ins, 2);
+                    for (int y = B - row0 - 1; y > B - bay; y--) yield return Place(BKind.Belt, new Vector2Int(x, y), 2);
+                    yield return Place(BKind.Chest, ch, 0);
+                    if (Grid.At(ch) is Chest c0) { if (x == 0 || !outChest) outChest = c0; else outChests.Add(c0); outputLine = true; }
+                }
                 yield break;
             }
             int x0 = Layout.MouthsOn ? 0 : 4, x1 = Layout.MouthsOn ? 0 : 12; // the output mouth is the centre tile
@@ -406,6 +410,8 @@ namespace GrandEngine
             }
         }
         Chest outChest;
+        readonly List<Chest> outChests = new List<Chest>(); // P2: the iron and copper zone chests (outChest is the centre one)
+        Chest FullestOut() { Chest b = outChest; foreach (var c in outChests) if (c && (!b || c.items.Count > b.items.Count)) b = c; return b; }
         IEnumerator Labs()
         {
             int placed = 0;
@@ -546,7 +552,7 @@ namespace GrandEngine
             // chests first: they hold ore the drills mined
             foreach (var c in craftChests)
                 if (c && c.items.Count >= 8) { Status = "emptying a drill chest"; yield return TakeAll(c); yield return LoadEngineIfNear(); yield break; }
-            if (outChest && outChest.items.Count >= 10) { Status = "taking bars from the output chest"; yield return TakeAll(outChest); yield break; }
+            if (FullestOut() is Chest fo && fo.items.Count >= 10) { Status = "taking bars from the output chest"; yield return TakeAll(fo); yield break; }
             OreType pick; int n;
             if (coalGoal > 0) { pick = OreType.Coal; n = Mathf.Min(coalGoal, 12); }
             else
@@ -568,7 +574,7 @@ namespace GrandEngine
         IEnumerator Mine(OreType t, int n)
         {
             Deposit dep = null; float bd = float.MaxValue;
-            foreach (var d in Deposit.All) { if (d.type != t || d.drill != null) continue; float v = (d.Centre - P).sqrMagnitude; if (v < bd) { bd = v; dep = d; } }
+            foreach (var d in Deposit.All) { if (d.type != t || d.drill != null || d.Frozen) continue; float v = (d.Centre - P).sqrMagnitude; if (v < bd) { bd = v; dep = d; } } // a frozen vein gives nothing: mining it looped forever
             if (dep == null) { Status = $"no free {t} vein: waiting on drills"; float w = 0; while (w < 8f) { w += Time.deltaTime; yield return null; } yield break; }
             yield return WalkTo(dep.Centre, 1.2f + (dep.size - 2) * 0.5f);
             int start = En.CountOf(t); float tm = 0;
@@ -595,7 +601,7 @@ namespace GrandEngine
 
         // Systems' A spots (Intake trays out of the outline): bars (2, o 2.5), fuel (+-9, o 2.5), ore (+-16, o 2.5), off every bot lane
         static float SpotO => -(EngineCore.Half + Knobs.Get("bot_spot_out_m", 2.5f));
-        Vector3 EngineSpot() => Layout.TraysOn ? new Vector3(2f, 0, SpotO) : Layout.MouthsOn ? new Vector3(0f, 0, B - 1.2f) : new Vector3(1.5f, 0, -16.2f); // at the output mouth (old: reach ends at |z| 17.1)
+        Vector3 EngineSpot() => Layout.TraysOn ? new Vector3(Knobs.Get("bot_spot_bar_x", 5f), 0, -(EngineCore.Half + Knobs.Get("bot_spot_bar_o", 3.5f))) : Layout.MouthsOn ? new Vector3(0f, 0, B - 1.2f) : new Vector3(1.5f, 0, -16.2f); // at the output mouth (old: reach ends at |z| 17.1)
         // where to stand to feed: one spot per input mouth on the south side (M1's two mouths share the output spot)
         List<Vector3> FeedSpots()
         {
@@ -666,6 +672,7 @@ namespace GrandEngine
             LeaveFight();
             Status = "burning";
             int melts = GameState.Meltdowns, outBefore = E.output.Count + (outChest ? outChest.items.Count : 0);
+            yield return ToDeck();
             In.FakePress(K.Ignite);
             float tm = 0; while (!E.Running && tm < 3f) { tm += Time.deltaTime; yield return null; }
             In.FakeRelease(K.Ignite);
@@ -927,8 +934,28 @@ namespace GrandEngine
         // (its sidestep can't round 31 m), so the walk goes round the engine's corners first when it has to.
         IEnumerator WalkTo(Vector3 target, float stop)
         {
+            if (P.y > 1.5f) yield return OffDeck(); // P2: down the stair first
             foreach (var wp in RouteAroundEngine(P, target)) yield return Step(wp, 1.5f);
             yield return Step(target, stop);
+        }
+
+        // P2 deck D-in: up the nearer flight (south face, foot +-8 in the slot) to the lever, and back down to the foot of the stair.
+        IEnumerator ToDeck()
+        {
+            if (!Layout.IgniteOnDeck || Layout.AtLever(P)) yield break;
+            Status = "up to the lever";
+            var lv = Layout.LeverSouth; float sx = P.x >= 0 ? 1f : -1f, zs = -(EngineCore.Half - 0.95f); // the flights' centre line (stair_o -0.95)
+            yield return WalkTo(new Vector3(sx * 8f, 0, -(EngineCore.Half + 2f)), 0.5f);
+            yield return Step(new Vector3(sx * 8f, 0, zs), 0.3f);
+            yield return Step(new Vector3(sx * 2.3f, 0, zs), 0.3f);
+            yield return Step(new Vector3(lv.x, 0, lv.z), 0.5f);
+        }
+        IEnumerator OffDeck()
+        {
+            float sx = P.x >= 0 ? 1f : -1f, zs = -(EngineCore.Half - 0.95f);
+            yield return Step(new Vector3(sx * 2.3f, 0, zs), 0.3f);
+            yield return Step(new Vector3(sx * 8f, 0, zs), 0.3f);
+            yield return Step(new Vector3(sx * 8f, 0, -(EngineCore.Half + 2f)), 0.5f);
         }
 
         public static List<Vector3> RouteAroundEngine(Vector3 from, Vector3 to)

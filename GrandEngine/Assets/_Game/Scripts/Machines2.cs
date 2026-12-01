@@ -362,7 +362,9 @@ namespace GrandEngine
                 }
                 else if (back is EngineCore ec && ec.output.Count > 0 && ec.OutputOpen(origin))
                 {
-                    for (int i = 0; i < ec.output.Count; i++) if (Pass(ec.output[i]) && front.CanTake(ec.output[i], origin)) { hand = ec.output[i]; ec.output.RemoveAt(i); break; }
+                    // P2 bar shelf: only from the zone of the shelf tile it faces away from
+                    int zone = -1; var zs = Layout.TraysOn && Layout.ShelfPick(origin, out zone) && zone >= 0 ? ec.ShelfZones() : null;
+                    for (int i = 0; i < ec.output.Count; i++) if ((zs == null || zs[i] == zone) && Pass(ec.output[i]) && front.CanTake(ec.output[i], origin)) { hand = ec.output[i]; ec.output.RemoveAt(i); break; }
                 }
                 if (hand != null) { t = 0; handVis = ItemVis(hand.Value, boom); handVis.transform.localPosition = new Vector3(0, 0.12f, 0.6f); handVis.transform.localScale = Vector3.one * 0.25f; }
             }
