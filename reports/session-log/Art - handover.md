@@ -297,3 +297,6 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
   - I told them the v05 wall is 48.5..49.5, and the Coder wrote 49..50; they must confirm.
   - Node names are face-qualified.
   - Seal_<face> + COL_Seal_<face> come in Gasket v06.
+- Outline v05 DONE: Casting Wheel slot (x ±1.2, o -2..-7.1) and flywheel bay (x ±3.5, o -7..-8), both from y 1.0 up through step 1. The FBX colours are now sRGB, so the stone is no longer near-black. Checked with the LD's trays v03 (world-aligned; the LD dropped its mouth panels, so the outline owns the arches).
+  - The GM picked a bevel shaft at 2:1 for the drive; the LD models it.
+  - The Gasket export script got the same sRGB fix, ready for v06.

@@ -61,3 +61,12 @@ Art Director, 2026-12-02, made on the Lead's go-ahead under rule 17: layout geom
 - **Valve:** a 0.56 m disc centred at 1.68 m (crown 1.95), so the dark opening shows below it.
 - **Bug fixed:** the FBX carries the node Base Color, not the viewport colour. Every earlier export (outline v01–v03, Gasket v04/v05) came into Unity as 0.8 grey. Both scripts now copy the colour before export. The Gasket gets it with v06.
 - **Render:** `renders/FC_EO_trays_v02_arch_close_v04.png`. The mouth now reads as a dark hole.
+
+## v05 (2026-12-02): the Casting Wheel slot and the flywheel bay (Systems parts list A7/A8, final)
+- **File:** `PH_EngineOutline_s0_v05.fbx`, 4,204 verts / 7,068 tris, 35 nodes. Same names as v04. v04 is kept, but use v05.
+- **Slot (per face, cut in Step0 + Step1):** the notch's open top runs back over the Casting Wheel and the bevel shaft. It is x ±1.2, from the recess back wall (o −2) to o −7.1, from y 1.0 up to the sky.
+- **Flywheel bay:** x ±3.5, o −7.0..−8.0 (r 16.5..15.5), from y 1.0 up through step 1. The slot and bay together read as a T from above. The flywheel, Casting Wheel and bevel shaft are not in this file; the LD's grey box has them.
+- **Colours:** the FBX Base Color is now the sRGB hex value, matching the LD's files (Unity reads FBX colours as sRGB). The v04 colours were linear and came in too dark ("near-black stone", the GM's note). The stone now reads mid-tone and the mouths are the darkest thing on the face.
+- **COL_Engine is unchanged** (solid to 3 m). The slots sit behind the trays, where the player can't walk.
+- **Checked with the LD's trays v03** (world-aligned, Face_S). The trays sit in the south recess; their mouth panels are gone and the arches are only in this file.
+- **Renders:** `renders/FC_EO_slots_trays_v05.png`, `FC_EO_slots_v05.png`, `FC_EO_trays_v03_game_v05.png`.
