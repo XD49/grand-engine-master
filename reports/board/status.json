@@ -1,10 +1,35 @@
 {
   "updated": "2026-12-01",
   "lines": [
-    {"dept": "systems",   "doing": "M1 step 0: the loop on one page", "waiting": "", "blocked": ""},
-    {"dept": "coder",     "doing": "M1 step 1: fix tier order + stuck walks", "waiting": "", "blocked": ""},
-    {"dept": "art",       "doing": "M1: readable grey-box colour plan (draft)", "waiting": "Engine pick", "blocked": ""},
-    {"dept": "sound",     "doing": "M1: loop sound list + sound rules", "waiting": "", "blocked": ""},
-    {"dept": "mechanist", "doing": "M1: names the loop shows on screen", "waiting": "God name", "blocked": ""}
+    {
+      "dept": "systems",
+      "doing": "#1 loop page ready (card sys-loop); next #10 bot test plans",
+      "waiting": "Director's yes on sys-loop",
+      "blocked": ""
+    },
+    {
+      "dept": "coder",
+      "doing": "#2: both bugs fixed in code (Pacing.cs, BotPlayer.cs), compiles clean; 40-min bot check running",
+      "waiting": "Bot result, then #3 (Systems loop page approval), #8 (engine pick), #9 (sound list)",
+      "blocked": ""
+    },
+    {
+      "dept": "art",
+      "doing": "M1: readable grey-box colour plan (draft)",
+      "waiting": "Engine pick",
+      "blocked": ""
+    },
+    {
+      "dept": "sound",
+      "doing": "M1: loop sound list written (reports/Sound - Loop sound list.md); Rule card snd-rule-audio on the board",
+      "waiting": "Answers on snd-bells and snd-rule-audio; the Lead's go to start making placeholder sounds (task #9)",
+      "blocked": ""
+    },
+    {
+      "dept": "mechanist",
+      "doing": "M1 #7: loop names drafted (reports/Mechanist - Loop names v0.md); names ready for the Systems loop page",
+      "waiting": "God name (locks #7); Lead: is Embers the currency Slag shards was meant to replace?",
+      "blocked": ""
+    }
   ]
 }

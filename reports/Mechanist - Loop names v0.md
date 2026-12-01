@@ -1,0 +1,103 @@
+# Mechanist: Loop names v0 (task #7)
+
+Grand Mechanist, 2026-12-01. Status: **draft**. Locks after the director answers the god name.
+Covers only the words the Milestone 1 loop shows on screen: build → feed and burn the engine → raid → defend → reward.
+Rules used: the locked naming style (plain engine words for the player, mythic words for the Ancients only), no casino words, **clarity beats flavour**.
+Source: a sweep of every on-screen string in `GrandEngine/Assets/_Game/Scripts/` (file:line refs below).
+
+**Verdicts:**
+- **Keep:** the word is fine as it is.
+- **Locked:** the rename was already approved and is waiting for the Coder.
+- **Propose:** a new rename for the director.
+- **Fix:** a casino word or a clash; it must change.
+
+## 0. Three clashes to settle first
+1. **"Strike" means two things.** It is the drill roll (the approved word for a spin) and also the call-down you store by shipping (HudFight.cs:19, StrikeCall.cs). Players will mix them up.
+   **Propose:** the call-down becomes a **Power Stroke**, the engine's power sent out as the beam: "POWER STROKE CALLED", "Strokes 2/3". "Strike" stays for the drill roll.
+2. **"Charge" means two things.** It is the socketed catalyst and also the breach token ("Breach charges n", HudFight.cs:23).
+   **Propose:** the breach token becomes a **Pry bar** (a workshop tool): "Pry bars 1: hold E at a sealed side". "Charge" stays for the catalyst, which is engine-true (a cylinder charge).
+3. **"Relic" means two things.** It is the engine in the base, and the permanent unlocks are also called Relics (EngineTree.cs:36).
+   **Propose:** the unlocks become **Old Parts**, bought with Cores: "OLD PARTS (3 cores)".
+
+## 1. The engine (depends on the god name)
+| Now on screen | Proposed | Verdict | Note |
+|---|---|---|---|
+| THE GRAND ENGINE / ENGINE / the relic / the chamber | **THE WAKING ENGINE**; "the engine" for short | Propose (after the god name) | If the god is the Grand Engine, the base machine must never carry the god's name. Use one name everywhere. |
+| THE ENGINE GOES DARK | **THE ENGINE STALLS** | Propose | A stall echoes the Fall, and "dark" belonged to the old edge name. |
+| Wake it again (ENTER) | Keep | Keep | Fits the Waking Engine. |
+| THE ENGINE WAKES - STAGE n | Keep | Keep | |
+| Integrity n/n | Keep (option: **Compression**) | Keep | Compression is engine-true (a worn engine loses compression), but Integrity reads faster in a fight. |
+| BLACKOUT / MELTDOWN / VENT / BLACK BOX | Keep | Keep / Locked | |
+| ignite, burn, rev, shift, ship, REDLINE, FLAMED OUT | Keep | Keep | All real engine words. |
+| SHORT / CLEAN / PERFECT / OVER-REV | Keep | Keep | |
+| Surge, Deep Surge, Swell, Resonance, spill, hoard | Keep | Locked (2026-11-30) | |
+
+## 2. Buildings
+| Now | Proposed | Verdict | Note |
+|---|---|---|---|
+| Belt, Splitter, Smelter, Drill, Big drill, Assembler, Inserter, Chest, Wall | Keep | Keep | Plain and clear. The Smelter mesh label "Furnace" should match: use Smelter. |
+| Forge / "Charge forge" | **Charge forge** everywhere | Keep | One name, not two. |
+| Stoking rack | Keep | Keep | Real boiler-room word. |
+| Lab | Keep | Keep | Clear. A workshop name such as "Drawing office" adds nothing in the loop. |
+| Combo arm | **Blend arm** | Propose | It follows from "combo" becoming **blend** (section 5). |
+
+## 3. Enemies and the raid
+Template: an enemy's name says what it does wrong to your engine.
+| Now | Proposed | Verdict | Note |
+|---|---|---|---|
+| Gleaner(s) | **Siphon(s)** | Locked | Code: Fight.cs:127, HudFight.cs:18/45, HudWindows.cs:153, Gleaner.cs:241. |
+| Brute(s) | **Knocker(s)** | Propose | Engine knock is the classic deep, heavy damage sound. It knocks walls down. |
+| Lantern-bearer (design only, not built) | **Blowlamp** | Propose | Real hot-bulb engines were lit with a blowlamp, and the raised flame is the call for another wave. Kill it mid-raise. |
+| Plated / heavy (design only) | **Slagback** (plated), **Seizer** (heaviest) | Propose | Kept for later tiers, so the list is ready. |
+| RAID! / RAID | Keep | Keep | Plain and instant. Clarity first. |
+| BREACH, THE SEAL CRACKS, hold the line, BREACH FAILED | Keep | Keep | |
+| Attention n | **Noise n** | Propose | "Your engine's noise draws Siphons" reads at once and is engine-true. "Attention" is the design term for the house edge. |
+| Bounty (breach reward) | **Breach bounty** | Locked | |
+| Drop pod incoming... n | **Relief Driver in n** | Propose | "Drop pod" is Helldivers' word. A relief driver is a real term for a replacement driver. |
+| DOWN / YOU WENT DOWN / spilled | Keep | Keep | |
+| Repairing... walk past wrecks | Keep, plus **Mend** for the reward (already in the stage gifts) | Keep | One verb for repair: mend. |
+| The player in fight mode | **Driver** | Locked | Not on screen yet; use it when a label is needed. |
+| Edge zone | **The Last Exhaust** | Locked | Raid start banner idea: "RAID! 6 Siphons out of the Last Exhaust, south side". |
+
+## 4. Resources and currencies
+| Now | Proposed | Verdict | Note |
+|---|---|---|---|
+| Iron, Copper, Coal, bars, Gear, Circuit | Keep | Keep | Circuit is allowed in the Present register (rule R7). |
+| Aurite / Cut aurite | Keep for now | Keep | An invented ore name, the one allowed per family. Revisit with the ore list later. |
+| Lens (part) | Keep | Keep | It is a part, not the old key. |
+| Embers / Ember shards (research currency) | **Question for the Lead** | Open | The locked renames list "Dark shards → Slag shards" and "Plug/Cam/Crown keys", but the build has neither: its research currency is Embers. Is Embers what "Slag shards" was meant to replace? My view: Embers is a good engine word, so keep it, and use Slag shards only if a second, darker shard exists. |
+| Cores | Keep | Keep | Real foundry word (a casting core). |
+| Fuel value, Power field | Keep | Keep | |
+
+## 5. Casino words still on screen (must change)
+| Now | Proposed |
+|---|---|
+| "IN THE RED: pays x2. How far can it go?" (HudBurn.cs:290) | "IN THE RED: bars x2. Hold it there?" |
+| "pays 20% more" (Shift.cs:34), "more pay" (HudWindows.cs:210) | "yields 20% more", "more yield" |
+| "Offer: payouts x2, but every blast x2" (Shift.cs:35) | "Run rich: yield x2, but every blast x2" |
+| Cards / hand during a burn (HudBurn.cs:386/420, Hud.cs:115/152, HudWindows.cs:150, Engineer.cs:202/286, HudBuilding.cs:168) | **Stokes** ("Click a stoke to feed it", "Racks 2: 4 stokes ready", "NO COAL ON THE RACK") |
+| Combos / COMBOS / DISCOVERED (Combo.cs, HudBurn.cs) | **Blends** (fuel blends: "BLEND: Bronze weave", "DISCOVERED BLEND") |
+| Fire streak / Perfect streak / STREAK BROKEN | **Rhythm** ("Perfect rhythm", "RHYTHM BROKEN"). Locked word for streak. |
+| "(odds per strike...)" (HudBuilding.cs:194) | "(chance per strike...)". The honest "1 in N" numbers stay. |
+| Omen "Blood Moon" | **Red Mist** (a fault omen) |
+| Omen "Pact of Ash" | **Rich Mixture** (more power, more risk, which is what running rich really does) |
+| Omen, Accept / Refuse | Keep. Omens belong to the Ancients' register. |
+| Multiplier / "overdrive" (HudBurn.cs:242) | **ratio** ("ratio x3.2"), as already proposed in the Lexicon |
+
+## 6. For the Systems loop page (#1)
+These are the words to use in the loop page, marked **draft** until locked:
+- Siphons, Knockers, Blowlamp
+- Noise (the raid pressure)
+- Driver, Relief Driver
+- Power Stroke (the call-down)
+- Pry bar (the breach token)
+- the Waking Engine (the base machine)
+- the Last Exhaust (the edge)
+- mend
+- breach bounty
+- Old Parts / Cores
+
+## 7. What the director decides (one card, after the god name)
+1. The three clash fixes: Power Stroke, Pry bar, Old Parts.
+2. The engine and enemy names: Waking Engine, ENGINE STALLS, Knocker, Blowlamp, Noise, Relief Driver.
+3. The casino-word fixes: Stokes, Blends, Rhythm, yield, Run rich, Red Mist, Rich Mixture. These overlap the board card "Casino words in the game's text", owned by the Coder, so merge them into it or hand them to it.

@@ -14,7 +14,7 @@ Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a d
 | 4 | Loop sound list: raid alarm, gun, hits, enemy, engine under load, build placement | Sound | Systems (which moments) | now | | `reports/Sound - Loop sound list.md` |
 | 5 | Sound rules for the whole game: loudness, formats, licence log (`Rule:` card) | Sound | | now | | A board card |
 | 6 | Grey-box colour plan, readable at a glance: player, enemies, buildings, damage, pickups | Art | Systems (what must stand out) | now | | A board card with mockups |
-| 7 | Names the loop shows on screen: UI, enemies, buildings, raid words | GM | Systems | waiting | God name answer | Lexicon update |
+| 7 | Names the loop shows on screen: UI, enemies, buildings, raid words | GM | Systems | drafted (`reports/Mechanist - Loop names v0.md`) | God name answer to lock | Lexicon update |
 | 8 | Build the chosen engine (relic) grey box with the collider fix | Coder | Art (model), GM (truth) | waiting | Engine pick | In build B or C |
 | 9 | Placeholder sounds into the build | Coder | Sound | waiting | #4 | In build B |
 | 10 | Bot test plans for raids and pacing | Systems | Coder | next | #1 | In `reports/Systems - decision log.md` |
@@ -30,7 +30,7 @@ Statuses: **now** (being worked), **next** (queued), **waiting** (blocked on a d
 | Sound loudness, formats, licences | Sound | now (#5) |
 | Reward sounds without bells | Sound | on the board |
 | Naming style | GM | **done** (locked) |
-| Casino words out of the game's text | Coder | on the board |
+| Casino words out of the game's text | GM owns the word list (`reports/Mechanist - Loop names v0.md` section 5); Coder applies it | on the board (when to apply) |
 
 ## Free lane (only when loop work is done or blocked)
 
