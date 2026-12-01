@@ -213,7 +213,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: R1a, R1b, R10.
 
 ### SD-019 Raids come from engine shipping, held by a tension director
-- Status: Draft (2026-12-01; the director asked for it; the pressure shape is card sys-pressure)
+- Status: Approved (2026-12-01; shape picked on card sys-pressure: B, surges and rests, each surge a bit stronger; retune 3)
 - Area: fight, pacing
 - Decision: Noise fills only from engine ships (about 10 per ship, +2/min floor); a raid comes at 100. Raid size = 6 + 1.2 × √Haul. Drill-surge Noise is removed. A hidden Strain meter is kept in a band (35–65) by a director with build-up (faster Noise, stray Siphons), peak (held waves) and relax (60 s quiet) moods.
 - Why: The director: "triggered by our engine shipping and not through the building progression ... a little bit overwhelmed all the time, but not too much and not too little."
@@ -223,7 +223,7 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Check: R11, R12, R13.
 
 ### SD-020 The nest's twist: the Warm Crater; crater fuel later
-- Status: Twist approved (2026-12-01, director, card sys-nest: "the Warm Crater"). Unlock timing is Draft (card sys-calldowns).
+- Status: Approved (2026-12-01: the twist on card sys-nest; late tier 2 on card sys-calldowns, A)
 - Area: fight, factory, resources
 - Decision: A killed nest leaves a warm crater (the god's burst cylinder). Later, a Crater Bore there makes a fuel that outclasses coal (4× burn time, +25% ship power). One Crater Bore per crater. Proposed unlock: late tier 2. Ties to Noise: bigger ships grow Haul, the switch spikes Noise, and each tap adds +1 Noise/min to the floor.
 - Why: The director: "the [nest] become our new resource as well, and maybe that is like a new fuel for us instead of coal ... we can go back to our old nest that we killed."
@@ -241,6 +241,15 @@ Every mechanic or balance decision goes here with its reasoning, the Factorio or
 - Turned down: a separate airstrike beside the Power Stroke (two near-identical strikes).
 - Numbers: the arc table in the page.
 - Check: R14, R15.
+
+### SD-022 The wall in third person
+- Status: Draft (2026-12-01, card sys-wall; task #20 from the director's note on art-colours)
+- Area: fight, building
+- Decision (proposed): low walls you shoot over (Siphons climb slowly), gates that open for the Driver, and a camera fade for any wall between camera and Driver. Ramparts later; grates as the runner-up.
+- Why: Today's 1.5 m wall is taller than the gun (1.35 m) and hides 0.9 m Siphons, and the shoulder camera snaps in on walls.
+- Reference: `Systems - Wall redesign.md`.
+- Numbers: wall 0.9 m, climb 1.5 s, gate hp 15, fade alpha 0.25 (guesses).
+- Check: playtest "could you always see and shoot what was attacking you?"
 
 ## Bot test plans: raids and pacing (work list #10, draft)
 Systems, 2026-12-01. These are the bot runs that check the numbers in `Systems - Loop v1.md` before a person plays. The Coder runs them; Systems reads the logs and moves the numbers. Names follow the GM's draft words (Knocker, Noise, Power Stroke).

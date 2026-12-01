@@ -2,153 +2,124 @@
   "dept": "systems",
   "cards": [
     {
-      "id": "sys-pressure",
-      "title": "Raid pressure: which shape?",
-      "question": "Raids now come from your engine shipping, and a hidden director keeps you 'a little overwhelmed'. Which pressure shape do you want first?",
-      "summary": "Building never calls raids now. Each ship adds Noise; at 100 a raid comes. Raid size grows with the total you have shipped (Haul), so a slow builder gets smaller raids at a similar rhythm and a fast builder gets bigger ones. A hidden pressure meter (Strain: raiders alive, your health, wrecks, ore lost) is kept in a band by a director with three moods: build-up, peak, relax. All three options below are knob settings of the same system, retuned after playtests.",
+      "id": "sys-wall",
+      "title": "The wall in third person",
+      "question": "What should walls do in a fight, now that you fight from behind your Driver?",
+      "summary": "Today's wall is 1.5 m tall, but your gun fires from 1.35 m: you can see over it, but you can't shoot over it, and Siphons hide behind it. The camera also snaps into your back when a wall is behind you. Proposal: walls shape where raiders go and slow them down, and never hide them. Five building blocks below; I recommend low walls + gates + camera fade now, ramparts as a later upgrade.",
       "images": [
         {
-          "file": "ArtSource/Board/Loop/pressure_v1.png",
-          "caption": "Strain over 30 minutes for each option. Green band = 'a little overwhelmed'. Red stripes = raids."
+          "file": "ArtSource/Board/Wall/wall_today.png",
+          "caption": "Today: the wall is above the gun, Siphons hide behind it."
+        },
+        {
+          "file": "ArtSource/Board/Wall/wall_low.png",
+          "caption": "A. Low wall: shoot over it; Siphons climb it slowly."
+        },
+        {
+          "file": "ArtSource/Board/Wall/wall_rampart.png",
+          "caption": "B. Rampart: walk up and fight from the top."
+        },
+        {
+          "file": "ArtSource/Board/Wall/wall_gate.png",
+          "caption": "C. Gate: opens for you, shut to them."
+        },
+        {
+          "file": "ArtSource/Board/Wall/wall_grate.png",
+          "caption": "D. Grate: see and shoot through, raiders can't pass."
+        },
+        {
+          "file": "ArtSource/Board/Wall/wall_fade.png",
+          "caption": "E. Camera fade: a wall behind you turns see-through."
         }
       ],
       "details": [
-        "Noise per ship: about 10 for a normal ship, up to 30 for a greedy one; a slow floor of +2 a minute so nobody waits forever.",
-        "Raid size: 6 + 1.2 x the square root of everything shipped. 25 bars = 12 points, 300 = 27, 1,000 = 44, 3,000 = 72.",
-        "The director: when it's calm too long, raids come sooner and a few stray Siphons sneak in; when you are swamped, the next wave waits; after a raid, 60 s of quiet to mend.",
-        "Never: no raid while you are down, none in the first 4 minutes, none during a breach.",
-        "Bot checks: a slow builder and a fast builder must both sit in the band 50-70% of the time, with raid counts within 30% of each other.",
-        "Full write-up: reports/Systems - Tension director.md"
+        "Camera facts: over the right shoulder, 3.8 m back, about 2.6 m up, 15 degrees down.",
+        "Low walls turn walls into a fight tool: a slow-down line inside your field of fire.",
+        "Gates are needed with any closed wall, so you can walk out to a nest.",
+        "The camera fade fixes the view whatever shape you pick, using the engine's x-ray look.",
+        "Ramparts (walk on top) are the most fun but need new movement: better as a tier-2 or tier-3 'fort' tech.",
+        "Grates keep 'walls stop raiders' if you want walls to block, not just slow.",
+        "Flat drawings only. Art makes the real shapes once you pick.",
+        "Full write-up: reports/Systems - Wall redesign.md"
       ],
       "table": {
         "columns": [
           "",
-          "A. Steady band",
-          "B. Surges and rests",
-          "C. Rising tide"
+          "See enemies",
+          "Shoot them",
+          "Stops raiders",
+          "Build cost"
         ],
         "rows": [
           [
-            "Raids in 30 min",
-            "about 5",
-            "about 3, bigger",
-            "about 8, one big"
+            "Today's wall",
+            "partly",
+            "no",
+            "yes",
+            "-"
           ],
           [
-            "Between raids",
-            "a few strays, short rest",
-            "real calm (2 min)",
-            "pressure keeps climbing"
+            "A. Low wall",
+            "yes",
+            "yes",
+            "slows",
+            "small"
           ],
           [
-            "Minute 5 feels",
-            "a little busy",
-            "quiet, then a jolt",
-            "calm"
+            "B. Rampart",
+            "yes, from above",
+            "yes",
+            "yes",
+            "big"
           ],
           [
-            "Minute 25 feels",
-            "a little overwhelmed, steady",
-            "big spike, then quiet",
-            "boss raid coming"
+            "C. Gate",
+            "-",
+            "-",
+            "yes, weaker",
+            "small"
+          ],
+          [
+            "D. Grate",
+            "yes",
+            "yes",
+            "yes, weaker",
+            "small"
+          ],
+          [
+            "E. Fade",
+            "fixes the camera",
+            "-",
+            "-",
+            "small"
           ]
         ]
       },
-      "recommended": "steady",
+      "recommended": "low_gate_fade",
       "options": [
         {
-          "id": "steady",
-          "label": "A. Steady band (recommended)",
-          "detail": "Always a little pressured, small dips after each raid. Closest to 'a little overwhelmed all the time'."
+          "id": "low_gate_fade",
+          "label": "Low walls + gates + fade (recommended)",
+          "detail": "Walls slow raiders in your line of fire; gates let you out; the camera never gets blocked. Ramparts come later as an upgrade."
         },
         {
-          "id": "surges",
-          "label": "B. Surges and rests",
-          "detail": "Fewer, bigger raids with real calm between. Sharper highs, more pure factory time."
+          "id": "rampart_gate_fade",
+          "label": "Ramparts + gates + fade",
+          "detail": "Keep tall walls and let you climb them: the base becomes a fort from Milestone 1."
         },
         {
-          "id": "tide",
-          "label": "C. Rising tide",
-          "detail": "Pressure climbs toward a big raid, then resets. A countdown to a boss fight."
+          "id": "grate_gate_fade",
+          "label": "Grates + gates + fade",
+          "detail": "Full-height walls you can see and shoot through: walls still stop raiders."
+        },
+        {
+          "id": "fade_only",
+          "label": "Keep today's wall, add gates + fade",
+          "detail": "The smallest change: the view is fixed, but you still can't shoot over a wall."
         }
       ],
-      "report": "reports/Systems - Tension director.md"
-    },
-    {
-      "id": "sys-calldowns",
-      "title": "Crater fuel and the strike",
-      "question": "When should crater fuel unlock, so you go back to your first nest?",
-      "summary": "From your Warm Crater pick. The airstrike is the Power Stroke: you first get it at the first nest (about 0:50), where the first Knocker now guards the nest. Strikes start precious (one every ~7 min, hold 2) and grow with research until, against the Backdraught, you call them all the time. More call-downs (Service Crate, Magneto, Gasket Ring, Firing Order..., GM draft names) are made in the factory from tier 2. The nest you kill leaves a warm crater you can't use yet; a Crater Bore later turns it into a fuel that outclasses coal. The one choice for you: when that Crater Bore unlocks.",
-      "images": [
-        {
-          "file": "ArtSource/Board/Nest/calldowns_v1.png",
-          "caption": "Top: when each call-down arrives. Middle: strikes per raid over the whole game, from precious to constant. Bottom: the crater fuel unlock options and the trip back to your first nest."
-        }
-      ],
-      "details": [
-        "The nest: very high health against guns (they do a fifth of their damage to scrap), and it spawns Siphons while hit. Two good strikes plus the gun break it. Gun only is possible but slow and costly.",
-        "Every call-down is revved, as you decided: pick it, aim, rev and shift.",
-        "Only the Power Stroke charges from your ships. The others are made in the factory as shells, so late in the game you mass-produce them.",
-        "Crater fuel: burns 4x as long as coal and makes each ship 25% bigger. One Crater Bore per crater, so more fuel means clearing more nests.",
-        "Raids still come from shipping: bigger ships make bigger raids, the first fuelled ships spike Noise ('they smelled the god's heat'), and each working Crater Bore adds a little Noise per minute.",
-        "The trip back: a small cold nest has squatted on your first crater. One strike breaks it. What took two precious strikes at 0:50 now takes one.",
-        "Changes Loop v3 a little: the first Knocker moves from the 0:27 raid to guarding the first nest, so peak 1 is 'first nest, first Knocker, first strike' at about 0:50.",
-        "Full write-up: reports/Systems - Call-downs and crater fuel.md"
-      ],
-      "table": {
-        "columns": [
-          "",
-          "A. Late tier 2",
-          "B. Tier 3",
-          "C. Tier 4"
-        ],
-        "rows": [
-          [
-            "Play time",
-            "about 4:00-4:45",
-            "about 5:00-8:00",
-            "about 8:00-11:30"
-          ],
-          [
-            "Time since the first nest",
-            "about 3 h",
-            "about 5 h",
-            "about 8 h"
-          ],
-          [
-            "Shares its tier with",
-            "engine plate (light)",
-            "Crude, the other new resource",
-            "trains, drones"
-          ],
-          [
-            "Feel",
-            "a reward for opening the east",
-            "a big tier, two new resources",
-            "a long promise"
-          ]
-        ]
-      },
-      "recommended": "tier2",
-      "options": [
-        {
-          "id": "tier2",
-          "label": "A. Late tier 2 (recommended)",
-          "detail": "After many upgrades (it needs engine plate), right before tier 3. A reward for opening the east."
-        },
-        {
-          "id": "tier3",
-          "label": "B. Tier 3",
-          "detail": "With Crude: tier 3 becomes 'the fuel and fluid tier'. Crowded."
-        },
-        {
-          "id": "tier4",
-          "label": "C. Tier 4",
-          "detail": "A long wait: the crater stays a promise for about 8 hours."
-        }
-      ],
-      "report": "reports/Systems - Call-downs and crater fuel.md"
+      "report": "reports/Systems - Wall redesign.md"
     }
   ],
-  "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: sys-nest decided (the Warm Crater). Open: sys-pressure (raid pressure shape) and sys-calldowns (when crater fuel unlocks). Task #10 bot plans next."
+  "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: sys-pressure (B, surges and rests) and sys-calldowns (A) decided. Open: sys-wall (the wall in third person)."
 }

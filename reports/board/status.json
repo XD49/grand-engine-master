@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Build A retune 2 (reports/Systems - Build A retune 2.md): raid size curve, fuller raids, fewer strays, nest spotting; Coder calls confirmed; R1b plan",
-      "waiting": "Coder: retune 2 + R1b run (2:20 h, 2 seeds); director: sys-pressure, sys-calldowns",
+      "doing": "Retune 3 (surges and rests + surge ramp knob; Service Crate and crater fuel late tier 2); task #20 wall redesign: card sys-wall with 6 pictures",
+      "waiting": "Director: sys-wall; Coder: R1b report, retune 3; Art: wall shapes once picked",
       "blocked": ""
     },
     {
@@ -21,14 +21,14 @@
     },
     {
       "dept": "sound",
-      "doing": "M1: loop sound list written (reports/Sound - Loop sound list.md); Rule card snd-rule-audio on the board",
-      "waiting": "Answers on snd-bells and snd-rule-audio; the Lead's go to start making placeholder sounds (task #9)",
+      "doing": "Revised snd-rule-audio (engine low, ignition loud, going cold audible); made 6 reward mockup clips in ArtSource/Board/Sound/",
+      "waiting": "Lead puts clips on the board; stock licence file from the director's laptop; Build A for placeholder sounds (#9)",
       "blocked": ""
     },
     {
       "dept": "mechanist",
-      "doing": "Lore check of first look v01 done (in Art plan section 8); #7 loop-names card ready to post",
-      "waiting": "God name (locks #7); Art v02 images after style calibration #19",
+      "doing": "#7 cards ready: gm-loop-names + gm-edge-name; #22 card gm-environment drafted (cold desert), waiting on Art paintings",
+      "waiting": "Art v02 paintings for #22 (after #19/#21)",
       "blocked": ""
     }
   ]

@@ -1,6 +1,6 @@
 # Systems: raids driven by shipping, held by a tension director
 
-Systems Designer, 2026-12-01. This is an add-on to `Systems - Loop v3.md` (approved, with the **nest**; "nest" replaces "burrow" and "den", GM draft). **Draft.** Board card `sys-pressure` asks for the feel.
+Systems Designer, 2026-12-01. This is an add-on to `Systems - Loop v3.md` (approved, with the **nest**; "nest" replaces "burrow" and "den", GM draft). **Locked 2026-12-01 (card `sys-pressure`): B, surges and rests, each surge a bit stronger than the last.** Knob values in `Systems - Build A retune 3.md`.
 Picture: `ArtSource/Board/Loop/pressure_v1.png`.
 
 **The director's ask, in their words:** "Make sure that the rate is triggered by our engine shipping and not through the building progression... I want people to feel a little bit overwhelmed all the time, but not too much and not too little."

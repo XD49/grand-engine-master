@@ -1,6 +1,6 @@
 # Systems: crater fuel, the strike arc, and the call-down roster
 
-Systems Designer, 2026-12-01. This page follows the director's pick on `sys-nest`: **The Warm Crater**. **Draft.** Board card `sys-calldowns` asks for the one real choice: when crater fuel unlocks.
+Systems Designer, 2026-12-01. This page follows the director's pick on `sys-nest`: **The Warm Crater**. **Locked 2026-12-01 (card `sys-calldowns`, A):** crater fuel unlocks in late tier 2, and the second call-down (the Service Crate) also arrives in late tier 2.
 Picture: `ArtSource/Board/Nest/calldowns_v1.png` (source `make_calldowns_v1.py`).
 Names are GM drafts (Loop names v0, section 5b); they go to the director with the loop-names card.
 
@@ -49,8 +49,8 @@ Rarity comes from **how fast ships fill the stroke charge** and **how many strok
 | # | Call-down (GM draft name) | What it does | Unlocks (tier, play time) | How you get it | In M1 |
 |---|---|---|---|---|---|
 | 1 | **Power Stroke** (the airstrike) | a heavy blow where you aim; kills a Knocker, cracks nests | first nest, tier 1, ~0:50 | stroke charge from ships | **yes** |
-| 2 | **Service Crate** | a crate: Driver health, a fast-mend kit, 1 stroke charge | tier 2 start, ~2:30 | shell, assembler | no |
-| 3 | **Magneto** | a sentry that fires for 45 s, then runs dry | tier 2 mid, ~3:30 (the plan's "first turret") | shell | no |
+| 2 | **Service Crate** | a crate: Driver health, a fast-mend kit, 1 stroke charge | **late tier 2, ~4:00** (locked) | shell, assembler | no |
+| 3 | **Magneto** | a sentry that fires for 45 s, then runs dry | early tier 3, ~5:00 | shell | no |
 | 4 | **Gasket Ring** | a ring of scrap walls lands around a spot | tier 3, ~5:30 | shell | no |
 | 5 | **Firing Order** | 4 strokes land along a line in the order 1-3-4-2, like an engine's firing order | tier 4, ~9:00 | shell | no |
 | 6 | **Long Stroke** | a deep strike for tall stack nests and armoured enemies | tier 5, ~12:00 | shell | no |

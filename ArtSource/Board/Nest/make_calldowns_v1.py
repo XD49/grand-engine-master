@@ -37,12 +37,14 @@ A(f'<text x="{X(15.3):.0f}" y="{Y(7.2):.0f}" class="s" text-anchor="end">constan
 # roster icons row
 RY = 200
 A(f'<text x="40" y="{RY-52}" class="h">Call-downs (GM draft names)</text>')
-roster = [(0.85, 'Power Stroke', '#f0c24a'), (2.5, 'Service Crate', '#4f9fe0'), (3.5, 'Magneto', '#4f9fe0'), (5.5, 'Gasket Ring', '#4f9fe0'), (9, 'Firing Order', '#4f9fe0'), (12, 'Long Stroke', '#4f9fe0'), (16, 'Waking Stroke', '#e07f4f')]
+roster = [(0.85, 'Power Stroke', '#f0c24a'), (4.2, 'Service Crate', '#4f9fe0'), (5.0, 'Magneto', '#4f9fe0'), (5.5, 'Gasket Ring', '#4f9fe0'), (9, 'Firing Order', '#4f9fe0'), (12, 'Long Stroke', '#4f9fe0'), (16, 'Waking Stroke', '#e07f4f')]
 for i, (h, name, c) in enumerate(roster):
     x = X(h); y = RY + (0 if i % 2 == 0 else 46)
     A(f'<line x1="{x:.0f}" y1="{y+12}" x2="{x:.0f}" y2="{GY0}" stroke="{c}" stroke-width="2" opacity="0.6"/>')
     A(f'<rect x="{x-11:.0f}" y="{y-11}" width="22" height="22" rx="4" fill="{c}" transform="rotate(45 {x:.0f} {y})"/>')
-    A(f'<text x="{x+18:.0f}" y="{y+6}" class="k">{name}</text>')
+    left = name in ('Service Crate',)
+    tx, anc = (x - 18, 'end') if left else (x + 18, 'start')
+    A(f'<text x="{tx:.0f}" y="{y+6}" class="k" text-anchor="{anc}">{name}</text>')
 A(f'<text x="40" y="122" class="s">gold = charged by ships · blue = made in the factory · orange = from the Awakening burn</text>')
 # crater fuel options
 FY = 800
