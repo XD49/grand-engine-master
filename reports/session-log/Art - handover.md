@@ -249,3 +249,8 @@ Order: ps2 set -> frost crust -> gate -> UI style check.
 - Font pick: Barlow Condensed (text and numbers) + Big Shoulders Display (L0 moment words), both OFL. Not downloaded. Bahnschrift can't ship.
 - Decals: ArtSource/UI/Decals/DECAL_full_stamp_v01.png (2x1 m), DECAL_frost_ring_v01.png (3x3 m); card "Art - World decals FULL stamp and frost ring.png"; script tools/comfy/make_ui_world_decals.py.
 - NEXT: waiting on the director's answers (PS2 set, frost round 2, port B, decals); Blow-by A when the Coder or Sound asks.
+
+## 2026-12-02: Gasket port B v03 at 24 m (Lead + LD: Z2 basins moved in, 24 m stays)
+- make_gasket_portb_s0.py now has a PORT knob (`-- --port 12.5 --ver vXX` for 25 m); default 12 = 24 m; pieces 33.5 m x 8 = 268 m. Belts on lanes +-10.5/11.5.
+- GM detail: brass stroke dots 1-3-4-2 on each pier's port face (first one bigger). New close-up shot "dots".
+- Outputs: FC_*_v03.png, PH_Gasket_portB_s0_v03.blend; card "Art - Gasket port B v1.png" (v0 card and v02 kept). Sheet script takes the VER argument.
