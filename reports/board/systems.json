@@ -17,8 +17,9 @@
         "Raids: about every 4 minutes in tier 0 and every 6 in tier 1, growing from 10 to about 78 points. The factory keeps running while you fight.",
         "Three peaks: the first Knocker (0:27), the big raid with 2 Knockers (1:47), and the east breach (2:15), which is the finish line.",
         "Knockers come in during tier 1, one tier earlier than the progression plan said, so the side ends with the bigger raids you asked for.",
-        "Pry bars only from tier completion: the first one at stage 4 (= tier 1 complete). No breach before that.",
-        "Fighting is about 20% in tier 0, rising to about 30% in tier 1."
+        "Pry bars only from tier completion: the first one when tier 1's research is done. Stage clears give gifts only. No breach before that.",
+        "Fighting is about 20% in tier 0, rising to about 30% in tier 1.",
+        "The first bot runs said fights were too safe (no one ever went down), so raids now push harder: some Siphons go for you directly, and a Knocker that is hit charges you."
       ],
       "table": {
         "columns": [

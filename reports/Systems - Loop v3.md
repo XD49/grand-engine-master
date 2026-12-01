@@ -55,7 +55,7 @@ The engine burn is the factory loop's pulse. It is the one big gamble inside it,
 | 1:20–1:40 | 1 | **Electronics: circuits**, Fast belts, Engine tolerance I, sockets II | a Knocker in every raid: 60–66 points | The base is a machine now. |
 | **~1:47** | 1 | | **the big raid: 2 Knockers + 78 Siphons (90 points)** from two directions | **Peak 2**, the side's biggest fight before the breach. |
 | 1:50–2:05 | 1 | Fast hands, Refining II, capacity III, tolerance II (the circuit techs) | 72–78 points, with a Knocker | Mastery: the side runs itself; you defend it. |
-| **~2:08** | 1 | **stage 4 clears = tier 1 complete → the first pry bar** | | "The east is calling." |
+| **~2:08** | 1 | **the tier-1 research set is done = tier 1 complete → the first pry bar** | | "The east is calling." |
 | **~2:15** | → 2 | **the east breach: the finish line** (hold E at the east seal, 3 waves over 60 s; win and the east opens) | | **Peak 3, the end of Milestone 1.** |
 
 **Time split:** about 20% fighting in tier 0 and about 30% in tier 1. This is the locked "rising split" (factory first, fighting grows).
@@ -81,8 +81,8 @@ The engine burn is the factory loop's pulse. It is the one big gamble inside it,
 - Each raid ends with a one-line report.
 
 ### Stages and quotas across the side
-- Stages 1–2 (2,000 and 6,000) make up about tier 0. Stages 3–4 (18,000 and 54,000) make up about tier 1, which needs output to grow about 4 times through assemblers and labs (bot run R8 checks this).
-- **The first pry bar comes when stage 4 clears (= tier 1 complete).** Stage gifts stay tier-safe.
+- The plan was 2 stages per tier. The bot clears a stage about every 8 minutes, so the side will hold many more stage clears. That is fine now that stages only give gifts (see "Bot check").
+- **Changed after the bot check:** stages run far ahead of research, so stages are no longer a tier gate. Stage clears are regular gift pops (about every 10–15 minutes); **tier 1 completes on research** (below). Stage gifts stay tier-safe.
 - x3 per stage stops working past tier 2; that is for later, not M1.
 
 ### Power Stroke
@@ -93,11 +93,48 @@ Q gas + E shift, like the burn. Damage 4 / 8 / 14 / 8 by grade, × ship power 1.
 2. **Raid size by points with the new time-based formula; gaps by tier (4 → 6 min); Knockers on the v3 schedule** (replaces `BruteFrom = 600`).
 3. Raid-held bounty and the raid report line, **plus wreck markers after the raid** ("back to a damaged base").
 4. The Power Stroke on Q/E, with the 15 s floor.
-5. **The pry bar on stage 4 clear (tier 1 complete), not on every stage** (`Fight.OnStage`).
+5. **Tier gates by research, not by stages:** a stage clear gives a gift pick only. **The first pry bar comes when the tier-1 research set is done** (see "Bot check" below), and a breach cannot start before that, even with a pry bar left over (`Fight.OnStage`, `Fight.CanBreach`).
 6. The bot fights in Fight mode (for #10).
 7. **Only if the card picks it:** the burrow, reusing the breach waves and bounty, with a Noise drop when it is cleared.
+8. **Raid pressure that bites** (see "Bot check" below): Siphon biters, Knocker charges, slower regen, a bigger carry. Numbers in the table there.
 
 **Not in Milestone 1:** the second side and beyond, Blowlamps, armour levels, turrets (tier 2), copy-paste. **[EQ-1]**, the tier-1 equipment roll in the progression plan, stays a placeholder until the director designs it.
+
+## Bot check (Coder's runs, build 50ecd0a, 2026-12-01)
+**What the logs show** (`GrandEngine/PlaytestLogs/bot_2026-12-01_13-14-43.txt`, 40 minutes):
+- **Stages run far ahead of research.** Stage clears came at 5, 14, 22, 32 and 39 minutes; output roughly triples every 8 minutes. Research reached only 9 of 26 (Automation at 22.7, Logistics at 35.8, no labs).
+- Each stage clear gave a pry bar. So all four sides opened by minute 28, and tiers 2–4 (which count open sides) "landed" at about minute 22.
+- **Fights are too safe.** Across 15 raids: 0 downs, 0 engine bites, 66 ore stolen out of thousands, 10 buildings broken.
+
+**1. Tier gates for Loop v3 (they hold only with these rules):**
+
+| Gate | Counts when | Loop v3 target (play) | Bot today |
+|---|---|---|---|
+| Tier 1 starts | Automation researched | ~0:40 | 0:22 (bot plays faster than a person; R8 sets the human factor) |
+| **Tier 1 complete → the first pry bar** | **the tier-0 and tier-1 research set is done:** every tech in columns 0–2 of `techs.csv` (17 techs, Electronics, Deep drilling and Fast belts among them). The circuit techs in column 3 stay optional extras. | ~2:08 | not reached in 40 min (9 of 26) |
+| Tier 2 (east breach) | 2 sides open, which now needs the tier-1 pry bar | ~2:15 | 0:22, fixed by the rule above |
+
+- Stage clears give **gifts only**. They are frequent pops and no longer gate anything.
+- `tiers.csv` for the Coder: tier 1 stays `tech:automation`. Add a "tier 1 complete" gate, the research set above, that grants the pry bar.
+- **Risk to watch (R8):** in the bot, output grows about 3 times every 8 minutes while research crawls. If people match that, the side has too much engine and too little tech. Then the fix is cheaper tier-1 research, or labs sooner, not faster stages.
+
+**2. Raid pressure that bites (Build A item 8, draft numbers):**
+The bot never gets hurt for two reasons. It shoots perfectly from Build mode at 14–22 m (Build A item 6 fixes that). And Siphons only bite the Driver when they are empty-handed and within 5 m, so almost nothing reaches it.
+
+| Knob | Today | v3 |
+|---|---|---|
+| Siphons that go for the Driver | only empty-handed ones within 5 m | **1 in 4 Siphons in each wave is a biter:** it heads for the Driver from any range |
+| Siphon bite | 5 per second | keep |
+| Knocker | 15 per 1.4 s, only within 2.3 m | **when hit, it charges the Driver** (a 3 s rush at double speed); 15 per hit plus a knock-back |
+| Driver regen | after 6 s, 5 per second | **after 8 s, 3 per second** |
+| Siphon carry | 6 ore (Knocker 12) | **10** (Knocker 12) |
+| Raid size | 2–12 | v3 formula: 10 → about 78 points |
+
+**Targets for the bot runs (fighting in Fight mode):**
+- Defender: about 1 down in every 5 raids late in tier 1, none in the first 3 raids.
+- Ignorer: 60–90 s of output lost per raid.
+- Held raid: about 30 s of output paid back.
+- If downs stay at 0, raise the biter share to 1 in 3 before touching damage.
 
 ## For Art (task #6), unchanged in substance
 Two enemies (Siphon, Knocker). Knockers are rare in tier 0 and common late in tier 1. Ore spills are the only pickup. Damage looks: whole / damaged / wrecked, plus "being mended". Wreck markers after a raid are new. If the burrow is in, it needs a mound that grows at the side's edge.
