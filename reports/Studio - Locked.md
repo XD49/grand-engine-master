@@ -39,7 +39,19 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | snd-rule-audio | **Revise**: the engine is **loud only during the ignition**; otherwise it sits behind everything, **never gone**, so you hear at once when it goes cold, and never annoying. The project's sounds are stock effects; their licence file is on the director's laptop. | Sound, Coder |
 | 2026-12-01 | snd-bells | **Revise**: the director needs to **hear** the reward-sound options before choosing (audio mockups). | Sound |
 | 2026-12-01 | (director) | **Engine names change**: the engine you operate in the base is **the Grand Engine** (replaces "Waking Engine"); the god becomes **the God Engine(s)** or something equally plain ("easy to understand"). The player is still the Grand Engine Master. GM is drafting the exact god name and knock-on changes; this replaces the gm-lore naming. | All |
+| 2026-12-01 | gm-who-is-who | **Many God Engines** (the world's gods are many engines; ours is the Grand Engine). Director doesn't like "the Runaway": GM offers other names. | All |
+| 2026-12-01 | eng-relic-option | Engine design = **option 2, the Flywheel Throne**, but **the empty area around the 4 towers needs something**: explore options based on option 2. | GM, Art, Coder |
+| 2026-12-01 | eng-code-notes | **Yes, plan all four** code changes for the redesign (collider fix included). | Coder |
+| 2026-12-01 | gm-edge-name | **Revise**: none of the edge names feels right yet; more options. ("The Last Exhaust" stays the working name.) | GM |
+| 2026-12-01 | gm-environment | **A, the cold world** (Frostpunk-like is OK; the world can turn peaceful at the end). Open questions: is phase 0 all deep cold, by hand, before the engine first gives heat? Art direction for the **land's change, before and after**: lush trees, water, an engine-driven utopia at the end? | GM, Art, Systems |
+| 2026-12-01 | art-first-look | **A** is the pick. The cold desert is liked, but it reads as a barren land: **what makes the world interesting to explore?** | GM, Art |
+| 2026-12-01 | gm-loop-names | **Revise the method**: a name is finished only when it comes with its **lore, its game function and its design idea (art)**. Present all of these together when asking to approve names. | GM, Art, Systems |
+| 2026-12-01 | art-ps2-calib | Photo-sourced textures are **almost there**, but **too clean**: add imperfections, edge wear, maybe decals. | Art |
+| 2026-12-01 | art-palette | The 4 sky states are liked; **night must be darker, a 5th state**. Night needs a **flashlight**, and enemies may carry lights. **Test first:** can Unity run a swarm of enemies that all have lights (emissive or real lights)? | Art, Coder |
+| 2026-12-01 | sys-wall | **Revise**: give the wall gameplay functions tied to **when each wall type unlocks**. Factorio reference: walls are weak and **breaches happen easily**, so a breach almost always means a fight, and you don't need to see over the wall. | Systems, Art, Coder |
+| 2026-12-01 | snd-bells | **Yes: engine and steel sounds only**, but **try the new sounds in the game first**, and **keep the old bell sounds** for now. | Sound, Coder |
+| 2026-12-01 | snd-rule-audio | The director **needs to hear the loudness rule** (an audio demo) before approving. | Sound |
 
 ## Not locked yet (on the board)
-- Engine pick (eng-relic-option) and the collider fix (eng-code-notes): still open.
+- Engine: option 2 picked; the area around the towers is still being explored.
 - Edge zone: "The Last Exhaust" is locked, but the director asked for name options (e.g. "Ancient Exhaust") since "exhaust" is a common engine word; GM to offer options with the names card.

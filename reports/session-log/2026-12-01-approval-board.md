@@ -43,3 +43,6 @@ The director answered every card. All are locked in `Studio - Locked.md`; new ta
 - New: wall redesign for third person (Systems #20), environment world-building, with cold liked and desert only if intentional (GM #22), edge-zone name options in GM's names card.
 - Licence file: asked "Playtester (PC1)" (Remote Control) for the stock SFX licence; no reply channel, so check with the director if nothing arrives.
 - Still open: eng-relic-option, eng-code-notes. R1b seed 2 is still pending from the Coder.
+
+## Board answers round 4
+Director answered all open cards. Locked rows added for: gm-who-is-who (many God Engines; Runaway needs new name), eng-relic-option (option 2 Flywheel Throne + fill the area around the towers, #26), eng-code-notes (plan all four), gm-edge-name (revise), gm-environment (cold; phase-0 cold question; before/after art direction #27), art-first-look (A; exploration interest), gm-loop-names (names = lore + function + art together), art-ps2-calib (too clean, add wear/decals), art-palette (5th darker night, flashlight, enemy lights; Coder feasibility #28), sys-wall (unlock-tied functions, Factorio-weak walls), snd-bells (yes, try in game first, keep old), snd-rule-audio (needs audio demo). All five departments messaged.
