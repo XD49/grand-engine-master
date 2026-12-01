@@ -652,6 +652,7 @@ namespace GrandEngine
                 bool any = false;
                 for (int s = 0; s < 4; s++) if (LayoutModels.Place(LayoutModels.Trays, root, LayoutModels.FaceRot(s), "NESW"[s].ToString(), Layers.Wall)) any = true;
                 if (!any) { marks.MakePads(root); marks.MakeTrays(root); }
+                else LeverStand.MakeAll(root); // Art's lever box on the LD's LeverBox_root, wired to the engine
             }
         }
 
@@ -717,7 +718,7 @@ namespace GrandEngine
                 }
                 float po = Knobs.Get("pulpit_o", -1.0f);
                 Prim.Box("Pulpit", root, Size(4f, 0.3f, 2f), At(0f) + dir * (0.5f + po) + Vector3.up * (pulpitH - 0.3f), new Color(0.45f, 0.42f, 0.38f), false);
-                var ls = LayoutModels.FaceRot(s) * Layout.LeverSouth;
+                var ls = LayoutModels.FaceRot(s) * Layout.LeverSouth; // (fallback only: with the LD model, LeverStand puts Art's box on the deck)
                 Prim.Box("PulpitLever", root, Size(0.15f, 1.1f, 0.15f), new Vector3(ls.x, pulpitH, ls.z), new Color(0.75f, 0.2f, 0.15f), false);
             }
         }

@@ -14,7 +14,7 @@ namespace GrandEngine
         public int dir;
         public string Status = "";
         Transform ghost, arrow, box;
-        Material okMat, badMat;
+        Material okMat, badMat, coldMat;
         Vector2Int? last;
         BeltTile lastBelt;
 
@@ -26,6 +26,9 @@ namespace GrandEngine
             b.okMat.SetColor("_EmissionColor", new Color(0.3f, 1f, 0.45f) * 0.8f);
             b.badMat = Prim.Emissive(new Color(0.6f, 0.2f, 0.2f));
             b.badMat.SetColor("_EmissionColor", new Color(1f, 0.25f, 0.2f) * 0.8f);
+            b.coldMat = Prim.Emissive(new Color(0.61f, 0.78f, 0.94f)); // cold blue #9CC8F0: a cold refusal reads "cold", not "danger"
+            b.coldMat.SetColor("_EmissionColor", new Color(0.61f, 0.78f, 0.94f) * 0.6f);
+            RefusedAt = -9f; FirstColdHint = false;
             b.ghost = new GameObject("Ghost").transform;
             b.box = Prim.Box("GhostBox", b.ghost, new Vector3(0.95f, 0.3f, 0.95f), Vector3.zero, Color.white, false).transform;
             b.arrow = Prim.Box("GhostArrow", b.ghost, new Vector3(0.25f, 0.35f, 0.25f), new Vector3(0, 0, 0.4f), Color.white, false).transform;
@@ -85,7 +88,7 @@ namespace GrandEngine
             var origin = drill && dep ? dep.origin : tile;
             string why = Check(sel, origin, dep, eng.transform.position);
             Status = why ?? "";
-            ShowGhost(origin, why == null);
+            ShowGhost(origin, why == null, IsCold(why));
 
             if (In.RightHeld) { Remove(tile); last = null; return; }
             // v7.2: clicking a chest, drill, inserter or the engine opens its window, even in build mode
@@ -128,7 +131,12 @@ namespace GrandEngine
 
         // Radial heat (Locked: the build area is the heat area): every building needs heat to be placed, except a wall on the Gasket
         // footing or port sill (so sealing is never gated). A drill is judged at its vein's centre, the rest at the origin tile.
-        public const string ColdSays = "Too cold to build here";
+        // ui-too-cold (UI Designer 05e2185, GM words): what to do, picked by the first fire
+        public const string ColdFirstSays = "Too cold. Light the engine first", ColdHereSays = "Too cold here. Build in the heat";
+        public static string ColdSays => EngineCore.I && EngineCore.I.EverLit ? ColdHereSays : ColdFirstSays;
+        public static bool IsCold(string why) => why == ColdFirstSays || why == ColdHereSays;
+        public static float RefusedAt = -9f;  // a refused click on a cold tile (the HUD nudges its label)
+        public static bool FirstColdHint;     // the "light the engine" prompt was shown this world (once)
         public static bool TooCold(BKind k, Vector2Int origin, Deposit dep)
         {
             if (Power.Shape != 2) return false;
@@ -179,7 +187,13 @@ namespace GrandEngine
             var dep = Grid.DepositAt(t);
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
             var origin = drill && dep ? dep.origin : t;
-            if (Check(sel, origin, dep, from) != null) return;
+            var why = Check(sel, origin, dep, from);
+            if (why != null)
+            {
+                // a refused click on a cold tile: nudge + clunk (once per click, not per belt tile dragged)
+                if (IsCold(why) && In.LeftDown && Time.unscaledTime - RefusedAt > 0.2f) { RefusedAt = Time.unscaledTime; Sfx.Deny(); }
+                return;
+            }
             if (!(sel == BKind.Wall && Gasket.WallIsFree(origin))) GameState.Stock[(int)sel]--; // foundation walls: foundation_wall_cost_mult
             Sfx.Place();
             Telemetry.Placed(sel, origin, true);
@@ -257,7 +271,7 @@ namespace GrandEngine
             Destroy(b.gameObject);
         }
 
-        void ShowGhost(Vector2Int origin, bool ok)
+        void ShowGhost(Vector2Int origin, bool ok, bool cold = false)
         {
             ghost.gameObject.SetActive(true);
             int size = SizeOf(sel);
@@ -273,7 +287,7 @@ namespace GrandEngine
             ghost.rotation = Grid.Rot(dir);
             ghost.localScale = scale;
             arrow.gameObject.SetActive(SizeOf(sel) == 1);
-            foreach (var rnd in ghost.GetComponentsInChildren<Renderer>()) rnd.sharedMaterial = ok ? okMat : badMat;
+            foreach (var rnd in ghost.GetComponentsInChildren<Renderer>()) rnd.sharedMaterial = ok ? okMat : cold ? coldMat : badMat;
         }
     }
 }

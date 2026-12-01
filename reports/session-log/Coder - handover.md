@@ -1,8 +1,23 @@
-# Coder handover (updated 2026-12-02 ~10:30)
+# Coder handover (updated 2026-12-02 ~13:30)
 
 Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push or switch branches; the Lead commits.
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
+
+## DONE 2026-12-02 ~13:30: lever box v02, inspection ports, frost values, Too cold UI, bot stall (uncommitted)
+- Lever box v02: PH_LeverBox_s0_v02.fbx + Art/Props/LeverBox/ (LB_DialBand.shader compiles; T_LB_Digits_v02 Point; T_LB_Glyphs_v04 on M_LB_Glyphs_v04; importer remaps DrumDigits->_v02, Glyphs->_v04, DialRed->M_LB_DialBand). Needle = Heat/RedEnd (same as the HUD dial); band _RedStart = RedStart/RedEnd, _RedEnd 1, _Pulse = Closeness while InRed. Drums roll with lever_box_drum_sign -1 (digit d at -36*d deg); live reads 1.00 / 001.
+- Inspection ports: LeverStand.MakePorts puts PH_InspectionPort_s0 (newest vNN; inspection_port_ver pins, inspection_port_on 0 = off) on every LD InspectionPort_root, zero local transform, colliders removed (deck collider stays). 4 on the deck.
+- M_FrostGround.mat: Art's 5 values. Power.cs hides the field LineRenderers on the frost ground (heat_lines_on_frost 0), so the shader line (build mode) is the only edge.
+- Too cold UI (UI Designer spec): Builder ColdFirstSays/ColdHereSays by EverLit, cold ghost, refused click = RefusedAt + Sfx.Deny (clunk); HudV1 cold blue #9CC8F0 label, 2 px edge, frost icon, +-4 px nudge 0.15 s, timer restart; first-cold prompt 4 s once per world (no save system yet), skipped on Tutorial.OnIgniteStep.
+- Bot stall (not "two labs", not heat): research could not craft while a raw-ore build waited. Fixes in BotPlayer: RawOnly builds let research craft on; no hand-smelting of ore the next burn needs (OreSpare); drill chests are not emptied when a wanted ore is short and the chest holds none of it (copper was never mined); Wishlist labs moved after automation; BuildFirst() gate (bot_build_first_s 30); snapshot shows the plan. Bot 35 min (06-12_bot35): research 6/26, labs next at 29.7 min, 17 burns, 2 raids held. Labs still not built: 25 copper bars, all bot drills are iron (Systems' economy call). Ring 1 not reached in 35 min.
+- Tests: 28 pass (casino-words test skipped as before).
+
+## DONE 2026-12-02 ~12:00: lever box wired + ring 1 spread 70 (uncommitted)
+- New LeverStand.cs: one Art PH_LeverBox_s0 per face (newest vNN in Art/Props; lever_box_ver pins one; v02's LB_DialBand gets _RedStart/_RedEnd from e.RedStart/RedEnd). Parented to the LD's LeverBox_root at zero local transform with IDENTITY rotation (the root already has the FBX axis turn; adding the model's -90 X put it upside down). Fallback = knob spot (lever_box_a/o/y/yaw). Layout calls LeverStand.MakeAll(root) after the trays.
+- Wired: Needle (revs 0..1 = left..right; lever_box_needle_sign -1 from an axis probe), Lever (pulls toward the player while F held at that face; sign 1, lever_box_pull_deg 50), Lamp_Shift_0..6 by revs, Lamp_Fire_1/3/4/2 by shift grade, FuelFill = coal/capacity, Drum_Ratio/Bars roll 36 deg a digit. Lever world spot = the LD's Lever_pivot (0.74, 4.06, -21.95) exactly. Drums show blank faces: v01 has no digit texture (Art).
+- knobs: lever_spot_model 1, lever_box_* (from_ld, a, o, y, yaw, ver, pull_deg, lever_sign, needle_sign), bot_lever_front_m 1.1 (BotPlayer ToDeck stands that far in front of the lever).
+- ore_ring1_spread_deg 160 -> 70 (Systems): seed 2 ring 1 = 18/18 in the south quarter, bearings -38..41, 58-73 m; 9/18 warm at stage 1 (R 65), the rest at stage 2.
+- NOTE: after a sed edit to knobs.csv run `unity recompile .` (asset refresh) or play mode still reads the old CSV.
 
 ## DONE 2026-12-02 ~10:30: radial heat + frost ground (uncommitted)
 - knobs: field_shape 2, heat_base_m 50, heat_per_stage_m 15, heat_warm_mps 2, heat_face_bonus_m 0.

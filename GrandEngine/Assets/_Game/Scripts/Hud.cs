@@ -116,6 +116,7 @@ namespace GrandEngine
                 if (en.MineProgress > 0) prog = en.MineProgress;
                 if (en.ShipHold > 0) { prog = en.ShipHold; pc = CEmber; }
                 if (string.IsNullOrEmpty(prompt) && AltPrompt != null) prompt = AltPrompt;
+                if (coldPromptT > 0f) prompt = ColdPrompt; // ui-too-cold: 4 s, once, before the first fire
                 PromptBand(prompt, prog, pc, s, W);
             }
             if (b.on && !WindowOpen) BuildLabel(b, s);

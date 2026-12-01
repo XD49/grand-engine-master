@@ -26,6 +26,8 @@ namespace GrandEngine
         public static int Cur;                      // index into steps; == steps.Count when the line is done
         static int baseN, baseAlso;
         public static bool LineDone => steps == null || Cur >= steps.Count;
+        // the line is on its load / ignite steps (2-3): it already tells the player to light the engine
+        public static bool OnIgniteStep => Active && !LineDone && (steps[Cur].id == 2 || steps[Cur].id == 3);
         public static string Line;                  // the objective line now ("" = none)
 
         // the raid part (steps 13-15): shown over the line, driven by the fight

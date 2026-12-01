@@ -96,6 +96,8 @@ namespace GrandEngine
         public static void Stage() { Init(); Play(stage, 0.9f); }
         public static void Research() { Init(); Play(research, 0.7f); }
         public static void Place() { Init(); Play(place, 0.6f, Random.Range(0.95f, 1.05f)); }
+        // a refused build (too cold): a dull clunk, the place sound pitched well down (placeholder until Sound makes one)
+        public static void Deny() { Init(); Play(place, 0.55f, 0.5f); }
         public static void Craft() { Init(); Play(craft, 0.5f, Random.Range(0.97f, 1.03f)); }
         // v8: a drill's klink (its own note), brighter on a twin; the surge's spark shower
         static float klinkT; static int klinkN;

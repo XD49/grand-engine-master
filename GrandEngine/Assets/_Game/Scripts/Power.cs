@@ -231,7 +231,13 @@ namespace GrandEngine
                 if (Stage != loggedStage) { loggedStage = Stage; Telemetry.Log("heat_r", "stage", Stage, "r", Mathf.Round(HeatR)); }
                 var fr = FaceR; float h = EngineCore.Half; bool moved = sides != shownSides;
                 for (int s = 0; s < 4; s++) moved |= Mathf.Abs(fr[s] - shownRf[s]) > 0.05f;
-                if (moved)
+                // Art's frost ground draws the edge itself (its orange line, build mode only): the field lines and fill stay hidden
+                if (frostMat && Knobs.GetI("heat_lines_on_frost", 0) == 0)
+                {
+                    for (int s = 0; s < 4; s++) { rings[s].enabled = false; dashes[s].enabled = false; if (fills[s].gameObject.activeSelf) fills[s].gameObject.SetActive(false); }
+                    shownSides = -1;
+                }
+                else if (moved)
                 {
                     bool sidesChanged = sides != shownSides; shownSides = sides; shownR = r;
                     for (int s = 0; s < 4; s++)

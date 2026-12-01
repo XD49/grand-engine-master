@@ -26,7 +26,7 @@ namespace GrandEngine
         readonly List<string> built = new List<string>();
         int[] want = new int[Ore.All.Length];
 
-        static readonly string[] Wishlist = { "drills", "inserters", "belts", "automation", "capacity1", "refining1", "queue1", "smelt1", "logistics", "labs", "capacity2", "electronics", "labspeed1", "deepdrill", "refining2", "fastbelts", "sockets2", "tolerance1", "fasthands", "capacity3", "tolerance2", "refining3", "optics" };
+        static readonly string[] Wishlist = { "drills", "inserters", "belts", "automation", "labs", "capacity1", "refining1", "queue1", "smelt1", "logistics", "capacity2", "electronics", "labspeed1", "deepdrill", "refining2", "fastbelts", "sockets2", "tolerance1", "fasthands", "capacity3", "tolerance2", "refining3", "optics" };
 
         public static BotPlayer Run(float speed, float minutes)
         {
@@ -111,7 +111,7 @@ namespace GrandEngine
             var c = new int[Ore.All.Length]; foreach (var t in En.carry) c[(int)t]++;
             var sb = new StringBuilder(); for (int i = 0; i < c.Length; i++) if (c[i] > 0) sb.Append($"{(OreType)i}={c[i]} ");
             int chestN = 0; foreach (var ch in Chest.All) chestN += ch.items.Count;
-            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); engine lv {EngineTree.Level}; heat R {Power.HeatR:0} faces {Power.FaceR[0]:0}/{Power.FaceR[1]:0}/{Power.FaceR[2]:0}/{Power.FaceR[3]:0}; surges {Surges.SurgeHits}; resonance {(Surges.Resonant ? Surges.ResonanceMult.ToString("0.0") : "-")}; embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}");
+            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); engine lv {EngineTree.Level}; heat R {Power.HeatR:0} faces {Power.FaceR[0]:0}/{Power.FaceR[1]:0}/{Power.FaceR[2]:0}/{Power.FaceR[3]:0}; surges {Surges.SurgeHits}; resonance {(Surges.Resonant ? Surges.ResonanceMult.ToString("0.0") : "-")}; embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}; plan {(planIdx < (plans?.Count ?? 0) ? plans[planIdx].name : "-")} (needs {(NeededKind()?.ToString() ?? "-")}, next research {(NextResearch()?.id ?? "-")})");
         }
 
         void Finish()
@@ -148,7 +148,7 @@ namespace GrandEngine
                 if (BreachReady()) { yield return DoBreach(); continue; }
                 if (NestReady()) { yield return NestTrip(); continue; }
                 // 1. burn when the engine is ready
-                if (E.State == EngineState.Idle && ReadyToBurn()) { yield return Burn(); continue; }
+                if (E.State == EngineState.Idle && ReadyToBurn() && !BuildFirst()) { yield return Burn(); continue; }
                 // 1a. R1c: keep the engine fed. Raw ore we carry goes in the hopper before it becomes research parts.
                 if (HopperLow() && CarriedRawForEngine() > 0 && Time.time >= feedBlockT) { yield return LoadEngine(true); continue; }
                 // 1b. v8: gather spills (they are worth a trip)
@@ -532,7 +532,8 @@ namespace GrandEngine
             // v8: a ready build plan comes before the next research (else research can eat the iron forever)
             var k0 = NeededKind();
             if (k0.HasValue && Craft.CanMake(Craft.For(k0.Value))) { Craft.Add(k0.Value); Status = "crafting " + k0.Value; return true; }
-            if (k0.HasValue) return false; // save the ore for the build; Gather() fetches what it needs
+            if (k0.HasValue && !RawOnly(Craft.For(k0.Value))) return false; // save the bars for the build; Gather() fetches what it needs
+            // a raw-ore build (drill, inserter, chest, belt) doesn't share inputs with research (gears, bars): research crafts on meanwhile
             var n = NextResearch();
             if (n != null && (Tech.Active == null || Tech.ActiveProgress > 0.5f))
             {
@@ -542,12 +543,36 @@ namespace GrandEngine
                 {
                     if (En.CountOf(kv.Key) >= kv.Value) continue;
                     var r = Craft.ForItem(kv.Key);
+                    if (r != null && RawOnly(r) && E.State == EngineState.Idle && !OreSpare(r)) continue; // hand-smelting the ore the next burn needs starved the engine (bot25 05-34: 3 burns in 25 min)
                     if (r != null && Craft.CanMake(r)) { Craft.Add(r); Status = "crafting " + r.name + " for research"; return true; }
                 }
             }
             var k = NeededKind();
             if (k.HasValue && Craft.CanMake(Craft.For(k.Value))) { Craft.Add(k.Value); Status = "crafting " + k.Value; return true; }
             return false;
+        }
+        // the ore left after this craft still fills the next burn (ReadyToBurn's ore rule)
+        bool OreSpare(Craft.Recipe r)
+        {
+            int use = 0; foreach (var t in r.ins) if (t == OreType.Iron || t == OreType.Copper) use++;
+            int ore = E.ForgeIn + Surplus(OreType.Iron) + Surplus(OreType.Copper);
+            return ore - use >= Mathf.Min(GameState.Hopper / 2, 12);
+        }
+        static bool RawOnly(Craft.Recipe r) { if (r == null) return false; foreach (var t in r.ins) if (!Ore.Raw(t) && t != OreType.Coal) return false; return true; }
+        // stage 2+: the drill chests keep the engine ready all the time, so the bot burned back to back and never built (bot25 stalled
+        // at "third iron drill" from 16.7 min). A build that can be crafted or placed now goes first, up to bot_build_first_s per idle spell.
+        float idleSince = -1f;
+        bool BuildFirst()
+        {
+            if (E.State != EngineState.Idle) { idleSince = -1f; return false; }
+            if (idleSince < 0f) idleSince = Time.time;
+            if (Time.time - idleSince > Knobs.Get("bot_build_first_s", 30f)) return false;
+            var k = NeededKind();
+            if (k.HasValue) return Craft.CanMake(Craft.For(k.Value));
+            var ps = Plans(); if (planIdx >= ps.Count || !HeatReady) return false;
+            var p = ps[planIdx]; if (!p.ok()) return false;
+            foreach (var kk in p.kinds) if (GameState.Stock[(int)kk] <= 0) return false;
+            return true;
         }
         IEnumerator WaitCraft() { float t = 0; while (Craft.Queue.Count > 0 && t < 60f) { t += Time.deltaTime; yield return null; } }
 
@@ -557,8 +582,10 @@ namespace GrandEngine
             // engine coal, when no line brings it
             int coalGoal = coalLine ? 0 : GameState.Capacity - E.Count - En.CountOf(OreType.Coal);
             // chests first: they hold ore the drills mined
+            // ...unless an ore we want is short and the chest holds none of it (bot25 05-53: iron chests refilled faster than they emptied, copper was never mined, research sat at belts)
+            int feShort = want[(int)OreType.Iron] - En.CountOf(OreType.Iron), cuShort = want[(int)OreType.Copper] - En.CountOf(OreType.Copper);
             foreach (var c in craftChests)
-                if (c && c.items.Count >= 8) { Status = "emptying a drill chest"; yield return TakeAll(c); yield return LoadEngineIfNear(); yield break; }
+                if (c && c.items.Count >= 8 && (c.items.Count >= 120 || (feShort <= 0 || c.items.Contains(OreType.Iron)) && (cuShort <= 0 || c.items.Contains(OreType.Copper)) || feShort <= 0 && cuShort <= 0)) { Status = "emptying a drill chest"; yield return TakeAll(c); yield return LoadEngineIfNear(); yield break; }
             if (FullestOut() is Chest fo && fo.items.Count >= 10) { Status = "taking bars from the output chest"; yield return TakeAll(fo); yield break; }
             OreType pick; int n;
             if (coalGoal > 0) { pick = OreType.Coal; n = Mathf.Min(coalGoal, 12); }
@@ -955,7 +982,7 @@ namespace GrandEngine
             yield return WalkTo(new Vector3(sx * 8f, 0, -(EngineCore.Half + 2f)), 0.5f);
             yield return Step(new Vector3(sx * 8f, 0, zs), 0.3f);
             yield return Step(new Vector3(sx * 2.3f, 0, zs), 0.3f);
-            yield return Step(new Vector3(lv.x, 0, lv.z), 0.5f);
+            yield return Step(new Vector3(lv.x, 0, lv.z - Knobs.Get("bot_lever_front_m", 1.1f)), 0.4f); // in front of the box (it faces out, south = -z)
         }
         IEnumerator OffDeck()
         {
