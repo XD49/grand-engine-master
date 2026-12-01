@@ -51,7 +51,15 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-01 | sys-wall | **Revise**: give the wall gameplay functions tied to **when each wall type unlocks**. Factorio reference: walls are weak and **breaches happen easily**, so a breach almost always means a fight, and you don't need to see over the wall. | Systems, Art, Coder |
 | 2026-12-01 | snd-bells | **Yes: engine and steel sounds only**, but **try the new sounds in the game first**, and **keep the old bell sounds** for now. | Sound, Coder |
 | 2026-12-01 | snd-rule-audio | The director **needs to hear the loudness rule** (an audio demo) before approving. | Sound |
+| 2026-12-01 | art-palette | **Palette v2 approved**: 4 sky states plus a 5th, deep night (flashlight, enemy lanterns). | Art, Coder |
+| 2026-12-01 | art-ps2-calib | **Revise (more)**: in round 3 the wear and grime look like they **float** on the surface. Director asks how grime is put on the buildings now. | Art |
+| 2026-12-01 | eng-throne-surround | **Revise**: the end silhouette should be **like a pyramid** (today it reads as a cathedral), maybe **a pyramid with four corner towers**. Also: the "engine glow from below" idea **is not working** for the director. | GM, Art |
+| 2026-12-01 | gm-edge-name | Edge zone = **Cold Smoke** (replaces The Last Exhaust). | All |
+| 2026-12-01 | gm-fall-name | **Revise**: keep the shape **"The Great ..."**, but "Stall" is not cool enough; more options. | GM |
+| 2026-12-01 | gm-god-engine | Reveal = **R1 + R2**: the God Engine's shadow in the smoke past the barrier, and the God Engine under Home. **R2 to be explored more later.** The director likes the **Sleeper** idea too, and it needs more explanation. | GM, Art |
+| 2026-12-01 | gm-names-v2-1 | **Names batch 1 approved**: Siphon, Knocker, Noise, Power Stroke, Pry bar. | Coder, GM |
+| 2026-12-01 | snd-rule-audio | **Sound rule approved** (the loudness mix). Director hasn't chosen between their own recorded sounds and our proposal yet: **needs a space in the game to test new sounds** side by side. Licence file: check on Playtester PC1. | Sound, Coder |
+| 2026-12-01 | sys-wall-v2 | **Revise, simpler**: start with **one wall like Factorio's**: a medium wall that breaks at about Factorio's rate, **4 m tall**, and all enemies break in. Later: a wall you can walk on. Note both as the 2 wall options. | Systems, Coder, Art |
 
 ## Not locked yet (on the board)
 - Engine: option 2 picked; the area around the towers is still being explored.
-- Edge zone: "The Last Exhaust" is locked, but the director asked for name options (e.g. "Ancient Exhaust") since "exhaust" is a common engine word; GM to offer options with the names card.

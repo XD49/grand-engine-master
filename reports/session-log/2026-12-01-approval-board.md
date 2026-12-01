@@ -46,3 +46,6 @@ The director answered every card. All are locked in `Studio - Locked.md`; new ta
 
 ## Board answers round 4
 Director answered all open cards. Locked rows added for: gm-who-is-who (many God Engines; Runaway needs new name), eng-relic-option (option 2 Flywheel Throne + fill the area around the towers, #26), eng-code-notes (plan all four), gm-edge-name (revise), gm-environment (cold; phase-0 cold question; before/after art direction #27), art-first-look (A; exploration interest), gm-loop-names (names = lore + function + art together), art-ps2-calib (too clean, add wear/decals), art-palette (5th darker night, flashlight, enemy lights; Coder feasibility #28), sys-wall (unlock-tied functions, Factorio-weak walls), snd-bells (yes, try in game first, keep old), snd-rule-audio (needs audio demo). All five departments messaged.
+
+## Board answers round 5
+Locked: palette v2 (5 states), edge = Cold Smoke, names batch 1, God Engine reveal R1+R2 (Sleeper liked, explain more), sound rule approved (needs an in-game A/B space; licence asked of Playtester PC1). Revise: PS2 calib (grime floats), throne surround (pyramid with 4 corner towers; glow-from-below not working), Fall name ("The Great ..." but not Stall), wall (one Factorio-like 4 m wall, all break in; walkable wall later). Director playtests Build A on PC1.
