@@ -90,6 +90,11 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-02 | ld-start-area | **S2, try it first**: the old knee-high forecourt wall is liked. **Revise: the court must be symmetric on all sides**, not made only for the south side (each face gets the same forecourt; only the south opens first). | Level Designer, GM, Art, Systems |
 | 2026-12-02 | ld-raid-routes | **R3 Smoke fronts**: broad swarms from wide fog fronts that shift each surge. "It will be the hardest and I like it." | Level Designer, Systems, Coder, Art, Sound |
 | 2026-12-02 | (director, chat) | **First-10 retune: use Systems' numbers everywhere, as a trial** ("try it with this first, can change later"): mine_time_s 0.8, burn_eat_s 2.5, cool_grace_s 20, first_burn_floor_s 60, ignite_min_load 8 + needs ore, mine_rhythm on, first_raid_by_min 12 (reports/Systems - Tutorial build order (for the Coder).md). All stay knobs. | Coder, Systems |
+| 2026-12-02 | sys-engine-trays | **Revise Y2** (5 trays opened in steps is liked): **make it symmetric**, and **the stairs go up from both sides** so they are symmetric too. "Can we try?" | Systems, Art, Level Designer |
+| 2026-12-02 | ld-court-r3 | **Yes, port B**: the Gasket on every face with **one wide 24 m port per face** (not triple ports); frozen ore and R3 as drawn. **Watch the tray layout** (now symmetric, see sys-engine-trays). **The phase 1 buildable layout is not symmetric: fix it.** | Level Designer, Systems, Coder, Art, Sound |
+| 2026-12-02 | art-ps2-try | **Between round 2 and round 3**: pull the grime back a little, then make the full set that way. | Art |
+| 2026-12-02 | art-blowby-look | **A, rolling bank**: one dense dark wall (not the recommended B). | Art, Coder, Sound |
+| 2026-12-02 | art-frost-crust | **Revise**: "nothing looks nice right now... maybe it needs textures". | Art, Level Designer |
 
 ## Not locked yet (on the board)
 - Engine: objectives approved; next a play test of mouths, ore distance and the 1.5x outline, then the shape and the Art direction pass.
