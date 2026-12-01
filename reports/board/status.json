@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Retune 3 (surges and rests + surge ramp knob; Service Crate and crater fuel late tier 2); task #20 wall redesign: card sys-wall with 6 pictures",
-      "waiting": "Director: sys-wall; Coder: R1b report, retune 3; Art: wall shapes once picked",
+      "doing": "R11-R13 bot test plans written (slow/fast builder, never ships; reports/Systems - Bot test plans R11-R13.md)",
+      "waiting": "Director: sys-wall; Coder: R1b re-run with fixed bot tier-1 build, then R11-R13 (needs bot_no_ship knob); Art: wall shapes once picked",
       "blocked": ""
     },
     {
