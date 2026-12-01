@@ -135,7 +135,7 @@ namespace GrandEngine
                 if (En.Dead) { Status = "dead, waiting"; In.FakeMove = Vector2.zero; yield return null; continue; }
                 Want();
                 // 0. v8 slice 2: fight Gleaners near the floor, then open sealed sides when quiet
-                if (Knobs.GetI("bot_hold_side", 0) == 1 && (Fight.Telling || Fight.RaidLive)) { yield return HoldSide(); continue; }
+                if (Knobs.GetI("bot_hold_side", 1) == 1 && (Fight.Telling || Fight.RaidLive)) { yield return HoldSide(); continue; }
                 if (Threat() != null) { yield return Defend(25f); continue; }
                 if (BreachReady()) { yield return DoBreach(); continue; }
                 if (NestReady()) { yield return NestTrip(); continue; }
@@ -594,7 +594,7 @@ namespace GrandEngine
             burns++;
             float stopTell = Random.Range(0.8f, 0.93f); int maxPush = Random.Range(3, 7);
             float target = 0, next = Time.time + Random.Range(0.6f, 1.4f);
-            bool shipping = false; float pressT = Time.time;
+            bool shipping = false; float pressT = Time.time; bool noShip = Knobs.GetI("bot_no_ship", 0) == 1;
             while (E.Running)
             {
                 // A press made while the Driver is downed is lost (Engineer.Update skips input), so re-press:
@@ -606,6 +606,7 @@ namespace GrandEngine
                 {
                     if (E.Rev >= target || Time.time - pressT > 6f) { In.FakeRelease(K.Overdrive); next = Time.time + Random.Range(0.5f, 1.6f); }
                 }
+                else if (noShip) { } // R13: never rev, never feed coal, never ship: the burn runs until it flames out
                 else if (E.State == EngineState.Burning && !shipping && Time.time >= next)
                 {
                     bool starving = E.StarveIn < 2.5f;

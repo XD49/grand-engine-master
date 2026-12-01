@@ -53,7 +53,13 @@ Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 li
    - The second call-down comes in late tier 2.
    - The wall is being redesigned for third person; Systems may ask for camera facts, such as whether walls can fade or cut away.
 
-## Done 2026-12-01 night: retune 4 + R1c (report `reports/Coder - R1c.md`; open: bot hangs in "burning" after being downed mid-burn, hold-0 log from 38 min) (`reports/Systems - Build A retune 4.md`)
+## In progress 2026-12-01 late: retune 5 batch (`reports/Systems - Build A retune 5.md`, `reports/Systems - Bot test plans R11-R13.md`)
+- Applied: knobs strain_per_raider 3, wave_gap_s 14, raid_size_scale 2.2, bot_hold_side 1 (also the code default); new knob `bot_no_ship` (BotPlayer.Burn: no revs, no coal, no ship, burns flame out). Tests 28 pass.
+- Batch script `<scratchpad>/batch5.sh` (background job bqrzlhj6f): R1b seed 1, 2 (140 min), then R11 (think 6/8), R12 (1/2), R13 (no ship), each on seeds 1 and 2 for 60 min. It sets world_seed in knobs.csv per run and puts it back to 2 at the end. Each run prints its log path.
+- After the batch (code edits recompile and would break the run): #25, wire Sound's engine reward set (`ArtSource/Sound/RewardSet-engine/`, README has the replacement table) behind a switch such as `ShiftSounds.EngineSet` that loads `Sfx` or a new `Sfx_engine` folder. Keep the old bells and the same volumes; the old set stays the default.
+- Then analyze with r1c.py against the retune 5 bands, write `reports/Coder - retune 5 batch.md`, report to the Lead in under 10 lines.
+
+## Done 2026-12-01 night: retune 4 + R1c (report `reports/Coder - R1c.md`; bot freeze fixed after: a ship press lost while downed, now re-pressed in BotPlayer.Burn. Next: wait for Systems retune 5, then R11-R13) (`reports/Systems - Build A retune 4.md`)
 - Applied: retune 4 knobs; a 3rd small iron vein at (-8, wall-9) in `Bootstrap.cs`; `shots, hits, fire_s` on RAID HELD/LOST lines (`Fight.cs`); bot knob `bot_hold_side` (`BotPlayer.HoldSide`, spot `bot_hold_dist` 8 m out from the wall); new knob `world_seed` (2 for R1c; 0 = random world).
 - R1c: 80 min each, hold 0, then hold 1, run back to back by one background job (started about 18:50). Logs = the two newest `bot_*.txt`. Check that the hold-1 log's DIRECTOR line has hold trips > 0.
 - Temporary pass bands: at least 1 raid in 3 held, at most 1 down per 2 raids. Raid points 26–32 at 0:40. Also check copper carried stays under ~60, and that iron isn't the only thing short.
