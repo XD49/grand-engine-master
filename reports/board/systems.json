@@ -280,6 +280,52 @@
         }
       ],
       "report": "reports/Systems - Tutorial series v1.md"
+    },
+    {
+      "id": "sys-engine-layout",
+      "title": "Where the engine takes ore in, gives bars out, and how far the ore lies",
+      "question": "Build these 3 mouth layouts and 3 ore distances as switchable settings, and pick them by playing 5 short sessions?",
+      "summary": "Your answers A–E: the output owns the centre, a few fixed mouths, the 1.5× pyramid (47 tiles), ore a bit further away, and decide by play before the shape. Every option below is a setting (a mouth table, an ore preset, the map size), so the Coder's test bed switches them and you choose by feel.",
+      "images": [
+        {
+          "file": "ArtSource/Board/Engine/layout_mouths.png",
+          "caption": "Mouths per side: M1 centre bay (feed and collect on one spot), M2 spread (room for inserters, upgrades add mouths), M3 corners in (a ring belt feeds 2 sides)."
+        },
+        {
+          "file": "ArtSource/Board/Engine/layout_ore.png",
+          "caption": "Ore distance: O1 close (160 m map), O2 a bit further (224 m map), O3 one starter pair close and the rest far (256 m map)."
+        },
+        {
+          "file": "ArtSource/Board/Engine/layout_test.png",
+          "caption": "Decide by play: sessions 1–3 pick the mouths with O2, sessions 4–5 pick the ore distance. About 1 hour."
+        }
+      ],
+      "details": [
+        "M1 is best for the tutorial (2 m between feeding and bars) but crowded; M2 leaves room to grow (2 → 4 mouths per side); M3 invites a ring belt but splits feeding and bars by 20 m.",
+        "O1 makes the belt lesson weak (carrying barely hurts); O2 makes carrying hurt, then the belt fixes it; O3 keeps the tutorial close and then opens a main-bus game.",
+        "A bigger map means raiders walk further and the power field must grow to reach the starter ore (a knob).",
+        "Systems' pick to start the test bed: M1 + O2.",
+        "After the pick, the GM and Art shape the 1.5× pyramid around the winning mouths."
+      ],
+      "recommended": "play",
+      "options": [
+        {
+          "id": "play",
+          "label": "Build all as settings, I pick by play (recommended)",
+          "detail": "5 sessions of 10 min: M1/M2/M3 with O2, then the best mouths with O1 and O3."
+        },
+        {
+          "id": "m1o2",
+          "label": "Just build M1 + O2",
+          "detail": "Skip the comparison; start from Systems' pick."
+        },
+        {
+          "id": "revise",
+          "label": "Revise",
+          "detail": "Tell me what to change or add."
+        }
+      ],
+      "report": "reports/engine-brief/Systems - Engine layout options.md"
     }
   ],
   "needs": "a. Decisions I will bring: mostly pick one (rules, curves) and approve a group of rules; sometimes a number or range (raid gap, quota growth) and tuning values for the tech tree and the burn odds. b. To judge a card the director needs: a small table of numbers per option, a curve or chart for pacing, a one-line 'minute 5 / later' example of what the player feels, and a link to the report section. c. Back besides the choice: a one-line note, a 'talk to me first' flag, and a 'fine for now, revisit after playtest' flag, since many numbers are first guesses. d. Board extras: a status line per department, and a 'pick several' card type. Status: sys-pressure (B, surges and rests) and sys-calldowns (A) decided. Open: sys-wall (the wall in third person)."

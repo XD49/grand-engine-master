@@ -129,7 +129,7 @@ The ghost is not a card. It's Factorio's rule, and without it the rebuild is onl
 | **Downs** | about 1 per 4 attacks late in tier 1; none in the first 3 (as above) | — |
 | **First attack ever**, ignored | 1–2 drills lost and ~15 ore. It hurts but you recover in 2 min: the lesson. | — |
 | **Death spiral guard** | after an attack that destroyed ≥ 25% of the base, the next one waits at least `spiral_rest_s` 240 s (on top of `relax_s`). Hardcore, not hopeless. | — |
-| **Engine at 0% integrity** | **waits on the director** (objectives page, choice D). Systems pick: a side cracked to 0% closes until it's mended with parts; the other sides keep running. Never game over. Until then, keep today's behaviour. | flash below 30% |
+| **Engine at 0% integrity** | **Locked (eng-objectives, D):** every building stops until the player mends the engine with an action (maybe a "jump start"). Systems + GM design the action later. Never game over. | flash below 30% |
 
 **New knobs:**
 - `building_hp` 25, `chest_hp` 15, `ghost_on_death` 1, `spiral_rest_s` 240;

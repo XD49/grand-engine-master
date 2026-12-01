@@ -64,3 +64,4 @@ Rules:
   - hardcore targets.
   - Note: the `raid1_timeline.png` picture still shows waves; redraw it if it's shown again.
 - **Tutorial series v1:** `Systems - Tutorial series v1.md`, card `sys-tutorial` (pictures `ArtSource/Board/Loop/tutorial_*.png`, script `make_tutorial.py`). Waiting on the director.
+- **Engine step 2a:** `engine-brief/Systems - Engine layout options.md`, card `sys-engine-layout` (pictures `ArtSource/Board/Engine/layout_*.png`, script `make_layout.py`). The raid addendum's engine-at-0% row is now locked D (all buildings stop; the mend action is TBD with the GM).

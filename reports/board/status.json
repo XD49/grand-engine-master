@@ -3,14 +3,14 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Done this round: engine brief step 1; first raid addendum (no visible waves, base can die, hardcore numbers); tutorial series v1 + card sys-tutorial (3 pictures)",
-      "waiting": "Director: sys-tutorial; Lead: engine brief open questions to the joint brainstorm; Coder: hunter + dash, then the addendum knobs",
+      "doing": "Engine step 2a done: 3 mouth layouts + 3 ore distances as settings (mouths.csv, ore_layout, map_half_m, field_base_m); card sys-engine-layout (3 pictures). Raid addendum engine-at-0% row set to D",
+      "waiting": "Director: sys-engine-layout, sys-tutorial; Coder: test bed for the layout settings",
       "blocked": ""
     },
     {
       "dept": "coder",
-      "doing": "Rename batch 1 in (Siphon, Knocker, Power Stroke, pry bar, Cold Smoke; on-screen text only). Queue empty after this",
-      "waiting": "The Lead's commit; next order (wall v3 one-tile gathering per 596dbce?)",
+      "doing": "#36 hunter core + dash in (not committed); tested live: one pouncer at a time, dash dodges 4/4",
+      "waiting": "The Lead's commit; K1 kill reward next (visual only) unless told otherwise",
       "blocked": ""
     },
     {
