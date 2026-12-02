@@ -35,14 +35,14 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 | **Name** | To siphon = to suck fuel out of a tank. On screen too | Locked 12-01 |
 | **Lore** | Scavengers who live in the Cold Smoke and steal fire and metal to survive the cold | Lore v0 §3 (approved frame) |
 | **Game** | The swarm enemy; comes for your fuel and ore; grabs from belts, chests and **the bar shelf** and runs, or swarms the engine. **Fights back when you come close** (hit 25 within 8 m: strike, back off, return); hp 3 | Loop names v2 §1; Locked numbers |
-| **Look** (DRAFT) | Rust-red scrap critter, a **lantern on a stalk**, a hose snout (the siphon) it pushes into belts and tanks, a sack on its back. In a swarm the lanterns read as a moving string of lights at night | Loop names v2 §1; Art grey box s0 (`PH_Siphon`, capsule 0.45 × 1.3 m, lantern top 1.43 m) |
+| **Look** (**A DECIDED**, of-art-siphon-design A, then of-art-siphon-a-refined yes; Art's build guide `Art - Siphon A refined v01.png`) | **A gorilla hunch that knuckle-walks** on long thick arms with big fists, short bent legs tucked under, the shoulders highest; no face, a ribbed **hose snout** hanging under a torn rag cape; a riveted back plate with an **ore sack** on top; about 1.25 m to the back plate, the lantern at ~1.5 m. One light only: the amber lantern on a bent stalk. Scrap only, no stone or brass. Earlier DRAFT words: rust-red scrap critter, a **lantern on a stalk**, a hose snout (the siphon) it pushes into belts and tanks, a sack on its back. In a swarm the lanterns read as a moving string of lights at night | Loop names v2 §1; Art grey box s0 (`PH_Siphon`, capsule 0.45 × 1.3 m, lantern top 1.43 m) |
 | **Sound** (DRAFT hooks) | A wet suck through the hose; lantern rattle; a scrap scurry. Its lantern squeak is part of the raid tell (Sound, ch1) | Sound ch1 part |
 | **On screen** | "Siphon". No banner (UI, HUD v1 §6); off-screen = the red spiked marker | UI 05a notes |
 | **Codex** (PROPOSED, GM 12-03, G5) | **The Siphon.** *"They walk out of the Cold Smoke with their lanterns lit, wanting fuel, ore and the bars on your shelf. A hose goes in, a sack fills, and they are gone. Corner one and it turns: come within eight metres and it strikes, backs off and comes again. Alone it is nothing. They are never alone."* | ch1 GAP 2; ch5 GAP 2; Locked numbers |
 
 ## 4. The Glowplug (Locked name) → full entry in **5a**
 - The hunter: it wants **you**, the warmest thing outside the engine. *"Siphons want your fuel. Glowplugs want your heat."*
-- Glow tell 0.5 s, pounce 25 from 10 m, stuck 1.5 s after a miss; circles at 5.5 m; up to 2 pounce 0.35 s apart; hp 6. Look, sound and UI layers are all in 5a.
+- Glow tell 0.5 s, pounce 25 from 10 m, stuck 1.5 s after a miss; circles at 5.5 m; up to 2 pounce 0.35 s apart; hp 6. Look, sound and UI layers are all in 5a. **Look A DECIDED** (of-art-glowplug-design A; Art's build guide `Art - Glowplug A refined v01.png`): a low wolf with a saw of 5-6 bent fins along the spine, the head one spark plug held low like a lance (ringed collar, pale ceramic band, threaded tip), four coiled-spring legs, a cable tail; ~2.8 m plug tip to rear legs; one light only, the plug tip. **GAP (not fixed):** 5a's look brief still says ~1.8 m nose to tail (old ladder); size B and A say ~2.8-3.3 m.
 
 ## 5. The Knocker (Locked name)
 | Layer | Content | Source |
@@ -50,7 +50,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 | **Name** | Engine knock = the heavy metal-on-metal pounding of a sick engine. On screen too | Locked 12-01 gm-names-v2-1 |
 | **Lore** (DRAFT) | The Siphons' big ones, **built round stolen pistons**. You hear them before you see them | Loop names v2 §2 |
 | **Game** | The heavy enemy; **comes with the first nest** (one herald Knocker guards it; then every 2nd raid from +10 min, every raid from +30 min). It heads for the nearest open engine face and **breaks through anything in its way to reach the engine** (walls and buildings alike, 5 per hit vs a Siphon's 1). Hit it and it **charges the Master** for 3 s at 6 m/s (30 damage); hp 12, hit 35. Peak raids are built round them | Locked numbers; First raid fight |
-| **Look** (DRAFT) | A big two-legged block with a glowing slit; one **piston arm** (the knocking ram) that pounds walls; a sack on its back like the Siphon. Its glow is **danger red `#FF3B2E`**, the only creature allowed that colour | Loop names v2 §2; Art grey box s0 (`PH_Knocker`, box 1.6 × 2 × 1.4 m, fists ±1.18 m; grows to ~5 m under size option B) |
+| **Look** (**A DECIDED**, of-art-knocker-design A 12-02, then of-art-knocker-a-refined yes; Art's build guide `Art - Knocker A refined v01.png`) | **One giant hammer arm** on its right, as tall as the body, ending in a spiked block ~1.4 m across, and a small claw arm on its left; a round dark head with one narrow **red slit** (~3.1 m up), a tall riveted front plate from head to knees, an open back (the weak side) with the loot sack; ~5.3 m to the shoulder spikes. Earlier DRAFT words: a big two-legged block with a glowing slit; one **piston arm** (the knocking ram) that pounds walls; a sack on its back like the Siphon. Its glow is **danger red `#FF3B2E`**, the only creature allowed that colour | Loop names v2 §2; Art grey box s0 (`PH_Knocker`, box 1.6 × 2 × 1.4 m, fists ±1.18 m; grows to ~5 m under size option B) |
 | **Sound** (DRAFT hooks) | **Every step is a deep knock**: the sound is its warning, heard off-screen first. Its charge = the knock speeding up like an engine about to fail | Loop names v2 §2 |
 | **On screen** | "Knocker"; the red spiked marker | UI HUD v1 §4 |
 
@@ -94,9 +94,10 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 ## 9. Art (2D)
 - **Written:** `05 - Creatures and raiders - Art.md` + sheet v02 (Art Director, office/art 337d7a5).
 - **Three silhouettes, confirmed:**
-  - **Siphon** = tall hunch, lantern on a stalk;
-  - **Glowplug** = flat arrow;
-  - **Knocker** = block.
+  - **Siphon** = tall hunch, lantern on a stalk; **A (DECIDED): a knuckle-walking gorilla hunch**;
+  - **Glowplug** = flat arrow; **A (DECIDED): a low finned wolf with a plug head**;
+  - **Knocker** = block; **A (DECIDED): one giant hammer arm**.
+- **Raiders get no stripes** (Art rule, engine list L22, 12-03; PROPOSED in the book until confirmed: the stripe is the Master's).
 - **Size ladder: DECIDED, option B** (director, size card, 2026-12-02): **Siphon 1.3 m < Master 1.8 m < Glowplug ~3 m long < Knocker ~5 m < Seizer 8-10 m.** The old ladder (Glowplug 0.9 / Knocker 2.0) is replaced. Systems sets the toughness for each rung; Art updates the sheets. The shapes (hunch / arrow / block / hump) are unchanged.
 - **One light each, one colour each:**
   - Siphon lantern amber `#FFB04A`;

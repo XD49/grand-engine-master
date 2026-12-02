@@ -16,8 +16,8 @@ UIW = ROOT + "/wt-ui/reports/world-book/img/"
 SB = ROOT + "/wt-sound/reports/board/img/"
 CH7 = A + "Art - Ch7 look at a glance v03.png"
 CH2 = A + "Art - Ch2 history and the Ancients v02.png"
-RITES = UIB + "UI Designer - Rite icons page v03.png"
-RITE_CROP = (0.04, 0.29, 0.965, 0.635)
+RITES = ROOT + "/wt-gm/reports/world-book/img/Mechanist - Rite icons strip v02.png"
+RITE_CROP = (0.0, 0.0, 1.0, 1.0)
 
 build("ch7", 7, "Look", "07 - Look (Art)",
       (CH7, (0.0, 0.03, 1.0, 0.27), "Every colour as grey against the value floor, and the four material families"),
@@ -122,7 +122,7 @@ build("ch9", 9, "On-screen Voice", "09 - On-screen voice (UI)",
          "Director 12-03 (of-ui-hour3-seal, A): the line shows once in the hint slot; the big map marks each seal and the seal glows in the world. Nothing new on the HUD; the compass stays Blow-by only. UI spec §10D."),
         ("The rite in icons", RITES, RITE_CROP,
          "Feed. Climb. Rev. Shift. Ship. Stop in time.", "PROPOSED",
-         "Icons DECIDED 12-03 (of-ui-rite-icons-r2): S1 riveted square (UI v03). Red only on “Stop in time”."),
+         "Icons DECIDED 12-03 (of-ui-rite-icons-r2): S1 riveted square, steel rivets (UI v02 final set). Red only on “Stop in time”."),
         ("The world shows it first", A + "Art - Lever box v02 glyphs and red zone.png", (0.0, 0.08, 0.55, 0.55),
          "If the world can show a state, the HUD only echoes it: the Lectern needle, the frost line, the shelf pile.", "PROPOSED", None),
         ("Red is danger only", "", None,
@@ -163,7 +163,7 @@ build("ch10", 10, "World Rules in Play", "10 - World rules in play (Systems)",
          "Ships charge the Power Stroke. A good shift makes a call-down land better.", "Locked",
          "The build half pays the fight half. More call-downs: names DECIDED 12-03 (Piston Ring, Full Cycle…); Systems re-times them."),
         ("The rite you perform", RITES, RITE_CROP,
-         "Feed below, climb, rev, shift, pull to ship. Bars are never taken from the engine by hand.", "Locked", "Rite Locked. Icons DECIDED 12-03 (of-ui-rite-icons-r2): S1 riveted square (UI v03)."),
+         "Feed below, climb, rev, shift, pull to ship. Bars are never taken from the engine by hand.", "Locked", "Rite Locked. Icons DECIDED 12-03 (of-ui-rite-icons-r2): S1 riveted square, steel rivets (UI v02 final set)."),
         ("The sin was not stopping", A + "Art - Lever box v02 glyphs and red zone.png", (0.0, 0.08, 0.55, 0.55),
          "Each push past the safe gear raises the reward and the risk. The red zone shows it honestly.", "Locked",
          "Greed is answered by a small echo of the Great Burnout."),
