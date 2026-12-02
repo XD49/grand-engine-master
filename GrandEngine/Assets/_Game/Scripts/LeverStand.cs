@@ -21,7 +21,7 @@ namespace GrandEngine
         static readonly int EmissionId = Shader.PropertyToID("_EmissionColor"), RedStartId = Shader.PropertyToID("_RedStart"), RedEndId = Shader.PropertyToID("_RedEnd"), PulseId = Shader.PropertyToID("_Pulse");
 
         // the newest <prefix>_vNN model in Art/Props (a pin knob > 0 picks one)
-        static GameObject Model(string prefix, string pinKnob)
+        public static GameObject Model(string prefix, string pinKnob)
         {
 #if UNITY_EDITOR
             int pin = Knobs.GetI(pinKnob, 0); string want = pin > 0 ? $"{prefix}_v{pin:00}" : null, best = null, bestPath = null;

@@ -30,6 +30,11 @@ Director, HudFight, HudSurges): stay out. I own the shared files (GameState, Kno
 Layout, EngineCore, Engineer); Coder 2 may append fight_* rows at the END of knobs.csv only. Queue item 4 (later, after the
 director picks R1/R2): F camera REV view, then B2, then the x-ray.
 
+## DONE 2026-12-02 ~22:45: Art's bar ingot in (Lead)
+- PH_BarIron_s0_v01 / PH_BarCopper_s0_v01 copied to Art/Props; BarDrop.MakeBar loads the newest via LeverStand.Model (now public,
+  pin knob bar_model_ver), root at the bar centre, model 0.15 down (pivot bottom centre); "any" and other bars use iron. Falling bar
+  glows on instance copies of its materials. Cube + Placeholder log only if the model is missing. Shot _coder_shelf_piles_model.png.
+
 ## DONE 2026-12-02 ~22:30: plans 4 + 5 (director "yes plan 4, yes plan 5"; committed)
 - Plan 4, no card hand: HudBurn Hand() gone (only ArmPrompt for the parked combo arm, Tune.Combos), Engineer Cards/FeedCard/FeedIndex/FeedKeys
   gone, 1-6 are the quickbar in burns (Builder), bot no longer feeds a coal card when starving. `Engineer.FeedMode => false` is a STUB

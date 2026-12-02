@@ -7,7 +7,8 @@ namespace GrandEngine
     // reports/Systems - Bar shoot-out landing options.md (top). Visual only: output, GameState and the shelf counts don't change.
     // Plan 5 (director 2026-12-02): landed bars stay. Each zone shows a pile of its waiting bars (rows and layers, max shelf_zone_cap
     // shown; the count keeps going past it). The pile follows EngineCore.ShelfZones(), so taking bars (hand or inserter) shrinks it.
-    // The bar is a code cube: placeholder until Art's ingot model (rule 17).
+    // The bar is Art's PH_BarIron_s0 / PH_BarCopper_s0 (Art/Props, newest _vNN, bar_model_ver pins one; pivot bottom centre);
+    // other bars use the iron one. A code cube stands in only if the model is missing (logged, rule 17).
     //   Fountain(bar): a spark burst (one ParticleSystem) + a glow from the spout high on the south face, tinted by the ore.
     //   Drop(bar, zone): the bar slides out of its zone's mouth, falls to the P2 shelf, slides to a rest spot in the zone, clinks.
     // Points: the grey box v08 empties BarMouth_Iron / _Any / _Copper and BarSpout on the south face model, else the knobs.
@@ -59,21 +60,26 @@ namespace GrandEngine
             if (flying > 40) return; // the visual cap: the bar still counts
             float delay = Mathf.Max(0f, nextSlot - Time.time); nextSlot = Time.time + delay + 0.05f; // a lag catch-up staggers
             var mouth = Mouth(zone);
-            var g = Prim.Shape(PrimitiveType.Cube, "BarDrop", null, new Vector3(0.35f, 0.3f, 0.7f), mouth, Ore.Color(bar), false);
-            var m = Prim.Emissive(Ore.Color(bar)); m.SetColor("_EmissionColor", Ore.Color(bar) * 1.6f);
-            g.GetComponent<Renderer>().sharedMaterial = m;
-            g.layer = Layers.Debris;
+            var g = MakeBar(bar, "BarDrop", null, mouth);
+            // the hot glow: emission on instance copies of the bar's materials, fading on the shelf
+            var mats = new List<Material>();
+            foreach (var r in g.GetComponentsInChildren<Renderer>())
+            {
+                var ms = r.materials;
+                foreach (var m in ms) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Ore.Color(bar) * 1.6f); mats.Add(m); }
+                r.materials = ms;
+                if (delay > 0f) r.enabled = false;
+            }
             var d = g.AddComponent<Dropper>();
             int z = Mathf.Clamp(zone, 0, 2), slot = Mathf.Min(Piles.Shown(z) + inFlight[z], Piles.Cap - 1);
-            d.mat = m; d.col = Ore.Color(bar); d.delay = delay; d.zone = z; d.mouth = mouth; d.rest = Slot(z, slot);
+            d.mats = mats; d.col = Ore.Color(bar); d.delay = delay; d.zone = z; d.mouth = mouth; d.rest = Slot(z, slot);
             inFlight[z]++;
-            if (delay > 0f) g.GetComponent<Renderer>().enabled = false;
             flying++;
         }
 
         class Dropper : MonoBehaviour
         {
-            public Material mat; public Color col; public float delay; public int zone; public Vector3 mouth, rest;
+            public List<Material> mats; public Color col; public float delay; public int zone; public Vector3 mouth, rest;
             Vector3 lipEnd, land, vel; int phase; float t, life, slideV, slideLen; bool clinked;
             float faceZ;
 
@@ -97,7 +103,7 @@ namespace GrandEngine
             void Update()
             {
                 float dt = Time.deltaTime;
-                if (delay > 0f) { delay -= dt; if (delay <= 0f) GetComponent<Renderer>().enabled = true; return; }
+                if (delay > 0f) { delay -= dt; if (delay <= 0f) foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = true; return; }
                 t += dt;
                 var p = transform.position;
                 if (phase == 0) // slide out along the lip
@@ -129,12 +135,12 @@ namespace GrandEngine
                 else // rest, the glow fades, then gone
                 {
                     float k = 1f - Mathf.Clamp01(t / Mathf.Max(0.1f, life));
-                    if (mat) mat.SetColor("_EmissionColor", col * 1.6f * k);
+                    foreach (var m in mats) if (m) m.SetColor("_EmissionColor", col * 1.6f * k);
                     if (t >= Mathf.Min(life, 0.6f)) { Destroy(gameObject); return; } // the pile takes over the bar
                 }
                 transform.position = p;
             }
-            void OnDestroy() { flying--; inFlight[zone] = Mathf.Max(0, inFlight[zone] - 1); if (mat) Destroy(mat); }
+            void OnDestroy() { flying--; inFlight[zone] = Mathf.Max(0, inFlight[zone] - 1); if (mats != null) foreach (var m in mats) if (m) Destroy(m); }
         }
 
         // ---------------- the shelf piles (plan 5) ----------------
@@ -150,18 +156,40 @@ namespace GrandEngine
             int cols = Mathf.Max(1, 3 - layer), row = i / cols, col = i % cols;
             return new Vector3(cx + (col - (cols - 1) * 0.5f) * sx, y0 + layer * lh, faceZ - Knobs.Get("bar_pile_o_m", 0.6f) - row * Knobs.Get("bar_pile_row_m", 0.8f));
         }
+        // one bar, its centre at `centre` (the model's pivot is its bottom centre, so it sits 0.15 lower inside a root)
+        static GameObject MakeBar(OreType t, string name, Transform parent, Vector3 centre)
+        {
+            var src = LeverStand.Model(t == OreType.CopperBar ? "PH_BarCopper_s0" : "PH_BarIron_s0", "bar_model_ver");
+            GameObject g;
+            if (src)
+            {
+                g = new GameObject(name); g.transform.SetParent(parent, false); g.transform.position = centre;
+                var m = Object.Instantiate(src, g.transform, false); m.name = src.name;
+                m.transform.localPosition = new Vector3(0f, -0.15f, 0f);
+                foreach (var c in m.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            }
+            else
+            {
+                LayoutModels.Placeholder("bar ingot (PH_BarIron_s0 / PH_BarCopper_s0)");
+                g = Prim.Shape(PrimitiveType.Cube, name, parent, new Vector3(0.35f, 0.3f, 0.7f), centre, Ore.Color(t), false);
+            }
+            foreach (var tr in g.GetComponentsInChildren<Transform>()) tr.gameObject.layer = Layers.Debris;
+            return g;
+        }
+        static OreType Look(OreType t) => t == OreType.CopperBar ? OreType.CopperBar : OreType.IronBar; // which model a bar shows
+
         class Piles : MonoBehaviour
         {
             static Piles I;
             public static int Cap => Mathf.Max(1, Knobs.GetI("shelf_zone_cap", 14));
             static readonly int[] shown = new int[3];
             public static int Shown(int z) => shown[z];
-            readonly List<Renderer>[] bars = { new List<Renderer>(), new List<Renderer>(), new List<Renderer>() };
+            readonly List<GameObject>[] bars = { new List<GameObject>(), new List<GameObject>(), new List<GameObject>() };
+            readonly List<OreType>[] looks = { new List<OreType>(), new List<OreType>(), new List<OreType>() };
             public static void Ensure()
             {
                 if (I) return;
                 I = new GameObject("BarPiles").AddComponent<Piles>();
-                LayoutModels.Placeholder("bar ingot (BarIngot)");
             }
             void LateUpdate()
             {
@@ -174,16 +202,17 @@ namespace GrandEngine
                 for (int z = 0; z < 3; z++)
                 {
                     int want = on ? Mathf.Clamp(types[z].Count - inFlight[z], 0, Cap) : 0;
-                    var l = bars[z];
-                    while (l.Count < want)
+                    var l = bars[z]; var lk = looks[z];
+                    while (l.Count > want) { int k = l.Count - 1; if (l[k]) Destroy(l[k]); l.RemoveAt(k); lk.RemoveAt(k); }
+                    for (int i = 0; i < want; i++)
                     {
-                        var g = Prim.Shape(PrimitiveType.Cube, "ShelfBar", transform, new Vector3(0.35f, 0.3f, 0.7f), Slot(z, l.Count), Color.grey, false);
-                        g.layer = Layers.Debris;
+                        var look = Look(types[z][i]);
+                        if (i < l.Count && l[i] && lk[i] == look) continue;
+                        if (i < l.Count && l[i]) Destroy(l[i]);
+                        var g = MakeBar(look, "ShelfBar", transform, Slot(z, i));
                         g.transform.rotation = Quaternion.Euler(0, Random.Range(-4f, 4f), 0);
-                        l.Add(g.GetComponent<Renderer>());
+                        if (i < l.Count) { l[i] = g; lk[i] = look; } else { l.Add(g); lk.Add(look); }
                     }
-                    while (l.Count > want) { var r = l[l.Count - 1]; l.RemoveAt(l.Count - 1); if (r) Destroy(r.gameObject); }
-                    for (int i = 0; i < l.Count; i++) if (l[i]) l[i].sharedMaterial = Prim.Mat(Ore.Color(types[z][i]), 0.6f, 0.8f);
                     shown[z] = l.Count;
                 }
             }
