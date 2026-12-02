@@ -1,6 +1,6 @@
 # World Book 1: The world in one page (Art layer)
 **Art:** Office Art Director, 2026-12-02, v0. Goes with GM's `01 - The world in one page.md` (GM leads). Tags as in that chapter: **Locked** / **PROPOSED** / **DRAFT** / **GAP**.
-No new picture is made for this page yet: the key image needs a grey-box render and a paint-over, and the GPU isn't cleared yet (§4).
+Pictures so far: **key image v01** `board/img/Art - Ch1 key image v01.png` (DRAFT, AI paint-over = reference only) and **world palette v01** `board/img/Art - World palette v01.png`.
 
 ---
 
@@ -63,8 +63,8 @@ One frame that the whole book opens on. GM's brief, made concrete:
 ## 5. Sheets this chapter needs (plan)
 | # | Sheet | Method | GPU? | Status |
 |---|---|---|---|---|
-| 1-A | Key image (§2) | grey-box render + ComfyUI paint-over | **yes** | waiting on clearance |
-| 1-B | World palette board (§3) as swatches + 5 sky thumbnails | 2D (Python/PIL) | no | next, after GM/Sound read this page |
+| 1-A | Key image (§2) | grey-box render + ComfyUI paint-over | **yes** | **v01 done** 2026-12-02 (DRAFT; breaks listed on the sheet: glow from the stair not the mouths, figure not yellow) |
+| 1-B | World palette board (§3) as swatches + 5 sky thumbnails | 2D (Python/PIL) | no | **v01 done** 2026-12-02 |
 | 1-C | Three material families (§4) side by side: one Ancient, one Master, one enemy piece at the same camera | Eevee | **yes** | script to write first |
 | 1-D | Region strip v04: v03 relabelled (Cold Smoke) with the pyramid in panel 1 | paint-over | **yes** | after 1-A |
 

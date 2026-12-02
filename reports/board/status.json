@@ -3,44 +3,44 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Fight numbers from the Helldivers research (fight_* knobs, 5-15 m fights, 3-4 hits down you); chart fight_ttk.png",
-      "waiting": "Lead/director on the fight numbers; then a bot fight pass; PC1 R3 rerun",
+      "doing": "Symmetric trays card sys-engine-trays-sym (pick Z2 twin basins, two stairs); R3 final for port B (knobs sent to the Coder); UI answers written",
+      "waiting": "Director: sys-engine-trays-sym; Level Designer: port B at −12..+12; director playtest of the first-10 trial values",
       "blocked": ""
     },
     {
       "dept": "coder",
-      "doing": "Factory+engine coder: Rev Bench + HUD rev gauge + one shift hint all committed (15cd8f5, 2fd8dd0); handover written for the clear; waiting for the director's bench playtest",
-      "waiting": "the Lead: lever dial needle = rev instead of heat? (asked); the Lead's commit",
+      "doing": "Z2 trays + build line A (square ring by quarter) + Gasket port B + ore 5 m clear of the Gasket + blob patches built + tested (bot 20 min: raid 12.0 held, 4 place fails). Next: R3 + frozen ore",
+      "waiting": "The Lead's commit of Z2 + build line A (uncommitted in the tree)",
       "blocked": ""
     },
     {
       "dept": "art",
-      "doing": "Office Art (2D+3D): Offering Table v01 sheet (2D, DRAFT name) for GM names batch 2; World Book art layers for ch 1 and the Glowplug (v0)",
-      "waiting": "GM + Sound notes on the two art pages; Office Lead GPU clearance for the ch 1 key image and the Glowplug s1 sheet",
-      "blocked": "Eevee/ComfyUI until the GPU is cleared"
+      "doing": "Heat carry-over explore written (2D only, no GPU): reports/explore/Art - Heat carry-over.md + img/Art - Heat carry-over v01.png. Five heat looks; cold frost A look-only (rec.) vs B moving line. GPU not used. Earlier: option B sheets, colour card",
+      "waiting": "Systems: does cold shrink the build area (decides A/B); director: overheat core #FFF6DE, body lift #7A3A30, amber lanterns",
+      "blocked": ""
     },
     {
       "dept": "sound",
-      "doing": "Moving to the office PC: handover written (reports/handover/Sound - handover to office.md), uncommitted. Idle",
-      "waiting": "Director: hear the heat sound; pick sound set A or B (F8); stock licence file",
+      "doing": "Track 3 clips delivered: gun, hit, die, mining in ArtSource/Sound/EngineSet/",
+      "waiting": "Coder A/B switch; licence proof for stock sounds",
       "blocked": ""
     },
     {
       "dept": "mechanist",
-      "doing": "REV view v2 (final R1) done: square to the cut, 12 mm, pitch 5 deg + lens shift, Master far right; Coder camera numbers in the report v2",
-      "waiting": "Lead: route v2 numbers to the Coder (x-ray opens in the first 0.6 s of the glide now); Systems: ~1.6 s ship-to-beam beat",
+      "doing": "gm-environment final with Art paintings; gm-who-is-who + updated names/edge cards sent",
+      "waiting": "Director answers: who-is-who, loop names, edge name, environment",
       "blocked": ""
     },
     {
       "dept": "level",
-      "doing": "Landmarks plan v0 (port masts, corner ruins, home beacon) sent to the Lead",
-      "waiting": "Lead/director: go on the landmarks plan (A+B+C or A+C)",
+      "doing": "Z2 trays stage 0 grey box exported (GrandEngine/Assets/_Game/Art/Layout/LD_Trays_Z2_s0.fbx): basins, plates, walkable stairs, Pulpit deck, aprons, low bay; build line needs no 3D",
+      "waiting": "Coder: confirm the FBX format; Art: the engine-face recess join; Systems: stair_apron_along 3?",
       "blocked": ""
     },
     {
       "dept": "ui",
-      "doing": "HUD v1 spec section 9 (fixes for rev gauge, no card hand, P2 shelf, trays A) + hotbar icons M1 card (11 icons, slot finish A/B) sent to the Lead",
-      "waiting": "Lead: card for the hotbar slot finish; Coder: section 9",
+      "doing": "HUD v1 final A locked: Coder build spec done (hotbar 8 px from the bottom edge at 1080p, fixed prompt band 918-958, #41 wave-text fix) + final A build-mode picture",
+      "waiting": "Lead: commit and hand the spec to the Coder; GM: confirm the breach words (Hold the east seal, SEAL CRACKS)",
       "blocked": ""
     }
   ]

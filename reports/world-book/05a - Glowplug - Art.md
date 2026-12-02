@@ -1,6 +1,6 @@
 # World Book 5a: the Glowplug (Art layer)
 **Art:** Office Art Director, 2026-12-02, v0. Goes with GM's `05a - Glowplug (sample entry).md` (GM leads). Tags: **Locked** / **PROPOSED** / **DRAFT** / **GAP**.
-The only picture so far is the grey box `board/img/Art - Glowplug v0.png` (shape and size). The stage 1 sheet below needs Eevee, so it waits for GPU clearance; the script is written first.
+Stage 1 sheet: **`board/img/Art - Glowplug s1 v02.png`** (Eevee + ray tracing, 2026-12-02; v01 renders kept). The grey box `Art - Glowplug v0.png` stays as history.
 
 ---
 
@@ -54,8 +54,8 @@ One 1600 × 1000 sheet, the same layout as the GM's asks:
 | 6 | Swatches (§3) and a 64 px/m texture crop | 2D |
 
 - **Render:** Eevee + ray tracing (`scene.render.engine = "BLENDER_EEVEE"`, `scene.eevee.use_raytracing = True`). Workbench only for a grey-box check.
-- **Script:** `tools/blender/make_glowplug_sheet_s1_v01.py`. To write next; **not run** until the Office Lead clears the GPU.
-- **Model:** `ArtSource/Creatures/Glowplug/PH_Glowplug_s1_v01.blend` (new version; the grey box stays as s0).
+- **Script:** `tools/blender/make_glowplug_sheet_s1_v02.py` (v01 kept) + `tools/art2d/compose_glowplug_sheet_s1_v02.py`. Run 2026-12-02.
+- **Model:** `ArtSource/Creatures/Glowplug/PH_Glowplug_s1_v02.blend` (v01 kept; new version; the grey box stays as s0).
 
 ## 6. GAPS (listed, not fixed)
 1. `board/img/Art - Glowplug v0.png` labels the player **"Driver"** and shows a **4 m** leap. Locked: from up to 10 m. The v0 picture stays as history; the s1 sheet replaces it in the book.

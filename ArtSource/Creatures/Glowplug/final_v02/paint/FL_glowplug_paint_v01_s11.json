@@ -1,0 +1,16 @@
+{
+ "model": "RealVisXL_V5.0_fp16.safetensors + controlnet-depth-sdxl-1.0.fp16.safetensors",
+ "image": "ArtSource/Creatures/Glowplug/final_v02/FL_glowplug_hero_depth_v02.png",
+ "cn": "depth",
+ "strength": 0.6,
+ "end": 0.7,
+ "init": true,
+ "init_image": "ArtSource/Creatures/Glowplug/final_v02/FL_glowplug_hero_v02.png",
+ "denoise": 0.78,
+ "seed": 11,
+ "steps": 30,
+ "cfg": 5.5,
+ "prompt": "concept art painting, PlayStation 2 era game screenshot, low poly shapes with painted low resolution textures, a long low beetle-like scrap machine creature crouching on thawed brown earth, its body made of dark rust red riveted plates with a row of tall rust fins along its back, four thin blued steel piston legs, its blunt nose is a huge glowing spark plug tip shining hot orange and white, warm orange light pooling on the ground in front of it, a lone worker in a grey bolted steel suit with a yellow band and a yellow visor helmet aiming a tool at it, a tall dark steel wall with a yellow stripe behind on frozen white ground, dusk sky slate blue above and warm at the horizon, cold desert, muted colours, painterly, tense",
+ "negative": "skulls, gothic, candles, text, letters, words, watermark, logo, chrome, shiny, sci-fi panels, neon, high poly, smooth subdivision, photoreal 4k, glossy modern render, anime, cartoon, blurry, motion blur, crowd, organic flesh, fur, insect legs, trees, grass, city",
+ "seconds": 26.1
+}
