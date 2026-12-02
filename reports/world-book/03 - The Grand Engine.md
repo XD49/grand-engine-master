@@ -20,7 +20,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. Every par
 | Stairs | Flights cut **into the face**, foot ±7.5 → top ±2.75 | 12-02 director's stair note |
 | The Pulpit | A deck set **into the face** (D-in); F (burn view) works only here | 12-02 sys-stairs-deck D-in; 12-02 C3 |
 | The Lectern | The lever box v01/v02: slanted lectern, 7 shift lamps, 1-3-4-2 firing row, rev dial with red zone, fuel glass, ratio drum, bars-if-shipped drum, a tall throw lever in a brass quadrant; **its needle shows heat**; glyphs v04 | 12-02 art-leverbox-v01, v02 |
-| The Inspection Port | A **bronze grate** in the Pulpit deck, 16-tick ring, clockwise four-stroke glyph, so the Casting Wheel stays visible | 12-02 sys-stairs-deck D-in; art-inspection-port-v01 |
+| The Inspection Port | A **dark bronze grate** in the Pulpit deck (per the 12-03 look rule), 16-tick ring, clockwise four-stroke glyph, so the Casting Wheel stays visible | 12-02 sys-stairs-deck D-in; art-inspection-port-v01 |
 | Cylinders | **4 per face in a row** from the flywheel inward (o −19/−16/−13/−10), crank h 4.5, heads 13.05 m (+4.25 above the pyramid) | 12-02 gm-cylinder-camera-v0 A |
 | REV view | Revving moves the camera to the **REV section view** (R1 v2): square to the cut, x-ray of the active face; then a glide to B2 and **the beam** fires at about 1.6 s | 12-02 gm-rev-camera-v1, v2; f-cam-any-view |
 | Rev gauge | A big Lab-style gauge **on screen only** | 12-02 rev-gauge-hud |
@@ -41,10 +41,10 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 | **Hopper trays** (lore name on card: the Intake Basins) | Fuel and ore go in by hand, belt or inserter; fuel inside, ore outside | Where the god breathes in: the only part that leans out past its own wall to take the offering | Square stone funnels into a dark throat, lit brass rim; fuel rim soot-dark, ore rim ore-stained |
 | **Bar shelf** (lore name on card: the Offering Table) | Bars drop onto it as a visible pile; picked by inserter or by hand; zones iron · any · copper | The god lays its gift on one long table under the Master's feet | Brass top on four cast-iron pillars in one row (one arm's inline-4 bank), the 1-3-4-2 dot row on the front edge (Art v02, DRAFT) |
 | **Bar openings** | Bars leave the face through 3 openings onto the shelf | One wheel gives, through three openings | Openings in the step-1 wall; the centre one is the Casting Wheel notch |
-| **Casting Wheel** | Makes the bars, one per face; seen through the Inspection Port and in the REV view | Each mould is stamped with the plus: every bar is an offering | Cast bronze wheel of plus-stamped moulds, pour lip with spill stains, tick ring on the hub |
+| **Casting Wheel** | Makes the bars, one per face; seen through the Inspection Port and in the REV view | Each mould is stamped with the plus: every bar is an offering | Cast dark bronze wheel (per the 12-03 look rule) of plus-stamped moulds, pour lip with spill stains, tick ring on the hub |
 | **Stairs** | Two flights climb inward from both sides to the Pulpit | The rite is a climb; you go up into the god, never round it | Cut into the face, tick-ring line on each step edge |
 | **The Pulpit** | The deck where F works | The Master stands one step into the god, at its intake, facing its heart | Stone deck with a tick-ring rail, the guardian plate on the side |
-| **The Inspection Port** | See-through grate over the Casting Wheel | A priest watched the offering cast; the glyph is the cycle | Bronze grate, 16 ticks, four-stroke glyph read clockwise |
+| **The Inspection Port** | See-through grate over the Casting Wheel | A priest watched the offering cast; the glyph is the cycle | Dark bronze grate, 16 ticks, four-stroke glyph read clockwise (per the 12-03 look rule) |
 | **The Lectern** | Rev, shift, ship (throw the lever); the needle shows heat | The priest's station; our HUD dials copy its script | Dark bronze; brass only where hands wear it (the lever and its quadrant) (metal order per the 12-03 look rule); glyph plates (names on the batch 2 card) |
 | **Flywheel** | Turns as the engine turns | Timing marks: how a mechanic reads the engine | 16-tick rim (16 fires), one big TDC notch, dark bronze spokes (per the 12-03 look rule); rusted → bright where it rubs |
 | **Cylinders** | 4 per face; the REV view's x-ray shows them firing | Each arm is a "verse" of four | Cylinder numbers as dots (1–4 per block), bolted head plates, drip stains; frosted → oily and warm |
@@ -102,7 +102,7 @@ Art writes `03 - The Grand Engine - Art.md` (notes to Art through the Office Lea
 GM brief for Art's page:
 - **The stage strip** on the v07/v08 grey box: ruin, first fire, two faces, whole (Design v1 had one on the old layout; it needs redoing on the locked layout).
 - **One face labelled** with every part in §3 (the names batch 2 overview is a start).
-- **Material rule sheet:** stone + cast iron (structure), brass/bronze (holy and working parts), bolted steel (the Master's). Bronze = the Inspection Port values (#A57A3E family), darker than the Lectern's brass. **STALE (12-03 look rule):** Ancient working parts are dark bronze `#6E5236` / `#5A4230`, worn `#86673F`; brass only where hands wear it (Art ch7 §3, sheet v03). **GAP:** the Inspection Port's `#A57A3E` is lighter than Art's dark bronze; Art to say which one the port uses.
+- **Material rule sheet:** stone + cast iron (structure), dark bronze (holy and working parts), bolted steel (the Master's). **Per the 12-03 look rule (Art, 12-03):** dark bronze `#6E5236`, shade `#5A4230`, worn `#86673F` on rims, for the Inspection Port, its grate, the Casting Wheel, the flywheel spokes and the crown. Brass only where hands wear it: the Lectern's lever and rails, the bar shelf top and the tray rim. The old port value `#A57A3E` is retired.
 - **Burn and wear story:** over-rev burn scars in rays round the tower tops and the crown seat; impact marks at the north foot; coolant drains with pale-green stains and salt crust; north frost thicker.
 
 ## 7. Sound: pending
