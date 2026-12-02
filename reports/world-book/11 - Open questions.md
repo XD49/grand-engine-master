@@ -18,7 +18,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 1. **D1:** one engine voice, or four arm voices?
 2. **D4:** who the Siphons are.
 3. **S1:** the two clocks.
-4. **C2:** the breach and nest reward lines have casino text on screen today; also, keep the x3 roll or make it a flat reward?
+4. **C2:** keep the x3 roll or make it a flat reward? (The text is partly decided: "East side open." is queued; "Nest cleared." is PROPOSED.)
 5. **D5:** the barrier's form.
 
 ## 1. Director
@@ -47,7 +47,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | S4 | **Call-downs past the Power Stroke** (airstrike variants, turret, supply drop) are on no card. | ch10 GAP 2; ch6 ask 5; Sound 08 #7 | Systems roster card first, then GM names it, then Sound. |
 | S5 | **Numbers waiting on bot runs:** surge amount, R3 losses, `front_holes_max`, first-raid difficulty. | ch10 GAP 3 | Run them with the PC1 plans at home. |
 | S6 | **The Warm Crater fuel's phase** is not set. | ch10 GAP 6 | ch4/ch5 say "a later phase" until a card sets it. |
-| S7 | **The good ship's 40 s factory lift** has no player tell. | ch10 GAP 7 | Sound and UI tell, with the lore line "the god's warmth runs down the belts" (codex). |
+| S7 | **The good ship's 40 s factory lift** has no player tell. | ch10 GAP 7 | The world shows it first: the belts quicken, with a Sound tell. Lore line: "the god's warmth runs down the belts" (codex). At most, a later UI card adds a thin draining arc with no number. |
 | S8 | **The first nest's place:** the code uses the old 120 m ground, inside the Gasket. | ch4 GAP 5 | Systems' R3: outside the Gasket, in raid ground past ring 2, on the fog front's side. Lore: "out in the raid ground, past the wall". Then a Coder item (C3). |
 | S9 | **Glowplug tell length:** 0.5 s locked; the longer 10 m pounce gave no new tell length. | Sound 05a open #1 | Keep 0.5 s unless the bot finds it unreadable; the sound follows the tell. |
 | S10 | **Bar drop sounds:** Sound read 14.3 bars/s as the drop rate, but that is the P2 shelf's **pick-up** capacity (13 pick tiles). Bars really drop one per forge tick, about 1–3/s (base 1/s, +15% per gear step, plus fire tier and research). | Sound 08 #6; Systems, 2026-12-02 | Agreed as a safety cap (6/s) that will rarely trigger; low priority. (Sound's 08 #6 reworded, 2026-12-02.) |
@@ -70,10 +70,10 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 ## 4. UI
 | # | Question | Source | Rec |
 |---|---|---|---|
-| U1 | **The "can't build here" ghost** has no line in HUD v1. | ch9 GAPs | Cold `#9CC8F0`, never red. The Gasket footing must read buildable past the frost line. |
-| U2 | **First-sight hints and the Glowplug spike flare** are PROPOSED. | ch9 GAPs; 05a §7 | One UI card with both. |
-| U3 | **The glyph objective mark** (ch9 H2), and the C-script on HUD dials (ch2 §3). | ch9 §5 | UI's call, then the director's yes. |
-| U4 | **L0 words for meltdown and cracked-to-0%** are not locked. | ch9 GAPs; ch3 | A card with GM wording once C1 is settled. No words on screen until then. |
+| U1 | **The "can't build here" ghost** has no line in HUD v1. | ch9 GAPs | Cold `#9CC8F0`, never red. The Gasket footing must read buildable past the frost line. Goes on UI's "World Book HUD items" card with U2. |
+| U2 | **First-sight hints and the Glowplug spike flare** are PROPOSED. | ch9 GAPs; 05a §7; UI ch11 answers | The same UI card ("World Book HUD items"). The flare also covers the Knocker charge, which needs C4's knob as an event. |
+| U3 | **The glyph objective mark** (ch9 H2), and the C-script on HUD dials (ch2 §3). | ch9 §5; UI ch11 answers | Already on the director's H1/H2/H3 card. The ch2 C-script on the dials is H2's tick ring, so one answer settles both. |
+| U4 | **L0 words for meltdown and cracked-to-0%** are not locked. | ch9 GAPs; ch3; UI ch11 answers | After C1, a card with 2-4 options, never "GAME OVER". No words on screen until then. |
 | U5 | **ch6 on-screen column** (UI's table) is not merged yet. | UI 06 notes | GM merges it in the next pass. |
 | U6 | **The batch 3 names list:** UI wants it early for label length limits. | UI 06 notes | GM sends it before naming. |
 
@@ -81,7 +81,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | # | Gap | Source | Rec |
 |---|---|---|---|
 | C1 | **Cracked to 0% ends the run** (`Shift.EngineDark`). Locked says all buildings stop until mended. Feeding parts mends integrity at each ship (`Ore.Mend`, built). | ch3 GAP 5; ch10 GAP 9; Sound 03 #5 | Build the Locked rule. The mend action and its name come after (ch6 ask 4). |
-| C2 | **Breach and nest reward lines.** `Fight.cs` WinBreach: "X SIDE OPEN! BOUNTY: n ore x3! (… x3 at 1 in 10)" in gold. Its twin, `Nest.cs` (nest kill): "NEST DESTROYED   BOUNTY +n ore  x3!". Both break four rules: live odds, casino words, caps with "!", and too many words at L0. | ch9 GAPs; Systems, 2026-12-02 | Replace both with UI's L0 lines; drop the odds text and "BOUNTY" for sure. **Urgent:** both are on screen today. Whether the x3 random roll stays is a director call: Systems' pick (GM agrees) is a flat reward, and options come with the C2 card. |
+| C2 | **Breach and nest reward lines.** `Fight.cs` WinBreach: "X SIDE OPEN! BOUNTY: n ore x3! (… x3 at 1 in 10)" in gold. Its twin, `Nest.cs` (nest kill): "NEST DESTROYED   BOUNTY +n ore  x3!". Both break four rules: live odds, casino words, caps with "!", and too many words at L0. | ch9 GAPs; Systems, 2026-12-02 | **Partly decided.** Home says the breach line is not locked; it becomes **"East side open."** (queued for Coder 1). For the nest twin, PROPOSED **"Nest cleared."**, with no number and no "!". Whatever happens to the x3 roll, the odds never go on screen. Whether the roll stays is a director call: Systems' pick (GM agrees) is a flat reward, and options come with the C2 card. |
 | C3 | **The nest spot code** uses the old 120 m ground. | ch4 GAP 5 | After S8. |
 | C4 | **Knocker charge tell** has no knob. It has a hit tell (0.45 s) but no tell before the charge. | ch10 GAP 5; Sound 05 #1, 08 #4 | Add a knob for Sound's 3 knocks over ~0.6 s (Systems: yes in principle). |
 | C5 | **Bar drop sound cap** of 6/s. | Sound 08 #6 | Agreed as a safety cap; low priority (S10). |
