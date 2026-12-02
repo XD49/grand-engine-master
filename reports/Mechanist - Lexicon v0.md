@@ -34,9 +34,9 @@ Each row cites the `Studio - Locked.md` row it comes from (date + card id). **DR
 | **rev gauge** | (copies the Lectern's Turn-Eye: tick-ring script) | The HUD dial is the Ancients' script | Big gauge on screen only, near the player: rev needle with no smoothing, green shift window, shift lights | HUD | 12-02 rev-gauge-hud |
 
 ## Decided (director, 2026-12-03, board)
-- **The nest: the Sump** (nest-name card A). On screen "Sump", "Sump cleared"; codex "The Sump". Never "burrow".
+- **The nest: the Sump** (of-gm-nest-name A). On screen "Sump", "Sump cleared"; codex "The Sump". Never "burrow".
 - **Regions: Home, the Outskirts, the Wilds, the Deep** (of-gm-region-names A), then the Cold Smoke. Plain-register places.
-- **The west face (side 2): the Drive End** (west-face card A).
+- **The west face (side 2): the Drive End** (of-gm-west-face A).
 - **Call-downs:** Power Stroke, Service Crate, Magneto, **Piston Ring**, **Full Cycle**, Long Stroke, the Waking Stroke (of-gm-calldown-names A). Not "Gasket Ring" or "Firing Order".
 - **Tier 3 names** (of-sys-tier3-names) and the tier 3 row "Clinker and the north": see World Book ch6 §2.
 

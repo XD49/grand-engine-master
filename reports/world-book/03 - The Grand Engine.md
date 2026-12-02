@@ -59,7 +59,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 
 ### Above the steps
 - **Corner towers** (DRAFT): round like bores (style A), iron bands as liner rings, a louvre vent high up, and that side's **order mark** (the plus with one arm filled in) and its number in dots. Lore: the watch towers of four guardian orders, each also its side's great exhaust. A lit tower means "this side's arm is awake".
-- **Side numbers:** south 1, east 3, north 4, west 2, so waking the faces in play order follows 1-3-4-2 (GM/Art agreed 2026-12-02; the easter egg itself is parked, 12-01). The west face is **the Drive End** (DECIDED 12-03, west-face card A): the crank comes out there, and its shaft sockets are the deepest.
+- **Side numbers:** south 1, east 3, north 4, west 2, so waking the faces in play order follows 1-3-4-2 (GM/Art agreed 2026-12-02; the easter egg itself is parked, 12-01). The west face is **the Drive End** (DECIDED 12-03, of-gm-west-face A): the crank comes out there, and its shaft sockets are the deepest.
 - **The crown** (DRAFT, "the Governor"): a flyball governor, four dark bronze balls on arms round a tall spindle (per the 12-03 look rule). Lore: the Ancients made the part that keeps the god in balance the holiest; in the Burnout they overrode it, and it was the cap thrown down. Putting it back on puts the balance back. In play it would spin with the revs, and the beam fires up through its spindle.
 
 ### What the Master adds

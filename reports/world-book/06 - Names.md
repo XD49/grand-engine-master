@@ -85,9 +85,9 @@ Art for all of them: recolours of existing items (Systems' tier 3 plan). Numbers
 ### 12-03 picks (**DECIDED 12-03 (director, board)**)
 | Name | What | Card | Lore · game · art |
 |---|---|---|---|
-| **the Sump** | The nest | nest-name card (A) | Where an engine's drained oil pools: the Siphons drain your fuel and it runs down to them · the nest fight; "Sump", "Sump cleared"; codex "The Sump" · a sunken, oil-black scrap bowl round a low fire, crooked scrap line |
+| **the Sump** | The nest | of-gm-nest-name (A) | Where an engine's drained oil pools: the Siphons drain your fuel and it runs down to them · the nest fight; "Sump", "Sump cleared"; codex "The Sump" · a sunken, oil-black scrap bowl round a low fire, crooked scrap line |
 | **Home, the Outskirts, the Wilds, the Deep** | The regions, out to the Cold Smoke | of-gm-region-names (A) | Plain places, a recorded plain-register exception to R1 · codex and map later, not on screen in M1 · Art's region sheet |
-| **the Drive End** | The west face (side 2) | west-face card (A) | The crank comes out on the west; the Ancients took power off it here · no new resource; old bronze bearing blocks along the shaft lines pay for tier 4 bearings · a stone shaft trench with dark bronze bearing blocks, half under frost |
+| **the Drive End** | The west face (side 2) | of-gm-west-face (A) | The crank comes out on the west; the Ancients took power off it here · no new resource; old bronze bearing blocks along the shaft lines pay for tier 4 bearings · a stone shaft trench with dark bronze bearing blocks, half under frost |
 | **Power Stroke, Service Crate, Magneto, Piston Ring, Full Cycle, Long Stroke, the Waking Stroke** | The call-downs | of-gm-calldown-names (A) | See `explore/GM - Call-down names (G2).md`; Piston Ring and Full Cycle replace Gasket Ring and Firing Order. Unlock times: Systems re-times them |
 
 Names batch 3 (of-gm-names-batch3) is still on the board.
@@ -117,7 +117,7 @@ Names batch 3 (of-gm-names-batch3) is still on the board.
 
 ## 5. Names still to make (asks)
 These have no name, or only a placeholder, and are needed soon. Each comes to a card with lore, game function and art.
-1. ~~The nest~~. **Closed: the Sump** (DECIDED 12-03, nest-name card).
+1. ~~The nest~~. **Closed: the Sump** (DECIDED 12-03, of-gm-nest-name).
 2. **The Ancients' own name for themselves** (hm-style B: mythic register). Root ideas: from *tending*, *the crank*, *the timing*.
 3. **The barrier** (chasm, frozen sea or cliff), once Art picks a look.
 4. **The mend after a crack to 0%** (Locked "maybe a jump start").

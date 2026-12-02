@@ -76,7 +76,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 - **Lore (PROPOSED):** the Siphons' camp, built from what they stole, round a fire they have kept burning for generations. Their fires burned so long that **the ground under them holds the heat**: that is why a cleared nest becomes the Warm Crater (ch4 GAP 1).
 - **Look (DRAFT, World environment §3b):** lanterns, patched tents on scrap, heat glow; reads at night.
 - **Sound (PROPOSED hook):** the nest has its own small engine sound: a stolen, badly tuned engine missing beats, the opposite of your clean 1-3-4-2.
-- **Name: the Sump** (DECIDED 12-03, nest-name card A). Where an engine's drained oil pools: the Siphons drain your fuel, and it runs down to them. On screen "Sump", "Sump cleared"; codex "The Sump". "Burrow" never goes on screen.
+- **Name: the Sump** (DECIDED 12-03, of-gm-nest-name A). Where an engine's drained oil pools: the Siphons drain your fuel, and it runs down to them. On screen "Sump", "Sump cleared"; codex "The Sump". "Burrow" never goes on screen.
 
 ## 7. The Blow-by (Locked look): how they arrive
 - The Cold Smoke leaking in, the way burnt gas leaks past piston rings. One dense dark rolling bank (A). Siphons and Glowplugs travel inside it.

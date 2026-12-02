@@ -122,4 +122,4 @@ GM hooks for Sound:
 5. **The nest's place.** Lore v0 puts Siphon nests in the Deep and at the edge; the nest is a tier 1 fight (Locked). **Systems:** in the build it digs in 10 min after Automation (Retune 2), on a raid side, at least 60 m from the Master; its spot code still uses the old 120 m ground (inside the Gasket). Systems will propose: outside the Gasket, in raid ground past ring 2, on the fog front's side. Lore line: "out in the raid ground, past the wall". Coder item, waits.
 6. **Craters** are in the lore (burst God Engine cylinders), not on the locked map.
 7. **The barrier** is in the locked R1 row but not designed.
-8. **The west face (side 2)** has lore now: **the Drive End** (DECIDED 12-03, west-face card A). No new resource; bronze bearing blocks along the old shaft lines (ch6).
+8. **The west face (side 2)** has lore now: **the Drive End** (DECIDED 12-03, of-gm-west-face A). No new resource; bronze bearing blocks along the old shaft lines (ch6).
