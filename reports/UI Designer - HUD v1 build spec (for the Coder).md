@@ -9,7 +9,7 @@ Background: `reports/UI Designer - UI audit and HUD v1.md` (the audit, the burn 
 - **Pixel values** are at 1080p. Multiply each one by `s = Screen.height / 1080`, as `Hud.cs` already does.
   - `y` values are from the top of the screen.
   - `B-n` means `H - n*s`, measured from the bottom edge.
-- **Words** are the GM's (Lexicon 21a6283): ratio, rhythm ("RHYTHM BROKEN"), loads (not cards), bars (not score), and "H  To arms".
+- **Words** are the GM's (Lexicon 21a6283): ratio, rhythm ("RHYTHM BROKEN"), bars (not score; "loads" is retired, see 10B), and "H  To arms".
   - No casino words.
   - No wave text, except in the F12 debug block.
 - **Colours** come from the Style Guide:
@@ -129,7 +129,7 @@ Behind **F12**, as one `Hud.Debug` bool that the existing labels check (cheapest
 - the milestones table
 - the floor strip (Surge odds, Swell, spills)
 - the layout test tag
-- the Noise number and "sides open"
+- the Noise number and "faces open" (was "sides open", see 10B)
 - the XP strip
 
 The F12 block:
@@ -276,3 +276,16 @@ The stale text in section 2 ("2 intake + 3 output, Y2") is replaced by this:
 
 ### 9F. Hotbar items
 - **Locked (director, card ui-hotbar-icons-m1, 2026-12-02): the Rack and the Combo arm are OUT of the hotbar and the build menu in M1.** Slots are A, flat steel, as in section 1. The icons are 64 px PNGs in `tools/ui-mockups/export/hotbar-m1-64px/` (`ICON_hotbar_<Kind>_v01.png`, transparent; the HUD draws the slot). Show them at 44 px in the 68 px slot. The Rack only fed the burn card hand (gone), and the Combo arm is parked (`Combos = false`). That leaves 11 kinds for 10 slots. Icons: `UI Designer - Hotbar icon set v1.md` and the card picture `reports/board/img/UI Designer - Hotbar icons M1 card.png`.
+
+## 10. Amendment 2026-12-02 (night): World Book items
+### 10A. The "can't build here" ghost (director, card of-ui-wb-hud-items = "wait", note: "Ghost dim and grey with hatch is better.")
+- **Locked:** past the frost line (= the build line, heat rule 12-02) a building ghost is **dim steel grey with hatching**: fill steel_hi `#8E9199` at about 33% alpha, 45° hatch stripes 6 px on / 8 px off, a dashed outline in steel_lo `#4C4F57`, 4 px. **Never red** (red is danger only), and not cold blue (the director chose grey).
+- **Walls on the Gasket footing** are always buildable (Locked 12-02), so a wall ghost on the footing keeps the normal buildable look even past the frost line.
+- Picture: `reports/board/img/UI Designer - WB HUD items card.png`, column 1, option B (that picture draws the outline darker; use the values above).
+- **Open, for the Office Lead:** section 1 (the bottom-stack table, build line row) says `b.Status` errors such as "blocked" show **in danger red** for 1.5 s. A frost block isn't danger. Proposal: a frost block shows only the grey ghost, and the label reads "Too cold to build" in bone `#E6DDC8`. Other errors keep today's rule until a card decides.
+- **The Glowplug hints and the marker flare are NOT in M1.** Hints wait for the first playtest; the flare is dropped (the director: attack tells live on the creature and in sound, see `reports/UI Designer - How Helldivers warns you of an attack.md`).
+
+### 10B. Words (GM names card, decided "both", 2026-12-02)
+- **face** = one of the engine's four building faces; **side** = only a direction ("East side open.", "the east seal"); **arm** = lore only, never on screen; the Gasket's 25 m openings are **gates**; "port" means only the Inspection Port.
+- The F12 debug line "sides open" (section 2) becomes "faces open".
+- Section 0 used to say "loads (not cards)": **"loads" is retired** (ore cards are gone). The objective reads "Wake the next stage" (GM confirmed, ch 11 G3).

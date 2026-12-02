@@ -49,10 +49,11 @@ Pictures (in `img/`):
 **Never on screen:** wave, wave 2/3, lull, jackpot, spin, payout, score, cards, odds (live), "RAID! 10 Siphons", raid counts, "!!!". (Picture 1 shows these crossed out.)
 **Debug only (F12):** wave number, Noise number, Surge odds, timers that are not player-facing.
 
-## 5. How the HUD belongs to the world (PROPOSED, pick H2)
+## 5. How the HUD belongs to the world (director picked H2, 2026-12-02; texture under revision)
 Layout, sizes, colours and the hotbar stay as locked. Only the hand on the plates changes. See `img/UI Designer - Ch9 - HUD hand options.png`.
 - **H1 Plain steel (as built today).** The quietest. Nothing on screen says this world; it could be any factory game.
-- **H2 The Master's stencils (my pick).** CAPS stencil labels and two rivets on the big plates (never on the hotbar). The engine gauge gets the Ancients' 16-tick ring, because a dial is their instrument copied. Same read speed as H1, and the HUD now reads as something he built.
+- **Director, card of-ui-hud-hand (2026-12-02): H2, revise** ("can we try it to be more photorealistic texture ?"). H2 v2 shows worn painted steel, stencil overspray, scratches and grime in two strengths; pick v2a worn. Picture: `reports/board/img/UI Designer - H2 v2 worn steel.png` (`tools/ui-mockups/wbh2v2.py`). Rule: wear never touches numbers, bars, key letters or hints.
+- **H2 The Master's stencils (picked).** CAPS stencil labels and two rivets on the big plates (never on the hotbar). The engine gauge gets the Ancients' 16-tick ring, because a dial is their instrument copied. Same read speed as H1, and the HUD now reads as something he built.
   - Open sub-question: the objective mark in the picture is the four-stroke glyph (the Throw). That is the one place H2 borrows a glyph as a mark, not a word. If the director reads it as mixing the hands, keep the locked brass diamond instead. Both work.
 - **H3 Ancient brass.** Brass frames and glyphs in place of words. Strong mood, but it breaks truth 3 (mixes the two hands) and new players must learn the glyphs before they can read the tray rows.
 - RevGauge stays in the Lab look under every option.
@@ -78,7 +79,7 @@ Rule: red never marks anything that is not danger; brass line art never marks a 
 | What a machine holds | the shelf pile grows on the shelf | Alt label count only |
 | Who owns a thing | stencil decals on the Master's machines | none |
 | Raid coming | Noise ring + edge haze (Locked beats) | no text |
-| A side is awake | its corner tower lights; the step-3 dots light in firing order (ch 3, DRAFT) | none |
+| A face is awake | its corner tower lights; the step-3 dots light in firing order (ch 3, DRAFT) | none |
 
 ## 8. Codex (PROPOSED)
 Each codex entry shows the Ancient glyph next to the Master's plain name (for example the Thirst Glass glyph + "Fuel"). This is the one place the player learns the glyphs, so the HUD never has to teach them.
@@ -90,6 +91,6 @@ Each codex entry shows the Ancient glyph next to the Master's plain name (for ex
 - **Glyph objective mark** in H2 (see §5) needs a yes or no.
 - **L0 words for meltdown and cracked-to-0%** are not locked (ch 3). No words go on screen until a card picks them.
 - **Two danger reds:** world `#FF3B2E` (the Knocker's glow, Art) vs HUD `#E8553C` (all markers, Locked). The GM's ch 5 now records them as two on purpose (2026-12-02).
-- **The "can't build here" ghost** has no line in HUD v1; it must be cold `#9CC8F0`, never red, and the Gasket footing must read buildable past the frost line (ch 4).
-- ~~**Breach win line.**~~ **CLOSED 2026-12-02 (home decision, via the Office Lead):** the old banner "X SIDE OPEN! BOUNTY: n ore x3! (12-24 ore, x3 at 1 in 10)" (`Fight.cs` WinBreach) was not locked. It becomes the quiet line **"East side open."** (the side's name changes), queued for Coder 1. That fits the ladder: plain sentence case, no odds, no casino words, no "!". The raid end was already right ("Quiet again. Lost: …").
-- **First-sight hints and the Glowplug spike flare** (from 05a) are still PROPOSED and wait for a card.
+- ~~**The "can't build here" ghost.**~~ **CLOSED 2026-12-02 (director, card of-ui-wb-hud-items):** dim steel grey with hatching (the director's note: "Ghost dim and grey with hatch is better."), never red; the Gasket footing stays buildable past the frost line. Now in HUD v1 spec §10A.
+- ~~**Breach win line.**~~ **CLOSED 2026-12-02 (home decision, via the Office Lead):** the old banner "X SIDE OPEN! BOUNTY: n ore x3! (12-24 ore, x3 at 1 in 10)" (`Fight.cs` WinBreach) was not locked. It becomes the quiet line **"East side open."** (the direction word changes), queued for Coder 1. That fits the ladder: plain sentence case, no odds, no casino words, no "!". The raid end was already right ("Quiet again. Lost: …").
+- **First-sight hints and the Glowplug spike flare** (director 2026-12-02: hints wait for the first playtest; **the flare is dropped**: attack tells live on the creature and in sound, see `reports/UI Designer - How Helldivers warns you of an attack.md`). Older note: (from 05a) are still PROPOSED and wait for a card.

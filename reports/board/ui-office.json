@@ -14,11 +14,27 @@
         "If yes, the UI Designer writes these into the HUD v1 build spec as new lines for the Coder."
       ],
       "table": {
-        "columns": ["Item", "Recommended", "Other option"],
+        "columns": [
+          "Item",
+          "Recommended",
+          "Other option"
+        ],
         "rows": [
-          ["Can't build here", "A cold blue, hatched", "B dim steel grey, dashed (reads like 'disabled')"],
-          ["Hints", "Hint 1 now; hint 2 only if playtests need it", "Both hints now, or none"],
-          ["Marker on an attack", "B flare white-heat, 1.3x", "A plain spike, as today"]
+          [
+            "Can't build here",
+            "A cold blue, hatched",
+            "B dim steel grey, dashed (reads like 'disabled')"
+          ],
+          [
+            "Hints",
+            "Hint 1 now; hint 2 only if playtests need it",
+            "Both hints now, or none"
+          ],
+          [
+            "Marker on an attack",
+            "B flare white-heat, 1.3x",
+            "A plain spike, as today"
+          ]
         ]
       },
       "recommended": "all",
@@ -27,25 +43,34 @@
           "id": "all",
           "label": "Yes to all three as recommended",
           "detail": "Cold blue ghost, hint 1 (hint 2 after a playtest), and the flare for the Glowplug and the Knocker.",
-          "examples": ["You drag a smelter past the frost: the ghost turns hatched cold blue", "A Glowplug off-screen starts its hiss: its edge spike flares white and grows, you dash"]
+          "examples": [
+            "You drag a smelter past the frost: the ghost turns hatched cold blue",
+            "A Glowplug off-screen starts its hiss: its edge spike flares white and grows, you dash"
+          ]
         },
         {
           "id": "grey",
           "label": "Yes, but the ghost in dim steel grey",
           "detail": "Same as above, with a quieter blocked ghost that doesn't use the frost colour.",
-          "examples": ["The blocked ghost is a grey dashed box, like a disabled button"]
+          "examples": [
+            "The blocked ghost is a grey dashed box, like a disabled button"
+          ]
         },
         {
           "id": "noflare",
           "label": "Ghost and hints only; markers stay plain",
           "detail": "No flare. The Glowplug tell is read only from its glowing head and the hiss.",
-          "examples": ["An off-screen Glowplug's pounce gives no HUD warning"]
+          "examples": [
+            "An off-screen Glowplug's pounce gives no HUD warning"
+          ]
         },
         {
           "id": "wait",
           "label": "Only the ghost now; hints and flare after the first playtest",
           "detail": "We add the ghost (needed for the Gasket rule) and decide the rest from playtest notes.",
-          "examples": ["First playtest runs with no Glowplug hint"]
+          "examples": [
+            "First playtest runs with no Glowplug hint"
+          ]
         }
       ],
       "images": [
@@ -55,7 +80,82 @@
         }
       ],
       "report": "reports/world-book/11 - Open questions - UI.md"
+    },
+    {
+      "id": "of-ui-hud-hand",
+      "title": "HUD hand: H2 with a worn-steel texture (revised)",
+      "question": "How worn should the Master's stencil plates look?",
+      "summary": "You picked H2 (the Master's stencils) and asked for a more photorealistic texture. Here is H2 on painted steel with stencil overspray, scratches and grime, in two strengths, next to the flat H2. Layout, words and colours don't change.",
+      "details": [
+        "Only the plates change: the tray plate, the engine gauge bezel and the key cap. The numbers, bars, prompt text and hints stay crisp, so wear never touches what you read.",
+        "Stencil labels (FUEL, ORE, BARS) look sprayed: soft overspray and slightly rough edges.",
+        "Rivets go on the big plates only. Hotbar slots stay flat steel (Locked A), and the RevGauge keeps the Lab look (Locked exception).",
+        "The mockup is procedural (no downloads, no AI). In the game it becomes one 9-slice steel texture made by Art, plus a stencil font. Big Shoulders Stencil (OFL, same family as our L0 font) would give real stencil bridges; downloading it needs your OK.",
+        "The objective mark in the picture is the four-stroke glyph (H2's open sub-question); the brass diamond still works if you prefer it."
+      ],
+      "table": {
+        "columns": [
+          "",
+          "v1 flat",
+          "v2a worn (pick)",
+          "v2b heavy wear"
+        ],
+        "rows": [
+          [
+            "Plate",
+            "clean vector",
+            "painted steel, grain, edge grime, chips",
+            "rust at rivets and edges, deep grime"
+          ],
+          [
+            "Scratches",
+            "none",
+            "a few",
+            "many"
+          ],
+          [
+            "Read speed in a fight",
+            "fastest",
+            "same (text stays crisp)",
+            "plates get busy"
+          ]
+        ]
+      },
+      "recommended": "worn",
+      "options": [
+        {
+          "id": "worn",
+          "label": "v2a worn",
+          "detail": "Painted steel with light wear; the HUD feels like something the Master built and keeps using.",
+          "examples": [
+            "The tray plate has chipped corners and sprayed FUEL / ORE / BARS; 14 / 24 reads as clean as today"
+          ]
+        },
+        {
+          "id": "heavy",
+          "label": "v2b heavy wear",
+          "detail": "Rust and deep grime: the most mood, but busier during fights.",
+          "examples": [
+            "Rust blooms round the rivets; scratches cross the plate"
+          ]
+        },
+        {
+          "id": "flat",
+          "label": "Keep H2 flat",
+          "detail": "No texture; stencils and rivets only, as on the first card.",
+          "examples": [
+            "Clean grey plates as in the ch 9 picture"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "reports/board/img/UI Designer - H2 v2 worn steel.png",
+          "caption": "H2 v1 flat, v2a worn (pick), v2b heavy wear, and a 2x close-up of v2a"
+        }
+      ],
+      "report": "reports/world-book/09 - On-screen voice.md"
     }
   ],
-  "needs": "A yes on of-ui-wb-hud-items. (The H1/H2/H3 HUD hand card from ch 9 is already on the board.)"
+  "needs": "A pick on of-ui-hud-hand (revised). of-ui-wb-hud-items is decided (\"wait\"); its ghost line is in HUD v1 spec section 10A."
 }
