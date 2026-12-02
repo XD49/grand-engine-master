@@ -75,7 +75,7 @@ GM hooks for Sound (PROPOSED unless marked):
 - **Movement:** light, quick, metal-on-stone ticks; a "tappet chatter" that speeds up as it circles.
 - **Shriek on first sight:** a dry, metallic, valve-like scream from the side it comes from (the first raid's world tell).
 - **Death:** a hard **crack** (a plug shorting out), then a short spark fizz running toward the engine.
-- **Engine and steel only:** no animal roar layers that sound organic and cute.
+- **Engine and steel only:** no animal roar layers that sound organic and cute. (Exception, director 2026-12-03: a hidden, pitched-down animal breath layer is allowed inside the metal, felt but never heard as an animal; see ch5 family rules.)
 - **Loudness:** per the locked rule (12-01 snd-rule-audio); the hiss must stay above the fight mix.
 
 ## 7. On-screen words (UI cross-checked; full notes in `05a - Glowplug - UI.md`, wt-ui)

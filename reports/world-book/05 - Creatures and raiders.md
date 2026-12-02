@@ -26,6 +26,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 - **Scrap, spikes, asymmetry** (ch1 truth 3): never Ancient stone or brass, never the Master's bolted steel. Their parts are stolen: hoses, pistons, lantern glass, sacks.
 - **Light only from heat:** their lanterns and eyes are the only light they carry. No glow from below.
 - **Engine and steel sounds only:** no animal roars, nothing cute (ch1, Sound hooks).
+  - **One exception (DECIDED, director, 2026-12-03):** Sound may hide a **pitched-down animal breath layer** inside a raider's metal sounds. It must be **felt, never heard as an animal**. The no-roar rule stays: no raider ever makes an open animal roar.
 - **Each name is an engine word for what it does to you**: a siphon drains, a glow plug heats, a knock pounds.
 
 ## 3. The Siphon (Locked name; entry in the 5a layers)
