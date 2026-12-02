@@ -33,6 +33,13 @@ Each row cites the `Studio - Locked.md` row it comes from (date + card id). **DR
 | (team word: **REV view**; no player text) | — | The Master watches the god's working parts while giving the rhythm | Revving always moves the camera to the same section view: square to the cut, 12 mm lens, player at the far right; then a glide to B2 (1.2 s) for the beam | Camera only | 12-02 gm-rev-camera-v2; 12-02 f-cam-any-view |
 | **rev gauge** | (copies the Lectern's Turn-Eye: tick-ring script) | The HUD dial is the Ancients' script | Big gauge on screen only, near the player: rev needle with no smoothing, green shift window, shift lights | HUD | 12-02 rev-gauge-hud |
 
+## Decided (director, 2026-12-03, board)
+- **The nest: the Sump** (nest-name card A). On screen "Sump", "Sump cleared"; codex "The Sump". Never "burrow".
+- **Regions: Home, the Outskirts, the Wilds, the Deep** (of-gm-region-names A), then the Cold Smoke. Plain-register places.
+- **The west face (side 2): the Drive End** (west-face card A).
+- **Call-downs:** Power Stroke, Service Crate, Magneto, **Piston Ring**, **Full Cycle**, Long Stroke, the Waking Stroke (of-gm-calldown-names A). Not "Gasket Ring" or "Firing Order".
+- **Tier 3 names** (of-sys-tier3-names) and the tier 3 row "Clinker and the north": see World Book ch6 §2.
+
 ## Decided (director, 2026-12-01)
 - **Style:** A (Liturgy) for every player-facing name; B (Old Iron Tongue) for the Ancients only.
 - **Renames, all approved:**

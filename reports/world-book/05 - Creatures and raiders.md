@@ -71,12 +71,12 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
   - the violet firebox `#A86CFF` waits for the colours card (it changes art-colours).
 - Full working page: `05b - Giant rung (PROPOSED).md`.
 
-## 6. The nest (Locked as a fight; the name is open)
+## 6. The nest: the Sump (Locked as a fight; name DECIDED 12-03)
 - **Game (Locked):** a fight you choose from tier 1; very tough; the place you first learn the airstrike (rare and ultimate early). Once cleared, its crater becomes **the Warm Crater**: a new resource, likely a fuel beyond coal, in a later phase.
 - **Lore (PROPOSED):** the Siphons' camp, built from what they stole, round a fire they have kept burning for generations. Their fires burned so long that **the ground under them holds the heat**: that is why a cleared nest becomes the Warm Crater (ch4 GAP 1).
 - **Look (DRAFT, World environment §3b):** lanterns, patched tents on scrap, heat glow; reads at night.
 - **Sound (PROPOSED hook):** the nest has its own small engine sound: a stolen, badly tuned engine missing beats, the opposite of your clean 1-3-4-2.
-- **Name:** "the nest" (Locked word) and "burrow" (Locked row, in brackets). An engine-word name is open (ch6).
+- **Name: the Sump** (DECIDED 12-03, nest-name card A). Where an engine's drained oil pools: the Siphons drain your fuel, and it runs down to them. On screen "Sump", "Sump cleared"; codex "The Sump". "Burrow" never goes on screen.
 
 ## 7. The Blow-by (Locked look): how they arrive
 - The Cold Smoke leaking in, the way burnt gas leaks past piston rings. One dense dark rolling bank (A). Siphons and Glowplugs travel inside it.
@@ -135,7 +135,7 @@ Sound writes `05 - Creatures and raiders - Sound.md`; the Glowplug's is `05a - G
 1. ~~Silhouettes clash~~. **Closed (Art confirms, sheet v02):** Loop names v2 now says "a hunched scrap thing with a lantern on a stalk". Was: The Siphon is "a low four-legged scrap critter" (Loop names v2) but a **tall capsule with a lantern stalk** in Art's grey box. The Glowplug brief says "Siphon = tall hunch; Glowplug = flat arrow". If the Siphon is low and four-legged, it reads like the Glowplug. Proposal: the Siphon is the **tall hunch** (grey box), the Glowplug the **flat arrow**, the Knocker the **block**. Art to confirm.
 2. **The Siphon used to never attack** (sys-first-raid card); the locked numbers make it fight within 8 m. Old texts ("they grab and run") need the line "and they fight back when you come close".
 3. **Who the Siphons are** (descendants of the Ancients, or made by the blast) is open (Lore v0). The Glowplugs and Knockers are "the Siphons' hounds" and "the Siphons' big ones", which says the Siphons make or keep them. Is that right?
-4. **The nest has no engine-word name.** "Nest" and "burrow" are both in the Locked row. Ch6 asks.
+4. ~~The nest has no engine-word name~~. **Closed: the Sump** (DECIDED 12-03).
 5. ~~The Knocker's arrival~~. **Closed (Systems, the build):** it comes with the first nest (a herald Knocker), then every 2nd raid, then every raid. Loop names v2 "tier 1's second half" is old.
 6. **An old concept file** (`Design - enemy concepts.md`) says "not like Factorio's biters (nests you clear out)". The locked nest overrides it; the file needs a STALE note.
 7. **The raid banner text** ("RAID! 6 Siphons, south side") still sits in Loop names v2 and the Lexicon. UI's ruling: no banner, codex only.

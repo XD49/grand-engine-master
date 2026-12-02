@@ -12,7 +12,7 @@ Size and toughness numbers belong to Systems' ladder and Art's size chart; this 
 | 2 | **the Big End** | The big end of a con-rod: the heaviest moving part | Size only | Plain, and it ties to the Glowplug's con-rod forelegs, but it says nothing about the threat |
 | 3 | **the Hydrolock** | Liquid in a cylinder locks the engine and bends its rods | Same as the Seizer | It's a real fault, but a harder word to read on a phone or a HUD |
 
-- Avoid **Governor** (it belongs to the crown), **Backdraught** (DRAFT name for the final rush) and **Sump/Crankcase** (nest-name candidates, ch6 ask 1).
+- Avoid **Governor** (it belongs to the crown), **Backdraught** (DRAFT name for the final rush) and **Sump** (the nest's name, DECIDED 12-03) and Crankcase.
 
 ## 2. Lore
 - **What it is:** a dead Ancient engine block the Siphons dragged out of the smoke, with scrap legs bolted on. It cannot run on its own. The swarm **feeds it stolen fire**, and in return it guards them.

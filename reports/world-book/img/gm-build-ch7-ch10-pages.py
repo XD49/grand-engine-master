@@ -16,7 +16,7 @@ UIW = ROOT + "/wt-ui/reports/world-book/img/"
 SB = ROOT + "/wt-sound/reports/board/img/"
 CH7 = A + "Art - Ch7 look at a glance v03.png"
 CH2 = A + "Art - Ch2 history and the Ancients v02.png"
-RITES = UIB + "UI Designer - Rite icons page v02.png"
+RITES = UIB + "UI Designer - Rite icons page v03.png"
 RITE_CROP = (0.04, 0.29, 0.965, 0.635)
 
 build("ch7", 7, "Look", "07 - Look (Art)",
@@ -119,7 +119,7 @@ build("ch9", 9, "On-screen Voice", "09 - On-screen voice (UI)",
          "Director 12-03 (of-ui-hour3-seal, A): the line shows once in the hint slot; the big map marks each seal and the seal glows in the world. Nothing new on the HUD; the compass stays Blow-by only. UI spec §10D."),
         ("The rite in icons", RITES, RITE_CROP,
          "Feed. Climb. Rev. Shift. Ship. Stop in time.", "PROPOSED",
-         "UI's carved-boss style B, dark bronze (v02). Director REVISE 12-03: square layout, carved-boss colours; UI redraws (v02 shown until then). Red only on “Stop in time”."),
+         "Icons DECIDED 12-03 (of-ui-rite-icons-r2): S1 riveted square (UI v03). Red only on “Stop in time”."),
         ("The world shows it first", A + "Art - Lever box v02 glyphs and red zone.png", (0.0, 0.08, 0.55, 0.55),
          "If the world can show a state, the HUD only echoes it: the Lectern needle, the frost line, the shelf pile.", "PROPOSED", None),
         ("Red is danger only", "", None,
@@ -157,15 +157,15 @@ build("ch10", 10, "World Rules in Play", "10 - World rules in play (Systems)",
          "You are fragile: 3-4 hits put you down. Losses cost the full price."),
         ("The factory arms the fight", "", None,
          "Ships charge the Power Stroke. A good shift makes a call-down land better.", "Locked",
-         "The build half pays the fight half. More call-downs: names on the board (of-gm-calldown-names), Systems re-times them."),
+         "The build half pays the fight half. More call-downs: names DECIDED 12-03 (Piston Ring, Full Cycle…); Systems re-times them."),
         ("The rite you perform", RITES, RITE_CROP,
-         "Feed below, climb, rev, shift, pull to ship. Bars are never taken from the engine by hand.", "Locked", "Rite Locked. Icons: Director REVISE 12-03: square layout, carved-boss colours; UI redraws (v02 shown until then)."),
+         "Feed below, climb, rev, shift, pull to ship. Bars are never taken from the engine by hand.", "Locked", "Rite Locked. Icons DECIDED 12-03 (of-ui-rite-icons-r2): S1 riveted square (UI v03)."),
         ("The sin was not stopping", A + "Art - Lever box v02 glyphs and red zone.png", (0.0, 0.08, 0.55, 0.55),
          "Each push past the safe gear raises the reward and the risk. The red zone shows it honestly.", "Locked",
          "Greed is answered by a small echo of the Great Burnout."),
         ("Two clocks", IMG + "gm-two-clocks.png", FULL,
          "Heat grows per shipping stage; faces open per tier. Not 1:1.", "OPEN", "Systems to bring options (S1)."),
-        ("The nest and the Warm Crater", A + "Art - Nest final look v01.png", (0.0, 0.08, 0.57, 0.47),
+        ("The Sump and the Warm Crater", A + "Art - Nest final look v01.png", (0.0, 0.08, 0.57, 0.47),
          "A fight you choose. Cleared, it becomes a source of power, and more power calls more swarm.", "Locked",
          "The crater fuel's phase is not set."),
       ],
