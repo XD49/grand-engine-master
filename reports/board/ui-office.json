@@ -1,0 +1,61 @@
+{
+  "dept": "ui",
+  "cards": [
+    {
+      "id": "of-ui-wb-hud-items",
+      "title": "World Book HUD items",
+      "question": "Add these three small HUD items to the HUD v1 spec?",
+      "summary": "The World Book (ch 11, U1 + U2) found three small things the HUD is missing: a 'can't build here' look, two first-sight hints for the Glowplug, and a marker flare when an enemy commits to an attack on you. They only add; layout, sizes and colours stay as locked.",
+      "details": [
+        "1) Can't build here: past the frost line (= the build line) a building ghost turns cold blue and hatched. Red is never used, because red is danger only. Walls on the Gasket footing stay buildable past the frost (Locked rule), so their ghost stays the normal buildable look.",
+        "2) First-sight hints, in the tutorial slot under the objective (HUD v1 row 1c). Hint 1, once, after the first pounce hit: 'Glowplugs hunt you. When a head glows, dash aside [dash key]'. Hint 2 is optional, once, after the first pounce you dodge: 'It's stuck. Shoot now.' We keep hint 2 only if playtests show players miss the 1.5 s stuck window. Sentence case, no '!'.",
+        "3) Spike flare: every enemy marker stays the locked spiked star in danger red. When an enemy commits to an attack on you, its spike flares white-heat and grows 1.3x: the Glowplug on its 0.5 s glow tell, the Knocker on its charge wind-up. It lands on the same beat as the hiss or the three knocks, and it reads off-screen.",
+        "Cost: small Coder work in the HUD (ghost tint, two hint triggers, a flare on the marker). The Knocker flare needs a charge-tell knob from Systems (ch 11 C4); until then only the Glowplug flares.",
+        "If yes, the UI Designer writes these into the HUD v1 build spec as new lines for the Coder."
+      ],
+      "table": {
+        "columns": ["Item", "Recommended", "Other option"],
+        "rows": [
+          ["Can't build here", "A cold blue, hatched", "B dim steel grey, dashed (reads like 'disabled')"],
+          ["Hints", "Hint 1 now; hint 2 only if playtests need it", "Both hints now, or none"],
+          ["Marker on an attack", "B flare white-heat, 1.3x", "A plain spike, as today"]
+        ]
+      },
+      "recommended": "all",
+      "options": [
+        {
+          "id": "all",
+          "label": "Yes to all three as recommended",
+          "detail": "Cold blue ghost, hint 1 (hint 2 after a playtest), and the flare for the Glowplug now and the Knocker once its knob exists.",
+          "examples": ["You drag a smelter past the frost: the ghost turns hatched cold blue", "A Glowplug off-screen starts its hiss: its edge spike flares white and grows, you dash"]
+        },
+        {
+          "id": "grey",
+          "label": "Yes, but the ghost in dim steel grey",
+          "detail": "Same as above, with a quieter blocked ghost that doesn't use the frost colour.",
+          "examples": ["The blocked ghost is a grey dashed box, like a disabled button"]
+        },
+        {
+          "id": "noflare",
+          "label": "Ghost and hints only; markers stay plain",
+          "detail": "No flare. The Glowplug tell is read only from its glowing head and the hiss.",
+          "examples": ["An off-screen Glowplug's pounce gives no HUD warning"]
+        },
+        {
+          "id": "wait",
+          "label": "Only the ghost now; hints and flare after the first playtest",
+          "detail": "We add the ghost (needed for the Gasket rule) and decide the rest from playtest notes.",
+          "examples": ["First playtest runs with no Glowplug hint"]
+        }
+      ],
+      "images": [
+        {
+          "file": "reports/board/img/UI Designer - WB HUD items card.png",
+          "caption": "1 can't-build ghost A/B, 2 the two hints, 3 plain spike vs flare"
+        }
+      ],
+      "report": "reports/world-book/11 - Open questions - UI.md"
+    }
+  ],
+  "needs": "A yes on of-ui-wb-hud-items. (The H1/H2/H3 HUD hand card from ch 9 is already on the board.)"
+}
