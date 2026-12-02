@@ -226,6 +226,8 @@ The director asked for room for comic names like "Engine Man", for other charact
 | "Surge 1 in 300" as a live meter | **don't show the odds** | Showing a live chance is a casino tell; show the Surge only when it happens. |
 | Fight-mode prompt | **"H  To arms"** | Shorter and louder than "Take up arms" (also fine, as the fallback). Not an engine word, but a call to fight should be the plainest words we have. |
 
+> **STALE (12-03, GM):** ore cards are gone, so "loads" is retired from player text (ch11 G3). Objectives say "Wake the next stage". Kept here as history only.
+
 ## Ancient plates on the Pulpit lever box (GM, 2026-12-02, for UI Designer - Pulpit instruments)
 Rule (Engine details lore list): the Ancients wrote in **timing marks, not letters**. So each world plate carries a **glyph**, and the Ancient name is the lore name (codex, tooltip, the GM's texts). The HUD keeps the plain words (RATIO, BARS IF SHIPPED, FUEL). If the world box needs readable words, use the plain HUD words stamped in the player's steel, as if the Master labelled it.
 | # | Part | Ancient name | Glyph on the plate | Why |
