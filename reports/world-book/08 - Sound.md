@@ -28,7 +28,8 @@ The director hears sounds rather than reading about them: sketches go on the lis
 - **Licences:** CC0 preferred; nothing NonCommercial or NoDerivatives; every outside file is logged in `reports/Sound - license log.md` before use (snd-rule-audio). Synth sketches made in `tools/sound/` need no licence.
 
 ### How to use the ladder (PROPOSED)
-- **Ducking:** in a fight the factory drops 8 dB (locked) and the running engine drops 3 dB. The Glowplug tell, the raid warning and the engine going cold are **never ducked**.
+- **Ducking:** in a fight the factory drops 8 dB (locked) and the running engine drops 3 dB. The Glowplug tell, the Knocker charge tell, the raid warning and the engine going cold are **never ducked**.
+- **Attack tells carry the warning alone** (the director turned down the HUD flare; tells live on the creature and in its sound). PROPOSED mix rule: while a tell plays, the gun and all other enemy sounds dip 4 dB (10 ms down, 150 ms back). The Glowplug tell stays at -6 dB, and its 3-9 kHz sizzle clears a busy raid by about 8 dB without the dip. The Knocker tell plays at -4 dB, because its low knock only ties with the gunfire and the Blow-by roar at -6; with the dip it clears the bed by about 6 dB. Checked by a band-energy mix test (gun at 10 shots/s, a swarm of 8, the Blow-by roar), not by ear.
 - **Voice caps:** at most 8 enemy hits, 3 Glowplug loops, 6 Siphon loops, 2 Knockers and 12 factory loops at once. Each cap keeps the nearest ones and drops the rest quietly.
 - **Never the same sound twice in a row:** every one-shot has 3 or more variants and ±3% random pitch.
 - **Distance:** everything outside the warm ring loses its top end with distance faster than inside, because the cold air makes the world sound dead.

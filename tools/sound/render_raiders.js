@@ -203,6 +203,8 @@ function knockerChargeTellGame() {
   [[0, 0.62], [KNOCK_TELL_S / 3, 0.85], [2 * KNOCK_TELL_S / 3, 1.15]].forEach(([t, g]) => {
     const k = knock(g), o = Math.round(t * SR);
     for (let i = 0; i < k.length && o + i < n; i++) y[o + i] += k[i];
+    // a hard iron "tak" on top (1.8-2.6 kHz), so the knock cuts through gunfire and the Blow-by roar (no HUD flare: the sound is the warning)
+    const tk = click(0.012, 2200); for (let i = 0; i < tk.length && o + i < n; i++) y[o + i] += tk[i] * 0.55 * g;
   });
   const fade = Math.round(0.06 * SR); for (let i = 0; i < fade; i++) y[n - 1 - i] *= i / fade; // end on silence, no click
   let pk = 0; for (const v of y) pk = Math.max(pk, Math.abs(v)); const g = Math.pow(10, -1 / 20) / pk;
