@@ -69,3 +69,9 @@ Each department's full answer, including point 8, is kept as written (nothing is
 - Art: `reports/explore/Art - Heat carry-over.md` + `reports/board/img/Art - Heat carry-over v01.png`. Five looks; frost is look-only. The mouths go dark 3-2-1 with a last-breath cough ~10 s before cold.
 
 Director, 2026-12-03: likes all the answers and asked to keep every note. Coder 1 starts the piston fix (A) now; the heat carry-over is not built yet.
+
+---
+## Point 9 (director, PC1 playtest on build 7a34316, 2026-12-03, relayed by Playtester PC1)
+- **Current rev feel: "for now I like it"** (said about the F2 short-shift bog, 0.35 s).
+- **Near the engine in iso/3rd person:** while the engine runs, being near it gives **screen shake** and a **louder engine** the closer you get, scaled by the heat level. As the engine nears cold or stop, the sound reflects that and the shake fades. This adds to the heat carry-over idea (pistons keep running after the ship, so the engine feels alive).
+Not built; part of the heat idea (explore).
