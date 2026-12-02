@@ -75,7 +75,7 @@ button.copy.alt{background:transparent; color:var(--fg); border:1px solid var(--
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:10px">
     <h1>Engine sound: listen and pick</h1>
-    <p class="lede">Two parts, about 3 minutes. Thank you for round 6: the heat tone is locked (C turns into B at 70% heat), and the Snatch, Cold Snap and Spilled Hauler cues are kept. <b>Part 1 is the compass ping again, darker.</b> <b>Part 2 is new: two Seizer tail moves</b>, the ramp breaking and the tail sweep, two takes each. All are early sketches (PROPOSED). Use headphones or proper speakers; a phone speaker drops the low end. Pick below. If one sound is close but not right, press <b>Ask for a revision</b> on it and say what to change. At the end press <b>Submit my answers</b>; the team gets them straight away.</p>
+    <p class="lede">Three parts, about 5 minutes. Thank you for round 6: the heat tone is locked (C turns into B at 70% heat), and the Snatch, Cold Snap and Spilled Hauler cues are kept. <b>Part 1 is the compass ping again, darker.</b> <b>Part 2 is new: two Seizer tail moves</b>, the ramp breaking and the tail sweep, two takes each. <b>Part 3 is new: four first-hour sounds</b> that had no sound yet (DRAFT). All are early sketches (PROPOSED). Use headphones or proper speakers; a phone speaker drops the low end. Pick below. If one sound is close but not right, press <b>Ask for a revision</b> on it and say what to change. At the end press <b>Submit my answers</b>; the team gets them straight away.</p>
   </header>
 
   <section aria-labelledby="s11">
@@ -104,6 +104,16 @@ button.copy.alt{background:transparent; color:var(--fg); border:1px solid var(--
     </div>
   </section>
 
+  <section aria-labelledby="s12">
+    <h2 id="s12"><span class="tag">PART 3 · DRAFT</span>First hour: four new sounds</h2>
+    <p>Systems is writing the first hour minute by minute. These four moments had no sound yet, so here are first drafts, made only from recordings we already have. No horns, chimes or fanfares: the engine and the iron do the talking. Give each one a verdict.</p>
+    <div class="plates" id="fh"></div>
+    <div class="plate" id="fhPicks">
+      <div class="what"><div class="name">Your verdict on each</div><div class="desc">Right idea, some right (say what in the note), or wrong idea.</div></div>
+      <div style="grid-column:1/-1"><label for="fhNote" class="small">Note (optional)</label><textarea id="fhNote" placeholder="e.g. the crank is right; mended needs to feel more like relief"></textarea></div>
+    </div>
+  </section>
+
   <section class="send" aria-labelledby="s3">
     <h2 id="s3" style="font-size:1.3rem">Send your answers</h2>
     <pre class="out" id="out"></pre>
@@ -114,7 +124,7 @@ button.copy.alt{background:transparent; color:var(--fg); border:1px solid var(--
     <p class="sent" id="sent" aria-live="polite"></p>
     <p class="small" id="copied" aria-live="polite"></p>
   </section>
-  <p class="small">Compass ping: tools/sound/render_d1_cues.py (our own synth plus one logged iron recording; no bell.wav). Seizer tail: tools/sound/render_seizer_mix.py, from Freesound CC0 and Sonniss GDC 2017 recordings already in the licence log, plus synth (no downloads). Gated RMS -20 dBFS.</p>
+  <p class="small">Compass ping: tools/sound/render_d1_cues.py (our own synth plus one logged iron recording; no bell.wav). Seizer tail: tools/sound/render_seizer_mix.py, from Freesound CC0 and Sonniss GDC 2017 recordings already in the licence log, plus synth (no downloads). First hour: tools/sound/render_first_hour.py, from the same logged recordings plus our own EngineSet cough and ignition. Gated RMS -20 dBFS.</p>
 </div>
 
 <script>
@@ -129,6 +139,12 @@ const SZ=[
  {f:"seizer_mix_ramp_break_B",name:"Ramp breaking, take B (6 s)",desc:"Two snaps (the top bracket, then the foot); the plank bends and lets go, hitting the ground hard; a longer clatter; three Siphons fall."},
  {f:"seizer_mix_tail_sweep_A",name:"Tail sweep, take A (6 s)",desc:"The tail lifts for one second: hydraulics rising, iron joints creaking, three chain ticks counting it down. Then a fast sweep: chains whipping, the tip scraping the ground, a hard landing."},
  {f:"seizer_mix_tail_sweep_B",name:"Tail sweep, take B (6 s)",desc:"The same one-second lift with two chain ticks. Then a slower, heavier sweep that stops later with a ground-shaking thud."}
+];
+const FH=[
+ {f:"fh_crank_ratchet_v01",k:"fhCrank",short:"Crank",name:"The crank and the first catch (15 s)",desc:"The dead engine in the wind. Three heavy pulls on the flywheel: a groan and a ratcheting pawl. The first two fail with a cough. On the third, the fires catch one by one in 1-3-4-2 and the ignition roars; the wind ducks under it."},
+ {f:"fh_breach_v01",k:"fhBreach",short:"Breach",name:"The breach: pry bar (12 s)",desc:"The pry bar levers an Ancient lock: iron creaking under load, the bar biting and slipping, then the lock snaps, steam vents and bits fall. A second wave is harder and longer. One per wave, no horn."},
+ {f:"fh_mended_v01",k:"fhMended",short:"Mended",name:"Mended (14 s)",desc:"A cracked, cold engine ticking in the wind. Hammer blows on the cracked part, a wrench tightens the bolts, one cough, then a small catch in 1-3-4-2, and the idle comes back whole. Relief, not a fanfare."},
+ {f:"fh_stage_step_v01",k:"fhStage",short:"Stage gift",name:"Stage gift: the engine steps up (11 s)",desc:"The engine idling. A heavy clunk and a breath of steam, and a deeper firing layer joins the idle and stays: the engine is bigger now. No jingle."}
 ];
 const picks={}, rev={}; // rev[file] = {part, name, note}
 let cur=null, curBtn=null;
@@ -157,17 +173,23 @@ function clipPlate(r,part,h,box){ const p=document.createElement("div"); p.class
   b.append(btn("Play",r.f,h),rb); p.append(b,nb.w); box.appendChild(p); }
 const cpBox=document.getElementById("cp"); CP.forEach(r=>clipPlate(r,"Compass ping","cp",cpBox));
 pickGroup("cp",[["A","A"],["B","B"],["change","One of them, with changes (see note)"],["none","Neither"]],document.getElementById("cpPick"));
+const fhBox=document.getElementById("fh"); FH.forEach(r=>clipPlate(r,"First hour","fh",fhBox));
+const fhPicks=document.getElementById("fhPicks"), fhNoteWrap=fhPicks.lastElementChild;
+FH.forEach(r=>{ const g=pickGroup(r.k,[["yes","Right idea"],["some","Some right"],["no","Wrong idea"]]); g.setAttribute("aria-label",r.short+" verdict");
+  g.querySelector(".lbl").textContent=r.short+":"; fhPicks.insertBefore(g,fhNoteWrap); });
 const szBox=document.getElementById("sz"); SZ.forEach(r=>clipPlate(r,"Seizer tail","sz",szBox));
 pickGroup("rb",[["A","A"],["B","B"],["change","One of them, with changes (see note)"],["none","Neither"]],document.getElementById("rbPick"));
 pickGroup("ts",[["A","A"],["B","B"],["change","One of them, with changes (see note)"],["none","Neither"]],document.getElementById("tsPick"));
-const cpNote=document.getElementById("cpNote"), szNote=document.getElementById("szNote"), out=document.getElementById("out");
+const fhNote=document.getElementById("fhNote"), cpNote=document.getElementById("cpNote"), szNote=document.getElementById("szNote"), out=document.getElementById("out");
 function revLines(part){ return Object.entries(rev).filter(([,v])=>v.part===part).map(([,v])=>`  Revise "${v.name}": ${v.note.trim()||"(no note)"}`); }
 function render(){ const L=["Sound listening, director's answers (round 7):"];
   L.push(`- Compass ping, darker: ${picks.cp||"(not picked)"}`); if(cpNote.value.trim()) L.push(`  Note: ${cpNote.value.trim()}`); L.push(...revLines("Compass ping"));
   L.push(`- Seizer ramp breaking: ${picks.rb||"(not picked)"}`); L.push(`- Seizer tail sweep: ${picks.ts||"(not picked)"}`);
   if(szNote.value.trim()) L.push(`  Note: ${szNote.value.trim()}`); L.push(...revLines("Seizer tail"));
+  L.push("- First hour drafts:"); FH.forEach(r=>L.push(`  ${r.short}: ${picks[r.k]||"(not picked)"}`));
+  if(fhNote.value.trim()) L.push(`  Note: ${fhNote.value.trim()}`); L.push(...revLines("First hour"));
   out.textContent=L.join("\n"); }
-cpNote.addEventListener("input",render); szNote.addEventListener("input",render); render();
+cpNote.addEventListener("input",render); fhNote.addEventListener("input",render); szNote.addEventListener("input",render); render();
 document.getElementById("copy").addEventListener("click",()=>{ const t=out.textContent, msg=document.getElementById("copied");
   const sel=()=>{ const r=document.createRange(); r.selectNodeContents(out); const s=getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent="Selected: copy it with your device's Copy."; };
   try{ navigator.clipboard.writeText(t).then(()=>{ msg.textContent="Copied. Paste it to the Lead."; },sel); }catch(e){ sel(); } });
@@ -190,7 +212,7 @@ let db=null, me=null;
 submitBtn.addEventListener("click",async()=>{ if(!db) return; render();
   const at=new Date().toISOString();
   const doc={at, by:me||null, text:out.textContent,
-    picks:{...picks}, notes:{compassPing:cpNote.value.trim(), seizerTail:szNote.value.trim()},
+    picks:{...picks}, notes:{compassPing:cpNote.value.trim(), seizerTail:szNote.value.trim(), firstHour:fhNote.value.trim()},
     revisions:Object.entries(rev).map(([clip,v])=>({clip, part:v.part, name:v.name, note:v.note.trim()}))};
   submitBtn.disabled=true; submitBtn.textContent="Sending…"; sent.textContent="";
   const go=()=>db.collection("submissions").add(doc);
