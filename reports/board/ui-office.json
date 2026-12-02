@@ -83,79 +83,301 @@
     },
     {
       "id": "of-ui-hud-hand",
-      "title": "HUD hand: H2 with a worn-steel texture (revised)",
-      "question": "How worn should the Master's stencil plates look?",
-      "summary": "You picked H2 (the Master's stencils) and asked for a more photorealistic texture. Here is H2 on painted steel with stencil overspray, scratches and grime, in two strengths, next to the flat H2. Layout, words and colours don't change.",
+      "title": "HUD hand: H2 worn steel at PS2 resolution (revise 2)",
+      "question": "Which pixel grid should the worn-steel HUD use?",
+      "summary": "You picked worn and asked for a PS2-style, lower-resolution UI. Here is H2 worn redrawn pixel by pixel at two low grids, over Art's PS2 in-game frame: 640x448 (the real PS2 frame) and 960x540 (half of 1080p). Layout, words and colours don't change.",
       "details": [
-        "Only the plates change: the tray plate, the engine gauge bezel and the key cap. The numbers, bars, prompt text and hints stay crisp, so wear never touches what you read.",
-        "Stencil labels (FUEL, ORE, BARS) look sprayed: soft overspray and slightly rough edges.",
-        "Rivets go on the big plates only. Hotbar slots stay flat steel (Locked A), and the RevGauge keeps the Lab look (Locked exception).",
-        "The mockup is procedural (no downloads, no AI). In the game it becomes one 9-slice steel texture made by Art, plus a stencil font. Big Shoulders Stencil (OFL, same family as our L0 font) would give real stencil bridges; downloading it needs your OK.",
-        "The objective mark in the picture is the four-stroke glyph (H2's open sub-question); the brass diamond still works if you prefer it."
+        "PS2 rules used, from the study: no anti-aliasing; one 16-colour HUD palette; wear as 3 paint tones with ordered dither plus pixel chips, scratches and 2x2 rivets; a 1 px hard shadow under text; nothing thinner than 2 px (a 1 px line flickers on an interlaced TV).",
+        "Well-known PS2 games kept HUDs few, big and bold, in thick bevelled frames (RE4's watch gauge, God of War, Jak), and Silent Hill 2 showed almost nothing. Photo texture turns to mush at 448 lines, so the worn look is flat tones and dither, not a photo.",
+        "Big Shoulders Stencil still fits, for labels only: it breaks below 11 px, just holds at 11-12 (P1) and reads cleanly from 13 px (P2). Numbers and sentences stay Barlow Condensed.",
+        "Bitmap font: we can bake our own pixel cuts (13 px labels, 26 px for the L0 words) from the OFL file already downloaded. No new download; the licence allows it, and it keeps OFL.txt with the font. Needs your yes.",
+        "P1 is right only if the whole game renders at 448 lines. If the 3D renders at full resolution with pixelated textures, a 448 HUD looks lower-res than the world. Art and Coder 1 should confirm the render resolution."
       ],
       "table": {
         "columns": [
           "",
-          "v1 flat",
-          "v2a worn (pick)",
-          "v2b heavy wear"
+          "P1 640x448",
+          "P2 960x540 (pick)"
         ],
         "rows": [
           [
-            "Plate",
-            "clean vector",
-            "painted steel, grain, edge grime, chips",
-            "rust at rivets and edges, deep grime"
+            "On a 1080p screen",
+            "x2.41, uneven pixels shimmer (or x2 with black bars)",
+            "x2, every pixel even; x4 on 4K"
           ],
           [
-            "Scratches",
-            "none",
-            "a few",
-            "many"
+            "Smallest stencil label",
+            "11 px, \"ORE\" starts to break",
+            "13 px, clean"
           ],
           [
-            "Read speed in a fight",
-            "fastest",
-            "same (text stays crisp)",
-            "plates get busy"
+            "Feel",
+            "most authentic, chunkiest",
+            "reads as PS2, clear in a fight"
           ]
         ]
       },
-      "recommended": "worn",
+      "recommended": "p2",
       "options": [
         {
-          "id": "worn",
-          "label": "v2a worn",
-          "detail": "Painted steel with light wear; the HUD feels like something the Master built and keeps using.",
+          "id": "p2",
+          "label": "P2 960x540 grid",
+          "detail": "Chunky PS2 pixels that scale evenly on today's screens; 13 px stencil labels.",
           "examples": [
-            "The tray plate has chipped corners and sprayed FUEL / ORE / BARS; 14 / 24 reads as clean as today"
+            "FUEL / ORE / BARS stencilled on dithered worn steel, 14/24 in bold pixels with a hard shadow"
           ]
         },
         {
-          "id": "heavy",
-          "label": "v2b heavy wear",
-          "detail": "Rust and deep grime: the most mood, but busier during fights.",
+          "id": "p1",
+          "label": "P1 640x448 grid",
+          "detail": "The true PS2 frame: the most authentic, but uneven scaling at 1080p and labels at their smallest.",
           "examples": [
-            "Rust blooms round the rivets; scratches cross the plate"
-          ]
-        },
-        {
-          "id": "flat",
-          "label": "Keep H2 flat",
-          "detail": "No texture; stencils and rivets only, as on the first card.",
-          "examples": [
-            "Clean grey plates as in the ch 9 picture"
+            "The same plates, one step chunkier; the stencil only just holds at 11 px"
           ]
         }
       ],
       "images": [
         {
-          "file": "reports/board/img/UI Designer - H2 v2 worn steel.png",
-          "caption": "H2 v1 flat, v2a worn (pick), v2b heavy wear, and a 2x close-up of v2a"
+          "file": "reports/board/img/UI Designer - H2 PS2 resolution card.png",
+          "caption": "P1 640x448 and P2 960x540 (pick) over Art's PS2 frame, with x3 close-ups of the top right"
+        },
+        {
+          "file": "reports/board/img/UI Designer - H2 PS2 P2 960x540 at 1080p.png",
+          "caption": "P2 as it sits on a 1080p screen (x2)"
+        },
+        {
+          "file": "reports/board/img/UI Designer - H2 PS2 P1 640x448 at 1080p.png",
+          "caption": "P1 as it sits on a 1080p screen (x2.41)"
         }
       ],
-      "report": "reports/world-book/09 - On-screen voice.md"
+      "report": "reports/UI Designer - PS2-era HUD study.md"
+    },
+    {
+      "id": "of-ui-ps2-screens",
+      "title": "PS2 pixel screens: log, map, off-screen markers, build menu (explore)",
+      "question": "Keep this direction for the four screens, and which marker option?",
+      "summary": "Four screens drawn as PS2 pixel art in the H2 worn-steel hand, on the 960x540 grid shown x2: a log entry for the Knocker (your design A), a world map, off-screen markers by raider type, and a build menu. Same palette, dither and hard pixels as the HUD card. Everything is PROPOSED.",
+      "details": [
+        "Log: tabs RAIDERS / PLACES / THE ENGINE / GLYPHS. The Knocker entry uses Art's design 3 art in its own pixel colours, with the Master for size, and four plain rows (wants, tell, breaks, comes) plus the lore line. No hit points. Unseen raiders show as \"? ? ?\".",
+        "Map: dithered region bands (Home, Outskirts, Wilds, Deep); the frost line on the open south fan only (it is the build line); nests with the red star while active, a warm crater once cleared; fog where you haven't been; the Master as a yellow arrow; engine time in the legend. Region names appear on the big map only, never on the HUD.",
+        "Markers: the lock is a red spiked 4-point star; its size is not locked. M2 keeps the shape and the colour and sizes the star by the decided size ladder (Siphon < Glowplug < Knocker < Seizer).",
+        "Build menu: categories MOVE / MAKE / DIG / STORE / GUARD, the 11 locked M1 icons, the selected building's cost, size and \"needs heat to place\", and the flat-steel hotbar still visible below. The costs shown are placeholders.",
+        "Names for the GM: the codex name (\"The Master's Log\" is a placeholder) and the build category words."
+      ],
+      "table": {
+        "columns": [
+          "Markers",
+          "M1 as locked",
+          "M2 size ladder (pick)",
+          "M3 star + type mark"
+        ],
+        "rows": [
+          [
+            "Shape and colour",
+            "red spiked star",
+            "the same",
+            "the same, plus a small bone shape"
+          ],
+          [
+            "Tells the type",
+            "no",
+            "by size (bigger = more trouble)",
+            "by shape"
+          ],
+          [
+            "New thing to learn",
+            "none",
+            "none",
+            "a second mark at the screen edge"
+          ]
+        ]
+      },
+      "recommended": "keep-m2",
+      "options": [
+        {
+          "id": "keep-m2",
+          "label": "Keep all four, markers M2",
+          "detail": "This direction for the log, map and build menu; off-screen stars sized by the creature.",
+          "examples": [
+            "A Knocker off to the right shows a star twice the size of a Siphon's"
+          ]
+        },
+        {
+          "id": "keep-m1",
+          "label": "Keep all four, markers as locked",
+          "detail": "Same screens; every raider keeps the one star size.",
+          "examples": [
+            "Siphon and Knocker look the same at the screen edge"
+          ]
+        },
+        {
+          "id": "keep-m3",
+          "label": "Keep all four, markers M3",
+          "detail": "Star plus a small bone silhouette of the raider.",
+          "examples": [
+            "A red star with a little block shape beside it for the Knocker"
+          ]
+        },
+        {
+          "id": "change",
+          "label": "Change some screens",
+          "detail": "Say which screen to change and how; the rest stays.",
+          "examples": [
+            "Map: no region names",
+            "Log: show numbers"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "reports/board/img/UI Designer - PS2 screens card.png",
+          "caption": "All four screens on the 960x540 grid (x1)"
+        },
+        {
+          "file": "reports/board/img/UI Designer - PS2 screens - Log raider entry 1080p.png",
+          "caption": "Log: the Knocker entry (design A), x2"
+        },
+        {
+          "file": "reports/board/img/UI Designer - PS2 screens - World map 1080p.png",
+          "caption": "World map, x2"
+        },
+        {
+          "file": "reports/board/img/UI Designer - PS2 screens - Off-screen markers 1080p.png",
+          "caption": "Off-screen markers M1 / M2 / M3, x2"
+        },
+        {
+          "file": "reports/board/img/UI Designer - PS2 screens - Build menu 1080p.png",
+          "caption": "Build menu, x2"
+        }
+      ],
+      "report": "reports/explore/UI - PS2 screens.md"
+    },
+    {
+      "id": "of-ui-codex-directions",
+      "title": "UI art direction, Codex try: 3 looks on the HUD, log and build menu (explore)",
+      "question": "Which look should the UI take?",
+      "summary": "You said the UI art direction still doesn't work and asked us to try Codex. Codex repainted three screens (in-game HUD, Log raider entry, Build menu) in three looks, keeping our layout and words. Then a UI pass put each on the 960x540 grid shown x2 with hard pixels and no dither. Labelled \"Codex base + UI pass\". Everything is PROPOSED.",
+      "details": [
+        "D1 Cast plate (pick): thick soot-black cast-iron plates, brass rivets and inlays, bone-white letters. The blunt, heavy shapes look like the engine's own furnace doors. It has the clearest read and the most PS2-like look.",
+        "D2 Field tags: riveted blue-grey sheet steel with rust strips, leather tags on wire and chalk tally marks. It has the most character but is the busiest; the tags and tallies add noise at the screen edge.",
+        "D3 Gauge glass: near-black smoked glass, a needle gauge and very few lines. It's the calmest, but closest to a plain modern HUD.",
+        "Danger: in all three the gauge carries a thick red redline arc (GM's idea) as the only danger sign. In the game it shows only while a re-ignite could overheat; Codex drew it as always on.",
+        "Codex's text is close to ours but not final. After a pick, every word is set again in our fonts and pixel grid, and the world map and the markers are redone in the picked look (one more Codex job of up to 10 images).",
+        "Kept: no Frostpunk-style filigree (these were made before the stripe ban was lifted, so none uses stripes; they may come back after a pick); the blocked-build ghost stays dim grey with a hatch; the Knocker's tell stays on the creature (Helldivers-style), not a flare. To fix after a pick: D1's log has one red corner, and red is for danger only."
+      ],
+      "table": {
+        "columns": [
+          "",
+          "D1 Cast plate (pick)",
+          "D2 Field tags",
+          "D3 Gauge glass"
+        ],
+        "rows": [
+          [
+            "Read in a fight",
+            "clear, heavy plates",
+            "busy at the edges",
+            "clearest, but plain"
+          ],
+          [
+            "Feels like the engine",
+            "yes: furnace iron and brass",
+            "a mechanic's workshop",
+            "an instrument panel"
+          ],
+          [
+            "PS2 feel",
+            "strong (chunky bevels, rivets)",
+            "strong (rust, rivets)",
+            "weaker (flat dark glass)"
+          ],
+          [
+            "Risk",
+            "can get heavy if plates grow",
+            "noise; tags could read as loot",
+            "could look generic"
+          ]
+        ]
+      },
+      "recommended": "d1",
+      "options": [
+        {
+          "id": "d1",
+          "label": "D1 Cast plate",
+          "detail": "Heavy cast iron and brass; set real text, then redo the map and markers in this look.",
+          "examples": [
+            "The engine gauge is a riveted iron ring with a brass heat arc and a red redline"
+          ]
+        },
+        {
+          "id": "d2",
+          "label": "D2 Field tags",
+          "detail": "Scrap sheet steel, rust strips, wire tags, chalk tallies.",
+          "examples": [
+            "The resource panel has a leather tag tied on with wire"
+          ]
+        },
+        {
+          "id": "d3",
+          "label": "D3 Gauge glass",
+          "detail": "Dark glass dials, a needle gauge, a calm and minimal look.",
+          "examples": [
+            "The engine gauge is a black dial with a needle and a red redline"
+          ]
+        },
+        {
+          "id": "mix",
+          "label": "Mix (say which parts)",
+          "detail": "For example D1 plates with D3's needle gauge.",
+          "examples": []
+        }
+      ],
+      "images": [
+        "reports/board/img/UI Designer - Codex UI directions card v01.png",
+        "reports/board/img/UI Designer - Codex UI gauges close-up v01.png"
+      ],
+      "report": "reports/explore/UI - Codex UI directions.md"
+    },
+    {
+      "id": "of-ui-hud-accent",
+      "dept": "ui",
+      "status": "open",
+      "title": "HUD accent colour: keep the brass-like amber, or move to the Master's yellow",
+      "question": "Which colour should the HUD's accent be?",
+      "summary": "Art's new look rule (12-03) makes the Ancients' metal dark bronze, with brass #D8A24A only where hands wear it, and says the Master never uses the Ancients' brass. Our HUD accent (objective tick, heat arc, tray bars, hotbar selection) is that same #D8A24A. Same frame, two answers. Everything is PROPOSED.",
+      "details": [
+        "(a) Keep #D8A24A and add one line to the HUD spec and world-book ch 9: the HUD's brass is the Master's paint, not the Ancients' metal. No picture changes. The GM leaned this way, because it keeps the HUD look.",
+        "(b) Move the HUD accent to the Master's yellow #F2B226 (Art's pick). One colour, one job: #F2B226 already means \"yours\", and the HUD is the Master's tool. A brass-like accent reads as the Ancients' metal.",
+        "Cost of (b): a palette value in the mock scripts and the HUD spec; every HUD picture is re-run, and the Coder changes one colour constant. White-heat, cold blue and danger red don't change.",
+        "Both: the gauge's 16-tick ring becomes dark bronze #6E5236 (Art, 12-03), because it copies an Ancient instrument."
+      ],
+      "recommended": "b",
+      "options": [
+        {
+          "id": "a",
+          "label": "(a) Keep #D8A24A as paint",
+          "detail": "No visual change; one rule line in the spec and ch 9.",
+          "examples": [
+            "The tray bars stay amber brass"
+          ]
+        },
+        {
+          "id": "b",
+          "label": "(b) Master's yellow #F2B226",
+          "detail": "HUD accent becomes the Master's colour; re-run the HUD pictures, one constant for the Coder.",
+          "examples": [
+            "The tray bars and the heat arc turn a warmer, brighter yellow"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "src": "img/UI Designer - HUD accent a vs b v01.png",
+          "caption": "Same P2 frame: (a) #D8A24A left, (b) #F2B226 right, close-ups at true size below. Tick ring in dark bronze in both."
+        }
+      ],
+      "report": "reports/UI Designer - HUD v1 build spec (for the Coder).md"
     }
   ],
-  "needs": "A pick on of-ui-hud-hand (revised). of-ui-wb-hud-items is decided (\"wait\"); its ghost line is in HUD v1 spec section 10A."
+  "needs": "A pick on of-ui-hud-hand (revise 2: P2 recommended) and on of-ui-ps2-screens (keep + markers M2 recommended); yes/no on baking our own pixel cuts of the OFL fonts; a pick on of-ui-codex-directions (D1 Cast plate recommended); a pick on of-ui-hud-accent ((b) the Master's yellow #F2B226 recommended, Art's pick)."
 }

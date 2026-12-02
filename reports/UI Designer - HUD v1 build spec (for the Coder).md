@@ -16,7 +16,8 @@ Background: `reports/UI Designer - UI audit and HUD v1.md` (the audit, the burn 
 
   | Name | Hex |
   |---|---|
-  | brass | #D8A24A |
+  | brass (the HUD accent; the name stays in code) | **#F2B226** (was #D8A24A; director 2026-12-02, card of-ui-hud-accent (b)) |
+  | bronze (copied Ancient marks only) | #6E5236 |
   | bone | #E6DDC8 |
   | haze | #3A3F46 |
   | steel_lo | #4C4F57 |
@@ -230,7 +231,7 @@ The director said yes to both on the board (cards ui-alt-labels A and ui-carry-a
 This replaces "Carry always" in section 2, corner 5. The plate keeps its size and position; only its visibility changes.
 - **Hidden by default.** The plate shows (alpha 1) while any of these is true:
   1. **Change:** for 3 s after `en.carry.Count` changes, with the change after the value in white-heat 18 px ("+6", "−4"). Each new change restarts the 3 s and replaces the number.
-  2. **Near the cap:** count ≥ 80% of the cap. The value turns amber `#D8A24A`. At the cap it reads **FULL** in white-heat.
+  2. **Near the cap:** count ≥ 80% of the cap. The value turns the accent `#F2B226`. At the cap it reads **FULL** in white-heat.
   3. **Power:** `Power.Level < 1` or `Power.Blackout` (the Power row is unchanged).
   4. **At a tray or basin** with the E prompt showing.
   5. **TAB is open.**
@@ -289,3 +290,49 @@ The stale text in section 2 ("2 intake + 3 output, Y2") is replaced by this:
 - **face** = one of the engine's four building faces; **side** = only a direction ("East side open.", "the east seal"); **arm** = lore only, never on screen; the Gasket's 25 m openings are **gates**; "port" means only the Inspection Port.
 - The F12 debug line "sides open" (section 2) becomes "faces open".
 - Section 0 used to say "loads (not cards)": **"loads" is retired** (ore cards are gone). The objective reads "Wake the next stage" (GM confirmed, ch 11 G3).
+
+### 10C. Two hands in colour (DECIDED 2026-12-02: card of-ui-hud-accent, (b))
+- **The HUD accent is the Master's yellow #F2B226.** It covers the objective tick, the tray bars, the heat arc, the seal bar, the hotbar selection, the Power Stroke charges and the carry "near cap" value. One colour, one job: #F2B226 means "yours", and the HUD is the Master's tool.
+- **The Coder makes one change:** `HudV1.cs:11` `CBrass = Hex(0xD8A24A)` → `Hex(0xF2B226)`. Every use of `CBrass` follows, and no other code changes.
+  - **Flag (PROPOSED):** `HudFight.cs:87–88` also draws the **fleeing Siphon's** marker in `CBrass`. With (b) that would put the Master's yellow on an enemy. Proposal: the fleeing thief marker uses white-heat #FFD98A (still not danger red). That needs a `CHeat` there in place of `CBrass`. It waits on the Office Lead's OK.
+- **The Ancients' hand is stone and iron, then dark bronze** (Art ch7 §3: #6E5236 / #5A4230, worn #86673F). Brass #B08A48 / #D8A24A appears only in the world (lever grips, the Lectern, rubbed edges) and never on the HUD.
+- **Copied Ancient instruments** use dark bronze #6E5236 (the gauge's 16-tick ring, codex marks, the engine square on the big map).
+- World-book ch 9 §1, §2 and §6 say the same.
+
+### 10D. Hour 3: the second pry bar (DECIDED 2026-12-02: card of-ui-hour3-seal, (a))
+- **The line:** "A second pry bar. The north seal will give." It goes in the hint slot (1c), once, and never shows in a fight or a rev.
+- **The big map (M)** marks each seal as open, can open or shut. The seal glows in the world. **The compass stays Blow-by only.** Nothing new is added to the HUD.
+- **At the seal:** the prompt reads "Hold E  Pry open the north seal". The win line is "North side open."
+- **Still open (Systems):** show the line when the bar can be used, not when it is earned (see the R2 hold). If it shows when earned, the prompt reads "The seal won't give yet." with no timer.
+
+## 11. Amendment 2026-12-03: tutorial words (GM, Systems flag S1)
+Source: GM `reports/explore/GM - Tutorial step 7 reword.md` (office/gm). UI owns the on-screen text and where it shows. The two lines below are PROPOSED until the director's card answers them.
+
+### 11A. Step 7: the new objective line
+- **Old:** "Feed it again before it cools". With heat carry-over, it tells a new player to hurry into an instant re-ignite, which starts near the red.
+- **New:** **"Feed it again. Keep the needle out of the red."**
+  - It is the objective line (piece 1, L1).
+  - There's no count, no "!" and no number.
+  - "Needle" and "red" are the Lectern's Locked dial words.
+
+### 11B. The cold line (shown once per save)
+- **Text:** **"Keep it fed. A cold engine runs your machines at half speed."** (the A1 rule: half-speed factory when cold).
+- **Where:** the tutorial hint slot (piece 1c), under the objective. Timing: 1.5 s + 0.3 s per word, at least 3 s, which comes to about 5 s. It appears nowhere else: not in the prompt band, not as a flash, and not in the middle of the screen.
+- **When:** the first time the engine enters **Cooling** (Systems' 20 s warning state).
+  - Key it to the engine state, not to the time-left strip, because the strip is still PROPOSED (heat carry-over note).
+  - If the player reaches the end of drill step 11 without the engine ever cooling, show it then, at step 11's hint, so every player sees it once.
+  - After that, set a save flag and never show it again.
+- **Not during a raid or a rev:** if `Fight.On` or `RevGauge.Shown` is true when it triggers, wait until both are false.
+- **Words:** the engine "goes cold"; it is never "the Stall" (the cracked, mythic word).
+
+### 11C. Gap (not fixed): step 2 says "basins"
+- Tutorial step 2 reads "Fill the fuel and ore basins", but the Locked on-screen word is **"tray"** (ch3 card 1, "On screen: tray"). "The Intake Basins" is still on a names card waiting for the director.
+- **For the Coder:** don't change step 2 yet. When that names card is answered, step 2 uses the decided word, for example "Fill the fuel and ore trays" if it stays "tray".
+- Section 8B item 4 ("At a tray or basin") has the same gap, and gets the same fix.
+
+## 12. Amendment 2026-12-03: D1 filler lines (Systems card of-sys-d1-fillers, PROPOSED)
+These are PROPOSED: build them only once the director has answered that card. GM checked the words on 2026-12-03. Full note: `reports/explore/UI - D1 filler words.md`.
+- **All three lines use the hint slot (piece 1c) once each.** They follow the §11B rules: they wait while `Fight.On` or `RevGauge.Shown` is true, they also go into the codex log, and they set a save flag so they never repeat.
+- **Snatch:** "Siphons took bars. Their trail leads into the smoke." Show it when the raid ends, and only if at least 1 bar was dropped on the trail.
+- **Cold Snap:** "The cold bites. Keep it fed." Show it at the start of the Snap. If a raid is on, show it after the raid, but only while the Snap is still running.
+- **Spilled Hauler:** "A spill, out in the frost. Gears and copper." Show it when the hauler spawns. The world label stays "Spill".

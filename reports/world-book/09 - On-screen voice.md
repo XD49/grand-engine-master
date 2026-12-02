@@ -24,10 +24,10 @@ Pictures (in `img/`):
 | Hotbar slots A flat steel; the Rack and the Combo arm are OUT of M1 (11 kinds) | card ui-hotbar-icons-m1, 2026-12-02 |
 | Fonts: Barlow Condensed (400/600/700) and Big Shoulders Display Black, OFL 1.1 | director OK, 2026-12-02 |
 | Red is for danger only; no casino words; engine words only in player text | Studio - Locked |
-| Old and new never mix: Ancient = brass, circles, timing-mark script; the Master = bolted steel, boxes, no script | Ch 1, truth 3 |
+| Old and new never mix: Ancient = stone and iron, then dark bronze, circles, timing-mark script; the Master = bolted steel, boxes, no script | Ch 1, truth 3; metal order per the look rule 2026-12-03 |
 
 ## 2. Two hands (PROPOSED: how ch 1 truth 3 reaches the screen)
-- **The Ancients' hand:** brass, circles, ticks and dots, **no letters**. It lives on the Grand Engine, the Lectern, ruins and carvings. On screen it appears only as dial ticks, the 1-3-4-2 row and codex marks. Glyphs used: Turn-Eye, the Verse, Offering Tally, the Reckoner, Thirst Glass, the Throw (Lexicon v0).
+- **The Ancients' hand:** stone and iron, then **dark bronze**, circles, ticks and dots, **no letters**. Brass shows only where hands have worn it bright (look rule 2026-12-03). It lives on the Grand Engine, the Lectern, ruins and carvings. On screen it appears only as dial ticks, the 1-3-4-2 row and codex marks. Glyphs used: Turn-Eye, the Verse, Offering Tally, the Reckoner, Thirst Glass, the Throw (Lexicon v0).
 - **The Master's hand:** bolted steel, boxes, **plain stencilled words** (FUEL, ORE, BARS, TRAY 2, SHELF). It is everything he builds and paints: HUD plates, Alt labels, labels in the world.
 - **Rule:** the HUD is the Master's hand. It may copy an Ancient *instrument* (a dial, a tick ring) because he copied their machines, but it never writes in their script in place of a word.
 
@@ -55,7 +55,7 @@ Layout, sizes, colours and the hotbar stay as locked. Only the hand on the plate
 - **Director, card of-ui-hud-hand (2026-12-02): H2, revise** ("can we try it to be more photorealistic texture ?"). H2 v2 shows worn painted steel, stencil overspray, scratches and grime in two strengths; pick v2a worn. Picture: `reports/board/img/UI Designer - H2 v2 worn steel.png` (`tools/ui-mockups/wbh2v2.py`). Rule: wear never touches numbers, bars, key letters or hints.
 - **H2 The Master's stencils (picked).** CAPS stencil labels and two rivets on the big plates (never on the hotbar). The engine gauge gets the Ancients' 16-tick ring, because a dial is their instrument copied. Same read speed as H1, and the HUD now reads as something he built.
   - Open sub-question: the objective mark in the picture is the four-stroke glyph (the Throw). That is the one place H2 borrows a glyph as a mark, not a word. If the director reads it as mixing the hands, keep the locked brass diamond instead. Both work.
-- **H3 Ancient brass.** Brass frames and glyphs in place of words. Strong mood, but it breaks truth 3 (mixes the two hands) and new players must learn the glyphs before they can read the tray rows.
+- **H3 Ancient brass** (historic option name; the Ancient metal is now dark bronze, look rule 2026-12-03). Ancient frames and glyphs in place of words. Strong mood, but it breaks truth 3 (mixes the two hands) and new players must learn the glyphs before they can read the tray rows.
 - RevGauge stays in the Lab look under every option.
 
 ## 6. Icons (PROPOSED families)
@@ -64,10 +64,10 @@ Layout, sizes, colours and the hotbar stay as locked. Only the hand on the plate
 | Buildings (hotbar) | Master | steel and bone, flat | the 11 M1 icons, Locked look A |
 | Building state | Master | state colours from the Style Guide; cold #9CC8F0 for "no input" | Art state icons v02 (waiting) |
 | Enemies | none (a warning) | danger red #E8553C only | the spiked star, Locked |
-| Engine and lore | Ancients | brass #D8A24A line art | Lectern glyphs v04, codex marks |
+| Engine and lore | Ancients | dark bronze line art #6E5236 (Art ch7 §3); brass only on rubbed edges and grips | Lectern glyphs v04, codex marks |
 | Heat and good moments | either | white-heat #FFD98A, ember #FF7A26 | SURGE!, shift flash |
 
-Rule: red never marks anything that is not danger; brass line art never marks a thing the Master built.
+Rule: red never marks anything that is not danger; Ancient bronze line art never marks a thing the Master built. (The HUD accent is the Master's yellow #F2B226: the tick, bars, selection. Director decided (b), 2026-12-02; HUD spec §10C.)
 
 ## 7. In-world instruments (PROPOSED: the world shows it first)
 **Rule:** if the world can show a state clearly, the world shows it and the HUD only echoes it (or stays quiet).
