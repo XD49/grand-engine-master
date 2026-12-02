@@ -47,7 +47,10 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - con-rod forelegs: yes;
   - Offering Table pillars in one row: yes (they read as an inline-4 cylinder bank);
   - the bronze must match the Inspection Port model (#A57A3E).
-- **Bar mouth gap (Art, 2026-12-02):** the lock says "a mouth", Art outline v13 has 2 holes at ±3, and the GM gutter has 3 spouts. Art proposes one mouth at x 0 (sill about 1.5) feeding the 3 spouts. GM said yes on lore (one gift, under the Master); the plain word "mouth" gets no lore name. Systems decides the function; Art redraws.
+- **Bar mouth gap (Art, 2026-12-02):** the lock says "a mouth", Art outline v13 has 2 holes at ±3, and the GM gutter has 3 spouts. Art proposes one mouth at x 0 (sill about 1.5) feeding the 3 spouts. GM said yes on lore (one gift, under the Master); the plain word "mouth" gets no lore name.
+  - **Systems' ruling:** 3 openings at x −3 / 0 / +3, as built in grey box v08 (BarDrop.cs). The centre one is the Casting Wheel notch. Art keeps the ±3 holes and adds the centre.
+  - The GM gutter (3 spouts and a rocking gate) stays as the look.
+  - The lore still holds: one Casting Wheel gives, through three openings.
 - Next: the director checks the samples; then chapters 2-6.
 
 ## Open tasks
