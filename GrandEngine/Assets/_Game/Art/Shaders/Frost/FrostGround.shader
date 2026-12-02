@@ -1,11 +1,13 @@
-// Frost ground v03: warm court ground inside the heat, frozen crust outside, the thaw ends exactly on the build line. Art, 2026-12-02.
+// Frost ground v04: warm court ground inside the heat, frozen crust outside, the frost fade centred on the build line. Art, 2026-12-02.
 // v02 (heat = build area, director lock): no frost at all inside the line; the crust fades in OUTSIDE it (see Heat.hlsl FrostFromS).
 // v03 (director: edge too sharp): a wide soft fringe outside the line, broken up by a second, finer noise (_EdgeNoise, _EdgeNoiseTile);
 //   bare ground in the fringe is wet (damp), like snow melting back.
 // Mask maths + globals: Heat.hlsl (one heat source, set by the game's radial Power field). Look: reports/board/img/
-//   Art - Heat build reference v05.png. Frost = 0 at s >= 0; outside it starts at the line, pushed
-//   out by the blob noise (0.._FrostWobble m), fades in over _FrostBlend m and is dissolved in patches by _EdgeNoise; the damp ring is R - _DampWidth .. R; warmth tints the inside only.
-// Build mode (_HeatBuild 1): the 1 m grid on warm ground (tile edges at n + 0.5, as Bootstrap's checker) + the orange edge line.
+//   Art - Heat build reference v05.png. v04 (director: "more intuitive"): the fade is centred on the line, mid tone at s = 0,
+//   _FrostBlend / 2 m each side, shifted +-_FrostWobble / 2 m by the blob noise and dissolved in patches by _EdgeNoise. Look only:
+//   build and power still follow s >= 0. The damp ring is R - _DampWidth .. R; warmth tints the inside only.
+// Build mode (_HeatBuild 1): the 1 m grid over the buildable ground, drawn after the frost mix so it shows over the light frost
+//   inside the line (tile edges at n + 0.5, as Bootstrap's checker) + the orange edge line.
 Shader "GrandEngine/FrostGround"
 {
     Properties
@@ -87,14 +89,14 @@ Shader "GrandEngine/FrostGround"
                 // warm side: damp ring, warmth tint (inside only), build grid
                 float3 g = warm * (1 - _DampDark * damp * (0.7 + 0.3 * nz.g));
                 g = lerp(g, g * _WarmTintColor.rgb, _HeatWarmth * _WarmTintAmt * HeatInside(xz, s));
-                if (_HeatBuild > 0.5 && s >= 0)
+                float3 albedo = lerp(g, ice, frost);
+                if (_HeatBuild > 0.5 && s >= 0)                                     // v04: after the frost mix, so it shows over the light frost inside the line
                 {
                     float2 f = abs(frac(xz + 0.5) - 0.5);                         // 0 on the tile edges (n + 0.5)
                     float2 w = fwidth(xz) * 1.2;
                     float line1 = 1 - saturate(min(f.x / w.x, f.y / w.y));
-                    g *= 1 - _GridDark * line1;
+                    albedo *= 1 - _GridDark * line1;
                 }
-                float3 albedo = lerp(g, ice, frost);
                 float gloss = lerp(lerp(_Gloss, _Gloss + 0.25, damp), _FrostGloss, frost);
 
                 float3 n = normalize(i.normalWS);

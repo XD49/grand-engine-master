@@ -8,8 +8,8 @@
 //   _HeatBuild  0/1 = build mode (the 1 m grid on warm ground + the orange edge line).
 // The rule (must equal the C# check): q = the pixel's quarter (|z| >= |x| ? (z >= 0 ? 0 : 2) : (x >= 0 ? 1 : 3)),
 //   s = R[q] - distance; if the next face round (q + 1) is sealed, s = min(s, distance inside the diagonal on that side);
-//   same for the previous face (q + 3). Warm (power, build) = s >= 0. The look shows NO frost where s >= 0, and is fully
-//   frozen where s <= -(blend + wobble), so the thaw ends exactly on the build line (v03: soft noisy fringe outside it).
+//   same for the previous face (q + 3). Warm (power, build) = s >= 0. The LOOK (v04, director 12-02: "more intuitive") centres
+//   the frost fade on the build line: mid tone at s = 0, half the fade inside the build area, half outside. Logic unchanged.
 #ifndef GE_HEAT_INCLUDED
 #define GE_HEAT_INCLUDED
 
@@ -39,14 +39,14 @@ float HeatS(float2 worldXZ)
     return s;
 }
 
-// 0..1 frost cover from s (v03, 2026-12-02: the director wants a soft, natural edge). Still 0 everywhere inside the line (s >= 0),
-// so all buildable ground stays fully thawed. Outside: d = metres past the line. The big blob noise pushes the shoreline out by
-// 0..wobble m; then t = 0..1 across blend m; then a finer noise dissolves the crust in patches (edgeNoise 0 = plain gradient,
-// 0.45 = melting snow with bare patches). Linear on purpose (a smoothstep made the patch edges hard). Full crust at d >= wobble + blend.
+// 0..1 frost cover from s (v04, 2026-12-02: the director wants the mid tone on the build line). The fade is centred on s = 0:
+// t = 0.5 on the line, 0 at blend/2 m inside, 1 at blend/2 m outside; the big blob noise shifts it by +-wobble/2 m (mean 0).
+// A finer noise dissolves the crust in patches (edgeNoise 0 = plain gradient, 0.45 = melting snow with bare patches); with a
+// mean n of 0.5 the result is still about 0.5 at t = 0.5, so the mid tone lands on the line. Linear on purpose (a smoothstep made
+// the patch edges hard). Light frost inside the line is look only: building and power still follow s >= 0.
 float FrostFromS(float s, float blob01, float fine01, float blend, float wobble, float edgeNoise)
 {
-    if (s >= 0) return 0;
-    float t = saturate((-s - blob01 * wobble) / max(blend, 0.01));
+    float t = saturate((-s - (blob01 - 0.5) * wobble + 0.5 * blend) / max(blend, 0.01));
     float n = saturate(0.35 * blob01 + 0.65 * fine01);
     float a = clamp(edgeNoise, 0, 0.9);
     return saturate((t - a * n) / (1 - a));
