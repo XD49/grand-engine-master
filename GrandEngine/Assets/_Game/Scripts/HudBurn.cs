@@ -112,7 +112,7 @@ namespace GrandEngine
             {
                 var b = e.queue[0];
                 return $"Smelting {b.made}/{b.bars.Count} bars, {e.QueueLeft:0}s left   queue {e.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}" + (e.HotLevel > 0 ? $"   HOT x{e.HotMult(e.HotLevel):0.00}" : "")
-                    + (e.TrayFull ? "\nPAUSED: the bar tray is full, take bars out" : e.QueueFull ? "\nQueue full: wait for a batch, then ignite" : "\nIgnite again now: the next batch stays hot");
+                    + (e.QueueFull ? "\nQueue full: wait for a batch, then ignite" : "\nIgnite again now: the next batch stays hot");
             }
             if (e.Running) return "Burning: shift in the window, HOLD F to ship.\nThe ore smelts into bars after you ship.";
             if (e.Warm) return $"Warm: ignite within {e.CoolIn:0}s to stay hot\n(next batch x{e.HotMult(e.HotNext):0.00} bars)";
@@ -338,7 +338,7 @@ namespace GrandEngine
             }
 
             if (Tune.Combos) Codex(cl, s, W);
-            Hand(en, s, W, H);
+            ArmPrompt(en, s, W, H);
         }
 
         void Gem(Rect r, OreType t, float s)
@@ -371,52 +371,12 @@ namespace GrandEngine
             }
         }
 
-        // The carried stack, fanned like a hand of cards. Click one to feed it (or tap its number).
-        void Hand(Engineer en, float s, float W, float H)
+        // Plan 4 (director 2026-12-02): the burn-time card hand is gone. Only the parked combo arm's prompt is left (Tune.Combos).
+        void ArmPrompt(Engineer en, float s, float W, float H)
         {
-            var all = en.Cards();
-            // v7.2: show at most 10 cards (a big stack lagged the burn); the rest are counted.
-            const int MaxShown = 10;
-            var cards = all.Count > MaxShown ? all.GetRange(all.Count - MaxShown, MaxShown) : all;
-            int n = cards.Count, hidden = all.Count - n;
-            float cwid = 92 * s, chei = 128 * s;
-            float baseY = H - 150 * s - chei;
-            var lab = new GUIStyle(center) { fontStyle = FontStyle.Bold };
-            if (n == 0) { GUI.Label(new Rect(0, baseY + chei * 0.4f, W, 30 * s), (Tune.Combos ? "No cards: route ore into a stoking rack by the engine" : "No cards: carry coal to feed a burn that runs dry"), lab); return; }
-            bool can = en.FeedMode;
-            float spacing = Mathf.Min(cwid * 0.82f, (W * 0.6f) / Mathf.Max(n, 1));
-            float total = spacing * (n - 1) + cwid, x0 = W / 2 - total / 2;
-            var mouse = Event.current.mousePosition;
-            int hover = -1;
-            for (int i = n - 1; i >= 0; i--) { var rr = new Rect(x0 + i * spacing, baseY, i == n - 1 ? cwid : spacing, chei); if (rr.Contains(mouse)) { hover = i; break; } }
-            uiRects.Add(new Rect(x0, baseY - 30 * s, total, chei + 40 * s));
-            for (int i = 0; i < n; i++)
-            {
-                var t = cards[i].t;
-                bool fromRack = cards[i].rack != null;
-                float a = n > 1 ? (i - (n - 1) / 2f) * (24f / Mathf.Max(n - 1, 1)) : 0;
-                float arc = Mathf.Abs(a) * 0.9f * s * 1.5f, lift = (i == hover && can) ? -22 * s : 0;
-                var r = new Rect(x0 + i * spacing, baseY + arc + lift, cwid, chei);
-                var m0 = GUI.matrix;
-                GUIUtility.RotateAroundPivot(a, new Vector2(r.center.x, r.yMax + chei * 0.2f));
-                Fill(new Rect(r.x + 3 * s, r.y + 4 * s, r.width, r.height), new Color(0, 0, 0, 0.35f));
-                Fill(r, i == hover && can ? new Color(1f, 0.6f, 0.25f) : fromRack ? new Color(0.91f, 0.54f, 0.11f) : new Color(0.55f, 0.55f, 0.6f));
-                Fill(new Rect(r.x + 2 * s, r.y + 2 * s, r.width - 4 * s, r.height - 4 * s), can ? new Color(0.16f, 0.16f, 0.19f, 0.97f) : new Color(0.16f, 0.16f, 0.19f, 0.7f));
-                Gem(new Rect(r.center.x - 26 * s, r.y + 22 * s, 52 * s, 52 * s), t, s);
-                var nm = new GUIStyle(center) { fontSize = Mathf.RoundToInt(15 * s), fontStyle = FontStyle.Bold, wordWrap = true };
-                GUI.Label(new Rect(r.x + 2 * s, r.y + 78 * s, r.width - 4 * s, 26 * s), Ore.Name(t), nm);
-                var v = new GUIStyle(center) { fontSize = Mathf.RoundToInt(13 * s) }; v.normal.textColor = new Color(0.7f, 0.7f, 0.74f);
-                GUI.Label(new Rect(r.x, r.y + 100 * s, r.width, 22 * s), $"value {Ore.Value(t)}", v);
-                int key = System.Array.IndexOf(Combo.Basic, t);
-                if (key >= 0) { var k = new GUIStyle(small) { fontSize = Mathf.RoundToInt(13 * s) }; k.normal.textColor = new Color(0.7f, 0.7f, 0.74f); GUI.Label(new Rect(r.x + 6 * s, r.y + 3 * s, 30 * s, 20 * s), (key + 1).ToString(), k); }
-                GUI.matrix = m0;
-            }
-            if (can && hover >= 0 && Event.current.type == EventType.MouseDown && Event.current.button == 0)
-            {
-                en.FeedCard(cards[hover]);
-                Event.current.Use();
-            }
-            if (!can || hidden > 0 || Tune.Combos) GUI.Label(new Rect(0, baseY - 30 * s, W, 26 * s), (can ? (Tune.Combos ? "Click a card to feed it (orange = from your racks)" : "") : "Walk to the engine to feed your stack") + (hidden > 0 ? $"   +{hidden} more" : ""), lab); // v7.4.1: the hint line below already says "click a card"
+            if (!Tune.Combos || !EngineCore.I || !EngineCore.I.InReach(en.transform.position)) return;
+            float baseY = H - 150 * s - 128 * s;
+            bool can = true;
             var ready = ComboArm.NextReady();
             if (ready != null && can)
             {

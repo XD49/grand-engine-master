@@ -92,7 +92,7 @@ namespace GrandEngine
         public static readonly float[] FireYield = { 1f, 1.15f, 1.35f, 1.6f, 1.9f }, FireSpeed = { 1f, 1.15f, 1.3f, 1.5f, 1.75f };
         public static readonly int[] FireAt = { 0, 2, 4, 6, 8 }; // [4] = White heat (engine tree)
         // v7.2: the engine's ore hopper and bar tray. Research grows the hopper.
-        public const int TrayCap = 40, HopperBase = 24, HopperPerLevel = 12;
+        public const int HopperBase = 24, HopperPerLevel = 12;
 
         // Hand work
         public const float MoveSpeed = 4.5f;

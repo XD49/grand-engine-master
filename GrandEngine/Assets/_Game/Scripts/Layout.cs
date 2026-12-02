@@ -151,6 +151,25 @@ namespace GrandEngine
             }
             return false;
         }
+        // Plan 5 (director 2026-12-02): hold E at the shelf (front or sides, within shelf_hand_reach_m of a shelf tile, not at the mouth).
+        // zone = the zone of the nearest shelf tile that has bars (want(zone) says so); -1 = an unzoned shelf. False: no shelf in reach.
+        public static bool NearShelf(Vector3 p, System.Func<int, bool> want, out int zone)
+        {
+            zone = -1;
+            if (!TraysOn || !HasShelf) return false;
+            float reach = Knobs.Get("shelf_hand_reach_m", 1.6f), best = reach * reach; bool hit = false;
+            var c = Grid.ToTile(p); int R = Mathf.CeilToInt(reach) + 1;
+            for (int dx = -R; dx <= R; dx++)
+                for (int dy = -R; dy <= R; dy++)
+                {
+                    var t = new Vector2Int(c.x + dx, c.y + dy);
+                    var w = Grid.ToWorld(t); w.y = p.y;
+                    float d = (w - p).sqrMagnitude;
+                    if (d > best || !ShelfTile(t, out int z) || (want != null && !want(z))) continue;
+                    best = d; zone = z; hit = true;
+                }
+            return hit;
+        }
         public static bool HasShelf { get { var l = List; foreach (var tr in Trays) if (tr.role == "out") return true; return false; } }
         // An inserter picks from the shelf tile behind it (it faces away from the shelf). Null building (a test): any shelf tile next to it.
         public static bool ShelfPick(Vector2Int from, out int zone)

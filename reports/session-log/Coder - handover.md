@@ -30,6 +30,19 @@ Director, HudFight, HudSurges): stay out. I own the shared files (GameState, Kno
 Layout, EngineCore, Engineer); Coder 2 may append fight_* rows at the END of knobs.csv only. Queue item 4 (later, after the
 director picks R1/R2): F camera REV view, then B2, then the x-ray.
 
+## DONE 2026-12-02 ~22:30: plans 4 + 5 (director "yes plan 4, yes plan 5"; committed)
+- Plan 4, no card hand: HudBurn Hand() gone (only ArmPrompt for the parked combo arm, Tune.Combos), Engineer Cards/FeedCard/FeedIndex/FeedKeys
+  gone, 1-6 are the quickbar in burns (Builder), bot no longer feeds a coal card when starving. `Engineer.FeedMode => false` is a STUB
+  kept only because Fight.cs (Coder 2) reads it; Coder 2 can drop that read, then delete the stub. Racks/combo arm code parked, not deleted.
+- Plan 5, bar piles: BarDrop.Piles (GameObject "BarPiles") shows each zone's waiting bars as a pyramid (2 rows, 3/2/1/1 columns, layers),
+  max shelf_zone_cap 14 per zone; count keeps going. Follows ShelfZones() so hand/inserter takes shrink it. Drops land on their pile slot
+  (BarDrop.Slot). Bar = code cube, logged PLACEHOLDER "bar ingot (BarIngot)" until Art's model. Knobs bar_pile_col_m/row_m/o_m/layer_m.
+- Taking: Layout.NearShelf (shelf_hand_reach_m 1.6 to a shelf tile centre, front or sides), nearest zone with bars, lit or not; the
+  mouth/face take is gone when the shelf is on. TrayFull / TrayCap removed everywhere (smelt pause, IgniteBlock, hints, HUDs, bot).
+- Bot ShelfSpot(): one tile past the shelf's outer row at x 0. Checked: 28 pass/1 skip, tutorial 1-12, play check (50 bars → piles 42 incl.
+  flying, E at front and at the side x -5 works, 2 m out does not), bot 12 min (tray emptied at the shelf, 0 teleports).
+  Shot: reports/playtest/notes/_coder_shelf_piles.png.
+
 ## DONE 2026-12-02 ~22:15: director rev playtest bugs 1, 3, 6, 7 (Lead list; committed)
 - 1 sound: EngineVoice x = Rev 1:1 (the hot-idle floor 0.18+0.2*heat held the pitch flat to ~7-8 on the gauge). Rumble/rattle still use heat.
 - 3 rev camera: Engineer.RevLock (player F ignite, not Fight, not the bot) = no movement/dash from ignite until the report is

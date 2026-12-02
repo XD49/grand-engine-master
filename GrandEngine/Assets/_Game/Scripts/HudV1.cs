@@ -176,12 +176,11 @@ namespace GrandEngine
             if (Fight.On) return;
             var sh = Shift.I;
             var pr = Plate(new Rect(W - 580 * s, 38 * s, 338 * s, 4 * 30 * s + 16 * s));
-            if (e.TrayFull) Border(pr, 2 * s, CBrass);
             float y = pr.y + 8 * s;
             Row(pr, ref y, "FUEL", e.Fill, $"{e.Count}/{GameState.Capacity}", e.Fill < 0.25f ? CCold : CBrass, CBone, s);
             float of = GameState.Hopper > 0 ? e.ForgeIn / (float)GameState.Hopper : 0f;
             Row(pr, ref y, "ORE", of, $"{e.ForgeIn}/{GameState.Hopper}", CBrass, CBone, s);
-            Row(pr, ref y, "BARS", e.output.Count / (float)Mathf.Max(1, Tune.TrayCap), e.TrayFull ? "FULL" : $"{e.output.Count}/{Tune.TrayCap}", CBrass, e.TrayFull ? CHeat : CBone, s);
+            Row(pr, ref y, "BARS", Mathf.Clamp01(e.output.Count / (3f * Mathf.Max(1, Knobs.GetI("shelf_zone_cap", 14)))), $"{e.output.Count}", CBrass, CBone, s); // plan 5: the shelf never fills, the count keeps going
             if (sh)
             {
                 if (sh.shipped < shownShipped || sh.index != shownStage) { shownShipped = sh.shipped; shownStage = sh.index; }

@@ -154,7 +154,7 @@ namespace GrandEngine
         void EngineWindow(EngineCore e, Engineer en, bool reach, float s, float x, ref float y, float w)
         {
             GUI.Label(new Rect(x, y, w, 24 * s), $"Coal {e.Count}/{GameState.Capacity}    Ore hopper {e.ForgeIn}/{GameState.Hopper}    yield x{GameState.ForgeYield:0.0#} per ore", small); y += 26 * s;
-            GUI.Label(new Rect(x, y, w, 24 * s), $"Bar tray {e.output.Count}/{Tune.TrayCap}" + (e.TrayFull ? "   FULL: no ore goes in and smelting waits until you take bars out" : ""), small); y += 26 * s;
+            GUI.Label(new Rect(x, y, w, 24 * s), $"Bars waiting on the shelf: {e.output.Count}", small); y += 26 * s;
             GUI.Label(new Rect(x, y, w, 48 * s), QueueText(e), small); y += 48 * s;
             if (GUI.Button(new Rect(x, y, w, 30 * s), $"Engine tree (G)   level {EngineTree.Level}, {EngineTree.Points} point{(EngineTree.Points == 1 ? "" : "s")}")) ToggleTree();
             y += 36 * s;
@@ -165,7 +165,7 @@ namespace GrandEngine
                 for (int k = e.output.Count - 1; k >= 0 && n < lastCount; k--) if (e.output[k] == pick.Value) { en.Add(e.output[k]); e.output.RemoveAt(k); n++; }
                 Telemetry.Log("engine_take", "item", pick.Value.ToString(), "n", n);
             }
-            if (e.Running) { GUI.Label(new Rect(x, y, w, 24 * s), "During a burn you feed it with cards.", small); y += 30 * s; }
+            if (e.Running) { GUI.Label(new Rect(x, y, w, 24 * s), "During a burn, hold E at a fuel mouth to add your coal.", small); y += 30 * s; }
             else PutFromCarry(en, t => e.HandAccepts(t) && (t == OreType.Coal || Ore.Raw(t)), t => e.HandFeed(t), reach, s, x, ref y, w, "You carry (click to load coal and ore)");
             GUI.Label(new Rect(x, y, w, 24 * s), "Inserters: which ore may go in (lit = yes)", small); y += 26 * s;
             var allow = new bool[Ore.All.Length]; foreach (var t in RawOres) allow[(int)t] = !e.OreOff[(int)t];

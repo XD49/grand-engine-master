@@ -52,7 +52,7 @@ namespace GrandEngine
             if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
             if (In.Down(K.Build)) { on = !on; last = null; }
             // v6.4: 1-0 follow the quickbar (set it from the inventory, TAB)
-            if (!(eng && eng.FeedMode) && !Hud.WindowOpen) for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Slot[i] >= 0) { sel = (BKind)Quick.Slot[i]; on = true; }
+            if (!Hud.WindowOpen) for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Slot[i] >= 0) { sel = (BKind)Quick.Slot[i]; on = true; }
 
             bool overUi = Hud.OverUI(In.Mouse);
             bool hasGround = In.MouseGround(out var mp);

@@ -156,8 +156,7 @@ namespace GrandEngine
                 // 1b. v8: gather spills (they are worth a trip)
                 if (Spill.All.Count > 0) { yield return GatherSpill(); continue; }
                 // 2. take bars out of the tray if nothing does it for us
-                if (E.TrayFull && FullestOut() is Chest fo && fo.items.Count > 0) { yield return TakeAll(fo); continue; } // v7.3: a full tray stops smelting
-                if (E.State == EngineState.Idle && (E.output.Count >= 10 && !outputLine || E.TrayFull)) { yield return TakeBars(); continue; }
+                if (E.State == EngineState.Idle && E.output.Count >= 10 && !outputLine) { yield return TakeBars(); continue; }
                 // 2a. 08-32: with an output line the tray was only emptied when full, so research bars sat in it (29 at 14 min) while research waited
                 if (BarShort(out var sb2))
                 {
@@ -183,7 +182,7 @@ namespace GrandEngine
         bool ReadyToBurn()
         {
             int needCoal = Mathf.Max(6, Mathf.RoundToInt(GameState.Capacity * 0.75f));
-            if (E.QueueFull || E.TrayFull) return false; // a full tray takes no ore: Burn() looped on it and the bars were never taken (R3 passes froze at 9-16 min)
+            if (E.QueueFull) return false; // plan 5: the bar shelf never fills, so bars no longer block a burn
             if (E.Count + En.CountOf(OreType.Coal) < needCoal) return false;
             int ore = E.ForgeIn + Surplus(OreType.Iron) + Surplus(OreType.Copper);
             if (Power.Shape == 2 && !E.EverLit) ore = E.ForgeIn + En.CountOf(OreType.Iron) + En.CountOf(OreType.Copper); // radial heat: nothing builds before the first fire, so light it early with any ore
@@ -733,15 +732,22 @@ namespace GrandEngine
         IEnumerator TakeBars()
         {
             Status = "taking bars from the engine tray";
-            yield return WalkTo(EngineSpot(), 0.4f);
+            yield return WalkTo(ShelfSpot(), 0.4f);
             In.FakePress(K.Interact);
-            float tm = 0; while (E.output.Count > 0 && tm < 20f && !E.Running) { tm += Time.deltaTime; yield return null; }
+            float tm = 0; while (E.output.Count > 0 && tm < 20f && (Layout.TraysOn && Layout.HasShelf || !E.Running)) { tm += Time.deltaTime; yield return null; } // plan 5: the shelf gives bars while lit too
             In.FakeRelease(K.Interact);
         }
 
         // Systems' A spots (Intake trays out of the outline): bars (2, o 2.5), fuel (+-9, o 2.5), ore (+-16, o 2.5), off every bot lane
         static float SpotO => -(EngineCore.Half + Knobs.Get("bot_spot_out_m", 2.5f));
         Vector3 EngineSpot() => Layout.TraysOn ? new Vector3(Knobs.Get("bot_spot_bar_x", 5f), 0, -(EngineCore.Half + Knobs.Get("bot_spot_bar_o", 3.5f))) : Layout.MouthsOn ? new Vector3(0f, 0, B - 1.2f) : new Vector3(1.5f, 0, -16.2f); // at the output mouth (old: reach ends at |z| 17.1)
+        // plan 5: bars are taken at the P2 shelf; stand one tile out past the shelf's outer row, at the any zone (x 0)
+        Vector3 ShelfSpot()
+        {
+            if (!(Layout.TraysOn && Layout.HasShelf)) return EngineSpot();
+            int depth = 2; foreach (var tr in Layout.Trays) if (tr.role == "out") depth = tr.depth;
+            return Grid.ToWorld(Layout.TileOf(2, 0) + Grid.Dirs[2] * depth) + Grid.ToWorld(Grid.Dirs[2]) * Knobs.Get("bot_shelf_out_m", 0f);
+        }
         // where to stand to feed: one spot per input mouth on the south side (M1's two mouths share the output spot)
         List<Vector3> FeedSpots()
         {
@@ -849,7 +855,6 @@ namespace GrandEngine
                 else if (E.State == EngineState.Burning && !shipping && Time.time >= next)
                 {
                     bool starving = E.StarveIn < 1f + 2.3f * (1f + DraftOne.GearSlow * Mathf.Min(E.Pushes, DraftOne.Gears - 1)); // item 7: a rev now takes ~2-4 s; don't start one the fuel can't finish
-                    if (starving) { var cards = En.Cards(); int ci = cards.FindIndex(c => c.t == OreType.Coal); if (ci >= 0) { En.FeedCard(cards[ci]); starving = false; } }
                     bool wantShip = E.Tell >= stopTell || E.Pushes >= maxPush || starving || !E.CanPush;
                     if (wantShip && E.Pushes > 0 || starving) { shipping = true; In.FakePress(K.Ignite); pressT = Time.time; }
                     else if (E.CanPush) { target = Mathf.Clamp(E.WinCenter + Gauss() * shiftSd, 0.3f, 0.99f); In.FakePress(K.Gas); pressT = Time.time; }

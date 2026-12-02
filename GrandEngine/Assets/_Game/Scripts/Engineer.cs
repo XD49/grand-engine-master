@@ -54,28 +54,9 @@ namespace GrandEngine
         public float MineProgress => mineProgress;
         public Chest NearChest; // v7.1: the HUD shows its panel
         public bool Full => false; // v7.1: carry as much as you like
-        // During a burn at the engine, 1-6 feed one item of that kind from your stack, in the order you press them.
-        public bool FeedMode => !Dead && EngineCore.I && EngineCore.I.Running && EngineCore.I.InReach(transform.position);
-        public static readonly K[] FeedKeys = { K.N1, K.N2, K.N3, K.N4, K.N5, K.N6 };
-        public bool FeedIndex(int i) { var eng = EngineCore.I; if (!FeedMode || i < 0 || i >= carry.Count) return false; if (!eng.HandFeed(carry[i])) return false; RemoveAt(i); return true; }
-        // Your hand during a burn: every stoking rack's items first, then your own stack.
-        public struct Card { public OreType t; public Rack rack; public int idx; }
-        public List<Card> Cards()
-        {
-            var l = new List<Card>();
-            foreach (var r in Rack.All) if (!r.wrecked) for (int i = 0; i < r.items.Count; i++) l.Add(new Card { t = r.items[i], rack = r, idx = i });
-            for (int i = 0; i < carry.Count; i++) l.Add(new Card { t = carry[i], idx = i });
-            return l;
-        }
-        public bool FeedCard(Card c)
-        {
-            var eng = EngineCore.I;
-            if (!FeedMode) return false;
-            if (c.rack == null) return FeedIndex(c.idx);
-            if (c.idx >= c.rack.items.Count || !eng.HandFeed(c.rack.items[c.idx])) return false;
-            c.rack.TakeAt(c.idx);
-            return true;
-        }
+        // Plan 4 (director 2026-12-02): the burn-time card hand is gone; 1-6 stay on the quickbar during burns.
+        // Kept as a stub only because Fight.cs (Coder 2) still reads it.
+        public bool FeedMode => false;
         public int CountOf(OreType t) { int n = 0; foreach (var c in carry) if (c == t) n++; return n; }
 
         public static Engineer Make(Vector3 pos)
@@ -199,16 +180,6 @@ namespace GrandEngine
                 if (arm != null) eng.FireArm(arm.Unload());
                 else eng.Flash?.Invoke(ComboArm.All.Count == 0 ? "NO COMBO ARM: CRAFT ONE (TAB), PLACE IT AGAINST THE ENGINE" : "NO ARM IS LOADED YET", new Color(0.7f, 0.7f, 0.7f));
             }
-            if (FeedMode)
-                for (int i = 0; i < FeedKeys.Length; i++)
-                    if (In.Down(FeedKeys[i]))
-                    {
-                        var t = Combo.Basic[i];
-                        var cards = Cards();
-                        int ci = cards.FindIndex(c => c.t == t);
-                        if (ci < 0) eng.Flash?.Invoke($"NO {Ore.Name(t).ToUpper()} IN YOUR HAND", new Color(0.7f, 0.7f, 0.7f));
-                        else FeedCard(cards[ci]);
-                    }
             if (In.Down(K.Catalyst) && eng.InReach(transform.position) && GameState.Catalysts > 0 && eng.CanSocket) { GameState.Catalysts--; eng.InsertCatalyst(); Telemetry.Log("charge_socket", "sockets", eng.Sockets, "left", GameState.Catalysts); }
         }
 
@@ -329,15 +300,20 @@ namespace GrandEngine
             for (int i = carry.Count - 1; i >= 0; i--) if (Ore.Raw(carry[i]) || carry[i] == OreType.Coal) { oreHeld = true; if (atEngine && eng.HandAccepts(carry[i])) { oreIdx = i; break; } }
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             NearChest = chest;
-            bool takeOut = atEngine && (!Layout.MouthsOn || Layout.NearMouth(p, Layout.HandReach, false)) && eng.output.Count > 0 && !Full && !eng.Running;
+            // plan 5: with the P2 shelf you take bars at the shelf (front or sides), from the nearest zone with bars, lit or not
+            int shelfZone = -1; bool shelfOn = Layout.TraysOn && Layout.HasShelf;
+            var zs = eng && eng.output.Count > 0 && shelfOn ? eng.ShelfZones() : null;
+            bool takeOut = eng && eng.output.Count > 0 && !Full && (shelfOn
+                ? Layout.NearShelf(p, z => z < 0 || System.Array.IndexOf(zs, z) >= 0, out shelfZone)
+                : atEngine && (!Layout.MouthsOn || Layout.NearMouth(p, Layout.HandReach, false)));
             if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
             else if (wreck) Hint = "Repairing... walk past wrecks to fix them";
             else if (pile) Hint = $"Hold E: gather the spill ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";
             else if (chest) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
-            else if (takeOut) Hint = $"Hold E: take the forged bars ({eng.output.Count} waiting)";
-            else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? (Tune.Combos ? "Click cards to feed in order   (hold E feeds your ore)" : "Click a card to feed it   (hold E feeds your ore)") : (Tune.Combos ? "Click cards to feed in order" : "Click a card to feed it");
+            else if (takeOut) Hint = shelfZone >= 0 ? $"Hold E: take {(shelfZone == 0 ? "iron " : shelfZone == 2 ? "copper " : "")}bars ({eng.ShelfCount(shelfZone)} here, {eng.output.Count} on the shelf)" : $"Hold E: take the forged bars ({eng.output.Count} waiting)";
+            else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? "Hold E: feed what you carry" : ""; // plan 4: no card hand
             else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
-            else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.TrayFull ? $"The bar tray is full ({eng.output.Count}): take bars out before loading more ore" : eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
+            else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
             else if (atEngine && eng.Count == 0 && eng.ForgeIn > 0 && eng.State == EngineState.Idle) Hint = "The engine needs coal to ignite: mine coal and load it";
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? HF + ": ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? HF + $": ignite within {eng.CoolIn:0}s to keep the engine hot" : HF + ": ignite the engine";
@@ -377,7 +353,7 @@ namespace GrandEngine
             }
             if (takeOut)
             {
-                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; Add(eng.output[0]); eng.output.RemoveAt(0); Tutorial.Ev("bars_taken"); }
+                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; int i = 0; if (shelfZone >= 0) { i = System.Array.LastIndexOf(zs, shelfZone); if (i < 0) i = 0; } Add(eng.output[i]); eng.output.RemoveAt(i); Tutorial.Ev("bars_taken"); }
                 return;
             }
             if (atEngine && oreIdx >= 0)

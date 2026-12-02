@@ -178,14 +178,14 @@ namespace GrandEngine
                     else if (tr.role == "out" && tr.sort == "zoned")
                     {
                         // P2 bar shelf: one label per zone (iron / any / copper), over the zone's middle column
-                        int h = Knobs.GetI("shelf_any_half", 1), cap = Knobs.GetI("shelf_zone_cap", 14); var zs = e.ShelfZones(); var n = new int[3];
+                        int h = Knobs.GetI("shelf_any_half", 1); var zs = e.ShelfZones(); var n = new int[3];
                         foreach (var k in zs) n[k]++;
                         float lo = tr.offset, hi = tr.offset + tr.width - 1;
-                        Add(side, (lo + (-h - 1)) * 0.5f, dir * (tr.depth * 0.5f - 0.5f), "iron bars", n[0], cap);
-                        Add(side, 0f, dir * (tr.depth * 0.5f - 0.5f), "bars", n[1], cap);
-                        Add(side, (hi + (h + 1)) * 0.5f, dir * (tr.depth * 0.5f - 0.5f), "copper bars", n[2], cap);
+                        Add(side, (lo + (-h - 1)) * 0.5f, dir * (tr.depth * 0.5f - 0.5f), "iron bars", n[0], 0);
+                        Add(side, 0f, dir * (tr.depth * 0.5f - 0.5f), "bars", n[1], 0);
+                        Add(side, (hi + (h + 1)) * 0.5f, dir * (tr.depth * 0.5f - 0.5f), "copper bars", n[2], 0);
                     }
-                    else if (tr.role == "out" && tr.id == "out") Add(side, tr.offset + (tr.width - 1) * 0.5f, -dir * 1f, "bars", e.output.Count, Tune.TrayCap);
+                    else if (tr.role == "out" && tr.id == "out") Add(side, tr.offset + (tr.width - 1) * 0.5f, -dir * 1f, "bars", e.output.Count, 0); // plan 5: no tray cap, the count keeps going
                 }
             }
             void Add(int side, float off, Vector3 shift, string name, int n, int cap)
@@ -194,7 +194,7 @@ namespace GrandEngine
                 var w = Vector3.Lerp(Grid.ToWorld(Layout.TileOf(side, a)), Grid.ToWorld(Layout.TileOf(side, a + 1)), f) + shift;
                 w.y = 1.3f;
                 var vc = cap > 0 && n >= cap ? CHeat : n == 0 ? CCold : CBone;
-                altList.Add(new AltLabel { w = w, name = name, value = $"{n} / {cap}", vc = vc, dist = (w - cp).sqrMagnitude });
+                altList.Add(new AltLabel { w = w, name = name, value = cap > 0 ? $"{n} / {cap}" : $"{n}", vc = vc, dist = (w - cp).sqrMagnitude });
             }
         }
 

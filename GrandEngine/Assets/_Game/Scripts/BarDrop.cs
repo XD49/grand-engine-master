@@ -5,6 +5,9 @@ namespace GrandEngine
 {
     // Bar shoot-out, director 2026-12-02 ("let the shoot out only the vfx... the ore just dropped into the tray"), spec in
     // reports/Systems - Bar shoot-out landing options.md (top). Visual only: output, GameState and the shelf counts don't change.
+    // Plan 5 (director 2026-12-02): landed bars stay. Each zone shows a pile of its waiting bars (rows and layers, max shelf_zone_cap
+    // shown; the count keeps going past it). The pile follows EngineCore.ShelfZones(), so taking bars (hand or inserter) shrinks it.
+    // The bar is a code cube: placeholder until Art's ingot model (rule 17).
     //   Fountain(bar): a spark burst (one ParticleSystem) + a glow from the spout high on the south face, tinted by the ore.
     //   Drop(bar, zone): the bar slides out of its zone's mouth, falls to the P2 shelf, slides to a rest spot in the zone, clinks.
     // Points: the grey box v08 empties BarMouth_Iron / _Any / _Copper and BarSpout on the south face model, else the knobs.
@@ -52,6 +55,7 @@ namespace GrandEngine
         // ---------------- the bar drop ----------------
         public static void Drop(OreType bar, int zone)
         {
+            Piles.Ensure();
             if (flying > 40) return; // the visual cap: the bar still counts
             float delay = Mathf.Max(0f, nextSlot - Time.time); nextSlot = Time.time + delay + 0.05f; // a lag catch-up staggers
             var mouth = Mouth(zone);
@@ -60,15 +64,17 @@ namespace GrandEngine
             g.GetComponent<Renderer>().sharedMaterial = m;
             g.layer = Layers.Debris;
             var d = g.AddComponent<Dropper>();
-            d.mat = m; d.col = Ore.Color(bar); d.delay = delay; d.zone = zone; d.mouth = mouth;
+            int z = Mathf.Clamp(zone, 0, 2), slot = Mathf.Min(Piles.Shown(z) + inFlight[z], Piles.Cap - 1);
+            d.mat = m; d.col = Ore.Color(bar); d.delay = delay; d.zone = z; d.mouth = mouth; d.rest = Slot(z, slot);
+            inFlight[z]++;
             if (delay > 0f) g.GetComponent<Renderer>().enabled = false;
             flying++;
         }
 
         class Dropper : MonoBehaviour
         {
-            public Material mat; public Color col; public float delay; public int zone; public Vector3 mouth;
-            Vector3 lipEnd, land, rest, vel; int phase; float t, life, slideV, slideLen; bool clinked;
+            public Material mat; public Color col; public float delay; public int zone; public Vector3 mouth, rest;
+            Vector3 lipEnd, land, vel; int phase; float t, life, slideV, slideLen; bool clinked;
             float faceZ;
 
             void Start()
@@ -76,16 +82,14 @@ namespace GrandEngine
                 float push = Knobs.Get("bar_drop_push", 1.5f), shelfY = Knobs.Get("bar_drop_shelf_y", 0.5f) + 0.15f;
                 faceZ = mouth.z - 0.3f; // the mouth empty sits 0.3 m inside the face; outward is -Z on the south face
                 lipEnd = new Vector3(mouth.x, mouth.y - 0.1f, faceZ - 0.3f);
-                // rest spot inside the zone: o 0.4..1.6, column +-0.4 off the zone centre (+-1.2 for Any), never over a border
-                float cx = Knobs.Get("bar_mouth_x", 3f) * (zone - 1), half = zone == 1 ? 1.2f : 0.4f;
-                rest = new Vector3(cx + Random.Range(-half, half), shelfY, faceZ - Random.Range(0.4f, 1.6f));
+                // plan 5: the rest spot is the bar's slot on its zone's pile (set by Drop)
                 float fallT = Mathf.Sqrt(2f * Mathf.Max(0.05f, lipEnd.y - shelfY) / 9.81f);
                 float landO = Mathf.Min(push * fallT, Mathf.Max(0f, (faceZ - rest.z) - 0.3f - 0.05f)); // never land past the rest spot
-                land = new Vector3(Mathf.Lerp(lipEnd.x, rest.x, 0.3f), shelfY, lipEnd.z - landO);
+                land = new Vector3(Mathf.Lerp(lipEnd.x, rest.x, 0.3f), rest.y, lipEnd.z - landO);
                 slideLen = Vector3.Distance(new Vector3(land.x, 0, land.z), new Vector3(rest.x, 0, rest.z));
                 float dec = Mathf.Max(0.5f, Knobs.Get("bar_drop_decel", 5f));
                 slideV = Mathf.Sqrt(2f * dec * slideLen); // so it stops right on the rest spot
-                transform.rotation = Quaternion.Euler(0, Random.Range(-12f, 12f), 0);
+                transform.rotation = Quaternion.Euler(0, Random.Range(-4f, 4f), 0);
                 vel = new Vector3(0, 0, -push);
                 life = Knobs.Get("bar_drop_life", 2.5f);
             }
@@ -126,11 +130,64 @@ namespace GrandEngine
                 {
                     float k = 1f - Mathf.Clamp01(t / Mathf.Max(0.1f, life));
                     if (mat) mat.SetColor("_EmissionColor", col * 1.6f * k);
-                    if (t >= life) { Destroy(gameObject); return; }
+                    if (t >= Mathf.Min(life, 0.6f)) { Destroy(gameObject); return; } // the pile takes over the bar
                 }
                 transform.position = p;
             }
-            void OnDestroy() { flying--; if (mat) Destroy(mat); }
+            void OnDestroy() { flying--; inFlight[zone] = Mathf.Max(0, inFlight[zone] - 1); if (mat) Destroy(mat); }
+        }
+
+        // ---------------- the shelf piles (plan 5) ----------------
+        static readonly int[] inFlight = new int[3];
+        // the i-th bar of a zone's pile: a pyramid of 2 rows (out from the face), 3/2/1/1 columns per layer
+        public static Vector3 Slot(int zone, int i)
+        {
+            var m = Mouth(zone);
+            float faceZ = m.z - 0.3f, y0 = Knobs.Get("bar_drop_shelf_y", 0.5f) + 0.15f;
+            float cx = Knobs.Get("bar_mouth_x", 3f) * (zone - 1), sx = Knobs.Get("bar_pile_col_m", 0.42f), lh = Knobs.Get("bar_pile_layer_m", 0.3f);
+            int layer = 0;
+            while (true) { int per = Mathf.Max(1, 3 - layer) * 2; if (i < per) break; i -= per; layer++; }
+            int cols = Mathf.Max(1, 3 - layer), row = i / cols, col = i % cols;
+            return new Vector3(cx + (col - (cols - 1) * 0.5f) * sx, y0 + layer * lh, faceZ - Knobs.Get("bar_pile_o_m", 0.6f) - row * Knobs.Get("bar_pile_row_m", 0.8f));
+        }
+        class Piles : MonoBehaviour
+        {
+            static Piles I;
+            public static int Cap => Mathf.Max(1, Knobs.GetI("shelf_zone_cap", 14));
+            static readonly int[] shown = new int[3];
+            public static int Shown(int z) => shown[z];
+            readonly List<Renderer>[] bars = { new List<Renderer>(), new List<Renderer>(), new List<Renderer>() };
+            public static void Ensure()
+            {
+                if (I) return;
+                I = new GameObject("BarPiles").AddComponent<Piles>();
+                LayoutModels.Placeholder("bar ingot (BarIngot)");
+            }
+            void LateUpdate()
+            {
+                var e = EngineCore.I;
+                bool on = e && Layout.TraysOn && Layout.HasShelf;
+                var zs = on ? e.ShelfZones() : System.Array.Empty<int>();
+                var types = new List<OreType>[3];
+                for (int z = 0; z < 3; z++) types[z] = new List<OreType>();
+                for (int i = 0; i < zs.Length; i++) if (zs[i] >= 0 && zs[i] < 3) types[zs[i]].Add(e.output[i]);
+                for (int z = 0; z < 3; z++)
+                {
+                    int want = on ? Mathf.Clamp(types[z].Count - inFlight[z], 0, Cap) : 0;
+                    var l = bars[z];
+                    while (l.Count < want)
+                    {
+                        var g = Prim.Shape(PrimitiveType.Cube, "ShelfBar", transform, new Vector3(0.35f, 0.3f, 0.7f), Slot(z, l.Count), Color.grey, false);
+                        g.layer = Layers.Debris;
+                        g.transform.rotation = Quaternion.Euler(0, Random.Range(-4f, 4f), 0);
+                        l.Add(g.GetComponent<Renderer>());
+                    }
+                    while (l.Count > want) { var r = l[l.Count - 1]; l.RemoveAt(l.Count - 1); if (r) Destroy(r.gameObject); }
+                    for (int i = 0; i < l.Count; i++) if (l[i]) l[i].sharedMaterial = Prim.Mat(Ore.Color(types[z][i]), 0.6f, 0.8f);
+                    shown[z] = l.Count;
+                }
+            }
+            void OnDestroy() { if (I == this) I = null; for (int z = 0; z < 3; z++) shown[z] = 0; }
         }
 
         // ---------------- the fountain (VFX only) ----------------

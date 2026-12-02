@@ -177,10 +177,9 @@ namespace GrandEngine
                 return;
             }
             wasCold = false; coldT = 0;
-            if (TrayFull) return; // the tray is full: smelting waits until you take bars out
             var b = queue[0];
             b.t += dt * b.speed;
-            while (b.t >= Tune.BarTime && b.made < b.bars.Count && !TrayFull)
+            while (b.t >= Tune.BarTime && b.made < b.bars.Count)
             {
                 b.t -= Tune.BarTime;
                 var bar = b.bars[b.made++];
@@ -423,9 +422,8 @@ namespace GrandEngine
         // Hand-fed items never block the belts: belts fill up to capacity counting only what is not hand-fed.
         int handItems;
         public bool BeltRoom => State != EngineState.Report && Count - handItems < GameState.Capacity;
-        // v7.2: the hopper holds a set amount of ore, and while the bar tray is full no ore goes in.
+        // v7.2: the hopper holds a set amount of ore. Plan 5 (director 2026-12-02): the bar shelf never fills, so bars never block smelting.
         public bool HopperFull => ForgeIn >= GameState.Hopper;
-        public bool TrayFull => output.Count >= Tune.TrayCap;
         // P2 bar shelf: the zone each waiting bar lies in (0 iron, 1 any, 2 copper), filled in order. Without the shelf_sort upgrade every
         // bar lands in "any" and spills outward (to the emptier end zone) when it is full; with it the gutter drops iron and copper bars
         // in their own zones (anything else in "any"), and a full zone spills to "any", then the other end. shelf_zone_cap bars per zone.
@@ -448,7 +446,7 @@ namespace GrandEngine
             return z;
         }
         public int ShelfCount(int zone) { int c = 0; foreach (var k in ShelfZones()) if (k == zone) c++; return c; }
-        public bool OreRoom => !HopperFull && !TrayFull;
+        public bool OreRoom => !HopperFull;
         // Engine window settings for inserters: a coal limit (-1 = fill the chamber) and per-ore intake toggles.
         public int CoalLimit = -1;
         public readonly bool[] OreOff = new bool[3];
@@ -550,7 +548,7 @@ namespace GrandEngine
         public bool CanIgnite => State == EngineState.Idle && Count > 0 && !QueueFull && LoadNeed == "";
         // why F can't light it now ("" = it can): said on the F press, so a blocked ignite is never silent (playtest bug 6)
         public string IgniteBlock => State != EngineState.Idle ? "" : Count == 0 ? "NO FUEL IN THE CHAMBER"
-            : QueueFull ? (TrayFull ? $"BAR TRAY FULL ({output.Count}): TAKE BARS OUT TO LIGHT IT" : $"SMELTING QUEUE FULL: WAIT {queue[0].Left:0}s")
+            : QueueFull ? $"SMELTING QUEUE FULL: WAIT {queue[0].Left:0}s"
             : LoadNeed != "" ? LoadNeed.Trim().ToUpper() : "";
         // first-10 trial, tier 0 only: a load of ignite_min_load (coal + ore) that holds ore. "" = fine, else the hint tail.
         public string LoadNeed
