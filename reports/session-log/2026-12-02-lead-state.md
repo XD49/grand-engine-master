@@ -148,3 +148,6 @@ OPEN at 15:21Z: GM handover (reports/handover/GM - handover to office.md) not in
 56. Merged office ui/gm/sound (9feaf4e): hotbar 64 px icons + fonts (for Coder 1), World Book samples ch1 + Glowplug (GM + Sound parts). Card gm-names-batch-2 posted (board v107). Coder 1 queue when home restarts: outline v13 import (mid-way), Systems bar pile spec, Sound round 3 trims + LoudLog, hotbar icons + fonts.
 
 57. Merged office/art (Offering Table v01/v02 sheets, World Book art parts ch 1 + Glowplug, Art state file). Board v108: Offering Table v02 added to card gm-names-batch-2 (still open). status.json art line = office version.
+
+58. Office asked how to build its own Approval Board (the director's idea). Answered in 'reports/handover/Office board - how to build it.md' (b54bfac): copy the page; each board keeps its own cards; office card ids start with of-; Locked.md is the shared truth. Office note 155734 (Locked wording) was cancelled by 155829. Bar mouth final (office/systems): one mouth at x 0 with a gutter to 3 spouts at x -3/0/+3. HOME LD QUEUE when home restarts: move the BarMouth_Iron/_Any/_Copper empties to the spout tips. No code change.
+Open now: gm-names-batch-2 (now has the Offering Table v02 picture). Watcher running.
