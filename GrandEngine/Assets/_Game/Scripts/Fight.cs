@@ -608,7 +608,7 @@ namespace GrandEngine
         {
             int side = BreachSide;
             Open[side] = true; Charges--; BreachSide = -1; RaidQuietUntil = T + BreachQuiet; Breaches++;
-            // the breach bounty: a bonus spill on the new side, odds on the banner
+            // the breach bounty: a bonus spill on the new side (paid and rolled as before; no odds or x3 on screen: hide-casino-words, HUD v1 s6)
             bool x3 = Random.value < BountyX3;
             int n = Random.Range(BountyMin, BountyMax + 1) * (x3 ? 3 : 1);
             var t = SideOre(side);
@@ -616,7 +616,7 @@ namespace GrandEngine
             Spill.MakeAt(at, t, n);
             SurgeColumn.Make(at, Ore.Color(t), x3);
             Sfx.Surge(x3); IsoCamera.Kick(0.6f);
-            Flash($"{SideName(side).ToUpper()} SIDE OPEN!   BOUNTY: {n} {Ore.Name(t).ToLower()}" + (x3 ? "  x3!" : "") + $"   ({BountyMin}-{BountyMax} ore, x3 at 1 in {Mathf.RoundToInt(1f / BountyX3)})", Gold);
+            Flash($"{char.ToUpper(SideName(side)[0])}{SideName(side).Substring(1)} side open.", new Color(0.8f, 0.8f, 0.8f)); // quiet line (Lead item 6, WB ch 9)
             Note($"BREACH WON: {SideName(side)} side open; bounty {n} {t}{(x3 ? " (x3)" : "")}");
             Telemetry.Log("breach_win", "side", SideName(side), "bounty", n, "x3", x3);
         }

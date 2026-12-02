@@ -164,7 +164,7 @@ namespace GrandEngine
             Fight.Attention = Mathf.Max(0f, Fight.Attention - drop);
             if (guard) guard.guardAt = null;
             WarmCrater.Make(at);
-            Fight.Flash($"NEST DESTROYED   BOUNTY +{n} {Ore.Name(t).ToLower()}" + (x3 ? "  x3!" : "") + "   the ground goes quiet", new Color(1f, 0.85f, 0.3f));
+            Fight.Flash("Nest cleared.", new Color(0.8f, 0.8f, 0.8f)); // quiet line (Lead item 6): the bounty is still paid, no odds / x3 on screen
             Fight.Note($"NEST KILLED at the {Fight.SideName(side)} side after {age:0}s; bounty {n} {t}{(x3 ? " (x3)" : "")}; noise -{drop:0}");
             Telemetry.Log("nest_kill", "side", Fight.SideName(side), "age", age, "bounty", n, "x3", x3);
             I = null;
