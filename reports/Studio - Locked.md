@@ -185,3 +185,6 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-02 | of-art-raider-value (detail) | **Value floor = #383838; raider bodies stay #6A2E28 (not lifted to #7A3A30).** Adds to the of-art-raider-value row above. | Art |
 | 2026-12-03 | of-art-metal-order (director, office look rule) | **Metal order: stone and iron, then dark bronze, then brass only where hands wear it.** | Art |
 | 2026-12-02 | of-sys-third-hour = grow (director, office board) | **Third hour = Grow (nests 6-11 grow); the tier 3 resource = clinker.** Spec: reports/Systems - Tier 3 and Grow Coder spec.md (tech names PROPOSED). Not applied yet (office). | Systems, GM |
+| 2026-12-02 | of-gm-tier3-names (director, office board) | **Tier 3 tech and part names as in the Coder spec (GM names): row "Clinker and the north", tempered steel, heat core.** Not applied yet (office). | GM, Systems |
+| 2026-12-02 | of-ui-hud-accent b (director, office board) | **HUD accent colour #D8A24A → #F2B226; the gauge tick ring becomes dark bronze #6E5236.** Not applied yet (office). | UI |
+| 2026-12-02 | of-sys-hour3-seal a (director, office board) | **Hour-3 seal = option (a)** (see the office/systems third-hour sheet). Not applied yet (office). | Systems |
