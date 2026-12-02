@@ -19,7 +19,7 @@ namespace GrandEngine
         public Vector3? guardAt; // the herald Knocker: holds this spot by the first nest, goes for the Driver who comes close // raider: part of a raid (the raid report counts these) // biter (Build A item 8): goes for the Driver from any range
         public float chargeT; // a Knocker that is hit charges the Driver
         public const float ChargeTime = 3f, ChargeKnock = 9f;
-        public static float ChargeHit => Knobs.Get("knocker_charge_hit", 12f);
+        public static float ChargeHit => Knobs.Get("fight_knocker_charge_hit", 30f);
         public int side;
         public float hp;
         public readonly List<OreType> loot = new List<OreType>();
@@ -36,8 +36,12 @@ namespace GrandEngine
         static Material white, lantern, bruteEye;
 
         public int Cap => brute ? 12 : Knobs.GetI("siphon_carry", 8);
-        public float MaxHp => brute ? 12f : hunter ? Knobs.Get("hunter_hp", 8f) : 3f;
-        float Speed => hunter ? Knobs.Get("hunter_speed", 6f) : brute ? (chargeT > 0 ? 4.8f : 2.4f) : fleeing && loot.Count > 0 ? 3.4f : 5f;
+        // sys-fight-numbers-v1 (Helldivers research, locked 2026-12-02): health, hits and speeds as fight_* knobs
+        public float MaxHp => brute ? Knobs.Get("fight_knocker_hp", 12f) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
+        float Speed => hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
+        float HitDmg => brute ? Knobs.Get("fight_knocker_hit", 35f) : Knobs.Get("fight_siphon_hit", 25f);
+        float SwingS => brute ? Knobs.Get("fight_knocker_swing_s", 1.4f) : Knobs.Get("fight_siphon_swing_s", 1f);
+        float windT = -1f, backT; // Siphon strike: wind-up (the tell; -1 = none), then back off and come again
 
         public static int CountBreach() { int n = 0; foreach (var g in All) if (g && g.breach && !g.fleeing) n++; return n; }
 
@@ -124,11 +128,29 @@ namespace GrandEngine
                 else { MoveTo(en.transform.position, dt, true); return; }
             }
             if (hunter) { HunterTick(en, playerOk, pd, dt); return; }
-            // bite the Diver when close
-            if (playerOk && pd < (brute ? 2.3f : 1.5f) && !Calm)
+            // Siphon: after a strike it backs off for fight_siphon_backoff_s, then comes again (Helldivers' Scavenger)
+            if (backT > 0f)
+            {
+                backT -= dt;
+                if (playerOk && !brute) { var away = Flat(p - en.transform.position); if (away.sqrMagnitude > 0.01f && Free(p, away.normalized)) { Step(away.normalized, dt, 0.7f); return; } }
+                backT = 0f;
+            }
+            // the strike: a short wind-up (crouch + lunge back, the tell), then the hit if the Driver is still in reach
+            float reachM = brute ? 2.3f : 1.5f;
+            if (windT >= 0f)
+            {
+                windT -= dt; Face(playerOk ? en.transform.position : p + body.forward);
+                body.localScale = new Vector3(1.1f, 0.8f, 1.05f);
+                if (windT > 0f) return;
+                windT = -1f; body.localScale = Vector3.one; actT = SwingS; lunge = 1f; Sfx.Bite();
+                if (playerOk && pd < Knobs.Get(brute ? "fight_knocker_lunge_m" : "fight_siphon_lunge_m", brute ? 3f : 2.2f)) { en.Hurt(HitDmg); Telemetry.Log("raider_hit", "kind", brute ? "knocker" : "siphon", "dmg", HitDmg); }
+                if (!brute) backT = Knobs.Get("fight_siphon_backoff_s", 1.2f);
+                return;
+            }
+            if (playerOk && pd < reachM && !Calm)
             {
                 Face(en.transform.position);
-                if (actT <= 0) { actT = brute ? 1.4f : 1f; en.Hurt(brute ? 15f : 5f); lunge = 1f; Sfx.Bite(); }
+                if (actT <= 0) windT = Knobs.Get(brute ? "fight_knocker_windup_s" : "fight_siphon_windup_s", brute ? 0.45f : 0.3f);
                 return;
             }
             if (guardAt.HasValue && !fleeing)
@@ -174,7 +196,7 @@ namespace GrandEngine
             if (loot.Count >= Cap) { fleeing = true; return; }
             if (brute && !guardAt.HasValue) { int bs0 = NearestOpen(transform.position); if (bs0 >= 0) { targetEngine = true; tpos = Fight.WallPoint(bs0, transform.position); return; } } // raid addendum B: Knockers wreck their way to the engine
             if (biter && playerOk) { targetPlayer = true; return; }
-            if (!brute && !Calm && loot.Count == 0 && playerOk && pd < 5f) { targetPlayer = true; return; }
+            if (!brute && !Calm && playerOk && pd < Knobs.Get("fight_siphon_aggro_m", 8f)) { targetPlayer = true; return; } // sys-fight-numbers-v1: within 8 m a Siphon turns and fights (was 5 m, empty-handed only)
             var p = transform.position;
             float bd = float.MaxValue;
             foreach (var pl in Spill.All) { if (!pl || pl.ore.Count == 0) continue; float d = Flat(pl.transform.position - p).sqrMagnitude; if (d < bd) { bd = d; target = pl; tpos = pl.transform.position; } }
@@ -317,7 +339,7 @@ namespace GrandEngine
                 if (Flat(home - transform.position).magnitude < 1.2f) Escape();
                 return;
             }
-            float pounceM = Knobs.Get("hunter_pounce_m", 4f);
+            float pounceM = Knobs.Get("fight_hunter_pounce_m", 10f);
             if (dashCd > 0f) dashCd -= dt;
             if (hState == 4) // the dash: fast, straight, ends early against a building
             {
@@ -343,17 +365,18 @@ namespace GrandEngine
             }
             if (hState == 2) // the leap: a straight line, it can not turn
             {
-                float leapS = Knobs.Get("hunter_leap_s", 0.3f);
+                float leapS = Knobs.Get("fight_hunter_leap_s", 0.5f);
                 hT = Mathf.Min(1f, hT + dt / leapS);
                 var np = Vector3.Lerp(hFrom, hTo, hT);
                 var b = Grid.At(Grid.ToTile(np + Flat(hTo - hFrom).normalized * 0.5f));
                 if (b != null && !b.wrecked && Blocks(b)) hT = 1f; // hit a building: the leap ends there
                 else transform.position = np;
                 body.localPosition = new Vector3(0, Mathf.Sin(hT * Mathf.PI) * 0.7f, 0);
-                if (!hHit && playerOk && Flat(en.transform.position - transform.position).magnitude < 1.1f)
+                // test the whole path this frame, not just the end: at 20 m/s (and the bot's 8x time) one frame moves past the 1.1 m reach
+                if (!hHit && playerOk && SegDist(p, transform.position, en.transform.position) < Knobs.Get("fight_hunter_pounce_reach_m", 1.1f))
                 {
                     hHit = true;
-                    float dmg = Knobs.Get("hunter_pounce_dmg", 12f) * HunterDmgMult;
+                    float dmg = Knobs.Get("fight_hunter_pounce_dmg", 25f) * HunterDmgMult;
                     en.Hurt(dmg); en.Knock(Flat(hTo - hFrom).normalized * 6f);
                     Telemetry.Log("hunter_pounce", "hit", true, "dmg", dmg);
                 }
@@ -384,7 +407,7 @@ namespace GrandEngine
             if (pd < 1.5f)
             {
                 Face(en.transform.position);
-                if (actT <= 0) { actT = 0.5f; en.Hurt(Knobs.Get("hunter_bite_dps", 6f) * 0.5f * HunterDmgMult); lunge = 1f; Sfx.Bite(); }
+                if (actT <= 0) { actT = Knobs.Get("fight_hunter_claw_s", 0.6f); en.Hurt(Knobs.Get("fight_hunter_claw", 12f) * HunterDmgMult); lunge = 1f; Sfx.Bite(); }
                 return;
             }
             // the pounce token: the holder closes in, then tells
@@ -405,7 +428,10 @@ namespace GrandEngine
                     }
                     MoveTo(en.transform.position, dt); return;
                 }
-                var aim = Flat(en.transform.position - transform.position); if (aim.sqrMagnitude < 0.01f) aim = body.forward;
+                // aim where the Driver will be: lead their walk by fight_hunter_lead of the tell + half the leap. A dash in the
+                // tell still dodges (the aim is locked), plain walking sideways no longer does.
+                float leadS = Knobs.Get("fight_hunter_lead", 0.7f) * (Knobs.Get("hunter_pounce_tell_s", 0.5f) + 0.5f * Knobs.Get("fight_hunter_leap_s", 0.5f));
+                var aim = Flat(en.transform.position + Fight.PlayerVel * leadS - transform.position); if (aim.sqrMagnitude < 0.01f) aim = body.forward;
                 hTo = aim.normalized; // hTo holds the locked direction during the tell
                 hState = 1; hT = Knobs.Get("hunter_pounce_tell_s", 0.5f); HeadGlow(true); Sfx.Squeal(false);
                 Telemetry.Log("hunter_tell");
@@ -428,6 +454,14 @@ namespace GrandEngine
             if (!Free(p, want)) { orbitDir = -orbitDir; want = -tan; }         // still blocked: turn around along the circle
             if (!Free(p, want)) { MoveTo(en.transform.position, dt); return; } // boxed in: walk at the Driver (it steps around)
             Step(want, dt, 0.8f);
+        }
+
+        // Flat distance from point c to the segment a-b.
+        static float SegDist(Vector3 a, Vector3 b, Vector3 c)
+        {
+            var ab = Flat(b - a); var ac = Flat(c - a); float l = ab.sqrMagnitude;
+            float t = l < 1e-6f ? 0f : Mathf.Clamp01(Vector3.Dot(ac, ab) / l);
+            return (ac - ab * t).magnitude;
         }
 
         void StartDash(Vector3 to, float cd, string kind)

@@ -152,6 +152,9 @@ namespace GrandEngine
                     if (k > 0) Fill(new Rect(r.x, r.y, r.width * k, r.height), hc);
                 }
                 GUI.Label(new Rect(hr.x + 12 * s, hr.y + 60 * s, hr.width - 24 * s, 22 * s), $"carry {en.carry.Count}", Txt(15, CSteelHi));
+                if (Fight.On && !en.Dead) // sys-fight-numbers-v1: the mag (placeholder until the UI ammo work lands)
+                    GUI.Label(new Rect(hr.x + 12 * s, hr.y + 60 * s, hr.width - 24 * s, 22 * s), Fight.Reloading ? "RELOADING" : $"{Fight.Ammo} / {Fight.Mag}",
+                        Txt(15, Fight.Reloading || Fight.Ammo <= Fight.Mag / 5 ? CDanger : CBone, false, TextAnchor.MiddleRight));
                 if (en.HurtAgo < 0.25f) Fill(new Rect(0, 0, W, H), new Color(1f, 0.1f, 0.05f, 0.18f * (1f - en.HurtAgo / 0.25f)));
                 if (!en.Dead && f < 0.5f) // #36: a red screen edge below half health, pulsing faster below a quarter
                 {

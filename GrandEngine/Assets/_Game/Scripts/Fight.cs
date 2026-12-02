@@ -9,8 +9,40 @@ namespace GrandEngine
     public class Fight : MonoBehaviour
     {
         // ---- tuning (numbers from the slice 2 plan)
-        public const float SwitchTime = 0.6f, FireRate = 5f, GunRange = 35f, GunDamage = 1f;
+        public const float SwitchTime = 0.6f;
+        // sys-fight-numbers-v1 (Helldivers research, locked 2026-12-02): the gun as fight_* knobs
+        public static float FireRate => Mathf.Max(0.5f, Knobs.Get("fight_fire_rate", 10f));
+        public static float GunRange => Knobs.Get("fight_range_max", 25f);           // no hits past this
+        public static float GunDamage => Knobs.Get("fight_gun_dmg", 1f);
+        public static float FalloffFrom => Knobs.Get("fight_falloff_from_m", 12f);    // full damage up to here...
+        public static float FalloffFloor => Knobs.Get("fight_falloff_floor", 0.25f);  // ...down to this share at GunRange
+        public static float SpreadDeg => Knobs.Get("fight_spread_deg", 2f);           // half-cone
+        public static int Mag => Mathf.Max(1, Knobs.GetI("fight_mag", 30));
+        public static float ReloadS => Knobs.Get("fight_reload_s", 1.8f);
+        public static int Ammo = 30; public static float ReloadT; // ReloadT > 0 while reloading (counts down)
+        public static bool Reloading => ReloadT > 0f;
+        public static Vector3 PlayerVel; static Vector3 lastPos; static bool hasLastPos;
+        // Engineer.hp's field initializer reads this, so it stays a const (Knobs can't load in a constructor); 100 = the locked value
         public const float DiverHp = 100f, RunMult = 1.5f;
+        // Damage share at a distance: 1 up to FalloffFrom, then down in a straight line to FalloffFloor at GunRange.
+        public static float Falloff(float d) => d <= FalloffFrom ? 1f : Mathf.Lerp(1f, FalloffFloor, Mathf.InverseLerp(FalloffFrom, Mathf.Max(FalloffFrom + 0.01f, GunRange), d));
+        static void StartReload() { if (!Reloading && Ammo < Mag) { ReloadT = ReloadS; Sfx.Deny(); Telemetry.Log("reload", "left", Ammo); } }
+        // One round out of the mag; false (and a reload starts) when it is empty.
+        static bool TakeRound()
+        {
+            if (Reloading) return false;
+            if (Ammo <= 0) { StartReload(); return false; }
+            Ammo--; if (Ammo <= 0) StartReload();
+            return true;
+        }
+        static Vector3 Spread(Vector3 dir)
+        {
+            float s = SpreadDeg; if (s <= 0f) return dir;
+            var r = Random.insideUnitCircle * Mathf.Tan(s * Mathf.Deg2Rad); // uniform over the cone's disc
+            var right = Vector3.Cross(Vector3.up, dir); if (right.sqrMagnitude < 0.001f) right = Vector3.right; right.Normalize();
+            var up = Vector3.Cross(dir, right);
+            return (dir + right * r.x + up * r.y).normalized;
+        }
         public static float DownTime => Knobs.Get("down_time_s", 6f); // #36: 8 -> 6
         public static float DashM => Knobs.Get("dash_m", 3f);
         public static float DashCd => Knobs.Get("dash_cd_s", 1f);
@@ -123,7 +155,7 @@ namespace GrandEngine
             Charges = 0; Tier1Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
-            pending.Clear(); Gleaner.All.Clear(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; RaidHunters = HunterKills = 0;
+            pending.Clear(); Gleaner.All.Clear(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; Ammo = Mag; ReloadT = 0f; PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();
@@ -158,7 +190,15 @@ namespace GrandEngine
             }
             HitMarkT -= Time.unscaledDeltaTime;
             fireT -= dt;
-            if (look && In.LeftHeld && en && !en.Dead && fireT <= 0) { fireT = 1f / FireRate; ShootFromCamera(); }
+            if (en && dt > 0f) // the Driver's ground velocity, smoothed (hunters lead their pounce with it)
+            {
+                var ep = en.transform.position; ep.y = 0f;
+                if (hasLastPos) { var v = (ep - lastPos) / dt; PlayerVel = v.sqrMagnitude > 400f ? Vector3.zero : Vector3.Lerp(PlayerVel, v, 1f - Mathf.Exp(-10f * dt)); } // > 20 m/s = a respawn or a knock: ignore
+                lastPos = ep; hasLastPos = true;
+            }
+            if (ReloadT > 0f && (ReloadT -= dt) <= 0f) { ReloadT = 0f; Ammo = Mag; }
+            if (look && In.Down(K.Rotate)) StartReload(); // R = reload in fight mode
+            if (look && In.LeftHeld && en && !en.Dead && fireT <= 0 && TakeRound()) { fireT = 1f / FireRate; ShootFromCamera(); }
             if (dt <= 0) return;
 
             T += dt;
@@ -648,7 +688,7 @@ namespace GrandEngine
         public static int BotFire(Vector3 dir)
         {
             var en = Engineer.I;
-            if (!en || en.Dead || fireT > 0) return -1;
+            if (!en || en.Dead || fireT > 0 || !TakeRound()) return -1; // the bot keeps the same mag + reload rules
             fireT = 1f / FireRate;
             var from = en.transform.position + Vector3.up * 1.3f;
             var muzzle = from + Quaternion.Euler(0, Yaw, 0) * new Vector3(0.3f, 0, 0.55f);
@@ -660,14 +700,16 @@ namespace GrandEngine
         static string GunTail => $", shots {rShots}, hits {rHits}, fire_s {rShots / FireRate:0}";
         static bool Shoot(Vector3 from, Vector3 dir, float range, Vector3 muzzle)
         {
+            dir = Spread(dir); // sys-fight-numbers-v1: 2 deg half-cone; the bot's shots spread the same
             var end = from + dir * range;
             bool hitOne = false;
             if (Physics.Raycast(from, dir, out var hit, range, ShotMask, QueryTriggerInteraction.Ignore))
             {
                 end = hit.point;
+                float dmg = GunDamage * Falloff(hit.distance);
                 var g = hit.collider.GetComponentInParent<Gleaner>();
-                if (g) { g.Hit(GunDamage, dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; }
-                else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(GunDamage, true); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; } }
+                if (g) { g.Hit(dmg, dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; }
+                else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(dmg, true); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; } }
             }
             if (raidLive) { rShots++; if (hitOne) rHits++; }
             Tracer.Make(muzzle, end);
