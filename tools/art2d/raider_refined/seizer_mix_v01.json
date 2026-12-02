@@ -1,0 +1,61 @@
+{
+ "out": "Art - Seizer mix refined v01.png",
+ "title": "Seizer mix refined v01: concept 13 hulk + design B (crab) arms. Build guide for the Blender stage 1 model",
+ "sub": "Codex base + Art pass v02 (16 colours + held lights, 1 texel = 2 px). Ideas only: the shapes are built in Blender, the colours come from our palette. No GPU used.",
+ "turnaround": "codex_seizer_mix_turnaround_artpass_v02.png",
+ "pose": "codex_seizer_mix_pose_artpass_v02.png",
+ "crop": [
+  0,
+  200,
+  1536,
+  540
+ ],
+ "view_labels": [
+  "Front (Master 1.8 m, far left)",
+  "Side: hump + plank route",
+  "Back: tail ramp",
+  "3/4 front"
+ ],
+ "label_x": [
+  30,
+  345,
+  835,
+  1105
+ ],
+ "pose_labels": [
+  "Fed and climbed: tail lifted, ramp torn and hanging",
+  "Firebox between the arm roots"
+ ],
+ "pose_split": 0.63,
+ "notes": [
+  "Size (settled): 8-10 m tall with the arms up, ~5 m wide,",
+  "  ~9 m long. Body top ~4.5 m; hump ~6 m.",
+  "Arms (design B): raised high and open, claw tips ~9 m;",
+  "  they hang ~4 m out from the body (the seize reach),",
+  "  so the firebox shows from the front AND the side.",
+  "Firebox door ~1.5 m wide, ~4 m up, facing forward",
+  "  between the arm roots: the brightest thing, #A86CFF.",
+  "Couplings: pale steel collars ~1.2 m round at each arm",
+  "  root (the shoulders), as Systems asked (§8c).",
+  "Hump: rows of round cylinder heads, never a box.",
+  "Climbing route (Systems): a plank-and-rung ramp from",
+  "  the tail tip up the back to the firebox. The ramp is",
+  "  its own piece (it can tear off and hang on a chain).",
+  "Tail: ~5 m, segmented, can lift for the sweep.",
+  "Scavengers ~1.3 m with amber lanterns #FFB04A.",
+  "",
+  "Low poly at 4 verts/m (creature rate); 64 px/m textures.",
+  "Body #6A2E28 to #7A3A2E, worn #8A4A3A; iron #3E3A40.",
+  "",
+  "Watch: Codex drew the side view ~20 m long; build ~9 m.",
+  "Watch: the Master is too big in the pose (perspective)."
+ ],
+ "raw": "codex_seizer_mix_turnaround_v01, codex_seizer_mix_pose_v01",
+ "prompts": "SM1, SM2",
+ "pose_crop": [
+  0,
+  130,
+  1536,
+  940
+ ]
+}
