@@ -89,3 +89,19 @@ writeWav(path.join(outDir, "heat_strip_30s.wav"), render(30, (t, EN, HV) => {
   if (t < 24) { EN.heat = Math.min(1.08, t / 22 * 1.08); EN.x = pull(t, 3.2, 0.8); EN.thr = EN.x > 0.02 ? 1 : 0; }
   else if (!EN._shipped) { EN._shipped = 1; HV.vent = Math.min(1, EN.heat * 1.3); EN.heat *= 0.4; EN.x = 0; EN.thr = 0; }
 }));
+// near-red push (director 12-03: "more intense and rising in the shift" near the red), before and after.
+// "old" = heatPush 0 (the Lab before the push), "new" = heatPush 1. Below heat 0.8 the two are the same, sample for sample.
+for (const [tag, pv] of [["old", 0], ["new", 1]]) {
+  M.live.sound.heatPush = pv;
+  reset(); seed = 781; M.HV.seed = 0x2545F491;
+  writeWav(path.join(outDir, `heat_6_near_red_${tag}.wav`), render(7, steady(0.95, true)));
+  reset(); seed = 782; M.HV.seed = 0x2545F491; // the climb into the red: heat 0.75 -> 1.02 over 12 s, revving to the shift point
+  writeWav(path.join(outDir, `heat_7_climb_${tag}.wav`), render(14, (t, EN, HV) => {
+    EN.heat = Math.min(1.02, 0.75 + t / 12 * 0.27); if (t === 0) HV.hs = 0.75; EN.x = pull(t, 2.6, 0.4); EN.thr = EN.x > 0.02 ? 1 : 0; }));
+  reset(); seed = 779; M.HV.seed = 0x2545F491;
+  writeWav(path.join(outDir, `heat_8_strip_${tag}.wav`), render(30, (t, EN, HV) => {
+    if (t < 24) { EN.heat = Math.min(1.08, t / 22 * 1.08); EN.x = pull(t, 3.2, 0.8); EN.thr = EN.x > 0.02 ? 1 : 0; }
+    else if (!EN._shipped) { EN._shipped = 1; HV.vent = Math.min(1, EN.heat * 1.3); EN.heat *= 0.4; EN.x = 0; EN.thr = 0; }
+  }));
+}
+M.live.sound.heatPush = 1;
