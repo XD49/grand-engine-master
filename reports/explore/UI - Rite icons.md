@@ -34,3 +34,8 @@ All of them are made by `tools/ui-mockups/rite_icons_v01.py`, drawn by hand pixe
 - Style B re-coloured: the shapes are dark bronze #6E5236, the rivets #5A4230, and the small Shift gear is worn #86673F. Brass appears only on the rubbed top edge (#B08A48) and the Ship lever grip (#D8A24A, a grip). White-heat accents and the red zone are unchanged.
 - Pictures: `reports/board/img/UI Designer - Rite icons options v02.png`, `... page v02.png`, and the masters in `rite-icons-v02/`. Script `tools/ui-mockups/rite_icons_v02.py`. v01 is kept.
 - The ch6 card 8 v02 plate still uses the v01 icons. Swap them in on the next run if GM wants.
+
+## v03: square (director REVISE (a), 2026-12-02)
+- The director's note: square works better; keep the carved-boss colours.
+- **S1 riveted square (pick)** vs **S2 chamfered square.** Same glyphs and colours as v02. The Ship grip is world brass #D8A24A, not the HUD yellow.
+- Files: `UI Designer - Rite icons square options v03.png`, `... page v03.png` (S1), and `rite-icons-v03/`. Script `tools/ui-mockups/rite_icons_v03.py`. Card `of-ui-rite-icons-r2`.

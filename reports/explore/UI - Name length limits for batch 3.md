@@ -37,3 +37,8 @@
 ## Open
 - Research node (tier 3 mock, 2026-12-03): the name has 160 px in Bold 16, about 25 typical characters, so the 24-character tech limit holds. "Engine tolerance IV" is 112 px.
 - If a building must keep a long name, the tile label can wrap to two lines. That costs about 14 px of height per tile row, so it's a card, not a default.
+- Batch 3 check (GM's tier 0–2 list, 2026-12-03): every name fits.
+  - **Build tile (54 px):** Test bench 45 is the widest new name; Assembler 44 and Inserter 34.
+  - **Tech node (160 px):** Engine tolerance III 112 is the widest; Bench speed I 81, Test benches 78, Coil winding 70.
+  - **Codex list (182 px):** The Test bench 90; The Coil 47.
+  - **Follow-up (GM, same day):** Deeper tray (node 68 px) and Charge sockets I / II (97 / 101 px) fit, of 160. Rack is still unnamed (its job is a GAP).

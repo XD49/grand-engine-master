@@ -37,3 +37,9 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 - **Tier 3 names DECIDED** (GM's list).
 - **Rite icons REVISE:** square layout + carved-boss colours. **Codex directions REVISE:** cast plate clean/grime + field tags details/palette/brass-like edging, no hanging tag.
 - Not re-run (historic, pre-PS2 or comparison cards): hud_accent_v01, wb9, blowby/fight/research HTML mocks.
+
+## Codex mix v02 (2026-12-03, item 3 of the 12-02 answers)
+- Card of-ui-codex-mix (rec M2 Copper caps; M1 brass caps drew small and near the #F2B226 bar yellow). 7 Codex images (1 test with red creatures, kept out in `_codex/try1_v02/`).
+- Scripts: `tools/ui-mockups/codex_ui_jobs_v02.py` (3 images attached: layout + D1 v01 + D2 v01), `codex_ui_pass_v02.py`. Prompts in the source log.
+- Siphon fleeing marker → white-heat #FFD98A: Lead OK, spec §10C says PROPOSED until the director sees it.
+- After a pick: set real text in our fonts, then the map + markers job (≤10 images).
