@@ -47,7 +47,9 @@ Work-list rows #20, #30 and #42 are closed (Home Lead, fbfbb21). #36 first raid 
   - GAP 8 corrected: heat lights open faces' quarters; faces open by pry bar (one per tier complete) + breach fight. Radius by shipping stage.
   - GAP 10 new: `Power.HeatR` swells 6% per gear step above x1 for the 40 s after-ship lift, then eases back (breathing edge vs "never shrinks").
   - My answers to GM (Systems picks, not locked): no night frost; M1 = Home only, points of interest later except the nest; first nest outside the Gasket past ring 2 on the front side (code still uses the old 120 m ground, Nest.cs Make: Coder item); Knocker comes with the first nest (herald guard; every 2nd raid from +10 min, every raid from +30 min); Sound's 3-knock charge tell ok in principle, needs a knob.
-- **Next:** fold in any GM replies; wait for ch 7–9/11 if Systems is asked.
+- GM applied all ch 1–3 fixes. GM's ch 10 notes folded in: GAP 4 closed, Noise = ring on screen, Knocker answered (smashes anything en route to the nearest open face; charge on hit 3 s at 6 m/s, no charge tell; comes with the first nest).
+- Sound (via Office Lead relay): Knocker charge tell 3 knocks ~0.6 s = yes, PROPOSED, needs a knob `fight_knocker_charge_tell_s` (home build work); bar tick base 1/s (+15%/gear step, fire, research), about 1–3/s, so the 6/s sound cap rarely triggers.
+- **Next:** fold in any further GM/Sound replies; wait for ch 7–9/11 if Systems is asked.
 
 ## Next step
 - The bot plan goes to PC1 after Coder 1's plans 4+5 land (Office Lead, 2026-12-02). The branch is with the Home Lead for merging.
