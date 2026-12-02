@@ -39,6 +39,9 @@ Work-list rows #20, #30 and #42 are closed (Home Lead, fbfbb21). #36 first raid 
 - Play-facts list written: `reports/world-book/Systems - play facts for cross-check.md` (uncommitted). Sent to GM. **Samples cross-checked 2026-12-02** (GM `wt-gm/reports/world-book/01 …` and `05a …`). Notes sent to GM with a copy to the Office Lead: orbit 5.5 m and 2 pounce tokens; kill charge 0.03 is live (not a gap); frost grows per stage, not per ship; first raid is 10 Siphons + 3 Glowplugs; death spark is visual only; birds out, with lanterns showing in the fog as my suggestion. Ch1 GAP 6 (frost after a stall) answered and closed: earned ground is never lost, and the meltdown creep is look only; no card. GM applied all fixes. Next: ch 10, after the samples pass.
 - Home departments are paused: the bar pile spec and the PC1 bot plan wait at home.
 
+## World Book (director 2026-12-02 ~16:00Z: the book is the main job; PC1 plans and build work wait)
+- **Ch 10 draft v0 written:** `reports/world-book/10 - World rules in play.md` (11 rules: Locked/Built basis, how each is felt, lore link; 7 GAPS; no new PROPOSED). Uncommitted. Next: GM cross-check, then fold in notes; cross-check GM's ch 2–6 as they come.
+
 ## Next step
 - The bot plan goes to PC1 after Coder 1's plans 4+5 land (Office Lead, 2026-12-02). The branch is with the Home Lead for merging.
 - Bar pile spec sent (uncommitted, for the Office Lead to commit).
