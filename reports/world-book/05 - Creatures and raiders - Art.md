@@ -15,7 +15,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**.
 
 | Creature | Shape | Size | Its one light | From the iso camera |
 |---|---|---|---|---|
-| **Siphon** | **tall hunch**: leaning body, sack on its back, hose snout, lantern on a stalk | body 1.3 m, lantern ~1.5 m (grey box s0 capsule) | lantern, amber `#FFB04A` | a dot with an amber light |
+| **Siphon** | **tall hunch**: leaning body, sack on its back, hose snout, lantern on a stalk | body 1.3 m, lantern ~1.5 m (grey box s0 capsule) | lantern, amber `#FFB04A` (PROPOSED, see §3) | a dot with an amber light |
 | **Glowplug** | **flat arrow**: low wedge, back fins, plug-head nose, cable tail | 1.8 × 0.9 m | plug tip, tell orange `#FF7040` (eyes dim ember `#B8452E`) | a wedge with a grey tip |
 | **Knocker** | **block**: flat box on two thick legs, piston ram on one side | 1.6 × 2.0 × 1.4 m | glowing slit, danger red `#FF3B2E` | a big square with a red slit |
 | Master (for scale) | round head, steel body | 1.8 m | none; yellow `#F2B226` | a dot with a yellow bar |
@@ -31,6 +31,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**.
 - Only the front ones show bodies, black against the thinned fog at the frost line.
 - Glowplugs show only dim ember eyes until a tell; a Knocker shows its red slit.
 - PROPOSED rule: **nothing else in the dark is amber.** Your own lights are white and yellow, so an amber dot always means Siphon.
+- **PROPOSED colour change (needs a card):** the locked grey-box colour plan (art-colours) gives Siphon lanterns the tell orange `#FF7040`, the same as the Glowplug's tell. This sheet draws them **amber `#FFB04A`** instead, so a pounce tell is never lost in a string of lanterns. If the director says no, the lanterns go back to `#FF7040` and the Glowplug tell needs another cue (the collar alone).
 
 ## 4. The Knocker's piston arm (row 2 right; DRAFT)
 Three frames against the Master's steel wall:

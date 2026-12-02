@@ -43,7 +43,7 @@ Plan at the same scale, north up, stage 0 (south open, R 50) and stage 2 (south 
 
 ## 5. The Blow-by at a port (row 3 middle; Locked look, DRAFT picture)
 - The bank (smoke #3A3230 over the frost) rolls through the 25 m port and **thins at the frost line**; on the warm side the ground is clear.
-- **Lanterns show first** (#FFB04A), then raiders step out near the base.
+- **Lanterns show first** (drawn amber #FFB04A; PROPOSED change from the locked tell orange #FF7040, see ch 5 Art §3), then raiders step out near the base.
 - PROPOSED: the bank never crosses the frost line in full density. It ends in a soft 3–5 m feather, so it matches the frost edge's soft look.
 - Sound's raid tell (wind hush, gust, lantern rattle, roar) lines up with: gust = dust and frost lift at the port, rattle = lanterns appear.
 

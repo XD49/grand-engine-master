@@ -19,6 +19,12 @@ Updated 2026-12-02 by the Office Art Director. Keep this current so the move bac
 | 5 | World palette board (ch 1 sheet 1-B) | **v01 done** (2D) | `reports/board/img/Art - World palette v01.png`; `tools/art2d/draw_world_palette_v01.py` |
 | 6 | Glowplug s1 sheet (GPU job b) | **v02 done** (Eevee + ray tracing; v01 kept). Deep night frame still very dark (gap) | `reports/board/img/Art - Glowplug s1 v02.png`; `tools/blender/make_glowplug_sheet_s1_v0{1,2}.py`; `tools/art2d/compose_glowplug_sheet_s1_v02.py`; `ArtSource/Creatures/Glowplug/PH_Glowplug_s1_v0{1,2}.blend` + `renders/s1_v0{1,2}/` |
 | 7 | Ch 1 key image (GPU job a, sheet 1-A) | **v01 DRAFT done**: Eevee base v04 + depth v04 + ComfyUI paint-overs (pick v02 s11). AI = reference only; breaks listed on the sheet | `reports/board/img/Art - Ch1 key image v01.png`; `ArtSource/KeyArt/ch1_home_dusk/`; `tools/blender/make_keyimage_ch1_v0{1..4}.py`, `make_keyimage_ch1_depth_v04.py`; `tools/comfy/comfy_sdxl_cn_v02.py`; `tools/art2d/compose_keyimage_ch1_v01.py` |
+| 8 | World Book ch 2 Art | **written** (sheet v02; v01 kept) | `reports/world-book/02 - History and the Ancients - Art.md`; `img/Art - Ch2 history and the Ancients v02.png`; `tools/art2d/draw_ch2_history_v0{1,2}.py` |
+| 9 | World Book ch 3 Art | **written** (sheet v02 over LD's v07 renders; v01 kept). Leans no brass gutter | `reports/world-book/03 - The Grand Engine - Art.md`; `img/Art - Ch3 the Grand Engine v02.png`; `tools/art2d/draw_ch3_engine_v0{1,2}.py` |
+| 10 | World Book ch 4 Art | **written** (sheet v02: rings measured from the face; v01 drew them from the centre, kept). Night frost: drop. Barrier: leans chasm | `reports/world-book/04 - Places - Art.md`; `img/Art - Ch4 places v02.png`; `tools/art2d/draw_ch4_places_v0{1,2}.py` |
+| 11 | World Book ch 5 Art | **written** (sheet v02; v01 kept). GAP 1 answered: Siphon tall hunch / Glowplug flat arrow / Knocker block | `reports/world-book/05 - Creatures and raiders - Art.md`; `img/Art - Ch5 creatures v02.png`; `tools/art2d/draw_ch5_creatures_v0{1,2}.py` |
+| 12 | World Book ch 7 Look | **written** (sheet v01: value check, materials, PS2 method, sheet index) | `reports/world-book/07 - Look - Art.md`; `img/Art - Ch7 look at a glance v01.png`; `tools/art2d/draw_ch7_look_v01.py` |
+| 13 | World Book ch 7b workflow | **written** (sheet v01 on the real ch 1 job) | `reports/world-book/07b - How Art makes pictures - Art.md`; `img/Art - Ch7b how Art makes pictures v01.png`; `tools/art2d/draw_ch7b_workflow_v01.py` |
 
 ## Waiting on
 - Office Lead: commit the uncommitted files in `wt-art` as `office/art`.
@@ -29,6 +35,9 @@ Updated 2026-12-02 by the Office Art Director. Keep this current so the move bac
 - Director: the Offering Table brass-vs-"yours"-yellow question (see the sheet).
 
 ## Known gaps (listed, not fixed)
+- **Ch 7 GAP 7-1:** locked enemy body `#6A2E28` (and recess `#4A2620`) is below the locked `#404040` value floor. Art recommends lifting the base to `#7A3A30`; needs the director.
+- Siphon lanterns drawn amber `#FFB04A` (world palette v01) vs art-colours' tell orange `#FF7040`: needs a card.
+- Missing sheets: Siphon s1, Knocker s1, the Master, points of interest, the Cold Smoke edge (all need a GPU clearance).
 - Old pictures that still say "Waking Engine" / "Grand Ignition" / "Driver": listed in `01 - The world in one page - Art.md` §6. Not redrawn yet (Office Lead's order).
 - Key image v01: the glow comes from the stair (rule: fire only in the mouths), the figure isn't yellow, and the forecourt post blocks the face. Fix in the next pass.
 - Glowplug s1 v02 deep-night frame: the bodies barely read.
