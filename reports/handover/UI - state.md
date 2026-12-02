@@ -51,3 +51,7 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 
 ## Rite icons DECIDED (2026-12-03): S1 riveted square
 - Final masters in `reports/board/img/rite-icons-final/` (`tools/ui-mockups/rite_icons_final.py`); the spec is in `reports/explore/UI - Rite icons.md` §Final. GM was told to swap the ch3 card 8 and ch7/ch10 page builds from page v02 to page v03.
+
+## Art state icons: NoInput v03 checked (2026-12-03)
+- `wt-art/reports/art/ui/state_icons/ICO_State_NoInput_v03.png`: 64 px, hard alpha, 7 colours; the hopper reads at 32 px. Nit closed.
+- Open question (to Art + Lead, not a blocker): the No power / No input frames are #D8A24A (world brass since the HUD accent went to #F2B226). Keep as the "attention" amber, or move to #F2B226?
