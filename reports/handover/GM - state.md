@@ -26,7 +26,12 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - `reports/world-book/01 - The world in one page.md`
   - `reports/world-book/05a - Glowplug (sample entry).md`
   - Art sections say "pending". Cross-check notes sent to Sound, UI and Systems.
-- Next: the director checks the samples; then chapters 2-6.
+- **Cross-check applied (2026-12-02):**
+  - All of Systems' fixes are in: frost grows per rebuild, circling at 5.5 m, 2 pouncers 0.35 s apart, flank dash 14 m/s, kill charge 0.03 (built, so 05a GAP 2 is closed), first raid 10+3 ×0.75, death streak visual only.
+  - Sound's parts (`01 ... - Sound.md`, `05a ... - Sound.md` in wt-sound) are cited in §5 and §6.
+  - New ch1 GAPS: cylinder count (4×4 lore vs the "6 in a row" sound), frost-return time, raid world tell (combined proposal, no birds).
+  - Sound was told to fit 05a to the live knobs; Systems was thanked and asked to set the frost-return time.
+- Next: UI's notes; the director checks the samples; then chapters 2-6.
 
 ## Open tasks
 | Task | Status | Files | Done looks like |
