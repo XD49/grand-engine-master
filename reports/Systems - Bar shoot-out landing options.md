@@ -1,5 +1,67 @@
 # Systems: bar shoot-out landing options (2026-12-02)
 
+## DECIDED: the fountain is VFX only, and the bars drop into the shelf (director, 2026-12-02)
+Options A, B and C below are **out**. The director said: "reduce the scope… let the shoot out only the vfx. For now the ore just dropped into the tray." No new card.
+
+### 1. The bar mouths: one per zone, three in all
+- **Where:** in the south face (the factory side), just above the P2 shelf's back edge (o 0), at the centre of each zone:
+
+  | mouth | x | zone |
+  |---|---|---|
+  | `BarMouth_Iron` | −3 | iron, columns −4..−2 |
+  | `BarMouth_Any` | 0 | any, −1..+1 |
+  | `BarMouth_Copper` | +3 | copper, +2..+4 |
+
+  - The Any mouth reuses the Casting Wheel notch under the deck grate (x ±1.2, y 1.3..2.2), so the bar visibly comes off the Wheel. The side mouths sit between the notch (±1.2) and the stair slot (±4.6), so nothing clashes.
+  - This matches the GM's "Offering Table, 3 spouts".
+- **Size:** an opening 0.6 m wide and 0.4 m tall, with its sill at **y 1.1**. A short brass lip runs out to o +0.3 and tips down. That is 0.6 m above the shelf top (0.5), so the bar drops in clear view, below the deck (3.9) and the picking inserters (row 2, o 2..3).
+- **Which mouth:** the bar's zone from `ShelfZones()[output.Count − 1]`. This works with or without the `shelf_sort` upgrade: without it, bars fill the zones in order, as the shelf logic already does.
+- **The drop (scripted, no Rigidbody):**
+  1. The bar appears 0.3 m inside the mouth.
+  2. It slides out along the lip at `bar_drop_push` 1.5 m/s.
+  3. It falls 0.6 m to the shelf (about 0.35 s).
+  4. It slides along its zone, slowing at `bar_drop_decel` 5 m/s², to a random rest spot inside the zone: o 0.4..1.6, column ±0.4 off the zone centre (±1.2 for Any). It must not cross a zone border.
+  5. It makes one clink, rests, its glow fades, and it goes after `bar_drop_life` 2.5 s, as today.
+  - A pile that stays until the bar is picked is a later visual task, not part of this.
+
+### 2. Timing
+- **One bar per forge tick.** That is already the case: `BarFly` is called once for each bar in `ProcessQueue` (EngineCore.cs:191). A tick is `GameState.BarTime` 1.0 s divided by the burn speed, so late burns run up to about 14 bars/s, roughly 5 per mouth. The drop takes about 1 s and the bars overlap, which is fine.
+- Keep the visual cap (`flying > 40` → skip the model, still count the bar).
+- If several bars come out in one frame (a lag catch-up), stagger them 0.05 s apart.
+
+### 3. The VFX fountain (no bars in it)
+On each forge tick, a burst of sparks and glow comes out of the old spout at the same spot as today (1 m inside the face, 7 m up), tinted with the bar's ore colour. It keeps the rhythm and the lift the director likes. The sparks die in the air, so nothing appears to land far off.
+
+| knob | value | meaning |
+|---|---|---|
+| `fountain_on` | 1 | 0 = off |
+| `fountain_sparks` | 6 | sparks per bar |
+| `fountain_v_out` | 3.5..6 | outward speed (m/s), same as today's throw |
+| `fountain_v_up` | 5..8 | upward speed (m/s), same as today |
+| `fountain_v_side` | ±2 | sideways speed (m/s) |
+| `fountain_life` | 0.9 | seconds; sparks fade out before they come down near the shelf |
+| `fountain_size` | 0.08 | spark size (m) |
+| `fountain_glow` | 6 | spout light intensity per burst (decays over 0.3 s; one light, not one per spark) |
+| `fountain_max` | 300 | particle cap |
+
+Use one Unity ParticleSystem at the spout and `Emit(n)` per bar, not primitives. The Coder's version is a placeholder; Art can restyle the particles later.
+
+### 4. What the Coder changes in `EngineCore.BarFly`
+1. Split it into `Fountain(bar)` (the particle burst above) and `BarDrop(bar, zone)` (the scripted drop from the zone's mouth). `ProcessQueue` calls both at line 191.
+2. Remove the Rigidbody throw (the speeds at lines 146–150). Keep the old throw only when there is no shelf (`!Layout.HasShelf`, `greybox_model 0`), so the old trays still work.
+3. Mouth positions: read the empty nodes `BarMouth_Iron`, `BarMouth_Any` and `BarMouth_Copper` from the grey box FBX. Until the nodes exist, use the knobs `bar_mouth_x` 3 (±x for the side mouths), `bar_mouth_y` 1.1 and `bar_mouth_o` −0.3. Spout position: the node `BarSpout`, or the knobs `fountain_o` −1 and `fountain_y` 7.
+4. New knobs in knobs.csv: the `fountain_*` and `bar_drop_*` rows above, plus `bar_mouth_*`.
+5. Tests: no change to `output`, `GameState` or the shelf counts. This is visual only, and the existing tests must still pass.
+
+### 5. The Level Designer: empty nodes and holes in the grey box FBX (rule 17)
+- `BarMouth_Iron` (−3, o −0.3, y 1.3), `BarMouth_Copper` (+3, o −0.3, y 1.3), `BarMouth_Any` (0, o −0.3, y 1.5; it sits on the notch's sill at 1.3, so it drops 0.8 m). These are the points a bar appears from, inside each opening.
+- `BarSpout` (0, o −1, y 7), where the fountain comes from.
+- Cut two 0.6 × 0.4 m openings with lips at x ±3 (sill y 1.1). The Any mouth uses the Casting Wheel notch.
+- The south face first; mirror ×4 like the rest.
+
+---
+*(Below: the earlier options, kept for the record.)*
+
 **Director (playtest):** "When the engine ignition finishes, I like that the ore shoots out like now, but it shoots further than the tray we designed. Can we have solutions proposed?"
 
 **Picture for the card:** `ArtSource/Board/Engine/bar_landing.png` (script `make_bar_landing.py`, side view: Today, A, B, C). The arcs are computed with Unity's gravity (9.81), not hand-drawn.
