@@ -137,6 +137,22 @@ Date: 2026-12-03. Seat: Office Art 3D. Read-only research: official developer do
 - **Test B, only if A fails:** `multiview_to_model` with the Codex v02 front / left (claw side) / back views, same settings, then the same segmentation.
 - **Blender pass:** the same cameras and lights as the Meshy compare. Count triangles, parts and open edges.
 
+## 9. The director's recipe (Tripo Studio website, Knocker, 2026-12-03)
+The director made their own Knocker on the Tripo Studio website with these settings, in this order. It is row 3 of `art-knocker-a-tripo-C-fixed-v04.png`. Its look, its back and its part split are the best so far; its mesh is not (9,323 tris, 221 welded pieces, 1,290 open edges).
+
+| # | Website step | Studio MCP tool (Studio wallet) | SDK call, API route (API wallet) | Credits: Studio reference / API |
+|---|---|---|---|---|
+| 1 | Smart mesh | `tripo_image_to_model` or `tripo_multiview_to_model` with `family="smart_mesh"`, `model_version="Nexus-v2.0-20260801"` (= P2), `texture=false` | `image_to_model` / `multiview_to_model` with `model_version="P2-20260801"`, `texture=False` | Studio: P2 base **100** (P1 would be 35). API: P2 quad textured measured **110** (C_quad); untextured not measured |
+| 2 | Topology: quad | the same call: `quad=true` (the P2 default), `face_limit` default 5,000 (quads 500-20,000) | the same call: `quad=True`, `face_limit=...` | no add-on listed for P2 (the +5 quad add-on is for HD only) |
+| 3 | Segment | `tripo_segment_model` (`source_model_id`, `segmentation_granularity` simple / balanced / detailed) | `mesh_segmentation` (`/v3/mesh/segment`) | **40** / **40** (measured on Test A) |
+| 4 | Texture | `tripo_texture_model` (`texture_quality` standard 2K / detailed 4K / extreme 8K, `delight`; it can texture only some `part_names`) | `texture_model` (`/v3/models/texture`) | 2K **10**, 4K **20**, 8K **30** / list 10 / 20 / 30 |
+
+- **Estimated total**, Studio reference: 100 + 40 + 20 (the GLB has a 4096 map, so likely 4K) = about **160 Studio credits**. These are reference prices, not a measured charge: the job is not visible through our MCP (the connected account lists no models and no tasks), so the real settings and charge are unknown. The input (one image or multiview) is unknown too.
+- **Why the order works:** segment comes before texture, so the texture is made for the final parts. Smart low-poly and `generate_parts` (section 3) can't be combined in one job; segmenting afterwards gets round that.
+- **What the GLB shows:** all triangles. GLB stores triangles only, so the website's GLB export (`tripo_convert`) triangulated the quads. 9,323 tris is about 4,700 quads, which fits the 5,000 P2 default. Segmentation gave 256 `tripo_part_N` parts, and the hammer column is apart from the torso (Test A's segmentation fused it).
+- **For our runs:** set `face_limit` to about 2,500 quads (about 5k tris) at step 1 to land on budget, and pick `simple` granularity at step 3 to get fewer parts. Get the quad FBX through `tripo_get_model_asset` (native file, no export quota) or `tripo_export_model` (`format="fbx"`) instead of the GLB. Both are untested.
+- **Wallet:** Studio credits first (they expire around 2027-01-03), the API second. Our MCP can only reach models in the connected Studio account, not the director's website models if those sit in another account, and not API tasks.
+
 ## Sources
 - [developers.tripo3d.ai](https://developers.tripo3d.ai/) (API v3 home)
 - [Models and versions](https://developers.tripo3d.ai/en/docs/models-and-versions)
