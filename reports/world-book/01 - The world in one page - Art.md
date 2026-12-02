@@ -69,12 +69,12 @@ One frame that the whole book opens on. GM's brief, made concrete:
 | 1-D | Region strip v04: v03 relabelled (Cold Smoke) with the pyramid in panel 1 | paint-over | **yes** | after 1-A |
 
 ## 6. GAPS (listed, not fixed)
-1. **Old pictures with retired names or shapes.** Don't use these in the book as they are:
-   - `board/img/Mechanist - world cross-section.png`: says **"the Waking Engine"** and "each arm you wake"; the engine is a box, not the pyramid.
-   - `board/img/Mechanist - lore timeline.png`, `Mechanist - lore region map.png`: "Waking Engine", "Grand Ignition" (GM's gap 1).
-   - `board/img/Art - first look v03 region strip.png`: panel 5 says **"The Last Exhaust"** (now the Cold Smoke); panel 1 shows the old relic engine, not the pyramid.
-   - `board/img/Art - first look v03 Home dusk and stalled.png`, `... v02 Home dusk and stalled.png`: the old relic engine shape (round drums, big wheels), not the pyramid.
-   - `board/img/Art - Glowplug v0.png`: labels the player **"Driver"**; shows a 4 m leap (locked: pounce from up to 10 m).
+1. **Old pictures with retired names or shapes.** Don't use these in the book as they are. **12-03: names fixed in relabelled copies** (2D text fixes, `tools/art2d/relabel_old_pictures_v01.py`; originals kept); shapes inside renders still need a GPU paint-over:
+   - `board/img/Mechanist - world cross-section.png`: says **"the Waking Engine"** and "each arm you wake"; the engine is a box, not the pyramid. **Fixed:** `Art - world cross-section relabelled v01.png` (the Grand Engine, each face you open, the box redrawn as a small stepped pyramid).
+   - `board/img/Mechanist - lore timeline.png`, `Mechanist - lore region map.png`: "Waking Engine", "Grand Ignition" (GM's gap 1). **Fixed:** `Art - lore timeline relabelled v01.png`, `Art - lore region map relabelled v01.png` (the Grand Engine, the Great Burnout, the Cold Smoke).
+   - `board/img/Art - first look v03 region strip.png`: panel 5 says **"The Last Exhaust"** (now the Cold Smoke); panel 1 shows the old relic engine, not the pyramid. **Name fixed:** `Art - first look v03 region strip relabelled v01.png`. **Panel 1: needs GPU** (sheet 1-D, region strip v04).
+   - `board/img/Art - first look v03 Home dusk and stalled.png`, `... v02 Home dusk and stalled.png`: the old relic engine shape (round drums, big wheels), not the pyramid. No retired words. **Needs GPU** (a new paint-over on the pyramid); not run.
+   - `board/img/Art - Glowplug v0.png`: labels the player **"Driver"**; shows a 4 m leap (locked: pounce from up to 10 m). **Fixed:** `Art - Glowplug v0 relabelled v01.png` (the Master; the 4 m leap marked as the grey box's, locked now up to 10 m).
 2. **"What makes the world interesting to explore?"** (12-01 art-first-look) is still unanswered. The key image shows Home only. Chapter 4 (Places) must answer it with the GM.
 3. **Land before/after** (lush, water, utopia at the end) is **parked** by the working plan, so the book shows only the cold "before".
 4. **Deep night vs frost.** Bright frost can out-shine a dark night sky. The PROPOSED cap in §3 needs a check in a night render.

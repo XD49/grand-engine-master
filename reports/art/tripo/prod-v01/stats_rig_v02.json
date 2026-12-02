@@ -1,0 +1,101 @@
+{
+ "tris": 5037,
+ "verts": 3063,
+ "bones": [
+  "root",
+  "hips",
+  "spine",
+  "head",
+  "shoulder_R",
+  "hammer",
+  "claw_upper",
+  "claw_lower",
+  "thigh_R",
+  "shin_R",
+  "thigh_L",
+  "shin_L"
+ ],
+ "deform_bones": 11,
+ "parts_per_bone": {
+  "hammer": 63,
+  "shin_L": 17,
+  "hips": 25,
+  "claw_lower": 7,
+  "spine": 64,
+  "head": 24,
+  "claw_upper": 3,
+  "shin_R": 17,
+  "thigh_R": 13,
+  "shoulder_R": 4,
+  "thigh_L": 12
+ },
+ "unweighted_verts": 0,
+ "weights": "rigid: each part whole on one bone, weight 1.0",
+ "feet_shift_x": -0.503,
+ "front": "Blender -Y; FBX -Z forward / Y up, FBX_SCALE_ALL, scale 1 -> Unity +Z forward, feet at the root",
+ "size_m": [
+  4.14,
+  2.2,
+  5.29
+ ],
+ "texture": [
+  1024,
+  1024
+ ],
+ "slit_texels_before": 297,
+ "slit_texels_cleaned_on_hammer": 91,
+ "fps": 30,
+ "actions": {
+  "idle": {
+   "frames": [
+    0,
+    60
+   ],
+   "seconds": 2.0,
+   "loop": true,
+   "notes": "breathing sway, loop"
+  },
+  "walk": {
+   "frames": [
+    0,
+    40
+   ],
+   "seconds": 1.33,
+   "loop": true,
+   "notes": "in place, 2 steps per loop, about 1.6 m stride at game scale; feet contact at 0 (right fwd) and 20 (left fwd)"
+  },
+  "smash": {
+   "frames": [
+    0,
+    48
+   ],
+   "seconds": 1.6,
+   "loop": false,
+   "notes": "hit frame 26 (0.87 s): hammer head on the ground in front of the right foot; wind-up top at 16"
+  },
+  "hit_react": {
+   "frames": [
+    0,
+    20
+   ],
+   "seconds": 0.67,
+   "loop": false,
+   "notes": "hit from the front; peak at 4"
+  },
+  "death": {
+   "frames": [
+    0,
+    70
+   ],
+   "seconds": 2.33,
+   "loop": false,
+   "notes": "staggers back, knees buckle at 24, falls forward on its face at 46, small bounce, still from 58"
+  }
+ },
+ "hit_frame": {
+  "action": "smash",
+  "frame": 26,
+  "seconds": 0.867
+ },
+ "minutes": 0.13
+}

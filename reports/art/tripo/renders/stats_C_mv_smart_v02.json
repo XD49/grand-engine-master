@@ -1,0 +1,58 @@
+{
+ "glb": "knocker_a_tripo_C_mv_smart_v02.glb",
+ "mode": "palette",
+ "glb_parts": 1,
+ "glb_big_parts_150t": 1,
+ "glb_part_tris": [
+  4268
+ ],
+ "rot_deg": 0.0,
+ "faces": 4268,
+ "face_kinds": {
+  "tri": 4268,
+  "quad": 0,
+  "ngon": 0
+ },
+ "tris": 4268,
+ "verts": 8160,
+ "size_m": [
+  2.24,
+  4.12,
+  5.0
+ ],
+ "height_m": 5.0,
+ "loose_parts": 1978,
+ "biggest_parts": [
+  32,
+  31,
+  30,
+  29,
+  29,
+  28
+ ],
+ "open_edges": 8159,
+ "non_manifold_edges": 8164,
+ "welded_parts": 1,
+ "welded_biggest": [
+  2033
+ ],
+ "welded_small_parts_under_20v": 0,
+ "welded_open_edges": 87,
+ "welded_non_manifold": 276,
+ "color_steps": [
+  0.0114,
+  0.0164,
+  0.0441,
+  0.0858
+ ],
+ "tiny_faces": 1,
+ "slit_at": [
+  1.01,
+  0.6,
+  3.16
+ ],
+ "texture": [
+  2048,
+  2048
+ ]
+}

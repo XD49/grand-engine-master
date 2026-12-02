@@ -51,6 +51,20 @@ d.rectangle([40, y, 40 + PW, y + PH], outline=(70, 70, 74), width=2)
 d.text((50, y + 8), C["pose_labels"][0], font=F(18, True), fill=AMBER)
 d.text((40 + int(PW * C.get("pose_split", 0.67)) + 10, y + 8), C["pose_labels"][1], font=F(18, True), fill=AMBER)
 
+# optional "marks": [[panel "turn"|"pose", raw x, raw y, label], ...] -> numbered rings on the pictures (added for the Seizer v1 sheet)
+for panel, mx, my, lab in C.get("marks", []):
+    if panel == "turn":
+        px, py = 40 + (mx - C["crop"][0]) * sx, 110 + (my - C["crop"][1]) * sx
+    else:
+        pc = C.get("pose_crop", [0, 0])
+        ps = PW / pose.width
+        px, py = 40 + (mx - pc[0]) * ps, y + (my - pc[1]) * ps
+    r = 17
+    d.ellipse((px - r - 3, py - r - 3, px + r + 3, py + r + 3), fill=(10, 10, 14))
+    d.ellipse((px - r, py - r, px + r, py + r), fill=AMBER)
+    tw = d.textlength(lab, font=F(20, True))
+    d.text((px - tw / 2, py - 12), lab, font=F(20, True), fill=(10, 10, 14))
+
 x = 40 + PW + 40
 d.text((x, y), "Build measures (read off the turnaround)", font=F(22, True), fill=AMBER)
 for i, t in enumerate(C["notes"]):

@@ -1,6 +1,6 @@
 """Shared bits for the raider stage 1 models (Siphon A, Glowplug A, ...). Same look as make_knocker_a_s1_v01.py:
 flat palette colours with stepped noise (painted PS2 feel), Eevee + ray tracing (never Cycles), AgX, ortho views,
-the Master (1.8 m, bolted steel, round helmet, plain worn yellow chest band with rivet rows, no stripes, no gun) for scale. Writes stats.txt beside the renders.
+the Master (1.8 m, bolted steel, round helmet, yellow/black band, no gun) for scale. Writes stats.txt beside the renders.
 """
 import bpy, math, os, random
 from mathutils import Vector, Matrix
@@ -80,8 +80,8 @@ def master(loc, yaw=0.0):
     add(g, "Hips", [box((-0.12, -0.17, 0.82), (0.1, 0.17, 0.98))], "m_dark")
     add(g, "Torso", [box((-0.14, -0.22, 0.96), (0.13, 0.22, 1.48))], "m_steel")
     add(g, "Band", [box((-0.145, -0.225, 1.2), (0.135, 0.225, 1.28))], "m_yours")
-    # no hazard stripes (office rule 12-03): plain worn yellow band, a rivet row along each edge
-    add(g, "BandRivets", [cyl((0.135, y, z), (0.16, y, z), 0.014, 6) for y in (-0.18, -0.09, 0.0, 0.09, 0.18) for z in (1.212, 1.268)], "m_steel_hi")
+    # the stripe stays (director 12-03, the no-stripes rule lifted): yellow/black band as before
+    add(g, "BandBlack", [box((-0.146, -0.226 + i * 0.09, 1.199), (0.136, -0.226 + i * 0.09 + 0.045, 1.281)) for i in range(5)], "m_dark")
     add(g, "Neck", [cyl((0, 0, 1.48), (0, 0, 1.54), 0.07, 8)], "m_dark")
     add(g, "Helmet", [cyl((0, 0, 1.53), (0, 0, 1.75), 0.135, 8), cyl((0, 0, 1.75), (0, 0, 1.8), 0.11, 8)], "m_steel_hi")
     return g

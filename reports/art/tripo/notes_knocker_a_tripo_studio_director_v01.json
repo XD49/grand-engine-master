@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-03",
+ "source": "director's own model from the Tripo Studio website, a tripo_convert GLB export (4.4 MB). Shown as it came: no clean-up.",
+ "mcp": "not visible through the Tripo Studio MCP (the connected account lists no models and no tasks), so the job settings and the credit charge are unknown",
+ "row_label": "Director's Studio\nmodel v01\n(as it came)",
+ "facing": "arrives facing -Y in Blender: needs rot 90 (rot 0 and the auto slit test, which says 180, are both wrong). Checked on all four views.",
+ "segmented": "yes: 256 tripo_part_N meshes, 15 of them over 150 tris. The hammer column (top rings, bracket, shaft) are their own parts, apart from the torso; the hammer head and the shoulder joint are separate small parts.",
+ "stats": {
+  "tris": 9323,
+  "quads": 0,
+  "glb_parts": 256,
+  "welded_pieces": 221,
+  "small_pieces_under_20v": 175,
+  "open_edges": 1290,
+  "non_manifold": 1332,
+  "texture": "4096 x 4096"
+ },
+ "back": "best back of all the AI rows: a pack/tank with the valve wheel and pipes, the frame and the column all read; no big sack covering it",
+ "beats_both_C": "not clearly. It wins on look (cleanest shapes, best back) and on the rig (the hammer arm is already its own part). It loses on the mesh: 9,323 tris (about twice the 4-5k budget), 221 pieces and 1,290 open edges, worse than both fixed C models. So no clean-up was run; a v03-style pass (decimate to 5k, weld, drop bits) is free and takes minutes if wanted, but welding would partly merge the useful part split, so it needs a parts-aware version.",
+ "directors_recipe": {
+  "source": "the director's own settings on the Tripo Studio website, corrected by the director to 3 steps (relayed by the Office Lead, 2026-12-03): Smart mesh and Topology: quad are both settings on the one generate job",
+  "steps": [
+   {
+    "step": 1,
+    "website": "Generate, with Smart mesh + Topology: quad set on the job before it runs",
+    "mcp": "one call: tripo_image_to_model / tripo_multiview_to_model, family=smart_mesh, model_version=Nexus-v2.0-20260801 (P2), quad=true (P2 default), face_limit (default 5000; quads 500-20000), texture=false",
+    "sdk": "one call: image_to_model / multiview_to_model, model_version=P2-20260801, quad=True, face_limit, texture=False",
+    "credits_studio_ref": 100,
+    "credits_api": "P2 quad textured measured 110 (C_quad); untextured not measured; no quad add-on listed for P2 (the +5 is HD only)"
+   },
+   {
+    "step": 2,
+    "website": "Segment",
+    "mcp": "tripo_segment_model (segmentation_granularity simple/balanced/detailed)",
+    "sdk": "mesh_segmentation, /v3/mesh/segment",
+    "credits_studio_ref": 40,
+    "credits_api": "40 (measured, Test A)"
+   },
+   {
+    "step": 3,
+    "website": "Texture",
+    "mcp": "tripo_texture_model (texture_quality standard 2K / detailed 4K / extreme 8K, delight; can do selected part_names)",
+    "sdk": "texture_model, /v3/models/texture",
+    "credits_studio_ref": "10 / 20 / 30 (2K / 4K / 8K)",
+    "credits_api": "list 10 / 20 / 30"
+   }
+  ],
+  "estimated_total_studio_ref": "about 160 (100 + 40 + 20, assuming 4K because the GLB has a 4096 map). Reference prices only; the real charge, the input (image or multiview) and the face_limit and granularity used are unknown, because the job is not visible through our MCP",
+  "fits_the_mesh": "the GLB is all triangles because GLB stores only triangles (the website export triangulated the quads); 9,323 tris is about 4,700 quads, which fits the P2 default of 5,000",
+  "for_our_runs": "face_limit about 2,500 quads (about 5k tris) on the step 1 job, granularity simple at step 2, and take the native quad FBX instead of the GLB. Untested; no job run."
+ },
+ "slit_light_note": "the compare script put the slit light on the hammer column (red texels there), so the front glow sits on the column, not the face plate"
+}

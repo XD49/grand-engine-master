@@ -1,0 +1,47 @@
+{
+  "id": "art-seizer-dragon-explore",
+  "title": "Seizer revise: a four-legged dragon with two crab-claw arms (3 variants)",
+  "question": "Which Seizer body do we build?",
+  "summary": "Your revise, drawn three ways: a four-legged, dragon-like scrap monster with two extra crab-claw arms. Each one is shown beside the Master (1.8 m) for scale. All three keep the settled Seizer: 8 to 10 m tall, about 9 m long, the violet firebox as the brightest thing, a climbing route up the back to the firebox, the tail, and steel couplings where the claws join. Art recommends variant 1, the low crawler.",
+  "details": [
+    "1 Low crawler: wide splayed legs, a long neck with the head held low, and the crab claws raised over the head like a scorpion. It reads most as a dragon. The seize reach shows from any side. The firebox and the climb sit low and clear.",
+    "2 High-shouldered brute: the claws reach forward from the chest and the firebox sits between the two couplings, very clear. But the horned head reads as a bull, and the climb up the sloping back is long.",
+    "3 Long-backed drake: the claws hang folded under the chest like a mantis, framing the firebox. But the pillar legs and tall neck look gentle, and the claws hide from the side.",
+    "Our look rules held: rust-red raider scrap and dark iron, no shiny brass, no stripes on the creature, no Frostpunk look, no wings, no fire breath.",
+    "Watch: Codex drew all three too long (about 14 to 17 m). The model gets built at about 9 m with a shorter neck and tail."
+  ],
+  "recommended": "v1",
+  "options": [
+    {
+      "id": "v1",
+      "label": "Variant 1, the low crawler",
+      "detail": "Art makes the refined sheet (turnaround, pose, build measures) from variant 1, maybe with variant 2's couplings framing the firebox door.",
+      "examples": []
+    },
+    {
+      "id": "v2",
+      "label": "Variant 2, the brute",
+      "detail": "Art refines variant 2 with a dragon head instead of the bull head.",
+      "examples": []
+    },
+    {
+      "id": "v3",
+      "label": "Variant 3, the drake",
+      "detail": "Art refines variant 3 with shorter, bent legs and a lower neck.",
+      "examples": []
+    },
+    {
+      "id": "fix",
+      "label": "Change first: say what",
+      "detail": "For example, mix parts of two variants, or move the claws.",
+      "examples": []
+    }
+  ],
+  "report": "reports/world-book/05 - Creatures and raiders - Art.md",
+  "images": [
+    {
+      "file": "reports/board/img/Art - Seizer dragon explore v01.png",
+      "caption": "Three variants side by side with the Master, notes and Art's recommendation (Codex base + Art pass)"
+    }
+  ]
+}

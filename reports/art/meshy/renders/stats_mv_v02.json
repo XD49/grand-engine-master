@@ -1,0 +1,46 @@
+{
+ "glb": "knocker_a_meshy_mv_v02_remesh4k.glb",
+ "rot_deg": -90.0,
+ "tris": 4019,
+ "verts": 9161,
+ "size_m": [
+  2.07,
+  4.01,
+  5.0
+ ],
+ "height_m": 5.0,
+ "loose_parts": 2545,
+ "biggest_parts": [
+  24,
+  23,
+  19,
+  17,
+  16,
+  16
+ ],
+ "open_edges": 9213,
+ "non_manifold_edges": 9213,
+ "welded_parts": 1,
+ "welded_biggest": [
+  1866
+ ],
+ "welded_small_parts_under_20v": 0,
+ "welded_open_edges": 76,
+ "welded_non_manifold": 190,
+ "color_steps": [
+  0.0057,
+  0.009,
+  0.0283,
+  0.0538
+ ],
+ "tiny_faces": 0,
+ "slit_at": [
+  1.0,
+  0.65,
+  3.14
+ ],
+ "texture": [
+  2048,
+  2048
+ ]
+}

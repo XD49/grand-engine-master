@@ -29,6 +29,7 @@ HELD_BY_CONCEPT = {13: [AMBER, VIOLET], 14: [AMBER], 15: [AMBER], 16: [AMBER], 3
 # and any texel holding one becomes that light. Only where asked (34: lanterns in the fog).
 POINTS_BY_CONCEPT = {16: [AMBER], 34: [AMBER]}
 SHRINK = 3
+MODE = 3   # mode filter size on the colour indices; 1 = off (codex_scene_artpass_v01.py --nomode keeps small rivets)
 
 
 def scene_pass(im, held_cols=(), point_cols=()):
@@ -52,7 +53,9 @@ def scene_pass(im, held_cols=(), point_cols=()):
     pal = q.getpalette()[: 3 * (16 - len(held_cols))]
     pal += [v for c in held_cols for v in c]
     pimg = Image.new("P", (1, 1)); pimg.putpalette(pal + [0] * (768 - len(pal)))
-    q = small.quantize(palette=pimg, dither=Image.NONE).filter(ImageFilter.ModeFilter(3))
+    q = small.quantize(palette=pimg, dither=Image.NONE)
+    if MODE > 1:
+        q = q.filter(ImageFilter.ModeFilter(MODE))
     out = np.array(q.convert("RGB")).astype(np.int16)
     out[held] = a[held]  # lights stay exactly on their colour
     # lines only where flat colour areas meet with a big step in brightness (no grain streaks)

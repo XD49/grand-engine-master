@@ -47,7 +47,7 @@ PROPOSED rules for all three (they turn GM's P2-3 "no figures" into drawing rule
 - **Unfinished works** (at the Cold Smoke): not drawn yet. They belong to the ch 4 places sheet (the edge).
 
 ## 5. Old pictures not to use as they are
-- `Mechanist - lore timeline.png` and `Mechanist - lore region map.png` say "Waking Engine" and "Grand Ignition" (ch 1 GAP 1). Replaced in the book by this strip. Not redrawn (Office Lead's order); kept as history.
+- `Mechanist - lore timeline.png` and `Mechanist - lore region map.png` say "Waking Engine" and "Grand Ignition" (ch 1 GAP 1). Replaced in the book by this strip. Originals kept as history; relabelled copies (12-03, Office Lead): `Art - lore timeline relabelled v01.png`, `Art - lore region map relabelled v01.png`.
 
 ## 6. GAPS for Art
 1. **Who the Siphons are** (GM GAP 3) decides whether their lanterns and scrap may use Ancient style. Until then, Siphon kit uses **no** A/B/C shapes.
