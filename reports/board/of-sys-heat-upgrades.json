@@ -1,0 +1,70 @@
+{
+ "dept": "systems",
+ "cards": [
+  {
+   "id": "of-sys-heat-upgrades",
+   "title": "Engine heat upgrades",
+   "question": "Which heat upgrades should the research tree get?",
+   "summary": "Your point 7: upgrades that let the engine settle back to normal faster, so you can ignite again sooner. This card proposes four small branches in the research tree, paid in parts and coal like other factory upgrades.",
+   "details": [
+    "Settle (Heat sink I-II): heat falls back to base faster. Fade time 15 s, then 11, then 8. Faster shipping again, but a shorter bonus tail, so it suits players who ship often.",
+    "Banked fire (I-II): longer steady running before the engine goes cold: 3 min, then 4, then 5, plus a longer warning.",
+    "Guards: Steady cycle (a hot re-ignite starts further from the red), Relief valve (once a stage, a meltdown becomes a near-melt: no blackout).",
+    "Hot pay: Hot hands (faster hand work while the engine is very hot), Better picks (heat earns better stage rewards more often).",
+    "Costs match the existing tree: the first steps cost about the same as Better belts, the top ones about the same as Tolerance I, plus coal. Engine words only."
+   ],
+   "table": {
+    "columns": [
+     "Branch",
+     "Step 1",
+     "Step 2"
+    ],
+    "rows": [
+     [
+      "Settle",
+      "Heat sink I: fade 15 to 11 s",
+      "Heat sink II: 11 to 8 s"
+     ],
+     [
+      "Banked fire",
+      "cold after ~4 min",
+      "cold after ~5 min, longer warning"
+     ],
+     [
+      "Guards",
+      "Steady cycle: safer hot re-ignite",
+      "Relief valve: 1 near-melt a stage"
+     ],
+     [
+      "Hot pay",
+      "Hot hands: +15% hand speed when very hot",
+      "Better picks: better stage rewards"
+     ]
+    ]
+   },
+   "recommended": "four",
+   "options": [
+    {
+     "id": "four",
+     "label": "All four branches (8 upgrades)",
+     "detail": "Each play style gets its own path.",
+     "examples": [
+      "Heat sink I: Gear 4, Iron bar 30, Copper bar 15, Coal 20",
+      "Relief valve: Gear 30, Iron bar 60, Circuit 6, Coal 40, Embers 4"
+     ]
+    },
+    {
+     "id": "two",
+     "label": "Only Settle and Banked fire (4 upgrades)",
+     "detail": "Just your point 7: settle faster, run longer. Smallest.",
+     "examples": [
+      "Heat sink I-II",
+      "Banked fire I-II"
+     ]
+    }
+   ],
+   "report": "reports/explore/Systems - Heat upgrade tree.md"
+  }
+ ],
+ "needs": "A pick (explore draft, PROPOSED)."
+}
