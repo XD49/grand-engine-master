@@ -38,8 +38,8 @@ def sec(ox,oy,title,deck,grate,sub):
     g.append(f'<text x="{X(1.6)}" y="{Y(5.6)}" font-size="12" fill="#555">→ iso camera rays</text>')
     return '\n'.join(g)
 body=[]
-body.append(sec(20,100,'D-balcony (LD pick)',(-0.6,1.65),False,'deck stays over the shelf centre (x ±2); the stairs are in the face'))
-body.append(sec(560,100,'D-in',(-2.25,0),True,'deck moves into the face: nothing over the shelf; iron grate x ±1.2'))
+body.append(sec(20,100,'D-balcony (fallback)',(-0.6,1.65),False,'deck stays over the shelf centre (x ±2); the stairs are in the face'))
+body.append(sec(560,100,'D-in (team pick)',(-2.25,0),True,'deck moves into the face: nothing over the shelf; iron grate x ±1.2'))
 notes=[
 ('D-balcony','+ the Casting Wheel ray clears the deck; the lever, F and the view stay as they are','− the deck (4 m wide) is still over the middle of the shelf, 3.6 m up; the iso camera still sees the bars under it'),
 ('D-in','+ nothing is over the shelf at all (the director: "not on top of the bar plate")','− the deck hides the wheel\'s lower front from iso → fix: a see-through iron grate in the deck centre; the lever moves 1.65 m in'),
