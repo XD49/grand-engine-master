@@ -16,7 +16,8 @@ Background: `reports/UI Designer - UI audit and HUD v1.md` (the audit, the burn 
 
   | Name | Hex |
   |---|---|
-  | brass | #D8A24A |
+  | brass (the HUD accent; the name stays in code) | **#F2B226** (was #D8A24A; director 2026-12-02, card of-ui-hud-accent (b)) |
+  | bronze (copied Ancient marks only) | #6E5236 |
   | bone | #E6DDC8 |
   | haze | #3A3F46 |
   | steel_lo | #4C4F57 |
@@ -230,7 +231,7 @@ The director said yes to both on the board (cards ui-alt-labels A and ui-carry-a
 This replaces "Carry always" in section 2, corner 5. The plate keeps its size and position; only its visibility changes.
 - **Hidden by default.** The plate shows (alpha 1) while any of these is true:
   1. **Change:** for 3 s after `en.carry.Count` changes, with the change after the value in white-heat 18 px ("+6", "−4"). Each new change restarts the 3 s and replaces the number.
-  2. **Near the cap:** count ≥ 80% of the cap. The value turns amber `#D8A24A`. At the cap it reads **FULL** in white-heat.
+  2. **Near the cap:** count ≥ 80% of the cap. The value turns the accent `#F2B226`. At the cap it reads **FULL** in white-heat.
   3. **Power:** `Power.Level < 1` or `Power.Blackout` (the Power row is unchanged).
   4. **At a tray or basin** with the E prompt showing.
   5. **TAB is open.**
@@ -290,13 +291,19 @@ The stale text in section 2 ("2 intake + 3 output, Y2") is replaced by this:
 - The F12 debug line "sides open" (section 2) becomes "faces open".
 - Section 0 used to say "loads (not cards)": **"loads" is retired** (ore cards are gone). The objective reads "Wake the next stage" (GM confirmed, ch 11 G3).
 
-### 10C. Two hands in colour (look rule 2026-12-03, PROPOSED wording)
-- **HUD brass #D8A24A is the Master's accent** (objective tick, tray bars, seal bar, selection). It is never the Ancients' metal.
-- **Open (GM flag, 2026-12-03):** Art ch7 §3 lists #D8A24A as the Ancients' hand-worn brass, and Art's rule 3 says the Master never uses it. Two ways out, for Art and the Office Lead (then the director):
-  - (a) keep #D8A24A. The HUD is the Master's **paint**, not metal, so rule 3 (about metal) doesn't touch it. One line goes in both files: "HUD brass is paint, not the Ancients' metal." It keeps the locked HUD look.
-  - (b) give the HUD its own accent value: the Master's yellow #F2B226. **Art picks (b)** (one colour, one job; 2026-12-03). It's on the board as card `of-ui-hud-accent` with (b) recommended, waiting on the director. It's cleaner on paper, but it changes every HUD picture and makes the HUD read like the Master's body colour.
-- **The Ancients' hand is stone and iron, then dark bronze** (Art ch7 §3: #6E5236 / #5A4230, worn #86673F); brass #B08A48 / #D8A24A shows only on lever grips, the Lectern and rubbed edges. Where the HUD copies an Ancient instrument (the gauge's 16-tick ring, codex marks), those marks use dark bronze, not brass.
+### 10C. Two hands in colour (DECIDED 2026-12-02: card of-ui-hud-accent, (b))
+- **The HUD accent is the Master's yellow #F2B226.** It covers the objective tick, the tray bars, the heat arc, the seal bar, the hotbar selection, the Power Stroke charges and the carry "near cap" value. One colour, one job: #F2B226 means "yours", and the HUD is the Master's tool.
+- **The Coder makes one change:** `HudV1.cs:11` `CBrass = Hex(0xD8A24A)` → `Hex(0xF2B226)`. Every use of `CBrass` follows, and no other code changes.
+  - **Flag (PROPOSED):** `HudFight.cs:87–88` also draws the **fleeing Siphon's** marker in `CBrass`. With (b) that would put the Master's yellow on an enemy. Proposal: the fleeing thief marker uses white-heat #FFD98A (still not danger red). That needs a `CHeat` there in place of `CBrass`. It waits on the Office Lead's OK.
+- **The Ancients' hand is stone and iron, then dark bronze** (Art ch7 §3: #6E5236 / #5A4230, worn #86673F). Brass #B08A48 / #D8A24A appears only in the world (lever grips, the Lectern, rubbed edges) and never on the HUD.
+- **Copied Ancient instruments** use dark bronze #6E5236 (the gauge's 16-tick ring, codex marks, the engine square on the big map).
 - World-book ch 9 §1, §2 and §6 say the same.
+
+### 10D. Hour 3: the second pry bar (DECIDED 2026-12-02: card of-ui-hour3-seal, (a))
+- **The line:** "A second pry bar. The north seal will give." It goes in the hint slot (1c), once, and never shows in a fight or a rev.
+- **The big map (M)** marks each seal as open, can open or shut. The seal glows in the world. **The compass stays Blow-by only.** Nothing new is added to the HUD.
+- **At the seal:** the prompt reads "Hold E  Pry open the north seal". The win line is "North side open."
+- **Still open (Systems):** show the line when the bar can be used, not when it is earned (see the R2 hold). If it shows when earned, the prompt reads "The seal won't give yet." with no timer.
 
 ## 11. Amendment 2026-12-03: tutorial words (GM, Systems flag S1)
 Source: GM `reports/explore/GM - Tutorial step 7 reword.md` (office/gm). UI owns the on-screen text and where it shows. The two lines below are PROPOSED until the director's card answers them.

@@ -30,3 +30,10 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 - Hint line "A second pry bar. The north seal will give." ("north" = sample). A map + world seal marks (pick; compass stays Blow-by only) vs B one compass pulse.
 - Open: show the line when the bar can be used (~195), not when earned; else prompt "The seal won't give yet."
 - Also: D1 filler hint mock pushed d52d813 (board v25). My queue item "batch 3 list" still waits for the tech list.
+
+## Director answers 2026-12-02 (relayed 12-03)
+- **HUD accent DECIDED (b) #F2B226.** `wbps2.PAL["brass"]` is now #F2B226 (key name kept), `brass_d` #A97D1B, new `bronze` #6E5236 for the tick ring and the map's engine square. Re-runs (v02): H2 PS2 P1/P2/resolution card, PS2 screens (4 + card), D1 fillers hint, Hour 3, Tier 3 column; ch6 card 8 v04. Spec §1 palette + §10C; Coder: `HudV1.cs:11 CBrass`. Flag: the fleeing Siphon marker uses CBrass (proposed white-heat).
+- **Hour-3 seal DECIDED (a)** (spec §10D).
+- **Tier 3 names DECIDED** (GM's list).
+- **Rite icons REVISE:** square layout + carved-boss colours. **Codex directions REVISE:** cast plate clean/grime + field tags details/palette/brass-like edging, no hanging tag.
+- Not re-run (historic, pre-PS2 or comparison cards): hud_accent_v01, wb9, blowby/fight/research HTML mocks.

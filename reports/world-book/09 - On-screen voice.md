@@ -67,7 +67,7 @@ Layout, sizes, colours and the hotbar stay as locked. Only the hand on the plate
 | Engine and lore | Ancients | dark bronze line art #6E5236 (Art ch7 §3); brass only on rubbed edges and grips | Lectern glyphs v04, codex marks |
 | Heat and good moments | either | white-heat #FFD98A, ember #FF7A26 | SURGE!, shift flash |
 
-Rule: red never marks anything that is not danger; Ancient bronze line art never marks a thing the Master built. (HUD brass #D8A24A is the Master's accent: the tick, bars, selection. It is **paint, not the Ancients' metal**: PROPOSED (a), open with Art, see HUD spec §10C.)
+Rule: red never marks anything that is not danger; Ancient bronze line art never marks a thing the Master built. (The HUD accent is the Master's yellow #F2B226: the tick, bars, selection. Director decided (b), 2026-12-02; HUD spec §10C.)
 
 ## 7. In-world instruments (PROPOSED: the world shows it first)
 **Rule:** if the world can show a state clearly, the world shows it and the HUD only echoes it (or stays quiet).

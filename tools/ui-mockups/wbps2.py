@@ -15,7 +15,8 @@ SCENE = os.path.join(OUT, "Art - PS2 calib v4 grime baked in-game.png")
 PAL = {
     "ink": (21, 23, 26), "shadow": (34, 37, 42), "paint_d": (62, 67, 74), "paint": (71, 76, 84),
     "paint_l": (82, 87, 95), "edge_l": (98, 103, 111), "lo": (76, 79, 87), "hi": (142, 145, 153),
-    "bone": (230, 221, 200), "bone_d": (176, 168, 150), "brass": (216, 162, 74), "brass_d": (150, 108, 46),
+    "bone": (230, 221, 200), "bone_d": (176, 168, 150), "brass": (242, 178, 38), "brass_d": (169, 125, 27),   # HUD accent = the Master's yellow #F2B226 (director: of-ui-hud-accent (b)); key name kept
+    "bronze": (110, 82, 54),
     "white": (255, 217, 138), "cold": (156, 200, 240), "rust": (122, 74, 42), "red": (232, 85, 60),
 }
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
@@ -153,7 +154,7 @@ def frame(W, H, opt):
         import math
         t = math.radians(a)
         x1_, y1_ = cx + (r + 1) * math.sin(t), cy - (r + 1) * math.cos(t)
-        d.rectangle([round(x1_) - 1, round(y1_) - 1, round(x1_), round(y1_)], fill=PAL["brass_d"])
+        d.rectangle([round(x1_) - 1, round(y1_) - 1, round(x1_), round(y1_)], fill=PAL["bronze"])   # dark bronze #6E5236: a copied Ancient instrument
     text(d, (cx, cy - 4), "0:42", font("bc", big + 5), anchor="mm")
     text(d, (cx, cy + big - 1), "until cold", font("bcs", lab), col="bone_d", anchor="mm")
 
@@ -253,10 +254,10 @@ def sheet(p1, p2):
 
 if __name__ == "__main__":
     p1, p2 = frame(640, 448, "P1"), frame(960, 540, "P2")
-    sheet(p1, p2).save(os.path.join(OUT, "UI Designer - H2 PS2 resolution card.png"))
+    sheet(p1, p2).save(os.path.join(OUT, "UI Designer - H2 PS2 resolution card v02.png"))
     # 1080p previews as they would sit on screen
     c1 = Image.new("RGB", (1920, 1080), (0, 0, 0))
     c1.paste(p1.resize((1543, 1080), Image.NEAREST), ((1920 - 1543) // 2, 0))
-    c1.save(os.path.join(OUT, "UI Designer - H2 PS2 P1 640x448 at 1080p.png"))
-    p2.resize((1920, 1080), Image.NEAREST).save(os.path.join(OUT, "UI Designer - H2 PS2 P2 960x540 at 1080p.png"))
+    c1.save(os.path.join(OUT, "UI Designer - H2 PS2 P1 640x448 at 1080p v02.png"))
+    p2.resize((1920, 1080), Image.NEAREST).save(os.path.join(OUT, "UI Designer - H2 PS2 P2 960x540 at 1080p v02.png"))
     print("ok")

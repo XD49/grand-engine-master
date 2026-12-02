@@ -32,8 +32,8 @@
    - A tech that unlocks a building can share the building's name.
 3. **Codex headings:** 22 characters or fewer, counting "The ".
 4. **No abbreviations or dots to make a name fit.** If a name is too long, rename it.
-5. **Numbers** (tier 2, mark 3) count as characters; prefer words.
+5. **Numbers** (tier 2, mark 3) count as characters; prefer words. Existing series numerals stay (Refining IV, Engine tolerance IV: GM, 2026-12-03).
 
 ## Open
-- The research screen isn't designed yet. If it uses tree nodes, the node width sets a new limit; I'll measure it once the screen exists.
+- Research node (tier 3 mock, 2026-12-03): the name has 160 px in Bold 16, about 25 typical characters, so the 24-character tech limit holds. "Engine tolerance IV" is 112 px.
 - If a building must keep a long name, the tile label can wrap to two lines. That costs about 14 px of height per tile row, so it's a card, not a default.

@@ -181,9 +181,9 @@ def worldmap():
             img.putpixel((x, y), col)
     # the court and the engine (4 faces, south open)
     d.rectangle([cx - 22, cy - 22, cx + 22, cy + 22], outline=PAL["edge_l"], width=2)
-    d.rectangle([cx - 8, cy - 8, cx + 8, cy + 8], fill=PAL["brass"])
+    d.rectangle([cx - 8, cy - 8, cx + 8, cy + 8], fill=PAL["bronze"])   # the engine is Ancient: dark bronze, never the Master's yellow
     for ox, oy in ((-8, -8), (6, -8), (-8, 6), (6, 6)):
-        d.rectangle([cx + ox, cy + oy, cx + ox + 2, cy + oy + 2], fill=PAL["white"] if oy > 0 else PAL["brass_d"])
+        d.rectangle([cx + ox, cy + oy, cx + ox + 2, cy + oy + 2], fill=PAL["white"] if oy > 0 else PAL["bone_d"])
     # heat area = build area: one circle from the centre, south fan open; frost line in bone dashes (2 px)
     R = 46
     for a in range(0, 360, 6):
@@ -219,7 +219,7 @@ def worldmap():
         if k == "player":
             d.polygon([(x0 + 6, y), (x0 + 11, y + 11), (x0 + 6, y + 8), (x0 + 1, y + 11)], fill=PAL["master"])
         elif k == "engine":
-            d.rectangle([x0, y + 1, x0 + 11, y + 11], fill=PAL["brass"])
+            d.rectangle([x0, y + 1, x0 + 11, y + 11], fill=PAL["bronze"])
         elif k == "frost":
             d.line([(x0, y + 6), (x0 + 4, y + 6)], fill=PAL["frost"], width=2); d.line([(x0 + 7, y + 6), (x0 + 11, y + 6)], fill=PAL["frost"], width=2)
         elif k == "nest":
@@ -348,6 +348,6 @@ if __name__ == "__main__":
     fr = [codex(), worldmap(), markers(), buildmenu()]
     names = ["Log raider entry", "World map", "Off-screen markers", "Build menu"]
     for im, n in zip(fr, names):
-        im.resize((1920, 1080), Image.NEAREST).save(os.path.join(OUT, f"UI Designer - PS2 screens - {n} 1080p.png"))
-    card(fr).save(os.path.join(OUT, "UI Designer - PS2 screens card.png"))
+        im.resize((1920, 1080), Image.NEAREST).save(os.path.join(OUT, f"UI Designer - PS2 screens - {n} 1080p v02.png"))
+    card(fr).save(os.path.join(OUT, "UI Designer - PS2 screens card v02.png"))
     print("ok")
