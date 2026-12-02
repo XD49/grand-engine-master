@@ -54,3 +54,10 @@ Newest at the bottom.
 - Director answered the office board (16:15-16:28Z): of-gm-names-3 = both (face/arm/side, Gasket gates); of-ui-wb-hud-items = wait (ghost now, dim steel grey + hatch; no flare, study Helldivers tells); of-ui-hud-hand = revise (H2 with photorealistic texture); of-wb-samples = revise (research how world/art bibles are presented; GM leads). Mailed home for Locked. Open: of-sys-raider-size (Art size chart v01 attached). Art on GPU job (c) final-look creature renders (cleared until 01:00 UTC).
 - Director decided of-sys-raider-size = B (16:36Z): size ladder Siphon 1.3 / Glowplug ~3 m / Knocker ~5 m (front plate) / Seizer 8-10 m giant at nests from nest 2. Mailed home (163910). Systems writing ladder v1 + Coder list; GM moves 05b into ch 5; Sound drafts size-to-sound; Art renders Knocker at B size, then the Seizer. Board v2 cards: of-wb-samples (presentation A/B/C), of-ui-hud-hand (H2 v2 worn). Stencil font download asked of the director.
 - XD49 lead: standing OK for Art GPU jobs of up to 15 min each until 08:00 Bangkok (01:00 UTC 3 Dec); one "GPU free" at night's end.
+
+## 2026-12-02/03 night (UTC 16:40-17:55)
+- Art GPU night done: Knocker v02/v03 (5 m), Seizer v01, Glowplug v03 (3 m); board size card updated. One GPU-free note + one correction sent to the XD49 lead (free since 16:49 UTC).
+- Seizer arms: wider (~4 m, = seize reach), not lower (Systems a256f8b).
+- Director: font download yes (UI 50375df); sound picks good A / perfect A,A / missed B (mailed home to lock); raider sounds rejected as comic -> redo with real recordings; "Allow all": Freesound CC0 (37 files, director signed in, saved via the pane), Sonniss GDC 2017 Part 3 (EULA accepted by the director), hidden animal breath (GM e1e7b26 rule).
+- Sound: shift cue -4 dB pick mailed home; heat ramp near red PROPOSED (aa881d2); raider redo v2 on the listening page Part 6 (6c98f2c).
+- Heat carry-over brief (director via home): five separate answers + point 8 (on-time slider), all committed and paths mailed home.
