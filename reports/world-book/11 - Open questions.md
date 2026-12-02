@@ -50,7 +50,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | S7 | **The good ship's 40 s factory lift** has no player tell. | ch10 GAP 7 | Sound and UI tell, with the lore line "the god's warmth runs down the belts" (codex). |
 | S8 | **The first nest's place:** the code uses the old 120 m ground, inside the Gasket. | ch4 GAP 5 | Systems' R3: outside the Gasket, in raid ground past ring 2, on the fog front's side. Lore: "out in the raid ground, past the wall". Then a Coder item (C3). |
 | S9 | **Glowplug tell length:** 0.5 s locked; the longer 10 m pounce gave no new tell length. | Sound 05a open #1 | Keep 0.5 s unless the bot finds it unreadable; the sound follows the tell. |
-| S10 | **Bar drop sounds:** Sound read 14.3 bars/s as the drop rate, but that is the P2 shelf's **pick-up** capacity (13 pick tiles). Bars really drop one per forge tick, about 1–3/s (base 1/s, +15% per gear step, plus fire tier and research). | Sound 08 #6; Systems, 2026-12-02 | Agreed as a safety cap (6/s) that will rarely trigger; low priority. Sound's 08 #6 needs the right rate. |
+| S10 | **Bar drop sounds:** Sound read 14.3 bars/s as the drop rate, but that is the P2 shelf's **pick-up** capacity (13 pick tiles). Bars really drop one per forge tick, about 1–3/s (base 1/s, +15% per gear step, plus fire tier and research). | Sound 08 #6; Systems, 2026-12-02 | Agreed as a safety cap (6/s) that will rarely trigger; low priority. (Sound's 08 #6 reworded, 2026-12-02.) |
 
 ## 3. Art
 | # | Question | Source | Rec |
@@ -97,6 +97,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | G5 | **Siphon texts** must say it fights back within 8 m and steals from the shelf. | ch1 GAP 2; ch5 GAP 2 | GM rewrites the codex lines. |
 | G6 | **STALE notes needed:** Design v1 layout; Hunter v0 numbers; Loop names v2 (Noise 72, banner lines, low four-legged Siphon, Knocker timing); `Design - enemy concepts.md` ("no nests"); the Lore Bible's old words; Lexicon §2/§5; the World environment "warm crater" spark. | ch2 GAP 7; ch3 GAP 2; ch4 GAP 1; 05a GAP 1; ch5 GAPs 6, 7; ch6 GAPs 3, 5, 6 | GM adds one-line notes. These are GM's own files (Loop names, Lexicon, Hunter v0, World environment). For other teams' files, GM asks their owners. |
 | G7 | **"Surge"** stays a design word in the Locked raid row; on screen it means hand mining only. | ch6 GAP 7 | Record only. |
+| G9 | **One word, one thing** (final pass, 2026-12-02): face/arm/side name one thing, and "port" names both the Inspection Port and the Gasket's opening. | ch6 GAPs 8, 9 | P6-3: face = the building, arm = lore only, side = a direction. P6-4: the Gasket's openings are gates. One card; UI checks it. |
 | G8 | **Region names** (Home, Outskirts, Wilds, Deep) are not locked. | ch4 GAP 3 | Not on screen in M1 (UI); a card later. |
 
 ## 7. Closed (kept so nobody reopens them)

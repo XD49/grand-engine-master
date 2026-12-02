@@ -51,7 +51,7 @@
 - My earlier brief is kept below for reference.
 
 GM brief for Art's page:
-- **One key image:** Home at dusk, the Grand Engine as a stepped pyramid with smoke, the warm ring thawed round it, frost beyond, and the Cold Smoke as a brown-black wall on the horizon.
+- **One key image:** Home at dusk, the Grand Engine as a stepped pyramid with smoke, the warm ground thawed round it, frost beyond, and the Cold Smoke as a brown-black wall on the horizon.
 - **Existing pictures to use:**
   - `board/img/Art - first look v03 region strip.png` (Home to the edge)
   - `board/img/Art - first look v03 Home dusk and stalled.png`

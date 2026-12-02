@@ -21,7 +21,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 | Colour | Enemies are rust red (`#6A2E28` family); danger red `#FF3B2E` is the Knocker's alone (Art, 12-02, agreed with GM) | Grey-box colour plan (12-01 art-colours); Art 05a |
 
 ## 2. Family rules (DRAFT unless marked)
-- **They come out of the Cold Smoke, inside the Blow-by** (Locked). The Blow-by thins at the warm ring, so they step out of the fog near your base.
+- **They come out of the Cold Smoke, inside the Blow-by** (Locked). The Blow-by thins at the frost line, so they step out of the fog near your base.
 - **They want heat** in a dead, cold world. Your engine is the only warm, loud thing, and every ship you send roars out across the desert (Noise, Locked).
 - **Scrap, spikes, asymmetry** (ch1 truth 3): never Ancient stone or brass, never the Master's bolted steel. Their parts are stolen: hoses, pistons, lantern glass, sacks.
 - **Light only from heat:** their lanterns and eyes are the only light they carry. No glow from below.
@@ -65,7 +65,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 - **On screen** (UI, locked HUD v1 §6): far = the Noise ring glows and the edge hazes; near = "H  To arms" in the prompt band; here = spiked markers. No wave words; a raid ends with "Quiet again".
 
 ## 8. Not in the game yet (DRAFT ideas, kept for later)
-- **The Governors:** the Ancients' guardians, built to stop anyone over-revving the God Engines again; they wake as you do; friend or foe depends on how you burn (Lore v0 §3; Lore Bible §6). Not designed, no card. See the name clash in ch3 GAP 1.
+- **The Governors:** the Ancients' guardians, built to stop anyone over-revving the God Engines again; they wake as you do; friend or foe depends on how you burn (Lore v0 §3; Lore Bible §6). Not designed, no card. "Governor" stays with the crown (ch6 GAP 2, UI agrees), so the guardians need a new name if they come back.
 - **The Faults:** a bestiary family named after engine failures (Knock, Misfire, Seizure, Backfire, Sludge) (Lore Bible §6). The Knocker already took "knock"; the rest are free for later enemies.
 - **The Backdraught:** the final rush at the Awakening, the old smoke rolling back in (DRAFT name, Lore v0).
 

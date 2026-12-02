@@ -44,7 +44,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. This chap
 | Story | The Grand Engine's plateau, kept clear by the Ancients; the first God Engine sleeps below | The Ancients' towns, where people lived and tended | Pilgrim lands and lesser engines | The holy heart: the great temples and the burst cylinders | The God Engines' last breath; Siphon country |
 | Culture (Locked styles) | C on the engine, small A shrines | B + C | A + C | A + B + C, grandest | C only, half buried |
 | Ground | Tan-grey dust over dark iron rock; old paving with script dots | Frozen dirt, pale dry grass, old cobbles, frozen cart ruts | Dark iron rock, red scree, grey snow in the shade, salt pans, first craters | Black iron rock, smooth like machined metal; open shafts | Grey soot-snow over half-buried script walls and giant engine parts |
-| Life | The last living patch, only inside the warm ring | Dead orchards in straight rows | Life only round warm places | Frost on everything | Dead |
+| Life | The last living patch, only on the warm ground | Dead orchards in straight rows | Life only round warm places | Frost on everything | Dead |
 | Weather | Still and dry, light dust | Wind, morning frost, grey-snow flurries | Gusty, drifting grey snow, ground mist | Strong wind, rime fog round the shafts | Grey snow always falling, short sight lines |
 | Sky | Pale cold blue, low sun | A brown band on the horizon toward the edge | Hazier, the band higher | The smoke wall on the horizon | A brown-black ceiling; black at night but for Siphon lanterns |
 
@@ -64,7 +64,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. This chap
 
 ### The Cold Smoke and the barrier
 - **The Cold Smoke** (Locked): the God Engines' last breath, a brown-black wall at the world's edge.
-- **The Blow-by** (Locked look): raids come as the Cold Smoke leaking in, the way burnt gas leaks past piston rings: a dark rolling bank. It thins at the warm ring, so raiders step out of the fog near your base.
+- **The Blow-by** (Locked look): raids come as the Cold Smoke leaking in, the way burnt gas leaks past piston rings: a dark rolling bank. It thins at the frost line, so raiders step out of the fog near your base.
 - **The far God Engines** (Locked R1) stand **in the smoke past the barrier**: always there as a pale, colder shape behind 2–3 layers of fog; they never glow while asleep; one slow puff of dust off the top per in-game day, like a heartbeat (DRAFT, God Engine look v0.1).
 - **The barrier** is a chasm, a frozen sea or a cliff wall (DRAFT options). It is why you can't walk to the gods before the ending.
 
@@ -83,7 +83,7 @@ GM brief for Art's page:
 - **One painting per region** (Home → Cold Smoke) at the same camera height, as a strip (World environment §7 asked this of v02; check which exist).
 - **The court from above:** engine, rings, Gasket with its 4 ports, heat circle at stage 0 and stage 2.
 - **The Gasket footing:** Ancient stone below, the Master's steel wall above.
-- **The Blow-by at the Gasket port:** the bank thinning at the warm ring, lanterns showing in the fog.
+- **The Blow-by at the Gasket port:** the bank thinning at the frost line, lanterns showing in the fog.
 - **The barrier:** the three options (chasm, frozen sea, cliff) as thumbnails for a card.
 
 ## 7. Sound: pending

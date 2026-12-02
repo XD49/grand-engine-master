@@ -79,13 +79,13 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 ## 5. The rite in play (Locked mechanics, written as lore)
 | Rite (lore) | What the player does (Locked) |
 |---|---|
-| **Feeding** | Fill the hoppers with fuel and ore, by hand or by belt |
+| **Feeding** | Fill the trays with fuel and ore, by hand or by belt |
 | **Climbing** | Walk up the stairs to the Pulpit; F works only there |
 | **Revving** | Rev at the Lectern; the camera moves to the REV view and the x-ray shows the cylinders fire |
 | **Shifting** | Shift in the green window; every call-down is revved, and shift quality sets how well it lands (12-01 sys-revshift) |
 | **Shipping** | Throw the lever: the batch is queued, **the beam fires about 1.6 s later**, and the bars come out **one per forge tick** onto the shelf, not all at once. Shipping makes **Noise**, and Noise brings raids. **Siphons steal from the shelf too**, not only from the engine (Systems) |
 | **Stopping in time** | The Ancients' sin was not stopping (DRAFT). A meltdown is a small echo of the Great Burnout: a 25 s blackout (Systems, build) |
-| **Mending** | Feeding parts into the hopper mends the engine's integrity at each ship (built). Cracked to 0%: everything stops until the Master mends it (Locked); how is still open (GAP 5) |
+| **Mending** | Feeding parts into the tray mends the engine's integrity at each ship (built). Cracked to 0%: everything stops until the Master mends it (Locked); how is still open (GAP 5) |
 
 ## 6. Art (2D): pending
 Art writes `03 - The Grand Engine - Art.md` (notes to Art through the Office Lead).
@@ -101,7 +101,7 @@ Sound writes `03 - The Grand Engine - Sound.md`.
 
 GM hooks for Sound:
 - **Locked:** loud only at ignition, otherwise behind everything, never gone (12-01 snd-rule-audio); rewards are engine and steel sounds (12-01 snd-bells).
-- **Each part has a voice:** hopper throat (a dull drop), Casting Wheel (pour hiss, mould clack), shelf (bars landing in a pile, brass on brass), stairs (stone), Lectern (lever ratchet in the brass quadrant), the beam.
+- **Each part has a voice:** tray throat (a dull drop), Casting Wheel (pour hiss, mould clack), shelf (bars landing in a pile, brass on brass), stairs (stone), Lectern (lever ratchet in the brass quadrant), the beam.
 - **A rebuild moment:** stones grinding into place, then that arm joining the engine's rhythm.
 - **Cylinder count** is a gap (ch1 GAP 5): the lore has 4 arms × 4 cylinders, firing 1-3-4-2; the locked Draft 1 sound is a "6 in a row".
 
