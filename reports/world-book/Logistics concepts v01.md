@@ -20,14 +20,14 @@
 | C | **Hook line** | Like the Ancients' temple hoists: a cable on posts carries parts on hanging hooks. | Posts carry a running cable with hooks and small baskets, and the items hang below it. | **Weak.** From above, the cable hides the items and the posts look like fences. | Its rule could let lines cross over things for free, which changes the game (Systems). Good for frost ground at a later tier. |
 | D | **Steam tube** | Parts are blown through a hot pipe by steam pressure. | A thick bolted steel pipe on cradles, with gauge glasses where items can be seen. | **Weak.** The items are hidden inside the pipe, which makes a factory hard to read and to fix. | It looks unique, but hidden items break the Factorio feel. Better saved for a late long-distance tier. |
 
-**Why A:** it reads best from the iso camera, it keeps belt play exactly, and it is plainly *ours*: chains, sprockets and scrapers, not a rubber belt. Its tiers would be **Drag chain**, then **Heavy chain** and **Fast chain**. B is the runner-up if the director wants more heat on screen.
+**Why A:** it reads best from the iso camera, it keeps belt play exactly, and it is plainly *ours*: chains, sprockets and scrapers, not a rubber belt. Its tiers would be **Drag chain**, then **Heavy chain** and **Fast chain** (Systems: today's ×1, then ×1.3). B is the runner-up if the director wants more heat on screen.
 
 ## 2. The arm (what the inserter is)
 It must work like a Factorio inserter: **pick up from one side and put down on the other**.
 
 | # | Name (screen) | Lore hook | How it looks | Top-down read | Notes |
 |---|---|---|---|---|---|
-| **A ★ GM pick** | **Jib** (tier 2: **Long jib**) | The Ancients lifted offerings into their gods with small swing cranes. The Master builds them in steel. | A squat steel post with a crank housing. A short horizontal boom with a hook swings 180° from one side to the other. | **Best.** The boom swings flat across the screen, the same motion as Factorio's inserter, so pick-up and drop-off read at once. | The swing is horizontal, so it reads from above with no tricks. |
+| **A ★ GM pick** | **Jib** (tier 2: **Quick jib**) | The Ancients lifted offerings into their gods with small swing cranes. The Master builds them in steel. | A squat steel post with a crank housing. A short horizontal boom with a hook swings 180° from one side to the other. | **Best.** The boom swings flat across the screen, the same motion as Factorio's inserter, so pick-up and drop-off read at once. | The swing is horizontal, so it reads from above with no tricks. |
 | B | **Pushrod** | A pushrod passes a cam's push along a line. This one passes a part across. | A low steel box with a cylinder. Its rod shoots out and shoves the part across to the far side, then pulls back. | **Good, but stiff.** A straight in-out stroke reads clearly, but it looks like a shove, not a lift. | Pick-up from a chest is hard to show: it pushes, it doesn't grab. |
 | C | **Rocker** (my v03 pick) | A rocker arm tips on its pin to open a valve; this one tips a part from one side to the other. | A beam on a pivot post, with a scoop at each end that tips end over end. | **Weak.** The flip is vertical, so from above the beam just shrinks and grows. | It is a better engine word than it is a picture. |
 
@@ -40,14 +40,14 @@ These follow from the picks above. The exact matches are as in v03, with Logisti
 | Now | New (GM pick) | Other | Lore / look | Note |
 |---|---|---|---|---|
 | Belt | **Drag chain** | Sled rail (§1 B) | §1 A | Techs: Better belts → **Heavy chain**; Fast belts → **Fast chain** |
-| Inserter | **Jib** | Pushrod | §2 A | Better inserters → **Long jib** (was "Better rockers" in v03) |
+| Inserter | **Jib** | Pushrod | §2 A | Fast hands (×1.4 speed) → **Quick jib** (was "Long jib": reach is always 1, Systems 12-03) |
 | Splitter | **Manifold** (as v03) | Chain fork | One flow in, two out | Fits a chain trough with a sprocket gate |
 | Assembler | **Fitter** | Machine bench | Fitters put engine parts together: a steel frame with clamps, a press and a turning chuck | "Machine shop" (the Automation tech) unlocks it |
 | Chest | **Parts bin** | Locker | A bolted steel bin with a hinged lid and a yellow stencil | "Crate" is out: it would blur with the **Service Crate** call-down |
-| Drill / Big drill | **Stamp / Big stamp** | Auger / Big auger | A steam **stamp** hammers the vein and breaks the ore loose (a real ore-mill machine) | Better drills → **Better stamps**; Deep drilling stays. The hammer rhythm fits the twin-strike mining and Sound |
-| Gear | **Cog** | keep Gear | A cast steel cog | Short and plain |
+| Drill / Big drill | **Stamp / Big stamp** | Auger / Big auger | A steam **stamp** hammers the vein and breaks the ore loose (a real ore-mill machine) | Better drills → **Better stamps**; Deep drilling → **Deep stamping** (Systems: it needs a new name too). The hammer rhythm fits the twin-strike mining and Sound |
+| Gear | **Cog** | keep Gear | A cast steel cog | Short and plain. If picked, the mend list and the bearing text say "cog" too |
 | Circuit | **Coil** (as v02) | — | — | — |
-| Logistics (tech) | **Chain drives** | Running gear | A chain drive carries an engine's turn by chain | Replaces "Belt drives" (v03), since belts are gone |
+| Logistics (tech) | **Running gear** | Chain drives (clashes) | The moving parts that carry a turn along: chains, sprockets, jibs | Replaces "Belt drives" (v03). "Chain drives" is out: it clashes with tier 4's **Drive chain** part and with Heavy chain (Systems 12-03) |
 | Lab, Automation, Electronics, Optics | Test bench, Machine shop, Coil winding, Lens grinding | as v03 | — | Unchanged |
 | Wall, Iron, Copper, Coal | **Kept** | — | Plain things, not Factorio's own words | The director can still ask for an ore pass (R8) |
 
@@ -63,5 +63,16 @@ These follow from the picks above. The exact matches are as in v03, with Logisti
 ## 5. Gaps (not fixed)
 - **"Arm" on screen vs lore** (§2): a director call.
 - **"Manifold"** may later be wanted for Steam lines (tier 3 pipes).
-- **The v03 card** is superseded for Inserter (Rocker → Jib) and Logistics (Belt drives → Chain drives). The batch 3 explore note updates after the director's pick.
+- **The v03 card** is superseded for Inserter (Rocker → Jib) and Logistics (Belt drives → Running gear). The batch 3 explore note updates after the director's pick.
 - **Art:** one concept sheet per list (4 lines, 3 arms) at the iso camera, plus the Stamp, the Fitter and the Parts bin.
+
+## 6. Systems' check (12-03): the numbers hold
+Systems' table: `wt-systems/reports/explore/Systems - Logistics redesign check v01.md`. **Drag chain + Jib keep every number 1:1.**
+- **A Drag chain:** yes on all counts (one lane, ~3 items per tile, side feeds land mid-tile).
+- **B Sled rail:** keeps the numbers only at one sled per item, 0.34 tile apart. It looks crowded and reads like a train. This weakens B as runner-up.
+- **C Hook line:** free crossing is a **no**. A crossing holds one item and the lanes take turns; that is the routing puzzle. C is out unless it keeps that rule.
+- **D Steam tube:** keeps the numbers but hides jams (a stalled belt is cleared by hand with E) and item colours. It would need windows, or a puff where it stalls.
+- **Arms:** today's inserter is a 180° swing, reach 1, 0.9 s round trip, so **Jib** and Rocker are 1:1. **Pushrod** takes from a chest only with a grip head (the grip-from-behind rule).
+- **Stamp:** same rate (2 s per ore, holds 6, big ×3). The twin rule is unchanged.
+- **Fitter, Parts bin** (it also holds ore and bars) **and Cog** are renames only.
+- **Fixed from Systems' 2 flags (PROPOSED):** Long jib → **Quick jib**; the tech "Chain drives" → **Running gear**. Also Deep drilling → **Deep stamping**.
