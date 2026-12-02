@@ -22,9 +22,9 @@ namespace GrandEngine
             new Row { key = "win_half",          label = "Green zone half width",    def = 0.045f, lo = 0.01f, hi = 0.12f },
             new Row { key = "rev_bog_s",         label = "Short-shift bog (s)",      def = 0.35f, lo = 0f,    hi = 1f },
             new Row { key = "lever_needle_ease", label = "Needle smoothing (0 = off)", def = 18f, lo = 0f,    hi = 40f },
-            // Piston fix A A/B (director 2026-12-03): feel follow 12 vs 18 live; the default stays 12
-            new Row { key = "piston_follow",     label = "Piston catch-up (0 = instant)", def = 12f, lo = 0f, hi = 30f, quick = new[] { 12f, 18f } },
-            new Row { key = "piston_top_tps",    label = "Piston top speed (turns/s)", def = 4f, lo = 2f,  hi = 6f },
+            // Piston fix A (director 2026-12-03): picked follow 30 + top 6 on PC1; quick buttons for A/B
+            new Row { key = "piston_follow",     label = "Piston catch-up (0 = instant)", def = 30f, lo = 0f, hi = 30f, quick = new[] { 12f, 18f, 30f } },
+            new Row { key = "piston_top_tps",    label = "Piston top speed (turns/s)", def = 6f, lo = 2f,  hi = 6f },
         };
         public static bool Show = true;
         string msg = ""; float msgUntil;

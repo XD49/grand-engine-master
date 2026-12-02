@@ -115,8 +115,8 @@ namespace GrandEngine
         // Piston fix A (director 2026-12-03): while running, the speed is even with the needle like the Mechanic Lab,
         // piston_idle_tps..piston_top_tps turns/s, and follows it at piston_follow both ways (a shift drops it with the needle).
         // The after-ship spin and wind-down are unchanged.
-        public static float NeedleSpin(float rev) => Mathf.Lerp(Knobs.Get("piston_idle_tps", 0.6f), Knobs.Get("piston_top_tps", 4f), Mathf.Clamp01(rev)) * 2f * Mathf.PI; // rad/s
-        public static float Follow(float dt) { float k = Knobs.Get("piston_follow", 12f); return k <= 0f ? 1f : 1f - Mathf.Exp(-k * dt); }
+        public static float NeedleSpin(float rev) => Mathf.Lerp(Knobs.Get("piston_idle_tps", 0.6f), Knobs.Get("piston_top_tps", 6f), Mathf.Clamp01(rev)) * 2f * Mathf.PI; // rad/s
+        public static float Follow(float dt) { float k = Knobs.Get("piston_follow", 30f); return k <= 0f ? 1f : 1f - Mathf.Exp(-k * dt); }
         public static void Tick(float dt)
         {
             var e = EngineCore.I;
