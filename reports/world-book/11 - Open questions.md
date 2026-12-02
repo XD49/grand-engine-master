@@ -10,7 +10,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 - ch10: `wt-systems/reports/world-book/`.
 - The Art parts for ch1 and 05a: `wt-art/reports/world-book/`.
 
-**Ch7 (Art) is not written yet**, so its gaps are not in this list. Art's gaps come from its ch1 and 05a parts.
+**Ch7 (Art: Look) and 7b (how Art makes pictures)** are in `wt-art/reports/world-book/` (office/art 20305ae). Their gaps are folded in below, as are those from Art's parts for ch1-5 and 05a.
 
 ---
 
@@ -18,8 +18,8 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 1. **D1:** one engine voice, or four arm voices?
 2. **D4:** who the Siphons are.
 3. **S1:** the two clocks.
-4. **C2:** the breach and nest reward lines have casino text on screen today; also, keep the x3 roll or make it a flat reward?
-5. **D5:** the barrier's form.
+4. **D15 + D16:** the enemy colour vs the value floor, and lantern amber (both Locked colours; going to a card).
+5. **C2:** keep the x3 roll or make it a flat reward? (The text is partly decided: "East side open." is queued; "Nest cleared." is PROPOSED.)
 
 ## 1. Director
 | # | Question | Source | Rec |
@@ -27,15 +27,19 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | D1 | **Cylinder count / the engine voice.** The lore and grey box have 4 arms × 4 cylinders, firing 1-3-4-2. The locked Draft 1 sound is a "6 in a row". One voice or four? | ch1 GAP 5; ch3 §7; Sound 01 #1, 03 #1, 08 #1 | Sound's reading: Draft 1 is the whole engine's voice, and each woken arm adds weight to it. Sound counts all 16 fires on the flywheel tick. |
 | D2 | **"The Ancients"** is used everywhere but never locked. Lock it, or give them a mythic name? | ch2 GAP 1; ch6 GAP 1 | Lock "the Ancients" as the plain word. A mythic name for themselves can come later, codex only (ch6 ask 2). |
 | D3 | **Why they pushed past the redline** (greed, desperation or deceit). | ch2 GAP 2 | Keep "they wanted more". It carries the moral thread ("the sin was not stopping"); no deceit plot. |
-| D4 | **Who the Siphons are:** descendants of the Ancients, or made by the blast? This decides the Siphons' look and sound trace. | ch1 GAP 8; ch2 GAP 3; ch5 GAP 3; Sound 02 #2, 05 #3 | PROPOSED: the Ancients' last tenders, who fled into the smoke and kept only one rite, stealing fire. They get a faint brass trace in their rattle and lanterns, and the hounds and big ones are their kept beasts (ch5 GAP 3). |
-| D5 | **The barrier's form** (chasm, frozen sea or cliff). It is in the locked R1 row but not designed. | ch1 GAP 8; ch2 GAP 4; ch4 GAP 7; Sound 04 #4 | GM leans to a **chasm** torn in the Burnout, so the far gods stand across a gap, with the facing temples on its edge (ch2 §4). Art to test it against a frozen sea. Then GM names it (ch6 ask 3). |
+| D4 | **Who the Siphons are:** descendants of the Ancients, or made by the blast? This decides the Siphons' look and sound trace. | ch1 GAP 8; ch2 GAP 3; ch5 GAP 3; Sound 02 #2, 05 #3 | (Until settled, the Siphons' kit uses no Ancient shapes: Art 02 GAP 1.) PROPOSED: the Ancients' last tenders, who fled into the smoke and kept only one rite, stealing fire. They get a faint brass trace in their rattle and lanterns, and the hounds and big ones are their kept beasts (ch5 GAP 3). |
+| D5 | **The barrier's form** (chasm, frozen sea or cliff). It is in the locked R1 row but not designed. | ch1 GAP 8; ch2 GAP 4; ch4 GAP 7; Sound 04 #4 | **GM and Art lean A, the chasm** (Art's P4-3 thumbnails: it reads at every light and needs no new colour; a frozen sea fights the frost white; a cliff hides the gods' feet). It is torn in the Burnout, so the far gods stand across a gap, with the facing temples on its edge (ch2 §4). Then GM names it (ch6 ask 3). |
 | D6 | **How the story is told.** Is there a codex or intro moment for the five ages? | ch1 GAP 8; Sound 02 #1 | No voice acting. Use the three story carriers (P2-2) plus one codex page per age. An intro moment can come later, using Sound's Burnout cue (ch2 §6). |
 | D7 | **Ruin stages in sound:** does the player hear the dead engine and the crank in the first minutes? | Sound 01 #2, 08 #3 | Yes. The cold engine and the hand crank are the first sounds of the game. |
 | D8 | **Names batch 2 card** (Offering Table, Intake Basins, Pulpit, Lectern plates, the Sleeper; no second name for the Casting Wheel). | ch6 §3 | GM ★ picks as on the card. |
-| D9 | **"Governor"** names both the crown and the guardians. | ch3 GAP 1; ch6 GAP 2 | Keep "the Governor" for the crown (GM and UI agree), and give the guardians another name if they return. This goes on the P3-3 crown card. |
+| D9 | **"Governor"** names both the crown and the guardians. | ch3 GAP 1; ch6 GAP 2; Art 03 GAP 1 | Keep "the Governor" for the crown (GM and UI agree; Art's drawings already say "crown"), and give the guardians another name if they return. This goes on the P3-3 crown card. |
 | D10 | **Reward sound set A licence** is unknown. | Sound 08 #8 | Bring proof from the director's laptop, or drop set A. |
 | D11 | **What makes the world interesting to explore?** (12-01 art-first-look) | Art 01 #2 | ch4 points of interest answer it for later maps. M1 is Home only (Systems), so the nest is the one place to explore. |
 | D12 | **Land before/after** (lush at the end) is parked. | Art 01 #3; ch2 §1 | Stay parked; the book shows only the cold "before". |
+| D14 | ~~Raider sizes~~ | ch5 §9 | **Closed: decided B** (size card, 2026-12-02). Siphon 1.3 < Master 1.8 < Glowplug ~3 m long < Knocker ~5 < Seizer 8-10 m. Systems sets the toughness; Art updates the sheets. |
+| D15 | **GAP 7-1: the enemy body is below the value floor.** The locked enemy rust `#6A2E28` (and its recess `#4A2620`) is darker than the locked value floor `#404040` as flat colour. Both are Locked, so the director must choose. | Art ch7 §2, GAP 1 | **A (Art recommends, GM agrees):** lift the enemy base to `#7A3A30` (same hue, just over the floor) and keep `#6A2E28` for worn-in shadow paint only. B is an exception for enemies, since they always carry a light, but enemies must read clearly. Goes to a card. |
+| D16 | **Lantern amber vs tell orange.** PROPOSED: Siphon lanterns amber `#FFB04A`, apart from the tell orange `#FF7040`, so a pounce tell never hides in a string of lanterns. This changes Locked art-colours. | Art ch7 §2, GAP 3; Art ch5 | Yes. It goes with A1's "at night, amber = Siphon". Goes to a card. |
+| D17 | ~~The Seizer's shape~~ | ch5 §5b; 05b | **Closed: decided B**, a giant nest guard from the second nest on; shape 8-10 m tall, ~5 m wide, ~9 m long, with a hump. **Still open:** the name "the Seizer" (a names card) and the violet firebox `#A86CFF` (goes on the colours card with D15/D16). |
 | D13 | **Any life heard at Home?** Sound proposes a faint insect or water tick. | Sound 04 #2 | Thaw drips yes; insects no. There is no life anywhere yet, which keeps the end's thaw strong. Art agrees or not. |
 
 ## 2. Systems
@@ -47,33 +51,41 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | S4 | **Call-downs past the Power Stroke** (airstrike variants, turret, supply drop) are on no card. | ch10 GAP 2; ch6 ask 5; Sound 08 #7 | Systems roster card first, then GM names it, then Sound. |
 | S5 | **Numbers waiting on bot runs:** surge amount, R3 losses, `front_holes_max`, first-raid difficulty. | ch10 GAP 3 | Run them with the PC1 plans at home. |
 | S6 | **The Warm Crater fuel's phase** is not set. | ch10 GAP 6 | ch4/ch5 say "a later phase" until a card sets it. |
-| S7 | **The good ship's 40 s factory lift** has no player tell. | ch10 GAP 7 | Sound and UI tell, with the lore line "the god's warmth runs down the belts" (codex). |
+| S7 | **The good ship's 40 s factory lift** has no player tell. | ch10 GAP 7 | The world shows it first: the belts quicken, with a Sound tell. Lore line: "the god's warmth runs down the belts" (codex). At most, a later UI card adds a thin draining arc with no number. |
 | S8 | **The first nest's place:** the code uses the old 120 m ground, inside the Gasket. | ch4 GAP 5 | Systems' R3: outside the Gasket, in raid ground past ring 2, on the fog front's side. Lore: "out in the raid ground, past the wall". Then a Coder item (C3). |
 | S9 | **Glowplug tell length:** 0.5 s locked; the longer 10 m pounce gave no new tell length. | Sound 05a open #1 | Keep 0.5 s unless the bot finds it unreadable; the sound follows the tell. |
-| S10 | **Bar drop sounds:** Sound read 14.3 bars/s as the drop rate, but that is the P2 shelf's **pick-up** capacity (13 pick tiles). Bars really drop one per forge tick, about 1–3/s (base 1/s, +15% per gear step, plus fire tier and research). | Sound 08 #6; Systems, 2026-12-02 | Agreed as a safety cap (6/s) that will rarely trigger; low priority. Sound's 08 #6 needs the right rate. |
+| S10 | **Bar drop sounds:** Sound read 14.3 bars/s as the drop rate, but that is the P2 shelf's **pick-up** capacity (13 pick tiles). Bars really drop one per forge tick, about 1–3/s (base 1/s, +15% per gear step, plus fire tier and research). | Sound 08 #6; Systems, 2026-12-02 | Agreed as a safety cap (6/s) that will rarely trigger; low priority. (Sound's 08 #6 reworded, 2026-12-02.) |
 
 ## 3. Art
 | # | Question | Source | Rec |
 |---|---|---|---|
-| A1 | **Silhouettes:** Loop names v2 has a low four-legged Siphon; the grey box has a tall capsule. | ch5 GAP 1 | Siphon = tall hunch, Glowplug = flat arrow, Knocker = block. |
+| A1 | **Night amber rule and Knocker dents** (Art PROPOSED): at night nothing else in the world is amber, and wall plates get 2 dent states for the Knocker's ram. | Art 05 §2-4 | Yes to both; they go on the creature sheet card. |
+| A15 | **Stage 1 models for the Siphon and Knocker**, and the night lantern read at the real iso camera (it may need a glow sprite, since Unity has no Eevee bloom). | Art 05 GAPs 2-4 | Wait for a GPU clearance; check the lantern read with the bot capture. |
 | A2 | **Raid world tell:** a 2–3 s wind hush, a gust of dust and frost, then Siphon lanterns in the fog, then the Blow-by roar. No birds. | ch1 GAP 7; 05a GAP 3; Sound 05 | Art confirms the look; then it goes on one card with Sound. |
 | A3 | **Does every Siphon carry a lantern?** This depends on the swarm-of-lights test. | Sound 08 #5, 05 #2 | Art's light test decides. The rattle goes on the ones that carry one. |
 | A4 | **Glowplug tell at iso distance** (collar, PROPOSED B), and Sound rising in the same three steps. | Art 05a #3, #4 | Needs a bot capture or the director's eye. Sound to confirm the 3-step rise. |
 | A5 | **Glowplug sheet card:** ember eyes `#B8452E`, forelegs ending in hooked con-rod ends. | 05a GAP 5; Art 05a #2 | Put both on the sheet card. |
 | A6 | **Old pictures** carry retired names and shapes (Waking Engine, Grand Ignition, The Last Exhaust, the relic engine, "Driver", a 4 m leap). | ch1 GAP 1; ch2 §5; Art 01 #1, 05a #1 | Keep them as history only; redraw after the key image. |
-| A7 | **Night frost and the night sky.** Systems: no night frost in play. Art: bright frost can out-shine the night sky. | ch4 GAP 2; Art 01 #4; Sound 04 #1 | Drop night frost (Systems' pick, GM agrees) so the frost line always tells the truth. Check the frost brightness cap in a night render. |
-| A8 | **The Governor crown in play:** does it spin with the revs, and does the beam rise through it? | ch3 GAP 6; Sound 03 #4 | Art's shape test first, then a Coder item. The whirr exists only if it spins. |
+| A7 | **The night sky vs bright frost.** Night frost itself is dropped (Systems, Art and GM agree; §7). What is left is Art's frost brightness cap. | Art 01 #4; ch4 GAP 2 | Check the cap in a night render. |
+| A8 | **The Governor crown in play:** does it spin with the revs, and does the beam rise through it? | ch3 GAP 6; Sound 03 #4 | Art's shape test first (3D; GPU gated, next clearance), then a Coder item. The whirr exists only if it spins. |
 | A9 | **Two beams:** the shipping beam and the Power Stroke beam. | Sound 06 #1 | Two looks: the ship beam is a long rising pillar from the apex; the Power Stroke is a short hard strike down. |
 | A10 | **Craters** (burst God Engine cylinders) are in the lore but not on the map. | ch2 GAP 6; ch4 GAP 6; Sound 02 #3 | None in M1 (Systems). A later option is rich ore sites in the far rings. Keep them apart from the Warm Crater. |
+| A12 | **Brass gutter** behind the 3 bar openings (optional). | Art 03 §4 #4 | Art leans no gutter for now: the 3 openings already read as "one wheel gives through three". Keep it for the sorting upgrade. GM agrees. |
+| A13 | **Corner towers are not in the grey box.** The strip draws them at each quarter. | Art 03 GAP 3 | LD places them with the iso camera in mind, so they never hide the Pulpit. |
+| A14 | **Points of interest and the unfinished works** are not drawn. | Art 04 GAPs 2, 4 | Later, as one sheet; the nest goes with ch5's Siphon kit, and the unfinished works wait on D5. |
+| A16 | **Missing sheets:** Siphon stage 1, Knocker stage 1, **the Master** (no sheet at all yet), points of interest, the Cold Smoke edge, a 3D court top view. | Art ch7 GAP 2 | All need a GPU clearance. GM suggests the Master's sheet comes first: the player is on screen all the time. |
+| A17 | **Stage 1 creature atlas size** has no rule. | Art ch7 GAP 4 | Art proposes 256 px at 64 px/m for anything over 1.5 m (the Knocker), 128 px under it. Re-check after the size study (D14). |
+| A18 | **Open ground at Home** has no tile set (dust, salt, frost crust exist only on ore patches). | Art ch7 GAP 5 | Art to make one tile set. |
+| A19 | **Art's picture workflow** (ch7b): no union ControlNet (a download needs the director's yes); paint-overs drift on small parts; `tools/blender/art_audit.py` is not written; the new `KeyArt` category needs the Lead's OK. | Art ch7b GAPs 1-4 | Ask the director before any download. Draw small story parts big or add them in the 2D step, and mark which. **KeyArt: closed** (the Lead OK'd the folder as an office convention; it goes to home for the Style Guide list). |
 | A11 | **16 tick marks** on each face's flywheel. | ch3 GAP 7; Sound 03 #2 | Keep 16, counting all fires of the whole engine (Sound agrees). |
 
 ## 4. UI
 | # | Question | Source | Rec |
 |---|---|---|---|
-| U1 | **The "can't build here" ghost** has no line in HUD v1. | ch9 GAPs | Cold `#9CC8F0`, never red. The Gasket footing must read buildable past the frost line. |
-| U2 | **First-sight hints and the Glowplug spike flare** are PROPOSED. | ch9 GAPs; 05a §7 | One UI card with both. |
-| U3 | **The glyph objective mark** (ch9 H2), and the C-script on HUD dials (ch2 §3). | ch9 §5 | UI's call, then the director's yes. |
-| U4 | **L0 words for meltdown and cracked-to-0%** are not locked. | ch9 GAPs; ch3 | A card with GM wording once C1 is settled. No words on screen until then. |
+| U1 | **The "can't build here" ghost** has no line in HUD v1. | ch9 GAPs | Cold `#9CC8F0`, never red. The Gasket footing must read buildable past the frost line. Goes on UI's "World Book HUD items" card with U2. |
+| U2 | **First-sight hints and the Glowplug spike flare** are PROPOSED. | ch9 GAPs; 05a §7; UI ch11 answers | The same UI card ("World Book HUD items"). The flare also covers the Knocker charge, which needs C4's knob as an event. |
+| U3 | **The glyph objective mark** (ch9 H2), and the C-script on HUD dials (ch2 §3). | ch9 §5; UI ch11 answers | Already on the director's H1/H2/H3 card. The ch2 C-script on the dials is H2's tick ring, so one answer settles both. |
+| U4 | **L0 words for meltdown and cracked-to-0%** are not locked. | ch9 GAPs; ch3; UI ch11 answers | After C1, a card with 2-4 options, never "GAME OVER". No words on screen until then. |
 | U5 | **ch6 on-screen column** (UI's table) is not merged yet. | UI 06 notes | GM merges it in the next pass. |
 | U6 | **The batch 3 names list:** UI wants it early for label length limits. | UI 06 notes | GM sends it before naming. |
 
@@ -81,7 +93,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | # | Gap | Source | Rec |
 |---|---|---|---|
 | C1 | **Cracked to 0% ends the run** (`Shift.EngineDark`). Locked says all buildings stop until mended. Feeding parts mends integrity at each ship (`Ore.Mend`, built). | ch3 GAP 5; ch10 GAP 9; Sound 03 #5 | Build the Locked rule. The mend action and its name come after (ch6 ask 4). |
-| C2 | **Breach and nest reward lines.** `Fight.cs` WinBreach: "X SIDE OPEN! BOUNTY: n ore x3! (… x3 at 1 in 10)" in gold. Its twin, `Nest.cs` (nest kill): "NEST DESTROYED   BOUNTY +n ore  x3!". Both break four rules: live odds, casino words, caps with "!", and too many words at L0. | ch9 GAPs; Systems, 2026-12-02 | Replace both with UI's L0 lines; drop the odds text and "BOUNTY" for sure. **Urgent:** both are on screen today. Whether the x3 random roll stays is a director call: Systems' pick (GM agrees) is a flat reward, and options come with the C2 card. |
+| C2 | **Breach and nest reward lines.** `Fight.cs` WinBreach: "X SIDE OPEN! BOUNTY: n ore x3! (… x3 at 1 in 10)" in gold. Its twin, `Nest.cs` (nest kill): "NEST DESTROYED   BOUNTY +n ore  x3!". Both break four rules: live odds, casino words, caps with "!", and too many words at L0. | ch9 GAPs; Systems, 2026-12-02 | **Partly decided.** Home says the breach line is not locked; it becomes **"East side open."** (queued for Coder 1). For the nest twin, PROPOSED **"Nest cleared."**, with no number and no "!". Whatever happens to the x3 roll, the odds never go on screen. Whether the roll stays is a director call: Systems' pick (GM agrees) is a flat reward, and options come with the C2 card. |
 | C3 | **The nest spot code** uses the old 120 m ground. | ch4 GAP 5 | After S8. |
 | C4 | **Knocker charge tell** has no knob. It has a hit tell (0.45 s) but no tell before the charge. | ch10 GAP 5; Sound 05 #1, 08 #4 | Add a knob for Sound's 3 knocks over ~0.6 s (Systems: yes in principle). |
 | C5 | **Bar drop sound cap** of 6/s. | Sound 08 #6 | Agreed as a safety cap; low priority (S10). |
@@ -97,6 +109,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | G5 | **Siphon texts** must say it fights back within 8 m and steals from the shelf. | ch1 GAP 2; ch5 GAP 2 | GM rewrites the codex lines. |
 | G6 | **STALE notes needed:** Design v1 layout; Hunter v0 numbers; Loop names v2 (Noise 72, banner lines, low four-legged Siphon, Knocker timing); `Design - enemy concepts.md` ("no nests"); the Lore Bible's old words; Lexicon §2/§5; the World environment "warm crater" spark. | ch2 GAP 7; ch3 GAP 2; ch4 GAP 1; 05a GAP 1; ch5 GAPs 6, 7; ch6 GAPs 3, 5, 6 | GM adds one-line notes. These are GM's own files (Loop names, Lexicon, Hunter v0, World environment). For other teams' files, GM asks their owners. |
 | G7 | **"Surge"** stays a design word in the Locked raid row; on screen it means hand mining only. | ch6 GAP 7 | Record only. |
+| G9 | ~~One word, one thing~~ | ch6 GAPs 8, 9 | **Closed: decided 2026-12-02, of-gm-names-3 "both".** Face = the building, arm = lore only, side = a direction; the Gasket's openings are gates. Applied to ch1-6 and the Lexicon. |
 | G8 | **Region names** (Home, Outskirts, Wilds, Deep) are not locked. | ch4 GAP 3 | Not on screen in M1 (UI); a card later. |
 
 ## 7. Closed (kept so nobody reopens them)
@@ -117,7 +130,12 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
   - wave/lull never appear on screen; "Quiet again" ends a raid;
   - Noise is a ring with no number;
   - "Driver" is never on screen.
+- **Face / arm / side and gates** (ch6 GAPs 8-9, G9): decided "both" (of-gm-names-3), applied 2026-12-02.
 - **Regions:** M1 is Home only (ch4 GAP 4).
+- **Silhouettes** (ch5 GAP 1): Art confirms Siphon = tall hunch, Glowplug = flat arrow, Knocker = block, with one light each. Loop names v2 is fixed. Sizes decided B (D14): Siphon 1.3 / Glowplug ~3 m long / Knocker ~5 / Seizer 8-10 m.
+- **Night frost** is dropped (Systems, Art, GM): night shows through the sky, the light and the lanterns; the frost never moves at night (ch4 GAP 2).
+- **Rings vs the Gasket** (Art, 2026-12-02): the ore rings and the Gasket are measured from the engine face, and the heat radius from the centre. Ring 2 is outside the Gasket (ch4 §3).
+- **The ruin read** ("the heart never broke; the body fell", ch2 GAP 5): Art agrees; it stays PROPOSED as P3-1.
 - **The Warm Crater** means the cleared nest only (ch4 GAP 1; Systems agrees).
 - **The two reds are two on purpose** (ch5 §11): the world's `#FF3B2E` (the Knocker) and the HUD's `#E8553C` (all markers).
 - **The RevGauge palette exception** (Lab panel `#1C2026`) is on purpose (ch9).

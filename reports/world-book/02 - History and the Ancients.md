@@ -64,7 +64,10 @@ These answer the open lore question "how is the story told" (Lore v0 Open) witho
 | **The far God Engines** | Shadows in the smoke past the barrier, seen all game, reached only after the ending | Locked (R1); the barrier's form is a GAP |
 | **The facing temples** | Bore temples in the Deep built on the barrier's edge, looking out at the gods across the gap; their shafts are sealed | DRAFT (God Engine look v0 §8) |
 
-## 5. Art (2D): pending
+## 5. Art (2D)
+- **Written:** `02 - History and the Ancients - Art.md` (Art Director, office/art c03c3cf). Art agrees with "the heart never broke; the stone body fell" (GAP 5). Until GAP 3 is settled, the Siphons' kit uses no A/B/C shapes. Craters appear only in the age-4 frame.
+- My earlier brief is kept below for reference.
+
 Art writes `02 - History and the Ancients - Art.md` (notes to Art go through the Office Lead).
 
 GM brief for Art's page:

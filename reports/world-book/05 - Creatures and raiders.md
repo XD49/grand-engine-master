@@ -21,11 +21,12 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 | Colour | Enemies are rust red (`#6A2E28` family); danger red `#FF3B2E` is the Knocker's alone (Art, 12-02, agreed with GM) | Grey-box colour plan (12-01 art-colours); Art 05a |
 
 ## 2. Family rules (DRAFT unless marked)
-- **They come out of the Cold Smoke, inside the Blow-by** (Locked). The Blow-by thins at the warm ring, so they step out of the fog near your base.
+- **They come out of the Cold Smoke, inside the Blow-by** (Locked). The Blow-by thins at the frost line, so they step out of the fog near your base.
 - **They want heat** in a dead, cold world. Your engine is the only warm, loud thing, and every ship you send roars out across the desert (Noise, Locked).
 - **Scrap, spikes, asymmetry** (ch1 truth 3): never Ancient stone or brass, never the Master's bolted steel. Their parts are stolen: hoses, pistons, lantern glass, sacks.
 - **Light only from heat:** their lanterns and eyes are the only light they carry. No glow from below.
 - **Engine and steel sounds only:** no animal roars, nothing cute (ch1, Sound hooks).
+  - **One exception (DECIDED, director, 2026-12-03):** Sound may hide a **pitched-down animal breath layer** inside a raider's metal sounds. It must be **felt, never heard as an animal**. The no-roar rule stays: no raider ever makes an open animal roar.
 - **Each name is an engine word for what it does to you**: a siphon drains, a glow plug heats, a knock pounds.
 
 ## 3. The Siphon (Locked name; entry in the 5a layers)
@@ -48,9 +49,26 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 | **Name** | Engine knock = the heavy metal-on-metal pounding of a sick engine. On screen too | Locked 12-01 gm-names-v2-1 |
 | **Lore** (DRAFT) | The Siphons' big ones, **built round stolen pistons**. You hear them before you see them | Loop names v2 §2 |
 | **Game** | The heavy enemy; **comes with the first nest** (one herald Knocker guards it; then every 2nd raid from +10 min, every raid from +30 min). It heads for the nearest open engine face and **breaks through anything in its way to reach the engine** (walls and buildings alike, 5 per hit vs a Siphon's 1). Hit it and it **charges the Master** for 3 s at 6 m/s (30 damage); hp 12, hit 35. Peak raids are built round them | Locked numbers; First raid fight |
-| **Look** (DRAFT) | A big two-legged block with a glowing slit; one **piston arm** (the knocking ram) that pounds walls; a sack on its back like the Siphon. Its glow is **danger red `#FF3B2E`**, the only creature allowed that colour | Loop names v2 §2; Art grey box s0 (`PH_Knocker`, box 1.6 × 2 × 1.4 m, fists ±1.18 m) |
+| **Look** (DRAFT) | A big two-legged block with a glowing slit; one **piston arm** (the knocking ram) that pounds walls; a sack on its back like the Siphon. Its glow is **danger red `#FF3B2E`**, the only creature allowed that colour | Loop names v2 §2; Art grey box s0 (`PH_Knocker`, box 1.6 × 2 × 1.4 m, fists ±1.18 m; grows to ~5 m under size option B) |
 | **Sound** (DRAFT hooks) | **Every step is a deep knock**: the sound is its warning, heard off-screen first. Its charge = the knock speeding up like an engine about to fail | Loop names v2 §2 |
 | **On screen** | "Knocker"; the red spiked marker | UI HUD v1 §4 |
+
+## 5b. The Seizer (giant rung; decided direction, name PROPOSED)
+- **Decided (size card, option B, 2026-12-02):** a giant nest guard **from the second nest on**. The first nest keeps its herald Knocker.
+- **Shape (GM, Systems and Art agree):** 8-10 m tall, ~5 m wide, ~9 m long side-on; a walking engine block with a high hump of dead cylinder heads; never a cube.
+- **Lore:**
+  - a dead Ancient engine block the Siphons feed with stolen fire;
+  - lying at the nest, it is the nest's heart, so the "missing beats" sound (P5-3) is this engine;
+  - when it dies, the fed warmth stays as the Warm Crater (P5-2).
+- **Game:**
+  - it seizes buildings it grabs (they stop until it is driven off);
+  - it is slow and heard first;
+  - it smashes through building gaps;
+  - its weak spot is the **firebox door**, at chest height or lower and the brightest thing on its body.
+- **Still PROPOSED:**
+  - the name **"the Seizer"** waits for a names card (alternatives: the Big End, the Hydrolock);
+  - the violet firebox `#A86CFF` waits for the colours card (it changes art-colours).
+- Full working page: `05b - Giant rung (PROPOSED).md`.
 
 ## 6. The nest (Locked as a fight; the name is open)
 - **Game (Locked):** a fight you choose from tier 1; very tough; the place you first learn the airstrike (rare and ultimate early). Once cleared, its crater becomes **the Warm Crater**: a new resource, likely a fuel beyond coal, in a later phase.
@@ -65,11 +83,32 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 - **On screen** (UI, locked HUD v1 §6): far = the Noise ring glows and the edge hazes; near = "H  To arms" in the prompt band; here = spiked markers. No wave words; a raid ends with "Quiet again".
 
 ## 8. Not in the game yet (DRAFT ideas, kept for later)
-- **The Governors:** the Ancients' guardians, built to stop anyone over-revving the God Engines again; they wake as you do; friend or foe depends on how you burn (Lore v0 §3; Lore Bible §6). Not designed, no card. See the name clash in ch3 GAP 1.
+- **The Governors:** the Ancients' guardians, built to stop anyone over-revving the God Engines again; they wake as you do; friend or foe depends on how you burn (Lore v0 §3; Lore Bible §6). Not designed, no card. "Governor" stays with the crown (ch6 GAP 2, UI agrees), so the guardians need a new name if they come back.
 - **The Faults:** a bestiary family named after engine failures (Knock, Misfire, Seizure, Backfire, Sludge) (Lore Bible §6). The Knocker already took "knock"; the rest are free for later enemies.
 - **The Backdraught:** the final rush at the Awakening, the old smoke rolling back in (DRAFT name, Lore v0).
 
-## 9. Art (2D): pending
+## 9. Art (2D)
+- **Written:** `05 - Creatures and raiders - Art.md` + sheet v02 (Art Director, office/art 337d7a5).
+- **Three silhouettes, confirmed:**
+  - **Siphon** = tall hunch, lantern on a stalk;
+  - **Glowplug** = flat arrow;
+  - **Knocker** = block.
+- **Size ladder: DECIDED, option B** (director, size card, 2026-12-02): **Siphon 1.3 m < Master 1.8 m < Glowplug ~3 m long < Knocker ~5 m < Seizer 8-10 m.** The old ladder (Glowplug 0.9 / Knocker 2.0) is replaced. Systems sets the toughness for each rung; Art updates the sheets. The shapes (hunch / arrow / block / hump) are unchanged.
+- **One light each, one colour each:**
+  - Siphon lantern amber `#FFB04A`;
+  - Glowplug tell tip orange `#FF7040` (eyes dim ember `#B8452E`);
+  - Knocker slit danger red `#FF3B2E`;
+  - the Master's yellow `#F2B226` is never on an enemy.
+- **PROPOSED (Art):**
+  - at night nothing else in the world is amber, so a lantern always means a Siphon;
+  - wall plates get 2 dent states for the Knocker's ram;
+  - Art backs P5-2: the cleared nest shows heat the way the engine does (thawed ground, soft frost edge, no glow from below).
+- **The nest look (DRAFT):**
+  - by day, patched tents round a crater rim with a smoke column you can see from the court;
+  - by night, a ring of lanterns;
+  - scrap kit only, no Ancient shapes until GAP 3 is settled.
+- My earlier brief is kept below for reference.
+
 Art writes `05 - Creatures and raiders - Art.md` (notes to Art through the Office Lead); the Glowplug's is `05a - Glowplug - Art.md` (done).
 
 GM brief for Art's page:
@@ -92,7 +131,7 @@ Sound writes `05 - Creatures and raiders - Sound.md`; the Glowplug's is `05a - G
 - **P5-3. The nest's sound:** a stolen engine missing beats (§6).
 
 ## 13. GAPS
-1. **Silhouettes clash.** The Siphon is "a low four-legged scrap critter" (Loop names v2) but a **tall capsule with a lantern stalk** in Art's grey box. The Glowplug brief says "Siphon = tall hunch; Glowplug = flat arrow". If the Siphon is low and four-legged, it reads like the Glowplug. Proposal: the Siphon is the **tall hunch** (grey box), the Glowplug the **flat arrow**, the Knocker the **block**. Art to confirm.
+1. ~~Silhouettes clash~~. **Closed (Art confirms, sheet v02):** Loop names v2 now says "a hunched scrap thing with a lantern on a stalk". Was: The Siphon is "a low four-legged scrap critter" (Loop names v2) but a **tall capsule with a lantern stalk** in Art's grey box. The Glowplug brief says "Siphon = tall hunch; Glowplug = flat arrow". If the Siphon is low and four-legged, it reads like the Glowplug. Proposal: the Siphon is the **tall hunch** (grey box), the Glowplug the **flat arrow**, the Knocker the **block**. Art to confirm.
 2. **The Siphon used to never attack** (sys-first-raid card); the locked numbers make it fight within 8 m. Old texts ("they grab and run") need the line "and they fight back when you come close".
 3. **Who the Siphons are** (descendants of the Ancients, or made by the blast) is open (Lore v0). The Glowplugs and Knockers are "the Siphons' hounds" and "the Siphons' big ones", which says the Siphons make or keep them. Is that right?
 4. **The nest has no engine-word name.** "Nest" and "burrow" are both in the Locked row. Ch6 asks.

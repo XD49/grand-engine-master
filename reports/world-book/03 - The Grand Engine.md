@@ -10,7 +10,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. Every par
 | Name | **The Grand Engine**: the machine you run; not a god, the God Engines' **starter** | 12-01 (director) engine names change; gm-who-is-who |
 | Shape | A **stepped pyramid** (P1), with the idea that it **starts as a ruin and slowly rebuilds**; needs lore for why it is built so | 12-01 eng-throne-surround, eng-throne-pyramid |
 | Scale | **1.5×** first | 12-01 eng-scale; 12-01 eng-objectives C |
-| Bars | Made by **the Casting Wheel**, **one per side**; what goes in on a side comes out on the same side | 12-01 eng-bar-mechanism |
+| Bars | Made by **the Casting Wheel**, **one per side** (= one per face, of-gm-names-3); what goes in on a face comes out on the same face | 12-01 eng-bar-mechanism |
 | No glow from below | The "engine glow from below" idea is rejected | 12-01 eng-throne-surround |
 | Cracked to 0% | **All buildings stop** until the player mends it (maybe a jump start; to be designed) | 12-01 eng-objectives D |
 | Symmetry | Every face the same, stairs up from both sides, fully symmetric | 12-02 sys-engine-trays, sys-engine-trays-sym Z2 |
@@ -59,7 +59,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 
 ### Above the steps
 - **Corner towers** (DRAFT): round like bores (style A), iron bands as liner rings, a louvre vent high up, and that side's **order mark** (the plus with one arm filled in) and its number in dots. Lore: the watch towers of four guardian orders, each also its side's great exhaust. A lit tower means "this side's arm is awake".
-- **Side numbers:** south 1, east 3, north 4, west 2, so waking the sides in play order follows 1-3-4-2 (GM/Art agreed 2026-12-02; the easter egg itself is parked, 12-01).
+- **Side numbers:** south 1, east 3, north 4, west 2, so waking the faces in play order follows 1-3-4-2 (GM/Art agreed 2026-12-02; the easter egg itself is parked, 12-01).
 - **The crown** (DRAFT, "the Governor"): a flyball governor, four brass balls on arms round a tall spindle. Lore: the Ancients made the part that keeps the god in balance the holiest; in the Burnout they overrode it, and it was the cap thrown down. Putting it back on puts the balance back. In play it would spin with the revs, and the beam fires up through its spindle.
 
 ### What the Master adds
@@ -79,19 +79,28 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 ## 5. The rite in play (Locked mechanics, written as lore)
 | Rite (lore) | What the player does (Locked) |
 |---|---|
-| **Feeding** | Fill the hoppers with fuel and ore, by hand or by belt |
+| **Feeding** | Fill the trays with fuel and ore, by hand or by belt |
 | **Climbing** | Walk up the stairs to the Pulpit; F works only there |
 | **Revving** | Rev at the Lectern; the camera moves to the REV view and the x-ray shows the cylinders fire |
 | **Shifting** | Shift in the green window; every call-down is revved, and shift quality sets how well it lands (12-01 sys-revshift) |
 | **Shipping** | Throw the lever: the batch is queued, **the beam fires about 1.6 s later**, and the bars come out **one per forge tick** onto the shelf, not all at once. Shipping makes **Noise**, and Noise brings raids. **Siphons steal from the shelf too**, not only from the engine (Systems) |
 | **Stopping in time** | The Ancients' sin was not stopping (DRAFT). A meltdown is a small echo of the Great Burnout: a 25 s blackout (Systems, build) |
-| **Mending** | Feeding parts into the hopper mends the engine's integrity at each ship (built). Cracked to 0%: everything stops until the Master mends it (Locked); how is still open (GAP 5) |
+| **Mending** | Feeding parts into the tray mends the engine's integrity at each ship (built). Cracked to 0%: everything stops until the Master mends it (Locked); how is still open (GAP 5) |
 
-## 6. Art (2D): pending
+## 6. Art (2D)
+- **Written:** `03 - The Grand Engine - Art.md` (office/art c03c3cf).
+  - Material rules (PROPOSED): never two families on one part; bronze is darker than the Lectern's brass.
+  - Burn and wear story.
+  - Stage strip.
+  - Art leans **no brass gutter** behind the 3 openings for now; it is kept for the sorting upgrade.
+  - Art's drawings call the crown "the Governor".
+  - Art GAP: the corner towers are not in the grey box, and LD must place them.
+- My earlier brief is kept below for reference.
+
 Art writes `03 - The Grand Engine - Art.md` (notes to Art through the Office Lead).
 
 GM brief for Art's page:
-- **The stage strip** on the v07/v08 grey box: ruin, first fire, two sides, whole (Design v1 had one on the old layout; it needs redoing on the locked layout).
+- **The stage strip** on the v07/v08 grey box: ruin, first fire, two faces, whole (Design v1 had one on the old layout; it needs redoing on the locked layout).
 - **One face labelled** with every part in §3 (the names batch 2 overview is a start).
 - **Material rule sheet:** stone + cast iron (structure), brass/bronze (holy and working parts), bolted steel (the Master's). Bronze = the Inspection Port values (#A57A3E family), darker than the Lectern's brass.
 - **Burn and wear story:** over-rev burn scars in rays round the tower tops and the crown seat; impact marks at the north foot; coolant drains with pale-green stains and salt crust; north frost thicker.
@@ -101,7 +110,7 @@ Sound writes `03 - The Grand Engine - Sound.md`.
 
 GM hooks for Sound:
 - **Locked:** loud only at ignition, otherwise behind everything, never gone (12-01 snd-rule-audio); rewards are engine and steel sounds (12-01 snd-bells).
-- **Each part has a voice:** hopper throat (a dull drop), Casting Wheel (pour hiss, mould clack), shelf (bars landing in a pile, brass on brass), stairs (stone), Lectern (lever ratchet in the brass quadrant), the beam.
+- **Each part has a voice:** tray throat (a dull drop), Casting Wheel (pour hiss, mould clack), shelf (bars landing in a pile, brass on brass), stairs (stone), Lectern (lever ratchet in the brass quadrant), the beam.
 - **A rebuild moment:** stones grinding into place, then that arm joining the engine's rhythm.
 - **Cylinder count** is a gap (ch1 GAP 5): the lore has 4 arms × 4 cylinders, firing 1-3-4-2; the locked Draft 1 sound is a "6 in a row".
 

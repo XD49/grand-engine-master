@@ -76,6 +76,17 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - Then: fold in the remaining notes, merge Sound's signature column into ch6, and gather the PROPOSED items into cards (at most 5 "answer first").
 - **DONE 2026-12-02: ch11 written** (`world-book/11 - Open questions.md`): every GAP grouped by Director / Systems / Art / UI / Home Coder / GM, plus the Closed list and the top 5 to answer first. UI's ch2-6 notes and Systems' ch4-6 notes are applied to ch2-6. Ch3 GAP 4 is fixed: an open face DOES light its quarter, so faces follow the pry-bar clock.
 - **Next:** merge UI's on-screen column into ch6 §2 (wt-ui `06 - Names - UI.md`); do the G-items in ch11 §6 (stale notes in my own files, the nest-name card); send UI the batch 3 list early; add ch7 (Art) gaps to ch11 once it is written.
+- Pushed: ch11 + ch2-6 fixes at office/gm cdf776e. C2 sent home as urgent (the Nest.cs twin added; Systems' pick is a flat reward). Sound uses the two beams.
+- **Final one-word pass done (2026-12-02, uncommitted):**
+  - "warm ring" → "warm ground" (ring = map rings only);
+  - hopper → tray in ch3;
+  - the guardians lose "Governor" in ch5;
+  - ch6 has a pass table + P6-3 (face/arm/side) + P6-4 (Gasket gates) + GAPs 8, 9; ch11 G9.
+- Card **of-gm-names-3** (P6-3 face/arm/side + P6-4 Gasket gates; rec "both") is on the office board (order 2) and pushed. On the pick: update ch6 GAPs 8-9 + ch11 G9, and tell UI.
+- **DECIDED 2026-12-02: of-gm-names-3 "both"** (face = the building, arm = lore only, side = a direction; Gasket gates; port = only the Inspection Port). Applied to ch3, ch4, ch6 and the Lexicon (the Locked-row quotes keep their wording with a note). Ch6 GAPs 8-9 and ch11 G9 are closed. Home is adding it to Locked.
+- **of-wb-samples = REVISE** (the director wants research on how world/art bibles are presented). DONE: `world-book/Research - How world and art bibles are presented.md`. Proposal A: picture-led phone pages per chapter on top of the text bible; ch1 + ch5 as the new samples. Pushed af63987; on the board as **of-wb-samples v2** (A/B/C, A recommended). If A: GM + Art build ch1 + ch5 as the picture-led samples (GM captions/cards, Art images).
+- Size study: the Seizer is settled with Systems (05b, ch11 D17). Art's ch7/7b gaps are in ch11 (D15, D16, A16-A19).
+- **Waiting:** Art's ch7 (add its gaps to ch11); merge UI's on-screen column + Sound's signature column into ch6 §2.
 - (Old) **Paused here (2026-12-02):** the chat got long, so per the rule I updated this file, told the Office Lead and stopped. Start ch11 from this list.
 
 ## Open tasks
@@ -105,3 +116,12 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - Guardian side numbers: south 1, east 3, north 4, west 2.
 - The four-stroke glyph reads clockwise from the top left: intake → squeeze → power (bottom right) → breathe.
 - ~~On screen, raid words are "wave" / "lull"~~ (corrected by UI, 2026-12-02): "wave" and "lull" are never on screen. A raid ends with "Quiet again". "Surge" is on screen only for the hand-mining burst, never for raids.
+
+## 2026-12-02: size card B decided (director)
+- ch5 ladder now DECIDED B: Siphon 1.3 < Master 1.8 < Glowplug ~3 m long < Knocker ~5 < Seizer 8-10 m. Knocker grey-box note says it grows to ~5 m.
+- ch5 new §5b: the giant rung is decided direction (nest guard from the 2nd nest on; 1st nest keeps its herald Knocker). 05b stays as working notes.
+- ch11: D14 closed; D17 closed for shape. Still open: the name "Seizer" (needs a names card) and the violet firebox `#A86CFF` (colours card with D15/D16).
+- Uncommitted: world-book/05, 05b, 11, handover/GM - state.md.
+
+- 2026-12-02: wrote board/of-gm-names-4.json (giant name card: Seizer rec / Big End / Hydrolock). Violet goes on Art's colour card.
+- 2026-12-03: director exception added to ch5 family rules (+ pointer in 05a): hidden pitched-down animal breath layer OK inside raider metal sounds, felt not heard; no open roar.
