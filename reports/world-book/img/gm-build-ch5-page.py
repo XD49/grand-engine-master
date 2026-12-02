@@ -34,10 +34,20 @@ build("ch5", 5, "Creatures and Raiders", "05 - Creatures and raiders",
          "By day, by night, and the Warm Crater once cleared. Fight Locked; lore PROPOSED. The look waits for the Frostpunk fix: a crooked scrap line, not a ring."),
         ("How they sound", None, None,
          "Metal only, no open roar. A pitched-down breath may hide inside the metal, felt and never heard.", "DECIDED",
-         "Rule DECIDED 12-03; hooks DRAFT. The nest sounds like an engine missing beats. A play button comes later."),
+         "Rule DECIDED 12-03; hooks DRAFT. The nest sounds like an engine missing beats. Hear it here: Sound's 14 s sketch, metal only."),
       ],
       [("D17", "The Seizer's violet firebox", "Waiting on Art's colours card."),
        ("D4", "Who the Siphons are", "GM pick (PROPOSED): the Ancients' last tenders, who kept only one rite: stealing fire."),
        ("Name", "The nest's name", "Still to make (ch6)."),
-       ("D15", "Enemy rust below the value floor", "GM agrees with Art: lift the base to #7A3A30.")],
+       ("D15", "Enemy rust and the value floor", "DECIDED 12-02: the floor is lowered to #383838; raiders stay #6A2E28.")],
       "Pictures are Art's existing sheets, cropped.")
+
+# card 9: Sound's 14 s sketch as a play button (snd/ next to the page)
+OUT = WB + "WB ch5 - phone page (linked).html"
+h = open(OUT, encoding="utf8").read()
+NOTE = "Hear it here: Sound&#x27;s 14 s sketch, metal only.</p>"
+assert NOTE in h, "card 9 note not found"
+AUD = ('<audio controls preload="none" style="width:100%;margin-top:10px" '
+       'src="snd/snd-wb5_card9_how_they_sound.mp3">This browser can not play the sound.</audio>')
+h = h.replace(NOTE, NOTE + AUD, 1)
+open(OUT, "w", encoding="utf8").write(h); print("ch5 audio added")

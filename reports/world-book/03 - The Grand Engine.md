@@ -45,8 +45,8 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 | **Stairs** | Two flights climb inward from both sides to the Pulpit | The rite is a climb; you go up into the god, never round it | Cut into the face, tick-ring line on each step edge |
 | **The Pulpit** | The deck where F works | The Master stands one step into the god, at its intake, facing its heart | Stone deck with a tick-ring rail, the guardian plate on the side |
 | **The Inspection Port** | See-through grate over the Casting Wheel | A priest watched the offering cast; the glyph is the cycle | Bronze grate, 16 ticks, four-stroke glyph read clockwise |
-| **The Lectern** | Rev, shift, ship (throw the lever); the needle shows heat | The priest's station; our HUD dials copy its script | Cast brass, worn bright where hands go; glyph plates (names on the batch 2 card) |
-| **Flywheel** | Turns as the engine turns | Timing marks: how a mechanic reads the engine | 16-tick rim (16 fires), one big TDC notch, brass spokes; rusted → bright where it rubs |
+| **The Lectern** | Rev, shift, ship (throw the lever); the needle shows heat | The priest's station; our HUD dials copy its script | Dark bronze; brass only where hands wear it (the lever and its quadrant) (metal order per the 12-03 look rule); glyph plates (names on the batch 2 card) |
+| **Flywheel** | Turns as the engine turns | Timing marks: how a mechanic reads the engine | 16-tick rim (16 fires), one big TDC notch, dark bronze spokes (per the 12-03 look rule); rusted → bright where it rubs |
 | **Cylinders** | 4 per face; the REV view's x-ray shows them firing | Each arm is a "verse" of four | Cylinder numbers as dots (1–4 per block), bolted head plates, drip stains; frosted → oily and warm |
 
 ### The steps: four strokes you climb (DRAFT; Art agreed 2026-12-02)
@@ -60,7 +60,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 ### Above the steps
 - **Corner towers** (DRAFT): round like bores (style A), iron bands as liner rings, a louvre vent high up, and that side's **order mark** (the plus with one arm filled in) and its number in dots. Lore: the watch towers of four guardian orders, each also its side's great exhaust. A lit tower means "this side's arm is awake".
 - **Side numbers:** south 1, east 3, north 4, west 2, so waking the faces in play order follows 1-3-4-2 (GM/Art agreed 2026-12-02; the easter egg itself is parked, 12-01).
-- **The crown** (DRAFT, "the Governor"): a flyball governor, four brass balls on arms round a tall spindle. Lore: the Ancients made the part that keeps the god in balance the holiest; in the Burnout they overrode it, and it was the cap thrown down. Putting it back on puts the balance back. In play it would spin with the revs, and the beam fires up through its spindle.
+- **The crown** (DRAFT, "the Governor"): a flyball governor, four dark bronze balls on arms round a tall spindle (per the 12-03 look rule). Lore: the Ancients made the part that keeps the god in balance the holiest; in the Burnout they overrode it, and it was the cap thrown down. Putting it back on puts the balance back. In play it would spin with the revs, and the beam fires up through its spindle.
 
 ### What the Master adds
 - Belts, inserters and everything the player builds: **bolted steel plates, rough welds, stencilled hazard stripes, no script.** Never mixed with Ancient stone or brass on one part.
@@ -92,7 +92,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
   - Material rules (PROPOSED): never two families on one part; bronze is darker than the Lectern's brass.
   - Burn and wear story.
   - Stage strip.
-  - Art leans **no brass gutter** behind the 3 openings for now; it is kept for the sorting upgrade.
+  - Art leans **no gutter** (dark bronze if it comes (per the 12-03 look rule)) behind the 3 openings for now; it is kept for the sorting upgrade.
   - Art's drawings call the crown "the Governor".
   - Art GAP: the corner towers are not in the grey box, and LD must place them.
 - My earlier brief is kept below for reference.

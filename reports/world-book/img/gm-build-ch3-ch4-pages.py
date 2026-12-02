@@ -6,9 +6,19 @@ ROOT = r"D:/Game Dev/Grand Engine Master"
 A = ROOT + "/wt-art/reports/board/img/"; G = ROOT + "/wt-gm/reports/board/img/"
 WB = ROOT + "/wt-gm/reports/world-book/"; IMGDIR = WB + "img/"
 CSS = re.search(r"<style>(.*?)</style>", open(WB + "WB ch1 - phone page (linked).html", encoding="utf8").read(), re.S).group(1)
+if ".chip-partly" not in CSS:  # "PARTLY decided": the decided colours, dashed edge
+    CSS += ".chip-partly { background: var(--ok-bg); color: var(--ok-fg); outline: 1px dashed var(--ok-fg); outline-offset: -3px; }"
+
+def two_up(paths, h=600, gap=8):  # several pictures side by side, same height
+    ims = [Image.open(p).convert("RGB") for p in paths]
+    ims = [i.resize((i.width * h // i.height, h), Image.LANCZOS) for i in ims]
+    out = Image.new("RGB", (sum(i.width for i in ims) + gap * (len(ims) - 1), h), (35, 35, 37))
+    x = 0
+    for i in ims: out.paste(i, (x, 0)); x += i.width + gap
+    return out
 
 def img(ch, path, box, key, w=800):
-    im = Image.open(path).convert("RGB"); W, H = im.size
+    im = two_up(path) if isinstance(path, (list, tuple)) else Image.open(path).convert("RGB"); W, H = im.size
     l, t, r, b = box
     im = im.crop((int(l * W), int(t * H), int(r * W), int(b * H)))
     if im.width > w: im = im.resize((w, int(im.height * w / im.width)), Image.LANCZOS)
@@ -124,9 +134,10 @@ build("ch4", 4, "Places", "04 - Places",
          "The gods' last breath: a brown-black wall at the edge.", "Locked", None),
         ("The Blow-by", SMOKE, (0.34, 0.39, 0.66, 0.59),
          "Raids come as the smoke leaking in, like burnt gas past a ring.", "Locked", "Rolling bank look."),
-        ("Points of interest", None, None,
+        ("Points of interest", [ROOT + "/wt-art/reports/art/codex/concepts/codex_concept_06_salt_river_v01.png",
+                                ROOT + "/wt-art/reports/art/codex/concepts/codex_concept_01_sleepers_breath_v01.png"], (0.0, 0.0, 1.0, 1.0),
          "Salt pans where the coolant was; a crack where the god below still breathes.", "DRAFT",
-         "Picture missing: concepts #6 (salt river) and #1 (the Sleeper's breath)."),
+         "Left: the salt river (Art concept 06). Right: the Sleeper's breath (concept 01)."),
         ("The nest and the Warm Crater", A + "Art - Nest final look v01.png", (0.0, 0.08, 0.57, 0.47),
          "Their fires burned so long that the ground keeps the heat.", "Locked",
          "Fight Locked; lore PROPOSED. The look waits for the Frostpunk fix: a crooked scrap line, not a ring."),

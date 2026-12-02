@@ -23,7 +23,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 ## 2. Family rules (DRAFT unless marked)
 - **They come out of the Cold Smoke, inside the Blow-by** (Locked). The Blow-by thins at the frost line, so they step out of the fog near your base.
 - **They want heat** in a dead, cold world. Your engine is the only warm, loud thing, and every ship you send roars out across the desert (Noise, Locked).
-- **Scrap, spikes, asymmetry** (ch1 truth 3): never Ancient stone or brass, never the Master's bolted steel. Their parts are stolen: hoses, pistons, lantern glass, sacks.
+- **Scrap, spikes, asymmetry** (ch1 truth 3): never Ancient stone or bronze, never the Master's bolted steel. Their parts are stolen: hoses, pistons, lantern glass, sacks.
 - **Light only from heat:** their lanterns and eyes are the only light they carry. No glow from below.
 - **Engine and steel sounds only:** no animal roars, nothing cute (ch1, Sound hooks).
   - **One exception (DECIDED, director, 2026-12-03):** Sound may hide a **pitched-down animal breath layer** inside a raider's metal sounds. It must be **felt, never heard as an animal**. The no-roar rule stays: no raider ever makes an open animal roar.
