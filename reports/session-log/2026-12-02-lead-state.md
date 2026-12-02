@@ -180,3 +180,4 @@ Open now: gm-names-batch-2 (now has the Offering Table v02 picture). Watcher run
 83. LoudLog split committed: the shift cues are the loudest engine part while running (B 1.2 dB over the ignition, A ~1 dB under). Sound's (a) snd_shift_cue_db -4 is still to build (message queued to Coder 1).
 84. Item 7 (heat edge) committed: HeatR is a sum of sources, steady at 50 m over 4 ships. Coder 1 on item 8; snd_shift_cue_db still queued.
 85. Director (office listening page): shift rewards good/perfect v1/v2 = A, missed = B. Locked. Raider sounds rejected as too comic (Sound redo); Knocker tell clip is temporary until the redo. Heat sound: stronger end near red. Coder 1: set the shift reward mix after item 8.
+86. Item 8 (nests outside the Gasket) committed: 400 digs, all 88.5-110 m, >=8 m off ore. Coder 1 next: snd_shift_cue_db -4 + LoudLog, then per-event shift reward sets. Director asked whether to playtest now: yes, on PC1 from the pushed branch.
