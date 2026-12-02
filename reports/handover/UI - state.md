@@ -19,7 +19,6 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 ## Codex UI directions (done 2026-12-03, waiting on the director)
 - Card `of-ui-codex-directions` (D1 Cast plate recommended); notes in `reports/explore/UI - Codex UI directions.md`; prompts in `reports/UI Designer - source log.md`.
 - Tools: `tools/ui-mockups/codex_ui_jobs_v01.py` (the prompt goes on stdin; `-i` takes many files) and `codex_ui_pass_v01.py`.
-- Codex CLI: `C:\Program Files\WindowsApps\OpenAI.Codex_26.1123.12889.0_x64__2p2nqsd0c76g0pp
 - Codex CLI: `C:/Program Files/WindowsApps/OpenAI.Codex_26.1123.12889.0_x64__2p2nqsd0c76g0/app/resources/codex.exe` (not on PATH).
 - After a pick: set the real text, then run one Codex job for the map and markers, then update the HUD card.
 
@@ -29,7 +28,7 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 - `reports/board/img/UI Designer - Hour 3 side 3 opens v01.png` (`tools/ui-mockups/hour3_side3_v01.py`), from Systems' third-hour sheet R1/R2.
 - Hint line "A second pry bar. The north seal will give." ("north" = sample). A map + world seal marks (pick; compass stays Blow-by only) vs B one compass pulse.
 - Open: show the line when the bar can be used (~195), not when earned; else prompt "The seal won't give yet."
-- Also: D1 filler hint mock pushed d52d813 (board v25). My queue item "batch 3 list" still waits for the tech list.
+- Also: D1 filler hint mock pushed d52d813 (board v25). Batch 3 length check done (all fit; Deeper tray, Charge sockets I/II too). Only the Rack is left, waiting on GM once its job is set.
 
 ## Director answers 2026-12-02 (relayed 12-03)
 - **HUD accent DECIDED (b) #F2B226.** `wbps2.PAL["brass"]` is now #F2B226 (key name kept), `brass_d` #A97D1B, new `bronze` #6E5236 for the tick ring and the map's engine square. Re-runs (v02): H2 PS2 P1/P2/resolution card, PS2 screens (4 + card), D1 fillers hint, Hour 3, Tier 3 column; ch6 card 8 v04. Spec §1 palette + §10C; Coder: `HudV1.cs:11 CBrass`. Flag: the fleeing Siphon marker uses CBrass (proposed white-heat).
@@ -43,3 +42,9 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 - Scripts: `tools/ui-mockups/codex_ui_jobs_v02.py` (3 images attached: layout + D1 v01 + D2 v01), `codex_ui_pass_v02.py`. Prompts in the source log.
 - Siphon fleeing marker → white-heat #FFD98A: Lead OK, spec §10C says PROPOSED until the director sees it.
 - After a pick: set real text in our fonts, then the map + markers job (≤10 images).
+
+
+## Clean stop (2026-12-03, after 204878f)
+- Everything is committed. Nothing left that doesn't wait on the director or another dept.
+- Waiting on the director: hud-hand rev 2, ps2-screens, font pixel cut, rite-icons-r2, codex-mix (rec M2). After a codex-mix pick: set real text in our fonts, then the map + markers Codex job (≤10 images).
+- Waiting on others: the Coder's HUD v1 build (check sections 1-9), Art's icon v02 NoInput colour, GM's Rack name.
