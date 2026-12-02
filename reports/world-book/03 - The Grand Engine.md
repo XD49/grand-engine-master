@@ -107,7 +107,7 @@ GM hooks for Sound:
 
 ## 8. Cross-check
 - **Systems (done, 2026-12-02):** the rest matches. Fixes applied: shipping order, Siphons steal from the shelf, the two clocks, the mend.
-- **UI:** the lore names stay codex and tooltip only; the HUD keeps plain words. Anything to change?
+- **UI (done, 2026-12-02):** the lore names are **codex only**. Alt labels and tooltips use plain words (tray, shelf, bars, lever), one word per thing ("tray", not "hopper" as well).
 
 ## 9. PROPOSED (new, for cards)
 - **P3-1. "The heart never broke, the body fell"** as the reading of "built never to break" + "starts as a ruin" (§2).
@@ -118,7 +118,7 @@ GM hooks for Sound:
 1. **Two "Governors".** The crown is "the Governor" (Engine details lore list), and the Ancients' guardians are "the Governors" (Lore v0, DRAFT). One word for two things; ch6 must pick.
 2. **Design v1 layout is stale.** It has "hopper left, output right" and a tray; the locked layout is symmetric with hoppers, a centre shelf, the Pulpit in the face and stairs from both sides. Design v1 needs a SUPERSEDED note.
 3. ~~Bar openings vs the Locked row~~. **Closed:** home changed sys-bar-landing to "3 openings at x −3/0/+3, as built in v08".
-4. **Two clocks (Systems, ch10 GAP 8).** **Heat** grows with **shipping stages** (each stage's quota shipped). **Faces open** through **breach raids**, and an open face adds no heat in M1. They are not one to one. The rebuild stages in §4 follow the faces; the warm ring follows the stages. Systems will bring an options card.
+4. **Two clocks (Systems, ch10 GAP 8).** **Heat** grows with **shipping stages** (each stage's quota shipped). **Faces open** on their own clock: each tier complete earns a **pry bar**; "Hold E: Pry open the seal" starts a breach fight; the face opens and **its quarter of warm ground rolls out at 2 m/s** (heat lights only open faces' quarters). They are not one to one. The rebuild stages in §4 follow the pry-bar clock; the radius follows the stages. (Systems corrected its earlier "an open face adds no heat", 2026-12-02.) Systems will bring an options card.
 5. **The mend and cracked to 0% (Systems, ch10 GAP 9).** Feeding parts mends integrity at each ship (built). But in today's code, **cracked to 0% ends the run**, while Locked says "all buildings stop until mended". This book follows Locked; it's a code gap. The mend action itself isn't designed (GM ideas: `Mechanist - Cracked engine mend lore v0.md`, J4 the hot plug).
 6. **The crown in play.** Does the Governor spin with the revs and the beam go up through it? That is a shape and a code question (after the shape step).
 7. **Four cylinders per face** (locked) vs **16 tick marks** on the flywheel: fine if each face's flywheel counts all 16 fires of the whole engine. Art to keep 16.

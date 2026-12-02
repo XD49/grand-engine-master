@@ -45,12 +45,12 @@ The Ancients counted time in **strokes and revs**, so the book splits their hist
 |---|---|---|---|
 | **A. Bore temples** | Round towers like cylinder bores, domed like piston crowns, with a shaft going down to a god | Wilds and Deep; small shrines at Home | The cylinder |
 | **B. Gear liturgy** | Rings, toothed halos, flywheel plazas, round seal-doors | Outskirts and Deep | The flywheel and gears |
-| **C. Firing-order script** | Dots, notches and tick rings carved on everything | Everywhere; most dense at the edge; also on our HUD dials | The timing marks |
+| **C. Firing-order script** | Dots, notches and tick rings carved on everything | Everywhere; most dense at the edge; also on our HUD dials (PROPOSED, ch9 H2) | The timing marks |
 
 ### PROPOSED: three things the Ancients left behind that tell their story
 These answer the open lore question "how is the story told" (Lore v0 Open) without voice acting:
 1. **Tally walls.** Long rows of C-script notches on old walls. Each row is a stroke count; the last rows get closer and closer, then stop mid-row. A player who looks sees the redline coming. (Art: a wall texture, no text.)
-2. **Service plates.** Small bronze plates by every Ancient machine, stamped with part marks like a service manual. The codex reads them as short lines: "Feed. Turn. Listen. Stop at the mark." (UI: codex only, never on the HUD.)
+2. **Service plates.** Small bronze plates by every Ancient machine, stamped with part marks like a service manual. The codex reads them as short lines: "Feed. Turn. Listen. Stop at the mark." (UI: codex only, never on the HUD. The codex shows the plate's marks, then the Master's plain reading under them.)
 3. **The unfinished works.** At the Cold Smoke, half-built engines the Ancients never finished: they were still building bigger when the Burnout came. (Art: Lore v0 §4 "last unfinished works".)
 
 ## 4. What is left (Locked places; details DRAFT)
@@ -82,7 +82,7 @@ GM hooks for Sound:
 - **Ruins hum faintly** near a cold God Engine, as a very low rumble you feel more than hear (follows the snd-rule-audio idea that the engine is never fully gone).
 
 ## 7. Cross-check
-- **UI:** the age names and Ancient names are codex/lore only. Is any of them a risk on screen? (waiting)
+- **UI (done, 2026-12-02; `wt-ui/reports/world-book/02-05 - UI cross-check.md`):** no locked UI rule broken. The HUD-dial script is tagged PROPOSED (ch9 H2), and service plates show their marks with a plain reading under them.
 - **Systems (done, 2026-12-02):** no clashes. The Gasket footing ties to "walls on the footing always buildable"; the facing temples' sealed shafts are fine with the Deep from tier 4; the tally walls and service plates have no play effect. Two cautions are applied: the world "cooling" is lore only, and the land is never "drained" (veins never run out).
 
 ## 8. PROPOSED (new, for cards)

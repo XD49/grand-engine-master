@@ -47,7 +47,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 |---|---|---|
 | **Name** | Engine knock = the heavy metal-on-metal pounding of a sick engine. On screen too | Locked 12-01 gm-names-v2-1 |
 | **Lore** (DRAFT) | The Siphons' big ones, **built round stolen pistons**. You hear them before you see them | Loop names v2 §2 |
-| **Game** | The heavy enemy; comes after the first nest (Systems); **knocks walls down**; hp 12, hit 35, **charge 30 at 6 m/s**. Peak raids are built round them | Locked numbers; First raid fight |
+| **Game** | The heavy enemy; **comes with the first nest** (one herald Knocker guards it; then every 2nd raid from +10 min, every raid from +30 min). It heads for the nearest open engine face and **breaks through anything in its way to reach the engine** (walls and buildings alike, 5 per hit vs a Siphon's 1). Hit it and it **charges the Master** for 3 s at 6 m/s (30 damage); hp 12, hit 35. Peak raids are built round them | Locked numbers; First raid fight |
 | **Look** (DRAFT) | A big two-legged block with a glowing slit; one **piston arm** (the knocking ram) that pounds walls; a sack on its back like the Siphon. Its glow is **danger red `#FF3B2E`**, the only creature allowed that colour | Loop names v2 §2; Art grey box s0 (`PH_Knocker`, box 1.6 × 2 × 1.4 m, fists ±1.18 m) |
 | **Sound** (DRAFT hooks) | **Every step is a deep knock**: the sound is its warning, heard off-screen first. Its charge = the knock speeding up like an engine about to fail | Loop names v2 §2 |
 | **On screen** | "Knocker"; the red spiked marker | UI HUD v1 §4 |
@@ -82,8 +82,9 @@ GM brief for Art's page:
 Sound writes `05 - Creatures and raiders - Sound.md`; the Glowplug's is `05a - Glowplug - Sound.md` (done). Hooks are in each entry above.
 
 ## 11. Cross-check asks
-- **Systems:** are the game rows right (Siphon behaviour, Knocker timing "after the first nest", nest rules)?
-- **UI:** on-screen words: Siphon, Glowplug, Knocker, nest, "H  To arms", "Quiet again". Anything else to add?
+- **Systems (done, 2026-12-02):** rows right. The Knocker comes with the first nest: one herald Knocker guards it (your first sight of one); from 10 min after the nest is spotted a Knocker comes every 2nd raid, from 30 min every raid. Knocker hit tell 0.45 s wind-up; its pre-raid tell is 8 s (vs 5–7 s). Sound's 3-knock charge tell (~0.6 s): yes in principle, needs a Coder knob later. Siphons fight within 8 m and steal from belts, chests and the bar shelf. Nest: hp 45, gun ×0.2, spawns 3 Siphons every 10 s while hit; the next nest comes 15 min after a kill.
+- **UI (done, 2026-12-02):** on-screen words: Siphon, Glowplug, Knocker, **nest** (never "burrow" on screen), "H  To arms", "Quiet again", **"Get to / Hold the east seal"**, **"SEAL CRACKS"**.
+- **Two reds, on purpose:** the Knocker's world glow is danger red `#FF3B2E` (Art); the HUD's enemy marker red `#E8553C` (Locked, all enemies) is a different red. They are two on purpose: one lives in the world, one on the HUD.
 
 ## 12. PROPOSED (new, for cards)
 - **P5-1. Family rule "each name is an engine word for what it does to you"** (§2) as the naming rule for every future enemy.
@@ -95,6 +96,6 @@ Sound writes `05 - Creatures and raiders - Sound.md`; the Glowplug's is `05a - G
 2. **The Siphon used to never attack** (sys-first-raid card); the locked numbers make it fight within 8 m. Old texts ("they grab and run") need the line "and they fight back when you come close".
 3. **Who the Siphons are** (descendants of the Ancients, or made by the blast) is open (Lore v0). The Glowplugs and Knockers are "the Siphons' hounds" and "the Siphons' big ones", which says the Siphons make or keep them. Is that right?
 4. **The nest has no engine-word name.** "Nest" and "burrow" are both in the Locked row. Ch6 asks.
-5. **The Knocker's arrival.** "Arrives in tier 1's second half" (Loop names v2) vs "after the first nest" (First raid fight). Systems to say.
+5. ~~The Knocker's arrival~~. **Closed (Systems, the build):** it comes with the first nest (a herald Knocker), then every 2nd raid, then every raid. Loop names v2 "tier 1's second half" is old.
 6. **An old concept file** (`Design - enemy concepts.md`) says "not like Factorio's biters (nests you clear out)". The locked nest overrides it; the file needs a STALE note.
 7. **The raid banner text** ("RAID! 6 Siphons, south side") still sits in Loop names v2 and the Lexicon. UI's ruling: no banner, codex only.

@@ -74,7 +74,9 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - Gather every GAP from ch1-6 (mine), ch7-10 (Art, Sound, UI, Systems) and the Art/Sound/UI part files into one list, **grouped by who decides**: director / Systems / Art / UI / Sound / Home Lead (wording fixes) / GM.
   - Mark the closed ones. Ch0 is the Office Lead's.
   - Then: fold in the remaining notes, merge Sound's signature column into ch6, and gather the PROPOSED items into cards (at most 5 "answer first").
-- **Paused here (2026-12-02):** the chat got long, so per the rule I updated this file, told the Office Lead and stopped. Start ch11 from this list.
+- **DONE 2026-12-02: ch11 written** (`world-book/11 - Open questions.md`): every GAP grouped by Director / Systems / Art / UI / Home Coder / GM, plus the Closed list and the top 5 to answer first. UI's ch2-6 notes and Systems' ch4-6 notes are applied to ch2-6. Ch3 GAP 4 is fixed: an open face DOES light its quarter, so faces follow the pry-bar clock.
+- **Next:** merge UI's on-screen column into ch6 §2 (wt-ui `06 - Names - UI.md`); do the G-items in ch11 §6 (stale notes in my own files, the nest-name card); send UI the batch 3 list early; add ch7 (Art) gaps to ch11 once it is written.
+- (Old) **Paused here (2026-12-02):** the chat got long, so per the rule I updated this file, told the Office Lead and stopped. Start ch11 from this list.
 
 ## Open tasks
 | Task | Status | Files | Done looks like |

@@ -12,11 +12,11 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 | Easy words | The gods are "the God Engines or something equally plain" ("easy to understand") | 12-01 (director) engine names change |
 | No casino words | Casino words come out of the game's text in the big rename pass | 12-01 code-casino-words |
 | A finished name | Lore + game function + art idea, shown together on the card | 12-01 gm-loop-names |
-| Words on screen | No raid/wave words on screen; a raid ends with "Quiet again"; "surge" only for the hand-mining burst (UI ruling, HUD v1 §6) | 12-02 ui-hud-v1-final (UI's reading) |
+| Words on screen | No raid/wave words on screen; the raid beats are "H  To arms", "Get to / Hold the east seal", "SEAL CRACKS" and "Quiet again"; "surge" only for the hand-mining burst; lore names are codex only, while Alt labels and tooltips use plain words, one word per thing ("tray", not "hopper" as well) (UI ruling, HUD v1 §6) | 12-02 ui-hud-v1-final (UI's reading) |
 
 ### Working rules (DRAFT, Lexicon §1; used for every new name)
 - **R1. Every name grows from a real engine word**: a part, a process, a measurement, a tool, a fault or a sound. No made-up syllables.
-- **The Ancients wrote in timing marks, not letters**, so Ancient names live in the codex, tooltips and lore; the world shows glyphs and the HUD shows plain words.
+- **The Ancients wrote in timing marks, not letters**, so Ancient names live in the codex and lore only; the world shows glyphs and the HUD shows plain words.
 - **Enemies:** an engine word for what it does to you (ch5, PROPOSED P5-1).
 - **Never:** casino words (jackpot, spin, bet, stake, chips, payout, house, loot box); body words for Ancient parts (no faces, no figures); "surge" for raids.
 
@@ -49,9 +49,9 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 | **Siphon** | Scavengers from the Cold Smoke who drain fuel | Swarm; steals; fights within 8 m | Tall hunch, lantern on a stalk, hose snout | 12-01 hm-renames |
 | **Glowplug** | The Siphons' hounds; want your heat | The hunter; glow tell, pounce | Flat arrow, plug-tip head, ember eyes | 12-01 gm-hunter-name |
 | **Knocker** | The Siphons' big ones, built round stolen pistons | Heavy; breaks walls | Block with a piston arm, danger-red slit | 12-01 gm-names-v2-1 |
-| **Noise** | A running engine is loud in a silent world | The raid meter (shipping raises it) | A ring on the HUD | 12-01 gm-names-v2-1 |
+| **Noise** | A running engine is loud in a silent world | The raid meter (mostly shipping; plus a slow floor of 2/min) | A ring on the HUD, no number; the word only in codex/tech text | 12-01 gm-names-v2-1 |
 | **Power Stroke** | The one stroke of four that drives an engine, thrown out as a beam | The first call-down (airstrike) | The beam from the apex | 12-01 gm-names-v2-1 |
-| **Pry bar** | A mechanic's tool for a stuck part | Opens a sealed side (breach) | — | 12-01 gm-names-v2-1 |
+| **Pry bar** | A mechanic's tool for a stuck part | Earned at each tier complete; "Hold E: Pry open the seal" starts the breach fight | — | 12-01 gm-names-v2-1 |
 
 ### Resources and items (renames, Locked 12-01 hm-renames)
 | Name | Was | Lore / root |
@@ -94,9 +94,9 @@ These have no name, or only a placeholder, and are needed soon. Each comes to a 
 5. **The second call-down** (late tier 2, Locked 12-01 sys-calldowns), when Systems has the roster.
 6. **Names batch 3** (later): the most-used on-screen names still unnamed (e.g. the 67-tech rename list).
 
-## 6. Cross-check asks
-- **UI:** are all on-screen words in §2 right as on-screen words? Is "Noise" a word on screen or only a ring (see GAP 3)?
-- **Systems:** is every game column right?
+## 6. Cross-check results
+- **UI (done, 2026-12-02; `wt-ui/reports/world-book/06 - Names - UI.md`):** rulings applied to §1 and GAPS 3–5. UI has an **on-screen column** for §2 ready to copy (next pass). "the Blow-by" is the codex heading for raid lore. UI wants the batch 3 tech list early for label length limits.
+- **Systems (done, 2026-12-02):** game columns right; Noise is "mostly shipping"; pry bar per tier. Asks 4 (mend after 0%) and 5 (second call-down) wait: 0% ends the run in today's build, and there is no call-down roster yet.
 
 ## 7. PROPOSED (new, for cards)
 - **P6-1.** The names list in §2 is the book's master list: no name goes into player text unless it's in §2 or on a card.
@@ -104,9 +104,9 @@ These have no name, or only a placeholder, and are needed soon. Each comes to a 
 
 ## 8. GAPS
 1. **"The Ancients" is never locked.** It is plain and used everywhere. Lock it as-is, or give the Ancients a mythic name (hm-style B)?
-2. **"Governor" names two things:** the crown (a flyball governor, Engine details lore list) and the guardians (Lore v0). Proposal: keep **the Governor** for the crown (it is a real engine part and it carries the Burnout story); the guardians, if they come back, get another name.
-3. **Noise on screen.** Loop names v2 shows "Noise 72" on screen; UI says the HUD shows Noise as a ring only and the word sits in codex text. UI's ruling wins on screen; Loop names v2 needs a note.
-4. **"Driver" vs "the Grand Engine Master".** "Driver" is a locked rename (the player character in older text); "the Grand Engine Master" is the locked player name. Is Driver still used on screen, and for what?
-5. **Old raid banner lines** ("RAID! 6 Siphons, south side", "A Knocker is coming, east side") are in Loop names v2 and the Lexicon. UI: no banner. They stay codex-only.
+2. **"Governor" names two things:** the crown (a flyball governor, Engine details lore list) and the guardians (Lore v0). Proposal: keep **the Governor** for the crown (it is a real engine part and it carries the Burnout story); the guardians, if they come back, get another name. **UI agrees.**
+3. **Noise on screen.** Loop names v2 shows "Noise 72" on screen; UI says the HUD shows Noise as a ring only and the word sits in codex text. UI's ruling wins on screen (HUD v1 §2 row 2b, Locked: a ring, no number); Loop names v2 needs a note.
+4. ~~"Driver" vs "the Grand Engine Master"~~. **Closed (UI):** "Driver" is a team/code word only (the player's body in Art/Coder files). On screen: never; the HUD never names the player.
+5. **Old raid banner lines** ("RAID! 6 Siphons, south side", "A Knocker is coming, east side") are in Loop names v2 and the Lexicon. **UI:** no banner; codex only, rewritten as lore sentences without "RAID!" and without counts.
 6. **The Lexicon's old sections** (§2, §5) are marked SUPERSEDED; the old style slots and options there must not be read as decisions.
 7. **"Surge"** is a locked reward word from 11-30 (Surge, Swell) and now the hand-mining burst on screen. The Locked raid row (sys-pressure) still says "surges and rests". That is a design word only; never on screen.
