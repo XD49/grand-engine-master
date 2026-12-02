@@ -38,3 +38,6 @@ office-Sound, 2026-12-03. **PROPOSED.** This answers Systems' `reports/explore/S
 
 ## Rendered (12-03)
 `tools/sound/render_d1_cues.py` renders four stereo clips (`d1_1_snatch`, `d1_2_cold_snap`, `d1_3_spilled_hauler`, `d1_4_compass_ping`) at gated RMS -20 dBFS. They are in listening v13, part 3. The Cold Snap is shortened to 17 s; in the game it lasts 120 s.
+
+## Director, round 6 (12-03)
+"Some right", note "only the compass sound.. too bright..". **Kept:** the Snatch, the Cold Snap, the Spilled Hauler. **Compass ping redo (PROPOSED):** `ping_dark()` in `render_d1_cues.py` makes it lower, duller and more like struck metal, with no bell ratio. Take A is a struck iron plate (520 Hz). Take B is a heavy pipe knock (330 Hz, with a low body). Both are on listening v14, Part 1.

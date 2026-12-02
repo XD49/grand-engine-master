@@ -30,6 +30,19 @@ def ping(g=0.0):  # the spill compass ping, our own synth: a soft metal tick and
     tick = hp(R.hit("parry", 0.10, 0.03), 3000) * 0.25; y[: len(tick)] += tick
     return y * db(g)
 
+def ping_dark(take, g=0.0):  # round 2 (director v13: "too bright"): lower, duller, more metal, less bell
+    # inharmonic struck-metal partials (no pure 1:1.5 bell ratio), short decay, low-passed, with a real iron tick on top
+    f0, ratios, tau, cut, st = (520, (1.0, 2.32, 3.17), 0.16, 2200, -6) if take == "A" else (330, (1.0, 1.71, 2.83, 4.1), 0.12, 1500, -10)
+    n = int(0.7 * SR); t = np.arange(n) / SR; env0 = 1 - np.exp(-t / 0.002); y = np.zeros(n)
+    for k, r in enumerate(ratios):
+        f = f0 * r * (1 - 0.01 * (1 - np.exp(-t / 0.15)))                      # a slight fall, like the old one
+        y += np.sin(2 * np.pi * np.cumsum(f) / SR + k) * np.exp(-t / (tau / (1 + 0.8 * k))) * (0.8 ** k)
+    y = lp(y * env0, cut)
+    tick = pitch(R.hit("plate_hard", 0.05, 0.12), st); tick = lp(tick, cut + 800) * (0.5 if take == "A" else 0.8)
+    y[: len(tick)] += tick[:n]
+    if take == "B": s = sub(f0 / 2, 0.25, 0.4, 0.03); y += np.pad(s, (0, max(0, n - len(s))))[:n]   # a low body under the knock
+    return y / (np.abs(y).max() + 1e-9) * db(g)
+
 def clink(kind, g=0.0):  # bars and gears: gears ring higher and brighter, copper bars duller
     if kind == "gear": x = hp(pitch(R.hit("parry", 0.10, 0.12), 5), 1500)
     elif kind == "gear_last": x = hp(pitch(R.hit("parry", 0.10, 0.18), 7), 1800) * db(2)
@@ -96,7 +109,11 @@ def d1_hauler():  # 14 s: a metal groan from the right, out in the smoke; the co
 def d1_ping():  # the compass ping on its own, twice
     y = mix(2.0); put(y, ping(), 0.05); put(y, ping(-3), 1.05); return verb(y, 1.0, 0.15)
 
-CLIPS = [("d1_1_snatch", d1_snatch), ("d1_2_cold_snap", d1_cold_snap), ("d1_3_spilled_hauler", d1_hauler), ("d1_4_compass_ping", d1_ping)]
+def d1_ping_dark(take):  # the round 2 ping on its own, twice (same layout as d1_ping)
+    y = mix(2.0); put(y, ping_dark(take), 0.05); put(y, ping_dark(take, -3), 1.05); return verb(y, 1.0, 0.15)
+
+CLIPS = [("d1_1_snatch", d1_snatch), ("d1_2_cold_snap", d1_cold_snap), ("d1_3_spilled_hauler", d1_hauler), ("d1_4_compass_ping", d1_ping),
+         ("d1_4_compass_ping_r2_A", lambda: d1_ping_dark("A")), ("d1_4_compass_ping_r2_B", lambda: d1_ping_dark("B"))]
 
 def write_st(path, x):
     if x.ndim == 1: x = np.stack([x, x], 1)
