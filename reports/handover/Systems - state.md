@@ -72,3 +72,4 @@ Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight ret
 - Coder lists: reports/Systems - Heat upgrade tree Coder list.md, reports/Systems - Nest raids Coder list.md (uncommitted).
 - Blocker flagged: heat carry-over Option A has no card/pick; 6 of 9 tree nodes and the "Hot" stray rule need it. Interim: Relief valve + Stoker's pace build today; "Hot" = Power.Surge > 0.
 - Still open: of-sys-seizer-fight, of-sys-jump-start.
+- Card board/of-sys-heat-carry.json (uncommitted): options a1 (smooth, cold = half speed, rec) / a2 (smooth, cold = power cut) / b (four steps). Notes GM, UI, Sound answers (office/gm, office/ui, office/sound explore files; all pick A). Open from them: needle = running heat?, luck vs C2, names card (warm ground / running heat / gone cold).
