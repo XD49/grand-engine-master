@@ -29,3 +29,23 @@ The director's own words are kept as close as possible. The idea is to EXPLORE; 
 - How does it sit with what's Locked today? (heat bands, the Power Stroke, the stage rewards, the after-ship lift that is now speed-only, integrity 0 = dark, the warm edge that never shrinks, the cold.)
 - Your department's part: numbers and curves (Systems), engine truth and lore (GM), how heat and state read on screen (UI), the sound of a hot, base and cooling engine (Sound), how the heat and glow look (Art).
 - One or two options with a recommendation; a sketch or a curve is welcome.
+
+---
+## Answers
+
+### Coder 1 (home), A: piston fix plan
+The pistons lag the needle (catch-up time 0.33 s going up, 0.83 s going down; on a shift they're still 0.6 turns/s too fast 0.4 s later). The top speed is 2.5 turns/s against the Lab's 4. RelicRig uses Rev² plus a slew limit, so the middle of the rev is sluggish. Fix (~15 lines, FCamCut + RelicRig): piston speed = lerp(piston_idle_tps 0.6, piston_top_tps 4.0, Rev), even with the needle, one follow rate both ways (piston_follow 12, ~0.08 s). Check on the Rev Bench: worst gap under 0.1 turns/s, and the pistons back on the needle within 0.15 s of a shift. The after-ship spin is left for idea B.
+
+### Coder 1 (home), B: view on the heat carry-over
+Works: it fixes both of the director's complaints, and most of the pieces already exist. It touches:
+- EngineCore.Heat: the ship stops resetting it, and a cooling curve takes over.
+- Power.Level: today's three sources (running multiplier, after-ship Surge, Cold) fold into one value read from the heat. This changes the Locked after-ship rule, so it needs a GM/Systems ruling.
+- The cold: becomes "heat reached 0" instead of the 40 s timer.
+- Stage-reward luck: reads the live heat instead of being set at the ship.
+- Overheat: back-to-back ignition reuses CheckMelt/RedStart, tied to the dark rule.
+
+Risks: balance (heat stacking, odds wobbling); Locked rules (the after-ship lift, the cold timer); bots, the tutorial and the tests need new numbers; save/load.
+
+Size: medium, ~1-1.5 days. Coder's pick, in two steps:
+1. Heat carries over and cools; the pistons and voice follow it; cold = heat 0.
+2. The buff and luck follow the heat, and the overheat risk comes in, once Systems has set the curves.
