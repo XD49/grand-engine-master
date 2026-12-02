@@ -20,7 +20,7 @@ import make_forecourt_s0 as FC
 R, P = FC.R, FC.P
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
-VER = arg("--ver", "v12")      # v12: Casting Wheel notch run out to the face under the deck grate (LD + Systems + Lead); v11: = v10 with the deck 2.0 deep (Lead), COL roof cut o -2.0; v10: plate bay filled (P2 shelf) + stair slots + COL cut under flight/landing/deck (D-in); v09: hood top 1.80 (LD); v08: intake A (trays out): recess = plate bay +-5, Lips mouths +-11.5/+-13.5 in the outer face + hood brows; v07: + the 8 intake mouths cut out of COL_Engine (Lead); v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
+VER = arg("--ver", "v13")      # v12: Casting Wheel notch run out to the face under the deck grate (LD + Systems + Lead); v11: = v10 with the deck 2.0 deep (Lead), COL roof cut o -2.0; v10: plate bay filled (P2 shelf) + stair slots + COL cut under flight/landing/deck (D-in); v09: hood top 1.80 (LD); v08: intake A (trays out): recess = plate bay +-5, Lips mouths +-11.5/+-13.5 in the outer face + hood brows; v07: + the 8 intake mouths cut out of COL_Engine (Lead); v06: COL_Engine cut round the two slots (LD grey box clash); v05 rebuild: -- --ver v05; v01: 1.6 m recess + 0.3 m lintel; v02: 2.0 m open notch (Systems + LD v02); v03: + the GM intake arches; v04: GM fixes (chute lip, deep dark, smaller valve)
 GM4 = VER >= "v04"
 COLCUT = VER >= "v06"
 MOUTHCOL = VER >= "v07"
@@ -30,6 +30,8 @@ DEPTH = float(arg("--depth", "2.0")); LINTEL = arg("--lintel", "0") == "1"
 ROOT = R.ROOT
 OUTDIR = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Layout"); os.makedirs(OUTDIR, exist_ok=True)
 SRC = os.path.join(ROOT, "ArtSource", "Environment", "EngineOutline"); RD = os.path.join(SRC, "renders"); os.makedirs(RD, exist_ok=True)
+LAYOUT = OUTDIR
+if VER >= "v13": OUTDIR = SRC                                 # v13+: Art does not write into Unity Assets; the Coder copies it in
 RR = 23; W = 2 * RR + 1; H = W / 2.0                       # 47 m, face at 23.5
 STEP_H, SHRINK = 2.2, 2 * round(RR * 0.22)                  # 2.2 m, 10 m
 RX, RD_, RH, LH = 11.5, DEPTH, (1.9 if LINTEL else STEP_H), STEP_H                     # recess half width, depth, height; lintel top = step top
@@ -66,6 +68,11 @@ FILL = STAIRS = VER >= "v10"
 # v12 (2026-12-02, LD, OK Systems + Lead): the Casting Wheel slot runs out to the face under the deck grate, so the grate looks
 #   down onto the wheel's gate: x +-1.2, o -2.0..0, from z 1.3 (clear of the face gutter top 1.2) up through the step 0 roof (2.2)
 NOTCH = VER >= "v12"
+# v13 (2026-12-02, Lead): the two side bar mouths of LD grey box v08 (iron x -3, copper x +3; x 0 = the Casting Wheel notch) cut
+#   into each face: 0.6 m wide, sill 1.1, top 1.5, 0.6 m deep, dark inside. Visual only (the collider stays solid; the bars spawn
+#   at the LD's BarMouth_* empties, 0.3 m out). v13+ export to ArtSource/Environment/EngineOutline (the Coder imports; not into Assets).
+BARM = VER >= "v13"
+BARM_X, BARM_W, BARM_SILL, BARM_TOP, BARM_D = (-3.0, 3.0), 0.6, 1.1, 1.5, 0.6
 SLOT_X, SLOT_O, DECK_X, DECK_O, COL_TOP = (4.6, 8.5), 1.55, 8.5, float(arg("--decko", "2.0" if VER >= "v11" else "2.25")), 3.0
 
 def rotk(parts, k):                                          # k = 0 south (face at y = -H), 1 east, 2 north, 3 west (world axes)
@@ -208,6 +215,22 @@ def stair_boxes(col):
     if NOTCH: bx.append(((-1.2, -H - 0.2, 1.3), (1.2, -IN + 0.1, (COL_TOP + 0.2) if col else STEP_H + 0.3)))   # meets the slot at -IN - 0.1
     return bx
 
+def cut_barmouths(obj):
+    import bmesh
+    coll = bpy.data.collections.new("BarMouthCutters"); bpy.context.scene.collection.children.link(coll); cuts = []
+    for k in range(4):
+        for j, x0 in enumerate(BARM_X):
+            c = R.obj("CUT_BarMouth_%d_%d" % (k, j), rotk([R.p_box((x0 - BARM_W / 2, -H - 0.2, BARM_SILL), (x0 + BARM_W / 2, -H + BARM_D, BARM_TOP))], k), "arch_dark", coll=coll)
+            bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(c.data); bm.free(); cuts.append(c)
+    if R.mat("arch_dark").name not in [m.name for m in obj.data.materials if m]: obj.data.materials.append(R.mat("arch_dark"))
+    m = obj.modifiers.new("BarMouths", "BOOLEAN"); m.operation = "DIFFERENCE"; m.solver = "EXACT"
+    m.operand_type = "COLLECTION"; m.collection = coll
+    if hasattr(m, "material_mode"): m.material_mode = "TRANSFER"
+    bpy.ops.object.select_all(action="DESELECT"); obj.select_set(True); bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier="BarMouths")
+    for c in cuts: bpy.data.objects.remove(c)
+    bpy.data.collections.remove(coll)
+
 def cut_stairs(obj, mat, col=False):
     import bmesh
     coll = bpy.data.collections.new("StairCutters"); bpy.context.scene.collection.children.link(coll); cuts = []
@@ -260,6 +283,7 @@ def build():
         if SLOTS and i == 1: cut_slots(so, "eng1")
     if SLOTS: cut_slots(bpy.data.objects["Step0"], "eng0")
     if STAIRS: cut_stairs(bpy.data.objects["Step0"], "eng0")
+    if BARM: cut_barmouths(bpy.data.objects["Step0"])
     # Intake rims, code order Grid.Dirs = N, E, S, W: on the ground just inside the face line (Half - 0.22, 0.3 deep, 0.05 high)
     for i, k in enumerate((2, 1, 0, 3)):                      # Dirs index -> rotk face
         c = -(H - 0.22)
@@ -324,7 +348,8 @@ if __name__ == "__main__":
     # check: re-import with the Gasket and the LD's trays, print Unity-axis bounds, render
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     for f in ("PH_EngineOutline_s0_%s.fbx" % VER, "PH_Gasket_s0_v04.fbx") + (() if TRAYA else ("LD_Trays_Z2_s0.fbx",)):   # v08: the old in-recess trays no longer fit
-        if os.path.exists(os.path.join(OUTDIR, f)): bpy.ops.import_scene.fbx(filepath=os.path.join(OUTDIR, f), axis_forward="-Z", axis_up="Y")
+        fp = os.path.join(OUTDIR if f.startswith("PH_EngineOutline") else LAYOUT, f)
+        if os.path.exists(fp): bpy.ops.import_scene.fbx(filepath=fp, axis_forward="-Z", axis_up="Y")
     for o in bpy.data.objects:
         if o.type == "MESH" and (o.name.startswith(("Step", "Intake_", "COL_Engine", "Core", "Basin_inL", "Plate_out"))):
             ws = [o.matrix_world @ v.co for v in o.data.vertices]
@@ -340,6 +365,9 @@ if __name__ == "__main__":
     if TRAYA:                                                   # which side faces the camera depends on the import; render both
         FC.shot("EO_lips_a", FC.iso_cam("C_la", (-12.5, 23.5, 0.9), 9, yaw=225))
         FC.shot("EO_lips_b", FC.iso_cam("C_lb", (12.5, -23.5, 0.9), 9, yaw=45))
+    if BARM:
+        FC.shot("EO_barmouths_a", FC.iso_cam("C_ba", (0, 23.5, 1.3), 9, yaw=225))
+        FC.shot("EO_barmouths_b", FC.iso_cam("C_bb", (0, -23.5, 1.3), 9, yaw=45))
     if STAIRS:
         FC.shot("EO_stairs_a", FC.iso_cam("C_sa", (0, 23.5, 1.5), 14, yaw=225))
         FC.shot("EO_stairs_b", FC.iso_cam("C_sb", (0, -23.5, 1.5), 14, yaw=45))
