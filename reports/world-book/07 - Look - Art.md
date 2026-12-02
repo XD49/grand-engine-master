@@ -68,6 +68,11 @@ Every palette colour drawn as a grey bar against the floor line (v02: `#383838`)
 
 **What it changes (PROPOSED):**
 1. **In the game (Tech's call):** render at a low internal resolution, Art proposes **480 lines** (about 854 x 480), then point-scale it to the screen. No anti-aliasing and no smoothing filter.
+   - **540 lines check (12-03, for UI's 960 x 540 HUD grid): yes, 540 works as well as 480, and better.**
+     - It is exactly half of 1080p, so every game pixel becomes an even 2 x 2 block, and 4 x 4 at 4K.
+     - 480 lines scale by 2.25 at 1080p, so pixels come out uneven sizes and shimmer when the camera moves.
+     - 540 is only about 12% finer than 480, so the frame still reads clearly as pixelated. The small-things rule (item 4) stays as written.
+   - **Art's proposal is now 960 x 540, one grid for the game and the HUD.** The PS2 pixel test v01 was made at 480 lines; the look is the same.
 2. **No colour cut on the whole screen.** The test (panel 3) shows that a 32-colour screen cut bands the glow and turns "yours" yellow brown. Colour limits stay per texture (16 colours), as locked.
 3. **Board pictures:** every final-look or key picture gets a "PS2 pass": 480 lines, point-scaled, with no AA, like panel 2. The current sheets are not redone now; the pass is applied when each is next touched.
 4. **Small things need size:** at 480 lines, a Siphon lantern at the iso camera is 1–2 pixels. The lantern glow sprite (ch 5 gap 4) becomes a must. Thin lines (hoses, the rime flecks in the heat carry-over option A) must be at least 1 game pixel, so draw the rime as chunky clusters.
@@ -112,4 +117,4 @@ PROPOSED (ch 2 Art): only circles and the plus, no figures; verdigris only in re
 3. ~~The lantern colour~~ DECIDED 12-02: amber `#FFB04A`.
 4. **Stage 1 creature atlas size:** the Style Guide says 256 px atlases for characters at stage 2; stage 1 creatures have no atlas rule yet. Art proposes 256 px at 64 px/m for anything over 1.5 m (Knocker), 128 px under it.
 5. **Ground textures** (dust, salt, frost crust in the open) exist only on ore patches. The open ground at Home needs its own tile set.
-6. **PS2 pixel look (§4b):** internal resolution (Tech; Art proposes 480 lines) and the HUD style (UX) are open.
+6. **PS2 pixel look (§4b):** internal resolution (Tech; Art proposes 960 x 540, the same grid as UI's HUD) and the HUD style (UX) are open.
