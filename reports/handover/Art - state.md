@@ -22,8 +22,9 @@ Updated 2026-12-02 by the Office Art Director. Keep this current so the move bac
 
 ## Waiting on
 - Office Lead: commit the uncommitted files in `wt-art` as `office/art`.
-- GM + Systems: the bar mouth gap (lock says 1 mouth; outline v13 has 2 holes at x ±3; GM's gutter has 3 spouts). Art's option: one mouth at x 0 feeding the gutter.
-- Sound: hiss rising in the same 3 steps as the heat collar; fizz length; heat shimmer over the south mouths.
+- Bar openings: **FINAL (Office Lead, 2026-12-02; Locked updated):** 3 openings at x −3 / 0 / +3 as built in grey box v08: sides 0.6 × 0.4, sill 1.1; the centre one is the Casting Wheel notch (x ±1.2, y 1.3–2.2). Outline v13: KEEP the ±3 holes, ADD the centre. Brass gutter behind them optional (Art + GM). Take changes to this only from the Office Lead. The v13 fix is **paused** (World Book first).
+- Sound answered (2026-12-02): tell sizzle in 3 steps at 0 / 0.167 / 0.333 s with a tick per ring, click at 0.5 s = dodge cue; death crack 0–0.1 s, fizz to ~0.45 s, spark-streak sound 0.35–1.05 s (Art's streak: start ~0.35 s, end ~1 s); heat shimmer over the south mouths only: yes.
+- **Director's order (~16:00Z 12-02): World Book first.** Art writes the art part of GM ch 2–5 (read from wt-gm), ch 7 (the look of everything) and the Blender + ComfyUI workflow chapter. Other art tasks paused.
 - Director: a look at the key image v01 (camera, the breaks) before a hand paint-over.
 - Director: the Offering Table brass-vs-"yours"-yellow question (see the sheet).
 
