@@ -5,4 +5,12 @@ All 44.1 kHz mono 16-bit WAV, baked at -1 dBFS peak, so the game sets the level 
 |---|---|---|---|---|
 | knocker_charge_tell.wav | Knocker charge tell (C4 locked: `fight_knocker_charge_tell_s` = 0.6) | -4 dB | 0.63 | Exactly 0.6 s: three knocks at 0, 0.2 and 0.4 s, each harder than the last; the charge starts as the clip ends. 3D on the Knocker. **The only warning** (the director turned down the HUD flare), so it is never ducked or dropped by the voice cap. While it plays, dip the gun and all other enemy sounds by 4 dB (10 ms down, 150 ms back up); never dip the tells themselves. Each knock has a hard iron "tak" on top. Fire it on the charge-tell event |
 
+## 3D rule for attack tells (Coder 1; applies to this file and the Glowplug tell)
+The HUD marker says where, never "now", so the tell sound must say both (UI study, office/ui 215d93c).
+- AudioSource on the attacker: `spatialBlend` 1, `spread` 0, `dopplerLevel` 0, `priority` 0. Never culled by the voice cap, the camera view or occlusion.
+- The AudioListener sits on the Driver, turned with the camera's yaw (not on the camera), so left and right match the screen.
+- Custom rolloff: full volume out to 15 m, then down to -12 dB at 40 m.
+- An attacker behind the Driver keeps full level, with a low-pass of about 6 kHz, so "behind" is heard as behind.
+- While a tell plays: the gun and other enemy sounds dip 4 dB (10 ms down, 150 ms back up).
+
 If the size card makes the Knocker bigger, this knock may go lower in pitch later (same timing).
