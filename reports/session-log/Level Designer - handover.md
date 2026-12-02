@@ -142,3 +142,9 @@
 - The Lead committed v07c (a878096). New rule: if the Coder is mid-run, export layout FBX to ArtSource first and let the Coder move it into Assets. Still on HOLD for the v07 card.
 - Team rule 9 (director): no cross-department talk or reviews unless the director asks, or the design changes gameplay a lot (like the engine). Report to the Lead only.
 - The director said YES to the v07 card. HOLD over. Exported v07c FBX for the Coder: ArtSource/Environment/EngineGreyBox/LD_EngineGB_s0_row73_v07c.fbx (trays v05c + Drive_*, one south module, same frame as the trays FBX). Doc: reports/Level Designer - Grey box v07c FBX for the Coder.md. Script: tools/blender/export_ld_engine_greybox_v07c.py.
+
+## 2026-12-02: intake trays as hoppers (director playtest)
+- Director: "the intake tray should act more like a hopper ... throwing it in, with actual ore particles dropping in."
+- **Trays v06 (draft, not locked):** each 2x2 cell is a square funnel: rim +0.10 (ring 0.10 wide), 45° two-tone slopes to a 0.7 m throat at −0.45, iron collar, black shaft to −2.4. Same footprint (fuel ±10.5..12.5, ore ±12.5..14.5, o 0..2) and feeds as v05c. Iron ridge splits fuel|ore; coloured band on the back rim. Empties `HopperMouth_*` / `HopperThroat_*` per cell for the Coder's particles; `COL_Hopper_*` = slopes + floor at the throat. Old `Basin*` names are gone.
+- Script `tools/blender/make_ld_trays_z2_s0_v06.py` (v05c script untouched) → `ArtSource/Environment/Trays/LD_Trays_Z2_s0_v06.blend` + `LD_Trays_Z2_s0_v06_hopper.fbx` (70 objects, ArtSource only). Renders `ArtSource/Environment/Trays/renders/*_v06.png` + `LD_Trays_Z2_section_v05c.png`. Sheet: `reports/board/img/Level Designer - Intake hoppers v06.png` (script `tools/level/ld_hopper_sheet.py`).
+- **Next (after the director's pick):** grey box v08 with the hoppers + clash check; then the FBX goes to the Coder.

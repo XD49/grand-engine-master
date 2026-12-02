@@ -93,3 +93,4 @@ Waiting on: the Coder's file list + fps numbers, the Systems doc, the LD's hoppe
 6. Ore clusters always spawn as side-by-side pairs; the director wants more random variation. Sent to the Coder as item 4, after the bugs (seeded, knobs, before/after top-down shots).
 7. The director wants a mockup of where the cylinders go in the v07c box, plus the x-ray and camera (it affects gameplay). Sent to the GM (may ask the LD for geometry facts; counts as engine-level). Output: reports/Grand Mechanist - Cylinder x-ray camera mockup.md, then a board card.
 Board card sys-bar-landing posted (board v97): A aimed fountain (Systems pick) / B Bell Hood / C low spit. Waiting for the director.
+Board card ld-hoppers-v06 posted (board v98). The director's tip: the ignition lag needs Q pressed during ignite; sent to the Coder.
