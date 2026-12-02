@@ -44,8 +44,11 @@ This sample shows every layer an entry in chapter 5 carries: name, lore, look, s
 | On death | Fills the Power Stroke charge a little (`hunter_kill_charge` 0.03; a ship gives about 0.1) | Built under 12-01 sys-first-raid ("all numbers as knobs") |
 | First raid | 10 Siphons + 3 Glowplugs; Glowplug damage ×0.75 in that raid only. Enters with a shriek from the side; reads as something happening, never as "wave 2" | sys-first-raid; Fight numbers |
 
-## 5. Art (2D): pending
-Art isn't running yet. Section to come in `05a - Glowplug - Art.md`.
+## 5. Art (2D)
+- **Written:** `05a - Glowplug - Art.md` (Art Director, in wt-art): palette, materials, the s1 sheet plan.
+- **Eyes** (PROPOSED by Art, GM agrees): a dim ember `#B8452E`, not red. Danger red `#FF3B2E` belongs to the Knocker alone. This replaces "two small red eyes" below.
+- **Bite** (PROPOSED by Art, GM agrees): the forelegs end in hooked con-rod ends (answers GAP 5).
+- My earlier brief is kept below for reference.
 
 **Existing picture:** `board/img/Art - Glowplug v0.png` (from the gm-hunter-name card).
 
@@ -97,7 +100,7 @@ GM hooks for Sound (PROPOSED unless marked):
    - Siphon lanterns show in the fog as it comes in.
    - It goes on a card with Art.
 4. ~~Raid banner vs no countdown~~. **Closed (UI):** no banner; HUD v1 §6 beats only; the count line stays codex-only.
-5. **The bite:** a Glowplug can claw at close range (20 dps) on top of the pounce, but its look brief has no claws. Art: add forelegs that read as claws, or show it as a ramming bite from the plug nose.
+5. **The bite:** a Glowplug can claw at close range (20 dps) on top of the pounce, but its look brief had no claws. **Proposal (Art, GM agrees):** forelegs ending in hooked con-rod ends. This goes on the sheet card.
 6. ~~Sound vs live knobs~~. **Closed (Sound, 2026-12-02):**
    - circling at 5.5 m, plus a flank-dash whoosh;
    - two tells 0.35 s apart both play, and the second is +3 semitones from its own direction;

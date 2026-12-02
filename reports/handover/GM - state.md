@@ -40,6 +40,14 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - Pushed: office/gm 6c1b2af; UI notes office/ui ace6d5a. The samples go to the director once Art's layer lands; the names card is posted at home.
 - Office Lead committed office/gm 20255ef (batch 2 card, overview, Lexicon, state, samples). The later edits above are uncommitted.
 - Art Director is started: it will draw the Offering Table (DRAFT) and add Art parts beside the samples.
+- Sound's 05a part now matches the live knobs (05a GAP 6 closed).
+- **Art layers are in (wt-art):** `01 ... - Art.md`, `05a ... - Art.md`, `Art - Offering Table v02.png` (DRAFT; v01 is history; the bronze is fixed to the Inspection Port model). They are cited in ch1 §4 and 05a §5, and the batch 2 doc points to the picture.
+- GM answers to Art:
+  - ember eyes #B8452E: yes;
+  - con-rod forelegs: yes;
+  - Offering Table pillars in one row: yes (they read as an inline-4 cylinder bank);
+  - the bronze must match the Inspection Port model (#A57A3E).
+- **Bar mouth gap (Art, 2026-12-02):** the lock says "a mouth", Art outline v13 has 2 holes at ±3, and the GM gutter has 3 spouts. Art proposes one mouth at x 0 (sill about 1.5) feeding the 3 spouts. GM said yes on lore (one gift, under the Master); the plain word "mouth" gets no lore name. Systems decides the function; Art redraws.
 - Next: the director checks the samples; then chapters 2-6.
 
 ## Open tasks

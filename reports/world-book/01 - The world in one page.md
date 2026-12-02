@@ -45,8 +45,10 @@
    - Enemies = scrap, spikes, asymmetry.
 4. **The sin was not stopping.** A good ship at the right gear is the virtue; a meltdown is a small echo of the Great Burnout. (DRAFT moral thread, from Lore v0 §5.)
 
-## 4. Art (2D): pending
-Art isn't running yet at the office. Section to come in `01 - The world in one page - Art.md`.
+## 4. Art (2D)
+- **Written:** `01 - The world in one page - Art.md` (Art Director, in wt-art).
+- It covers the locked look rules, a PROPOSED key image (Home at dusk, the ruined pyramid with only the south face lit, the south warm fan, the Cold Smoke wall with the R1 shadow), the world palette, three material families (PROPOSED: brass is Ancient-only) and a GAP list of old pictures.
+- My earlier brief is kept below for reference.
 
 GM brief for Art's page:
 - **One key image:** Home at dusk, the Grand Engine as a stepped pyramid with smoke, the warm ring thawed round it, frost beyond, and the Cold Smoke as a brown-black wall on the horizon.
