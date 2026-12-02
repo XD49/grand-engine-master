@@ -11,7 +11,7 @@
 - The Gasket footing wall (concept 08) and wall stripes in Art's test pictures.
 - The Master's stencils (concept 40: "hazard bands").
 - UI mockups and HUD bands, and the hazard band on the concept gallery page.
-- Mentions in the world-book (03, 04, 07, 07b), the Art source log, the GM lore list and "Concepts - 40 ideas v01".
+- Mentions in the world-book (03 l.36, 04 l.40, 07 l.33 and l.39; Art's full list is in its 2026-12-03 note: source-log prompts, scripts, old paint jobs), the Art source log, the GM lore list and "Concepts - 40 ideas v01".
 
 Replace each one as it is next touched, once the director picks the new motif. Until then, new work leaves the stripe out (use plain worn paint or rivets).
 
