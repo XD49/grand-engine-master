@@ -104,17 +104,20 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 ## 6. GM (wording and stale notes; GM does these, the director signs names on cards)
 | # | Item | Source | Rec |
 |---|---|---|---|
-| G1 | **Nest name** (an engine word: sump, crankcase, firebox). "Burrow" never goes on screen. | ch5 GAP 4; ch6 ask 1; Sound 05 #4, 06 #2 | GM card with lore, game and art. |
+| G1 | **Nest name** (an engine word: sump, crankcase, firebox). "Burrow" never goes on screen. | ch5 GAP 4; ch6 ask 1; Sound 05 #4, 06 #2 | GM card with lore, game and art. **12-03: card ready** (`explore/GM - Nest name (G1).md`; picture `Mechanist - Nest name card v01.png`): A Sump (GM pick), B Ash pit, C Crankcase. PROPOSED, waiting on the director. |
 | G2 | **Names to make:** the Ancients' self-name, the barrier, the mend, the second call-down, batch 3. | ch6 §5 | Each waits on D2, D5, C1, S4 and U6 in turn. |
 | G3 | **Objective wording:** "loads" is gone; the mockups say "Wake the next stage". | ch9 GAPs | GM confirms "Wake the next stage". |
 | G4 | **"raid"** is not a player word. | ch9 GAPs; UI 06 #4 | Keep it as a design word (like wave and surges). The codex heading for raid lore is "the Blow-by". |
-| G5 | **Siphon texts** must say it fights back within 8 m and steals from the shelf. | ch1 GAP 2; ch5 GAP 2 | GM rewrites the codex lines. |
+| G5 | **Siphon texts** must say it fights back within 8 m and steals from the shelf. | ch1 GAP 2; ch5 GAP 2 | GM rewrites the codex lines. **12-03: done**, ch5 §3 Codex row (PROPOSED) + Game row now names the shelf. |
 | G6 | **STALE notes needed:** Design v1 layout; Hunter v0 numbers; Loop names v2 (Noise 72, banner lines, low four-legged Siphon, Knocker timing); `Design - enemy concepts.md` ("no nests"); the Lore Bible's old words; Lexicon §2/§5; the World environment "warm crater" spark. | ch2 GAP 7; ch3 GAP 2; ch4 GAP 1; 05a GAP 1; ch5 GAPs 6, 7; ch6 GAPs 3, 5, 6 | GM adds one-line notes. These are GM's own files (Loop names, Lexicon, Hunter v0, World environment). For other teams' files, GM asks their owners. **12-03: GM's own files done** (Loop names v2, Hunter v0, World environment, Grand Engine design v1, Lexicon, Lore Bible). Still to do: `Design - enemy concepts.md` ("no nests"; not a GM file, the Office Lead to route). |
 | G7 | **"Surge"** stays a design word in the Locked raid row; on screen it means hand mining only. | ch6 GAP 7 | Record only. |
 | G9 | ~~One word, one thing~~ | ch6 GAPs 8, 9 | **Closed: decided 2026-12-02, of-gm-names-3 "both".** Face = the building, arm = lore only, side = a direction; the Gasket's openings are gates. Applied to ch1-6 and the Lexicon. |
 | G8 | **Region names** (Home, Outskirts, Wilds, Deep) are not locked. | ch4 GAP 3 | Not on screen in M1 (UI); a card later. |
 
 ## 7. Closed (kept so nobody reopens them)
+- **HUD accent (DECIDED 12-03, board of-ui-hud-accent, (b)):** the HUD accent is `#F2B226`, the Master's yellow. `#D8A24A` and `#B08A48` stay the Ancients' brass, only where hands wear it.
+- **Tier 3 names (DECIDED 12-03, of-sys-tier3-names, all GM's):** Hot casting, Clinker firing, Steel plate, Refining IV, Heat cores, Bolted plating, Steam lines, Heavy charges, Engine tolerance IV; parts Tempered steel and Heat core; the tier 3 row is "Clinker and the north". See ch6 §2.
+- **Director REVISE (12-03), for the owners, not closed:** the rite icons go square with the carved-boss colours (UI); the codex look mixes cast plate's clean and grime with field tags' details and palette, keeps the brass-like edging, and has no hanging tag (UI); the Knocker multi-view gets a thicker shoulder joint (Art).
 - **D15 + D16, colours (DECIDED 12-02, board):** the value floor is `#383838`; the raider body stays `#6A2E28` (its recess `#4A2620` only in cracks and seams). Siphon lanterns are amber `#FFB04A`, never the tell orange `#FF7040`. The Studio - Locked rows are asked for via the Home Lead.
 - **The Ancients' metal (12-03 look rule):** stone and iron, then dark bronze, then brass only where hands wear it. Applied to ch1 truth 3, ch3 and ch6 (the Lectern), ch5.
 - **Frost after a stall** (ch1 GAP 6; Sound 01 #3, 08 #2):

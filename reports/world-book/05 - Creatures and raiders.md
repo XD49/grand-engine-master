@@ -34,10 +34,11 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 |---|---|---|
 | **Name** | To siphon = to suck fuel out of a tank. On screen too | Locked 12-01 |
 | **Lore** | Scavengers who live in the Cold Smoke and steal fire and metal to survive the cold | Lore v0 §3 (approved frame) |
-| **Game** | The swarm enemy; comes for your fuel and ore; grabs from belts and chests and runs, or swarms the engine. **Fights back when you come close** (hit 25 within 8 m: strike, back off, return); hp 3 | Loop names v2 §1; Locked numbers |
+| **Game** | The swarm enemy; comes for your fuel and ore; grabs from belts, chests and **the bar shelf** and runs, or swarms the engine. **Fights back when you come close** (hit 25 within 8 m: strike, back off, return); hp 3 | Loop names v2 §1; Locked numbers |
 | **Look** (DRAFT) | Rust-red scrap critter, a **lantern on a stalk**, a hose snout (the siphon) it pushes into belts and tanks, a sack on its back. In a swarm the lanterns read as a moving string of lights at night | Loop names v2 §1; Art grey box s0 (`PH_Siphon`, capsule 0.45 × 1.3 m, lantern top 1.43 m) |
 | **Sound** (DRAFT hooks) | A wet suck through the hose; lantern rattle; a scrap scurry. Its lantern squeak is part of the raid tell (Sound, ch1) | Sound ch1 part |
 | **On screen** | "Siphon". No banner (UI, HUD v1 §6); off-screen = the red spiked marker | UI 05a notes |
+| **Codex** (PROPOSED, GM 12-03, G5) | **The Siphon.** *"They walk out of the Cold Smoke with their lanterns lit, wanting fuel, ore and the bars on your shelf. A hose goes in, a sack fills, and they are gone. Corner one and it turns: come within eight metres and it strikes, backs off and comes again. Alone it is nothing. They are never alone."* | ch1 GAP 2; ch5 GAP 2; Locked numbers |
 
 ## 4. The Glowplug (Locked name) → full entry in **5a**
 - The hunter: it wants **you**, the warmest thing outside the engine. *"Siphons want your fuel. Glowplugs want your heat."*

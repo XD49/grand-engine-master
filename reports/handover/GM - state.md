@@ -170,3 +170,6 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-03: Systems tier 4 lore (PROPOSED): A Ring Belt (Frostpunk ring risk), B Line Shafts (GM pick, old Ancient shaft sockets), C Belt Run-under; row 'Shafts and the west'. GAP: west face has no lore/resource.
 - 12-03: ch11 G6 stale notes added in GM files: Loop names v2 (Knocker numbers, Noise 72), Hunter v0 numbers, World environment warm crater (OPEN pointer to ch4 item 1). Lexicon §2/§5 already marked.
 - 12-03: Grand Engine design v1 got a SUPERSEDED layout note. G6 left: Design - enemy concepts.md ('no nests'), not GM's, routed via OL.
+- 12-03: UI batch 3 length limits (PROPOSED): building <=11, tech <=24, codex heading <=22 incl 'The', no abbreviations. Tier 4 C renamed Underrun (Systems told). All other proposed names fit.
+- 12-03: G5 done: ch5 §3 Siphon Codex row (PROPOSED) + Game row names the bar shelf. G1 nest-name card ready: explore/GM - Nest name (G1).md + board/img/Mechanist - Nest name card v01.png (A Sump GM pick, B Ash pit, C Crankcase). ch11 rows updated.
+- 12-03: ch1 truth 3 already had Art three materials v03 (rebuild = no change). West-face card drafted: explore/GM - West face (side 2).md + board/img/Mechanist - West face card v01.png (A The Drive End GM pick, B The Coolant Side, C The Exhaust Side). UI kept series numerals (rule 5).

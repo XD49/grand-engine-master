@@ -64,6 +64,24 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 | **Plug / Cam / Crown keys** | Lens / Charm / Sun keys | Spark plug, cam, piston crown |
 | **Speed / Yield cams** | Speed / Productivity charms | A cam sets how a part moves |
 
+### Tier 3: Clinker (DECIDED 12-03, of-sys-tier3-names, all GM's names)
+| Name | What | Lore / game |
+|---|---|---|
+| **Clinker and the north** | Tier 3 row | Side 3 is the north face; it mirrors "Steel and the east" |
+| Hot casting | Tech (tier 2) | Iron poured while the engine runs hot comes out as steel |
+| Clinker firing | Tech | The chamber learns to burn clinker |
+| Steel plate | Tech + part | 2 steel bar + 1 gear |
+| Refining IV | Tech | The series goes on: 0.7 bars per ore |
+| Heat cores | Tech | Unlocks the heat core recipe |
+| Bolted plating | Tech | Buildings fed a steel plate take a quarter less raid damage |
+| Steam lines | Tech | Engine heat piped under the ground: the frost pulls back 15 m |
+| Heavy charges | Tech | The forge makes a Power Stroke charge worth 2 (not the Charge forge) |
+| Engine tolerance IV | Tech | The series goes on: the red zone moves up 12 |
+| Tempered steel | Part | Steel cast in a clinker burn (was "fired steel") |
+| Heat core | Part | The tier 3 top part |
+
+Art for all of them: recolours of existing items (Systems' tier 3 plan). Numbers stay PROPOSED until the build checks them.
+
 ## 3. Names on cards (waiting on the director)
 | Name | For | Card | GM pick |
 |---|---|---|---|
