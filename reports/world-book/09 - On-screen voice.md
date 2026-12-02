@@ -45,7 +45,7 @@ Pictures (in `img/`):
 
 ## 4. Word lists
 **On screen (Locked or already approved):** ratio, rhythm, bars, ship, redline, shift, To arms, SEAL CRACKS, Quiet again, Get to / Hold the east seal, SURGE! (hand-mining only), Siphon, Glowplug, Knocker, the Cold Smoke.
-**Codex and tech text only:** Noise (on the HUD it is the ring, with no number), the Ancient plate names.
+**Codex and tech text only:** Noise (on the HUD it is the ring, with no number), the Ancient plate names, all lore names (the Intake Basins, the Offering Table, the Casting Wheel, age names, rite names). **Lore names never go on Alt labels or tooltips**: those are the Master's hand and use plain words (tray, fuel, ore, shelf, bars, lever).
 **Never on screen:** wave, wave 2/3, lull, jackpot, spin, payout, score, cards, odds (live), "RAID! 10 Siphons", raid counts, "!!!". (Picture 1 shows these crossed out.)
 **Debug only (F12):** wave number, Noise number, Surge odds, timers that are not player-facing.
 
@@ -78,6 +78,7 @@ Rule: red never marks anything that is not danger; brass line art never marks a 
 | What a machine holds | the shelf pile grows on the shelf | Alt label count only |
 | Who owns a thing | stencil decals on the Master's machines | none |
 | Raid coming | Noise ring + edge haze (Locked beats) | no text |
+| A side is awake | its corner tower lights; the step-3 dots light in firing order (ch 3, DRAFT) | none |
 
 ## 8. Codex (PROPOSED)
 Each codex entry shows the Ancient glyph next to the Master's plain name (for example the Thirst Glass glyph + "Fuel"). This is the one place the player learns the glyphs, so the HUD never has to teach them.
@@ -87,4 +88,7 @@ Each codex entry shows the Ancient glyph next to the Master's plain name (for ex
 - **"raid"** is not a locked player word. The HUD does not need it (no banner). If a codex or stats screen needs it, the GM names it or the director approves "raid".
 - **RevGauge** is the one palette exception (Lab panel #1C2026). Recorded here so nobody "fixes" it.
 - **Glyph objective mark** in H2 (see §5) needs a yes or no.
+- **L0 words for meltdown and cracked-to-0%** are not locked (ch 3). No words go on screen until a card picks them.
+- **Two danger reds:** world `#FF3B2E` (the Knocker's glow, Art) vs HUD `#E8553C` (all markers, Locked). Proposed: write it down as two on purpose.
+- **The "can't build here" ghost** has no line in HUD v1; it must be cold `#9CC8F0`, never red, and the Gasket footing must read buildable past the frost line (ch 4).
 - **First-sight hints and the Glowplug spike flare** (from 05a) are still PROPOSED and wait for a card.
