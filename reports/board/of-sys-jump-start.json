@@ -1,0 +1,93 @@
+{
+  "dept": "systems",
+  "cards": [
+    {
+      "id": "of-sys-jump-start",
+      "title": "Jump start (getting a dark engine running again)",
+      "question": "How does the Master get the engine running again when it's dark at 0% and there are no parts to mend it?",
+      "summary": "At 0% the engine goes dark and every machine and belt stops (locked). You mend it by feeding parts and shipping. But gears come from machines, so a player with no gears is stuck for good. This card picks the way out. A is a short crank rite at the Pulpit; B lets weak scrap mend; C is a small spare-gear kit.",
+      "details": [
+        "The trap: dark engine → machines stopped → no gears → can't mend → stays dark.",
+        "A, hand crank rite: only at 0%. Hold F at the Pulpit and tap in time with the firing order 1-3-4-2, twice through (8 taps on the rev gauge). A miss restarts that cycle of 4. Takes ~15-25 s, and raids keep coming. The engine relights at 10% and base heat.",
+        "B, scrap mend: hand-fed iron ore and iron bars also mend, weakly. Minutes of hand-mining to reach 10%, then ship.",
+        "C, emergency kit: the Master always carries a few spare gears, refilled each stage. 5 gears = 2.5%, then ship.",
+        "Why 10% for A: enough to run and make gears, low enough that one more meltdown sends you dark again.",
+        "Bot check (home): force 0% with no parts, 4 runs. Pass: relit within 60 s every time; never dark over 2 min.",
+        "Changes the locked line \"no jump start for now (option c)\" only if you pick one; otherwise it stays."
+      ],
+      "table": {
+        "columns": [
+          "",
+          "A. Hand crank rite",
+          "B. Scrap mend",
+          "C. Emergency kit"
+        ],
+        "rows": [
+          [
+            "How",
+            "Hold F at the Pulpit, tap 1-3-4-2 twice",
+            "Feed iron ore and bars",
+            "Spare gears always in hand"
+          ],
+          [
+            "Result",
+            "Relight at 10%, base heat",
+            "Mend to 10%, then ship",
+            "2.5%, then ship"
+          ],
+          [
+            "Time",
+            "~15-25 s, exposed",
+            "Minutes of hand-mining",
+            "Instant"
+          ],
+          [
+            "Feel",
+            "A skill moment, a rite done by hand",
+            "A grind",
+            "A menu fix"
+          ],
+          [
+            "Abuse",
+            "None: only works at 0%",
+            "Can be farmed",
+            "Can be hoarded"
+          ]
+        ]
+      },
+      "recommended": "a",
+      "options": [
+        {
+          "id": "a",
+          "label": "A. Hand crank rite",
+          "detail": "Only at 0%: hold F at the Pulpit and tap the firing order twice on the rev gauge. Relights at 10% and base heat. Short, active, can't be farmed.",
+          "examples": [
+            "8 taps, window 0.18 of the dial",
+            "~1.5 s per tap",
+            "Knobs: jump_taps, jump_window, jump_tap_s, jump_integrity"
+          ]
+        },
+        {
+          "id": "b",
+          "label": "B. Scrap mend",
+          "detail": "Iron ore and iron bars fed by hand also mend, weakly. Reach 10%, then ship.",
+          "examples": [
+            "Minutes of hand-mining",
+            "Teaches nothing new"
+          ]
+        },
+        {
+          "id": "c",
+          "label": "C. Emergency kit",
+          "detail": "A few spare gears always in hand, refilled each stage. Feed them and ship.",
+          "examples": [
+            "5 gears = 2.5%",
+            "Too small to matter, or a free mend"
+          ]
+        }
+      ],
+      "report": "reports/explore/Systems - Jump start.md"
+    }
+  ],
+  "needs": "A pick (explore draft, PROPOSED)."
+}

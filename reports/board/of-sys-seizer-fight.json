@@ -1,0 +1,84 @@
+{
+ "dept": "systems",
+ "cards": [
+  {
+   "id": "of-sys-seizer-fight",
+   "title": "The Seizer fight",
+   "question": "How should the Seizer boss fight work?",
+   "summary": "The Seizer, the 8-10 m giant you picked, guards nests from the second one on. This card sets how you beat it: starve its fire, dodge its grab and stomp, and burn the violet firebox door. If you leave it alone, it walks to your base and grips the engine.",
+   "details": [
+    "Its moves: a slow walk you hear first, a stomp with a long leg-lift warning, seizing a building (it stops, then breaks if held 8 s), and grabbing the Master after a bright violet flare.",
+    "Getting out of a grab: you're held right at the firebox door. Keep shooting it and you break free in about a second. A Power Stroke also frees you. The grab is scary but never a cheap death.",
+    "Fed and cold: Siphons climb it to feed the firebox. Kill them and it goes cold: slower, with the door swung wide. Below 30% the door blows off and it fights hard to get back to its nest.",
+    "If you leave it 10 min, it marches on your base and grips the engine. That drains the heat to cold and blocks igniting until you drive it off. It doesn't crack the engine.",
+    "Killing it brings the stolen fire home: your engine heats up as if you had shipped.",
+    "Target: 1-2 minutes for a player who starves it, 3+ minutes for one who only shoots."
+   ],
+   "table": {
+    "columns": [
+     "",
+     "A: grab + march (full) ★",
+     "B: grab only",
+     "C: no grab"
+    ],
+    "rows": [
+     [
+      "Grabs the Master",
+      "yes, escape by shooting the door",
+      "yes",
+      "no, buildings only"
+     ],
+     [
+      "Marches on the base if left",
+      "yes, grips the engine (heat to cold)",
+      "no, stays at the nest",
+      "no"
+     ],
+     [
+      "Feel",
+      "a real boss with stakes at home",
+      "a boss you visit",
+      "a big moving wall"
+     ],
+     [
+      "Work",
+      "most",
+      "medium",
+      "least"
+     ]
+    ]
+   },
+   "recommended": "full",
+   "options": [
+    {
+     "id": "full",
+     "label": "A: grab the Master + march on the base",
+     "detail": "The full boss: danger at the nest and at home.",
+     "examples": [
+      "Violet flare, then a grab; shoot the door to break free",
+      "Left 10 min, it walks in and makes your engine go cold"
+     ]
+    },
+    {
+     "id": "grab",
+     "label": "B: grab the Master, but it stays at its nest",
+     "detail": "A boss you go to; no threat to the base.",
+     "examples": [
+      "Same fight at the nest",
+      "Ignore it and nothing happens at home"
+     ]
+    },
+    {
+     "id": "nograb",
+     "label": "C: no grab, it only seizes buildings",
+     "detail": "Simplest; less personal danger.",
+     "examples": [
+      "Stomp and building seize only"
+     ]
+    }
+   ],
+   "report": "reports/explore/Systems - Seizer boss fight.md"
+  }
+ ],
+ "needs": "A pick (explore draft, PROPOSED)."
+}
