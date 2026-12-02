@@ -1,0 +1,127 @@
+diff --git a/GrandEngine/Assets/_Game/Resources/Data/knobs.csv b/GrandEngine/Assets/_Game/Resources/Data/knobs.csv
+index b0ea97a..aca5510 100644
+--- a/GrandEngine/Assets/_Game/Resources/Data/knobs.csv
++++ b/GrandEngine/Assets/_Game/Resources/Data/knobs.csv
+@@ -89,6 +89,10 @@ snd_new_strike_db,5.2,"#25 new mix: the strike boom, on top of the engine cues (
+ snd_b_strike_db,-4,"#25 new mix, set B only: the strike boom on top of snd_new_strike_db (Sound round 3)"
+ snd_master_db,3,"#25 new mix: master lift before the limiter (Sound round 2)"
+ snd_new_engine_run_db,-14.3,"#25 new mix: the running/idle engine voice only (Sound's measured offset, target -26 dBFS; 12-02 night: -4 more, the voice follows the rev needle since 2fde151 and peaked over the ignition; EngineVoice has no rev-span knob)"
++snd_shift_cue_db,-4,"Office Sound pick (a): the shift clunk (gear) and the rev ticks, dB under today (new mix only); the bell, bonus, fail and bang are unchanged"
++snd_shift_good_b,0,"Locked snd-shift-rewards: in the Picked sound set (F8 default), a good shift's bell: 0 = set A, 1 = set B"
++snd_shift_perfect_b,0,"Locked snd-shift-rewards: Picked set, the perfect shift's reward (v1 and v2): 0 = A, 1 = B"
++snd_shift_miss_b,1,"Locked snd-shift-rewards: Picked set, the missed shift's fail: 0 = A, 1 = B"
+ snd_new_combat_db,-3.7,"#25 new mix, set A: gun, hits, enemies, alarm, dB from today (Sound's measured offset, target -20 dBFS)"
+ snd_b_combat_db,5.7,"#25 new mix, set B: combat clips raised to the ladder (Sound round 2: +2.8 more; the gun volume is not clamped)"
+ snd_new_factory_db,-6.3,"#25 new mix, set A: place, craft, pick, bar cues, dB from today (Sound's measured offset, target -30 dBFS; round 3: -3 more)"
+diff --git a/GrandEngine/Assets/_Game/Scripts/LoudLog.cs b/GrandEngine/Assets/_Game/Scripts/LoudLog.cs
+index 721a0cd..d1d1ae6 100644
+--- a/GrandEngine/Assets/_Game/Scripts/LoudLog.cs
++++ b/GrandEngine/Assets/_Game/Scripts/LoudLog.cs
+@@ -116,7 +116,7 @@ static void Open()
+             PathNow = Path.Combine(dir, "loudness_" + System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture) + ".csv");
+             w = new StreamWriter(PathNow, false, new UTF8Encoding(false)) { AutoFlush = true };
+             w.WriteLine("t_s,phase,engine_db,combat_db,factory_db,ui_db,total_db,eng_voice_db,eng_oneshot_db,eng_sfx_db,eng_shift_db");
+-            w.WriteLine("# set " + (SoundSet.B ? "B" : "A") + ", mix " + (SoundSet.NewMix ? "new" : "old") + ", Sfx.Volume " + Sfx.Volume + ", cue level " + DraftOne.CueLvl + ". Group dB: pre-limiter x cue level. total: final mix after the limiter.");
++            w.WriteLine("# set " + (SoundSet.Mode == 0 ? "picked" : SoundSet.B ? "B" : "A") + ", mix " + (SoundSet.NewMix ? "new" : "old") + ", Sfx.Volume " + Sfx.Volume + ", cue level " + DraftOne.CueLvl + ". Group dB: pre-limiter x cue level. total: final mix after the limiter.");
+             startT = Time.unscaledTime; winT = 0;
+         }
+ 
+diff --git a/GrandEngine/Assets/_Game/Scripts/ShiftSounds.cs b/GrandEngine/Assets/_Game/Scripts/ShiftSounds.cs
+index b2c1927..92de0c8 100644
+--- a/GrandEngine/Assets/_Game/Scripts/ShiftSounds.cs
++++ b/GrandEngine/Assets/_Game/Scripts/ShiftSounds.cs
+@@ -35,6 +35,8 @@ static void Init()
+         static AudioClip LB(string n) { var c = Resources.Load<AudioClip>("Sfx_engine/" + n); return c ? c : null; }
+         static AudioClip L(string n) { var c = Resources.Load<AudioClip>("Sfx/" + n); if (!c) Debug.LogWarning("ShiftSounds: missing Resources/Sfx/" + n); return c; }
+ 
++        // Office Sound's pick (a), 2026-12-03: the shift clunk + the rev ticks sit snd_shift_cue_db under the rest (rewards unchanged)
++        static float CueDb => SoundSet.NewMix ? Mathf.Pow(10f, Knobs.Get("snd_shift_cue_db", -4f) / 20f) : 1f;
+         static void Play(AudioClip c, float vol, float at = 0f, float pitch = 1f)
+         {
+             if (!c || Sfx.Volume <= 0) return;
+@@ -52,20 +54,20 @@ public static void Shift(int r)
+             PerfectRun = r == 2 ? PerfectRun + 1 : 0;
+             if (EngineVoice.I) { EngineVoice.I.DuckFor(r == 2 ? 1.4f : 0.45f); EngineVoice.I.OnShift(r); }
+             float up = Mathf.Pow(2f, Mathf.Min(Combo, 12) / 12f);
+-            Play(gear[Random.Range(0, gear.Length)], 0.55f, 0f, up * Random.Range(0.99f, 1.01f));
++            Play(gear[Random.Range(0, gear.Length)], 0.55f * CueDb, 0f, up * Random.Range(0.99f, 1.01f));
+             if (r == 2)
+             {
+                 float pu = Mathf.Pow(2f, Mathf.Min(Mathf.Max(0, PerfectRun - 1), 12) / 12f);
+                 Play(bang, 0.42f, 0.05f);
+-                var bs = SoundSet.B ? bonusB : bonus;
++                var bs = SoundSet.BFor("shift_perfect", false) ? bonusB : bonus; // Locked snd-shift-rewards: A
+                 Play(bs[Random.Range(0, bs.Length)], 0.95f, 0.08f, pu);
+             }
+-            else if (r == 1) { Play(bang, 0.42f, 0.05f); Play(SoundSet.B ? bellB : bell, 0.6f, 0.08f); }
+-            else Play(SoundSet.B ? failB : fail, 0.6f, 0.05f);
++            else if (r == 1) { Play(bang, 0.42f, 0.05f); Play(SoundSet.BFor("shift_good", false) ? bellB : bell, 0.6f, 0.08f); } // A
++            else Play(SoundSet.BFor("shift_miss", true) ? failB : fail, 0.6f, 0.05f); // B
+         }
+ 
+         public static void ResetRun() { Combo = 0; PerfectRun = 0; }
+-        public static void Tick(int i) { Init(); Play(ticks[Mathf.Clamp(i, 0, 9)], 1f); }
++        public static void Tick(int i) { Init(); Play(ticks[Mathf.Clamp(i, 0, 9)], CueDb); }
+ 
+         // ---- the lab's synthesized cues, baked once (lab: bang, clunk, noiseBurst, metal)
+         static AudioClip Bake(float len, System.Action<float[], int> fn)
+diff --git a/GrandEngine/Assets/_Game/Scripts/SoundSet.cs b/GrandEngine/Assets/_Game/Scripts/SoundSet.cs
+index 23617bc..ab71ebb 100644
+--- a/GrandEngine/Assets/_Game/Scripts/SoundSet.cs
++++ b/GrandEngine/Assets/_Game/Scripts/SoundSet.cs
+@@ -4,13 +4,21 @@ namespace GrandEngine
+ {
+     // #25 (reports/Sound - Test switch list.md): in-game A/B switches so the director can compare by ear.
+     //   F8  Sound set: Recorded (A, today) / Engine (B, Resources/Sfx_engine): bell, bonus-2/3, fail; gun, hit, die, pick.
++    //       Locked snd-shift-rewards (director 2026-12-03): F8 now cycles three states. "Picked" (the default) = the director's pick
++    //       per event: good and perfect shifts set A, a missed shift set B (knobs snd_shift_*_b; everything else plays A, as before).
++    //       "Recorded (A)" and "Engine (B)" = the whole set, as before, for A/B tests.
+     //   F7  Mix: old / new. New = Sound's loudness ladder as dB offsets per group (knobs snd_new_*_db), factory ducked in a fight.
+     // Both are remembered between sessions (PlayerPrefs), shown on screen for 2 s, logged in telemetry. No scene reload.
+     public class SoundSet : MonoBehaviour
+     {
+         public enum Grp { Engine, Combat, Factory, UI }
+-        const string KeySet = "snd_set_b", KeyMix = "snd_mix_new";
+-        public static bool B { get; private set; }
++        const string KeySet = "snd_set_mode", KeyMix = "snd_mix_new"; // set mode: 0 Picked, 1 all A, 2 all B (the old snd_set_b key is left unread)
++        public static int Mode { get; private set; }
++        public static bool B => Mode == 2; // the whole set is B (in Picked, only the events with a snd_*_b knob of 1 play B)
++        // one event's set: in Picked, its knob snd_<evt>_b (1 = B); else the whole set
++        public static bool BFor(string evt, bool pickedB) => Mode == 0 ? Knobs.GetI("snd_" + evt + "_b", pickedB ? 1 : 0) == 1 : Mode == 2;
++        static string ModeName => Mode == 0 ? "Picked (director)" : Mode == 1 ? "Recorded (A)" : "Engine (B)";
++        static string ModeTag => Mode == 0 ? "picked" : Mode == 1 ? "A" : "B";
+         public static bool NewMix { get; private set; }
+         public static float EngineGain = 1f; // read on the audio thread (EngineVoice), so cached here
+         public static float CatchGain = 1f, MasterGain = 1f, StrikeGain = 1f; // round 2: the catch burst, the master lift, the strike boom
+@@ -24,7 +32,7 @@ static void Boot()
+             if (I) return;
+             var go = new GameObject("SoundSet"); DontDestroyOnLoad(go);
+             I = go.AddComponent<SoundSet>();
+-            B = PlayerPrefs.GetInt(KeySet, 0) == 1;
++            Mode = Mathf.Clamp(PlayerPrefs.GetInt(KeySet, 0), 0, 2);
+             NewMix = PlayerPrefs.GetInt(KeyMix, 0) == 1;
+             Recalc();
+         }
+@@ -60,17 +68,18 @@ static void Recalc()
+ 
+         public static void Toggle(bool set)
+         {
+-            if (set) { B = !B; PlayerPrefs.SetInt(KeySet, B ? 1 : 0); }
++            if (set) { Mode = (Mode + 1) % 3; PlayerPrefs.SetInt(KeySet, Mode); }
+             else { NewMix = !NewMix; PlayerPrefs.SetInt(KeyMix, NewMix ? 1 : 0); }
+             PlayerPrefs.Save();
+             Recalc();
+-            if (I) { I.showT = 2f; I.showS = set ? "Sound set: " + (B ? "Engine (B)" : "Recorded (A)") : "Mix: " + (NewMix ? "new" : "old"); }
+-            Telemetry.Log("sound_set", "set", B ? "B" : "A", "mix", NewMix ? "new" : "old");
++            if (I) { I.showT = 2f; I.showS = set ? "Sound set: " + ModeName : "Mix: " + (NewMix ? "new" : "old"); }
++            Telemetry.Log("sound_set", "set", ModeTag, "mix", NewMix ? "new" : "old");
+         }
++        public static void SetMode(int m) { Mode = Mathf.Clamp(m, 0, 2); PlayerPrefs.SetInt(KeySet, Mode); PlayerPrefs.Save(); Recalc(); Telemetry.Log("sound_set", "set", ModeTag, "mix", NewMix ? "new" : "old"); }
+ 
+         void Update()
+         {
+-            if (!logged && !string.IsNullOrEmpty(Telemetry.PathNow)) { logged = true; Telemetry.Log("sound_set", "set", B ? "B" : "A", "mix", NewMix ? "new" : "old"); }
++            if (!logged && !string.IsNullOrEmpty(Telemetry.PathNow)) { logged = true; Telemetry.Log("sound_set", "set", ModeTag, "mix", NewMix ? "new" : "old"); }
+             if (!Hud.Typing)
+             {
+                 if (In.Down(K.SoundSet)) Toggle(true);
