@@ -41,12 +41,13 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 - Card of-ui-codex-mix (rec M2 Copper caps; M1 brass caps drew small and near the #F2B226 bar yellow). 7 Codex images (1 test with red creatures, kept out in `_codex/try1_v02/`).
 - Scripts: `tools/ui-mockups/codex_ui_jobs_v02.py` (3 images attached: layout + D1 v01 + D2 v01), `codex_ui_pass_v02.py`. Prompts in the source log.
 - Siphon fleeing marker → white-heat #FFD98A: Lead OK, spec §10C says PROPOSED until the director sees it.
-- After a pick: set real text in our fonts, then the map + markers job (≤10 images).
+- **Answered 2026-12-03 20:52 UTC: "other", director: "I like D1 cast plate more now.. Final".** D1 Cast plate is the final UI art direction. M1/M2 and D2 are out; the v02 mix files are history only.
+- Next: set real text in our fonts on D1, then the map + markers job (≤10 images), after the D1 brass clean-up below is ruled.
 
 
 ## Clean stop (2026-12-03, after 204878f)
 - Everything is committed. Nothing left that doesn't wait on the director or another dept.
-- Waiting on the director: hud-hand rev 2, ps2-screens, font pixel cut, codex-mix (rec M2). After a codex-mix pick: set real text in our fonts, then the map + markers Codex job (≤10 images).
+- Waiting on the director: hud-hand rev 2, ps2-screens, font pixel cut (codex-mix since answered: D1 final). Next: set real text in our fonts, then the map + markers Codex job (≤10 images).
 - Waiting on others: the Coder's HUD v1 build (check sections 1-9), Art's NoInput colour fix (icon v03, queued; Art tells me when it's done). The Rack is out of M1 on purpose (hotbar decision 12-02); it gets a name only when its feature returns.
 
 ## Rite icons DECIDED (2026-12-03): S1 riveted square
@@ -55,3 +56,15 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 ## Art state icons: NoInput v03 checked (2026-12-03)
 - `wt-art/reports/art/ui/state_icons/ICO_State_NoInput_v03.png`: 64 px, hard alpha, 7 colours; the hopper reads at 32 px. Nit closed.
 - Frames: the Lead ruled #F2B226 (Master-built things; #D8A24A is the Ancients' only, ch9 Locked + 12-03 accent). v04 had stray #E8553C edge pixels (27 NoPower, 1 NoInput); **v05 passes** (2026-12-03): 7 colours each, #F2B226 frames, no red, hard alpha, 64 px. Use NoPower/NoInput v05 + the other three v01.
+
+## D1 Cast plate is final: brass clean-up (2026-12-03, PROPOSED)
+- D1 is the panel surface and H2 stays the lettering voice (ch9, the Master's stencils). These are separate layers; the Lead agrees.
+- D1 paints brass in places where the look rule keeps brass for the Ancients. What each part becomes:
+  - **Rivets** (HUD plates, gauge ring, Log frame): R2 dark bronze, #6E5236 head, #86673F lit, #5A4230 shade. This is the rivet DECIDED on the rite icons. Alternatives: R1 steel, R3 copper.
+  - **Edge inlays** (the short strips on the Log frame's top and bottom bars) and **Build corner caps:** dark bronze #6E5236 with #86673F lit.
+  - **Build panel inner border line and divider:** dark bronze #6E5236. In yellow they would blur what yellow means.
+  - **Field labels** (WANTS/TELL, COST/SIZE/HEAT): bone dim #B0A896, PROPOSED. Yellow there also blurs what yellow means.
+  - **Keep #F2B226** (the Master's HUD accent, not brass): bars, the gauge arc, the selected tab/slot/list frame, the objective pip.
+  - **Also out:** the red corner D1 painted on the Log's top-right. Red is for danger only.
+- Picture: `reports/board/img/UI Designer - D1 rivet colour check v01.png` (`tools/ui-mockups/rivet_check_v01.py`). The Lead puts the rivet pick on the board as a small card.
+- Names batch 3 v03: all 7 fit (see the name-limits doc).
