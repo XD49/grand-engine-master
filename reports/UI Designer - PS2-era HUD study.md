@@ -57,6 +57,9 @@ Rules used for both options:
 **Pick: P2 (960 × 540).** It keeps every PS2 rule (bitmap text, palette, dither, chunky plates) but scales evenly on the screens players have. P1 is right only if the whole game renders at 448 lines (Art, Coder 1). If the 3D renders at full resolution with pixelated textures, a 448 HUD would look **lower-res than the world**.
 **Open for Art + Coder 1:** what does the 3D render at? The HUD grid should match the world's pixel size, or be one step finer. If the game picks a low render target, the HUD uses that same grid.
 
+**Update 2026-12-03 (director, Art's PS2 card "sharp"):** the screen stays at full resolution; only textures and models are PS2. So P1 (448) no longer fits, and P2 (a 960 × 540 grid shown x2) does.
+**Pixel size vs texel size:** one HUD pixel (2 × 2 screen px at 1080p) should be about the size of one texture texel on a mid-distance object in the usual camera views. Art should measure the texel size on screen at that distance. If it's nearer 3 px, the HUD moves to a 640 × 360 grid (x3), still a whole-number scale.
+
 ## 4. Big Shoulders Stencil at PS2 size
 Tested at 8-20 px with no anti-aliasing (scratch test, in the picture's tray plates):
 - **Below 11 px it fails:** the stencil gaps close up and letters break ("ORE" reads "IIRE").
