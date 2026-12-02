@@ -60,7 +60,7 @@ Yes, sound can warn before the end gets annoying, and it can match Art beat for 
 | 3:20 (cold) | last mouth goes dark | last cough, the engine stops, the factory winds down, silence |
 
 - **Raids pause cooling:** the sound holds where it is (same step, same unevenness) and carries on after the raid; nothing new plays at the pause. The raid's own sounds sit on top as usual.
-- 20 s of cooling is short for three steps, so the steps are 10 s apart (3 to 2 at the start, 2 to 1 at the last breath). If Art wants three even steps, they'd fall at 20/13/7 s left; the sound follows either one.
+- Steps are 10 s apart (Art picked this, 12-03): 3 to 2 at 20 s left, 2 to 1 with the last breath at 10 s left, and the last mouth sputters until cold.
 
 ## Gaps (for the others)
 1. **Systems:** the fade times (hot to base, base to cold) and whether the overheat is a real fail. The sound follows those numbers and needs no numbers of its own.
