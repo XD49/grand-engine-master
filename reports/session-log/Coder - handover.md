@@ -4,6 +4,13 @@ Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
 
+## DONE 2026-12-02 ~19:45: grey box v07c in the game (uncommitted)
+- LD_EngineGB_s0_row73_v07c.fbx copied to Art/Layout/ (default importer, as the trays).
+- LayoutModels.Trays is now a property: knob greybox_model 1 = "LD_EngineGB_s0" (v07c), 0 = the old LD_Trays_Z2_s0.
+- Placed 4x with FaceRot. Checks: 64 nodes; 40 Drive_* (10 per face); Lever_pivot (0.74, 4.06, -21.95); LeverBox_root and InspectionPort_root as in the LD brief; COL_ colliders on.
+- Checks: 28 tests pass; tutorial check passes; bot 15 min has 0 place fails, 0 teleports, drills 9.0, raid held.
+- Captures: reports/playtest/greybox-v07c-2026-12-02/1_iso_south_face.png, 2_f_view_south_lever.png.
+
 ## DONE 2026-12-02 ~19:20: first-tech costs in techs.csv for tonight's playtest (director yes; uncommitted)
 - drills Gear 1 + IronBar 12 (no copper).
 - inserters, belts: Gear 1, IronBar 10, CopperBar 5.

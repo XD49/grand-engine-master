@@ -10,7 +10,10 @@ namespace GrandEngine
     // Editor: loads the highest version of Assets/_Game/Art/Layout/<prefix>*.fbx. Builds: Resources/Layout/<prefix>* (not set up yet).
     public static class LayoutModels
     {
-        public const string Outline = "PH_EngineOutline_s0", Gasket = "PH_Gasket_s0", Trays = "LD_Trays_Z2_s0";
+        public const string Outline = "PH_EngineOutline_s0", Gasket = "PH_Gasket_s0";
+        // the trays module: greybox_model 1 = the LD's approved grey box v07c (trays v05c + the flywheel drive, LD_EngineGB_s0_*),
+        // 0 = the older trays-only file LD_Trays_Z2_s0. Same frame, same COL_ colliders and roots; the prefix doesn't match LD_EngineGB_Volumes_s0.
+        public static string Trays => Knobs.GetI("greybox_model", 1) == 1 ? "LD_EngineGB_s0" : "LD_Trays_Z2_s0";
         public static bool On => Knobs.GetI("layout_models", 1) == 1;
         const string Dir = "Assets/_Game/Art/Layout";
         static readonly Dictionary<string, GameObject> cache = new Dictionary<string, GameObject>();
