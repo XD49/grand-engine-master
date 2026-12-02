@@ -6,11 +6,17 @@ ROOT = r"D:/Game Dev/Grand Engine Master"
 A = ROOT + "/wt-art/reports/board/img/"; G = ROOT + "/wt-gm/reports/board/img/"
 OUT = ROOT + "/wt-gm/reports/world-book/WB ch1 - phone page.html"
 
-def img(path, box, w=800):
+import sys
+LINKED = "--linked" in sys.argv
+IMGDIR = ROOT + "/wt-gm/reports/world-book/img/"
+def img(path, box, w=800, key="x"):
     im = Image.open(path).convert("RGB"); W, H = im.size
     l, t, r, b = box
     im = im.crop((int(l * W), int(t * H), int(r * W), int(b * H)))
     if im.width > w: im = im.resize((w, int(im.height * w / im.width)), Image.LANCZOS)
+    if LINKED:
+        name = f"gm-ch1-{key}.jpg"; im.save(IMGDIR + name, "JPEG", quality=85, optimize=True)
+        return "img/" + name
     buf = io.BytesIO(); im.save(buf, "JPEG", quality=82, optimize=True)
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
@@ -51,7 +57,7 @@ def chip(s):
 cards_html = []
 for i, (title, path, box, cap, st, note) in enumerate(CARDS, 1):
     if path:
-        pic = f'<img src="{img(path, box)}" alt="{html.escape(title)}" loading="lazy">'
+        pic = f'<img src="{img(path, box, key=f"{i:02d}")}" alt="{html.escape(title)}" loading="lazy">'
     else:
         pic = '<div class="missing">Picture missing</div>'
     n = f'<p class="note">{html.escape(note)}</p>' if note else ""
@@ -134,7 +140,7 @@ footer b {{ color: var(--text); }}
 <main class="wrap">
   <span class="tab">World Book · Ch 1</span>
   <section class="lead">
-    <img src="{img(*LEAD)}" alt="Home at dusk: only the south face is warm">
+    <img src="{img(*LEAD, key="00-lead")}" alt="Home at dusk: only the south face is warm">
     <h1>The gods were engines. They stalled. You are the one who knows the crank.</h1>
     <p>Home at dusk. Only the south face is warm. The Cold Smoke waits on the horizon.</p>
     <div class="chips">{chip("DRAFT")}<span class="chip chip-proposed">Line P1-1 PROPOSED</span></div>
@@ -154,5 +160,6 @@ footer b {{ color: var(--text); }}
 </body>
 </html>
 '''
+OUT = OUT.replace(".html", " (linked).html") if LINKED else OUT
 open(OUT, "w", encoding="utf8").write(page)
 print(len(page) // 1024, "KB")
