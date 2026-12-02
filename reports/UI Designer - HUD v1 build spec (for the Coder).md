@@ -314,3 +314,10 @@ Source: GM `reports/explore/GM - Tutorial step 7 reword.md` (office/gm). UI owns
 - Tutorial step 2 reads "Fill the fuel and ore basins", but the Locked on-screen word is **"tray"** (ch3 card 1, "On screen: tray"). "The Intake Basins" is still on a names card waiting for the director.
 - **For the Coder:** don't change step 2 yet. When that names card is answered, step 2 uses the decided word, for example "Fill the fuel and ore trays" if it stays "tray".
 - Section 8B item 4 ("At a tray or basin") has the same gap, and gets the same fix.
+
+## 12. Amendment 2026-12-03: D1 filler lines (Systems card of-sys-d1-fillers, PROPOSED)
+These are PROPOSED: build them only once the director has answered that card. GM checked the words on 2026-12-03. Full note: `reports/explore/UI - D1 filler words.md`.
+- **All three lines use the hint slot (piece 1c) once each.** They follow the §11B rules: they wait while `Fight.On` or `RevGauge.Shown` is true, they also go into the codex log, and they set a save flag so they never repeat.
+- **Snatch:** "Siphons took bars. Their trail leads into the smoke." Show it when the raid ends, and only if at least 1 bar was dropped on the trail.
+- **Cold Snap:** "The cold bites. Keep it fed." Show it at the start of the Snap. If a raid is on, show it after the raid, but only while the Snap is still running.
+- **Spilled Hauler:** "A spill, out in the frost. Gears and copper." Show it when the hauler spawns. The world label stays "Spill".
