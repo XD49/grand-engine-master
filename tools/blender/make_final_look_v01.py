@@ -13,7 +13,7 @@ from mathutils import Vector, Matrix, Euler
 sys.path.insert(0, os.path.dirname(__file__))
 import make_relic_options as R
 
-VER = "v05"   # v05: Seizer hero from the 3/4 side so the long body + hump read (head-on read as a cube). v04: v04: option B picked (director): Knocker 5 m tall x 3 m wide; new Seizer giant (8-10 m). v03: v03: Knocker hero from the armoured front 3/4, nest camera higher with the herald moved off the middle. v02: brighter dusk + cool fill, closer hero camera, tighter depth range (v01 kept)
+VER = "v06"   # v06: Glowplug at option B, 3 m long (x1.2 of v02). v05: v05: Seizer hero from the 3/4 side so the long body + hump read (head-on read as a cube). v04: v04: option B picked (director): Knocker 5 m tall x 3 m wide; new Seizer giant (8-10 m). v03: v03: Knocker hero from the armoured front 3/4, nest camera higher with the herald moved off the middle. v02: brighter dusk + cool fill, closer hero camera, tighter depth range (v01 kept)
 WHO = sys.argv[sys.argv.index("--") + 1].lower()
 FOLDER = {"glowplug": "Glowplug", "siphon": "Siphon", "knocker": "Knocker", "nest": "Nest", "seizer": "Seizer"}[WHO]
 OUT = os.path.join(R.ROOT, "ArtSource", "Creatures", FOLDER, "final_" + VER)
@@ -229,12 +229,12 @@ sc.view_settings.view_transform = "AgX"
 if WHO == "glowplug":
     ground(0, 0, 6.0, thaw_center=(-3.0, -2.0, 0)); gasket_wall(-12, 12, 9.0)
     master((-2.2, -1.6, 0), 20)
-    gpk = 2.5 / 1.8
+    gpk = 3.0 / 1.8                                       # option B: 3 m long (A was 2.5)
     gp = glowplug("GP", (1.2, 0.6, 0.6), 200, 9, "crouch", "tell", 3)    # in the tell, facing the Master
     gp.scale = (gpk, gpk, gpk); gp.location.z = 0.3 * gpk
     finish_materials(); light_at("GP_Tip", "#FF7040", 120)
     tgt, ortho = (0, 0, 0.8), 11
-    hero_loc, hero_look, near, far = (4.6, -4.4, 1.5), (-0.1, -0.1, 0.8), 2.5, 14
+    hero_loc, hero_look, near, far = (5.2, -5.0, 1.5), (-0.1, -0.1, 0.9), 2.5, 15
 elif WHO == "siphon":
     ground(0, 0, 6.0, thaw_center=(-3.0, -2.0, 0)); gasket_wall(-12, 12, 9.0)
     master((-1.9, -1.4, 0), 25)

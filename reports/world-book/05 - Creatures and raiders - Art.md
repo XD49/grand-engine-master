@@ -39,6 +39,7 @@ Three frames against the Master's steel wall:
 2. **Knock:** the ram shoots out; the wall plate buckles; a white impact star.
 3. **Recoil:** dust at the foot, the plate stays dented (5 damage per hit vs a Siphon's 1).
 - The sound is the warning (every step a deep knock). The flare must land on the same beat as Sound's wind-up.
+- **One-sided ram: wanted** (Systems, 2026-12-02). It reads at a glance as "go round to the other side". The front plate guards the front 90° (×0.25 damage); the sides and back are weak. Art's next pass (optional, Systems): a thicker plate look on the ram side, the bare back showing on the open side.
 - PROPOSED: wall dents are **visible damage states** on the wall plate (2 steps before it breaks), so the player sees the Knocker's work before the wall falls.
 
 ## 5. The nest (row 3; DRAFT look, PROPOSED P5-2 lore)
@@ -48,12 +49,24 @@ Three frames against the Master's steel wall:
 | By night | One fire glow plus a **ring of lanterns** on the rim |
 | Cleared: the Warm Crater | Tents gone; the ground inside the rim **thawed** (tan-grey), a low ember core, steam rising, a soft frost edge at the rim |
 
+- **Frost under a live nest (Systems, 2026-12-02): look only.** A small melted, damp patch right under the nest (a few metres) with a heat glow. It is **not** heat in play: no build area, and the frost line still comes only from the engine. After the nest is cleared, that patch stays as the Warm Crater.
 - Same rust and scrap kit as the creatures. **No Ancient A/B/C shapes** (ch 2 GAP 1, until who the Siphons are is decided).
 - The Warm Crater shows heat **the same way the engine does**: thawed ground, a soft frost edge, no glow from below. Art backs GM P5-2.
+
+## 5b. Sizes: option B picked (director, 2026-12-02)
+The §2 heights above are today's build. The director picked **size option B**; the final-look sheets show it beside the Master (1.8 m):
+| Raider | Size (B) | Sheet |
+|---|---|---|
+| Siphon | 1.3 m (lantern ~1.5 m) | `Art - Siphon final look v01.png` |
+| Glowplug | ~3 m long, 1.5 m at the shoulder | `Art - Glowplug final look v03.png` |
+| Knocker | ~5 m tall, 3 m wide, armoured front | `Art - Knocker final look v03.png` |
+| **Seizer** (giant, nests from the 2nd on) | 8–10 m tall, ~5 m wide, ~9 m long | `Art - Seizer final look v01.png` |
+
+**The Seizer (settled by GM + Systems):** a long body with a high hump of cylinder heads, **never a cube**. The firebox door sits at chest height or lower and is the **brightest thing on it**, violet `#A86CFF` (PROPOSED colour, the only free hue). It smashes through gaps between buildings. **Arms (Systems, ladder v1 §3): wider, not lower.** They hang about 4 m out from the body, matching the seize reach, so the grab range reads from the arms and the firebox shows from the side. Lower arms would cover the door from the front. Sheet v01 still has the old arms (they hide the door from the side): fix in the next Seizer pass.
 
 ## 6. GAPS for Art
 1. **Who the Siphons are** (GM GAP 3) may let their kit use Ancient pieces (the Glowplug's plug head is already one stolen Ancient part). Until decided: scrap only.
 2. **The Siphon needs a stage 1 model** (only the s0 capsule exists). Needs a GPU clearance; same pipeline as the Glowplug s1.
-3. **The Knocker needs a stage 1 model.** Needs a GPU clearance.
+3. **The Knocker needs a stage 1 model.** The final-look build (Knocker v03 sheet) is primitives only. Its slit came out pale in every AI paint-over: the true colour is the Eevee render.
 4. **The swarm string at night** must be checked at the real iso camera. The lantern at 1.5 m is only a few pixels: it may need a small glow halo (Eevee bloom is not in Unity: a sprite).
 5. **The nest's name** (ch 6) does not change the look.

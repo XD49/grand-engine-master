@@ -91,13 +91,33 @@ SHEETS["seizer"] = dict(
             "From straight ahead the long body reads as a cube (v04 hero, kept); the game camera must see it from the side or above.",
             "Paint-over drift: the bars on the firebox door went, and the Master became a man in a hat. The Siphons riding the hump are too small to read.",
             "Violet #A86CFF is PROPOSED; it needs a line on the colour card if it stays."])
+g3 = copy.deepcopy(SHEETS["glowplug"]); g3.update(ver="v06", pick=23, other=11, sheet="v03",
+    title="Glowplug: final look v03 (option B: 3 m long, re-rendered)",
+    size="Option B (picked): 3 m long, 1.5 m at the shoulder (s1 v02 model x1.67). The Master: 1.8 m beside it.")
+g3["good"] = ["At 3 m its nose is at the Master's hip and its back at his chest: a real animal, not a bug.",
+              "Seed 23 (picked) keeps the tell as a glow at the tip, with no jet.",
+              "The fins, the four blued legs and the plug tip all survive the paint-over."]
+g3["breaks"] = ["Paint-over drift: seed 23 turned the Master's grey steel to rust and his visor to an orange lamp; seed 11 drew a yellow jet from the tip again. The Eevee render holds the true colours.",
+                "The steel wall goes near black at dusk (under the #404040 floor).",
+                "Done before the Lead's 'no GPU tonight' reached Art; the last GPU run ended 16:49 UTC."]
+del g3["s1"]
+SHEETS["glowplug_b3"] = g3
+k3 = copy.deepcopy(SHEETS["knocker_b"]); k3.update(pv="v02", pick=11, other=23, sheet="v03",
+    title="Knocker: final look v03 (option B: 5 m; Systems' answers in)")
+k3["good"] = ["Nearly three times the Master: from the front you see only plate and rivets.",
+              "The one-sided ram is wanted (Systems): it reads 'go round to the other side'. The front plate guards the front 90 degrees (x0.25 damage); the sides and the back are weak.",
+              "Next pass (Systems, optional): a thicker plate look on the ram side, the bare back showing on the open side."]
+k3["breaks"] = ["Slit colour: a second paint-over at denoise 0.6 with 'pure red' in the prompt still came out pale cream. The AI cannot hold it, so the slit's true colour is the Eevee render (danger red #FF3B2E). A hand paint-over fixes it.",
+                "At 5 m the third-person camera cuts its top off up close; its warnings (the slit, the ram) must sit low enough to stay in frame.",
+                "The armour #5A3A34 is under the #404040 value floor (card of-art-colour-fixes-body)."]
+SHEETS["knocker_b3"] = k3
 KEY = sys.argv[2].lower() if len(sys.argv) > 2 else WHO
 S = SHEETS[KEY]
 D = os.path.join(ROOT, "ArtSource", "Creatures", S["folder"], "final_" + S["ver"])
 OUT = os.path.join(ROOT, "reports", "board", "img", "Art - %s final look %s.png" % (S["folder"], S.get("sheet", "v01")))
 if os.path.exists(OUT): sys.exit("exists, bump the version")
 f = lambda kind: os.path.join(D, "FL_%s_%s_%s.png" % (WHO, kind, S["ver"]))
-paint = lambda s: os.path.join(D, "paint", "FL_%s_paint_v01_s%d.png" % (WHO, s))
+paint = lambda s: os.path.join(D, "paint", "FL_%s_paint_%s_s%d.png" % (WHO, S.get("pv", "v01"), s))
 
 W, H = 2000, 1560
 img = Image.new("RGB", (W, H), (34, 34, 36)); d = ImageDraw.Draw(img)
