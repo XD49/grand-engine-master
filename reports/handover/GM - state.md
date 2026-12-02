@@ -48,9 +48,12 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - Offering Table pillars in one row: yes (they read as an inline-4 cylinder bank);
   - the bronze must match the Inspection Port model (#A57A3E).
 - **Bar mouth gap (Art, 2026-12-02):** the lock says "a mouth", Art outline v13 has 2 holes at ±3, and the GM gutter has 3 spouts. Art proposes one mouth at x 0 (sill about 1.5) feeding the 3 spouts. GM said yes on lore (one gift, under the Master); the plain word "mouth" gets no lore name.
-  - **Systems' ruling:** 3 openings at x −3 / 0 / +3, as built in grey box v08 (BarDrop.cs). The centre one is the Casting Wheel notch. Art keeps the ±3 holes and adds the centre.
-  - The GM gutter (3 spouts and a rocking gate) stays as the look.
-  - The lore still holds: one Casting Wheel gives, through three openings.
+  - The messages crossed twice. The **FINAL** is the one in the Systems doc "Bar shoot-out landing options" (top update; I checked the file):
+    - **3 openings at −3 / 0 / +3, as built in v08.** The centre one is the Casting Wheel notch.
+    - It needs no change to the grey box or the code.
+    - Art keeps the ±3 holes and adds the centre. A gutter look behind them is optional (Art + GM).
+  - The lore line stays: one wheel gives, through three openings into one gutter; the plain word is "mouth".
+  - GAP: the Locked row says "a mouth" while three are built. That's a wording fix for the Home Lead.
 - Next: the director checks the samples; then chapters 2-6.
 
 ## Open tasks
