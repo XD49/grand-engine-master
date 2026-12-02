@@ -33,6 +33,8 @@ Sound Designer (office), 2026-12-02. Sample for the director. Goes into the GM's
 ## Rules for the Coder (PROPOSED, for when it is built)
 - **The tell always wins.** Voice priority 1, never culled by the voice limit, never ducked by the fight mix, never louder than -6 dB.
 - **Two tells, 0.35 s apart (live knob), must both read clearly.** Both always play, and the second never ducks the first. The second Glowplug's whine starts **3 semitones higher**, so the two rises are heard as two, and each comes from its own direction. The click at each tell's end is the dodge cue, so two clicks mean two dodges. The 0.35 s gap is more than the click length, so the two clicks never merge.
+- **The tell counts 3 like the eye does** (sync with Art's heat collar, 3 rings lighting one by one over the 0.5 s): the sizzle climbs in 3 steps at 0, 1/3 and 2/3 of the tell, with a small tick as each ring lights, while the whine keeps rising smoothly. Then comes the click, which is the dodge cue. The steps scale with `hunter_pounce_tell_s`.
+- **Death timing for Art:** the crack lasts 0.1 s, the fizz is heard to about 0.45 s, and the spark streak sound runs from 0.35 s to 1.05 s.
 - **Tell length = the knob.** The whine is stretched to `hunter_pounce_tell_s` (0.5 s today), so a tuned tell never goes out of sync with its sound. Same for the stuck sputter and `hunter_recover_s` (1.5 s).
 - **Clear direction.** The tell and the spawn shriek must be clearly placed left/right and front/back, including off screen, matching the locked screen-edge marker.
 - **Variation:** 3 variants of each one-shot, ±3% random pitch, never the same variant twice in a row.

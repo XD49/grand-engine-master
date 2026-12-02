@@ -4,6 +4,8 @@ Kept current after every work stretch, so the move back home (after 2026-12-04 1
 
 **Last update:** 2026-12-02. Listening page published (private Artifact): https://claude.ai/artifact/5YSVxXiicYh5otRZvScrGD (Part 1 = set A vs B reward pairs, loudness-matched; Part 2 = heat sound clips). Link sent to the Office Lead for the director. Waiting for the director's picks (the page has a 'Copy my answers' button). Coder log ask (mix lock) is ON HOLD: the director paused all home departments. Engine-brief audio examples on hold until the director has listened. World Book samples written (uncommitted): `reports/world-book/01 - The world in one page - Sound.md` and `reports/world-book/05a - Glowplug - Sound.md`. Rule 9 is lifted for the book only: I may message GM (local_5fa89177-4b61-4cae-a703-a59670819970) directly, copying the Office Lead.
 
+**Listening page v5 (2026-12-02):** has a **Submit my answers** button that writes one document per submit to the artifact db collection `submissions` (fields `at`, `by`, `text`, `picks`, `notes`, `revisions[]`); read it with ArtifactData list. Every pair and every clip has an "Ask for a revision" option with its own note. Copy my answers is kept as a fallback. The Glowplug tell sizzle now climbs in 3 steps, synced with Art's heat collar.
+
 ## Open tasks
 | # | Task | Status | Files | Next step |
 |---|---|---|---|---|

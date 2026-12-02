@@ -48,9 +48,12 @@ function tell(semis = 0) { // glow plug heating: whine 600 -> 2000 Hz + rising s
     const u = i / n, f = k * 600 * Math.pow(2000 / 600, u * u * 0.6 + u * 0.4);
     ph += f / SR; ph2 += f * 2.01 / SR;
     const whine = Math.sin(2 * Math.PI * ph + 0.8 * Math.sin(2 * Math.PI * ph2)) * (0.25 + 0.55 * u);
-    const sizzle = bp(noise() * (1 + 0.6 * Math.sin(2 * Math.PI * 37 * i / SR)), 3500 + 4000 * u, 1.2) * (0.3 + 1.4 * u);
+    // the sizzle climbs in 3 steps, one per heat-collar ring lighting (Art sync), each step eased in over 15 ms
+    const st = Math.min(2, Math.floor(u * 3)), into = (u - st / 3) * TELL_S, lv = [0.45, 0.9, 1.5], prev = st ? lv[st - 1] : 0.2;
+    const sizzle = bp(noise() * (1 + 0.6 * Math.sin(2 * Math.PI * 37 * i / SR)), 3500 + 4000 * u, 1.2) * (prev + (lv[st] - prev) * Math.min(1, into / 0.015));
     y[i] = (whine * 0.6 + hp(sizzle, 1500, 0.7)) * Math.min(1, i / (0.03 * SR));
   }
+  for (const k3 of [0, 1, 2]) { const o = Math.round(k3 * n / 3), t3 = click(0.004, 5200); for (let i = 0; i < t3.length; i++) y[o + i] += t3[i] * 0.3; } // a small tick as each ring lights
   const c = click(0.008, 4200); for (let i = 0; i < c.length; i++) y[n + i] += c[i] * 0.9;
   return y;
 }
