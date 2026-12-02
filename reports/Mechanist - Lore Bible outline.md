@@ -1,5 +1,18 @@
 # Mechanist: Lore Bible (outline)
 
+> **STALE (marked 2026-12-02, office GM).** This outline is older than the 12-01 name locks. Read it through this map; the full rewrite goes into the World Book (after the director's yes on its plan). For the current story, see `Mechanist - Lore whole picture v0.md`.
+> | Old word here | Locked now | Locked by |
+> |---|---|---|
+> | the Prime Mover / the Engine God | **the God Engines** (many gods) | 12-01 gm-who-is-who |
+> | the relic | **the Grand Engine** (the engine you run, the god's starter) | 12-01, engine names change |
+> | the Redline / "the Dark" (edge zone) | **the Cold Smoke** ("redline" stays only as the gauge word) | 12-01 gm-edge-name |
+> | the Fall / the last Grand Ignition | **the Great Burnout** | 12-01 gm-fall-name |
+> | the Exhaust age (§1, §3) | DRAFT, unchanged | — |
+> | Gleaners | **Siphons** | 12-01 hm-renames |
+> | Governors, the Grand Ignition (end-game burn), the ranks | DRAFT, unchanged | — |
+> | "Who is the player?" (§5, §9 Q4) | **the Grand Engine Master**, a newcomer (lore v0) | 12-01 gm-lore |
+> | the beam calls raiders (§5) | Raids come from engine shipping (**Noise**) | 12-01 sys-loop; gm-names-v2-1 |
+
 Grand Mechanist, 2026-12-01. Outline only: headings with a line or two each. Names use the recommended Lexicon split (Style A for player-facing, Style B for the Ancients) and are placeholders until the director picks a style. Open questions for ideation are at the end of each part and gathered in part 9.
 
 > **Research update:** "Prime Mover" and "the Redline" are both used by existing games. Treat them as stand-ins here. Lore already written by the Art Director, the Sound Designer and earlier design docs (Echoes, Cinder moths, the Vigil, the four throats, the Awakening, black box) is listed in `Mechanist - Research v1.md`, section C5, to be folded in.
@@ -34,7 +47,7 @@ Grand Mechanist, 2026-12-01. Outline only: headings with a line or two each. Nam
 - **Why the engineer comes back after death:** option from the brainstorm: the engineer is an echo printed by the relic. Twist option: you are one of the Ancients, reliving it.
 
 ## 6. Factions and creatures
-- **Siphons (today's Gleaners):** scavengers from the Redline who steal your winnings.
+- **Siphons (today's Gleaners):** scavengers from the Cold Smoke who steal your fuel and ore.
 - **Governors (the guardians who wake):** the Ancients' speed limiters, built to stop anyone from over-revving the relic again. Restoring it wakes them. Friend or foe depends on how you burn.
 - **The Faults:** a bestiary family named after engine failures (Knock, Misfire, Seizure, Backfire, Sludge).
 - *Open:* are the raiders people, beasts, machines, or the residue of the blast?
