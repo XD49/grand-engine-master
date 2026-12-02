@@ -61,7 +61,7 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 - D1 is the panel surface and H2 stays the lettering voice (ch9, the Master's stencils). These are separate layers; the Lead agrees.
 - D1 paints brass in places where the look rule keeps brass for the Ancients. What each part becomes:
   - **Rivets** (HUD plates, gauge ring, Log frame): **R1 steel, DECIDED (director, D1 rivets card, 2026-12-03).** Head #8E9199, lit #B4B7BE, shade #4C4F57, with a 1 px ink #15171A ring; 5 × 5 grid px. This replaces my R2 dark bronze pick. The rest of the cast-plate look is unchanged.
-  - **Rite icons:** their 2 × 2 corner rivets are dark bronze #5A4230 (S1, DECIDED earlier). Steel applies there too (Lead, 12-03). This is noted in the rite spec; the masters are not redrawn yet.
+  - **Rite icons:** their 2 × 2 corner rivets are dark bronze #5A4230 (S1, DECIDED earlier). Steel applies there too (Lead, 12-03). Masters v02 with steel rivets: `reports/board/img/rite-icons-final-v02/` (`rite_icons_final_v02.py`). v01 is kept; use v02.
   - **Edge inlays** (the short strips on the Log frame's top and bottom bars) and **Build corner caps:** dark bronze #6E5236 with #86673F lit.
   - **Build panel inner border line and divider:** dark bronze #6E5236. In yellow they would blur what yellow means.
   - **Field labels** (WANTS/TELL, COST/SIZE/HEAT): bone dim #B0A896, PROPOSED. Yellow there also blurs what yellow means.
