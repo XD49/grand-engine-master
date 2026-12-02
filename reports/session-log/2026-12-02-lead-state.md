@@ -82,3 +82,11 @@ No answer-first cards open right now. Next: Art's frost and ore patch card.
 - **Tokens:** weekly 75% at 2d9h left (~9 pts over pace). Rule 9: no cross-dept talk unless the director asks or engine-level. Scheduled task grand-engine-token-watch (hourly :07, Haiku 5.5) messages the Lead on flags. Keep departments idle until the playtest. Coder chat CLEARED (handover current); its Remote Control is off until it runs a turn - turn it on when you next message it. Clearing a chat needs its Remote Control off first.
 - **PC1** still offline. Power Guard check spawns a chat every 15 min (offered the director: hourly).
 - **All 7 department chats CLEARED** (12:20, director asked). Their Remote Control is off. On the first message to each: start with 'continue: read reports/Team - how we work.md and your handover note (reports/session-log/<Role> - handover.md)', then turn its Remote Control on.
+
+## Evening: director playtest notes (2026-12-02)
+1. Intake trays should be hoppers or basins: ore and fuel thrown in drop underground, with real ore particles falling in. Sent to the LD (stage-0 draft + sheet); the Coder adds particles later.
+2. Lever box: no collision, and it looks like flipped normals. Sent to the Coder.
+3. BLOCKER: the ignition sequence drops to ~0.5 fps and the sound stutters with it. Sent to the Coder, fix first.
+4. The director likes the ore shoot-out after ignition, but it lands past the tray. Systems is writing 2-3 options + a picture (reports/Systems - Bar shoot-out landing options.md), then a board card.
+5. The director couldn't mine coal with E and didn't know the key. It's meant to be "Hold E" at a deposit; the Coder is checking why it failed.
+Waiting on: the Coder's file list + fps numbers, the Systems doc, the LD's hopper files. Then commit, post the board cards, and ask the director to retest.
