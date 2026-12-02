@@ -1,8 +1,10 @@
-// Frost ground v02: warm court ground inside the heat, frozen crust outside, the thaw ends exactly on the build line. Art, 2026-12-02.
+// Frost ground v03: warm court ground inside the heat, frozen crust outside, the thaw ends exactly on the build line. Art, 2026-12-02.
 // v02 (heat = build area, director lock): no frost at all inside the line; the crust fades in OUTSIDE it (see Heat.hlsl FrostFromS).
+// v03 (director: edge too sharp): a wide soft fringe outside the line, broken up by a second, finer noise (_EdgeNoise, _EdgeNoiseTile);
+//   bare ground in the fringe is wet (damp), like snow melting back.
 // Mask maths + globals: Heat.hlsl (one heat source, set by the game's radial Power field). Look: reports/board/img/
 //   Art - Heat build reference v05.png. Frost = 0 at s >= 0; outside it starts at the line, pushed
-//   out by the noise (0.._FrostWobble m), and is full after _FrostBlend m more; the damp ring is R - _DampWidth .. R; warmth tints the inside only.
+//   out by the blob noise (0.._FrostWobble m), fades in over _FrostBlend m and is dissolved in patches by _EdgeNoise; the damp ring is R - _DampWidth .. R; warmth tints the inside only.
 // Build mode (_HeatBuild 1): the 1 m grid on warm ground (tile edges at n + 0.5, as Bootstrap's checker) + the orange edge line.
 Shader "GrandEngine/FrostGround"
 {
@@ -14,8 +16,10 @@ Shader "GrandEngine/FrostGround"
         _WarmTile ("Warm tile (m)", Float) = 4
         _FrostTile ("Frost tile (m)", Float) = 4
         _NoiseTile ("Noise tile (m)", Float) = 16
-        _FrostBlend ("Frost fade-in outside the line (m)", Float) = 0.6
-        _FrostWobble ("Outward wobble (m)", Float) = 0.8
+        _FrostBlend ("Frost fade-in outside the line (m)", Float) = 8
+        _FrostWobble ("Outward wobble (m)", Float) = 1.5
+        _EdgeNoise ("Edge patchiness 0..0.9", Range(0, 0.9)) = 0.45
+        _EdgeNoiseTile ("Edge noise tile (m)", Float) = 3
         _DampWidth ("Damp ring (m)", Float) = 3
         _DampDark ("Damp darkening", Range(0, 1)) = 0.28
         _WarmTintAmt ("Warmth tint at full burn", Range(0, 1)) = 0.25
@@ -49,7 +53,7 @@ Shader "GrandEngine/FrostGround"
             TEXTURE2D(_NoiseTex); SAMPLER(sampler_NoiseTex);
             CBUFFER_START(UnityPerMaterial)
                 float4 _WarmTex_ST, _FrostTex_ST, _NoiseTex_ST;
-                float _WarmTile, _FrostTile, _NoiseTile, _FrostBlend, _FrostWobble, _DampWidth, _DampDark;
+                float _WarmTile, _FrostTile, _NoiseTile, _FrostBlend, _FrostWobble, _DampWidth, _DampDark, _EdgeNoise, _EdgeNoiseTile;
                 float _WarmTintAmt; float4 _WarmTintColor; float _GridDark; float4 _LineColor; float _LineWidth;
                 float _Gloss, _FrostGloss;
             CBUFFER_END
@@ -73,9 +77,12 @@ Shader "GrandEngine/FrostGround"
                 float3 ice = SAMPLE_TEXTURE2D(_FrostTex, sampler_FrostTex, xz / _FrostTile).rgb;
                 float3 nz = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, xz / _NoiseTile).rgb;
 
+                float2 xr = float2(xz.x * 0.866 - xz.y * 0.5, xz.x * 0.5 + xz.y * 0.866);   // turned 30 deg so the two noises never line up
+                float fine = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, xr / max(_EdgeNoiseTile, 0.1) + 0.37).r;
+
                 float s = HeatS(xz);
-                float frost = FrostFromS(s, nz.r, _FrostBlend, _FrostWobble);
-                float damp = s > 0 ? 1 - saturate(s / max(_DampWidth, 0.01)) : 0;     // R - damp .. R, under the frost fade
+                float frost = FrostFromS(s, nz.r, fine, _FrostBlend, _FrostWobble, _EdgeNoise);
+                float damp = s > 0 ? 1 - saturate(s / max(_DampWidth, 0.01)) : 1;     // R - damp .. R, and all bare ground in the fringe outside
 
                 // warm side: damp ring, warmth tint (inside only), build grid
                 float3 g = warm * (1 - _DampDark * damp * (0.7 + 0.3 * nz.g));

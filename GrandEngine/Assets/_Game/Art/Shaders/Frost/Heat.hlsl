@@ -8,8 +8,8 @@
 //   _HeatBuild  0/1 = build mode (the 1 m grid on warm ground + the orange edge line).
 // The rule (must equal the C# check): q = the pixel's quarter (|z| >= |x| ? (z >= 0 ? 0 : 2) : (x >= 0 ? 1 : 3)),
 //   s = R[q] - distance; if the next face round (q + 1) is sealed, s = min(s, distance inside the diagonal on that side);
-//   same for the previous face (q + 3). Warm (power, build) = s >= 0. The look shows NO frost where s >= 0 (v02), and is fully
-//   frozen where s <= -(blend + wobble), so the thaw ends exactly on the build line.
+//   same for the previous face (q + 3). Warm (power, build) = s >= 0. The look shows NO frost where s >= 0, and is fully
+//   frozen where s <= -(blend + wobble), so the thaw ends exactly on the build line (v03: soft noisy fringe outside it).
 #ifndef GE_HEAT_INCLUDED
 #define GE_HEAT_INCLUDED
 
@@ -39,12 +39,17 @@ float HeatS(float2 worldXZ)
     return s;
 }
 
-// 0..1 frost cover from s (v02, 2026-12-02: heat = build area). 0 everywhere inside the line (s >= 0): all buildable ground is fully
-// thawed. Outside, the crust starts at the line, pushed OUTWARD by the noise (0..wobble m), and reaches full cover over blend m.
-float FrostFromS(float s, float wobble01, float blend, float wobble)
+// 0..1 frost cover from s (v03, 2026-12-02: the director wants a soft, natural edge). Still 0 everywhere inside the line (s >= 0),
+// so all buildable ground stays fully thawed. Outside: d = metres past the line. The big blob noise pushes the shoreline out by
+// 0..wobble m; then t = 0..1 across blend m; then a finer noise dissolves the crust in patches (edgeNoise 0 = plain gradient,
+// 0.45 = melting snow with bare patches). Linear on purpose (a smoothstep made the patch edges hard). Full crust at d >= wobble + blend.
+float FrostFromS(float s, float blob01, float fine01, float blend, float wobble, float edgeNoise)
 {
     if (s >= 0) return 0;
-    return saturate((-s - wobble01 * wobble) / max(blend, 0.01));
+    float t = saturate((-s - blob01 * wobble) / max(blend, 0.01));
+    float n = saturate(0.35 * blob01 + 0.65 * fine01);
+    float a = clamp(edgeNoise, 0, 0.9);
+    return saturate((t - a * n) / (1 - a));
 }
 
 // 0..1 warmth weight inside: 1 at the engine centre, 0 at the line (for the tint)
