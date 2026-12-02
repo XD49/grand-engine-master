@@ -33,6 +33,19 @@ director picks R1/R2): F camera REV view, then B2, then the x-ray.
 ## NOW (2026-12-02 ~23:20) Lead queue after the restart: 1 v13 DONE, 2 integrity-0 plan SENT (waiting a/b/c + Fight.cs OK), 3 pile spec DONE, 4 sound trims, 5 hotbar icons + fonts
 - All uncommitted (the Lead commits): knobs.csv, BarDrop.cs, HudAlt.cs, PH_EngineOutline_s0_v13.fbx(+meta), shots in reports/playtest/notes/.
 
+## DONE 2026-12-02 ~23:30: item 5 hotbar M1 icons + fonts (uncommitted)
+- Icons: Resources/UI/Hotbar/ICON_hotbar_<Kind>_v01.png (11, import GUI, uncompressed, no mips). HudWindows.Slot(..., icon): flat steel,
+  icon 44 of 68 px, ran out = 35% + steel "0", count in Barlow Condensed Bold. Used in the hotbar, inventory and craft list.
+- Rack + Combo arm out of M1: Quick.InM1(k); Quick.Set refuses them, a saved slot shows empty, hotkey skips, inventory hides,
+  craft "Engine" tab hidden while empty, Engineer hints gated. Default slot 8 = Forge (was Rack).
+- Fonts: Resources/Fonts (Barlow Condensed 400/600/700 + Big Shoulders Display Black, a static 900 instance cut with fontTools; OFL.txt
+  beside each, README). UiFonts.cs loads them. In use only in the hotbar (counts, key numbers); the HUD-wide swap is a separate job.
+- Not done: icon set proposal 1 "TAB  Craft more" prompt on pressing an empty slot (not in 9F).
+- Shots _coder_hotbar_m1_icons.png, _coder_hotbar_m1_inventory.png. Tests 28/1, tutorial pass.
+
+## DONE 2026-12-02 ~23:20: item 4 LoudLog re-run (trims were already in bc2cba6; uncommitted LoudLog fix: 4 iron ore so tier 0 ignites)
+- Trims check out; NEW: running engine voice about 10 dB over the ladder since 2fde151 (voice follows the needle). Notes _coder_loudness_round3_*.
+
 ## DONE 2026-12-02 ~23:15: Systems bar pile spec (gaps vs 8a41521 closed; uncommitted)
 - knobs: shelf_pile_on 1, shelf_pile_cap 14 (separate from shelf_zone_cap), shelf_pile_hide_s 0.4, bar_pile_dull 0.08; bar_drop_life = glow fade.
   My old bar_pile_col_m/row_m/o_m/layer_m knobs are gone.
