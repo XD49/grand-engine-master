@@ -139,6 +139,12 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
 .viewer { position: fixed; inset: 0; z-index: 20; background: rgba(10, 10, 12, 0.92); display: grid; align-content: center; justify-items: center; gap: 10px;
   padding: calc(env(safe-area-inset-top, 0px) + 56px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) max(12px, env(safe-area-inset-left, 0px)); }
 .viewer img { max-width: 100%; max-height: 78vh; object-fit: contain; image-rendering: pixelated; }
+.vStage { position: relative; width: 100%; height: 74vh; overflow: hidden; display: grid; place-items: center; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.vStage.drag { cursor: grabbing; }
+.vStage img { max-width: 100%; max-height: 74vh; transform-origin: 0 0; will-change: transform; pointer-events: none; -webkit-user-drag: none; }
+.vTools { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); left: max(12px, env(safe-area-inset-left, 0px)); display: flex; gap: 6px; align-items: center; }
+.vTools .btn { color: #f2f0ea; border-color: #6b6a66; min-width: 44px; }
+.vTools span { color: #e8e6e0; font-size: 0.8rem; font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: center; }
 .viewer p { color: #e8e6e0; margin: 0; font-size: 0.9rem; text-align: center; }
 .viewerClose { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); right: max(12px, env(safe-area-inset-right, 0px)); color: #f2f0ea; border-color: #6b6a66; }
 .err { color: var(--hold); font-size: 0.85rem; margin: 0; }
@@ -206,8 +212,14 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
 </main>
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Picture">
+  <div class="vTools">
+    <button type="button" class="btn" id="vOut" aria-label="Zoom out">−</button>
+    <span id="vPct">100%</span>
+    <button type="button" class="btn" id="vIn" aria-label="Zoom in">+</button>
+    <button type="button" class="btn" id="vFit">Fit</button>
+  </div>
   <button type="button" class="btn viewerClose" id="viewerClose">Close</button>
-  <img id="viewerImg" alt="">
+  <div class="vStage" id="vStage"><img id="viewerImg" alt="" draggable="false"></div>
   <p id="viewerCap"></p>
 </div>
 
@@ -286,12 +298,81 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
   }
   function openViewer(src, cap) {
     const v = $("#viewer"); $("#viewerImg").src = src; $("#viewerImg").alt = cap; $("#viewerCap").textContent = cap;
-    v.hidden = false; $("#viewerClose").focus();
+    v.hidden = false; zFit(); $("#viewerClose").focus();
   }
-  function closeViewer() { $("#viewer").hidden = true; $("#viewerImg").removeAttribute("src"); }
+  function closeViewer() { $("#viewer").hidden = true; $("#viewerImg").removeAttribute("src"); zFit(); }
   $("#viewerClose").addEventListener("click", closeViewer);
   $("#viewer").addEventListener("click", (e) => { if (e.target.id === "viewer") closeViewer(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#viewer").hidden) closeViewer(); });
+  document.addEventListener("keydown", (e) => {
+    if ($("#viewer").hidden) return;
+    if (e.key === "Escape") closeViewer();
+    else if (e.key === "+" || e.key === "=") zStep(1.5);
+    else if (e.key === "-") zStep(1 / 1.5);
+    else if (e.key === "0") zFit();
+  });
+
+  // Zoom: pinch, wheel, double-tap/click, drag to pan, + / − / Fit.
+  const Z = { s: 1, x: 0, y: 0, min: 1, max: 8 };
+  const zImg = () => $("#viewerImg"), zStage = () => $("#vStage");
+  function zApply() {
+    const st = zStage(), im = zImg();
+    // keep the picture from drifting fully off screen
+    const r = st.getBoundingClientRect(), w = im.offsetWidth * Z.s, h = im.offsetHeight * Z.s;
+    const bx = im.offsetLeft, by = im.offsetTop;
+    if (Z.s <= 1) { Z.x = 0; Z.y = 0; }
+    else {
+      const minX = Math.min(0, r.width - w - bx) , maxX = Math.max(0, -bx);
+      const minY = Math.min(0, r.height - h - by), maxY = Math.max(0, -by);
+      Z.x = Math.min(maxX, Math.max(minX, Z.x)); Z.y = Math.min(maxY, Math.max(minY, Z.y));
+    }
+    im.style.transform = "translate(" + Z.x + "px," + Z.y + "px) scale(" + Z.s + ")";
+    $("#vPct").textContent = Math.round(Z.s * 100) + "%";
+  }
+  function zFit() { Z.s = 1; Z.x = 0; Z.y = 0; zApply(); }
+  // zoom about a point (cx, cy) given in stage coordinates
+  function zAt(ns, cx, cy) {
+    ns = Math.min(Z.max, Math.max(Z.min, ns));
+    const im = zImg(), ox = im.offsetLeft, oy = im.offsetTop;
+    const px = (cx - ox - Z.x) / Z.s, py = (cy - oy - Z.y) / Z.s;
+    Z.x = cx - ox - px * ns; Z.y = cy - oy - py * ns; Z.s = ns; zApply();
+  }
+  function zStep(f) { const r = zStage().getBoundingClientRect(); zAt(Z.s * f, r.width / 2, r.height / 2); }
+  function local(e) { const r = zStage().getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  $("#vIn").addEventListener("click", (e) => { e.stopPropagation(); zStep(1.5); });
+  $("#vOut").addEventListener("click", (e) => { e.stopPropagation(); zStep(1 / 1.5); });
+  $("#vFit").addEventListener("click", (e) => { e.stopPropagation(); zFit(); });
+  zStage().addEventListener("wheel", (e) => { e.preventDefault(); const [x, y] = local(e); zAt(Z.s * Math.exp(-e.deltaY * 0.0015), x, y); }, { passive: false });
+  zStage().addEventListener("dblclick", (e) => { const [x, y] = local(e); if (Z.s > 1.01) zFit(); else zAt(3, x, y); });
+  const pts = new Map(); let pinch = null, lastTap = 0, moved = false;
+  zStage().addEventListener("pointerdown", (e) => {
+    zStage().setPointerCapture(e.pointerId); pts.set(e.pointerId, local(e)); moved = false;
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: Z.s }; }
+    zStage().classList.add("drag");
+  });
+  zStage().addEventListener("pointermove", (e) => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId), cur = local(e); pts.set(e.pointerId, cur);
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      zAt(pinch.s * d / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); moved = true;
+    } else if (pts.size === 1 && Z.s > 1) {
+      Z.x += cur[0] - prev[0]; Z.y += cur[1] - prev[1]; zApply();
+      if (Math.abs(cur[0] - prev[0]) + Math.abs(cur[1] - prev[1]) > 2) moved = true;
+    }
+  });
+  function up(e) {
+    if (!pts.has(e.pointerId)) return;
+    const p = pts.get(e.pointerId); pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (!pts.size) zStage().classList.remove("drag");
+    if (e.type === "pointerup" && e.pointerType === "touch" && !moved && !pts.size) {
+      const now = Date.now();
+      if (now - lastTap < 300) { if (Z.s > 1.01) zFit(); else zAt(3, p[0], p[1]); lastTap = 0; } else lastTap = now;
+    }
+  }
+  zStage().addEventListener("pointerup", up);
+  zStage().addEventListener("pointercancel", up);
+  zImg().addEventListener("load", zFit);
 
   function renderGauge() {
     const done = rows.filter(r => r.status === "decided").length;
