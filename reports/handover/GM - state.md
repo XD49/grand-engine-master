@@ -125,3 +125,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 
 - 2026-12-02: wrote board/of-gm-names-4.json (giant name card: Seizer rec / Big End / Hydrolock). Violet goes on Art's colour card.
 - 2026-12-03: director exception added to ch5 family rules (+ pointer in 05a): hidden pitched-down animal breath layer OK inside raider metal sounds, felt not heard; no open roar.
+- 2026-12-03: explore answer for the director brief "heat carry-over" -> reports/explore/GM - Heat carry-over.md (rec A: two heats, cold = sleep, overheat = meltdown, upgrades water jackets + Governor). Uncommitted.
