@@ -161,6 +161,44 @@ No horn, siren or countdown (raids must not feel like waves, Locked). "Birds ris
 
 ---
 
+### 5.7 Size to sound (PROPOSED, for the director's size pick B, 2026-12-02)
+Sizes from Systems' ladder v0, option B: Siphon 1.3 m, Glowplug ~3 m long (1.5 m at the shoulder), Knocker ~5 m tall (was ~1.9), the Seizer 8-10 m (GM 05b). **Bigger must sound bigger: lower, heavier, slower and heard from farther.**
+
+| Rule | How | Why |
+|---|---|---|
+| **1. Lower** | Body pitch drops about **6 semitones each time the size doubles** (pitch × size^-0.5). Glowplug 2 → 3 m: -3.5 st; Knocker 1.9 → 5 m: -8 st; Seizer vs Knocker: -5 st more | Full physical scaling (pitch × 1/size) would put the Knocker at 45 Hz and the Seizer below hearing on a laptop or phone. Half-scaling still reads as "much bigger" |
+| **2. Heavier** | More sub thump (40-60 Hz) and longer decays (× size^0.5), plus a debris tail (grit, scrap settling) on every heavy footfall. The Seizer's steps also shake the camera | Weight is heard in the low end and in what the ground does after the hit |
+| **3. Slower** | Step interval grows with √size (a longer leg swings slower). The Knocker walks at about 1 step per 0.9 s (was 0.6) | A big thing that steps fast sounds small and fast, not big |
+| **4. Heard from farther** | Hearing radius: Siphon 20 m, Glowplug 30 m, Knocker 60 m, Seizer 120 m+. Far away only the low end arrives (the high band rolls off first) | Size is the tell before the silhouette; Systems' rule 4 "size is the tell", made audible |
+| **5. Keep a bright edge** | Every heavy sound keeps a 1.5-3 kHz attack (the Knocker's iron "tak") at the same strength after the re-pitch | Lowering the body loses it under the gun and the roar (the mask test); the edge is what cuts through and tells you where it is |
+| **6. Tells keep their timing and band** | Size never changes a tell's length (Knocker 0.6 s, Glowplug 0.5 s). The Glowplug's whine and sizzle stay where they are (only its body sounds go 3.5 st lower) | The tell is a game number and the only warning; its band already clears a busy raid by about 8 dB |
+| **7. Counts fall, levels rise** | Siphon -8 dB each (the swarm adds up), Glowplug -8, Knocker steps -6, Seizer slams up to -4. All stay under the 0 dB ignition | Matches "counts fall as size rises": one giant is an event, as loud as the swarm |
+| **8. Armour you can hear** | Bullets on armour give a thin, high ricochet ping (little damage); bullets on a soft or weak spot give a dull, deep thud | The player hears where to shoot. Knocker front plate (gun ×0.25) pings, its side and back thud; the Seizer pings everywhere except the firebox door |
+
+### 5.8 Knocker re-pitch plan (for size B; no new clips until the Lead asks)
+| Part | Now (1.9 m) | Size B (5 m) |
+|---|---|---|
+| Knock body | Thump 48 Hz; iron modes 118 / 267 / 431 / 689 Hz; decay up to 0.18 s | **-8 semitones**: modes about 73 / 166 / 267 / 427 Hz; thump kept at 40 Hz or above, with more harmonics so small speakers still hear it; decay × 1.6 but **capped at 0.25 s**, so the three tell knocks stay separate |
+| The "tak" | 2.2 kHz click | Same band, about 2 dB stronger, to make up for the lower body |
+| **Charge tell** | 3 knocks at 0, 0.2, 0.4 s; file exactly 0.6 s | **Timing unchanged** (C4 locked). Same three knocks, each harder than the last, at the new pitch |
+| Walking | 1 step per 0.55-0.62 s, uneven | 1 step per about 0.9 s, still uneven; a debris tail on each step; heard from 60 m |
+| The charge (6 m/s) | Knock speeds up to 0.09 s apart | Speeds up to about 0.15 s apart (longer stride); a hammering run with the ground shaking |
+| Hit, wall break, death | As in 5.3 | -8 st, longer tails, more debris; the wall break gains a deep wall-collapse rumble (it now looks over the wall) |
+| Bullet hits | Heavy clanks | Front: ricochet pings; side and back: deep thuds (rule 8) |
+| Check | Mask test at -4 dB with the 4 dB dip: +4.2 dB clear | **Re-run the same mask test after the re-pitch** (`scratchpad/mask_test.py`); it must still be clear by at least 4 dB, or the tak goes up |
+Files to redo when asked: `ArtSource/Sound/RaiderSet/knocker_charge_tell.wav` (game) and page clips knocker_1-4. One knob in `render_raiders.js` (a size factor) will do it.
+
+### 5.9 The Seizer: first sound brief (PROPOSED; GM 05b, Systems ladder B)
+**Core idea: the Seizer is the nest's stolen engine, so its voice is the nest sound, "a stolen engine missing beats".** A dead Ancient engine block on scrap legs, fed stolen fire, trying to run and never finding its rhythm.
+- **Heard before seen (rule 4):** from 120 m+ the missing-beat engine arrives as a low, uneven throb, felt more than heard (fundamental about 35-45 Hz, harmonics at 80-200 Hz). Closer, its valve clatter and loose scrap come in. Near, the **firebox roar** (a forced-draught fire, a little out of tune with itself, because the fire burns wrong: the violet flame) and the Siphons' lantern rattles as they climb it to feed it.
+- **Never confused with your engine:** a rough, missing rhythm, never the clean 1-3-4-2 and never Draft 1's pitch.
+- **Steps:** about one every 1.5-2 s: a huge iron-on-ground slam with a sub-bass thump, scrap legs creaking, and debris raining after. Camera shake. Up to -4 dB.
+- **Attack tell (big moves, readable; Systems' rule 5):** the engine **revs and for one moment nearly finds 1-3-4-2** (the missing beats fill in for about 1 s), then the blow. The tell is placed at its feet and chest, not its head, because the camera cuts off its top (Systems' camera note). Its length will be a knob; the sound follows it.
+- **Seize:** the hooked arms clamp with a deep metal clang; then the grabbed machine's own sound grinds, slows and stops. **The player hears their machine die.** When it is freed, the machine catches and runs again (a small engine-and-steel relief, not a reward).
+- **The weak spot, the firebox door:** hits there give a bright, hollow clang and a whoomph of flame; elsewhere, armour pings (×0.1). Feeding Siphons give a wet hose gurgle into the firebox. Killing them makes the engine **miss more beats**; going cold, it slows, sputters and sags.
+- **Death:** one last try to fire, a cough, a long iron groan as it collapses, then the engine stops. Silence, then the slow warm crackle of the Warm Crater (the same moment as the nest cleared, 5.6).
+- **Gaps:** the violet firebox needs a colour card (Art); its Ancient metal ring depends on who the Siphons are (D4); the tell length is a Systems knob; whether the herald Knocker escorts it (Systems).
+
 ## 6. The Driver (the player) (PROPOSED)
 | Action | Sound | Note |
 |---|---|---|
