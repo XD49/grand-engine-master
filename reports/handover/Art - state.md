@@ -5,7 +5,8 @@ Updated 2026-12-02 by the Office Art Director. Keep this current so the move bac
 ## Setup
 - Worktree `D:/Game Dev/Grand Engine Master/wt-art`, branch `office-art`, cut from `origin/night/engine-draft1-unity` (83203ee). The Office Lead commits as `office/art`. Art never commits or pushes.
 - Report to the Office Lead (session "Grand Engine Office Lead setup"). Copy it on every note to GM or Sound.
-- Scope: **2D + 3D** (the brief 5 change from e7d330b, confirmed by the Office Lead). **GPU still gated:** no Eevee, ComfyUI or other heavy job until the Office Lead clears it with the XD49 Studio Lead, and none in office hours. Until then: 2D, plans, Blender scripts written but not run. Workbench grey box only when the Office Lead says so.
+- Scope: **2D + 3D** (the brief 5 change from e7d330b, confirmed by the Office Lead). **GPU:** cleared by the XD49 lead for two jobs only, (a) ch 1 key image and (b) Glowplug s1 sheet, window until 08:00 UTC 3 Dec. Both done 2026-12-02; Blender and ComfyUI closed; "GPU free" sent. Any new GPU job needs a new clearance. Rules: one job at a time, never Blender + ComfyUI together, Eevee + ray tracing (or Workbench grey box), never Cycles, ComfyUI only with models already on `D:\ComfyUI-models`, never touch `D:\XD49\`.
+- ComfyUI headless start (desktop install): `Documents/ComfyUI/.venv/Scripts/python.exe <Programs>/ComfyUI/resources/ComfyUI/main.py --listen 127.0.0.1 --port 8188` plus the desktop's `--user/--input/--output-directory`, `--front-end-root ...web_custom_versions/desktop_app`, `--base-directory Documents/ComfyUI`, `--extra-model-paths-config AppData/Roaming/ComfyUI/extra_models_config.yaml`. On D: there is only the SDXL **depth** ControlNet (no union model), so use `tools/comfy/comfy_sdxl_cn_v02.py`.
 - Same-page check: **passed** (Office Lead OK, 2026-12-02).
 
 ## Jobs, in order
@@ -14,15 +15,22 @@ Updated 2026-12-02 by the Office Art Director. Keep this current so the move bac
 | 1 | This state file | done | `reports/handover/Art - state.md` |
 | 2 | Offering Table picture for GM's names batch 2 (DRAFT name; "bar shelf" on screen) | **v02 done** (2D sheet, Python/PIL, no GPU). v02 = Inspection Port bronze `#A57A3E` from its game model + GM's pillar lore (one row = one arm's 4 inline cylinders). v01 kept | `reports/board/img/Art - Offering Table v02.png` (v01 beside it); scripts `tools/art2d/draw_offering_table_v0{1,2}.py` |
 | 3 | World Book art layer: ch 1 (world in one page) | **v0 written** (PROPOSED parts marked) | `reports/world-book/01 - The world in one page - Art.md` |
-| 4 | World Book art layer: Glowplug sample entry | **v0 written** (sheet plan; sheet itself needs Blender/Eevee, GPU gated) | `reports/world-book/05a - Glowplug - Art.md` |
+| 4 | World Book art layer: Glowplug sample entry | **v0 written**, points to the s1 sheet | `reports/world-book/05a - Glowplug - Art.md` |
+| 5 | World palette board (ch 1 sheet 1-B) | **v01 done** (2D) | `reports/board/img/Art - World palette v01.png`; `tools/art2d/draw_world_palette_v01.py` |
+| 6 | Glowplug s1 sheet (GPU job b) | **v02 done** (Eevee + ray tracing; v01 kept). Deep night frame still very dark (gap) | `reports/board/img/Art - Glowplug s1 v02.png`; `tools/blender/make_glowplug_sheet_s1_v0{1,2}.py`; `tools/art2d/compose_glowplug_sheet_s1_v02.py`; `ArtSource/Creatures/Glowplug/PH_Glowplug_s1_v0{1,2}.blend` + `renders/s1_v0{1,2}/` |
+| 7 | Ch 1 key image (GPU job a, sheet 1-A) | **v01 DRAFT done**: Eevee base v04 + depth v04 + ComfyUI paint-overs (pick v02 s11). AI = reference only; breaks listed on the sheet | `reports/board/img/Art - Ch1 key image v01.png`; `ArtSource/KeyArt/ch1_home_dusk/`; `tools/blender/make_keyimage_ch1_v0{1..4}.py`, `make_keyimage_ch1_depth_v04.py`; `tools/comfy/comfy_sdxl_cn_v02.py`; `tools/art2d/compose_keyimage_ch1_v01.py` |
 
 ## Waiting on
-- GPU clearance (Office Lead → XD49 Studio Lead) for: Glowplug stage 1 sheet renders, ch 1 key image (ComfyUI paint-over of a grey-box depth pass).
-- GM and Sound reading the two World Book art pages.
+- Office Lead: commit the uncommitted files in `wt-art` as `office/art`.
+- GM + Systems: the bar mouth gap (lock says 1 mouth; outline v13 has 2 holes at x ±3; GM's gutter has 3 spouts). Art's option: one mouth at x 0 feeding the gutter.
+- Sound: hiss rising in the same 3 steps as the heat collar; fizz length; heat shimmer over the south mouths.
+- Director: a look at the key image v01 (camera, the breaks) before a hand paint-over.
 - Director: the Offering Table brass-vs-"yours"-yellow question (see the sheet).
 
 ## Known gaps (listed, not fixed)
 - Old pictures that still say "Waking Engine" / "Grand Ignition" / "Driver": listed in `01 - The world in one page - Art.md` §6. Not redrawn yet (Office Lead's order).
+- Key image v01: the glow comes from the stair (rule: fire only in the mouths), the figure isn't yellow, and the forecourt post blocks the face. Fix in the next pass.
+- Glowplug s1 v02 deep-night frame: the bodies barely read.
 - `Art - Glowplug v0.png` uses old numbers (leap 4 m; locked pounce is from up to 10 m) and the old player name "Driver".
 
 ## Old Art handover (still valid for history)

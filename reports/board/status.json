@@ -15,9 +15,9 @@
     },
     {
       "dept": "art",
-      "doing": "Office Art (2D+3D): Offering Table v01 sheet (2D, DRAFT name) for GM names batch 2; World Book art layers for ch 1 and the Glowplug (v0)",
-      "waiting": "GM + Sound notes on the two art pages; Office Lead GPU clearance for the ch 1 key image and the Glowplug s1 sheet",
-      "blocked": "Eevee/ComfyUI until the GPU is cleared"
+      "doing": "Office Art (2D+3D): GPU jobs done and closed: Glowplug s1 v02 sheet (Eevee), ch 1 key image v01 (Eevee base + ComfyUI paint-over, DRAFT). World palette v01 board (2D). Offering Table v02",
+      "waiting": "Office Lead commit of office/art; GM + Systems on the bar mouth; Sound on the hiss in 3 steps; director look at the key image",
+      "blocked": ""
     },
     {
       "dept": "sound",
