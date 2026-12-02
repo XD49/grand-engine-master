@@ -29,7 +29,7 @@ The strip is 2.4 × 2.0 m.
     - **near left:** breathe (an up chevron).
     That reads clockwise.
   - Slats parallel to the face (`IP_Slats`, every 0.12 m, with two bearers under them) fill the rest. You look down through them at the Casting Wheel's gate (the outline v12 notch).
-- **Colour:** M_IP_Bronze #A57A3E, M_IP_BronzeDark #7A5A30 (the pad), M_IP_BronzeWorn #C99A52 (the ticks and the power panel). Bronze is darker than the lever box's brass, as the GM's holy-bronze rule asks.
+- **Colour (metal order, 12-03):** M_IP_Bronze dark bronze #6E5236, M_IP_BronzeDark #5A4230 (the pad), M_IP_BronzeWorn #86673F (the ticks and the power panel). Was #A57A3E / #7A5A30 / #C99A52. No brass on the port (hands do not work it); bronze is darker than the brass on the lever, quadrant and rails, as the GM's holy-bronze rule asks.
 
 ## Open
 - **The LD:** take out `PulpitGrate` and leave the hole for this model (or keep the slats as the fallback).
