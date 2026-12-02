@@ -96,3 +96,4 @@ First job (UI audit + HUD v1) is **done as a draft** and sent to the Lead with a
 - The GM plate names are folded into the Pulpit spec (glyphs on world plates, lore names in the codex). The spec does not depend on where the Pulpit sits (tray redo).
 - Art state icons v01: OK for HUD v1 (notes: a 32 px minimum on screen; NoInput #343A44 nit for v02). Art lever box v01: OK (notes: draw the red zone from e.RedStart in the ring shader; where the 4 glyph plates go). Deck D-in: two placement clashes sent to the Lead for the LD (the box blocks the Inspection Port; the face points inward). Waiting for the LD's placement to check again.
 - Deck D-in: the LD placed the box at the deck's back, face out (v06b). Both clashes are solved; UI OK sent.
+- Too cold to build: Coder spec written (cursor label in cold blue, two GM-checked lines, a nudge on a refused click, a one-time hint before the first fire). Not committed.

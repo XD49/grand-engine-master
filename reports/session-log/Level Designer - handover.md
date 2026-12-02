@@ -139,3 +139,4 @@
 - v07b: Art's outline v12 (the wheel notch) with 0 clashes. v07 sheet OK by Systems + Art; panel 3 relabelled as a plan. Waiting: the Lead's commit and card.
 - The Lead committed v07b and the relabelled sheet (22d4adb). HOLD until the director answers the v07 card.
 - v07c / trays v05c: Art's Inspection Port v01 replaces the PulpitGrate slats and pan (`InspectionPort_root` at o −1.0, same turn as the lever box). 0 clashes. Sheet: `reports/board/img/Level Designer - Inspection Port in grey box v07c.png`. Waiting: the Lead's commit. Still on HOLD for the v07 card.
+- The Lead committed v07c (a878096). New rule: if the Coder is mid-run, export layout FBX to ArtSource first and let the Coder move it into Assets. Still on HOLD for the v07 card.

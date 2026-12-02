@@ -4,6 +4,27 @@ Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
 
+## DONE 2026-12-02 ~18:20: copper-free first tech test (bot only; techs.csv restored)
+- Test costs:
+  - drills: Gear 1, IronBar 12.
+  - inserters, belts: Gear 1, IronBar 10, CopperBar 5.
+  - automation: Gear 6, IronBar 45, CopperBar 22.
+- Results (log 09-39_bot35):
+  - drills 10.3; inserters 12.1; belts 17.4; automation 28.6.
+  - 0 meltdowns; 2 raids held. All of Systems' targets are met; belts is +5 min after inserters.
+- No start-kit gear: the bot crafts the first gear at 2.9 min. Copper bars: 5 at 10 min, 0 at 14, 1 at 16.
+- The real techs.csv retune waits for the Lead's OK after the director plays.
+
+## DONE 2026-12-02 ~18:00: Systems' cheap-first-tech test (bot only; techs.csv restored)
+- Test costs:
+  - drills, inserters, belts: Gear 1, IronBar 10, CopperBar 5.
+  - automation: Gear 8, IronBar 50, CopperBar 26.
+- Results (log 09-26_bot35):
+  - drills 15.8 (target ≤ 11); inserters 17.4; belts 18.9; automation 32.1.
+  - 0 meltdowns; 2 raids held.
+- 43 bars forged by 10 min. At 10 min the bot carries 13 iron bars but only 3 copper bars: early copper ore (hand-mined, crude copper drills) is the limit.
+- Sent to Systems with options: a copper-free first tech, or a starting copper drill near the engine.
+
 ## DONE 2026-12-02 ~17:30: Systems' copper rerun (uncommitted)
 - knobs: bot_research_window 1; new bot_cu_ahead 2.
 - BotPlayer:
