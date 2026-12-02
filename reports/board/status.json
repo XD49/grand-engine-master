@@ -15,8 +15,8 @@
     },
     {
       "dept": "art",
-      "doing": "Director's 12-02 answers written into ch 5/7 (floor lowered to #383838, raiders stay dark; amber lanterns), ch 7 sheet v02, ch 7 §4b PS2 pixel note + Art - PS2 pixel test v01.png; heat carry-over explore (+ point 8). All 2D, no GPU, uncommitted",
-      "waiting": "GM: World Book sample outline (ch 1 + ch 5); Tech: internal resolution (Art proposes 480 lines); UX: HUD style; Systems: does cold shrink the build area; director: overheat core #FFF6DE",
+      "doing": "World Book sample pictures done (2D): size ladder B, three materials, four lights, Great Burnout (img/Art - WB *.png). Before: director's 12-02 answers in ch 5/7, ch 7 sheet v02, PS2 pixel note + test. All uncommitted, no GPU",
+      "waiting": "GPU time (via XD49 lead) for WB items 2, 5, 6; Tech: internal resolution (480 lines proposed); UX: HUD style; Systems: does cold shrink the build area; director: overheat core #FFF6DE",
       "blocked": ""
     },
     {
