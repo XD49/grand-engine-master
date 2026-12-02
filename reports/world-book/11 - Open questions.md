@@ -39,6 +39,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | D14 | **Raider sizes, UNDER REVIEW.** The director finds the raiders too small and wants a size-and-toughness ladder from small to huge (Helldivers-like). Today: Glowplug 0.9 < Siphon 1.3 < Master 1.8 < Knocker 2.0 m. | ch5 §9; Art 05 §2; Office Lead, 2026-12-02 | The size study is going ahead (Systems ladder + Art size chart). Option B may add a giant rung: **the Seizer**, a nest guard, PROPOSED in `05b - Giant rung (PROPOSED).md`. Numbers stay unchanged until it is decided. Lore is ready for it: bigger raiders fit "the Siphons' big ones", and a later rung could be the nest's guards. Toughness numbers are Systems'. |
 | D15 | **GAP 7-1: the enemy body is below the value floor.** The locked enemy rust `#6A2E28` (and its recess `#4A2620`) is darker than the locked value floor `#404040` as flat colour. Both are Locked, so the director must choose. | Art ch7 §2, GAP 1 | **A (Art recommends, GM agrees):** lift the enemy base to `#7A3A30` (same hue, just over the floor) and keep `#6A2E28` for worn-in shadow paint only. B is an exception for enemies, since they always carry a light, but enemies must read clearly. Goes to a card. |
 | D16 | **Lantern amber vs tell orange.** PROPOSED: Siphon lanterns amber `#FFB04A`, apart from the tell orange `#FF7040`, so a pounce tell never hides in a string of lanterns. This changes Locked art-colours. | Art ch7 §2, GAP 3; Art ch5 | Yes. It goes with A1's "at night, amber = Siphon". Goes to a card. |
+| D17 | **The Seizer's shape and light** (size study option B, 05b). GM wrote "wider than tall"; Systems says 8-10 m tall, ~5 m wide; Art's size chart v01 draws it side-on, ~9 m long × 9 m tall. Art also PROPOSES a violet firebox `#A86CFF`, the only hue not yet taken. | 05b §4; Art size chart v01 (office/art f635337); Systems | **GM drops "wider than tall"** and takes Systems' and Art's numbers: a long body with a high hump, never a cube. Violet: yes (lore: stolen fire burns the wrong colour in a dead engine). **Systems confirmed** (firebox door at chest height or lower, the brightest thing on the body). Both go on the size card. |
 | D13 | **Any life heard at Home?** Sound proposes a faint insect or water tick. | Sound 04 #2 | Thaw drips yes; insects no. There is no life anywhere yet, which keeps the end's thaw strong. Art agrees or not. |
 
 ## 2. Systems
@@ -75,7 +76,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | A16 | **Missing sheets:** Siphon stage 1, Knocker stage 1, **the Master** (no sheet at all yet), points of interest, the Cold Smoke edge, a 3D court top view. | Art ch7 GAP 2 | All need a GPU clearance. GM suggests the Master's sheet comes first: the player is on screen all the time. |
 | A17 | **Stage 1 creature atlas size** has no rule. | Art ch7 GAP 4 | Art proposes 256 px at 64 px/m for anything over 1.5 m (the Knocker), 128 px under it. Re-check after the size study (D14). |
 | A18 | **Open ground at Home** has no tile set (dust, salt, frost crust exist only on ore patches). | Art ch7 GAP 5 | Art to make one tile set. |
-| A19 | **Art's picture workflow** (ch7b): no union ControlNet (a download needs the director's yes); paint-overs drift on small parts; `tools/blender/art_audit.py` is not written; the new `KeyArt` category needs the Lead's OK. | Art ch7b GAPs 1-4 | Ask the director before any download. Draw small story parts big or add them in the 2D step, and mark which. The Lead says yes or no on KeyArt. |
+| A19 | **Art's picture workflow** (ch7b): no union ControlNet (a download needs the director's yes); paint-overs drift on small parts; `tools/blender/art_audit.py` is not written; the new `KeyArt` category needs the Lead's OK. | Art ch7b GAPs 1-4 | Ask the director before any download. Draw small story parts big or add them in the 2D step, and mark which. **KeyArt: closed** (the Lead OK'd the folder as an office convention; it goes to home for the Style Guide list). |
 | A11 | **16 tick marks** on each face's flywheel. | ch3 GAP 7; Sound 03 #2 | Keep 16, counting all fires of the whole engine (Sound agrees). |
 
 ## 4. UI
@@ -108,7 +109,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | G5 | **Siphon texts** must say it fights back within 8 m and steals from the shelf. | ch1 GAP 2; ch5 GAP 2 | GM rewrites the codex lines. |
 | G6 | **STALE notes needed:** Design v1 layout; Hunter v0 numbers; Loop names v2 (Noise 72, banner lines, low four-legged Siphon, Knocker timing); `Design - enemy concepts.md` ("no nests"); the Lore Bible's old words; Lexicon §2/§5; the World environment "warm crater" spark. | ch2 GAP 7; ch3 GAP 2; ch4 GAP 1; 05a GAP 1; ch5 GAPs 6, 7; ch6 GAPs 3, 5, 6 | GM adds one-line notes. These are GM's own files (Loop names, Lexicon, Hunter v0, World environment). For other teams' files, GM asks their owners. |
 | G7 | **"Surge"** stays a design word in the Locked raid row; on screen it means hand mining only. | ch6 GAP 7 | Record only. |
-| G9 | **One word, one thing** (final pass, 2026-12-02): face/arm/side name one thing, and "port" names both the Inspection Port and the Gasket's opening. | ch6 GAPs 8, 9 | P6-3: face = the building, arm = lore only, side = a direction. P6-4: the Gasket's openings are gates. One card; UI checks it. |
+| G9 | ~~One word, one thing~~ | ch6 GAPs 8, 9 | **Closed: decided 2026-12-02, of-gm-names-3 "both".** Face = the building, arm = lore only, side = a direction; the Gasket's openings are gates. Applied to ch1-6 and the Lexicon. |
 | G8 | **Region names** (Home, Outskirts, Wilds, Deep) are not locked. | ch4 GAP 3 | Not on screen in M1 (UI); a card later. |
 
 ## 7. Closed (kept so nobody reopens them)
@@ -129,6 +130,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
   - wave/lull never appear on screen; "Quiet again" ends a raid;
   - Noise is a ring with no number;
   - "Driver" is never on screen.
+- **Face / arm / side and gates** (ch6 GAPs 8-9, G9): decided "both" (of-gm-names-3), applied 2026-12-02.
 - **Regions:** M1 is Home only (ch4 GAP 4).
 - **Silhouettes** (ch5 GAP 1): Art confirms Siphon = tall hunch, Glowplug = flat arrow, Knocker = block, with one light each. Loop names v2 is fixed. (The sizes are not closed: see D14.)
 - **Night frost** is dropped (Systems, Art, GM): night shows through the sky, the light and the lanterns; the frost never moves at night (ch4 GAP 2).

@@ -12,6 +12,7 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 | Easy words | The gods are "the God Engines or something equally plain" ("easy to understand") | 12-01 (director) engine names change |
 | No casino words | Casino words come out of the game's text in the big rename pass | 12-01 code-casino-words |
 | A finished name | Lore + game function + art idea, shown together on the card | 12-01 gm-loop-names |
+| Face / arm / side; gates | **face** = the engine's quarter (the building); **arm** = lore only; **side** = a direction only. The Gasket's openings are **gates**; **port** = only the Inspection Port | 12-02 of-gm-names-3 "both" (director; Locked row pending at home) |
 | Words on screen | No raid/wave words on screen; the raid beats are "H  To arms", "Get to / Hold the east seal", "SEAL CRACKS" and "Quiet again"; "surge" only for the hand-mining burst; lore names are codex only, while Alt labels and tooltips use plain words, one word per thing ("tray", not "hopper" as well) (UI ruling, HUD v1 §6) | 12-02 ui-hud-v1-final (UI's reading) |
 
 ### Working rules (DRAFT, Lexicon §1; used for every new name)
@@ -29,13 +30,13 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 | **the Grand Engine Master** | The one who learns the rites by hand | The player | — (the Master's work = bolted steel) | 12-01 gm-lore |
 | **the Great Burnout** | The gods pushed past the redline and stalled | The backstory | Craters, burn scars, the fallen crown | 12-01 gm-fall-name |
 | **the Cold Smoke** | The gods' last breath at the world's edge | Where raiders come from | A brown-black wall on the horizon | 12-01 gm-edge-name |
-| **the Gasket** | The seal between the god and the world, knocked down in the Burnout | The wall 49 m out, one 25 m port per face; walls on its footing always buildable | Ancient footing, the Master's steel above | 12-02 ld-court-r3, ld-gasket-far |
+| **the Gasket** | The seal between the god and the world, knocked down in the Burnout | The wall 49 m out, one 25 m **gate** per face; walls on its footing always buildable | Ancient footing, the Master's steel above | 12-02 ld-court-r3, ld-gasket-far |
 | **the Blow-by** | The Cold Smoke leaking in like gas past piston rings | Raid fronts (R3) | A dark rolling bank | 12-02 art-blowby-look |
 
 ### The engine
 | Name | Lore | Game | Art idea | Locked by |
 |---|---|---|---|---|
-| **the Casting Wheel** | Each mould stamped with the plus: every bar is an offering | Makes the bars, one per side | Bronze wheel of moulds | 12-01 eng-bar-mechanism |
+| **the Casting Wheel** | Each mould stamped with the plus: every bar is an offering | Makes the bars, one per face | Bronze wheel of moulds | 12-01 eng-bar-mechanism |
 | **the Pulpit** | The Master stands one step into the god | The deck in the face; F works here | Stone deck, tick-ring rail | 12-02 sys-stairs-deck D-in, C3 |
 | **the Lectern** | The priest reads the god from it | The lever box: rev, shift, ship; needle = heat | Slanted brass lectern, glyph plates | 12-02 art-leverbox-v01, v02 |
 | **the Inspection Port** | The hatch a mechanic looks through | The grate over the Casting Wheel | Bronze grate, four-stroke glyph | 12-02 art-inspection-port-v01 |
@@ -102,7 +103,8 @@ These have no name, or only a placeholder, and are needed soon. Each comes to a 
 ## 7. PROPOSED (new, for cards)
 - **P6-1.** The names list in §2 is the book's master list: no name goes into player text unless it's in §2 or on a card.
 - **P6-2.** One word, one thing: no name may name two things (GAP 2 is the first case).
-- **P6-3. Face / arm / side** (final pass, GAP 8): the engine's four quarters are **faces** (the building: stairs, tray, Pulpit, seal). **Arm** is lore only (the codex's "four arms of four cylinders", the plus). **Side** is only a compass direction (south side, raid side). On screen it reads "east seal".
+- **P6-3 and P6-4: DECIDED 2026-12-02 (of-gm-names-3, "both")**; now a rule in §1.
+- ~~P6-3~~. **Face / arm / side** (final pass, GAP 8): the engine's four quarters are **faces** (the building: stairs, tray, Pulpit, seal). **Arm** is lore only (the codex's "four arms of four cylinders", the plus). **Side** is only a compass direction (south side, raid side). On screen it reads "east seal".
 - **P6-4. Gate for the Gasket's openings** (GAP 9): the Gasket's 25 m opening per face is called a **gate** in book and player text. "Port" stays only in the Inspection Port; the Locked row's "port" is a layout word.
 
 ### Final pass, one word one thing (ch1-6, 2026-12-02)
@@ -125,5 +127,5 @@ These have no name, or only a placeholder, and are needed soon. Each comes to a 
 5. **Old raid banner lines** ("RAID! 6 Siphons, south side", "A Knocker is coming, east side") are in Loop names v2 and the Lexicon. **UI:** no banner; codex only, rewritten as lore sentences without "RAID!" and without counts.
 6. **The Lexicon's old sections** (§2, §5) are marked SUPERSEDED; the old style slots and options there must not be read as decisions.
 7. **"Surge"** is a locked reward word from 11-30 (Surge, Swell) and now the hand-mining burst on screen. The Locked raid row (sys-pressure) still says "surges and rests". That is a design word only; never on screen.
-8. **Face / arm / side name one thing.** The locked rows mix them: "one per side" (eng-bar-mechanism), "every face" (court rows), "four arms" (lore). Proposal P6-3. Until the card, ch1-5 keep the locked wording where they quote a row.
-9. **"Port" names two things:** the Inspection Port (Locked name) and the Gasket's 25 m "port" per face (ld-court-r3 layout word). Proposal P6-4: call the Gasket's openings **gates**. **UI checked (2026-12-02): no clash with P6-3 or P6-4.** On screen "side" is only a direction ("East side open.", "Hold the east seal"); "face", "port" and "gate" never appear on screen; an L4 hint would say "gate". Both are on card of-gm-names-3.
+8. ~~Face / arm / side~~. **Closed (decided, of-gm-names-3 "both"; applied to ch1-6 and the Lexicon).** Was: The locked rows mix them: "one per side" (eng-bar-mechanism), "every face" (court rows), "four arms" (lore). Proposal P6-3. Until the card, ch1-5 keep the locked wording where they quote a row.
+9. ~~"Port" names two things~~. **Closed (decided, of-gm-names-3 "both"; the Gasket's openings are gates).** Was: the Inspection Port (Locked name) and the Gasket's 25 m "port" per face (ld-court-r3 layout word). Proposal P6-4: call the Gasket's openings **gates**. **UI checked (2026-12-02): no clash with P6-3 or P6-4.** On screen "side" is only a direction ("East side open.", "Hold the east seal"); "face", "port" and "gate" never appear on screen; an L4 hint would say "gate". Both are on card of-gm-names-3.

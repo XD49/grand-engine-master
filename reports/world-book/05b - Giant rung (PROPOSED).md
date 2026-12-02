@@ -29,8 +29,8 @@ Size and toughness numbers belong to Systems' ladder and Art's size chart; this 
 - **On screen:** its name in the codex only. The HUD uses the locked spike marker, like every enemy.
 
 ## 4. Art idea (for Art's size chart)
-- **Shape:** a **walking engine block**, broad and low for its size. Dead cylinder heads form a hump on its back, it stands on bolted scrap legs, and there are hooked arms to grab with. Its outline must not be confused with the Knocker's block: it is wider than tall, with the hump.
-- **Its one light:** an open **firebox door** glowing through its chest. The colour is Art's pick, from those still free (not amber, orange, Knocker red or Master yellow).
+- **Shape:** a **walking engine block**, broad and low for its size. Dead cylinder heads form a hump on its back, it stands on bolted scrap legs, and there are hooked arms to grab with. Its outline must not be confused with the Knocker's block. ~~Wider than tall~~ is **changed (2026-12-02)** to match Systems' 8-10 m height and Art's size chart v01 (side-on ~9 m long × 9 m tall, ~5 m wide): a **long body with a high hump**, never a cube (**Systems confirmed** 2026-12-02: it fits the ladder and the 25 m gates). Play notes from Systems: at 9 m long it can't turn in building gaps, so it smashes through (on theme with "seize"); keep the **firebox door at chest height or lower** so the third-person camera sees it at fight range, and make it the brightest thing on the body. Its size alone (4-5× the Knocker) and the hump keep it apart from the Knocker.
+- **Its one light:** an open **firebox door** glowing through its chest. **Art PROPOSES violet `#A86CFF`**, the only hue not yet taken; GM agrees. Lore: stolen fire burns wrong in a dead engine, so its flame is the wrong colour. It changes the locked art-colours, so it needs a card.
 - **Ancient stone or cast iron under scrap:** the one raider that carries old material, rusted over. This depends on D4.
 - **Siphons on it:** small lantern lights climbing it to feed the firebox. This also shows its scale.
 

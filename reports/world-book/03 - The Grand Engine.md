@@ -10,7 +10,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. Every par
 | Name | **The Grand Engine**: the machine you run; not a god, the God Engines' **starter** | 12-01 (director) engine names change; gm-who-is-who |
 | Shape | A **stepped pyramid** (P1), with the idea that it **starts as a ruin and slowly rebuilds**; needs lore for why it is built so | 12-01 eng-throne-surround, eng-throne-pyramid |
 | Scale | **1.5×** first | 12-01 eng-scale; 12-01 eng-objectives C |
-| Bars | Made by **the Casting Wheel**, **one per side**; what goes in on a side comes out on the same side | 12-01 eng-bar-mechanism |
+| Bars | Made by **the Casting Wheel**, **one per side** (= one per face, of-gm-names-3); what goes in on a face comes out on the same face | 12-01 eng-bar-mechanism |
 | No glow from below | The "engine glow from below" idea is rejected | 12-01 eng-throne-surround |
 | Cracked to 0% | **All buildings stop** until the player mends it (maybe a jump start; to be designed) | 12-01 eng-objectives D |
 | Symmetry | Every face the same, stairs up from both sides, fully symmetric | 12-02 sys-engine-trays, sys-engine-trays-sym Z2 |
@@ -59,7 +59,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 
 ### Above the steps
 - **Corner towers** (DRAFT): round like bores (style A), iron bands as liner rings, a louvre vent high up, and that side's **order mark** (the plus with one arm filled in) and its number in dots. Lore: the watch towers of four guardian orders, each also its side's great exhaust. A lit tower means "this side's arm is awake".
-- **Side numbers:** south 1, east 3, north 4, west 2, so waking the sides in play order follows 1-3-4-2 (GM/Art agreed 2026-12-02; the easter egg itself is parked, 12-01).
+- **Side numbers:** south 1, east 3, north 4, west 2, so waking the faces in play order follows 1-3-4-2 (GM/Art agreed 2026-12-02; the easter egg itself is parked, 12-01).
 - **The crown** (DRAFT, "the Governor"): a flyball governor, four brass balls on arms round a tall spindle. Lore: the Ancients made the part that keeps the god in balance the holiest; in the Burnout they overrode it, and it was the cap thrown down. Putting it back on puts the balance back. In play it would spin with the revs, and the beam fires up through its spindle.
 
 ### What the Master adds
@@ -100,7 +100,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 Art writes `03 - The Grand Engine - Art.md` (notes to Art through the Office Lead).
 
 GM brief for Art's page:
-- **The stage strip** on the v07/v08 grey box: ruin, first fire, two sides, whole (Design v1 had one on the old layout; it needs redoing on the locked layout).
+- **The stage strip** on the v07/v08 grey box: ruin, first fire, two faces, whole (Design v1 had one on the old layout; it needs redoing on the locked layout).
 - **One face labelled** with every part in §3 (the names batch 2 overview is a start).
 - **Material rule sheet:** stone + cast iron (structure), brass/bronze (holy and working parts), bolted steel (the Master's). Bronze = the Inspection Port values (#A57A3E family), darker than the Lectern's brass.
 - **Burn and wear story:** over-rev burn scars in rays round the tower tops and the crown seat; impact marks at the north foot; coolant drains with pale-green stains and salt crust; north frost thicker.

@@ -10,7 +10,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. This chap
 | The land | **A cold world**, a desert on purpose; Frostpunk-like OK; it can turn peaceful at the end | 12-01 gm-environment, art-first-look |
 | The map | **L2 Three Rings, South First**; ore stays put when the engine toggles 2× | 12-02 ld-map-rings |
 | The court | Symmetric on all sides; every face gets the same forecourt, only the south opens first | 12-02 ld-start-area |
-| The Gasket | A wall on every face, **49 m out** from the face, one **25 m port** per face; court 147 m; map 240 m | 12-02 ld-court-r3, ld-gasket-far, port 25 m |
+| The Gasket | A wall on every face, **49 m out** from the face, one **25 m gate** per face (the Locked row says "port"; renamed by of-gm-names-3); court 147 m; map 240 m | 12-02 ld-court-r3, ld-gasket-far, port 25 m |
 | Ore rings | **Measured from the engine face** (Art's reading, GM agrees): ring 0 at 14.5–16.5 m, ring 1 at 32–38 m (inside the Gasket), ring 2 at 56–66 m (outside) | 12-02 ld-gasket-far |
 | Ore patches | **Frozen ore**, blob outlines (O1), the ground round a frozen vein frozen too; coal a bit darker | 12-02 art-frost-s5, art-frost-r4 |
 | Heat | **Heat = build area = frost line = power line**: one circle from the engine centre, lit only in open faces' quarters (south fan first). R = 50 / 65 / 80 / 95 / 110 by stage; ring 0 always warm; past the Gasket at stage 2; court corners at stage 4 | 12-02 heat = build area |
@@ -27,7 +27,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. This chap
 ## 2. The court and the Gasket
 - **The court** is the square of ground round the Grand Engine, inside the Gasket. Each face has the same forecourt; only the south opens first.
 - **Lore (Locked frame, DRAFT detail):** the Gasket once sealed the god from the world, the way a gasket seals an engine's head. The Burnout knocked it down to its footing.
-- **In play:** raiders come through its ports. **Walls on its footing are always buildable**, even in the frost: the Master **reseals the Gasket**. That one exception to the heat rule is the lore made into a rule.
+- **In play:** raiders come through its gates. **Walls on its footing are always buildable**, even in the frost: the Master **reseals the Gasket**. That one exception to the heat rule is the lore made into a rule.
 - **Look (DRAFT):** the old footing is Ancient stone with C-script tick lines along the top course; the Master's walls on it are bolted steel. Old below, new above, never mixed.
 
 ## 3. The rings (map, Locked)
@@ -91,9 +91,9 @@ Art writes `04 - Places - Art.md` (notes to Art through the Office Lead).
 
 GM brief for Art's page:
 - **One painting per region** (Home → Cold Smoke) at the same camera height, as a strip (World environment §7 asked this of v02; check which exist).
-- **The court from above:** engine, rings, Gasket with its 4 ports, heat circle at stage 0 and stage 2.
+- **The court from above:** engine, rings, Gasket with its 4 gates, heat circle at stage 0 and stage 2.
 - **The Gasket footing:** Ancient stone below, the Master's steel wall above.
-- **The Blow-by at the Gasket port:** the bank thinning at the frost line, lanterns showing in the fog.
+- **The Blow-by at a Gasket gate:** the bank thinning at the frost line, lanterns showing in the fog.
 - **The barrier:** the three options (chasm, frozen sea, cliff) as thumbnails for a card.
 
 ## 7. Sound: pending
