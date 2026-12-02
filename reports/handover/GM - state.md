@@ -31,7 +31,14 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - Sound's parts (`01 ... - Sound.md`, `05a ... - Sound.md` in wt-sound) are cited in §5 and §6.
   - New ch1 GAPS: cylinder count (4×4 lore vs the "6 in a row" sound), frost-return time, raid world tell (combined proposal, no birds).
   - Sound was told to fit 05a to the live knobs; Systems was thanked and asked to set the frost-return time.
-- Next: UI's notes; the director checks the samples; then chapters 2-6.
+- **UI cross-check applied (2026-12-02)** (`05a - Glowplug - UI.md` in wt-ui):
+  - No raid banner (HUD v1 §6 beats); the count line is codex-only, so 05a GAP 4 is closed.
+  - The hint is reworded to UI's sentence-case version (PROPOSED).
+  - The marker is the locked red spike; a white-heat tell flare is PROPOSED and needs a card.
+  - In ch1 §6, "wave"/"lull" are never on screen; a raid ends with "Quiet again".
+- Office Lead committed office/gm 20255ef (batch 2 card, overview, Lexicon, state, samples). The later edits above are uncommitted.
+- Art Director is started: it will draw the Offering Table (DRAFT) and add Art parts beside the samples.
+- Next: the director checks the samples; then chapters 2-6.
 
 ## Open tasks
 | Task | Status | Files | Done looks like |
@@ -59,4 +66,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - South face in Unity: (a, h, −(23.5 + o)).
 - Guardian side numbers: south 1, east 3, north 4, west 2.
 - The four-stroke glyph reads clockwise from the top left: intake → squeeze → power (bottom right) → breathe.
-- On screen, raid words are "wave" / "lull", never "surge".
+- ~~On screen, raid words are "wave" / "lull"~~ (corrected by UI, 2026-12-02): "wave" and "lull" are never on screen. A raid ends with "Quiet again". "Surge" is on screen only for the hand-mining burst, never for raids.

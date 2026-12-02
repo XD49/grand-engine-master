@@ -75,12 +75,18 @@ GM hooks for Sound (PROPOSED unless marked):
 - **Engine and steel only:** no animal roar layers that sound organic and cute.
 - **Loudness:** per the locked rule (12-01 snd-rule-audio); the hiss must stay above the fight mix.
 
-## 7. On-screen words (UI cross-check)
+## 7. On-screen words (UI cross-checked; full notes in `05a - Glowplug - UI.md`, wt-ui)
 - **Name:** Glowplug / Glowplugs (Locked).
-- **Raid line** (DRAFT, Hunter v0, counts updated to the first raid): "RAID! 10 Siphons and 3 Glowplugs out of the Cold Smoke, south side".
-  - This may clash with the "no countdown, world tell only" rule (sys-first-raid revision). **UI decides** whether a banner shows at all.
-- **First-sight hint** (DRAFT): "GLOWPLUGS hunt YOU. Watch the head glow, then dodge." It shows once, only after the first time the player is hit by a pounce (hints only on trouble, sys-factorio-study).
-- **Off-screen marker** (DRAFT): a small red head icon.
+- **Raid banner: none** (UI, per HUD v1 §6, locked Blow-by beats):
+  - far: the Noise ring glows and the edge hazes;
+  - near: "H  To arms" in the prompt band;
+  - here: spiked markers. No other text.
+  - The old line "RAID! 10 Siphons and 3 Glowplugs ..." reads as a wave tally. It stays **codex/lore text only**, never on the HUD.
+- **Hint** (PROPOSED, UI wording; L4 hint slot under the objective; once, after the first pounce hit): "Glowplugs hunt you. When a head glows, dash aside [dash key]."
+  - Optional, once after the first dodged pounce: "It's stuck. Shoot now."
+  - Sentence case, no shouting (replaces my DRAFT "GLOWPLUGS hunt YOU...").
+- **Off-screen marker** (Locked, HUD v1 §4): the same red spiked 4-point star as every enemy. No head icon.
+  - PROPOSED (UI, needs a card): during its 0.5 s tell the Glowplug's spike flares white-heat and grows 1.3×, in sync with the hiss. Until then, the plain spike.
 
 ## 8. GAPS
 1. **Old numbers in Hunter v0.** It says hp 8, pounce 12 from 4 m. The locked fight numbers (12-02) say hp 6, pounce 25 from 10 m. **The Locked numbers win**; Hunter v0 needs a pointer to them.
@@ -90,6 +96,6 @@ GM hooks for Sound (PROPOSED unless marked):
    - dust and loose frost lift along the front;
    - Siphon lanterns show in the fog as it comes in.
    - It goes on a card with Art.
-4. **Raid banner vs no countdown** (see section 7): UI's call.
+4. ~~Raid banner vs no countdown~~. **Closed (UI):** no banner; HUD v1 §6 beats only; the count line stays codex-only.
 5. **The bite:** a Glowplug can claw at close range (20 dps) on top of the pounce, but its look brief has no claws. Art: add forelegs that read as claws, or show it as a ramming bite from the plug nose.
 6. **Sound vs live knobs.** Sound's file says it circles at 6–8 m and only one pounces at a time. The live build circles at 5.5 m and lets up to 2 pounce, 0.35 s apart. Sound has been told to update.

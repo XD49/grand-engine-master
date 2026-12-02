@@ -65,9 +65,12 @@ GM hooks for Sound (all locked unless marked):
 - **Rewards are engine and steel sounds**, never bells or chimes. (12-01 snd-bells)
 - PROPOSED world bed: wind and dry cold far from the engine; it warms and thickens near the ring. The Cold Smoke is muffled and low, with no birds or life anywhere outside the ring.
 
-## 6. Cross-check asks
-- **UI:** is every on-screen word in this chapter plain and casino-free? Words used on screen: Siphon, Glowplug, Knocker, Noise, the Cold Smoke, wave/lull (never "surge").
-- **Systems:** does section 2 contradict any rule? In particular, "its noise draws what lives in the smoke" = raids from shipping (Noise), not from building.
+## 6. Cross-check results
+- **UI (done):** nothing reads casino; P1-1 is fine. Corrections to the on-screen words:
+  - "wave" and "lull" are **never on screen**. A raid ends with **"Quiet again"** (a locked moment).
+  - "Surge" **is** on screen, but only for the hand-mining burst, so a raid is never called a surge.
+  - Noise is a ring on the HUD only; the word itself appears in codex text.
+- **Systems (done):** section 2 holds; raids come from shipping (Noise), not from building. Frost grows per rebuild.
 
 ## 7. PROPOSED (new, for a card)
 - **P1-1. Book opening line** (the line that sums the game up): *"The gods were engines. They stalled. You are the one who knows the crank."*
@@ -83,8 +86,8 @@ GM hooks for Sound (all locked unless marked):
    - A director question: one engine voice, or four arm voices?
 6. **How fast the frost returns after a stall** (found by Sound): the environment doc says "about a minute", but no Locked row gives a time. Systems to set it.
 7. **Raid world tell** (no birds; Systems and Sound agree). Combined proposal for a card:
-   - The wind hushes on that side for 2–3 s.
-   - Dust and loose frost lift along the front.
+   - The wind hushes on that side for 2–3 s (in a world where the wind never stops).
+   - Then a gust: dust and loose frost lift along the front (Sound: dust hiss and frost crackle, with the far Blow-by roar growing under it).
    - Siphon lanterns show in the fog as it comes in.
    - Art to confirm.
 8. **Open lore questions** (Lore v0 "Open"):
