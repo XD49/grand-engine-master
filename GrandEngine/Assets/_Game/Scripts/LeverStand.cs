@@ -184,7 +184,8 @@ namespace GrandEngine
             // needle: the same dial as the HUD (HudBurn): heat / RedEnd sweeps -90..+90, so it meets the red band where the HUD's does
             float hv = Mathf.Clamp01(e.Heat / Mathf.Max(1f, e.RedEnd));
             float nWant = run ? Mathf.Lerp(-90f, 90f, hv) : -90f;
-            needleAng = Mathf.Lerp(needleAng, nWant, 1f - Mathf.Exp(-18f * dt));
+            float ease = Knobs.Get("lever_needle_ease", 18f); // Rev Bench knob: 0 = no smoothing (the needle sits on the value)
+            needleAng = ease <= 0f ? nWant : Mathf.Lerp(needleAng, nWant, 1f - Mathf.Exp(-ease * dt));
             if (needle) needle.localRotation = needleRest * Quaternion.AngleAxis(needleAng * Knobs.Get("lever_box_needle_sign", 1f), Vector3.up);
             // the moving red zone (v02's LB_DialBand, dial units like the HUD: start = RedStart / RedEnd, end = 1); v01's static band ignores it
             if (red && red.HasProperty(RedStartId))

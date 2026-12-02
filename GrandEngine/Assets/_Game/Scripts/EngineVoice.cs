@@ -19,7 +19,12 @@ namespace GrandEngine
         // feel
         public const float Weight = 0.8f, GearDrop = 0.62f;
         // rev and shift feel (Engine draft 1.md): the needle's speed follows the natural torque curve (Playtest 1 item 7)
-        public const float Punch = 0.5f, TopEnd = 0.5f, RevSpeed = 0.5f, GearSlow = 0.15f; public const int Gears = 8;
+        // Rev Bench: knobs (rev_punch, rev_top_end, rev_speed, rev_gear_slow) so the tuning panel can change them live; defaults = Draft 1
+        public static float Punch => Knobs.Get("rev_punch", 0.5f);
+        public static float TopEnd => Knobs.Get("rev_top_end", 0.5f);
+        public static float RevSpeed => Knobs.Get("rev_speed", 0.5f);
+        public static float GearSlow => Knobs.Get("rev_gear_slow", 0.15f);
+        public const int Gears = 8;
     }
 
     // The lab's engine preset after scaling to size (lab: preset()).
@@ -55,7 +60,7 @@ namespace GrandEngine
         double audioTime;
 
         // main-thread sim (lab soundTick)
-        int simState; float x, thr, crankSim, lim, xBase; bool wasRunning, dying, wasRevving;
+        int simState; float x, thr, crankSim, lim; bool wasRunning, dying, wasRevving;
         int lightN;
         // Playtest 1 items 9 + 10 (Sound - Engine and weapon spec v0, sections 1-2): hot idle floor, start rumble, cold cough
         float xIdle = 0.18f;                       // the floor the revs settle to: 0.18 + 0.2 x heat, smoothed over ~1.5 s
@@ -134,9 +139,10 @@ namespace GrandEngine
             {
                 bool gas = e.Revving;
                 thr += ((gas ? 1f : 0f) - thr) * Mathf.Min(1f, dt * 9f / DraftOne.Weight);
-                if (gas && !wasRevving) { xBase = x; lightN = 0; }
-                if (gas) x = Mathf.Max(x, xBase + (1f - xBase) * Mathf.Clamp01(e.Rev));
-                else x = Mathf.Max(xIdle, x - (1f - thr) * (0.35f + 1.1f * x) * 0.9f / DraftOne.Weight * dt); // settles at the hot idle, not at zero
+                if (gas && !wasRevving) lightN = 0;
+                // Rev Bench: EngineCore.Rev is now the lab's continuous x (gas climbs, a shift drops it, off the gas it falls),
+                // so the voice follows it 1:1, floored at the hot idle
+                x = Mathf.Max(xIdle, Mathf.Clamp01(e.Rev));
                 if (lim > 0) lim -= dt;
                 // the light ticks as the revs climb toward the green zone (lab tickCue)
                 if (gas)

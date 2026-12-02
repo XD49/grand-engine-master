@@ -1,0 +1,2 @@
+t,r,e,grade,rev,center,half,perfect_half,gear,heat,in_red,map,knobs
+1796195662876,2,-0.216,perfect,0.9047,0.9144,0.0450,0.0104,1,5.0,0,gym,"rev_punch=0.5 rev_top_end=0.5 rev_time_s=1.05 rev_speed=0.5 rev_gear_slow=0.15 win_center_lo=0.77 win_center_hi=0.93 win_half=0.045 rev_bog_s=0.35 lever_needle_ease=18"

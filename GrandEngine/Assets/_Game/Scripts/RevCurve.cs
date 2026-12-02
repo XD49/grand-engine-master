@@ -9,14 +9,18 @@ namespace GrandEngine
         public const int NPts = 7;
         public const float Start = 0.12f;          // the lab measures rev time from x = 0.12; a rev starts here
         const float PresetPunch = 1f, PresetTop = 1.05f;
-        static float[] pts; static float k;
+        static float[] pts; static float k; static Vector4 builtFor = new Vector4(-1, -1, -1, -1);
+        // the inputs are knobs now (the Rev Bench tunes them live): rebuild when one changes
+        static Vector4 Inputs => new Vector4(DraftOne.Punch, DraftOne.TopEnd, Tune.WinCenterLo + Tune.WinCenterHi, Tune.RevTime);
+        static bool Stale() => Inputs != builtFor;
 
-        public static float[] Points { get { if (pts == null) Build(); return pts; } }
+        public static float[] Points { get { if (pts == null || Stale()) Build(); return pts; } }
         // scales torque so the needle goes from Start to the middle of the green zone in 0.9 x RevTime at full throttle (lab TQK)
-        public static float K { get { if (pts == null) Build(); return k; } }
+        public static float K { get { if (pts == null || Stale()) Build(); return k; } }
 
         static void Build()
         {
+            builtFor = Inputs;
             float lp = DraftOne.Punch * PresetPunch, te = DraftOne.TopEnd * PresetTop;
             pts = new float[NPts]; float mx = 0f;
             for (int i = 0; i < NPts; i++)

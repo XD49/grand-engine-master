@@ -306,16 +306,19 @@ namespace GrandEngine
             }
             else
             {
-                GUI.Label(new Rect(rx, ry, rw, 20 * s), "SHIFT: hold Q, press E in the orange (gold = perfect)", lab); ry += 26 * s;
+                GUI.Label(new Rect(rx, ry, rw, 20 * s), RevGauge.Shown ? "SHIFT: hold Q, press E when the needle is in the green" : "SHIFT: hold Q, press E in the orange (gold = perfect)", lab); ry += 26 * s;
             }
-            // rev gauge: hold SPACE, let go inside the window (gold core = perfect)
+            // rev gauge: hold SPACE, let go inside the window (gold core = perfect). Only when the big RevGauge (the Lab's
+            // tachometer, near the player) is not showing; it shows for every burn outside Fight mode.
             var gauge = new Rect(rx, ry, rw, 16 * s);
+            if (!RevGauge.Shown) {
             Fill(gauge, new Color(1, 1, 1, 0.07f));
             Fill(new Rect(gauge.x + gauge.width * e.WinLo, gauge.y, gauge.width * (e.WinHi - e.WinLo), gauge.height), new Color(0.94f, 0.48f, 0.23f, 0.55f));
             float ph = e.WinHalf * EngineTree.PerfectFrac; // v7.5: the drawn perfect zone matches the real one (Wide throat makes it wider)
             Fill(new Rect(gauge.x + gauge.width * (e.WinCenter - ph), gauge.y, gauge.width * 2f * ph, gauge.height), new Color(1f, 0.85f, 0.3f, 0.85f));
             Fill(new Rect(gauge.x + gauge.width * 0.985f, gauge.y, gauge.width * 0.015f, gauge.height), new Color(1f, 0.25f, 0.2f, 0.9f));
             if (e.Revving || e.Rev > 0) Fill(new Rect(gauge.x + gauge.width * e.Rev - 2 * s, gauge.y - 3 * s, 4 * s, gauge.height + 6 * s), Color.white);
+            }
             ry += 20 * s;
             GUI.Label(new Rect(rx, ry, rw, 22 * s), e.Spooling ? "shifting..." : "HOLD Q rev, E shift    HOLD F ship    V vent", lab);
             if (en.ShipHold > 0) Bar(new Rect(rx, ry + 22 * s, rw, 8 * s), en.ShipHold, new Color(0.4f, 1f, 0.5f));

@@ -18,7 +18,12 @@ namespace GrandEngine
         public const float RedlineOdds = 0.6f; // v6.6: ship 60%+ of the way from the red's edge to the hidden limit = redline
         // v6.6 gear-shift push: hold SPACE, the rev needle climbs (faster as it goes); release inside the window.
         // The window sits somewhere near the top and moves a little every push; it narrows the deeper you are in the red.
-        public const float RevTime = 1.05f, WinCenterLo = 0.77f, WinCenterHi = 0.93f, WinHalf = 0.045f, WinShrink = 0.45f; // Engine Draft 1 green zone (was 0.66-0.86, 0.05)
+        // Rev Bench: knobs (rev_time_s, win_center_lo/hi, win_half) so the bench's tuning panel can change them live; defaults = Engine Draft 1
+        public static float RevTime => Knobs.Get("rev_time_s", 1.05f);
+        public static float WinCenterLo => Knobs.Get("win_center_lo", 0.77f);
+        public static float WinCenterHi => Knobs.Get("win_center_hi", 0.93f);
+        public static float WinHalf => Knobs.Get("win_half", 0.045f);
+        public const float WinShrink = 0.45f; // Engine Draft 1 green zone (was 0.66-0.86, 0.05)
         // heat factor and step size per result: short, clean, perfect, over-rev
         public static readonly float[] ShiftHeat = { 0.6f, 1f, 0.75f, 2.6f };
         public static readonly float[] ShiftStep = { 0.5f, 1f, 1f, 1f };

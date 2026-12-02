@@ -10,7 +10,7 @@ namespace GrandEngine
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Init()
         {
-            if (SceneManager.GetActiveScene().name == "Graybox") Build();
+            if (SceneManager.GetActiveScene().name == "Graybox") Build(); // F1 Test maps (TestMapsMenu) swaps to the Gym in place
         }
 
         public static void Build()
@@ -131,7 +131,7 @@ namespace GrandEngine
             var cam = IsoCamera.Make(eng.transform);
             PostFx(cam.GetComponent<Camera>());
             { var al = cam.GetComponent<AudioListener>(); if (al && !al.GetComponent<MasterLimiter>()) al.gameObject.AddComponent<MasterLimiter>(); } // after a restart the engine voice found the old (dying) listener
-            new GameObject("HUD").AddComponent<Hud>();
+            { var hud = new GameObject("HUD"); hud.AddComponent<Hud>(); hud.AddComponent<RevGauge>(); } // RevGauge: the Lab's tachometer (director 2026-12-02)
             Tutorial.Begin(world); // tutorial_on: the rigged start, the objective line and the hints
         }
 
@@ -162,7 +162,7 @@ namespace GrandEngine
         }
 
         // Bloom + ACES so the engine's glow blooms instead of clipping to flat white.
-        static void PostFx(Camera cam)
+        public static void PostFx(Camera cam) // also the Gym (GymScene)
         {
             var data = cam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
             if (data == null) data = cam.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();

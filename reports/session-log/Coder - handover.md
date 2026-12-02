@@ -1,9 +1,39 @@
-# Coder handover (updated 2026-12-02 ~23:30)
+# Coder handover (updated 2026-12-02 ~14:20, HUD rev gauge)
 
 Role now (director split 2026-12-02): FACTORY + ENGINE coder. Coder 2 (PC1) = FIGHT (Fight, Fronts, Nest, Gleaner, Gasket,
 Director, HudFight, HudSurges): stay out. I own the shared files (GameState, Knobs/knobs.csv, In, IsoCamera, Hud, Bootstrap,
 Layout, EngineCore, Engineer); Coder 2 may append fight_* rows at the END of knobs.csv only. Queue item 4 (later, after the
 director picks R1/R2): F camera REV view, then B2, then the x-ray.
+
+## DONE 2026-12-02 ~14:20: Lab-style HUD rev gauge (director lock via the Lead; uncommitted, sent to the Lead)
+- New RevGauge.cs (on the HUD object; Bootstrap + GymScene add it). Copy of the Lab DASH tach: needle = e.Rev every frame,
+  no smoothing; track, red zone, green window + perfect band, x100 rpm labels (I6 preset scaled), gear number, 10 shift
+  LEDs (Lab lightsState: green/yellow climb, blue in window, white blink on perfect, all red over). Lab dark colours.
+- Size R = 11.5% of screen height, box 2.7R x (2.4R+40k), drawn with GL + IMGUI labels; sits beside the Master's screen
+  position (towards the centre), clamped, eased 8/s. Shown = engine Running, no raid on, F1 menu closed.
+- HudBurn: the small rev bar (window, perfect, red end, white tick) is hidden while the gauge shows; label now "SHIFT: hold
+  Q, press E when the needle is in the green". The lever box needle stays HEAT (locked).
+- Shots: reports/playtest/rev-gauge-2026-12-02/ (gym_1..4, game_1..4: climb lights, in window, after shift, over).
+- Tests 28 pass / 1 skipped; tutorial bot steps 1-12 pass. Open: the tutorial hint still says "Let go when the needle is
+  in the band" (Tutorial text, not changed).
+
+## DONE 2026-12-02 ~14:15: Rev Bench phase 1 (test maps plan; uncommitted, sent to the Lead)
+- Needle lag, measured: not fps (~400 editor), not input (Q revs on the same frame), not the curve (= Lab). Causes:
+  (1) PORT BUG, fixed: Rev froze after E (Q still held: stuck at 0.841 for 3 s+, needed a fresh Q press), froze after
+  Q-up, snapped to 0 on cancel. Now continuous like the Lab's EN.x: EngineCore ticks Rev every burn frame (gas climbs,
+  off-gas falls), shift = gearDrop 0.62 (top gear x0.8), short shift = bog (rev_bog_s), held Q re-revs at once
+  (Engineer: In.Held + BeginRev(quiet)), ignite Rev = 0.18. EngineVoice x = max(hot idle, Rev).
+  (2) CHOICE, asked the Lead: the lever box dial needle shows HEAT (it never moves on Q). Waiting: show rev instead?
+- F1 Test maps (TestMapsMenu.cs, DontDestroyOnLoad): Game = Shift.Restart; Gym = GymScene.Build (same scene, built in
+  code; Fight.Make then Fight.I.enabled = false = no raids; no factory/ore/tutorial). Playground/Zoo greyed.
+- RevBench.cs: keeps the engine fed, auto-closes the report, Lab feel strip + readout, logs every graded rev via
+  EngineCore.RevGraded to reports/playtest/rev-bench/attempts_<date>.csv (t ms, r, e = (rev-centre)/half, + knobs).
+  sample_bot_test_2026-12-02.csv = my scripted 8 shifts (not the director's).
+- TuningPanel.cs (F2): live sliders for knobs rev_punch, rev_top_end, rev_time_s, rev_speed, rev_gear_slow,
+  win_center_lo/hi, win_half, rev_bog_s, lever_needle_ease; Save writes the value column of knobs.csv (editor only).
+  These were consts (DraftOne / Tune) and are now knob properties; RevCurve rebuilds when its inputs change.
+  RuleTests: H is a property now (Tune.WinHalf is no longer const).
+- Checks: 28 tests pass / 1 skipped; tutorial check passes 1..12. Shots: reports/playtest/rev-bench/1..5.
 
 ## DONE 2026-12-02 ~23:30: F camera v2 + dial ticks (uncommitted, sent to the Lead)
 - IsoCamera: RelicCamera phase machine Off/In/Rev/Ship/Out (old relicK glide removed). F burn view -> In (glide 1.3 s, +2 m arc)

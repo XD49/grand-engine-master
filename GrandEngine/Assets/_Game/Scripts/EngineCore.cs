@@ -570,7 +570,7 @@ namespace GrandEngine
             grace = RedStart + GraceNow;
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
             redEmbers = 0; redWarned = false; mendIn = 0;
-            Pushes = 0; Steps = 0; shifts.Clear(); Revving = false; Rev = 0; LastShift = -1; RollWindow(); spooling = false; queuedShift = -1;
+            Pushes = 0; Steps = 0; shifts.Clear(); Revving = false; Rev = CatchRev; revThr = 0.6f; bogT = 0f; LastShift = -1; RollWindow(); spooling = false; queuedShift = -1;
             PerfectStreak = 0; BestPerfect = 0;
             VentsLeft = Tune.VentsPerRun;
             report = new RunReport { ceiling = ceiling, grace = grace, limit = limit, startHeat = Heat, catalysts = Sockets };
@@ -583,14 +583,33 @@ namespace GrandEngine
         }
 
         // v6.6 gear shift: hold SPACE to rev, release inside the window to shift.
-        public void BeginRev()
+        // Rev Bench (2026-12-02): the revs are continuous like the lab's EN.x. Gas climbs from wherever the needle is now
+        // (no reset), a shift drops it by the gear ratio and it climbs again while the gas is still held, off the gas it falls.
+        public const float CatchRev = 0.18f; // lab catchEngine: x = 0.18, thr = 0.6
+        public void BeginRev() => BeginRev(false);
+        public void BeginRev(bool quiet)
         {
             if (State != EngineState.Burning || Revving) return;
             int cost = PushCostNow;
-            if (Count < cost) { Flash?.Invoke($"NEED {cost} FUEL TO PUSH", new Color(1f, 0.6f, 0.3f)); return; }
-            Revving = true; Rev = RevCurve.Start; revThr = 0f;
+            if (Count < cost) { if (!quiet) Flash?.Invoke($"NEED {cost} FUEL TO PUSH", new Color(1f, 0.6f, 0.3f)); return; }
+            Revving = true;
+            RevStarted?.Invoke(this);
         }
-        float revThr;
+        float revThr, bogT;
+        public float Throttle => revThr;
+        public static System.Action<EngineCore> RevStarted;
+        public static System.Action<EngineCore, int, float> RevGraded; // engine, grade (0 short 1 good 2 perfect 3 over), rev at the release
+
+        // lab resolveShift: rpm x gearDrop into the next gear; in top gear x 0.8
+        void GearDropRev(int r)
+        {
+            int gear = Mathf.Min(Pushes + (spooling ? 1 : 0) + 1, DraftOne.Gears);
+            if (gear >= DraftOne.Gears) Rev = Mathf.Max(0f, Rev * 0.8f);
+            else { var p = RevPreset; float rpm = p.idle + Rev * (p.red - p.idle); Rev = Mathf.Max(0f, (rpm * DraftOne.GearDrop - p.idle) / (p.red - p.idle)); }
+            if (r == 0) bogT = Knobs.Get("rev_bog_s", 0.35f);
+        }
+        static EnginePreset revPreset;
+        static EnginePreset RevPreset => revPreset ??= EnginePreset.I6().Scaled(DraftOne.Size, DraftOne.Fast);
 
         public void ReleaseRev()
         {
@@ -599,6 +618,8 @@ namespace GrandEngine
             if (State != EngineState.Burning) return;
             int r = Tune.Grade(Rev, WinCenter, WinHalf, WinHalf * EngineTree.PerfectFrac);
             Telemetry.Log("shift", "result", Tune.ShiftName[r], "rev", Rev, "win_lo", WinLo, "win_hi", WinHi, "heat", Heat, "in_red", InRed);
+            RevGraded?.Invoke(this, r, Rev);
+            GearDropRev(r);
             if (DraftOne.On) ShiftSounds.Shift(r); // Draft 1: the shift sounds on the release, like the lab
             if (spooling) { queuedShift = r; Telemetry.Log("shift_held", "result", Tune.ShiftName[r], "spool_t", spoolT); return; } // lands at the spool end
             Push(r);
@@ -608,7 +629,7 @@ namespace GrandEngine
         public void CancelRev()
         {
             if (!Revving) return;
-            Revving = false; Rev = 0;
+            Revving = false; // the revs fall back from here (no snap to zero)
             Telemetry.Log("rev_cancel");
         }
 
@@ -797,15 +818,18 @@ namespace GrandEngine
                 if (eatT >= Tune.BurnEat) { eatT = 0; if (contents.Count > (Time.time - burnStart < BurnFloor ? 1 : 0)) contents.RemoveAt(0); } // the floor keeps the last item until it passes
                 handItems = Mathf.Min(handItems, contents.Count);
                 if (InRed && !redWarned) { redWarned = true; Flash?.Invoke("IN THE RED: PAYS DOUBLE. HOW FAR WILL IT GO?", new Color(1f, 0.35f, 0.25f)); Telemetry.Log("enter_red", "heat", Heat, "pushes", Pushes, "seconds", Time.time - burnStart); }
-                if (Revving && State == EngineState.Burning)
+                if (State == EngineState.Burning)
                 {
-                    // Playtest 1 item 7: the lab's natural curve (studio.html soundTick): the needle climbs fast, then slows toward redline
-                    revThr += (1f - revThr) * Mathf.Min(1f, dt * 9f / DraftOne.Weight);
+                    // Playtest 1 item 7: the lab's natural curve (studio.html soundTick): the needle climbs fast, then slows toward redline.
+                    // Runs every frame of the burn (lab: EN.x is continuous): on the gas it climbs, off it falls.
+                    bool gas = Revving;
+                    revThr += ((gas ? 1f : 0f) - revThr) * Mathf.Min(1f, dt * 9f / DraftOne.Weight);
+                    if (bogT > 0f) bogT -= dt;
                     int gear = Mathf.Min(Pushes + (spooling ? 1 : 0) + 1, DraftOne.Gears); // mid-spool the rev is already in the next gear
-                    float up = DraftOne.RevSpeed * RevCurve.K * RevCurve.Torque(Rev) * revThr / (1f + DraftOne.GearSlow * (gear - 1)) * (spooling ? SpoolRevMult : 1f);
+                    float up = DraftOne.RevSpeed * RevCurve.K * RevCurve.Torque(Rev) * revThr / (1f + DraftOne.GearSlow * (gear - 1)) * (spooling ? SpoolRevMult : 1f) * (bogT > 0f ? 0.35f : 1f);
                     float down = (1f - revThr) * (0.35f + 1.1f * Rev) * 0.9f / DraftOne.Weight;
                     Rev = Mathf.Max(0f, Rev + (up - down) * dt);
-                    if (Rev >= 1f) { Rev = 1f; ReleaseRev(); }
+                    if (Rev >= 1f) { Rev = 1f; if (gas) ReleaseRev(); }
                 }
                 if (State == EngineState.Burning && contents.Count == 0) { Ship(true); return; }
             }

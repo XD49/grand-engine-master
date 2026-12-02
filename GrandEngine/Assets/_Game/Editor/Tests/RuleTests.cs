@@ -11,7 +11,8 @@ namespace GrandEngine.Tests
     public class RuleTests
     {
         // ---------------- the shift grade (engine shift and strike call share it) ----------------
-        const float C = 0.85f, H = Tune.WinHalf; // a window centre inside the Draft 1 zone 0.77-0.93
+        const float C = 0.85f; // a window centre inside the Draft 1 zone 0.77-0.93
+        static float H => Tune.WinHalf; // a knob now (win_half, Rev Bench)
         static float P => H * 0.23f;           // Draft 1 perfect share
 
         [TestCase(0.70f, 0, TestName = "Grade: well before the window is short")]

@@ -163,7 +163,8 @@ namespace GrandEngine
             // Engine Draft 1 left hand: hold Q for gas, press E to shift; let go of Q without E and the revs just fall back
             if (!Fight.On && eng.Running)
             {
-                if (In.Down(K.Gas) && !eng.Revving) { eng.BeginRev(); qRev = eng.Revving; }
+                // the gas is held, not tapped: still held after a shift, the next rev starts at once (lab: EN.gas stays on)
+                if (In.Held(K.Gas) && !eng.Revving) { eng.BeginRev(!In.Down(K.Gas)); qRev = eng.Revving; }
                 if (qRev && eng.Revving && In.Down(K.ShiftUp)) { eng.ReleaseRev(); qRev = false; eLatch = true; }
                 else if (qRev && eng.Revving && !In.Held(K.Gas)) { eng.CancelRev(); qRev = false; }
             }
