@@ -61,7 +61,7 @@ GM's B, "The Coolant Side", adds a new resource. It doesn't fit tier 4 (no new r
 - **What it does** (the other half of Clinker):
   - **Quench:** feed coolant after a ship and H drops fast. The engine can go straight to a cool re-ignite without the carry-over start near the red. This is the safe way to run Clinker hot burns back to back.
   - **Cooled bearings (GM name):** shaft speed can go past ×2 to ×2.5 without wearing bearings.
-  - **Quenched steel** (tier 5 material): tempered steel + coolant in the assembler. It feeds tier 5's top parts.
+  - **Quenched steel** (tier 5 material): **steel bar** + coolant in the assembler (GM agreed 12-03; was tempered steel). It feeds tier 5's top parts.
 - **The tension:** springs are out past the edge, in the cold. Pumps are raid targets, and the pools freeze over while the engine is cold (A1), so the pumps stop.
 - **Naming guard:** keep it clear of **Water jackets**, the heat upgrade tree's rename. "Coolant jackets" may be too close; GM to name.
 - **Size:** it needs a new resource, a pump building, 2–3 parts, research columns 12–14, pool art, and a director yes. Do it only after the pacing card is decided.
@@ -69,4 +69,4 @@ GM's B, "The Coolant Side", adds a new resource. It doesn't fit tier 4 (no new r
 ### Tier 5 names (GM, PROPOSED, 12-03) — held until the pacing card is decided
 - **Spring pump** (building) · **Coolant cask** (item) · **Quench** (tech: fast H drop after a ship) · **Cooled bearings** (in place of "coolant jackets": the old bronze blocks have coolant channels; clear of Water jackets) · **Quenched steel** (material).
 - Lore line: "The god's coolant came back through the west; the springs past the wall still move."
-- GM's flag: tempered → quenched is backwards from real metalwork (quench, then temper). **Systems' fix if wanted:** make quenched steel from **steel bar** + coolant instead of tempered steel. Then the order reads right, and tempered steel stays tier 3's material.
+- GM's flag: tempered → quenched is backwards from real metalwork (quench, then temper). **Fix, agreed by GM (12-03):** quenched steel is made from **steel bar** + coolant, not tempered steel. The order reads right, and tempered steel stays tier 3's material. Use this when tier 5 comes back.
