@@ -10,6 +10,25 @@ Kept current after every work stretch, so the move back home (after 2026-12-04 1
 
 **Director's answers (listening page, 16:43 UTC 12-02):** picks good shift A, perfect v1 A, perfect v2 A, missed shift B (Lead mails home to lock). Heat: "end (near red) more intense and raising in shift". Glowplug: "too comic, want scary, intimidating". Part 4 raiders: "Wrong ideas... sound like comic... want more realistic dangerous sound". Redo plan sent to the Lead: real recordings layered and processed (pitch down, saturation, sub, outdoor reverb), no clean sweeps; heat ramp = steeper pitch rise in the last 20% plus grit. Downloads proposed (need the director's yes): Freesound CC0 picks (~100 MB, needs a human login) or Sonniss GDC bundle packs. Open: "animal" layer vs GM's no-animal family rule.
 
+## Next task (director's v11 answers, 12-03 19:10Z, relayed by the Lead): listening v12
+
+Put items 1 and 2 at the top of v12. Leave files uncommitted and send the Lead the file list.
+
+1. **Heat round 5.** Make A, B and C again (drive, bitcrush, detuned beating) with the pitch range cut by 50%: start higher when cold and end lower at the red.
+   - Director: "can we have all A / B / C but with the range reduce 50% so it start higher and end lower".
+   - Code: `studio.html`, the round 4 block. Today `sqF=55*Math.pow(2,4.3*cq)` covers 4.3 octaves (55 Hz to about 1086 Hz).
+   - A 50% range is about 2.15 octaves centred on the same mid, e.g. `sqF=245*Math.pow(2,2.15*cq)` (about 245 Hz to 1086 Hz). Or centre it geometrically: about 110 Hz to about 490 Hz. Pick one and state it on the page; the centred version is likely the director's intent ("start higher AND end lower").
+   - Add it as a new knob or mode (e.g. `heatSqRange`, default 1 = round 4) so round 4 still renders identically.
+   - Add a `--round5` block in `tools/sound/render_heat.js` (copy the round 4 block).
+   - Re-run the shift cue mask check (scratchpad `shiftcue_mask4.py`, rebuild it if the scratchpad is gone: game gear-1..3 at RMS -4, engine scaled so round 2 rev = -14, per-band and broadband clearance at 2.2 s and 5.7 s of near_red).
+2. **Seizer death redo.** Make `seizer_5_death` a giant collapse: falling to the ground, a huge ground impact, loud, rewarding and scary. Keep the other four Seizer clips.
+   - Director: "the death sound need be bigger.. like giant death .. falling to the ground.. it needs to be loud and rewarding for the player.. and scary".
+   - Script: `tools/sound/render_seizer_places.py`, `seizer_death()`. Use `step()` / grav_xl layers scaled up, long iron groan, debris rain, sub thump (hp 30), engine dying; no open roar (hidden breath rule).
+   - Usage: `python tools/sound/render_seizer_places.py <rsrc> <out> seizer_5_death`.
+3. **Places: DECIDED 12-03 "All right, keep going".** Mark row 12 places as kept. The Seizer is "right idea" (keep steps, seize, firebox, hit).
+
+v12 page: start from `studio-board/listening/sound-listen.html` (v11). Remove the answered parts (round 4 heat, the Seizer verdict, places). Add round 5 heat (A/B/C strips + near red) and the new death clip, keep the submit and DB code, and don't delete past submissions. mp3: `ffmpeg -loglevel error -y -i in.wav -codec:a libmp3lame -q:a 2 out.mp3`. Page clips: gated RMS -20 dBFS, peak <= -1 dBFS; heat clips at Lab level.
+
 ## Open tasks
 | # | Task | Status | Files | Next step |
 |---|---|---|---|---|
