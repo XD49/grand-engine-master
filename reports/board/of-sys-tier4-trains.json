@@ -1,0 +1,59 @@
+{
+ "dept": "systems",
+ "cards": [
+  {
+   "id": "of-sys-tier4-trains",
+   "title": "Tier 4: Line Shafts, trains and outposts",
+   "question": "Keep Line Shafts for tier 4 and add trains with far outposts as a later tier, swap tier 4 to trains, or have no trains at all?",
+   "summary": "Your questions, answered. Line Shafts do the same job as a train (bring goods home faster), but in a different shape: a fixed fast line from each face of the engine, with no vehicles or stations. Trains are in the older concept docs. Small outposts exist today, just outside the wall. Far outposts don't, because today's map is too small to need them.",
+   "details": [
+    "Is Line Shafts our train? Half yes. Like a train it moves goods faster from the edges. Unlike a train, it is fixed: one straight shaft from each face, 30 m long (45 after research), driving a fast belt. There's no route to plan, no vehicle and no station. It's closer to Factorio's express belt main line than to its trains.",
+    "Is a train in the concept? Yes, in the older plans, but nothing is locked. The first tech-tree plan had rails at tier 2 and full trains at tier 4. The big-world-map plan had trains as slice 4, after power pylons. The v7 plan had 'the Line', rail-like routes with stations that bring ore from far outposts. The brainstorm had a continent of old engines linked by trains. Those tiers were rebuilt since, and today's tiers 2-4 are steel, clinker and shafts.",
+    "Do we have outposts? Small ones. Ring 2 ore lies just outside the wall (56-66 m from the face), and the Level Designer calls it the first outpost: 'guard the outpost or the wall?'. Nests and their clinker craters are out there too. Veins never run out (your pick on sys-veins), so nothing forces you far from home yet.",
+    "Why not trains now: the locked map is 240 m across and the farthest ore is ~70 m from the engine. Belts reach it in about 30 s. A train needs long distances to pay off, plus rails, stations, a vehicle and routing: the biggest single build in the game.",
+    "Your pacing note fits shafts: research is slower and the player's job is to make the factory more efficient. Shafts are an efficiency leap inside the walls. Trains are an expansion leap, and they belong with a bigger map.",
+    "Middle pacing ends today's content at ~280-300 min, so more tiers are needed after tier 4 anyway. Far outposts and trains are a strong candidate for that later tier (with Coolant from the west as another).",
+    "Bigger map for a train tier: about 800 m across, with far-only ore (ore that only exists out there) to pull you out, since veins never run out. That's a Level Designer and director call later, not now."
+   ],
+   "images": [
+    {
+     "file": "reports/board/img/Systems - Tier 4 shafts vs trains.png",
+     "caption": "Left: today's map, tier 4 Line Shafts inside the wall. Right: a later tier with a bigger map, far outposts and train lines (flat top view, rough scale)"
+    }
+   ],
+   "table": {
+    "columns": ["", "Shafts now, trains later", "Trains now", "Shafts only"],
+    "rows": [
+     ["Tier 4", "Line Shafts (as planned)", "Trains replace shafts", "Line Shafts"],
+     ["Trains", "a later tier (5+), with far outposts", "tier 4", "never"],
+     ["Map", "grows when trains come", "today's 240 m (trains feel unneeded)", "stays 240 m"],
+     ["Build size, tier 4", "small (reuses meshes)", "very big (rail, stations, vehicle, routing)", "small"],
+     ["West face 'Drive End' (decided)", "fits", "loses its reason", "fits"]
+    ]
+   },
+   "recommended": "shafts_then_trains",
+   "options": [
+    {
+     "id": "shafts_then_trains",
+     "label": "Shafts now, trains later",
+     "detail": "Keep Line Shafts for tier 4. Plan far outposts and trains as a later tier (5+), when the map grows and far-only ore gives a reason to go out.",
+     "examples": ["Keeps tier 4 small", "Trains arrive when distances need them", "Systems pick"]
+    },
+    {
+     "id": "trains_now",
+     "label": "Trains at tier 4",
+     "detail": "Drop Line Shafts. Tier 4 becomes rails, stations and a train running out to the ring 2 ore past the wall.",
+     "examples": ["The classic Factorio leap", "Short runs on today's map", "Biggest build, and the Drive End salvage loses its job"]
+    },
+    {
+     "id": "shafts_only",
+     "label": "No trains",
+     "detail": "Keep Line Shafts and never add trains. Outposts stay small: ring 2 ore past the wall, plus the nest craters.",
+     "examples": ["Smallest scope", "The game stays inside one court"]
+    }
+   ],
+   "report": "reports/explore/Systems - Tier 4 content plan.md"
+  }
+ ],
+ "needs": "A pick (answer to the director's REVISE note on of-sys-tier4-leap, PROPOSED)."
+}

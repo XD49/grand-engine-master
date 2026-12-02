@@ -30,7 +30,7 @@ Names are GM drafts (Loop names v0, section 5b); they go to the director with th
 | guard | the herald Knocker at the first nest; later nests get 1–2 Knockers | |
 
 ## 2. The strike arc: from precious to constant
-Rarity comes from **how fast ships fill the stroke charge** and **how many strokes you can hold**. Both grow with tiers through research ("Stroke charge I–V", GM draft). Enemies grow faster still: Knocker packs at tier 4, flyers at tier 5, the Backdraught at tier 6.
+Rarity comes from **how fast ships fill the stroke charge** and **how many strokes you can hold**. Both grow with tiers through research ("Stroke charge I–V", GM draft; **PROPOSED future tech-tree item, not M1**, see §3b). Enemies grow faster still: Knocker packs at tier 4, flyers at tier 5, the Backdraught at tier 6.
 
 | Tier (play time, rough) | Ships per stroke | Stored (max) | Floor between strikes | Strokes per raid, typical | Feel |
 |---|---|---|---|---|---|
@@ -63,11 +63,11 @@ Rarity comes from **how fast ships fill the stroke charge** and **how many strok
 - **The Service Crate's stroke charge** is a deliberate link: in the mid game, factory shells can top up the precious strike.
 
 ## 3b. Re-timed to the current pacing (PROPOSED, 12-03)
-**This is re-checked once the director picks pacing (card of-sys-pacing).** It is timed to the card's recommended **Middle** option, with the **Fast** minutes alongside. Fast is today's build, tier 4 at ~175.
+**LOCKED to the Middle column (12-03):** the director picked **Middle** on of-sys-pacing. The times stay **PROPOSED until the bot runs** check them (pacing spec: `Systems - Pacing Middle Coder spec.md`). The Fast column is kept only for reference; it's today's build before the pacing change.
 
 **Tier windows (minutes, estimates):**
 
-| Tier | Middle ★ | Fast |
+| Tier | **Middle (decided)** | Fast (reference) |
 |---|---|---|
 | 1 Automation | 25–100 | 25–100 |
 | 2 Steel and the east | 100–140 | 100–125 |
@@ -75,9 +75,9 @@ Rarity comes from **how fast ships fill the stroke charge** and **how many strok
 | 4 Shafts and the west | 215–~290 (content ends) | 175–~220 (content ends) |
 | 5, 6 | not in content yet | not in content yet |
 
-**Roster unlocks** (names: GM's G2 card, PROPOSED renames in brackets):
+**Roster unlocks** (names: GM's G2 card, **DECIDED** A: Piston Ring, Full Cycle):
 
-| # | Call-down | Old time | Rule kept | Middle ★ | Fast |
+| # | Call-down | Old time | Rule kept | **Middle (decided)** | Fast (reference) |
 |---|---|---|---|---|---|
 | 1 | Power Stroke | ~0:50 | first nest (nest 1 spotted) | **~35** | ~35 |
 | 2 | Service Crate | ~4:00 | late tier 2 (locked) | **~130** | ~118 |
@@ -96,7 +96,7 @@ Rarity comes from **how fast ships fill the stroke charge** and **how many strok
   - tier 4: 2 ships, 5 stored.
   - The "constant" rows (tiers 5–6) wait for those tiers.
   - At a ship every ~40 s in tier 1, a stroke still comes about every 7 min, so the rarity feel holds.
-- **Gap:** the "Stroke charge I–V" research in §2 isn't in techs.csv. Today the stroke rate is fixed per tier. It's not needed for this re-time; flagged for the tech list later.
+- **Stroke charge I–V: PROPOSED future tech-tree item, not M1.** It was never briefed and isn't in the build. Today the charge comes from ships (`StrikeCall.OnShip`, `stroke_ship_cap` 2) and hunter kills (`hunter_kill_charge` 0.03), and the store size is fixed in `StrikeCall`. Nothing gets built until the director says so. (Home Lead, 12-03.)
 - **Spacing check (Middle):** the call-downs land ~20–25 min apart in 130–225, so each one is a beat of its own and never doubles up with a pry bar.
   - Fast squeezes 118–185 to ~15–20 min apart: still fine.
 

@@ -1,5 +1,5 @@
 # West face "The Drive End": salvage numbers check (Systems, explore)
-office-Systems, 2026-12-03. **PROPOSED.** This checks GM's option A (`wt-gm/reports/explore/GM - West face (side 2).md`) against the tier 4 plan (`Systems - Tier 4 content plan.md`, Line Shafts).
+office-Systems, 2026-12-03. **The west face is DECIDED A, the Drive End (director, 12-03). The salvage numbers here are still PROPOSED until the build checks them.** This checks GM's option A (`wt-gm/reports/explore/GM - West face (side 2).md`) against the tier 4 plan (`Systems - Tier 4 content plan.md`, Line Shafts).
 
 **Verdict: it works.** The buried bronze bearing blocks can be salvage that pays for **about half** of tier 4's shaft bearings, with **no new resource and no new item type**. Prying a block gives a ready Shaft bearing.
 
