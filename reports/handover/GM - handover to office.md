@@ -43,7 +43,7 @@
   - Siphons want your fuel; Glowplugs want your **heat** (the warmest thing outside the engine). The Glowplug's head could be the J4 hot plug.
   - A cracked engine is "the Stall" (the small word); the Great Burnout was the world's own stall.
   - Frost is the engine's heat made visible: the heat line = the build line = the frost line.
-- **Edge-name ideas not yet on a card:** the Cold Smoke, the Pall, the Smother, the Dead Air, the Soot Sea. (The Blow-by look was locked as a dark rolling bank, so names that fit smoke or a wall are strongest.)
+- **(Settled: the edge zone is the Cold Smoke, locked 12-01. Old idea list, for reference only:)** the Cold Smoke, the Pall, the Smother, the Dead Air, the Soot Sea. (The Blow-by look was locked as a dark rolling bank, so names that fit smoke or a wall are strongest.)
 
 ## 3. What stays on the home PC
 - **Blender mockups:** `tools/blender/gm_cylinder_camera_mockup.py` has `ROOT = "D:/Game Dev/Dopamine Factory"` hard-coded. It needs Blender 5.1 plus the FBX files at `GrandEngine/Assets/_Game/Art/Layout/PH_EngineOutline_s0_v12.fbx` and `ArtSource/Environment/EngineGreyBox/LD_EngineGB_s0_row73_v07c.fbx`. Run it with `GM_V1=1 GM_V2=1`. Re-renders of the camera sheets stay home, unless the office installs Blender 5.1 and changes ROOT.
