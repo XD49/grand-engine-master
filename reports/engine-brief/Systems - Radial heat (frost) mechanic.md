@@ -103,3 +103,8 @@ The earlier "+10" sections above are replaced by this. Director yes on the heat 
 - **Knob change:** `heat_per_stage_m` 10 → 15 (`heat_base_m` 46 unchanged).
 - **The first 10 minutes:** unchanged; at stage 0 the heat is 22.5 m out of the face. With "everything needs heat", the first belts must also stay inside that, which they do (ring 0 is 14.5–16.5 m out).
 - **Code:** `Building.CanPlace` gets a heat check (`Power.Covers`) for every kind except a wall on `Gasket.Says` footing tiles.
+
+## Coder build check 2026-12-02 (seed 2, bot 20)
+- ✓ 0 too-cold fails, first burn 0.8 min, 15 burns 0 meltdowns, raid held, stage 3 at 19 min; R 50 → 65/68 (swell) → 89.
+- **Gap:** the ±45° ring-1 clamp is not in the data. `ore_ring1_spread_deg` is still 160, so 12/18 ring-1 veins are in sealed quarters on seed 2. **Set 70** (±35°; jitter 3.5° plus a patch about ±5° wide = end patches at about 44°). Csv edit only (Lead/Coder).
+- Nothing buildable before the first ignite: as designed (the south front starts at first fire).

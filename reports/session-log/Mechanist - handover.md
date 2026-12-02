@@ -110,3 +110,7 @@ GM, the team role that owns engine truth, lore and names (the Lexicon). Rules: `
 - Done: Trays doc §7 = the **Offering Table** ("bar shelf" on screen): brass top 0.5 m on 4 low round pillars, 3 gutter spouts, 3 inlaid plus marks as future sorting zones. Stairs: GM prefers cut into the face (1 tile in, or flush if step 1 allows); sent to Systems, who sets the numbers with the LD.
 - Uncommitted for the Lead: reports/engine-brief/GM - Trays, forecourt and smoke fronts v0.md, GM - Lever position.md, Mechanist - Lexicon v0.md (Pulpit plates), this note.
 - Next: Systems' stair numbers → check head room and lore; cracked-engine mend with Systems; Governor crown + north wear with Art in the shape step; a Gasket/Blow-by names card with a picture, if the Lead wants one.
+
+## Rule 9 (Lead, 2026-12-02)
+- No cross-department talk or reviews unless the director asks, or the design changes gameplay a lot (like the engine). Report to the Lead only.
+- Done before rule 9: Inspection Port v01 OK (power panel stays solid); lever box glyphs v03 OK with the fix that the four-stroke glyph reads clockwise (power bottom right); "too cold" wording OK'd to UI; P2 shelf read to Systems. Uncommitted: GM - Engine details lore list.md (clockwise note), GM - Trays doc §7 GM read, this note.

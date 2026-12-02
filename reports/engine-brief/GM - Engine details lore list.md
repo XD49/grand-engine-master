@@ -58,3 +58,7 @@ Letters or alphabets; fantasy runes; skulls, faces, statues of people; gothic ar
 - Glow: one emissive strip per side with a per-dot index; the shader lights index ≤ firing phase (Coder, later; no extra draw calls).
 - Governor crown: tested in the shape step (after the play test). Keep the arms short and the spindle tall so the tip stays a point (GM agrees).
 - Still to show: north frost, impact marks at the north foot, fresh soot and oil on restored quarters (needs a north view).
+
+## The four-stroke glyph reads clockwise (GM, 2026-12-02, for the lever box glyphs v03)
+- 2×2 panels, **clockwise from top left**: intake (down chevron) TL → squeeze (two bars) TR → **power (filled) BR** → breathe (up chevron) BL, then back to intake. It's a cycle, so it turns like the crank; breathe sits next to intake, where the next cycle starts.
+- This applies everywhere the glyph appears (lever box, the Inspection Port grate, the board symbol).
