@@ -6,7 +6,7 @@ Kept current after every work stretch, so the move back home (after 2026-12-04 1
 
 **Listening page v5 (2026-12-02):** has a **Submit my answers** button that writes one document per submit to the artifact db collection `submissions` (fields `at`, `by`, `text`, `picks`, `notes`, `revisions[]`); read it with ArtifactData list. Every pair and every clip has an "Ask for a revision" option with its own note. Copy my answers is kept as a fallback. The Glowplug tell sizzle now climbs in 3 steps, synced with Art's heat collar.
 
-**Director's order (2026-12-02 ~16:00Z): the World Book is everyone's only main job.** Reward A/B, heat and the Coder mix ask wait. Book files written (uncommitted, `reports/world-book/`): `08 - Sound.md` (the full chapter: rules, engine voice, machines, places, creatures, Driver, call-downs, screen sounds, 8 gaps), plus Sound parts `02`, `03`, `04`, `05`, `06` (drafts ahead of GM's chapters; align when GM's text lands), plus the earlier `01` and `05a`. Next: Siphon, Knocker and raid-warning synth sketches for chapter 5/8, if the Lead OKs it.
+**Director's order (2026-12-02 ~16:00Z): the World Book is everyone's only main job.** Reward A/B, heat and the Coder mix ask wait. Book files written (uncommitted, `reports/world-book/`): `08 - Sound.md` (the full chapter: rules, engine voice, machines, places, creatures, Driver, call-downs, screen sounds, 8 gaps), plus Sound parts `02`, `03`, `04` (now aligned to GM's chapters 2-4) and `05`, `06` (drafts ahead of GM; align when GM's ch5/ch6 land), plus the earlier `01` and `05a`. Next: Siphon, Knocker and raid-warning synth sketches for chapter 5/8, if the Lead OKs it.
 
 ## Open tasks
 | # | Task | Status | Files | Next step |
