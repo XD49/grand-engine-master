@@ -28,6 +28,8 @@ Master = 1.8 m for scale. Health is counted in gun shots (1 damage per shot, 10 
 | **Fed / cold** | While 2 or more Siphons stand at its firebox, it is fed (full speed). Kill them and it goes **cold**: speed ×0.6 and firebox damage ×1.5 until fed again | feeders 2, cold ×0.6 / ×1.5 |
 | **Smash through** | Too long to turn in building gaps: it breaks through what blocks it, like the Knocker | building damage 10 per hit |
 
+**Arms and the firebox (Art final look v01 note, 2026-12-02):** the hooked arms hang **wider**, not lower, so the firebox door shows from the side as well as the front. The arms' reach should match the seize reach (~4 m from the body), so the player reads the grab range from the arms. The stomp uses the legs and is not affected. Lower arms would cover the door from the front at chest height, so not lower.
+
 **Time to kill (target):** with the gun on the firebox at full strength, about 7 mags (~30 s of hits). Cold, about 5 mags. A perfect Power Stroke does ×2 against it (~50), so a good fight is 60–120 s.
 
 ## 4. Fit (checked in v0)
