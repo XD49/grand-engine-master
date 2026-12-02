@@ -1,0 +1,63 @@
+{
+ "glb": "knocker_a_tripo_C_mv_quad_v02.fbx",
+ "mode": "palette",
+ "glb_parts": 1,
+ "glb_big_parts_150t": 1,
+ "glb_part_tris": [
+  7087
+ ],
+ "rot_deg": 0.0,
+ "faces": 4428,
+ "face_kinds": {
+  "tri": 1769,
+  "quad": 2659,
+  "ngon": 0
+ },
+ "tris": 7087,
+ "verts": 4381,
+ "size_m": [
+  2.51,
+  4.02,
+  5.0
+ ],
+ "height_m": 5.0,
+ "loose_parts": 206,
+ "biggest_parts": [
+  758,
+  241,
+  240,
+  132,
+  104,
+  85
+ ],
+ "open_edges": 1465,
+ "non_manifold_edges": 1593,
+ "welded_parts": 206,
+ "welded_biggest": [
+  758,
+  241,
+  240,
+  132,
+  104,
+  85
+ ],
+ "welded_small_parts_under_20v": 168,
+ "welded_open_edges": 1465,
+ "welded_non_manifold": 1593,
+ "color_steps": [
+  0.0112,
+  0.019,
+  0.0527,
+  0.0998
+ ],
+ "tiny_faces": 0,
+ "slit_at": [
+  1.25,
+  0.0,
+  2.9
+ ],
+ "texture": [
+  2048,
+  2048
+ ]
+}
