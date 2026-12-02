@@ -31,8 +31,8 @@ Every palette colour drawn as a grey bar against the floor line (v02: `#383838`)
 | Family | Material | Values | Where |
 |---|---|---|---|
 | Ancient structure | stone + cast iron | `#8A8070`, `#5C5852`, shade `#6E6862` | steps, walls, towers; cut C script |
-| Ancient holy / working | dark bronze | `#6E5236`, `#5A4230`, worn `#86673F`; verdigris `#6F8A72` in recesses only | wheels, grates, crown, shelf top |
-| Ancient, touched by hands | brass, only where hands wear it | Lectern brass `#B08A48`, worn `#D8A24A` | lever grips, the Lectern, a crank's rubbed edge; never a whole part |
+| Ancient holy / working | dark bronze | `#6E5236`, `#5A4230`, worn `#86673F`; verdigris `#6F8A72` in recesses only | wheels, grates (the Inspection Port), crown |
+| Ancient, touched by hands | brass, only where hands wear it | Lectern brass `#B08A48`, worn `#D8A24A` | lever grips, the Lectern, a crank's rubbed edge, the bar shelf top, the tray rims; never a whole part |
 | The Master's | bolted steel | `#6B6E78`, hi `#8E9199`, yours `#F2B226`, stencil `#1E1E1E` | every build: plates, bolts, welds, hazard stripes |
 | Raiders' | rust + stolen scrap | `#6A2E28`, worn `#8A4A3A`, blued `#4E5A6E`, burnished `#A39784` | hoses, pistons, sacks, lantern glass |
 | Land | dust, frost, salt, coolant | dust `#7A6C5A`, frost cap `#D8DCE0`, salt `#ECE8DC`, coolant green `#9FC2A0` | ground, frost crust, salt pans, springs |
