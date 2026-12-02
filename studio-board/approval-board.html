@@ -144,7 +144,13 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
 .err { color: var(--hold); font-size: 0.85rem; margin: 0; }
 @media (prefers-reduced-motion: no-preference) { .card { transition: border-color .2s; } }
 [hidden] { display: none !important; }
-.seg.two { grid-template-columns: repeat(2, 1fr); }
+.seg.two { grid-template-columns: repeat(3, 1fr); }
+.msg { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.msg:last-child { border-bottom: 0; }
+.msg .mh { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.msg .mh b { font-weight: 600; }
+.msg .mt { white-space: pre-wrap; font-size: 0.9rem; margin: 4px 0 0; overflow-wrap: anywhere; }
+.msg .meta { font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); }
 .seg button[data-v] { color: var(--ink); }
 .seg button[data-v][aria-pressed="true"] { background: var(--ink); color: var(--panel); }
 .meter { display: grid; gap: 6px; }
@@ -181,6 +187,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
     <div class="seg two" role="group" aria-label="View">
       <button type="button" data-v="board" aria-pressed="true">Decisions</button>
       <button type="button" data-v="studio" aria-pressed="false">Studio</button>
+      <button type="button" data-v="inbox" aria-pressed="false">Inbox</button>
     </div>
     <div class="seg" id="filterSeg" role="group" aria-label="Show">
       <button type="button" id="f-open" data-f="open" aria-pressed="true">Waiting</button>
@@ -195,6 +202,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
     <p class="note" id="status">Loading the decisions the department chats are waiting on…</p>
   </div>
   <div class="wrap" id="studio" hidden></div>
+  <div class="wrap" id="inbox" hidden></div>
 </main>
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Picture">
@@ -231,7 +239,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
   function setFilter(f) {
     filter = f;
     try { localStorage.setItem("ab-filter", f); } catch (e) {}
-    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === f)));
+    document.querySelectorAll("#filterSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === f)));
     render();
   }
   document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setFilter(b.dataset.f)));
@@ -459,8 +467,8 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
     view = v;
     try { localStorage.setItem("ab-view", v); } catch (e) {}
     document.querySelectorAll(".seg button[data-v]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
-    $("#list").hidden = v !== "board"; $("#filterSeg").hidden = v !== "board"; $("#studio").hidden = v !== "studio";
-    renderStudio();
+    $("#list").hidden = v !== "board"; $("#filterSeg").hidden = v !== "board"; $("#studio").hidden = v !== "studio"; $("#inbox").hidden = v !== "inbox";
+    renderStudio(); renderInbox();
   }
   document.querySelectorAll(".seg button[data-v]").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
   function windowHours(label) { const l = String(label || "").toLowerCase(); if (l.includes("week")) return 168; const m = l.match(/(\d+)\s*-?\s*h/); return m ? Number(m[1]) : 0; }
@@ -520,15 +528,37 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
     });
     d.append(dc); s.append(d);
   }
-  setInterval(() => { if (view === "studio") renderStudio(); }, 60000);
+  setInterval(() => { if (view === "studio") renderStudio(); if (view === "inbox") renderInbox(); }, 60000);
+
+  // ---- Inbox view: messages between the two Leads (this PC and the office PC), collection "inbox" ----
+  // doc: {from, to, kind: brief|report|question|note, text, at, status: new|read|done}
+  let inbox = [], inboxLoaded = false;
+  function renderInbox() {
+    const s = $("#inbox"); if (s.hidden) return; s.textContent = "";
+    if (!db) { s.append(el("p", "note", inboxLoaded ? "The inbox can't reach its data in this view. Open it on claude.ai while signed in." : "Loading the inbox…")); return; }
+    const sec = el("section", "dept");
+    const h = el("div", "deptHead"); h.append(el("h2", null, "Inbox"), el("span", null, inbox.filter(m => m.status === "new").length + " unread")); sec.append(h);
+    const c = el("div", "card");
+    if (!inbox.length) c.append(el("p", "empty", "No messages yet. The Leads on both computers write here: briefs one way, reports the other."));
+    inbox.slice().sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))).slice(0, 60).forEach(m => {
+      const r = el("div", "msg");
+      const st = ["new", "read", "done"].includes(m.status) ? m.status : "new";
+      const hd = el("div", "mh");
+      hd.append(el("b", null, String(m.from || "?") + " → " + String(m.to || "?")), el("span", "st " + (st === "new" ? "waiting" : st === "read" ? "working" : "idle"), { new: "New", read: "Read", done: "Done" }[st]));
+      const meta = el("span", "meta"); meta.textContent = [m.kind ? String(m.kind) : "", m.at ? ago(m.at) : ""].filter(Boolean).join(" · "); hd.append(meta);
+      r.append(hd, el("p", "mt", String(m.text || "")));
+      c.append(r);
+    });
+    sec.append(c); s.append(sec);
+  }
 
   async function start() {
     const claude = window.claude;
-    if (!claude || !claude.use) { loaded = true; studioLoaded = true; render(); renderStudio(); return; }
+    if (!claude || !claude.use) { loaded = true; studioLoaded = true; inboxLoaded = true; render(); renderStudio(); renderInbox(); return; }
     db = await claude.use("db");
     const user = await claude.use("user");
     if (user) { try { const w = await user.can("data.write"); if (w === false) canWrite = false; } catch (e) {} }
-    if (!db) { loaded = true; studioLoaded = true; render(); renderStudio(); return; }
+    if (!db) { loaded = true; studioLoaded = true; inboxLoaded = true; render(); renderStudio(); renderInbox(); return; }
     const timer = setTimeout(() => { if (!loaded) { $("#status") && ($("#status").textContent = "The board can't reach its data yet. It will fill in when the connection comes back."); } }, 10000);
     db.collection("decisions").onSnapshot(snap => {
       rows = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
@@ -537,6 +567,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
     }, () => { clearTimeout(timer); loaded = true; render(); });
     db.doc("status/tokens").onSnapshot(snap => { tokens = (snap && typeof snap.data === "function" ? snap.data() : null) || null; studioLoaded = true; renderStudio(); }, () => { studioLoaded = true; renderStudio(); });
     db.collection("depts").onSnapshot(snap => { depts = snap.docs.map(d => Object.assign({ id: d.id }, d.data())); studioLoaded = true; renderStudio(); }, () => { studioLoaded = true; renderStudio(); });
+    db.collection("inbox").onSnapshot(snap => { inbox = snap.docs.map(d => Object.assign({ id: d.id }, d.data())); inboxLoaded = true; renderInbox(); }, () => { inboxLoaded = true; renderInbox(); });
   }
   render();
   setView(view);
