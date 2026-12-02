@@ -27,7 +27,8 @@ Updated 2026-12-02 by the Office Art Director. Keep this current so the move bac
 | 13 | World Book ch 7b workflow | **written** (sheet v01 on the real ch 1 job) | `reports/world-book/07b - How Art makes pictures - Art.md`; `img/Art - Ch7b how Art makes pictures v01.png`; `tools/art2d/draw_ch7b_workflow_v01.py` |
 
 ## Waiting on
-- Office Lead: commit the uncommitted files in `wt-art` as `office/art`.
+- Settled (Lead, 2026-12-02): bar mouth FINAL = 3 openings (office/systems e82f3d6); Sound's 3-step hiss is in office/sound c7837b3.
+- Office Lead: commit the World Book files written after bb108e8 (ch 2-5, 7, 7b Art pages + sheets, status/state edits). bb108e8 pushed; "GPU free" passed on by the Lead.
 - Bar openings: **FINAL (Office Lead, 2026-12-02; Locked updated):** 3 openings at x −3 / 0 / +3 as built in grey box v08: sides 0.6 × 0.4, sill 1.1; the centre one is the Casting Wheel notch (x ±1.2, y 1.3–2.2). Outline v13: KEEP the ±3 holes, ADD the centre. Brass gutter behind them optional (Art + GM). Take changes to this only from the Office Lead. The v13 fix is **paused** (World Book first).
 - Sound answered (2026-12-02): tell sizzle in 3 steps at 0 / 0.167 / 0.333 s with a tick per ring, click at 0.5 s = dodge cue; death crack 0–0.1 s, fizz to ~0.45 s, spark-streak sound 0.35–1.05 s (Art's streak: start ~0.35 s, end ~1 s); heat shimmer over the south mouths only: yes.
 - **Director's order (~16:00Z 12-02): World Book first.** Art writes the art part of GM ch 2–5 (read from wt-gm), ch 7 (the look of everything) and the Blender + ComfyUI workflow chapter. Other art tasks paused.
