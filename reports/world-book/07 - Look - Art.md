@@ -78,7 +78,8 @@ Director's note: *"Yes but the UI has to replicate the pixelate styles of the te
 
 **The Eevee renders and the paint-over:**
 - The Eevee renders stay Art's tool for checking shapes, sizes and light, rendered with point-filtered PS2 textures.
-- The AI paint-over (soft, photo-like) is the wrong finish. It stays for idea pictures only, marked "reference".
+- The old AI paint-over (soft, photo-like) is the wrong finish. It stays for idea pictures only, marked "reference".
+- **DECIDED (director, 12-03): Codex paint-overs and Codex design rounds are a regular concept step.** Codex works from an existing render or a written brief, with no GPU. Every Codex image that goes to the director gets Art's grade to our palette plus the PS2 pass (small palette, hard pixels, chunky lines) and is labelled **"Codex base + Art pass"**. Raw Codex images are ideas only, never game assets, and every kept one is logged in `reports/Art - source log.md`. The v01 paint-over test (Glowplug, Knocker) showed hard edges and true shapes, but colours off our palette, so the grade is never skipped.
 
 **Board pictures: the PS2 pass, matched to the decision.**
 - A final-look or key picture is rendered at full resolution with the PS2 texture set, point texture filtering (Closest) and no texture smoothing.
