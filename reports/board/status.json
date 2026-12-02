@@ -15,9 +15,9 @@
     },
     {
       "dept": "art",
-      "doing": "#19 round 3 (wear, grime, decals) and #23 deep night mockup (flashlight + lantern lights) on the cards",
-      "waiting": "director on art-ps2-calib r3 and art-palette (deep night); GM's list of points of interest; GM's lead on #26; #27 after GM's environment v2",
-      "blocked": ""
+      "doing": "Office Art (2D+3D): Offering Table v01 sheet (2D, DRAFT name) for GM names batch 2; World Book art layers for ch 1 and the Glowplug (v0)",
+      "waiting": "GM + Sound notes on the two art pages; Office Lead GPU clearance for the ch 1 key image and the Glowplug s1 sheet",
+      "blocked": "Eevee/ComfyUI until the GPU is cleared"
     },
     {
       "dept": "sound",
