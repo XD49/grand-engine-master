@@ -68,3 +68,7 @@ Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight ret
 - Heat upgrade tree renamed per GM names check: Water jackets I/II, Governor (DRAFT name), Running hot, Stoker's pace, Advanced timing, "Valve lifted". Kept: Settle, Banked fire, Steady cycle, Relief valve, Cold start. Files: explore/Systems - Heat upgrade tree.md, board/of-sys-heat-upgrades.json (JSON checked).
 - New card board/of-sys-jump-start.json: options a (crank rite, rec) / b (scrap mend) / c (emergency kit); report explore/Systems - Jump start.md.
 - All uncommitted; Office Lead pushes. Waiting: director picks; PC1 bot runs at home.
+- 18:53Z director picks (Office Lead pushed 7ecbc87): of-sys-heat-upgrades = "four", of-sys-nest-raids = "heat". Both files marked DECIDED (director 12-02); upgrade names still PROPOSED.
+- Coder lists: reports/Systems - Heat upgrade tree Coder list.md, reports/Systems - Nest raids Coder list.md (uncommitted).
+- Blocker flagged: heat carry-over Option A has no card/pick; 6 of 9 tree nodes and the "Hot" stray rule need it. Interim: Relief valve + Stoker's pace build today; "Hot" = Power.Surge > 0.
+- Still open: of-sys-seizer-fight, of-sys-jump-start.
