@@ -1,8 +1,20 @@
-# Coder handover (updated 2026-12-02 ~16:30)
+# Coder handover (updated 2026-12-02 ~17:30)
 
 Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push or switch branches; the Lead commits.
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
+
+## DONE 2026-12-02 ~17:30: Systems' copper rerun (uncommitted)
+- knobs: bot_research_window 1; new bot_cu_ahead 2.
+- BotPlayer:
+  - copper-first hopper: while the copper bars on hand are short of what the next 2 techs need, loads put copper first, up to half the hopper; iron leaves room for the copper being carried.
+  - load what is carried before mining more.
+  - holdBuild: the next building's full ore is held back from the hopper. wantBuild is only what is still missing; using it fed a carried inserter's ore into the hopper, and nothing was built in 35 min (08-19).
+  - collect a short bar from the tray or the output chests (with an output line, the tray was only emptied when full: 29 bars sat in it).
+  - the snapshot shows the hopper split (fe/cu, copper-short).
+- Best run is 08-45_bot35: 5 builds by 12.0 min; research 4/26 (drills 17.7, inserters 20.6, belts 23.9, automation 30.5 = tier 1 on target); labs not reached.
+- Tried and reverted: a hard iron cap at half the hopper. Copper sat at 12/12 from 18 min, but early burns lost ore (drills 19.3 min).
+- Finding: the limit is now the engine's bar output (about 250 bars per 35 min at yield 0.3) against research cost (about 280 bar-equivalents through labs). That is Systems' economy, not the bot.
 
 ## DONE 2026-12-02 ~16:30: frost v02 + Systems' two bot fixes (uncommitted)
 - Frost v02 (Art): Heat.hlsl + FrostGround.shader from tools/unity/Frost/, M_FrostGround _FrostBlend 0.6 / _FrostWobble 0.8. No frost inside the build line (pixel check). Shots 3 + 3b in reports/playtest/morning-2026-12-02/.

@@ -53,7 +53,7 @@ namespace GrandEngine
             Fight.OnNote = Note;
             Note($"bot start: speed x{speed}, {minutes} game minutes, shift error sd {shiftSd}");
             TopUpResearch();
-            Note("queued research: " + string.Join(", ", Tech.Queue.ConvertAll(n => n.id)) + $" (rolling, {Knobs.GetI("bot_research_window", 2)} at a time, wishlist: {string.Join(", ", Wishlist)})");
+            Note("queued research: " + string.Join(", ", Tech.Queue.ConvertAll(n => n.id)) + $" (rolling, {Knobs.GetI("bot_research_window", 1)} at a time, wishlist: {string.Join(", ", Wishlist)})");
             StartCoroutine(Brain());
         }
 
@@ -111,7 +111,7 @@ namespace GrandEngine
             var c = new int[Ore.All.Length]; foreach (var t in En.carry) c[(int)t]++;
             var sb = new StringBuilder(); for (int i = 0; i < c.Length; i++) if (c[i] > 0) sb.Append($"{(OreType)i}={c[i]} ");
             int chestN = 0; foreach (var ch in Chest.All) chestN += ch.items.Count;
-            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); engine lv {EngineTree.Level}; heat R {Power.HeatR:0} faces {Power.FaceR[0]:0}/{Power.FaceR[1]:0}/{Power.FaceR[2]:0}/{Power.FaceR[3]:0}; surges {Surges.SurgeHits}; resonance {(Surges.Resonant ? Surges.ResonanceMult.ToString("0.0") : "-")}; embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}; plan {(plans != null && CurPlan() is int pi && pi >= 0 ? plans[pi].name : "-")} (needs {(NeededKind()?.ToString() ?? "-")}, next research {(NextResearch()?.id ?? "-")})");
+            Note($"snapshot: stage {sh.index + 1} shipped {sh.shipped}/{sh.quota}; engine coal {E.Count}/{GameState.Capacity} hopper {E.ForgeIn}/{GameState.Hopper} (fe {E.ForgeInOf(OreType.Iron)} cu {E.ForgeInOf(OreType.Copper)}{(cuHungry ? ", copper-short" : "")}) tray {E.output.Count}; research {Tech.Done.Count} (active {(Tech.Active != null ? Tech.Active.id : "-")}); engine lv {EngineTree.Level}; heat R {Power.HeatR:0} faces {Power.FaceR[0]:0}/{Power.FaceR[1]:0}/{Power.FaceR[2]:0}/{Power.FaceR[3]:0}; surges {Surges.SurgeHits}; resonance {(Surges.Resonant ? Surges.ResonanceMult.ToString("0.0") : "-")}; embers {GameState.Embers}; in chests {chestN}; carry {sb}; doing: {Status}; plan {(plans != null && CurPlan() is int pi && pi >= 0 ? plans[pi].name : "-")} (needs {(NeededKind()?.ToString() ?? "-")}, next research {(NextResearch()?.id ?? "-")})");
         }
 
         void Finish()
@@ -151,11 +151,21 @@ namespace GrandEngine
                 if (E.State == EngineState.Idle && ReadyToBurn() && !BuildFirst()) { yield return Burn(); continue; }
                 // 1a. R1c: keep the engine fed. Raw ore we carry goes in the hopper before it becomes research parts.
                 if (HopperLow() && CarriedRawForEngine() > 0 && Time.time >= feedBlockT) { yield return LoadEngine(true); continue; }
+                // 1a'. copper we carry goes in before anything else while copper bars are short (any tier)
+                if (CuLoadReady()) { yield return LoadEngine(true); continue; }
                 // 1b. v8: gather spills (they are worth a trip)
                 if (Spill.All.Count > 0) { yield return GatherSpill(); continue; }
                 // 2. take bars out of the tray if nothing does it for us
                 if (E.TrayFull && FullestOut() is Chest fo && fo.items.Count > 0) { yield return TakeAll(fo); continue; } // v7.3: a full tray stops smelting
                 if (E.State == EngineState.Idle && (E.output.Count >= 10 && !outputLine || E.TrayFull)) { yield return TakeBars(); continue; }
+                // 2a. 08-32: with an output line the tray was only emptied when full, so research bars sat in it (29 at 14 min) while research waited
+                if (BarShort(out var sb2))
+                {
+                    if (E.State == EngineState.Idle && !E.Running && E.output.Contains(sb2) && Time.time >= barTakeT) { barTakeT = Time.time + 15f; yield return TakeBars(); continue; } // 15 s apart: never loop on a tray that won't give
+                    Chest oc = null; foreach (var c in outChests) if (c && c.items.Contains(sb2)) oc = c;
+                    if (!oc && outChest && outChest.items.Contains(sb2)) oc = outChest;
+                    if (oc) { Status = "taking bars for research"; yield return TakeAll(oc); continue; }
+                }
                 // 3. craft research parts and buildings we can make right now
                 if (CraftSomething()) { yield return WaitCraft(); continue; }
                 // 4. place what we have in stock
@@ -167,9 +177,9 @@ namespace GrandEngine
         }
 
         bool coalLine, oreLine, outputLine;
-        int[] wantBuild = new int[Ore.All.Length]; float feedBlockT; // R1c: raw ore held back for the next building only
+        int[] wantBuild = new int[Ore.All.Length], holdBuild = new int[Ore.All.Length]; float feedBlockT; // R1c: raw ore held back for the next building only
         bool HopperLow() => Tech.Done.Contains("automation") && E.State == EngineState.Idle && !E.Running && !E.QueueFull && E.ForgeIn < GameState.Hopper / 2;
-        int CarriedRawForEngine() => Mathf.Max(0, En.CountOf(OreType.Iron) - wantBuild[(int)OreType.Iron]) + Mathf.Max(0, En.CountOf(OreType.Copper) - wantBuild[(int)OreType.Copper]);
+        int CarriedRawForEngine() => Mathf.Max(0, En.CountOf(OreType.Iron) - holdBuild[(int)OreType.Iron]) + Mathf.Max(0, En.CountOf(OreType.Copper) - holdBuild[(int)OreType.Copper]);
         bool ReadyToBurn()
         {
             int needCoal = Mathf.Max(6, Mathf.RoundToInt(GameState.Capacity * 0.75f));
@@ -190,7 +200,7 @@ namespace GrandEngine
         // and labs. The bot queues bot_research_window techs at a time (0 = all) and adds the next as each lands.
         void TopUpResearch()
         {
-            int win = Knobs.GetI("bot_research_window", 2); if (win <= 0) win = Wishlist.Length;
+            int win = Knobs.GetI("bot_research_window", 1); if (win <= 0) win = Wishlist.Length;
             foreach (var id in Wishlist)
             {
                 if (Tech.Queue.Count + (Tech.Active != null ? 1 : 0) >= win) return;
@@ -209,13 +219,15 @@ namespace GrandEngine
             var bk = NeededKind();
             if (bk.HasValue) foreach (var t in Craft.For(bk.Value).ins) items[t] = (items.TryGetValue(t, out var k) ? k : 0) + 1;
             // R1c: the building's share alone, so feeding the engine never eats a planned building
-            wantBuild = new int[Ore.All.Length];
+            wantBuild = new int[Ore.All.Length]; holdBuild = new int[Ore.All.Length];
             if (bk.HasValue)
             {
                 var bi = new Dictionary<OreType, int>();
                 foreach (var t in Craft.For(bk.Value).ins) bi[t] = (bi.TryGetValue(t, out var k) ? k : 0) + 1;
                 var all = want; want = wantBuild; countBars = false;
                 foreach (var kv in bi) AddRaw(kv.Key, Mathf.Max(0, kv.Value - (IsBar(kv.Key) ? 0 : En.CountOf(kv.Key))));
+                want = holdBuild = new int[Ore.All.Length]; // 08-19: the full ore of the next building, held back from the hopper (wantBuild is only what is still missing,
+                foreach (var kv in bi) AddRaw(kv.Key, kv.Value); // so a carried inserter's ore went into the hopper and nothing was built in 35 min)
                 want = all; countBars = true;
             }
             barNeed = new int[Ore.All.Length];
@@ -230,7 +242,53 @@ namespace GrandEngine
                 int shortBars = barNeed[(int)bar] - have;
                 if (shortBars > 0) wantFeed[(int)ore] = Mathf.Max(0, Mathf.CeilToInt(shortBars * perBar) - E.ForgeInOf(ore));
             }
+            // Systems 12-02 (08-02 review): copper bars sat at 9 or less while the bot carried 1000 iron, so the first tech slipped to 17 min.
+            // While the copper bars on hand are short of the next techs' need, every load is copper first, up to half the hopper.
+            cuHungry = CuBarsShort() > 0;
+            if (cuHungry) wantFeed[(int)OreType.Copper] = Mathf.Max(wantFeed[(int)OreType.Copper], CuHalf - E.ForgeInOf(OreType.Copper));
         }
+        bool cuHungry; float barTakeT;
+        // a bar the next research or building needs and the bot doesn't carry enough of
+        bool BarShort(out OreType bar)
+        {
+            bar = OreType.CopperBar;
+            if (barNeed[(int)OreType.CopperBar] > En.CountOf(OreType.CopperBar)) return true;
+            bar = OreType.IronBar;
+            return barNeed[(int)OreType.IronBar] > En.CountOf(OreType.IronBar);
+        }
+        int CuHalf => GameState.Hopper / 2;
+        // copper bars the next bot_cu_ahead techs still need (not the active one: its parts are paid), minus bars and parts on hand
+        int CuBarsShort()
+        {
+            int ahead = Knobs.GetI("bot_cu_ahead", 2), need = 0, seen = 0;
+            var held = new Dictionary<OreType, int>();
+            foreach (var t in En.carry) held[t] = (held.TryGetValue(t, out var k) ? k : 0) + 1;
+            foreach (var o in E.output) held[o] = (held.TryGetValue(o, out var k) ? k : 0) + 1;
+            foreach (var c in outChests) if (c) foreach (var o in c.items) held[o] = (held.TryGetValue(o, out var k) ? k : 0) + 1;
+            if (outChest && !outChests.Contains(outChest)) foreach (var o in outChest.items) held[o] = (held.TryGetValue(o, out var k) ? k : 0) + 1;
+            var nodes = new List<Tech.Node>(); foreach (var q in Tech.Queue) if (q != Tech.Active) nodes.Add(q);
+            foreach (var id in Wishlist) { var n = Tech.Find(id); if (n != null && !Tech.Done.Contains(id) && n != Tech.Active && !nodes.Contains(n)) nodes.Add(n); }
+            foreach (var n in nodes)
+            {
+                if (seen++ >= ahead) break;
+                foreach (var t in Tech.PartsCost(n))
+                {
+                    if (held.TryGetValue(t, out var h) && h > 0) { held[t] = h - 1; continue; }
+                    need += CuBarsIn(t);
+                }
+            }
+            held.TryGetValue(OreType.CopperBar, out var bars);
+            return need - bars;
+        }
+        static int CuBarsIn(OreType t)
+        {
+            if (t == OreType.CopperBar) return 1;
+            if (Ore.Raw(t) || t == OreType.Coal || IsBar(t)) return 0;
+            var r = Craft.ForItem(t); if (r == null) return 0;
+            int n = 0; foreach (var i in r.ins) n += CuBarsIn(i); return n;
+        }
+        int CarriedCuForEngine() => Mathf.Max(0, En.CountOf(OreType.Copper) - holdBuild[(int)OreType.Copper]);
+        bool CuLoadReady() => cuHungry && E.State == EngineState.Idle && !E.Running && E.ForgeInOf(OreType.Copper) < CuHalf && E.ForgeIn < GameState.Hopper && CarriedCuForEngine() > 0 && Time.time >= feedBlockT;
         int[] barNeed = new int[Ore.All.Length], wantFeed = new int[Ore.All.Length]; bool countBars = true;
         static bool IsBar(OreType t) => t == OreType.IronBar || t == OreType.CopperBar;
         void AddRaw(OreType t, int n)
@@ -241,7 +299,7 @@ namespace GrandEngine
             var r = Craft.ForItem(t); if (r == null) return;
             foreach (var i in r.ins) AddRaw(i, n);
         }
-        int Surplus(OreType t) => Mathf.Max(0, En.CountOf(t) - want[(int)t]);
+        int Surplus(OreType t) => Mathf.Max(0, En.CountOf(t) - Mathf.Max(want[(int)t], holdBuild[(int)t]));
 
         // ---------------- building plan ----------------
         class Plan { public string name; public BKind[] kinds; public System.Func<bool> ok, skip; public System.Func<IEnumerator> act; }
@@ -631,6 +689,8 @@ namespace GrandEngine
             foreach (var c in craftChests)
                 if (c && c.items.Count >= 8 && (c.items.Count >= 300 || (feShort <= 0 || c.items.Contains(OreType.Iron)) && (cuShort <= 0 || c.items.Contains(OreType.Copper)) || feShort <= 0 && cuShort <= 0)) { Status = "emptying a drill chest"; yield return TakeAll(c); yield return LoadEngineIfNear(); yield break; }
             if (FullestOut() is Chest fo && fo.items.Count >= 10) { Status = "taking bars from the output chest"; yield return TakeAll(fo); yield break; }
+            // Systems 12-02: a 1000-ore carry means the hopper is the bottleneck, not mining. Load what we carry before mining more.
+            if (E.State == EngineState.Idle && !E.Running && E.ForgeIn < GameState.Hopper && Time.time >= feedBlockT && (CuLoadReady() || CarriedRawForEngine() >= 12)) { yield return LoadEngine(true); yield break; }
             OreType pick; int n;
             if (coalGoal > 0) { pick = OreType.Coal; n = Mathf.Min(coalGoal, 12); }
             else
@@ -714,12 +774,21 @@ namespace GrandEngine
             yield return WalkTo(spot, 0.4f);
             Want();
             for (int pass = 0; pass < 2; pass++)
+            for (int cuFirst = 0; cuFirst < 2; cuFirst++)
             for (int j = En.carry.Count - 1; j >= 0; j--)
             {
                 var t = En.carry[j];
+                if (pass == 0 && (cuFirst == 0) != (t == OreType.Copper)) continue;
                 if (pass == 0 && !(Ore.Raw(t) && wantFeed[(int)t] > 0)) continue;
                 bool raw = t == OreType.Iron || t == OreType.Copper;
-                bool forced = feedFirst && raw && give > 0 && En.CountOf(t) > wantBuild[(int)t];
+                if (cuHungry && t == OreType.Copper)
+                {
+                    // copper first, up to half the hopper, from anything not held for the next building
+                    if (E.ForgeInOf(OreType.Copper) < CuHalf && En.CountOf(t) > holdBuild[(int)t] && E.HandFeed(t)) { En.RemoveAt(j); put++; give--; }
+                    continue;
+                }
+                if (cuHungry && t == OreType.Iron && E.ForgeIn >= GameState.Hopper - Mathf.Max(0, CuHalf - E.ForgeInOf(OreType.Copper)) && CarriedCuForEngine() > 0) continue; // keep room for the copper we carry (a hard iron cap at half cost early burns ore: drills 19.3 vs 17.7 min, 09-12)
+                bool forced = feedFirst && raw && give > 0 && En.CountOf(t) > holdBuild[(int)t];
                 bool ok = t == OreType.Coal || ((raw || t == OreType.Aurite) && Surplus(t) > 0) || forced || (raw && Power.Shape == 2 && !E.EverLit); // radial heat: the first fire takes any ore (nothing builds before it)
                 if (ok && E.HandFeed(t)) { En.RemoveAt(j); put++; if (raw) give--; }
             }
