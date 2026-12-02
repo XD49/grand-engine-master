@@ -1,0 +1,33 @@
+{
+  "title": "ENDGAME OPTION A/B/C - idea only   (Codex base + Art pass)",
+  "note": "GM - Endgame options v01, two pictures per option. GM and Systems both pick A now, with B's road after (PROPOSED). Art, 2026-12-03. Not a pick.",
+  "out": "reports/board/img/Art - Endgame options v01.png",
+  "cols": 2,
+  "tile": [700, 466],
+  "items": [
+    {"file": "reports/art/codex/endgame/codex_end_a1_turnover_artpass_v01.png", "label": "ENDGAME OPTION A  The Turnover: the finale",
+     "caption": "All four faces awake and the factory spread round them. Far out a buried god-engine's flywheel turns in a crack in the ground, and the smoke over the engine tears open on clear sky.",
+     "lore": "GM - Endgame options v01, A", "locked": ["L01", "L02", "L13", "L21", "L27"], "draft": ["D6"],
+     "departs": "The thaw ring rolling out to the horizon reads weakly."},
+    {"file": "reports/art/codex/endgame/codex_end_a2_greed_burst_artpass_v01.png", "label": "ENDGAME OPTION A  The Turnover: pushed too far",
+     "caption": "The ending gone wrong through greed: the buried god-engine bursts, violet-white steam blasts into the smoke, and the factory lamps go out.",
+     "lore": "GM - Endgame options v01, A (the fail ending)", "locked": ["L01", "L02", "L21"], "draft": ["D6"],
+     "departs": "Codex also put a violet blast on the home engine's summit; the brief has it only at the far crack."},
+    {"file": "reports/art/codex/endgame/codex_end_b1_long_line_artpass_v01.png", "label": "ENDGAME OPTION B  The Long Line",
+     "caption": "No hard end: a straight drive shaft and rail line, lamp by lamp, out across the frost from a small warm outpost toward a mountain-sized engine on the horizon. Amber lantern eyes watch from the dark.",
+     "lore": "GM - Endgame options v01, B", "locked": ["L21", "L27"], "draft": ["D6"],
+     "departs": "The far engine is faint on the horizon."},
+    {"file": "reports/art/codex/endgame/codex_end_b2_outpost_arrival_artpass_v01.png", "label": "ENDGAME OPTION B  The Long Line: a new outpost",
+     "caption": "At the head of the line the Master sets down the first machine of a new outpost; a small circle of thaw spreads from its lamp. Above, the foot of a far engine whose lowest step is taller than cliffs.",
+     "lore": "GM - Endgame options v01, B", "locked": ["L21", "L27"], "draft": ["D6", "D7"],
+     "departs": "The far engine reads as a cliff more than a stepped engine."},
+    {"file": "reports/art/codex/endgame/codex_end_c1_cycle_strip_artpass_v01.png", "label": "ENDGAME OPTION C  The Cycle: four games",
+     "caption": "Each game is one stroke: the same engine on a salt flat, an ice field, a crater rim and a chasm edge, one more face awake each time.",
+     "lore": "GM - Endgame options v01, C", "locked": ["L01", "L02"], "draft": ["D6"],
+     "departs": "Open flames on the summit and glowing orange ground read close to a heat overlay (L15, L14); the per-game tally on the lectern does not show."},
+    {"file": "reports/art/codex/endgame/codex_end_c2_cycle_leaving_artpass_v01.png", "label": "ENDGAME OPTION C  The Cycle: moving on",
+     "caption": "The engine rises on crawler legs and walks away over the crater rim, leaving its square of thawed ground to freeze and the Master's old factory in ruins.",
+     "lore": "GM - Endgame options v01, C", "locked": ["L01", "L02", "L21"], "draft": ["D6"],
+     "departs": "The crawler legs are new: nothing in the WB yet. The Master on the deck is too small to see."}
+  ]
+}
