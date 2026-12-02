@@ -15,8 +15,8 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**.
 
 | Creature | Shape | Size | Its one light | From the iso camera |
 |---|---|---|---|---|
-| **Siphon** | **tall hunch**: leaning body, sack on its back, hose snout, lantern on a stalk | body 1.3 m, lantern ~1.5 m (grey box s0 capsule) | lantern, amber `#FFB04A` (DECIDED 12-02, see §3) | a dot with an amber light |
-| **Glowplug** | **flat arrow**: low wedge, back fins, plug-head nose, cable tail | 1.8 × 0.9 m | plug tip, tell orange `#FF7040` (eyes dim ember `#B8452E`) | a wedge with a grey tip |
+| **Siphon** | **tall hunch** → design A, gorilla hunch on long knuckle arms, lantern on a bent stalk (DECIDED 12-03, see §5d): leaning body, sack on its back, hose snout | body 1.3 m, lantern ~1.5 m (grey box s0 capsule) | lantern, amber `#FFB04A` (DECIDED 12-02, see §3) | a dot with an amber light |
+| **Glowplug** | **flat arrow** → design A, low wolf with a saw of fins on the spine (DECIDED 12-03, see §5d): low wedge, plug-head nose held level, cable tail | 1.8 × 0.9 m | plug tip, tell orange `#FF7040` (eyes dim ember `#B8452E`) | a wedge with a grey tip |
 | **Knocker** | ~~block~~ → **design A, one giant hammer arm** (DECIDED 12-03, see §5c): top-heavy brute, hammer arm as big as its body on one side | 1.6 × 2.0 × 1.4 m | glowing slit, danger red `#FF3B2E` | a big square with a red slit |
 | Master (for scale) | round head, steel body | 1.8 m | none; yellow `#F2B226` | a dot with a yellow bar |
 
@@ -71,6 +71,12 @@ The director picked design A from the Codex design explore (board 18:44Z: "Omg I
 - **Why it works:** the arm is half its mass, so the one-sided ram reads from anywhere, and the bare side is the side to flank (Systems' "go round to the other side").
 - **Sheets:** `Art - Knocker codex design explore v01.png` (the pick), `Art - Knocker A refined v01.png` (turnaround, hammer swing, slit close-up: the guide for the Blender stage 1 model). Codex base + Art pass, ideas only; the shapes are built in Blender.
 - **Open:** the slit sits at mid height (about 3.5 m); check it in the game camera on the stage 1 model.
+
+## 5d. Siphon design A and Glowplug design A (DECIDED, director, 2026-12-03)
+- From the Codex design explores v01 (`img/Art - Siphon codex design explore v01.png`, `img/Art - Glowplug codex design explore v01.png`; Codex base + Art pass).
+- **Siphon A:** today's family read made heavier. Gorilla hunch, knuckle-walking on long arms, a rag cape over a riveted back plate, the ore sack on top, the amber lantern on a bent stalk from its back. 1.3 m body, lantern ~1.5 m. Scrap only.
+- **Glowplug A:** today's flat arrow with a clear top line: a saw of bent fins from neck to tail, the plug head held low and level like a lance, coiled-piston legs, hooked forelegs, cable tail with copper ends. ~3 m long, 1.5 m at the shoulder. Only the plug tip glows `#FF7040`.
+- Next: a refined sheet for each (turnaround + pose, the Master for scale, Art pass v02), then a stage 1 model when the GPU is cleared.
 
 ## 6. GAPS for Art
 1. **Who the Siphons are** (GM GAP 3) may let their kit use Ancient pieces (the Glowplug's plug head is already one stolen Ancient part). Until decided: scrap only.

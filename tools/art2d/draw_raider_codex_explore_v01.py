@@ -105,7 +105,7 @@ for idx in range(9):
         d.text((x + 4, y + CELL_H + 8), "0  today", font=F(17, True), fill=TXT)
         d.text((x + 4, y + CELL_H + 32), C["today_caption"], font=F(15), fill=SUB)
         continue
-    for m in range(1, int(CELL_H / MPX) + 1):
+    for m in range(1, int((gy - y - 4) / MPX) + 1):
         d.line([x + 2, gy - m * MPX, x + CELL_W - 2, gy - m * MPX], fill=(200, 196, 188))
     d.line([x, gy, x + CELL_W, gy], fill=(120, 116, 110), width=2)
     master(d, x + 6, gy)
@@ -123,7 +123,7 @@ for idx in range(9):
         d.text((x + 4, y + CELL_H + 32), C["notes"][str(idx)], font=F(15), fill=SUB)
 
 y += CELL_H + 80
-d.text((40, y), "Round 2: Art's 3 picks in colour, front + 3/4 (Codex base + Art pass: 16-colour palette, 1 texel = 3 px, chunky lines)", font=F(24, True), fill=TXT)
+d.text((40, y), "Round 2: Art's 3 picks in colour, %s (Codex base + Art pass: 16-colour palette, 1 texel = 3 px, chunky lines)" % C.get("views", "front + 3/4"), font=F(24, True), fill=TXT)
 y += 44
 for i, (lab_, num, title, line, watch, pic) in enumerate(C["designs"]):
     x = 40 + i * (DES_W + 40)
