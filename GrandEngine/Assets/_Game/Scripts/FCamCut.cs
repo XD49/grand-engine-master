@@ -114,18 +114,23 @@ namespace GrandEngine
         // The proxies run with the engine: revs set the crank speed; after a ship it spins up until the beam, then winds down.
         // Piston fix A (director 2026-12-03): while running, the speed is even with the needle like the Mechanic Lab,
         // piston_idle_tps..piston_top_tps turns/s, and follows it at piston_follow both ways (a shift drops it with the needle).
-        // The after-ship spin and wind-down are unchanged.
+        // After the ship they follow the heat H (HeatSpin, heat carry-over step 1).
         public static float NeedleSpin(float rev) => Mathf.Lerp(Knobs.Get("piston_idle_tps", 0.6f), Knobs.Get("piston_top_tps", 6f), Mathf.Clamp01(rev)) * 2f * Mathf.PI; // rad/s
         public static float Follow(float dt) { float k = Knobs.Get("piston_follow", 30f); return k <= 0f ? 1f : 1f - Mathf.Exp(-k * dt); }
+        // Heat carry-over step 1 (director 2026-12-03): after a ship the pistons follow the heat H: piston_idle_tps at heat_base,
+        // up to piston_top_tps at the red, slowing to a stop as H cools to 0; reached at piston_heat_follow (gentler than the rev).
+        public static float HeatSpin(float h)
+        {
+            float b = EngineCore.HeatBase, red = EngineCore.I != null ? EngineCore.I.RedStart : 80f, idle = Knobs.Get("piston_idle_tps", 0.6f);
+            float tps = h <= b ? idle * Mathf.Clamp01(h / Mathf.Max(1f, b)) : Mathf.Lerp(idle, Knobs.Get("piston_top_tps", 6f), Mathf.Clamp01((h - b) / Mathf.Max(1f, red - b)));
+            return tps * 2f * Mathf.PI; // rad/s
+        }
+        public static float HeatFollow(float dt) { float k = Knobs.Get("piston_heat_follow", 3f); return k <= 0f ? 1f : 1f - Mathf.Exp(-k * dt); }
         public static void Tick(float dt)
         {
             var e = EngineCore.I;
             if (e != null && e.Running) spin = Mathf.Lerp(spin, NeedleSpin(e.Rev), Follow(dt));
-            else
-            {
-                float want = e != null && e.BeamIn >= 0f ? 22f : 0f;
-                spin = Mathf.Lerp(spin, want, 1f - Mathf.Exp(-(want > spin ? 3f : 1.2f) * dt));
-            }
+            else spin = Mathf.Lerp(spin, e != null ? HeatSpin(e.H) : 0f, HeatFollow(dt));
             theta += spin * dt;
             float half = Stroke * 0.5f, mid = TopTdc - half;
             for (int i = 0; i < 4; i++)

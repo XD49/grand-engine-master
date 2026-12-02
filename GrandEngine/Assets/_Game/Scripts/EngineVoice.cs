@@ -60,7 +60,7 @@ namespace GrandEngine
         double audioTime;
 
         // main-thread sim (lab soundTick)
-        int simState; float x, thr, crankSim, lim; bool wasRunning, dying, wasRevving;
+        int simState; float x, thr, crankSim, lim; bool wasRunning, dying, wasRevving, wasAlive;
         int lightN;
         // Playtest 1 items 9 + 10 (Sound - Engine and weapon spec v0, sections 1-2): hot idle floor, start rumble, cold cough
         float xIdle = 0.18f;                       // the floor the revs settle to: 0.18 + 0.2 x heat, smoothed over ~1.5 s
@@ -111,6 +111,10 @@ namespace GrandEngine
             var e = engine; if (e == null) return;
             float dt = Time.deltaTime;
             bool running = e.Running;
+            // Heat carry-over step 1 (director 2026-12-03): after a ship the voice keeps running on the heat H (hot = higher idle,
+            // base = idle, cooling = a sagging idle) and only goes quiet, with the cough, when the engine goes cold (H = 0).
+            bool alive = running || (e.EverLit && e.H > 0f);
+            float hb = EngineCore.HeatBase, cool = running ? 1f : Mathf.Clamp01(e.H / Mathf.Max(1f, hb));
             bool startHeld = e.State == EngineState.Idle && Engineer.I != null && Engineer.I.HoldingIgnite;
 
             if (running && !wasRunning) // caught: the one loud moment, then it settles to a steady rumble
@@ -118,18 +122,27 @@ namespace GrandEngine
                 simState = 2; x = 0.18f; thr = 0.6f; dying = false; caughtFlag = true;
                 if (rumbleClip) PlayOne(rumbleClip, 1f / DraftOne.CueLvl);
             }
-            if (!running && wasRunning) // going cold: a quick sag (0.3 s), the rumble fades, then a cough
+            if (!alive && wasAlive) // going cold: a quick sag (0.3 s), the rumble fades, then a cough
             {
                 simState = 1; crankSim = 1f; dying = true;
                 if (coughClip) PlayOne(coughClip, 1f / DraftOne.CueLvl); else Sfx.Cough(); // EngineSet README: baked at -6 dB, play at 1.0
             }
             float heat = Mathf.Clamp01(e.Tell);
             xIdle += (0.18f + 0.2f * heat - xIdle) * Mathf.Min(1f, dt / 1.5f);
-            subT = running ? SubRun * (0.8f + 0.4f * thr) : 0f;
+            subT = alive ? SubRun * (0.8f + 0.4f * thr) * Mathf.Lerp(0.4f, 1f, cool) : 0f;
             rattleT = running ? Mathf.Clamp01((Mathf.Clamp(e.Tell, 0f, 1.2f) - 0.7f) / 0.4f) * RattleMax : 0f;
-            wasRunning = running;
+            wasRunning = running; wasAlive = alive;
 
-            if (!running)
+            if (!running && alive)
+            {
+                // after the ship: settle from the needle to the heat's idle (up to 45% of the revs when hot, idle at base)
+                simState = 2; dying = false;
+                thr += (0f - thr) * Mathf.Min(1f, dt * 9f / DraftOne.Weight);
+                float xh = 0.45f * Mathf.Clamp01((e.H - hb) / Mathf.Max(1f, e.RedStart - hb));
+                x += (xh - x) * Mathf.Min(1f, dt * 1.5f);
+                if (lim > 0) lim -= dt;
+            }
+            else if (!running)
             {
                 if (startHeld && !dying) { simState = 1; crankSim = Mathf.Min(0.5f, crankSim + dt * 1.4f); }
                 else if (simState == 1) { crankSim = Mathf.Max(0f, crankSim - dt * (dying ? 3.5f : 0.22f + 0.45f * crankSim)); if (crankSim <= 0.02f) { simState = 0; crankSim = 0; dying = false; } }
@@ -159,7 +172,7 @@ namespace GrandEngine
             syn.crank = crankSim; syn.limT = lim;
             syn.whine = simState == 1 && startHeld && !dying;
             syn.thrT01 = thr;
-            syn.rpmT = simState == 2 ? P.idle + x * (P.red - P.idle) : simState == 1 ? crankSim * P.idle : 0f;
+            syn.rpmT = simState == 2 ? (P.idle + x * (P.red - P.idle)) * Mathf.Lerp(0.55f, 1f, cool) : simState == 1 ? crankSim * P.idle : 0f; // cooling: the idle sags
         }
 
         // ---- audio thread

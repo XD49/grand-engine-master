@@ -26,13 +26,24 @@ namespace GrandEngine
             new Row { key = "piston_follow",     label = "Piston catch-up (0 = instant)", def = 30f, lo = 0f, hi = 30f, quick = new[] { 12f, 18f, 30f } },
             new Row { key = "piston_top_tps",    label = "Piston top speed (turns/s)", def = 6f, lo = 2f,  hi = 6f },
         };
+        // Heat carry-over step 1, point 8 (director 2026-12-03): the engine's on-time after a ship, with a live heat curve.
+        // Drawn as a second panel to the right; Save, Reload and Draft 1 cover both panels.
+        public static readonly Row[] HeatRows =
+        {
+            new Row { key = "heat_time_scale",  label = "On-time scale (all times)", def = 1f,  lo = 0.5f, hi = 2f },
+            new Row { key = "heat_half_life_s", label = "Hot fades to base, half-life (s)", def = 15f, lo = 6f, hi = 30f },
+            new Row { key = "cool_start_s",     label = "Cooling starts after the ship (s)", def = 190f, lo = 90f, hi = 360f },
+            new Row { key = "cool_fade_s",      label = "Cooling, base to cold (s)", def = 20f, lo = 10f, hi = 60f },
+            new Row { key = "heat_min_on_min",  label = "Floor: never cold sooner (min)", def = 2f, lo = 0f, hi = 6f },
+        };
+        static System.Collections.Generic.IEnumerable<Row> All { get { foreach (var r in Rows) yield return r; foreach (var r in HeatRows) yield return r; } }
         public static bool Show = true;
         string msg = ""; float msgUntil;
 
         public static string Signature()
         {
             var ci = CultureInfo.InvariantCulture; var sb = new System.Text.StringBuilder();
-            foreach (var r in Rows) { if (sb.Length > 0) sb.Append(' '); sb.Append(r.key).Append('=').Append(Knobs.Get(r.key, r.def).ToString("0.###", ci)); }
+            foreach (var r in All) { if (sb.Length > 0) sb.Append(' '); sb.Append(r.key).Append('=').Append(Knobs.Get(r.key, r.def).ToString("0.###", ci)); }
             return sb.ToString();
         }
 
@@ -53,8 +64,56 @@ namespace GrandEngine
             var btn = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(14 * s) };
             GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, w, 24 * s), "Rev + shift tuning (live)", h);
             GUI.Label(new Rect(r.x + 10 * s, r.y + 30 * s, w - 20 * s, 20 * s), "Changes apply now. Save writes them to knobs.csv.", l);
-            float y = r.y + 56 * s;
-            foreach (var row in Rows)
+            float y = DrawRows(Rows, r, r.y + 56 * s, s, l, btn);
+            float bw = (w - 30 * s) / 3f;
+            if (GUI.Button(new Rect(r.x + 10 * s, y + 6 * s, bw, 30 * s), "Save", btn)) Say(Save());
+            if (GUI.Button(new Rect(r.x + 15 * s + bw, y + 6 * s, bw, 30 * s), "Reload file", btn)) { Knobs.Reload(); Say("Reloaded knobs.csv"); }
+            if (GUI.Button(new Rect(r.x + 20 * s + 2 * bw, y + 6 * s, bw, 30 * s), "Draft 1", btn)) { foreach (var row in All) Knobs.Set(row.key, row.def); Say("Back to the Draft 1 values (not saved)"); }
+            if (Time.unscaledTime < msgUntil) GUI.Label(new Rect(r.x, r.yMax + 4 * s, w, 22 * s), msg, l);
+            HeatPanel(new Rect(r.xMax + 12 * s, r.y, w, 60 * s + HeatRows.Length * rowH + 150 * s), s, h, l, btn);
+        }
+
+        // the heat after a ship: sliders, then H over time (hot -> base -> cooling -> cold) with a "now" marker
+        void HeatPanel(Rect r, float s, GUIStyle h, GUIStyle l, GUIStyle btn)
+        {
+            GUI.Box(r, ""); GUI.Box(r, "");
+            var ci = CultureInfo.InvariantCulture;
+            float on = EngineCore.OnTime;
+            GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width, 24 * s), "Engine heat after a ship (live)", h);
+            GUI.Label(new Rect(r.x + 10 * s, r.y + 30 * s, r.width - 20 * s, 20 * s), $"Cold {Mathf.FloorToInt(on / 60f)}:{Mathf.FloorToInt(on % 60f):00} after a ship (a raid pauses the clock).", l);
+            float y = DrawRows(HeatRows, r, r.y + 56 * s, s, l, btn);
+            var e = EngineCore.I;
+            float b = EngineCore.HeatBase, ship = e != null && e.SinceShip >= 0f ? e.HeatShip : (e != null ? e.RedStart : 80f);
+            float tMax = on + 30f, hMax = Mathf.Max(ship, b) * 1.1f + 1f;
+            var g = new Rect(r.x + 10 * s, y + 8 * s, r.width - 20 * s, 96 * s);
+            Fill(g, new Color(0f, 0f, 0f, 0.35f));
+            Fill(new Rect(g.x, g.yMax - g.height * b / hMax, g.width, 1f * s), new Color(1f, 1f, 1f, 0.25f)); // the base line
+            int n = 120; float px = g.width / n;
+            for (int i = 0; i <= n; i++)
+            {
+                float t = tMax * i / n, hv = EngineCore.HeatAt(ship, t, t);
+                var c = hv <= 0f ? new Color(0.5f, 0.7f, 1f) : t >= EngineCore.CoolStart ? new Color(0.6f, 0.75f, 0.95f) : hv > b + 1f ? new Color(1f, 0.55f, 0.2f) : new Color(0.9f, 0.85f, 0.7f);
+                Fill(new Rect(g.x + i * px - 1f * s, g.yMax - g.height * hv / hMax - 1.5f * s, 3f * s, 3f * s), c);
+            }
+            string now = "no ship yet: the curve starts at the red";
+            if (e != null && e.Running) now = $"now: revving, H {e.H:0}";
+            else if (e != null && e.SinceShip >= 0f)
+            {
+                float tx = Mathf.Min(e.CoolClock, tMax);
+                Fill(new Rect(g.x + g.width * tx / tMax, g.y, 2f * s, g.height), Color.white);
+                float left = e.ColdIn;
+                now = $"now: H {e.H:0}, cold in {Mathf.FloorToInt(left / 60f)}:{Mathf.FloorToInt(left % 60f):00}" + (Fight.RaidLive && Knobs.GetI("cool_pause_in_raid", 1) != 0 ? "  (raid: paused)" : "");
+            }
+            else if (e != null && e.Cold) now = "now: cold (H 0)";
+            GUI.Label(new Rect(g.x, g.yMax + 4 * s, g.width, 20 * s), now + $"   base {b.ToString("0", ci)}", l);
+        }
+
+        static void Fill(Rect r, Color c) { var was = GUI.color; GUI.color = c; GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = was; }
+
+        float DrawRows(Row[] rows, Rect r, float y, float s, GUIStyle l, GUIStyle btn)
+        {
+            float w = r.width, rowH = 40 * s;
+            foreach (var row in rows)
             {
                 float v = Knobs.Get(row.key, row.def);
                 GUI.Label(new Rect(r.x + 10 * s, y, w - 20 * s - (row.quick != null ? row.quick.Length * 48 * s : 0f), 18 * s), $"{row.label}   {v.ToString("0.###", CultureInfo.InvariantCulture)}" + (Mathf.Abs(v - row.def) > 1e-4f ? $"   (draft 1: {row.def.ToString("0.###", CultureInfo.InvariantCulture)})" : ""), l);
@@ -76,11 +135,7 @@ namespace GrandEngine
                 }
                 y += rowH;
             }
-            float bw = (w - 30 * s) / 3f;
-            if (GUI.Button(new Rect(r.x + 10 * s, y + 6 * s, bw, 30 * s), "Save", btn)) Say(Save());
-            if (GUI.Button(new Rect(r.x + 15 * s + bw, y + 6 * s, bw, 30 * s), "Reload file", btn)) { Knobs.Reload(); Say("Reloaded knobs.csv"); }
-            if (GUI.Button(new Rect(r.x + 20 * s + 2 * bw, y + 6 * s, bw, 30 * s), "Draft 1", btn)) { foreach (var row in Rows) Knobs.Set(row.key, row.def); Say("Back to the Draft 1 values (not saved)"); }
-            if (Time.unscaledTime < msgUntil) GUI.Label(new Rect(r.x, r.yMax + 4 * s, w, 22 * s), msg, l);
+            return y;
         }
 
         void Say(string m) { msg = m; msgUntil = Time.unscaledTime + 4f; }
@@ -97,7 +152,7 @@ namespace GrandEngine
             string text = File.ReadAllText(p); string nl = text.Contains("\r\n") ? "\r\n" : "\n";
             var lines = new System.Collections.Generic.List<string>(text.Split(new[] { nl }, System.StringSplitOptions.None));
             int changed = 0;
-            foreach (var row in Rows)
+            foreach (var row in All)
             {
                 string val = Knobs.Get(row.key, row.def).ToString("0.###", ci); bool found = false;
                 for (int i = 0; i < lines.Count; i++)

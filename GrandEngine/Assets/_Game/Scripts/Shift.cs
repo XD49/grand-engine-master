@@ -136,6 +136,7 @@ namespace GrandEngine
         // building until a ship mends integrity above 0. No jump start yet (Systems designs it later). The objective line says what to do.
         public void EngineDark()
         {
+            EngineCore.I?.HeatOut(); // heat carry-over: integrity 0 puts the heat out
             if (darkLogged) return;
             darkLogged = true;
             Telemetry.Log("engine_dark", "stage", index + 1, "runs", GameState.Runs, "meltdowns", GameState.Meltdowns, "researched", Tech.Done.Count);

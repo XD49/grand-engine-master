@@ -119,13 +119,50 @@ namespace GrandEngine
         public int HotLevel { get; private set; }
         float dryT; bool warm;
         public bool Warm => queue.Count == 0 && warm;
-        // v8.1 first loop: once lit, an engine left idle goes cold and the machines in its field run at half speed.
-        // It never breaks: ignite it again. Cold comes ColdAfter seconds after the last batch (or burn) ends.
-        public const float ColdAfter = 40f, ColdPower = 0.5f;
+        // v8.1 first loop: once lit, an engine left idle goes cold and the machines in its field run at ColdPower (A1: half speed).
+        // It never breaks: ignite it again.
+        // Heat carry-over A1 step 1 (director 2026-12-03; reports/Systems - Heat carry-over Coder list.md): one heat value H.
+        // While a burn runs H is the rev heat. The ship no longer drops it: H eases to heat_base (half-life heat_half_life_s),
+        // holds, then cooling starts cool_start_s after the ship and H falls to 0 over cool_fade_s. H = 0 is Cold (this replaces
+        // the 40 s ColdAfter timer). A raid pauses the cooling clock. heat_time_scale stretches every time; heat_min_on_min is a
+        // floor on the whole on-time. A meltdown or integrity 0 sets H to 0. Step 2 (the factory lift follows H) is not built:
+        // Power's 40 s Surge is unchanged. The rev itself still starts at HeatIdle (step 3 is not built).
+        public static float ColdPower => Knobs.Get("cold_power", 0.5f);
         public bool EverLit { get; private set; }
-        public bool Cold => EverLit && !Running && queue.Count == 0 && coldT >= ColdAfter;
-        public float ColdIn => Mathf.Max(0, ColdAfter - coldT);
-        float coldT; bool wasCold;
+        public float H { get; private set; }
+        float hShip, hT, hCoolT; bool hAfter, wasCold; // after a ship: heat at the ship, seconds since, the cooling clock (paused in raids)
+        public static float HeatBase => Knobs.Get("heat_base", 30f);
+        public static float HeatScale => Mathf.Clamp(Knobs.Get("heat_time_scale", 1f), 0.5f, 2f);
+        public static float HalfLife => Mathf.Max(0.1f, Knobs.Get("heat_half_life_s", 15f) * HeatScale);
+        public static float CoolFade => Mathf.Max(1f, Knobs.Get("cool_fade_s", 20f) * HeatScale);
+        public static float CoolStart => Mathf.Max(Knobs.Get("cool_start_s", 190f) * HeatScale, Knobs.Get("heat_min_on_min", 2f) * 60f - CoolFade);
+        public static float OnTime => CoolStart + CoolFade; // a ship to cold, with no raid
+        // H at t seconds after a ship that left hShip, with the cooling clock at coolT (= t when no raid paused it)
+        public static float HeatAt(float hShip, float t, float coolT)
+        {
+            float b = HeatBase, h = b + (hShip - b) * Mathf.Pow(0.5f, t / HalfLife);
+            return Mathf.Max(0f, h * Mathf.Clamp01(1f - (coolT - CoolStart) / CoolFade));
+        }
+        public bool Cold => EverLit && !Running && H <= 0f;
+        public float ColdIn => Running || !hAfter ? 999f : Mathf.Max(0f, OnTime - hCoolT); // seconds until cold (999 when running or already out)
+        public float HeatShip => hShip;
+        public float SinceShip => hAfter ? hT : -1f;
+        public float CoolClock => hAfter ? hCoolT : -1f;
+        public void HeatOut() { H = 0f; hAfter = false; wasCold = true; } // meltdown / integrity 0: out at once (they have their own flash)
+        void HeatTick(float dt)
+        {
+            if (Running) { H = Heat; hAfter = false; wasCold = false; return; }
+            if (hAfter)
+            {
+                hT += dt;
+                if (!(Knobs.GetI("cool_pause_in_raid", 1) != 0 && Fight.RaidLive)) hCoolT += dt;
+                H = HeatAt(hShip, hT, hCoolT);
+                if (H <= 0f) { H = 0f; hAfter = false; }
+            }
+            bool cold = Cold;
+            if (cold && !wasCold) { Flash?.Invoke("THE ENGINE WENT COLD   machines at half speed: ignite it to wake the factory", new Color(0.6f, 0.75f, 0.95f)); Telemetry.Log("engine_cold", "since_ship", hT); }
+            wasCold = cold;
+        }
         public float CoolIn => Mathf.Max(0, Tune.CoolGrace - dryT);
         public bool QueueFull => queue.Count >= GameState.QueueCap + EngineTree.QueueBonus;
         public bool Smelting => queue.Count > 0;
@@ -160,10 +197,6 @@ namespace GrandEngine
         {
             if (queue.Count == 0)
             {
-                if (!Running) coldT += dt;
-                bool cold = Cold;
-                if (cold && !wasCold) { Flash?.Invoke("THE ENGINE WENT COLD   machines at half speed: ignite it to wake the factory", new Color(0.6f, 0.75f, 0.95f)); Telemetry.Log("engine_cold"); }
-                wasCold = cold;
                 if (warm)
                 {
                     dryT += dt;
@@ -176,7 +209,6 @@ namespace GrandEngine
                 }
                 return;
             }
-            wasCold = false; coldT = 0;
             var b = queue[0];
             b.t += dt * b.speed;
             while (b.t >= Tune.BarTime && b.made < b.bars.Count)
@@ -569,7 +601,7 @@ namespace GrandEngine
         public void Ignite()
         {
             if (!CanIgnite) return;
-            EverLit = true; coldT = 0; ShiftSounds.ResetRun(); BurnNo++;
+            EverLit = true; ShiftSounds.ResetRun(); BurnNo++;
             ceiling = RedStart; // only drawn in the black box (where the red begins)
             grace = RedStart + GraceNow;
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
@@ -739,6 +771,7 @@ namespace GrandEngine
             OnShip?.Invoke(p);
             Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Time.time - burnStart, "ores", oreKinds,
                 "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat, "forged", forged, "output_waiting", output.Count, "fire", tier, "best_perfect", BestPerfect, "hot", HotLevel, "queue", queue.Count);
+            hShip = H = Heat; hT = hCoolT = 0f; hAfter = true; // heat carry-over: the ship keeps the heat (EndRun resets the rev heat)
             EndRun();
             Sfx.Ship();
             Flash?.Invoke((redline ? "REDLINE" : flameOut ? "FLAMED OUT" : "SHIPPED") + (forged > 0 ? $"   {forged} BARS QUEUED" + (tier > 0 ? "   " + ComboLine.TierName(tier) : "") + (HotLevel > 0 ? $"   HOT x{HotMult(HotLevel):0.00}" : "") : "   no ore: nothing to smelt") + $"   power x{Last.mult:0.##}" + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
@@ -763,6 +796,7 @@ namespace GrandEngine
             GameState.Integrity = Mathf.Max(0, GameState.Integrity - crack); report.crack = crack;
             Telemetry.Log("meltdown", "salvage", salvage, "repair", repair, "fuel", Fuel, "mult", Multiplier, "charges", report.catalysts, "pushes", report.steps.Count, "seconds", Time.time - burnStart, "wrecked", wrecked, "blast", radius, "limit", limit, "grace", grace, "shifts", ShiftLog(), "crack", crack, "integrity", GameState.Integrity, "heat", Heat);
             EndRun();
+            HeatOut(); // heat carry-over: a meltdown puts the engine out
             Flash?.Invoke($"MELTDOWN   the engine cracks -{crack:0}%   BLACKOUT", new Color(1f, 0.3f, 0.2f));
             if (GameState.Integrity <= 0) Shift.I?.EngineDark();
         }
@@ -812,6 +846,7 @@ namespace GrandEngine
             float dt = Time.deltaTime;
             if (beamAt >= 0f && Time.time >= beamAt) FireBeam();
             ProcessQueue(dt);
+            HeatTick(dt);
             StepPop = Mathf.MoveTowards(StepPop, 0, dt * 2.5f);
             ShiftPop = Mathf.MoveTowards(ShiftPop, 0, dt * 1.2f);
             GameState.BestPerMinute = Mathf.Max(GameState.BestPerMinute, GameState.ValuePerMinute);

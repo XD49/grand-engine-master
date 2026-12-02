@@ -33,7 +33,18 @@ director picks R1/R2): F camera REV view, then B2, then the x-ray.
 ## NOW (2026-12-02 ~23:20) Lead queue after the restart: 1 v13 DONE, 2 integrity-0 plan SENT (waiting a/b/c + Fight.cs OK), 3 pile spec DONE, 4 sound trims, 5 hotbar icons + fonts
 - All uncommitted (the Lead commits): knobs.csv, BarDrop.cs, HudAlt.cs, PH_EngineOutline_s0_v13.fbx(+meta), shots in reports/playtest/notes/.
 
-## NOW (2026-12-03 ~01:10): piston fix A DONE, waiting for the Lead to commit. Do NOT start heat carry-over (B) or point 8.
+## NOW (2026-12-03 ~02:50): heat carry-over A1 STEP 1 DONE, waiting for the Lead to commit. Step 2+ NOT started.
+- Spec: reports/Systems - Heat carry-over Coder list.md (step 1 + point 8). Piston fix A + 12/18/30 sliders committed (58a81dc); defaults follow 30 / top 6.
+- EngineCore: H (= rev Heat while running; after a ship HeatAt(hShip, t, coolT): base + half-life, cooling from CoolStart over CoolFade,
+  raid pauses the cool clock (Fight.RaidLive), floor heat_min_on_min). Cold = EverLit && !Running && H <= 0 (ColdAfter 40 s gone).
+  HeatOut() on meltdown + Shift.EngineDark (no cold flash for those). ColdPower = knob cold_power. Power's 40 s Surge untouched (step 2).
+- FCamCut.HeatSpin/HeatFollow (piston_heat_follow 3) + RelicRig follow H after the ship; EngineVoice stays alive on H (idle sags
+  below base, cough at cold). HudV1 gauge "until cold" = ColdIn (was the 20 s keep-hot window). F2: second panel with 5 heat
+  sliders + live curve + now marker. knobs.csv: 9 new rows.
+- Trace: ship at H 75.5 -> 58.7 @10 s, 41.4 @30, 32.8 @60, 30.0 @150, cooling 190-210, COLD at 210.0 s. Raid 30 s -> cold +30 s.
+  Tests 31 + 1 skip; tutorial done=True; bot 20 min: 0 colds (was 10), bars 129 (was 138, 1 meltdown).
+
+## Earlier NOW (2026-12-03 ~01:10): piston fix A DONE, waiting for the Lead to commit. Do NOT start heat carry-over (B) or point 8.
 - Files (uncommitted): knobs.csv (piston_idle_tps 0.6, piston_top_tps 4.0, piston_follow 12), FCamCut.cs (NeedleSpin/Follow;
   running = lerp with the needle, one follow rate both ways; after-ship spin + wind-down unchanged), RelicRig.cs (same, Update -> LateUpdate).
 - Rev Bench (scratchpad pistons2.cs proxies / pistons2r.cs relic built with RelicBuild.Make): follow 12 -> proxies worst 0.090 t/s,
