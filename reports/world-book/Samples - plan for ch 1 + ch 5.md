@@ -12,6 +12,7 @@ The pages add **no new decisions**. Every caption below repeats what the chapter
 
 ## Look rule for both pages: the PS2 style
 The director's new note: *"the art direction is also pixelate ps2 style graphic"*.
+- **Decided "sharp"** (director, Art's PS2 card, 2026-12-03): pictures stay at full resolution; the pixel look is in the textures and models only, never a low-res or downscaled screen. The page frame (UI) matches the pixel-texture style.
 - **Lead pictures should look like the game:** PS2-style renders with low-res, pixelated textures, from Art's PS2 calibration work. They should not look like a painting. Where only an AI paint-over exists today, the page uses it with a **"DRAFT, reference only"** chip, the same rule Art already writes on its sheets.
 - **Flat diagrams** (size chart, palette, silhouettes) can stay flat. A pixel grid fits them.
 - **The page frame** is UI's call: a pixel font for the chapter tab and chips, hard edges, no soft gradients. GM suggests UI tries it so the book feels like the game.
