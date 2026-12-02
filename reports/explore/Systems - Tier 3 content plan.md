@@ -1,5 +1,5 @@
 # Tier 3 content plan (Systems, explore)
-office-Systems, 2026-12-03. **PROPOSED draft, v2: GM's lore folded in.** This answers R2 from the third-hour pacing sheet. After ~120 min research is used up, tier 3 "The new resource" is empty, and tier 2's "steel" has nothing behind it.
+office-Systems, 2026-12-03. **DECIDED: the director picked CLINKER on of-sys-tier3-resource (2026-12-03 20:17).** v2, with GM's lore folded in. Numbers and names stay PROPOSED until the build checks them. **GM names (12-03):** fired steel is now *tempered steel*; tier 3 is *Clinker and the north*; tech names are in the Coder spec §6. Coder spec: `Systems - Tier 3 and Grow Coder spec.md`. This answers R2 from the third-hour pacing sheet. After ~120 min research is used up, tier 3 "The new resource" is empty, and tier 2's "steel" has nothing behind it.
 
 **Aims:**
 - Keep it small: 1 new resource, 1 tier 3 material, 2 steel parts, 1 top part.
@@ -18,7 +18,7 @@ office-Systems, 2026-12-03. **PROPOSED draft, v2: GM's lore folded in.** This an
 - **Unlocked by:** one new tech, **steelcast**, added to column 3 (tier 2): 400 s, Circuit 20 + Gear 30, 6 embers.
 - **Art:** the iron bar mesh, darker, with a blue-grey sheen.
 
-## 2. The new resource: three options (card of-sys-tier3-resource)
+## 2. The new resource: three options (card of-sys-tier3-resource) — DECIDED: A, Clinker
 | | **A. Clinker** ★ (fuel) | B. Liner iron (ore) | C. Seizer bearings (salvage) |
 |---|---|---|---|
 | Lore (GM) | The Siphons' stolen fires burned in the nest for generations, and the ground fused into hot clinker | The walls of God Engine cylinders that burst in the Great Burnout, sunk deep. The god re-lines its own bores | The Seizer is a dead Ancient engine block, and its bearings are Ancient work. The god takes back what was its own |

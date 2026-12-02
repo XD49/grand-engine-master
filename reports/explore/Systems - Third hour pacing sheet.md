@@ -1,5 +1,5 @@
 # Third-hour pacing sheet, minutes 120–180 (Systems, explore)
-office-Systems, 2026-12-03. **PROPOSED.** Same method as the first- and second-hour sheets. It uses only decided cards plus what's in the build today (`Fight.cs`, `Nest.cs`, `Shift.cs`, `techs.csv`, `tiers.csv`, `knobs.csv`). The second-hour fixes (S-all) are not assumed.
+office-Systems, 2026-12-03. **PROPOSED; §4 DECIDED: the director picked GROW on of-sys-third-hour (2026-12-03 20:16).** Same method as the first- and second-hour sheets. It uses only decided cards plus what's in the build today (`Fight.cs`, `Nest.cs`, `Shift.cs`, `techs.csv`, `tiers.csv`, `knobs.csv`). The second-hour fixes (S-all) are not assumed.
 
 **Rules:**
 - **Dead spot:** over 3 min with nothing new.
@@ -56,7 +56,7 @@ office-Systems, 2026-12-03. **PROPOSED.** Same method as the first- and second-h
 | `tier2_pry_min` (new) | — | **0** for now; **195** until tier 3 content exists | R2: the tier 2 pry bar can't be used before this minute, so side 3 doesn't open into an empty tier (195 lands tier 3 near its 210 target) |
 | Nest repeat knobs | — | per the card pick (§4) | R3 |
 
-## 4. The pick: what happens after nest 5 (card of-sys-third-hour)
+## 4. The pick: what happens after nest 5 (card of-sys-third-hour) — DECIDED: GROW
 All three use only decided enemies and nests. Numbers continue the nest 1–5 steps (+15 nest hp, +50 Seizer hp, +0.05 raid mult per nest).
 
 | Option | What happens from nest 6 on | Knobs |
