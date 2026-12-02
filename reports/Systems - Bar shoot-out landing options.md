@@ -1,5 +1,11 @@
 # Systems: bar shoot-out landing options (2026-12-02)
 
+## Build check, grey box v08 (office-Systems, 2026-12-02, code read of `BarDrop.cs` + `EngineCore.cs:193`)
+- **Pass: each bar drops from its zone's mouth onto its own zone.** The zone comes from `ShelfZones()` for the newest bar. `BarMouth_Iron/_Any/_Copper` are read from the v08 model, with knob fallbacks. The rest spot is kept inside the zone (side ±0.4, Any ±1.2; with the bar's half-width it stays inside the zone edge at ±1.5). The bar can't land past its rest spot. Lag catch-ups are staggered 0.05 s apart. The cap of 40 on screen is kept.
+- **Pass: the sparks die in the air.** They start from the spout at about 7 m with up speed 5–8 m/s and live 0.9 s, so the lowest spark ends at about 7.5 m, far above the shelf (0.5 m).
+- **Gap against the newer lock rev-playtest-1:** the lock says the shelf "shows how many are there (a visible pile)". Today each dropped bar disappears after `bar_drop_life` 2.5 s, and the count shows only in the Alt label (`HudAlt.cs:181`). This spec had left the lasting pile as a later visual task. **The lock now makes it needed.** Proposed fix (Coder): the bar stays at its rest spot until it is picked; past about 14 per zone, it hides and only counts. That needs the director's OK through the Lead.
+- Small point: the outward and up spark speeds are hard-coded to the spec values (3.5–6, 5–8). Only the side speed is a knob. That's fine unless someone wants to tune them.
+
 ## DECIDED: the fountain is VFX only, and the bars drop into the shelf (director, 2026-12-02)
 Options A, B and C below are **out**. The director said: "reduce the scope… let the shoot out only the vfx. For now the ore just dropped into the tray." No new card.
 
