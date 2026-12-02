@@ -17,8 +17,8 @@
   0.18, bog); HudBurn hides its small rev bar while RevGauge.Shown; HudV1 skips its first-burn shift line then.
 - Locks: the lever box needle stays HEAT; the rev gauge is on-screen only (NO picture-in-picture of the 3D dial);
   don't touch studio.html; stay out of Coder 2's fight files; don't commit (the Lead does).
-- Open items / ideas: (a) the gauge could widen a touch more if LEDs feel cramped (bw = 2.7R now); (b) unchecked: my
-  game-map capture logged gear 1 right after an in-window shift (the over shot later showed 2) - see if the gear number lags; (c) Playground / Zoo maps not built
+- Open items / ideas: (a) the gauge could widen a touch more if LEDs feel cramped (bw = 2.7R now); (b) FIXED 2026-12-02 eve (uncommitted): the gear number lagged for a shift
+  released mid-spool (queued; old gear shown up to 0.6 s, climb used the old gear's slow-down). New EngineCore.Gear counts it; RevGauge/RevBench use it; (c) Playground / Zoo maps not built
   (greyed in F1); (d) Gym has no factory - Telemetry still logs a session per Gym load.
 - Checks: tests 28 pass / 1 skipped (unity command test run --mode editor --filter GrandEngine.Tests); tutorial bot
   tools/bot/tutorial.cs in play mode passes 1-12. Capture scripts are in my temp scratchpad (lost on clear): gauge.cs
@@ -29,6 +29,16 @@ Role now (director split 2026-12-02): FACTORY + ENGINE coder. Coder 2 (PC1) = FI
 Director, HudFight, HudSurges): stay out. I own the shared files (GameState, Knobs/knobs.csv, In, IsoCamera, Hud, Bootstrap,
 Layout, EngineCore, Engineer); Coder 2 may append fight_* rows at the END of knobs.csv only. Queue item 4 (later, after the
 director picks R1/R2): F camera REV view, then B2, then the x-ray.
+
+## DONE 2026-12-02 ~20:20: F9 screenshot markup (Lead job, director-approved; uncommitted)
+- New MarkUp.cs (added to the HUD object on the first F9): F9 pauses, grabs the frame at its end, then shows it full screen with
+  Pen / Box / Text (click, type, Enter), red/yellow/white, Undo (and Ctrl+Z), Clear. TYPE row required: Feeling (old feeling buttons) /
+  Design / Art / Technical; note line for all. Save = reports/playtest/notes/<date>/<HHmmss>_<type>_marked.png + _clean.png +
+  Telemetry "mark" (type, feel, note, paths, t, map, engine, gear, rev, heat, in_red, raid, fight, x/y/z). Esc/Cancel = no save
+  (Esc while typing a text mark drops only that text). GUI.depth -1000, eats mouse/keys. F9 is ignored while a text box has focus
+  or the F1 menu is open. HudWindows lost the old Mark panel (Hud.Noted flash kept); Hud.cs: report-close keys ignored while open.
+- IMGUI gotcha: label normal.textColor was ignored (red came out grey) - tint with GUI.contentColor.
+- Samples: reports/playtest/notes/_samples_coder/ (Lead moved them; the dated folders hold only the director's notes). Tests 28/1 skipped.
 
 ## DONE 2026-12-02 ~14:40: one shift hint (Lead; uncommitted)
 - hints.csv "band": now "Hold Q, press E when the needle is in the green" (quoted; the tutorial bot shows it).
