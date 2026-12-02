@@ -1,0 +1,112 @@
+{
+ "dept": "systems",
+ "cards": [
+  {
+   "id": "of-sys-tier3-names",
+   "title": "Names for tier 3 (Clinker) techs and parts",
+   "question": "Use GM's names for the 9 new techs and 2 new parts?",
+   "summary": "GM named everything the Clinker tier adds: 9 research steps and 2 parts. They're plain engine words, they keep the existing series (Refining, Engine tolerance), and they avoid the locked words. Tier 3 itself would be called 'Clinker and the north'.",
+   "details": [
+    "GM gave one name each, no second choices. To change any, pick 'Change some' and write which.",
+    "Tier 3 row: 'Clinker and the north' (side 3 is the north face, and it mirrors 'Steel and the east').",
+    "'Heavy charges' is a different thing from the 'Charge forge' tech; 'Steam lines' is not 'Water jackets' from the heat upgrades.",
+    "Words kept out: crown, plug, cam, slag, and anything that sounds like luck."
+   ],
+   "table": {
+    "columns": [
+     "Name",
+     "What",
+     "Does"
+    ],
+    "rows": [
+     [
+      "Hot casting",
+      "Tech (tier 2)",
+      "Iron poured while the engine runs hot comes out as steel"
+     ],
+     [
+      "Clinker firing",
+      "Tech",
+      "The chamber learns to burn clinker"
+     ],
+     [
+      "Steel plate",
+      "Tech + part",
+      "Recipe: 2 steel bar + 1 gear"
+     ],
+     [
+      "Refining IV",
+      "Tech",
+      "Continues the series: 0.7 bars per ore"
+     ],
+     [
+      "Heat cores",
+      "Tech",
+      "Unlocks the heat core recipe"
+     ],
+     [
+      "Bolted plating",
+      "Tech",
+      "Buildings fed a steel plate take a quarter less raid damage"
+     ],
+     [
+      "Steam lines",
+      "Tech",
+      "Engine heat piped under the ground: the frost pulls back 15 m"
+     ],
+     [
+      "Heavy charges",
+      "Tech",
+      "The forge makes a Power Stroke charge worth 2"
+     ],
+     [
+      "Engine tolerance IV",
+      "Tech",
+      "Continues the series: the red zone moves up 12"
+     ],
+     [
+      "Tempered steel",
+      "Part",
+      "Steel cast in a clinker burn (was 'fired steel')"
+     ],
+     [
+      "Heat core",
+      "Part",
+      "The tier 3 top part"
+     ]
+    ]
+   },
+   "recommended": "all",
+   "options": [
+    {
+     "id": "all",
+     "label": "All GM's names",
+     "detail": "Use every name as listed, including 'Clinker and the north' for tier 3.",
+     "examples": [
+      "Hot casting",
+      "Steam lines",
+      "Tempered steel"
+     ]
+    },
+    {
+     "id": "some",
+     "label": "Change some (say which)",
+     "detail": "Keep the rest; write which names to change and, if you like, what to.",
+     "examples": [
+      "e.g. 'Steam lines' -> something else"
+     ]
+    },
+    {
+     "id": "wait",
+     "label": "Wait",
+     "detail": "Keep the working names until the tier is built and you can see it in the game.",
+     "examples": [
+      "Names can change any time before release"
+     ]
+    }
+   ],
+   "report": "reports/Systems - Tier 3 and Grow Coder spec.md"
+  }
+ ],
+ "needs": "A pick (names, PROPOSED)."
+}
