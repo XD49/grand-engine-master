@@ -68,6 +68,8 @@ const pull = (t, period, start) => { const u = (t - start) % period; return t < 
 function steady(h, withPulls) { return (t, EN, HV) => { EN.heat = h; if (t === 0) HV.hs = h; const x = withPulls ? pull(t, 3.5, 1.0) : 0; EN.x = x; EN.thr = x > 0.02 ? 1 : 0; }; }
 
 fs.mkdirSync(outDir, { recursive: true });
+const ONLY_R3 = process.argv.includes("--round3"); // render only the round 3 near-red versions
+if (!ONLY_R3) {
 const clips = [
   ["heat_0_cold", 6, 0, "cold (Draft 1 today)"], ["heat_1_warm", 6, 0.5, "warm"], ["heat_2_hot", 6, 0.7, "hot, near the red"],
   ["heat_3_red", 6, 0.85, "in the red: warning knock"], ["heat_4_limit", 6, 1.05, "past the limit: double knock, missed pulses"]
@@ -105,3 +107,23 @@ for (const [tag, pv] of [["old", 0], ["new", 1]]) {
   }));
 }
 M.live.sound.heatPush = 1;
+} // end of the rounds 1-2 clips
+
+// round 3 (director, listening round 2: "The end near the red can be more intense and higher pitch"). PROPOSED versions:
+// r2 = round 2 as heard (push 1); A = steeper climb that starts earlier; B = A + strain whine; C = B + faster pulse.
+const R3 = [
+  ["r2", {}],
+  ["A", { heatPushFrom: 0.7, heatClimb: 1.8 }],
+  ["B", { heatPushFrom: 0.7, heatClimb: 1.8, heatWhine: 1 }],
+  ["C", { heatPushFrom: 0.7, heatClimb: 1.8, heatWhine: 1, heatPulse: 1 }],
+];
+const base3 = { heatPush: 1, heatPushFrom: 0.8, heatClimb: 1, heatWhine: 0, heatPulse: 0 };
+for (const [tag, kv] of R3) {
+  Object.assign(M.live.sound, base3, kv);
+  reset(); seed = 791; M.HV.seed = 0x2545F491; // the climb into the red: heat 0.62 -> 1.02 over 13 s, revving to the shift point
+  writeWav(path.join(outDir, `heat_r3_climb_${tag}.wav`), render(15, (t, EN, HV) => {
+    EN.heat = Math.min(1.02, 0.62 + t / 13 * 0.4); if (t === 0) HV.hs = 0.62; EN.x = pull(t, 2.6, 0.4); EN.thr = EN.x > 0.02 ? 1 : 0; }));
+  reset(); seed = 792; M.HV.seed = 0x2545F491;
+  writeWav(path.join(outDir, `heat_r3_near_red_${tag}.wav`), render(7, steady(0.95, true)));
+}
+Object.assign(M.live.sound, base3);

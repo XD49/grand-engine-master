@@ -116,6 +116,7 @@ The rule: **near the engine it is warm and thick; far away it is wind and dry co
 ---
 
 ## 5. Creatures and raiders (PROPOSED)
+**Raider sound redo: DECIDED (director, listening round 2: "New is right, keep it"; "the enemy sound effects are a lot better").** Real recordings (Freesound CC0 and Sonniss GDC 2017, logged), layered and pitched down, with the hidden breath layer; realistic, heavy, dangerous, never comic. Tell timings unchanged. Tool: `tools/sound/render_raiders_v2.py`; game tells: `ArtSource/Sound/RaiderSet/*_v2.wav`. The descriptions below still hold as the design; the sounds are now the v2 set.
 **The faults.** Every raider is an engine fault made into a creature (Lexicon R3). It sounds mechanical and wrong, never animal: no growls, roars or cries. **One exception (DECIDED, director 12-03; GM ch 5): a hidden breath layer, pitched down and inside the metal, felt but never heard as an animal. No open roar ever.** Sound must tell every enemy apart by ear in a mixed raid.
 
 | | **Siphon** | **Glowplug** | **Knocker** |
@@ -238,7 +239,7 @@ Parked. When it opens, the recommendation is **"the god is the instrument"**: a 
 
 ## 11. How we make the sounds
 - **Engine:** the Mechanic Lab synth (`studio-board/studio.html`), ported to the game as `EngineVoice.cs`. Offline renders use `tools/sound/render_heat.js`.
-- **Creature sketches:** synth only (`tools/sound/render_glowplug.js`; Siphon and Knocker next), so no licence is needed. Final sounds may layer recorded CC0 metal and foley, logged first.
+- **Creature sounds:** the v1 sketches were synth only (`render_glowplug.js`, `render_raiders.js`). The DECIDED v2 set layers logged recordings (Freesound CC0, Sonniss GDC 2017) via `render_raiders_v2.py`; every source has a row in the licence log.
 - **Loudness check:** `tools/sound/match_ab.py` (gated RMS -20 dBFS, peaks capped at -1 dBFS for A/B), plus the game's logged mix offsets (`reports/Sound - loudness offsets.md`).
 
 ## 12. Gaps for chapter 11
