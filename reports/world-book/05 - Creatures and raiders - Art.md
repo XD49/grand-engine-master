@@ -60,7 +60,7 @@ The §2 heights above are today's build. The director picked **size option B**; 
 | Siphon | 1.3 m (lantern ~1.5 m) | `Art - Siphon final look v01.png` |
 | Glowplug | ~3 m long, 1.5 m at the shoulder | `Art - Glowplug final look v03.png` |
 | Knocker | ~5 m tall, 3 m wide, armoured front | `Art - Knocker final look v03.png` |
-| **Seizer** (giant, nests from the 2nd on) | 8–10 m tall, ~5 m wide, ~9 m long | `Art - Seizer final look v01.png` |
+| **Seizer** (giant, nests from the 2nd on) | 8–10 m tall, ~5 m wide, ~9 m long | `Art - Seizer final look v01.png` (old shape; design B DECIDED 12-03, see §5e) |
 
 **The Seizer (shape settled by GM + Systems; name DECIDED by the director 12-03, names-4):** a long body with a high hump of cylinder heads, **never a cube**. The firebox door sits at chest height or lower and is the **brightest thing on it**, violet `#A86CFF` (PROPOSED colour, the only free hue). It smashes through gaps between buildings. **Arms (Systems, ladder v1 §3): wider, not lower.** They hang about 4 m out from the body, matching the seize reach, so the grab range reads from the arms and the firebox shows from the side. Lower arms would cover the door from the front. Sheet v01 still has the old arms (they hide the door from the side): fix in the next Seizer pass.
 
@@ -71,12 +71,19 @@ The director picked design A from the Codex design explore (board 18:44Z: "Omg I
 - **Why it works:** the arm is half its mass, so the one-sided ram reads from anywhere, and the bare side is the side to flank (Systems' "go round to the other side").
 - **Sheets:** `Art - Knocker codex design explore v01.png` (the pick), `Art - Knocker A refined v01.png` (turnaround, hammer swing, slit close-up: the guide for the Blender stage 1 model). Codex base + Art pass, ideas only; the shapes are built in Blender.
 - **Open:** the slit sits at mid height (about 3.5 m); check it in the game camera on the stage 1 model.
+- **Stage 1 v01 = CHANGE (director 12-03):** "the Giant right arm might need to extend to the right abit so that it doesn't overlapp with the body and the leg". Checked (`img/Art - Knocker A overlap check v01.png`): the hammer block sat 0.45 m inside the right leg and the shaft 0.08-0.16 m inside the frame. Fix, PROPOSED: arm centre 1.18 m -> 1.78 m out + a shoulder bracket to the yoke (`tools/blender/make_knocker_a_s1_v02.py`). **Built 12-03 as s1 v02** (`img/Art - Knocker A s1 v02.png`, 2318 verts): the block stands clear of the leg in front and back views; 0.6 m wider. Card "the overlap, and the fix" with the director.
 
 ## 5d. Siphon design A and Glowplug design A (DECIDED, director, 2026-12-03)
 - From the Codex design explores v01 (`img/Art - Siphon codex design explore v01.png`, `img/Art - Glowplug codex design explore v01.png`; Codex base + Art pass).
 - **Siphon A:** today's family read made heavier. Gorilla hunch, knuckle-walking on long arms, a rag cape over a riveted back plate, the ore sack on top, the amber lantern on a bent stalk from its back. 1.3 m body, lantern ~1.5 m. Scrap only.
 - **Glowplug A:** today's flat arrow with a clear top line: a saw of bent fins from neck to tail, the plug head held low and level like a lance, coiled-piston legs, hooked forelegs, cable tail with copper ends. ~3 m long, 1.5 m at the shoulder. Only the plug tip glows `#FF7040`.
-- Next: a refined sheet for each (turnaround + pose, the Master for scale, Art pass v02), then a stage 1 model when the GPU is cleared.
+- **Refined sheets: build = yes (director 12-03).** `img/Art - Siphon A refined v01.png`, `img/Art - Glowplug A refined v01.png` (turnaround + pose with the Master, Art pass v02). **Stage 1 models v01 built 12-03:** `img/Art - Siphon A s1 v01.png` (1264 verts), `img/Art - Glowplug A s1 v01.png` (2116 verts; ~3.1 m tip to rear feet, the guide said ~2.8). Cards with the director.
+
+## 5e. Seizer design B: the crab, arms raised (DECIDED, director, 2026-12-03)
+- From `img/Art - Seizer codex design explore v01.png` (pick B). The fight is decided as "parts" (Systems, Seizer fight v2).
+- **Shape needs from Systems (fight v2 §7), all apply now:** shoulder couplings seen from the front 3/4 and the side (thick pins + hoses in a lighter metal than the rust, not violet, with a gap between claw and shoulder); two hump stacks made clearly bigger as open-mouthed feed chutes on the top or back; claws that open and close + a hold-overhead pose (the Hurl); a broken-arm pose (one arm hanging, hoses spraying steam); front legs that rear up (the stomp); a lying-wreck pose (legs splayed, claws forward, firebox dark); firebox low and in front.
+- The shapes are our own, from design B; nothing is copied from another game.
+- Next: a Seizer B refined sheet (turnaround + those poses, the Master for scale, Codex base + Art pass), after the concept batches.
 
 ## 6. GAPS for Art
 1. **Who the Siphons are** (GM GAP 3) may let their kit use Ancient pieces (the Glowplug's plug head is already one stolen Ancient part). Until decided: scrap only.

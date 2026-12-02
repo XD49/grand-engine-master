@@ -6,7 +6,7 @@ Run: python tools/art2d/codex_concepts_batch_v01.py <first> <last>      e.g. 1 1
 Input: raw Codex images _codex/codex_concept_NN_<slug>_v01.png (made from _codex/concepts-40-v01.json).
 Art pass, scene mode: the creature palette of codex_artpass_v02.py has no frost-white or sky-grey, so scenes get
 their OWN 16-colour palette (fast octree, which keeps brass gold, + the held lights; no dither), then the same steps as v02: box-shrink (1 texel = 3 px),
-mode filter on the colour indices, dark edge lines, NEAREST upscale. Lights are held, only in the concepts that show them (13, 34, 38); far point lights (34) are found at full size first: texels close to the amber
+mode filter on the colour indices, dark edge lines, NEAREST upscale. Lights are held, only in the concepts that show them (13, 14, 15, 16, 31, 34, 38; 31 = the Glowplug tell #FF7040); far point lights (34) are found at full size first: texels close to the amber
 lantern #FFB04A, the Knocker slit #FF3B2E, and the firebox violet #A86CFF snap to them (tight match).
 Output: reports/art/codex/concepts/codex_concept_NN_<slug>_v01.png and
         reports/art/codex/concepts/codex_concepts_contact_<tag>_v01.png. Exits if an output exists.
@@ -22,12 +22,12 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RAW = os.path.join(ROOT, "_codex")
 OUTD = os.path.join(ROOT, "reports", "art", "codex", "concepts")
-AMBER, SLIT, VIOLET = (0xFF, 0xB0, 0x4A), (0xFF, 0x3B, 0x2E), (0xA8, 0x6C, 0xFF)
+AMBER, SLIT, VIOLET, TELL = (0xFF, 0xB0, 0x4A), (0xFF, 0x3B, 0x2E), (0xA8, 0x6C, 0xFF), (0xFF, 0x70, 0x40)
 # Lights are held ONLY in the concepts that show them (brass highlights sit close to amber); never the Master's yellow.
-HELD_BY_CONCEPT = {13: [AMBER, VIOLET], 34: [AMBER, SLIT], 38: [AMBER]}
+HELD_BY_CONCEPT = {13: [AMBER, VIOLET], 14: [AMBER], 15: [AMBER], 16: [AMBER], 31: [TELL], 34: [AMBER, SLIT], 38: [AMBER]}
 # Point lights: lights only a few raw pixels big (far lanterns) vanish in the box-shrink, so they are found at full size
 # and any texel holding one becomes that light. Only where asked (34: lanterns in the fog).
-POINTS_BY_CONCEPT = {34: [AMBER]}
+POINTS_BY_CONCEPT = {16: [AMBER], 34: [AMBER]}
 SHRINK = 3
 
 
@@ -97,7 +97,7 @@ def main():
     W, H = 40 + COLS * (TW + 20) + 20, 110 + rows * (TH + 90) + 50
     img = Image.new("RGB", (W, H), (34, 34, 36))
     d = ImageDraw.Draw(img)
-    d.text((40, 20), "GM's 40 concepts, %s v01: one picture each (Codex base + Art pass)" % ("starred 10" if tag == "starred" else tag),
+    d.text((40, 20), "GM's 40 concepts, %s v01: one picture each (Codex base + Art pass)" % ("starred 10" if tag == "starred" else "the other 30, " + tag),
            font=F(34, True), fill=(242, 166, 70))
     d.text((40, 66), "Ideas only, PROPOSED. Scene Art pass: own 16 colours per picture, lights held, 1 texel = 3 px, chunky lines. Prompts in reports/Art - source log.md.",
            font=F(18), fill=(160, 160, 160))

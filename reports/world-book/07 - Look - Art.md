@@ -120,9 +120,10 @@ PROPOSED (ch 2 Art): only circles and the plus, no figures; verdigris only in re
 | Line-up, swarm, Knocker, nest | `Art - Ch5 creatures v02.png` | 5 | DRAFT |
 | Glowplug stage 1 | `Art - Glowplug s1 v02.png` | 5a | Eevee, DRAFT |
 | Knocker design A (one giant hammer arm) | `Art - Knocker codex design explore v01.png`, `Art - Knocker A refined v01.png` | 5 | **DECIDED** (director 12-03), Codex base + Art pass |
-| Siphon design A (gorilla hunch, stalk lantern) | `Art - Siphon codex design explore v01.png` | 5 | **DECIDED** (director 12-03), Codex base + Art pass |
-| Glowplug design A (low wolf, fins on the spine) | `Art - Glowplug codex design explore v01.png` | 5 | **DECIDED** (director 12-03), Codex base + Art pass |
-| Seizer design explore (A bull, B crab, C toad) | `Art - Seizer codex design explore v01.png` | 5 | PROPOSED (card draft with the Lead) |
+| Knocker A s1 overlap check (arm vs right leg) | `Art - Knocker A s1 v01.png`, `Art - Knocker A overlap check v01.png` | 5 | s1 v01 = CHANGE (director 12-03); fix PROPOSED, v02 at the next GPU OK |
+| Siphon design A (gorilla hunch, stalk lantern) | `Art - Siphon codex design explore v01.png`, `Art - Siphon A refined v01.png` | 5 | **DECIDED** (director 12-03), Codex base + Art pass |
+| Glowplug design A (low wolf, fins on the spine) | `Art - Glowplug codex design explore v01.png`, `Art - Glowplug A refined v01.png` | 5 | **DECIDED** (director 12-03), Codex base + Art pass |
+| Seizer design B (crab, arms raised) | `Art - Seizer codex design explore v01.png` | 5 | **DECIDED** (director 12-03); fight = parts |
 | Frozen ore patches | `Art - Frost crust step 5 ore patches.png` | 4 | Locked, in game |
 | Lever box, Inspection Port | `Art - Lever box game model s0.md`, `Art - Inspection Port game model s0.md` | 3 | Locked, in game |
 | Sky states, deep night | `Art - palette v2 day and night sky.png`, `Art - palette v2 deep night mockup.png` | 1 | Locked |
