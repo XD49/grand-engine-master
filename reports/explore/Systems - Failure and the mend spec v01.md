@@ -87,7 +87,7 @@ office-Systems, 2026-12-03. **PROPOSED** (gap list item 4, C1). This turns the L
   - a chuff on each turn;
   - a sputter or cough plus "keep cranking" on a miss.
 - **The catch:**
-  - the first full engine turn. Sound: clanks, a cough, then a small 1-3-4-2 catch at −6 (NONE yet); the crank itself is a ratchet and groan at −10, with a cough per failed catch (BUILT);
+  - the first full engine turn. Sound: clanks, a cough, then a small 1-3-4-2 catch at −6 (**DRAFT rendered**, office/sound 81e3a99); the crank itself is a ratchet and groan at −10, with a cough per failed catch (crank DRAFT rendered, 81e3a99; cough BUILT);
   - the frost rolls back;
   - lights come on machine by machine (a short 2 s cascade from the engine out);
   - the integrity bar shows **10%** in the red.
@@ -116,9 +116,9 @@ Source: `wt-gm/reports/explore/GM - The mend names v01.md`.
 
 | Thing | GM pick | Others | Screen line |
 |---|---|---|---|
-| The 0% state | **Dark** | Cracked (codex only), Stopped | "The engine is dark." Never "the Stall", "cold" or "seized" |
-| The relight | **Crank** | Hand start, Jump start ("jump" reads as a jump key) | "Tap F: crank the engine" |
-| The parts mend | **Stitch** (real metal stitching of a cracked block) | Refit, Overhaul | "Feed parts to stitch the crack" |
+| The 0% state | **Dark** (PROPOSED) | Cracked (codex only), Stopped | "The engine is dark." Never "the Stall", "cold" or "seized" |
+| The relight | **Crank** (PROPOSED) | Hand start, Jump start ("jump" reads as a jump key) | "Tap F: crank the engine" |
+| The parts mend | **Stitch** (PROPOSED; real metal stitching of a cracked block) | Refit, Overhaul | "Feed parts to stitch the crack" |
 | First dark (hint) | | | "The engine is dark. Crank it at the Pulpit." / "Feed it parts first: it wakes stronger." |
 | Catch / miss | | | "It caught." / "Again." |
 

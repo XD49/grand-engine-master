@@ -81,7 +81,7 @@ office-Systems, 2026-12-03. **PROPOSED, for the director to sign** (gap list ite
 | Beat | Sound | Status |
 |---|---|---|
 | Cold open | ~2 s silence, then wind through the dead cylinders and an iron creak | SPEC (wind bed DECIDED) |
-| Crank (dark relight) | ratchet and groan at −10; a cough per failed catch | NONE · cough BUILT |
+| Crank (dark relight) | ratchet and groan at −10; a cough per failed catch | **DRAFT rendered** (office/sound 81e3a99) · cough BUILT |
 | First catch | catch in 1-3-4-2 | SPEC |
 | Ignition | 0 dB, settles to idle −18 in ~4 s | BUILT |
 | Ship | bars + steam blow-off at −8 | BUILT |
@@ -90,14 +90,14 @@ office-Systems, 2026-12-03. **PROPOSED, for the director to sign** (gap list ite
 | Knocker | 3 knocks in 0.6 s, then the charge | DECIDED file, not in the build |
 | Nest | wet churn, missing beats; cleared = silence, then a warm crackle | DECIDED · SPEC |
 | Power Stroke | intake, then a +2 dB bang (Boom is a stand-in) | SPEC. **This could be the "learns to strike" tell (§2 #5)** |
-| Breach | pry creak and lock snap, one per wave, no horn | NONE |
+| Breach | pry creak and lock snap, one per wave, no horn | **DRAFT rendered** (office/sound 81e3a99) |
 | Research done | bolt + steam hiss at −14 | stand-in BUILT |
-| Stage gift | an engine-voice step | stand-in BUILT (waits on the reward set pick) |
+| Stage gift | an engine-voice step | stand-in BUILT · **DRAFT stage step rendered** (office/sound 81e3a99) |
 | **"Weak" fix** | today hit/die are single thin layers. The fix: the DECIDED raider redo, kill = impact + body + debris; armour ping vs weak-spot thud; Seizer hit and death DECIDED | BUILT (thin) · SPEC / DECIDED. **Check at the ~6–8 playtest point** |
 | Cracked / meltdown | a crack, the engine missing beats, then going cold | SPEC |
-| Mended (catch after dark) | clanks, a cough, then a small 1-3-4-2 catch at −6 | NONE |
+| Mended (catch after dark) | clanks, a cough, then a small 1-3-4-2 catch at −6 | **DRAFT rendered** (office/sound 81e3a99) |
 
-Sound can render drafts of the NONE beats (crank, breach, mended) on the Lead's go.
+Sound has rendered drafts of the crank, breach, mended and stage-step beats (office/sound 81e3a99), not picked yet.
 
 ## 6. GM's words and the codex first-sight triggers
 **GM's lines** (source: `wt-gm/reports/explore/GM - First hour words v01.md`; PROPOSED, **UI has the final word**, and UI's "no first-sight hints in M1" rule still applies):

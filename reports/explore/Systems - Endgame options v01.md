@@ -1,4 +1,6 @@
 # Endgame: what comes after tier 4 (Systems structure, v01)
+
+> **⚠ FLAG FOR THE DIRECTOR (put this on the card):** Locked says **16–24 h to wake the engine**. At the decided Middle pace, the Turnover (A, and B's midpoint) lands at **~8.5 h**. Only B's far gods reach 16–24 h. **Pick one:** count "turnover + the open world after" toward 16–24 h, **or** re-time the turnover (that's ~10–14 more tiers before it).
 office-Systems, 2026-12-03. **Options only, for the director's morning pick** (gap list item 1).
 - **Story and lore:** GM, `wt-gm/reports/explore/GM - Endgame options v01.md` (A The Turnover, B The Long Line, C The Cycle). This page gives the rules for the same three.
 - **Picture:** `reports/board/img/Systems - Endgame options timeline v01.png` (when things happen, in hours). GM's art briefs are the concept art for each option.
