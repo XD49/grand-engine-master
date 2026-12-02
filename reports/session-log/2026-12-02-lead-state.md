@@ -107,3 +107,4 @@ Board card ld-hoppers-v06 posted (board v98). The director's tip: the ignition l
 18. Director: research Helldivers weapons and enemies before fight coding (close-range weapons keep you in the action; copy normal enemy attack/hp first). Coder 2 PAUSED (WIP push, map where the numbers live). Systems researching -> reports/Systems - Fight numbers from Helldivers research.md + a range/TTK chart -> board card -> then Coder 2 builds.
 19. Systems fight numbers (Helldivers research) in; card sys-fight-numbers-v1 posted (board v101). Coder 2 WIP 7bb9b74 on coder2/fight, paused, NOT merged.
 20. Coder 1 v08 + BarDrop/Fountain + HopperDrop committed (c83d3fe, tests + tutorial pass). Coder 1 chat cleared; restarted on the F camera (REV R1 v2 -> B2), then the dial ticks (a Unity-side draw issue; Art v04 is fine). Card sys-fight-numbers-v1 still open.
+21. Director approved the final R1 v2 camera (chat). Locked; objectives v23; Coder 1 told (already building it).
