@@ -100,7 +100,9 @@ The aim: fights happen at **5–15 m**, a basic enemy dies in a **short burst**,
 | `knocker_charge_hit` | 12 | **30** | |
 | `knocker_speed` / charge | 2.4 / 4.8 | 2.4 / **6.0** | the charge closes the gap like a Warrior's cut-off |
 | `fight_driver_hp` (DiverHp) | 100 | **100** | |
-| `regen_delay` / `regen_rate` | 4 s / 8/s | 4 s / 8/s | keep our regen in place of stims for now; check it after the first playtest |
+| `regen_delay` / `regen_rate` | 4 s / 8/s (knobs.csv:52–53; the code fallbacks of 7 / 4 in Fight.cs:17–18 are not used) | 4 s / 8/s | keep our regen in place of stims for now; check it after the first playtest |
+| building damage (Siphon / Knocker) | 1/s / 5/s; `wall_hp` 60 | unchanged | this pass is about the player fight only |
+| `nest_hp` | 45 (gun ×0.2) | unchanged | |
 | `first_raid_hunter_dmg_mult` | 0.75 | 0.75 | keep the soft first raid |
 
 **What the chart shows**
