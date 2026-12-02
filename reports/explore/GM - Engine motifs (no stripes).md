@@ -44,3 +44,24 @@ The other five give each owner a full set. The Master uses #1 and #6. The Ancien
 
 - **Not my files; flag to Art:** `Art - Grey-box colour plan v0.md` (yellow bands on buildings and turrets) and `Art - Logistics grey boxes s0.md` (yellow chevrons and arm bands). These are solid yellow, not stripes, but Art should check them with the new motif.
 - I found no stripe in ch4, ch6, ch11 or the Lexicon in my worktree. The rule file also lists ch4, ch7 and 7b; ch7 and 7b are Art's.
+
+---
+
+## Lore lines for the top 3 (ready for when the director picks; PROPOSED)
+
+### ★ The temper band (the Master's mark)
+- **Who uses it:** the Master, and only the Master. It goes on the chest band, tools, the gun, the crank grip, walls on the Gasket footing, and every building the Master makes.
+- **Why:** the Master's steel is worked at the Grand Engine's heat. Hot steel takes these colours on its own as it cools: straw, bronze, purple, blue. The band is not paint; it's the proof that the god's heat touched it. The Ancients never needed it, because their parts were cast. The raiders can't make it: their fires are stolen and burn wrong.
+- **Codex line:** *"Steel remembers the fire that worked it. Straw, bronze, violet, blue: the colours of the god's heat, the only mark the Master needs."*
+  - (Note: the codex line says "violet" for the dull temper purple; the art colour must stay dull, not the Seizer's firebox violet.)
+
+### ★ The redline arc (danger and warning)
+- **Who uses it:** everyone who has to warn. The Master paints it on plates near meltdown risks, a sealed face, and the edge of the frost line at night. The Ancients carved it on every god's dial and over the shafts down to the gods. In the UI, it's the warning frame.
+- **Why:** the red zone on a dial is the one place the needle must never stay. The Ancients ignored it once, and that was the Great Burnout. Everyone in this world who has learned anything has learned to fear that arc.
+- **Codex line:** *"Past the red, the god burns. The Ancients carved the arc on every dial, and then they drove past it."*
+
+### ★ The bore row (the Ancients' mark, and the game's look)
+- **Who uses it:** the Ancients. It's on Gasket stones, temple doors, service plates, and above every face of the Grand Engine. It's also the title and logo look. The raiders use a broken copy (**the missing beat**: one circle smashed) on totems and stolen plates.
+- **Why:** four cylinders in a row is one arm of a god, and the shape of the gasket that sealed it. To the Ancients, it was their name and their creed in one shape: four holes, one fire, the order kept. The raiders' broken row mocks it with an engine missing a beat, the sound of their nest.
+- **Codex line:** *"Four bores, one fire. Where the Ancients cut this row, the god was sealed and the order was kept."*
+- **Raider variant codex line:** *"They smash one bore from every row they find. Their engines miss a beat, and they want ours to miss one too."*

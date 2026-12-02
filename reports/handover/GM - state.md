@@ -135,3 +135,5 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 2026-12-03: no-hazard-stripes order: motifs + replacement list -> reports/explore/GM - Engine motifs (no stripes).md (top 3: temper band = Master mark, redline arc = danger, bore row = Ancient/logo). Replacements not applied yet.
 - 2026-12-03: Frostpunk check (list only) -> reports/explore/GM - Frostpunk check.md. Key: Locked "Frostpunk-like is OK" (ch1/ch4) contradicts the new rule (director). Stripe + Frostpunk rewrites both held until director picks.
 - 2026-12-03: Frostpunk Locked line re-worded (director) in ch1, ch4, Studio - Locked, World environment v0. Look fixes wait for the motif card.
+- 2026-12-03: motif lore lines added (top 3) to explore/GM - Engine motifs (no stripes).md. Next: WB phone-page plans ch2-4.
+- 2026-12-03: WB phone-page plans ch2-4 -> world-book/Pages - plan for ch 2-4.md. Next: ch6-11 page plans (ch7-10 belong to other depts; GM does captions).
