@@ -43,6 +43,13 @@ heat  1.0 |\_  ship                     hot: fast, bright, ticks, steam
 ```
 Upgrades (point 7) need no new sound: a faster fall back to base just plays the same curve faster.
 
+## Point 8: warning before it cools (PROPOSED, matched to Art's "last breath")
+Yes, sound can warn before the end gets annoying, and it can match Art beat for beat.
+- **Mouths 3, 2, 1:** each time a mouth goes dark during cooling, the idle **drops one step** (a little slower and lower, one cylinder's note gone). The player hears three steps down without looking.
+- **Last breath (about 10 s before cold):** one **cough** (a missed beat plus a hard pop) as the last mouth sputters and the smoke puffs, then a short sigh of steam. It's quiet, at the idle level (-18), with no alarm sound.
+- **The last 10 s:** the idle runs **uneven, with misses**, so "come back now" is clear, then the engine stops at cold (as above).
+- The timing follows the same on-time slider Systems tunes: the sound has no timer of its own, so if the on-time is made longer, the warning moves with it.
+
 ## Gaps (for the others)
 1. **Systems:** the fade times (hot to base, base to cold) and whether the overheat is a real fail. The sound follows those numbers and needs no numbers of its own.
 2. **UI:** the cold moment should not get a UI "power off" sound on top; the engine stopping and the world going quiet is the cue.
