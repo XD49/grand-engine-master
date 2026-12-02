@@ -79,3 +79,10 @@ These are shown over a building in the world, one icon per building. **The worst
 - A world-space billboard per building.
 - The states come from fields the buildings already have (buffer counts, power, fuel).
 - The priority order and the 1.5 s grace live in one place.
+
+## 4. M1 card (2026-12-02, late)
+Picture: `reports/board/img/UI Designer - Hotbar icons M1 card.png` (script `tools/ui-mockups/icons2.py`).
+- **The set for M1 has 11 icons.** The Rack and the Combo arm are out, since the burn card hand is gone and combos are parked.
+- **Card question: how are the slots finished?**
+  - **A (recommended): flat steel slots, as locked in HUD v1.** The Coder ships the drafts as 64 px PNGs now, and Art redraws them in the PS2 look later.
+  - **B: bolted brass-rim plates.** These are closer to the forged world, but noisier at the screen edge, and the bolts crowd the key number and the count.

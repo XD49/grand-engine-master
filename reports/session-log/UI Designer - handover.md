@@ -98,3 +98,8 @@ First job (UI audit + HUD v1) is **done as a draft** and sent to the Lead with a
 - Deck D-in: the LD placed the box at the deck's back, face out (v06b). Both clashes are solved; UI OK sent.
 - Too cold to build: Coder spec written (cursor label in cold blue, two GM-checked lines, a nudge on a refused click, a one-time hint before the first fire). Not committed.
 - Team rule 9 (director, 2026-12-02): no cross-department talk or reviews unless the director asks or it's a big gameplay design (like the engine). Report to the Lead only; don't message the GM, LD, Art or Coder directly.
+
+## Restart: spec check + hotbar icons M1 card (2026-12-02, late)
+- HUD v1 spec checked against the newer locks. Added **section 9**: the burn instrument is RevGauge (Lab look kept, Lab shift lights on screen, 1-3-4-2 on the lever box only); the hotbar hides only during the rev lock; the bars row = the shelf count with no cap and no FULL; short shelf prompt; carry shows at the shelf; Rack + Combo arm out of the M1 hotbar.
+- Card picture `reports/board/img/UI Designer - Hotbar icons M1 card.png` (`tools/ui-mockups/icons2.py`): 11 icons; slot finish A flat (recommended) vs B bolted plates. Section 4 was added to the icon set md.
+- Nothing is committed. Next: whatever the Lead sends.

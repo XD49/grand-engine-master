@@ -242,3 +242,37 @@ This replaces "Carry always" in section 2, corner 5. The plate keeps its size an
 
 
 Questions → the UI Designer (via the Lead).
+
+## 9. Amendment 2026-12-02 (late): fixes for the newer locks
+Checked against `Studio - Locked.md` rows rev-gauge-hud, rev-playtest-1, sys-trays-out A, sys-plates-out P2, sys-bar-landing, and against Coder 1's 8a41521 (no card hand, shelf piles). Sections 1, 2, 3 and 8 are amended as follows. Where this section and an older line disagree, this section wins.
+
+### 9A. Burn mode = the RevGauge (rev-gauge-hud)
+- **The on-screen burn instrument is `RevGauge.cs`**, the copy of the Mechanic Lab's gauge, placed near the player. This replaces the "burn instrument rises at the bottom centre" in section 3 and the 560 px burn dial in `UI Designer - Pulpit instruments.md`. The Pulpit spec's dial face now applies to the **lever box only**, and its needle is **heat**.
+- **The Lab look wins on this one widget.** Its dark panel (#1C2026) and Lab colours break Art's "nothing near black" rule, but the director asked for "same as the Mechanic Lab". Keep them. Don't restyle it to the HUD palette unless the director asks.
+- **Shift lights:** the Lab's 10 lights on screen. The 1-3-4-2 firing row stays on the lever box lamps (art-leverbox-v01). The chained-shift spec's "shift log = 1-3-4-2 dot row" moves to the lever box. The other chained-shift rules still apply on screen (feedback ≤ 0.45 s, the newest shift wins, nothing covers the needle).
+- **The Q-held mini dial in fights (Pulpit spec, proposal 5) is not locked.** Don't build it.
+
+### 9B. Hotbar during a burn (no card hand, no movement during a rev)
+- The card hand is gone. **Nothing replaces it at the bottom centre.**
+- **The hotbar hides only while the rev locks the player** (from F until the payout ends; the same span as `RevGauge.Shown`). The code now hides it on `e.Running`. If the player is free while the engine still burns, the hotbar comes back and 1-6 pick slots as usual. If `Running` already equals the rev lock, there is nothing to change.
+- **The prompt band** stays hidden during the rev lock, and comes back with the hotbar.
+- The burn hint "Hold E: feed what you carry" uses the prompt band (key cap "Hold E", text "Feed what you carry").
+
+### 9C. Tray plate rows (trays A + the P2 shelf)
+The stale text in section 2 ("2 intake + 3 output, Y2") is replaced by this:
+- **fuel:** the fuel half of all twin intake trays, summed, against their caps summed.
+- **ore:** the ore half of all twin intake trays, summed, against their caps summed.
+- **bars:** the number on the P2 shelf (`e.output.Count`), **with no bar and no cap.** The shelf never fills and never blocks (plan 5), so there is no FULL state for bars. Show the plain count in bone. It pulses white-heat once (0.3 s) when bars land.
+- **The FULL stamp decal leaves the output side.** It is no longer needed for bars. Keep it only for an intake tray that is full, if the Coder has that state; otherwise drop it. The frost ring under a low fuel tray is unchanged.
+- **Stage goal** row: unchanged.
+
+### 9D. Prompts at the shelf
+- Use the band's key cap and a short line: **"Hold E  Take iron bars · 6 here"** (or copper bars / bars). Today's string ("Hold E: take iron bars (6 here, 40 on the shelf)") is too long for the band. The shelf total is shown on the tray plate already.
+- The "bar tray is full" hint is gone (8a41521 already dropped it).
+
+### 9E. Section 8 updates
+- **8A Alt labels:** shelf zones show the count with no cap ("iron bars 6"), as the code does now. They are never "full".
+- **8B Carry:** rule 4 also covers **the P2 shelf while the Hold E prompt shows** (carry is what fills up as you take bars).
+
+### 9F. Hotbar items
+- **The Rack and the Combo arm leave the hotbar and the build menu in M1.** The Rack only fed the burn card hand (gone), and the Combo arm is parked (`Combos = false`). That leaves 11 kinds for 10 slots. Icons: `UI Designer - Hotbar icon set v1.md` and the card picture `reports/board/img/UI Designer - Hotbar icons M1 card.png`.
