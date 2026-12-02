@@ -40,7 +40,7 @@ The block with one piston arm and a danger-red slit.
 |---|---|
 | **Walking** | **Every step is a deep knock**, low, metallic and slightly uneven, like a big engine with a bad bearing. It carries farther than any other enemy sound, so **you hear a Knocker off-screen first**. Its first knock in the game is a sound the player has never heard |
 | **Wind-up** (before a normal hit, in the build) | A rising pneumatic hiss over the 0.45 s wind-up, then the hit |
-| **The charge tell** (PROPOSED, agreed by Systems) | Three hard knocks on the spot, about 0.6 s. Not in the build yet: a hit Knocker charges at once (3 s at 6 m/s). Needs a Coder knob (`fight_knocker_charge_tell_s` 0.6); waits for home |
+| **The charge tell** (**Locked C4**: `fight_knocker_charge_tell_s` = 0.6) | Three hard knocks on the spot over 0.6 s, each harder than the last, with the UI flare on the same event. Game file: `ArtSource/Sound/RaiderSet/knocker_charge_tell.wav` (-6 dB, never ducked) |
 | **The charge** (30 at 6 m/s) | **The knock speeds up like an engine about to fail**: the step rhythm doubles, then trebles, into a hammering run |
 | Hit (35) | A huge iron impact with a short ringing; the camera shake carries the rest |
 | Breaking a wall | The piston arm rams: a pneumatic punch, then the Master's steel bending and snapping |
@@ -64,7 +64,7 @@ No horn, no countdown and no birds. On screen this matches UI's "H  To arms" (ne
 The Governors, the Faults (Misfire, Seizure, Backfire, Sludge) and the Backdraught are DRAFT. If they come, each Fault sounds like its failure (a misfire's skip, a seizure's grind, a backfire's bang), on the same family rule.
 
 ## Gaps for chapter 11
-1. **The Knocker's charge tell** (0.6 s, three knocks) is agreed by Systems as PROPOSED but needs a Coder knob; waits for home.
+1. ~~The Knocker's charge tell~~ **Closed (C4 locked):** 0.6 s, three knocks; the game file is made. If the size card makes the Knocker bigger, the knock may go lower later.
 2. **Siphon lanterns on every Siphon** waits on Art's light test (08 gap 5).
 3. **Who the Siphons are** (GM GAP 3): if they come from the Ancients, a faint brass trace in their rattle; if not, pure scrap.
 4. **The nest's name** (GM GAP 4) has no sound effect; the missing-beat engine works with any name.

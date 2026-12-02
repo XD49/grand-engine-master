@@ -200,7 +200,7 @@ Parked. When it opens, the recommendation is **"the god is the instrument"**: a 
 1. **One engine voice or one per arm** (16 fires, 1-3-4-2)? The engine brief asks this; Draft 1 is "6 in a row".
 2. **How fast frost comes back after a stall** (a minute in World environment v0; not in the locked rule). The sound of the returning ice needs the number.
 3. **Ruin stages:** does the player hear the dead engine and the cranking in the first minutes? (Engine brief.)
-4. **Knocker charge tell:** none in the build (a hit Knocker charges at once; its only tell is a 0.45 s wind-up before a normal hit). Sound's three knocks over about 0.6 s are agreed by Systems as PROPOSED; they need a Coder knob (e.g. `fight_knocker_charge_tell_s` 0.6), so they wait for home.
+4. ~~Knocker charge tell~~ **Closed (C4 locked):** `fight_knocker_charge_tell_s` = 0.6, three knocks, with an event for the UI flare. Game file: `ArtSource/Sound/RaiderSet/knocker_charge_tell.wav`.
 5. **Siphon lanterns:** Art's swarm-of-lights test (art-palette) decides whether every Siphon carries one. If not all do, the rattle goes on the ones that do.
 6. **Bar drop rate (settled):** 14.3/s is the shelf's pick-up capacity, not the drop rate. Bars drop one per forge tick, about 1-3/s (base 1/s, +15% per gear step, plus fire tier and research), so one landing sound per bar. The 6/s cap stays as a safety cap only (agreed, low priority).
 7. **The airstrike, turret and supply drop** names and roster are Systems DRAFT; their sounds wait for the names.
