@@ -35,7 +35,9 @@ Work-list rows #20, #30 and #42 are closed (Home Lead, fbfbb21). #36 first raid 
 - Read the hub (`reports/handover/Studio hub - all board decisions.md`) and brief 5. Sent the Office Lead the locked/open summary on 2026-12-02; waiting for the check.
 - **Fixed by the Office Lead (same-page check passed):** the Warm Crater fuel unlocks "in a later phase" (no tier set). What is locked for **late tier 2 is the second call-down after Power Stroke** (sys-calldowns A). The nest is where you first learn the airstrike.
 - Director's notes to keep in mind: waves must not feel like waves; enemies break the base and rebuilding costs the same (hardcore); the nest is where the airstrike is first learned; call-downs are airstrike, airdropped turret and supply drop (no card yet); K1 kill reward is "try first".
-- Coming: the World Book. The Systems chapter is how each world rule shows up in play. Wait for the director's yes on the plan.
+- **World Book approved (2026-12-02, plan in `reports/world-book/00 - Plan (approved with changes).md`).** Systems cross-checks every chapter so the lore never contradicts the mechanics; rule 9 is lifted for the book (notes go direct to GM `local_5fa89177-4b61-4cae-a703-a59670819970`, with a copy to the Office Lead). Systems owns ch 10 (world rules in play), written after the samples.
+- Play-facts list written: `reports/world-book/Systems - play facts for cross-check.md` (uncommitted). Sent to GM. **Samples cross-checked 2026-12-02** (GM `wt-gm/reports/world-book/01 …` and `05a …`). Notes sent to GM with a copy to the Office Lead: orbit 5.5 m and 2 pounce tokens; kill charge 0.03 is live (not a gap); frost grows per stage, not per ship; first raid is 10 Siphons + 3 Glowplugs; death spark is visual only; birds out, with lanterns showing in the fog as my suggestion. Next: ch 10, after the samples pass.
+- Home departments are paused: the bar pile spec and the PC1 bot plan wait at home.
 
 ## Next step
 - The bot plan goes to PC1 after Coder 1's plans 4+5 land (Office Lead, 2026-12-02). The branch is with the Home Lead for merging.
