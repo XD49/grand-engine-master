@@ -10,17 +10,34 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - Lore whole picture v0: catch-up banner; Noise and Knocker marked locked; Glowplug, Blow-by, Gasket and warm ring added; Backdraught, Governors, Vigil, Awakening and Sleeper tagged DRAFT.
   - Lore Bible outline: STALE banner with an old-name → locked-name map, plus one inline fix (Siphons come from the Cold Smoke).
   - Nothing deleted, no new names.
-- Next: wait for the Office Lead's next task (names batch 2 card or other).
+- Lexicon catch-up committed by the Office Lead (office/gm e415d35).
+- **Names batch 2 card doc: done (2026-12-02), uncommitted.**
+  - File: `reports/Mechanist - Names batch 2 (Ancient part names).md`.
+  - Covers the six DRAFT names. GM picks: Offering Table · Intake Basins · Casting Wheel only · plates B (Watch-lamps, Verse, Throw + plain words) · the Pulpit · the Sleeper.
+  - Two pictures are missing (the brass Offering Table; a labelled overview).
+  - Lexicon Sleeper row corrected: "Sleeper" first named silhouette L3.
+- Batch 2 overview picture made: `board/img/Mechanist - Names batch 2 overview.png` (PIL text overlay on grey box v07; script in the scratchpad `names2_overview.py`). The brass Offering Table picture stays missing.
+- Next for batch 2: wait for the director's answer on the card, then lock the picks in the Lexicon.
+- **World Book approved with changes** (plan: `reports/world-book/00 - Plan (approved with changes).md` on origin/office/lead).
+  - Chapters 1-6 are joint GM + Art + Sound, with GM leading; UI and Systems cross-check.
+  - Rule 9 is lifted for book notes: Sound, UI and Systems directly, always copying the Office Lead.
+  - Other departments write `<nn> - <title> - <Dept>.md` in their own worktrees; the Office Lead merges, the GM assembles.
+- **Samples done (2026-12-02, uncommitted):**
+  - `reports/world-book/01 - The world in one page.md`
+  - `reports/world-book/05a - Glowplug (sample entry).md`
+  - Art sections say "pending". Cross-check notes sent to Sound, UI and Systems.
+- Next: the director checks the samples; then chapters 2-6.
 
 ## Open tasks
 | Task | Status | Files | Done looks like |
 |---|---|---|---|
 | **Lexicon catch-up** | **Done** 2026-12-02 (uncommitted) | `Mechanist - Lexicon v0.md`, `Mechanist - Lore whole picture v0.md`, `Mechanist - Lore Bible outline.md` | Every name locked in `Studio - Locked.md` has a Lexicon row (on-screen word, lore line, where it shows); stale lines are marked |
-| **Names batch 2** (#7) | Not started | `Mechanist - Loop names v2.md` | One card; each name has its lore + game function + art idea |
+| **Names batch 2** (#7) | Card doc done, waiting on the director | `Mechanist - Names batch 2 (Ancient part names).md` | Director picks; then Lexicon rows move from DRAFT to locked |
+| **Names batch 3** (later) | Not started | Rename list batch 1, HUD v1 spec | Most-used on-screen names still unnamed (e.g. the 67-tech rename) |
 | **#31 lore per part + Governor crown** | After the engine shape step | `engine-brief/GM - Engine details lore list.md` | A lore-per-part list ready for Art's shape pass |
 | **Cracked-engine mend** | Ideas only; J4 (hot plug) fits the locked Glowplug | `Mechanist - Cracked engine mend lore v0.md` | A card agreed with Systems, when the Lead opens it |
 | **#33 kill reward** | Decided (K1, visual only); the row can close | — | — |
-| **World Book** (GM chapters: lore, history, God Engines, names) | Waits for the director's yes on the plan | `reports/world-book/` (later) | — |
+| **World Book** chapters 1-6 (GM lead; Art + Sound joint) | Samples written (ch 1, 05a Glowplug); waiting on the director's sample check and the other departments' parts | `reports/world-book/` | Each chapter: Locked section with cited rows, then PROPOSED, then the Art/Sound parts merged, then GAPS |
 | Parked | #22 env v2, #29 Sleeper + R2, #27 land before/after | — | — |
 
 ## Lexicon gaps found (2026-12-02 reading)
