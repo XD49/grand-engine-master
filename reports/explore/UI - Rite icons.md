@@ -1,4 +1,4 @@
-# UI: the rite in six icons (world-book ch3, card 8) (explore, PROPOSED)
+# UI: the rite in six icons (world-book ch3, card 8) (S1 riveted square DECIDED 2026-12-03; rite names still PROPOSED)
 **UI Designer**, 2026-12-03, from the Office Lead's task (it was on Art's list). The icons are Feed, Climb, Rev, Shift, Ship, Stop in time. The rite names are PROPOSED (P3-2).
 
 **Pictures:**
@@ -37,5 +37,16 @@ All of them are made by `tools/ui-mockups/rite_icons_v01.py`, drawn by hand pixe
 
 ## v03: square (director REVISE (a), 2026-12-02)
 - The director's note: square works better; keep the carved-boss colours.
-- **S1 riveted square (pick)** vs **S2 chamfered square.** Same glyphs and colours as v02. The Ship grip is world brass #D8A24A, not the HUD yellow.
+- **S1 riveted square (DECIDED)** vs S2 chamfered square. Same glyphs and colours as v02. The Ship grip is world brass #D8A24A, not the HUD yellow.
 - Files: `UI Designer - Rite icons square options v03.png`, `... page v03.png` (S1), and `rite-icons-v03/`. Script `tools/ui-mockups/rite_icons_v03.py`. Card `of-ui-rite-icons-r2`.
+
+## Final: S1 riveted square (DECIDED, director, of-ui-rite-icons-r2, 2026-12-03)
+This is the spec for the set. The rite names stay PROPOSED (P3-2); only the look is decided.
+- **Masters:** `reports/board/img/rite-icons-final/rite_<feed|climb|rev|shift|ship|stop>_32.png`, plus point-scaled `_64.png` copies (hotbar size at 1080p). Made by `tools/ui-mockups/rite_icons_final.py`, the same drawing as v03 S1 (pixel-identical).
+- **Plate:** 32 × 32. Cast-iron square #22252A, 1 px ink #15171A outline, top/left bevel #62676F, bottom/right bevel #4C4F57, four 2 × 2 dark bronze #5A4230 corner rivets.
+- **Glyph:** dark bronze #6E5236 with a 1 px ink #15171A cut below and right, and a rubbed brass top edge #B08A48.
+- **Accents:** white-heat on Feed, Climb and Rev; worn #86673F on the Shift gear; world brass #D8A24A on the Ship grip; red only on Stop in time.
+- **Checks:** 8 colours per icon. The script stops if an icon uses the HUD yellow #F2B226, or uses red outside Stop in time.
+- **Scaling:** only whole-number nearest-neighbour (×1, ×2, ×6, ×8); never smooth scaling.
+- **Page picture (16:9, S1):** `reports/board/img/UI Designer - Rite icons page v03.png`. Caption "Feed. Climb. Rev. Shift. Ship. Stop in time." (GM).
+- S2, v01 and v02 are kept for history only.

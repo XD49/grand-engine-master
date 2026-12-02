@@ -28,7 +28,7 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 - `reports/board/img/UI Designer - Hour 3 side 3 opens v01.png` (`tools/ui-mockups/hour3_side3_v01.py`), from Systems' third-hour sheet R1/R2.
 - Hint line "A second pry bar. The north seal will give." ("north" = sample). A map + world seal marks (pick; compass stays Blow-by only) vs B one compass pulse.
 - Open: show the line when the bar can be used (~195), not when earned; else prompt "The seal won't give yet."
-- Also: D1 filler hint mock pushed d52d813 (board v25). Batch 3 length check done (all fit; Deeper tray, Charge sockets I/II too). Only the Rack is left, waiting on GM once its job is set.
+- Also: D1 filler hint mock pushed d52d813 (board v25). Batch 3 length check done (all fit; Deeper tray, Charge sockets I/II too). The Rack is out of M1 (hotbar decision 12-02), so it isn't named.
 
 ## Director answers 2026-12-02 (relayed 12-03)
 - **HUD accent DECIDED (b) #F2B226.** `wbps2.PAL["brass"]` is now #F2B226 (key name kept), `brass_d` #A97D1B, new `bronze` #6E5236 for the tick ring and the map's engine square. Re-runs (v02): H2 PS2 P1/P2/resolution card, PS2 screens (4 + card), D1 fillers hint, Hour 3, Tier 3 column; ch6 card 8 v04. Spec §1 palette + §10C; Coder: `HudV1.cs:11 CBrass`. Flag: the fleeing Siphon marker uses CBrass (proposed white-heat).
@@ -46,5 +46,8 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 
 ## Clean stop (2026-12-03, after 204878f)
 - Everything is committed. Nothing left that doesn't wait on the director or another dept.
-- Waiting on the director: hud-hand rev 2, ps2-screens, font pixel cut, rite-icons-r2, codex-mix (rec M2). After a codex-mix pick: set real text in our fonts, then the map + markers Codex job (≤10 images).
-- Waiting on others: the Coder's HUD v1 build (check sections 1-9), Art's icon v02 NoInput colour, GM's Rack name.
+- Waiting on the director: hud-hand rev 2, ps2-screens, font pixel cut, codex-mix (rec M2). After a codex-mix pick: set real text in our fonts, then the map + markers Codex job (≤10 images).
+- Waiting on others: the Coder's HUD v1 build (check sections 1-9), Art's NoInput colour fix (icon v03, queued; Art tells me when it's done). The Rack is out of M1 on purpose (hotbar decision 12-02); it gets a name only when its feature returns.
+
+## Rite icons DECIDED (2026-12-03): S1 riveted square
+- Final masters in `reports/board/img/rite-icons-final/` (`tools/ui-mockups/rite_icons_final.py`); the spec is in `reports/explore/UI - Rite icons.md` §Final. GM was told to swap the ch3 card 8 and ch7/ch10 page builds from page v02 to page v03.
