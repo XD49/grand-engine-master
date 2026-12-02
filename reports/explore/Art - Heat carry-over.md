@@ -44,6 +44,17 @@ The brief says "the cold creeps back". This touches two locked rules: the frost 
 
 **Recommendation: A.** Cold already says "power cut" loudly through dark mouths, stopped pistons and lamps off. A creeping look adds the threat without changing what the player owns. If Systems picks a real shrink, Art follows with B.
 
+## Point 8: can the engine show the time left?
+
+Partly. The look can show roughly how long is left, but not exact seconds, so the slider or graph still belongs in the HUD (UX's call). Art can make the look match the slider:
+
+- **Step the fade, don't blend it.** The mouths drop one clear step at each band (white heat, then orange, then embers, then dark), and the pistons slow one step at the same moments. Each step is a "time left" mark the player can learn, and it lines up with the marks on the slider.
+- **Count down the three mouths.** In cooling, the mouths go dark one at a time from the outside in: 3 lit, 2 lit, 1 lit, then cold. That is a gauge you can read from across the map.
+- **A last-breath cue about 10 s before cold.** The last mouth sputters, the pistons cough once and the smoke puffs. This gives fair warning so the cut-off never feels too early. Sound should match it.
+- **The overheat side uses the same idea in reverse.** The pulse gets faster as the overheat comes closer.
+
+No new picture is needed for this; the v01 sheet's states 1–4 are the steps.
+
 ## Fit with the locked items
 
 - **Heat bands:** the five looks map onto the bands. Base is the resting look; hot and overheat sit on top of it.
