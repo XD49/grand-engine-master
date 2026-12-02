@@ -24,3 +24,9 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 - After a pick: set the real text, then run one Codex job for the map and markers, then update the HUD card.
 
 - 2026-12-03: the director lifted the black-and-yellow stripe ban (relayed by the Lead). The Frostpunk-look rule still holds. The office rule file `Office - rule - no hazard stripes.md` and the office memory still say banned; the Lead is updating them.
+
+## Hour-3 HUD check (2026-12-03, uncommitted, PROPOSED)
+- `reports/board/img/UI Designer - Hour 3 side 3 opens v01.png` (`tools/ui-mockups/hour3_side3_v01.py`), from Systems' third-hour sheet R1/R2.
+- Hint line "A second pry bar. The north seal will give." ("north" = sample). A map + world seal marks (pick; compass stays Blow-by only) vs B one compass pulse.
+- Open: show the line when the bar can be used (~195), not when earned; else prompt "The seal won't give yet."
+- Also: D1 filler hint mock pushed d52d813 (board v25). My queue item "batch 3 list" still waits for the tech list.

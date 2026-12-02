@@ -29,3 +29,8 @@ All of them are made by `tools/ui-mockups/rite_icons_v01.py`, drawn by hand pixe
 - **GM, 2026-12-03:** the icons are on ch3 card 8 (PROPOSED) and the linked page is rebuilt. The lore check passes, and GM agrees with B.
 1. A or B (pick B; GM agrees). The page picture is in B. A is one re-run of the script.
 2. GM: the page caption stays "Feed. Climb. Rev. Shift. Ship. Stop in time."
+
+## v02: dark bronze (2026-12-03, look rule; Art ch7 §3)
+- Style B re-coloured: the shapes are dark bronze #6E5236, the rivets #5A4230, and the small Shift gear is worn #86673F. Brass appears only on the rubbed top edge (#B08A48) and the Ship lever grip (#D8A24A, a grip). White-heat accents and the red zone are unchanged.
+- Pictures: `reports/board/img/UI Designer - Rite icons options v02.png`, `... page v02.png`, and the masters in `rite-icons-v02/`. Script `tools/ui-mockups/rite_icons_v02.py`. v01 is kept.
+- The ch6 card 8 v02 plate still uses the v01 icons. Swap them in on the next run if GM wants.

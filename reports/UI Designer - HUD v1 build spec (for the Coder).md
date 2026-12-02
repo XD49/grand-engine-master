@@ -290,6 +290,14 @@ The stale text in section 2 ("2 intake + 3 output, Y2") is replaced by this:
 - The F12 debug line "sides open" (section 2) becomes "faces open".
 - Section 0 used to say "loads (not cards)": **"loads" is retired** (ore cards are gone). The objective reads "Wake the next stage" (GM confirmed, ch 11 G3).
 
+### 10C. Two hands in colour (look rule 2026-12-03, PROPOSED wording)
+- **HUD brass #D8A24A is the Master's accent** (objective tick, tray bars, seal bar, selection). It is never the Ancients' metal.
+- **Open (GM flag, 2026-12-03):** Art ch7 §3 lists #D8A24A as the Ancients' hand-worn brass, and Art's rule 3 says the Master never uses it. Two ways out, for Art and the Office Lead (then the director):
+  - **(a) pick:** keep #D8A24A. The HUD is the Master's **paint**, not metal, so rule 3 (about metal) doesn't touch it. One line goes in both files: "HUD brass is paint, not the Ancients' metal." It keeps the locked HUD look.
+  - (b) give the HUD its own accent value, toward the Master's yellow #F2B226. It's cleaner on paper, but it changes every HUD picture and makes the HUD read like the Master's body colour.
+- **The Ancients' hand is stone and iron, then dark bronze** (Art ch7 §3: #6E5236 / #5A4230, worn #86673F); brass #B08A48 / #D8A24A shows only on lever grips, the Lectern and rubbed edges. Where the HUD copies an Ancient instrument (the gauge's 16-tick ring, codex marks), those marks use dark bronze, not brass.
+- World-book ch 9 §1, §2 and §6 say the same.
+
 ## 11. Amendment 2026-12-03: tutorial words (GM, Systems flag S1)
 Source: GM `reports/explore/GM - Tutorial step 7 reword.md` (office/gm). UI owns the on-screen text and where it shows. The two lines below are PROPOSED until the director's card answers them.
 
