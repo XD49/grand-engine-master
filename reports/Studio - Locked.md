@@ -168,3 +168,8 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-02 | of-sys-nest-raids = heat (director, office board) | **Nest raids: nest 1-5 roster, the Seizer from nest 2, raids linked to heat.** Drafts on office/systems. Not applied yet (office). | Systems, Coder 2 |
 | 2026-12-02 | of-art-knocker-a-refined (director, office board) | **Yes: Art builds the Knocker A stage 1 model at the next GPU window.** | Art |
 | 2026-12-02 | snd-heat-near-red r3 = none (director, office) | **None of round 3. The director wants a long, rising, distorted square-wave pitch synced to heat ("feel like the explosion is going off"); Sound makes round 4.** | Sound |
+| 2026-12-02 | of-art-siphon-design A (director, office board) | **Siphon design A: gorilla hunch, stalk lantern.** Not applied yet (office). | Art |
+| 2026-12-02 | of-art-glowplug-design A (director, office board) | **Glowplug design A: low wolf, fins on the spine.** Not applied yet (office). | Art |
+| 2026-12-02 | of-sys-jump-start A (director, office board) | **Jump start = A: a hand crank, many taps, realistic; tap count tuned in testing; reuse the Mechanic Lab hand-crank idea.** Not applied yet (office). | Systems, Coder 1 |
+| 2026-12-02 | of-sys-seizer-fight (revise) | **Revise: study a known co-op shooter giant-boss fight as reference and make our own spin.** | Systems |
+| 2026-12-02 | of-ui-screens (revise) | **UI direction still not working; UI tries Codex for art directions.** | UI |
