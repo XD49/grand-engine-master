@@ -98,3 +98,31 @@ office-Systems, 2026-12-03. **PROPOSED, for the director to sign** (gap list ite
 | Mended (catch after dark) | clanks, a cough, then a small 1-3-4-2 catch at −6 | NONE |
 
 Sound can render drafts of the NONE beats (crank, breach, mended) on the Lead's go.
+
+## 6. GM's words and the codex first-sight triggers
+**GM's lines** (source: `wt-gm/reports/explore/GM - First hour words v01.md`; PROPOSED, **UI has the final word**, and UI's "no first-sight hints in M1" rule still applies):
+- First cold: "Gone cold. Feed it and wake it again."
+- Walls: "Patch it before the next push". It's "Patch", not "Mend", because the engine's mend is **Stitch**. The build's `wall` hint should change.
+- East breach: "East side open." (decided), then "The east face is awake. New ground to build on."
+- Strike tell (§2 #5): "The engine learns to strike." + "At the Pulpit: aim at the Sump, rev, shift."
+- Nest: "A Sump. Their fire has burned here for ages." / "Sump cleared." (The nest is named **Sump**, DECIDED.)
+- Seizer: "The Seizer. Hit the firebox door." / "The Seizer is still."
+- Dark: see failure spec v01 §7.
+
+**Codex (Service Book) first-sight triggers** (Systems): each opens one page, once per save, with no text pop-up (it follows UI's rule). The page just lights in the codex.
+
+| # | Moment (GM) | Page | Trigger (the build's event) |
+|---|---|---|---|
+| 1 | The cold engine | The Grand Engine, asleep | New save: game start |
+| 2 | The frost pulling back | Heat is life | First `ignite` |
+| 3 | The first beam | The ship | First `ship` |
+| 4 | Gone cold | A god that sleeps | First time the engine goes cold (the hint `cold` trigger) |
+| 5 | Amber lights in the smoke | The Siphon | First Siphon within 30 m of the Master (`raid_start` + range) |
+| 6 | The Glowplug's glow tell | The Glowplug | First Glowplug pounce wind-up seen (the hint `dash` trigger, or the wind-up within 20 m) |
+| 7 | The Sump on the frost | The Sump | First nest spotted (`nest_spawn` + the Master within sight range, or its map marker) |
+| 8 | The Knocker | The Knocker | First Knocker within 30 m (the hint `knocker` trigger) |
+| 9 | The engine learns to strike | The Power Stroke | The strike unlocks (first nest spotted, StrikeCall on) |
+| 10 | The Seizer | The Seizer | First Seizer wakes (`seizer_fight` start) |
+| 11 | (optional) Ancient stitch rows | (lore find) | Walking within 3 m of the marked engine plate, only if Stitch is picked |
+
+- Telemetry: `codex_open` (page, minute).

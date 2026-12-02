@@ -47,7 +47,7 @@ office-Systems, 2026-12-03. **Options only, for the director's morning pick** (g
 3. **Run or campaign (C):** today's code is run-shaped (cores and relics carry between runs; dark used to end the run). Systems' view: a **campaign with NG+** (A) keeps the director's "one long open world" and still uses that carry-over. A pure 4-game cycle (C) is the best for replay, but it fights the open world.
 
 ## 4. Ties to other work
-- **Failure spec v01 §6:** cores' trigger becomes **an ending** (thaw or greed), plus a manual restart. Under C, the end of each game.
+- **Failure spec v01 §6:** cores (GM renames them after the pick, since they clash with "Heat core") get their trigger from **an ending** (thaw or greed), plus a manual restart. Under C, the end of each game.
 - **Tier 5 Coolant** (held) becomes A's T5. **Trains** become B's road.
 - **Call-downs 6–7** (Long Stroke, Waking Stroke) land in T6–T7 (A). The Waking Stroke is the rite's own blow.
 - **New enemies past the Seizer** ("the Faults") are needed for T5–T7 in all options. That's a later Systems + GM + Art job.

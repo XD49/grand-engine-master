@@ -110,3 +110,17 @@ office-Systems, 2026-12-03. **PROPOSED** (gap list item 4, C1). This turns the L
 ## 6. Open, tied to the endgame (item 1)
 - **Cores and runs:** today cores are given when the engine goes dark (`EngineTree.GiveCores`), because dark was the run's end. With no run end at 0%, **cores need a new trigger**: a manual "wake it again" restart, or the ending. That's decided with run vs campaign in the endgame options (`Systems - Endgame options v01.md`).
 - **The names:** dark state, crank, mend (GM, options).
+
+## 7. Names (GM, PROPOSED; UI has the final word)
+Source: `wt-gm/reports/explore/GM - The mend names v01.md`.
+
+| Thing | GM pick | Others | Screen line |
+|---|---|---|---|
+| The 0% state | **Dark** | Cracked (codex only), Stopped | "The engine is dark." Never "the Stall", "cold" or "seized" |
+| The relight | **Crank** | Hand start, Jump start ("jump" reads as a jump key) | "Tap F: crank the engine" |
+| The parts mend | **Stitch** (real metal stitching of a cracked block) | Refit, Overhaul | "Feed parts to stitch the crack" |
+| First dark (hint) | | | "The engine is dark. Crank it at the Pulpit." / "Feed it parts first: it wakes stronger." |
+| Catch / miss | | | "It caught." / "Again." |
+
+- **Wall repair is "Patch"**, so it never shares the engine's mend word.
+- **Flag:** prestige "cores" clashes with the tier 3 part "Heat core". When cores move to the ending (endgame v01 §4), GM renames them after the pick.
