@@ -119,6 +119,7 @@ PROPOSED (ch 2 Art): only circles and the plus, no figures; verdigris only in re
 | Regions, court, Gasket, Blow-by, barrier | `Art - Ch4 places v02.png` | 4 | DRAFT |
 | Line-up, swarm, Knocker, nest | `Art - Ch5 creatures v02.png` | 5 | DRAFT |
 | Glowplug stage 1 | `Art - Glowplug s1 v02.png` | 5a | Eevee, DRAFT |
+| Knocker design A (one giant hammer arm) | `Art - Knocker codex design explore v01.png`, `Art - Knocker A refined v01.png` | 5 | **DECIDED** (director 12-03), Codex base + Art pass |
 | Frozen ore patches | `Art - Frost crust step 5 ore patches.png` | 4 | Locked, in game |
 | Lever box, Inspection Port | `Art - Lever box game model s0.md`, `Art - Inspection Port game model s0.md` | 3 | Locked, in game |
 | Sky states, deep night | `Art - palette v2 day and night sky.png`, `Art - palette v2 deep night mockup.png` | 1 | Locked |

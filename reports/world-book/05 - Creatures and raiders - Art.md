@@ -17,7 +17,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**.
 |---|---|---|---|---|
 | **Siphon** | **tall hunch**: leaning body, sack on its back, hose snout, lantern on a stalk | body 1.3 m, lantern ~1.5 m (grey box s0 capsule) | lantern, amber `#FFB04A` (DECIDED 12-02, see §3) | a dot with an amber light |
 | **Glowplug** | **flat arrow**: low wedge, back fins, plug-head nose, cable tail | 1.8 × 0.9 m | plug tip, tell orange `#FF7040` (eyes dim ember `#B8452E`) | a wedge with a grey tip |
-| **Knocker** | **block**: flat box on two thick legs, piston ram on one side | 1.6 × 2.0 × 1.4 m | glowing slit, danger red `#FF3B2E` | a big square with a red slit |
+| **Knocker** | ~~block~~ → **design A, one giant hammer arm** (DECIDED 12-03, see §5c): top-heavy brute, hammer arm as big as its body on one side | 1.6 × 2.0 × 1.4 m | glowing slit, danger red `#FF3B2E` | a big square with a red slit |
 | Master (for scale) | round head, steel body | 1.8 m | none; yellow `#F2B226` | a dot with a yellow bar |
 
 - **Height ladder:** Glowplug 0.9 < Siphon 1.3 < Master 1.8 < Knocker 2.0.
@@ -64,9 +64,17 @@ The §2 heights above are today's build. The director picked **size option B**; 
 
 **The Seizer (shape settled by GM + Systems; name DECIDED by the director 12-03, names-4):** a long body with a high hump of cylinder heads, **never a cube**. The firebox door sits at chest height or lower and is the **brightest thing on it**, violet `#A86CFF` (PROPOSED colour, the only free hue). It smashes through gaps between buildings. **Arms (Systems, ladder v1 §3): wider, not lower.** They hang about 4 m out from the body, matching the seize reach, so the grab range reads from the arms and the firebox shows from the side. Lower arms would cover the door from the front. Sheet v01 still has the old arms (they hide the door from the side): fix in the next Seizer pass.
 
+## 5c. Knocker design A: one giant hammer arm (DECIDED, director, 2026-12-03)
+The director picked design A from the Codex design explore (board 18:44Z: "Omg I love it. More please"). It replaces the plain block.
+- **Shape:** top-heavy, upright brute about 5 m tall. **One giant piston hammer arm on its right, as big as its body**, ending in a spiked riveted hammer block. A small claw arm on the left. Shoulder spikes, chains, and the loot sack strapped high on its back with junk on top.
+- **Kept from the locked rules:** a tall riveted front plate hanging from the chest guards the front; the back is bare and weak (frame, pipes, sack straps). One light only: the narrow slit in a dark round head, danger red `#FF3B2E`, flaring `#FF8A70` on the wind-up. Dark rust body `#6A2E28` to `#7A3A2E`, never bright orange.
+- **Why it works:** the arm is half its mass, so the one-sided ram reads from anywhere, and the bare side is the side to flank (Systems' "go round to the other side").
+- **Sheets:** `Art - Knocker codex design explore v01.png` (the pick), `Art - Knocker A refined v01.png` (turnaround, hammer swing, slit close-up: the guide for the Blender stage 1 model). Codex base + Art pass, ideas only; the shapes are built in Blender.
+- **Open:** the slit sits at mid height (about 3.5 m); check it in the game camera on the stage 1 model.
+
 ## 6. GAPS for Art
 1. **Who the Siphons are** (GM GAP 3) may let their kit use Ancient pieces (the Glowplug's plug head is already one stolen Ancient part). Until decided: scrap only.
 2. **The Siphon needs a stage 1 model** (only the s0 capsule exists). Needs a GPU clearance; same pipeline as the Glowplug s1.
-3. **The Knocker needs a stage 1 model.** The final-look build (Knocker v03 sheet) is primitives only. Its slit came out pale in every AI paint-over: the true colour is the Eevee render.
+3. **The Knocker needs a stage 1 model**, now to design A (§5c). The final-look build (Knocker v03 sheet) is primitives only. Its slit came out pale in every AI paint-over: the true colour is the Eevee render.
 4. **The swarm string at night** must be checked at the real iso camera. The lantern at 1.5 m is only a few pixels: it may need a small glow halo (Eevee bloom is not in Unity: a sprite).
 5. **The nest's name** (ch 6) does not change the look.
