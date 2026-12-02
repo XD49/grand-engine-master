@@ -116,7 +116,7 @@ The rule: **near the engine it is warm and thick; far away it is wind and dry co
 ---
 
 ## 5. Creatures and raiders (PROPOSED)
-**The faults.** Every raider is an engine fault made into a creature (Lexicon R3). It sounds mechanical and wrong, never animal: no growls, roars or cries. Sound must tell every enemy apart by ear in a mixed raid.
+**The faults.** Every raider is an engine fault made into a creature (Lexicon R3). It sounds mechanical and wrong, never animal: no growls, roars or cries. **One exception (DECIDED, director 12-03; GM ch 5): a hidden breath layer, pitched down and inside the metal, felt but never heard as an animal. No open roar ever.** Sound must tell every enemy apart by ear in a mixed raid.
 
 | | **Siphon** | **Glowplug** | **Knocker** |
 |---|---|---|---|
