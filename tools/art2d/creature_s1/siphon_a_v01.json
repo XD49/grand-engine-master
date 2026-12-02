@@ -1,0 +1,23 @@
+{
+  "rdir": "ArtSource/Creatures/Siphon/renders/s1A_v01",
+  "prefix": "SiA_s1",
+  "ver": "v01",
+  "out": "Art - Siphon A s1 v01.png",
+  "title": "Siphon A stage 1 v01: the gorilla hunch with the stalk lantern (Blender)",
+  "sub": "Low-poly stage 1 from the Siphon A refined build guide. Eevee + ray tracing, ortho, the Master 1.8 m beside it. Flat palette colours; one light only, the lantern #FFB04A.",
+  "captions": {
+    "front": "Front: fists, hose snout, lantern",
+    "side": "Left side: the hunch, the stalk curls forward",
+    "back": "Back: rag cape points, riveted plate",
+    "threeq": "3/4 front"
+  },
+  "notes": [
+    "Size: ~1.25 m to the back plate, ~1.4 m over the ore, lantern hangs at ~1.4-1.6 m, stalk top ~1.85 m. Shorter than the Master; ~1.5 m wide at the fists.",
+    "Knuckle-walks on long thick arms; short bent legs tucked under; the shoulders are the highest point of the body.",
+    "No face: a ribbed hose snout hangs from under the front cape to the ground. Torn rag cape, riveted back plate, ore sack with dark ore on top.",
+    "One bent stalk bolted to the back plate, curling up and forward; the square lantern hangs in front. The only light.",
+    "Mesh: %s.",
+    "Next (stage 2): textures at 64 px/m with the PS2 pass, rig (knuckle-walk, hose sway, lantern swing). Not in GrandEngine/Assets yet."
+  ],
+  "footer": "Scripts: tools/blender/make_siphon_a_s1_v01.py (+ creature_s1_common.py), tools/art2d/compose_creature_s1_v01.py. Blend: ArtSource/Creatures/Siphon/PH_SiphonA_s1_v01.blend (+ .fbx)."
+}

@@ -224,7 +224,7 @@ print("STATS verts %d tris %d area %.2f density %.2f" % (v, t, area, math.sqrt(v
 
 CEN = Vector((0, 0.3, 2.6))
 VIEWS = {"front": Vector((1, 0, 0)), "side": Vector((0, 1, 0)), "back": Vector((-1, 0, 0)), "threeq": Vector((1, -0.8, 0)).normalized()}
-MASTER_AT = {"front": (0.0, 2.7, 0), "side": (2.0, 0.0, 0), "back": (0.0, -2.9, 0), "threeq": (1.6, 2.4, 0)}
+MASTER_AT = {"front": (0.0, 2.7, 0), "side": (2.0, 0.0, 0), "back": (0.0, 2.9, 0), "threeq": (1.6, 2.4, 0)}  # v02: back-view Master moved to +Y (the hammer block now reaches -2.86 m)
 sc.render.resolution_x, sc.render.resolution_y = 1200, 1200
 for name, d in VIEWS.items():
     M.location = MASTER_AT[name]; M.rotation_euler = (0, 0, math.atan2(d.y, d.x))
