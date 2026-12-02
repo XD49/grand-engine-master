@@ -15,7 +15,7 @@
     },
     {
       "dept": "art",
-      "doing": "World Book sample pictures done (2D): size ladder B, three materials, four lights, Great Burnout (img/Art - WB *.png). Before: director's 12-02 answers in ch 5/7, ch 7 sheet v02, PS2 pixel note + test. All uncommitted, no GPU",
+      "doing": "Codex paint-over test v01 done (Glowplug + Knocker, about 1 min each, no GPU): shapes stayed true and the finish is hard-edged, not soft, but the colours are off-palette and it lost the frost floor. Earlier: WB samples 1, 3, 4, 7, heat carry-over, PS2 'sharp' note",
       "waiting": "GPU time (via XD49 lead) for WB items 2, 5, 6; Systems: does cold shrink the build area; director: overheat core #FFF6DE",
       "blocked": ""
     },
