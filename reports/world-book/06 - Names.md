@@ -38,7 +38,7 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 |---|---|---|---|---|
 | **the Casting Wheel** | Each mould stamped with the plus: every bar is an offering | Makes the bars, one per face | Dark bronze wheel of moulds (per the 12-03 look rule) | 12-01 eng-bar-mechanism |
 | **the Pulpit** | The Master stands one step into the god | The deck in the face; F works here | Stone deck, tick-ring rail | 12-02 sys-stairs-deck D-in, C3 |
-| **the Lectern** | The priest reads the god from it | The lever box: rev, shift, ship; needle = heat | Slanted dark-bronze lectern, brass only where hands wear it (metal order per the 12-03 look rule); glyph plates | 12-02 art-leverbox-v01, v02 |
+| **the Lectern** | The priest reads the god from it | The lever box: rev, shift, ship; needle = heat | Slanted dark-bronze lectern, brass only on the lever, quadrant and rails (metal order per the 12-03 look rule); glyph plates | 12-02 art-leverbox-v01, v02 |
 | **the Inspection Port** | The hatch a mechanic looks through | The grate over the Casting Wheel | Dark bronze grate, four-stroke glyph (per the 12-03 look rule) | 12-02 art-inspection-port-v01 |
 | **bar shelf** (on screen) | (lore name on the card) | P2: 9×2, bars pile here | Brass, four pillars | 12-02 sys-plates-out P2 |
 | **REV view** (team word) | The Master watches the working parts | The section camera while revving | Square cut, x-ray of one face | 12-02 gm-rev-camera-v2 |

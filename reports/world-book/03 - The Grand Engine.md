@@ -45,7 +45,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 | **Stairs** | Two flights climb inward from both sides to the Pulpit | The rite is a climb; you go up into the god, never round it | Cut into the face, tick-ring line on each step edge |
 | **The Pulpit** | The deck where F works | The Master stands one step into the god, at its intake, facing its heart | Stone deck with a tick-ring rail, the guardian plate on the side |
 | **The Inspection Port** | See-through grate over the Casting Wheel | A priest watched the offering cast; the glyph is the cycle | Dark bronze grate, 16 ticks, four-stroke glyph read clockwise (per the 12-03 look rule) |
-| **The Lectern** | Rev, shift, ship (throw the lever); the needle shows heat | The priest's station; our HUD dials copy its script | Dark bronze; brass only where hands wear it (the lever and its quadrant) (metal order per the 12-03 look rule); glyph plates (names on the batch 2 card) |
+| **The Lectern** | Rev, shift, ship (throw the lever); the needle shows heat | The priest's station; our HUD dials copy its script | Dark bronze; brass only where hands wear it (the lever, its quadrant and the rails; OL 12-03) (metal order per the 12-03 look rule); glyph plates (names on the batch 2 card) |
 | **Flywheel** | Turns as the engine turns | Timing marks: how a mechanic reads the engine | 16-tick rim (16 fires), one big TDC notch, dark bronze spokes (per the 12-03 look rule); rusted → bright where it rubs |
 | **Cylinders** | 4 per face; the REV view's x-ray shows them firing | Each arm is a "verse" of four | Cylinder numbers as dots (1–4 per block), bolted head plates, drip stains; frosted → oily and warm |
 
@@ -89,7 +89,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 
 ## 6. Art (2D)
 - **Written:** `03 - The Grand Engine - Art.md` (office/art c03c3cf).
-  - Material rules (PROPOSED): never two families on one part; bronze is darker than the Lectern's brass. **STALE (12-03 look rule):** the Lectern is now dark bronze, with brass only on the lever and quadrant.
+  - Material rules (PROPOSED): never two families on one part; bronze is darker than the Lectern's brass. **STALE (12-03 look rule):** the Lectern is now dark bronze, with brass only on the lever, quadrant and rails.
   - Burn and wear story.
   - Stage strip.
   - Art leans **no gutter** (dark bronze if it comes (per the 12-03 look rule)) behind the 3 openings for now; it is kept for the sorting upgrade.
@@ -102,7 +102,7 @@ Art writes `03 - The Grand Engine - Art.md` (notes to Art through the Office Lea
 GM brief for Art's page:
 - **The stage strip** on the v07/v08 grey box: ruin, first fire, two faces, whole (Design v1 had one on the old layout; it needs redoing on the locked layout).
 - **One face labelled** with every part in §3 (the names batch 2 overview is a start).
-- **Material rule sheet:** stone + cast iron (structure), dark bronze (holy and working parts), bolted steel (the Master's). **Per the 12-03 look rule (Art, 12-03):** dark bronze `#6E5236`, shade `#5A4230`, worn `#86673F` on rims, for the Inspection Port, its grate, the Casting Wheel, the flywheel spokes and the crown. Brass only where hands wear it: the Lectern's lever and rails, the bar shelf top and the tray rim. The old port value `#A57A3E` is retired.
+- **Material rule sheet:** stone + cast iron (structure), dark bronze (holy and working parts), bolted steel (the Master's). **Per the 12-03 look rule (Art, 12-03):** dark bronze `#6E5236`, shade `#5A4230`, worn `#86673F` on rims, for the Inspection Port, its grate, the Casting Wheel, the flywheel spokes and the crown. Brass only where hands wear it: the Lectern's lever, quadrant and rails, the bar shelf top and the tray rim. The old port value `#A57A3E` is retired.
 - **Burn and wear story:** over-rev burn scars in rays round the tower tops and the crown seat; impact marks at the north foot; coolant drains with pale-green stains and salt crust; north frost thicker.
 
 ## 7. Sound: pending
