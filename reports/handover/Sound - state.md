@@ -13,7 +13,7 @@ Kept current after every work stretch, so the move back home (after 2026-12-04 1
 | 4 | Lock the loudness mix | Round 3 is within about 2 dB of the ladder. ON HOLD: home departments paused | `reports/Sound - loudness offsets.md` | Ask written (round 3 trims: B Power Stroke -4 dB, A factory -3 dB; re-log with UI, running idle, factory cues in the raid, one stall). Check logs vs the ladder, lock if within 2 dB |
 | 5 | Engine brief: 3 director questions (1 or 4 voices; room/distance; hear the ruin stages) | Waiting on the director | `reports/engine-brief/Sound - engine objectives.md` | On hold (Office Lead): audio examples only after the director has listened to Part 1-2 |
 | 6 | Next A/B items: gun (10/s), splats, Glowplug tell, Knocker, raid tell + Blow-by, Power Stroke | Not started | `reports/Sound - Loop sound list.md` sections 2-4, 9 | After items 1 and 3 |
-| 7 | World Book: sound parts of chapters 1-6 (joint with GM + Art; GM leads) and chapter 8 (Sound's own) | Plan approved with changes. Samples 01 and 05a written, all new parts marked PROPOSED | `reports/world-book/01 - The world in one page - Sound.md`, `reports/world-book/05a - Glowplug - Sound.md` | Wait for the director's notes on the samples. Then: Glowplug clips (tell, pounce, stuck, death) as synth WAVs, and the other chapters. Gaps listed at the end of each sample (for chapter 11) |
+| 7 | World Book: sound parts of chapters 1-6 (joint with GM + Art; GM leads) and chapter 8 (Sound's own) | Plan approved with changes. Samples 01 and 05a written, all new parts marked PROPOSED | `reports/world-book/01 - The world in one page - Sound.md`, `reports/world-book/05a - Glowplug - Sound.md` | Samples committed (office/sound cfb3174). Glowplug synth clips are on the listening page, Part 3 (8 clips, `tools/sound/render_glowplug.js`). Wait for the director's verdict, then the other chapters. Gaps listed at the end of each sample (for chapter 11) |
 | 8 | For the Lead: work list rows #24, #25, #34 are out of date | Lead's file | `reports/Studio - Work list.md` | Lead updates them |
 
 ## Changes this stretch
@@ -21,6 +21,7 @@ Kept current after every work stretch, so the move back home (after 2026-12-04 1
 
 ## Files made this stretch
 - `tools/sound/render_heat.js`: renders the Lab heat synth offline (cuts the code from `studio-board/studio.html` by markers, Draft 1 settings from `EngineVoice.cs`, seeded). Check: heat 0 render = Draft 1 exactly.
+- `tools/sound/render_glowplug.js`: Glowplug mock-ups, pure synth on the CPU, seeded. Times come from the locked numbers (tell 0.5 s, air 0.5 s, stuck 1.5 s), set as constants at the top. 8 clips: shriek, circling, tell, pounce, hit_you, stuck, death, whole_beat (the whole_beat clip plays them at the game's relative levels). Each clip is gated to -20 dBFS RMS with peaks capped at -1 dBFS. Usage: `node tools/sound/render_glowplug.js <outdir>`.
 - `tools/sound/match_ab.py`: loudness-matches set A / set B reward clips (gated RMS -20 dBFS, peak cap -1).
 - Page source + MP3s: scratchpad only (not in the repo); rebuild with the two scripts + ffmpeg (128k MP3). Set A clips are licence-UNKNOWN stock, shown only on the private page for the director.
 
