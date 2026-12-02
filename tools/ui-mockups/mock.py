@@ -40,9 +40,20 @@ def render(name, html, w=1920, h=1330):
     open(p, "w", encoding="utf-8").write(html)
     out = os.path.join(OUT, f"UI Designer - {name}.png")
     exe = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-    subprocess.run([exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-                    f"--window-size={w},{h}", f"--screenshot={out}", "file:///" + p.replace("\\", "/")],
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+    if os.path.exists(out):
+        os.remove(out)
+    import time
+    for _ in range(3):  # headless Edge can return before the PNG is on disk: wait for it, then retry
+        subprocess.run([exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                        f"--window-size={w},{h}", f"--screenshot={out}", "file:///" + p.replace("\\", "/")],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+        for _ in range(40):
+            if os.path.exists(out):
+                break
+            time.sleep(0.25)
+        if os.path.exists(out):
+            time.sleep(0.5)  # let the write finish
+            break
     print("wrote", out, os.path.exists(out))
 
 def engine_cluster(x, y, fuel_k=0.62, time="0:42", sub="until cold", noise_k=0.35, trays=((2, 12), (14, 24), (40, 40)), stage=(1240, 2000), compact=False, heat=False):
