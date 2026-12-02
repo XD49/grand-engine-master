@@ -46,3 +46,15 @@ The three options differ in **what kind of ending** it is: a story finale, an op
 - **D4, who the Siphons are,** decides who raids the far outposts in B.
 - **The greed ending (A)** needs Systems to say whether a game can be "lost" this way. It touches C1 (the jump start; the run never ends on a crack today).
 - **Old brainstorm ideas** (streak, weekly seed) are left out; they are add-ons, not endings.
+
+## Systems' answers (12-03 overnight)
+Systems' structure: `wt-systems/reports/explore/Systems - Endgame options v01.md` (timeline picture `wt-systems/reports/board/img/Systems - Endgame options timeline v01.png`). **Systems' pick is the same: A now, with B's road after.**
+- **The greed ending happens only by choice.** The player must hold the push past the red for ~10 s. A crack never ends a game (dark, then crank), and a meltdown during the rite only spends the stockpile. NG+ carries cores, so greed is **an ending, not a loss**. Lore fits truth 4: the sin is choosing not to stop.
+- **B fits if it comes after the turnover.** Shafts stay inside Home; **trains cross the barrier**. So the barrier opening at the Sleeper's turn (A) is where the trains begin.
+- **Run vs campaign:** Systems recommends **a campaign with NG+**. It keeps C's carry-over (codex, rites, the Master's tally) without the 4-game split. GM agrees: C's best idea lives on as NG+.
+- **Call-downs on A's tiers:** Long Stroke and **the Waking Stroke land in T6–T7**, and the Waking Stroke is the rite's own blow. Its lore already says "the god's full blow, felt only at an Awakening burn", so it fits the last ignition.
+
+**Flags (not fixed; for the director):**
+- **Length:** the Locked line says "about 16–24 h to wake the engine". At Middle pace, A's turnover lands at **~8.5 h**. Only B's far gods reach 16–24 h. The director must say which way: is the turnover at ~8.5 h with the far gods filling the rest, or is the turnover stretched?
+- **C's "different face first"** breaks the fixed 1-3-4-2 play order. If C's ideas carry into NG+, drop that part.
+- **Cores** need a new screen word (they clash with the tier 3 "Heat core"). It waits on this pick.

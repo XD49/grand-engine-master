@@ -33,3 +33,15 @@
 ## Gaps (not fixed)
 - The Lexicon and ch6 §5 list "the mend" as a name to make. They update after the director's pick.
 - U4 (the L0 words for cracked and meltdown) still waits; the mend name feeds it.
+
+## Added after Systems' failure spec v01 (12-03): names for all three steps
+Systems' spec: `wt-systems/reports/explore/Systems - Failure and the mend spec v01.md`. Working words "dark" and "crank".
+| Step | GM pick | Other options | Why, and what to avoid |
+|---|---|---|---|
+| **The state at 0%** | **Dark** · "The engine is dark." | Cracked · Stopped | "Dark" is what the player sees: no burn and no glow. "Cracked" is the Locked cause and can stay in the codex. **Never "the Stall"** (the age name), **never "cold"** ("gone cold" is the sleeping state), **never "seized"** (the Seizer). |
+| **The relight** | **Crank** · "Tap F: crank the engine" | Hand start · Jump start | Crank is the tier 0 rite the player already knows. "Jump start" is fine as the card's name, but on screen "jump" reads as a jump key. |
+| **The parts mend** | **Stitch** · "Feed parts to stitch the crack" | Refit · Overhaul | As above. |
+
+**First-dark hint (two lines, PROPOSED):** "The engine is dark. Crank it at the Pulpit." / "Feed it parts first: it wakes stronger." The catch line is "It caught." (no "!"). On a miss: "Again." UI has the final words (U4).
+
+**Flag (not fixed):** prestige **"cores"** vs the tier 3 part **"Heat core"** (DECIDED). If cores now come from the ending or a "wake it again" restart, they need another screen word. That waits on the endgame pick.

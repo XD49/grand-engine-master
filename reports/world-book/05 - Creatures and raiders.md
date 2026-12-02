@@ -42,7 +42,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 
 ## 4. The Glowplug (Locked name) → full entry in **5a**
 - The hunter: it wants **you**, the warmest thing outside the engine. *"Siphons want your fuel. Glowplugs want your heat."*
-- Glow tell 0.5 s, pounce 25 from 10 m, stuck 1.5 s after a miss; circles at 5.5 m; up to 2 pounce 0.35 s apart; hp 6. Look, sound and UI layers are all in 5a. **Look A DECIDED** (of-art-glowplug-design A; Art's build guide `Art - Glowplug A refined v01.png`): a low wolf with a saw of 5-6 bent fins along the spine, the head one spark plug held low like a lance (ringed collar, pale ceramic band, threaded tip), four coiled-spring legs, a cable tail; ~2.8 m plug tip to rear legs; one light only, the plug tip. **GAP (not fixed):** 5a's look brief still says ~1.8 m nose to tail (old ladder); size B and A say ~2.8-3.3 m.
+- Glow tell 0.5 s, pounce 25 from 10 m, stuck 1.5 s after a miss; circles at 5.5 m; up to 2 pounce 0.35 s apart; hp 6. Look, sound and UI layers are all in 5a. **Look A DECIDED** (of-art-glowplug-design A; Art's build guide `Art - Glowplug A refined v01.png`): a low wolf with a saw of 5-6 bent fins along the spine, the head one spark plug held low like a lance (ringed collar, pale ceramic band, threaded tip), four coiled-spring legs, a cable tail; ~2.8 m plug tip to rear legs; one light only, the plug tip. 5a's shape line now says ~2.8 m (fixed 12-03, size ladder B).
 
 ## 5. The Knocker (Locked name)
 | Layer | Content | Source |

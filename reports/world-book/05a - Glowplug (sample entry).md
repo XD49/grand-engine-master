@@ -54,7 +54,7 @@ This sample shows every layer an entry in chapter 5 carries: name, lore, look, s
 
 GM look brief (DRAFT, Hunter v0), for Art's sheet:
 - **Family:** the Siphon's kin. Scrap-built, rust red (enemy colour `#6A2E28` family), lean where the Siphon is hunched. No sack, no lantern.
-- **Shape:** low and long, about 1.8 m nose to tail and 0.9 m high. Four legs folded like coiled pistons, a tail like a cut cable.
+- **Shape:** low and long, about 2.8 m from the plug tip to the rear legs (3.3 m with the tail), back line about 1.2 m, fin tips about 1.65 m (size ladder B, DECIDED; Art's Glowplug A build guide). Was 1.8 m by 0.9 m (old ladder). Four legs folded like coiled pistons, a tail like a cut cable.
   - Silhouette rule: **Siphon = tall hunch; Glowplug = flat arrow.**
 - **Head:** a blunt armoured nose shaped like a glow-plug tip (a narrow cylinder with a cap), and two small red eyes.
 - **The tell is its only bright light:** dull → orange-white in the crouch, dark again on landing. This keeps the "light only from heat" rule; there is no glow from below.
