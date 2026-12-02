@@ -58,3 +58,14 @@ Both:
 2. **Player:** a thin heat band on the existing HUD gauge, filling hot → base → cold, with "cold in m:ss" once it's past base. The look is UI's call; a plain bar first.
 
 Size: about +0.5 day on top of the 1-1.5 days.
+
+---
+## Office answers (kept in full, director: "I like every one's comments, please keep all notes")
+Each department's full answer, including point 8, is kept as written (nothing is picked or locked yet):
+- Systems: `reports/explore/Systems - Heat carry-over.md`. One heat curve (half-life 15 s, base 30). Point 8 times: hot ~60 s, running ~2 min, cooling 20 s, so cold ~3.5 min after a ship. Cooling pauses during a raid. `heat_time_scale` 0.5-2.0, a dev heat graph. Cold = half speed until the jump start exists. Luck is banked at the ship, giving a "better pick".
+- GM: `reports/explore/GM - Heat carry-over.md`. Hot "fed" / base "breathes" / cold "gone cold". Two words: "warm ground" vs "running heat". Overheat = meltdown. Upgrades: water jackets and the Governor; no upgrade brings cold sooner.
+- UI: `reports/explore/UI - Heat carry-over.md` + `img/UI Designer - Heat carry-over sketch.png`. The gauge ring is the heat, with a base tick. "F Ignite · running hot" plus a red arc. A time-left strip reading "until cold". No luck number. BLACKOUT stays for integrity 0.
+- Sound: `reports/explore/Sound - Heat carry-over.md`. One continuous voice driven by heat. Silence = cold. A hot ignition has a knock and a hiss. A 60 s demo clip can be rendered.
+- Art: `reports/explore/Art - Heat carry-over.md` + `reports/board/img/Art - Heat carry-over v01.png`. Five looks; frost is look-only. The mouths go dark 3-2-1 with a last-breath cough ~10 s before cold.
+
+Director, 2026-12-03: likes all the answers and asked to keep every note. Coder 1 starts the piston fix (A) now; the heat carry-over is not built yet.
