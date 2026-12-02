@@ -22,6 +22,8 @@ The director's own words are kept as close as possible. The idea is to EXPLORE; 
 6. **Back-to-back ignition risk.** Ignite again right after a rev, while it's still hot, and you might **overheat** the engine.
 7. **Upgrades.** Later upgrades make the engine run more at standard heat and a steady piston cycle. After a rev, the heat falls back faster to normal running, so you can ignite again sooner.
 
+8. **Engine on-time as a slider or graph** (director, added later): "we have to have the engine timer as a slider or graph too, for how long it stays on, because if it ends too early it would become annoying." So the player sees how long the engine stays on (heat to base to cold) as a bar or graph, and we can tune that time with a slider so it never ends too soon.
+
 **The director wants:** every office department's answer, **separately** (not one merged answer), plus Coder 1's view.
 
 ## Questions for each answer (use what fits your department)
