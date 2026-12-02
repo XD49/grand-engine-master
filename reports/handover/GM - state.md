@@ -164,3 +164,5 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-03: rite icons swapped to UI v02 (dark bronze) on ch3 card 8, ch9 card 6, ch10 card 7; ch9 open row = HUD accent (a)/(b). Rebuilt ch3, ch4 (unchanged), ch7-10. Asked UI for ch6 card 8 v03 with bronze icons.
 - 12-03: Systems tech names (PROPOSED): Hot casting, Clinker firing, Steel plate, Refining IV, Heat cores, Bolted plating, Steam lines, Heavy charges, Engine tolerance IV; parts tempered steel + heat core; tier 3 row "Clinker and the north" (side 3 = north in play order). Director picked CLINKER + GROW.
 - 12-03: ch6 card 8 swapped to UI v03 (bronze icons); ch6 rebuilt.
+- 12-03: OL committed ch6 v03 (afbcf65) and republished ch3/6/7/9/10. Waiting on Art: ch7 sheet v03 + HUD accent (a)/(b).
+- 12-03: ch7 swapped to Art's look sheet v03 (dark bronze swatches); stale 'old brass' note and Sheet open row removed; ch7 rebuilt (ch8-10 unchanged).

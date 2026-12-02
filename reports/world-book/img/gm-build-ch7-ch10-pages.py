@@ -14,7 +14,7 @@ FULL = (0.0, 0.0, 1.0, 1.0)
 UIB = ROOT + "/wt-ui/reports/board/img/"
 UIW = ROOT + "/wt-ui/reports/world-book/img/"
 SB = ROOT + "/wt-sound/reports/board/img/"
-CH7 = A + "Art - Ch7 look at a glance v02.png"
+CH7 = A + "Art - Ch7 look at a glance v03.png"
 CH2 = A + "Art - Ch2 history and the Ancients v02.png"
 RITES = UIB + "UI Designer - Rite icons page v02.png"
 RITE_CROP = (0.04, 0.29, 0.965, 0.635)
@@ -34,7 +34,7 @@ build("ch7", 7, "Look", "07 - Look (Art)",
          "Nothing the player looks at is darker than #383838.", "DECIDED",
          "DECIDED 12-02 (board): the floor was lowered so the raiders can stay #6A2E28."),
         ("Four material families", CH7, (0.55, 0.03, 1.0, 0.255),
-         "Ancient stone and dark bronze, brass only where hands wear it. The Master's bolted steel. The raiders' rust and stolen scrap.", "Locked", "Metal order per the 12-03 look rule. This sheet (v02) still shows the old brass swatches; the next version fixes them."),
+         "Ancient stone and dark bronze, brass only where hands wear it. The Master's bolted steel. The raiders' rust and stolen scrap.", "Locked", "Metal order per the 12-03 look rule. Art's sheet v03: dark bronze swatches."),
         ("Old and new never mix", A + "Art - WB ch1 three materials v03.png", FULL,
          "Steel is bolted onto stone, never carved into it. The Master never uses bronze.", "Locked",
          "Meeting rules PROPOSED. Art's v03 sheet."),
@@ -54,10 +54,9 @@ build("ch7", 7, "Look", "07 - Look (Art)",
          "Every place and creature has its own sheet; this chapter points to them.", "DRAFT",
          "Missing: the Master (no sheet yet), Siphon and Knocker stage 1, points of interest, the Cold Smoke edge."),
       ],
-      [("Sheet", "The ch7 sheet's swatches", "The look sheet v02 still shows the old brass swatches; Art fixes them in the next version. §3 has the metal order now."),
-       ("GAP", "The Master's sheet", "No sheet for the player character yet."),
+      [("GAP", "The Master's sheet", "No sheet for the player character yet."),
        ("GAP", "Open-ground tiles", "Dust, salt and frost tiles exist only on ore patches.")],
-      "Pictures: Art's sheets, cropped (mostly the ch7 look sheet v02).")
+      "Pictures: Art's sheets, cropped (mostly the ch7 look sheet v03).")
 
 build("ch8", 8, "Sound", "08 - Sound (Sound)",
       (SB + "Sound - loudness ladder.png", FULL, "The loudness ladder: ignition is the one loud engine moment"),
