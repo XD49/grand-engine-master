@@ -63,3 +63,8 @@ Work-list rows #20, #30 and #42 are closed (Home Lead, fbfbb21). #36 first raid 
 - The bot plan goes to PC1 after Coder 1's plans 4+5 land (Office Lead, 2026-12-02). The branch is with the Home Lead for merging.
 - Bar pile spec sent (uncommitted, for the Office Lead to commit).
 Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight retune and the surge pick. Then R11–R13. Possible meanwhile: the lasting shelf pile, if the director says yes.
+
+## 2026-12-03 (late): GM names + jump start card
+- Heat upgrade tree renamed per GM names check: Water jackets I/II, Governor (DRAFT name), Running hot, Stoker's pace, Advanced timing, "Valve lifted". Kept: Settle, Banked fire, Steady cycle, Relief valve, Cold start. Files: explore/Systems - Heat upgrade tree.md, board/of-sys-heat-upgrades.json (JSON checked).
+- New card board/of-sys-jump-start.json: options a (crank rite, rec) / b (scrap mend) / c (emergency kit); report explore/Systems - Jump start.md.
+- All uncommitted; Office Lead pushes. Waiting: director picks; PC1 bot runs at home.
