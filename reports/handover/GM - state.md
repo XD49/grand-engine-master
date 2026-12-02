@@ -122,3 +122,5 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - ch5 new §5b: the giant rung is decided direction (nest guard from the 2nd nest on; 1st nest keeps its herald Knocker). 05b stays as working notes.
 - ch11: D14 closed; D17 closed for shape. Still open: the name "Seizer" (needs a names card) and the violet firebox `#A86CFF` (colours card with D15/D16).
 - Uncommitted: world-book/05, 05b, 11, handover/GM - state.md.
+
+- 2026-12-02: wrote board/of-gm-names-4.json (giant name card: Seizer rec / Big End / Hydrolock). Violet goes on Art's colour card.
