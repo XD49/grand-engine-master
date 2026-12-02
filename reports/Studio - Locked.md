@@ -159,3 +159,4 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-02 | of-art-raider-value (office board) | **Raider bodies stay as dark as they are; the art value rule's darkest-allowed grey is lowered so they pass (Art updates ch 7).** Not applied yet (office). | Art |
 | 2026-12-02 | of-wb-presentation (office board) | **World Book presentation = A: a picture-led phone page per chapter; ch 1 + ch 5 first as samples.** | GM, Art, UI |
 | 2026-12-02 | of-ui-hud-redo (office board) | **HUD look sent back for a redo: the art direction is "pixelate PS2 style graphic"; H2 looks too high-res. Office UI researches PS2-style UI.** Giant name card reopened with the Seizer picture (open). | UI |
+| 2026-12-02 | of-gm-names-4 (director, office board) | **The 8-10 m nest guard is named the Seizer** (the working name kept). Not applied yet (office). | GM, Art, Systems |
