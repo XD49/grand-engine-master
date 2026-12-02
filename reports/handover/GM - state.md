@@ -129,3 +129,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 2026-12-03: director picked A (samples). Plan written: world-book/Samples - plan for ch 1 + ch 5.md (cards, pictures, captions, Art missing list, PS2 look rule). Names-4 reopened with Art Seizer v01 picture (Office Lead).
 - 2026-12-03: the Seizer name DECIDED (director, of-gm-names-4, 12-02 18:06Z). Marked in ch6 §2 (new row), ch5 §5b, 05b, ch11 D17, samples plan. Locked row pending at home. Violet still on the Art colour card.
 - 2026-12-03: PS2 card answered "sharp" (full-res screen; PS2 in textures/models; UI matches pixel textures). Recorded in ch11 Closed + samples plan. Ch7 is Art's file (not in wt-gm): Art should mark any low-res screen line there as not chosen.
+- 2026-12-03: Concepts - 40 ideas v01 (.md + concepts-40-v01.json) for Art/Codex night sprint; 10 starred; all PROPOSED.

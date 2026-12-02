@@ -1,0 +1,583 @@
+{
+ "title": "Concepts - 40 ideas v01",
+ "by": "GM",
+ "date": "2026-12-03",
+ "status": "PROPOSED, nothing locked",
+ "ideas": [
+  {
+   "n": 1,
+   "category": "Places",
+   "name": "The Sleeper's Breath",
+   "star": false,
+   "pitch": "Where the God Engine under Home still breathes: a crack in the salt flat with a slow steam plume and a thawed, frost-free ring.",
+   "picture": "Low wide shot at dusk across a frozen salt flat; a long fissure breathes a thin column of steam, the ground around it dark and damp; the Grand Engine small on the horizon.",
+   "must_keep": [
+    "Light only from heat and from above; nothing glows from below (steam is lit by the sky, the crack itself does not glow)",
+    "Cold desert: frost, salt, slate sky; no birds or life outside the warm ground"
+   ],
+   "feeds": "ch2, ch4",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 2,
+   "category": "Places",
+   "name": "The Cold Smoke",
+   "star": true,
+   "pitch": "The gods' last breath, a brown-black wall at the world's edge with a vast god-engine shadow inside it.",
+   "picture": "Long-lens shot from the frost line: the rolling brown-black bank fills the horizon; deep inside, the faint silhouette of a giant cylinder bank; frost in the foreground.",
+   "must_keep": [
+    "Cold Smoke = dense brown-black rolling bank (Locked look A)",
+    "Cold desert: frost, salt, slate sky; no birds or life outside the warm ground",
+    "The shadow is a silhouette only, never lit"
+   ],
+   "feeds": "ch4",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 3,
+   "category": "Places",
+   "name": "The frost line at dawn",
+   "star": false,
+   "pitch": "The edge of the engine's reach: damp warm ground on one side, hoarfrost on the other.",
+   "picture": "Ground-level shot along the line at dawn: soft gradient edge with noise, thawed dark earth left, white hoarfrost right, a belt crossing from one to the other.",
+   "must_keep": [
+    "Frost edge = soft noisy gradient, mid tone on the build line (Locked)",
+    "Cold desert: frost, salt, slate sky; no birds or life outside the warm ground"
+   ],
+   "feeds": "ch4, ch7",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 4,
+   "category": "Places",
+   "name": "A bore temple",
+   "star": true,
+   "pitch": "An Ancient temple shaped like a cylinder bore, domed like a piston crown, with a shaft going down to a god.",
+   "picture": "Three-quarter view from the ground: a round stone tower with a cracked dome, brass bands round it, a dark shaft mouth at its foot, frost on every ledge.",
+   "must_keep": [
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script",
+    "Light only from heat and from above; nothing glows from below",
+    "Ruin: heat-blued burn scars allowed"
+   ],
+   "feeds": "ch2",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 5,
+   "category": "Places",
+   "name": "The Burnout craters",
+   "star": false,
+   "pitch": "Where god cylinders burst in the Great Burnout: craters with liners half-buried and heat-blued rays.",
+   "picture": "High aerial: a chain of round craters across salt flats, each with a ring of burst iron liner sticking up, blued scorch rays pointing outward, frost in the hollows.",
+   "must_keep": [
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script",
+    "Cold desert: frost, salt, slate sky; no birds or life outside the warm ground",
+    "Lore and far rings only; not on the M1 map"
+   ],
+   "feeds": "ch2, ch4",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 6,
+   "category": "Places",
+   "name": "The salt river",
+   "star": false,
+   "pitch": "A god's old coolant channel, dried to salt, running from nowhere to nowhere.",
+   "picture": "Drone shot down a long stone-walled channel filled with cracked white salt; a frozen pool in a bend; carved channel walls with plus-sign marks.",
+   "must_keep": [
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script",
+    "Cold desert: frost, salt, slate sky; no birds or life outside the warm ground"
+   ],
+   "feeds": "ch2, ch4",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 7,
+   "category": "Places",
+   "name": "The last coolant (the boiling river)",
+   "star": false,
+   "pitch": "One short stretch where a stalled god still bleeds hot coolant: a steaming river in a frozen canyon.",
+   "picture": "Canyon shot under an overcast sky: a dark ribbon of water throws up steam, the banks crusted with frost and salt, Ancient stone weirs half-buried.",
+   "must_keep": [
+    "Light only from heat and from above; nothing glows from below (the water does not glow)",
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script",
+    "GAP: ch1 says the rivers froze or dried; this is a local exception and needs a yes"
+   ],
+   "feeds": "ch4",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 8,
+   "category": "Places",
+   "name": "The Gasket footing",
+   "star": true,
+   "pitch": "The ruined square wall round the court: old stone footing below, the Master's bolted steel built on top.",
+   "picture": "Close shot along the wall at a gate: worn stone blocks at the bottom, bolted steel plates with the yellow/black band on top, a dent from a Knocker's ram.",
+   "must_keep": [
+    "Old and new never mix in one part: stacked, never blended",
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script",
+    "The Master = bolted steel, boxes, welds, the yellow/black band (#F2B226); no script"
+   ],
+   "feeds": "ch4",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 9,
+   "category": "Places",
+   "name": "The unfinished works",
+   "star": false,
+   "pitch": "Half-built engines the Ancients never finished, still standing at the edge of the Cold Smoke.",
+   "picture": "Wide shot in fog: stone and bronze scaffolds round an engine block with no heads, cranes frozen mid-lift, the brown-black smoke behind.",
+   "must_keep": [
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script",
+    "Cold desert: frost, salt, slate sky; no birds or life outside the warm ground"
+   ],
+   "feeds": "ch2",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 10,
+   "category": "Places",
+   "name": "The Casting Wheel through the Inspection Port",
+   "star": false,
+   "pitch": "Looking down through the bronze grate at the wheel where bars are cast.",
+   "picture": "Top-down through a bronze grate: the turning wheel below, bar moulds glowing with fresh metal, sparks rising toward the camera.",
+   "must_keep": [
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script",
+    "Fire only in the mouths and moulds (heat light)"
+   ],
+   "feeds": "ch3",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 11,
+   "category": "Creatures and machines",
+   "name": "The tappet wardens",
+   "star": true,
+   "pitch": "Ancient guardians: stone-and-brass figures that still tap the firing order 1-3-4-2 at empty temples.",
+   "picture": "Low shot of a row of four tall stone figures with brass hammer-arms beside a bore temple, one arm raised mid-tap, frost on their shoulders.",
+   "must_keep": [
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script",
+    "Not named 'Governor' (that word belongs to the crown)",
+    "Light only from heat and from above; nothing glows from below"
+   ],
+   "feeds": "ch2, ch5",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 12,
+   "category": "Creatures and machines",
+   "name": "The oilers",
+   "star": false,
+   "pitch": "Small Ancient tending machines that still wander, oiling dead engines, slowly freezing in place.",
+   "picture": "Close shot of a brass oil-can walker frozen mid-step beside a frosted engine, an icicle hanging from its spout, more frozen oilers in the distance.",
+   "must_keep": [
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script",
+    "Not cute: worn and frozen, no faces",
+    "Cold desert: frost, salt, slate sky; no birds or life outside the warm ground"
+   ],
+   "feeds": "ch5",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 13,
+   "category": "Creatures and machines",
+   "name": "Feeding the Seizer",
+   "star": true,
+   "pitch": "At night the Siphons climb the Seizer's hump to feed its firebox with stolen fire.",
+   "picture": "Night shot at the nest: the Seizer lying down, a string of amber lanterns climbing its hump of dead cylinder heads toward the open firebox door in its chest.",
+   "must_keep": [
+    "Raider body rust #6A2E28; scrap, spikes, asymmetry; never stone, brass or bolted steel",
+    "Amber #FFB04A is for Siphon lanterns only",
+    "Firebox colour waits for Art's colour card (violet PROPOSED)"
+   ],
+   "feeds": "ch5",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 14,
+   "category": "Creatures and machines",
+   "name": "The lantern-makers",
+   "star": false,
+   "pitch": "Nest life: Siphons re-glassing lanterns at a scrap workbench.",
+   "picture": "Interior of a patched tent: Siphon hands with stolen lantern glass, a scrap workbench, one lit lantern hanging, everything else in shadow.",
+   "must_keep": [
+    "Raider body rust #6A2E28; scrap, spikes, asymmetry; never stone, brass or bolted steel",
+    "Amber #FFB04A is for Siphon lanterns only",
+    "Not cute"
+   ],
+   "feeds": "ch5",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 15,
+   "category": "Creatures and machines",
+   "name": "The Slagback",
+   "star": false,
+   "pitch": "A plated scavenger that wears stolen wall plates as armour (a DRAFT name for later tiers).",
+   "picture": "Side profile of a hunched rust creature with three bent steel plates strapped on crooked, a lantern stalk, spikes through the straps.",
+   "must_keep": [
+    "Raider body rust #6A2E28; scrap, spikes, asymmetry; never stone, brass or bolted steel",
+    "The stolen plates are dented and rusted over, never clean Master steel",
+    "No red slit (red is the Knocker's)"
+   ],
+   "feeds": "ch5",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 16,
+   "category": "Creatures and machines",
+   "name": "The scrap sledges",
+   "star": false,
+   "pitch": "Siphons dragging a stolen Ancient engine part on sledges through the Blow-by.",
+   "picture": "Wide shot in the fog bank: a line of Siphons hauling a sledge with a giant rusted cylinder head, ropes taut, lanterns swinging.",
+   "must_keep": [
+    "Raider body rust #6A2E28; scrap, spikes, asymmetry; never stone, brass or bolted steel",
+    "Amber #FFB04A is for Siphon lanterns only",
+    "The stolen part is rusted over"
+   ],
+   "feeds": "ch5",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 17,
+   "category": "The Master",
+   "name": "The Master by running heat",
+   "star": true,
+   "pitch": "One outfit in three heat states: hot, base and cold.",
+   "picture": "Three-panel line-up: hot (coat open, goggles up, steam off the shoulders), base (plated coat, yellow/black band), cold (hood up, frost on the plates, scarf).",
+   "must_keep": [
+    "The Master = bolted steel, boxes, welds, the yellow/black band (#F2B226); no script",
+    "The yellow is never on an enemy",
+    "Heat states are PROPOSED (heat carry-over explore)"
+   ],
+   "feeds": "ch1",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 18,
+   "category": "The Master",
+   "name": "The Master's crank",
+   "star": false,
+   "pitch": "The hand crank the Master learns the rite with.",
+   "picture": "Item sheet: a bolted steel crank handle, the yellow/black band on the grip, welded joints, shown at an angle and from the side.",
+   "must_keep": [
+    "The Master = bolted steel, boxes, welds, the yellow/black band (#F2B226); no script"
+   ],
+   "feeds": "ch3",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 19,
+   "category": "The Master",
+   "name": "The Master's lamp",
+   "star": false,
+   "pitch": "The helmet lamp for dark nights.",
+   "picture": "Night shot from behind the Master: a cool white beam cutting the frost, the steel helmet, the yellow band.",
+   "must_keep": [
+    "The Master = bolted steel, boxes, welds, the yellow/black band (#F2B226); no script",
+    "The lamp is cool white, never amber (amber means a Siphon)"
+   ],
+   "feeds": "ch7",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 20,
+   "category": "The Master",
+   "name": "The Master's gun",
+   "star": false,
+   "pitch": "The bolted steel rifle for raids.",
+   "picture": "Item sheet: a boxy steel rifle with a 30-round box mag, the yellow/black band on the stock, welds visible.",
+   "must_keep": [
+    "The Master = bolted steel, boxes, welds, the yellow/black band (#F2B226); no script"
+   ],
+   "feeds": "ch10",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 21,
+   "category": "The Master",
+   "name": "The pry bar at a sealed face",
+   "star": false,
+   "pitch": "The Master braces the pry bar against a sealed engine face to start a breach.",
+   "picture": "Low shot from the ground: the Master leaning on a long steel bar wedged in a stone seal, dust and frost falling, the dark face above.",
+   "must_keep": [
+    "The Master = bolted steel, boxes, welds, the yellow/black band (#F2B226); no script",
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script",
+    "Wording: face and seal, never 'arm' or 'port'"
+   ],
+   "feeds": "ch3",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 22,
+   "category": "Buildings",
+   "name": "A drill on a frozen vein",
+   "star": false,
+   "pitch": "A steel drill biting into ore, thawing the ground round it.",
+   "picture": "Three-quarter view: a boxy bolted drill over a dark ore patch, the frost thawed in a ring, chips flying.",
+   "must_keep": [
+    "The Master = bolted steel, boxes, welds, the yellow/black band (#F2B226); no script",
+    "Every building needs heat to place (Locked)"
+   ],
+   "feeds": "ch10",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 23,
+   "category": "Buildings",
+   "name": "The belt line",
+   "star": false,
+   "pitch": "Belts and inserters carrying ore to the engine.",
+   "picture": "Iso shot: a straight belt run with ore chunks, two inserters lifting into a tray, the engine face beyond.",
+   "must_keep": [
+    "The Master = bolted steel, boxes, welds, the yellow/black band (#F2B226); no script",
+    "Word on screen: tray, never hopper"
+   ],
+   "feeds": "ch10",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 24,
+   "category": "Buildings",
+   "name": "The dented wall",
+   "star": false,
+   "pitch": "A wall segment in three states after a Knocker's ram.",
+   "picture": "Three-panel: whole, dented, split; bolted plates on the old footing, rivets popped in the last panel.",
+   "must_keep": [
+    "The Master = bolted steel, boxes, welds, the yellow/black band (#F2B226); no script",
+    "Walls on the Gasket footing are always buildable (Locked)"
+   ],
+   "feeds": "ch4, ch10",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 25,
+   "category": "Buildings",
+   "name": "A heat turret",
+   "star": false,
+   "pitch": "A future turret that needs heat from the engine to fire.",
+   "picture": "Three-quarter view: a boxy steel gun turret on a squat base, an insulated heat pipe running into it from behind.",
+   "must_keep": [
+    "The Master = bolted steel, boxes, welds, the yellow/black band (#F2B226); no script",
+    "Future turrets need heat (Locked)"
+   ],
+   "feeds": "ch10",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 26,
+   "category": "Buildings",
+   "name": "The water jackets",
+   "star": false,
+   "pitch": "Restored coolant jackets round the engine's cylinders (a PROPOSED upgrade).",
+   "picture": "Close shot of a cylinder arm wrapped in brass pipes and stone channels, steam venting from a joint, frost on the cold pipes.",
+   "must_keep": [
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script (it restores Ancient work)",
+    "PROPOSED (heat carry-over explore)"
+   ],
+   "feeds": "ch3",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 27,
+   "category": "Buildings",
+   "name": "The smelter",
+   "star": false,
+   "pitch": "The Master's furnace that turns ore into bars, fire only in its mouth.",
+   "picture": "Three-quarter view at night: a squat bolted steel furnace, the fire visible only through its open mouth, ore going in on a belt, the frost kept back round it.",
+   "must_keep": [
+    "The Master = bolted steel, boxes, welds, the yellow/black band (#F2B226); no script",
+    "Fire only in the mouth",
+    "Every building needs heat to place (Locked)"
+   ],
+   "feeds": "ch10",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 28,
+   "category": "Relics and items",
+   "name": "The ore set",
+   "star": false,
+   "pitch": "Frozen ore patches and loose chunks, one look per ore.",
+   "picture": "Item sheet: frozen veins with their frost crust (coal a bit darker), and chunk close-ups beside each patch.",
+   "must_keep": [
+    "The ground round a frozen vein is frozen too (Locked)",
+    "Cold desert: frost, salt, slate sky; no birds or life outside the warm ground"
+   ],
+   "feeds": "ch6",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 29,
+   "category": "Relics and items",
+   "name": "Bars on the bar shelf",
+   "star": false,
+   "pitch": "A visible pile of fresh bars waiting at the shelf.",
+   "picture": "Close shot: a stepped stone shelf with a growing pile of bars, the newest still glowing at the edges, the beam rising far above.",
+   "must_keep": [
+    "Bars only drop onto the shelf; never taken from the engine by hand (Locked)",
+    "Word: bar shelf (lore name on card)"
+   ],
+   "feeds": "ch3",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 30,
+   "category": "Relics and items",
+   "name": "Ancient brass loot",
+   "star": false,
+   "pitch": "Parts the Master finds in ruins: a service plate, a governor ball, a valve.",
+   "picture": "Item sheet on dark cloth: a bronze service plate with timing marks, a heavy brass ball, a stone-cased valve, all worn and frosted.",
+   "must_keep": [
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script"
+   ],
+   "feeds": "ch2, ch6",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 31,
+   "category": "Relics and items",
+   "name": "The glowing plug",
+   "star": false,
+   "pitch": "A Glowplug's head dropped on death, still hot.",
+   "picture": "Close shot in the snow: a scrap plug head with a dim orange tip, melting a small hole in the frost.",
+   "must_keep": [
+    "Raider body rust #6A2E28; scrap, spikes, asymmetry; never stone, brass or bolted steel",
+    "Tell orange #FF7040 only on the tip"
+   ],
+   "feeds": "ch5",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 32,
+   "category": "Relics and items",
+   "name": "Crater fuel",
+   "star": false,
+   "pitch": "Heat-soaked stone from the Warm Crater (PROPOSED fuel beyond coal).",
+   "picture": "Item sheet: dark porous stone chunks with heat shimmer above them, a sack of them beside a frozen coal pile.",
+   "must_keep": [
+    "Light only from heat and from above; nothing glows from below",
+    "The Warm Crater means the cleared nest only"
+   ],
+   "feeds": "ch4, ch6",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 33,
+   "category": "Events and moments",
+   "name": "The first ignition",
+   "star": true,
+   "pitch": "The Master throws the lever, the south face lights and the frost rolls back.",
+   "picture": "Wide shot from the court: the stepped engine in dusk, fire waking in the south face's mouths, a ring of frost pulling away across the ground, the Master small at the Pulpit.",
+   "must_keep": [
+    "Only the south face is warm at first (Locked)",
+    "Fire only in the mouths",
+    "The Master = bolted steel, boxes, welds, the yellow/black band (#F2B226); no script"
+   ],
+   "feeds": "ch1, ch3",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 34,
+   "category": "Events and moments",
+   "name": "A raid at night",
+   "star": true,
+   "pitch": "The Blow-by rolls up to the frost line with lanterns in it.",
+   "picture": "Night shot from the wall: a dense dark bank at the frost line, a string of amber lanterns in the fog, one red slit behind them.",
+   "must_keep": [
+    "Raider body rust #6A2E28; scrap, spikes, asymmetry; never stone, brass or bolted steel",
+    "Amber #FFB04A is for Siphon lanterns only",
+    "Red #FF3B2E only on the Knocker",
+    "Blow-by = rolling bank (Locked)"
+   ],
+   "feeds": "ch1, ch5",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 35,
+   "category": "Events and moments",
+   "name": "The Great Burnout",
+   "star": true,
+   "pitch": "The Ancients push the god engines past the redline and the cylinders burst.",
+   "picture": "Epic wide shot: a god engine on the horizon, its cylinders splitting, blued fire bursting upward, smoke starting to roll out over the land.",
+   "must_keep": [
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script",
+    "Light from the bursts, above ground",
+    "Painting-style frame for the ch2 strip"
+   ],
+   "feeds": "ch2",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 36,
+   "category": "Events and moments",
+   "name": "The meltdown",
+   "star": false,
+   "pitch": "The engine overheats: steam, a dead stop and a short blackout.",
+   "picture": "Wide shot: the engine thrashing in steam, then a second panel dark with frost creeping in toward the face.",
+   "must_keep": [
+    "The frost creep is a look only; the warm ground is never lost",
+    "Light only from heat and from above; nothing glows from below"
+   ],
+   "feeds": "ch3",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 37,
+   "category": "Events and moments",
+   "name": "The Power Stroke",
+   "star": false,
+   "pitch": "The god strikes down: a beam from the apex onto the raiders.",
+   "picture": "Wide shot from behind the Master: a hard beam falling from the engine's apex onto a field of rust shapes, dust thrown up.",
+   "must_keep": [
+    "The beam comes from the apex, from above",
+    "Raider body rust #6A2E28; scrap, spikes, asymmetry; never stone, brass or bolted steel"
+   ],
+   "feeds": "ch3, ch10",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 38,
+   "category": "Signs and markings",
+   "name": "Raider totems",
+   "star": true,
+   "pitch": "Lantern poles hung with stolen Ancient plates hammered crooked: a warning at the nest's edge.",
+   "picture": "Low shot at dusk: crooked scrap poles, bent bronze plates nailed on, soot smears, one amber lantern swinging.",
+   "must_keep": [
+    "Raider body rust #6A2E28; scrap, spikes, asymmetry; never stone, brass or bolted steel",
+    "Stolen Ancient plates are rusted and bent",
+    "Amber #FFB04A is for Siphon lanterns only"
+   ],
+   "feeds": "ch5",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 39,
+   "category": "Signs and markings",
+   "name": "The timing script",
+   "star": false,
+   "pitch": "The Ancients' writing: timing marks, circles and plus signs.",
+   "picture": "Flat sheet: a bronze plate covered in timing-mark script and the four-stroke glyph read clockwise, plus three worn variants.",
+   "must_keep": [
+    "Ancients = stone, cast iron, bronze, brass; circles and plus signs; timing-mark script"
+   ],
+   "feeds": "ch2, ch6",
+   "status": "PROPOSED"
+  },
+  {
+   "n": 40,
+   "category": "Signs and markings",
+   "name": "The Master's stencils",
+   "star": false,
+   "pitch": "The Master's own marks: hazard bands, no script.",
+   "picture": "Flat sheet: yellow/black bands, arrow stencils and number plates on bolted steel, scuffed and frosted.",
+   "must_keep": [
+    "The Master = bolted steel, boxes, welds, the yellow/black band (#F2B226); no script",
+    "The Master has no script"
+   ],
+   "feeds": "ch7",
+   "status": "PROPOSED"
+  }
+ ]
+}
