@@ -2,7 +2,9 @@
 
 **Rule.** We do not use black-and-yellow diagonal hazard stripes anywhere: art, models, textures, UI, icons, boards or marketing. The look is iconic of another, well-known factory game, and we must not borrow its graphic elements. The same goes for anything else that reads as that game's signature look (for example, orange-on-dark logo lettering in the same style).
 
-**Also not Frostpunk (director gallery note on concept 17, 2026-12-03: "make sure it is not like factorio and frost punk").** Our world shares its frozen-world, heat-around-a-great-machine idea, so the look must stay clearly ours. Avoid: Victorian/steampunk dress (top hats, greatcoats, brass goggles), a round crater city with radial streets around the engine, orange heat-map rings drawn over the ground, and riveted brass-and-steam Victoriana. Keep ours: rust-red scrap raiders, the Master's own steel and engine-part shapes, PS2 hard pixels, and the warm ground shown by the ground itself (thawed earth, frost line), not by a coloured overlay.
+**Frostpunk, decided by the director (2026-12-03):** "frost punk like in term of conept is okay of the world engine trying to fight the heat.. but we need to have our own visual identity to survive this.." So the idea (a world held alive by a great engine's heat) may stay close; the look must be ours.
+
+**So the look is not Frostpunk (director gallery note on concept 17, 2026-12-03: "make sure it is not like factorio and frost punk").** Our world shares its frozen-world, heat-around-a-great-machine idea, so the look must stay clearly ours. Avoid: Victorian/steampunk dress (top hats, greatcoats, brass goggles), a round crater city with radial streets around the engine, orange heat-map rings drawn over the ground, and riveted brass-and-steam Victoriana. Keep ours: rust-red scrap raiders, the Master's own steel and engine-part shapes, PS2 hard pixels, and the warm ground shown by the ground itself (thawed earth, frost line), not by a coloured overlay.
 
 **Instead.** Find our own strong graphic elements that could only come from an engine. The GM proposes them and Art draws them as a card for the director.
 
