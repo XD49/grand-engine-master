@@ -1,0 +1,15 @@
+{
+ "label": "Meshy multi-view (3 views + remesh)",
+ "credits": "about 5 minutes, 35 credits (30 + 5 remesh)",
+ "hammer": "yes, clear gap; thick bracket + pivot hub",
+ "back": "open cage frame reads: the weak side is there",
+ "colour": "mottled rust, sack too dark; needs repaint",
+ "rig": "closer: one clean piece, but the arm is fused",
+ "reading": [
+  "- Shape: the multi-view model is the closest to the concept so far: the hammer arm stands clear, the new thick shoulder bracket and pivot hub are there, and the back shows the open cage frame.",
+  "- Clean: after welding the UV seams it is one piece with no floaters and 76 open edges, cleaner than job 2 (73 pieces, 56 floaters). Chains and the thin claw arm are rough after the remesh.",
+  "- Still Blender work: cut the hammer arm off at the bracket for the swing, tidy the claw arm, repaint to the palette (the sack reads too dark) and do the PS2 pass.",
+  "- Cost: 3 Meshy jobs in total (15 + 15 + 30) + 1 remesh (5) = 65 credits. Of the 3 reserve jobs, the multi-view job and the remesh used 2: 1 left. Only the three Codex views went to Meshy, no text."
+ ],
+ "row_label": "Meshy\nmulti-view"
+}

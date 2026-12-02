@@ -42,7 +42,7 @@ mv_note = ("%s tris\n5.0 m" % fmt(st2["tris"])) if st2 else "pending"
 y = 130
 for r, (src, name, note) in enumerate([(S1, "Blender s1 v02", "4,192 tris\n5.3 m"),
                                        (MY, "Meshy job 2\n(one view)", "%s tris\n5.0 m" % fmt(st["tris"])),
-                                       (MV, MVLAB.replace(" multi", "\nmulti"), mv_note)]):
+                                       (MV, nt.get("row_label", MVLAB.replace(" multi", "\nmulti")), mv_note)]):
     d.multiline_text((PAD, y + T // 2 - 60), name, font=lab, fill=ORA, spacing=4)
     d.multiline_text((PAD, y + T // 2 + 2), note, font=body, fill=TXT, spacing=6)
     for i, (k, cap) in enumerate(VIEWS):
@@ -59,7 +59,8 @@ y += 10
 d.text((PAD, y), "Side by side", font=lab, fill=ORA); y += 34
 if st2:
     mv_tris = "%s (target was 4,000)" % fmt(st2["tris"])
-    mv_parts = "one mesh: %d pieces after welding; %d tiny floaters" % (st2["welded_parts"], st2["welded_small_parts_under_20v"])
+    np2 = st2["welded_parts"]
+    mv_parts = "one mesh: %d piece%s after welding; %d tiny floaters" % (np2, "" if np2 == 1 else "s", st2["welded_small_parts_under_20v"])
     mv_holes = "%d open edges after welding" % st2["welded_open_edges"]
 else:
     mv_tris = mv_parts = mv_holes = "pending"
