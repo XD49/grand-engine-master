@@ -1,0 +1,72 @@
+{
+ "source": "knocker_a_tripo_studio_director_v01.glb",
+ "raw_tris": 9323,
+ "tris": 5037,
+ "verts": 3063,
+ "parts": 249,
+ "pieces": 252,
+ "small_pieces_under_20v": 228,
+ "open_edges": 335,
+ "non_manifold": 379,
+ "height_m": 5.3,
+ "size_m": [
+  4.14,
+  2.2,
+  5.29
+ ],
+ "front": "Blender -Y (FBX -Z fwd / Y up -> Unity +Z)",
+ "area_m2": 75.2,
+ "texture": [
+  1024,
+  1024
+ ],
+ "uv_fill": 0.392,
+ "texel_px_per_m": 73.9,
+ "palette": {
+  "hide_dark": "#4A2622",
+  "gleaner": "#6A2E28",
+  "hide": "#7A3A30",
+  "hide_worn": "#8A4A3A",
+  "hide_hi": "#A0604A",
+  "sack_dark": "#5E4C3A",
+  "sack": "#6E5A44",
+  "sack_hi": "#8A7458",
+  "steel_lo": "#4C4F57",
+  "steel": "#6B6E78",
+  "steel_hi": "#8E9199",
+  "blued": "#4E5A6E",
+  "burnished": "#A39784",
+  "rock": "#5F5A54",
+  "brass": "#D8A24A",
+  "slit": "#FF3B2E"
+ },
+ "palette_use_px": {
+  "hide_dark": 726471,
+  "gleaner": 95097,
+  "hide": 60116,
+  "hide_worn": 41480,
+  "hide_hi": 13074,
+  "sack_dark": 75032,
+  "sack": 23049,
+  "sack_hi": 8325,
+  "steel_lo": 766,
+  "steel": 467,
+  "steel_hi": 234,
+  "blued": 0,
+  "burnished": 3070,
+  "rock": 999,
+  "brass": 99,
+  "slit": 297
+ },
+ "slit_px": 297,
+ "log": {
+  "parts_in": 256,
+  "parts_dropped": 7,
+  "bits_dropped": 2,
+  "welded_verts": 9773,
+  "holes_found": 237,
+  "holes_filled": 200,
+  "decimate_ratio": 0.268
+ },
+ "minutes": 0.16
+}
