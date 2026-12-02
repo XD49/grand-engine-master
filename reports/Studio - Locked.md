@@ -126,3 +126,4 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 ## Not locked yet (on the board)
 - Engine: objectives approved; next a play test of mouths, ore distance and the 1.5x outline, then the shape and the Art direction pass.
 - First 10 minutes: waiting on Systems' Factorio study.
+| 2026-12-02 | frost-edge (director, direct) | **Frost edge = soft gradient with noise, mid tone ON the build line** ("more intuitive"): half the fade inside the build area, half outside (_FrostBlend 8 = 4 m each side, _EdgeNoise 0.45). Replaces "no frost inside the line" for the look; heat/build logic unchanged | Art, Coder |
