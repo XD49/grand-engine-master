@@ -20,7 +20,7 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - Next for batch 2: wait for the director's answer on the card, then lock the picks in the Lexicon.
 - **World Book approved with changes** (plan: `reports/world-book/00 - Plan (approved with changes).md` on origin/office/lead).
   - Chapters 1-6 are joint GM + Art + Sound, with GM leading; UI and Systems cross-check.
-  - Rule 9 is lifted for book notes: Sound, UI and Systems directly, always copying the Office Lead.
+  - Rule 9 is lifted for book notes: Sound, UI and Systems directly, always copying the Office Lead. **Notes to Art go through the Office Lead** (2026-12-02); never message Art directly.
   - Other departments write `<nn> - <title> - <Dept>.md` in their own worktrees; the Office Lead merges, the GM assembles.
 - **Samples done (2026-12-02, uncommitted):**
   - `reports/world-book/01 - The world in one page.md`
