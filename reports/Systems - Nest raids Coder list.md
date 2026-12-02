@@ -3,9 +3,9 @@ office-Systems, 2026-12-03. The rule is `reports/explore/Systems - Nest raids 1-
 
 ---
 
-## What waits on other cards
-- **The Seizer** (nests 2–5, the heat drain, "the fire comes home") waits on the **Seizer fight card**, which is still open, and on ladder v1 Step 4. Build the nests without it first.
-- **"Hot"** in the heat links means heat carry-over Option A, which has no pick yet. Until it does, use today's after-ship lift as "Hot" (`Power.Surge > 0`).
+## Now unblocked (12-03)
+- **Heat carry-over is A1:** "Hot" means carry-over heat above `heat_base` + `nest_heat_margin` (30 + 10). Build carry-over first; until then the stand-in is `Power.Surge > 0`.
+- **The Seizer is decided** (v2 "parts", shape B): build it from `reports/Systems - Seizer fight Coder list.md`, then the two Seizer heat links in Step 3.
 
 ## Step 1. Nests scale by number (`Nest.cs`, knobs only)
 - `Nest.MaxHp` becomes `nest_hp_base` 45 + `nest_hp_per` 15 × (Made − 1): 45 / 60 / 75 / 90 / 105.
@@ -22,8 +22,8 @@ office-Systems, 2026-12-03. The rule is `reports/explore/Systems - Nest raids 1-
 |---|---|---|
 | The nest smells heat | While Hot and a nest stands, send 2 Siphons a minute from the nest toward the base, outside Noise (no raid points) | `nest_heat_strays_per_min` 0–4, 2; `nest_heat_margin` 5–20, 10 (carry-over only) |
 | A meltdown is loud | In `EngineCore.CheckMelt()`, add Noise. A Relief valve lift adds none | `meltdown_noise` 0–25, 15 |
-| The Seizer steals heat | Waits on the Seizer card | `seizer_engine_drain_s` 5–20, 10 |
-| The fire comes home | Waits on the Seizer card | `seizer_kill_heat` 90; `seizer_kill_lift` 1.5 |
+| The Seizer steals heat | A gripping Seizer drains heat to cold in 10 s and blocks ignition (Seizer Coder list Step 5) | `seizer_engine_drain_s` 5–20, 10 |
+| The fire comes home | A kill sets heat to 90 on the carry-over curve with a ×1.5 lift, no rev, no overheat risk | `seizer_kill_heat` 90; `seizer_kill_lift` 1.5 |
 
 ## Step 4. Text
 Replace the nest kill flash (the casino word, ch 11 C2) with a plain line, such as "Nest cleared. The ground goes quiet." UI and GM set the final text.

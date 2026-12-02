@@ -1,5 +1,5 @@
 # The Seizer fight v2: what we learn from the Bile Titan (Systems, explore)
-office-Systems, 2026-12-03. **PROPOSED, explore only.** The director sent v1 (`Systems - Seizer boss fight.md`) back with "REVISE": study the Helldivers 2 Bile Titan and make our own spin. This page takes **principles** from it, not its look, moves or story. Everything v1 doesn't change here stays as v1 has it.
+office-Systems, 2026-12-03. **DECIDED (director 12-03): "parts" (v2), on Art's shape B (crab, arms raised), so §7 applies.** Build list: `reports/Systems - Seizer fight Coder list.md`. The director sent v1 (`Systems - Seizer boss fight.md`) back with "REVISE": study the Helldivers 2 Bile Titan and make our own spin. This page takes **principles** from it, not its look, moves or story. Everything v1 doesn't change here stays as v1 has it.
 
 ---
 

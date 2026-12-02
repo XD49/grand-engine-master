@@ -78,3 +78,10 @@ Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight ret
 - Committed my files on office-systems (not pushed), per the Office Lead.
 - Office Lead pushed bf54972. Rule restated: leave files uncommitted, Lead commits.
 - Seizer v2 checked vs Art's shape B (crab, arms raised): fits. v2 file §7 added (grab tell = claws open + draw back; stomp = front legs rear + slam; stacks = feed chutes; Stroke as a vertical column for high couplings; sidles) + 7 shape needs for Art. Card detail line added. Uncommitted.
+
+## 2026-12-03 (latest): director picks + Coder lists — STOP POINT (chat long)
+- DECIDED 12-03: heat carry-over = A1 (smooth, cold = half speed); Seizer fight = v2 "parts" on Art's shape B (crab, arms raised; v2 §7 applies); jump start = A (Lab hand crank). Earlier: upgrade tree "four", nest raids "heat", raider ladder B.
+- Coder lists (all in reports/): Heat carry-over (NEW), Heat upgrade tree (unblocked), Nest raids (unblocked; Hot = H > base+10; Seizer links filled), Seizer fight (NEW, builds on ladder v1 Step 4), Jump start, Raider ladder v1.
+- Build order suggestion for home: carry-over → upgrade tree Step 2; ladder v1 Steps 1-4 → Seizer fight list → nest Seizer links; jump start any time.
+- Uncommitted (Lead commits): explore/Systems - Heat carry-over.md, explore/Systems - Seizer fight v2 (Bile Titan study).md, explore/Systems - Seizer boss fight.md, Systems - Heat carry-over Coder list.md, Systems - Seizer fight Coder list.md, Systems - Heat upgrade tree Coder list.md, Systems - Nest raids Coder list.md, board/of-sys-seizer-fight.json (keep Lead's new picture), this file.
+- Open: names card for the tree; GM's "warm ground / running heat / gone cold" names; needle = running heat?; luck vs C2; Art shape needs (v2 §7) via the Lead; PC1 bot runs at home.

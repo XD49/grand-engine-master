@@ -3,15 +3,15 @@ office-Systems, 2026-12-03. The rule is `reports/explore/Systems - Heat upgrade 
 
 ---
 
-## Blocker: the heat curve comes first
-Six of the nine nodes tune knobs from **heat carry-over Option A** (`reports/explore/Systems - Heat carry-over.md`): `heat_half_life_s`, `cool_start_s`, `cool_fade_s`, `carry_frac`, `luck_per_heat`, `cold_power`. Carry-over has **no card or pick yet**. Until it's picked, home can build Step 1 and Steps 3–4 (Relief valve, Stoker's pace), which work with today's engine.
+## Heat carry-over is decided (A1, 12-03)
+The six nodes that tune carry-over knobs are **unblocked**. Build `reports/Systems - Heat carry-over Coder list.md` first, then Step 2 here. Steps 1, 3 and 4 can go at any time.
 
 ## Step 1. Tree rows in `techs.csv` (data only)
 - Add 9 rows: `water_jackets_1/2`, `banked_fire_1/2`, `steady_cycle`, `relief_valve`, `stokers_pace`, `advanced_timing`, `cold_start`. Use the costs and research times from the tree file §2. Every row requires `automation`, and each second node requires its first.
 - Coal and crude are not in `parts` today. Either let `Progress.HasParts` take Coal and Crude, or leave fuel out of the cost for now (Systems is fine either way, but coal makes them feel like engine work).
-- `cold_start` stays hidden until the jump start card is picked.
+- `cold_start` waits until the jump start crank is built (jump start is decided: A).
 
-## Step 2. The upgrades set knobs (needs carry-over A)
+## Step 2. The upgrades set knobs (after the carry-over build)
 - On research done, each node overrides one knob (the tree file §4 table, "After full branch" column). One helper, such as `Progress.Done.Contains(id) ? after : Knobs.Get(...)`, keeps the knob as the default.
 - Water jackets: `heat_half_life_s` 15 → 11 → 8. Banked fire: `cool_start_s` 190 → 250 → 310, then `cool_fade_s` 20 → 40. Steady cycle: `carry_frac` 0.6 → 0.4. Advanced timing: `luck_per_heat` 0.01 → 0.015.
 
@@ -25,7 +25,7 @@ Six of the nine nodes tune knobs from **heat carry-over Option A** (`reports/exp
 - While rev heat ≥ `hot_hands_at`, hand-mining and hand-feeding speed ×`hot_hands_mult`. No other speeds change.
 
 ## Step 5. Cold start (later)
-Only after the jump start card is picked: `cold_power` 0.5 → 0.7 and relight from 1 hand-fed coal.
+After the jump start crank is built (decided A, 12-03): `cold_power` 0.5 → 0.7 and relight from 1 hand-fed coal.
 
 ## Bot plan (PC1, home)
 | Batch | Runs | Measure | Pass |
