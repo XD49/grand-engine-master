@@ -25,3 +25,28 @@
 - **Keep (5):** Settle, Banked fire, Steady cycle, Relief valve, Cold start.
 - No name in the tree breaks a Locked rule. All of them stay PROPOSED until a names card.
 - Ch6 still needs a names card for the tree, once the director picks the tree itself.
+
+---
+
+## Added 2026-12-03: UI's PS2 screens (office/ui a070aac, `UI - PS2 screens.md`)
+
+### 1. The in-game codex / bestiary screen (placeholder "The Master's Log")
+| Pick | Name | Engine truth | Lore | Why |
+|---|---|---|---|---|
+| ★ | **The Service Book** | Every real engine has a service book: the record of what was checked, fed and mended, and when | The Ancients kept service plates on every god (ch2). The Master keeps the book again: a record of tending, which was their worship | Short, an engine word, and it says what the screen is. It doesn't clash with our design doc "World Book" |
+| 2 | **The Book of Rites** | The engine's operating steps | The rites of crank, feed, shift and ship (ch3); the most mythic of the three | Grand, but "rites" suggests a tutorial more than a bestiary |
+| 3 | **The Engine Log** (alt. "The Logbook") | An engine room's running log | The Master writes down what came out of the smoke | Plain, close to the placeholder, and safe |
+
+- Rule: the screen name is plain; lore names stay inside its entries (codex only, per UI). The raid-lore heading stays **"the Blow-by"**.
+- Avoid **"World Book"**: that is our own design document and would confuse the team.
+
+### 2. Build menu categories: MOVE / MAKE / DIG / STORE / GUARD
+| Word | Verdict | Note |
+|---|---|---|
+| **MOVE** | OK | Belts and inserters. Plain |
+| **MAKE** | OK | Smelters and makers. Plain |
+| **DIG** | OK | Drills. Plain |
+| **STORE** | OK | Chests. Plain |
+| **GUARD** | Change | It clashes with the Seizer, the "nest guard" (ch5), and would also clash with the old "Guards" branch name. ★ **DEFEND** (walls, later turrets) or **WALL**. Not "HOLD": "Hold E" / "Hold Alt" already mean holding a key, and "Hold the east seal" is a seal call |
+
+- All five stay PROPOSED until UI's screens go to a card.

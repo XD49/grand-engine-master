@@ -131,3 +131,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 2026-12-03: PS2 card answered "sharp" (full-res screen; PS2 in textures/models; UI matches pixel textures). Recorded in ch11 Closed + samples plan. Ch7 is Art's file (not in wt-gm): Art should mark any low-res screen line there as not chosen.
 - 2026-12-03: Concepts - 40 ideas v01 (.md + concepts-40-v01.json) for Art/Codex night sprint; 10 starred; all PROPOSED.
 - 2026-12-03: name check of Systems heat upgrade tree -> reports/explore/GM - upgrade names check.md (rename Heat sink->Water jackets, Guards->Governor, Hot pay->Running hot, Hot hands->Stoker's pace; soft Better picks->Advanced timing).
+- 2026-12-03: added to the upgrade names note: codex screen name (rec The Service Book) and build categories (GUARD -> DEFEND).
