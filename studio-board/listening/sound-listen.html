@@ -75,34 +75,34 @@ button.copy.alt{background:transparent; color:var(--fg); border:1px solid var(--
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:10px">
     <h1>Engine sound: listen and pick</h1>
-    <p class="lede">Two parts, about 6 minutes, both from your notes on the last round. The places are kept as they are. Both are early sketches (PROPOSED). Use headphones or proper speakers; a phone speaker drops the engine's low end. Pick below. If one sound is close but not right, press <b>Ask for a revision</b> on it and say what to change. At the end press <b>Submit my answers</b>; the team gets them straight away.</p>
+    <p class="lede">Two parts, about 6 minutes. Part 1 is your heat tone idea from the last round (the new Seizer death is kept, thank you). <b>Part 2 is new: the sounds for the three dead-spot fillers</b>, so you can hear them next to the card. Both are early sketches (PROPOSED). Use headphones or proper speakers; a phone speaker drops the engine's low end. Pick below. If one sound is close but not right, press <b>Ask for a revision</b> on it and say what to change. At the end press <b>Submit my answers</b>; the team gets them straight away.</p>
   </header>
 
   <section aria-labelledby="s6">
-    <h2 id="s6"><span class="tag">ROUND 5</span>Heat: the rising tone, half the range</h2>
-    <p>You said: <i>"can we have all A / B / C but with the range reduce 50% so it start higher and end lower"</i>. Done: the same three tones, but the pitch now moves over <b>half the range</b>. It <b>starts higher</b> when cold (about 116 Hz instead of 55 Hz) and <b>ends lower</b> at the red (about 510 Hz instead of 1 kHz). It still climbs with the heat, fastest near the red. The shift cue still cuts through all three (checked).</p>
+    <h2 id="s6"><span class="tag">ROUND 6</span>Heat: starts as C, ends as B</h2>
+    <p>You said: <i>"I like start of as C and end as B.. is it possible to mix two ?"</i>. Yes. All three versions use the half range, and the pitch still rises with the heat. Each starts as <b>C</b> (the two beating squares) and smoothly turns into <b>B</b> (the crunchy, bitcrushed square) as the heat rises. They differ only in <b>where</b> the change happens:</p>
     <ul>
-      <li><b>A: square + drive.</b> One square wave pushed hard into distortion; brighter and harsher as the heat rises.</li>
-      <li><b>B: square + bitcrush.</b> The same tone made crunchy and digital, and it gets crunchier as the heat rises.</li>
-      <li><b>C: two detuned squares.</b> Two tones close together beat against each other, and the beating gets faster near the red, like a fuse.</li>
+      <li><b>Early:</b> turns into B around 40% heat, so most of the climb is B.</li>
+      <li><b>Middle:</b> turns into B around 55% heat, half and half.</li>
+      <li><b>Late:</b> turns into B around 70% heat, so most of the climb is C, with B only near the top.</li>
     </ul>
-    <p>Start with the 30 s clips: cold to past the limit while revving, then a ship. The 7 s clips are revving just before the red.</p>
+    <p>Listen to the 30 s clips: cold to past the limit while revving, then a ship. Near the red all three are pure B, so there is one 7 s near-red clip. The shift cue still cuts through (checked).</p>
     <div class="plates" id="hr"></div>
     <div class="plate">
-      <div class="what"><div class="name">Your pick</div><div class="desc">Which one goes into the game? If one is close, pick it and say what to change (louder, higher, starts later, ...).</div></div>
+      <div class="what"><div class="name">Your pick</div><div class="desc">Where should C turn into B? If one is close, pick it and say what to change.</div></div>
       <div class="pick" role="radiogroup" aria-label="Heat tone pick" id="hrPick"></div>
-      <div style="grid-column:1/-1"><label for="hrNote" class="small">Note (optional)</label><textarea id="hrNote" placeholder="e.g. B, but a little louder"></textarea></div>
+      <div style="grid-column:1/-1"><label for="hrNote" class="small">Note (optional)</label><textarea id="hrNote" placeholder="e.g. middle, but the change a bit faster"></textarea></div>
     </div>
   </section>
 
-  <section aria-labelledby="s8">
-    <h2 id="s8"><span class="tag">REDO</span>The Seizer's death: bigger</h2>
-    <p>You said: <i>"the death sound need be bigger.. like giant death .. falling to the ground.. it needs to be loud and rewarding for the player.. and scary"</i>. The new one: it fights to keep its rhythm, chokes, its engine winds down under a sinking iron groan, one leg buckles, then the other, and the air rushes as it tips. Then <b>one giant ground impact</b>: the ground shakes on, the firebox bursts open, the hull rings, and debris rains down. Under it all, <b>its last breath goes out</b>: felt, not an animal sound. Then the crackle of the crater. <b>This clip is set louder than the others on purpose</b>, as it would be in the game. The old one is here too, to compare.</p>
-    <div class="plates" id="sz"></div>
+  <section aria-labelledby="s9">
+    <h2 id="s9"><span class="tag">NEW</span>Dead-spot fillers: one cue each</h2>
+    <p>The three small events Systems proposed for minutes 16 to 24. Each cue is made from sounds we already have, and the compass ping is our own synth. <b>Use headphones:</b> these clips are in stereo, so you can hear which side a sound comes from.</p>
+    <div class="plates" id="d1"></div>
     <div class="plate">
-      <div class="what"><div class="name">Your verdict on the new death</div><div class="desc">Is it big, loud, rewarding and scary enough?</div></div>
-      <div class="pick" role="radiogroup" aria-label="Seizer death verdict" id="szPick"></div>
-      <div style="grid-column:1/-1"><label for="szNote" class="small">Note (optional)</label><textarea id="szNote" placeholder="e.g. impact is great, the breath should be louder"></textarea></div>
+      <div class="what"><div class="name">Your verdict on the filler sounds</div><div class="desc">Do they tell you what is happening without a word on screen?</div></div>
+      <div class="pick" role="radiogroup" aria-label="Filler sounds verdict" id="d1Pick"></div>
+      <div style="grid-column:1/-1"><label for="d1Note" class="small">Note (optional)</label><textarea id="d1Note" placeholder="e.g. Cold Snap is right, the ping is too sweet"></textarea></div>
     </div>
   </section>
 
@@ -116,22 +116,23 @@ button.copy.alt{background:transparent; color:var(--fg); border:1px solid var(--
     <p class="sent" id="sent" aria-live="polite"></p>
     <p class="small" id="copied" aria-live="polite"></p>
   </section>
-  <p class="small">Clips: rendered offline from the Mechanic Lab heat synth with the Draft 1 engine settings (tools/sound/render_heat.js --round5). Same output stage as the Lab: peaks are held at -4 dBFS, the same ceiling as before. Seizer clips: tools/sound/render_seizer_places.py, from Freesound CC0 and Sonniss GDC 2017 recordings already logged in the licence log; gated RMS -20 dBFS, the new death 4 dB over that (peaks soft-clipped at -1 dBFS).</p>
+  <p class="small">Clips: rendered offline from the Mechanic Lab heat synth with the Draft 1 engine settings (tools/sound/render_heat.js --round6). Same output stage as the Lab: peaks are held at -4 dBFS, the same ceiling as before. Filler cues: tools/sound/render_d1_cues.py, stereo, from Freesound CC0 and Sonniss GDC 2017 recordings already logged in the licence log, plus our eng_ignite_rumble and synth; gated RMS -20 dBFS.</p>
 </div>
 
 <script>
 (function(){
 const HR=[
- {f:"heat_r5_strip_A",name:"A: square + drive (cold to the red, 30 s)",desc:"Start here. The tone climbs with the heat, over half the range."},
- {f:"heat_r5_strip_B",name:"B: square + bitcrush (cold to the red, 30 s)",desc:"Same climb, crunchy and digital."},
- {f:"heat_r5_strip_C",name:"C: two detuned squares (cold to the red, 30 s)",desc:"Same climb; the two tones beat faster near the red."},
- {f:"heat_r5_near_red_A",name:"A: revving just before the red (7 s)",desc:"Heat 0.95."},
- {f:"heat_r5_near_red_B",name:"B: revving just before the red (7 s)",desc:"Heat 0.95."},
- {f:"heat_r5_near_red_C",name:"C: revving just before the red (7 s)",desc:"Heat 0.95."}
+ {f:"heat_r6_strip_X40",name:"Early: C into B at about 40% heat (30 s)",desc:"Start here. Mostly B for the climb."},
+ {f:"heat_r6_strip_X55",name:"Middle: C into B at about 55% heat (30 s)",desc:"Half and half."},
+ {f:"heat_r6_strip_X70",name:"Late: C into B at about 70% heat (30 s)",desc:"Mostly C, B only near the top."},
+ {f:"heat_r6_near_red_X55",name:"All three: revving just before the red (7 s)",desc:"Heat 0.95: here every version is pure B."}
 ];
-const SZ=[
- {f:"seizer_5_death_v2",name:"Seizer death, NEW: the giant fall (19 s)",desc:"It chokes, buckles, tips over and hits the ground. Set louder on purpose. Start here."},
- {f:"seizer_5_death",name:"Seizer death, old (15 s)",desc:"The one you heard last round, to compare."}
+
+const D1=[
+ {f:"d1_1_snatch",name:"The Snatch (11 s)",desc:"The raid warning comes from a new side (left). Siphons pour in, small and fast, with no Knocker step. Bars clink off the shelf, a sack swishes, they run for the smoke. Then the trail: three soft clinks further and further out that you can follow by ear."},
+ {f:"d1_2_cold_snap",name:"The Cold Snap (shortened to 17 s)",desc:"The night bites: wind rises from nothing, frost creaks, and the engine idle sags. Two ships during the snap each give a warm low chuff from the engine (fighting the cold back). Then the wind falls away and one last tick: the cold lets go, no fanfare."},
+ {f:"d1_3_spilled_hauler",name:"The Spilled Hauler (15 s)",desc:"A deep metal groan out in the smoke to the right (a broken haul settling, not a creature), then the compass ping. Walking out past the warm edge the wind gets louder; gears clink bright and copper bars dull as you pick them up; the last one rings a little brighter, and the wind drops as you walk back."},
+ {f:"d1_4_compass_ping",name:"The compass ping on its own (3 s)",desc:"Our own synth (replaces the stand-in bell). Used for spills."}
 ];
 const picks={}, rev={}; // rev[file] = {part, name, note}
 let cur=null, curBtn=null;
@@ -158,17 +159,17 @@ function clipPlate(r,part,h,box){ const p=document.createElement("div"); p.class
   rb.addEventListener("click",()=>{ const on=!rev[r.f]; if(on) rev[r.f]={part,name:r.name,note:nb.t.value}; else delete rev[r.f];
     rb.setAttribute("aria-pressed",String(on)); nb.w.hidden=!on; if(on) nb.t.focus(); render(); });
   b.append(btn("Play",r.f,h),rb); p.append(b,nb.w); box.appendChild(p); }
-const szBox=document.getElementById("sz"); SZ.forEach(r=>clipPlate(r,"Seizer death","sz",szBox));
-pickGroup("sz",[["yes","Yes, keep the new one"],["change","New one, with changes (see note)"],["no","Not yet, try again"]],document.getElementById("szPick"));
+const d1Box=document.getElementById("d1"); D1.forEach(r=>clipPlate(r,"Filler sounds","d1",d1Box));
+pickGroup("d1",[["yes","Right, keep going"],["change","Some right (see note)"],["no","Wrong idea"]],document.getElementById("d1Pick"));
 const hrBox=document.getElementById("hr"); HR.forEach(r=>clipPlate(r,"Heat tone","hr",hrBox));
-pickGroup("hr",[["A","A"],["B","B"],["C","C"],["change","One of them, with changes (see note)"],["none","None of these"]],document.getElementById("hrPick"));
-const szNote=document.getElementById("szNote"), hrNote=document.getElementById("hrNote"), out=document.getElementById("out");
+pickGroup("hr",[["X40","Early (40%)"],["X55","Middle (55%)"],["X70","Late (70%)"],["change","One of them, with changes (see note)"],["none","None of these"]],document.getElementById("hrPick"));
+const d1Note=document.getElementById("d1Note"), hrNote=document.getElementById("hrNote"), out=document.getElementById("out");
 function revLines(part){ return Object.entries(rev).filter(([,v])=>v.part===part).map(([,v])=>`  Revise "${v.name}": ${v.note.trim()||"(no note)"}`); }
-function render(){ const L=["Sound listening, director's answers (round 5):"];
-  L.push(`- Heat tone, round 5 (half range): ${picks.hr||"(not picked)"}`); if(hrNote.value.trim()) L.push(`  Note: ${hrNote.value.trim()}`); L.push(...revLines("Heat tone"));
-  L.push(`- Seizer death redo: ${picks.sz||"(not picked)"}`); if(szNote.value.trim()) L.push(`  Note: ${szNote.value.trim()}`); L.push(...revLines("Seizer death"));
+function render(){ const L=["Sound listening, director's answers (round 6):"];
+  L.push(`- Heat tone, round 6 (C into B): ${picks.hr||"(not picked)"}`); if(hrNote.value.trim()) L.push(`  Note: ${hrNote.value.trim()}`); L.push(...revLines("Heat tone"));
+  L.push(`- Dead-spot filler sounds: ${picks.d1||"(not picked)"}`); if(d1Note.value.trim()) L.push(`  Note: ${d1Note.value.trim()}`); L.push(...revLines("Filler sounds"));
   out.textContent=L.join("\n"); }
-hrNote.addEventListener("input",render); szNote.addEventListener("input",render); render();
+hrNote.addEventListener("input",render); d1Note.addEventListener("input",render); render();
 document.getElementById("copy").addEventListener("click",()=>{ const t=out.textContent, msg=document.getElementById("copied");
   const sel=()=>{ const r=document.createRange(); r.selectNodeContents(out); const s=getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent="Selected: copy it with your device's Copy."; };
   try{ navigator.clipboard.writeText(t).then(()=>{ msg.textContent="Copied. Paste it to the Lead."; },sel); }catch(e){ sel(); } });
@@ -191,7 +192,7 @@ let db=null, me=null;
 submitBtn.addEventListener("click",async()=>{ if(!db) return; render();
   const at=new Date().toISOString();
   const doc={at, by:me||null, text:out.textContent,
-    picks:{...picks}, notes:{heatTone:hrNote.value.trim(), seizerDeath:szNote.value.trim()},
+    picks:{...picks}, notes:{heatTone:hrNote.value.trim(), d1Cues:d1Note.value.trim()},
     revisions:Object.entries(rev).map(([clip,v])=>({clip, part:v.part, name:v.name, note:v.note.trim()}))};
   submitBtn.disabled=true; submitBtn.textContent="Sending…"; sent.textContent="";
   const go=()=>db.collection("submissions").add(doc);

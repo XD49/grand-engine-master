@@ -3,8 +3,8 @@ office-Sound, 2026-12-03. **PROPOSED.** This answers Systems' `reports/explore/S
 
 ## 1. The Snatch: "they came from somewhere new"
 - **Cue (about 2 s):** the usual raid warning, but **panned to the side the Siphons come from**. Under it plays a quick burst of lantern rattle and scurrying (the Siphon sounds). There is no Knocker step in it, so the ear reads "small and fast", not "big fight".
-- **When a Siphon grabs bars:** a short clink of bars, using the debris layer pitched up, then the sack swish as it runs. The sound gets quieter and duller as the Siphon reaches the fog.
-- **The trail:** each dropped bar makes a **soft, single clink** out in the fog. The clink is low-passed by distance, so the player can follow it by ear toward the future nest.
+- **When a Siphon grabs bars:** a short clink of bars, using the debris layer pitched up, then the sack swish as it runs. The sound gets quieter and duller as the Siphon reaches the smoke.
+- **The trail:** each dropped bar makes a **soft, single clink** out in the smoke. The clink is low-passed by distance, so the player can follow it by ear toward the future nest.
 - **We already have:** `raid_warning`, `lantern`, `scurry` and `siphon_moving` in `render_raiders_v2.py`, and the `debris` cuts.
 - **New:** only the side pan and the bar clink, a re-pitch of existing debris.
 - **Knob:** `snd_snatch_clink_db`, default -18, for the trail clinks.
@@ -27,8 +27,8 @@ office-Sound, 2026-12-03. **PROPOSED.** This answers Systems' `reports/explore/S
   - The frost line wind is louder out there than inside the warm ground, so the player *hears* they are outside.
 - **Strays:** strays use their normal approach sounds. There is no new warning; the existing stray rule does the work.
 - **Done cue:** the last pickup makes a slightly brighter clink, and the wind drops as the player walks back over the warm edge.
-- **Caveat:** the spill compass ping isn't in `Resources/Sfx` yet. If it doesn't exist, a soft version of `bell.wav` can stand in, pitched down 5 st. Note that `bell.wav`'s licence is still UNKNOWN (state file row 2).
-- **We already have:** the iron groan (`fs675486`, Freesound CC0, logged), the `debris` cuts, the wind bed, and `bell.wav`.
+- **Compass ping:** our own synth (`ping()` in `tools/sound/render_d1_cues.py`): a soft metal tick and two bright partials, with a 0.2 s decay. `bell.wav` is not used, because its licence is UNKNOWN.
+- **We already have:** the iron groan (`fs675486`, Freesound CC0, logged), the `debris` cuts, the wind bed, and the synth ping.
 - **Knob:** `snd_hauler_groan_db`, default -10.
 
 ## Loudness and order
@@ -36,5 +36,5 @@ office-Sound, 2026-12-03. **PROPOSED.** This answers Systems' `reports/explore/S
 - The Cold Snap wind sits under the engine, never on top of it.
 - None of the cues uses an open roar, and none says "luck" or "treasure" in sound (no jingles).
 
-## Next step (if picked)
-Render the three cues as short clips with `render_seizer_places.py` helpers and put them on a listening page section for the director. That takes about 1 hour and needs no downloads.
+## Rendered (12-03)
+`tools/sound/render_d1_cues.py` renders four stereo clips (`d1_1_snatch`, `d1_2_cold_snap`, `d1_3_spilled_hauler`, `d1_4_compass_ping`) at gated RMS -20 dBFS. They are in listening v13, part 3. The Cold Snap is shortened to 17 s; in the game it lasts 120 s.
