@@ -5,8 +5,8 @@ namespace GrandEngine
 {
     // Bar shoot-out, director 2026-12-02 ("let the shoot out only the vfx... the ore just dropped into the tray"), spec in
     // reports/Systems - Bar shoot-out landing options.md (top). Visual only: output, GameState and the shelf counts don't change.
-    // Plan 5 (director 2026-12-02): landed bars stay. Each zone shows a pile of its waiting bars (rows and layers, max shelf_zone_cap
-    // shown; the count keeps going past it). The pile follows EngineCore.ShelfZones(), so taking bars (hand or inserter) shrinks it.
+    // Plan 5 (director 2026-12-02) + Systems pile spec: landed bars stay. Each zone shows a pile of its waiting bars (max shelf_pile_cap
+    // shown; the count keeps going past it). The pile follows EngineCore.ShelfZones(), so any take (hand, inserter, Siphon) shrinks it.
     // The bar is Art's PH_BarIron_s0 / PH_BarCopper_s0 (Art/Props, newest _vNN, bar_model_ver pins one; pivot bottom centre);
     // other bars use the iron one. A code cube stands in only if the model is missing (logged, rule 17).
     //   Fountain(bar): a spark burst (one ParticleSystem) + a glow from the spout high on the south face, tinted by the ore.
@@ -54,6 +54,11 @@ namespace GrandEngine
         }
 
         // ---------------- the bar drop ----------------
+        // Systems bar pile spec (reports/Systems - Bar pile on the shelf (Coder spec).md): shelf_pile_on 1 = a landed bar becomes a
+        // pile bar (the pile is a picture of the ShelfZones counts, max shelf_pile_cap per zone); a bar over the cap lands on the top
+        // layer and fades out in shelf_pile_hide_s. shelf_pile_on 0 = the old drop (rest anywhere in the zone, gone after bar_drop_life).
+        static bool PileOn => Knobs.GetI("shelf_pile_on", 1) == 1;
+        public static int PileCap => Mathf.Max(1, Knobs.GetI("shelf_pile_cap", 14));
         public static void Drop(OreType bar, int zone)
         {
             Piles.Ensure();
@@ -61,41 +66,45 @@ namespace GrandEngine
             float delay = Mathf.Max(0f, nextSlot - Time.time); nextSlot = Time.time + delay + 0.05f; // a lag catch-up staggers
             var mouth = Mouth(zone);
             var g = MakeBar(bar, "BarDrop", null, mouth);
-            // the hot glow: emission on instance copies of the bar's materials, fading on the shelf
-            var mats = new List<Material>();
-            foreach (var r in g.GetComponentsInChildren<Renderer>())
-            {
-                var ms = r.materials;
-                foreach (var m in ms) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Ore.Color(bar) * 1.6f); mats.Add(m); }
-                r.materials = ms;
-                if (delay > 0f) r.enabled = false;
-            }
+            Glow(g, Ore.Color(bar) * 1.6f);
+            if (delay > 0f) foreach (var r in g.GetComponentsInChildren<Renderer>()) r.enabled = false;
             var d = g.AddComponent<Dropper>();
-            int z = Mathf.Clamp(zone, 0, 2), slot = Mathf.Min(Piles.Shown(z) + inFlight[z], Piles.Cap - 1);
-            d.mats = mats; d.col = Ore.Color(bar); d.delay = delay; d.zone = z; d.mouth = mouth; d.rest = Slot(z, slot);
-            inFlight[z]++;
+            int z = Mathf.Clamp(zone, 0, 2);
+            d.col = Ore.Color(bar); d.delay = delay; d.zone = z; d.mouth = mouth;
+            if (PileOn)
+            {
+                int next = Piles.Shown(z) + inFlight[z];
+                d.over = next >= PileCap; d.counted = true;
+                d.rest = Slot(z, Mathf.Min(next, PileCap - 1)) + (d.over ? Vector3.up * 0.3f : Vector3.zero);
+                inFlight[z]++;
+            }
+            else
+            {
+                // old rest spot: o 0.4..1.6, column +-0.4 off the zone centre (+-1.2 for Any)
+                float cx = Knobs.Get("bar_mouth_x", 3f) * (z - 1), half = z == 1 ? 1.2f : 0.4f;
+                d.rest = new Vector3(cx + Random.Range(-half, half), Knobs.Get("bar_drop_shelf_y", 0.5f) + 0.15f, mouth.z - 0.3f - Random.Range(0.4f, 1.6f));
+            }
             flying++;
         }
 
         class Dropper : MonoBehaviour
         {
-            public List<Material> mats; public Color col; public float delay; public int zone; public Vector3 mouth, rest;
-            Vector3 lipEnd, land, vel; int phase; float t, life, slideV, slideLen; bool clinked;
+            public Color col; public float delay; public int zone; public Vector3 mouth, rest; public bool over, counted;
+            Vector3 lipEnd, land, vel; int phase; float t, life, slideV, slideLen; bool clinked, landed;
             float faceZ;
 
             void Start()
             {
-                float push = Knobs.Get("bar_drop_push", 1.5f), shelfY = Knobs.Get("bar_drop_shelf_y", 0.5f) + 0.15f;
+                float push = Knobs.Get("bar_drop_push", 1.5f);
                 faceZ = mouth.z - 0.3f; // the mouth empty sits 0.3 m inside the face; outward is -Z on the south face
                 lipEnd = new Vector3(mouth.x, mouth.y - 0.1f, faceZ - 0.3f);
-                // plan 5: the rest spot is the bar's slot on its zone's pile (set by Drop)
-                float fallT = Mathf.Sqrt(2f * Mathf.Max(0.05f, lipEnd.y - shelfY) / 9.81f);
+                float fallT = Mathf.Sqrt(2f * Mathf.Max(0.05f, lipEnd.y - rest.y) / 9.81f);
                 float landO = Mathf.Min(push * fallT, Mathf.Max(0f, (faceZ - rest.z) - 0.3f - 0.05f)); // never land past the rest spot
                 land = new Vector3(Mathf.Lerp(lipEnd.x, rest.x, 0.3f), rest.y, lipEnd.z - landO);
                 slideLen = Vector3.Distance(new Vector3(land.x, 0, land.z), new Vector3(rest.x, 0, rest.z));
                 float dec = Mathf.Max(0.5f, Knobs.Get("bar_drop_decel", 5f));
                 slideV = Mathf.Sqrt(2f * dec * slideLen); // so it stops right on the rest spot
-                transform.rotation = Quaternion.Euler(0, Random.Range(-4f, 4f), 0);
+                transform.rotation = Quaternion.Euler(0, Random.Range(-8f, 8f), 0);
                 vel = new Vector3(0, 0, -push);
                 life = Knobs.Get("bar_drop_life", 2.5f);
             }
@@ -132,31 +141,68 @@ namespace GrandEngine
                     p = Vector3.MoveTowards(p, rest, slideV * dt + 1e-4f);
                     if (slideV <= 0f || (p - rest).sqrMagnitude < 1e-4f) { phase = 3; t = 0f; }
                 }
-                else // rest, the glow fades, then gone
+                else if (counted && !over) { landed = true; Destroy(gameObject); return; } // the pile takes over the bar, glow and all
+                else if (over) // over the cap: it joins the hidden count, fading (shrinking) out
+                {
+                    float hide = Mathf.Max(0.05f, Knobs.Get("shelf_pile_hide_s", 0.4f));
+                    transform.localScale = Vector3.one * (1f - Mathf.Clamp01(t / hide));
+                    if (t >= hide) { Destroy(gameObject); return; }
+                }
+                else // shelf_pile_on 0: rest, the glow fades, then gone
                 {
                     float k = 1f - Mathf.Clamp01(t / Mathf.Max(0.1f, life));
-                    foreach (var m in mats) if (m) m.SetColor("_EmissionColor", col * 1.6f * k);
-                    if (t >= Mathf.Min(life, 0.6f)) { Destroy(gameObject); return; } // the pile takes over the bar
+                    Glow(gameObject, col * 1.6f * k);
+                    if (t >= life) { Destroy(gameObject); return; }
                 }
                 transform.position = p;
             }
-            void OnDestroy() { flying--; inFlight[zone] = Mathf.Max(0, inFlight[zone] - 1); if (mats != null) foreach (var m in mats) if (m) Destroy(m); }
+            void OnDestroy()
+            {
+                flying--;
+                if (counted) { inFlight[zone] = Mathf.Max(0, inFlight[zone] - 1); if (landed) Piles.Landed(zone); }
+            }
         }
 
-        // ---------------- the shelf piles (plan 5) ----------------
+        // ---------------- glow (shared copies of the bar materials + a property block per bar) ----------------
+        static readonly Dictionary<Material, Material> glowMats = new Dictionary<Material, Material>();
+        static MaterialPropertyBlock mpb;
+        static Material GlowMat(Material src)
+        {
+            if (!src) return src;
+            if (glowMats.TryGetValue(src, out var m) && m) return m;
+            m = new Material(src) { name = src.name + "_glow" }; m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Color.black);
+            glowMats[src] = m;
+            return m;
+        }
+        static void Glow(GameObject g, Color c)
+        {
+            if (mpb == null) mpb = new MaterialPropertyBlock();
+            foreach (var r in g.GetComponentsInChildren<Renderer>())
+            {
+                if (r.sharedMaterial && !r.sharedMaterial.name.EndsWith("_glow")) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = GlowMat(ms[i]); r.sharedMaterials = ms; }
+                r.GetPropertyBlock(mpb); mpb.SetColor("_EmissionColor", c); r.SetPropertyBlock(mpb);
+            }
+        }
+
+        // ---------------- the shelf piles ----------------
         static readonly int[] inFlight = new int[3];
-        // the i-th bar of a zone's pile: a pyramid of 2 rows (out from the face), 3/2/1/1 columns per layer
+        // Systems' 14 slots per zone (zone frame: x from the zone centre, o out from the face): bottom 0-7 x -0.9/-0.3/+0.3/+0.9,
+        // top 8-13 x -0.6/0/+0.6 (+0.3 m), each layer the front row (o 1.4) first, then the back row (o 0.6). Past 14 (a bigger cap
+        // knob) the layers keep alternating 4 and 3 columns.
+        static readonly float[] Cols4 = { -0.9f, -0.3f, 0.3f, 0.9f }, Cols3 = { -0.6f, 0f, 0.6f };
         public static Vector3 Slot(int zone, int i)
         {
             var m = Mouth(zone);
-            float faceZ = m.z - 0.3f, y0 = Knobs.Get("bar_drop_shelf_y", 0.5f) + 0.15f;
-            float cx = Knobs.Get("bar_mouth_x", 3f) * (zone - 1), sx = Knobs.Get("bar_pile_col_m", 0.42f), lh = Knobs.Get("bar_pile_layer_m", 0.3f);
+            float faceZ = m.z - 0.3f, y0 = Knobs.Get("bar_drop_shelf_y", 0.5f) + 0.15f, cx = Knobs.Get("bar_mouth_x", 3f) * (zone - 1);
             int layer = 0;
-            while (true) { int per = Mathf.Max(1, 3 - layer) * 2; if (i < per) break; i -= per; layer++; }
-            int cols = Mathf.Max(1, 3 - layer), row = i / cols, col = i % cols;
-            return new Vector3(cx + (col - (cols - 1) * 0.5f) * sx, y0 + layer * lh, faceZ - Knobs.Get("bar_pile_o_m", 0.6f) - row * Knobs.Get("bar_pile_row_m", 0.8f));
+            while (true) { int per = (layer % 2 == 0 ? 4 : 3) * 2; if (i < per) break; i -= per; layer++; }
+            var cols = layer % 2 == 0 ? Cols4 : Cols3;
+            int row = i / cols.Length, col = i % cols.Length;
+            return new Vector3(cx + cols[col], y0 + layer * 0.3f, faceZ - (row == 0 ? 1.4f : 0.6f));
         }
-        // one bar, its centre at `centre` (the model's pivot is its bottom centre, so it sits 0.15 lower inside a root)
+        static float SlotYaw(int zone, int i) { float h = Mathf.Sin(i * 12.9898f + zone * 78.233f) * 43758.5453f; return (h - Mathf.Floor(h)) * 16f - 8f; } // fixed per slot: no jitter on a redraw
+
+        // One bar, its centre at `centre` (Art's model pivot is its bottom centre, so it sits 0.15 lower inside a root).
         static GameObject MakeBar(OreType t, string name, Transform parent, Vector3 centre)
         {
             var src = LeverStand.Model(t == OreType.CopperBar ? "PH_BarCopper_s0" : "PH_BarIron_s0", "bar_model_ver");
@@ -181,42 +227,50 @@ namespace GrandEngine
         class Piles : MonoBehaviour
         {
             static Piles I;
-            public static int Cap => Mathf.Max(1, Knobs.GetI("shelf_zone_cap", 14));
-            static readonly int[] shown = new int[3];
+            static readonly int[] shown = new int[3], glowNext = new int[3];
             public static int Shown(int z) => shown[z];
-            readonly List<GameObject>[] bars = { new List<GameObject>(), new List<GameObject>(), new List<GameObject>() };
-            readonly List<OreType>[] looks = { new List<OreType>(), new List<OreType>(), new List<OreType>() };
-            public static void Ensure()
-            {
-                if (I) return;
-                I = new GameObject("BarPiles").AddComponent<Piles>();
-            }
+            public static void Landed(int z) => glowNext[z]++; // the next pile bar made in zone z starts hot
+            class PileBar { public GameObject g; public OreType look; public Color col; public float t0; public bool dull; }
+            readonly List<PileBar>[] bars = { new List<PileBar>(), new List<PileBar>(), new List<PileBar>() };
+            public static void Ensure() { if (!I) I = new GameObject("BarPiles").AddComponent<Piles>(); }
             void LateUpdate()
             {
                 var e = EngineCore.I;
-                bool on = e && Layout.TraysOn && Layout.HasShelf;
+                bool on = PileOn && e && Layout.TraysOn && Layout.HasShelf;
                 var zs = on ? e.ShelfZones() : System.Array.Empty<int>();
                 var types = new List<OreType>[3];
                 for (int z = 0; z < 3; z++) types[z] = new List<OreType>();
                 for (int i = 0; i < zs.Length; i++) if (zs[i] >= 0 && zs[i] < 3) types[zs[i]].Add(e.output[i]);
+                float life = Mathf.Max(0.1f, Knobs.Get("bar_drop_life", 2.5f)), dull = Knobs.Get("bar_pile_dull", 0.08f);
                 for (int z = 0; z < 3; z++)
                 {
-                    int want = on ? Mathf.Clamp(types[z].Count - inFlight[z], 0, Cap) : 0;
-                    var l = bars[z]; var lk = looks[z];
-                    while (l.Count > want) { int k = l.Count - 1; if (l[k]) Destroy(l[k]); l.RemoveAt(k); lk.RemoveAt(k); }
+                    int want = on ? Mathf.Clamp(types[z].Count - inFlight[z], 0, PileCap) : 0;
+                    var l = bars[z];
+                    while (l.Count > want) { int k = l.Count - 1; if (l[k].g) Destroy(l[k].g); l.RemoveAt(k); }
                     for (int i = 0; i < want; i++)
                     {
                         var look = Look(types[z][i]);
-                        if (i < l.Count && l[i] && lk[i] == look) continue;
-                        if (i < l.Count && l[i]) Destroy(l[i]);
+                        if (i < l.Count && l[i].g && l[i].look == look) continue;
+                        bool fresh = i >= l.Count;
+                        if (!fresh && l[i].g) Destroy(l[i].g);
                         var g = MakeBar(look, "ShelfBar", transform, Slot(z, i));
-                        g.transform.rotation = Quaternion.Euler(0, Random.Range(-4f, 4f), 0);
-                        if (i < l.Count) { l[i] = g; lk[i] = look; } else { l.Add(g); lk.Add(look); }
+                        g.transform.rotation = Quaternion.Euler(0, SlotYaw(z, i), 0);
+                        bool hot = fresh && glowNext[z] > 0; if (hot) glowNext[z]--;
+                        var pb = new PileBar { g = g, look = look, col = Ore.Color(types[z][i]), t0 = hot ? Time.time : -1f };
+                        if (fresh) l.Add(pb); else l[i] = pb;
+                    }
+                    if (want == 0) glowNext[z] = 0;
+                    foreach (var b in l)
+                    {
+                        if (b.dull || !b.g) continue;
+                        float k = b.t0 < 0f ? 0f : 1f - Mathf.Clamp01((Time.time - b.t0) / life); // hot glow -> a dull hot-metal tint, never gone
+                        Glow(b.g, b.col * (1.6f * k + dull * (1f - k)));
+                        if (k <= 0f) b.dull = true;
                     }
                     shown[z] = l.Count;
                 }
             }
-            void OnDestroy() { if (I == this) I = null; for (int z = 0; z < 3; z++) shown[z] = 0; }
+            void OnDestroy() { if (I == this) I = null; for (int z = 0; z < 3; z++) { shown[z] = 0; glowNext[z] = 0; } }
         }
 
         // ---------------- the fountain (VFX only) ----------------

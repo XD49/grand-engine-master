@@ -30,6 +30,22 @@ Director, HudFight, HudSurges): stay out. I own the shared files (GameState, Kno
 Layout, EngineCore, Engineer); Coder 2 may append fight_* rows at the END of knobs.csv only. Queue item 4 (later, after the
 director picks R1/R2): F camera REV view, then B2, then the x-ray.
 
+## NOW (2026-12-02 ~23:20) Lead queue after the restart: 1 v13 DONE, 2 integrity-0 plan SENT (waiting a/b/c + Fight.cs OK), 3 pile spec DONE, 4 sound trims, 5 hotbar icons + fonts
+- All uncommitted (the Lead commits): knobs.csv, BarDrop.cs, HudAlt.cs, PH_EngineOutline_s0_v13.fbx(+meta), shots in reports/playtest/notes/.
+
+## DONE 2026-12-02 ~23:15: Systems bar pile spec (gaps vs 8a41521 closed; uncommitted)
+- knobs: shelf_pile_on 1, shelf_pile_cap 14 (separate from shelf_zone_cap), shelf_pile_hide_s 0.4, bar_pile_dull 0.08; bar_drop_life = glow fade.
+  My old bar_pile_col_m/row_m/o_m/layer_m knobs are gone.
+- BarDrop: spec slot table (8 bottom 4x2 + 6 top 3x2, front row o 1.4 first), fixed per-slot yaw +-8; drop rests on slot min(shown+inFlight, cap-1);
+  over-cap bar lands on top and shrinks out in 0.4 s (opaque mats, so scale not alpha); pile bar glow fades to col*dull, never goes;
+  shared glow mat per source + MaterialPropertyBlock. HudAlt: second line "14 on the shelf" when a zone is over the cap.
+- Check: 40 bars -> 40 pile objects; 48 -> 42 (capped), labels 16 + "14 on the shelf"; E at the shelf took 46 in 1 s, pile shrank.
+  Shots _coder_pile_spec_hot.png, _coder_pile_spec_alt.png. Tests 28/1, tutorial pass.
+
+## DONE 2026-12-02 ~22:55: outline v13 (uncommitted)
+- PH_EngineOutline_s0_v13 in Art/Layout, outline_model_ver 13. Holes at x -3/+3 on all faces, centre = Casting Wheel notch; COL_Engine still solid.
+  Shots _coder_outline_v13_front.png / _east.png.
+
 ## DONE 2026-12-02 ~22:45: Art's bar ingot in (Lead)
 - PH_BarIron_s0_v01 / PH_BarCopper_s0_v01 copied to Art/Props; BarDrop.MakeBar loads the newest via LeverStand.Model (now public,
   pin knob bar_model_ver), root at the bar centre, model 0.15 down (pivot bottom centre); "any" and other bars use iron. Falling bar

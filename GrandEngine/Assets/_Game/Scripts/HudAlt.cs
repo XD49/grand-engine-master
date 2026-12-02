@@ -97,7 +97,7 @@ namespace GrandEngine
         // the prompt band line while Alt is held (the first 3 holds only)
         string AltPrompt => altK > 0.5f && altPresses <= 3 ? "ALT: Held: what is inside everything" : null;
 
-        struct AltLabel { public Vector3 w; public string name, value; public Color vc; public int st; public float dist; }
+        struct AltLabel { public Vector3 w; public string name, value, sub; public Color vc; public int st; public float dist; }
         readonly List<AltLabel> altList = new List<AltLabel>();
         readonly List<Rect> altTaken = new List<Rect>();
         void AltLabels(float s)
@@ -154,6 +154,7 @@ namespace GrandEngine
                 if (tx) { var old = GUI.color; GUI.color = new Color(1, 1, 1, altK); GUI.DrawTexture(new Rect(cx, r.y + (h - 24 * s) * 0.5f, 24 * s, 24 * s), tx, ScaleMode.ScaleToFit, true); GUI.color = old; cx += icon; }
                 if (nc.x > 0) { GUI.Label(new Rect(cx, r.y, nc.x, h), l.name + " ", nameSt); cx += nc.x; }
                 GUI.Label(new Rect(cx, r.y, vcz.x + 2, h), l.value, valSt);
+                if (!string.IsNullOrEmpty(l.sub)) GUI.Label(new Rect(r.x - 40 * s, r.y - 20 * s, r.width + 80 * s, 20 * s), l.sub, Txt(14, A(CBone, 0.67f * altK), false, TextAnchor.MiddleCenter)); // bar pile: "14 on the shelf"
             }
         }
         // the engine's basins (fuel, ore) and bar plates on each open side; counts are the engine's shared chamber / hopper / tray
@@ -181,20 +182,21 @@ namespace GrandEngine
                         int h = Knobs.GetI("shelf_any_half", 1); var zs = e.ShelfZones(); var n = new int[3];
                         foreach (var k in zs) n[k]++;
                         float lo = tr.offset, hi = tr.offset + tr.width - 1;
-                        Add(side, (lo + (-h - 1)) * 0.5f, dir * (tr.depth * 0.5f - 0.5f), "iron bars", n[0], 0);
-                        Add(side, 0f, dir * (tr.depth * 0.5f - 0.5f), "bars", n[1], 0);
-                        Add(side, (hi + (h + 1)) * 0.5f, dir * (tr.depth * 0.5f - 0.5f), "copper bars", n[2], 0);
+                        Add(side, (lo + (-h - 1)) * 0.5f, dir * (tr.depth * 0.5f - 0.5f), "iron bars", n[0], 0, Pile(n[0]));
+                        Add(side, 0f, dir * (tr.depth * 0.5f - 0.5f), "bars", n[1], 0, Pile(n[1]));
+                        Add(side, (hi + (h + 1)) * 0.5f, dir * (tr.depth * 0.5f - 0.5f), "copper bars", n[2], 0, Pile(n[2]));
                     }
                     else if (tr.role == "out" && tr.id == "out") Add(side, tr.offset + (tr.width - 1) * 0.5f, -dir * 1f, "bars", e.output.Count, 0); // plan 5: no tray cap, the count keeps going
                 }
             }
-            void Add(int side, float off, Vector3 shift, string name, int n, int cap)
+            string Pile(int n) => n > BarDrop.PileCap ? $"{BarDrop.PileCap} on the shelf" : null; // Systems pile spec: some bars are hidden
+            void Add(int side, float off, Vector3 shift, string name, int n, int cap, string sub = null)
             {
                 int a = Mathf.FloorToInt(off); float f = off - a;
                 var w = Vector3.Lerp(Grid.ToWorld(Layout.TileOf(side, a)), Grid.ToWorld(Layout.TileOf(side, a + 1)), f) + shift;
                 w.y = 1.3f;
                 var vc = cap > 0 && n >= cap ? CHeat : n == 0 ? CCold : CBone;
-                altList.Add(new AltLabel { w = w, name = name, value = cap > 0 ? $"{n} / {cap}" : $"{n}", vc = vc, dist = (w - cp).sqrMagnitude });
+                altList.Add(new AltLabel { w = w, name = name, value = cap > 0 ? $"{n} / {cap}" : $"{n}", sub = sub, vc = vc, dist = (w - cp).sqrMagnitude });
             }
         }
 
