@@ -131,7 +131,9 @@ namespace GrandEngine
             // ignition: a little coal in, then it catches
             Phase = "ignition";
             for (int i = 0; i < 24; i++) e.AddFuel(OreType.Coal); // enough to run through the raid and strike
+            for (int i = 0; i < 4; i++) e.AddFuel(OreType.Iron); // tier 0 needs ore in the load to ignite (first-10 trial)
             e.Ignite();
+            if (!e.Running) Debug.LogWarning("LoudLog: the engine did not ignite: " + e.IgniteBlock);
             yield return Wait(5f);
             // running: rev up and shift through the gears
             Phase = "running"; t = 0f;
