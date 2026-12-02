@@ -68,6 +68,11 @@ const pull = (t, period, start) => { const u = (t - start) % period; return t < 
 function steady(h, withPulls) { return (t, EN, HV) => { EN.heat = h; if (t === 0) HV.hs = h; const x = withPulls ? pull(t, 3.5, 1.0) : 0; EN.x = x; EN.thr = x > 0.02 ? 1 : 0; }; }
 
 fs.mkdirSync(outDir, { recursive: true });
+const ONLY_R3 = process.argv.includes("--round3"); // render only the round 3 near-red versions
+const ONLY_R4 = process.argv.includes("--round4"); // render only the round 4 heat-tone versions
+const ONLY_R6 = process.argv.includes("--round6"); // render only the round 6 (C into B blend) versions
+const ONLY_R5 = process.argv.includes("--round5"); // render only the round 5 (half range) heat-tone versions
+if (!ONLY_R3 && !ONLY_R4 && !ONLY_R5 && !ONLY_R6) {
 const clips = [
   ["heat_0_cold", 6, 0, "cold (Draft 1 today)"], ["heat_1_warm", 6, 0.5, "warm"], ["heat_2_hot", 6, 0.7, "hot, near the red"],
   ["heat_3_red", 6, 0.85, "in the red: warning knock"], ["heat_4_limit", 6, 1.05, "past the limit: double knock, missed pulses"]
@@ -105,3 +110,77 @@ for (const [tag, pv] of [["old", 0], ["new", 1]]) {
   }));
 }
 M.live.sound.heatPush = 1;
+} // end of the rounds 1-2 clips
+
+// round 3 (director, listening round 2: "The end near the red can be more intense and higher pitch"). PROPOSED versions:
+// r2 = round 2 as heard (push 1); A = steeper climb that starts earlier; B = A + strain whine; C = B + faster pulse.
+if (!ONLY_R4 && !ONLY_R5 && !ONLY_R6) {
+const R3 = [
+  ["r2", {}],
+  ["A", { heatPushFrom: 0.7, heatClimb: 1.8 }],
+  ["B", { heatPushFrom: 0.7, heatClimb: 1.8, heatWhine: 1 }],
+  ["C", { heatPushFrom: 0.7, heatClimb: 1.8, heatWhine: 1, heatPulse: 1 }],
+];
+const base3 = { heatPush: 1, heatPushFrom: 0.8, heatClimb: 1, heatWhine: 0, heatPulse: 0 };
+for (const [tag, kv] of R3) {
+  Object.assign(M.live.sound, base3, kv);
+  reset(); seed = 791; M.HV.seed = 0x2545F491; // the climb into the red: heat 0.62 -> 1.02 over 13 s, revving to the shift point
+  writeWav(path.join(outDir, `heat_r3_climb_${tag}.wav`), render(15, (t, EN, HV) => {
+    EN.heat = Math.min(1.02, 0.62 + t / 13 * 0.4); if (t === 0) HV.hs = 0.62; EN.x = pull(t, 2.6, 0.4); EN.thr = EN.x > 0.02 ? 1 : 0; }));
+  reset(); seed = 792; M.HV.seed = 0x2545F491;
+  writeWav(path.join(outDir, `heat_r3_near_red_${tag}.wav`), render(7, steady(0.95, true)));
+}
+Object.assign(M.live.sound, base3);
+} // end of round 3
+
+// round 4 (director, round 3 answer: "a long raising distorted square wave pitch ... synced to the heat level ... like the explosion is going off").
+// PROPOSED: the round 2 sound (push 1) plus a square tone whose pitch rises with heat, 55 Hz cold to about 1 kHz at the red, steepest near the red.
+// A = square + drive, B = square + bitcrush, C = two detuned squares beating faster near the red.
+if (!ONLY_R3 && !ONLY_R5 && !ONLY_R6) {
+const base4 = { heatPush: 1, heatPushFrom: 0.8, heatClimb: 1, heatWhine: 0, heatPulse: 0, heatSq: 0, heatSqMode: 1, heatSqRange: 1 };
+for (const [tag, kv] of [["A", { heatSq: 1, heatSqMode: 1 }], ["B", { heatSq: 1, heatSqMode: 2 }], ["C", { heatSq: 1, heatSqMode: 3 }]]) {
+  Object.assign(M.live.sound, base4, kv);
+  reset(); seed = 779; M.HV.seed = 0x2545F491; // the whole strip: cold to past the limit while revving, then a ship
+  writeWav(path.join(outDir, `heat_r4_strip_${tag}.wav`), render(30, (t, EN, HV) => {
+    if (t < 24) { EN.heat = Math.min(1.08, t / 22 * 1.08); EN.x = pull(t, 3.2, 0.8); EN.thr = EN.x > 0.02 ? 1 : 0; }
+    else if (!EN._shipped) { EN._shipped = 1; HV.vent = Math.min(1, EN.heat * 1.3); EN.heat *= 0.4; EN.x = 0; EN.thr = 0; }
+  }));
+  reset(); seed = 792; M.HV.seed = 0x2545F491;
+  writeWav(path.join(outDir, `heat_r4_near_red_${tag}.wav`), render(7, steady(0.95, true)));
+}
+Object.assign(M.live.sound, base4);
+}
+
+// round 5 (director, v11 answer: "all A / B / C but with the range reduce 50% so it start higher and end lower").
+// PROPOSED: round 4 with the pitch range halved around the same centre: about 116 Hz cold to about 514 Hz at the red.
+if (!ONLY_R3 && !ONLY_R4 && !ONLY_R6) {
+const base5 = { heatPush: 1, heatPushFrom: 0.8, heatClimb: 1, heatWhine: 0, heatPulse: 0, heatSq: 0, heatSqMode: 1, heatSqRange: 1 };
+for (const [tag, kv] of [["A", { heatSq: 1, heatSqMode: 1, heatSqRange: 0.5 }], ["B", { heatSq: 1, heatSqMode: 2, heatSqRange: 0.5 }], ["C", { heatSq: 1, heatSqMode: 3, heatSqRange: 0.5 }]]) {
+  Object.assign(M.live.sound, base5, kv);
+  reset(); seed = 779; M.HV.seed = 0x2545F491; // the whole strip: cold to past the limit while revving, then a ship
+  writeWav(path.join(outDir, `heat_r5_strip_${tag}.wav`), render(30, (t, EN, HV) => {
+    if (t < 24) { EN.heat = Math.min(1.08, t / 22 * 1.08); EN.x = pull(t, 3.2, 0.8); EN.thr = EN.x > 0.02 ? 1 : 0; }
+    else if (!EN._shipped) { EN._shipped = 1; HV.vent = Math.min(1, EN.heat * 1.3); EN.heat *= 0.4; EN.x = 0; EN.thr = 0; }
+  }));
+  reset(); seed = 792; M.HV.seed = 0x2545F491;
+  writeWav(path.join(outDir, `heat_r5_near_red_${tag}.wav`), render(7, steady(0.95, true)));
+}
+Object.assign(M.live.sound, base5);
+}
+
+// round 6 (director, round 5 answer: "I like start of as C and end as B.. is it possible to mix two ?"). PROPOSED:
+// half range (heatSqRange 0.5); the two detuned squares (C) when cool, crossfading into the bitcrushed square (B) around heatSqX.
+if (!ONLY_R3 && !ONLY_R4 && !ONLY_R5) {
+const base6 = { heatPush: 1, heatPushFrom: 0.8, heatClimb: 1, heatWhine: 0, heatPulse: 0, heatSq: 0, heatSqMode: 1, heatSqRange: 1, heatSqX: 0.55 };
+for (const [tag, kv] of [["X40", { heatSq: 1, heatSqMode: 4, heatSqRange: 0.5, heatSqX: 0.4 }], ["X55", { heatSq: 1, heatSqMode: 4, heatSqRange: 0.5, heatSqX: 0.55 }], ["X70", { heatSq: 1, heatSqMode: 4, heatSqRange: 0.5, heatSqX: 0.7 }]]) {
+  Object.assign(M.live.sound, base6, kv);
+  reset(); seed = 779; M.HV.seed = 0x2545F491; // the whole strip: cold to past the limit while revving, then a ship
+  writeWav(path.join(outDir, `heat_r6_strip_${tag}.wav`), render(30, (t, EN, HV) => {
+    if (t < 24) { EN.heat = Math.min(1.08, t / 22 * 1.08); EN.x = pull(t, 3.2, 0.8); EN.thr = EN.x > 0.02 ? 1 : 0; }
+    else if (!EN._shipped) { EN._shipped = 1; HV.vent = Math.min(1, EN.heat * 1.3); EN.heat *= 0.4; EN.x = 0; EN.thr = 0; }
+  }));
+  reset(); seed = 792; M.HV.seed = 0x2545F491;
+  writeWav(path.join(outDir, `heat_r6_near_red_${tag}.wav`), render(7, steady(0.95, true)));
+}
+Object.assign(M.live.sound, base6);
+}

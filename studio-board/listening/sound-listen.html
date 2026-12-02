@@ -1,0 +1,205 @@
+<title>Engine Sound Listening</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow column like a service manual page; each sound is a plate with its play buttons and the pick */
+:root{
+  --bg:#eceae6; --plate:#f7f6f3; --fg:#22252a; --muted:#5f646c; --line:#cfcbc3;
+  --brass:#9a6b1f; --brass-soft:#f1e3c8; --red:#b3261e; --red-soft:#f6dcd9; --ok:#2f6b3a;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17191c; --plate:#212429; --fg:#e8e6e1; --muted:#a3a7ad; --line:#363a41;
+  --brass:#d9a54a; --brass-soft:#3a2f1c; --red:#ef6a5f; --red-soft:#3d2120; --ok:#7cc48a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17191c; --plate:#212429; --fg:#e8e6e1; --muted:#a3a7ad; --line:#363a41;
+  --brass:#d9a54a; --brass-soft:#3a2f1c; --red:#ef6a5f; --red-soft:#3d2120; --ok:#7cc48a; color-scheme:dark}
+body{background:var(--bg); color:var(--fg); font-family:var(--body); font-size:16px; line-height:1.55}
+.wrap{max-width:720px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); display:flex; flex-direction:column; gap:28px}
+h1,h2{font-family:var(--display); font-weight:700; letter-spacing:.02em; text-wrap:balance; margin:0}
+h1{font-size:2.4rem; line-height:1.05; text-transform:uppercase}
+h2{font-size:1.6rem; text-transform:uppercase; display:flex; align-items:baseline; gap:10px}
+h2 .tag{font-family:var(--mono); font-size:.8rem; font-weight:500; color:var(--brass); letter-spacing:.06em}
+p{margin:0; max-width:65ch}
+.lede{color:var(--muted)}
+.note{font-size:.9rem; color:var(--muted)}
+section{display:flex; flex-direction:column; gap:14px}
+.plates{display:flex; flex-direction:column; gap:10px}
+.plate{background:var(--plate); border:1px solid var(--line); border-radius:6px; padding:14px; display:grid; grid-template-columns:1fr auto; gap:10px 14px; align-items:center}
+.plate .what{min-width:0}
+.plate .name{font-weight:600}
+.plate .desc{font-size:.88rem; color:var(--muted)}
+.btns{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+button.play{font:500 .9rem var(--mono); border:1px solid var(--brass); background:transparent; color:var(--fg); border-radius:4px; padding:8px 12px; min-width:76px; cursor:pointer}
+button.play:hover{background:var(--brass-soft)}
+button.play[aria-pressed="true"]{background:var(--brass); color:var(--plate)}
+button.play:focus-visible,.pick input:focus-visible+span,textarea:focus-visible,button.copy:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
+.pick{grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:.88rem}
+.pick .lbl{color:var(--muted); margin-right:4px}
+.pick label{cursor:pointer}
+.pick input{position:absolute; opacity:0; pointer-events:none}
+.pick span{display:inline-block; border:1px solid var(--line); border-radius:999px; padding:3px 11px}
+.pick input:checked+span{border-color:var(--brass); background:var(--brass-soft); font-weight:600}
+.gauge{background:var(--plate); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px}
+.scale{position:relative; height:34px}
+.track{position:absolute; left:0; right:0; top:12px; height:10px; border-radius:5px; background:linear-gradient(90deg,var(--line) 0 62.5%,var(--red-soft) 62.5% 100%); border:1px solid var(--line)}
+.needle{position:absolute; top:4px; width:3px; height:26px; background:var(--fg); border-radius:2px; left:0; transition:left .1s linear}
+.ticks{position:relative; height:18px; font:400 .75rem var(--mono); color:var(--muted)}
+.ticks span{position:absolute; transform:translateX(-50%); white-space:nowrap}
+.ticks span.red{color:var(--red)}
+.readout{font:500 .9rem var(--mono); display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.readout .zone{color:var(--brass)}
+textarea{font:400 .9rem var(--body); width:100%; box-sizing:border-box; min-height:64px; border:1px solid var(--line); border-radius:4px; background:var(--plate); color:var(--fg); padding:8px}
+.send{background:var(--plate); border:1px solid var(--brass); border-radius:6px; padding:16px; display:flex; flex-direction:column; gap:10px}
+pre.out{font:400 .82rem var(--mono); white-space:pre-wrap; margin:0; padding:10px; background:var(--bg); border-radius:4px; border:1px solid var(--line); user-select:all}
+button.copy{font:600 1rem var(--body); background:var(--brass); color:var(--plate); border:0; border-radius:4px; padding:10px 16px; cursor:pointer; align-self:flex-start}
+.small{font-size:.82rem; color:var(--muted)}
+button.rev{font:500 .82rem var(--body); border:1px dashed var(--red); background:transparent; color:var(--fg); border-radius:4px; padding:8px 10px; cursor:pointer}
+button.rev:hover{background:var(--red-soft)}
+button.rev[aria-pressed="true"]{background:var(--red-soft); border-style:solid; font-weight:600}
+button.rev:focus-visible,button.submit:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
+.pick span.revopt{border-style:dashed; border-color:var(--red)}
+.pick input:checked+span.revopt{background:var(--red-soft); border-color:var(--red)}
+.revnote{grid-column:1/-1; display:flex; flex-direction:column; gap:4px}
+.revnote[hidden]{display:none}
+.sendrow{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+button.submit{font:600 1rem var(--body); background:var(--ok); color:var(--plate); border:0; border-radius:4px; padding:10px 18px; cursor:pointer}
+button.submit:disabled{opacity:.55; cursor:default}
+button.copy.alt{background:transparent; color:var(--fg); border:1px solid var(--brass)}
+.sent{font-weight:600; color:var(--ok)}
+@media (max-width:520px){ .plate{grid-template-columns:1fr} .btns{justify-content:flex-start} h1{font-size:2rem} }
+@media (prefers-reduced-motion:reduce){ .needle{transition:none} }
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <h1>Engine sound: listen and pick</h1>
+    <p class="lede">Two parts, about 3 minutes. Thank you for round 6: the heat tone is locked (C turns into B at 70% heat), and the Snatch, Cold Snap and Spilled Hauler cues are kept. <b>Part 1 is the compass ping again, darker.</b> <b>Part 2 is new: two Seizer tail moves</b>, the ramp breaking and the tail sweep, two takes each. All are early sketches (PROPOSED). Use headphones or proper speakers; a phone speaker drops the low end. Pick below. If one sound is close but not right, press <b>Ask for a revision</b> on it and say what to change. At the end press <b>Submit my answers</b>; the team gets them straight away.</p>
+  </header>
+
+  <section aria-labelledby="s11">
+    <h2 id="s11"><span class="tag">PART 1</span>The compass ping, darker</h2>
+    <p>You said: <i>"only the compass sound.. too bright.."</i>. Both new takes are lower, duller and more like struck metal than a bell: the bright bell ring is gone, the tone is uneven like a real iron part, and it dies away faster. The old one is first so you can compare.</p>
+    <div class="plates" id="cp"></div>
+    <div class="plate">
+      <div class="what"><div class="name">Your pick: the compass ping</div><div class="desc">A: a struck iron plate. B: lower again, a knock on a heavy pipe.</div></div>
+      <div class="pick" role="radiogroup" aria-label="Compass ping pick" id="cpPick"></div>
+      <div style="grid-column:1/-1"><label for="cpNote" class="small">Note (optional)</label><textarea id="cpNote" placeholder="e.g. A, but a little shorter"></textarea></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s10">
+    <h2 id="s10"><span class="tag">PART 2</span>Seizer tail: the ramp breaks, the tail sweeps</h2>
+    <p>Two moves from the Seizer fight. <b>The ramp:</b> the Siphons climb the Seizer's back on a scrap plank and ladder; when you break it, it snaps and falls, and the Siphons on it fall too. <b>The tail sweep:</b> the tail lifts for exactly one second (the warning, so you can step out of the way), then sweeps the ground behind it. Same rule as the other raiders: metal only, no roar. Each clip has the Seizer's engine under it.</p>
+    <div class="plates" id="sz"></div>
+    <div class="plate">
+      <div class="what"><div class="name">Your pick: the ramp breaking</div><div class="desc">A: one big snap, a quick fall. B: two snaps and a heavier, longer fall.</div></div>
+      <div class="pick" role="radiogroup" aria-label="Ramp break pick" id="rbPick"></div>
+    </div>
+    <div class="plate">
+      <div class="what"><div class="name">Your pick: the tail sweep</div><div class="desc">A: the warning counts three ticks, then a fast sweep. B: two ticks, then a slower, heavier sweep.</div></div>
+      <div class="pick" role="radiogroup" aria-label="Tail sweep pick" id="tsPick"></div>
+      <div style="grid-column:1/-1"><label for="szNote" class="small">Note (optional)</label><textarea id="szNote" placeholder="e.g. ramp B, but shorter; the sweep warning needs to be easier to hear"></textarea></div>
+    </div>
+  </section>
+
+  <section class="send" aria-labelledby="s3">
+    <h2 id="s3" style="font-size:1.3rem">Send your answers</h2>
+    <pre class="out" id="out"></pre>
+    <div class="sendrow">
+      <button class="submit" id="submit" type="button" disabled>Submit my answers</button>
+      <button class="copy alt" id="copy" type="button">Copy my answers</button>
+    </div>
+    <p class="sent" id="sent" aria-live="polite"></p>
+    <p class="small" id="copied" aria-live="polite"></p>
+  </section>
+  <p class="small">Compass ping: tools/sound/render_d1_cues.py (our own synth plus one logged iron recording; no bell.wav). Seizer tail: tools/sound/render_seizer_mix.py, from Freesound CC0 and Sonniss GDC 2017 recordings already in the licence log, plus synth (no downloads). Gated RMS -20 dBFS.</p>
+</div>
+
+<script>
+(function(){
+const CP=[
+ {f:"d1_4_compass_ping",name:"Old ping, for comparison (3 s)",desc:"The one you found too bright."},
+ {f:"d1_4_compass_ping_r2_A",name:"Take A: struck iron plate (3 s)",desc:"About an octave lower than the old one, with uneven metal overtones and a short iron tick on the hit."},
+ {f:"d1_4_compass_ping_r2_B",name:"Take B: heavy pipe knock (3 s)",desc:"Lower again, duller and shorter, with a low body under the knock."}
+];
+const SZ=[
+ {f:"seizer_mix_ramp_break_A",name:"Ramp breaking, take A (6 s)",desc:"One big metal snap; the bolts tear out; the ladder clatters down the hull and lands; two Siphons fall off (a lantern swinging, a small iron thud below)."},
+ {f:"seizer_mix_ramp_break_B",name:"Ramp breaking, take B (6 s)",desc:"Two snaps (the top bracket, then the foot); the plank bends and lets go, hitting the ground hard; a longer clatter; three Siphons fall."},
+ {f:"seizer_mix_tail_sweep_A",name:"Tail sweep, take A (6 s)",desc:"The tail lifts for one second: hydraulics rising, iron joints creaking, three chain ticks counting it down. Then a fast sweep: chains whipping, the tip scraping the ground, a hard landing."},
+ {f:"seizer_mix_tail_sweep_B",name:"Tail sweep, take B (6 s)",desc:"The same one-second lift with two chain ticks. Then a slower, heavier sweep that stops later with a ground-shaking thud."}
+];
+const picks={}, rev={}; // rev[file] = {part, name, note}
+let cur=null, curBtn=null;
+function stop(){ if(cur){ cur.pause(); cur.currentTime=0; } if(curBtn) curBtn.setAttribute("aria-pressed","false"); cur=null; curBtn=null; }
+function play(file,btn,h){ const same=curBtn===btn; stop(); if(same) return;
+  const a=new Audio("audio/"+file+".mp3"); cur=a; curBtn=btn; btn.setAttribute("aria-pressed","true");
+    a.addEventListener("ended",()=>{ if(a===cur){ btn.setAttribute("aria-pressed","false"); cur=null; curBtn=null; } });
+  a.play().catch(()=>{ btn.setAttribute("aria-pressed","false"); }); }
+function btn(label,file,h){ const b=document.createElement("button"); b.className="play"; b.type="button"; b.textContent="▶ "+label; b.setAttribute("aria-pressed","false"); b.addEventListener("click",()=>play(file,b,h)); return b; }
+function noteBox(id,placeholder,onInput){ const w=document.createElement("div"); w.className="revnote"; w.hidden=true;
+  const l=document.createElement("label"); l.className="small"; l.htmlFor=id; l.textContent="What should change?";
+  const t=document.createElement("textarea"); t.id=id; t.placeholder=placeholder; t.addEventListener("input",()=>onInput(t.value)); w.append(l,t); return {w,t}; }
+function pickGroup(key,opts,into,onPick){ const g=into||document.createElement("div"); if(!into){ g.className="pick"; g.setAttribute("role","radiogroup"); }
+  const l=document.createElement("span"); l.className="lbl"; l.textContent="Your pick:"; g.appendChild(l);
+  opts.forEach(([v,t])=>{ const lab=document.createElement("label"), i=document.createElement("input"); i.type="radio"; i.name=key; i.value=v; i.id=key+"-"+v;
+    i.addEventListener("change",()=>{ picks[key]=t; if(onPick) onPick(v); render(); }); const s=document.createElement("span"); s.textContent=t; if(v==="revise") s.className="revopt"; lab.append(i,s); g.appendChild(lab); });
+  return g; }
+// a clip plate in Part 2 or 3: play button plus its own "Ask for a revision" toggle and note
+function clipPlate(r,part,h,box){ const p=document.createElement("div"); p.className="plate";
+  p.innerHTML=`<div class="what"><div class="name"></div><div class="desc"></div></div>`; p.querySelector(".name").textContent=r.name; p.querySelector(".desc").textContent=r.desc;
+  const b=document.createElement("div"); b.className="btns";
+  const rb=document.createElement("button"); rb.type="button"; rb.className="rev"; rb.textContent="Ask for a revision"; rb.setAttribute("aria-pressed","false");
+  const nb=noteBox("rev-"+r.f,"e.g. too loud, too long, wrong feel",v=>{ if(rev[r.f]){ rev[r.f].note=v; render(); } });
+  rb.addEventListener("click",()=>{ const on=!rev[r.f]; if(on) rev[r.f]={part,name:r.name,note:nb.t.value}; else delete rev[r.f];
+    rb.setAttribute("aria-pressed",String(on)); nb.w.hidden=!on; if(on) nb.t.focus(); render(); });
+  b.append(btn("Play",r.f,h),rb); p.append(b,nb.w); box.appendChild(p); }
+const cpBox=document.getElementById("cp"); CP.forEach(r=>clipPlate(r,"Compass ping","cp",cpBox));
+pickGroup("cp",[["A","A"],["B","B"],["change","One of them, with changes (see note)"],["none","Neither"]],document.getElementById("cpPick"));
+const szBox=document.getElementById("sz"); SZ.forEach(r=>clipPlate(r,"Seizer tail","sz",szBox));
+pickGroup("rb",[["A","A"],["B","B"],["change","One of them, with changes (see note)"],["none","Neither"]],document.getElementById("rbPick"));
+pickGroup("ts",[["A","A"],["B","B"],["change","One of them, with changes (see note)"],["none","Neither"]],document.getElementById("tsPick"));
+const cpNote=document.getElementById("cpNote"), szNote=document.getElementById("szNote"), out=document.getElementById("out");
+function revLines(part){ return Object.entries(rev).filter(([,v])=>v.part===part).map(([,v])=>`  Revise "${v.name}": ${v.note.trim()||"(no note)"}`); }
+function render(){ const L=["Sound listening, director's answers (round 7):"];
+  L.push(`- Compass ping, darker: ${picks.cp||"(not picked)"}`); if(cpNote.value.trim()) L.push(`  Note: ${cpNote.value.trim()}`); L.push(...revLines("Compass ping"));
+  L.push(`- Seizer ramp breaking: ${picks.rb||"(not picked)"}`); L.push(`- Seizer tail sweep: ${picks.ts||"(not picked)"}`);
+  if(szNote.value.trim()) L.push(`  Note: ${szNote.value.trim()}`); L.push(...revLines("Seizer tail"));
+  out.textContent=L.join("\n"); }
+cpNote.addEventListener("input",render); szNote.addEventListener("input",render); render();
+document.getElementById("copy").addEventListener("click",()=>{ const t=out.textContent, msg=document.getElementById("copied");
+  const sel=()=>{ const r=document.createRange(); r.selectNodeContents(out); const s=getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent="Selected: copy it with your device's Copy."; };
+  try{ navigator.clipboard.writeText(t).then(()=>{ msg.textContent="Copied. Paste it to the Lead."; },sel); }catch(e){ sel(); } });
+
+// Submit: one document per submit in the shared "submissions" collection; the team reads them
+const submitBtn=document.getElementById("submit"), sent=document.getElementById("sent");
+const fmt=iso=>{ try{ return new Date(iso).toLocaleString([], {dateStyle:"medium",timeStyle:"short"}); }catch(e){ return iso; } };
+let db=null, me=null;
+(async()=>{
+  try{ db=await claude.use("db"); }catch(e){ db=null; }
+  if(!db){ sent.textContent="Saving isn't available in this view. Use Copy my answers and paste it to the Lead."; return; }
+  try{ const u=await claude.use("user"); me=u?await u.id():null; }catch(e){ me=null; }
+  submitBtn.disabled=false;
+  // show the last submission, if any (one read, time-limited)
+  let done=false; const timer=setTimeout(()=>{ if(!done) sent.textContent=""; },10000);
+  try{ const s=await db.collection("submissions").orderBy("at","desc").limit(1).get(); done=true; clearTimeout(timer);
+    if(!s.empty){ const d=s.docs[0].data(); if(d&&typeof d.at==="string") sent.textContent="Last sent to the team: "+fmt(d.at)+". You can send again; the newest counts."; } }
+  catch(e){ done=true; clearTimeout(timer); }
+})();
+submitBtn.addEventListener("click",async()=>{ if(!db) return; render();
+  const at=new Date().toISOString();
+  const doc={at, by:me||null, text:out.textContent,
+    picks:{...picks}, notes:{compassPing:cpNote.value.trim(), seizerTail:szNote.value.trim()},
+    revisions:Object.entries(rev).map(([clip,v])=>({clip, part:v.part, name:v.name, note:v.note.trim()}))};
+  submitBtn.disabled=true; submitBtn.textContent="Sending…"; sent.textContent="";
+  const go=()=>db.collection("submissions").add(doc);
+  try{ try{ await go(); }catch(e){ if(e&&e.code==="unavailable"){ await new Promise(r=>setTimeout(r,800+Math.random()*800)); await go(); } else throw e; }
+    sent.textContent="Sent to the team at "+fmt(at)+". You can change answers and send again."; }
+  catch(e){ const c=e&&e.code;
+    sent.textContent= c==="invalid_argument"||c==="not_granted" ? "This view can't save answers. Use Copy my answers instead."
+      : c==="quota_exceeded" ? "The answer store is full. Use Copy my answers instead."
+      : "Couldn't send just now. Try again, or use Copy my answers."; }
+  finally{ submitBtn.disabled=false; submitBtn.textContent="Submit my answers"; } });
+})();
+</script>

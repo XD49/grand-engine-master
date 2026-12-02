@@ -1,7 +1,7 @@
 # World Book 08: Sound
 
 **Lead:** Sound (office). **Cross-check:** GM, Systems. Draft, 2026-12-02.
-This chapter covers how everything in the book sounds: the loudness rule, the engine's voice, every machine, place and creature, the Driver, the call-downs and the screen sounds. The other chapters keep a short Sound part that points here.
+This chapter covers how everything in the book sounds: the loudness rule, the engine's voice, every machine, place and creature, the Master, the call-downs and the screen sounds. The other chapters keep a short Sound part that points here.
 **Tags:** **Locked** = quoted from `reports/Studio - Locked.md` (row id and date). **PROPOSED** = new, not yet approved. **DRAFT** = another department's draft that this chapter leans on. **GAP** = missing or contradictory, listed in section 12 for chapter 11.
 The director hears sounds rather than reading about them: sketches go on the listening page (https://claude.ai/artifact/5YSVxXiicYh5otRZvScrGD), and every PROPOSED line here is waiting for a listen.
 
@@ -32,13 +32,13 @@ The director hears sounds rather than reading about them: sketches go on the lis
 - **Attack tells carry the warning alone** (the director turned down the HUD flare; tells live on the creature and in its sound). PROPOSED mix rule: while a tell plays, the gun and all other enemy sounds dip 4 dB (10 ms down, 150 ms back). The Glowplug tell stays at -6 dB, and its 3-9 kHz sizzle clears a busy raid by about 8 dB without the dip. The Knocker tell plays at -4 dB, because its low knock only ties with the gunfire and the Blow-by roar at -6; with the dip it clears the bed by about 6 dB. Checked by a band-energy mix test (gun at 10 shots/s, a swarm of 8, the Blow-by roar), not by ear.
 - **Tells say "now" and "from where"** (UI's Helldivers study, office/ui 215d93c: the HUD marker only says where, never when). PROPOSED rule for the Glowplug hiss and the Knocker's 3 knocks:
   1. **Fully 3D on the attacker**: Unity AudioSource `spatialBlend` 1, `spread` 0, `dopplerLevel` 0, `priority` 0 (highest). Mono files only.
-  2. **The listener sits on the Driver, turned with the camera's yaw**, so left and right in the ears match left and right on screen. Not on the camera itself (the camera is high and behind, so every attacker would sound far and in front).
+  2. **The listener sits on the Master, turned with the camera's yaw**, so left and right in the ears match left and right on screen. Not on the camera itself (the camera is high and behind, so every attacker would sound far and in front).
   3. **No fade inside fight range**: custom rolloff, full volume to 15 m (fights are 5-15 m), then down to -12 dB at 40 m. A Glowplug pounces from 10 m and a Knocker charges from about 18 m (3 s at 6 m/s), so both are always heard at full strength.
-  4. **Audible from behind**: never culled by the camera view or occlusion; an attacker behind the Driver keeps its full level but gets a gentle low-pass (about 6 kHz) so "behind" sounds different from "in front".
+  4. **Audible from behind**: never culled by the camera view or occlusion; an attacker behind the Master keeps its full level but gets a gentle low-pass (about 6 kHz) so "behind" sounds different from "in front".
   5. With rule 1 above (the 4 dB dip of the gun and other enemies), the tell is the clearest sound in the mix for its 0.5-0.6 s.
 - **Voice caps:** at most 8 enemy hits, 3 Glowplug loops, 6 Siphon loops, 2 Knockers and 12 factory loops at once. Each cap keeps the nearest ones and drops the rest quietly.
 - **Never the same sound twice in a row:** every one-shot has 3 or more variants and ±3% random pitch.
-- **Distance:** everything outside the warm ring loses its top end with distance faster than inside, because the cold air makes the world sound dead.
+- **Distance:** everything outside the warm ground loses its top end with distance faster than inside, because the cold air makes the world sound dead.
 
 ---
 
@@ -61,7 +61,7 @@ The Grand Engine is the world's only warm sound (chapter 1). Everything else is 
 | **Shift** (the skill moment) | The gear drop. A good shift lands with a clean iron clunk, a perfect one with a heavier clunk and a short bark from the exhaust; a missed one grinds. **Reward set A or B: the director is still picking (listening page, Part 1)** | Reward sounds per the A/B pick |
 | **Heat layer** (Lab v36, not in the game yet) | Hot: the idle lifts, iron ticks, steam weeps. Red (0.75+): tin rattles and a warning knock. Past the limit: the knock doubles and pulses miss | Under the engine, never above -10 |
 | **Ship** | Bars drop onto the P2 shelf; the steam blows off as the heat drops | -8 |
-| **Stall / going cold** | Within 0.3 s the engine and the factory sag and stop; a cough; cooling ticks; **then the wind comes in**. Nothing else in the game sounds like this | Never ducked |
+| **Going cold** | Within 0.3 s the engine and the factory sag and stop; a cough; cooling ticks; **then the wind comes in**. Nothing else in the game sounds like this | Never ducked |
 | **Burn view (F, at the Pulpit)** | The mix moves inside the engine: the firing chambers close up, with the exhaust far behind | Same levels, closer |
 
 ### 2.3 The firing order and the arms (PROPOSED)
@@ -86,7 +86,7 @@ All machines belong to the warm family: iron, brass, steam and oil, old and heav
 | **Picking up bars** | A short scrape and a clatter into the pack | One-shot | |
 | **The Pulpit and the Lectern lever box (Locked)** | Stone steps underfoot (two stairs inward); the lever: a long iron throw with a latch; the 7 shift lamps tick as they light; the rev dial needle buzzes in the red zone | One-shots | The lever pull is the "go" before the ignition: it must feel heavy |
 | **Inspection Port (Locked)** | Through the bronze grate the Casting Wheel and the cylinder fires are heard closer: an open, warm roar coming up | Positional | A small listening window into the god |
-| **Flywheel (Locked: Flywheel Throne)** | A deep, slow whoosh on each turn, felt more than heard; it spins down slowly when the engine stalls | Loop, follows the RPM | The longest tail of any machine: the last thing to stop |
+| **Flywheel (Locked: Flywheel Throne)** | A deep, slow whoosh on each turn, felt more than heard; it spins down slowly when the engine goes cold | Loop, follows the RPM | The longest tail of any machine: the last thing to stop |
 | **Drills** | A rhythmic grinding bite into frozen ground, with ice crunch in cold ore and a duller thud in thawed ore | Loop | Drills in thawed veins sound warmer (frost look: veins thaw with their ground) |
 | **Belts** | A soft rubber-and-roller rumble, items ticking across the joins | Loop, one per 8 m of belt heard | Quiet: the factory must never mask the engine |
 | **Inserters** | A small piston hiss and a grab *clack* | One-shot | Many at once blur into a soft ticking: good, that is "the factory is alive" |
@@ -97,15 +97,15 @@ All machines belong to the warm family: iron, brass, steam and oil, old and heav
 ---
 
 ## 4. Places (PROPOSED)
-The rule: **near the engine it is warm and thick; far away it is wind and dry cold, with no life anywhere outside the ring** (GM world bed, chapter 1).
+The rule: **near the engine it is warm and thick; far away it is wind and dry cold, with no life anywhere outside the warm ground** (GM world bed, chapter 1).
 
 | Place | The sound of it |
 |---|---|
 | **Home: the court** (147 m, symmetric; Locked ld-gasket-far) | The engine bed, the factory and dust underfoot. Every face sounds the same until it is opened (the court is symmetric). Wind is softened |
-| **The warm ring / build area** (heat = build area, Locked 12-02) | Inside, no frost sounds. **At the frost line** the engine falls away over about 10 m, the wind rises and footsteps change from dust to frozen crunch. The first fire rolls the thaw out in about 5 s, and an opened face moves its front at 2 m/s (art-frozen-ground): a wave of ice cracking and dripping goes out with it |
+| **The warm ground / build area** (heat = build area, Locked 12-02) | Inside, no frost sounds. **At the frost line** the engine falls away over about 10 m, the wind rises and footsteps change from dust to frozen crunch. The first fire rolls the thaw out in about 5 s, and an opened face moves its front at 2 m/s (art-frozen-ground): a wave of ice cracking and dripping goes out with it |
 | **The ore rings** (ring 0 at 14.5-16.5 m, ring 1 32-38 m, ring 2 56-66 m) | Frozen ore pings when struck and creaks in the cold; thawed ore sounds dull. Ring 2 lies outside the wall, so it is wind country |
 | **The Gasket wall and the 25 m port** (Locked) | The wall cuts the wind: walking through the port, the wind rises on the outside and falls on the inside within a few steps. The port gives a short slap-back echo of the engine. A Blow-by front hitting the wall gives a long hollow roar along it |
-| **The desert outside** | Wind over stone and frozen sand, hoarfrost creak, ice ticks, the Driver's breath. Long empty pauses. No birds, insects or any life (GM, chapter 1) |
+| **The desert outside** | Wind over stone and frozen sand, hoarfrost creak, ice ticks, the Master's breath. Long empty pauses. No birds, insects or any life (GM, chapter 1) |
 | **Ruins of the Ancients** (culture styles: bore temples, gear liturgy, firing-order script; Locked art-culture) | **Bore temples:** a big round space with a long tail; the wind plays the bore like an organ pipe, one held note per temple. **Gear liturgy:** frozen gear trains click now and then as the cold works them. **Firing-order script walls:** short echoes; mechanisms left by the Ancients answer in 1-3-4-2 |
 | **The nest (burrow)** (Locked sys-nest) | See chapter 5 Sound: a hot, wet, crowded hole in the cold, full of scraping and the slurp of stolen fuel. **Cleared:** silence, then a slow warm crackle (the Warm Crater, a new fuel later) |
 | **The Cold Smoke** (Locked edge) | From Home, a far, low, endless roar from the edge, felt more than heard: the God Engines' last breath. Inside, sound goes thick and close, high frequencies fade, and things you can't see yet are heard first |
@@ -116,6 +116,7 @@ The rule: **near the engine it is warm and thick; far away it is wind and dry co
 ---
 
 ## 5. Creatures and raiders (PROPOSED)
+**Raider sound redo: DECIDED (director, listening round 2: "New is right, keep it"; "the enemy sound effects are a lot better").** Real recordings (Freesound CC0 and Sonniss GDC 2017, logged), layered and pitched down, with the hidden breath layer; realistic, heavy, dangerous, never comic. Tell timings unchanged. Tool: `tools/sound/render_raiders_v2.py`; game tells: `ArtSource/Sound/RaiderSet/*_v2.wav`. The descriptions below still hold as the design; the sounds are now the v2 set.
 **The faults.** Every raider is an engine fault made into a creature (Lexicon R3). It sounds mechanical and wrong, never animal: no growls, roars or cries. **One exception (DECIDED, director 12-03; GM ch 5): a hidden breath layer, pitched down and inside the metal, felt but never heard as an animal. No open roar ever.** Sound must tell every enemy apart by ear in a mixed raid.
 
 | | **Siphon** | **Glowplug** | **Knocker** |
@@ -155,7 +156,7 @@ The rule: **near the engine it is warm and thick; far away it is wind and dry co
 No horn, siren or countdown (raids must not feel like waves, Locked). "Birds rising" is out: the world is dead (GM gap, chapter 1).
 
 ### 5.6 The nest (burrow; Locked sys-nest)
-- **From outside:** a low wet churning from a hole in the ground, warm steam hissing out, and Siphon gurgles echoing up. It is the only place outside the ring that sounds *alive*, and that is what makes it wrong.
+- **From outside:** a low wet churning from a hole in the ground, warm steam hissing out, and Siphon gurgles echoing up. It is the only place outside the warm ground that sounds *alive*, and that is what makes it wrong.
 - **Inside the fight:** crowded and close; the tough nest fight is where you first learn the **airstrike** (section 7).
 - **Cleared:** the churning stops, the steam thins, and then the Warm Crater begins: a slow, warm crackle like coals settling. You will come back here for a new fuel later.
 
@@ -199,11 +200,11 @@ Sizes from Systems' ladder v0, option B: Siphon 1.3 m, Glowplug ~3 m long (1.5 m
 - **Death:** one last try to fire, a cough, a long iron groan as it collapses, then the engine stops. Silence, then the slow warm crackle of the Warm Crater (the same moment as the nest cleared, 5.6).
 - **Gaps:** the violet firebox needs a colour card (Art); its Ancient metal ring depends on who the Siphons are (D4); the tell length is a Systems knob; whether the herald Knocker escorts it (Systems).
 
-## 6. The Driver (the player) (PROPOSED)
+## 6. The Master (the player) (PROPOSED)
 | Action | Sound | Note |
 |---|---|---|
-| **Footsteps** | Dust in the warm ring, frozen crunch outside, stone on the stairs and in ruins, brass grate on the Pulpit deck, metal on machines | The ground tells you where the heat ends |
-| **Breath** | Short puffs in the cold, more the further out; none in the warm ring | Tied to the frost, not to stamina |
+| **Footsteps** | Dust in the warm ground, frozen crunch outside, stone on the stairs and in ruins, brass grate on the Pulpit deck, metal on machines | The ground tells you where the heat ends |
+| **Breath** | Short puffs in the cold, more the further out; none in the warm ground | Tied to the frost, not to stamina |
 | **Sprint / dash** | Heavier steps, a sharp breath, a cloth snap on the dash | The dash dodges a Glowplug pounce: it should feel quick |
 | **Gun** (Locked: 10 shots/s, 30-round magazine, 1.8 s reload, falloff 12-25 m) | A dry, punchy rattle with an iron action: an engine-built gun, not modern. **3 variants rotate each shot** so 10/s never sounds like a machine-gun loop. The last 5 rounds add a thinner click so you hear the magazine running out | -8. Tail shorter than 0.1 s, so 10/s stays clear |
 | **Reload** (1.8 s) | Magazine out, in, a heavy bolt slam right at 1.8 s | The slam = ready |
@@ -238,12 +239,12 @@ Parked. When it opens, the recommendation is **"the god is the instrument"**: a 
 
 ## 11. How we make the sounds
 - **Engine:** the Mechanic Lab synth (`studio-board/studio.html`), ported to the game as `EngineVoice.cs`. Offline renders use `tools/sound/render_heat.js`.
-- **Creature sketches:** synth only (`tools/sound/render_glowplug.js`; Siphon and Knocker next), so no licence is needed. Final sounds may layer recorded CC0 metal and foley, logged first.
+- **Creature sounds:** the v1 sketches were synth only (`render_glowplug.js`, `render_raiders.js`). The DECIDED v2 set layers logged recordings (Freesound CC0, Sonniss GDC 2017) via `render_raiders_v2.py`; every source has a row in the licence log.
 - **Loudness check:** `tools/sound/match_ab.py` (gated RMS -20 dBFS, peaks capped at -1 dBFS for A/B), plus the game's logged mix offsets (`reports/Sound - loudness offsets.md`).
 
 ## 12. Gaps for chapter 11
 1. **One engine voice or one per arm** (16 fires, 1-3-4-2)? The engine brief asks this; Draft 1 is "6 in a row".
-2. **How fast frost comes back after a stall** (a minute in World environment v0; not in the locked rule). The sound of the returning ice needs the number.
+2. **How fast frost comes back after the engine goes cold** (a minute in World environment v0; not in the locked rule). The sound of the returning ice needs the number.
 3. **Ruin stages:** does the player hear the dead engine and the cranking in the first minutes? (Engine brief.)
 4. ~~Knocker charge tell~~ **Closed (C4 locked):** `fight_knocker_charge_tell_s` = 0.6, three knocks, with an event for the UI flare. Game file: `ArtSource/Sound/RaiderSet/knocker_charge_tell.wav`.
 5. **Siphon lanterns:** Art's swarm-of-lights test (art-palette) decides whether every Siphon carries one. If not all do, the rattle goes on the ones that do.

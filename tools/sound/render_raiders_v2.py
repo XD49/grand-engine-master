@@ -215,15 +215,16 @@ def siphon_swarm():
     return y
 
 # ---------------- the Glowplug: heat, pressure and a gas jet; the inhale before the pounce ----------------
-def glowplug_tell_core():  # 0.53 s: rising torch whine and sizzle in 3 steps (0 / 0.167 / 0.333), then the click at 0.500
+def glowplug_tell_core(semis=0):  # semis: the second pouncer's tell is +3 st, same timing (only the sounds are re-pitched); 0.53 s: rising torch whine and sizzle in 3 steps (0 / 0.167 / 0.333), then the click at 0.500
     n = int(0.53 * SR); y = np.zeros(n)
-    torch = fade(glide(seg("fs453408", 5.0, 1.2), -7, 3), 0.01, 0.03)[: int(0.5 * SR)]
+    P = (lambda x: pitch(x, semis)) if semis else (lambda x: x)
+    torch = fade(glide(seg("fs453408", 5.0, 1.2), -7 + semis, 3 + semis), 0.01, 0.03)[: int(0.5 * SR)]
     y[: len(torch)] += bp(torch, 900, 8000) * np.linspace(0.5, 1.0, len(torch)) * 1.5
     for i, t in enumerate([0, 0.167, 0.333]):
-        sz = hp(seg("fs396240", 0.12 + 0.5 * i, 0.17), 2500) * db(20 + 3 * i); a = int(t * SR); y[a: a + len(sz)] += sz[: n - a]
-        tk = hp(hit("parry", 0.10, 0.03), 2500) * db(-12 + 2 * i); y[a: a + len(tk)] += tk[: n - a]
-    inh = breath("fs676477", 0.03, 0.5, st=-7, cut=900, g=-14); y[: len(inh)] += inh[:n]                    # the inhale, felt
-    c = hp(hit("parry", 0.10, 0.03), 1800) * 0.6; a = int(0.5 * SR); y[a: a + len(c)] += c[: n - a]          # the dodge cue
+        sz = hp(P(seg("fs396240", 0.12 + 0.5 * i, 0.17)), 2500) * db(20 + 3 * i); a = int(t * SR); y[a: a + len(sz)] += sz[: n - a]
+        tk = hp(P(hit("parry", 0.10, 0.03)), 2500) * db(-12 + 2 * i); y[a: a + len(tk)] += tk[: n - a]
+    inh = breath("fs676477", 0.03, 0.5, st=-7 + semis, cut=900, g=-14); y[: len(inh)] += inh[:n]                    # the inhale, felt
+    c = hp(P(hit("parry", 0.10, 0.03)), 1800) * 0.6; a = int(0.5 * SR); y[a: a + len(c)] += c[: n - a]          # the dodge cue
     y = np.tanh(y / np.percentile(np.abs(y), 99.5) * 0.7)  # tame the odd spark spike so the whole 0.5 s climb carries
     fl = int(0.03 * SR); y[-fl:] *= np.linspace(1, 0, fl)
     return y
@@ -286,3 +287,4 @@ if __name__ == "__main__":
         gd = sys.argv[sys.argv.index("--game") + 1]; os.makedirs(gd, exist_ok=True)
         t = knocker_tell_core(); assert len(t) == int(0.6 * SR); write(os.path.join(gd, "knocker_charge_tell_v2.wav"), t, True)
         g = glowplug_tell_core(); write(os.path.join(gd, "glowplug_tell_v2.wav"), g, True)
+        gb = glowplug_tell_core(3); assert len(gb) == len(g); write(os.path.join(gd, "glowplug_tell_b_v2.wav"), gb, True)  # second pouncer, +3 st

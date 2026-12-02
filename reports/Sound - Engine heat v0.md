@@ -72,3 +72,6 @@ Builds with gas (`0.008 + 0.06 * throttle * x²` per second), over-rev (`0.12` p
 
 ## Checked
 Offline render: with heat at 0, or `heatLvl` at 0, the new page gives the same samples as the old one (difference 0, idle, pulling and off).
+
+## LOCKED: director, round 6 (2026-12-03 20:15)
+The heat tone is **C (two beating squares) turning into B (bitcrushed square) at 70% heat**, at half range. The director picked "Late (70%)" with the note "I like C". Lab preset: `heatSq` on, `heatSqMode` 4, `heatSqRange` 0.5, `heatSqX` 0.7. To render: `node tools/sound/render_heat.js studio-board/studio.html <out> --round6`, tag X70. The shift cue at -4 dB still clears it (+8.1 to +8.8 dB broadband). Next: the Unity port with this preset.
