@@ -102,3 +102,10 @@ Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight ret
 - DECIDED 2026-12-03 20:16-20:17: of-sys-third-hour = GROW; of-sys-tier3-resource = CLINKER. Marked in both explore files. Coder spec: reports/Systems - Tier 3 and Grow Coder spec.md ([BUILD]/[NUMBER] tags; tier_cols 2,5,8 + tier_pry_min 0,0,330; Grow table nests 6-11; steel window steel_red_margin 8; clinker drop/burn; 2 recipes + forge; 9 techs.csv rows; tiers.csv tier 3 target 210->125). GM asked for the 9 tech names (pending). Uncommitted.
 - GM tech names folded into the Coder spec (Hot casting, Clinker firing, Steel plate, Refining IV, Heat cores, Bolted plating, Steam lines, Heavy charges, Engine tolerance IV); fired steel -> tempered steel (TemperedSteel, tempered_share); tier 3 = "Clinker and the north". Uncommitted.
 - Card board/of-sys-tier3-names.json (all GM names* / change some / wait; 11 names + tier 3 row). Uncommitted.
+
+## 2026-12-03 (night): STOP POINT (chat long)
+- Done and committed by the Lead: second- and third-hour sheets, bot brief P1+P2, new-knobs spec, tier 3 plan (CLINKER, DECIDED), GROW (DECIDED), Tier 3 and Grow Coder spec (a1973b2), names card of-sys-tier3-names (2d76eec, on the board).
+- Waiting on the director: of-sys-first-hour, of-sys-d1-fillers, of-sys-second-hour, of-sys-tier3-names, concept 13 + B (Art).
+- When names are picked: update spec §6/§8 and tiers.csv row if any change.
+- Ideas for the next queue (ask the Lead first): tier 4 "The logistics leap" content plan (side 4 bar waits at 330); fourth-hour sheet once tier 3 is built; Seizer v2 vs concept 13 if Art picks it.
+- Queue otherwise empty.
