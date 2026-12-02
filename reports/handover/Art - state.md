@@ -12,7 +12,7 @@ Updated 2026-12-02 by the Office Art Director. Keep this current so the move bac
 | # | Job | Status | Files |
 |---|---|---|---|
 | 1 | This state file | done | `reports/handover/Art - state.md` |
-| 2 | Offering Table picture for GM's names batch 2 (DRAFT name; "bar shelf" on screen) | **v01 done** (2D sheet, drawn in Python/PIL, no GPU) | `reports/board/img/Art - Offering Table v01.png`; script `tools/art2d/draw_offering_table_v01.py` |
+| 2 | Offering Table picture for GM's names batch 2 (DRAFT name; "bar shelf" on screen) | **v02 done** (2D sheet, Python/PIL, no GPU). v02 = Inspection Port bronze `#A57A3E` from its game model + GM's pillar lore (one row = one arm's 4 inline cylinders). v01 kept | `reports/board/img/Art - Offering Table v02.png` (v01 beside it); scripts `tools/art2d/draw_offering_table_v0{1,2}.py` |
 | 3 | World Book art layer: ch 1 (world in one page) | **v0 written** (PROPOSED parts marked) | `reports/world-book/01 - The world in one page - Art.md` |
 | 4 | World Book art layer: Glowplug sample entry | **v0 written** (sheet plan; sheet itself needs Blender/Eevee, GPU gated) | `reports/world-book/05a - Glowplug - Art.md` |
 

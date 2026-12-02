@@ -18,7 +18,7 @@ The only picture so far is the grey box `board/img/Art - Glowplug v0.png` (shape
 
 ## 2. Shape (grey box v0 kept, two PROPOSED changes)
 - **Kept:** a flat arrow, 1.8 m nose to tail and 0.9 m high, against the Siphon's tall hunch. The head is a real glow plug: hex body, threads, a tip. Four coiled-piston legs and a cut-cable tail with copper ends. Back fins are bent scrap plates.
-- **PROPOSED A (answers GM gap 5, the close bite):** the forelegs end in **hooked piston rods**, two hooks each, made from snapped con-rod ends. They read as claws at 5 m without being animal paws. The 20 dps close claw comes from these.
+- **PROPOSED A (answers GM gap 5, the close bite; GM agrees 2026-12-02):** the forelegs end in **hooked piston rods**, two hooks each, made from snapped con-rod ends. They read as claws at 5 m without being animal paws. The 20 dps close claw comes from these.
 - **PROPOSED B (the tell must read from the iso camera):** a **heat collar** of three thin cooling rings behind the plug tip, 0.25 m across.
   - When it's cold they're rust, the same as the body.
   - In the tell they light from the tip back, ring by ring, over the 0.5 s crouch.
@@ -31,7 +31,7 @@ The only picture so far is the grey box `board/img/Art - Glowplug v0.png` (shape
 | Legs (pistons) | blued steel `#4E5A6E`, burnished `#A39784` on the piston rods | stolen machine parts, so the Master's steel shows through the rust |
 | Plug head | dull iron `#5C5852`, hex flats `#7E7A72` | a stolen **Ancient** part: the one piece of cast iron on it |
 | Tail cable | dark rubber `#4A4646`, copper ends `#D9773A` | the copper matches the copper bar colour |
-| Eyes | dim ember `#B8452E`, low emissive | **not** danger red (Knocker only) and **not** the tell orange; they read at night, never as a threat light |
+| Eyes | dim ember `#B8452E`, low emissive (GM agrees 2026-12-02) | **not** danger red (Knocker only) and **not** the tell orange; they read at night, never as a threat light |
 | The tell | tip `#FF7040` → `#FFD98A` at peak; collar rings `#FF7040` | locked tell orange, then white heat at the leap |
 | Death | a crack of `#FFD98A` from the tip, then a spark streak in ember `#FF7A26` toward the engine | GM lore: the stolen heat runs home |
 
@@ -59,6 +59,6 @@ One 1600 × 1000 sheet, the same layout as the GM's asks:
 
 ## 6. GAPS (listed, not fixed)
 1. `board/img/Art - Glowplug v0.png` labels the player **"Driver"** and shows a **4 m** leap. Locked: from up to 10 m. The v0 picture stays as history; the s1 sheet replaces it in the book.
-2. **Red eyes vs danger red:** GM's brief says "two small red eyes". The grey-box colour plan keeps danger red for the Knocker alone, so §3 proposes a dim ember instead. GM to agree.
+2. ~~Red eyes vs danger red~~ **Closed with GM (2026-12-02):** dim ember `#B8452E`; danger red stays the Knocker's alone. Still PROPOSED for the director's card.
 3. **The tell at iso distance:** the locked tell is a head glow. Is it readable from the factory camera? PROPOSED B (the collar) is Art's answer; it needs the bot or the director to see it in play.
 4. **Sound sync:** the collar lights ring by ring over 0.5 s. Sound's rising hiss (GM hook) should rise on the same three steps, so the eye and the ear count the same fuse. Sound to confirm.

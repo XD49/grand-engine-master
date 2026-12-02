@@ -46,7 +46,7 @@ One frame that the whole book opens on. GM's brief, made concrete:
 | Sky | dawn / day / dusk / night / deep night, top and horizon pairs | palette v2 (locked) |
 | The Cold Smoke | smoke band `#6B5A4A`; fog per sky state | palette v2 |
 | Heat (emissive) | ember `#FF7A26`, white heat `#FFD98A`, top blue `#73B3FF` | Style Guide v0 |
-| Ancient metals | stone `#8A8070`, cast iron `#5C5852`, bronze `#8C6A3E`, aged brass `#B08A48`, burnished brass `#D8A24A` | stone/iron/bronze/aged brass are PROPOSED (`Art - Offering Table v01.png`); brass `#D8A24A` is Style Guide |
+| Ancient metals | stone `#8A8070`, cast iron `#5C5852`, bronze `#A57A3E` (dark `#7A5A30`, worn `#C99A52`, from the Inspection Port game model s0; always darker than the lever box brass), aged brass `#B08A48`, burnished brass `#D8A24A` | stone/iron/aged brass are PROPOSED (`Art - Offering Table v02.png`); bronze = `Art - Inspection Port game model s0.md`; brass `#D8A24A` is Style Guide |
 | The Master's work | steel `#6B6E78`, hi `#8E9199`, lo `#4C4F57`; "yours" signal yellow `#F2B226` | Style Guide v0, grey-box colour plan |
 | Enemies | rust red `#6A2E28` (Knocker `#7A3A2E`), tell orange `#FF7040`, danger red `#FF3B2E` (Knocker only) | grey-box colour plan (locked) |
 | Never | albedo darker than `#404040` on anything the player looks at | Style Guide v0 |
@@ -58,7 +58,7 @@ One frame that the whole book opens on. GM's brief, made concrete:
 | **The Master's** (factory, belts, drills, walls) | bolted steel plate, welds | boxes, bolts, plain stencils, **no script** | oil and soot at joints; scratches on edges you touch; never rust-red (red belongs to enemies) |
 | **Enemies** (Siphon, Glowplug, Knocker) | scrap: rusted sheet, cable, stolen parts | spikes, asymmetry, one light each | rust red base; the only lights are lanterns and the tell |
 
-**PROPOSED rule:** brass belongs to the Ancients alone. The Master's machines never get brass trim, so the eye reads "old god" vs "my machine" at once. Brass is held darker than "yours" yellow (see the Offering Table v01 check strip).
+**PROPOSED rule:** brass belongs to the Ancients alone. The Master's machines never get brass trim, so the eye reads "old god" vs "my machine" at once. Brass is held darker than "yours" yellow (see the Offering Table v02 check strip).
 
 ## 5. Sheets this chapter needs (plan)
 | # | Sheet | Method | GPU? | Status |
