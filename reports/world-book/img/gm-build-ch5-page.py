@@ -38,7 +38,7 @@ build("ch5", 5, "Creatures and Raiders", "05 - Creatures and raiders",
       ],
       [("D17", "The Seizer's violet firebox", "Waiting on Art's colours card."),
        ("D4", "Who the Siphons are", "GM pick (PROPOSED): the Ancients' last tenders, who kept only one rite: stealing fire."),
-       ("Name", "The nest's name", "Still to make (ch6)."),
+       ("Name", "The nest's name", "On the board (G1). GM pick: the Sump, where the drained fuel runs down."),
        ("D15", "Enemy rust and the value floor", "DECIDED 12-02: the floor is lowered to #383838; raiders stay #6A2E28.")],
       "Pictures are Art's existing sheets, cropped.")
 

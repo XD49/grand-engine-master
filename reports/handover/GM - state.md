@@ -185,3 +185,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-03: Batch 3 (tiers 0-2) card v01 + explore md + script from Systems' live list: Lab->Test bench, Circuit->Coil, Electronics->Coil winding; rest kept; flags Rack, Batch queue I, Charge sockets I, Combo arm. ch11 G2 row. Uncommitted.
 - 12-03: Batch 3 card v02 (Systems' answers): Batch queue I -> Deeper tray; Charge sockets II/III -> I/II on screen; Rack GAP ("cards in your hand" vs cards gone). UI: all lengths fit. md + ch11 updated. Uncommitted.
 - 12-03: UI: Deeper tray (68/160 px) and Charge sockets I/II (97/101) fit. Batch 3 lengths all checked; only Rack waits (job GAP).
+- 12-03: WB sweep: ch3 (wheel + Lectern metal), ch4 (region names on board, old map STALE), ch5 (nest on board), ch6 (call-down + batch 3 cards, new gm-ch6-10/11.jpg; still-to-make trimmed), ch10 (call-downs carded) rebuilt. Builders updated + scratch masters synced. Uncommitted.
