@@ -184,3 +184,4 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-02 | of-rule-no-hazard-stripes LIFTED (director, office) | **Black-and-yellow stripes are ALLOWED again (the snowy-factory read is wanted). The Frostpunk-look rule stays. Engine motifs continue as extra marks, not replacements.** Replaces the no-stripes row above. | All |
 | 2026-12-02 | of-art-raider-value (detail) | **Value floor = #383838; raider bodies stay #6A2E28 (not lifted to #7A3A30).** Adds to the of-art-raider-value row above. | Art |
 | 2026-12-03 | of-art-metal-order (director, office look rule) | **Metal order: stone and iron, then dark bronze, then brass only where hands wear it.** | Art |
+| 2026-12-02 | of-sys-third-hour = grow (director, office board) | **Third hour = Grow (nests 6-11 grow); the tier 3 resource = clinker.** Spec: reports/Systems - Tier 3 and Grow Coder spec.md (tech names PROPOSED). Not applied yet (office). | Systems, GM |
