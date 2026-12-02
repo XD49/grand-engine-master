@@ -115,6 +115,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | G8 | **Region names** (Home, Outskirts, Wilds, Deep) are not locked. | ch4 GAP 3 | Not on screen in M1 (UI); a card later. |
 
 ## 7. Closed (kept so nobody reopens them)
+- **Hour 3: the north seal (DECIDED 12-03, of-ui-hour3-seal, (a)):** one line in the hint slot, "A second pry bar. The north seal will give." The big map marks each seal (open, can open, shut), and the seal glows in the world. Nothing new on the HUD; the compass stays Blow-by only. Prompt "Hold E  Pry open the north seal", win line "North side open." Still open (Systems, R2): show the line when the bar can be used, not when it is earned. UI spec §10D; ch9 page.
 - **HUD accent (DECIDED 12-03, board of-ui-hud-accent, (b)):** the HUD accent is `#F2B226`, the Master's yellow. `#D8A24A` and `#B08A48` stay the Ancients' brass, only where hands wear it.
 - **Tier 3 names (DECIDED 12-03, of-sys-tier3-names, all GM's):** Hot casting, Clinker firing, Steel plate, Refining IV, Heat cores, Bolted plating, Steam lines, Heavy charges, Engine tolerance IV; parts Tempered steel and Heat core; the tier 3 row is "Clinker and the north". See ch6 §2.
 - **Director REVISE (12-03), for the owners, not closed:** the rite icons go square with the carved-boss colours (UI); the codex look mixes cast plate's clean and grime with field tags' details and palette, keeps the brass-like edging, and has no hanging tag (UI); the Knocker multi-view gets a thicker shoulder joint (Art).
