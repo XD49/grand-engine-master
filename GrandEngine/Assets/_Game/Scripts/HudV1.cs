@@ -349,7 +349,7 @@ namespace GrandEngine
             }
             else if (Time.unscaledTime - brokenAt < 0.6f && brokenAt > gradeAt) { word = "RHYTHM BROKEN"; c = CSteelHi; a = 1f - Mathf.Clamp01((Time.unscaledTime - brokenAt - 0.45f) / 0.15f); }
             else if (Time.unscaledTime - brokenAt < 0.45f + 0.6f && brokenAt <= gradeAt && brokenAt > 0 && t >= 0.45f && t < 1.05f) { word = "RHYTHM BROKEN"; c = CSteelHi; a = 1f - Mathf.Clamp01((t - 0.9f) / 0.15f); }
-            else if (e.shifts.Count == 0) { word = "Hold Q to rev, press E in the window"; c = A(CSteelHi, 0.9f); a = 1f; GUI.Label(r, word, Txt(18, c)); return; }
+            else if (e.shifts.Count == 0 && !RevGauge.Shown) { word = "Hold Q to rev, press E in the window"; /* one shift hint only: with the rev gauge up, HudBurn's SHIFT line is it */ c = A(CSteelHi, 0.9f); a = 1f; GUI.Label(r, word, Txt(18, c)); return; }
             else return;
             Shadowed(r, word, Txt(38, A(c, Mathf.Clamp01(a)), true));
         }

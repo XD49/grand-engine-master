@@ -1,9 +1,15 @@
-# Coder handover (updated 2026-12-02 ~14:20, HUD rev gauge)
+# Coder handover (updated 2026-12-02 ~14:40, shift hint wording)
 
 Role now (director split 2026-12-02): FACTORY + ENGINE coder. Coder 2 (PC1) = FIGHT (Fight, Fronts, Nest, Gleaner, Gasket,
 Director, HudFight, HudSurges): stay out. I own the shared files (GameState, Knobs/knobs.csv, In, IsoCamera, Hud, Bootstrap,
 Layout, EngineCore, Engineer); Coder 2 may append fight_* rows at the END of knobs.csv only. Queue item 4 (later, after the
 director picks R1/R2): F camera REV view, then B2, then the x-ray.
+
+## DONE 2026-12-02 ~14:40: one shift hint (Lead; uncommitted)
+- hints.csv "band": now "Hold Q, press E when the needle is in the green" (quoted; the tutorial bot shows it).
+- HudV1 GradeTag: the first-burn line "Hold Q to rev, press E in the window" is skipped while RevGauge.Shown, so the REV
+  view keeps only HudBurn's "SHIFT: hold Q, press E when the needle is in the green". Director: no picture-in-picture of
+  the lever dial; the gauge is on-screen only. Tests 28/1 skipped; tutorial 1-12 pass; game_1..4 shots re-taken.
 
 ## DONE 2026-12-02 ~14:20: Lab-style HUD rev gauge (director lock via the Lead; uncommitted, sent to the Lead)
 - New RevGauge.cs (on the HUD object; Bootstrap + GymScene add it). Copy of the Lab DASH tach: needle = e.Rev every frame,

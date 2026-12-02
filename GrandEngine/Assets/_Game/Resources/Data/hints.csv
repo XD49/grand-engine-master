@@ -1,7 +1,7 @@
 id,trigger,text,skip_if
 pile,no pickup for 20 s in step 1 (the pile glints; no text),,count:pickup>=30
 add_ore,coal only in the engine for 4 s in step 2,"Add ore: coal burns, ore becomes bars",step>2
-band,released too early twice in step 4,Let go when the needle is in the band,step>4
+band,released too early twice in step 4,"Hold Q, press E when the needle is in the green",step>4
 cold,the engine goes cold the first time,Cold engine: the field runs at half speed,
 twin,3 off-beat strikes in step 6,Strike in time for a twin,step>6
 mix,3 ships with one ore only in step 11,Mix two ores for a combo,count:combo>=1
