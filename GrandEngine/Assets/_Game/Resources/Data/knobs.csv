@@ -48,7 +48,6 @@ raid_bounty_max,16,Raid-held bounty: most ore
 raid_bounty_x3,0.1,Raid-held bounty: chance it triples
 raid_held_escape,0.34,A raid is held if you stayed up and at most this share got away
 biter_every,0,1 Siphon in this many goes for the Driver from any range
-knocker_charge_hit,12,Damage of a Knocker's charge
 regen_delay,4,Seconds after a hit before the Driver heals
 regen_rate,8,Driver health healed per second
 siphon_carry,8,Ore a Siphon can carry
@@ -77,6 +76,8 @@ surge_ramp,0.03,Retune 3: each raid this play session is this share bigger than 
 surge_ramp_max,0.25,Retune 3: the surge ramp stops at this share
 bot_hold_side,1,Bot only: 1 = during the tell the bot walks to the raid side and stays in Fight there until the raid ends
 bot_no_ship,0,Bot only: 1 = the bot builds and mines but never ships; its burns flame out (R13)
+bot_aim_err_deg,4,"Bot only: aim jitter in degrees once it has settled on a target (was 1.8; it starts at 7 or this, whichever is more)"
+bot_react_s,0.3,"Bot only: seconds before it fires at a new target"
 world_seed,2,Test only: 0 = a new world each start; any other number = the same world and start every time
 wall_hp,60,"Wall v3: hit points of one wall tile (Factorio stone-wall rate: a Siphon ~60 s alone, a pack of 8 ~8 s)"
 snd_new_engine_db,3.4,"#25 new mix (F7): ignition, shift and strike cues, dB from today (Sound round 2: +3.4)"
@@ -94,13 +95,7 @@ snd_new_ui_db,-13,"#25 new mix: research, milestone, stage, surge cues, dB from 
 snd_fight_duck_db,-8,"#25 new mix: factory cues are ducked this much in a fight or raid"
 wall_chew_max,6,"Wall v3 gather: at most this many raiders chew one wall tile at once; the rest take the tile beside it"
 wall_gather_m,6,"Wall v3 gather: a raider at the wall joins a tile being chewed within this many metres"
-hunter_hp,8,"#36 hunter: hit points (about 2.5 s of steady fire at 60% hits)"
-hunter_speed,6,"#36 hunter: m/s, just under the Driver's sprint (6.75)"
-hunter_pounce_dmg,12,"#36 hunter: pounce damage"
-hunter_bite_dps,6,"#36 hunter: bite damage per second up close"
 hunter_pounce_tell_s,0.5,"#36 hunter: crouch with the head glowing before the leap"
-hunter_pounce_m,4,"#36 hunter: leap length (a straight line)"
-hunter_leap_s,0.3,"#36 hunter: leap time (Coder's guess)"
 hunter_recover_s,1.5,"#36 hunter: stuck after a leap"
 hunter_pounce_gap_s,0.8,"#36 hunter: after one pounce ends, the next hunter may start (Coder's guess)"
 hunter_points,2,"#36 raid points per hunter"

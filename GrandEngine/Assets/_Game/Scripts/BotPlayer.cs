@@ -880,7 +880,12 @@ namespace GrandEngine
         // ---- Build A item 6: fight like a person, in Fight mode, with aim error ----
         // A new target takes a reaction time. The aim starts a few degrees off and settles while you track;
         // it lags a moving target and gets worse while you walk. Shots are real raycasts, so misses are misses.
-        public const float AimReact = 0.3f, AimErrStart = 7f, AimErrFloor = 1.8f, AimSettle = 0.8f, AimLag = 0.12f, AimWalkErr = 1.5f, TurnRate = 540f;
+        // knobs bot_react_s (delay before firing at a new target) and bot_aim_err_deg (aim jitter once settled; was 1.8): a bot that
+        // misses like a person, so Siphons can reach it. The starting error is never below the settled one.
+        static float AimReact => Knobs.Get("bot_react_s", 0.3f);
+        static float AimErrFloor => Knobs.Get("bot_aim_err_deg", 4f);
+        static float AimErrStartNow => Mathf.Max(AimErrStart, AimErrFloor);
+        public const float AimErrStart = 7f, AimSettle = 0.8f, AimLag = 0.12f, AimWalkErr = 1.5f, TurnRate = 540f;
         public int shots, hits;
         Component aimAt; float aimT; Vector2 aimBias; Vector3 aimLast, aimVel;
 
@@ -893,11 +898,11 @@ namespace GrandEngine
         {
             if (!g || En.Dead) return;
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
-            if (g != aimAt) { aimAt = g; aimT = 0; aimBias = Random.insideUnitCircle * AimErrStart; aimLast = gp; aimVel = Vector3.zero; }
+            if (g != aimAt) { aimAt = g; aimT = 0; aimBias = Random.insideUnitCircle * AimErrStartNow; aimLast = gp; aimVel = Vector3.zero; }
             aimT += dt;
             aimVel = Vector3.Lerp(aimVel, (gp - aimLast) / dt, 1f - Mathf.Exp(-8f * dt)); aimLast = gp;
             float k = Mathf.Clamp01(aimT / AimSettle);
-            float err = Mathf.Lerp(AimErrStart, AimErrFloor, k) + (In.FakeMove.HasValue && In.FakeMove.Value.sqrMagnitude > 0.01f ? AimWalkErr : 0f);
+            float err = Mathf.Lerp(AimErrStartNow, AimErrFloor, k) + (In.FakeMove.HasValue && In.FakeMove.Value.sqrMagnitude > 0.01f ? AimWalkErr : 0f);
             var from = P + Vector3.up * 1.3f;
             var to = gp - aimVel * AimLag + Vector3.up * up;
             var dir = (to - from).normalized;
