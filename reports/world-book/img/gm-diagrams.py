@@ -74,9 +74,9 @@ def name_wall():
         ("The Cold Smoke", "The gods' last breath: a brown-black wall at the edge.", "Locked", ART + "/Art - Smoke front looks v0.png", (0.01, 0.12, 0.33, 0.30)),
         ("The Gasket", "The old seal round the court. Its openings are gates.", "Locked", ART + "/Art - Gasket port B v1.png", (0.02, 0.12, 0.33, 0.6)),
         ("The Blow-by", "Raids: the smoke leaking in, like burnt gas past a ring.", "Locked", ART + "/Art - Smoke front looks v0.png", (0.34, 0.39, 0.66, 0.59)),
-        ("Siphon", "A siphon drains. It steals fire by lantern light.", "Locked", ART + "/Art - Siphon final look v01.png", (0.0, 0.1, 0.62, 0.42)),
-        ("Knocker", "A knock pounds. It hammers the walls.", "Locked", ART + "/Art - Knocker final look v03.png", (0.0, 0.1, 0.62, 0.42)),
-        ("The Seizer", "An engine seizes. The giant that guards the nest.", "DECIDED", ART + "/Art - Seizer final look v01.png", (0.0, 0.1, 0.62, 0.42)),
+        ("Siphon", "A siphon drains. It steals fire by lantern light.", "Locked", ART + "/Art - Siphon final look v01.png", (0.0, 0.1, 0.575, 0.42)),
+        ("Knocker", "A knock pounds. It hammers the walls.", "Locked", ART + "/Art - Knocker final look v03.png", (0.0, 0.1, 0.575, 0.42)),
+        ("The Seizer", "An engine seizes. The giant that guards the nest.", "DECIDED", ART + "/Art - Seizer final look v01.png", (0.0, 0.1, 0.575, 0.42)),
     ]
     cols, gx, gy = 3, 48, 170; tw_ = (W - 2 * gx - 2 * 24) // 3; pic_h = 300; th = pic_h + 170
     for i, (name, lore, st, path, box) in enumerate(tiles):
