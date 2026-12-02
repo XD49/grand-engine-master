@@ -250,6 +250,25 @@ namespace GrandEngine.Tests
             }
             Assert.IsEmpty(hits, "Casino words in player text:\n" + string.Join("\n", hits));
         }
+        // Item 7 (director 2026-12-02, option a): the power level (burn, surge, ship) no longer swells the heat edge, and the edge is a
+        // sum of sources that later upgrades add to.
+        [Test]
+        public void HeatEdge_IgnoresPowerLevel_AndSumsItsSources()
+        {
+            float s0 = Power.Surge, m0 = Power.SurgeMult;
+            try
+            {
+                Power.Surge = 0f; float flat = Power.HeatR, rad = Power.Radius;
+                Power.Surge = Power.SurgeTime; Power.SurgeMult = 3f; // the level a big burn or a ship's surge gives
+                Assert.Greater(Power.Level, 2f, "the surge should lift the power level");
+                Assert.AreEqual(flat, Power.HeatR, 1e-4f, "the heat edge must not swell with the power level");
+                Assert.AreEqual(rad, Power.Radius, 1e-4f, "the field radius must not swell with the power level");
+                Power.HeatSources.Add(() => 7f);
+                try { Assert.AreEqual(flat + 7f, Power.HeatR, 1e-4f, "an added source adds its metres"); }
+                finally { Power.HeatSources.RemoveAt(Power.HeatSources.Count - 1); }
+            }
+            finally { Power.Surge = s0; Power.SurgeMult = m0; }
+        }
         // Locked coder-integrity-0 (option c): integrity 0 = the engine goes dark. Machines and belts stop (Power.At = 0, the
         // factor Grid ticks every building with); walls, chests and the engine keep going. Mended above 0, they run again.
         [Test]

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace GrandEngine
@@ -9,7 +10,7 @@ namespace GrandEngine
     // It reaches Reach metres out from the wall and runs a little past the engine's corners. Each stage reaches further.
     public static class Power
     {
-        public const float BaseReachOld = 24f, ReachPerStage = 8f, Overhang = 6f, SurgeTime = 40f, BlackoutTime = 25f, BurnReach = 0.06f;
+        public const float BaseReachOld = 24f, ReachPerStage = 8f, Overhang = 6f, SurgeTime = 40f, BlackoutTime = 25f;
         public static float Surge, SurgeMult = 1f, Blackout;
         static readonly LineRenderer[] rings = new LineRenderer[4];
         static float shownR = -1f; static int shownMode = -1, shownSides = -1;
@@ -29,11 +30,20 @@ namespace GrandEngine
         }
         // how far out from the engine wall the field reaches (shown as "field N m")
         public static float BaseReach => Layout.FieldBase; // layout test bed: field_base_m (24 on today's map)
-        public static float Radius => Shape == 2 ? HeatR - EngineCore.Half : (BaseReach + ReachPerStage * Stage) * (1f + BurnReach * Mathf.Max(0, Level - 1f));
+        public static float Radius => Shape == 2 ? HeatR - EngineCore.Half : BaseReach + ReachPerStage * Stage; // item 7: no burn swell
         // Radial heat (Locked 2026-12-02, Systems' radial heat mechanic): R from the engine centre = heat_base_m + heat_per_stage_m x stage
-        // (+ heat_face_bonus_m per extra open face), x the burn swell. Each open face's own front rolls out from the face at heat_warm_mps
+        // (+ heat_face_bonus_m per extra open face). Each open face's own front rolls out from the face at heat_warm_mps
         // from when it opened (the south face: from the first ignite) until it reaches R. A sealed face is 0 (frozen).
-        public static float HeatR => (Knobs.Get("heat_base_m", 50f) + Knobs.Get("heat_per_stage_m", 15f) * Stage + Knobs.Get("heat_face_bonus_m", 0f) * Mathf.Max(0, EngineCore.SidesOpen - 1)) * (1f + BurnReach * Mathf.Max(0, Level - 1f));
+        // Item 7 (director 2026-12-02, option a): the burn swell is gone, so a ship (Level dropping) never pulls the edge back in.
+        // R is a sum of sources: upgrades and other things add theirs with Power.HeatSources.Add(() => metres). Keep every source
+        // one that never shrinks in play, so R never drops.
+        public static readonly List<System.Func<float>> HeatSources = new List<System.Func<float>>
+        {
+            () => Knobs.Get("heat_base_m", 50f),
+            () => Knobs.Get("heat_per_stage_m", 15f) * Stage,
+            () => Knobs.Get("heat_face_bonus_m", 0f) * Mathf.Max(0, EngineCore.SidesOpen - 1),
+        };
+        public static float HeatR { get { float r = 0f; for (int i = 0; i < HeatSources.Count; i++) r += HeatSources[i](); return r; } }
         static readonly float[] openAt = { -1f, -1f, -1f, -1f }, rf = new float[4];
         static int rfFrame = -1;
         static void TrackOpen()
