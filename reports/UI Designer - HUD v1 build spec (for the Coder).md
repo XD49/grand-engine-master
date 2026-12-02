@@ -336,3 +336,17 @@ These are PROPOSED: build them only once the director has answered that card. GM
 - **Snatch:** "Siphons took bars. Their trail leads into the smoke." Show it when the raid ends, and only if at least 1 bar was dropped on the trail.
 - **Cold Snap:** "The cold bites. Keep it fed." Show it at the start of the Snap. If a raid is on, show it after the raid, but only while the Snap is still running.
 - **Spilled Hauler:** "A spill, out in the frost. Gears and copper." Show it when the hauler spawns. The world label stays "Spill".
+
+## 13. Amendment 2026-12-03: D1 Cast plate look and its rivets
+- **The UI art direction is D1 Cast plate. The director's final answer was given on of-ui-codex-mix.** Clean, solid plates with light edge wear. The lettering voice stays H2 (ch9).
+- **Rivets: steel, DECIDED (director, D1 rivets card, R1).** This applies to the HUD plates (objective, trays, carry/power, prompt band), the gauge ring and the Log frame.
+  - **Size:** 5 × 5 px on the 960 × 540 grid (10 × 10 at 1080p).
+  - **Pixels:** a 1 px ink ring #15171A, a 3 × 3 head #8E9199, the top-left pixel lit #B4B7BE, and the bottom-right three pixels in shade #4C4F57.
+  - **Placement:** one rivet in each plate corner, inset 3 px. The gauge ring gets four, at 12/3/6/9 o'clock.
+  - **Never brass.** World brass is the Ancients'.
+  - **Never #F2B226.** The HUD yellow stays on bars and selection.
+  - Picture: `reports/board/img/UI Designer - D1 rivet colour check v01.png`.
+- **Still PROPOSED** (UI state file, "D1 Cast plate is final"):
+  - the Log edge inlays, Build corner caps and Build border in dark bronze;
+  - field labels in bone dim #B0A896;
+  - dropping D1's red corner on the Log.

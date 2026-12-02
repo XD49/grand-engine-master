@@ -50,3 +50,5 @@ This is the spec for the set. The rite names stay PROPOSED (P3-2); only the look
 - **Scaling:** only whole-number nearest-neighbour (×1, ×2, ×6, ×8); never smooth scaling.
 - **Page picture (16:9, S1):** `reports/board/img/UI Designer - Rite icons page v03.png`. Caption "Feed. Climb. Rev. Shift. Ship. Stop in time." (GM).
 - S2, v01 and v02 are kept for history only.
+
+- **Rivet colour update (2026-12-03):** the director picked **steel rivets** for D1 (R1: #8E9199 head, #B4B7BE lit, #4C4F57 shade). The Lead says steel applies to the rite icons too, so their four 2 × 2 corner rivets go from #5A4230 to steel. At 2 × 2: #8E9199 with the top-left pixel #B4B7BE. The masters in `rite-icons-final/` are **not redrawn yet**. That will be a v02 set in a new folder; the old masters stay as they are.
