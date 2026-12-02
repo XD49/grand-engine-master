@@ -30,6 +30,12 @@ The director hears sounds rather than reading about them: sketches go on the lis
 ### How to use the ladder (PROPOSED)
 - **Ducking:** in a fight the factory drops 8 dB (locked) and the running engine drops 3 dB. The Glowplug tell, the Knocker charge tell, the raid warning and the engine going cold are **never ducked**.
 - **Attack tells carry the warning alone** (the director turned down the HUD flare; tells live on the creature and in its sound). PROPOSED mix rule: while a tell plays, the gun and all other enemy sounds dip 4 dB (10 ms down, 150 ms back). The Glowplug tell stays at -6 dB, and its 3-9 kHz sizzle clears a busy raid by about 8 dB without the dip. The Knocker tell plays at -4 dB, because its low knock only ties with the gunfire and the Blow-by roar at -6; with the dip it clears the bed by about 6 dB. Checked by a band-energy mix test (gun at 10 shots/s, a swarm of 8, the Blow-by roar), not by ear.
+- **Tells say "now" and "from where"** (UI's Helldivers study, office/ui 215d93c: the HUD marker only says where, never when). PROPOSED rule for the Glowplug hiss and the Knocker's 3 knocks:
+  1. **Fully 3D on the attacker**: Unity AudioSource `spatialBlend` 1, `spread` 0, `dopplerLevel` 0, `priority` 0 (highest). Mono files only.
+  2. **The listener sits on the Driver, turned with the camera's yaw**, so left and right in the ears match left and right on screen. Not on the camera itself (the camera is high and behind, so every attacker would sound far and in front).
+  3. **No fade inside fight range**: custom rolloff, full volume to 15 m (fights are 5-15 m), then down to -12 dB at 40 m. A Glowplug pounces from 10 m and a Knocker charges from about 18 m (3 s at 6 m/s), so both are always heard at full strength.
+  4. **Audible from behind**: never culled by the camera view or occlusion; an attacker behind the Driver keeps its full level but gets a gentle low-pass (about 6 kHz) so "behind" sounds different from "in front".
+  5. With rule 1 above (the 4 dB dip of the gun and other enemies), the tell is the clearest sound in the mix for its 0.5-0.6 s.
 - **Voice caps:** at most 8 enemy hits, 3 Glowplug loops, 6 Siphon loops, 2 Knockers and 12 factory loops at once. Each cap keeps the nearest ones and drops the rest quietly.
 - **Never the same sound twice in a row:** every one-shot has 3 or more variants and ±3% random pitch.
 - **Distance:** everything outside the warm ring loses its top end with distance faster than inside, because the cold air makes the world sound dead.

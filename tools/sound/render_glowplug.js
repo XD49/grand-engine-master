@@ -181,3 +181,20 @@ const p = pounce(); put(seq, 4.0 + TELL_S + 0.03, p.L, -0.2, db(-8) * 2);
 put(seq, 5.2, stuck(), 0.3, db(-12) * 2);
 const d = death(); put(seq, 5.2 + STUCK_S + 0.45, d.L, 0.3, db(-8) * 2); // frees itself, then is shot
 writeWav(path.join(outDir, "glowplug_8_whole_beat.wav"), finish(seq, -18));
+
+// ---- game-ready files: the Glowplug tell (mono 44.1 kHz 16-bit, baked at -1 dBFS peak; the game sets the level) ----
+// glowplug_tell.wav = the first pouncer; glowplug_tell_b.wav = the second pouncer, +3 semitones (baked, not pitched in Unity,
+// because a pitched AudioSource would shorten the 0.5 s tell). Usage: node tools/sound/render_glowplug.js <out dir> --game <game dir>
+function monoWav(y) {
+  const fade = Math.round(0.005 * SR); for (let i = 0; i < fade; i++) y[y.length - 1 - i] *= i / fade; // end on silence
+  let pk = 0; for (const v of y) pk = Math.max(pk, Math.abs(v)); const g = Math.pow(10, -1 / 20) / pk, n = y.length, buf = Buffer.alloc(44 + n * 2);
+  buf.write("RIFF", 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write("WAVE", 8); buf.write("fmt ", 12); buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34);
+  buf.write("data", 36); buf.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) buf.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(y[i] * g * 32767))), 44 + i * 2);
+  return buf;
+}
+const gi = process.argv.indexOf("--game");
+if (gi > 0) { const gd = process.argv[gi + 1]; fs.mkdirSync(gd, { recursive: true });
+  for (const [f, semis] of [["glowplug_tell.wav", 0], ["glowplug_tell_b.wav", 3]]) { seed = 4242; const y = tell(semis);
+    fs.writeFileSync(path.join(gd, f), monoWav(y)); console.log("game:", f, (y.length / SR).toFixed(3) + " s mono"); } }

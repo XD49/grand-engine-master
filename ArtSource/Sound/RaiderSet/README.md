@@ -4,5 +4,15 @@ All 44.1 kHz mono 16-bit WAV, baked at -1 dBFS peak, so the game sets the level 
 | File | Event | Level | Volume | Notes |
 |---|---|---|---|---|
 | knocker_charge_tell.wav | Knocker charge tell (C4 locked: `fight_knocker_charge_tell_s` = 0.6) | -4 dB | 0.63 | Exactly 0.6 s: three knocks at 0, 0.2 and 0.4 s, each harder than the last; the charge starts as the clip ends. 3D on the Knocker. **The only warning** (the director turned down the HUD flare), so it is never ducked or dropped by the voice cap. While it plays, dip the gun and all other enemy sounds by 4 dB (10 ms down, 150 ms back up); never dip the tells themselves. Each knock has a hard iron "tak" on top. Fire it on the charge-tell event |
+| glowplug_tell.wav | Glowplug pounce tell (`hunter_pounce_tell_s` = 0.5) | -6 dB | 0.50 | 0.53 s: a rising whine and a sizzle that climbs in 3 steps (at 0, 0.167 and 0.333 s, with a small tick each, in sync with Art's 3-ring heat collar), then **the click at 0.500 s = the dodge cue**, then a 30 ms tail. Start it on the tell event. Never ducked. Made by `tools/sound/render_glowplug.js <out> --game ArtSource/Sound/RaiderSet` |
+| glowplug_tell_b.wav | The second Glowplug's tell when two pounce 0.35 s apart (live knob) | -6 dB | 0.50 | The same tell **3 semitones higher**, baked (do not pitch the AudioSource: that would shorten it). Both tells always play in full; the second never cuts the first |
+
+## 3D rule for attack tells (Coder 1; applies to all three files)
+The HUD marker says where, never "now", so the tell sound must say both (UI study, office/ui 215d93c).
+- AudioSource on the attacker: `spatialBlend` 1, `spread` 0, `dopplerLevel` 0, `priority` 0. Never culled by the voice cap, the camera view or occlusion.
+- The AudioListener sits on the Driver, turned with the camera's yaw (not on the camera), so left and right match the screen.
+- Custom rolloff: full volume out to 15 m, then down to -12 dB at 40 m.
+- An attacker behind the Driver keeps full level, with a low-pass of about 6 kHz, so "behind" is heard as behind.
+- While a tell plays: the gun and other enemy sounds dip 4 dB (10 ms down, 150 ms back up).
 
 If the size card makes the Knocker bigger, this knock may go lower in pitch later (same timing).
