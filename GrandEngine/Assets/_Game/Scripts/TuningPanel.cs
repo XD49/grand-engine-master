@@ -9,7 +9,7 @@ namespace GrandEngine
     // Resources/Data/knobs.csv (editor only; the other rows and columns are kept as they are). F2 shows / hides it.
     public class TuningPanel : MonoBehaviour
     {
-        public struct Row { public string key, label; public float def, lo, hi; }
+        public struct Row { public string key, label; public float def, lo, hi; public float[] quick; } // quick = one-tap value buttons beside the label
         public static readonly Row[] Rows =
         {
             new Row { key = "rev_punch",         label = "Curve punch",              def = 0.5f,  lo = 0.1f,  hi = 1.5f },
@@ -22,6 +22,9 @@ namespace GrandEngine
             new Row { key = "win_half",          label = "Green zone half width",    def = 0.045f, lo = 0.01f, hi = 0.12f },
             new Row { key = "rev_bog_s",         label = "Short-shift bog (s)",      def = 0.35f, lo = 0f,    hi = 1f },
             new Row { key = "lever_needle_ease", label = "Needle smoothing (0 = off)", def = 18f, lo = 0f,    hi = 40f },
+            // Piston fix A A/B (director 2026-12-03): feel follow 12 vs 18 live; the default stays 12
+            new Row { key = "piston_follow",     label = "Piston catch-up (0 = instant)", def = 12f, lo = 0f, hi = 30f, quick = new[] { 12f, 18f } },
+            new Row { key = "piston_top_tps",    label = "Piston top speed (turns/s)", def = 4f, lo = 2f,  hi = 6f },
         };
         public static bool Show = true;
         string msg = ""; float msgUntil;
@@ -54,8 +57,16 @@ namespace GrandEngine
             foreach (var row in Rows)
             {
                 float v = Knobs.Get(row.key, row.def);
-                GUI.Label(new Rect(r.x + 10 * s, y, w - 20 * s, 18 * s), $"{row.label}   {v.ToString("0.###", CultureInfo.InvariantCulture)}" + (Mathf.Abs(v - row.def) > 1e-4f ? $"   (draft 1: {row.def.ToString("0.###", CultureInfo.InvariantCulture)})" : ""), l);
+                GUI.Label(new Rect(r.x + 10 * s, y, w - 20 * s - (row.quick != null ? row.quick.Length * 48 * s : 0f), 18 * s), $"{row.label}   {v.ToString("0.###", CultureInfo.InvariantCulture)}" + (Mathf.Abs(v - row.def) > 1e-4f ? $"   (draft 1: {row.def.ToString("0.###", CultureInfo.InvariantCulture)})" : ""), l);
                 float nv = GUI.HorizontalSlider(new Rect(r.x + 10 * s, y + 20 * s, w - 20 * s, 14 * s), v, row.lo, row.hi);
+                if (row.quick != null)
+                    for (int q = 0; q < row.quick.Length; q++)
+                    {
+                        float qv = row.quick[q], bwq = 44 * s;
+                        var qr = new Rect(r.x + w - 10 * s - (row.quick.Length - q) * (bwq + 4 * s), y - 2 * s, bwq, 20 * s);
+                        bool on = Mathf.Abs(v - qv) < 1e-3f;
+                        if (GUI.Toggle(qr, on, qv.ToString("0.###", CultureInfo.InvariantCulture), btn) && !on) nv = qv;
+                    }
                 if (Mathf.Abs(nv - v) > 1e-5f)
                 {
                     nv = Mathf.Round(nv * 1000f) / 1000f;
