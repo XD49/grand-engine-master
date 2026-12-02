@@ -34,7 +34,7 @@
 >
 > One machine survived: **the Grand Engine**, the Ancients' masterpiece, built to turn the God Engines over the way a small starter engine turns a giant one. No one has known its rites since.
 >
-> **You are the Grand Engine Master.** You find it cold, learn its rites by hand (crank, feed, shift, ship), and each time you rebuild it, the frost pulls back further. Its noise draws what lives in the smoke. Side by side you wake its four arms, until it is strong enough to turn over the God Engine sleeping under Home. Then the world begins to thaw.
+> **You are the Grand Engine Master.** You find it cold, learn its rites by hand (crank, feed, shift, ship), and each time the engine completes a stage, the frost pulls back further. Its noise draws what lives in the smoke. Side by side you wake its four arms, until it is strong enough to turn over the God Engine sleeping under Home. Then the world begins to thaw.
 
 ## 3. The four truths every department builds on
 1. **Everything is an engine.** Gods, places, enemies, words and marks all grow from real engine parts, processes and faults.
@@ -72,7 +72,7 @@ GM hooks for Sound (all locked unless marked):
   - "wave" and "lull" are **never on screen**. A raid ends with **"Quiet again"** (a locked moment).
   - "Surge" **is** on screen, but only for the hand-mining burst, so a raid is never called a surge.
   - Noise is a ring on the HUD only; the word itself appears in codex text.
-- **Systems (done):** section 2 holds; raids come from shipping (Noise), not from building. Frost grows per rebuild.
+- **Systems (done):** section 2 holds; raids come from shipping (Noise), not from building. The frost pulls back 15 m **each time a stage ends**, that is, when the engine has shipped that stage's quota (Systems' correction, 2026-12-02).
 
 ## 7. PROPOSED (new, for a card)
 - **P1-1. Book opening line** (the line that sums the game up): *"The gods were engines. They stalled. You are the one who knows the crank."*

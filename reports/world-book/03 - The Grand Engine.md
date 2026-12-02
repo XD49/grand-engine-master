@@ -16,7 +16,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. Every par
 | Symmetry | Every face the same, stairs up from both sides, fully symmetric | 12-02 sys-engine-trays, sys-engine-trays-sym Z2 |
 | Intake | **Hopper trays** (trays v06): a twin tray (fuel 2×2 inside, ore 2×2 outside), square funnels into a dark throat; filled by hand, belt or inserter | 12-02 sys-trays-out A, ld-hoppers-v06 |
 | Output | **One 9×2 brass bar shelf** out front (P2), under the Pulpit, sorted iron · any · copper by brass ribs + 3 spouts; bars drop onto it and **show as a visible pile**; bars are never taken from the engine by hand | 12-02 sys-plates-out P2, director's stair note, sys-bar-landing, rev-playtest-1 |
-| Bar openings | **3 openings in the face at x −3 / 0 / +3**, the centre at the Casting Wheel notch (as built in grey box v08) | Systems spec 2026-12-02 (under sys-bar-landing); see GAP 3 |
+| Bar openings | **3 openings in the face at x −3 / 0 / +3**, the centre at the Casting Wheel notch (as built in grey box v08) | 12-02 sys-bar-landing (row changed at home to "3 openings") |
 | Stairs | Flights cut **into the face**, foot ±7.5 → top ±2.75 | 12-02 director's stair note |
 | The Pulpit | A deck set **into the face** (D-in); F (burn view) works only here | 12-02 sys-stairs-deck D-in; 12-02 C3 |
 | The Lectern | The lever box v01/v02: slanted lectern, 7 shift lamps, 1-3-4-2 firing row, rev dial with red zone, fuel glass, ratio drum, bars-if-shipped drum, a tall throw lever in a brass quadrant; **its needle shows heat**; glyphs v04 | 12-02 art-leverbox-v01, v02 |
@@ -71,7 +71,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 |---|---|---|
 | 0. Ruin | Start | Broken steps and rubble; the crown in pieces at the north foot; three towers broken stubs, the south one cracked; frost on everything; script dark |
 | 1. First fire | First ignition (~0:02) | The south quarter is restored clean in one short moment, its tower lit; the south arm runs |
-| 2–3. More sides | Each side you open | That quarter rebuilds: steps clean, rubble gone, tower whole and lit, its dot row glowing |
+| 2–3. More sides | Each side you open (by breach raid; this is a different clock from heat, GAP 4) | That quarter rebuilds: steps clean, rubble gone, tower whole and lit, its dot row glowing |
 | 4. Whole | Fourth side | The last quarter rebuilds; **the crown goes back on and lights**; the full pyramid silhouette |
 - Rule: a rebuild is a **short reward moment** (stones lift into place, the tower lights), not a slow change.
 - Light only from heat and from the top (tower caps, the dot rows, the crown, the beam). Nothing glows from below.
@@ -83,9 +83,9 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 | **Climbing** | Walk up the stairs to the Pulpit; F works only there |
 | **Revving** | Rev at the Lectern; the camera moves to the REV view and the x-ray shows the cylinders fire |
 | **Shifting** | Shift in the green window; every call-down is revved, and shift quality sets how well it lands (12-01 sys-revshift) |
-| **Shipping** | Throw the lever: the beam fires, bars drop onto the shelf; shipping makes **Noise**, and Noise brings raids |
+| **Shipping** | Throw the lever: the batch is queued, **the beam fires about 1.6 s later**, and the bars come out **one per forge tick** onto the shelf, not all at once. Shipping makes **Noise**, and Noise brings raids. **Siphons steal from the shelf too**, not only from the engine (Systems) |
 | **Stopping in time** | The Ancients' sin was not stopping (DRAFT). A meltdown is a small echo of the Great Burnout: a 25 s blackout (Systems, build) |
-| **Mending** | Cracked to 0%: everything stops until the Master mends it (Locked); how is still open (GAP 5) |
+| **Mending** | Feeding parts into the hopper mends the engine's integrity at each ship (built). Cracked to 0%: everything stops until the Master mends it (Locked); how is still open (GAP 5) |
 
 ## 6. Art (2D): pending
 Art writes `03 - The Grand Engine - Art.md` (notes to Art through the Office Lead).
@@ -105,8 +105,8 @@ GM hooks for Sound:
 - **A rebuild moment:** stones grinding into place, then that arm joining the engine's rhythm.
 - **Cylinder count** is a gap (ch1 GAP 5): the lore has 4 arms × 4 cylinders, firing 1-3-4-2; the locked Draft 1 sound is a "6 in a row".
 
-## 8. Cross-check asks
-- **Systems:** is every game job in §3 and §5 right (shelf, openings, trays, meltdown, cracked to 0%)?
+## 8. Cross-check
+- **Systems (done, 2026-12-02):** the rest matches. Fixes applied: shipping order, Siphons steal from the shelf, the two clocks, the mend.
 - **UI:** the lore names stay codex and tooltip only; the HUD keeps plain words. Anything to change?
 
 ## 9. PROPOSED (new, for cards)
@@ -117,8 +117,8 @@ GM hooks for Sound:
 ## 10. GAPS
 1. **Two "Governors".** The crown is "the Governor" (Engine details lore list), and the Ancients' guardians are "the Governors" (Lore v0, DRAFT). One word for two things; ch6 must pick.
 2. **Design v1 layout is stale.** It has "hopper left, output right" and a tray; the locked layout is symmetric with hoppers, a centre shelf, the Pulpit in the face and stairs from both sides. Design v1 needs a SUPERSEDED note.
-3. **Bar openings vs the Locked row.** sys-bar-landing says "a mouth"; three openings are built (v08). A wording fix for the Home Lead.
-4. **Stages: sides vs heat stages.** The rebuild stages (by side opened) and the heat stages (+15 per stage, 0–4) are two clocks. Do they line up one to one? Systems to say.
-5. **The mend** after cracking to 0% is not designed (Locked "maybe a jump start"). GM ideas: `Mechanist - Cracked engine mend lore v0.md` (J4, the hot plug, fits the locked Glowplug).
+3. ~~Bar openings vs the Locked row~~. **Closed:** home changed sys-bar-landing to "3 openings at x −3/0/+3, as built in v08".
+4. **Two clocks (Systems, ch10 GAP 8).** **Heat** grows with **shipping stages** (each stage's quota shipped). **Faces open** through **breach raids**, and an open face adds no heat in M1. They are not one to one. The rebuild stages in §4 follow the faces; the warm ring follows the stages. Systems will bring an options card.
+5. **The mend and cracked to 0% (Systems, ch10 GAP 9).** Feeding parts mends integrity at each ship (built). But in today's code, **cracked to 0% ends the run**, while Locked says "all buildings stop until mended". This book follows Locked; it's a code gap. The mend action itself isn't designed (GM ideas: `Mechanist - Cracked engine mend lore v0.md`, J4 the hot plug).
 6. **The crown in play.** Does the Governor spin with the revs and the beam go up through it? That is a shape and a code question (after the shape step).
 7. **Four cylinders per face** (locked) vs **16 tick marks** on the flywheel: fine if each face's flywheel counts all 16 fires of the whole engine. Art to keep 16.

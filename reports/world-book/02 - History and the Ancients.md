@@ -28,7 +28,7 @@ The Ancients counted time in **strokes and revs**, so the book splits their hist
 | **2. Compression: the Turning** | A people learned to turn a crank. They found that tending a small engine kept it alive, and that tending was worship. These people are **the Ancients** (DRAFT word; see GAP 1). | Small shrines built round dead small engines (style A), the oldest script (style C) worn almost smooth. |
 | **3. Power: the Temples** | The Ancients built engines as temples and towns round flywheel plazas (style B). Their masterpiece was **the Grand Engine**, four arms of four cylinders, built to turn the God Engines over. They sealed it in a court behind **the Gasket**. | The Grand Engine itself; the Gasket's footing; the Outskirts' plazas and seal-door gates. |
 | **4. Exhaust: the Great Burnout** | They wanted more than the gods gave and pushed the God Engines past the redline. The gods stalled. Cylinders burst across the land and left craters. The gods' last breath never cleared: **the Cold Smoke**. | Craters; the Cold Smoke at the edge; the Gasket knocked down to its footing; the Grand Engine in ruin. |
-| **5. The Stall: now** | The world is only coasting, slowly running down and cooling. The rivers froze or dried to salt. The Ancients are gone. **The Siphons** live in the smoke and steal fire to survive. | A cold desert; frost everywhere the engine's heat does not reach. |
+| **5. The Stall: now** | The world is only coasting, slowly running down and cooling (lore only: in play, the frost never takes back ground you have warmed, and ore veins never run out). The rivers froze or dried to salt. The Ancients are gone. **The Siphons** live in the smoke and steal fire to survive. | A cold desert; frost everywhere the engine's heat does not reach. |
 
 - The **four-stroke split** follows the four-stroke glyph locked on the Inspection Port (12-02, art-inspection-port-v01), read clockwise: intake → squeeze → power → breathe.
 - The player's game is the **fifth stroke**: turning the engine over again. It is a new cycle, not the end of the old one.
@@ -81,9 +81,9 @@ GM hooks for Sound:
 - **The Burnout in sound** (for a codex or intro moment, PROPOSED): an engine revving up past every limit, then one huge knock, then nothing but wind.
 - **Ruins hum faintly** near a cold God Engine, as a very low rumble you feel more than hear (follows the snd-rule-audio idea that the engine is never fully gone).
 
-## 7. Cross-check asks
-- **UI:** the age names and Ancient names are codex/lore only. Is any of them a risk on screen?
-- **Systems:** does anything here clash with play (for example, the Deep reachable from tier 4 vs the facing temples' sealed shafts)?
+## 7. Cross-check
+- **UI:** the age names and Ancient names are codex/lore only. Is any of them a risk on screen? (waiting)
+- **Systems (done, 2026-12-02):** no clashes. The Gasket footing ties to "walls on the footing always buildable"; the facing temples' sealed shafts are fine with the Deep from tier 4; the tally walls and service plates have no play effect. Two cautions are applied: the world "cooling" is lore only, and the land is never "drained" (veins never run out).
 
 ## 8. PROPOSED (new, for cards)
 - **P2-1. The five ages** named after the four strokes plus the Stall (§2).
@@ -96,5 +96,5 @@ GM hooks for Sound:
 3. **Who the Siphons are** (descendants of the Ancients, or made by the blast) is open (Lore v0 Open). It decides whether the Siphons' lanterns and scrap use any Ancient style.
 4. **The barrier** (chasm, frozen sea or cliff) is named in the locked R1 row but not designed.
 5. **The Grand Engine's history vs its ruin start:** "built never to break" (Lore v0) vs "starts out looking like a ruin" (eng-throne-pyramid). Proposed reading: its heart (cylinders, crank, flywheel) never broke; its stone body, stairs and towers fell in the Burnout. Chapter 3 carries this.
-6. **Craters** are in the lore but not on the locked map (ld-map-rings has rings of ore, no craters). Systems/LD to say if craters appear in M1 or later.
+6. **Craters** are in the lore but not on the locked map. **Systems:** there are no Burnout craters in M1 and no crater mechanic; a later option is rich ore sites in the far rings. Keep them separate from the Warm Crater (the cleared nest).
 7. **Old Lore Bible words** still in some files: Prime Mover, the Redline, the Fall, the Grand Ignition, the relic. The Lore Bible outline has a STALE banner; this chapter uses only the locked words.

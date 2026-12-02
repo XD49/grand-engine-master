@@ -62,7 +62,19 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - `05 - Creatures and raiders.md`: family rules, Siphon, Knocker, the nest, the Blow-by, later ideas. Gap: the silhouettes clash (proposal: tall hunch / flat arrow / block).
   - `06 - Names.md`: locked rules and the master list, card names, DRAFT names, names to make. Gaps: "the Ancients" not locked, Noise on screen, Driver.
 - Art and Sound parts are pending for ch2-5. Briefs are in each file, and notes to Art go through the Office Lead. UI and Systems cross-checks have been requested.
-- Next: merge each department's parts as they land; close gaps from cross-checks; gather the PROPOSED items into cards (at most 5 "answer first").
+- Pushed by the Office Lead: ch3 office/gm f60819d, ch6 a04f21b. The Locked sys-bar-landing row now says "3 openings" (ch3 GAP 3 closed).
+- **Systems cross-check of ch2 + ch3 applied (2026-12-02):**
+  - ch1: the frost pulls back each time a **stage** ends (the stage quota shipped), not "each rebuild".
+  - ch2: "cooling" is lore only; no Burnout craters in M1.
+  - ch3: the ship queues the batch, the beam fires at about 1.6 s, then bars come one per forge tick; Siphons steal from the shelf; **two clocks** (heat = shipping stages, faces = breach raids, not 1:1; ch10 GAP 8); cracked to 0% ends the run in code vs Locked "all stop" (code gap, ch10 GAP 9); feeding parts mends integrity at each ship (built).
+- **Ch10 (Systems, `wt-systems/reports/world-book/10 - World rules in play.md`) lore-checked:** all names right; 7 notes sent (Noise is a ring on screen; Warm Crater lore; GAP 4 can close; Knocker target order and timing; a lore line for the 40 s lift).
+- Sound has parts for 02-06 + ch08 in `wt-sound/reports/world-book/`, written before my chapters. I asked Sound to align them, and its "sound signature" column goes into ch6 once merged.
+- Waiting on: UI cross-check of ch2-6; Systems' cross-check of ch4-6; Art parts for ch2-5.
+- **NEXT JOB: ch11 "Open questions and contradictions"** (Office Lead's order).
+  - Gather every GAP from ch1-6 (mine), ch7-10 (Art, Sound, UI, Systems) and the Art/Sound/UI part files into one list, **grouped by who decides**: director / Systems / Art / UI / Sound / Home Lead (wording fixes) / GM.
+  - Mark the closed ones. Ch0 is the Office Lead's.
+  - Then: fold in the remaining notes, merge Sound's signature column into ch6, and gather the PROPOSED items into cards (at most 5 "answer first").
+- **Paused here (2026-12-02):** the chat got long, so per the rule I updated this file, told the Office Lead and stopped. Start ch11 from this list.
 
 ## Open tasks
 | Task | Status | Files | Done looks like |
