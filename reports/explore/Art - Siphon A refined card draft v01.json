@@ -1,0 +1,35 @@
+{
+  "id": "art-siphon-a-refined",
+  "title": "Siphon A refined: the build guide (Codex base + Art pass)",
+  "question": "Build the Siphon's stage 1 model from this sheet?",
+  "summary": "You picked A, the gorilla hunch with the stalk lantern. This sheet is the guide for the Blender model: front, rear 3/4, back and 3/4 front views beside the Master, a running pose and a close-up of the hose snout, with build measures. Blender waits for a GPU window.",
+  "details": [
+    "About 1.25 m to the back plate and 1.4 m over the ore; the lantern hangs at about 1.5 m. Shorter than the Master.",
+    "Wide and heavy: knuckle-walks on long thick arms, short bent legs tucked under; the shoulders are the highest point.",
+    "No face: a ribbed hose snout hangs from under the rag cape. Riveted back plate, ore sack on top.",
+    "One light only: the amber lantern on a bent stalk bolted to the back plate.",
+    "No true side view came back from Codex, so the model follows the front and back views."
+  ],
+  "recommended": "yes",
+  "options": [
+    {
+      "id": "yes",
+      "label": "Yes, build it",
+      "detail": "Art builds the stage 1 model in Blender at the next GPU window.",
+      "examples": []
+    },
+    {
+      "id": "fix",
+      "label": "Change first: say what",
+      "detail": "For example a shorter hose, a smaller sack, or a longer stalk.",
+      "examples": []
+    }
+  ],
+  "report": "reports/world-book/05 - Creatures and raiders - Art.md",
+  "images": [
+    {
+      "file": "reports/board/img/Art - Siphon A refined v01.png",
+      "caption": "Turnaround with the Master, running pose, hose close-up, build measures"
+    }
+  ]
+}

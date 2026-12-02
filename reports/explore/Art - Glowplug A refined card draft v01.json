@@ -1,0 +1,35 @@
+{
+  "id": "art-glowplug-a-refined",
+  "title": "Glowplug A refined: the build guide (Codex base + Art pass)",
+  "question": "Build the Glowplug's stage 1 model from this sheet?",
+  "summary": "You picked A, the low wolf with fins on the spine. This sheet is the guide for the Blender model: side, front, back and 3/4 views beside the Master, a charge stance and a close-up of the plug head, with build measures. Blender waits for a GPU window.",
+  "details": [
+    "About 2.8 m from the plug tip to the rear legs (3.3 m with the tail); back line about 1.2 m, fin tips about 1.65 m.",
+    "The head is one spark plug held low and level like a lance: ringed collar, pale ceramic band, threaded tip.",
+    "A saw of 5 to 6 bent fins from neck to hip; four coiled-spring legs with hooked feet; a cable tail with loose copper ends.",
+    "One light only: the very tip of the plug, tell orange.",
+    "Watch: the Art pass turned the copper tail ends orange and the Master khaki; the model keeps the copper dull and the Master steel grey. The pose came back as a low stance, not a full charge."
+  ],
+  "recommended": "yes",
+  "options": [
+    {
+      "id": "yes",
+      "label": "Yes, build it",
+      "detail": "Art builds the stage 1 model in Blender at the next GPU window.",
+      "examples": []
+    },
+    {
+      "id": "fix",
+      "label": "Change first: say what",
+      "detail": "For example fewer fins, a longer plug, or shorter legs.",
+      "examples": []
+    }
+  ],
+  "report": "reports/world-book/05 - Creatures and raiders - Art.md",
+  "images": [
+    {
+      "file": "reports/board/img/Art - Glowplug A refined v01.png",
+      "caption": "Turnaround with the Master, charge stance, plug close-up, build measures"
+    }
+  ]
+}

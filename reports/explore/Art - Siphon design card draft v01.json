@@ -1,0 +1,66 @@
+{
+  "id": "art-siphon-design",
+  "title": "Siphon: stronger shape (Codex design explore v01)",
+  "question": "Which Siphon design should Art build next?",
+  "summary": "Same method as the Knocker. Codex drew 8 Siphon silhouettes; Art picked the 3 that read best as a small ore thief at night and keep every locked rule, then had Codex paint them in colour, graded to our palette with the PS2 pass. Each one is still a ~1.3 m rust-red thief with a hose snout, a loot sack of stolen ore and one amber lantern.",
+  "details": [
+    "Must keep (locked or decided): scrap + rust + spikes; body #6A2E28; size ~1.3 m, lantern ~1.5 m; one light only, the amber lantern #FFB04A; hose snout; loot sack that shows the stolen ore; scrap only, no Ancient parts; comes in swarms (a string of amber dots); hidden breath in its sound.",
+    "Round 1: 8 silhouettes, pure black at one scale beside the Master (1.8 m). Art left out 2 (low with a tail: reads as the Glowplug), 7 (wide barrel: close to the Knocker) and 8 (too thin at night). 3 (huge sack) is a donor: the sack could grow as it steals.",
+    "Round 2: the 3 picks in colour, front + 3/4. Codex base + Art pass: 16 colours, hard pixels, chunky lines.",
+    "The colour views still show Codex's soldier, not our Master: these jobs were sent before the Master rule. From the Glowplug on, the colour views use the Master.",
+    "Codex drew the silhouettes about 1.6x too big; the sheet rescales all 8 by one factor so the middle one stands 1.5 m to the lantern.",
+    "These are ideas, not game assets. The picked design goes back to Blender as a stage 1 model."
+  ],
+  "recommended": "a",
+  "options": [
+    {
+      "id": "a",
+      "label": "A: gorilla hunch, stalk lantern",
+      "detail": "Today's family read made heavier: long knuckle arms, a rag cape over a riveted back plate, ore on top, the lantern on a bent stalk. Safest: stays clear of the other three raiders. Watch: close to today.",
+      "examples": [],
+      "images": [
+        {
+          "file": "reports/art/codex/codex_siphon_design1_artpass_v01.png",
+          "caption": "A, front + 3/4 (Codex base + Art pass)"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "label": "B: backpack frame, lure lantern",
+      "detail": "A tall scrap frame on its back, the lantern hung forward over its head like a lure, so in a swarm the lights lead the shapes. Watch: the frame makes it look taller than 1.3 m.",
+      "examples": [],
+      "images": [
+        {
+          "file": "reports/art/codex/codex_siphon_design5_artpass_v01.png",
+          "caption": "B, front + 3/4 (Codex base + Art pass)"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "label": "C: cloaked thief, hose trunk",
+      "detail": "Wrapped in torn sheets like a hood; only the hose trunk and the lantern stick out. The most thief-like walk. Watch: the cloak hides the sack, so the stolen ore must show on it.",
+      "examples": [],
+      "images": [
+        {
+          "file": "reports/art/codex/codex_siphon_design6_artpass_v01.png",
+          "caption": "C, front + 3/4 (Codex base + Art pass)"
+        }
+      ]
+    },
+    {
+      "id": "mix",
+      "label": "Mix: say which parts",
+      "detail": "For example A's body with B's lure lantern, or C's cloak on A's hunch. Write which parts you want.",
+      "examples": []
+    }
+  ],
+  "report": "reports/Art - source log.md",
+  "images": [
+    {
+      "file": "reports/board/img/Art - Siphon codex design explore v01.png",
+      "caption": "Must keep, today's Siphon + 8 silhouettes at 1.5 m, then the 3 picks (Codex base + Art pass)"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "rdir": "ArtSource/Creatures/Knocker/renders/s1A_v02",
+  "prefix": "KnA_s1",
+  "ver": "v02",
+  "out": "Art - Knocker A s1 v02.png",
+  "title": "Knocker A stage 1 v02: the hammer arm moved out 0.6 m (the fix)",
+  "sub": "Same model as v01; only the hammer arm moved and a shoulder bracket added. Eevee + ray tracing, ortho, the Master 1.8 m beside it. One light only, the slit #FF3B2E.",
+  "captions": {
+    "front": "Front: the block now stands clear of the leg",
+    "side": "Left side: claw arm, sack (no change)",
+    "back": "Back: bare frame, hammer on the far side",
+    "threeq": "3/4 front, hammer side"
+  },
+  "notes": [
+    "The fix: hammer arm centre moved from 1.18 m to 1.78 m out on its right. The block clears the right leg by 0.15 m; shaft and collar clear the frame by 0.44 m.",
+    "New riveted shoulder bracket ties the hammer shoulder to the yoke, so the arm doesn't float.",
+    "Width grows by 0.6 m (block outer edge 2.48 m right of centre). Height, slit, claw arm, sack, legs: no change.",
+    "Mesh: %s.",
+    "Next (stage 2): textures at 64 px/m with the PS2 pass, rig (hammer swing, claw), the ram knock-down test. Not in GrandEngine/Assets yet."
+  ],
+  "footer": "Scripts: tools/blender/make_knocker_a_s1_v02.py, tools/art2d/compose_creature_s1_v01.py. Blend: ArtSource/Creatures/Knocker/PH_KnockerA_s1_v02.blend (+ .fbx). v01 is kept."
+}

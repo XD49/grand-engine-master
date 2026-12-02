@@ -1,0 +1,1 @@
+2116 verts, 3940 tris, 22.6 m2 (density 9.68 verts/m)

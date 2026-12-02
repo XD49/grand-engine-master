@@ -32,11 +32,11 @@ Labels on the south face of grey box v07: flywheel (16 ticks + TDC notch), Casti
 | Family | Values | Used on |
 |---|---|---|
 | **Structure: stone + cast iron** | stone #8A8070, cast iron #5C5852, stone shade #6E6862 | steps, walls, towers, pillars; iron clamps and liner bands |
-| **Holy + working: bronze / brass** | bronze #A57A3E, bronze dark #7A5A30, Lectern brass #B08A48, worn bright #D8A24A | Casting Wheel, Port grate, shelf top, flywheel spokes, crown |
+| **Holy + working: dark bronze / brass** | dark bronze #6E5236, shade #5A4230, worn #86673F (as ch7 §3; was #A57A3E / #7A5A30); brass #B08A48 and worn bright #D8A24A only where hands wear it (the Lectern's lever, quadrant and rails, the bar shelf top and the tray rims) | Casting Wheel, Inspection Port grate, flywheel spokes, crown, the Lectern body: dark bronze |
 | **The Master's: bolted steel** | steel #6B6E78, steel hi #8E9199, yours #F2B226, stencil #1E1E1E | belts, inserters, every player build: plates, bolts, rough welds, hazard stripes, no script |
 
 1. **Never two families on one part.** The join is the story: steel is **bolted onto** old stone, never carved into it.
-2. **Bronze is darker than the Lectern's brass**, so the one thing you operate is the brightest metal on the face.
+2. **Bronze is darker than the brass on the Lectern's lever, quadrant and rails**, so the one thing you operate is the brightest metal on the face.
 3. The bar shelf is brass (locked); its pillars are cast iron in one row (Offering Table v02).
 4. Optional brass gutter behind the 3 openings (Office Lead: Art + GM's call). Art leans **no gutter** for now: the 3 openings already read as "one wheel gives through three", and a gutter adds a 4th brass line at the busiest spot. It stays an option for the sorting upgrade.
 

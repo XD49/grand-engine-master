@@ -1,0 +1,34 @@
+{
+ "name": "Siphon",
+ "subtitle": "The small ore thief: same job (steals from belts, chests and the bar shelf, strikes within 8 m, backs off, comes back), a stronger outline. 2D only, no GPU.",
+ "silhouettes": "_codex/codex_siphon_silhouettes_v01.png",
+ "target_m": 1.5,
+ "mpx": 110,
+ "today": "ArtSource/Creatures/Siphon/final_v02/FL_siphon_hero_v02.png",
+ "today_caption": "hunch, lantern, sack",
+ "keep_l": [
+  "Scrap + rust + spikes + asymmetry; body dark rust #6A2E28",
+  "Size: body ~1.3 m, the lantern ~1.5 m; smaller than the Master",
+  "One light only: the amber lantern #FFB04A (DECIDED)",
+  "A hose snout to suck up ore; a loot sack showing the stolen ore",
+  "Scrap only: no Ancient parts on the Siphon"
+ ],
+ "keep_r": [
+  "Comes in swarms: reads far away as a string of amber dots",
+  "hp 3; steals, strikes within 8 m, backs off, returns",
+  "Hidden breath in its sound: pitched-down, never an animal roar",
+  "Gorilla hunch = the family read (keep unless one beats it)",
+  "Top line must differ from Glowplug, Knocker A and Seizer"
+ ],
+ "scale_note": "Codex drew these near 1.9 m; all 8 are scaled by one factor (x%(K).2f) so the middle one stands 1.5 m to the lantern.",
+ "tags": {"1": "gorilla hunch", "2": "low, long snout", "3": "huge sack", "4": "fishing-rod lantern",
+          "5": "backpack lure", "6": "cloaked, trunk", "7": "barrel + claws", "8": "stilts, sack below"},
+ "notes": {"2": "low + tail = reads as Glowplug", "3": "sack donor: grows as it steals", "7": "wide barrel: close to Knocker", "8": "thin at night"},
+ "picks": {"1": "A", "5": "B", "6": "C"},
+ "designs": [
+  ["A", 1, "Gorilla hunch, stalk lantern", "today's family read, made heavier: long knuckle arms, a rag cape over a riveted back plate, the sack of ore on top, the lantern on a bent stalk.", "close to today; the soldier in these colour views is Codex's, not our Master.", "reports/art/codex/codex_siphon_design1_artpass_v01.png"],
+  ["B", 5, "Backpack frame, lure lantern", "a tall scrap frame on its back and the lantern hung forward over its head like a lure: at night the light sits in front of the shape, so a swarm reads as dots that lead.", "the frame makes it look taller than 1.3 m.", "reports/art/codex/codex_siphon_design5_artpass_v01.png"],
+  ["C", 6, "Cloaked thief, hose trunk", "wrapped in torn sheets like a hood; only the hose trunk and the lantern stick out. The plainest shape, the most thief-like walk.", "the cloak hides the sack; the stolen ore must show on it.", "reports/art/codex/codex_siphon_design6_artpass_v01.png"]
+ ],
+ "out": "reports/board/img/Art - Siphon codex design explore v01.png"
+}

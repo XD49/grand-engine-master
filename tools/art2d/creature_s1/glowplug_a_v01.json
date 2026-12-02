@@ -1,0 +1,23 @@
+{
+  "rdir": "ArtSource/Creatures/Glowplug/renders/s1A_v01",
+  "prefix": "GpA_s1",
+  "ver": "v01",
+  "out": "Art - Glowplug A s1 v01.png",
+  "title": "Glowplug A stage 1 v01: the low wolf with fins on the spine (Blender)",
+  "sub": "Low-poly stage 1 from the Glowplug A refined build guide. Eevee + ray tracing, ortho, the Master 1.8 m beside it. Flat palette colours; one light only, the plug tip #FF7040.",
+  "captions": {
+    "front": "Front: the plug head-on, the tell at the tip",
+    "side": "Left side: plug like a lance, 6 fins, cable tail",
+    "back": "Back: rump, tail, spring legs",
+    "threeq": "3/4 front"
+  },
+  "notes": [
+    "Size: ~3.1 m plug tip to rear feet (guide said ~2.8; the plug came out a little long), ~3.9 m with the tail; back line ~1.2 m, fin tips ~1.65 m (under the Master's head).",
+    "Head = one spark plug held low and level: 5-ring collar, hex, pale ceramic band, threaded screw tip. Only the very tip glows.",
+    "6 bent fins from neck to hip, the biggest over the shoulders. Body of riveted plate boxes; eyes #B8452E, not lit.",
+    "4 coiled-spring piston legs with hooked clawed feet; the front legs reach forward. Thin cable tail ending in loose dull copper wires (not lit).",
+    "Mesh: %s.",
+    "Next (stage 2): textures at 64 px/m with the PS2 pass, rig (spring legs, lunge, fin rattle). Not in GrandEngine/Assets yet."
+  ],
+  "footer": "Scripts: tools/blender/make_glowplug_a_s1_v01.py (+ creature_s1_common.py), tools/art2d/compose_creature_s1_v01.py. Blend: ArtSource/Creatures/Glowplug/PH_GlowplugA_s1_v01.blend (+ .fbx)."
+}

@@ -1,0 +1,35 @@
+{
+ "name": "Glowplug",
+ "subtitle": "The fast four-legged hunter: same job (pounces 25 damage from 10 m, hp 6, the head glows before it jumps), a stronger outline. 2D only, no GPU.",
+ "silhouettes": "_codex/codex_glowplug_silhouettes_v01.png",
+ "target_m": 1.6,
+ "mpx": 50,
+ "today": "ArtSource/Creatures/Glowplug/final_v06/FL_glowplug_hero_v06.png",
+ "today_caption": "flat arrow, plug head",
+ "keep_l": [
+  "Scrap + rust + spikes + asymmetry; body dark rust #6A2E28",
+  "Size B: ~3 m long, ~1.5 m at the shoulder (the low wedge)",
+  "Always four legs: coiled-piston legs, hooked forelegs (PROPOSED)",
+  "Head = a stolen Ancient spark plug: hex body, threads, tip",
+  "The tell: only the plug tip glows orange #FF7040 before the pounce"
+ ],
+ "keep_r": [
+  "The pounce: 25 damage from 10 m; hp 6",
+  "Cable tail, copper ends #D9773A; back fins; heat collar 3 rings (PROPOSED)",
+  "Eyes dim ember #B8452E; nothing else glows",
+  "Hidden breath in its sound: pitched-down, never an animal roar",
+  "Top line: low wedge, must differ from Siphon hunch, Knocker A, Seizer"
+ ],
+ "scale_note": "Codex drew these near the asked size; all 8 are scaled by one factor (x%(K).2f) so the middle one stands 1.6 m to its fin tips (1 m grid).",
+ "tags": {"1": "low wolf, pounce", "2": "crouched cat", "3": "greyhound stilts", "4": "spider, splayed",
+          "5": "hyena shoulders", "6": "lizard, whip tail", "7": "mid-leap", "8": "pangolin plates"},
+ "notes": {"2": "back hump = Siphon sack read", "3": "too tall: loses the low wedge", "6": "whip tail: too animal", "8": "round plates: close to Knocker", "5": "big front = Knocker's mass"},
+ "picks": {"1": "A", "4": "B", "7": "C"},
+ "designs": [
+  ["A", 1, "Low wolf, fins on the spine", "today's flat arrow with a clear top line: a saw of bent fins from neck to tail, the plug head held low and level like a lance, ready to pounce.", "closest to today; the safest read.", "reports/art/codex/codex_glowplug_design1_artpass_v01.png"],
+  ["B", 4, "Splayed and flat", "the body sits lower between wider legs, so the plug head points straight out at the Master's chest height: the stinger read.", "Codex made it less spider-like than asked; it reads close to A.", "reports/art/codex/codex_glowplug_design4_artpass_v01.png"],
+  ["C", 7, "Long-legged leaper", "long front legs and a stretched body: the pounce reads even standing still, the hooks forward, the cable tail curled up.", "the Master came out khaki in the pass (Codex's colours); longer than 3 m.", "reports/art/codex/codex_glowplug_design7_artpass_v01.png"]
+ ],
+ "views": "side + 3/4",
+ "out": "reports/board/img/Art - Glowplug codex design explore v01.png"
+}

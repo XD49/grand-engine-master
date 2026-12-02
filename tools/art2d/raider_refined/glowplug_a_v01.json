@@ -1,0 +1,60 @@
+{
+ "out": "Art - Glowplug A refined v01.png",
+ "title": "Glowplug A refined v01: low wolf, fins on the spine (DECIDED 12-03). Build guide for the Blender stage 1 model",
+ "sub": "Codex base + Art pass v02 (16 colours + held lights, 1 texel = 2 px). Ideas only: the shapes are built in Blender, the colours come from our palette. No GPU used.",
+ "turnaround": "codex_glowplug_a_turnaround_artpass_v02.png",
+ "pose": "codex_glowplug_a_pose_artpass_v02.png",
+ "crop": [
+  0,
+  330,
+  1536,
+  680
+ ],
+ "view_labels": [
+  "Side (Master 1.8 m)",
+  "Front: plug tip at us",
+  "Back: cable tail",
+  "3/4 front"
+ ],
+ "label_x": [
+  30,
+  735,
+  950,
+  1170
+ ],
+ "pose_labels": [
+  "Charge stance: low, plug held level like a lance",
+  "Plug head close-up"
+ ],
+ "pose_split": 0.64,
+ "notes": [
+  "~2.8 m nose tip to rear legs, ~3.3 m with the tail.",
+  "Back line ~1.2 m; fin tips ~1.65 m (under the Master's",
+  "  head). Low and long: the Siphon is tall, this is flat.",
+  "Head = one spark plug, held low and level: ringed",
+  "  collar (5 rings), pale ceramic band, threaded screw",
+  "  tip ~0.6 m. Only the very tip glows #FF7040.",
+  "Fins: 5 to 6 bent, curved blades, neck to hip, the",
+  "  biggest over the shoulders. A saw on the top line.",
+  "Legs: 4 coiled-spring pistons, hooked clawed feet;",
+  "  front legs reach forward. Body: riveted plate boxes.",
+  "Tail: a thin cable, ends in loose copper wires.",
+  "",
+  "Low poly at 4 verts/m (creature rate); 64 px/m textures.",
+  "Body #6A2E28 to #7A3A2E, worn #8A4A3A; springs dark",
+  "  steel; ceramic dull bone; eyes #B8452E, not lit.",
+  "",
+  "Watch: the pose came back as a low stance, not a full charge.",
+  "Watch: the pass turned the copper tail ends tell orange;",
+  "Watch: model them dull copper (one light: the tip).",
+  "Watch: the Master reads khaki here; he is steel grey."
+ ],
+ "raw": "codex_glowplug_a_turnaround_v01, codex_glowplug_a_pose_v01",
+ "prompts": "GA1, GA2",
+ "pose_crop": [
+  0,
+  300,
+  1536,
+  720
+ ]
+}
