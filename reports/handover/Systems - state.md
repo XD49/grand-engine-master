@@ -33,4 +33,6 @@ Work-list rows also marked office-Systems: #20 wall redesign (superseded by wall
 - **Rev playtest lock (rev-playtest-1):** bars only from the P2 shelf, never by hand; no walking during a rev. Check the bar-drop spec still fits.
 
 ## Next step
+- The bot plan goes to PC1 after Coder 1's plans 4+5 land (Office Lead, 2026-12-02). The branch is with the Home Lead for merging.
+- The bar pile question is with the director. If they want a card, the Office Lead may ask for a simple top-down sketch of the shelf zones (bars landing, cap 14, hidden extras).
 Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight retune and the surge pick. Then R11–R13. Possible meanwhile: the lasting shelf pile, if the director says yes.
