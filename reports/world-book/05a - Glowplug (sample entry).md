@@ -23,13 +23,17 @@ This sample shows every layer an entry in chapter 5 carries: name, lore, look, s
 - In a dead, cold world the warmest things that move are the Grand Engine (too big to bite) and **the Grand Engine Master** (just right). So they hunt you, not your ore.
 - That is why, once you are down, they turn back to guard the Siphons' loot (Systems' rule: hunters go for the nearest Siphon target while you're down).
 - **On death** the heat it stole cracks out of its head and runs back toward your engine as a spark streak.
+  - This is **visual only**, like the K1 kill reward (12-01 gm-kill-reward). It must not read as healing the engine.
+  - Its only game effect is the small Power Stroke charge (section 4).
 - **PROPOSED (new):** the Ancients had a saying, *"a cold engine needs a hot plug"*. The Siphons took the saying and the trick: they light their hounds the way a mechanic lights a diesel, from a stolen ember. So every Glowplug carries a spark of your own engine's fire.
 
 ## 4. Game function (Systems' rules; Locked numbers win)
 | Behaviour | Value | Source |
 |---|---|---|
 | Wants | Only the player; never touches ore | sys-first-raid |
-| Pack | 2–3, spawning 30–60° apart, circling at 6–8 m, one pounces at a time | Systems - First raid fight |
+| Pack | 2–3, spawning 30–60° apart | Systems - First raid fight |
+| Circling | At **5.5 m**; it flank-dashes (14 m/s) to land about 120° off your aim | Live knob `fight_orbit_m` (was 7) |
+| Pounce turns | Up to **2** may pounce, never on the same beat (0.35 s stagger) | Live knobs `fight_pounce_tokens` 2 |
 | The tell | Crouches, head glows, hiss, 0.5 s; then a straight-line leap | same |
 | Pounce | **25 damage from up to 10 m**, leap 0.5 s | Locked 12-02 sys-fight-numbers-v1 |
 | Close bite | 20 dps (a claw of 12 every 0.6 s) | Fight numbers (approved card) |
@@ -37,8 +41,8 @@ This sample shows every layer an entry in chapter 5 carries: name, lore, look, s
 | Health | **6** (about a 0.5 s burst up close) | Locked 12-02 |
 | Speed | 6 m/s, just under your sprint | Fight numbers |
 | While you're down | Guards the Siphons' loot | First raid fight |
-| On death | Fills the Power Stroke charge a little | First raid fight (Systems; **not in Locked**, see GAPS) |
-| First raid | Enters with a shriek from the side; reads as something happening, never as "wave 2" | sys-first-raid note |
+| On death | Fills the Power Stroke charge a little (`hunter_kill_charge` 0.03; a ship gives about 0.1) | Built under 12-01 sys-first-raid ("all numbers as knobs") |
+| First raid | 10 Siphons + 3 Glowplugs; Glowplug damage ×0.75 in that raid only. Enters with a shriek from the side; reads as something happening, never as "wave 2" | sys-first-raid; Fight numbers |
 
 ## 5. Art (2D): pending
 Art isn't running yet. Section to come in `05a - Glowplug - Art.md`.
@@ -58,8 +62,10 @@ GM look brief (DRAFT, Hunter v0), for Art's sheet:
   - A pack of 3 circling from the iso camera.
   - Death: the crack and the spark streak.
 
-## 6. Sound: pending
-Sound writes `05a - Glowplug - Sound.md`.
+## 6. Sound
+- **Written:** `05a - Glowplug - Sound.md` (Sound, in wt-sound).
+- It sets a sound for every moment: spawn shriek, circling chatter, the 0.5 s rising whine + hiss tell, crack on pounce, stuck sputter, death crack and streak. **The tell always wins the mix.**
+- My earlier hooks are kept below for reference.
 
 GM hooks for Sound (PROPOSED unless marked):
 - **The tell sound is the rule:** a rising **hiss** with the glow (in Systems' tell, locked as a mechanic). Every Glowplug must be heard before the leap, even off-screen.
@@ -71,14 +77,19 @@ GM hooks for Sound (PROPOSED unless marked):
 
 ## 7. On-screen words (UI cross-check)
 - **Name:** Glowplug / Glowplugs (Locked).
-- **Raid line** (DRAFT, Hunter v0): "RAID! 6 Siphons and 2 Glowplugs out of the Cold Smoke, south side".
+- **Raid line** (DRAFT, Hunter v0, counts updated to the first raid): "RAID! 10 Siphons and 3 Glowplugs out of the Cold Smoke, south side".
   - This may clash with the "no countdown, world tell only" rule (sys-first-raid revision). **UI decides** whether a banner shows at all.
 - **First-sight hint** (DRAFT): "GLOWPLUGS hunt YOU. Watch the head glow, then dodge." It shows once, only after the first time the player is hit by a pounce (hints only on trouble, sys-factorio-study).
 - **Off-screen marker** (DRAFT): a small red head icon.
 
 ## 8. GAPS
 1. **Old numbers in Hunter v0.** It says hp 8, pounce 12 from 4 m. The locked fight numbers (12-02) say hp 6, pounce 25 from 10 m. **The Locked numbers win**; Hunter v0 needs a pointer to them.
-2. **Power Stroke charge on death** is Systems' proposal in First raid fight; no Locked row states it.
-3. **"Birds and dust rising"** (Systems' world tell for raids) contradicts the dead world (no life outside the warm ring). Proposal: replace birds with **dust and loose frost lifting, and Siphon lanterns going out one by one**. Systems and Sound to agree.
+2. ~~Power Stroke charge on death not in Locked~~. **Closed:** Systems confirms it was built under sys-first-raid (`hunter_kill_charge` 0.03).
+3. **"Birds and dust rising"** (Systems' raid world tell) contradicts the dead world. Systems and Sound agree: no birds. Combined proposal:
+   - the wind hushes for 2–3 s on that side;
+   - dust and loose frost lift along the front;
+   - Siphon lanterns show in the fog as it comes in.
+   - It goes on a card with Art.
 4. **Raid banner vs no countdown** (see section 7): UI's call.
 5. **The bite:** a Glowplug can claw at close range (20 dps) on top of the pounce, but its look brief has no claws. Art: add forelegs that read as claws, or show it as a ramming bite from the plug nose.
+6. **Sound vs live knobs.** Sound's file says it circles at 6–8 m and only one pounces at a time. The live build circles at 5.5 m and lets up to 2 pounce, 0.35 s apart. Sound has been told to update.

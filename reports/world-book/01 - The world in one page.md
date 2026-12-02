@@ -34,7 +34,7 @@
 >
 > One machine survived: **the Grand Engine**, the Ancients' masterpiece, built to turn the God Engines over the way a small starter engine turns a giant one. No one has known its rites since.
 >
-> **You are the Grand Engine Master.** You find it cold, learn its rites by hand (crank, feed, shift, ship), and each time it fires, the frost pulls back a little further. Its noise draws what lives in the smoke. Side by side you wake its four arms, until it is strong enough to turn over the God Engine sleeping under Home. Then the world begins to thaw.
+> **You are the Grand Engine Master.** You find it cold, learn its rites by hand (crank, feed, shift, ship), and each time you rebuild it, the frost pulls back further. Its noise draws what lives in the smoke. Side by side you wake its four arms, until it is strong enough to turn over the God Engine sleeping under Home. Then the world begins to thaw.
 
 ## 3. The four truths every department builds on
 1. **Everything is an engine.** Gods, places, enemies, words and marks all grow from real engine parts, processes and faults.
@@ -56,8 +56,9 @@ GM brief for Art's page:
   - `board/img/Mechanist - world cross-section.png`
 - Palette and PS2 rules: Style Guide v0 + 12-02 art-ps2-fullset.
 
-## 5. Sound: pending
-Sound writes `01 - The world in one page - Sound.md`.
+## 5. Sound
+- **Written:** `01 - The world in one page - Sound.md` (Sound, in wt-sound; merged by the Office Lead).
+- It covers three sound families (engine / cold / faults), heat you can hear, the Cold Smoke, and the Ancients.
 
 GM hooks for Sound (all locked unless marked):
 - **The engine is never silent:** loud only at ignition, otherwise behind everything; you hear it go cold at once. (12-01 snd-rule-audio)
@@ -76,7 +77,17 @@ GM hooks for Sound (all locked unless marked):
 2. **Siphons now fight.** The Siphon was "steals, never attacks you" (12-01 sys-first-raid card). The locked fight numbers (12-02 sys-fight-numbers-v1) give it hit 25, attacking within 8 m. The line "Siphons want your fuel. Glowplugs want your heat" still holds, but the Siphon text in chapter 5 must say it fights back when you come close.
 3. **Names still DRAFT:** the Awakening, the Backdraught, the Vigil, the Governors, the moral thread.
 4. **Names on the batch 2 card:** the Sleeper (the God Engine under Home).
-5. **Open lore questions** (Lore v0 "Open"):
+5. **How many cylinders do we hear?** (found by Sound.)
+   - The lore and the grey box say 4 arms × 4 cylinders, firing 1-3-4-2.
+   - The locked Draft 1 engine sound is a "6 in a row" preset, picked by ear.
+   - A director question: one engine voice, or four arm voices?
+6. **How fast the frost returns after a stall** (found by Sound): the environment doc says "about a minute", but no Locked row gives a time. Systems to set it.
+7. **Raid world tell** (no birds; Systems and Sound agree). Combined proposal for a card:
+   - The wind hushes on that side for 2–3 s.
+   - Dust and loose frost lift along the front.
+   - Siphon lanterns show in the fog as it comes in.
+   - Art to confirm.
+8. **Open lore questions** (Lore v0 "Open"):
    - Who the Siphons are.
    - How the story is told (carvings, tech texts, voice).
    - Why you can't walk to the far God Engines: R1 says "past the barrier", but the barrier itself isn't designed.
