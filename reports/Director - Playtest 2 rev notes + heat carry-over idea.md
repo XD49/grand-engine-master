@@ -51,3 +51,10 @@ Risks: balance (heat stacking, odds wobbling); Locked rules (the after-ship lift
 Size: medium, ~1-1.5 days. Coder's pick, in two steps:
 1. Heat carries over and cools; the pistons and voice follow it; cold = heat 0.
 2. The buff and luck follow the heat, and the overheat risk comes in, once Systems has set the curves.
+
+### Coder 1 (home), point 8: showing the on-time
+Both:
+1. **Tuning:** three sliders in the Gym tuning panel (F2 at the Rev Bench): hot-to-base minutes, base-to-cold minutes and the base level. A live heat curve is drawn under them (hot → base → cold) with a "now" marker, and it saves to knobs.csv. A floor knob, heat_min_on_min, stops any tune or upgrade from ending the engine too early.
+2. **Player:** a thin heat band on the existing HUD gauge, filling hot → base → cold, with "cold in m:ss" once it's past base. The look is UI's call; a plain bar first.
+
+Size: about +0.5 day on top of the 1-1.5 days.
