@@ -65,6 +65,20 @@ for panel, mx, my, lab in C.get("marks", []):
     tw = d.textlength(lab, font=F(20, True))
     d.text((px - tw / 2, py - 12), lab, font=F(20, True), fill=(10, 10, 14))
 
+# optional "hidden": [[raw x, raw y, raw w, raw h, text], ...] on the turnaround -> dashed amber box where a part is hidden
+# behind the body, with a short note under it (added for the Seizer v1 v02 sheet: the firebox door in the back view)
+for hx, hy, hw, hh, txt in C.get("hidden", []):
+    x0, y0 = 40 + (hx - C["crop"][0]) * sx, 110 + (hy - C["crop"][1]) * sx
+    x1, y1 = x0 + hw * sx, y0 + hh * sx
+    for (a, b, c, e) in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)):
+        n = max(1, int(max(abs(c - a), abs(e - b)) // 12))
+        for k in range(0, n, 2):
+            d.line((a + (c - a) * k / n, b + (e - b) * k / n, a + (c - a) * (k + 1) / n, b + (e - b) * (k + 1) / n), fill=AMBER, width=4)
+    for j, line in enumerate(txt.split("\n")):
+        tw = d.textlength(line, font=F(17, True))
+        d.rectangle(((x0 + x1) / 2 - tw / 2 - 4, y1 + 8 + j * 22, (x0 + x1) / 2 + tw / 2 + 4, y1 + 30 + j * 22), fill=(10, 10, 14))
+        d.text(((x0 + x1) / 2 - tw / 2, y1 + 9 + j * 22), line, font=F(17, True), fill=AMBER)
+
 x = 40 + PW + 40
 d.text((x, y), "Build measures (read off the turnaround)", font=F(22, True), fill=AMBER)
 for i, t in enumerate(C["notes"]):

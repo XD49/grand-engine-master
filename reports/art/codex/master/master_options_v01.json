@@ -1,0 +1,25 @@
+{
+  "title": "THE MASTER - options, idea only   (Codex base + Art pass)",
+  "note": "GM briefs A/B/C (GM - The Master v01). 1.8 m beside Knocker A (~5.3 m) on one ground line; top-down view after the back view. Art, 2026-12-03. Not a pick.",
+  "out": "reports/board/img/Art - Master options v01.png",
+  "cols": 2,
+  "tile": [760, 506],
+  "items": [
+    {"file": "reports/art/codex/master/codex_master_gm_a_keeper_artpass_v01.png", "label": "A  The Keeper (GM pick)",
+     "caption": "Stocky. Long padded oiled-canvas coat, steel shoulder and forearm plates, goggles and breathing mask, stencil book in a steel case on the hip, big wrench and pry bar. Yellow band round chest and back reads from above.",
+     "lore": "GM - The Master v01, option A", "locked": ["L20 1.8 m, bolted steel, no gun", "L21 no brass/bronze on him", "L22 Knocker A for scale"],
+     "departs": "L20: plain yellow band, not yellow-and-black stripes (GM brief); round helmet now a goggled, masked head."},
+    {"file": "reports/art/codex/master/codex_master_gm_b_stranger_artpass_v01.png", "label": "B  The Stranger",
+     "caption": "Lean and tall. Frost-worn greatcoat over bolted steel plates, tied with straps and wire, steel collar plate. Self-painted yellow stripe on collar and left arm. Full-face mask with round goggles, crank handle as a staff, pry bar, coil of chain.",
+     "lore": "GM - The Master v01, option B", "locked": ["L20 1.8 m, bolted steel, no gun", "L21 no brass/bronze on him", "L22 Knocker A for scale"],
+     "departs": "L20: no chest band; yellow only on collar and left arm, so it reads weakest from the top-down camera."},
+    {"file": "reports/art/codex/master/codex_master_gm_c_lastdriver_artpass_v01.png", "label": "C  The Last Driver",
+     "caption": "Medium build, a little hunched. Short leather-and-canvas driving jacket, steel knee and elbow plates, steel knuckle gloves, yellow band on a steel back plate. Driving goggles, scarf mask, crank handle, bolted steel toolbag, white-yellow hand lamp.",
+     "lore": "GM - The Master v01, option C", "locked": ["L20 1.8 m, bolted steel, no gun", "L21 no brass/bronze on him", "L22 Knocker A for scale"],
+     "departs": "L20: plain yellow band; Codex also made the jacket yoke yellow (more yellow than the brief)."},
+    {"file": "reports/art/codex/master/codex_master_gm_a_heatstates_artpass_v01.png", "label": "A  heat states: warm / chilled / fed",
+     "caption": "The Keeper warm (dry coat), chilled (frost up the coat, breath cloud, band frosted), fed (frost steams off in one cloud). Top-down view of each state below.",
+     "lore": "GM - The Master v01, heat states", "locked": ["L20", "L18 heat ring (warm = inside the ring)"],
+     "departs": "Codex drew him larger than true scale here (state study, no Knocker)."}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "LOGISTICS SHEET 2: ARMS - idea only   (Codex base + Art pass)",
+  "note": "GM - Logistics concepts v01, block F. 3/4 view left, top-down game view right, mid-swing from a line to a building, Master 1.8 m. No brass. GM picks A. Art, 2026-12-03. Not a pick.",
+  "out": "reports/board/img/Art - Logistics arms v01.png",
+  "cols": 3,
+  "tile": [600, 400],
+  "items": [
+    {"file": "reports/art/codex/logistics/codex_log_arm_a_jib_artpass_v01.png", "label": "ARM A  Jib (GM's pick)   TOP-DOWN: BEST",
+     "caption": "A squat steel post with a crank housing and a short flat boom; a grab on a short chain carries one ore lump in a half circle from the chain trough to the machine's intake.",
+     "lore": "GM - Logistics concepts v01, arm A", "locked": ["L16", "L21"], "draft": ["D7"],
+     "departs": "The boom is caught pointing out between the two, not over either; the arc scratched on the ground carries the swing."},
+    {"file": "reports/art/codex/logistics/codex_log_arm_b_pushrod_artpass_v01.png", "label": "ARM B  Pushrod   TOP-DOWN: GOOD",
+     "caption": "A steel box with a steam cylinder on top; the polished rod shoots straight across and its plate shoves an ore lump off the trough into the intake.",
+     "lore": "GM - Logistics concepts v01, arm B", "locked": ["L16", "L21"], "draft": ["D7"],
+     "departs": "Reads clearly but stiff, as GM said: a straight shove, no swing. The pusher plus trough run longer than a 1 m square."},
+    {"file": "reports/art/codex/logistics/codex_log_arm_c_rocker_artpass_v01.png", "label": "ARM C  Rocker   TOP-DOWN: WEAK",
+     "caption": "A beam on a pivot post with a scoop at each end; one end high tipping ore into the intake, the other low at the chain trough.",
+     "lore": "GM - Logistics concepts v01, arm C", "locked": ["L16", "L21"], "draft": ["D7"],
+     "departs": "READS WEAKLY from top-down: the tip is up and down, so from above it is only a short bar. The Master's face shows round the mask."}
+  ]
+}

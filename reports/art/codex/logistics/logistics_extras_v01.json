@@ -1,0 +1,21 @@
+{
+  "title": "LOGISTICS EXTRAS: STAMP, FITTER, PARTS BIN - idea only   (Codex base + Art pass)",
+  "note": "GM - Logistics concepts v01, block F. 3/4 view left, top-down game view right, Master 1.8 m. No brass. Art, 2026-12-03. Not a pick.",
+  "out": "reports/board/img/Art - Logistics extras v01.png",
+  "cols": 3,
+  "tile": [600, 400],
+  "items": [
+    {"file": "reports/art/codex/logistics/codex_log_x_stamp_artpass_v01.png", "label": "The Stamp (ore drill)   TOP-DOWN: GOOD",
+     "caption": "A tall bolted frame over an ore vein; a cam wheel drives a square hammer head down, chips fly, broken ore drops down a chute onto a drag chain.",
+     "lore": "GM - Logistics concepts v01, extras", "locked": ["L16", "L21"], "draft": ["D7"],
+     "departs": "The cam wheel reads as a yellow flywheel; keep it clearly smaller and plainer than the engine's flywheel (L12)."},
+    {"file": "reports/art/codex/logistics/codex_log_x_fitter_artpass_v01.png", "label": "The Fitter (assembler)   TOP-DOWN: GOOD",
+     "caption": "An open steel bench frame: clamps on a half-made part, a small press above, a chuck at one side; hopper in, tray of finished cogs out.",
+     "lore": "GM - Logistics concepts v01, extras", "locked": ["L16", "L21"], "draft": ["D7"],
+     "departs": "Busy at game size; in and out read, the work in the middle less so."},
+    {"file": "reports/art/codex/logistics/codex_log_x_parts_bin_artpass_v01.png", "label": "Parts bin   TOP-DOWN: CLEAR",
+     "caption": "Squat bolted steel bins with a yellow band and striped corners; one lid propped open on coal, ore and bars, two shut in a row.",
+     "lore": "GM - Logistics concepts v01, extras", "locked": ["L16", "L21"], "draft": ["D7"],
+     "departs": "A shut bin does not show what is in it."}
+  ]
+}

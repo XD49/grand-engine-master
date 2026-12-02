@@ -1,0 +1,17 @@
+{
+  "title": "THE MEND - idea only   (Codex base + Art pass)",
+  "note": "GM brief: the mend is called Stitch. Steel pins set across a crack, then the stopped engine is relit by hand at the flywheel. v01s dropped (L11, L12). Art, 2026-12-03. Not a pick.",
+  "out": "reports/board/img/Art - The mend v01.png",
+  "cols": 2,
+  "tile": [760, 506],
+  "items": [
+    {"file": "reports/art/codex/mend/codex_mend_stitch_crack_artpass_v02.png", "label": "1  Stitch: pins across the crack",
+     "caption": "One upright cylinder with a long crack, a fresh row of bright steel pins set across it. Two old rows of stitch pins, worn dark and flush, show the Ancients mended it before. Loose pins, a hand drill and a hammer on the step.",
+     "lore": "GM - The mend (Stitch)", "locked": ["L11 cylinders upright", "L13 stone and iron, then dark bronze", "L24 circles and plus signs only"],
+     "departs": "The hand drill's gear reads brass-coloured (a tool, not the engine); the cylinder's top band is rusty dark bronze."},
+    {"file": "reports/art/codex/mend/codex_mend_stitch_relight_artpass_v02.png", "label": "2  Relight: crank at the flywheel",
+     "caption": "The engine has stopped and frost is creeping up the steps. The Master throws his weight on a crank in the flywheel hub; frost cracks off the rim, the first black puff and the first warm glow come from the stitched cylinder.",
+     "lore": "GM - The mend (Stitch)", "locked": ["L03 face layout", "L11 four cylinders in a row from the flywheel", "L12 16-tick rim, one notch", "L13 metal order", "L20 the Master"],
+     "departs": "The lectern is a plain box (not the L09 Lectern v02); the deck grate reads warm brass, should be dark bronze; plain yellow band on the Master (following GM, L20 with the director)."}
+  ]
+}

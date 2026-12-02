@@ -1,0 +1,291 @@
+{
+ "title": "The Grand Engine: 20 concept pictures (based on the v07 grey box), captions v02",
+ "note": "Codex base + Art pass. Ideas only, PROPOSED: the build still follows the grey box. Checked against engine_concepts_locked_v02.md. 'locked' = Locked items the picture holds; 'draft' = DRAFT items it shows (labelled DRAFT in the caption). The Master in every picture is DRAFT (D7): no Master sheet is picked yet. 'departs' lists where a picture goes past the grey box or the list.",
+ "items": [
+  {
+   "n": 1,
+   "file": "reports/art/codex/engine/codex_ge_01_dusk_south_lit_v01.png",
+   "caption": "The engine at dusk from play distance: only the south face awake, the warm ground thawed in a fan to the south, the Cold Smoke on the horizon, the Master and his factory for scale.",
+   "lore": "WB ch1 key image (Home at dusk); ch10 rule 1 (heat is life, south first)",
+   "departs": "",
+   "locked": [
+    "L01",
+    "L02",
+    "L03",
+    "L18",
+    "L16"
+   ],
+   "draft": []
+  },
+  {
+   "n": 2,
+   "file": "reports/art/codex/engine/codex_ge_02_frost_dawn_cold_v02.png",
+   "caption": "Cold and frost: the Master walks alone through snow to the frozen engine from the north-west, before first fire.",
+   "lore": "WB ch1 ('you find it cold'); ch3 §4 stage 0 (ruin, frost on everything)",
+   "departs": "v02 (v01 broke L03: two Pulpits on one face).",
+   "locked": [
+    "L01",
+    "L02",
+    "L03",
+    "L15",
+    "L16"
+   ],
+   "draft": []
+  },
+  {
+   "n": 3,
+   "file": "reports/art/codex/engine/codex_ge_03_night_glow_running_v01.png",
+   "caption": "DRAFT (D5): Night glow: the engine running, the 1-3-4-2 dot rows lit on the awake faces, the thawed square of warm ground round it, factory lamps.",
+   "lore": "WB ch3 steps (step 3 dots light in firing order); ch10 rule 1 (heat = build area)",
+   "departs": "",
+   "locked": [
+    "L01",
+    "L02",
+    "L14",
+    "L18"
+   ],
+   "draft": [
+    "D5"
+   ]
+  },
+  {
+   "n": 4,
+   "file": "reports/art/codex/engine/codex_ge_04_foot_of_the_face_v02.png",
+   "caption": "At the foot of a face, at eye level: the bar shelf with its pile, the three openings, a tray, the stairs up to the Pulpit and the Lectern, the flywheel beyond.",
+   "lore": "WB ch3 §3 (one face, part by part)",
+   "departs": "v02 (v01 broke L09, L13). Bars drop through the openings onto the shelf, not piled from the openings. The shelf top is brass: director to confirm (L13).",
+   "locked": [
+    "L03",
+    "L06",
+    "L07",
+    "L08",
+    "L09",
+    "L13"
+   ],
+   "draft": []
+  },
+  {
+   "n": 5,
+   "file": "reports/art/codex/engine/codex_ge_05_ruin_broken_face_v01.png",
+   "caption": "DRAFT (D2): Ruin: a broken face at the start. The stone body has fallen but the heart (flywheel, cylinders, Casting Wheel) is whole; the thrown-down crown lies at the next foot.",
+   "lore": "WB ch3 §2 ('the heart never broke, the body fell'), §4 stage 0",
+   "departs": "",
+   "locked": [
+    "L01",
+    "L11",
+    "L12"
+   ],
+   "draft": [
+    "D2"
+   ]
+  },
+  {
+   "n": 6,
+   "file": "reports/art/codex/engine/codex_ge_06_rebuild_moment_v01.png",
+   "caption": "DRAFT (D2): Half rebuilt: the reward moment when a face opens. Stones lift back into place, the dot row lights, the frost melts off in a wave.",
+   "lore": "WB ch3 §4 (a rebuild is a short reward moment)",
+   "departs": "The corner towers are left out (not in the grey box).",
+   "locked": [
+    "L01",
+    "L02",
+    "L11",
+    "L12"
+   ],
+   "draft": [
+    "D2"
+   ]
+  },
+  {
+   "n": 7,
+   "file": "reports/art/codex/engine/codex_ge_07_restored_face_crown_v02.png",
+   "caption": "DRAFT (D3 crown): Restored: a whole face running, bars on the shelf, trays full, the Governor crown back on the summit and lit.",
+   "lore": "WB ch3 §4 stage 4 (whole; the crown goes back on)",
+   "departs": "v02 (v01 broke L13: copper cylinders). The Governor crown is DRAFT: the grey box has a flat round plate on the summit.",
+   "locked": [
+    "L03",
+    "L06",
+    "L11",
+    "L13"
+   ],
+   "draft": [
+    "D3"
+   ]
+  },
+  {
+   "n": 8,
+   "file": "reports/art/codex/engine/codex_ge_08_lectern_close_v02.png",
+   "caption": "The Lectern in final style: dark bronze body, rev dial with its red zone, shift lamps, fuel glass, glyph plates; brass only on the lever, quadrant and rails.",
+   "lore": "WB ch3 §3 (the Lectern); Lexicon (Ancient plates: the Watch-lamps, the Thirst Glass, the Throw)",
+   "departs": "v02 (v01 broke L13: brass deck grate).",
+   "locked": [
+    "L09",
+    "L13"
+   ],
+   "draft": []
+  },
+  {
+   "n": 9,
+   "file": "reports/art/codex/engine/codex_ge_09_casting_wheel_pour_v01.png",
+   "caption": "The Casting Wheel seen through the Inspection Port: a pour into the plus-stamped moulds under the dark bronze 16-tick grate.",
+   "lore": "WB ch3 §3 (Casting Wheel: every bar is an offering; the Inspection Port)",
+   "departs": "",
+   "locked": [
+    "L05",
+    "L10"
+   ],
+   "draft": []
+  },
+  {
+   "n": 10,
+   "file": "reports/art/codex/engine/codex_ge_10_flywheel_cylinders_v01.png",
+   "caption": "The flywheel (16 ticks (D9), the big notch, rubbed bright where it turns) and the row of four cylinders, frosted to oily-warm.",
+   "lore": "WB ch3 §3 (flywheel timing marks; each arm a verse of four)",
+   "departs": "The 16 ticks are GM's recommendation (D9), not Locked.",
+   "locked": [
+    "L11",
+    "L12",
+    "L13"
+   ],
+   "draft": [
+    "D9"
+   ]
+  },
+  {
+   "n": 11,
+   "file": "reports/art/codex/engine/codex_ge_11_feeding_the_tray_v01.png",
+   "caption": "The rite of feeding: the Master tips ore into a tray by hand while a striped belt drops coal in.",
+   "lore": "WB ch3 §5 (Feeding); ch10 rule 7 (feed below)",
+   "departs": "The tray rim and shelf edge are drawn brass; the v02 list drops tray rims from brass (L13), and the shelf top is for the director to confirm. Not redrawn (Lead 12-03).",
+   "locked": [
+    "L04",
+    "L21",
+    "L23"
+   ],
+   "draft": []
+  },
+  {
+   "n": 12,
+   "file": "reports/art/codex/engine/codex_ge_12_four_strokes_climb_v01.png",
+   "caption": "DRAFT (D1): The four strokes you climb: intake, compression, power (the 1-3-4-2 dots), exhaust carved on the four step risers, as the Master climbs.",
+   "lore": "WB ch3 (the steps: four strokes you climb); §5 (Climbing)",
+   "departs": "The step carvings are DRAFT; the grey box steps are plain. The view from the foot hides the row of cylinders.",
+   "locked": [
+    "L08",
+    "L23"
+   ],
+   "draft": [
+    "D1"
+   ]
+  },
+  {
+   "n": 13,
+   "file": "reports/art/codex/engine/codex_ge_13_governor_crown_beam_v01.png",
+   "caption": "DRAFT (D3, D4): The crown: the Governor spinning on the summit, the beam firing up through its spindle, burn scars in rays round its seat.",
+   "lore": "WB ch3 (above the steps: the crown); GAP 6 (does the beam go up through it?)",
+   "departs": "The Governor crown is DRAFT (grey box: a flat round plate). The beam through the spindle is an open question.",
+   "locked": [
+    "L01",
+    "L14"
+   ],
+   "draft": [
+    "D3",
+    "D4"
+   ]
+  },
+  {
+   "n": 14,
+   "file": "reports/art/codex/engine/codex_ge_14_rev_shift_ship_v02.png",
+   "caption": "Rev, shift, ship: the Master throws the lever at the Lectern, the beam fires, bars drop one at a time onto the shelf.",
+   "lore": "WB ch3 §5 (Revving, Shifting, Shipping); ch10 rule 7",
+   "departs": "v02 (v01 broke L13: brass deck grate).",
+   "locked": [
+    "L07",
+    "L09",
+    "L13",
+    "L23"
+   ],
+   "draft": []
+  },
+  {
+   "n": 15,
+   "file": "reports/art/codex/engine/codex_ge_15_burnout_red_zone_v02.png",
+   "caption": "The red zone: a face over-revved, cylinders glowing through cracks, the needle deep in the red. Stop in time.",
+   "lore": "WB ch3 §5 (Stopping in time); ch10 rule 8 (the sin was not stopping)",
+   "departs": "v02 (v01 broke L11: cylinders lying down).",
+   "locked": [
+    "L11",
+    "L12",
+    "L23"
+   ],
+   "draft": []
+  },
+  {
+   "n": 16,
+   "file": "reports/art/codex/engine/codex_ge_16_meltdown_blackout_v01.png",
+   "caption": "Meltdown blackout: the engine and the factory dark, the frost creeping back in over the warm ground (a look only, 25 s).",
+   "lore": "WB ch1 / ch10 rule 2 (a meltdown: a small echo of the Great Burnout; earned ground is never lost)",
+   "departs": "A meltdown blackout (L19), not the 0% 'dark' state, but it reads close to it: the frost veins on the ground are the only blackout cue. Caption only, not redrawn.",
+   "locked": [
+    "L19",
+    "L18"
+   ],
+   "draft": []
+  },
+  {
+   "n": 17,
+   "file": "reports/art/codex/engine/codex_ge_17_ancient_marks_and_ours_v01.png",
+   "caption": "DRAFT (D8 marks): Their marks and ours: Ancient stone with circles, plus signs, the dot row and a tally wall, beside the Master's bolted steel with its hazard stripe.",
+   "lore": "WB ch2 (the Ancients never made figures; tally walls); ch3 §3 (what the Master adds)",
+   "departs": "The Master's Mark motifs are on hold (director 12-03), so only his stripe is shown. His face shows (no mask): the Master's look is DRAFT (D7).",
+   "locked": [
+    "L21",
+    "L27"
+   ],
+   "draft": [
+    "D8"
+   ]
+  },
+  {
+   "n": 18,
+   "file": "reports/art/codex/engine/codex_ge_18_raid_at_the_gasket_v01.png",
+   "caption": "A raid at the Gasket: the Blow-by rolls in through a gate with raiders inside it, the Master's defences at the gate, the engine behind.",
+   "lore": "Lexicon (the Gasket, the Blow-by); ch10 rules 3-4 (shipping calls the swarm; the Gasket breaks)",
+   "departs": "The tray rims are drawn yellow-brass (L13 no longer allows tray rims). The raiders are small at this distance.",
+   "locked": [
+    "L17",
+    "L22",
+    "L21"
+   ],
+   "draft": []
+  },
+  {
+   "n": 19,
+   "file": "reports/art/codex/engine/codex_ge_19_as_the_ancients_built_it_v01.png",
+   "caption": "DRAFT (D6 lore): Lore: the engine as the Ancients built it, whole and new in a green land, tended by its priests, a God Engine on the horizon.",
+   "lore": "WB ch2 (age 3, Power: the Temples; sealed behind the Gasket)",
+   "departs": "Lore view: no grey box for the old land or the town. Tray rims drawn brass (L13).",
+   "locked": [
+    "L01",
+    "L02"
+   ],
+   "draft": [
+    "D6",
+    "D8"
+   ]
+  },
+  {
+   "n": 20,
+   "file": "reports/art/codex/engine/codex_ge_20_the_great_burnout_v01.png",
+   "caption": "DRAFT (D6 lore): Lore: the Great Burnout. The God Engines burst on the horizon; the engine survives but its crown is thrown down and the Gasket knocked flat.",
+   "lore": "WB ch2 (age 4, Exhaust: the Great Burnout); ch3 §3 (the crown was the cap thrown down)",
+   "departs": "Lore view. Tray rims drawn brass (L13).",
+   "locked": [
+    "L01",
+    "L17"
+   ],
+   "draft": [
+    "D6"
+   ]
+  }
+ ]
+}
