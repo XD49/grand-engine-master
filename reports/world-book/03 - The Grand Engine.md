@@ -87,7 +87,16 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 | **Stopping in time** | The Ancients' sin was not stopping (DRAFT). A meltdown is a small echo of the Great Burnout: a 25 s blackout (Systems, build) |
 | **Mending** | Feeding parts into the tray mends the engine's integrity at each ship (built). Cracked to 0%: everything stops until the Master mends it (Locked); how is still open (GAP 5) |
 
-## 6. Art (2D): pending
+## 6. Art (2D)
+- **Written:** `03 - The Grand Engine - Art.md` (office/art c03c3cf).
+  - Material rules (PROPOSED): never two families on one part; bronze is darker than the Lectern's brass.
+  - Burn and wear story.
+  - Stage strip.
+  - Art leans **no brass gutter** behind the 3 openings for now; it is kept for the sorting upgrade.
+  - Art's drawings call the crown "the Governor".
+  - Art GAP: the corner towers are not in the grey box, and LD must place them.
+- My earlier brief is kept below for reference.
+
 Art writes `03 - The Grand Engine - Art.md` (notes to Art through the Office Lead).
 
 GM brief for Art's page:

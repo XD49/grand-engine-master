@@ -82,6 +82,7 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - hopper → tray in ch3;
   - the guardians lose "Governor" in ch5;
   - ch6 has a pass table + P6-3 (face/arm/side) + P6-4 (Gasket gates) + GAPs 8, 9; ch11 G9.
+- Card **of-gm-names-3** (P6-3 face/arm/side + P6-4 Gasket gates; rec "both") is on the office board (order 2) and pushed. On the pick: update ch6 GAPs 8-9 + ch11 G9, and tell UI.
 - **Waiting:** Art's ch7 (add its gaps to ch11); merge UI's on-screen column + Sound's signature column into ch6 §2.
 - (Old) **Paused here (2026-12-02):** the chat got long, so per the rule I updated this file, told the Office Lead and stopped. Start ch11 from this list.
 

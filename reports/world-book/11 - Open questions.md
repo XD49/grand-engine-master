@@ -27,12 +27,12 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | D1 | **Cylinder count / the engine voice.** The lore and grey box have 4 arms × 4 cylinders, firing 1-3-4-2. The locked Draft 1 sound is a "6 in a row". One voice or four? | ch1 GAP 5; ch3 §7; Sound 01 #1, 03 #1, 08 #1 | Sound's reading: Draft 1 is the whole engine's voice, and each woken arm adds weight to it. Sound counts all 16 fires on the flywheel tick. |
 | D2 | **"The Ancients"** is used everywhere but never locked. Lock it, or give them a mythic name? | ch2 GAP 1; ch6 GAP 1 | Lock "the Ancients" as the plain word. A mythic name for themselves can come later, codex only (ch6 ask 2). |
 | D3 | **Why they pushed past the redline** (greed, desperation or deceit). | ch2 GAP 2 | Keep "they wanted more". It carries the moral thread ("the sin was not stopping"); no deceit plot. |
-| D4 | **Who the Siphons are:** descendants of the Ancients, or made by the blast? This decides the Siphons' look and sound trace. | ch1 GAP 8; ch2 GAP 3; ch5 GAP 3; Sound 02 #2, 05 #3 | PROPOSED: the Ancients' last tenders, who fled into the smoke and kept only one rite, stealing fire. They get a faint brass trace in their rattle and lanterns, and the hounds and big ones are their kept beasts (ch5 GAP 3). |
-| D5 | **The barrier's form** (chasm, frozen sea or cliff). It is in the locked R1 row but not designed. | ch1 GAP 8; ch2 GAP 4; ch4 GAP 7; Sound 04 #4 | GM leans to a **chasm** torn in the Burnout, so the far gods stand across a gap, with the facing temples on its edge (ch2 §4). Art to test it against a frozen sea. Then GM names it (ch6 ask 3). |
+| D4 | **Who the Siphons are:** descendants of the Ancients, or made by the blast? This decides the Siphons' look and sound trace. | ch1 GAP 8; ch2 GAP 3; ch5 GAP 3; Sound 02 #2, 05 #3 | (Until settled, the Siphons' kit uses no Ancient shapes: Art 02 GAP 1.) PROPOSED: the Ancients' last tenders, who fled into the smoke and kept only one rite, stealing fire. They get a faint brass trace in their rattle and lanterns, and the hounds and big ones are their kept beasts (ch5 GAP 3). |
+| D5 | **The barrier's form** (chasm, frozen sea or cliff). It is in the locked R1 row but not designed. | ch1 GAP 8; ch2 GAP 4; ch4 GAP 7; Sound 04 #4 | **GM and Art lean A, the chasm** (Art's P4-3 thumbnails: it reads at every light and needs no new colour; a frozen sea fights the frost white; a cliff hides the gods' feet). It is torn in the Burnout, so the far gods stand across a gap, with the facing temples on its edge (ch2 §4). Then GM names it (ch6 ask 3). |
 | D6 | **How the story is told.** Is there a codex or intro moment for the five ages? | ch1 GAP 8; Sound 02 #1 | No voice acting. Use the three story carriers (P2-2) plus one codex page per age. An intro moment can come later, using Sound's Burnout cue (ch2 §6). |
 | D7 | **Ruin stages in sound:** does the player hear the dead engine and the crank in the first minutes? | Sound 01 #2, 08 #3 | Yes. The cold engine and the hand crank are the first sounds of the game. |
 | D8 | **Names batch 2 card** (Offering Table, Intake Basins, Pulpit, Lectern plates, the Sleeper; no second name for the Casting Wheel). | ch6 §3 | GM ★ picks as on the card. |
-| D9 | **"Governor"** names both the crown and the guardians. | ch3 GAP 1; ch6 GAP 2 | Keep "the Governor" for the crown (GM and UI agree), and give the guardians another name if they return. This goes on the P3-3 crown card. |
+| D9 | **"Governor"** names both the crown and the guardians. | ch3 GAP 1; ch6 GAP 2; Art 03 GAP 1 | Keep "the Governor" for the crown (GM and UI agree; Art's drawings already say "crown"), and give the guardians another name if they return. This goes on the P3-3 crown card. |
 | D10 | **Reward sound set A licence** is unknown. | Sound 08 #8 | Bring proof from the director's laptop, or drop set A. |
 | D11 | **What makes the world interesting to explore?** (12-01 art-first-look) | Art 01 #2 | ch4 points of interest answer it for later maps. M1 is Home only (Systems), so the nest is the one place to explore. |
 | D12 | **Land before/after** (lush at the end) is parked. | Art 01 #3; ch2 §1 | Stay parked; the book shows only the cold "before". |
@@ -61,10 +61,13 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | A4 | **Glowplug tell at iso distance** (collar, PROPOSED B), and Sound rising in the same three steps. | Art 05a #3, #4 | Needs a bot capture or the director's eye. Sound to confirm the 3-step rise. |
 | A5 | **Glowplug sheet card:** ember eyes `#B8452E`, forelegs ending in hooked con-rod ends. | 05a GAP 5; Art 05a #2 | Put both on the sheet card. |
 | A6 | **Old pictures** carry retired names and shapes (Waking Engine, Grand Ignition, The Last Exhaust, the relic engine, "Driver", a 4 m leap). | ch1 GAP 1; ch2 §5; Art 01 #1, 05a #1 | Keep them as history only; redraw after the key image. |
-| A7 | **Night frost and the night sky.** Systems: no night frost in play. Art: bright frost can out-shine the night sky. | ch4 GAP 2; Art 01 #4; Sound 04 #1 | Drop night frost (Systems' pick, GM agrees) so the frost line always tells the truth. Check the frost brightness cap in a night render. |
-| A8 | **The Governor crown in play:** does it spin with the revs, and does the beam rise through it? | ch3 GAP 6; Sound 03 #4 | Art's shape test first, then a Coder item. The whirr exists only if it spins. |
+| A7 | **The night sky vs bright frost.** Night frost itself is dropped (Systems, Art and GM agree; §7). What is left is Art's frost brightness cap. | Art 01 #4; ch4 GAP 2 | Check the cap in a night render. |
+| A8 | **The Governor crown in play:** does it spin with the revs, and does the beam rise through it? | ch3 GAP 6; Sound 03 #4 | Art's shape test first (3D; GPU gated, next clearance), then a Coder item. The whirr exists only if it spins. |
 | A9 | **Two beams:** the shipping beam and the Power Stroke beam. | Sound 06 #1 | Two looks: the ship beam is a long rising pillar from the apex; the Power Stroke is a short hard strike down. |
 | A10 | **Craters** (burst God Engine cylinders) are in the lore but not on the map. | ch2 GAP 6; ch4 GAP 6; Sound 02 #3 | None in M1 (Systems). A later option is rich ore sites in the far rings. Keep them apart from the Warm Crater. |
+| A12 | **Brass gutter** behind the 3 bar openings (optional). | Art 03 §4 #4 | Art leans no gutter for now: the 3 openings already read as "one wheel gives through three". Keep it for the sorting upgrade. GM agrees. |
+| A13 | **Corner towers are not in the grey box.** The strip draws them at each quarter. | Art 03 GAP 3 | LD places them with the iso camera in mind, so they never hide the Pulpit. |
+| A14 | **Points of interest and the unfinished works** are not drawn. | Art 04 GAPs 2, 4 | Later, as one sheet; the nest goes with ch5's Siphon kit, and the unfinished works wait on D5. |
 | A11 | **16 tick marks** on each face's flywheel. | ch3 GAP 7; Sound 03 #2 | Keep 16, counting all fires of the whole engine (Sound agrees). |
 
 ## 4. UI
@@ -119,6 +122,9 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
   - Noise is a ring with no number;
   - "Driver" is never on screen.
 - **Regions:** M1 is Home only (ch4 GAP 4).
+- **Night frost** is dropped (Systems, Art, GM): night shows through the sky, the light and the lanterns; the frost never moves at night (ch4 GAP 2).
+- **Rings vs the Gasket** (Art, 2026-12-02): the ore rings and the Gasket are measured from the engine face, and the heat radius from the centre. Ring 2 is outside the Gasket (ch4 §3).
+- **The ruin read** ("the heart never broke; the body fell", ch2 GAP 5): Art agrees; it stays PROPOSED as P3-1.
 - **The Warm Crater** means the cleared nest only (ch4 GAP 1; Systems agrees).
 - **The two reds are two on purpose** (ch5 §11): the world's `#FF3B2E` (the Knocker) and the HUD's `#E8553C` (all markers).
 - **The RevGauge palette exception** (Lab panel `#1C2026`) is on purpose (ch9).

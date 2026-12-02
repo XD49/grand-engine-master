@@ -11,7 +11,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. This chap
 | The map | **L2 Three Rings, South First**; ore stays put when the engine toggles 2× | 12-02 ld-map-rings |
 | The court | Symmetric on all sides; every face gets the same forecourt, only the south opens first | 12-02 ld-start-area |
 | The Gasket | A wall on every face, **49 m out** from the face, one **25 m port** per face; court 147 m; map 240 m | 12-02 ld-court-r3, ld-gasket-far, port 25 m |
-| Ore rings | Ring 0 at 14.5–16.5 m, ring 1 at 32–38 m (inside the Gasket), ring 2 at 56–66 m (outside) | 12-02 ld-gasket-far |
+| Ore rings | **Measured from the engine face** (Art's reading, GM agrees): ring 0 at 14.5–16.5 m, ring 1 at 32–38 m (inside the Gasket), ring 2 at 56–66 m (outside) | 12-02 ld-gasket-far |
 | Ore patches | **Frozen ore**, blob outlines (O1), the ground round a frozen vein frozen too; coal a bit darker | 12-02 art-frost-s5, art-frost-r4 |
 | Heat | **Heat = build area = frost line = power line**: one circle from the engine centre, lit only in open faces' quarters (south fan first). R = 50 / 65 / 80 / 95 / 110 by stage; ring 0 always warm; past the Gasket at stage 2; court corners at stage 4 | 12-02 heat = build area |
 | Building | Every building needs heat to place (belts and chests too); **walls on the Gasket footing are always buildable** | same |
@@ -31,12 +31,14 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. This chap
 - **Look (DRAFT):** the old footing is Ancient stone with C-script tick lines along the top course; the Master's walls on it are bolted steel. Old below, new above, never mixed.
 
 ## 3. The rings (map, Locked)
+**Two ways of measuring:** the ore rings and the Gasket (49 m) are measured **from the engine face**; the heat radius R is measured **from the engine centre**. The face is about 24.5 m from the centre (court 147 m ÷ 2 = 73.5 m to the Gasket, minus 49 m). So ring 2 (56–66 m from the face, about 80–90 m from the centre) is outside the Gasket (73.5 m from the centre), and the heat first passes the Gasket at stage 2 (R 80). Measured from the centre, the ring numbers would clash with the Gasket; that was an unclear line in this chapter, now fixed.
+
 | Ring | Where | What's there | Heat |
 |---|---|---|---|
-| Ring 0 | 14.5–16.5 m from the engine | First ore, always reachable | Always warm (stage 0, R 50) |
-| Ring 1 | 32–38 m, inside the Gasket | More ore; the flanks warm at stage 2 | Stage 1–2 |
-| Ring 2 | 56–66 m, outside the Gasket | Ore past the wall, in raid ground | Stage 2–3 |
-| Court corners | about 104 m | The last of the court | Stage 4 |
+| Ring 0 | 14.5–16.5 m from the face (~39–41 m from centre) | First ore, always reachable | Always warm (stage 0, R 50) |
+| Ring 1 | 32–38 m from the face (~57–63 m from centre), inside the Gasket | More ore; the flanks warm at stage 2 | Stage 1–2 |
+| Ring 2 | 56–66 m from the face (~80–90 m from centre), outside the Gasket | Ore past the wall, in raid ground | Stage 2–3 |
+| Court corners | about 104 m from centre | The last of the court | Stage 4 |
 
 ## 4. The regions, from Home to the edge (approved frame, Lore v0 §4; details DRAFT from World environment v0 §4)
 | | **Home** | **Outskirts** | **Wilds** | **Deep** | **The Cold Smoke** |
@@ -76,7 +78,15 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. This chap
 - **Frozen ore thaws with its ground**, so the land itself shows what you can reach.
 - **After the Awakening** (DRAFT): the world thaws; ice lakes melt, green rivers run again, grass comes back. Parked by the director until the loop is fun.
 
-## 6. Art (2D): pending
+## 6. Art (2D)
+- **Written:** `04 - Places - Art.md` (office/art c03c3cf).
+  - The Gasket footing look (P4-2): Ancient stone below, bolted steel above.
+  - Art backs P4-1 "resealing the Gasket".
+  - The barrier: 3 options (P4-3), and Art leans A, the chasm.
+  - Art agrees: no night frost; night shows through the sky, the light and the lanterns.
+  - Art measures the rings from the face (§3).
+- My earlier brief is kept below for reference.
+
 Art writes `04 - Places - Art.md` (notes to Art through the Office Lead).
 
 GM brief for Art's page:
@@ -106,7 +116,7 @@ GM hooks for Sound:
 
 ## 10. GAPS
 1. **The Warm Crater twice.** Locked (sys-nest): a cleared **nest** crater becomes a new fuel. World environment §3b: a "warm crater" is a fallen God Engine spark. Proposal: drop the env doc's version; the only Warm Crater is the cleared nest (the Siphons' fires burned there so long that the ground holds the heat). **Systems agrees.**
-2. **Night frost.** World environment §3 says frost pushes toward the ring after dark. The locked rule (heat never shrinks) means that can only be a look. Art + Systems to say if night frost exists at all. **Systems:** no night frost in play (no day/night clock in the build); if Art wants it, look only. Systems' pick: drop it, so the frost line always tells the truth. GM agrees.
+2. **Night frost.** World environment §3 says frost pushes toward the ring after dark. The locked rule (heat never shrinks) means that can only be a look. Art + Systems to say if night frost exists at all. **Systems:** no night frost in play (no day/night clock in the build); if Art wants it, look only. Systems' pick: drop it, so the frost line always tells the truth. GM and **Art agree** (night shows through the sky, the light and the lanterns). Closed unless the director says otherwise.
 3. **The region names** (Home, Outskirts, Wilds, Deep) come from the approved Lore v0 frame and the world map plan, but none is in a Locked row by itself. Names chapter (ch6).
 4. **The map is 240 m** (Locked); the regions (Outskirts to the Cold Smoke) are far bigger. How the regions fit the M1 map (or later maps) is for Systems/LD. **Systems:** M1 is Home only (the court + ring 2 out to the map edge); the Outskirts and beyond are later maps or horizon only. No points of interest in M1 except the nest. **UI:** region names are not on screen in M1 (a card later).
 5. **The nest's place.** Lore v0 puts Siphon nests in the Deep and at the edge; the nest is a tier 1 fight (Locked). **Systems:** in the build it digs in 10 min after Automation (Retune 2), on a raid side, at least 60 m from the Master; its spot code still uses the old 120 m ground (inside the Gasket). Systems will propose: outside the Gasket, in raid ground past ring 2, on the fog front's side. Lore line: "out in the raid ground, past the wall". Coder item, waits.
