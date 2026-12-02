@@ -2,7 +2,7 @@
 **Lead:** Art (Office Art Director). **Cross-check:** GM. Draft, 2026-12-02.
 Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. This chapter is the one page every picture in the book obeys. Chapters 1–5 hold each subject's sheet; this chapter gathers the rules and points to the sheets. How pictures are made is in chapter 7b (`07b - How Art makes pictures - Art.md`).
 
-**Picture:** `reports/board/img/Art - Ch7 look at a glance v02.png` (2D, Pillow; no GPU; v02 = new value floor + amber lanterns DECIDED). Script: `tools/art2d/draw_ch7_look_v02.py`. v01 kept.
+**Picture:** `reports/board/img/Art - Ch7 look at a glance v03.png` (2D, Pillow; no GPU; v03 = the 12-03 metal order, dark bronze swatches; v02 = new value floor + amber lanterns DECIDED). Script: `tools/art2d/draw_ch7_look_v03.py`. v01, v02 kept.
 
 ## 1. The look in five lines
 1. **A cold desert** (art-first-look A): greys, umbers, steel, frost. Bright colour belongs to fire, ore, the beam and enemy light only.
@@ -26,7 +26,7 @@ Every palette colour drawn as a grey bar against the floor line (v02: `#383838`)
   The director chose neither: lower the floor instead.
 
 ## 3. Materials (sheet row 2)
-**Metal order (look rule, 12-03):** Ancient stone and cast iron first, then dark bronze; brass only where hands wear it. Bronze and brass are no longer one family. Picture: `reports/board/img/Art - WB ch1 three materials v03.png`. The bronze values below are new (12-03); the ch7 sheet (`Art - Ch7 look at a glance v02.png`) still shows the old brass swatches until its next version.
+**Metal order (look rule, 12-03):** Ancient stone and cast iron first, then dark bronze; brass only where hands wear it. Bronze and brass are no longer one family. Picture: `reports/board/img/Art - WB ch1 three materials v03.png`. The bronze values below are new (12-03) and on the ch7 sheet v03.
 
 | Family | Material | Values | Where |
 |---|---|---|---|
