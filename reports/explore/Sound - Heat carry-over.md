@@ -43,6 +43,25 @@ heat  1.0 |\_  ship                     hot: fast, bright, ticks, steam
 ```
 Upgrades (point 7) need no new sound: a faster fall back to base just plays the same curve faster.
 
+## Point 8: warning before it cools (PROPOSED, matched to Art's "last breath")
+Yes, sound can warn before the end gets annoying, and it can match Art beat for beat.
+- **Mouths 3, 2, 1:** each time a mouth goes dark during cooling, the idle **drops one step** (a little slower and lower, one cylinder's note gone). The player hears three steps down without looking.
+- **Last breath (about 10 s before cold):** one **cough** (a missed beat plus a hard pop) as the last mouth sputters and the smoke puffs, then a short sigh of steam. It's quiet, at the idle level (-18), with no alarm sound.
+- **The last 10 s:** the idle runs **uneven, with misses**, so "come back now" is clear, then the engine stops at cold (as above).
+- The timing follows the same on-time slider Systems tunes: the sound has no timer of its own, so if the on-time is made longer, the warning moves with it.
+
+**With Systems' proposed times (Hot 60 s, Running 2 min, Cooling 20 s):**
+| Time after the ship | Art | Sound |
+|---|---|---|
+| 0-60 s (Hot) | 3 mouths lit, hot glow | Hot sound fading smoothly to base over the 60 s |
+| 60 s-3:00 (Running) | 3 mouths lit | Draft 1 idle, steady; nothing new |
+| 3:00 (Cooling starts, 20 s left) | first mouth goes dark (3 to 2) | idle drops one step; slow hot-iron ticks start |
+| 3:10 (10 s left) | **last breath**: second mouth goes dark (2 to 1), the last mouth sputters, the pistons cough, smoke puffs | one cough and a pop, a steam sigh; then the idle runs uneven with missed beats |
+| 3:20 (cold) | last mouth goes dark | last cough, the engine stops, the factory winds down, silence |
+
+- **Raids pause cooling:** the sound holds where it is (same step, same unevenness) and carries on after the raid; nothing new plays at the pause. The raid's own sounds sit on top as usual.
+- Steps are 10 s apart (Art picked this, 12-03): 3 to 2 at 20 s left, 2 to 1 with the last breath at 10 s left, and the last mouth sputters until cold.
+
 ## Gaps (for the others)
 1. **Systems:** the fade times (hot to base, base to cold) and whether the overheat is a real fail. The sound follows those numbers and needs no numbers of its own.
 2. **UI:** the cold moment should not get a UI "power off" sound on top; the engine stopping and the world going quiet is the cue.
