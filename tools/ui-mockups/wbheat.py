@@ -60,9 +60,11 @@ def strip(hot, base, cool, used, w=180):
     return f'<svg width="{w}" height="16" style="display:block;margin:8px auto 0">{out}</svg>'
 
 
-def timed_gauge(k, big, used, cold=False, risk=False):
-    g = heat_gauge(k, big, "until cold" if not cold else "", risk=risk, cold=cold)
-    return f'<div style="width:200px">{g}{strip(60, 150, 40, used)}</div>'
+def timed_gauge(k, big, used, cold=False, risk=False, word="until cold"):
+    g = heat_gauge(k, big, word if not cold else "", risk=risk, cold=cold)
+    if word == "cooling":
+        g = g.replace('color:#E6DDC8cc">cooling', f'color:{COLD}">cooling')
+    return f'<div style="width:200px">{g}{strip(60, 120, 20, used)}</div>'
 
 
 def state_gauge(big, small, word, pips, col):
@@ -114,9 +116,9 @@ def sheet():
     h += f'<div style="font:700 28px BC;color:{BR};margin-bottom:12px">Option A (pick): the gauge ring is the heat</div>'
     h += cell("1 Hot, fading", heat_gauge(0.72, "0:35", "hot"),
               "White-heat above the base mark = the bonus. It shrinks back to the mark as it cools. The timer counts the hot part.")
-    h += cell("2 Base", heat_gauge(BASE, "2:10", "until cold"),
+    h += cell("2 Running (base)", heat_gauge(BASE, "2:10", "until cold"),
               "At the mark: no bonus, the engine still runs. The timer now counts to cold (today's words).")
-    h += cell("3 Going cold", heat_gauge(0.18, "0:24", "until cold"),
+    h += cell("3 Cooling", heat_gauge(0.18, "0:24", "until cold"),
               "Under base the arc turns cold blue. The frost line does not move (the warm edge never shrinks).")
     h += cell("4 Cold", heat_gauge(0.0, "cold", "", cold=True),
               "Empty ring, cold blue word. Pistons stopped, power cut: the world shows it (frost, dark lamps).", w=330)
@@ -134,14 +136,14 @@ def sheet():
     h += '</div>'
 
     h += f'<div style="font:700 28px BC;color:{BR};margin:36px 0 12px">Point 8 (pick, add to A): the time-left strip, one number</div>'
-    h += cell("Just shipped", timed_gauge(0.9, "4:10", 0),
-              "Strip = the whole on-time, sized by time: hot (white-heat), base (brass), going cold (blue). The number is always the total until cold.")
-    h += cell("Hot ending", timed_gauge(0.55, "3:20", 50),
+    h += cell("Just shipped", timed_gauge(0.9, "3:20", 0),
+              "Systems' times: Hot 60 s, Running 2 min, Cooling 20 s = 3:20. The strip is sized by time; the number is always the total until cold.")
+    h += cell("Hot ending", timed_gauge(0.55, "2:30", 50),
               "The strip drains from the left; the bone tick is now. You see how much hot is left and how long the engine runs after it.")
-    h += cell("Long base", timed_gauge(BASE, "1:50", 140),
-              "During base the ring sits still on its mark for minutes. The strip still moves, so you can see time passing.")
-    h += cell("Going cold", timed_gauge(0.18, "0:24", 226),
-              "Only the blue end is left. Upgrades make segments longer or the hot end drain faster; the strip shows that at once.")
+    h += cell("Running", timed_gauge(BASE, "1:20", 120),
+              "While Running the ring sits still on its mark. The strip still moves. During a raid it holds still (cooling pauses).")
+    h += cell("Cooling", timed_gauge(0.18, "0:15", 185, word="cooling"),
+              "Cooling (the 20 s warning): the word under the number turns to &ldquo;cooling&rdquo; in cold blue. The world does the rest: the mouths go dark one by one, then the last breath.")
     h += f'<div style="font:700 28px BC;color:{HI};margin:36px 0 12px">Option B: today\'s gauge plus a state row</div>'
     h += cell("Hot", state_gauge("0:35", "hot", "HOT ", 3, WH), "A stencil word and 4 bonus pips under the gauge.")
     h += cell("Base", state_gauge("2:10", "until cold", "RUNNING ", 0, BONE), "")
