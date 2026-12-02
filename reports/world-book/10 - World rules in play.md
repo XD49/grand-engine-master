@@ -19,13 +19,13 @@ The words in "What the player sees" are engine words only. Code names (knobs) ar
 | Rule | How it works | Felt in play |
 |---|---|---|
 | One warm circle | The engine's heat is a circle from its centre. Inside it the frost is gone, you can build, and power reaches. **Frost line = power line = build line.** | You can see where you may build by looking at the ground. No separate grid overlay is needed. |
-| It grows with the engine | The radius is 50 m at stage 0 and grows 15 m per stage (50 / 65 / 80 / 95 / 110). It grows when you **rebuild** the engine to its next stage, not with each ship. | Each rebuild pushes the frost back. The newly warmed ground is a reward you can walk onto: new ore, room for the next belt line. |
+| It grows with the engine | The radius is 50 m at stage 0 and grows 15 m per stage (50 / 65 / 80 / 95 / 110). A **stage** ends when the engine has shipped enough (the stage's quota, `Shift.cs`), so the heat jumps outward at each stage end, not on every ship. | Each stage you complete pushes the frost back. The newly warmed ground is a reward you can walk onto: new ore, room for the next belt line. |
 | Faces open one by one | Only the open faces' quarters are warm; sealed quarters stop at a straight diagonal. The south face opens first, at the first ignition. A newly opened face's warmth **rolls out at 2 m/s** (`heat_warm_mps`). | You watch the frost pull back across a new quarter after you open it: a visible "the engine is waking" beat. |
 | Everything needs heat except the wall | Every building needs heat to place, belts and chests too. **The one exception: walls on the Gasket footing** are always buildable. Walls need no power; future turrets will need heat. | You can always reseal the Gasket, even far out in the cold. Everything else ties your factory to the engine's warmth. |
 | Frozen ore | Ore in sealed quarters sits under frost crust until that face opens (`frozen_slots`), then thaws. | The ore is visible but locked: it's a promise of the next face. |
 | Soft edge | The frost edge is a soft gradient, with its mid tone on the build line (4 m of fade each side). | The line reads as natural ground, not a UI border. |
 
-**Lore link (ch 1):** the God Engines' heat once warmed the land; the Grand Engine's warmth is the only living ground left. *"Each time you rebuild it, the frost pulls back further."*
+**Lore link (ch 1):** the God Engines' heat once warmed the land; the Grand Engine's warmth is the only living ground left. *"Each time the engine wakes a step further, the frost pulls back."* (A step = a stage of shipping. The visual rebuild by sides is a separate clock, see GAP 8.)
 
 ## 2. Earned ground is never lost
 **Built** (`Power.cs`; Systems' radial heat doc):
@@ -125,3 +125,5 @@ The words in "What the player sees" are engine words only. Code names (knobs) ar
 5. **The Knocker's** wants (walls and buildings first) come from early Systems docs. Its entry in ch 5 should confirm the target order with Systems before it is written.
 6. **The Warm Crater fuel's phase** is not set. Ch 4 and ch 5 should say "a later phase" until it is.
 7. **A good ship's 40 s factory lift** (rule 7) is built, but no card names it for the player. UI and Sound may want a tell for it.
+8. **Two clocks: heat stages vs sides.** Heat grows per stage (enough shipped). The engine faces open by a separate rule: in the build, the south face is open and the others open through breach raids (`Fight.OpenCount`), and an open face adds no heat in M1 (`heat_face_bonus_m` 0). GM's ch 3 rebuilds the engine by sides. These two clocks don't line up one to one. It needs a design call (Systems to bring options).
+9. **Cracked to 0% vs the build:** Locked (eng-objectives D) says all buildings stop until the Master mends it. In the build, Integrity 0 ends the run (`Shift.EngineDark`, an old v7 rule). Feeding parts already mends Integrity at each ship (`Ore.Mend`). The Locked rule isn't built yet.

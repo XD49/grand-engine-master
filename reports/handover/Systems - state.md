@@ -40,7 +40,10 @@ Work-list rows #20, #30 and #42 are closed (Home Lead, fbfbb21). #36 first raid 
 - Home departments are paused: the bar pile spec and the PC1 bot plan wait at home.
 
 ## World Book (director 2026-12-02 ~16:00Z: the book is the main job; PC1 plans and build work wait)
-- **Ch 10 draft v0 written:** `reports/world-book/10 - World rules in play.md` (11 rules: Locked/Built basis, how each is felt, lore link; 7 GAPS; no new PROPOSED). Uncommitted. Next: GM cross-check, then fold in notes; cross-check GM's ch 2–6 as they come.
+- **Ch 10 draft v0 written:** `reports/world-book/10 - World rules in play.md` (11 rules: Locked/Built basis, how each is felt, lore link; 7 GAPS; no new PROPOSED). Uncommitted. Now 9 GAPS: GAP 8 two clocks (heat per shipping stage vs faces opened by breach raids, `heat_face_bonus_m` 0; needs a Systems options card later), GAP 9 cracked to 0% ends the run in code (`Shift.EngineDark`) vs Locked "buildings stop until mended" (Coder item, waits). Next: GM cross-check, then fold in notes; cross-check GM's ch 2–6 as they come.
+- **Correction made (2026-12-02):** heat grows 15 m per *shipping stage* (stage quota met; `Power.Stage` = `Shift` index), not per rebuild or per face. Fixed in ch 10 rule 1 and the play-facts file; GM told to fix the ch 1 line.
+- **Ch 2 + ch 3 cross-checked** (GM's office/gm 4f444df and ch 3 on disk): notes sent to GM, cc Office Lead. No hard clashes. Main points: no Burnout craters in M1 (keep distinct from Warm Crater); "world cooling" must not mean land refreezes; bars come out one per forge tick after the ship; Siphons steal from the shelf too; GAP 4 = two clocks; GAP 5 = mend built, 0% ends the run in code.
+- **Next:** cross-check ch 4–6 when GM sends them (`wt-gm/reports/world-book/`).
 
 ## Next step
 - The bot plan goes to PC1 after Coder 1's plans 4+5 land (Office Lead, 2026-12-02). The branch is with the Home Lead for merging.
