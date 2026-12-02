@@ -4,6 +4,14 @@ Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
 
+## DONE 2026-12-02 ~19:20: first-tech costs in techs.csv for tonight's playtest (director yes; uncommitted)
+- drills Gear 1 + IronBar 12 (no copper).
+- inserters, belts: Gear 1, IronBar 10, CopperBar 5.
+- automation: Gear 6, IronBar 45, CopperBar 22.
+- labs and capacity1 unchanged.
+- Checks: 28 tests pass (1 skipped: casino words); tutorial check passes steps 1-12.
+- Pace on these costs (09-39_bot35): drills research starts 9.3, done 10.3; inserters 12.1; belts 17.4; automation 28.6.
+
 ## DONE 2026-12-02 ~19:00: frost edge v04, fade centred on the build line (uncommitted)
 - Heat.hlsl FrostFromS: `s >= 0` early-out removed; t = saturate((-s - (blob - 0.5) * wobble + 0.5 * blend) / blend). The mid tone sits on the line; look only, build/power still follow s >= 0.
 - FrostGround.shader: the build grid is now drawn after the frost mix, so it shows over the light frost inside the line. Headers updated.
