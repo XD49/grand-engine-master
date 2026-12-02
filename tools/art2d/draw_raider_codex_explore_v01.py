@@ -53,9 +53,18 @@ MH = int(1.8 * MPX)
 
 
 def master(d, x, gy):
+    """Our Master, 1.8 m: round helmet, boxy plated torso, the yellow/black band, no gun. 15u wide."""
     u = MH / 54.0
-    R = lambda a, b_, c, e: d.rectangle([x + a * u, gy - b_ * u, x + c * u, gy - e * u], fill=(0, 0, 0))
-    R(6, 54, 16, 46); R(3, 45, 19, 24); R(5, 24, 10, 0); R(12, 24, 17, 0); R(17, 38, 34, 35)
+    R = lambda a, b_, c, e, f=(0, 0, 0): d.rectangle([x + a * u, gy - b_ * u, x + c * u, gy - e * u], fill=f)
+    d.ellipse([x + 4.5 * u, gy - 54 * u, x + 10.5 * u, gy - 47 * u], fill=(0, 0, 0))
+    R(3, 47, 12, 44); R(3.5, 44, 11.5, 27)            # shoulder plates, torso
+    R(0.5, 46, 3, 30); R(12, 46, 14.5, 30)            # arms
+    R(4, 27, 7.2, 0); R(7.8, 27, 11, 0)               # legs
+    for k in range(4):                                 # yellow/black band across the chest
+        R(3.5 + k * 2, 39, 4.5 + k * 2, 37, (242, 178, 38))
+
+
+MW = int(15 * MH / 54.0) + 12  # room the Master takes in a cell
 
 
 # ---------- page ----------
@@ -99,12 +108,12 @@ for idx in range(9):
     for m in range(1, int(CELL_H / MPX) + 1):
         d.line([x + 2, gy - m * MPX, x + CELL_W - 2, gy - m * MPX], fill=(200, 196, 188))
     d.line([x, gy, x + CELL_W, gy], fill=(120, 116, 110), width=2)
-    master(d, x + 8, gy)
+    master(d, x + 6, gy)
     s = cells[idx - 1]
-    room = CELL_W - 52
+    room = CELL_W - MW - 6
     if s.width > room:
         s = s.crop(((s.width - room) // 2, 0, (s.width - room) // 2 + room, s.height))
-    sx = x + 48 + (room - s.width) // 2
+    sx = x + MW + (room - s.width) // 2
     img.paste((0, 0, 0), (sx, gy - s.height), s.point(lambda v: 255 - v))
     if idx in PICKS:
         d.rectangle([x - 3, y - 3, x + CELL_W + 3, y + CELL_H + 3], outline=AMBER, width=5)
@@ -134,7 +143,7 @@ for i, (lab_, num, title, line, watch, pic) in enumerate(C["designs"]):
     d.text((x, y + DES_H + 46 + len(rows) * 24), "Watch: " + watch, font=F(16), fill=SUB)
     d.text((x, y + DES_H + 70 + len(rows) * 24), os.path.basename(pic), font=F(14), fill=SUB)
 
-d.text((40, H - 46), "Scripts: tools/art2d/draw_raider_codex_explore_v01.py (+ %s), codex_artpass_v01.py. Prompts: reports/Art - source log.md. "
+d.text((40, H - 46), "Scripts: tools/art2d/draw_raider_codex_explore_v01.py (+ %s), codex_artpass_v02.py. Prompts: reports/Art - source log.md. "
                      "Ideas only; the chosen one goes back to Blender for shapes." % os.path.basename(sys.argv[1]), font=F(16), fill=SUB)
 img.save(OUT)
 print("wrote", OUT, img.size, "K", round(K, 3))
