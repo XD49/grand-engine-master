@@ -76,3 +76,24 @@ Log the three events.
 
 ## Systems' pick
 All three, in this order. Each one is small, uses parts we already have, and teaches something the next hour needs: the nest's direction, keeping the god fed, and going out past the edge.
+
+---
+
+## Fit with nest heat and heat carry-over A1 (checked 12-03)
+**Verdict: no clash.** Three rules make sure of it.
+
+| Check | Finding | Rule |
+|---|---|---|
+| Nest strays while Hot (nest raids "heat") | The fillers fire before Automation, and the first nest digs in after it (5–10 min later). So **no nest stands during D1**, and no heat strays can stack with the fillers | Fillers always fire before the first nest. With `d1_scale_to_tier`, the last one (80%) still lands before Automation |
+| Cold Snap vs A1's curve | A1 has three parts: Hot (half-life 15 s, the factory bonus), Running (a timed hold to `cool_start_s` 190 s), Cooling (`cool_fade_s` 20 s) | **The Snap speeds up only the Running hold and Cooling** (190 → ~95 s, 20 → 10 s). It **never touches the half-life**, so the after-ship factory bonus and the economy stay the same |
+| Does the Snap force cold? | Cold comes ~105 s after a ship during the Snap, not ~210 s. A player shipping every 1–2 min stays warm; one away 3+ min goes cold → half speed (A1, mild) | That's the intended pressure. Cooling still pauses in raids (`cool_pause_in_raid`), and the Snap pauses too (`snap_pause_in_raid` 1) |
+| The slider (`heat_time_scale`) | The Snap multiplies on top of the slider | Clamp: during the Snap, the Running hold is never under 60 s (`snap_min_hold_s` 60) |
+| Overheat | Faster cooling means a re-ignite starts lower (`carry_frac` × less heat), so the overheat risk goes **down**, not up | — |
+| Upgrades (Water jackets, Banked fire) | The tree opens after Automation, so none exist in D1. If the Snap is ever reused later, Banked fire still helps (it lengthens what the Snap halves) | — |
+| Snatch and the stray rule | The Snatch replaces one Noise raid. Following its trail into the fog can draw normal strays (the existing calm rule), not nest strays | — |
+| Hauler and the Snap | 4 min apart (the Snap ends at ~22, the Hauler is at ~24), so the trip out isn't also a cold squeeze | Guard: the Hauler never spawns within 120 s after the Snap ends (`hauler_after_snap_s` 120) |
+| Later in the game | If the Snap were repeated while a nest stands, lower heat means **fewer** heat strays: it helps the player, so it doesn't stack | In hour 1, it fires once only |
+
+New knobs from this check:
+- `snap_min_hold_s` 30–120, 60
+- `hauler_after_snap_s` 0–240, 120
