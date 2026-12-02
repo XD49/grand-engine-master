@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-03",
+ "source": "director's own model from the Tripo Studio website, a tripo_convert GLB export (4.4 MB). Shown as it came: no clean-up.",
+ "mcp": "not visible through the Tripo Studio MCP (the connected account lists no models and no tasks), so the job settings and the credit charge are unknown",
+ "row_label": "Director's Studio\nmodel v01\n(as it came)",
+ "facing": "arrives facing -Y in Blender: needs rot 90 (rot 0 and the auto slit test, which says 180, are both wrong). Checked on all four views.",
+ "segmented": "yes: 256 tripo_part_N meshes, 15 of them over 150 tris. The hammer column (top rings, bracket, shaft) are their own parts, apart from the torso; the hammer head and the shoulder joint are separate small parts.",
+ "stats": {"tris": 9323, "quads": 0, "glb_parts": 256, "welded_pieces": 221, "small_pieces_under_20v": 175, "open_edges": 1290, "non_manifold": 1332, "texture": "4096 x 4096"},
+ "back": "best back of all the AI rows: a pack/tank with the valve wheel and pipes, the frame and the column all read; no big sack covering it",
+ "beats_both_C": "not clearly. It wins on look (cleanest shapes, best back) and on the rig (the hammer arm is already its own part). It loses on the mesh: 9,323 tris (about twice the 4-5k budget), 221 pieces and 1,290 open edges, worse than both fixed C models. So no clean-up was run; a v03-style pass (decimate to 5k, weld, drop bits) is free and takes minutes if wanted, but welding would partly merge the useful part split, so it needs a parts-aware version.",
+ "slit_light_note": "the compare script put the slit light on the hammer column (red texels there), so the front glow sits on the column, not the face plate"
+}

@@ -1,0 +1,43 @@
+{
+ "source": "knocker_a_tripo_C_mv_quad_v02.fbx",
+ "out": "knocker_a_tripo_C_quad_fix_v03.fbx",
+ "cfg": {
+  "weld": 0.002,
+  "loose_diag": 0.03,
+  "loose_verts": 0,
+  "hole_sides": 24,
+  "hole_perim": 0.6,
+  "tri_budget": 5000
+ },
+ "height_units": 0.9995,
+ "raw": {
+  "tris": 7087,
+  "faces": 4428,
+  "quads": 2659,
+  "verts": 4381,
+  "shells": 206,
+  "shells_under_20v": 168,
+  "open_edges": 1465,
+  "non_manifold": 1593,
+  "holes": 231
+ },
+ "fixed": {
+  "tris": 4989,
+  "faces": 3435,
+  "quads": 1554,
+  "verts": 2780,
+  "shells": 120,
+  "shells_under_20v": 96,
+  "open_edges": 283,
+  "non_manifold": 411,
+  "holes": 36
+ },
+ "log": [
+  "weld 0.0020 H: 4381 -> 4332 verts, 206 -> 196 shells",
+  "loose: removed 76 shells (521 verts)",
+  "cleanup: 0 duplicate faces, 0 wire edges, 0 loose verts removed",
+  "holes: 151 found, 119 small filled, 32 left open",
+  "decimate: 7051 -> 4989 tris (UV delimit)"
+ ],
+ "cpu_seconds": 0.3
+}

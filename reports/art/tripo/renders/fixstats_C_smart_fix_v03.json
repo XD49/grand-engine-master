@@ -1,0 +1,42 @@
+{
+ "source": "knocker_a_tripo_C_mv_smart_v02.glb",
+ "out": "knocker_a_tripo_C_smart_fix_v03.glb",
+ "cfg": {
+  "weld": 0.002,
+  "loose_diag": 0.03,
+  "loose_verts": 0,
+  "hole_sides": 24,
+  "hole_perim": 0.6,
+  "tri_budget": null
+ },
+ "height_units": 0.998,
+ "raw": {
+  "tris": 4268,
+  "faces": 4268,
+  "quads": 0,
+  "verts": 8160,
+  "shells": 1978,
+  "shells_under_20v": 1965,
+  "open_edges": 8159,
+  "non_manifold": 8164,
+  "holes": 1990
+ },
+ "fixed": {
+  "tris": 4266,
+  "faces": 4264,
+  "quads": 2,
+  "verts": 2031,
+  "shells": 1,
+  "shells_under_20v": 0,
+  "open_edges": 83,
+  "non_manifold": 272,
+  "holes": 41
+ },
+ "log": [
+  "weld 0.0020 H: 8160 -> 2031 verts, 1978 -> 1 shells",
+  "loose: removed 0 shells (0 verts)",
+  "cleanup: 0 duplicate faces, 0 wire edges, 0 loose verts removed",
+  "holes: 42 found, 1 small filled, 41 left open"
+ ],
+ "cpu_seconds": 0.8
+}
