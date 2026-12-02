@@ -1,5 +1,7 @@
 # Studio Discord: setup (pilot)
 
+> **STOPPED 2026-12-02 (director):** the Discord plugin ignores messages from other bots (`if (msg.author.bot) return` in server.ts), so the two Leads can't wake each other. The plugin is uninstalled. The launcher in tools/studio/ is kept for reference only.
+
 **Goal:** one private Discord server where the director, the Home Lead (home PC) and the Office Lead (office PC) talk. A message wakes the Lead at once, using Claude Code **Channels**, a preview feature.
 
 **Already tested (2026-12-02):** direct chat-to-chat messaging doesn't work across the two Claude accounts.
