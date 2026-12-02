@@ -68,4 +68,6 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
   - **Keep #F2B226** (the Master's HUD accent, not brass): bars, the gauge arc, the selected tab/slot/list frame, the objective pip.
   - **Also out:** the red corner D1 painted on the Log's top-right. Red is for danger only.
 - Picture: `reports/board/img/UI Designer - D1 rivet colour check v01.png` (`tools/ui-mockups/rivet_check_v01.py`). The rivet card is answered (R1). Inlays, corner caps, border and labels above are still PROPOSED.
+- Wear on dark bronze: **#8E7352** (Art; the Lead agreed 12-03), replacing #86673F. No brass rub on the HUD; the gauge cap stays as it is; the v02 edging is moot.
+- Before/after for the director's card: `reports/board/img/UI Designer - D1 clean-up v01.png` (`tools/ui-mockups/d1_cleanup_v01.py`, a pixel recolour of the D1 images inside hand-set boxes, true 1080p).
 - Names batch 3 v03: all 7 fit (see the name-limits doc).
