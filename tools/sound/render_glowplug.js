@@ -1,6 +1,7 @@
 // Sound: Glowplug mockup clips, pure synth on the CPU (no samples, so no licence issue).
 // Usage: node tools/sound/render_glowplug.js <out dir>
 // Times follow the locked fight numbers: tell 0.5 s (hunter_pounce_tell_s), leap air 0.5 s, stuck 1.5 s (hunter_recover_s).
+// Live knobs (GM 2026-12-02): flank dash 14 m/s, up to 2 pounce 0.35 s apart; the death streak is visual only (no heal), so its sound is sparks, not a repair.
 // PROPOSED sounds for the director to hear (World Book 05a). Seeded, so every render is the same.
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -40,11 +41,11 @@ function click(len = 0.006, f = 3500) { // short tight click
   const n = Math.round(len * SR), y = new Float32Array(n), bp = biquad("bp");
   for (let i = 0; i < n; i++) y[i] = bp(noise(), f, 2) * Math.exp(-i / (n / 4)) * 3; return y;
 }
-function tell() { // glow plug heating: whine 600 -> 2000 Hz + rising sizzle, ends in a click
-  const n = Math.round(TELL_S * SR), y = new Float32Array(n + Math.round(0.03 * SR)), bp = biquad("bp"), hp = biquad("hp");
+function tell(semis = 0) { // glow plug heating: whine 600 -> 2000 Hz + rising sizzle, ends in a click; semis = pitch up (2nd pouncer)
+  const k = Math.pow(2, semis / 12), n = Math.round(TELL_S * SR), y = new Float32Array(n + Math.round(0.03 * SR)), bp = biquad("bp"), hp = biquad("hp");
   let ph = 0, ph2 = 0;
   for (let i = 0; i < n; i++) {
-    const u = i / n, f = 600 * Math.pow(2000 / 600, u * u * 0.6 + u * 0.4);
+    const u = i / n, f = k * 600 * Math.pow(2000 / 600, u * u * 0.6 + u * 0.4);
     ph += f / SR; ph2 += f * 2.01 / SR;
     const whine = Math.sin(2 * Math.PI * ph + 0.8 * Math.sin(2 * Math.PI * ph2)) * (0.25 + 0.55 * u);
     const sizzle = bp(noise() * (1 + 0.6 * Math.sin(2 * Math.PI * 37 * i / SR)), 3500 + 4000 * u, 1.2) * (0.3 + 1.4 * u);
@@ -97,7 +98,9 @@ function death() { // plug shorting out: crack + metal ring, fizz, spark streak 
   put(b, 0.04, fz, 0, 0.7);
   const st = new Float32Array(Math.round(0.7 * SR)); let ph = 0; const bp = biquad("bp");
   for (let i = 0; i < st.length; i++) { const u = i / st.length, f = 900 * Math.pow(3.5, u); ph += f / SR;
-    st[i] = (Math.sin(2 * Math.PI * ph) * 0.35 + bp(noise(), f * 2, 4) * 0.6) * Math.sin(Math.PI * u) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 30 * u)); }
+    // mostly spark crackle, only a faint tone: it must not read as a repair/heal chime (streak is visual only)
+    const sp = rnd() < 0.01 ? noise() * 2.5 : 0;
+    st[i] = (Math.sin(2 * Math.PI * ph) * 0.08 + bp(noise(), f * 2, 4) * 0.6 + sp) * Math.sin(Math.PI * u) * (1 - 0.5 * u); }
   put(b, 0.35, st, u => -0.1 + 1.0 * u, 0.6);
   return b;
 }
@@ -118,6 +121,13 @@ function chatter(sec, pan) { // tappet chatter: metal-on-stone ticks that speed 
   const purr = new Float32Array(Math.round(sec * SR)), lp = biquad("lp"); // low ticking idle under it
   for (let i = 0; i < purr.length; i++) { const s = i / SR; purr[i] = lp(noise(), 180, 1) * (0.5 + 0.5 * Math.sin(2 * Math.PI * 14 * s)) * 1.2; }
   put(b, 0, purr, pan, 0.6);
+  return b;
+}
+function dash(fromPan, toPan) { // flank dash at 14 m/s: short fast low whoosh + foot scrabble, moving across you
+  const b = stereo(0.45), n = Math.round(0.3 * SR), y = new Float32Array(n), bp = biquad("bp");
+  for (let i = 0; i < n; i++) { const u = i / n; y[i] = bp(noise(), 250 + 900 * Math.sin(Math.PI * u), 1.2) * Math.sin(Math.PI * u) * 2.2; }
+  put(b, 0, y, u => fromPan + (toPan - fromPan) * u, 1);
+  let t = 0; while (t < 0.28) { put(b, t, click(0.004, 2200 + 1500 * rnd()), fromPan + (toPan - fromPan) * t / 0.3, 0.3); t += 0.025 + 0.02 * rnd(); }
   return b;
 }
 const monoToStereo = y => { const b = stereo(y.length / SR); put(b, 0, y, 0, 1); return b; };
@@ -151,6 +161,9 @@ const clips = {
   glowplug_5_hit_you: () => monoToStereo(hitYou()),
   glowplug_6_stuck: () => monoToStereo(stuck()),
   glowplug_7_death: () => death(),
+  glowplug_9_dash: () => dash(-0.2, 0.95),
+  glowplug_10_two_tells: () => { // two pounce 0.35 s apart (live knob): 2nd is +3 semitones and from the other side, both play in full
+    const b = stereo(TELL_S + 0.35 + 0.15); put(b, 0, tell(0), -0.6, 1); put(b, 0.35, tell(3), 0.6, 1); return b; },
 };
 for (const [id, f] of Object.entries(clips)) { seed = 4242; writeWav(path.join(outDir, id + ".wav"), finish(f())); }
 
@@ -159,6 +172,7 @@ seed = 99;
 const db = x => Math.pow(10, x / 20), seq = stereo(9.5);
 put(seq, 0.2, shriek(-0.7).L, -0.7, db(-10) * 2); // reuse left channel as mono source
 const ch = chatter(3, u => -0.7 + 1.0 * u); put(seq, 1.0, ch.L, -0.3, db(-16) * 2);
+put(seq, 3.45, dash(-0.3, 0.4).L, u => -0.3 + 0.7 * u, db(-12) * 2); // flank dash out of your aim
 put(seq, 4.0, tell(), 0.2, db(-6) * 2);
 const p = pounce(); put(seq, 4.0 + TELL_S + 0.03, p.L, -0.2, db(-8) * 2);
 put(seq, 5.2, stuck(), 0.3, db(-12) * 2);
