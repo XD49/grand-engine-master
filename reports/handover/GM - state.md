@@ -132,3 +132,6 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 2026-12-03: Concepts - 40 ideas v01 (.md + concepts-40-v01.json) for Art/Codex night sprint; 10 starred; all PROPOSED.
 - 2026-12-03: name check of Systems heat upgrade tree -> reports/explore/GM - upgrade names check.md (rename Heat sink->Water jackets, Guards->Governor, Hot pay->Running hot, Hot hands->Stoker's pace; soft Better picks->Advanced timing).
 - 2026-12-03: added to the upgrade names note: codex screen name (rec The Service Book) and build categories (GUARD -> DEFEND).
+- 2026-12-03: no-hazard-stripes order: motifs + replacement list -> reports/explore/GM - Engine motifs (no stripes).md (top 3: temper band = Master mark, redline arc = danger, bore row = Ancient/logo). Replacements not applied yet.
+- 2026-12-03: Frostpunk check (list only) -> reports/explore/GM - Frostpunk check.md. Key: Locked "Frostpunk-like is OK" (ch1/ch4) contradicts the new rule (director). Stripe + Frostpunk rewrites both held until director picks.
+- 2026-12-03: Frostpunk Locked line re-worded (director) in ch1, ch4, Studio - Locked, World environment v0. Look fixes wait for the motif card.
