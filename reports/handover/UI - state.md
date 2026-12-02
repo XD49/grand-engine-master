@@ -54,4 +54,4 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 
 ## Art state icons: NoInput v03 checked (2026-12-03)
 - `wt-art/reports/art/ui/state_icons/ICO_State_NoInput_v03.png`: 64 px, hard alpha, 7 colours; the hopper reads at 32 px. Nit closed.
-- Open question (to Art + Lead, not a blocker): the No power / No input frames are #D8A24A (world brass since the HUD accent went to #F2B226). Keep as the "attention" amber, or move to #F2B226?
+- Frames: the Lead ruled #F2B226 (Master-built things; #D8A24A is the Ancients' only, ch9 Locked + 12-03 accent). v04 had stray #E8553C edge pixels (27 NoPower, 1 NoInput); **v05 passes** (2026-12-03): 7 colours each, #F2B226 frames, no red, hard alpha, 64 px. Use NoPower/NoInput v05 + the other three v01.
