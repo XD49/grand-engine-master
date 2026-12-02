@@ -33,7 +33,18 @@ director picks R1/R2): F camera REV view, then B2, then the x-ray.
 ## NOW (2026-12-02 ~23:20) Lead queue after the restart: 1 v13 DONE, 2 integrity-0 plan SENT (waiting a/b/c + Fight.cs OK), 3 pile spec DONE, 4 sound trims, 5 hotbar icons + fonts
 - All uncommitted (the Lead commits): knobs.csv, BarDrop.cs, HudAlt.cs, PH_EngineOutline_s0_v13.fbx(+meta), shots in reports/playtest/notes/.
 
-## NOW (2026-12-03 ~02:50): heat carry-over A1 STEP 1 DONE, waiting for the Lead to commit. Step 2+ NOT started.
+## NOW (2026-12-03 ~03:40): heat carry-over STEPS 2-4 DONE, waiting for the Lead to commit (step 1 = ba2bbca).
+- Step 2: Power.Lift (0..1) set by EngineCore.HeatTick from LiftFrac = (H - base)/(hShip - base); Level = lerp(1, SurgeMult, Lift).
+  Power.Surge/SurgeTime removed (RuleTests HeatEdge test now sets Power.Lift). Keep-hot = HotHeat (H > base + hot_margin);
+  warm/dryT, GameState.CoolGrace, knobs cool_grace_s/_t1_s removed; CoolIn = time until H < base + margin.
+- Step 3: Ignite sets Heat = StartHeat (base + carry_frac (H - base), cap RedStart - carry_red_margin; cold = HeatIdle);
+  telemetry ignite_heat. No extra red arc (the heat dial already shows the red zone).
+- Step 4: Shift.Luck / AddLuck (luck_per_heat), Reward.big packs; stage end turns floor(Luck) offers big; telemetry luck_bank/stage_luck.
+- tools/bot/bot_run.cs + tutorial.cs: cool_grace prints -> hot_margin. F2 heat panel +4 rows.
+- Checks: tests 31+1 skip; tutorial done=True; bots 129 / 146 bars (step 1: 129); luck 3.2-4.1 per stage (always 3 big: too generous);
+  Gym trial 6 shifts: re-ignite 1 s after ship 2/12 melts (start 50.9), 90 s after 0/12 (start 28.4). Bots never re-ignite < 20 s.
+
+## Earlier NOW (2026-12-03 ~02:50): heat carry-over A1 STEP 1 DONE, waiting for the Lead to commit. Step 2+ NOT started.
 - Spec: reports/Systems - Heat carry-over Coder list.md (step 1 + point 8). Piston fix A + 12/18/30 sliders committed (58a81dc); defaults follow 30 / top 6.
 - EngineCore: H (= rev Heat while running; after a ship HeatAt(hShip, t, coolT): base + half-life, cooling from CoolStart over CoolFade,
   raid pauses the cool clock (Fight.RaidLive), floor heat_min_on_min). Cold = EverLit && !Running && H <= 0 (ColdAfter 40 s gone).

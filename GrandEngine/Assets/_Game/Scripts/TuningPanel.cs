@@ -35,6 +35,11 @@ namespace GrandEngine
             new Row { key = "cool_start_s",     label = "Cooling starts after the ship (s)", def = 190f, lo = 90f, hi = 360f },
             new Row { key = "cool_fade_s",      label = "Cooling, base to cold (s)", def = 20f, lo = 10f, hi = 60f },
             new Row { key = "heat_min_on_min",  label = "Floor: never cold sooner (min)", def = 2f, lo = 0f, hi = 6f },
+            // step 2-4 (director 2026-12-03)
+            new Row { key = "hot_margin",       label = "Keep it hot: H above base + (heat)", def = 10f, lo = 0f, hi = 40f },
+            new Row { key = "carry_frac",       label = "Re-ignite start: share of heat above base", def = 0.6f, lo = 0f, hi = 0.8f },
+            new Row { key = "carry_red_margin", label = "Re-ignite start: stay under the red by", def = 8f, lo = 0f, hi = 30f },
+            new Row { key = "luck_per_heat",    label = "Better stage pick, per heat at the ship (0 = off)", def = 0.01f, lo = 0f, hi = 0.03f },
         };
         static System.Collections.Generic.IEnumerable<Row> All { get { foreach (var r in Rows) yield return r; foreach (var r in HeatRows) yield return r; } }
         public static bool Show = true;

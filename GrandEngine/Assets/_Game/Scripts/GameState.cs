@@ -85,8 +85,6 @@ namespace GrandEngine
         public static readonly int[] MilestoneAt = { 100, 300, 800, 2000, 5000 }; // v7.4.1: first x2 later (stage 2 went by in 3 min)
         // v7.3 smelting: shipping queues a batch; bars come out one per BarTime / speed.
         public const float BarTime = 1.0f, HotStep = 0.06f, MultSpeed = 0.15f;
-        // first-10 trial: 20 s in tier 0, 10 s from tier 1 (was const 10)
-        public static float CoolGrace => Pacing.Tier0 ? Knobs.Get("cool_grace_s", 20f) : Knobs.Get("cool_grace_t1_s", 10f);
         public const int HotMax = 5;
         // v7.3 fire from perfect shifts in a row: 2 heating up, 4 on fire, 6 blazing. Bonus to the batch's bars and speed.
         public static readonly float[] FireYield = { 1f, 1.15f, 1.35f, 1.6f, 1.9f }, FireSpeed = { 1f, 1.15f, 1.3f, 1.5f, 1.75f };

@@ -10,8 +10,8 @@ namespace GrandEngine
     // It reaches Reach metres out from the wall and runs a little past the engine's corners. Each stage reaches further.
     public static class Power
     {
-        public const float BaseReachOld = 24f, ReachPerStage = 8f, Overhang = 6f, SurgeTime = 40f, BlackoutTime = 25f;
-        public static float Surge, SurgeMult = 1f, Blackout;
+        public const float BaseReachOld = 24f, ReachPerStage = 8f, Overhang = 6f, BlackoutTime = 25f;
+        public static float SurgeMult = 1f, Blackout, Lift; // SurgeMult: the last ship's gear multiplier (the lift's top); Lift 0..1: how much is left (EngineCore sets it from the heat H each frame)
         static readonly LineRenderer[] rings = new LineRenderer[4];
         static float shownR = -1f; static int shownMode = -1, shownSides = -1;
 
@@ -24,7 +24,7 @@ namespace GrandEngine
                 var e = EngineCore.I;
                 if (e && e.Running) return e.Multiplier;
                 if (e && e.Cold) return EngineCore.ColdPower; // v8.1: a cold engine runs the factory at half speed
-                if (Surge > 0) return Mathf.Lerp(1f, SurgeMult, Surge / SurgeTime);
+                if (Lift > 0f) return Mathf.Lerp(1f, SurgeMult, Lift); // heat carry-over step 2: the lift follows the heat H (was a 40 s line); speed only
                 return 1f;
             }
         }
@@ -110,9 +110,9 @@ namespace GrandEngine
         public static bool Dark => GameState.Integrity <= 0f;
         public static float At(Building b) => Dark ? (b is Wall || b is Chest || b is Rack || b is EngineCore ? 1f : 0f) : !Needs(b) ? 1f : Covers(b.Centre) ? Level : 0f;
 
-        public static void OnShip(float mult) { SurgeMult = Mathf.Max(1f, mult); Surge = SurgeTime; }
-        public static void OnMeltdown() { Blackout = BlackoutTime; Surge = 0; }
-        public static void Reset() { Surge = 0; SurgeMult = 1f; Blackout = 0; Creep = 0f; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; for (int s = 0; s < 4; s++) { openAt[s] = -1f; shownRf[s] = -1f; } rfFrame = -1; loggedStage = -1; }
+        public static void OnShip(float mult) { SurgeMult = Mathf.Max(1f, mult); }
+        public static void OnMeltdown() { Blackout = BlackoutTime; Lift = 0f; }
+        public static void Reset() { SurgeMult = 1f; Lift = 0f; Blackout = 0; Creep = 0f; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; for (int s = 0; s < 4; s++) { openAt[s] = -1f; shownRf[s] = -1f; } rfFrame = -1; loggedStage = -1; }
         static readonly float[] shownRf = { -1f, -1f, -1f, -1f };
         static int loggedStage = -1;
         // field_shape 2: one quarter's outline = an arc at radius R (+-45 deg, or where the circle leaves the engine face when R < Half x 1.41)
@@ -247,7 +247,6 @@ namespace GrandEngine
 
         public static void Tick(float dt)
         {
-            Surge = Mathf.Max(0, Surge - dt);
             Blackout = Mathf.Max(0, Blackout - dt);
             Gasket.Tick();
             if (!rings[0]) return;

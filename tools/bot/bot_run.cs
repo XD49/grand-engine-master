@@ -18,7 +18,7 @@ var keep = new System.Collections.Generic.List<string>();
 foreach (var l in full.Split('\n'))
     if (l.Contains("BUILT") || l.Contains("FINISH") || l.Contains("PACE") || l.Contains("RAID") || l.Contains("FIGHT") || l.Contains("DIRECTOR")
         || l.Contains("SURGES") || l.Contains("flamed") || l.Contains("blocked") || l.Contains("no room") || l.Contains("TEST WALLS")) keep.Add(l);
-string head = $"layout {GrandEngine.Layout.Name}  knobs: mine_time_s {GrandEngine.Knobs.Get("mine_time_s", -1)} burn_eat_s {GrandEngine.Knobs.Get("burn_eat_s", -1)} cool_grace_s {GrandEngine.Knobs.Get("cool_grace_s", -1)} first_raid_by_min {GrandEngine.Knobs.Get("first_raid_by_min", -1)} ignite_min_load {GrandEngine.Knobs.Get("ignite_min_load", -1)} world_seed {GrandEngine.Knobs.Get("world_seed", -1)} bot_wall_mode {GrandEngine.Knobs.Get("bot_wall_mode", 0)} bot_hold_side {GrandEngine.Knobs.Get("bot_hold_side", 1)} raid_fronts {GrandEngine.Knobs.Get("raid_fronts", 1)}\n";
+string head = $"layout {GrandEngine.Layout.Name}  knobs: mine_time_s {GrandEngine.Knobs.Get("mine_time_s", -1)} burn_eat_s {GrandEngine.Knobs.Get("burn_eat_s", -1)} hot_margin {GrandEngine.Knobs.Get("hot_margin", -1)} first_raid_by_min {GrandEngine.Knobs.Get("first_raid_by_min", -1)} ignite_min_load {GrandEngine.Knobs.Get("ignite_min_load", -1)} world_seed {GrandEngine.Knobs.Get("world_seed", -1)} bot_wall_mode {GrandEngine.Knobs.Get("bot_wall_mode", 0)} bot_hold_side {GrandEngine.Knobs.Get("bot_hold_side", 1)} raid_fronts {GrandEngine.Knobs.Get("raid_fronts", 1)}\n";
 System.IO.File.WriteAllText(outBase + ".txt", head + full);
 if (System.IO.File.Exists(tele))
 {
