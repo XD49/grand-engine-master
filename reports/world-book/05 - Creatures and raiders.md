@@ -53,7 +53,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 | **Sound** (DRAFT hooks) | **Every step is a deep knock**: the sound is its warning, heard off-screen first. Its charge = the knock speeding up like an engine about to fail | Loop names v2 §2 |
 | **On screen** | "Knocker"; the red spiked marker | UI HUD v1 §4 |
 
-## 5b. The Seizer (giant rung; decided direction, name PROPOSED)
+## 5b. The Seizer (giant rung; name DECIDED 12-02 of-gm-names-4)
 - **Decided (size card, option B, 2026-12-02):** a giant nest guard **from the second nest on**. The first nest keeps its herald Knocker.
 - **Shape (GM, Systems and Art agree):** 8-10 m tall, ~5 m wide, ~9 m long side-on; a walking engine block with a high hump of dead cylinder heads; never a cube.
 - **Lore:**
@@ -65,8 +65,8 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
   - it is slow and heard first;
   - it smashes through building gaps;
   - its weak spot is the **firebox door**, at chest height or lower and the brightest thing on its body.
+- **Name: "the Seizer" is DECIDED** (director, of-gm-names-4, 12-02; the Locked row is pending at home).
 - **Still PROPOSED:**
-  - the name **"the Seizer"** waits for a names card (alternatives: the Big End, the Hydrolock);
   - the violet firebox `#A86CFF` waits for the colours card (it changes art-colours).
 - Full working page: `05b - Giant rung (PROPOSED).md`.
 
