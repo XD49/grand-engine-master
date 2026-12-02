@@ -36,6 +36,8 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - The hint is reworded to UI's sentence-case version (PROPOSED).
   - The marker is the locked red spike; a white-heat tell flare is PROPOSED and needs a card.
   - In ch1 §6, "wave"/"lull" are never on screen; a raid ends with "Quiet again".
+- Frost return (ch1 GAP 6) closed by Systems: no frost return after a stall; a meltdown blackout gives a look-only creep (25 s in, 2 m/s back). World environment v0 is marked SUPERSEDED on that line.
+- Pushed: office/gm 6c1b2af; UI notes office/ui ace6d5a. The samples go to the director once Art's layer lands; the names card is posted at home.
 - Office Lead committed office/gm 20255ef (batch 2 card, overview, Lexicon, state, samples). The later edits above are uncommitted.
 - Art Director is started: it will draw the Offering Table (DRAFT) and add Art parts beside the samples.
 - Next: the director checks the samples; then chapters 2-6.

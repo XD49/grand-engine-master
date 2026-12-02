@@ -84,7 +84,11 @@ GM hooks for Sound (all locked unless marked):
    - The lore and the grey box say 4 arms × 4 cylinders, firing 1-3-4-2.
    - The locked Draft 1 engine sound is a "6 in a row" preset, picked by ear.
    - A director question: one engine voice, or four arm voices?
-6. **How fast the frost returns after a stall** (found by Sound): the environment doc says "about a minute", but no Locked row gives a time. Systems to set it.
+6. ~~How fast the frost returns after a stall~~. **Closed (Systems, from the locked heat rule and the build):**
+   - After a **stall** (the engine goes cold or idle) the frost **does not return**. Build, power and heat are set by the engine stage and never shrink; a cold engine only runs machines at half speed.
+   - After a **meltdown** there is a 25 s blackout. The drawn frost creeps in to the engine face over those 25 s, then pulls back at 2 m/s when power returns (about 13 s at stage 0, about 43 s at stage 4). **This is look only:** what you can build and where power reaches never move.
+   - Book line: *"The frost only creeps back while the engine is blacked out after a meltdown, and retreats when it relights; the warm ground you have earned is never lost."* (A meltdown as a small echo of the Great Burnout.)
+   - The environment doc's "about a minute" is wrong and is marked there. Real frost loss after a stall would be a new mechanic; Systems advises against it.
 7. **Raid world tell** (no birds; Systems and Sound agree). Combined proposal for a card:
    - The wind hushes on that side for 2–3 s (in a world where the wind never stops).
    - Then a gust: dust and loose frost lift along the front (Sound: dust hiss and frost crackle, with the far Blow-by roar growing under it).
