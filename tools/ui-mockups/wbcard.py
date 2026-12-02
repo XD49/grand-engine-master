@@ -69,7 +69,7 @@ def card():
              row("A. Plain spike for every enemy (as locked today)", at(330, 50, star(44)) + at(420, 30, star(44)) + at(500, 70, star(44)))
              + row("B. Flare on the attack tell (pick)", at(330, 50, star(44)) + at(410, 20, star(44, glow=True, scale=1.3)) + at(500, 70, star(44))
                    + f'<div style="position:absolute;left:24px;top:18px;width:280px" class="note">The middle Glowplug is in its <b>0.5 s glow tell</b>: its spike flares white-heat and grows 1.3×. A Knocker flares the same way on its <b>charge wind-up</b>.</div>'),
-             "One rule for every enemy: when it commits to an attack on you, its spike flares. That's nothing new to learn, it reads off-screen, it lands on the same beat as the hiss (Glowplug) or the three knocks (Knocker), and the spike stays danger red. Up to 2 Glowplugs pounce 0.35 s apart, so each spike flares on its own beat. The Knocker's flare needs a charge-tell knob from Systems (ch 11 C4).")
+             "One rule for every enemy: when it commits to an attack on you, its spike flares. That's nothing new to learn, it reads off-screen, it lands on the same beat as the hiss (Glowplug) or the three knocks (Knocker), and the spike stays danger red. Up to 2 Glowplugs pounce 0.35 s apart, so each spike flares on its own beat. The Knocker's charge tell is locked (0.6 s, three knocks) and fires an event for the flare.")
     body = (FONTS + '<div style="padding:40px 44px;background:#22252A;height:100%">'
             '<div class="h1">Card of-ui-wb-hud-items: World Book HUD items</div>'
             '<div class="sub">Three small HUD items the World Book asked for (ch 11 U1 + U2). Layout, sizes and colours stay as locked in HUD v1; these only add. All PROPOSED.</div>'
