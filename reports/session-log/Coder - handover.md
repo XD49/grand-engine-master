@@ -33,6 +33,16 @@ director picks R1/R2): F camera REV view, then B2, then the x-ray.
 ## NOW (2026-12-02 ~23:20) Lead queue after the restart: 1 v13 DONE, 2 integrity-0 plan SENT (waiting a/b/c + Fight.cs OK), 3 pile spec DONE, 4 sound trims, 5 hotbar icons + fonts
 - All uncommitted (the Lead commits): knobs.csv, BarDrop.cs, HudAlt.cs, PH_EngineOutline_s0_v13.fbx(+meta), shots in reports/playtest/notes/.
 
+## NOW (2026-12-02 ~23:50) after the Lead's long list
+- Committed by the Lead: items 1-6, item 2 (dark engine), dark rule test + BotPlayer.MendDark (bot_dark_at_min test knob), snd_new_engine_run_db -14.3.
+- Uncommitted, sent: item 9 Knocker charge tell (Gleaner tellT/KnockAt, Fight.OnKnockerTell, Sfx.Knock placeholder, knob
+  fight_knocker_charge_tell_s 0.6 at the end of knobs.csv, test KnockerTell_ThreeKnocksSpreadOverTheTell). Tests 30/1, tutorial pass.
+- Waiting: items 7 (heat swell: my pick drop BurnReach) + 8 (nest outside the Gasket, 88.5-110 m) plans at the director;
+  engine-voice peaks: the shift cues (ShiftSounds, snd_new_engine_db) peak over the ignition, not the voice; Sound picks a/b/c.
+- For the big rename pass (Locked code-casino-words, GM's word list): odds on screen at HudBuilding.cs:194 (drill panel "1 in N")
+  and HudSurges.cs:14 ("Surge 1 in N"). Not now.
+- Not now (Lead): HUD-wide font swap, the "TAB  Craft more" prompt. Leave Art's ore v05/v06 files + .meta untracked.
+
 ## DONE 2026-12-02 ~23:30: item 5 hotbar M1 icons + fonts (uncommitted)
 - Icons: Resources/UI/Hotbar/ICON_hotbar_<Kind>_v01.png (11, import GUI, uncompressed, no mips). HudWindows.Slot(..., icon): flat steel,
   icon 44 of 68 px, ran out = 35% + steel "0", count in Barlow Condensed Bold. Used in the hotbar, inventory and craft list.

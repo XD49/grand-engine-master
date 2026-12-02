@@ -18,6 +18,12 @@ namespace GrandEngine
         bool Calm => stray && Knobs.GetI("stray_biters", 0) == 0;
         public Vector3? guardAt; // the herald Knocker: holds this spot by the first nest, goes for the Driver who comes close // raider: part of a raid (the raid report counts these) // biter (Build A item 8): goes for the Driver from any range
         public float chargeT; // a Knocker that is hit charges the Driver
+        // Locked fight-knocker-charge-tell (director 2026-12-02): before the charge the Knocker stands for fight_knocker_charge_tell_s
+        // while three knocks play, spread over it (placeholder knock until Sound's clip), and Fight.OnKnockerTell fires.
+        public float tellT; int knocksDone;
+        public static float TellS => Mathf.Max(0f, Knobs.Get("fight_knocker_charge_tell_s", 0.6f));
+        public const int TellKnocks = 3;
+        public static float KnockAt(int i, float tell) => tell * i / TellKnocks; // knock i plays this long after the tell starts (0, 1/3, 2/3)
         public const float ChargeTime = 3f, ChargeKnock = 9f;
         public static float ChargeHit => Knobs.Get("fight_knocker_charge_hit", 30f);
         public int side;
@@ -114,6 +120,16 @@ namespace GrandEngine
             bool playerOk = en && !en.Dead;
             float pd = playerOk ? Flat(en.transform.position - p).magnitude : 999f;
             actT -= dt;
+            // the charge tell: stand, face the Driver, knock three times, then charge
+            if (tellT > 0)
+            {
+                float tell = TellS, el = tell - tellT;
+                while (knocksDone < TellKnocks && el >= KnockAt(knocksDone, tell)) { knocksDone++; Sfx.Knock(); lunge = 0.35f; }
+                if (playerOk) { var to = Flat(en.transform.position - p); if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to); }
+                tellT -= dt;
+                if (tellT <= 0) { tellT = 0; if (playerOk && hp > 0) { chargeT = ChargeTime; Telemetry.Log("knocker_charge"); } }
+                return;
+            }
             // a charging Knocker rushes the Driver; the first contact hits hard and shoves
             if (chargeT > 0)
             {
@@ -579,7 +595,12 @@ namespace GrandEngine
             flashT = 0.07f;
             for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = white;
             if (!brute && !Pouncing) transform.position += Flat(dir).normalized * 0.12f;
-            else if (chargeT <= 0 && !fleeing && hp > 0) { chargeT = ChargeTime; Telemetry.Log("knocker_charge"); }
+            else if (chargeT <= 0 && tellT <= 0 && !fleeing && hp > 0)
+            {
+                float tell = TellS;
+                if (tell <= 0f) { chargeT = ChargeTime; Telemetry.Log("knocker_charge"); }
+                else { tellT = tell; knocksDone = 0; Telemetry.Log("knocker_tell", "s", tell); Fight.OnKnockerTell?.Invoke(transform.position, tell); }
+            }
             if (hp <= 0) Kill(false);
         }
         void Unflash() { for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = mats[i]; }

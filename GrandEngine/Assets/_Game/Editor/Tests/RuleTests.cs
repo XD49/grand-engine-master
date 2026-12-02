@@ -275,5 +275,20 @@ namespace GrandEngine.Tests
             }
             finally { GameState.Integrity = was; foreach (var g in objs) Object.DestroyImmediate(g); }
         }
+        // Locked fight-knocker-charge-tell: three knocks, spread evenly over the 0.6 s tell, the first at once, all before the charge.
+        [Test]
+        public void KnockerTell_ThreeKnocksSpreadOverTheTell()
+        {
+            Assert.AreEqual(0.6f, Knobs.Get("fight_knocker_charge_tell_s", -1f), 1e-4f, "the tell knob is 0.6 s");
+            Assert.AreEqual(3, Gleaner.TellKnocks);
+            float tell = 0.6f, last = -1f;
+            for (int i = 0; i < Gleaner.TellKnocks; i++)
+            {
+                float k = Gleaner.KnockAt(i, tell);
+                Assert.Greater(k, last, "knocks come in order"); Assert.Less(k, tell, "every knock is before the charge");
+                if (i > 0) Assert.AreEqual(tell / 3f, k - last, 1e-4f, "evenly spread"); last = k;
+            }
+            Assert.AreEqual(0f, Gleaner.KnockAt(0, tell), "the first knock is at once");
+        }
     }
 }

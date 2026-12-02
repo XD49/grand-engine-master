@@ -166,6 +166,8 @@ namespace GrandEngine
         }
         public static void Tick() { Init(); Play(tick, 0.5f, Random.Range(0.95f, 1.1f)); }
         public static void Hurt() { Init(); Play(hurt, 0.8f); }
+        // Knocker charge tell (Locked fight-knocker-charge-tell): PLACEHOLDER knock (the place thud, pitched low) until Sound sends the clip
+        public static void Knock() { Init(); Play(place, 0.9f, Random.Range(0.42f, 0.48f)); }
         public static void Bite() { Init(); Play(bite, 0.35f, Random.Range(0.85f, 1.15f)); }
         public static void Squeal(bool big) { Init(); Play(squeal, big ? 0.8f : 0.5f, big ? 0.55f : Random.Range(0.9f, 1.2f)); }
         public static void Alarm() { Init(); Play(alarm, 0.7f); }

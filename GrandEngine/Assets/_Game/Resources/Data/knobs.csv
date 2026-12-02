@@ -384,3 +384,4 @@ fight_siphon_lunge_m,2.2,"Coder 2: a Siphon strike lands if the Driver is within
 fight_knocker_lunge_m,3,"Coder 2: the same for the Knocker hit"
 fight_hunter_pounce_reach_m,1.1,"Coder 2: a pounce hits if its path passes this close to the Driver"
 fight_hunter_lead,0.7,"Coder 2: share of the Driver's walk a pounce leads (0 = aims where they stand; a dash in the tell still dodges)"
+fight_knocker_charge_tell_s,0.6,"Locked fight-knocker-charge-tell: a hit Knocker stands this long before it charges, with three knocks spread over it (0 = charge at once)"
