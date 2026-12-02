@@ -104,7 +104,7 @@ namespace GrandEngine
         public void DuckFor(float seconds) { duckUntil = (float)audioTime + seconds; }
         public float RpmNorm => x;
 
-        void PlayOne(AudioClip c, float vol) { oneShot.Stop(); oneShot.clip = c; oneShot.volume = vol; oneShot.Play(); LoudLog.Track(oneShot, SoundSet.Grp.Engine); } // a plain Play so LoudLog can follow it
+        void PlayOne(AudioClip c, float vol) { oneShot.Stop(); oneShot.clip = c; oneShot.volume = vol; oneShot.Play(); LoudLog.Track(oneShot, SoundSet.Grp.Engine, LoudLog.Part.VoiceOneShot); } // a plain Play so LoudLog can follow it
 
         void Update()
         {
