@@ -1,0 +1,393 @@
+knob,value,what it does
+research_cost,1,"Multiplies every tech's part cost (rounded, at least 1 of each part)"
+research_time,1,Multiplies every tech's research time
+quota,1,Multiplies the ore each stage wants shipped
+threat,1,Multiplies raid and breach size
+richness,1,Multiplies vein richness (bigger surges)
+noise_per_ship,7,"Tension director: Noise one average ship adds (raids come at 100). Noise fills only from engine ships"
+noise_ship_cap,30,Tension director: the most Noise one big ship can add
+noise_floor_per_min,2,Tension director: Noise per minute even with no ships
+first_raid_min,4,Tension director: no raid before this many minutes
+raid_size_base,6,Raid points = base + scale x sqrt(bars shipped in total)
+raid_size_scale,2.2,Raid points = base + scale x Haul^raid_size_power (Haul = bars shipped in total)
+raid_size_power,0.33,Raid size curve: 0.33 = cube root (retune 2), 0.5 = square root
+knocker_points,6,Raid points one Knocker costs (a Siphon costs 1)
+knocker_half_after_nest_min,10,Minutes after the first nest is spotted: a Knocker in every second raid
+knocker_all_after_nest_min,30,Minutes after the first nest is spotted: a Knocker in every raid
+band_low,20,Tension director: the low edge of the 'a little overwhelmed' Strain band
+band_high,80,Tension director: the high edge of the Strain band
+calm_after_s,60,Tension director: seconds under the band before Noise fills faster
+calm_boost,1.0,Tension director: Noise fill multiplier when it has been calm
+stray_after_s,150,Tension director: seconds of calm before a few strays come (no tell)
+stray_min,1,Strays per visit (lowest)
+stray_max,3,Strays per visit (highest)
+stray_per_gap,0,Most stray visits between two raids
+stray_after_first_raid,1,1 = no strays before the first raid
+stray_biters,0,1 = strays may go for the Driver; 0 = they only go for buffers and spills
+wave_count,3,Raid waves
+wave_gap_s,14,Seconds between raid waves
+wave_hold_strain,80,The next wave waits while Strain is over this...
+wave_release_strain,60,...until Strain drops under this
+wave_shrink_strain,90,If Strain stays over this...
+wave_shrink_after_s,10,...for this many seconds...
+wave_shrink,0.3,...the last wave shrinks by this share
+relax_s,120,Seconds after a raid with Noise frozen and no strays
+max_alive,30,Most raiders alive at once
+tell_burn_wait_s,20,A raid's tell waits for a running burn to ship (at most this long)
+strain_per_raider,3,Strain per raider alive
+strain_per_hp,0.5,Strain per % of Driver health missing
+strain_per_wreck,5,Strain per building wrecked (fades)
+strain_per_ore,1,Strain per ore stolen (fades)
+strain_fade_s,60,Seconds for wreck and theft Strain to fade
+strain_fall_s,30,Seconds for Strain to fall back to 0 when nothing happens
+tell_lo,5,Raid tell: shortest (seconds)
+tell_hi,7,Raid tell: longest without a Knocker
+tell_heavy,8,Raid tell with a Knocker
+raid_bounty_min,8,Raid-held bounty: least ore
+raid_bounty_max,16,Raid-held bounty: most ore
+raid_bounty_x3,0.1,Raid-held bounty: chance it triples
+raid_held_escape,0.34,A raid is held if you stayed up and at most this share got away
+biter_every,0,1 Siphon in this many goes for the Driver from any range
+regen_delay,4,Seconds after a hit before the Driver heals
+regen_rate,8,Driver health healed per second
+siphon_carry,8,Ore a Siphon can carry
+nest_first_after_s,600,Seconds after Automation before the first nest digs in
+nest_every_s,900,Seconds after a nest is killed before the next one
+nest_hp,45,Nest health
+nest_gun_mult,0.2,Gun damage multiplier against a nest
+nest_spawn,3,Siphons a nest sends out while it is being hit...
+nest_spawn_every_s,10,...every this many seconds
+nest_regen,2,Nest health back per second...
+nest_regen_after_s,8,...after this many seconds without a hit
+nest_spot_m,20,Metres from the nest that count as spotting it
+nest_min_dist_m,60,A nest digs in at least this far from the Driver
+nest_noise_drop,40,Noise removed when a nest is killed
+nest_raid_mult,1.2,A raid that comes from a nest you left is this much bigger
+nest_bounty_min,12,Nest bounty: least ore
+nest_bounty_max,24,Nest bounty: most ore
+nest_gasket_gap_m,15,"Item 8: with the Gasket, a nest digs in at least this far outside its line (gasket_half_m + this, from the centre)"
+nest_edge_m,10,"Item 8: ...and at least this far in from the map edge (map_half_m - this)"
+nest_ore_clear_m,8,"Item 8: a nest digs in at least this far from any ore"
+stroke_ships,10,Average ships per stored Power Stroke
+stroke_hold,2,Power Strokes you can hold
+stroke_floor_s,15,Seconds between Power Strokes
+stroke_ship_cap,2,One big ship fills at most this many ships' worth of stroke charge
+lab_cap,4,Most labs that speed up research
+bot_think_lo,2,Bot only: shortest pause between build decisions (seconds)
+bot_think_hi,4,Bot only: longest pause between build decisions (seconds)
+surge_ramp,0.03,Retune 3: each raid this play session is this share bigger than the last (points x (1 + ramp x raids so far))
+surge_ramp_max,0.25,Retune 3: the surge ramp stops at this share
+bot_hold_side,1,Bot only: 1 = during the tell the bot walks to the raid side and stays in Fight there until the raid ends
+bot_no_ship,0,Bot only: 1 = the bot builds and mines but never ships; its burns flame out (R13)
+bot_aim_err_deg,4,"Bot only: aim jitter in degrees once it has settled on a target (was 1.8; it starts at 7 or this, whichever is more)"
+bot_react_s,0.3,"Bot only: seconds before it fires at a new target"
+world_seed,2,Test only: 0 = a new world each start; any other number = the same world and start every time
+wall_hp,60,"Wall v3: hit points of one wall tile (Factorio stone-wall rate: a Siphon ~60 s alone, a pack of 8 ~8 s)"
+snd_new_engine_db,3.4,"#25 new mix (F7): ignition, shift and strike cues, dB from today (Sound round 2: +3.4)"
+snd_new_catch_db,3.4,"#25 new mix: the engine voice at the catch, on top of the running offset, fading to it over 4 s (Sound round 2)"
+snd_new_strike_db,5.2,"#25 new mix: the strike boom, on top of the engine cues (Sound round 2)"
+snd_b_strike_db,-4,"#25 new mix, set B only: the strike boom on top of snd_new_strike_db (Sound round 3)"
+snd_master_db,3,"#25 new mix: master lift before the limiter (Sound round 2)"
+snd_new_engine_run_db,-14.3,"#25 new mix: the running/idle engine voice only (Sound's measured offset, target -26 dBFS; 12-02 night: -4 more, the voice follows the rev needle since 2fde151 and peaked over the ignition; EngineVoice has no rev-span knob)"
+snd_new_combat_db,-3.7,"#25 new mix, set A: gun, hits, enemies, alarm, dB from today (Sound's measured offset, target -20 dBFS)"
+snd_b_combat_db,5.7,"#25 new mix, set B: combat clips raised to the ladder (Sound round 2: +2.8 more; the gun volume is not clamped)"
+snd_new_factory_db,-6.3,"#25 new mix, set A: place, craft, pick, bar cues, dB from today (Sound's measured offset, target -30 dBFS; round 3: -3 more)"
+snd_b_factory_db,8.5,"#25 new mix, set B: the B pick clip (Sound round 2: +4.6 more)"
+snd_b_factory_old_db,5.3,"#25 new mix, set B: set-A factory cues that still play in B (chip, place, craft, bar) on top of the A offset; these were why B factory barely moved. Round 3: +3 so the A factory trim (-3) leaves B where it was"
+snd_new_ui_db,-13,"#25 new mix: research, milestone, stage, surge cues, dB from today (target about -14 dB)"
+snd_fight_duck_db,-8,"#25 new mix: factory cues are ducked this much in a fight or raid"
+wall_chew_max,6,"Wall v3 gather: at most this many raiders chew one wall tile at once; the rest take the tile beside it"
+wall_gather_m,6,"Wall v3 gather: a raider at the wall joins a tile being chewed within this many metres"
+hunter_pounce_tell_s,0.5,"#36 hunter: crouch with the head glowing before the leap"
+hunter_recover_s,1.5,"#36 hunter: stuck after a leap"
+hunter_pounce_gap_s,0.8,"#36 hunter: after one pounce ends, the next hunter may start (Coder's guess)"
+hunter_points,2,"#36 raid points per hunter"
+hunter_share,0.25,"#36 share of a raid's points spent on hunters"
+max_hunters,8,"#36 at most this many hunters alive at once"
+strain_per_hunter,5,"#36 Strain weight of a live hunter (a Siphon weighs strain_per_raider)"
+first_raid_hunter_dmg_mult,0.75,"#36 hunter damage in the first raid"
+hunter_kill_charge,0.03,"#36 Power Stroke charge per hunter kill (Coder's guess; a ship gives about 0.1)"
+down_time_s,6,"#36 seconds down before the pod (was 8)"
+first_down_soft,1,"#36 1 = the first down ever spills nothing and lasts first_down_s"
+first_down_s,4,"#36 the first down's wait"
+dash_m,3,"#36 Driver dash (Space in Fight mode): metres"
+dash_cd_s,1,"#36 Driver dash cooldown"
+building_hp,25,"Raid addendum B: hit points of a building (Factorio scale x0.17); 0 hp = destroyed"
+chest_hp,15,"Raid addendum B: hit points of a chest"
+ghost_on_death,1,"Raid addendum B: 1 = a destroyed building leaves a ruin to rebuild (full price); 0 = nothing"
+spiral_rest_s,240,"Raid addendum C: after a raid that destroyed spiral_share of the base, the next waits this much longer (on top of relax_s)"
+spiral_share,0.25,"Raid addendum C: share of the base destroyed that triggers the spiral rest"
+group_gap_min_s,4,"Raid addendum A: shortest random gap between groups"
+group_gap_max_s,25,"Raid addendum A: longest random gap between groups"
+group_offline_share,0.25,"Raid addendum A: share of groups that come in 30-60 deg off the main line"
+group_max,6,"Raid addendum A: largest group"
+raid_span_min_s,60,"Raid addendum A: a raid's groups spread over at least this long (3+ groups)"
+raid_span_max_s,150,"Raid addendum A: ...and at most this long"
+raid_second_side_share,0.3,"Raid addendum A: share of raids with a second direction (Coder's guess; every 3rd group)"
+first_raid_siphons,10,"Raid addendum A: the first raid's Siphons"
+first_raid_hunters,3,"Raid addendum A: the first raid's hunters"
+first_raid_groups,6,"Raid addendum A: the first raid's groups"
+engine_scale,1.5,"Layout test bed: engine footprint x this (R = 15 x scale; 1.5 = 47 x 47 tiles, a stepped grey outline). 1 = the relic at 31 x 31"
+mouth_layout,0,"Layout test bed (ON HOLD for Systems' revision; keep 0): 1 = M1 centre bay, 2 = M2 spread, 3 = M3 corners in centre out (rows in mouths.csv); 0 = whole sides take everything"
+ore_layout,4,"Layout test bed: 4 = L2 Three Rings (LOCKED ld-map-rings), 1 = O1 close, 2 = O2 a bit further, 3 = O3 one starter pair close; 0 = today's map. Fills ore_ring0/1/2_min_m/max_m, ore_starter_pair_m, ore_sealed_min/max_m, map_half_m, field_base_m (from the engine centre), start_belts; a row for one of those overrides it. F11 cycles in play"
+vein_corridor_clear_m,6,"Layout test bed: no vein on a mouth's line out to this many tiles"
+mouth_hand_reach_m,3,"Layout test bed: you feed and take bars by hand within this many metres of a mouth"
+ring_ref_half_m,23.5,"L2: rings count from this fixed square (the 1.5x edge), not the live engine, so the ore stays put at 2x"
+reserve_m,14.5,"L2: no ore closer to the reference square than this (the yard for mouths, stairs and belts turning in)"
+ore_ring0_spread_deg,60,"L2: how wide ring 0 fans round the open (south) side"
+ore_ring1_spread_deg,70,"L2: how wide ring 1 fans round south; ring 2 goes all round"
+ore_ring0_n,4,"L2: patches in ring 0 (fixed list: iron, coal, iron, copper)"
+ore_ring1_n,6,"L2: patches in ring 1"
+ore_ring2_n,8,"L2: patches in ring 2"
+patch_shape_r0,1,"L2 patch shape in ring 0: 1 pair (2 of 2x2), 2 line (3 of 3x3), 3 block (4 of 3x3), 4 L (3 of 3x3)"
+patch_shape_r1,2,"L2 patch shape in ring 1 (see patch_shape_r0)"
+patch_shape_r2,3,"L2 patch shape in ring 2 (see patch_shape_r0)"
+patch_gap_r0,8,"L2: least edge-to-edge gap (m) between a ring 0 patch and any other"
+patch_gap_r1,10,"L2: least gap (m) for ring 1 patches (and the sealed pockets)"
+patch_gap_r2,12,"L2: least gap (m) for ring 2 patches"
+sealed_pockets_per_side,0,"L2: rich L-shaped pockets on each sealed side (16-30 m out). 0 = OFF (Lead 2026-12-02: the director is deciding on a court card whether sealed faces use frozen ring-0 slots instead); 2 = the LD proposal"
+tutorial_on,1,"Tutorial (sys-tutorial): 1 = the rigged start, the objective line, hints and unlock-by-doing; 0 = today's game exactly. The bot always plays 0"
+hint_show_s,6,"Tutorial: seconds a hint stays on screen (one at a time, each shows once)"
+unlock_glow_s,2,"Tutorial: the quickbar glow when an item unlocks"
+start_coal_pile,20,"Tutorial: coal in the spilled pile at the engine"
+start_ore_pile,10,"Tutorial: iron ore in the spilled pile at the engine"
+start_belts,24,"Belts in hand at the start (tutorial: given when the belt unlocks); overrides the ore layout preset"
+ignite_min_load,8,"First-10 trial (Locked 2026-12-02): in tier 0 the engine lights only with this many items loaded (coal + ore). Also finishes tutorial step 2"
+ignite_needs_ore,1,"First-10 trial: 1 = in tier 0 a coal-only load won't light"
+unlock_ship_n,1,"Tutorial T1: ships that open hand mining"
+unlock_mine_n,20,"Tutorial T2: items mined by hand that unlock the drill"
+unlock_carry_n,30,"Tutorial T3: items fed into the engine by hand that unlock the belt"
+unlock_belt_n,20,"Tutorial T4: belt tiles placed that unlock the inserter"
+unlock_combo_n,1,"Tutorial T5: combo ships that unlock the research desk (lab)"
+unlock_kill_n,10,"Tutorial T6: kills that unlock the wall"
+combo_min_types,2,"Tutorial: a ship is a combo when its burn held this many kinds of raw ore (coal not counted; Systems 2026-12-02)"
+mine_time_s,0.8,"First-10 trial (Locked 2026-12-02): seconds per hand-mined strike before pick upgrades (was MineTime 1.4)"
+burn_eat_s,2.5,"First-10 trial: the burn eats one item every this many seconds (was BurnEat 1.5)"
+cool_grace_s,20,"First-10 trial: tier 0 seconds after the chamber runs dry before the engine goes cold (was CoolGrace 10)"
+cool_grace_t1_s,10,"First-10 trial: the same from tier 1 on (today's 10)"
+first_burn_floor_s,60,"First-10 trial: burn 1 can't flame out before this many seconds (the last item stays)"
+second_burn_floor_s,40,"First-10 trial: the same for burn 2"
+first_raid_by_min,12,"First-10 trial: the first raid comes by this minute even if Noise is low (first raid only; 0 = off)"
+mine_rhythm,1,"First-10 trial: 1 = timed hand strikes. Hold E = plain strikes; a tap within mine_sweet_s of ready rolls a twin or surge; an early tap staggers. 0 = old hold-to-mine with Surges.StrikeHand rolls"
+mine_sweet_s,0.25,"mine_rhythm: the sweet-spot window after the pick is ready (s)"
+mine_twin_odds,0.1667,"mine_rhythm: sweet-spot twin odds (2 ore), 1 in 6"
+mine_surge_odds,0.0333,"mine_rhythm: sweet-spot surge odds, 1 in 30"
+mine_surge_n,5,"mine_rhythm: ore from a sweet-spot surge"
+field_shape,2,"Build line: 2 = radial heat (Locked 2026-12-02: a circle from the engine centre per open quarter; the frost edge is the power and build edge); 1 = the square ring lit by quarter (ld-buildline A); 0 = the old box per open side"
+heat_base_m,50,"Radial heat: R at stage 0, metres from the engine centre (Locked option B: 50 / 65 / 80 / 95 / 110)"
+heat_per_stage_m,15,"Radial heat: R grows this much per stage (m)"
+heat_warm_mps,2,"Radial heat: a newly opened face's front rolls out from the face at this speed (m/s) until it reaches R; the south face starts at the first ignite"
+heat_blackout_creep,1,"Radial heat, look only: how far the drawn frost creeps in during a blackout (meltdown), as a share of the way from the heat edge to the engine face (0 = off, 1 = right up to the face); it retreats at heat_warm_mps when power returns. The build and power rule never moves"
+heat_face_bonus_m,0,"Radial heat: each extra open face adds this to R (m); 0 for M1"
+field_fill_alpha,0.025,"Build line: how strong the faint fill of an open quarter is (0 = none)"
+ore_gasket_clear_m,5,"L2: no ore patch (grown by patch_pad_m) within this many metres of the Gasket band, either side"
+ore_ring0_min_m,14.5,"L2 ring 0 near edge, metres out from ring_ref_half_m (ld-buildline: 14.5-16.5 keeps 5 m from the Gasket)"
+ore_ring0_max_m,16.5,"L2 ring 0 near edge, the far limit"
+ore_scatter,1,"Ore placement: 1 = random clusters per ring (director 2026-12-02: no fixed pairs; same veins and ore mix per ring), 0 = the fixed shapes"
+ore_seed,0,"Ore scatter seed: 0 = from world_seed (or fresh, logged as ore_seed), any other number replays that ore map"
+ore_cluster_min_r0,1,"Scatter: fewest veins in one ring-0 cluster"
+ore_cluster_max_r0,3,"Scatter: most veins in one ring-0 cluster"
+ore_cluster_min_r1,1,"Scatter: fewest veins in one ring-1 cluster"
+ore_cluster_max_r1,4,"Scatter: most veins in one ring-1 cluster"
+ore_cluster_min_r2,1,"Scatter: fewest veins in one ring-2 cluster"
+ore_cluster_max_r2,5,"Scatter: most veins in one ring-2 cluster"
+ore_strand_odds,0.45,"Scatter: chance a cluster is a strand (a bending line) instead of a blob"
+ore_strand_bend_deg,35,"Scatter: how far a strand turns at each vein, either way"
+ore_vein_gap_max,2,"Scatter: extra tiles between veins in a cluster, random 0..this (1 tile is always kept clear)"
+ore_mix_edge_odds,0.3,"Scatter: chance a cluster of 2+ ends in a vein of another ore (totals per ore stay the same)"
+ore_cluster_gap_r0,5,"Scatter: wanted tiles between ring-0 clusters (2 is the hard minimum)"
+ore_cluster_gap_r1,6,"Scatter: wanted tiles between ring-1 clusters"
+ore_cluster_gap_r2,7,"Scatter: wanted tiles between ring-2 clusters"
+ore_blob_per_vein,1,"Scatter: 1 = a ground stain under each vein in its own ore colour, 0 = one stain per cluster"
+ore_ring1_min_m,32,"L2 ring 1 near edge (outside the Gasket by 5 m + the pad)"
+patch_look,1,"Ore patch look: 0 square bases, 1 blob (one ragged ore-stained outline per patch), 2 cluster (not built; draws as 0)"
+patch_pad_m,1,"Ore patch: the most spill (m) past the veins; also the pad for ore_gasket_clear_m"
+patch_noise,0.15,"Ore patch blob lobes (0 = smooth ellipse)"
+patch_scatter_n,4,"Ore patch: loose stones per patch in the spill"
+carry_show_s,3,"HUD v1 carry auto-hide (ui-carry-autohide A): seconds the carry plate shows after a pick-up or drop"
+carry_near_cap,0.8,"HUD v1 carry auto-hide: the plate stays up (amber) at this share of carry_cap"
+carry_cap,0,"Carry cap for the near-cap rule (0 = no cap: the rule is off; the game has no carry cap yet)"
+carry_always,0,"Settings stand-in: 1 = always show the carry plate"
+state_icon_grace_s,1.5,"Building state icons: a state must last this long before its icon shows"
+ore_model_ver,9,"Rule 17: which PH_OrePatch_<Ore>_s0_vNN to load for the ring-0 starter pairs (9 = darker coal, director; 0 = the code blob + Crust/Ice boxes)"
+gasket_model_ver,7,"Rule 17: which PH_Gasket_s0_vNN to load (7 = reading 1, wall row 73, Seal_<face>, wall ends at +-12.5; 5 = the old row 49)"
+outline_model_ver,13,"Rule 17: which PH_EngineOutline_s0_vNN to load (13 = v12 + the x -3/+3 bar-mouth holes on all 4 faces, visual only; 12 = P2: COL cut under the stairs, landings and deck to o -2.0, notch behind the grate); 0 = the highest"
+layout_models,1,"Rule 17: 1 = the LD/Art layout models (engine outline, Gasket, trays) from Art/Layout; 0 = the old code grey boxes"
+spool_rev_mult,1,"No-pause shift: rev speed while the last shift spools (0.6 s); a release mid-spool is held and lands at the spool end. Systems: 0.5 if burns reach the red too soon"
+rev_time_s,1.05,"Rev Bench: seconds from rev start to the middle of the green zone at full gas, before rev_speed (Engine Draft 1)"
+win_center_lo,0.77,"Rev Bench: lowest green-zone centre (rev 0..1); a new centre is rolled every shift"
+win_center_hi,0.93,"Rev Bench: highest green-zone centre (rev 0..1)"
+win_half,0.045,"Rev Bench: green-zone half width (rev units); perfect is a share of it"
+rev_punch,0.5,"Rev Bench: rev curve punch (how hard the needle jumps at low revs)"
+rev_top_end,0.5,"Rev Bench: rev curve top end (how much the climb slows near redline; higher = less slow)"
+rev_speed,0.5,"Rev Bench: overall rev speed multiplier"
+rev_gear_slow,0.15,"Rev Bench: each gear revs this much slower (1 / (1 + this x (gear-1)))"
+piston_idle_tps,0.6,"Piston fix A (director 2026-12-03): crank turns per second at idle, the needle at 0 (the Lab's 0.6)"
+piston_top_tps,6,"Piston fix A: crank turns per second at the needle's top (the Lab's 4); even (linear) in between"
+piston_follow,30,"Piston fix A: how fast the pistons catch the needle, the same up and down (per second; 12 = 0.08 s; 0 = instant)"
+rev_bog_s,0.351,"Rev Bench: after a short shift the revs climb at 35% for this long (Lab bog)"
+lever_needle_ease,18,"Rev Bench: lever box dial needle smoothing (per second); 0 = no smoothing"
+front_wall_gap_m,35,"R3 reading 1: the front sits at least this far past the Gasket's outer face (or ring 2 + 6, whichever is further)"
+gasket_on,1,"L2: the Gasket (old forecourt footing, port B) round the court; 0 = off"
+gasket_half_m,73.5,"The Gasket outer line from the centre (m); the footing sits on the tile row at its floor (73 = 72.5..73.5: reading 1, Art v06)"
+gasket_port_half_m,12,"The intake port half width in tiles: -12..+12 = 25 m (-12.5..12.5), one per face; sealed faces keep a rubble seal"
+gasket_corner_m,4,"The Gasket pieces stop this far short of the outer line at each corner (Art v05: the wall ends at 45.5)"
+gasket_h_m,0.6,"The Gasket footing height (m), knee-high"
+foundation_wall_cost_mult,0.35,"Walls on the Gasket footing or sill cost this many wall items each (0.5 = two walls per item)"
+tray_layout,2,"Z2 twin basins (Locked sys-engine-trays-sym): 2 = Z2 from trays.csv; 0 = off (mouth_layout / whole sides). F10 toggles"
+tray_side_out,0,"Z2 test switch: 1 = the side_out upgrade is open from the start (outL + outR plates). The upgrade itself is not in the tech tree yet"
+split_fuel_cap,6,"Z2: fuel per basin half (2 halves = the 12 chamber). Not a separate cap yet: the halves share the chamber"
+split_ore_cap,12,"Z2: ore per basin half (2 halves = the 24 hopper). Not a separate cap yet: the halves share the hopper"
+bot_spot_bar_x,5,"P2: the bot's bar spot along the face (m; off every pick, drop and lane tile)"
+bot_spot_bar_o,3.5,"P2: the bot's bar spot, metres out from the face"
+stair_count,2,"Z2: 2 stairs up to the Pulpit with no-build aprons; 1 = no aprons (the old single stair)"
+stair_apron_along,1,"Z2: stair-foot no-build, tiles along the face (P2: 1 = tile +-8)"
+stair_apron_from,8,"Z2: stair-foot no-build, first tile from the face centre (P2: 8; column 9 stays buildable for the side feed)"
+bot_spot_out_m,2.5,"Bot: metres out from the face where it stands to feed or take bars (Systems A spots)"
+bot_spot_fuel_x,9,"Bot: fuel stand spot x (+-), A trays"
+bot_spot_ore_x,16,"Bot: ore stand spot x (+-), A trays"
+stair_apron_out,5,"Z2: stair-foot no-build, tiles out from the face (P2: rows 0-4, the walk-in lane from the row-5 walk lane)"
+pulpit_h,3.9,"Z2: Pulpit height (m), visual only (the lever station is held)"
+lever_use_r,1.5,"P2: F ignites only within this reach of the lever spot on the deck (m)"
+lever_spot_x,0,"P2: the lever spot along the face (m, south frame); the LD is re-placing the box and lever"
+lever_spot_o,-0.75,"P2: the lever spot, metres out from the face (negative = into the deck slot; the deck is o -2.0..0)"
+greybox_model,2,"Engine face module: 2 = grey box v08 (hopper trays + 3 bar mouths, LD_EngineGB_s0_row73_v08), 1 = v07c (trays + flywheel drive), 0 = the older LD_Trays_Z2_s0"
+fountain_on,1,"Bar shoot-out VFX (Systems spec, director 2026-12-02): 1 = a spark burst from the spout per bar, 0 = off"
+fountain_sparks,6,"Fountain: sparks per bar"
+fountain_v_side,2,"Fountain: sideways spark speed, +- m/s (out 3.5..6, up 5..8 as the old throw)"
+fountain_life,0.9,"Fountain: spark life in seconds (they fade before they come down)"
+fountain_size,0.08,"Fountain: spark size in metres"
+fountain_glow,6,"Fountain: spout light intensity per burst (fades over 0.3 s)"
+fountain_max,300,"Fountain: particle cap"
+fountain_o,-1,"Fountain spout fallback when the grey box has no BarSpout: metres out from the face (minus = inside)"
+fountain_y,7,"Fountain spout fallback height"
+bar_drop_push,1.5,"Bar drop: m/s the bar slides out of its mouth along the lip"
+bar_drop_decel,5,"Bar drop: m/s2 the bar slows sliding along its shelf zone"
+bar_drop_life,2.5,"Bar drop: seconds a pile bar's glow takes to fade to dull (shelf_pile_on 0: seconds the bar rests before it goes)"
+bar_drop_shelf_y,0.5,"Bar drop: P2 shelf top height (m)"
+bar_mouth_x,3,"Bar mouths: x of the side (iron/copper) zones; also the fallback when the grey box has no BarMouth_* empties"
+bar_mouth_y,1.1,"Bar mouth fallback: sill height (m)"
+bar_mouth_o,-0.3,"Bar mouth fallback: metres out from the face (minus = inside the opening)"
+hopper_drop_on,1,"Hopper drop-in: 1 = each fed item falls from the nearest HopperMouth of its kind into the HopperThroat, 0 = off"
+hopper_drop_time,0.45,"Hopper drop-in: seconds from the rim to the throat"
+hopper_drop_size,0.2,"Hopper drop-in: chunk size (m)"
+hopper_drop_max,200,"Hopper drop-in: particle cap"
+relic_cam_in_s,1.3,"F camera v2: seconds for the glide in to the REV view (ease-in-out)"
+relic_cam_in_arc_m,2,"F camera v2: how far the glide in rises mid-way (m)"
+relic_cam_ship_s,1.2,"F camera v2: seconds for the glide REV view -> B2 on a completed lever pull"
+relic_cam_ship_arc_m,1,"F camera v2: how far the ship glide rises mid-way (m)"
+ship_beam_delay_s,1.6,"Seconds from the ship (lever pull completes) to the beam (today the cargo pod + embers); Systems owns this number"
+relic_cam_beam_hold_s,1.0,"F camera v2: seconds the camera stays at B2 after the beam before it glides back"
+relic_cam_out_s,1.1,"F camera v2: seconds for the glide back to the play camera; the x-ray cut closes after it"
+lever_spot_model,1,"P2: 1 = take the lever spot from the LD trays model's Lever_pivot instead of the knobs"
+lever_box_from_ld,1,"Lever box: 1 = Art's PH_LeverBox on the LD's LeverBox_root in the trays module; 0 (or no empty) = the knob spot below"
+lever_box_a,0,"Lever box knob spot: along the face (m, south frame; LD v06b: 0)"
+lever_box_o,-1.45,"Lever box knob spot: metres out from the face (LD v06b: -1.45, the deck back)"
+lever_box_y,3.9,"Lever box knob spot: height (the deck top 3.9)"
+lever_box_yaw,180,"Lever box knob facing: degrees about up (LD v06b: 180 = face out)"
+lever_box_ver,0,"Lever box model: 0 = the newest PH_LeverBox_s0_vNN in Art/Props; N pins one"
+lever_box_pull_deg,50,"Lever box: how far the lever throws toward the player while F is held (deg)"
+lever_box_lever_sign,1,"Lever box: 1 or -1, the lever throw direction about its local X"
+lever_box_needle_sign,-1,"Lever box: 1 or -1, the needle sweep direction (revs 0 = left)"
+lever_box_drum_sign,-1,"Lever box: 1 or -1, the drum roll direction about local X (-1: digit d shows at 36 x d deg, checked with v02 digits)"
+inspection_port_on,1,"Inspection Port: 1 = Art's PH_InspectionPort_s0 on the LD's InspectionPort_root (deck, o -1.0), visual only; 0 = off"
+inspection_port_ver,0,"Inspection Port: 0 = the newest PH_InspectionPort_s0_vNN in Art/Props; N pins vN"
+heat_lines_on_frost,0,"Radial heat: 0 = no field lines or fill while Art's frost ground is on (its shader draws the edge in build mode); 1 = draw them too"
+bot_lever_front_m,1.1,"Bot: stands this far in front of the lever pivot to pull it (m)"
+bot_build_first_s,30,"Bot: when the engine is idle and a build can be crafted or placed now, build first for up to this many seconds before the next burn (0 = always burn first)"
+bot_feed_ore_per_bar,1.5,"Bot: raw ore it puts in the hopper per bar a research or build still needs (bars come from the engine, never hand-smelted)"
+bot_research_window,1,"Bot: how many wishlist techs it keeps queued at once (0 = the whole wishlist); a short queue stops cheap techs eating the parts for the next big one"
+bot_cu_ahead,2,"Bot: while the copper bars on hand are short of what the next N queued/wishlist techs need, every hopper load is copper first, up to half the hopper"
+ignite_on_deck,1,"P2: 1 = F ignites only at the lever on the deck (0 = anywhere in reach of the engine, the old rule)"
+pulpit_o,-1.0,"P2: the deck centre, metres out from the face (deck o -2.0..0); the LD model places it, this is for code that needs it"
+stair_o,-0.95,"P2: the flights' centre line, metres out from the face (o -1.55..-0.35); the bot climbs on it"
+stair_cam_bias_m,1.5,"P2: on the stairs or the deck, the iso camera looks from this much further out"
+stair_cam_o_min,-2.0,"P2: the camera bias band from (o, m)"
+stair_cam_o_max,0.45,"P2: the camera bias band to (o, m)"
+iso_cam_back_m,30,"Iso camera: metres back along the view (ortho, so the picture is the same); keep it under the URP shadow distance 50 or the shadows drop out (was 60)"
+centre_bay_low,1,"Z2: 1 = only belts, inserters, splitters and walls in front of the bar plates"
+centre_bay_half,6,"Z2: the low bay, tiles either side of the face centre (P2: edges +-6.5)"
+shelf_any_half,1,"P2 bar shelf: the any zone, tiles either side of the centre (iron below, copper above)"
+shelf_zone_cap,14,"P2 bar shelf: bars per zone before they spill, and the most a zone's pile shows (plan 5: no overall cap, the count keeps going)"
+shelf_hand_reach_m,1.6,"P2 bar shelf: hold E within this many metres of a shelf tile centre to take bars (front or sides)"
+shelf_pile_on,1,"Bar pile (Systems spec): 1 = landed bars stay as a pile on the shelf; 0 = old drop (bars fade after bar_drop_life)"
+shelf_pile_cap,14,"Bar pile: bars drawn per zone; extras only count (separate from shelf_zone_cap, which sets the spill)"
+shelf_pile_hide_s,0.4,"Bar pile: a bar over the cap fades out this fast after it lands"
+bar_pile_dull,0.08,"Bar pile: the dull hot-metal emission a pile bar keeps after its glow fades (x ore colour)"
+shelf_sort,0,"P2 bar shelf: 1 = start with the sorting upgrade (a test switch; the gutter sends iron and copper to their zones)"
+centre_bay_depth,5,"Z2: the low bay, tiles out from the face (P2: rows 0-4)"
+mine_offbeat_s,0.2,"mine_rhythm: an early tap pushes ready this much later, and the next strike can't roll (anti-mash)"
+raid_fronts,1,"R3: 1 = raids come out of a smoke front (the Blow-by) that moves each raid; 0 = the old side raids"
+front_w_m,30,"R3: front width at the least (m); grows front_w_per_10pts_m per 10 raid points"
+front_w_per_10pts_m,1,"R3: front width growth per 10 raid points (m)"
+front_w_max_m,60,"R3: front width cap (m)"
+front_shift_min_deg,30,"R3: the front moves at least this far round from the last raid's"
+front_shift_max_deg,60,"R3: the front moves at most this far round"
+front_shift_nest_max_deg,30,"R3: while a nest stands the front moves 0..this"
+nest_front_pull_deg,30,"R3: while a nest stands the front stays within this of the nest's bearing"
+nest_clear_relief,0.2,"R3: after you destroy a nest, raid points drop by this share for the next nest_clear_raids raids"
+nest_clear_raids,2,"R3: how many raids the nest_clear_relief lasts"
+front2_points,60,"R3: raids of this many points or more come from 2 fronts (Coder's number: Systems to confirm)"
+front_split,0.6,"R3: share of the groups on the first front in a 2-front raid"
+front2_min_deg,90,"R3: the second front is at least this far round from the first"
+front_gather_m,12,"R3: a raider at a wall joins its front's hole within this (m)"
+front_holes_max,3,"R3: holes one front chews at once, tier 0-1"
+front_holes_max_t2,3,"R3: holes per front from tier 2"
+front_holes_max_t3,4,"R3: holes per front from tier 3"
+group_offline_share_t2,0.33,"R3: share of off-line groups from tier 2"
+front_tell_far_s,30,"R3: the far beat, seconds before they come (dust along the front, the bank rises)"
+front_tell_far_s_t2,20,"R3: the far beat from tier 2"
+front_tell_near_s,10,"R3: the near beat, seconds before they come (the shriek, the bank rolls in, red sky)"
+blowby_on,1,"R3: 1 = draw the Blow-by bank (look A, rolling bank)"
+blowby_roll_m,12,"R3: how far the bank rolls in from the near beat (m)"
+gap_seek_m,20,"R3: a raider at the Gasket footing walks to a gap within this (m) along the row"
+gap_cap_per_8m,6,"R3: raiders using one gap at once per 8 m of gap (corners 6 m count double); hunters ignore it"
+frozen_slots,1,"R3: 1 = ring 0 repeats on each sealed face, frozen until that face opens"
+bot_wall_mode,0,"R3 bot passes: 0 no test walls; 1 wall every open Gasket gap; 2 the same but leave the port open 8 m"
+bot_wall_at_min,9,"R3 bot passes: game minute the bot test walls go up"
+fight_pounce_tokens,2,"Coder 2 fight gap 1: hunters that may hold the pounce token at once (was 1)"
+fight_pounce_stagger_s,0.35,"Coder 2: least time between two hunters taking the token, so two never leap on the same beat"
+fight_pounce_gap_s,0.4,"Coder 2: after a pounce ends, its token is free again after this (replaces hunter_pounce_gap_s 0.8)"
+fight_pounce_take_m,14,"Coder 2: a hunter may take the token from this far (was 9); it dash-flanks in from there"
+fight_flank_deg,120,"Coder 2 fight gap 2: the flank dash lands this many degrees off the Driver's aim (180 = straight behind)"
+fight_dash_speed,14,"Coder 2: hunter dash speed (m/s); the Driver sprints 6.75"
+fight_dash_s,0.45,"Coder 2: longest a hunter dash lasts"
+fight_dash_cd_s,2,"Coder 2: cooldown after a flank dash"
+fight_orbit_m,5.5,"Coder 2: circling hunters keep this far from the Driver (was 7)"
+fight_jink_every_s,2.5,"Coder 2: a circling hunter jinks sideways about this often"
+fight_jink_m,3,"Coder 2: jink length (m)"
+fight_jink_cd_s,1.5,"Coder 2: cooldown after a jink"
+fight_fire_rate,10,"sys-fight-numbers-v1: gun shots per second (Liberator 10.7)"
+fight_gun_dmg,1,"sys-fight-numbers-v1: damage per shot at full strength (health is counted in shots)"
+fight_range_max,25,"sys-fight-numbers-v1: no hits past this (m); was 35"
+fight_falloff_from_m,12,"sys-fight-numbers-v1: full damage up to here (m), then a straight fall to fight_falloff_floor at fight_range_max"
+fight_falloff_floor,0.25,"sys-fight-numbers-v1: damage share at fight_range_max"
+fight_spread_deg,2,"sys-fight-numbers-v1: shot spread, half-cone (deg); the bot spreads the same"
+fight_mag,30,"sys-fight-numbers-v1: rounds per mag (R reloads early in fight mode; empty reloads itself)"
+fight_reload_s,1.8,"sys-fight-numbers-v1: reload time (s)"
+fight_siphon_hp,3,"sys-fight-numbers-v1: Siphon health (shots)"
+fight_siphon_hit,25,"sys-fight-numbers-v1: Siphon strike damage (4 hits down you; was 5)"
+fight_siphon_swing_s,1,"sys-fight-numbers-v1: least time between Siphon strikes"
+fight_siphon_windup_s,0.3,"Coder 2: Siphon strike tell (crouch) before the hit; step out of reach to dodge"
+fight_siphon_backoff_s,1.2,"sys-fight-numbers-v1: after a strike the Siphon backs off this long, then comes again"
+fight_siphon_aggro_m,8,"sys-fight-numbers-v1: a Siphon within this of the Driver turns and fights (was 5, empty-handed only); 5 if the first raid is too hard"
+fight_siphon_speed,5,"sys-fight-numbers-v1: Siphon speed (m/s)"
+fight_hunter_hp,6,"sys-fight-numbers-v1: Glowplug health (replaces hunter_hp 8)"
+fight_hunter_speed,6,"sys-fight-numbers-v1: Glowplug speed (replaces hunter_speed)"
+fight_hunter_pounce_dmg,25,"sys-fight-numbers-v1: pounce damage (replaces hunter_pounce_dmg 12)"
+fight_hunter_pounce_m,10,"sys-fight-numbers-v1: leap length (replaces hunter_pounce_m 4); the tell starts at 0.85 of it"
+fight_hunter_leap_s,0.5,"sys-fight-numbers-v1: leap air time (replaces hunter_leap_s 0.3)"
+fight_hunter_claw,12,"sys-fight-numbers-v1: up-close claw damage (replaces hunter_bite_dps 6)"
+fight_hunter_claw_s,0.6,"sys-fight-numbers-v1: time between claws (12 / 0.6 s = 20/s)"
+fight_knocker_hp,12,"sys-fight-numbers-v1: Knocker health (was a const)"
+fight_knocker_hit,35,"sys-fight-numbers-v1: Knocker hit (3 hits down you; was 15)"
+fight_knocker_swing_s,1.4,"sys-fight-numbers-v1: least time between Knocker hits"
+fight_knocker_windup_s,0.45,"Coder 2: Knocker hit tell before the hit"
+fight_knocker_charge_hit,30,"sys-fight-numbers-v1: Knocker charge hit (replaces knocker_charge_hit 12)"
+fight_knocker_speed,2.4,"sys-fight-numbers-v1: Knocker walk speed"
+fight_knocker_charge_speed,6,"sys-fight-numbers-v1: Knocker charge speed (was 4.8)"
+fight_siphon_lunge_m,2.2,"Coder 2: a Siphon strike lands if the Driver is within this when the wind-up ends"
+fight_knocker_lunge_m,3,"Coder 2: the same for the Knocker hit"
+fight_hunter_pounce_reach_m,1.1,"Coder 2: a pounce hits if its path passes this close to the Driver"
+fight_hunter_lead,0.7,"Coder 2: share of the Driver's walk a pounce leads (0 = aims where they stand; a dash in the tell still dodges)"
+fight_knocker_charge_tell_s,0.6,"Locked fight-knocker-charge-tell: a hit Knocker stands this long before it charges, with three knocks spread over it (0 = charge at once)"
