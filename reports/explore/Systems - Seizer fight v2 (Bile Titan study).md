@@ -84,3 +84,29 @@ As v1 (batch L3), plus:
 - a parts-first bot finishes ≥ 30% faster than a door-only bot. That proves breaking parts pays.
 
 Sources: [GamesRadar](https://www.gamesradar.com/helldivers-2-bile-titan), [PC Gamer](https://pcgamer.com/games/third-person-shooter/helldivers-2-bile-titans), [Game8](https://game8.co/games/Helldivers-2/archives/446565), [Sportskeeda](https://sportskeeda.com/esports/how-kill-bile-titans-helldivers-2).
+
+---
+
+## 7. Check against Art's shape B (crab, arms raised; `reports/art/codex/codex_seizer_design5_artpass_v01.png`, office/art)
+**Verdict: the v2 fight works with B, and B suits it better than the old shape.** Four moves need small changes, listed below.
+
+| Fight part | With B | Change |
+|---|---|---|
+| Firebox door | Low in the front of the body, ~2–3 m up, under the arms. Easy to see and shoot | None. It keeps v1's "chest height or lower" |
+| Arm couplings | At the shoulders, high (~5–7 m) on each side of the hump. Seen from the front, the raised claws can hide them | The gun can hit them from the ground. **The Power Stroke must count as a vertical column** (it falls from above), or a ground blast won't reach a coupling 6 m up. Note for Coder |
+| Broken coupling | A raised arm that drops and hangs is easy to spot at a glance: the best "broken" read of the three shapes | None |
+| Grab the Master | v1's tell ("both arms rise") doesn't work: B's arms are always up | **New tell:** the claws open wide and draw back, and the firebox flares (1.2 s). The grab comes down from above |
+| The Hurl | The raised arms fit an overhead throw: one claw lifts the building high over the hump | Tell: the claw lifts the prize above the hump and glows (1.5 s), as v2 says |
+| Feed chutes | The tall stacks on the hump can **be** the chutes. Siphons climb the legs to them | They're behind the claws when seen from the front, so you **flank to shoot them**. That's good: it moves the player |
+| Stomp | Many legs, so "one leg lifts" is hard to read | **New stomp: the front legs rear up and the body slams down** (1.0 s tell), 3 m circle in front |
+| Walk and turn | A crab body reads wider than long | It **sidles** sideways at full speed but turns slowly (45°/s). Stay behind its side to keep it turning |
+| Fall | The legs splay and the claws crash forward | Crush zone = where the claws land (6 m in front) plus under the body |
+
+### Shape needs for Art (through the Office Lead)
+1. **Shoulder couplings visible from the front 3/4 and the side:** thick pins and hoses in a lighter metal than the rust, not violet (violet stays the only light). Leave a gap between the claw and the shoulder.
+2. **Two feed chutes:** make two of the hump stacks clearly bigger, with open mouths Siphons can climb into. Keep them on the hump's top or back.
+3. **Claws that open and close** (grab tell), and a pose where one claw holds an object above the hump (Hurl).
+4. **A broken-arm pose:** one arm hanging down, hoses spraying steam.
+5. **Front legs that can rear up** for the stomp.
+6. **A lying-wreck pose:** legs splayed, claws forward, firebox dark (it stays in the world as scrap).
+7. Keep the firebox **low and in front**, as in the sketch.

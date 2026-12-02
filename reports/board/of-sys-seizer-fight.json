@@ -13,7 +13,8 @@
         "New 3, your buildings are the bait: while it seizes one, it stands still with its door toward you. That's your opening, like a squadmate drawing a Bile Titan.",
         "New 4, the fall and the wreck: it sways 1 s and falls forward (step out). The violet fire flies home to your engine, and the wreck stays as scrap: 20 gears + 4 circuits.",
         "Not taken from the Bile Titan: no bug, no acid or vomit, no mouth weak spot, nothing that needs a squad.",
-        "Target fight: 60-120 s if you use the parts, 3 min+ if you only shoot. Bot check: breaking parts first must be at least 30% faster than shooting only the door."
+        "Target fight: 60-120 s if you use the parts, 3 min+ if you only shoot. Bot check: breaking parts first must be at least 30% faster than shooting only the door.",
+        "Checked against Art's shape B (crab, arms raised): the fight fits. Changes: the grab tell becomes 'claws open wide and draw back', the stomp becomes 'front legs rear up and slam', the feed chutes are two big stacks on the hump (flank to shoot them), and a broken arm hangs down. Shape needs for Art are in the report, section 7."
       ],
       "table": {
         "columns": [

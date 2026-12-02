@@ -76,3 +76,5 @@ Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight ret
 - Director 12-03: of-sys-jump-start = A (realistic hand crank, many taps, tunable, Lab crank). Jump start file DECIDED + §3b (Lab crank port, geared turning handle, push 0.05 / bleed 0.04 ≈ 16-26 taps timed, 30-45 blind). Coder list: reports/Systems - Jump start Coder list.md.
 - Director 12-03: of-sys-seizer-fight = REVISE (study the Bile Titan). Wrote explore/Systems - Seizer fight v2 (Bile Titan study).md (break chutes/couplings, Hurl, bait by seizing, wreck = gears). Card revised: options parts (rec) / full / lean, with Art's Seizer final look v01 image (office/art path).
 - Committed my files on office-systems (not pushed), per the Office Lead.
+- Office Lead pushed bf54972. Rule restated: leave files uncommitted, Lead commits.
+- Seizer v2 checked vs Art's shape B (crab, arms raised): fits. v2 file §7 added (grab tell = claws open + draw back; stomp = front legs rear + slam; stacks = feed chutes; Stroke as a vertical column for high couplings; sidles) + 7 shape needs for Art. Card detail line added. Uncommitted.
