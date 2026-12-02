@@ -58,26 +58,38 @@ Every palette colour drawn as a grey bar against the floor line (v02: `#383838`)
 - **No fur, skin or organic textures** anywhere. Creatures are scrap made into animal shapes.
 
 ### 4b. Director's note 12-02: "the art direction is also pixelate PS2 style graphic"
-**Picture:** `reports/board/img/Art - PS2 pixel test v01.png` (2D pass on the Glowplug v06 Eevee render, no GPU). Script: `tools/art2d/draw_ps2_pixel_test_v01.py`.
+**DECIDED (director, 12-02 18:08Z, on Art's PS2 card): "sharp".** The game screen stays at full resolution. The PS2 look lives in the **textures and models only**: the route of picture 1 on the test sheet, never a low-resolution screen.
+Director's note: *"Yes but the UI has to replicate the pixelate styles of the texture too."*
 
-**How it sits with this chapter:**
-- **The textures are already PS2** (line 3 of §1 and §4: 128 px tiles, 16 colours, point filter). The director's word *pixelate* adds the **screen**: the whole frame should look low resolution, with hard pixel edges and no smoothing.
-- **The Eevee renders and the paint-over are only how Art makes pictures** (ch 7b). They never were the in-game look.
-  - The AI paint-over (soft, photo-like) is now clearly the wrong finish. It stays for idea pictures only, marked "reference".
-  - The Eevee renders stay for checking shapes, sizes and light.
+**Picture:** `reports/board/img/Art - PS2 pixel test v01.png` (2D pass on the Glowplug v06 Eevee render, no GPU). Script: `tools/art2d/draw_ps2_pixel_test_v01.py`. Panel 1 is the chosen route. Panels 2 and 3 (low-res screen, screen colour cut) are not chosen.
 
-**What it changes (PROPOSED):**
-1. **In the game (Tech's call):** render at a low internal resolution, Art proposes **480 lines** (about 854 x 480), then point-scale it to the screen. No anti-aliasing and no smoothing filter.
-   - **540 lines check (12-03, for UI's 960 x 540 HUD grid): yes, 540 works as well as 480, and better.**
-     - It is exactly half of 1080p, so every game pixel becomes an even 2 x 2 block, and 4 x 4 at 4K.
-     - 480 lines scale by 2.25 at 1080p, so pixels come out uneven sizes and shimmer when the camera moves.
-     - 540 is only about 12% finer than 480, so the frame still reads clearly as pixelated. The small-things rule (item 4) stays as written.
-   - **Art's proposal is now 960 x 540, one grid for the game and the HUD.** The PS2 pixel test v01 was made at 480 lines; the look is the same.
-2. **No colour cut on the whole screen.** The test (panel 3) shows that a 32-colour screen cut bands the glow and turns "yours" yellow brown. Colour limits stay per texture (16 colours), as locked.
-3. **Board pictures:** every final-look or key picture gets a "PS2 pass": 480 lines, point-scaled, with no AA, like panel 2. The current sheets are not redone now; the pass is applied when each is next touched.
-4. **Small things need size:** at 480 lines, a Siphon lantern at the iso camera is 1–2 pixels. The lantern glow sprite (ch 5 gap 4) becomes a must. Thin lines (hoses, the rime flecks in the heat carry-over option A) must be at least 1 game pixel, so draw the rime as chunky clusters.
-5. **Glow:** PS2-style glow is a few soft sprite halos, not modern bloom. This fits the locked rule "bloom on fire and the beam only".
-6. **HUD:** open question for UX. Art suggests a HUD drawn sharp at full screen resolution with a pixel-style font, so it stays readable on small screens.
+**The PS2 rules, all per texture and per model (Locked in §4, restated):**
+- Small tiles: 128 px per metre, 1 m base tiles and 4 m detail sheets.
+- 16 colours per texture.
+- Hard texture pixels: point filter, with no smoothing on textures.
+- Chunky lines: any thin detail painted into a texture (cracks, rime, stencils, scratches) is at least 1 texel wide, drawn as clusters, never hairlines.
+- Low poly, hard shapes: one chamfer; cylinders 6–16 sides.
+- Grime baked per model.
+- **No colour cut on the whole screen.** The test (panel 3) shows it bands the glow and turns "yours" yellow brown.
+
+**The UI (director's note; UI's call):** the HUD copies the texture pixels.
+- Art suggests UI art is pixel art drawn on the same texel grid as the world (1 UI pixel = 1 texel at the usual camera distance), with hard edges, a small palette and a pixel font.
+- The screen itself stays sharp, so the HUD is crisp pixel art, not a blurred low-res layer.
+
+**The Eevee renders and the paint-over:**
+- The Eevee renders stay Art's tool for checking shapes, sizes and light, rendered with point-filtered PS2 textures.
+- The AI paint-over (soft, photo-like) is the wrong finish. It stays for idea pictures only, marked "reference".
+
+**Board pictures: the PS2 pass, matched to the decision.**
+- A final-look or key picture is rendered at full resolution with the PS2 texture set, point texture filtering (Closest) and no texture smoothing.
+- There is no screen pixelation step. Each sheet is moved over when it is next touched; nothing is redone now.
+- Flat diagrams may keep a pixel-grid style. The World Book samples (size ladder, lights, Burnout) are diagrams, not game shots.
+
+**Glow and small things:**
+- Glow is a few soft sprite halos, not modern bloom (fits "bloom on fire and the beam only").
+- The Siphon lantern stays small at the iso camera, so a lantern glow sprite is still recommended (ch 5 gap 4).
+
+**Not chosen (kept for the record):** a low-resolution game screen. Art proposed 480 lines, and on 12-03 checked 960 x 540 (an even half of 1080p, one grid with UI's HUD). Both are dropped by the "sharp" decision.
 
 **What does not change:** the palette, the value floor, the light rules, the low-poly shapes and the culture styles.
 
@@ -117,4 +129,4 @@ PROPOSED (ch 2 Art): only circles and the plus, no figures; verdigris only in re
 3. ~~The lantern colour~~ DECIDED 12-02: amber `#FFB04A`.
 4. **Stage 1 creature atlas size:** the Style Guide says 256 px atlases for characters at stage 2; stage 1 creatures have no atlas rule yet. Art proposes 256 px at 64 px/m for anything over 1.5 m (Knocker), 128 px under it.
 5. **Ground textures** (dust, salt, frost crust in the open) exist only on ore patches. The open ground at Home needs its own tile set.
-6. **PS2 pixel look (§4b):** internal resolution (Tech; Art proposes 960 x 540, the same grid as UI's HUD) and the HUD style (UX) are open.
+6. ~~PS2 pixel look (§4b)~~ DECIDED 12-02: sharp screen; PS2 look in textures and models only. The HUD copying the texture pixels is UI's to design.

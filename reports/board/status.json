@@ -16,7 +16,7 @@
     {
       "dept": "art",
       "doing": "World Book sample pictures done (2D): size ladder B, three materials, four lights, Great Burnout (img/Art - WB *.png). Before: director's 12-02 answers in ch 5/7, ch 7 sheet v02, PS2 pixel note + test. All uncommitted, no GPU",
-      "waiting": "GPU time (via XD49 lead) for WB items 2, 5, 6; Tech: internal resolution (960 x 540 proposed, same grid as the UI HUD); UX: HUD style; Systems: does cold shrink the build area; director: overheat core #FFF6DE",
+      "waiting": "GPU time (via XD49 lead) for WB items 2, 5, 6; Systems: does cold shrink the build area; director: overheat core #FFF6DE",
       "blocked": ""
     },
     {
