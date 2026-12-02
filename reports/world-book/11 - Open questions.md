@@ -55,7 +55,8 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 ## 3. Art
 | # | Question | Source | Rec |
 |---|---|---|---|
-| A1 | **Silhouettes:** Loop names v2 has a low four-legged Siphon; the grey box has a tall capsule. | ch5 GAP 1 | Siphon = tall hunch, Glowplug = flat arrow, Knocker = block. |
+| A1 | **Night amber rule and Knocker dents** (Art PROPOSED): at night nothing else in the world is amber, and wall plates get 2 dent states for the Knocker's ram. | Art 05 §2-4 | Yes to both; they go on the creature sheet card. |
+| A15 | **Stage 1 models for the Siphon and Knocker**, and the night lantern read at the real iso camera (it may need a glow sprite, since Unity has no Eevee bloom). | Art 05 GAPs 2-4 | Wait for a GPU clearance; check the lantern read with the bot capture. |
 | A2 | **Raid world tell:** a 2–3 s wind hush, a gust of dust and frost, then Siphon lanterns in the fog, then the Blow-by roar. No birds. | ch1 GAP 7; 05a GAP 3; Sound 05 | Art confirms the look; then it goes on one card with Sound. |
 | A3 | **Does every Siphon carry a lantern?** This depends on the swarm-of-lights test. | Sound 08 #5, 05 #2 | Art's light test decides. The rattle goes on the ones that carry one. |
 | A4 | **Glowplug tell at iso distance** (collar, PROPOSED B), and Sound rising in the same three steps. | Art 05a #3, #4 | Needs a bot capture or the director's eye. Sound to confirm the 3-step rise. |
@@ -122,6 +123,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
   - Noise is a ring with no number;
   - "Driver" is never on screen.
 - **Regions:** M1 is Home only (ch4 GAP 4).
+- **Silhouettes** (ch5 GAP 1): Art confirms Siphon = tall hunch, Glowplug = flat arrow, Knocker = block. The height ladder is 0.9 < 1.3 < 1.8 (Master) < 2.0 m, with one light each. Loop names v2 is fixed.
 - **Night frost** is dropped (Systems, Art, GM): night shows through the sky, the light and the lanterns; the frost never moves at night (ch4 GAP 2).
 - **Rings vs the Gasket** (Art, 2026-12-02): the ore rings and the Gasket are measured from the engine face, and the heat radius from the centre. Ring 2 is outside the Gasket (ch4 §3).
 - **The ruin read** ("the heart never broke; the body fell", ch2 GAP 5): Art agrees; it stays PROPOSED as P3-1.

@@ -69,7 +69,28 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 - **The Faults:** a bestiary family named after engine failures (Knock, Misfire, Seizure, Backfire, Sludge) (Lore Bible §6). The Knocker already took "knock"; the rest are free for later enemies.
 - **The Backdraught:** the final rush at the Awakening, the old smoke rolling back in (DRAFT name, Lore v0).
 
-## 9. Art (2D): pending
+## 9. Art (2D)
+- **Written:** `05 - Creatures and raiders - Art.md` + sheet v02 (Art Director, office/art 337d7a5).
+- **Three silhouettes, confirmed:**
+  - **Siphon** = tall hunch, lantern on a stalk;
+  - **Glowplug** = flat arrow;
+  - **Knocker** = block.
+- **Height ladder:** Glowplug 0.9 m < Siphon 1.3 m < Master 1.8 m < Knocker 2.0 m.
+- **One light each, one colour each:**
+  - Siphon lantern amber `#FFB04A`;
+  - Glowplug tell tip orange `#FF7040` (eyes dim ember `#B8452E`);
+  - Knocker slit danger red `#FF3B2E`;
+  - the Master's yellow `#F2B226` is never on an enemy.
+- **PROPOSED (Art):**
+  - at night nothing else in the world is amber, so a lantern always means a Siphon;
+  - wall plates get 2 dent states for the Knocker's ram;
+  - Art backs P5-2: the cleared nest shows heat the way the engine does (thawed ground, soft frost edge, no glow from below).
+- **The nest look (DRAFT):**
+  - by day, patched tents round a crater rim with a smoke column you can see from the court;
+  - by night, a ring of lanterns;
+  - scrap kit only, no Ancient shapes until GAP 3 is settled.
+- My earlier brief is kept below for reference.
+
 Art writes `05 - Creatures and raiders - Art.md` (notes to Art through the Office Lead); the Glowplug's is `05a - Glowplug - Art.md` (done).
 
 GM brief for Art's page:
@@ -92,7 +113,7 @@ Sound writes `05 - Creatures and raiders - Sound.md`; the Glowplug's is `05a - G
 - **P5-3. The nest's sound:** a stolen engine missing beats (§6).
 
 ## 13. GAPS
-1. **Silhouettes clash.** The Siphon is "a low four-legged scrap critter" (Loop names v2) but a **tall capsule with a lantern stalk** in Art's grey box. The Glowplug brief says "Siphon = tall hunch; Glowplug = flat arrow". If the Siphon is low and four-legged, it reads like the Glowplug. Proposal: the Siphon is the **tall hunch** (grey box), the Glowplug the **flat arrow**, the Knocker the **block**. Art to confirm.
+1. ~~Silhouettes clash~~. **Closed (Art confirms, sheet v02):** Loop names v2 now says "a hunched scrap thing with a lantern on a stalk". Was: The Siphon is "a low four-legged scrap critter" (Loop names v2) but a **tall capsule with a lantern stalk** in Art's grey box. The Glowplug brief says "Siphon = tall hunch; Glowplug = flat arrow". If the Siphon is low and four-legged, it reads like the Glowplug. Proposal: the Siphon is the **tall hunch** (grey box), the Glowplug the **flat arrow**, the Knocker the **block**. Art to confirm.
 2. **The Siphon used to never attack** (sys-first-raid card); the locked numbers make it fight within 8 m. Old texts ("they grab and run") need the line "and they fight back when you come close".
 3. **Who the Siphons are** (descendants of the Ancients, or made by the blast) is open (Lore v0). The Glowplugs and Knockers are "the Siphons' hounds" and "the Siphons' big ones", which says the Siphons make or keep them. Is that right?
 4. **The nest has no engine-word name.** "Nest" and "burrow" are both in the Locked row. Ch6 asks.
