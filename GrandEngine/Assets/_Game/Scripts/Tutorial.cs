@@ -188,7 +188,10 @@ namespace GrandEngine
         // ---------------- research by doing ----------------
         static void Unlocks()
         {
-            if (!mineOk && N("ship") >= KnI("unlock_ship_n", 1)) { mineOk = true; Telemetry.Log("tutorial_unlock", "what", "hand mining"); }
+            // the first burn opens hand mining, whether it shipped or flamed out (playtest 2026-12-02: a flame-out never counted,
+            // so "Mine coal" opened with mining still locked). A step that asks for mining always opens it too.
+            bool mineStep = !LineDone && steps[Cur].counter.StartsWith("mined");
+            if (!mineOk && (N("ship") + N("flameout") >= KnI("unlock_ship_n", 1) || mineStep)) { mineOk = true; Telemetry.Log("tutorial_unlock", "what", "hand mining"); }
             Give(BKind.Drill, N("mined") >= KnI("unlock_mine_n", 20));
             Give(BKind.Belt, N("hand_in") >= KnI("unlock_carry_n", 30));
             Give(BKind.Inserter, N("place:Belt") >= KnI("unlock_belt_n", 20));

@@ -76,6 +76,17 @@ namespace GrandEngine
 
         void OnDestroy() => All.Remove(this);
 
+        // the hint: a frozen vein in reach (Nearest skips them, so the player saw no hint at all)
+        public static Deposit NearestFrozen(Vector3 p, float range)
+        {
+            foreach (var d in All)
+            {
+                if (!d.Frozen) continue;
+                var v = d.Centre - p; v.y = 0; float r = range + (d.size - 2) * 0.5f;
+                if (v.sqrMagnitude < r * r) return d;
+            }
+            return null;
+        }
         public static Deposit Nearest(Vector3 p, float range)
         {
             Deposit best = null;

@@ -83,7 +83,9 @@ namespace GrandEngine
             // Sound's baked clips when they arrive (Resources/Sfx/eng_ignite_rumble, eng_cold_cough); synth placeholders until then
             rumbleClip = Resources.Load<AudioClip>("Sfx/eng_ignite_rumble");
             coughClip = Resources.Load<AudioClip>("Sfx/eng_cold_cough");
-            oneShot = gameObject.AddComponent<AudioSource>(); oneShot.playOnAwake = false; oneShot.spatialBlend = 0f;
+            // on a child: a second AudioSource next to this script's OnAudioFilterRead made Unity log a warning + stack trace on every Play
+            var osGo = new GameObject("EngineOneShot"); osGo.transform.SetParent(transform, false);
+            oneShot = osGo.AddComponent<AudioSource>(); oneShot.playOnAwake = false; oneShot.spatialBlend = 0f;
             MasterLimiter.Ensure();
         }
 

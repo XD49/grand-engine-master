@@ -24,6 +24,9 @@ namespace GrandEngine
             return t;
         }
 
+        // redFrac < 0: only the shared soft/round/tongue textures (HudV1's engine corner). The dial is rebuilt only when the
+        // ratio really changes; HudV1 used to pass 0.5 here, so the dial flipped between two ratios and was rebuilt pixel by
+        // pixel (and leaked) on every GUI pass of a burn: the ignition 0.5 fps bug (playtest 2026-12-02).
         static void EnsureTex(float redFrac)
         {
             if (!softTex) softTex = MakeTex(64, 64, (x, y) => { float d = Vector2.Distance(new Vector2(x, y), new Vector2(31.5f, 31.5f)) / 32f; float a = Mathf.Clamp01(1 - d); return new Color(1, 1, 1, a * a); });
@@ -36,9 +39,10 @@ namespace GrandEngine
                 float a = Mathf.Clamp01((half - dx) * 12f) * (1f - v * 0.85f);
                 return new Color(1, 1, 1, a);
             });
-            if (!dialTex || Mathf.Abs(dialRatio - redFrac) > 0.001f)
+            if (redFrac >= 0f && (!dialTex || Mathf.Abs(dialRatio - redFrac) > 0.001f))
             {
                 dialRatio = redFrac;
+                if (dialTex) Object.Destroy(dialTex);
                 dialTex = MakeTex(256, 136, (x, y) =>
                 {
                     var c = new Vector2(127.5f, 8f);

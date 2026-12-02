@@ -484,7 +484,22 @@ namespace GrandEngine
                     x0 = Mathf.Min(x0, c.x - 0.5f); x1 = Mathf.Max(x1, c.x + d.size - 0.5f); z0 = Mathf.Min(z0, c.y - 0.5f); z1 = Mathf.Max(z1, c.y + d.size - 0.5f);
                 }
                 if (!first) continue;
-                float cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f, hx = (x1 - x0) * 0.5f, hz = (z1 - z0) * 0.5f;
+                if (Scatter && Knobs.GetI("ore_blob_per_vein", 1) == 1)
+                {   // scattered clusters: a blob under each vein (they merge where veins sit close), in its own ore's stain
+                    foreach (var d in Deposit.All)
+                    {
+                        var c = d.origin;
+                        if (c.x < foot.xMin - 3 || c.x > foot.xMax + 2 || c.y < foot.yMin - 3 || c.y > foot.yMax + 2) continue;
+                        Blob(parent, c.x - 0.5f + d.size * 0.5f, c.y - 0.5f + d.size * 0.5f, d.size * 0.5f, d.size * 0.5f, d.type, pad, noise, Mathf.Max(1, scatter / 2));
+                    }
+                    continue;
+                }
+                Blob(parent, (x0 + x1) * 0.5f, (z0 + z1) * 0.5f, (x1 - x0) * 0.5f, (z1 - z0) * 0.5f, first.type, pad, noise, scatter);
+            }
+        }
+        static void Blob(Transform parent, float cx, float cz, float hx, float hz, OreType type, float pad, float noise, int scatter)
+        {
+            {
                 float p1 = Random.Range(0f, 6.28f), p2 = Random.Range(0f, 6.28f), p3 = Random.Range(0f, 6.28f);
                 float Ell(float a, float b, float t) => a * b / Mathf.Sqrt(Mathf.Pow(b * Mathf.Cos(t), 2) + Mathf.Pow(a * Mathf.Sin(t), 2));
                 float Box(float t) => Mathf.Min(hx / Mathf.Max(1e-4f, Mathf.Abs(Mathf.Cos(t))), hz / Mathf.Max(1e-4f, Mathf.Abs(Mathf.Sin(t))));
@@ -499,9 +514,9 @@ namespace GrandEngine
                 for (int i = 0; i < N; i++) { float t = i * Mathf.PI * 2f / N, r = R(t); v[i + 1] = new Vector3(cx + Mathf.Cos(t) * r, 0.03f, cz + Mathf.Sin(t) * r); }
                 for (int i = 0; i < N; i++) { tri[i * 3] = 0; tri[i * 3 + 1] = (i + 1) % N + 1; tri[i * 3 + 2] = i + 1; } // clockwise from above = facing up
                 var mesh = new Mesh { vertices = v, triangles = tri }; mesh.RecalculateNormals(); mesh.RecalculateBounds();
-                var go = new GameObject("PatchBlob_" + first.type); go.transform.SetParent(parent, false);
+                var go = new GameObject("PatchBlob_" + type); go.transform.SetParent(parent, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                go.AddComponent<MeshRenderer>().sharedMaterial = Prim.Mat(Color.Lerp(new Color(0.17f, 0.15f, 0.13f), Ore.Color(first.type), 0.22f), 0.15f);
+                go.AddComponent<MeshRenderer>().sharedMaterial = Prim.Mat(Color.Lerp(new Color(0.17f, 0.15f, 0.13f), Ore.Color(type), 0.22f), 0.15f);
                 for (int k = 0; k < scatter; k++)
                 {
                     float t = Random.Range(0f, Mathf.PI * 2f), r = Random.Range(Box(t) + 0.3f, Mathf.Max(Box(t) + 0.35f, R(t))), s = Random.Range(0.3f, 0.6f);
@@ -543,12 +558,18 @@ namespace GrandEngine
             var ring0 = new List<Deposit>();
             System.Action<int, int, int, OreType, float, Transform, int> rec = (x, z, sz, t, rate, par, ring) => { int c = Deposit.All.Count; placeAt(x, z, sz, t, rate, par, ring); if (Deposit.All.Count > c) ring0.Add(Deposit.All[Deposit.All.Count - 1]); };
             int pat0 = Patches.Count;
-            for (int i = 0; i < n0; i++)
+            // ore_scatter 1 (director, playtest 2026-12-02: "always pairs side by side"): the same veins per ring (count, ore mix
+            // and vein size as the fixed shapes below), cut into random clusters on their own seeded RNG. 0 = the fixed shapes.
+            var rng = Scatter ? OreRng() : null;
+            if (Scatter) ScatterRing(rng, 0, Pool(r0, n0, sh0), ShapeSize[sh0], -s0 / 2f, s0 / 2f, P("ore_ring0_min_m"), P("ore_ring0_max_m"), 0.6f, 0.6f, field, parent, rec);
+            else for (int i = 0; i < n0; i++)
                 PlaceOne(n0 == 1 ? 0f : -s0 / 2f + s0 * i / (n0 - 1), s0 / Mathf.Max(1, n0) * 0.3f, P("ore_ring0_min_m"), P("ore_ring0_max_m"), sh0, g0, r0[i % r0.Length], 0.6f, 0, field, parent, rec);
             if (Knobs.GetI("frozen_slots", 1) == 1) FrozenSlots(ring0, pat0, parent, placeAt);
-            for (int i = 0; i < n1; i++)
+            if (Scatter) ScatterRing(rng, 1, Pool(r1, n1, sh1), ShapeSize[sh1], -s1 / 2f, s1 / 2f, P("ore_ring1_min_m"), P("ore_ring1_max_m"), 0.9f, 1.3f, 0f, parent, placeAt);
+            else for (int i = 0; i < n1; i++)
                 PlaceOne(n1 == 1 ? 0f : -s1 / 2f + s1 * i / (n1 - 1), s1 / Mathf.Max(1, n1) * 0.3f, P("ore_ring1_min_m"), P("ore_ring1_max_m"), sh1, g1, r1[i % r1.Length], Random.Range(0.9f, 1.3f), 1, 0f, parent, placeAt);
-            for (int i = 0; i < n2; i++)
+            if (Scatter) ScatterRing(rng, 2, Pool(r2, n2, sh2), ShapeSize[sh2], -180f, 180f, P("ore_ring2_min_m"), P("ore_ring2_max_m"), 1.3f, 1.7f, 0f, parent, placeAt);
+            else for (int i = 0; i < n2; i++)
                 PlaceOne((i + 0.5f) * 360f / Mathf.Max(1, n2), 360f / Mathf.Max(1, n2) * 0.3f, P("ore_ring2_min_m"), P("ore_ring2_max_m"), sh2, g2, r2[i % r2.Length], Random.Range(1.3f, 1.7f), 2, 0f, parent, placeAt);
             // sealed pockets: rich L-shaped patches on each closed side (N, E, W), the reward when that side wakes
             int per = Knobs.GetI("sealed_pockets_per_side", 0);
@@ -560,6 +581,137 @@ namespace GrandEngine
                     float off = per == 1 ? 0f : Mathf.Lerp(-22f, 22f, k / (float)(per - 1));
                     PlaceOne(sideDeg[c] + off, 8f, P("ore_sealed_min_m"), P("ore_sealed_max_m"), 3, g1, sideOre[c][k % 2], 1.1f, 1, 0f, parent, placeAt);
                 }
+        }
+
+        // ---------------- ore scatter (ore_scatter 1) ----------------
+        public static bool Scatter => Knobs.GetI("ore_scatter", 1) == 1;
+        // ore_seed > 0 replays one ore map; 0 = from world_seed (or a fresh one when world_seed is 0, logged as ore_seed to replay it)
+        static System.Random OreRng()
+        {
+            int s = Knobs.GetI("ore_seed", 0);
+            if (s == 0) { int w = Knobs.GetI("world_seed", 0); s = w != 0 ? w * 7919 + 17 : 1 + (System.Environment.TickCount & 0x3fffffff); }
+            Telemetry.Log("ore_seed", "seed", s);
+            return new System.Random(s);
+        }
+        static float RF(System.Random r, float a, float b) => a + (float)r.NextDouble() * (b - a);
+        // the veins the fixed shapes would have laid: n patches x the shape's veins, types in list order
+        static List<OreType> Pool(OreType[] types, int n, int shape)
+        {
+            var pool = new List<OreType>();
+            for (int i = 0; i < n; i++) for (int v = 0; v < ShapeVeins[shape].Length; v++) pool.Add(types[i % types.Length]);
+            return pool;
+        }
+        static RectInt VeinRect(Vector2Int o, int size) => new RectInt(o.x, o.y, size, size);
+        // a vein spot is fine for this ring: off the reference square, inside the map, inside the field (ring 0), clear of the
+        // Gasket, and (ring 0, radial heat) warm at stage 0
+        static bool VeinOk(RectInt r, int ring, float dmin, float maxAbsX)
+        {
+            float mh = MapHalf - 6f;
+            if (RefDist(r) < Mathf.Max(dmin, Reserve) || r.xMin < -mh || r.xMax > mh || r.yMin < -mh || r.yMax > mh) return false;
+            if (maxAbsX > 0f && (r.xMin < -maxAbsX || r.xMax > maxAbsX)) return false;
+            if (Gasket.TooClose(r)) return false;
+            if (ring == 0 && Power.Shape == 2)
+            {
+                float far = 0f, lim = Knobs.Get("heat_base_m", 50f) - 1f;
+                foreach (var cx in new[] { r.xMin - 0.5f, r.xMax - 0.5f }) foreach (var cz in new[] { r.yMin - 0.5f, r.yMax - 0.5f }) far = Mathf.Max(far, new Vector2(cx, cz).magnitude);
+                if (far > lim) return false;
+            }
+            return true;
+        }
+        static void ScatterRing(System.Random rng, int ring, List<OreType> pool, int size, float degLo, float degHi, float dmin, float dmax, float rateLo, float rateHi, float maxAbsX, Transform parent, System.Action<int, int, int, OreType, float, Transform, int> placeAt)
+        {
+            string R = "_r" + ring;
+            int cmin = Mathf.Max(1, Knobs.GetI("ore_cluster_min" + R, 1)), cmax = Mathf.Max(cmin, Knobs.GetI("ore_cluster_max" + R, ring == 0 ? 3 : 4));
+            float mix = Knobs.Get("ore_mix_edge_odds", 0.3f);
+            int want = pool.Count, laid = 0, clusters = 0;
+            // ring 0 opens with a coal cluster, then an iron one: the early-access guarantee, placed before the rest takes the room
+            var first = ring == 0 ? new List<OreType> { OreType.Coal, OreType.Iron } : new List<OreType>();
+            // a lone vein that found no room in the band tries once more a little further out (ring 0 stays in its band: the heat)
+            bool Single(OreType t)
+            {
+                var one = new List<OreType> { t };
+                if (ScatterCluster(rng, ring, one, size, degLo, degHi, dmin, dmax, RF(rng, rateLo, rateHi), maxAbsX, parent, placeAt) > 0) return true;
+                return ring > 0 && ScatterCluster(rng, ring, one, size, degLo, degHi, dmin, dmax + 3f * size, RF(rng, rateLo, rateHi), maxAbsX, parent, placeAt) > 0;
+            }
+            for (int guard = 0; pool.Count > 0 && guard < 400; guard++)
+            {
+                OreType main;
+                bool guaranteed = first.Count > 0;
+                if (guaranteed) { main = pool.Contains(first[0]) ? first[0] : pool[rng.Next(pool.Count)]; first.RemoveAt(0); }
+                else main = pool[rng.Next(pool.Count)];
+                int k = rng.Next(cmin, cmax + 1), have = 0; foreach (var t in pool) if (t == main) have++;
+                var types = new List<OreType>();
+                for (int i = 0; i < Mathf.Min(k, have); i++) types.Add(main);
+                // mixed edge: the cluster's last (outermost) vein is another ore from the pool, so the totals per ore stay the same
+                if (!guaranteed && types.Count >= 2 && rng.NextDouble() < mix)
+                {
+                    var others = pool.FindAll(t => t != main);
+                    if (others.Count > 0) types[types.Count - 1] = others[rng.Next(others.Count)];
+                }
+                foreach (var t in types) pool.Remove(t);
+                int got = ScatterCluster(rng, ring, types, size, degLo, degHi, dmin, dmax, RF(rng, rateLo, rateHi), maxAbsX, parent, placeAt);
+                if (got == 0 && types.Count > 1) // no room for the whole cluster: the veins go down as singles
+                {
+                    foreach (var t in types) if (Single(t)) { laid++; clusters++; }
+                }
+                else if (got == 0 && Single(types[0])) { laid++; clusters++; }
+                else if (got > 0) { laid += got; clusters++; }
+            }
+            Telemetry.Log("ore_scatter", "ring", ring, "veins", laid, "of", want, "clusters", clusters);
+            if (laid < want) Debug.LogWarning($"ore scatter: ring {ring} laid {laid} of {want} veins (no room)");
+        }
+        // One cluster: a blob (each vein beside a random earlier one) or a strand (each vein past the last, the heading bending by
+        // ore_strand_bend_deg). Spacing = the vein + 1 tile + 0..ore_vein_gap_max, at any angle. Tries many spots, keeps the widest gap.
+        static int ScatterCluster(System.Random rng, int ring, List<OreType> types, int size, float degLo, float degHi, float dmin, float dmax, float rate, float maxAbsX, Transform parent, System.Action<int, int, int, OreType, float, Transform, int> placeAt)
+        {
+            float want = Knobs.Get("ore_cluster_gap_r" + ring, 5f + ring), strandOdds = Knobs.Get("ore_strand_odds", 0.45f), bend = Knobs.Get("ore_strand_bend_deg", 35f) * Mathf.Deg2Rad;
+            int gmax = Mathf.Max(0, Knobs.GetI("ore_vein_gap_max", 2));
+            List<Vector2Int> best = null; RectInt bestFoot = default; float bestGap = -1f;
+            for (int tries = 0; tries < 90; tries++)
+            {
+                float a = RF(rng, degLo, degHi), d = RF(rng, Mathf.Max(dmin, Reserve), Mathf.Max(dmin, dmax));
+                var dir = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), -Mathf.Cos(a * Mathf.Deg2Rad));
+                var c = OnBearing(a, d) + dir * (size * 0.5f + 0.5f);
+                var veins = new List<Vector2Int> { new Vector2Int(Mathf.RoundToInt(c.x - (size - 1) * 0.5f), Mathf.RoundToInt(c.y - (size - 1) * 0.5f)) };
+                bool strand = rng.NextDouble() < strandOdds; float th = RF(rng, 0f, Mathf.PI * 2f);
+                bool ok = true;
+                for (int j = 1; j < types.Count && ok; j++)
+                {
+                    ok = false;
+                    for (int t2 = 0; t2 < 16 && !ok; t2++)
+                    {
+                        Vector2Int from; float h;
+                        if (strand) { from = veins[veins.Count - 1]; h = th + RF(rng, -bend, bend); }
+                        else { from = veins[rng.Next(veins.Count)]; h = RF(rng, 0f, Mathf.PI * 2f); }
+                        float step = size + 1 + rng.Next(0, gmax + 1);
+                        // keep the 1-tile clear ring PlaceAt needs: stretch the step so the squares sit apart at any angle
+                        float cs = Mathf.Max(Mathf.Abs(Mathf.Cos(h)), Mathf.Abs(Mathf.Sin(h)));
+                        var o = from + new Vector2Int(Mathf.RoundToInt(Mathf.Cos(h) * step / cs), Mathf.RoundToInt(Mathf.Sin(h) * step / cs));
+                        bool clash = false;
+                        foreach (var v in veins) if (Mathf.Abs(v.x - o.x) < size + 1 && Mathf.Abs(v.y - o.y) < size + 1) { clash = true; break; }
+                        if (clash) continue;
+                        veins.Add(o); if (strand) th = h; ok = true;
+                    }
+                }
+                if (!ok) continue;
+                bool fine = true; int x0 = int.MaxValue, z0 = int.MaxValue, x1 = int.MinValue, z1 = int.MinValue;
+                foreach (var v in veins)
+                {
+                    if (!VeinOk(VeinRect(v, size), ring, dmin, maxAbsX)) { fine = false; break; }
+                    x0 = Mathf.Min(x0, v.x); z0 = Mathf.Min(z0, v.y); x1 = Mathf.Max(x1, v.x + size); z1 = Mathf.Max(z1, v.y + size);
+                }
+                if (!fine) continue;
+                var foot = new RectInt(x0, z0, x1 - x0, z1 - z0);
+                float g = 999f; foreach (var o in Patches) g = Mathf.Min(g, Gap(foot, o));
+                if (g < 2f) continue; // never touching another cluster
+                if (g > bestGap) { bestGap = g; best = veins; bestFoot = foot; }
+                if (g >= want) break;
+            }
+            if (best == null) return 0;
+            int before = Deposit.All.Count;
+            for (int i = 0; i < best.Count; i++) placeAt(best[i].x, best[i].y, size, types[i], rate, parent, ring);
+            Patches.Add(bestFoot);
+            return Deposit.All.Count - before;
         }
 
         // R3 frozen ore (ld-court-r3): the same ring-0 slots turned 90/180/270 deg onto the E, N and W faces. Each is frozen

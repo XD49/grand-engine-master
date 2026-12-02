@@ -1,4 +1,30 @@
-# Coder handover (updated 2026-12-02 ~17:30)
+# Coder handover (updated 2026-12-02 ~21:15)
+
+## DONE 2026-12-02 ~21:15: item 4 ore scatter (director: "always pairs side by side"; uncommitted)
+- Layout.PlaceRings: knob ore_scatter 1 = ScatterRing per ring, 0 = the old fixed shapes (kept). Same vein pool per ring as the
+  shapes (count, ore mix, vein size), cut into random clusters: size ore_cluster_min/max_rN, blob or strand (ore_strand_odds,
+  bend ore_strand_bend_deg), spacing vein+1+0..ore_vein_gap_max at any angle, mixed last vein (ore_mix_edge_odds, totals kept),
+  cluster gap >= 2 (wants ore_cluster_gap_rN). Ring 0 lays a coal cluster, then iron, first; VeinOk keeps ring 0 in the field and
+  warm (radial heat). FrozenSlots unchanged. Failed clusters fall back to singles (ring 1/2 single may go 3 veins further out).
+- Own System.Random: ore_seed, else world_seed*7919+17, else fresh (Telemetry "ore_seed"). MakePatchLooks: one blob per vein
+  (ore_blob_per_vein; Blob() split out). 16 knobs added after ore_ring0_max_m in knobs.csv.
+- Checks: seed 2 = 82 veins / 578 tiles with the same per-ring ore counts as before; same seed replays (same fingerprint);
+  seed 4242 differs. Captures reports/playtest/ore-scatter-2026-12-02/1_before_seed2.png, 2_after_seed2.png, 3_after_seed4242.png.
+  28 tests pass; tutorial passes. Q-path for bug 1 checked: Q adds no cost (405-460 fps in the director's sequence).
+- Note: Knobs.Set before play is lost to the domain reload; to try an ore_seed edit knobs.csv + AssetDatabase.Refresh.
+
+## DONE 2026-12-02 ~20:45: director playtest bugs 1-3 (uncommitted)
+- 1 Ignition fps: HudV1.EngineCorner called EnsureTex(0.5f) and HudBurn.BurnUI EnsureTex(RedStart/RedEnd): the 256x136 dial
+  texture flipped between two ratios and was rebuilt with SetPixel (and leaked) on every GUI pass of a burn. Found by toggling
+  root objects in play (HUD off = render 20 ms -> 0.6 ms). Fix: EnsureTex(-1) skips the dial; old dial destroyed on rebuild.
+  Burn fps in the editor 46 -> 432 (idle 475). Also EngineVoice's one-shot AudioSource moved to a child (a 2nd source next to
+  OnAudioFilterRead logged a warning + stack trace per Play).
+- 2 Lever box: no mirror (det +1 on all 4, import scale 1). Art's Lectern mesh: 5 of 6 body faces wound inward (only +X end and
+  the plinth are right) = Art's fix, FBX not edited. LeverStand.AddBodyCollider: BoxCollider fitted to Lectern (1.24 x 0.78 x 1.3);
+  player stops at the box; AtLever still true from the pulpit.
+- 3 Mining: tutorial hand mining unlocked only on "ship"; a first burn that flamed out never counted, so step 6 "Mine coal" opened
+  with mining locked and a blank hint. Now ship or flameout (or a mined:* step) unlocks it. Hint "Hold E: mine coal" (drill rate
+  only once drills are unlocked); locked vein says "Hand mining opens after your first burn"; frozen vein has its own hint.
 
 Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push or switch branches; the Lead commits.
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.

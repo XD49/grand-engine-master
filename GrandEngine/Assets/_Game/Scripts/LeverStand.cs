@@ -78,8 +78,26 @@ namespace GrandEngine
                     go.transform.position = Layout.FaceToWorld(s, Knobs.Get("lever_box_a", 0f), Knobs.Get("lever_box_y", 3.9f), Knobs.Get("lever_box_o", -1.45f));
                     go.transform.rotation = LayoutModels.FaceRot(s) * Quaternion.Euler(0, Knobs.Get("lever_box_yaw", 180f), 0) * src.transform.rotation;
                 }
+                AddBodyCollider(go);
                 var lb = go.AddComponent<LeverStand>(); lb.face = s; lb.Wire(); All.Add(lb);
             }
+        }
+
+        // Art's FBX has no colliders (playtest 2026-12-02: the player walked through the box). One box collider on the root,
+        // fitted to the Lectern body (+ plinth) in the box's own space; the lever and the dials stay outside it, so F at the lever works.
+        static void AddBodyCollider(GameObject go)
+        {
+            var body = LayoutModels.Find(go, "Lectern"); var mf = body ? body.GetComponent<MeshFilter>() : null;
+            var bc = go.AddComponent<BoxCollider>();
+            if (!mf || !mf.sharedMesh) { bc.center = new Vector3(0f, 0f, 0.65f); bc.size = new Vector3(1.24f, 0.78f, 1.3f); return; }
+            var mb = mf.sharedMesh.bounds; Bounds b = default; bool first = true;
+            for (int i = 0; i < 8; i++)
+            {
+                var c = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                var p = go.transform.InverseTransformPoint(body.TransformPoint(c));
+                if (first) { b = new Bounds(p, Vector3.zero); first = false; } else b.Encapsulate(p);
+            }
+            bc.center = b.center; bc.size = b.size;
         }
 
         Transform N(string n) => LayoutModels.Find(gameObject, n);

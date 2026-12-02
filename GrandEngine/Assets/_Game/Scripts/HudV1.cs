@@ -150,7 +150,7 @@ namespace GrandEngine
         // ---- 2: the engine gauge (time until cold, Noise ring) and 3: the trays plate (top right)
         void EngineCorner(EngineCore e, float s, float W)
         {
-            EnsureTex(0.5f);
+            EnsureTex(-1f); // shared textures only; the dial belongs to BurnUI
             var c = new Vector2(W - 132 * s, 116 * s); float R = 90 * s;
             uiRects.Add(new Rect(c.x - R, c.y - R, 2 * R, 2 * R));
             // the Noise ring: 24 dashes, lit as Noise climbs; glows at full
