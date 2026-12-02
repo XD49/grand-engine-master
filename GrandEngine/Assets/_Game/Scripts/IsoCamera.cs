@@ -61,23 +61,108 @@ namespace GrandEngine
 
         // Playtest 1 item 12: shake in the close views, as a share of the iso view's shake (a closer camera needs less to feel the same)
         public static float ShakeRelic = 0.6f, ShakeFight = 0.5f;
-        float relicK;
-        const float RelicGlide = 1.1f;   // seconds to glide in or out
+        // F camera v2 (GM camera mockup v2, R1 v2): In = glide to the REV view (the x-ray cut opens at the start, so it is
+        // fully open well before the camera gets close), Rev = hold there through the burn, Ship = on a completed lever pull
+        // glide to B2 (the beam fires ship_beam_delay_s after the ship), Out = glide back to the play camera, then close the cut.
+        // A move key during the burn leaves the view for the rest of that burn. Times and arcs are knobs (relic_cam_*).
+        public enum RelicPhase { Off, In, Rev, Ship, Out }
+        RelicPhase rp = RelicPhase.Off;
+        float rpT, relicK;
+        bool relicDismissed, leverShipped, moveHeld;
+        Vector3 fromPos; Quaternion fromRot = Quaternion.identity; float fromHFov = 60f, fromShift;
+        Vector3 curPos; Quaternion curRot = Quaternion.identity; float curHFov = 60f, curShift;
         public float RelicBlend => relicK;
+        public RelicPhase Relic => rp;
+        public float RelicT => rpT;
 
-        // Glides from the iso view to the director's camera (perspective), like the fight swoop.
-        void RelicGlideView(Quaternion isoRot, Vector3 jitter)
+        void OnEnable() { EngineCore.LeverShipped += OnLeverShip; }
+        void OnDisable() { EngineCore.LeverShipped -= OnLeverShip; }
+        void OnLeverShip(EngineCore e) { if (rp == RelicPhase.In || rp == RelicPhase.Rev) leverShipped = true; }
+
+        void RelicGo(RelicPhase p) { fromPos = curPos; fromRot = curRot; fromHFov = curHFov; fromShift = curShift; rp = p; rpT = 0f; }
+
+        static float Ease(float t) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
+        static Vector3 Arc(Vector3 a, Vector3 b, float s, float rise) => Vector3.Lerp(a, b, s) + Vector3.up * rise * Mathf.Sin(Mathf.PI * s);
+
+        // Runs after the iso and fight cameras have placed themselves; takes the camera over while a relic phase is on.
+        void RelicCamera(Quaternion isoRot, Vector3 jitter, bool burnView)
         {
-            if (relicK <= 0f || Fight.Blend > 0f || RelicView.ActiveSide < 0) return;
-            float s = Mathf.SmoothStep(0f, 1f, relicK);
-            float ortho = cam.orthographicSize;
-            cam.orthographic = false;
-            cam.fieldOfView = Mathf.Lerp(60f, RelicView.VFov(cam.aspect), s);
-            float dIso = ortho / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            var isoPos = focus - isoRot * Vector3.forward * dIso;
+            if (!RelicView.CamOn) { rp = RelicPhase.Off; relicK = 0f; RelicView.NoLens(cam); return; }
+            var e = EngineCore.I;
+            if (rp == RelicPhase.Off && (e == null || !e.Running)) relicDismissed = false; // a new burn may glide in again
+            var mv = In.Move(); bool move = mv.sqrMagnitude > 0.25f, movePressed = move && !moveHeld; moveHeld = move;
+            // the play camera we glide from and back to: the perspective twin of the iso view, or the fight camera
+            Vector3 basePos; Quaternion baseRot; float baseHFov;
+            if (Fight.Blend > 0f) { basePos = transform.position; baseRot = transform.rotation; baseHFov = Camera.VerticalToHorizontalFieldOfView(cam.fieldOfView, cam.aspect); }
+            else
+            {
+                float dIso = cam.orthographicSize / Mathf.Tan(30f * Mathf.Deg2Rad);
+                basePos = focus - isoRot * Vector3.forward * dIso; baseRot = isoRot; baseHFov = Camera.VerticalToHorizontalFieldOfView(60f, cam.aspect);
+            }
+            if (rp == RelicPhase.Off) { curPos = basePos; curRot = baseRot; curHFov = baseHFov; curShift = 0f; }
+            rpT += Time.deltaTime;
+            switch (rp)
+            {
+                case RelicPhase.Off:
+                    if (burnView && !relicDismissed && !Fight.On && Engineer.I != null)
+                    {
+                        RelicView.ActiveSide = RelicView.SideAt(Engineer.I.transform.position);
+                        leverShipped = false;
+                        RelicGo(RelicPhase.In);
+                    }
+                    break;
+                case RelicPhase.In:
+                case RelicPhase.Rev:
+                    if (leverShipped) { leverShipped = false; RelicGo(RelicPhase.Ship); }
+                    else if (!burnView || movePressed) { if (movePressed && e != null && e.Running) relicDismissed = true; RelicGo(RelicPhase.Out); }
+                    else if (rp == RelicPhase.In && rpT >= Knobs.Get("relic_cam_in_s", 1.3f)) { rp = RelicPhase.Rev; rpT = 0f; }
+                    break;
+                case RelicPhase.Ship:
+                    if (rpT >= Knobs.Get("ship_beam_delay_s", 1.6f) + Knobs.Get("relic_cam_beam_hold_s", 1.0f) || (e != null && e.Running)) RelicGo(RelicPhase.Out);
+                    break;
+                case RelicPhase.Out:
+                    if (rpT >= Knobs.Get("relic_cam_out_s", 1.1f)) { rp = RelicPhase.Off; rpT = 0f; }
+                    break;
+            }
+            // the cut is open the whole time the camera is in or near the engine; it closes only once the camera has left
+            RelicView.Xray(RelicView.Sides, rp == RelicPhase.Off ? -1 : RelicView.ActiveSide);
+            if (rp == RelicPhase.Off) { RelicView.ActiveSide = -1; relicK = 0f; RelicView.NoLens(cam); return; }
             int side = RelicView.ActiveSide;
-            transform.position = Vector3.Lerp(isoPos, RelicView.Pos(side), s) + transform.rotation * jitter * ShakeRelic; // Playtest 1 item 12: was 0.12, too small to feel
-            transform.rotation = Quaternion.Slerp(isoRot, RelicView.Rot(side), s);
+            switch (rp)
+            {
+                case RelicPhase.In:
+                {
+                    float s = Ease(rpT / Knobs.Get("relic_cam_in_s", 1.3f));
+                    curPos = Arc(fromPos, RelicView.Pos(side), s, Knobs.Get("relic_cam_in_arc_m", 2f));
+                    curRot = Quaternion.Slerp(fromRot, RelicView.Rot(side), s);
+                    curHFov = Mathf.Lerp(fromHFov, RelicView.RevHFov, s); curShift = Mathf.Lerp(fromShift, RelicView.RevShift, s);
+                    relicK = s;
+                    break;
+                }
+                case RelicPhase.Rev:
+                    curPos = RelicView.Pos(side); curRot = RelicView.Rot(side); curHFov = RelicView.RevHFov; curShift = RelicView.RevShift; relicK = 1f;
+                    break;
+                case RelicPhase.Ship:
+                {
+                    float s = Ease(rpT / Knobs.Get("relic_cam_ship_s", 1.2f));
+                    curPos = Arc(fromPos, RelicView.ShipPos(side), s, Knobs.Get("relic_cam_ship_arc_m", 1f));
+                    curRot = Quaternion.Slerp(fromRot, RelicView.ShipRot(side), s);
+                    curHFov = Mathf.Lerp(fromHFov, RelicView.B2HFov, s); curShift = Mathf.Lerp(fromShift, 0f, s);
+                    relicK = 1f;
+                    break;
+                }
+                case RelicPhase.Out:
+                {
+                    float s = Ease(rpT / Knobs.Get("relic_cam_out_s", 1.1f));
+                    curPos = Vector3.Lerp(fromPos, basePos, s); curRot = Quaternion.Slerp(fromRot, baseRot, s);
+                    curHFov = Mathf.Lerp(fromHFov, baseHFov, s); curShift = Mathf.Lerp(fromShift, 0f, s);
+                    relicK = 1f - s;
+                    break;
+                }
+            }
+            RelicView.Lens(cam, curHFov, curShift);
+            transform.position = curPos + curRot * jitter * ShakeRelic; // Playtest 1 item 12
+            transform.rotation = curRot;
         }
 
         void LateUpdate()
@@ -89,12 +174,8 @@ namespace GrandEngine
             if (In.Down(K.Cam)) BurnCamOn = !BurnCamOn;
             var e = EngineCore.I; var en = Engineer.I;
             bool burnView = BurnCamOn && !Fight.On && e && en && e.Running && e.InReach(en.transform.position);
-            // Relic: the burn view is the director's Blender camera at the side you stand at, with that arm cut open.
-            bool relic = RelicView.Has;
-            if (relic && burnView && relicK <= 0f) RelicView.ActiveSide = RelicView.SideAt(en.transform.position);
-            relicK = Mathf.MoveTowards(relicK, relic && burnView ? 1f : 0f, Time.deltaTime / RelicGlide);
-            if (relic) RelicView.Xray(RelicView.Sides, relicK > 0.35f ? RelicView.ActiveSide : -1);
-            if (relic && relicK <= 0f && !burnView) RelicView.ActiveSide = -1;
+            // Relic: the burn view is the F camera (REV view, then B2 on the ship) at the side you stand at, that arm cut open.
+            bool relic = RelicView.CamOn;
             burnK = Mathf.MoveTowards(burnK, burnView && !relic ? 1f : 0f, Time.deltaTime / 0.6f);
             float k = Mathf.SmoothStep(0, 1, burnK);
             var tp = target ? target.position : focus; var toEng = new Vector3(-tp.x, 0, -tp.z); var want = target ? Vector3.Lerp(tp, tp + (toEng.sqrMagnitude > 0.01f ? toEng.normalized * 2.5f : Vector3.zero) + Vector3.up * 2.2f, k) : focus; // v7.1: swoop toward the wall you stand at
@@ -107,7 +188,7 @@ namespace GrandEngine
             transform.position = focus - rot * Vector3.forward * 60f + rot * jitter;
             cam.orthographicSize = Mathf.Lerp(size, 6.8f, k) + shake * 0.15f;
             FightView(rot, jitter);
-            RelicGlideView(rot, jitter);
+            RelicCamera(rot, jitter, burnView);
             kick = Mathf.MoveTowards(kick, 0, 2.5f * Time.deltaTime);
             rumble = 0f;
             WallFade.Set(cam, target); // wall v3: dither walls between the camera and the Driver

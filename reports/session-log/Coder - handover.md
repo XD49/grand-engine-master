@@ -1,25 +1,26 @@
-# Coder handover (updated 2026-12-02 ~21:45)
+# Coder handover (updated 2026-12-02 ~23:30)
 
 Role now (director split 2026-12-02): FACTORY + ENGINE coder. Coder 2 (PC1) = FIGHT (Fight, Fronts, Nest, Gleaner, Gasket,
 Director, HudFight, HudSurges): stay out. I own the shared files (GameState, Knobs/knobs.csv, In, IsoCamera, Hud, Bootstrap,
 Layout, EngineCore, Engineer); Coder 2 may append fight_* rows at the END of knobs.csv only. Queue item 4 (later, after the
 director picks R1/R2): F camera REV view, then B2, then the x-ray.
 
-## NEXT (Lead 2026-12-02): F REV camera, R1 v2
-- Spec: v2 section of reports/Grand Mechanist - Cylinder x-ray camera mockup.md (line ~122). South numbers: pos (-9.5, 5.0, -13.8)
-  (x1.5 engine units, NOT x ArmScale), forward (0.996, 0.087, 0) = pitch +5, 12 mm = 112.6 deg hFOV, Physical Camera
-  lensShift.y = 0.08 x aspect. Turn with RelicBuild.Turn(side). Glide in 1.3 s ease-in-out, +2 m arc; the x-ray cut opens over the
-  FIRST 0.6 s of the glide. Ship (lever pull completes = ShipHold runs out; a cancelled hold must not move it): glide to B2
-  (-8.5, 8.2, -25.0) in 1.2 s, +1 m arc, aim tilting to (0, 12, -8); beam at 1.6 s (needs a ship->beam delay; Systems sets it).
-  Out: to 3rd person 1.1 s after the beam, or F / a move key during the rev; close the cut only after the camera has left.
-- Code today: RelicBuild.cs RelicView (line ~217): CamPosBlend x ArmScale, Pos(side). Also look at Engineer.cs / LeverStand.cs
-  (F, ShipHold) and HudBurn.cs. Capture the REV frame and B2 and compare with the GM's "GM - Cyl cam v2 12 REV hero.png".
-
-## LOW PRIORITY (after the queue): lever box v04 dial ticks missing in Unity
-- Art: v04 has all 21 dial ticks like v02 and the Blender renders match, so it's on our side. v02 showed many ticks, v04 few
-  (compare reports/playtest/leverbox-v04-2026-12-02/1_before_v02_1.png vs 2_after_v04_1.png). Suspects: ticks were wound inward
-  before and now sit behind / coplanar with the dial face (z-fight) -> check the tick vs face offset; the render queue of the
-  tick material vs M_LB_DialBand (LB_DialBand.shader); the v04 .meta (a copy of v02's, material remaps). Fix on our side, not the FBX.
+## DONE 2026-12-02 ~23:30: F camera v2 + dial ticks (uncommitted, sent to the Lead)
+- IsoCamera: RelicCamera phase machine Off/In/Rev/Ship/Out (old relicK glide removed). F burn view -> In (glide 1.3 s, +2 m arc)
+  -> Rev (REV pose, 12 mm, pitch +5, shift 0.08) -> on EngineCore.LeverShipped (a completed pull only) Ship: glide to B2 1.2 s
+  -> Out after ship_beam_delay_s + relic_cam_beam_hold_s -> Off. A move key leaves for the rest of that burn (F can't exit: F hold = ship).
+  X-ray cut open whenever the phase is not Off (closes after the camera has left). Knobs: relic_cam_in_s/_in_arc_m/_ship_s/
+  _ship_arc_m/_beam_hold_s/_out_s, ship_beam_delay_s 1.6 (Systems owns it).
+- RelicBuild.RelicView: RevPos/RevFwd/RevHFov/RevShift, B2Pos/B2Aim/B2HFov, Lens()/NoLens() (physical camera), CamOn (grey box too).
+  RelicPreview uses Lens. EngineCore: LeverShipped event, beam delayed (BeamIn, FireBeam; pod+embers rise from the Core on the grey box).
+  Hud hides the BlackBox during the Ship shot.
+- FCamCut.cs (new): grey box x-ray = Step1..3 swapped to Section materials with a box limit (Section.shader _Axis/_Range) +
+  PLACEHOLDER code cylinder proxies (rule 17, logged): case, jacket, 4 bores, pistons, rods, crank, spinning with revs. They are
+  needed: without them the cut is an empty trench. Remove when Art/LD's cylinder model arrives.
+- Captures: reports/playtest/f-camera-v2-2026-12-02/ (0..8 phases, 9 dial ticks). Tests 28 pass / 1 skipped; tutorial not re-run.
+- Dial ticks: v04 Dial_Ticks was inside out (42/42 tops faced in); LeverStand.OutwardTicks makes a flipped copy on load (cached).
+  Tick geometry is identical to v02 (all 21: 0..3 mm proud of the face, same sizes), so the FBX only differs in winding.
+- Open: real beam not built (pod+embers stand in). Seen, not mine: NRE in HudV1.cs:90 (EngineCore.I null) on play stop/start.
 
 ## DONE 2026-12-02 ~22:00: lever box v04 (uncommitted)
 - ArtSource/Props/LeverBox/PH_LeverBox_s0_v04.fbx copied to Art/Props (newest wins, lever_box_ver 0); its .meta = v02's import

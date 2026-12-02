@@ -53,6 +53,7 @@ namespace GrandEngine
         public void Place(float yawDeg = float.NaN, float d = float.NaN, float pitchDeg = float.NaN)
         {
             director = false;
+            RelicView.NoLens(cam);
             cam.fieldOfView = 60f;
             if (!float.IsNaN(pitchDeg)) pitch = pitchDeg;
             if (!float.IsNaN(yawDeg)) yaw = yawDeg;
@@ -67,7 +68,7 @@ namespace GrandEngine
         {
             director = true;
             cam.transform.SetPositionAndRotation(RelicView.Pos(side), RelicView.Rot(side));
-            cam.fieldOfView = RelicView.VFov(cam.aspect);
+            RelicView.Lens(cam, RelicView.RevHFov, RelicView.RevShift); // the game's F REV view (v2)
         }
 
         public void Xray(int side) => RelicView.Xray(Sides, side);

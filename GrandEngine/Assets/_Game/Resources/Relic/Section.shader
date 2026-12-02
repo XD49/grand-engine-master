@@ -9,6 +9,8 @@ Shader "GrandEngine/Section"
         _CapColor ("Cut face", Color) = (0.78, 0.36, 0.16, 1)
         _Plane ("Cut plane", Vector) = (1, 0, 0, 0)
         _Gloss ("Gloss", Range(0, 1)) = 0.35
+        _Axis ("Box axis (along the arm)", Vector) = (0, 0, -1, 0)
+        _Range ("Box: axis min/max, height min/max", Vector) = (-100000, 100000, -100000, 100000)
     }
     SubShader
     {
@@ -31,6 +33,8 @@ Shader "GrandEngine/Section"
                 float4 _CapColor;
                 float4 _Plane;
                 float _Gloss;
+                float4 _Axis;
+                float4 _Range;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
@@ -47,7 +51,10 @@ Shader "GrandEngine/Section"
 
             half4 frag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
             {
-                clip(-(dot(i.positionWS, _Plane.xyz) + _Plane.w));
+                // cut away the plane's positive side, only inside the box (F camera v2: the active face's corridor; the default box is endless)
+                float along = dot(i.positionWS, _Axis.xyz);
+                bool inBox = along > _Range.x && along < _Range.y && i.positionWS.y > _Range.z && i.positionWS.y < _Range.w;
+                clip(inBox ? -(dot(i.positionWS, _Plane.xyz) + _Plane.w) : 1.0);
                 bool front = IS_FRONT_VFACE(face, true, false);
                 float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
                 float3 albedo = front ? _BaseColor.rgb : _CapColor.rgb;

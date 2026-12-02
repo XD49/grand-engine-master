@@ -155,7 +155,8 @@ namespace GrandEngine
                 GUI.Label(new Rect(0, e.Running ? H * 0.5f : H * 0.26f, W, 70 * s), flash, st);
             }
 
-            if (e.State == EngineState.Report && e.Last != null) BlackBox(e.Last, s, W, H);
+            bool shipShot = IsoCamera.I != null && IsoCamera.I.Relic == IsoCamera.RelicPhase.Ship; // F camera v2: keep the B2 beam shot clear
+            if (e.State == EngineState.Report && e.Last != null && !shipShot) BlackBox(e.Last, s, W, H);
             if (!sh.Modal) { CraftQueue(s, W, H); Windows(s, W, H); }
             Modals(sh, s, W, H);
         }

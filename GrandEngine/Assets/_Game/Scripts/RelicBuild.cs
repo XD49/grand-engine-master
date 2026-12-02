@@ -211,31 +211,48 @@ namespace GrandEngine
         }
     }
 
-    // The glide-in view while revving at the relic: the director's Blender camera ("Camera ref" in
-    // ArtSource/_RelicReference/director_relic_upload1.blend), copied to whichever side the player stands at,
-    // with that side's arm cut open.
+    // F camera at the relic (GM camera mockup v2, director-locked R1 v2): the REV view, square to the section cut, with the
+    // Master at the right edge; on a completed lever pull it glides to B2 for the beam. South numbers in world metres
+    // (1.5x engine units, NOT x ArmScale), turned to the active side with RelicBuild.Turn. IsoCamera runs the glides.
     public static class RelicView
     {
-        // Blender (x, y, z) -> Unity (x, z, y), south arm, at the Blender arm's own size. C3: scaled with the arm (RelicBuild.ArmScale),
-        // so the framing holds at any engine size instead of sitting at the R = 15 edge.
-        static readonly Vector3 CamPosBlend = new Vector3(-9.861f, 2.189f, -15.123f);
-        public static Vector3 CamPos => CamPosBlend * RelicBuild.ArmScale;
-        public static readonly Vector3 CamFwd = new Vector3(0.882f, 0.275f, 0.383f);
-        public const float CamHFov = 104.25f;          // 14 mm lens on a 36 mm sensor, horizontal
+        public static readonly Vector3 RevPos = new Vector3(-9.5f, 5.0f, -13.8f);
+        public static readonly Vector3 RevFwd = new Vector3(0.996f, 0.087f, 0f);     // along +a, pitch +5 deg
+        public const float RevHFov = 112.6f;           // 12 mm on a 36 mm sensor, horizontal
+        public const float RevShift = 0.08f;           // lens shift up, as a share of the frame WIDTH
+        public static readonly Vector3 B2Pos = new Vector3(-8.5f, 8.2f, -25.0f);
+        public static readonly Vector3 B2Aim = new Vector3(0f, 12f, -8f);            // tilted up so the beam root at the Core reads
+        public const float B2HFov = 104.25f;           // 14 mm
         public static int ActiveSide = -1;
 
         public static RelicSide[] Sides => EngineCore.I != null ? EngineCore.I.Relic : null;
         public static bool Has => Sides != null;
+        // The F camera runs on the relic and on the grey box (Layout.Outline, where the relic arm is not built).
+        public static bool CamOn => EngineCore.I != null && (Has || Layout.Outline);
 
         public static int SideAt(Vector3 p) => Mathf.Abs(p.z) >= Mathf.Abs(p.x) ? (p.z > 0 ? 0 : 2) : (p.x > 0 ? 1 : 3);
-        public static Vector3 Pos(int side) => RelicBuild.Turn(side) * CamPos;
-        public static Quaternion Rot(int side) => Quaternion.LookRotation(RelicBuild.Turn(side) * CamFwd, Vector3.up);
-        public static float VFov(float aspect) => Camera.HorizontalToVerticalFieldOfView(CamHFov, aspect);
+        public static Vector3 Pos(int side) => RelicBuild.Turn(side) * RevPos;
+        public static Quaternion Rot(int side) => Quaternion.LookRotation(RelicBuild.Turn(side) * RevFwd, Vector3.up);
+        public static Vector3 ShipPos(int side) => RelicBuild.Turn(side) * B2Pos;
+        public static Quaternion ShipRot(int side) => Quaternion.LookRotation(RelicBuild.Turn(side) * (B2Aim - B2Pos), Vector3.up);
+        public static float VFov(float aspect) => Camera.HorizontalToVerticalFieldOfView(RevHFov, aspect);
+
+        // A perspective camera with a vertical lens shift (share of the frame width) through Unity's Physical Camera.
+        public static void Lens(Camera cam, float hfov, float shiftW)
+        {
+            cam.orthographic = false;
+            cam.usePhysicalProperties = true;
+            cam.gateFit = Camera.GateFitMode.Horizontal;
+            cam.sensorSize = new Vector2(36f, 36f / cam.aspect);
+            cam.focalLength = 18f / Mathf.Tan(hfov * 0.5f * Mathf.Deg2Rad);
+            cam.lensShift = new Vector2(0f, shiftW * cam.aspect);
+        }
+        public static void NoLens(Camera cam) { if (cam.usePhysicalProperties) { cam.lensShift = Vector2.zero; cam.usePhysicalProperties = false; } }
 
         // -1 turns every cut off.
         public static void Xray(RelicSide[] sides, int side)
         {
-            if (sides == null) return;
+            if (sides == null) { if (Layout.Outline && EngineCore.I != null) FCamCut.Set(side); return; }
             foreach (var s in sides) if (s != null) s.SetXray(s.side == side);
         }
     }

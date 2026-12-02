@@ -649,7 +649,28 @@ namespace GrandEngine
         // v6.6: how close to the hidden limit you are (shown only in the black box afterwards).
         public float NextMeltOdds() => Closeness;
 
-        public void Ship() => Ship(false);
+        // The lever pull completing (Engineer F hold, bot): ships, then tells the F camera to glide to B2.
+        public static System.Action<EngineCore> LeverShipped;
+        public void Ship()
+        {
+            bool was = State == EngineState.Burning;
+            Ship(false);
+            if (was && State == EngineState.Report) LeverShipped?.Invoke(this);
+        }
+
+        // F camera v2: the beam (today the cargo pod + embers) fires ship_beam_delay_s after the ship, the spin-up beat.
+        float beamAt = -1f; int beamEmbers;
+        public float BeamIn => beamAt < 0f ? -1f : Mathf.Max(0f, beamAt - Time.time);
+        void FireBeam()
+        {
+            beamAt = -1f;
+            // on the grey box the beam rises from the Core (FireAt), where the B2 shot aims; elsewhere from the old south spot
+            var root = Layout.Outline ? transform.TransformPoint(fireAt) : new Vector3(0, 18f, -R + 4f);
+            if (beamEmbers > 0) EmberBurst(beamEmbers, root);
+            beamEmbers = 0;
+            var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(2f, 3f, 2f), root, new Color(0.91f, 0.87f, 0.78f));
+            pod.AddComponent<Rise>();
+        }
 
         // flameOut: the chamber ran dry mid-burn. It ships at the current multiplier, but never as a redline.
         void Ship(bool flameOut)
@@ -664,7 +685,9 @@ namespace GrandEngine
             report.endOdds = odds;
             long p = Mathf.RoundToInt(Projected * (redline ? Tune.RedlineMult : 1f));
             int embers = flameOut ? 0 : EmbersIfShipped;
-            if (embers > 0) { GameState.Embers += embers; EmberBurst(embers); }
+            if (embers > 0) GameState.Embers += embers;
+            if (beamAt >= 0f) FireBeam(); // a beam still waiting from the last ship goes now
+            beamEmbers = embers;
             report.embers = embers;
             // v7: no money. The forge pays in bars, the power surges, the stage moves on.
             // v7.3: the ore becomes a batch in the smelting queue; bars come out over time.
@@ -694,8 +717,8 @@ namespace GrandEngine
             EndRun();
             Sfx.Ship();
             Flash?.Invoke((redline ? "REDLINE" : flameOut ? "FLAMED OUT" : "SHIPPED") + (forged > 0 ? $"   {forged} BARS QUEUED" + (tier > 0 ? "   " + ComboLine.TierName(tier) : "") + (HotLevel > 0 ? $"   HOT x{HotMult(HotLevel):0.00}" : "") : "   no ore: nothing to smelt") + $"   power x{Last.mult:0.##}" + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
-            var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(2f, 3f, 2f), new Vector3(0, 18f, -R + 4f), new Color(0.91f, 0.87f, 0.78f));
-            pod.AddComponent<Rise>();
+            beamAt = Time.time + Knobs.Get("ship_beam_delay_s", 1.6f);
+            if (beamAt <= Time.time) FireBeam();
         }
 
         void CheckMelt()
@@ -720,11 +743,11 @@ namespace GrandEngine
         }
 
         // Ember shards fly out of the crown when you ship from the red.
-        void EmberBurst(int n)
+        void EmberBurst(int n, Vector3 at)
         {
             for (int i = 0; i < Mathf.Min(n, 24); i++)
             {
-                var g = Prim.Shape(PrimitiveType.Sphere, "Ember", null, Vector3.one * 0.35f, new Vector3(0, 18f, -R + 4f), new Color(1f, 0.45f, 0.1f), true);
+                var g = Prim.Shape(PrimitiveType.Sphere, "Ember", null, Vector3.one * 0.35f, at, new Color(1f, 0.45f, 0.1f), true);
                 var m = Prim.Emissive(new Color(1f, 0.45f, 0.1f)); m.SetColor("_EmissionColor", new Color(1f, 0.5f, 0.15f) * 3f);
                 g.GetComponent<Renderer>().sharedMaterial = m;
                 g.layer = Layers.Debris;
@@ -762,6 +785,7 @@ namespace GrandEngine
         void Update()
         {
             float dt = Time.deltaTime;
+            if (beamAt >= 0f && Time.time >= beamAt) FireBeam();
             ProcessQueue(dt);
             StepPop = Mathf.MoveTowards(StepPop, 0, dt * 2.5f);
             ShiftPop = Mathf.MoveTowards(ShiftPop, 0, dt * 1.2f);

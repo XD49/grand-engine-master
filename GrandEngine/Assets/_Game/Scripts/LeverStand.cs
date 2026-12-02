@@ -115,6 +115,53 @@ namespace GrandEngine
             for (int i = 0; i < 7; i++) { shiftLamps[i] = Own(N("Lamp_Shift_" + i)); if (shiftLamps[i]) shiftBase[i] = shiftLamps[i].color; }
             int[] order = { 1, 3, 4, 2 }; for (int i = 0; i < 4; i++) fireLamps[i] = Own(N("Lamp_Fire_" + order[i]));
             var dr = N("Dial_Red"); red = dr ? dr.GetComponent<Renderer>()?.material : null;
+            OutwardTicks(N("Dial_Ticks"), N("Dial_Face"));
+        }
+
+        // v04's Dial_Ticks mesh is inside out (each tick's top faces point into the dial, so they are culled, and the bottom
+        // faces z-fight with the dial face): only a few ticks showed in Unity, while Blender (no culling) looked right.
+        // Fixed here, not in the FBX: if the tick tops face into the dial, use a flipped copy (one per source mesh).
+        // Once Art's mesh faces out this does nothing.
+        static readonly Dictionary<Mesh, Mesh> flipped = new Dictionary<Mesh, Mesh>();
+        static void OutwardTicks(Transform ticks, Transform face)
+        {
+            var mf = ticks ? ticks.GetComponent<MeshFilter>() : null; var ff = face ? face.GetComponent<MeshFilter>() : null;
+            if (!mf || !mf.sharedMesh || !ff || !ff.sharedMesh) return;
+            var src = mf.sharedMesh;
+            if (flipped.TryGetValue(src, out var done))
+            {
+                if (ReferenceEquals(done, null)) return;          // checked before: already faces out
+                if (done) { mf.sharedMesh = done; return; }
+                flipped.Remove(src);                              // the copy was destroyed (a new play session): make it again
+            }
+            // the dial's front: the face's biggest flat side, turned toward the ticks (they stand proud of the face)
+            var fv = ff.sharedMesh.vertices; var ft = ff.sharedMesh.triangles;
+            Vector3 n = Vector3.zero; float best = 0f;
+            for (int i = 0; i < ft.Length; i += 3)
+            {
+                var c = Vector3.Cross(face.TransformPoint(fv[ft[i + 1]]) - face.TransformPoint(fv[ft[i]]), face.TransformPoint(fv[ft[i + 2]]) - face.TransformPoint(fv[ft[i]]));
+                if (c.magnitude > best) { best = c.magnitude; n = c.normalized; }
+            }
+            if (best <= 0f) { flipped[src] = null; return; }
+            var tv = src.vertices; var tt = src.triangles;
+            float Max(Vector3[] v, Transform t) { float m = float.MinValue; foreach (var p in v) m = Mathf.Max(m, Vector3.Dot(t.TransformPoint(p), n)); return m; }
+            if (Max(tv, ticks) < Max(fv, face)) n = -n;
+            float top = Max(tv, ticks);
+            int outward = 0, inward = 0;
+            for (int i = 0; i < tt.Length; i += 3)
+            {
+                Vector3 a = ticks.TransformPoint(tv[tt[i]]), b = ticks.TransformPoint(tv[tt[i + 1]]), c = ticks.TransformPoint(tv[tt[i + 2]]);
+                if (top - Vector3.Dot(a, n) > 0.0005f || top - Vector3.Dot(b, n) > 0.0005f || top - Vector3.Dot(c, n) > 0.0005f) continue; // tops only
+                if (Vector3.Dot(Vector3.Cross(b - a, c - a), n) < 0f) outward++; else inward++; // Unity: clockwise is the front
+            }
+            if (inward <= outward) { flipped[src] = null; return; }
+            var m2 = Instantiate(src); m2.name = src.name + "_outward";
+            for (int i = 0; i < tt.Length; i += 3) { int k = tt[i + 1]; tt[i + 1] = tt[i + 2]; tt[i + 2] = k; }
+            m2.triangles = tt;
+            var nm = m2.normals; for (int i = 0; i < nm.Length; i++) nm[i] = -nm[i]; m2.normals = nm;
+            var tg = m2.tangents; for (int i = 0; i < tg.Length; i++) tg[i] = new Vector4(-tg[i].x, -tg[i].y, -tg[i].z, tg[i].w); m2.tangents = tg;
+            flipped[src] = m2; mf.sharedMesh = m2;
+            Debug.Log($"LeverStand: {src.name} was inside out ({inward} of {inward + outward} tick tops faced in); using a flipped copy");
         }
 
         static Color Grade(int g) => g == 2 ? new Color(1f, 0.78f, 0.3f) : g == 1 ? new Color(0.92f, 0.9f, 0.82f) : g == 3 ? new Color(1f, 0.22f, 0.12f) : new Color(0.5f, 0.58f, 0.66f);
