@@ -67,7 +67,9 @@ That's 8 techs, ~2,700 s (~45 min) on one lab.
 | ~200–220 | Columns 10–11: boiler, shaft speed, long shafts |
 | ~220 | Tier 4 complete: **the end of today's content** |
 
-**The pacing question (for the director, not this card):** `tiers.csv` comes from an 8–12 h plan (tier 3 at 210, tier 4 at 330), and the build is ~1.7× faster. There are two ways:
+**12-03 update:** pacing is DECIDED **Middle**, so tier 4 lands at ~215 (pacing spec). The director sent this card back (REVISE: "is line shafts our version of the train… do we have outpost?"). The answer card is `board/of-sys-tier4-trains.json`.
+
+**The pacing question (for the director, not this card, now decided):** `tiers.csv` comes from an 8–12 h plan (tier 3 at 210, tier 4 at 330), and the build is ~1.7× faster. There are two ways:
 - **Keep the fast pace:** targets 125 / 175, and more tiers come later.
 - **Slow it to the plan:** research costs and times ~1.7× from column 3 on.
 
