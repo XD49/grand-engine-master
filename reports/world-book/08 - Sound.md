@@ -186,7 +186,7 @@ Sizes from Systems' ladder v0, option B: Siphon 1.3 m, Glowplug ~3 m long (1.5 m
 | Hit, wall break, death | As in 5.3 | -8 st, longer tails, more debris; the wall break gains a deep wall-collapse rumble (it now looks over the wall) |
 | Bullet hits | Heavy clanks | Front: ricochet pings; side and back: deep thuds (rule 8) |
 | Check | Mask test at -4 dB with the 4 dB dip: +4.2 dB clear | **Re-run the same mask test after the re-pitch** (`scratchpad/mask_test.py`); it must still be clear by at least 4 dB, or the tak goes up |
-Files to redo when asked: `ArtSource/Sound/RaiderSet/knocker_charge_tell.wav` (game) and page clips knocker_1-4. One knob in `render_raiders.js` (a size factor) will do it.
+**Done for the game files (2026-12-02):** `knocker_charge_tell.wav` (5 m; the 1.9 m one kept as `_1p9m`) and new `knocker_step_01..03.wav`, via `KNOCKER_PITCH_B` in `render_raiders.js`. Mask test: the 5 m tell clears a busy raid by +7.1 dB with the dip (was +6.2). Footsteps at -6 dB are masked by non-stop gunfire (-6 dB under the bed even with the dip): fine, because they are not a warning; they carry the approach when the gun is quiet. The listening-page clips knocker_1-4 are still the 1.9 m voice.
 
 ### 5.9 The Seizer: first sound brief (PROPOSED; GM 05b, Systems ladder B)
 **Core idea: the Seizer is the nest's stolen engine, so its voice is the nest sound, "a stolen engine missing beats".** A dead Ancient engine block on scrap legs, fed stolen fire, trying to run and never finding its rhythm.
