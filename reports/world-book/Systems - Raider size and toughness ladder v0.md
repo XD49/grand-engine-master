@@ -50,7 +50,10 @@ Same Siphon, plus:
 |---|---|---|---|---|---|---|
 | Medium | **Glowplug** | **~3 m long, 1.5 m at the shoulder** | 10 | None | 2–6 | Gun + a dash |
 | Heavy | **Knocker** | **~5 m tall, 3 m wide** (looks over the wall) | 40 | Front ×0.25 | 0–2 | Flank, or a Power Stroke |
-| Giant (later) | **Nest guard** (name to come, ch 6) | **8–10 m tall, ~5 m wide** | 300 | Armoured all over (gun ×0.1); one glowing **weak spot** (×1.0) shown after it attacks | 1, only at a nest or a peak raid | Call-downs (Power Stroke + the airstrike the nest teaches), the gun on the weak spot |
+| Giant (later) | **The Seizer** (GM 05b, PROPOSED): a walking engine block | **8–10 m tall, ~5 m wide** | 300 | Armoured all over (gun ×0.1); one glowing **weak spot** (×1.0) shown after it attacks | 1 per nest, from the **second nest on**; maybe one with a late peak raid | Call-downs (Power Stroke + the airstrike the nest teaches), the gun on the weak spot |
+
+**The Seizer (GM 05b):** it **seizes** a building or belt in reach, and that machine stops (shown as a lock) until the Seizer is hit off or killed. It is slow and heard first (the nest's missing-beat engine). Its weak spot is the **firebox door** in its chest. Hit it there, or kill the Siphons feeding it, and it slows and goes cold.
+**Herald Knocker (Systems call):** the **first nest keeps its lone herald Knocker**. It is a tier 1 fight where the airstrike is first learned, and a 300 hp giant at ~10 min would be too much. From the second nest on, the Seizer guards the nest and the herald Knocker becomes its **escort**. So the first nest teaches the heavy, and later nests add the giant.
 
 **Why A for M1:** it gives the heavy rung (armour plus flanking) at once with only knob and model changes. The giant needs new moves, a weak-spot system, call-down tuning and a camera check. That is a feature, not a retune. B's giant fits naturally as **the nest's guard** later: the nest is already "very tough, where you first learn the airstrike" (Locked).
 
