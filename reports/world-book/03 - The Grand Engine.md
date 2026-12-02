@@ -63,7 +63,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 - **The crown** (DRAFT, "the Governor"): a flyball governor, four dark bronze balls on arms round a tall spindle (per the 12-03 look rule). Lore: the Ancients made the part that keeps the god in balance the holiest; in the Burnout they overrode it, and it was the cap thrown down. Putting it back on puts the balance back. In play it would spin with the revs, and the beam fires up through its spindle.
 
 ### What the Master adds
-- Belts, inserters and everything the player builds: **bolted steel plates, rough welds, stencilled hazard stripes, no script.** Never mixed with Ancient stone or brass on one part.
+- Belts, inserters and everything the player builds: **bolted steel plates, rough welds, stencilled hazard stripes, no script.** Never mixed with Ancient stone or bronze on one part (metal order per the 12-03 look rule).
 - Readable words on world boxes, if needed, are the plain HUD words stamped in the player's steel, as if the Master labelled them.
 
 ## 4. From ruin to whole (DRAFT stages, Design v1 §2)
@@ -89,7 +89,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 
 ## 6. Art (2D)
 - **Written:** `03 - The Grand Engine - Art.md` (office/art c03c3cf).
-  - Material rules (PROPOSED): never two families on one part; bronze is darker than the Lectern's brass.
+  - Material rules (PROPOSED): never two families on one part; bronze is darker than the Lectern's brass. **STALE (12-03 look rule):** the Lectern is now dark bronze, with brass only on the lever and quadrant.
   - Burn and wear story.
   - Stage strip.
   - Art leans **no gutter** (dark bronze if it comes (per the 12-03 look rule)) behind the 3 openings for now; it is kept for the sorting upgrade.
@@ -102,7 +102,7 @@ Art writes `03 - The Grand Engine - Art.md` (notes to Art through the Office Lea
 GM brief for Art's page:
 - **The stage strip** on the v07/v08 grey box: ruin, first fire, two faces, whole (Design v1 had one on the old layout; it needs redoing on the locked layout).
 - **One face labelled** with every part in §3 (the names batch 2 overview is a start).
-- **Material rule sheet:** stone + cast iron (structure), brass/bronze (holy and working parts), bolted steel (the Master's). Bronze = the Inspection Port values (#A57A3E family), darker than the Lectern's brass.
+- **Material rule sheet:** stone + cast iron (structure), brass/bronze (holy and working parts), bolted steel (the Master's). Bronze = the Inspection Port values (#A57A3E family), darker than the Lectern's brass. **STALE (12-03 look rule):** Ancient working parts are dark bronze `#6E5236` / `#5A4230`, worn `#86673F`; brass only where hands wear it (Art ch7 §3, sheet v03). **GAP:** the Inspection Port's `#A57A3E` is lighter than Art's dark bronze; Art to say which one the port uses.
 - **Burn and wear story:** over-rev burn scars in rays round the tower tops and the crown seat; impact marks at the north foot; coolant drains with pale-green stains and salt crust; north frost thicker.
 
 ## 7. Sound: pending
