@@ -104,8 +104,8 @@ namespace GrandEngine.Tests
             var open = (bool[])Fight.Open.Clone(); var done = new HashSet<string>(Tech.Done);
             try
             {
+                Tech.Done.Clear(); // before Begin: Begin checks the tiers at once, and a bot run that researched automation leaves it in the statics
                 Pacing.Begin();
-                Tech.Done.Clear();
                 for (int i = 0; i < 4; i++) Fight.Open[i] = i < 3; // 3 sides open, Automation not researched
                 Pacing.Tick(1f);
                 foreach (var t in Pacing.Tiers) if (t.index >= 1) Assert.Less(t.reachedAt, 0f, $"tier {t.index} reached before tier 1");

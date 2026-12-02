@@ -1,0 +1,297 @@
+layout Z2 trays + L2 Three Rings  (engine x1.5)  knobs: mine_time_s 0.8 burn_eat_s 2.5 cool_grace_s 20 first_raid_by_min 12 ignite_min_load 8 world_seed 2 bot_wall_mode 0 bot_hold_side 1 raid_fronts 1
+[00.0m] bot start: speed x4, 35 game minutes, shift error sd 0.035
+[00.0m] queued research: drills, inserters (rolling, 2 at a time, wishlist: drills, inserters, belts, automation, labs, capacity1, refining1, queue1, smelt1, logistics, capacity2, electronics, labspeed1, deepdrill, refining2, fastbelts, sockets2, tolerance1, fasthands, capacity3, tolerance2, refining3, optics)
+[00.0m] snapshot: stage 1 shipped 0/2000; engine coal 0/12 hopper 0/24 tray 0; research 0 (active -); engine lv 0; heat R 50 faces 0/0/0/0; surges 0; resonance -; embers 0; in chests 0; carry ; doing: ; plan - (needs -, next research drills)
+[00.1m] STRAIN 0 mood BuildUp noise 0 alive 0 haul 0 points 6
+[00.3m] STRAIN 0 mood BuildUp noise 1 alive 0 haul 0 points 6
+[00.4m] build plan: output inserter + chest for bars > third iron drill to a chest > two labs in the power field > gear assembler line > fourth iron drill to a chest > fifth iron drill to a chest > circuit assembler line > big iron drill to a chest > second big iron drill to a chest > third copper drill to a chest
+[00.5m] STRAIN 0 mood BuildUp noise 1 alive 0 haul 0 points 6
+[00.6m] STRAIN 0 mood BuildUp noise 1 alive 0 haul 0 points 6
+[00.8m] STRAIN 0 mood BuildUp noise 2 alive 0 haul 0 points 6
+[00.9m] burn 1: shipped at x2.25, shifts 3302, forged 8 bars, stage 0/2000
+[00.9m] SKIPPED circuit assembler line: no room or no vein
+[00.9m] SKIPPED big iron drill to a chest: no room or no vein
+[00.9m] SKIPPED second big iron drill to a chest: no room or no vein
+[01.0m] STRAIN 0 mood BuildUp noise 9 alive 0 haul 8 points 10
+[01.1m] STRAIN 0 mood BuildUp noise 9 alive 0 haul 8 points 10
+[01.3m] STRAIN 0 mood BuildUp noise 10 alive 0 haul 8 points 10
+[01.5m] STRAIN 0 mood BuildUp noise 10 alive 0 haul 8 points 10
+[01.6m] STRAIN 0 mood BuildUp noise 10 alive 0 haul 8 points 10
+[01.8m] STRAIN 0 mood BuildUp noise 11 alive 0 haul 8 points 10
+[02.0m] STRAIN 0 mood BuildUp noise 11 alive 0 haul 8 points 10
+[02.0m] snapshot: stage 1 shipped 240/2000; engine coal 12/12 hopper 16/24 tray 8; research 0 (active -); engine lv 0; heat R 50 faces 0/0/50/0; surges 0; resonance -; embers 2; in chests 0; carry ; doing: loading the engine (window put); plan output inserter + chest for bars (needs Chest, next research drills)
+[02.1m] STRAIN 0 mood BuildUp noise 11 alive 0 haul 8 points 10
+[02.3m] STRAIN 0 mood BuildUp noise 12 alive 0 haul 8 points 10
+[02.4m] burn 2: shipped at x2.00, shifts 1112, forged 9 bars, stage 240/2000
+[02.5m] STRAIN 0 mood BuildUp noise 20 alive 0 haul 17 points 12
+[02.7m] STRAIN 0 mood BuildUp noise 20 alive 0 haul 17 points 12
+[02.8m] STRAIN 0 mood BuildUp noise 21 alive 0 haul 17 points 12
+[02.9m] BUILT output inserter + chest for bars
+[02.9m] SKIPPED gear assembler line: no room or no vein
+[03.0m] STRAIN 0 mood BuildUp noise 21 alive 0 haul 17 points 12
+[03.2m] STRAIN 0 mood BuildUp noise 21 alive 0 haul 17 points 12
+[03.3m] STRAIN 0 mood BuildUp noise 22 alive 0 haul 17 points 12
+[03.5m] STRAIN 0 mood BuildUp noise 22 alive 0 haul 17 points 12
+[03.7m] STRAIN 0 mood BuildUp noise 22 alive 0 haul 17 points 12
+[03.8m] STRAIN 0 mood BuildUp noise 23 alive 0 haul 17 points 12
+[04.0m] STRAIN 0 mood BuildUp noise 23 alive 0 haul 17 points 12
+[04.0m] snapshot: stage 1 shipped 530/2000; engine coal 7/12 hopper 17/24 tray 0; research 0 (active -); engine lv 0; heat R 52 faces 0/0/52/0; surges 0; resonance -; embers 2; in chests 0; carry IronBar=15 ; doing: up to the lever; plan third iron drill to a chest (needs Inserter, next research drills)
+[04.1m] burn 3: shipped at x2.00, shifts 1211, forged 10 bars, stage 530/2000
+[04.2m] STRAIN 0 mood BuildUp noise 31 alive 0 haul 27 points 13
+[04.2m] ENGINE LEVEL 1: took Wide throat
+[04.3m] STRAIN 0 mood BuildUp noise 32 alive 0 haul 27 points 13
+[04.5m] STRAIN 0 mood BuildUp noise 32 alive 0 haul 27 points 13
+[04.7m] STRAIN 0 mood BuildUp noise 32 alive 0 haul 27 points 13
+[04.8m] STRAIN 0 mood BuildUp noise 33 alive 0 haul 27 points 13
+[05.0m] STRAIN 0 mood BuildUp noise 33 alive 0 haul 27 points 13
+[05.2m] STRAIN 0 mood BuildUp noise 33 alive 0 haul 27 points 13
+[05.3m] STRAIN 0 mood BuildUp noise 34 alive 0 haul 27 points 13
+[05.4m] burn 4: shipped at x2.00, shifts 2111, forged 9 bars, stage 990/2000
+[05.5m] STRAIN 0 mood BuildUp noise 41 alive 0 haul 36 points 13
+[05.7m] STRAIN 0 mood BuildUp noise 41 alive 0 haul 36 points 13
+[05.8m] STRAIN 0 mood BuildUp noise 42 alive 0 haul 36 points 13
+[05.8m] BUILT third iron drill to a chest
+[05.8m] WAITING ON RESEARCH: two labs in the power field (building the next step meanwhile)
+[06.0m] STRAIN 0 mood BuildUp noise 42 alive 0 haul 36 points 13
+[06.0m] snapshot: stage 1 shipped 1260/2000; engine coal 0/12 hopper 0/24 tray 14; research 0 (active -); engine lv 1; heat R 50 faces 0/0/50/0; surges 0; resonance 1.5; embers 2; in chests 1; carry Iron=6 Copper=1 IronBar=13 Gear=1 Coal=9 ; doing: mining 4 Copper; plan fourth iron drill to a chest (needs Drill, next research drills)
+[06.2m] STRAIN 0 mood BuildUp noise 42 alive 0 haul 36 points 13
+[06.3m] STRAIN 0 mood BuildUp noise 43 alive 0 haul 36 points 13
+[06.5m] STRAIN 0 mood BuildUp noise 43 alive 0 haul 36 points 13
+[06.7m] STRAIN 0 mood BuildUp noise 43 alive 0 haul 36 points 13
+[06.8m] STRAIN 0 mood BuildUp noise 44 alive 0 haul 36 points 13
+[06.9m] burn 5: shipped at x2.25, shifts 1232, forged 9 bars, stage 1260/2000
+[07.0m] STRAIN 0 mood BuildUp noise 51 alive 0 haul 45 points 14
+[07.2m] STRAIN 0 mood BuildUp noise 51 alive 0 haul 45 points 14
+[07.3m] STRAIN 0 mood BuildUp noise 52 alive 0 haul 45 points 14
+[07.5m] STRAIN 0 mood BuildUp noise 52 alive 0 haul 45 points 14
+[07.7m] STRAIN 0 mood BuildUp noise 52 alive 0 haul 45 points 14
+[07.8m] burn 6: shipped at x1.75, shifts 222, forged 8 bars, stage 1650/2000
+[07.8m] STRAIN 0 mood BuildUp noise 59 alive 0 haul 53 points 14
+[08.0m] STRAIN 0 mood BuildUp noise 59 alive 0 haul 53 points 14
+[08.0m] snapshot: stage 1 shipped 1930/2000; engine coal 0/12 hopper 0/24 tray 20; research 0 (active -); engine lv 1; heat R 51 faces 0/0/51/0; surges 0; resonance 1.9; embers 4; in chests 1; carry Iron=13 IronBar=13 Gear=1 Coal=5 ; doing: mining 9 Coal; plan fourth iron drill to a chest (needs Inserter, next research drills)
+[08.2m] STRAIN 0 mood BuildUp noise 60 alive 0 haul 53 points 14
+[08.3m] STRAIN 0 mood BuildUp noise 60 alive 0 haul 53 points 14
+[08.5m] STRAIN 0 mood BuildUp noise 60 alive 0 haul 53 points 14
+[08.5m] burn 7: shipped at x1.75, shifts 113, forged 7 bars, stage 1930/2000
+[08.5m] stage 1 done; reward picked: A free drill
+[08.5m] STAGE 2 begins, quota 6000
+[08.6m] ENGINE LEVEL 2: took Deep hopper
+[08.7m] STRAIN 0 mood BuildUp noise 66 alive 0 haul 60 points 14
+[08.8m] STRAIN 0 mood BuildUp noise 66 alive 0 haul 60 points 14
+[09.0m] STRAIN 0 mood BuildUp noise 67 alive 0 haul 60 points 14
+[09.2m] STRAIN 0 mood BuildUp noise 67 alive 0 haul 60 points 14
+[09.2m] BUILT fourth iron drill to a chest
+[09.3m] STRAIN 0 mood BuildUp noise 67 alive 0 haul 60 points 14
+[09.5m] STRAIN 0 mood BuildUp noise 68 alive 0 haul 60 points 14
+[09.6m] burn 8: shipped at x1.75, shifts 222, forged 12 bars, stage 120/6000
+[09.7m] STRAIN 0 mood BuildUp noise 78 alive 0 haul 72 points 15
+[09.8m] STRAIN 0 mood BuildUp noise 78 alive 0 haul 72 points 15
+[10.0m] STRAIN 0 mood BuildUp noise 79 alive 0 haul 72 points 15
+[10.0m] snapshot: stage 2 shipped 480/6000; engine coal 0/12 hopper 0/24 tray 39; research 0 (active -); engine lv 2; heat R 66 faces 0/0/66/0; surges 1; resonance 1.9; embers 4; in chests 11; carry Iron=5 Copper=2 IronBar=11 Gear=2 Coal=9 ; doing: mining 4 Copper; plan fifth iron drill to a chest (needs Inserter, next research drills)
+[10.2m] STRAIN 0 mood BuildUp noise 79 alive 0 haul 72 points 15
+[10.3m] STRAIN 0 mood BuildUp noise 79 alive 0 haul 72 points 15
+[10.5m] STRAIN 0 mood BuildUp noise 80 alive 0 haul 72 points 15
+[10.6m] burn 9: shipped at x2.00, shifts 132, forged 9 bars, stage 480/6000
+[10.7m] STRAIN 0 mood BuildUp noise 87 alive 0 haul 81 points 15
+[10.8m] STRAIN 0 mood BuildUp noise 87 alive 0 haul 81 points 15
+[10.9m] BUILT fifth iron drill to a chest
+[11.0m] STRAIN 0 mood BuildUp noise 88 alive 0 haul 81 points 15
+[11.2m] STRAIN 0 mood BuildUp noise 88 alive 0 haul 81 points 15
+[11.3m] STRAIN 0 mood BuildUp noise 88 alive 0 haul 81 points 15
+[11.5m] STRAIN 0 mood BuildUp noise 89 alive 0 haul 81 points 15
+[11.6m] burn 10: shipped at x1.75, shifts 222, forged 8 bars, stage 770/6000
+[11.7m] STRAIN 0 mood BuildUp noise 95 alive 0 haul 89 points 16
+[11.8m] STRAIN 0 mood BuildUp noise 95 alive 0 haul 89 points 16
+[12.0m] RAID: 10 Siphons + 3 Glowplugs from the south (front -19 deg, 32 m) (16 points, haul 89, tell 30.0s, 6 groups over 84s)
+[12.0m] MOOD BuildUp -> Peak (strain 0, noise 0)
+[12.0m] STRAIN 0 mood Peak noise 0 alive 0 haul 89 points 16
+[12.0m] snapshot: stage 2 shipped 1070/6000; engine coal 9/12 hopper 13/24 tray 15; research 0 (active -); engine lv 2; heat R 66 faces 0/0/66/0; surges 1; resonance 1.9; embers 6; in chests 41; carry IronBar=43 CopperBar=9 Gear=2 ; doing: loading the engine (window put); plan third copper drill to a chest (needs Drill, next research drills)
+[12.2m] STRAIN 0 mood Peak noise 0 alive 0 haul 89 points 16
+[12.3m] burn 11: shipped at x1.75, shifts 321, forged 6 bars, stage 1070/6000
+[12.3m] STRAIN 0 mood Peak noise 5 alive 0 haul 95 points 16
+[12.5m] STRAIN 0 mood Peak noise 5 alive 1 haul 95 points 16
+[12.7m] STRAIN 3 mood Peak noise 5 alive 2 haul 95 points 16
+[12.8m] STRAIN 5 mood Peak noise 5 alive 1 haul 95 points 16
+[13.0m] STRAIN 3 mood Peak noise 5 alive 0 haul 95 points 16
+[13.2m] STRAIN 4 mood Peak noise 5 alive 2 haul 95 points 16
+[13.3m] STRAIN 6 mood Peak noise 5 alive 1 haul 95 points 16
+[13.5m] STRAIN 10 mood Peak noise 5 alive 5.333333 haul 95 points 16
+[13.7m] STRAIN 14 mood Peak noise 5 alive 2.666667 haul 95 points 16
+[13.8m] STRAIN 10 mood Peak noise 5 alive 1 haul 95 points 16
+[14.0m] STRAIN 10 mood Peak noise 5 alive 4.666667 haul 95 points 16
+[14.0m] snapshot: stage 2 shipped 1250/6000; engine coal 0/12 hopper 0/24 tray 21; research 0 (active -); engine lv 2; heat R 65 faces 0/0/65/0; surges 1; resonance -; embers 6; in chests 93; carry IronBar=43 CopperBar=9 Gear=2 ; doing: holding the south side; plan third copper drill to a chest (needs Drill, next research drills)
+[14.2m] STRAIN 12 mood Peak noise 5 alive 0 haul 95 points 16
+[14.2m] RAID HELD: 13 raiders, 12 killed, 1 got away, 1 ore lost, 0 destroyed of 21, downs 0, shots 117, hits 53, fire_s 23
+[14.2m] MOOD Peak -> Relax (strain 12, noise 5)
+[14.3m] STRAIN 6 mood Relax noise 5 alive 0 haul 95 points 16
+[14.5m] STRAIN 3 mood Relax noise 5 alive 0 haul 95 points 16
+[14.6m] BUILT third copper drill to a chest
+[14.7m] STRAIN 1 mood Relax noise 5 alive 0 haul 95 points 16
+[14.8m] STRAIN 0 mood Relax noise 5 alive 0 haul 95 points 16
+[15.0m] STRAIN 0 mood Relax noise 5 alive 0 haul 95 points 16
+[15.2m] STRAIN 0 mood Relax noise 5 alive 0 haul 95 points 16
+[15.3m] STRAIN 0 mood Relax noise 5 alive 0 haul 95 points 16
+[15.4m] burn 12: shipped at x2.00, shifts 1112, forged 15 bars, stage 1250/6000
+[15.5m] STRAIN 0 mood Relax noise 5 alive 0 haul 110 points 17
+[15.5m] ENGINE LEVEL 3: took Quick crucible
+[15.7m] STRAIN 0 mood Relax noise 5 alive 0 haul 110 points 17
+[15.8m] STRAIN 0 mood Relax noise 5 alive 0 haul 110 points 17
+[16.0m] STRAIN 0 mood Relax noise 5 alive 0 haul 110 points 17
+[16.0m] snapshot: stage 2 shipped 1700/6000; engine coal 10/12 hopper 24/24 tray 36; research 0 (active -); engine lv 3; heat R 65 faces 0/0/65/0; surges 1; resonance 1.5; embers 6; in chests 49; carry Iron=45 Copper=3 IronBar=43 CopperBar=9 Gear=2 ; doing: up to the lever; plan - (needs -, next research drills)
+[16.1m] burn 13: shipped at x2.00, shifts 3222, forged 16 bars, stage 1700/6000
+[16.2m] MOOD Relax -> BuildUp (strain 0, noise 5)
+[16.2m] STRAIN 0 mood BuildUp noise 5 alive 0 haul 126 points 17
+[16.3m] STRAIN 0 mood BuildUp noise 5 alive 0 haul 126 points 17
+[16.5m] STRAIN 0 mood BuildUp noise 5 alive 0 haul 126 points 17
+[16.7m] STRAIN 0 mood BuildUp noise 6 alive 0 haul 126 points 17
+[16.8m] STRAIN 0 mood BuildUp noise 6 alive 0 haul 126 points 17
+[17.0m] STRAIN 0 mood BuildUp noise 6 alive 0 haul 126 points 17
+[17.1m] burn 14: shipped at x2.00, shifts 1112, forged 15 bars, stage 2360/6000
+[17.2m] STRAIN 0 mood BuildUp noise 16 alive 0 haul 141 points 18
+[17.2m] RESEARCHED drills
+[17.3m] STRAIN 0 mood BuildUp noise 17 alive 0 haul 141 points 18
+[17.5m] STRAIN 0 mood BuildUp noise 17 alive 0 haul 141 points 18
+[17.7m] STRAIN 0 mood BuildUp noise 17 alive 0 haul 141 points 18
+[17.8m] STRAIN 0 mood BuildUp noise 18 alive 0 haul 141 points 18
+[18.0m] STRAIN 0 mood BuildUp noise 18 alive 0 haul 141 points 18
+[18.0m] snapshot: stage 2 shipped 3260/6000; engine coal 5/12 hopper 24/24 tray 25; research 1 (active -); engine lv 3; heat R 68 faces 0/0/68/0; surges 2; resonance 2.0; embers 6; in chests 100; carry Iron=88 IronBar=57 CopperBar=1 Gear=2 ; doing: up to the lever; plan - (needs -, next research inserters)
+[18.1m] burn 15: shipped at x2.00, shifts 1221, forged 16 bars, stage 3260/6000
+[18.2m] STRAIN 0 mood BuildUp noise 28 alive 0 haul 157 points 18
+[18.3m] STRAIN 0 mood BuildUp noise 28 alive 0 haul 157 points 18
+[18.5m] STRAIN 0 mood BuildUp noise 28 alive 0 haul 157 points 18
+[18.7m] STRAIN 0 mood BuildUp noise 29 alive 0 haul 157 points 18
+[18.8m] STRAIN 0 mood BuildUp noise 29 alive 0 haul 157 points 18
+[19.0m] STRAIN 0 mood BuildUp noise 30 alive 0 haul 157 points 18
+[19.1m] burn 16: shipped at x2.00, shifts 1112, forged 15 bars, stage 4130/6000
+[19.2m] STRAIN 0 mood BuildUp noise 38 alive 0 haul 172 points 19
+[19.2m] ENGINE LEVEL 4: took Second wind
+[19.3m] STRAIN 0 mood BuildUp noise 38 alive 0 haul 172 points 19
+[19.3m] RESEARCHED inserters
+[19.5m] STRAIN 0 mood BuildUp noise 38 alive 0 haul 172 points 19
+[19.7m] STRAIN 0 mood BuildUp noise 39 alive 0 haul 172 points 19
+[19.8m] STRAIN 0 mood BuildUp noise 39 alive 0 haul 172 points 19
+[20.0m] STRAIN 0 mood BuildUp noise 39 alive 0 haul 172 points 19
+[20.0m] snapshot: stage 2 shipped 5030/6000; engine coal 10/12 hopper 24/24 tray 15; research 2 (active -); engine lv 4; heat R 66 faces 0/0/66/0; surges 3; resonance 1.5; embers 6; in chests 130; carry Iron=200 IronBar=65 Gear=2 ; doing: up to the lever; plan - (needs -, next research belts)
+[20.1m] burn 17: shipped at x2.25, shifts 2312, forged 16 bars, stage 5030/6000
+[20.2m] STRAIN 0 mood BuildUp noise 47 alive 0 haul 188 points 19
+[20.3m] STRAIN 0 mood BuildUp noise 47 alive 0 haul 188 points 19
+[20.5m] STRAIN 0 mood BuildUp noise 47 alive 0 haul 188 points 19
+[20.7m] STRAIN 0 mood BuildUp noise 48 alive 0 haul 188 points 19
+[20.8m] STRAIN 0 mood BuildUp noise 48 alive 0 haul 188 points 19
+[21.0m] burn 18: shipped at x2.00, shifts 1121, forged 14 bars, stage 5910/6000
+[21.0m] STRAIN 0 mood BuildUp noise 55 alive 0 haul 202 points 19
+[21.0m] stage 2 done; reward picked: 4 chests
+[21.0m] STAGE 3 begins, quota 18000
+[21.2m] STRAIN 0 mood BuildUp noise 55 alive 0 haul 202 points 19
+[21.3m] STRAIN 0 mood BuildUp noise 55 alive 0 haul 202 points 19
+[21.5m] STRAIN 0 mood BuildUp noise 56 alive 0 haul 202 points 19
+[21.7m] STRAIN 0 mood BuildUp noise 56 alive 0 haul 202 points 19
+[21.8m] STRAIN 0 mood BuildUp noise 56 alive 0 haul 202 points 19
+[22.0m] STRAIN 0 mood BuildUp noise 57 alive 0 haul 202 points 19
+[22.0m] snapshot: stage 3 shipped 680/18000; engine coal 2/12 hopper 24/24 tray 4; research 2 (active -); engine lv 4; heat R 82 faces 0/0/82/0; surges 5; resonance -; embers 8; in chests 64; carry Iron=414 Copper=16 IronBar=98 CopperBar=8 Gear=2 ; doing: up to the lever; plan - (needs -, next research belts)
+[22.0m] burn 19: shipped at x1.75, shifts 0101, forged 13 bars, stage 680/18000
+[22.2m] STRAIN 0 mood BuildUp noise 63 alive 0 haul 215 points 20
+[22.3m] STRAIN 0 mood BuildUp noise 63 alive 0 haul 215 points 20
+[22.5m] STRAIN 0 mood BuildUp noise 64 alive 0 haul 215 points 20
+[22.7m] STRAIN 0 mood BuildUp noise 64 alive 0 haul 215 points 20
+[22.8m] STRAIN 0 mood BuildUp noise 64 alive 0 haul 215 points 20
+[23.0m] STRAIN 0 mood BuildUp noise 65 alive 0 haul 215 points 20
+[23.2m] burn 20: shipped at x1.88, shifts 1023, forged 13 bars, stage 1460/18000
+[23.2m] STRAIN 0 mood BuildUp noise 71 alive 0 haul 228 points 20
+[23.3m] STRAIN 0 mood BuildUp noise 72 alive 0 haul 228 points 20
+[23.5m] STRAIN 0 mood BuildUp noise 72 alive 0 haul 228 points 20
+[23.7m] STRAIN 0 mood BuildUp noise 72 alive 0 haul 228 points 20
+[23.8m] STRAIN 0 mood BuildUp noise 73 alive 0 haul 228 points 20
+[24.0m] snapshot: stage 3 shipped 2200/18000; engine coal 12/12 hopper 24/24 tray 30; research 2 (active -); engine lv 4; heat R 80 faces 0/0/80/0; surges 5; resonance 1.4; embers 8; in chests 51; carry Iron=562 Copper=46 IronBar=98 CopperBar=8 Gear=2 ; doing: up to the lever; plan - (needs -, next research belts)
+[24.0m] STRAIN 0 mood BuildUp noise 73 alive 0 haul 228 points 20
+[24.2m] STRAIN 0 mood BuildUp noise 73 alive 0 haul 228 points 20
+[24.2m] burn 21: shipped at x2.00, shifts 1221, forged 17 bars, stage 2200/18000
+[24.3m] STRAIN 0 mood BuildUp noise 82 alive 0 haul 245 points 20
+[24.5m] STRAIN 0 mood BuildUp noise 82 alive 0 haul 245 points 20
+[24.7m] STRAIN 0 mood BuildUp noise 83 alive 0 haul 245 points 20
+[24.8m] STRAIN 0 mood BuildUp noise 83 alive 0 haul 245 points 20
+[25.0m] STRAIN 0 mood BuildUp noise 83 alive 0 haul 245 points 20
+[25.2m] STRAIN 0 mood BuildUp noise 84 alive 0 haul 245 points 20
+[25.3m] STRAIN 0 mood BuildUp noise 84 alive 0 haul 245 points 20
+[25.4m] RESEARCHED belts
+[25.4m] burn 22: shipped at x2.00, shifts 3111, forged 14 bars, stage 3110/18000
+[25.5m] ENGINE LEVEL 5: took Thick walls
+[25.5m] STRAIN 0 mood BuildUp noise 91 alive 0 haul 259 points 20
+[25.7m] STRAIN 0 mood BuildUp noise 91 alive 0 haul 259 points 20
+[25.8m] STRAIN 0 mood BuildUp noise 92 alive 0 haul 259 points 20
+[26.0m] snapshot: stage 3 shipped 3930/18000; engine coal 0/12 hopper 0/24 tray 20; research 3 (active -); engine lv 5; heat R 81 faces 0/0/81/0; surges 7; resonance 1.5; embers 8; in chests 69; carry Iron=716 Copper=85 IronBar=94 CopperBar=5 Gear=6 ; doing: emptying a drill chest; plan - (needs -, next research automation)
+[26.0m] STRAIN 0 mood BuildUp noise 92 alive 0 haul 259 points 20
+[26.2m] STRAIN 0 mood BuildUp noise 92 alive 0 haul 259 points 20
+[26.3m] STRAIN 0 mood BuildUp noise 93 alive 0 haul 259 points 20
+[26.5m] STRAIN 0 mood BuildUp noise 93 alive 0 haul 259 points 20
+[26.7m] STRAIN 0 mood BuildUp noise 93 alive 0 haul 259 points 20
+[26.8m] STRAIN 0 mood BuildUp noise 94 alive 0 haul 259 points 20
+[26.9m] burn 23: shipped at x2.50, shifts 3311, forged 18 bars, stage 3930/18000
+[26.9m] RAID: 15 Siphons + 3 Glowplugs from the south (front 14 deg, 32 m) (21 points, haul 277, tell 30.0s, 6 groups over 60s)
+[26.9m] MOOD BuildUp -> Peak (strain 0, noise 0)
+[27.0m] STRAIN 0 mood Peak noise 0 alive 0 haul 277 points 21
+[27.2m] STRAIN 0 mood Peak noise 0 alive 0 haul 277 points 21
+[27.3m] STRAIN 0 mood Peak noise 0 alive 0 haul 277 points 21
+[27.5m] STRAIN 2 mood Peak noise 0 alive 1 haul 277 points 21
+[27.7m] STRAIN 8 mood Peak noise 0 alive 3 haul 277 points 21
+[27.8m] STRAIN 7 mood Peak noise 0 alive 2 haul 277 points 21
+[28.0m] snapshot: stage 3 shipped 4830/18000; engine coal 0/12 hopper 0/24 tray 38; research 3 (active -); engine lv 5; heat R 80 faces 0/0/80/0; surges 7; resonance -; embers 10; in chests 176; carry Iron=753 Copper=96 IronBar=94 CopperBar=5 Gear=6 ; doing: holding the south side; plan - (needs -, next research automation)
+[28.0m] STRAIN 21 mood Peak noise 0 alive 12 haul 277 points 21
+[28.2m] STRAIN 31 mood Peak noise 0 alive 9.666666 haul 277 points 21
+[28.3m] STRAIN 28 mood Peak noise 0 alive 2 haul 277 points 21
+[28.5m] STRAIN 18 mood Peak noise 0 alive 2 haul 277 points 21
+[28.7m] STRAIN 13 mood Peak noise 0 alive 0 haul 277 points 21
+[28.8m] STRAIN 12 mood Peak noise 0 alive 0 haul 277 points 21
+[28.9m] RAID HELD: 18 raiders, 14 killed, 4 got away, 17 ore lost, 1 destroyed of 24, downs 0, shots 166, hits 60, fire_s 33
+[28.9m] MOOD Peak -> Relax (strain 10, noise 0)
+[29.0m] STRAIN 10 mood Relax noise 0 alive 0 haul 277 points 21
+[29.2m] STRAIN 8 mood Relax noise 0 alive 0 haul 277 points 21
+[29.3m] STRAIN 5 mood Relax noise 0 alive 0 haul 277 points 21
+[29.5m] STRAIN 3 mood Relax noise 0 alive 0 haul 277 points 21
+[29.7m] STRAIN 2 mood Relax noise 0 alive 0 haul 277 points 21
+[29.8m] STRAIN 1 mood Relax noise 0 alive 0 haul 277 points 21
+[30.0m] snapshot: stage 3 shipped 4830/18000; engine coal 5/12 hopper 24/24 tray 38; research 3 (active -); engine lv 5; heat R 84 faces 0/0/84/0; surges 7; resonance -; embers 10; in chests 29; carry Iron=898 Copper=125 IronBar=94 CopperBar=5 Gear=6 ; doing: up to the lever; plan - (needs -, next research automation)
+[30.0m] STRAIN 1 mood Relax noise 0 alive 0 haul 277 points 21
+[30.0m] burn 24: shipped at x2.00, shifts 2211, forged 17 bars, stage 4830/18000
+[30.2m] STRAIN 0 mood Relax noise 0 alive 0 haul 294 points 22
+[30.3m] STRAIN 0 mood Relax noise 0 alive 0 haul 294 points 22
+[30.5m] STRAIN 0 mood Relax noise 0 alive 0 haul 294 points 22
+[30.7m] STRAIN 0 mood Relax noise 0 alive 0 haul 294 points 22
+[30.8m] STRAIN 0 mood Relax noise 0 alive 0 haul 294 points 22
+[30.9m] MOOD Relax -> BuildUp (strain 0, noise 0)
+[31.0m] STRAIN 0 mood BuildUp noise 0 alive 0 haul 294 points 22
+[31.1m] burn 25: shipped at x2.00, shifts 2121, forged 17 bars, stage 5680/18000
+[31.2m] STRAIN 0 mood BuildUp noise 8 alive 0 haul 311 points 22
+[31.3m] STRAIN 0 mood BuildUp noise 8 alive 0 haul 311 points 22
+[31.5m] STRAIN 0 mood BuildUp noise 9 alive 0 haul 311 points 22
+[31.7m] STRAIN 0 mood BuildUp noise 9 alive 0 haul 311 points 22
+[31.8m] STRAIN 0 mood BuildUp noise 9 alive 0 haul 311 points 22
+[32.0m] snapshot: stage 3 shipped 7090/18000; engine coal 0/12 hopper 0/24 tray 31; research 3 (active automation); engine lv 5; heat R 80 faces 0/0/80/0; surges 7; resonance 2.0; embers 10; in chests 44; carry Iron=990 Copper=153 IronBar=44 CopperBar=3 Gear=10 ; doing: crafting Gear for research; plan - (needs -, next research labs)
+[32.0m] STRAIN 0 mood BuildUp noise 10 alive 0 haul 311 points 22
+[32.2m] STRAIN 0 mood BuildUp noise 10 alive 0 haul 311 points 22
+[32.3m] STRAIN 0 mood BuildUp noise 10 alive 0 haul 311 points 22
+[32.5m] STRAIN 0 mood BuildUp noise 11 alive 0 haul 311 points 22
+[32.7m] RESEARCHED automation
+[32.7m] STRAIN 0 mood BuildUp noise 11 alive 0 haul 311 points 22
+[32.8m] STRAIN 0 mood BuildUp noise 11 alive 0 haul 311 points 22
+[33.0m] STRAIN 0 mood BuildUp noise 12 alive 0 haul 311 points 22
+[33.2m] STRAIN 0 mood BuildUp noise 12 alive 0 haul 311 points 22
+[33.3m] burn 26: shipped at x2.50, shifts 3113, forged 18 bars, stage 7090/18000
+[33.3m] STRAIN 0 mood BuildUp noise 20 alive 0 haul 329 points 22
+[33.5m] STRAIN 0 mood BuildUp noise 20 alive 0 haul 329 points 22
+[33.7m] STRAIN 0 mood BuildUp noise 21 alive 0 haul 329 points 22
+[33.8m] STRAIN 0 mood BuildUp noise 21 alive 0 haul 329 points 22
+[34.0m] snapshot: stage 3 shipped 8170/18000; engine coal 0/12 hopper 24/24 tray 8; research 4 (active capacity1); engine lv 5; heat R 80 faces 0/0/80/0; surges 7; resonance 1.8; embers 11; in chests 14; carry Iron=1045 Copper=202 IronBar=27 CopperBar=20 Gear=13 ; doing: emptying a drill chest; plan - (needs -, next research labs)
+[34.0m] STRAIN 0 mood BuildUp noise 21 alive 0 haul 329 points 22
+[34.2m] STRAIN 0 mood BuildUp noise 22 alive 0 haul 329 points 22
+[34.3m] STRAIN 0 mood BuildUp noise 22 alive 0 haul 329 points 22
+[34.5m] STRAIN 0 mood BuildUp noise 22 alive 0 haul 329 points 22
+[34.7m] RESEARCHED capacity1
+[34.7m] STRAIN 0 mood BuildUp noise 23 alive 0 haul 329 points 22
+[34.7m] burn 27: shipped at x2.00, shifts 1111, forged 14 bars, stage 8170/18000
+[34.8m] STRAIN 0 mood BuildUp noise 29 alive 0 haul 343 points 22
+[35.0m] FINISH at 35.0 min: stage 3, shipped 9010/18000, research 5/26, labs 0, engine level 5 (nodes 5, cores 2), burns 27 (ships 27, flameouts 0, meltdowns 0), bars forged 343, shifts short/clean/perfect/over 4/49/35/14, built: output inserter + chest for bars, third iron drill to a chest, fourth iron drill to a chest, fifth iron drill to a chest, third copper drill to a chest, place fails 0, teleports 0, integrity 125
+[35.0m] PACE (knobs cost x1 time x1 quota x1 threat x1 rich x1):  tier 1 Automation at 0:32 (target 0:30, +3m) |  tier 2 Steel and the east not reached (target 1:45) |  tier 3 The new resource not reached (target 3:30) |  tier 4 The logistics leap not reached (target 5:30)
+[35.0m] FIGHT: raids 2, breaches won 0 failed 0, sides open 1, kills 26, stolen 18 ore (of 1626 strikes), downs 0, buildings broken 1, engine bites 0, cracked 0.0%, defend trips 0, raids held/lost 2/0, gun hits 113/283 (40%), tier 1 complete no (12 left), strikes called 0 (short/clean/perfect/over 0/0/0/0) kills 0, stored 0
+[35.0m] DIRECTOR: raids 2, strain in band 1% of the time, held waves 0, strays 0, haul 343; nests made 0 killed 0 (first seen never), nest trips 0, hold trips 2, ship re-presses 0; stroke unlocked False, charge 0%; bot think 0.3 min
+[35.0m] SURGES: strikes 1626, twins 126, surges 7, deep 0 (91 ore), swell now 38, pile trips 13

@@ -1,8 +1,19 @@
-# Coder handover (updated 2026-12-02 ~14:30)
+# Coder handover (updated 2026-12-02 ~16:30)
 
 Role: Coder / Playtester. Branch `night/engine-draft1-unity`. Never commit, push or switch branches; the Lead commits.
 Report to the Lead (`local_02a763ff-6e6d-45ad-a30e-983ccab19d7e`) in under 10 lines. Only update the coder line in `reports/board/status.json`.
 Rule 14 "Lock, then build": build only from locked rows in `reports/Studio - Locked.md`.
+
+## DONE 2026-12-02 ~16:30: frost v02 + Systems' two bot fixes (uncommitted)
+- Frost v02 (Art): Heat.hlsl + FrostGround.shader from tools/unity/Frost/, M_FrostGround _FrostBlend 0.6 / _FrostWobble 0.8. No frost inside the build line (pixel check). Shots 3 + 3b in reports/playtest/morning-2026-12-02/.
+- Bot (BotPlayer.cs; EngineCore.ForgeInOf added):
+  - Bars come from the engine: research/build bars -> barNeed -> wantFeed ore (bot_feed_ore_per_bar 1.5); LoadEngine puts feed ore first; no hand-smelting for research.
+  - Plan steps gated on research are passed over (CurPlan, planDone; "WAITING ON RESEARCH" note) and taken up when the tech lands.
+  - Rolling research queue (bot_research_window 2) so cheap techs don't eat the parts for automation/labs.
+  - Gather: build ore before feed ore; chests holding the short ore first; other chests only at 300+ while an ore is short; coal only to the burn minimum while a build is short; BuildFirst also for raw-ore builds.
+  - Bot 35 min (08-02_bot35): 7 builds by 14.6 min (3rd copper drill), research 5/26 (automation 32.7 min), 27 burns, 2 raids held. Labs not yet (next in queue); 202 copper ore carried but 20 copper bars: the copper feed is still too thin.
+- RuleTests.Tiers_AreALadder: Tech.Done cleared before Pacing.Begin (a bot run that researched automation left it in the statics). 28 pass.
+- Editor note: `./tools/bot/run.sh` right after `unity recompile` can hit "No Pipeline instance" (domain reload); check the output and rerun.
 
 ## DONE 2026-12-02 ~14:30: morning captures + blackout frost creep (uncommitted; 6987fff has the earlier work)
 - Morning captures in reports/playtest/morning-2026-12-02/ (1 F view at the south Pulpit = the burn swoop, relic is off; 2 iso south face; 3 frost edge build mode stage 0; 4 Too cold cursor).

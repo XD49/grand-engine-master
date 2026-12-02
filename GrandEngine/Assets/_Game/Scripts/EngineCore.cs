@@ -99,6 +99,7 @@ namespace GrandEngine
         readonly int[] forgeIn = new int[3];
         readonly float[] forgeFrac = new float[3];
         public int ForgeIn { get { return forgeIn[0] + forgeIn[1] + forgeIn[2]; } }
+        public int ForgeInOf(OreType t) => Ore.Raw(t) && (int)t < 3 ? forgeIn[(int)t] : 0; // the bot: this ore already in the hopper
         public int ForgePreview { get { int n = 0; for (int f = 0; f < 3; f++) n += Mathf.FloorToInt(forgeIn[f] * YieldNow + forgeFrac[f]); return n; } }
         public int ForgeValue { get { int v = 0; for (int f = 0; f < 3; f++) v += Mathf.FloorToInt(forgeIn[f] * YieldNow + forgeFrac[f]) * (int)GameState.BarScore((OreType)(f + 3)); return v; } }
 
