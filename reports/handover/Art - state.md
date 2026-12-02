@@ -25,6 +25,8 @@ Updated 2026-12-02 by the Office Art Director. Keep this current so the move bac
 | 11 | World Book ch 5 Art | **written** (sheet v02; v01 kept). GAP 1 answered: Siphon tall hunch / Glowplug flat arrow / Knocker block | `reports/world-book/05 - Creatures and raiders - Art.md`; `img/Art - Ch5 creatures v02.png`; `tools/art2d/draw_ch5_creatures_v0{1,2}.py` |
 | 12 | World Book ch 7 Look | **written** (sheet v01: value check, materials, PS2 method, sheet index) | `reports/world-book/07 - Look - Art.md`; `img/Art - Ch7 look at a glance v01.png`; `tools/art2d/draw_ch7_look_v01.py` |
 | 13 | World Book ch 7b workflow | **written** (sheet v01 on the real ch 1 job) | `reports/world-book/07b - How Art makes pictures - Art.md`; `img/Art - Ch7b how Art makes pictures v01.png`; `tools/art2d/draw_ch7b_workflow_v01.py` |
+| 14 | Raider size chart (2D) | **v01 done**: today / option A / option B rows on a metre grid with the Master, wall, building, engine face; Seizer drawn ~9 x 9 m (GM wide vs Systems tall: flagged) | `reports/board/img/Art - Raider size chart v01.png`; `tools/art2d/draw_raider_size_chart_v01.py` |
+| 15 | Final-look sheets (GPU job c; job b folded in) | **v01 done, GPU free** (2026-12-02 ~16:45Z). Eevee RT iso + dusk hero + depth, ComfyUI paint-over (RealVisXL + depth CN, seeds 11/23, pick s11 each). Paint drift marked on each sheet | `reports/board/img/Art - {Glowplug,Siphon,Knocker,Nest} final look v01.png`; `ArtSource/Creatures/{Glowplug,Siphon}/final_v02/`, `{Knocker,Nest}/final_v03/` (v01/v02 kept); `tools/blender/make_final_look_v01.py` (VER v01-v03); `tools/comfy/comfy_sdxl_cn_v03.py` (adds --neg); `tools/art2d/compose_final_look_v01.py` |
 
 ## Waiting on
 - Settled (Lead, 2026-12-02): bar mouth FINAL = 3 openings (office/systems e82f3d6); Sound's 3-step hiss is in office/sound c7837b3.
@@ -38,10 +40,12 @@ Updated 2026-12-02 by the Office Art Director. Keep this current so the move bac
 ## Known gaps (listed, not fixed)
 - **Ch 7 GAP 7-1:** locked enemy body `#6A2E28` (and recess `#4A2620`) is below the locked `#404040` value floor. Art recommends lifting the base to `#7A3A30`; needs the director.
 - Siphon lanterns drawn amber `#FFB04A` (world palette v01) vs art-colours' tell orange `#FF7040`: needs a card.
-- Missing sheets: Siphon s1, Knocker s1, the Master, points of interest, the Cold Smoke edge (all need a GPU clearance).
+- Missing sheets: the Master (only a stand-in in the final-look scenes), Siphon/Knocker real s1 models (final-look builds are primitives), points of interest, the Cold Smoke edge (all need a GPU clearance).
 - Old pictures that still say "Waking Engine" / "Grand Ignition" / "Driver": listed in `01 - The world in one page - Art.md` §6. Not redrawn yet (Office Lead's order).
 - Key image v01: the glow comes from the stair (rule: fire only in the mouths), the figure isn't yellow, and the forecourt post blocks the face. Fix in the next pass.
 - Glowplug s1 v02 deep-night frame: the bodies barely read.
+- Final-look paint-overs drift on colour: Siphon sacks went yellow, Knocker slit went green, nest Siphons became people. Eevee renders hold the true colours.
+- Open for Systems: the Knocker's one-sided ram gives it a safe side; does a nest melt the frost?
 - `Art - Glowplug v0.png` uses old numbers (leap 4 m; locked pounce is from up to 10 m) and the old player name "Driver".
 
 ## Old Art handover (still valid for history)

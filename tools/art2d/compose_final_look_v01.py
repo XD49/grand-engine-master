@@ -34,9 +34,10 @@ SHEETS = {
           "The lantern is amber, not tell orange, so a pounce tell is never lost in a lantern string (PROPOSED card)."],
     breaks=["Lantern amber #FFB04A is still PROPOSED: it changes the locked art-colours card.",
             "The body is under the #404040 value floor at dusk (GAP 7-1); the lantern carries it, but a day shot is weak.",
-            "Two thin legs read as a bird at the iso camera; a third tail leg or a wider stance may be needed (to test in game)."]),
+            "Two thin legs read as a bird at the iso camera; a third tail leg or a wider stance may be needed (to test in game).",
+            "Paint-over drift: the sacks went yellow (yellow = yours, never on a raider) and the lanterns went white, not amber. The Eevee render holds the true colours."]),
  "knocker": dict(
-    folder="Knocker", ver="v02", pick=11, other=23,
+    folder="Knocker", ver="v03", pick=11, other=23,
     title="Knocker: final look v01 (option A size, armoured front)",
     size="Option A: 4 m tall, 2.5 m wide (as tall as the wall top), armoured front you must flank. The Master: 1.8 m. New s1 build.",
     swatches=[("#7A3A2E", "body"), ("#5A3A34", "armour"), ("#8A6A5A", "rivets"), ("#4E5A6E", "legs, ram"), ("#A39784", "ram rod"), ("#FF3B2E", "danger slit"), ("#6E5A44", "sack")],
@@ -45,9 +46,10 @@ SHEETS = {
           "The red slit is the only danger red in the game (Locked: Knocker only)."],
     breaks=["The ram sits on one side only, so the Knocker has a 'safe' side; Systems must say if that is wanted.",
             "At 4 m the iso camera (35 deg) shows mostly its top; the spikes and the slit must stay big to read from above.",
-            "The armour #5A3A34 is under the #404040 value floor too (GAP 7-1)."]),
+            "The armour #5A3A34 is under the #404040 value floor too (GAP 7-1).",
+            "Paint-over drift: the slit went green in seed 11 and vanished in seed 23; the AI also lost the Master. The slit is danger red #FF3B2E (Eevee render)."]),
  "nest": dict(
-    folder="Nest", ver="v02", pick=11, other=23,
+    folder="Nest", ver="v03", pick=11, other=23,
     title="Raider nest: final look v01 (option A sizes)",
     size="A crater ~16 m across: rubble rim, patched tents on scrap poles, one stolen fire, 7 lanterns on poles, 4 Siphons, the herald Knocker at the way in. The Master (far left) for scale.",
     swatches=[("#5A4C44", "rim"), ("#6E5A4C", "tents"), ("#8A7A62", "patches"), ("#FF7A2E", "stolen fire"), ("#FFB04A", "lanterns"), ("#FF3B2E", "Knocker slit"), ("#6E665C", "damp floor")],
@@ -56,7 +58,8 @@ SHEETS = {
           "Tents and poles are scrap: the same rust and blued steel as the creatures, no Ancient shapes."],
     breaks=["The fire is the same orange as an engine mouth; a nest fire may need to be smaller and lower so it never reads as ours.",
             "The rim is boxes at this stage; the s1 nest needs real heaps of scrap.",
-            "The nest sits on thawed ground; Systems must say if a nest melts the frost (heat source) or not."]),
+            "The nest sits on thawed ground; Systems must say if a nest melts the frost (heat source) or not.",
+            "Paint-over drift: the small Siphons became people in coats, and the rim became a wooden fence. Small creatures must be big in frame (7b GAP 2); use the Eevee render for them."]),
 }
 S = SHEETS[WHO]
 D = os.path.join(ROOT, "ArtSource", "Creatures", S["folder"], "final_" + S["ver"])
@@ -98,7 +101,7 @@ put(f("hero_depth"), (24 + tw + 16, Y2, tw, th), "4  Depth (white = near)", "loc
 put(paint(S["other"]), (24 + 2 * (tw + 16), Y2, tw, th), "5  Other seed (%d), not picked" % S["other"], "kept, never deleted")
 NX = 24 + 3 * (tw + 16)
 d.text((NX, Y2), "Files", font=F(16, True), fill=ORANGE)
-files = ["FL_%s_scene_%s.blend" % (WHO, S["ver"]), "script: tools/blender/", "  make_final_look_v01.py (VER v02)", "paint: tools/comfy/", "  comfy_sdxl_cn_v03.py + .json", "sheet: tools/art2d/", "  compose_final_look_v01.py"]
+files = ["FL_%s_scene_%s.blend" % (WHO, S["ver"]), "script: tools/blender/", "  make_final_look_v01.py (VER %s)" % S["ver"], "paint: tools/comfy/", "  comfy_sdxl_cn_v03.py + .json", "sheet: tools/art2d/", "  compose_final_look_v01.py"]
 for i, t in enumerate(files): d.text((NX, Y2 + 26 + i * 20), t, font=F(13), fill=WHITE)
 
 Y3 = Y2 + th + 64
@@ -107,7 +110,7 @@ for i, t in enumerate(S["good"]): d.text((24, Y3 + 32 + i * 26), "- " + t, font=
 Y4 = Y3 + 32 + 3 * 26 + 18
 d.text((24, Y4), "What still breaks (goes back to the model or the light, never to more AI rolls)", font=F(20, True), fill=RED)
 for i, t in enumerate(S["breaks"]): d.text((24, Y4 + 32 + i * 26), "- " + t, font=F(15), fill=WHITE)
-end = Y4 + 32 + 3 * 26 + 10
+end = Y4 + 32 + len(S["breaks"]) * 26 + 10
 if S.get("s1"):
     d.text((24, end + 6), S["s1"], font=F(15, True), fill=BLUE); end += 34
 img = img.crop((0, 0, W, end + 16)); img.save(OUT); print("wrote", OUT, img.size)
