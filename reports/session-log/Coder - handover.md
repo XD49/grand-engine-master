@@ -33,7 +33,34 @@ director picks R1/R2): F camera REV view, then B2, then the x-ray.
 ## NOW (2026-12-02 ~23:20) Lead queue after the restart: 1 v13 DONE, 2 integrity-0 plan SENT (waiting a/b/c + Fight.cs OK), 3 pile spec DONE, 4 sound trims, 5 hotbar icons + fonts
 - All uncommitted (the Lead commits): knobs.csv, BarDrop.cs, HudAlt.cs, PH_EngineOutline_s0_v13.fbx(+meta), shots in reports/playtest/notes/.
 
-## NOW (2026-12-02 ~23:50) after the Lead's long list
+## NOW (2026-12-03 ~00:20): IDLE. Queue empty; the director is playtesting the pushed build on PC1.
+- Lead committed items 1-4 + LoudLog split (item 8 = 79bdbcb).
+- REVERTED (Lead/director: decisions made with the office studio are not applied yet): snd_shift_cue_db -4 and the per-event
+  shift reward sets. Tree clean. The notes below are kept for when they are approved.
+
+## PARKED (2026-12-03 ~00:15): shift sounds, built then reverted
+- snd_shift_cue_db -4 (new mix): ShiftSounds gear clunk + rev ticks only. Peaks barely moved (A -16.0, B -13.2): the loud layer is the
+  perfect reward chime bonus-2/3 (~10 dB over the clunk). Asked Sound: also cut the rewards (a2), or accept. Scratchpad shiftclips.cs.
+- Locked snd-shift-rewards: SoundSet.Mode 0 Picked (default) / 1 all A / 2 all B; F8 cycles; PlayerPrefs key snd_set_mode.
+  SoundSet.BFor(evt, def) reads knobs snd_shift_good_b 0, snd_shift_perfect_b 0, snd_shift_miss_b 1. SoundSet.B = Mode 2 (other cues A in
+  Picked, like today's default). SetMode(m) for scripts (loudA/loudB use it). Check: scratchpad shiftsets.cs.
+- Raider clips are temporary (director: too comic; Sound redoes them); Sfx.KnockerTellClip swaps.
+- Lead: listener on the Driver, behind low-pass, tell duck = not now (director's ear at the playtest).
+
+## (2026-12-03 ~00:30): Lead's list 1-4 (Knocker clip, LoudLog split, item 7, item 8), all uncommitted, reported
+- 1 Knocker clip: Resources/Sfx_engine/knocker_charge_tell_1p9m.wav (+meta). Sfx.KnockerTell(go) = 3D AudioSource on the Knocker
+  (RaiderSet 3D rule: blend 1, spread 0, doppler 0, prio 0, custom rolloff full to 15 m, -12 dB at 40 m), -4 dB x set-B combat gain,
+  one constant Sfx.KnockerTellClip (size B swaps to knocker_charge_tell). Sfx.Knock() removed. NO HUD flare (director): the hook stays.
+  Not built: Sound's duck (not approved), listener on the Driver + behind low-pass (asked the Lead).
+- 2 LoudLog: Part tag (Sfx / VoiceOneShot / Shift), 4 csv columns at the end (eng_voice/oneshot/sfx/shift). Shift cues peak -15.6 A /
+  -13.3 B while running; voice -25. Office Sound picks (a) cue knob or (c) accept.
+- 3 Item 7: Power.HeatSources (sum of sources; upgrades add), BurnReach gone. Test HeatEdge_IgnoresPowerLevel_AndSumsItsSources.
+  Check: 4 ships, HeatR flat 50 (old formula would swing 6.8 m).
+- 4 Item 8: Nest.Range/OreClear/PickSpot; knobs nest_gasket_gap_m 15, nest_edge_m 10, nest_ore_clear_m 8 (after nest_bounty_max).
+  Band 88.5..110 m in the side's quarter. Check (scratchpad nest50.cs): 400 digs all in band, ore >= 8.0 m, front pulled to the nest.
+- Naming (Locked of-gm-names-3): Gasket openings are 'gates'; 'port' = only the Inspection Port.
+
+## (2026-12-02 ~23:50) after the Lead's long list
 - Committed by the Lead: items 1-6, item 2 (dark engine), dark rule test + BotPlayer.MendDark (bot_dark_at_min test knob), snd_new_engine_run_db -14.3.
 - Uncommitted, sent: item 9 Knocker charge tell (Gleaner tellT/KnockAt, Fight.OnKnockerTell, Sfx.Knock placeholder, knob
   fight_knocker_charge_tell_s 0.6 at the end of knobs.csv, test KnockerTell_ThreeKnocksSpreadOverTheTell). Tests 30/1, tutorial pass.
