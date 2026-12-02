@@ -75,3 +75,7 @@ Director, 2026-12-03: likes all the answers and asked to keep every note. Coder 
 - **Current rev feel: "for now I like it"** (said about the F2 short-shift bog, 0.35 s).
 - **Near the engine in iso/3rd person:** while the engine runs, being near it gives **screen shake** and a **louder engine** the closer you get, scaled by the heat level. As the engine nears cold or stop, the sound reflects that and the shake fades. This adds to the heat carry-over idea (pistons keep running after the ship, so the engine feels alive).
 Not built; part of the heat idea (explore).
+
+---
+## Bug, fix later (director, 2026-12-03)
+- **Z-fighting on the pyramid mesh** when you press F and the camera glides in. The director thinks the cut-away has overlapping meshes. Parked: "we can fix later". For Coder 1 (FCamCut cut-away / x-ray section), and the model may need a check by LD/Art.
