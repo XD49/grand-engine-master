@@ -1,5 +1,5 @@
 # Jump start (Systems, explore)
-office-Systems, 2026-12-03. **PROPOSED, explore only.** It is queued work, drafted ahead at the Office Lead's offer.
+office-Systems, 2026-12-03. **DECIDED (director 12-03): option A, the hand crank.** Director's note: a realistic hand crank, many taps, the tap count found in testing, using the same idea as the Mechanic Lab hand crank. **§3b replaces the 1-3-4-2 timing rite in §3.** Build list: `reports/Systems - Jump start Coder list.md`.
 
 ---
 
@@ -31,6 +31,28 @@ office-Systems, 2026-12-03. **PROPOSED, explore only.** It is queued work, draft
 | After | Mending goes back to normal: feed parts and ship. A **Mend the engine +30%** stage pick still works | n/a |
 | Limit | None needed: it only works at 0, and 0 is costly in itself | n/a |
 | Raids | Raids keep coming while you crank (Noise rules unchanged). Cranking during a fight is a real risk | n/a |
+
+
+## 3b. The decided crank (replaces §3's rite): the Lab's hand crank, scaled to the God Engine
+The Mechanic Lab's Sound page already has a hand crank (`studio-board/studio.html`: `crankTap`, `crankCatch`, `crankPush`). It is momentum, not a rhythm test, which is what makes it feel real:
+- **Each tap of F** swings the handle and adds spin: `push × (1 − 0.4 × spin)`, so each tap adds less as it speeds up.
+- **Tap right after a chuff** (within 0.16 s) and the tap gives ×1.7 spin. Good timing is faster, never required.
+- **Spin bleeds off** all the time (`0.22 + 0.45 × spin` per second), so stopping lets it wind down.
+- **A chuff** each time the shaft turns over (each 720°). At a chuff, if spin ≥ the catch speed, the engine **catches** (65%) or **sputters** ("keep cranking").
+
+**Why many taps, and why it's realistic:** the Lab marks engines over 3 m as "too heavy to crank by hand", and the God Engine is far bigger. Real big engines are turned over by hand through a **turning gear** (a geared barring handle): many turns of the handle for one slow turn of the shaft. So the Master cranks a geared handle at the Pulpit. That gives many taps for one turn and keeps hand-crank design point 6 true (a big engine can't be spun directly; only geared down).
+
+| Rule | Start value | Knob (range, default) |
+|---|---|---|
+| Offered | Only at integrity 0 (dark) | `jump_at_cold_nofuel` 0/1, 0 |
+| Spin per tap | Lab 0.18, cut by the gearing | `jump_crank_push` 0.02–0.2, 0.05 |
+| Timing bonus | ×1.7 within 0.16 s after a chuff | `jump_crank_timing_mult` 1–2.5, 1.7; `jump_crank_window_s` 0.08–0.3, 0.16 |
+| Spin bleed | The Lab's shape, slower: 0.04 + 0.08 × spin per s (a heavy flywheel holds its spin) | `jump_crank_bleed` 0.02–0.22, 0.04 (the spin term scales with it, as in the Lab) |
+| Catch speed | Share of the spin needed | `jump_crank_catch` 0.3–1, 0.6 |
+| Catch chance at a chuff | 65% (Lab) | `jump_crank_catch_odds` 0.3–1, 0.65 (hidden; no odds on screen) |
+| Result | Integrity 10%, base heat, machines and belts restart | `jump_integrity` 5–25, 10 |
+
+**Tap count (simulated):** at 2.5–3 taps a second, about **16–26 taps** with half the taps in time, and **~30–45 taps** tapping blind (about 6–17 s). Tapping slowly (2 a second) without timing never gets there, so it asks for effort. **`jump_crank_push` is the one dial for "how many taps feels good"**, which the director wants to find in testing. Raids keep coming while you crank.
 
 **Why 10%:** it's enough to run and make gears, but low enough that one more meltdown sends you back to dark. So the lesson ("you pushed too far") stays.
 

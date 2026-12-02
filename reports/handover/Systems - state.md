@@ -73,3 +73,6 @@ Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight ret
 - Blocker flagged: heat carry-over Option A has no card/pick; 6 of 9 tree nodes and the "Hot" stray rule need it. Interim: Relief valve + Stoker's pace build today; "Hot" = Power.Surge > 0.
 - Still open: of-sys-seizer-fight, of-sys-jump-start.
 - Card board/of-sys-heat-carry.json (uncommitted): options a1 (smooth, cold = half speed, rec) / a2 (smooth, cold = power cut) / b (four steps). Notes GM, UI, Sound answers (office/gm, office/ui, office/sound explore files; all pick A). Open from them: needle = running heat?, luck vs C2, names card (warm ground / running heat / gone cold).
+- Director 12-03: of-sys-jump-start = A (realistic hand crank, many taps, tunable, Lab crank). Jump start file DECIDED + §3b (Lab crank port, geared turning handle, push 0.05 / bleed 0.04 ≈ 16-26 taps timed, 30-45 blind). Coder list: reports/Systems - Jump start Coder list.md.
+- Director 12-03: of-sys-seizer-fight = REVISE (study the Bile Titan). Wrote explore/Systems - Seizer fight v2 (Bile Titan study).md (break chutes/couplings, Hurl, bait by seizing, wreck = gears). Card revised: options parts (rec) / full / lean, with Art's Seizer final look v01 image (office/art path).
+- Committed my files on office-systems (not pushed), per the Office Lead.
