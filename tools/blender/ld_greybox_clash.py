@@ -7,22 +7,24 @@ import bpy, os, re, json, math
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC = os.path.join(ROOT, "ArtSource", "Environment", "EngineGreyBox")
-VER = "v07c"
+VER = "v08"
 ROW = int(os.environ.get("GASKET_ROW", "73"))
 EPS = 0.02           # volumes are shrunk by this much, so touching faces don't count
 
 FLAT = re.compile(r"^(COL_)?(Apron|LowBay|Intake|BasinFuel|BasinOre|Core|Socket|Ground)")
 ALL = re.compile(r".")
 RULES = {   # volume kind -> (solids it must not touch, solids allowed even if they match, volume kinds it must not touch, why)
-    "Insert":   (ALL, re.compile(r"^(COL_)?(Basin|BasinLip|BasinDivider|Plate|PlateLip|PlateRib|PlateZone|Plinth)_|^GBWall_Sill|^Arch_"), [],   # v05b: Art's Lips arch frame (o 0..0.12) sits on the pit's back wall, inside the drop tile
+    "Insert":   (ALL, re.compile(r"^(COL_)?(Hopper|HopperLip|HopperRidge|HopperCollar|HopperTag|Basin|BasinLip|BasinDivider|Plate|PlateLip|PlateRib|PlateZone|Plinth)_|^GBWall_Sill|^Arch_"), [],   # v05b: Art's Lips arch frame (o 0..0.12) sits on the pit's back wall, inside the drop tile
                  "nothing solid 0.1-1.0 m over the inserter's three tiles except its pick/drop point (basin, plate)"),
     "Belt":     (ALL, re.compile(r"^GBWall_Sill"), ["NoBuild_stair"], "belts lie on open ground or the port sill"),
     "Walk":     (re.compile(r"^COL_|^Step|^GBWall_(Wall|Pier|Fallen)|^Drive_"), None, [], "no collider under 2.0 m over a walk lane, tread or deck"),
     "Cam3p":    (ALL, None, [], "the 3rd-person camera must not hit anything over the flight above head height"),
     "Lever":    (re.compile(r"^(COL_)?(Stair|Landing)_"), None, [], "the top step must not end inside the 1.5 m lever ring"),
-    "IsoLimit": (ALL, re.compile(r"^(COL_)?(Stair|StairStringer|StairRail|Landing|Pulpit|PulpitRail|PulpitGrate|PulpitPost|Gutter|GutterSpout|IP)_"), [],
-                 "iso view: low bay clear over 1.0 m (stairs, Pulpit and the face gutter allowed), nothing over 4.9 m within 7 m of the face"),
+    "IsoLimit": (ALL, re.compile(r"^(COL_)?(Stair|StairStringer|StairRail|Landing|Pulpit|PulpitRail|PulpitGrate|PulpitPost|Gutter|GutterSpout|IP|BarLip|BarFrame|BarHole)_"), [],
+                 "iso view: low bay clear over 1.0 m (stairs, Pulpit and face fittings like the bar mouths allowed), nothing over 4.9 m within 7 m of the face"),
     "Bot":      (re.compile(r"^COL_|^Step|^GBWall_(Wall|Pier|Fallen)"), None, ["Belt"], "a bot spot is free standing room, not on a belt lane"),
+    "BarDrop":  (ALL, re.compile(r"^(BarLip|BarFrame|BarHole|Plate|PlateLip|PlateRib|PlateZone|Plinth)_|^Arch_"), [],
+                 "a bar falls clear from its mouth (o -0.3..0.6) onto the shelf: only the mouth parts and the shelf there"),
     "Reserve":  (ALL, re.compile(r"^Drive_"), [], "the Casting Wheel slot and flywheel bay hold only the drive (outline must be cut)"),
 }
 STRICT_FACE = {"IsoLimit_face": None}            # the face iso box allows nothing (handled below)

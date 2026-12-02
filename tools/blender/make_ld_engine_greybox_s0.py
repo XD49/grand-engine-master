@@ -23,7 +23,9 @@ LAY = os.path.join(ROOT, "GrandEngine", "Assets", "_Game", "Art", "Layout")
 SRC = os.path.join(ROOT, "ArtSource", "Environment", "EngineGreyBox")
 RD = os.path.join(SRC, "renders")
 for d in (SRC, RD): os.makedirs(d, exist_ok=True)
-VER = "v07c"
+VER = "v08"          # v08: trays v06 hoppers (director yes 2026-12-02); v07c files untouched
+TRAYS_FBX = os.path.join(ROOT, "ArtSource", "Environment", "Trays", "LD_Trays_Z2_s0_v06b_hopper.fbx")   # v08 (trays v06b: hoppers + bar mouths) (was LAY/LD_Trays_Z2_s0.fbx)
+VOL_DIR = SRC      # v08: volumes go to ArtSource first (team rule); the Coder moves them into Assets/_Game/Art/Layout
 ROW = int(os.environ.get("GASKET_ROW", "73"))
 FACE, PULPIT_H = 23.5, 3.9
 RISER, TREAD, N_RISE, FOOT_X, FLIGHT_O = 0.195, 0.25, 20, 7.5, (-1.55, -0.35)   # v06: stairs moved in (face slot)
@@ -43,7 +45,7 @@ SHELF_FRONT = range(-4, 5)                # 9 front picks on row 2
 SHELF_ZONES = (-3, 0, 3)                  # iron / any / copper zone centres (hand + bot output lanes)
 VCOL = {"Insert": "#F2D530", "Mouth": "#F28A30", "Belt": "#9A9A9A", "Walk": "#4CCB6A", "Hand": "#38C8E0",
         "Lever": "#3C78F0", "IsoLimit": "#FFFFFF", "Cam3p": "#E6E6FF", "NoBuild": "#E03C3C", "Bot": "#A050E0",
-        "Reserve": "#FF60C0", "TraySlot": "#20B0A0"}
+        "Reserve": "#FF60C0", "TraySlot": "#20B0A0", "BarDrop": "#FF8C1A"}
 
 
 def hexcol(h, a=1.0):
@@ -182,6 +184,9 @@ def volumes(c, wall_in_o):
             vol_box("VOL_Insert_ss%s_r%d_S" % (tid(sd * 5), r), "Insert", F(lo - 0.5, hi + 0.5, r, r + 1.0, 0.1, 1.0), c)
         vol_box("VOL_Belt_ss%s_S" % tid(sd * 6), "Belt", F(sd * 5.5, sd * 6.5, 0.0, 5.0, 0.0, 0.12), c)
     vol_box("VOL_Mouth_shelf_S", "Mouth", F(-4.5, 4.5, 0.0, 2.0, 0.42, 0.5), c)
+    for nm, a, sill, top in (("Iron", -3.0, 1.1, 1.5), ("Any", 0.0, 1.3, 1.7), ("Copper", 3.0, 1.1, 1.5)):  # v08: the bar drop, mouth -> shelf
+        vol_box("VOL_BarDrop_%s_in_S" % nm, "BarDrop", F(a - 0.3, a + 0.3, -0.3, 0.0, sill, top), c)        # inside the opening (the hole)
+        vol_box("VOL_BarDrop_%s_out_S" % nm, "BarDrop", F(a - 0.3, a + 0.3, 0.0, 0.6, 0.55, top), c)       # the fall onto the shelf
     for a in SHELF_ZONES:
         vol_cyl("VOL_Hand_shelf%s_S" % tid(a), "Hand", a, 1.0, 3.0, 0.0, 2.0, c)
     # v06 walk: the face lane on row 5, the walk-in to each stair foot (tile +-8, rows 0-4) and the foot landing in the slot
@@ -299,7 +304,7 @@ def main():
     outline = sorted(glob.glob(os.path.join(LAY, "PH_EngineOutline_s0_v*.fbx")))[-1]
     for o in import_fbx(outline, cs): o["solid"] = "outline"
     print("OUTLINE", os.path.basename(outline))
-    trays = import_fbx(os.path.join(LAY, "LD_Trays_Z2_s0.fbx"), cs)
+    trays = import_fbx(TRAYS_FBX, cs)
     meshes = [o for o in trays if o.type == "MESH"]
     # v05: the A twin trays are back in (trays v04)
     for o in meshes:
@@ -377,7 +382,7 @@ def main():
     for o in cvs.objects:
         if o is not root: o.parent = root
         o.hide_set(False); o.select_set(True)
-    path = os.path.join(LAY, "LD_EngineGB_Volumes_s0.fbx")
+    path = os.path.join(VOL_DIR, "LD_EngineGB_Volumes_s0_%s.fbx" % VER)
     bpy.ops.export_scene.fbx(filepath=path, use_selection=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
                              bake_space_transform=False, object_types={"EMPTY", "MESH"}, add_leaf_bones=False, bake_anim=False)
     print("EXPORTED", path, len(cvs.objects), "objects")
