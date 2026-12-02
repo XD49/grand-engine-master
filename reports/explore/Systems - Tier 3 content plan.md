@@ -1,12 +1,12 @@
 # Tier 3 content plan (Systems, explore)
-office-Systems, 2026-12-03. **DECIDED: the director picked CLINKER on of-sys-tier3-resource (2026-12-03 20:17).** v2, with GM's lore folded in. Numbers and names stay PROPOSED until the build checks them. **GM names (12-03):** fired steel is now *tempered steel*; tier 3 is *Clinker and the north*; tech names are in the Coder spec §6. Coder spec: `Systems - Tier 3 and Grow Coder spec.md`. This answers R2 from the third-hour pacing sheet. After ~120 min research is used up, tier 3 "The new resource" is empty, and tier 2's "steel" has nothing behind it.
+office-Systems, 2026-12-03. **DECIDED: the director picked CLINKER on of-sys-tier3-resource (2026-12-03 20:17).** v2, with GM's lore folded in. Numbers and names stay PROPOSED until the build checks them. **Names DECIDED (director, of-sys-tier3-names, 12-03):** fired steel is now *tempered steel*; tier 3 is *Clinker and the north*; tech names are in the Coder spec §6. Coder spec: `Systems - Tier 3 and Grow Coder spec.md`. This answers R2 from the third-hour pacing sheet. After ~120 min research is used up, tier 3 "The new resource" is empty, and tier 2's "steel" has nothing behind it.
 
 **Aims:**
 - Keep it small: 1 new resource, 1 tier 3 material, 2 steel parts, 1 top part.
 - Reuse the meshes we have (coal, ore rock, bar, gear, lens, crater, wreck) with new colours.
 - Engine words only.
 
-**Names are GM's, PROPOSED:** Clinker, Liner iron, Seizer bearings. Don't use these as names: crown, plug, cam (locked rename keys), slag (the wrecked colour), or anything that sounds like luck.
+**Names:** Clinker (DECIDED); Liner iron and Seizer bearings were the options not picked. Don't use these as names: crown, plug, cam (locked rename keys), slag (the wrecked colour), or anything that sounds like luck.
 
 ---
 

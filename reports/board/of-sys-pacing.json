@@ -1,0 +1,96 @@
+{
+ "dept": "systems",
+ "cards": [
+  {
+   "id": "of-sys-pacing",
+   "title": "Game pace: fast and add tiers, or slow research?",
+   "question": "The game reaches each tier much sooner than the 8-12 hour plan. Keep the fast pace and add more tiers later, or slow research down?",
+   "summary": "With the content decided and planned so far, tier 3 lands at ~125 min (plan 210) and tier 4 at ~175 (plan 330). All of it is used up by ~220 min. To make an 8-12 hour game, either add more tiers after tier 4, or stretch research so each tier takes longer. These are estimates; the home bot runs measure them.",
+   "details": [
+    "Today: tier 1 ~25 (plan 30), tier 2 ~100 (105), tier 3 ~125 (210), tier 4 ~175 (330). Content ends ~220.",
+    "Fast: research stays as is, one new thing every ~5 min. The cost is content: roughly 6-8 more tiers to fill 8 hours.",
+    "Middle: research 1.5x longer from tier 2 on. One new thing every ~7 min (still under the 8-minute dead-spot line). Content lasts to ~280-300 min, so fewer new tiers are needed.",
+    "Slow: research ~2.5x longer and the side pry bars held to the plan's minutes. Each step takes ~12 min, over the 8-minute line, so hours 2-4 would feel empty unless more small content is added.",
+    "Tier names for 3 and 4 are still proposals (names cards are open)."
+   ],
+   "images": [
+    {
+     "file": "reports/board/img/Systems - Tier pacing vs plan.png",
+     "caption": "Minute each tier is reached: the 8-12 h plan (grey) vs today's build with the planned content (orange)"
+    }
+   ],
+   "table": {
+    "columns": [
+     "",
+     "Fast",
+     "Middle",
+     "Slow"
+    ],
+    "rows": [
+     [
+      "Tier 3",
+      "~125",
+      "~140",
+      "~210"
+     ],
+     [
+      "Tier 4",
+      "~175",
+      "~215",
+      "~330"
+     ],
+     [
+      "Content ends",
+      "~220",
+      "~280-300",
+      "~380"
+     ],
+     [
+      "New thing every",
+      "~5 min",
+      "~7 min",
+      "~12 min"
+     ],
+     [
+      "More tiers needed for 8 h",
+      "most",
+      "fewer",
+      "fewest"
+     ]
+    ]
+   },
+   "recommended": "middle",
+   "options": [
+    {
+     "id": "fast",
+     "label": "Keep it fast",
+     "detail": "Leave research as it is and plan more tiers after tier 4.",
+     "examples": [
+      "Busiest feel",
+      "Most new content to make"
+     ]
+    },
+    {
+     "id": "middle",
+     "label": "A bit slower",
+     "detail": "Research 1.5x longer from tier 2 on, and plan some more tiers.",
+     "examples": [
+      "Still a new thing every ~7 min",
+      "Content lasts ~5 hours"
+     ]
+    },
+    {
+     "id": "slow",
+     "label": "Match the plan",
+     "detail": "Stretch research to hit the plan's minutes (210 / 330).",
+     "examples": [
+      "Least new content needed",
+      "Long quiet gaps unless we add small content"
+     ]
+    }
+   ],
+   "report": "reports/explore/Systems - Tier 4 content plan.md"
+  }
+ ],
+ "needs": "A pick (explore draft, PROPOSED)."
+}

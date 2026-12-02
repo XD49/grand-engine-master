@@ -102,3 +102,18 @@ Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight ret
 - DECIDED 2026-12-03 20:16-20:17: of-sys-third-hour = GROW; of-sys-tier3-resource = CLINKER. Marked in both explore files. Coder spec: reports/Systems - Tier 3 and Grow Coder spec.md ([BUILD]/[NUMBER] tags; tier_cols 2,5,8 + tier_pry_min 0,0,330; Grow table nests 6-11; steel window steel_red_margin 8; clinker drop/burn; 2 recipes + forge; 9 techs.csv rows; tiers.csv tier 3 target 210->125). GM asked for the 9 tech names (pending). Uncommitted.
 - GM tech names folded into the Coder spec (Hot casting, Clinker firing, Steel plate, Refining IV, Heat cores, Bolted plating, Steam lines, Heavy charges, Engine tolerance IV); fired steel -> tempered steel (TemperedSteel, tempered_share); tier 3 = "Clinker and the north". Uncommitted.
 - Card board/of-sys-tier3-names.json (all GM names* / change some / wait; 11 names + tier 3 row). Uncommitted.
+
+## 2026-12-03 (night): STOP POINT (chat long)
+- Done and committed by the Lead: second- and third-hour sheets, bot brief P1+P2, new-knobs spec, tier 3 plan (CLINKER, DECIDED), GROW (DECIDED), Tier 3 and Grow Coder spec (a1973b2), names card of-sys-tier3-names (2d76eec, on the board).
+- Waiting on the director: of-sys-first-hour, of-sys-d1-fillers, of-sys-second-hour, of-sys-tier3-names, concept 13 + B (Art).
+- When names are picked: update spec §6/§8 and tiers.csv row if any change.
+- Ideas for the next queue (ask the Lead first): tier 4 "The logistics leap" content plan (side 4 bar waits at 330); fourth-hour sheet once tier 3 is built; Seizer v2 vs concept 13 if Art picks it.
+- Queue otherwise empty.
+- Tier 4 content plan: explore/Systems - Tier 4 content plan.md (PROPOSED; A engine ring* (heat-driven loop belt) / B line shafts / C long tunnels; drive chain, ring junction, clinker boiler; cols 9-11 8 techs; tier 4 ~175-220 if tier_pry_min third value -> 0; pacing question: build ~1.7x faster than 8-12 h plan). Card board/of-sys-tier4-leap.json (placeholder names; GM asked). Uncommitted.
+- Tier 4 plan v2: GM lore folded in; pick changed A -> B Line Shafts (A Ring Belt = banned Frostpunk ring layout risk). Shafts from each open face socket drive a trunk belt (x2 hot, x0.5 cold) + machine bonus; drive chain, line shaft, shaft bearing (raid target), clinker boiler. Row "Shafts and the west". GAP: west has no lore/resource (needs director yes). Card updated. Uncommitted.
+- Design - enemy concepts.md: STALE line added (nests Locked: 1-5 + Grow 6-11). Tier 4 option C renamed Underrun (GM, UI 11-char limit) in plan + card. Uncommitted.
+- Images: board/img/Systems - Tier 4 leap options.png (shafts / broken ring / underrun), board/img/Systems - Tier pacing vs plan.png. Card board/of-sys-pacing.json (fast / middle* (research x1.5 from tier 2) / slow; estimates). Uncommitted.
+- of-sys-tier3-names DECIDED (all GM names, Clinker and the north, tempered steel): marked in spec §6/§8 and tier 3 plan. Uncommitted.
+- West face check: explore/Systems - West face Drive End salvage check.md (GM option A works: 16 bronze bearing blocks (west 7, others 3 each) along face shaft lines, wake at tier 4, hold E 4 s after lineshafts -> 1 Shaft bearing, Noise 5; ~half of tier 4 bearings; B coolant sketched as tier 5). Uncommitted.
+- P3 checklist: explore/Systems - Bot run checklist P3 (tier 3 + Grow).md (preflight ticks, builds T/G/G-slow x seeds 0-3 x 180 min, logs, pass/fail P3-1..10 with owner). Uncommitted.
+- Tier 5 coolant names from GM folded into the salvage check §6 (held). Uncommitted.

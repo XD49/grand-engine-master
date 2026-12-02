@@ -9,7 +9,7 @@ The rules are in:
 - `reports/explore/Systems - Third hour pacing sheet.md` §4;
 - `reports/explore/Systems - Tier 3 content plan.md` (v2).
 
-**All numbers and names are PROPOSED** until bot P3 checks them.
+**Names are DECIDED** (of-sys-tier3-names). **Numbers are PROPOSED** until bot P3 checks them.
 
 **Tags used below:**
 - **[BUILD]**: a Coder must write code.
@@ -134,7 +134,7 @@ Today only tier 1 earns a pry bar (`Fight.cs:569–576`, `Tier1Done`, `Tier1Cols
 
 **techs.csv rows [NUMBER]:**
 - Columns: `id,name,col,slot,prereq,cost,embers,time,desc`.
-- Names come from GM (§8, PROPOSED); ids are final.
+- Names are DECIDED (§8); ids are final.
 - Slots: next free in the column.
 
 | id | name (GM) | col | prereq | cost | embers | time | what it does |
@@ -160,7 +160,7 @@ Research time: 8 techs in columns 6–8 ≈ 2,700 s (~45 min on one lab), plus s
 | 3 | **Clinker and the north** (today "The new resource") | **210 → 125** | sides:3 | target matches the decided content (the director saw ~125 on the card) |
 | 4 | The logistics leap | 330 | sides:4 | unchanged. Tier 3's pry bar waits until 330 (`tier_pry_min`) |
 
-## 8. Names (GM, PROPOSED, 2026-12-03)
+## 8. Names: DECIDED (director, of-sys-tier3-names, 2026-12-03: all of GM's names)
 - **Techs:** in the techs.csv table (§6). The existing series are kept: Refining IV, Engine tolerance IV.
 - **Parts:**
   - FiredSteel is renamed **tempered steel** (`TemperedSteel`; temper is a smith's word and matches the Master's temper-band mark);
