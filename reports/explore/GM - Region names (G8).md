@@ -11,4 +11,4 @@
 
 **Why A:** B and C each clash with words that are already on screen or Locked. A is plain and already in use.
 
-**Note:** my old lore region map (`Mechanist - lore region map.png`) still shows the stale names "the Last Exhaust" and "the Waking Engine". It is not used on this card. It needs a STALE note if anyone reuses it.
+**Note:** my old lore region map (`Mechanist - lore region map.png`) still shows the stale names "the Last Exhaust" and "the Waking Engine". It is not used on this card. It needs a STALE note if anyone reuses it. **12-03: STALE note added to `Mechanist - Lore whole picture v0.md`.**

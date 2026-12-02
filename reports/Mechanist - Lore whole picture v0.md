@@ -5,6 +5,8 @@ Grand Mechanist, 2026-12-01. One page: the whole story at a glance, before any d
 > **Catch-up 2026-12-02 (office GM):** Knocker and Noise are now marked locked. The Glowplug, the Blow-by, the Gasket and the warm ring are added with their Locked rows. The Backdraught, the Governors, the Vigil, the Awakening and the Sleeper are tagged DRAFT. "Waking Engine" in older text = the Grand Engine.
 Pictures: `reports/board/img/Mechanist - lore timeline.png` and `reports/board/img/Mechanist - lore region map.png`.
 
+> **STALE (12-03, GM):** both pictures are old. The region map still says "the Last Exhaust" (now **the Cold Smoke**, locked gm-edge-name 12-01) and "the Waking Engine" (now **the Grand Engine**). The timeline says "Waking Engine" and "Grand Ignition". Do not use them as they are (ch1 GAP 1, ch2). Region names: see `explore/GM - Region names (G8).md` (on the board).
+
 ## 1. The gods: the God Engines (locked 2026-12-01, gm-who-is-who)
 - **The world's gods are many giant engines, the God Engines**, one at the heart of each holy place. Their heat kept the world warm, their coolant was its rivers, and while they ran the ground gave ore and the fires stayed lit. They never spoke; they ran.
 - **They are stalled now.** The world is only coasting, slowly running down and cooling.
