@@ -123,6 +123,7 @@ def plate(cu, cw, col, row, hu=0.025, hw=0.025, y=0.0, t=0.004, inner=False):
     f += [(11, 10, 9, 8), (8, 9, 5, 4), (9, 10, 6, 5), (10, 11, 7, 6), (11, 8, 4, 7)]   # back +y, sides outward
     return v, f, uv
 
+DIAL_FLIP = {"Dial_Bezel", "Dial_Face", "Dial_Ring", "Dial_Red", "Dial_Ticks"}
 def obj(name, parts, key, parent=None, loc=(0, 0, 0), rot=None):
     """parts in the parent's frame; the object's origin goes to loc (its pivot), verts are stored relative to it"""
     V, F, UV, has_uv = [], [], [], any(p[2] is not None for p in parts)
@@ -130,6 +131,7 @@ def obj(name, parts, key, parent=None, loc=(0, 0, 0), rot=None):
     for v, f, uv in parts:
         k = len(V); V += [tuple(Vector(p) - o) for p in v]; F += [tuple(i + k for i in fc) for fc in f]
         UV += (uv if uv is not None else [(0.0, 0.0)] * len(v))
+    if VER >= "v04" and name in DIAL_FLIP: F = [tuple(reversed(fc)) for fc in F]   # v04+: the dial slabs were wound inward too
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.update()
     if has_uv:
         lay = me.uv_layers.new(name="UVMap")
@@ -161,7 +163,8 @@ def build():
     prof = [(-BD, 0.0), (BD, 0.0), (BD, ZB), (-BD, ZF)]             # (y, z), front at -y
     v = [(x, y, z) for x in (-BW, BW) for y, z in prof]
     f = [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
-    body = [(v, [tuple(reversed(x)) if i == 0 else x for i, x in enumerate(f)], None)]
+    # v03+: all 6 prism faces reversed so they wind outward (v01-v02 had faces 1-5 inward: the box looked inside-out in Unity)
+    body = [(v, [tuple(reversed(x)) if (i == 0 or VER >= "v03") else x for i, x in enumerate(f)], None)]
     body += [box((-BW - 0.04, -BD - 0.04, 0), (BW + 0.04, BD + 0.04, 0.08))]
     obj("Lectern", body, "body", root)
     obj("Lectern_Plus", [box((-0.03, -BD - 0.012, 0.22), (0.03, -BD, 0.40)), box((-0.09, -BD - 0.012, 0.28), (0.09, -BD, 0.34))], "brass", root)
