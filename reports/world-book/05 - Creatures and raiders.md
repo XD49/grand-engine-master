@@ -54,9 +54,12 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 | **Sound** (DRAFT hooks) | **Every step is a deep knock**: the sound is its warning, heard off-screen first. Its charge = the knock speeding up like an engine about to fail | Loop names v2 §2 |
 | **On screen** | "Knocker"; the red spiked marker | UI HUD v1 §4 |
 
-## 5b. The Seizer (giant rung; name DECIDED 12-02 of-gm-names-4)
+- **Model (12-03, not final):** the AI model route is being tested through production on the director's own Tripo Knocker (clean-up, Blender rig, animations, Unity check). The model pick is not final; the look rows above stand.
+
+## 5b. The Seizer (giant rung; name DECIDED 12-02 of-gm-names-4; look v1 DECIDED 12-03)
 - **Decided (size card, option B, 2026-12-02):** a giant nest guard **from the second nest on**. The first nest keeps its herald Knocker.
-- **Shape (GM, Systems and Art agree):** 8-10 m tall, ~5 m wide, ~9 m long side-on; a walking engine block with a high hump of dead cylinder heads; never a cube.
+- **Look: v1, the low crawler (DECIDED, director, 12-03):** a four-legged crawler like a dragon, with crab claws raised like a scorpion's. Art's refined sheet is on the board as of-art-seizer-v1-refined (still open): ~9 m long, back ~3.5 m high, claws raised to 8-10 m, ~5 m wide; the firebox door low in the chest (~2.3 m up), with a climb from the tail along the back of cylinder heads.
+- **Shape (GM, Systems and Art agree):** 8-10 m tall, ~5 m wide, ~9 m long side-on; a walking engine block with a high hump of dead cylinder heads; never a cube. **GAP (12-03, not fixed):** "8-10 m tall" and "a high hump" were written for the old upright block. With v1 the 8-10 m is the raised claws and the back is ~3.5 m (Art's sheet). The engine-block lore (dead cylinder heads along the back) still fits. Art and Systems confirm when the refined sheet is decided.
 - **Lore:**
   - a dead Ancient engine block the Siphons feed with stolen fire;
   - lying at the nest, it is the nest's heart, so the "missing beats" sound (P5-3) is this engine;

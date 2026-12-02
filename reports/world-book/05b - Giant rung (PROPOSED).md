@@ -1,4 +1,5 @@
 # World Book 5b: The giant rung, a nest guard (PROPOSED)
+**Update 2026-12-03 (director):** the look is **v1, the low crawler** (a four-legged dragon shape, crab claws raised like a scorpion's). Art's refined sheet is on the board (of-art-seizer-v1-refined, still open). **STALE:** §4's "walking engine block" shape below was written for the upright block; ch5 §5b has the current state.
 **Lead:** GM. For the size-study card (option B), 2026-12-02. **Update 2026-12-02: the director picked B on the size card.** The giant rung is **decided direction** (a nest guard from the second nest on), and the decided parts now live in **ch5 §5b**. **Update 2026-12-02 18:06Z: the name "the Seizer" is DECIDED** (director, of-gm-names-4); the Big End and the Hydrolock are dropped. The violet firebox is still PROPOSED until Art's colour card. This page stays as the working notes.
 
 Size and toughness numbers belong to Systems' ladder and Art's size chart; this page gives only lore, a name, the game idea and an art idea. It follows the family rule (P5-1): **the name is an engine word for what it does to you.**
