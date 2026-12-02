@@ -240,7 +240,8 @@ const GAME={
   strike:{dShort:4,dClean:8,dPerfect:14,dOver:8,rShort:3.5,rClean:5,rPerfect:6.5,rOver:5,delay:2,overDelay:3.5,missLo:4,missHi:7,cap:3,powerPer:0.08,powerCap:1.8},
   raids:{firstLo:300,firstHi:420,gapCalm:240,gapHot:120,jitter:0.35,sizeBase:2,sizePerAtt:10},
   sound:{preset:"thumper",style:"A",start:"crank",curveMode:"natural",points:null,punch:1,topEnd:1,weight:1,revSpeed:1,gearSlow:0.25,gearDrop:0.62,gears:5,
-    pipe:1,muffle:1500,rough:0.15,misfire:0.03,crankCatch:0.6,crankPush:0.18,size:0.5,blast:0.6,fast:0,chamber:0.4,open:0.15,verb:0.15,space:0.5,shell:0.5,boomLvl:0.6,carLayer:0.5,revFade:1,carBy:0.35,autoLvl:1,engLvl:1,eqBass:-2,eqTreble:2,duck:0.55,cueLvl:1.6}
+    pipe:1,muffle:1500,rough:0.15,misfire:0.03,crankCatch:0.6,crankPush:0.18,size:0.5,blast:0.6,fast:0,chamber:0.4,open:0.15,verb:0.15,space:0.5,shell:0.5,boomLvl:0.6,carLayer:0.5,revFade:1,carBy:0.35,autoLvl:1,engLvl:1,eqBass:-2,eqTreble:2,duck:0.55,cueLvl:1.6,
+    heatLvl:1,heatIdle:0.2,heatTone:1,heatTick:1,heatHiss:1,heatKnock:1,heatBuild:1}
 };
 const SPEC={
   engine:[["revTime","Rev time (s to full)",0.5,2.5,0.05],["winCenterLo","Green zone: earliest spot",0.3,0.97,0.01],["winCenterHi","Green zone: latest spot",0.3,0.97,0.01],
@@ -257,7 +258,9 @@ const SPEC={
     ["pipe","Exhaust pipe length ×",0.4,2.2,0.05],["muffle","Muffler (lower = deeper)",300,4000,50],["rough","Roughness",0,0.6,0.01],["misfire","Misfires",0,0.2,0.005],
     ["crankCatch","Crank speed to catch (share of idle)",0.2,1,0.05],["crankPush","Crank push per tap",0.05,0.5,0.01],["size","Engine size (m): 0.5 car, 30 building",0.5,30,0.5],["blast","Big bangs: crack and debris (highs)",0,1,0.05],["fast","Big engine revs: 0 real (slow), 1 as fast as a car",0,1,0.05],
     ["chamber","Muffler chamber ring (its size follows the engine)",0,1,0.05],["open","Straight pipe (lets sound skip the muffler)",0,1,0.05],["shell","Block crack (part of each bang comes off the engine, not the pipe)",0,1,0.05],
-    ["boomLvl","Explosion loudness",0,1.5,0.05],["carLayer","Car engine layer on top (big engines)",0,1.5,0.05],["revFade","Rev crossfade: low revs explode, high revs sound like the car",0,1,0.05],["carBy","Car fully takes over by (share of the rev range)",0.1,1,0.05],["autoLvl","Auto level (evens out engines and sizes)",0,1,0.05],["engLvl","Engine level",0,1.5,0.05],["eqBass","Engine bass (dB)",-12,6,1],["eqTreble","Engine treble (dB)",-6,9,1],["duck","Engine dips under result sounds",0,0.95,0.05],["cueLvl","Result sound level",0,3,0.1],["verb","Reverb amount",0,1,0.05],["space","Reverb space: shed to cathedral",0,1,0.05]]
+    ["boomLvl","Explosion loudness",0,1.5,0.05],["carLayer","Car engine layer on top (big engines)",0,1.5,0.05],["revFade","Rev crossfade: low revs explode, high revs sound like the car",0,1,0.05],["carBy","Car fully takes over by (share of the rev range)",0.1,1,0.05],["autoLvl","Auto level (evens out engines and sizes)",0,1,0.05],["engLvl","Engine level",0,1.5,0.05],["eqBass","Engine bass (dB)",-12,6,1],["eqTreble","Engine treble (dB)",-6,9,1],["duck","Engine dips under result sounds",0,0.95,0.05],["cueLvl","Result sound level",0,3,0.1],["verb","Reverb amount",0,1,0.05],["space","Reverb space: shed to cathedral",0,1,0.05],
+    ["heatLvl","Heat sound: overall (0 = off, the engine sounds as before)",0,1.5,0.05],["heatIdle","Hot idle rise (share of the rev range)",0,0.4,0.01],["heatTone","Hot tone: brighter and rougher",0,1.5,0.05],
+    ["heatTick","Hot iron ticking",0,2,0.05],["heatHiss","Steam hiss and spits",0,2,0.05],["heatKnock","Red-zone knock and rattle",0,2,0.05],["heatBuild","How fast heat builds",0.25,3,0.05]]
 };
 
 // ================= keys (game actions from In.cs) =================
@@ -452,7 +455,7 @@ STAGE.engine={
     <div class="state idle" id="eState">Engine never lit</div>
     <div class="machines" id="eMach" aria-label="Machines"><span class="note" style="margin-right:4px">Machines</span><i></i><i></i><i></i><i></i><i></i><i></i><span class="note" id="eMachV" style="margin-left:6px">100%</span></div>
     <div class="row" style="margin-top:10px"><label class="note">Tier (adds to strike power) <select id="eTier">${[0,1,2,3,4,5,6].map(t=>`<option${t===E.tier?" selected":""}>${t}</option>`).join("")}</select></label>
-      <span class="note">Left out of the toy: heat, charges, meltdowns, the combo arm.</span></div>
+      <span class="note">Left out of the toy: charges, meltdowns, the combo arm. Heat is on Sound &amp; motion.</span></div>
    </div></div>
    <div>${feelHTML("engine")}</div>
   </div>`,
@@ -652,7 +655,7 @@ function rebuildCurve(){ TQ=curvePts(); const L=live.engine, c=(L.winCenterLo+L.
   for(let i=0;i<n;i++){ T+=(c-a)/n/torque(a+(c-a)*(i+0.5)/n); } TQK=T/(L.revTime*0.9); }
 
 const EN={state:"off",x:0,thr:0,gas:false,gear:1,center:0.76,crank:0,dying:false,hold:0,holding:false,steps:0,combo:0,best:0,idleT:0,lim:0,bog:0,relX:0,relT:-9,
-  lastChuff:-9,angle:0,vang:0,lastFireV:[],shake:0,puffs:[],trace:[],marks:[],time:0,lightN:0};
+  lastChuff:-9,angle:0,vang:0,lastFireV:[],shake:0,puffs:[],trace:[],marks:[],time:0,lightN:0,heat:0,heatHold:false,heatDrag:false};
 const SND={on:true,vol:0.5,cues:true,ticks:true,shake:true,kit:"files"}; // kit: "files" (the director's recorded gear shifts, good, bonus and fail sounds + our bangs), "mech" (all synthesised iron), "classic" (the first chimes)
 function rpmNow(){ const P=preset(); if(EN.state==="crank") return EN.crank*P.idle; if(EN.state!=="run") return 0; return P.idle+EN.x*(P.red-P.idle); }
 function rollWin(){ const L=live.engine; EN.center=L.winCenterLo+Math.random()*Math.max(0,L.winCenterHi-L.winCenterLo); EN.lightN=0; }
@@ -680,6 +683,7 @@ function soundTick(dt){
     if(EN.idleT>=L.coldAfter) stall(`Stalled: it sat at idle for ${L.coldAfter} s.`);
     const ls=lightsState(); if(EN.gas&&!ls.m&&ls.n>EN.lightN){ for(let i=EN.lightN;i<ls.n;i++) tickCue(i); } EN.lightN=ls.m?10:ls.n;
   } else EN.thr=0;
+  heatTick(dt);
   // crank angle: real for the start, capped for the picture
   const rpm=rpmNow(), dReal=rpm/60*360*dt, dVis=Math.min(dReal,1440*dt);
   if(EN.state==="crank"&&dReal>0){ const rel=((EN.angle)%720+720)%720; if(rel+dReal>=720){ EN.lastChuff=EN.time; EN.puffs.push(puff(0,0.4));
@@ -690,7 +694,7 @@ function soundTick(dt){
   EN.vang=(EN.vang+dVis)%720; EN.shake*=Math.pow(0.0005,dt);
   for(const p of EN.puffs){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; } EN.puffs=EN.puffs.filter(p=>p.t<0.9);
   EN.trace.push([EN.time,EN.x,EN.center]); while(EN.trace.length&&EN.trace[0][0]<EN.time-6) EN.trace.shift(); EN.marks=EN.marks.filter(m=>m[0]>EN.time-6);
-  drawSound(); drawLights(); drawCurve(); drawTrace(); sndRead(); sndState(); if(page==="dash") dashDraw(dt);
+  drawSound(); drawLights(); drawCurve(); drawTrace(); sndRead(); sndState(); heatUI(); if(page==="dash") dashDraw(dt);
   const hb=$("#snHold"); if(hb) hb.style.width=(EN.holding?Math.min(1,EN.hold)*100:0)+"%";
 }
 function puff(c,str){ return {c,t:0,x:0,y:0,vx:(Math.random()-0.3)*30,vy:-40-30*str,s:str}; }
@@ -709,12 +713,13 @@ function resolveShift(r,x){ const s=live.sound, P=preset();
   const top=EN.gear>=s.gears, rpm=rpmNow();
   if(!top){ EN.x=Math.max(0,(rpm*s.gearDrop-P.idle)/(P.red-P.idle)); EN.gear++; } else EN.x=Math.max(0,EN.x*0.8);
   if(r===0) EN.bog=0.35; if(r===3) EN.lim=0.3;
+  heatShift(r);
   cue(r);
   const g=top?"top gear":"gear "+EN.gear;
   sndFlash(r===2?`PERFECT · into ${g} · combo ${EN.combo}`:r===1?`CLEAN · into ${g} · combo ${EN.combo}`:r===0?"SHORT: shifted too early, the engine bogs. Combo lost.":"OVER-REV: you hit the limiter. Combo lost.",
     r===2?"var(--ok)":r===1?"var(--info)":r===0?"var(--muted)":"var(--bad)");
   rollWin(); drawLights(); }
-function shipBurn(){ dbgIn("ship"); const S=live.strike;
+function shipBurn(){ dbgIn("ship"); heatVent(); const S=live.strike;
   if(EN.steps>=1){ const p=Math.min(S.powerCap,1+S.powerPer*(EN.steps+E.tier));
     if(store.length<S.cap){ store.push(p); sndFlash(`Shipped ${EN.steps} shift${EN.steps>1?"s":""}: stored a strike of power ${p.toFixed(2)}.`,"var(--ok)"); }
     else{ let lo=0; for(let i=1;i<store.length;i++) if(store[i]<store[lo]) lo=i; if(store[lo]<p){ store.splice(lo,1,p); sndFlash(`Shipped: swapped your weakest strike for ${p.toFixed(2)}.`,"var(--ok)"); } else sndFlash(`Shipped: strikes full (${S.cap}).`,"var(--muted)"); } }
@@ -728,7 +733,7 @@ function crankTap(){ const s=live.sound; if(EN.state==="run") return;
   const inTime=EN.crank>0.05&&EN.time-EN.lastChuff<0.16; EN.state="crank"; EN.dying=false;
   EN.crank=Math.min(1.2,EN.crank+s.crankPush*(inTime?1.7:1)*(1-0.4*EN.crank)); crankCue();
   if(inTime) sndFlash("In time with the chuff: extra spin.","var(--ok)"); }
-function resetSound(){ Object.assign(EN,{state:"off",x:0,thr:0,gas:false,gear:1,crank:0,dying:false,hold:0,holding:false,steps:0,combo:0,perf:0,best:0,idleT:0,lim:0,bog:0,puffs:[],trace:[],marks:[]}); sndFlash("Reset. Engine off."); }
+function resetSound(){ Object.assign(EN,{heat:0,state:"off",x:0,thr:0,gas:false,gear:1,crank:0,dying:false,hold:0,holding:false,steps:0,combo:0,perf:0,best:0,idleT:0,lim:0,bog:0,puffs:[],trace:[],marks:[]}); sndFlash("Reset. Engine off."); }
 
 // ----- sound: our own light engine synth (idea from engine-sim: exhaust pulses through a pipe, then filtered) -----
 let SCOPE=null; // dashboard scope: listens to the engine + cues bus
@@ -758,7 +763,7 @@ function synthVoice(out,sr,P,SY,rpmT,lvl,main,eG){
   // exhaust pipe: a delay that rings at the pipe length (longer on bigger engines)
   const D0=Math.max(8,Math.min(14000,Math.round(P.pipe*s.pipe*sr/1000))), D1=Math.max(8,Math.min(16000,Math.round(D0*1.13)));
   // muffler: a low-pass (the packing) and a chamber that rings; the chamber is as big as the cylinders
-  const a=1-Math.exp(-2*Math.PI*s.muffle*(P.muf||1)/sr);
+  const a=1-Math.exp(-2*Math.PI*s.muffle*(P.muf||1)*HF.bright/sr);
   const fCh=Math.max(16,330/Math.pow(K,0.6)), Q=0.8+7*(s.chamber??0.4), w=2*Math.PI*Math.min(fCh,sr/4)/sr, al=Math.sin(w)/(2*Q), cw=Math.cos(w), A0=1+al;
   const cb0=al/A0, cb2=-al/A0, ca1=-2*cw/A0, ca2=(1-al)/A0, chG=(s.chamber??0.4)*1.5, open=s.open??0.15, shell=s.shell??0.5;
   // (the room / reverb is added once for the whole mix in synthBlock)
@@ -767,7 +772,7 @@ function synthVoice(out,sr,P,SY,rpmT,lvl,main,eG){
   for(let i=0;i<n;i++){
     const u=i/n, rpm=r0+(rpmT-r0)*u, thr=t0+(thrT-t0)*u, dth=rpm/60*360/sr;
     if(dth>0){ for(let c=0;c<N;c++){ const rel=((SY.th-P.fire[c])%720+720)%720; if(rel+dth>=720){
-        let amp; if(run){ const miss=Math.random()<s.misfire||(EN.lim>0&&Math.random()<0.6); amp=miss?0.06:thr*(1+s.rough*(Math.random()*2-1)); } else amp=c===0?0.22:0.12;
+        let amp; if(run){ const miss=Math.random()<s.misfire+HF.miss||(EN.lim>0&&Math.random()<0.6); amp=miss?0.06:thr*(1+(s.rough+HF.rough)*(Math.random()*2-1)); } else amp=c===0?0.22:0.12;
         const b=P.bank[c]; SY.e1[b]+=amp; SY.e2[b]+=amp; if(P.clank) SY.ck+=P.clank*amp*(0.6+0.4*Math.random());
         if(BM){ const e=amp*(0.85+0.3*Math.random()); SY.bA+=e; SY.bB+=e; SY.xA+=e; SY.xE+=e; SY.xS=1; SY.xC+=e; } } }
       SY.th=(SY.th+dth)%720; }
@@ -801,7 +806,8 @@ function synthVoice(out,sr,P,SY,rpmT,lvl,main,eG){
 // the whole sound: the engine voice, the car-size layer on top (big engines), then the room and the output stage
 function synthBlock(out,sr){
   const P=preset(), s=live.sound, n=out.length, run=EN.state==="run", cr=EN.state==="crank";
-  const live_=SND.on&&SP(); const rpmT=live_&&(run||cr)?rpmNow():0;
+  const live_=SND.on&&SP(); heatShape(n,sr); let rpmT=live_&&(run||cr)?rpmNow():0;
+  if(run&&rpmT>0) rpmT+=HF.floor*(1-EN.x)*(P.red-P.idle); // a hot engine idles higher (sound only: the needle and pull curve stay as they are)
   // crossfade by revs: low revs = big explosions, high revs = the car engine takes over
   const fr=rpmT>0?Math.max(0,Math.min(1,(rpmT-P.idle)/(P.red-P.idle))):0; SY.fr=(SY.fr??0)+(fr-(SY.fr??0))*0.35;
   const xf=(P.k||1)>1?(s.revFade??1):0, g=Math.min(1,SY.fr/Math.max(0.05,s.carBy??0.35)), eG=(1-xf)+xf*(0.04+1.36*Math.cos(g*Math.PI/2)), cG=(1-xf)+xf*(0.3+1.1*Math.sin(g*Math.PI/2));
@@ -827,6 +833,71 @@ function synthBlock(out,sr){
     const yy=y*1.6; SY.lv=(SY.lv??0.1)+aT*(yy*yy-(SY.lv??0.1));
     if(SY.lv>4e-4){ const want=Math.max(0.3,Math.min(4,Math.pow(0.42/Math.sqrt(SY.lv),AL))); SY.ag=(SY.ag??1)+gT*(want-(SY.ag??1)); }
     out[i]=live_?Math.tanh(yy*(SY.ag??1))*0.6:0;
+  }
+  if(live_) heatLayer(out,sr,P); }
+// ----- heat: how it builds (lab toy) and how it sounds -----
+// Heat uses the game's scale (engine.Tell): 0 cold, 0.75 the red zone starts, 1 the limit, 1.2 the most.
+const ss=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+const setHeat=h=>{ EN.heat=Math.max(0,Math.min(1.2,h)); };
+const HEAT_STEP=[0.035,0.065,0.055,0.14]; // per shift: short, clean, perfect, over-rev
+function heatShift(r){ if(!EN.heatHold) setHeat(EN.heat+HEAT_STEP[r]*(live.sound.heatBuild??1)); }
+function heatVent(){ HV.vent=Math.min(1,EN.heat*1.3); if(!EN.heatHold) setHeat(EN.heat*0.4); } // shipping blows off steam
+function heatTick(dt){ if(EN.heatHold||EN.heatDrag) return; const b=live.sound.heatBuild??1, h=EN.heat; let d;
+  if(EN.state==="run") d=b*((EN.gas?0.008:0)+0.06*EN.thr*EN.x*EN.x+(EN.lim>0?0.12:0))-(1-EN.thr)*(0.008+0.02*h);
+  else d=-(0.008+0.03*h);
+  setHeat(h+d*dt); }
+function heatZone(h){ return h<0.25?"cold":h<0.5?"warm":h<0.75?"hot":h<1?"in the red":"past the limit"; }
+function heatUI(){ const r=$("#snHeat"); if(!r) return; if(!EN.heatDrag) r.value=EN.heat;
+  const v=$("#snHeatV"); if(v){ v.textContent=`${EN.heat.toFixed(2)} · ${heatZone(EN.heat)}`; v.style.color=EN.heat>=0.75?"var(--bad)":EN.heat>=0.5?"var(--warn)":""; } }
+// what heat does to the engine voice itself, worked out once per audio block
+const HF={floor:0,bright:1,rough:0,miss:0};
+const HV={hs:0,seed:0x2545F491,vent:0,ft:0,ftg:1,fl:1,spit:0,n1:0,n2:0,rl:0,rh:0,rp:0,tk:[0,1,2,3].map(()=>({e:0,p:0,f:0,d:0,n:0})),ti:0,
+  kw:0.3,kd:-1,kg:0,eL:0,e1:0,e2:0,pL:0,p1:0,p2:0,kn:0,dip:0,rc:[new Float32Array(8192),new Float32Array(8192)],rf:[0,0],ri:0};
+function heatShape(n,sr){ const s=live.sound; HV.hs+=(EN.heat-HV.hs)*(1-Math.exp(-n/sr/0.5));
+  const h=HV.hs<0.001?0:HV.hs, on=Math.min(1,s.heatLvl??1), tone=(s.heatTone??1)*on;
+  HF.floor=(s.heatIdle??0.2)*on*Math.min(1,h);
+  HF.bright=1+0.8*tone*ss(0.2,1,h);
+  HF.rough=0.28*tone*ss(0.35,1.05,h);
+  HF.miss=0.07*tone*ss(0.95,1.2,h); }
+function hrnd(){ let x=HV.seed; x^=x<<13; x^=x>>>17; x^=x<<5; HV.seed=x>>>0; return HV.seed/4294967296; } // own noise, so the engine's randomness is untouched
+function knockHit(g){ HV.kg=g*(0.75+0.25*EN.thr)*(0.8+0.35*ss(0.78,1.1,HV.hs)); HV.eL=HV.e1=HV.e2=1; HV.pL=HV.p1=HV.p2=0; HV.dip=1; HV.kn=-1; }
+// the heat layer, added after the engine's own output stage (so auto level never turns the engine down for it)
+function heatLayer(out,sr,P){
+  const s=live.sound, lvl=s.heatLvl??1, h=HV.hs<0.001?0:HV.hs, run=EN.state==="run";
+  if(lvl<=0||(h===0&&HV.vent<0.001)) return;
+  const hiss=0.22*(s.heatHiss??1)*lvl*ss(0.38,1,h)*(run?1:0.6), ventG=0.45*(s.heatHiss??1)*lvl;
+  const tickRate=run?7*ss(0.28,1,h):(h>0.04?0.4+5*Math.min(1,h):0), tickAmp=0.17*(s.heatTick??1)*lvl;
+  const kAmt=(s.heatKnock??1)*lvl, rattle=run?Math.max(0,Math.min(1,(h-0.7)/0.4))*0.18*kAmt:0;
+  const kRate=run&&h>=0.78?1.1+3.4*ss(0.78,1.15,h):0;
+  const lp=f=>1-Math.exp(-2*Math.PI*f/sr), a6=lp(6000), a18=lp(1800), a35=lp(3500), a5=lp(500), flA=lp(4), dec=t=>Math.exp(-1/(t*sr));
+  const dSpit=dec(0.05), dVent=dec(0.32), dL=dec(0.07), d1=dec(0.09), d2=dec(0.045), dDip=dec(0.06);
+  const rsc=(0.35+1.65*(s.space??0.5))*sr/44100, D=[Math.round(1116*rsc),Math.round(1356*rsc)], room=Math.min(1,(s.verb??0.15)*2.5);
+  if(!kRate){ HV.kw=0.3; HV.kd=-1; }
+  for(let i=0;i<out.length;i++){
+    // steam: a band of noise that weeps unevenly, spits near the red, and blows off hard on a ship
+    if(--HV.ft<=0){ HV.ftg=0.45+0.9*hrnd(); HV.ft=sr*(0.05+0.2*hrnd()); }
+    HV.fl+=flA*(HV.ftg-HV.fl); if(run&&hrnd()<1.3*ss(0.65,1.1,h)/sr) HV.spit=1; HV.spit*=dSpit; HV.vent*=dVent;
+    const w=hrnd()*2-1; HV.n1+=a6*(w-HV.n1); HV.n2+=a18*(HV.n1-HV.n2);
+    const steam=(HV.n1-HV.n2)*(hiss*(HV.fl+2.2*HV.spit)+ventG*HV.vent);
+    // hot iron ticking as it swells (running) and shrinks (cooling)
+    if(hrnd()<tickRate/sr){ HV.ti=(HV.ti+1)&3; const t=HV.tk[HV.ti]; t.f=[1900,2600,3400,4700][(hrnd()*4)|0]*(0.96+0.08*hrnd())*(run?1:0.8+0.2*Math.min(1,h)); t.e=tickAmp*(0.35+0.65*hrnd()); t.d=dec(0.004+0.014*hrnd()); t.p=0; t.n=Math.round(0.0012*sr); }
+    let tick=0; for(const t of HV.tk){ if(t.e<1e-4) continue; t.p+=2*Math.PI*t.f/sr; tick+=t.e*(Math.sin(t.p)+0.45*Math.sin(2.76*t.p)); if(t.n>0){ t.n--; tick+=1.4*t.e*(hrnd()*2-1); } t.e*=t.d; }
+    // loose tin rattling three times per idle turn
+    HV.rp=(HV.rp+P.idle/60*3/sr)%1; let rat=0;
+    if(rattle>0){ HV.rl+=a35*((hrnd()*2-1)-HV.rl); HV.rh+=a5*(HV.rl-HV.rh); rat=(HV.rl-HV.rh)*1.4*rattle*(HV.rp<0.5?1:0.2); }
+    // the warning knock: a heavy blow inside the iron; the engine flinches with each one
+    if(kRate){ HV.kw-=1/sr; if(HV.kw<=0){ knockHit(1); HV.kw=(0.85+0.3*hrnd())/kRate; if(h>0.97) HV.kd=0.09; } if(HV.kd>0){ HV.kd-=1/sr; if(HV.kd<=0) knockHit(0.6); } }
+    let knock=0;
+    if(HV.eL>1e-4){ if(HV.kn<0) HV.kn=Math.round(0.003*sr);
+      HV.pL+=2*Math.PI*(72+50*HV.eL*HV.eL*HV.eL)/sr; HV.p1+=2*Math.PI*410/sr; HV.p2+=2*Math.PI*1130/sr;
+      knock=0.42*Math.sin(HV.pL)*HV.eL+0.17*Math.sin(HV.p1)*HV.e1+0.11*Math.sin(HV.p2)*HV.e2; if(HV.kn>0){ HV.kn--; knock+=0.22*(hrnd()*2-1); }
+      knock*=0.9*HV.kg*kAmt; HV.eL*=dL; HV.e1*=d1; HV.e2*=d2; }
+    HV.dip*=dDip;
+    // a little of the same hall around the ticks, steam and knocks
+    const send=tick+knock+0.3*steam; let wet=0;
+    for(let j=0;j<2;j++){ const R=HV.rc[j], y=R[(HV.ri-D[j])&8191]; HV.rf[j]=y*0.65+HV.rf[j]*0.35; R[HV.ri]=send*0.35+HV.rf[j]*0.55; wet+=y; }
+    HV.ri=(HV.ri+1)&8191;
+    out[i]=out[i]*(1-0.3*HV.dip*Math.min(1,kAmt))+steam+tick+rat+knock+wet*room;
   } }
 function tone(f,d,type,g,at,f2){ if(!AC||!SND.on||!SND.cues&&type!=="tick") return; const t=AC.currentTime+(at||0), o=AC.createOscillator(), v=AC.createGain();
   o.type=type==="tick"?"square":(type||"sine"); o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
@@ -973,6 +1044,14 @@ STAGE.sound={
     <div class="state idle" id="snState"></div>
     <div class="note" id="snDbg" style="margin-top:6px;font-family:var(--mono,monospace);font-size:12px"></div>
    </div>
+   <h3>Heat</h3>
+   <div class="card">
+    <div class="row" style="justify-content:space-between"><span class="note">Builds as you rev and shift, vents when you ship</span><b id="snHeatV" style="font-family:var(--mono);font-size:13px"></b></div>
+    <input type="range" id="snHeat" min="0" max="1.2" step="0.01" value="${EN.heat}" style="width:100%;accent-color:var(--bad)" aria-label="Engine heat, 0 cold to 1.2 past the limit">
+    <div style="display:flex;height:6px;border-radius:3px;overflow:hidden" aria-hidden="true" title="cold, warm, hot, red, past the limit"><i style="flex:25;background:var(--sunk)"></i><i style="flex:25;background:var(--warn-soft)"></i><i style="flex:25;background:var(--warn)"></i><i style="flex:25;background:var(--bad)"></i><i style="flex:20;background:var(--bad);filter:brightness(0.6)"></i></div>
+    <div class="row" style="margin-top:8px"><label class="note"><input type="checkbox" id="snHeatHold"${EN.heatHold?" checked":""}> Hold it here</label><button class="btn small" id="snHeatCool" type="button">Cool it right down</button></div>
+    <p class="note" style="margin-bottom:0">Drag to test by hand. Start the engine to hear it all; switched off, a hot engine ticks and hisses as it cools. Tune it under Heat sound on the Tune tab.</p>
+   </div>
    <h3>How hard the engine pulls at each speed</h3>
    <div class="card"><canvas id="sndCurve" aria-label="Pull curve. Drag a dot to draw your own."></canvas>
     <div class="row" style="margin-top:6px"><span class="note">Curve</span><div class="seg" id="snCurve"><button type="button" data-v="natural">Natural (simulated)</button><button type="button" data-v="hand">Hand-drawn</button></div>
@@ -1007,6 +1086,12 @@ STAGE.sound={
   document.querySelectorAll('input[name="snStyle"]').forEach(r=>r.addEventListener("change",()=>{ setS("style",r.value); EN.gas=false; renderStage(); }));
   $("#snOn").addEventListener("change",e=>{ SND.on=e.target.checked; if(SND.on) ensureAudio(); });
   $("#snVol").addEventListener("input",e=>{ SND.vol=+e.target.value; if(MASTER) MASTER.gain.value=SND.vol; });
+  const hr=$("#snHeat"), heatDrop=()=>{ EN.heatDrag=false; };
+  hr.addEventListener("pointerdown",()=>{ EN.heatDrag=true; ensureAudio(); }); ["pointerup","pointercancel","change","blur"].forEach(t=>hr.addEventListener(t,heatDrop));
+  hr.addEventListener("input",()=>{ ensureAudio(); setHeat(+hr.value); heatUI(); });
+  $("#snHeatHold").addEventListener("change",e=>{ EN.heatHold=e.target.checked; });
+  $("#snHeatCool").addEventListener("click",()=>{ setHeat(0); heatUI(); });
+  heatUI();
   $("#snKit").addEventListener("change",e=>{ SND.kit=e.target.value; });
   $("#snKitTry").addEventListener("click",()=>{ ensureAudio(); [2,1,0,3].forEach((r,i)=>setTimeout(()=>cue(r),i*1300)); for(let i=0;i<5;i++) setTimeout(()=>tickCue(i),5400+i*140); });
   $("#snCues").addEventListener("change",e=>SND.cues=e.target.checked); $("#snTicks").addEventListener("change",e=>SND.ticks=e.target.checked); $("#snShake").addEventListener("change",e=>SND.shake=e.target.checked);
@@ -1091,7 +1176,7 @@ function dashPipes(){ const cv=$("#dExh"); if(!cv) return null; const W=cv.clien
   for(let i=0;i<N;i++){ const x=N===1?W/2:W*(0.2+0.6*i/(N-1)); out.push({x,top:H-58,base:H-8,c:i}); } return out; }
 function dashDraw(dt){ if(page!=="dash") return;
   const run=EN.state==="run";
-  const hot=run?Math.max(0,Math.min(1,(EN.x-0.8)/0.2))*(0.3+0.7*EN.thr)+(EN.lim>0?0.6:0):0;
+  const hot=Math.max(run?Math.max(0,Math.min(1,(EN.x-0.8)/0.2))*(0.3+0.7*EN.thr)+(EN.lim>0?0.6:0):0, (live.sound.heatLvl??1)>0?ss(0.4,1.1,EN.heat):0);
   DASH.heat+=(Math.min(1,hot)-DASH.heat)*Math.min(1,dt*(hot>DASH.heat?3:0.7));
   dashFly(dt); dashScope(); dashExh(dt); dashTrace(); }
 const TACH_A=x=>Math.PI*(0.75+1.5*Math.max(0,Math.min(1.04,x)));
@@ -1163,7 +1248,7 @@ function dashExh(dt){ const cv=dashOn("#dExh"); if(!cv) return; const g=cv.getCo
     g.save(); if(f.kind!==2) g.globalCompositeOperation="lighter";
     g.fillStyle=f.kind===1?`rgba(220,240,255,${(0.85*k).toFixed(3)})`:f.kind===0?`rgba(255,${Math.round(120+100*k)},40,${(0.8*k).toFixed(3)})`:f.kind===2?`rgba(140,140,140,${(0.35*k).toFixed(3)})`:`rgba(255,120,60,${k.toFixed(3)})`;
     g.beginPath(); g.arc(f.x,f.y,rad,0,7); g.fill(); g.restore(); }
-  g.fillStyle=css("--muted"); g.font="11px "+css("--mono"); g.fillText(DASH.heat>0.5?"pipes glowing: near redline":"",10,16); }
+  g.fillStyle=css("--muted"); g.font="11px "+css("--mono"); g.fillText(DASH.heat>0.5?(EN.heat>=0.75?"pipes glowing: in the red":"pipes glowing: hot or near redline"):"",10,16); }
 function dashTrace(){ const cv=dashOn("#dTrace"); if(!cv) return; const g=cv.getContext("2d"), W=cv.clientWidth, H=170, h=live.engine.winHalf, now=EN.time;
   const X=t=>10+(W-20)*(1-(now-t)/6), Y=x=>H-14-(H-30)*Math.min(1.05,x);
   g.clearRect(0,0,W,H); g.fillStyle=css("--panel"); g.fillRect(0,0,W,H);
@@ -1252,6 +1337,7 @@ function tuneHTML(m){ return `<p class="note" style="margin-top:0">Changes apply
 function mountTune(m){
   const box=$("#tuneBox");
   const sliders=(mm,into)=>{ for(const [k,label,min,max,step] of SPEC[mm]){
+    if(k==="heatLvl"){ const h=document.createElement("h3"); h.textContent="Heat sound"; h.style.margin="6px 0 0"; into.appendChild(h); }
     const l=document.createElement("label");
     l.innerHTML=`<span>${esc(label)}</span><span class="v" id="tv-${mm}-${k}"></span><input type="range" min="${min}" max="${max}" step="${step}" value="${live[mm][k]}" aria-label="${esc(label)}">`;
     into.appendChild(l); const inp=l.querySelector("input");
