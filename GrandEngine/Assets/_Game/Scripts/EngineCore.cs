@@ -573,7 +573,7 @@ namespace GrandEngine
             ceiling = RedStart; // only drawn in the black box (where the red begins)
             grace = RedStart + GraceNow;
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
-            redEmbers = 0; redWarned = false; mendIn = 0;
+            redEmbers = 0; redWarned = false; // mendIn is NOT cleared here: parts loaded before the ignite mend on the ship (integrity-0 mend path); EndRun clears it
             Pushes = 0; Steps = 0; shifts.Clear(); Revving = false; Rev = CatchRev; revThr = 0.6f; bogT = 0f; LastShift = -1; RollWindow(); spooling = false; queuedShift = -1;
             PerfectStreak = 0; BestPerfect = 0;
             VentsLeft = Tune.VentsPerRun;

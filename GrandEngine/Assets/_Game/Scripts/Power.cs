@@ -95,7 +95,10 @@ namespace GrandEngine
             }
             return false;
         }
-        public static float At(Building b) => !Needs(b) ? 1f : Covers(b.Centre) ? Level : 0f;
+        // Locked coder-integrity-0 (director 2026-12-02, option c): integrity 0 = the engine goes dark, not the end of the run. Every
+        // building stops (machines and belts); walls, chests and the engine itself don't. Mending: hand-fed parts + a ship (EngineCore).
+        public static bool Dark => GameState.Integrity <= 0f;
+        public static float At(Building b) => Dark ? (b is Wall || b is Chest || b is Rack || b is EngineCore ? 1f : 0f) : !Needs(b) ? 1f : Covers(b.Centre) ? Level : 0f;
 
         public static void OnShip(float mult) { SurgeMult = Mathf.Max(1f, mult); Surge = SurgeTime; }
         public static void OnMeltdown() { Blackout = BlackoutTime; Surge = 0; }

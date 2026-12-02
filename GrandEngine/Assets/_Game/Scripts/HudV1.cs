@@ -96,6 +96,7 @@ namespace GrandEngine
                 if (Fight.BreachT < 0) { line = $"Get to the {side} seal"; bar = -Fight.BreachT / Fight.BreachWarn; }
                 else { line = $"Hold the {side} seal"; bar = Fight.BreachFill; }
             }
+            else if (Power.Dark) line = "The engine is dark: hand-feed it parts, then ship to mend it"; // Locked coder-integrity-0: one line
             else if (Tutorial.Active) { string r = Tutorial.Shown13; line = r != "" ? r : Tutorial.Line; }
             else line = sh ? $"Wake engine stage {sh.index + 2}: smelt {sh.quota:N0} bars" : "";
             float a = Fight.On && !breach ? 0.55f : 1f;

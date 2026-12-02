@@ -115,6 +115,7 @@ namespace GrandEngine
         void Update()
         {
             Pacing.Tick(Time.deltaTime);
+            if (darkLogged && !Power.Dark) { darkLogged = false; Telemetry.Log("engine_dark_mended", "integrity", GameState.Integrity); } // a ship mended it: everything runs again
             if (over)
             {
                 if (In.Down(K.Confirm)) Restart();
@@ -131,15 +132,16 @@ namespace GrandEngine
             Time.timeScale = 0;
         }
 
-        // Integrity hit 0: the run is over.
+        // Integrity hit 0: the engine goes dark (Locked coder-integrity-0, option c). Not the end of the run: Power.Dark stops every
+        // building until a ship mends integrity above 0. No jump start yet (Systems designs it later). The objective line says what to do.
         public void EngineDark()
         {
-            if (over) return;
-            over = true;
-            EngineTree.GiveCores();
+            if (darkLogged) return;
+            darkLogged = true;
             Telemetry.Log("engine_dark", "stage", index + 1, "runs", GameState.Runs, "meltdowns", GameState.Meltdowns, "researched", Tech.Done.Count);
-            Time.timeScale = 0;
+            EngineCore.I?.Flash?.Invoke("THE ENGINE GOES DARK", new Color(1f, 0.35f, 0.25f));
         }
+        bool darkLogged;
 
         public static void Restart()
         {
