@@ -2,6 +2,35 @@
 
 Grand Mechanist, 2026-12-01. Status: **draft for ideation**, with the director's decisions below. The approved in-game words from 2026-11-30 (Surge, Swell, keys…) are kept as they are.
 
+## Locked names catch-up (GM, office, 2026-12-02)
+Each row cites the `Studio - Locked.md` row it comes from (date + card id). **DRAFT** = no Locked row yet; it waits for a card. Columns: on-screen word · Ancient / lore name · lore line · game job · where it shows.
+
+### Engine parts at each face
+| On screen | Ancient / lore name | Lore line | Game job | Where it shows | Locked by |
+|---|---|---|---|---|---|
+| **bar shelf** | **the Offering Table** (DRAFT, lore only) | One long brass table under the Master's feet; the god lays its gift on it | Bars drop here (one 9×2 shelf per side, 2 m out). Picked by inserter or by hand; sorted iron · any · copper by brass ribs; the pile shows how many bars are there | Alt labels, tutorial lines, HUD tray readouts | 12-02 sys-plates-out P2; 12-02 stair note (sorting); 12-02 rev-playtest-1 (visible pile, picked by hand); 12-02 sys-bar-landing (bars drop from a mouth on the factory side) |
+| **fuel tray / ore tray** | **the Lips** (DRAFT, lore only) | The only part of the god that leans out past its own wall to take the people's offering | Hopper intakes: one 4×2 twin tray per side (fuel 2×2 inside, ore 2×2 outside), 8 feed points; filled by hand (E), belt or inserter | Alt labels, tutorial | 12-02 sys-trays-out A; 12-02 ld-hoppers-v06 |
+| **the Pulpit** (the lever station; "the lever" in prompts) | **the Stroke Pulpit** (full Ancient form DRAFT) | The rite is a climb: the Master stands one step into the god, at its intake stroke, facing its heart | The raised deck set into the face (D-in), reached by two stairs from both ends; F (burn view) works only here | Prompts, tutorial | 12-01 "lever is up on the engine"; 12-02 sys-engine-trays-sym Z2; 12-02 sys-stairs-deck D-in; 12-02 C3 (F only on the Pulpit) |
+| (no word; the lever box) | **the Lectern** | The priest reads the god from it | Slanted lever box: 7 shift lamps, 1-3-4-2 row, rev dial (needle = heat), fuel glass, ratio drum, bars-if-shipped drum, floor throw lever | In the world only; codex later | 12-02 art-leverbox-v01; v02 (glyphs v04 from this Lexicon; needle = heat) |
+| (no words, glyphs only) | Lectern plates: the Watch-lamps, the Verse, the Turn-Eye, the Reckoner, the Offering Tally, the Thirst Glass, the Throw | See "Ancient plates" at the end of this file | Each plate has a glyph; the HUD keeps the plain words (RATIO, BARS IF SHIPPED, FUEL) | Glyphs on the Lectern; names in codex and tooltips only | Glyphs locked 12-02 art-leverbox-v02. **Plate names DRAFT** (lore only) |
+| (no word) | **the Inspection Port** | The hatch a mechanic looks through at the working parts; the Master reads the god through it | Bronze see-through grate in the Pulpit deck, so the Casting Wheel stays visible; 16-tick ring; clockwise four-stroke glyph | In the world; codex | 12-02 sys-stairs-deck D-in; 12-02 art-inspection-port-v01 |
+| (no word yet) | **the Casting Wheel**; lore name **the Offering Wheel** (DRAFT) | Each mould is stamped with the plus: every bar is an offering | Makes the bars, one wheel per side (what goes in on a side comes out on the same side); seen through the Inspection Port and in the REV view | In the world, REV view | 12-01 eng-bar-mechanism M1 |
+
+### Around the engine, raids, enemies
+| On screen | Ancient / lore name | Lore line | Game job | Where it shows | Locked by |
+|---|---|---|---|---|---|
+| **the Gasket** | the Gasket | The seal between the god and the world. The 4 centre ports were the intake roads; the 4 corners line up with the towers (exhaust). The Burnout knocked it down to its footing | The ruined square wall 49 m out from each face, with one 25 m port per face; the player rebuilds walls on its footing ("reseal the Gasket"); walls on the footing can always be built | Build prompts, map, raid lines | 12-02 ld-court-r3 (Gasket on every face); 12-02 port 25 m; 12-02 ld-gasket-far; 12-02 heat = build area (footing exception) |
+| **the Blow-by** (raid fronts; sound and sight first, text only if needed) | the Blow-by | The Cold Smoke leaking past the Gasket, the way burnt gas leaks past piston rings. Siphons and Glowplugs travel inside it | R3 smoke fronts: broad swarms out of a dense, dark rolling bank that shifts each wave. On screen raids say "wave"/"lull", never "surge" | Raid warning, sound, sky | 12-02 ld-raid-routes R3; 12-02 art-blowby-look A |
+| **Glowplug** (pl. Glowplugs) | — | "Siphons want your fuel. Glowplugs want your heat": the Master is the warmest thing outside the engine | The hunter: crouch-and-glow tell, then a pounce at the player; packs of 2-3 | Enemy name, tutorial, codex | 12-01 gm-hunter-name; 12-02 sys-fight-numbers-v1 (hp 6, pounce 25 from 10 m) |
+| (no word; the frost edge itself is the sign) | the warm ring | Frost is the engine's heat made visible; the warmer the god, the further the ring | Heat = power = build area: one circle from the engine centre, lit only in open faces' quarters (south first), growing 15 per stage | Frost on the ground; build preview | 12-02 (director) heat = build area; art-frozen-ground v04; frost-edge |
+| — | **the Sleeper** (DRAFT) | The first God Engine, asleep under Home, felt before it is seen | Reveal R2 (the God Engine under Home); needs more explanation, parked | Later (reveal) | 12-01 gm-god-engine: R1 + R2 locked; the director "likes the Sleeper idea"; the name itself is **DRAFT** |
+
+### Camera and HUD words
+| On screen | Ancient / lore name | Lore line | Game job | Where it shows | Locked by |
+|---|---|---|---|---|---|
+| (team word: **REV view**; no player text) | — | The Master watches the god's working parts while giving the rhythm | Revving always moves the camera to the same section view: square to the cut, 12 mm lens, player at the far right; then a glide to B2 (1.2 s) for the beam | Camera only | 12-02 gm-rev-camera-v2; 12-02 f-cam-any-view |
+| **rev gauge** | (copies the Lectern's Turn-Eye: tick-ring script) | The HUD dial is the Ancients' script | Big gauge on screen only, near the player: rev needle with no smoothing, green shift window, shift lights | HUD | 12-02 rev-gauge-hud |
+
 ## Decided (director, 2026-12-01)
 - **Style:** A (Liturgy) for every player-facing name; B (Old Iron Tongue) for the Ancients only.
 - **Renames, all approved:**
@@ -62,6 +91,8 @@ Grand Mechanist, 2026-12-01. Status: **draft for ideation**, with the director's
 **R8. Existing names that break R1** (decision needed, see section 5): Gleaner, Quickgold, Diver, Foreman, Aurite, Dark shards, "lens / charm / sun keys".
 
 ## 2. Three naming styles (pick one, or one per register)
+
+> **SUPERSEDED (2026-12-02):** the director chose A for player names and B for the Ancients (Locked 12-01 hm-style). The slot names below are old options, not decisions: the god = **the God Engines** (12-01 gm-who-is-who), the relic = **the Grand Engine** (12-01, engine names change), the edge = **the Cold Smoke** (12-01 gm-edge-name). Kept for the record only.
 
 > **Research update (2026-12-01):** a collision check changed a few names below.
 > - **Sparkfather** is dropped (too close to Transformers).
@@ -168,6 +199,8 @@ The director asked for room for comic names like "Engine Man", for other charact
 - Rule: comic names are allowed in the Present register only. They can be silly, but they still come from engine words. Avoid the "Mr <Material>" pattern (Fallen London).
 
 ## 5. Decisions for the director
+
+> **SUPERSEDED (2026-12-02):** all three were answered on 12-01. Style A + B (hm-style). Rename all (hm-renames); results in "Decided" above. The 67-tech rename is still to do, as names batch 2+. "the Redline" for the edge was not taken (the Cold Smoke, gm-edge-name). The same goes for R8 in section 1. Kept for the record only.
 1. **Style:** A, B, C, or the recommended A + B split.
 2. **Existing names that aren't engine words:** keep for now (they're in code) or rename? Proposals:
    | Now | Proposal | Note |
