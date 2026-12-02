@@ -141,8 +141,9 @@ namespace GrandEngine
                 thr += ((gas ? 1f : 0f) - thr) * Mathf.Min(1f, dt * 9f / DraftOne.Weight);
                 if (gas && !wasRevving) lightN = 0;
                 // Rev Bench: EngineCore.Rev is now the lab's continuous x (gas climbs, a shift drops it, off the gas it falls),
-                // so the voice follows it 1:1, floored at the hot idle
-                x = Mathf.Max(xIdle, Mathf.Clamp01(e.Rev));
+                // so the voice follows it 1:1. Playtest 2026-12-02 bug 1: the hot-idle floor (0.18 + 0.2 x heat, up to ~0.38 = 7-8 on
+                // the gauge) held the pitch flat until the needle passed it; Rev 0 already sounds as idle rpm, so no floor.
+                x = Mathf.Clamp01(e.Rev);
                 if (lim > 0) lim -= dt;
                 // the light ticks as the revs climb toward the green zone (lab tickCue)
                 if (gas)

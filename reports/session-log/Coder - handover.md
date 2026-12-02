@@ -30,6 +30,18 @@ Director, HudFight, HudSurges): stay out. I own the shared files (GameState, Kno
 Layout, EngineCore, Engineer); Coder 2 may append fight_* rows at the END of knobs.csv only. Queue item 4 (later, after the
 director picks R1/R2): F camera REV view, then B2, then the x-ray.
 
+## DONE 2026-12-02 ~22:15: director rev playtest bugs 1, 3, 6, 7 (Lead list; committed)
+- 1 sound: EngineVoice x = Rev 1:1 (the hot-idle floor 0.18+0.2*heat held the pitch flat to ~7-8 on the gauge). Rumble/rattle still use heat.
+- 3 rev camera: Engineer.RevLock (player F ignite, not Fight, not the bot) = no movement/dash from ignite until the report is
+  closed and the F camera is Off; IsoCamera no longer leaves the rev view on a move key while locked. Fight toggle still allowed.
+- 6 soft lock: tray 40 -> smelting pauses -> queue (2) full -> CanIgnite false, F silent. Gym bench never took bars and its feed
+  loop added 120 fuel/frame (the 78k-coal burns). RevBench clears the tray + feeds only while fuel is missing; EngineCore.IgniteBlock
+  says why F can't light (flash on the press). Real cure = design 5 (bars on the P2 shelf never block).
+- 7 shadows: iso camera sat 60 m back, URP shadow distance 50 -> the ground was past the cut-off, the stairs bias swept it.
+  Knob iso_cam_back_m 30 (ortho, same picture). COL_ meshes are off (not the cause).
+- Q2 answer: during the black box, F only closes it; after that, while bars still smelt, F ignites unless queue/tray block (now said).
+- Checks: tests 28/1 skipped; tutorial 1-12 pass; play-mode script: W moves 0.00 in the rev, voiceX = rev, F flash on a block.
+
 ## DONE 2026-12-02 ~20:20: F9 screenshot markup (Lead job, director-approved; uncommitted)
 - New MarkUp.cs (added to the HUD object on the first F9): F9 pauses, grabs the frame at its end, then shows it full screen with
   Pen / Box / Text (click, type, Enter), red/yellow/white, Undo (and Ctrl+Z), Clear. TYPE row required: Feeling (old feeling buttons) /

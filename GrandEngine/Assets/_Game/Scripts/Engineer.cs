@@ -146,7 +146,8 @@ namespace GrandEngine
             hurtT += Time.deltaTime;
             if (hurtT > Fight.RegenDelay) hp = Mathf.Min(Fight.DiverHp, hp + Fight.RegenRate * Time.deltaTime);
             dashCd -= Time.deltaTime; dashT -= Time.deltaTime;
-            if (Fight.On && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
+            RevLockTick();
+            if (Fight.On && !RevLock && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
             Move();
             Act();
             EngineKeys();
@@ -174,6 +175,7 @@ namespace GrandEngine
             {
                 if (eng.State == EngineState.Report) eng.CloseReport();
                 else if ((eng.State == EngineState.Idle && near && eng.CanIgnite) || eng.Running) { holding = true; ShipHold = 0; }
+                else if (eng.State == EngineState.Idle && near && eng.IgniteBlock != "") eng.Flash?.Invoke(eng.IgniteBlock, new Color(1f, 0.6f, 0.3f)); // bug 6: say why
             }
             if (holding)
             {
@@ -184,7 +186,7 @@ namespace GrandEngine
                     ShipHold += Time.deltaTime / Tune.ShipHold;
                     if (ShipHold >= 1f)
                     {
-                        if (idle) { eng.Ignite(); holding = false; ShipHold = 0; if (Fight.On && eng.Running) Fight.ToEngine(); } // item 6: igniting from third person drops into the burn view, where Q/E rev and shift
+                        if (idle) { eng.Ignite(); holding = false; ShipHold = 0; if (Fight.On && eng.Running) Fight.ToEngine(); if (eng.Running && !Fight.On) revLockBurn = true; } // item 6: igniting from third person drops into the burn view, where Q/E rev and shift
                         else if (eng.State == EngineState.Burning) { eng.Ship(); holding = false; ShipHold = 0; }
                         else ShipHold = 1f; // still spooling: ships the moment the push settles
                     }
@@ -222,9 +224,29 @@ namespace GrandEngine
             Telemetry.Log("dash");
         }
 
+        // Playtest 2026-12-02 bug 3: no walking for the whole rev. From the F ignite (by the player, not in Fight) until the burn
+        // has shipped or died, the report is closed and the F camera is back, the Driver stays put (a move key used to walk off
+        // and throw the camera back to iso mid-burn). The bot is exempt: its own script drives it.
+        static bool revLockBurn;
+        public static bool RevLock
+        {
+            get
+            {
+                var e = EngineCore.I;
+                if (!e || Fight.On || BotPlayer.I != null) return false;
+                bool cam = IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off;
+                return cam || (revLockBurn && (e.Running || e.State == EngineState.Report));
+            }
+        }
+        static void RevLockTick()
+        {
+            var e = EngineCore.I;
+            if (!e || (e.State == EngineState.Idle && !(IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off))) revLockBurn = false;
+        }
+
         void Move()
         {
-            var m = In.Move();
+            var m = RevLock ? Vector2.zero : In.Move();
             float yaw = Fight.Blend > 0.5f ? Fight.Yaw : IsoCamera.I ? IsoCamera.I.Yaw : 45f;
             var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
             var right = Quaternion.Euler(0, yaw, 0) * Vector3.right;

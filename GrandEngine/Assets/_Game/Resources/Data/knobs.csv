@@ -298,6 +298,7 @@ stair_o,-0.95,"P2: the flights' centre line, metres out from the face (o -1.55..
 stair_cam_bias_m,1.5,"P2: on the stairs or the deck, the iso camera looks from this much further out"
 stair_cam_o_min,-2.0,"P2: the camera bias band from (o, m)"
 stair_cam_o_max,0.45,"P2: the camera bias band to (o, m)"
+iso_cam_back_m,30,"Iso camera: metres back along the view (ortho, so the picture is the same); keep it under the URP shadow distance 50 or the shadows drop out (was 60)"
 centre_bay_low,1,"Z2: 1 = only belts, inserters, splitters and walls in front of the bar plates"
 centre_bay_half,6,"Z2: the low bay, tiles either side of the face centre (P2: edges +-6.5)"
 shelf_any_half,1,"P2 bar shelf: the any zone, tiles either side of the centre (iron below, copper above)"

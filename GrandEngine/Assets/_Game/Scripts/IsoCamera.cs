@@ -64,7 +64,7 @@ namespace GrandEngine
         // F camera v2 (GM camera mockup v2, R1 v2): In = glide to the REV view (the x-ray cut opens at the start, so it is
         // fully open well before the camera gets close), Rev = hold there through the burn, Ship = on a completed lever pull
         // glide to B2 (the beam fires ship_beam_delay_s after the ship), Out = glide back to the play camera, then close the cut.
-        // A move key during the burn leaves the view for the rest of that burn. Times and arcs are knobs (relic_cam_*).
+        // Movement is locked for the whole rev (Engineer.RevLock, playtest 2026-12-02 bug 3). Times and arcs are knobs (relic_cam_*).
         public enum RelicPhase { Off, In, Rev, Ship, Out }
         RelicPhase rp = RelicPhase.Off;
         float rpT, relicK;
@@ -90,7 +90,7 @@ namespace GrandEngine
             if (!RelicView.CamOn) { rp = RelicPhase.Off; relicK = 0f; RelicView.NoLens(cam); return; }
             var e = EngineCore.I;
             if (rp == RelicPhase.Off && (e == null || !e.Running)) relicDismissed = false; // a new burn may glide in again
-            var mv = In.Move(); bool move = mv.sqrMagnitude > 0.25f, movePressed = move && !moveHeld; moveHeld = move;
+            var mv = In.Move(); bool move = mv.sqrMagnitude > 0.25f && !Engineer.RevLock, movePressed = move && !moveHeld; moveHeld = move; // bug 3: a move key no longer leaves the rev view
             // the play camera we glide from and back to: the perspective twin of the iso view, or the fight camera
             Vector3 basePos; Quaternion baseRot; float baseHFov;
             if (Fight.Blend > 0f) { basePos = transform.position; baseRot = transform.rotation; baseHFov = Camera.VerticalToHorizontalFieldOfView(cam.fieldOfView, cam.aspect); }
@@ -185,7 +185,7 @@ namespace GrandEngine
             float shake = kick + rumble;
             var jitter = shake > 0 ? (Vector3)(Random.insideUnitCircle * shake * 0.35f) : Vector3.zero;
             transform.rotation = rot;
-            transform.position = focus - rot * Vector3.forward * 60f + rot * jitter;
+            transform.position = focus - rot * Vector3.forward * Knobs.Get("iso_cam_back_m", 30f) + rot * jitter; // ortho: the distance only sets the depth range. Bug 7: at 60 m the ground was past the URP shadow distance (50 m), so shadows sat at the cut-off and popped as the stairs bias moved the view
             cam.orthographicSize = Mathf.Lerp(size, 6.8f, k) + shake * 0.15f;
             FightView(rot, jitter);
             RelicCamera(rot, jitter, burnView);

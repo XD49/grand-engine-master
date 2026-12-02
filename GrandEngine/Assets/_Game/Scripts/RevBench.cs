@@ -49,7 +49,11 @@ namespace GrandEngine
         {
             var e = EngineCore.I; if (!e) return;
             // keep it fed: idle, load it to light; burning, top it up so a burn never starves while you practise
-            if (e.State == EngineState.Idle) { for (int i = 0; i < 60 && !e.CanIgnite; i++) { e.AddFuel(OreType.Coal); e.AddFuel(OreType.Iron); } }
+            // Playtest 2026-12-02 bug 6: the Gym has no one to carry bars, so the tray filled (40), smelting paused, the queue stayed
+            // full and F could never ignite again; meanwhile this loop added 120 fuel a frame (burns of 78k+ coal). The bench now
+            // clears the tray, and only adds fuel while fuel is what is missing.
+            if (e.output.Count > 0) e.output.Clear();
+            if (e.State == EngineState.Idle) { for (int i = 0; i < 60 && !e.CanIgnite && !e.QueueFull && e.Count < 24; i++) { e.AddFuel(OreType.Coal); e.AddFuel(OreType.Iron); } }
             else if (e.Running && e.Count < 12) { e.AddFuel(OreType.Coal); e.AddFuel(OreType.Iron); }
             // the burn report closes by itself on the bench
             if (e.State == EngineState.Report) { if (reportAt < 0f) reportAt = Time.time + 2.5f; else if (Time.time >= reportAt) { e.CloseReport(); reportAt = -1f; } }
