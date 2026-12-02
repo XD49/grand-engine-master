@@ -109,3 +109,6 @@ Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight ret
 - When names are picked: update spec §6/§8 and tiers.csv row if any change.
 - Ideas for the next queue (ask the Lead first): tier 4 "The logistics leap" content plan (side 4 bar waits at 330); fourth-hour sheet once tier 3 is built; Seizer v2 vs concept 13 if Art picks it.
 - Queue otherwise empty.
+- Tier 4 content plan: explore/Systems - Tier 4 content plan.md (PROPOSED; A engine ring* (heat-driven loop belt) / B line shafts / C long tunnels; drive chain, ring junction, clinker boiler; cols 9-11 8 techs; tier 4 ~175-220 if tier_pry_min third value -> 0; pacing question: build ~1.7x faster than 8-12 h plan). Card board/of-sys-tier4-leap.json (placeholder names; GM asked). Uncommitted.
+- Tier 4 plan v2: GM lore folded in; pick changed A -> B Line Shafts (A Ring Belt = banned Frostpunk ring layout risk). Shafts from each open face socket drive a trunk belt (x2 hot, x0.5 cold) + machine bonus; drive chain, line shaft, shaft bearing (raid target), clinker boiler. Row "Shafts and the west". GAP: west has no lore/resource (needs director yes). Card updated. Uncommitted.
+- Design - enemy concepts.md: STALE line added (nests Locked: 1-5 + Grow 6-11). Tier 4 option C renamed Underrun (GM, UI 11-char limit) in plan + card. Uncommitted.
