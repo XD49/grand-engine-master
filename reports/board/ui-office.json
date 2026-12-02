@@ -151,7 +151,107 @@
         }
       ],
       "report": "reports/UI Designer - PS2-era HUD study.md"
+    },
+    {
+      "id": "of-ui-ps2-screens",
+      "title": "PS2 pixel screens: log, map, off-screen markers, build menu (explore)",
+      "question": "Keep this direction for the four screens, and which marker option?",
+      "summary": "Four screens drawn as PS2 pixel art in the H2 worn-steel hand, on the 960x540 grid shown x2: a log entry for the Knocker (your design A), a world map, off-screen markers by raider type, and a build menu. Same palette, dither and hard pixels as the HUD card. Everything is PROPOSED.",
+      "details": [
+        "Log: tabs RAIDERS / PLACES / THE ENGINE / GLYPHS. The Knocker entry uses Art's design 3 art in its own pixel colours, with the Master for size, and four plain rows (wants, tell, breaks, comes) plus the lore line. No hit points. Unseen raiders show as \"? ? ?\".",
+        "Map: dithered region bands (Home, Outskirts, Wilds, Deep); the frost line on the open south fan only (it is the build line); nests with the red star while active, a warm crater once cleared; fog where you haven't been; the Master as a yellow arrow; engine time in the legend. Region names appear on the big map only, never on the HUD.",
+        "Markers: the lock is a red spiked 4-point star; its size is not locked. M2 keeps the shape and the colour and sizes the star by the decided size ladder (Siphon < Glowplug < Knocker < Seizer).",
+        "Build menu: categories MOVE / MAKE / DIG / STORE / GUARD, the 11 locked M1 icons, the selected building's cost, size and \"needs heat to place\", and the flat-steel hotbar still visible below. The costs shown are placeholders.",
+        "Names for the GM: the codex name (\"The Master's Log\" is a placeholder) and the build category words."
+      ],
+      "table": {
+        "columns": [
+          "Markers",
+          "M1 as locked",
+          "M2 size ladder (pick)",
+          "M3 star + type mark"
+        ],
+        "rows": [
+          [
+            "Shape and colour",
+            "red spiked star",
+            "the same",
+            "the same, plus a small bone shape"
+          ],
+          [
+            "Tells the type",
+            "no",
+            "by size (bigger = more trouble)",
+            "by shape"
+          ],
+          [
+            "New thing to learn",
+            "none",
+            "none",
+            "a second mark at the screen edge"
+          ]
+        ]
+      },
+      "recommended": "keep-m2",
+      "options": [
+        {
+          "id": "keep-m2",
+          "label": "Keep all four, markers M2",
+          "detail": "This direction for the log, map and build menu; off-screen stars sized by the creature.",
+          "examples": [
+            "A Knocker off to the right shows a star twice the size of a Siphon's"
+          ]
+        },
+        {
+          "id": "keep-m1",
+          "label": "Keep all four, markers as locked",
+          "detail": "Same screens; every raider keeps the one star size.",
+          "examples": [
+            "Siphon and Knocker look the same at the screen edge"
+          ]
+        },
+        {
+          "id": "keep-m3",
+          "label": "Keep all four, markers M3",
+          "detail": "Star plus a small bone silhouette of the raider.",
+          "examples": [
+            "A red star with a little block shape beside it for the Knocker"
+          ]
+        },
+        {
+          "id": "change",
+          "label": "Change some screens",
+          "detail": "Say which screen to change and how; the rest stays.",
+          "examples": [
+            "Map: no region names",
+            "Log: show numbers"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "reports/board/img/UI Designer - PS2 screens card.png",
+          "caption": "All four screens on the 960x540 grid (x1)"
+        },
+        {
+          "file": "reports/board/img/UI Designer - PS2 screens - Log raider entry 1080p.png",
+          "caption": "Log: the Knocker entry (design A), x2"
+        },
+        {
+          "file": "reports/board/img/UI Designer - PS2 screens - World map 1080p.png",
+          "caption": "World map, x2"
+        },
+        {
+          "file": "reports/board/img/UI Designer - PS2 screens - Off-screen markers 1080p.png",
+          "caption": "Off-screen markers M1 / M2 / M3, x2"
+        },
+        {
+          "file": "reports/board/img/UI Designer - PS2 screens - Build menu 1080p.png",
+          "caption": "Build menu, x2"
+        }
+      ],
+      "report": "reports/explore/UI - PS2 screens.md"
     }
   ],
-  "needs": "A pick on of-ui-hud-hand (revise 2: PS2 grid P1 or P2), and a yes/no on baking our own pixel cuts of the OFL fonts. of-ui-wb-hud-items is decided (\"wait\")."
+  "needs": "A pick on of-ui-hud-hand (revise 2: P2 recommended) and on of-ui-ps2-screens (keep + markers M2 recommended); yes/no on baking our own pixel cuts of the OFL fonts."
 }
