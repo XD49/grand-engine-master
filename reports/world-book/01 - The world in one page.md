@@ -17,7 +17,7 @@
 | The player | **The Grand Engine Master** | 12-01 gm-lore; kept 12-01 |
 | The fall of the world | **The Great Burnout** | 12-01 gm-fall-name |
 | The world's edge | **The Cold Smoke** | 12-01 gm-edge-name |
-| The land | **A cold world**, a desert on purpose; Frostpunk-like is OK; it can turn peaceful at the end | 12-01 gm-environment, art-first-look |
+| The land | **A cold world**, a desert on purpose; Frostpunk-like in concept is OK (a world kept alive by an engine's heat); the look must be our own visual identity, never Frostpunk's (director, 2026-12-03); it can turn peaceful at the end | 12-01 gm-environment, art-first-look |
 | The story frame | Lore whole picture v0, "build on this" | 12-01 gm-lore |
 | The God Engines' reveal | R1 (a shadow in the smoke past the barrier) + R2 (a God Engine under Home); R2 explored later | 12-01 gm-god-engine |
 | Culture | A Bore temples + B Gear liturgy + C Firing-order script | 12-01 art-culture |

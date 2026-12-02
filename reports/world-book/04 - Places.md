@@ -7,7 +7,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. This chap
 ## 1. Locked
 | What | Decision | Locked by |
 |---|---|---|
-| The land | **A cold world**, a desert on purpose; Frostpunk-like OK; it can turn peaceful at the end | 12-01 gm-environment, art-first-look |
+| The land | **A cold world**, a desert on purpose; Frostpunk-like in concept is OK (a world kept alive by an engine's heat); the look must be our own visual identity, never Frostpunk's (director, 2026-12-03); it can turn peaceful at the end | 12-01 gm-environment, art-first-look |
 | The map | **L2 Three Rings, South First**; ore stays put when the engine toggles 2× | 12-02 ld-map-rings |
 | The court | Symmetric on all sides; every face gets the same forecourt, only the south opens first | 12-02 ld-start-area |
 | The Gasket | A wall on every face, **49 m out** from the face, one **25 m gate** per face (the Locked row says "port"; renamed by of-gm-names-3); court 147 m; map 240 m | 12-02 ld-court-r3, ld-gasket-far, port 25 m |

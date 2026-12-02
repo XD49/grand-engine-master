@@ -128,3 +128,13 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 2026-12-03: explore answer for the director brief "heat carry-over" -> reports/explore/GM - Heat carry-over.md (rec A: two heats, cold = sleep, overheat = meltdown, upgrades water jackets + Governor). Uncommitted.
 - 2026-12-03: director picked A (samples). Plan written: world-book/Samples - plan for ch 1 + ch 5.md (cards, pictures, captions, Art missing list, PS2 look rule). Names-4 reopened with Art Seizer v01 picture (Office Lead).
 - 2026-12-03: the Seizer name DECIDED (director, of-gm-names-4, 12-02 18:06Z). Marked in ch6 §2 (new row), ch5 §5b, 05b, ch11 D17, samples plan. Locked row pending at home. Violet still on the Art colour card.
+- 2026-12-03: PS2 card answered "sharp" (full-res screen; PS2 in textures/models; UI matches pixel textures). Recorded in ch11 Closed + samples plan. Ch7 is Art's file (not in wt-gm): Art should mark any low-res screen line there as not chosen.
+- 2026-12-03: Concepts - 40 ideas v01 (.md + concepts-40-v01.json) for Art/Codex night sprint; 10 starred; all PROPOSED.
+- 2026-12-03: name check of Systems heat upgrade tree -> reports/explore/GM - upgrade names check.md (rename Heat sink->Water jackets, Guards->Governor, Hot pay->Running hot, Hot hands->Stoker's pace; soft Better picks->Advanced timing).
+- 2026-12-03: added to the upgrade names note: codex screen name (rec The Service Book) and build categories (GUARD -> DEFEND).
+- 2026-12-03: no-hazard-stripes order: motifs + replacement list -> reports/explore/GM - Engine motifs (no stripes).md (top 3: temper band = Master mark, redline arc = danger, bore row = Ancient/logo). Replacements not applied yet.
+- 2026-12-03: Frostpunk check (list only) -> reports/explore/GM - Frostpunk check.md. Key: Locked "Frostpunk-like is OK" (ch1/ch4) contradicts the new rule (director). Stripe + Frostpunk rewrites both held until director picks.
+- 2026-12-03: Frostpunk Locked line re-worded (director) in ch1, ch4, Studio - Locked, World environment v0. Look fixes wait for the motif card.
+- 2026-12-03: motif lore lines added (top 3) to explore/GM - Engine motifs (no stripes).md. Next: WB phone-page plans ch2-4.
+- 2026-12-03: WB phone-page plans ch2-4 -> world-book/Pages - plan for ch 2-4.md. Next: ch6-11 page plans (ch7-10 belong to other depts; GM does captions).
+- 2026-12-03: WB page plans ch6 + ch11 -> world-book/Pages - plan for ch 6 + 11.md; ch11 D18 (stripe motifs) + D19 (boiling river) added. GM page plans now cover ch1-6 + ch11.

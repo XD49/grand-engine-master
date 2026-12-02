@@ -1,6 +1,6 @@
 # Mechanist: World environment v0 (task #22)
 
-Grand Mechanist, 2026-12-01. Status: **cold world LOCKED** (gm-environment, 2026-12-01; Frostpunk-like is OK; the world turns peaceful at the end). Names updated to God Engines. Builds on the approved Lore whole picture v0.
+Grand Mechanist, 2026-12-01. Status: **cold world LOCKED** (gm-environment, 2026-12-01; Frostpunk-like in concept is OK (a world kept alive by an engine's heat); the look must be our own visual identity, never Frostpunk's (director, 2026-12-03); the world turns peaceful at the end). Names updated to God Engines. Builds on the approved Lore whole picture v0.
 Director's ask: "Can we design the environment too? Are we in a desert? What should this world look like?" Cold is liked; a desert only if it is on purpose.
 Pictures: `reports/board/img/Mechanist - world cross-section.png` (mine, a diagram). Paintings per region come from Art (ComfyUI first look v02).
 
