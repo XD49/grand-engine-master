@@ -50,6 +50,18 @@ Yes, sound can warn before the end gets annoying, and it can match Art beat for 
 - **The last 10 s:** the idle runs **uneven, with misses**, so "come back now" is clear, then the engine stops at cold (as above).
 - The timing follows the same on-time slider Systems tunes: the sound has no timer of its own, so if the on-time is made longer, the warning moves with it.
 
+**With Systems' proposed times (Hot 60 s, Running 2 min, Cooling 20 s):**
+| Time after the ship | Art | Sound |
+|---|---|---|
+| 0-60 s (Hot) | 3 mouths lit, hot glow | Hot sound fading smoothly to base over the 60 s |
+| 60 s-3:00 (Running) | 3 mouths lit | Draft 1 idle, steady; nothing new |
+| 3:00 (Cooling starts, 20 s left) | first mouth goes dark (3 to 2) | idle drops one step; slow hot-iron ticks start |
+| 3:10 (10 s left) | **last breath**: second mouth goes dark (2 to 1), the last mouth sputters, the pistons cough, smoke puffs | one cough and a pop, a steam sigh; then the idle runs uneven with missed beats |
+| 3:20 (cold) | last mouth goes dark | last cough, the engine stops, the factory winds down, silence |
+
+- **Raids pause cooling:** the sound holds where it is (same step, same unevenness) and carries on after the raid; nothing new plays at the pause. The raid's own sounds sit on top as usual.
+- 20 s of cooling is short for three steps, so the steps are 10 s apart (3 to 2 at the start, 2 to 1 at the last breath). If Art wants three even steps, they'd fall at 20/13/7 s left; the sound follows either one.
+
 ## Gaps (for the others)
 1. **Systems:** the fade times (hot to base, base to cold) and whether the overheat is a real fail. The sound follows those numbers and needs no numbers of its own.
 2. **UI:** the cold moment should not get a UI "power off" sound on top; the engine stopping and the world going quiet is the cue.
