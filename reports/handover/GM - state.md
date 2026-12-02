@@ -20,7 +20,7 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - Next for batch 2: wait for the director's answer on the card, then lock the picks in the Lexicon.
 - **World Book approved with changes** (plan: `reports/world-book/00 - Plan (approved with changes).md` on origin/office/lead).
   - Chapters 1-6 are joint GM + Art + Sound, with GM leading; UI and Systems cross-check.
-  - Rule 9 is lifted for book notes: Sound, UI and Systems directly, always copying the Office Lead.
+  - Rule 9 is lifted for book notes: Sound, UI and Systems directly, always copying the Office Lead. **Notes to Art go through the Office Lead** (2026-12-02); never message Art directly.
   - Other departments write `<nn> - <title> - <Dept>.md` in their own worktrees; the Office Lead merges, the GM assembles.
 - **Samples done (2026-12-02, uncommitted):**
   - `reports/world-book/01 - The world in one page.md`
@@ -31,7 +31,52 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - Sound's parts (`01 ... - Sound.md`, `05a ... - Sound.md` in wt-sound) are cited in §5 and §6.
   - New ch1 GAPS: cylinder count (4×4 lore vs the "6 in a row" sound), frost-return time, raid world tell (combined proposal, no birds).
   - Sound was told to fit 05a to the live knobs; Systems was thanked and asked to set the frost-return time.
-- Next: UI's notes; the director checks the samples; then chapters 2-6.
+- **UI cross-check applied (2026-12-02)** (`05a - Glowplug - UI.md` in wt-ui):
+  - No raid banner (HUD v1 §6 beats); the count line is codex-only, so 05a GAP 4 is closed.
+  - The hint is reworded to UI's sentence-case version (PROPOSED).
+  - The marker is the locked red spike; a white-heat tell flare is PROPOSED and needs a card.
+  - In ch1 §6, "wave"/"lull" are never on screen; a raid ends with "Quiet again".
+- Frost return (ch1 GAP 6) closed by Systems: no frost return after a stall; a meltdown blackout gives a look-only creep (25 s in, 2 m/s back). World environment v0 is marked SUPERSEDED on that line.
+- Pushed: office/gm 6c1b2af; UI notes office/ui ace6d5a. The samples go to the director once Art's layer lands; the names card is posted at home.
+- Office Lead committed office/gm 20255ef (batch 2 card, overview, Lexicon, state, samples). The later edits above are uncommitted.
+- Art Director is started: it will draw the Offering Table (DRAFT) and add Art parts beside the samples.
+- Sound's 05a part now matches the live knobs (05a GAP 6 closed).
+- **Art layers are in (wt-art):** `01 ... - Art.md`, `05a ... - Art.md`, `Art - Offering Table v02.png` (DRAFT; v01 is history; the bronze is fixed to the Inspection Port model). They are cited in ch1 §4 and 05a §5, and the batch 2 doc points to the picture.
+- GM answers to Art:
+  - ember eyes #B8452E: yes;
+  - con-rod forelegs: yes;
+  - Offering Table pillars in one row: yes (they read as an inline-4 cylinder bank);
+  - the bronze must match the Inspection Port model (#A57A3E).
+- **Bar mouth gap (Art, 2026-12-02):** the lock says "a mouth", Art outline v13 has 2 holes at ±3, and the GM gutter has 3 spouts. Art proposes one mouth at x 0 (sill about 1.5) feeding the 3 spouts. GM said yes on lore (one gift, under the Master); the plain word "mouth" gets no lore name.
+  - The messages crossed twice. The **FINAL** is the one in the Systems doc "Bar shoot-out landing options" (top update; I checked the file):
+    - **3 openings at −3 / 0 / +3, as built in v08.** The centre one is the Casting Wheel notch.
+    - It needs no change to the grey box or the code.
+    - Art keeps the ±3 holes and adds the centre. A gutter look behind them is optional (Art + GM).
+  - The lore line stays: one wheel gives, through three openings into one gutter; the plain word is "mouth".
+  - GAP: the Locked row says "a mouth" while three are built. That's a wording fix for the Home Lead.
+- **Director's order (2026-12-02 ~16:00Z): the World Book is everyone's main job; do nothing else. Don't wait for the sample check.**
+- **Chapters 2-6 drafted (2026-12-02, uncommitted)**, all in `reports/world-book/`, each with Locked → body → Art/Sound briefs → asks → PROPOSED → GAPS:
+  - `02 - History and the Ancients.md`: five ages named after the four strokes plus the Stall (P2-1), story carriers (P2-2), no figures (P2-3).
+  - `03 - The Grand Engine.md`: every face part with its game job, lore and look; steps = strokes; ruin → whole; the rite in play. Gaps: two "Governors", Design v1's stale layout, side stages vs heat stages, the mend.
+  - `04 - Places.md`: the court and the Gasket, ore rings, regions, points of interest, the Cold Smoke and the barrier, heat in the land. Gaps: two meanings of Warm Crater, night frost, region names not locked.
+  - `05 - Creatures and raiders.md`: family rules, Siphon, Knocker, the nest, the Blow-by, later ideas. Gap: the silhouettes clash (proposal: tall hunch / flat arrow / block).
+  - `06 - Names.md`: locked rules and the master list, card names, DRAFT names, names to make. Gaps: "the Ancients" not locked, Noise on screen, Driver.
+- Art and Sound parts are pending for ch2-5. Briefs are in each file, and notes to Art go through the Office Lead. UI and Systems cross-checks have been requested.
+- Pushed by the Office Lead: ch3 office/gm f60819d, ch6 a04f21b. The Locked sys-bar-landing row now says "3 openings" (ch3 GAP 3 closed).
+- **Systems cross-check of ch2 + ch3 applied (2026-12-02):**
+  - ch1: the frost pulls back each time a **stage** ends (the stage quota shipped), not "each rebuild".
+  - ch2: "cooling" is lore only; no Burnout craters in M1.
+  - ch3: the ship queues the batch, the beam fires at about 1.6 s, then bars come one per forge tick; Siphons steal from the shelf; **two clocks** (heat = shipping stages, faces = breach raids, not 1:1; ch10 GAP 8); cracked to 0% ends the run in code vs Locked "all stop" (code gap, ch10 GAP 9); feeding parts mends integrity at each ship (built).
+- **Ch10 (Systems, `wt-systems/reports/world-book/10 - World rules in play.md`) lore-checked:** all names right; 7 notes sent (Noise is a ring on screen; Warm Crater lore; GAP 4 can close; Knocker target order and timing; a lore line for the 40 s lift).
+- Sound has parts for 02-06 + ch08 in `wt-sound/reports/world-book/`, written before my chapters. I asked Sound to align them, and its "sound signature" column goes into ch6 once merged.
+- Waiting on: UI cross-check of ch2-6; Systems' cross-check of ch4-6; Art parts for ch2-5.
+- **NEXT JOB: ch11 "Open questions and contradictions"** (Office Lead's order).
+  - Gather every GAP from ch1-6 (mine), ch7-10 (Art, Sound, UI, Systems) and the Art/Sound/UI part files into one list, **grouped by who decides**: director / Systems / Art / UI / Sound / Home Lead (wording fixes) / GM.
+  - Mark the closed ones. Ch0 is the Office Lead's.
+  - Then: fold in the remaining notes, merge Sound's signature column into ch6, and gather the PROPOSED items into cards (at most 5 "answer first").
+- **DONE 2026-12-02: ch11 written** (`world-book/11 - Open questions.md`): every GAP grouped by Director / Systems / Art / UI / Home Coder / GM, plus the Closed list and the top 5 to answer first. UI's ch2-6 notes and Systems' ch4-6 notes are applied to ch2-6. Ch3 GAP 4 is fixed: an open face DOES light its quarter, so faces follow the pry-bar clock.
+- **Next:** merge UI's on-screen column into ch6 §2 (wt-ui `06 - Names - UI.md`); do the G-items in ch11 §6 (stale notes in my own files, the nest-name card); send UI the batch 3 list early; add ch7 (Art) gaps to ch11 once it is written.
+- (Old) **Paused here (2026-12-02):** the chat got long, so per the rule I updated this file, told the Office Lead and stopped. Start ch11 from this list.
 
 ## Open tasks
 | Task | Status | Files | Done looks like |
@@ -42,7 +87,7 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 | **#31 lore per part + Governor crown** | After the engine shape step | `engine-brief/GM - Engine details lore list.md` | A lore-per-part list ready for Art's shape pass |
 | **Cracked-engine mend** | Ideas only; J4 (hot plug) fits the locked Glowplug | `Mechanist - Cracked engine mend lore v0.md` | A card agreed with Systems, when the Lead opens it |
 | **#33 kill reward** | Decided (K1, visual only); the row can close | — | — |
-| **World Book** chapters 1-6 (GM lead; Art + Sound joint) | Samples written (ch 1, 05a Glowplug); waiting on the director's sample check and the other departments' parts | `reports/world-book/` | Each chapter: Locked section with cited rows, then PROPOSED, then the Art/Sound parts merged, then GAPS |
+| **World Book** chapters 1-6 (GM lead; Art + Sound joint) | **Main job (director).** Ch 1 + 05a cross-checked; ch 2-6 drafted, waiting on Art/Sound parts and the UI/Systems cross-checks | `reports/world-book/` | Each chapter: Locked section with cited rows, then PROPOSED, then the Art/Sound parts merged, then GAPS |
 | Parked | #22 env v2, #29 Sleeper + R2, #27 land before/after | — | — |
 
 ## Lexicon gaps found (2026-12-02 reading)
@@ -59,4 +104,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - South face in Unity: (a, h, −(23.5 + o)).
 - Guardian side numbers: south 1, east 3, north 4, west 2.
 - The four-stroke glyph reads clockwise from the top left: intake → squeeze → power (bottom right) → breathe.
-- On screen, raid words are "wave" / "lull", never "surge".
+- ~~On screen, raid words are "wave" / "lull"~~ (corrected by UI, 2026-12-02): "wave" and "lull" are never on screen. A raid ends with "Quiet again". "Surge" is on screen only for the hand-mining burst, never for raids.

@@ -34,7 +34,7 @@
 >
 > One machine survived: **the Grand Engine**, the Ancients' masterpiece, built to turn the God Engines over the way a small starter engine turns a giant one. No one has known its rites since.
 >
-> **You are the Grand Engine Master.** You find it cold, learn its rites by hand (crank, feed, shift, ship), and each time you rebuild it, the frost pulls back further. Its noise draws what lives in the smoke. Side by side you wake its four arms, until it is strong enough to turn over the God Engine sleeping under Home. Then the world begins to thaw.
+> **You are the Grand Engine Master.** You find it cold, learn its rites by hand (crank, feed, shift, ship), and each time the engine completes a stage, the frost pulls back further. Its noise draws what lives in the smoke. Side by side you wake its four arms, until it is strong enough to turn over the God Engine sleeping under Home. Then the world begins to thaw.
 
 ## 3. The four truths every department builds on
 1. **Everything is an engine.** Gods, places, enemies, words and marks all grow from real engine parts, processes and faults.
@@ -45,8 +45,10 @@
    - Enemies = scrap, spikes, asymmetry.
 4. **The sin was not stopping.** A good ship at the right gear is the virtue; a meltdown is a small echo of the Great Burnout. (DRAFT moral thread, from Lore v0 §5.)
 
-## 4. Art (2D): pending
-Art isn't running yet at the office. Section to come in `01 - The world in one page - Art.md`.
+## 4. Art (2D)
+- **Written:** `01 - The world in one page - Art.md` (Art Director, in wt-art).
+- It covers the locked look rules, a PROPOSED key image (Home at dusk, the ruined pyramid with only the south face lit, the south warm fan, the Cold Smoke wall with the R1 shadow), the world palette, three material families (PROPOSED: brass is Ancient-only) and a GAP list of old pictures.
+- My earlier brief is kept below for reference.
 
 GM brief for Art's page:
 - **One key image:** Home at dusk, the Grand Engine as a stepped pyramid with smoke, the warm ring thawed round it, frost beyond, and the Cold Smoke as a brown-black wall on the horizon.
@@ -65,9 +67,12 @@ GM hooks for Sound (all locked unless marked):
 - **Rewards are engine and steel sounds**, never bells or chimes. (12-01 snd-bells)
 - PROPOSED world bed: wind and dry cold far from the engine; it warms and thickens near the ring. The Cold Smoke is muffled and low, with no birds or life anywhere outside the ring.
 
-## 6. Cross-check asks
-- **UI:** is every on-screen word in this chapter plain and casino-free? Words used on screen: Siphon, Glowplug, Knocker, Noise, the Cold Smoke, wave/lull (never "surge").
-- **Systems:** does section 2 contradict any rule? In particular, "its noise draws what lives in the smoke" = raids from shipping (Noise), not from building.
+## 6. Cross-check results
+- **UI (done):** nothing reads casino; P1-1 is fine. Corrections to the on-screen words:
+  - "wave" and "lull" are **never on screen**. A raid ends with **"Quiet again"** (a locked moment).
+  - "Surge" **is** on screen, but only for the hand-mining burst, so a raid is never called a surge.
+  - Noise is a ring on the HUD only; the word itself appears in codex text.
+- **Systems (done):** section 2 holds; raids come from shipping (Noise), not from building. The frost pulls back 15 m **each time a stage ends**, that is, when the engine has shipped that stage's quota (Systems' correction, 2026-12-02).
 
 ## 7. PROPOSED (new, for a card)
 - **P1-1. Book opening line** (the line that sums the game up): *"The gods were engines. They stalled. You are the one who knows the crank."*
@@ -81,11 +86,15 @@ GM hooks for Sound (all locked unless marked):
    - The lore and the grey box say 4 arms × 4 cylinders, firing 1-3-4-2.
    - The locked Draft 1 engine sound is a "6 in a row" preset, picked by ear.
    - A director question: one engine voice, or four arm voices?
-6. **How fast the frost returns after a stall** (found by Sound): the environment doc says "about a minute", but no Locked row gives a time. Systems to set it.
+6. ~~How fast the frost returns after a stall~~. **Closed (Systems, from the locked heat rule and the build):**
+   - After a **stall** (the engine goes cold or idle) the frost **does not return**. Build, power and heat are set by the engine stage and never shrink; a cold engine only runs machines at half speed.
+   - After a **meltdown** there is a 25 s blackout. The drawn frost creeps in to the engine face over those 25 s, then pulls back at 2 m/s when power returns (about 13 s at stage 0, about 43 s at stage 4). **This is look only:** what you can build and where power reaches never move.
+   - Book line: *"The frost only creeps back while the engine is blacked out after a meltdown, and retreats when it relights; the warm ground you have earned is never lost."* (A meltdown as a small echo of the Great Burnout.)
+   - The environment doc's "about a minute" is wrong and is marked there. Real frost loss after a stall would be a new mechanic; Systems advises against it.
 7. **Raid world tell** (no birds; Systems and Sound agree). Combined proposal for a card:
-   - The wind hushes on that side for 2–3 s.
-   - Dust and loose frost lift along the front.
-   - Siphon lanterns show in the fog as it comes in.
+   - The wind hushes on that side for 2–3 s (in a world where the wind never stops).
+   - Then a gust: dust and loose frost lift along the front (Sound: dust hiss and frost crackle, with the far Blow-by roar growing under it).
+   - Siphon lanterns show in the fog as it comes in (Sound: a faint rattle and squeak of swinging lanterns out of the hush, before the Blow-by roar).
    - Art to confirm.
 8. **Open lore questions** (Lore v0 "Open"):
    - Who the Siphons are.

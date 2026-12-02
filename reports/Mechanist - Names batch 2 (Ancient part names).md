@@ -13,7 +13,7 @@ Grand Mechanist (office), 2026-12-02. Work list #7.
 
 - **Pick:** the Offering Table. It is already used in the lore and reads at once.
 - **Picture:** `Level Designer - Grey box engine v07.png` (the shelf in grey).
-- **Missing for now:** a picture of the brass look, the pillars and the dot row. No sheet exists yet.
+- **Brass look (DRAFT):** `Art - Offering Table v02.png` (Art Director, 2026-12-02, in wt-art). It shows the brass top, four pillars in one row (one arm's inline-4 cylinder bank) and the dot row, with game bronze on the grate edge. v01 is kept as history.
 
 ## 2. The intake trays (hoppers) → Ancient name
 | | Option | Lore | Game function | Art idea |
@@ -82,4 +82,4 @@ Art idea: no change; the glyphs v04 stay as locked.
 
 ## Pictures
 - **Card overview:** `board/img/Mechanist - Names batch 2 overview.png`. It labels the parts on the grey box v07 (south face + F camera), drawn as a text overlay with no render. The Verse and the Sleeper aren't on that image; the overview points to their pictures.
-- **Missing:** the Offering Table in its brass look. Only the grey box exists, and no new picture is made for this card.
+- **Offering Table, brass look:** `board/img/Art - Offering Table v02.png` (DRAFT, Art, 2026-12-02). The overview PNG still says "MISSING"; it was made before this picture.

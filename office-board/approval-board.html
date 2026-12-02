@@ -1,0 +1,576 @@
+<title>Office Approval Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column of decision cards grouped by department, under a sticky gauge bar with counts and a filter. Thumb-sized controls. */
+:root {
+  --bg: #e9e6e0;        /* worn steel plate, light */
+  --panel: #f7f5f1;
+  --ink: #23231f;
+  --muted: #6a675f;
+  --line: #cfcac0;
+  --brass: #9a6a12;     /* accent: brass gauge needle */
+  --brass-soft: #f1e2c2;
+  --ok: #2f6b3c;
+  --ok-soft: #dcebdc;
+  --hold: #8a4a1c;
+  --hold-soft: #f3dfcf;
+  --rev: #3b5d8a;       /* sent back: blued steel */
+  --rev-soft: #dde5f0;
+  --f-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1f2022; --panel: #2a2b2e; --ink: #ecebe6; --muted: #a29f97; --line: #3d3e42;
+    --brass: #e0a93f; --brass-soft: #3d311b; --ok: #79c08a; --ok-soft: #22352a; --hold: #e59a63; --hold-soft: #3d2a1e;
+    --rev: #8fb3e3; --rev-soft: #1f2b3d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1f2022; --panel: #2a2b2e; --ink: #ecebe6; --muted: #a29f97; --line: #3d3e42;
+  --brass: #e0a93f; --brass-soft: #3d311b; --ok: #79c08a; --ok-soft: #22352a; --hold: #e59a63; --hold-soft: #3d2a1e;
+  --rev: #8fb3e3; --rev-soft: #1f2b3d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: 16px; line-height: 1.45;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--panel);
+}
+.wrap {
+  max-width: 640px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+}
+header.bar .wrap { padding-block: 12px 10px; display: grid; gap: 10px; }
+.titleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h1 {
+  font-family: var(--f-display); font-weight: 700; font-size: 1.6rem; line-height: 1;
+  letter-spacing: 0.02em; text-transform: uppercase; margin: 0; text-wrap: balance;
+}
+.gauge { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gauge b { color: var(--brass); font-weight: 500; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button {
+  font: 600 0.95rem var(--f-display); letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 9px 4px; background: transparent; color: var(--muted); border: 0; border-left: 1px solid var(--line); cursor: pointer;
+}
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--brass-soft); color: var(--brass); }
+.seg button:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
+
+main .wrap { padding-block: 16px 48px; display: grid; gap: 26px; }
+.note { font-size: 0.9rem; color: var(--muted); margin: 0; }
+.dept { display: grid; gap: 10px; }
+.deptHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
+.deptHead h2 { font-family: var(--f-display); font-weight: 600; font-size: 1.2rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 0; }
+.deptHead span { font-family: var(--f-mono); font-size: 0.75rem; color: var(--muted); }
+.empty { font-size: 0.9rem; color: var(--muted); padding: 4px 0; margin: 0; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.card.decided { border-left: 4px solid var(--ok); }
+.card.hold { border-left: 4px solid var(--hold); }
+.card.revise { border-left: 4px solid var(--rev); }
+.pill.revise { background: var(--rev-soft); color: var(--rev); }
+.card h3 { margin: 0; font-size: 1.05rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.card .q { margin: 0; font-size: 0.95rem; }
+.card .ctx { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.card .src { font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); overflow-wrap: anywhere; }
+.pill { display: inline-block; font-family: var(--f-display); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
+.pill.open { background: var(--brass-soft); color: var(--brass); }
+.pill.decided { background: var(--ok-soft); color: var(--ok); }
+.pill.hold { background: var(--hold-soft); color: var(--hold); }
+.cardTop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.opt { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--bg); }
+.opt input { margin: 3px 0 0; width: 18px; height: 18px; accent-color: var(--brass); }
+.opt:has(input:checked) { border-color: var(--brass); background: var(--brass-soft); }
+.opt:has(input:focus-visible) { outline: 2px solid var(--brass); outline-offset: 1px; }
+.opt .lbl { font-weight: 500; font-size: 0.95rem; }
+.opt .det { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+.rec { font-family: var(--f-mono); font-size: 0.68rem; color: var(--brass); border: 1px solid var(--brass); border-radius: 4px; padding: 0 4px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+textarea { width: 100%; min-height: 64px; resize: vertical; font: inherit; font-size: 0.95rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { font: 600 1rem var(--f-display); letter-spacing: 0.06em; text-transform: uppercase; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; min-height: 44px; }
+.btn.primary { background: var(--brass); border-color: var(--brass); color: var(--panel); flex: 1; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.answer { display: grid; gap: 4px; font-size: 0.95rem; }
+.answer .when { font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); }
+.more { border-top: 1px dashed var(--line); padding-top: 8px; }
+.more summary { cursor: pointer; font: 600 0.95rem var(--f-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--brass); padding: 4px 0; min-height: 32px; }
+.more summary:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.moreBody { display: grid; gap: 8px; padding-top: 6px; font-size: 0.92rem; }
+.moreBody p { margin: 0; max-width: 65ch; }
+.tblWrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+.tblWrap table { border-collapse: collapse; font-size: 0.85rem; min-width: 100%; }
+.tblWrap th, .tblWrap td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tblWrap thead th { font-family: var(--f-display); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; background: var(--bg); white-space: nowrap; }
+.tblWrap tbody th { font-weight: 500; color: var(--muted); white-space: nowrap; }
+.tblWrap tr:last-child th, .tblWrap tr:last-child td { border-bottom: 0; }
+.ex { margin: 6px 0 0; padding-left: 18px; font-size: 0.84rem; display: grid; gap: 2px; }
+.ex li { overflow-wrap: anywhere; }
+.shots { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.shots figure { margin: 0; flex: 0 0 auto; width: min(78%, 320px); display: grid; gap: 4px; }
+.shots.small figure { width: min(44%, 170px); }
+.shotBtn { padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); cursor: zoom-in; overflow: hidden; display: block; width: 100%; }
+.shotBtn img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; image-rendering: pixelated; }
+.shotBtn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.shots figcaption { font-size: 0.75rem; color: var(--muted); }
+.clips { display: grid; gap: 10px; margin: 8px 0; }
+.clip { margin: 0; display: grid; gap: 4px; }
+.clip figcaption { font-size: 0.8rem; color: var(--muted); }
+.clip audio { width: 100%; }
+.viewer { position: fixed; inset: 0; z-index: 20; background: rgba(10, 10, 12, 0.92); display: grid; align-content: center; justify-items: center; gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 56px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) max(12px, env(safe-area-inset-left, 0px)); }
+.viewer img { max-width: 100%; max-height: 78vh; object-fit: contain; image-rendering: pixelated; }
+.viewer p { color: #e8e6e0; margin: 0; font-size: 0.9rem; text-align: center; }
+.viewerClose { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); right: max(12px, env(safe-area-inset-right, 0px)); color: #f2f0ea; border-color: #6b6a66; }
+.err { color: var(--hold); font-size: 0.85rem; margin: 0; }
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .2s; } }
+[hidden] { display: none !important; }
+.seg.two { grid-template-columns: repeat(3, 1fr); }
+.msg { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.msg:last-child { border-bottom: 0; }
+.msg .mh { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.msg .mh b { font-weight: 600; }
+.msg .mt { white-space: pre-wrap; font-size: 0.9rem; margin: 4px 0 0; overflow-wrap: anywhere; }
+.msg .meta { font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); }
+.seg button[data-v] { color: var(--ink); }
+.seg button[data-v][aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.meter { display: grid; gap: 6px; }
+.meterTop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.meterTop b { font-family: var(--f-display); font-weight: 600; font-size: 1.05rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.meterTop span { font-family: var(--f-mono); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 14px; border-radius: 7px; background: var(--bg); border: 1px solid var(--line); overflow: visible; }
+.fill { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--ok); }
+.fill.warn { background: var(--brass); }
+.fill.over { background: #c62f24; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fill.over { background: #ef6b5e; } }
+:root[data-theme="dark"] .fill.over { background: #ef6b5e; }
+.pace { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.meterSub { font-size: 0.8rem; color: var(--muted); }
+.drow { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.drow:last-child { border-bottom: 0; }
+.drow .dn { font-weight: 600; }
+.drow .job { grid-column: 1 / -1; font-size: 0.9rem; }
+.drow .meta { grid-column: 1 / -1; font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); }
+.st { font-family: var(--f-display); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; align-self: start; }
+.st.working { background: var(--ok-soft); color: var(--ok); }
+.st.waiting { background: var(--brass-soft); color: var(--brass); }
+.st.idle { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.st.closed { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
+.drow .meta.ctxBig { color: var(--hold); font-weight: 500; }
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <div class="titleRow">
+      <h1>Office Approval Board</h1>
+      <div class="gauge" id="gauge">loading…</div>
+    </div>
+    <div class="seg two" role="group" aria-label="View">
+      <button type="button" data-v="board" aria-pressed="true">Decisions</button>
+      <button type="button" data-v="studio" aria-pressed="false">Studio</button>
+      <button type="button" data-v="inbox" aria-pressed="false">Inbox</button>
+    </div>
+    <div class="seg" id="filterSeg" role="group" aria-label="Show">
+      <button type="button" id="f-open" data-f="open" aria-pressed="true">Waiting</button>
+      <button type="button" id="f-back" data-f="back" aria-pressed="false">Sent back</button>
+      <button type="button" id="f-done" data-f="done" aria-pressed="false">Decided</button>
+      <button type="button" id="f-all" data-f="all" aria-pressed="false">All</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="wrap" id="list">
+    <p class="note" id="status">Loading the decisions the department chats are waiting on…</p>
+  </div>
+  <div class="wrap" id="studio" hidden></div>
+  <div class="wrap" id="inbox" hidden></div>
+</main>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Picture">
+  <button type="button" class="btn viewerClose" id="viewerClose">Close</button>
+  <img id="viewerImg" alt="">
+  <p id="viewerCap"></p>
+</div>
+
+<script>
+(function () {
+  const DEPTS = [
+    { id: "mechanist", name: "Grand Mechanist" },
+    { id: "systems", name: "Systems Designer" },
+    { id: "art", name: "Art Director" },
+    { id: "sound", name: "Sound Designer" },
+    { id: "coder", name: "Coder / Playtester" },
+    { id: "level", name: "Level Designer" },
+    { id: "ui", name: "UI Designer" },
+    { id: "lead", name: "Lead" }
+  ];
+  let filter = "open";
+  try { filter = localStorage.getItem("ab-filter") || "open"; } catch (e) {}
+  let rows = [];          // [{id, ...data}]
+  let loaded = false;
+  let canWrite = true;
+  const editing = new Set();   // decided cards reopened for change
+  const drafts = {};           // id -> {choice, note}
+  const openMore = new Set();  // cards with "Read more" open
+  let db = null;
+
+  const $ = (s) => document.querySelector(s);
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function setFilter(f) {
+    filter = f;
+    try { localStorage.setItem("ab-filter", f); } catch (e) {}
+    document.querySelectorAll("#filterSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === f)));
+    render();
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setFilter(b.dataset.f)));
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === filter)));
+
+  function fmt(ts) {
+    if (!ts) return "";
+    try { return new Date(ts).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
+  }
+  function optLabel(r, id) {
+    if (id === "other") return "Something else (see note)";
+    const o = (r.options || []).find(o => o.id === id);
+    return o ? o.label : id;
+  }
+
+  // Pictures: only page-relative files published with the board (img/...) are shown.
+  function safeSrc(s) { s = String(s || ""); return /^img\/[A-Za-z0-9_.\-]+\.(jpg|jpeg|png|webp)$/i.test(s) ? s : ""; }
+  function gallery(list, cls) {
+    const g = el("div", cls);
+    list.forEach(im => {
+      const src = safeSrc(im && im.src); if (!src) return;
+      const f = el("figure");
+      const b = el("button", "shotBtn"); b.type = "button"; b.setAttribute("aria-label", "Show bigger: " + (im.caption || "picture"));
+      const img = document.createElement("img"); img.src = src; img.alt = im.caption || ""; img.loading = "lazy";
+      b.append(img);
+      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openViewer(src, im.caption || ""); });
+      f.append(b);
+      if (im.caption) f.append(el("figcaption", null, im.caption));
+      g.append(f);
+    });
+    return g;
+  }
+  function clips(list) {
+    const g = el("div", "clips");
+    list.forEach(a => {
+      const s = String(a && a.src || ""); const src = /^snd\/[A-Za-z0-9_.\-]+\.mp3$/i.test(s) ? s : ""; if (!src) return;
+      const f = el("figure", "clip");
+      if (a.caption) f.append(el("figcaption", null, a.caption));
+      const au = document.createElement("audio"); au.controls = true; au.preload = "none"; au.src = src;
+      au.addEventListener("play", () => document.querySelectorAll("audio").forEach(o => { if (o !== au) o.pause(); }));
+      f.append(au); g.append(f);
+    });
+    return g;
+  }
+  function openViewer(src, cap) {
+    const v = $("#viewer"); $("#viewerImg").src = src; $("#viewerImg").alt = cap; $("#viewerCap").textContent = cap;
+    v.hidden = false; $("#viewerClose").focus();
+  }
+  function closeViewer() { $("#viewer").hidden = true; $("#viewerImg").removeAttribute("src"); }
+  $("#viewerClose").addEventListener("click", closeViewer);
+  $("#viewer").addEventListener("click", (e) => { if (e.target.id === "viewer") closeViewer(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#viewer").hidden) closeViewer(); });
+
+  function renderGauge() {
+    const done = rows.filter(r => r.status === "decided").length;
+    const back = rows.filter(r => r.status === "revise").length;
+    const open = rows.length - done - back;
+    const g = $("#gauge"); g.textContent = "";
+    if (!loaded) { g.textContent = "loading…"; return; }
+    const b1 = el("b", null, String(open)); g.append(b1, " waiting · " + (back ? back + " sent back · " : "") + done + " decided");
+  }
+
+  function card(r) {
+    const st = ["decided", "hold", "revise"].includes(r.status) ? r.status : "open";
+    const c = el("article", "card " + (st === "open" ? "" : st));
+    const top = el("div", "cardTop");
+    top.append(el("span", "pill " + st, { open: "Waiting", hold: "On hold", revise: "Sent back", decided: "Decided" }[st]));
+    if (r.report) top.append(el("span", "src", r.report));
+    c.append(top);
+    c.append(el("h3", null, r.title || ""));
+    if (r.question) c.append(el("p", "q", r.question));
+    if (r.summary) c.append(el("p", "ctx", r.summary));
+    if (Array.isArray(r.images) && r.images.length) c.append(gallery(r.images, "shots"));
+    if (Array.isArray(r.audio) && r.audio.length) c.append(clips(r.audio));
+    if (r.context) c.append(el("p", "ctx", r.context));
+    const hasMore = (Array.isArray(r.details) && r.details.length) || (r.table && Array.isArray(r.table.rows) && r.table.rows.length);
+    if (hasMore) {
+      const det = document.createElement("details"); det.className = "more"; det.open = openMore.has(r.id);
+      det.addEventListener("toggle", () => { if (det.open) openMore.add(r.id); else openMore.delete(r.id); });
+      const sm = el("summary", null, "Read more"); det.append(sm);
+      const body = el("div", "moreBody");
+      (r.details || []).forEach(p => body.append(el("p", null, String(p))));
+      if (r.table && Array.isArray(r.table.rows) && r.table.rows.length) {
+        const sc = el("div", "tblWrap"); const t = el("table");
+        if (Array.isArray(r.table.columns) && r.table.columns.length) {
+          const tr = el("tr"); r.table.columns.forEach(h => tr.append(el("th", null, String(h)))); const th = el("thead"); th.append(tr); t.append(th);
+        }
+        const tb = el("tbody");
+        r.table.rows.forEach(row => { const tr = el("tr"); (row || []).forEach((v, i) => tr.append(el(i === 0 ? "th" : "td", null, String(v)))); tb.append(tr); });
+        t.append(tb); sc.append(t); body.append(sc);
+      }
+      det.append(body); c.append(det);
+    }
+
+    const showForm = st !== "decided" || editing.has(r.id);
+    if (!showForm) {
+      const a = el("div", "answer");
+      const line = el("div"); const strong = el("strong", null, optLabel(r, r.choice)); line.append(strong); a.append(line);
+      if (r.note) a.append(el("div", null, r.note));
+      a.append(el("span", "when", "Decided " + fmt(r.decidedAt)));
+      c.append(a);
+      if (canWrite) {
+        const acts = el("div", "actions");
+        const ch = el("button", "btn", "Change answer"); ch.type = "button"; ch.id = "chg-" + r.id;
+        ch.addEventListener("click", () => { editing.add(r.id); drafts[r.id] = { choice: r.choice || "", note: r.note || "" }; render(); });
+        acts.append(ch); c.append(acts);
+      }
+      return c;
+    }
+
+    if ((st === "hold" || st === "revise") && (r.note || r.decidedAt)) {
+      const a = el("div", "answer");
+      if (st === "revise") a.append(el("strong", null, "Your revision request"));
+      if (r.note) a.append(el("div", null, r.note));
+      a.append(el("span", "when", (st === "hold" ? "Put on hold " : "Sent back for revision ") + fmt(r.decidedAt)));
+      if (st === "revise") a.append(el("span", "when", "The department is reworking this card. It comes back as Waiting."));
+      c.append(a);
+    }
+
+    const keep = st === "hold" || st === "revise";
+    const d = drafts[r.id] || (drafts[r.id] = { choice: (keep ? r.choice : "") || "", note: (keep ? r.note : "") || "" });
+    const fs = el("fieldset"); fs.append(el("legend", null, r.title || "Options"));
+    const opts = (r.options || []).concat([{ id: "other", label: "Something else", detail: "Write what you want in the note." }]);
+    opts.forEach(o => {
+      const lab = el("label", "opt");
+      const inp = document.createElement("input"); inp.type = "radio"; inp.name = "c-" + r.id; inp.value = o.id; inp.id = "c-" + r.id + "-" + o.id;
+      inp.checked = d.choice === o.id; inp.disabled = !canWrite;
+      inp.addEventListener("change", () => { d.choice = o.id; btn.disabled = !canWrite; });
+      const txt = el("span");
+      const l = el("span", "lbl", o.label); txt.append(l);
+      if (o.id === r.recommended) txt.append(el("span", "rec", "recommended"));
+      if (o.detail) txt.append(el("span", "det", o.detail));
+      if (Array.isArray(o.examples) && o.examples.length) {
+        const ul = el("ul", "ex"); o.examples.forEach(x => ul.append(el("li", null, String(x)))); txt.append(ul);
+      }
+      if (Array.isArray(o.images) && o.images.length) txt.append(gallery(o.images, "shots small"));
+      lab.append(inp, txt); fs.append(lab);
+    });
+    c.append(fs);
+    const ta = document.createElement("textarea"); ta.id = "n-" + r.id; ta.placeholder = "Note for the department (optional)"; ta.value = d.note; ta.disabled = !canWrite;
+    ta.setAttribute("aria-label", "Note for " + (r.title || "this decision"));
+    ta.addEventListener("input", () => { d.note = ta.value; });
+    c.append(ta);
+    const err = el("p", "err"); err.hidden = true;
+    const acts = el("div", "actions");
+    const btn = el("button", "btn primary", "Approve"); btn.type = "button"; btn.id = "ok-" + r.id; btn.disabled = !canWrite || !d.choice;
+    const hold = el("button", "btn", "Hold"); hold.type = "button"; hold.id = "hold-" + r.id; hold.disabled = !canWrite;
+    const rev = el("button", "btn", "Revise"); rev.type = "button"; rev.id = "rev-" + r.id; rev.disabled = !canWrite;
+    rev.title = "Send the card back to the department to rework";
+    btn.addEventListener("click", () => save(r, "decided", d, [btn, hold, rev], err));
+    hold.addEventListener("click", () => save(r, "hold", d, [btn, hold, rev], err));
+    rev.addEventListener("click", () => save(r, "revise", d, [btn, hold, rev], err));
+    acts.append(btn, rev, hold);
+    if (editing.has(r.id)) {
+      const cancel = el("button", "btn", "Cancel"); cancel.type = "button";
+      cancel.addEventListener("click", () => { editing.delete(r.id); delete drafts[r.id]; render(); });
+      acts.append(cancel);
+    }
+    c.append(acts, err);
+    if (!canWrite) c.append(el("p", "ctx", "Only the director can answer here."));
+    return c;
+  }
+
+  async function save(r, status, d, btns, err) {
+    if (!db) return;
+    if (status === "decided" && !d.choice) return;
+    if (d.choice === "other" && status === "decided" && !d.note.trim()) { err.textContent = "Write what you want in the note first."; err.hidden = false; return; }
+    if (status === "revise" && !d.note.trim()) { err.textContent = "Write in the note what should change, then tap Revise."; err.hidden = false; return; }
+    btns.forEach(b => b.disabled = true); err.hidden = true;
+    try {
+      await db.doc("decisions/" + r.id).update({ status, choice: d.choice || "", note: d.note.trim(), decidedAt: new Date().toISOString() });
+      editing.delete(r.id); delete drafts[r.id];
+    } catch (e) {
+      err.textContent = e && e.code === "invalid_argument" ? "This view can't save answers." : "Couldn't save. Check the connection and tap again.";
+      err.hidden = false; btns.forEach(b => b.disabled = false);
+      if (e && e.code === "invalid_argument") { canWrite = false; render(); }
+    }
+  }
+
+  function render() {
+    renderGauge();
+    const list = $("#list");
+    // keep focus target id to restore after rerender
+    const fid = document.activeElement && document.activeElement.id;
+    list.textContent = "";
+    if (!loaded) { list.append(el("p", "note", "Loading the decisions the department chats are waiting on…")); return; }
+    if (!db) { list.append(el("p", "note", "The board can't reach its data in this view. Open it on claude.ai while signed in.")); return; }
+    const shown = rows.filter(r => filter === "all" ? true : filter === "done" ? r.status === "decided" : filter === "back" ? r.status === "revise" : (r.status !== "decided" && r.status !== "revise"));
+    if (rows.length === 0) { list.append(el("p", "note", "Nothing is waiting. When a department chat needs a call from you, the Lead adds it here.")); return; }
+    let any = false;
+    const known = new Set(DEPTS.map(d => d.id));
+    const depts = DEPTS.concat(rows.some(r => !known.has(r.dept)) ? [{ id: "__other", name: "Other" }] : []);
+    rows.forEach(r => { if (!known.has(r.dept)) r.dept = "__other"; });
+    depts.forEach(dp => {
+      const mine = shown.filter(r => r.dept === dp.id).sort((a, b) => (a.order || 0) - (b.order || 0));
+      const total = rows.filter(r => r.dept === dp.id);
+      if (!mine.length && filter !== "open") return;
+      if (!mine.length && !total.length && filter === "open") {
+        const s = el("section", "dept");
+        const h = el("div", "deptHead"); h.append(el("h2", null, dp.name), el("span", null, "0 waiting"));
+        s.append(h, el("p", "empty", dp.id === "systems" ? "Still researching. Nothing to decide yet." : "Nothing to decide."));
+        list.append(s); return;
+      }
+      if (!mine.length) return;
+      any = true;
+      const s = el("section", "dept");
+      const h = el("div", "deptHead");
+      const w = total.filter(r => r.status !== "decided" && r.status !== "revise").length;
+      h.append(el("h2", null, dp.name), el("span", null, w + " waiting"));
+      s.append(h);
+      mine.forEach(r => s.append(card(r)));
+      list.append(s);
+    });
+    if (!any && filter === "open") list.prepend(el("p", "note", "All caught up. Every decision has an answer."));
+    if (!any && filter === "done") list.append(el("p", "note", "No decisions yet."));
+    if (!any && filter === "back") list.append(el("p", "note", "Nothing is sent back. Cards you tap Revise on wait here until the department reworks them."));
+    if (fid) { const f = document.getElementById(fid); if (f) f.focus({ preventScroll: true }); }
+  }
+
+  // ---- Studio view: token meters + department status (collections "status" and "depts", written by the Lead and the hourly token-watch job) ----
+  let view = "board";
+  try { view = localStorage.getItem("ab-view") || "board"; } catch (e) {}
+  let tokens = null, depts = [], studioLoaded = false;
+  function setView(v) {
+    view = v;
+    try { localStorage.setItem("ab-view", v); } catch (e) {}
+    document.querySelectorAll(".seg button[data-v]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+    $("#list").hidden = v !== "board"; $("#filterSeg").hidden = v !== "board"; $("#studio").hidden = v !== "studio"; $("#inbox").hidden = v !== "inbox";
+    renderStudio(); renderInbox();
+  }
+  document.querySelectorAll(".seg button[data-v]").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
+  function windowHours(label) { const l = String(label || "").toLowerCase(); if (l.includes("week")) return 168; const m = l.match(/(\d+)\s*-?\s*h/); return m ? Number(m[1]) : 0; }
+  function ago(ts) {
+    if (!ts) return "never"; const m = Math.round((Date.now() - new Date(ts).getTime()) / 60000);
+    if (!isFinite(m)) return ""; if (m < 1) return "just now"; if (m < 60) return m + " min ago"; const h = Math.round(m / 60); return h < 48 ? h + " h ago" : Math.round(h / 24) + " d ago";
+  }
+  function until(ts) {
+    const m = Math.round((new Date(ts).getTime() - Date.now()) / 60000); if (!isFinite(m)) return "";
+    if (m <= 0) return "resetting"; if (m < 60) return "resets in " + m + " min"; const h = Math.floor(m / 60); return h < 48 ? "resets in " + h + " h " + (m % 60) + " min" : "resets in " + Math.floor(h / 24) + " d " + (h % 24) + " h";
+  }
+  function meter(w) {
+    const pct = Math.max(0, Math.min(100, Number(w.percent) || 0));
+    const hrs = windowHours(w.label); let pace = null;
+    if (hrs && w.resetsAt) { const left = (new Date(w.resetsAt).getTime() - Date.now()) / 3600000; if (isFinite(left)) pace = Math.max(0, Math.min(100, 100 * (1 - left / hrs))); }
+    const cls = pace != null ? (pct > pace + 5 ? "over" : pct > pace ? "warn" : "") : (pct >= 80 ? "over" : pct >= 60 ? "warn" : "");
+    const m = el("div", "meter");
+    const top = el("div", "meterTop"); top.append(el("b", null, String(w.label || "Limit")), el("span", null, Math.round(pct) + "% used"));
+    const tr = el("div", "track"); tr.setAttribute("role", "img");
+    tr.setAttribute("aria-label", Math.round(pct) + "% used" + (pace != null ? ", pace " + Math.round(pace) + "%" : ""));
+    const f = el("div", "fill" + (cls ? " " + cls : "")); f.style.width = pct + "%"; tr.append(f);
+    if (pace != null) { const p = el("div", "pace"); p.style.left = "calc(" + pace + "% - 1px)"; tr.append(p); }
+    let sub = w.resetsAt ? until(w.resetsAt) : "";
+    if (pace != null) { const d = Math.round(pct - pace); sub += (sub ? " · " : "") + "pace " + Math.round(pace) + "% (" + (d > 0 ? d + " over" : d < 0 ? -d + " under" : "on pace") + ")"; }
+    m.append(top, tr, el("div", "meterSub", sub));
+    return m;
+  }
+  function renderStudio() {
+    const s = $("#studio"); if (s.hidden) return; s.textContent = "";
+    if (!db) { s.append(el("p", "note", studioLoaded ? "The studio page can't reach its data in this view. Open it on claude.ai while signed in." : "Loading the studio status…")); return; }
+    const t = el("section", "dept");
+    const th = el("div", "deptHead"); th.append(el("h2", null, "Tokens"), el("span", null, tokens && tokens.checkedAt ? "checked " + ago(tokens.checkedAt) : "")); t.append(th);
+    const tc = el("div", "card");
+    const ws = tokens && Array.isArray(tokens.windows) ? tokens.windows : [];
+    if (!ws.length) tc.append(el("p", "empty", "No reading yet. The hourly check fills this in."));
+    ws.forEach(w => tc.append(meter(w)));
+    if (ws.length) tc.append(el("p", "note", "The tick is pace: where use should be now to land at 100% at the reset. Green = under pace, amber = a little over, red = more than 5 over."));
+    t.append(tc); s.append(t);
+    const d = el("section", "dept");
+    const dh = el("div", "deptHead"); dh.append(el("h2", null, "Departments"), el("span", null, depts.filter(x => x.state === "working").length + " working")); d.append(dh);
+    const dc = el("div", "card");
+    if (!depts.length) dc.append(el("p", "empty", "No department status yet."));
+    depts.slice().sort((a, b) => (a.order || 99) - (b.order || 99)).forEach(x => {
+      const r = el("div", "drow");
+      const st = ["working", "waiting", "idle", "closed"].includes(x.state) ? x.state : "idle";
+      const label = { working: "Working", waiting: "Waiting on you", idle: "Idle", closed: "Closed" }[st];
+      r.append(el("span", "dn", String(x.name || x.id)), el("span", "st " + st, label));
+      if (x.job) r.append(el("span", "job", String(x.job)));
+      const meta = el("span", "meta");
+      const parts = [];
+      if (x.context != null && x.context !== "") parts.push("context " + Math.round(Number(x.context)) + "%");
+      if (x.jobAt) parts.push("job set " + ago(x.jobAt));
+      if (x.checkedAt) parts.push("checked " + ago(x.checkedAt));
+      meta.textContent = parts.join(" · ");
+      if (Number(x.context) >= 75) meta.classList.add("ctxBig");
+      r.append(meta); dc.append(r);
+    });
+    d.append(dc); s.append(d);
+  }
+  setInterval(() => { if (view === "studio") renderStudio(); if (view === "inbox") renderInbox(); }, 60000);
+
+  // ---- Inbox view: messages between the two Leads (this PC and the office PC), collection "inbox" ----
+  // doc: {from, to, kind: brief|report|question|note, text, at, status: new|read|done}
+  let inbox = [], inboxLoaded = false;
+  function renderInbox() {
+    const s = $("#inbox"); if (s.hidden) return; s.textContent = "";
+    if (!db) { s.append(el("p", "note", inboxLoaded ? "The inbox can't reach its data in this view. Open it on claude.ai while signed in." : "Loading the inbox…")); return; }
+    const sec = el("section", "dept");
+    const h = el("div", "deptHead"); h.append(el("h2", null, "Inbox"), el("span", null, inbox.filter(m => m.status === "new").length + " unread")); sec.append(h);
+    const c = el("div", "card");
+    if (!inbox.length) c.append(el("p", "empty", "No messages yet. The Leads on both computers write here: briefs one way, reports the other."));
+    inbox.slice().sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))).slice(0, 60).forEach(m => {
+      const r = el("div", "msg");
+      const st = ["new", "read", "done"].includes(m.status) ? m.status : "new";
+      const hd = el("div", "mh");
+      hd.append(el("b", null, String(m.from || "?") + " → " + String(m.to || "?")), el("span", "st " + (st === "new" ? "waiting" : st === "read" ? "working" : "idle"), { new: "New", read: "Read", done: "Done" }[st]));
+      const meta = el("span", "meta"); meta.textContent = [m.kind ? String(m.kind) : "", m.at ? ago(m.at) : ""].filter(Boolean).join(" · "); hd.append(meta);
+      r.append(hd, el("p", "mt", String(m.text || "")));
+      c.append(r);
+    });
+    sec.append(c); s.append(sec);
+  }
+
+  async function start() {
+    const claude = window.claude;
+    if (!claude || !claude.use) { loaded = true; studioLoaded = true; inboxLoaded = true; render(); renderStudio(); renderInbox(); return; }
+    db = await claude.use("db");
+    const user = await claude.use("user");
+    if (user) { try { const w = await user.can("data.write"); if (w === false) canWrite = false; } catch (e) {} }
+    if (!db) { loaded = true; studioLoaded = true; inboxLoaded = true; render(); renderStudio(); renderInbox(); return; }
+    const timer = setTimeout(() => { if (!loaded) { $("#status") && ($("#status").textContent = "The board can't reach its data yet. It will fill in when the connection comes back."); } }, 10000);
+    db.collection("decisions").onSnapshot(snap => {
+      rows = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      if (!snap.metadata.fromCache) clearTimeout(timer);
+      loaded = true; render();
+    }, () => { clearTimeout(timer); loaded = true; render(); });
+    db.doc("status/tokens").onSnapshot(snap => { tokens = (snap && typeof snap.data === "function" ? snap.data() : null) || null; studioLoaded = true; renderStudio(); }, () => { studioLoaded = true; renderStudio(); });
+    db.collection("depts").onSnapshot(snap => { depts = snap.docs.map(d => Object.assign({ id: d.id }, d.data())); studioLoaded = true; renderStudio(); }, () => { studioLoaded = true; renderStudio(); });
+    db.collection("inbox").onSnapshot(snap => { inbox = snap.docs.map(d => Object.assign({ id: d.id }, d.data())); inboxLoaded = true; renderInbox(); }, () => { inboxLoaded = true; renderInbox(); });
+  }
+  render();
+  setView(view);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>

@@ -17,6 +17,7 @@ Pictures: `reports/board/img/Mechanist - world cross-section.png` (mine, a diagr
 ## 3. One rule that everything shows: the warm ring
 - A running engine keeps a **warm ring** around it: thawed ground, dry grass, breath you can't see. Outside it, frost.
 - **It is gameplay you can read at a glance.** If the engine stalls, frost creeps in from the ring's edge within about a minute and the Driver's breath shows. Relight it and the frost pulls back.
+  - **SUPERSEDED (2026-12-02, Systems from the build):** a stall does not bring the frost back; machines just run at half speed. Only a meltdown's 25 s blackout lets the drawn frost creep in (look only), and it pulls back at 2 m/s on relight. See World Book ch1 GAP 6.
 - **Day and night (locked sky cycle):** nights are colder, so frost pushes toward the ring after dark and pulls back at dawn. Dusks are long and orange.
 - **Waking arms grows the ring.** Each side you open pushes the frost line further out, so the player sees their progress in the land itself.
 - **The ring on a clock** (Systems' numbers, Loop v3 + bot runs R1b/R1c, first-time player; the bot is ~30% faster):
