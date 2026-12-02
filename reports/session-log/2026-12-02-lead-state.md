@@ -91,3 +91,4 @@ No answer-first cards open right now. Next: Art's frost and ore patch card.
 5. The director couldn't mine coal with E and didn't know the key. It's meant to be "Hold E" at a deposit; the Coder is checking why it failed.
 Waiting on: the Coder's file list + fps numbers, the Systems doc, the LD's hopper files. Then commit, post the board cards, and ask the director to retest.
 6. Ore clusters always spawn as side-by-side pairs; the director wants more random variation. Sent to the Coder as item 4, after the bugs (seeded, knobs, before/after top-down shots).
+7. The director wants a mockup of where the cylinders go in the v07c box, plus the x-ray and camera (it affects gameplay). Sent to the GM (may ask the LD for geometry facts; counts as engine-level). Output: reports/Grand Mechanist - Cylinder x-ray camera mockup.md, then a board card.
