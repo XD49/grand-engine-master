@@ -1,5 +1,5 @@
 # World Book 5b: The giant rung, a nest guard (PROPOSED)
-**Lead:** GM. For the size-study card (option B), 2026-12-02. **Update 2026-12-02: the director picked B on the size card.** The giant rung is **decided direction** (a nest guard from the second nest on), and the decided parts now live in **ch5 §5b**. The name "the Seizer" and the violet firebox are still PROPOSED until a names card and the colours card. This page stays as the working notes.
+**Lead:** GM. For the size-study card (option B), 2026-12-02. **Update 2026-12-02: the director picked B on the size card.** The giant rung is **decided direction** (a nest guard from the second nest on), and the decided parts now live in **ch5 §5b**. **Update 2026-12-02 18:06Z: the name "the Seizer" is DECIDED** (director, of-gm-names-4); the Big End and the Hydrolock are dropped. The violet firebox is still PROPOSED until Art's colour card. This page stays as the working notes.
 
 Size and toughness numbers belong to Systems' ladder and Art's size chart; this page gives only lore, a name, the game idea and an art idea. It follows the family rule (P5-1): **the name is an engine word for what it does to you.**
 
@@ -8,7 +8,7 @@ Size and toughness numbers belong to Systems' ladder and Art's size chart; this 
 ## 1. The name
 | Pick | Name | Engine root | What it does to you | Why |
 |---|---|---|---|---|
-| ★ | **the Seizer** | An engine **seizes** when a part locks solid and stops | It grabs a machine and locks it dead until you drive it off | Plain and easy to say. It names its threat, the way Siphon and Knocker do |
+| ★ **DECIDED** | **the Seizer** | An engine **seizes** when a part locks solid and stops | It grabs a machine and locks it dead until you drive it off | Plain and easy to say. It names its threat, the way Siphon and Knocker do |
 | 2 | **the Big End** | The big end of a con-rod: the heaviest moving part | Size only | Plain, and it ties to the Glowplug's con-rod forelegs, but it says nothing about the threat |
 | 3 | **the Hydrolock** | Liquid in a cylinder locks the engine and bends its rods | Same as the Seizer | It's a real fault, but a harder word to read on a phone or a HUD |
 

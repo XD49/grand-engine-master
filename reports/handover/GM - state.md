@@ -127,3 +127,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 2026-12-03: director exception added to ch5 family rules (+ pointer in 05a): hidden pitched-down animal breath layer OK inside raider metal sounds, felt not heard; no open roar.
 - 2026-12-03: explore answer for the director brief "heat carry-over" -> reports/explore/GM - Heat carry-over.md (rec A: two heats, cold = sleep, overheat = meltdown, upgrades water jackets + Governor). Uncommitted.
 - 2026-12-03: director picked A (samples). Plan written: world-book/Samples - plan for ch 1 + ch 5.md (cards, pictures, captions, Art missing list, PS2 look rule). Names-4 reopened with Art Seizer v01 picture (Office Lead).
+- 2026-12-03: the Seizer name DECIDED (director, of-gm-names-4, 12-02 18:06Z). Marked in ch6 §2 (new row), ch5 §5b, 05b, ch11 D17, samples plan. Locked row pending at home. Violet still on the Art colour card.

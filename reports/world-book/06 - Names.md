@@ -50,6 +50,7 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 | **Siphon** | Scavengers from the Cold Smoke who drain fuel | Swarm; steals; fights within 8 m | Tall hunch, lantern on a stalk, hose snout | 12-01 hm-renames |
 | **Glowplug** | The Siphons' hounds; want your heat | The hunter; glow tell, pounce | Flat arrow, plug-tip head, ember eyes | 12-01 gm-hunter-name |
 | **Knocker** | The Siphons' big ones, built round stolen pistons | Heavy; breaks walls | Block with a piston arm, danger-red slit | 12-01 gm-names-v2-1 |
+| **the Seizer** | A dead Ancient engine block the Siphons feed with stolen fire; the nest's heart. An engine *seizes* when a part locks solid | The giant nest guard (8-10 m) from the 2nd nest on; what it grabs stops until you drive it off; weak spot = the firebox door | Walking engine block, high hump of dead cylinder heads, hooked arms, glowing firebox door (colour on Art's colour card) | **DECIDED** 12-02 of-gm-names-4 (director; Locked row pending at home) |
 | **Noise** | A running engine is loud in a silent world | The raid meter (mostly shipping; plus a slow floor of 2/min) | A ring on the HUD, no number; the word only in codex/tech text | 12-01 gm-names-v2-1 |
 | **Power Stroke** | The one stroke of four that drives an engine, thrown out as a beam | The first call-down (airstrike) | The beam from the apex | 12-01 gm-names-v2-1 |
 | **Pry bar** | A mechanic's tool for a stuck part | Earned at each tier complete; "Hold E: Pry open the seal" starts the breach fight | — | 12-01 gm-names-v2-1 |

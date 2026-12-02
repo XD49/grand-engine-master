@@ -49,11 +49,11 @@ The director's new note: *"the art direction is also pixelate ps2 style graphic"
 | 3 | **Siphon** (kit card) | `Art - Siphon final look v01.png` | "The swarm. Sucks fuel from belts and tanks; fights back within 8 m." Numbers on the card: 1.3 m · hp 3 · hit 25 | Locked |
 | 4 | **Glowplug** (kit card) | `Art - Glowplug final look v03.png` | "The hunter. It wants you, the warmest thing outside the engine." Numbers: ~3 m long · hp 6 · 0.5 s glow tell · pounce 25 from 10 m | Locked |
 | 5 | **Knocker** (kit card) | `Art - Knocker final look v03.png` | "Built round stolen pistons. Every step is a knock; you hear it before you see it." Numbers: ~5 m · hp 12 · hit 35 · charge 6 m/s | Locked |
-| 6 | **The giant nest guard** (kit card) | `Art - Seizer final look v01.png` (the same picture as on the reopened names card) | "A dead Ancient engine block, fed stolen fire. What it grabs stops turning. Hit the firebox door." Numbers: 8-10 m · from the 2nd nest | Shape decided; **name PROPOSED** (until of-gm-names-4) |
+| 6 | **The giant nest guard** (kit card) | `Art - Seizer final look v01.png`  | "A dead Ancient engine block, fed stolen fire. What it grabs stops turning. Hit the firebox door." Numbers: 8-10 m · from the 2nd nest | Locked/DECIDED (the Seizer, of-gm-names-4); violet PROPOSED |
 | 7 | **Yes / no: silhouettes** | Crops from `Art - Ch5 creatures v02.png` | YES: hunch / arrow / block / hump. NO: two creatures with the same shape (the old four-legged Siphon read as a Glowplug) | Locked |
 | 8 | **The nest** | `Art - Nest final look v01.png`. **Missing:** night (ring of lanterns) and cleared (the Warm Crater) frames | "Patched tents round a crater, a fire kept for generations. Clear it, and the warm ground stays." | Fight Locked; lore PROPOSED |
 | 9 | **How they sound** | none (a sound card, later a play button) | "Metal only: no open roar. A pitched-down breath may hide inside the metal, felt and never heard." (DECIDED 12-03) · the nest: an engine missing beats | Rule decided; hooks DRAFT |
-| 10 | **Open** (last) | none | List: the giant's name (of-gm-names-4, rec Seizer) · the violet firebox (colours card) · D4 who the Siphons are · the nest's name · D15 enemy rust below the value floor | OPEN |
+| 10 | **Open** (last) | none | List: the violet firebox (colours card) · D4 who the Siphons are · the nest's name · D15 enemy rust below the value floor | OPEN |
 
 ---
 
