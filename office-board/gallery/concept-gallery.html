@@ -1,0 +1,522 @@
+<title>Grand Engine Concept Gallery</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a riveted plate board. Sticky gauge bar on top, GM's top 10 first, then one bay per category; cards are steel plates in an auto-fill grid. */
+:root {
+  color-scheme: dark;
+  --bg: #14171a;
+  --grain: rgba(255,255,255,0.018);
+  --surface: #1d2125;
+  --surface-2: #262b30;
+  --line: #394047;
+  --fg: #e5e2db;
+  --muted: #9ba1a7;
+  --brass: #cfa64a;
+  --rust: #b9592f;
+  --hazard: #f2b226;
+  --hazard-ink: #16181a;
+  --keep: #63ad8c;
+  --more: #6fa3cc;
+  --drop: #cf6343;
+  --focus: #f2b226;
+  --shade: rgba(6,8,10,0.88);
+  --font-display: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #e6e4df; --grain: rgba(0,0,0,0.025); --surface: #f3f2ee; --surface-2: #dbd8d1; --line: #b6b2a9;
+    --fg: #1c1f23; --muted: #585d64; --brass: #84641a; --rust: #983e1d; --hazard: #f2b226; --hazard-ink: #16181a;
+    --keep: #2c7656; --more: #2c5f8c; --drop: #a5402a; --focus: #1c1f23; --shade: rgba(20,22,25,0.86);
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e6e4df; --grain: rgba(0,0,0,0.025); --surface: #f3f2ee; --surface-2: #dbd8d1; --line: #b6b2a9;
+  --fg: #1c1f23; --muted: #585d64; --brass: #84641a; --rust: #983e1d; --hazard: #f2b226; --hazard-ink: #16181a;
+  --keep: #2c7656; --more: #2c5f8c; --drop: #a5402a; --focus: #1c1f23; --shade: rgba(20,22,25,0.86);
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  background-image: repeating-linear-gradient(90deg, var(--grain) 0 1px, transparent 1px 4px);
+  color: var(--fg);
+  font: 15px/1.5 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 1240px; margin: 0 auto; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Masthead */
+.mast { padding-block: 28px 18px; display: grid; gap: 10px; }
+.band { height: 10px; background: repeating-linear-gradient(-45deg, var(--hazard) 0 12px, var(--hazard-ink) 12px 24px); border-radius: 1px; max-width: 220px; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+h1 { font: 800 clamp(2.2rem, 6vw, 3.6rem)/0.95 var(--font-display); letter-spacing: .01em; text-transform: uppercase; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 62ch; margin: 0; }
+
+/* Sticky gauge bar */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--brass);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 14px; margin-block: 0 8px;
+  box-shadow: 0 6px 18px -12px rgba(0,0,0,.6);
+}
+.gauges { display: flex; flex-wrap: wrap; gap: 6px 14px; flex: 1 1 320px; min-width: 0; }
+.gauge { display: flex; align-items: baseline; gap: 6px; font: 400 13px/1.2 var(--font-body); color: var(--muted); }
+.gauge b { font: 600 18px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--fg); }
+.gauge i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; align-self: center; background: var(--line); }
+.gauge.keep i { background: var(--keep); } .gauge.more i { background: var(--more); } .gauge.drop i { background: var(--drop); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn {
+  font: 600 14px/1 var(--font-body); padding: 10px 16px; border-radius: 3px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--fg);
+}
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--hazard); color: var(--hazard-ink); border-color: var(--hazard); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn:disabled { opacity: .5; cursor: not-allowed; filter: none; }
+.status { flex-basis: 100%; font: 400 13px/1.4 var(--font-body); color: var(--muted); min-height: 1.4em; margin: 0; }
+.status.ok { color: var(--keep); } .status.err { color: var(--drop); }
+
+/* Jump links */
+.jump { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 12px 4px; }
+.jump a { font: 500 12px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); text-decoration: none; padding: 7px 10px; border: 1px solid var(--line); border-radius: 2px; }
+.jump a:hover { color: var(--fg); border-color: var(--muted); }
+
+/* Bays */
+section.bay { padding-block: 26px 6px; scroll-margin-top: 140px; }
+.bay-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 16px; }
+.bay-head h2 { font: 800 1.7rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; margin: 0; }
+.bay-head .count { font: 400 12px/1 var(--font-mono); color: var(--muted); letter-spacing: .06em; }
+.bay.top .bay-head h2 { color: var(--brass); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr)); gap: 16px; }
+
+/* Card = plate */
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 3px;
+  display: flex; flex-direction: column; min-width: 0; position: relative;
+}
+.card[data-pick="keep"] { border-color: var(--keep); box-shadow: inset 0 3px 0 var(--keep); }
+.card[data-pick="more"] { border-color: var(--more); box-shadow: inset 0 3px 0 var(--more); }
+.card[data-pick="drop"] { border-color: var(--drop); box-shadow: inset 0 3px 0 var(--drop); }
+.card[data-pick="drop"] .pic, .card[data-pick="drop"] .ph { opacity: .45; }
+.pic-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.pic, .ph { display: block; width: 100%; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--surface-2); border-bottom: 1px solid var(--line); border-radius: 2px 2px 0 0; }
+.ph {
+  display: grid; place-content: center; gap: 6px; text-align: center; color: var(--muted);
+  background:
+    radial-gradient(circle at 10px 10px, var(--line) 2.5px, transparent 3px),
+    radial-gradient(circle at calc(100% - 10px) 10px, var(--line) 2.5px, transparent 3px),
+    radial-gradient(circle at 10px calc(100% - 10px), var(--line) 2.5px, transparent 3px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), var(--line) 2.5px, transparent 3px),
+    repeating-linear-gradient(135deg, transparent 0 14px, var(--grain) 14px 15px),
+    var(--surface-2);
+}
+.ph .ph-no { font: 800 2.6rem/1 var(--font-display); color: var(--line); }
+.ph .ph-txt { font: 500 11px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.body { padding: 12px 14px 14px; display: grid; gap: 8px; flex: 1; align-content: start; }
+.title { display: flex; gap: 8px; align-items: baseline; margin: 0; font: 600 1rem/1.25 var(--font-body); }
+.no { font: 600 13px/1 var(--font-mono); color: var(--brass); font-variant-numeric: tabular-nums; flex: none; }
+.star { color: var(--hazard); flex: none; margin-left: auto; font-size: 15px; line-height: 1; }
+.pitch { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font: 500 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); padding: 4px 7px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); }
+.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+.pick { font: 600 13px/1.1 var(--font-body); padding: 9px 4px; border-radius: 2px; cursor: pointer; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); }
+.pick:hover { border-color: var(--muted); }
+.pick[data-v="keep"][aria-pressed="true"] { background: var(--keep); border-color: var(--keep); color: var(--hazard-ink); }
+.pick[data-v="more"][aria-pressed="true"] { background: var(--more); border-color: var(--more); color: var(--hazard-ink); }
+.pick[data-v="drop"][aria-pressed="true"] { background: var(--drop); border-color: var(--drop); color: var(--hazard-ink); }
+.note { width: 100%; font: 400 13px/1.4 var(--font-body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 2px; padding: 7px 9px; }
+.note::placeholder { color: var(--muted); }
+
+/* Lightbox */
+.lb { position: fixed; inset: 0; z-index: 20; background: var(--shade); display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.lb figure { margin: 0; display: grid; gap: 10px; max-width: min(1400px, 100%); max-height: 100%; }
+.lb img { max-width: 100%; max-height: calc(100vh - 120px); object-fit: contain; border: 1px solid var(--line); background: var(--surface); justify-self: center; }
+.lb figcaption { color: #e5e2db; font: 500 14px/1.3 var(--font-body); text-align: center; }
+.lb figcaption span { font-family: var(--font-mono); color: #cfa64a; margin-right: 8px; }
+.lb .close { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); }
+
+.foot { margin-top: 36px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 12px; }
+
+@media (max-width: 560px) {
+  .bar { padding: 8px 10px; gap: 8px; }
+  .gauge b { font-size: 16px; }
+  .btn { padding: 9px 12px; }
+  section.bay { scroll-margin-top: 190px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: border-color .15s, box-shadow .15s; }
+  .pick { transition: background-color .12s, border-color .12s; }
+}
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <div class="band" aria-hidden="true"></div>
+    <div class="eyebrow">Grand Engine · World book · Concepts v01</div>
+    <h1>Concept Gallery</h1>
+    <p class="lede">Forty proposed ideas from the GM, nothing locked. Mark each picture Keep, More like this or Drop, add a short note if you like, then press Submit. You can come back and change your marks.</p>
+  </header>
+
+  <div class="bar" role="region" aria-label="Your marks">
+    <div class="gauges" aria-live="polite">
+      <span class="gauge keep"><i></i><b id="c-keep">0</b> kept</span>
+      <span class="gauge more"><i></i><b id="c-more">0</b> more like this</span>
+      <span class="gauge drop"><i></i><b id="c-drop">0</b> dropped</span>
+      <span class="gauge"><i></i><b id="c-none">40</b> unmarked</span>
+    </div>
+    <div class="actions">
+      <button class="btn" id="copy-btn" type="button" hidden>Copy my picks</button>
+      <button class="btn primary" id="submit-btn" type="button" disabled>Submit</button>
+    </div>
+    <p class="status" id="status" role="status">Connecting to saved picks…</p>
+  </div>
+
+  <nav class="jump" id="jump" aria-label="Sections"></nav>
+  <main id="board"></main>
+  <p class="foot">Grand Engine concepts v01 · status PROPOSED · pictures appear here as the art team delivers them.</p>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Picture" hidden>
+  <button class="btn close" id="lb-close" type="button">Close</button>
+  <figure>
+    <img id="lb-img" alt="">
+    <figcaption id="lb-cap"></figcaption>
+  </figure>
+</div>
+
+<script>
+/* ==== PICTURES =============================================================
+ * Fill this map as the art team delivers: concept number -> image path,
+ * relative to this page. Files are published beside the page in img/.
+ * Example:  4: "img/codex_concept_04_bore_temple_v01.png",
+ * Concepts left out show a "Picture coming" plate.
+ * ========================================================================= */
+const IMAGES = {
+  2: "img/codex_concept_02_cold_smoke_v01.png",
+  4: "img/codex_concept_04_bore_temple_v01.png",
+  8: "img/codex_concept_08_gasket_footing_v01.png",
+  11: "img/codex_concept_11_tappet_wardens_v01.png",
+  13: "img/codex_concept_13_feeding_the_seizer_v01.png",
+  17: "img/codex_concept_17_master_heat_states_v01.png",
+  33: "img/codex_concept_33_first_ignition_v01.png",
+  34: "img/codex_concept_34_raid_at_night_v01.png",
+  35: "img/codex_concept_35_great_burnout_v01.png",
+  38: "img/codex_concept_38_raider_totems_v01.png",
+};
+
+const CONCEPTS = [
+  {"number": 1, "name": "The Sleeper's Breath", "category": "Places", "pitch": "Where the God Engine under Home still breathes: a crack in the salt flat with a slow steam plume and a thawed, frost-free ring.", "star": false, "chapter": "ch2, ch4"},
+  {"number": 2, "name": "The Cold Smoke", "category": "Places", "pitch": "The gods' last breath, a brown-black wall at the world's edge with a vast god-engine shadow inside it.", "star": true, "chapter": "ch4"},
+  {"number": 3, "name": "The frost line at dawn", "category": "Places", "pitch": "The edge of the engine's reach: damp warm ground on one side, hoarfrost on the other.", "star": false, "chapter": "ch4, ch7"},
+  {"number": 4, "name": "A bore temple", "category": "Places", "pitch": "An Ancient temple shaped like a cylinder bore, domed like a piston crown, with a shaft going down to a god.", "star": true, "chapter": "ch2"},
+  {"number": 5, "name": "The Burnout craters", "category": "Places", "pitch": "Where god cylinders burst in the Great Burnout: craters with liners half-buried and heat-blued rays.", "star": false, "chapter": "ch2, ch4"},
+  {"number": 6, "name": "The salt river", "category": "Places", "pitch": "A god's old coolant channel, dried to salt, running from nowhere to nowhere.", "star": false, "chapter": "ch2, ch4"},
+  {"number": 7, "name": "The last coolant (the boiling river)", "category": "Places", "pitch": "One short stretch where a stalled god still bleeds hot coolant: a steaming river in a frozen canyon.", "star": false, "chapter": "ch4"},
+  {"number": 8, "name": "The Gasket footing", "category": "Places", "pitch": "The ruined square wall round the court: old stone footing below, the Master's bolted steel built on top.", "star": true, "chapter": "ch4"},
+  {"number": 9, "name": "The unfinished works", "category": "Places", "pitch": "Half-built engines the Ancients never finished, still standing at the edge of the Cold Smoke.", "star": false, "chapter": "ch2"},
+  {"number": 10, "name": "The Casting Wheel through the Inspection Port", "category": "Places", "pitch": "Looking down through the bronze grate at the wheel where bars are cast.", "star": false, "chapter": "ch3"},
+  {"number": 11, "name": "The tappet wardens", "category": "Creatures and machines", "pitch": "Ancient guardians: stone-and-brass figures that still tap the firing order 1-3-4-2 at empty temples.", "star": true, "chapter": "ch2, ch5"},
+  {"number": 12, "name": "The oilers", "category": "Creatures and machines", "pitch": "Small Ancient tending machines that still wander, oiling dead engines, slowly freezing in place.", "star": false, "chapter": "ch5"},
+  {"number": 13, "name": "Feeding the Seizer", "category": "Creatures and machines", "pitch": "At night the Siphons climb the Seizer's hump to feed its firebox with stolen fire.", "star": true, "chapter": "ch5"},
+  {"number": 14, "name": "The lantern-makers", "category": "Creatures and machines", "pitch": "Nest life: Siphons re-glassing lanterns at a scrap workbench.", "star": false, "chapter": "ch5"},
+  {"number": 15, "name": "The Slagback", "category": "Creatures and machines", "pitch": "A plated scavenger that wears stolen wall plates as armour (a DRAFT name for later tiers).", "star": false, "chapter": "ch5"},
+  {"number": 16, "name": "The scrap sledges", "category": "Creatures and machines", "pitch": "Siphons dragging a stolen Ancient engine part on sledges through the Blow-by.", "star": false, "chapter": "ch5"},
+  {"number": 17, "name": "The Master by running heat", "category": "The Master", "pitch": "One outfit in three heat states: hot, base and cold.", "star": true, "chapter": "ch1"},
+  {"number": 18, "name": "The Master's crank", "category": "The Master", "pitch": "The hand crank the Master learns the rite with.", "star": false, "chapter": "ch3"},
+  {"number": 19, "name": "The Master's lamp", "category": "The Master", "pitch": "The helmet lamp for dark nights.", "star": false, "chapter": "ch7"},
+  {"number": 20, "name": "The Master's gun", "category": "The Master", "pitch": "The bolted steel rifle for raids.", "star": false, "chapter": "ch10"},
+  {"number": 21, "name": "The pry bar at a sealed face", "category": "The Master", "pitch": "The Master braces the pry bar against a sealed engine face to start a breach.", "star": false, "chapter": "ch3"},
+  {"number": 22, "name": "A drill on a frozen vein", "category": "Buildings", "pitch": "A steel drill biting into ore, thawing the ground round it.", "star": false, "chapter": "ch10"},
+  {"number": 23, "name": "The belt line", "category": "Buildings", "pitch": "Belts and inserters carrying ore to the engine.", "star": false, "chapter": "ch10"},
+  {"number": 24, "name": "The dented wall", "category": "Buildings", "pitch": "A wall segment in three states after a Knocker's ram.", "star": false, "chapter": "ch4, ch10"},
+  {"number": 25, "name": "A heat turret", "category": "Buildings", "pitch": "A future turret that needs heat from the engine to fire.", "star": false, "chapter": "ch10"},
+  {"number": 26, "name": "The water jackets", "category": "Buildings", "pitch": "Restored coolant jackets round the engine's cylinders (a PROPOSED upgrade).", "star": false, "chapter": "ch3"},
+  {"number": 27, "name": "The smelter", "category": "Buildings", "pitch": "The Master's furnace that turns ore into bars, fire only in its mouth.", "star": false, "chapter": "ch10"},
+  {"number": 28, "name": "The ore set", "category": "Relics and items", "pitch": "Frozen ore patches and loose chunks, one look per ore.", "star": false, "chapter": "ch6"},
+  {"number": 29, "name": "Bars on the bar shelf", "category": "Relics and items", "pitch": "A visible pile of fresh bars waiting at the shelf.", "star": false, "chapter": "ch3"},
+  {"number": 30, "name": "Ancient brass loot", "category": "Relics and items", "pitch": "Parts the Master finds in ruins: a service plate, a governor ball, a valve.", "star": false, "chapter": "ch2, ch6"},
+  {"number": 31, "name": "The glowing plug", "category": "Relics and items", "pitch": "A Glowplug's head dropped on death, still hot.", "star": false, "chapter": "ch5"},
+  {"number": 32, "name": "Crater fuel", "category": "Relics and items", "pitch": "Heat-soaked stone from the Warm Crater (PROPOSED fuel beyond coal).", "star": false, "chapter": "ch4, ch6"},
+  {"number": 33, "name": "The first ignition", "category": "Events and moments", "pitch": "The Master throws the lever, the south face lights and the frost rolls back.", "star": true, "chapter": "ch1, ch3"},
+  {"number": 34, "name": "A raid at night", "category": "Events and moments", "pitch": "The Blow-by rolls up to the frost line with lanterns in it.", "star": true, "chapter": "ch1, ch5"},
+  {"number": 35, "name": "The Great Burnout", "category": "Events and moments", "pitch": "The Ancients push the god engines past the redline and the cylinders burst.", "star": true, "chapter": "ch2"},
+  {"number": 36, "name": "The meltdown", "category": "Events and moments", "pitch": "The engine overheats: steam, a dead stop and a short blackout.", "star": false, "chapter": "ch3"},
+  {"number": 37, "name": "The Power Stroke", "category": "Events and moments", "pitch": "The god strikes down: a beam from the apex onto the raiders.", "star": false, "chapter": "ch3, ch10"},
+  {"number": 38, "name": "Raider totems", "category": "Signs and markings", "pitch": "Lantern poles hung with stolen Ancient plates hammered crooked: a warning at the nest's edge.", "star": true, "chapter": "ch5"},
+  {"number": 39, "name": "The timing script", "category": "Signs and markings", "pitch": "The Ancients' writing: timing marks, circles and plus signs.", "star": false, "chapter": "ch2, ch6"},
+  {"number": 40, "name": "The Master's stencils", "category": "Signs and markings", "pitch": "The Master's own marks: hazard bands, no script.", "star": false, "chapter": "ch7"}
+];
+
+const COLLECTION = "gallery_picks";
+const DRAFT_KEY = "ge-concept-gallery-draft-v01";
+const LABEL = { keep: "Keep", more: "More like this", drop: "Drop" };
+
+const state = { picks: {}, notes: {}, editedAt: null };
+let db = null, userId = null;
+
+const $ = (s, r = document) => r.querySelector(s);
+const pad = n => String(n).padStart(2, "0");
+const byNo = new Map(CONCEPTS.map(c => [c.number, c]));
+
+/* ---------- render ---------- */
+function el(tag, attrs = {}, text) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function card(c, where) {
+  const art = el("article", { class: "card", "data-n": c.number });
+  const src = IMAGES[c.number];
+  if (src) {
+    const b = el("button", { class: "pic-btn", type: "button", "aria-label": "Open picture " + pad(c.number) + " large" });
+    const img = el("img", { class: "pic", src, alt: c.name, loading: "lazy" });
+    img.addEventListener("error", () => b.replaceWith(placeholder(c)), { once: true });
+    b.appendChild(img);
+    b.addEventListener("click", () => openLb(c, b));
+    art.appendChild(b);
+  } else {
+    art.appendChild(placeholder(c));
+  }
+  const body = el("div", { class: "body" });
+  const h = el("h3", { class: "title" });
+  h.append(el("span", { class: "no" }, pad(c.number)), el("span", {}, c.name));
+  if (c.star) h.appendChild(el("span", { class: "star", title: "GM's top 10", "aria-label": "GM's top 10" }, "★"));
+  body.appendChild(h);
+  body.appendChild(el("p", { class: "pitch" }, c.pitch));
+  const meta = el("div", { class: "meta" });
+  meta.appendChild(el("span", { class: "tag" }, c.chapter));
+  if (where === "top") meta.appendChild(el("span", { class: "tag" }, c.category));
+  body.appendChild(meta);
+  const picks = el("div", { class: "picks", role: "group", "aria-label": "Mark " + c.name });
+  for (const v of ["keep", "more", "drop"]) {
+    const b = el("button", { class: "pick", type: "button", "data-v": v, "aria-pressed": "false" }, LABEL[v]);
+    b.addEventListener("click", () => setPick(c.number, v));
+    picks.appendChild(b);
+  }
+  body.appendChild(picks);
+  const id = "note-" + where + "-" + c.number;
+  const note = el("input", { class: "note", id, type: "text", maxlength: "200", placeholder: "Note (optional)", autocomplete: "off", "aria-label": "Note on " + c.name });
+  note.addEventListener("input", () => setNote(c.number, note.value, note));
+  body.appendChild(note);
+  art.appendChild(body);
+  return art;
+}
+
+function placeholder(c) {
+  const ph = el("div", { class: "ph", role: "img", "aria-label": "Picture coming for " + c.name });
+  ph.append(el("span", { class: "ph-no" }, pad(c.number)), el("span", { class: "ph-txt" }, "Picture coming"));
+  return ph;
+}
+
+function bay(id, title, list, where, extra) {
+  const s = el("section", { class: "bay" + (extra ? " " + extra : ""), id });
+  const head = el("div", { class: "bay-head" });
+  head.append(el("h2", {}, title), el("span", { class: "count" }, list.length + (list.length === 1 ? " idea" : " ideas")));
+  s.appendChild(head);
+  const g = el("div", { class: "grid" });
+  list.forEach(c => g.appendChild(card(c, where)));
+  s.appendChild(g);
+  return s;
+}
+
+function build() {
+  const board = $("#board"), jump = $("#jump");
+  const top = CONCEPTS.filter(c => c.star);
+  board.appendChild(bay("top-10", "GM's top 10", top, "top", "top"));
+  jump.appendChild(el("a", { href: "#top-10" }, "★ Top 10"));
+  const cats = [];
+  CONCEPTS.forEach(c => { if (!cats.includes(c.category)) cats.push(c.category); });
+  cats.forEach(cat => {
+    const id = "cat-" + cat.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    board.appendChild(bay(id, cat, CONCEPTS.filter(c => c.category === cat), "cat"));
+    jump.appendChild(el("a", { href: "#" + id }, cat));
+  });
+}
+
+/* ---------- state ---------- */
+function paint(n) {
+  const v = state.picks[n] || "";
+  document.querySelectorAll('.card[data-n="' + n + '"]').forEach(a => {
+    if (v) a.setAttribute("data-pick", v); else a.removeAttribute("data-pick");
+    a.querySelectorAll(".pick").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+    const inp = a.querySelector(".note");
+    const t = state.notes[n] || "";
+    if (inp.value !== t && document.activeElement !== inp) inp.value = t;
+  });
+}
+function paintAll() { CONCEPTS.forEach(c => paint(c.number)); counts(); }
+
+function counts() {
+  const k = { keep: 0, more: 0, drop: 0 };
+  Object.values(state.picks).forEach(v => { if (k[v] != null) k[v]++; });
+  $("#c-keep").textContent = k.keep; $("#c-more").textContent = k.more; $("#c-drop").textContent = k.drop;
+  $("#c-none").textContent = CONCEPTS.length - k.keep - k.more - k.drop;
+}
+
+function setPick(n, v) {
+  if (state.picks[n] === v) delete state.picks[n]; else state.picks[n] = v;
+  touched(); paint(n); counts();
+}
+let noteTimer = null;
+function setNote(n, text, src) {
+  const t = text.trim() ? text : "";
+  if (t) state.notes[n] = t; else delete state.notes[n];
+  document.querySelectorAll('.card[data-n="' + n + '"] .note').forEach(i => { if (i !== src) i.value = text; });
+  clearTimeout(noteTimer); noteTimer = setTimeout(touched, 400);
+}
+function touched() {
+  state.editedAt = new Date().toISOString();
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch (e) {}
+  if (lastSavedAt) status("Changed since your last submit. Press Submit to save.", "");
+}
+
+function apply(picks, notes) {
+  state.picks = {}; state.notes = {};
+  for (const [k, v] of Object.entries(picks || {})) { const n = Number(k); if (byNo.has(n) && LABEL[v]) state.picks[n] = v; }
+  for (const [k, v] of Object.entries(notes || {})) { const n = Number(k); if (byNo.has(n) && typeof v === "string" && v.trim()) state.notes[n] = v.slice(0, 200); }
+  paintAll();
+}
+
+function summary() {
+  const lines = ["Grand Engine concepts v01: picks", "Date: " + new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC", ""];
+  const fmt = c => "  " + pad(c.number) + " " + c.name + (state.notes[c.number] ? " (note: " + state.notes[c.number] + ")" : "");
+  for (const v of ["keep", "more", "drop"]) {
+    const list = CONCEPTS.filter(c => state.picks[c.number] === v);
+    lines.push(LABEL[v] + " (" + list.length + "):");
+    lines.push(...(list.length ? list.map(fmt) : ["  none"]));
+    lines.push("");
+  }
+  const un = CONCEPTS.filter(c => !state.picks[c.number]);
+  lines.push("Unmarked (" + un.length + "): " + (un.length ? un.map(c => pad(c.number)).join(", ") : "none"));
+  const unNotes = un.filter(c => state.notes[c.number]);
+  if (unNotes.length) { lines.push("Notes on unmarked:"); lines.push(...unNotes.map(fmt)); }
+  return lines.join("\n");
+}
+
+/* ---------- status / buttons ---------- */
+let lastSavedAt = null;
+function status(msg, kind) { const s = $("#status"); s.textContent = msg; s.className = "status" + (kind ? " " + kind : ""); }
+
+async function submit() {
+  const btn = $("#submit-btn");
+  if (!db) return;
+  btn.disabled = true; status("Saving…", "");
+  const picks = {}, notes = {};
+  for (const [n, v] of Object.entries(state.picks)) picks[String(n)] = v;
+  for (const [n, t] of Object.entries(state.notes)) notes[String(n)] = t;
+  const doc = { at: new Date().toISOString(), by: userId || null, picks, notes, text: summary() };
+  try {
+    await db.collection(COLLECTION).add(doc);
+    lastSavedAt = doc.at;
+    status("Saved at " + new Date(doc.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ". You can change marks and submit again.", "ok");
+  } catch (e) {
+    const code = e && e.code;
+    const why = code === "invalid_argument" ? "Your access to this page does not allow saving."
+      : code === "quota_exceeded" ? "The save space for this page is full."
+      : "Saving did not go through. Try again in a moment.";
+    status(why + " You can copy your picks instead.", "err");
+    $("#copy-btn").hidden = false;
+  } finally { btn.disabled = false; }
+}
+
+async function copyPicks() {
+  const text = summary();
+  try {
+    await navigator.clipboard.writeText(text);
+    status("Picks copied. Paste them into a message to the GM.", "ok");
+  } catch (e) {
+    showCopyBox(text);
+  }
+}
+function showCopyBox(text) {
+  let ta = $("#copy-box");
+  if (!ta) {
+    ta = el("textarea", { id: "copy-box", class: "note", rows: "8", readonly: "", "aria-label": "Your picks as text" });
+    ta.style.flexBasis = "100%";
+    $(".bar").appendChild(ta);
+  }
+  ta.value = text; ta.hidden = false; ta.focus(); ta.select();
+  status("Copy did not work here. The text is selected below: copy it by hand.", "");
+}
+
+/* ---------- lightbox ---------- */
+let lbReturn = null;
+function openLb(c, from) {
+  lbReturn = from;
+  $("#lb-img").src = IMAGES[c.number]; $("#lb-img").alt = c.name;
+  const cap = $("#lb-cap"); cap.textContent = "";
+  cap.append(el("span", {}, pad(c.number)), document.createTextNode(c.name));
+  $("#lb").hidden = false; $("#lb-close").focus();
+}
+function closeLb() { $("#lb").hidden = true; $("#lb-img").removeAttribute("src"); if (lbReturn) lbReturn.focus(); }
+$("#lb-close").addEventListener("click", closeLb);
+$("#lb").addEventListener("click", e => { if (e.target.id === "lb" || e.target.tagName === "FIGURE") closeLb(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#lb").hidden) closeLb(); });
+
+/* ---------- start ---------- */
+build();
+let draft = null;
+try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) { draft = null; }
+if (draft && draft.picks) { apply(draft.picks, draft.notes); state.editedAt = draft.editedAt || null; } else paintAll();
+
+$("#submit-btn").addEventListener("click", submit);
+$("#copy-btn").addEventListener("click", copyPicks);
+
+function noDb(msg) {
+  db = null;
+  $("#submit-btn").hidden = true;
+  $("#copy-btn").hidden = false;
+  status(msg, "");
+}
+
+(async () => {
+  const use = window.claude && typeof window.claude.use === "function" ? window.claude.use.bind(window.claude) : null;
+  if (!use) { noDb("Saving is not available here. Use Copy my picks and send the text to the GM."); return; }
+  let d = null;
+  try { d = await use("db"); } catch (e) { d = null; }
+  if (!d) { noDb("Saving is not available here. Use Copy my picks and send the text to the GM."); return; }
+  db = d;
+  try { const u = await use("user"); userId = u ? await u.id() : null; } catch (e) { userId = null; }
+  $("#submit-btn").disabled = false;
+  status("Loading your last submit…", "");
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; status("Saved picks can't be reached yet. You can still mark and submit.", ""); }, 10000);
+  try {
+    const snap = await db.collection(COLLECTION).orderBy("at", "desc").limit(1).get();
+    clearTimeout(timer);
+    const top = snap.docs[0];
+    const data = top && top.exists ? top.data() : null;
+    if (data && data.at) {
+      lastSavedAt = data.at;
+      const when = new Date(data.at);
+      const whenTxt = isNaN(when) ? data.at : when.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+      if (state.editedAt && state.editedAt > data.at) {
+        status("Showing your unsent changes. Last submit was " + whenTxt + ".", "");
+      } else {
+        apply(data.picks, data.notes);
+        status("Loaded your last submit from " + whenTxt + ".", "ok");
+      }
+    } else if (!timedOut) {
+      status("No picks submitted yet. Mark the pictures, then press Submit.", "");
+    }
+  } catch (e) {
+    clearTimeout(timer);
+    status("Saved picks could not be loaded. You can still mark and submit.", "");
+  }
+})();
+</script>
