@@ -112,11 +112,20 @@ namespace GrandEngine
         }
 
         // The proxies run with the engine: revs set the crank speed; after a ship it spins up until the beam, then winds down.
+        // Piston fix A (director 2026-12-03): while running, the speed is even with the needle like the Mechanic Lab,
+        // piston_idle_tps..piston_top_tps turns/s, and follows it at piston_follow both ways (a shift drops it with the needle).
+        // The after-ship spin and wind-down are unchanged.
+        public static float NeedleSpin(float rev) => Mathf.Lerp(Knobs.Get("piston_idle_tps", 0.6f), Knobs.Get("piston_top_tps", 4f), Mathf.Clamp01(rev)) * 2f * Mathf.PI; // rad/s
+        public static float Follow(float dt) { float k = Knobs.Get("piston_follow", 12f); return k <= 0f ? 1f : 1f - Mathf.Exp(-k * dt); }
         public static void Tick(float dt)
         {
             var e = EngineCore.I;
-            float want = e == null ? 0f : e.Running ? Mathf.Lerp(3f, 16f, e.Rev) : e.BeamIn >= 0f ? 22f : 0f;
-            spin = Mathf.Lerp(spin, want, 1f - Mathf.Exp(-(want > spin ? 3f : 1.2f) * dt));
+            if (e != null && e.Running) spin = Mathf.Lerp(spin, NeedleSpin(e.Rev), Follow(dt));
+            else
+            {
+                float want = e != null && e.BeamIn >= 0f ? 22f : 0f;
+                spin = Mathf.Lerp(spin, want, 1f - Mathf.Exp(-(want > spin ? 3f : 1.2f) * dt));
+            }
             theta += spin * dt;
             float half = Stroke * 0.5f, mid = TopTdc - half;
             for (int i = 0; i < 4; i++)

@@ -33,7 +33,14 @@ director picks R1/R2): F camera REV view, then B2, then the x-ray.
 ## NOW (2026-12-02 ~23:20) Lead queue after the restart: 1 v13 DONE, 2 integrity-0 plan SENT (waiting a/b/c + Fight.cs OK), 3 pile spec DONE, 4 sound trims, 5 hotbar icons + fonts
 - All uncommitted (the Lead commits): knobs.csv, BarDrop.cs, HudAlt.cs, PH_EngineOutline_s0_v13.fbx(+meta), shots in reports/playtest/notes/.
 
-## NOW (2026-12-03 ~00:20): IDLE. Queue empty; the director is playtesting the pushed build on PC1.
+## NOW (2026-12-03 ~01:10): piston fix A DONE, waiting for the Lead to commit. Do NOT start heat carry-over (B) or point 8.
+- Files (uncommitted): knobs.csv (piston_idle_tps 0.6, piston_top_tps 4.0, piston_follow 12), FCamCut.cs (NeedleSpin/Follow;
+  running = lerp with the needle, one follow rate both ways; after-ship spin + wind-down unchanged), RelicRig.cs (same, Update -> LateUpdate).
+- Rev Bench (scratchpad pistons2.cs proxies / pistons2r.cs relic built with RelicBuild.Make): follow 12 -> proxies worst 0.090 t/s,
+  shifts 0.087-0.091 s PASS; relic worst 0.146, shifts 0.144-0.157 s (just over). follow 18 -> proxies 0.083 / 0.061 s, relic 0.097 / 0.109-0.119 s, both pass.
+  Offered the Lead piston_follow 18. Tests 31 pass + 1 skip; tutorial bot done=True.
+
+## Earlier NOW (2026-12-03 ~00:20): IDLE. Queue empty; the director is playtesting the pushed build on PC1.
 - Lead committed items 1-4 + LoudLog split (item 8 = 79bdbcb).
 - REVERTED (Lead/director: decisions made with the office studio are not applied yet): snd_shift_cue_db -4 and the per-event
   shift reward sets. Tree clean. The notes below are kept for when they are approved.

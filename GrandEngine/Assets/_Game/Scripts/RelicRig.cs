@@ -78,7 +78,7 @@ namespace GrandEngine
             return null;
         }
 
-        void Update()
+        void LateUpdate() // after EngineCore's Update, so the pistons use this frame's needle (piston fix A)
         {
             if (UseEngine && EngineCore.I != null) { Rev = EngineCore.I.Rev; Tier = EngineCore.I.FireTier; Turning = EngineCore.I.Running; }
             Step(Time.deltaTime);
@@ -88,8 +88,15 @@ namespace GrandEngine
         {
             if (!Init()) return;
             float before = Angle;
-            float want = Turning ? Mathf.Lerp(IdleDegPerSec, TopDegPerSec, Rev * Rev) : 0f;
-            speed = UseEngine ? Mathf.MoveTowards(speed, want, (Turning ? 2000f : 150f) * dt) : want; // the bench follows the key directly
+            float want;
+            if (UseEngine)
+            {
+                // Piston fix A (director 2026-12-03): even with the needle (piston_*_tps, like the Mechanic Lab), following it at
+                // piston_follow both ways; stopping still winds down slowly.
+                want = Turning ? FCamCut.NeedleSpin(Rev) * Mathf.Rad2Deg : 0f;
+                speed = Turning ? Mathf.Lerp(speed, want, FCamCut.Follow(dt)) : Mathf.MoveTowards(speed, 0f, 150f * dt);
+            }
+            else speed = want = Turning ? Mathf.Lerp(IdleDegPerSec, TopDegPerSec, Rev * Rev) : 0f; // the preview follows the key directly
             Angle += speed * dt;
             crank.rotation = Quaternion.AngleAxis(Angle, axis) * crankRest;
             for (int i = 0; i < 4; i++)
