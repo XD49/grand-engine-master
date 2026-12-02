@@ -1,4 +1,29 @@
-# Coder handover (updated 2026-12-02 ~14:40, shift hint wording)
+# Coder handover (updated 2026-12-02 ~14:50, before a chat clear)
+
+## RESUME HERE (2026-12-02 ~14:50)
+- State: everything I built is COMMITTED by the Lead: 15cd8f5 (Rev Bench phase 1 + HUD rev gauge + continuous revs, F1
+  menu, Gym, tuning panel) and 2fd8dd0 (one shift hint, tutorial hint says green). Nothing of mine is uncommitted.
+- Tonight: the director plays the Gym Rev Bench and the REV view. Fixes come after the clear: wait for the Lead's list.
+- How to get there: play Graybox; F1 = Test maps menu (Game / Gym G1 Rev Bench); F2 = tuning panel on the bench. Hold Q gas,
+  E shift, hold F ship. The bench keeps the engine fed, auto-closes the burn report, logs each graded rev to
+  reports/playtest/rev-bench/attempts_<yyyy-MM-dd>.csv (Lab format: t,r,e,grade,rev,center,half,perfect_half,gear,heat,
+  in_red,map,knobs). The director's tries will be there; sample_bot_test_2026-12-02.csv is mine (scripted, not his).
+- Tuning knobs (knobs.csv, rows after spool_rev_mult; current = Draft 1): rev_time_s 1.05, win_center_lo 0.77,
+  win_center_hi 0.93, win_half 0.045, rev_punch 0.5, rev_top_end 0.5, rev_speed 0.5, rev_gear_slow 0.15, rev_bog_s 0.35,
+  lever_needle_ease 18. TuningPanel Save (editor only) rewrites only the value column; if the director saved, knobs.csv
+  shows as modified - check its diff first, do not overwrite it.
+- Key files: RevGauge.cs (on-screen Lab tach, beside the Master, shown = Running && !Fight.On && !TestMapsMenu.Open),
+  RevBench.cs, TuningPanel.cs, GymScene.cs, TestMapsMenu.cs; EngineCore (continuous Rev tick, RevGraded event, CatchRev
+  0.18, bog); HudBurn hides its small rev bar while RevGauge.Shown; HudV1 skips its first-burn shift line then.
+- Locks: the lever box needle stays HEAT; the rev gauge is on-screen only (NO picture-in-picture of the 3D dial);
+  don't touch studio.html; stay out of Coder 2's fight files; don't commit (the Lead does).
+- Open items / ideas: (a) the gauge could widen a touch more if LEDs feel cramped (bw = 2.7R now); (b) unchecked: my
+  game-map capture logged gear 1 right after an in-window shift (the over shot later showed 2) - see if the gear number lags; (c) Playground / Zoo maps not built
+  (greyed in F1); (d) Gym has no factory - Telemetry still logs a session per Gym load.
+- Checks: tests 28 pass / 1 skipped (unity command test run --mode editor --filter GrandEngine.Tests); tutorial bot
+  tools/bot/tutorial.cs in play mode passes 1-12. Capture scripts are in my temp scratchpad (lost on clear): gauge.cs
+  set phases via In.FakePress(K.Gas)/FakeTap(K.ShiftUp) and ScreenCapture into reports/playtest/rev-gauge-2026-12-02/.
+- File edits: keep BOM + CRLF (Hud.cs, Engineer.cs BOM; EngineCore, HudV1 CRLF). Use a byte-preserving replace.
 
 Role now (director split 2026-12-02): FACTORY + ENGINE coder. Coder 2 (PC1) = FIGHT (Fight, Fronts, Nest, Gleaner, Gasket,
 Director, HudFight, HudSurges): stay out. I own the shared files (GameState, Knobs/knobs.csv, In, IsoCamera, Hud, Bootstrap,
