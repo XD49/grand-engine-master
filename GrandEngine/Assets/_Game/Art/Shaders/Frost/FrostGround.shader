@@ -1,7 +1,8 @@
-// Frost ground v01: warm court ground inside the heat, frozen crust outside, the edge exactly on the build line. Art, 2026-12-02.
+// Frost ground v02: warm court ground inside the heat, frozen crust outside, the thaw ends exactly on the build line. Art, 2026-12-02.
+// v02 (heat = build area, director lock): no frost at all inside the line; the crust fades in OUTSIDE it (see Heat.hlsl FrostFromS).
 // Mask maths + globals: Heat.hlsl (one heat source, set by the game's radial Power field). Look: reports/board/img/
-//   Art - Heat build reference v05.png. Frost = 1 at s <= 0 and fades out over _FrostBlend (3 m) INSIDE the line, pushed further
-//   in by the noise (0.._FrostWobble m); the damp ring is R - _DampWidth .. R; warmth tints the inside only.
+//   Art - Heat build reference v05.png. Frost = 0 at s >= 0; outside it starts at the line, pushed
+//   out by the noise (0.._FrostWobble m), and is full after _FrostBlend m more; the damp ring is R - _DampWidth .. R; warmth tints the inside only.
 // Build mode (_HeatBuild 1): the 1 m grid on warm ground (tile edges at n + 0.5, as Bootstrap's checker) + the orange edge line.
 Shader "GrandEngine/FrostGround"
 {
@@ -13,8 +14,8 @@ Shader "GrandEngine/FrostGround"
         _WarmTile ("Warm tile (m)", Float) = 4
         _FrostTile ("Frost tile (m)", Float) = 4
         _NoiseTile ("Noise tile (m)", Float) = 16
-        _FrostBlend ("Frost blend inside the line (m)", Float) = 3
-        _FrostWobble ("Inward wobble (m)", Float) = 2
+        _FrostBlend ("Frost fade-in outside the line (m)", Float) = 0.6
+        _FrostWobble ("Outward wobble (m)", Float) = 0.8
         _DampWidth ("Damp ring (m)", Float) = 3
         _DampDark ("Damp darkening", Range(0, 1)) = 0.28
         _WarmTintAmt ("Warmth tint at full burn", Range(0, 1)) = 0.25
