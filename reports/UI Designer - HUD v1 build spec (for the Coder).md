@@ -275,4 +275,4 @@ The stale text in section 2 ("2 intake + 3 output, Y2") is replaced by this:
 - **8B Carry:** rule 4 also covers **the P2 shelf while the Hold E prompt shows** (carry is what fills up as you take bars).
 
 ### 9F. Hotbar items
-- **The Rack and the Combo arm leave the hotbar and the build menu in M1.** The Rack only fed the burn card hand (gone), and the Combo arm is parked (`Combos = false`). That leaves 11 kinds for 10 slots. Icons: `UI Designer - Hotbar icon set v1.md` and the card picture `reports/board/img/UI Designer - Hotbar icons M1 card.png`.
+- **Not locked yet: waiting on question 2 of card ui-hotbar-icons-m1. Leave the hotbar items as they are until the director answers.** The proposal: the Rack and the Combo arm leave the hotbar and the build menu in M1. The Rack only fed the burn card hand (gone), and the Combo arm is parked (`Combos = false`). That leaves 11 kinds for 10 slots. Icons: `UI Designer - Hotbar icon set v1.md` and the card picture `reports/board/img/UI Designer - Hotbar icons M1 card.png`.

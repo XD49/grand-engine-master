@@ -2,7 +2,7 @@ import math, sys, subprocess, os
 from scene import scene
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = r"D:\Game Dev\Dopamine Factory\reports\board\img"
+OUT = os.path.normpath(os.path.join(HERE, "..", "..", "reports", "board", "img"))
 
 def arc(cx, cy, r, a0, a1):
     # angles in degrees, 0 = up, clockwise
