@@ -75,7 +75,7 @@ All machines belong to the warm family: iron, brass, steam and oil, old and heav
 |---|---|---|---|
 | **Intake trays (hoppers, Locked 12-02)** | Ore pours with a dry gravel rush down the 45° slopes into the throat, then a hollow drop down the shaft. Coal gives a softer, dustier hiss | One-shot per feed, 3 variants | The throat gives a short dark echo (shaft -2.4 m) |
 | **Casting Wheel (Locked M1)** | A slow ratchet, turn by turn; molten metal hisses into the moulds; a heavy iron *clack* as each mould turns over | Loop while running | One per side. A full turn ends in a small bell-less clank |
-| **Bar drop onto the P2 shelf (Locked)** | Bars slide out of the factory-side mouth and land on brass: a bright metal *clink-clunk*, heavier as the pile grows | One-shot per bar, capped at 6 per second (14.3 bars/s would turn to noise) | **This is the payout sound.** Steel and brass only, never coins. The pile grows deeper in pitch so you hear how full it is |
+| **Bar drop onto the P2 shelf (Locked)** | Bars slide out of the factory-side mouth and land on brass: a bright metal *clink-clunk*, heavier as the pile grows | One-shot per bar, bars drop one per forge tick, about 1-3/s (Systems); a safety cap of 6 per second that will rarely trigger | **This is the payout sound.** Steel and brass only, never coins. The pile grows deeper in pitch so you hear how full it is |
 | **Picking up bars** | A short scrape and a clatter into the pack | One-shot | |
 | **The Pulpit and the Lectern lever box (Locked)** | Stone steps underfoot (two stairs inward); the lever: a long iron throw with a latch; the 7 shift lamps tick as they light; the rev dial needle buzzes in the red zone | One-shots | The lever pull is the "go" before the ignition: it must feel heavy |
 | **Inspection Port (Locked)** | Through the bronze grate the Casting Wheel and the cylinder fires are heard closer: an open, warm roar coming up | Positional | A small listening window into the god |
@@ -200,8 +200,8 @@ Parked. When it opens, the recommendation is **"the god is the instrument"**: a 
 1. **One engine voice or one per arm** (16 fires, 1-3-4-2)? The engine brief asks this; Draft 1 is "6 in a row".
 2. **How fast frost comes back after a stall** (a minute in World environment v0; not in the locked rule). The sound of the returning ice needs the number.
 3. **Ruin stages:** does the player hear the dead engine and the cranking in the first minutes? (Engine brief.)
-4. **Knocker charge tell:** Systems' numbers give the charge but no tell length. Sound proposes three knocks (about 0.6 s); Systems to confirm.
+4. **Knocker charge tell:** none in the build (a hit Knocker charges at once; its only tell is a 0.45 s wind-up before a normal hit). Sound's three knocks over about 0.6 s are agreed by Systems as PROPOSED; they need a Coder knob (e.g. `fight_knocker_charge_tell_s` 0.6), so they wait for home.
 5. **Siphon lanterns:** Art's swarm-of-lights test (art-palette) decides whether every Siphon carries one. If not all do, the rattle goes on the ones that do.
-6. **Bar drop rate:** 14.3 bars/s is too many sounds; Sound caps it at 6/s and lets the pile pitch carry the rest. Systems and the Coder to agree.
+6. **Bar drop rate (settled):** 14.3/s is the shelf's pick-up capacity, not the drop rate. Bars drop one per forge tick, about 1-3/s (base 1/s, +15% per gear step, plus fire tier and research), so one landing sound per bar. The 6/s cap stays as a safety cap only (agreed, low priority).
 7. **The airstrike, turret and supply drop** names and roster are Systems DRAFT; their sounds wait for the names.
 8. **Reward set A licence:** unknown (licence log). It needs proof from the director's laptop, or set A goes.
