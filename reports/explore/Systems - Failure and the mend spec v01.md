@@ -77,9 +77,9 @@ office-Systems, 2026-12-03. **PROPOSED** (gap list item 4, C1). This turns the L
   - the engine's glow dies and every machine light goes out;
   - belts stop with goods frozen on them;
   - the frost starts creeping in.
-  - Sound: the engine winds down to silence and wind (Sound to give the cue).
+  - Sound (Sound's list, SPEC): a crack, the engine missing beats, then going cold, to silence and wind.
 - **On screen:**
-  - **No full-screen stop.** A banner, then one line while dark: "Crank the engine: tap F at the Pulpit" (UI sets the final words, U4; GM the names).
+  - **No full-screen stop.** A banner, then one line while dark: **[L0 word, card pending]**. UI's U4 card comes after C1; never "the Stall" on screen; GM gives the names.
   - The Pulpit's turning handle glows.
   - The rev gauge shows the spin creeping to the catch mark, with no % and no odds.
 - **While cranking:**
@@ -87,11 +87,11 @@ office-Systems, 2026-12-03. **PROPOSED** (gap list item 4, C1). This turns the L
   - a chuff on each turn;
   - a sputter or cough plus "keep cranking" on a miss.
 - **The catch:**
-  - the first full engine turn (Sound);
+  - the first full engine turn. Sound: clanks, a cough, then a small 1-3-4-2 catch at −6 (NONE yet); the crank itself is a ratchet and groan at −10, with a cough per failed catch (BUILT);
   - the frost rolls back;
   - lights come on machine by machine (a short 2 s cascade from the engine out);
   - the integrity bar shows **10%** in the red.
-- **Hint:** the first time it goes dark, one line: "The engine is dark. Crank it at the Pulpit; feed parts first to mend more." (UI/GM words).
+- **Hint:** first-time text waits for UI's U4 card: **[L0 word, card pending]**. Systems' meaning to carry: "crank it at the Pulpit; parts fed first mend more". **No timers and no odds on the mend** (UI rule).
 
 ## 5. Telemetry and bot
 - **Telemetry:**

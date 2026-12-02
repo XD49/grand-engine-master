@@ -8,7 +8,7 @@ office-Systems, 2026-12-03. **PROPOSED, for the director to sign** (gap list ite
 - Locked (12-01, the director's "why enemies feel weak" line);
 - the heat = build area row (12-02).
 
-**UI and Sound columns:** filled from their replies (see §5). Where a reply hasn't come yet, the cell says *(UI)* or *(Sound)*.
+**UI and Sound columns:** filled from their replies (see §5). A cell marked *(Sound)* or *(UI)* means: see that department's list in §5, matched by beat.
 
 **Status per beat:**
 - **B** = built (in the build today)
@@ -27,7 +27,7 @@ office-Systems, 2026-12-03. **PROPOSED, for the director to sign** (gap list ite
 | **~1** | **First ignition** ★ | Hold F at the Pulpit. The rev needle climbs. **The frost rolls back from the south face** (v04 look, ~5 s roll-out, veins thaw). The build area opens (R 50). | Tutorial 3: "Wake the engine: hold F" | First catch and ignition: *(Sound)* | B (ignite) · S (frost roll-out, art-frozen-ground v04) |
 | 1–2 | First shifts | Hold Q, press E in the green, ×3 | Tutorial 4. Hint `band` after two early releases: "Hold Q, press E when the needle is in the green" | Shift clunks *(Sound)* | B |
 | **~2** | **First ship** ★ | The beam out of the crown; bars slide onto the P2 shelf; the Master walks down for them | Tutorial 5: "Ship the burn, then walk down and pick up the bars" | Ship cue (`Sfx.Ship`, built) | B |
-| 2–3 | Mine coal; feed again | Mine 15 coal (twin strikes in time); re-ignite | Tutorial 6–7. **Step 7 reword (S1):** "Feed it again before it cools" → "Feed it again while it runs" *(GM/UI)* | *(Sound)* | B · S (S1 fix: gentler carry for the first 2 ships, `carry_frac_first_ships`, card open) |
+| 2–3 | Mine coal; feed again | Mine 15 coal (twin strikes in time); re-ignite | Tutorial 6–7. **Step 7 reword (S1), UI draft:** "Feed it again. Keep the needle out of the red." | *(Sound)* | B · S (S1 fix: gentler carry for the first 2 ships, `carry_frac_first_ships`, card open) |
 | 3–5 | First automation | Drill on coal, belt it in, an inserter by the engine, feed two ores together (combo) | Tutorial 8–11. Hint `mix`: "Mix two ores for a combo" | *(Sound)* | B |
 | ~5–6 | **First cold** ★ | ~3.5 min after a ship: frost creeps back, the factory runs at half speed, the strip warns | Hint `cold`: "Cold engine: the field runs at half speed" | The engine's cough *(Sound)* | B (hint) · S (A1 carry-over cold) |
 | **~6** | **First raid** ★ | The Cold Smoke bank rolls in (Blow-by look A). **Siphons go for the belts and spills; Glowplugs go for the Master.** ~13 points, 3 waves 14 s apart | Hint `shoot` after 5 s with no fire: "Click to shoot". Hint `dash` on the first pounce: "Dash to the side: [Space]" | Raid warning + raid start *(Sound)* | B (raid, fight numbers v1: pounce tokens, flank dash) |
@@ -38,13 +38,13 @@ office-Systems, 2026-12-03. **PROPOSED, for the director to sign** (gap list ite
 | **~25** | **Automation + first pry bar** ★ | Assembler and gears unlock. **The first pry bar: breach the east face**, a breach fight. The face wakes, and **a second frost roll-out** spreads from it | Hint `new_side`: "A new side of the engine is open." | Breach + face wake *(Sound)* | B (Automation, pry bar, breach) · S (east roll-out) |
 | 25–35 | Electronics, labs, heat upgrades | The heat upgrade tree opens after Automation | *(UI)* | *(Sound)* | B |
 | **~30** (build: ~35) | **First nest + herald Knocker** ★ | A warm crater glowing in the frost, the scrap nest on it, the Knocker standing guard (it waits until you're within 20 m). Raids ×1.2 while it stands | Hint `knocker`: "That one goes for the engine." | Nest spotted *(Sound)* | B (nest at 600 s after Automation) · S (`nest_first_after_s` 300, card open) |
-| **~31–36** | **First Power Stroke** ★ | The engine "learns to strike" when the nest is spotted. Aim, rev, shift: the stroke falls from the sky onto the nest | *(UI: first strike line)* | Stroke + impact *(Sound)* | B (StrikeCall) · M (the "learns to strike" tell line) |
+| **~31–36** | **First Power Stroke** ★ | The engine "learns to strike" when the nest is spotted. Aim, rev, shift: the stroke falls from the sky onto the nest | none: UI has no first-sight hints in M1 (UI spec §10A) | Stroke + impact *(Sound)* | B (StrikeCall) · M (the tell: a Sound sting or an in-world look, since there's no hint text in M1) |
 | ~32–38 | Clear nest 1 | 60–90 s assault. Cleared: −20% raid points for the next raids. The crater stays warm (clinker later, tier 3) | *(UI)* | Nest break *(Sound)* | B |
 | **~35** (build: ~45) | **Knockers join raids** | Every 2nd raid | — | First Knocker in a raid *(Sound)* | B (10 min after spotting) · S (5 min, card open) |
 | **~42** (build: ~50) | **Nest 2 + the first Seizer** ★ | The boss guards nest 2. Break its parts; the wreck gives 20 gears and a heat refill | *(UI)* | Seizer wake *(Sound)* | B (Seizer v2 parts) · S (`nest_every_s` 600) |
 | **~45–50** | **✔ CHECK 2: "weak" at scale** | 2–3 enemy kinds plus a boss. Does a raid now feel **overwhelming, like Helldivers**? | — | — | Playtest point 2 |
 | 50–65 | Labs, Electronics, Optics; nest 3 ~55 | Steady factory growth; side 2 is in reach (tier 2 at ~100) | *(UI)* | *(Sound)* | B |
-| any | **Meltdown / dark** | Too hot = meltdown, crack, wreck blast. At 0% the engine goes dark | Hint `meltdown`: "Too hot: shift sooner, or feed less coal." The dark line: *(UI, U4)* | Meltdown + dark *(Sound)* | B (meltdown) · **today the dark ends the run (C1)**; failure spec v01 fixes it · S (crank, DECIDED A) |
+| any | **Meltdown / dark** | Too hot = meltdown, crack, wreck blast. At 0% the engine goes dark | Hint `meltdown`: "Too hot: shift sooner, or feed less coal." The dark line: **[L0 word, card pending]** (UI: the U4 card comes after C1) | Meltdown + dark *(Sound)* | B (meltdown) · **today the dark ends the run (C1)**; failure spec v01 fixes it · S (crank, DECIDED A) |
 
 ★ = a storyboard moment (§3).
 
@@ -55,7 +55,7 @@ office-Systems, 2026-12-03. **PROPOSED, for the director to sign** (gap list ite
 | 2 | Gentler carry for the first 2 ships (`carry_frac_first_ships` 0.3) and the step 7 reword | No near-red re-ignite in the tutorial (S1) | Card of-sys-first-hour (open) |
 | 3 | `nest_first_after_s` 600 → 300, `nest_every_s` 900 → 600, `knocker_half_after_nest_min` 10 → 5 | The first Seizer lands inside hour 1; fills D1 | Card of-sys-first-hour (open) |
 | 4 | D1 fillers at 16–24 | Dead spot | Card of-sys-d1-fillers (open) |
-| 5 | The "engine learns to strike" tell, on spotting nest 1 | The player is never told they got the strike | **M**: UI line + Sound sting needed |
+| 5 | The "engine learns to strike" tell, on spotting nest 1 | The player is never told they got the strike | **M**: no hint text in M1 (UI §10A), so it needs a Sound sting and/or an in-world look (Art) |
 | 6 | The cold-open camera and first sounds (D7) | The first 30 s set the tone | **M**: Sound D7, Art/Coder camera |
 | 7 | Middle pacing (×1.5 from column 3) | Doesn't touch hour 1 (columns 0–2 unchanged) | DECIDED; spec at home |
 
@@ -68,4 +68,33 @@ office-Systems, 2026-12-03. **PROPOSED, for the director to sign** (gap list ite
 - **Bot P1** (first-hour sheet §4): Automation at 22–30; Seizer < 55; no two new threat types within 3 min; no 8+ min stretch with nothing new.
 
 ## 5. Lines from UI and Sound
-*(filled in when their replies arrive)*
+**UI** (source: `wt-ui/reports/explore/UI - First-hour screen lines (for Systems).md`, 12-03):
+- **First-sight hints (U2): none in M1** (UI spec §10A). So this script adds no new hint lines. The build's `hints.csv` lines stay as they are.
+- **Can't build (U1):** a grey hatched ghost past the frost line (spec'd, locked). The words "Too cold to build" are a draft.
+- **Step 7:** "Feed it again. Keep the needle out of the red." (draft). There's also a once-per-save cold line (draft).
+- **Step 2:** "basins" stays as it is until the names card is answered.
+- **U4 meltdown/cracked:** no drafts yet. The card comes after C1, so use **[L0 word, card pending]**. Never "the Stall" on screen, and no timers or odds on the mend.
+- **HUD:** the gauge, Noise ring, trays and objective are always shown. Research shows only while it runs. The hotbar shows in build mode and hides during the rev lock and fights. Carry auto-hides except in tutorial steps 1–3. **Nothing is gated by the minute.**
+
+**Sound** (source: `wt-sound/reports/explore/Sound - First hour beats.md`, 12-03). Status: BUILT = in the build (bc2cba6) · DECIDED = approved file, not in the build · DRAFT · SPEC = written, no clip · NONE = new.
+
+| Beat | Sound | Status |
+|---|---|---|
+| Cold open | ~2 s silence, then wind through the dead cylinders and an iron creak | SPEC (wind bed DECIDED) |
+| Crank (dark relight) | ratchet and groan at −10; a cough per failed catch | NONE · cough BUILT |
+| First catch | catch in 1-3-4-2 | SPEC |
+| Ignition | 0 dB, settles to idle −18 in ~4 s | BUILT |
+| Ship | bars + steam blow-off at −8 | BUILT |
+| Raid warning | wind hush 2–3 s, dust/frost, lanterns, **no horn** (the build's `Sfx.Alarm` should go) | DECIDED |
+| Raid start | Blow-by roar, then Siphons | DECIDED |
+| Knocker | 3 knocks in 0.6 s, then the charge | DECIDED file, not in the build |
+| Nest | wet churn, missing beats; cleared = silence, then a warm crackle | DECIDED · SPEC |
+| Power Stroke | intake, then a +2 dB bang (Boom is a stand-in) | SPEC. **This could be the "learns to strike" tell (§2 #5)** |
+| Breach | pry creak and lock snap, one per wave, no horn | NONE |
+| Research done | bolt + steam hiss at −14 | stand-in BUILT |
+| Stage gift | an engine-voice step | stand-in BUILT (waits on the reward set pick) |
+| **"Weak" fix** | today hit/die are single thin layers. The fix: the DECIDED raider redo, kill = impact + body + debris; armour ping vs weak-spot thud; Seizer hit and death DECIDED | BUILT (thin) · SPEC / DECIDED. **Check at the ~6–8 playtest point** |
+| Cracked / meltdown | a crack, the engine missing beats, then going cold | SPEC |
+| Mended (catch after dark) | clanks, a cough, then a small 1-3-4-2 catch at −6 | NONE |
+
+Sound can render drafts of the NONE beats (crank, breach, mended) on the Lead's go.
