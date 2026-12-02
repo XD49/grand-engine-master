@@ -3,9 +3,11 @@ All 44.1 kHz mono 16-bit WAV, baked at -1 dBFS peak, so the game sets the level 
 
 | File | Event | Level | Volume | Notes |
 |---|---|---|---|---|
-| knocker_charge_tell.wav | Knocker charge tell (C4 locked: `fight_knocker_charge_tell_s` = 0.6) | -4 dB | 0.63 | Exactly 0.6 s: three knocks at 0, 0.2 and 0.4 s, each harder than the last; the charge starts as the clip ends. 3D on the Knocker. **The only warning** (the director turned down the HUD flare), so it is never ducked or dropped by the voice cap. While it plays, dip the gun and all other enemy sounds by 4 dB (10 ms down, 150 ms back up); never dip the tells themselves. Each knock has a hard iron "tak" on top. Fire it on the charge-tell event |
+| knocker_charge_tell.wav | Knocker charge tell (C4 locked: `fight_knocker_charge_tell_s` = 0.6), **size B, the 5 m Knocker** | -4 dB | 0.63 | Body 8 semitones lower than the 1.9 m version, tak +2 dB. Exactly 0.6 s: three knocks at 0, 0.2 and 0.4 s, each harder than the last; the charge starts as the clip ends. 3D on the Knocker. **The only warning** (the director turned down the HUD flare), so it is never ducked or dropped by the voice cap. While it plays, dip the gun and all other enemy sounds by 4 dB (10 ms down, 150 ms back up); never dip the tells themselves. Each knock has a hard iron "tak" on top. Fire it on the charge-tell event |
 | glowplug_tell.wav | Glowplug pounce tell (`hunter_pounce_tell_s` = 0.5) | -6 dB | 0.50 | 0.53 s: a rising whine and a sizzle that climbs in 3 steps (at 0, 0.167 and 0.333 s, with a small tick each, in sync with Art's 3-ring heat collar), then **the click at 0.500 s = the dodge cue**, then a 30 ms tail. Start it on the tell event. Never ducked. Made by `tools/sound/render_glowplug.js <out> --game ArtSource/Sound/RaiderSet` |
 | glowplug_tell_b.wav | The second Glowplug's tell when two pounce 0.35 s apart (live knob) | -6 dB | 0.50 | The same tell **3 semitones higher**, baked (do not pitch the AudioSource: that would shorten it). Both tells always play in full; the second never cuts the first |
+| knocker_charge_tell_1p9m.wav | The old 1.9 m Knocker's tell, kept for A/B | -4 dB | 0.63 | Same timing; not for the size B build |
+| knocker_step_01..03.wav | 5 m Knocker footfall (walking and the charge) | -6 dB | 0.50 | 0.9 s each: a deep knock, an iron tak, then grit and scrap settling. Pick one at random, pitch plus or minus 3%. 3D, heard out to 60 m: custom rolloff with a low-pass that closes with distance (far = only the low thump). Walking about 1 step per 0.9 s; in the charge the steps speed up to about 0.15 s apart (cut each step's tail when the next one starts). Not a warning, so it can be ducked and voice-capped (max 2 Knockers) |
 
 ## 3D rule for attack tells (Coder 1; applies to all three files)
 The HUD marker says where, never "now", so the tell sound must say both (UI study, office/ui 215d93c).
@@ -15,4 +17,4 @@ The HUD marker says where, never "now", so the tell sound must say both (UI stud
 - An attacker behind the Driver keeps full level, with a low-pass of about 6 kHz, so "behind" is heard as behind.
 - While a tell plays: the gun and other enemy sounds dip 4 dB (10 ms down, 150 ms back up).
 
-If the size card makes the Knocker bigger, this knock may go lower in pitch later (same timing).
+Size B (Knocker ~5 m) is in: the knock is 8 semitones lower with the same timing (08 §5.8). Mask test (busy raid: gun 10/s, swarm of 8, Blow-by roar): the 5 m tell at -4 dB with the 4 dB dip clears the bed by +7.1 dB (the 1.9 m version: +6.2).

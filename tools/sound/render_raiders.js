@@ -70,11 +70,14 @@ function crack(len = 0.12, body = 70) { // hard crack: noise burst + low thump
     y[i] = hp(noise(), 900, 0.7) * Math.exp(-t / 0.012) * 1.4 + Math.sin(2 * Math.PI * ph) * Math.exp(-t / 0.05) * 0.9; }
   return y;
 }
-function knock(gain = 1, ragged = 0) { // deep metal knock: pitch-dropping thump + inharmonic iron modes + a dull click
+// Size B (director, 2026-12-02): the Knocker is ~5 m (was ~1.9). Body pitch -8 semitones (pitch x size^-0.5, 08 §5.7-5.8); game files use it.
+const KNOCKER_PITCH_B = Math.pow(2, -8 / 12);
+function knock(gain = 1, ragged = 0, pk = 1) { // deep metal knock: pitch-dropping thump + inharmonic iron modes + a dull click; pk < 1 = bigger body
   const n = Math.round(0.7 * SR), y = new Float32Array(n), lp = biquad("lp"); let ph = 0;
-  const modes = [[118, 0.5, 0.18], [267, 0.35, 0.12], [431, 0.22, 0.08], [689, 0.12, 0.05]].map(([f, a, d]) => [f * (1 + (rnd() - 0.5) * 0.04), a, d, rnd() * 6]);
-  for (let i = 0; i < n; i++) { const t = i / SR; ph += (48 + 70 * Math.exp(-t / 0.02)) / SR;
-    let v = Math.sin(2 * Math.PI * ph) * Math.exp(-t / 0.16) * 1.1 + lp(noise(), 900, 0.7) * Math.exp(-t / 0.008) * 1.2;
+  const big = pk < 1, dk = d => big ? Math.min(0.25, d * 1.6) : d; // bigger: longer decays, capped so the tell knocks stay apart
+  const modes = [[118, 0.5, 0.18], [267, 0.35, 0.12], [431, 0.22, 0.08], [689, 0.12, 0.05]].map(([f, a, d]) => [f * pk * (1 + (rnd() - 0.5) * 0.04), a, dk(d), rnd() * 6]);
+  for (let i = 0; i < n; i++) { const t = i / SR; ph += (Math.max(40, 48 * pk) + 70 * pk * Math.exp(-t / 0.02)) / SR;
+    let v = (Math.sin(2 * Math.PI * ph) + (big ? 0.45 * Math.sin(4 * Math.PI * ph) : 0)) * Math.exp(-t / dk(0.16)) * 1.1 + lp(noise(), 900, 0.7) * Math.exp(-t / 0.008) * 1.2;
     for (const [f, a, d, p0] of modes) v += Math.sin(2 * Math.PI * f * t + p0) * a * Math.exp(-t / d) * (1 + ragged * noise() * 0.6);
     y[i] = v * gain; }
   return y;
@@ -197,14 +200,30 @@ for (const [id, f] of Object.entries(clips)) { seed = 4242; writeWav(path.join(o
 // Mono 44.1 kHz 16-bit, exactly KNOCK_TELL_S long, baked at -1 dBFS peak (the game sets the level). Knocks at 0, 0.2, 0.4 s,
 // each a little harder, so the third reads as "now". The last knock's tail is faded out by the end of the 0.6 s.
 // Usage: node tools/sound/render_raiders.js <out dir> --game <game dir>
+function knockerStepGame(v) { // one 5 m Knocker footfall: the knock body, a hard tak, then grit and scrap settling; 3 variants
+  seed = 4242 + v * 101;
+  const n = Math.round(0.9 * SR), y = new Float32Array(n), k = knock(0.9 + 0.05 * v, 0.15, KNOCKER_PITCH_B * (1 + (v - 2) * 0.03));
+  for (let i = 0; i < k.length && i < n; i++) y[i] += k[i];
+  const tk = click(0.012, 2000 + v * 150); for (let i = 0; i < tk.length; i++) y[i] += tk[i] * 0.5;
+  const bp = biquad("bp"); for (let i = Math.round(0.03 * SR); i < n; i++) { const t = i / SR - 0.03; y[i] += bp(noise(), 1800, 0.9) * env(t, 0.02, 0.18) * 0.35; } // grit
+  for (let c = 0; c < 7; c++) { const cl = click(0.006, 2500 + rnd() * 3000), o = Math.round((0.08 + rnd() * 0.45) * SR); for (let i = 0; i < cl.length && o + i < n; i++) y[o + i] += cl[i] * 0.18; } // scrap settling
+  const fade = Math.round(0.08 * SR); for (let i = 0; i < fade; i++) y[n - 1 - i] *= i / fade;
+  return monoWav(y);
+}
+function monoWav(y) { let pk = 0; for (const v of y) pk = Math.max(pk, Math.abs(v)); const g = Math.pow(10, -1 / 20) / pk, n = y.length, buf = Buffer.alloc(44 + n * 2);
+  buf.write("RIFF", 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write("WAVE", 8); buf.write("fmt ", 12); buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34);
+  buf.write("data", 36); buf.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) buf.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(y[i] * g * 32767))), 44 + i * 2);
+  return buf; }
 function knockerChargeTellGame() {
   seed = 4242;
   const n = Math.round(KNOCK_TELL_S * SR), y = new Float32Array(n);
   [[0, 0.62], [KNOCK_TELL_S / 3, 0.85], [2 * KNOCK_TELL_S / 3, 1.15]].forEach(([t, g]) => {
-    const k = knock(g), o = Math.round(t * SR);
+    const k = knock(g, 0, KNOCKER_PITCH_B), o = Math.round(t * SR);
     for (let i = 0; i < k.length && o + i < n; i++) y[o + i] += k[i];
     // a hard iron "tak" on top (1.8-2.6 kHz), so the knock cuts through gunfire and the Blow-by roar (no HUD flare: the sound is the warning)
-    const tk = click(0.012, 2200); for (let i = 0; i < tk.length && o + i < n; i++) y[o + i] += tk[i] * 0.55 * g;
+    const tk = click(0.012, 2200); for (let i = 0; i < tk.length && o + i < n; i++) y[o + i] += tk[i] * 0.69 * g; // +2 dB vs the 1.9 m version, to make up for the lower body
   });
   const fade = Math.round(0.06 * SR); for (let i = 0; i < fade; i++) y[n - 1 - i] *= i / fade; // end on silence, no click
   let pk = 0; for (const v of y) pk = Math.max(pk, Math.abs(v)); const g = Math.pow(10, -1 / 20) / pk;
@@ -217,4 +236,5 @@ function knockerChargeTellGame() {
 }
 const gi = process.argv.indexOf("--game");
 if (gi > 0) { const gd = process.argv[gi + 1]; fs.mkdirSync(gd, { recursive: true });
-  const f = path.join(gd, "knocker_charge_tell.wav"); fs.writeFileSync(f, knockerChargeTellGame()); console.log("game:", f, KNOCK_TELL_S + " s mono"); }
+  const f = path.join(gd, "knocker_charge_tell.wav"); fs.writeFileSync(f, knockerChargeTellGame()); console.log("game:", f, KNOCK_TELL_S + " s mono");
+  for (let v = 1; v <= 3; v++) { const g = path.join(gd, "knocker_step_0" + v + ".wav"); fs.writeFileSync(g, knockerStepGame(v)); console.log("game:", g); } }
