@@ -82,6 +82,7 @@ namespace GrandEngine
             if (sh && sh.index != lastStage) { lastStage = sh.index; Note($"STAGE {sh.index + 1} begins, quota {sh.quota}"); }
             SpendPoints();
             if (GT >= nextSnap) { nextSnap += 120f; Snapshot(); }
+            if (!testDark && Knobs.Get("bot_dark_at_min", 0f) > 0f && GT >= Knobs.Get("bot_dark_at_min", 0f) * 60f) { testDark = true; Note($"TEST: crack to integrity 0 at {GT / 60f:0.0} min (bot_dark_at_min)"); Fight.Crack(10000f); } // bot test of the dark-engine mend
             if (!testWalls && Knobs.GetI("bot_wall_mode", 0) > 0 && GT >= Knobs.Get("bot_wall_at_min", 9f) * 60f)
             {
                 // R3 bot passes: wall the Gasket gaps (1 = all, 2 = leave the port open 8 m)
@@ -147,6 +148,8 @@ namespace GrandEngine
                 if (Threat() != null) { yield return Defend(25f); continue; }
                 if (BreachReady()) { yield return DoBreach(); continue; }
                 if (NestReady()) { yield return NestTrip(); continue; }
+                // 0c. integrity 0 (Locked coder-integrity-0): the engine is dark and every machine stops. Hand-feed mend parts, then burn and ship.
+                if (Power.Dark && E.State == EngineState.Idle && Time.time >= mendBlockT && MendCarried() + MendInChests() > 0) { yield return MendDark(); continue; }
                 // 1. burn when the engine is ready
                 if (E.State == EngineState.Idle && ReadyToBurn() && !BuildFirst()) { yield return Burn(); continue; }
                 // 1a. R1c: keep the engine fed. Raw ore we carry goes in the hopper before it becomes research parts.
@@ -768,6 +771,27 @@ namespace GrandEngine
                 if (!l.Contains(w)) l.Add(w);
             }
             return l;
+        }
+
+        // integrity 0: carry the mend parts (gears, circuits, lenses) to the engine and hand-feed them all; the next ship mends it
+        float mendBlockT; bool testDark;
+        static bool Mends(OreType t) => Ore.Mend(t) > 0f;
+        int MendCarried() { int n = 0; foreach (var t in En.carry) if (Mends(t)) n++; return n; }
+        int MendInChests() { int n = 0; foreach (var c in Chest.All) if (c) foreach (var t in c.items) if (Mends(t)) n++; return n; }
+        IEnumerator MendDark()
+        {
+            Status = "mending the dark engine";
+            if (MendCarried() == 0) { Chest best = null; int bn = 0; foreach (var c in Chest.All) { if (!c) continue; int n = 0; foreach (var t in c.items) if (Mends(t)) n++; if (n > bn) { bn = n; best = c; } } if (best) yield return TakeAll(best); }
+            int put = 0;
+            foreach (var spot in FeedSpots())
+            {
+                yield return WalkTo(spot, 0.4f);
+                for (int j = En.carry.Count - 1; j >= 0; j--) if (Mends(En.carry[j]) && E.HandFeed(En.carry[j])) { En.RemoveAt(j); put++; }
+                if (MendCarried() == 0) break;
+            }
+            Note($"MEND (dark): fed {put} parts at integrity {GameState.Integrity:0}");
+            if (put == 0) mendBlockT = Time.time + 20f; // couldn't feed: don't loop on it
+            else mendBlockT = Time.time + 5f;
         }
 
         IEnumerator LoadEngineIfNear() { if (Mathf.Abs(P.z) < EngineCore.Half + 6.5f && E.State == EngineState.Idle) yield return LoadEngine(); }

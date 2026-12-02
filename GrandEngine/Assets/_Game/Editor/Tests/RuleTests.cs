@@ -250,5 +250,30 @@ namespace GrandEngine.Tests
             }
             Assert.IsEmpty(hits, "Casino words in player text:\n" + string.Join("\n", hits));
         }
+        // Locked coder-integrity-0 (option c): integrity 0 = the engine goes dark. Machines and belts stop (Power.At = 0, the
+        // factor Grid ticks every building with); walls, chests and the engine keep going. Mended above 0, they run again.
+        [Test]
+        public void IntegrityZero_StopsDrillAndBelt_MendRunsThemAgain()
+        {
+            float was = GameState.Integrity;
+            var objs = new List<GameObject>();
+            T Make<T>(string n) where T : Building { var g = new GameObject(n); objs.Add(g); g.transform.position = new Vector3(0, 0, -30); return g.AddComponent<T>(); }
+            try
+            {
+                var drill = Make<Drill>("test drill"); var belt = Make<BeltTile>("test belt");
+                var wall = Make<Wall>("test wall"); var chest = Make<Chest>("test chest");
+                GameState.Integrity = 0f;
+                Assert.IsTrue(Power.Dark, "integrity 0 is dark");
+                Assert.AreEqual(0f, Power.At(drill), "a drill stops while dark");
+                Assert.AreEqual(0f, Power.At(belt), "a belt stops while dark");
+                Assert.AreEqual(1f, Power.At(wall), "walls are unaffected");
+                Assert.AreEqual(1f, Power.At(chest), "chests are unaffected");
+                GameState.Integrity = 5f; // a ship with parts mended it
+                Assert.IsFalse(Power.Dark, "mended above 0 is not dark");
+                Assert.AreEqual(1f, Power.At(belt), "the belt runs again");
+                Assert.AreEqual(Power.Covers(drill.Centre) ? Power.Level : 0f, Power.At(drill), "the drill is back on the normal power rule");
+            }
+            finally { GameState.Integrity = was; foreach (var g in objs) Object.DestroyImmediate(g); }
+        }
     }
 }
