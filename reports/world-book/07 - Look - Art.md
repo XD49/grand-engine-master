@@ -2,7 +2,7 @@
 **Lead:** Art (Office Art Director). **Cross-check:** GM. Draft, 2026-12-02.
 Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. This chapter is the one page every picture in the book obeys. Chapters 1–5 hold each subject's sheet; this chapter gathers the rules and points to the sheets. How pictures are made is in chapter 7b (`07b - How Art makes pictures - Art.md`).
 
-**Picture:** `reports/board/img/Art - Ch7 look at a glance v01.png` (2D, Pillow; no GPU). Script: `tools/art2d/draw_ch7_look_v01.py`.
+**Picture:** `reports/board/img/Art - Ch7 look at a glance v02.png` (2D, Pillow; no GPU; v02 = new value floor + amber lanterns DECIDED). Script: `tools/art2d/draw_ch7_look_v02.py`. v01 kept.
 
 ## 1. The look in five lines
 1. **A cold desert** (art-first-look A): greys, umbers, steel, frost. Bright colour belongs to fire, ore, the beam and enemy light only.
@@ -15,15 +15,15 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. This chap
 - **Board:** `reports/board/img/Art - World palette v01.png` (ch 1). It holds the 5 sky states and the 5 families (Ancient, the Master's, enemies, heat and light, ground and weather).
 - **One colour, one job** (art-colours, Locked): yellow `#F2B226` = yours; rust red `#6A2E28` = hostile; danger red `#FF3B2E` = the Knocker only; tell orange `#FF7040`; working green `#5ED16A`; damaged = soot + hot cracks `#FF5A2E`; wrecked = slag `#5E4E44`, never black.
 - **Sky** (art-palette, Locked): dawn, day, dusk, night, plus deep night (flashlight + enemy lanterns).
-- **Value floor** (Locked): nothing the player looks at is darker than `#404040`.
-- PROPOSED (from ch 5): Siphon lanterns **amber `#FFB04A`**, separate from the tell orange, so a pounce tell never hides in a lantern string. Needs a card (it changes art-colours).
+- **Value floor** (DECIDED, director 12-02): nothing the player looks at is darker than **`#383838`** (value 0.22). It was `#404040`; the director lowered it so the raiders can stay as dark as they are.
+- **Siphon lanterns amber `#FFB04A`** (DECIDED, director 12-02). They are never the tell orange `#FF7040`, so a pounce warning never hides in a string of lanterns. The tell orange is the Glowplug's warning and nothing else.
 
 ### Value check (sheet row 1)
-Every palette colour drawn as a grey bar against the `#404040` line.
-- **GAP 7-1 (new, needs a decision):** the locked enemy body **`#6A2E28`** and the recess **`#4A2620`** are **below the value floor** as flat albedo. Two ways out:
+Every palette colour drawn as a grey bar against the floor line (v02: `#383838`).
+- **GAP 7-1: DECIDED (director, 12-02): lower the floor, keep the raiders dark.** The raider body stays **`#6A2E28`** (value 0.23, now over the floor). The recess `#4A2620` (0.18) is still under it, so it is used only in cracks and seams smaller than a hand, never on a face. Art's lift to `#7A3A30` is dropped. The old question, kept for the record: the locked enemy body **`#6A2E28`** and the recess **`#4A2620`** are **below the value floor** as flat albedo. Two ways out:
   - **A (Art recommends):** lift the enemy base to `#7A3A30` (the same hue, just over the floor) and keep `#6A2E28` for worn-in shadow paint only. The Knocker stays `#7A3A2E`.
   - B: allow enemies under the floor as an exception, since they always carry a light.
-  Either way it needs the director, because both colours are Locked. Until then the sheets keep `#6A2E28`.
+  The director chose neither: lower the floor instead.
 
 ## 3. Materials (sheet row 2)
 | Family | Material | Values | Where |
@@ -57,6 +57,25 @@ Every palette colour drawn as a grey bar against the `#404040` line.
 - **PBR, simple:** albedo + normal + roughness; metallic 0.5–0.8 so steel never mirrors a black sky.
 - **No fur, skin or organic textures** anywhere. Creatures are scrap made into animal shapes.
 
+### 4b. Director's note 12-02: "the art direction is also pixelate PS2 style graphic"
+**Picture:** `reports/board/img/Art - PS2 pixel test v01.png` (2D pass on the Glowplug v06 Eevee render, no GPU). Script: `tools/art2d/draw_ps2_pixel_test_v01.py`.
+
+**How it sits with this chapter:**
+- **The textures are already PS2** (line 3 of §1 and §4: 128 px tiles, 16 colours, point filter). The director's word *pixelate* adds the **screen**: the whole frame should look low resolution, with hard pixel edges and no smoothing.
+- **The Eevee renders and the paint-over are only how Art makes pictures** (ch 7b). They never were the in-game look.
+  - The AI paint-over (soft, photo-like) is now clearly the wrong finish. It stays for idea pictures only, marked "reference".
+  - The Eevee renders stay for checking shapes, sizes and light.
+
+**What it changes (PROPOSED):**
+1. **In the game (Tech's call):** render at a low internal resolution, Art proposes **480 lines** (about 854 x 480), then point-scale it to the screen. No anti-aliasing and no smoothing filter.
+2. **No colour cut on the whole screen.** The test (panel 3) shows that a 32-colour screen cut bands the glow and turns "yours" yellow brown. Colour limits stay per texture (16 colours), as locked.
+3. **Board pictures:** every final-look or key picture gets a "PS2 pass": 480 lines, point-scaled, with no AA, like panel 2. The current sheets are not redone now; the pass is applied when each is next touched.
+4. **Small things need size:** at 480 lines, a Siphon lantern at the iso camera is 1–2 pixels. The lantern glow sprite (ch 5 gap 4) becomes a must. Thin lines (hoses, the rime flecks in the heat carry-over option A) must be at least 1 game pixel, so draw the rime as chunky clusters.
+5. **Glow:** PS2-style glow is a few soft sprite halos, not modern bloom. This fits the locked rule "bloom on fire and the beam only".
+6. **HUD:** open question for UX. Art suggests a HUD drawn sharp at full screen resolution with a pixel-style font, so it stays readable on small screens.
+
+**What does not change:** the palette, the value floor, the light rules, the low-poly shapes and the culture styles.
+
 ## 5. Culture styles (Locked: art-culture)
 | Style | Root | Shape rule | Where |
 |---|---|---|---|
@@ -69,7 +88,7 @@ PROPOSED (ch 2 Art): only circles and the plus, no figures; verdigris only in re
 ## 6. Light (Locked)
 - One warm key (sun or fire) + one cool fill + soft fog. Bloom on fire and the beam only. Mild tonemapping.
 - Light sources allowed: engine mouths and vents, the dot rows, the crown and beam, enemy lanterns and eyes, the tell, the player's flashlight (deep night).
-- PROPOSED: **warm light = engine + lanterns, nothing else**; at night, **amber = Siphon**.
+- PROPOSED: **warm light = engine + lanterns, nothing else**. DECIDED (director 12-02): at night, **amber = Siphon**, orange = a pounce is coming.
 - PROPOSED: heat shimmer over the south mouths only (Sound agreed).
 
 ## 7. Sheet index (sheet row 3)
@@ -88,8 +107,9 @@ PROPOSED (ch 2 Art): only circles and the plus, no figures; verdigris only in re
 | PS2 method | `Art - PS2 calib v2 how a texture is made.png`, `Art - PS2 texture full set.png` | 7 | Locked |
 
 ## 8. GAPS
-1. **GAP 7-1:** enemy body `#6A2E28` is under the value floor (§2). Needs the director.
+1. ~~GAP 7-1~~ DECIDED 12-02: floor lowered to `#383838`; raider body stays `#6A2E28` (§2).
 2. **Missing sheets:** Siphon stage 1, Knocker stage 1, **the Master** (no sheet at all yet), points of interest (caravan, shrine, spring), the Cold Smoke edge, a 3D court top view. All need a GPU clearance.
-3. **The lantern colour** (amber vs tell orange): needs a card.
+3. ~~The lantern colour~~ DECIDED 12-02: amber `#FFB04A`.
 4. **Stage 1 creature atlas size:** the Style Guide says 256 px atlases for characters at stage 2; stage 1 creatures have no atlas rule yet. Art proposes 256 px at 64 px/m for anything over 1.5 m (Knocker), 128 px under it.
 5. **Ground textures** (dust, salt, frost crust in the open) exist only on ore patches. The open ground at Home needs its own tile set.
+6. **PS2 pixel look (§4b):** internal resolution (Tech; Art proposes 480 lines) and the HUD style (UX) are open.

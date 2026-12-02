@@ -31,6 +31,7 @@ Updated 2026-12-02 by the Office Art Director. Keep this current so the move bac
 | 17 | Option B sheets (director picked B) | **done, GPU free** (~17:00Z 12-02). Knocker v02 at 5 m (paint pick s23), Seizer v01 (~9.5 m, long body + hump, violet firebox at chest height, pick s11; v04 head-on hero kept), Glowplug v02 = 2D note (B = 3 m, x1.2; no re-render) | `img/Art - Knocker final look v02.png`, `Art - Seizer final look v01.png`, `Art - Glowplug final look v02.png`; `ArtSource/Creatures/Knocker/final_v04/`, `Seizer/final_v04/`, `final_v05/`; `make_final_look_v01.py` VER v05 |
 | 18 | Option B pass 2 | **done** (last GPU run ended 16:49Z 12-02, before the Lead's 'no GPU tonight' arrived). Glowplug v03 at 3 m (re-rendered, pick s23); Knocker v03 = new paint try (denoise 0.6) still lost the red slit, plus Systems' ram answer; ch 5 page: ram wanted, nest frost look only, option B table, Seizer settled + wider arms | `img/Art - Glowplug final look v03.png`, `Art - Knocker final look v03.png`; `ArtSource/Creatures/Glowplug/final_v06/`, `Knocker/final_v04/paint/*_v02_*`; ch 5 page §4, §5, §5b |
 | 19 | Heat carry-over explore (2D only, no GPU) | **written, uncommitted**: 5 states (hot fading, base, cooling, cold, overheat warning) + cold frost options A look-only (rec.) / B frost line moves; new overheat core #FFF6DE needs a yes | `reports/explore/Art - Heat carry-over.md`; `img/Art - Heat carry-over v01.png`; `tools/art2d/draw_heat_carryover_v01.py` |
+| 20 | Director's answers 12-02 + PS2 pixel note | **written, uncommitted**: GAP 7-1 DECIDED (floor lowered to #383838, raider body stays #6A2E28); lanterns amber #FFB04A DECIDED (ch 5 + ch 7); ch 7 §4b PS2 pixel note (480 lines, point scale, no screen colour cut, paint-over = reference only); heat carry-over point 8 (time left) added; Sound spacing answer (a) | `reports/world-book/07 - Look - Art.md`, `05 - Creatures and raiders - Art.md`; `img/Art - Ch7 look at a glance v02.png` (v01 kept), `img/Art - PS2 pixel test v01.png`; `tools/art2d/draw_ch7_look_v02.py`, `draw_ps2_pixel_test_v01.py` |
 
 ## Waiting on
 - Settled (Lead, 2026-12-02): bar mouth FINAL = 3 openings (office/systems e82f3d6); Sound's 3-step hiss is in office/sound c7837b3.
@@ -42,8 +43,9 @@ Updated 2026-12-02 by the Office Art Director. Keep this current so the move bac
 - Director: the Offering Table brass-vs-"yours"-yellow question (see the sheet).
 
 ## Known gaps (listed, not fixed)
-- **Ch 7 GAP 7-1:** locked enemy body `#6A2E28` (and recess `#4A2620`) is below the locked `#404040` value floor. Art recommends lifting the base to `#7A3A30`; needs the director.
-- Siphon lanterns drawn amber `#FFB04A` (world palette v01) vs art-colours' tell orange `#FF7040`: needs a card.
+- ~~Ch 7 GAP 7-1~~ DECIDED 12-02: floor lowered to `#383838`; raider body stays `#6A2E28`; recess `#4A2620` cracks only.
+- ~~Lantern colour~~ DECIDED 12-02: amber `#FFB04A`. Older sheets that show #FF7040 lanterns get fixed when next touched.
+- World Book samples: director picked "a" (a picture-led phone page per chapter); waiting on GM's outline for ch 1 + ch 5.
 - Missing sheets: the Master (only a stand-in in the final-look scenes), Siphon/Knocker real s1 models (final-look builds are primitives), points of interest, the Cold Smoke edge (all need a GPU clearance).
 - Old pictures that still say "Waking Engine" / "Grand Ignition" / "Driver": listed in `01 - The world in one page - Art.md` §6. Not redrawn yet (Office Lead's order).
 - Key image v01: the glow comes from the stair (rule: fire only in the mouths), the figure isn't yellow, and the forecourt post blocks the face. Fix in the next pass.
