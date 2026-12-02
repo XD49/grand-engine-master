@@ -57,16 +57,29 @@ namespace GrandEngine
         static bool swoopPending;
         static bool lowWarned;
         struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos, hunter, shriek; public float spread; public Vector3 pos; public Building chew; public int front; public bool hasG; public Vector3 gpos; } // R3: front = front id + 1 (0 none); gpos = the group's point on its front
-        // #36: one hunter at a time pounces (the token); a short gap after each pounce
-        public static Gleaner PounceHolder; static float pounceFreeAt;
+        // #36 pounce token. Coder 2 (fight gap 1): fight_pounce_tokens hunters may hold it at once (was 1), staggered by
+        // fight_pounce_stagger_s so two never leap on the same beat; a holder may take it from fight_pounce_take_m (it
+        // dash-flanks in from there; was 9 m and a straight walk).
+        public static readonly List<Gleaner> Pouncers = new List<Gleaner>(); static float pounceFreeAt;
+        public static Gleaner PounceHolder => Pouncers.Count > 0 ? Pouncers[0] : null;
+        public static bool Holds(Gleaner g) => Pouncers.Contains(g);
         public static int RaidHunters, HunterKills;
         public static bool TryPounce(Gleaner g, float pd)
         {
-            if (PounceHolder && PounceHolder != g && !PounceHolder.fleeing) return false;
-            if (T < pounceFreeAt || pd > 9f) return false;
-            PounceHolder = g; return true;
+            Pouncers.RemoveAll(h => !h || h.fleeing);
+            if (Pouncers.Contains(g)) return true;
+            if (Pouncers.Count >= Mathf.Max(1, Knobs.GetI("fight_pounce_tokens", 2))) return false;
+            if (T < pounceFreeAt || pd > Knobs.Get("fight_pounce_take_m", 14f)) return false;
+            Pouncers.Add(g); pounceFreeAt = T + Knobs.Get("fight_pounce_stagger_s", 0.35f); return true;
         }
-        public static void ReleasePounce(Gleaner g) { if (g != null && PounceHolder == g) { PounceHolder = null; pounceFreeAt = T + Knobs.Get("hunter_pounce_gap_s", 0.8f); } }
+        public static void ReleasePounce(Gleaner g) { if (g != null && Pouncers.Remove(g)) pounceFreeAt = Mathf.Max(pounceFreeAt, T + Knobs.Get("fight_pounce_gap_s", 0.4f)); }
+        // The way the Driver looks: the fight aim (Yaw; the body turns to it in fight mode), else the body's forward.
+        public static Vector3 PlayerLook(Engineer en)
+        {
+            if (On) return Quaternion.Euler(0, Yaw, 0) * Vector3.forward;
+            var f = en ? en.transform.forward : Vector3.forward; f.y = 0f;
+            return f.sqrMagnitude > 0.01f ? f.normalized : Vector3.forward;
+        }
         public static int HuntersAlive() { int n = 0; foreach (var g in Gleaner.All) if (g && g.hunter && !g.fleeing) n++; return n; }
         static readonly List<Pending> pending = new List<Pending>();
         static readonly List<List<Pending>> waves = new List<List<Pending>>(); // item 2: a raid's waves still to come
@@ -110,7 +123,7 @@ namespace GrandEngine
             Charges = 0; Tier1Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
-            pending.Clear(); Gleaner.All.Clear(); Ruin.ClearAll(); PounceHolder = null; pounceFreeAt = 0f; RaidHunters = HunterKills = 0;
+            pending.Clear(); Gleaner.All.Clear(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; RaidHunters = HunterKills = 0;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();

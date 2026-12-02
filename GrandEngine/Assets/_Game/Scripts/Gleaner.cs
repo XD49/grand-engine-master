@@ -12,7 +12,8 @@ namespace GrandEngine
         public static readonly List<Gleaner> All = new List<Gleaner>();
         public bool brute, breach, fleeing, biter, raider;
         public bool hunter; // #36: the hunter (working name Glowplug): wants the Driver, never ore or buildings
-        int hState; float hT; Vector3 hFrom, hTo; bool hHit; float orbitDir = 1f; Transform head; // 0 circle, 1 tell, 2 leap, 3 stuck
+        int hState; float hT; Vector3 hFrom, hTo; bool hHit; float orbitDir = 1f; Transform head; // 0 circle, 1 tell, 2 leap, 3 stuck, 4 dash
+        float dashCd, dashT; Vector3 dashTo; // Coder 2 (fight gap 2): the hunter's dash (flank in / jink on the circle)
         public bool stray; // retune 2: with stray_biters 0, a stray never goes for the Driver (it wants buffers and spills)
         bool Calm => stray && Knobs.GetI("stray_biters", 0) == 0;
         public Vector3? guardAt; // the herald Knocker: holds this spot by the first nest, goes for the Driver who comes close // raider: part of a raid (the raid report counts these) // biter (Build A item 8): goes for the Driver from any range
@@ -317,6 +318,17 @@ namespace GrandEngine
                 return;
             }
             float pounceM = Knobs.Get("hunter_pounce_m", 4f);
+            if (dashCd > 0f) dashCd -= dt;
+            if (hState == 4) // the dash: fast, straight, ends early against a building
+            {
+                dashT -= dt;
+                var d = Flat(dashTo - p); float step = Knobs.Get("fight_dash_speed", 14f) * dt;
+                bool free = d.sqrMagnitude > 0.0001f && Free(p, d.normalized);
+                if (free) { var m = d.normalized * Mathf.Min(step, d.magnitude); transform.position = p + m; body.rotation = Quaternion.LookRotation(d.normalized); }
+                body.localScale = new Vector3(0.9f, 0.85f, 1.25f); // stretched low: reads as a burst
+                if (!free || d.magnitude <= step || dashT <= 0f) hState = 0;
+                return;
+            }
             if (hState == 1) // the tell: crouch, head glows, hiss
             {
                 hT -= dt;
@@ -376,25 +388,54 @@ namespace GrandEngine
                 return;
             }
             // the pounce token: the holder closes in, then tells
-            bool mine = Fight.PounceHolder == this || Fight.TryPounce(this, pd);
+            bool mine = Fight.Holds(this) || Fight.TryPounce(this, pd);
             if (mine)
             {
-                if (pd > pounceM * 0.85f) { MoveTo(en.transform.position, dt); return; }
+                if (pd > pounceM * 0.85f)
+                {
+                    // fight gap 2: dash in to the Driver's flank, away from the aim, so the tell starts where they aren't looking
+                    if (dashCd <= 0f && pd < Knobs.Get("fight_pounce_take_m", 14f) + 1f)
+                    {
+                        var look = Fight.PlayerLook(en); var side = Vector3.Cross(Vector3.up, look);
+                        var mineSide = Vector3.Dot(p - en.transform.position, side) >= 0f ? 1f : -1f; // flank on the side it already is
+                        float fd = Knobs.Get("fight_flank_deg", 120f);
+                        var dir = Quaternion.Euler(0, fd * mineSide, 0) * look;
+                        StartDash(en.transform.position + dir * pounceM * 0.75f, Knobs.Get("fight_dash_cd_s", 2f), "flank");
+                        return;
+                    }
+                    MoveTo(en.transform.position, dt); return;
+                }
                 var aim = Flat(en.transform.position - transform.position); if (aim.sqrMagnitude < 0.01f) aim = body.forward;
                 hTo = aim.normalized; // hTo holds the locked direction during the tell
                 hState = 1; hT = Knobs.Get("hunter_pounce_tell_s", 0.5f); HeadGlow(true); Sfx.Squeal(false);
                 Telemetry.Log("hunter_tell");
                 return;
             }
-            // circle at 6-8 m
-            if (pd > 11f) { MoveTo(en.transform.position, dt); return; }
+            // circle at fight_orbit_m (was 7): close enough to crowd the Driver while the token holders strike
+            float orbit = Knobs.Get("fight_orbit_m", 5.5f);
+            if (pd > orbit + 4f) { MoveTo(en.transform.position, dt); return; }
             var to = Flat(p - en.transform.position).normalized;
             var tan = Vector3.Cross(Vector3.up, to) * orbitDir;
-            var want = (tan + to * Mathf.Clamp((7f - pd) * 0.7f, -1f, 1f)).normalized;
+            // fight gap 2: a sideways jink along the circle now and then, so a circling hunter is hard to track
+            if (dashCd <= 0f && Random.value < dt / Mathf.Max(0.1f, Knobs.Get("fight_jink_every_s", 2.5f)))
+            {
+                if (Random.value < 0.35f) orbitDir = -orbitDir;
+                StartDash(p + Vector3.Cross(Vector3.up, to) * orbitDir * Knobs.Get("fight_jink_m", 3f), Knobs.Get("fight_jink_cd_s", 1.5f), "jink");
+                return;
+            }
+            var want = (tan + to * Mathf.Clamp((orbit - pd) * 0.7f, -1f, 1f)).normalized;
             if (!Free(p, want)) want = tan;                                    // blocked: go round without closing in
             if (!Free(p, want)) { orbitDir = -orbitDir; want = -tan; }         // still blocked: turn around along the circle
             if (!Free(p, want)) { MoveTo(en.transform.position, dt); return; } // boxed in: walk at the Driver (it steps around)
             Step(want, dt, 0.8f);
+        }
+
+        void StartDash(Vector3 to, float cd, string kind)
+        {
+            dashTo = new Vector3(to.x, transform.position.y, to.z); dashCd = cd; hState = 4;
+            dashT = Knobs.Get("fight_dash_s", 0.45f); lunge = 0.6f;
+            if (kind == "flank") Sfx.Squeal(false);
+            Telemetry.Log("hunter_dash", "kind", kind);
         }
 
         bool Free(Vector3 p, Vector3 d) { var b = Grid.At(Grid.ToTile(p + d * 0.75f)); return b == null || b.wrecked || !Blocks(b); }
