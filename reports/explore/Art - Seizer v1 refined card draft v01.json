@@ -1,0 +1,35 @@
+{
+  "id": "art-seizer-v1-refined",
+  "title": "Seizer v1, the low crawler: design sheet and build guide",
+  "question": "Build the Seizer from this sheet?",
+  "summary": "Your pick, the low crawler, drawn up as a design sheet. It shows front, side, back and 3/4 views beside the Master (1.8 m), the climb from the tail tip along the back down to the firebox (with scavengers on it), a firebox close-up, and build measures. Numbers on the pictures mark the firebox (1), the climb (2, 3) and the steel couplings (4). Four clean views on flat grey are ready for Art 3D's model test. Art recommends building from this sheet at the settled size.",
+  "details": [
+    "Size as settled: about 9 m long from snout to tail tip, the back about 3.5 m high, the claws raised up to 8 to 10 m, about 5 m wide. The claws reach about 4 m out from the shoulders (the seize).",
+    "The firebox door sits low in the chest, about 2.3 m up, facing forward between the front legs. It is the brightest thing on it, violet.",
+    "The climb: it starts at the tail tip, runs along the back between the round cylinder heads, then a short ladder goes down the chest to the door.",
+    "Colours: rust-red raider plates, dark iron joints, claws and head, grey wood planks, pale steel couplings. No brass, no stripes, no Frostpunk look.",
+    "Watch: Codex drew it about 12.7 m long with the claws only about 7 m high; the model is built at 9 m long with taller claws. In the turnaround's front view the head hides the door; the grey front view shows the door below the head and is the one to follow."
+  ],
+  "recommended": "yes",
+  "options": [
+    {
+      "id": "yes",
+      "label": "Yes, build it",
+      "detail": "Art 3D tries the grey views in the model tool, then Art builds the stage 1 model in Blender at the settled size.",
+      "examples": []
+    },
+    {
+      "id": "fix",
+      "label": "Change first: say what",
+      "detail": "For example, a longer neck, the claws lower, or the door higher.",
+      "examples": []
+    }
+  ],
+  "report": "reports/world-book/05 - Creatures and raiders - Art.md",
+  "images": [
+    {
+      "file": "reports/board/img/Art - Seizer v1 refined v01.png",
+      "caption": "Turnaround with the Master, the climb route and the firebox close-up (numbered), build measures and palette"
+    }
+  ]
+}
