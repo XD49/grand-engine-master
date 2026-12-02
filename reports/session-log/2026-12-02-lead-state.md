@@ -119,3 +119,4 @@ Board card ld-hoppers-v06 posted (board v98). The director's tip: the ignition l
 29. Coder 1: tutorial hint now says green; one shift hint in the REV view. Committed. Bench ready for the director (F1 > Rev Bench). Coder 1 context high: clear after handover.
 30. Sound: heat sound added to the Mechanic Lab (Sound & motion: Heat card + Tune > Heat sound sliders; heat 0 = old sound). Published Lab v36. Coder spec: reports/Sound - Engine heat v0.md. Not yet heard by the director.
 31. Director approved the feel workflow: Lab -> Gym bench (F1) -> game -> lock. Locked as lab-gym-game-workflow; memory saved.
+32. Card sys-fight-numbers-v1 = YES (decided 06:26Z, missed until now). Locked. Director also answered Coder 2 questions in its own chat. Coder 2 (PC1) not reachable from here (offline); it goes on: fight_* knobs + these numbers + bot fight pass, push to coder2/fight. Lead then reviews diff + tests/tutorial/bot on the merged result before merging.
