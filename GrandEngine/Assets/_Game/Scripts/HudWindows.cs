@@ -7,7 +7,7 @@ namespace GrandEngine
     //   TAB  inventory (left) + crafting by category (right). Hover anything and press 1-0 to put it on the quickbar.
     //   T    tech tree: research is where credits go.
     //   click an assembler: its recipe book.
-    //   F9   feeling marker for the playtest log.
+    //   F9   playtest note: screenshot + markup + type (MarkUp.cs).
     public partial class Hud
     {
         public static bool InvOpen, TechOpen, MarkOpen;
@@ -19,8 +19,6 @@ namespace GrandEngine
         int craftTab;
         int hoverK = -1, hoverNext = -1;
         string tip = "", tipNext = "";
-        string markNote = "";
-        float prevScale = 1f;
         float openedAt;
 
         static readonly string[] TabNames = { "Parts", "Logistics", "Production", "Engine" };
@@ -31,7 +29,6 @@ namespace GrandEngine
             new[] { BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Lab, BKind.Forge },
             new[] { BKind.Rack, BKind.Arm },
         };
-        static readonly string[] Feelings = { "Fun", "Tense", "Proud", "Bored", "Confused", "Frustrated", "What now?", "Too grindy", "Too easy" };
 
         static readonly K[] Nums = { K.N1, K.N2, K.N3, K.N4, K.N5, K.N6, K.N7, K.N8, K.N9, K.N0 };
 
@@ -41,13 +38,9 @@ namespace GrandEngine
             var doneNode = Tech.Tick(Time.deltaTime);
             if (doneNode != null) { Sfx.Research(); flash = "RESEARCHED: " + doneNode.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2.5f; }
             Telemetry.Tick();
-            if (MarkOpen)
-            {
-                var kb = UnityEngine.InputSystem.Keyboard.current;
-                if (kb != null && kb.escapeKey.wasPressedThisFrame) CloseMark(null);
-                return;
-            }
-            if (In.Down(K.Mark)) { MarkOpen = true; markNote = ""; prevScale = Time.timeScale; Time.timeScale = 0; return; }
+            if (MarkOpen) return; // MarkUp owns the keys and mouse while the F9 note is open
+            // F9: not while a text box has the keys (a panel's text field) or the F1 menu is up
+            if (In.Down(K.Mark) && GUIUtility.keyboardControl == 0 && !TestMapsMenu.Open) { MarkUp.For(this).Begin(); return; }
             bool wasOpen = InvOpen || TechOpen;
             if (In.Down(K.Shop)) { InvOpen = !InvOpen; TechOpen = TreeOpen = false; Book = null; Open = null; }
             if (In.Down(K.Tech)) { TechOpen = !TechOpen; InvOpen = TreeOpen = false; Book = null; Open = null; }
@@ -62,18 +55,8 @@ namespace GrandEngine
                 for (int i = 0; i < 10; i++) if (In.Down(Nums[i])) Quick.Set(i, (BKind)hoverK);
         }
 
-        void CloseMark(string feel)
-        {
-            if (feel != null || markNote.Length > 0)
-            {
-                var e = EngineCore.I;
-                Telemetry.Log("mark", "feel", feel ?? "", "note", markNote, "engine", e ? e.State.ToString() : "", "heat", e ? e.Heat : 0f,
-                    "charges", GameState.Catalysts, "researched", Tech.Done.Count, "vpm", GameState.ValuePerMinute);
-                flash = "NOTED: " + (feel ?? "note"); flashColor = new Color(0.6f, 0.9f, 1f); flashT = 1.5f;
-            }
-            MarkOpen = false;
-            Time.timeScale = prevScale <= 0 ? 1 : prevScale;
-        }
+        // MarkUp: the note was saved
+        public void Noted(string what) { flash = "NOTED: " + what; flashColor = new Color(0.6f, 0.9f, 1f); flashT = 1.5f; }
 
         // ---------- drawing ----------
         void Windows(float s, float W, float H)
@@ -84,7 +67,6 @@ namespace GrandEngine
             if (TreeOpen) TreeWindow(s, W, H);
             if (Book != null && Book) RecipeBook(Book, s, W, H);
             if (Open != null) BuildingWindow(s, W, H);
-            if (MarkOpen) Mark(s, W, H);
             if (tipNext.Length > 0)
             {
                 var m = Event.current.mousePosition;
@@ -407,24 +389,6 @@ namespace GrandEngine
             }
             GUI.Label(new Rect(p.x + 16 * s, p.yMax - 34 * s, pw, 26 * s), "Click a recipe to set it (what it held comes back to you).   ESC close", small);
             if (Event.current.type == EventType.MouseDown && !p.Contains(Event.current.mousePosition)) { Book = null; Event.current.Use(); }
-        }
-
-        void Mark(float s, float W, float H)
-        {
-            var p = Panel(new Rect(W / 2 - 380 * s, H / 2 - 170 * s, 760 * s, 330 * s));
-            Fill(p, new Color(0.04f, 0.08f, 0.12f, 0.92f));
-            GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, p.width, 32 * s), "PLAYTEST NOTE: how does it feel right now?", mid);
-            for (int i = 0; i < Feelings.Length; i++)
-            {
-                var r = new Rect(p.x + 16 * s + (i % 5) * 146 * s, p.y + 56 * s + (i / 5) * 54 * s, 138 * s, 46 * s);
-                if (GUI.Button(r, Feelings[i])) { CloseMark(Feelings[i]); return; }
-            }
-            GUI.Label(new Rect(p.x + 16 * s, p.y + 172 * s, p.width, 24 * s), "Or type a few words, then ENTER (ESC to cancel):", small);
-            GUI.SetNextControlName("marknote");
-            markNote = GUI.TextField(new Rect(p.x + 16 * s, p.y + 200 * s, p.width - 32 * s, 36 * s), markNote, 200);
-            GUI.FocusControl("marknote");
-            if (Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter)) { CloseMark(markNote.Length > 0 ? "note" : null); return; }
-            GUI.Label(new Rect(p.x + 16 * s, p.y + 248 * s, p.width - 32 * s, 70 * s), "Saved to: " + Telemetry.PathNow, new GUIStyle(small) { fontSize = Mathf.RoundToInt(14 * s) });
         }
     }
 }
