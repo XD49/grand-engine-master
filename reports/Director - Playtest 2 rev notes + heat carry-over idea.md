@@ -79,3 +79,13 @@ Not built; part of the heat idea (explore).
 ---
 ## Bug, fix later (director, 2026-12-03)
 - **Z-fighting on the pyramid mesh** when you press F and the camera glides in. The director thinks the cut-away has overlapping meshes. Parked: "we can fix later". For Coder 1 (FCamCut cut-away / x-ray section), and the model may need a check by LD/Art.
+
+---
+## Playtest 3 notes (director on PC1, build 4087b60, 2026-12-03, relayed word for word)
+"I think the sound.. should not come from such a high pitch... during the hot make the sound stay on hot for abit.. and then slowly going down... and I think the pitch must not be that high above th base.. it sound too obvious.. and I think the sound is too loud too.. it can go to quite ambience... but when we press F if the engine still going then we here the engine louder then..
+
+another thing is if the enigne still going .. I think when we press F and come int.. the piston must still be moving.. so I think we must never start from 0 rpm ... we can start at around 800 rpm.. so it's keep steady at base which is around 700 - 800 (hot can be higher) and we start pressing Q.. thats when we take controll of the needle and piston.."
+
+Read as:
+- **After-ship voice:** a smaller pitch rise above base (less obvious); hold the hot sound a while, then come down slowly; overall quieter, ambient. Louder only in the F view while the engine runs.
+- **F entry:** if the engine is still running, the pistons are already moving when you come in. Never start from 0 rpm: base idle is ~700-800 rpm (hot higher). Pressing Q is when the player takes control of the needle and pistons.
