@@ -251,7 +251,93 @@
         }
       ],
       "report": "reports/explore/UI - PS2 screens.md"
+    },
+    {
+      "id": "of-ui-codex-directions",
+      "title": "UI art direction, Codex try: 3 looks on the HUD, log and build menu (explore)",
+      "question": "Which look should the UI take?",
+      "summary": "You said the UI art direction still doesn't work and asked us to try Codex. Codex repainted three screens (in-game HUD, Log raider entry, Build menu) in three looks, keeping our layout and words. Then a UI pass put each on the 960x540 grid shown x2 with hard pixels and no dither. Labelled \"Codex base + UI pass\". Everything is PROPOSED.",
+      "details": [
+        "D1 Cast plate (pick): thick soot-black cast-iron plates, brass rivets and inlays, bone-white letters. The blunt, heavy shapes look like the engine's own furnace doors. It has the clearest read and the most PS2-like look.",
+        "D2 Field tags: riveted blue-grey sheet steel with rust strips, leather tags on wire and chalk tally marks. It has the most character but is the busiest; the tags and tallies add noise at the screen edge.",
+        "D3 Gauge glass: near-black smoked glass, a needle gauge and very few lines. It's the calmest, but closest to a plain modern HUD.",
+        "Danger: in all three the gauge carries a thick red redline arc (GM's idea) as the only danger sign. In the game it shows only while a re-ignite could overheat; Codex drew it as always on.",
+        "Codex's text is close to ours but not final. After a pick, every word is set again in our fonts and pixel grid, and the world map and the markers are redone in the picked look (one more Codex job of up to 10 images).",
+        "Kept: no Frostpunk-style filigree (these were made before the stripe ban was lifted, so none uses stripes; they may come back after a pick); the blocked-build ghost stays dim grey with a hatch; the Knocker's tell stays on the creature (Helldivers-style), not a flare. To fix after a pick: D1's log has one red corner, and red is for danger only."
+      ],
+      "table": {
+        "columns": [
+          "",
+          "D1 Cast plate (pick)",
+          "D2 Field tags",
+          "D3 Gauge glass"
+        ],
+        "rows": [
+          [
+            "Read in a fight",
+            "clear, heavy plates",
+            "busy at the edges",
+            "clearest, but plain"
+          ],
+          [
+            "Feels like the engine",
+            "yes: furnace iron and brass",
+            "a mechanic's workshop",
+            "an instrument panel"
+          ],
+          [
+            "PS2 feel",
+            "strong (chunky bevels, rivets)",
+            "strong (rust, rivets)",
+            "weaker (flat dark glass)"
+          ],
+          [
+            "Risk",
+            "can get heavy if plates grow",
+            "noise; tags could read as loot",
+            "could look generic"
+          ]
+        ]
+      },
+      "recommended": "d1",
+      "options": [
+        {
+          "id": "d1",
+          "label": "D1 Cast plate",
+          "detail": "Heavy cast iron and brass; set real text, then redo the map and markers in this look.",
+          "examples": [
+            "The engine gauge is a riveted iron ring with a brass heat arc and a red redline"
+          ]
+        },
+        {
+          "id": "d2",
+          "label": "D2 Field tags",
+          "detail": "Scrap sheet steel, rust strips, wire tags, chalk tallies.",
+          "examples": [
+            "The resource panel has a leather tag tied on with wire"
+          ]
+        },
+        {
+          "id": "d3",
+          "label": "D3 Gauge glass",
+          "detail": "Dark glass dials, a needle gauge, a calm and minimal look.",
+          "examples": [
+            "The engine gauge is a black dial with a needle and a red redline"
+          ]
+        },
+        {
+          "id": "mix",
+          "label": "Mix (say which parts)",
+          "detail": "For example D1 plates with D3's needle gauge.",
+          "examples": []
+        }
+      ],
+      "images": [
+        "reports/board/img/UI Designer - Codex UI directions card v01.png",
+        "reports/board/img/UI Designer - Codex UI gauges close-up v01.png"
+      ],
+      "report": "reports/explore/UI - Codex UI directions.md"
     }
   ],
-  "needs": "A pick on of-ui-hud-hand (revise 2: P2 recommended) and on of-ui-ps2-screens (keep + markers M2 recommended); yes/no on baking our own pixel cuts of the OFL fonts."
+  "needs": "A pick on of-ui-hud-hand (revise 2: P2 recommended) and on of-ui-ps2-screens (keep + markers M2 recommended); yes/no on baking our own pixel cuts of the OFL fonts; a pick on of-ui-codex-directions (D1 Cast plate recommended)."
 }

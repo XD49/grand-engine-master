@@ -289,3 +289,28 @@ The stale text in section 2 ("2 intake + 3 output, Y2") is replaced by this:
 - **face** = one of the engine's four building faces; **side** = only a direction ("East side open.", "the east seal"); **arm** = lore only, never on screen; the Gasket's 25 m openings are **gates**; "port" means only the Inspection Port.
 - The F12 debug line "sides open" (section 2) becomes "faces open".
 - Section 0 used to say "loads (not cards)": **"loads" is retired** (ore cards are gone). The objective reads "Wake the next stage" (GM confirmed, ch 11 G3).
+
+## 11. Amendment 2026-12-03: tutorial words (GM, Systems flag S1)
+Source: GM `reports/explore/GM - Tutorial step 7 reword.md` (office/gm). UI owns the on-screen text and where it shows. The two lines below are PROPOSED until the director's card answers them.
+
+### 11A. Step 7: the new objective line
+- **Old:** "Feed it again before it cools". With heat carry-over, it tells a new player to hurry into an instant re-ignite, which starts near the red.
+- **New:** **"Feed it again. Keep the needle out of the red."**
+  - It is the objective line (piece 1, L1).
+  - There's no count, no "!" and no number.
+  - "Needle" and "red" are the Lectern's Locked dial words.
+
+### 11B. The cold line (shown once per save)
+- **Text:** **"Keep it fed. A cold engine runs your machines at half speed."** (the A1 rule: half-speed factory when cold).
+- **Where:** the tutorial hint slot (piece 1c), under the objective. Timing: 1.5 s + 0.3 s per word, at least 3 s, which comes to about 5 s. It appears nowhere else: not in the prompt band, not as a flash, and not in the middle of the screen.
+- **When:** the first time the engine enters **Cooling** (Systems' 20 s warning state).
+  - Key it to the engine state, not to the time-left strip, because the strip is still PROPOSED (heat carry-over note).
+  - If the player reaches the end of drill step 11 without the engine ever cooling, show it then, at step 11's hint, so every player sees it once.
+  - After that, set a save flag and never show it again.
+- **Not during a raid or a rev:** if `Fight.On` or `RevGauge.Shown` is true when it triggers, wait until both are false.
+- **Words:** the engine "goes cold"; it is never "the Stall" (the cracked, mythic word).
+
+### 11C. Gap (not fixed): step 2 says "basins"
+- Tutorial step 2 reads "Fill the fuel and ore basins", but the Locked on-screen word is **"tray"** (ch3 card 1, "On screen: tray"). "The Intake Basins" is still on a names card waiting for the director.
+- **For the Coder:** don't change step 2 yet. When that names card is answered, step 2 uses the decided word, for example "Fill the fuel and ore trays" if it stays "tray".
+- Section 8B item 4 ("At a tray or basin") has the same gap, and gets the same fix.
