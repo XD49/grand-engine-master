@@ -60,3 +60,12 @@ The bot needs to:
 | S2 | Same | hurls landed vs dodged, buildings lost to hurls | ≥ 60% of hurls dodged |
 | S3 | Parts-first bot vs door-only bot | fight length | Parts-first is ≥ 30% faster |
 | S4 | The bot ignores the nest for 10 min | marches that reach the engine, heat lost | Runs where the bot attacks within 10 min have no march |
+
+## If the body becomes concept 13 + B's arms (card of-art-seizer-13-or-b, open)
+See v2 §8. Swaps:
+- 2 feed chutes → **1 tail ramp** (`seizer_ramp_hp` 30; broken = it can't be refuelled);
+- Siphons climb the spine in a line, and those knocked off die;
+- the firebox sits ~4 m up, front-facing, between the arms;
+- **no sidle**: it walks forward and turns at 45°/s;
+- **add a tail sweep** (`seizer_tail_dmg` 25, 4 m arc behind, 1.0 s tell, every 8 s);
+- bot S1 also measures ramp-break time and tail-sweep hits.

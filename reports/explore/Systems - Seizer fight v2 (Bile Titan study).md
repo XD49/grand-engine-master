@@ -110,3 +110,44 @@ Sources: [GamesRadar](https://www.gamesradar.com/helldivers-2-bile-titan), [PC G
 5. **Front legs that can rear up** for the stomp.
 6. **A lying-wreck pose:** legs splayed, claws forward, firebox dark (it stays in the world as scrap).
 7. Keep the firebox **low and in front**, as in the sketch.
+
+---
+
+## 8. Check against a possible body change: concept 13's hulk + B's raised arms (card of-art-seizer-13-or-b)
+Looked at: `reports/art/codex/concepts/codex_concept_13_feeding_the_seizer_v01.png` (office/art). It shows a long, low scrap hulk (~9 m) lying at the nest, a hump of round dead cylinder heads, and the violet firebox at the **front top** of the hump. A line of Siphons with lanterns climbs from the tail up the spine to the firebox. The mix would add B's two raised seize arms.
+
+**Verdict: the v2 fight works with 13 + B. It also makes "starve it" easier to read than B alone, because you can see the feeding line.** Changes below. Nothing changes if the director keeps plain B (§7 stands).
+
+### 8a. If the feed chutes become the Siphons' climbing route
+| v2 now (B) | With 13 + B |
+|---|---|
+| 2 feed chutes (stacks on the hump), 15 hp each; both broken = it can't be refuelled | **One climbing route** up the spine from the tail. Its breakable part is the **tail ramp**, the scrap plank and ladder where the Siphons start climbing: `seizer_ramp_hp` 30, gun ×1. Broken = Siphons can't get up, so once cold it **stays cold** (same result as both chutes) |
+| Shoot the chutes from the side | The ramp is at the **back**, so the player has to get behind a slow-turning giant. That's a stronger flank than the chutes, with the same "move the player" goal |
+| Feeders climb to the door unseen | **The line of lanterns on the spine is the "fed" read.** Count the lights: no Siphons on the spine for 6 s = cold. Shooting them off the spine is the visible way to starve it |
+| — | Siphons knocked off the spine fall and die (hp 3), so a line on the spine is an easy chain of kills from the side |
+
+- One ramp instead of two chutes means fewer parts to learn (the door, 2 couplings and the ramp). Telemetry `seizer_part_break` gets `ramp`.
+- Knobs: `seizer_ramp_hp` 10–60, 30 replaces `seizer_chute_hp`; `seizer_spine_fall_kill` 0/1, 1.
+
+### 8b. Other changes from the body
+| Fight part | With 13 + B | Change |
+|---|---|---|
+| Firebox door | At the front top of the hump, ~4 m up, facing forward | Still shootable from the ground in front and from the front 3/4. v1's "chest height or lower" becomes **~4 m, front-facing**. A grabbed Master is held at the door, so the point-blank escape still works |
+| Arm couplings | At the front shoulders, lower than on B (~4–5 m) | Easier to hit; Stroke as a vertical column still applies |
+| Walk and turn | A long body can't sidle like a crab | **Drop the sidle.** It walks forward and turns at 45°/s, so circling to its side and back works, as with v1 |
+| Rear safety | Players will camp behind it to shoot the ramp | **New, small: tail sweep.** The tail lifts for 1.0 s, then sweeps a 4 m arc behind: 25 damage and knockback, at most every 8 s. The back is good but never fully safe. Knobs `seizer_tail_dmg` 25, `seizer_tail_r` 4, `seizer_tail_tell_s` 1.0, `seizer_tail_cd_s` 8 (0 turns it off) |
+| Stomp | Front legs rear up and slam (as §7) | None |
+| Hurl, grab, broken arm | B's raised arms do these | None |
+| Asleep at the nest | Concept 13 *is* phase 0: lying down, being fed | The asleep look comes for free: the lantern line climbing while it sleeps |
+| Wreck | A long hulk lying flat | A longer wall of scrap: better cover, more salvage room. Same 20 gears + 4 circuits |
+
+### 8c. Shape needs for Art if 13 + B is picked (through the Office Lead)
+1. **A clear climbing route** from the tail up the spine to the firebox: scrap planks, handholds, a worn path. Siphons must read as climbing *it*, not floating.
+2. **The tail ramp as its own piece** (a hooked-on plank and ladder) that can visibly break and drop off.
+3. **B's arms on the front shoulders, the firebox between them**: from the front, the raised arms must not hide the violet door.
+4. **Couplings** visible at the front shoulders, in a lighter metal, not violet.
+5. **A tail that can lift** for the sweep.
+6. Keep the hump of **round** cylinder heads (never a cube), and the firebox as the only light besides the Siphons' amber lanterns.
+7. Rules held: no stripes, and no Frostpunk look (rusted raider scrap, not a steampunk city machine).
+
+**Systems' view on the pick:** 13 + B is the better fight. You see the feeding line, the ramp gives a real flank, and the asleep phase looks after itself. Plain B also works (§7). It's Art's and the director's call on looks.
