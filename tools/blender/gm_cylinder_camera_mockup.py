@@ -303,12 +303,12 @@ c_code = camera("C_code", CAM_CODE, aim=CAM_CODE + FWD_CODE, lens=14)
 def caption(cam, body):
     cd = cam.data
     hw = cd.ortho_scale / 2 if cd.type == 'ORTHO' else 18.0 / cd.lens
-    hh = hw * sc.render.resolution_y / sc.render.resolution_x
+    hh = hw * sc.render.resolution_y / sc.render.resolution_x + cd.shift_y * 2 * hw  # top edge, with lens shift
     t = text(body, (0, 0, 0), (0, 0, 0), hw * 0.055)
-    t.parent = cam; t.location = (-hw * 0.96, hh * 0.86, -1.0); t.rotation_euler = (0, 0, 0)
+    t.parent = cam; t.location = (-hw * 0.96, hh - (hw * sc.render.resolution_y / sc.render.resolution_x) * 0.14, -1.0); t.rotation_euler = (0, 0, 0)
     lines = body.count("\n") + 1
     pl = box("cap_bg_" + cam.name, -hw, -hw * 0.96 + hw * 0.035 * max(len(l) for l in body.split("\n")),
-             hh * 0.86 - hw * 0.055 * (lines - 0.3), hh, -1.01, -1.005, M['txtw'])
+             t.location.y - hw * 0.055 * (lines - 0.3), hh, -1.01, -1.005, M['txtw'])
     pl.parent = cam
     t.data.materials.clear(); t.data.materials.append(M['txt'])
     return t
@@ -383,4 +383,28 @@ if V1:
         cyl(f"Fire_{i}", (0, r, 11.8), (0, r, LINER_Z1 - 0.05), BORE / 2 - 0.1, M['fire'])
     render(c_b2, P + "v1 10 SHIP B2 beam.png", xray=True, mk=False)
     make_sheet(["v1 7 top glide", "v1 8 REV R1", "v1 9 REV R2", "v1 10 SHIP B2 beam"], TAG + " SHEET v1.png")
+
+if V1 and os.environ.get("GM_V2") == "1":
+    # v2 (director 2026-12-02): R1 square to the cut, lower + closer, wider lens, the Master at the far right
+    CAM_V2 = Vector((float(os.environ.get("V2X", 9.5)), float(os.environ.get("V2Y", 13.8)), float(os.environ.get("V2Z", 5.0))))
+    PITCH = math.radians(float(os.environ.get("V2P", 5.0))); SHIFT = float(os.environ.get("V2S", 0.08)); LENS = float(os.environ.get("V2L", 12.0))
+    bpy.data.objects["Beam"].hide_render = True
+    for n in ("M_camR1", "M_camR2", "GlideIn", "GlideShip"):
+        o = bpy.data.objects[n]; o.hide_render = True; markers.remove(o)
+    for o in TOP:
+        if o.data.body.startswith("REV cam"): o.hide_render = True; o.data.body = ""
+    fwd = Vector((-math.cos(PITCH), 0, math.sin(PITCH)))
+    markers += [cam_marker("M_camV2", CAM_V2, CAM_V2 + fwd, M['rev'])]
+    glide("GlideInV2", CAM_3P, CAM_V2, 2.0, M['path'])
+    glide("GlideShipV2", CAM_V2, CAM_F, 1.0, M['rev'])
+    text("REV cam v2 (final)", (CAM_V2.x + 0.8, CAM_V2.y + 1.0, 20), flat, 0.7, M['rev'], TOP)
+    for o in [o for o in sc.objects if o.parent == c_top]: o.hide_render = True
+    caption(c_top, "K  TOP v2: glide in (pink) to REV v2, ship glide (green) to B2")
+    cv = camera("C_V2", CAM_V2, rot=(math.pi / 2 + PITCH, 0, math.pi / 2), lens=LENS)
+    cv.data.shift_y = SHIFT
+    caption(cv, f"L  REV v2 (final): square to the cut, {LENS:.0f} mm, pitch +{math.degrees(PITCH):.0f} deg, shift {SHIFT}")
+    for o in sc.objects:  # rev, not ship: only cylinder 1 firing
+        if o.name.startswith("Fire_") and o.name != "Fire_1": o.hide_render = True
+    render(c_top, P + "v2 11 top.png", groups=(TOP,))
+    render(cv, P + "v2 12 REV hero.png", xray=True, mk=False)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "_gm_cyl_cam_mockup.blend"))

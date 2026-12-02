@@ -119,6 +119,36 @@ F now has **two framings**: the **REV view** (the whole burn) and **B2** (the sh
 - Clash 5: the code camera is replaced by **R1 + B2**, not by B2 alone.
 - Clash 6 (the dial on the HUD) matters even more now: R1 has no lectern in frame.
 
+## v2 (2026-12-02): the final REV view (R1 v2)
+**Director:** picked R1, with these notes: keep the Master at the far right; square the camera to the section so horizontals stay straight; lower, closer and a wider lens, tilted up a little so it feels big.
+
+**Pictures** (in `reports/board/img/GM cylinder camera mockup v2/`):
+- `GM - Cyl cam v2 12 REV hero.png`: the hero shot (panel L);
+- `GM - Cyl cam v2 11 top.png`: the top view with both glides (panel K).
+
+**What it shows:**
+- All 4 pistons (1 and 4 up, 2 and 3 down), the rods, the whole crank, the front pulley, the flywheel and the Casting Wheel.
+- The Master at the lectern, at the far right.
+- The horizontals are level. The verticals lean in slightly, because of the 5° pitch-up.
+- **I used both:** a small pitch (5°) for the "big" feel, plus lens shift to frame the heads without more pitch.
+
+### Camera numbers for the Coder (south face; turn with `RelicBuild.Turn(side)` like today)
+| | Value |
+|---|---|
+| Position | a −9.5, o −9.7, h 5.0 → **Unity south (−9.5, 5.0, −13.8)** (×1.5 engine units, not ×ArmScale) |
+| Aim | straight along +a (east), square to the cut plane a = 0, **pitch +5°** → forward **(0.996, 0.087, 0)** |
+| Lens | **12 mm** on a 36 mm sensor = **112.6° horizontal FOV** |
+| Lens shift | up **0.08 of the frame width**. Unity Physical Camera `lensShift.y` = 0.08 × aspect (0.142 at 16:9). No x shift |
+| Glide in (F) | from the 3rd-person camera to here: about 15.5 m, **1.3 s**, ease-in-out, rising 2 m mid-way (pink in K) |
+| Ship glide | the trigger is unchanged (the lever pull completes): here → B2 (Unity south (−8.5, 8.2, −25.0)), **1.2 s**, rising 1 m, the aim tilting up to (0, 12, −8); **beam at 1.6 s** (green in K) |
+| Back out | the same as v0: to 3rd person in 1.1 s, after the beam (or on F or a move key during the rev) |
+
+### One x-ray rule change
+- The camera stops 0.3 m outside the step 2 face (r 13.8 vs 13.5) and 0.6 m above the step 1 terrace. That's inside the cut corridor, so the stone there is only clear while the cut is open.
+- **The cut must be fully open before the camera gets close:** open it over the **first 0.6 s** of the glide in (v1 said the last 0.4 s).
+- On the way out, close it only after the camera has left (B2 → 3rd person).
+- Everything else is unchanged: only the active face's corridor is cut; deck, lectern, stairs and the other faces never.
+
 ## Not done
 - The Level Designer was not asked; every geometry number above is measured straight from the v07c and outline v12 FBX.
 - There is no board card yet. If the Lead wants one, the sheet is the picture, and the questions are clash 1 (crest height) and the B2 framing.

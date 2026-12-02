@@ -1,4 +1,28 @@
-# Coder handover (updated 2026-12-02 ~21:15)
+# Coder handover (updated 2026-12-02 ~21:45)
+
+Role now (director split 2026-12-02): FACTORY + ENGINE coder. Coder 2 (PC1) = FIGHT (Fight, Fronts, Nest, Gleaner, Gasket,
+Director, HudFight, HudSurges): stay out. I own the shared files (GameState, Knobs/knobs.csv, In, IsoCamera, Hud, Bootstrap,
+Layout, EngineCore, Engineer); Coder 2 may append fight_* rows at the END of knobs.csv only. Queue item 4 (later, after the
+director picks R1/R2): F camera REV view, then B2, then the x-ray.
+
+## DONE 2026-12-02 ~22:00: lever box v04 (uncommitted)
+- ArtSource/Props/LeverBox/PH_LeverBox_s0_v04.fbx copied to Art/Props (newest wins, lever_box_ver 0); its .meta = v02's import
+  settings + material remaps with a new guid. Collider unchanged (1.24 x 0.78 x 1.3). Shots: reports/playtest/leverbox-v04-2026-12-02/.
+
+## DONE 2026-12-02 ~21:45: grey box v08 + bar drop/fountain + hopper drop-in (uncommitted)
+- v08: LD_EngineGB_s0_row73_v08.fbx copied to Art/Layout/. LayoutModels.Trays: greybox_model 2 (new default) = v08,
+  1 = v07c, 0 = LD_Trays_Z2_s0 (now exact names, not prefix-newest). Checked in play: 4 faces, 4 HopperMouth/Throat + 4
+  COL_Hopper MeshColliders each; BarMouth_* at (-3/0/+3, 1.3/1.5/1.3, z -23.2), BarSpout (0, 7, -22.5).
+- New BarDrop.cs: Fountain(bar) = one ParticleSystem (URP Particles/Unlit, additive) Emit per bar at BarSpout + one point light
+  fading 0.3 s; Drop(bar, zone) = scripted slide out of the zone's mouth, fall to shelf (bar_drop_shelf_y), decel slide to a rest
+  spot in the zone, Klink, glow fades, gone after bar_drop_life. Cap 40, 0.05 s stagger. Knob fallbacks if the empties are missing.
+  EngineCore.ProcessQueue: with a shelf -> Fountain + Drop(zone = ShelfZones() last); no shelf -> old BarFly throw.
+- New HopperDrop.cs: each fed item (EngineCore.Take from a belt/inserter cell, HandFeed from the engineer) emits one cube chunk
+  from the nearest HopperMouth of its kind (coal = fuel) falling ballistically into its HopperThroat (lifetime = flight time).
+- Knobs: fountain_*, bar_drop_*, bar_mouth_*, hopper_drop_* added after greybox_model.
+- Captures reports/playtest/greybox-v08-bardrop-2026-12-02/ 1..6. 28 tests pass, tutorial passes.
+
+## (older) (updated 2026-12-02 ~21:15)
 
 ## DONE 2026-12-02 ~21:15: item 4 ore scatter (director: "always pairs side by side"; uncommitted)
 - Layout.PlaceRings: knob ore_scatter 1 = ScatterRing per ring, 0 = the old fixed shapes (kept). Same vein pool per ring as the
