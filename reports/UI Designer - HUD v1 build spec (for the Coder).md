@@ -282,7 +282,7 @@ The stale text in section 2 ("2 intake + 3 output, Y2") is replaced by this:
 - **Locked:** past the frost line (= the build line, heat rule 12-02) a building ghost is **dim steel grey with hatching**: fill steel_hi `#8E9199` at about 33% alpha, 45° hatch stripes 6 px on / 8 px off, a dashed outline in steel_lo `#4C4F57`, 4 px. **Never red** (red is danger only), and not cold blue (the director chose grey).
 - **Walls on the Gasket footing** are always buildable (Locked 12-02), so a wall ghost on the footing keeps the normal buildable look even past the frost line.
 - Picture: `reports/board/img/UI Designer - WB HUD items card.png`, column 1, option B (that picture draws the outline darker; use the values above).
-- **Open, for the Office Lead:** section 1 (the bottom-stack table, build line row) says `b.Status` errors such as "blocked" show **in danger red** for 1.5 s. A frost block isn't danger. Proposal: a frost block shows only the grey ghost, and the label reads "Too cold to build" in bone `#E6DDC8`. Other errors keep today's rule until a card decides.
+- **PROPOSED (Office Lead OK as a proposal, 2026-12-02; not locked):** section 1 (the bottom-stack table, build line row) says `b.Status` errors such as "blocked" show **in danger red** for 1.5 s. A frost block isn't danger. Proposal: a frost block shows only the grey ghost, and the label reads "Too cold to build" in bone `#E6DDC8`. Other errors keep today's rule until a card decides.
 - **The Glowplug hints and the marker flare are NOT in M1.** Hints wait for the first playtest; the flare is dropped (the director: attack tells live on the creature and in sound, see `reports/UI Designer - How Helldivers warns you of an attack.md`).
 
 ### 10B. Words (GM names card, decided "both", 2026-12-02)
