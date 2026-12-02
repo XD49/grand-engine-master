@@ -61,9 +61,40 @@ SHEETS = {
             "The nest sits on thawed ground; Systems must say if a nest melts the frost (heat source) or not.",
             "Paint-over drift: the small Siphons became people in coats, and the rim became a wooden fence. Small creatures must be big in frame (7b GAP 2); use the Eevee render for them."]),
 }
-S = SHEETS[WHO]
+# option B picked by the director (2026-12-02): new sheets as v02 entries; v01 sheets are kept
+import copy
+g2 = copy.deepcopy(SHEETS["glowplug"]); g2.update(sheet="v02", title="Glowplug: final look v02 (option B picked: 3 m long, not re-rendered yet)",
+    size="Option B (picked): ~3 m long, 1.5 m at the shoulder = x1.2 of these v01 renders (2.5 m). A quick rescale comes later. The Master: 1.8 m.")
+g2["breaks"] = g2["breaks"] + ["Size: these renders are option A (2.5 m). Option B is 3 m long: the body grows x1.2 and its nose sits at the Master's chest."]
+SHEETS["glowplug_b"] = g2
+SHEETS["knocker_b"] = dict(
+    folder="Knocker", ver="v04", pick=23, other=11, sheet="v02",
+    title="Knocker: final look v02 (option B: 5 m tall, 3 m wide)",
+    size="Option B (picked): 5 m tall, 3 m wide, taller than the 4 m wall; armoured front you must flank. The Master: 1.8 m. Same s1 build as v01, scaled x1.2 wide, x1.25 tall.",
+    swatches=SHEETS["knocker"]["swatches"],
+    good=["Nearly three times the Master: from the front you see only plate and rivets, so you go round it.",
+          "Its top clears the wall: in a raid you see it coming over your defences.",
+          "No flame jet and no fire: its only light is the red slit."],
+    breaks=["Paint-over drift: seed 23 (picked) lost the red slit; seed 11 painted it yellow and blue (yellow = yours, never on a raider). The Eevee render holds the true colours.",
+            "The ram is still on one side only, so it has a safe side; Systems must say if that is wanted.",
+            "At 5 m the third-person camera cuts its top off up close; its warning (the slit, the ram) must sit low enough to stay in frame.",
+            "The armour #5A3A34 is under the #404040 value floor (card of-art-colour-fixes-body)."])
+SHEETS["seizer"] = dict(
+    folder="Seizer", ver="v05", pick=11, other=23,
+    title="Seizer (giant): final look v01 (option B: ~9.5 m tall)",
+    size="~9.5 m tall to its stacks, 5 m wide, 9 m long: a long body with a high hump of cylinder heads, never a cube. Pushing through a gap between two 3 m machines. The Master: 1.8 m. New stage 0 build.",
+    swatches=[("#7A3A2E", "body"), ("#5A3A34", "armour, heads"), ("#4E5A6E", "legs, arms"), ("#A86CFF", "firebox (PROPOSED)"), ("#3E3A40", "firebox frame"), ("#6E5A44", "sacks"), ("#FFB04A", "riders' lanterns")],
+    good=["The firebox door is at chest height and below, and it is the brightest thing on the body: the weak spot is where you can see and shoot it.",
+          "Violet is the only free hue: it never mixes up with the tell orange, the Knocker red or the lanterns.",
+          "Next to the Master's 3 m machines it fills the gap between them: it reads as 'it will push through'."],
+    breaks=["The two hooked arms cover the firebox from the side; they must hang lower or wider so the weak spot is never hidden.",
+            "From straight ahead the long body reads as a cube (v04 hero, kept); the game camera must see it from the side or above.",
+            "Paint-over drift: the bars on the firebox door went, and the Master became a man in a hat. The Siphons riding the hump are too small to read.",
+            "Violet #A86CFF is PROPOSED; it needs a line on the colour card if it stays."])
+KEY = sys.argv[2].lower() if len(sys.argv) > 2 else WHO
+S = SHEETS[KEY]
 D = os.path.join(ROOT, "ArtSource", "Creatures", S["folder"], "final_" + S["ver"])
-OUT = os.path.join(ROOT, "reports", "board", "img", "Art - %s final look v01.png" % S["folder"])
+OUT = os.path.join(ROOT, "reports", "board", "img", "Art - %s final look %s.png" % (S["folder"], S.get("sheet", "v01")))
 if os.path.exists(OUT): sys.exit("exists, bump the version")
 f = lambda kind: os.path.join(D, "FL_%s_%s_%s.png" % (WHO, kind, S["ver"]))
 paint = lambda s: os.path.join(D, "paint", "FL_%s_paint_v01_s%d.png" % (WHO, s))

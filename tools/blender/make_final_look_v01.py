@@ -13,9 +13,9 @@ from mathutils import Vector, Matrix, Euler
 sys.path.insert(0, os.path.dirname(__file__))
 import make_relic_options as R
 
-VER = "v03"   # v03: Knocker hero from the armoured front 3/4, nest camera higher with the herald moved off the middle. v02: brighter dusk + cool fill, closer hero camera, tighter depth range (v01 kept)
+VER = "v05"   # v05: Seizer hero from the 3/4 side so the long body + hump read (head-on read as a cube). v04: v04: option B picked (director): Knocker 5 m tall x 3 m wide; new Seizer giant (8-10 m). v03: v03: Knocker hero from the armoured front 3/4, nest camera higher with the herald moved off the middle. v02: brighter dusk + cool fill, closer hero camera, tighter depth range (v01 kept)
 WHO = sys.argv[sys.argv.index("--") + 1].lower()
-FOLDER = {"glowplug": "Glowplug", "siphon": "Siphon", "knocker": "Knocker", "nest": "Nest"}[WHO]
+FOLDER = {"glowplug": "Glowplug", "siphon": "Siphon", "knocker": "Knocker", "nest": "Nest", "seizer": "Seizer"}[WHO]
 OUT = os.path.join(R.ROOT, "ArtSource", "Creatures", FOLDER, "final_" + VER)
 if os.path.exists(OUT): sys.exit("exists: bump VER, never overwrite")
 os.makedirs(OUT)
@@ -28,10 +28,10 @@ R.PAL.update(
     gp_tip_dull="#5C5852", gp_tell="#FF7040", gp_white="#FFD98A", gp_ember="#FF7A26", gp_ring_cold="#6A2E28", gp_ring_hot="#FF7040",
     m_steel="#6B6E78", m_steel_hi="#8E9199", m_dark="#4C4F57", m_yours="#F2B226", m_visor="#F2B226",
     kn_body="#7A3A2E", kn_armour="#5A3A34", kn_rivet="#8A6A5A", kn_slit="#FF3B2E",
-    sack="#6E5A44", lantern="#FFB04A", lant_cage="#4A4646", tent="#6E5A4C", patch="#8A7A62", fire="#FF7A2E", flame="#FFB04A",
+    sack="#6E5A44", sz_fire="#A86CFF", sz_frame="#3E3A40", lantern="#FFB04A", lant_cage="#4A4646", tent="#6E5A4C", patch="#8A7A62", fire="#FF7A2E", flame="#FFB04A",
     frost="#C9CED6", frost_hi="#D8DCE0", thaw="#8E8274", damp="#6E665C", stone="#8A8070", stone_dk="#6E6862", wall="#6B6E78", rim="#5A4C44")
 EMIT = {"gp_eye": 0.7, "gp_tell": 12.0, "gp_white": 30.0, "gp_ember": 18.0, "gp_ring_hot": 10.0,
-        "m_visor": 1.5, "kn_slit": 14.0, "lantern": 16.0, "fire": 20.0, "flame": 30.0}
+        "m_visor": 1.5, "kn_slit": 14.0, "lantern": 16.0, "sz_fire": 40.0, "fire": 20.0, "flame": 30.0}
 ROUGH = {"gp_hex": 0.35, "gp_rod": 0.3, "gp_copper": 0.35, "gp_iron": 0.5, "m_steel_hi": 0.4, "frost_hi": 0.35}
 METAL = {"gp_rod", "gp_hex", "gp_copper", "m_steel", "m_steel_hi", "m_dark", "kn_rivet", "wall", "lant_cage"}
 
@@ -131,6 +131,32 @@ def knocker(loc, yaw=0.0):
     add(g, "LeftArm", [R.p_cyl((0.2, 1.35, 3.2), (0.8, 1.55, 2.2), 0.2, 6), R.p_cyl((0.8, 1.55, 2.2), (1.1, 1.5, 1.4), 0.16, 6)], "gp_leg")
     return g
 
+# ---------- the Seizer (option B giant: ~9.5 m tall, 5 m wide, 9 m long, long body + high hump; +X forward) ----------
+def seizer(loc, yaw=0.0):
+    g = group("Seizer", loc, yaw)
+    for sx in (-3.0, 2.6):
+        for sy in (-1.9, 1.9):
+            add(g, "Leg%d%d" % (sx, sy), [R.p_box((sx - 0.7, sy - 0.6, 0.3), (sx + 0.7, sy + 0.6, 2.8))], "gp_leg")
+            add(g, "Foot%d%d" % (sx, sy), [R.p_box((sx - 1.0, sy - 0.85, 0.0), (sx + 1.1, sy + 0.85, 0.35))], "gp_iron")
+            add(g, "Rod%d%d" % (sx, sy), [R.p_cyl((sx, sy * 1.25, 1.0), (sx, sy * 1.25, 3.2), 0.18, 8)], "gp_rod")
+    add(g, "Body", [R.p_box((-4.5, -2.5, 2.6), (4.5, 2.5, 6.0))], "kn_body")
+    add(g, "Seams", [R.p_box((x, -2.53, 2.6), (x + 0.12, 2.53, 6.0)) for x in (-3.0, -1.0, 1.0, 3.0)], "gp_recess")
+    add(g, "Hump", [R.p_box((-0.6, -2.0, 6.0), (4.2, 2.0, 7.8))], "kn_body")
+    add(g, "Heads", [R.p_box((-0.4 + 1.2 * i, -1.6, 7.8), (0.6 + 1.2 * i, 1.6, 8.9 + 0.2 * (i % 2))) for i in range(4)], "kn_armour")
+    add(g, "Stacks", [R.p_cyl((-0.1 + 1.2 * i, 0, 8.9), (-0.3 + 1.2 * i, 0, 9.6), 0.22, 8) for i in range(4)], "gp_iron")
+    add(g, "Armour", [R.p_box((4.5, -2.6, 4.2), (4.9, 2.6, 6.1)), R.p_box((4.2, -2.1, 6.0), (4.5, 2.1, 7.6))], "kn_armour")
+    add(g, "Rivets", [R.p_cyl((4.9, y, z), (4.96, y, z), 0.07, 6) for y in (-2.2, -1.1, 0, 1.1, 2.2) for z in (4.5, 5.2, 5.8)], "kn_rivet")
+    # the firebox: door at chest height or lower, the brightest thing on the body (violet, PROPOSED #A86CFF)
+    add(g, "FireFrame", [R.p_box((4.5, -1.3, 2.4), (4.85, 1.3, 4.3))], "sz_frame")
+    add(g, "Firebox", [R.p_box((4.84, -1.0, 2.65), (4.9, 1.0, 4.05))], "sz_fire")
+    add(g, "Grate", [R.p_box((4.9, y - 0.05, 2.65), (4.96, y + 0.05, 4.05)) for y in (-0.6, -0.2, 0.2, 0.6)], "sz_frame")
+    for s_ in (-1, 1):                                     # hooked grabbing arms
+        a0, a1, a2 = Vector((3.2, s_ * 2.7, 5.4)), Vector((5.2, s_ * 3.0, 4.2)), Vector((6.2, s_ * 2.6, 2.2))
+        add(g, "Arm%d" % s_, [R.p_cyl(a0, a1, 0.35, 8), R.p_cyl(a1, a2, 0.28, 8)], "gp_leg")
+        add(g, "Hook%d" % s_, [R.p_cyl(a2, a2 + Vector((0.7, -s_ * 0.5, -0.5)), 0.16, 6), R.p_cyl(a2, a2 + Vector((-0.2, -s_ * 0.7, -0.6)), 0.14, 6)], "gp_hex")
+    add(g, "Sacks", [R.p_cyl((-4.9, y, 3.4), (-4.9, y, 5.4), 0.7, 8, r2=0.5) for y in (-1.4, 1.4)], "sack")
+    return g
+
 # ---------- ground, wall, sky ----------
 def ground(cx, cy, thaw_r, frost_size=90, thaw_center=None):
     R.obj("G_frost", [R.p_box((cx - frost_size, cy - frost_size, -0.06), (cx + frost_size, cy + frost_size, 0))], "frost")
@@ -221,10 +247,22 @@ elif WHO == "siphon":
 elif WHO == "knocker":
     ground(0, 0, 7.0, thaw_center=(-4.0, -3.0, 0)); gasket_wall(-14, 14, 10.0)
     master((-3.4, -2.8, 0), 30)
-    knocker((1.8, 1.4, 0), 215)
-    finish_materials(); light_at("Knocker_Slit", "#FF3B2E", 300, (0.0, 0.0, 0.0))
-    tgt, ortho = (0.4, 0.6, 1.8), 15
-    hero_loc, hero_look, near, far = (-2.5, -8.5, 1.5), (0.0, 0.0, 2.0), 3.5, 22
+    kn = knocker((1.8, 1.4, 0), 215); kn.scale = (1.2, 1.2, 1.25)    # option B: 5 m tall, 3 m wide
+    finish_materials(); light_at("Knocker_Slit", "#FF3B2E", 400, (0.0, 0.0, 0.0))
+    tgt, ortho = (0.4, 0.6, 2.2), 17
+    hero_loc, hero_look, near, far = (-3.0, -9.5, 1.5), (0.0, 0.0, 2.5), 4.0, 26
+elif WHO == "seizer":   # the giant pushes through a gap between two of the Master's machines; the Master in front
+    ground(0, 0, 9.0, thaw_center=(-6.0, -5.0, 0)); gasket_wall(-20, 20, 16.0, 4.0)
+    for y in (-5.2, 5.2):                                  # two 3 m machines with a gap between
+        R.obj("B_mach", [R.p_box((2.0, y - 2.2, 0), (6.0, y + 2.2, 3.0))], "m_steel")
+        R.obj("B_band", [R.p_box((1.98, y - 2.22, 2.3), (6.02, y + 2.22, 2.5))], "m_yours")
+    seizer((5.0, 0.0, 0), 180)                             # facing -X, through the gap toward the Master
+    master((-3.5, -1.5, 0), 20)
+    siphon((5.6, 1.2, 6.0), 180, 1.0); siphon((3.4, -1.0, 7.8), 160, 1.0)   # Siphons riding the hump, lanterns lit
+    finish_materials(); light_at("Seizer_Firebox", "#A86CFF", 1500, (-0.6, 0, 0))
+    for nm in [o.name for o in bpy.data.objects if o.name.endswith("_Lantern")]: light_at(nm, "#FFB04A", 25, (0, 0, 0))
+    tgt, ortho = (1.5, 0.0, 3.5), 24
+    hero_loc, hero_look, near, far = (-7.0, -15.0, 1.6), (3.0, 0.5, 4.2), 7, 32
 else:  # the nest: crater rim, tents on scrap poles, one stolen fire, lanterns, Siphons, the herald Knocker; the Master far left for scale
     ground(0, 0, 5.0, thaw_center=(-14.0, -10.0, 0))
     random.seed(11)

@@ -27,6 +27,8 @@ Updated 2026-12-02 by the Office Art Director. Keep this current so the move bac
 | 13 | World Book ch 7b workflow | **written** (sheet v01 on the real ch 1 job) | `reports/world-book/07b - How Art makes pictures - Art.md`; `img/Art - Ch7b how Art makes pictures v01.png`; `tools/art2d/draw_ch7b_workflow_v01.py` |
 | 14 | Raider size chart (2D) | **v01 done**: today / option A / option B rows on a metre grid with the Master, wall, building, engine face; Seizer drawn ~9 x 9 m (GM wide vs Systems tall: flagged) | `reports/board/img/Art - Raider size chart v01.png`; `tools/art2d/draw_raider_size_chart_v01.py` |
 | 15 | Final-look sheets (GPU job c; job b folded in) | **v01 done, GPU free** (2026-12-02 ~16:45Z). Eevee RT iso + dusk hero + depth, ComfyUI paint-over (RealVisXL + depth CN, seeds 11/23, pick s11 each). Paint drift marked on each sheet | `reports/board/img/Art - {Glowplug,Siphon,Knocker,Nest} final look v01.png`; `ArtSource/Creatures/{Glowplug,Siphon}/final_v02/`, `{Knocker,Nest}/final_v03/` (v01/v02 kept); `tools/blender/make_final_look_v01.py` (VER v01-v03); `tools/comfy/comfy_sdxl_cn_v03.py` (adds --neg); `tools/art2d/compose_final_look_v01.py` |
+| 16 | Colour card (2 questions) | **written, uncommitted**: body lift #7A3A30 (rec.) and amber lanterns #FFB04A (rec.); picture = ch 7 sheet | `reports/board/of-art-colour-fixes.json` (cards `of-art-colour-fixes-body`, `-lantern`) |
+| 17 | Option B sheets (director picked B) | **done, GPU free** (~17:00Z 12-02). Knocker v02 at 5 m (paint pick s23), Seizer v01 (~9.5 m, long body + hump, violet firebox at chest height, pick s11; v04 head-on hero kept), Glowplug v02 = 2D note (B = 3 m, x1.2; no re-render) | `img/Art - Knocker final look v02.png`, `Art - Seizer final look v01.png`, `Art - Glowplug final look v02.png`; `ArtSource/Creatures/Knocker/final_v04/`, `Seizer/final_v04/`, `final_v05/`; `make_final_look_v01.py` VER v05 |
 
 ## Waiting on
 - Settled (Lead, 2026-12-02): bar mouth FINAL = 3 openings (office/systems e82f3d6); Sound's 3-step hiss is in office/sound c7837b3.
@@ -45,7 +47,9 @@ Updated 2026-12-02 by the Office Art Director. Keep this current so the move bac
 - Key image v01: the glow comes from the stair (rule: fire only in the mouths), the figure isn't yellow, and the forecourt post blocks the face. Fix in the next pass.
 - Glowplug s1 v02 deep-night frame: the bodies barely read.
 - Final-look paint-overs drift on colour: Siphon sacks went yellow, Knocker slit went green, nest Siphons became people. Eevee renders hold the true colours.
-- Open for Systems: the Knocker's one-sided ram gives it a safe side; does a nest melt the frost?
+- Open for Systems: the Knocker's one-sided ram gives it a safe side; does a nest melt the frost? The Seizer's hooked arms hide the firebox from the side.
+- Seizer settled (GM + Systems via Lead): 8-10 m tall, ~5 m wide, ~9 m long, long body + high hump, never a cube; violet #A86CFF firebox door at chest height or lower, brightest thing on it. Names: say "gate", not "port", for the Gasket openings.
+- Glowplug renders are still option A (2.5 m); option B (3 m) rescale pending.
 - `Art - Glowplug v0.png` uses old numbers (leap 4 m; locked pounce is from up to 10 m) and the old player name "Driver".
 
 ## Old Art handover (still valid for history)
