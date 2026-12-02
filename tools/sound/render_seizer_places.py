@@ -9,7 +9,7 @@ import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render_raiders_v2 as R  # helpers only (reads the same two arguments)
-from render_raiders_v2 import SR, seg, load, fade, pitch, glide, lp, hp, bp, sat, db, sub, verb, breath, sumx, mix, put, page_level, write, lantern, wind
+from render_raiders_v2 import SR, seg, load, fade, pk, pitch, glide, lp, hp, bp, sat, db, sub, verb, breath, sumx, mix, put, page_level, write, lantern, wind
 
 rng = np.random.default_rng(83)
 
@@ -86,18 +86,37 @@ def seizer_hit():  # 4.5 s: two hits on the firebox door (bright hollow clang + 
     put(y, missing_engine(n, cut=700), 0, -16)
     return verb(y, 1.3, 0.2)
 
-def seizer_death():  # 13 s: one last try to fire, a cough, a long iron groan as it collapses, the engine stops, silence, warm crackle
-    n = 13.0; y = mix(n)
-    eng = missing_engine(3.2, st=-5, miss=0.1) * np.linspace(0.6, 1.2, int(3.2 * SR))      # it nearly finds its rhythm
-    put(y, eng, 0, -6)
-    put(y, sumx(pitch(R.hit("fs675725", 0.4, 0.5), -6) * db(4), sub(34, 0.7, 0.5, 0.25)), 3.2, -4)  # the cough
-    put(y, fade(lp(pitch(seg("fs675486", 10.0, 4.5), -5), 2500), 0.4, 1.0), 3.4, -2)      # a long iron groan
-    put(y, step(2), 5.6, -2); put(y, pitch(loudest("fs430977", 2.0), -8), 6.3, -3)        # the collapse
-    put(y, R.debris(-8, 0), 6.0); put(y, R.debris(-10, 1), 6.6); put(y, R.debris(-12, 2), 7.4)
-    put(y, fade(seg("fs457294", 2.0, 3.5), 0.05, 2.0), 6.2, -16)                          # last pressure out
-    crackle = loop(hp(lp(seg("fs173991", 25.0, 6.0), 3500), 800), 4.0) * np.linspace(0, 1, int(4.0 * SR))
-    put(y, crackle, 9.0, -18)                                                               # silence, then the Warm Crater crackle
-    return verb(y, 2.4, 0.22)
+def seizer_death():  # 16 s, redo 12-03 (director: "bigger.. giant death .. falling to the ground.. loud and rewarding... and scary")
+    # it fights, chokes, its legs buckle, it tips and falls: one giant ground impact, a fire burst, debris rain, a last breath out
+    n = 16.0; y = mix(n); t = np.arange(int(n * SR)) / SR
+    eng = missing_engine(2.8, st=-5, miss=0.08) * np.linspace(0.5, 1.2, int(2.8 * SR))        # it fights to keep its rhythm
+    put(y, fade(eng, 0.05, 0.1), 0, -8)
+    put(y, fade(pitch(seg("fs675486", 16.6, 2.4), -4), 0.3, 0.3), 0.3, -12)                     # its frame straining
+    put(y, lp(pitch(R.hit("fs592572", 1.79, 1.0), -4), 3000), 1.4, -12)                            # the violet firebox flares
+    put(y, sat(sumx(pk(pitch(R.hit("fs814881", 0.05, 1.5), -6)), 0.8 * sub(40, 0.7, 0.5, 0.3)), 1.5), 2.8, -6)  # the choke
+    die = fade(lp(glide(seg("bigblock", 2.0, 3.0), -5, -20), 700), 0.01, 0.6); put(y, sat(die * 2.5, 1.6), 2.85, -10)  # the engine winds down
+    put(y, fade(lp(glide(seg("fs675486", 10.0, 4.0), -3, -11), 2500), 0.3, 0.8), 3.0, -4)      # a long iron groan, sinking
+    put(y, step(-2), 3.6, -6); put(y, step(-1), 4.5, -5)                                        # one leg buckles, then the other
+    put(y, fade(breath("fs437111", 4.28, 2.0, st=-15, cut=350, g=-12), 0.4, 0.4), 3.4)          # the hidden breath drawn in, felt
+    air = lp(wind(1.6, 5), 500) * np.linspace(0, 1, int(1.6 * SR)) ** 2; put(y, air, 4.2, -6)    # air rushing as the mass tips over
+    T = 5.8                                                                                      # THE GROUND IMPACT
+    big = sumx(pk(pitch(loudest("grav_xl", 1.6), -10)), 0.9 * pk(pitch(loudest("fs430977", 1.8), -8)),
+               0.8 * pk(pitch(R.hit("fs814881", 0.05, 2.0), -9)), 1.3 * sub(26, 2.2, 0.55, 0.7), 0.8 * sub(44, 0.9, 0.5, 0.3),
+               0.5 * hp(R.hit("parry", 0.10, 0.12), 1200))
+    put(y, sat(big, 2.2), T, 2)
+    put(y, fade(lp(pitch(seg("mach_far", 2.0, 6.0), -12), 220), 0.02, 3.0), T, -2)             # the ground shakes on after it
+    put(y, step(-3), T + 0.55, -6)                                                               # it bounces once
+    put(y, sat(sumx(pk(lp(pitch(R.hit("fs592572", 1.79, 1.4), -5), 3500)), 0.5 * pk(lp(seg("fs490166", 0.97, 1.2), 4000))), 1.4), T + 0.05, -4)  # the firebox bursts open
+    put(y, fade(lp(pitch(seg("mr_drum", 6.6, 1.6), -9), 1800), 0.01, 0.6), T + 0.02, -6)        # its iron hull rings
+    put(y, fade(lp(seg("fs457294", 0.0, 4.0), 4000), 0.05, 2.0), T + 0.3, -12)                   # pressure escaping
+    for k in range(12):                                                                          # debris raining down
+        put(y, R.debris(-6 - 1.2 * k, k % 3), T + 0.15 + 0.32 * k + 0.12 * rng.random())
+    put(y, fade(breath("fs437111", 1.45, 3.0, st=-17, cut=300, g=-8), 0.05, 2.2), T + 0.4)       # its last breath out: felt, scary, no roar
+    put(y, lp(pitch(loudest("mr_shelf", 1.2, t_from=2.0), -9), 1500), 10.2, -16)                  # the wreck settles
+    put(y, hp(R.hit("parry", 0.10, 0.06), 2000), 11.3, -26)
+    crackle = loop(hp(lp(seg("fs173991", 25.0, 6.0), 3500), 800), 5.0) * np.linspace(0, 1, int(5.0 * SR))
+    put(y, crackle, 11.0, -18)                                                                   # then the warm crackle of the crater
+    return verb(y, 3.0, 0.28)
 
 # ---------------- places, about 30 s each ----------------
 def frost_ticks(n_s, rate, g, f_lo=2500):
@@ -151,6 +170,8 @@ def place_boiling_river():  # 30 s at a boiling coolant river: deep rolling boil
     put(y, lp(wind(n, 21), 1500), 0, -20); put(y, frost_ticks(n, 1.5, -30), 0)              # the cold just beyond
     return verb(y, 1.0, 0.12)
 
+LOUDER = {"seizer_5_death": 4}  # dB over the page level: the director wants the kill loud
+
 CLIPS = [("seizer_1_steps", seizer_steps), ("seizer_2_seize", seizer_seize), ("seizer_3_firebox", seizer_firebox),
          ("seizer_4_hit", seizer_hit), ("seizer_5_death", seizer_death),
          ("place_1_frost_line", place_frost_line), ("place_2_cold_smoke", place_cold_smoke), ("place_3_boiling_river", place_boiling_river)]
@@ -159,4 +180,6 @@ if __name__ == "__main__":
     out = sys.argv[2]; os.makedirs(out, exist_ok=True); only = sys.argv[3:]
     for name, fn in CLIPS:
         if only and name not in only: continue
-        write(os.path.join(out, name + ".wav"), page_level(hp(fn(), 30)))  # nothing below 30 Hz: speakers can't play it and it eats the level
+        y = page_level(hp(fn(), 30))
+        if name in LOUDER: y = db(-1) * np.tanh(y * db(LOUDER[name]) / db(-1))  # set louder on purpose, the peaks soft-clipped at -1 dBFS
+        write(os.path.join(out, name + ".wav"), y)  # nothing below 30 Hz: speakers can't play it and it eats the level
