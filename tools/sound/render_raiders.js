@@ -5,7 +5,7 @@
 const fs = require("fs"), path = require("path");
 const outDir = process.argv[2] || "raiders_out";
 const SR = 44100;
-// Knocker: charge 6 m/s (locked); tell 0.6 s is PROPOSED (asked of Systems).
+// Knocker: charge 6 m/s (locked); charge tell 0.6 s, three knocks (C4 locked: fight_knocker_charge_tell_s).
 const KNOCK_TELL_S = 0.6;
 
 let seed = 4242;
@@ -192,3 +192,27 @@ const clips = {
   nest_1_missing_beats: nest, raid_1_warning: raidWarning,
 };
 for (const [id, f] of Object.entries(clips)) { seed = 4242; writeWav(path.join(outDir, id + ".wav"), finish(f(), id === "knocker_1_approach" || id === "raid_1_warning" ? -22 : -20)); }
+
+// ---- game-ready file: the Knocker charge tell (C4 locked: fight_knocker_charge_tell_s = 0.6, three knocks) ----
+// Mono 44.1 kHz 16-bit, exactly KNOCK_TELL_S long, baked at -1 dBFS peak (the game sets the level). Knocks at 0, 0.2, 0.4 s,
+// each a little harder, so the third reads as "now". The last knock's tail is faded out by the end of the 0.6 s.
+// Usage: node tools/sound/render_raiders.js <out dir> --game <game dir>
+function knockerChargeTellGame() {
+  seed = 4242;
+  const n = Math.round(KNOCK_TELL_S * SR), y = new Float32Array(n);
+  [[0, 0.62], [KNOCK_TELL_S / 3, 0.85], [2 * KNOCK_TELL_S / 3, 1.15]].forEach(([t, g]) => {
+    const k = knock(g), o = Math.round(t * SR);
+    for (let i = 0; i < k.length && o + i < n; i++) y[o + i] += k[i];
+  });
+  const fade = Math.round(0.06 * SR); for (let i = 0; i < fade; i++) y[n - 1 - i] *= i / fade; // end on silence, no click
+  let pk = 0; for (const v of y) pk = Math.max(pk, Math.abs(v)); const g = Math.pow(10, -1 / 20) / pk;
+  const buf = Buffer.alloc(44 + n * 2);
+  buf.write("RIFF", 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write("WAVE", 8); buf.write("fmt ", 12); buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34);
+  buf.write("data", 36); buf.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) buf.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(y[i] * g * 32767))), 44 + i * 2);
+  return buf;
+}
+const gi = process.argv.indexOf("--game");
+if (gi > 0) { const gd = process.argv[gi + 1]; fs.mkdirSync(gd, { recursive: true });
+  const f = path.join(gd, "knocker_charge_tell.wav"); fs.writeFileSync(f, knockerChargeTellGame()); console.log("game:", f, KNOCK_TELL_S + " s mono"); }
