@@ -72,6 +72,12 @@ namespace GrandEngine
         public const float SubRun = 0.08f, SubBurst = 0.45f, RattleMax = 0.18f; // about -14 dB under the 0 dB catch burst
 
         float engGain = DraftOne.EngLvl;
+        // Playtest 3 item 1 (director 2026-12-03): after the ship the voice is ambient (voice_after_gain), full in the F view
+        // (voice_f_gain); the hot pitch is only a little above the idle (voice_hot_rise), held voice_hot_hold_s, then eases
+        // down over voice_come_down_s. The idle pitch is the gauge's idle (EngineCore.IdleRpm), the same rpm the needle shows.
+        volatile float ambG = 1f; float vHot, vHoldT;
+        public float AmbGain => ambG;
+        public float VoiceRpm => syn != null ? syn.rpmT : 0f;
         float[] mono = new float[4096];
         Biquad lo, hi;
         int rate;
@@ -131,6 +137,9 @@ namespace GrandEngine
             xIdle += (0.18f + 0.2f * heat - xIdle) * Mathf.Min(1f, dt / 1.5f);
             subT = alive ? SubRun * (0.8f + 0.4f * thr) * Mathf.Lerp(0.4f, 1f, cool) : 0f;
             rattleT = running ? Mathf.Clamp01((Mathf.Clamp(e.Tell, 0f, 1.2f) - 0.7f) / 0.4f) * RattleMax : 0f;
+            bool shipEdge = !running && wasRunning && alive;
+            float ambWant = !running && alive ? (RelicView.ActiveSide >= 0 ? Knobs.Get("voice_f_gain", 1f) : Knobs.Get("voice_after_gain", 0.45f)) : 1f;
+            ambG += (ambWant - ambG) * Mathf.Min(1f, dt / Mathf.Max(0.05f, Knobs.Get("voice_gain_glide_s", 1.5f)));
             wasRunning = running; wasAlive = alive;
 
             if (!running && alive)
@@ -138,7 +147,14 @@ namespace GrandEngine
                 // after the ship: settle from the needle to the heat's idle (up to 45% of the revs when hot, idle at base)
                 simState = 2; dying = false;
                 thr += (0f - thr) * Mathf.Min(1f, dt * 9f / DraftOne.Weight);
-                float xh = 0.45f * Mathf.Clamp01((e.H - hb) / Mathf.Max(1f, e.RedStart - hb));
+                float span = Mathf.Max(1f, e.RedStart - hb), fNow = Mathf.Clamp01((e.H - hb) / span);
+                if (shipEdge) { vHot = Mathf.Clamp01((e.HeatShip - hb) / span); vHoldT = 0f; }
+                vHoldT += dt;
+                if (vHoldT >= Knobs.Get("voice_hot_hold_s", 6f)) vHot += (fNow - vHot) * Mathf.Min(1f, dt / Mathf.Max(0.05f, Knobs.Get("voice_come_down_s", 8f)));
+                float idleRpm = EngineCore.IdleRpm > 0f ? EngineCore.IdleRpm : P.idle;
+                float xh = EngineCore.IdleRpm > 0f
+                    ? (idleRpm * (1f + Knobs.Get("voice_hot_rise", 0.15f) * vHot) - P.idle) / (P.red - P.idle)
+                    : 0.45f * vHot; // idle_rpm off: the old 45% of the revs at the red
                 x += (xh - x) * Mathf.Min(1f, dt * 1.5f);
                 if (lim > 0) lim -= dt;
             }
@@ -202,7 +218,7 @@ namespace GrandEngine
                 nlp += 0.02f * (nn - nlp);
                 float layer = subLvl * (0.75f * Mathf.Sin((float)(subPh * 6.2831853)) + 2.5f * nlp) + rattleLvl * nn * (rattlePh < 0.5 ? 1f : 0.2f);
                 bool ducked = audioTime < duckUntil;
-                float wantG = DraftOne.EngLvl * (ducked ? 1f - dd : 1f) * SoundSet.EngineGain; // #25 mix
+                float wantG = DraftOne.EngLvl * (ducked ? 1f - dd : 1f) * SoundSet.EngineGain * ambG; // #25 mix; ambG: playtest 3 after-ship level
                 if (catchT < 4f) wantG *= Mathf.Lerp(SoundSet.CatchGain, 1f, catchT / 4f); // round 2: the catch keeps its weight, fading to the running level
                 engGain += (ducked ? aDuck : aBack) * (wantG - engGain);
                 float v = (hi.Do(lo.Do(mono[i])) + layer) * engGain / DraftOne.CueLvl; // MasterLimiter adds the cue level back to the whole mix

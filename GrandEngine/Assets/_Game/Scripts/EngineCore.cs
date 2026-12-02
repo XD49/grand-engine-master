@@ -173,6 +173,22 @@ namespace GrandEngine
         public float LiftFrac => Running || !hAfter || hShip <= HeatBase + 0.01f ? 0f : Mathf.Clamp01((H - HeatBase) / (hShip - HeatBase));
         // step 3: the heat a new rev starts at: base + carry_frac x (H - base), never above RedStart - carry_red_margin; a cold engine starts at idle
         public float StartHeat => H <= 0f || !EverLit ? Tune.HeatIdle : Mathf.Max(Tune.HeatIdle, Mathf.Min(HeatBase + Knobs.Get("carry_frac", 0.6f) * (H - HeatBase), RedStart - Knobs.Get("carry_red_margin", 8f)));
+        // Playtest 3 item 2 (director 2026-12-03): a running engine idles at idle_rpm on the rev gauge (base heat), up to idle_rpm_hot
+        // at the red start; below base it slows with the heat. HeatRev is that rpm as the needle's x (gauge rpm = P.idle + x (P.red - P.idle)).
+        // idle_rpm 0 = off (the old needle: CatchRev at the catch, falling to 0 off the gas).
+        public static float IdleRpm => Knobs.Get("idle_rpm", 750f);
+        public static float HotRpm => Knobs.Get("idle_rpm_hot", 1400f);
+        public static float GaugeRpm(float x) { var p = RevPreset; return p.idle + x * (p.red - p.idle); }
+        public static float RevAt(float rpm) { var p = RevPreset; return Mathf.Clamp01((rpm - p.idle) / (p.red - p.idle)); }
+        public float HeatRpm(float h)
+        {
+            float b = HeatBase;
+            if (h <= b) return IdleRpm * Mathf.Clamp01(h / Mathf.Max(1f, b));
+            return Mathf.Lerp(IdleRpm, Mathf.Max(IdleRpm, HotRpm), Mathf.Clamp01((h - b) / Mathf.Max(1f, RedStart - b)));
+        }
+        public float HeatRev(float h) => RevAt(HeatRpm(h));
+        // true from the catch until the first Q of the burn: the needle sits at the heat's idle (never 0) and Q takes it from there
+        public bool IdleHold { get; private set; }
         public bool QueueFull => queue.Count >= GameState.QueueCap + EngineTree.QueueBonus;
         public bool Smelting => queue.Count > 0;
         public float QueueLeft { get { float s = 0; foreach (var b in queue) s += b.Left; return s; } }
@@ -613,7 +629,7 @@ namespace GrandEngine
             grace = RedStart + GraceNow;
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
             redEmbers = 0; redWarned = false; // mendIn is NOT cleared here: parts loaded before the ignite mend on the ship (integrity-0 mend path); EndRun clears it
-            Pushes = 0; Steps = 0; shifts.Clear(); Revving = false; Rev = CatchRev; revThr = 0.6f; bogT = 0f; LastShift = -1; RollWindow(); spooling = false; queuedShift = -1;
+            Pushes = 0; Steps = 0; shifts.Clear(); Revving = false; IdleHold = IdleRpm > 0f; Rev = IdleHold ? HeatRev(Mathf.Max(Heat, HeatBase)) : CatchRev; revThr = 0.6f; bogT = 0f; LastShift = -1; RollWindow(); spooling = false; queuedShift = -1;
             PerfectStreak = 0; BestPerfect = 0;
             VentsLeft = Tune.VentsPerRun;
             report = new RunReport { ceiling = ceiling, grace = grace, limit = limit, startHeat = Heat, catalysts = Sockets };
@@ -837,7 +853,7 @@ namespace GrandEngine
             Fuel = 0;
             seen = 0; eatT = 0; handItems = 0;
             forgeIn[0] = forgeIn[1] = forgeIn[2] = 0;
-            Pushes = 0; Steps = 0; Revving = false; Rev = 0; mendIn = 0; spooling = false; queuedShift = -1;
+            Pushes = 0; Steps = 0; Revving = false; IdleHold = false; Rev = 0; mendIn = 0; spooling = false; queuedShift = -1;
             Heat = Tune.HeatIdle;
             Sockets = 0; // catalysts are used up by the burn
             RefreshSockets();
@@ -870,6 +886,8 @@ namespace GrandEngine
                     // Playtest 1 item 7: the lab's natural curve (studio.html soundTick): the needle climbs fast, then slows toward redline.
                     // Runs every frame of the burn (lab: EN.x is continuous): on the gas it climbs, off it falls.
                     bool gas = Revving;
+                    if (IdleHold && !gas) { Rev = HeatRev(Mathf.Max(Heat, HeatBase)); goto revDone; } // playtest 3: steady at the heat's idle until Q
+                    IdleHold = false;
                     revThr += ((gas ? 1f : 0f) - revThr) * Mathf.Min(1f, dt * 9f / DraftOne.Weight);
                     if (bogT > 0f) bogT -= dt;
                     int gear = Gear; // mid-spool (or with a shift queued) the rev is already in the next gear
@@ -877,6 +895,7 @@ namespace GrandEngine
                     float down = (1f - revThr) * (0.35f + 1.1f * Rev) * 0.9f / DraftOne.Weight;
                     Rev = Mathf.Max(0f, Rev + (up - down) * dt);
                     if (Rev >= 1f) { Rev = 1f; if (gas) ReleaseRev(); }
+                    revDone:;
                 }
                 if (State == EngineState.Burning && contents.Count == 0) { Ship(true); return; }
             }

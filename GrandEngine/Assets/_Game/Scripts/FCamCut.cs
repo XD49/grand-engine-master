@@ -122,6 +122,9 @@ namespace GrandEngine
         public static float HeatSpin(float h)
         {
             float b = EngineCore.HeatBase, red = EngineCore.I != null ? EngineCore.I.RedStart : 80f, idle = Knobs.Get("piston_idle_tps", 0.6f);
+            // playtest 3 item 2: with idle_rpm on, the same speed the needle gives at that heat (so the catch and the F entry don't jump)
+            if (EngineCore.I != null && EngineCore.IdleRpm > 0f)
+                return h >= b ? NeedleSpin(EngineCore.I.HeatRev(h)) : NeedleSpin(EngineCore.I.HeatRev(b)) * Mathf.Clamp01(h / Mathf.Max(1f, b));
             float tps = h <= b ? idle * Mathf.Clamp01(h / Mathf.Max(1f, b)) : Mathf.Lerp(idle, Knobs.Get("piston_top_tps", 6f), Mathf.Clamp01((h - b) / Mathf.Max(1f, red - b)));
             return tps * 2f * Mathf.PI; // rad/s
         }

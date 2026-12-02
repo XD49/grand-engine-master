@@ -41,7 +41,18 @@ namespace GrandEngine
             new Row { key = "carry_red_margin", label = "Re-ignite start: stay under the red by", def = 8f, lo = 0f, hi = 30f },
             new Row { key = "luck_per_heat",    label = "Better stage pick, per heat at the ship (0 = off)", def = 0.01f, lo = 0f, hi = 0.03f },
         };
-        static System.Collections.Generic.IEnumerable<Row> All { get { foreach (var r in Rows) yield return r; foreach (var r in HeatRows) yield return r; } }
+        // Playtest 3 (director 2026-12-03): the engine's idle on the gauge and the after-ship voice. Third panel, right of the heat panel.
+        public static readonly Row[] VoiceRows =
+        {
+            new Row { key = "idle_rpm",           label = "Idle on the gauge at base heat (rpm, 0 = off)", def = 750f, lo = 0f, hi = 1200f, quick = new[] { 700f, 750f, 800f } },
+            new Row { key = "idle_rpm_hot",       label = "Idle at the red start (rpm)", def = 1400f, lo = 750f, hi = 2000f },
+            new Row { key = "voice_hot_rise",     label = "After ship: hot pitch above idle (share)", def = 0.15f, lo = 0f, hi = 0.6f },
+            new Row { key = "voice_hot_hold_s",   label = "After ship: hold the hot sound (s)", def = 6f, lo = 0f, hi = 30f },
+            new Row { key = "voice_come_down_s",  label = "After ship: then come down over (s)", def = 8f, lo = 0.5f, hi = 30f },
+            new Row { key = "voice_after_gain",   label = "After ship: level (ambient)", def = 0.45f, lo = 0f, hi = 1f },
+            new Row { key = "voice_f_gain",       label = "After ship: level in the F view", def = 1f, lo = 0f, hi = 1.5f },
+        };
+        static System.Collections.Generic.IEnumerable<Row> All { get { foreach (var r in Rows) yield return r; foreach (var r in HeatRows) yield return r; foreach (var r in VoiceRows) yield return r; } }
         public static bool Show = true;
         string msg = ""; float msgUntil;
 
@@ -75,7 +86,21 @@ namespace GrandEngine
             if (GUI.Button(new Rect(r.x + 15 * s + bw, y + 6 * s, bw, 30 * s), "Reload file", btn)) { Knobs.Reload(); Say("Reloaded knobs.csv"); }
             if (GUI.Button(new Rect(r.x + 20 * s + 2 * bw, y + 6 * s, bw, 30 * s), "Draft 1", btn)) { foreach (var row in All) Knobs.Set(row.key, row.def); Say("Back to the Draft 1 values (not saved)"); }
             if (Time.unscaledTime < msgUntil) GUI.Label(new Rect(r.x, r.yMax + 4 * s, w, 22 * s), msg, l);
-            HeatPanel(new Rect(r.xMax + 12 * s, r.y, w, 60 * s + HeatRows.Length * rowH + 150 * s), s, h, l, btn);
+            var hr = new Rect(r.xMax + 12 * s, r.y, w, 60 * s + HeatRows.Length * rowH + 150 * s);
+            HeatPanel(hr, s, h, l, btn);
+            VoicePanel(new Rect(hr.xMax + 12 * s, r.y, w, 60 * s + VoiceRows.Length * rowH + 50 * s), s, h, l, btn);
+        }
+
+        void VoicePanel(Rect r, float s, GUIStyle h, GUIStyle l, GUIStyle btn)
+        {
+            GUI.Box(r, ""); GUI.Box(r, "");
+            GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width, 24 * s), "Engine idle + after-ship voice (live)", h);
+            var e = EngineCore.I; var v = EngineVoice.I;
+            string now = e == null ? "" : e.Running ? $"now: needle {EngineCore.GaugeRpm(e.Rev):0} rpm" + (e.IdleHold ? " (idle, Q takes it)" : "")
+                : e.H > 0f ? $"now: idle {e.HeatRpm(e.H):0} rpm at H {e.H:0}" : "now: cold";
+            if (v != null) now += $"   voice {v.VoiceRpm:0} rpm x{v.AmbGain:0.00}";
+            GUI.Label(new Rect(r.x + 10 * s, r.y + 30 * s, r.width - 20 * s, 20 * s), now, l);
+            DrawRows(VoiceRows, r, r.y + 56 * s, s, l, btn);
         }
 
         // the heat after a ship: sliders, then H over time (hot -> base -> cooling -> cold) with a "now" marker

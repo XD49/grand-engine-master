@@ -33,7 +33,16 @@ director picks R1/R2): F camera REV view, then B2, then the x-ray.
 ## NOW (2026-12-02 ~23:20) Lead queue after the restart: 1 v13 DONE, 2 integrity-0 plan SENT (waiting a/b/c + Fight.cs OK), 3 pile spec DONE, 4 sound trims, 5 hotbar icons + fonts
 - All uncommitted (the Lead commits): knobs.csv, BarDrop.cs, HudAlt.cs, PH_EngineOutline_s0_v13.fbx(+meta), shots in reports/playtest/notes/.
 
-## NOW (2026-12-03 ~03:40): heat carry-over STEPS 2-4 DONE, waiting for the Lead to commit (step 1 = ba2bbca).
+## NOW (2026-12-03 ~04:30): PLAYTEST 3 items 1+2 DONE (after-ship voice + F entry idle), waiting for the Lead to commit.
+- EngineCore: IdleRpm (idle_rpm 750, 0 = off) / HotRpm (idle_rpm_hot 1400 at the red start); HeatRpm(h), HeatRev(h), GaugeRpm(x), RevAt(rpm).
+  IdleHold: from the catch until the first Q the needle sits at HeatRev(max(Heat, base)) (was CatchRev 0.18 then falling to 0 = 205 rpm).
+- FCamCut.HeatSpin: with idle_rpm on, = NeedleSpin(HeatRev(h)) above base, scaled by h/base below (pistons match the needle; no jump at the catch).
+- EngineVoice: after a ship pitch = idle_rpm x (1 + voice_hot_rise x hot share), held voice_hot_hold_s, eased over voice_come_down_s;
+  level ambG = voice_after_gain (0.45) outside the F camera, voice_f_gain (1) while RelicView.ActiveSide >= 0; glide voice_gain_glide_s.
+- F2: third panel "Engine idle + after-ship voice" (7 rows + live needle/voice readout). knobs.csv +8 rows.
+- Checks: tests 31+1 skip; tutorial done=True; bot20 159 bars, 0 meltdowns; Gym numbers in the Lead report (scratchpad pt3check.cs / pt3hot.cs).
+
+## Earlier NOW (2026-12-03 ~03:40): heat carry-over STEPS 2-4 DONE, waiting for the Lead to commit (step 1 = ba2bbca).
 - Step 2: Power.Lift (0..1) set by EngineCore.HeatTick from LiftFrac = (H - base)/(hShip - base); Level = lerp(1, SurgeMult, Lift).
   Power.Surge/SurgeTime removed (RuleTests HeatEdge test now sets Power.Lift). Keep-hot = HotHeat (H > base + hot_margin);
   warm/dryT, GameState.CoolGrace, knobs cool_grace_s/_t1_s removed; CoolIn = time until H < base + margin.
