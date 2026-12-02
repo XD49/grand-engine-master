@@ -40,7 +40,7 @@ The block with one piston arm and a danger-red slit.
 |---|---|
 | **Walking** | **Every step is a deep knock**, low, metallic and slightly uneven, like a big engine with a bad bearing. It carries farther than any other enemy sound, so **you hear a Knocker off-screen first**. Its first knock in the game is a sound the player has never heard |
 | **Wind-up** (before a normal hit, in the build) | A rising pneumatic hiss over the 0.45 s wind-up, then the hit |
-| **The charge tell** (**Locked C4**: `fight_knocker_charge_tell_s` = 0.6) | Three hard knocks on the spot over 0.6 s, each harder than the last, with the UI flare on the same event. Game file: `ArtSource/Sound/RaiderSet/knocker_charge_tell.wav` (-6 dB, never ducked) |
+| **The charge tell** (**Locked C4**: `fight_knocker_charge_tell_s` = 0.6) | Three hard knocks on the spot over 0.6 s, each harder than the last, and a hard iron tak on each knock. **It is the only warning** (no HUD flare, director). Game file: `ArtSource/Sound/RaiderSet/knocker_charge_tell.wav` (-4 dB, never ducked; the gun and other enemies dip 4 dB while it plays) |
 | **The charge** (30 at 6 m/s) | **The knock speeds up like an engine about to fail**: the step rhythm doubles, then trebles, into a hammering run |
 | Hit (35) | A huge iron impact with a short ringing; the camera shake carries the rest |
 | Breaking a wall | The piston arm rams: a pneumatic punch, then the Master's steel bending and snapping |
