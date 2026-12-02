@@ -16,7 +16,7 @@ UIW = ROOT + "/wt-ui/reports/world-book/img/"
 SB = ROOT + "/wt-sound/reports/board/img/"
 CH7 = A + "Art - Ch7 look at a glance v02.png"
 CH2 = A + "Art - Ch2 history and the Ancients v02.png"
-RITES = UIB + "UI Designer - Rite icons page v01.png"
+RITES = UIB + "UI Designer - Rite icons page v02.png"
 RITE_CROP = (0.04, 0.29, 0.965, 0.635)
 
 build("ch7", 7, "Look", "07 - Look (Art)",
@@ -34,7 +34,7 @@ build("ch7", 7, "Look", "07 - Look (Art)",
          "Nothing the player looks at is darker than #383838.", "DECIDED",
          "DECIDED 12-02 (board): the floor was lowered so the raiders can stay #6A2E28."),
         ("Four material families", CH7, (0.55, 0.03, 1.0, 0.255),
-         "Ancient stone and dark bronze, brass only where hands wear it. The Master's bolted steel. The raiders' rust and stolen scrap.", "Locked", "Metal order per the 12-03 look rule."),
+         "Ancient stone and dark bronze, brass only where hands wear it. The Master's bolted steel. The raiders' rust and stolen scrap.", "Locked", "Metal order per the 12-03 look rule. This sheet (v02) still shows the old brass swatches; the next version fixes them."),
         ("Old and new never mix", A + "Art - WB ch1 three materials v03.png", FULL,
          "Steel is bolted onto stone, never carved into it. The Master never uses bronze.", "Locked",
          "Meeting rules PROPOSED. Art's v03 sheet."),
@@ -54,7 +54,7 @@ build("ch7", 7, "Look", "07 - Look (Art)",
          "Every place and creature has its own sheet; this chapter points to them.", "DRAFT",
          "Missing: the Master (no sheet yet), Siphon and Knocker stage 1, points of interest, the Cold Smoke edge."),
       ],
-      [("Metal", "Brass where hands don't go", "Ch7 §3 still lists bronze + brass as one family; to be reworded to the 12-03 metal order (Art)."),
+      [("Sheet", "The ch7 sheet's swatches", "The look sheet v02 still shows the old brass swatches; Art fixes them in the next version. §3 has the metal order now."),
        ("GAP", "The Master's sheet", "No sheet for the player character yet."),
        ("GAP", "Open-ground tiles", "Dust, salt and frost tiles exist only on ore patches.")],
       "Pictures: Art's sheets, cropped (mostly the ch7 look sheet v02).")
@@ -117,7 +117,7 @@ build("ch9", 9, "On-screen Voice", "09 - On-screen voice (UI)",
          "To arms · Get to the east seal · Hold the east seal · SEAL CRACKS · Quiet again", "Locked", "sys-first-raid."),
         ("The rite in icons", RITES, RITE_CROP,
          "Feed. Climb. Rev. Shift. Ship. Stop in time.", "PROPOSED",
-         "UI's carved-boss style B. Red only on “Stop in time”."),
+         "UI's carved-boss style B, dark bronze (v02). Red only on “Stop in time”."),
         ("The world shows it first", A + "Art - Lever box v02 glyphs and red zone.png", (0.0, 0.08, 0.55, 0.55),
          "If the world can show a state, the HUD only echoes it: the Lectern needle, the frost line, the shelf pile.", "PROPOSED", None),
         ("Red is danger only", "", None,
@@ -129,7 +129,7 @@ build("ch9", 9, "On-screen Voice", "09 - On-screen voice (UI)",
       [("H2", "The glyph objective mark", "H2 borrows the four-stroke glyph as a mark. Yes, or keep the brass diamond?"),
        ("L0", "Meltdown and cracked words", "No L0 words until a card picks them."),
        ("Hints", "First-sight hints", "Wait for the first playtest."),
-       ("Metal", "The Ancients' hand", "Dark bronze, brass only where hands wear it (12-03 look rule). UI's ch9 text still says brass; UI to reword.")],
+       ("Accent", "HUD brass vs the Ancients' brass", "PROPOSED (a): HUD brass is paint, not their metal. (b): move toward #F2B226. Art and the Lead decide.")],
       "Pictures: UI's ch9 sheets and H2 v2, Art's lever box, GM's word strip.")
 
 build("ch10", 10, "World Rules in Play", "10 - World rules in play (Systems)",

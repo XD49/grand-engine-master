@@ -159,3 +159,8 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-03: Sound fixed ch8 words (Master, warm ground, goes cold; checked by grep). Ch8 page rebuilt; its word-notes open row replaced with the ruin-stages question.
 - 12-03: ch6 cards 4 + 8 swapped to UI v02 (footer "gives"; plate marks only, reading under it). Ch6 rebuilt.
 - 12-03 (OL): flywheel spokes, Governor balls, D4 trace, A12 gutter → dark bronze (per the 12-03 look rule) in ch3, ch11, explore Heat carry-over. Tray rim + shelf top keep brass (hands). No page text touched, so no rebuild.
+- 12-03: Art reworded ch7 §3 to the metal order; ch7 page rebuilt (open row now: the v02 sheet still shows old brass swatches).
+- 12-03: UI reworded ch9 to dark bronze; ch9 page rebuilt (open row: rite icons re-colour). Gave UI Art's bronze hexes. Flagged: HUD spec §10C makes #D8A24A "the Master's accent" = Art's Ancient worn brass vs Art rule 3 (Master never uses their brass). GM leans: HUD is paint, not metal; one line in both files.
+- 12-03: rite icons swapped to UI v02 (dark bronze) on ch3 card 8, ch9 card 6, ch10 card 7; ch9 open row = HUD accent (a)/(b). Rebuilt ch3, ch4 (unchanged), ch7-10. Asked UI for ch6 card 8 v03 with bronze icons.
+- 12-03: Systems tech names (PROPOSED): Hot casting, Clinker firing, Steel plate, Refining IV, Heat cores, Bolted plating, Steam lines, Heavy charges, Engine tolerance IV; parts tempered steel + heat core; tier 3 row "Clinker and the north" (side 3 = north in play order). Director picked CLINKER + GROW.
+- 12-03: ch6 card 8 swapped to UI v03 (bronze icons); ch6 rebuilt.
