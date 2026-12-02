@@ -166,8 +166,29 @@ namespace GrandEngine
         }
         public static void Tick() { Init(); Play(tick, 0.5f, Random.Range(0.95f, 1.1f)); }
         public static void Hurt() { Init(); Play(hurt, 0.8f); }
-        // Knocker charge tell (Locked fight-knocker-charge-tell): PLACEHOLDER knock (the place thud, pitched low) until Sound sends the clip
-        public static void Knock() { Init(); Play(place, 0.9f, Random.Range(0.42f, 0.48f)); }
+        // Knocker charge tell (Locked fight-knocker-charge-tell): Sound's clip, 0.6 s, three knocks at 0 / 0.2 / 0.4 s; play once at tell start.
+        // Size B (the 5 m Knocker) swaps this to "Sfx_engine/knocker_charge_tell".
+        public const string KnockerTellClip = "Sfx_engine/knocker_charge_tell_1p9m";
+        const float KnockerTellVol = 0.63f; // -4 dB on Sound's ladder (RaiderSet README)
+        static AudioClip knockerTell;
+        // 3D on the Knocker (RaiderSet 3D rule): spatialBlend 1, spread 0, no doppler, priority 0 (never culled), full to 15 m, -12 dB at 40 m.
+        // Never ducked: no fight duck, not in the voice pool.
+        public static void KnockerTell(GameObject on)
+        {
+            if (Volume <= 0 || !on) return;
+            if (!knockerTell) knockerTell = Resources.Load<AudioClip>(KnockerTellClip);
+            if (!knockerTell) return;
+            var s = on.GetComponent<AudioSource>();
+            if (!s)
+            {
+                s = on.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 1f; s.spread = 0f; s.dopplerLevel = 0f; s.priority = 0;
+                s.rolloffMode = AudioRolloffMode.Custom; s.maxDistance = 40f;
+                s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(15f / 40f, 1f), new Keyframe(1f, 0.251f)));
+            }
+            s.volume = Mathf.Clamp01(KnockerTellVol * SoundSet.GainB(SoundSet.Grp.Combat) / (DraftOne.On ? DraftOne.CueLvl : 1f)); // like the set-B combat clips
+            s.clip = knockerTell; s.Play();
+            LoudLog.Track(s, SoundSet.Grp.Combat);
+        }
         public static void Bite() { Init(); Play(bite, 0.35f, Random.Range(0.85f, 1.15f)); }
         public static void Squeal(bool big) { Init(); Play(squeal, big ? 0.8f : 0.5f, big ? 0.55f : Random.Range(0.9f, 1.2f)); }
         public static void Alarm() { Init(); Play(alarm, 0.7f); }

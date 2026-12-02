@@ -19,7 +19,8 @@ namespace GrandEngine
         public Vector3? guardAt; // the herald Knocker: holds this spot by the first nest, goes for the Driver who comes close // raider: part of a raid (the raid report counts these) // biter (Build A item 8): goes for the Driver from any range
         public float chargeT; // a Knocker that is hit charges the Driver
         // Locked fight-knocker-charge-tell (director 2026-12-02): before the charge the Knocker stands for fight_knocker_charge_tell_s
-        // while three knocks play, spread over it (placeholder knock until Sound's clip), and Fight.OnKnockerTell fires.
+        // while Sound's three-knock clip plays (Sfx.KnockerTell, 3D on the Knocker), and Fight.OnKnockerTell fires (hook only: the director
+        // turned down a HUD flare). The knocks are in the clip at KnockAt times; here they only drive the body lunge.
         public float tellT; int knocksDone;
         public static float TellS => Mathf.Max(0f, Knobs.Get("fight_knocker_charge_tell_s", 0.6f));
         public const int TellKnocks = 3;
@@ -124,7 +125,7 @@ namespace GrandEngine
             if (tellT > 0)
             {
                 float tell = TellS, el = tell - tellT;
-                while (knocksDone < TellKnocks && el >= KnockAt(knocksDone, tell)) { knocksDone++; Sfx.Knock(); lunge = 0.35f; }
+                while (knocksDone < TellKnocks && el >= KnockAt(knocksDone, tell)) { knocksDone++; lunge = 0.35f; }
                 if (playerOk) { var to = Flat(en.transform.position - p); if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to); }
                 tellT -= dt;
                 if (tellT <= 0) { tellT = 0; if (playerOk && hp > 0) { chargeT = ChargeTime; Telemetry.Log("knocker_charge"); } }
@@ -599,7 +600,7 @@ namespace GrandEngine
             {
                 float tell = TellS;
                 if (tell <= 0f) { chargeT = ChargeTime; Telemetry.Log("knocker_charge"); }
-                else { tellT = tell; knocksDone = 0; Telemetry.Log("knocker_tell", "s", tell); Fight.OnKnockerTell?.Invoke(transform.position, tell); }
+                else { tellT = tell; knocksDone = 0; Sfx.KnockerTell(gameObject); Telemetry.Log("knocker_tell", "s", tell); Fight.OnKnockerTell?.Invoke(transform.position, tell); }
             }
             if (hp <= 0) Kill(false);
         }

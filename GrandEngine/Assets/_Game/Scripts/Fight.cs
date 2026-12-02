@@ -85,7 +85,7 @@ namespace GrandEngine
         public static int Kills, Stolen, Downs, Raids, Breaches, BreachFails, Broken, Bites;
         public static float Cracked;
         public static System.Action<string> OnNote;
-        // Locked fight-knocker-charge-tell: a Knocker about to charge (its position, the tell length in s). UI's white-heat flare hooks here.
+        // Locked fight-knocker-charge-tell: a Knocker about to charge (its position, the tell length in s). A hook only: the director said no HUD flare (2026-12-02); the warning is the sound.
         public static System.Action<Vector3, float> OnKnockerTell;
         static float fireT;
         static bool swoopPending;
