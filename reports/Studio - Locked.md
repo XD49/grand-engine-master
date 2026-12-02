@@ -164,3 +164,7 @@ The Lead adds a line after every board answer. Card backups: `reports/board/arch
 | 2026-12-02 | of-art-knocker-design A (director, office board) | **Knocker design A: one giant hammer arm (about half its mass), front plate, red slit, loot sack, ~5 m tall.** Art makes a refined sheet for the Blender stage 1 model. Not applied yet (office). | Art |
 | 2026-12-02 | of-art-codex-workflow (director OK, office) | **Office Art workflow: Codex (office PC, no GPU) makes silhouettes, design sheets and paint-overs; Art grades to our palette + a PS2 pass; label "Codex base + Art pass".** | Art |
 | 2026-12-02 | snd-raider-redo (director, office) | **The realistic raider sound redo is kept.** Not applied yet (office). | Sound |
+| 2026-12-02 | of-sys-heat-upgrades (director, office board) | **Heat upgrades = four branches: Settle, Banked fire, Governor, Running hot** (names from the GM check, still PROPOSED). Not applied yet (office). | Systems, GM |
+| 2026-12-02 | of-sys-nest-raids = heat (director, office board) | **Nest raids: nest 1-5 roster, the Seizer from nest 2, raids linked to heat.** Drafts on office/systems. Not applied yet (office). | Systems, Coder 2 |
+| 2026-12-02 | of-art-knocker-a-refined (director, office board) | **Yes: Art builds the Knocker A stage 1 model at the next GPU window.** | Art |
+| 2026-12-02 | snd-heat-near-red r3 = none (director, office) | **None of round 3. The director wants a long, rising, distorted square-wave pitch synced to heat ("feel like the explosion is going off"); Sound makes round 4.** | Sound |
