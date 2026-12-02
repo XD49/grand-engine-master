@@ -1,0 +1,100 @@
+# World Book 5: Creatures and raiders
+**Lead:** GM. **Joint with:** Art, Sound. **Cross-check:** Systems, UI. Draft, 2026-12-02.
+Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full sample entry is **5a, the Glowplug** (`05a - Glowplug (sample entry).md`); this chapter holds the family rules and the other entries in the same layers.
+
+---
+
+## 1. Locked
+| What | Decision | Locked by |
+|---|---|---|
+| Names | **Siphon**, **Knocker** (batch 1); **Glowplug** (on screen too) | 12-01 hm-renames, gm-names-v2-1, gm-hunter-name |
+| Why raids come | **Engine shipping** (the **Noise** meter), not building or play time; slow builders get no calmer game; always a little overwhelmed | 12-01 (director) raid rate; gm-names-v2-1 |
+| Raid shape | **Surges and rests**, each a little stronger; R3 **smoke fronts** (broad swarms from wide fog fronts) | 12-01 sys-pressure; 12-02 ld-raid-routes |
+| The carrier | **The Blow-by**: A, one dense dark rolling bank | 12-02 art-blowby-look |
+| Threat | Enemies must attack the player; a raid feels **overwhelming, like Helldivers**; the first raid has **one that steals and one that hunts**, and must be a good fight before the Knocker | 12-01 (director) "enemies feel weak" |
+| First raid | Hunter, pounce, dash; taught in waves that **must not feel like waves**; enemies can **break your base**, rebuilding costs full price; combat is **hardcore** | 12-01 sys-first-raid |
+| Numbers | Siphon hp 3, hit 25, attacks within 8 m (strike, back off, return); Glowplug hp 6, pounce 25 from 10 m; Knocker hp 12, hit 35, charge 30 at 6 m/s; 3–4 hits down you; fights at 5–15 m | 12-02 sys-fight-numbers-v1 |
+| Walls | All enemies break in (Factorio-like 4 m wall) | 12-01 sys-wall-v2 |
+| The nest | A fight you choose from tier 1; very tough; where you first learn the airstrike; its twist is **the Warm Crater** | 12-01 sys-loop, sys-nest |
+| Night | Enemies may carry lights; deep night = flashlight + enemy lanterns | 12-01 art-palette (palette v2) |
+| Kill reward | **K1, visual only** | 12-01 gm-kill-reward |
+| Colour | Enemies are rust red (`#6A2E28` family); danger red `#FF3B2E` is the Knocker's alone (Art, 12-02, agreed with GM) | Grey-box colour plan (12-01 art-colours); Art 05a |
+
+## 2. Family rules (DRAFT unless marked)
+- **They come out of the Cold Smoke, inside the Blow-by** (Locked). The Blow-by thins at the warm ring, so they step out of the fog near your base.
+- **They want heat** in a dead, cold world. Your engine is the only warm, loud thing, and every ship you send roars out across the desert (Noise, Locked).
+- **Scrap, spikes, asymmetry** (ch1 truth 3): never Ancient stone or brass, never the Master's bolted steel. Their parts are stolen: hoses, pistons, lantern glass, sacks.
+- **Light only from heat:** their lanterns and eyes are the only light they carry. No glow from below.
+- **Engine and steel sounds only:** no animal roars, nothing cute (ch1, Sound hooks).
+- **Each name is an engine word for what it does to you**: a siphon drains, a glow plug heats, a knock pounds.
+
+## 3. The Siphon (Locked name; entry in the 5a layers)
+| Layer | Content | Source |
+|---|---|---|
+| **Name** | To siphon = to suck fuel out of a tank. On screen too | Locked 12-01 |
+| **Lore** | Scavengers who live in the Cold Smoke and steal fire and metal to survive the cold | Lore v0 §3 (approved frame) |
+| **Game** | The swarm enemy; comes for your fuel and ore; grabs from belts and chests and runs, or swarms the engine. **Fights back when you come close** (hit 25 within 8 m: strike, back off, return); hp 3 | Loop names v2 §1; Locked numbers |
+| **Look** (DRAFT) | Rust-red scrap critter, a **lantern on a stalk**, a hose snout (the siphon) it pushes into belts and tanks, a sack on its back. In a swarm the lanterns read as a moving string of lights at night | Loop names v2 §1; Art grey box s0 (`PH_Siphon`, capsule 0.45 × 1.3 m, lantern top 1.43 m) |
+| **Sound** (DRAFT hooks) | A wet suck through the hose; lantern rattle; a scrap scurry. Its lantern squeak is part of the raid tell (Sound, ch1) | Sound ch1 part |
+| **On screen** | "Siphon". No banner (UI, HUD v1 §6); off-screen = the red spiked marker | UI 05a notes |
+
+## 4. The Glowplug (Locked name) → full entry in **5a**
+- The hunter: it wants **you**, the warmest thing outside the engine. *"Siphons want your fuel. Glowplugs want your heat."*
+- Glow tell 0.5 s, pounce 25 from 10 m, stuck 1.5 s after a miss; circles at 5.5 m; up to 2 pounce 0.35 s apart; hp 6. Look, sound and UI layers are all in 5a.
+
+## 5. The Knocker (Locked name)
+| Layer | Content | Source |
+|---|---|---|
+| **Name** | Engine knock = the heavy metal-on-metal pounding of a sick engine. On screen too | Locked 12-01 gm-names-v2-1 |
+| **Lore** (DRAFT) | The Siphons' big ones, **built round stolen pistons**. You hear them before you see them | Loop names v2 §2 |
+| **Game** | The heavy enemy; comes after the first nest (Systems); **knocks walls down**; hp 12, hit 35, **charge 30 at 6 m/s**. Peak raids are built round them | Locked numbers; First raid fight |
+| **Look** (DRAFT) | A big two-legged block with a glowing slit; one **piston arm** (the knocking ram) that pounds walls; a sack on its back like the Siphon. Its glow is **danger red `#FF3B2E`**, the only creature allowed that colour | Loop names v2 §2; Art grey box s0 (`PH_Knocker`, box 1.6 × 2 × 1.4 m, fists ±1.18 m) |
+| **Sound** (DRAFT hooks) | **Every step is a deep knock**: the sound is its warning, heard off-screen first. Its charge = the knock speeding up like an engine about to fail | Loop names v2 §2 |
+| **On screen** | "Knocker"; the red spiked marker | UI HUD v1 §4 |
+
+## 6. The nest (Locked as a fight; the name is open)
+- **Game (Locked):** a fight you choose from tier 1; very tough; the place you first learn the airstrike (rare and ultimate early). Once cleared, its crater becomes **the Warm Crater**: a new resource, likely a fuel beyond coal, in a later phase.
+- **Lore (PROPOSED):** the Siphons' camp, built from what they stole, round a fire they have kept burning for generations. Their fires burned so long that **the ground under them holds the heat**: that is why a cleared nest becomes the Warm Crater (ch4 GAP 1).
+- **Look (DRAFT, World environment §3b):** lanterns, patched tents on scrap, heat glow; reads at night.
+- **Sound (PROPOSED hook):** the nest has its own small engine sound: a stolen, badly tuned engine missing beats, the opposite of your clean 1-3-4-2.
+- **Name:** "the nest" (Locked word) and "burrow" (Locked row, in brackets). An engine-word name is open (ch6).
+
+## 7. The Blow-by (Locked look): how they arrive
+- The Cold Smoke leaking in, the way burnt gas leaks past piston rings. One dense dark rolling bank (A). Siphons and Glowplugs travel inside it.
+- **The raid tell** (PROPOSED, ch1 GAP 7): the wind hushes on that side for 2–3 s; a gust lifts dust and loose frost; Siphon lanterns show and rattle in the fog; then the Blow-by roar. No birds.
+- **On screen** (UI, locked HUD v1 §6): far = the Noise ring glows and the edge hazes; near = "H  To arms" in the prompt band; here = spiked markers. No wave words; a raid ends with "Quiet again".
+
+## 8. Not in the game yet (DRAFT ideas, kept for later)
+- **The Governors:** the Ancients' guardians, built to stop anyone over-revving the God Engines again; they wake as you do; friend or foe depends on how you burn (Lore v0 §3; Lore Bible §6). Not designed, no card. See the name clash in ch3 GAP 1.
+- **The Faults:** a bestiary family named after engine failures (Knock, Misfire, Seizure, Backfire, Sludge) (Lore Bible §6). The Knocker already took "knock"; the rest are free for later enemies.
+- **The Backdraught:** the final rush at the Awakening, the old smoke rolling back in (DRAFT name, Lore v0).
+
+## 9. Art (2D): pending
+Art writes `05 - Creatures and raiders - Art.md` (notes to Art through the Office Lead); the Glowplug's is `05a - Glowplug - Art.md` (done).
+
+GM brief for Art's page:
+- **One line-up:** Siphon, Glowplug, Knocker and the Master side by side, same scale, with silhouettes that differ at a glance (see GAP 1).
+- **The swarm at night:** a string of Siphon lanterns in the Blow-by.
+- **The Knocker's piston arm** hitting a wall, three frames.
+- **The nest:** day and night, and the Warm Crater after it's cleared.
+
+## 10. Sound: pending
+Sound writes `05 - Creatures and raiders - Sound.md`; the Glowplug's is `05a - Glowplug - Sound.md` (done). Hooks are in each entry above.
+
+## 11. Cross-check asks
+- **Systems:** are the game rows right (Siphon behaviour, Knocker timing "after the first nest", nest rules)?
+- **UI:** on-screen words: Siphon, Glowplug, Knocker, nest, "H  To arms", "Quiet again". Anything else to add?
+
+## 12. PROPOSED (new, for cards)
+- **P5-1. Family rule "each name is an engine word for what it does to you"** (§2) as the naming rule for every future enemy.
+- **P5-2. The nest's lore:** generations of stolen fire warmed the ground, so a cleared nest becomes the Warm Crater (§6).
+- **P5-3. The nest's sound:** a stolen engine missing beats (§6).
+
+## 13. GAPS
+1. **Silhouettes clash.** The Siphon is "a low four-legged scrap critter" (Loop names v2) but a **tall capsule with a lantern stalk** in Art's grey box. The Glowplug brief says "Siphon = tall hunch; Glowplug = flat arrow". If the Siphon is low and four-legged, it reads like the Glowplug. Proposal: the Siphon is the **tall hunch** (grey box), the Glowplug the **flat arrow**, the Knocker the **block**. Art to confirm.
+2. **The Siphon used to never attack** (sys-first-raid card); the locked numbers make it fight within 8 m. Old texts ("they grab and run") need the line "and they fight back when you come close".
+3. **Who the Siphons are** (descendants of the Ancients, or made by the blast) is open (Lore v0). The Glowplugs and Knockers are "the Siphons' hounds" and "the Siphons' big ones", which says the Siphons make or keep them. Is that right?
+4. **The nest has no engine-word name.** "Nest" and "burrow" are both in the Locked row. Ch6 asks.
+5. **The Knocker's arrival.** "Arrives in tier 1's second half" (Loop names v2) vs "after the first nest" (First raid fight). Systems to say.
+6. **An old concept file** (`Design - enemy concepts.md`) says "not like Factorio's biters (nests you clear out)". The locked nest overrides it; the file needs a STALE note.
+7. **The raid banner text** ("RAID! 6 Siphons, south side") still sits in Loop names v2 and the Lexicon. UI's ruling: no banner, codex only.
