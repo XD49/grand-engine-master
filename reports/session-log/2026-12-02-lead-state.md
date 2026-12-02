@@ -74,3 +74,10 @@ No answer-first cards open right now. Next: Art's frost and ore patch card.
 - **Director 2026-12-02 (morning):** (1) Rule 9: no cross-department talk or reviews unless the director asks or it's engine-level gameplay design (token cost); team rules updated, all 7 told. (2) Frost edge: make thawed ground to snow a soft gradient with noise, build area stays fully thawed -> Art (tools/unity/Frost), then the Coder. (3) Remote Control dropped at the 10:05 Claude app restart; back on for all 8.
 - Frost v03 in (5eec77f). Director: gradient mid tone ON the build line (locked) -> Coder centres FrostFromS, source to tools/unity/Frost/v04, captures 3e/3f.
 - Director answered all 3 cards YES at 11:45 (v07c grey box, lever box v02, Inspection Port v01) - locked, objectives page v18. First-tech costs: director yes -> Coder putting them in. Next: LD exports v07c FBX; Coder imports it for tonight's playtest.
+
+## Midday 2026-12-02 (before the Lead self-clear) - READ THIS FIRST
+- **Tonight:** the director plays (home later). Build is ready on `night/engine-draft1-unity` at 4fc172b: grey box v07c on 4 faces (knob greybox_model 1; 0 = old trays), lever box v02, Inspection Ports, first-tech costs (4ea8bb0), frost edge v04 centred on the build line (df4f0be). Captures: reports/playtest/greybox-v07c-2026-12-02/.
+- **After the playtest:** ask for 1-5 scores (factory, fight, one-more-round), best/worst moment, top fix -> Playtest card; ask: carry cap?; frost fade width (_EdgeNoise lower = softer).
+- **Board:** no open cards (all 3 answered yes 11:45, locked a4a437d, objectives v18).
+- **Tokens:** weekly 75% at 2d9h left (~9 pts over pace). Rule 9: no cross-dept talk unless the director asks or engine-level. Scheduled task grand-engine-token-watch (hourly :07, Haiku 5.5) messages the Lead on flags. Keep departments idle until the playtest. Coder chat CLEARED (handover current); its Remote Control is off until it runs a turn - turn it on when you next message it. Clearing a chat needs its Remote Control off first.
+- **PC1** still offline. Power Guard check spawns a chat every 15 min (offered the director: hourly).
