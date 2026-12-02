@@ -182,3 +182,6 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-03: G3 confirmed ("Wake the next stage"; no smelt/score in the objective); ch11 G3 row + Lexicon "loads" STALE note (after the table). G2: call-down names card v01 (Piston Ring, Full Cycle renames; rest kept), explore md + script; ch11 G2 row. Batch 3 needs Systems' live tier 0-2 list (asked). D2/D5/C1 still block the rest. All uncommitted.
 - 12-03: OL settled flag 1: Lectern body dark bronze, brass on lever, quadrant and rails. ch3 l.48/92/105 and ch6 l.41 now say so (uncommitted). Art told by OL (Lectern + port s0 file).
 - 12-03: STALE note on the old lore region map + timeline (Lore whole picture v0, l.7); G8 explore note updated. Waiting on Systems' tier 0-2 list for batch 3.
+- 12-03: Batch 3 (tiers 0-2) card v01 + explore md + script from Systems' live list: Lab->Test bench, Circuit->Coil, Electronics->Coil winding; rest kept; flags Rack, Batch queue I, Charge sockets I, Combo arm. ch11 G2 row. Uncommitted.
+- 12-03: Batch 3 card v02 (Systems' answers): Batch queue I -> Deeper tray; Charge sockets II/III -> I/II on screen; Rack GAP ("cards in your hand" vs cards gone). UI: all lengths fit. md + ch11 updated. Uncommitted.
+- 12-03: UI: Deeper tray (68/160 px) and Charge sockets I/II (97/101) fit. Batch 3 lengths all checked; only Rack waits (job GAP).
