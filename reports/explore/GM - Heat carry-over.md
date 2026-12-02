@@ -56,6 +56,12 @@ Both fit our lore: the god lost its **coolant** (the rivers) and the Ancients ov
 - **Gap:** the crown's restore may already be planned as a stage/rebuild beat (ch3 §4, "the crown"). If so, the Governor upgrade *is* that beat. Systems and Art should confirm.
 - **Moral thread (DRAFT, ch1 truth 4):** "the sin was not stopping." This idea makes the moral thread into the actual rules: waiting for the god to settle is the virtue; igniting it again while hot is the sin.
 
+## 5b. Point 8: showing the on-time (director's addition)
+The director wants the on-time (hot → base → cold) shown as a slider or graph, so the engine never goes cold too early without warning. It touches lore and the upgrades in three places:
+- **An in-world readout already exists in the lore.** The Governor's four brass balls fly out when hot, hang level at base and droop as it cools. The Lectern needle shows the same thing. UI's slider or graph can copy that script, as the HUD dials copy the Lectern's (ch3). Words on screen: "Hot / Running / Cooling / Cold" (plain words; "gone cold" stays a codex phrase).
+- **The two upgrades must pull in opposite directions on that graph, never shorten the run.** Water jackets shorten only the **hot → base** part, so you can ignite again sooner. The Governor lengthens the **base** part, so the god breathes longer before it sleeps. No upgrade should bring "cold" closer, or the upgrade would feel like a punishment (the "annoying" risk).
+- **Lore for the long base:** a god left to breathe "ran before anyone counted" (ch2). Base is the gods' natural state, so it should last long. Going cold is something you let happen by walking away, not a timer that runs out on you. The numbers are Systems'.
+
 ## 6. Options
 **A. Two heats; cold is a sleep (★ GM recommends).**
 - Running heat carries over: hot → base → cold, with the bonus following it.
