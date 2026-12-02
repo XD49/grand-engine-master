@@ -80,6 +80,8 @@ namespace GrandEngine
         // Director lock "A: no pause after a shift": the heat eases up over the spool in the background while the state stays
         // Burning, so the gas works again at once. A shift released mid-spool settles the old spool first, then starts its own.
         bool spooling; public bool Spooling => spooling;
+        // the gear the revs are in now: a shift counts from its release (mid-spool, and a release queued behind a spool)
+        public int Gear => Mathf.Min(Pushes + (spooling ? 1 : 0) + (queuedShift >= 0 ? 1 : 0) + 1, DraftOne.Gears);
         // Systems: a release during the spool can't shift yet; it is graded at the release and lands at the spool end (-1 = none)
         int queuedShift = -1; public bool ShiftQueued => queuedShift >= 0;
         static float SpoolRevMult => Knobs.Get("spool_rev_mult", 1f);
@@ -603,7 +605,7 @@ namespace GrandEngine
         // lab resolveShift: rpm x gearDrop into the next gear; in top gear x 0.8
         void GearDropRev(int r)
         {
-            int gear = Mathf.Min(Pushes + (spooling ? 1 : 0) + 1, DraftOne.Gears);
+            int gear = Gear; // the gear being left
             if (gear >= DraftOne.Gears) Rev = Mathf.Max(0f, Rev * 0.8f);
             else { var p = RevPreset; float rpm = p.idle + Rev * (p.red - p.idle); Rev = Mathf.Max(0f, (rpm * DraftOne.GearDrop - p.idle) / (p.red - p.idle)); }
             if (r == 0) bogT = Knobs.Get("rev_bog_s", 0.35f);
@@ -825,7 +827,7 @@ namespace GrandEngine
                     bool gas = Revving;
                     revThr += ((gas ? 1f : 0f) - revThr) * Mathf.Min(1f, dt * 9f / DraftOne.Weight);
                     if (bogT > 0f) bogT -= dt;
-                    int gear = Mathf.Min(Pushes + (spooling ? 1 : 0) + 1, DraftOne.Gears); // mid-spool the rev is already in the next gear
+                    int gear = Gear; // mid-spool (or with a shift queued) the rev is already in the next gear
                     float up = DraftOne.RevSpeed * RevCurve.K * RevCurve.Torque(Rev) * revThr / (1f + DraftOne.GearSlow * (gear - 1)) * (spooling ? SpoolRevMult : 1f) * (bogT > 0f ? 0.35f : 1f);
                     float down = (1f - revThr) * (0.35f + 1.1f * Rev) * 0.9f / DraftOne.Weight;
                     Rev = Mathf.Max(0f, Rev + (up - down) * dt);

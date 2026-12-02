@@ -93,7 +93,7 @@ namespace GrandEngine
             }
             var gear = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(30f * k), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             gear.normal.textColor = Fg;
-            int g = Mathf.Min(e.Pushes + (e.Spooling ? 1 : 0) + 1, DraftOne.Gears);
+            int g = e.Gear;
             GUI.Label(new Rect(cx - 40f * k, cy + R * 0.55f - 20f * k, 80f * k, 40f * k), g.ToString(), gear);
             var sub = new GUIStyle(num) { fontSize = Mathf.Max(9, Mathf.RoundToInt(12f * k)) };
             GUI.Label(new Rect(cx - 80f * k, cy + R * 0.55f + 10f * k, 160f * k, 18f * k), "x" + U + " rpm · gear", sub);

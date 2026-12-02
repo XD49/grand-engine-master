@@ -38,7 +38,7 @@ namespace GrandEngine
             session.Add((r, err));
             var ci = CultureInfo.InvariantCulture;
             long t = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            int gear = Mathf.Min(e.Pushes + (e.Spooling ? 1 : 0) + 1, DraftOne.Gears);
+            int gear = e.Gear;
             string row = string.Join(",", t.ToString(ci), r.ToString(ci), err.ToString("0.000", ci), Name[r], rev.ToString("0.0000", ci), e.WinCenter.ToString("0.0000", ci),
                 half.ToString("0.0000", ci), (half * EngineTree.PerfectFrac).ToString("0.0000", ci), gear.ToString(ci), e.Heat.ToString("0.0", ci), e.InRed ? "1" : "0", "gym",
                 "\"" + TuningPanel.Signature() + "\"");
@@ -66,7 +66,7 @@ namespace GrandEngine
             var l = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(13 * s), wordWrap = true };
             GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width, 26 * s), "GYM  G1 Rev Bench", h);
             var e = EngineCore.I;
-            string st = !e ? "" : e.Running ? $"rev {e.Rev:0.000}   window {e.WinCenter - e.WinHalf:0.000}-{e.WinCenter + e.WinHalf:0.000}   gear {Mathf.Min(e.Pushes + 1, DraftOne.Gears)}" : "Hold F at the lever to light it";
+            string st = !e ? "" : e.Running ? $"rev {e.Rev:0.000}   window {e.WinCenter - e.WinHalf:0.000}-{e.WinCenter + e.WinHalf:0.000}   gear {e.Gear}" : "Hold F at the lever to light it";
             GUI.Label(new Rect(r.x + 10 * s, r.y + 32 * s, r.width - 20 * s, 20 * s), st, l);
             GUI.Label(new Rect(r.x + 10 * s, r.y + 52 * s, r.width - 20 * s, 20 * s), "Hold Q gas, E shift, hold F ship.   F1 Test maps   F2 tuning", l);
             // the Lab's feel strip: the last 30 tries, above the line = late, below = early; green band = window, darker = perfect
