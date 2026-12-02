@@ -84,7 +84,7 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
   - ch6 has a pass table + P6-3 (face/arm/side) + P6-4 (Gasket gates) + GAPs 8, 9; ch11 G9.
 - Card **of-gm-names-3** (P6-3 face/arm/side + P6-4 Gasket gates; rec "both") is on the office board (order 2) and pushed. On the pick: update ch6 GAPs 8-9 + ch11 G9, and tell UI.
 - **DECIDED 2026-12-02: of-gm-names-3 "both"** (face = the building, arm = lore only, side = a direction; Gasket gates; port = only the Inspection Port). Applied to ch3, ch4, ch6 and the Lexicon (the Locked-row quotes keep their wording with a note). Ch6 GAPs 8-9 and ch11 G9 are closed. Home is adding it to Locked.
-- **of-wb-samples = REVISE** (the director wants research on how world/art bibles are presented). DONE: `world-book/Research - How world and art bibles are presented.md`. Proposal A: picture-led phone pages per chapter on top of the text bible; ch1 + ch5 as the new samples. Waiting on the Lead/director.
+- **of-wb-samples = REVISE** (the director wants research on how world/art bibles are presented). DONE: `world-book/Research - How world and art bibles are presented.md`. Proposal A: picture-led phone pages per chapter on top of the text bible; ch1 + ch5 as the new samples. Pushed af63987; on the board as **of-wb-samples v2** (A/B/C, A recommended). If A: GM + Art build ch1 + ch5 as the picture-led samples (GM captions/cards, Art images).
 - Size study: the Seizer is settled with Systems (05b, ch11 D17). Art's ch7/7b gaps are in ch11 (D15, D16, A16-A19).
 - **Waiting:** Art's ch7 (add its gaps to ch11); merge UI's on-screen column + Sound's signature column into ch6 §2.
 - (Old) **Paused here (2026-12-02):** the chat got long, so per the rule I updated this file, told the Office Lead and stopped. Start ch11 from this list.
@@ -116,3 +116,9 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - Guardian side numbers: south 1, east 3, north 4, west 2.
 - The four-stroke glyph reads clockwise from the top left: intake → squeeze → power (bottom right) → breathe.
 - ~~On screen, raid words are "wave" / "lull"~~ (corrected by UI, 2026-12-02): "wave" and "lull" are never on screen. A raid ends with "Quiet again". "Surge" is on screen only for the hand-mining burst, never for raids.
+
+## 2026-12-02: size card B decided (director)
+- ch5 ladder now DECIDED B: Siphon 1.3 < Master 1.8 < Glowplug ~3 m long < Knocker ~5 < Seizer 8-10 m. Knocker grey-box note says it grows to ~5 m.
+- ch5 new §5b: the giant rung is decided direction (nest guard from the 2nd nest on; 1st nest keeps its herald Knocker). 05b stays as working notes.
+- ch11: D14 closed; D17 closed for shape. Still open: the name "Seizer" (needs a names card) and the violet firebox `#A86CFF` (colours card with D15/D16).
+- Uncommitted: world-book/05, 05b, 11, handover/GM - state.md.

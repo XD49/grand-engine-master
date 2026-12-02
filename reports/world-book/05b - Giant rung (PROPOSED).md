@@ -1,5 +1,5 @@
 # World Book 5b: The giant rung, a nest guard (PROPOSED)
-**Lead:** GM. For the size-study card (option B), 2026-12-02. **Everything here is PROPOSED.** Nothing is locked.
+**Lead:** GM. For the size-study card (option B), 2026-12-02. **Update 2026-12-02: the director picked B on the size card.** The giant rung is **decided direction** (a nest guard from the second nest on), and the decided parts now live in **ch5 §5b**. The name "the Seizer" and the violet firebox are still PROPOSED until a names card and the colours card. This page stays as the working notes.
 
 Size and toughness numbers belong to Systems' ladder and Art's size chart; this page gives only lore, a name, the game idea and an art idea. It follows the family rule (P5-1): **the name is an engine word for what it does to you.**
 

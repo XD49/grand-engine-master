@@ -48,9 +48,26 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 | **Name** | Engine knock = the heavy metal-on-metal pounding of a sick engine. On screen too | Locked 12-01 gm-names-v2-1 |
 | **Lore** (DRAFT) | The Siphons' big ones, **built round stolen pistons**. You hear them before you see them | Loop names v2 §2 |
 | **Game** | The heavy enemy; **comes with the first nest** (one herald Knocker guards it; then every 2nd raid from +10 min, every raid from +30 min). It heads for the nearest open engine face and **breaks through anything in its way to reach the engine** (walls and buildings alike, 5 per hit vs a Siphon's 1). Hit it and it **charges the Master** for 3 s at 6 m/s (30 damage); hp 12, hit 35. Peak raids are built round them | Locked numbers; First raid fight |
-| **Look** (DRAFT) | A big two-legged block with a glowing slit; one **piston arm** (the knocking ram) that pounds walls; a sack on its back like the Siphon. Its glow is **danger red `#FF3B2E`**, the only creature allowed that colour | Loop names v2 §2; Art grey box s0 (`PH_Knocker`, box 1.6 × 2 × 1.4 m, fists ±1.18 m) |
+| **Look** (DRAFT) | A big two-legged block with a glowing slit; one **piston arm** (the knocking ram) that pounds walls; a sack on its back like the Siphon. Its glow is **danger red `#FF3B2E`**, the only creature allowed that colour | Loop names v2 §2; Art grey box s0 (`PH_Knocker`, box 1.6 × 2 × 1.4 m, fists ±1.18 m; grows to ~5 m under size option B) |
 | **Sound** (DRAFT hooks) | **Every step is a deep knock**: the sound is its warning, heard off-screen first. Its charge = the knock speeding up like an engine about to fail | Loop names v2 §2 |
 | **On screen** | "Knocker"; the red spiked marker | UI HUD v1 §4 |
+
+## 5b. The Seizer (giant rung; decided direction, name PROPOSED)
+- **Decided (size card, option B, 2026-12-02):** a giant nest guard **from the second nest on**. The first nest keeps its herald Knocker.
+- **Shape (GM, Systems and Art agree):** 8-10 m tall, ~5 m wide, ~9 m long side-on; a walking engine block with a high hump of dead cylinder heads; never a cube.
+- **Lore:**
+  - a dead Ancient engine block the Siphons feed with stolen fire;
+  - lying at the nest, it is the nest's heart, so the "missing beats" sound (P5-3) is this engine;
+  - when it dies, the fed warmth stays as the Warm Crater (P5-2).
+- **Game:**
+  - it seizes buildings it grabs (they stop until it is driven off);
+  - it is slow and heard first;
+  - it smashes through building gaps;
+  - its weak spot is the **firebox door**, at chest height or lower and the brightest thing on its body.
+- **Still PROPOSED:**
+  - the name **"the Seizer"** waits for a names card (alternatives: the Big End, the Hydrolock);
+  - the violet firebox `#A86CFF` waits for the colours card (it changes art-colours).
+- Full working page: `05b - Giant rung (PROPOSED).md`.
 
 ## 6. The nest (Locked as a fight; the name is open)
 - **Game (Locked):** a fight you choose from tier 1; very tough; the place you first learn the airstrike (rare and ultimate early). Once cleared, its crater becomes **the Warm Crater**: a new resource, likely a fuel beyond coal, in a later phase.
@@ -75,7 +92,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
   - **Siphon** = tall hunch, lantern on a stalk;
   - **Glowplug** = flat arrow;
   - **Knocker** = block.
-- **Height ladder:** Glowplug 0.9 m < Siphon 1.3 m < Master 1.8 m < Knocker 2.0 m. **UNDER REVIEW: size** (2026-12-02): the director finds the raiders too small and wants a size-and-toughness ladder from small to huge; a size study is proposed. The numbers stay as they are until it's decided. The shapes (hunch / arrow / block) are not under review.
+- **Size ladder: DECIDED, option B** (director, size card, 2026-12-02): **Siphon 1.3 m < Master 1.8 m < Glowplug ~3 m long < Knocker ~5 m < Seizer 8-10 m.** The old ladder (Glowplug 0.9 / Knocker 2.0) is replaced. Systems sets the toughness for each rung; Art updates the sheets. The shapes (hunch / arrow / block / hump) are unchanged.
 - **One light each, one colour each:**
   - Siphon lantern amber `#FFB04A`;
   - Glowplug tell tip orange `#FF7040` (eyes dim ember `#B8452E`);
