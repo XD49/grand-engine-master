@@ -54,7 +54,15 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
     - Art keeps the ±3 holes and adds the centre. A gutter look behind them is optional (Art + GM).
   - The lore line stays: one wheel gives, through three openings into one gutter; the plain word is "mouth".
   - GAP: the Locked row says "a mouth" while three are built. That's a wording fix for the Home Lead.
-- Next: the director checks the samples; then chapters 2-6.
+- **Director's order (2026-12-02 ~16:00Z): the World Book is everyone's main job; do nothing else. Don't wait for the sample check.**
+- **Chapters 2-6 drafted (2026-12-02, uncommitted)**, all in `reports/world-book/`, each with Locked → body → Art/Sound briefs → asks → PROPOSED → GAPS:
+  - `02 - History and the Ancients.md`: five ages named after the four strokes plus the Stall (P2-1), story carriers (P2-2), no figures (P2-3).
+  - `03 - The Grand Engine.md`: every face part with its game job, lore and look; steps = strokes; ruin → whole; the rite in play. Gaps: two "Governors", Design v1's stale layout, side stages vs heat stages, the mend.
+  - `04 - Places.md`: the court and the Gasket, ore rings, regions, points of interest, the Cold Smoke and the barrier, heat in the land. Gaps: two meanings of Warm Crater, night frost, region names not locked.
+  - `05 - Creatures and raiders.md`: family rules, Siphon, Knocker, the nest, the Blow-by, later ideas. Gap: the silhouettes clash (proposal: tall hunch / flat arrow / block).
+  - `06 - Names.md`: locked rules and the master list, card names, DRAFT names, names to make. Gaps: "the Ancients" not locked, Noise on screen, Driver.
+- Art and Sound parts are pending for ch2-5. Briefs are in each file, and notes to Art go through the Office Lead. UI and Systems cross-checks have been requested.
+- Next: merge each department's parts as they land; close gaps from cross-checks; gather the PROPOSED items into cards (at most 5 "answer first").
 
 ## Open tasks
 | Task | Status | Files | Done looks like |
@@ -65,7 +73,7 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 | **#31 lore per part + Governor crown** | After the engine shape step | `engine-brief/GM - Engine details lore list.md` | A lore-per-part list ready for Art's shape pass |
 | **Cracked-engine mend** | Ideas only; J4 (hot plug) fits the locked Glowplug | `Mechanist - Cracked engine mend lore v0.md` | A card agreed with Systems, when the Lead opens it |
 | **#33 kill reward** | Decided (K1, visual only); the row can close | — | — |
-| **World Book** chapters 1-6 (GM lead; Art + Sound joint) | Samples written (ch 1, 05a Glowplug); waiting on the director's sample check and the other departments' parts | `reports/world-book/` | Each chapter: Locked section with cited rows, then PROPOSED, then the Art/Sound parts merged, then GAPS |
+| **World Book** chapters 1-6 (GM lead; Art + Sound joint) | **Main job (director).** Ch 1 + 05a cross-checked; ch 2-6 drafted, waiting on Art/Sound parts and the UI/Systems cross-checks | `reports/world-book/` | Each chapter: Locked section with cited rows, then PROPOSED, then the Art/Sound parts merged, then GAPS |
 | Parked | #22 env v2, #29 Sleeper + R2, #27 land before/after | — | — |
 
 ## Lexicon gaps found (2026-12-02 reading)
