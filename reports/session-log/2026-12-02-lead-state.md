@@ -116,3 +116,4 @@ Board card ld-hoppers-v06 posted (board v98). The director's tip: the ignition l
 
 27. Director: no picture-in-picture of the 3D lever dial — rev gauge is on screen only (rev-gauge-hud lock updated, objectives v26). Coder 1 brief unchanged (Lab-style HUD gauge, port-bug fix, F1 menu, Rev Bench). Waiting: Coder 1 bench report, Sound Lab heat sound, card sys-fight-numbers-v1.
 28. Coder 1 delivered: Lab-style on-screen rev gauge (RevGauge.cs), continuous revs (port-bug fix), F1 Test maps menu, Gym G1 Rev Bench, tuning panel, attempt log. Reviewed + committed. Pictures sent to the director. Coder 1 next: tutorial hint wording + one shift hint; context ~89% so clear it after its handover.
+29. Coder 1: tutorial hint now says green; one shift hint in the REV view. Committed. Bench ready for the director (F1 > Rev Bench). Coder 1 context high: clear after handover.
