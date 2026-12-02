@@ -92,7 +92,7 @@ GM hooks for Sound (all locked unless marked):
 7. **Raid world tell** (no birds; Systems and Sound agree). Combined proposal for a card:
    - The wind hushes on that side for 2–3 s (in a world where the wind never stops).
    - Then a gust: dust and loose frost lift along the front (Sound: dust hiss and frost crackle, with the far Blow-by roar growing under it).
-   - Siphon lanterns show in the fog as it comes in.
+   - Siphon lanterns show in the fog as it comes in (Sound: a faint rattle and squeak of swinging lanterns out of the hush, before the Blow-by roar).
    - Art to confirm.
 8. **Open lore questions** (Lore v0 "Open"):
    - Who the Siphons are.

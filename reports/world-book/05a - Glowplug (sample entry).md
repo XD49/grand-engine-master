@@ -98,4 +98,8 @@ GM hooks for Sound (PROPOSED unless marked):
    - It goes on a card with Art.
 4. ~~Raid banner vs no countdown~~. **Closed (UI):** no banner; HUD v1 §6 beats only; the count line stays codex-only.
 5. **The bite:** a Glowplug can claw at close range (20 dps) on top of the pounce, but its look brief has no claws. Art: add forelegs that read as claws, or show it as a ramming bite from the plug nose.
-6. **Sound vs live knobs.** Sound's file says it circles at 6–8 m and only one pounces at a time. The live build circles at 5.5 m and lets up to 2 pounce, 0.35 s apart. Sound has been told to update.
+6. ~~Sound vs live knobs~~. **Closed (Sound, 2026-12-02):**
+   - circling at 5.5 m, plus a flank-dash whoosh;
+   - two tells 0.35 s apart both play, and the second is +3 semitones from its own direction;
+   - the streak is spark crackle with no repair tone;
+   - the first raid is 10 + 3.
