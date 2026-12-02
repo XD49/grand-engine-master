@@ -81,6 +81,8 @@ These are shown over a building in the world, one icon per building. **The worst
 - The priority order and the 1.5 s grace live in one place.
 
 ## 4. M1 card: ui-hotbar-icons-m1 (redone 2026-12-02, office)
+
+> **Decided (director, 2026-12-02): Q1 = A, flat steel slots. Q2 = OUT: the Rack and the Combo arm leave M1 (11 kinds).** The 64 px PNGs are exported to `tools/ui-mockups/export/hotbar-m1-64px/` (made by `tools/ui-mockups/export_icons.py`). Spec section 9F is locked to match. Art redraws the icons in the PS2 look later, with the same names and slots.
 Picture: `reports/board/img/UI Designer - Hotbar icons M1 card.png` (script `tools/ui-mockups/icons2.py`).
 
 **Card title:** Hotbar icons for M1: how the slots are finished, and two icons to decide
