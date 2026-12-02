@@ -115,3 +115,5 @@ Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight ret
 - Images: board/img/Systems - Tier 4 leap options.png (shafts / broken ring / underrun), board/img/Systems - Tier pacing vs plan.png. Card board/of-sys-pacing.json (fast / middle* (research x1.5 from tier 2) / slow; estimates). Uncommitted.
 - of-sys-tier3-names DECIDED (all GM names, Clinker and the north, tempered steel): marked in spec §6/§8 and tier 3 plan. Uncommitted.
 - West face check: explore/Systems - West face Drive End salvage check.md (GM option A works: 16 bronze bearing blocks (west 7, others 3 each) along face shaft lines, wake at tier 4, hold E 4 s after lineshafts -> 1 Shaft bearing, Noise 5; ~half of tier 4 bearings; B coolant sketched as tier 5). Uncommitted.
+- P3 checklist: explore/Systems - Bot run checklist P3 (tier 3 + Grow).md (preflight ticks, builds T/G/G-slow x seeds 0-3 x 180 min, logs, pass/fail P3-1..10 with owner). Uncommitted.
+- Tier 5 coolant names from GM folded into the salvage check §6 (held). Uncommitted.
