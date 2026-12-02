@@ -44,6 +44,29 @@ def heat_gauge(k, big, small, risk=False, cold=False):
     return f'<div style="position:relative;width:200px;height:200px">{g}</div>'
 
 
+def strip(hot, base, cool, used, w=180):
+    """Time-left strip under the gauge: segments sized by time (hot / base / going cold), drained from the left.
+    hot/base/cool in seconds, used = seconds already gone since the ship."""
+    tot = hot + base + cool
+    segs, x, out = ((hot, WH), (base, BR), (cool, COLD)), 0.0, ""
+    for d, col in segs:
+        sw = w * d / tot
+        out += f'<rect x="{x:.1f}" y="4" width="{sw - 2:.1f}" height="8" fill="{col}"/>'
+        x += sw
+    cut = w * min(used, tot) / tot
+    out += f'<rect x="0" y="4" width="{cut:.1f}" height="8" fill="{LO}"/>'
+    if used < tot:
+        out += f'<rect x="{cut - 1:.1f}" y="0" width="3" height="16" fill="{BONE}"/>'
+    return f'<svg width="{w}" height="16" style="display:block;margin:8px auto 0">{out}</svg>'
+
+
+def timed_gauge(k, big, used, cold=False, risk=False, word="until cold"):
+    g = heat_gauge(k, big, word if not cold else "", risk=risk, cold=cold)
+    if word == "cooling":
+        g = g.replace('color:#E6DDC8cc">cooling', f'color:{COLD}">cooling')
+    return f'<div style="width:200px">{g}{strip(60, 120, 20, used)}</div>'
+
+
 def state_gauge(big, small, word, pips, col):
     """Option B: today's gauge kept; a state row under it with a word and bonus pips."""
     cx = cy = 100; r = 74
@@ -93,9 +116,9 @@ def sheet():
     h += f'<div style="font:700 28px BC;color:{BR};margin-bottom:12px">Option A (pick): the gauge ring is the heat</div>'
     h += cell("1 Hot, fading", heat_gauge(0.72, "0:35", "hot"),
               "White-heat above the base mark = the bonus. It shrinks back to the mark as it cools. The timer counts the hot part.")
-    h += cell("2 Base", heat_gauge(BASE, "2:10", "until cold"),
+    h += cell("2 Running (base)", heat_gauge(BASE, "2:10", "until cold"),
               "At the mark: no bonus, the engine still runs. The timer now counts to cold (today's words).")
-    h += cell("3 Going cold", heat_gauge(0.18, "0:24", "until cold"),
+    h += cell("3 Cooling", heat_gauge(0.18, "0:24", "until cold"),
               "Under base the arc turns cold blue. The frost line does not move (the warm edge never shrinks).")
     h += cell("4 Cold", heat_gauge(0.0, "cold", "", cold=True),
               "Empty ring, cold blue word. Pistons stopped, power cut: the world shows it (frost, dark lamps).", w=330)
@@ -112,6 +135,15 @@ def sheet():
           f'<div style="font:400 17px BC;color:#E6DDC8cc;width:300px;line-height:1.3">The world shows it first: the Lectern needle is heat (locked) and the pistons are already moving. The HUD only echoes it.<br><br>On F the RevGauge needle starts where the heat is, not at 0. The thin red arc stays on the Lab gauge too.</div></div>')
     h += '</div>'
 
+    h += f'<div style="font:700 28px BC;color:{BR};margin:36px 0 12px">Point 8 (pick, add to A): the time-left strip, one number</div>'
+    h += cell("Just shipped", timed_gauge(0.9, "3:20", 0),
+              "Systems' times: Hot 60 s, Running 2 min, Cooling 20 s = 3:20. The strip is sized by time; the number is always the total until cold.")
+    h += cell("Hot ending", timed_gauge(0.55, "2:30", 50),
+              "The strip drains from the left; the bone tick is now. You see how much hot is left and how long the engine runs after it.")
+    h += cell("Running", timed_gauge(BASE, "1:20", 120),
+              "While Running the ring sits still on its mark. The strip still moves. During a raid it holds still (cooling pauses).")
+    h += cell("Cooling", timed_gauge(0.18, "0:15", 185, word="cooling"),
+              "Cooling (the 20 s warning): the word under the number turns to &ldquo;cooling&rdquo; in cold blue. The world does the rest: the mouths go dark one by one, then the last breath.")
     h += f'<div style="font:700 28px BC;color:{HI};margin:36px 0 12px">Option B: today\'s gauge plus a state row</div>'
     h += cell("Hot", state_gauge("0:35", "hot", "HOT ", 3, WH), "A stencil word and 4 bonus pips under the gauge.")
     h += cell("Base", state_gauge("2:10", "until cold", "RUNNING ", 0, BONE), "")
@@ -124,7 +156,7 @@ def sheet():
 
 if __name__ == "__main__":
     name = "Heat carry-over sketch"
-    mock.render(name, sheet(), w=1920, h=1330)
+    mock.render(name, sheet(), w=1920, h=1720)
     src = os.path.join(mock.OUT, f"UI Designer - {name}.png")
     dst_dir = os.path.normpath(os.path.join(mock.HERE, "..", "..", "reports", "explore", "img"))
     os.makedirs(dst_dir, exist_ok=True)

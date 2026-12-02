@@ -40,6 +40,42 @@ The order of reads, from what the player sees first:
 
 So the player knows the state before they press F, and the RevGauge starting at the carried heat confirms it. Nothing extra appears on screen during the walk back.
 
+## Point 8: how the time left reads (director's addition)
+The director wants the engine's on-time (hot → base → cold) shown as a slider or graph, because an engine that dies too early gets annoying.
+**The ring alone doesn't carry it.** The ring shows heat level, not time. During base the heat is flat, so the ring sits still on its mark for minutes and only the number moves. The player can't see time passing or how much is left.
+
+**Pick (add to Option A): a time-left strip under the gauge, plus one number** (sketch, row "Point 8"):
+- **Size and place:** a thin strip, 180 × 8 px, centred under the gauge circle, about 10 px below it. It's inside the gauge's own corner and stays clear of the tray plate on the left.
+- **Segments by time, not by heat:**
+  - **Hot** in white-heat `#FFD98A`;
+  - **Running** (base) in brass `#D8A24A`;
+  - **Cooling** in cold `#9CC8F0`.
+  
+  Their lengths are the real durations from Systems' numbers, so a long base reads as long.
+- **It drains from the left.** A bone tick marks "now", and the used part turns steel_lo. Nothing pulses or glows on the strip.
+- **One number: always the total time until cold** (L2 "3:20" + L3 "until cold"; "cooling" in the last 20 s). The strip's white-heat segment already shows how much hot is left, so the number no longer switches between "hot" and "until cold". That fixes the two-timers risk below.
+- **What the strip makes visible:**
+  - **Ship again:** the strip refills, so the reward for coming back is seen at once.
+  - **Upgrades:**
+    - a longer base shows as a longer brass part;
+    - "falls back to normal faster" shows as a shorter hot part;
+    - the player sees the gain without a stat screen.
+- **Never a number for the bonus.** The strip is time, not luck.
+
+**Lined up with the other departments:**
+- **Numbers (Systems).** Hot ~60 s → Running (base) ~2 min → Cooling 20 s → Cold, about 3:20 after a ship. The strip's three segments use exactly these lengths, so the full strip reads "3:20 until cold" (sketch).
+- **Words (GM): Hot / Running / Cooling / Cold.** The HUD shows only the two that need the player:
+  - while **Hot** and **Running**, the L3 word stays "until cold" (the strip's colour already says which);
+  - in **Cooling** (Systems' 20 s warning), the L3 word turns to **"cooling"** in cold blue;
+  - at the end the gauge reads **"cold"**.
+  
+  "Running" and "hot" stay off the HUD as words. They're fine in the codex and in hints. In the top row of the sketch, the old "base" and "going cold" are now called Running and Cooling.
+- **Raid pause (Systems).** While a raid is on, cooling pauses. **The strip and the number hold still**, with no extra icon or word, because the Blow-by beats already say a raid is on. When the raid ends, they move again. The player learns "a raid doesn't cost me engine time" by watching the strip stop.
+- **The world (Art).** In Cooling, the three mouths go dark one at a time, with a "last breath" about 10 s before cold. **The HUD adds nothing at the last breath**: no flash and no pulse. The world and the sound carry it, and the HUD keeps only the blue word and the last bit of the strip. This follows ch 9 §7 (the world shows it first).
+- **Cold:** the strip is empty and hidden, and the gauge reads "cold" (state 4).
+
+Other way, not picked: a small heat-over-time graph (a curve) in the gauge or in the F12 block. A curve is good for tuning, so Systems may want one in F12, but it's too much to read in a HUD corner.
+
 ## Option B: today's gauge plus a state row
 Keep the gauge as it is (burn time) and add a stencil row under it: **HOT / RUNNING / COLD** plus 4 bonus pips (sketch, bottom).
 - Good: it spells the state out for a brand-new player.
@@ -64,11 +100,12 @@ Not the pick. Its only use would be if the first playtest shows players can't te
 | "Until cold" words | kept for base and going cold; "hot" is the one new L3 word (plain, engine word) |
 
 ## Risks (UI)
-- **Two timers in one.** The centre number changes meaning at base (hot time → time until cold). The L3 word under it must always change with it, or the player will misread the number.
+- **Two timers in one.** Without the strip, the centre number changes meaning at base (hot time → time until cold). **The point 8 strip removes this:** the number is always "until cold", and the strip shows the hot part.
 - **Glow budget.** White-heat on the gauge plus a hot engine in the world plus the shift lights could all shout at once. Keep the gauge glow soft (a 6 px blur), with no pulse.
 - **Upgrades** ("falls back to normal faster") need no new HUD: the arc just drains faster.
 
 ## Open for the director
 1. Option A or B (pick A).
 2. Overheat prompt "F  Ignite · running hot": yes/no.
-3. Cold engine: cold gauge only, with "BLACKOUT" kept for integrity 0 (my pick), or one shared power-cut look.
+3. Point 8: the time-left strip under the gauge, with one "until cold" number (my pick), or the ring and number only.
+4. Cold engine: cold gauge only, with "BLACKOUT" kept for integrity 0 (my pick), or one shared power-cut look.
