@@ -9,14 +9,14 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. This chap
 2. **Light only from heat:** engine mouths and vents, lanterns, the tell, the beam. No glow from below.
 3. **PS2, made real** (art-ps2-calib round 4, art-ps2-fullset): photo-sourced 128 px tiles, 16 colours, point filtered, grime baked per model at "between" strength.
 4. **Low poly, hard shapes:** one chamfer, never smoothing; cylinders 6–16 sides.
-5. **Two worlds on one object:** huge plain Ancient stone and bronze, with the Master's small busy bolted steel fixed onto it.
+5. **Two worlds on one object:** huge plain Ancient stone, iron and dark bronze, with the Master's small busy bolted steel fixed onto it.
 
 ## 2. Palette (Locked families, values in World palette v01)
 - **Board:** `reports/board/img/Art - World palette v01.png` (ch 1). It holds the 5 sky states and the 5 families (Ancient, the Master's, enemies, heat and light, ground and weather).
 - **One colour, one job** (art-colours, Locked): yellow `#F2B226` = yours; rust red `#6A2E28` = hostile; danger red `#FF3B2E` = the Knocker only; tell orange `#FF7040`; working green `#5ED16A`; damaged = soot + hot cracks `#FF5A2E`; wrecked = slag `#5E4E44`, never black.
 - **Sky** (art-palette, Locked): dawn, day, dusk, night, plus deep night (flashlight + enemy lanterns).
-- **Value floor** (DECIDED, director 12-02): nothing the player looks at is darker than **`#383838`** (value 0.22). It was `#404040`; the director lowered it so the raiders can stay as dark as they are.
-- **Siphon lanterns amber `#FFB04A`** (DECIDED, director 12-02). They are never the tell orange `#FF7040`, so a pounce warning never hides in a string of lanterns. The tell orange is the Glowplug's warning and nothing else.
+- **Value floor** (DECIDED 12-02, director, on the board): nothing the player looks at is darker than **`#383838`** (value 0.22). It was `#404040`; the director lowered it so the raiders can stay as dark as they are.
+- **Siphon lanterns amber `#FFB04A`** (DECIDED 12-02, director, on the board). They are never the tell orange `#FF7040`, so a pounce warning never hides in a string of lanterns. The tell orange is the Glowplug's warning and nothing else.
 
 ### Value check (sheet row 1)
 Every palette colour drawn as a grey bar against the floor line (v02: `#383838`).
@@ -26,10 +26,13 @@ Every palette colour drawn as a grey bar against the floor line (v02: `#383838`)
   The director chose neither: lower the floor instead.
 
 ## 3. Materials (sheet row 2)
+**Metal order (look rule, 12-03):** Ancient stone and cast iron first, then dark bronze; brass only where hands wear it. Bronze and brass are no longer one family. Picture: `reports/board/img/Art - WB ch1 three materials v03.png`. The bronze values below are new (12-03); the ch7 sheet (`Art - Ch7 look at a glance v02.png`) still shows the old brass swatches until its next version.
+
 | Family | Material | Values | Where |
 |---|---|---|---|
 | Ancient structure | stone + cast iron | `#8A8070`, `#5C5852`, shade `#6E6862` | steps, walls, towers; cut C script |
-| Ancient holy / working | bronze + brass | `#A57A3E`, `#7A5A30`, Lectern brass `#B08A48`, worn `#D8A24A`; verdigris `#6F8A72` in recesses only | wheels, grates, crown, shelf top |
+| Ancient holy / working | dark bronze | `#6E5236`, `#5A4230`, worn `#86673F`; verdigris `#6F8A72` in recesses only | wheels, grates, crown, shelf top |
+| Ancient, touched by hands | brass, only where hands wear it | Lectern brass `#B08A48`, worn `#D8A24A` | lever grips, the Lectern, a crank's rubbed edge; never a whole part |
 | The Master's | bolted steel | `#6B6E78`, hi `#8E9199`, yours `#F2B226`, stencil `#1E1E1E` | every build: plates, bolts, welds, hazard stripes |
 | Raiders' | rust + stolen scrap | `#6A2E28`, worn `#8A4A3A`, blued `#4E5A6E`, burnished `#A39784` | hoses, pistons, sacks, lantern glass |
 | Land | dust, frost, salt, coolant | dust `#7A6C5A`, frost cap `#D8DCE0`, salt `#ECE8DC`, coolant green `#9FC2A0` | ground, frost crust, salt pans, springs |
@@ -37,9 +40,9 @@ Every palette colour drawn as a grey bar against the floor line (v02: `#383838`)
 **Meeting rules (PROPOSED, ch 2 and ch 3 Art):**
 1. Never two families on one part.
 2. Steel is **bolted onto** stone, with a yellow/black band at the join; never carved into it.
-3. The Master never uses brass. Raiders never use clean steel or Ancient shapes (until GM GAP 3 decides who the Siphons are).
+3. The Master never uses the Ancients' bronze or brass. Raiders never use clean steel or Ancient shapes (until GM GAP 3 decides who the Siphons are).
 4. Ancient = huge and plain; the Master's = small, steel and busy.
-5. Bronze is always darker than the Lectern's brass, so the one thing you operate is the brightest metal on a face.
+5. Dark bronze is always darker than the brass, and brass appears only where hands wear it, so the thing you operate is the brightest metal on a face.
 
 ## 4. PS2 texture rules (Locked: art-density, art-ps2-calib, art-ps2-fullset, art-ps2-try)
 **Method, in order:** real photo → graded to the palette → baked light → painted detail (what the mesh can't carry) → 128 px/m → 16 colours → point filter (mipmaps on) → one baked dirt map per model.
