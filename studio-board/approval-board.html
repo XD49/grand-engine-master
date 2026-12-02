@@ -143,6 +143,33 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
 .viewerClose { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); right: max(12px, env(safe-area-inset-right, 0px)); color: #f2f0ea; border-color: #6b6a66; }
 .err { color: var(--hold); font-size: 0.85rem; margin: 0; }
 @media (prefers-reduced-motion: no-preference) { .card { transition: border-color .2s; } }
+[hidden] { display: none !important; }
+.seg.two { grid-template-columns: repeat(2, 1fr); }
+.seg button[data-v] { color: var(--ink); }
+.seg button[data-v][aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.meter { display: grid; gap: 6px; }
+.meterTop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.meterTop b { font-family: var(--f-display); font-weight: 600; font-size: 1.05rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.meterTop span { font-family: var(--f-mono); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 14px; border-radius: 7px; background: var(--bg); border: 1px solid var(--line); overflow: visible; }
+.fill { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--ok); }
+.fill.warn { background: var(--brass); }
+.fill.over { background: #c62f24; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fill.over { background: #ef6b5e; } }
+:root[data-theme="dark"] .fill.over { background: #ef6b5e; }
+.pace { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.meterSub { font-size: 0.8rem; color: var(--muted); }
+.drow { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.drow:last-child { border-bottom: 0; }
+.drow .dn { font-weight: 600; }
+.drow .job { grid-column: 1 / -1; font-size: 0.9rem; }
+.drow .meta { grid-column: 1 / -1; font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); }
+.st { font-family: var(--f-display); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; align-self: start; }
+.st.working { background: var(--ok-soft); color: var(--ok); }
+.st.waiting { background: var(--brass-soft); color: var(--brass); }
+.st.idle { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.st.closed { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
+.drow .meta.ctxBig { color: var(--hold); font-weight: 500; }
 </style>
 
 <header class="bar">
@@ -151,7 +178,11 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
       <h1>Approval Board</h1>
       <div class="gauge" id="gauge">loading…</div>
     </div>
-    <div class="seg" role="group" aria-label="Show">
+    <div class="seg two" role="group" aria-label="View">
+      <button type="button" data-v="board" aria-pressed="true">Decisions</button>
+      <button type="button" data-v="studio" aria-pressed="false">Studio</button>
+    </div>
+    <div class="seg" id="filterSeg" role="group" aria-label="Show">
       <button type="button" id="f-open" data-f="open" aria-pressed="true">Waiting</button>
       <button type="button" id="f-back" data-f="back" aria-pressed="false">Sent back</button>
       <button type="button" id="f-done" data-f="done" aria-pressed="false">Decided</button>
@@ -163,6 +194,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
   <div class="wrap" id="list">
     <p class="note" id="status">Loading the decisions the department chats are waiting on…</p>
   </div>
+  <div class="wrap" id="studio" hidden></div>
 </main>
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Picture">
@@ -419,21 +451,95 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
     if (fid) { const f = document.getElementById(fid); if (f) f.focus({ preventScroll: true }); }
   }
 
+  // ---- Studio view: token meters + department status (collections "status" and "depts", written by the Lead and the hourly token-watch job) ----
+  let view = "board";
+  try { view = localStorage.getItem("ab-view") || "board"; } catch (e) {}
+  let tokens = null, depts = [], studioLoaded = false;
+  function setView(v) {
+    view = v;
+    try { localStorage.setItem("ab-view", v); } catch (e) {}
+    document.querySelectorAll(".seg button[data-v]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+    $("#list").hidden = v !== "board"; $("#filterSeg").hidden = v !== "board"; $("#studio").hidden = v !== "studio";
+    renderStudio();
+  }
+  document.querySelectorAll(".seg button[data-v]").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
+  function windowHours(label) { const l = String(label || "").toLowerCase(); if (l.includes("week")) return 168; const m = l.match(/(\d+)\s*-?\s*h/); return m ? Number(m[1]) : 0; }
+  function ago(ts) {
+    if (!ts) return "never"; const m = Math.round((Date.now() - new Date(ts).getTime()) / 60000);
+    if (!isFinite(m)) return ""; if (m < 1) return "just now"; if (m < 60) return m + " min ago"; const h = Math.round(m / 60); return h < 48 ? h + " h ago" : Math.round(h / 24) + " d ago";
+  }
+  function until(ts) {
+    const m = Math.round((new Date(ts).getTime() - Date.now()) / 60000); if (!isFinite(m)) return "";
+    if (m <= 0) return "resetting"; if (m < 60) return "resets in " + m + " min"; const h = Math.floor(m / 60); return h < 48 ? "resets in " + h + " h " + (m % 60) + " min" : "resets in " + Math.floor(h / 24) + " d " + (h % 24) + " h";
+  }
+  function meter(w) {
+    const pct = Math.max(0, Math.min(100, Number(w.percent) || 0));
+    const hrs = windowHours(w.label); let pace = null;
+    if (hrs && w.resetsAt) { const left = (new Date(w.resetsAt).getTime() - Date.now()) / 3600000; if (isFinite(left)) pace = Math.max(0, Math.min(100, 100 * (1 - left / hrs))); }
+    const cls = pace != null ? (pct > pace + 5 ? "over" : pct > pace ? "warn" : "") : (pct >= 80 ? "over" : pct >= 60 ? "warn" : "");
+    const m = el("div", "meter");
+    const top = el("div", "meterTop"); top.append(el("b", null, String(w.label || "Limit")), el("span", null, Math.round(pct) + "% used"));
+    const tr = el("div", "track"); tr.setAttribute("role", "img");
+    tr.setAttribute("aria-label", Math.round(pct) + "% used" + (pace != null ? ", pace " + Math.round(pace) + "%" : ""));
+    const f = el("div", "fill" + (cls ? " " + cls : "")); f.style.width = pct + "%"; tr.append(f);
+    if (pace != null) { const p = el("div", "pace"); p.style.left = "calc(" + pace + "% - 1px)"; tr.append(p); }
+    let sub = w.resetsAt ? until(w.resetsAt) : "";
+    if (pace != null) { const d = Math.round(pct - pace); sub += (sub ? " · " : "") + "pace " + Math.round(pace) + "% (" + (d > 0 ? d + " over" : d < 0 ? -d + " under" : "on pace") + ")"; }
+    m.append(top, tr, el("div", "meterSub", sub));
+    return m;
+  }
+  function renderStudio() {
+    const s = $("#studio"); if (s.hidden) return; s.textContent = "";
+    if (!db) { s.append(el("p", "note", studioLoaded ? "The studio page can't reach its data in this view. Open it on claude.ai while signed in." : "Loading the studio status…")); return; }
+    const t = el("section", "dept");
+    const th = el("div", "deptHead"); th.append(el("h2", null, "Tokens"), el("span", null, tokens && tokens.checkedAt ? "checked " + ago(tokens.checkedAt) : "")); t.append(th);
+    const tc = el("div", "card");
+    const ws = tokens && Array.isArray(tokens.windows) ? tokens.windows : [];
+    if (!ws.length) tc.append(el("p", "empty", "No reading yet. The hourly check fills this in."));
+    ws.forEach(w => tc.append(meter(w)));
+    if (ws.length) tc.append(el("p", "note", "The tick is pace: where use should be now to land at 100% at the reset. Green = under pace, amber = a little over, red = more than 5 over."));
+    t.append(tc); s.append(t);
+    const d = el("section", "dept");
+    const dh = el("div", "deptHead"); dh.append(el("h2", null, "Departments"), el("span", null, depts.filter(x => x.state === "working").length + " working")); d.append(dh);
+    const dc = el("div", "card");
+    if (!depts.length) dc.append(el("p", "empty", "No department status yet."));
+    depts.slice().sort((a, b) => (a.order || 99) - (b.order || 99)).forEach(x => {
+      const r = el("div", "drow");
+      const st = ["working", "waiting", "idle", "closed"].includes(x.state) ? x.state : "idle";
+      const label = { working: "Working", waiting: "Waiting on you", idle: "Idle", closed: "Closed" }[st];
+      r.append(el("span", "dn", String(x.name || x.id)), el("span", "st " + st, label));
+      if (x.job) r.append(el("span", "job", String(x.job)));
+      const meta = el("span", "meta");
+      const parts = [];
+      if (x.context != null && x.context !== "") parts.push("context " + Math.round(Number(x.context)) + "%");
+      if (x.jobAt) parts.push("job set " + ago(x.jobAt));
+      if (x.checkedAt) parts.push("checked " + ago(x.checkedAt));
+      meta.textContent = parts.join(" · ");
+      if (Number(x.context) >= 75) meta.classList.add("ctxBig");
+      r.append(meta); dc.append(r);
+    });
+    d.append(dc); s.append(d);
+  }
+  setInterval(() => { if (view === "studio") renderStudio(); }, 60000);
+
   async function start() {
     const claude = window.claude;
-    if (!claude || !claude.use) { loaded = true; render(); return; }
+    if (!claude || !claude.use) { loaded = true; studioLoaded = true; render(); renderStudio(); return; }
     db = await claude.use("db");
     const user = await claude.use("user");
     if (user) { try { const w = await user.can("data.write"); if (w === false) canWrite = false; } catch (e) {} }
-    if (!db) { loaded = true; render(); return; }
+    if (!db) { loaded = true; studioLoaded = true; render(); renderStudio(); return; }
     const timer = setTimeout(() => { if (!loaded) { $("#status") && ($("#status").textContent = "The board can't reach its data yet. It will fill in when the connection comes back."); } }, 10000);
     db.collection("decisions").onSnapshot(snap => {
       rows = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
       if (!snap.metadata.fromCache) clearTimeout(timer);
       loaded = true; render();
     }, () => { clearTimeout(timer); loaded = true; render(); });
+    db.doc("status/tokens").onSnapshot(snap => { tokens = (snap && typeof snap.data === "function" ? snap.data() : null) || null; studioLoaded = true; renderStudio(); }, () => { studioLoaded = true; renderStudio(); });
+    db.collection("depts").onSnapshot(snap => { depts = snap.docs.map(d => Object.assign({ id: d.id }, d.data())); studioLoaded = true; renderStudio(); }, () => { studioLoaded = true; renderStudio(); });
   }
   render();
+  setView(view);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
 </script>
