@@ -75,23 +75,45 @@ button.copy.alt{background:transparent; color:var(--fg); border:1px solid var(--
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:10px">
     <h1>Engine sound: listen and pick</h1>
-    <p class="lede">One question, about 5 minutes. Your earlier answers are in (the raiders redo is kept), so only the heat near the red is left. Use headphones or proper speakers; a phone speaker drops the engine's low end. Pick below. If one sound is close but not right, press <b>Ask for a revision</b> on it and say what to change. At the end press <b>Submit my answers</b>; the team gets them straight away.</p>
+    <p class="lede">Three parts, about 12 minutes. First, a new try at the heat sound, built from your note. <b>New tonight: the Seizer, and three places.</b> These are early sketches (PROPOSED), made only from recordings we already have. Use headphones or proper speakers; a phone speaker drops the engine's low end. Pick below. If one sound is close but not right, press <b>Ask for a revision</b> on it and say what to change. At the end press <b>Submit my answers</b>; the team gets them straight away.</p>
   </header>
 
   <section aria-labelledby="s6">
-    <h2 id="s6"><span class="tag">ROUND 3</span>Heat near the red: more intense, higher pitch</h2>
-    <p>You said: <i>"The end near the red can be more intense and higher pitch."</i> Here are three ways to go further. Each builds on the one before, so you can hear what each step adds. Below heat 0.7 nothing changes. All of them still stay under the shift cue (same -4 dB ceiling as before).</p>
+    <h2 id="s6"><span class="tag">ROUND 4</span>Heat: a rising, distorted tone</h2>
+    <p>You said: <i>"a long raising distorted square wave pitch ... synced to the heat level. So the higher the heat, the higher the pitch. So we feel like the explosion is going off."</i> Each version adds that tone on top of the engine. Its pitch follows the heat all the way: <b>low and quiet when cold</b>, climbing slowly through warm and hot, then <b>rising fastest near the red</b> (about 1 kHz at the red, and still rising past it). The three versions differ only in how the tone is dirtied. The shift cue still cuts through all three (checked).</p>
     <ul>
-      <li><b>A: steeper climb.</b> The pitch starts rising earlier (at 70% heat, was 80%) and climbs about <b>8 semitones</b> at the shift point (was 4.5).</li>
-      <li><b>B: A plus a strain whine.</b> A thin, high whine rides on the revs and climbs with them, like the engine straining.</li>
-      <li><b>C: B plus a faster pulse.</b> The whole engine throbs, and the throb speeds up as you rev into the red.</li>
+      <li><b>A: square + drive.</b> One square wave, pushed hard into distortion; it gets brighter and harsher as the heat rises.</li>
+      <li><b>B: square + bitcrush.</b> The same tone made crunchy and digital, and it gets crunchier as the heat rises.</li>
+      <li><b>C: two detuned squares.</b> Two tones close together beat against each other, and the beating gets faster near the red, like a fuse.</li>
     </ul>
-    <p>Start with the climb clips (15 s, heat rising into the red while revving). The last one, <b>Round 2</b>, is what you heard last time.</p>
+    <p>Start with the 30 s clips: cold to past the limit while revving, then a ship. The 7 s clips are revving just before the red.</p>
     <div class="plates" id="hr"></div>
     <div class="plate">
-      <div class="what"><div class="name">Your pick</div><div class="desc">Which one goes into the game? If one is close, pick it and say what to change.</div></div>
-      <div class="pick" role="radiogroup" aria-label="Heat near red pick" id="hrPick"></div>
-      <div style="grid-column:1/-1"><label for="hrNote" class="small">Note (optional)</label><textarea id="hrNote" placeholder="e.g. B, but the whine a little quieter"></textarea></div>
+      <div class="what"><div class="name">Your pick</div><div class="desc">Which one goes into the game? If one is close, pick it and say what to change (louder, higher, starts later, ...).</div></div>
+      <div class="pick" role="radiogroup" aria-label="Heat tone pick" id="hrPick"></div>
+      <div style="grid-column:1/-1"><label for="hrNote" class="small">Note (optional)</label><textarea id="hrNote" placeholder="e.g. C, but start the tone only from warm"></textarea></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s8">
+    <h2 id="s8"><span class="tag">NEW</span>The Seizer: first sketch</h2>
+    <p>The Seizer is the nest's stolen engine on scrap legs, so <b>its voice is an engine missing beats</b>, bigger and slower than the nest. Every step is a huge iron slam. Its arms clamp onto a machine, and <b>you hear your machine grind, slow and stop</b>. The firebox roars a little out of tune with itself, because the violet flame burns wrong. A hidden breath sits under the metal: felt, never heard as an animal. There is no roar anywhere. Each clip is at the same loudness here.</p>
+    <div class="plates" id="sz"></div>
+    <div class="plate">
+      <div class="what"><div class="name">Your verdict on the Seizer</div><div class="desc">Does it feel huge and wrong? Can you hear your machine die when it is seized?</div></div>
+      <div class="pick" role="radiogroup" aria-label="Seizer verdict" id="szPick"></div>
+      <div style="grid-column:1/-1"><label for="szNote" class="small">Note (optional)</label><textarea id="szNote" placeholder="e.g. steps are right, firebox too soft"></textarea></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s9">
+    <h2 id="s9"><span class="tag">NEW</span>Three places, 30 s each</h2>
+    <p>How the world sounds in three places. Listen with your eyes closed: can you tell where you are?</p>
+    <div class="plates" id="pl"></div>
+    <div class="plate">
+      <div class="what"><div class="name">Your verdict on the places</div><div class="desc">Say which one is right or wrong in the note.</div></div>
+      <div class="pick" role="radiogroup" aria-label="Places verdict" id="plPick"></div>
+      <div style="grid-column:1/-1"><label for="plNote" class="small">Note (optional)</label><textarea id="plNote" placeholder="e.g. Cold Smoke is great, river too busy"></textarea></div>
     </div>
   </section>
 
@@ -105,20 +127,30 @@ button.copy.alt{background:transparent; color:var(--fg); border:1px solid var(--
     <p class="sent" id="sent" aria-live="polite"></p>
     <p class="small" id="copied" aria-live="polite"></p>
   </section>
-  <p class="small">Clips: rendered offline from the Mechanic Lab heat synth with the Draft 1 engine settings (tools/sound/render_heat.js --round3). Same output stage as the Lab: peaks are held at -4 dBFS, so no version gets louder than round 2; the extra intensity is pitch, whine and pulse.</p>
+  <p class="small">Clips: rendered offline from the Mechanic Lab heat synth with the Draft 1 engine settings (tools/sound/render_heat.js --round4). Same output stage as the Lab: peaks are held at -4 dBFS, the same ceiling as before. Seizer and place clips: tools/sound/render_seizer_places.py, from Freesound CC0 and Sonniss GDC 2017 recordings already logged in the licence log, plus synth wind; gated RMS -20 dBFS.</p>
 </div>
 
 <script>
 (function(){
 const HR=[
- {f:"heat_r3_climb_A",name:"A: steeper climb (climb, 15 s)",desc:"Starts rising at 70% heat; about 8 semitones higher at the shift point."},
- {f:"heat_r3_climb_B",name:"B: A plus strain whine (climb, 15 s)",desc:"A thin, high whine climbs with the revs."},
- {f:"heat_r3_climb_C",name:"C: B plus faster pulse (climb, 15 s)",desc:"The whole engine throbs, faster as you rev into the red."},
- {f:"heat_r3_climb_r2",name:"Round 2, as you heard it (climb, 15 s)",desc:"For comparison."},
- {f:"heat_r3_near_red_A",name:"A: revving just before the red (7 s)",desc:"Heat 0.95, two pulls to the shift point."},
- {f:"heat_r3_near_red_B",name:"B: revving just before the red (7 s)",desc:"Heat 0.95."},
- {f:"heat_r3_near_red_C",name:"C: revving just before the red (7 s)",desc:"Heat 0.95."},
- {f:"heat_r3_near_red_r2",name:"Round 2: revving just before the red (7 s)",desc:"For comparison."}
+ {f:"heat_r4_strip_A",name:"A: square + drive (cold to the red, 30 s)",desc:"Start here. Listen to the tone climb with the heat."},
+ {f:"heat_r4_strip_B",name:"B: square + bitcrush (cold to the red, 30 s)",desc:"Same climb, crunchy and digital."},
+ {f:"heat_r4_strip_C",name:"C: two detuned squares (cold to the red, 30 s)",desc:"Same climb; the two tones beat faster near the red."},
+ {f:"heat_r4_near_red_A",name:"A: revving just before the red (7 s)",desc:"Heat 0.95."},
+ {f:"heat_r4_near_red_B",name:"B: revving just before the red (7 s)",desc:"Heat 0.95."},
+ {f:"heat_r4_near_red_C",name:"C: revving just before the red (7 s)",desc:"Heat 0.95."}
+];
+const SZ=[
+ {f:"seizer_1_steps",name:"Seizer: coming closer, 11 s",desc:"Its missing-beat engine, then five giant iron steps, each closer. Start here."},
+ {f:"seizer_2_seize",name:"Seizer: seizes a machine, 11 s",desc:"A machine is running. The arms clamp with a deep clang; the machine grinds, slows and stops. Then it is freed and catches again (a small relief, not a reward)."},
+ {f:"seizer_3_firebox",name:"Seizer: the violet firebox, close up, 10 s",desc:"A forced-draught fire, a little out of tune with itself; Siphon lanterns as they climb to feed it; a hose gurgling into the fire."},
+ {f:"seizer_4_hit",name:"Seizer: you hit it, 6 s",desc:"Two hits on the firebox door (bright hollow clang and a whoomph of flame), then three on its armour (thin pings: little damage)."},
+ {f:"seizer_5_death",name:"Seizer: death, 15 s",desc:"It nearly finds its rhythm, coughs, groans and collapses; the engine stops; silence; then the warm crackle of the crater."}
+];
+const PL=[
+ {f:"place_1_frost_line",name:"Walking out past the frost line",desc:"Your engine falls away behind you, the wind rises, footsteps turn from dust to frozen crunch, ice ticks, your breath in the cold."},
+ {f:"place_2_cold_smoke",name:"Inside the Cold Smoke",desc:"Thick and close, the highs gone. A far, endless low roar (the God Engines' last breath). Things you can't see are heard first: a far knock, a lantern rattle close by."},
+ {f:"place_3_boiling_river",name:"At the boiling river",desc:"A deep rolling boil with big bubbles bursting, steam off the water, a vent spitting from the bank, and the cold just beyond."}
 ];
 const picks={}, rev={}; // rev[file] = {part, name, note}
 let cur=null, curBtn=null;
@@ -145,14 +177,20 @@ function clipPlate(r,part,h,box){ const p=document.createElement("div"); p.class
   rb.addEventListener("click",()=>{ const on=!rev[r.f]; if(on) rev[r.f]={part,name:r.name,note:nb.t.value}; else delete rev[r.f];
     rb.setAttribute("aria-pressed",String(on)); nb.w.hidden=!on; if(on) nb.t.focus(); render(); });
   b.append(btn("Play",r.f,h),rb); p.append(b,nb.w); box.appendChild(p); }
-const hrBox=document.getElementById("hr"); HR.forEach(r=>clipPlate(r,"Heat near red","hr",hrBox));
-pickGroup("hr",[["A","A"],["B","B"],["C","C"],["change","One of them, with changes (see note)"],["r2","Keep round 2"]],document.getElementById("hrPick"));
-const hrNote=document.getElementById("hrNote"), out=document.getElementById("out");
+const szBox=document.getElementById("sz"); SZ.forEach(r=>clipPlate(r,"Seizer","sz",szBox));
+pickGroup("sz",[["yes","Right idea, keep going"],["change","Right idea, with changes (see note)"],["no","Wrong idea"]],document.getElementById("szPick"));
+const plBox=document.getElementById("pl"); PL.forEach(r=>clipPlate(r,"Places","pl",plBox));
+pickGroup("pl",[["yes","All right, keep going"],["change","Some right (see note)"],["no","Wrong idea"]],document.getElementById("plPick"));
+const hrBox=document.getElementById("hr"); HR.forEach(r=>clipPlate(r,"Heat tone","hr",hrBox));
+pickGroup("hr",[["A","A"],["B","B"],["C","C"],["change","One of them, with changes (see note)"],["none","None of these"]],document.getElementById("hrPick"));
+const szNote=document.getElementById("szNote"), plNote=document.getElementById("plNote"), hrNote=document.getElementById("hrNote"), out=document.getElementById("out");
 function revLines(part){ return Object.entries(rev).filter(([,v])=>v.part===part).map(([,v])=>`  Revise "${v.name}": ${v.note.trim()||"(no note)"}`); }
-function render(){ const L=["Sound listening, director's answers (round 3):"];
-  L.push(`- Heat near the red, round 3: ${picks.hr||"(not picked)"}`); if(hrNote.value.trim()) L.push(`  Note: ${hrNote.value.trim()}`); L.push(...revLines("Heat near red"));
+function render(){ const L=["Sound listening, director's answers (round 4):"];
+  L.push(`- Heat tone, round 4: ${picks.hr||"(not picked)"}`); if(hrNote.value.trim()) L.push(`  Note: ${hrNote.value.trim()}`); L.push(...revLines("Heat tone"));
+  L.push(`- Seizer: ${picks.sz||"(not picked)"}`); if(szNote.value.trim()) L.push(`  Note: ${szNote.value.trim()}`); L.push(...revLines("Seizer"));
+  L.push(`- Places: ${picks.pl||"(not picked)"}`); if(plNote.value.trim()) L.push(`  Note: ${plNote.value.trim()}`); L.push(...revLines("Places"));
   out.textContent=L.join("\n"); }
-hrNote.addEventListener("input",render); render();
+hrNote.addEventListener("input",render); szNote.addEventListener("input",render); plNote.addEventListener("input",render); render();
 document.getElementById("copy").addEventListener("click",()=>{ const t=out.textContent, msg=document.getElementById("copied");
   const sel=()=>{ const r=document.createRange(); r.selectNodeContents(out); const s=getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent="Selected: copy it with your device's Copy."; };
   try{ navigator.clipboard.writeText(t).then(()=>{ msg.textContent="Copied. Paste it to the Lead."; },sel); }catch(e){ sel(); } });
@@ -175,7 +213,7 @@ let db=null, me=null;
 submitBtn.addEventListener("click",async()=>{ if(!db) return; render();
   const at=new Date().toISOString();
   const doc={at, by:me||null, text:out.textContent,
-    picks:{...picks}, notes:{heatRed:hrNote.value.trim()},
+    picks:{...picks}, notes:{heatTone:hrNote.value.trim(), seizer:szNote.value.trim(), places:plNote.value.trim()},
     revisions:Object.entries(rev).map(([clip,v])=>({clip, part:v.part, name:v.name, note:v.note.trim()}))};
   submitBtn.disabled=true; submitBtn.textContent="Sending…"; sent.textContent="";
   const go=()=>db.collection("submissions").add(doc);

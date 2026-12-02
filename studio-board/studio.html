@@ -241,7 +241,7 @@ const GAME={
   raids:{firstLo:300,firstHi:420,gapCalm:240,gapHot:120,jitter:0.35,sizeBase:2,sizePerAtt:10},
   sound:{preset:"thumper",style:"A",start:"crank",curveMode:"natural",points:null,punch:1,topEnd:1,weight:1,revSpeed:1,gearSlow:0.25,gearDrop:0.62,gears:5,
     pipe:1,muffle:1500,rough:0.15,misfire:0.03,crankCatch:0.6,crankPush:0.18,size:0.5,blast:0.6,fast:0,chamber:0.4,open:0.15,verb:0.15,space:0.5,shell:0.5,boomLvl:0.6,carLayer:0.5,revFade:1,carBy:0.35,autoLvl:1,engLvl:1,eqBass:-2,eqTreble:2,duck:0.55,cueLvl:1.6,
-    heatLvl:1,heatIdle:0.2,heatTone:1,heatTick:1,heatHiss:1,heatKnock:1,heatBuild:1,heatPush:1,heatPushFrom:0.8,heatClimb:1,heatWhine:0,heatPulse:0}
+    heatLvl:1,heatIdle:0.2,heatTone:1,heatTick:1,heatHiss:1,heatKnock:1,heatBuild:1,heatPush:1,heatPushFrom:0.8,heatClimb:1,heatWhine:0,heatPulse:0,heatSq:0,heatSqMode:1}
 };
 const SPEC={
   engine:[["revTime","Rev time (s to full)",0.5,2.5,0.05],["winCenterLo","Green zone: earliest spot",0.3,0.97,0.01],["winCenterHi","Green zone: latest spot",0.3,0.97,0.01],
@@ -260,7 +260,7 @@ const SPEC={
     ["chamber","Muffler chamber ring (its size follows the engine)",0,1,0.05],["open","Straight pipe (lets sound skip the muffler)",0,1,0.05],["shell","Block crack (part of each bang comes off the engine, not the pipe)",0,1,0.05],
     ["boomLvl","Explosion loudness",0,1.5,0.05],["carLayer","Car engine layer on top (big engines)",0,1.5,0.05],["revFade","Rev crossfade: low revs explode, high revs sound like the car",0,1,0.05],["carBy","Car fully takes over by (share of the rev range)",0.1,1,0.05],["autoLvl","Auto level (evens out engines and sizes)",0,1,0.05],["engLvl","Engine level",0,1.5,0.05],["eqBass","Engine bass (dB)",-12,6,1],["eqTreble","Engine treble (dB)",-6,9,1],["duck","Engine dips under result sounds",0,0.95,0.05],["cueLvl","Result sound level",0,3,0.1],["verb","Reverb amount",0,1,0.05],["space","Reverb space: shed to cathedral",0,1,0.05],
     ["heatLvl","Heat sound: overall (0 = off, the engine sounds as before)",0,1.5,0.05],["heatIdle","Hot idle rise (share of the rev range)",0,0.4,0.01],["heatTone","Hot tone: brighter and rougher",0,1.5,0.05],
-    ["heatTick","Hot iron ticking",0,2,0.05],["heatHiss","Steam hiss and spits",0,2,0.05],["heatKnock","Red-zone knock and rattle",0,2,0.05],["heatBuild","How fast heat builds",0.25,3,0.05],["heatPush","Near-red push: pitch climbs, grit, valve clatter, intake roar (0 = off)",0,1.5,0.05],["heatPushFrom","Near-red push starts at heat (PROPOSED round 3)",0.5,0.95,0.05],["heatClimb","Near-red pitch climb, x the 4.5 st (PROPOSED round 3)",0,2.5,0.05],["heatWhine","Near-red strain whine (PROPOSED round 3, 0 = off)",0,2,0.05],["heatPulse","Near-red faster pulse (PROPOSED round 3, 0 = off)",0,2,0.05]]
+    ["heatTick","Hot iron ticking",0,2,0.05],["heatHiss","Steam hiss and spits",0,2,0.05],["heatKnock","Red-zone knock and rattle",0,2,0.05],["heatBuild","How fast heat builds",0.25,3,0.05],["heatPush","Near-red push: pitch climbs, grit, valve clatter, intake roar (0 = off)",0,1.5,0.05],["heatPushFrom","Near-red push starts at heat (PROPOSED round 3)",0.5,0.95,0.05],["heatClimb","Near-red pitch climb, x the 4.5 st (PROPOSED round 3)",0,2.5,0.05],["heatWhine","Near-red strain whine (PROPOSED round 3, 0 = off)",0,2,0.05],["heatPulse","Near-red faster pulse (PROPOSED round 3, 0 = off)",0,2,0.05],["heatSq","Heat tone: a distorted square whose pitch rises with heat (PROPOSED round 4, 0 = off)",0,2,0.05],["heatSqMode","Heat tone kind: 1 drive, 2 bitcrush, 3 two detuned squares",1,3,1]]
 };
 
 // ================= keys (game actions from In.cs) =================
@@ -880,8 +880,17 @@ function heatLayer(out,sr,P){
   const clRate=push*(6+26*xn), clAmp=0.14*Math.min(1,kAmt), iSf=2*Math.sin(Math.PI*Math.min(sr/6,300+1400*xn)/sr), iG=0.3*push*(0.25+0.75*EN.thr*xn*xn);
   // round 3 (PROPOSED): a strain whine that tracks the revs, and a pulse that speeds up as you rev into the red
   const wG=0.1*(s.heatWhine??0)*push*(0.2+0.8*Math.pow(xn,1.5)), wF=Math.min(sr/3,(HF.rpm||0)/60*20), pD=0.55*(s.heatPulse??0)*push*Math.min(1,1.5*xn), pR=5+17*xn*push;
+  // round 4 (PROPOSED, director 12-03): a long-rising distorted square tied to the heat, steepest near the red ("like the explosion is going off")
+  const sqL=0.11*(s.heatSq??0)*lvl, sqM=Math.round(s.heatSqMode??1), hq=Math.min(1.15,h), cq=0.3*hq+0.7*hq*hq*hq;
+  const sqF=55*Math.pow(2,4.3*cq), sqA=sqL*(0.15+0.85*Math.min(1,hq))*(h>0.02?1:0)*(run?1:0.6), sqLp=1-Math.exp(-2*Math.PI*Math.min(sr/3,700+5300*Math.min(1,hq))/sr);
+  const sqBeat=1+13*ss(0.5,1.05,h), sqHold=Math.max(1,Math.round(sr/(5200-3800*Math.min(1,hq))));
   for(let i=0;i<out.length;i++){
-    let o=out[i], clat=0, roar=0, whine=0;
+    let o=out[i], clat=0, roar=0, whine=0, sq=0;
+    if(sqA>0){ HV.q1=((HV.q1||0)+sqF/sr)%1; let v=HV.q1<0.5?1:-1;
+      if(sqM===3){ HV.q2=((HV.q2||0)+(sqF+sqBeat)/sr)%1; v=0.6*v+0.6*(HV.q2<0.5?1:-1); }
+      HV.ql=(HV.ql||0)+sqLp*(v-(HV.ql||0)); v=HV.ql;
+      if(sqM===2){ if(((HV.qc=(HV.qc||0)+1))>=sqHold){ HV.qc=0; HV.qh=Math.round(v*3)/3; } v=HV.qh||0; }
+      sq=sqA*Math.tanh(v*(2.5+4*Math.min(1,hq)))/Math.tanh(2.5+4*Math.min(1,hq)); }
     if(wG>0){ HV.wp=(HV.wp||0)+2*Math.PI*wF*(1+0.004*Math.sin(HV.wv=(HV.wv||0)+2*Math.PI*6.5/sr))/sr; whine=wG*(Math.sin(HV.wp)+0.3*Math.sin(2*HV.wp)); }
 
     if(push>0){ HV.gn+=0.25*((hrnd()*2-1)-HV.gn); o=Math.tanh(o*gK*(1+0.3*gD*HV.gn))/gN;
@@ -912,7 +921,7 @@ function heatLayer(out,sr,P){
     for(let j=0;j<2;j++){ const R=HV.rc[j], y=R[(HV.ri-D[j])&8191]; HV.rf[j]=y*0.65+HV.rf[j]*0.35; R[HV.ri]=send*0.35+HV.rf[j]*0.55; wet+=y; }
     HV.ri=(HV.ri+1)&8191;
     let pg=1; if(pD>0){ HV.pp=((HV.pp||0)+pR/sr)%1; const c=0.5+0.5*Math.cos(2*Math.PI*HV.pp); pg=1-pD*(1-c*c*c*c); } // the pulse: the whole engine throbs, faster as you rev
-    out[i]=(o*(1-0.3*HV.dip*Math.min(1,kAmt))+clat+roar)*pg+steam+tick+rat+knock+whine+wet*room;
+    out[i]=(o*(1-0.3*HV.dip*Math.min(1,kAmt))+clat+roar)*pg+steam+tick+rat+knock+whine+sq+wet*room;
   } }
 function tone(f,d,type,g,at,f2){ if(!AC||!SND.on||!SND.cues&&type!=="tick") return; const t=AC.currentTime+(at||0), o=AC.createOscillator(), v=AC.createGain();
   o.type=type==="tick"?"square":(type||"sine"); o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
