@@ -28,13 +28,13 @@ So the pistons slow down sharply because heat snaps from the red to 5 at the shi
 | **Revving** | During a rev, as today | Speed follows the needle (Coder 1's feel fix) | As today | n/a |
 | **Hot** | From the ship until H is near base | Fast, speed set by H | Speed lift that follows H (Locked: speed only) | Banked at the ship (see below) |
 | **Base** | H at base (30) | Steady standard cycle | ×1, no bonus | none |
-| **Cooling** | From `cool_start_s` (130 s after the ship), with no ignition | Slowing | ×1 | none |
+| **Cooling** | From `cool_start_s` (190 s after the ship; §8), with no ignition | Slowing | ×1 | none |
 | **Cold** | H reaches 0 | **Stopped** | See section 5: half speed (pick A1) or cut (A2) | none |
 
 ### The curve (starting knobs)
 - After the ship: **H(t) = base + (H_ship − base) × 0.5^(t / half_life)**, with base 30 and `heat_half_life_s` 15.
 - **Factory lift:** lift(t) = 1 + (gear multiplier − 1) × (H(t) − base) / (H_ship − base). It is today's lift with a smooth exponential instead of a straight line. With a 15 s half-life, the **total bonus is about the same as today's 40 s linear lift** (0.6 × 21.6 lift-seconds vs 0.6 × 20 today, at ×1.6), so the economy doesn't move. It just feels better: a big kick, then a long visible tail.
-- **Base hold:** with no ignition, cooling starts `cool_start_s` 130 s after the ship (about 70 s of steady base running), then H falls to 0 over `cool_fade_s` 20 s. Cold comes **about 2.5 min after a ship**, not 40 s after the last batch.
+- **Base hold:** with no ignition, cooling starts `cool_start_s` 190 s after the ship (about 2 min of steady base running), then H falls to 0 over `cool_fade_s` 20 s. Cold comes **about 3.5 min after a ship** (§8 explains why), not 40 s after the last batch.
 
 Example: a ship at H 100 with gear ×1.6.
 
@@ -46,7 +46,7 @@ H    100 |*
       60 |     *
          |       *
       40 |          * *
-  base30 |                * * * * * * * * * * * * * * *  (base, until 130 s)
+  base30 |                * * * * * * * * * * * * * * *  (base: drawn short to fit; default runs to 190 s)
          |                                               *
       10 |                                                 *
    cold 0+----+----+----+----+----+----+----+----+----+----*---> s
@@ -54,7 +54,7 @@ H    100 |*
 lift  x1.60 x1.30 x1.15 x1.08 x1.04 x1.02  x1.00 ...
 ```
 
-| t (s) | 0 | 15 | 30 | 45 | 60 | 90 | 130–150 | 150 |
+| t (s) | 0 | 15 | 30 | 45 | 60 | 90 | 190–210 | 210 |
 |---|---|---|---|---|---|---|---|---|
 | H | 100 | 65 | 47.5 | 38.8 | 34.4 | 31.1 | 30 → 0 | 0 = cold |
 | Lift (×1.6 gear) | ×1.60 | ×1.30 | ×1.15 | ×1.08 | ×1.04 | ×1.01 | ×1.00 | n/a |
@@ -76,7 +76,7 @@ lift  x1.60 x1.30 x1.15 x1.08 x1.04 x1.02  x1.00 ...
 |---|---|---|
 | Heat sink I / II | `heat_half_life_s` 15 → 11 → 8 | Back to base sooner, so you can re-ignite without the red start sooner. The total lift shrinks a bit, which is the trade |
 | Steady cycle | `carry_frac` 0.6 → 0.4 | Re-igniting hot is safer (start further below the red) |
-| Banked fire | `cool_start_s` 130 → 190 | Longer before going cold: suits a player who builds a lot between ships |
+| Banked fire | `cool_start_s` 190 → 250 | Longer before going cold: suits a player who builds a lot between ships |
 
 ## 3. Option B: four fixed steps (simpler to read)
 Same idea, in steps instead of a curve. **Hot** (0–20 s after a ship): lift = full gear multiplier. **Warm** (20–40 s): half the lift. **Base** (40–130 s): ×1. **Cold** after that.
@@ -109,9 +109,41 @@ Same idea, in steps instead of a curve. **Hot** (0–20 s after a ship): lift = 
 **Pick A1 now; A2 once the jump start exists.** If the director wants A2 now, add a guard: a cold engine can always be relit by hand-feeding any coal or ore into the hopper, and the drills next to the engine keep a trickle (`cold_trickle` 0.2) so coal can always be had.
 
 ## 6. New knobs (if built)
-`heat_base` 30 · `heat_half_life_s` 15 · `cool_start_s` 130 · `cool_fade_s` 20 · `carry_frac` 0.6 · `carry_red_margin` 8 · `luck_per_heat` 0.01 · `cold_mode` (1 = half speed, 2 = power cut) · `cold_trickle` 0.2. They replace `ColdAfter`, `cool_grace_s` / `cool_grace_t1_s` and the 40 s `SurgeTime` line.
+`heat_base` 30 · `heat_half_life_s` 15 · `cool_start_s` 190 · `heat_time_scale` 1.0 · `cool_pause_in_raid` 1 · `cool_fade_s` 20 · `carry_frac` 0.6 · `carry_red_margin` 8 · `luck_per_heat` 0.01 · `cold_mode` (1 = half speed, 2 = power cut) · `cold_trickle` 0.2. They replace `ColdAfter`, `cool_grace_s` / `cool_grace_t1_s` and the 40 s `SurgeTime` line.
 
 ## 7. Bot checks (home, after Coder 1 builds it)
 - **Same economy:** bars per hour within ±5% of today with the same bot. The half-life is the dial.
 - **Overheat:** count meltdowns on re-ignitions within 20 s of a ship vs later. The risk should be real but not a trap: meltdown share on fast re-ignitions 2–3× the normal rate, not 10×.
 - **Cold:** how often a bot goes cold, and (A2) whether any run gets stuck unable to relight. Zero stuck runs is the pass.
+
+## 8. On-time: how long each phase lasts, and the tuning slider (director point 8)
+The director's worry: if the engine goes cold too early, it nags. So the timings are set against the real rhythm of play. They come with a slider so they can be tuned by feel in a playtest, not by guessing.
+
+### How long each phase should last, and why
+| Phase | Default | Why this long |
+|---|---|---|
+| **Hot** (ship → near base) | ~60 s (half-life 15 s) | Covers the batch coming out (bars at ~1–3/s, 10–30 s) plus the walk to the shelf and back. The pistons are still visibly fast while you collect your bars. About the same total lift as today, so the economy holds. |
+| **Base** (steady running) | ~2 min (until 190 s after the ship) | The gap between ships while you build is typically 1–3 min. A raid fight lasts 60–150 s (`raid_span` 60–150 s), plus the walk back. A player who ships, then fights a raid, should come back to an engine still at base, not cold. |
+| **Cooling** | 20 s | Short and clearly shown (pistons slowing, the sound thinning). It's a warning, not a phase to live in. |
+| **Cold** | until you ignite | n/a |
+| **Total on-time** | **~3.5 min** after a ship | Today the engine goes cold 40 s after the last batch, which is the nag the director felt. 3.5 min means cold only happens to a player who has really left the engine alone. |
+
+**One more rule: cooling waits while you fight.** While a raid is on (a raid's groups are still out), the cooling timer pauses (`cool_pause_in_raid` 1). Going cold because you were defending the base would feel unfair. It costs nothing in balance, because the lift has already faded by then.
+
+### The tuning slider
+One **master slider** for the playtest, plus the fine knobs under it. All are live knobs (`knobs.csv`), and they could sit on a dev panel next to a small graph of H over the last 4 min (Coder 1, dev only; UI decides any player-facing view).
+
+| Knob | What it sets | Range | Default |
+|---|---|---|---|
+| **`heat_time_scale`** (master) | Multiplies every time below: 0.5 = everything twice as fast, 2 = twice as long | 0.5 – 2.0 | **1.0** |
+| `heat_half_life_s` | How fast Hot fades to base (Hot ≈ 4 half-lives) | 8 – 30 s | 15 s |
+| `cool_start_s` | When cooling starts, counted from the ship | 90 – 360 s | 190 s |
+| `cool_fade_s` | How long cooling takes, base → cold | 10 – 60 s | 20 s |
+| `heat_base` | The base level on the needle (start heat for a rev at base) | 20 – 50 | 30 |
+| `carry_frac` | How much heat above base a new rev starts with (the overheat risk) | 0 – 0.8 | 0.6 |
+| `cool_pause_in_raid` | Pause cooling while a raid is on | 0 / 1 | 1 |
+
+**Note on the half-life:** it also sets the total lift. Longer = more bonus; it is an economy knob as well as a feel knob. If the director wants the pistons fast for longer without more economy, keep `heat_half_life_s` and only slow the **piston look**. That's a visual knob for Coder 1 (`piston_heat_follow`), not a game number.
+
+### Suggested playtest
+Play three settings of the master slider for one session each: **0.7** (cold ~2.5 min), **1.0** (~3.5 min) and **1.4** (~5 min). Note when going cold first feels annoying. The bot checks (§7) then confirm the economy at the pick.
