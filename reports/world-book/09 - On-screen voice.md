@@ -84,12 +84,12 @@ Rule: red never marks anything that is not danger; brass line art never marks a 
 Each codex entry shows the Ancient glyph next to the Master's plain name (for example the Thirst Glass glyph + "Fuel"). This is the one place the player learns the glyphs, so the HUD never has to teach them.
 
 ## 9. GAPs
-- **"loads"** is obsolete now that ore cards are gone; it must not come back in objectives. The mockups use "Wake the next stage" instead. The GM should confirm the objective wording for feeding the engine.
-- **"raid"** is not a locked player word. The HUD does not need it (no banner). If a codex or stats screen needs it, the GM names it or the director approves "raid".
+- **"loads"** is obsolete now that ore cards are gone; it must not come back in objectives. The mockups use "Wake the next stage" instead. **GM confirmed "Wake the next stage" (2026-12-02, ch 11 G3).**
+- **"raid"** is not a locked player word. The HUD does not need it (no banner). **GM: "raid" stays a design word (2026-12-02, ch 11 G4).** The codex heading for raid lore is "the Blow-by".
 - **RevGauge** is the one palette exception (Lab panel #1C2026). Recorded here so nobody "fixes" it.
 - **Glyph objective mark** in H2 (see §5) needs a yes or no.
 - **L0 words for meltdown and cracked-to-0%** are not locked (ch 3). No words go on screen until a card picks them.
-- **Two danger reds:** world `#FF3B2E` (the Knocker's glow, Art) vs HUD `#E8553C` (all markers, Locked). Proposed: write it down as two on purpose.
+- **Two danger reds:** world `#FF3B2E` (the Knocker's glow, Art) vs HUD `#E8553C` (all markers, Locked). The GM's ch 5 now records them as two on purpose (2026-12-02).
 - **The "can't build here" ghost** has no line in HUD v1; it must be cold `#9CC8F0`, never red, and the Gasket footing must read buildable past the frost line (ch 4).
 - ~~**Breach win line.**~~ **CLOSED 2026-12-02 (home decision, via the Office Lead):** the old banner "X SIDE OPEN! BOUNTY: n ore x3! (12-24 ore, x3 at 1 in 10)" (`Fight.cs` WinBreach) was not locked. It becomes the quiet line **"East side open."** (the side's name changes), queued for Coder 1. That fits the ladder: plain sentence case, no odds, no casino words, no "!". The raid end was already right ("Quiet again. Lost: …").
 - **First-sight hints and the Glowplug spike flare** (from 05a) are still PROPOSED and wait for a card.
