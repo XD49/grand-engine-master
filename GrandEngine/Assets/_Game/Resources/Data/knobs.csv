@@ -65,6 +65,9 @@ nest_noise_drop,40,Noise removed when a nest is killed
 nest_raid_mult,1.2,A raid that comes from a nest you left is this much bigger
 nest_bounty_min,12,Nest bounty: least ore
 nest_bounty_max,24,Nest bounty: most ore
+nest_gasket_gap_m,15,"Item 8: with the Gasket, a nest digs in at least this far outside its line (gasket_half_m + this, from the centre)"
+nest_edge_m,10,"Item 8: ...and at least this far in from the map edge (map_half_m - this)"
+nest_ore_clear_m,8,"Item 8: a nest digs in at least this far from any ore"
 stroke_ships,10,Average ships per stored Power Stroke
 stroke_hold,2,Power Strokes you can hold
 stroke_floor_s,15,Seconds between Power Strokes
