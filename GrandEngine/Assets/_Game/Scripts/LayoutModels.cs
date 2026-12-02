@@ -13,7 +13,8 @@ namespace GrandEngine
         public const string Outline = "PH_EngineOutline_s0", Gasket = "PH_Gasket_s0";
         // the trays module: greybox_model 1 = the LD's approved grey box v07c (trays v05c + the flywheel drive, LD_EngineGB_s0_*),
         // 0 = the older trays-only file LD_Trays_Z2_s0. Same frame, same COL_ colliders and roots; the prefix doesn't match LD_EngineGB_Volumes_s0.
-        public static string Trays => Knobs.GetI("greybox_model", 1) == 1 ? "LD_EngineGB_s0" : "LD_Trays_Z2_s0";
+        // 2 = v08 (hopper trays v06b + the 3 bar mouths, BarMouth_* / BarSpout / HopperMouth_* / HopperThroat_* empties).
+        public static string Trays { get { int m = Knobs.GetI("greybox_model", 2); return m == 2 ? "LD_EngineGB_s0_row73_v08" : m == 1 ? "LD_EngineGB_s0_row73_v07c" : "LD_Trays_Z2_s0"; } }
         public static bool On => Knobs.GetI("layout_models", 1) == 1;
         const string Dir = "Assets/_Game/Art/Layout";
         static readonly Dictionary<string, GameObject> cache = new Dictionary<string, GameObject>();

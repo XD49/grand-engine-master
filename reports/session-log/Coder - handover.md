@@ -5,6 +5,22 @@ Director, HudFight, HudSurges): stay out. I own the shared files (GameState, Kno
 Layout, EngineCore, Engineer); Coder 2 may append fight_* rows at the END of knobs.csv only. Queue item 4 (later, after the
 director picks R1/R2): F camera REV view, then B2, then the x-ray.
 
+## NEXT (Lead 2026-12-02): F REV camera, R1 v2
+- Spec: v2 section of reports/Grand Mechanist - Cylinder x-ray camera mockup.md (line ~122). South numbers: pos (-9.5, 5.0, -13.8)
+  (x1.5 engine units, NOT x ArmScale), forward (0.996, 0.087, 0) = pitch +5, 12 mm = 112.6 deg hFOV, Physical Camera
+  lensShift.y = 0.08 x aspect. Turn with RelicBuild.Turn(side). Glide in 1.3 s ease-in-out, +2 m arc; the x-ray cut opens over the
+  FIRST 0.6 s of the glide. Ship (lever pull completes = ShipHold runs out; a cancelled hold must not move it): glide to B2
+  (-8.5, 8.2, -25.0) in 1.2 s, +1 m arc, aim tilting to (0, 12, -8); beam at 1.6 s (needs a ship->beam delay; Systems sets it).
+  Out: to 3rd person 1.1 s after the beam, or F / a move key during the rev; close the cut only after the camera has left.
+- Code today: RelicBuild.cs RelicView (line ~217): CamPosBlend x ArmScale, Pos(side). Also look at Engineer.cs / LeverStand.cs
+  (F, ShipHold) and HudBurn.cs. Capture the REV frame and B2 and compare with the GM's "GM - Cyl cam v2 12 REV hero.png".
+
+## LOW PRIORITY (after the queue): lever box v04 dial ticks missing in Unity
+- Art: v04 has all 21 dial ticks like v02 and the Blender renders match, so it's on our side. v02 showed many ticks, v04 few
+  (compare reports/playtest/leverbox-v04-2026-12-02/1_before_v02_1.png vs 2_after_v04_1.png). Suspects: ticks were wound inward
+  before and now sit behind / coplanar with the dial face (z-fight) -> check the tick vs face offset; the render queue of the
+  tick material vs M_LB_DialBand (LB_DialBand.shader); the v04 .meta (a copy of v02's, material remaps). Fix on our side, not the FBX.
+
 ## DONE 2026-12-02 ~22:00: lever box v04 (uncommitted)
 - ArtSource/Props/LeverBox/PH_LeverBox_s0_v04.fbx copied to Art/Props (newest wins, lever_box_ver 0); its .meta = v02's import
   settings + material remaps with a new guid. Collider unchanged (1.24 x 0.78 x 1.3). Shots: reports/playtest/leverbox-v04-2026-12-02/.

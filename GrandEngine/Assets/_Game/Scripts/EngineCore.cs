@@ -188,7 +188,9 @@ namespace GrandEngine
                 GameState.Smelted[fi]++;
                 long sc = GameState.BarScore(bar);
                 OnBar?.Invoke(sc);
-                BarFly(bar); Sfx.Bar(); EngineTree.AddXp(1);
+                if (Layout.TraysOn && Layout.HasShelf) { var zs = ShelfZones(); BarDrop.Fountain(bar); BarDrop.Drop(bar, zs.Length > 0 ? zs[zs.Length - 1] : 1); } // spec: VFX fountain + the bar drops from its zone's mouth
+                else BarFly(bar); // old trays (greybox_model 0 / no shelf): the old throw
+                Sfx.Bar(); EngineTree.AddXp(1);
                 int after = GameState.MilestoneLevel(fi);
                 if (after > before) { Telemetry.Log("milestone", "bar", bar.ToString(), "smelted", GameState.Smelted[fi], "mult", GameState.BarMult(fi)); OnMilestone?.Invoke(bar, GameState.BarMult(fi)); }
             }
@@ -464,7 +466,7 @@ namespace GrandEngine
             if (Ore.Raw(t)) return OreRoom;
             return true;
         }
-        public override void Take(OreType t, Vector2Int from) { Add(t, false); if (Tutorial.Active) Tutorial.Ev(Grid.At(from) is Inserter ? "ins_in" : "belt_in", t.ToString()); }
+        public override void Take(OreType t, Vector2Int from) { Add(t, false); HopperDrop.In(t, Grid.ToWorld(from)); if (Tutorial.Active) Tutorial.Ev(Grid.At(from) is Inserter ? "ins_in" : "belt_in", t.ToString()); }
         public void AddFuel(OreType t) => Add(t, false); // combo arm pass-through
 
         // Hand feeding: the engineer is the sorter, any ore at any side.
@@ -472,7 +474,7 @@ namespace GrandEngine
         public bool HandFeed(OreType t)
         {
             if (!HandAccepts(t)) return false;
-            Add(t, true); return true;
+            Add(t, true); if (Engineer.I) HopperDrop.In(t, Engineer.I.transform.position); return true;
         }
 
         // Q: the combo arm drops its loaded combo into the line, all at once, when you choose.
