@@ -75,7 +75,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
   - **Siphon** = tall hunch, lantern on a stalk;
   - **Glowplug** = flat arrow;
   - **Knocker** = block.
-- **Height ladder:** Glowplug 0.9 m < Siphon 1.3 m < Master 1.8 m < Knocker 2.0 m.
+- **Height ladder:** Glowplug 0.9 m < Siphon 1.3 m < Master 1.8 m < Knocker 2.0 m. **UNDER REVIEW: size** (2026-12-02): the director finds the raiders too small and wants a size-and-toughness ladder from small to huge; a size study is proposed. The numbers stay as they are until it's decided. The shapes (hunch / arrow / block) are not under review.
 - **One light each, one colour each:**
   - Siphon lantern amber `#FFB04A`;
   - Glowplug tell tip orange `#FF7040` (eyes dim ember `#B8452E`);

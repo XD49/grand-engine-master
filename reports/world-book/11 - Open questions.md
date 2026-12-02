@@ -36,6 +36,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 | D10 | **Reward sound set A licence** is unknown. | Sound 08 #8 | Bring proof from the director's laptop, or drop set A. |
 | D11 | **What makes the world interesting to explore?** (12-01 art-first-look) | Art 01 #2 | ch4 points of interest answer it for later maps. M1 is Home only (Systems), so the nest is the one place to explore. |
 | D12 | **Land before/after** (lush at the end) is parked. | Art 01 #3; ch2 §1 | Stay parked; the book shows only the cold "before". |
+| D14 | **Raider sizes, UNDER REVIEW.** The director finds the raiders too small and wants a size-and-toughness ladder from small to huge (Helldivers-like). Today: Glowplug 0.9 < Siphon 1.3 < Master 1.8 < Knocker 2.0 m. | ch5 §9; Art 05 §2; Office Lead, 2026-12-02 | Wait for the director's go on the size study; numbers unchanged until then. Lore is ready for it: bigger raiders fit "the Siphons' big ones", and a later rung could be the nest's guards. Toughness numbers are Systems'. |
 | D13 | **Any life heard at Home?** Sound proposes a faint insect or water tick. | Sound 04 #2 | Thaw drips yes; insects no. There is no life anywhere yet, which keeps the end's thaw strong. Art agrees or not. |
 
 ## 2. Systems
@@ -123,7 +124,7 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
   - Noise is a ring with no number;
   - "Driver" is never on screen.
 - **Regions:** M1 is Home only (ch4 GAP 4).
-- **Silhouettes** (ch5 GAP 1): Art confirms Siphon = tall hunch, Glowplug = flat arrow, Knocker = block. The height ladder is 0.9 < 1.3 < 1.8 (Master) < 2.0 m, with one light each. Loop names v2 is fixed.
+- **Silhouettes** (ch5 GAP 1): Art confirms Siphon = tall hunch, Glowplug = flat arrow, Knocker = block, with one light each. Loop names v2 is fixed. (The sizes are not closed: see D14.)
 - **Night frost** is dropped (Systems, Art, GM): night shows through the sky, the light and the lanterns; the frost never moves at night (ch4 GAP 2).
 - **Rings vs the Gasket** (Art, 2026-12-02): the ore rings and the Gasket are measured from the engine face, and the heat radius from the centre. Ring 2 is outside the Gasket (ch4 §3).
 - **The ruin read** ("the heart never broke; the body fell", ch2 GAP 5): Art agrees; it stays PROPOSED as P3-1.
