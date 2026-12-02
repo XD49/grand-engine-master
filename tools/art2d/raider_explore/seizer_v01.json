@@ -1,0 +1,35 @@
+{
+ "name": "Seizer",
+ "subtitle": "The raiders' giant: same job (slow siege boss that seizes and crushes with ~4 m arms, fed fire by the Siphons), a stronger outline. 2D only, no GPU.",
+ "silhouettes": "_codex/codex_seizer_silhouettes_v01.png",
+ "target_m": 9.0,
+ "mpx": 20,
+ "today": "ArtSource/Creatures/Seizer/final_v05/FL_seizer_hero_v05.png",
+ "today_caption": "long body + hump",
+ "keep_l": [
+  "Scrap + rust + spikes + asymmetry; body dark rust #6A2E28",
+  "Size B: 8-10 m tall, ~5 m wide, ~9 m long (the biggest raider)",
+  "Wide seize arms reaching ~4 m out to each side",
+  "Hump of dead round cylinder heads; never a cube or box",
+  "Firebox in its chest: violet #A86CFF (PROPOSED), the only light"
+ ],
+ "keep_r": [
+  "Slow siege boss: seizes and crushes; the Siphons feed its firebox",
+  "Hidden breath in its sound: pitched-down, never an animal roar",
+  "Long body, read from the side (head-on read as a cube before)",
+  "Upright on two legs = the Knocker's read: avoid",
+  "Gorilla lean on its arms = the Siphon's read: avoid"
+ ],
+ "scale_note": "Codex drew these near 12 m; all 8 are scaled by one factor (x%(K).2f) so the middle one stands 9 m (1 m grid; the Master is the small figure).",
+ "tags": {"1": "bull on all fours", "2": "upright giant", "3": "crocodile, low", "4": "mountain hump",
+          "5": "crab, arms up", "6": "knuckle lean", "7": "chimney hump", "8": "toad, ring arms"},
+ "notes": {"2": "upright = Knocker read", "3": "too low for 8-10 m", "4": "boxy: cube risk", "6": "lean = Siphon read", "7": "one big arm = Knocker A"},
+ "picks": {"1": "A", "5": "B", "8": "C"},
+ "designs": [
+  ["A", 1, "Bull on all fours", "a long heavy body walking on four legs, the cylinder hump high over the shoulders, the two seize arms reaching forward like pincers: the long body reads from every side.", "busy outline; the arms sit close to the body when at rest.", "reports/art/codex/codex_seizer_design1_artpass_v01.png"],
+  ["B", 5, "Crab, arms raised", "a wide low body on many legs, both seize arms raised high and open over the hump: the ~4 m reach is the first thing you see, even far away at night.", "many legs = more to rig; reads wider than long.", "reports/art/codex/codex_seizer_design5_artpass_v01.png"],
+  ["C", 8, "Toad, arms in a ring", "crouched wide and low, the two arms wrapped forward in a ring like a hug, the firebox glowing inside the ring: the seize is its whole shape.", "the rounder body risks a blob; the hump must stay tall.", "reports/art/codex/codex_seizer_design8_artpass_v01.png"]
+ ],
+ "views": "3/4 side + front",
+ "out": "reports/board/img/Art - Seizer codex design explore v01.png"
+}
