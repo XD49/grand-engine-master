@@ -37,9 +37,11 @@ CARDS = [
      "Bore temples, gear plazas, timing-mark script: each grows from one engine part.", "Locked", None),
     ("They never made figures", CH2, (0.62, 0.736, 0.83, 0.915),
      "Their holy shapes are only the circle and the plus. No faces, ever.", "PROPOSED", "P2-3"),
-    ("What they left", CH2, (0.01, 0.73, 0.6, 0.965),
+    ("What they left", ROOT + "/wt-art/reports/art/codex/pages/codex_page_ch2_tally_wall_service_plate_v01.png", (0.0, 0.0, 1.0, 1.0),
      "Rows of notches that get closer, then stop. “Feed. Turn. Listen. Stop at the mark.”", "PROPOSED",
-     "P2-2. Tally wall and service plate: Art's ch2 sheet v02 (texture study). The unfinished works are still missing."),
+     "P2-2. Left: the tally wall. Right: a dark bronze service plate, marks only. Art's codex page v01."),
+    ("The unfinished works", ROOT + "/wt-art/reports/art/codex/concepts/codex_concept_09_unfinished_works_v01.png", (0.0, 0.0, 1.0, 1.0),
+     "Cranes still hang over half-built engines. The work stopped at the mark, and nobody came back.", "PROPOSED", "Art concept 09."),
     ("The gods still there", A + "Art - God Engine v2 under Home.png", (0.0, 0.25, 0.495, 0.74),
      "One sleeps under Home. The rest stand as shadows in the smoke.", "Locked", "R1, R2"),
 ]
