@@ -128,7 +128,7 @@ build("ch9", 9, "On-screen Voice", "09 - On-screen voice (UI)",
       [("H2", "The glyph objective mark", "H2 borrows the four-stroke glyph as a mark. Yes, or keep the brass diamond?"),
        ("L0", "Meltdown and cracked words", "No L0 words until a card picks them."),
        ("Hints", "First-sight hints", "Wait for the first playtest."),
-       ("Accent", "HUD brass vs the Ancients' brass", "PROPOSED (a): HUD brass is paint, not their metal. (b): move toward #F2B226. Art and the Lead decide.")],
+       ("Accent", "HUD brass vs the Ancients' brass", "Art picks (b): the HUD accent moves to #F2B226, away from the Ancients' brass. On a director card (UI); PROPOSED until then.")],
       "Pictures: UI's ch9 sheets and H2 v2, Art's lever box, GM's word strip.")
 
 build("ch10", 10, "World Rules in Play", "10 - World rules in play (Systems)",

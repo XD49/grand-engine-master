@@ -166,3 +166,5 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-03: ch6 card 8 swapped to UI v03 (bronze icons); ch6 rebuilt.
 - 12-03: OL committed ch6 v03 (afbcf65) and republished ch3/6/7/9/10. Waiting on Art: ch7 sheet v03 + HUD accent (a)/(b).
 - 12-03: ch7 swapped to Art's look sheet v03 (dark bronze swatches); stale 'old brass' note and Sheet open row removed; ch7 rebuilt (ch8-10 unchanged).
+- 12-03: ch7 committed bcd89e0. HUD accent: Art picks (b) #F2B226, director card by UI; ch9 open row updated, ch9 rebuilt.
+- 12-03: Systems tier 4 lore (PROPOSED): A Ring Belt (Frostpunk ring risk), B Line Shafts (GM pick, old Ancient shaft sockets), C Belt Run-under; row 'Shafts and the west'. GAP: west face has no lore/resource.
