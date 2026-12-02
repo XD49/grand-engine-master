@@ -1,5 +1,5 @@
 # Nest raids 1–5 (Systems, explore)
-office-Systems, 2026-12-03, night sprint. **PROPOSED, explore only.** Built on the build's nest rules, ladder v1 (decided), the Seizer fight draft and the heat carry-over draft (Option A).
+office-Systems, 2026-12-03, night sprint. **DECIDED (director 12-02, 18:53Z): card of-sys-nest-raids = "heat" (nests 1–5 plus the heat links).** Build list: `reports/Systems - Nest raids Coder list.md`. The Seizer parts follow the Seizer fight card, which is still open. Built on the build's nest rules, ladder v1 (decided), the Seizer fight draft and the heat carry-over draft (Option A).
 
 ---
 

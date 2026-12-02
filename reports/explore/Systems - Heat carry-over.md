@@ -1,5 +1,5 @@
 # Heat carry-over (Systems: numbers and curves)
-office-Systems, 2026-12-03. For the director's playtest 2 brief (`reports/_brief - heat carry-over (from night).md`). **Explore only, nothing locked.** This is the Systems answer alone; other departments answer separately.
+office-Systems, 2026-12-03. For the director's playtest 2 brief (`reports/_brief - heat carry-over (from night).md`). **DECIDED (director 12-03): A1, the smooth curve; a cold engine runs the factory at half speed** (card of-sys-heat-carry). A2 (power cut) can come back once the jump start is built. Build list: `reports/Systems - Heat carry-over Coder list.md`. This is the Systems answer alone; other departments answer separately.
 
 ---
 

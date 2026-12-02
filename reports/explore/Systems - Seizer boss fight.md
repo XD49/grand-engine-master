@@ -1,5 +1,5 @@
 # The Seizer boss fight (Systems, explore)
-office-Systems, 2026-12-03, night sprint. **PROPOSED, explore only.** Built on ladder v1 (decided): the Seizer is 8–10 m tall, ~5 m wide, ~9 m long, with a high hump. It has 200 hp, takes ×0.1 everywhere except the violet firebox door (×1.0, `#A86CFF`, at chest height or lower), and guards each nest from the second one on, with the Knocker as its escort. GM's lore (05b) is that the Siphons feed it stolen fire, and it grabs what still turns and holds it still.
+office-Systems, 2026-12-03, night sprint. **Director: v2 "parts" DECIDED (12-03), on shape B. This v1 page is the base; v2 §3 and §7 override it. (Was: REVISE (12-03) → see `Systems - Seizer fight v2 (Bile Titan study).md`; v2 keeps everything here it doesn't change.** Built on ladder v1 (decided): the Seizer is 8–10 m tall, ~5 m wide, ~9 m long, with a high hump. It has 200 hp, takes ×0.1 everywhere except the violet firebox door (×1.0, `#A86CFF`, at chest height or lower), and guards each nest from the second one on, with the Knocker as its escort. GM's lore (05b) is that the Siphons feed it stolen fire, and it grabs what still turns and holds it still.
 
 ---
 
