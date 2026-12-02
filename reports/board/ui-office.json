@@ -83,79 +83,75 @@
     },
     {
       "id": "of-ui-hud-hand",
-      "title": "HUD hand: H2 with a worn-steel texture (revised)",
-      "question": "How worn should the Master's stencil plates look?",
-      "summary": "You picked H2 (the Master's stencils) and asked for a more photorealistic texture. Here is H2 on painted steel with stencil overspray, scratches and grime, in two strengths, next to the flat H2. Layout, words and colours don't change.",
+      "title": "HUD hand: H2 worn steel at PS2 resolution (revise 2)",
+      "question": "Which pixel grid should the worn-steel HUD use?",
+      "summary": "You picked worn and asked for a PS2-style, lower-resolution UI. Here is H2 worn redrawn pixel by pixel at two low grids, over Art's PS2 in-game frame: 640x448 (the real PS2 frame) and 960x540 (half of 1080p). Layout, words and colours don't change.",
       "details": [
-        "Only the plates change: the tray plate, the engine gauge bezel and the key cap. The numbers, bars, prompt text and hints stay crisp, so wear never touches what you read.",
-        "Stencil labels (FUEL, ORE, BARS) look sprayed: soft overspray and slightly rough edges.",
-        "Rivets go on the big plates only. Hotbar slots stay flat steel (Locked A), and the RevGauge keeps the Lab look (Locked exception).",
-        "The mockup is procedural (no downloads, no AI). In the game it becomes one 9-slice steel texture made by Art, plus a stencil font. Big Shoulders Stencil (OFL, same family as our L0 font) would give real stencil bridges; downloading it needs your OK.",
-        "The objective mark in the picture is the four-stroke glyph (H2's open sub-question); the brass diamond still works if you prefer it."
+        "PS2 rules used, from the study: no anti-aliasing; one 16-colour HUD palette; wear as 3 paint tones with ordered dither plus pixel chips, scratches and 2x2 rivets; a 1 px hard shadow under text; nothing thinner than 2 px (a 1 px line flickers on an interlaced TV).",
+        "Well-known PS2 games kept HUDs few, big and bold, in thick bevelled frames (RE4's watch gauge, God of War, Jak), and Silent Hill 2 showed almost nothing. Photo texture turns to mush at 448 lines, so the worn look is flat tones and dither, not a photo.",
+        "Big Shoulders Stencil still fits, for labels only: it breaks below 11 px, just holds at 11-12 (P1) and reads cleanly from 13 px (P2). Numbers and sentences stay Barlow Condensed.",
+        "Bitmap font: we can bake our own pixel cuts (13 px labels, 26 px for the L0 words) from the OFL file already downloaded. No new download; the licence allows it, and it keeps OFL.txt with the font. Needs your yes.",
+        "P1 is right only if the whole game renders at 448 lines. If the 3D renders at full resolution with pixelated textures, a 448 HUD looks lower-res than the world. Art and Coder 1 should confirm the render resolution."
       ],
       "table": {
         "columns": [
           "",
-          "v1 flat",
-          "v2a worn (pick)",
-          "v2b heavy wear"
+          "P1 640x448",
+          "P2 960x540 (pick)"
         ],
         "rows": [
           [
-            "Plate",
-            "clean vector",
-            "painted steel, grain, edge grime, chips",
-            "rust at rivets and edges, deep grime"
+            "On a 1080p screen",
+            "x2.41, uneven pixels shimmer (or x2 with black bars)",
+            "x2, every pixel even; x4 on 4K"
           ],
           [
-            "Scratches",
-            "none",
-            "a few",
-            "many"
+            "Smallest stencil label",
+            "11 px, \"ORE\" starts to break",
+            "13 px, clean"
           ],
           [
-            "Read speed in a fight",
-            "fastest",
-            "same (text stays crisp)",
-            "plates get busy"
+            "Feel",
+            "most authentic, chunkiest",
+            "reads as PS2, clear in a fight"
           ]
         ]
       },
-      "recommended": "worn",
+      "recommended": "p2",
       "options": [
         {
-          "id": "worn",
-          "label": "v2a worn",
-          "detail": "Painted steel with light wear; the HUD feels like something the Master built and keeps using.",
+          "id": "p2",
+          "label": "P2 960x540 grid",
+          "detail": "Chunky PS2 pixels that scale evenly on today's screens; 13 px stencil labels.",
           "examples": [
-            "The tray plate has chipped corners and sprayed FUEL / ORE / BARS; 14 / 24 reads as clean as today"
+            "FUEL / ORE / BARS stencilled on dithered worn steel, 14/24 in bold pixels with a hard shadow"
           ]
         },
         {
-          "id": "heavy",
-          "label": "v2b heavy wear",
-          "detail": "Rust and deep grime: the most mood, but busier during fights.",
+          "id": "p1",
+          "label": "P1 640x448 grid",
+          "detail": "The true PS2 frame: the most authentic, but uneven scaling at 1080p and labels at their smallest.",
           "examples": [
-            "Rust blooms round the rivets; scratches cross the plate"
-          ]
-        },
-        {
-          "id": "flat",
-          "label": "Keep H2 flat",
-          "detail": "No texture; stencils and rivets only, as on the first card.",
-          "examples": [
-            "Clean grey plates as in the ch 9 picture"
+            "The same plates, one step chunkier; the stencil only just holds at 11 px"
           ]
         }
       ],
       "images": [
         {
-          "file": "reports/board/img/UI Designer - H2 v2 worn steel.png",
-          "caption": "H2 v1 flat, v2a worn (pick), v2b heavy wear, and a 2x close-up of v2a"
+          "file": "reports/board/img/UI Designer - H2 PS2 resolution card.png",
+          "caption": "P1 640x448 and P2 960x540 (pick) over Art's PS2 frame, with x3 close-ups of the top right"
+        },
+        {
+          "file": "reports/board/img/UI Designer - H2 PS2 P2 960x540 at 1080p.png",
+          "caption": "P2 as it sits on a 1080p screen (x2)"
+        },
+        {
+          "file": "reports/board/img/UI Designer - H2 PS2 P1 640x448 at 1080p.png",
+          "caption": "P1 as it sits on a 1080p screen (x2.41)"
         }
       ],
-      "report": "reports/world-book/09 - On-screen voice.md"
+      "report": "reports/UI Designer - PS2-era HUD study.md"
     }
   ],
-  "needs": "A pick on of-ui-hud-hand (revised). of-ui-wb-hud-items is decided (\"wait\"); its ghost line is in HUD v1 spec section 10A."
+  "needs": "A pick on of-ui-hud-hand (revise 2: PS2 grid P1 or P2), and a yes/no on baking our own pixel cuts of the OFL fonts. of-ui-wb-hud-items is decided (\"wait\")."
 }
