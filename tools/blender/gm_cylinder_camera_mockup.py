@@ -174,16 +174,30 @@ def cam_marker(name, pos, aim, m, size=1.0):
 
 markers = [cam_marker("M_cam3p", CAM_3P, AIM_3P, M['player']), cam_marker("M_camF", CAM_F, AIM_F, M['cam']),
            cam_marker("M_camCode", CAM_CODE, CAM_CODE + FWD_CODE, M['bad'])]
-pts = []
-for t in [i / 24 for i in range(25)]:
-    s = t * t * (3 - 2 * t)
-    p = CAM_3P.lerp(CAM_F, s) + Vector((0, 0, 1.4 * math.sin(math.pi * t)))  # small rise mid-glide
-    pts.append(p)
-cu = bpy.data.curves.new("glide", 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.12
-sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
-for i, p in enumerate(pts): sp.points[i].co = (*p, 1)
-gl = bpy.data.objects.new("GlidePath", cu); sc.collection.objects.link(gl); cu.materials.append(M['path'])
-markers.append(gl)
+def glide(name, a, b, rise, m):
+    pts = []
+    for t in [i / 24 for i in range(25)]:
+        s = t * t * (3 - 2 * t)
+        pts.append(a.lerp(b, s) + Vector((0, 0, rise * math.sin(math.pi * t))))
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.12
+    sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+    for i, p in enumerate(pts): sp.points[i].co = (*p, 1)
+    gl = bpy.data.objects.new(name, cu); sc.collection.objects.link(gl); cu.materials.append(m)
+    markers.append(gl)
+
+# v1 (director 2026-12-02): F = REV view (between B2 and a side section), then B2 for the ship + beam
+V1 = os.environ.get("GM_V1") == "1"
+CAM_R1 = Vector((17.0, 11.0, 9.6)); AIM_R1 = Vector((0.0, 9.6, 7.6))    # near section, ~5 deg off the cut normal
+CAM_R2 = Vector((14.0, 19.5, 9.4)); AIM_R2 = Vector((0.0, 10.0, 7.6))   # halfway, ~34 deg off
+AIM_B2_BEAM = Vector((0.0, 8.0, 12.0))
+if V1:
+    M['rev'] = mat("gm_rev", (0.10, 0.65, 0.35))
+    markers += [cam_marker("M_camR1", CAM_R1, AIM_R1, M['rev']), cam_marker("M_camR2", CAM_R2, AIM_R2, M['rev'], 0.7)]
+    glide("GlideIn", CAM_3P, CAM_R1, 2.0, M['path'])
+    glide("GlideShip", CAM_R1, CAM_F, 1.0, M['rev'])
+    beam = cyl("Beam", (0, 0, 9.0), (0, 0, 90.0), 2.0, M['fire'], 32); beam.hide_render = True
+else:
+    glide("GlidePath", CAM_3P, CAM_F, 1.4, M['path'])
 
 sec = box("SectionCutter", 0.0, 60.0, -3.0, 40.0, -3.0, 30.0, M['cut']); hide(sec)
 sec_mods = []
@@ -329,4 +343,44 @@ for i, n in enumerate(names):
 out = bpy.data.images.new("sheet", sheet.shape[1], sheet.shape[0], alpha=True)
 out.pixels = sheet.ravel(); out.filepath_raw = os.path.join(OUT, TAG + " SHEET.png"); out.file_format = 'PNG'; out.save()
 print("WROTE", out.filepath_raw)
+
+def make_sheet(panels, fname, cols=2):
+    rows = (len(panels) + cols - 1) // cols
+    sh_ = np.ones((rows * H + (rows + 1) * G, cols * W + (cols + 1) * G, 4), dtype=np.float32) * np.array([0.15, 0.16, 0.18, 1.0], dtype=np.float32)
+    for i, n in enumerate(panels):
+        img = bpy.data.images.load(os.path.join(OUT, P + n + ".png"))
+        px = np.array(img.pixels[:], dtype=np.float32).reshape(H, W, 4)
+        row, col = i // cols, i % cols
+        y0 = sh_.shape[0] - (row + 1) * (H + G); x0 = G + col * (W + G)
+        sh_[y0:y0 + H, x0:x0 + W] = px
+    o = bpy.data.images.new(fname, sh_.shape[1], sh_.shape[0], alpha=True)
+    o.pixels = sh_.ravel(); o.filepath_raw = os.path.join(OUT, fname); o.file_format = 'PNG'; o.save()
+    print("WROTE", o.filepath_raw)
+
+if V1:
+    text("REV cam R1 (pick)", (CAM_R1.x + 0.8, CAM_R1.y + 1.0, 20), flat, 0.7, M['rev'], TOP)
+    text("REV cam R2", (CAM_R2.x + 0.8, CAM_R2.y + 1.0, 20), flat, 0.6, M['rev'], TOP)
+    text("B2 = ship/beam cam", (CAM_F.x - 1.0, CAM_F.y - 1.6, 20), flat, 0.6, M['cam'], TOP)
+    for o in list(sc.objects):  # re-caption the v1 panels
+        if o.name.startswith("cap_bg_C_top"): o.hide_render = True
+    for o in [o for o in sc.objects if o.parent == c_top and o.type == 'FONT']: o.hide_render = True
+    c_top.location = (2.0, 14.3, 60)
+    caption(c_top, "G  TOP v1: F glide in (pink) to REV, ship glide (green) to B2")
+    c_r1 = camera("C_R1", CAM_R1, aim=AIM_R1, lens=24)
+    c_r2 = camera("C_R2", CAM_R2, aim=AIM_R2, lens=20)
+    c_b2 = camera("C_B2beam", CAM_F, aim=AIM_B2_BEAM, lens=14)
+    caption(c_r1, "H  REV view R1 (pick): near section, 24 mm, x-ray on")
+    caption(c_r2, "I  REV view R2: halfway to B2, 20 mm, x-ray on")
+    caption(c_b2, "J  SHIP: B2 after the lever pull, tilted up for the beam")
+    render(c_top, P + "v1 7 top glide.png", groups=(TOP,))
+    render(c_r1, P + "v1 8 REV R1.png", xray=True, mk=False)
+    render(c_r2, P + "v1 9 REV R2.png", xray=True, mk=False)
+    bpy.data.objects["Beam"].hide_render = False
+    for o in sc.objects:
+        if o.parent == c_f: o.hide_render = True  # c_b2 shares c_f's spot: drop panel E's caption
+    for i in (2, 3, 4):
+        r = CYL_R[i - 1]
+        cyl(f"Fire_{i}", (0, r, 11.8), (0, r, LINER_Z1 - 0.05), BORE / 2 - 0.1, M['fire'])
+    render(c_b2, P + "v1 10 SHIP B2 beam.png", xray=True, mk=False)
+    make_sheet(["v1 7 top glide", "v1 8 REV R1", "v1 9 REV R2", "v1 10 SHIP B2 beam"], TAG + " SHEET v1.png")
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "_gm_cyl_cam_mockup.blend"))

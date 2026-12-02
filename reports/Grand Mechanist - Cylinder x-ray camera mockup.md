@@ -71,6 +71,54 @@ How each part relates to v07c (measured from the FBX files):
 6. **The lectern faces south (out), but the cut faces west**, so no single camera reads the dial and the pistons well. **The rev dial has to live on the HUD** in F (B's low-left dial). The world lectern stays in frame as the anchor.
 7. **Systems' parts list A8 says "bores x-ray at h ≈ 6.45".** With these numbers the swept band is h 7.5–11.7. Update A8.
 
+## v1 (2026-12-02): the REV view, then B2 for the ship
+**Director:** picked A, the **1.5× plus crest**. On the camera: while revving, the camera should sit "in between B2 and section view" so the mechanism reads clearly; when the stroke fires, it moves to B2, which shows the light beam better.
+
+**Sheet v1:** `reports/board/img/GM cylinder camera mockup v1/GM - Cyl cam SHEET v1.png`. It has 4 panels:
+- G: top view with both glides;
+- H: REV view, candidate R1;
+- I: REV view, candidate R2;
+- J: the ship shot at B2 with the beam.
+
+The single panels are in the same folder, `GM - Cyl cam v1 7 … 10 ….png`. Rebuild with `GM_V1=1` set on the same script.
+
+F now has **two framings**: the **REV view** (the whole burn) and **B2** (the ship).
+
+### The REV view: two candidates, pick R1
+| | Camera (a, o, h) | Aim (a, o, h) | Lens | Angle off the cut face | Reads |
+|---|---|---|---|---|---|
+| **R1 (pick)**, panel H | **−17.0, −12.5, 9.6** | 0, −13.9, 7.6 | **24 mm** (74° wide) | about 5°: almost a section | all 4 pistons, the rods, the whole crank, the pulley and the flywheel edge, all large and square to the screen. The 1-3-4-2 order reads left to right. |
+| R2, panel I | −14.0, −4.0, 9.4 | 0, −13.5, 7.6 | 20 mm | about 34°: halfway to B2 | the same parts, but foreshortened. The flywheel and the Casting Wheel come into frame. |
+
+- **Why R1:** it's closest to what the director asked for (a clear mechanism, almost a section). The pistons are about twice as big on screen as in B2, and it still has some depth (the crest, the flywheel and the far arm), so it doesn't read as a flat diagram.
+- **Not in frame:** the Master and the lectern are outside R1's frame. The rev dial, shift window and firing lamps are on the HUD (as already said in v0, clash 6). R2 keeps the deck at the frame edge, if the director wants the Master visible.
+- **Clear line of sight:** R1 sits over the step 1 terrace at the outer-left corner, 9.6 m up. Its line to the crank (h 4.5) clears step 2 (6.6) at the edge of the cut corridor. No stair, deck or rail is in the frustum.
+- **Corner tower check (Art):** option 2's corner exhaust tower is at about a −14, o −9 at 1.5×, which is about 4 m from R1. Art should keep the tower outside R1's frustum (it would sit at the right edge) or keep it slim.
+
+### F glide in (changed)
+- **Trigger:** F in the lever ring (unchanged).
+- **The move:** from the 3rd-person camera behind the Master (a +0.25, o +3.4, h 6.4) to **R1**. That's about 18 m, so it's **1.3 s** (was 1.1). It's ease-in-out, rising about 2 m mid-way so it passes over the stair rail and step corners. Pink in panel G.
+- **The x-ray** opens in the last 0.4 s, as in v0.
+
+### REV → B2 (the ship)
+- **Trigger: the lever pull completing.** That's the moment `ShipHold` (0.45 s held) runs out and the engine ships, not the moment the hold starts. A cancelled hold must not move the camera.
+- **Timing (proposal):**
+  - t 0: the ship. The camera leaves R1, the crank spins up and all 16 stacks fire.
+  - t 0–1.2 s: the glide R1 → B2 (green in panel G). It's about 15 m, ease-in-out, with a 1 m rise. During the glide the aim tilts up from the arm (h 7.6) to (a 0, o −15.5, h 12), so the beam's root at the Core comes into frame.
+  - t **1.6 s: the beam fires.** The camera has been still at B2 for 0.4 s, so the beam and the explosion read cleanly (panel J).
+  - **Out:** after the beam and its explosion, the camera glides back to 3rd person as in v0 (1.1 s).
+- **Needs a beam delay (Coder/Systems):** if the beam fires at once when the engine ships today, it needs about **1.6 s between ship and beam** (the spin-up beat). Systems sets the number.
+- **Path:** R1 (a −17, o −12.5, h 9.6) → B2 (a −8.5, o +1.5, h 8.2). It moves out and toward the face, so the Master and the deck come back into frame at the end. The ship is the Master's act.
+
+### X-ray rules: unchanged, one note
+- They are the same as in v0. It opens late in the glide in, stays open through the ship, and closes after the beam.
+- **Note:** R1 looks almost straight at the cut face, so the trench walls of the cut corridor show at the frame's bottom edge (panel H). Art may want the cut box to end flush with the step 1 terrace (h 4.4) on the camera side. It's look-only and doesn't change the rules.
+
+### Updates to the v0 clashes
+- Clash 1 (crest height) is closed: A, the 1.5× crest.
+- Clash 5: the code camera is replaced by **R1 + B2**, not by B2 alone.
+- Clash 6 (the dial on the HUD) matters even more now: R1 has no lectern in frame.
+
 ## Not done
 - The Level Designer was not asked; every geometry number above is measured straight from the v07c and outline v12 FBX.
 - There is no board card yet. If the Lead wants one, the sheet is the picture, and the questions are clash 1 (crest height) and the B2 framing.
