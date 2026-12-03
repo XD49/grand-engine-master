@@ -44,3 +44,13 @@ GM's read: **yes, it can, but it is a real engineering job.** The usual tools:
 - **The map is 240 m (Locked)** (ch4 GAP 4). A 3 km Deep is **far bigger**. This needs a director decision to grow the map (or one world plus far "regions" reached by train), and the Home Lead's yes on cost.
 - **The factory sim at that scale** (entity count, save size, far outposts) is the real risk, not the drawing. The Home Lead and the Coder must say.
 - **Seam numbers** (sizes, spacing by ring) are Systems'.
+
+## 5. Systems' ring numbers (12-03, Factory and raid numbers v01 §4, 508e537)
+| Ring | Seam size | Count | Spacing | Reach |
+|---|---|---|---|---|
+| Outskirts (0.2–0.6 km) | 150–250 | 4–6 at a time | ~120 m | On foot |
+| Wilds (0.6–1.5 km) | 1,000–2,000 | 3 per face direction | ~250 m | Tractor or warm halt (1 km on foot eats most of the warmth) |
+| Deep (1.5–3 km) | 12,000–20,000 | 2 per face direction | ~500 m | Train only |
+- About 60% of a face's good and rich seams are its own ore.
+- **Load check:** ~120 rare ore/min per face over ~4.5 h is ~32,000. So each face uses 2 Deep seams and moves its line once in the endgame: the "redo outposts" beat the director wants.
+- **Map shape (Systems' suggestion):** Home stays 240 m (Locked unchanged), and the rings are **a separate far map** reached by sortie, tractor or train. GM: this keeps the Locked map and fits the lore: the warm court is one place, the frost lands another. A director pick and the Home Lead's cost check are still needed.
