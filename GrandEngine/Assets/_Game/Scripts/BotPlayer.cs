@@ -941,6 +941,10 @@ namespace GrandEngine
                 else if (E.State == EngineState.Burning && !shipping && Time.time >= next)
                 {
                     bool starving = E.StarveIn < 1f + 2.3f * (1f + DraftOne.GearSlow * Mathf.Min(E.Pushes, DraftOne.Gears - 1)); // item 7: a rev now takes ~2-4 s; don't start one the fuel can't finish
+                    // ...nor one whose push empties the chamber (a flameout): the next push burns its cost at the release (a push still
+                    // spooling has paid already but not yet counted in Pushes) and about one item goes while it revs. Day 11 bots: with
+                    // 9 coal a 4th push on the last 3 flamed out; whether 3 were left hung on push 3 beating the 7.5 s eat tick.
+                    starving |= E.Count - 1 - Tune.PushCost(E.Pushes + (E.Spooling ? 1 : 0)) < 1;
                     bool wantShip = E.Tell >= stopTell || E.Pushes >= maxPush || starving || !E.CanPush;
                     if (wantShip && E.Pushes > 0 || starving) { shipping = true; In.FakePress(K.Ignite); pressT = Time.time; }
                     else if (E.CanPush) { target = Mathf.Clamp(E.WinCenter + Gauss() * shiftSd, 0.3f, 0.99f); In.FakePress(K.Gas); pressT = Time.time; }
