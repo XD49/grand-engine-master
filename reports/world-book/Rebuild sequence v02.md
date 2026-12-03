@@ -44,7 +44,7 @@ Lengths are GM's guesses; **Systems sets them in play.**
 | 5 | **The face lifts** | 10–13 | The crane swings to the face: step blocks, then the two stair flights, tread by tread. The rubble slope is gone. |
 | 6 | **The god is dressed** | 13–15 | The crane folds back into the tower, the tower top lights, that face's dot on the 1-3-4-2 row lights, and one arm of the Turn lights on the crown seat (§5 item 2). The camera returns to the Master. |
 
-### B. First fire (side 1, south, about 0:02): about 8 s
+### B. First fire (side 1, south, about 0:02): about 10 s (Systems 12-04: 8 → 10 s, max 12, for the more-ruined south)
 - The south tower is only cracked, so beats 3–4 are short: the crane rises, lights and folds.
 - Beat 5 is the main event: **the south stairs come back** (the rubble slope the Master just climbed becomes clean flights).
 - Keep it short: it is minute 2, and it **teaches** "waking a face rebuilds it" for the rest of the game.
