@@ -40,3 +40,4 @@
 - [Office decisions not applied](office-decisions-not-applied.md) — director's office-studio decisions get locked/logged but not briefed to home coders until the director says
 - [Valheim-size world](valheim-world-size.md) — Valheim-style world, test 3-5 km; Factorio-style outposts; REBUILD FIRST (sim/view split) then Milestone 1, then world
 - [Co-op plan](coop-plan.md) — co-op planned (12-03): host-authoritative; rebuild co-op ready now, networking later
+- [Main POV third person](main-pov-third-person.md) — 3rd person is the main view; iso only for building (12-03)
