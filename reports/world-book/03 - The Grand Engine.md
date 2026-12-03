@@ -20,7 +20,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. Every par
 | Stairs | Flights cut **into the face**, foot ±7.5 → top ±2.75 | 12-02 director's stair note |
 | The Pulpit | A deck set **into the face** (D-in); F (burn view) works only here | 12-02 sys-stairs-deck D-in; 12-02 C3 |
 | The Lectern | The lever box v01/v02: slanted lectern, 7 shift lamps, 1-3-4-2 firing row, rev dial with red zone, fuel glass, ratio drum, bars-if-shipped drum, a tall throw lever in a brass quadrant; **its needle shows heat**; glyphs v04 | 12-02 art-leverbox-v01, v02 |
-| The Inspection Port | A **bronze grate** in the Pulpit deck, 16-tick ring, clockwise four-stroke glyph, so the Casting Wheel stays visible | 12-02 sys-stairs-deck D-in; art-inspection-port-v01 |
+| The Inspection Port | A **dark bronze grate** in the Pulpit deck (per the 12-03 look rule), 16-tick ring, clockwise four-stroke glyph, so the Casting Wheel stays visible | 12-02 sys-stairs-deck D-in; art-inspection-port-v01 |
 | Cylinders | **4 per face in a row** from the flywheel inward (o −19/−16/−13/−10), crank h 4.5, heads 13.05 m (+4.25 above the pyramid) | 12-02 gm-cylinder-camera-v0 A |
 | REV view | Revving moves the camera to the **REV section view** (R1 v2): square to the cut, x-ray of the active face; then a glide to B2 and **the beam** fires at about 1.6 s | 12-02 gm-rev-camera-v1, v2; f-cam-any-view |
 | Rev gauge | A big Lab-style gauge **on screen only** | 12-02 rev-gauge-hud |
@@ -41,12 +41,12 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 | **Hopper trays** (lore name on card: the Intake Basins) | Fuel and ore go in by hand, belt or inserter; fuel inside, ore outside | Where the god breathes in: the only part that leans out past its own wall to take the offering | Square stone funnels into a dark throat, lit brass rim; fuel rim soot-dark, ore rim ore-stained |
 | **Bar shelf** (lore name on card: the Offering Table) | Bars drop onto it as a visible pile; picked by inserter or by hand; zones iron · any · copper | The god lays its gift on one long table under the Master's feet | Brass top on four cast-iron pillars in one row (one arm's inline-4 bank), the 1-3-4-2 dot row on the front edge (Art v02, DRAFT) |
 | **Bar openings** | Bars leave the face through 3 openings onto the shelf | One wheel gives, through three openings | Openings in the step-1 wall; the centre one is the Casting Wheel notch |
-| **Casting Wheel** | Makes the bars, one per face; seen through the Inspection Port and in the REV view | Each mould is stamped with the plus: every bar is an offering | Cast bronze wheel of plus-stamped moulds, pour lip with spill stains, tick ring on the hub |
+| **Casting Wheel** | Makes the bars, one per face; seen through the Inspection Port and in the REV view | Each mould is stamped with the plus: every bar is an offering | Cast dark bronze wheel (per the 12-03 look rule) of plus-stamped moulds, pour lip with spill stains, tick ring on the hub |
 | **Stairs** | Two flights climb inward from both sides to the Pulpit | The rite is a climb; you go up into the god, never round it | Cut into the face, tick-ring line on each step edge |
 | **The Pulpit** | The deck where F works | The Master stands one step into the god, at its intake, facing its heart | Stone deck with a tick-ring rail, the guardian plate on the side |
-| **The Inspection Port** | See-through grate over the Casting Wheel | A priest watched the offering cast; the glyph is the cycle | Bronze grate, 16 ticks, four-stroke glyph read clockwise |
-| **The Lectern** | Rev, shift, ship (throw the lever); the needle shows heat | The priest's station; our HUD dials copy its script | Cast brass, worn bright where hands go; glyph plates (names on the batch 2 card) |
-| **Flywheel** | Turns as the engine turns | Timing marks: how a mechanic reads the engine | 16-tick rim (16 fires), one big TDC notch, brass spokes; rusted → bright where it rubs |
+| **The Inspection Port** | See-through grate over the Casting Wheel | A priest watched the offering cast; the glyph is the cycle | Dark bronze grate, 16 ticks, four-stroke glyph read clockwise (per the 12-03 look rule) |
+| **The Lectern** | Rev, shift, ship (throw the lever); the needle shows heat | The priest's station; our HUD dials copy its script | Dark bronze; brass only where hands wear it (the lever, its quadrant and the rails; OL 12-03) (metal order per the 12-03 look rule); glyph plates (names on the batch 2 card) |
+| **Flywheel** | Turns as the engine turns | Timing marks: how a mechanic reads the engine | 16-tick rim (16 fires), one big TDC notch, dark bronze spokes (per the 12-03 look rule); rusted → bright where it rubs |
 | **Cylinders** | 4 per face; the REV view's x-ray shows them firing | Each arm is a "verse" of four | Cylinder numbers as dots (1–4 per block), bolted head plates, drip stains; frosted → oily and warm |
 
 ### The steps: four strokes you climb (DRAFT; Art agreed 2026-12-02)
@@ -59,11 +59,11 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 
 ### Above the steps
 - **Corner towers** (DRAFT): round like bores (style A), iron bands as liner rings, a louvre vent high up, and that side's **order mark** (the plus with one arm filled in) and its number in dots. Lore: the watch towers of four guardian orders, each also its side's great exhaust. A lit tower means "this side's arm is awake".
-- **Side numbers:** south 1, east 3, north 4, west 2, so waking the faces in play order follows 1-3-4-2 (GM/Art agreed 2026-12-02; the easter egg itself is parked, 12-01).
-- **The crown** (DRAFT, "the Governor"): a flyball governor, four brass balls on arms round a tall spindle. Lore: the Ancients made the part that keeps the god in balance the holiest; in the Burnout they overrode it, and it was the cap thrown down. Putting it back on puts the balance back. In play it would spin with the revs, and the beam fires up through its spindle.
+- **Side numbers:** south 1, east 3, north 4, west 2, so waking the faces in play order follows 1-3-4-2 (GM/Art agreed 2026-12-02; the easter egg itself is parked, 12-01). The west face is **the Drive End** (DECIDED 12-03, of-gm-west-face A): the crank comes out there, and its shaft sockets are the deepest.
+- **The crown** (DRAFT, "the Governor"): a flyball governor, four dark bronze balls on arms round a tall spindle (per the 12-03 look rule). Lore: the Ancients made the part that keeps the god in balance the holiest; in the Burnout they overrode it, and it was the cap thrown down. Putting it back on puts the balance back. In play it would spin with the revs, and the beam fires up through its spindle.
 
 ### What the Master adds
-- Belts, inserters and everything the player builds: **bolted steel plates, rough welds, stencilled hazard stripes, no script.** Never mixed with Ancient stone or brass on one part.
+- Belts, inserters and everything the player builds: **bolted steel plates, rough welds, stencilled hazard stripes, no script.** Never mixed with Ancient stone or bronze on one part (metal order per the 12-03 look rule).
 - Readable words on world boxes, if needed, are the plain HUD words stamped in the player's steel, as if the Master labelled them.
 
 ## 4. From ruin to whole (DRAFT stages, Design v1 §2)
@@ -89,10 +89,10 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 
 ## 6. Art (2D)
 - **Written:** `03 - The Grand Engine - Art.md` (office/art c03c3cf).
-  - Material rules (PROPOSED): never two families on one part; bronze is darker than the Lectern's brass.
+  - Material rules (PROPOSED): never two families on one part; bronze is darker than the Lectern's brass. **STALE (12-03 look rule):** the Lectern is now dark bronze, with brass only on the lever, quadrant and rails.
   - Burn and wear story.
   - Stage strip.
-  - Art leans **no brass gutter** behind the 3 openings for now; it is kept for the sorting upgrade.
+  - Art leans **no gutter** (dark bronze if it comes (per the 12-03 look rule)) behind the 3 openings for now; it is kept for the sorting upgrade.
   - Art's drawings call the crown "the Governor".
   - Art GAP: the corner towers are not in the grey box, and LD must place them.
 - My earlier brief is kept below for reference.
@@ -102,7 +102,7 @@ Art writes `03 - The Grand Engine - Art.md` (notes to Art through the Office Lea
 GM brief for Art's page:
 - **The stage strip** on the v07/v08 grey box: ruin, first fire, two faces, whole (Design v1 had one on the old layout; it needs redoing on the locked layout).
 - **One face labelled** with every part in §3 (the names batch 2 overview is a start).
-- **Material rule sheet:** stone + cast iron (structure), brass/bronze (holy and working parts), bolted steel (the Master's). Bronze = the Inspection Port values (#A57A3E family), darker than the Lectern's brass.
+- **Material rule sheet:** stone + cast iron (structure), dark bronze (holy and working parts), bolted steel (the Master's). **Per the 12-03 look rule (Art, 12-03):** dark bronze `#6E5236`, shade `#5A4230`, worn `#86673F` on rims, for the Inspection Port, its grate, the Casting Wheel, the flywheel spokes and the crown. Brass only where hands wear it: the Lectern's lever, quadrant and rails, the bar shelf top and the tray rim. The old port value `#A57A3E` is retired.
 - **Burn and wear story:** over-rev burn scars in rays round the tower tops and the crown seat; impact marks at the north foot; coolant drains with pale-green stains and salt crust; north frost thicker.
 
 ## 7. Sound: pending

@@ -21,6 +21,7 @@ Grand Mechanist, 2026-12-01. Role from `Systems - First raid fight.md` (locked: 
 - **On death** the heat it stole cracks out of its head and **runs back to your engine**: a little Power Stroke charge (Systems' reward). Different from the Siphon's tank burst (K1): no ore, just a hard crack and a spark streak home.
 
 ## Game function (from Systems, unchanged)
+> **STALE (2026-12-03, GM):** these are the old Hunter v0 numbers. The Locked Glowplug is ~3 m long, hp 6, with a 0.5 s glow tell and a pounce of 25 from 10 m (World Book ch5). The name is Glowplug.
 Wants you, never touches ore. 8 hp, 6 m/s, comes in packs of 2–3 that flank and circle at 6–8 m. Pounce: crouch with the head glowing for 0.5 s, then leap 4 m for 12 damage, then stuck for 1.5 s. A sidestep or dash dodges it.
 
 ## Look (brief for Art, grey box first)

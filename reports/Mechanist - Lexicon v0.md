@@ -33,6 +33,13 @@ Each row cites the `Studio - Locked.md` row it comes from (date + card id). **DR
 | (team word: **REV view**; no player text) | — | The Master watches the god's working parts while giving the rhythm | Revving always moves the camera to the same section view: square to the cut, 12 mm lens, player at the far right; then a glide to B2 (1.2 s) for the beam | Camera only | 12-02 gm-rev-camera-v2; 12-02 f-cam-any-view |
 | **rev gauge** | (copies the Lectern's Turn-Eye: tick-ring script) | The HUD dial is the Ancients' script | Big gauge on screen only, near the player: rev needle with no smoothing, green shift window, shift lights | HUD | 12-02 rev-gauge-hud |
 
+## Decided (director, 2026-12-03, board)
+- **The nest: the Sump** (of-gm-nest-name A). On screen "Sump", "Sump cleared"; codex "The Sump". Never "burrow".
+- **Regions: Home, the Outskirts, the Wilds, the Deep** (of-gm-region-names A), then the Cold Smoke. Plain-register places.
+- **The west face (side 2): the Drive End** (of-gm-west-face A).
+- **Call-downs:** Power Stroke, Service Crate, Magneto, **Piston Ring**, **Full Cycle**, Long Stroke, the Waking Stroke (of-gm-calldown-names A). Not "Gasket Ring" or "Firing Order".
+- **Tier 3 names** (of-sys-tier3-names) and the tier 3 row "Clinker and the north": see World Book ch6 §2.
+
 ## Decided (director, 2026-12-01)
 - **Style:** A (Liturgy) for every player-facing name; B (Old Iron Tongue) for the Ancients only.
 - **Renames, all approved:**
@@ -225,6 +232,8 @@ The director asked for room for comic names like "Engine Man", for other charact
 | Score | **bars** (the real count) | No points; the engine's output is the score. |
 | "Surge 1 in 300" as a live meter | **don't show the odds** | Showing a live chance is a casino tell; show the Surge only when it happens. |
 | Fight-mode prompt | **"H  To arms"** | Shorter and louder than "Take up arms" (also fine, as the fallback). Not an engine word, but a call to fight should be the plainest words we have. |
+
+> **STALE (12-03, GM):** ore cards are gone, so "loads" is retired from player text (ch11 G3). Objectives say "Wake the next stage". Kept here as history only.
 
 ## Ancient plates on the Pulpit lever box (GM, 2026-12-02, for UI Designer - Pulpit instruments)
 Rule (Engine details lore list): the Ancients wrote in **timing marks, not letters**. So each world plate carries a **glyph**, and the Ancient name is the lore name (codex, tooltip, the GM's texts). The HUD keeps the plain words (RATIO, BARS IF SHIPPED, FUEL). If the world box needs readable words, use the plain HUD words stamped in the player's steel, as if the Master labelled it.

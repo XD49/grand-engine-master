@@ -36,10 +36,10 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 ### The engine
 | Name | Lore | Game | Art idea | Locked by |
 |---|---|---|---|---|
-| **the Casting Wheel** | Each mould stamped with the plus: every bar is an offering | Makes the bars, one per face | Bronze wheel of moulds | 12-01 eng-bar-mechanism |
+| **the Casting Wheel** | Each mould stamped with the plus: every bar is an offering | Makes the bars, one per face | Dark bronze wheel of moulds (per the 12-03 look rule) | 12-01 eng-bar-mechanism |
 | **the Pulpit** | The Master stands one step into the god | The deck in the face; F works here | Stone deck, tick-ring rail | 12-02 sys-stairs-deck D-in, C3 |
-| **the Lectern** | The priest reads the god from it | The lever box: rev, shift, ship; needle = heat | Slanted brass lectern, glyph plates | 12-02 art-leverbox-v01, v02 |
-| **the Inspection Port** | The hatch a mechanic looks through | The grate over the Casting Wheel | Bronze grate, four-stroke glyph | 12-02 art-inspection-port-v01 |
+| **the Lectern** | The priest reads the god from it | The lever box: rev, shift, ship; needle = heat | Slanted dark-bronze lectern, brass only on the lever, quadrant and rails (metal order per the 12-03 look rule); glyph plates | 12-02 art-leverbox-v01, v02 |
+| **the Inspection Port** | The hatch a mechanic looks through | The grate over the Casting Wheel | Dark bronze grate, four-stroke glyph (per the 12-03 look rule) | 12-02 art-inspection-port-v01 |
 | **bar shelf** (on screen) | (lore name on the card) | P2: 9×2, bars pile here | Brass, four pillars | 12-02 sys-plates-out P2 |
 | **REV view** (team word) | The Master watches the working parts | The section camera while revving | Square cut, x-ray of one face | 12-02 gm-rev-camera-v2 |
 | **rev gauge** | The HUD dial copies the Ancients' tick script | On-screen gauge only | Lab-style dial | 12-02 rev-gauge-hud |
@@ -50,7 +50,7 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 | **Siphon** | Scavengers from the Cold Smoke who drain fuel | Swarm; steals; fights within 8 m | Tall hunch, lantern on a stalk, hose snout | 12-01 hm-renames |
 | **Glowplug** | The Siphons' hounds; want your heat | The hunter; glow tell, pounce | Flat arrow, plug-tip head, ember eyes | 12-01 gm-hunter-name |
 | **Knocker** | The Siphons' big ones, built round stolen pistons | Heavy; breaks walls | Block with a piston arm, danger-red slit | 12-01 gm-names-v2-1 |
-| **the Seizer** | A dead Ancient engine block the Siphons feed with stolen fire; the nest's heart. An engine *seizes* when a part locks solid | The giant nest guard (8-10 m) from the 2nd nest on; what it grabs stops until you drive it off; weak spot = the firebox door | Walking engine block, high hump of dead cylinder heads, hooked arms, glowing firebox door (colour on Art's colour card) | **DECIDED** 12-02 of-gm-names-4 (director; Locked row pending at home) |
+| **the Seizer** | A dead Ancient engine block the Siphons feed with stolen fire; the nest's heart. An engine *seizes* when a part locks solid | The giant nest guard (8-10 m) from the 2nd nest on; what it grabs stops until you drive it off; weak spot = the firebox door | Look DECIDED 12-03: v1, the low crawler (four legs, crab claws raised like a scorpion's), dead cylinder heads along the back, glowing firebox door low in the chest (colour on Art's colour card); refined sheet of-art-seizer-v1-refined open | **DECIDED** 12-02 of-gm-names-4 (director; Locked row pending at home) |
 | **Noise** | A running engine is loud in a silent world | The raid meter (mostly shipping; plus a slow floor of 2/min) | A ring on the HUD, no number; the word only in codex/tech text | 12-01 gm-names-v2-1 |
 | **Power Stroke** | The one stroke of four that drives an engine, thrown out as a beam | The first call-down (airstrike) | The beam from the apex | 12-01 gm-names-v2-1 |
 | **Pry bar** | A mechanic's tool for a stuck part | Earned at each tier complete; "Hold E: Pry open the seal" starts the breach fight | — | 12-01 gm-names-v2-1 |
@@ -63,6 +63,34 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 | **Slag shards** | Dark shards | Slag: what's left when metal is cast |
 | **Plug / Cam / Crown keys** | Lens / Charm / Sun keys | Spark plug, cam, piston crown |
 | **Speed / Yield cams** | Speed / Productivity charms | A cam sets how a part moves |
+
+### Tier 3: Clinker (DECIDED 12-03, of-sys-tier3-names, all GM's names)
+| Name | What | Lore / game |
+|---|---|---|
+| **Clinker and the north** | Tier 3 row | Side 3 is the north face; it mirrors "Steel and the east" |
+| Hot casting | Tech (tier 2) | Iron poured while the engine runs hot comes out as steel |
+| Clinker firing | Tech | The chamber learns to burn clinker |
+| Steel plate | Tech + part | 2 steel bar + 1 gear |
+| Refining IV | Tech | The series goes on: 0.7 bars per ore |
+| Heat cores | Tech | Unlocks the heat core recipe |
+| Bolted plating | Tech | Buildings fed a steel plate take a quarter less raid damage |
+| Steam lines | Tech | Engine heat piped under the ground: the frost pulls back 15 m |
+| Heavy charges | Tech | The forge makes a Power Stroke charge worth 2 (not the Charge forge) |
+| Engine tolerance IV | Tech | The series goes on: the red zone moves up 12 |
+| Tempered steel | Part | Steel cast in a clinker burn (was "fired steel") |
+| Heat core | Part | The tier 3 top part |
+
+Art for all of them: recolours of existing items (Systems' tier 3 plan). Numbers stay PROPOSED until the build checks them.
+
+### 12-03 picks (**DECIDED 12-03 (director, board)**)
+| Name | What | Card | Lore · game · art |
+|---|---|---|---|
+| **the Sump** | The nest | of-gm-nest-name (A) | Where an engine's drained oil pools: the Siphons drain your fuel and it runs down to them · the nest fight; "Sump", "Sump cleared"; codex "The Sump" · a sunken, oil-black scrap bowl round a low fire, crooked scrap line |
+| **Home, the Outskirts, the Wilds, the Deep** | The regions, out to the Cold Smoke | of-gm-region-names (A) | Plain places, a recorded plain-register exception to R1 · codex and map later, not on screen in M1 · Art's region sheet |
+| **the Drive End** | The west face (side 2) | of-gm-west-face (A) | The crank comes out on the west; the Ancients took power off it here · no new resource; old bronze bearing blocks along the shaft lines pay for tier 4 bearings · a stone shaft trench with dark bronze bearing blocks, half under frost |
+| **Power Stroke, Service Crate, Magneto, Piston Ring, Full Cycle, Long Stroke, the Waking Stroke** | The call-downs | of-gm-calldown-names (A) | See `explore/GM - Call-down names (G2).md`; Piston Ring and Full Cycle replace Gasket Ring and Firing Order. Unlock times: Systems re-times them |
+
+Names batch 3 (of-gm-names-batch3) is still on the board.
 
 ## 3. Names on cards (waiting on the director)
 | Name | For | Card | GM pick |
@@ -89,11 +117,11 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 
 ## 5. Names still to make (asks)
 These have no name, or only a placeholder, and are needed soon. Each comes to a card with lore, game function and art.
-1. **The nest** ("nest" / "burrow" in the Locked row): does it need an engine-word name? Root ideas: *sump*, *crankcase*, *firebox*.
+1. ~~The nest~~. **Closed: the Sump** (DECIDED 12-03, of-gm-nest-name).
 2. **The Ancients' own name for themselves** (hm-style B: mythic register). Root ideas: from *tending*, *the crank*, *the timing*.
 3. **The barrier** (chasm, frozen sea or cliff), once Art picks a look.
 4. **The mend after a crack to 0%** (Locked "maybe a jump start").
-5. **The second call-down** (late tier 2, Locked 12-01 sys-calldowns), when Systems has the roster.
+5. ~~The second call-down~~. **Closed: the Service Crate**, with the whole roster (DECIDED 12-03, of-gm-calldown-names).
 6. **Names batch 3** (later): the most-used on-screen names still unnamed (e.g. the 67-tech rename list).
 
 ## 6. Cross-check results

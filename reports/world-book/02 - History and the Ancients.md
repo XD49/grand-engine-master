@@ -50,7 +50,7 @@ The Ancients counted time in **strokes and revs**, so the book splits their hist
 ### PROPOSED: three things the Ancients left behind that tell their story
 These answer the open lore question "how is the story told" (Lore v0 Open) without voice acting:
 1. **Tally walls.** Long rows of C-script notches on old walls. Each row is a stroke count; the last rows get closer and closer, then stop mid-row. A player who looks sees the redline coming. (Art: a wall texture, no text.)
-2. **Service plates.** Small bronze plates by every Ancient machine, stamped with part marks like a service manual. The codex reads them as short lines: "Feed. Turn. Listen. Stop at the mark." (UI: codex only, never on the HUD. The codex shows the plate's marks, then the Master's plain reading under them.)
+2. **Service plates.** Small dark bronze plates (per the 12-03 look rule) by every Ancient machine, stamped with part marks like a service manual. The codex reads them as short lines: "Feed. Turn. Listen. Stop at the mark." (UI: codex only, never on the HUD. The codex shows the plate's marks, then the Master's plain reading under them.)
 3. **The unfinished works.** At the Cold Smoke, half-built engines the Ancients never finished: they were still building bigger when the Burnout came. (Art: Lore v0 §4 "last unfinished works".)
 
 ## 4. What is left (Locked places; details DRAFT)

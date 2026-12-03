@@ -45,6 +45,7 @@ Every one has a **reason to go** (loot or power), a **lore hook**, and a **look 
 | **Flywheel plaza** | Wilds, Deep | A fight arena: a set-piece raid or boss guard; loot after | The Ancients' public squares round a great flywheel | Round paved plaza, a huge flywheel standing on edge in the middle |
 | **Siphon nest** | Deep, edge | Clear it to stop raids from that side; stolen fuel to take back | The Siphons' camps, built from what they stole | Lanterns, patched tents on scrap, heat glow; reads at night |
 | **God Engine temple** | Deep, far landmarks | Late-game goal; the way into the God Engines' story | The temples of the many God Engines, now cold | Huge silhouette on the horizon, seen from Home: gives the map a direction |
+> **OPEN (2026-12-03, GM):** "warm crater" here (a fallen spark) is not the Locked Warm Crater (a cleared nest that becomes a fuel, sys-nest; tier 3 fuel = Clinker, PROPOSED). Both readings are logged in World Book ch4 open item 1. Not fixed here; it waits on that answer.
 - **Spacing rule (draft, Systems to check):** something worth seeing every ~30–60 s of walking; a big landmark always on the horizon.
 - **Before/after:** each point changes after the Awakening (craters cool into lakes, springs become rivers, plazas fill with grass), so the ending shows on the same map.
 
