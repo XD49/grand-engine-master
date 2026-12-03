@@ -1,0 +1,26 @@
+---
+name: coop-plan
+description: Director wants co-op multiplayer (2026-12-03); host-authoritative; the factory rebuild is built co-op ready now, networking comes later
+metadata:
+  type: project
+---
+
+The director asked whether co-op would be hard, then said "yes plan for co op" (2026-12-03). Locked row `coop-plan`.
+
+- **Model:** host-authoritative.
+  - The host's PC runs the world sim.
+  - Clients send commands and receive the zones near them.
+  - No Factorio lockstep (float determinism in Unity is too hard).
+- **Now:** the factory rebuild (see [[valheim-world-size]]) is built co-op ready, ~+1 week:
+  - one command path for every player action
+  - stable entity IDs
+  - only the host sim writes
+  - the view only reads
+- **Later:** full co-op for 2-4 players, rough cost 2-3 months.
+- Role idea: one player revs at the lever while the others defend or build. The rev timing stays local to that player and the host checks it.
+
+**Why:** the game is half Helldivers (a co-op game). Adding co-op later without preparing would cost about double.
+
+**How to apply:**
+- Every new system (fight, raids, UI, save) should assume several players: enemies target the nearest player, the HUD is per player, the save lives on the host.
+- Networking code is not built yet.
