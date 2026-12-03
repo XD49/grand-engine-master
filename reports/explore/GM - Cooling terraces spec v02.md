@@ -17,7 +17,7 @@
 |---|---|---|
 | **S0 Frozen ruin** | Start, and any face not yet woken | Fins rimed, channels choked with ice and salt crust, **frozen ice curtains** where the falls were, ice in the basins, pale-green stains below the drains (ch3 §6). North worst. |
 | **S1 Dry and hot** | After a face's rebuild (first fire for the south) | Stone rebuilt, not renewed. **Fins dry; channels empty, showing old salt lines and green stains**: a dry canal. **There's no water, so no steam: heat shows as shimmer and a fin-root glow** (§3). The empty channels are the visible gap. |
-| **S2 Coolant runs** | **`coolant_on` at T5** (structure v02, ~5–6 h, after the 2nd face wakes; **T5 pending the structure card**). The falls thaw on every face already woken; a face woken later gets its falls in its own rebuild | **The thin pale-green falls come back** on every woken face, tier to tier, into the basins and out by the drains. There is steam where the falls touch hot fins. A face woken later comes back already in S2. |
+| **S2 Coolant runs** | **`coolant_on` at T5, when the first coolant line from the springs feeds the engine (not a module), and on for good after that** (structure v02, ~5–6 h, after the 2nd face wakes; **T5 pending the structure card**). The falls thaw on every face already woken; a face woken later gets its falls in its own rebuild | **The thin pale-green falls come back** on every woken face, tier to tier, into the basins and out by the drains. There is steam where the falls touch hot fins. A face woken later comes back already in S2. |
 
 - **I take the OL's suggestion:** the fins stay dry and frozen until coolant arrives, so the falls coming back is the cooling tier's visible reward.
 - **Systems confirmed:** the gate is T5, and the look reads one flag, `coolant_on`. Before T5, even woken faces keep frozen falls (the ice curtains stay; the channels behind them are dry).
@@ -26,11 +26,13 @@
 | Heat (A1) | Before T5 (S1, no water) | T5 on (S2, falls run) |
 |---|---|---|
 | **Cold** | Frost on the fins; the falls frozen | The falls frozen at the edges, slowing to drips; frost on the fins |
-| **Base / Running** | A faint heat shimmer from the exhaust tier | Thin wisps of steam |
+| **Base** (internal state name "Running"; never shown to the player) | A faint heat shimmer from the exhaust tier | Thin wisps of steam |
 | **Hot** | Strong shimmer; a dull glow at the fin roots on the top tiers | Heavy steam off the fins and falls |
+| **Cooling** (the cooling window) | The shimmer fading down the tiers | The falls run clear; the steam fades |
 | **Near the red line** | Every tier glows at the fin roots and the air wavers | A hard, roaring plume; **the falls boil** (a tie to D19, "the boiling river") |
 | **Meltdown** | A flash of glow, then dark | A burst, then **nothing for 25 s** (Systems) |
 
+- Banked fire and Steam lines only change how long each state lasts; the display follows automatically (Systems 12-04).
 - It reads only what the heat curve and the upgrades already say. Sound gets a free layer (trickle, hiss, boil, silence).
 
 ## 4. Must NOT break (Art's function check must PASS on all of these)
