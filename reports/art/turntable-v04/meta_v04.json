@@ -1,0 +1,34 @@
+{
+ "drop_phases_deg": {
+  "arrive": -35.0,
+  "wait": -20.0,
+  "open": 5.0,
+  "low_until": 10.0,
+  "lift_until": 20.0,
+  "window": 55.0
+ },
+ "drop_dip_m": 0.1,
+ "hover_above_target_m": 0.3,
+ "wait_s": 0.139,
+ "window_s": 0.382,
+ "gfps": 30,
+ "nt": 3,
+ "layout": "single",
+ "same": false,
+ "turn_s": 2.5,
+ "s_per_item": 0.833,
+ "rim_r": 0.45,
+ "tong_head_w": 0.24,
+ "max_z": {
+  "BarItem": 1.04,
+  "OreItem": 1.122,
+  "TTIn": 1.325,
+  "TTOut": 1.325
+ },
+ "hero_t": 0.6211111111111112,
+ "corner_t": 0.9722222222222223,
+ "gauge_label_uv": [
+  0.9366301894187927,
+  0.3254626393318176
+ ]
+}
