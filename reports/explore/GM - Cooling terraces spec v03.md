@@ -36,7 +36,7 @@
   - Exhaust **0.45 m** (knee).
   - Art rounds each band to a whole number of courses so its landing lands **exactly** on the locked height; adjust each course by up to ±0.1 m, never a landing.
 - **Expected total: about 24–32 courses** from the plaza to the top landing. That's enough for fine horizontal lines at 110 m, with the Master no higher than one or two courses.
-- **Profile:** each course has a **vertical face** (crisp lines at a distance) and steps back **~0.35 m**, so the **band reads battered ~10° inward** as a whole. The landings stay at their locked widths. The corner buttress ridges run unbroken up to the towers.
+- **Profile (REVISED by GM 12-04, after Art's terraces v01 board; the director gave GM the step profile):** each course has a **vertical face** and steps back **in proportion to its height: 0.35 / 0.29 / 0.21 / 0.17 m** (Intake / Compression / Power / Exhaust), so **every band reads as one batter of ~21°**. My first numbers clashed: 0.35 m on a 0.44 m course is a 38° stair, and ~10° on 0.9 m courses gives steps too thin to read. **Landing heights stay locked**; their outer edges move in 0.58–0.70 m (Art's function check: PASS, 0 seats or people points lost). This replaces the "~10°" in the signed shape line above for the course profile. The corner buttress ridges run unbroken up to the towers.
 - **Blocks:** each course is laid in **long blocks, 2–4 m**, with staggered joints. That's few, huge pieces per course and many courses: big blocks, small against the whole.
 - **Detail at three scales:**
   1. the bands and landings (110 m);
