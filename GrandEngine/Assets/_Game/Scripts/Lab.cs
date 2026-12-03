@@ -34,8 +34,8 @@ namespace GrandEngine
         public override int RawState { get { int b = BaseState; return b > 0 ? b : items.Count == 0 ? 4 : 0; } }
         public override bool OutputsTo(Vector2Int to) => false;
         public override bool CanTake(OreType t, Vector2Int from) => Accepts(t);
-        public override void Take(OreType t, Vector2Int from) => items.Add(t);
-        public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); return t; }
+        public override void Take(OreType t, Vector2Int from) { items.Add(t); Touch(); }
+        public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Touch(); return t; }
         public override List<OreType> Drain() { var l = new List<OreType>(items); items.Clear(); return l; }
         public override void OnWreck() { }
         void OnDestroy() => All.Remove(this);
@@ -52,7 +52,7 @@ namespace GrandEngine
         public static bool TakeOne(OreType t)
         {
             foreach (var l in All)
-                if (l && !l.wrecked) { int i = l.items.IndexOf(t); if (i >= 0) { l.items.RemoveAt(i); return true; } }
+                if (l && !l.wrecked) { int i = l.items.IndexOf(t); if (i >= 0) { l.items.RemoveAt(i); l.Touch(); return true; } }
             return false;
         }
     }

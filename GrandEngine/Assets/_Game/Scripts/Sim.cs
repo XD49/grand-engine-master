@@ -17,11 +17,14 @@ namespace GrandEngine
         public static float Time => TickNo * Dt;   // sim seconds since the world started
         public static float Alpha => acc * Hz;     // 0..1: how far the frame is between the last step and the next (for views)
         public static int StepsLastFrame { get; private set; }
+        public static int TickedLastStep { get; private set; } // day 8: buildings that ran their tick (the rest slept)
+        public static long Ticked { get; private set; }
+        public static long Slept { get; private set; }
         public static long Dropped { get; private set; }
 
         static float acc;
 
-        public static void Reset() { TickNo = 0; acc = 0f; StepsLastFrame = 0; Dropped = 0; Cmds.Reset(); }
+        public static void Reset() { TickNo = 0; acc = 0f; StepsLastFrame = 0; Dropped = 0; Ticked = Slept = 0; TickedLastStep = 0; Cmds.Reset(); }
 
         public static void Advance(float frameDt)
         {
@@ -39,10 +42,25 @@ namespace GrandEngine
         {
             Cmds.ApplyAll();
             Deposit.TickAll();
-            float dt = Dt;
-            var list = Grid.all;
-            for (int i = 0; i < list.Count; i++) if (!list[i].wrecked) list[i].Tick(dt * Power.At(list[i]));
+            Building.SleepOn = Knobs.Get("sim_sleep", 1f) > 0.5f;
+            TickBuildings(Dt, true);
             TickNo++;
+        }
+
+        // every awake building, in Grid order (day 8: sleepers are skipped; the tests call this without the heat field)
+        public static void TickBuildings(float dt, bool heat)
+        {
+            Belts.Ensure(); // the belt lines are rebuilt here, before anything ticks, so a new line end is never left asleep
+            var list = Grid.all; int n = 0;
+            bool sleep = Building.SleepOn;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var b = list[i];
+                if (b.wrecked) continue;
+                if (sleep && b.asleep) { Slept++; continue; }
+                b.Tick(heat ? dt * Power.At(b) : dt); n++;
+            }
+            TickedLastStep = n; Ticked += n;
         }
     }
 }

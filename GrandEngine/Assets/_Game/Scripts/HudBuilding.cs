@@ -115,7 +115,7 @@ namespace GrandEngine
             }
             PutFromCarry(en, t => ch.Accepts(t), t => ch.Take(t, ch.origin), reach, s, x, ref y, w, "You carry (click to put in)");
             GUI.Label(new Rect(x, y, w, 24 * s), "Accepts (none lit = anything). Inserters and your hand obey this:", small); y += 26 * s;
-            if (ToggleRow(ch.Filter, Ore.All, s, x, ref y)) Telemetry.Log("chest_filter", "filter", FilterText(ch.Filter));
+            if (ToggleRow(ch.Filter, Ore.All, s, x, ref y)) { ch.Touch(); Telemetry.Log("chest_filter", "filter", FilterText(ch.Filter)); }
             LimitRow($"Limit {ch.Limit}", s, x, ref y, d => { ch.Limit = Mathf.Clamp(ch.Limit + d, 10, Chest.Cap); Telemetry.Log("chest_limit", "limit", ch.Limit); });
         }
 

@@ -47,7 +47,7 @@ namespace GrandEngine
         public override bool CanRotate => true;
         public override bool OutputsTo(Vector2Int to) => to == Front;
         public override bool CanTake(OreType o, Vector2Int from) => from != Front && Need(o) > 0 && Have(o) < 2 * Need(o);
-        public override void Take(OreType o, Vector2Int from) => held.Add(o);
+        public override void Take(OreType o, Vector2Int from) { held.Add(o); Touch(); }
 
         public override void Tick(float dt)
         {
@@ -61,10 +61,12 @@ namespace GrandEngine
                     t = 0;
                     foreach (var i in R.ins) held.Remove(i);
                     output = R.outT;
+                    Touch();
                 }
             }
             busy = Mathf.MoveTowards(busy, working ? 1f : 0f, dt / 10f);
             Running = working;
+            if (!working && busy <= 0f) Sleep(); // day 8: after the busy readout has run down
         }
 
         // v6.4: clicking opens the recipe book. Changing recipe hands back whatever it held.
@@ -77,6 +79,7 @@ namespace GrandEngine
             foreach (var o in Drain()) en?.Add(o);
             recipe = i;
             t = 0;
+            Touch();
             Telemetry.Log("recipe_set", "recipe", Recipes[i].name, "x", origin.x, "y", origin.y);
         }
 

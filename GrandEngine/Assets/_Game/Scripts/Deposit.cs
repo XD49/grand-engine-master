@@ -189,7 +189,7 @@ namespace GrandEngine
         public override void Tick(float dt)
         {
             var l = L;
-            if (l != null && l.End == this) l.Tick(dt);
+            if (l != null && l.End == this && (!l.asleep || !SleepOn)) l.Tick(dt);
         }
 
         // where an item `pos` (0..1) along this tile is drawn
@@ -215,6 +215,7 @@ namespace GrandEngine
         }
 
         public override void OnWreck() => Drain();
+        public override void Wake() { if (line != null) line.Wake(); } // day 8: a belt tile wakes its line (only the end tile ticks)
     }
 
     // Factorio-style splitter, 2 tiles wide. Items from either input alternate between the two outputs.
@@ -254,11 +255,11 @@ namespace GrandEngine
             return buf.Count < 2 && (from == origin + back || from == origin + Right + back);
         }
 
-        public override void Take(OreType t, Vector2Int from) => buf.Enqueue(t);
+        public override void Take(OreType t, Vector2Int from) { buf.Enqueue(t); Touch(); }
 
         public override void Tick(float dt)
         {
-            if (buf.Count == 0) return;
+            if (buf.Count == 0) { Sleep(); return; }
             var t = buf.Peek();
             bool ok;
             if (filter >= 0)
@@ -269,10 +270,10 @@ namespace GrandEngine
                                : PushBelt(t, origin + Right, RightOut) || PushBelt(t, origin, LeftOut);
                 if (ok) next ^= 1;
             }
-            if (ok) buf.Dequeue();
+            if (ok) { buf.Dequeue(); Touch(); } else Sleep();
         }
 
-        public override void Click() { filter = filter >= Ore.All.Length - 1 ? -1 : filter + 1; FilterVersion++; }
+        public override void Click() { filter = filter >= Ore.All.Length - 1 ? -1 : filter + 1; FilterVersion++; Touch(); }
 
         public override List<OreType> Drain() { var l = new List<OreType>(buf); buf.Clear(); return l; }
         public override void OnWreck() => buf.Clear();
@@ -308,7 +309,7 @@ namespace GrandEngine
         public override bool CanTake(OreType ore, Vector2Int from) => Ore.Raw(ore) && from != Front && input.Count < 2;
         public override bool AltInfo(out string name, out int n, out int cap) { name = "ore"; n = input.Count; cap = 2; return true; }
         public override int RawState { get { int b = BaseState; return b > 0 ? b : output != null ? 5 : input.Count == 0 ? 4 : 0; } }
-        public override void Take(OreType ore, Vector2Int from) => input.Enqueue(ore);
+        public override void Take(OreType ore, Vector2Int from) { input.Enqueue(ore); Touch(); }
 
         public override void Tick(float dt)
         {
@@ -317,9 +318,10 @@ namespace GrandEngine
             if (working)
             {
                 t += dt;
-                if (t >= Tune.SmeltTime) { t = 0; output = Ore.Process(input.Dequeue()); }
+                if (t >= Tune.SmeltTime) { t = 0; output = Ore.Process(input.Dequeue()); Touch(); }
             }
             Running = working;
+            if (!working) Sleep(); // day 8: output blocked, or nothing in
         }
 
         public override List<OreType> Drain()
@@ -354,7 +356,7 @@ namespace GrandEngine
         public override bool CanTake(OreType ore, Vector2Int from) => stock < 3 && ((ore == OreType.Lens && lens < 1) || (ore == OreType.AuriteCut && cut < 2));
         public override bool AltInfo(out string name, out int n, out int cap) { name = "charges"; n = stock; cap = 3; return true; }
         public override int RawState { get { int b = BaseState; return b > 0 ? b : stock >= 3 ? 5 : lens < 1 || cut < 2 ? 4 : 0; } }
-        public override void Take(OreType ore, Vector2Int from) { if (ore == OreType.Lens) lens++; else cut++; }
+        public override void Take(OreType ore, Vector2Int from) { if (ore == OreType.Lens) lens++; else cut++; Touch(); }
         public float Progress => t / Tune.ForgeTime;
         public string Info => $"Charge forge: lens {lens}/1, cut aurite {cut}/2   {Mathf.RoundToInt(Progress * 100)}%   charges waiting {stock}";
 
@@ -364,19 +366,37 @@ namespace GrandEngine
             if (working)
             {
                 t += dt;
-                if (t >= Tune.ForgeTime) { t = 0; lens = 0; cut = 0; stock++; }
+                if (t >= Tune.ForgeTime) { t = 0; lens = 0; cut = 0; stock++; Touch(); }
             }
             Running = working;
+            if (!working) Sleep();
         }
 
-        public int Collect() { int n = stock; stock = 0; return n; }
+        public int Collect() { int n = stock; stock = 0; Touch(); return n; }
 
         public override void OnWreck() { stock = 0; lens = 0; cut = 0; }
     }
+    // Day 8: the drill's buffer. Same calls as a Queue; taking from it wakes the drill and its neighbours.
+    public sealed class OreQueue : IEnumerable<OreType>
+    {
+        readonly Queue<OreType> q = new Queue<OreType>();
+        readonly Building owner;
+        public OreQueue(Building o) { owner = o; }
+        public int Count => q.Count;
+        public OreType Peek() => q.Peek();
+        public void Enqueue(OreType t) { q.Enqueue(t); owner.Touch(); }
+        public OreType Dequeue() { var t = q.Dequeue(); owner.Touch(); return t; }
+        public void Clear() { q.Clear(); owner.Touch(); }
+        public Queue<OreType>.Enumerator GetEnumerator() => q.GetEnumerator();
+        IEnumerator<OreType> IEnumerable<OreType>.GetEnumerator() => q.GetEnumerator();
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => q.GetEnumerator();
+    }
+
     public class Drill : Building
     {
         public Deposit deposit;
-        public readonly Queue<OreType> buffer = new Queue<OreType>();
+        OreQueue q;
+        public OreQueue buffer => q ?? (q = new OreQueue(this)); // day 8: taking from it wakes the drill
         float t;
         int rr;
         public int charges;
@@ -415,6 +435,7 @@ namespace GrandEngine
         public override void Tick(float dt)
         {
             Spinning = buffer.Count < 6 && dt > 0f;
+            if (buffer.Count >= 6) { Sleep(); return; } // day 8: full, until someone takes from it
             if (buffer.Count < 6)
             {
                 t += dt;
