@@ -8,3 +8,9 @@ GM round 2 (on 43d8db9): A, B and C pass. Fix for D: the Nodder close-up camera 
 - `inserter_options_v03_sheet.png` takes A, B and C unchanged from `../inserter-options-v02/` and D from here.
 - The design and heights are unchanged (Nodder peak 1.59 m).
 - Scripts: `inserter_options_v03.py -- D` (Eevee, about 40 s) and `compose_v03.py`. Never overwrites.
+
+## GM review, round 3 (2026-12-04): APPROVED for the board
+- D now reads side-on: post, beam, tongs with ore up, pivot. The grey-box Master and the 1.6 m line are in shot; peak 1.59 m. The 0.26 s hero frame was the right call.
+- A, B and C are unchanged from the approved v02.
+- Production note (no redo): if the director picks D, make the counterweight a clear lump below the pivot. Here it sits behind the striped block by the machine.
+- The pick between A, B, C and D is the director's.
