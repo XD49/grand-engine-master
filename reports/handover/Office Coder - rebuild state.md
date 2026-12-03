@@ -1,6 +1,114 @@
-# Office Coder - rebuild state after Brief 7 (2026-12-04)
+# Office Coder - rebuild state (2026-12-04, after Office briefs 7, 8 and 9)
 
-## State
+## Office brief 9 hand-back (Fri 12-04)
+| branch | sha | what |
+|---|---|---|
+| **coder1/sim-split** | **c420734** (code) | item 1 test hygiene, on top of 1a6a920 (brief 8 bot guard). This note is in the commit after it. |
+| **coder1/third-person** (new, cut from c420734) | **30db3f1** | item 2 third person part 1: the ViewMode split |
+
+### Item 1: the play-mode state leak (c420734)
+- **Cause:** play mode here skips the domain reload (Enter Play Mode Options), so a bot run leaves the game's statics as the run ended.
+  - The culprit was the omen. Bot run `06-08` drew "Sluggish Belts" (`Omens.BeltMult` 0.6), and `BeltTests.Inserter_PicksMidLine...` then lost an item (20 vs 19).
+  - Reproduced by setting `Omens.BeltMult = 0.6` by hand.
+  - The Tech speed multipliers (crude 0.5 after `Tech.Reset`) leak the same way, but alone they don't break a test.
+- **Fix:** test-side, because the game resets these itself at game start (`Shift` → `Omens.Clear`, `Tech.Reset`). The tests assumed a fresh editor.
+  - `Editor/Tests/FreshStatics.cs` sets `Tech.Belt/Inserter/Arm/DrillMult` and `Omens.Belt/Copper/AuriteMult` to 1 for each Belt, Sim and Sleep test, and puts the old values back after.
+- **Check:** bot 20 x1, then tests in the same editor: 47 pass + 1 skip, twice. Also passes with the omen and crude speeds set by hand, and the values come back after.
+
+### Item 2: third person part 1, the ViewMode split (30db3f1)
+- `public enum ViewMode { Third, Build }` and `IsoCamera.Mode` (static, default `Build`), with `IsoCamera.Third`. The camera owns them.
+- `Fight.On` now only means "gun out / strokes armed".
+- **Part 1 changes nothing a player sees:**
+  - The default view is Build (iso).
+  - Fight sets `Mode` at all 4 places it sets `On`: game-start reset, fight key, raid swoop, `ToEngine`. Nothing else writes `Fight.On`.
+- **Count:** 39 reads now, not the plan's 42 in 18 files (counted before the rebuild): 31 in 13 files plus 8 inside `Fight.cs`. Gleaner, Nest, Fronts and Gasket don't read `Fight.On` any more.
+- **Checks (GE-third-office worktree, one editor):**
+  - compile clean
+  - tests 47 + 1 skip
+  - bench identical: A 162 bars, B steady 3.237/s, C 331, D steady 3.235/s
+  - tutorial PASS, with the same output as the merge-check run
+  - bot 20 x2 (`06-36`, `06-40`): ships 12 / 13, flameouts 0, meltdowns 0, integrity 100, inside the new range
+  - fight smoke `run.sh fight` (new, `tools/bot/fight.cs`): PASS. Fight key gives On + Third with blend 1; a raid with 40 shots and 16 hits; fight key back gives Build with blend 0; `ToEngine` gives Build.
+  - Logs: `reports/playtest/office-brief9-third-person-part1-checks.txt`, plus the bot and tutorial logs (on coder1/third-person).
+  - Run `06-40` built 4, not 5: the copper drill never came, because the run was copper-short. Known bot variance: 2 of the 42 earlier bot 20 runs did the same, including `23-07` on sim-split before this change.
+
+**The Fight.On sort (every read)**
+Rule: **camera** = only what's about the view itself (camera blend, mouse-look and cursor, body facing, placing buildings, iso hover info, burn camera). Everything else stays **fighting**. The HUD and key choices aren't mine (brief), so HUD declutter stays fighting and is listed as a part-2 question.
+
+| file:line (on 30db3f1) | read | sort | now reads |
+|---|---|---|---|
+| Fight.cs:116 | `PlayerLook`: the body faces the aim yaw | camera | `IsoCamera.Third` |
+| Fight.cs:189 | camera `Blend` toward third person | camera | `IsoCamera.Third` |
+| Fight.cs:190 | `look`: mouse-look + cursor lock | camera | `IsoCamera.Third` |
+| Fight.cs:191, 194, 209, 210 | aim, reload, fire (were `look`) | fighting | `armed = look && On` |
+| Fight.cs:179, 187, 655 (`if (!On)`), 657 | the toggle, swoop, `ToEngine` guards | fighting | `On` (each write also sets `Mode`) |
+| Builder.cs:57 | no building in fight mode | camera | `IsoCamera.Third` (build only in Build) |
+| HudAlt.cs:93 | Alt overlay held | camera | `IsoCamera.Third` |
+| HudAlt.cs:106 | Alt overlay drawn | camera | `IsoCamera.Third` |
+| HudAlt.cs:76 | only warning icons in fight mode | fighting | `Fight.On`; **Q1** |
+| IsoCamera.cs:115 | relic/burn view not in fight mode | camera | `IsoCamera.Third` |
+| IsoCamera.cs:184 | `burnView` not in fight mode | camera | `IsoCamera.Third` |
+| BotPlayer.cs:1003, 1004 | `EnterFight` / `LeaveFight` (tap the fight key) | fighting | `Fight.On` |
+| Engineer.cs:134 | dash (Overdrive) in fight mode | fighting | `Fight.On` |
+| Engineer.cs:149 | engine keys when not fighting (Q/E stroke clash) | fighting | `Fight.On` |
+| Engineer.cs:173 (x2) | ignite from fight mode: `ToEngine`, rev lock | fighting | `Fight.On` |
+| Engineer.cs:180 | combo arm on right-click (right = aim) | fighting | `Fight.On` |
+| Engineer.cs:210 | no rev lock in fight mode | fighting | `Fight.On`; **Q2** |
+| Engineer.cs:234 | body turns to aim while aiming/firing | fighting | `Fight.On` |
+| HudFight.cs:96 | crosshair | fighting | `Fight.On` |
+| HudFight.cs:126 | strike-call prompt | fighting | `Fight.On` |
+| HudFight.cs:140 | health plate | fighting | `Fight.On` |
+| HudFight.cs:157 | the mag | fighting | `Fight.On` |
+| HudV1.cs:43 | hotbar hides | fighting | `Fight.On`; **Q1** |
+| HudV1.cs:45, 46 | fight hint on entering | fighting | `Fight.On` |
+| HudV1.cs:123 | objective line dims | fighting | `Fight.On`; **Q1** |
+| HudV1.cs:198 | trays plate folds into the gauge | fighting | `Fight.On`; **Q1** |
+| HudV1.cs:226 | carry plate gives way to the health plate | fighting | `Fight.On` |
+| HudWindows.cs:283 | craft queue hides | fighting | `Fight.On`; **Q1** |
+| MarkUp.cs:131 | telemetry field "fight" | fighting | `Fight.On` |
+| RevGauge.cs:33 | rev gauge hidden in fight mode | fighting | `Fight.On`; **Q2** |
+| SoundSet.cs:37, 50 | factory sound ducks in a fight | fighting | `Fight.On` |
+| StrikeCall.cs:90 | strike call usable | fighting | `Fight.On` |
+| Tutorial.cs:279 | raid step | fighting | `Fight.On` |
+
+- `Fight.Aiming` (IsoCamera FOV and distance) is the gun, so it stays.
+- `Fight.Yaw/Pitch/Blend` are camera state but still live in `Fight.cs`. Moving them into the camera is part 2 (Coder 2's file).
+
+**Design questions for part 2 (not decided here, per the brief):**
+- **Q1, HUD in third person without the gun:** these hide or dim today in "fight mode": hotbar (HudV1:43), objective line (:123), trays plate (:198), craft queue (HudWindows:283), and state icons down to warnings only (HudAlt:76).
+  - With Third as the default, should that follow the view (Third) or the gun (`Fight.On`)? Left on the gun, so part 1 changes nothing. UI / home decide.
+- **Q2, the burn from third person:** the rev lock (Engineer:210) and the rev gauge (RevGauge:33) switch off in fight mode.
+  - Today ignite from fight mode leaves it (`ToEngine`), so they never meet. With Third as the default, part 2 must decide whether ignite also puts the view somewhere (the F rev view already glides).
+
+**Coder 2 line list (`Fight.cs` only; Gleaner, Nest, Fronts and Gasket are untouched).** These are the lines on 30db3f1; every one is a mechanical swap:
+- 116: `if (On)` → `if (IsoCamera.Third)` (PlayerLook)
+- 160: `On = false;` + `IsoCamera.Mode = ViewMode.Build;` (the game-start reset)
+- 179: `On = !On;` + `IsoCamera.Mode = On ? ViewMode.Third : ViewMode.Build;`
+- 187: `On = true;` + `IsoCamera.Mode = ViewMode.Third;` (raid swoop)
+- 189: `Blend` toward `IsoCamera.Third ? 1 : 0` (was `On`)
+- 190: `bool look = IsoCamera.Third && ...` (was `On && ...`)
+- 191: new `bool armed = look && On;`
+- 194: `Aiming = armed && In.RightHeld;` (was `look &&`)
+- 209: reload `if (armed && ...)` (was `look`)
+- 210: fire `if (armed && ...)` (was `look`)
+- 657: `ToEngine`: `On = false;` + `IsoCamera.Mode = ViewMode.Build;`
+
+**What part 2 (home Coder 1) starts from:**
+- Branch coder1/third-person at 30db3f1.
+- `IsoCamera.Mode` is the one switch for the view. For the B switch, set `Mode` without touching `Fight.On`.
+- For the Third default, set `ViewMode.Third` in Fight.cs:160 (the reset) and stop the fight key from also setting `Mode` (Fight.cs:179/187/657). Those 4 places are where the coupling lives.
+- The camera already follows `Mode` (Blend, mouse-look, the burn camera), Builder only builds in Build, and the gun needs `Fight.On`. So Third without the gun means walking with mouse-look and no shooting.
+- Answer Q1/Q2 first.
+- Moving Yaw/Pitch/Blend into the camera, and the stroke-key rule, is Coder 2.
+- `run.sh fight` will need updating once the fight key no longer switches the view.
+
+### Unity / GPU log (this PC, UTC, 12-03)
+- **Brief 8:** 22:44:57 → 23:14:33, ≈ 30 min (bot 20 x6, tests)
+- **Brief 9:** 23:19:10 → 23:31:14 (sim-split: bot 20 x2, tests), then 23:34:42 → 23:46:49 (GE-third-office: tests, bench, tutorial, bot 20 x2, fight smoke). ≈ 24 min.
+- **Total since Brief 7:** ≈ 54 min, one editor at a time. Unity is closed. All play-mode work ended at 23:47 UTC (06:47 +07), before 09:00 +07. No ComfyUI or Blender.
+- **New worktree:** `D:\Game Dev\Grand Engine Master\GE-third-office` (coder1/third-person), with its Library copied from GE-rebuild-office (1.4 GB).
+
+## Brief 7 state
 - **coder1/sim-split**, pushed. Last code commit 2802213; this note is in the commit after 57f8e49.
 - **Brief 7 is done, all four items:**
 
