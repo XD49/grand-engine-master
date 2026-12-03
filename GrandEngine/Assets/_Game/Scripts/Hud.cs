@@ -27,6 +27,7 @@ namespace GrandEngine
         {
             System.Action<string, Color> f = (s, c) => { flash = s; flashColor = c; flashT = 2.6f; };
             EngineCore.I.Flash = f;
+            Cmds.OnResult += OnCmd;
             EngineCore.I.OnBar = p => { Shift.I?.Shipped(p); AddFloat(p); }; // v7.3: the quota counts smelted bars (coal is fuel only)
             EngineCore.I.OnMilestone = (bar, m) =>
             {

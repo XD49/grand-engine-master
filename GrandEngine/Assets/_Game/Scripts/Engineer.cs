@@ -335,7 +335,7 @@ namespace GrandEngine
             if (sealHere && Fight.CanBreach)
             {
                 mineProgress = actT / Fight.BreachHold;
-                if (actT >= Fight.BreachHold) { actT = 0; mineProgress = 0; Fight.StartBreach(sideHere); }
+                if (actT >= Fight.BreachHold) { actT = 0; mineProgress = 0; Cmds.Send(new Cmd { kind = CmdKind.Breach, a = sideHere }); }
                 return;
             }
             if (pile)

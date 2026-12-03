@@ -199,7 +199,7 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 24 * s), ins.Filtered ? $"Filter: only {FilterText(ins.Filter).Replace(' ', ',')}" : "No filter: it moves anything the front accepts.", small); y += 26 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), "Lift only these (none lit = anything). Good for starting a bus from a mixed chest:", small); y += 26 * s;
             var f = (bool[])ins.Filter.Clone();
-            if (ToggleRow(f, Ore.All, s, x, ref y)) { for (int i = 0; i < f.Length; i++) ins.SetFilter((OreType)i, f[i]); Telemetry.Log("inserter_filter", "filter", FilterText(f)); }
+            if (ToggleRow(f, Ore.All, s, x, ref y)) { for (int i = 0; i < f.Length; i++) if (f[i] != ins.Filter[i]) Cmds.Send(new Cmd { kind = CmdKind.SetFilter, id = ins.id, a = i, b = f[i] ? 1 : 0 }); Telemetry.Log("inserter_filter", "filter", FilterText(f)); }
         }
     }
 }

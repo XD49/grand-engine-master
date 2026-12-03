@@ -52,7 +52,8 @@ namespace GrandEngine
     // Anything on the grid that can hold, move or use ore.
     public abstract class Building : MonoBehaviour
     {
-        public int id; // stable sim id (Grid.Register gives it); 0 = not registered yet
+        [System.NonSerialized] public int id; // stable sim id (Grid.Register gives it); 0 = not registered yet. Not serialized, so
+        // Instantiate() or a saved scene/prefab never copies an id (a copy would skip Register's id and overwrite byId).
         public BKind kind;
         public Vector2Int origin;
         public Vector2Int size = Vector2Int.one;

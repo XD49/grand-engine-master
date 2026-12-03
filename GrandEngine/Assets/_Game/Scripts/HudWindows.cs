@@ -56,6 +56,16 @@ namespace GrandEngine
         }
 
         // MarkUp: the note was saved
+        // The sim's answer to this player's commands (rebuild co-op days +1/+2): research started or queued.
+        void OnCmd(Cmd c, CmdResult r)
+        {
+            if (this == null || c.player != 0 || c.kind != CmdKind.Research || c.a < 0 || c.a >= Tech.Nodes.Length) return;
+            var nd = Tech.Nodes[c.a];
+            if (r.code == 1) { flash = "RESEARCHING: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }
+            else if (r.code == 2) { flash = "QUEUED: " + nd.name.ToUpper(); flashColor = new Color(0.6f, 0.8f, 1f); flashT = 1.5f; }
+        }
+        void OnDestroy() { Cmds.OnResult -= OnCmd; }
+
         public void Noted(string what) { flash = "NOTED: " + what; flashColor = new Color(0.6f, 0.9f, 1f); flashT = 1.5f; }
 
         // ---------- drawing ----------
@@ -367,9 +377,7 @@ namespace GrandEngine
                 Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ResearchTime(nd) - Tech.ActiveT:0}s left." : (need.Length > 0 ? "Needs: " + need + "\n" : "") + $"Costs {Tech.CostText(nd, true)}, takes {Tech.ResearchTime(nd):0}s.\n(The number in brackets is what you carry.)") + tail);
                 if (Clicked(r) >= 0 && (queued || canQ))
                 {
-                    int got = Tech.Click(nd);
-                    if (got == 1) { flash = "RESEARCHING: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }
-                    else if (got == 2) { flash = "QUEUED: " + nd.name.ToUpper(); flashColor = new Color(0.6f, 0.8f, 1f); flashT = 1.5f; }
+                    if (!Cmds.IsPending(CmdKind.Research)) Cmds.Send(new Cmd { kind = CmdKind.Research, a = Cmds.NodeIndex(nd) }); // the flash comes back in OnCmd
                 }
             }
             GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), (Tech.Queue.Count > 0 ? $"Queue: {Tech.Queue.Count} waiting (next: {Tech.Waiting.name}).  " : "") + "Click nodes to start or queue them (chains are fine); click a queued node to remove it.  Embers come from shipping out of the red.   T / ESC close", small);
@@ -405,7 +413,7 @@ namespace GrandEngine
                     ix += 158 * s;
                 }
                 if (!on) GUI.Label(new Rect(ix + 6 * s, r.y + 46 * s, 260 * s, 30 * s), $"Research \"{(i == 1 ? "Electronics" : i == 2 ? "Optics" : "Automation")}\" (T)", small);
-                if (Clicked(r) >= 0 && on) { a.SetRecipe(i); }
+                if (Clicked(r) >= 0 && on) Cmds.Send(new Cmd { kind = CmdKind.SetRecipe, id = a.id, a = i });
                 y += 96 * s;
             }
             GUI.Label(new Rect(p.x + 16 * s, p.yMax - 34 * s, pw, 26 * s), "Click a recipe to set it (what it held comes back to you).   ESC close", small);

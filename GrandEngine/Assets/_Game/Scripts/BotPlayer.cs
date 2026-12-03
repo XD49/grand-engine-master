@@ -202,13 +202,15 @@ namespace GrandEngine
         // and labs. The bot queues bot_research_window techs at a time (0 = all) and adds the next as each lands.
         void TopUpResearch()
         {
+            if (Cmds.IsPending(CmdKind.Research)) return; // one at a time: a second click on a queued node would take it out
             int win = Knobs.GetI("bot_research_window", 1); if (win <= 0) win = Wishlist.Length;
             foreach (var id in Wishlist)
             {
                 if (Tech.Queue.Count + (Tech.Active != null ? 1 : 0) >= win) return;
                 var n = Tech.Find(id);
                 if (n == null || Tech.Done.Contains(id) || Tech.Queue.Contains(n) || Tech.Active == n) continue;
-                Tech.Click(n);
+                Cmds.Send(new Cmd { kind = CmdKind.Research, a = Cmds.NodeIndex(n) });
+                return; // the next one after the sim has taken this one
             }
         }
         void Want()
@@ -588,7 +590,7 @@ namespace GrandEngine
             yield return Place(BKind.Inserter, new Vector2Int(x, (B - 2)), 2);
             yield return Place(BKind.Assembler, new Vector2Int(x, (B - 3)), 2);
             gearAsm = Grid.At(new Vector2Int(x, (B - 3))) as Assembler;
-            if (gearAsm) gearAsm.SetRecipe(0);
+            if (gearAsm) yield return Act(new Cmd { kind = CmdKind.SetRecipe, id = gearAsm.id, a = 0 });
             yield return PlaceBelt(new Vector2Int(x, (B - 4)), 2);
             yield return Place(BKind.Inserter, new Vector2Int(x, (B - 5)), 2);
             yield return Place(BKind.Chest, new Vector2Int(x, (B - 6)), 0);
@@ -599,17 +601,25 @@ namespace GrandEngine
             var so = AsmLayout(true); if (so == null) { Note("no room for the circuit line"); yield break; }
             int s = so.Value, x = outChest.origin.x, cx = x + 2 * s, toward = s > 0 ? 1 : 3;
             yield return Place(BKind.Inserter, new Vector2Int(x + s, (B - 1)), toward);
-            if (Grid.At(new Vector2Int(x + s, (B - 1))) is Inserter fi) { fi.SetFilter(OreType.IronBar, true); fi.SetFilter(OreType.CopperBar, true); }
+            if (Grid.At(new Vector2Int(x + s, (B - 1))) is Inserter fi)
+            {
+                Cmds.Send(new Cmd { kind = CmdKind.SetFilter, id = fi.id, a = (int)OreType.IronBar, b = 1 });
+                yield return Act(new Cmd { kind = CmdKind.SetFilter, id = fi.id, a = (int)OreType.CopperBar, b = 1 });
+            }
             for (int y = (B - 1); y >= (B - 4); y--) yield return PlaceBelt(new Vector2Int(cx, y), 2);
             yield return Place(BKind.Inserter, new Vector2Int(cx, (B - 5)), 2);
             yield return Place(BKind.Assembler, new Vector2Int(cx, (B - 6)), 2);
-            if (Grid.At(new Vector2Int(cx, (B - 6))) is Assembler a) a.SetRecipe(1);
+            if (Grid.At(new Vector2Int(cx, (B - 6))) is Assembler a) yield return Act(new Cmd { kind = CmdKind.SetRecipe, id = a.id, a = 1 });
             yield return Place(BKind.Inserter, new Vector2Int(x + s, (B - 6)), toward);
             yield return PlaceBelt(new Vector2Int(cx, (B - 7)), 2);
             yield return Place(BKind.Inserter, new Vector2Int(cx, (B - 8)), 2);
             yield return Place(BKind.Chest, new Vector2Int(cx, (B - 9)), 0);
             if (Grid.At(new Vector2Int(cx, (B - 9))) is Chest c) craftChests.Add(c);
         }
+
+        // Rebuild co-op days +1/+2: the bot is a client. It sends commands like a player and waits for the sim to apply them.
+        IEnumerator Act(Cmd c) { Cmds.Send(c); yield return WaitCmds(); }
+        IEnumerator WaitCmds() { float w = 0; while (Cmds.Pending > 0 && w < 2f) { w += Time.unscaledDeltaTime; yield return null; } }
 
         IEnumerator Place(BKind k, Vector2Int tile, int dir)
         {
@@ -623,6 +633,7 @@ namespace GrandEngine
             yield return null; yield return null;
             In.FakeLeft = false;
             yield return null;
+            yield return WaitCmds();
             b.on = false; In.FakeMouseWorld = null;
             var at = Grid.At(tile);
             if (at == null || at.kind != k) { placeFails++; Note($"place {k} at {tile} failed: {b.Status}"); }
@@ -1082,7 +1093,7 @@ namespace GrandEngine
             In.FakePress(K.Interact);
             float t = 0; while (!Fight.Breaching && t < 4f) { t += Time.deltaTime; yield return null; }
             In.FakeRelease(K.Interact);
-            if (!Fight.Breaching) { if (!Fight.StartBreach(side)) { Note("could not start a breach"); yield break; } }
+            if (!Fight.Breaching) { yield return Act(new Cmd { kind = CmdKind.Breach, a = side }); if (!Fight.Breaching) { Note("could not start a breach"); yield break; } }
             int fails = Fight.BreachFails;
             t = 0;
             EnterFight();

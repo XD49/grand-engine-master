@@ -1,0 +1,205 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // Rebuild step 1, co-op days +1/+2: the one command path. Every player action that changes the world is a small Cmd record
+    // sent into one queue; the sim applies the queue at the start of each fixed step (Sim.Step), on the host. Callers (Builder,
+    // HUD windows, Engineer, tutorial, BotPlayer) never change a sim object directly: they check locally for instant feedback
+    // (ghost colour, deny sound), then Send. Later a client sends the same records over the network; the host re-checks them all.
+    // Records name buildings by sim id or by tile, never by GameObject.
+    public enum CmdKind : byte
+    {
+        Place,      // tile, dir, bkind
+        Remove,     // tile: pick the building back up, its contents into the player's stack
+        Rotate,     // tile; dir < 0 turns it a quarter, dir >= 0 sets it; b = 1: only if it is the last belt this player laid
+                    // (a belt drag turning the tile before; a failed or skipped place must not turn someone else's belt)
+        Rebuild,    // tile of a ruin: build it again from stock
+        ClearRuin,  // tile of a ruin
+        Click,      // id: a building's own toggle (the splitter cycles its filter)
+        SetFilter,  // id, a = ore index, b = 1 on / 0 off (inserter filter)
+        SetRecipe,  // id, a = recipe index (assembler)
+        Research,   // a = node index in Tech.Nodes: start it, queue it, or take it out of the queue
+        Breach,     // a = side: start a breach (the pry bar, held E at a seal)
+        // still direct today, moved on their plan days: insert/take (day 10, windows), engine load/ship and the shift result (+3/+4)
+    }
+
+    public struct Cmd
+    {
+        public CmdKind kind;
+        public int player;      // 0 = the host's own engineer (the only one until networking)
+        public int id;
+        public Vector2Int tile;
+        public int dir, a, b;
+        public BKind bkind;
+        public long tick;       // the sim tick it was sent on (Send fills it)
+        public override string ToString() => $"{kind} p{player} id{id} {tile} dir{dir} a{a} b{b} {bkind}";
+    }
+
+    // What happened to a command once the sim applied it. code: 0 refused, 1 done; Research also 2 = queued.
+    // Research: 1 started, 2 queued, 3 taken out of the queue.
+    public struct CmdResult { public int code; public string why; public bool Ok => code > 0; }
+
+    public static class Cmds
+    {
+        static readonly List<Cmd> queue = new List<Cmd>(), applying = new List<Cmd>();
+        public static int Pending => queue.Count;
+        public static long Sent { get; private set; }
+        public static long Applied { get; private set; }
+        public static long Refused { get; private set; }
+        public static string LastRefusal { get; private set; } = "";
+        // The sender's feedback (HUD flash, bot note). Later: sent back to the client that owns cmd.player.
+        public static event System.Action<Cmd, CmdResult> OnResult;
+
+        public static void Send(Cmd c) { c.tick = Sim.TickNo; queue.Add(c); Sent++; }
+        public static bool IsPending(CmdKind k) { foreach (var c in queue) if (c.kind == k) return true; return false; }
+        public static bool IsPending(CmdKind k, Vector2Int tile) { foreach (var c in queue) if (c.kind == k && c.tile == tile) return true; return false; }
+        public static void Reset() { queue.Clear(); applying.Clear(); Sent = Applied = Refused = 0; LastRefusal = ""; lastBelt.Clear(); }
+
+        // the belt each player laid last (sim id), for a drag turning it (Rotate with b = 1)
+        static readonly Dictionary<int, int> lastBelt = new Dictionary<int, int>();
+        static int LastBelt(int player) => lastBelt.TryGetValue(player, out var id) ? id : 0;
+
+        // Called by Sim.Step before the buildings tick. A command sent while applying (one handler sending another) waits a step.
+        public static void ApplyAll()
+        {
+            if (queue.Count == 0) return;
+            applying.AddRange(queue); queue.Clear();
+            foreach (var c in applying)
+            {
+                CmdResult r;
+                try { r = Apply(c); }
+                catch (System.Exception e) { Debug.LogException(e); r = new CmdResult { why = "error: " + e.Message }; }
+                if (r.Ok) Applied++; else { Refused++; LastRefusal = $"{c.kind}: {r.why}"; }
+                OnResult?.Invoke(c, r);
+            }
+            applying.Clear();
+        }
+
+        static CmdResult Done(int code = 1) => new CmdResult { code = code };
+        static CmdResult No(string why) => new CmdResult { why = why ?? "refused" };
+
+        // The engineer a command acts for. One player today; co-op maps player -> engineer here.
+        public static Engineer Who(int player) => Engineer.I;
+
+        public static CmdResult Apply(Cmd c)
+        {
+            switch (c.kind)
+            {
+                case CmdKind.Place: return Place(c);
+                case CmdKind.Remove: return Remove(c);
+                case CmdKind.Rotate:
+                {
+                    var b = Grid.At(c.tile);
+                    if (b == null || b.wrecked || !b.CanRotate) return No("nothing to turn");
+                    if (c.b == 1 && (b.id == 0 || b.id != LastBelt(c.player))) return No("not the belt just laid");
+                    if (c.dir < 0) b.RotateInPlace(); else { b.dir = c.dir & 3; b.transform.rotation = Grid.Rot(b.dir); }
+                    return Done();
+                }
+                case CmdKind.Rebuild: return Rebuild(c);
+                case CmdKind.ClearRuin: { var r = Ruin.At(c.tile); if (r == null) return No("no ruin"); r.Clear(); return Done(); }
+                case CmdKind.Click: { var b = Grid.Get(c.id); if (b == null || b.wrecked) return No("gone"); b.Click(); return Done(); }
+                case CmdKind.SetFilter:
+                {
+                    if (!(Grid.Get(c.id) is Inserter ins) || c.a < 0 || c.a >= Ore.All.Length) return No("not an inserter");
+                    ins.SetFilter((OreType)c.a, c.b != 0); return Done();
+                }
+                case CmdKind.SetRecipe:
+                {
+                    if (!(Grid.Get(c.id) is Assembler asm)) return No("not an assembler");
+                    int before = asm.recipe; asm.SetRecipe(c.a);
+                    return asm.recipe == c.a ? Done() : No(before == c.a ? "already" : "recipe locked");
+                }
+                case CmdKind.Research:
+                {
+                    var nodes = Tech.Nodes;
+                    if (c.a < 0 || c.a >= nodes.Length) return No("no such research");
+                    bool wasQueued = Tech.Queued(nodes[c.a]);
+                    int got = Tech.Click(nodes[c.a]);
+                    return got > 0 ? Done(got) : wasQueued ? Done(3) : No("not ready"); // 1 started, 2 queued, 3 taken out of the queue
+                }
+                case CmdKind.Breach: return Fight.StartBreach(c.a) ? Done() : No("can't breach here");
+            }
+            return No("unknown command");
+        }
+
+        public static int NodeIndex(Tech.Node n) { var a = Tech.Nodes; for (int i = 0; i < a.Length; i++) if (a[i] == n) return i; return -1; }
+
+        // ---------- the sim side of building (was Builder.TryPlace / Remove / Rebuild) ----------
+        static CmdResult Place(Cmd c)
+        {
+            var en = Who(c.player);
+            if (en == null || en.Dead) return No("no engineer");
+            var k = c.bkind;
+            var dep = Grid.DepositAt(c.tile);
+            bool drill = k == BKind.Drill || k == BKind.BigDrill;
+            var origin = drill && dep ? dep.origin : c.tile;
+            var why = Builder.Check(k, origin, dep, en.transform.position, c.dir, null);
+            if (why != null) return No(why);
+            if (!(k == BKind.Wall && Gasket.WallIsFree(origin))) GameState.Stock[(int)k]--; // foundation walls: foundation_wall_cost_mult
+            Sfx.Place();
+            Telemetry.Placed(k, origin, true);
+            lastBelt.Remove(c.player);
+            if (k == BKind.Belt && Builder.CanCross(origin, c.dir, null))
+            {
+                // drawing a belt across another one turns that tile into a crossing
+                var old = (BeltTile)Grid.At(origin);
+                foreach (var o in old.Drain()) en.Add(o);
+                Grid.Unregister(old);
+                Object.Destroy(old.gameObject);
+                Crossing.Make(origin);
+                return Done();
+            }
+            switch (k)
+            {
+                case BKind.Rack: Rack.Make(origin); break;
+                case BKind.Arm: ComboArm.Make(origin); break;
+                case BKind.Inserter: Inserter.Make(origin, c.dir); break;
+                case BKind.Chest: Chest.Make(origin); break;
+                case BKind.Wall: Wall.Make(origin); break;
+                case BKind.Lab: Lab.Make(origin, c.dir); break;
+                case BKind.Belt: lastBelt[c.player] = BeltTile.Make(origin, c.dir).id; break;
+                case BKind.Splitter: Splitter.Make(origin, c.dir); break;
+                case BKind.Smelter: Smelter.Make(origin, c.dir); break;
+                case BKind.Forge: Forge.Make(origin, c.dir); break;
+                case BKind.Assembler: Assembler.Make(origin, c.dir); break;
+                case BKind.Drill:
+                case BKind.BigDrill: Drill.Place(dep); break;
+            }
+            return Done();
+        }
+
+        // Pick a building back up. Whatever ore it held goes into the player's carry stack (Factorio-style).
+        static CmdResult Remove(Cmd c)
+        {
+            var b = Grid.At(c.tile);
+            var en = Who(c.player);
+            if (b == null || b is EngineCore || en == null) return No("nothing to pick up");
+            var d0 = b.Centre - en.transform.position; d0.y = 0;
+            if (d0.magnitude > Tune.Reach) return No("Too far: walk closer");
+            if (!b.wrecked)
+            {
+                GameState.Stock[(int)b.kind] += b is Crossing ? 2 : 1; // wrecks are scrap; a crossing gives back both belts
+                foreach (var o in b.Drain()) en.Add(o);
+            }
+            if (b is Drill d) { d.deposit.drill = null; GameState.Catalysts += d.TakeCharges(); }
+            Telemetry.Placed(b.kind, c.tile, false);
+            Grid.Unregister(b);
+            Object.Destroy(b.gameObject);
+            return Done();
+        }
+
+        // Raid addendum B: rebuild a ruin. It costs the item again (its full recipe): no refund, no free rebuild.
+        static CmdResult Rebuild(Cmd c)
+        {
+            var r = Ruin.At(c.tile);
+            if (r == null) return No("no ruin");
+            if (GameState.Stock[(int)r.kind] <= 0) return No($"No {GameState.BNames[(int)r.kind].Replace(" x10", "")} to rebuild with: craft one (TAB)");
+            var p = Place(new Cmd { kind = CmdKind.Place, player = c.player, tile = r.origin, dir = r.dir, bkind = r.kind, tick = c.tick });
+            if (!p.Ok) return No(p.why ?? "Can't rebuild here");
+            Telemetry.Log("rebuild", "kind", r.kind.ToString());
+            r.Clear();
+            return Done();
+        }
+    }
+}

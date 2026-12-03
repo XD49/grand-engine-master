@@ -21,7 +21,7 @@ namespace GrandEngine
 
         static float acc;
 
-        public static void Reset() { TickNo = 0; acc = 0f; StepsLastFrame = 0; Dropped = 0; }
+        public static void Reset() { TickNo = 0; acc = 0f; StepsLastFrame = 0; Dropped = 0; Cmds.Reset(); }
 
         public static void Advance(float frameDt)
         {
@@ -34,9 +34,10 @@ namespace GrandEngine
             StepsLastFrame = n;
         }
 
-        // One fixed step of the whole factory (in Grid order, scaled by the heat field, as the per-frame tick did).
+        // One fixed step: the players' commands first (Cmds), then the whole factory (in Grid order, scaled by the heat field).
         public static void Step()
         {
+            Cmds.ApplyAll();
             float dt = Dt;
             var list = Grid.all;
             for (int i = 0; i < list.Count; i++) if (!list[i].wrecked) list[i].Tick(dt * Power.At(list[i]));
