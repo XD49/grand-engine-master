@@ -1,13 +1,14 @@
-﻿# Knocker A, production v01: export checklist
+# Knocker A, production v01: export checklist
 
 Source: the director's Tripo Studio model (`studio-director-v01`), cleaned, rigged and animated by hand in Blender 5.1. No Tripo or Meshy credits.
 
-## Files (all out of git; the Office Lead decides how they reach the Unity coder)
+## Files (the Office Lead decides how they reach the Unity coder)
 
-- `reports/art/tripo/prod-v01/export/KnockerA_rig_v02.fbx`: armature + mesh + all 5 actions
+- **Current: `reports/art/tripo/prod-v01/export/KnockerA_anim_v04.fbx`**: armature + mesh + all 6 actions (adds `punch`). Same rig, mesh, axes and texture as rig v02.
+- Older: `KnockerA_anim_v03.fbx`, `KnockerA_rig_v02.fbx` (5 actions)
 - `reports/art/tripo/prod-v01/export/T_KnockerA_rig_v02.png`: albedo atlas (the FBX names it by file name only, so keep it beside the FBX)
 - `reports/art/tripo/prod-v01/export/T_KnockerA_rig_v02_emit.png`: emission mask (only the slit, #FF3B2E; black elsewhere)
-- Source: `prod-v01/PH_KnockerA_rig_v02.blend` (rig and actions), `prod-v01/PH_KnockerA_prod_clean_v01.blend` (step 1)
+- Source: `prod-v01/PH_KnockerA_anim_v04.blend` (actions, not in git), `prod-v01/PH_KnockerA_rig_v02.blend` (rig), `prod-v01/PH_KnockerA_prod_clean_v01.blend` (step 1)
 
 ## Mesh
 
@@ -37,22 +38,25 @@ Source: the director's Tripo Studio model (`studio-director-v01`), cleaned, rigg
 - Parts per bone: claw_lower 7, claw_upper 3, hammer 63, head 24, hips 25, shin_L 17, shin_R 17, shoulder_R 4, spine 64, thigh_L 12, thigh_R 13.
 - Animation type: Generic (not Humanoid).
 
-## Actions (30 fps; Blender's importer shows each range one frame later, starting at 1)
+## Actions in anim v04 (30 fps; Blender's importer shows each range one frame later, starting at 1)
 
 | Action | Frames | Length | Loop | Notes |
 |---|---|---|---|---|
 | idle | 0-60 | 2.00 s | yes | breathing sway, loop |
-| walk | 0-40 | 1.33 s | yes | in place, 2 steps per loop, about 1.2 m per step; feet contact at 0 (right fwd) and 20 (left fwd) |
-| smash | 0-48 | 1.60 s | no | hit frame 26 (0.87 s): hammer head on the ground in front of the right foot; wind-up top at 16 |
+| walk | 0-40 | 1.33 s | yes | in place, 2 steps per loop, about 1.2 m per step; feet contact at 0 (right fwd) and 20 (left fwd). Built for 1.8 m/s: play at **1.33x** for 2.4 m/s |
+| smash | 0-52 | 1.73 s | no | **hit frame 30 (1.00 s)**: hammer head stops 0.02 m above the ground (v03 sank 0.49 m), 1.44 m in front; wind-up top 18-22 |
+| punch (NEW) | 0-40 | 1.33 s | no | **hit frame 18 (0.60 s)**: claw tip 2.30 m in front; draw-back to 12, aim at 15, forearm fires out 0.5 m 15-18, hold to 24 |
 | hit_react | 0-20 | 0.67 s | no | hit from the front; peak at 4 |
-| death | 0-70 | 2.33 s | no | staggers back, knees buckle at 24, falls forward on its face at 46, small bounce, still from 58 |
+| death | 0-75 | 2.50 s | no | stagger at 5, slump 12-34, topple 34-45, face down at 45, bounce at 49, still from 53 |
 
-**Hit frame: smash frame 26 (0.867 s)**. Put the damage or shake event here. The wind-up top is at frame 16; the swing eases in, so it speeds up into the hit.
+**Hit frames: smash frame 30 (1.00 s, reach 1.2-1.7 m), punch frame 18 (0.60 s, reach 2.3 m).** Put the damage or shake events there. The smash wind-up is 1.0 s and the cycle 1.73 s, as the code follows.
 
-Walk is in place (no root motion); the root and hips stay over the origin. Drive the move speed from code: each step is about 1.2 m (thigh swing +/-20 deg on a 1.8 m leg), 2 steps per 1.33 s loop, so about 1.8 m/s keeps the feet from sliding.
+Walk is in place (no root motion); the root and hips stay over the origin. Drive the move speed from code: each step is about 1.2 m (thigh swing +/-20 deg on a 1.8 m leg), 2 steps per 1.33 s loop, so about 1.8 m/s keeps the feet from sliding. The live Knocker walks at 2.4 m/s: play the walk at 1.33x (same stride, 1.0 s loop), checked in `animref/sbs/walk_133x_v04.gif`.
 
 ## Known limits
 
 - The death fall uses `root` rotation, so turn root motion off in Unity, or the capsule will tip over.
 - The front tabard is on `hips`, so it does not swing on its own.
 - No blend shapes, no IK, no LODs.
+- Smash: the rest pose has the hammer head resting on the ground, so on the way up (frames 40-50) and in the wind-up dip (frame 5) it passes up to 0.06 m under the ground for about 0.2 s. The hit frame is clean.
+- Punch: in the third-person view the claw points almost straight at the camera, so it reads smaller there than in the 3/4 view.

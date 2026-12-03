@@ -34,7 +34,10 @@ MOVES = {
             "again and settles into its stance. Nothing else enters the picture.",
     # round 3 (after s109-s113: hit2 and idle2 static, walk2 melted)
     "hit3": "A sudden blow knocks its head and shoulders backward; it rocks back on its heels, then leans forward again and stands still.",
-    "walk3": "It takes four slow heavy steps forward, lifting each thick leg and planting it down, its body swaying side to side with every step.",
+    # v04 (director's 2nd attack): the small claw arm punches straight forward like a piston
+    "punch": "It pulls its small claw arm back, then punches it straight forward hard, the forearm shooting out like a piston, "
+             "holds it out for a moment, then pulls the arm back to its side. The big hammer arm stays still.",
+    "walk3":"It takes four slow heavy steps forward, lifting each thick leg and planting it down, its body swaying side to side with every step.",
 }
 NEG = ("camera movement, zoom, pan, cut, blurry, melting, morphing body, distorted limbs, extra limbs, extra arms, deformed, flicker, "
        "text, watermark, low quality, cartoon, human, person")

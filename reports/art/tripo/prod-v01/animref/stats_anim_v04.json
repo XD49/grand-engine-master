@@ -1,0 +1,126 @@
+{
+ "fps": 30,
+ "rig": "unchanged rig v02 (12 bones)",
+ "actions": {
+  "smash": {
+   "frames": [
+    0,
+    52
+   ],
+   "seconds": 1.73,
+   "loop": false,
+   "notes": "hit frame 30 (1.00 s), unchanged from v03; the hammer now stops on the ground (v03 sank 0.49 m); head lands 1.44 m in front",
+   "keys": [
+    0,
+    5,
+    18,
+    22,
+    26,
+    30,
+    36,
+    52
+   ]
+  },
+  "punch": {
+   "frames": [
+    0,
+    40
+   ],
+   "seconds": 1.33,
+   "loop": false,
+   "notes": "NEW 2nd attack. Hit frame 18 (0.60 s): the claw arm swings forward and the forearm slides out 0.50 m like a piston, claw tip 2.30 m in front",
+   "keys": [
+    0,
+    12,
+    15,
+    18,
+    24,
+    40
+   ]
+  },
+  "idle": {
+   "frames": [
+    0,
+    60
+   ],
+   "seconds": 2.0,
+   "loop": true,
+   "notes": "unchanged from v03"
+  },
+  "walk": {
+   "frames": [
+    0,
+    40
+   ],
+   "seconds": 1.33,
+   "loop": true,
+   "notes": "unchanged from v03"
+  },
+  "hit_react": {
+   "frames": [
+    0,
+    20
+   ],
+   "seconds": 0.67,
+   "loop": false,
+   "notes": "unchanged from v03"
+  },
+  "death": {
+   "frames": [
+    0,
+    75
+   ],
+   "seconds": 2.5,
+   "loop": false,
+   "notes": "unchanged from v03"
+  }
+ },
+ "hit_frames": {
+  "smash": {
+   "frame": 30,
+   "seconds": 1.0
+  },
+  "punch": {
+   "frame": 18,
+   "seconds": 0.6
+  }
+ },
+ "smash_fix": {
+  "v03_sink_m": 0.49,
+  "crouch_scale": 0.0,
+  "hips_z": 0.0,
+  "hammer_gap_m": 0.02,
+  "head_reach_m": 1.44,
+  "lowest_over_clip": {
+   "m": -0.061,
+   "frame": 45
+  },
+  "before_recovery_keys": {
+   "m": -0.061,
+   "frame": 45
+  },
+  "recovery_keys_outward_deg": "none: the rest pose already has the hammer head on the ground, so small swings near rest dip a few cm (tried outward-swing keys, too jittery)"
+ },
+ "punch": {
+  "reach_target_m": 2.3,
+  "reach_m": 2.3,
+  "aim_reach_m": 1.844,
+  "piston_slide_m": 0.5,
+  "forearm_offset_at_hit_m": -0.256,
+  "claw_upper_deg": -75.0,
+  "timing": {
+   "ant": 12,
+   "hit": 18,
+   "hold": 24,
+   "end": 40,
+   "aim": 15
+  },
+  "ref": "refs/punch_threeqc_s117 (hit f14 @24, usable to f46)"
+ },
+ "third_person": "frames_v04/tp_<action>: 28 mm camera at eye height 1.7 m, behind and left of a 1.8 m Master stand-in 2.6 m in front of the Knocker (inside punch reach)",
+ "walk": "unchanged; at 1.33x playback the loop is 1.0 s and covers 2.4 m/s with the same stride",
+ "frames_rendered": 270,
+ "minutes": 0.51,
+ "fbx": "KnockerA_anim_v04.fbx",
+ "texture": "export/T_KnockerA_rig_v02.png (+ _emit), unchanged"
+}
