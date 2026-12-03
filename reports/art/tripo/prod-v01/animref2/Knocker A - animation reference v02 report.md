@@ -68,3 +68,8 @@ No credits were used and no paid services (Kling, Tripo, Meshy) were touched.
 | Comparison | 9 clips, 5 s (Wan 5B, Wan 14B, LTX-2.3) | 56.5 |
 | Blender Eevee | logistics mock-up v02 (JOB B), 3 × 75 frames + tests | ~3 |
 | **total** | ComfyUI was up from 23:19 to 00:34 (+07) and is now stopped | **~79** |
+
+## GM review, round 1 (2026-12-04)
+- **APPROVED as a test result:** the pose, and the Wan 2.2 14B smash and punch. Wan 2.2 14B is the pick.
+- **Walk: NOT approved, no usable result.** Marked on `compare_v03/compare_contact_v03_gm1.png` and `compare_v03/compare_walk_v03s_gm1.gif` (made by `mark_gm_round1_v03.py`).
+- GM's next step for the walk: a side-on or locked camera, or keyframe the walk from the rig.
