@@ -71,3 +71,18 @@
 - **Office Art notes (pending the director's sign-off, not briefed):**
   - Grey box v03: stairs 3.0 m wide, Pulpit deck 7.0×3.0 m, deck top 3.9 m.
   - Grey box v04: Lectern 0.55 m back.
+
+## Update 12-04 ~00:45: brief 7 done by the office (coder1/sim-split 51149aa)
+- **Item 1** (985b787): views drawn in one loop; LateUpdate 0.80 → 0.42 ms.
+- **Item 2** (2802213): gen-0 GCs 19 → 7 per 600 frames.
+- **Item 3** (3fd48ad): player-build p95 at x1 4.63 → 4.22 ms, at x8 5.52 → 4.51 ms.
+- **Item 4** (57f8e49): merge check in `reports/handover/Office Coder - merge check.md`.
+  - Passes: tests, bench, tutorial, telemetry, frame time, GUID search, bot 60 #3.
+  - **Open: bot 20 meltdowns in 2 of 6 runs.** Golden is 0, and they were already in the 12-03 rebuild runs. Flameouts 0 is inside our ee8dbe4 range (0-1); the office compared against the old 1-4.
+- **State note:** `reports/handover/Office Coder - rebuild state.md`.
+- **Left before the merge:**
+  1. Meltdown cause: the bot guard or the sim? (Coder 1, home, after Fri noon.)
+  2. PC1 re-takes bot 20/60 with the new bot.
+  3. Coder 2 reviews the line list.
+  4. The director plays 15 minutes.
+  5. The merge into night.
