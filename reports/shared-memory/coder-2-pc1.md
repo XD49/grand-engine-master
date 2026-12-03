@@ -19,3 +19,5 @@ First jobs: ore cluster variation, then the bar drop and sparks fountain, plus t
 
 **Why:** the director wanted multiple coders in parallel. PC1 is a separate machine, so two Unity editors don't slow the main PC or skew its fps numbers.
 **How to apply:** give Coder 2 only jobs that touch different files from Coder 1. Check its branch with git fetch. Clear it when its jobs are done, because it doubles coding tokens. Related: [[team-agents-proposal]], [[pc1-bot-runs]], [[lead-token-management]].
+
+**2026-12-03 restart (director "Yes, restart"):** Coder 2 is fight feel during the factory rebuild, on a fresh coder2/fight cut from the night tip. Order: tier 2 pry bar bug (Fight.cs ~573) → fight feel on fight numbers v1 (hunter pounce/dash, gun punch, tells) → Knocker A live. Hands off: the raid director structure (rewritten later), walls, Building, Grid, belts. Replies over Remote Control may not arrive, so check `git fetch` origin/coder2/fight.
