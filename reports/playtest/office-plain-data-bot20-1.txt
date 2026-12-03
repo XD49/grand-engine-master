@@ -1,0 +1,21 @@
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
+layout Z2 trays + L2 Three Rings  (engine x1.5)  knobs: mine_time_s 0.8 burn_eat_s 2.5 hot_margin 10 first_raid_by_min 12 ignite_min_load 8 world_seed 2 bot_wall_mode 0 bot_hold_side 1 raid_fronts 1
+[01.1m] SKIPPED circuit assembler line: no room or no vein
+[01.1m] SKIPPED big iron drill to a chest: no room or no vein
+[01.1m] SKIPPED second big iron drill to a chest: no room or no vein
+[03.3m] BUILT output inserter + chest for bars
+[03.3m] SKIPPED gear assembler line: no room or no vein
+[04.3m] BUILT third iron drill to a chest
+[05.4m] BUILT fourth iron drill to a chest
+[08.5m] BUILT fifth iron drill to a chest
+[11.6m] BUILT third copper drill to a chest
+[12.0m] RAID: 10 Siphons + 3 Glowplugs from the south (front -22 deg, 32 m) (15 points, haul 74, tell 30.0s, 6 groups over 82s)
+[14.4m] RAID LOST: 13 raiders, 7 killed, 6 got away, 39 ore lost, 0 destroyed of 24, downs 0, shots 294, hits 59, fire_s 29
+[20.0m] FINISH at 20.0 min: stage 2, shipped 3600/6000, research 3/26, labs 0, engine level 3 (nodes 3, cores 1), burns 13 (ships 13, flameouts 0, meltdowns 0), bars forged 151, shifts short/clean/perfect/over 2/24/18/4, built: output inserter + chest for bars, third iron drill to a chest, fourth iron drill to a chest, fifth iron drill to a chest, third copper drill to a chest, place fails 0, teleports 0, integrity 100
+[20.0m] PACE (knobs cost x1 time x1 quota x1 threat x1 rich x1):  tier 1 Automation not reached (target 0:30) |  tier 2 Steel and the east not reached (target 1:45) |  tier 3 The new resource not reached (target 3:30) |  tier 4 The logistics leap not reached (target 5:30)
+[20.0m] FIGHT: raids 1, breaches won 0 failed 0, sides open 1, kills 7, stolen 39 ore (of 927 strikes), downs 0, buildings broken 0, engine bites 0, cracked 0.0%, defend trips 0, raids held/lost 0/1, gun hits 59/294 (20%), tier 1 complete no (14 left), strikes called 0 (short/clean/perfect/over 0/0/0/0) kills 0, stored 0
+[20.0m] DIRECTOR: raids 1, strain in band 2% of the time, held waves 0, strays 0, haul 151; nests made 0 killed 0 (first seen never), nest trips 0, hold trips 1, ship re-presses 0; stroke unlocked False, charge 0%; bot think 0.3 min
+[20.0m] SURGES: strikes 927, twins 84, surges 5, deep 0 (69 ore), swell now 32, pile trips 5
+wrote D:/Game Dev/Grand Engine Master/GE-rebuild-office/reports/playtest/2026-12-03_21-00_bot20.txt/.jsonl
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />

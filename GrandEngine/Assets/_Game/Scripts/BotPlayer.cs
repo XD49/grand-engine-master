@@ -167,9 +167,9 @@ namespace GrandEngine
                 if (BarShort(out var sb2))
                 {
                     if (E.State == EngineState.Idle && !E.Running && E.output.Contains(sb2) && Time.time >= barTakeT) { barTakeT = Time.time + 15f; yield return TakeBars(); continue; } // 15 s apart: never loop on a tray that won't give
-                    Chest oc = null; foreach (var c in outChests) if (c && c.items.Contains(sb2)) oc = c;
-                    if (!oc && outChest && outChest.items.Contains(sb2)) oc = outChest;
-                    if (oc) { Status = "taking bars for research"; yield return TakeAll(oc); continue; }
+                    Chest oc = null; foreach (var c in outChests) if (Building.Live(c) && c.items.Contains(sb2)) oc = c;
+                    if (!Building.Live(oc) && Building.Live(outChest) && outChest.items.Contains(sb2)) oc = outChest;
+                    if (Building.Live(oc)) { Status = "taking bars for research"; yield return TakeAll(oc); continue; }
                 }
                 // 3. craft research parts and buildings we can make right now
                 if (CraftSomething()) { yield return WaitCraft(); continue; }
@@ -271,8 +271,8 @@ namespace GrandEngine
             var held = new Dictionary<OreType, int>();
             foreach (var t in En.carry) held[t] = (held.TryGetValue(t, out var k) ? k : 0) + 1;
             foreach (var o in E.output) held[o] = (held.TryGetValue(o, out var k) ? k : 0) + 1;
-            foreach (var c in outChests) if (c) foreach (var o in c.items) held[o] = (held.TryGetValue(o, out var k) ? k : 0) + 1;
-            if (outChest && !outChests.Contains(outChest)) foreach (var o in outChest.items) held[o] = (held.TryGetValue(o, out var k) ? k : 0) + 1;
+            foreach (var c in outChests) if (Building.Live(c)) foreach (var o in c.items) held[o] = (held.TryGetValue(o, out var k) ? k : 0) + 1;
+            if (Building.Live(outChest) && !outChests.Contains(outChest)) foreach (var o in outChest.items) held[o] = (held.TryGetValue(o, out var k) ? k : 0) + 1;
             var nodes = new List<Tech.Node>(); foreach (var q in Tech.Queue) if (q != Tech.Active) nodes.Add(q);
             foreach (var id in Wishlist) { var n = Tech.Find(id); if (n != null && !Tech.Done.Contains(id) && n != Tech.Active && !nodes.Contains(n)) nodes.Add(n); }
             foreach (var n in nodes)
@@ -332,10 +332,10 @@ namespace GrandEngine
             plans.Add(ExtraDrill("third iron drill to a chest", OreType.Iron));
             plans.Add(new Plan { name = "two labs in the power field", kinds = new[] { BKind.Lab, BKind.Lab }, ok = () => Tech.Unlocked[(int)BKind.Lab], act = () => Labs() });
             // R1c: the tier-1 factory. Gears from engine bars, more iron, then circuits.
-            plans.Add(new Plan { name = "gear assembler line", kinds = new[] { BKind.Inserter, BKind.Assembler, BKind.Belt, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Assembler] && outChest && AsmLayout() != null, skip = () => outChest && AsmLayout() == null, act = () => GearLine() });
+            plans.Add(new Plan { name = "gear assembler line", kinds = new[] { BKind.Inserter, BKind.Assembler, BKind.Belt, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Assembler] && Building.Live(outChest) && AsmLayout() != null, skip = () => Building.Live(outChest) && AsmLayout() == null, act = () => GearLine() });
             plans.Add(ExtraDrill("fourth iron drill to a chest", OreType.Iron));
             plans.Add(ExtraDrill("fifth iron drill to a chest", OreType.Iron));
-            plans.Add(new Plan { name = "circuit assembler line", kinds = new[] { BKind.Inserter, BKind.Inserter, BKind.Inserter, BKind.Inserter, BKind.Assembler, BKind.Belt, BKind.Belt, BKind.Chest }, ok = () => Tech.RecipeOn[1] && gearAsm && AsmLayout(true) != null, skip = () => !gearAsm || AsmLayout(true) == null, act = () => CircuitLine() });
+            plans.Add(new Plan { name = "circuit assembler line", kinds = new[] { BKind.Inserter, BKind.Inserter, BKind.Inserter, BKind.Inserter, BKind.Assembler, BKind.Belt, BKind.Belt, BKind.Chest }, ok = () => Tech.RecipeOn[1] && Building.Live(gearAsm) && AsmLayout(true) != null, skip = () => !Building.Live(gearAsm) || AsmLayout(true) == null, act = () => CircuitLine() });
             plans.Add(BigDrillPlan("big iron drill to a chest", OreType.Iron));
             plans.Add(BigDrillPlan("second big iron drill to a chest", OreType.Iron));
             plans.Add(ExtraDrill("third copper drill to a chest", OreType.Copper));
@@ -509,7 +509,7 @@ namespace GrandEngine
                     yield return Place(BKind.Inserter, ins, 2);
                     for (int y = B - row0 - 1; y > B - bay; y--) yield return Place(BKind.Belt, new Vector2Int(x, y), 2);
                     yield return Place(BKind.Chest, ch, 0);
-                    if (Grid.At(ch) is Chest c0) { if (x == 0 || !outChest) outChest = c0; else outChests.Add(c0); outputLine = true; }
+                    if (Grid.At(ch) is Chest c0) { if (x == 0 || !Building.Live(outChest)) outChest = c0; else outChests.Add(c0); outputLine = true; }
                 }
                 yield break;
             }
@@ -526,7 +526,7 @@ namespace GrandEngine
         }
         Chest outChest;
         readonly List<Chest> outChests = new List<Chest>(); // P2: the iron and copper zone chests (outChest is the centre one)
-        Chest FullestOut() { Chest b = outChest; foreach (var c in outChests) if (c && (!b || c.items.Count > b.items.Count)) b = c; return b; }
+        Chest FullestOut() { Chest b = outChest; foreach (var c in outChests) if (Building.Live(c) && (!Building.Live(b) || c.items.Count > b.items.Count)) b = c; return b; }
         IEnumerator Labs()
         {
             int placed = 0;
@@ -577,7 +577,7 @@ namespace GrandEngine
         bool CircuitRoom(int x, int s) => s != 0 && FreeAll(x + s, (B - 1), (B - 1)) && FreeAll(x + s, (B - 6), (B - 6)) && FreeAll(x + 2 * s, (B - 1), (B - 9));
         int? AsmLayout(bool circuit = false)
         {
-            if (!outChest) return null;
+            if (!Building.Live(outChest)) return null;
             int x = outChest.origin.x;
             if (circuit) return CircuitRoom(x, asmSide) ? asmSide : (int?)null;
             if (!FreeAll(x, (B - 2), (B - 6))) return null;
@@ -593,7 +593,7 @@ namespace GrandEngine
             yield return Place(BKind.Inserter, new Vector2Int(x, (B - 2)), 2);
             yield return Place(BKind.Assembler, new Vector2Int(x, (B - 3)), 2);
             gearAsm = Grid.At(new Vector2Int(x, (B - 3))) as Assembler;
-            if (gearAsm) yield return Act(new Cmd { kind = CmdKind.SetRecipe, id = gearAsm.id, a = 0 });
+            if (Building.Live(gearAsm)) yield return Act(new Cmd { kind = CmdKind.SetRecipe, id = gearAsm.id, a = 0 });
             yield return PlaceBelt(new Vector2Int(x, (B - 4)), 2);
             yield return Place(BKind.Inserter, new Vector2Int(x, (B - 5)), 2);
             yield return Place(BKind.Chest, new Vector2Int(x, (B - 6)), 0);
@@ -715,9 +715,9 @@ namespace GrandEngine
             int feShort = want[(int)OreType.Iron] + wantFeed[(int)OreType.Iron] - En.CountOf(OreType.Iron), cuShort = want[(int)OreType.Copper] + wantFeed[(int)OreType.Copper] - En.CountOf(OreType.Copper);
             // 07-16: a chest that holds the short ore first (the free copper veins in the heat were all drilled; copper only came from chests)
             foreach (var c in craftChests)
-                if (c && c.items.Count >= 4 && (cuShort > 0 && c.items.Contains(OreType.Copper) || feShort > 0 && c.items.Contains(OreType.Iron))) { Status = "emptying a drill chest (short ore)"; yield return TakeAll(c); yield return LoadEngineIfNear(); yield break; }
+                if (Building.Live(c) && c.items.Count >= 4 && (cuShort > 0 && c.items.Contains(OreType.Copper) || feShort > 0 && c.items.Contains(OreType.Iron))) { Status = "emptying a drill chest (short ore)"; yield return TakeAll(c); yield return LoadEngineIfNear(); yield break; }
             foreach (var c in craftChests)
-                if (c && c.items.Count >= 8 && (c.items.Count >= 300 || (feShort <= 0 || c.items.Contains(OreType.Iron)) && (cuShort <= 0 || c.items.Contains(OreType.Copper)) || feShort <= 0 && cuShort <= 0)) { Status = "emptying a drill chest"; yield return TakeAll(c); yield return LoadEngineIfNear(); yield break; }
+                if (Building.Live(c) && c.items.Count >= 8 && (c.items.Count >= 300 || (feShort <= 0 || c.items.Contains(OreType.Iron)) && (cuShort <= 0 || c.items.Contains(OreType.Copper)) || feShort <= 0 && cuShort <= 0)) { Status = "emptying a drill chest"; yield return TakeAll(c); yield return LoadEngineIfNear(); yield break; }
             if (FullestOut() is Chest fo && fo.items.Count >= 10) { Status = "taking bars from the output chest"; yield return TakeAll(fo); yield break; }
             // Systems 12-02: a 1000-ore carry means the hopper is the bottleneck, not mining. Load what we carry before mining more.
             if (E.State == EngineState.Idle && !E.Running && E.ForgeIn < GameState.Hopper && Time.time >= feedBlockT && (CuLoadReady() || CarriedRawForEngine() >= 12)) { yield return LoadEngine(true); yield break; }
@@ -757,7 +757,7 @@ namespace GrandEngine
         {
             yield return WalkTo(c.Centre, 3f);
             // day 11: a take command (newest first, as before); the carry fills when the sim applies it
-            if (c && c.items.Count > 0) { Cmds.TakeOut(c.id, null, c.items.Count, Via.Hand); yield return WaitCmds(); }
+            if (Building.Live(c) && c.items.Count > 0) { Cmds.TakeOut(c.id, null, c.items.Count, Via.Hand); yield return WaitCmds(); }
             Telemetry.Log("chest_take", "item", "all", "n", En.carry.Count);
         }
 
@@ -806,11 +806,11 @@ namespace GrandEngine
         float mendBlockT; bool testDark;
         static bool Mends(OreType t) => Ore.Mend(t) > 0f;
         int MendCarried() { int n = 0; foreach (var t in En.carry) if (Mends(t)) n++; return n; }
-        int MendInChests() { int n = 0; foreach (var c in Chest.All) if (c) foreach (var t in c.items) if (Mends(t)) n++; return n; }
+        int MendInChests() { int n = 0; foreach (var c in Chest.All) if (Building.Live(c)) foreach (var t in c.items) if (Mends(t)) n++; return n; }
         IEnumerator MendDark()
         {
             Status = "mending the dark engine";
-            if (MendCarried() == 0) { Chest best = null; int bn = 0; foreach (var c in Chest.All) { if (!c) continue; int n = 0; foreach (var t in c.items) if (Mends(t)) n++; if (n > bn) { bn = n; best = c; } } if (best) yield return TakeAll(best); }
+            if (MendCarried() == 0) { Chest best = null; int bn = 0; foreach (var c in Chest.All) { if (!Building.Live(c)) continue; int n = 0; foreach (var t in c.items) if (Mends(t)) n++; if (n > bn) { bn = n; best = c; } } if (Building.Live(best)) yield return TakeAll(best); }
             int put = 0;
             foreach (var spot in FeedSpots())
             {
@@ -917,7 +917,7 @@ namespace GrandEngine
             if (!E.CanIgnite) yield break;
             LeaveFight();
             Status = "burning";
-            int melts = GameState.Meltdowns, outBefore = E.output.Count + (outChest ? outChest.items.Count : 0);
+            int melts = GameState.Meltdowns, outBefore = E.output.Count + (Building.Live(outChest) ? outChest.items.Count : 0);
             yield return ToDeck();
             In.FakePress(K.Ignite);
             float tm = 0; while (!E.Running && tm < 3f) { tm += Time.deltaTime; yield return null; }

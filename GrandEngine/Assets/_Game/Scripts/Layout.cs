@@ -176,7 +176,7 @@ namespace GrandEngine
         {
             zone = -1;
             var b = Grid.At(from);
-            if (b != null && !(b is EngineCore)) return ShelfTile(b.origin - Grid.Dirs[b.dir], out zone);
+            if (b != null && !(b is EngineDock)) return ShelfTile(b.origin - Grid.Dirs[b.dir], out zone);
             for (int i = 0; i < 4; i++) if (ShelfTile(from + Grid.Dirs[i], out zone)) return true;
             return false;
         }
@@ -232,7 +232,7 @@ namespace GrandEngine
         {
             role = Role.Any;
             var b = Grid.At(from);
-            if (b != null && !(b is EngineCore)) return TrayTile(b.Front, out role);
+            if (b != null && !(b is EngineDock)) return TrayTile(b.Front, out role);
             for (int i = 0; i < 4; i++) if (TrayTile(from + Grid.Dirs[i], out role)) return true;
             return false;
         }

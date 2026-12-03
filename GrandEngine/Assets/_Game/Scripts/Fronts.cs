@@ -144,7 +144,7 @@ namespace GrandEngine
             Building best = null; float bd = r * r;
             foreach (var w in f.holes)
             {
-                if (w == null || w.wrecked) continue;
+                if (!Building.Live(w) || w.wrecked) continue; // plain-data base: a removed wall is no longer Unity-null
                 var v = w.Centre - p; v.y = 0; if (v.sqrMagnitude < bd) { bd = v.sqrMagnitude; best = w; }
             }
             return best;

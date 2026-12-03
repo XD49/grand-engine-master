@@ -16,12 +16,9 @@ namespace GrandEngine
 
         public static Lab Make(Vector2Int tile, int dir)
         {
-            var root = new GameObject("Lab");
-            root.transform.position = Grid.ToWorld(tile);
-            var l = root.AddComponent<Lab>();
-            l.kind = BKind.Lab; l.origin = tile; l.dir = 0;
+            var l = new Lab { kind = BKind.Lab, origin = tile, dir = 0 };
             Grid.Register(l);
-            Views.Spawn<LabView>(l); // rebuild day 3: the view draws the body and spins the dome while it works
+            Views.Spawn<LabView>(l, "Lab", Grid.ToWorld(tile)); // rebuild day 3: the view draws the body and spins the dome while it works
             All.Add(l);
             return l;
         }
@@ -38,7 +35,7 @@ namespace GrandEngine
         public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Touch(); return t; }
         public override List<OreType> Drain() { var l = new List<OreType>(items); items.Clear(); return l; }
         public override void OnWreck() { }
-        void OnDestroy() => All.Remove(this);
+        protected internal override void Removed() => All.Remove(this);
 
         public override void Tick(float dt)
         {
@@ -46,13 +43,13 @@ namespace GrandEngine
         }
 
         // ---- all labs together
-        public static int Working { get { int n = 0; foreach (var l in All) if (l && l.Powered) n++; return n; } }
+        public static int Working { get { int n = 0; foreach (var l in All) if (l != null && l.Powered) n++; return n; } }
         public bool Powered => !wrecked && PowerNow > 0f;
-        public static int Stock(OreType t) { int n = 0; foreach (var l in All) if (l && !l.wrecked) n += l.CountOf(t); return n; }
+        public static int Stock(OreType t) { int n = 0; foreach (var l in All) if (l != null && !l.wrecked) n += l.CountOf(t); return n; }
         public static bool TakeOne(OreType t)
         {
             foreach (var l in All)
-                if (l && !l.wrecked) { int i = l.items.IndexOf(t); if (i >= 0) { l.items.RemoveAt(i); l.Touch(); return true; } }
+                if (l != null && !l.wrecked) { int i = l.items.IndexOf(t); if (i >= 0) { l.items.RemoveAt(i); l.Touch(); return true; } }
             return false;
         }
     }

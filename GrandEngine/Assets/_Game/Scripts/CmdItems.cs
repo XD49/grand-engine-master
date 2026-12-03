@@ -31,7 +31,7 @@ namespace GrandEngine
             {
                 case Chest ch: if (!ch.Accepts(t)) return false; ch.Take(t, ch.origin); return true;
                 case Lab lab: if (!lab.Accepts(t)) return false; lab.Take(t, lab.origin); return true;
-                case EngineCore e:
+                case EngineDock { E: var e }:
                     if (!e.HandFeed(t)) return false; // the engine's own rule (HandAccepts: coal, ore, and mend parts; the HUD offers coal and ore)
                     if (via == Via.Hand && (t == OreType.Coal || Ore.Raw(t))) Tutorial.Ev("hand_in", t.ToString()); return true;
             }
@@ -55,11 +55,11 @@ namespace GrandEngine
                 if (!PutOne(b, last, (Via)c.dir)) break;
                 en.RemoveAt(j); n++;
             }
-            if (n == 0) return No(b is EngineCore ? "the engine won't take it now" : "it doesn't fit");
+            if (n == 0) return No(b is EngineDock ? "the engine won't take it now" : "it doesn't fit");
             if ((Via)c.dir == Via.Window) Telemetry.Log("window_put", "item", (c.a < 0 ? last : (OreType)c.a).ToString(), "n", n, "into", b.kind.ToString());
             return Done();
         }
-        static bool Fits(Building b, OreType t) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : b is EngineCore e && e.HandAccepts(t);
+        static bool Fits(Building b, OreType t) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : Building.EngineOf(b) is EngineCore e && e.HandAccepts(t);
 
         static CmdResult ApplyTake(Cmd c)
         {
@@ -73,7 +73,7 @@ namespace GrandEngine
             {
                 case Chest ch: n = TakeNewest(ch.items, want, max, i => ch.TakeAt(i), got); break;
                 case Lab lab: n = TakeNewest(lab.items, want, max, i => lab.TakeAt(i), got); break;
-                case EngineCore e:
+                case EngineDock { E: var e }:
                     if (want.HasValue) n = e.Dock.TakeAll(want.Value, max, got);
                     else for (; n < max && e.Dock.TakeFromZone(c.tile.x, out var bar); n++) got.Add(bar);
                     if (n > 0 && (Via)c.dir == Via.Hand) Tutorial.Ev("bars_taken");
@@ -85,7 +85,7 @@ namespace GrandEngine
             foreach (var t in got) en.Add(t);
             if (n == 0) return No("empty");
             if ((Via)c.dir == Via.Window && b is Chest) Telemetry.Log("chest_take", "item", want?.ToString() ?? "any", "n", n);
-            if ((Via)c.dir == Via.Window && b is EngineCore) Telemetry.Log("engine_take", "item", want?.ToString() ?? "any", "n", n);
+            if ((Via)c.dir == Via.Window && b is EngineDock) Telemetry.Log("engine_take", "item", want?.ToString() ?? "any", "n", n);
             return Done();
         }
         static int TakeNewest(List<OreType> items, OreType? want, int max, System.Func<int, OreType> takeAt, List<OreType> into)
@@ -120,7 +120,7 @@ namespace GrandEngine
         static CmdResult ApplyRepair(Cmd c)
         {
             var b = Grid.Get(c.id);
-            if (b == null || b is EngineCore) return No("nothing to mend");
+            if (b == null || b is EngineDock) return No("nothing to mend");
             if (b.wrecked) { b.Repair(); return Done(); }
             if (b.hp < 0) return No("not hurt");
             b.hp = -1; return Done(); // scratches mend free

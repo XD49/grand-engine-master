@@ -24,7 +24,11 @@ namespace GrandEngine
         // 0 = north (+z), 1 = east (+x), 2 = south, 3 = west
         public static readonly Vector2Int[] Dirs = { new Vector2Int(0, 1), new Vector2Int(1, 0), new Vector2Int(0, -1), new Vector2Int(-1, 0) };
 
-        public static void Clear() { map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Views.Clear(); Belts.Reset(); Sim.Reset(); }
+        public static void Clear()
+        {
+            map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Views.Clear(); Belts.Reset(); Sim.Reset();
+            Chest.All.Clear(); Rack.All.Clear(); ComboArm.All.Clear(); Lab.All.Clear(); // plain data: no OnDestroy drops them any more
+        }
 
         public static Vector2Int ToTile(Vector3 w) => new Vector2Int(Mathf.RoundToInt(w.x), Mathf.RoundToInt(w.z));
         public static Vector3 ToWorld(Vector2Int t) => new Vector3(t.x, 0, t.y);
@@ -50,11 +54,20 @@ namespace GrandEngine
             Belts.Dirty();
             if (Get(b.id) == b) byId.Remove(b.id);
             b.Touch();
+            b.Removed();
+        }
+
+        // Plain-data base: a building leaves the world. Unregister, then its view goes (was Destroy(b.gameObject)).
+        public static void Remove(Building b)
+        {
+            Unregister(b);
+            Views.Despawn(b);
         }
     }
 
     // Anything on the grid that can hold, move or use ore.
-    public abstract class Building : MonoBehaviour
+    // Rebuild, plain-data base: a plain C# object, not a MonoBehaviour. Its look is a View on a GameObject of its own (Views.Spawn).
+    public abstract class Building
     {
         [System.NonSerialized] public int id; // stable sim id (Grid.Register gives it); 0 = not registered yet. Not serialized, so
         // Instantiate() or a saved scene/prefab never copies an id (a copy would skip Register's id and overwrite byId).
@@ -65,6 +78,15 @@ namespace GrandEngine
         public bool wrecked;
         public float hp = -1; // v8 slice 2: -1 = full health
 
+        // Plain-data base: a removed building no longer turns Unity-null. Alive = it is still the one registered under its id.
+        public bool Alive => id != 0 && Grid.Get(id) == this;
+        // what `if (b)` meant for a held reference: set, and not removed since
+        public static bool Live(Building b) => b != null && b.Alive;
+        // The engine is not a Building; its dock takes its grid slot. EngineOf(b) = the engine for its dock, else null.
+        public static EngineCore EngineOf(Building b) => b is EngineDock d ? d.E : null;
+        // after Unregister (was each kind's OnDestroy, for the All lists)
+        protected internal virtual void Removed() { }
+
         // Rebuild day 8, sleep and wake: a building whose next ticks would do nothing (blocked, empty, full) goes to sleep and
         // the sim skips it. Whatever could give it something to do wakes it at once (Touch: it and the buildings around it),
         // so a factory runs exactly the same with sleep on or off (knob sim_sleep; SleepTests checks it).
@@ -74,7 +96,7 @@ namespace GrandEngine
         public virtual void Wake() => asleep = false;
         public void Touch()
         {
-            if (this is EngineCore) return; // its neighbours (inserters on the trays and the shelf) never sleep
+            if (this is EngineDock) return; // its neighbours (inserters on the trays and the shelf) never sleep
             Wake();
             if (foot != null) { foreach (var f in foot) for (int d = 0; d < 4; d++) WakeAt(f + Grid.Dirs[d]); return; }
             for (int x = 0; x < size.x; x++) { WakeAt(new Vector2Int(origin.x + x, origin.y - 1)); WakeAt(new Vector2Int(origin.x + x, origin.y + size.y)); }
@@ -104,7 +126,7 @@ namespace GrandEngine
         }
         public void Damage(float d)
         {
-            if (wrecked || this is EngineCore) return;
+            if (wrecked || this is EngineDock) return;
             if (hp < 0) hp = MaxHp;
             hp -= d;
             if (hp <= 0) { hp = -1; Fight.Broken++; Telemetry.Log("wrecked_by_gleaner", "kind", kind.ToString()); Ruin.Break(this); } // raid addendum B: gone, contents spill, a ghost stays

@@ -46,8 +46,8 @@ namespace GrandEngine
             if (In.Down(K.Tech)) { TechOpen = !TechOpen; InvOpen = TreeOpen = false; Book = null; Open = null; }
             TreeKeys();
             if (In.Down(K.Esc)) { InvOpen = TechOpen = false; Book = null; Open = null; }
-            if (Book != null && !Book) Book = null;
-            if (Open != null && !Open) Open = null;
+            if (Book != null && !Book.Alive) Book = null;
+            if (Open != null && !Open.Alive) Open = null;
             bool isOpen = InvOpen || TechOpen;
             if (isOpen && !wasOpen) { openedAt = Time.realtimeSinceStartup; Telemetry.Log("window", "name", InvOpen ? "inventory" : "tech"); }
             if (!isOpen && wasOpen) Telemetry.Log("window_close", "seconds", Time.realtimeSinceStartup - openedAt);
@@ -80,7 +80,7 @@ namespace GrandEngine
             if (InvOpen) Inventory(s, W, H);
             if (TechOpen) TechTree(s, W, H);
             if (TreeOpen) TreeWindow(s, W, H);
-            if (Book != null && Book) RecipeBook(Book, s, W, H);
+            if (Building.Live(Book)) RecipeBook(Book, s, W, H);
             if (Open != null) BuildingWindow(s, W, H);
             if (tipNext.Length > 0)
             {

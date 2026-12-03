@@ -192,8 +192,7 @@ namespace GrandEngine
                 // drawing a belt across another one turns that tile into a crossing
                 var old = (BeltTile)Grid.At(origin);
                 foreach (var o in old.Drain()) en.Add(o);
-                Grid.Unregister(old);
-                Object.Destroy(old.gameObject);
+                Grid.Remove(old);
                 Crossing.Make(origin);
                 return Done();
             }
@@ -221,7 +220,7 @@ namespace GrandEngine
         {
             var b = Grid.At(c.tile);
             var en = Who(c.player);
-            if (b == null || b is EngineCore || en == null) return No("nothing to pick up");
+            if (b == null || b is EngineDock || en == null) return No("nothing to pick up");
             var d0 = b.Centre - en.transform.position; d0.y = 0;
             if (d0.magnitude > Tune.Reach) return No("Too far: walk closer");
             if (!b.wrecked)
@@ -231,8 +230,7 @@ namespace GrandEngine
             }
             if (b is Drill d) { d.deposit.drill = null; GameState.Catalysts += d.TakeCharges(); }
             Telemetry.Placed(b.kind, c.tile, false);
-            Grid.Unregister(b);
-            Object.Destroy(b.gameObject);
+            Grid.Remove(b);
             return Done();
         }
 

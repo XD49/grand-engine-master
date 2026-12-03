@@ -13,7 +13,7 @@ namespace GrandEngine.Tests
         {
             Grid.Clear();
             var objs = new List<GameObject>();
-            T Make<T>(string n, Vector2Int t) where T : Building { var g = new GameObject(n); objs.Add(g); var b = g.AddComponent<T>(); b.origin = t; return b; }
+            T Make<T>(string n, Vector2Int t) where T : Building, new() => new T { origin = t }; // plain-data base: plain objects
             try
             {
                 var a = Make<Chest>("test chest a", new Vector2Int(0, -40)); var b = Make<Chest>("test chest b", new Vector2Int(2, -40));
@@ -70,7 +70,7 @@ namespace GrandEngine.Tests
                 Assert.AreEqual(1, got); Assert.IsFalse(last.Ok, "no ruin there: refused, with a reason");
                 Assert.IsNotEmpty(last.why);
 
-                var b = g.AddComponent<Assembler>(); b.origin = new Vector2Int(0, -44); // a building that can turn
+                var b = new Assembler { origin = new Vector2Int(0, -44) }; // a building that can turn
                 Grid.Register(b);
                 Cmds.Send(new Cmd { kind = CmdKind.Rotate, tile = b.origin, dir = -1 });
                 Assert.AreEqual(0, b.dir, "sending changes nothing by itself");
@@ -101,7 +101,7 @@ namespace GrandEngine.Tests
         {
             Grid.Clear();
             var objs = new List<GameObject>();
-            T Add<T>(Vector2Int at, int dir = 0) where T : Building { var g = new GameObject("test " + typeof(T).Name); objs.Add(g); var b = g.AddComponent<T>(); b.origin = at; b.dir = dir; Grid.Register(b); return b; }
+            T Add<T>(Vector2Int at, int dir = 0) where T : Building, new() { var b = new T { origin = at, dir = dir }; Grid.Register(b); return b; }
             try
             {
                 // headless: plain components, no views at all. chest (0,-50) -> inserter facing +y -> chest (0,-48)
@@ -116,7 +116,7 @@ namespace GrandEngine.Tests
                 Assert.IsNull(ins.Hand);
 
                 // a view reads its building and is found by id; removing it changes nothing in the sim
-                var v = Views.Spawn<ChestView>(to);
+                var v = Views.Spawn<ChestView>(to, "test chest view", Grid.ToWorld(to.origin)); objs.Add(v.gameObject);
                 Assert.AreSame(v, Views.Get(to.id));
                 Object.DestroyImmediate(v);
                 Assert.IsNull(Views.Get(to.id), "a destroyed view leaves the registry");
@@ -132,7 +132,7 @@ namespace GrandEngine.Tests
             var g = new GameObject("test smelter");
             try
             {
-                var s = g.AddComponent<Smelter>(); s.origin = new Vector2Int(0, -60); s.kind = BKind.Smelter; Grid.Register(s);
+                var s = new Smelter { origin = new Vector2Int(0, -60), kind = BKind.Smelter }; Grid.Register(s);
                 Assert.IsTrue(s.CanTake(OreType.Iron, s.origin + Vector2Int.down));
                 s.Take(OreType.Iron, s.origin + Vector2Int.down);
                 s.Tick(Sim.Dt);
@@ -141,7 +141,7 @@ namespace GrandEngine.Tests
                 Assert.IsFalse(s.Running, "the bar waits at the front (no belt), so it stops");
                 var l = s.Drain();
                 Assert.AreEqual(1, l.Count); Assert.AreEqual(OreType.IronBar, l[0]);
-                Assert.IsNull(g.GetComponent<View>(), "no view anywhere");
+                Assert.IsNull(Views.Get(s.id), "no view anywhere");
             }
             finally { Object.DestroyImmediate(g); Grid.Clear(); }
         }
@@ -165,7 +165,7 @@ namespace GrandEngine.Tests
                 Assert.AreEqual(refused, Cmds.Refused, "no building / bad amount: dropped quietly");
                 Assert.AreEqual(ch.MaxHp - 1f, ch.hp, 1e-4f);
             }
-            finally { if (ch) Object.DestroyImmediate(ch.gameObject); Grid.Clear(); }
+            finally { Grid.Clear(); } // plain-data base: Grid.Clear removes the views
         }
 
         // day 10: the chest window and the repair aura are commands, applied at the next step and re-checked by the sim
@@ -196,7 +196,39 @@ namespace GrandEngine.Tests
                 Cmds.Repair(ch.id); Sim.Step();
                 Assert.IsFalse(ch.wrecked, "a wreck mended");
             }
-            finally { if (ch) Object.DestroyImmediate(ch.gameObject); Grid.Clear(); }
+            finally { Grid.Clear(); } // plain-data base: Grid.Clear removes the views
+        }
+
+        // Plain-data base: a building is plain data (never a UnityEngine.Object), and no view is left drawing a removed building.
+        [Test]
+        public void Buildings_ArePlainData_AndEveryViewsBuildingIsAlive()
+        {
+            foreach (var t in typeof(Building).Assembly.GetTypes())
+                if (typeof(Building).IsAssignableFrom(t))
+                    Assert.IsFalse(typeof(Object).IsAssignableFrom(t), $"{t.Name} is a UnityEngine.Object; a building must be plain data");
+            Grid.Clear();
+            try
+            {
+                var a = Chest.Make(new Vector2Int(0, -40));
+                var gone = BeltTile.Make(new Vector2Int(2, -40), 1);
+                var c = Inserter.Make(new Vector2Int(4, -40), 1);
+                int goneId = gone.id;
+                Grid.Remove(gone);
+                Assert.IsFalse(gone.Alive, "a removed building is not alive");
+                Assert.IsFalse(Building.Live(gone), "Live: a removed building");
+                Assert.IsFalse(Building.Live(null), "Live: none");
+                Assert.IsNull(Views.Get(goneId), "a removed building's view goes with it");
+                Assert.IsTrue(a.Alive && c.Alive, "the others stay");
+                int n = 0;
+                foreach (var v in Object.FindObjectsByType<View>(FindObjectsSortMode.None))
+                {
+                    if (v.b == null) continue;
+                    n++;
+                    Assert.IsTrue(v.b.Alive, $"view {v.name} draws building {v.b.id}, which is not in the grid (an orphan view)");
+                }
+                Assert.AreEqual(2, n, "one view per live building");
+            }
+            finally { Grid.Clear(); }
         }
     }
 }

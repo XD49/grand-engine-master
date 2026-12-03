@@ -30,13 +30,9 @@ namespace GrandEngine
 
         public static Assembler Make(Vector2Int tile, int dir)
         {
-            var root = new GameObject("Assembler");
-            root.transform.position = Grid.ToWorld(tile);
-            root.transform.rotation = Grid.Rot(dir);
-            var a = root.AddComponent<Assembler>();
-            a.kind = BKind.Assembler; a.origin = tile; a.dir = dir;
+            var a = new Assembler { kind = BKind.Assembler, origin = tile, dir = dir };
             Grid.Register(a);
-            Views.Spawn<AssemblerView>(a); // rebuild day 3: the view draws the body and the recipe flag
+            Views.Spawn<AssemblerView>(a, "Assembler", Grid.ToWorld(tile), Grid.Rot(dir)); // rebuild day 3: the view draws the body and the recipe flag
             return a;
         }
 

@@ -37,7 +37,7 @@ var wb = GrandEngine.Wall.Make(tB); int idB = wb.id;
 f = 0; await Wait.Until(() => ++f > 3, 5000);
 GrandEngine.Cmds.DamageBuilding(idB, 9999f, GrandEngine.DmgSource.Gleaner);
 f = 0; await Wait.Until(() => ++f > 10, 5000);
-R += $"B wall {idB} at {tB}: after a 9999 bite: in grid {GrandEngine.Grid.Get(idB) != null}, view {(GrandEngine.Views.Get(idB) != null ? "still there" : "gone")}, wall object {(wb ? "still there" : "destroyed")}, tile free {GrandEngine.Grid.Free(tB)}, ruin {(GrandEngine.Ruin.At(tB) ? "shows" : "none")}\n";
+R += $"B wall {idB} at {tB}: after a 9999 bite: in grid {GrandEngine.Grid.Get(idB) != null}, view {(GrandEngine.Views.Get(idB) != null ? "still there" : "gone")}, wall object {(wb.Alive ? "still there" : "destroyed")}, tile free {GrandEngine.Grid.Free(tB)}, ruin {(GrandEngine.Ruin.At(tB) ? "shows" : "none")}\n";
 
 // ---- C. a real raid against a ring of walls ----
 float ring = GrandEngine.EngineCore.Half + 14f; int rr = UnityEngine.Mathf.CeilToInt(ring);

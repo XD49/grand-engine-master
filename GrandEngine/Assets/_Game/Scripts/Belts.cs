@@ -149,7 +149,7 @@ namespace GrandEngine
                     if (!held.TryGetValue(tile, out var list)) held[tile] = list = new List<(float at, OreType o, float mv)>();
                     list.Add((p - ti, l.t[k], k < l.moved.Count ? l.moved[k] : 0f));
                 }
-                foreach (var tile in l.tiles) if (tile) tile.line = null;
+                foreach (var tile in l.tiles) if (Building.Live(tile)) tile.line = null;
             }
             Lines.Clear();
 
@@ -239,7 +239,7 @@ namespace GrandEngine
                     float d = Mathf.Max(0f, l.DrawPos(k, p, alpha));
                     int ti = Mathf.Clamp(Mathf.FloorToInt(d), 0, l.Length - 1);
                     var tile = l.tiles[ti];
-                    if (tile) Put(l.t[k], tile.ItemPos(d - ti));
+                    if (Building.Live(tile)) Put(l.t[k], tile.ItemPos(d - ti));
                 }
             }
             var all = Grid.all;

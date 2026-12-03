@@ -12,7 +12,7 @@ namespace GrandEngine
     // BarMade). Later a client runs this same view against the host's engine.
     public class EngineView : View
     {
-        public EngineCore E => (EngineCore)b;
+        public EngineCore E => ((EngineDock)b).E; // plain-data base: the view's building is the engine's dock
 
         // ---- the look (made by EngineCore.Make and its relic/outline builders) ----
         public Material coreMat;

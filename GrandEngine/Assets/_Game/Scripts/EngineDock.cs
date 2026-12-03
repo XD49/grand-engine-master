@@ -8,14 +8,21 @@ namespace GrandEngine
     // on the shelf (or the old trays) are sim data here, with the engine's stable id. Everything that takes bars (inserters, the hand,
     // the HUD, raiders, the Gym bench) goes through these methods, never by editing a list, so later a client's command can do the same.
     // Only the engine's smelting adds bars (Add). Views (BarDrop's pile, the HUD counts) read Bars / Zones() / Version.
-    public sealed class EngineDock : IReadOnlyList<OreType>
+    // Plain-data base: the dock is the engine's grid Building. It holds the engine's grid slot (origin, size, id; the trays and the
+    // shelf are its tiles), and inserters and the hand reach the engine through it. EngineCore is not a Building any more:
+    // Building.EngineOf(b) / dock.E give the engine, engine.Dock the dock.
+    public sealed class EngineDock : Building, IReadOnlyList<OreType>
     {
         readonly EngineCore e;
         readonly List<OreType> bars = new List<OreType>();
         public EngineDock(EngineCore engine) { e = engine; }
+        public EngineCore E => e;
 
-        // the dock's id is its engine's building id: Grid.Get(dock.Id) is the engine, and a command names the dock by it
-        public int Id => e != null ? e.id : 0;
+        // the dock's id is the engine's building id: Grid.Get(dock.Id) is the dock, and a command names the engine by it
+        public int Id => id;
+        // what goes into the engine from a neighbour (an inserter, a belt) goes through the dock
+        public override bool CanTake(OreType t, Vector2Int from) => e != null && e.CanTake(t, from);
+        public override void Take(OreType t, Vector2Int from) => e.Take(t, from);
         public int Count => bars.Count;
         public OreType this[int i] => bars[i];
         public IReadOnlyList<OreType> Bars => bars;
