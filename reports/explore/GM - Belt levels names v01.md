@@ -22,6 +22,14 @@
    - the ore on the deck stays solid, so the player can still read the flow.
 3. **The Gantry is never Ancient-sized:** it stays a light truss, so it never competes with the engine's bridges in silhouette.
 
+## Systems answers (12-04, office/systems 51149aa)
+1. **Names:** Systems is fine with Gantry and Hoist in player text; `belt_bridge_*` stays in code.
+2. **Fade = DITHER**, the existing `WallFade`:
+   - the Gantry deck and Hoist go on the **Wall layer** with WallFade-ready materials;
+   - no Section cut here: a thin deck has nothing inside, so a cut would only show raw edges. Section stays for the engine stone;
+   - no alpha 0.3 (it has sorting problems against belts and items).
+3. **Camera:** it **would clip**. The camera sits at about 2.58 m, inside the deck band. The same Wall layer fixes it: the camera's sphere-cast ignores the Wall layer, so the camera doesn't snap in and WallFade dithers the deck instead. **The Wall layer is required.**
+- **Systems correction to v03b:** the 3rd-person camera DOES have a collision sphere-cast (minimum 0.5 m). The crank-pit answer still holds.
+
 ## Open
-- **Camera:** when the Master walks under a Gantry, does the 3rd-person camera (3.8 m back, aim 2.2 m) clip the deck? That's a Systems check.
-- **The director's pick** among options A–D.
+- **The director's pick** among options A–D, and the names.
