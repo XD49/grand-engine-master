@@ -56,6 +56,48 @@ On top of this rebuild, after save/load and the seed world (both are needed firs
 - **FishNet or Mirror:** free and also fine for host-authoritative, with no clear win for us over NGO.
 - **Netcode for Entities:** no. It needs Unity ECS, a rewrite of everything.
 
+## Third person as the main view (Locked row "main-pov-3rd", fe7dc78)
+**Today:**
+- Iso is the default view. Third person exists only as "fight mode" (`Fight.On`, in Coder 2's Fight.cs).
+- It has its own Yaw/Pitch, a locked cursor, and Q/E as stroke keys.
+- `Fight.On` is read in 42 places across 18 files, so "third person" and "fighting" are the same switch today.
+
+**What changes:**
+- **Camera.** Third person (over the shoulder, the current fight camera) becomes the default. One key (**B**, build) switches into iso build mode and back. Opening the build menu also switches to iso. Leaving build mode (B, Esc or right-click with nothing held) glides back behind the player.
+  - New: one `ViewMode { Third, Build }` owned by the camera, separate from `Fight.On`. Fight then only means "gun out / strokes armed", not "which camera".
+- **Movement.** Already camera-relative (`Engineer.Move` uses the active yaw), so walking needs no new work.
+- **Interaction from third person:**
+  - **E** (take, insert, open, pull the lever) and **Q** (load and the rev game at the engine) act on the nearest thing in front of the player, inside reach, with an on-screen prompt.
+  - No mouse hover is needed. HudAlt's building info follows that same target.
+  - Q/E stroke keys clash with this. Fix: strokes only while the gun is out (right mouse held, or a draw key). That's Coder 2's call.
+- **F rev view.** No change. FCamCut already glides in from any camera and back to the one you came from.
+- **Building.** In build mode, the Builder works as today: the mouse on the ground, ghosts, drag lines. Placing doesn't depend on the view, because every place, remove and rotate is a `Cmd` (the co-op rules above). So no sim work is lost.
+
+**Tutorial and bots:**
+- **Tutorial:** the step texts and hints change ("press B to build", "walk up to the engine and press Q"). The step order stays the same, plus one new step, "switch to build mode". `tools/bot/tutorial.cs` gets that step and still has to show `done=True`.
+- **Bot:** today it aims with a fake mouse on the ground (`In.FakeMouseWorld`).
+  - It switches into build mode before each placement and back after.
+  - It uses the "nearest thing in front" target for E/Q, which means a turn-to-face step before each use.
+  - The golden numbers then get re-taken once after this change. It changes timing (switching, turning), so a bot run with third person won't match the old range exactly.
+
+**Cost:** about **6-8 days** for Coder 1, plus **2-3 days** for Coder 2.
+| Part | Days |
+|---|---|
+| ViewMode split from `Fight.On` | 1.5 |
+| The B switch with a glide | 0.5 |
+| Interact target + prompt, E/Q from third person | 2 |
+| HudAlt and windows on the target | 1 |
+| Tutorial steps and texts | 1 |
+| Bot changes + re-taking the golden numbers | 1-1.5 |
+| Polish | 0.5 |
+| **Coder 2:** fight mode becomes "gun out", the Q/E stroke-key rule, and the fight HUD and camera hand-off | 2-3 |
+
+**When: right after the rebuild, as the first Milestone 1 item. Not inside it.**
+- The rebuild's merge check only works if the gameplay is unchanged. Changing the camera, the keys, the tutorial and the bot at the same time would move every golden number, and a sim bug could hide behind a control change.
+- It touches Builder, Engineer, HudAlt and the tutorial: the same files I'm porting. Done alongside, in main, it would clash at the merge.
+- Nothing is lost by waiting: the rebuild's command path already makes actions independent of the camera.
+- **One thing does go into the rebuild now:** the new interaction code takes "which building" as a sim ID, not a mouse hit. That's already the rule, so no extra days.
+
 ## Day by day (15 working days = 3 weeks, before the co-op rules: +5 days, 20 in total)
 | Day | Work |
 |---|---|
