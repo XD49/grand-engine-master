@@ -1,0 +1,37 @@
+{
+  "choice": "other",
+  "decidedAt": "2026-12-02T22:36:09.951Z",
+  "dept": "art",
+  "details": [
+    "About 3.1 m from the plug tip to the rear feet (the guide said 2.8; the plug came out a little long). About 3.9 m with the tail.",
+    "Back about 1.2 m high; the fin tips reach about 1.65 m, under the Master's head.",
+    "The tail ends in dull copper wires, not lit: the orange tail ends on the refined sheet were a mistake of the Art pass.",
+    "2116 points, 3940 triangles."
+  ],
+  "images": [
+    {
+      "caption": "Front, side, back and 3/4 with the Master",
+      "src": "img/art-glowplug-a-s1-v01.png"
+    }
+  ],
+  "note": "wait for knocker to finish to finalize 3D work flow",
+  "options": [
+    {
+      "detail": "Textures with the PS2 pass, then the rig (spring legs, lunge, fin rattle).",
+      "id": "yes",
+      "label": "Yes, go on to stage 2"
+    },
+    {
+      "detail": "For example a shorter plug, bigger fins, or thicker legs.",
+      "id": "fix",
+      "label": "Change first: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Is this the Glowplug? Go on to stage 2 (textures and rig)?",
+  "recommended": "yes",
+  "report": "reports/world-book/05 - Creatures and raiders - Art.md (branch office/art)",
+  "status": "revise",
+  "summary": "The stage 1 model built from the refined sheet you said yes to: four views with the Master for scale. A low wolf of riveted plates with a spark plug for a head, held low like a lance. Only the very tip glows. Six fins on the spine, four spring legs, a cable tail.",
+  "title": "Glowplug A stage 1: the Blender model"
+}

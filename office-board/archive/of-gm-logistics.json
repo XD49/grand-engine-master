@@ -1,0 +1,56 @@
+{
+  "choice": "chain-jib",
+  "decidedAt": "2026-12-03T03:53:02.885Z",
+  "dept": "gm",
+  "details": [
+    "LINES. A drag chain (GM's pick): a low steel trough with an endless chain and bright scraper bars, which shows the direction clearly from above. B sled rail: iron sleds pushed by steam puffs. It reads well but is busy and train-like. C hook line: baskets on a cable. It reads weakly from above, and Systems says no to its free crossing. D steam tube: the items are hidden, so jams don't show and it reads weakly.",
+    "ARMS. A jib (GM's pick): a squat post with a short boom and a hook, swinging 180°. It reads best: the arc on the ground shows the swing. B pushrod: a piston shoves the part across. It reads, but stiffly, and it runs longer than one tile. C rocker: a tipping beam with scoops. It reads weakly from above.",
+    "Extras drawn: the Stamp (ore drill, a steam stamp hammering the vein), the Fitter (assembler) and the Parts bin (chest). All are bolted steel with yellow #F2B226, no brass.",
+    "THE WORD: you called the inserter \"arm\", but \"arm\" is already the lore word for the Grand Engine's four arms. GM proposes \"Jib\" on screen. If you want \"Arm\", GM finds another word for the engine's arms.",
+    "Renames that come with this (PROPOSED): Belt → Drag chain, Inserter → Jib, Splitter → Manifold, Assembler → Fitter, Chest → Parts bin, Drill → Stamp, Gear → Cog. Techs: Heavy chain, Fast chain, Quick jib, Running gear, Deep stamping."
+  ],
+  "images": [
+    {
+      "caption": "Lines A-D: 3/4 view left, top-down right, Master at 1.8 m.",
+      "src": "img/art-logistics-lines-v01.png"
+    },
+    {
+      "caption": "Arms A-C, mid-swing between a line and a building.",
+      "src": "img/art-logistics-arms-v01.png"
+    },
+    {
+      "caption": "Extras: Stamp, Fitter, Parts bin.",
+      "src": "img/art-logistics-extras-v01.png"
+    }
+  ],
+  "note": "Can we have 3D mockup in scale with the game gird and function working as intended with gif present as mockup please",
+  "options": [
+    {
+      "detail": "GM's picks; \"Jib\" on screen, \"arm\" stays the engine's.",
+      "id": "chain-jib",
+      "label": "Drag chain + Jib"
+    },
+    {
+      "detail": "GM renames the engine's arms in the lore.",
+      "id": "chain-jib-arm",
+      "label": "Drag chain + Jib, called Arm"
+    },
+    {
+      "detail": "Busier and more train-like.",
+      "id": "sled-jib",
+      "label": "Sled rail + Jib"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Mix or change: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Which line, which arm, and is it called \"Jib\" or \"Arm\" on screen?",
+  "recommended": "chain-jib",
+  "report": "reports/world-book/Logistics concepts v01.md (office/gm) + Systems - Logistics redesign check v01.md (office/systems)",
+  "status": "revise",
+  "summary": "Your note on names batch 3: \"new concept for all of this logistic features... how other way can we transport item along the line... what can be our design of inserter\". GM wrote the options, Systems checked the numbers and Art drew every option in a 3/4 view and from the top-down game camera. GM's picks, the drag chain and the jib, keep every Factorio-style number the same (Systems: 1:1).",
+  "title": "Logistics: how items move, and what the arm is"
+}

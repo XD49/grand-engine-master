@@ -1,0 +1,37 @@
+{
+  "choice": "other",
+  "decidedAt": "2026-12-02T22:36:27.402Z",
+  "dept": "art",
+  "details": [
+    "About 1.25 m to the back plate and 1.4 m over the ore; the lantern hangs at about 1.5 m. Shorter than the Master.",
+    "No face: the hose hangs from under the cape to the ground.",
+    "The stalk is bolted to the back plate and curls forward; the lantern hangs in front.",
+    "1264 points, 2264 triangles: light, as a small raider should be."
+  ],
+  "images": [
+    {
+      "caption": "Front, side, back and 3/4 with the Master",
+      "src": "img/art-siphon-a-s1-v01.png"
+    }
+  ],
+  "note": "wait for knocker to finish to finalize 3D work flow",
+  "options": [
+    {
+      "detail": "Textures with the PS2 pass, then the rig (knuckle-walk, hose sway, lantern swing).",
+      "id": "yes",
+      "label": "Yes, go on to stage 2"
+    },
+    {
+      "detail": "For example a bigger lantern, longer arms, or a smaller sack.",
+      "id": "fix",
+      "label": "Change first: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Is this the Siphon? Go on to stage 2 (textures and rig)?",
+  "recommended": "yes",
+  "report": "reports/world-book/05 - Creatures and raiders - Art.md (branch office/art)",
+  "status": "revise",
+  "summary": "The stage 1 model built from the refined sheet you said yes to: four views with the Master for scale. Gorilla hunch, knuckle-walking on big fists, a ribbed hose for a snout, torn rag cape, ore sack on top, and the stalk lantern as its only light.",
+  "title": "Siphon A stage 1: the Blender model"
+}

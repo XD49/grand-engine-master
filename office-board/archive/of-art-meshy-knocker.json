@@ -1,0 +1,90 @@
+{
+  "choice": "other",
+  "decidedAt": "2026-12-02T22:36:22.957Z",
+  "dept": "art",
+  "details": [
+    "Input: one clean crop of the refined sheet (front view). Only the picture goes to Meshy, no text, no names.",
+    "Jobs: 2 run (front view, 3/4 view), 30 credits. The 3/4 job gave wrong colours. A 3-view job was refused by Meshy's filter by mistake (not charged). 3 jobs kept in reserve, unused.",
+    "Blender pass: scaled to 5.0 m, recoloured to our palette, the slit the only light. Eevee + ray tracing, never Cycles.",
+    "Clean: after welding, Meshy has 73 pieces, 56 of them tiny floaters (chain links, rods), and 56 open edges. s1 has named parts and no holes.",
+    "Hammer arm: reads on Meshy, but sits close to the body like the sheet, so the v02 'move the arm out' fix would have to be redone.",
+    "Back: Meshy guessed it from the front picture, so the open frame that shows the weak side is missing. That is a gameplay read, so it has to be modelled in Blender.",
+    "Colour: Meshy's painted texture is patchy and dark low down; it needs our usual repaint and PS2 pass.",
+    "Outside service: art crops leave the studio; Meshy keeps task files for 3 days."
+  ],
+  "images": [
+    {
+      "caption": "Top: our Blender s1 v02. Bottom: Meshy, same 4 cameras, the Master 1.8 m beside each",
+      "src": "img/art-knocker-a-meshy-vs-s1-v01.png"
+    }
+  ],
+  "note": "wait for knocker to finish to finalize 3D work flow",
+  "options": [
+    {
+      "detail": "Meshy makes the first shape from the refined sheet for every raider; Art cleans it in Blender (weld, delete floaters, split parts, model the weak side, repaint).",
+      "examples": [
+        "~15-30 credits per raider"
+      ],
+      "id": "adopt",
+      "label": "Meshy as step 1 for raiders"
+    },
+    {
+      "detail": "Keep building every raider by script. Clean, rig-ready parts every time; slower and blockier than the concept.",
+      "examples": [
+        "No credits"
+      ],
+      "id": "blender",
+      "label": "Blender only"
+    },
+    {
+      "detail": "Meshy for the busy, junk-covered raiders (Knocker, Seizer); Blender for simple ones (Siphon, Glowplug) and every gameplay part (weak side, swinging arm).",
+      "examples": [
+        "Knocker + Seizer: Meshy first shape",
+        "Siphon + Glowplug: Blender"
+      ],
+      "id": "some",
+      "label": "Meshy for some"
+    }
+  ],
+  "order": 1,
+  "question": "Do we let Meshy make the first 3D shape of each raider and clean it up in Blender, keep building every raider by hand in Blender, or mix the two?",
+  "recommended": "some",
+  "report": "reports/art/meshy/art-knocker-a-meshy-vs-s1-v01-notes.md",
+  "status": "revise",
+  "summary": "Meshy turned the Knocker A front view into a 4,054-triangle model in about 3 minutes for 15 credits. Our hand-built Blender s1 is 4,192 triangles. Meshy's shape is closer to the concept (round hood, sack, junk, chains, claw) and the hammer arm reads. But it is not game-ready: one fused mesh with 56 small floaters, the hammer arm isn't split for the swing, and the weak open-frame back is missing.",
+  "table": {
+    "columns": [
+      "",
+      "Blender s1 v02",
+      "Meshy job 2"
+    ],
+    "rows": [
+      [
+        "Triangles",
+        "4,192",
+        "4,054"
+      ],
+      [
+        "Time to first model",
+        "a script session",
+        "about 3 min, 15 credits"
+      ],
+      [
+        "Shape vs concept",
+        "blockier but tidy",
+        "closer"
+      ],
+      [
+        "Weak back reads",
+        "yes (open frame)",
+        "no (closed body)"
+      ],
+      [
+        "Ready to rig",
+        "yes, parts split",
+        "no, needs cleanup"
+      ]
+    ]
+  },
+  "title": "Meshy test on the Knocker A: use it to make the first raider models?"
+}
