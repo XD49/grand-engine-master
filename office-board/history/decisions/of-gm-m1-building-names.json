@@ -1,0 +1,21 @@
+{
+  "dept": "gm",
+  "order": 1,
+  "status": "pending",
+  "title": "M1 building names: keep or rename? (GM)",
+  "question": "Do the M1 buildings get GM's engine names?",
+  "summary": "These are the names the player sees on the hotbar and build menu in the first playable build (M1). GM's rule: plain engine words, no Factorio copies, 11 letters or fewer. Seven renames are proposed. 1) Drill → STAMP: a steam stamp hammers the vein loose (steel frame, falling hammer). 2) Big drill → BIG STAMP: the same with four hammers, faster. 3) Belt → DRAG CHAIN: the Ancients dragged coal to the gods in stone troughs; the Master builds it in steel (open trough, chain, scraper bars). 4) Splitter → MANIFOLD: one flow in, two out, like an engine manifold (ribbed box, sprocket gate). 5) Chest → PARTS BIN: a bolted bin with a lid and a yellow stencil (not 'Crate', which clashes with the Service Crate). 6) Assembler → FITTER: fitters put engine parts together (clamps, press, chuck). 7) Lab → TEST BENCH: the Master learns the god's parts by running copies on a bench (test engine, needle dial). Kept as they are: Forge, Wall, Smelter (its M1 job is still being checked by Systems). The Inserter/Turntable is a separate question, not on this card.",
+  "details": [
+    "Names only: nothing in the game's rules changes.",
+    "The 3 side-1 raiders and the engine parts already have locked names; nothing is open there.",
+    "If you want only some of them, pick 'Some' and write the numbers (e.g. 'rename 1, 2, 5; keep the rest')."
+  ],
+  "images": [],
+  "options": [
+    {"id": "all", "label": "Rename all 7 as proposed", "detail": "Stamp, Big stamp, Drag chain, Manifold, Parts bin, Fitter, Test bench"},
+    {"id": "keep", "label": "Keep the plain names", "detail": "Drill, Big drill, Belt, Splitter, Chest, Assembler, Lab"},
+    {"id": "fix", "label": "Some: say which numbers to rename", "detail": ""}
+  ],
+  "recommended": "all",
+  "report": "office/gm da83e532, explore/GM - M1 on-screen names v01.md §6"
+}
