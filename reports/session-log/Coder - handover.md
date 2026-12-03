@@ -1,4 +1,35 @@
-# Coder handover (updated 2026-12-02 ~14:50, before a chat clear)
+# Coder handover (updated 2026-12-03 ~21:00, Coder 1 going idle until Fri 12-04 12:00)
+
+## RESUME HERE (2026-12-03): rebuild, plain-data step next
+- **State:** coder1/sim-split at **821d9be** (pushed). Days 1-12 are merged, plus the day 12 wall check. Day 13 is done: it was the short-shift check, noise, so the bot 60 short range is now 6-12 (1166ac7 on night). Nothing of mine is uncommitted in GE-rebuild except old untracked 12-03 16-15/16-16 playtest files there. Leave those.
+- **Golden check on 789d838:** PASS.
+  - Tests 46 pass, 1 skip; bench identical; tutorial PASS.
+  - bot 20 ×3 is in range. bot 60 ×3 is in range apart from noise.
+  - walls.cs A/B/C OK.
+  - Ranges: reports/explore/Coder 1 - Golden numbers.md.
+- **Next:** the base to plain data. Plan (OK'd by the Lead, option a): reports/explore/Coder 1 - Plain-data base plan.md.
+- **Worktrees:**
+  - D:/Game Dev/GE-rebuild (branch coder1/sim-split): compile, tests, bench, stress.
+  - D:/Game Dev/GE-botrun (detached): bots.
+  - Never open one folder in two editors. `cd` into the project before any `unity` command, and `export UNITY_PROJECT_PATH`.
+- **Commands** (from the project dir):
+  - Compile: `unity recompile . --timeout 400`
+  - Tests: `unity command test run --mode editor --filter GrandEngine.Tests --timeout 500` (expect 46 pass, 1 skip)
+  - From the checkout root: `bash tools/bot/run.sh bench | tutorial | bot 20 8 | bot 60 8 | stress`
+  - Summaries: `python tools/bot/golden.py <txt>`
+  - walls.cs: Play mode, then `unity command script eval "$(cat ../tools/bot/walls.cs)" --timeout 280`
+- **Gotchas for plain data:**
+  - EngineCore must stay a MonoBehaviour. Make the existing plain EngineDock the grid building, and swap the 34 `is EngineCore` checks for one helper.
+  - A plain building doesn't turn Unity-null when removed. Add `b.Alive` (`Grid.Get(b.id) == b`) and use it wherever code relied on `b == null` after a Destroy: Gleaner targets, WreckMarker, cached neighbours, BotPlayer, walls.cs.
+  - Today the views share the building's GameObject (Views.Spawn does AddComponent on b.gameObject). They need their own GO at Grid.ToWorld(origin), so check the view children's positions against the 16-15 view screenshots.
+  - Gleaner.cs 275/276 take from a chest or drill directly, without Version++ or Touch. Make them host calls.
+  - Coder 2's files (Fight, Gleaner, Nest, Fronts, Gasket) get mechanical lines only. List every line for Coder 2's review.
+  - Keep every file's BOM and CRLF. Never commit the URP GlobalSettings asset. The belt rate is locked at 3.24/s (bench B and D steady 3.24).
+  - Eval-script strings: a `\n` written through a bash heredoc can turn into a real newline. Use the Write tool, or `(char)10`.
+  - Player builds work again since 686a356 (Engineer `BotOn` guard). The stress player build is in D:/Game Dev/GE-stressbuild.
+- **Still open after plain data:** the speed fixes for Views/ItemDraw LateUpdate (0.65-0.91 ms per frame) and the gen-0 GC count.
+
+## Older notes (2026-12-02)
 
 ## RESUME HERE (2026-12-02 ~14:50)
 - State: everything I built is COMMITTED by the Lead: 15cd8f5 (Rev Bench phase 1 + HUD rev gauge + continuous revs, F1
