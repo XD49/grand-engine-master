@@ -120,4 +120,160 @@ namespace GrandEngine
             }
         }
     }
+
+    // ---------- day 3 views ----------
+
+    // The body every machine shares: a block, an output lip on the front and a window that glows while it works.
+    public abstract class MachineView : View
+    {
+        Material glowMat;
+        protected abstract string BodyName { get; }
+        protected abstract Color BodyColor { get; }
+        protected abstract float Height { get; }
+        protected abstract Color GlowColor { get; }
+        bool lit; bool first = true;
+        protected override void Build()
+        {
+            float h = Height;
+            Prim.Box(BodyName, transform, new Vector3(0.94f, h, 0.94f), Vector3.zero, BodyColor);
+            Prim.Box("Out", transform, new Vector3(0.4f, 0.25f, 0.12f), new Vector3(0, 0.1f, 0.47f), new Color(1f, 0.42f, 0.1f), false);
+            var g = Prim.Box("Window", transform, new Vector3(0.5f, 0.25f, 0.04f), new Vector3(0, h * 0.5f, -0.48f), Color.black, false);
+            glowMat = Prim.Emissive(new Color(0.1f, 0.05f, 0.02f));
+            g.GetComponent<Renderer>().sharedMaterial = glowMat;
+            BuildMore();
+        }
+        protected virtual void BuildMore() { }
+        protected override void Draw(float dt)
+        {
+            bool on = ((Machine)b).Running;
+            if (first || on != lit) { first = false; lit = on; glowMat.SetColor("_EmissionColor", on ? GlowColor * 2f : Color.black); }
+            DrawMore(dt);
+        }
+        protected virtual void DrawMore(float dt) { }
+    }
+
+    public class SmelterView : MachineView
+    {
+        protected override string BodyName => "Furnace";
+        protected override Color BodyColor => new Color(0.35f, 0.25f, 0.22f);
+        protected override float Height => 1.1f;
+        protected override Color GlowColor => new Color(1f, 0.4f, 0.08f);
+    }
+
+    public class ForgeView : MachineView
+    {
+        readonly List<GameObject> shown = new List<GameObject>();
+        int seen = -1;
+        protected override string BodyName => "Forge";
+        protected override Color BodyColor => new Color(0.3f, 0.22f, 0.4f);
+        protected override float Height => 1.3f;
+        protected override Color GlowColor => new Color(0.7f, 0.3f, 1f);
+        protected override void DrawMore(float dt)
+        {
+            int n = ((Forge)b).Catalysts; // the charges waiting on top
+            if (n == seen) return;
+            seen = n;
+            foreach (var g in shown) if (g) Destroy(g);
+            shown.Clear();
+            for (int i = 0; i < n; i++)
+                shown.Add(Prim.Shape(PrimitiveType.Sphere, "Charge", transform, Vector3.one * 0.22f, new Vector3(-0.25f + 0.25f * i, 1.45f, 0), new Color(0.75f, 0.35f, 1f)));
+        }
+    }
+
+    public class AssemblerView : MachineView
+    {
+        Renderer flag;
+        int seen = -1;
+        protected override string BodyName => "Assembler";
+        protected override Color BodyColor => new Color(0.28f, 0.34f, 0.42f);
+        protected override float Height => 0.9f;
+        protected override Color GlowColor => new Color(0.4f, 0.9f, 1f);
+        protected override void BuildMore() => flag = Prim.Box("Recipe", transform, new Vector3(0.4f, 0.12f, 0.4f), new Vector3(0, 0.95f, 0), Color.white, false).GetComponent<Renderer>();
+        protected override void DrawMore(float dt)
+        {
+            var a = (Assembler)b;
+            if (a.recipe == seen) return;
+            seen = a.recipe;
+            flag.sharedMaterial = Prim.Mat(Ore.Color(a.R.outT)); // the flag shows what it makes
+        }
+    }
+
+    public class LabView : MachineView
+    {
+        Transform dome;
+        protected override string BodyName => "Lab";
+        protected override Color BodyColor => new Color(0.3f, 0.32f, 0.4f);
+        protected override float Height => 0.7f;
+        protected override Color GlowColor => new Color(0.45f, 0.8f, 1f);
+        protected override void BuildMore() => dome = Prim.Shape(PrimitiveType.Sphere, "Dome", transform, new Vector3(0.6f, 0.45f, 0.6f), new Vector3(0, 0.45f, 0), new Color(0.45f, 0.75f, 1f)).transform;
+        protected override void DrawMore(float dt) { if (((Lab)b).Running && !b.wrecked) dome.Rotate(0, 90f * dt, 0, Space.Self); }
+    }
+
+    public class DrillView : View
+    {
+        Transform head;
+        GameObject orb;
+        Drill D => (Drill)b;
+        protected override void Build()
+        {
+            float s = D.size.x;
+            Prim.Box("Frame", transform, new Vector3(s - 0.2f, 0.4f, s - 0.2f), Vector3.zero, new Color(0.38f, 0.4f, 0.44f));
+            Prim.Box("Tower", transform, new Vector3(s * 0.45f, 0.7f * s, s * 0.45f), new Vector3(0, 0.4f, 0), new Color(0.45f, 0.47f, 0.5f));
+            head = Prim.Shape(PrimitiveType.Cylinder, "Head", transform, new Vector3(s * 0.3f, 0.15f, s * 0.3f), new Vector3(0, 0.4f + 0.7f * s + 0.15f, 0), Ore.Color(D.deposit.type)).transform;
+        }
+        protected override void Draw(float dt)
+        {
+            var d = D;
+            if (d.Spinning && !d.wrecked) head.Rotate(0, 360f * dt * d.Mult, 0);
+            // a charge the drill turned up waits on top until it is taken (E)
+            if (d.charges > 0 && !orb) orb = Prim.Shape(PrimitiveType.Sphere, "Charge", transform, Vector3.one * 0.45f, new Vector3(0, 0.6f + 0.7f * d.size.x + 0.6f, 0), new Color(0.8f, 0.35f, 1f));
+            else if (d.charges == 0 && orb) { Destroy(orb); orb = null; }
+        }
+    }
+
+    // An ore vein's look: the base, the ore bits and the frost crust. Deposit is not a Building, so this view is not in the id map.
+    public class DepositView : MonoBehaviour
+    {
+        Deposit d;
+        GameObject frost;
+        public void Init(Deposit of)
+        {
+            d = of;
+            int size = d.size;
+            float bh = Layout.PatchBlob ? 0.06f : 0.5f; // patch_look 1: a flush base, the blob is the ground stain
+            Prim.Box("Base", transform, new Vector3(size - 0.05f, bh, size - 0.05f), Vector3.zero, Layout.PatchBlob ? new Color(0.2f, 0.18f, 0.16f) : new Color(0.32f, 0.27f, 0.23f));
+            int n = size * size * 2 + 2;
+            for (int i = 0; i < n; i++)
+            {
+                float h = size * 0.42f;
+                var p = new Vector3(Random.Range(-h, h), bh, Random.Range(-h, h));
+                var bit = Prim.Box("Bit", transform, Vector3.one * Random.Range(0.2f, 0.32f + 0.06f * size), p, Ore.Color(d.type), false);
+                bit.transform.localRotation = Random.rotation;
+            }
+        }
+        public void MakeCrust()
+        {
+            int size = d.size;
+            if (frost) Destroy(frost);
+            frost = new GameObject("Frost"); frost.transform.SetParent(transform, false);
+            Prim.Box("Crust", frost.transform, new Vector3(size + 0.3f, 0.32f, size + 0.3f), Vector3.zero, new Color(0.7f, 0.82f, 0.92f), false);
+            for (int i = 0; i < size * 3; i++)
+            {
+                float h = size * 0.45f, s = Random.Range(0.12f, 0.22f);
+                var c = Prim.Box("Ice", frost.transform, new Vector3(s, Random.Range(0.35f, 0.8f), s), new Vector3(Random.Range(-h, h), 0.3f, Random.Range(-h, h)), new Color(0.82f, 0.92f, 1f), false);
+                c.transform.localRotation = Quaternion.Euler(Random.Range(-25f, 25f), Random.Range(0f, 360f), Random.Range(-25f, 25f));
+            }
+        }
+        // Art's ore patch model (v08) brings its own Frost node: it replaces the Crust/Ice boxes and hides when the face opens
+        public void UseModelFrost(GameObject f)
+        {
+            if (frost) Destroy(frost);
+            frost = d.frozenFace >= 0 ? f : null; // an open-face pair just hides it
+            if (f) f.SetActive(d.Frozen);
+        }
+        void LateUpdate()
+        {
+            if (frost && !d.Frozen) { if (frost.transform.parent == transform) Destroy(frost); else frost.SetActive(false); frost = null; }
+        }
+    }
 }

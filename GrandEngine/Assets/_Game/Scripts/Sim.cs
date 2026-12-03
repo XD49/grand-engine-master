@@ -38,6 +38,7 @@ namespace GrandEngine
         public static void Step()
         {
             Cmds.ApplyAll();
+            Deposit.TickAll();
             float dt = Dt;
             var list = Grid.all;
             for (int i = 0; i < list.Count; i++) if (!list[i].wrecked) list[i].Tick(dt * Power.At(list[i]));

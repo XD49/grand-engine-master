@@ -23,7 +23,6 @@ namespace GrandEngine
         OreType? output;
         float t;
         public float busy; // smoothed 0..1, for the bottleneck readout
-        Renderer flag;
 
         public Recipe R => Recipes[recipe];
         public override bool AltInfo(out string name, out int n, out int cap) { name = R.name.ToLower(); n = held.Count; cap = R.ins.Length; return true; }
@@ -36,10 +35,8 @@ namespace GrandEngine
             root.transform.rotation = Grid.Rot(dir);
             var a = root.AddComponent<Assembler>();
             a.kind = BKind.Assembler; a.origin = tile; a.dir = dir;
-            a.Body("Assembler", new Color(0.28f, 0.34f, 0.42f), 0.9f);
-            a.flag = Prim.Box("Recipe", root.transform, new Vector3(0.4f, 0.12f, 0.4f), new Vector3(0, 0.95f, 0), Color.white, false).GetComponent<Renderer>();
-            a.Refresh();
             Grid.Register(a);
+            Views.Spawn<AssemblerView>(a); // rebuild day 3: the view draws the body and the recipe flag
             return a;
         }
 
@@ -67,7 +64,7 @@ namespace GrandEngine
                 }
             }
             busy = Mathf.MoveTowards(busy, working ? 1f : 0f, dt / 10f);
-            Glow(working, new Color(0.4f, 0.9f, 1f));
+            Running = working;
         }
 
         // v6.4: clicking opens the recipe book. Changing recipe hands back whatever it held.
@@ -80,13 +77,11 @@ namespace GrandEngine
             foreach (var o in Drain()) en?.Add(o);
             recipe = i;
             t = 0;
-            Refresh();
             Telemetry.Log("recipe_set", "recipe", Recipes[i].name, "x", origin.x, "y", origin.y);
         }
 
         public float Progress => t / R.time;
 
-        void Refresh() { if (flag) flag.sharedMaterial = Prim.Mat(Ore.Color(R.outT)); }
 
         public string Info
         {

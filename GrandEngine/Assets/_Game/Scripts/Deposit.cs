@@ -20,32 +20,27 @@ namespace GrandEngine
         public string RingName => ring == 0 ? "" : ring == 1 ? ", rich vein" : ", deep vein";
 
         // R3 frozen ore (ld-court-r3): ring 0 repeats on each sealed face (N, E, W), frozen under a frost crust until that face opens
+        // Rebuild day 3: the vein is sim data; DepositView draws the base, the ore bits and the frost.
         public int frozenFace = -1;
         public bool Frozen => frozenFace >= 0 && !Fight.Open[frozenFace];
-        GameObject frost;
+        bool thawLogged;
+        DepositView view;
         // Art's ore patch model (v08) brings its own Frost node: it replaces the Crust/Ice boxes and hides when the face opens
-        public void UseModelFrost(GameObject f)
-        {
-            if (frost) Destroy(frost);
-            frost = frozenFace >= 0 ? f : null; // an open-face pair just hides it (no thaw event)
-            if (f) f.SetActive(Frozen);
-        }
+        public void UseModelFrost(GameObject f) { if (view) view.UseModelFrost(f); }
         public void Freeze(int face)
         {
-            frozenFace = face;
-            if (frost) Destroy(frost);
-            frost = new GameObject("Frost"); frost.transform.SetParent(transform, false);
-            Prim.Box("Crust", frost.transform, new Vector3(size + 0.3f, 0.32f, size + 0.3f), Vector3.zero, new Color(0.7f, 0.82f, 0.92f), false);
-            for (int i = 0; i < size * 3; i++)
-            {
-                float h = size * 0.45f, s = Random.Range(0.12f, 0.22f);
-                var c = Prim.Box("Ice", frost.transform, new Vector3(s, Random.Range(0.35f, 0.8f), s), new Vector3(Random.Range(-h, h), 0.3f, Random.Range(-h, h)), new Color(0.82f, 0.92f, 1f), false);
-                c.transform.localRotation = Quaternion.Euler(Random.Range(-25f, 25f), Random.Range(0f, 360f), Random.Range(-25f, 25f));
-            }
+            frozenFace = face; thawLogged = false;
+            if (view) view.MakeCrust(); // now, so the crust's random shapes come in the same order as before
         }
-        void Update()
+        // Sim.Step: a frozen vein thaws when its face opens (once)
+        public static void TickAll()
         {
-            if (frost && !Frozen) { if (frost.transform.parent == transform) Destroy(frost); else frost.SetActive(false); frost = null; Telemetry.Log("ore_thaw", "type", type.ToString(), "face", Fight.SideName(frozenFace), "x", origin.x, "y", origin.y); }
+            foreach (var d in All)
+                if (d && d.frozenFace >= 0 && !d.thawLogged && !d.Frozen)
+                {
+                    d.thawLogged = true;
+                    Telemetry.Log("ore_thaw", "type", d.type.ToString(), "face", Fight.SideName(d.frozenFace), "x", d.origin.x, "y", d.origin.y);
+                }
         }
         public Vector3 Centre => new Vector3(origin.x + (size - 1) * 0.5f, 0, origin.y + (size - 1) * 0.5f);
         public bool Big => size >= 3;
@@ -59,16 +54,7 @@ namespace GrandEngine
             var d = root.AddComponent<Deposit>();
             d.origin = origin; d.size = size; d.type = type; d.rate = rate;
             root.transform.position = d.Centre;
-            float bh = Layout.PatchBlob ? 0.06f : 0.5f; // patch_look 1: a flush base, the blob is the ground stain
-            Prim.Box("Base", root.transform, new Vector3(size - 0.05f, bh, size - 0.05f), Vector3.zero, Layout.PatchBlob ? new Color(0.2f, 0.18f, 0.16f) : new Color(0.32f, 0.27f, 0.23f));
-            int n = size * size * 2 + 2;
-            for (int i = 0; i < n; i++)
-            {
-                float h = size * 0.42f;
-                var p = new Vector3(Random.Range(-h, h), bh, Random.Range(-h, h));
-                var b = Prim.Box("Bit", root.transform, Vector3.one * Random.Range(0.2f, 0.32f + 0.06f * size), p, Ore.Color(type), false);
-                b.transform.localRotation = Random.rotation;
-            }
+            d.view = root.AddComponent<DepositView>(); d.view.Init(d);
             for (int x = 0; x < size; x++) for (int y = 0; y < size; y++) Grid.deposits[origin + new Vector2Int(x, y)] = d;
             All.Add(d);
             return d;
@@ -326,21 +312,10 @@ namespace GrandEngine
     }
 
     // Base for machines that take items in and work on them.
+    // Rebuild day 3: machines are sim data; MachineView (and one view per kind) draws the body and the glowing window.
     public abstract class Machine : Building
     {
-        protected Material glowMat;
-
-        protected void Body(string name, Color c, float h)
-        {
-            var root = transform;
-            Prim.Box(name, root, new Vector3(0.94f, h, 0.94f), Vector3.zero, c);
-            Prim.Box("Out", root, new Vector3(0.4f, 0.25f, 0.12f), new Vector3(0, 0.1f, 0.47f), new Color(1f, 0.42f, 0.1f), false);
-            var g = Prim.Box("Window", root, new Vector3(0.5f, 0.25f, 0.04f), new Vector3(0, h * 0.5f, -0.48f), Color.black, false);
-            glowMat = Prim.Emissive(new Color(0.1f, 0.05f, 0.02f));
-            g.GetComponent<Renderer>().sharedMaterial = glowMat;
-        }
-
-        protected void Glow(bool on, Color c) => glowMat.SetColor("_EmissionColor", on ? c * 2f : Color.black);
+        public bool Running { get; protected set; } // the window glows while it works (Lab.Working is the lab count)
     }
 
     // Raw ore in from any side but the front, processed ore out of the front.
@@ -357,8 +332,8 @@ namespace GrandEngine
             root.transform.rotation = Grid.Rot(dir);
             var s = root.AddComponent<Smelter>();
             s.kind = BKind.Smelter; s.origin = tile; s.dir = dir;
-            s.Body("Furnace", new Color(0.35f, 0.25f, 0.22f), 1.1f);
             Grid.Register(s);
+            Views.Spawn<SmelterView>(s);
             return s;
         }
 
@@ -377,7 +352,7 @@ namespace GrandEngine
                 t += dt;
                 if (t >= Tune.SmeltTime) { t = 0; output = Ore.Process(input.Dequeue()); }
             }
-            Glow(working, new Color(1f, 0.4f, 0.08f));
+            Running = working;
         }
 
         public override List<OreType> Drain()
@@ -396,7 +371,6 @@ namespace GrandEngine
         int stock, lens, cut;
         public int Catalysts => stock;
         float t;
-        readonly List<GameObject> shown = new List<GameObject>();
 
         public static Forge Make(Vector2Int tile, int dir)
         {
@@ -405,8 +379,8 @@ namespace GrandEngine
             root.transform.rotation = Grid.Rot(dir);
             var f = root.AddComponent<Forge>();
             f.kind = BKind.Forge; f.origin = tile; f.dir = dir;
-            f.Body("Forge", new Color(0.3f, 0.22f, 0.4f), 1.3f);
             Grid.Register(f);
+            Views.Spawn<ForgeView>(f);
             return f;
         }
 
@@ -423,22 +397,14 @@ namespace GrandEngine
             if (working)
             {
                 t += dt;
-                if (t >= Tune.ForgeTime) { t = 0; lens = 0; cut = 0; stock++; Show(); }
+                if (t >= Tune.ForgeTime) { t = 0; lens = 0; cut = 0; stock++; }
             }
-            Glow(working, new Color(0.7f, 0.3f, 1f));
+            Running = working;
         }
 
-        public int Collect() { int n = stock; stock = 0; Show(); return n; }
+        public int Collect() { int n = stock; stock = 0; return n; }
 
-        void Show()
-        {
-            foreach (var g in shown) Destroy(g);
-            shown.Clear();
-            for (int i = 0; i < stock; i++)
-                shown.Add(Prim.Shape(PrimitiveType.Sphere, "Charge", transform, Vector3.one * 0.22f, new Vector3(-0.25f + 0.25f * i, 1.45f, 0), new Color(0.75f, 0.35f, 1f)));
-        }
-
-        public override void OnWreck() { stock = 0; lens = 0; cut = 0; Show(); }
+        public override void OnWreck() { stock = 0; lens = 0; cut = 0; }
     }
     public class Drill : Building
     {
@@ -446,8 +412,8 @@ namespace GrandEngine
         public readonly Queue<OreType> buffer = new Queue<OreType>();
         float t;
         int rr;
-        Transform head;
-        public int charges; GameObject orb;
+        public int charges;
+        public bool Spinning { get; private set; } // rebuild day 3: DrillView spins the head and shows the charge orb
         // v8: each drill clinks in its own note (a pentatonic scale, so the floor sounds musical)
         static readonly float[] Scale = { 1f, 1.125f, 1.25f, 1.5f, 1.667f, 2f, 2.25f, 2.5f };
         public float Note => Scale[Mathf.Abs(origin.x * 7 + origin.y * 13) % Scale.Length];
@@ -456,12 +422,11 @@ namespace GrandEngine
         void FoundCharge()
         {
             charges++;
-            if (!orb) orb = Prim.Shape(PrimitiveType.Sphere, "Charge", transform, Vector3.one * 0.45f, new Vector3(0, 0.6f + 0.7f * size.x + 0.6f, 0), new Color(0.8f, 0.35f, 1f));
             EngineCore.I?.Flash?.Invoke("A DRILL FOUND A CHARGE", new Color(0.8f, 0.45f, 1f));
             Telemetry.Log("charge_found", "source", "drill", "vein", deposit.type.ToString());
         }
 
-        public int TakeCharges() { int n = charges; charges = 0; if (orb) Destroy(orb); orb = null; return n; }
+        public int TakeCharges() { int n = charges; charges = 0; return n; }
 
         public override bool AltInfo(out string name, out int n, out int cap) { name = deposit ? Ore.Name(deposit.type).ToLower() : "ore"; n = buffer.Count; cap = 6; return true; }
         public override int RawState { get { int b = BaseState; return b > 0 ? b : buffer.Count >= 6 ? 5 : 0; } }
@@ -475,19 +440,16 @@ namespace GrandEngine
             var dr = root.AddComponent<Drill>();
             dr.kind = d.Big ? BKind.BigDrill : BKind.Drill; dr.origin = d.origin; dr.size = new Vector2Int(d.size, d.size); dr.deposit = d;
             d.drill = dr;
-            float s = d.size;
-            Prim.Box("Frame", root.transform, new Vector3(s - 0.2f, 0.4f, s - 0.2f), Vector3.zero, new Color(0.38f, 0.4f, 0.44f));
-            Prim.Box("Tower", root.transform, new Vector3(s * 0.45f, 0.7f * s, s * 0.45f), new Vector3(0, 0.4f, 0), new Color(0.45f, 0.47f, 0.5f));
-            dr.head = Prim.Shape(PrimitiveType.Cylinder, "Head", root.transform, new Vector3(s * 0.3f, 0.15f, s * 0.3f), new Vector3(0, 0.4f + 0.7f * s + 0.15f, 0), Ore.Color(d.type)).transform;
             Grid.Register(dr);
+            Views.Spawn<DrillView>(dr);
             return dr;
         }
 
         public override void Tick(float dt)
         {
+            Spinning = buffer.Count < 6 && dt > 0f;
             if (buffer.Count < 6)
             {
-                head.Rotate(0, 360f * dt * Mult, 0);
                 t += dt;
                 if (t >= Interval) { t = 0; int n = Surges.Strike(this); for (int i = 0; i < n; i++) buffer.Enqueue(deposit.type); if (Random.value < Tune.ChargeDrillOdds) FoundCharge(); } // v8: every output is a strike
             }

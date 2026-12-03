@@ -124,5 +124,26 @@ namespace GrandEngine.Tests
             }
             finally { foreach (var g in objs) Object.DestroyImmediate(g); Grid.Clear(); }
         }
+
+        [Test]
+        public void Smelter_RunsHeadless_AndItsRunningFlagIsWhatTheViewGlowsFrom()
+        {
+            Grid.Clear();
+            var g = new GameObject("test smelter");
+            try
+            {
+                var s = g.AddComponent<Smelter>(); s.origin = new Vector2Int(0, -60); s.kind = BKind.Smelter; Grid.Register(s);
+                Assert.IsTrue(s.CanTake(OreType.Iron, s.origin + Vector2Int.down));
+                s.Take(OreType.Iron, s.origin + Vector2Int.down);
+                s.Tick(Sim.Dt);
+                Assert.IsTrue(s.Running, "ore in, nothing waiting: it works");
+                for (int i = 0; i < 20 * 5; i++) s.Tick(Sim.Dt); // 5 s: one smelt done, nowhere to put the bar
+                Assert.IsFalse(s.Running, "the bar waits at the front (no belt), so it stops");
+                var l = s.Drain();
+                Assert.AreEqual(1, l.Count); Assert.AreEqual(OreType.IronBar, l[0]);
+                Assert.IsNull(g.GetComponent<View>(), "no view anywhere");
+            }
+            finally { Object.DestroyImmediate(g); Grid.Clear(); }
+        }
     }
 }
