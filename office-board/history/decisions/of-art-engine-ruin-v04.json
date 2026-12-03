@@ -1,0 +1,44 @@
+{
+  "dept": "art",
+  "details": [
+    "Names to confirm (both PROPOSED by GM): \"the Choke\" (the packed fallen stone in the cuts) and \"Heart view\" (the stone-only cut-away).",
+    "Function check: ALL PASS. The floor you walk on, the stairs, the Pulpit and the crank pit are unchanged; the ruin is visual only. Every Governor piece is at least 1.5 m from a lane.",
+    "Systems: the Heart view reuses the wall fade's camera-to-Master check to drive the cut, medium code. The ruin needs a small new saved 'woken' flag per face (a Coder task, not started). The Choke stone is tagged so the x-ray and the Heart view can cut it.",
+    "Heart view numbers from the mock-up: from the build view the Master is seen through the cut 18/18 and 16/18 rays; when only metal is in the way the outline takes over.",
+    "Grey box, Blender Eevee, no AI, no credits. The Master is a placeholder. No glow anywhere."
+  ],
+  "images": [
+    {
+      "caption": "v03b whole vs ruin v04 (110 m S and E, plaza corner, build view); the frozen south engine; the Choke on the east face; the Governor pieces at the north foot; the summit.",
+      "src": "img/art-engine-ruin-v04-sheet.jpg"
+    },
+    {
+      "caption": "The worn stairs, the east face halfway woken, the Heart view in 4 frames, the cut edge at 2x, what is cut vs what stays, the function check.",
+      "src": "img/art-engine-ruin-v04-heart.jpg"
+    }
+  ],
+  "options": [
+    {
+      "detail": "names the Choke and Heart view OK",
+      "id": "approve",
+      "label": "Yes: this ruin, and Heart view as shown"
+    },
+    {
+      "detail": "say what",
+      "id": "ruin",
+      "label": "Ruin yes, Heart view needs changes"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (names too), or draw on it"
+    }
+  ],
+  "order": 1,
+  "question": "Is this the ruined Grand Engine, and is this the Heart view?",
+  "recommended": "approve",
+  "report": "office/art d468084d, reports/art/engine-ruin-v04/log_v02.md (GM spec 28582950 + Heart view amendment 9508563c; GM round 2 APPROVED)",
+  "status": "pending",
+  "summary": "The ruin is now built on your picked engine, v03b Open Bore. GM's story: when the towers fell, their stone fell INTO three of the four bore cuts and packed them shut (\"the Choke\"). The south engine is the only one you can see at the start, frozen in its open cut with ice on the jackets and a cracked south tower (a title-screen image). Each time you wake a face, that face's Choke is dug out and its engine shows again (frame 7 shows the east face halfway: upper cut cleared, a block lifted on a chain, head 3 showing). The Governor lies fallen in 4 pieces at the north foot, clear of the walk lane and the bot lanes. The stairs are worn and broken with rubble but still read as stone. Below that is your Heart view idea as a mock-up: when the Master is behind the engine in the build view, only the STONE is cut away along the camera-to-Master line; the engines, bronze and Governor stay. The cut face is a dark rough fill with a thin bronze line, and the Master's outline shows only where metal still hides them. GM sent round 1 back (the Choke looked like gravel, the stair rubble didn't show, the wake frame wasn't halfway, the Heart view wasn't at the real build camera) and approved round 2. Picture 1: v03b vs the ruin at the same cameras, close-ups, the north foot, the summit. Picture 2: the stairs, the wake frame, the 4 Heart view frames, the cut-edge close-up, the function check.",
+  "title": "Engine ruin v04 on Open Bore + Heart view mock-up (GM approved)"
+}
