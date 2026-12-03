@@ -1,13 +1,13 @@
 # Rebuild timing v01: where the engine's rebuild sits in play (Systems)
 office-Systems, 2026-12-04. **PROPOSED.**
-- **The look and the beats come from GM:** `office/gm` 76b4109, `world-book/Rebuild sequence v01.md`.
+- **The look and the beats come from GM:** `office/gm` 3ad6c12, `world-book/Rebuild sequence v02.md` (v01 was 76b4109).
 - **This page sets** the triggers, lengths and play rules. It builds on pacing v03 and heat carry-over A1.
-- **It works with either face order:** fixed 1-3-4-2, or any side first (still open with the director).
+- **Face order is free (signed, game structure 12-03), and south is always first.** "Side 4" means the fourth face woken. This matches the signed cards: structure v01/v02 make side 1 the start face (south), and the first-hour script's first fire is at the south face. Nothing to flag.
 
 ## 1. When each rebuild triggers
 - **The trigger is a face's first ship** (its arm fires) after its side is open. That's the first ship for the start face.
 - **⚠ Changed from GM's "first time the arm runs at load":** in structure v02, "at load" is the endgame load gauge (600 in / 240 out per min, mostly by train), which a face first reaches at ~15 h. Faces would stay ruined until the Vigil. **A first ship lands minutes after a side opens**, so the reward sits right after the breach raid that earned it.
-- **The type goes by how many faces are awake, not which face.** That's what makes it work for either order:
+- **The type goes by how many faces are awake, not which face.** That fits the free order:
 
 | Faces awake | Type | When (structure v02) | Length |
 |---|---|---|---|
@@ -16,8 +16,12 @@ office-Systems, 2026-12-04. **PROPOSED.**
 | 3rd | **A face wakes** (+ the Hands' rope lines, T7+) | ~8 h | **15 s** |
 | 4th | **A face wakes, then the crown** | ~13 h | **15 s + 10 s = 25 s** |
 
-- With the fixed order these are south, east, north, west, as GM wrote them. With any order, the crown simply comes with whichever face wakes fourth.
-- Inside every rebuild, the lifts keep the 1-3-4-2 beat either way.
+- South is always the 1st. The crown comes with whichever face wakes 4th.
+- Inside every rebuild, the lifts keep the 1-3-4-2 beat.
+- **The hidden bonus** (GM v02, PROPOSED): wake the faces in firing order (south, east, north, west), and the crown lifts in one unbroken bar and the dots flash.
+  - **Gameplay reward: no new one.** It **is** the structure v02 §3 easter egg (a free first mark, ×1.25 with no risk at the final turn, plus the hidden codex page). The crown scene is how the player learns they've earned it.
+  - Its trigger becomes "the 4 faces woken in 1-3-4-2 order", checked at the 4th wake (`bonus_wake_order` 1,3,4,2).
+  - The crown stays 10 s either way. The unbroken bar trades the pauses between pieces for a hold on the flash.
 - **Each type plays once per save.** The whole game spends ~63 s on rebuilds in ~18 h.
 
 ## 2. Lengths: GM's are right for play
