@@ -1,0 +1,1550 @@
+{
+ "ruin_v05": {
+  "section_tags": {
+   "stone": [
+    "OB_cut_joint",
+    "OB_deck_stone",
+    "RV_tower_stone",
+    "TG_comp_a",
+    "TG_comp_b",
+    "TG_courtwall",
+    "TG_exh_a",
+    "TG_exh_b",
+    "TG_pow_a",
+    "TG_pow_b",
+    "TG_step_lower",
+    "TG_tread",
+    "TG_tread_line",
+    "TR_cut",
+    "TR_fin",
+    "TR_finroot",
+    "TR_nosing",
+    "TR_stairstone",
+    "TR_stone"
+   ],
+   "cast": [
+    "A_beam",
+    "A_brass",
+    "A_bronze",
+    "A_dark",
+    "A_draft",
+    "A_glow",
+    "A_ground",
+    "A_halo",
+    "A_lock",
+    "A_master",
+    "A_new",
+    "A_rod",
+    "A_step0",
+    "A_step1",
+    "A_step2",
+    "A_step3",
+    "OB_bridge_cast",
+    "OB_gov_ball",
+    "OB_head_bronze",
+    "OB_head_glow",
+    "OB_jacket_iron",
+    "OB_manifold_cast",
+    "OB_piston_steel",
+    "OB_puff_vfx",
+    "OB_section_cut",
+    "OB_slot_dark",
+    "OB_slot_flash",
+    "SA_cut",
+    "SR_steel",
+    "TG_basin_crust",
+    "TG_block_stone",
+    "TG_bronze",
+    "TG_bronze_dark",
+    "TG_chain",
+    "TG_cursor",
+    "TG_fall_stain",
+    "TG_fall_stain_salt",
+    "TG_flue_soot",
+    "TG_gold_wear",
+    "TG_ground",
+    "TG_lock_bronze",
+    "TG_section_cut",
+    "TG_soot",
+    "TR_dot",
+    "TR_ice",
+    "TR_people_tg",
+    "TR_salt",
+    "TR_shimmer",
+    "TR_soot",
+    "TR_stain",
+    "TR_steam",
+    "TR_water"
+   ],
+   "cast_coat": [],
+   "decal": [
+    "SA_worn"
+   ],
+   "fill": [],
+   "ui": []
+  },
+  "governor_parts_hidden": 112,
+  "choke": {
+   "N": {
+    "rubble_pieces": 52,
+    "spill": 4,
+    "objects": [
+     "RV_N_choke_core",
+     "RV_N_choke_rubble",
+     "RV_N_choke_blocks",
+     "RV_N_choke_spill"
+    ]
+   },
+   "E": {
+    "rubble_pieces": 52,
+    "spill": 4,
+    "objects": [
+     "RV_E_choke_core",
+     "RV_E_choke_rubble",
+     "RV_E_choke_blocks",
+     "RV_E_choke_spill"
+    ]
+   },
+   "W": {
+    "rubble_pieces": 52,
+    "spill": 4,
+    "objects": [
+     "RV_W_choke_core",
+     "RV_W_choke_rubble",
+     "RV_W_choke_blocks",
+     "RV_W_choke_spill"
+    ]
+   }
+  },
+  "stubs": {
+   "N": {
+    "break_m": 25.3,
+    "objects": [
+     "RV_N_stub_halfA",
+     "RV_N_stub_halfB",
+     "RV_N_stub_rings",
+     "RV_N_crane_folded_a",
+     "RV_N_crane_folded_b",
+     "RV_N_stub_teeth",
+     "RV_N_stub_fallen"
+    ],
+    "kept_above_break": [
+     "TG_tower_N_flue (lining)",
+     "TG_tower_N_rung_00..08 (cast rungs)"
+    ]
+   },
+   "E": {
+    "break_m": 26.4,
+    "objects": [
+     "RV_E_stub_halfA",
+     "RV_E_stub_halfB",
+     "RV_E_stub_rings",
+     "RV_E_crane_folded_a",
+     "RV_E_crane_folded_b",
+     "RV_E_stub_teeth",
+     "RV_E_stub_fallen"
+    ],
+    "kept_above_break": [
+     "TG_tower_E_flue (lining)",
+     "TG_tower_E_rung_00..08 (cast rungs)"
+    ]
+   },
+   "W": {
+    "break_m": 25.8,
+    "objects": [
+     "RV_W_stub_halfA",
+     "RV_W_stub_halfB",
+     "RV_W_stub_rings",
+     "RV_W_crane_folded_a",
+     "RV_W_crane_folded_b",
+     "RV_W_stub_teeth",
+     "RV_W_stub_fallen"
+    ],
+    "kept_above_break": [
+     "TG_tower_W_flue (lining)",
+     "TG_tower_W_rung_00..08 (cast rungs)"
+    ]
+   }
+  },
+  "s_tower": {
+   "crack_segments": 10,
+   "cap": "one cap block missing (dark gap) and fallen on the summit",
+   "lit": false
+  },
+  "frozen_s": "ice on the 4 jackets (lower 72%), icicles under the heads, frost on rockers / push rods / valves / grates, snow on the deck, heads and bridge decks, slots dark (flash off), no glow",
+  "bridges_sooted_objects": 32,
+  "seat": {
+   "seat_top_z": 22.35,
+   "turn_scale": 0.64,
+   "burn_rays": 28,
+   "governor": "gone (hidden): the seat is bare"
+  },
+  "body_damage": {
+   "S": {
+    "holes": 2,
+    "chips": 17,
+    "scars": 0
+   },
+   "E": {
+    "holes": 3,
+    "chips": 25,
+    "scars": 40
+   },
+   "N": {
+    "holes": 3,
+    "chips": 18,
+    "scars": 40
+   },
+   "W": {
+    "holes": 3,
+    "chips": 18,
+    "scars": 40
+   }
+  },
+  "dots_dark": true,
+  "terraces_shown_S0": [
+   "Terr_ice_S0",
+   "Terr_stain_S0"
+  ],
+  "emission_off": [
+   "TR_ice"
+  ],
+  "stairs": {
+   "treads_found": 47,
+   "marks": {
+    "worn": 47,
+    "broken": 20,
+    "rubble": 73
+   },
+   "nosing": "TR_nosing recoloured to a stone tone (no steel look)",
+   "colliders": "unchanged (the stair mesh is untouched; marks and stones are visual only)"
+  },
+  "built_on": "ruin v04 v02 sections 0-7 (seed 404), unchanged",
+  "corners": {
+   "NE": {
+    "from_z": 6.5,
+    "to_z": 13.6,
+    "height_m": 7.1,
+    "depth_at_foot_m": [
+     4.4,
+     4.02
+    ],
+    "courses": 10
+   },
+   "SE": {
+    "from_z": 8.6,
+    "to_z": 15.84,
+    "height_m": 7.24,
+    "depth_at_foot_m": [
+     6.0,
+     5.29
+    ],
+    "courses": 12
+   },
+   "SW": {
+    "from_z": 10.6,
+    "to_z": 22.0,
+    "height_m": 11.4,
+    "depth_at_foot_m": [
+     7.5,
+     6.6
+    ],
+    "courses": 23
+   },
+   "NW": {
+    "from_z": 15.4,
+    "to_z": 22.0,
+    "height_m": 6.6,
+    "depth_at_foot_m": [
+     4.4,
+     4.58
+    ],
+    "courses": 15
+   }
+  },
+  "summit_line": {
+   "drops": [
+    {
+     "x": [
+      2.99,
+      9.0
+     ],
+     "y": [
+      -9.0,
+      -2.99
+     ],
+     "courses": 4,
+     "metres": 1.76
+    },
+    {
+     "x": [
+      4.3,
+      9.0
+     ],
+     "y": [
+      -9.0,
+      -2.99
+     ],
+     "courses": 6,
+     "metres": 2.64
+    },
+    {
+     "x": [
+      2.99,
+      9.0
+     ],
+     "y": [
+      -9.0,
+      -4.7
+     ],
+     "courses": 6,
+     "metres": 2.64
+    },
+    {
+     "x": [
+      2.99,
+      9.0
+     ],
+     "y": [
+      2.99,
+      9.0
+     ],
+     "courses": 4,
+     "metres": 1.76
+    },
+    {
+     "x": [
+      4.9,
+      9.0
+     ],
+     "y": [
+      4.9,
+      9.0
+     ],
+     "courses": 5,
+     "metres": 2.2
+    },
+    {
+     "x": [
+      -9.0,
+      -4.4
+     ],
+     "y": [
+      -9.0,
+      -4.4
+     ],
+     "courses": 5,
+     "metres": 2.2
+    },
+    {
+     "x": [
+      -9.0,
+      -5.2
+     ],
+     "y": [
+      -9.0,
+      -2.99
+     ],
+     "courses": 3,
+     "metres": 1.32
+    },
+    {
+     "x": [
+      2.15,
+      3.01
+     ],
+     "y": [
+      -2.75,
+      -1.75
+     ],
+     "courses": 1,
+     "metres": 0.44
+    },
+    {
+     "x": [
+      -3.01,
+      -1.9
+     ],
+     "y": [
+      -3.01,
+      -2.2
+     ],
+     "courses": 2,
+     "metres": 0.88
+    },
+    {
+     "x": [
+      -3.01,
+      -2.3
+     ],
+     "y": [
+      0.4,
+      1.5
+     ],
+     "courses": 1,
+     "metres": 0.44
+    }
+   ],
+   "edge_note": "of the 24 m of summit edge stone (8 x 3 m between the cut slots), the NW and SW blocks (12 m) and the NE block's outer half (3 m) step down: about 15 m; the SE block and the seat centre stand"
+  },
+  "slumps": {
+   "N": {
+    "u": [
+     5.6,
+     12.6
+    ],
+    "z": [
+     7.6,
+     12.8
+    ],
+    "rows": [
+     [
+      5,
+      1.48,
+      5.33
+     ],
+     [
+      6,
+      2.18,
+      6.55
+     ],
+     [
+      7,
+      2.37,
+      7.35
+     ],
+     [
+      8,
+      2.15,
+      7.3
+     ],
+     [
+      9,
+      2.26,
+      6.43
+     ],
+     [
+      10,
+      1.94,
+      6.76
+     ],
+     [
+      11,
+      1.31,
+      6.09
+     ],
+     [
+      12,
+      0.88,
+      4.34
+     ]
+    ],
+    "fan_blocks": 18
+   },
+   "W": {
+    "u": [
+     -12.6,
+     -5.6
+    ],
+    "z": [
+     7.6,
+     12.8
+    ],
+    "rows": [
+     [
+      5,
+      1.62,
+      6.18
+     ],
+     [
+      6,
+      1.97,
+      6.46
+     ],
+     [
+      7,
+      2.2,
+      6.68
+     ],
+     [
+      8,
+      2.63,
+      7.5
+     ],
+     [
+      9,
+      2.43,
+      7.26
+     ],
+     [
+      10,
+      2.04,
+      6.18
+     ],
+     [
+      11,
+      1.43,
+      5.44
+     ],
+     [
+      12,
+      0.86,
+      4.23
+     ]
+    ],
+    "fan_blocks": 18
+   }
+  },
+  "ruin_body": {
+   "faces": 5059,
+   "fresh_break_faces": 1271,
+   "source_faces": 3110,
+   "note": "TG_body is kept unchanged (hidden by Ruin_corners); the cuts are baked into TG_body_ruin. The cutters stay in their sets (RV_cut_corners + RV_cut_summit in Ruin_corners, RV_cut_slump_N / _W in Ruin_N / Ruin_W) so production can bake per-face pieces"
+  },
+  "v04_marks": {
+   "cleared_in_air": {
+    "RV_E_burn_scars": 4,
+    "RV_E_chipped_edges": 5,
+    "RV_E_fallen_blocks": 0,
+    "RV_E_missing_blocks": 0,
+    "RV_N_burn_scars": 7,
+    "RV_N_chipped_edges": 2,
+    "RV_N_fallen_blocks": 1,
+    "RV_N_missing_blocks": 1,
+    "RV_S_burn_scars": 0,
+    "RV_S_chipped_edges": 11,
+    "RV_S_fallen_blocks": 0,
+    "RV_S_missing_blocks": 0,
+    "RV_W_burn_scars": 12,
+    "RV_W_chipped_edges": 10,
+    "RV_W_fallen_blocks": 3,
+    "RV_W_missing_blocks": 3,
+    "RV_summit_chipped_corners": "removed (the corners are now notched)",
+    "RV_burn_rays (over the dropped summit)": 0
+   },
+   "settled_on_the_lower_summit": {
+    "RV_E_stub_fallen": 0,
+    "RV_N_stub_fallen": 0,
+    "RV_S_tower_capblock_fallen": 1,
+    "RV_W_stub_fallen": 0
+   }
+  },
+  "sets": {
+   "Ruin_S": {
+    "new_objects": 11,
+    "hides_woken_parts": 11
+   },
+   "Ruin_E": {
+    "new_objects": 16,
+    "hides_woken_parts": 18
+   },
+   "Ruin_N": {
+    "new_objects": 21,
+    "hides_woken_parts": 18
+   },
+   "Ruin_W": {
+    "new_objects": 20,
+    "hides_woken_parts": 18
+   },
+   "Ruin_common": {
+    "new_objects": 12,
+    "hides_woken_parts": 58
+   },
+   "Ruin_corners": {
+    "new_objects": 7,
+    "hides_woken_parts": 1
+   }
+  },
+  "see_behind_frames": {
+   "bv35": {
+    "master_seen": {
+     "rays": 18,
+     "seen": 0,
+     "blocked_by": {
+      "TG_body_ruin": 12,
+      "TG_fall_E_1": 3,
+      "TG_fall_E_1_salt": 3
+     }
+    }
+   },
+   "bv135": {
+    "master_seen": {
+     "rays": 18,
+     "seen": 18,
+     "blocked_by": {}
+    }
+   },
+   "bv70": {
+    "master_seen": {
+     "rays": 18,
+     "seen": 0,
+     "blocked_by": {
+      "TG_ob_N_head1": 12,
+      "Drive_Flywheel.002": 6
+     }
+    }
+   },
+   "plancut": {
+    "cut_level_m": 4.6000000000000005,
+    "hidden_above": 1329,
+    "cut_through": [
+     "Drive_Flywheel",
+     "Drive_Flywheel.001",
+     "Drive_Flywheel.002",
+     "Drive_Flywheel.003",
+     "TG_body_ruin",
+     "TG_fall_E_0",
+     "TG_fall_E_0_salt",
+     "TG_fall_E_1",
+     "TG_fall_E_1_salt",
+     "TG_fall_N_0",
+     "TG_fall_N_0_salt",
+     "TG_fall_N_1",
+     "TG_fall_N_1_salt",
+     "TG_fall_S_0",
+     "TG_fall_S_0_salt",
+     "TG_fall_S_1",
+     "TG_fall_S_1_salt",
+     "TG_fall_W_0",
+     "TG_fall_W_0_salt",
+     "TG_fall_W_1",
+     "TG_fall_W_1_salt",
+     "TG_jamb_E_0_0",
+     "TG_jamb_E_0_1",
+     "TG_jamb_E_0_2",
+     "TG_jamb_E_1_0",
+     "TG_jamb_E_1_1",
+     "TG_jamb_E_1_2",
+     "TG_jamb_N_0_0",
+     "TG_jamb_N_0_1",
+     "TG_jamb_N_0_2",
+     "TG_jamb_N_1_0",
+     "TG_jamb_N_1_1",
+     "TG_jamb_N_1_2",
+     "TG_jamb_S_0_0",
+     "TG_jamb_S_0_1",
+     "TG_jamb_S_0_2",
+     "TG_jamb_S_1_0",
+     "TG_jamb_S_1_1",
+     "TG_jamb_S_1_2",
+     "TG_jamb_W_0_0",
+     "TG_jamb_W_0_1",
+     "TG_jamb_W_0_2",
+     "TG_jamb_W_1_0",
+     "TG_jamb_W_1_1",
+     "TG_jamb_W_1_2",
+     "TG_ob_E_crankshaft",
+     "TG_ob_E_rod2",
+     "TG_ob_E_rod3",
+     "TG_ob_E_web1_0",
+     "TG_ob_E_web1_1",
+     "TG_ob_E_web4_0",
+     "TG_ob_E_web4_1",
+     "TG_ob_N_crankshaft",
+     "TG_ob_N_rod2",
+     "TG_ob_N_rod3",
+     "TG_ob_N_web1_0",
+     "TG_ob_N_web1_1",
+     "TG_ob_N_web4_0",
+     "TG_ob_N_web4_1",
+     "TG_ob_S_crankshaft",
+     "TG_ob_S_rod2",
+     "TG_ob_S_rod3",
+     "TG_ob_S_web1_0",
+     "TG_ob_S_web1_1",
+     "TG_ob_S_web4_0",
+     "TG_ob_S_web4_1",
+     "TG_ob_W_crankshaft",
+     "TG_ob_W_rod2",
+     "TG_ob_W_rod3",
+     "TG_ob_W_web1_0",
+     "TG_ob_W_web1_1",
+     "TG_ob_W_web4_0",
+     "TG_ob_W_web4_1"
+    ],
+    "section_line_segments": 388,
+    "master_seen": {
+     "rays": 18,
+     "seen": 17,
+     "blocked_by": {
+      "RV_PC_ghost_outline": 1
+     }
+    }
+   }
+  }
+ },
+ "labels_px": {
+  "corner_se": {
+   "SE notch (6.0 m deep, 8.6-15.8 m)": [
+    748.1,
+    478.7
+   ],
+   "broken course ends (fresh stone)": [
+    685.4,
+    591.1
+   ],
+   "blocks on the notch floor": [
+    722.8,
+    674.2
+   ],
+   "soot on the old face": [
+    929.6,
+    611.9
+   ]
+  },
+  "slump_n": {
+   "N slump: the scoop": [
+    871.5,
+    106.1
+   ],
+   "debris fan (Choke-size blocks)": [
+    904.9,
+    279.7
+   ],
+   "walk lane (row 5)": [
+    567.7,
+    745.3
+   ],
+   "bot feed rows 6-7": [
+    968.3,
+    778.8
+   ],
+   "stair feet": [
+    834.8,
+    678.3
+   ],
+   "N court": [
+    567.7,
+    392.8
+   ]
+  },
+  "summit_edge": {
+   "NE block: outer half down 5 courses": [
+    1288.5,
+    581.2
+   ],
+   "SE block: whole": [
+    704.1,
+    336.2
+   ],
+   "SW block: down 4-5 + the SW notch": [
+    417.3,
+    627.6
+   ],
+   "S tower (whole, cracked)": [
+    565.6,
+    0.9
+   ],
+   "stub E": [
+    951.8,
+    151.1
+   ]
+  },
+  "summit": {
+   "seat centre kept (the Turn)": [
+    768.0,
+    512.0
+   ],
+   "bitten seat edge": [
+    880.9,
+    394.5
+   ],
+   "NW block down 4-6": [
+    519.5,
+    263.5
+   ],
+   "SW block down 4-5": [
+    519.5,
+    760.5
+   ],
+   "NE outer half down 5": [
+    1039.1,
+    240.9
+   ],
+   "SE block whole": [
+    971.3,
+    715.3
+   ]
+  },
+  "bv35": {
+   "master": [
+    817.4,
+    487.1
+   ],
+   "cursor": [
+    891.4,
+    555.3
+   ],
+   "dot00": [
+    965.5,
+    554.7
+   ],
+   "dot01": [
+    940.8,
+    568.9
+   ],
+   "dot02": [
+    916.1,
+    583.1
+   ],
+   "dot03": [
+    891.4,
+    597.2
+   ],
+   "dot04": [
+    940.8,
+    540.6
+   ],
+   "dot05": [
+    916.1,
+    554.7
+   ],
+   "dot06": [
+    891.4,
+    568.9
+   ],
+   "dot07": [
+    866.7,
+    583.1
+   ],
+   "dot08": [
+    916.1,
+    526.4
+   ],
+   "dot09": [
+    891.4,
+    540.6
+   ],
+   "dot10": [
+    866.7,
+    554.7
+   ],
+   "dot11": [
+    842.1,
+    568.9
+   ],
+   "dot12": [
+    891.4,
+    512.3
+   ],
+   "dot13": [
+    866.7,
+    526.4
+   ],
+   "dot14": [
+    842.1,
+    540.6
+   ],
+   "dot15": [
+    817.4,
+    554.7
+   ]
+  },
+  "bv135": {
+   "master": [
+    916.1,
+    600.4
+   ],
+   "cursor": [
+    842.1,
+    668.6
+   ]
+  },
+  "bv70": {
+   "master": [
+    817.4,
+    397.9
+   ],
+   "cursor": [
+    891.4,
+    478.2
+   ]
+  },
+  "plancut": {
+   "master": [
+    817.4,
+    487.1
+   ],
+   "cursor": [
+    891.4,
+    555.3
+   ]
+  }
+ },
+ "cams": {
+  "far_s": {
+   "loc": [
+    0.0,
+    110.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "far_n": {
+   "loc": [
+    0.0,
+    -110.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "far_e": {
+   "loc": [
+    -110.0,
+    0.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "plaza": {
+   "loc": [
+    -40.0,
+    26.0,
+    1.7
+   ],
+   "lens": 18.0,
+   "ortho": null
+  },
+  "iso": {
+   "loc": [
+    -115.85,
+    115.85,
+    125.72
+   ],
+   "lens": 35.0,
+   "ortho": 82.0
+  },
+  "elev": {
+   "loc": [
+    0.0,
+    200.0,
+    17.0
+   ],
+   "lens": 35.0,
+   "ortho": 58.0
+  },
+  "section": {
+   "loc": [
+    200.0,
+    -12.0,
+    17.5
+   ],
+   "lens": 35.0,
+   "ortho": 58.0
+  },
+  "summit": {
+   "loc": [
+    0.0,
+    0.0,
+    200.0
+   ],
+   "lens": 35.0,
+   "ortho": 34.0
+  },
+  "crane": {
+   "loc": [
+    -11.0,
+    34.0,
+    1.7
+   ],
+   "lens": 16.0,
+   "ortho": null
+  },
+  "close_s": {
+   "loc": [
+    9.0,
+    44.0,
+    17.0
+   ],
+   "lens": 32.0,
+   "ortho": null
+  },
+  "close_e": {
+   "loc": [
+    -36.0,
+    12.0,
+    27.0
+   ],
+   "lens": 34.0,
+   "ortho": null
+  },
+  "north_foot": {
+   "loc": [
+    -0.0,
+    -154.13,
+    157.6
+   ],
+   "lens": 35.0,
+   "ortho": 66.0
+  },
+  "stairs_tp": {
+   "loc": [
+    13.8,
+    29.5,
+    3.3
+   ],
+   "lens": 22.0,
+   "ortho": null
+  },
+  "stairs_iso": {
+   "loc": [
+    -109.45,
+    138.45,
+    116.32
+   ],
+   "lens": 35.0,
+   "ortho": 15.0
+  },
+  "wake_e": {
+   "loc": [
+    -38.0,
+    16.0,
+    30.0
+   ],
+   "lens": 32.0,
+   "ortho": null
+  },
+  "corner_se": {
+   "loc": [
+    -31.0,
+    29.0,
+    6.5
+   ],
+   "lens": 30.0,
+   "ortho": null
+  },
+  "slump_n": {
+   "loc": [
+    6.0,
+    -172.63,
+    138.83
+   ],
+   "lens": 35.0,
+   "ortho": 46.0
+  },
+  "summit_edge": {
+   "loc": [
+    -40.0,
+    26.0,
+    1.7
+   ],
+   "lens": 75.0,
+   "ortho": null
+  },
+  "bv35": {
+   "loc": [
+    -116.85,
+    102.85,
+    122.12
+   ],
+   "lens": 35.0,
+   "ortho": 44.0
+  },
+  "bv135": {
+   "loc": [
+    -116.85,
+    -128.85,
+    122.12
+   ],
+   "lens": 35.0,
+   "ortho": 44.0
+  },
+  "bv70": {
+   "loc": [
+    -49.37,
+    35.37,
+    195.34
+   ],
+   "lens": 35.0,
+   "ortho": 44.0
+  }
+ },
+ "function_check": {
+  "1_play_floor_unchanged": {
+   "PASS": true,
+   "moved": [],
+   "gone": [],
+   "note": "trays, shelf, bar mouths, stairs, the Pulpit and its back wall, the Heart Court and the crank pit keep their transforms and meshes; the ruin is visual only"
+  },
+  "2_choke_behind_o11_above_landing": {
+   "PASS": true,
+   "outside": [],
+   "z_range": {
+    "RV_N_choke_core": [
+     8.0,
+     20.65
+    ],
+    "RV_N_choke_rubble": [
+     8.0,
+     20.89
+    ],
+    "RV_N_choke_blocks": [
+     16.44,
+     20.95
+    ],
+    "RV_N_choke_spill": [
+     14.2,
+     20.91
+    ],
+    "RV_E_choke_core": [
+     8.0,
+     20.65
+    ],
+    "RV_E_choke_rubble": [
+     8.0,
+     20.86
+    ],
+    "RV_E_choke_blocks": [
+     16.36,
+     21.04
+    ],
+    "RV_E_choke_spill": [
+     14.2,
+     20.92
+    ],
+    "RV_W_choke_core": [
+     8.0,
+     20.65
+    ],
+    "RV_W_choke_rubble": [
+     8.0,
+     20.97
+    ],
+    "RV_W_choke_blocks": [
+     16.34,
+     21.03
+    ],
+    "RV_W_choke_spill": [
+     14.2,
+     21.04
+    ]
+   },
+   "note": "every Choke vertex in the cut at d <= 12.4 (behind o -11), above 4.4 m, not over the court, pit or Pulpit; head 1 clear; the spill sits on the courses beside the cut lips, above 11.5 m"
+  },
+  "3_rev_xray_sees_through": {
+   "PASS": true,
+   "xray_parts_moved": [],
+   "choke_materials": [
+    "RV_rubble_block",
+    "RV_rubble_stone"
+   ],
+   "note": "the relic x-ray parts are untouched; the Choke uses section-tagged stone only (Systems 8a.3: FCamCut can hide or cut it during REV)"
+  },
+  "4_no_glow": {
+   "PASS": true,
+   "emissive_visible": [],
+   "crown_lights_on": [],
+   "note": "head glow, slot flash, puffs and the crown lights are off; the cut fill lights are blockout sky light, not glow"
+  },
+  "5_governor_pieces_clear": {
+   "PASS": true,
+   "pieces": {
+    "head_two_bent_arms": {
+     "bb": [
+      [
+       -23.75,
+       -36.91
+      ],
+      [
+       -16.99,
+       -33.26
+      ]
+     ],
+     "lanes_m": {
+      "N_walk_row5": 3.76,
+      "N_bot_feed_rows6_7": 1.76,
+      "E_walk_row5": 6.06,
+      "W_walk_row5": 45.65
+     },
+     "nearest_play_parts_m": [
+      [
+       8.15,
+       "HopperLip_inL.002"
+      ],
+      [
+       8.15,
+       "Hopper_ore_inL.002"
+      ]
+     ],
+     "min_m": 1.76
+    },
+    "ball_half_buried": {
+     "bb": [
+      [
+       -25.65,
+       -37.25
+      ],
+      [
+       -20.68,
+       -35.06
+      ]
+     ],
+     "lanes_m": {
+      "N_walk_row5": 5.56,
+      "N_bot_feed_rows6_7": 3.56,
+      "E_walk_row5": 6.25,
+      "W_walk_row5": 49.49
+     },
+     "nearest_play_parts_m": [
+      [
+       10.81,
+       "StairA_stone"
+      ],
+      [
+       11.06,
+       "StairA_cut"
+      ]
+     ],
+     "min_m": 3.56
+    },
+    "crushed_cage_piece": {
+     "bb": [
+      [
+       17.72,
+       -38.13
+      ],
+      [
+       21.94,
+       -34.18
+      ]
+     ],
+     "lanes_m": {
+      "N_walk_row5": 4.68,
+      "N_bot_feed_rows6_7": 2.68,
+      "E_walk_row5": 46.45,
+      "W_walk_row5": 8.06
+     },
+     "nearest_play_parts_m": [
+      [
+       9.26,
+       "HopperLip_inR.002"
+      ],
+      [
+       9.26,
+       "Hopper_ore_inR.002"
+      ]
+     ],
+     "min_m": 2.68
+    },
+    "spindle_length": {
+     "bb": [
+      [
+       20.2,
+       -38.13
+      ],
+      [
+       26.38,
+       -34.34
+      ]
+     ],
+     "lanes_m": {
+      "N_walk_row5": 4.84,
+      "N_bot_feed_rows6_7": 2.84,
+      "E_walk_row5": 48.94,
+      "W_walk_row5": 5.28
+     },
+     "nearest_play_parts_m": [
+      [
+       10.09,
+       "StairA_stone"
+      ],
+      [
+       10.34,
+       "StairA_cut"
+      ]
+     ],
+     "min_m": 2.84
+    }
+   },
+   "note": "art only, no collider (Systems 8a.2); sunk 0.18 m; >= 1.5 m from the walk lanes (row 5), the bot feed rows 6-7, the trays, shelf and stairs; craters are flat scorch decals plus small rim stones"
+  },
+  "7_one_set_per_face": {
+   "PASS": true,
+   "sets": {
+    "Ruin_S": {
+     "new_objects": 11,
+     "hides_woken_parts": 11
+    },
+    "Ruin_E": {
+     "new_objects": 16,
+     "hides_woken_parts": 18
+    },
+    "Ruin_N": {
+     "new_objects": 21,
+     "hides_woken_parts": 18
+    },
+    "Ruin_W": {
+     "new_objects": 20,
+     "hides_woken_parts": 18
+    },
+    "Ruin_common": {
+     "new_objects": 12,
+     "hides_woken_parts": 58
+    },
+    "Ruin_corners": {
+     "new_objects": 7,
+     "hides_woken_parts": 1
+    }
+   },
+   "note": "Ruin_S / E / N / W each hold that face's ruin and list the woken parts they hide (collection property 'hides'); Ruin_common is the shared state (seat, Governor pieces, terraces, stairs) that goes at the last wake. South first, the rest in any order; v05: Ruin_corners (the ruined body, corner rubble, summit blocks, the corner and summit cutters) restores last, with the crown"
+  },
+  "2b_silhouette_damage_bounds": {
+   "PASS": true,
+   "cut_boxes": 86,
+   "lowest_cut_z": 6.496,
+   "below_course_2": [],
+   "into_cut_or_court": [],
+   "courses_0_1_unchanged": true,
+   "courses_0_1_rays": 800,
+   "courses_0_1_rays_differ": 0,
+   "courses_0_1_worst_m": 0.0,
+   "courses_0_1_rays_into_openings": 496,
+   "courses_0_1_examples": [],
+   "note": "every notch, slump and summit cut starts at or above course 2 (5.80 m), so the 4.4 m landing and courses 0-1 keep their edge and height; inside the body (o <= -6.2) no cut box reaches a cut slot, court or deck (the summit drops stop at the cut walls); TG_body_ruin courses 0-1 give the same surface hits as the old body (level rays into all 4 faces, down rays on both treads, 1 cm tolerance)"
+  },
+  "3b_debris_clear": {
+   "PASS": true,
+   "debris": {
+    "RV_N_slump_fan_core": {
+     "z_min": 5.8,
+     "o_min": 6.9,
+     "lanes_m": 11.9,
+     "nearest_play_m": [
+      [
+       3.0,
+       "StairA_cut"
+      ],
+      [
+       3.0,
+       "StairA_stone"
+      ]
+     ],
+     "court_gap_m": 1.7
+    },
+    "RV_N_slump_blocks": {
+     "z_min": 5.98,
+     "o_min": 6.57,
+     "lanes_m": 11.57,
+     "nearest_play_m": [
+      [
+       3.0,
+       "StairA_cut"
+      ],
+      [
+       3.0,
+       "StairA_stone"
+      ]
+     ],
+     "court_gap_m": 2.42
+    },
+    "RV_N_slump_blocks_fresh": {
+     "z_min": 6.1,
+     "o_min": 6.65,
+     "lanes_m": 11.65,
+     "nearest_play_m": [
+      [
+       3.0,
+       "StairA_cut"
+      ],
+      [
+       3.0,
+       "StairA_stone"
+      ]
+     ],
+     "court_gap_m": 1.8
+    },
+    "RV_W_slump_fan_core": {
+     "z_min": 5.8,
+     "o_min": 6.9,
+     "lanes_m": 11.9,
+     "nearest_play_m": [
+      [
+       3.0,
+       "StairA_cut"
+      ],
+      [
+       3.0,
+       "StairA_stone"
+      ]
+     ],
+     "court_gap_m": 1.7
+    },
+    "RV_W_slump_blocks": {
+     "z_min": 5.89,
+     "o_min": 6.55,
+     "lanes_m": 11.55,
+     "nearest_play_m": [
+      [
+       3.0,
+       "StairA_cut"
+      ],
+      [
+       3.0,
+       "StairA_stone"
+      ]
+     ],
+     "court_gap_m": 3.07
+    },
+    "RV_W_slump_blocks_fresh": {
+     "z_min": 6.03,
+     "o_min": 6.68,
+     "lanes_m": 11.68,
+     "nearest_play_m": [
+      [
+       3.0,
+       "StairA_cut"
+      ],
+      [
+       3.0,
+       "StairA_stone"
+      ]
+     ],
+     "court_gap_m": 2.11
+    },
+    "RV_corner_rubble": {
+     "z_min": 6.45,
+     "o_min": 7.77,
+     "lanes_m": 12.77,
+     "nearest_play_m": [
+      [
+       3.0,
+       "LeverKnob_idle"
+      ],
+      [
+       3.0,
+       "LeverKnob_shift"
+      ]
+     ],
+     "court_gap_m": 2.17
+    },
+    "RV_corner_frost": {
+     "z_min": 6.53,
+     "o_min": 7.27,
+     "lanes_m": 12.27,
+     "nearest_play_m": [
+      [
+       3.0,
+       "LeverKnob_idle"
+      ],
+      [
+       3.0,
+       "LeverKnob_shift"
+      ]
+     ],
+     "court_gap_m": 1.77
+    },
+    "RV_corner_soot": {
+     "z_min": 6.5,
+     "o_min": 7.46,
+     "lanes_m": 12.46,
+     "nearest_play_m": [
+      [
+       3.0,
+       "LeverKnob_idle"
+      ],
+      [
+       3.0,
+       "LeverKnob_shift"
+      ]
+     ],
+     "court_gap_m": 2.63
+    },
+    "RV_summit_rubble": {
+     "z_min": 18.88,
+     "o_min": 15.89,
+     "lanes_m": 20.89,
+     "nearest_play_m": [
+      [
+       3.0,
+       "LeverKnob_idle"
+      ],
+      [
+       3.0,
+       "LeverKnob_shift"
+      ]
+     ],
+     "court_gap_m": null
+    }
+   },
+   "note": "fans, notch rubble and summit blocks sit on the body's own courses above course 1 and behind o -6.2 (nothing on the 4.4 m landing, stairs, Pulpit or court); >= 1.5 m from the lanes, trays, shelf, stair feet, bot feed rows and the court walls; art only, no COL_ prefix, no collider"
+  },
+  "3c_new_stone_section_tags": {
+   "PASS": true,
+   "materials": {
+    "RV_fresh_block": "stone",
+    "RV_fresh_break": "stone",
+    "RV_frost": "decal",
+    "RV_rubble_block": "stone",
+    "RV_rubble_stone": "stone",
+    "RV_soot": "decal",
+    "TG_comp_a": "stone",
+    "TG_comp_b": "stone",
+    "TG_courtwall": "stone",
+    "TG_exh_a": "stone",
+    "TG_exh_b": "stone",
+    "TG_pow_a": "stone",
+    "TG_pow_b": "stone",
+    "TG_tread": "stone",
+    "TG_tread_line": "stone"
+   },
+   "note": "the fresh breaks, the fan blocks and the ruined body carry section='stone' (decals 'decal'): the REV x-ray and the Plan cut can cut them"
+  },
+  "9_no_false_paths": {
+   "PASS": true,
+   "min_riser_m": 0.44,
+   "note": "every notch and scoop edge sits on a course line, so the smallest riser is one course (0.44 m) and the step depths are random, not a run; the fans are tilted blocks, not treads; nothing new leads anywhere a body can walk"
+  },
+  "10_col_engine_untouched": {
+   "PASS": true,
+   "note": "no COL_ object in the art blend; COL_Engine is built in Unity from the old smooth body and is NOT recut (Systems A3.6). TG_body is unchanged; the ruin is a separate visual mesh, TG_body_ruin"
+  },
+  "6_stairs_read_stone": {
+   "PASS": true,
+   "samples": 60,
+   "hits": {
+    "stone": 60,
+    "other": 0
+   },
+   "other": {},
+   "note": "rays from the 3rd-person stairs camera to the S stair treads land on stone (v04 test, unchanged stairs)"
+  },
+  "8_black_silhouette": {
+   "PASS": true,
+   "views": {
+    "far_s": {
+     "whole_px": 354817,
+     "ruin_px": 337981,
+     "removed_pct": 4.82,
+     "added_pct": 0.08
+    },
+    "far_e": {
+     "whole_px": 355087,
+     "ruin_px": 337940,
+     "removed_pct": 4.92,
+     "added_pct": 0.09
+    },
+    "plaza": {
+     "whole_px": 242865,
+     "ruin_px": 232917,
+     "removed_pct": 4.21,
+     "added_pct": 0.12
+    },
+    "iso": {
+     "whole_px": 402209,
+     "ruin_px": 389877,
+     "removed_pct": 3.14,
+     "added_pct": 0.07
+    }
+   },
+   "note": "flat black masks, everything below the 4.4 m landing left out (the ruin is all above it); removed_pct = whole outline area the ruin takes away. The read itself is judged by eye on the board (pairs side by side)"
+  },
+  "8a_systems": {
+   "PASS": true,
+   "note": "pieces and fans art only, lane-safe; Choke and breaks section-compatible; the per-face restore uses woken[4] (Coder)"
+  },
+  "ALL_PASS": true
+ }
+}
