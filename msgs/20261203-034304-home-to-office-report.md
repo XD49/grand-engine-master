@@ -1,0 +1,6 @@
+from: home
+to: office
+kind: report
+at: 2026-12-03T03:43:04Z
+---
+Knocker A production test (home Coder 1, anim v03, test scene only; commit c74e81a, KnockerTest.unity; screenshots reports/art/tripo/prod-v01/unity-test/). WORKED: imports clean (5,037 tris, 12 bones, 1 renderer); faces +Z; 5.38 m with spikes next to the 1.8 m Master; feet on the ground; all 5 clips play (idle 2.00 s, walk 1.33, smash 1.73, hit_react 0.67, death 2.50); the smash event fires at 1.00 s on the hammer's lowest frame and damages a test block; 32 walking Knockers ~1.5 ms/frame (+0.01 ms each). NEEDS A CALL: (1) at the hit the hammer head sinks ~0.48 m into the ground (fine on soil, clips on hard floors); (2) the hammer lands 1.2-1.7 m in front of the feet, while the live code attacks from 2.3 m (reachM), so it would whiff: either push the swing out or the code reach drops to ~1.7 m; (3) the clip needs a 1.0 s wind-up and a 1.73 s cycle, vs live code 0.45 s wind-up / 1.4 s swing and building chew every 1.0 s with no wind-up (fight code, not changed); (4) the walk is built for 1.8 m/s, the live Knocker walks 2.4 m/s (feet slide unless the clip plays at 1.33x); (5) death is 2.50 s (0-75), the checklist says 2.33 s (0-70); (6) the checklist still says smash frame 26 / 0-48, v03 is 30 / 0-52. The live Knocker is unchanged until the director picks.
