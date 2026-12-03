@@ -319,3 +319,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-04 OL: director builds the Knocker themself from zero; v07 anim card withdrawn; Knocker reviews leave the GM loop. Knocker lore + design rules stand.
 - 12-04 Turntable v07 r2 (office/art 0f27b251): APPROVED (chain tong + drum, fixed toothed crown drive, plan insets). Nits: darker teeth, 6 cm settle. Told OL -> board; Art next: ruin v05.
 - 12-04 OL: Art queue change: director's Knocker hi-res ref + front/side/back sheet (Codex) goes first, then ruin v05. GM gives it one quick check (match director image + Knocker rules); it goes to the director directly, not a board card.
+- 12-04 Knocker director ref v01 (office/art a2836716): quick check PASS (matches director image + rules). Notes: back pack guessed; build to 3-view scale 3.06x (~5.5 m tips); slit #FF3B2E. Goes to director directly.
