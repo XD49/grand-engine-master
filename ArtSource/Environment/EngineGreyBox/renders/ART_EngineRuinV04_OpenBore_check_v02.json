@@ -1,0 +1,1541 @@
+{
+ "ruin_v04_openbore_v02": {
+  "section_tags": {
+   "stone": [
+    "OB_cut_joint",
+    "OB_deck_stone",
+    "RV_tower_stone",
+    "TG_comp_a",
+    "TG_comp_b",
+    "TG_courtwall",
+    "TG_exh_a",
+    "TG_exh_b",
+    "TG_pow_a",
+    "TG_pow_b",
+    "TG_step_lower",
+    "TG_tread",
+    "TG_tread_line",
+    "TR_cut",
+    "TR_fin",
+    "TR_finroot",
+    "TR_nosing",
+    "TR_stairstone",
+    "TR_stone"
+   ],
+   "cast": [
+    "A_beam",
+    "A_brass",
+    "A_bronze",
+    "A_dark",
+    "A_draft",
+    "A_glow",
+    "A_ground",
+    "A_halo",
+    "A_lock",
+    "A_master",
+    "A_new",
+    "A_rod",
+    "A_step0",
+    "A_step1",
+    "A_step2",
+    "A_step3",
+    "OB_bridge_cast",
+    "OB_gov_ball",
+    "OB_head_bronze",
+    "OB_head_glow",
+    "OB_jacket_iron",
+    "OB_manifold_cast",
+    "OB_piston_steel",
+    "OB_puff_vfx",
+    "OB_section_cut",
+    "OB_slot_dark",
+    "OB_slot_flash",
+    "SA_cut",
+    "SR_steel",
+    "TG_basin_crust",
+    "TG_block_stone",
+    "TG_bronze",
+    "TG_bronze_dark",
+    "TG_chain",
+    "TG_cursor",
+    "TG_fall_stain",
+    "TG_fall_stain_salt",
+    "TG_flue_soot",
+    "TG_gold_wear",
+    "TG_ground",
+    "TG_lock_bronze",
+    "TG_section_cut",
+    "TG_soot",
+    "TR_dot",
+    "TR_ice",
+    "TR_people_tg",
+    "TR_salt",
+    "TR_shimmer",
+    "TR_soot",
+    "TR_stain",
+    "TR_steam",
+    "TR_water"
+   ],
+   "cast_coat": [],
+   "decal": [
+    "SA_worn"
+   ],
+   "fill": [],
+   "ui": []
+  },
+  "governor_parts_hidden": 112,
+  "choke": {
+   "N": {
+    "rubble_pieces": 52,
+    "spill": 4,
+    "objects": [
+     "RV_N_choke_core",
+     "RV_N_choke_rubble",
+     "RV_N_choke_blocks",
+     "RV_N_choke_spill"
+    ]
+   },
+   "E": {
+    "rubble_pieces": 52,
+    "spill": 4,
+    "objects": [
+     "RV_E_choke_core",
+     "RV_E_choke_rubble",
+     "RV_E_choke_blocks",
+     "RV_E_choke_spill"
+    ]
+   },
+   "W": {
+    "rubble_pieces": 52,
+    "spill": 4,
+    "objects": [
+     "RV_W_choke_core",
+     "RV_W_choke_rubble",
+     "RV_W_choke_blocks",
+     "RV_W_choke_spill"
+    ]
+   }
+  },
+  "stubs": {
+   "N": {
+    "break_m": 25.3,
+    "objects": [
+     "RV_N_stub_halfA",
+     "RV_N_stub_halfB",
+     "RV_N_stub_rings",
+     "RV_N_crane_folded_a",
+     "RV_N_crane_folded_b",
+     "RV_N_stub_teeth",
+     "RV_N_stub_fallen"
+    ],
+    "kept_above_break": [
+     "TG_tower_N_flue (lining)",
+     "TG_tower_N_rung_00..08 (cast rungs)"
+    ]
+   },
+   "E": {
+    "break_m": 26.4,
+    "objects": [
+     "RV_E_stub_halfA",
+     "RV_E_stub_halfB",
+     "RV_E_stub_rings",
+     "RV_E_crane_folded_a",
+     "RV_E_crane_folded_b",
+     "RV_E_stub_teeth",
+     "RV_E_stub_fallen"
+    ],
+    "kept_above_break": [
+     "TG_tower_E_flue (lining)",
+     "TG_tower_E_rung_00..08 (cast rungs)"
+    ]
+   },
+   "W": {
+    "break_m": 25.8,
+    "objects": [
+     "RV_W_stub_halfA",
+     "RV_W_stub_halfB",
+     "RV_W_stub_rings",
+     "RV_W_crane_folded_a",
+     "RV_W_crane_folded_b",
+     "RV_W_stub_teeth",
+     "RV_W_stub_fallen"
+    ],
+    "kept_above_break": [
+     "TG_tower_W_flue (lining)",
+     "TG_tower_W_rung_00..08 (cast rungs)"
+    ]
+   }
+  },
+  "s_tower": {
+   "crack_segments": 10,
+   "cap": "one cap block missing (dark gap) and fallen on the summit",
+   "lit": false
+  },
+  "frozen_s": "ice on the 4 jackets (lower 72%), icicles under the heads, frost on rockers / push rods / valves / grates, snow on the deck, heads and bridge decks, slots dark (flash off), no glow",
+  "bridges_sooted_objects": 32,
+  "seat": {
+   "seat_top_z": 22.35,
+   "turn_scale": 0.64,
+   "burn_rays": 28,
+   "governor": "gone (hidden): the seat is bare"
+  },
+  "body_damage": {
+   "S": {
+    "holes": 2,
+    "chips": 17,
+    "scars": 0
+   },
+   "E": {
+    "holes": 3,
+    "chips": 25,
+    "scars": 40
+   },
+   "N": {
+    "holes": 3,
+    "chips": 18,
+    "scars": 40
+   },
+   "W": {
+    "holes": 3,
+    "chips": 18,
+    "scars": 40
+   }
+  },
+  "dots_dark": true,
+  "terraces_shown_S0": [
+   "Terr_ice_S0",
+   "Terr_stain_S0"
+  ],
+  "emission_off": [
+   "TR_ice"
+  ],
+  "stairs": {
+   "treads_found": 47,
+   "marks": {
+    "worn": 47,
+    "broken": 20,
+    "rubble": 73
+   },
+   "nosing": "TR_nosing recoloured to a stone tone (no steel look)",
+   "colliders": "unchanged (the stair mesh is untouched; marks and stones are visual only)"
+  },
+  "sets": {
+   "Ruin_S": {
+    "new_objects": 11,
+    "hides_woken_parts": 11
+   },
+   "Ruin_E": {
+    "new_objects": 16,
+    "hides_woken_parts": 18
+   },
+   "Ruin_N": {
+    "new_objects": 17,
+    "hides_woken_parts": 18
+   },
+   "Ruin_W": {
+    "new_objects": 16,
+    "hides_woken_parts": 18
+   },
+   "Ruin_common": {
+    "new_objects": 13,
+    "hides_woken_parts": 58
+   }
+  },
+  "wake_E": {
+   "cleared_to_d": 9.0,
+   "block_air_z": 25.6,
+   "chain": "vertical (taut)",
+   "head3": "shows",
+   "lower_choke": "in place over head 2"
+  },
+  "heart_view": {
+   "heart1": {
+    "cut_closed_stone": [
+     "RV_E_choke_rubble",
+     "RV_E_choke_spill",
+     "RV_N_choke_rubble",
+     "RV_N_choke_spill",
+     "TG_obsec_body_00_0",
+     "TG_obsec_body_01_0",
+     "TG_obsec_body_02_0",
+     "TG_obsec_body_03_0",
+     "TG_obsec_body_04_0",
+     "TG_obsec_body_05_0",
+     "TG_obsec_body_05_1",
+     "TG_obsec_body_06_0",
+     "TG_obsec_body_07_0",
+     "TG_obsec_body_08_0",
+     "TG_obsec_body_09_0",
+     "TG_obsec_body_10_0",
+     "TG_obsec_body_11_0",
+     "TG_obsec_body_12_0",
+     "TG_obsec_body_13_0",
+     "TG_obsec_body_14_0",
+     "TG_obsec_body_15_0",
+     "TG_obsec_body_16_0",
+     "TG_obsec_body_17_0",
+     "TG_obsec_body_18_0",
+     "TG_obsec_body_19_0",
+     "TG_obsec_body_20_0",
+     "TG_obsec_body_21_0",
+     "TG_obsec_body_22_0",
+     "TG_obsec_body_23_0",
+     "TG_obsec_body_24_0",
+     "TG_obsec_body_25_0"
+    ],
+    "n_cut": 31,
+    "hidden_open_stone_decals": 1,
+    "section_line_segments": 159,
+    "master_seen": {
+     "rays": 18,
+     "seen": 18,
+     "blocked_by": {}
+    },
+    "desc": "frame 1 (build view, iso 35 / 45): the Master in the N Heart Court, behind the court wall and the NE body: the cut opens the stone to them"
+   },
+   "heart2": {
+    "cut_closed_stone": [
+     "RV_W_choke_rubble",
+     "RV_W_choke_spill",
+     "TG_obsec_body_00_0",
+     "TG_obsec_body_01_0",
+     "TG_obsec_body_02_0",
+     "TG_obsec_body_03_0",
+     "TG_obsec_body_04_0",
+     "TG_obsec_body_05_0",
+     "TG_obsec_body_05_1",
+     "TG_obsec_body_06_0",
+     "TG_obsec_body_07_0",
+     "TG_obsec_body_08_0",
+     "TG_obsec_body_09_0",
+     "TG_obsec_body_10_0",
+     "TG_obsec_body_11_0",
+     "TG_obsec_body_12_0",
+     "TG_obsec_body_13_0",
+     "TG_obsec_body_14_0",
+     "TG_obsec_body_15_0",
+     "TG_obsec_body_16_0",
+     "TG_obsec_body_17_0",
+     "TG_obsec_body_18_0",
+     "TG_obsec_body_19_0",
+     "TG_obsec_body_20_0",
+     "TG_obsec_body_21_0",
+     "TG_obsec_body_22_0",
+     "TG_obsec_body_23_0",
+     "TG_obsec_body_24_0",
+     "TG_obsec_body_25_0"
+    ],
+    "n_cut": 29,
+    "hidden_open_stone_decals": 1,
+    "section_line_segments": 155,
+    "master_seen": {
+     "rays": 18,
+     "seen": 16,
+     "blocked_by": {
+      "TG_fall_W_1": 1,
+      "RV_W_chipped_edges": 1
+     }
+    },
+    "desc": "frame 2 (build view, iso 35 / 45, choked face): the Master in the W Heart Court, behind the court wall and the SW body: the cut opens the stone"
+   },
+   "heart3": {
+    "cut_closed_stone": [
+     "RV_E_choke_blocks",
+     "RV_E_choke_core",
+     "RV_E_choke_rubble",
+     "RV_E_choke_spill",
+     "RV_E_stub_halfA",
+     "RV_E_stub_halfB",
+     "RV_N_choke_core",
+     "RV_N_choke_rubble",
+     "StairA_stone",
+     "Step0_v03",
+     "Step1",
+     "TG_obsec_body_01_0",
+     "TG_obsec_body_02_0",
+     "TG_obsec_body_03_0",
+     "TG_obsec_body_04_0",
+     "TG_obsec_body_05_0",
+     "TG_obsec_body_05_1",
+     "TG_obsec_body_06_0",
+     "TG_obsec_body_07_0",
+     "TG_obsec_body_08_0",
+     "TG_obsec_body_09_0",
+     "TG_obsec_body_10_0",
+     "TG_obsec_body_11_0",
+     "TG_obsec_body_12_0",
+     "TG_obsec_body_13_0",
+     "TG_obsec_body_14_0",
+     "TG_obsec_body_15_0",
+     "TG_obsec_body_16_0",
+     "TG_obsec_body_17_0",
+     "TG_obsec_body_18_0",
+     "TG_obsec_body_19_0",
+     "TG_obsec_body_20_0",
+     "TG_obsec_body_21_0",
+     "TG_obsec_body_22_0",
+     "TG_obsec_body_23_0",
+     "TG_obsec_body_24_0",
+     "TG_obsec_body_25_0",
+     "TG_obsec_body_26_0",
+     "TG_obsec_body_27_0",
+     "TG_obsec_body_28_0"
+    ],
+    "n_cut": 43,
+    "hidden_open_stone_decals": 4,
+    "section_line_segments": 593,
+    "master_seen": {
+     "rays": 18,
+     "seen": 8,
+     "blocked_by": {
+      "TG_arch_E": 6,
+      "RV_S_chipped_edges": 2,
+      "TG_ob_cut_joints": 2
+     }
+    },
+    "desc": "frame 3 (edge close-up): the box slices stairs A (stone) next to the Master; cut faces filled, the section line on the edge"
+   },
+   "heart4": {
+    "cut_closed_stone": [
+     "RV_E_choke_blocks",
+     "RV_E_choke_core",
+     "RV_E_choke_rubble",
+     "RV_E_stub_halfA",
+     "RV_E_stub_halfB",
+     "RV_N_choke_blocks",
+     "RV_N_choke_core",
+     "RV_N_choke_rubble",
+     "RV_N_choke_spill",
+     "RV_N_stub_halfA",
+     "RV_N_stub_halfB",
+     "RV_W_choke_blocks",
+     "RV_W_choke_core",
+     "RV_W_choke_rubble",
+     "RV_W_stub_halfA",
+     "RV_W_stub_halfB",
+     "TG_obsec_body_00_0",
+     "TG_obsec_body_01_0",
+     "TG_obsec_body_02_0",
+     "TG_obsec_body_03_0",
+     "TG_obsec_body_04_0",
+     "TG_obsec_body_05_0",
+     "TG_obsec_body_05_1",
+     "TG_obsec_body_06_0",
+     "TG_obsec_body_07_0",
+     "TG_obsec_body_08_0",
+     "TG_obsec_body_09_0",
+     "TG_obsec_body_10_0",
+     "TG_obsec_body_11_0",
+     "TG_obsec_body_12_0",
+     "TG_obsec_body_13_0",
+     "TG_obsec_body_14_0",
+     "TG_obsec_body_15_0",
+     "TG_obsec_body_16_0",
+     "TG_obsec_body_17_0",
+     "TG_obsec_body_18_0",
+     "TG_obsec_body_19_0",
+     "TG_obsec_body_20_0",
+     "TG_obsec_body_21_0",
+     "TG_obsec_body_22_0"
+    ],
+    "n_cut": 49,
+    "hidden_open_stone_decals": 14,
+    "section_line_segments": 739,
+    "master_seen": {
+     "rays": 18,
+     "seen": 0,
+     "blocked_by": {
+      "TG_arch_N": 5,
+      "RV_N_crane_folded_a": 5,
+      "TG_well_N_back": 4,
+      "RV_N_crane_folded_b": 4
+     }
+    },
+    "desc": "frame 4: the Master in the S Heart Court behind the S flywheel (cast, never cut): the silhouette outline shows them"
+   }
+  },
+  "heart_view_tag_list": {
+   "cut (stone)": "courses, terraces, court walls, summit, tower shafts, the Choke rubble (materials: OB_cut_joint, OB_deck_stone, RV_tower_stone, TG_comp_a, TG_comp_b, TG_courtwall, TG_exh_a, TG_exh_b, TG_pow_a, TG_pow_b, TG_step_lower, TG_tread, TG_tread_line, TR_cut, TR_fin, TR_finroot, TR_nosing, TR_stairstone, TR_stone)",
+   "stays (cast)": "the 4 engines (jackets, heads, pistons, rockers, rods, crank, grates, manifolds), flywheels, Casting Wheels, the Governor and its pieces, the bronze bridges, cranes, rungs, Port, Lectern and lever",
+   "never cut": "the Master, the cursor and the Master's builds",
+   "decals": "snow, frost, soot, stains: hidden where they sit inside the cut",
+   "fill": "RV_heart_cutfill: near-black, rough, noise bump (never hollow), clearly darker than the stone; the section line RV_heart_secline: bronze, 0.16 m, no glow",
+   "outline": "the silhouette outline is the backup only: frame 4, where cast (the S flywheel) hides the Master",
+   "objects": {
+    "stone": [
+     "RV_E_chipped_edges",
+     "RV_E_choke_blocks",
+     "RV_E_choke_core",
+     "RV_E_choke_rubble",
+     "RV_E_choke_spill",
+     "RV_E_fallen_blocks",
+     "RV_E_missing_blocks",
+     "RV_E_stub_fallen",
+     "RV_E_stub_halfA",
+     "RV_E_stub_halfB",
+     "RV_E_stub_teeth",
+     "RV_N_chipped_edges",
+     "RV_N_choke_blocks",
+     "RV_N_choke_core",
+     "RV_N_choke_rubble",
+     "RV_N_choke_spill",
+     "RV_N_fallen_blocks",
+     "RV_N_missing_blocks",
+     "RV_N_stub_fallen",
+     "RV_N_stub_halfA",
+     "RV_N_stub_halfB",
+     "RV_N_stub_teeth",
+     "RV_S_chipped_edges",
+     "RV_S_fallen_blocks",
+     "RV_S_missing_blocks",
+     "RV_S_tower_capblock_fallen",
+     "RV_S_tower_capgap",
+     "RV_W_chipped_edges",
+     "RV_W_choke_blocks",
+     "RV_W_choke_core",
+     "RV_W_choke_rubble",
+     "RV_W_choke_spill",
+     "RV_W_fallen_blocks",
+     "RV_W_missing_blocks",
+     "RV_W_stub_fallen",
+     "RV_W_stub_halfA",
+     "RV_W_stub_halfB",
+     "RV_W_stub_teeth",
+     "RV_gov_crater_rims",
+     "RV_stairs_rubble",
+     "RV_stairs_worn",
+     "RV_summit_chipped_corners",
+     "StairA_stone",
+     "Step0_v03",
+     "Step1",
+     "TG_body",
+     "TG_ob_E_backwall",
+     "TG_ob_E_deck",
+     "TG_ob_E_pitliner0",
+     "TG_ob_E_pitliner1",
+     "TG_ob_E_pitliner2",
+     "TG_ob_E_pitliner3",
+     "TG_ob_N_backwall",
+     "TG_ob_N_deck",
+     "TG_ob_N_pitliner0",
+     "TG_ob_N_pitliner1",
+     "TG_ob_N_pitliner2",
+     "TG_ob_N_pitliner3",
+     "TG_ob_S_backwall",
+     "TG_ob_S_deck",
+     "TG_ob_S_pitliner0",
+     "TG_ob_S_pitliner1",
+     "TG_ob_S_pitliner2",
+     "TG_ob_S_pitliner3",
+     "TG_ob_W_backwall",
+     "TG_ob_W_deck",
+     "TG_ob_W_pitliner0",
+     "TG_ob_W_pitliner1",
+     "TG_ob_W_pitliner2",
+     "TG_ob_W_pitliner3",
+     "TG_ob_cut_joints",
+     "TG_tower_S_halfA",
+     "TG_tower_S_halfB",
+     "Terr_basin",
+     "Terr_finroot",
+     "Terr_fins",
+     "Terr_joints",
+     "Terr_nosing",
+     "Terr_ticks"
+    ],
+    "cast": [
+     "BarFrame_Copper",
+     "BarFrame_Copper.001",
+     "BarFrame_Copper.002",
+     "BarFrame_Copper.003",
+     "BarFrame_Iron",
+     "BarFrame_Iron.001",
+     "BarFrame_Iron.002",
+     "BarFrame_Iron.003",
+     "BarHole_Copper",
+     "BarHole_Copper.001",
+     "BarHole_Copper.002",
+     "BarHole_Copper.003",
+     "BarHole_Iron",
+     "BarHole_Iron.001",
+     "BarHole_Iron.002",
+     "BarHole_Iron.003",
+     "BarLip_Copper",
+     "BarLip_Copper.001",
+     "BarLip_Copper.002",
+     "BarLip_Copper.003",
+     "BarLip_Iron",
+     "BarLip_Iron.001",
+     "BarLip_Iron.002",
+     "BarLip_Iron.003",
+     "BeamMouth",
+     "BeamMouthRing",
+     "Drive_AxleBevel",
+     "Drive_AxleBevel.001",
+     "Drive_AxleBevel.002",
+     "Drive_AxleBevel.003",
+     "Drive_CastAxle",
+     "Drive_CastAxle.001",
+     "Drive_CastAxle.002",
+     "Drive_CastAxle.003",
+     "Drive_CastWheel",
+     "Drive_CastWheel.001",
+     "Drive_CastWheel.002",
+     "Drive_CastWheel.003",
+     "Drive_FlyHub",
+     "Drive_FlyHub.001",
+     "Drive_FlyHub.002",
+     "Drive_FlyHub.003",
+     "Drive_Flywheel",
+     "Drive_Flywheel.001",
+     "Drive_Flywheel.002",
+     "Drive_Flywheel.003",
+     "Drive_HubBevel",
+     "Drive_HubBevel.001",
+     "Drive_HubBevel.002",
+     "Drive_HubBevel.003",
+     "Drive_Shaft",
+     "Drive_Shaft.001",
+     "Drive_Shaft.002",
+     "Drive_Shaft.003",
+     "Drive_ShaftBearing",
+     "Drive_ShaftBearing.001",
+     "Drive_ShaftBearing.002",
+     "Drive_ShaftBearing.003",
+     "Drive_ShaftBevelLow",
+     "Drive_ShaftBevelLow.001",
+     "Drive_ShaftBevelLow.002",
+     "Drive_ShaftBevelLow.003",
+     "Drive_ShaftBevelTop",
+     "Drive_ShaftBevelTop.001",
+     "Drive_ShaftBevelTop.002",
+     "Drive_ShaftBevelTop.003",
+     "Ground",
+     "HopperCollar_fuel_inL",
+     "HopperCollar_fuel_inL.001",
+     "HopperCollar_fuel_inL.002",
+     "HopperCollar_fuel_inL.003",
+     "HopperCollar_fuel_inR",
+     "HopperCollar_fuel_inR.001",
+     "HopperCollar_fuel_inR.002",
+     "HopperCollar_fuel_inR.003",
+     "HopperCollar_ore_inL",
+     "HopperCollar_ore_inL.001",
+     "HopperCollar_ore_inL.002",
+     "HopperCollar_ore_inL.003",
+     "HopperCollar_ore_inR",
+     "HopperCollar_ore_inR.001",
+     "HopperCollar_ore_inR.002",
+     "HopperCollar_ore_inR.003",
+     "HopperLip_inL",
+     "HopperLip_inL.001",
+     "HopperLip_inL.002",
+     "HopperLip_inL.003",
+     "HopperLip_inR",
+     "HopperLip_inR.001",
+     "HopperLip_inR.002",
+     "HopperLip_inR.003",
+     "HopperRidge_inL",
+     "HopperRidge_inL.001",
+     "HopperRidge_inL.002",
+     "HopperRidge_inL.003",
+     "HopperRidge_inR",
+     "HopperRidge_inR.001",
+     "HopperRidge_inR.002",
+     "HopperRidge_inR.003",
+     "HopperTag_fuel_inL",
+     "HopperTag_fuel_inL.001",
+     "HopperTag_fuel_inL.002",
+     "HopperTag_fuel_inL.003",
+     "HopperTag_fuel_inR",
+     "HopperTag_fuel_inR.001",
+     "HopperTag_fuel_inR.002",
+     "HopperTag_fuel_inR.003",
+     "HopperTag_ore_inL",
+     "HopperTag_ore_inL.001",
+     "HopperTag_ore_inL.002",
+     "HopperTag_ore_inL.003",
+     "HopperTag_ore_inR",
+     "HopperTag_ore_inR.001",
+     "HopperTag_ore_inR.002",
+     "HopperTag_ore_inR.003",
+     "Hopper_fuel_inL",
+     "Hopper_fuel_inL.001",
+     "Hopper_fuel_inL.002",
+     "Hopper_fuel_inL.003",
+     "Hopper_fuel_inR",
+     "Hopper_fuel_inR.001",
+     "Hopper_fuel_inR.002",
+     "Hopper_fuel_inR.003",
+     "Hopper_ore_inL",
+     "Hopper_ore_inL.001",
+     "Hopper_ore_inL.002",
+     "Hopper_ore_inL.003",
+     "Hopper_ore_inR",
+     "Hopper_ore_inR.001",
+     "Hopper_ore_inR.002",
+     "Hopper_ore_inR.003",
+     "InspectionPort",
+     "Intake_0",
+     "Intake_1",
+     "Intake_2",
+     "Intake_3",
+     "Lectern",
+     "LecternSlant",
+     "LeverKnob_idle",
+     "LeverKnob_rev",
+     "LeverKnob_shift",
+     "Lever_idle",
+     "Lever_rev",
+     "Lever_shift",
+     "LowBay",
+     "LowBay.001",
+     "LowBay.002",
+     "LowBay.003",
+     "Master_coop_body",
+     "Master_coop_head",
+     "Master_deckW_body",
+     "Master_deckW_head",
+     "Master_deck_body",
+     "Master_deck_head",
+     "Master_ground_body",
+     "Master_ground_head",
+     "Master_stairA_body",
+     "Master_stairA_head",
+     "Master_stairB_body",
+     "Master_stairB_head",
+     "PlateLip_shelf",
+     "PlateLip_shelf.001",
+     "PlateLip_shelf.002",
+     "PlateLip_shelf.003",
+     "PlateRib_shelf",
+     "PlateRib_shelf.001",
+     "PlateRib_shelf.002",
+     "PlateRib_shelf.003",
+     "PlateZone_any",
+     "PlateZone_any.001",
+     "PlateZone_any.002",
+     "PlateZone_any.003",
+     "PlateZone_copper",
+     "PlateZone_copper.001",
+     "PlateZone_copper.002",
+     "PlateZone_copper.003",
+     "PlateZone_iron",
+     "PlateZone_iron.001",
+     "PlateZone_iron.002",
+     "PlateZone_iron.003",
+     "Plate_shelf",
+     "Plate_shelf.001",
+     "Plate_shelf.002",
+     "Plate_shelf.003",
+     "Plinth_shelf",
+     "Plinth_shelf.001",
+     "Plinth_shelf.002",
+     "Plinth_shelf.003",
+     "PortBar",
+     "PortBar.001",
+     "PortBar.002",
+     "PortBar.003",
+     "PortBar.004",
+     "Quadrant",
+     "RV_E_burn_scars",
+     "RV_E_crane_folded_a",
+     "RV_E_crane_folded_b",
+     "RV_E_rocker2_bent",
+     "RV_E_stub_rings",
+     "RV_N_burn_scars",
+     "RV_N_crane_folded_a",
+     "RV_N_crane_folded_b",
+     "RV_N_frost_drifts",
+     "RV_N_rocker2_bent",
+     "RV_N_stub_rings",
+     "RV_S_burn_scars",
+     "RV_S_frost_rockers",
+     "RV_S_ice_jackets",
+     "RV_S_icicles",
+     "RV_S_snow",
+     "RV_S_tower_crack",
+     "RV_W_burn_scars",
+     "RV_W_crane_folded_a",
+     "RV_W_crane_folded_b",
+     "RV_W_rocker2_bent",
+     "RV_W_stub_rings",
+     "RV_burn_rays",
+     "RV_gov_crater_scorch",
+     "RV_gov_piece_frost",
+     "RV_gov_piece_goldwear",
+     "RV_gov_piece_heads",
+     "RV_gov_piece_parts",
+     "RV_seat_turn_carving",
+     "RV_stairs_worn_dips",
+     "RV_terr_coolant_stains",
+     "Scale_ground_body",
+     "Scale_ground_head",
+     "Scale_step1_body",
+     "Scale_step1_head",
+     "StairA_cut",
+     "StairA_worn",
+     "StairRep_steel",
+     "TG_arch_E",
+     "TG_arch_E_post0",
+     "TG_arch_E_post1",
+     "TG_arch_E_post2",
+     "TG_arch_E_post3",
+     "TG_arch_E_ring",
+     "TG_arch_E_shoe0",
+     "TG_arch_E_shoe1",
+     "TG_arch_N",
+     "TG_arch_N_post0",
+     "TG_arch_N_post1",
+     "TG_arch_N_post2",
+     "TG_arch_N_post3",
+     "TG_arch_N_ring",
+     "TG_arch_N_shoe0",
+     "TG_arch_N_shoe1",
+     "TG_arch_S",
+     "TG_arch_S_post0",
+     "TG_arch_S_post1",
+     "TG_arch_S_post2",
+     "TG_arch_S_post3",
+     "TG_arch_S_ring",
+     "TG_arch_S_shoe0",
+     "TG_arch_S_shoe1",
+     "TG_arch_W",
+     "TG_arch_W_post0",
+     "TG_arch_W_post1",
+     "TG_arch_W_post2",
+     "TG_arch_W_post3",
+     "TG_arch_W_ring",
+     "TG_arch_W_shoe0",
+     "TG_arch_W_shoe1",
+     "TG_basin_E_0",
+     "TG_basin_E_0_crust",
+     "TG_basin_E_1",
+     "TG_basin_E_1_crust",
+     "TG_basin_N_0",
+     "TG_basin_N_0_crust",
+     "TG_basin_N_1",
+     "TG_basin_N_1_crust",
+     "TG_basin_S_0",
+     "TG_basin_S_0_crust",
+     "TG_basin_S_1",
+     "TG_basin_S_1_crust",
+     "TG_basin_W_0",
+     "TG_basin_W_0_crust",
+     "TG_basin_W_1",
+     "TG_basin_W_1_crust",
+     "TG_crane_S_folded_a",
+     "TG_crane_S_folded_b",
+     "TG_dots_N",
+     "TG_dots_S",
+     "TG_dots_W",
+     "TG_fall_E_0",
+     "TG_fall_E_0_salt",
+     "TG_fall_E_1",
+     "TG_fall_E_1_salt",
+     "TG_fall_N_0",
+     "TG_fall_N_0_salt",
+     "TG_fall_N_1",
+     "TG_fall_N_1_salt",
+     "TG_fall_S_0",
+     "TG_fall_S_0_salt",
+     "TG_fall_S_1",
+     "TG_fall_S_1_salt",
+     "TG_fall_W_0",
+     "TG_fall_W_0_salt",
+     "TG_fall_W_1",
+     "TG_fall_W_1_salt",
+     "TG_jamb_E_0_0",
+     "TG_jamb_E_0_1",
+     "TG_jamb_E_0_2",
+     "TG_jamb_E_1_0",
+     "TG_jamb_E_1_1",
+     "TG_jamb_E_1_2",
+     "TG_jamb_N_0_0",
+     "TG_jamb_N_0_1",
+     "TG_jamb_N_0_2",
+     "TG_jamb_N_1_0",
+     "TG_jamb_N_1_1",
+     "TG_jamb_N_1_2",
+     "TG_jamb_S_0_0",
+     "TG_jamb_S_0_1",
+     "TG_jamb_S_0_2",
+     "TG_jamb_S_1_0",
+     "TG_jamb_S_1_1",
+     "TG_jamb_S_1_2",
+     "TG_jamb_W_0_0",
+     "TG_jamb_W_0_1",
+     "TG_jamb_W_0_2",
+     "TG_jamb_W_1_0",
+     "TG_jamb_W_1_1",
+     "TG_jamb_W_1_2",
+     "TG_ob_E_bar1_0_0",
+     "TG_ob_E_bar1_0_1",
+     "TG_ob_E_bar1_0_2",
+     "TG_ob_E_bar1_1_0",
+     "TG_ob_E_bar1_1_1",
+     "TG_ob_E_bar1_1_2",
+     "TG_ob_E_bar2_0_0",
+     "TG_ob_E_bar2_0_1",
+     "TG_ob_E_bar2_0_2",
+     "TG_ob_E_bar2_1_0",
+     "TG_ob_E_bar2_1_1",
+     "TG_ob_E_bar2_1_2",
+     "TG_ob_E_bar3_0_0",
+     "TG_ob_E_bar3_0_1",
+     "TG_ob_E_bar3_0_2",
+     "TG_ob_E_bar3_1_0",
+     "TG_ob_E_bar3_1_1",
+     "TG_ob_E_bar3_1_2",
+     "TG_ob_E_bar4_0_0",
+     "TG_ob_E_bar4_0_1",
+     "TG_ob_E_bar4_0_2",
+     "TG_ob_E_bar4_1_0",
+     "TG_ob_E_bar4_1_1",
+     "TG_ob_E_bar4_1_2",
+     "TG_ob_E_crankshaft",
+     "TG_ob_E_gratebar2_0_0",
+     "TG_ob_E_gratebar2_0_1",
+     "TG_ob_E_gratebar2_0_2",
+     "TG_ob_E_gratebar2_0_3",
+     "TG_ob_E_gratebar2_0_4",
+     "TG_ob_E_gratebar2_0_5",
+     "TG_ob_E_gratebar2_0_6",
+     "TG_ob_E_gratebar2_1_0",
+     "TG_ob_E_gratebar2_1_1",
+     "TG_ob_E_gratebar2_1_2",
+     "TG_ob_E_gratebar2_1_3",
+     "TG_ob_E_gratebar2_1_4",
+     "TG_ob_E_gratebar2_1_5",
+     "TG_ob_E_gratebar2_1_6",
+     "TG_ob_E_gratebar3_0_0",
+     "TG_ob_E_gratebar3_0_1",
+     "TG_ob_E_gratebar3_0_2",
+     "TG_ob_E_gratebar3_0_3",
+     "TG_ob_E_gratebar3_0_4",
+     "TG_ob_E_gratebar3_0_5",
+     "TG_ob_E_gratebar3_0_6",
+     "TG_ob_E_gratebar3_1_0",
+     "TG_ob_E_gratebar3_1_1",
+     "TG_ob_E_gratebar3_1_2",
+     "TG_ob_E_gratebar3_1_3",
+     "TG_ob_E_gratebar3_1_4",
+     "TG_ob_E_gratebar3_1_5",
+     "TG_ob_E_gratebar3_1_6",
+     "TG_ob_E_gratebar4_0_0",
+     "TG_ob_E_gratebar4_0_1",
+     "TG_ob_E_gratebar4_0_2",
+     "TG_ob_E_gratebar4_0_3",
+     "TG_ob_E_gratebar4_0_4",
+     "TG_ob_E_gratebar4_0_5",
+     "TG_ob_E_gratebar4_0_6",
+     "TG_ob_E_gratebar4_1_0",
+     "TG_ob_E_gratebar4_1_1",
+     "TG_ob_E_gratebar4_1_2",
+     "TG_ob_E_gratebar4_1_3",
+     "TG_ob_E_gratebar4_1_4",
+     "TG_ob_E_gratebar4_1_5",
+     "TG_ob_E_gratebar4_1_6",
+     "TG_ob_E_grateframe2_0_a",
+     "TG_ob_E_grateframe2_0_b",
+     "TG_ob_E_grateframe2_0_e0",
+     "TG_ob_E_grateframe2_0_e1",
+     "TG_ob_E_grateframe2_1_a",
+     "TG_ob_E_grateframe2_1_b",
+     "TG_ob_E_grateframe2_1_e0",
+     "TG_ob_E_grateframe2_1_e1"
+    ]
+   }
+  }
+ },
+ "labels_px": {
+  "close_s": {
+   "ice on the jackets": [
+    825.5,
+    810.5
+   ],
+   "snow on the deck": [
+    738.5,
+    886.8
+   ],
+   "cracked S tower": [
+    751.1,
+    181.9
+   ],
+   "frost on the rockers": [
+    791.9,
+    585.5
+   ],
+   "missing cap block": [
+    778.8,
+    49.4
+   ],
+   "sooted bridge": [
+    747.1,
+    371.7
+   ]
+  },
+  "close_e": {
+   "the Choke": [
+    733.7,
+    446.7
+   ],
+   "head 2 half-buried": [
+    814.9,
+    658.2
+   ],
+   "head 1 clear": [
+    878.6,
+    808.1
+   ],
+   "bent rocker": [
+    780.1,
+    628.4
+   ],
+   "stub (broken 26.4 m)": [
+    706.0,
+    78.4
+   ],
+   "cast rungs above the break": [
+    695.6,
+    12.7
+   ],
+   "crane tip": [
+    725.7,
+    49.8
+   ],
+   "sooted bridge": [
+    716.6,
+    305.9
+   ],
+   "spill at the cut lips": [
+    584.5,
+    649.9
+   ]
+  },
+  "north_foot": {
+   "head two bent arms": [
+    307.2,
+    596.5
+   ],
+   "ball half buried": [
+    195.5,
+    600.2
+   ],
+   "crushed cage piece": [
+    1228.8,
+    581.9
+   ],
+   "spindle length": [
+    1317.2,
+    614.9
+   ],
+   "walk lane (row 5)": [
+    768.0,
+    473.9
+   ],
+   "bot feed rows 6-7": [
+    1047.3,
+    501.4
+   ],
+   "stair feet": [
+    954.2,
+    418.9
+   ]
+  },
+  "summit": {
+   "bare seat: the Turn carved": [
+    768.0,
+    512.0
+   ],
+   "1-3-4-2 dots": [
+    688.9,
+    627.2
+   ],
+   "S tower (whole, cracked)": [
+    768.0,
+    715.3
+   ],
+   "stub N": [
+    768.0,
+    308.7
+   ],
+   "stub E": [
+    971.3,
+    512.0
+   ],
+   "stub W": [
+    564.7,
+    512.0
+   ],
+   "burn rays": [
+    519.5,
+    760.5
+   ],
+   "chipped corner": [
+    496.9,
+    783.1
+   ]
+  },
+  "wake_e": {
+   "block in the air (taut chain)": [
+    756.0,
+    215.2
+   ],
+   "head 3 showing": [
+    741.2,
+    577.5
+   ],
+   "upper cut cleared": [
+    699.0,
+    472.6
+   ],
+   "lower Choke in place": [
+    805.6,
+    754.8
+   ],
+   "stub E": [
+    686.5,
+    216.5
+   ]
+  },
+  "heart1": {
+   "Master": [
+    813.3,
+    452.8
+   ]
+  },
+  "heart2": {
+   "Master": [
+    722.7,
+    452.8
+   ]
+  },
+  "heart3": {
+   "Master": [
+    768.0,
+    582.8
+   ]
+  },
+  "heart4": {
+   "Master": [
+    768.0,
+    549.7
+   ]
+  }
+ },
+ "cams": {
+  "far_s": {
+   "loc": [
+    0.0,
+    110.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "far_n": {
+   "loc": [
+    0.0,
+    -110.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "far_e": {
+   "loc": [
+    -110.0,
+    0.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "plaza": {
+   "loc": [
+    -40.0,
+    26.0,
+    1.7
+   ],
+   "lens": 18.0,
+   "ortho": null
+  },
+  "iso": {
+   "loc": [
+    -115.85,
+    115.85,
+    125.72
+   ],
+   "lens": 35.0,
+   "ortho": 82.0
+  },
+  "elev": {
+   "loc": [
+    0.0,
+    200.0,
+    17.0
+   ],
+   "lens": 35.0,
+   "ortho": 58.0
+  },
+  "section": {
+   "loc": [
+    200.0,
+    -12.0,
+    17.5
+   ],
+   "lens": 35.0,
+   "ortho": 58.0
+  },
+  "summit": {
+   "loc": [
+    0.0,
+    0.0,
+    200.0
+   ],
+   "lens": 35.0,
+   "ortho": 34.0
+  },
+  "crane": {
+   "loc": [
+    -11.0,
+    34.0,
+    1.7
+   ],
+   "lens": 16.0,
+   "ortho": null
+  },
+  "close_s": {
+   "loc": [
+    9.0,
+    44.0,
+    17.0
+   ],
+   "lens": 32.0,
+   "ortho": null
+  },
+  "close_e": {
+   "loc": [
+    -36.0,
+    12.0,
+    27.0
+   ],
+   "lens": 34.0,
+   "ortho": null
+  },
+  "north_foot": {
+   "loc": [
+    -0.0,
+    -154.13,
+    157.6
+   ],
+   "lens": 35.0,
+   "ortho": 66.0
+  },
+  "stairs_tp": {
+   "loc": [
+    13.8,
+    29.5,
+    3.3
+   ],
+   "lens": 22.0,
+   "ortho": null
+  },
+  "stairs_iso": {
+   "loc": [
+    -109.45,
+    138.45,
+    116.32
+   ],
+   "lens": 35.0,
+   "ortho": 15.0
+  },
+  "wake_e": {
+   "loc": [
+    -38.0,
+    16.0,
+    30.0
+   ],
+   "lens": 32.0,
+   "ortho": null
+  },
+  "heart1": {
+   "loc": [
+    -120.85,
+    101.85,
+    123.12
+   ],
+   "lens": 35.0,
+   "ortho": 36.0
+  },
+  "heart2": {
+   "loc": [
+    -101.85,
+    120.85,
+    123.12
+   ],
+   "lens": 35.0,
+   "ortho": 36.0
+  },
+  "heart3": {
+   "loc": [
+    -6.4,
+    -133.43,
+    115.62
+   ],
+   "lens": 35.0,
+   "ortho": 16.0
+  },
+  "heart4": {
+   "loc": [
+    -0.0,
+    -145.43,
+    120.02
+   ],
+   "lens": 35.0,
+   "ortho": 30.0
+  }
+ },
+ "function_check": {
+  "1_play_floor_unchanged": {
+   "PASS": true,
+   "moved": [],
+   "gone": [],
+   "note": "trays, shelf, bar mouths, stairs, the Pulpit and its back wall, the Heart Court and the crank pit keep their transforms and meshes; the ruin is visual only"
+  },
+  "2_choke_behind_o11_above_landing": {
+   "PASS": true,
+   "outside": [],
+   "z_range": {
+    "RV_N_choke_core": [
+     8.0,
+     20.65
+    ],
+    "RV_N_choke_rubble": [
+     8.0,
+     20.89
+    ],
+    "RV_N_choke_blocks": [
+     16.44,
+     20.95
+    ],
+    "RV_N_choke_spill": [
+     14.2,
+     20.91
+    ],
+    "RV_E_choke_core": [
+     8.0,
+     20.65
+    ],
+    "RV_E_choke_rubble": [
+     8.0,
+     20.86
+    ],
+    "RV_E_choke_blocks": [
+     16.36,
+     21.04
+    ],
+    "RV_E_choke_spill": [
+     14.2,
+     20.92
+    ],
+    "RV_W_choke_core": [
+     8.0,
+     20.65
+    ],
+    "RV_W_choke_rubble": [
+     8.0,
+     20.97
+    ],
+    "RV_W_choke_blocks": [
+     16.34,
+     21.03
+    ],
+    "RV_W_choke_spill": [
+     14.2,
+     21.04
+    ]
+   },
+   "note": "every Choke vertex in the cut at d <= 12.4 (behind o -11), above 4.4 m, not over the court, pit or Pulpit; head 1 clear; the spill sits on the courses beside the cut lips, above 11.5 m"
+  },
+  "3_rev_xray_sees_through": {
+   "PASS": true,
+   "xray_parts_moved": [],
+   "choke_materials": [
+    "RV_rubble_block",
+    "RV_rubble_stone"
+   ],
+   "note": "the relic x-ray parts are untouched; the Choke uses section-tagged stone only (Systems 8a.3: FCamCut can hide or cut it during REV)"
+  },
+  "4_no_glow": {
+   "PASS": true,
+   "emissive_visible": [],
+   "crown_lights_on": [],
+   "note": "head glow, slot flash, puffs and the crown lights are off; the cut fill lights are blockout sky light, not glow"
+  },
+  "5_governor_pieces_clear": {
+   "PASS": true,
+   "pieces": {
+    "head_two_bent_arms": {
+     "bb": [
+      [
+       -23.75,
+       -36.91
+      ],
+      [
+       -16.99,
+       -33.26
+      ]
+     ],
+     "lanes_m": {
+      "N_walk_row5": 3.76,
+      "N_bot_feed_rows6_7": 1.76,
+      "E_walk_row5": 6.06,
+      "W_walk_row5": 45.65
+     },
+     "nearest_play_parts_m": [
+      [
+       8.15,
+       "HopperLip_inL.002"
+      ],
+      [
+       8.15,
+       "Hopper_ore_inL.002"
+      ]
+     ],
+     "min_m": 1.76
+    },
+    "ball_half_buried": {
+     "bb": [
+      [
+       -25.65,
+       -37.25
+      ],
+      [
+       -20.68,
+       -35.06
+      ]
+     ],
+     "lanes_m": {
+      "N_walk_row5": 5.56,
+      "N_bot_feed_rows6_7": 3.56,
+      "E_walk_row5": 6.25,
+      "W_walk_row5": 49.49
+     },
+     "nearest_play_parts_m": [
+      [
+       10.81,
+       "StairA_stone"
+      ],
+      [
+       11.06,
+       "StairA_cut"
+      ]
+     ],
+     "min_m": 3.56
+    },
+    "crushed_cage_piece": {
+     "bb": [
+      [
+       17.72,
+       -38.13
+      ],
+      [
+       21.94,
+       -34.18
+      ]
+     ],
+     "lanes_m": {
+      "N_walk_row5": 4.68,
+      "N_bot_feed_rows6_7": 2.68,
+      "E_walk_row5": 46.45,
+      "W_walk_row5": 8.06
+     },
+     "nearest_play_parts_m": [
+      [
+       9.26,
+       "HopperLip_inR.002"
+      ],
+      [
+       9.26,
+       "Hopper_ore_inR.002"
+      ]
+     ],
+     "min_m": 2.68
+    },
+    "spindle_length": {
+     "bb": [
+      [
+       20.2,
+       -38.13
+      ],
+      [
+       26.38,
+       -34.34
+      ]
+     ],
+     "lanes_m": {
+      "N_walk_row5": 4.84,
+      "N_bot_feed_rows6_7": 2.84,
+      "E_walk_row5": 48.94,
+      "W_walk_row5": 5.28
+     },
+     "nearest_play_parts_m": [
+      [
+       10.09,
+       "StairA_stone"
+      ],
+      [
+       10.34,
+       "StairA_cut"
+      ]
+     ],
+     "min_m": 2.84
+    }
+   },
+   "note": "art only, no collider (Systems 8a.2); sunk 0.18 m; >= 1.5 m from the walk lanes (row 5), the bot feed rows 6-7, the trays, shelf and stairs; craters are flat scorch decals plus small rim stones"
+  },
+  "7_one_set_per_face": {
+   "PASS": true,
+   "sets": {
+    "Ruin_S": {
+     "new_objects": 11,
+     "hides_woken_parts": 11
+    },
+    "Ruin_E": {
+     "new_objects": 16,
+     "hides_woken_parts": 18
+    },
+    "Ruin_N": {
+     "new_objects": 17,
+     "hides_woken_parts": 18
+    },
+    "Ruin_W": {
+     "new_objects": 16,
+     "hides_woken_parts": 18
+    },
+    "Ruin_common": {
+     "new_objects": 13,
+     "hides_woken_parts": 58
+    }
+   },
+   "note": "Ruin_S / E / N / W each hold that face's ruin and list the woken parts they hide (collection property 'hides'); Ruin_common is the shared state (seat, Governor pieces, terraces, stairs) that goes at the last wake. South first, the rest in any order"
+  },
+  "6_stairs_read_stone": {
+   "PASS": true,
+   "samples": 60,
+   "hits": {
+    "stone": 60,
+    "other": 0
+   },
+   "other": {},
+   "note": "rays from the 3rd-person stairs camera to the S stair treads: they land on stone (stairs or the stone rubble); judged by eye on the board too"
+  },
+  "8a_systems": {
+   "PASS": true,
+   "note": "pieces art only, sunk, lane-safe; Choke section-compatible; wake state woken[4] is a Coder task"
+  },
+  "ALL_PASS": true
+ }
+}
