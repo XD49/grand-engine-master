@@ -1,0 +1,47 @@
+{
+  "dept": "art",
+  "details": [
+    "What changed: the S2 scale is kept (2 m courses, 3-5 m blocks), with joint grooves, worn treads, chipped edges, missing and slumped blocks and broken corners. The near corner has collapsed into a rubble slope, and the back corner has a smaller fall.",
+    "The Master's patches: a thin grey steel shoring frame, timber cribbing, straps and plates, and a narrow steel stair with one black-and-yellow stripe.",
+    "Function check: PASS. All 690 locked parts were checked: none moved, none lost its seat and none is newly buried. All 4,374 stair, deck and work points are clear, and the hoppers are clear.",
+    "Honest read: the ruin shows strongly from the ground and the near corner. From the Pulpit it barely changes, because the locked parts fill that view. From 110 m the outline is almost the same as the milestone.",
+    "Still a flat-shaded grey box: no carvings, textures or snow yet. Carvings wait on the K size pick (design language v02 card).",
+    "The stairs are separate: Art will show 2 options next (Ancient stone vs black cast iron, both reaching the lever), based on GM's PROPOSED note on how the Ancients worked the engine.",
+    "Art's next step if you like this: a v02 with more wear on the far faces, then the carvings."
+  ],
+  "images": [
+    {
+      "caption": "Milestone vs ruin v01: ground, Pulpit and 110 m views, lock map, silhouette change, near corner and top plan.",
+      "src": "img/art-engine-ruin-v01.jpg"
+    }
+  ],
+  "options": [
+    {
+      "detail": "Art's next step",
+      "id": "go",
+      "label": "Good direction: do v02 (more wear on the far faces)"
+    },
+    {
+      "detail": "the outline would have to change",
+      "id": "more",
+      "label": "Push the ruin harder (show it from the Pulpit and 110 m too)"
+    },
+    {
+      "detail": "",
+      "id": "back",
+      "label": "Too much: go back toward the milestone"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on it)"
+    }
+  ],
+  "order": 1,
+  "question": "Is this ruin the right direction for the engine?",
+  "recommended": "go",
+  "report": "reports/board/img/Art - Engine ruin remodel v01.png; ART_EngineRuin_v01.blend (office/art b28266f)",
+  "status": "pending",
+  "summary": "Your note: remodel the blue part to look more like a ruin, in Blender with no AI, and keep the current silhouette as a milestone. The milestone is saved and never overwritten (ART_Engine_milestone_2026-12-04_pre-ruin.blend, office/art cd7c982). Only the free stone (the stepped pyramid, D10) changed; every locked part is untouched. Rows: the milestone, the ruin in stone colour, the ruin on the lock map (orange locked, blue free), the silhouette change (red removed, blue added), then the collapsed near corner and the top plan.",
+  "title": "Engine ruin remodel v01: the blue stone made into a ruin, Blender only"
+}

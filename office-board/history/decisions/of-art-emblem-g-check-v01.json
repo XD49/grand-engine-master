@@ -1,0 +1,46 @@
+{
+  "dept": "art",
+  "details": [
+    "Closest risks: a game crosshair and the Unicode position symbol (medium-high); the ring-cross / sun cross, a telescope sight and G at 16 px (medium). Everything else is low.",
+    "ART PICK: G4. Same idea with a solid hub (no sight dot) and shorter arcs with wide gaps. The crosshair and ring-cross risks drop to low-medium, and the gaps stay open at 16 px. The last row shows G4 as the Turn meter (0-4 arms lit) in the brand colours.",
+    "G1 (solid hub only) helps less: the crosshair risk only drops to medium.",
+    "G2 (arms stop at the ring) is rejected: a cross inside a ring is the sun-cross form.",
+    "Rules kept: straight square-ended arms, arcs never touching the arms, never red on white, no thin lines.",
+    "This is not a legal search: a lawyer's trademark clearance is still needed before release (your call, later)."
+  ],
+  "images": [
+    {
+      "caption": "G next to its closest look-alikes with risk ratings, the small fixes G1 / G2 / G4, and G4 in use.",
+      "src": "img/art-emblem-g-lookalike-v01.jpg"
+    }
+  ],
+  "options": [
+    {
+      "detail": "",
+      "id": "g4",
+      "label": "G4: solid hub + shorter arcs (Art's pick)"
+    },
+    {
+      "detail": "",
+      "id": "g1",
+      "label": "G1: solid hub only"
+    },
+    {
+      "detail": "",
+      "id": "g",
+      "label": "Keep G as it is"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on it)"
+    }
+  ],
+  "order": 2,
+  "question": "Which version of G should we keep?",
+  "recommended": "g4",
+  "report": "reports/board/img/Art - Emblem G look-alike check v01.png (office/art b28266f)",
+  "status": "pending",
+  "summary": "Your note on G: 'Please make sure it doesnt resemable anything'. Art checked it offline by eye; nothing was uploaded anywhere. No exact match was found: no logo or sign is G's build (a thick plus, four separate arcs and a hub). The real risk is the gun-sight / crosshair read, and at 16 px the gaps close up so G drifts toward the ring-cross.",
+  "title": "Emblem G look-alike check v01 + small fixes"
+}
