@@ -1,0 +1,32 @@
+{
+ "ruin_v02": {
+  "locked_parts_checked": 690,
+  "locked_parts_moved": [],
+  "support_lost": [],
+  "walk_points_checked": 4374,
+  "locked_parts_newly_buried_in_stone": [
+   "TowerPlinth_c01",
+   "TowerPlinth_c01.001",
+   "TowerPlinth_c01.002",
+   "TowerPlinth_c01.003"
+  ],
+  "walk_spots_blocked_by_new_stone": [],
+  "supported_points_old": 400,
+  "supported_points_new": 400,
+  "big_break_face": "+y",
+  "big_break_cuts_made": {
+   "step0": true,
+   "step1": true,
+   "step2": true
+  },
+  "new_objects": {
+   "slumped_blocks": 6,
+   "rubble_pieces": {
+    "big": 15,
+    "mid": 149,
+    "chip": 342
+   },
+   "patch_parts": 56
+  }
+ }
+}
