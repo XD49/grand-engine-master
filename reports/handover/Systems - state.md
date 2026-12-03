@@ -137,3 +137,4 @@ Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight ret
 - 12-03: rare ore rings numbers in Factory and raid numbers v01 §4 (Outskirts 150-250/120 m, Wilds 1-2k/250 m, Deep 12-20k/500 m train only; ~32k per face to load).
 - 12-03: world-size DECIDED (one seeded world, 3-5 km, 64 m zones, outposts run while away); separate-far-map idea withdrawn in Factory and raid numbers §4.
 - 12-03: Seizer arc numbers v01 (rulings 1-5: nest 2 = Knocker pair, chill x2 at 25 m, grab drops whole haul as a pile 600 s, tools T6/hunt side 3, Vigil Seizer at 120 s, push 50%/100% second). First hour script v02 updated (no Seizer in hour 1).
+- 12-03: Seizer arc §6 base death A+B (Stolen fire by phase, hulk 6x6, 4 points x 6 s, loot incl. 1 Relic).
