@@ -36,9 +36,9 @@
 - [Eevee, never Cycles](blender-eevee-standard.md) — Blender renders: Eevee + ray tracing standard; Cycles only if the director says, or for texture baking
 - [Blender renders: Eevee](blender-render-eevee.md) — Eevee + ray tracing standard, never Cycles unless asked; Workbench OK for grey box
 - [Housekeeping needs no OK](housekeeping-no-approval.md) — clear chats after handover, review coder branches without asking; still ask for plans/design/deletions
-- [Office PC / work account](office-pc-work-account.md) — office = GM/Systems/Sound/UI/Art (2D+3D) (overflow, back home after reset); World Book approved w/ changes (art+sound in every chapter, depts cross-check each other); board export for onboarding
+- [Office PC / work account](office-pc-work-account.md) — office = GM/Systems/Sound/UI/Art (2D+3D) (overflow, back home after reset); CODING moved there 12-03 until Fri 12-04 noon (brief 6); World Book approved w/ changes (art+sound in every chapter, depts cross-check each other); board export for onboarding
 - [Office decisions not applied](office-decisions-not-applied.md) — director's office-studio decisions get locked/logged but not briefed to home coders until the director says
 - [Valheim-size world](valheim-world-size.md) — Valheim-style world, test 3-5 km; Factorio-style outposts; REBUILD FIRST (sim/view split) then Milestone 1, then world
 - [Co-op plan](coop-plan.md) — co-op planned (12-03): host-authoritative; rebuild co-op ready now, networking later
 - [Main POV third person](main-pov-third-person.md) — 3rd person is the main view; iso only for building (12-03)
-- [Rebuild progress](rebuild-progress.md) — sim/view split: GE-rebuild/GE-botrun/GE-coder2 worktrees, Lead commits each day + sends sha, days 1-12 merged (789d838), PC1 golden set pending
+- [Rebuild progress](rebuild-progress.md) — sim/view split: GE-rebuild/GE-botrun/GE-coder2 worktrees, Lead commits each day + sends sha, days 1-13 done (789d838); coding at the office until Fri noon, PC1 golden set pending
