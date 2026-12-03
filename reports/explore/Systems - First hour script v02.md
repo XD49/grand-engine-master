@@ -5,7 +5,7 @@ office-Systems, 2026-12-03. **v02 fits the game structure v01** (`Systems - Game
 > - **The whole first hour stays on side 1.** The structure puts 3 tiers on each side, and side 2 opens at ~3 h (T4). So **the ~25 min east breach is gone from hour 1**.
 > - **The ~25 beat is now "the warm ring grows"** (GROW): Automation pushes the warm ground out one ring on the same side, reusing the frost roll-out look.
 > - **The breach fight and the `new_side` hint move to ~3 h**, where they open side 2, the Drive End.
-> - **Nest 1 is the first look at a sortie** (go out on foot, burn the Sump, come back). It's the template for sorties from side 2.
+> - **Nest 1 is the first look at a raid out** ("raid" = the Master goes out; the raids in this hour's table are base raids, director's words 12-03) (go out on foot, burn the Sump, come back). It's the template for raids from side 2.
 > - Raid share in hour 1: the structure's ~20% target. Everything else in v01 holds.
 
 v01 note: **PROPOSED, for the director to sign** (gap list item 2). This ties the first hour into one minute-by-minute line: the tutorial steps, hints, first sounds, first-sight moments, the first raid, the first nest, and where the "enemies feel weak" fix gets checked.
@@ -48,7 +48,7 @@ v01 note: **PROPOSED, for the director to sign** (gap list item 2). This ties th
 | 25–35 | Electronics, labs, heat upgrades | The heat upgrade tree opens after Automation | *(UI)* | *(Sound)* | B |
 | **~30** (build: ~35) | **First nest + herald Knocker** ★ | A warm crater glowing in the frost, the scrap nest on it, the Knocker standing guard (it waits until you're within 20 m). Raids ×1.2 while it stands | Hint `knocker`: "That one goes for the engine." | Nest spotted *(Sound)* | B (nest at 600 s after Automation) · S (`nest_first_after_s` 300, card open) |
 | **~31–36** | **First Power Stroke** ★ | The engine "learns to strike" when the nest is spotted. Aim, rev, shift: the stroke falls from the sky onto the nest | none: UI has no first-sight hints in M1 (UI spec §10A) | Stroke + impact *(Sound)* | B (StrikeCall) · M (the tell: a Sound sting or an in-world look, since there's no hint text in M1) |
-| ~32–38 | Clear nest 1 (**the first sortie, in small**) | Leave the warm ground on foot, burn the Sump, come back. It's the template for sorties from side 2 (structure v01 §3). 60–90 s assault. Cleared: −20% raid points for the next raids. The crater stays warm (clinker later, tier 3) | *(UI)* | Nest break *(Sound)* | B |
+| ~32–38 | Clear nest 1 (**the first raid out, in small**) | Leave the warm ground on foot, burn the Sump, come back. It's the template for raids from side 2 (structure v01 §3). 60–90 s assault. Cleared: −20% raid points for the next raids. The crater stays warm (clinker later, tier 3) | *(UI)* | Nest break *(Sound)* | B |
 | **~35** (build: ~45) | **Knockers join raids** | Every 2nd raid | — | First Knocker in a raid *(Sound)* | B (10 min after spotting) · S (5 min, card open) |
 | **~42** (build: ~50) | **Nest 2 + the first Seizer** ★ | The boss guards nest 2. Break its parts; the wreck gives 20 gears and a heat refill | *(UI)* | Seizer wake *(Sound)* | B (Seizer v2 parts) · S (`nest_every_s` 600) |
 | **~45–50** | **✔ CHECK 2: "weak" at scale** | 2–3 enemy kinds plus a boss. Does a raid now feel **overwhelming, like Helldivers**? | — | — | Playtest point 2 |

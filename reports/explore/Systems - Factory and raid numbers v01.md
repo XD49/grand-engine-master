@@ -1,9 +1,11 @@
 # The factory and the raid: Systems numbers (v01, the separate proposal)
-office-Systems, 2026-12-03. **PROPOSED, to talk over with the director.** The shape, lore and names come from GM: `wt-gm/reports/explore/GM - Factory and raid v01.md`. These are the rules and rates. The structure is in `Systems - Game structure v02.md`.
+office-Systems, 2026-12-03. **PROPOSED, to talk over with the director.** The shape, lore and names come from GM: `wt-gm/reports/explore/GM - Factory and raid v01.md`. These are the rules and rates.
+> **Words (director, 12-03):** "sortie" is dropped. **raid** = the Master goes out; **base raid** = raiders come to you.
+ The structure is in `Systems - Game structure v02.md`.
 
 **The loop:** the factory sends the Master out (bricks, guns, the tractor, trains, call-down stock). The field brings back what the factory can't make (finds, rare ore, gear). **Neither half grows alone.**
 
-## 1. Finds per sortie [NUMBER]
+## 1. Finds per raid [NUMBER]
 | Pressure | Length | Salvage | Fittings | Relics |
 |---|---|---|---|---|
 | 1 | ~6 min | 6–10 | — | — |
@@ -11,9 +13,9 @@ office-Systems, 2026-12-03. **PROPOSED, to talk over with the director.** The sh
 | 3 | ~9 min | 10–14 | 1–3 | — |
 | 4 | ~10 min | 12–16 | 2–4 | 0–1 (Seizer) |
 | 5 | ~12 min | 14–20 | 3–5 | 1–2 |
-- **Runs of 2–3 sorties:** +50% on the last sortie's haul. Losing one loses the bonus, never the base.
-- **Downed on a sortie:** you keep half the unbanked haul. A sortie's haul only banks back at a warm spot.
-- **Research from T6:** every tier-6+ research costs finds as well as parts: ~10 Salvage per column at T6, Fittings from T8, Relics from T11. Target: **~1 sortie per ~2 research picks**, which with base raids gives the 50 : 50 time split. Bot check R1: raid time share is 40–60% from T6.
+- **Runs of 2–3 raids:** +50% on the last raid's haul. Losing one loses the bonus, never the base.
+- **Downed on a raid:** you keep half the unbanked haul. A raid's haul only banks back at a warm spot.
+- **Research from T6:** every tier-6+ research costs finds as well as parts: ~10 Salvage per column at T6, Fittings from T8, Relics from T11. Target: **~1 raid per ~2 research picks**, which with base raids gives the 50 : 50 time split. Bot check R1: raid time share is 40–60% from T6.
 
 ## 2. What finds buy (GM's gear and QoL list, costed)
 | Grade | Buys | Example cost |
@@ -28,8 +30,8 @@ office-Systems, 2026-12-03. **PROPOSED, to talk over with the director.** The sh
 - **Warm spots stop the timer:** the warm ring, nest craters (warm by lore), warm halts, the tractor and trains (a firebox bubble, R 6).
 - **Between warm spots,** the Master has **warmth**: base `warmth_s` **90 s**. **Each hot brick +180 s.** Coats ×1.25 (Lined) and ×1.5 (Stoker's).
 - **At 0:** run speed −40%. After **30 s** more, the Master is downed and carried home (keeping half the haul).
-- **Bricks:** the forge makes 2 hot bricks from 1 clinker (T3+). You start a sortie with what's in your pockets (2 slots at first; the Tool roll adds 1).
-- **Fit to sortie length:**
+- **Bricks:** the forge makes 2 hot bricks from 1 clinker (T3+). You start a raid with what's in your pockets (2 slots at first; the Tool roll adds 1).
+- **Fit to raid length:**
   - P1 (6 min): 90 + 2 × 180 = 450 s, so 2 bricks are enough with a little spare.
   - P5 (12 min): it needs 4 bricks plus the Lined coat (≈ 990 s), or the tractor parked at mid-route.
   - **So bricks gate Pressure, not every trip. Good.**
@@ -40,7 +42,7 @@ office-Systems, 2026-12-03. **PROPOSED, to talk over with the director.** The sh
 
 | Ring | Distance | Seam size | Seams | Spacing | How you get there | What it's for |
 |---|---|---|---|---|---|---|
-| **Outskirts** | 0.2–0.6 km | thin, **150–250** | 4–6 at a time (respawn as they're spent, never two in a row in one spot) | ~120 m apart | On foot, a sortie (run ~5 m/s: 40–120 s each way; inside 2 bricks) | Gear, Magneto II, early speed parts. Hand-mined or 1–2 drills |
+| **Outskirts** | 0.2–0.6 km | thin, **150–250** | 4–6 at a time (respawn as they're spent, never two in a row in one spot) | ~120 m apart | On foot, a raid (run ~5 m/s: 40–120 s each way; inside 2 bricks) | Gear, Magneto II, early speed parts. Hand-mined or 1–2 drills |
 | **Wilds** | 0.6–1.5 km | good, **1,000–2,000** | 3 per face direction (12) | ~250 m apart | **Tractor or a warm halt outpost** (on foot, 1 km ≈ 200 s each way eats most of your warmth) | T6–T9 parts, trains, bearings. An outpost of 4–6 drills, hauled home |
 | **Deep** | 1.5–3 km | rich, **12,000–20,000** | 2 per face direction (8) | ~500 m apart | **Train only** (T10 heavy trains) | **The face load.** Only Deep seams can feed it |
 
