@@ -101,6 +101,14 @@ All of v03 §4 still applies, plus:
 | 4 | **Raiders** | No change: they stay on the ground |
 | 5 | **The Governor's ball plane above the towers** | Display only. The F x-ray cut box (`FCamCut`) top is raised to ~36 m |
 
+### 6a. Systems answers (12-04, office/systems 51149aa): no blockers
+- **Relic in world view:** `RelicRig` already drives one arm from Rev with the 1-3-4-2 FirePhase; four arms is cheap on the CPU. **The cost is draw calls.** So:
+  - share materials;
+  - freeze or LOD the rockers and rods past ~60 m.
+- **One beat source:** the sight-slot flash, the exhaust puffs and the HUD dot row all run from RelicRig's Angle and FirePhase, so they never drift. This is a small Coder task.
+- **Crank pit:** the 3rd-person camera is fixed (no collision probe), so the pit can't pull it; the back wall stops falls. **Art check:** from that camera, the pit floor must look finished (not a void).
+- Raiders stay flat (y=0). FCamCut is a knob change. The colliders hold.
+
 ## 7. For Art: the v03b board (on the v02 shape, S1)
 1. Blockout pairs, **Tall God v02 left, v03b right**, at the same cameras:
    - 110 m from S and E;
