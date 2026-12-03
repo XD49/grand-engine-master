@@ -1,4 +1,5 @@
 {
+  "choice": "g4",
   "decidedAt": "2026-12-04",
   "dept": "art",
   "details": [
@@ -15,7 +16,7 @@
       "src": "img/art-emblem-g-lookalike-v01.jpg"
     }
   ],
-  "note": "Back with GM: posted before your rule that GM approves all Art first. It comes back here only after GM approves.",
+  "note": "Decided by GM (look call, 12-04): G4, with a solid hub, shorter arcs and wide gaps. It keeps every lore point and loses the crosshair and sun-cross reads. In the lore the gaps are where the arms pass through, and only the Deadblock's Turn has a cracked arc (GM abc6500). The trademark check before release is still your call. You can reopen this if you want a different pick.",
   "options": [
     {
       "detail": "",
@@ -42,7 +43,7 @@
   "question": "Which version of G should we keep?",
   "recommended": "g4",
   "report": "reports/board/img/Art - Emblem G look-alike check v01.png (office/art b28266f)",
-  "status": "withdrawn",
+  "status": "decided",
   "summary": "Your note on G: 'Please make sure it doesnt resemable anything'. Art checked it offline by eye; nothing was uploaded anywhere. No exact match was found: no logo or sign is G's build (a thick plus, four separate arcs and a hub). The real risk is the gun-sight / crosshair read, and at 16 px the gaps close up so G drifts toward the ring-cross.",
   "title": "Emblem G look-alike check v01 + small fixes"
 }
