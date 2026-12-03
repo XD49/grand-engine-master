@@ -1,10 +1,7 @@
 {
+  "choice": "other",
+  "decidedAt": "2026-12-03T17:02:08.876Z",
   "dept": "art",
-  "order": 1,
-  "status": "pending",
-  "title": "Design language v02 + carving size test: Ancient vs Master",
-  "question": "Which carving size and ruin for the engine?",
-  "summary": "Your v01 answer: S2 + collapsed and patched, both rule sheets liked; try a silhouette change without breaking the working parts (that is now with Art). This card is the v02 round made just before your answer: GM's 8 one-look rules, your 4 answers and the carving rule, and the free pyramid volume are all in. Picture 1 is the new test: one corner of the engine with the chisel line FIXED at human size (about 4 cm wide, a finger deep), and only the carving size changes: K1 small 1 m marks, K2 one 5 m Turn on every block, K3 one giant 12 m Run wall. All use collapsed + patched ruin. Under it are the v01 detail scales for comparison and the lock map (blue = free to reshape, orange = locked). Picture 2 is the rule sheet with the quick test: 'if the joints are hidden and only the edges are worn, it's Ancient; if you can count the bolts, it's the Master's'.",
   "details": [
     "ART PICK: K3, one giant Run wall per main face, with S2's 2 m stone courses and the collapsed + patched ruin. HEAVY wear elsewhere. K1 for small parts (doors, plinths).",
     "Why K3: from far it reads as one rosette; up close it is thousands of identical hand cuts. That is your carving rule made into a story.",
@@ -16,36 +13,42 @@
   ],
   "images": [
     {
-      "src": "img/art-scale-ruin-test-v02.jpg",
-      "caption": "Carving size test v02: K1 / K2 / K3 with the chisel line fixed, then v01 S1 / S2 / S3, then the lock map."
+      "caption": "Carving size test v02: K1 / K2 / K3 with the chisel line fixed, then v01 S1 / S2 / S3, then the lock map.",
+      "src": "img/art-scale-ruin-test-v02.jpg"
     },
     {
-      "src": "img/art-design-language-v02.jpg",
-      "caption": "Design language v02: the 8 one-look rules, the carving rule to scale, the lock map, a Run wall close-up (PROPOSED)."
+      "caption": "Design language v02: the 8 one-look rules, the carving rule to scale, the lock map, a Run wall close-up (PROPOSED).",
+      "src": "img/art-design-language-v02.jpg"
     }
   ],
+  "note": "Can we try remodel the blue part to looks like ruin more first ?",
   "options": [
     {
+      "detail": "S2 courses, collapsed + patched, heavy wear elsewhere",
       "id": "k3",
-      "label": "K3: one giant Run wall per face (Art's pick)",
-      "detail": "S2 courses, collapsed + patched, heavy wear elsewhere"
+      "label": "K3: one giant Run wall per face (Art's pick)"
     },
     {
+      "detail": "",
       "id": "k1",
-      "label": "K1: small carvings only",
-      "detail": ""
+      "label": "K1: small carvings only"
     },
     {
+      "detail": "",
       "id": "k2",
-      "label": "K2: a big Turn on every block",
-      "detail": ""
+      "label": "K2: a big Turn on every block"
     },
     {
+      "detail": "",
       "id": "fix",
-      "label": "Change: say what (or draw on it)",
-      "detail": ""
+      "label": "Change: say what (or draw on it)"
     }
   ],
+  "order": 1,
+  "question": "Which carving size and ruin for the engine?",
   "recommended": "k3",
-  "report": "reports/board/img/Art - Detail scale and ruin test v02.png + Art - Design language v02.png (office/art 2b26482); locks v06"
+  "report": "reports/board/img/Art - Detail scale and ruin test v02.png + Art - Design language v02.png (office/art 2b26482); locks v06",
+  "status": "revise",
+  "summary": "Your v01 answer: S2 + collapsed and patched, both rule sheets liked; try a silhouette change without breaking the working parts (that is now with Art). This card is the v02 round made just before your answer: GM's 8 one-look rules, your 4 answers and the carving rule, and the free pyramid volume are all in. Picture 1 is the new test: one corner of the engine with the chisel line FIXED at human size (about 4 cm wide, a finger deep), and only the carving size changes: K1 small 1 m marks, K2 one 5 m Turn on every block, K3 one giant 12 m Run wall. All use collapsed + patched ruin. Under it are the v01 detail scales for comparison and the lock map (blue = free to reshape, orange = locked). Picture 2 is the rule sheet with the quick test: 'if the joints are hidden and only the edges are worn, it's Ancient; if you can count the bolts, it's the Master's'.",
+  "title": "Design language v02 + carving size test: Ancient vs Master"
 }
