@@ -96,13 +96,16 @@ namespace GrandEngine
 
         // v7.5-night: spend engine points as soon as they come, in a fixed order (shift skill first)
         static readonly string[] TreeOrder = { "u_window", "f_queue", "f_smelt", "u_forgive", "h_integ", "f_hot", "u_embers", "h_blast", "h_grace", "f_white" };
+        EngineTree.Node sentNode; // day 11: the node command on its way; noted once the sim has applied it
         void SpendPoints()
         {
-            if (EngineTree.Points <= 0 || Cmds.IsPending(CmdKind.EngineNode)) return; // day 11: a command, one at a time
+            if (Cmds.IsPending(CmdKind.EngineNode)) return; // a command, one at a time
+            if (sentNode != null) { Note(EngineTree.Has(sentNode.id) ? $"ENGINE LEVEL {EngineTree.Level}: took {sentNode.name}" : $"ENGINE LEVEL {EngineTree.Level}: {sentNode.name} refused"); sentNode = null; }
+            if (EngineTree.Points <= 0) return;
             foreach (var id in TreeOrder)
             {
                 var n = EngineTree.Find(id);
-                if (EngineTree.CanTake(n)) { Cmds.Send(new Cmd { kind = CmdKind.EngineNode, a = System.Array.IndexOf(EngineTree.Nodes, n) }); Note($"ENGINE LEVEL {EngineTree.Level}: took {n.name}"); return; }
+                if (EngineTree.CanTake(n)) { Cmds.Send(new Cmd { kind = CmdKind.EngineNode, a = System.Array.IndexOf(EngineTree.Nodes, n) }); sentNode = n; return; }
             }
         }
 
