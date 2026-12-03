@@ -1,5 +1,7 @@
 # Engine v03b spec: the Open Bore (a variant of the Tall God that reads as an ENGINE in one look)
 
+> **DECIDED 12-04 (director, on the board, via OL): Engine v03b "Open Bore" IS the Grand Engine** (office/art 8992eb62). The cut stays x ±3.0 (not wider). The old ruin v03 card is retired; ruin v04 is built on v03b (`GM - Engine ruin v04 spec.md`). Still open with the director: the build-view fade. With the home Lead: stepped vs level relic heads (§1a).
+
 **Grand Mechanist, 2026-12-04.** The director on Tall God v02: *"looks very grand"*, but it's hard to tell at a glance that it's an engine. *"carve around the piston to show me of the mechanic hiding inside"* and *"can you check if the crown still able to rotate and not hit the exhaust pipes?"*
 - **This is a VARIANT** for the director to compare. Tall God v02 (shape) and states v02 stay as they are (office/art 8bd85f58, a83701cd), as do all milestones.
 - GM has full creative control. The play floor and the function check are unchanged.
