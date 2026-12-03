@@ -157,13 +157,21 @@
 | # | Change | Possible gameplay cost | GM's look preference |
 |---|---|---|---|
 | 1 | **The body is 22 m to the crown seat (was 13.2) and 34 m to the top (was ~25)** | **The iso build view hides more ground behind the engine.** At pitch 35° the ground hidden behind it is ~1.43 × height: ~31 m behind the crown seat (was ~19) | A build-view fade: the body above ~4 m goes see-through where it covers the cursor (Coder). Or accept it with the 90° camera turn. **Systems' call** |
-| 2 | **Courses 0.44–0.75 m with treads 0.38–0.65 m** | Can the player jump-climb the body? (The step offset 0.35 stops walking up it) | **Not climbable** above the working floor: a smooth collider slope you can't stand on. The climb to the Pulpit stays the rite. Systems confirms, or picks a summit view as a later reward |
+| 2 | **Courses 0.44–0.75 m with treads 0.38–0.65 m** | Can the player jump-climb the body? (The step offset 0.35 stops walking up it) | **Not climbable** above the working floor. The climb to the Pulpit stays the rite. **Collider (Systems 12-04): stepped boxes, or a slope steeper than 45° or vertical. NEVER a smooth 34–40° ramp: the slope limit is 45°, so the player could walk up it.** |
 | 3 | **Heart Court slot** (x ±4.5, o −2..−8.5, above 4.0 m) | Removes mass only. Check the 3rd-person camera on the Pulpit (it gets more room) and the F x-ray frustum (B10) | No play on its floor; not walkable (fenced by the Pulpit's back wall) |
 | 4 | **The towers leave the corners** | The ruin v03 talus fans at the corners are gone. Were any of those tiles blocked for building? If so, they become **free** | The corner ground is plain plaza |
 | 5 | **The REV section view** | The cut is now 22 m tall: re-tune the framing (camera knob) | Frame the active face's cylinders plus their hatches |
 | 6 | **Rebuild beats** | The crane works from 31 m and the chain drops 22 m. Timing stays Systems' (first fire 10 s, a face ~15 s, side 4 ~25 s) | Art fits the beats in those times. **No timing change asked** |
 | 7 | **Raiders and Siphons** | Do any raider paths or bites use the body above 4 m? | GM assumes not. Systems flags it if they do |
 | 8 | **Lit towers at 31 m** | Display only; seen from farther | — |
+
+### 5a. Systems' answers (12-04, office/systems 51149aa): no blockers
+1. **Hidden ground: confirmed** (1.43 × height, so 31 m). The 13.2 m body already hides the player today. **Systems' pick and GM's: an occlusion fade (dither)** on the body above ~4 m, only while the player or build cursor is behind it. Cost: one code feature, plus Art materials that support the fade. **The OL ranks it.**
+2. **Climbing:** no jump exists (step offset 0.35). Collider rule as in the table: stepped boxes, or >45° / vertical; never a 34–40° ramp.
+3. **Heart Court:** it only removes mass. Unity check: no crown overhang inside the Pulpit's 3rd-person camera arc. **Knob:** raise the F x-ray cut box (`FCamCut`, h 2.2–16 m today) to the new crown, or the cut leaves a 16–22 m cap.
+4. **Corner talus:** it was art only, with no tiles blocked, so nothing is freed. **Art adds no colliders at the corners.**
+5. **Knobs:** re-tune the REV section framing and the rebuild crane shot framing (the crane now works from 31 m).
+6. **Raiders** run flat on the ground (y = 0); nothing climbs or bites above 4 m. Safe. Items 6 and 8: no change.
 
 **Raised to the OL (for the director):** item 1, the build-view occlusion, is the one real gameplay cost.
 - **If v03 still isn't vast enough,** the next step is a **bigger footprint** (scale 1.5× → 2×, R 23 → 31). That moves *every* play point, the heat radius and walk distances: a big gameplay change and the director's call. **GM does not take that step in v03.**

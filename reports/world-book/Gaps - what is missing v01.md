@@ -19,7 +19,7 @@
 | **Sound** | Draft | The engine voice waits on D1. **The Sound sections in ch2-5 still say "pending".** Open: reward set A licence (D10), any life at Home (D13), the raid world tell card (A2). | Sound | D1, D10 |
 | **The first hour** | Draft, in pieces | The pieces exist (crank start, first raid, first nest, the hour-3 seal), but there is **no single minute-by-minute script** that ties them with the hints, sounds and first-sight moments. The first sounds of the game (D7) are a rec only. | Systems (lead), GM, UI, Sound | Yes: sign the script |
 | **The endgame** | **Missing** | Content ends ~280-300 min in, after tier 4 (Systems). **There is no ending**: no win, no last ignition, no crossing of the barrier, no reaching the far gods ("after the ending" is all ch2 says). There is no reason to play again either; the brainstorm ideas (streak, weekly seed, greed ending) were never picked. | Director, Systems, GM | **Yes, first** |
-| **Failure and the mend** | Draft vs code | Locked says cracked to 0% stops all buildings until mended; **the code ends the run** (C1). The mend action has no name. Meltdown words are missing (U4). | Coder, Systems, GM (name) | Yes: the mend's name |
+| **Failure and the mend** | Draft vs code | **CLOSED 12-04:** the code matches Locked: cracked to 0% stops all buildings until mended, and the run goes on (C1; `Shift.cs:149`). The mend action has no name. Meltdown words are missing (U4). | Coder, Systems, GM (name) | Yes: the mend's name |
 | **The codex (Service Book)** | Draft | The rule is locked (lore lives in the codex), but **no codex page is written** (one page per age, creatures, places). Its screen name is PROPOSED. | GM (text), UI (layout) | Yes: the name |
 | **Save and runs** | Draft | The save plan waits for approval (Coder). Not set: is it one long game or runs, and what carries over? | Coder, Systems | Yes: run or campaign |
 | **Art pipeline** | Draft | Stage 1 models, the Master, Home's open-ground tiles (A18) and points of interest all need a GPU clearance. Stale old pictures carry retired names (A6). | Art | GPU clearances |
@@ -28,7 +28,7 @@
 1. **The endgame and ending.** Tier 5+, the barrier, the far gods and the story's last beat all hang on it, and it changes what a "run" is. Director pick first, then Systems and GM draft options.
 2. **The first hour, one script.** It is what the director plays every time. It also ties the hints, the first sounds and the "enemies feel weak" fix into one place to check. Systems lead, with GM, UI and Sound.
 3. **The Master.** The player is on screen all game and has no sheet and almost no lore. Art makes the sheet; GM writes who he is and why he tends.
-4. **Failure and the mend (C1).** The code ends the run where the Locked rule says "stop until mended". This is the game's fail state, so it shapes the first hour and the endgame. Coder builds it; GM names the mend.
+4. **Failure and the mend (C1). CLOSED 12-04:** the code does not end the run; it stops everything until mended, as Locked says (Systems, `Shift.cs:149`). This is the game's fail state, so it shapes the first hour and the endgame. Coder builds it; GM names the mend.
 5. **D4, who the Siphons are.** It's a cheap director pick that unblocks the Siphon kit, the Seizer's lore, the codex creature pages and Sound's trace.
 
 **Close behind:** D1 (one engine voice), tier 4 as content, and the codex pages.

@@ -132,7 +132,7 @@ These have no name, or only a placeholder, and are needed soon. Each comes to a 
 ## 6. Cross-check results
 - **UI (done, 2026-12-02; `wt-ui/reports/world-book/06 - Names - UI.md`):** rulings applied to §1 and GAPS 3–5. UI has an **on-screen column** for §2 ready to copy (next pass). "the Blow-by" is the codex heading for raid lore. UI wants the batch 3 tech list early for label length limits.
 - **Sound (done, 2026-12-02):** a sound-signature column for every locked name in §2 is in `wt-sound/reports/world-book/06 - Names and the Lexicon - Sound.md` (to merge with UI's column next pass). Two beams, not one (PROPOSED, ch11 A9): the **ship beam** is the offering sent up, a long rising roar; the **Power Stroke** is the god striking down, a short bang.
-- **Systems (done, 2026-12-02):** game columns right; Noise is "mostly shipping"; pry bar per tier. Asks 4 (mend after 0%) and 5 (second call-down) wait: 0% ends the run in today's build, and there is no call-down roster yet.
+- **Systems (done, 2026-12-02):** game columns right; Noise is "mostly shipping"; pry bar per tier. Asks 4 (mend after 0%) and 5 (second call-down) wait: 0% does NOT end the run (Systems 12-04: it goes dark until mended, `Shift.cs:149`), and there is no call-down roster yet.
 
 ## 7. PROPOSED (new, for cards)
 - **P6-1.** The names list in §2 is the book's master list: no name goes into player text unless it's in §2 or on a card.
