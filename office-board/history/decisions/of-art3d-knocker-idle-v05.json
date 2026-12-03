@@ -1,0 +1,45 @@
+{
+  "dept": "art3d",
+  "details": [
+    "The smash and punch videos are made by AI (Wan 2.2 14B, 6.2 GPU minutes on our own PC, no credits). The AI bends the hammer during the smash, so these clips are for timing only; the real animation is keyframed by hand on the rig.",
+    "Carried to keyframing: the hammer block sits 2 cm under the floor; it gets lifted to the floor line.",
+    "The Master's scale and the Knocker's textures are unchanged from v04."
+  ],
+  "images": [
+    {
+      "caption": "Concept, v04 (foot lifted, red line), v05 front / 3/4 / side (green floor line), breathing loop frames, smash and punch frames.",
+      "src": "img/art3d-knocker-idle-v05-sheet.jpg"
+    },
+    {
+      "caption": "Breathing idle, 3 s loop: the feet never move.",
+      "src": "img/art3d-knocker-idle-loop-v05.gif"
+    },
+    {
+      "caption": "Smash, idle to idle (AI timing test only).",
+      "src": "img/art3d-knocker-smash-idle-v05.gif"
+    },
+    {
+      "caption": "Punch, idle to idle (AI timing test only).",
+      "src": "img/art3d-knocker-punch-idle-v05.gif"
+    }
+  ],
+  "options": [
+    {
+      "detail": "",
+      "id": "approve",
+      "label": "Yes: this is the idle pose"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on it)"
+    }
+  ],
+  "order": 2,
+  "question": "Is this the Knocker's idle pose?",
+  "recommended": "approve",
+  "report": "office/art 35ecaf85, reports/art/tripo/prod-v01/animref2/idle_v05/ (GM round 1 APPROVED)",
+  "status": "pending",
+  "summary": "Your fix to v04: the right foot was lifted, and an idle can't have a foot off the ground. Now both soles sit flat on the floor. The straight leg on the hammer side takes the weight, and the other knee bends forward so its whole sole reaches the floor. The hammer block still rests on the floor. Art 3D checked every frame of a new 3-second breathing loop (only the upper body breathes and sways, the legs stay locked): the foot gap is 0.000 m in all 90 frames. The smash and punch AI test videos were re-run from the fixed idle. GM approved it in round 1. Picture 1 is the sheet (your concept, v04 with the lifted foot in red, v05 front / 3/4 / side, the breathing loop, smash and punch frames), picture 2 is the breathing loop, and pictures 3 and 4 are the smash and punch.",
+  "title": "Knocker idle v05: both feet planted (GM approved)"
+}
