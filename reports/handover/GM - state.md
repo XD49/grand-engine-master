@@ -227,3 +227,5 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-04: director Yes to faceless figures: SIGNED in look brief v03 §3c; ch2 §3 + P2-3 now 'they never gave themselves faces'. Mural order stays PROPOSED.
 - 12-04: Lore note - the Ancient stairs v01 (PROPOSED): stone flight per face + bronze rungs, fell in the Burnout; the Master's steel stairs are bolted over the old line; a mural of climbing tenders.
 - 12-04: OL job: Lore note - how the Ancients worked the engine v01 (PROPOSED; supersedes stairs v01): ~50 tenders a shift in four orders + crown keepers; stations table; cast rungs/hub landing survive, stone flights fell (rubble slope at start); the factory is the Master's crowd; stairs pick STONE (dark cast metal as option). 'The river' read as coolant: asked.
+- 12-04: 'the river' on hold: the OL thinks it is voice-to-text for 'lever'; asking the director. Don't change the note until the answer comes.
+- 12-04: director: 'the river' = 'the lever'. Removed the coolant/river bullet from the how-the-Ancients-worked note (v01, no other change); stairs = how they reached the lever.

@@ -18,7 +18,7 @@ The engine was built for **a crowd, not a man.** Each face had its own **order**
 | **The tower** (corner, to 19.5 m) | **A watcher of the order** | Kept the exhaust, lit the tower when the arm ran | Rungs inside the round shaft |
 | **The crown** (to 25 m) | **The crown keepers**, the holiest | Tended the Governor: the balance | One long rung climb up the centre post |
 
-- **The coolant (the river):** the god's coolant ran out of its foot as the world's rivers (ch1, ch4). Its drains still show **pale-green salt stains** at the foot. *If "the river" in the brief means another part, GM will fit it in.*
+- **The stairs are how the Ancients reached the lever.** Only the tender at the lever climbed them, from both sides, every shift. Everyone else stayed on the ground or on the rungs.
 
 ## 2. What each part was for, to them
 - **Trays:** where the god breathes in; feeding was the daily prayer.
