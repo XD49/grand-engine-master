@@ -317,3 +317,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-04 Knocker anim v06 r1 (office/art 3a544813): NOT APPROVED, walk only (hammer double-bounce + 5 cm drag 24-31 -> one arc >=0.2 m; hammer settle 4-5 cm deeper + 8-10 deg shoulder lean at 12). Smash/punch/idle PASS.
 - 12-04 Knocker anim v07 r2 (office/art 48a7a1ff): APPROVED (one hammer arc, 4.4 cm hammer settle + lean). Told OL -> board.
 - 12-04 OL: director builds the Knocker themself from zero; v07 anim card withdrawn; Knocker reviews leave the GM loop. Knocker lore + design rules stand.
+- 12-04 Turntable v07 r2 (office/art 0f27b251): APPROVED (chain tong + drum, fixed toothed crown drive, plan insets). Nits: darker teeth, 6 cm settle. Told OL -> board; Art next: ruin v05.
