@@ -23,3 +23,4 @@ They also want Factorio-style outposts that all keep producing, and to see thing
 - The 240 m map is still Locked until the director unlocks it.
 - Building needs a plan approved first; see [[plan-needs-approval]].
 - Save/load is blocker #1.
+- 2026-12-03: Coder 1 asked for a tech view of the combined plan (answer only) → reports/explore/Coder 1 - Valheim + Factorio world plan (tech view).md; the Lead commits it and briefs the director. Shared-memory mirror for the office: reports/shared-memory/ (07f0314).
