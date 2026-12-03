@@ -73,6 +73,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 | 1. First fire | First ignition (~0:02) | The south quarter is restored clean in one short moment, its tower lit; the south arm runs |
 | 2–3. More sides | Each side you open (by breach raid; this is a different clock from heat, GAP 4) | That quarter rebuilds: steps clean, rubble gone, tower whole and lit, its dot row glowing |
 | 4. Whole | Fourth side | The last quarter rebuilds; **the crown goes back on and lights**; the full pyramid silhouette |
+- **Ruin look DECIDED 12-04 (director via OL):** broken tower stubs and the crown down are a **visual state only**, rebuilt on wake; L31/L32 positions and function unchanged. GM spec: three stubs at 1/3–1/2 height, south tower whole but cracked; crown in 3–5 pieces at the north foot; the cast rungs and shaft lining stand above the broken stone.
 - Rule: a rebuild is a **short reward moment** (stones lift into place, the tower lights), not a slow change.
 - Light only from heat and from the top (tower caps, the dot rows, the crown, the beam). Nothing glows from below.
 
