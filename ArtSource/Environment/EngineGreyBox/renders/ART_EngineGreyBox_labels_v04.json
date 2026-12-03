@@ -1,0 +1,1966 @@
+{
+ "idle_thirdp": [
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.40590205788612366,
+   "y": 0.6945182979106903,
+   "vis": false
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.4166281223297119,
+   "y": 0.9441063366830349,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.507687509059906,
+   "y": 0.8230042159557343,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "new",
+   "text": "L08 Stairs, 3.0 m wide (v03)",
+   "x": 0.7363223433494568,
+   "y": 0.8104992657899857,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "new",
+   "text": "L08 Pulpit 7.0 x 3.0 m (v03)",
+   "x": 0.480724036693573,
+   "y": 0.6050154864788055,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern, moved back 0.55 m (v04)",
+   "x": 0.36761417984962463,
+   "y": 0.5295467972755432,
+   "vis": false
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.3934354782104492,
+   "y": 0.5991537272930145,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.4577057659626007,
+   "y": 0.3819471001625061,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.5335581302642822,
+   "y": 0.5470919609069824,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.11787649244070053,
+   "y": 0.9157974645495415,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.19461384415626526,
+   "y": 0.6827728152275085,
+   "vis": false
+  },
+  {
+   "id": "P1",
+   "kind": "lock",
+   "text": "Piston shafts, 1-3-4-2 (OK in principle)",
+   "x": 0.47983843088150024,
+   "y": 0.2334533929824829,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5028015375137329,
+   "y": 0.2430117130279541,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "lock",
+   "text": "Pyramid top to 13.2 m (OK in principle)",
+   "x": 0.47566094994544983,
+   "y": 0.46907317638397217,
+   "vis": false
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown E: A ribs on C base",
+   "x": 0.5267892479896545,
+   "y": 0.4036853313446045,
+   "vis": false
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.547386646270752,
+   "y": 0.32849735021591187,
+   "vis": false
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers, now down to step 2",
+   "x": 0.6961928009986877,
+   "y": 0.5190218389034271,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.4516121745109558,
+   "y": 0.4188821315765381,
+   "vis": false
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.7697422504425049,
+   "y": 0.9012204185128212,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "stairs 3.0 m",
+   "x": 0.7569559812545776,
+   "y": 0.9214785024523735,
+   "x2": 0.8044536709785461,
+   "y2": 0.9851716738194227,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 3.0 m",
+   "x": 0.2949628233909607,
+   "y": 0.631840705871582,
+   "x2": 0.21398653090000153,
+   "y2": 0.6058621108531952,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 7.0 m",
+   "x": 0.523735523223877,
+   "y": 0.5808239579200745,
+   "x2": 0.17039747536182404,
+   "y2": 0.60024693608284,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "clear 2.15 m",
+   "x": 0.40517833828926086,
+   "y": 0.6200447380542755,
+   "x2": 0.3646254539489746,
+   "y2": 0.5980631411075592,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "run 5.6 m, 20 x 0.195 m rise",
+   "x": 0.27543964982032776,
+   "y": 0.8848443329334259,
+   "x2": 0.08805239200592041,
+   "y2": 0.8739484399557114,
+   "vis": true
+  }
+ ],
+ "idle_front": [
+  {
+   "id": "L01",
+   "kind": "lock",
+   "text": "L01 Stepped pyramid, 4 steps",
+   "x": 0.71875,
+   "y": 0.7350004315376282,
+   "vis": true
+  },
+  {
+   "id": "L02",
+   "kind": "lock",
+   "text": "L02 Every face the same",
+   "x": 0.796875,
+   "y": 0.7950003892183304,
+   "vis": true
+  },
+  {
+   "id": "L04",
+   "kind": "lock",
+   "text": "L04 Trays: plain wall, no opening (v03)",
+   "x": 0.6953125,
+   "y": 0.8220003843307495,
+   "vis": false
+  },
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.5,
+   "y": 0.75250044465065,
+   "vis": true
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.53125,
+   "y": 0.8137504160404205,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.546875,
+   "y": 0.7912504225969315,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "new",
+   "text": "L08 Stairs, 3.0 m wide (v03)",
+   "x": 0.609375,
+   "y": 0.787500411272049,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "new",
+   "text": "L08 Pulpit 7.0 x 3.0 m (v03)",
+   "x": 0.5406250357627869,
+   "y": 0.7312504053115845,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern, moved back 0.55 m (v04)",
+   "x": 0.48515626788139343,
+   "y": 0.6900004148483276,
+   "vis": true
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.5093750357627869,
+   "y": 0.7255004048347473,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.4906249940395355,
+   "y": 0.5625004470348358,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.5390625,
+   "y": 0.6750004291534424,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.45000001788139343,
+   "y": 0.8125004321336746,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.1328125,
+   "y": 0.7125005424022675,
+   "vis": true
+  },
+  {
+   "id": "P1",
+   "kind": "lock",
+   "text": "Piston shafts, 1-3-4-2 (OK in principle)",
+   "x": 0.5,
+   "y": 0.45000046491622925,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5,
+   "y": 0.38500046730041504,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "lock",
+   "text": "Pyramid top to 13.2 m (OK in principle)",
+   "x": 0.4546875059604645,
+   "y": 0.5250005125999451,
+   "vis": true
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown E: A ribs on C base",
+   "x": 0.5,
+   "y": 0.450000524520874,
+   "vis": false
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.5231422185897827,
+   "y": 0.3834812045097351,
+   "vis": true
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers, now down to step 2",
+   "x": 0.6328125,
+   "y": 0.6300004422664642,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.4593749940395355,
+   "y": 0.5300004780292511,
+   "vis": true
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.59375,
+   "y": 0.7850003987550735,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "stairs 3.0 m",
+   "x": 0.6187500357627869,
+   "y": 0.8237504214048386,
+   "x2": 0.6187500357627869,
+   "y2": 0.8237504065036774,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 3.0 m",
+   "x": 0.453125,
+   "y": 0.7275004386901855,
+   "x2": 0.453125,
+   "y2": 0.7275004088878632,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 7.0 m",
+   "x": 0.5546875,
+   "y": 0.7275004088878632,
+   "x2": 0.4453125,
+   "y2": 0.7275004088878632,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "clear 2.15 m",
+   "x": 0.504687488079071,
+   "y": 0.7275004088878632,
+   "x2": 0.504687488079071,
+   "y2": 0.7275004088878632,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "run 5.6 m, 20 x 0.195 m rise",
+   "x": 0.4453125298023224,
+   "y": 0.823750451207161,
+   "x2": 0.3578125238418579,
+   "y2": 0.823750451207161,
+   "vis": true
+  }
+ ],
+ "rev_thirdp": [
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.40590205788612366,
+   "y": 0.6945182979106903,
+   "vis": false
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.4166281223297119,
+   "y": 0.9441063366830349,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.507687509059906,
+   "y": 0.8230042159557343,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "new",
+   "text": "L08 Stairs, 3.0 m wide (v03)",
+   "x": 0.7363223433494568,
+   "y": 0.8104992657899857,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "new",
+   "text": "L08 Pulpit 7.0 x 3.0 m (v03)",
+   "x": 0.480724036693573,
+   "y": 0.6050154864788055,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern, moved back 0.55 m (v04)",
+   "x": 0.36761417984962463,
+   "y": 0.5295467972755432,
+   "vis": false
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.3934354782104492,
+   "y": 0.5991537272930145,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.4577057659626007,
+   "y": 0.3819471001625061,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.5335581302642822,
+   "y": 0.5470919609069824,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.11787649244070053,
+   "y": 0.9157974645495415,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.19461384415626526,
+   "y": 0.6827728152275085,
+   "vis": false
+  },
+  {
+   "id": "P1",
+   "kind": "lock",
+   "text": "Piston shafts, 1-3-4-2 (OK in principle)",
+   "x": 0.47983843088150024,
+   "y": 0.2334533929824829,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5028015375137329,
+   "y": 0.2430117130279541,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "lock",
+   "text": "Pyramid top to 13.2 m (OK in principle)",
+   "x": 0.47566094994544983,
+   "y": 0.46907317638397217,
+   "vis": false
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown E: A ribs on C base",
+   "x": 0.5267892479896545,
+   "y": 0.4036853313446045,
+   "vis": false
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.5736532807350159,
+   "y": 0.2622167468070984,
+   "vis": true
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers, now down to step 2",
+   "x": 0.6961928009986877,
+   "y": 0.5190218389034271,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.4516121745109558,
+   "y": 0.4188821315765381,
+   "vis": false
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.7697422504425049,
+   "y": 0.9012204185128212,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "stairs 3.0 m",
+   "x": 0.7569559812545776,
+   "y": 0.9214785024523735,
+   "x2": 0.8044536709785461,
+   "y2": 0.9851716738194227,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 3.0 m",
+   "x": 0.2949628233909607,
+   "y": 0.631840705871582,
+   "x2": 0.21398653090000153,
+   "y2": 0.6058621108531952,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 7.0 m",
+   "x": 0.523735523223877,
+   "y": 0.5808239579200745,
+   "x2": 0.17039747536182404,
+   "y2": 0.60024693608284,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "clear 2.15 m",
+   "x": 0.40517833828926086,
+   "y": 0.6200447380542755,
+   "x2": 0.3646254539489746,
+   "y2": 0.5980631411075592,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "run 5.6 m, 20 x 0.195 m rise",
+   "x": 0.27543964982032776,
+   "y": 0.8848443329334259,
+   "x2": 0.08805239200592041,
+   "y2": 0.8739484399557114,
+   "vis": true
+  }
+ ],
+ "rev_front": [
+  {
+   "id": "L01",
+   "kind": "lock",
+   "text": "L01 Stepped pyramid, 4 steps",
+   "x": 0.71875,
+   "y": 0.7350004315376282,
+   "vis": true
+  },
+  {
+   "id": "L02",
+   "kind": "lock",
+   "text": "L02 Every face the same",
+   "x": 0.796875,
+   "y": 0.7950003892183304,
+   "vis": true
+  },
+  {
+   "id": "L04",
+   "kind": "lock",
+   "text": "L04 Trays: plain wall, no opening (v03)",
+   "x": 0.6953125,
+   "y": 0.8220003843307495,
+   "vis": false
+  },
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.5,
+   "y": 0.75250044465065,
+   "vis": true
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.53125,
+   "y": 0.8137504160404205,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.546875,
+   "y": 0.7912504225969315,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "new",
+   "text": "L08 Stairs, 3.0 m wide (v03)",
+   "x": 0.609375,
+   "y": 0.787500411272049,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "new",
+   "text": "L08 Pulpit 7.0 x 3.0 m (v03)",
+   "x": 0.5406250357627869,
+   "y": 0.7312504053115845,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern, moved back 0.55 m (v04)",
+   "x": 0.48515626788139343,
+   "y": 0.6900004148483276,
+   "vis": true
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.5093750357627869,
+   "y": 0.7255004048347473,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.4906249940395355,
+   "y": 0.5625004470348358,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.5390625,
+   "y": 0.6750004291534424,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.45000001788139343,
+   "y": 0.8125004321336746,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.1328125,
+   "y": 0.7125005424022675,
+   "vis": true
+  },
+  {
+   "id": "P1",
+   "kind": "lock",
+   "text": "Piston shafts, 1-3-4-2 (OK in principle)",
+   "x": 0.5,
+   "y": 0.45000046491622925,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5,
+   "y": 0.38500046730041504,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "lock",
+   "text": "Pyramid top to 13.2 m (OK in principle)",
+   "x": 0.4546875059604645,
+   "y": 0.5250005125999451,
+   "vis": true
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown E: A ribs on C base",
+   "x": 0.5,
+   "y": 0.450000524520874,
+   "vis": false
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.551669716835022,
+   "y": 0.3423581123352051,
+   "vis": true
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers, now down to step 2",
+   "x": 0.6328125,
+   "y": 0.6300004422664642,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.4593749940395355,
+   "y": 0.5300004780292511,
+   "vis": true
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.59375,
+   "y": 0.7850003987550735,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "stairs 3.0 m",
+   "x": 0.6187500357627869,
+   "y": 0.8237504214048386,
+   "x2": 0.6187500357627869,
+   "y2": 0.8237504065036774,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 3.0 m",
+   "x": 0.453125,
+   "y": 0.7275004386901855,
+   "x2": 0.453125,
+   "y2": 0.7275004088878632,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 7.0 m",
+   "x": 0.5546875,
+   "y": 0.7275004088878632,
+   "x2": 0.4453125,
+   "y2": 0.7275004088878632,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "clear 2.15 m",
+   "x": 0.504687488079071,
+   "y": 0.7275004088878632,
+   "x2": 0.504687488079071,
+   "y2": 0.7275004088878632,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "run 5.6 m, 20 x 0.195 m rise",
+   "x": 0.4453125298023224,
+   "y": 0.823750451207161,
+   "x2": 0.3578125238418579,
+   "y2": 0.823750451207161,
+   "vis": true
+  }
+ ],
+ "rev_iso": [
+  {
+   "id": "L01",
+   "kind": "lock",
+   "text": "L01 Stepped pyramid, 4 steps",
+   "x": 0.768042802810669,
+   "y": 0.5842621028423309,
+   "vis": true
+  },
+  {
+   "id": "L02",
+   "kind": "lock",
+   "text": "L02 Every face the same",
+   "x": 0.8494423031806946,
+   "y": 0.6160000562667847,
+   "vis": true
+  },
+  {
+   "id": "L04",
+   "kind": "lock",
+   "text": "L04 Trays: plain wall, no opening (v03)",
+   "x": 0.8042203187942505,
+   "y": 0.6714121699333191,
+   "vis": true
+  },
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.6726655960083008,
+   "y": 0.683079332113266,
+   "vis": false
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.7261096835136414,
+   "y": 0.7296632528305054,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.7187097668647766,
+   "y": 0.7017483115196228,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "new",
+   "text": "L08 Stairs, 3.0 m wide (v03)",
+   "x": 0.7466651201248169,
+   "y": 0.674654632806778,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "new",
+   "text": "L08 Pulpit 7.0 x 3.0 m (v03)",
+   "x": 0.7195319533348083,
+   "y": 0.6743714511394501,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern, moved back 0.55 m (v04)",
+   "x": 0.6685544848442078,
+   "y": 0.6570830047130585,
+   "vis": true
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.6973320841789246,
+   "y": 0.6783643066883087,
+   "vis": false
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.6171659231185913,
+   "y": 0.5505949258804321,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.6558101177215576,
+   "y": 0.6029487252235413,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.683354377746582,
+   "y": 0.7573374360799789,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.3067789375782013,
+   "y": 0.67518550157547,
+   "vis": false
+  },
+  {
+   "id": "P1",
+   "kind": "lock",
+   "text": "Piston shafts, 1-3-4-2 (OK in principle)",
+   "x": 0.6142882108688354,
+   "y": 0.4816146492958069,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5739995837211609,
+   "y": 0.41992998123168945,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "lock",
+   "text": "Pyramid top to 13.2 m (OK in principle)",
+   "x": 0.5,
+   "y": 0.4778129458427429,
+   "vis": false
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown E: A ribs on C base",
+   "x": 0.510688841342926,
+   "y": 0.4129282236099243,
+   "vis": false
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.560545802116394,
+   "y": 0.3520129323005676,
+   "vis": true
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers, now down to step 2",
+   "x": 0.6529324054718018,
+   "y": 0.5114128291606903,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.5526219010353088,
+   "y": 0.5121207237243652,
+   "vis": true
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.7918870449066162,
+   "y": 0.7141942977905273,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "stairs 3.0 m",
+   "x": 0.7359762787818909,
+   "y": 0.6805306971073151,
+   "x2": 0.7606428265571594,
+   "y2": 0.6968846321105957,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 3.0 m",
+   "x": 0.6488212943077087,
+   "y": 0.6865271031856537,
+   "x2": 0.6734877824783325,
+   "y2": 0.7028810381889343,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 7.0 m",
+   "x": 0.7318652272224426,
+   "y": 0.6707183420658112,
+   "x2": 0.674310028553009,
+   "y2": 0.7088774740695953,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "clear 2.15 m",
+   "x": 0.6829432845115662,
+   "y": 0.6731714308261871,
+   "x2": 0.7006209492683411,
+   "y2": 0.6848917305469513,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "run 5.6 m, 20 x 0.195 m rise",
+   "x": 0.639776885509491,
+   "y": 0.737769365310669,
+   "x2": 0.5937327146530151,
+   "y2": 0.7682966738939285,
+   "vis": true
+  }
+ ],
+ "shift_thirdp": [
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.40590205788612366,
+   "y": 0.6945182979106903,
+   "vis": false
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.4166281223297119,
+   "y": 0.9441063366830349,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.507687509059906,
+   "y": 0.8230042159557343,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "new",
+   "text": "L08 Stairs, 3.0 m wide (v03)",
+   "x": 0.7363223433494568,
+   "y": 0.8104992657899857,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "new",
+   "text": "L08 Pulpit 7.0 x 3.0 m (v03)",
+   "x": 0.480724036693573,
+   "y": 0.6050154864788055,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern, moved back 0.55 m (v04)",
+   "x": 0.36761417984962463,
+   "y": 0.5295467972755432,
+   "vis": false
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.3934354782104492,
+   "y": 0.5991537272930145,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.4577057659626007,
+   "y": 0.3819471001625061,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.5335581302642822,
+   "y": 0.5470919609069824,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.11787649244070053,
+   "y": 0.9157974645495415,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.19461384415626526,
+   "y": 0.6827728152275085,
+   "vis": false
+  },
+  {
+   "id": "P1",
+   "kind": "lock",
+   "text": "Piston shafts, 1-3-4-2 (OK in principle)",
+   "x": 0.47983843088150024,
+   "y": 0.2334533929824829,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5028015375137329,
+   "y": 0.2430117130279541,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "lock",
+   "text": "Pyramid top to 13.2 m (OK in principle)",
+   "x": 0.47566094994544983,
+   "y": 0.46907317638397217,
+   "vis": false
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown E: A ribs on C base",
+   "x": 0.5267892479896545,
+   "y": 0.4036853313446045,
+   "vis": false
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.5736532807350159,
+   "y": 0.2622167468070984,
+   "vis": true
+  },
+  {
+   "id": "D4",
+   "kind": "draft",
+   "text": "DRAFT D4 Beam, straight up",
+   "x": 0.5239306688308716,
+   "y": 0.11471414566040039,
+   "vis": true
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers, now down to step 2",
+   "x": 0.6961928009986877,
+   "y": 0.5190218389034271,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.4516121745109558,
+   "y": 0.4188821315765381,
+   "vis": false
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.7697422504425049,
+   "y": 0.9012204185128212,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "stairs 3.0 m",
+   "x": 0.7569559812545776,
+   "y": 0.9214785024523735,
+   "x2": 0.8044536709785461,
+   "y2": 0.9851716738194227,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 3.0 m",
+   "x": 0.2949628233909607,
+   "y": 0.631840705871582,
+   "x2": 0.21398653090000153,
+   "y2": 0.6058621108531952,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 7.0 m",
+   "x": 0.523735523223877,
+   "y": 0.5808239579200745,
+   "x2": 0.17039747536182404,
+   "y2": 0.60024693608284,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "clear 2.15 m",
+   "x": 0.40517833828926086,
+   "y": 0.6200447380542755,
+   "x2": 0.3646254539489746,
+   "y2": 0.5980631411075592,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "run 5.6 m, 20 x 0.195 m rise",
+   "x": 0.27543964982032776,
+   "y": 0.8848443329334259,
+   "x2": 0.08805239200592041,
+   "y2": 0.8739484399557114,
+   "vis": true
+  }
+ ],
+ "shift_front": [
+  {
+   "id": "L01",
+   "kind": "lock",
+   "text": "L01 Stepped pyramid, 4 steps",
+   "x": 0.71875,
+   "y": 0.7350004315376282,
+   "vis": true
+  },
+  {
+   "id": "L02",
+   "kind": "lock",
+   "text": "L02 Every face the same",
+   "x": 0.796875,
+   "y": 0.7950003892183304,
+   "vis": true
+  },
+  {
+   "id": "L04",
+   "kind": "lock",
+   "text": "L04 Trays: plain wall, no opening (v03)",
+   "x": 0.6953125,
+   "y": 0.8220003843307495,
+   "vis": false
+  },
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.5,
+   "y": 0.75250044465065,
+   "vis": true
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.53125,
+   "y": 0.8137504160404205,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.546875,
+   "y": 0.7912504225969315,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "new",
+   "text": "L08 Stairs, 3.0 m wide (v03)",
+   "x": 0.609375,
+   "y": 0.787500411272049,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "new",
+   "text": "L08 Pulpit 7.0 x 3.0 m (v03)",
+   "x": 0.5406250357627869,
+   "y": 0.7312504053115845,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern, moved back 0.55 m (v04)",
+   "x": 0.48515626788139343,
+   "y": 0.6900004148483276,
+   "vis": false
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.5093750357627869,
+   "y": 0.7255004048347473,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.4906249940395355,
+   "y": 0.5625004470348358,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.5390625,
+   "y": 0.6750004291534424,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.45000001788139343,
+   "y": 0.8125004321336746,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.1328125,
+   "y": 0.7125005424022675,
+   "vis": true
+  },
+  {
+   "id": "P1",
+   "kind": "lock",
+   "text": "Piston shafts, 1-3-4-2 (OK in principle)",
+   "x": 0.5,
+   "y": 0.45000046491622925,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5,
+   "y": 0.38500046730041504,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "lock",
+   "text": "Pyramid top to 13.2 m (OK in principle)",
+   "x": 0.4546875059604645,
+   "y": 0.5250005125999451,
+   "vis": true
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown E: A ribs on C base",
+   "x": 0.5,
+   "y": 0.450000524520874,
+   "vis": false
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.551669716835022,
+   "y": 0.3423581123352051,
+   "vis": true
+  },
+  {
+   "id": "D4",
+   "kind": "draft",
+   "text": "DRAFT D4 Beam, straight up",
+   "x": 0.4999999701976776,
+   "y": 0.12000048160552979,
+   "vis": true
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers, now down to step 2",
+   "x": 0.6328125,
+   "y": 0.6300004422664642,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.4593749940395355,
+   "y": 0.5300004780292511,
+   "vis": true
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.59375,
+   "y": 0.7850003987550735,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "stairs 3.0 m",
+   "x": 0.6187500357627869,
+   "y": 0.8237504214048386,
+   "x2": 0.6187500357627869,
+   "y2": 0.8237504065036774,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 3.0 m",
+   "x": 0.453125,
+   "y": 0.7275004386901855,
+   "x2": 0.453125,
+   "y2": 0.7275004088878632,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 7.0 m",
+   "x": 0.5546875,
+   "y": 0.7275004088878632,
+   "x2": 0.4453125,
+   "y2": 0.7275004088878632,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "clear 2.15 m",
+   "x": 0.504687488079071,
+   "y": 0.7275004088878632,
+   "x2": 0.504687488079071,
+   "y2": 0.7275004088878632,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "run 5.6 m, 20 x 0.195 m rise",
+   "x": 0.4453125298023224,
+   "y": 0.823750451207161,
+   "x2": 0.3578125238418579,
+   "y2": 0.823750451207161,
+   "vis": true
+  }
+ ],
+ "rev_stairs_tp": [
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.36812061071395874,
+   "y": 0.4492931365966797,
+   "vis": true
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.2742220461368561,
+   "y": 0.659070611000061,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.3880862891674042,
+   "y": 0.5677357912063599,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "new",
+   "text": "L08 Stairs, 3.0 m wide (v03)",
+   "x": 0.5884882807731628,
+   "y": 0.5695981383323669,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "new",
+   "text": "L08 Pulpit 7.0 x 3.0 m (v03)",
+   "x": 0.3539171516895294,
+   "y": 0.3722749948501587,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern, moved back 0.55 m (v04)",
+   "x": 0.3287413418292999,
+   "y": 0.29879122972488403,
+   "vis": true
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.3111938238143921,
+   "y": 0.36806797981262207,
+   "vis": false
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.474588543176651,
+   "y": 0.1178276538848877,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.530400812625885,
+   "y": 0.2927916646003723,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.12329240888357162,
+   "y": 0.6156297922134399,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.33608824014663696,
+   "y": 0.4295361042022705,
+   "vis": false
+  },
+  {
+   "id": "P3",
+   "kind": "lock",
+   "text": "Pyramid top to 13.2 m (OK in principle)",
+   "x": 0.5551754236221313,
+   "y": 0.20206326246261597,
+   "vis": false
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown E: A ribs on C base",
+   "x": 0.6142411231994629,
+   "y": 0.11523336172103882,
+   "vis": false
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers, now down to step 2",
+   "x": 0.7631078362464905,
+   "y": 0.23265814781188965,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.5065640211105347,
+   "y": 0.15395748615264893,
+   "vis": false
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.17375534772872925,
+   "y": 0.6666083633899689,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "stairs 3.0 m",
+   "x": 0.6521674394607544,
+   "y": 0.6743289232254028,
+   "x2": 0.5986573100090027,
+   "y2": 0.7383070886135101,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 3.0 m",
+   "x": 0.2887534499168396,
+   "y": 0.3958280682563782,
+   "x2": 0.18651677668094635,
+   "y2": 0.3821987509727478,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 7.0 m",
+   "x": 0.3662325441837311,
+   "y": 0.34913575649261475,
+   "x2": 0.14962217211723328,
+   "y2": 0.38050276041030884,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "clear 2.15 m",
+   "x": 0.3495597839355469,
+   "y": 0.3833678364753723,
+   "x2": 0.2755127251148224,
+   "y2": 0.37029534578323364,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "run 5.6 m, 20 x 0.195 m rise",
+   "x": 0.2958422899246216,
+   "y": 0.6001657843589783,
+   "x2": 0.18992255628108978,
+   "y2": 0.5813079476356506,
+   "vis": true
+  }
+ ],
+ "rev_stairs_top": [
+  {
+   "id": "L01",
+   "kind": "lock",
+   "text": "L01 Stepped pyramid, 4 steps",
+   "x": 0.0625,
+   "y": 0.6699999868869781,
+   "vis": true
+  },
+  {
+   "id": "L04",
+   "kind": "lock",
+   "text": "L04 Trays: plain wall, no opening (v03)",
+   "x": 0.109375,
+   "y": 0.375,
+   "vis": true
+  },
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.5,
+   "y": 0.550000011920929,
+   "vis": true
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.4375,
+   "y": 0.32499998807907104,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.40625,
+   "y": 0.41999995708465576,
+   "vis": false
+  },
+  {
+   "id": "L08",
+   "kind": "new",
+   "text": "L08 Stairs, 3.0 m wide (v03)",
+   "x": 0.28125,
+   "y": 0.44999998807907104,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "new",
+   "text": "L08 Pulpit 7.0 x 3.0 m (v03)",
+   "x": 0.41874998807907104,
+   "y": 0.39499998092651367,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern, moved back 0.55 m (v04)",
+   "x": 0.5296875238418579,
+   "y": 0.5274999737739563,
+   "vis": true
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.48124998807907104,
+   "y": 0.4300000071525574,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.518750011920929,
+   "y": 0.8574999868869781,
+   "vis": false
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.421875,
+   "y": 0.7774999588727951,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.6000000238418579,
+   "y": 0.32499998807907104,
+   "vis": true
+  },
+  {
+   "id": "P1",
+   "kind": "lock",
+   "text": "Piston shafts, 1-3-4-2 (OK in principle)",
+   "x": 0.5,
+   "y": 0.9050000160932541,
+   "vis": false
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.3125,
+   "y": 0.125,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "stairs 3.0 m",
+   "x": 0.26249998807907104,
+   "y": 0.5449999868869781,
+   "x2": 0.26249998807907104,
+   "y2": 0.39499998092651367,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 3.0 m",
+   "x": 0.59375,
+   "y": 0.5449999868869781,
+   "x2": 0.59375,
+   "y2": 0.39499998092651367,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 7.0 m",
+   "x": 0.390625,
+   "y": 0.3649999499320984,
+   "x2": 0.609375,
+   "y2": 0.3649999499320984,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "clear 2.15 m",
+   "x": 0.4906249940395355,
+   "y": 0.5024999678134918,
+   "x2": 0.4906249940395355,
+   "y2": 0.39499998092651367,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "run 5.6 m, 20 x 0.195 m rise",
+   "x": 0.609375,
+   "y": 0.574999988079071,
+   "x2": 0.784375011920929,
+   "y2": 0.574999988079071,
+   "vis": true
+  }
+ ],
+ "rev_pulpit_tp": [
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.548248827457428,
+   "y": 0.6675595641136169,
+   "vis": false
+  },
+  {
+   "id": "L08b",
+   "kind": "new",
+   "text": "L08 Pulpit 7.0 x 3.0 m (v03)",
+   "x": 0.6803142428398132,
+   "y": 0.9309646934270859,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern, moved back 0.55 m (v04)",
+   "x": 0.46037501096725464,
+   "y": 0.33313262462615967,
+   "vis": true
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.46580320596694946,
+   "y": 0.6613393723964691,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.8578358888626099,
+   "y": 0.24607044458389282,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.3844621181488037,
+   "y": 0.28741419315338135,
+   "vis": false
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "Pulpit 3.0 m",
+   "x": 0.3640245497226715,
+   "y": 0.48879796266555786,
+   "x2": 0.1493624448776245,
+   "y2": 0.5804359614849091,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "clear 2.15 m",
+   "x": 0.5290245413780212,
+   "y": 0.5851776897907257,
+   "x2": 0.3763968050479889,
+   "y2": 0.7134197652339935,
+   "vis": true
+  },
+  {
+   "id": "DIM",
+   "kind": "dim",
+   "text": "run 5.6 m, 20 x 0.195 m rise",
+   "x": 0.38210371136665344,
+   "y": 0.8206921219825745,
+   "x2": 0.20006462931632996,
+   "y2": 0.690520316362381,
+   "vis": true
+  }
+ ]
+}
