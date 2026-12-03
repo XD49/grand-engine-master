@@ -24,6 +24,8 @@ namespace GrandEngine
                 : Fight.BreachCool > 0 ? $"Pry bars {Fight.Charges}   retry in {Fight.BreachCool:0}s"
                 : Fight.CanBreach ? $"Pry bars {Fight.Charges}: hold E at a sealed side of the engine"
                 : !Fight.Tier1Done ? $"Sides open {Fight.OpenCount}/4   finish the tier 1 research for a pry bar ({Fight.Tier1Left()} left)"
+                : Fight.Tier2Held && Fight.Charges > 0 ? $"Pry bars {Fight.Charges}   usable at minute {Fight.Tier2PryMin:0}"
+                : !Fight.Tier2Done && Fight.OpenCount < 4 ? $"Sides open {Fight.OpenCount}/4   finish the tier 2 research for a pry bar ({Fight.Tier2Left()} left)"
                 : $"Sides open {Fight.OpenCount}/4";
             var st2 = new GUIStyle(st);
             if (Fight.CanBreach) st2.normal.textColor = FGold;

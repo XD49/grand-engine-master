@@ -410,3 +410,5 @@ voice_come_down_s,8,"Playtest 3: then eases down to the heat's pitch with this t
 voice_after_gain,0.45,"Playtest 3: engine voice level after a ship (ambient), outside the F view"
 voice_f_gain,1,"Playtest 3: engine voice level after a ship while the F camera is in"
 voice_gain_glide_s,1.5,"Playtest 3: how fast the voice level moves between those"
+fight_tier2_cols,5,"Tier 2 is techs.csv columns 3 up to this; finishing them earns the second pry bar (opens side 3)"
+fight_tier2_pry_min,0,"The tier 2 pry bar cannot be used before this minute (0 = right away; 195 once tier 3 content exists)"
