@@ -201,6 +201,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
 .viewer.drawing .vStage { height: 60vh; }
 .viewer.drawing .vStage img { max-height: 60vh; }
 .viewer.drawing #viewerCap { display: none; }
+.viewer.drawing { background: #0c0c0e; overflow-y: auto; align-content: start; }
 .marks { display: grid; gap: 6px; border-top: 1px dashed var(--line); padding-top: 8px; }
 .marks h4 { margin: 0; font: 600 0.9rem var(--f-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .markRow { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: start; }
@@ -260,8 +261,10 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
       <button type="button" class="dSize" data-sz="3" aria-label="Thin pen"><i style="width:4px;height:4px"></i></button>
       <button type="button" class="dSize" data-sz="6" aria-label="Medium pen"><i style="width:8px;height:8px"></i></button>
       <button type="button" class="dSize" data-sz="12" aria-label="Thick pen"><i style="width:14px;height:14px"></i></button>
-      <button type="button" class="btn" id="dPen" aria-pressed="true">Pen</button>
-      <button type="button" class="btn" id="dMove" aria-pressed="false">Move</button>
+      <button type="button" class="btn dTool" data-tool="pen" aria-pressed="true">Pen</button>
+      <button type="button" class="btn dTool" data-tool="line" aria-pressed="false">Line</button>
+      <button type="button" class="btn dTool" data-tool="circle" aria-pressed="false">Circle</button>
+      <button type="button" class="btn dTool" data-tool="move" aria-pressed="false">Move</button>
       <button type="button" class="btn" id="dUndo">Undo</button>
       <button type="button" class="btn" id="dClear">Clear</button>
     </div>
@@ -421,13 +424,14 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
       if (D.cur) { D.strokes.pop(); D.cur = null; redraw(); }   // second finger: it was a pinch, not a line
       const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: Z.s, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] };
     } else if (pts.size === 1 && penOn() && e.button === 0) {
-      D.cur = { c: D.col, w: D.sz, p: [imgPt(e)] }; D.strokes.push(D.cur); redraw(); return;
+      D.cur = { k: D.tool === "line" ? "l" : D.tool === "circle" ? "o" : "f", c: D.col, w: D.sz, p: [imgPt(e)] }; D.strokes.push(D.cur); redraw(); return;
     }
     zStage().classList.add("drag");
   });
   zStage().addEventListener("pointermove", (e) => {
     if (!pts.has(e.pointerId)) return;
     const prev = pts.get(e.pointerId), cur = local(e); pts.set(e.pointerId, cur);
+    if (D.cur && pts.size === 1 && D.cur.k !== "f") { D.cur.p[1] = imgPt(e); redraw(); return; }
     if (D.cur && pts.size === 1) {
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
       (evs.length ? evs : [e]).forEach(ev => D.cur.p.push(imgPt(ev)));
@@ -446,7 +450,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
   function up(e) {
     if (!pts.has(e.pointerId)) return;
     const p = pts.get(e.pointerId); pts.delete(e.pointerId);
-    if (D.cur) { if (e.type === "pointercancel") { D.strokes.pop(); redraw(); } D.cur = null; updDraw(); }
+    if (D.cur) { if (e.type === "pointercancel" || (D.cur.k !== "f" && D.cur.p.length < 2)) { D.strokes.pop(); redraw(); } D.cur = null; updDraw(); }
     if (pts.size < 2) pinch = null;
     if (!pts.size) zStage().classList.remove("drag");
     if (e.type === "pointerup" && e.pointerType === "touch" && !moved && !pts.size && !penOn()) {
@@ -465,7 +469,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
   let assets = null;
   try { const c = localStorage.getItem("ab-pen"); if (c) Object.assign(D, JSON.parse(c), { on: false, tool: "pen", strokes: [], cur: null, busy: false }); } catch (e) {}
   const cv = () => $("#drawCv");
-  function penOn() { return D.on && D.tool === "pen"; }
+  function penOn() { return D.on && D.tool !== "move"; }
   function dMsg(t) { $("#dMsg").textContent = t || ""; }
   function imgPt(e) {
     const c = cv(), r = c.getBoundingClientRect();
@@ -475,6 +479,12 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
   function stroke(ctx, s, from) {
     ctx.strokeStyle = s.c; ctx.fillStyle = s.c; ctx.lineWidth = lw(s.w); ctx.lineCap = "round"; ctx.lineJoin = "round";
     const p = s.p;
+    if (s.k === "l" && p.length > 1) { ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.stroke(); return; }
+    if (s.k === "o" && p.length > 1) {
+      const cx = (p[0][0] + p[1][0]) / 2, cy = (p[0][1] + p[1][1]) / 2, rx = Math.abs(p[1][0] - p[0][0]) / 2, ry = Math.abs(p[1][1] - p[0][1]) / 2;
+      ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(rx, 1), Math.max(ry, 1), 0, 0, Math.PI * 2); ctx.stroke(); return;
+    }
+    if (s.k && s.k !== "f") return;
     if (p.length === 1) { ctx.beginPath(); ctx.arc(p[0][0], p[0][1], ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); return; }
     ctx.beginPath(); const i0 = Math.max(0, from || 0); ctx.moveTo(p[i0][0], p[i0][1]);
     for (let i = i0 + 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
@@ -487,13 +497,13 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
     $("#dSend").disabled = D.busy || (!D.strokes.length && !$("#dNote").value.trim());
     document.querySelectorAll("#dTools .sw").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.col === D.col)));
     document.querySelectorAll("#dTools .dSize").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.sz) === D.sz)));
-    $("#dPen").setAttribute("aria-pressed", String(D.tool === "pen")); $("#dMove").setAttribute("aria-pressed", String(D.tool === "move"));
+    document.querySelectorAll("#dTools .dTool").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tool === D.tool)));
     zStage().classList.toggle("pen", penOn());
   }
   function startDraw() {
     const im = zImg(); if (!im.naturalWidth) { return; }
     const c = cv(); c.width = im.naturalWidth; c.height = im.naturalHeight; c.hidden = false;
-    D.on = true; D.tool = "pen"; D.strokes = []; D.cur = null; $("#dNote").value = ""; dMsg("Draw with one finger or the mouse. Two fingers or Move to zoom and pan.");
+    D.on = true; D.tool = "pen"; D.strokes = []; D.cur = null; $("#dNote").value = ""; dMsg("Line: drag from start to end. Circle: drag across what to ring. Two fingers or Move to zoom and pan.");
     $("#viewer").classList.add("drawing"); $("#dTools").hidden = false; $("#vDraw").setAttribute("aria-pressed", "true");
     requestAnimationFrame(() => { zFit(); redraw(); });
   }
@@ -504,10 +514,9 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
   }
   function savePen() { try { localStorage.setItem("ab-pen", JSON.stringify({ col: D.col, sz: D.sz })); } catch (e) {} }
   $("#vDraw").addEventListener("click", (e) => { e.stopPropagation(); if (D.on) { if (!D.strokes.length || confirmLeave()) stopDraw(); } else startDraw(); });
-  document.querySelectorAll("#dTools .sw").forEach(b => b.addEventListener("click", () => { D.col = b.dataset.col; D.tool = "pen"; savePen(); updDraw(); }));
-  document.querySelectorAll("#dTools .dSize").forEach(b => b.addEventListener("click", () => { D.sz = Number(b.dataset.sz); D.tool = "pen"; savePen(); updDraw(); }));
-  $("#dPen").addEventListener("click", () => { D.tool = "pen"; updDraw(); });
-  $("#dMove").addEventListener("click", () => { D.tool = "move"; updDraw(); });
+  document.querySelectorAll("#dTools .sw").forEach(b => b.addEventListener("click", () => { D.col = b.dataset.col; if (D.tool === "move") D.tool = "pen"; savePen(); updDraw(); }));
+  document.querySelectorAll("#dTools .dSize").forEach(b => b.addEventListener("click", () => { D.sz = Number(b.dataset.sz); if (D.tool === "move") D.tool = "pen"; savePen(); updDraw(); }));
+  document.querySelectorAll("#dTools .dTool").forEach(b => b.addEventListener("click", () => { D.tool = b.dataset.tool; updDraw(); }));
   $("#dUndo").addEventListener("click", () => { D.strokes.pop(); redraw(); });
   $("#dClear").addEventListener("click", () => { if (confirmLeave()) { D.strokes = []; redraw(); leaveArmed = 0; dMsg(""); } });
   $("#dNote").addEventListener("input", updDraw);
@@ -527,7 +536,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
         const up = await assets.upload(blob); assetId = up.id;
       } catch (e) { assetId = ""; }
     }
-    const strokes = D.strokes.map(s => ({ c: s.c, w: s.w, p: s.p.flat() }));
+    const strokes = D.strokes.map(s => ({ k: s.k || "f", c: s.c, w: s.w, p: s.p.flat() }));
     let sj = JSON.stringify(strokes); const keepStrokes = sj.length < 400000;
     try {
       await db.collection("markups").add({
