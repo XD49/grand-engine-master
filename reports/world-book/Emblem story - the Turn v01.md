@@ -16,6 +16,7 @@
 - **The plus** is the four strokes, and also **the Grand Engine's four arms**. Seen from above, the Grand Engine *is* the Turn: four arms in a plus round one heart.
 - **The centre** is the heart (the crank), the part that never broke in the Burnout.
 - **Together, the sign says:** the god is alive because it keeps turning. A Turn with a broken ring means a dead god. You'll find that one on the Deadblock's scrap, scratched over.
+- **The four gaps are not a break** (GM look call 12-04, for the picked G/G4 shape): the ring opens exactly where the four arms come through, the way an engine's banks pass through its casing. A **dead** Turn is different: one arc **cracked across and scratched over**, off the arms. Art keeps the gaps clean and even; only the Deadblock's Turn has a crack.
 
 ## Where it appears
 - **Ancient:**
