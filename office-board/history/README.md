@@ -4,6 +4,7 @@ Every card on the office approval board, open cards first, then newest answer fi
 
 | Answered | Dept | Card | Status | Answer | Note | Pictures |
 |---|---|---|---|---|---|---|
+| (open) | art | [Design language v01: Ancient vs Master tech + scale and ruin test](decisions/of-art-design-language-v01.json) | pending |  |  | [art-scale-ruin-test-v01.jpg](../img/art-scale-ruin-test-v01.jpg) [art-design-language-ancient-v01.jpg](../img/art-design-language-ancient-v01.jpg) [art-design-language-master-v01.jpg](../img/art-design-language-master-v01.jpg) |
 | 2026-12-03 16:40 | art | [Plainwork as Rams would design it: Blender trial v01](decisions/of-art-plainwork-rams.json) | decided | Doesn't work: go back to Plainwork v01/v02 | Director in chat: the Dieter Rams style doesn't work. Go back to the concept gallery style. | [art-plainwork-rams-v01.png](../img/art-plainwork-rams-v01.png) |
 | 2026-12-03 16:40 | art | [Plainwork test v02: machine scale, 6 options](decisions/of-art-plainwork-v01.json) | decided | no | Director in chat: the Dieter Rams style doesn't work. Factory goes back to the concept gallery style. | [art-plainwork-v02.png](../img/art-plainwork-v02.png) |
 | 2026-12-03 16:40 | ui | [Plainwork UI test v02: closer to Rams](decisions/of-ui-plainwork-v01.json) | decided | No: keep D1 Cast plate as is | Director in chat: UI goes back to the dark cast plate (D1). | [ui-plainwork-v02.png](../img/ui-plainwork-v02.png) [ui-plainwork-v01.png](../img/ui-plainwork-v01.png) |
