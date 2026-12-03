@@ -287,7 +287,7 @@ namespace GrandEngine
             var pile = Spill.Nearest(p, Surges.PileReach);
             var forge = NearestOf<Forge>(p, 1.8f, f => f.Catalysts > 0);
             var chargeDrill = NearestOf<Drill>(p, 2.4f, d => d.charges > 0);
-            var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.items.Count > 0 && b.stalled > 0.8f);
+            var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.stalled > 0.8f && b.Count > 0);
             var drill = Full ? null : NearestOf<Drill>(p, 2.2f, d => d.buffer.Count > 0);
             var dep = Deposit.Nearest(p, 2.2f);
             if (dep && dep.drill != null) dep = null;

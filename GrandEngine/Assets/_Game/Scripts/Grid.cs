@@ -24,7 +24,7 @@ namespace GrandEngine
         // 0 = north (+z), 1 = east (+x), 2 = south, 3 = west
         public static readonly Vector2Int[] Dirs = { new Vector2Int(0, 1), new Vector2Int(1, 0), new Vector2Int(0, -1), new Vector2Int(-1, 0) };
 
-        public static void Clear() { map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Views.Clear(); Sim.Reset(); }
+        public static void Clear() { map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Views.Clear(); Belts.Reset(); Sim.Reset(); }
 
         public static Vector2Int ToTile(Vector3 w) => new Vector2Int(Mathf.RoundToInt(w.x), Mathf.RoundToInt(w.z));
         public static Vector3 ToWorld(Vector2Int t) => new Vector3(t.x, 0, t.y);
@@ -37,6 +37,7 @@ namespace GrandEngine
         {
             foreach (var t in b.Tiles()) map[t] = b;
             all.Add(b);
+            Belts.Dirty(); // rebuild days 4-6: any building can make or break a belt line (corners, feeds)
             if (b.id == 0) b.id = ++nextId;
             byId[b.id] = b;
         }
@@ -45,6 +46,7 @@ namespace GrandEngine
         {
             foreach (var t in b.Tiles()) if (At(t) == b) map.Remove(t);
             all.Remove(b);
+            Belts.Dirty();
             if (Get(b.id) == b) byId.Remove(b.id);
         }
     }
@@ -97,7 +99,8 @@ namespace GrandEngine
 
         // R on a placed 1-tile building turns it in place.
         public virtual bool CanRotate => kind == BKind.Belt || kind == BKind.Smelter || kind == BKind.Forge;
-        public void RotateInPlace() { if (!CanRotate || wrecked) return; dir = (dir + 1) % 4; transform.rotation = Grid.Rot(dir); }
+        public void RotateInPlace() { if (!CanRotate || wrecked) return; dir = (dir + 1) % 4; transform.rotation = Grid.Rot(dir); Belts.Dirty(); }
+        public void TurnTo(int d) { dir = d & 3; transform.rotation = Grid.Rot(dir); Belts.Dirty(); }
 
         public virtual bool CanTake(OreType t, Vector2Int from) => false;
         public virtual void Take(OreType t, Vector2Int from) { }
@@ -117,6 +120,7 @@ namespace GrandEngine
         // v6.5: belts, splitters, crossings, drills and machine outputs only hand items to belt pieces (and the combo arm,
         // which is a kind of inserter). The engine, machines and racks need an inserter in between (Factorio rules).
         public static bool IsBeltLike(Building b) => b is BeltTile || b is Splitter || b is Crossing || b is ComboArm;
+        public static bool PushBeltFrom(OreType t, Vector2Int from, Vector2Int to) => PushBelt(t, from, to); // for BeltLine
         protected static bool PushBelt(OreType t, Vector2Int from, Vector2Int to)
         {
             var b = Grid.At(to);
@@ -130,6 +134,7 @@ namespace GrandEngine
             if (wrecked) return;
             wrecked = true;
             OnWreck();
+            Belts.Dirty();
             rends = GetComponentsInChildren<Renderer>();
             saved = new Material[rends.Length];
             if (charred == null) charred = Prim.Mat(new Color(0.09f, 0.08f, 0.08f), 0.05f);
@@ -142,18 +147,13 @@ namespace GrandEngine
         {
             if (!wrecked) return;
             wrecked = false; hp = -1;
+            Belts.Dirty();
             for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = saved[i];
             transform.localScale = Vector3.one;
             transform.rotation = Grid.Rot(dir);
         }
 
         public long RepairCost => (long)Mathf.Ceil(GameState.UnitValue(kind) * Tune.WreckRepairShare);
-
-        protected static GameObject ItemVis(OreType t, Transform parent)
-        {
-            var go = Prim.Shape(PrimitiveType.Cube, "Item", parent, Vector3.one * 0.3f, Vector3.zero, Ore.Color(t));
-            return go;
-        }
     }
 
     // Rebuild day 1: the factory no longer ticks once per frame. The frame hands its time to Sim, which ticks the buildings
@@ -166,5 +166,6 @@ namespace GrandEngine
             Power.Tick(dt);
             Sim.Advance(dt);
         }
+        void LateUpdate() => ItemDraw.DrawAll(); // days 4-6: belt and crossing items (day 7: instanced)
     }
 }

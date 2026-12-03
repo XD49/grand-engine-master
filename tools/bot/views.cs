@@ -15,20 +15,20 @@ var everLit = typeof(GrandEngine.EngineCore).GetProperty("EverLit");
 everLit.SetValue(GrandEngine.EngineCore.I, true);
 _ = GrandEngine.Power.FaceR;
 await System.Threading.Tasks.Task.Delay(15000);
-// a free 14 x 7 patch where every tile is in the heat field, nearest the engine first
+// a free 14 x 11 patch where every tile is in the heat field, nearest the engine first
 UnityEngine.Vector2Int O = new UnityEngine.Vector2Int(int.MinValue, 0); float best = float.MaxValue;
 for (int x = -40; x <= 40; x++) for (int y = -40; y <= 40; y++)
 {
     float d = x * x + y * y; if (d >= best) continue;
     bool ok = true;
-    for (int i = -1; i < 15 && ok; i++) for (int j = -1; j < 8 && ok; j++)
+    for (int i = -1; i < 15 && ok; i++) for (int j = -1; j < 12 && ok; j++)
     {
         var t = new UnityEngine.Vector2Int(x + i, y + j);
         if (!GrandEngine.Grid.Free(t) || !GrandEngine.Power.Covers(GrandEngine.Grid.ToWorld(t))) ok = false;
     }
     if (ok) { O = new UnityEngine.Vector2Int(x, y); best = d; }
 }
-if (O.x == int.MinValue) return "VIEWS FAIL: no free 14x7 patch in the field";
+if (O.x == int.MinValue) return "VIEWS FAIL: no free 14x11 patch in the field";
 System.Func<int, int, UnityEngine.Vector2Int> T = (x, y) => O + new UnityEngine.Vector2Int(x, y);
 var mine = new System.Collections.Generic.List<GrandEngine.Building>();
 var parent = new UnityEngine.GameObject("ViewsShowcase").transform;
@@ -58,6 +58,16 @@ var drill = GrandEngine.Drill.Place(dep); mine.Add(drill); drill.charges = 1;
 int closed = -1; for (int s = 0; s < 4; s++) if (!GrandEngine.Fight.Open[s]) closed = s;
 var frozen = GrandEngine.Deposit.Make(T(11, 4), 2, GrandEngine.OreType.Copper, 1f, parent);
 frozen.Freeze(closed < 0 ? 0 : closed);
+// row 3 (days 4-6): a belt line into a splitter; its two outputs cross at a crossing (one through a corner); a combo arm
+var feed = new System.Collections.Generic.List<GrandEngine.BeltTile>();
+for (int x = 0; x < 5; x++) { var bt = GrandEngine.BeltTile.Make(T(x, 8), 1); mine.Add(bt); feed.Add(bt); }
+var spl = GrandEngine.Splitter.Make(T(5, 8), 1); mine.Add(spl);
+foreach (var xy in new[] { (6, 8, 1), (7, 8, 1), (6, 7, 1), (7, 7, 1), (8, 7, 0), (9, 8, 1), (10, 8, 1), (8, 9, 0), (8, 10, 0) }) mine.Add(GrandEngine.BeltTile.Make(T(xy.Item1, xy.Item2), xy.Item3));
+var cross = GrandEngine.Crossing.Make(T(8, 8)); mine.Add(cross);
+var endE = (GrandEngine.BeltTile)GrandEngine.Grid.At(T(10, 8)); var endN = (GrandEngine.BeltTile)GrandEngine.Grid.At(T(8, 10));
+var arm = GrandEngine.ComboArm.Make(T(12, 9)); mine.Add(arm);
+var oreCycle = new[] { GrandEngine.OreType.Iron, GrandEngine.OreType.Copper, GrandEngine.OreType.Coal };
+int fed = 0;
 var oldActive = GrandEngine.Tech.Active;
 if (GrandEngine.Tech.Active == null) foreach (var n in GrandEngine.Tech.Nodes) if (GrandEngine.Tech.Available(n)) { GrandEngine.Tech.Active = n; break; }
 
@@ -69,6 +79,9 @@ void Feed()
     asmOut.Drain();
     drill.buffer.Clear();
     if (c1.items.Count < 5) for (int i = 0; i < 20; i++) c1.Take(GrandEngine.OreType.Iron, c1.origin);
+    if (feed[0].CanTake(oreCycle[fed % 3], T(-1, 8))) feed[0].Take(oreCycle[fed++ % 3], T(-1, 8));
+    if (endE.Count > 0 && endE.TypeAt(0) == GrandEngine.OreType.Copper) endE.Drain(); // let the east end back up a little, the north end flows
+    endN.Drain();
     if (fg.Catalysts < 2) { fg.Tick(GrandEngine.Tune.ForgeTime + 0.01f); FeedForge(); } // keep two charges on top and one smelting
 }
 
@@ -88,6 +101,11 @@ await Look(GrandEngine.Grid.ToWorld(T(2, 0)) + new UnityEngine.Vector3(0, 0, -1.
 await Look(GrandEngine.Grid.ToWorld(T(7, 0)) + new UnityEngine.Vector3(0, 0, -1.5f), 3.5f, 1500); await Shot("smelter_forge");
 await Look(GrandEngine.Grid.ToWorld(T(4, 4)) + new UnityEngine.Vector3(0, 0, -1.5f), 4f, 1500); await Shot("assembler_lab");
 await Look(GrandEngine.Grid.ToWorld(T(10, 4)) + new UnityEngine.Vector3(0, 0, -1.5f), 4f, 1500); await Shot("drill_frozen");
+var enR = en.GetComponentsInChildren<UnityEngine.Renderer>(); foreach (var r in enR) r.enabled = false; // the engineer stands right on it
+await Look(GrandEngine.Grid.ToWorld(T(6, 8)) + new UnityEngine.Vector3(0, 0, -1.5f), 4.5f, 3000); await Shot("belts_splitter_crossing");
+foreach (var r in enR) r.enabled = true;
+GrandEngine.Belts.Ensure();
+sb.Append($"belts: {GrandEngine.Belts.Lines.Count} lines in the world, fed {fed}, on the showcase lines {feed[0].line.Count} (feed) / east end {endE.line.Count} / north {endN.line.Count}, splitter filter {spl.filter}\n");
 sb.Append($"patch {O}, power at lab {GrandEngine.Power.At(lab):0.00}, running: smelter {sm.Running} forge {fg.Running} (charges {fg.Catalysts}) assembler {asm.Running} ({asm.R.name}) lab {lab.Running} drill spinning {drill.Spinning} charges {drill.charges}\n");
 sb.Append($"chests {c1.items.Count} -> {c2.items.Count}, inserter hand {(ins.Hand == null ? "empty" : ins.Hand.ToString())}, rack {rack.items.Count}, frozen vein face {closed} frozen {frozen.Frozen}\n");
 // thaw: open the vein's face for a moment, the frost must hide

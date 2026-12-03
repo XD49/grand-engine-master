@@ -55,9 +55,9 @@ namespace GrandEngine
         public static readonly List<ComboArm> All = new List<ComboArm>();
         public readonly List<OreType> held = new List<OreType>();
         float lastCatch = -99f;
-        readonly List<GameObject> vis = new List<GameObject>();
-        Material lamp;
-        Transform swing;
+        // rebuild days 4-6: sim data only; ComboArmView draws the base, the boom (it swings on every unload), the lamp and the held items
+        public int Version { get; private set; }
+        public int Kicks { get; private set; }
 
         public bool Ready => held.Count == 3 && Combo.Find(held, 3, true, true) != null;
         public ComboDef Loaded => held.Count == 3 ? Combo.Find(held, 3, true, true) : null;
@@ -70,16 +70,9 @@ namespace GrandEngine
             go.transform.rotation = Grid.Rot(dir);
             var a = go.AddComponent<ComboArm>();
             a.kind = BKind.Arm; a.origin = tile; a.dir = dir;
-            Prim.Box("Base", go.transform, new Vector3(0.9f, 0.4f, 0.9f), Vector3.zero, new Color(0.3f, 0.32f, 0.36f));
-            a.swing = new GameObject("Swing").transform;
-            a.swing.SetParent(go.transform, false);
-            a.swing.localPosition = new Vector3(0, 0.45f, 0);
-            Prim.Box("Boom", a.swing, new Vector3(0.18f, 0.18f, 0.9f), new Vector3(0, 0.15f, 0.3f), new Color(0.91f, 0.54f, 0.11f), false);
-            var l = Prim.Box("Lamp", go.transform, new Vector3(0.25f, 0.12f, 0.25f), new Vector3(0, 0.25f, -0.3f), Color.black, false);
-            a.lamp = Prim.Emissive(new Color(0.1f, 0.1f, 0.1f));
-            l.GetComponent<Renderer>().sharedMaterial = a.lamp;
             Grid.Register(a);
             All.Add(a);
+            Views.Spawn<ComboArmView>(a);
             return a;
         }
 
@@ -102,32 +95,15 @@ namespace GrandEngine
 
         public override void Take(OreType t, Vector2Int from)
         {
-            if (Useful(t)) { held.Add(t); lastCatch = Sim.Time; Refresh(); } // sim time (rebuild day 1)
+            if (Useful(t)) { held.Add(t); lastCatch = Sim.Time; Version++; } // sim time (rebuild day 1)
             else EngineCore.I.AddFuel(t);
         }
 
         public static ComboArm NextReady() { foreach (var a in All) if (!a.wrecked && a.Ready) return a; return null; }
 
-        public List<OreType> Unload() { var l = new List<OreType>(held); held.Clear(); lastCatch = Sim.Time; Refresh(); swingKick = 1f; return l; }
-        float swingKick;
+        public List<OreType> Unload() { var l = new List<OreType>(held); held.Clear(); lastCatch = Sim.Time; Version++; Kicks++; return l; }
 
-        void Refresh()
-        {
-            foreach (var g in vis) Destroy(g);
-            vis.Clear();
-            for (int i = 0; i < held.Count; i++)
-                vis.Add(Prim.Shape(PrimitiveType.Cube, "ArmItem", transform, Vector3.one * 0.2f, new Vector3(-0.25f + i * 0.25f, 0.3f, -0.05f), Ore.Color(held[i])));
-        }
-
-        public override void Tick(float dt)
-        {
-            swingKick = Mathf.MoveTowards(swingKick, 0, dt * 2f);
-            swing.localRotation = Quaternion.Euler(-35f * swingKick, 0, 0);
-            bool rdy = Ready;
-            lamp.SetColor("_EmissionColor", rdy ? new Color(0.3f, 1f, 0.45f) * (1.5f + Mathf.Sin(Time.time * 8f)) : held.Count > 0 ? new Color(1f, 0.6f, 0.2f) * 0.8f : Color.black);
-        }
-
-        public override List<OreType> Drain() { var l = new List<OreType>(held); held.Clear(); Refresh(); return l; }
+        public override List<OreType> Drain() { var l = new List<OreType>(held); held.Clear(); Version++; return l; }
         public override void OnWreck() => Drain();
         void OnDestroy() => All.Remove(this);
     }
@@ -172,7 +148,8 @@ namespace GrandEngine
     // Belt crossing: two belts cross here; each item carries straight on. Made by drawing a belt across another.
     public class Crossing : Building
     {
-        class Lane { public OreType t; public float p; public int outDir; public GameObject vis; public bool busy; }
+        // rebuild days 4-6: sim data only; CrossingView draws the tracks and ItemDraw the two lanes' items
+        class Lane { public OreType t; public float p; public int outDir; public bool busy; }
         readonly Lane[] lanes = { new Lane(), new Lane() }; // 0: north-south, 1: east-west
 
         public static Crossing Make(Vector2Int tile)
@@ -181,10 +158,8 @@ namespace GrandEngine
             go.transform.position = Grid.ToWorld(tile);
             var c = go.AddComponent<Crossing>();
             c.kind = BKind.Belt; c.origin = tile;
-            Prim.Box("TrackNS", go.transform, new Vector3(0.6f, 0.1f, 1f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false);
-            Prim.Box("TrackEW", go.transform, new Vector3(1f, 0.16f, 0.6f), Vector3.zero, new Color(0.16f, 0.34f, 0.38f), false);
-            Prim.Box("Hub", go.transform, new Vector3(0.3f, 0.2f, 0.3f), Vector3.zero, new Color(1f, 0.85f, 0.3f), false);
             Grid.Register(c);
+            Views.Spawn<CrossingView>(c);
             return c;
         }
 
@@ -215,14 +190,16 @@ namespace GrandEngine
             int i = DirOf(origin - from);
             var l = lanes[i % 2];
             l.busy = true; l.t = t; l.p = 0; l.outDir = i;
-            l.vis = ItemVis(t, null);
-            Place(l);
         }
 
-        void Place(Lane l)
+        // for ItemDraw: lane j's item and where it is drawn
+        public bool LaneItem(int j, out OreType t, out Vector3 at)
         {
+            var l = lanes[j]; t = l.t; at = default;
+            if (!l.busy) return false;
             var d = Grid.Dirs[l.outDir];
-            l.vis.transform.position = Grid.ToWorld(origin) + new Vector3(d.x, 0, d.y) * (l.p - 0.5f) + Vector3.up * (l.outDir % 2 == 1 ? 0.34f : 0.26f);
+            at = Grid.ToWorld(origin) + new Vector3(d.x, 0, d.y) * (l.p - 0.5f) + Vector3.up * (l.outDir % 2 == 1 ? 0.34f : 0.26f);
+            return true;
         }
 
         // Traffic: the middle of the crossing fits one item. An item waits at the edge (Hold) while the
@@ -239,22 +216,20 @@ namespace GrandEngine
                 var l = lanes[i]; var other = lanes[1 - i];
                 if (!l.busy) continue;
                 float next = Mathf.Min(1f, l.p + Tune.BeltSpeed * 0.8f * Omens.BeltMult * Tech.BeltMult * dt);
-                if (l.p <= Hold && next > Hold && InMiddle(other)) { l.p = Hold; Place(l); continue; } // wait for the gap
+                if (l.p <= Hold && next > Hold && InMiddle(other)) { l.p = Hold; continue; } // wait for the gap
                 if (l.p <= Hold && next > Hold) turn = 1 - i; // we went first; the other lane goes first next time
                 l.p = next;
-                if (l.p >= 1f && PushBelt(l.t, origin, origin + Grid.Dirs[l.outDir])) { Destroy(l.vis); l.busy = false; continue; }
-                Place(l);
+                if (l.p >= 1f && PushBelt(l.t, origin, origin + Grid.Dirs[l.outDir])) { l.busy = false; continue; }
             }
         }
 
         public override List<OreType> Drain()
         {
             var r = new List<OreType>();
-            foreach (var l in lanes) if (l.busy) { r.Add(l.t); Destroy(l.vis); l.busy = false; }
+            foreach (var l in lanes) if (l.busy) { r.Add(l.t); l.busy = false; }
             return r;
         }
         public override void OnWreck() => Drain();
-        void OnDestroy() { foreach (var l in lanes) if (l.vis) Destroy(l.vis); }
     }
 
     // Inserter: grabs one item from the belt (or rack) behind it and drops it into whatever is in front.
@@ -305,14 +280,15 @@ namespace GrandEngine
                 t += dt;
                 if (t < Tune.InserterTime / Tech.InserterMult * 0.5f || front == null || front.wrecked) return;
                 var back = Grid.At(Back);
-                if (back is BeltTile b && !b.wrecked && b.items.Count > 0)
+                if (back is BeltTile b && !b.wrecked)
                 {
-                    // take the item furthest along that the front can accept
-                    for (int i = 0; i < b.items.Count; i++)
+                    // take the item furthest along (on that tile of the line) that the front can accept
+                    int n = b.Count;
+                    for (int i = 0; i < n; i++)
                     {
-                        var it = b.items[i];
-                        if (!Pass(it.t) || !front.CanTake(it.t, origin)) continue;
-                        hand = it.t; b.items.RemoveAt(i); Destroy(it.vis); break;
+                        var o = b.TypeAt(i);
+                        if (!Pass(o) || !front.CanTake(o, origin)) continue;
+                        hand = b.TakeAt(i); break;
                     }
                 }
                 else if (back is Rack r && !r.wrecked)

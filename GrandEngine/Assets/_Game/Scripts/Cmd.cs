@@ -93,7 +93,7 @@ namespace GrandEngine
                     var b = Grid.At(c.tile);
                     if (b == null || b.wrecked || !b.CanRotate) return No("nothing to turn");
                     if (c.b == 1 && (b.id == 0 || b.id != LastBelt(c.player))) return No("not the belt just laid");
-                    if (c.dir < 0) b.RotateInPlace(); else { b.dir = c.dir & 3; b.transform.rotation = Grid.Rot(b.dir); }
+                    if (c.dir < 0) b.RotateInPlace(); else b.TurnTo(c.dir);
                     return Done();
                 }
                 case CmdKind.Rebuild: return Rebuild(c);

@@ -1,0 +1,309 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // Rebuild step 1, days 4-6: belt lines.
+    // Belt tiles that feed straight on (or into a corner fed only from them) join into one BeltLine. A line keeps its items as a
+    // gap list: item 0 is the furthest along, gap[0] is its distance to the line's end and gap[i] the distance to the item ahead.
+    // A tick moves the line by changing gaps only, so a line behaves exactly like the old tile-by-tile belt but with no rounding
+    // at tile edges and in any tick order. BeltTile stays as the per-tile handle (origin, dir, line, index).
+    // Lines are rebuilt from the grid whenever a building is placed, removed, turned, wrecked or repaired (Belts.Dirty); items
+    // keep their place on the ground across a rebuild, so joining and cutting lines moves nothing.
+    public class BeltLine
+    {
+        public int id;
+        public readonly List<BeltTile> tiles = new List<BeltTile>(); // from the head (back) to the end (front)
+        public readonly List<OreType> t = new List<OreType>();      // items, the furthest along first
+        public readonly List<float> gap = new List<float>();        // gap[0]: to the line end; gap[i]: to item i-1
+        public float stalled;
+        public int Length => tiles.Count;
+        public BeltTile End => tiles[tiles.Count - 1];
+        public int Count => t.Count;
+
+        // where item i sits along the line (0 = the head tile's back edge, Length = the end)
+        public float PosOf(int i) { float p = Length; for (int k = 0; k <= i; k++) p -= gap[k]; return p; }
+        static int TileOf(float pos, int n) => Mathf.Clamp(Mathf.FloorToInt(pos), 0, n - 1);
+
+        // items on tile `index`: line indices [from, to)
+        public void Range(int index, out int from, out int to)
+        {
+            from = to = 0; float p = Length;
+            for (int k = 0; k < t.Count; k++)
+            {
+                p -= gap[k];
+                int ti = TileOf(p, Length);
+                if (ti > index) { from = to = k + 1; continue; }
+                if (ti < index) break;
+                to = k + 1;
+            }
+            if (to < from) to = from;
+        }
+
+        public OreType RemoveAt(int i)
+        {
+            var o = t[i];
+            if (i + 1 < t.Count) gap[i + 1] += gap[i];
+            t.RemoveAt(i); gap.RemoveAt(i);
+            return o;
+        }
+
+        // nothing within one gap of `at` (a line position)
+        public bool RoomAt(float at)
+        {
+            float p = Length;
+            for (int k = 0; k < t.Count; k++) { p -= gap[k]; if (Mathf.Abs(p - at) < BeltTile.Gap) return false; if (p < at - BeltTile.Gap) break; }
+            return true;
+        }
+
+        // a new item enters at line position `at` (day 1 rule: it lands where it would be had it entered the moment the gap
+        // opened, so a full belt's spacing is exactly Gap whatever the tick rate)
+        public void Insert(OreType o, float at, float carry, float step)
+        {
+            float pos = at + Mathf.Min(carry, step), ahead = float.MaxValue, p = Length;
+            int idx = -1;
+            for (int k = 0; k < t.Count; k++) { p -= gap[k]; if (p >= at) { ahead = p; idx = k; } else break; }
+            if (idx >= 0) pos = Mathf.Min(Mathf.Max(pos, at + Mathf.Clamp(ahead - at - BeltTile.Gap, 0f, step)), ahead - BeltTile.Gap);
+            pos = Mathf.Max(pos, at);
+            float g = (idx < 0 ? Length : ahead) - pos;
+            int at2 = idx + 1;
+            if (at2 < t.Count) gap[at2] -= g;
+            t.Insert(at2, o); gap.Insert(at2, g);
+        }
+
+        public void Tick(float dt)
+        {
+            if (dt > 0f) BeltTile.TickDt = dt;
+            float step = BeltTile.Speed * dt, mPrev = step;
+            bool blocked = false;
+            for (int i = 0; i < t.Count; i++)
+            {
+                if (i == 0)
+                {
+                    if (gap[0] - step > 0f) { gap[0] -= step; mPrev = step; continue; }
+                    // reaches the end: hand it to whatever is in front, keeping the part of the step past the edge
+                    float g0 = gap[0];
+                    BeltTile.Carry = Mathf.Max(0f, step - g0);
+                    var e = End;
+                    bool moved = Building.PushBeltFrom(t[0], e.origin, e.Front);
+                    BeltTile.Carry = 0f;
+                    if (moved) { if (t.Count > 1) gap[1] += g0; t.RemoveAt(0); gap.RemoveAt(0); i--; continue; }
+                    gap[0] = 0f; mPrev = g0; blocked = true;
+                    continue;
+                }
+                // follow the item ahead, never closer than Gap, never backwards
+                float m = Mathf.Min(step, Mathf.Max(0f, gap[i] + mPrev - BeltTile.Gap));
+                gap[i] += mPrev - m;
+                mPrev = m;
+            }
+            stalled = blocked ? stalled + dt : 0f;
+            if (blocked && !BeltTile.MachineWarned && stalled > 1.5f && End.FeedsMachine)
+            {
+                BeltTile.MachineWarned = true;
+                EngineCore.I?.Flash?.Invoke("BELTS CAN'T FEED MACHINES: PUT AN INSERTER BETWEEN", new Color(1f, 0.75f, 0.3f));
+                Telemetry.Log("hint_inserter");
+            }
+        }
+    }
+
+    public static class Belts
+    {
+        public static readonly List<BeltLine> Lines = new List<BeltLine>();
+        static bool dirty = true;
+        static int nextId;
+        public static int Rebuilds { get; private set; }
+        public static void Dirty() => dirty = true;
+        public static void Reset() { Lines.Clear(); dirty = true; nextId = 0; }
+        public static void Ensure() { if (dirty) Rebuild(); }
+
+        // n joins after a: a feeds n's back, or n is a corner fed only from a's side
+        static bool Joins(BeltTile a, BeltTile n) =>
+            n.origin - Grid.Dirs[n.dir] == a.origin || (n.curve > 0 && n.origin + Grid.Dirs[(n.dir + n.curve) % 4] == a.origin);
+
+        static void Rebuild()
+        {
+            dirty = false; Rebuilds++;
+            // 1. every item, by the tile it is on now
+            var held = new Dictionary<BeltTile, List<KeyValuePair<float, OreType>>>();
+            foreach (var l in Lines)
+            {
+                float p = l.Length;
+                for (int k = 0; k < l.t.Count; k++)
+                {
+                    p -= l.gap[k];
+                    int ti = Mathf.Clamp(Mathf.FloorToInt(p), 0, l.Length - 1);
+                    var tile = l.tiles[ti];
+                    if (!held.TryGetValue(tile, out var list)) held[tile] = list = new List<KeyValuePair<float, OreType>>();
+                    list.Add(new KeyValuePair<float, OreType>(p - ti, l.t[k]));
+                }
+                foreach (var tile in l.tiles) if (tile) tile.line = null;
+            }
+            Lines.Clear();
+
+            // 2. the tiles, in Grid order (so the result never depends on hash order)
+            var all = new List<BeltTile>();
+            foreach (var b in Grid.all) if (b is BeltTile bt && !bt.wrecked) { all.Add(bt); bt.line = null; }
+            foreach (var bt in all) bt.curve = bt.CornerSide;
+            var next = new Dictionary<BeltTile, BeltTile>();
+            var hasPrev = new HashSet<BeltTile>();
+            foreach (var a in all)
+                if (Grid.At(a.Front) is BeltTile n && n != a && !n.wrecked && Joins(a, n)) { next[a] = n; hasPrev.Add(n); }
+
+            // 3. chains from every head, then whatever is left is a loop: start it anywhere
+            void Chain(BeltTile head)
+            {
+                var l = new BeltLine { id = ++nextId };
+                for (var c = head; c != null && c.line == null; c = next.TryGetValue(c, out var nx) ? nx : null) { c.line = l; c.index = l.tiles.Count; l.tiles.Add(c); }
+                // items back on, furthest along first
+                var items = new List<KeyValuePair<float, OreType>>();
+                foreach (var c in l.tiles) if (held.TryGetValue(c, out var hl)) foreach (var kv in hl) items.Add(new KeyValuePair<float, OreType>(c.index + Mathf.Clamp01(kv.Key), kv.Value));
+                items.Sort((x, y) => y.Key.CompareTo(x.Key));
+                float ahead = l.Length;
+                foreach (var kv in items) { l.t.Add(kv.Value); l.gap.Add(ahead - kv.Key); ahead = kv.Key; }
+                Lines.Add(l);
+            }
+            foreach (var bt in all) if (!hasPrev.Contains(bt) && bt.line == null) Chain(bt);
+            foreach (var bt in all) if (bt.line == null) Chain(bt);
+        }
+    }
+
+    // Day 4-6 stop-gap for drawing items (day 7 replaces it with one instanced draw per ore type): a pool of cubes placed every
+    // frame from the lines and the crossings. Reads the sim only.
+    public static class ItemDraw
+    {
+        static readonly List<GameObject> pool = new List<GameObject>();
+        static readonly List<OreType> poolT = new List<OreType>();
+        static Transform root;
+        static int used;
+
+        static void Put(OreType t, Vector3 p)
+        {
+            if (used == pool.Count)
+            {
+                pool.Add(Prim.Shape(PrimitiveType.Cube, "Item", root, Vector3.one * 0.3f, Vector3.zero, Ore.Color(t)));
+                poolT.Add(t);
+            }
+            var go = pool[used];
+            if (poolT[used] != t) { go.GetComponent<Renderer>().sharedMaterial = Prim.Mat(Ore.Color(t)); poolT[used] = t; }
+            if (!go.activeSelf) go.SetActive(true);
+            go.transform.position = p;
+            used++;
+        }
+
+        public static void DrawAll()
+        {
+            if (!root) { root = new GameObject("BeltItems").transform; pool.Clear(); poolT.Clear(); }
+            Belts.Ensure();
+            used = 0;
+            foreach (var l in Belts.Lines)
+            {
+                float p = l.Length;
+                for (int k = 0; k < l.t.Count; k++)
+                {
+                    p -= l.gap[k];
+                    int ti = Mathf.Clamp(Mathf.FloorToInt(p), 0, l.Length - 1);
+                    var tile = l.tiles[ti];
+                    if (tile) Put(l.t[k], tile.ItemPos(p - ti));
+                }
+            }
+            var all = Grid.all;
+            for (int i = 0; i < all.Count; i++)
+                if (all[i] is Crossing c && !c.wrecked)
+                    for (int j = 0; j < 2; j++) if (c.LaneItem(j, out var o, out var at)) Put(o, at);
+            for (int i = used; i < pool.Count; i++) if (pool[i].activeSelf) pool[i].SetActive(false);
+        }
+    }
+
+    // ---------- day 4-6 views ----------
+
+    public class BeltView : View
+    {
+        Transform corner;
+        int shown = -2;
+        protected override void Build()
+        {
+            Prim.Box("Track", transform, new Vector3(0.92f, 0.12f, 1f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false);
+            var top = new Color(1f, 0.85f, 0.3f);
+            var c1 = Prim.Box("Chev", transform, new Vector3(0.06f, 0.03f, 0.45f), new Vector3(-0.15f, 0.12f, 0.1f), top, false);
+            c1.transform.localRotation = Quaternion.Euler(0, 45, 0);
+            var c2 = Prim.Box("Chev", transform, new Vector3(0.06f, 0.03f, 0.45f), new Vector3(0.15f, 0.12f, 0.1f), top, false);
+            c2.transform.localRotation = Quaternion.Euler(0, -45, 0);
+            corner = Prim.Box("Corner", transform, new Vector3(0.5f, 0.13f, 0.4f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false).transform;
+            corner.gameObject.SetActive(false);
+        }
+        protected override void Draw(float dt)
+        {
+            int cs = ((BeltTile)b).curve;
+            if (cs == shown) return;
+            shown = cs;
+            corner.gameObject.SetActive(cs > 0);
+            if (cs > 0) corner.localPosition = new Vector3(cs == 1 ? 0.3f : -0.3f, 0, 0);
+        }
+    }
+
+    public class SplitterView : View
+    {
+        Renderer flag;
+        int seen = -1;
+        protected override void Build()
+        {
+            Prim.Box("Track", transform, new Vector3(1.9f, 0.12f, 1f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false);
+            Prim.Box("Body", transform, new Vector3(1.9f, 0.5f, 0.35f), Vector3.zero, new Color(0.45f, 0.4f, 0.3f));
+            flag = Prim.Box("Filter", transform, new Vector3(0.36f, 0.2f, 0.36f), new Vector3(-0.5f, 0.5f, 0), Color.white, false).GetComponent<Renderer>();
+        }
+        protected override void Draw(float dt)
+        {
+            var s = (Splitter)b;
+            if (s.FilterVersion == seen) return;
+            seen = s.FilterVersion;
+            flag.sharedMaterial = Prim.Mat(s.filter < 0 ? new Color(0.5f, 0.5f, 0.5f) : Ore.Color(Ore.All[s.filter]));
+        }
+    }
+
+    public class CrossingView : View
+    {
+        protected override void Build()
+        {
+            Prim.Box("TrackNS", transform, new Vector3(0.6f, 0.1f, 1f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false);
+            Prim.Box("TrackEW", transform, new Vector3(1f, 0.16f, 0.6f), Vector3.zero, new Color(0.16f, 0.34f, 0.38f), false);
+            Prim.Box("Hub", transform, new Vector3(0.3f, 0.2f, 0.3f), Vector3.zero, new Color(1f, 0.85f, 0.3f), false);
+        }
+        protected override void Draw(float dt) { } // the items are drawn by ItemDraw
+    }
+
+    public class ComboArmView : View
+    {
+        readonly List<GameObject> vis = new List<GameObject>();
+        Material lamp;
+        Transform swing;
+        int seen = -1, seenKicks;
+        float kick;
+        ComboArm A => (ComboArm)b;
+        protected override void Build()
+        {
+            Prim.Box("Base", transform, new Vector3(0.9f, 0.4f, 0.9f), Vector3.zero, new Color(0.3f, 0.32f, 0.36f));
+            swing = new GameObject("Swing").transform;
+            swing.SetParent(transform, false);
+            swing.localPosition = new Vector3(0, 0.45f, 0);
+            Prim.Box("Boom", swing, new Vector3(0.18f, 0.18f, 0.9f), new Vector3(0, 0.15f, 0.3f), new Color(0.91f, 0.54f, 0.11f), false);
+            var l = Prim.Box("Lamp", transform, new Vector3(0.25f, 0.12f, 0.25f), new Vector3(0, 0.25f, -0.3f), Color.black, false);
+            lamp = Prim.Emissive(new Color(0.1f, 0.1f, 0.1f));
+            l.GetComponent<Renderer>().sharedMaterial = lamp;
+            seenKicks = A.Kicks;
+        }
+        protected override void Draw(float dt)
+        {
+            var a = A;
+            if (a.Version != seen)
+            {
+                seen = a.Version;
+                Remake(vis, transform, a.held, i => new Vector3(-0.25f + i * 0.25f, 0.3f, -0.05f), 0.2f, "ArmItem");
+            }
+            if (a.Kicks != seenKicks) { seenKicks = a.Kicks; kick = 1f; } // an unload swings the boom
+            kick = Mathf.MoveTowards(kick, 0, dt * 2f);
+            swing.localRotation = Quaternion.Euler(-35f * kick, 0, 0);
+            bool rdy = a.Ready;
+            lamp.SetColor("_EmissionColor", rdy ? new Color(0.3f, 1f, 0.45f) * (1.5f + Mathf.Sin(Time.time * 8f)) : a.held.Count > 0 ? new Color(1f, 0.6f, 0.2f) * 0.8f : Color.black);
+        }
+    }
+}

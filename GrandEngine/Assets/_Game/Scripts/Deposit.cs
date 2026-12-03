@@ -90,22 +90,27 @@ namespace GrandEngine
 
     // ----- Factory buildings -----
 
-    // Factorio-style belt: items queue along the tile with a fixed gap and compress when blocked.
+    // Factorio-style belt: items queue along the belt with a fixed gap and compress when blocked.
     // A belt fed only from one side (nothing behind it) is a corner: items follow the curve.
+    // Rebuild days 4-6: a BeltTile is a handle on its BeltLine (Belts.cs), which holds and moves the items; BeltView draws the track.
     public class BeltTile : Building
     {
         public const float Gap = 0.34f;
-        // Rebuild day 1: belts must carry the same whatever the tick rate. An item that crosses into the next tile keeps the
-        // part of its step past the edge (Carry), and a new item lands where it would have been had it entered the moment the
-        // gap opened, so spacing is exactly Gap instead of rounding up to whole ticks (at 20 Hz that rounding cost ~10%).
-        static float Carry;
-        static float StepNow => Tune.BeltSpeed * Omens.BeltMult * Tech.BeltMult * Sim.Dt;
-        public class Item { public OreType t; public float pos; public GameObject vis; public int fromSide; }
-        public readonly List<Item> items = new List<Item>(); // index 0 = furthest along
-        public float stalled;
+        // Rebuild day 1: an item that crosses into the next piece keeps the part of its step past the edge (Carry). Inside a line
+        // there are no edges any more; Carry is still used where a line hands an item to another line, a splitter or a crossing.
+        public static float Carry;
+        public static float Speed => Tune.BeltSpeed * Omens.BeltMult * Tech.BeltMult;
+        // one tick's step: the dt the lines last ticked with (Sim.Dt until the first tick), so feeding matches the tick rate
+        public static float TickDt = -1f;
+        static float StepNow => Speed * (TickDt > 0f ? TickDt : Sim.Dt);
+        public class Item { public OreType t; public float pos; } // a copy for readers (pos is on this tile, 0..1)
+        [System.NonSerialized] public BeltLine line;
+        [System.NonSerialized] public int index;      // which tile of its line, from the head
+        [System.NonSerialized] public int curve = -1; // CornerSide when the lines were last built (what BeltView draws)
         public static bool MachineWarned;
         public bool FeedsMachine { get { var b = Grid.At(Front); return b != null && !b.wrecked && !IsBeltLike(b); } }
-        Transform corner;
+        BeltLine L { get { Belts.Ensure(); return line; } }
+        public float stalled => L != null ? L.stalled : 0f;
 
         public static BeltTile Make(Vector2Int t, int dir)
         {
@@ -114,15 +119,8 @@ namespace GrandEngine
             root.transform.rotation = Grid.Rot(dir);
             var b = root.AddComponent<BeltTile>();
             b.kind = BKind.Belt; b.origin = t; b.dir = dir;
-            Prim.Box("Track", root.transform, new Vector3(0.92f, 0.12f, 1f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false);
-            var top = new Color(1f, 0.85f, 0.3f);
-            var c1 = Prim.Box("Chev", root.transform, new Vector3(0.06f, 0.03f, 0.45f), new Vector3(-0.15f, 0.12f, 0.1f), top, false);
-            c1.transform.localRotation = Quaternion.Euler(0, 45, 0);
-            var c2 = Prim.Box("Chev", root.transform, new Vector3(0.06f, 0.03f, 0.45f), new Vector3(0.15f, 0.12f, 0.1f), top, false);
-            c2.transform.localRotation = Quaternion.Euler(0, -45, 0);
-            b.corner = Prim.Box("Corner", root.transform, new Vector3(0.5f, 0.13f, 0.4f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false).transform;
-            b.corner.gameObject.SetActive(false);
             Grid.Register(b);
+            Views.Spawn<BeltView>(b);
             return b;
         }
 
@@ -150,107 +148,84 @@ namespace GrandEngine
 
         public override bool OutputsTo(Vector2Int t) => t == Front;
 
+        // ---- the items on this tile (front first)
+        public int Count { get { var l = L; if (l == null) return 0; l.Range(index, out int a, out int b); return b - a; } }
+        public OreType TypeAt(int j) { var l = L; l.Range(index, out int a, out _); return l.t[a + j]; }
+        public OreType TakeAt(int j) { var l = L; l.Range(index, out int a, out _); return l.RemoveAt(a + j); }
+        public OreType TakeFront() => TakeAt(0);
+        public IReadOnlyList<Item> items
+        {
+            get
+            {
+                var r = new List<Item>(); var l = L; if (l == null) return r;
+                l.Range(index, out int a, out int b);
+                for (int k = a; k < b; k++) r.Add(new Item { t = l.t[k], pos = l.PosOf(k) - index });
+                return r;
+            }
+        }
+
         public override bool CanTake(OreType t, Vector2Int from)
         {
-            if (from == Front) return false;
-            float entry = EntryFor(from);
-            foreach (var it in items) if (Mathf.Abs(it.pos - entry) < Gap) return false;
-            return true;
+            if (from == Front || wrecked) return false;
+            var l = L; if (l == null) return false;
+            return l.RoomAt(index + EntryFor(from));
         }
 
         float EntryFor(Vector2Int from)
         {
             if (from == Back) return 0f;
             int side = from == origin + Grid.Dirs[(dir + 1) % 4] ? 1 : 3;
-            return CornerSide == side ? 0f : 0.5f; // corners take the whole curve, side-loads land mid-tile
+            return curve == side ? 0f : 0.5f; // corners take the whole curve, side-loads land mid-tile
         }
 
         public override void Take(OreType t, Vector2Int from)
         {
-            float entry = EntryFor(from);
-            int side = from == Back ? 0 : (from == origin + Grid.Dirs[(dir + 1) % 4] ? 1 : 3);
-            float step = StepNow, pos = entry + Mathf.Min(Carry, step), ahead = float.MaxValue;
+            var l = L;
+            l.Insert(t, index + EntryFor(from), Carry, StepNow);
             Carry = 0f;
-            foreach (var x in items) if (x.pos >= entry && x.pos < ahead) ahead = x.pos;
-            if (ahead < float.MaxValue) pos = Mathf.Min(Mathf.Max(pos, entry + Mathf.Clamp(ahead - entry - Gap, 0f, step)), ahead - Gap);
-            pos = Mathf.Max(pos, entry);
-            var it = new Item { t = t, pos = pos, vis = ItemVis(t, null), fromSide = entry == 0f ? side : 0 };
-            int i = 0;
-            while (i < items.Count && items[i].pos > entry) i++;
-            items.Insert(i, it);
-            Place(it);
         }
 
+        // the line moves once a tick, when its end tile ticks
         public override void Tick(float dt)
         {
-            float step = Tune.BeltSpeed * Omens.BeltMult * Tech.BeltMult * dt;
-            bool blocked = false;
-            for (int i = 0; i < items.Count; i++)
-            {
-                var it = items[i];
-                float max = i == 0 ? 1f : items[i - 1].pos - Gap;
-                float raw = it.pos + step;
-                it.pos = Mathf.Min(raw, Mathf.Max(max, it.pos));
-                if (i == 0 && it.pos >= 1f)
-                {
-                    Carry = Mathf.Max(0f, raw - 1f);
-                    bool moved = PushBelt(it.t, origin, Front);
-                    Carry = 0f; // used up by a belt's Take; dropped if the next piece is a splitter or crossing
-                    if (moved) { Destroy(it.vis); items.RemoveAt(0); i--; continue; }
-                    blocked = true;
-                    if (!MachineWarned && stalled > 1.5f && FeedsMachine) { MachineWarned = true; EngineCore.I?.Flash?.Invoke("BELTS CAN'T FEED MACHINES: PUT AN INSERTER BETWEEN", new Color(1f, 0.75f, 0.3f)); Telemetry.Log("hint_inserter"); }
-                }
-                Place(it);
-            }
-            stalled = blocked ? stalled + dt : 0;
-            int cs = CornerSide;
-            corner.gameObject.SetActive(cs > 0);
-            if (cs > 0) corner.localPosition = new Vector3(cs == 1 ? 0.3f : -0.3f, 0, 0);
+            var l = L;
+            if (l != null && l.End == this) l.Tick(dt);
         }
 
-        void Place(Item it)
+        // where an item `pos` (0..1) along this tile is drawn
+        public Vector3 ItemPos(float pos)
         {
             var f = Grid.Dirs[dir];
-            var fw = new Vector3(f.x, 0, f.y);
             Vector3 p;
-            if (it.fromSide != 0 && it.pos < 0.5f)
+            if (curve > 0 && pos < 0.5f)
             {
-                var s = Grid.Dirs[(dir + it.fromSide) % 4];
-                var sw = new Vector3(s.x, 0, s.y);
-                p = Vector3.Lerp(sw * 0.5f, Vector3.zero, it.pos * 2f);
+                var s = Grid.Dirs[(dir + curve) % 4];
+                p = Vector3.Lerp(new Vector3(s.x, 0, s.y) * 0.5f, Vector3.zero, pos * 2f);
             }
-            else p = fw * (it.pos - 0.5f);
-            it.vis.transform.position = Grid.ToWorld(origin) + p + Vector3.up * 0.28f;
-        }
-
-        public OreType TakeFront()
-        {
-            var it = items[0];
-            items.RemoveAt(0);
-            Destroy(it.vis);
-            return it.t;
+            else p = new Vector3(f.x, 0, f.y) * (pos - 0.5f);
+            return Grid.ToWorld(origin) + p + Vector3.up * 0.28f;
         }
 
         public override List<OreType> Drain()
         {
-            var l = new List<OreType>();
-            foreach (var it in items) { l.Add(it.t); if (it.vis) Destroy(it.vis); }
-            items.Clear();
-            return l;
+            var r = new List<OreType>(); var l = L; if (l == null) return r;
+            l.Range(index, out int a, out int b);
+            for (int k = b - 1; k >= a; k--) r.Insert(0, l.RemoveAt(k));
+            return r;
         }
 
         public override void OnWreck() => Drain();
-        void OnDestroy() { foreach (var it in items) if (it.vis) Destroy(it.vis); }
     }
 
     // Factorio-style splitter, 2 tiles wide. Items from either input alternate between the two outputs.
     // Set a filter (click): that ore goes out the left side, everything else out the right.
+    // Rebuild days 4-6: sim data only; SplitterView draws it.
     public class Splitter : Building
     {
         readonly Queue<OreType> buf = new Queue<OreType>();
         public int filter = -1; // -1 none, else index into Ore.All
+        public int FilterVersion { get; private set; }
         int next;
-        Renderer flag;
 
         Vector2Int Right => Grid.Dirs[(dir + 1) % 4];
         Vector2Int LeftOut => origin + Grid.Dirs[dir];
@@ -265,11 +240,8 @@ namespace GrandEngine
             s.foot = new[] { t, t + r };
             root.transform.position = Grid.ToWorld(t) + new Vector3(r.x, 0, r.y) * 0.5f;
             root.transform.rotation = Grid.Rot(dir);
-            Prim.Box("Track", root.transform, new Vector3(1.9f, 0.12f, 1f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false);
-            Prim.Box("Body", root.transform, new Vector3(1.9f, 0.5f, 0.35f), Vector3.zero, new Color(0.45f, 0.4f, 0.3f));
-            s.flag = Prim.Box("Filter", root.transform, new Vector3(0.36f, 0.2f, 0.36f), new Vector3(-0.5f, 0.5f, 0), Color.white, false).GetComponent<Renderer>();
-            s.Refresh();
             Grid.Register(s);
+            Views.Spawn<SplitterView>(s);
             return s;
         }
 
@@ -300,12 +272,7 @@ namespace GrandEngine
             if (ok) buf.Dequeue();
         }
 
-        public override void Click() { filter = filter >= Ore.All.Length - 1 ? -1 : filter + 1; Refresh(); }
-
-        void Refresh()
-        {
-            if (flag) flag.sharedMaterial = Prim.Mat(filter < 0 ? new Color(0.5f, 0.5f, 0.5f) : Ore.Color(Ore.All[filter]));
-        }
+        public override void Click() { filter = filter >= Ore.All.Length - 1 ? -1 : filter + 1; FilterVersion++; }
 
         public override List<OreType> Drain() { var l = new List<OreType>(buf); buf.Clear(); return l; }
         public override void OnWreck() => buf.Clear();
