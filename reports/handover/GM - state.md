@@ -220,3 +220,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-03: director dropped the worn Rams look ("Plainwork"); the factory goes back to the concept gallery style, the UI to D1. No Plainwork lore or name; truth 3 unchanged. (GM only gave an opinion; no docs were written.)
 - 12-03: OL job (director yes): world-book/Look brief - Ancient vs Master v01.md for Art (Ancients ~1000 y PROPOSED, no bolts, bronze dark + green streaks under drips + gold where touched; Master = many small bolted steel pieces + stripe; 8 one-look rules; 4 director questions).
 - 12-03: Look brief v02 (director: yes all four + human-chisel carving rule) signed; mural lore PROPOSED; ch11 log line.
+- 12-03: director: GM owns the mural story. Look brief v02 §3b rewritten: Run walls (one stroke, one cut; rings quartered by a plus; gaps = missed beats; stop mid-ring at the Burnout; bronze chisel in the last cut). PROPOSED. ch11 line updated.

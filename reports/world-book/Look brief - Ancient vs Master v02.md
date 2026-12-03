@@ -71,15 +71,25 @@ They want anyone to tell at one look **"this is Ancient"** from **"this is the M
 
 **Never confuse with the raiders:** raiders are scrap, spikes and asymmetry, without the Master's order or the Ancients' calm. The Deadblock is scrap built round a dead Ancient block, so the raiders are the one place old and new meet, and they meet badly.
 
-## 3b. The murals: who carved them and what they show (PROPOSED lore)
-- **Who:** the priest-mechanics, in shifts counted in strokes. A mural was a rite in itself: generations cut one line at a time, so it was **never "finished"**. That is why the line never changes: every hand was trained to the same chisel.
-- **What they show** (no faces, no figures, no letters):
-  - **service diagrams of the gods**: a God Engine drawn the way a mechanic draws one, in circles (bores, flywheels) and straight lines (rods, shafts), cut open to show the inside;
-  - **firing-order bands**: 1-3-4-2 as rows of dots and gaps, running round the wall like a frieze;
-  - **tending cycles**: four-plus panels (intake, squeeze, power, breathe) read clockwise;
-  - **tally fields**: stroke counts in notches. Near the Burnout they get closer together and stop mid-row (ties to the tally walls, ch2).
-- **Lore use:** the murals are how the Master (and the player) learn what the gods look like inside, years before reaching one.
-- **Art hint:** a mural reads as a **diagram first, decoration second**: big clear shapes from far, hand-cut lines up close.
+## 3b. The murals: the Run walls (GM's story, all PROPOSED)
+- **What they are:** each mural is **a god's heartbeat, written in stone**. The Ancients' highest rite was listening. A carver sat before a running god and cut **one mark for every stroke it fired**: one blow of the chisel, one tick.
+  - That is why the line is always human chisel size and never changes. The rule was **"one stroke, one cut"**, so a bigger or deeper cut would have been a lie about the god.
+- **How they grow:**
+  - The ticks run in **rings round a centre circle**, like the rings of a tree.
+  - Each ring is split by a **plus** into the four strokes.
+  - Rings are added over lifetimes, so one wall holds centuries of a god's running.
+  - **From far off** you see giant circles and pluses. **Up close** you see thousands of identical hand cuts.
+- **Who and when:** **the tenders**, the priest-mechanics, in shifts counted in strokes, all through the age of the Temples, more than a thousand years ago. A carver's whole life might be one ring. The rite never ended until the gods did.
+- **What the player reads in them:**
+  - Even spacing means a healthy god.
+  - A **gap** is a missed beat (the same missing beats you hear in the Deadblock).
+  - **Bunched ticks** mean a god pushed toward the redline.
+  - On the newest walls the outer rings get tighter and tighter, then **stop mid-ring: the Burnout**.
+  - At the Grand Engine's court, the last wall is unfinished. A **bronze chisel** is still in the last cut, worn gold where a hand held it.
+- **Name (PROPOSED):** **Run walls**, a record of a god's run. It is a plain engine word and fits UI's 11 characters.
+- **Lore use:** it shows the Ancients loved the gods by listening, and it shows the moment they stopped listening. It sits with the tally walls (ch2) as a story you read with your eyes, no words needed.
+
+**For Art (paint from this):** a giant round mural of tick-mark rings round a centre circle, quartered by a plus. Every mark is the same small hand-cut notch, so it reads as one huge rosette from afar and as thousands of chisel cuts up close. The outer rings bunch tighter and stop mid-ring, with a bronze chisel left in the last cut.
 
 ## 4. Answered by the director (12-03): "yes all four"
 1. **The Burnout was about a thousand years ago.** SIGNED.
@@ -88,4 +98,4 @@ They want anyone to tell at one look **"this is Ancient"** from **"this is the M
 4. **The Master's steel** is forged grey plus the stripe; paint in the stripe colours only, worn at handles, otherwise bare. SIGNED.
 5. **Carving rule (director):** big carvings and giant murals are OK, but the detail stays human-sized: the line width and depth are constant chisel size, so a mural reads as made by people. SIGNED.
 
-No open questions left. The mural lore (§3b) is PROPOSED.
+**New for the director (PROPOSED):** the Run walls story and name (§3b).
