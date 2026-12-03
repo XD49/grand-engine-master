@@ -46,7 +46,12 @@ office-Systems, 2026-12-03. **PROPOSED, to talk over with the director.** The sh
 
 - **Each face is richest out along its own direction** (GM): ~60% of that face's good and rich seams are its own ore.
 - **Load check:** rare ore is ~20% of a face's `face_load_in`, so ~120/min per face. T10 to the Vigil is ~4.5 h, about **32,000 per face**. So a face uses 2 Deep seams, and **the first one runs out partway through: you move the line once.** That's the "redo the outposts" beat. Bot check S1: no face loses load for more than 5 min when a seam runs dry, if a second line is laid.
-- **⚠ Map size:** the map is **240 m today (Locked)**, and these rings need ~3 km. GM has flagged this to the director and the Home Lead. **Systems' shape:** Home stays the 240 m scene, and the rings are a separate far map reached by sortie, tractor or train, rather than a bigger Home. Trains are the link.
+- **Map: DECIDED (Locked "world-size", 12-03):**
+  - one seeded world with the engine at the centre;
+  - rings by distance plus noise, in 64 m zones, tested at 3–5 km first;
+  - outposts keep producing while you're away, with trains and a live world map.
+  - The ring numbers above fit as they are. My "separate far map" idea is withdrawn.
+  - The 240 m map stays in the build until a plan is approved.
 - **Needs:**
   - Nickel: T6 speed parts, Spring boots, trains, the boiler cannon.
   - Graphite: bearings from T6 and the Casting Wheel's load.

@@ -135,3 +135,4 @@ Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight ret
 - 12-03: Director comments on structure v01 (via GM). Wrote Game structure v02 (Full Turn load + Vigil, push ladder x1.25/1.5/2, bronze key 100 vs ~80 at x1, free side order with breach sorties, shafts follow chapter 2, trains T8) + PNG; Factory and raid numbers v01 (finds per Pressure, bricks 90 s + 180 s each, seams, Bolt turret must run dry per SD-015).
 - 12-03: structure v02 §3b bronze after the Turnover: once per save; 2/3/4/6 per ship by mark; key 2 = 250 (~2.6 h at x1); Governor 1.5/ship.
 - 12-03: rare ore rings numbers in Factory and raid numbers v01 §4 (Outskirts 150-250/120 m, Wilds 1-2k/250 m, Deep 12-20k/500 m train only; ~32k per face to load).
+- 12-03: world-size DECIDED (one seeded world, 3-5 km, 64 m zones, outposts run while away); separate-far-map idea withdrawn in Factory and raid numbers §4.
