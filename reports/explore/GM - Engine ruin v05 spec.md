@@ -57,6 +57,11 @@
 4. **Visual only, no collider changes.**
    - Chipped and fallen blocks have no collider, or go on the **Debris layer**, so the 3rd-person camera never snaps in on them.
 5. **The Choke** stays behind o −11 and above 4.4 m (as v04).
+6. **COL_Engine stays the smooth old body (Systems 12-04, binding).**
+   - Art must NOT recut the collider to follow notches or slumps; hard notch edges would make the 3rd-person camera pull in and jump.
+   - In a notch, the camera stops in open air at the old face, which is fine.
+7. **No false paths:** no break may LOOK walkable (no ramp of steps ≤ 0.35 m), because the collider won't let anyone in.
+8. **Debris fans:** art only, with no `COL_` prefix.
 - **Side note:** the lower summit also helps the build view, by 1.43 m less hidden ground per metre off the top.
 - **The per-face restore** uses the existing `woken[4]` flag (no new flag).
 
@@ -67,6 +72,8 @@
   - **Spyglass inset** is dropped: Systems advises against it, because a second camera costs performance all the time and it reads as UI, not world. GM agrees.
 - **The rule for all three:** no hole through the body (that's the rejected Heart view), and **nothing glows**.
 - **Names:** all PROPOSED, to be signed with the director's pick.
+
+- **AMENDMENT 2 (12-04, Systems' cost reply to the first draft):** Systems costed **High view LOW** and ranked it **strongest for function**. The body batter is ~57°, so above ~60° pitch the camera looks down the far face, and only the towers still hide a strip (0.36 × height at 70°). **High view is put back as a card option (B3b).** It's still 3 card choices, because Look round + Chalk line are one package. **Systems confirms (f843b38c + 12-04 reply):** they back either A or High view; Plan cut with cast parts cut at 4.4 m is fine for function.
 
 ### B1. Turn to see (Systems LOW). Name: none needed; the prompt reads **"Look round"**
 - **Function:**
@@ -100,6 +107,16 @@
   - cast parts above 4.4 m (bridges, towers' rungs, the Governor) are cut too: a clean level cut, same language.
 - **Art cost (Systems):** Section-compatible stone everywhere, **including the v05 chipped stone**. This is already the rule for the REV x-ray, so it costs little extra.
 
+### B3b. High view (Systems LOW, strongest for function)
+- **Function:**
+  - while the Master or cursor is hidden, the build camera's pitch **eases from 35° to ~70°** over 0.3 s, at a fixed ortho size;
+  - it holds there, then drops back once the view is clear.
+- **Look:**
+  - no new art and nothing on the engine: you simply look down on the god from above, the way the tower cranes see it;
+  - the pyramid stays whole.
+- **Risk:** every Art and UI piece made for 35° needs a **70° check**. Art includes one 70° frame in the mock-ups.
+- **Name:** none needed (the plain setting name is "High view").
+
 ### B4. GM's recommendation for the card
 - **Systems' pick, 1 + 2 together:** B2 means you never lose the Master; B1 gets a clear view when you need to place a build behind the engine.
 - **3 is the fallback,** if the director wants to see the ground without turning.
@@ -107,16 +124,18 @@
 
 ### B5. The board card (director)
 > **Seeing the Master behind the Grand Engine** (Heart view is out). Pick one:
-> **A. Look round + Chalk line (Systems' and GM's pick).** Behind the engine, you and your cursor show through the stone as a chalk outline, and an arrow lets you turn the camera to the clear side in one tap. The engine is never cut.
-> **B. Plan cut.** Behind the engine, everything above head height is sliced off level, showing the ground; a faint outline keeps the pyramid's shape. You see your builds without turning, but the engine opens up every time.
-> **C. A mix:** say which.
+> **A. Look round + Chalk line (Systems and GM back it).** Behind the engine, you and your cursor show through the stone as a chalk outline, and an arrow lets you turn the camera to the clear side in one tap. The engine is never cut and the camera never moves by itself.
+> **B. High view (Systems backs it too, the strongest for function).** Behind the engine, the camera tilts up to look down from above, so the pyramid hides almost nothing. It's cheap and keeps the engine whole, but the view changes angle while you build.
+> **C. Plan cut.** Behind the engine, everything above head height is sliced off level, showing the ground; a faint outline keeps the pyramid's shape. The engine opens up every time.
+> **D. A mix:** say which.
 > *(Not offered: an inset camera window. It costs performance all the time and reads as a menu, not the world.)*
 
 ### B6. Mock-ups for Art (with Systems), the Master on the N court, camera from S
 1. **Look round:** the hidden frame with the edge arrow, then the turned frame.
 2. **Chalk line:** the Master, the cursor ghost and the grid dots over whole stone.
-3. **Plan cut:** the sliced engine with the cap, section line and faint outline.
-- 4 frames, with Systems' cost line under each.
+3. **High view:** the same spot at 35° and at 70°.
+4. **Plan cut:** the sliced engine with the cap, section line and faint outline.
+- 6 frames, with Systems' cost line under each.
 
 ## C. Function check (unchanged from v04 §6, plus new items)
 1. The play floor is unchanged: trays, shelf, bar mouths, stairs colliders, the Pulpit and its back wall, the walk lane, the Heart Court and the crank pit.
@@ -135,5 +154,5 @@
 2. **One corner notch close-up:** broken course ends, fresh-broken stone, frost and soot round it.
 3. **One slump face (N):** the scoop and the debris fan, with the lanes overlaid.
 4. **Summit edge from the plaza:** the stepped-down skyline under the stubs.
-5. **§B6:** the 3 see-behind mock-ups (4 frames) with Systems' cost line under each.
+5. **§B6:** the see-behind mock-ups (6 frames) with Systems' cost line under each.
 6. **The function check (§C).**
