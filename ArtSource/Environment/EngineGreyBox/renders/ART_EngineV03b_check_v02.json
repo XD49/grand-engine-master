@@ -1,0 +1,855 @@
+{
+ "v03b_openbore_v02": {
+  "cut_u": 3.0,
+  "fade_stripped_materials": 9,
+  "removed_v02_parts": {
+   "count": 208,
+   "families": [
+    "basin",
+    "hatch",
+    "manifold",
+    "rocker",
+    "rung",
+    "rungpost"
+   ]
+  },
+  "body": {
+   "cut_u": 2.998,
+   "cut_end_from_centre": 3.0,
+   "cut_mouth_from_centre": 12.5,
+   "deck_z": 8.0,
+   "joint_lines": 208,
+   "split_course": [
+    7.9
+   ]
+  },
+  "arches": [
+   "S",
+   "E",
+   "N",
+   "W"
+  ],
+  "engine": {
+   "S": {
+    "manifold": [
+     {
+      "cyl": 1,
+      "wall_run_z": 15.95,
+      "riser_u": 2.45,
+      "into_arch_z": 20.37
+     },
+     {
+      "cyl": 2,
+      "wall_run_z": 15.4,
+      "riser_u": 1.9500000000000002,
+      "into_arch_z": 20.77
+     },
+     {
+      "cyl": 3,
+      "wall_run_z": 14.85,
+      "riser_u": 1.4500000000000002,
+      "into_arch_z": 21.03
+     },
+     {
+      "cyl": 4,
+      "wall_run_z": 14.3,
+      "riser_u": 0.9500000000000002,
+      "into_arch_z": 21.19
+     }
+    ],
+    "rungs_on_side_wall": 20
+   },
+   "E": {
+    "manifold": [
+     {
+      "cyl": 1,
+      "wall_run_z": 15.95,
+      "riser_u": 2.45,
+      "into_arch_z": 20.37
+     },
+     {
+      "cyl": 2,
+      "wall_run_z": 15.4,
+      "riser_u": 1.9500000000000002,
+      "into_arch_z": 20.77
+     },
+     {
+      "cyl": 3,
+      "wall_run_z": 14.85,
+      "riser_u": 1.4500000000000002,
+      "into_arch_z": 21.03
+     },
+     {
+      "cyl": 4,
+      "wall_run_z": 14.3,
+      "riser_u": 0.9500000000000002,
+      "into_arch_z": 21.19
+     }
+    ],
+    "rungs_on_side_wall": 20
+   },
+   "N": {
+    "manifold": [
+     {
+      "cyl": 1,
+      "wall_run_z": 15.95,
+      "riser_u": 2.45,
+      "into_arch_z": 20.37
+     },
+     {
+      "cyl": 2,
+      "wall_run_z": 15.4,
+      "riser_u": 1.9500000000000002,
+      "into_arch_z": 20.77
+     },
+     {
+      "cyl": 3,
+      "wall_run_z": 14.85,
+      "riser_u": 1.4500000000000002,
+      "into_arch_z": 21.03
+     },
+     {
+      "cyl": 4,
+      "wall_run_z": 14.3,
+      "riser_u": 0.9500000000000002,
+      "into_arch_z": 21.19
+     }
+    ],
+    "rungs_on_side_wall": 20
+   },
+   "W": {
+    "manifold": [
+     {
+      "cyl": 1,
+      "wall_run_z": 15.95,
+      "riser_u": 2.45,
+      "into_arch_z": 20.37
+     },
+     {
+      "cyl": 2,
+      "wall_run_z": 15.4,
+      "riser_u": 1.9500000000000002,
+      "into_arch_z": 20.77
+     },
+     {
+      "cyl": 3,
+      "wall_run_z": 14.85,
+      "riser_u": 1.4500000000000002,
+      "into_arch_z": 21.03
+     },
+     {
+      "cyl": 4,
+      "wall_run_z": 14.3,
+      "riser_u": 0.9500000000000002,
+      "into_arch_z": 21.19
+     }
+    ],
+    "rungs_on_side_wall": 20
+   }
+  },
+  "pit": {
+   "cut_into": [
+    "Step1",
+    "Step0_v03"
+   ],
+   "d": [
+    13.0,
+    15.5
+   ],
+   "o": [
+    -8.0,
+    -10.5
+   ],
+   "u": 2.5,
+   "floor_z": 2.0,
+   "note": "boolean modifiers on the play floor objects (their mesh data untouched); behind the Pulpit (court front o -2), between the flywheel and cylinder 1"
+  },
+  "beauty_hidden_relic": [
+   "Crankcase_E",
+   "Crankcase_N",
+   "Crankcase_S",
+   "Crankcase_W",
+   "Crown_Arm_rev",
+   "Crown_Arm_rev.001",
+   "Crown_Arm_rev.002",
+   "Crown_Arm_rev.003",
+   "Crown_Ball_rev",
+   "Crown_Ball_rev.001",
+   "Crown_Ball_rev.002",
+   "Crown_Ball_rev.003",
+   "Crown_Cap",
+   "Crown_Link_rev",
+   "Crown_Link_rev.001",
+   "Crown_Link_rev.002",
+   "Crown_Link_rev.003",
+   "Crown_Sleeve_rev",
+   "ExhaustStub.001_E",
+   "ExhaustStub.001_N",
+   "ExhaustStub.001_S",
+   "ExhaustStub.001_W",
+   "ExhaustStub.002_E",
+   "ExhaustStub.002_N",
+   "ExhaustStub.002_S",
+   "ExhaustStub.002_W",
+   "ExhaustStub.003_E",
+   "ExhaustStub.003_N",
+   "ExhaustStub.003_S",
+   "ExhaustStub.003_W",
+   "ExhaustStub_E",
+   "ExhaustStub_N",
+   "ExhaustStub_S",
+   "ExhaustStub_W",
+   "ExhaustToTower_E",
+   "ExhaustToTower_N",
+   "ExhaustToTower_S",
+   "ExhaustToTower_W",
+   "Gland_1_E",
+   "Gland_1_N",
+   "Gland_1_S",
+   "Gland_1_W",
+   "Gland_2_E",
+   "Gland_2_N",
+   "Gland_2_S",
+   "Gland_2_W",
+   "Gland_3_E",
+   "Gland_3_N",
+   "Gland_3_S",
+   "Gland_3_W",
+   "Gland_4_E",
+   "Gland_4_N",
+   "Gland_4_S",
+   "Gland_4_W",
+   "Head_1_E",
+   "Head_1_N",
+   "Head_1_S",
+   "Head_1_W",
+   "Head_2_E",
+   "Head_2_N",
+   "Head_2_S",
+   "Head_2_W",
+   "Head_4_E",
+   "Head_4_N",
+   "Head_4_S",
+   "Head_4_W",
+   "Jacket_1_E",
+   "Jacket_1_N",
+   "Jacket_1_S",
+   "Jacket_1_W",
+   "Jacket_2_E",
+   "Jacket_2_N",
+   "Jacket_2_S",
+   "Jacket_2_W",
+   "Jacket_3_E",
+   "Jacket_3_N",
+   "Jacket_3_S",
+   "Jacket_3_W",
+   "Jacket_4_E",
+   "Jacket_4_N",
+   "Jacket_4_S",
+   "Jacket_4_W"
+  ],
+  "crown": {
+   "facts": {
+    "highest_fixed_within_r6_z": 31.6,
+    "highest_fixed_part": "TG_crane_E_folded_a",
+    "collar_top_z": 33.175
+   },
+   "old_governor_hidden": [
+    "Crown_Arm_idle",
+    "Crown_Arm_idle.001",
+    "Crown_Arm_idle.002",
+    "Crown_Arm_idle.003",
+    "Crown_Arm_shift",
+    "Crown_Arm_shift.001",
+    "Crown_Arm_shift.002",
+    "Crown_Arm_shift.003",
+    "Crown_Ball_idle",
+    "Crown_Ball_idle.001",
+    "Crown_Ball_idle.002",
+    "Crown_Ball_idle.003",
+    "Crown_Ball_shift",
+    "Crown_Ball_shift.001",
+    "Crown_Ball_shift.002",
+    "Crown_Ball_shift.003",
+    "Crown_Link_idle",
+    "Crown_Link_idle.001",
+    "Crown_Link_idle.002",
+    "Crown_Link_idle.003",
+    "Crown_Link_shift",
+    "Crown_Link_shift.001",
+    "Crown_Link_shift.002",
+    "Crown_Link_shift.003",
+    "Crown_Sleeve_idle",
+    "Crown_Sleeve_shift"
+   ],
+   "cage": {
+    "cage_parts": 28,
+    "cage_r_before": 2.506,
+    "scale_xy": 0.9576,
+    "cage_r_after": 2.4
+   },
+   "geometry": {
+    "ball_plane_z": 32.2,
+    "rest_ball_bottom_z": 33.475,
+    "pivot_z": 36.439,
+    "top_z": 36.839,
+    "base_z": 33.175
+   },
+   "numbers": {
+    "pivot_r": 0.5,
+    "arm": 2.4,
+    "ball": 0.6,
+    "link_at": 1.1,
+    "link": 1.5,
+    "rest": 10.0,
+    "full": 80.0,
+    "cage_r": 2.4,
+    "plane_clear": 0.6,
+    "collar_clear": 0.3
+   },
+   "rest": {
+    "theta_deg": 10.0,
+    "ball_centre_r": 0.917,
+    "ball_centre_z": 34.075,
+    "ball_bottom_z": 33.475,
+    "ball_top_z": 34.675,
+    "reach_r": 1.517,
+    "sleeve_z": 33.91,
+    "highest_z": 36.839
+   },
+   "full": {
+    "theta_deg": 80.0,
+    "ball_centre_r": 2.864,
+    "ball_centre_z": 36.022,
+    "ball_bottom_z": 35.422,
+    "ball_top_z": 36.622,
+    "reach_r": 3.464,
+    "sleeve_z": 35.47,
+    "highest_z": 36.839
+   },
+   "shown_pose": "full"
+  },
+  "poses": {
+   "strip0": {
+    "T": 60,
+    "phases": {
+     "1": 60,
+     "2": 240,
+     "3": 600,
+     "4": 420
+    },
+    "firing_S": [
+     1
+    ]
+   },
+   "strip1": {
+    "T": 240,
+    "phases": {
+     "1": 240,
+     "2": 420,
+     "3": 60,
+     "4": 600
+    },
+    "firing_S": [
+     3
+    ]
+   },
+   "strip2": {
+    "T": 420,
+    "phases": {
+     "1": 420,
+     "2": 600,
+     "3": 240,
+     "4": 60
+    },
+    "firing_S": [
+     4
+    ]
+   },
+   "strip3": {
+    "T": 600,
+    "phases": {
+     "1": 600,
+     "2": 60,
+     "3": 420,
+     "4": 240
+    },
+    "firing_S": [
+     2
+    ]
+   }
+  }
+ },
+ "function_check": {
+  "1_play_floor_unchanged": {
+   "PASS": true,
+   "moved": [],
+   "gone": [],
+   "buried_in_body": [],
+   "boolean_cut_only": [
+    "Step0_v03",
+    "Step1"
+   ],
+   "note": "every play-floor object kept its transform and mesh; the one change is the spec section 2 crank pit, a boolean cut in Step1 / Step0 (o -8.0..-10.5, x +-2.5), behind the court front (o -2) and the Pulpit; the Heart Court front, stairs, trays and shelf as v02"
+  },
+  "2_stairs_stone_A": {
+   "PASS": true,
+   "note": "stairs untouched"
+  },
+  "3_rite_1342": {
+   "PASS": true,
+   "note": "dot row on the first Power course of all four faces, unchanged (u +-6.6 / +-10); hatches H2-H4 removed (spec 1: the heads are open); the beat now shows on the engine itself: rockers nod, slots flash and towers puff in 1-3-4-2"
+  },
+  "4_rev_xray": {
+   "PASS": true,
+   "xray_parts_moved": [],
+   "note": "the relic x-ray parts are untouched (hidden from the beauty render only, where the visible engine stands in their place); in x-ray the parts below the deck show (crank, rods, lower jackets)"
+  },
+  "5_iso_build_view": {
+   "targets": {
+    "plates_near": {
+     "visible": 2,
+     "of": 2,
+     "blocked_by_new_body": 0,
+     "rays": [
+      [
+       "Plate_shelf",
+       true,
+       "Plate_shelf"
+      ],
+      [
+       "Plate_shelf.001",
+       true,
+       "Plate_shelf.001"
+      ]
+     ]
+    },
+    "shelf_bar_mouths": {
+     "visible": 2,
+     "of": 4,
+     "blocked_by_new_body": 0,
+     "rays": [
+      [
+       "BarFrame_Copper",
+       false,
+       "StairA_stone"
+      ],
+      [
+       "BarFrame_Copper.001",
+       true,
+       "BarFrame_Copper.001"
+      ],
+      [
+       "BarFrame_Iron",
+       true,
+       "BarFrame_Iron"
+      ],
+      [
+       "BarFrame_Iron.001",
+       false,
+       "StairA_stone"
+      ]
+     ]
+    },
+    "lever": {
+     "visible": 1,
+     "of": 2,
+     "blocked_by_new_body": 0,
+     "rays": [
+      [
+       "Lever_rev",
+       false,
+       "Terr_fins"
+      ],
+      [
+       "LeverKnob_rev",
+       true,
+       "LeverKnob_rev"
+      ]
+     ]
+    }
+   },
+   "PASS": true
+  },
+  "4b_court_open_to_sky": {
+   "PASS": true,
+   "over_the_court": [],
+   "note": "nothing overhangs the Heart Court; cylinder 1 stands in the court from the floor (as v02's head 1 cap)"
+  },
+  "6_names_sides_drive_end": {
+   "PASS": true,
+   "note": "no face, side or Drive End object renamed or moved"
+  },
+  "7_heat_rule": {
+   "PASS": true,
+   "note": "heat parts below 4.4 m unchanged; the slot flash and head glow are firing light on the engine, not heat-zone glow"
+  },
+  "8_pyramid_outline_110m": {
+   "PASS": true,
+   "corner_cuts": 0,
+   "note": "outline as v02; the cuts sit on the centre lines, the corners unbroken"
+  },
+  "9_colliders_plan": {
+   "PASS": true,
+   "note": "blockout has no colliders; plan: stepped boxes per course outside; the cut walls vertical (cut deck 3.6 m above the court floor, the court back wall 4.4 -> 8.0 m is sheer); a blocker over the crank pit lip"
+  },
+  "A1_profile": {
+   "PASS": true,
+   "summit_z": 22.0,
+   "summit_half": 6.0
+  },
+  "B1_play_floor": {
+   "PASS": true,
+   "pit_behind_court_front": true,
+   "cut_starts_behind_court": true,
+   "note": "the cut starts at o -11 (the court back); the court floor in front of o -8 untouched"
+  },
+  "B2_colliders_reach": {
+   "PASS": true,
+   "cut_deck_above_court_floor_m": 3.6,
+   "cut_walls": "vertical (prism walls)",
+   "note": "nothing in the cut or the pit can be reached on foot: the deck is 3.6 m above the court floor; the pit lip gets a blocker"
+  },
+  "B3_rev_xray": {
+   "PASS": true
+  },
+  "B4_no_glow_from_below": {
+   "PASS": true,
+   "emissive_other_than_slot_and_head": [],
+   "note": "grates: motion only; slot flash on the jacket side at firing; head glow on top at firing"
+  },
+  "B5_pyramid_read_110m": {
+   "PASS": null,
+   "cut_width_m": 6.0,
+   "face_width_m": 47.0,
+   "ratio": 0.128,
+   "note": "judged by eye against v02 side by side (board pairs)"
+  },
+  "B6_falls_dots_clear": {
+   "PASS": true,
+   "falls_inner_edge_u": 5.13,
+   "dots_u": [
+    6.6,
+    10.0
+   ],
+   "cut_edge_u": 3.0
+  },
+  "C_crown_rule": {
+   "PASS": true,
+   "highest_fixed_within_r6": "TG_crane_E_folded_a 31.60 m",
+   "ball_plane_z": 32.2,
+   "lowest_ball_at_rest_z": 33.475,
+   "reach_full_r": 3.464,
+   "turning_past_r24_below_plane": [],
+   "cage_r": 2.4,
+   "highest_point_full_z": 36.839,
+   "fixed_links_to_towers": 0,
+   "note": "GM 4a: the Governor and cage turn together; the sweep (check_engine_v03b_crown_sweep_v02.py) is the full check, pass mark >= 0.3 m"
+  },
+  "S1_shared_materials": {
+   "PASS": true,
+   "materials_per_arm": {
+    "E": 10,
+    "N": 10,
+    "S": 10,
+    "W": 10
+   },
+   "note": "the four arms use the one material set (no per-arm copies)"
+  },
+  "S2_freeze_lod_plan": {
+   "PASS": true,
+   "note": "plan: past ~60 m the rockers, push rods, crank webs, pins and rods freeze (no animation) and drop to LOD1 (rocker pairs merged into the head, push rods off, crank set off below the deck); the head glow, slot flash and tower puffs stay: they carry the 1-3-4-2 beat at range"
+  },
+  "ALL_PASS": true,
+  "B7_pulpit_view_pit_finished": {
+   "PASS": true,
+   "samples": 81,
+   "seen_on_finished_parts": 0,
+   "hidden_by_nearer_parts": 81,
+   "void": 0,
+   "seen_parts": {},
+   "hidden_by": {
+    "LecternSlant": 34,
+    "Master_deck_head": 18,
+    "Master_deck_body": 11,
+    "StairA_stone": 7,
+    "Lever_rev": 5,
+    "Step1": 3
+   },
+   "camera": [
+    0.0,
+    26.3,
+    6.6
+   ],
+   "aim": [
+    0.0,
+    22.5,
+    6.6
+   ],
+   "note": "Pulpit 3rd-person camera: 3.8 m back, aiming at 2.2 m above the Pulpit floor; the pit floor reads finished (iron plate, ribs, liners)"
+  }
+ },
+ "labels_px": {
+  "strip": {
+   "cyl 1 (court)": [
+    735.2,
+    762.9
+   ],
+   "cyl 2": [
+    750.5,
+    712.6
+   ],
+   "cyl 3": [
+    763.9,
+    668.7
+   ],
+   "cyl 4": [
+    775.7,
+    630.2
+   ],
+   "tower S puff": [
+    777.5,
+    154.1
+   ],
+   "arch": [
+    768.9,
+    509.8
+   ],
+   "manifold": [
+    822.5,
+    668.9
+   ],
+   "deck 8.0 m": [
+    705.2,
+    823.7
+   ],
+   "crank pit": [
+    734.6,
+    979.1
+   ],
+   "flywheel": [
+    723.3,
+    920.8
+   ],
+   "Governor": [
+    796.4,
+    72.1
+   ]
+  },
+  "section": {
+   "cylinder deck 8.0 m": [
+    781.7,
+    794.5
+   ],
+   "cyl 1": [
+    836.6,
+    712.2
+   ],
+   "cyl 2": [
+    754.3,
+    712.2
+   ],
+   "cyl 3": [
+    672.0,
+    712.2
+   ],
+   "cyl 4": [
+    589.7,
+    712.2
+   ],
+   "crank grate": [
+    713.1,
+    791.8
+   ],
+   "crank pit 2.0 m": [
+    858.5,
+    953.6
+   ],
+   "crank + rods (x-ray)": [
+    685.7,
+    876.8
+   ],
+   "flywheel": [
+    905.1,
+    778.1
+   ],
+   "manifold": [
+    559.5,
+    575.1
+   ],
+   "cast arch": [
+    592.5,
+    448.9
+   ],
+   "tower S": [
+    589.7,
+    245.9
+   ],
+   "Governor": [
+    466.3,
+    53.9
+   ],
+   "Governor seat": [
+    507.4,
+    410.5
+   ],
+   "Heart Court 4.4 m": [
+    987.4,
+    893.3
+   ],
+   "Pulpit": [
+    1086.2,
+    893.3
+   ]
+  },
+  "summit": {
+   "Governor": [
+    768.0,
+    512.0
+   ],
+   "Bore Cut S": [
+    768.0,
+    788.5
+   ],
+   "Bore Cut E": [
+    1044.5,
+    512.0
+   ],
+   "Bore Cut N": [
+    768.0,
+    235.5
+   ],
+   "Bore Cut W": [
+    491.5,
+    512.0
+   ],
+   "tower on its arch": [
+    768.0,
+    650.2
+   ],
+   "corner block": [
+    522.2,
+    757.8
+   ],
+   "Heart Court": [
+    768.0,
+    1034.2
+   ]
+  },
+  "pulpit3p": {
+   "crank pit floor 2.0 m": [
+    768.0,
+    797.6
+   ],
+   "cylinder 1": [
+    768.0,
+    188.0
+   ],
+   "flywheel": [
+    768.0,
+    377.8
+   ]
+  }
+ },
+ "cams": {
+  "far_s": {
+   "loc": [
+    0.0,
+    110.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "far_n": {
+   "loc": [
+    0.0,
+    -110.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "far_e": {
+   "loc": [
+    -110.0,
+    0.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "plaza": {
+   "loc": [
+    -40.0,
+    26.0,
+    1.7
+   ],
+   "lens": 18.0,
+   "ortho": null
+  },
+  "iso": {
+   "loc": [
+    -115.85,
+    115.85,
+    125.72
+   ],
+   "lens": 35.0,
+   "ortho": 82.0
+  },
+  "elev": {
+   "loc": [
+    0.0,
+    200.0,
+    17.0
+   ],
+   "lens": 35.0,
+   "ortho": 58.0
+  },
+  "section": {
+   "loc": [
+    200.0,
+    11.0,
+    18.3
+   ],
+   "lens": 35.0,
+   "ortho": 56.0
+  },
+  "summit": {
+   "loc": [
+    0.0,
+    0.0,
+    200.0
+   ],
+   "lens": 35.0,
+   "ortho": 50.0
+  },
+  "crane": {
+   "loc": [
+    -11.0,
+    34.0,
+    1.7
+   ],
+   "lens": 16.0,
+   "ortho": null
+  },
+  "strip": {
+   "loc": [
+    -6.0,
+    42.0,
+    37.0
+   ],
+   "lens": 24.0,
+   "ortho": null
+  },
+  "pulpit3p": {
+   "loc": [
+    0.0,
+    26.3,
+    6.6
+   ],
+   "lens": 18.0,
+   "ortho": null
+  }
+ }
+}
