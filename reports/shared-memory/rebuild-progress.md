@@ -25,6 +25,6 @@ The rebuild runs on `coder1/sim-split` in the worktree D:/Game Dev/GE-rebuild. T
 
 **Git lesson:** `git pull --rebase` after a local merge flattens it and re-hashes the merged commits, which caused conflicts later. After a merge, push right away; if the push is rejected, use `git pull --rebase=merges`.
 
-**Golden numbers:** the bench must hold (B/D steady 3.24, the belt-rate lock). PC1's 10×/5× set decides which bot numbers are fixed and which are ranges. PC1 only starts runs on the director's own yes in its chat.
+**Golden numbers:** the bench must hold (B/D steady 3.24, the belt-rate lock). PC1 golden set DONE (f27165a, reports/playtest/PC1_golden_2026-12-03_summary.md, night @ 6640284, old bot). Rebuild bot from ee8dbe4 on: ships 11-13, flameouts 0-1 (burn guard); compare with PC1 on burns/shipped/bars. Day 14 speed pass done early (51acab4, report 52dd5c9): rebuild sim ~24x cheaper than night; fix order Drill.Tick lookups, step spike, player-build p95. Coder 2 told the laptop is free (12-03 ~18:50); day 12 merge comes first when their sha arrives.
 
 Related: [[pc1-bot-runs]], [[coder-split-and-merge-check]], [[valheim-world-size]].
