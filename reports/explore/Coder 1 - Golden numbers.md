@@ -88,6 +88,37 @@ After the split: the same lines, in the same order.
 - **Comparing with PC1's golden set:** it runs the old bot (night), so its ships and flameouts don't compare. Compare on **burns, shipped and bars** instead.
   If a number is outside, run 3 more. If it's still outside, it's a bug.
 
+**Fixed list → ranges, from PC1's golden set (Lead-approved 2026-12-03).**
+- **Source:** `reports/playtest/PC1_golden_2026-12-03_summary.md`, night @ `6640284`, min..max over 10× bot 20 and 5× bot 60.
+- **Why:** these numbers move with the raid and the rev game, not with the factory, so 3 runs of "fixed" was too few.
+  - Meltdowns hang on one hot burn.
+  - Integrity follows from meltdowns.
+  - Destroyed follows how the raid goes.
+  - The quota rises when the 7799 omen is offered and taken.
+- **Bot 20 ranges, replacing the fixed values:**
+  - meltdowns **0-1**
+  - integrity **76-100** (each meltdown costs about 22)
+  - quota **6000 or 7799**: 7799 is the omen. PC1's 10 runs never hit it, but 6 of the 42 home runs on 12-03 did.
+  - destroyed **0-2**
+  - shifts: short **2-7**, clean **15-29**, perfect **8-19**, over **4-8**
+  - research **2-3**, so day 10's research 2 (`17-16`) is inside, like PC1's `17-08`
+- **Bot 60 ranges:**
+  - meltdowns 0-1, integrity 102-125
+  - quota 18000, destroyed 1-5, research 6-7
+  - shifts: short 6-10, clean 40-55, perfect 31-43, over 9-14
+- **Still fixed in bot 20:**
+  - stage 2, engine level 3 (3 nodes, 1 core)
+  - the same 5 builds
+  - place fails 0, teleports 0
+  - first raid at 12.0 min, 1 raid
+- **Unchanged:** the `ee8dbe4` change above (ships 11-13, flameouts 0-1).
+- **The 10% rule still applies.** Even so, the home runs on 12-03 already land outside PC1's shift ranges now and then:
+  - short 1, 8 and 9
+  - over 1, 3, 9 and 10
+  - perfect 6 and 22
+
+  In 42 runs that is about one shift number outside per 4 runs, before and after the split alike. So for shifts, use "run 3 more" before calling a bug. Better still, widen to the union of PC1's runs and the 42 home runs on 12-03 (`14-10` to `18-36`): short 1-9, clean 15-29, perfect 6-22, over 1-10.
+
 ## 4. Bot 60: one run here, the long passes on PC1
 `./tools/bot/run.sh bot 60 8`, one run here: `2026-12-03_13-50_bot60`.
 - **The numbers:**
