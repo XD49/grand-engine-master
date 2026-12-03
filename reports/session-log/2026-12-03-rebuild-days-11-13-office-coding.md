@@ -86,3 +86,33 @@
   3. Coder 2 reviews the line list.
   4. The director plays 15 minutes.
   5. The merge into night.
+
+## Update 12-04 ~07:00: office on track, Lead calls, engine = v03b
+- **Brief 8** (1a6a920): the meltdowns were the bot (BotPlayer guard).
+- **Brief 9:** c420734 fixes the test leak; bf39910 is the handover. Third person part 1 is 30db3f1 on coder1/third-person.
+- **Road map:** `reports/Lead - Road map (full).md` (latest baaa943).
+- **Office briefs:** brief 10 sets the world-scale rules (6086f12). Brief 11 fixes the audit (c36d005); the office did it all.
+  - Systems: d304938d 4bdf6122 e130b53b 5eaa0a36 66424ac4 ba7ac348.
+  - GM: d7f92234 d7fe0122 b9ff266c.
+  - Office answer file: office/lead 0ffb01e4.
+- **Engine:** the Grand Engine = Engine v03b "Open Bore" on Art GB v07 (Locked row engine-latest). Not applied at home yet.
+- **The director routed design questions to the Lead.** Decided and logged in Locked (af46cf1, lead-world-rules-calls):
+  - Far raids: a dice roll.
+  - Strain: per player, the highest near the base counts.
+  - Outposts/tier 4: phase 3.
+  - Travel: outposts within 500 m, then a tractor.
+  - Rebuild camera: for the firer only.
+  - Frost swell: look-only.
+  - GM T1/T4/T5/T8 answered.
+- **Office told "on track, resume"** (msgs 235851) with next steps:
+  - Art 3D: Smelter not in M1, plus eye-height renders.
+  - Art 2D: commit the check. Landmark kit = yes, concept only.
+  - GM: review ruin v05, update ch3.
+  - Systems: lock the B/D calls.
+  - Sound/Coder/UI: hold.
+- **Open with the director:**
+  - Relic x-ray: step the heads to match v03b, or keep them level?
+  - Landmarks v1, fight-feel eye check, the heat A1 playtest, hotfixing night player builds, third-person Q1/Q2.
+- **Fri 12:00 hand-back:** home Coder 1 resumes from sim-split bf39910 + third-person 30db3f1.
+  - Before the merge: Coder 2 reviews the line list, PC1 re-takes bot 20/60, and the director plays 15 min.
+  - Then: the sound swap list, Systems M1-T/M1-R bots, the M1 grey boxes (59b9703d), wall v3 (dcd4a9ae), the raider rigs.
