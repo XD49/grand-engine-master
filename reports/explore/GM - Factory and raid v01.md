@@ -58,7 +58,7 @@ This is the director's big lever: **the best comfort features come from the fiel
 |---|---|---|
 | **Nickel** | Hard steel for valves and springs | Tier 6 speed parts, Spring boots, trains |
 | **Graphite** | Crucibles and bearing grease | The Casting Wheel's load (§1a in the Structure notes); bearings |
-| **Mica** | The insulator in spark plugs and magnetos | The Magneto call-down, coil winding, the top signals |
+| **Mica** | The insulator in spark plugs and magnetos | **Magneto II** only (the base Magneto stays where it is), coil winding, the top signals |
 
 - **Why they keep you moving:** seams **run out** and lie further out each time, so scouting never ends. A spent seam's ground stays known on the map (the front remembers).
 - **Lore:** the Ancients mined these for their gods; the Siphons now guard the seams, because what they fetch is the god-food.
@@ -73,10 +73,10 @@ This is the director's big lever: **the best comfort features come from the fiel
 | Weapon | Name (PROPOSED) | Ammo | Note |
 |---|---|---|---|
 | Starter gun | **Rivet gun** | Rivets | Fires hot rivets; a working tool turned weapon |
-| Close range | **Blowtorch** | Lamp oil | Uses the same oil as the settlers (tension) |
+| Close range | **Blowtorch** | Coal until T7, then lamp oil | Lamp oil doesn't exist before the Settlement (Systems); after T7 it shares the settlers' oil (tension) |
 | Heavy | **Boiler cannon** | Shells | Needs Nickel |
 | Thrown | **Steam charge** | — | A sealed can that bursts; breaks walls and Knockers |
-| Deployable | **Bolt turret** (as the 40 ideas) | Rivets | For holding a seam while you dig |
+| Deployable | **Bolt turret** (as the 40 ideas) | Rivets | Holds a seam while you dig; **runs dry after ~60 s** (SD-015 turned down permanent turrets) |
 
 ### 3c. Vehicles (made in the factory)
 | Vehicle | Name (PROPOSED) | When | Note |
@@ -100,6 +100,12 @@ The call-downs already exist (Power Stroke, Service Crate, Magneto...). The fact
 ## 5. Gaps (not fixed)
 - **Finds grade names** answer Systems' "names: GM". If the director picks side 4 "the Deep", **Relics** there are dug up and restored, which fits.
 - **Hot bricks** add a timer to every sortie. Systems should check it doesn't fight the 5–12 min sortie length.
-- **Blowtorch on lamp oil** links weapons to the settlement tension; Systems may want it on coal instead.
-- **Mica and the Magneto:** the Magneto is a built call-down; tying it to Mica could lock it later than today. Systems to check.
+- ~~Blowtorch on lamp oil~~: closed, coal until T7 (Systems).
+- ~~Mica and the Magneto~~: closed, Mica gates Magneto II only (Systems).
 - **"Patterns"** must not clash with any UI word (UI to check).
+
+## 6. Systems' numbers (12-03): `wt-systems` *Factory and raid numbers v01*, *Game structure v02* (2bec8dc)
+- **Hot bricks:** base warmth 90 s outside, +180 s per brick; coats ×1.25 / ×1.5. **Warm spots stop the timer:** craters, halts, the Tractor, trains. Pressure 1 needs 2 bricks; Pressure 5 needs 4 plus a coat. **No timer before T3:** the hour-1 nests sit on warm craters.
+- **Rare ore by face:** every face's ground is richest in one rare ore (Nickel, Graphite or Mica), with thin seams everywhere, so no open order dead-ends.
+- **Lore for the warm craters (GM, PROPOSED):** old Ancient fire pits where a god's heat still leaks up. This fits the Warm Crater the Seizer leaves (P5-2).
+- **Flag (not fixed):** there are 4 faces and 3 rare ores. Which face has no rare ore of its own (the start?) is for Systems to say.

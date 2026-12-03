@@ -97,3 +97,13 @@ Trains are Factorio's selling point, so they must be **crucial for expansion**: 
 - **Trains at T8:** changes "trains later" (DECIDED 12-03) from "after the Turnover" to "side 3". That is the director's own comment, but the decision card needs updating.
 - **Side 4 pick** (the Deep ★ or the Breach) still decides what side 4's load is.
 - **The Hands crew trains:** this assumes Master take A (the Keeper), still open.
+
+## 5. Systems' answers (12-03): *Game structure v02* (2bec8dc)
+- **Shafts follow chapter 2:** whichever face is opened second gets them. Every face has a **bearing trench** (the Drive End 7 blocks, the others 3), so the Drive End stays the richest, but the free order works. This closes the §4 flag.
+- **The load:** 600 in and 240 out per minute per face, with at most 40% from the face's own ground (the rest by train from outposts). **The Vigil: 300 s.**
+- **The ladder:**
+  - ×1.25: a 10% chance per 5 s that a face drops off load.
+  - ×1.5: the same, plus a raid surge.
+  - ×2: a face goes dark every 8 s; 3 dark faces mean a retry.
+- **Redline bronze:** a far-god key costs 100. An at-load factory pours ~80 at ×1, so **you push or you over-build.** That is exactly the director's greed test.
+- **Lore for the bearing trench (GM, PROPOSED):** every face's crank once ran out through its own trench; only the Drive End's was the main one.
