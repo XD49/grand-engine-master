@@ -55,7 +55,7 @@ Director: opening side 4 is not the end. All four sides must run past a high pro
 - **This also fixes the "cores" clash:** the prestige item Systems called "cores" becomes **redline bronze**, so "Heat core" (tier 3) keeps its name.
 
 ## 2. Open sides: choose any order (director comment 7)
-- **Yes, it fits the lore.** The three sleeping sides are each **sealed by rubble and frost**, and each has a **breach sortie**: a raid mission out to that side's ground (its Sump, its ruin, its seal). Win the sortie, then pry the face open at the engine. The player picks which side to go for next.
+- **Yes, it fits the lore.** The three sleeping sides are each **sealed by rubble and frost**, and each has a **breach raid**: a raid mission out to that side's ground (its Sump, its ruin, its seal). Win the raid, then pry the face open at the engine. The player picks which side to go for next.
 - **What moves with the choice:**
   - The **stroke** belongs to the **chapter, not the face**: the second side you open is always Compression, the third is Power (the Settlement), the fourth is Exhaust. Tiers count sides opened, so pacing holds.
   - Each **face keeps its own ground** (its region, its resources, its raider mix). The west face stays the Drive End, so opening it early gives the bearings early.

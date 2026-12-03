@@ -207,3 +207,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-03: director: rare ore far out in rings + train-ride feel / Unity. Note explore/GM - Rare ore rings and the train ride v01.md (Outskirts/Wilds/Deep rings; Deep ~1.5-3 km; 60-120 s ride). OL asked to relay Unity question to Home Lead; Systems asked for seam numbers. Flag: map 240 m Locked.
 - 12-03: Systems ring numbers (508e537) added to the rare ore note §5 and the board (republished). Systems' map shape: Home 240 m + separate far map.
 - 12-03: world size DECIDED (Home 6995cda): seeded Valheim-style world, rings by distance+noise, 64 m zones, 3-5 km test. Logged in rare ore note §6, ch4 GAP 4, ch11. Told Systems (OL asked).
+- 12-03: director: drop "sortie", use "raid" for now. Swapped in GM Structure notes, Factory and raid, Rare ore note, board (republished). Board defines raid = Master goes out; base raid = they come. Systems' files untouched (told them).
