@@ -132,3 +132,20 @@ Trains are Factorio's selling point, so they must be **crucial for expansion**: 
 - **After it:** the Casting Wheel teaches him to cast redline bronze, and he can **build with it**: restored Ancient machines, bronze-plated gear, Ancient-style trains to the far gods. Look: the Master's bolted steel takes on **dark bronze plates and brass where hands wear it**, step by step. The player watches their factory turn Ancient.
 - **The moral sharpens:** you have become what they were, with the same pull. Every far god turned is another chance to push too far. The post-game asks truth 4 again, harder.
 - **Art risk:** "no ornate brass" (the Frostpunk ban) still holds. Bronze is dark and plain, brass only where hands wear it.
+
+**Systems' numbers (v02 §3b, e37a78d), agreeing with GM's read:**
+- The Turnover happens once per save; its pour is the first bronze.
+- After it, every ship at load pours bronze. The mark is the needle at the ship moment:
+
+  | Needle | Bronze per ship |
+  |---|---|
+  | ×1 | 2 |
+  | First mark | 3 |
+  | Second mark | 4 |
+  | Third mark | 6 |
+
+  Risk is today's cracks, meltdown and Noise, so there is no new risk code.
+- At ~48 ships/h, key 2 (250) takes ~2.6 h at ×1, ~1.7 h at the first mark and ~1.3 h at the second. The third is ~0.9 h on paper, but dark time eats it.
+- Key costs: 100 (the Turnover), 250, 300, 350.
+- The Governor runs ×1 ships alone at 1.5 per ship. Only the Master pushes.
+- The Ancient metal era still needs the director's exception to truth 3. Systems has no objection.
