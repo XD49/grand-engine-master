@@ -268,7 +268,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
   }
 
   // Pictures: only page-relative files published with the board (img/...) are shown.
-  function safeSrc(s) { s = String(s || ""); return /^img\/[A-Za-z0-9_.\-]+\.(jpg|jpeg|png|webp)$/i.test(s) ? s : ""; }
+  function safeSrc(s) { s = String(s || ""); return /^img\/[A-Za-z0-9_.\-]+\.(jpg|jpeg|png|webp|gif)$/i.test(s) ? s : ""; }
   function gallery(list, cls) {
     const g = el("div", cls);
     list.forEach(im => {
