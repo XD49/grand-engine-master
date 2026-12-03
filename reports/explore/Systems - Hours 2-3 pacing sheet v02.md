@@ -58,7 +58,7 @@ Solo numbers. Co-op (1–4) scaling is a later sheet.
 |---|---|---|---|---|
 | S5 | Spike | 50–60 | Every-raid Knockers vs nest 3 | `knocker_all_after_nest_min` 20 (v01 had 25, for a nest 3 at ~70) |
 | ~~S6~~ | closed | ~100 | v01: the tier 2 breach fight stacked with nest 5. **T3 has no fight now** | — |
-| **B1** (new) | Stack risk | ~165–180 | Nest 9 (~167) can be standing when the breach raid opens. Going out leaves the base under ×1.6 raids | **The breach raid can't start while a nest stands**, plus `breach_quiet_s` 180 (timers pause, never reset) |
+| **B1** (new) | Stack risk | ~165–180 | Nest 9 (~167) can be standing when the breach raid opens. Going out leaves the base under ×1.6 raid points, settled by the **away roll** while no player is near (brief 11 A1, end of page) | **The breach raid can't start while a nest stands**, plus `breach_quiet_s` 180 (timers pause, never reset) |
 | Q1 | Quiet stretch | 63–95 | Nests step up, but no new type | OK while research lands every ~5 min. Bot P2 checks |
 | **R2** | Runs dry (content) | 120–165 | Research ends at ~120. **T3 Clinker has no columns in the build** | **A T3 column sheet** (Systems + GM): the clinker and hot brick chain, forge recipes, and Outskirts ore uses. Until it's built, hour 3 rests on the ring, GROW, P1 raids and stage gifts |
 | **D2** | Dead spot | 120–165 | Without R2's content or pick P, there's only GROW repeats and gifts | **Pick P** (Pressure 1 raids at T3), plus R2 |
@@ -89,3 +89,12 @@ Solo numbers. Co-op (1–4) scaling is a later sheet.
 - The two knob fixes (S5, B1) keep the threats ≥ 8 min apart.
 - Pick P is the cheapest fill for hour 3. It reuses raids, bricks and the Outskirts ring that side 2 needs anyway.
 - R2 is a content job, not a knob.
+
+## World-rules fix 12-04 (brief 11 A1): base raids while no player is near
+- **Rule 4:** with no player near the base, no raiders walk in. A raid that comes due while **no player is within `raid_real_r` 150 m of the engine** is settled as a **sim roll** (once per raid, never per tick):
+  - attack = the raid's points (with every multiplier: nests, Pressure, ×1.6) × `away_raid_scale` 1.0;
+  - defence = wall tiles on that side × `away_wall_def` 0.5 + turrets × `away_turret_def` 4;
+  - **lost = clamp((attack − defence) / `away_pts_per_building` 12, 0, `away_lost_max` 6)** buildings, wrecked from the outside in (walls first, then the nearest machines); plus stolen ore = (attack − defence) × `away_ore_per_pt` 3 from the nearest chests;
+  - **a report on return** (the first time a player comes within 150 m): "While you were out: raid of N, lost X, ore taken Y", with the wrecks shown as rubble to rebuild.
+- **A player comes within 150 m while a raid is due or running:** the points not yet rolled spawn as a real wave at the fronts (the normal rules).
+- No change near a player. Co-op: any one player within 150 m makes the raid real.

@@ -39,7 +39,7 @@ office-Systems, 2026-12-03. **PROPOSED, for the revised card of-sys-pacing-v02.*
 | Sent while hit (every 10 s) | 3–5 Siphons + ≤ 2 Glowplugs | **2 Siphons + 1 Glowplug per standing vent** (so breaking vents cuts the flow) |
 | The Deadblock | none | **Wakes when the first vent breaks, or if you come within 40 m of the pit.** Full fight as Seizer arc §4 (plates ×0.1 until opened, the kit needed, ~4–6 min). **Leashed to 80 m** around the pit: step back past the wall and it returns to the pit (the leash) |
 | Assault length | 1–3 min | **~12–18 min** at the site, plus the ride |
-| Pressure | — | Counts as a **Pressure 5** raid for finds and base raid strength while you're away |
+| Pressure | — | Counts as a **Pressure 5** raid for finds and for the **away roll** on the base (brief 11 A1, below) |
 | Co-op (1–4) | — | Guards ×(1 + 0.5 per extra player); the core and the Deadblock ×(1 + 0.6 per extra player) |
 
 **Order of play:** break vents (thins the flow) → the Deadblock wakes → open its plates with the kit → kill or drive it off (the leash lets you reset) → break the core.
@@ -112,3 +112,12 @@ office-Systems, 2026-12-03. **PROPOSED, for the revised card of-sys-pacing-v02.*
 ## 6. Questions for the card
 1. **Big nests as above** (4, at 2.0–2.5 km, one per face, train from T10, optional, pays Relics, a great Warm Crater, fewer Deadblocks, and the heart seam)? **Systems pick: yes.** The alternative is **one** big nest only, past the barrier, as a post-game boss.
 2. **Pick P (still open from v02):** short **Outskirts raids at Pressure 1 from T3** (~105 min, ~6 min each, 2 hot bricks) to fill hour 3? **Systems pick: yes.** Without it, minutes 120–165 have only nest repeats and stage gifts.
+
+## World-rules fix 12-04 (brief 11 A1): base raids while no player is near
+- **Rule 4:** with no player near the base, no raiders walk in. A raid that comes due while **no player is within `raid_real_r` 150 m of the engine** is settled as a **sim roll** (once per raid, never per tick):
+  - attack = the raid's points (with every multiplier: nests, Pressure, ×1.6) × `away_raid_scale` 1.0;
+  - defence = wall tiles on that side × `away_wall_def` 0.5 + turrets × `away_turret_def` 4;
+  - **lost = clamp((attack − defence) / `away_pts_per_building` 12, 0, `away_lost_max` 6)** buildings, wrecked from the outside in (walls first, then the nearest machines); plus stolen ore = (attack − defence) × `away_ore_per_pt` 3 from the nearest chests;
+  - **a report on return** (the first time a player comes within 150 m): "While you were out: raid of N, lost X, ore taken Y", with the wrecks shown as rubble to rebuild.
+- **A player comes within 150 m while a raid is due or running:** the points not yet rolled spawn as a real wave at the fronts (the normal rules).
+- No change near a player. Co-op: any one player within 150 m makes the raid real.
