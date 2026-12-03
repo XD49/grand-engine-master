@@ -28,6 +28,22 @@
   - the block size stays the Ancient rule: **few, huge pieces per course, but many courses** (big blocks, small against the whole).
 - **Stairs (signed, director 12-04): stone stairs A** cut through the courses. Each stair step is its own stone with stone cheek walls, and there are no thin steel rails. **No build is approved unless the stairs read as stone from every camera.**
 
+### 1c. DECIDED by GM 12-04: step profile and course count (the director: "I'll let GM be the one make decision")
+- **Course heights, shorter going up (forced perspective):**
+  - Intake band **0.9 m** (waist);
+  - Compression **0.75 m**;
+  - Power **0.6 m**;
+  - Exhaust **0.45 m** (knee).
+  - Art rounds each band to a whole number of courses so its landing lands **exactly** on the locked height; adjust each course by up to ±0.1 m, never a landing.
+- **Expected total: about 24–32 courses** from the plaza to the top landing. That's enough for fine horizontal lines at 110 m, with the Master no higher than one or two courses.
+- **Profile:** each course has a **vertical face** (crisp lines at a distance) and steps back **~0.35 m**, so the **band reads battered ~10° inward** as a whole. The landings stay at their locked widths. The corner buttress ridges run unbroken up to the towers.
+- **Blocks:** each course is laid in **long blocks, 2–4 m**, with staggered joints. That's few, huge pieces per course and many courses: big blocks, small against the whole.
+- **Detail at three scales:**
+  1. the bands and landings (110 m);
+  2. the course lines and the cascades (mid distance);
+  3. the fins, chisel ticks and course marks (close).
+- **Stone stairs A cut through the courses:** one stone per stair step, with stone cheek walls. Stair risers stay at walking height, independent of the course heights.
+
 ## 2. Three states (the falls coming back is the reward of the cooling tier)
 | State | When | The terraces show |
 |---|---|---|
