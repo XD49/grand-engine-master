@@ -9,16 +9,18 @@
 ## 1. What it is
 - **The building:** a squat steel post carrying a **closed ring with 6 sockets** that turns flat and never stops.
 - **How it moves items:** tongs hang from the sockets. A tong grips an item on one side, rides round, and lets go on the far side (180°) or on a neighbouring side (90°).
-- **Its footprint:** **1×1**. The ring overhangs onto the neighbouring tiles, the way a crane's swing would.
-- **The upgrade steps:** they add tongs to empty sockets: **2 → 3 → 6**, always evenly spaced.
+- **Its footprint:** **1×1** (Systems rules v01, office/systems 5ba132ad). The closed rim stays **inside its own tile** (radius ~0.45 tile). At the grab and drop stations only, a tong reaches out on a **short hinged finger** to the neighbour tile's centre, then folds back. **That is the overhang:** the Master's hands reach; the ring never leaves its tile.
+- **Neighbours mesh like gears:** one global turn, with alternate tiles turning the other way (checkerboard) and odd tiles' sockets offset 30°. A full row of Turntables reads as a gear train with tongs for teeth.
+- **The upgrade steps:** they add tongs to empty sockets: **2 → 3 → 6**, always evenly spaced (fixed sockets 0,3 / 0,2,4 / all).
   - 2 tongs sit in opposite sockets; 3 sit in every other socket.
   - **It never shows 4 or 8 tongs:** four arms round a hub is the Turn, and the Turn stays Ancient.
 
 | Step | Tongs | Seconds per item | Note |
 |---|---|---|---|
-| Base | 2 | 0.9 | Same as today's inserter |
-| Upgrade 1 | 3 | 0.6 | |
-| Upgrade 2 | 6 | 0.3 | Capped at the belt lane rate |
+| Crude (start, hand-made) | 2 | 1.8 (3.6 s turn) | Same as today's crude inserter |
+| Basic: **Oiled bearings** | 2 | 0.9 | Same as today's inserter |
+| **Third tong** (new node) | 3 | 0.6 | |
+| **Full ring** | 6 | 0.3 | Capped at the belt lane rate; bot bench before the director signs (Systems flag) |
 
 - **Systems knobs:**
 
@@ -69,6 +71,14 @@
   - Older versions (Look brief v01/v02, Rebuild sequence v01) stay as history.
 
 ## 6. Open (flagged, not fixed)
-1. **Collisions from the overhanging ring** (GM's look preference: gear-sync, with neighbours phase-locked, turning opposite ways and their tongs offset so they never meet; no height stagger, which would break the 1.6 m line and clutter the yard) (two Turntables side by side, a Turntable next to a wall or a machine): Systems is solving this.
+1. **Collisions: SOLVED by Systems** (rules v01): the rim stays in its own tile, hinged fingers reach out, and neighbours gear-sync. That matches GM's look preference.
 2. **Grab head numbers** for moving stacks of items with tongs: Systems.
 3. **The Lexicon / 06 - Names.md:** add "Turntable" when the director signs the name. Until then it is PROPOSED.
+
+## 7. GM calls on Systems' Turntable rules v01 (12-04)
+- **The rim stays in its tile, with hinged fingers: YES.** It reads better than a big ring: the tongs reaching out is the "hands" moment.
+- **Research node names (PROPOSED, engine words):** **Oiled bearings** (basic), **Third tong** (new), **Full ring** (was Fast hands). The node names are kept; the combo arm keeps its own ×1.4.
+- **Lexicon entry (to add when the director signs the name):**
+  > *Turntable:* the Master's hands. A closed six-socket ring turning level on a squat post. Its tongs reach out to take from the tile behind and give to the tile ahead or beside. Copied from the fallen Governor's ring. On screen: Turntable, tongs, sockets. Never "wheel" or "spin".
+- **A "low part" in the bar shelf bay:** YES on the look side. The peak, tongs included, stays ≤1.6 m (the same eye-line rule as the old inserter), and the rim stays inside its tile. **LD confirms** that the code's low-part height threshold is ≥ that.
+- **Tutorial line:** YES, "Put a turntable beside the ore tray". The hint "PUT AN INSERTER BETWEEN" → **"PUT A TURNTABLE BETWEEN"**.
