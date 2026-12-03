@@ -50,3 +50,24 @@
 - **Director items still open:** landmarks v1, fight feel eye check, Knocker A scale (2.2 vs 5.4 m), heat A1 playtest.
 - **Night player builds are broken** (Engineer uses the editor-only BotPlayer.I). It's fixed only on the rebuild branch. Ask the director whether to hotfix night.
 - **Not mine, leave uncommitted:** reports/board/status.json, ArtSource/*, T19_Calib, LD greybox, ore fbx.
+
+## Update 21:50 (Lead, after the clear)
+- **Office answered YES to brief 6.**
+  - The cap is now 25% (stop at 20%).
+  - XD49 limits: GPU pause = close within 5 minutes. Fri 09:00-12:00 is compiles and tests only, no bot run over 20 minutes.
+  - Home replied (msgs/20261203-134004): bot 60 is not to run in that window.
+- **Office Coder finished plain data in one evening:** 582734f (code) + d6429af (checks + handover `reports/handover/Office Coder - plain-data state.md` on coder1/sim-split).
+  - Compile 0 errors. Tests 47+1. Bench identical. Tutorial PASS.
+  - Bot 20 ×3: 13/12/12, flameouts 0. Walls OK.
+  - Stress: no slowdown. MonoBehaviours 2847 → 1548.
+  - Bot 60: #1 short 15, bars 428 (+16%). #2 short 9, teleports 26 (1 over). Read as noise; needs a 3rd run or PC1 ×5.
+  - The player-build stress was NOT run.
+- **Open:**
+  - Coder 2 reviews the line list (Fight, Fronts, Gleaner).
+  - ItemDraw speed + gen-0 GC.
+  - Player-build stress.
+  - Bot 60 confirmation.
+  - Delete office/wip-plain-data (obsolete).
+- **Office Art notes (pending the director's sign-off, not briefed):**
+  - Grey box v03: stairs 3.0 m wide, Pulpit deck 7.0×3.0 m, deck top 3.9 m.
+  - Grey box v04: Lectern 0.55 m back.
