@@ -25,6 +25,7 @@
       "src": "img/art3d-knocker-anim-v07-punch.gif"
     }
   ],
+  "note": "Withdrawn by OL: the director will build the Knocker themself, from zero.",
   "options": [
     {
       "detail": "goes to the engine as the FBX",
@@ -41,7 +42,7 @@
   "question": "Are these the Knocker's moves?",
   "recommended": "approve",
   "report": "office/art 48a7a1ff, reports/art/tripo/prod-v01/animref2/anim_v07 (GM round 2 APPROVED)",
-  "status": "pending",
+  "status": "withdrawn",
   "summary": "You approved GM's AI reference picks, so Art 3D keyed the Knocker by hand in Blender. SMASH follows AI version 3: lift, overhead at frames 18-23, the hammer falls in front and hits the floor dead at frame 30 (1.0 s), then back to idle. PUNCH follows version 2's reach: pull back, coil, the claw fires straight out to 2.3 m at frame 18 (0.6 s), holds, then back to idle. WALK is the 3-beat crutch walk GM asked for, since none of the AI versions stepped: right foot, then the hammer plants on the floor like a third foot (frames 8-16) and the body leans its weight onto it, then left foot. The hammer makes one arc off the floor and never drags. The idle is your approved breathing loop. GM sent v06 back once (the hammer moved twice per step and the body didn't lean on it) and approved v07 in round 2. Picture 1 is the sheet (the hammer height plot for the walk, then each move from the side and at 3/4), pictures 2-4 are the loops.",
   "title": "Knocker animation v07: walk, smash, punch keyed by hand (GM approved)"
 }
