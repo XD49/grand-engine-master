@@ -78,6 +78,14 @@ After the split: the same lines, in the same order.
   - every "fixed" number matches
   - every range number lands inside the golden range widened by 10% at each end
   - over at least 3 runs
+
+**Range change from `ee8dbe4` on (bot burn guard, Lead-approved 2026-12-03).**
+- **New:** bot 20 ships **11-13**, flameouts **0-1**. All other numbers are unchanged.
+- **Why:** before `ee8dbe4`, the bot would start a 4th push with only about 3 coal left (9-coal burns). That push burned the last coal as it landed, and the burn flamed out. That's the bot's own mistake, not the game's.
+  - Whether 3 coal were left came down to push 3 landing just before or just after the 7.5 s eat tick, so day 11 (a87867a) showed 4-7 flameouts by chance.
+  - The guard ships instead. Ships now equal burns (12-13), and the 9-coal and 12-coal burns stop at push 3 and push 4, as in day 10.
+- **Checked on 3cf8aba** (ee8dbe4 plus the engine split), runs 18-27, 18-32 and 18-36: ships 12/13/12, flameouts 0/0/0, everything else inside the list.
+- **Comparing with PC1's golden set:** it runs the old bot (night), so its ships and flameouts don't compare. Compare on **burns, shipped and bars** instead.
   If a number is outside, run 3 more. If it's still outside, it's a bug.
 
 ## 4. Bot 60: one run here, the long passes on PC1
