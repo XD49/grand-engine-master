@@ -74,6 +74,9 @@ namespace GrandEngine
         public static int Charges;
         public static bool Tier1Done; // Build A item 5: the tier-1 research set is done
         public const int Tier1Cols = 2; // columns 0-2 of techs.csv
+        public static bool Tier2Done; // the tier-2 research set (columns 3..fight_tier2_cols) is done: second pry bar
+        public static int Tier2Cols => Knobs.GetI("fight_tier2_cols", 5);
+        public static float Tier2PryMin => Knobs.Get("fight_tier2_pry_min", 0f); // the tier-2 pry bar can't be used before this minute
         public static readonly bool[] Open = new bool[4];
         public static int BreachSide = -1, BreachWave, BreachTotal;
         public static float BreachT, BreachCool;
@@ -134,7 +137,9 @@ namespace GrandEngine
             }
         }
         public static bool BreachLive => BreachSide >= 0 && BreachT >= 0;
-        public static bool CanBreach => Tier1Done && Charges > 0 && !Breaching && BreachCool <= 0;
+        public static bool CanBreach => Tier1Done && Charges > 0 && !Breaching && BreachCool <= 0 && !Tier2Held;
+        // the charge in hand is the tier-2 one (two sides open already) and its minute hasn't come yet
+        public static bool Tier2Held => OpenCount >= 2 && T / 60f < Tier2PryMin;
         public static int RaidSizeNow => Director.PointsNow;
         public static string SideName(int s) => s == 0 ? "north" : s == 1 ? "east" : s == 2 ? "south" : "west";
         public static int SideOfPos(Vector3 p) => Mathf.Abs(p.x) > Mathf.Abs(p.z) ? (p.x > 0 ? 1 : 3) : (p.z > 0 ? 0 : 2);
@@ -154,7 +159,7 @@ namespace GrandEngine
         {
             On = false; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
             TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
-            Charges = 0; Tier1Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
+            Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
             pending.Clear(); Gleaner.All.Clear(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; Ammo = Mag; ReloadT = 0f; PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
@@ -568,14 +573,26 @@ namespace GrandEngine
         // Tier 1 is complete when every tech in columns 0-2 is researched; that earns the first breach charge,
         // and no breach can start before it, even with a charge left over.
         public static int Tier1Left() { int n = 0; foreach (var t in Tech.Nodes) if (t.col <= Tier1Cols && !Tech.Done.Contains(t.id)) n++; return n; }
+        // Tier 2 (columns Tier1Cols+1..fight_tier2_cols) earns the second pry bar the same way, so side 3 can open.
+        public static int Tier2Left() { int n = 0, hi = Tier2Cols; foreach (var t in Tech.Nodes) if (t.col > Tier1Cols && t.col <= hi && !Tech.Done.Contains(t.id)) n++; return n; }
         public static void OnResearch()
         {
-            if (Tier1Done || Tier1Left() > 0) return;
-            Tier1Done = true;
-            if (OpenCount + Charges < 4) Charges++;
-            Flash("TIER 1 COMPLETE   a pry bar: hold E at a sealed side of the engine", Gold);
-            Note($"TIER 1 COMPLETE at {T / 60f:0.0} min: pry bar earned ({Charges})");
-            Telemetry.Log("tier1_complete", "charges", Charges, "researched", Tech.Done.Count);
+            if (!Tier1Done && Tier1Left() == 0)
+            {
+                Tier1Done = true;
+                if (OpenCount + Charges < 4) Charges++;
+                Flash("TIER 1 COMPLETE   a pry bar: hold E at a sealed side of the engine", Gold);
+                Note($"TIER 1 COMPLETE at {T / 60f:0.0} min: pry bar earned ({Charges})");
+                Telemetry.Log("tier1_complete", "charges", Charges, "researched", Tech.Done.Count);
+            }
+            if (Tier1Done && !Tier2Done && Tier2Left() == 0)
+            {
+                Tier2Done = true;
+                if (OpenCount + Charges < 4) Charges++;
+                Flash("TIER 2 COMPLETE   another pry bar: hold E at a sealed side of the engine", Gold);
+                Note($"TIER 2 COMPLETE at {T / 60f:0.0} min: pry bar earned ({Charges})");
+                Telemetry.Log("tier2_complete", "charges", Charges, "researched", Tech.Done.Count);
+            }
         }
 
         public static bool StartBreach(int side)
