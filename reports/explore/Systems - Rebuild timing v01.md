@@ -11,7 +11,7 @@ office-Systems, 2026-12-04. **PROPOSED.**
 
 | Faces awake | Type | When (structure v02) | Length |
 |---|---|---|---|
-| 1st (the start face) | **First fire** | ~0:02, the tutorial's first ship | **8 s** |
+| 1st (the start face) | **First fire** | ~0:02, the tutorial's first ship | **10 s** (GM terraces spec c25d8e6; was 8) |
 | 2nd | **A face wakes** | ~3 h (side 2, after its breach raid) | **15 s** |
 | 3rd | **A face wakes** (+ the Hands' rope lines, T7+) | ~8 h | **15 s** |
 | 4th | **A face wakes, then the crown** | ~13 h | **15 s + 10 s = 25 s** |
@@ -22,7 +22,7 @@ office-Systems, 2026-12-04. **PROPOSED.**
   - **Gameplay reward: no new one.** It **is** the structure v02 §3 easter egg (a free first mark, ×1.25 with no risk at the final turn, plus the hidden codex page). The crown scene is how the player learns they've earned it.
   - Its trigger becomes "the 4 faces woken in 1-3-4-2 order", checked at the 4th wake (`bonus_wake_order` 1,3,4,2).
   - The crown stays 10 s either way. The unbroken bar trades the pauses between pieces for a hold on the flash.
-- **Each type plays once per save.** The whole game spends ~63 s on rebuilds in ~18 h.
+- **Each type plays once per save.** The whole game spends ~65 s on rebuilds in ~18 h.
 
 ## 2. Lengths: GM's are right for play
 - They're short enough that nothing in the factory breaks.
@@ -36,12 +36,12 @@ office-Systems, 2026-12-04. **PROPOSED.**
 | **Raids** | **No new raid, stray or nest dig-in starts.** The Noise meter, the nest timers and the breach quiet timer all **freeze** | GM's "raids pause", kept |
 | **A raid already on** | **The rebuild waits until the field is clear** (no raiders inside the warm ring). Then it plays on its own. While it waits, the face is lit and the tower glows: "ready" | Freezing live enemies looks wrong, and a cut mid-fight costs the player hits |
 | **The factory** | Keeps running (belts, drills, jibs) | The engine waking while the factory moves looks alive. 15–25 s of output doesn't matter |
-| **Engine heat** | **The heat and cold timers freeze** (A1 carry-over, the cooling warning, the meltdown count). Ship heat is where it was when the rebuild ends | Without the freeze, the 8 s first fire eats into the tutorial's first Hot window, and a 25 s crown can tip a hot engine to cold (first-hour flag S1) |
+| **Engine heat** | **The heat and cold timers freeze** (A1 carry-over, the cooling warning, the meltdown count). Ship heat is where it was when the rebuild ends | Without the freeze, the 10 s first fire eats into the tutorial's first Hot window, and a 25 s crown can tip a hot engine to cold (first-hour flag S1) |
 | **The frost timer** | Frozen for every player | Anyone out in the frost isn't punished for the scene |
 | **Skip** | **Never skippable the first time on a profile.** On NG+ or a later save, hold to skip | Each type plays once per save, so "after seen once" only means a new save. That's the director's "don't cut to fixed" |
 
 ## 4. Fit with pacing v03 and heat carry-over
-- **Hour 1:** the 8 s first fire at ~0:02 is the tutorial's first ship (step 5). The heat freeze keeps flag S1 unchanged. There's no other rebuild in side 1, so the v02/v03 minute lines don't move.
+- **Hour 1:** the 10 s first fire at ~0:02 is the tutorial's first ship (step 5). The heat freeze keeps flag S1 unchanged. There's no other rebuild in side 1, so the v02/v03 minute lines don't move.
 - **Each side (2–4):** the breach raid opens the side, the player feeds the new face, and the first ship there plays the rebuild. If it lands inside `breach_quiet_s` (180 s, nests paused), the quiet timer freezes too, so the player still gets the full 180 s of quiet afterwards.
 - **The crown (~13 h)** comes before the Vigil (T12, ~17 h), as GM wants, and never during it. The Vigil and the final turn have no rebuilds. Big nests, Deadblocks and the push ladder are untouched.
 - **Heat carry-over A1:** the freeze is the only rule needed. There's no heat gain or loss from a rebuild, so nothing new to balance.
@@ -49,6 +49,6 @@ office-Systems, 2026-12-04. **PROPOSED.**
 ## 5. Rules UI and Sound will need later
 - **UI:** the HUD hides for the watching player. The "rebuild ready" tell shows while a raid holds it. There's a hold-to-skip prompt (only where allowed) and a co-op "look" prompt. That face's dot on the 1-3-4-2 row lights at the end.
 - **Sound:** the lifts lock to the engine beat (one block per firing beat, 1-3-4-2). Raid music must stop cleanly, since no raid starts during it. There's a ready drone while a raid holds it, and a bigger cue for the crown.
-- **Knobs:** `rebuild_first_s` 8 · `rebuild_face_s` 15 · `rebuild_crown_s` 10 · `rebuild_trigger` = first ship · `rebuild_wait_clear` 1 · `rebuild_freeze` = Noise, nest, breach quiet, heat, cold, frost · `rebuild_skip_after_profile_seen` 1 · `rebuild_coop_camera` = firer only
+- **Knobs:** `rebuild_first_s` 10 · `rebuild_face_s` 15 · `rebuild_crown_s` 10 · `rebuild_trigger` = first ship · `rebuild_wait_clear` 1 · `rebuild_freeze` = Noise, nest, breach quiet, heat, cold, frost · `rebuild_skip_after_profile_seen` 1 · `rebuild_coop_camera` = firer only
 
 **For the director:** nothing new to pick. **The trigger change (first ship, not "at load")** should be shown on the card, since it differs from GM's note.
