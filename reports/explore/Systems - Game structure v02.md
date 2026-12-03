@@ -43,6 +43,21 @@ office-Systems, 2026-12-03. **PROPOSED.** This follows the director's comments o
   - Each mark reached also gives one top Master gear piece (GM).
 - **The 1-3-4-2 easter egg:** a free first mark (×1.25 with no risk) plus the hidden codex page. It's never hinted.
 
+### 3b. Bronze after the Turnover (director's loophole worry, 12-03; GM Structure notes §6)
+- **No second pour:** the Turnover is **once per save** (a god turns over once), so "do it twice for 160" can't happen. The one pour (~80 × the mark) is the **first** bronze.
+- **After it, every ship at load pours a little.** The mark is the needle at the ship moment, and its risk is today's heat model (cracks, meltdown) plus Noise, so no new risk code is needed:
+
+| Mark at the ship | Bronze per ship | Per hour (~48 ships/h at load, ~75 s each) | Time to a key |
+|---|---|---|---|
+| ×1, stop in time | **2** | ~96 | **~2.6 h** ("one evening") |
+| First mark | 3 | ~144 | ~1.7 h |
+| Second mark | 4 | ~190 | ~1.3 h (more cracks; raids come sooner) |
+| Third mark | 6 | ~290 | ~0.9 h on paper; meltdowns and dark time eat into it |
+
+- **Key costs climb:** key 1 = 100 (the Turnover pour plus a little), key 2 = **250**, key 3 = 300, key 4 = 350. The table above uses 250.
+- **The Governor** (post-game upgrade): runs ×1 ships without the Master, at **1.5 per ship** (75%). It's a safe idle trickle, but **only the Master's hand can push**, so pushing always beats idling.
+- **The Ancient metal era** (the director's post-game idea): building with bronze goes against lore truth 3 (the Master never builds with Ancient metal), so it needs a **director exception**. Systems is fine with it: bronze becomes a build material, and the Governor trickle feeds it.
+
 ## 4. My calls on GM's questions
 1. **Shafts vs free side order:** **shafts (T4) belong to chapter 2, so to whichever face you open second.** Every sealed face has an old trench of bearing blocks. **The Drive End (west) has 7, the others 3** (salvage check numbers). So the Drive End second is the easy road (a free first shaft), and another face second costs ~4 more built bearings. **Coolant (T5):** springs lie on every face's ground, with the most in the west. **Each sealed face's ground is richest in one rare ore** (GM: Nickel, Graphite, Mica). Thin seams sit everywhere, so no order dead-ends. **Your open order decides what comes easily first:** a real choice, not a lock.
 2. **Hot bricks vs sortie length:** in the numbers page §3. In short: there's no timer on warm spots (craters, halts, the tractor, trains). The frost timer only runs between them. 2 bricks cover a 6 min Pressure 1 sortie; a 12 min Pressure 5 sortie needs 4 plus a coat. No timer before T3: hour 1's nests sit on warm craters.
