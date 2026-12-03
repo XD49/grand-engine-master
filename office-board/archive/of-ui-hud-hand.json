@@ -1,0 +1,70 @@
+{
+  "choice": "other",
+  "decidedAt": "2026-12-02T18:18:41.237Z",
+  "dept": "ui",
+  "details": [
+    "PS2 rules used, from the study: no anti-aliasing; one 16-colour HUD palette; wear as 3 paint tones with ordered dither plus pixel chips, scratches and 2x2 rivets; a 1 px hard shadow under text; nothing thinner than 2 px (a 1 px line flickers on an interlaced TV).",
+    "Well-known PS2 games kept HUDs few, big and bold, in thick bevelled frames (RE4's watch gauge, God of War, Jak), and Silent Hill 2 showed almost nothing. Photo texture turns to mush at 448 lines, so the worn look is flat tones and dither, not a photo.",
+    "Big Shoulders Stencil still fits, for labels only: it breaks below 11 px, just holds at 11-12 (P1) and reads cleanly from 13 px (P2). Numbers and sentences stay Barlow Condensed.",
+    "Bitmap font: we can bake our own pixel cuts (13 px labels, 26 px for the L0 words) from the OFL file already downloaded. No new download; the licence allows it, and it keeps OFL.txt with the font. Needs your yes.",
+    "Update after your answer on Art's card (screen stays sharp, PS2 in the textures, UI matches the texture pixels): the HUD becomes crisp pixel art over a sharp world. P2 fits that: one HUD pixel = 2x2 screen pixels at 1080p, about one texture pixel on a mid-distance object. P1 no longer fits, because the game does not render at 448. If Art measures texture pixels nearer 3 screen pixels, the HUD moves to 640x360 (x3)."
+  ],
+  "images": [
+    {
+      "caption": "P1 640x448 and P2 960x540 (pick) over Art's PS2 frame, with x3 close-ups of the top right",
+      "src": "img/ui-h2-ps2-resolution-card.png"
+    },
+    {
+      "caption": "P2 as it sits on a 1080p screen (x2)",
+      "src": "img/ui-h2-ps2-p2-960x540.png"
+    },
+    {
+      "caption": "P1 as it sits on a 1080p screen (x2.41)",
+      "src": "img/ui-h2-ps2-p1-640x448.png"
+    }
+  ],
+  "note": "I think the resolution can be abit higher since its hard to read the text and number\n\n\nI think the looks and style of it still doesnt work.  I think it need to looks like real material hard engine hardwares. Realistic pixelate Ui\n\nAnother direction i want to test is “worn down dieter rams”. So inagine dieter rams design these interface but its old and 100 years old",
+  "options": [
+    {
+      "detail": "Chunky PS2 pixels that scale evenly on today's screens; 13 px stencil labels. Example: FUEL / ORE / BARS stencilled on dithered worn steel, 14/24 in bold pixels with a hard shadow.",
+      "id": "p2",
+      "label": "P2 960x540 grid"
+    },
+    {
+      "detail": "The true PS2 frame: the most authentic, but uneven scaling at 1080p and labels at their smallest. Example: The same plates, one step chunkier; the stencil only just holds at 11 px.",
+      "id": "p1",
+      "label": "P1 640x448 grid"
+    }
+  ],
+  "order": 1,
+  "question": "Which pixel grid should the worn-steel HUD use?",
+  "recommended": "p2",
+  "report": "reports/UI Designer - PS2-era HUD study.md (branch office/ui)",
+  "status": "revise",
+  "summary": "You picked worn and asked for a PS2-style, lower-resolution UI. Here is H2 worn redrawn pixel by pixel at two low grids, over Art's PS2 in-game frame: 640x448 (the real PS2 frame) and 960x540 (half of 1080p). Layout, words and colours don't change.",
+  "table": {
+    "columns": [
+      "",
+      "P1 640x448",
+      "P2 960x540 (pick)"
+    ],
+    "rows": [
+      [
+        "On a 1080p screen",
+        "x2.41, uneven pixels shimmer (or x2 with black bars)",
+        "x2, every pixel even; x4 on 4K"
+      ],
+      [
+        "Smallest stencil label",
+        "11 px, \"ORE\" starts to break",
+        "13 px, clean"
+      ],
+      [
+        "Feel",
+        "most authentic, chunkiest",
+        "reads as PS2, clear in a fight"
+      ]
+    ]
+  },
+  "title": "HUD hand: H2 worn steel at PS2 resolution (revise 2)"
+}

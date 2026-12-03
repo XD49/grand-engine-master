@@ -1,0 +1,42 @@
+{
+  "choice": "change",
+  "decidedAt": "2026-12-02T19:19:19.957Z",
+  "dept": "art",
+  "details": [
+    "Front: torn, riveted front plate. Back: no plate, an open frame over a dark core. That is its weak side.",
+    "Sack, rods and a small wheel strapped high on the back.",
+    "2238 points / 4060 triangles: the normal budget for a creature. Flat colours only for now.",
+    "Stage 2 = textures with the PS2 pixel pass, a rig (hammer swing, claw) and a test of the ram knocking it down. Nothing goes into the game files until the coders take it."
+  ],
+  "images": [
+    {
+      "caption": "Knocker A stage 1 v01: front, left side, back, 3/4. The Master is 1.8 m.",
+      "src": "img/art-knocker-a-s1-v01.png"
+    }
+  ],
+  "note": "the Giant right arm might need to extend to the right abit so that it doesn't overlapp with the body and the leg.. can you check the overlap first ??",
+  "options": [
+    {
+      "detail": "Textures with the PS2 pass, rig, knock-down test.",
+      "id": "go",
+      "label": "Yes, go to stage 2"
+    },
+    {
+      "detail": "Art fixes the model, then shows it again.",
+      "id": "change",
+      "label": "Change the shape first (say what in the note)"
+    },
+    {
+      "detail": "The Knocker waits; Art moves on to Siphon, Glowplug and Seizer.",
+      "id": "hold",
+      "label": "Hold: do other raiders first"
+    }
+  ],
+  "order": 1,
+  "question": "Does the Knocker A model match the design you picked? Can Art go on to stage 2?",
+  "recommended": "go",
+  "report": "ArtSource/Creatures/Knocker/log.md, commit 970453b (branch office/art)",
+  "status": "revise",
+  "summary": "Art built your Knocker A design in Blender as a low-poly stage 1 model, shown front, side, back and 3/4 next to the Master (1.8 m). It is 5.3 m tall to the shoulder spikes. The giant hammer arm is on its right, the thin claw arm is kept on its left, and the only light is the red slit at about 3.1 m.",
+  "title": "Knocker A: first 3D model (stage 1)"
+}

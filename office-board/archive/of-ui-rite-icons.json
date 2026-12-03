@@ -1,0 +1,39 @@
+{
+  "choice": "a",
+  "decidedAt": "2026-12-02T20:28:53.653Z",
+  "dept": "ui",
+  "details": [
+    "A Line on steel: bone outline on a flat steel tile, the same family as today's hotbar icons.",
+    "B Carved boss: cast iron and brass discs, like the engine's own glyphs; reads as a solid shape when small.",
+    "Both use the HUD palette; red only on 'Stop in time' (the red zone). No figures or faces (the Ancients never made figures).",
+    "No Codex used: hand pixels read cleaner at 32 px."
+  ],
+  "images": [
+    {
+      "caption": "Both styles at x6, hotbar x2 and 32 px",
+      "src": "img/ui-rite-icons-options-v01.png"
+    }
+  ],
+  "note": "The Icon work with square layout more.. but I like the color scheme of carved boss",
+  "options": [
+    {
+      "detail": "Matches the hotbar family.",
+      "examples": [],
+      "id": "a",
+      "label": "A Line on steel"
+    },
+    {
+      "detail": "Cast iron and brass, like the engine's glyphs; the world-book page uses this now.",
+      "examples": [],
+      "id": "b",
+      "label": "B Carved boss"
+    }
+  ],
+  "order": 2,
+  "question": "Which style should the six rite icons take?",
+  "recommended": "b",
+  "report": "reports/explore/UI - Rite icons.md",
+  "status": "revise",
+  "summary": "UI drew the rite as six icons (Feed, Climb, Rev, Shift, Ship, Stop in time) from engine parts only, by hand on the 32 px grid. They go on world-book ch3 card 8 and can serve the tutorial and hotbar later. Two styles, PROPOSED.",
+  "title": "The rite in six icons: line on steel or carved boss?"
+}

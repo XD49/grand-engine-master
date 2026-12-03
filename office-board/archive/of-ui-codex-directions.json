@@ -1,0 +1,101 @@
+{
+  "choice": "mix",
+  "decidedAt": "2026-12-02T20:25:02.895Z",
+  "dept": "ui",
+  "details": [
+    "D1 Cast plate (pick): thick soot-black cast-iron plates, brass rivets and inlays, bone-white letters. The blunt, heavy shapes look like the engine's own furnace doors. It has the clearest read and the most PS2-like look.",
+    "D2 Field tags: riveted blue-grey sheet steel with rust strips, leather tags on wire and chalk tally marks. It has the most character but is the busiest; the tags and tallies add noise at the screen edge.",
+    "D3 Gauge glass: near-black smoked glass, a needle gauge and very few lines. It's the calmest, but closest to a plain modern HUD.",
+    "Danger: in all three the gauge carries a thick red redline arc (GM's idea) as the only danger sign. In the game it shows only while a re-ignite could overheat; Codex drew it as always on.",
+    "Codex's text is close to ours but not final. After a pick, every word is set again in our fonts and pixel grid, and the world map and the markers are redone in the picked look (one more Codex job of up to 10 images).",
+    "Kept: no Frostpunk-style filigree (these were made before the stripe ban was lifted, so none uses stripes; they may come back after a pick); the blocked-build ghost stays dim grey with a hatch; the Knocker's tell stays on the creature (Helldivers-style), not a flare. To fix after a pick: D1's log has one red corner, and red is for danger only."
+  ],
+  "images": [
+    {
+      "caption": "Now (H2) and the three looks on the HUD, log and build menu, x2",
+      "src": "img/ui-codex-directions-card-v01.png"
+    },
+    {
+      "caption": "The engine gauge in each look, close up",
+      "src": "img/ui-codex-gauges-closeup-v01.png"
+    },
+    {
+      "caption": "D1 Cast plate: the in-game HUD, x2",
+      "src": "img/ui-codex-cast-hud-v01.png"
+    }
+  ],
+  "note": "I like the amount of clean + grime of cast plate.. but i like the details and color palate of field tags currentlt alot of the tag that attach to the edge looks like brass edging.. which I like .. ( however I dont like the actual hanging tag)",
+  "options": [
+    {
+      "detail": "Heavy cast iron and brass; set real text, then redo the map and markers in this look.",
+      "examples": [
+        "The engine gauge is a riveted iron ring with a brass heat arc and a red redline"
+      ],
+      "id": "d1",
+      "label": "D1 Cast plate"
+    },
+    {
+      "detail": "Scrap sheet steel, rust strips, wire tags, chalk tallies.",
+      "examples": [
+        "The resource panel has a leather tag tied on with wire"
+      ],
+      "id": "d2",
+      "label": "D2 Field tags"
+    },
+    {
+      "detail": "Dark glass dials, a needle gauge, a calm and minimal look.",
+      "examples": [
+        "The engine gauge is a black dial with a needle and a red redline"
+      ],
+      "id": "d3",
+      "label": "D3 Gauge glass"
+    },
+    {
+      "detail": "For example D1 plates with D3's needle gauge.",
+      "examples": [],
+      "id": "mix",
+      "label": "Mix (say which parts)"
+    }
+  ],
+  "order": 1,
+  "question": "Which look should the UI take?",
+  "recommended": "d1",
+  "report": "reports/explore/UI - Codex UI directions.md",
+  "status": "revise",
+  "summary": "You said the UI art direction still doesn't work and asked us to try Codex. Codex repainted three screens (in-game HUD, Log raider entry, Build menu) in three looks, keeping our layout and words. Then a UI pass put each on the 960x540 grid shown x2 with hard pixels and no dither. Labelled \"Codex base + UI pass\". Everything is PROPOSED.",
+  "table": {
+    "columns": [
+      "",
+      "D1 Cast plate (pick)",
+      "D2 Field tags",
+      "D3 Gauge glass"
+    ],
+    "rows": [
+      [
+        "Read in a fight",
+        "clear, heavy plates",
+        "busy at the edges",
+        "clearest, but plain"
+      ],
+      [
+        "Feels like the engine",
+        "yes: furnace iron and brass",
+        "a mechanic's workshop",
+        "an instrument panel"
+      ],
+      [
+        "PS2 feel",
+        "strong (chunky bevels, rivets)",
+        "strong (rust, rivets)",
+        "weaker (flat dark glass)"
+      ],
+      [
+        "Risk",
+        "can get heavy if plates grow",
+        "noise; tags could read as loot",
+        "could look generic"
+      ]
+    ]
+  },
+  "title": "UI art direction, Codex try: 3 looks on the HUD, log and build menu (explore)"
+}

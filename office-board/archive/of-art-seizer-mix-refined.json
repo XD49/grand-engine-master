@@ -1,0 +1,40 @@
+{
+  "choice": "fix",
+  "decidedAt": "2026-12-02T20:44:10.188Z",
+  "dept": "art",
+  "details": [
+    "Size as settled: 8 to 10 m tall with the arms up, about 5 m wide, about 9 m long. The arms hang about 4 m out from the body (the seize reach).",
+    "The firebox door sits about 4 m up, facing forward between the arm roots, so it shows from the front and the side. It is the brightest thing on it, violet.",
+    "What Systems asked for (§8c): a climbing route (a plank-and-rung ramp from the tail tip up the back to the firebox), the ramp as its own piece that can tear off, pale steel couplings at the arm roots, a tail that lifts, a hump of round cylinder heads (never a box).",
+    "Only two lights: the violet firebox and the scavengers' amber lanterns.",
+    "Watch: Codex drew the side view about 20 m long; the model is built at about 9 m. The Master looks too big in the pose (perspective)."
+  ],
+  "images": [
+    {
+      "caption": "Turnaround with the Master, tail-lifted pose with the torn ramp, firebox close-up, build measures",
+      "src": "img/art-seizer-mix-refined-v01.png"
+    }
+  ],
+  "note": "I think it should ne a 4 legged monster resemble dragon.. but with 2 more arms claw like crab things",
+  "options": [
+    {
+      "detail": "Art builds the stage 1 model in Blender at the next GPU window, at the settled size.",
+      "examples": [],
+      "id": "yes",
+      "label": "Yes, build it"
+    },
+    {
+      "detail": "For example lower arms, a shorter tail, or the ramp on the side instead of the tail.",
+      "examples": [],
+      "id": "fix",
+      "label": "Change first: say what"
+    }
+  ],
+  "order": 11,
+  "question": "Build the Seizer's stage 1 model from this sheet?",
+  "recommended": "yes",
+  "report": "reports/world-book/05 - Creatures and raiders - Art.md",
+  "status": "revise",
+  "summary": "The Seizer mix: the long hulk from concept 13 (scavengers climbing up its back to feed the firebox) with design B's crab arms raised high and open. This sheet is the guide for the Blender model: front, side, back and 3/4 views beside the Master, a pose with the tail lifted and the ramp torn, a close-up of the firebox, and build measures. Blender waits for a GPU window.",
+  "title": "Seizer mix refined: the build guide (Codex base + Art pass)"
+}

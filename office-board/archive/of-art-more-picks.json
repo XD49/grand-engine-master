@@ -1,0 +1,50 @@
+{
+  "choice": "c",
+  "decidedAt": "2026-12-02T20:50:34.864Z",
+  "dept": "art",
+  "details": [
+    "Art's top three: 13b (the Seizer waking, firebox clear between the raised arms, the Master small in front), 33a (over the Master's shoulder, hand on the lever, the first furnace mouth lit), 34b (the Master on the wall top, lanterns and one red slit in the fog).",
+    "The other nine: 05b, 06b, 09a, 10a, 01a, 04b, 14a, 15a, 17a.",
+    "Dropped: 07b and 09b (crater city).",
+    "Watch: 04a has bright bronze bands close to brass; 01b's far lanterns are lost; 35a keeps blue fire, which is off our light list; 13a was asked asleep but came back with raised arms."
+  ],
+  "images": [
+    {
+      "caption": "Art's 12 picks from jobs 1-3.",
+      "src": "img/art-more-picks-v01.png"
+    },
+    {
+      "caption": "Job 2 contact sheet: 01, 04, 14, 15, 17 (a and b).",
+      "src": "img/art-more-contact-job2-v01.png"
+    },
+    {
+      "caption": "Job 3 contact sheet: 33, 34, 35, 38, 13 (a and b).",
+      "src": "img/art-more-contact-job3-v01.png"
+    }
+  ],
+  "note": "actually I like the first version of everything more.. i thought more like his button was for GM to think of more lore similar to this idea.. i understood wrong..",
+  "options": [
+    {
+      "detail": "All 12 become the reference set for Art, GM's World Book pages and the 3D work.",
+      "id": "a",
+      "label": "A: All 12 picks"
+    },
+    {
+      "detail": "Only 13b, 33a and 34b become references; the rest stay as ideas.",
+      "id": "b",
+      "label": "B: Top three only"
+    },
+    {
+      "detail": "Write the numbers you want in the note.",
+      "id": "c",
+      "label": "C: My own list"
+    }
+  ],
+  "order": 1,
+  "question": "Which of these become our reference pictures for the look?",
+  "recommended": "a",
+  "report": "wt-art reports/art/codex/more/ and reports/board/img/Art - More like this picks v01.png (branch office/art)",
+  "status": "revise",
+  "summary": "All 30 'more like this' pictures are done (3 jobs, Codex base plus an Art pass). Art picked the 12 strongest. No Frostpunk look in jobs 2-3; the Master keeps his stripe; raiders and Ancients have none.",
+  "title": "More like this: Art's 12 strongest of 30"
+}
