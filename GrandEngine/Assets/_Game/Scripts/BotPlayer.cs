@@ -911,6 +911,15 @@ namespace GrandEngine
         float Gauss() { float u1 = 1f - Random.value, u2 = Random.value; return Mathf.Sqrt(-2f * Mathf.Log(u1)) * Mathf.Sin(2f * Mathf.PI * u2); }
 
         public int stuckPresses;
+        // Office brief 8: the room left to the hidden limit, as the honest gauge shows it (Closeness), is under the worst red step
+        // (an over-rev: RedPushHi x 2.6 = 13 heat). A rev from below the red can't melt: its red part is capped at 13, and the
+        // limit is at least red start + grace (16).
+        bool TooHotToRev()
+        {
+            if (!E.InRed || E.Closeness <= 0.001f) return false;
+            float room = (E.Heat - E.RedStart) * (1f / E.Closeness - 1f);
+            return room < Tune.RedPushHi * Tune.ShiftHeat[3];
+        }
         IEnumerator Burn()
         {
             yield return LoadEngine(HopperLow());
@@ -937,7 +946,9 @@ namespace GrandEngine
                 if (E.Revving)
                 {
                     // Draft 1 keys: hold Q (gas), tap E to shift at the target; let go of Q to give up (Space no longer revs)
-                    if (E.Rev >= target) { In.FakeTap(K.ShiftUp); yield return null; In.FakeRelease(K.Gas); next = Time.time + Random.Range(0.15f, 0.4f); } // no pause after a shift: a quick human gap
+                    // Office brief 8: a rev started while the last push was still spooling can end in the red with too little room: give it up
+                    if (!E.Spooling && TooHotToRev()) { In.FakeRelease(K.Gas); next = Time.time + Random.Range(0.15f, 0.4f); }
+                    else if (E.Rev >= target) { In.FakeTap(K.ShiftUp); yield return null; In.FakeRelease(K.Gas); next = Time.time + Random.Range(0.15f, 0.4f); } // no pause after a shift: a quick human gap
                     else if (Time.time - pressT > 6f) { In.FakeRelease(K.Gas); next = Time.time + Random.Range(0.5f, 1.6f); }
                 }
                 else if (noShip) { } // R13: never rev, never feed coal, never ship: the burn runs until it flames out
@@ -948,7 +959,9 @@ namespace GrandEngine
                     // spooling has paid already but not yet counted in Pushes) and about one item goes while it revs. Day 11 bots: with
                     // 9 coal a 4th push on the last 3 flamed out; whether 3 were left hung on push 3 beating the 7.5 s eat tick.
                     starving |= E.Count - 1 - Tune.PushCost(E.Pushes + (E.Spooling ? 1 : 0)) < 1;
-                    bool wantShip = E.Tell >= stopTell || E.Pushes >= maxPush || starving || !E.CanPush;
+                    // Office brief 8: no rev from inside the red unless the room the honest gauge shows (Closeness) fits the worst
+                    // red step, an over-rev (RedPushHi x 2.6 = 13 heat). Bot 20 meltdowns were all this: a rev from ~92 heat, limit 97-106.
+                    bool wantShip = E.Tell >= stopTell || E.Pushes >= maxPush || starving || TooHotToRev() || !E.CanPush;
                     if (wantShip && E.Pushes > 0 || starving) { shipping = true; In.FakePress(K.Ignite); pressT = Time.time; }
                     else if (E.CanPush) { target = Mathf.Clamp(E.WinCenter + Gauss() * shiftSd, 0.3f, 0.99f); In.FakePress(K.Gas); pressT = Time.time; }
                     else { shipping = true; In.FakePress(K.Ignite); pressT = Time.time; }
