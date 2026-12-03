@@ -72,3 +72,7 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 - Wear on dark bronze: **#8E7352** (Art; the Lead agreed 12-03), replacing #86673F. No brass rub on the HUD; the gauge cap stays as it is; the v02 edging is moot.
 - Before/after for the director's card: `reports/board/img/UI Designer - D1 clean-up v01.png` (`tools/ui-mockups/d1_cleanup_v01.py`, a pixel recolour of the D1 images inside hand-set boxes, true 1080p).
 - Names batch 3 v03: all 7 fit (see the name-limits doc).
+
+## Plainwork UI test sheet v01 (2026-12-03, PROPOSED look test)
+- Director GO (via Lead): Plainwork = worn ~100-year-old Rams/Braun/TE language for what the Master builds. Sheet: `reports/board/img/UI Designer - Plainwork test sheet v01.png` (HUD, build menu, D1 as nameplates, Ancient "Old Plainwork" glyph panel, locked-items strip). 4 Codex calls, logged in the source log.
+- Open notes: HUD shows one key row (not a multi-row grid); the build menu's hazard stripe is a second, dull yellow (stripes allowed); the red creatures are the layout scene's, not UI. Waiting on the director's read.
