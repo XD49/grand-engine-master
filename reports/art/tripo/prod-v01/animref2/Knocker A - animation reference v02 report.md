@@ -89,3 +89,10 @@ Target: the LEFT front figure of `codex_knocker_design3_artpass_v01.png`. The ha
 
 - Blender pose and renders: about 1 min.
 - Outputs: `idle_v04/wan14b_{smash,punch,walk}_idle_v04.gif/.mp4`, `wan14b_idle_contact_v04.png`, `wan14b_walk_side_s304.gif/.mp4` and `_contact.png`.
+
+### GM review, round 1 (2026-12-04): APPROVED for the board
+- Idle: matches design3's left figure. It reads as a heavy, lazy brute until it wakes.
+- Smash: approved. This is the clearest result and the timing reference.
+- Punch: approved as a reference. When it is animated, push the anticipation (a small pull-back) and add a hold at full reach.
+- Walk: this is a rig keyframe job. s303 = no usable result. s304 is kept only as a weight and stride-timing reference (walk-in-place, side-on).
+- Marked sheets: `idle_v04/wan14b_idle_contact_v04_gm1.png`, `idle_v04/wan14b_walk_side_s304_contact_gm1.png`.
