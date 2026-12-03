@@ -116,6 +116,11 @@
 - The fallen Governor pieces: collider or art only, and lane-safe positions.
 - The REV x-ray during the ruin: the Choke must not occlude the relic in the x-ray view.
 
+### 8a. Systems answers (12-04, office/systems 51149aa)
+1. **Wake:** the trigger is unchanged (the face's first ship). Each face swaps its ruin set for its woken set at the end of its rebuild. **New state: a saved `woken[4]` per face** (the code has only `SideOpen`), so a reload shows the right set in any order. This is a Coder task. The S ruin is seen for only ~2 min plus the title and menu shots, so the **frozen south engine is the title-screen image**.
+2. **Fallen Governor: ART ONLY, no collider** (no NavMesh: raiders and bots steer straight at their targets). Sink the pieces partly into the ground, **≥ 1.5 m from the walk lane and the stairs**. A solid piece would need a Systems path check first.
+3. **X-ray through the Choke:** the Choke stone uses **Section-compatible materials** (or a layer FCamCut hides during REV), the same as the engine stone. An Art rule; the Coder checks it when wiring.
+
 ## 9. What this changes in the lore (PROPOSED, to update after approval)
 - **Rebuild sequence v02:**
   - the crane now **lifts the fallen blocks out of its own cut** (no longer only from a talus fan below the stub), so each wake reveals that face's engine;
