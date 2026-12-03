@@ -42,7 +42,7 @@
 ## 3. Look (the Master's language)
 - **Material and fixings:** forged grey steel, bolted; the stripe only at the pinch point where a tong meets the belt.
 - **Never Ancient:** no bronze, no carved marks, no tick rings.
-- **The post:** squat, with a bolted gear box on top. The ring hub sits at ~1.1 m. The highest point, tongs included, stays **≤ 1.6 m** (below the Master's eye).
+- **The post:** squat, with a bolted gear box on top. The ring hub sits at ~1.2 m, so the carried ore clears the 0.92 m hopper rim (Art 3D, 12-04). The highest point, tongs included, stays **≤ 1.6 m** (below the Master's eye).
 - **The ring:** **6 open spokes** to a closed rim, never a solid disc, so the belt and items show from the build-view camera. Empty sockets show as bare bolted lugs.
 - **The tongs:** they hang on short drop rods, close at the in-side, ride round, and open at the out-side.
 - **Motion:** a steady, slow, level turn. In a yard full of them, they all turn together, like a works floor.
@@ -69,6 +69,6 @@
   - Older versions (Look brief v01/v02, Rebuild sequence v01) stay as history.
 
 ## 6. Open (flagged, not fixed)
-1. **Collisions from the overhanging ring** (two Turntables side by side, a Turntable next to a wall or a machine): Systems is solving this.
+1. **Collisions from the overhanging ring** (GM's look preference: gear-sync, with neighbours phase-locked, turning opposite ways and their tongs offset so they never meet; no height stagger, which would break the 1.6 m line and clutter the yard) (two Turntables side by side, a Turntable next to a wall or a machine): Systems is solving this.
 2. **Grab head numbers** for moving stacks of items with tongs: Systems.
 3. **The Lexicon / 06 - Names.md:** add "Turntable" when the director signs the name. Until then it is PROPOSED.
