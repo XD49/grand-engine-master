@@ -31,6 +31,12 @@
   - the head rungs move onto the cut's side wall;
   - the rocker columns and the hidden manifold from the v03 spec become these visible parts.
 
+### 1a. As approved on board v03 (Art office/art 8992eb62, GM APPROVED round 3)
+- **The tower bridge** is a **slender cast-bronze bridge** (deck 21.25–22.0 m, one open rib, open posts, bronze shoes on the cut walls), not a stone arch. A stone arch read as a doorway from 110 m.
+- **The stepped heads:** heads 1–4 step up **0 / 1.8 / 3.6 / 5.4 m** toward the back, with taller jackets and a piston rod from a crosshead. The crank, rods and deck are unchanged. In level line, cylinder 1 hid the rest from the front; stepped, all four are countable from 110 m (B8 PASS).
+  - **Lore (PROPOSED):** *the god's heads climb its arm as its body climbs to the crown; each head-tender stood one step above the last.*
+- **OPEN, flagged, not fixed:** the REV x-ray relic (the home team's) still has **level heads**. In world view the heads step; in the x-ray they don't. The home team decides whether the relic heads step to match. Until then the x-ray shows the true crank and the world view shows the stepped heads.
+
 ## 2. The crank pit in the Heart Court
 - Between the flywheel and cylinder 1 (o −8.0..−10.5, x ±2.5), the court floor drops to **2.0 m**, so the **crank throw and cylinder 1's connecting rod** swing in the open beside the turning flywheel.
 - This is the front-view engine read at 110 m and from the plaza: wheel, crank, rod, piston in one line.
