@@ -1,0 +1,3721 @@
+{
+ "summary": {
+  "idle": {
+   "frames": 90,
+   "feet_ok": 90,
+   "hammer_low_range": [
+    0.0,
+    0.0
+   ]
+  },
+  "walk": {
+   "frames": 40,
+   "max_contact_err": 0.0015,
+   "max_stance_gap": 0.0166,
+   "max_slide_per_frame": 0.0,
+   "slide_pairs": 41,
+   "min_swing_clearance_mid": 0.218,
+   "flat_stance_frames": 1,
+   "stance_leg_frames": 46,
+   "knee_min_stance": 0.26,
+   "hammer_min": 0.05,
+   "max_leg_short": 0.0,
+   "touchdown_offsets_m": {
+    "R": -1.287,
+    "L": -1.267
+   },
+   "hips_z_range": [
+    -0.135,
+    -0.065
+   ]
+  },
+  "smash": {
+   "frames": 53,
+   "feet_ok": 53,
+   "max_abs_gap": 0.0,
+   "hammer_min": 0.0,
+   "hammer_min_frame": 0,
+   "knee_min": 2.89,
+   "start_end_hammer": [
+    0.0,
+    0.0
+   ],
+   "hit_hammer_low": -0.0,
+   "hit_frames_around": [
+    2.6843,
+    2.0792,
+    1.5623,
+    0.295,
+    -0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  "punch": {
+   "frames": 41,
+   "feet_ok": 41,
+   "max_abs_gap": 0.0,
+   "hammer_min": 0.0,
+   "hammer_min_frame": 0,
+   "knee_min": 3.23,
+   "start_end_hammer": [
+    0.0,
+    0.0
+   ],
+   "reach_at_hit": 2.3,
+   "reach_hold": [
+    2.3,
+    2.296,
+    2.291
+   ]
+  }
+ },
+ "frames": {
+  "idle": [
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.692,
+    "frame": 0,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.688,
+    "frame": 1,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.684,
+    "frame": 2,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.679,
+    "frame": 3,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.673,
+    "frame": 4,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.667,
+    "frame": 5,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.66,
+    "frame": 6,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.653,
+    "frame": 7,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.646,
+    "frame": 8,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.638,
+    "frame": 9,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.629,
+    "frame": 10,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.62,
+    "frame": 11,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.611,
+    "frame": 12,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.602,
+    "frame": 13,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.592,
+    "frame": 14,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.585,
+    "frame": 15,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.578,
+    "frame": 16,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.571,
+    "frame": 17,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.564,
+    "frame": 18,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.557,
+    "frame": 19,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.55,
+    "frame": 20,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.544,
+    "frame": 21,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.537,
+    "frame": 22,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.53,
+    "frame": 23,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.524,
+    "frame": 24,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.518,
+    "frame": 25,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.512,
+    "frame": 26,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.507,
+    "frame": 27,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.502,
+    "frame": 28,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.497,
+    "frame": 29,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.492,
+    "frame": 30,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.488,
+    "frame": 31,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.485,
+    "frame": 32,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.482,
+    "frame": 33,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.479,
+    "frame": 34,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.477,
+    "frame": 35,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.475,
+    "frame": 36,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.473,
+    "frame": 37,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.473,
+    "frame": 38,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.472,
+    "frame": 39,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.472,
+    "frame": 40,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.473,
+    "frame": 41,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.474,
+    "frame": 42,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.476,
+    "frame": 43,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.478,
+    "frame": 44,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.48,
+    "frame": 45,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.483,
+    "frame": 46,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.487,
+    "frame": 47,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.491,
+    "frame": 48,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.495,
+    "frame": 49,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.5,
+    "frame": 50,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.505,
+    "frame": 51,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.51,
+    "frame": 52,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.516,
+    "frame": 53,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.521,
+    "frame": 54,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.527,
+    "frame": 55,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.534,
+    "frame": 56,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.54,
+    "frame": 57,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.547,
+    "frame": 58,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.554,
+    "frame": 59,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.56,
+    "frame": 60,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.567,
+    "frame": 61,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.574,
+    "frame": 62,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.581,
+    "frame": 63,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.588,
+    "frame": 64,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.595,
+    "frame": 65,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.601,
+    "frame": 66,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.608,
+    "frame": 67,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.616,
+    "frame": 68,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.625,
+    "frame": 69,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.633,
+    "frame": 70,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.641,
+    "frame": 71,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.649,
+    "frame": 72,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.656,
+    "frame": 73,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.663,
+    "frame": 74,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.67,
+    "frame": 75,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.675,
+    "frame": 76,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.681,
+    "frame": 77,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.685,
+    "frame": 78,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.69,
+    "frame": 79,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.693,
+    "frame": 80,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.696,
+    "frame": 81,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.698,
+    "frame": 82,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.7,
+    "frame": 83,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.701,
+    "frame": 84,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.701,
+    "frame": 85,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.7,
+    "frame": 86,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.699,
+    "frame": 87,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.697,
+    "frame": 88,
+    "feet_ok": true,
+    "hammer_ok": true
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.695,
+    "frame": 89,
+    "feet_ok": true,
+    "hammer_ok": true
+   }
+  ],
+  "smash": [
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.573,
+    "frame": 0,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.58,
+     "L": 26.9
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.57,
+    "frame": 1,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.51,
+     "L": 26.83
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.564,
+    "frame": 2,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.34,
+     "L": 26.66
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.556,
+    "frame": 3,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.13,
+     "L": 26.46
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.55,
+    "frame": 4,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 2.96,
+     "L": 26.29
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.547,
+    "frame": 5,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 2.89,
+     "L": 26.22
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.548,
+    "frame": 6,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.26,
+     "L": 26.17
+    },
+    "hammer_mode": "lifted to 0"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0766,
+    "claw_reach": 0.55,
+    "frame": 7,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 4.23,
+     "L": 26.06
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.2165,
+    "claw_reach": 0.553,
+    "frame": 8,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 5.55,
+     "L": 25.92
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.3832,
+    "claw_reach": 0.557,
+    "frame": 9,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 6.99,
+     "L": 25.78
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.6009,
+    "claw_reach": 0.566,
+    "frame": 10,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 8.31,
+     "L": 25.66
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.7956,
+    "claw_reach": 0.574,
+    "frame": 11,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 9.27,
+     "L": 25.59
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.8784,
+    "claw_reach": 0.578,
+    "frame": 12,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 9.64,
+     "L": 25.56
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.907,
+    "claw_reach": 0.546,
+    "frame": 13,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 10.25,
+     "L": 25.44
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.5324,
+    "claw_reach": 0.52,
+    "frame": 14,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 10.76,
+     "L": 25.35
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.8924,
+    "claw_reach": 0.502,
+    "frame": 15,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 11.15,
+     "L": 25.28
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.4392,
+    "claw_reach": 0.49,
+    "frame": 16,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 11.42,
+     "L": 25.23
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.2784,
+    "claw_reach": 0.483,
+    "frame": 17,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 11.59,
+     "L": 25.2
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.2473,
+    "claw_reach": 0.48,
+    "frame": 18,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 11.65,
+     "L": 25.19
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.2411,
+    "claw_reach": 0.485,
+    "frame": 19,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 11.65,
+     "L": 25.19
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.2288,
+    "claw_reach": 0.496,
+    "frame": 20,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 11.65,
+     "L": 25.19
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.2184,
+    "claw_reach": 0.51,
+    "frame": 21,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 11.65,
+     "L": 25.19
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.2132,
+    "claw_reach": 0.524,
+    "frame": 22,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 11.65,
+     "L": 25.19
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.212,
+    "claw_reach": 0.529,
+    "frame": 23,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 11.65,
+     "L": 25.19
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.2014,
+    "claw_reach": 0.513,
+    "frame": 24,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 11.42,
+     "L": 25.7
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.2708,
+    "claw_reach": 0.471,
+    "frame": 25,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 10.73,
+     "L": 27.24
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.6843,
+    "claw_reach": 0.406,
+    "frame": 26,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 9.6,
+     "L": 29.87
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 2.0792,
+    "claw_reach": 0.329,
+    "frame": 27,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 8.07,
+     "L": 33.77
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 1.5623,
+    "claw_reach": 0.325,
+    "frame": 28,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 8.82,
+     "L": 35.04
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.295,
+    "claw_reach": 0.312,
+    "frame": 29,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 11.24,
+     "L": 39.06
+    },
+    "hammer_mode": "free"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.301,
+    "frame": 30,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 16.31,
+     "L": 46.76
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.317,
+    "frame": 31,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 15.99,
+     "L": 46.46
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.33,
+    "frame": 32,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 15.72,
+     "L": 46.21
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.34,
+    "frame": 33,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 15.52,
+     "L": 46.02
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.348,
+    "frame": 34,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 15.37,
+     "L": 45.89
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.352,
+    "frame": 35,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 15.29,
+     "L": 45.81
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.353,
+    "frame": 36,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 15.26,
+     "L": 45.78
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.352,
+    "frame": 37,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 14.69,
+     "L": 44.95
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.348,
+    "frame": 38,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.37,
+     "L": 42.97
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.345,
+    "frame": 39,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 11.81,
+     "L": 40.54
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.35,
+    "frame": 40,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 10.39,
+     "L": 38.25
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.356,
+    "frame": 41,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 9.38,
+     "L": 36.57
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.358,
+    "frame": 42,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 8.99,
+     "L": 35.91
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.364,
+    "frame": 43,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 8.82,
+     "L": 35.64
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.381,
+    "frame": 44,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 8.37,
+     "L": 34.92
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.406,
+    "frame": 45,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 7.72,
+     "L": 33.87
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.435,
+    "frame": 46,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 6.96,
+     "L": 32.62
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.467,
+    "frame": 47,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 6.15,
+     "L": 31.29
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.499,
+    "frame": 48,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 5.37,
+     "L": 29.97
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.528,
+    "frame": 49,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 4.67,
+     "L": 28.77
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.551,
+    "frame": 50,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 4.1,
+     "L": 27.8
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.567,
+    "frame": 51,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.72,
+     "L": 27.14
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.573,
+    "frame": 52,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.58,
+     "L": 26.9
+    },
+    "hammer_mode": "rest"
+   }
+  ],
+  "punch": [
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.573,
+    "frame": 0,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.58,
+     "L": 26.9
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.578,
+    "frame": 1,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.49,
+     "L": 26.81
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.587,
+    "frame": 2,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.32,
+     "L": 26.65
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.592,
+    "frame": 3,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.23,
+     "L": 26.56
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.516,
+    "frame": 4,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.26,
+     "L": 26.86
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.326,
+    "frame": 5,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.33,
+     "L": 27.64
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.076,
+    "frame": 6,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.42,
+     "L": 28.71
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": -0.088,
+    "frame": 7,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.53,
+     "L": 29.9
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": -0.23,
+    "frame": 8,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.64,
+     "L": 31.0
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": -0.327,
+    "frame": 9,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.72,
+     "L": 31.81
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": -0.363,
+    "frame": 10,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.75,
+     "L": 32.13
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": -0.383,
+    "frame": 11,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.76,
+     "L": 32.34
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": -0.428,
+    "frame": 12,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.79,
+     "L": 32.81
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": -0.471,
+    "frame": 13,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.81,
+     "L": 33.28
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": -0.491,
+    "frame": 14,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.82,
+     "L": 33.49
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.002,
+    "frame": 15,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 6.21,
+     "L": 32.29
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 1.888,
+    "frame": 16,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.21,
+     "L": 29.09
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 1.991,
+    "frame": 17,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.21,
+     "L": 29.09
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 2.3,
+    "frame": 18,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.21,
+     "L": 29.09
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 2.3,
+    "frame": 19,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.21,
+     "L": 29.09
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 2.299,
+    "frame": 20,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.21,
+     "L": 29.09
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 2.298,
+    "frame": 21,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.21,
+     "L": 29.09
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 2.297,
+    "frame": 22,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.21,
+     "L": 29.09
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 2.296,
+    "frame": 23,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.21,
+     "L": 29.09
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 2.294,
+    "frame": 24,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.21,
+     "L": 29.09
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 2.293,
+    "frame": 25,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.21,
+     "L": 29.09
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 2.292,
+    "frame": 26,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.21,
+     "L": 29.09
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 2.291,
+    "frame": 27,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.21,
+     "L": 29.09
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 2.291,
+    "frame": 28,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.21,
+     "L": 29.09
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 2.271,
+    "frame": 29,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 13.02,
+     "L": 29.04
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 2.211,
+    "frame": 30,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 12.49,
+     "L": 28.91
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 2.11,
+    "frame": 31,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 11.7,
+     "L": 28.71
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 1.969,
+    "frame": 32,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 10.71,
+     "L": 28.47
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 1.789,
+    "frame": 33,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 9.58,
+     "L": 28.2
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 1.578,
+    "frame": 34,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 8.39,
+     "L": 27.93
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": 0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 1.347,
+    "frame": 35,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 7.19,
+     "L": 27.66
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 1.114,
+    "frame": 36,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 6.07,
+     "L": 27.42
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.899,
+    "frame": 37,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 5.08,
+     "L": 27.21
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": 0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": -0.0,
+    "claw_reach": 0.723,
+    "frame": 38,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 4.29,
+     "L": 27.05
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.609,
+    "frame": 39,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.77,
+     "L": 26.94
+    },
+    "hammer_mode": "rest"
+   },
+   {
+    "gap_R": -0.0,
+    "sole_lift_R": 0.042,
+    "gap_L": -0.0,
+    "sole_lift_L": 0.0426,
+    "hammer_low": 0.0,
+    "claw_reach": 0.573,
+    "frame": 40,
+    "feet_ok": true,
+    "hammer_ok": true,
+    "knee_bend": {
+     "R": 3.58,
+     "L": 26.9
+    },
+    "hammer_mode": "rest"
+   }
+  ],
+  "walk": [
+   {
+    "frame": 0,
+    "hips_z": -0.1283,
+    "hammer_low": 0.1136,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 0.26,
+     "s": -1.287,
+     "short": 0.0,
+     "beta": 34.17,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.729,
+     "flat": false,
+     "contact_y": -1.0955
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "toe",
+     "kap": 77.09,
+     "s": -0.0672,
+     "short": 0.0,
+     "beta": 25.23,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.5568,
+     "flat": false,
+     "contact_y": -1.193
+    }
+   },
+   {
+    "frame": 1,
+    "hips_z": -0.1333,
+    "hammer_low": 0.1509,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 4.99,
+     "s": -1.227,
+     "short": 0.0,
+     "beta": 30.37,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.6542,
+     "flat": false,
+     "contact_y": -1.0355
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "toe",
+     "kap": 83.31,
+     "s": -0.0072,
+     "short": 0.0,
+     "beta": 29.15,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.6354,
+     "flat": false,
+     "contact_y": -1.133
+    }
+   },
+   {
+    "frame": 2,
+    "hips_z": -0.135,
+    "hammer_low": 0.1822,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 7.97,
+     "s": -1.167,
+     "short": 0.0,
+     "beta": 27.39,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.594,
+     "flat": false,
+     "contact_y": -0.9755
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "toe",
+     "kap": 88.5,
+     "s": 0.0528,
+     "short": 0.0,
+     "beta": 32.83,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.7066,
+     "flat": false,
+     "contact_y": -1.073
+    }
+   },
+   {
+    "frame": 3,
+    "hips_z": -0.1333,
+    "hammer_low": 0.206,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 9.65,
+     "s": -1.107,
+     "short": 0.0,
+     "beta": 25.07,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.5459,
+     "flat": false,
+     "contact_y": -0.9155
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 91.95,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.087
+    }
+   },
+   {
+    "frame": 4,
+    "hips_z": -0.1283,
+    "hammer_low": 0.2211,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 10.28,
+     "s": -1.047,
+     "short": 0.0,
+     "beta": 23.29,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.5086,
+     "flat": false,
+     "contact_y": -0.8555
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 93.96,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.1817
+    }
+   },
+   {
+    "frame": 5,
+    "hips_z": -0.1206,
+    "hammer_low": 0.2274,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 10.07,
+     "s": -0.987,
+     "short": 0.0,
+     "beta": 21.98,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.4808,
+     "flat": false,
+     "contact_y": -0.7955
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 94.55,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.2824
+    }
+   },
+   {
+    "frame": 6,
+    "hips_z": -0.1108,
+    "hammer_low": 0.2254,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 9.2,
+     "s": -0.927,
+     "short": 0.0,
+     "beta": 21.06,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.4612,
+     "flat": false,
+     "contact_y": -0.7355
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 93.79,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.3873
+    }
+   },
+   {
+    "frame": 7,
+    "hips_z": -0.1,
+    "hammer_low": 0.2158,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 7.89,
+     "s": -0.867,
+     "short": 0.0,
+     "beta": 20.44,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.4477,
+     "flat": false,
+     "contact_y": -0.6755
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 91.73,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.494
+    }
+   },
+   {
+    "frame": 8,
+    "hips_z": -0.0892,
+    "hammer_low": 0.1998,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 6.38,
+     "s": -0.807,
+     "short": 0.0,
+     "beta": 20.01,
+     "contact_err": 0.0,
+     "gap": -0.0,
+     "sole_lift": 0.438,
+     "flat": false,
+     "contact_y": -0.6155
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 88.45,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.5821
+    }
+   },
+   {
+    "frame": 9,
+    "hips_z": -0.0794,
+    "hammer_low": 0.1784,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 4.93,
+     "s": -0.747,
+     "short": 0.0,
+     "beta": 19.62,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.4292,
+     "flat": false,
+     "contact_y": -0.5555
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 84.05,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.6504
+    }
+   },
+   {
+    "frame": 10,
+    "hips_z": -0.0717,
+    "hammer_low": 0.1527,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 3.84,
+     "s": -0.687,
+     "short": 0.0,
+     "beta": 19.12,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.4181,
+     "flat": false,
+     "contact_y": -0.4955
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 78.63,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.6559
+    }
+   },
+   {
+    "frame": 11,
+    "hips_z": -0.0667,
+    "hammer_low": 0.1236,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 3.35,
+     "s": -0.627,
+     "short": 0.0,
+     "beta": 18.37,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.4016,
+     "flat": false,
+     "contact_y": -0.4355
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 72.32,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.6366
+    }
+   },
+   {
+    "frame": 12,
+    "hips_z": -0.065,
+    "hammer_low": 0.0924,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 3.63,
+     "s": -0.567,
+     "short": 0.0,
+     "beta": 17.27,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.3774,
+     "flat": false,
+     "contact_y": -0.3755
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 65.29,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.6068
+    }
+   },
+   {
+    "frame": 13,
+    "hips_z": -0.0667,
+    "hammer_low": 0.0601,
+    "hammer": "hanging",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 4.73,
+     "s": -0.507,
+     "short": 0.0,
+     "beta": 15.77,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.3444,
+     "flat": false,
+     "contact_y": -0.3155
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 57.7,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.546
+    }
+   },
+   {
+    "frame": 14,
+    "hips_z": -0.0717,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 6.51,
+     "s": -0.447,
+     "short": 0.0,
+     "beta": 13.9,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.3031,
+     "flat": false,
+     "contact_y": -0.2555
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 49.76,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.4769
+    }
+   },
+   {
+    "frame": 15,
+    "hips_z": -0.0794,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 8.76,
+     "s": -0.387,
+     "short": 0.0,
+     "beta": 11.74,
+     "contact_err": 0.0,
+     "gap": -0.0,
+     "sole_lift": 0.2547,
+     "flat": false,
+     "contact_y": -0.1955
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 41.69,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.4006
+    }
+   },
+   {
+    "frame": 16,
+    "hips_z": -0.0892,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 11.23,
+     "s": -0.327,
+     "short": 0.0,
+     "beta": 9.39,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.2013,
+     "flat": false,
+     "contact_y": -0.1355
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 33.71,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.3188
+    }
+   },
+   {
+    "frame": 17,
+    "hips_z": -0.1,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 13.68,
+     "s": -0.267,
+     "short": 0.0,
+     "beta": 6.96,
+     "contact_err": 0.0,
+     "gap": -0.0,
+     "sole_lift": 0.145,
+     "flat": false,
+     "contact_y": -0.0755
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 26.1,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.2342
+    }
+   },
+   {
+    "frame": 18,
+    "hips_z": -0.1108,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 18.86,
+     "s": -0.207,
+     "short": 0.0,
+     "beta": 3.36,
+     "contact_err": 0.0008,
+     "gap": 0.0001,
+     "sole_lift": 0.0756,
+     "flat": false,
+     "contact_y": -0.0155
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 19.11,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.1502
+    }
+   },
+   {
+    "frame": 19,
+    "hips_z": -0.1206,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "stance",
+     "mode": "toe",
+     "kap": 53.3,
+     "s": -0.147,
+     "short": 0.0,
+     "beta": 13.8,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.3128,
+     "flat": false,
+     "contact_y": -1.2645
+    },
+    "L": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 13.03,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.0708
+    }
+   },
+   {
+    "frame": 20,
+    "hips_z": -0.1283,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "stance",
+     "mode": "toe",
+     "kap": 66.21,
+     "s": -0.087,
+     "short": 0.0,
+     "beta": 20.25,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.4526,
+     "flat": false,
+     "contact_y": -1.2045
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 8.14,
+     "s": -1.2672,
+     "short": 0.0,
+     "beta": 31.04,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.677,
+     "flat": false,
+     "contact_y": -1.0714
+    }
+   },
+   {
+    "frame": 21,
+    "hips_z": -0.1333,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "stance",
+     "mode": "toe",
+     "kap": 74.5,
+     "s": -0.027,
+     "short": 0.0,
+     "beta": 24.98,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.5508,
+     "flat": false,
+     "contact_y": -1.1445
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 12.09,
+     "s": -1.2072,
+     "short": 0.0,
+     "beta": 27.57,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.6058,
+     "flat": false,
+     "contact_y": -1.0114
+    }
+   },
+   {
+    "frame": 22,
+    "hips_z": -0.135,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "stance",
+     "mode": "toe",
+     "kap": 80.93,
+     "s": 0.033,
+     "short": 0.0,
+     "beta": 29.13,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.6339,
+     "flat": false,
+     "contact_y": -1.0845
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 14.73,
+     "s": -1.1472,
+     "short": 0.0,
+     "beta": 24.71,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.5457,
+     "flat": false,
+     "contact_y": -0.9514
+    }
+   },
+   {
+    "frame": 23,
+    "hips_z": -0.1333,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 84.38,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.0852
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 16.31,
+     "s": -1.0872,
+     "short": 0.0,
+     "beta": 22.36,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.4955,
+     "flat": false,
+     "contact_y": -0.8914
+    }
+   },
+   {
+    "frame": 24,
+    "hips_z": -0.1283,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 86.37,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.18
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 17.01,
+     "s": -1.0272,
+     "short": 0.0,
+     "beta": 20.47,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.4546,
+     "flat": false,
+     "contact_y": -0.8314
+    }
+   },
+   {
+    "frame": 25,
+    "hips_z": -0.1206,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 86.95,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.2823
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 16.98,
+     "s": -0.9672,
+     "short": 0.0,
+     "beta": 18.98,
+     "contact_err": 0.0,
+     "gap": -0.0,
+     "sole_lift": 0.4221,
+     "flat": false,
+     "contact_y": -0.7714
+    }
+   },
+   {
+    "frame": 26,
+    "hips_z": -0.1108,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 86.17,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.39
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 16.4,
+     "s": -0.9072,
+     "short": 0.0,
+     "beta": 17.83,
+     "contact_err": 0.0,
+     "gap": -0.0,
+     "sole_lift": 0.3966,
+     "flat": false,
+     "contact_y": -0.7114
+    }
+   },
+   {
+    "frame": 27,
+    "hips_z": -0.1,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 84.1,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.5002
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 15.43,
+     "s": -0.8472,
+     "short": 0.0,
+     "beta": 16.94,
+     "contact_err": 0.0,
+     "gap": -0.0,
+     "sole_lift": 0.3767,
+     "flat": false,
+     "contact_y": -0.6514
+    }
+   },
+   {
+    "frame": 28,
+    "hips_z": -0.0892,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 80.8,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.5819
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 14.3,
+     "s": -0.7872,
+     "short": 0.0,
+     "beta": 16.21,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.3601,
+     "flat": false,
+     "contact_y": -0.5914
+    }
+   },
+   {
+    "frame": 29,
+    "hips_z": -0.0794,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 76.37,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.6387
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 13.22,
+     "s": -0.7272,
+     "short": 0.0,
+     "beta": 15.53,
+     "contact_err": 0.0,
+     "gap": -0.001,
+     "sole_lift": 0.3446,
+     "flat": false,
+     "contact_y": -0.5314
+    }
+   },
+   {
+    "frame": 30,
+    "hips_z": -0.0717,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 70.92,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.6357
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 12.41,
+     "s": -0.6672,
+     "short": 0.0,
+     "beta": 14.79,
+     "contact_err": 0.0,
+     "gap": -0.0036,
+     "sole_lift": 0.3275,
+     "flat": false,
+     "contact_y": -0.4714
+    }
+   },
+   {
+    "frame": 31,
+    "hips_z": -0.0667,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 64.59,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.61
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 12.05,
+     "s": -0.6072,
+     "short": 0.0,
+     "beta": 13.86,
+     "contact_err": 0.0,
+     "gap": -0.006,
+     "sole_lift": 0.3066,
+     "flat": false,
+     "contact_y": -0.4114
+    }
+   },
+   {
+    "frame": 32,
+    "hips_z": -0.065,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 57.53,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.5632
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 12.25,
+     "s": -0.5472,
+     "short": 0.0,
+     "beta": 12.69,
+     "contact_err": 0.0,
+     "gap": -0.0085,
+     "sole_lift": 0.2798,
+     "flat": false,
+     "contact_y": -0.3514
+    }
+   },
+   {
+    "frame": 33,
+    "hips_z": -0.0667,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 49.92,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.5078
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 13.06,
+     "s": -0.4872,
+     "short": 0.0,
+     "beta": 11.21,
+     "contact_err": 0.0,
+     "gap": -0.0111,
+     "sole_lift": 0.2464,
+     "flat": false,
+     "contact_y": -0.2914
+    }
+   },
+   {
+    "frame": 34,
+    "hips_z": -0.0717,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 41.96,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.4441
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 14.39,
+     "s": -0.4272,
+     "short": 0.0,
+     "beta": 9.44,
+     "contact_err": 0.0,
+     "gap": -0.0138,
+     "sole_lift": 0.2062,
+     "flat": false,
+     "contact_y": -0.2314
+    }
+   },
+   {
+    "frame": 35,
+    "hips_z": -0.0794,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 33.86,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.3732
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 16.11,
+     "s": -0.3672,
+     "short": 0.0,
+     "beta": 7.44,
+     "contact_err": 0.0,
+     "gap": -0.0166,
+     "sole_lift": 0.16,
+     "flat": false,
+     "contact_y": -0.1714
+    }
+   },
+   {
+    "frame": 36,
+    "hips_z": -0.0892,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 25.87,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.2969
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 19.9,
+     "s": -0.3072,
+     "short": 0.0,
+     "beta": 4.45,
+     "contact_err": 0.0015,
+     "gap": -0.0129,
+     "sole_lift": 0.1023,
+     "flat": false,
+     "contact_y": -0.1114
+    }
+   },
+   {
+    "frame": 37,
+    "hips_z": -0.1,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 18.23,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.218
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "heel",
+     "kap": 24.29,
+     "s": -0.2472,
+     "short": 0.0,
+     "beta": 1.63,
+     "contact_err": 0.0001,
+     "gap": -0.0107,
+     "sole_lift": 0.0408,
+     "flat": true,
+     "contact_y": -0.0514
+    }
+   },
+   {
+    "frame": 38,
+    "hips_z": -0.1108,
+    "hammer_low": 0.05,
+    "hammer": "lifted clear",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 11.23,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.1397
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "toe",
+     "kap": 58.76,
+     "s": -0.1872,
+     "short": 0.0,
+     "beta": 15.43,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.349,
+     "flat": false,
+     "contact_y": -1.313
+    }
+   },
+   {
+    "frame": 39,
+    "hips_z": -0.1206,
+    "hammer_low": 0.0731,
+    "hammer": "hanging",
+    "R": {
+     "phase": "swing",
+     "mode": "air",
+     "kap": 5.14,
+     "s": null,
+     "short": 0.0,
+     "beta": 0.0,
+     "clearance": 0.0657
+    },
+    "L": {
+     "phase": "stance",
+     "mode": "toe",
+     "kap": 69.39,
+     "s": -0.1272,
+     "short": 0.0,
+     "beta": 20.86,
+     "contact_err": 0.0,
+     "gap": 0.0,
+     "sole_lift": 0.4661,
+     "flat": false,
+     "contact_y": -1.253
+    }
+   }
+  ]
+ }
+}

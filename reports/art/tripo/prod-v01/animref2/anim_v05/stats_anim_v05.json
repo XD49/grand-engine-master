@@ -1,0 +1,168 @@
+{
+ "fps": 30,
+ "rig": "unchanged rig v02 (12 bones, rigid weights, no ankle bone)",
+ "actions": {
+  "idle": {
+   "frames": [
+    0,
+    90
+   ],
+   "seconds": 3.0,
+   "loop": true,
+   "notes": "approved idle v05 breathing loop (3 s), hammer block resting at 0 on every frame (v05 had it 2 cm under); 0-90 (v04 idle was 0-60)"
+  },
+  "walk": {
+   "frames": [
+    0,
+    40
+   ],
+   "seconds": 1.33,
+   "loop": true,
+   "notes": "in place, contacts at 0 (right fwd) and 20 (left fwd), 1.8 m/s at 1.0x: play 1.33x for 2.4 m/s (same contract as v04); per-frame leg solve, contact point locked to the ground"
+  },
+  "smash": {
+   "frames": [
+    0,
+    52
+   ],
+   "seconds": 1.73,
+   "loop": false,
+   "notes": "hit frame 30 (1.00 s), 0-52 (same as v04); locked idle at both ends; feet flat on their idle spots every frame; hammer never under the ground, resting at 0 at the start and from the hit to the end"
+  },
+  "punch": {
+   "frames": [
+    0,
+    40
+   ],
+   "seconds": 1.33,
+   "loop": false,
+   "notes": "hit frame 18 (0.60 s), 0-40 (same as v04); claw reach 2.30 m; pull-back to 10, coil to 14, fires 14-18, holds the reach to 28; feet flat, hammer resting at 0 every frame"
+  },
+  "hit_react": {
+   "frames": [
+    0,
+    20
+   ],
+   "seconds": 0.67,
+   "loop": false,
+   "notes": "unchanged from v04 (starts from the rig's rest pose, not the locked idle)"
+  },
+  "death": {
+   "frames": [
+    0,
+    75
+   ],
+   "seconds": 2.5,
+   "loop": false,
+   "notes": "unchanged from v04 (starts from the rig's rest pose, not the locked idle)"
+  }
+ },
+ "hit_frames": {
+  "smash": {
+   "frame": 30,
+   "seconds": 1.0
+  },
+  "punch": {
+   "frame": 18,
+   "seconds": 0.6
+  }
+ },
+ "locked_idle": {
+  "hips_dz": -0.0973,
+  "knee_forward_deg": {
+   "R": 4.0,
+   "L": 26.7948
+  },
+  "shoulder_R_ry": -26.001,
+  "hammer_low_m": 0.0
+ },
+ "walk": {
+  "loop_frames": 40,
+  "stance_frames": 22,
+  "ground_speed_1x": 1.8,
+  "game_speed_133x": 2.4,
+  "knee_contact_deg": 10.0,
+  "knee_absorb_deg": 9.0,
+  "swing_knee_lift_deg": 34.0,
+  "feet_lateral_offset_m": {
+   "R": -0.08,
+   "L": 0.08
+  },
+  "hips": {
+   "roll": 3.0,
+   "yaw": 18.0,
+   "sway": 0.06,
+   "ry0": 2.0
+  },
+  "touchdown_offsets_m": {
+   "R": -1.287,
+   "L": -1.2672
+  },
+  "hammer_clearance_m": 0.05,
+  "foot_length_m": {
+   "R": 1.309,
+   "L": 1.322
+  }
+ },
+ "smash": {
+  "keys": [
+   0,
+   5,
+   12,
+   18,
+   23,
+   27,
+   30,
+   36,
+   42,
+   52
+  ],
+  "rest_frames": "0-5 and 30-52"
+ },
+ "punch": {
+  "timing": {
+   "back": 10,
+   "coil": 14,
+   "aim": 16,
+   "hit": 18,
+   "hold": 28,
+   "end": 40
+  },
+  "reach_target_m": 2.3,
+  "reach_m": 2.3,
+  "slide_at_hit_m": 0.0155,
+  "piston_m": 0.5
+ },
+ "wan_timing_ref": "refs5 (Wan 2.2 14B v05): smash lift ~1.0 s, top 2.0-2.25 s, impact ~3.0 s, recovery 4.0-4.5 s; punch draw-back ~0.75-1.0 s, out ~1.5 s, held",
+ "ground_px_480": {
+  "side": 429.2,
+  "threeq": 415.8
+ },
+ "cams": {
+  "side": {
+   "loc": [
+    -14.0,
+    -0.6,
+    3.4
+   ],
+   "ortho": 8.6
+  },
+  "threeq": {
+   "loc": [
+    -9.8,
+    -11.0,
+    3.6
+   ],
+   "ortho": 9.8,
+   "tgt": [
+    -0.8,
+    -0.6,
+    3.6
+   ]
+  }
+ },
+ "frames_rendered": 280,
+ "minutes": 0.6,
+ "fbx": "KnockerA_anim_v05.fbx",
+ "texture": "export/T_KnockerA_rig_v02.png (+ _emit), unchanged"
+}

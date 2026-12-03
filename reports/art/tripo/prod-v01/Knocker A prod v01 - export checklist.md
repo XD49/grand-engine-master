@@ -2,6 +2,21 @@
 
 Source: the director's Tripo Studio model (`studio-director-v01`), cleaned, rigged and animated by hand in Blender 5.1. No Tripo or Meshy credits.
 
+## anim v05: rig keyframe pass (in GM review, not yet approved; v04 below stays current until it is)
+
+- File: `export/KnockerA_anim_v05.fbx`. Same rig, mesh, axes, texture and export settings as v04. Source `PH_KnockerA_anim_v05.blend` (not in git), script `animref2/knocker_anim_v05.py`.
+- Rebuilt: `idle`, `walk`, `smash`, `punch`, keyed on the rig in Blender (Wan clips used for timing only). `hit_react` and `death` unchanged from v04.
+- Every frame is keyed (linear). Loops (`idle`, `walk`) carry a Cycles modifier.
+
+| Action | Frames | Loop | Change from v04 |
+|---|---|---|---|
+| idle | **0-90 (3.00 s)** | yes | **Length changed from 60 to 90 frames: the coder must update the idle range.** Director-approved idle v05 pose, both feet planted, hammer resting exactly on the floor (0.000 m) |
+| walk | 0-40 | yes | Same contract: contacts at 0 (right fwd) and 20 (left fwd), 1.8 m/s at 1x, play at 1.33x for 2.4 m/s. Planted foot locked to the floor (max error 0.002 m, no slide). Stance 22 of 40 frames per foot: both feet down 0-2 and 20-22 |
+| smash | 0-52 | no | Hit frame 30 unchanged: hammer on the floor at 0.000 m (v04: 0.02 m above). It never goes below the floor (v04 dipped 0.06 m). Feet flat on every frame |
+| punch | 0-40 | no | **Hit frame 18 unchanged, reach 2.30 m, now held at full reach to frame 28** (v04: to 24). Bigger pull-back at 10, coil at 14 |
+
+- Walk rig limit: there is no ankle bone and the feet are 1.3 m long, so a planted foot rolls on its heel and then on its toe claws. The sole dips up to 0.017 m under the floor while rolling. Adding an ankle bone is a rig change and needs an Art Director call.
+
 ## Files (the Office Lead decides how they reach the Unity coder)
 
 - **Current: `reports/art/tripo/prod-v01/export/KnockerA_anim_v04.fbx`**: armature + mesh + all 6 actions (adds `punch`). Same rig, mesh, axes and texture as rig v02.
