@@ -2,6 +2,15 @@
 
 Source: the director's Tripo Studio model (`studio-director-v01`), cleaned, rigged and animated by hand in Blender 5.1. No Tripo or Meshy credits.
 
+## anim v06: keyed from the director-approved AI reference picks v02 (in GM review, not yet approved; v04 stays current until it is)
+
+- File: `export/KnockerA_anim_v06.fbx`. Same rig, mesh, axes, texture and export settings as v04/v05. Source `PH_KnockerA_anim_v06.blend` (not in git), script `animref2/knocker_anim_v06.py`.
+- smash, punch and idle are the same as v05 (GM round 1: good, no change). `hit_react` and `death` are unchanged from v04.
+- **walk is now GM's 3-beat crutch walk.** Right foot contact at 0, then **the hammer plants on the floor from 8 to 16** like a third foot, then left foot contact at 20. While planted, the hammer's contact point is locked to the floor (within 0.003 m) and moves back with the ground (slide 0.0002 m/frame). It plants about 0.75 m wider than its idle rest spot. Same game contract: 0-40, contacts 0/20, 1.8 m/s at 1x, played at 1.33x.
+- If the game wants a dust puff or sound on the hammer plant, use walk frame 8.
+- **Idle is 0-90 (3.00 s)**, the same as v05, so the coder must update the idle range from 60.
+- Rig limit, GM call 12-04: no rig change. There is no ankle bone, so the long feet roll heel/toe in stance, with a sole dip of about 0.018 m. Revisit only if it shows in game.
+
 ## anim v05: rig keyframe pass (in GM review, not yet approved; v04 below stays current until it is)
 
 - File: `export/KnockerA_anim_v05.fbx`. Same rig, mesh, axes, texture and export settings as v04. Source `PH_KnockerA_anim_v05.blend` (not in git), script `animref2/knocker_anim_v05.py`.
