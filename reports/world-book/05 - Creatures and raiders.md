@@ -128,7 +128,7 @@ Sound writes `05 - Creatures and raiders - Sound.md`; the Glowplug's is `05a - G
 
 ## 11. Cross-check asks
 - **Systems (done, 2026-12-02):** rows right. The Knocker comes with the first nest: one herald Knocker guards it (your first sight of one); from 10 min after the nest is spotted a Knocker comes every 2nd raid, from 30 min every raid. Knocker hit tell 0.45 s wind-up; its pre-raid tell is 8 s (vs 5–7 s). Sound's 3-knock charge tell (~0.6 s): yes in principle, needs a Coder knob later. Siphons fight within 8 m and steal from belts, chests and the bar shelf. Nest: hp 45, gun ×0.2, spawns 3 Siphons every 10 s while hit; the next nest comes 15 min after a kill.
-- **UI (done, 2026-12-02):** on-screen words: Siphon, Glowplug, Knocker, **nest** (never "burrow" on screen), "H  To arms", "Quiet again", **"Get to / Hold the east seal"**, **"SEAL CRACKS"**.
+- **UI (done, 2026-12-02):** on-screen words: Siphon, Glowplug, Knocker, **nest** (never "burrow" on screen; **superseded 12-03: the nest is "Sump" on screen**, of-gm-nest-name), "H  To arms", "Quiet again", **"Get to / Hold the east seal"**, **"SEAL CRACKS"**.
 - **Two reds, on purpose:** the Knocker's world glow is danger red `#FF3B2E` (Art); the HUD's enemy marker red `#E8553C` (Locked, all enemies) is a different red. They are two on purpose: one lives in the world, one on the HUD.
 
 ## 12. PROPOSED (new, for cards)
