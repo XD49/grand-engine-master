@@ -71,7 +71,7 @@
   - Older versions (Look brief v01/v02, Rebuild sequence v01) stay as history.
 
 ## 6. Open (flagged, not fixed)
-1. **Collisions: SOLVED by Systems** (rules v01): the rim stays in its own tile, hinged fingers reach out, and neighbours gear-sync. That matches GM's look preference.
+1. **Collisions: SOLVED by Systems** (rules v01): the rim stays in its own tile, hinged fingers reach out, and neighbours gear-sync. That matches GM's look preference. **Confirmed working in play** (office/systems 724b66c2): no jams, because direction comes from the tile colour. Hard limits for Art: **rim radius ≤ 0.5 m** (target 0.45), **tong head ≤ 0.25 m wide**.
 2. **Grab head numbers** for moving stacks of items with tongs: Systems.
 3. **The Lexicon / 06 - Names.md:** add "Turntable" when the director signs the name. Until then it is PROPOSED.
 
