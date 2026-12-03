@@ -42,5 +42,7 @@ The director, on the silhouettes sheet: "keep crown E and take pick 4's tall tow
 
 ## Next (Job 2, after the director picks)
 1. Render the signed shape from the 3 standard cameras.
-2. Have Codex paint 3-4 detail directions directly over those renders: Ancient stone with bronze, Old Plainwork panels on the lever boxes and service plates only, heavy cast iron, and a mix.
+2. Have Codex paint 3 detail directions directly over those renders, all in the concept gallery look: carved Ancient stone with dark bronze, heavy cast iron, and a mix.
+   - The director dropped Plainwork on 2026-12-03 ("dieter ram style doesnt work. Go back to the concep gallery style"), so there is no Plainwork direction.
+   - L13 and L21 stay as they were.
 3. The director picks one; Art builds it back into Blender as modules and textures.
