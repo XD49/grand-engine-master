@@ -32,8 +32,8 @@ namespace GrandEngine
                 case Chest ch: if (!ch.Accepts(t)) return false; ch.Take(t, ch.origin); return true;
                 case Lab lab: if (!lab.Accepts(t)) return false; lab.Take(t, lab.origin); return true;
                 case EngineCore e:
-                    if (!(t == OreType.Coal || Ore.Raw(t)) || !e.HandFeed(t)) return false;
-                    if (via == Via.Hand) Tutorial.Ev("hand_in", t.ToString()); return true;
+                    if (!e.HandFeed(t)) return false; // the engine's own rule (HandAccepts: coal, ore, and mend parts; the HUD offers coal and ore)
+                    if (via == Via.Hand && (t == OreType.Coal || Ore.Raw(t))) Tutorial.Ev("hand_in", t.ToString()); return true;
             }
             return false;
         }
@@ -59,7 +59,7 @@ namespace GrandEngine
             if ((Via)c.dir == Via.Window) Telemetry.Log("window_put", "item", (c.a < 0 ? last : (OreType)c.a).ToString(), "n", n, "into", b.kind.ToString());
             return Done();
         }
-        static bool Fits(Building b, OreType t) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : b is EngineCore e && (t == OreType.Coal || Ore.Raw(t)) && e.HandAccepts(t);
+        static bool Fits(Building b, OreType t) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : b is EngineCore e && e.HandAccepts(t);
 
         static CmdResult ApplyTake(Cmd c)
         {

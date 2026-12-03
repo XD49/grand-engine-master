@@ -98,11 +98,11 @@ namespace GrandEngine
         static readonly string[] TreeOrder = { "u_window", "f_queue", "f_smelt", "u_forgive", "h_integ", "f_hot", "u_embers", "h_blast", "h_grace", "f_white" };
         void SpendPoints()
         {
-            if (EngineTree.Points <= 0) return;
+            if (EngineTree.Points <= 0 || Cmds.IsPending(CmdKind.EngineNode)) return; // day 11: a command, one at a time
             foreach (var id in TreeOrder)
             {
                 var n = EngineTree.Find(id);
-                if (EngineTree.CanTake(n)) { EngineTree.Take(n); Note($"ENGINE LEVEL {EngineTree.Level}: took {n.name}"); return; }
+                if (EngineTree.CanTake(n)) { Cmds.Send(new Cmd { kind = CmdKind.EngineNode, a = System.Array.IndexOf(EngineTree.Nodes, n) }); Note($"ENGINE LEVEL {EngineTree.Level}: took {n.name}"); return; }
             }
         }
 
@@ -181,7 +181,7 @@ namespace GrandEngine
         bool coalLine, oreLine, outputLine;
         int[] wantBuild = new int[Ore.All.Length], holdBuild = new int[Ore.All.Length]; float feedBlockT; // R1c: raw ore held back for the next building only
         bool HopperLow() => Tech.Done.Contains("automation") && E.State == EngineState.Idle && !E.Running && !E.QueueFull && E.ForgeIn < GameState.Hopper / 2;
-        int CarriedRawForEngine() => Mathf.Max(0, En.CountOf(OreType.Iron) - holdBuild[(int)OreType.Iron]) + Mathf.Max(0, En.CountOf(OreType.Copper) - holdBuild[(int)OreType.Copper]);
+        int CarriedRawForEngine() => Mathf.Max(0, Have(OreType.Iron) - holdBuild[(int)OreType.Iron]) + Mathf.Max(0, Have(OreType.Copper) - holdBuild[(int)OreType.Copper]);
         bool ReadyToBurn()
         {
             int needCoal = Mathf.Max(6, Mathf.RoundToInt(GameState.Capacity * 0.75f));
@@ -291,7 +291,7 @@ namespace GrandEngine
             var r = Craft.ForItem(t); if (r == null) return 0;
             int n = 0; foreach (var i in r.ins) n += CuBarsIn(i); return n;
         }
-        int CarriedCuForEngine() => Mathf.Max(0, En.CountOf(OreType.Copper) - holdBuild[(int)OreType.Copper]);
+        int CarriedCuForEngine() => Mathf.Max(0, Have(OreType.Copper) - holdBuild[(int)OreType.Copper]);
         bool CuLoadReady() => cuHungry && E.State == EngineState.Idle && !E.Running && E.ForgeInOf(OreType.Copper) < CuHalf && E.ForgeIn < GameState.Hopper && CarriedCuForEngine() > 0 && Time.time >= feedBlockT;
         int[] barNeed = new int[Ore.All.Length], wantFeed = new int[Ore.All.Length]; bool countBars = true;
         static bool IsBar(OreType t) => t == OreType.IronBar || t == OreType.CopperBar;
@@ -303,7 +303,7 @@ namespace GrandEngine
             var r = Craft.ForItem(t); if (r == null) return;
             foreach (var i in r.ins) AddRaw(i, n);
         }
-        int Surplus(OreType t) => Mathf.Max(0, En.CountOf(t) - Mathf.Max(want[(int)t], holdBuild[(int)t]));
+        int Surplus(OreType t) => Mathf.Max(0, Have(t) - Mathf.Max(want[(int)t], holdBuild[(int)t]));
 
         // ---------------- building plan ----------------
         class Plan { public string name; public BKind[] kinds; public System.Func<bool> ok, skip; public System.Func<IEnumerator> act; }
@@ -475,7 +475,7 @@ namespace GrandEngine
             yield return Place(BKind.Inserter, tiles[0], 0);
             for (int i = 1; i < tiles.Count - 1; i++)
             {
-                if (GameState.Stock[(int)BKind.Belt] <= 0) { Craft.Add(BKind.Belt); yield return WaitCraft(); }
+                if (GameState.Stock[(int)BKind.Belt] <= 0) { Cmds.CraftAdd(Craft.For(BKind.Belt)); yield return WaitCraft(); }
                 yield return Place(BKind.Belt, tiles[i], dirs[i]);
             }
             yield return Place(BKind.Inserter, tiles[tiles.Count - 1], 0);
@@ -581,7 +581,7 @@ namespace GrandEngine
             foreach (int s in new[] { 1, -1 }) if (CircuitRoom(x, s)) return s;
             return 0; // the gear line fits; the circuit line will not
         }
-        IEnumerator PlaceBelt(Vector2Int t, int dir) { if (GameState.Stock[(int)BKind.Belt] <= 0) { Craft.Add(BKind.Belt); yield return WaitCraft(); } yield return Place(BKind.Belt, t, dir); }
+        IEnumerator PlaceBelt(Vector2Int t, int dir) { if (GameState.Stock[(int)BKind.Belt] <= 0) { Cmds.CraftAdd(Craft.For(BKind.Belt)); yield return WaitCraft(); } yield return Place(BKind.Belt, t, dir); }
         IEnumerator GearLine()
         {
             var s = AsmLayout(); if (s == null) { Note("no room for the gear line"); yield break; }
@@ -658,7 +658,7 @@ namespace GrandEngine
             if (Craft.Queue.Count > 0) return false;
             // v8: a ready build plan comes before the next research (else research can eat the iron forever)
             var k0 = NeededKind();
-            if (k0.HasValue && Craft.CanMake(Craft.For(k0.Value))) { Craft.Add(k0.Value); Status = "crafting " + k0.Value; return true; }
+            if (k0.HasValue && Craft.CanMake(Craft.For(k0.Value))) { Cmds.CraftAdd(Craft.For(k0.Value)); Status = "crafting " + k0.Value; return true; }
             if (k0.HasValue && !RawOnly(Craft.For(k0.Value))) return false; // save the bars for the build; Gather() fetches what it needs
             // a raw-ore build (drill, inserter, chest, belt) doesn't share inputs with research (gears, bars): research crafts on meanwhile
             var n = NextResearch();
@@ -671,11 +671,11 @@ namespace GrandEngine
                     if (En.CountOf(kv.Key) >= kv.Value) continue;
                     var r = Craft.ForItem(kv.Key);
                     if (r != null && RawOnly(r)) continue; // bars come from the engine (Systems 12-02); hand-smelting starved the burns (bot25 05-34: 3 in 25 min)
-                    if (r != null && Craft.CanMake(r)) { Craft.Add(r); Status = "crafting " + r.name + " for research"; return true; }
+                    if (r != null && Craft.CanMake(r)) { Cmds.CraftAdd(r); Status = "crafting " + r.name + " for research"; return true; }
                 }
             }
             var k = NeededKind();
-            if (k.HasValue && Craft.CanMake(Craft.For(k.Value))) { Craft.Add(k.Value); Status = "crafting " + k.Value; return true; }
+            if (k.HasValue && Craft.CanMake(Craft.For(k.Value))) { Cmds.CraftAdd(Craft.For(k.Value)); Status = "crafting " + k.Value; return true; }
             return false;
         }
         static bool RawOnly(Craft.Recipe r) { if (r == null) return false; foreach (var t in r.ins) if (!Ore.Raw(t) && t != OreType.Coal) return false; return true; }
@@ -695,7 +695,8 @@ namespace GrandEngine
             foreach (var kk in p.kinds) if (GameState.Stock[(int)kk] <= 0) return false;
             return true;
         }
-        IEnumerator WaitCraft() { float t = 0; while (Craft.Queue.Count > 0 && t < 60f) { t += Time.deltaTime; yield return null; } }
+        // day 11: the craft is a command, so the queue fills on the next sim step: wait for it to apply first
+        IEnumerator WaitCraft() { yield return WaitCmds(); float t = 0; while (Craft.Queue.Count > 0 && t < 60f) { t += Time.deltaTime; yield return null; } }
 
         // ---------------- gathering ----------------
         IEnumerator Gather()
@@ -752,7 +753,8 @@ namespace GrandEngine
         IEnumerator TakeAll(Chest c)
         {
             yield return WalkTo(c.Centre, 3f);
-            for (int k = c.items.Count - 1; k >= 0; k--) En.Add(c.TakeAt(k));
+            // day 11: a take command (newest first, as before); the carry fills when the sim applies it
+            if (c && c.items.Count > 0) { Cmds.TakeOut(c.id, null, c.items.Count, Via.Hand); yield return WaitCmds(); }
             Telemetry.Log("chest_take", "item", "all", "n", En.carry.Count);
         }
 
@@ -810,12 +812,44 @@ namespace GrandEngine
             foreach (var spot in FeedSpots())
             {
                 yield return WalkTo(spot, 0.4f);
-                for (int j = En.carry.Count - 1; j >= 0; j--) if (Mends(En.carry[j]) && E.HandFeed(En.carry[j])) { En.RemoveAt(j); put++; }
+                for (int j = En.carry.Count - 1; j >= 0; j--) if (Mends(En.carry[j])) PlanPut(En.carry[j]);
+                int before = En.carry.Count; yield return SendPuts(); put += before - En.carry.Count;
                 if (MendCarried() == 0) break;
             }
             Note($"MEND (dark): fed {put} parts at integrity {GameState.Integrity:0}");
             if (put == 0) mendBlockT = Time.time + 20f; // couldn't feed: don't loop on it
             else mendBlockT = Time.time + 5f;
+        }
+
+        // ---- day 11: the bot's hand feed as commands ----
+        // A feed is planned item by item against the counts as they will be once the planned puts land (pend), then sent as Put
+        // commands in that order; the sim checks each again when it applies them (next step). What landed is the carry's drop.
+        readonly int[] pend = new int[System.Enum.GetValues(typeof(OreType)).Length];
+        readonly List<OreType> planned = new List<OreType>();
+        int Have(OreType t) => En.CountOf(t) - pend[(int)t]; // pend is all 0 outside a feed, so this is the plain count there
+        int ForgeInP => E.ForgeIn + pend[(int)OreType.Iron] + pend[(int)OreType.Copper] + pend[(int)OreType.Aurite];
+        int ForgeInOfP(OreType t) => E.ForgeInOf(t) + (Ore.Raw(t) ? pend[(int)t] : 0);
+        // would the engine take one more t after the planned ones (same rules as EngineCore.HandAccepts, with the planned counts)
+        bool WillTake(OreType t)
+        {
+            if (!E.HandAccepts(t)) return false;
+            if (t == OreType.Coal) return E.Running || E.Count + pend[(int)t] < GameState.Capacity;
+            if (Ore.Raw(t)) return ForgeInP < GameState.Hopper;
+            return true;
+        }
+        bool PlanPut(OreType t) { if (Have(t) <= 0 || !WillTake(t)) return false; pend[(int)t]++; planned.Add(t); return true; }
+        // send the plan (a run of the same ore is one command) and wait for the sim
+        IEnumerator SendPuts()
+        {
+            for (int i = 0; i < planned.Count; )
+            {
+                int k = i; while (k < planned.Count && planned[k] == planned[i]) k++;
+                Cmds.Put(E.id, planned[i], k - i, Via.Hand); i = k;
+            }
+            bool any = planned.Count > 0;
+            planned.Clear();
+            if (any) yield return WaitCmds();
+            System.Array.Clear(pend, 0, pend.Length); // after the wait: the carry has dropped by then
         }
 
         IEnumerator LoadEngineIfNear() { if (Mathf.Abs(P.z) < EngineCore.Half + 6.5f && E.State == EngineState.Idle) yield return LoadEngine(); }
@@ -827,10 +861,13 @@ namespace GrandEngine
             {
             yield return WalkTo(spot, 0.4f);
             Want();
+            // day 11: the puts are planned against the counts as they will be (pend) and sent as commands after the loop
+            var used = new bool[En.carry.Count];
             for (int pass = 0; pass < 2; pass++)
             for (int cuFirst = 0; cuFirst < 2; cuFirst++)
             for (int j = En.carry.Count - 1; j >= 0; j--)
             {
+                if (used[j]) continue;
                 var t = En.carry[j];
                 if (pass == 0 && (cuFirst == 0) != (t == OreType.Copper)) continue;
                 if (pass == 0 && !(Ore.Raw(t) && wantFeed[(int)t] > 0)) continue;
@@ -838,14 +875,15 @@ namespace GrandEngine
                 if (cuHungry && t == OreType.Copper)
                 {
                     // copper first, up to half the hopper, from anything not held for the next building
-                    if (E.ForgeInOf(OreType.Copper) < CuHalf && En.CountOf(t) > holdBuild[(int)t] && E.HandFeed(t)) { En.RemoveAt(j); put++; give--; }
+                    if (ForgeInOfP(OreType.Copper) < CuHalf && Have(t) > holdBuild[(int)t] && PlanPut(t)) { used[j] = true; give--; }
                     continue;
                 }
-                if (cuHungry && t == OreType.Iron && E.ForgeIn >= GameState.Hopper - Mathf.Max(0, CuHalf - E.ForgeInOf(OreType.Copper)) && CarriedCuForEngine() > 0) continue; // keep room for the copper we carry (a hard iron cap at half cost early burns ore: drills 19.3 vs 17.7 min, 09-12)
-                bool forced = feedFirst && raw && give > 0 && En.CountOf(t) > holdBuild[(int)t];
+                if (cuHungry && t == OreType.Iron && ForgeInP >= GameState.Hopper - Mathf.Max(0, CuHalf - ForgeInOfP(OreType.Copper)) && CarriedCuForEngine() > 0) continue; // keep room for the copper we carry (a hard iron cap at half cost early burns ore: drills 19.3 vs 17.7 min, 09-12)
+                bool forced = feedFirst && raw && give > 0 && Have(t) > holdBuild[(int)t];
                 bool ok = t == OreType.Coal || ((raw || t == OreType.Aurite) && Surplus(t) > 0) || forced || (raw && Power.Shape == 2 && !E.EverLit); // radial heat: the first fire takes any ore (nothing builds before it)
-                if (ok && E.HandFeed(t)) { En.RemoveAt(j); put++; if (raw) give--; }
+                if (ok && PlanPut(t)) { used[j] = true; if (raw) give--; }
             }
+            int before = En.carry.Count; yield return SendPuts(); put += before - En.carry.Count;
             }
             if (put > 0) Telemetry.Log("window_put", "item", "bot", "n", put, "into", "Engine");
             if (feedFirst && put == 0) feedBlockT = Time.time + 10f; // the hopper took nothing: don't loop on it
