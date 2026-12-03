@@ -55,6 +55,25 @@
 - **The look gain:** the Governor now **crowns** the towers instead of standing between them. Its top is about 36 m.
 - **Art's sweep result decides the numbers:** a full turn at the lowest revs and at full revs, with the closest gap reported. If the sweep shows a clash on v02, this rule is the fix for both v02 and v03b.
 
+### 4a. Sweep result and GM fix (12-04, Art office/art e6a55eef)
+- **Result on v02:** the Governor **cannot** turn 360°.
+  - The balls, arms and links hit all four towers (half shells, rings, flues; the balls also reach the well backs) from 17° to 73° in every quarter turn. Free swing is only ±16° around each diagonal.
+  - As-built gaps: balls 1.11 m, arms 1.32 m, links 1.35 m.
+  - The crown cage turns free (min 0.20 m). The exhaust pipes stop at 13 m; **the towers and their flues are the stacks in the way.**
+  - The risk in §4 is confirmed. **The fix is GM's pick: raise the Governor** (Art option 2), for both v02 and v03b.
+- **Rejected options:**
+  - **Ball reach ≤ 2.9 m:** it shrinks the crown to a toy between four 3 m towers and loses the "crown on the towers" read.
+  - **A fixed Governor with only the cage turning:** the director asked for a crown that turns, and the balls flying out *is* the rev read.
+- **The fix, as numbers (they replace the §4 numbers where they differ):**
+  1. **Measure from the highest fixed part within r 6 m** (tower top, rings, flue lip, folded crane head). On v02 that is the crane heads at ~31.6 m. Art reads the real top from the blend.
+  2. **Lowest turning part ≥ that top + 0.6 m (≈ 32.2 m), measured with the balls hanging at REST.** A flyball governor's balls hang lowest when slow and rise as they fly out, so the rest pose is the worst case, not full revs.
+  3. **Below that plane, nothing turning reaches past r 2.5 m:** the spindle, sleeve and cage only.
+  4. **Ball reach at full revs:** up to 4.5 m, which keeps the balls over the tower tops. The arms pivot from the spindle head above the plane.
+  5. **The cage:** keep it, but widen the gap to its tower rings to **≥ 0.3 m**. 0.20 m reads as touching at iso distance.
+  6. **The spindle rises from the 6×6 seat** (v03b) or the summit (v02) **through the cage to ~33 m.** The Governor head sits on top, with its top at ~36 m. No fixed link to the towers.
+- **The look gain:** the Governor **crowns** the four towers instead of being boxed in by them. From 110 m, the four stacks puff, with the turning crown above them.
+- **Art re-run:** the same sweep script on the fixed crown, at rest and at full revs, for v02 and v03b. The pass mark is ≥ 0.3 m at every angle, for the Governor and the cage.
+
 ## 5. Must NOT break (function check, plus new lines)
 All of v03 §4 still applies, plus:
 1. **The play floor is unchanged:**
