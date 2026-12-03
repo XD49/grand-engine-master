@@ -98,3 +98,8 @@ Lengths are GM's guesses; **Systems sets them in play.**
 6. **Whole and lit:** the tower is complete, the crane folds back, the top fire is lit, and that face's dot on the step row glows. The scars and worn edges remain. It has been rebuilt, not renewed.
 - **The crane's look:** cast dark bronze, pinned joints and shrink-fit rings, no bolts, rivets or welds. The chain is cast links. It has one counterweight block of stone, and its arms are thick. It is purely Ancient (no Master copy since 12-04), so its silhouette is free: cast and curved, never bolted angle iron.
 - **No figures** in the frames except the Master (placeholder) at the Lectern in frame 2, and the Hands only on side 3+ boards.
+
+## Where the crane lives (GM look call, 12-04, after a director question)
+- **The towers are not pistons.** Each face holds its cylinder (the arm). The corner towers are the exhausts and the order watch towers.
+- **Each tower is double-walled:** a central **flue** for the exhaust, then the cast **rung shaft** round it. The crane folds into a separate **crane well**: a vertical slot in the tower wall facing its face, apart from the flue. It pivots on the cast spine, and a cast dark-bronze **shutter** closes over it.
+- No locked position or function changes. Art's crane sheet adds a tower cut-away plan and the folded-in-the-well view.
