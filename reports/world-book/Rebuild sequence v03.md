@@ -89,6 +89,7 @@ Lengths are GM's guesses; **Systems sets them in play.**
 - **How it seats:** the crane swings it in, and it drops into place on the TDC beat of the 1-3-4-2 bar with one deep thud. Then the face's dots flash once.
 - **The player's part:** none. **There is no button, no prompt, no timing and no fail state.** The Master stands at the Lectern holding the lever and watches the god finish itself.
 - **Co-op:** everyone sees the same scene; no one has a role in it.
+  - **PROPOSED change, needs the director (brief 11 B7, world rule 6):** the camera moves only for the player who fired; the others get "Hold V to watch". See `explore/GM - Rebuild camera co-op v01.md`.
 - **Skip:** the same hold-to-skip as the rest of the rebuild, after the first time.
 
 
