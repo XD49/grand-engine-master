@@ -1,8 +1,8 @@
-# Rebuild camera in co-op v01 (brief 11 B7) — NEEDS THE DIRECTOR
+# Rebuild camera in co-op v01 (brief 11 B7) — question for the home Lead
 
 **Grand Mechanist, 2026-12-04.** Clashes with Rebuild sequence v03 (DECIDED, 781f0b2): §2 "the camera takes over (the F glide)", "no raid spawns", and §3a "Co-op: everyone sees the same scene". World rule 6: no shared camera, no global pause.
 
-## Proposal
+## Question for the home Lead: may we change it to this?
 1. **The camera moves only for the player who fired the lever.** They get the F glide, the first time unskippable (the director's "don't cut to fixed" stays, for them).
 2. **Every other player keeps their own camera and control.** A prompt shows: **"Hold V to watch"**. Holding it gives them the same glide; letting go returns their camera. They can watch, keep building or keep fighting.
 3. **Their first rebuild:** each player who hasn't seen that rebuild type gets the prompt with a soft pulse, never forced.
