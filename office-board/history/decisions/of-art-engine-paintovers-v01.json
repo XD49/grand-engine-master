@@ -1,0 +1,47 @@
+{
+  "dept": "art",
+  "details": [
+    "ART PICK C, the mix: it tells the story (an Ancient machine the Master is repairing), and smooth stone and bronze against rough bolted iron reads from the ground, from the Pulpit and at 110 m.",
+    "B turns into one dark iron mass, and from far away the crown blends into the towers.",
+    "A is calm and the bronze crown reads, but the body is all one stone, with little to catch the eye close up.",
+    "Towers at 19.5 m: in all 3 paint-overs the wide caps stand clear of the side frames, so the height reads fine. The grey box made it look worse than it is.",
+    "Slips Art flagged: in A and B Codex painted the workers' coats yellow (coats stay dark, the stripe band only). B's far view has fluted tower tops and has lost a step. A's glyph rows drift from plain circles and plus signs.",
+    "Office view: agree with C. It is also the only one where the crown stays the brightest, clearest shape from 110 m.",
+    "Next after your pick: Art builds the chosen detail back into Blender as modules and textures. You can also draw on the picture to mix parts (e.g. A's crown on C's body)."
+  ],
+  "images": [
+    {
+      "caption": "The locked grey box, then A stone + bronze, B cast iron, C the mix, each from the ground, the Pulpit and 110 m.",
+      "src": "img/art-engine-paintovers-v01.png"
+    }
+  ],
+  "options": [
+    {
+      "detail": "Art's pick",
+      "id": "c",
+      "label": "C: the mix (stone + bronze repaired with iron)"
+    },
+    {
+      "detail": "",
+      "id": "a",
+      "label": "A: Ancient stone + dark bronze"
+    },
+    {
+      "detail": "",
+      "id": "b",
+      "label": "B: heavy cast iron"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Mix parts or change: say what (or draw on it)"
+    }
+  ],
+  "order": 1,
+  "question": "Which detail direction for the engine?",
+  "recommended": "c",
+  "report": "reports/board/img/Art - Engine detail paint-overs v01.png (office/art aa0b4c3)",
+  "status": "pending",
+  "summary": "The shape is locked: crown E at +25%, towers 19.5 m, the beam and the Governor balls, on the signed v05 base (Art's locks v05: L31, L32, L33; only the exhaust stays DRAFT). Top row: the locked grey box from the ground, the Pulpit and 110 m. Under it, Codex paint-overs over those renders, each with an Art pass, in 3 directions. They design detail only: Blender stays the shape master, and where Codex let an outline drift, the grey box wins. A: Ancient stone + dark bronze, carved blocks worn smooth, circle and plus glyphs, bronze crown, balls, caps and bands. B: heavy cast iron, flanged tower sections, bolt rows, cast ribs, rust and soot. C: the mix, old carved stone and bronze repaired with bolted cast-iron plates, straps, caps and hoops.",
+  "title": "Engine detail paint-overs v01: 3 material directions"
+}
