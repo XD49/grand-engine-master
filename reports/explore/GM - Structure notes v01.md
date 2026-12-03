@@ -17,7 +17,7 @@ Director: opening side 4 is not the end. All four sides must run past a high pro
 - **Lore:** a god as big as the Sleeper can only be turned over by **all four arms firing together at full load**. One awake side is a pony engine; four sides at load make the starter. You are not just opening sides; you are **building up to the torque** that turns a mountain.
 - **The rule (shape; numbers are Systems'):** each face has a **load gauge** on the Lectern. A face is "at load" when, for a set time, it both
   - **takes in** its fuel and ore at the set rate (trays fed by line, not by hand), and
-  - **ships** its bars at the set rate (the shelf emptied by jibs as fast as it fills).
+  - **ships** its bars at the set rate (the shelf emptied by Turntables as fast as it fills).
 - **All four faces at load at once** for a held window, the **Vigil** (Systems' T12 word), opens the last ignition. One face dropping below load during the Vigil stops the count.
 - **Why it forces a rebuild:** each face's rate is set well above what the side's own ground can feed. The extra ore must come **from outposts by train** (§3). The player has to tear up the early spaghetti, lay a proper main line and balance four faces at once, which is Factorio's real endgame.
 - **Each face asks for its own stroke's goods** (from comment 6), so the four faces are not copies:

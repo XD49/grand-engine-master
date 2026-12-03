@@ -1,5 +1,7 @@
 # Logistics concepts v01
 
+> **DECIDED 12-04 (director): the Turntable replaces the inserter completely; see `world-book/Turntable v01.md`.** The inserter rows (Jib, Quick jib, Rocker, Pushrod) are superseded; the belt and other rows stand.
+
 **Grand Mechanist, 2026-12-03.** This answers the director's note on names batch 3 (answer **"b"**): *"we might need to come up with new concept for all of this logistic features … how other way can we transport item along the line? that fit the universe? also what can be our design of inserter which now called arm.. but still work similar with factorio"*.
 
 **Options only; nothing is locked.** Art draws them once this list is in. **Systems checks that every option keeps today's throughput and rules** (see §4). This note changes looks, lore and names, never numbers.
@@ -40,14 +42,14 @@ These follow from the picks above. The exact matches are as in v03, with Logisti
 | Now | New (GM pick) | Other | Lore / look | Note |
 |---|---|---|---|---|
 | Belt | **Drag chain** | Sled rail (§1 B) | §1 A | Techs: Better belts → **Heavy chain**; Fast belts → **Fast chain** |
-| Inserter | **Jib** | Pushrod | §2 A | Fast hands (×1.4 speed) → **Quick jib** (was "Long jib": reach is always 1, Systems 12-03) |
+| Inserter | ~~**Jib**~~ → **Turntable** (12-04) | Pushrod | §2 A | Fast hands (×1.4 speed) → **Quick jib** (was "Long jib": reach is always 1, Systems 12-03) |
 | Splitter | **Manifold** (as v03) | Chain fork | One flow in, two out | Fits a chain trough with a sprocket gate |
 | Assembler | **Fitter** | Machine bench | Fitters put engine parts together: a steel frame with clamps, a press and a turning chuck | "Machine shop" (the Automation tech) unlocks it |
 | Chest | **Parts bin** | Locker | A bolted steel bin with a hinged lid and a yellow stencil | "Crate" is out: it would blur with the **Service Crate** call-down |
 | Drill / Big drill | **Stamp / Big stamp** | Auger / Big auger | A steam **stamp** hammers the vein and breaks the ore loose (a real ore-mill machine) | Better drills → **Better stamps**; Deep drilling → **Deep stamping** (Systems: it needs a new name too). The hammer rhythm fits the twin-strike mining and Sound |
 | Gear | **Cog** | keep Gear | A cast steel cog | Short and plain. If picked, the mend list and the bearing text say "cog" too |
 | Circuit | **Coil** (as v02) | — | — | — |
-| Logistics (tech) | **Running gear** | Chain drives (clashes) | The moving parts that carry a turn along: chains, sprockets, jibs | Replaces "Belt drives" (v03). "Chain drives" is out: it clashes with tier 4's **Drive chain** part and with Heavy chain (Systems 12-03) |
+| Logistics (tech) | **Running gear** | Chain drives (clashes) | The moving parts that carry a turn along: chains, sprockets, Turntables | Replaces "Belt drives" (v03). "Chain drives" is out: it clashes with tier 4's **Drive chain** part and with Heavy chain (Systems 12-03) |
 | Lab, Automation, Electronics, Optics | Test bench, Machine shop, Coil winding, Lens grinding | as v03 | — | Unchanged |
 | Wall, Iron, Copper, Coal | **Kept** | — | Plain things, not Factorio's own words | The director can still ask for an ore pass (R8) |
 

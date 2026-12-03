@@ -55,7 +55,7 @@ They want anyone to tell at one look **"this is Ancient"** from **"this is the M
   - **They understand** fire, iron, levers, chains, cranks and patching.
   - **They copy without understanding** the rites: they feed, crank and shift because it works, not because they can read why.
   - The Master learns the old ways one service plate at a time. In the codex, a plate's marks come first, with the Master's plain reading under them.
-  - They may **copy an Ancient idea** (a swing crane becomes the Jib) but **never its material or its marks**. The circle, the plus and the tick rings stay Ancient.
+  - They may **copy an Ancient idea** (the Governor's level-turning ring becomes the Turntable) but **never its material or its marks**. The circle, the plus and the tick rings stay Ancient.
 
 ## 3. "One look" rules for Art
 | # | Ancient | The Master's |

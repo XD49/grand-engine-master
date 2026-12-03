@@ -1,5 +1,7 @@
 # Inserter options v01 (PROPOSED, for the director's pick)
 
+> **DECIDED 12-04 (director): the Turntable replaces the inserter completely; see `world-book/Turntable v01.md`.** Options A–D below are dropped and kept as history.
+
 **Grand Mechanist, 2026-12-04.** The director: *"Lets have some options first."*
 
 **Fixed for all options:**

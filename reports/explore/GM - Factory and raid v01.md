@@ -45,7 +45,7 @@ This is the director's big lever: **the best comfort features come from the fiel
 |---|---|---|
 | Copy and paste a build (blueprints) | **Patterns** | Foundry patterns: the wooden master shape you cast from. Found as Ancient patterns in ruins (Fittings) |
 | Ghost building (plan, then build) | **Chalk marks** | The Master chalks the ground before he builds |
-| Bulk jib upgrade (stack hand-over) | **Grab head** | A Fittings part |
+| Bulk Turntable upgrade (stack hand-over; was jib, 12-04) | **Grab head** | A Fittings part |
 | Build from a distance | **Builder's line** | Needs a Relic |
 | Auto-sort into parts bins | **Sorting gate** | A Fittings part |
 | The map shows live rates | **Rate gauges** | Ancient gauges, a Fittings part |

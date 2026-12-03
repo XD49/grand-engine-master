@@ -15,7 +15,7 @@
 
 ## 0. The idea in one line
 **The god rebuilds its own body.** Inside every tower stands an Ancient **swing crane**, cast in dark bronze. It is part of the heart, so it never broke; it lies folded in the stub. When the Master wakes a face, power runs up that tower's shaft. The crane unfolds and lifts the fallen stones back, **one course per firing beat**, in the 1-3-4-2 rhythm. The player *hears* the rebuild as the engine running.
-- **Why a crane:** the look brief already says the Master copied an Ancient swing crane as his **Jib**. This is where he saw it. The rebuild shows the player the Ancient tool behind their own.
+- **Why a crane:** it is the Ancients' own building tool, kept inside the god to rebuild its body. The Master never copied it (12-04: the Turntable, copied from the Governor, replaces the inserter; see Turntable v01). It is purely Ancient.
 - **How the stones know their place:** every Ancient block carries a hand-sized **course mark**: dots for its course, notches for its place in the ring. This is timing-mark writing, so it fits the no-letters rule. Art can show the marks on a lifted block.
 - **Why it isn't magic:** fire, pressure, chain and a cast crane. The Ancients built the body this way, and the god keeps the tools to rebuild it.
 
@@ -96,5 +96,5 @@ Lengths are GM's guesses; **Systems sets them in play.**
 4. **The lift:** one huge block hangs from the cast-link chain, ash streaming off it, its dot course mark visible. Two courses are already back.
 5. **The seat:** the block drops into place with a puff of ash and frost. The dry seam is hairline. The old burn rays are still on the stones.
 6. **Whole and lit:** the tower is complete, the crane folds back, the top fire is lit, and that face's dot on the step row glows. The scars and worn edges remain. It has been rebuilt, not renewed.
-- **The crane's look:** cast dark bronze, pinned joints and shrink-fit rings, no bolts, rivets or welds. The chain is cast links. It has one counterweight block of stone, and its arms are thick. It is the Ancient grandfather of the Master's Jib, so the silhouettes should rhyme, but the materials must not: the Ancient crane is cast and curved, while the Jib is bolted angle iron.
+- **The crane's look:** cast dark bronze, pinned joints and shrink-fit rings, no bolts, rivets or welds. The chain is cast links. It has one counterweight block of stone, and its arms are thick. It is purely Ancient (no Master copy since 12-04), so its silhouette is free: cast and curved, never bolted angle iron.
 - **No figures** in the frames except the Master (placeholder) at the Lectern in frame 2, and the Hands only on side 3+ boards.

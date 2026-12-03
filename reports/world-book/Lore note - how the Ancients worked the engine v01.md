@@ -34,7 +34,7 @@ The engine was built for **a crowd, not a man.** Each face had its own **order**
 - **Murals at each face's foot** show the crowd at work: faceless figures in feeding lines, the Listener at the wheel, one figure at the lever. They become readable once you have done the same job.
 
 ## 4. What changes now: one Master, not fifty
-- The Master does a crowd's work alone. **That is why he builds a factory:** belts and jibs are his feeding lines, and inserters are his takers. *The factory is the Master's crowd.*
+- The Master does a crowd's work alone. **That is why he builds a factory:** belts are his feeding lines, and Turntables (12-04) are his takers. *The factory is the Master's crowd.*
 - He is the tender at the lever **and** the Listener, with no keepers above him. That's why the crown is gone until side 4.
 - The Hands (T7) are the first time in a thousand years the engine has a crew again.
 
