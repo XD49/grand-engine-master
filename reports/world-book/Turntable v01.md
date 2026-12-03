@@ -3,7 +3,7 @@
 **Grand Mechanist, 2026-12-04.**
 - **The director has DECIDED** that the Turntable **replaces the inserter completely**: *"we remove the inserter away at all, so we don't have to have the same image as factorial."*
   - Options A–D in `explore/GM - Inserter options v01.md` (Jib, Ram, Wheel, Nodder) are **dropped**. They stay as history.
-- The name **"Turntable"** is GM's, PROPOSED; Systems agreed.
+- The name **"Turntable"** is **SIGNED 12-04** (director: *"I like the word turntable"*). **No Thai name**: English everywhere. The formal trademark check is OPEN, with the director's trademark call (alongside G4).
 - The numbers are Systems' (12-04). The collision rules are Systems' to solve (open, below).
 
 ## 1. What it is
@@ -73,7 +73,7 @@
 ## 6. Open (flagged, not fixed)
 1. **Collisions: SOLVED by Systems** (rules v01): the rim stays in its own tile, hinged fingers reach out, and neighbours gear-sync. That matches GM's look preference. **Confirmed working in play** (office/systems 724b66c2): no jams, because direction comes from the tile colour. Hard limits for Art: **rim radius ≤ 0.5 m** (target 0.45), **tong head ≤ 0.25 m wide**.
 2. **Grab head numbers** for moving stacks of items with tongs: Systems.
-3. **The Lexicon / 06 - Names.md:** add "Turntable" when the director signs the name. Until then it is PROPOSED.
+3. **The Lexicon / 06 - Names.md:** filed as SIGNED 12-04.
 
 ## 7. GM calls on Systems' Turntable rules v01 (12-04)
 - **The rim stays in its tile, with hinged fingers: YES.** It reads better than a big ring: the tongs reaching out is the "hands" moment.

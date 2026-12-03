@@ -44,6 +44,11 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 | **REV view** (team word) | The Master watches the working parts | The section camera while revving | Square cut, x-ray of one face | 12-02 gm-rev-camera-v2 |
 | **rev gauge** | The HUD dial copies the Ancients' tick script | On-screen gauge only | Lab-style dial | 12-02 rev-gauge-hud |
 
+### The factory
+| Name | Lore | Game | Art idea | Locked by |
+|---|---|---|---|---|
+| **Turntable** (replaces the inserter) | The Master's hands: he copied the fallen Governor's level-turning ring | The only item mover. 1×1, a 6-socket rim, and tongs on hinged fingers that reach to the tile behind and the tile ahead or beside. 2 → 3 → 6 tongs (never 4); gear-sync. No Thai name. **OPEN:** the formal trademark check (director, with G4) | Forged grey bolted steel, a closed 6-spoke ring, stripe at the pinch point only, ≤1.6 m | **SIGNED** 12-04 (director, via OL) |
+
 ### Raids and enemies
 | Name | Lore | Game | Art idea | Locked by |
 |---|---|---|---|---|
