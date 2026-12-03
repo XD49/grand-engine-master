@@ -340,10 +340,11 @@ namespace GrandEngine
             string from = fromNest ? $"the nest at the {SideName(RaidSide)}" : $"the {SideName(RaidSide)}";
             if (fr) { from += $" (front {fdeg:0} deg, {Fronts.Live[0].width:0} m" + (f2 > 0 ? $", 2nd front {fdeg2:0} deg" : "") + ")"; Telemetry.Log("front", "deg", fdeg, "w", Fronts.Live[0].width, "deg2", f2 > 0 ? fdeg2 : 999f, "holes_max", Fronts.HolesMax, "tell_far", tell); }
             if (!firstHintShown) { firstHintShown = true; Flash("They come when the engine is loud.", new Color(0.85f, 0.85f, 0.85f)); }
+            Sfx.RaidWarning(RaidSide); // the raid-start tell (Sound 12-03): once per raid, at the call; no horn, siren or shriek
             if (fr) Fronts.FarBeat(); // R3: the far beat (dust all along the front, the bank rises); the shriek waits for the near beat
             else
             {
-                Sfx.Squeal(true); IsoCamera.Kick(tellHeavy ? 0.4f : 0.2f);
+                IsoCamera.Kick(tellHeavy ? 0.4f : 0.2f); // the shriek is gone: the raid warning is the sound
                 RaidFx.Dust(Out(RaidSide) * EdgeFar, 6); RaidFx.Birds(Out(RaidSide) * (EdgeFar - 10f));
             }
             if (side2 >= 0) RaidFx.Dust(Out(side2) * EdgeFar, 3);
@@ -488,7 +489,6 @@ namespace GrandEngine
             Telemetry.Log("break_in", "side", SideName(SideOfPos(w.Centre)), "x", w.origin.x, "y", w.origin.y, "first", !alarmed, "t", Mathf.Round(T));
             if (alarmed) return;
             alarmed = true;
-            Sfx.RaidWarning(SideOfPos(w.Centre)); // was the horn Sfx.Alarm (retired 12-03)
             Flash($"BREAK-IN at the {SideName(SideOfPos(w.Centre))} wall", new Color(1f, 0.3f, 0.2f));
             if (w.wrecked) WreckMarker.MarkBreakIn(w); // a destroyed wall's ghost carries the red pin instead
         }
@@ -584,7 +584,7 @@ namespace GrandEngine
             BreachSide = side; BreachT = -BreachWarn; BreachWave = 0;
             BreachTotal = Mathf.Max(6, Mathf.RoundToInt(1.5f * RaidSizeNow));
             // #41: no flash; the objective line says "Get to the <side> seal" with a draining bar
-            Sfx.RaidWarning(side); IsoCamera.Kick(0.2f); // was the horn Sfx.Alarm (retired 12-03)
+            IsoCamera.Kick(0.2f); // no sound here (Sound 12-03: the raid warning plays once, at the raid call)
             Note($"BREACH started at the {SideName(side)} side ({BreachTotal} Siphons in 3 waves)");
             Telemetry.Log("breach_start", "side", SideName(side), "gleaners", BreachTotal);
             return true;

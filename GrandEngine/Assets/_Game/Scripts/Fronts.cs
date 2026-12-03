@@ -131,7 +131,7 @@ namespace GrandEngine
                 for (int i = -2; i <= 2; i++) RaidFx.Dust(d * (Far - 6f) + across * (f.width * 0.22f * i), 2);
                 RaidFx.Birds(d * (Far - 10f));
             }
-            Sfx.Squeal(true); IsoCamera.Kick(0.25f);
+            IsoCamera.Kick(0.25f); // the shriek is gone (Sound 12-03: the raid warning at the call is the sound)
         }
         public static void EndRaid() { foreach (var f in Live) if (f.bank) f.bank.Thin(); Live.Clear(); }
 
