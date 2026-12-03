@@ -40,6 +40,7 @@ namespace GrandEngine
             Belts.Dirty(); // rebuild days 4-6: any building can make or break a belt line (corners, feeds)
             if (b.id == 0) b.id = ++nextId;
             byId[b.id] = b;
+            b.asleep = false; b.Touch(); // day 8: the neighbours may have something new to do
         }
 
         public static void Unregister(Building b)
@@ -48,6 +49,7 @@ namespace GrandEngine
             all.Remove(b);
             Belts.Dirty();
             if (Get(b.id) == b) byId.Remove(b.id);
+            b.Touch();
         }
     }
 
@@ -62,6 +64,23 @@ namespace GrandEngine
         public int dir;
         public bool wrecked;
         public float hp = -1; // v8 slice 2: -1 = full health
+
+        // Rebuild day 8, sleep and wake: a building whose next ticks would do nothing (blocked, empty, full) goes to sleep and
+        // the sim skips it. Whatever could give it something to do wakes it at once (Touch: it and the buildings around it),
+        // so a factory runs exactly the same with sleep on or off (knob sim_sleep; SleepTests checks it).
+        [System.NonSerialized] public bool asleep;
+        public static bool SleepOn = true;
+        protected void Sleep() { if (SleepOn) asleep = true; }
+        public virtual void Wake() => asleep = false;
+        public void Touch()
+        {
+            if (this is EngineCore) return; // its neighbours (inserters on the trays and the shelf) never sleep
+            Wake();
+            if (foot != null) { foreach (var f in foot) for (int d = 0; d < 4; d++) WakeAt(f + Grid.Dirs[d]); return; }
+            for (int x = 0; x < size.x; x++) { WakeAt(new Vector2Int(origin.x + x, origin.y - 1)); WakeAt(new Vector2Int(origin.x + x, origin.y + size.y)); }
+            for (int y = 0; y < size.y; y++) { WakeAt(new Vector2Int(origin.x - 1, origin.y + y)); WakeAt(new Vector2Int(origin.x + size.x, origin.y + y)); }
+        }
+        void WakeAt(Vector2Int t) { var b = Grid.At(t); if (b != null && b != this) b.Wake(); }
         public float MaxHp => kind == BKind.Wall ? Fight.WallHp : kind == BKind.Chest ? Fight.ChestHp : Fight.BuildingHp;
         public float HpFrac => hp < 0 ? 1f : hp / MaxHp;
         // HUD v1 Alt labels (ui-alt-labels A): what the building holds (name, count, cap; cap 0 = no cap), or where it moves things
@@ -99,12 +118,12 @@ namespace GrandEngine
 
         // R on a placed 1-tile building turns it in place.
         public virtual bool CanRotate => kind == BKind.Belt || kind == BKind.Smelter || kind == BKind.Forge;
-        public void RotateInPlace() { if (!CanRotate || wrecked) return; dir = (dir + 1) % 4; transform.rotation = Grid.Rot(dir); Belts.Dirty(); }
-        public void TurnTo(int d) { dir = d & 3; transform.rotation = Grid.Rot(dir); Belts.Dirty(); }
+        public void RotateInPlace() { if (!CanRotate || wrecked) return; dir = (dir + 1) % 4; transform.rotation = Grid.Rot(dir); Belts.Dirty(); Touch(); }
+        public void TurnTo(int d) { dir = d & 3; transform.rotation = Grid.Rot(dir); Belts.Dirty(); Touch(); }
 
         public virtual bool CanTake(OreType t, Vector2Int from) => false;
         public virtual void Take(OreType t, Vector2Int from) { }
-        public virtual void Tick(float dt) { }
+        public virtual void Tick(float dt) => Sleep(); // day 8: nothing to do on its own (chests, racks, walls): ticks only when woken
         public virtual void Click() { }
         public virtual void OnWreck() { }
 
@@ -114,6 +133,7 @@ namespace GrandEngine
             var b = Grid.At(to);
             if (b == null || b.wrecked || !b.CanTake(t, from)) return false;
             b.Take(t, from);
+            b.Touch(); Grid.At(from)?.Touch(); // day 8: both ends changed
             return true;
         }
 
@@ -134,7 +154,7 @@ namespace GrandEngine
             if (wrecked) return;
             wrecked = true;
             OnWreck();
-            Belts.Dirty();
+            Belts.Dirty(); Touch();
             rends = GetComponentsInChildren<Renderer>();
             saved = new Material[rends.Length];
             if (charred == null) charred = Prim.Mat(new Color(0.09f, 0.08f, 0.08f), 0.05f);
@@ -146,8 +166,8 @@ namespace GrandEngine
         public void Repair()
         {
             if (!wrecked) return;
-            wrecked = false; hp = -1;
-            Belts.Dirty();
+            wrecked = false; hp = -1; asleep = false;
+            Belts.Dirty(); Touch();
             for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = saved[i];
             transform.localScale = Vector3.one;
             transform.rotation = Grid.Rot(dir);
@@ -166,6 +186,6 @@ namespace GrandEngine
             Power.Tick(dt);
             Sim.Advance(dt);
         }
-        void LateUpdate() => ItemDraw.DrawAll(); // days 4-6: belt and crossing items (day 7: instanced)
+        void LateUpdate() => ItemDraw.DrawAll(); // day 7: belt and crossing items, instanced, drawn between ticks
     }
 }

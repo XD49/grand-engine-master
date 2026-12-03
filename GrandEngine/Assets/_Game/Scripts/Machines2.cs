@@ -39,9 +39,9 @@ namespace GrandEngine
 
         public override bool CanRotate => false;
         public override bool CanTake(OreType t, Vector2Int from) => !Ore.Part(t) && items.Count < Tune.RackSlots;
-        public override void Take(OreType t, Vector2Int from) { items.Add(t); Version++; }
+        public override void Take(OreType t, Vector2Int from) { items.Add(t); Version++; Touch(); }
 
-        public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Version++; return t; }
+        public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Version++; Touch(); return t; }
 
         public override List<OreType> Drain() { var l = new List<OreType>(items); items.Clear(); Version++; return l; }
         public override void OnWreck() => Drain();
@@ -97,11 +97,12 @@ namespace GrandEngine
         {
             if (Useful(t)) { held.Add(t); lastCatch = Sim.Time; Version++; } // sim time (rebuild day 1)
             else EngineCore.I.AddFuel(t);
+            Touch();
         }
 
         public static ComboArm NextReady() { foreach (var a in All) if (!a.wrecked && a.Ready) return a; return null; }
 
-        public List<OreType> Unload() { var l = new List<OreType>(held); held.Clear(); lastCatch = Sim.Time; Version++; Kicks++; return l; }
+        public List<OreType> Unload() { var l = new List<OreType>(held); held.Clear(); lastCatch = Sim.Time; Version++; Kicks++; Touch(); return l; }
 
         public override List<OreType> Drain() { var l = new List<OreType>(held); held.Clear(); Version++; return l; }
         public override void OnWreck() => Drain();
@@ -132,12 +133,13 @@ namespace GrandEngine
         public override bool CanRotate => false;
         // v7.2: a filter (none lit = anything) and a limit, set in the chest window
         public readonly bool[] Filter = new bool[Ore.All.Length];
-        public int Limit = Cap;
+        int limit = Cap;
+        public int Limit { get => limit; set { limit = value; Touch(); } } // day 8: a new limit can wake the inserters around
         public bool Filtered { get { foreach (var f in Filter) if (f) return true; return false; } }
         public bool Accepts(OreType t) => items.Count < Limit && (!Filtered || Filter[(int)t]);
         public override bool CanTake(OreType t, Vector2Int from) => Accepts(t);
-        public override void Take(OreType t, Vector2Int from) { items.Add(t); Version++; }
-        public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Version++; return t; }
+        public override void Take(OreType t, Vector2Int from) { items.Add(t); Version++; Touch(); }
+        public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Version++; Touch(); return t; }
         public int CountOf(OreType t) { int n = 0; foreach (var x in items) if (x == t) n++; return n; }
 
         public override List<OreType> Drain() { var l = new List<OreType>(items); items.Clear(); Version++; return l; }
@@ -149,7 +151,7 @@ namespace GrandEngine
     public class Crossing : Building
     {
         // rebuild days 4-6: sim data only; CrossingView draws the tracks and ItemDraw the two lanes' items
-        class Lane { public OreType t; public float p; public int outDir; public bool busy; }
+        class Lane { public OreType t; public float p, lp; public int outDir; public bool busy; } // lp: p before the last tick (day 7 drawing)
         readonly Lane[] lanes = { new Lane(), new Lane() }; // 0: north-south, 1: east-west
 
         public static Crossing Make(Vector2Int tile)
@@ -189,16 +191,17 @@ namespace GrandEngine
         {
             int i = DirOf(origin - from);
             var l = lanes[i % 2];
-            l.busy = true; l.t = t; l.p = 0; l.outDir = i;
+            l.busy = true; l.t = t; l.p = 0; l.lp = 0; l.outDir = i;
+            Touch();
         }
 
         // for ItemDraw: lane j's item and where it is drawn
-        public bool LaneItem(int j, out OreType t, out Vector3 at)
+        public bool LaneItem(int j, float alpha, out OreType t, out Vector3 at)
         {
             var l = lanes[j]; t = l.t; at = default;
             if (!l.busy) return false;
             var d = Grid.Dirs[l.outDir];
-            at = Grid.ToWorld(origin) + new Vector3(d.x, 0, d.y) * (l.p - 0.5f) + Vector3.up * (l.outDir % 2 == 1 ? 0.34f : 0.26f);
+            at = Grid.ToWorld(origin) + new Vector3(d.x, 0, d.y) * (Mathf.Lerp(l.lp, l.p, alpha) - 0.5f) + Vector3.up * (l.outDir % 2 == 1 ? 0.34f : 0.26f);
             return true;
         }
 
@@ -215,12 +218,17 @@ namespace GrandEngine
                 int i = (turn + k) % 2;
                 var l = lanes[i]; var other = lanes[1 - i];
                 if (!l.busy) continue;
+                l.lp = l.p;
                 float next = Mathf.Min(1f, l.p + Tune.BeltSpeed * 0.8f * Omens.BeltMult * Tech.BeltMult * dt);
                 if (l.p <= Hold && next > Hold && InMiddle(other)) { l.p = Hold; continue; } // wait for the gap
                 if (l.p <= Hold && next > Hold) turn = 1 - i; // we went first; the other lane goes first next time
                 l.p = next;
-                if (l.p >= 1f && PushBelt(l.t, origin, origin + Grid.Dirs[l.outDir])) { l.busy = false; continue; }
+                if (l.p >= 1f && PushBelt(l.t, origin, origin + Grid.Dirs[l.outDir])) { l.busy = false; Touch(); continue; }
             }
+            // day 8: sleep when empty, or when every item sits at its exit with nowhere to go
+            bool idle = true;
+            foreach (var l in lanes) if (l.busy && (l.p < 1f || l.lp < 1f)) idle = false;
+            if (idle) Sleep();
         }
 
         public override List<OreType> Drain()
@@ -270,6 +278,7 @@ namespace GrandEngine
             if (Filter[(int)x] == on) return;
             Filter[(int)x] = on;
             FilterVersion++;
+            Touch();
         }
 
         public override void Tick(float dt)
@@ -278,7 +287,8 @@ namespace GrandEngine
             if (hand == null)
             {
                 t += dt;
-                if (t < Tune.InserterTime / Tech.InserterMult * 0.5f || front == null || front.wrecked) return;
+                if (t < Tune.InserterTime / Tech.InserterMult * 0.5f) return;
+                if (front == null || front.wrecked) { Nap(front); return; }
                 var back = Grid.At(Back);
                 if (back is BeltTile b && !b.wrecked)
                 {
@@ -311,13 +321,22 @@ namespace GrandEngine
                     int zone = -1; var zs = Layout.TraysOn && Layout.ShelfPick(origin, out zone) && zone >= 0 ? ec.ShelfZones() : null;
                     for (int i = 0; i < ec.output.Count; i++) if ((zs == null || zs[i] == zone) && Pass(ec.output[i]) && front.CanTake(ec.output[i], origin)) { hand = ec.output[i]; ec.output.RemoveAt(i); break; }
                 }
-                if (hand != null) t = 0;
+                if (hand != null) t = 0; else Nap(front);
             }
             else
             {
                 t += dt;
-                if (t >= Tune.InserterTime / Tech.InserterMult * 0.5f && Push(hand.Value, origin, Front)) { hand = null; t = 0; }
+                if (t >= Tune.InserterTime / Tech.InserterMult * 0.5f) { if (Push(hand.Value, origin, Front)) { hand = null; t = 0; } else Nap(front); }
             }
+        }
+
+        // day 8: nothing to pick or nowhere to put it: sleep until the back or the front changes. Not beside the engine (its
+        // trays and shelf change with every burn) or feeding a combo arm (what it catches changes with time).
+        void Nap(Building front)
+        {
+            var back = Grid.At(Back);
+            if (front is EngineCore || back is EngineCore || front is ComboArm) return;
+            Sleep();
         }
 
         public override List<OreType> Drain() { var l = new List<OreType>(); if (hand != null) l.Add(hand.Value); hand = null; return l; }

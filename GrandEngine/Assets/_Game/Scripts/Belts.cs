@@ -16,8 +16,13 @@ namespace GrandEngine
         public readonly List<BeltTile> tiles = new List<BeltTile>(); // from the head (back) to the end (front)
         public readonly List<OreType> t = new List<OreType>();      // items, the furthest along first
         public readonly List<float> gap = new List<float>();        // gap[0]: to the line end; gap[i]: to item i-1
+        public readonly List<float> moved = new List<float>();      // day 7: how far each item moved in the last tick (views draw between ticks)
         public float stalled;
+        public bool asleep; // day 8: empty, or backed up for 2 s with nothing moving; any change to it or around its end wakes it
+        public readonly List<Building> watchers = new List<Building>(); // everything beside its tiles (not its own tiles)
         public int Length => tiles.Count;
+        public void Wake() => asleep = false;
+        void Changed() { asleep = false; for (int i = 0; i < watchers.Count; i++) watchers[i].Wake(); }
         public BeltTile End => tiles[tiles.Count - 1];
         public int Count => t.Count;
 
@@ -44,7 +49,8 @@ namespace GrandEngine
         {
             var o = t[i];
             if (i + 1 < t.Count) gap[i + 1] += gap[i];
-            t.RemoveAt(i); gap.RemoveAt(i);
+            t.RemoveAt(i); gap.RemoveAt(i); moved.RemoveAt(i);
+            Changed();
             return o;
         }
 
@@ -68,33 +74,37 @@ namespace GrandEngine
             float g = (idx < 0 ? Length : ahead) - pos;
             int at2 = idx + 1;
             if (at2 < t.Count) gap[at2] -= g;
-            t.Insert(at2, o); gap.Insert(at2, g);
+            t.Insert(at2, o); gap.Insert(at2, g); moved.Insert(at2, pos - at); // drawn sliding in from where it entered
+            Changed();
         }
+
+        // day 7: where item k (at line position p) is drawn `alpha` (0..1) of the way from the last tick to the next
+        public float DrawPos(int k, float p, float alpha) => k < moved.Count ? p - moved[k] * (1f - alpha) : p;
 
         public void Tick(float dt)
         {
             if (dt > 0f) BeltTile.TickDt = dt;
             float step = BeltTile.Speed * dt, mPrev = step;
-            bool blocked = false;
+            bool blocked = false, any = false;
             for (int i = 0; i < t.Count; i++)
             {
                 if (i == 0)
                 {
-                    if (gap[0] - step > 0f) { gap[0] -= step; mPrev = step; continue; }
+                    if (gap[0] - step > 0f) { gap[0] -= step; mPrev = step; moved[0] = step; any |= step > 0f; continue; }
                     // reaches the end: hand it to whatever is in front, keeping the part of the step past the edge
                     float g0 = gap[0];
                     BeltTile.Carry = Mathf.Max(0f, step - g0);
                     var e = End;
-                    bool moved = Building.PushBeltFrom(t[0], e.origin, e.Front);
+                    bool pushed = Building.PushBeltFrom(t[0], e.origin, e.Front);
                     BeltTile.Carry = 0f;
-                    if (moved) { if (t.Count > 1) gap[1] += g0; t.RemoveAt(0); gap.RemoveAt(0); i--; continue; }
-                    gap[0] = 0f; mPrev = g0; blocked = true;
+                    if (pushed) { if (t.Count > 1) gap[1] += g0; t.RemoveAt(0); gap.RemoveAt(0); moved.RemoveAt(0); any = true; i--; continue; }
+                    gap[0] = 0f; mPrev = g0; moved[0] = g0; blocked = true; any |= g0 > 0f;
                     continue;
                 }
                 // follow the item ahead, never closer than Gap, never backwards
                 float m = Mathf.Min(step, Mathf.Max(0f, gap[i] + mPrev - BeltTile.Gap));
                 gap[i] += mPrev - m;
-                mPrev = m;
+                mPrev = m; moved[i] = m; any |= m > 0f;
             }
             stalled = blocked ? stalled + dt : 0f;
             if (blocked && !BeltTile.MachineWarned && stalled > 1.5f && End.FeedsMachine)
@@ -103,6 +113,9 @@ namespace GrandEngine
                 EngineCore.I?.Flash?.Invoke("BELTS CAN'T FEED MACHINES: PUT AN INSERTER BETWEEN", new Color(1f, 0.75f, 0.3f));
                 Telemetry.Log("hint_inserter");
             }
+            if (any) for (int w = 0; w < watchers.Count; w++) watchers[w].Wake();
+            // day 8: an empty line, or one backed up past the hint and the engineer's jam check, sleeps until something changes
+            if (t.Count == 0 || (blocked && !any && stalled > 2f && !(Grid.At(End.Front) is ComboArm))) asleep = Building.SleepOn;
         }
     }
 
@@ -124,7 +137,7 @@ namespace GrandEngine
         {
             dirty = false; Rebuilds++;
             // 1. every item, by the tile it is on now
-            var held = new Dictionary<BeltTile, List<KeyValuePair<float, OreType>>>();
+            var held = new Dictionary<BeltTile, List<(float at, OreType o, float mv)>>();
             foreach (var l in Lines)
             {
                 float p = l.Length;
@@ -133,8 +146,8 @@ namespace GrandEngine
                     p -= l.gap[k];
                     int ti = Mathf.Clamp(Mathf.FloorToInt(p), 0, l.Length - 1);
                     var tile = l.tiles[ti];
-                    if (!held.TryGetValue(tile, out var list)) held[tile] = list = new List<KeyValuePair<float, OreType>>();
-                    list.Add(new KeyValuePair<float, OreType>(p - ti, l.t[k]));
+                    if (!held.TryGetValue(tile, out var list)) held[tile] = list = new List<(float at, OreType o, float mv)>();
+                    list.Add((p - ti, l.t[k], k < l.moved.Count ? l.moved[k] : 0f));
                 }
                 foreach (var tile in l.tiles) if (tile) tile.line = null;
             }
@@ -155,62 +168,114 @@ namespace GrandEngine
                 var l = new BeltLine { id = ++nextId };
                 for (var c = head; c != null && c.line == null; c = next.TryGetValue(c, out var nx) ? nx : null) { c.line = l; c.index = l.tiles.Count; l.tiles.Add(c); }
                 // items back on, furthest along first
-                var items = new List<KeyValuePair<float, OreType>>();
-                foreach (var c in l.tiles) if (held.TryGetValue(c, out var hl)) foreach (var kv in hl) items.Add(new KeyValuePair<float, OreType>(c.index + Mathf.Clamp01(kv.Key), kv.Value));
-                items.Sort((x, y) => y.Key.CompareTo(x.Key));
+                var items = new List<(float at, OreType o, float mv)>();
+                foreach (var c in l.tiles) if (held.TryGetValue(c, out var hl)) foreach (var kv in hl) items.Add((c.index + Mathf.Clamp01(kv.at), kv.o, kv.mv));
+                items.Sort((x, y) => y.at.CompareTo(x.at));
                 float ahead = l.Length;
-                foreach (var kv in items) { l.t.Add(kv.Value); l.gap.Add(ahead - kv.Key); ahead = kv.Key; }
+                foreach (var kv in items) { l.t.Add(kv.o); l.gap.Add(ahead - kv.at); l.moved.Add(Mathf.Min(kv.mv, kv.at)); ahead = kv.at; }
                 Lines.Add(l);
             }
             foreach (var bt in all) if (!hasPrev.Contains(bt) && bt.line == null) Chain(bt);
             foreach (var bt in all) if (bt.line == null) Chain(bt);
+
+            // 4. day 8: only a line's end tile ticks (it moves the line); the line wakes everything beside it when it changes
+            foreach (var l in Lines)
+            {
+                foreach (var c in l.tiles)
+                {
+                    c.asleep = c != l.End;
+                    for (int d = 0; d < 4; d++)
+                    {
+                        var n = Grid.At(c.origin + Grid.Dirs[d]);
+                        if (n == null || (n is BeltTile nb && nb.line == l) || l.watchers.Contains(n)) continue;
+                        l.watchers.Add(n);
+                    }
+                }
+            }
         }
     }
 
-    // Day 4-6 stop-gap for drawing items (day 7 replaces it with one instanced draw per ore type): a pool of cubes placed every
-    // frame from the lines and the crossings. Reads the sim only.
+    // Day 7: belt and crossing items, read from the lines every frame and drawn as one instanced draw per ore type (no GameObject per
+    // item). Each item is drawn Sim.Alpha of the way through its last tick's move, so it glides at any frame rate and sim rate.
     public static class ItemDraw
     {
-        static readonly List<GameObject> pool = new List<GameObject>();
-        static readonly List<OreType> poolT = new List<OreType>();
-        static Transform root;
-        static int used;
+        const int Chunk = 1023;
+        static Mesh mesh;
+        static readonly Dictionary<OreType, Material> mats = new Dictionary<OreType, Material>();
+        static readonly Dictionary<OreType, List<Matrix4x4>> batch = new Dictionary<OreType, List<Matrix4x4>>();
+        static readonly Dictionary<OreType, Bounds> box = new Dictionary<OreType, Bounds>();
+        static readonly List<OreType> order = new List<OreType>();
+        static readonly Vector3 Size = Vector3.one * 0.3f;
+        public static int LastItems { get; private set; }
+        public static int LastDraws { get; private set; }
+
+        static Material MatFor(OreType t)
+        {
+            if (mats.TryGetValue(t, out var m) && m) return m;
+            m = new Material(Prim.Lit) { color = Ore.Color(t), enableInstancing = true, name = "Item_" + t };
+            m.SetFloat("_Smoothness", 0.3f);
+            m.SetFloat("_Metallic", 0f);
+            return mats[t] = m;
+        }
 
         static void Put(OreType t, Vector3 p)
         {
-            if (used == pool.Count)
-            {
-                pool.Add(Prim.Shape(PrimitiveType.Cube, "Item", root, Vector3.one * 0.3f, Vector3.zero, Ore.Color(t)));
-                poolT.Add(t);
-            }
-            var go = pool[used];
-            if (poolT[used] != t) { go.GetComponent<Renderer>().sharedMaterial = Prim.Mat(Ore.Color(t)); poolT[used] = t; }
-            if (!go.activeSelf) go.SetActive(true);
-            go.transform.position = p;
-            used++;
+            if (!batch.TryGetValue(t, out var l)) { batch[t] = l = new List<Matrix4x4>(); order.Add(t); }
+            if (l.Count == 0) box[t] = new Bounds(p, Size); else { var bb = box[t]; bb.Encapsulate(p); box[t] = bb; }
+            l.Add(Matrix4x4.TRS(p, Quaternion.identity, Size));
         }
 
-        public static void DrawAll()
+        // fills the per-ore lists (also used by the tests: no rendering)
+        public static void Collect(float alpha)
         {
-            if (!root) { root = new GameObject("BeltItems").transform; pool.Clear(); poolT.Clear(); }
+            foreach (var l in batch.Values) l.Clear();
             Belts.Ensure();
-            used = 0;
             foreach (var l in Belts.Lines)
             {
                 float p = l.Length;
                 for (int k = 0; k < l.t.Count; k++)
                 {
                     p -= l.gap[k];
-                    int ti = Mathf.Clamp(Mathf.FloorToInt(p), 0, l.Length - 1);
+                    float d = Mathf.Max(0f, l.DrawPos(k, p, alpha));
+                    int ti = Mathf.Clamp(Mathf.FloorToInt(d), 0, l.Length - 1);
                     var tile = l.tiles[ti];
-                    if (tile) Put(l.t[k], tile.ItemPos(p - ti));
+                    if (tile) Put(l.t[k], tile.ItemPos(d - ti));
                 }
             }
             var all = Grid.all;
             for (int i = 0; i < all.Count; i++)
                 if (all[i] is Crossing c && !c.wrecked)
-                    for (int j = 0; j < 2; j++) if (c.LaneItem(j, out var o, out var at)) Put(o, at);
-            for (int i = used; i < pool.Count; i++) if (pool[i].activeSelf) pool[i].SetActive(false);
+                    for (int j = 0; j < 2; j++) if (c.LaneItem(j, alpha, out var o, out var at)) Put(o, at);
+            int n = 0; foreach (var l in batch.Values) n += l.Count;
+            LastItems = n;
+        }
+
+        public static int Count(OreType t) => batch.TryGetValue(t, out var l) ? l.Count : 0;
+
+        public static void DrawAll()
+        {
+            Collect(Mathf.Clamp01(Sim.Alpha));
+            if (!mesh)
+            {
+                var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                mesh = g.GetComponent<MeshFilter>().sharedMesh;
+                Prim.Kill(g);
+            }
+            int draws = 0;
+            foreach (var t in order)
+            {
+                var l = batch[t];
+                if (l.Count == 0) continue;
+                var bb = box[t]; bb.Expand(1f);
+                var rp = new RenderParams(MatFor(t))
+                {
+                    shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On,
+                    receiveShadows = true,
+                    worldBounds = bb,
+                };
+                for (int s = 0; s < l.Count; s += Chunk) { Graphics.RenderMeshInstanced(rp, mesh, 0, l, Mathf.Min(Chunk, l.Count - s), s); draws++; }
+            }
+            LastDraws = draws;
         }
     }
 

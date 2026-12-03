@@ -126,5 +126,42 @@ namespace GrandEngine.Tests
             Belts.Ensure();
             Assert.AreEqual(1, Belts.Lines.Count, "mended, it joins again");
         }
+
+        // day 7: items are drawn from the lines, between ticks, one list per ore, with no GameObject per item
+        [Test]
+        public void Items_AreDrawnBetweenTicks_OneListPerOre()
+        {
+            var row = new List<BeltTile>();
+            for (int x = 0; x < 8; x++) row.Add(Belt(x, 0, 1)); // nothing in front: the line fills up and backs up
+            var from = Back(row[0]);
+            int fed = 0;
+            for (int i = 0; i < 160; i++)
+            {
+                var o = fed % 2 == 0 ? OreType.Iron : OreType.Copper;
+                if (row[0].CanTake(o, from)) { row[0].Take(o, from); fed++; }
+                var l = row[0].line; int n = l.Count;
+                var before = new List<float>(); for (int k = 0; k < n; k++) before.Add(l.PosOf(k));
+                TickAll(0.05f);
+                Assert.AreEqual(l.t.Count, l.moved.Count, "one move per item");
+                for (int k = 0; k < n; k++)
+                {
+                    float p = l.PosOf(k);
+                    Assert.AreEqual(before[k], l.DrawPos(k, p, 0f), 1e-4f, "alpha 0 draws it where it was");
+                    Assert.AreEqual(p, l.DrawPos(k, p, 1f), 1e-4f, "alpha 1 draws it where it is");
+                }
+            }
+            Assert.Greater(fed, 10);
+            ItemDraw.Collect(0.5f);
+            Assert.AreEqual(OnBelts(), ItemDraw.Count(OreType.Iron) + ItemDraw.Count(OreType.Copper));
+            Assert.AreEqual(OnBelts(), ItemDraw.LastItems);
+            Assert.IsNull(GameObject.Find("Item"), "no GameObject per item");
+
+            // a rebuild (any build nearby) keeps the last move, so nothing jumps
+            var line = row[0].line; var mid = new List<float>();
+            for (int k = 0; k < line.Count; k++) mid.Add(line.DrawPos(k, line.PosOf(k), 0.5f));
+            Belts.Dirty(); Belts.Ensure();
+            line = row[0].line;
+            for (int k = 0; k < line.Count; k++) Assert.AreEqual(mid[k], line.DrawPos(k, line.PosOf(k), 0.5f), 1e-4f);
+        }
     }
 }
