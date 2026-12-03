@@ -33,7 +33,14 @@ director picks R1/R2): F camera REV view, then B2, then the x-ray.
 ## NOW (2026-12-02 ~23:20) Lead queue after the restart: 1 v13 DONE, 2 integrity-0 plan SENT (waiting a/b/c + Fight.cs OK), 3 pile spec DONE, 4 sound trims, 5 hotbar icons + fonts
 - All uncommitted (the Lead commits): knobs.csv, BarDrop.cs, HudAlt.cs, PH_EngineOutline_s0_v13.fbx(+meta), shots in reports/playtest/notes/.
 
-## NOW (2026-12-03 ~04:30): PLAYTEST 3 items 1+2 DONE (after-ship voice + F entry idle), waiting for the Lead to commit.
+## NOW (2026-12-03 ~07:00): KNOCKER A PROD TEST done (test scene only), waiting for the Lead to commit. Playtest 3 = f842d07.
+- Art/Creatures/KnockerA/: KnockerA_anim_v03.fbx (Generic, scale 1, no anim compression, clips idle/walk/smash/hit_react/death,
+  smash event "Smash" at frame 30 = 1.000 s), T_ textures (Point, no mips, uncompressed), M_KnockerA_prod_v01.mat (URP Lit,
+  emission #FF3B2E x3), KnockerA_test.controller. Scene Assets/_Game/KnockerTest.unity (not in build settings) + Scripts/KnockerTest.cs.
+- Live Knocker (Gleaner brute) untouched. Setup/check scripts: scratchpad knocker_setup.cs, knocker_play.cs, knocker_play2.cs.
+- NEXT when the Lead sends the path: raid alarm Sfx.Alarm (Sfx.cs:194) -> the decided raid_warning sound.
+
+## Earlier NOW (2026-12-03 ~04:30): PLAYTEST 3 items 1+2 DONE (after-ship voice + F entry idle), waiting for the Lead to commit.
 - EngineCore: IdleRpm (idle_rpm 750, 0 = off) / HotRpm (idle_rpm_hot 1400 at the red start); HeatRpm(h), HeatRev(h), GaugeRpm(x), RevAt(rpm).
   IdleHold: from the catch until the first Q the needle sits at HeatRev(max(Heat, base)) (was CatchRev 0.18 then falling to 0 = 205 rpm).
 - FCamCut.HeatSpin: with idle_rpm on, = NeedleSpin(HeatRev(h)) above base, scaled by h/base below (pistons match the needle; no jump at the catch).
