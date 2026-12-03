@@ -1,0 +1,22 @@
+{
+ "nt": 3,
+ "layout": "row",
+ "same": false,
+ "turn_s": 2.5,
+ "s_per_item": 0.833,
+ "rim_r": 0.45,
+ "tong_head_w": 0.24,
+ "max_z": {
+  "OreItem": 1.122,
+  "TT": 1.325
+ },
+ "min_tong_gap": 0.702,
+ "min_finger_gap": 0.229,
+ "clash_frames": 0,
+ "closest_t": 1.6,
+ "hero_t": 1.6,
+ "gauge_label_uv": [
+  0.18954823911190033,
+  0.27794045209884644
+ ]
+}
