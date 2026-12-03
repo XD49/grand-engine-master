@@ -1,4 +1,6 @@
 {
+  "choice": "fix",
+  "decidedAt": "2026-12-04",
   "dept": "art3d",
   "details": [
     "A JIB (1.40 m): a short crane swings each item 180°. Best story: it's the same machine as the god's tower cranes. But it works the most like Factorio's arm.",
@@ -30,6 +32,7 @@
       "src": "img/art3d-inserter-D-v03.gif"
     }
   ],
+  "note": "Answered in chat on 12-04: none of A–D. Your own idea becomes our inserter: the TURNTABLE (GM's name), a flat ring of tongs that grabs on one side, turns, and drops on the other. It REPLACES the inserter completely, so we don't share Factorio's look. Next: Systems works out a 1×1 version (how neighbouring rings avoid colliding, tong upgrades 2/3/6 on a closed 6-spoke ring, 90° and 180° drops), GM updates the lore, and Art 3D mocks it up. It comes back here after GM approves.",
   "options": [
     {
       "detail": "",
@@ -60,7 +63,7 @@
   "order": 2,
   "question": "Which inserter should be ours?",
   "report": "reports/art/inserter-options-v03/log.md (office/art 6ee0689; GM spec explore/GM - Inserter options v01.md 234ee95)",
-  "status": "pending",
+  "status": "decided",
   "summary": "You asked for options before deciding on the jib. GM invented 4 different inserters and Art 3D mocked them all up on the same short loop: your flat, walkable slat belt, then the inserter, then the 2x2 machine, then an inserter, then a belt. Each one has reach 1, moves an item every 0.9 s, and stays under the Master's eye height (1.6 m, the white line). GM approved the mock-ups in round 3. Picture 1 is the comparison sheet (top row is the frame to judge; below it the wide third-person view and the build view). Pictures 2-5 are 5 s close-up loops.",
   "title": "Inserter options: A Jib / B Ram / C Wheel / D Nodder (GM approved)"
 }
