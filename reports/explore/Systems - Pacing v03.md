@@ -62,7 +62,7 @@ office-Systems, 2026-12-03. **PROPOSED, for the revised card of-sys-pacing-v02.*
 ## 3. What this forces (the other changes)
 | # | What | Change |
 |---|---|---|
-| F1 | Where Wilds Deadblocks come from | Each wanders a loop between its big nest and the Wilds of its side. **Killed in the Wilds, it respawns** from its big nest after `deadblock_respawn_s` **2400 s** while that nest stands. That's also the farm for hunt drops in side 3 |
+| F1 | Where Wilds Deadblocks come from | Each is a **sim token on a zone route** (brief 11 A2, end of page) looping between its big nest and the Wilds of its side. **Killed in the Wilds, it respawns** from its big nest after `deadblock_respawn_s` **2400 s** while that nest stands. That's also the farm for hunt drops in side 3 |
 | F2 | Meeting 1 (side 2 expedition) | Unchanged. It's the wandering Deadblock of that side, far from its nest |
 | F3 | Deep seams (Factory and raid numbers §4) | +1 heart seam per face (25k) near the big nest, so 3 Deep seams per face, not 2. The ~32k per face load need is unchanged, so the heart seam is a bonus, not a gate |
 | F4 | Side 4 base raid Deadblocks (Seizer arc §5) | 1 in 4 × (big nests standing / 4) |
@@ -121,3 +121,11 @@ office-Systems, 2026-12-03. **PROPOSED, for the revised card of-sys-pacing-v02.*
   - **a report on return** (the first time a player comes within 150 m): "While you were out: raid of N, lost X, ore taken Y", with the wrecks shown as rubble to rebuild.
 - **A player comes within 150 m while a raid is due or running:** the points not yet rolled spawn as a real wave at the fronts (the normal rules).
 - No change near a player. Co-op: any one player within 150 m makes the raid real.
+
+## World-rules fix 12-04 (brief 11 A2): the wandering Deadblock is a sim token
+Same fix as GM's Deadblock arc (the Office Lead passes GM the same rule).
+- **Rule 4:** each side's Wilds Deadblock is a **token**: a record holding its zone, its route (a fixed loop of 64 m zones from its big nest through its side's Wilds), its hp and its state. It moves one zone every `deadblock_zone_s` 40 s along the route. No GameObject, no collider.
+- **Real only near a player:** when the token's zone is a player's zone or next to it, the real Deadblock spawns at the zone edge facing the player, with the token's hp. When no player is in or next to its zone for `deadblock_despawn_s` 20 s, it folds back into the token (hp kept) and carries on along the route.
+- **The far silhouette** (side 2 horizon, big nest glow) is a **view-only impostor** placed at the token's zone, with no sim of its own. It is hidden when the real one is spawned.
+- **Respawn** (`deadblock_respawn_s` 2400) is a timer on the big nest record, not a walking body. Meeting 1 (F2) is unchanged: the side 2 expedition walks into the token's zone.
+- Co-op: the real Deadblock targets the nearest player (rule 6).
