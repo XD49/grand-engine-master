@@ -79,3 +79,10 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 - Director GO (via Lead): Plainwork = worn ~100-year-old Rams/Braun/TE language for what the Master builds. Sheet: `reports/board/img/UI Designer - Plainwork test sheet v01.png` (HUD, build menu, D1 as nameplates, Ancient "Old Plainwork" glyph panel, locked-items strip). 4 Codex calls, logged in the source log.
 - Open notes: HUD shows one key row (not a multi-row grid); the build menu's hazard stripe is a second, dull yellow (stripes allowed); the red creatures are the layout scene's, not UI. Waiting on the director's read.
 - **v02 (closer to Rams, accent only):** `reports/board/img/UI Designer - Plainwork test sheet v02.png`. Light warm-grey modules, grilles, scale lines, LED dots; the only UI colour is #F2B226; the heat dial has a yellow overheat band, no red. The hooded Master is shown from behind. 4 Codex calls, logged. Flags: the FUEL/ORE bar fills are yellow too (spec: bars are #F2B226); the scene's tower lamps and red creatures are world, not UI; the locked "Stop in time" rite icon keeps its red. Waiting on the director's read.
+
+## M1 re-point (2026-12-04, director YES via the Lead): NOW list
+Source: road map `git show da6417f:"reports/Lead - Road map (full).md"` §2–3. Design third person first and co-op ready (2–4 players). D1 look as locked, PIL hand-drawn, no Codex. Each mock-up goes to the Lead as a board card draft (one true-1080p picture + the question, 2–4 options + a pick).
+1. **Next:** third-person HUD v1 layout around the Master from behind: gauge, trays, objective, hint slot, prompt band, plus a co-op ally strip (player tags, carry pips). 3 options. ~1 h.
+2. Build-mode (iso) HUD: the 11 hotbar kinds as flat steel slots (locked), place/rotate prompts, the "Too cold to build" grey hatched ghost with its bone label (spec §10A). 2 slot-bar options. ~1 h.
+3. Big rev gauge (rev lock): size, position, what hides while it's up, room for a second player's gauge. 2–3 options. ~45 min.
+Parked: outposts, world map, trains, co-op lobby, late menus, Plainwork. The HUD juice pass comes in M1 polish.
