@@ -54,9 +54,6 @@ namespace GrandEngine
         public float MineProgress => mineProgress;
         public Chest NearChest; // v7.1: the HUD shows its panel
         public bool Full => false; // v7.1: carry as much as you like
-        // Plan 4 (director 2026-12-02): the burn-time card hand is gone; 1-6 stay on the quickbar during burns.
-        // Kept as a stub only because Fight.cs (Coder 2) still reads it.
-        public bool FeedMode => false;
         public int CountOf(OreType t) { int n = 0; foreach (var c in carry) if (c == t) n++; return n; }
 
         public static Engineer Make(Vector3 pos)

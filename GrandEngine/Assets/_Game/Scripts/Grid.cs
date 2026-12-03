@@ -15,11 +15,16 @@ namespace GrandEngine
         public static readonly Dictionary<Vector2Int, Building> map = new Dictionary<Vector2Int, Building>();
         public static readonly Dictionary<Vector2Int, Deposit> deposits = new Dictionary<Vector2Int, Deposit>();
         public static readonly List<Building> all = new List<Building>();
+        // Rebuild day 1: every building gets a stable id at Register (co-op ready: views, fight, HUD and later saves and network
+        // messages name buildings by id, never by GameObject). Ids are never reused within a world.
+        public static readonly Dictionary<int, Building> byId = new Dictionary<int, Building>();
+        static int nextId;
+        public static Building Get(int id) => id != 0 && byId.TryGetValue(id, out var b) ? b : null;
 
         // 0 = north (+z), 1 = east (+x), 2 = south, 3 = west
         public static readonly Vector2Int[] Dirs = { new Vector2Int(0, 1), new Vector2Int(1, 0), new Vector2Int(0, -1), new Vector2Int(-1, 0) };
 
-        public static void Clear() { map.Clear(); deposits.Clear(); all.Clear(); }
+        public static void Clear() { map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Sim.Reset(); }
 
         public static Vector2Int ToTile(Vector3 w) => new Vector2Int(Mathf.RoundToInt(w.x), Mathf.RoundToInt(w.z));
         public static Vector3 ToWorld(Vector2Int t) => new Vector3(t.x, 0, t.y);
@@ -32,18 +37,22 @@ namespace GrandEngine
         {
             foreach (var t in b.Tiles()) map[t] = b;
             all.Add(b);
+            if (b.id == 0) b.id = ++nextId;
+            byId[b.id] = b;
         }
 
         public static void Unregister(Building b)
         {
             foreach (var t in b.Tiles()) if (At(t) == b) map.Remove(t);
             all.Remove(b);
+            if (Get(b.id) == b) byId.Remove(b.id);
         }
     }
 
     // Anything on the grid that can hold, move or use ore.
     public abstract class Building : MonoBehaviour
     {
+        public int id; // stable sim id (Grid.Register gives it); 0 = not registered yet
         public BKind kind;
         public Vector2Int origin;
         public Vector2Int size = Vector2Int.one;
@@ -146,15 +155,15 @@ namespace GrandEngine
         }
     }
 
-    // Ticks the whole factory once per frame.
+    // Rebuild day 1: the factory no longer ticks once per frame. The frame hands its time to Sim, which ticks the buildings
+    // at a fixed rate (sim_hz, 20). The heat field (Power.Tick) still runs per frame until it moves into the sim.
     public class Factory : MonoBehaviour
     {
         void Update()
         {
             float dt = Time.deltaTime;
-            var list = Grid.all;
             Power.Tick(dt);
-            for (int i = 0; i < list.Count; i++) if (!list[i].wrecked) list[i].Tick(dt * Power.At(list[i]));
+            Sim.Advance(dt);
         }
     }
 }

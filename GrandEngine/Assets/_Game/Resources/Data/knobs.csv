@@ -426,3 +426,4 @@ fight_hit_push_m,0.12,"Gun punch: a hit shoves a Siphon or idle Glowplug back th
 fight_hitstop_s,0.05,"Gun punch: killing a Knocker or Glowplug freezes the world this long (real seconds; 0 = off; never in fast bot runs)"
 fight_hitstop_scale,0.05,"Gun punch: time scale during that freeze"
 fight_tell_glow,3,"Readable tells: Siphon/Knocker wind-up and Knocker charge knocks make the body glow hot this bright (0 = off)"
+sim_hz,20,"Rebuild: the factory sim ticks this many times a second (fixed steps; was once per frame)"

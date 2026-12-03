@@ -3,7 +3,8 @@
 // The sim/view split (step 1) must give the same numbers (within the tolerances in reports/explore/Coder 1 - Golden numbers.md).
 // Full power (dt x 1): this measures the machines, not the heat circle.
 const int SEED = 1234;
-const float DT = 1f / 60f, MINUTES = 10f;
+const float MINUTES = 10f;
+float DT = 1f / GrandEngine.Knobs.Get("sim_hz", 60f); // the sim's fixed step (sim_hz, 20 after the rebuild); 60 = the per-frame game at 60 fps
 await Wait.Until(() => GrandEngine.Engineer.I != null && GrandEngine.EngineCore.I != null, 20000); await System.Threading.Tasks.Task.Delay(1500);
 float oldScale = UnityEngine.Time.timeScale;
 UnityEngine.Time.timeScale = 0f; // the live Factory ticks with dt 0 while the bench runs, so only our loop moves our chains
@@ -40,6 +41,7 @@ var beltB = new System.Collections.Generic.List<GrandEngine.BeltTile>();
 for (int x = 0; x < 12; x++) beltB.Add(GrandEngine.BeltTile.Make(T(x, 4), 1));
 for (int y = 4; y < 8; y++) beltB.Add(GrandEngine.BeltTile.Make(T(12, y), 0));
 foreach (var b in beltB) mine.Add(b);
+var drainB = GrandEngine.BeltTile.Make(T(12, 8), 0); mine.Add(drainB); // bench v2: a drain belt emptied after every tick, so the end never backs up
 
 // C: inserter off a full belt. 6 belts -> inserter -> chest
 var beltC = new System.Collections.Generic.List<GrandEngine.BeltTile>();
@@ -56,6 +58,7 @@ mine.Add(GrandEngine.Splitter.Make(T(4, 14), 1));
 var outL = new System.Collections.Generic.List<GrandEngine.BeltTile>(); var outR = new System.Collections.Generic.List<GrandEngine.BeltTile>();
 for (int x = 5; x < 9; x++) { outL.Add(GrandEngine.BeltTile.Make(T(x, 14), 1)); outR.Add(GrandEngine.BeltTile.Make(T(x, 13), 1)); }
 foreach (var b in outL) mine.Add(b); foreach (var b in outR) mine.Add(b);
+var drainL = GrandEngine.BeltTile.Make(T(9, 14), 1); var drainR = GrandEngine.BeltTile.Make(T(9, 13), 1); mine.Add(drainL); mine.Add(drainR);
 
 // tick: feed the line starts, empty the line ends, then tick our buildings in Grid order (as the Factory does)
 UnityEngine.Random.InitState(SEED);
@@ -66,22 +69,21 @@ var order = new System.Collections.Generic.List<GrandEngine.Building>();
 foreach (var b in GrandEngine.Grid.all) if (mine.Contains(b)) order.Add(b);
 int firstBarTick = -1, firstBTick = -1;
 var sw = System.Diagnostics.Stopwatch.StartNew();
-System.Func<GrandEngine.BeltTile, bool> sink = (bt) => { if (bt.items.Count > 0 && bt.items[0].pos >= 1f) { bt.TakeFront(); return true; } return false; };
+System.Func<GrandEngine.BeltTile, int> drain = (bt) => { int n = bt.items.Count; if (n > 0) bt.Drain(); return n; };
 for (int k = 0; k < ticks; k++)
 {
     if (beltB[0].CanTake(GrandEngine.OreType.Iron, from0)) { beltB[0].Take(GrandEngine.OreType.Iron, from0); inB++; }
     if (beltC[0].CanTake(GrandEngine.OreType.Iron, fromC)) { beltC[0].Take(GrandEngine.OreType.Iron, fromC); inC++; }
     if (beltD[0].CanTake(GrandEngine.OreType.Iron, fromD)) { beltD[0].Take(GrandEngine.OreType.Iron, fromD); inD++; }
-    if (sink(beltB[beltB.Count - 1])) { outB++; if (firstBTick < 0) firstBTick = k; }
-    if (sink(outL[outL.Count - 1])) outDL++;
-    if (sink(outR[outR.Count - 1])) outDR++;
     foreach (var b in order) if (!b.wrecked) b.Tick(DT);
+    int nb = drain(drainB); outB += nb; if (nb > 0 && firstBTick < 0) firstBTick = k;
+    outDL += drain(drainL); outDR += drain(drainR);
     if (firstBarTick < 0 && chestA.items.Count > 0) firstBarTick = k;
 }
 sw.Stop();
 int onBeltB = 0; foreach (var b in beltB) onBeltB += b.items.Count;
 float mins = MINUTES;
-string res = $"BENCH seed {SEED}, {ticks} ticks of {DT:0.00000} s = {MINUTES} game min, patch at {O}, {order.Count} buildings, {sw.ElapsedMilliseconds} ms real\n"
+string res = $"BENCH v2 seed {SEED}, {ticks} ticks of {DT:0.00000} s = {MINUTES} game min, patch at {O}, {order.Count} buildings, {sw.ElapsedMilliseconds} ms real\n"
  + $"  tune: belt_speed {GrandEngine.Tune.BeltSpeed} x{GrandEngine.Omens.BeltMult * GrandEngine.Tech.BeltMult}, smelt {GrandEngine.Tune.SmeltTime} s, inserter {GrandEngine.Tune.InserterTime} s /{GrandEngine.Tech.InserterMult}, drill interval {GrandEngine.Tune.DrillInterval} s, drill mult {drill.Mult}\n"
  + $"  A mining chain: strikes {GrandEngine.Surges.Strikes - strikes0}, bars in chest {chestA.items.Count} ({chestA.items.Count / mins:0.00}/min), first bar at {firstBarTick * DT:0.00} s, drill buffer left {drill.buffer.Count}\n"
  + $"  B belt line (16 tiles, 1 corner): fed {inB}, out {outB} ({outB / mins:0.0}/min = {outB / (mins * 60f):0.000}/s), first out at {firstBTick * DT:0.00} s, on the belt at the end {onBeltB}\n"

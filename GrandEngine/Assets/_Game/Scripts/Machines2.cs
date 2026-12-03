@@ -99,7 +99,7 @@ namespace GrandEngine
         public override bool CanRotate => false;
         bool Useful(OreType t)
         {
-            if (Ore.Part(t) || held.Count >= 3 || Time.time - lastCatch < Tune.ArmCatchTime / Tech.ArmMult) return false;
+            if (Ore.Part(t) || held.Count >= 3 || Sim.Time - lastCatch < Tune.ArmCatchTime / Tech.ArmMult) return false;
             held.Add(t);
             bool ok = Combo.CanComplete(held);
             held.RemoveAt(held.Count - 1);
@@ -115,13 +115,13 @@ namespace GrandEngine
 
         public override void Take(OreType t, Vector2Int from)
         {
-            if (Useful(t)) { held.Add(t); lastCatch = Time.time; Refresh(); }
+            if (Useful(t)) { held.Add(t); lastCatch = Sim.Time; Refresh(); } // sim time (rebuild day 1)
             else EngineCore.I.AddFuel(t);
         }
 
         public static ComboArm NextReady() { foreach (var a in All) if (!a.wrecked && a.Ready) return a; return null; }
 
-        public List<OreType> Unload() { var l = new List<OreType>(held); held.Clear(); lastCatch = Time.time; Refresh(); swingKick = 1f; return l; }
+        public List<OreType> Unload() { var l = new List<OreType>(held); held.Clear(); lastCatch = Sim.Time; Refresh(); swingKick = 1f; return l; }
         float swingKick;
 
         void Refresh()

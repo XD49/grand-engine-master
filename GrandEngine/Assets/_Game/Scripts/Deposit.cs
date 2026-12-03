@@ -109,6 +109,11 @@ namespace GrandEngine
     public class BeltTile : Building
     {
         public const float Gap = 0.34f;
+        // Rebuild day 1: belts must carry the same whatever the tick rate. An item that crosses into the next tile keeps the
+        // part of its step past the edge (Carry), and a new item lands where it would have been had it entered the moment the
+        // gap opened, so spacing is exactly Gap instead of rounding up to whole ticks (at 20 Hz that rounding cost ~10%).
+        static float Carry;
+        static float StepNow => Tune.BeltSpeed * Omens.BeltMult * Tech.BeltMult * Sim.Dt;
         public class Item { public OreType t; public float pos; public GameObject vis; public int fromSide; }
         public readonly List<Item> items = new List<Item>(); // index 0 = furthest along
         public float stalled;
@@ -178,7 +183,12 @@ namespace GrandEngine
         {
             float entry = EntryFor(from);
             int side = from == Back ? 0 : (from == origin + Grid.Dirs[(dir + 1) % 4] ? 1 : 3);
-            var it = new Item { t = t, pos = entry, vis = ItemVis(t, null), fromSide = entry == 0f ? side : 0 };
+            float step = StepNow, pos = entry + Mathf.Min(Carry, step), ahead = float.MaxValue;
+            Carry = 0f;
+            foreach (var x in items) if (x.pos >= entry && x.pos < ahead) ahead = x.pos;
+            if (ahead < float.MaxValue) pos = Mathf.Min(Mathf.Max(pos, entry + Mathf.Clamp(ahead - entry - Gap, 0f, step)), ahead - Gap);
+            pos = Mathf.Max(pos, entry);
+            var it = new Item { t = t, pos = pos, vis = ItemVis(t, null), fromSide = entry == 0f ? side : 0 };
             int i = 0;
             while (i < items.Count && items[i].pos > entry) i++;
             items.Insert(i, it);
@@ -193,10 +203,14 @@ namespace GrandEngine
             {
                 var it = items[i];
                 float max = i == 0 ? 1f : items[i - 1].pos - Gap;
-                it.pos = Mathf.Min(it.pos + step, Mathf.Max(max, it.pos));
+                float raw = it.pos + step;
+                it.pos = Mathf.Min(raw, Mathf.Max(max, it.pos));
                 if (i == 0 && it.pos >= 1f)
                 {
-                    if (PushBelt(it.t, origin, Front)) { Destroy(it.vis); items.RemoveAt(0); i--; continue; }
+                    Carry = Mathf.Max(0f, raw - 1f);
+                    bool moved = PushBelt(it.t, origin, Front);
+                    Carry = 0f; // used up by a belt's Take; dropped if the next piece is a splitter or crossing
+                    if (moved) { Destroy(it.vis); items.RemoveAt(0); i--; continue; }
                     blocked = true;
                     if (!MachineWarned && stalled > 1.5f && FeedsMachine) { MachineWarned = true; EngineCore.I?.Flash?.Invoke("BELTS CAN'T FEED MACHINES: PUT AN INSERTER BETWEEN", new Color(1f, 0.75f, 0.3f)); Telemetry.Log("hint_inserter"); }
                 }
