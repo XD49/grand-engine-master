@@ -33,7 +33,14 @@ namespace GrandEngine
         EngineNode, // a = node index in EngineTree.Nodes: take it with a point
         BuyRelic,   // a = index in EngineTree.Relics: buy it with cores
         Trash,      // a = ore, b = how many: throw them out of the carry
-        // still direct, moved on their plan days: the engine's ignite/ship and the shift result (+3/+4); the bot (day 11)
+        // +3 (CmdEngine.cs): the engine. The rev game is local (EngineView); only its result comes here
+        Ignite,     // light the engine
+        Shift,      // a = grade (0 short, 1 clean, 2 perfect, 3 over-rev), f = the rev at the release
+        Ship,       // the lever: ship the burn
+        Vent,
+        Socket,     // a charge from the player's stock into an engine socket
+        CloseReport,
+        FireArm,    // id = the combo arm: drop its three into the burn
     }
 
     public struct Cmd
@@ -150,6 +157,8 @@ namespace GrandEngine
                 case CmdKind.EngineNode: return c.a >= 0 && c.a < EngineTree.Nodes.Length && EngineTree.Take(EngineTree.Nodes[c.a]) ? Done() : No("can't take that node");
                 case CmdKind.BuyRelic: return c.a >= 0 && c.a < EngineTree.Relics.Length && EngineTree.BuyRelic(EngineTree.Relics[c.a]) ? Done() : No("can't buy that relic");
                 case CmdKind.Trash: return ApplyTrash(c);
+                case CmdKind.Ignite: case CmdKind.Shift: case CmdKind.Ship: case CmdKind.Vent: case CmdKind.Socket: case CmdKind.CloseReport: case CmdKind.FireArm:
+                    return ApplyEngine(c);
                 case CmdKind.Damage:
                 {
                     var b = Grid.Get(c.id);

@@ -13,9 +13,42 @@ namespace GrandEngine
         public int Id => b != null ? b.id : 0;
         protected abstract void Build();          // make the meshes once
         protected abstract void Draw(float dt);   // follow the sim data, every frame
-        public void Init(Building of) { b = of; Build(); Views.Add(this); }
-        void LateUpdate() { if (b != null) Draw(Time.deltaTime); }
+        public void Init(Building of) { b = of; shownDir = of.dir; Build(); Views.Add(this); }
+        void LateUpdate() { if (b == null) return; Pose(); Draw(Time.deltaTime); }
         void OnDestroy() => Views.Remove(this);
+
+        // Rebuild (views step): the sim only changes b.dir and b.wrecked; the view turns the building and shows a wreck
+        // (squashed, charred, tilted a little) or its repair. Same look as Building.Wreck()/Repair() drew before.
+        int shownDir; bool shownWreck;
+        Renderer[] rends; Material[] saved;
+        static Material charred;
+        void Pose()
+        {
+            if (b.wrecked != shownWreck)
+            {
+                shownWreck = b.wrecked;
+                if (shownWreck)
+                {
+                    rends = GetComponentsInChildren<Renderer>();
+                    saved = new Material[rends.Length];
+                    if (charred == null) charred = Prim.Mat(new Color(0.09f, 0.08f, 0.08f), 0.05f);
+                    for (int i = 0; i < rends.Length; i++) { saved[i] = rends[i].sharedMaterial; rends[i].sharedMaterial = charred; }
+                    transform.localScale = new Vector3(1f, 0.35f, 1f);
+                    transform.rotation *= Tilt;
+                }
+                else
+                {
+                    if (rends != null) for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = saved[i];
+                    rends = null; saved = null;
+                    transform.localScale = Vector3.one;
+                    transform.rotation = Grid.Rot(b.dir);
+                }
+                shownDir = b.dir;
+            }
+            if (b.dir != shownDir) { shownDir = b.dir; transform.rotation = Grid.Rot(b.dir) * (shownWreck ? Tilt : Quaternion.identity); }
+        }
+        // a fixed small tilt per building (was Random.Range(-6, 6) on two axes in the sim)
+        Quaternion Tilt => Quaternion.Euler(Id * 37 % 13 - 6, 0, Id * 53 % 13 - 6);
 
         // Remake a row of small item cubes only when the data changed (the sim bumps a version on every change).
         protected static void Remake(List<GameObject> vis, Transform parent, IList<OreType> show, System.Func<int, Vector3> at, float size, string name)

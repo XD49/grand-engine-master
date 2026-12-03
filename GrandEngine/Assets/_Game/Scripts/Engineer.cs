@@ -138,7 +138,7 @@ namespace GrandEngine
             bool near = eng.InReach(transform.position);
             if (Layout.IgniteOnDeck && eng.State == EngineState.Idle) near = Layout.AtLever(transform.position); // P2: F ignites only at the lever on the deck
             // Playtest 1 item 5: Space no longer revs (Q/E do); a stray press during a burn does nothing. It only closes the report.
-            if (In.Down(K.Overdrive) && eng.State == EngineState.Report) eng.CloseReport();
+            if (In.Down(K.Overdrive) && eng.State == EngineState.Report) Cmds.CloseReport();
             // Engine Draft 1 left hand: hold Q for gas, press E to shift; let go of Q without E and the revs just fall back
             if (!Fight.On && eng.Running)
             {
@@ -151,7 +151,7 @@ namespace GrandEngine
             // F: hold at the engine to ignite; hold during a burn to ship.
             if (In.Down(K.Ignite))
             {
-                if (eng.State == EngineState.Report) eng.CloseReport();
+                if (eng.State == EngineState.Report) Cmds.CloseReport();
                 else if ((eng.State == EngineState.Idle && near && eng.CanIgnite) || eng.Running) { holding = true; ShipHold = 0; }
                 else if (eng.State == EngineState.Idle && near && eng.IgniteBlock != "") eng.Flash?.Invoke(eng.IgniteBlock, new Color(1f, 0.6f, 0.3f)); // bug 6: say why
             }
@@ -164,20 +164,20 @@ namespace GrandEngine
                     ShipHold += Time.deltaTime / Tune.ShipHold;
                     if (ShipHold >= 1f)
                     {
-                        if (idle) { eng.Ignite(); holding = false; ShipHold = 0; if (Fight.On && eng.Running) Fight.ToEngine(); if (eng.Running && !Fight.On) revLockBurn = true; } // item 6: igniting from third person drops into the burn view, where Q/E rev and shift
-                        else if (eng.State == EngineState.Burning) { eng.Ship(); holding = false; ShipHold = 0; }
+                        if (idle) { bool lit = eng.CanIgnite; Cmds.Ignite(); holding = false; ShipHold = 0; if (Fight.On && lit) Fight.ToEngine(); if (lit && !Fight.On) revLockBurn = true; } // +3: a command; it lights on the next sim step // item 6: igniting from third person drops into the burn view, where Q/E rev and shift
+                        else if (eng.State == EngineState.Burning) { Cmds.ShipBurn(); holding = false; ShipHold = 0; }
                         else ShipHold = 1f; // still spooling: ships the moment the push settles
                     }
                 }
             }
-            if (In.Down(K.Vent)) eng.Vent();
+            if (In.Down(K.Vent) && eng.Running) Cmds.Vent();
             if (Tune.Combos && !Fight.On && In.RightDown && eng.Running) // Draft 1: Q is the gas now, so the combo arm fires on right-click (key to be chosen later)
             {
                 var arm = ComboArm.NextReady();
-                if (arm != null) eng.FireArm(arm.Unload());
+                if (arm != null) Cmds.FireArm(arm.id);
                 else eng.Flash?.Invoke(ComboArm.All.Count == 0 ? "NO COMBO ARM: CRAFT ONE (TAB), PLACE IT AGAINST THE ENGINE" : "NO ARM IS LOADED YET", new Color(0.7f, 0.7f, 0.7f));
             }
-            if (In.Down(K.Catalyst) && eng.InReach(transform.position) && GameState.Catalysts > 0 && eng.CanSocket) { GameState.Catalysts--; eng.InsertCatalyst(); Telemetry.Log("charge_socket", "sockets", eng.Sockets, "left", GameState.Catalysts); }
+            if (In.Down(K.Catalyst) && eng.InReach(transform.position) && GameState.Catalysts > 0 && eng.CanSocket) Cmds.Socket(); // +3: the sim checks reach and stock again
         }
 
         const float DashTime = 0.15f;
@@ -209,7 +209,7 @@ namespace GrandEngine
         static void RevLockTick()
         {
             var e = EngineCore.I;
-            if (!e || (e.State == EngineState.Idle && !(IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off))) revLockBurn = false;
+            if (!e || (e.State == EngineState.Idle && !Cmds.IsPending(CmdKind.Ignite) && !(IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off))) revLockBurn = false;
         }
 
         void Move()

@@ -56,7 +56,7 @@ namespace GrandEngine
             if (e.State == EngineState.Idle) { for (int i = 0; i < 60 && !e.CanIgnite && !e.QueueFull && e.Count < 24; i++) { e.AddFuel(OreType.Coal); e.AddFuel(OreType.Iron); } }
             else if (e.Running && e.Count < 12) { e.AddFuel(OreType.Coal); e.AddFuel(OreType.Iron); }
             // the burn report closes by itself on the bench
-            if (e.State == EngineState.Report) { if (reportAt < 0f) reportAt = Time.time + 2.5f; else if (Time.time >= reportAt) { e.CloseReport(); reportAt = -1f; } }
+            if (e.State == EngineState.Report) { if (reportAt < 0f) reportAt = Time.time + 2.5f; else if (Time.time >= reportAt) { Cmds.CloseReport(); reportAt = -1f; } }
             else reportAt = -1f;
         }
 

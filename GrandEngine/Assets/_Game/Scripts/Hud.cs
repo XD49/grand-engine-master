@@ -56,12 +56,12 @@ namespace GrandEngine
         void Update()
         {
             var e = EngineCore.I;
-            if (In.Down(K.Confirm) && !MarkOpen) e.CloseReport();
+            if (In.Down(K.Confirm) && !MarkOpen) Cmds.CloseReport();
             // any key or click closes the black box (after a short beat, so the last push doesn't skip it)
             if (e.State == EngineState.Report && e.ReportAge > 0.6f && !MarkOpen)
             {
                 var kb = UnityEngine.InputSystem.Keyboard.current; var ms = UnityEngine.InputSystem.Mouse.current;
-                if ((kb != null && kb.anyKey.wasPressedThisFrame) || (ms != null && (ms.leftButton.wasPressedThisFrame || ms.rightButton.wasPressedThisFrame))) e.CloseReport();
+                if ((kb != null && kb.anyKey.wasPressedThisFrame) || (ms != null && (ms.leftButton.wasPressedThisFrame || ms.rightButton.wasPressedThisFrame))) Cmds.CloseReport();
             }
             WindowsUpdate();
             V1Update(Time.unscaledDeltaTime);

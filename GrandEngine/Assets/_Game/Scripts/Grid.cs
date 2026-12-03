@@ -110,9 +110,6 @@ namespace GrandEngine
             if (hp <= 0) { hp = -1; Fight.Broken++; Telemetry.Log("wrecked_by_gleaner", "kind", kind.ToString()); Ruin.Break(this); } // raid addendum B: gone, contents spill, a ghost stays
         }
         public Vector2Int[] foot; // explicit footprint (splitters); null = origin + size
-        Material[] saved;
-        Renderer[] rends;
-        static Material charred;
 
         public Vector2Int Front => origin + Grid.Dirs[dir];
         public Vector3 Centre => new Vector3(origin.x + (size.x - 1) * 0.5f, 0, origin.y + (size.y - 1) * 0.5f);
@@ -130,8 +127,8 @@ namespace GrandEngine
 
         // R on a placed 1-tile building turns it in place.
         public virtual bool CanRotate => kind == BKind.Belt || kind == BKind.Smelter || kind == BKind.Forge;
-        public void RotateInPlace() { if (!CanRotate || wrecked) return; dir = (dir + 1) % 4; transform.rotation = Grid.Rot(dir); Belts.Dirty(); Touch(); }
-        public void TurnTo(int d) { dir = d & 3; transform.rotation = Grid.Rot(dir); Belts.Dirty(); Touch(); }
+        public void RotateInPlace() { if (!CanRotate || wrecked) return; dir = (dir + 1) % 4; Belts.Dirty(); Touch(); }
+        public void TurnTo(int d) { dir = d & 3; Belts.Dirty(); Touch(); }
 
         public virtual bool CanTake(OreType t, Vector2Int from) => false;
         public virtual void Take(OreType t, Vector2Int from) { }
@@ -166,13 +163,7 @@ namespace GrandEngine
             if (wrecked) return;
             wrecked = true;
             OnWreck();
-            Belts.Dirty(); Touch();
-            rends = GetComponentsInChildren<Renderer>();
-            saved = new Material[rends.Length];
-            if (charred == null) charred = Prim.Mat(new Color(0.09f, 0.08f, 0.08f), 0.05f);
-            for (int i = 0; i < rends.Length; i++) { saved[i] = rends[i].sharedMaterial; rends[i].sharedMaterial = charred; }
-            transform.localScale = new Vector3(1f, 0.35f, 1f);
-            transform.rotation *= Quaternion.Euler(Random.Range(-6f, 6f), 0, Random.Range(-6f, 6f));
+            Belts.Dirty(); Touch(); // the look (charred, squashed) is the view's: View.Pose
         }
 
         public void Repair()
@@ -180,9 +171,6 @@ namespace GrandEngine
             if (!wrecked) return;
             wrecked = false; hp = -1; asleep = false;
             Belts.Dirty(); Touch();
-            for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = saved[i];
-            transform.localScale = Vector3.one;
-            transform.rotation = Grid.Rot(dir);
         }
 
         public long RepairCost => (long)Mathf.Ceil(GameState.UnitValue(kind) * Tune.WreckRepairShare);

@@ -41,6 +41,7 @@ namespace GrandEngine
         public static void Step()
         {
             Cmds.ApplyAll();
+            var eng = EngineCore.I; if (eng != null) eng.SimTick(Dt); // +3: the engine's sim half (burn, spool, heat, smelting queue)
             Deposit.TickAll();
             Building.SleepOn = Knobs.Get("sim_sleep", 1f) > 0.5f;
             TickBuildings(Dt, true);
