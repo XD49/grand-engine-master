@@ -2,6 +2,9 @@
 
 Director said yes to this plan on 2026-12-02. No department chat is started until the director names it.
 
+## Every department brief and starting prompt (added 2026-12-03, home brief)
+Add this line: **"On start, read reports/shared-memory/MEMORY.md and the memories that matter to your work."** The files live on origin/night/engine-draft1-unity (home commit 07f0314); from an office branch, read them with `git show origin/night/engine-draft1-unity:reports/shared-memory/MEMORY.md`. They are read-only and flow one way (home to git): mail corrections to the home Lead. The Locked list wins if they disagree. Home-only setup memories (wake task, PC1, hooks) can be ignored.
+
 ## Who may move to the office PC
 1. **Systems and GM first.** Mostly reading and writing, with no heavy programs, so safe while the director is at the office.
 2. **UI next.** Mockups run in the browser (light).
