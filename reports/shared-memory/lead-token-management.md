@@ -1,0 +1,16 @@
+---
+name: lead-token-management
+description: "Lead quietly manages token use, aiming at ~100% of the weekly limit by reset, leaving room for other projects' agents; no reports to the director"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: c4d9fef3-d094-4958-a162-bbe722a92865
+  modified: 2026-12-02T05:13:57.138Z
+---
+
+Director, 2026-12-01: the Lead manages tokens across the team without reporting it. Aim to use roughly 100% of the weekly limit by the weekly reset. Watch for any chat using too much. Be considerate of other agents and projects (crypto bot task, other chats) that share the limit.
+
+**Why:** the director wants the plan fully used, without waste, and without starving other work.
+**How to apply:** check get_usage (plan windows) before big work. Pace = linear to 100% at reset (e.g. on 2026-12-01 there was 36% used with 3d10h left, so ~19%/day is available). Under pace: more research, stronger models, parallel work. Over pace: cheaper models, fewer agents, defer low-priority work. Keep a small buffer for other projects. Also watch the 5-hour window when all 5 departments are busy at once. **Big contexts are the main cost:** a chat over ~75% context re-reads ~250k tokens every turn. Have it write `reports/session-log/<Dept> - handover.md`, then clear it (first done 2026-12-01 for the Coder and Systems at 82–84%, after the director said "Please watch the token"). Related: [[team-agents-proposal]], [[context-handoff]], [[no-cross-talk]].
+
+2026-12-02: the director said "we blow too much last night" (weekly 75% with 2d9h left = ~9 pts over pace) and asked for a scheduled check like the other project's Lead. Made scheduled task `grand-engine-token-watch` (hourly at :07, Haiku 5.5): it messages the Lead only when weekly > pace+5, 5h >= 70%, or a team chat's context >= 75%. On a flag: hold low-priority work, have big chats write a handover, then clear them.

@@ -1,0 +1,24 @@
+---
+name: ps2-art-style
+description: "Director's art style rule — low poly, low-res PS2-era textures that are NOT too real; applies to concept art too; test first (2026-12-01)"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: c4d9fef3-d094-4958-a162-bbe722a92865
+  modified: 2026-12-01T08:26:51.935Z
+---
+
+Art for Grand Engine is low poly with low-resolution realistic PBR textures (about 128 px, nearest filtering), close to PlayStation 2 games. Metals should be dark forged steel but never near-black.
+
+**Update 2026-12-01:** concept art also stays on the PS2 look (not PS1), and must not be too high resolution. The director warned that on an earlier game project a "PS2 style" came out too realistic: the textures looked too real. Aim for the PS2 feel: readable, slightly painted, low-res. Don't use photo-real textures. **Test first** before committing to a look.
+
+**Update 2026-12-01 (calibration card):** realism level B ("simple real, lightly painted") is locked for **concept art only**. The in-game test failed because it read as "noise all over base colour". In-game textures must come from **real photos**, made the way PS2-era games made them (photo-sourced, painted over, baked light), and must **paint in detail the model can't show**, at low pixel res. Art is researching this and redoing the test (work list #19).
+
+**Why:** the director said near-black isn't appealing and wants a PS2-like feel. A past project overshot into photo-real.
+**How to apply:**
+- Use 8–12 sided cylinders and flat shading.
+- Keep metallic below 1 so surfaces don't turn black against dark skies.
+- Show renders with sharp pixels.
+- For any new look (concept art or textures), show a side-by-side of realism levels on the board before locking.
+
+See [[engine-camera-cutaway]], [[cards-need-visuals]].
