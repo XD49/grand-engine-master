@@ -1,0 +1,13 @@
+{
+ "turn_s": 2.5,
+ "tongs": 3,
+ "hub_z": 1.22,
+ "tt_peak_z": 1.325,
+ "grab_z": {
+  "straight": 0.12,
+  "raised": 0.62
+ },
+ "rest_tong_z": 0.93,
+ "rim_r": 0.45,
+ "tong_head_w": 0.24
+}
