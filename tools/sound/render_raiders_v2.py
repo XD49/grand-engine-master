@@ -259,9 +259,10 @@ def wind(n_s, seed=1):
     m = np.convolve(r.standard_normal(int(n_s * 40) + 10), np.ones(20) / 20, "same"); m = np.interp(np.arange(len(y)) / SR * 40, np.arange(len(m)), m)
     return y * (0.6 + 0.4 * m / (np.abs(m).max() + 1e-9))
 
-def raid_warning():
+def raid_warning(bed=True):  # bed=False: the game file; the game drops its own wind instead (README play rule)
     n = 11.0; y = mix(n); w = wind(n) * 0.25; t = np.arange(len(w)) / SR
-    hush = 1 - 0.85 * np.clip((t - 2.0) / 0.6, 0, 1) * np.clip((7.2 - t) / 0.8, 0, 1); y += w * hush
+    hush = 1 - 0.85 * np.clip((t - 2.0) / 0.6, 0, 1) * np.clip((7.2 - t) / 0.8, 0, 1)
+    if bed: y += w * hush
     put(y, fade(hp(seg("fs675728", 3.4, 2.5), 500) * db(14), 0.3, 0.8), 4.3, -6)                   # dust and frost lift
     for k in range(5): put(y, lantern(2.0, -14), 5.2 + k * 0.35)
     roar = sumx(lp(seg("mach_far", 3.0, 6.0), 900) * db(8), lp(pitch(seg("tank", 16.0, 4.5), -5), 500) * db(14), hp(seg("cefa_rattle", 0.5, 6.0), 300) * db(-4))
@@ -283,6 +284,10 @@ if __name__ == "__main__":
     for name, fn in CLIPS:
         if only and name not in only: continue
         write(os.path.join(OUT, name + ".wav"), page_level(fn()))
+    if "--warning-game" in sys.argv:  # the DECIDED raid warning v2 as a game file (12-03); never overwrites
+        gd = sys.argv[sys.argv.index("--warning-game") + 1]; os.makedirs(gd, exist_ok=True); p = os.path.join(gd, "raid_warning.wav")
+        if os.path.exists(p): print("raid_warning.wav exists, skipped")
+        else: rng = np.random.default_rng(49); write(p, hp(raid_warning(bed=False), 30)[int(1.9 * SR):], True)  # starts 0.1 s before the wind drop
     if "--game" in sys.argv:  # game-ready candidates (not for the build until the director picks): mono, -1 dBFS peak
         gd = sys.argv[sys.argv.index("--game") + 1]; os.makedirs(gd, exist_ok=True)
         t = knocker_tell_core(); assert len(t) == int(0.6 * SR); write(os.path.join(gd, "knocker_charge_tell_v2.wav"), t, True)
