@@ -1,4 +1,6 @@
 {
+  "choice": "wan14b",
+  "decidedAt": "2026-12-04",
   "dept": "art3d",
   "details": [
     "GM + ART 3D PICK: Wan 2.2 I2V 14B. Its smash and punch read as a 'knocker': a big wind-up, a heavy hit, and the body stays on model.",
@@ -26,6 +28,7 @@
       "src": "img/art3d-knocker-punch-v03.gif"
     }
   ],
+  "note": "Answered in chat 12-04: yes to Wan 2.2 14B, but the start pose was wrong (raised right arm). The redo starts from the design3 idle pose (body leans left, heavy right hammer arm resting on the floor). The redo comes back here after GM approves.",
   "options": [
     {
       "detail": "",
@@ -52,7 +55,7 @@
   "question": "Use Wan 2.2 14B as the Knocker's animation reference model?",
   "recommended": "wan14b",
   "report": "reports/art/tripo/prod-v01/animref2/Knocker A - animation reference v02 report.md (office/art 3a71022)",
-  "status": "pending",
+  "status": "decided",
   "summary": "You said yes to downloading Wan 2.2 14B and LTX-2.3 and testing them. Art 3D posed the Knocker to match the concept (picture 2), then made the same 3 moves (smash, punch, walk) with all 3 models from one start image, on the local GPU. These are videos for animation reference only: no credits were spent. GM reviewed and APPROVED the pose and the smash and punch. Picture 1 is the contact sheet (rows: model x move); pictures 3 and 4 play the smash and punch side by side.",
   "title": "Knocker video test: Wan 5B vs Wan 14B vs LTX-2.3 (GM approved)"
 }

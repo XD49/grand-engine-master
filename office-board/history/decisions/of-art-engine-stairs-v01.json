@@ -1,4 +1,5 @@
 {
+  "decidedAt": "2026-12-04",
   "dept": "art",
   "details": [
     "A, stone: one stone block per step, cut into the face, with stepped cheek walls and stone piers under the Pulpit. The bottom 5 steps are worn into dips, the edges are rounded, some steps are cracked, and small chisel ticks run along the upper risers.",
@@ -15,6 +16,7 @@
       "src": "img/art-engine-stairs-v01.jpg"
     }
   ],
+  "note": "Back with GM: posted before your rule that GM approves all Art first. Art and GM both lean A (stone). It comes back here after GM approves, only if stone vs cast iron still needs your pick.",
   "options": [
     {
       "detail": "",
@@ -41,7 +43,7 @@
   "question": "Which stairs for the engine?",
   "recommended": "a",
   "report": "reports/board/img/Art - Engine stairs A stone vs B cast iron v01.png (office/art 9df06e8)",
-  "status": "pending",
+  "status": "withdrawn",
   "summary": "Your idea: the stairs were always there, either stone or a dark Ancient metal unlike the Master's grey steel. GM's PROPOSED note ('how the Ancients worked the engine', office/gm b3d8c15): about 50 tenders per shift, and only the tender at the lever climbed the stairs. Art built both options in Blender (no AI) on the ruin v01, with the same place, route and job. Top row is A, bottom row is B, each from the same 4 cameras with 1.8 m people.",
   "title": "Engine stairs v01: A stone vs B black cast iron"
 }

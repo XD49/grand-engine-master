@@ -1,4 +1,5 @@
 {
+  "decidedAt": "2026-12-04",
   "dept": "art",
   "details": [
     "What changed: the S2 scale is kept (2 m courses, 3-5 m blocks), with joint grooves, worn treads, chipped edges, missing and slumped blocks and broken corners. The near corner has collapsed into a rubble slope, and the back corner has a smaller fall.",
@@ -15,6 +16,7 @@
       "src": "img/art-engine-ruin-v01.jpg"
     }
   ],
+  "note": "Back with GM: posted before your rule that GM approves all Art first. Ruin v02 was sent back by GM; v03 is in the GM loop and comes here only once GM approves.",
   "options": [
     {
       "detail": "Art's next step",
@@ -41,7 +43,7 @@
   "question": "Is this ruin the right direction for the engine?",
   "recommended": "go",
   "report": "reports/board/img/Art - Engine ruin remodel v01.png; ART_EngineRuin_v01.blend (office/art b28266f)",
-  "status": "pending",
+  "status": "withdrawn",
   "summary": "Your note: remodel the blue part to look more like a ruin, in Blender with no AI, and keep the current silhouette as a milestone. The milestone is saved and never overwritten (ART_Engine_milestone_2026-12-04_pre-ruin.blend, office/art cd7c982). Only the free stone (the stepped pyramid, D10) changed; every locked part is untouched. Rows: the milestone, the ruin in stone colour, the ruin on the lock map (orange locked, blue free), the silhouette change (red removed, blue added), then the collapsed near corner and the top plan.",
   "title": "Engine ruin remodel v01: the blue stone made into a ruin, Blender only"
 }

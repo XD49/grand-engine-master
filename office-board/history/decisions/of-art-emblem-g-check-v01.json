@@ -1,4 +1,5 @@
 {
+  "decidedAt": "2026-12-04",
   "dept": "art",
   "details": [
     "Closest risks: a game crosshair and the Unicode position symbol (medium-high); the ring-cross / sun cross, a telescope sight and G at 16 px (medium). Everything else is low.",
@@ -14,6 +15,7 @@
       "src": "img/art-emblem-g-lookalike-v01.jpg"
     }
   ],
+  "note": "Back with GM: posted before your rule that GM approves all Art first. It comes back here only after GM approves.",
   "options": [
     {
       "detail": "",
@@ -40,7 +42,7 @@
   "question": "Which version of G should we keep?",
   "recommended": "g4",
   "report": "reports/board/img/Art - Emblem G look-alike check v01.png (office/art b28266f)",
-  "status": "pending",
+  "status": "withdrawn",
   "summary": "Your note on G: 'Please make sure it doesnt resemable anything'. Art checked it offline by eye; nothing was uploaded anywhere. No exact match was found: no logo or sign is G's build (a thick plus, four separate arcs and a hub). The real risk is the gun-sight / crosshair read, and at 16 px the gaps close up so G drifts toward the ring-cross.",
   "title": "Emblem G look-alike check v01 + small fixes"
 }
