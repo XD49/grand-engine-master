@@ -35,4 +35,4 @@ The director's note on v04: "can the fly wheel at the front be a bit bigger?" SI
 Only the wheel grows. If 1.25x or 1.5x is picked, widen the L12 flywheel pocket to the new side reach.
 
 ## SIGNED (2026-12-03)
-The director, on the board via the Lead: **1.25x (8.5 m)**, and the engine shape is SIGNED. This is locked as L12 and L30 in `reports/art/codex/engine/engine_concepts_locked_v03.md`. The DRAFT items (crown, beam, corner towers and the rest) stay DRAFT. Next: step 2, the silhouettes.
+The director, on the board via the Lead: **1.25x (8.5 m)**, and the engine shape is SIGNED. This is locked as L12 and L30 (`engine_concepts_locked_v03.md`). Crown E is signed too (approved on v04, kept by the v05 signing): L31 in `engine_concepts_locked_v04.md`. Only the corner towers and the exhaust stay DRAFT; the beam stays D4. Next: step 2, the silhouettes.
