@@ -32,6 +32,16 @@ office-Systems, 2026-12-04. **PROPOSED.**
   Corners work too: a turntable at a row's end can drop 90° into the side tile.
 - **No placement rule is needed.** Any tile is legal, as today.
 
+**Gear-sync check (added 12-04, for GM's look; tile = 1 m, hub ~1.22 m): it works as a rule.**
+- **Odd chains can't happen.** Real gears jam in an odd loop (three meshing gears in a triangle can't turn). Here the spin direction is fixed by the tile's checkerboard colour, not passed along the chain. Side-by-side tiles are always opposite colours, so every row, L, 2×2 block or closed loop locks. That holds for any length, any shape, in any build order.
+- **Adding or removing a turntable never flips its neighbours.** Each one already knows its own direction and phase from its tile and the global clock.
+- **Mixed tong counts lock too.** The sockets are fixed (6 at 60°, odd tiles +30°), and empty sockets just pass empty.
+- **Speed is global** (research), so every ring changes speed together and stays meshed.
+- **The one thing that has to give: the closed rim is at most 1 m across** (radius ≤ 0.5 m; 0.45 m proposed).
+  - Two closed rims of radius 1 m, 1 m apart, cross each other at all times, whatever the phase. Only open things (tongs and fingers) can pass between each other.
+  - So the overhang onto the neighbouring tiles is the tongs and fingers, never the rim.
+  - Diagonal neighbours (1.41 m apart, same direction) have ≥ 0.3 m between tongs, if the tong head is ≤ 0.25 m wide.
+
 ## 2. Tong tiers on the 6-socket ring
 **Rate:** seconds per item = turn time ÷ tongs. A tong only grabs as it passes the back station, so grabs land every turn ÷ tongs. Each tong holds 1 item; "2+ items at once" is just what the ring shows.
 
