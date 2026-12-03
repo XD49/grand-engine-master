@@ -73,3 +73,26 @@
 - Side-2+ lore, and region names beyond side 1.
 - Everything on the Deadblock.
 - The World Book stays as the reference and is kept up to date with locks.
+
+## 6. Board card text: M1 building names (OL asked 12-04; the OL posts it)
+- **Routing from the OL (12-04):**
+  - Gap 1 is with the director; **M1 = Inserter** until they answer.
+  - Gaps 2 and 3 are with Systems.
+  - Gap 4 is held until the UI session resumes.
+
+> **M1 building names: keep or rename?** Pick per row: **R** = rename, **K** = keep the current name. The rule: plain engine words, no Factorio copies.
+> | # | Current | GM proposal | Why (lore · job · look) |
+> |---|---|---|---|
+> | 1 | Drill | **Stamp** | A steam stamp hammers the vein loose · mines ore · a steel frame with a falling hammer |
+> | 2 | Big drill | **Big stamp** | The same, four hammers · mines faster · a wider frame |
+> | 3 | Belt | **Drag chain** | The Ancients dragged coal to the gods in stone troughs; the Master's copy is steel · moves items · an open trough with a chain and scraper bars |
+> | 4 | Splitter | **Manifold** | A manifold splits one flow to every cylinder · one line in, two out · a ribbed box with a sprocket gate |
+> | 5 | Chest | **Parts bin** | Workshop storage · stores items · a bolted bin with a hinged lid and a yellow stencil (not "Crate": it would clash with the Service Crate) |
+> | 6 | Assembler | **Fitter** | Fitters put engine parts together · makes parts · a frame with clamps, a press and a chuck |
+> | 7 | Lab | **Test bench** | The Master learns the god's parts by running copies on a bench · research · a bench with a test engine and a needle dial |
+> | 8 | Forge | keep **Forge** | Already an engine-shop word | |
+> | 9 | Wall | keep **Wall** | Plain | |
+> | 10 | Smelter | keep **Smelter** for now | Its M1 job is with Systems; GM renames only if the job changes | |
+> | 11 | Inserter | **Turntable** (DECIDED 12-04) | Not on this card: you are already deciding when it replaces the Inserter in M1 | |
+> - **Raiders** (Siphon, Glowplug, Knocker) and the **engine parts** (tray, bar shelf, the Lectern, Inspection Port, the Gasket, gate) are already locked, so nothing is open there.
+> - Every name fits UI's 11-character limit; the longest is "Drag chain" and "Test bench" at 10.
