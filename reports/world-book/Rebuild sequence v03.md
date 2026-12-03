@@ -7,7 +7,7 @@
 >   - a perfect hit gives a centre thud, a flash and a permanent **gold course mark**.
 >   The gold course mark goes with it, and GM proposes **no cosmetic replacement**. The hidden firing-order bonus (§3) is already the one secret reward in the rebuild.
 > - **What stays:** the god seats the keystone itself on the beat, with the Turn (G4) on its face (storyboard v03). See §3a.
-> - **New in v03:** the ruin v04 "Choke". The crane lifts the fallen blocks **out of its own cut**, revealing that face's engine (Engine ruin v04 spec §9).
+> - **New in v03 (ruin v04 APPROVED 12-04, office/art d468084d):** the ruin v04 "Choke". The crane lifts the fallen blocks **out of its own cut**, revealing that face's engine (Engine ruin v04 spec §9).
 > - **New in v03:** first fire is the **frozen south engine moving for the first time**.
 > - v02 is kept as history.
 
@@ -33,7 +33,7 @@
 ## 1. How each broken part comes back
 | Part | Ruin (ch3 §4) | How it returns | What stays changed |
 |---|---|---|---|
-| **Tower** (x4) | A stub at 1/3–1/2 height with a talus fan below; the cast rungs and shaft lining stand above the stone | Its crane unfolds and lifts blocks from the talus, course by course, up the cast spine | Burn-ray scars and frost cracks stay on the stones; the edges stay worn |
+| **Tower** (x4) | A stub at 1/3–1/2 height on its bronze bridge; its fallen stones fill its own cut (**the Choke**, ruin v04; N/E/W only, the S tower is cracked, its cut open); the cast rungs and shaft lining stand above the stone | Its crane unfolds and lifts the Choke blocks **out of its own cut**, course by course, up the cast spine | Burn-ray scars and frost cracks stay on the stones; the edges stay worn |
 | **South tower** | Standing but cracked | Not rebuilt: its crane only rises, lights and folds back at first fire | **The crack stays forever**: the mark of the first fire |
 | **Stone body** (the steps of that face) | Broken steps; fallen blocks on the lower steps | After its tower, the crane turns to the face and lifts the big step blocks back (few, huge) | Worn dips stay in the bottom steps; a few blocks are missing for good (§4) |
 | **Stairs** (the stone flights, cut into the face from both sides) | A rubble slope up to the Pulpit, with broken treads | The last lifts of a face: the treads go back, both flights, and the slope clears | Tick-ring edges on every tread; the middle of each tread stays worn by a thousand years of feet |
@@ -50,8 +50,8 @@ Lengths are GM's guesses; **Systems sets them in play.**
 |---|---|---|---|
 | 1 | **The lever** | 0–1 | The Master throws the lever at the Lectern. The arm fires at load. The camera starts its glide out. |
 | 2 | **Heat runs out** | 1–3 | A heat pulse runs along the face and the frost line jumps back (heat = build area, +15). The tower's cast spine glows dull orange through the cracks in the stub. |
-| 3 | **The crane rises** | 3–5 | The bronze jib unfolds out of the stub and shakes off snow and ash. Gold shows at the worn sheaves. Its chain drops into the talus. |
-| 4 | **The tower lifts** | 5–10 | One course per firing beat (four beats per bar, 1-3-4-2). A big block rises from the talus, swings in, and **drops into place with a dry thud** (no mortar), with a puff of ash and frost. The course marks line up. |
+| 3 | **The crane rises** | 3–5 | The bronze jib unfolds out of the stub and shakes off snow and ash. Gold shows at the worn sheaves. Its chain drops into the choked cut. |
+| 4 | **The tower lifts** | 5–10 | One course per firing beat (four beats per bar, 1-3-4-2). A big block rises out of the choked cut (each lift uncovers more of that face's engine), swings in, and **drops into place with a dry thud** (no mortar), with a puff of ash and frost. The course marks line up. |
 | 5 | **The face lifts** | 10–13 | The crane swings to the face: step blocks, then the two stair flights, tread by tread. The rubble slope is gone. |
 | 6 | **The god is dressed** | 13–15 | The crane folds back into the tower, the tower top lights, that face's dot on the 1-3-4-2 row lights, and one arm of the Turn lights on the crown seat (§5 item 2). The camera returns to the Master. |
 
@@ -109,7 +109,7 @@ Lengths are GM's guesses; **Systems sets them in play.**
 3. **The crane is a new Ancient part.** It is PROPOSED; Art designs it to the look rules (below). It doesn't change any locked tower position or function: it lives inside the shaft and only shows during a rebuild.
 
 ## 6. For Art: key frames for one tower (the east tower, as the 2nd face woken), 6 frames
-1. **Ruin:** the stub, a talus fan below it, cast rungs standing above the broken stone, the crane folded inside, frost and ash. Night-cold value.
+1. **Ruin:** the stub, its cut choked with fallen blocks (head 2 half buried), cast rungs standing above the broken stone, the crane folded inside, frost and ash. Night-cold value.
 2. **Heat:** the lever has been thrown. A line of heat runs along the face, the frost melts back in a hard line, and a dull orange glow shows through the cracks in the stub.
 3. **The crane rises:** the dark bronze jib unfolds above the stub and snow falls off it. Gold wear at the sheave and the pin joints.
 4. **The lift:** one huge block hangs from the cast-link chain, ash streaming off it, its dot course mark visible. Two courses are already back.

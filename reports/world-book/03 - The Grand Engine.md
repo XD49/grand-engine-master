@@ -69,7 +69,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 ## 4. From ruin to whole (DRAFT stages, Design v1 §2)
 | Stage | When | What you see |
 |---|---|---|
-| 0. Ruin | Start | Broken steps and rubble; the crown in pieces at the north foot; three towers broken stubs, the south one cracked; frost on everything; script dark |
+| 0. Ruin | Start | Broken steps and rubble; the crown in pieces at the north foot; three towers broken stubs, the south one cracked; **three cuts choked with fallen tower stone (the Choke, PROPOSED name), the south engine frozen in its open cut** (Engine ruin v04, Art APPROVED 12-04); frost on everything; script dark |
 | 1. First fire | First ignition (~0:02) | The south quarter is restored clean in one short moment, its tower lit; the south arm runs |
 | 2–3. More sides | Each side you open (by breach raid; this is a different clock from heat, GAP 4) | That quarter rebuilds: steps clean, rubble gone, tower whole and lit, its dot row glowing |
 | 4. Whole | Fourth side | The last quarter rebuilds; **the crown goes back on and lights**; the full pyramid silhouette |
