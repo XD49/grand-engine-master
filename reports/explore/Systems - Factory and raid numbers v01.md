@@ -36,8 +36,17 @@ office-Systems, 2026-12-03. **PROPOSED, to talk over with the director.** The sh
 - **Before T3** there are no bricks. Hour 1's nests sit on warm craters, so nothing in hour 1 needs the timer (first-hour script v02 holds).
 
 ## 4. Rare ore seams [NUMBER]
-- **Nickel, Graphite, Mica:** seams of **200–400 ore** each, in the frost only. A spent seam is gone, and the next lies **15–25 m further out**. 2–3 seams are known at a time.
-- Each sealed face's ground is richest in one of them (structure v02 §4); thin seams sit everywhere.
+- **Nickel, Graphite, Mica lie far out, in rings** (director 12-03; GM `GM - Rare ore rings and the train ride v01.md`). This replaces "15–25 m further out". **Home has none.**
+
+| Ring | Distance | Seam size | Seams | Spacing | How you get there | What it's for |
+|---|---|---|---|---|---|---|
+| **Outskirts** | 0.2–0.6 km | thin, **150–250** | 4–6 at a time (respawn as they're spent, never two in a row in one spot) | ~120 m apart | On foot, a sortie (run ~5 m/s: 40–120 s each way; inside 2 bricks) | Gear, Magneto II, early speed parts. Hand-mined or 1–2 drills |
+| **Wilds** | 0.6–1.5 km | good, **1,000–2,000** | 3 per face direction (12) | ~250 m apart | **Tractor or a warm halt outpost** (on foot, 1 km ≈ 200 s each way eats most of your warmth) | T6–T9 parts, trains, bearings. An outpost of 4–6 drills, hauled home |
+| **Deep** | 1.5–3 km | rich, **12,000–20,000** | 2 per face direction (8) | ~500 m apart | **Train only** (T10 heavy trains) | **The face load.** Only Deep seams can feed it |
+
+- **Each face is richest out along its own direction** (GM): ~60% of that face's good and rich seams are its own ore.
+- **Load check:** rare ore is ~20% of a face's `face_load_in`, so ~120/min per face. T10 to the Vigil is ~4.5 h, about **32,000 per face**. So a face uses 2 Deep seams, and **the first one runs out partway through: you move the line once.** That's the "redo the outposts" beat. Bot check S1: no face loses load for more than 5 min when a seam runs dry, if a second line is laid.
+- **⚠ Map size:** the map is **240 m today (Locked)**, and these rings need ~3 km. GM has flagged this to the director and the Home Lead. **Systems' shape:** Home stays the 240 m scene, and the rings are a separate far map reached by sortie, tractor or train, rather than a bigger Home. Trains are the link.
 - **Needs:**
   - Nickel: T6 speed parts, Spring boots, trains, the boiler cannon.
   - Graphite: bearings from T6 and the Casting Wheel's load.
