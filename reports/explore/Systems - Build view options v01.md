@@ -57,3 +57,11 @@ The plain dither (WallFade on the engine stone) stays the cheapest code path, bu
 - **Lid off (option 3 only):** `buildview_lid_h` 4.4 · `buildview_lid_in_s` 0.25 · `buildview_lid_hold_s` 1.0
 
 **For the director, via GM's card:** pick 1 + 2 (Systems' pick), 3, or a mix.
+
+## Engine v03b note 12-04 (GM truth check v02, T9)
+- v03b is taller: the corner towers top out at 31 m and the Governor crown at ~36 m (vs the 22 m summit above). Hidden ground behind the engine in iso (1.43 × height) grows from ~31 m to **~44 m behind the towers**. The crown is thin (Ø a few m), so it hides only a strip, up to ~51 m long.
+- **The options still hold:** the outline (2) and turn to see (1) don't depend on height; Lid off (3) cuts at 4.4 m, unchanged. Option 3's cut must also clear the towers and crown (Section-compatible materials on them too).
+- **The ruin chip note is stale:** "22 → 18 m" no longer applies; chipping can't shrink the hidden ground much on v03b.
+- **FCamCut** (the REV x-ray cut box) is a Coder setting, not a Systems number: its top goes to ~36 m as GM says. No raid, tutorial, fight or M1 pack number changes.
+
+**World rules check:** rule 7 (iso is build mode only; this note is iso-only); others n/a.
