@@ -1,0 +1,927 @@
+{"ev":"bot","rt":1.628,"gt":1.58,"shift":1,"credits":0,"note":"bot start: speed x8, 20 game minutes, shift error sd 0.035"}
+{"ev":"research_queue","rt":1.637,"gt":1.58,"shift":1,"credits":0,"id":"drills","queue":1}
+{"ev":"bot","rt":1.637,"gt":1.58,"shift":1,"credits":0,"note":"queued research: drills (rolling, 1 at a time, wishlist: drills, inserters, belts, automation, labs, capacity1, refining1, queue1, smelt1, logistics, capacity2, electronics, labspeed1, deepdrill, refining2, fastbelts, sockets2, tolerance1, fasthands, capacity3, tolerance2, refining3, optics)"}
+{"ev":"bot","rt":1.639,"gt":1.58,"shift":1,"credits":0,"note":"snapshot: stage 1 shipped 0/2000; engine coal 0/12 hopper 0/24 (fe 0 cu 0) tray 0; research 0 (active -); engine lv 0; heat R 50 faces 0/0/0/0; surges 0; resonance -; embers 0; in chests 0; carry ; doing: ; plan - (needs -, next research drills)"}
+{"ev":"mine_strike","rt":2.413,"gt":5.624,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":2.431,"gt":7.937,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":2.531,"gt":8.792,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":2.635,"gt":9.633,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":2.682,"gt":10.005,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 0 alive 0 haul 0 points 6"}
+{"ev":"strain","rt":2.682,"gt":10.005,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":0.334,"alive":0,"haul":0}
+{"ev":"mine_strike","rt":2.742,"gt":10.483,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":2.845,"gt":11.308,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":2.95,"gt":12.149,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":3.056,"gt":12.997,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":3.159,"gt":13.818,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":3.26,"gt":14.631,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":3.362,"gt":15.445,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":3.468,"gt":16.293,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":3.748,"gt":18.528,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":3.854,"gt":19.377,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":3.935,"gt":20.028,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 1 alive 0 haul 0 points 6"}
+{"ev":"strain","rt":3.935,"gt":20.028,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":0.668,"alive":0,"haul":0}
+{"ev":"mine_strike","rt":3.955,"gt":20.186,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":4.055,"gt":20.99,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":4.156,"gt":21.799,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":4.26,"gt":22.624,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":4.364,"gt":23.463,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":4.469,"gt":24.301,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":4.575,"gt":25.153,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":4.676,"gt":25.954,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":4.782,"gt":26.809,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":4.883,"gt":27.611,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":4.883,"gt":27.611,"shift":1,"credits":0,"note":"build plan: output inserter + chest for bars > third iron drill to a chest > two labs in the power field > gear assembler line > fourth iron drill to a chest > fifth iron drill to a chest > circuit assembler line > big iron drill to a chest > second big iron drill to a chest > third copper drill to a chest"}
+{"ev":"bot","rt":5.189,"gt":30.061,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 1 alive 0 haul 0 points 6"}
+{"ev":"strain","rt":5.189,"gt":30.061,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":1.003,"alive":0,"haul":0}
+{"ev":"window_put","rt":6.188,"gt":38.052,"shift":1,"credits":0,"item":"bot","n":24,"into":"Engine"}
+{"ev":"bot","rt":6.443,"gt":40.098,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 1 alive 0 haul 0 points 6"}
+{"ev":"strain","rt":6.443,"gt":40.098,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":1.337,"alive":0,"haul":0}
+{"ev":"ignite_heat","rt":6.723,"gt":42.332,"shift":1,"credits":0,"start":5,"h":0,"since_ship":-1,"red_start":80}
+{"ev":"ignite","rt":6.723,"gt":42.332,"shift":1,"credits":0,"count":12,"fuel":24,"mix":"Coal=12","charges":0,"grace":96,"limit":105.673,"red_start":80,"red_end":120,"capacity":12,"embers":0}
+{"ev":"shift","rt":9.672,"gt":45.282,"shift":1,"credits":0,"result":"CLEAN SHIFT","rev":0.926,"win_lo":0.853,"win_hi":0.943,"heat":5,"in_red":false}
+{"ev":"push","rt":10.273,"gt":45.883,"shift":1,"credits":0,"pushes":1,"from":5,"heat":29.993,"in_red":false,"result":"CLEAN SHIFT","mult":1.25,"projected":36,"count":10}
+{"ev":"shift","rt":11.855,"gt":47.464,"shift":1,"credits":0,"result":"CLEAN SHIFT","rev":0.825,"win_lo":0.809,"win_hi":0.899,"heat":29.993,"in_red":false}
+{"ev":"push","rt":12.461,"gt":48.071,"shift":1,"credits":0,"pushes":2,"from":29.993,"heat":50.753,"in_red":false,"result":"CLEAN SHIFT","mult":1.5,"projected":43.2,"count":8}
+{"ev":"bot","rt":14.488,"gt":50.098,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 2 alive 0 haul 0 points 6"}
+{"ev":"strain","rt":14.488,"gt":50.098,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":1.671,"alive":0,"haul":0}
+{"ev":"shift","rt":14.643,"gt":50.252,"shift":1,"credits":0,"result":"PERFECT SHIFT","rev":0.904,"win_lo":0.859,"win_hi":0.949,"heat":50.753,"in_red":false}
+{"ev":"push","rt":15.251,"gt":50.858,"shift":1,"credits":0,"pushes":3,"from":50.753,"heat":60.587,"in_red":false,"result":"PERFECT SHIFT","mult":1.75,"projected":50.4,"count":5}
+{"ev":"shift","rt":17.587,"gt":53.197,"shift":1,"credits":0,"result":"PERFECT SHIFT","rev":0.918,"win_lo":0.876,"win_hi":0.966,"heat":60.587,"in_red":false}
+{"ev":"enter_red","rt":18.05,"gt":53.66,"shift":1,"credits":0,"heat":80.197,"pushes":3,"seconds":11.328}
+{"ev":"push","rt":18.195,"gt":53.801,"shift":1,"credits":0,"pushes":4,"from":60.587,"heat":83.474,"in_red":false,"result":"PERFECT SHIFT","mult":2,"projected":57.6,"count":2}
+{"ev":"batch_add","rt":18.36,"gt":53.97,"shift":1,"credits":0,"bars":8,"value":240,"speed":1.323,"fire":1,"hot":0,"queue":1,"seconds":6.049}
+{"ev":"resonance","rt":18.36,"gt":53.97,"shift":1,"credits":0,"mult":2,"odds":0.007}
+{"ev":"ship","rt":18.36,"gt":53.97,"shift":1,"credits":0,"payout":58,"redline":false,"fuel":24,"variety":1.2,"mult":2,"charges":0,"pushes":4,"seconds":11.637,"ores":1,"combos":0,"combo_bonus":0,"belt_items":0,"hand_items":0,"closeness":0.135,"limit":105.673,"shifts":"CCPP","mended":0,"integrity":100,"embers":0,"embers_total":0,"heat":83.474,"forged":8,"output_waiting":0,"fire":1,"best_perfect":2,"hot":0,"queue":1}
+{"ev":"luck_bank","rt":18.36,"gt":53.97,"shift":1,"credits":0,"add":0.535,"luck":0.535,"h_ship":83.474,"stage":1}
+{"ev":"bot","rt":18.36,"gt":53.97,"shift":1,"credits":0,"note":"burn 1: shipped at x2.00, shifts 1122, forged 8 bars, stage 0/2000"}
+{"ev":"bot","rt":18.768,"gt":57.227,"shift":1,"credits":0,"note":"SKIPPED circuit assembler line: no room or no vein"}
+{"ev":"bot","rt":18.768,"gt":57.227,"shift":1,"credits":0,"note":"SKIPPED big iron drill to a chest: no room or no vein"}
+{"ev":"bot","rt":18.768,"gt":57.227,"shift":1,"credits":0,"note":"SKIPPED second big iron drill to a chest: no room or no vein"}
+{"ev":"batch_done","rt":19.121,"gt":60.057,"shift":1,"credits":0,"bars":8,"queue":0,"hot":0,"fire":1}
+{"ev":"bot","rt":19.13,"gt":60.124,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 9 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":19.13,"gt":60.124,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":9.005,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":19.719,"gt":64.843,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":19.845,"gt":65.841,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":19.95,"gt":66.689,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":20.055,"gt":67.534,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":20.16,"gt":68.366,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":20.265,"gt":69.211,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":20.369,"gt":70.039,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":20.383,"gt":70.156,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 9 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":20.383,"gt":70.156,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":9.339,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":20.473,"gt":70.878,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":20.579,"gt":71.719,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":20.854,"gt":73.921,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":20.957,"gt":74.744,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"charge_found","rt":20.957,"gt":74.744,"shift":1,"credits":0,"source":"hand","vein":"Iron"}
+{"ev":"mine_strike","rt":21.058,"gt":75.554,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":21.162,"gt":76.385,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":21.604,"gt":79.919,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"charge_found","rt":21.604,"gt":79.919,"shift":1,"credits":0,"source":"hand","vein":"Copper"}
+{"ev":"bot","rt":21.639,"gt":80.204,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 10 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":21.639,"gt":80.204,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":9.674,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":21.709,"gt":80.762,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":21.811,"gt":81.58,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":21.914,"gt":82.402,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":22.892,"gt":90.224,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 10 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":22.892,"gt":90.224,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":10.008,"alive":0,"haul":8}
+{"ev":"window_put","rt":23.277,"gt":93.302,"shift":1,"credits":0,"item":"bot","n":13,"into":"Engine"}
+{"ev":"craft_queue","rt":23.277,"gt":93.302,"shift":1,"credits":0,"recipe":"Inserter","steps":1,"queue":1}
+{"ev":"craft_done","rt":23.465,"gt":94.811,"shift":1,"credits":0,"recipe":"Inserter"}
+{"ev":"mine_strike","rt":23.916,"gt":98.417,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":24.02,"gt":99.246,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":24.12,"gt":100.052,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":24.142,"gt":100.23,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 10 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":24.142,"gt":100.23,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":10.342,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":24.225,"gt":100.885,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":24.525,"gt":103.292,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":24.628,"gt":104.115,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":24.735,"gt":104.967,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":24.839,"gt":105.8,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":25.399,"gt":110.282,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 11 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":25.399,"gt":110.282,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":10.677,"alive":0,"haul":8}
+{"ev":"window_put","rt":26.235,"gt":116.969,"shift":1,"credits":0,"item":"bot","n":4,"into":"Engine"}
+{"ev":"craft_queue","rt":26.235,"gt":116.969,"shift":1,"credits":0,"recipe":"Inserter","steps":1,"queue":1}
+{"ev":"craft_done","rt":26.423,"gt":118.474,"shift":1,"credits":0,"recipe":"Inserter"}
+{"ev":"bot","rt":26.65,"gt":120.289,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 11 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":26.65,"gt":120.289,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":11.01,"alive":0,"haul":8}
+{"ev":"bot","rt":26.817,"gt":121.628,"shift":1,"credits":0,"note":"snapshot: stage 1 shipped 240/2000; engine coal 9/12 hopper 8/24 (fe 4 cu 4, copper-short) tray 8; research 0 (active -); engine lv 0; heat R 50 faces 0/0/50/0; surges 0; resonance -; embers 0; in chests 0; carry ; doing: mining 4 Iron; plan output inserter + chest for bars (needs Inserter, next research drills)"}
+{"ev":"mine_strike","rt":26.879,"gt":122.125,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"charge_found","rt":26.88,"gt":122.125,"shift":1,"credits":0,"source":"hand","vein":"Iron"}
+{"ev":"mine_strike","rt":26.98,"gt":122.927,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":27.08,"gt":123.731,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":27.187,"gt":124.588,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":27.484,"gt":126.96,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":27.584,"gt":127.764,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":27.689,"gt":128.602,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":27.794,"gt":129.445,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":27.904,"gt":130.321,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 11 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":27.904,"gt":130.321,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":11.345,"alive":0,"haul":8}
+{"ev":"bot","rt":29.154,"gt":140.323,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 12 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":29.154,"gt":140.323,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":11.678,"alive":0,"haul":8}
+{"ev":"window_put","rt":29.201,"gt":140.696,"shift":1,"credits":0,"item":"bot","n":4,"into":"Engine"}
+{"ev":"ignite_heat","rt":29.743,"gt":145.034,"shift":1,"credits":0,"start":30.477,"h":30.795,"since_ship":91.064,"red_start":80}
+{"ev":"ignite","rt":29.743,"gt":145.034,"shift":1,"credits":0,"count":9,"fuel":27,"mix":"Coal=9","charges":0,"grace":96,"limit":103.58,"red_start":80,"red_end":120,"capacity":12,"embers":0}
+{"ev":"shift","rt":31.952,"gt":147.243,"shift":1,"credits":0,"result":"CLEAN SHIFT","rev":0.789,"win_lo":0.728,"win_hi":0.818,"heat":30.477,"in_red":false}
+{"ev":"push","rt":32.558,"gt":147.849,"shift":1,"credits":0,"pushes":1,"from":30.477,"heat":45.147,"in_red":false,"result":"CLEAN SHIFT","mult":1.25,"projected":47.25,"count":7}
+{"ev":"shift","rt":33.97,"gt":149.261,"shift":1,"credits":0,"result":"CLEAN SHIFT","rev":0.789,"win_lo":0.76,"win_hi":0.85,"heat":45.147,"in_red":false}
+{"ev":"push","rt":34.572,"gt":149.863,"shift":1,"credits":0,"pushes":2,"from":45.147,"heat":70.854,"in_red":false,"result":"CLEAN SHIFT","mult":1.5,"projected":56.7,"count":6}
+{"ev":"bot","rt":35.037,"gt":150.328,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 12 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":35.037,"gt":150.328,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":12.012,"alive":0,"haul":8}
+{"ev":"shift","rt":35.564,"gt":150.855,"shift":1,"credits":0,"result":"CLEAN SHIFT","rev":0.761,"win_lo":0.749,"win_hi":0.839,"heat":70.854,"in_red":false}
+{"ev":"enter_red","rt":35.934,"gt":151.226,"shift":1,"credits":0,"heat":80.144,"pushes":2,"seconds":6.192}
+{"ev":"push","rt":36.169,"gt":151.461,"shift":1,"credits":0,"pushes":3,"from":70.854,"heat":84.983,"in_red":false,"result":"CLEAN SHIFT","mult":1.75,"projected":66.15,"count":3}
+{"ev":"shift","rt":39.062,"gt":154.353,"shift":1,"credits":0,"result":"OVER-REV","rev":0.898,"win_lo":0.811,"win_hi":0.896,"heat":84.983,"in_red":true}
+{"ev":"push","rt":39.072,"gt":154.361,"shift":1,"credits":0,"pushes":4,"from":84.983,"heat":95.319,"in_red":true,"result":"OVER-REV","mult":2.25,"projected":85.05,"count":0}
+{"ev":"batch_add","rt":39.072,"gt":154.361,"shift":1,"credits":0,"bars":8,"value":320,"speed":1.188,"fire":0,"hot":0,"queue":1,"seconds":6.737}
+{"ev":"resonance","rt":39.072,"gt":154.361,"shift":1,"credits":0,"mult":1.625,"odds":0.005}
+{"ev":"flameout","rt":39.072,"gt":154.361,"shift":1,"credits":0,"payout":85,"redline":false,"fuel":27,"variety":1.4,"mult":2.25,"charges":0,"pushes":4,"seconds":9.327,"ores":2,"combos":0,"combo_bonus":0,"belt_items":0,"hand_items":0,"closeness":0.65,"limit":103.58,"shifts":"CCCO","mended":0,"integrity":100,"embers":0,"embers_total":0,"heat":95.319,"forged":8,"output_waiting":8,"fire":0,"best_perfect":0,"hot":0,"queue":1}
+{"ev":"luck_bank","rt":39.072,"gt":154.361,"shift":1,"credits":0,"add":0.653,"luck":1.188,"h_ship":95.319,"stage":1}
+{"ev":"bot","rt":39.073,"gt":154.361,"shift":1,"credits":0,"note":"burn 2: flamed out at x2.25, shifts 1113, forged 8 bars, stage 240/2000"}
+{"ev":"bot","rt":39.823,"gt":160.382,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 12 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":39.823,"gt":160.382,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":12.347,"alive":0,"haul":8}
+{"ev":"batch_done","rt":39.918,"gt":161.14,"shift":1,"credits":0,"bars":8,"queue":0,"hot":0,"fire":0}
+{"ev":"craft_queue","rt":40.127,"gt":162.815,"shift":1,"credits":0,"recipe":"Inserter","steps":1,"queue":1}
+{"ev":"craft_done","rt":40.316,"gt":164.323,"shift":1,"credits":0,"recipe":"Inserter"}
+{"ev":"craft_queue","rt":40.316,"gt":164.323,"shift":1,"credits":0,"recipe":"Gear","steps":1,"queue":1}
+{"ev":"craft_done","rt":40.697,"gt":167.37,"shift":1,"credits":0,"recipe":"Gear"}
+{"ev":"bot","rt":41.076,"gt":170.408,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 13 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":41.076,"gt":170.408,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":12.681,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":41.214,"gt":171.508,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":41.318,"gt":172.341,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":41.419,"gt":173.153,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":41.52,"gt":173.959,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":41.627,"gt":174.814,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":41.729,"gt":175.627,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":41.83,"gt":176.438,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":41.936,"gt":177.286,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":42.038,"gt":178.103,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":42.312,"gt":180.293,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"bot","rt":42.328,"gt":180.429,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 13 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":42.329,"gt":180.429,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":13.015,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":42.419,"gt":181.144,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":42.525,"gt":182,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":42.628,"gt":182.826,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"craft_queue","rt":42.629,"gt":182.826,"shift":1,"credits":0,"recipe":"Chest","steps":1,"queue":1}
+{"ev":"craft_done","rt":42.755,"gt":183.836,"shift":1,"credits":0,"recipe":"Chest"}
+{"ev":"mine_strike","rt":42.77,"gt":183.956,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":42.877,"gt":184.811,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":42.981,"gt":185.648,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":43.084,"gt":186.473,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"craft_queue","rt":43.085,"gt":186.473,"shift":1,"credits":0,"recipe":"Chest","steps":1,"queue":1}
+{"ev":"craft_done","rt":43.215,"gt":187.521,"shift":1,"credits":0,"recipe":"Chest"}
+{"ev":"mine_strike","rt":43.229,"gt":187.632,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":43.337,"gt":188.493,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":43.438,"gt":189.303,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":43.54,"gt":190.121,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"charge_found","rt":43.541,"gt":190.121,"shift":1,"credits":0,"source":"hand","vein":"Iron"}
+{"ev":"craft_queue","rt":43.541,"gt":190.121,"shift":1,"credits":0,"recipe":"Chest","steps":1,"queue":1}
+{"ev":"bot","rt":43.581,"gt":190.453,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 13 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":43.581,"gt":190.453,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":13.349,"alive":0,"haul":8}
+{"ev":"craft_done","rt":43.667,"gt":191.138,"shift":1,"credits":0,"recipe":"Chest"}
+{"ev":"place","rt":44.639,"gt":198.912,"shift":1,"credits":0,"kind":"Inserter","x":0,"y":-26}
+{"ev":"place","rt":44.681,"gt":199.243,"shift":1,"credits":0,"kind":"Belt","x":0,"y":-27}
+{"ev":"place","rt":44.715,"gt":199.522,"shift":1,"credits":0,"kind":"Belt","x":0,"y":-28}
+{"ev":"place","rt":44.756,"gt":199.845,"shift":1,"credits":0,"kind":"Chest","x":0,"y":-29}
+{"ev":"place","rt":44.796,"gt":200.161,"shift":1,"credits":0,"kind":"Inserter","x":-3,"y":-26}
+{"ev":"place","rt":44.831,"gt":200.447,"shift":1,"credits":0,"kind":"Belt","x":-3,"y":-27}
+{"ev":"bot","rt":44.838,"gt":200.508,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 14 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":44.839,"gt":200.508,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":13.684,"alive":0,"haul":8}
+{"ev":"place","rt":44.867,"gt":200.735,"shift":1,"credits":0,"kind":"Belt","x":-3,"y":-28}
+{"ev":"place","rt":44.901,"gt":201.01,"shift":1,"credits":0,"kind":"Chest","x":-3,"y":-29}
+{"ev":"place","rt":44.996,"gt":201.762,"shift":1,"credits":0,"kind":"Inserter","x":3,"y":-26}
+{"ev":"place","rt":45.031,"gt":202.045,"shift":1,"credits":0,"kind":"Belt","x":3,"y":-27}
+{"ev":"place","rt":45.067,"gt":202.334,"shift":1,"credits":0,"kind":"Belt","x":3,"y":-28}
+{"ev":"place","rt":45.102,"gt":202.61,"shift":1,"credits":0,"kind":"Chest","x":3,"y":-29}
+{"ev":"bot","rt":45.116,"gt":202.729,"shift":1,"credits":0,"note":"BUILT output inserter + chest for bars"}
+{"ev":"bot","rt":45.117,"gt":202.729,"shift":1,"credits":0,"note":"SKIPPED gear assembler line: no room or no vein"}
+{"ev":"mine_strike","rt":45.522,"gt":205.977,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":45.629,"gt":206.831,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":45.734,"gt":207.665,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":45.836,"gt":208.489,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":45.942,"gt":209.332,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":46.045,"gt":210.16,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":46.088,"gt":210.509,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 14 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":46.089,"gt":210.509,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":14.018,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":46.308,"gt":212.263,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":46.409,"gt":213.072,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":46.511,"gt":213.885,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":46.616,"gt":214.729,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":47.344,"gt":220.555,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 14 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":47.344,"gt":220.555,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":14.352,"alive":0,"haul":8}
+{"ev":"window_put","rt":48.021,"gt":225.961,"shift":1,"credits":0,"item":"bot","n":10,"into":"Engine"}
+{"ev":"craft_queue","rt":48.021,"gt":225.961,"shift":1,"credits":0,"recipe":"Drill","steps":1,"queue":1}
+{"ev":"craft_done","rt":48.397,"gt":228.979,"shift":1,"credits":0,"recipe":"Drill"}
+{"ev":"bot","rt":48.598,"gt":230.582,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 15 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":48.598,"gt":230.582,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":14.687,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":48.853,"gt":232.621,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":48.953,"gt":233.427,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":49.06,"gt":234.284,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":49.167,"gt":235.134,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":49.465,"gt":237.514,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":49.572,"gt":238.375,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":49.678,"gt":239.222,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":49.781,"gt":240.044,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":49.854,"gt":240.634,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 15 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":49.854,"gt":240.634,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":15.022,"alive":0,"haul":8}
+{"ev":"bot","rt":49.973,"gt":241.581,"shift":1,"credits":0,"note":"snapshot: stage 1 shipped 560/2000; engine coal 9/12 hopper 1/24 (fe 0 cu 1, copper-short) tray 0; research 0 (active -); engine lv 0; heat R 50 faces 0/0/50/0; surges 0; resonance -; embers 0; in chests 0; carry Iron=4 Copper=4 IronBar=10 CopperBar=3 Gear=1 ; doing: loading the engine (window put); plan third iron drill to a chest (needs Inserter, next research drills)"}
+{"ev":"bot","rt":51.107,"gt":250.658,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 15 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":51.107,"gt":250.658,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":15.356,"alive":0,"haul":8}
+{"ev":"window_put","rt":51.182,"gt":251.252,"shift":1,"credits":0,"item":"bot","n":4,"into":"Engine"}
+{"ev":"craft_queue","rt":51.182,"gt":251.252,"shift":1,"credits":0,"recipe":"Inserter","steps":1,"queue":1}
+{"ev":"craft_done","rt":51.37,"gt":252.756,"shift":1,"credits":0,"recipe":"Inserter"}
+{"ev":"mine_strike","rt":51.823,"gt":256.385,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":51.93,"gt":257.237,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":52.03,"gt":258.044,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":52.135,"gt":258.88,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"craft_queue","rt":52.136,"gt":258.88,"shift":1,"credits":0,"recipe":"Chest","steps":1,"queue":1}
+{"ev":"craft_done","rt":52.263,"gt":259.903,"shift":1,"credits":0,"recipe":"Chest"}
+{"ev":"bot","rt":52.363,"gt":260.709,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 16 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":52.364,"gt":260.709,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":15.691,"alive":0,"haul":8}
+{"ev":"place","rt":52.747,"gt":263.772,"shift":1,"credits":0,"kind":"Drill","x":6,"y":-41}
+{"ev":"place","rt":52.788,"gt":264.104,"shift":1,"credits":0,"kind":"Inserter","x":6,"y":-39}
+{"ev":"place","rt":52.826,"gt":264.407,"shift":1,"credits":0,"kind":"Chest","x":6,"y":-38}
+{"ev":"bot","rt":52.841,"gt":264.525,"shift":1,"credits":0,"note":"BUILT third iron drill to a chest"}
+{"ev":"bot","rt":52.841,"gt":264.525,"shift":1,"credits":0,"note":"WAITING ON RESEARCH: two labs in the power field (building the next step meanwhile)"}
+{"ev":"mine_strike","rt":52.96,"gt":265.479,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":53.065,"gt":266.321,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":53.168,"gt":267.146,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":53.273,"gt":267.981,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":53.374,"gt":268.787,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":53.479,"gt":269.635,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":53.62,"gt":270.758,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 16 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":53.62,"gt":270.758,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":16.026,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":53.809,"gt":272.27,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":53.913,"gt":273.104,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":54.016,"gt":273.93,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":54.12,"gt":274.758,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":54.873,"gt":280.784,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 16 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":54.873,"gt":280.784,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":16.36,"alive":0,"haul":8}
+{"ev":"window_put","rt":56.106,"gt":290.644,"shift":1,"credits":0,"item":"bot","n":1,"into":"Engine"}
+{"ev":"craft_queue","rt":56.106,"gt":290.644,"shift":1,"credits":0,"recipe":"Drill","steps":1,"queue":1}
+{"ev":"bot","rt":56.127,"gt":290.82,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 17 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":56.127,"gt":290.82,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":16.695,"alive":0,"haul":8}
+{"ev":"craft_done","rt":56.487,"gt":293.695,"shift":1,"credits":0,"recipe":"Drill"}
+{"ev":"chest_take","rt":56.835,"gt":296.477,"shift":1,"credits":0,"item":"all","n":18}
+{"ev":"mine_strike","rt":57.205,"gt":299.437,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":57.306,"gt":300.247,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":57.384,"gt":300.877,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 17 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":57.384,"gt":300.877,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":17.03,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":57.413,"gt":301.107,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":57.515,"gt":301.921,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":58.64,"gt":310.918,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 17 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":58.64,"gt":310.918,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":17.365,"alive":0,"haul":8}
+{"ev":"window_put","rt":58.904,"gt":313.031,"shift":1,"credits":0,"item":"bot","n":4,"into":"Engine"}
+{"ev":"craft_queue","rt":58.904,"gt":313.031,"shift":1,"credits":0,"recipe":"Inserter","steps":1,"queue":1}
+{"ev":"craft_done","rt":59.093,"gt":314.541,"shift":1,"credits":0,"recipe":"Inserter"}
+{"ev":"mine_strike","rt":59.55,"gt":318.196,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":59.651,"gt":319.003,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":59.754,"gt":319.829,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":59.855,"gt":320.641,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"craft_queue","rt":59.856,"gt":320.641,"shift":1,"credits":0,"recipe":"Chest","steps":1,"queue":1}
+{"ev":"bot","rt":59.893,"gt":320.947,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 18 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":59.893,"gt":320.947,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":17.699,"alive":0,"haul":8}
+{"ev":"craft_done","rt":59.984,"gt":321.671,"shift":1,"credits":0,"recipe":"Chest"}
+{"ev":"place","rt":60.538,"gt":326.098,"shift":1,"credits":0,"kind":"Drill","x":2,"y":-46}
+{"ev":"place","rt":60.575,"gt":326.399,"shift":1,"credits":0,"kind":"Inserter","x":2,"y":-44}
+{"ev":"place","rt":60.613,"gt":326.704,"shift":1,"credits":0,"kind":"Chest","x":2,"y":-43}
+{"ev":"bot","rt":60.629,"gt":326.831,"shift":1,"credits":0,"note":"BUILT fourth iron drill to a chest"}
+{"ev":"chest_take","rt":60.94,"gt":329.315,"shift":1,"credits":0,"item":"all","n":20}
+{"ev":"bot","rt":61.144,"gt":330.95,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 18 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":61.144,"gt":330.95,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":18.032,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":61.156,"gt":331.04,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":61.261,"gt":331.885,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":61.365,"gt":332.72,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":61.471,"gt":333.564,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":62.394,"gt":340.956,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 18 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":62.395,"gt":340.956,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":18.366,"alive":0,"haul":8}
+{"ev":"window_put","rt":62.87,"gt":344.76,"shift":1,"credits":0,"item":"bot","n":1,"into":"Engine"}
+{"ev":"craft_queue","rt":62.871,"gt":344.76,"shift":1,"credits":0,"recipe":"Drill","steps":1,"queue":1}
+{"ev":"craft_done","rt":63.251,"gt":347.804,"shift":1,"credits":0,"recipe":"Drill"}
+{"ev":"chest_take","rt":63.597,"gt":350.57,"shift":1,"credits":0,"item":"all","n":18}
+{"ev":"bot","rt":63.649,"gt":350.987,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 19 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":63.649,"gt":350.987,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":18.7,"alive":0,"haul":8}
+{"ev":"bot","rt":64.902,"gt":361.019,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 19 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":64.902,"gt":361.019,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":19.035,"alive":0,"haul":8}
+{"ev":"bot","rt":64.979,"gt":361.625,"shift":1,"credits":0,"note":"snapshot: stage 1 shipped 560/2000; engine coal 9/12 hopper 13/24 (fe 6 cu 7, copper-short) tray 0; research 0 (active -); engine lv 0; heat R 50 faces 0/0/50/0; surges 0; resonance -; embers 0; in chests 7; carry Iron=2 IronBar=10 CopperBar=3 Gear=1 ; doing: loading the engine (window put); plan fifth iron drill to a chest (needs Inserter, next research drills)"}
+{"ev":"window_put","rt":65.195,"gt":363.36,"shift":1,"credits":0,"item":"bot","n":2,"into":"Engine"}
+{"ev":"engine_cold","rt":65.32,"gt":364.361,"shift":1,"credits":0,"since_ship":210}
+{"ev":"ignite_heat","rt":65.773,"gt":367.979,"shift":1,"credits":0,"start":5,"h":0,"since_ship":-1,"red_start":80}
+{"ev":"ignite","rt":65.773,"gt":367.979,"shift":1,"credits":0,"count":9,"fuel":29,"mix":"Coal=9","charges":0,"grace":96,"limit":103.497,"red_start":80,"red_end":120,"capacity":12,"embers":0}
+{"ev":"bot","rt":68.815,"gt":371.022,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 19 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":68.815,"gt":371.022,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":19.368,"alive":0,"haul":8}
+{"ev":"shift","rt":68.874,"gt":371.081,"shift":1,"credits":0,"result":"OVER-REV","rev":0.931,"win_lo":0.839,"win_hi":0.929,"heat":5,"in_red":false}
+{"ev":"push","rt":69.479,"gt":371.683,"shift":1,"credits":0,"pushes":1,"from":5,"heat":37.717,"in_red":false,"result":"OVER-REV","mult":1.25,"projected":50.75,"count":7}
+{"ev":"shift","rt":70.658,"gt":372.865,"shift":1,"credits":0,"result":"CLEAN SHIFT","rev":0.825,"win_lo":0.766,"win_hi":0.856,"heat":37.717,"in_red":false}
+{"ev":"push","rt":71.258,"gt":373.466,"shift":1,"credits":0,"pushes":2,"from":37.717,"heat":56.825,"in_red":false,"result":"CLEAN SHIFT","mult":1.5,"projected":60.9,"count":5}
+{"ev":"shift","rt":72.682,"gt":374.89,"shift":1,"credits":0,"result":"CLEAN SHIFT","rev":0.785,"win_lo":0.73,"win_hi":0.82,"heat":56.825,"in_red":false}
+{"ev":"push","rt":73.283,"gt":375.491,"shift":1,"credits":0,"pushes":3,"from":56.825,"heat":73.486,"in_red":false,"result":"CLEAN SHIFT","mult":1.75,"projected":71.05,"count":2}
+{"ev":"shift","rt":74.797,"gt":377.004,"shift":1,"credits":0,"result":"SHORT SHIFT","rev":0.793,"win_lo":0.8,"win_hi":0.89,"heat":73.486,"in_red":false}
+{"ev":"push","rt":74.806,"gt":377.011,"shift":1,"credits":0,"pushes":4,"from":73.486,"heat":82.8,"in_red":false,"result":"SHORT SHIFT","mult":1.875,"projected":76.125,"count":0}
+{"ev":"batch_add","rt":74.806,"gt":377.011,"shift":1,"credits":0,"bars":6,"value":240,"speed":1.131,"fire":0,"hot":0,"queue":1,"seconds":5.304}
+{"ev":"resonance","rt":74.806,"gt":377.011,"shift":1,"credits":0,"mult":1.438,"odds":0.005}
+{"ev":"flameout","rt":74.806,"gt":377.011,"shift":1,"credits":0,"payout":76,"redline":false,"fuel":29,"variety":1.4,"mult":1.875,"charges":0,"pushes":4,"seconds":9.032,"ores":2,"combos":0,"combo_bonus":0,"belt_items":0,"hand_items":0,"closeness":0.119,"limit":103.497,"shifts":"OCCS","mended":0,"integrity":100,"embers":0,"embers_total":0,"heat":82.8,"forged":6,"output_waiting":0,"fire":0,"best_perfect":0,"hot":0,"queue":1}
+{"ev":"luck_bank","rt":74.806,"gt":377.011,"shift":1,"credits":0,"add":0.528,"luck":1.716,"h_ship":82.8,"stage":1}
+{"ev":"bot","rt":74.807,"gt":377.011,"shift":1,"credits":0,"note":"burn 3: flamed out at x1.88, shifts 3110, forged 6 bars, stage 560/2000"}
+{"ev":"bot","rt":75.308,"gt":381.039,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 20 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":75.308,"gt":381.039,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":19.702,"alive":0,"haul":8}
+{"ev":"batch_done","rt":75.473,"gt":382.358,"shift":1,"credits":0,"bars":6,"queue":0,"hot":0,"fire":0}
+{"ev":"chest_take","rt":75.75,"gt":384.566,"shift":1,"credits":0,"item":"all","n":22}
+{"ev":"mine_strike","rt":76.28,"gt":388.81,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":76.385,"gt":389.656,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":76.486,"gt":390.464,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":76.558,"gt":391.042,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 20 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":76.558,"gt":391.042,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":20.035,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":76.589,"gt":391.286,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":76.694,"gt":392.13,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":76.8,"gt":392.98,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":76.902,"gt":393.794,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":77.008,"gt":394.644,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":77.109,"gt":395.451,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":77.3,"gt":396.968,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":77.4,"gt":397.778,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":77.507,"gt":398.635,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":77.613,"gt":399.476,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":77.814,"gt":401.089,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 20 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":77.814,"gt":401.089,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":20.37,"alive":0,"haul":8}
+{"ev":"window_put","rt":78.976,"gt":410.378,"shift":1,"credits":0,"item":"bot","n":17,"into":"Engine"}
+{"ev":"craft_queue","rt":78.976,"gt":410.378,"shift":1,"credits":0,"recipe":"Inserter","steps":1,"queue":1}
+{"ev":"bot","rt":79.065,"gt":411.097,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 21 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":79.065,"gt":411.097,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":20.704,"alive":0,"haul":8}
+{"ev":"craft_done","rt":79.167,"gt":411.912,"shift":1,"credits":0,"recipe":"Inserter"}
+{"ev":"chest_take","rt":79.518,"gt":414.709,"shift":1,"credits":0,"item":"all","n":21}
+{"ev":"craft_queue","rt":79.526,"gt":414.776,"shift":1,"credits":0,"recipe":"Chest","steps":1,"queue":1}
+{"ev":"craft_done","rt":79.656,"gt":415.819,"shift":1,"credits":0,"recipe":"Chest"}
+{"ev":"place","rt":80.241,"gt":420.499,"shift":1,"credits":0,"kind":"Drill","x":10,"y":-43}
+{"ev":"place","rt":80.279,"gt":420.796,"shift":1,"credits":0,"kind":"Inserter","x":10,"y":-41}
+{"ev":"place","rt":80.315,"gt":421.095,"shift":1,"credits":0,"kind":"Chest","x":10,"y":-40}
+{"ev":"bot","rt":80.324,"gt":421.165,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 21 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":80.324,"gt":421.165,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":21.04,"alive":0,"haul":8}
+{"ev":"bot","rt":80.331,"gt":421.219,"shift":1,"credits":0,"note":"BUILT fifth iron drill to a chest"}
+{"ev":"mine_strike","rt":80.676,"gt":423.982,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":80.781,"gt":424.827,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":80.885,"gt":425.653,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":80.99,"gt":426.498,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":81.577,"gt":431.193,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 21 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":81.577,"gt":431.193,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":21.374,"alive":0,"haul":8}
+{"ev":"window_put","rt":82.389,"gt":437.69,"shift":1,"credits":0,"item":"bot","n":1,"into":"Engine"}
+{"ev":"bot","rt":82.827,"gt":441.196,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 22 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":82.827,"gt":441.196,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":21.707,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":83.247,"gt":444.548,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":83.348,"gt":445.36,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":83.455,"gt":446.214,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":83.628,"gt":447.601,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":83.733,"gt":448.44,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":83.838,"gt":449.278,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":83.939,"gt":450.084,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":84.044,"gt":450.923,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":84.079,"gt":451.207,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 22 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":84.079,"gt":451.207,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":22.041,"alive":0,"haul":8}
+{"ev":"mine_strike","rt":84.144,"gt":451.73,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":85.331,"gt":461.222,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 22 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":85.331,"gt":461.222,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":22.375,"alive":0,"haul":8}
+{"ev":"window_put","rt":85.506,"gt":462.621,"shift":1,"credits":0,"item":"bot","n":9,"into":"Engine"}
+{"ev":"ignite_heat","rt":86.046,"gt":466.937,"shift":1,"credits":0,"start":30.497,"h":30.828,"since_ship":89.925,"red_start":80}
+{"ev":"ignite","rt":86.046,"gt":466.937,"shift":1,"credits":0,"count":12,"fuel":36,"mix":"Coal=12","charges":0,"grace":96,"limit":105.435,"red_start":80,"red_end":120,"capacity":12,"embers":0}
+{"ev":"shift","rt":89.715,"gt":470.607,"shift":1,"credits":0,"result":"OVER-REV","rev":0.961,"win_lo":0.843,"win_hi":0.933,"heat":30.497,"in_red":false}
+{"ev":"enter_red","rt":90.266,"gt":471.158,"shift":1,"credits":0,"heat":80.212,"pushes":0,"seconds":4.221}
+{"ev":"push","rt":90.318,"gt":471.208,"shift":1,"credits":0,"pushes":1,"from":30.497,"heat":81.511,"in_red":false,"result":"OVER-REV","mult":1.25,"projected":63,"count":10}
+{"ev":"bot","rt":90.334,"gt":471.225,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 23 alive 0 haul 8 points 10"}
+{"ev":"strain","rt":90.334,"gt":471.225,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":22.708,"alive":0,"haul":8}
+{"ev":"shift","rt":91.488,"gt":472.38,"shift":1,"credits":0,"result":"PERFECT SHIFT","rev":0.83,"win_lo":0.791,"win_hi":0.879,"heat":81.511,"in_red":true}
+{"ev":"push","rt":92.096,"gt":472.984,"shift":1,"credits":0,"pushes":2,"from":81.511,"heat":84.204,"in_red":true,"result":"PERFECT SHIFT","mult":1.75,"projected":88.2,"count":8}
+{"ev":"shift","rt":94.408,"gt":475.3,"shift":1,"credits":0,"result":"CLEAN SHIFT","rev":0.946,"win_lo":0.876,"win_hi":0.962,"heat":84.204,"in_red":true}
+{"ev":"push","rt":95.011,"gt":475.903,"shift":1,"credits":0,"pushes":3,"from":84.204,"heat":87.732,"in_red":true,"result":"CLEAN SHIFT","mult":2.25,"projected":113.4,"count":5}
+{"ev":"shift","rt":96.721,"gt":477.613,"shift":1,"credits":0,"result":"CLEAN SHIFT","rev":0.829,"win_lo":0.748,"win_hi":0.83,"heat":87.732,"in_red":true}
+{"ev":"push","rt":97.321,"gt":478.213,"shift":1,"credits":0,"pushes":4,"from":87.732,"heat":91.871,"in_red":true,"result":"CLEAN SHIFT","mult":2.75,"projected":138.6,"count":2}
+{"ev":"batch_add","rt":97.421,"gt":478.313,"shift":1,"credits":0,"bars":13,"value":550,"speed":1.263,"fire":0,"hot":0,"queue":1,"seconds":10.297}
+{"ev":"resonance","rt":97.421,"gt":478.313,"shift":1,"credits":0,"mult":1.875,"odds":0.006}
+{"ev":"ship","rt":97.421,"gt":478.313,"shift":1,"credits":0,"payout":139,"redline":false,"fuel":36,"variety":1.4,"mult":2.75,"charges":0,"pushes":4,"seconds":11.376,"ores":2,"combos":0,"combo_bonus":0,"belt_items":0,"hand_items":0,"closeness":0.467,"limit":105.435,"shifts":"OPCC","mended":0,"integrity":100,"embers":4,"embers_total":4,"heat":91.871,"forged":13,"output_waiting":0,"fire":0,"best_perfect":1,"hot":0,"queue":1}
+{"ev":"luck_bank","rt":97.421,"gt":478.313,"shift":1,"credits":0,"add":0.619,"luck":2.335,"h_ship":91.871,"stage":1}
+{"ev":"bot","rt":97.421,"gt":478.313,"shift":1,"credits":0,"note":"burn 4: shipped at x2.75, shifts 3211, forged 13 bars, stage 800/2000"}
+{"ev":"engine_level","rt":97.722,"gt":480.712,"shift":1,"credits":0,"level":1,"bars":25}
+{"ev":"engine_node","rt":97.726,"gt":480.712,"shift":1,"credits":0,"id":"u_window","level":1}
+{"ev":"bot","rt":97.726,"gt":480.712,"shift":1,"credits":0,"note":"ENGINE LEVEL 1: took Wide throat"}
+{"ev":"bot","rt":97.788,"gt":481.244,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 34 alive 0 haul 21 points 12"}
+{"ev":"strain","rt":97.788,"gt":481.244,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":34.417,"alive":0,"haul":21}
+{"ev":"bot","rt":97.831,"gt":481.583,"shift":1,"credits":0,"note":"snapshot: stage 1 shipped 920/2000; engine coal 0/12 hopper 0/24 (fe 0 cu 0, copper-short) tray 4; research 0 (active -); engine lv 1; heat R 50 faces 0/0/50/0; surges 0; resonance 1.9; embers 4; in chests 56; carry Iron=3 Copper=3 IronBar=10 CopperBar=3 Gear=1 ; doing: up to the lever; plan third copper drill to a chest (needs Drill, next research drills)"}
+{"ev":"research_start","rt":98.394,"gt":486.087,"shift":1,"credits":0,"id":"drills","cost":"1 gear + 12 iron bar","embers":0,"seconds":60,"from_lab":0,"labs":0}
+{"ev":"batch_done","rt":98.713,"gt":488.638,"shift":1,"credits":0,"bars":13,"queue":0,"hot":0,"fire":0}
+{"ev":"mine_strike","rt":98.958,"gt":490.605,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"bot","rt":99.04,"gt":491.265,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 35 alive 0 haul 21 points 12"}
+{"ev":"strain","rt":99.04,"gt":491.265,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":34.751,"alive":0,"haul":21}
+{"ev":"mine_strike","rt":99.062,"gt":491.434,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":99.162,"gt":492.239,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":99.263,"gt":493.045,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":99.368,"gt":493.877,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":99.473,"gt":494.723,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":99.579,"gt":495.571,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":99.686,"gt":496.426,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":99.786,"gt":497.227,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":99.889,"gt":498.055,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":99.994,"gt":498.899,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":100.099,"gt":499.736,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":100.277,"gt":501.151,"shift":1,"credits":0,"kind":"tap","n":1}
+{"ev":"bot","rt":100.294,"gt":501.297,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 35 alive 0 haul 21 points 12"}
+{"ev":"strain","rt":100.294,"gt":501.297,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":35.086,"alive":0,"haul":21}
+{"ev":"mine_strike","rt":100.378,"gt":501.968,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":100.488,"gt":502.84,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":100.592,"gt":503.676,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":100.698,"gt":504.522,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":100.806,"gt":505.391,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":100.907,"gt":506.2,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":101.012,"gt":507.034,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":101.112,"gt":507.836,"shift":1,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":101.547,"gt":511.314,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 35 alive 0 haul 21 points 12"}
+{"ev":"strain","rt":101.547,"gt":511.314,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":35.419,"alive":0,"haul":21}
+{"ev":"window_put","rt":102.477,"gt":518.754,"shift":1,"credits":0,"item":"bot","n":21,"into":"Engine"}
+{"ev":"bot","rt":102.799,"gt":521.334,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 36 alive 0 haul 21 points 12"}
+{"ev":"strain","rt":102.799,"gt":521.334,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":35.753,"alive":0,"haul":21}
+{"ev":"chest_take","rt":102.827,"gt":521.539,"shift":1,"credits":0,"item":"all","n":41}
+{"ev":"bot","rt":104.05,"gt":531.346,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 36 alive 0 haul 21 points 12"}
+{"ev":"strain","rt":104.051,"gt":531.346,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":36.087,"alive":0,"haul":21}
+{"ev":"surge","rt":104.139,"gt":532.033,"shift":1,"credits":0,"ore":"Iron","n":12,"resonant":true,"odds":0.006,"source":"drill"}
+{"ev":"window_put","rt":104.427,"gt":534.355,"shift":1,"credits":0,"item":"bot","n":15,"into":"Engine"}
+{"ev":"ignite_heat","rt":104.972,"gt":538.716,"shift":1,"credits":0,"start":32.277,"h":33.796,"since_ship":60.403,"red_start":80}
+{"ev":"ignite","rt":104.972,"gt":538.716,"shift":1,"credits":0,"count":12,"fuel":45,"mix":"Coal=12","charges":0,"grace":96,"limit":101.644,"red_start":80,"red_end":120,"capacity":12,"embers":4}
+{"ev":"bot","rt":107.608,"gt":541.353,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 36 alive 0 haul 21 points 12"}
+{"ev":"strain","rt":107.608,"gt":541.353,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":36.421,"alive":0,"haul":21}
+{"ev":"shift","rt":107.952,"gt":541.697,"shift":1,"credits":0,"result":"PERFECT SHIFT","rev":0.866,"win_lo":0.816,"win_hi":0.906,"heat":32.277,"in_red":false}
+{"ev":"push","rt":108.559,"gt":542.3,"shift":1,"credits":0,"pushes":1,"from":32.277,"heat":40.633,"in_red":false,"result":"PERFECT SHIFT","mult":1.25,"projected":78.75,"count":10}
+{"ev":"shift","rt":109.881,"gt":543.625,"shift":1,"credits":0,"result":"PERFECT SHIFT","rev":0.859,"win_lo":0.801,"win_hi":0.891,"heat":40.633,"in_red":false}
+{"ev":"push","rt":110.488,"gt":544.229,"shift":1,"credits":0,"pushes":2,"from":40.633,"heat":60.612,"in_red":false,"result":"PERFECT SHIFT","mult":1.5,"projected":94.5,"count":8}
+{"ev":"research","rt":112.345,"gt":546.089,"shift":1,"credits":0,"id":"drills","embers":0,"researched":1}
+{"ev":"bot","rt":112.345,"gt":546.089,"shift":1,"credits":0,"note":"RESEARCHED drills"}
+{"ev":"shift","rt":112.71,"gt":546.455,"shift":1,"credits":0,"result":"PERFECT SHIFT","rev":0.909,"win_lo":0.856,"win_hi":0.946,"heat":60.612,"in_red":false}
+{"ev":"enter_red","rt":113.188,"gt":546.933,"shift":1,"credits":0,"heat":80.095,"pushes":2,"seconds":8.217}
+{"ev":"push","rt":113.314,"gt":547.055,"shift":1,"credits":0,"pushes":3,"from":60.612,"heat":82.781,"in_red":false,"result":"PERFECT SHIFT","mult":1.75,"projected":110.25,"count":5}
+{"ev":"shift","rt":115.081,"gt":548.825,"shift":1,"credits":0,"result":"CLEAN SHIFT","rev":0.865,"win_lo":0.86,"win_hi":0.947,"heat":82.781,"in_red":true}
+{"ev":"push","rt":115.687,"gt":549.432,"shift":1,"credits":0,"pushes":4,"from":82.781,"heat":85.925,"in_red":true,"result":"CLEAN SHIFT","mult":2.25,"projected":141.75,"count":2}
+{"ev":"bot","rt":117.613,"gt":551.358,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 37 alive 0 haul 21 points 12"}
+{"ev":"strain","rt":117.613,"gt":551.358,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":36.754,"alive":0,"haul":21}
+{"ev":"shift","rt":117.708,"gt":551.452,"shift":1,"credits":0,"result":"PERFECT SHIFT","rev":0.87,"win_lo":0.815,"win_hi":0.899,"heat":85.925,"in_red":true}
+{"ev":"batch_add","rt":118.325,"gt":552.07,"shift":1,"credits":0,"bars":19,"value":710,"speed":1.366,"fire":1,"hot":0,"queue":1,"seconds":13.913}
+{"ev":"resonance","rt":118.325,"gt":552.07,"shift":1,"credits":0,"mult":2.125,"odds":0.007}
+{"ev":"ship","rt":118.325,"gt":552.07,"shift":1,"credits":0,"payout":142,"redline":false,"fuel":45,"variety":1.4,"mult":2.25,"charges":0,"pushes":4,"seconds":13.354,"ores":2,"combos":0,"combo_bonus":0,"belt_items":0,"hand_items":0,"closeness":0.274,"limit":101.644,"shifts":"PPPC","mended":0,"integrity":100,"embers":1,"embers_total":5,"heat":85.925,"forged":19,"output_waiting":3,"fire":1,"best_perfect":3,"hot":0,"queue":1}
+{"ev":"luck_bank","rt":118.326,"gt":552.07,"shift":1,"credits":0,"add":0.559,"luck":2.894,"h_ship":85.925,"stage":1}
+{"ev":"bot","rt":118.326,"gt":552.07,"shift":1,"credits":0,"note":"burn 5: shipped at x2.25, shifts 2221, forged 19 bars, stage 1350/2000"}
+{"ev":"research_queue","rt":118.736,"gt":555.352,"shift":1,"credits":0,"id":"inserters","queue":1}
+{"ev":"bot","rt":119.495,"gt":561.418,"shift":1,"credits":0,"note":"STRAIN 0 mood BuildUp noise 50 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":119.495,"gt":561.418,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":49.756,"alive":0,"haul":40}
+{"ev":"stage_end","rt":119.979,"gt":565.291,"shift":1,"credits":0,"index":1,"shipped":2010,"quota":2000,"researched":1,"charges":4,"integrity":100}
+{"ev":"stage_luck","rt":119.979,"gt":565.291,"shift":1,"credits":0,"luck":2.894,"better":2}
+{"ev":"bot","rt":120.776,"gt":565.291,"shift":1,"credits":0,"note":"stage 1 done; reward picked: Mend the engine +50%"}
+{"ev":"reward_pick","rt":120.776,"gt":565.291,"shift":1,"credits":0,"name":"Mend the engine +50%","options":"Mend the engine +50% | 2 free drills | 20 belts"}
+{"ev":"stage_start","rt":120.776,"gt":565.291,"shift":2,"credits":0,"index":2,"quota":6000}
+{"ev":"omen","rt":120.776,"gt":565.291,"shift":2,"credits":0,"name":"Warm Heart"}
+{"ev":"heat_r","rt":120.783,"gt":565.299,"shift":2,"credits":0,"stage":1,"r":65}
+{"ev":"bot","rt":120.784,"gt":565.299,"shift":2,"credits":0,"note":"STAGE 2 begins, quota 6000"}
+{"ev":"batch_done","rt":120.879,"gt":566.063,"shift":2,"credits":0,"bars":19,"queue":0,"hot":0,"fire":1}
+{"ev":"craft_queue","rt":120.932,"gt":566.478,"shift":2,"credits":0,"recipe":"Drill","steps":1,"queue":1}
+{"ev":"craft_done","rt":121.308,"gt":569.486,"shift":2,"credits":0,"recipe":"Drill"}
+{"ev":"craft_queue","rt":121.308,"gt":569.486,"shift":2,"credits":0,"recipe":"Gear","steps":1,"queue":1}
+{"ev":"bot","rt":121.552,"gt":571.449,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 50 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":121.552,"gt":571.449,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":50.091,"alive":0,"haul":40}
+{"ev":"craft_done","rt":121.685,"gt":572.503,"shift":2,"credits":0,"recipe":"Gear"}
+{"ev":"research_start","rt":121.685,"gt":572.503,"shift":2,"credits":0,"id":"inserters","cost":"1 gear + 10 iron bar + 5 copper bar","embers":0,"seconds":60,"from_lab":0,"labs":0}
+{"ev":"bot","rt":122.803,"gt":581.453,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 50 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":122.803,"gt":581.453,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":50.424,"alive":0,"haul":40}
+{"ev":"window_put","rt":123,"gt":583.03,"shift":2,"credits":0,"item":"bot","n":12,"into":"Engine"}
+{"ev":"charge_found","rt":123.204,"gt":584.659,"shift":2,"credits":0,"source":"drill","vein":"Iron"}
+{"ev":"mine_strike","rt":123.856,"gt":589.879,"shift":2,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":123.962,"gt":590.722,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":124.058,"gt":591.499,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 51 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":124.058,"gt":591.499,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":50.759,"alive":0,"haul":40}
+{"ev":"mine_strike","rt":124.066,"gt":591.558,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":124.17,"gt":592.389,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"charge_found","rt":124.17,"gt":592.389,"shift":2,"credits":0,"source":"hand","vein":"Coal"}
+{"ev":"mine_strike","rt":124.271,"gt":593.202,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":124.379,"gt":594.061,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":124.482,"gt":594.884,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":124.584,"gt":595.698,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":124.686,"gt":596.516,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":125.31,"gt":601.51,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 51 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":125.31,"gt":601.51,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":51.093,"alive":0,"haul":40}
+{"ev":"bot","rt":125.326,"gt":601.638,"shift":2,"credits":0,"note":"snapshot: stage 2 shipped 50/6000; engine coal 9/12 hopper 12/24 (fe 12 cu 0, copper-short) tray 0; research 1 (active inserters); engine lv 1; heat R 65 faces 0/0/65/0; surges 1; resonance 2.1; embers 5; in chests 163; carry Iron=2 IronBar=2 CopperBar=6 ; doing: loading the engine (window put); plan third copper drill to a chest (needs Inserter, next research -)"}
+{"ev":"window_put","rt":125.965,"gt":606.738,"shift":2,"credits":0,"item":"bot","n":9,"into":"Engine"}
+{"ev":"ignite_heat","rt":126.505,"gt":611.064,"shift":2,"credits":0,"start":32.197,"h":33.662,"since_ship":58.994,"red_start":90}
+{"ev":"ignite","rt":126.505,"gt":611.064,"shift":2,"credits":0,"count":9,"fuel":21,"mix":"Coal=9","charges":0,"grace":106,"limit":112.982,"red_start":90,"red_end":130,"capacity":12,"embers":5}
+{"ev":"bot","rt":126.954,"gt":611.515,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 51 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":126.954,"gt":611.515,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":51.426,"alive":0,"haul":40}
+{"ev":"shift","rt":129.4,"gt":613.961,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.904,"win_lo":0.859,"win_hi":0.949,"heat":32.197,"in_red":false}
+{"ev":"push","rt":130.006,"gt":614.563,"shift":2,"credits":0,"pushes":1,"from":32.197,"heat":45.695,"in_red":false,"result":"PERFECT SHIFT","mult":1.25,"projected":31.5,"count":7}
+{"ev":"shift","rt":131.325,"gt":615.885,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.799,"win_lo":0.767,"win_hi":0.857,"heat":45.695,"in_red":false}
+{"ev":"push","rt":131.934,"gt":616.491,"shift":2,"credits":0,"pushes":2,"from":45.695,"heat":56.508,"in_red":false,"result":"PERFECT SHIFT","mult":1.5,"projected":37.8,"count":5}
+{"ev":"shift","rt":133.711,"gt":618.271,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.837,"win_lo":0.821,"win_hi":0.911,"heat":56.508,"in_red":false}
+{"ev":"push","rt":134.311,"gt":618.872,"shift":2,"credits":0,"pushes":3,"from":56.508,"heat":75.116,"in_red":false,"result":"CLEAN SHIFT","mult":1.75,"projected":44.1,"count":2}
+{"ev":"shift","rt":135.922,"gt":620.483,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.826,"win_lo":0.783,"win_hi":0.873,"heat":75.116,"in_red":false}
+{"ev":"push","rt":135.934,"gt":620.49,"shift":2,"credits":0,"pushes":4,"from":75.116,"heat":89.907,"in_red":false,"result":"PERFECT SHIFT","mult":2,"projected":50.4,"count":0}
+{"ev":"batch_add","rt":135.934,"gt":620.49,"shift":2,"credits":0,"bars":8,"value":240,"speed":1.323,"fire":1,"hot":0,"queue":1,"seconds":6.049}
+{"ev":"resonance","rt":135.934,"gt":620.49,"shift":2,"credits":0,"mult":2,"odds":0.007}
+{"ev":"flameout","rt":135.934,"gt":620.49,"shift":2,"credits":0,"payout":50,"redline":false,"fuel":21,"variety":1.2,"mult":2,"charges":0,"pushes":4,"seconds":9.426,"ores":1,"combos":0,"combo_bonus":0,"belt_items":0,"hand_items":0,"closeness":0,"limit":112.982,"shifts":"PPCP","mended":0,"integrity":100,"embers":0,"embers_total":5,"heat":89.907,"forged":8,"output_waiting":0,"fire":1,"best_perfect":3,"hot":0,"queue":1}
+{"ev":"luck_bank","rt":135.934,"gt":620.49,"shift":2,"credits":0,"add":0.599,"luck":0.599,"h_ship":89.907,"stage":2}
+{"ev":"bot","rt":135.935,"gt":620.49,"shift":2,"credits":0,"note":"burn 6: flamed out at x2.00, shifts 2212, forged 8 bars, stage 50/6000"}
+{"ev":"bot","rt":136.062,"gt":621.546,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 52 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":136.062,"gt":621.546,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":51.761,"alive":0,"haul":40}
+{"ev":"engine_level","rt":136.406,"gt":624.295,"shift":2,"credits":0,"level":2,"bars":59}
+{"ev":"engine_node","rt":136.416,"gt":624.295,"shift":2,"credits":0,"id":"f_queue","level":2}
+{"ev":"bot","rt":136.416,"gt":624.295,"shift":2,"credits":0,"note":"ENGINE LEVEL 2: took Deep hopper"}
+{"ev":"batch_done","rt":136.69,"gt":626.573,"shift":2,"credits":0,"bars":8,"queue":0,"hot":0,"fire":1}
+{"ev":"bot","rt":137.321,"gt":631.616,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 52 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":137.321,"gt":631.616,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":52.096,"alive":0,"haul":40}
+{"ev":"mine_strike","rt":137.338,"gt":631.753,"shift":2,"credits":0,"kind":"tap","n":1}
+{"ev":"charge_found","rt":137.426,"gt":632.455,"shift":2,"credits":0,"source":"drill","vein":"Iron"}
+{"ev":"research","rt":137.435,"gt":632.527,"shift":2,"credits":0,"id":"inserters","embers":0,"researched":2}
+{"ev":"bot","rt":137.435,"gt":632.527,"shift":2,"credits":0,"note":"RESEARCHED inserters"}
+{"ev":"mine_strike","rt":137.442,"gt":632.587,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":137.543,"gt":633.391,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":137.646,"gt":634.215,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":137.746,"gt":635.02,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":137.849,"gt":635.842,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":137.956,"gt":636.7,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":138.058,"gt":637.513,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":138.163,"gt":638.352,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"research_queue","rt":138.164,"gt":638.352,"shift":2,"credits":0,"id":"belts","queue":1}
+{"ev":"bot","rt":138.577,"gt":641.66,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 52 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":138.577,"gt":641.66,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":52.431,"alive":0,"haul":40}
+{"ev":"craft_queue","rt":138.748,"gt":643.028,"shift":2,"credits":0,"recipe":"Gear","steps":1,"queue":1}
+{"ev":"craft_done","rt":139.126,"gt":646.054,"shift":2,"credits":0,"recipe":"Gear"}
+{"ev":"chest_take","rt":139.418,"gt":648.351,"shift":2,"credits":0,"item":"all","n":83}
+{"ev":"bot","rt":139.832,"gt":651.704,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 53 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":139.832,"gt":651.704,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":52.766,"alive":0,"haul":40}
+{"ev":"window_put","rt":140.922,"gt":660.424,"shift":2,"credits":0,"item":"bot","n":33,"into":"Engine"}
+{"ev":"bot","rt":141.083,"gt":661.715,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 53 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":141.083,"gt":661.715,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":53.1,"alive":0,"haul":40}
+{"ev":"ignite_heat","rt":141.46,"gt":664.728,"shift":2,"credits":0,"start":34.654,"h":37.757,"since_ship":44.238,"red_start":90}
+{"ev":"ignite","rt":141.46,"gt":664.728,"shift":2,"credits":0,"count":9,"fuel":33,"mix":"Coal=9","charges":0,"grace":106,"limit":116.303,"red_start":90,"red_end":130,"capacity":12,"embers":5}
+{"ev":"shift","rt":143.396,"gt":666.665,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.799,"win_lo":0.795,"win_hi":0.885,"heat":34.654,"in_red":false}
+{"ev":"push","rt":143.998,"gt":667.267,"shift":2,"credits":0,"pushes":1,"from":34.654,"heat":59.522,"in_red":false,"result":"CLEAN SHIFT","mult":1.25,"projected":49.5,"count":7}
+{"ev":"shift","rt":146.171,"gt":669.44,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.926,"win_lo":0.861,"win_hi":0.951,"heat":59.522,"in_red":false}
+{"ev":"push","rt":146.772,"gt":670.041,"shift":2,"credits":0,"pushes":2,"from":59.522,"heat":71.684,"in_red":false,"result":"CLEAN SHIFT","mult":1.5,"projected":59.4,"count":5}
+{"ev":"shift","rt":148.411,"gt":671.679,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.81,"win_lo":0.748,"win_hi":0.838,"heat":71.684,"in_red":false}
+{"ev":"bot","rt":148.448,"gt":671.717,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 53 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":148.448,"gt":671.717,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":53.433,"alive":0,"haul":40}
+{"ev":"push","rt":149.014,"gt":672.283,"shift":2,"credits":0,"pushes":3,"from":71.684,"heat":85.468,"in_red":false,"result":"CLEAN SHIFT","mult":1.75,"projected":69.3,"count":2}
+{"ev":"shift","rt":151.435,"gt":674.703,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.903,"win_lo":0.879,"win_hi":0.969,"heat":85.468,"in_red":false}
+{"ev":"push","rt":151.442,"gt":674.711,"shift":2,"credits":0,"pushes":4,"from":85.468,"heat":93.738,"in_red":false,"result":"CLEAN SHIFT","mult":2,"projected":79.2,"count":0}
+{"ev":"batch_add","rt":151.442,"gt":674.711,"shift":2,"credits":0,"bars":14,"value":420,"speed":1.15,"fire":0,"hot":0,"queue":1,"seconds":12.174}
+{"ev":"resonance","rt":151.442,"gt":674.711,"shift":2,"credits":0,"mult":2,"odds":0.007}
+{"ev":"flameout","rt":151.442,"gt":674.711,"shift":2,"credits":0,"payout":79,"redline":false,"fuel":33,"variety":1.2,"mult":2,"charges":0,"pushes":4,"seconds":9.982,"ores":1,"combos":0,"combo_bonus":0,"belt_items":0,"hand_items":0,"closeness":0.142,"limit":116.303,"shifts":"CCCC","mended":0,"integrity":100,"embers":0,"embers_total":5,"heat":93.738,"forged":14,"output_waiting":0,"fire":0,"best_perfect":0,"hot":0,"queue":1}
+{"ev":"luck_bank","rt":151.442,"gt":674.711,"shift":2,"credits":0,"add":0.637,"luck":1.236,"h_ship":93.738,"stage":2}
+{"ev":"bot","rt":151.442,"gt":674.711,"shift":2,"credits":0,"note":"burn 7: flamed out at x2.00, shifts 1111, forged 14 bars, stage 290/6000"}
+{"ev":"bot","rt":152.319,"gt":681.724,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 54 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":152.319,"gt":681.724,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":53.766,"alive":0,"haul":40}
+{"ev":"research_start","rt":152.392,"gt":682.303,"shift":2,"credits":0,"id":"belts","cost":"1 gear + 10 iron bar + 5 copper bar","embers":0,"seconds":60,"from_lab":0,"labs":0}
+{"ev":"batch_done","rt":152.968,"gt":686.919,"shift":2,"credits":0,"bars":14,"queue":0,"hot":0,"fire":0}
+{"ev":"bot","rt":153.573,"gt":691.759,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 54 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":153.573,"gt":691.759,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":54.101,"alive":0,"haul":40}
+{"ev":"window_put","rt":153.77,"gt":693.333,"shift":2,"credits":0,"item":"bot","n":24,"into":"Engine"}
+{"ev":"mine_strike","rt":154.624,"gt":700.161,"shift":2,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":154.73,"gt":701.015,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":154.831,"gt":701.822,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 54 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":154.831,"gt":701.822,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":54.436,"alive":0,"haul":40}
+{"ev":"mine_strike","rt":154.832,"gt":701.822,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":154.934,"gt":702.646,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":155.041,"gt":703.502,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":155.142,"gt":704.311,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":155.248,"gt":705.154,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":155.352,"gt":705.99,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":155.457,"gt":706.83,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":156.082,"gt":711.829,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 55 alive 0 haul 40 points 13"}
+{"ev":"strain","rt":156.082,"gt":711.829,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":54.77,"alive":0,"haul":40}
+{"ev":"window_put","rt":156.742,"gt":717.103,"shift":2,"credits":0,"item":"bot","n":9,"into":"Engine"}
+{"ev":"front","rt":157.104,"gt":719.991,"shift":2,"credits":0,"deg":-14.248,"w":31.3,"deg2":999,"holes_max":3,"tell_far":30}
+{"ev":"raid_warning","rt":157.113,"gt":719.991,"shift":2,"credits":0,"side":"south"}
+{"ev":"bot","rt":157.115,"gt":719.991,"shift":2,"credits":0,"note":"RAID: 10 Siphons + 3 Glowplugs from the south (front -14 deg, 31 m) (13 points, haul 40, tell 30.0s, 6 groups over 95s)"}
+{"ev":"raid","rt":157.115,"gt":719.991,"shift":2,"credits":0,"side":"south","side2":"","gleaners":10,"hunters":3,"brutes":0,"points":13,"haul":40,"tell":30,"nest":false,"groups":6,"span":94.772}
+{"ev":"bot","rt":157.124,"gt":720.161,"shift":2,"credits":0,"note":"MOOD BuildUp -> Peak (strain 0, noise 0)"}
+{"ev":"mood","rt":157.124,"gt":720.161,"shift":2,"credits":0,"mood":"Peak","strain":0,"noise":0}
+{"ev":"bot","rt":157.303,"gt":721.59,"shift":2,"credits":0,"note":"snapshot: stage 2 shipped 710/6000; engine coal 9/12 hopper 24/24 (fe 24 cu 0, copper-short) tray 5; research 2 (active belts); engine lv 2; heat R 65 faces 0/0/65/0; surges 1; resonance 2.0; embers 5; in chests 267; carry Iron=12 IronBar=7 ; doing: up to the lever; plan third copper drill to a chest (needs Inserter, next research -)"}
+{"ev":"ignite_heat","rt":157.312,"gt":721.666,"shift":2,"credits":0,"start":34.367,"h":37.279,"since_ship":46.955,"red_start":90}
+{"ev":"ignite","rt":157.312,"gt":721.666,"shift":2,"credits":0,"count":9,"fuel":33,"mix":"Coal=9","charges":0,"grace":106,"limit":112.975,"red_start":90,"red_end":130,"capacity":12,"embers":5}
+{"ev":"bot","rt":157.477,"gt":721.832,"shift":2,"credits":0,"note":"STRAIN 0 mood Peak noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":157.477,"gt":721.832,"shift":2,"credits":0,"strain":0,"mood":"Peak","noise":0,"alive":0,"haul":40}
+{"ev":"shift","rt":159.305,"gt":723.66,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.782,"win_lo":0.742,"win_hi":0.832,"heat":34.367,"in_red":false}
+{"ev":"push","rt":159.913,"gt":724.264,"shift":2,"credits":0,"pushes":1,"from":34.367,"heat":53.889,"in_red":false,"result":"PERFECT SHIFT","mult":1.25,"projected":49.5,"count":7}
+{"ev":"shift","rt":161.464,"gt":725.819,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.809,"win_lo":0.789,"win_hi":0.879,"heat":53.889,"in_red":false}
+{"ev":"push","rt":162.066,"gt":726.42,"shift":2,"credits":0,"pushes":2,"from":53.889,"heat":72.287,"in_red":false,"result":"CLEAN SHIFT","mult":1.5,"projected":59.4,"count":6}
+{"ev":"shift","rt":164.353,"gt":728.708,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.915,"win_lo":0.883,"win_hi":0.973,"heat":72.287,"in_red":false}
+{"ev":"push","rt":164.96,"gt":729.311,"shift":2,"credits":0,"pushes":3,"from":72.287,"heat":79.572,"in_red":false,"result":"PERFECT SHIFT","mult":1.75,"projected":69.3,"count":2}
+{"ev":"shift","rt":166.474,"gt":730.828,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.735,"win_lo":0.728,"win_hi":0.818,"heat":79.572,"in_red":false}
+{"ev":"push","rt":166.482,"gt":730.837,"shift":2,"credits":0,"pushes":4,"from":79.572,"heat":87.43,"in_red":false,"result":"CLEAN SHIFT","mult":2,"projected":79.2,"count":0}
+{"ev":"batch_add","rt":166.482,"gt":730.837,"shift":2,"credits":0,"bars":17,"value":510,"speed":1.323,"fire":1,"hot":0,"queue":1,"seconds":12.854}
+{"ev":"resonance","rt":166.482,"gt":730.837,"shift":2,"credits":0,"mult":2,"odds":0.007}
+{"ev":"flameout","rt":166.482,"gt":730.837,"shift":2,"credits":0,"payout":79,"redline":false,"fuel":33,"variety":1.2,"mult":2,"charges":0,"pushes":4,"seconds":9.171,"ores":1,"combos":0,"combo_bonus":0,"belt_items":0,"hand_items":0,"closeness":0,"limit":112.975,"shifts":"PCPC","mended":0,"integrity":100,"embers":0,"embers_total":5,"heat":87.43,"forged":17,"output_waiting":5,"fire":1,"best_perfect":2,"hot":0,"queue":1}
+{"ev":"luck_bank","rt":166.482,"gt":730.837,"shift":2,"credits":0,"add":0.574,"luck":1.811,"h_ship":87.43,"stage":2}
+{"ev":"bot","rt":166.482,"gt":730.837,"shift":2,"credits":0,"note":"burn 8: flamed out at x2.00, shifts 2121, forged 17 bars, stage 710/6000"}
+{"ev":"bot","rt":166.611,"gt":731.866,"shift":2,"credits":0,"note":"STRAIN 0 mood Peak noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":166.611,"gt":731.866,"shift":2,"credits":0,"strain":0,"mood":"Peak","noise":0,"alive":0,"haul":40}
+{"ev":"mode","rt":167.443,"gt":738.515,"shift":2,"credits":0,"fight":true}
+{"ev":"front_near","rt":167.634,"gt":740.021,"shift":2,"credits":0,"t":740}
+{"ev":"bot","rt":167.864,"gt":741.891,"shift":2,"credits":0,"note":"STRAIN 0 mood Peak noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":167.864,"gt":741.891,"shift":2,"credits":0,"strain":0,"mood":"Peak","noise":0,"alive":0,"haul":40}
+{"ev":"research","rt":167.917,"gt":742.314,"shift":2,"credits":0,"id":"belts","embers":0,"researched":3}
+{"ev":"bot","rt":167.918,"gt":742.314,"shift":2,"credits":0,"note":"RESEARCHED belts"}
+{"ev":"batch_done","rt":168.093,"gt":743.725,"shift":2,"credits":0,"bars":17,"queue":0,"hot":0,"fire":1}
+{"ev":"raid_group","rt":168.885,"gt":750.047,"shift":2,"credits":0,"n":2,"side":"south","off":0}
+{"ev":"bot","rt":169.117,"gt":751.91,"shift":2,"credits":0,"note":"STRAIN 1 mood Peak noise 0 alive 2 haul 40 points 14"}
+{"ev":"strain","rt":169.117,"gt":751.91,"shift":2,"credits":0,"strain":0.923,"mood":"Peak","noise":0,"alive":2,"haul":40}
+{"ev":"bot","rt":170.371,"gt":761.95,"shift":2,"credits":0,"note":"STRAIN 5 mood Peak noise 0 alive 2 haul 40 points 14"}
+{"ev":"strain","rt":170.372,"gt":761.95,"shift":2,"credits":0,"strain":5.281,"mood":"Peak","noise":0,"alive":2,"haul":40}
+{"ev":"gleaner_kill","rt":170.713,"gt":764.657,"shift":2,"credits":0,"brute":false,"breach":false,"loot":0,"dropped":0,"strike":false}
+{"ev":"raid_group","rt":170.799,"gt":765.365,"shift":2,"credits":0,"n":3,"side":"south","off":32.436}
+{"ev":"reload","rt":170.909,"gt":766.24,"shift":2,"credits":0,"left":0}
+{"ev":"gleaner_kill","rt":171.142,"gt":768.086,"shift":2,"credits":0,"brute":false,"breach":false,"loot":8,"dropped":8,"strike":false}
+{"ev":"bot","rt":171.625,"gt":771.977,"shift":2,"credits":0,"note":"STRAIN 8 mood Peak noise 0 alive 3 haul 40 points 14"}
+{"ev":"strain","rt":171.625,"gt":771.977,"shift":2,"credits":0,"strain":8.106,"mood":"Peak","noise":0,"alive":3,"haul":40}
+{"ev":"reload","rt":172.663,"gt":780.273,"shift":2,"credits":0,"left":0}
+{"ev":"bot","rt":172.88,"gt":782.021,"shift":2,"credits":0,"note":"STRAIN 9 mood Peak noise 0 alive 1 haul 40 points 14"}
+{"ev":"strain","rt":172.88,"gt":782.021,"shift":2,"credits":0,"strain":8.816,"mood":"Peak","noise":0,"alive":1,"haul":40}
+{"ev":"gleaner_kill","rt":173.211,"gt":784.634,"shift":2,"credits":0,"brute":false,"breach":false,"loot":8,"dropped":8,"strike":false}
+{"ev":"reload","rt":173.378,"gt":786,"shift":2,"credits":0,"left":0}
+{"ev":"gleaner_kill","rt":173.381,"gt":786,"shift":2,"credits":0,"brute":false,"breach":false,"loot":2,"dropped":2,"strike":false}
+{"ev":"raid_group","rt":173.39,"gt":786.083,"shift":2,"credits":0,"n":3,"side":"south","off":0}
+{"ev":"bot","rt":174.131,"gt":792.022,"shift":2,"credits":0,"note":"STRAIN 9 mood Peak noise 0 alive 4.333333 haul 40 points 14"}
+{"ev":"strain","rt":174.131,"gt":792.022,"shift":2,"credits":0,"strain":9.086,"mood":"Peak","noise":0,"alive":4.333,"haul":40}
+{"ev":"charge_found","rt":174.545,"gt":795.332,"shift":2,"credits":0,"source":"drill","vein":"Iron"}
+{"ev":"hunter_dash","rt":174.799,"gt":797.366,"shift":2,"credits":0,"kind":"flank"}
+{"ev":"hunter_tell","rt":174.87,"gt":797.928,"shift":2,"credits":0}
+{"ev":"knocker_tell","rt":174.871,"gt":797.928,"shift":2,"credits":0,"s":0.6}
+{"ev":"hunter_kill","rt":174.889,"gt":798.073,"shift":2,"credits":0,"strike":false}
+{"ev":"reload","rt":174.977,"gt":798.79,"shift":2,"credits":0,"left":0}
+{"ev":"bot","rt":175.388,"gt":802.08,"shift":2,"credits":0,"note":"STRAIN 11 mood Peak noise 0 alive 1.666667 haul 40 points 14"}
+{"ev":"strain","rt":175.388,"gt":802.08,"shift":2,"credits":0,"strain":11.299,"mood":"Peak","noise":0,"alive":1.667,"haul":40}
+{"ev":"reload","rt":175.671,"gt":804.34,"shift":2,"credits":0,"left":0}
+{"ev":"hunter_dash","rt":175.721,"gt":804.74,"shift":2,"credits":0,"kind":"flank"}
+{"ev":"gleaner_escape","rt":175.748,"gt":804.96,"shift":2,"credits":0,"stolen":5}
+{"ev":"hunter_tell","rt":175.786,"gt":805.263,"shift":2,"credits":0}
+{"ev":"hunter_pounce","rt":175.9,"gt":806.17,"shift":2,"credits":0,"hit":true,"dmg":18.75}
+{"ev":"knocker_tell","rt":175.9,"gt":806.17,"shift":2,"credits":0,"s":0.6}
+{"ev":"hunter_kill","rt":175.935,"gt":806.447,"shift":2,"credits":0,"strike":false}
+{"ev":"raid_group","rt":176.06,"gt":807.45,"shift":2,"credits":0,"n":1,"side":"south","off":0}
+{"ev":"bot","rt":176.638,"gt":812.081,"shift":2,"credits":0,"note":"STRAIN 17 mood Peak noise 0 alive 1 haul 40 points 14"}
+{"ev":"strain","rt":176.638,"gt":812.081,"shift":2,"credits":0,"strain":17.37,"mood":"Peak","noise":0,"alive":1,"haul":40}
+{"ev":"gleaner_escape","rt":177.373,"gt":817.957,"shift":2,"credits":0,"stolen":2}
+{"ev":"gleaner_kill","rt":177.741,"gt":820.89,"shift":2,"credits":0,"brute":false,"breach":false,"loot":0,"dropped":0,"strike":false}
+{"ev":"bot","rt":177.894,"gt":822.128,"shift":2,"credits":0,"note":"STRAIN 11 mood Peak noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":177.894,"gt":822.128,"shift":2,"credits":0,"strain":10.735,"mood":"Peak","noise":0,"alive":0,"haul":40}
+{"ev":"raid_group","rt":178.778,"gt":829.198,"shift":2,"credits":0,"n":1,"side":"south","off":0}
+{"ev":"bot","rt":179.147,"gt":832.158,"shift":2,"credits":0,"note":"STRAIN 6 mood Peak noise 0 alive 1 haul 40 points 14"}
+{"ev":"strain","rt":179.147,"gt":832.158,"shift":2,"credits":0,"strain":6.497,"mood":"Peak","noise":0,"alive":1,"haul":40}
+{"ev":"reload","rt":180.144,"gt":840.129,"shift":2,"credits":0,"left":0}
+{"ev":"bot","rt":180.33,"gt":841.618,"shift":2,"credits":0,"note":"snapshot: stage 2 shipped 1220/6000; engine coal 0/12 hopper 0/24 (fe 0 cu 0, copper-short) tray 17; research 3 (active -); engine lv 2; heat R 65 faces 0/0/65/0; surges 1; resonance -; embers 5; in chests 396; carry Iron=12 IronBar=7 ; doing: holding the south side; plan third copper drill to a chest (needs Inserter, next research -)"}
+{"ev":"bot","rt":180.401,"gt":842.185,"shift":2,"credits":0,"note":"STRAIN 5 mood Peak noise 0 alive 1 haul 40 points 14"}
+{"ev":"strain","rt":180.401,"gt":842.185,"shift":2,"credits":0,"strain":5.061,"mood":"Peak","noise":0,"alive":1,"haul":40}
+{"ev":"gleaner_kill","rt":180.508,"gt":843.023,"shift":2,"credits":0,"brute":false,"breach":false,"loot":0,"dropped":0,"strike":false}
+{"ev":"raid_group","rt":180.752,"gt":844.993,"shift":2,"credits":0,"n":3,"side":"south","off":0}
+{"ev":"bot","rt":181.651,"gt":852.186,"shift":2,"credits":0,"note":"STRAIN 9 mood Peak noise 0 alive 3.666667 haul 40 points 14"}
+{"ev":"strain","rt":181.651,"gt":852.186,"shift":2,"credits":0,"strain":8.866,"mood":"Peak","noise":0,"alive":3.667,"haul":40}
+{"ev":"reload","rt":182.216,"gt":856.702,"shift":2,"credits":0,"left":0}
+{"ev":"hunter_dash","rt":182.245,"gt":856.934,"shift":2,"credits":0,"kind":"flank"}
+{"ev":"hunter_tell","rt":182.315,"gt":857.489,"shift":2,"credits":0}
+{"ev":"hunter_pounce","rt":182.432,"gt":858.427,"shift":2,"credits":0,"hit":true,"dmg":18.75}
+{"ev":"hunter_kill","rt":182.508,"gt":859.031,"shift":2,"credits":0,"strike":false}
+{"ev":"bot","rt":182.909,"gt":862.247,"shift":2,"credits":0,"note":"STRAIN 19 mood Peak noise 0 alive 2 haul 40 points 14"}
+{"ev":"strain","rt":182.909,"gt":862.247,"shift":2,"credits":0,"strain":18.708,"mood":"Peak","noise":0,"alive":2,"haul":40}
+{"ev":"reload","rt":182.948,"gt":862.556,"shift":2,"credits":0,"left":0}
+{"ev":"gleaner_kill","rt":183.451,"gt":866.554,"shift":2,"credits":0,"brute":false,"breach":false,"loot":8,"dropped":8,"strike":false}
+{"ev":"bot","rt":184.163,"gt":872.28,"shift":2,"credits":0,"note":"STRAIN 10 mood Peak noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":184.163,"gt":872.28,"shift":2,"credits":0,"strain":10.151,"mood":"Peak","noise":0,"alive":0,"haul":40}
+{"ev":"bot","rt":185.419,"gt":882.327,"shift":2,"credits":0,"note":"STRAIN 4 mood Peak noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":185.419,"gt":882.327,"shift":2,"credits":0,"strain":4.236,"mood":"Peak","noise":0,"alive":0,"haul":40}
+{"ev":"gleaner_escape","rt":186.116,"gt":887.903,"shift":2,"credits":0,"stolen":8}
+{"ev":"bot","rt":186.125,"gt":887.968,"shift":2,"credits":0,"note":"RAID HELD: 13 raiders, 10 killed, 3 got away, 15 ore lost, 0 destroyed of 21, downs 0, shots 261, hits 62, fire_s 26"}
+{"ev":"raid_end","rt":186.125,"gt":887.968,"shift":2,"credits":0,"held":true,"size":13,"kills":10,"escaped":3,"lost":15,"wrecked":0,"base":21,"downs":0}
+{"ev":"research_queue","rt":186.126,"gt":887.968,"shift":2,"credits":0,"id":"automation","queue":1}
+{"ev":"mode","rt":186.133,"gt":888.041,"shift":2,"credits":0,"fight":false}
+{"ev":"bot","rt":186.133,"gt":888.041,"shift":2,"credits":0,"note":"MOOD Peak -> Relax (strain 3, noise 0)"}
+{"ev":"mood","rt":186.133,"gt":888.041,"shift":2,"credits":0,"mood":"Relax","strain":3.276,"noise":0}
+{"ev":"bot","rt":186.672,"gt":892.357,"shift":2,"credits":0,"note":"STRAIN 7 mood Relax noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":186.672,"gt":892.357,"shift":2,"credits":0,"strain":7.092,"mood":"Relax","noise":0,"alive":0,"haul":40}
+{"ev":"chest_take","rt":186.827,"gt":893.524,"shift":2,"credits":0,"item":"all","n":126}
+{"ev":"surge","rt":187.394,"gt":898.103,"shift":2,"credits":0,"ore":"Iron","n":14,"resonant":false,"odds":0.003,"source":"drill"}
+{"ev":"bot","rt":187.924,"gt":902.372,"shift":2,"credits":0,"note":"STRAIN 6 mood Relax noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":187.924,"gt":902.372,"shift":2,"credits":0,"strain":5.728,"mood":"Relax","noise":0,"alive":0,"haul":40}
+{"ev":"window_put","rt":188.404,"gt":906.197,"shift":2,"credits":0,"item":"bot","n":24,"into":"Engine"}
+{"ev":"bot","rt":189.181,"gt":912.428,"shift":2,"credits":0,"note":"STRAIN 4 mood Relax noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":189.181,"gt":912.428,"shift":2,"credits":0,"strain":3.987,"mood":"Relax","noise":0,"alive":0,"haul":40}
+{"ev":"mine_strike","rt":189.614,"gt":915.89,"shift":2,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":189.716,"gt":916.706,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":189.821,"gt":917.545,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":189.931,"gt":918.418,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":190.037,"gt":919.271,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":190.138,"gt":920.08,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":190.238,"gt":920.885,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":190.343,"gt":921.718,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":190.434,"gt":922.45,"shift":2,"credits":0,"note":"STRAIN 3 mood Relax noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":190.434,"gt":922.45,"shift":2,"credits":0,"strain":2.606,"mood":"Relax","noise":0,"alive":0,"haul":40}
+{"ev":"mine_strike","rt":190.447,"gt":922.558,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":191.687,"gt":932.473,"shift":2,"credits":0,"note":"STRAIN 2 mood Relax noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":191.687,"gt":932.473,"shift":2,"credits":0,"strain":1.649,"mood":"Relax","noise":0,"alive":0,"haul":40}
+{"ev":"window_put","rt":191.746,"gt":932.932,"shift":2,"credits":0,"item":"bot","n":9,"into":"Engine"}
+{"ev":"ignite_heat","rt":192.28,"gt":937.21,"shift":2,"credits":0,"start":30.002,"h":30.004,"since_ship":206.373,"red_start":90}
+{"ev":"ignite","rt":192.28,"gt":937.21,"shift":2,"credits":0,"count":9,"fuel":33,"mix":"Coal=9","charges":0,"grace":106,"limit":108.031,"red_start":90,"red_end":130,"capacity":12,"embers":5}
+{"ev":"shift","rt":194.256,"gt":939.187,"shift":2,"credits":0,"result":"SHORT SHIFT","rev":0.783,"win_lo":0.802,"win_hi":0.892,"heat":30.002,"in_red":false}
+{"ev":"push","rt":194.858,"gt":939.787,"shift":2,"credits":0,"pushes":1,"from":30.002,"heat":43.417,"in_red":false,"result":"SHORT SHIFT","mult":1.125,"projected":44.55,"count":7}
+{"ev":"shift","rt":196.877,"gt":941.808,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.906,"win_lo":0.837,"win_hi":0.927,"heat":43.417,"in_red":false}
+{"ev":"push","rt":197.48,"gt":942.412,"shift":2,"credits":0,"pushes":2,"from":43.417,"heat":52.629,"in_red":false,"result":"CLEAN SHIFT","mult":1.375,"projected":54.45,"count":5}
+{"ev":"bot","rt":197.542,"gt":942.474,"shift":2,"credits":0,"note":"STRAIN 1 mood Relax noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":197.542,"gt":942.474,"shift":2,"credits":0,"strain":1.026,"mood":"Relax","noise":0,"alive":0,"haul":40}
+{"ev":"shift","rt":198.781,"gt":943.712,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.842,"win_lo":0.812,"win_hi":0.902,"heat":52.629,"in_red":false}
+{"ev":"push","rt":199.386,"gt":944.314,"shift":2,"credits":0,"pushes":3,"from":52.629,"heat":65.613,"in_red":false,"result":"PERFECT SHIFT","mult":1.625,"projected":64.35,"count":3}
+{"ev":"shift","rt":201.405,"gt":946.336,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.808,"win_lo":0.762,"win_hi":0.852,"heat":65.613,"in_red":false}
+{"ev":"push","rt":201.419,"gt":946.345,"shift":2,"credits":0,"pushes":4,"from":65.613,"heat":85.73,"in_red":false,"result":"PERFECT SHIFT","mult":1.875,"projected":74.25,"count":0}
+{"ev":"batch_add","rt":201.419,"gt":946.345,"shift":2,"credits":0,"bars":16,"value":480,"speed":1.301,"fire":1,"hot":0,"queue":1,"seconds":12.299}
+{"ev":"resonance","rt":201.419,"gt":946.345,"shift":2,"credits":0,"mult":1.938,"odds":0.006}
+{"ev":"flameout","rt":201.419,"gt":946.345,"shift":2,"credits":0,"payout":74,"redline":false,"fuel":33,"variety":1.2,"mult":1.875,"charges":0,"pushes":4,"seconds":9.135,"ores":1,"combos":0,"combo_bonus":0,"belt_items":0,"hand_items":0,"closeness":0,"limit":108.031,"shifts":"SCPP","mended":0,"integrity":100,"embers":0,"embers_total":5,"heat":85.73,"forged":16,"output_waiting":17,"fire":1,"best_perfect":2,"hot":0,"queue":1}
+{"ev":"luck_bank","rt":201.419,"gt":946.345,"shift":2,"credits":0,"add":0.557,"luck":2.368,"h_ship":85.73,"stage":2}
+{"ev":"bot","rt":201.42,"gt":946.345,"shift":2,"credits":0,"note":"burn 9: flamed out at x1.88, shifts 0122, forged 16 bars, stage 1220/6000"}
+{"ev":"bot","rt":202.185,"gt":952.517,"shift":2,"credits":0,"note":"STRAIN 1 mood Relax noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":202.185,"gt":952.517,"shift":2,"credits":0,"strain":0.63,"mood":"Relax","noise":0,"alive":0,"haul":40}
+{"ev":"engine_level","rt":202.574,"gt":955.628,"shift":2,"credits":0,"level":3,"bars":105}
+{"ev":"engine_node","rt":202.579,"gt":955.628,"shift":2,"credits":0,"id":"f_smelt","level":3}
+{"ev":"bot","rt":202.58,"gt":955.628,"shift":2,"credits":0,"note":"ENGINE LEVEL 3: took Quick crucible"}
+{"ev":"batch_done","rt":202.957,"gt":958.687,"shift":2,"credits":0,"bars":16,"queue":0,"hot":0,"fire":1}
+{"ev":"bot","rt":203.321,"gt":961.599,"shift":2,"credits":0,"note":"snapshot: stage 2 shipped 1700/6000; engine coal 0/12 hopper 24/24 (fe 24 cu 0, copper-short) tray 33; research 3 (active -); engine lv 3; heat R 65 faces 0/0/65/0; surges 2; resonance 1.9; embers 5; in chests 428; carry Iron=81 IronBar=7 ; doing: loading the engine (window put); plan third copper drill to a chest (needs Inserter, next research automation)"}
+{"ev":"bot","rt":203.44,"gt":962.558,"shift":2,"credits":0,"note":"STRAIN 0 mood Relax noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":203.441,"gt":962.558,"shift":2,"credits":0,"strain":0.385,"mood":"Relax","noise":0,"alive":0,"haul":40}
+{"ev":"window_put","rt":203.807,"gt":965.476,"shift":2,"credits":0,"item":"bot","n":24,"into":"Engine"}
+{"ev":"charge_found","rt":204.518,"gt":971.166,"shift":2,"credits":0,"source":"drill","vein":"Iron"}
+{"ev":"mine_strike","rt":204.659,"gt":972.304,"shift":2,"credits":0,"kind":"tap","n":1}
+{"ev":"bot","rt":204.695,"gt":972.595,"shift":2,"credits":0,"note":"STRAIN 0 mood Relax noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":204.695,"gt":972.595,"shift":2,"credits":0,"strain":0.234,"mood":"Relax","noise":0,"alive":0,"haul":40}
+{"ev":"mine_strike","rt":204.76,"gt":973.112,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":204.863,"gt":973.936,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":204.967,"gt":974.77,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":205.072,"gt":975.611,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":205.173,"gt":976.416,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"surge","rt":205.205,"gt":976.646,"shift":2,"credits":0,"ore":"Iron","n":15,"resonant":true,"odds":0.006,"source":"drill"}
+{"ev":"mine_strike","rt":205.276,"gt":977.236,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":205.378,"gt":978.055,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":205.483,"gt":978.887,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":205.951,"gt":982.637,"shift":2,"credits":0,"note":"STRAIN 0 mood Relax noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":205.951,"gt":982.637,"shift":2,"credits":0,"strain":0.142,"mood":"Relax","noise":0,"alive":0,"haul":40}
+{"ev":"window_put","rt":206.765,"gt":989.139,"shift":2,"credits":0,"item":"bot","n":9,"into":"Engine"}
+{"ev":"bot","rt":207.201,"gt":992.639,"shift":2,"credits":0,"note":"STRAIN 0 mood Relax noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":207.201,"gt":992.639,"shift":2,"credits":0,"strain":0.086,"mood":"Relax","noise":0,"alive":0,"haul":40}
+{"ev":"ignite_heat","rt":207.305,"gt":993.465,"shift":2,"credits":0,"start":33.79,"h":36.316,"since_ship":47.12,"red_start":90}
+{"ev":"ignite","rt":207.305,"gt":993.465,"shift":2,"credits":0,"count":9,"fuel":33,"mix":"Coal=9","charges":0,"grace":106,"limit":116.055,"red_start":90,"red_end":130,"capacity":12,"embers":5}
+{"ev":"shift","rt":209.388,"gt":995.55,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.795,"win_lo":0.791,"win_hi":0.881,"heat":33.79,"in_red":false}
+{"ev":"push","rt":209.991,"gt":996.153,"shift":2,"credits":0,"pushes":1,"from":33.79,"heat":58.865,"in_red":false,"result":"CLEAN SHIFT","mult":1.25,"projected":49.5,"count":7}
+{"ev":"shift","rt":211.244,"gt":997.405,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.799,"win_lo":0.762,"win_hi":0.852,"heat":58.865,"in_red":false}
+{"ev":"push","rt":211.848,"gt":998.006,"shift":2,"credits":0,"pushes":2,"from":58.865,"heat":83.367,"in_red":false,"result":"PERFECT SHIFT","mult":1.5,"projected":59.4,"count":6}
+{"ev":"shift","rt":214.228,"gt":1000.389,"shift":2,"credits":0,"result":"OVER-REV","rev":0.944,"win_lo":0.833,"win_hi":0.923,"heat":83.367,"in_red":false}
+{"ev":"enter_red","rt":214.497,"gt":1000.659,"shift":2,"credits":0,"heat":90.312,"pushes":2,"seconds":7.194}
+{"ev":"push","rt":214.835,"gt":1000.995,"shift":2,"credits":0,"pushes":3,"from":83.367,"heat":100.424,"in_red":false,"result":"OVER-REV","mult":1.75,"projected":69.3,"count":2}
+{"ev":"shift","rt":216.083,"gt":1002.244,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.793,"win_lo":0.752,"win_hi":0.832,"heat":100.424,"in_red":true}
+{"ev":"push","rt":216.094,"gt":1002.253,"shift":2,"credits":0,"pushes":4,"from":100.424,"heat":103.761,"in_red":true,"result":"PERFECT SHIFT","mult":2.25,"projected":89.1,"count":0}
+{"ev":"batch_add","rt":216.095,"gt":1002.253,"shift":2,"credits":0,"bars":16,"value":480,"speed":1.484,"fire":0,"hot":0,"queue":1,"seconds":10.779}
+{"ev":"resonance","rt":216.095,"gt":1002.253,"shift":2,"credits":0,"mult":1.938,"odds":0.006}
+{"ev":"flameout","rt":216.095,"gt":1002.253,"shift":2,"credits":0,"payout":89,"redline":false,"fuel":33,"variety":1.2,"mult":2.25,"charges":0,"pushes":4,"seconds":8.787,"ores":1,"combos":0,"combo_bonus":0,"belt_items":0,"hand_items":0,"closeness":0.528,"limit":116.055,"shifts":"CPOP","mended":0,"integrity":100,"embers":0,"embers_total":5,"heat":103.761,"forged":16,"output_waiting":33,"fire":0,"best_perfect":1,"hot":0,"queue":1}
+{"ev":"luck_bank","rt":216.095,"gt":1002.253,"shift":2,"credits":0,"add":0.738,"luck":3.106,"h_ship":103.761,"stage":2}
+{"ev":"bot","rt":216.095,"gt":1002.253,"shift":2,"credits":0,"note":"burn 10: flamed out at x2.25, shifts 1232, forged 16 bars, stage 1700/6000"}
+{"ev":"bot","rt":216.142,"gt":1002.659,"shift":2,"credits":0,"note":"STRAIN 0 mood Relax noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":216.142,"gt":1002.659,"shift":2,"credits":0,"strain":0.052,"mood":"Relax","noise":0,"alive":0,"haul":40}
+{"ev":"bot","rt":216.809,"gt":1007.992,"shift":2,"credits":0,"note":"MOOD Relax -> BuildUp (strain 0, noise 0)"}
+{"ev":"mood","rt":216.809,"gt":1007.992,"shift":2,"credits":0,"mood":"BuildUp","strain":0.04,"noise":0}
+{"ev":"milestone","rt":217.192,"gt":1011.057,"shift":2,"credits":0,"bar":"IronBar","smelted":100,"mult":2}
+{"ev":"bot","rt":217.396,"gt":1012.689,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":217.396,"gt":1012.689,"shift":2,"credits":0,"strain":0.032,"mood":"BuildUp","noise":0.159,"alive":0,"haul":40}
+{"ev":"batch_done","rt":217.441,"gt":1013.046,"shift":2,"credits":0,"bars":16,"queue":0,"hot":0,"fire":0}
+{"ev":"bot","rt":218.65,"gt":1022.721,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 0 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":218.65,"gt":1022.721,"shift":2,"credits":0,"strain":0.019,"mood":"BuildUp","noise":0.493,"alive":0,"haul":40}
+{"ev":"window_put","rt":219.005,"gt":1025.555,"shift":2,"credits":0,"item":"bot","n":24,"into":"Engine"}
+{"ev":"surge","rt":219.451,"gt":1029.116,"shift":2,"credits":0,"ore":"Iron","n":14,"resonant":true,"odds":0.006,"source":"drill"}
+{"ev":"mine_strike","rt":219.86,"gt":1032.4,"shift":2,"credits":0,"kind":"tap","n":1}
+{"ev":"bot","rt":219.904,"gt":1032.756,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 1 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":219.904,"gt":1032.756,"shift":2,"credits":0,"strain":0.012,"mood":"BuildUp","noise":0.827,"alive":0,"haul":40}
+{"ev":"mine_strike","rt":219.965,"gt":1033.237,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":220.067,"gt":1034.056,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":220.172,"gt":1034.896,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"charge_found","rt":220.172,"gt":1034.896,"shift":2,"credits":0,"source":"hand","vein":"Coal"}
+{"ev":"mine_strike","rt":220.275,"gt":1035.719,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":220.378,"gt":1036.545,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":220.48,"gt":1037.353,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":220.583,"gt":1038.182,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":220.683,"gt":1038.984,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":221.156,"gt":1042.771,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 1 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":221.156,"gt":1042.771,"shift":2,"credits":0,"strain":0.007,"mood":"BuildUp","noise":1.161,"alive":0,"haul":40}
+{"ev":"window_put","rt":221.958,"gt":1049.171,"shift":2,"credits":0,"item":"bot","n":9,"into":"Engine"}
+{"ev":"surge","rt":222.195,"gt":1051.064,"shift":2,"credits":0,"ore":"Iron","n":11,"resonant":true,"odds":0.006,"source":"drill"}
+{"ev":"bot","rt":222.41,"gt":1052.802,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 1 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":222.41,"gt":1052.802,"shift":2,"credits":0,"strain":0.004,"mood":"BuildUp","noise":1.496,"alive":0,"haul":40}
+{"ev":"ignite_heat","rt":222.496,"gt":1053.48,"shift":2,"credits":0,"start":34.149,"h":36.915,"since_ship":51.227,"red_start":90}
+{"ev":"ignite","rt":222.496,"gt":1053.48,"shift":2,"credits":0,"count":9,"fuel":33,"mix":"Coal=9","charges":0,"grace":106,"limit":121.633,"red_start":90,"red_end":130,"capacity":12,"embers":5}
+{"ev":"shift","rt":224.499,"gt":1055.484,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.815,"win_lo":0.759,"win_hi":0.849,"heat":34.149,"in_red":false}
+{"ev":"push","rt":225.11,"gt":1056.091,"shift":2,"credits":0,"pushes":1,"from":34.149,"heat":55.726,"in_red":false,"result":"PERFECT SHIFT","mult":1.25,"projected":49.5,"count":7}
+{"ev":"shift","rt":226.562,"gt":1057.547,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.854,"win_lo":0.845,"win_hi":0.935,"heat":55.726,"in_red":false}
+{"ev":"push","rt":227.17,"gt":1058.155,"shift":2,"credits":0,"pushes":2,"from":55.726,"heat":86.834,"in_red":false,"result":"CLEAN SHIFT","mult":1.5,"projected":59.4,"count":6}
+{"ev":"shift","rt":228.556,"gt":1059.54,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.79,"win_lo":0.766,"win_hi":0.856,"heat":86.834,"in_red":false}
+{"ev":"enter_red","rt":228.839,"gt":1059.825,"shift":2,"credits":0,"heat":90.006,"pushes":2,"seconds":6.345}
+{"ev":"push","rt":229.157,"gt":1060.142,"shift":2,"credits":0,"pushes":3,"from":86.834,"heat":94.025,"in_red":false,"result":"CLEAN SHIFT","mult":1.75,"projected":69.3,"count":3}
+{"ev":"shift","rt":230.256,"gt":1061.241,"shift":2,"credits":0,"result":"SHORT SHIFT","rev":0.721,"win_lo":0.768,"win_hi":0.854,"heat":94.025,"in_red":true}
+{"ev":"push","rt":230.265,"gt":1061.249,"shift":2,"credits":0,"pushes":4,"from":94.025,"heat":96.898,"in_red":true,"result":"SHORT SHIFT","mult":2,"projected":79.2,"count":0}
+{"ev":"batch_add","rt":230.265,"gt":1061.249,"shift":2,"credits":0,"bars":14,"value":840,"speed":1.438,"fire":0,"hot":0,"queue":1,"seconds":9.739}
+{"ev":"resonance","rt":230.265,"gt":1061.249,"shift":2,"credits":0,"mult":1.938,"odds":0.006}
+{"ev":"flameout","rt":230.265,"gt":1061.249,"shift":2,"credits":0,"payout":79,"redline":false,"fuel":33,"variety":1.2,"mult":2,"charges":0,"pushes":4,"seconds":7.769,"ores":1,"combos":0,"combo_bonus":0,"belt_items":0,"hand_items":0,"closeness":0.218,"limit":121.633,"shifts":"PCCS","mended":0,"integrity":100,"embers":0,"embers_total":5,"heat":96.898,"forged":14,"output_waiting":49,"fire":0,"best_perfect":1,"hot":0,"queue":1}
+{"ev":"luck_bank","rt":230.265,"gt":1061.249,"shift":2,"credits":0,"add":0.669,"luck":3.775,"h_ship":96.898,"stage":2}
+{"ev":"bot","rt":230.266,"gt":1061.249,"shift":2,"credits":0,"note":"burn 11: flamed out at x2.00, shifts 2110, forged 14 bars, stage 2300/6000"}
+{"ev":"bot","rt":230.462,"gt":1062.835,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 2 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":230.462,"gt":1062.835,"shift":2,"credits":0,"strain":0.003,"mood":"BuildUp","noise":1.83,"alive":0,"haul":40}
+{"ev":"surge","rt":230.793,"gt":1065.465,"shift":2,"credits":0,"ore":"Iron","n":14,"resonant":true,"odds":0.006,"source":"drill"}
+{"ev":"batch_done","rt":231.484,"gt":1071.016,"shift":2,"credits":0,"bars":14,"queue":0,"hot":0,"fire":0}
+{"ev":"bot","rt":231.712,"gt":1072.838,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 2 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":231.712,"gt":1072.838,"shift":2,"credits":0,"strain":0.002,"mood":"BuildUp","noise":2.164,"alive":0,"haul":40}
+{"ev":"charge_collected","rt":232.067,"gt":1075.662,"shift":2,"credits":0,"source":"drill","n":3}
+{"ev":"bot","rt":232.807,"gt":1081.592,"shift":2,"credits":0,"note":"snapshot: stage 2 shipped 3140/6000; engine coal 0/12 hopper 24/24 (fe 24 cu 0, copper-short) tray 63; research 3 (active -); engine lv 3; heat R 65 faces 0/0/65/0; surges 6; resonance 1.9; embers 5; in chests 597; carry Iron=79 IronBar=7 ; doing: loading the engine (window put); plan third copper drill to a chest (needs Inserter, next research automation)"}
+{"ev":"bot","rt":232.964,"gt":1082.855,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 2 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":232.964,"gt":1082.855,"shift":2,"credits":0,"strain":0.001,"mood":"BuildUp","noise":2.497,"alive":0,"haul":40}
+{"ev":"window_put","rt":233.608,"gt":1087.995,"shift":2,"credits":0,"item":"bot","n":24,"into":"Engine"}
+{"ev":"bot","rt":234.215,"gt":1092.864,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 3 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":234.215,"gt":1092.864,"shift":2,"credits":0,"strain":0.001,"mood":"BuildUp","noise":2.831,"alive":0,"haul":40}
+{"ev":"mine_strike","rt":234.468,"gt":1094.88,"shift":2,"credits":0,"kind":"tap","n":1}
+{"ev":"charge_found","rt":234.542,"gt":1095.477,"shift":2,"credits":0,"source":"drill","vein":"Iron"}
+{"ev":"mine_strike","rt":234.571,"gt":1095.712,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":234.678,"gt":1096.563,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":234.78,"gt":1097.375,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":234.881,"gt":1098.184,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":234.983,"gt":1099.001,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":235.083,"gt":1099.804,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":235.188,"gt":1100.646,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":235.293,"gt":1101.481,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":235.473,"gt":1102.923,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 3 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":235.473,"gt":1102.923,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":3.166,"alive":0,"haul":40}
+{"ev":"window_put","rt":236.574,"gt":1111.725,"shift":2,"credits":0,"item":"bot","n":9,"into":"Engine"}
+{"ev":"bot","rt":236.723,"gt":1112.927,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 3 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":236.723,"gt":1112.927,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":3.5,"alive":0,"haul":40}
+{"ev":"ignite_heat","rt":237.118,"gt":1116.081,"shift":2,"credits":0,"start":33.185,"h":35.309,"since_ship":54.833,"red_start":90}
+{"ev":"ignite","rt":237.118,"gt":1116.081,"shift":2,"credits":0,"count":9,"fuel":33,"mix":"Coal=9","charges":0,"grace":106,"limit":108.811,"red_start":90,"red_end":130,"capacity":12,"embers":5}
+{"ev":"shift","rt":239.423,"gt":1118.386,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.849,"win_lo":0.822,"win_hi":0.912,"heat":33.185,"in_red":false}
+{"ev":"push","rt":240.028,"gt":1118.992,"shift":2,"credits":0,"pushes":1,"from":33.185,"heat":39.63,"in_red":false,"result":"CLEAN SHIFT","mult":1.25,"projected":49.5,"count":7}
+{"ev":"shift","rt":240.993,"gt":1119.957,"shift":2,"credits":0,"result":"SHORT SHIFT","rev":0.793,"win_lo":0.797,"win_hi":0.887,"heat":39.63,"in_red":false}
+{"ev":"push","rt":241.599,"gt":1120.561,"shift":2,"credits":0,"pushes":2,"from":39.63,"heat":49.917,"in_red":false,"result":"SHORT SHIFT","mult":1.375,"projected":54.45,"count":6}
+{"ev":"shift","rt":243.117,"gt":1122.08,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.815,"win_lo":0.774,"win_hi":0.864,"heat":49.917,"in_red":false}
+{"ev":"push","rt":243.725,"gt":1122.686,"shift":2,"credits":0,"pushes":3,"from":49.917,"heat":66.917,"in_red":false,"result":"PERFECT SHIFT","mult":1.625,"projected":64.35,"count":3}
+{"ev":"bot","rt":243.965,"gt":1122.929,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 4 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":243.965,"gt":1122.929,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":3.833,"alive":0,"haul":40}
+{"ev":"shift","rt":245.095,"gt":1124.059,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.807,"win_lo":0.788,"win_hi":0.878,"heat":66.917,"in_red":false}
+{"ev":"push","rt":245.103,"gt":1124.067,"shift":2,"credits":0,"pushes":4,"from":66.917,"heat":90.104,"in_red":false,"result":"CLEAN SHIFT","mult":1.875,"projected":74.25,"count":0}
+{"ev":"batch_add","rt":245.103,"gt":1124.067,"shift":2,"credits":0,"bars":14,"value":840,"speed":1.414,"fire":0,"hot":0,"queue":1,"seconds":9.901}
+{"ev":"resonance","rt":245.103,"gt":1124.067,"shift":2,"credits":0,"mult":1.438,"odds":0.005}
+{"ev":"flameout","rt":245.103,"gt":1124.067,"shift":2,"credits":0,"payout":74,"redline":false,"fuel":33,"variety":1.2,"mult":1.875,"charges":0,"pushes":4,"seconds":7.985,"ores":1,"combos":0,"combo_bonus":0,"belt_items":0,"hand_items":0,"closeness":0.006,"limit":108.811,"shifts":"CSPC","mended":0,"integrity":100,"embers":0,"embers_total":5,"heat":90.104,"forged":14,"output_waiting":63,"fire":0,"best_perfect":1,"hot":0,"queue":1}
+{"ev":"luck_bank","rt":245.103,"gt":1124.067,"shift":2,"credits":0,"add":0.601,"luck":4.376,"h_ship":90.104,"stage":2}
+{"ev":"bot","rt":245.104,"gt":1124.067,"shift":2,"credits":0,"note":"burn 12: flamed out at x1.88, shifts 1021, forged 14 bars, stage 3140/6000"}
+{"ev":"surge","rt":246.106,"gt":1132.072,"shift":2,"credits":0,"ore":"Iron","n":16,"resonant":true,"odds":0.005,"source":"drill"}
+{"ev":"bot","rt":246.218,"gt":1132.986,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 4 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":246.218,"gt":1132.986,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":4.168,"alive":0,"haul":40}
+{"ev":"batch_done","rt":246.343,"gt":1133.986,"shift":2,"credits":0,"bars":14,"queue":0,"hot":0,"fire":0}
+{"ev":"bot","rt":247.475,"gt":1143.038,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 5 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":247.475,"gt":1143.038,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":4.504,"alive":0,"haul":40}
+{"ev":"window_put","rt":247.508,"gt":1143.298,"shift":2,"credits":0,"item":"bot","n":24,"into":"Engine"}
+{"ev":"bot","rt":248.732,"gt":1153.095,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 5 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":248.732,"gt":1153.095,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":4.839,"alive":0,"haul":40}
+{"ev":"mine_strike","rt":248.732,"gt":1153.095,"shift":2,"credits":0,"kind":"tap","n":1}
+{"ev":"mine_strike","rt":248.832,"gt":1153.896,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":248.934,"gt":1154.714,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"charge_found","rt":248.934,"gt":1154.714,"shift":2,"credits":0,"source":"hand","vein":"Coal"}
+{"ev":"mine_strike","rt":249.039,"gt":1155.551,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":249.142,"gt":1156.374,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":249.247,"gt":1157.22,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":249.348,"gt":1158.023,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":249.448,"gt":1158.826,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"mine_strike","rt":249.553,"gt":1159.666,"shift":2,"credits":0,"kind":"hold","n":1}
+{"ev":"bot","rt":249.99,"gt":1163.16,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 5 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":249.99,"gt":1163.16,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":5.174,"alive":0,"haul":40}
+{"ev":"window_put","rt":250.85,"gt":1170.037,"shift":2,"credits":0,"item":"bot","n":9,"into":"Engine"}
+{"ev":"bot","rt":251.241,"gt":1173.167,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 6 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":251.241,"gt":1173.167,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":5.508,"alive":0,"haul":40}
+{"ev":"ignite_heat","rt":251.385,"gt":1174.323,"shift":2,"credits":0,"start":33.536,"h":35.893,"since_ship":50.257,"red_start":90}
+{"ev":"ignite","rt":251.385,"gt":1174.323,"shift":2,"credits":0,"count":9,"fuel":33,"mix":"Coal=9","charges":0,"grace":106,"limit":117.853,"red_start":90,"red_end":130,"capacity":12,"embers":5}
+{"ev":"shift","rt":254.358,"gt":1177.296,"shift":2,"credits":0,"result":"CLEAN SHIFT","rev":0.906,"win_lo":0.885,"win_hi":0.975,"heat":33.536,"in_red":false}
+{"ev":"push","rt":254.966,"gt":1177.904,"shift":2,"credits":0,"pushes":1,"from":33.536,"heat":60.934,"in_red":false,"result":"CLEAN SHIFT","mult":1.25,"projected":49.5,"count":7}
+{"ev":"shift","rt":257.142,"gt":1180.08,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.917,"win_lo":0.866,"win_hi":0.956,"heat":60.934,"in_red":false}
+{"ev":"push","rt":257.749,"gt":1180.684,"shift":2,"credits":0,"pushes":2,"from":60.934,"heat":71.095,"in_red":false,"result":"PERFECT SHIFT","mult":1.5,"projected":59.4,"count":5}
+{"ev":"shift","rt":259.155,"gt":1182.094,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.765,"win_lo":0.727,"win_hi":0.817,"heat":71.095,"in_red":false}
+{"ev":"push","rt":259.765,"gt":1182.699,"shift":2,"credits":0,"pushes":3,"from":71.095,"heat":85.579,"in_red":false,"result":"PERFECT SHIFT","mult":1.75,"projected":69.3,"count":2}
+{"ev":"bot","rt":260.235,"gt":1183.174,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 6 alive 0 haul 40 points 14"}
+{"ev":"strain","rt":260.235,"gt":1183.174,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":5.841,"alive":0,"haul":40}
+{"ev":"shift","rt":262.466,"gt":1185.404,"shift":2,"credits":0,"result":"PERFECT SHIFT","rev":0.917,"win_lo":0.884,"win_hi":0.974,"heat":85.579,"in_red":false}
+{"ev":"batch_add","rt":263.164,"gt":1186.102,"shift":2,"credits":0,"bars":14,"value":840,"speed":1.599,"fire":1,"hot":0,"queue":1,"seconds":8.754}
+{"ev":"resonance","rt":263.164,"gt":1186.102,"shift":2,"credits":0,"mult":1.875,"odds":0.006}
+{"ev":"ship","rt":263.164,"gt":1186.102,"shift":2,"credits":0,"payout":69,"redline":false,"fuel":33,"variety":1.2,"mult":1.75,"charges":0,"pushes":3,"seconds":11.778,"ores":1,"combos":0,"combo_bonus":0,"belt_items":0,"hand_items":0,"closeness":0,"limit":117.853,"shifts":"CPP","mended":0,"integrity":100,"embers":0,"embers_total":5,"heat":85.579,"forged":14,"output_waiting":77,"fire":1,"best_perfect":2,"hot":0,"queue":1}
+{"ev":"luck_bank","rt":263.164,"gt":1186.102,"shift":2,"credits":0,"add":0.556,"luck":4.931,"h_ship":85.579,"stage":2}
+{"ev":"bot","rt":263.164,"gt":1186.102,"shift":2,"credits":0,"note":"burn 13: shipped at x1.75, shifts 122, forged 14 bars, stage 3980/6000"}
+{"ev":"bot","rt":264.052,"gt":1193.211,"shift":2,"credits":0,"note":"STRAIN 0 mood BuildUp noise 14 alive 0 haul 54 points 15"}
+{"ev":"strain","rt":264.052,"gt":1193.211,"shift":2,"credits":0,"strain":0,"mood":"BuildUp","noise":13.526,"alive":0,"haul":54}
+{"ev":"chest_take","rt":264.206,"gt":1194.215,"shift":2,"credits":0,"item":"all","n":387}
+{"ev":"engine_level","rt":264.261,"gt":1194.881,"shift":2,"credits":0,"level":4,"bars":167}
+{"ev":"batch_done","rt":264.267,"gt":1194.881,"shift":2,"credits":0,"bars":14,"queue":0,"hot":0,"fire":1}
+{"ev":"engine_node","rt":264.268,"gt":1194.881,"shift":2,"credits":0,"id":"u_forgive","level":4}
+{"ev":"bot","rt":264.268,"gt":1194.881,"shift":2,"credits":0,"note":"ENGINE LEVEL 4: took Second wind"}
+{"ev":"chest_take","rt":264.456,"gt":1196.223,"shift":2,"credits":0,"item":"all","n":688}
+{"ev":"bot","rt":265.099,"gt":1201.581,"shift":2,"credits":0,"note":"snapshot: stage 2 shipped 4820/6000; engine coal 0/12 hopper 0/24 (fe 0 cu 0, copper-short) tray 91; research 3 (active -); engine lv 4; heat R 65 faces 0/0/65/0; surges 7; resonance 1.9; embers 5; in chests 135; carry Iron=681 IronBar=7 ; doing: loading the engine (window put); plan third copper drill to a chest (needs Inserter, next research automation)"}
+{"ev":"bot","rt":265.1,"gt":1201.581,"shift":2,"credits":0,"note":"FINISH at 20.0 min: stage 2, shipped 4820/6000, research 3/26, labs 0, engine level 4 (nodes 4, cores 2), burns 13 (ships 4, flameouts 9, meltdowns 0), bars forged 167, shifts short/clean/perfect/over 4/24/19/4, built: output inserter + chest for bars, third iron drill to a chest, fourth iron drill to a chest, fifth iron drill to a chest, place fails 0, teleports 0, integrity 100"}
+{"ev":"bot","rt":265.1,"gt":1201.581,"shift":2,"credits":0,"note":"PACE (knobs cost x1 time x1 quota x1 threat x1 rich x1):  tier 1 Automation not reached (target 0:30) |  tier 2 Steel and the east not reached (target 1:45) |  tier 3 The new resource not reached (target 3:30) |  tier 4 The logistics leap not reached (target 5:30)"}
+{"ev":"bot","rt":265.1,"gt":1201.581,"shift":2,"credits":0,"note":"FIGHT: raids 1, breaches won 0 failed 0, sides open 1, kills 10, stolen 15 ore (of 879 strikes), downs 0, buildings broken 0, engine bites 0, cracked 0.0%, defend trips 0, raids held/lost 1/0, gun hits 62/261 (24%), tier 1 complete no (14 left), strikes called 0 (short/clean/perfect/over 0/0/0/0) kills 0, stored 0"}
+{"ev":"bot","rt":265.1,"gt":1201.581,"shift":2,"credits":0,"note":"DIRECTOR: raids 1, strain in band 0% of the time, held waves 0, strays 0, haul 54; nests made 0 killed 0 (first seen never), nest trips 0, hold trips 1, ship re-presses 0; stroke unlocked False, charge 0%; bot think 0.2 min"}
+{"ev":"bot","rt":265.1,"gt":1201.581,"shift":2,"credits":0,"note":"SURGES: strikes 879, twins 88, surges 7, deep 0 (96 ore), swell now 32, pile trips 8"}
