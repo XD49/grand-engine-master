@@ -41,7 +41,7 @@ These are LOCKED as a trial (12-02). Unchanged, except that the crank step uses 
 ## 2. Raid timing, tier 0–1
 | Item | M1 value | Status |
 |---|---|---|
-| Never | No raid before 4:00, none while the Master is down, no tell during a burn | LOCKED (Tension director) |
+| Never | No raid before 4:00, none while **every** player is down (brief 11 A4, rule 6), no tell during a burn | LOCKED (Tension director) |
 | **First raid** | **Lands 8–10 min** (after the research step). Knobs `first_raid_min` 4, `first_raid_by_min` **10** (was 12) | Systems pick. The bot measured 12.0, which is at the old cap: too late for a 30-min session |
 | First raid makeup | 10 Siphons + 3 Glowplugs in 6 groups, `first_raid_hunter_dmg_mult` 0.75 (16 points) | LOCKED (build order, raid 1 is two kinds) |
 | Raid clock | Noise: `noise_per_ship` 10, cap 30, floor +2/min, raid at 100 | LOCKED (SD-019) |
