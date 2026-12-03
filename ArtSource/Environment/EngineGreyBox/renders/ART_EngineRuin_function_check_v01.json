@@ -1,0 +1,17 @@
+{
+ "ruin_v01": {
+  "locked_parts_checked": 690,
+  "locked_parts_moved": [],
+  "support_lost": [],
+  "walk_points_checked": 4374,
+  "locked_parts_newly_buried_in_stone": [],
+  "walk_spots_blocked_by_new_stone": [],
+  "supported_points_old": 400,
+  "supported_points_new": 400,
+  "new_objects": {
+   "slumped_blocks": 6,
+   "rubble_blocks": 98,
+   "patch_parts": 56
+  }
+ }
+}
