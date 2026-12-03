@@ -1,0 +1,1304 @@
+{
+ "idle_thirdp": [
+  {
+   "id": "L03",
+   "kind": "lock",
+   "text": "L03 Face layout (grey box v08)",
+   "x": 0.08914962410926819,
+   "y": 0.7816741466522217,
+   "vis": true
+  },
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.40590205788612366,
+   "y": 0.6945182979106903,
+   "vis": true
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.4166281223297119,
+   "y": 0.9441063366830349,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.507687509059906,
+   "y": 0.8230042159557343,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "lock",
+   "text": "L08 Stairs, both sides",
+   "x": 0.6306646466255188,
+   "y": 0.7717207670211792,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "lock",
+   "text": "L08 Pulpit deck",
+   "x": 0.45323413610458374,
+   "y": 0.6134414672851562,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern + throw lever",
+   "x": 0.3578094244003296,
+   "y": 0.521489292383194,
+   "vis": false
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.3934354782104492,
+   "y": 0.5991537272930145,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.4577057659626007,
+   "y": 0.3819471001625061,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.5335581302642822,
+   "y": 0.5470919609069824,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.11787649244070053,
+   "y": 0.9157974645495415,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.19461384415626526,
+   "y": 0.6827728152275085,
+   "vis": false
+  },
+  {
+   "id": "P1",
+   "kind": "new",
+   "text": "PROPOSAL Piston shafts, 1-3-4-2",
+   "x": 0.47983843088150024,
+   "y": 0.2334533929824829,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5028015375137329,
+   "y": 0.2430117130279541,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "new",
+   "text": "PROPOSAL Pyramid top to 13.2 m",
+   "x": 0.47566094994544983,
+   "y": 0.46907317638397217,
+   "vis": false
+  },
+  {
+   "id": "P4",
+   "kind": "new",
+   "text": "PROPOSAL Beam mouth",
+   "x": 0.5014947056770325,
+   "y": 0.45266956090927124,
+   "vis": false
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown, hollow post",
+   "x": 0.5257279276847839,
+   "y": 0.2802213430404663,
+   "vis": true
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.547386646270752,
+   "y": 0.32849735021591187,
+   "vis": false
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers",
+   "x": 0.6856057047843933,
+   "y": 0.3370089530944824,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.4516121745109558,
+   "y": 0.4188821315765381,
+   "vis": false
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.7697422504425049,
+   "y": 0.9012204185128212,
+   "vis": true
+  }
+ ],
+ "idle_front": [
+  {
+   "id": "L01",
+   "kind": "lock",
+   "text": "L01 Stepped pyramid, 4 steps",
+   "x": 0.71875,
+   "y": 0.7350004315376282,
+   "vis": true
+  },
+  {
+   "id": "L02",
+   "kind": "lock",
+   "text": "L02 Every face the same",
+   "x": 0.796875,
+   "y": 0.7950003892183304,
+   "vis": true
+  },
+  {
+   "id": "L03",
+   "kind": "lock",
+   "text": "L03 Face layout (grey box v08)",
+   "x": 0.40312501788139343,
+   "y": 0.7825004309415817,
+   "vis": true
+  },
+  {
+   "id": "L04",
+   "kind": "lock",
+   "text": "L04 Trays (arched throats)",
+   "x": 0.6796875,
+   "y": 0.80000039935112,
+   "vis": true
+  },
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.5,
+   "y": 0.75250044465065,
+   "vis": true
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.53125,
+   "y": 0.8137504160404205,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.546875,
+   "y": 0.7912504225969315,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "lock",
+   "text": "L08 Stairs, both sides",
+   "x": 0.581250011920929,
+   "y": 0.7775004208087921,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "lock",
+   "text": "L08 Pulpit deck",
+   "x": 0.5296875238418579,
+   "y": 0.7312504351139069,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern + throw lever",
+   "x": 0.48515626788139343,
+   "y": 0.6900004148483276,
+   "vis": true
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.5093750357627869,
+   "y": 0.7255004048347473,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.4906249940395355,
+   "y": 0.5625004470348358,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.5390625,
+   "y": 0.6750004291534424,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.45000001788139343,
+   "y": 0.8125004321336746,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.1328125,
+   "y": 0.7125005424022675,
+   "vis": true
+  },
+  {
+   "id": "P1",
+   "kind": "new",
+   "text": "PROPOSAL Piston shafts, 1-3-4-2",
+   "x": 0.5,
+   "y": 0.45000046491622925,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5,
+   "y": 0.38500046730041504,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "new",
+   "text": "PROPOSAL Pyramid top to 13.2 m",
+   "x": 0.4546875059604645,
+   "y": 0.5250005125999451,
+   "vis": true
+  },
+  {
+   "id": "P4",
+   "kind": "new",
+   "text": "PROPOSAL Beam mouth",
+   "x": 0.4703125059604645,
+   "y": 0.48750048875808716,
+   "vis": true
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown, hollow post",
+   "x": 0.5,
+   "y": 0.3150005340576172,
+   "vis": true
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.5231422185897827,
+   "y": 0.3834812045097351,
+   "vis": true
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers",
+   "x": 0.6328125,
+   "y": 0.5000004470348358,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.4593749940395355,
+   "y": 0.5300004780292511,
+   "vis": true
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.59375,
+   "y": 0.7850003987550735,
+   "vis": true
+  }
+ ],
+ "rev_thirdp": [
+  {
+   "id": "L03",
+   "kind": "lock",
+   "text": "L03 Face layout (grey box v08)",
+   "x": 0.08914962410926819,
+   "y": 0.7816741466522217,
+   "vis": true
+  },
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.40590205788612366,
+   "y": 0.6945182979106903,
+   "vis": true
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.4166281223297119,
+   "y": 0.9441063366830349,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.507687509059906,
+   "y": 0.8230042159557343,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "lock",
+   "text": "L08 Stairs, both sides",
+   "x": 0.6306646466255188,
+   "y": 0.7717207670211792,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "lock",
+   "text": "L08 Pulpit deck",
+   "x": 0.45323413610458374,
+   "y": 0.6134414672851562,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern + throw lever",
+   "x": 0.3578094244003296,
+   "y": 0.521489292383194,
+   "vis": false
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.3934354782104492,
+   "y": 0.5991537272930145,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.4577057659626007,
+   "y": 0.3819471001625061,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.5335581302642822,
+   "y": 0.5470919609069824,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.11787649244070053,
+   "y": 0.9157974645495415,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.19461384415626526,
+   "y": 0.6827728152275085,
+   "vis": false
+  },
+  {
+   "id": "P1",
+   "kind": "new",
+   "text": "PROPOSAL Piston shafts, 1-3-4-2",
+   "x": 0.47983843088150024,
+   "y": 0.2334533929824829,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5028015375137329,
+   "y": 0.2430117130279541,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "new",
+   "text": "PROPOSAL Pyramid top to 13.2 m",
+   "x": 0.47566094994544983,
+   "y": 0.46907317638397217,
+   "vis": false
+  },
+  {
+   "id": "P4",
+   "kind": "new",
+   "text": "PROPOSAL Beam mouth",
+   "x": 0.5014947056770325,
+   "y": 0.45266956090927124,
+   "vis": false
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown, hollow post",
+   "x": 0.5257279276847839,
+   "y": 0.2802213430404663,
+   "vis": true
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.5736532807350159,
+   "y": 0.2622167468070984,
+   "vis": true
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers",
+   "x": 0.6856057047843933,
+   "y": 0.3370089530944824,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.4516121745109558,
+   "y": 0.4188821315765381,
+   "vis": false
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.7697422504425049,
+   "y": 0.9012204185128212,
+   "vis": true
+  }
+ ],
+ "rev_front": [
+  {
+   "id": "L01",
+   "kind": "lock",
+   "text": "L01 Stepped pyramid, 4 steps",
+   "x": 0.71875,
+   "y": 0.7350004315376282,
+   "vis": true
+  },
+  {
+   "id": "L02",
+   "kind": "lock",
+   "text": "L02 Every face the same",
+   "x": 0.796875,
+   "y": 0.7950003892183304,
+   "vis": true
+  },
+  {
+   "id": "L03",
+   "kind": "lock",
+   "text": "L03 Face layout (grey box v08)",
+   "x": 0.40312501788139343,
+   "y": 0.7825004309415817,
+   "vis": true
+  },
+  {
+   "id": "L04",
+   "kind": "lock",
+   "text": "L04 Trays (arched throats)",
+   "x": 0.6796875,
+   "y": 0.80000039935112,
+   "vis": true
+  },
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.5,
+   "y": 0.75250044465065,
+   "vis": true
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.53125,
+   "y": 0.8137504160404205,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.546875,
+   "y": 0.7912504225969315,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "lock",
+   "text": "L08 Stairs, both sides",
+   "x": 0.581250011920929,
+   "y": 0.7775004208087921,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "lock",
+   "text": "L08 Pulpit deck",
+   "x": 0.5296875238418579,
+   "y": 0.7312504351139069,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern + throw lever",
+   "x": 0.48515626788139343,
+   "y": 0.6900004148483276,
+   "vis": true
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.5093750357627869,
+   "y": 0.7255004048347473,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.4906249940395355,
+   "y": 0.5625004470348358,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.5390625,
+   "y": 0.6750004291534424,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.45000001788139343,
+   "y": 0.8125004321336746,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.1328125,
+   "y": 0.7125005424022675,
+   "vis": true
+  },
+  {
+   "id": "P1",
+   "kind": "new",
+   "text": "PROPOSAL Piston shafts, 1-3-4-2",
+   "x": 0.5,
+   "y": 0.45000046491622925,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5,
+   "y": 0.38500046730041504,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "new",
+   "text": "PROPOSAL Pyramid top to 13.2 m",
+   "x": 0.4546875059604645,
+   "y": 0.5250005125999451,
+   "vis": true
+  },
+  {
+   "id": "P4",
+   "kind": "new",
+   "text": "PROPOSAL Beam mouth",
+   "x": 0.4703125059604645,
+   "y": 0.48750048875808716,
+   "vis": true
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown, hollow post",
+   "x": 0.5,
+   "y": 0.3150005340576172,
+   "vis": true
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.551669716835022,
+   "y": 0.3423581123352051,
+   "vis": true
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers",
+   "x": 0.6328125,
+   "y": 0.5000004470348358,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.4593749940395355,
+   "y": 0.5300004780292511,
+   "vis": true
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.59375,
+   "y": 0.7850003987550735,
+   "vis": true
+  }
+ ],
+ "rev_iso": [
+  {
+   "id": "L01",
+   "kind": "lock",
+   "text": "L01 Stepped pyramid, 4 steps",
+   "x": 0.768042802810669,
+   "y": 0.5842621028423309,
+   "vis": true
+  },
+  {
+   "id": "L02",
+   "kind": "lock",
+   "text": "L02 Every face the same",
+   "x": 0.8494423031806946,
+   "y": 0.6160000562667847,
+   "vis": true
+  },
+  {
+   "id": "L03",
+   "kind": "lock",
+   "text": "L03 Face layout (grey box v08)",
+   "x": 0.6422435641288757,
+   "y": 0.7466472089290619,
+   "vis": true
+  },
+  {
+   "id": "L04",
+   "kind": "lock",
+   "text": "L04 Trays (arched throats)",
+   "x": 0.7885982394218445,
+   "y": 0.6601201891899109,
+   "vis": true
+  },
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.6726655960083008,
+   "y": 0.683079332113266,
+   "vis": false
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.7261096835136414,
+   "y": 0.7296632528305054,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.7187097668647766,
+   "y": 0.7017483115196228,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "lock",
+   "text": "L08 Stairs, both sides",
+   "x": 0.7326874136924744,
+   "y": 0.6796316206455231,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "lock",
+   "text": "L08 Pulpit deck",
+   "x": 0.7088431715965271,
+   "y": 0.6749165654182434,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern + throw lever",
+   "x": 0.6730766892433167,
+   "y": 0.6600812077522278,
+   "vis": true
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.6973320841789246,
+   "y": 0.6783643066883087,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.6171659231185913,
+   "y": 0.5505949258804321,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.6558101177215576,
+   "y": 0.6029487252235413,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.683354377746582,
+   "y": 0.7573374360799789,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.3067789375782013,
+   "y": 0.67518550157547,
+   "vis": true
+  },
+  {
+   "id": "P1",
+   "kind": "new",
+   "text": "PROPOSAL Piston shafts, 1-3-4-2",
+   "x": 0.6142882108688354,
+   "y": 0.4816146492958069,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5739995837211609,
+   "y": 0.41992998123168945,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "new",
+   "text": "PROPOSAL Pyramid top to 13.2 m",
+   "x": 0.5,
+   "y": 0.4778129458427429,
+   "vis": false
+  },
+  {
+   "id": "P4",
+   "kind": "new",
+   "text": "PROPOSAL Beam mouth",
+   "x": 0.4843778908252716,
+   "y": 0.4363759160041809,
+   "vis": true
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown, hollow post",
+   "x": 0.5108532905578613,
+   "y": 0.3404003977775574,
+   "vis": true
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.560545802116394,
+   "y": 0.3520129323005676,
+   "vis": true
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers",
+   "x": 0.6529324054718018,
+   "y": 0.44146621227264404,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.5526219010353088,
+   "y": 0.5121207237243652,
+   "vis": true
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.7918870449066162,
+   "y": 0.7141942977905273,
+   "vis": true
+  }
+ ],
+ "shift_thirdp": [
+  {
+   "id": "L03",
+   "kind": "lock",
+   "text": "L03 Face layout (grey box v08)",
+   "x": 0.08914962410926819,
+   "y": 0.7816741466522217,
+   "vis": true
+  },
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.40590205788612366,
+   "y": 0.6945182979106903,
+   "vis": true
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.4166281223297119,
+   "y": 0.9441063366830349,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.507687509059906,
+   "y": 0.8230042159557343,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "lock",
+   "text": "L08 Stairs, both sides",
+   "x": 0.6306646466255188,
+   "y": 0.7717207670211792,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "lock",
+   "text": "L08 Pulpit deck",
+   "x": 0.45323413610458374,
+   "y": 0.6134414672851562,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern + throw lever",
+   "x": 0.3578094244003296,
+   "y": 0.521489292383194,
+   "vis": false
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.3934354782104492,
+   "y": 0.5991537272930145,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.4577057659626007,
+   "y": 0.3819471001625061,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.5335581302642822,
+   "y": 0.5470919609069824,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.11787649244070053,
+   "y": 0.9157974645495415,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.19461384415626526,
+   "y": 0.6827728152275085,
+   "vis": false
+  },
+  {
+   "id": "P1",
+   "kind": "new",
+   "text": "PROPOSAL Piston shafts, 1-3-4-2",
+   "x": 0.47983843088150024,
+   "y": 0.2334533929824829,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5028015375137329,
+   "y": 0.2430117130279541,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "new",
+   "text": "PROPOSAL Pyramid top to 13.2 m",
+   "x": 0.47566094994544983,
+   "y": 0.46907317638397217,
+   "vis": false
+  },
+  {
+   "id": "P4",
+   "kind": "new",
+   "text": "PROPOSAL Beam mouth",
+   "x": 0.5014947056770325,
+   "y": 0.45266956090927124,
+   "vis": false
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown, hollow post",
+   "x": 0.5257279276847839,
+   "y": 0.2802213430404663,
+   "vis": true
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.5736532807350159,
+   "y": 0.2622167468070984,
+   "vis": true
+  },
+  {
+   "id": "D4",
+   "kind": "draft",
+   "text": "DRAFT D4 Beam, straight up",
+   "x": 0.5239306688308716,
+   "y": 0.11471414566040039,
+   "vis": true
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers",
+   "x": 0.6856057047843933,
+   "y": 0.3370089530944824,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.4516121745109558,
+   "y": 0.4188821315765381,
+   "vis": false
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.7697422504425049,
+   "y": 0.9012204185128212,
+   "vis": true
+  }
+ ],
+ "shift_front": [
+  {
+   "id": "L01",
+   "kind": "lock",
+   "text": "L01 Stepped pyramid, 4 steps",
+   "x": 0.71875,
+   "y": 0.7350004315376282,
+   "vis": true
+  },
+  {
+   "id": "L02",
+   "kind": "lock",
+   "text": "L02 Every face the same",
+   "x": 0.796875,
+   "y": 0.7950003892183304,
+   "vis": true
+  },
+  {
+   "id": "L03",
+   "kind": "lock",
+   "text": "L03 Face layout (grey box v08)",
+   "x": 0.40312501788139343,
+   "y": 0.7825004309415817,
+   "vis": true
+  },
+  {
+   "id": "L04",
+   "kind": "lock",
+   "text": "L04 Trays (arched throats)",
+   "x": 0.6796875,
+   "y": 0.80000039935112,
+   "vis": true
+  },
+  {
+   "id": "L05",
+   "kind": "lock",
+   "text": "L05 Casting Wheel",
+   "x": 0.5,
+   "y": 0.75250044465065,
+   "vis": true
+  },
+  {
+   "id": "L06",
+   "kind": "lock",
+   "text": "L06 Bar shelf",
+   "x": 0.53125,
+   "y": 0.8137504160404205,
+   "vis": true
+  },
+  {
+   "id": "L07",
+   "kind": "lock",
+   "text": "L07 Bar openings",
+   "x": 0.546875,
+   "y": 0.7912504225969315,
+   "vis": true
+  },
+  {
+   "id": "L08",
+   "kind": "lock",
+   "text": "L08 Stairs, both sides",
+   "x": 0.581250011920929,
+   "y": 0.7775004208087921,
+   "vis": true
+  },
+  {
+   "id": "L08b",
+   "kind": "lock",
+   "text": "L08 Pulpit deck",
+   "x": 0.5296875238418579,
+   "y": 0.7312504351139069,
+   "vis": true
+  },
+  {
+   "id": "L09",
+   "kind": "lock",
+   "text": "L09 Lectern + throw lever",
+   "x": 0.48515626788139343,
+   "y": 0.6900004148483276,
+   "vis": false
+  },
+  {
+   "id": "L10",
+   "kind": "lock",
+   "text": "L10 Inspection Port (bronze)",
+   "x": 0.5093750357627869,
+   "y": 0.7255004048347473,
+   "vis": true
+  },
+  {
+   "id": "L11",
+   "kind": "lock",
+   "text": "L11 Cylinders, 4 per face",
+   "x": 0.4906249940395355,
+   "y": 0.5625004470348358,
+   "vis": true
+  },
+  {
+   "id": "L12",
+   "kind": "lock",
+   "text": "L12 Flywheel",
+   "x": 0.5390625,
+   "y": 0.6750004291534424,
+   "vis": true
+  },
+  {
+   "id": "L13",
+   "kind": "lock",
+   "text": "L13 Shelf top: brass? (director)",
+   "x": 0.45000001788139343,
+   "y": 0.8125004321336746,
+   "vis": true
+  },
+  {
+   "id": "L28",
+   "kind": "lock",
+   "text": "L28 Drive End (west): crank exit not drawn",
+   "x": 0.1328125,
+   "y": 0.7125005424022675,
+   "vis": true
+  },
+  {
+   "id": "P1",
+   "kind": "new",
+   "text": "PROPOSAL Piston shafts, 1-3-4-2",
+   "x": 0.5,
+   "y": 0.45000046491622925,
+   "vis": true
+  },
+  {
+   "id": "P2",
+   "kind": "new",
+   "text": "PROPOSAL Guide rail ~17 m",
+   "x": 0.5,
+   "y": 0.38500046730041504,
+   "vis": true
+  },
+  {
+   "id": "P3",
+   "kind": "new",
+   "text": "PROPOSAL Pyramid top to 13.2 m",
+   "x": 0.4546875059604645,
+   "y": 0.5250005125999451,
+   "vis": true
+  },
+  {
+   "id": "P4",
+   "kind": "new",
+   "text": "PROPOSAL Beam mouth",
+   "x": 0.4703125059604645,
+   "y": 0.48750048875808716,
+   "vis": true
+  },
+  {
+   "id": "D3",
+   "kind": "draft",
+   "text": "DRAFT D3 Crown, hollow post",
+   "x": 0.5,
+   "y": 0.3150005340576172,
+   "vis": true
+  },
+  {
+   "id": "D3b",
+   "kind": "draft",
+   "text": "DRAFT D3 Governor balls",
+   "x": 0.551669716835022,
+   "y": 0.3423581123352051,
+   "vis": true
+  },
+  {
+   "id": "D4",
+   "kind": "draft",
+   "text": "DRAFT D4 Beam, straight up",
+   "x": 0.4999999701976776,
+   "y": 0.12000048160552979,
+   "vis": true
+  },
+  {
+   "id": "T",
+   "kind": "draft",
+   "text": "DRAFT Corner towers",
+   "x": 0.6328125,
+   "y": 0.5000004470348358,
+   "vis": true
+  },
+  {
+   "id": "X",
+   "kind": "draft",
+   "text": "DRAFT Exhaust",
+   "x": 0.4593749940395355,
+   "y": 0.5300004780292511,
+   "vis": true
+  },
+  {
+   "id": "D7",
+   "kind": "draft",
+   "text": "DRAFT D7 The Master, 1.8 m",
+   "x": 0.59375,
+   "y": 0.7850003987550735,
+   "vis": true
+  }
+ ]
+}
