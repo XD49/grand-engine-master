@@ -1,0 +1,16 @@
+{
+ "model": "RealVisXL_V5.0_fp16.safetensors + controlnet-depth-sdxl-1.0.fp16.safetensors",
+ "image": "ArtSource/Environment/EngineGreyBox/renders/ART_EngineRuin_stone_ground_v03.png",
+ "cn": "canny",
+ "strength": 0.35,
+ "end": 0.6,
+ "init": true,
+ "init_image": null,
+ "denoise": 0.55,
+ "seed": 7,
+ "steps": 30,
+ "cfg": 6.0,
+ "prompt": "A screenshot from a PlayStation 2 era 3D video game from 2003, low poly, low resolution textures, overcast winter light. A colossal ancient stepped pyramid engine of grey stone blocks, in ruin and long cold: broken stone tiers, rounded weathered block edges, cracked courses with frost in every joint, snow drifts banked against the steps and thick snow on the tops, dark ash drifts at its feet. Huge fallen stone slabs tilted and half buried in snow and ash below each break. One corner has fallen away and bares a dark cast iron machine heart with ribs and round cylinder heads. Broken tower stubs with jagged tops and dark iron linings standing above the stone, soot and burn scars in rays round the broken tops. Dark bronze pieces of a fallen crown half buried in the snow with scorched impact craters. Quiet, cold, heavy, ancient.",
+ "negative": "skulls, gothic, candles, latin text, letters, words, watermark, logo, chrome, hot rod, sci-fi panels, neon, high poly, smooth subdivision surfaces, photoreal 4k, glossy modern render, anime, black metal, rust, blurry, motion blur, people crowd",
+ "seconds": 104.1
+}
