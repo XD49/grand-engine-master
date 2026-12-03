@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: report
+at: 2026-12-03T23:48:52Z
+---
+Office brief 9 done. Item 1: coder1/sim-split c420734 - test leak was the shift omen (Sluggish Belts, Omens.BeltMult 0.6) + Tech crude speeds surviving play mode (no domain reload); new Editor/Tests/FreshStatics.cs sets them to 1 per Belt/Sim/Sleep test and restores. bot20 x1 then tests same editor: 47 pass + 1 skip (x2). Item 2: coder1/third-person 30db3f1 (cut from c420734) - enum ViewMode {Third, Build} + IsoCamera.Mode (default Build, nothing visible changes); camera reads (Blend, mouse-look, PlayerLook, Builder, Alt overlay, burn view) now IsoCamera.Third; gun reads stay Fight.On. Coder 2: Fight.cs only, 11 mechanical lines (listed); Gleaner/Nest/Fronts/Gasket untouched (no Fight.On reads left). Checks: compile clean, tests 47+1, bench identical, tutorial PASS, bot20 x2 ships 12/13 flameouts 0 meltdowns 0, new run.sh fight smoke PASS. Full sort table (39 reads), Coder 2 line list, part 2 start point, design Qs (Q1 HUD declutter on view vs gun, Q2 rev lock/gauge from third person) in reports/handover/Office Coder - rebuild state.md (sim-split bf39910). Unity closed; Unity/GPU 54 min total, play mode ended 06:47 +07. No ComfyUI/Blender.
