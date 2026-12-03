@@ -1,5 +1,12 @@
 # GM: The Deadblock arc v02 (three meetings)
 
+> **AMENDMENT A2 (12-04, brief 11, world rule 4; PARKED for M1):** "wanders the Wilds" is now a **sim token**:
+> - the Deadblock is a record (zone, hp, state) that steps along a fixed **zone route** between its Sumps, one 64 m zone per sim step;
+> - the **real Deadblock spawns only when its token is in a zone next to a player**, and despawns back to the token (keeping its hp) when no player is near;
+> - **the far silhouette on the horizon is a view-only impostor** at the token's position (no collider, no AI), with the missing-beat sound;
+> - meeting 3 (the Vigil): the token's route ends at the engine; with a player there, it walks in for real. With nobody home, its seize is a sim roll (that face drops load) and you get a report.
+> - The feel stays: you see it far off, you hear it, and it is real only when it reaches you.
+
 **Renamed 12-03 (director, of-gm-seizer-rename DECIDED):** the Seizer is now **the Deadblock**. Its grab still **seizes** a face ("a seized face" stays the mechanic word). Code names (`seizer_*`, `Seizer.cs`) are Home's and unchanged. The old file `GM - The Seizer arc v02.md` is kept as history.
 
 **v02 (2026-12-03):** the director's rule, said three times: **no Deadblock in the first hour or at the factory. The first meeting is on side 2, on the expedition raid.** Hour 1 has only the far-off missing beats when nest 2 falls. v01 is kept.
@@ -102,3 +109,5 @@ The director asked: if it leaves a warm spot when it dies, what happens when it 
   - **Hulk:** 6×6 tiles, and it crushes what is under it. Stripping is 4 points × hold E for 6 s. Hands crews strip it on their own at half speed.
   - **Loot:** 10 Salvage, 3–5 Fittings, 1 Relic, plus any drops it still had.
   - **GM check:** the lore fits. In the Vigil the fire wakes the seized face back up, which is the cleanest reading of "it burns for us now". **Flag:** the post-game bronze needs the director's bronze-model pick (still open).
+
+**World rules check:** rule 4 (A2: token + impostor, real only near a player); rule 6 (meeting 3 works with any player at home); rule 8 (the route speed is set in zones per minute by Systems). Pass.
