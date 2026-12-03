@@ -90,7 +90,7 @@ namespace GrandEngine
         void AltUpdate(float dt)
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            bool held = (AltForce || kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed)) && !Fight.On;
+            bool held = (AltForce || kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed)) && !IsoCamera.Third;
             if (held && !altWas) altPresses++;
             altWas = held;
             altK = held ? Mathf.MoveTowards(altK, 1f, dt / 0.1f) : Mathf.MoveTowards(altK, 0f, dt / 0.15f);
@@ -103,7 +103,7 @@ namespace GrandEngine
         readonly List<Rect> altTaken = new List<Rect>();
         void AltLabels(float s)
         {
-            if (altK <= 0.01f || Fight.On || Event.current.type != EventType.Repaint) return;
+            if (altK <= 0.01f || IsoCamera.Third || Event.current.type != EventType.Repaint) return;
             var cam = Camera.main; if (!cam) return;
             altList.Clear(); altTaken.Clear();
             var cp = cam.transform.position;

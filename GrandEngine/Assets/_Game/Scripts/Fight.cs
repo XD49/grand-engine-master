@@ -113,7 +113,7 @@ namespace GrandEngine
         // The way the Driver looks: the fight aim (Yaw; the body turns to it in fight mode), else the body's forward.
         public static Vector3 PlayerLook(Engineer en)
         {
-            if (On) return Quaternion.Euler(0, Yaw, 0) * Vector3.forward;
+            if (IsoCamera.Third) return Quaternion.Euler(0, Yaw, 0) * Vector3.forward;
             var f = en ? en.transform.forward : Vector3.forward; f.y = 0f;
             return f.sqrMagnitude > 0.01f ? f.normalized : Vector3.forward;
         }
@@ -157,7 +157,7 @@ namespace GrandEngine
 
         public static void Make()
         {
-            On = false; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
+            On = false; IsoCamera.Mode = ViewMode.Build; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
             TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
@@ -176,7 +176,7 @@ namespace GrandEngine
             bool modal = (sh && sh.Modal) || Hud.Typing;
             if (!modal && en && In.Down(K.Fight))
             {
-                On = !On; swoopPending = false;
+                On = !On; IsoCamera.Mode = On ? ViewMode.Third : ViewMode.Build; swoopPending = false;
                 if (On) { Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; }
                 Telemetry.Log("mode", "fight", On);
             }
@@ -184,13 +184,14 @@ namespace GrandEngine
             if (swoopPending && !modal && en && !Hud.WindowOpen)
             {
                 swoopPending = false;
-                if (!On) { On = true; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
+                if (!On) { On = true; IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
             }
-            Blend = Mathf.MoveTowards(Blend, On ? 1f : 0f, Time.unscaledDeltaTime / SwitchTime);
-            bool look = On && !modal && !Hud.WindowOpen && Application.isFocused;
+            Blend = Mathf.MoveTowards(Blend, IsoCamera.Third ? 1f : 0f, Time.unscaledDeltaTime / SwitchTime);
+            bool look = IsoCamera.Third && !modal && !Hud.WindowOpen && Application.isFocused; // the camera's mouse-look
+            bool armed = look && On; // the gun: aim, reload, fire
             var want = look ? CursorLockMode.Locked : CursorLockMode.None;
             if (Cursor.lockState != want) { Cursor.lockState = want; Cursor.visible = !look; }
-            Aiming = look && In.RightHeld;
+            Aiming = armed && In.RightHeld;
             if (look)
             {
                 var d = In.MouseDelta * (Aiming ? 0.06f : 0.12f);
@@ -205,8 +206,8 @@ namespace GrandEngine
                 lastPos = ep; hasLastPos = true;
             }
             if (ReloadT > 0f && (ReloadT -= dt) <= 0f) { ReloadT = 0f; Ammo = Mag; }
-            if (look && In.Down(K.Rotate)) StartReload(); // R = reload in fight mode
-            if (look && In.LeftHeld && en && !en.Dead && fireT <= 0 && TakeRound()) { fireT = 1f / FireRate; ShootFromCamera(); }
+            if (armed && In.Down(K.Rotate)) StartReload(); // R = reload in fight mode
+            if (armed && In.LeftHeld && en && !en.Dead && fireT <= 0 && TakeRound()) { fireT = 1f / FireRate; ShootFromCamera(); }
             if (dt <= 0) return;
 
             T += dt;
@@ -653,7 +654,7 @@ namespace GrandEngine
         public static void ToEngine()
         {
             if (!On) return;
-            On = false; swoopPending = false; Aiming = false;
+            On = false; IsoCamera.Mode = ViewMode.Build; swoopPending = false; Aiming = false;
             Telemetry.Log("mode", "fight", false, "auto", "ignite");
         }
 

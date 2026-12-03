@@ -1,0 +1,24 @@
+Office brief 9 part 1 checks on coder1/third-person (worktree GE-third-office), 2026-12-03T23:46Z
+
+== tests
+GrandEngine.Tests.RuleTests.PlayerText_HasNoCasinoWords                   Skipped  0.00015
+tests-exit 0
+passed: 47
+
+== bench
+  tune: belt_speed 2.2 x0.5, smelt 1.6 s, inserter 0.9 s /0.5, drill interval 2 s, drill mult 0.5
+  A mining chain: strikes 148, bars in chest 162 (16.20/min), first bar at 18.30 s, drill buffer left 0
+  B belt line (16 tiles, 1 corner): fed 1942, out 1895 (189.5/min = 3.158/s), first out at 14.50 s, on the belt at the end 47
+    B steady (after the first item is out): 3.237/s, designed 3.24
+  C inserter off a full belt: fed 349, in chest 331 (33.1/min)
+  D splitter: fed 1942, left 959, right 959 (191.8/min), first out at 7.20 s, steady 3.235/s
+  sleep (day 8, sim_sleep 1): 156038 of 708000 building ticks ran (22%)
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
+
+== fight smoke (run.sh fight)
+FIGHT PASS
+start: Fight.On False, ViewMode Build, Blend 0.00, builder on False
+A after the fight key: Fight.On True, ViewMode Third, Blend 1.00, builder on False
+B raid live True, gleaners 3, shots 40, hits 16, ammo 30 -> 20 (reload 0.0 s); Fight.On True, ViewMode Third, Blend 1.00, builder on False
+C after the fight key again: Fight.On False, ViewMode Build, Blend 0.00, builder on False
+D fight key, then ToEngine: Fight.On False, ViewMode Build, Blend 0.00, builder on False

@@ -54,7 +54,7 @@ namespace GrandEngine
         {
             var eng = Engineer.I;
             Ruin.Hover = null;
-            if (Fight.On) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; } // v8: no building in Fight mode
+            if (IsoCamera.Third) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; } // v8: no building in Fight mode (third person part 1: building only in the Build view)
             if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
             if (In.Down(K.Build)) { on = !on; last = null; }
             // v6.4: 1-0 follow the quickbar (set it from the inventory, TAB)

@@ -2,9 +2,17 @@ using UnityEngine;
 
 namespace GrandEngine
 {
+    // Third person part 1 (Office brief 9): which view the camera is in. Third = over the shoulder (today's fight
+    // camera), Build = the iso view. Owned by the camera, apart from Fight.On, which now only means "gun out /
+    // strokes armed". Part 1 keeps today's behaviour: the default is Build, and the fight key still switches both
+    // (Fight sets Mode wherever it sets On). Part 2 (home) adds the B switch, the glide and the Third default.
+    public enum ViewMode { Third, Build }
+
     // Orthographic game camera: 35 degrees down, 45 degree yaw, turns in 90 degree steps (art spec).
     public class IsoCamera : MonoBehaviour
     {
+        public static ViewMode Mode = ViewMode.Build;
+        public static bool Third => Mode == ViewMode.Third;
         public static IsoCamera I;
         public Transform target;
         public float size = 10f;
@@ -104,7 +112,7 @@ namespace GrandEngine
             switch (rp)
             {
                 case RelicPhase.Off:
-                    if (burnView && !relicDismissed && !Fight.On && Engineer.I != null)
+                    if (burnView && !relicDismissed && !IsoCamera.Third && Engineer.I != null)
                     {
                         RelicView.ActiveSide = RelicView.SideAt(Engineer.I.transform.position);
                         leverShipped = false;
@@ -173,7 +181,7 @@ namespace GrandEngine
             // Burn cam: during a burn at the engine, swoop in low and close; pull back out to build.
             if (In.Down(K.Cam)) BurnCamOn = !BurnCamOn;
             var e = EngineCore.I; var en = Engineer.I;
-            bool burnView = BurnCamOn && !Fight.On && e && en && e.Running && e.InReach(en.transform.position);
+            bool burnView = BurnCamOn && !IsoCamera.Third && e && en && e.Running && e.InReach(en.transform.position);
             // Relic: the burn view is the F camera (REV view, then B2 on the ship) at the side you stand at, that arm cut open.
             bool relic = RelicView.CamOn;
             burnK = Mathf.MoveTowards(burnK, burnView && !relic ? 1f : 0f, Time.deltaTime / 0.6f);

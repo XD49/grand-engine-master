@@ -11,6 +11,7 @@ case "$check" in
   tutorial) src="$(cat "$here/tutorial.cs")"; tmo=120 ;;
   bench)    src="$(cat "$here/factory_bench.cs")"; tmo=300 ;;
   views)    src="$(cat "$here/views.cs")"; tmo=150 ;; # rebuild step 1: screenshot pass of the split views (reports/playtest/<date>_views_*.png) # rebuild step 0: the fixed-tick factory bench (golden numbers)
+  fight)    src="$(cat "$here/fight.cs")"; tmo=150 ;; # third person part 1: fight-mode smoke test (fight key, raid, shoot, leave, ToEngine)
   stress)   v="${2:-rebuild}"; k=R; [ "$v" = night ] && k=N # day 14 speed pass: the stress map; "night" for the step-0 game (GE_ROOT=its checkout)
             src="$(sed -e "s|^//$k ||" -e "/^\/\/[RN] /d" -e "s|const string VARIANT = \"?\";|const string VARIANT = \"$v\";|" "$here/stress.cs")"; tmo=600 ;;
   bot)      shift; m=20; s=8; sets=""; tag=""; n=0
@@ -24,7 +25,7 @@ case "$check" in
             done
             src="$(sed -e "s/const float MINUTES = 20f, SPEED = 8f;/const float MINUTES = ${m}f, SPEED = ${s}f;/" -e "s|// KNOBS|${sets}|" -e "s|const string TAG = \"\";|const string TAG = \"${tag}\";|" "$here/bot_run.cs")"
             tmo=$(( m * 60 / s * 3 + 180 )) ;;
-  *) echo "unknown check: $check (tutorial | bench | views | stress [rebuild|night] | bot)"; exit 1 ;;
+  *) echo "unknown check: $check (tutorial | bench | views | fight | stress [rebuild|night] | bot)"; exit 1 ;;
 esac
 cd "$root/GrandEngine"
 unity recompile . >/dev/null
