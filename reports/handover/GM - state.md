@@ -327,3 +327,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-04 M1 engine truth check v01 (explore/GM - M1 engine truth check v01.md): T1 road map says v05 not v07; T2 ch3 ruin row = Open Bore, M1 v07 has no cuts (note added); T3 bar openings v08?; T4 trays v06 vs v05c; T5 towers not in LD v07c.
 - 12-04 Director: no Smelter in M1 (10 kinds); dropped from M1 names. Keep work/reports short (tokens).
 - 12-04 Director order: no dept-to-dept messages; report only to OL, OL routes all (incl. Art reviews). Keep lean.
+- 12-04 brief 10: World-scale rules check v01 (13 rows; needs director: Deadblock nest, rebuild camera/freeze, early travel tier)
