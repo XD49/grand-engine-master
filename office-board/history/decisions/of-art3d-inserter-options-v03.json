@@ -1,0 +1,66 @@
+{
+  "dept": "art3d",
+  "details": [
+    "A JIB (1.40 m): a short crane swings each item 180°. Best story: it's the same machine as the god's tower cranes. But it works the most like Factorio's arm.",
+    "B RAM (0.41 m): a bolted cylinder punches each item straight across on the engine's beat, so the factory pulses with the engine. The lowest, so it never blocks the view. Systems' flags: it only pushes straight through, machines need eject ports, and its speed would follow the engine's RPM.",
+    "C WHEEL (1.59 m): six buckets turn steadily, scooping low and tipping out at the top. Continuous flow, copied from the Casting Wheel.",
+    "D NODDER (1.59 m): a see-saw beam rocks each item over the top and drops it, like an oil-field pump jack. The strongest silhouette. GM's note: if picked, its counterweight becomes a clear lump below the pivot.",
+    "GM, not a pick: B or C would set us apart most, because they change how the factory moves and sounds. A has the best story, D the best silhouette.",
+    "Still a flat-shaded mock-up. The Master is a grey placeholder. Cost: Blender Eevee, under 5 GPU minutes."
+  ],
+  "images": [
+    {
+      "caption": "A / B / C / D: close-up mid-transfer (top), wide third person, build view.",
+      "src": "img/art3d-inserter-options-v03-sheet.jpg"
+    },
+    {
+      "caption": "A Jib: swings each item 180° (5 s loop).",
+      "src": "img/art3d-inserter-A-v03.gif"
+    },
+    {
+      "caption": "B Ram: punches each item across on the beat (5 s loop).",
+      "src": "img/art3d-inserter-B-v03.gif"
+    },
+    {
+      "caption": "C Wheel: six buckets, continuous (5 s loop).",
+      "src": "img/art3d-inserter-C-v03.gif"
+    },
+    {
+      "caption": "D Nodder: see-saw beam, side-on (5 s loop).",
+      "src": "img/art3d-inserter-D-v03.gif"
+    }
+  ],
+  "options": [
+    {
+      "detail": "",
+      "id": "a",
+      "label": "A: Jib"
+    },
+    {
+      "detail": "",
+      "id": "b",
+      "label": "B: Ram"
+    },
+    {
+      "detail": "",
+      "id": "c",
+      "label": "C: Wheel"
+    },
+    {
+      "detail": "",
+      "id": "d",
+      "label": "D: Nodder"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Mix or change: say what (or draw on it)"
+    }
+  ],
+  "order": 2,
+  "question": "Which inserter should be ours?",
+  "report": "reports/art/inserter-options-v03/log.md (office/art 6ee0689; GM spec explore/GM - Inserter options v01.md 234ee95)",
+  "status": "pending",
+  "summary": "You asked for options before deciding on the jib. GM invented 4 different inserters and Art 3D mocked them all up on the same short loop: your flat, walkable slat belt, then the inserter, then the 2x2 machine, then an inserter, then a belt. Each one has reach 1, moves an item every 0.9 s, and stays under the Master's eye height (1.6 m, the white line). GM approved the mock-ups in round 3. Picture 1 is the comparison sheet (top row is the frame to judge; below it the wide third-person view and the build view). Pictures 2-5 are 5 s close-up loops.",
+  "title": "Inserter options: A Jib / B Ram / C Wheel / D Nodder (GM approved)"
+}
