@@ -31,7 +31,7 @@
 | Splitter | **Manifold** | PROPOSED | |
 | Inserter | **Turntable** | **DECIDED 12-04**, not applied at home | **GAP 1** below |
 | Chest | **Parts bin** | PROPOSED | Not "Crate" (it would clash with the Service Crate call-down) |
-| Smelter | — | **GAP 2** | Not in Systems' 12-03 live building list (the engine smelts) |
+| Smelter | **no on-screen name** | **Systems 12-04: retired** | No recipe, tech or bar slot in code (Progress.cs:375); the engine is the shared smelter since v7. Systems' pick: M1 = **10 kinds**; director question via OL |
 | Forge | **Forge** | kept (batch 3) | A real engine-shop word |
 | Assembler | **Fitter** | PROPOSED | |
 | Lab | **Test bench** | PROPOSED (batch 3) | 10 characters, fits |
@@ -43,7 +43,7 @@
 | **Siphon** | Locked | Tall hunch, lantern on a stalk, hose snout | Steals; 1.3 m |
 | **Glowplug** | Locked | Flat arrow, plug-tip head, ember eyes `#B8452E` | Hunts; ~3 m long |
 | **Knocker** | Locked | Block with a piston-hammer arm, danger-red slit `#FF3B2E` | Breaks walls; ~5 m; the director is building it from their own reference |
-- **GAP 3 (numbers, not names; for Systems):** the road map gives Glowplug **10 hp** and Knocker **40 hp, front plate**. World Book ch5 has Glowplug **6** and Knocker **12** (12-02 sys-fight-numbers-v1). One of them is out of date. GM will update ch5 once Systems confirms.
+- **GAP 3 CLOSED (Systems 12-04):** the M1 target is **3 / 10 / 40, plus the Knocker's front plate** (of-sys-raider-size B), and ch5 is updated. The code is still 3 / 6 / 12 until the home bot runs. Was: the road map gives Glowplug **10 hp** and Knocker **40 hp, front plate**. World Book ch5 has Glowplug **6** and Knocker **12** (12-02 sys-fight-numbers-v1). One of them is out of date. GM will update ch5 once Systems confirms.
 
 ## 4. Engine parts the M1 player touches (grey box v07)
 | On screen | Status | What you do | Note |
@@ -92,7 +92,7 @@
 > | 7 | Lab | **Test bench** | The Master learns the god's parts by running copies on a bench · research · a bench with a test engine and a needle dial |
 > | 8 | Forge | keep **Forge** | Already an engine-shop word | |
 > | 9 | Wall | keep **Wall** | Plain | |
-> | 10 | Smelter | keep **Smelter** for now | Its M1 job is with Systems; GM renames only if the job changes | |
+> | 10 | ~~Smelter~~ | not in M1 | Systems: retired at v7 (the engine smelts); the 11-kind count goes to 10 on your one-line question | |
 > | 11 | Inserter | **Turntable** (DECIDED 12-04) | Not on this card: you are already deciding when it replaces the Inserter in M1 | |
 > - **Raiders** (Siphon, Glowplug, Knocker) and the **engine parts** (tray, bar shelf, the Lectern, Inspection Port, the Gasket, gate) are already locked, so nothing is open there.
 > - Every name fits UI's 11-character limit; the longest is "Drag chain" and "Test bench" at 10.

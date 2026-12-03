@@ -322,3 +322,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-04 Knocker director ref v01 (office/art a2836716): quick check PASS (matches director image + rules). Notes: back pack guessed; build to 3-view scale 3.06x (~5.5 m tips); slit #FF3B2E. Goes to director directly.
 - 12-04 M1 re-point (road map da6417f, director yes): NOW = M1 on-screen names, engine truth vs grey box v07, Art loop; PARK new lore/god/side-2+/Deadblock. Wrote explore/GM - M1 on-screen names v01.md (5 gaps: Inserter vs Turntable, Smelter job, raider hp, engine state words, batch-3 pick). ch5 nest line -> Sump.
 - 12-04 M1 names: OL routing logged (M1 = Inserter until director); card text §6 (7 renames, 3 keeps, Turntable noted) sent to OL.
+- 12-04 Systems: Smelter retired (M1 = 10 kinds, director Q via OL), no screen name; raider hp M1 target 3/10/40 + Knocker plate -> ch5/05a updated (code 3/6/12 until home bots).
