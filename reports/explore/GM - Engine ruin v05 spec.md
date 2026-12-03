@@ -35,10 +35,7 @@
    - on two faces (one of them N, the most frost), **a run of courses has slid down**: a shallow scoop in the face, a **debris fan** below it on the body and terraces;
    - the fan stays off the trays, shelf, stair feet and lanes, ending at least **1.5 m** from any play feature (as the Governor pieces);
    - a visible slope of fallen blocks, not gravel (same block size as the Choke).
-4. **Collapsed terrace edges, corners only:**
-   - **at the 4 corners only**, the terrace edge blocks are broken and tipped;
-   - this stays visual on the outside corners, away from the trays, shelf, bar mouths and stair feet;
-   - **the terrace v02 profile at every play spot is unchanged** (signed gate).
+4. ~~Collapsed terrace edges, corners only~~ **DROPPED (Systems bounds, 23d6092a):** nothing goes below the 4.4 m landing, and every locked landing keeps its edge and height. Chips take only the courses *between* landings.
 5. **Keep from v04:**
    - the stubs;
    - the whole but cracked S tower;
@@ -50,36 +47,80 @@
 - **The corners and the summit line restore last, at the 4th face with the crown.** All four cranes set the corner blocks back, then the crown. That is "the first time the whole silhouette has stood in a thousand years" (v03 §C), now literal.
 - **New set:** `Ruin_corners` (shared), swapped at the crown. GM updates Rebuild v03 after approval.
 
-### A3. Systems question (colliders)
-- The body above the working floor band is **not climbable** (v03 spec §5a), so notches and slumps above 4.4 m should need **no collider change**.
-- **Systems confirms:**
-  1. a notch doesn't let the camera sphere-cast catch or snap on the old body collider;
-  2. no raider path or bot uses the corner terraces;
-  3. the debris fans can be art only.
+### A3. Systems bounds (answered 12-04, office/systems 23d6092a), binding
+1. **Nothing goes below the 4.4 m landing or in front of o −6.2** (where the body starts). The play floor stays exactly as it is.
+2. **Every locked landing keeps its edge and its height.** Chips take only the courses between landings.
+3. **No spill on any walk surface:**
+   - not on the 4.4 m landing, the stairs, the Pulpit or the court;
+   - not within **1.5 m** of the walk lane or the stair feet.
+   - Spill stays on the body's courses above 4.4 m or in the cuts.
+4. **Visual only, no collider changes.**
+   - Chipped and fallen blocks have no collider, or go on the **Debris layer**, so the 3rd-person camera never snaps in on them.
+5. **The Choke** stays behind o −11 and above 4.4 m (as v04).
+- **Side note:** the lower summit also helps the build view, by 1.43 m less hidden ground per metre off the top.
+- **The per-face restore** uses the existing `woken[4]` flag (no new flag).
 
 ## B. Seeing the Master and cursor behind the engine (Heart view REJECTED)
-- **The problem:** in the build view (iso 35°/45°), the Master or cursor behind the 22 m engine is hidden.
-- **The ask:** **Art + Systems mock up 3 ideas, one quick frame each** (the Master on the N court, camera from S), plus a one-line cost from Systems. The director picks.
-- **GM's three candidates.** Systems may swap one for a better idea, as long as there are still 3.
-  1. **Turn the view:**
-     - the build-view camera swings in **90° steps** to look at the face the Master is on (automatic when the Master is hidden for about 1 s, plus manual Q/E);
-     - the engine is never between the camera and the Master, and nothing is cut or faded;
-     - mock-up: 2 frames, before (hidden) and after (turned, Master in view).
-  2. **High view:**
-     - when the Master or cursor is behind the engine, the camera **pitch rises smoothly to about 70°** (near top-down) and back when clear;
-     - from above, the 22 m pyramid hides almost nothing behind it;
-     - mock-up: the same spot at 35° and at 70°.
-  3. **Spyglass:**
-     - a **small round inset** in a screen corner shows the Master from the opposite side while they're hidden;
-     - the main view never moves;
-     - lore: the Master's brass-free steel spyglass (Master language, a plain bolted ring frame);
-     - mock-up: the hidden view with the inset showing the Master on the N court.
-- **The rule for all three:** stone is never cut or ghosted (that's the rejected Heart view), and nothing glows.
-- **Names:** PROPOSED only after the director picks one.
+- **The problem:** in the build view (orthographic iso at 35°), the 22 m body hides about **31 m of ground** behind it (1.43 × height).
+- **AMENDMENT 12-04: one agreed list with Systems** (`Systems - Build view options v01.md`, office/systems 23d6092a). This replaces GM's first draft (Turn the view / High view / Spyglass).
+  - **High view** is dropped: Lid off does the same job without moving the camera.
+  - **Spyglass inset** is dropped: Systems advises against it, because a second camera costs performance all the time and it reads as UI, not world. GM agrees.
+- **The rule for all three:** no hole through the body (that's the rejected Heart view), and **nothing glows**.
+- **Names:** all PROPOSED, to be signed with the director's pick.
+
+### B1. Turn to see (Systems LOW). Name: none needed; the prompt reads **"Look round"**
+- **Function:**
+  - after **0.4 s** hidden, an **edge arrow** shows which way to turn;
+  - a tap turns the camera **90° to the nearest clear side** (the existing turn);
+  - auto-turn is a setting, **off** by default.
+- **Look:**
+  - the arrow is a small **forged-steel plate**, bolted, in Master language;
+  - plain grey with a dark outline, on the screen edge nearest the hidden Master;
+  - it settles in place without bouncing, and no glow.
+- **No "Turn" on screen:** "the Turn" is the signed emblem name (the carving on the seat), so the prompt is "Look round".
+- **Never "spin"** in player text.
+
+### B2. Chalk line (Systems LOW–MED)
+- **Function:** the Master, the cursor, the build ghost and a **3-tile grid patch** round the cursor draw **over the stone as an outline** while hidden. The stone stays whole and the pyramid never opens.
+- **Lore:** masons snap a **chalk line** to mark where stone is to go, even through a wall they can't see past. The Master marks their own place and work the same way; it is the builder's mark, not the god's.
+- **Look:**
+  - a flat **chalk off-white line, 2 px**, with **no fill, no glow and no pulse**;
+  - the Master is a solid outline; the cursor and build ghost are a **dashed** outline (as a snapped chalk line), in the ghost's own valid/invalid tint;
+  - the grid patch is **chalk dots at the tile corners**, not full lines, so it never reads as a hologram over the stone.
+- **Limit (Systems):** it shows *where*, not what is there; your own belts behind the engine stay hidden. B1 covers that.
+
+### B3. Plan cut (Systems MED, the fallback). Systems' working name: "Lid off"
+- **Function:**
+  - while the cursor or Master is behind the engine, **all engine stone above 4.4 m is sliced off at once** (one horizontal Section plane), so everything on the ground shows;
+  - it takes 0.25 s to fade in and holds ~1 s before closing.
+- **Lore:** a **plan** is a draughtsman's drawing cut level through a building. The Master reads the god "in plan", the way it was drawn before it was built.
+- **Look:**
+  - the cut top is a **dark, rough cut-face cap**, with the **thin dark-bronze section line** at its edge (the REV x-ray language);
+  - above it, a **faint course-line outline of the missing pyramid** (10–15%), so the shape is still there;
+  - cast parts above 4.4 m (bridges, towers' rungs, the Governor) are cut too: a clean level cut, same language.
+- **Art cost (Systems):** Section-compatible stone everywhere, **including the v05 chipped stone**. This is already the rule for the REV x-ray, so it costs little extra.
+
+### B4. GM's recommendation for the card
+- **Systems' pick, 1 + 2 together:** B2 means you never lose the Master; B1 gets a clear view when you need to place a build behind the engine.
+- **3 is the fallback,** if the director wants to see the ground without turning.
+- GM backs **1 + 2**: they leave the engine's look untouched, and the engine is the star.
+
+### B5. The board card (director)
+> **Seeing the Master behind the Grand Engine** (Heart view is out). Pick one:
+> **A. Look round + Chalk line (Systems' and GM's pick).** Behind the engine, you and your cursor show through the stone as a chalk outline, and an arrow lets you turn the camera to the clear side in one tap. The engine is never cut.
+> **B. Plan cut.** Behind the engine, everything above head height is sliced off level, showing the ground; a faint outline keeps the pyramid's shape. You see your builds without turning, but the engine opens up every time.
+> **C. A mix:** say which.
+> *(Not offered: an inset camera window. It costs performance all the time and reads as a menu, not the world.)*
+
+### B6. Mock-ups for Art (with Systems), the Master on the N court, camera from S
+1. **Look round:** the hidden frame with the edge arrow, then the turned frame.
+2. **Chalk line:** the Master, the cursor ghost and the grid dots over whole stone.
+3. **Plan cut:** the sliced engine with the cap, section line and faint outline.
+- 4 frames, with Systems' cost line under each.
 
 ## C. Function check (unchanged from v04 §6, plus new items)
 1. The play floor is unchanged: trays, shelf, bar mouths, stairs colliders, the Pulpit and its back wall, the walk lane, the Heart Court and the crank pit.
-2. All silhouette damage (notches, slumps, the summit line) stays **above the 4.4 m landing**. The corner terrace breaks are the only exception, and only away from play features.
+2. All silhouette damage (notches, slumps, the summit line) stays **above the 4.4 m landing and behind o −6.2**, with no exceptions. Every landing keeps its edge and height. Chipped blocks have no collider or go on the Debris layer.
 3. Debris fans and spill end **≥ 1.5 m** from lanes, trays, the shelf, stair feet and bot feed rows.
 4. The REV x-ray still sees the relic (all stone, including the new breaks, stays Section-compatible).
 5. No glow.
@@ -94,5 +135,5 @@
 2. **One corner notch close-up:** broken course ends, fresh-broken stone, frost and soot round it.
 3. **One slump face (N):** the scoop and the debris fan, with the lanes overlaid.
 4. **Summit edge from the plaza:** the stepped-down skyline under the stubs.
-5. **§B:** the 3 see-behind mock-ups (4–5 frames total) with Systems' cost line under each.
+5. **§B6:** the 3 see-behind mock-ups (4 frames) with Systems' cost line under each.
 6. **The function check (§C).**
