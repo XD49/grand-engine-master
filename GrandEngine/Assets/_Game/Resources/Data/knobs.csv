@@ -426,3 +426,7 @@ fight_hit_push_m,0.12,"Gun punch: a hit shoves a Siphon or idle Glowplug back th
 fight_hitstop_s,0.05,"Gun punch: killing a Knocker or Glowplug freezes the world this long (real seconds; 0 = off; never in fast bot runs)"
 fight_hitstop_scale,0.05,"Gun punch: time scale during that freeze"
 fight_tell_glow,3,"Readable tells: Siphon/Knocker wind-up and Knocker charge knocks make the body glow hot this bright (0 = off)"
+fight_knocker_model,1,"Knocker A: 1 = the live Knocker uses the animated Knocker A model (Resources/Creatures/KnockerA), 0 = the grey box"
+fight_knocker_model_m,2.2,"Knocker A: model height in m (authored ~5.4 m; the collider stays 1.6 x 2 x 1.4)"
+fight_knocker_smash_sync,1,"Knocker A: 1 = the smash clip is sped up so its hit frame lands at the end of fight_knocker_windup_s; 0 = the clip plays at 1x and its hit frame (1.0 s) decides"
+fight_knocker_walk_clip_ms,1.8,"Knocker A: ground speed the walk clip is authored for, m/s (the clip speeds up to match)"
