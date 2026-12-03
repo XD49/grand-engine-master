@@ -1,4 +1,6 @@
 {
+  "choice": "v03b",
+  "decidedAt": "2026-12-03T21:07:06.309Z",
   "dept": "art",
   "details": [
     "Function check: ALL PASS. The floor you walk on is unchanged; nothing in the cut or the pit can be reached on foot; the Pulpit camera never sees a hole.",
@@ -18,6 +20,7 @@
       "src": "img/art-engine-v03b-openbore-crown.jpg"
     }
   ],
+  "note": "",
   "options": [
     {
       "detail": "",
@@ -43,7 +46,7 @@
   "order": 1,
   "question": "Does it read as an engine now? Which version is the Grand Engine?",
   "report": "office/art 8992eb62 (ART_EngineV03b_OpenBore_v03.blend; crown fix ART_EngineTallGod_v02_crownfix_v01.blend); GM spec office/gm 75fa6196; GM round 3 APPROVED",
-  "status": "pending",
+  "status": "decided",
   "summary": "Your two notes on v03. 1) \"Carve around the piston\": each face now has a 6 m open slot (the Bore Cut) running up from the Heart Court to the summit. Inside you see that face's four cylinders stepping up toward the crown, each with a sight slot, nodding rocker arms, a glow when it fires, and one exhaust puff from its tower, firing 1-3-4-2. A crank pit beside the flywheel shows the crank turning. From 110 m you can count all four heads, and from the build view the summit shows the plus of four engines. 2) \"Can the crown turn without hitting the exhaust pipes?\": as built in v03, NO. The Governor's flyballs hit all four towers (the pipes themselves stop at 13 m and were never the problem). GM's fix raises the Governor above the towers: a full 360° now passes at rest and at full revs (smallest gap 2.61 m for the Governor, 0.30 m for the cage). The fix works on both shapes. GM approved v03b in round 3. Picture 1 compares v03 and v03b at the same cameras, plus the front close-up and the engine running; picture 2 has the section, the summit plan, the crown check and the function check.",
   "title": "Grand Engine v03b \"Open Bore\": the pistons carved open + crown fix (GM approved)"
 }

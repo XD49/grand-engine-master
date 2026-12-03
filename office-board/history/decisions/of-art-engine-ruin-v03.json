@@ -1,4 +1,5 @@
 {
+  "decidedAt": "2026-12-04",
   "dept": "art",
   "details": [
     "It's still a grey box: no carvings, murals or textures yet. The burn marks, the stone stairs (GM's look call: stone) and the rubble slope come in the next pass.",
@@ -22,6 +23,7 @@
       "src": "img/art-engine-ruin-v03-close.jpg"
     }
   ],
+  "note": "Back with GM: out of date. This ruin is on the old engine shape with steel stairs. You picked v03b Open Bore, so Art builds ruin v04 on v03b (stone stairs, terraces, the Bore Cut), and it comes here once GM approves.",
   "options": [
     {
       "detail": "",
@@ -38,7 +40,7 @@
   "question": "Is this the right ruin to start the game from?",
   "recommended": "approve",
   "report": "office/art 40d4f65 (Blender: ART_EngineRuin_v03.blend; GM round 2 APPROVED)",
-  "status": "pending",
+  "status": "withdrawn",
   "summary": "This is the ruin look you approved: broken towers and the crown down, all rebuilt when the engine wakes. GM sent v02 back with 7 fixes and approved v03 in round 2. Three towers are snapped stubs and the south-east tower ('the south tower') still stands with one big crack. The crown lies at the north foot. The north face is the worst hit and the south the least. UPDATE: the stairs here are still the old grey steel flights. Following your note, they become stone in the next build (with the cooling terraces and ruin v04). Picture 1 is the full sheet, picture 2 is the ruin from 4 views, and picture 3 shows the north foot, the near corner and the top plan.",
   "title": "Engine ruin v03: towers broken, crown down (GM approved)"
 }
