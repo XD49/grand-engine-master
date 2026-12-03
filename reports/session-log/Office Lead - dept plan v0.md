@@ -20,3 +20,5 @@ Each department works on its own `office/<dept>` branch and reports to the Offic
 - The Office Lead checks with the XD49 lead before any heavy job (wide research, ComfyUI batches) and before **any GPU use** (one shared 8 GB RTX 3070). XD49 renders and ComfyUI run only after office hours.
 - If the XD49 lead needs the tokens or GPU, game work pauses straight away.
 - No Blender or ComfyUI while the director is working at the office.
+
+- **Name (director 12-03):** the Seizer is now the **Deadblock**. No Deadblock in hour 1 or at the factory; first meeting = side 2, on the expedition raid. Old docs keep "Seizer" as history; code identifiers are Home's.
