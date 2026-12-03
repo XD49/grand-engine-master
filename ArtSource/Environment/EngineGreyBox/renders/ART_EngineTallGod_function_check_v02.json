@@ -1,0 +1,1189 @@
+{
+ "tallgod_v02": {
+  "profile": {
+   "layers": [
+    {
+     "band": "Compression",
+     "z0": 4.4,
+     "z1": 5.1,
+     "half": 17.3,
+     "o": 6.2,
+     "h": 0.7
+    },
+    {
+     "band": "Compression",
+     "z0": 5.1,
+     "z1": 5.8,
+     "half": 16.8715,
+     "o": 6.6285,
+     "h": 0.7
+    },
+    {
+     "band": "Compression",
+     "z0": 5.8,
+     "z1": 6.5,
+     "half": 16.443,
+     "o": 7.057,
+     "h": 0.7
+    },
+    {
+     "band": "Compression",
+     "z0": 6.5,
+     "z1": 7.2,
+     "half": 16.0145,
+     "o": 7.4855,
+     "h": 0.7
+    },
+    {
+     "band": "Compression",
+     "z0": 7.2,
+     "z1": 7.9,
+     "half": 15.586,
+     "o": 7.914,
+     "h": 0.7
+    },
+    {
+     "band": "Compression",
+     "z0": 7.9,
+     "z1": 8.6,
+     "half": 15.1575,
+     "o": 8.3425,
+     "h": 0.7
+    },
+    {
+     "band": "Compression",
+     "z0": 8.6,
+     "z1": 9.3,
+     "half": 14.729,
+     "o": 8.771,
+     "h": 0.7
+    },
+    {
+     "band": "Compression",
+     "z0": 9.3,
+     "z1": 10.0,
+     "half": 14.3005,
+     "o": 9.1995,
+     "h": 0.7
+    },
+    {
+     "band": "Power",
+     "z0": 10.0,
+     "z1": 10.6,
+     "half": 13.4436,
+     "o": 10.0564,
+     "h": 0.6
+    },
+    {
+     "band": "Power",
+     "z0": 10.6,
+     "z1": 11.2,
+     "half": 13.0763,
+     "o": 10.4237,
+     "h": 0.6
+    },
+    {
+     "band": "Power",
+     "z0": 11.2,
+     "z1": 11.8,
+     "half": 12.709,
+     "o": 10.791,
+     "h": 0.6
+    },
+    {
+     "band": "Power",
+     "z0": 11.8,
+     "z1": 12.4,
+     "half": 12.3417,
+     "o": 11.1583,
+     "h": 0.6
+    },
+    {
+     "band": "Power",
+     "z0": 12.4,
+     "z1": 13.0,
+     "half": 11.9744,
+     "o": 11.5256,
+     "h": 0.6
+    },
+    {
+     "band": "Power",
+     "z0": 13.0,
+     "z1": 13.6,
+     "half": 11.6072,
+     "o": 11.8928,
+     "h": 0.6
+    },
+    {
+     "band": "Power",
+     "z0": 13.6,
+     "z1": 14.2,
+     "half": 11.2399,
+     "o": 12.2601,
+     "h": 0.6
+    },
+    {
+     "band": "Power",
+     "z0": 14.2,
+     "z1": 14.8,
+     "half": 10.8726,
+     "o": 12.6274,
+     "h": 0.6
+    },
+    {
+     "band": "Power",
+     "z0": 14.8,
+     "z1": 15.4,
+     "half": 10.5053,
+     "o": 12.9947,
+     "h": 0.6
+    },
+    {
+     "band": "Exhaust",
+     "z0": 15.4,
+     "z1": 15.84,
+     "half": 9.7707,
+     "o": 13.7293,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 15.84,
+     "z1": 16.28,
+     "half": 9.5014,
+     "o": 13.9986,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 16.28,
+     "z1": 16.72,
+     "half": 9.2321,
+     "o": 14.2679,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 16.72,
+     "z1": 17.16,
+     "half": 8.9627,
+     "o": 14.5373,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 17.16,
+     "z1": 17.6,
+     "half": 8.6934,
+     "o": 14.8066,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 17.6,
+     "z1": 18.04,
+     "half": 8.4241,
+     "o": 15.0759,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 18.04,
+     "z1": 18.48,
+     "half": 8.1547,
+     "o": 15.3453,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 18.48,
+     "z1": 18.92,
+     "half": 7.8854,
+     "o": 15.6146,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 18.92,
+     "z1": 19.36,
+     "half": 7.616,
+     "o": 15.884,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 19.36,
+     "z1": 19.8,
+     "half": 7.3467,
+     "o": 16.1533,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 19.8,
+     "z1": 20.24,
+     "half": 7.0774,
+     "o": 16.4226,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 20.24,
+     "z1": 20.68,
+     "half": 6.808,
+     "o": 16.692,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 20.68,
+     "z1": 21.12,
+     "half": 6.5387,
+     "o": 16.9613,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 21.12,
+     "z1": 21.56,
+     "half": 6.2693,
+     "o": 17.2307,
+     "h": 0.44
+    },
+    {
+     "band": "Exhaust",
+     "z0": 21.56,
+     "z1": 22.0,
+     "half": 6.0,
+     "o": 17.5,
+     "h": 0.44
+    }
+   ],
+   "r": 0.6121343445287107,
+   "band_tops": [
+    10.0,
+    15.4,
+    22.0
+   ]
+  },
+  "hidden_old": [
+   "PyramidTop",
+   "PyramidTop.001",
+   "Step2",
+   "Step3",
+   "Tower_c01",
+   "Tower_c01.001",
+   "Tower_c01.002",
+   "Tower_c01.003",
+   "TowerBand_c01",
+   "TowerBand_c01.001",
+   "TowerBand_c01.002",
+   "TowerBand_c01.003",
+   "TowerBand_c01.004",
+   "TowerBand_c01.005",
+   "TowerBand_c01.006",
+   "TowerBand_c01.007",
+   "TowerCap_c01",
+   "TowerCap_c01.001",
+   "TowerCap_c01.002",
+   "TowerCap_c01.003",
+   "TowerCapNeck_c01",
+   "TowerCapNeck_c01.001",
+   "TowerCapNeck_c01.002",
+   "TowerCapNeck_c01.003",
+   "TowerPlinth_c01",
+   "TowerPlinth_c01.001",
+   "TowerPlinth_c01.002",
+   "TowerPlinth_c01.003"
+  ],
+  "terr_islands_stripped_verts": {
+   "Terr_drain": 80,
+   "Terr_finroot": 2688,
+   "Terr_fins": 14320,
+   "Terr_ice_S0": 2272,
+   "Terr_joints": 5328,
+   "Terr_nosing": 0,
+   "Terr_salt_S1": 544,
+   "Terr_shim_S1": 144,
+   "Terr_shimstrip": 0,
+   "Terr_stain_S0": 0,
+   "Terr_stain_S1": 432,
+   "Terr_steam_S2": 5832,
+   "Terr_steamstrip_L1": 0,
+   "Terr_steamstrip_L2": 0,
+   "Terr_steamstrip_L3": 0,
+   "Terr_steamstrip_L4": 0,
+   "Terr_ticks": 1256,
+   "Terr_ventback": 128,
+   "Terr_water_S2": 364
+  },
+  "dot_row": {
+   "from_z": [
+    6.15,
+    6.49
+   ],
+   "to_course": [
+    10.0,
+    10.6
+   ],
+   "face_x": -13.46,
+   "dots": 4,
+   "y_from": [
+    -7.6,
+    -4.4,
+    3.6,
+    6.8
+   ],
+   "y_to": [
+    -10.0,
+    -6.6,
+    6.6,
+    10.0
+   ],
+   "note": "order kept; two either side of the Heart Court"
+  },
+  "dot_row_faces": {
+   "E": "Terr_dots (moved, as v01)",
+   "S": {
+    "name": "TG_dots_S",
+    "min": [
+     -10.17,
+     13.46,
+     10.13
+    ],
+    "max": [
+     10.17,
+     13.52,
+     10.47
+    ]
+   },
+   "W": {
+    "name": "TG_dots_W",
+    "min": [
+     13.46,
+     -10.17,
+     10.13
+    ],
+    "max": [
+     13.52,
+     10.17,
+     10.47
+    ]
+   },
+   "N": {
+    "name": "TG_dots_N",
+    "min": [
+     -10.17,
+     -13.52,
+     10.13
+    ],
+    "max": [
+     10.17,
+     -13.46,
+     10.47
+    ]
+   },
+   "E_bounds": {
+    "min": [
+     -13.52,
+     -10.17,
+     10.13
+    ],
+    "max": [
+     -13.46,
+     10.17,
+     10.47
+    ]
+   }
+  },
+  "crown_raised_m": 8.8,
+  "towers": {
+   "crane": {
+    "pivot": [
+     0.0,
+     5.7,
+     30.0
+    ],
+    "knee": [
+     -2.5,
+     14.6,
+     27.8
+    ],
+    "tip": [
+     -4.95,
+     23.61,
+     26.04
+    ],
+    "chain_drop_m": 22.0,
+    "hook_z": 4.04,
+    "jib_m": [
+     9.5,
+     9.5
+    ]
+   },
+   "S": {
+    "centre": [
+     0.0,
+     4.5
+    ],
+    "outer_face_from_centre": 6.0,
+    "summit_half": 6.0
+   },
+   "E": {
+    "centre": [
+     -4.5,
+     0.0
+    ],
+    "outer_face_from_centre": 6.0,
+    "summit_half": 6.0
+   },
+   "N": {
+    "centre": [
+     0.0,
+     -4.5
+    ],
+    "outer_face_from_centre": 6.0,
+    "summit_half": 6.0
+   },
+   "W": {
+    "centre": [
+     4.5,
+     0.0
+    ],
+    "outer_face_from_centre": 6.0,
+    "summit_half": 6.0
+   }
+  },
+  "crane_moment_only": [
+   "TG_craneX_S_block",
+   "TG_craneX_S_chain",
+   "TG_craneX_S_counterweight",
+   "TG_craneX_S_jib1",
+   "TG_craneX_S_jib2",
+   "TG_craneX_S_pin0",
+   "TG_craneX_S_pin1",
+   "TG_craneX_S_pin2",
+   "TG_craneX_S_ring0",
+   "TG_craneX_S_ring1",
+   "TG_craneX_S_ring2",
+   "TG_craneX_S_shutter_open"
+  ],
+  "centre_line": {
+   "hatches": {
+    "S_H2": {
+     "o": -13.0,
+     "z": 14.99
+    },
+    "S_H3": {
+     "o": -16.0,
+     "z": 19.66
+    },
+    "S_H4": {
+     "o": -17.2,
+     "z": 21.53
+    },
+    "E_H2": {
+     "o": -13.0,
+     "z": 14.99
+    },
+    "E_H3": {
+     "o": -16.0,
+     "z": 19.66
+    },
+    "E_H4": {
+     "o": -17.2,
+     "z": 21.53
+    },
+    "N_H2": {
+     "o": -13.0,
+     "z": 14.99
+    },
+    "N_H3": {
+     "o": -16.0,
+     "z": 19.66
+    },
+    "N_H4": {
+     "o": -17.2,
+     "z": 21.53
+    },
+    "W_H2": {
+     "o": -13.0,
+     "z": 14.99
+    },
+    "W_H3": {
+     "o": -16.0,
+     "z": 19.66
+    },
+    "W_H4": {
+     "o": -17.2,
+     "z": 21.53
+    }
+   },
+   "rungs": 48
+  },
+  "basins_falls": {
+   "basins": 8,
+   "fall_strips": 400,
+   "channels_u": [
+    5.6,
+    8.3,
+    11.6
+   ],
+   "channels": 24
+  },
+  "beauty_hidden_xray": [
+   "Bolt_1.001_E",
+   "Bolt_1.001_N",
+   "Bolt_1.001_S",
+   "Bolt_1.001_W",
+   "Bolt_1.002_E",
+   "Bolt_1.002_N",
+   "Bolt_1.002_S",
+   "Bolt_1.002_W",
+   "Bolt_1.003_E",
+   "Bolt_1.003_N",
+   "Bolt_1.003_S",
+   "Bolt_1.003_W",
+   "Bolt_1_E",
+   "Bolt_1_N",
+   "Bolt_1_S",
+   "Bolt_1_W",
+   "Bolt_2.001_E",
+   "Bolt_2.001_N",
+   "Bolt_2.001_S",
+   "Bolt_2.001_W",
+   "Bolt_2.002_E",
+   "Bolt_2.002_N",
+   "Bolt_2.002_S",
+   "Bolt_2.002_W",
+   "Bolt_2.003_E",
+   "Bolt_2.003_N",
+   "Bolt_2.003_S",
+   "Bolt_2.003_W",
+   "Bolt_2_E",
+   "Bolt_2_N",
+   "Bolt_2_S",
+   "Bolt_2_W",
+   "Bolt_3.001_E",
+   "Bolt_3.001_N",
+   "Bolt_3.001_S",
+   "Bolt_3.001_W",
+   "Bolt_3.002_E",
+   "Bolt_3.002_N",
+   "Bolt_3.002_S",
+   "Bolt_3.002_W",
+   "Bolt_3.003_E",
+   "Bolt_3.003_N",
+   "Bolt_3.003_S",
+   "Bolt_3.003_W",
+   "Bolt_3_E",
+   "Bolt_3_N",
+   "Bolt_3_S",
+   "Bolt_3_W",
+   "Bolt_4.001_E",
+   "Bolt_4.001_N",
+   "Bolt_4.001_S",
+   "Bolt_4.001_W",
+   "Bolt_4.002_E",
+   "Bolt_4.002_N",
+   "Bolt_4.002_S",
+   "Bolt_4.002_W",
+   "Bolt_4.003_E",
+   "Bolt_4.003_N",
+   "Bolt_4.003_S",
+   "Bolt_4.003_W",
+   "Bolt_4_E",
+   "Bolt_4_N",
+   "Bolt_4_S",
+   "Bolt_4_W",
+   "Crosshead_1_E",
+   "Crosshead_1_N",
+   "Crosshead_1_S",
+   "Crosshead_1_W",
+   "Crosshead_2_E",
+   "Crosshead_2_N",
+   "Crosshead_2_S",
+   "Crosshead_2_W",
+   "Crosshead_3_E",
+   "Crosshead_3_N",
+   "Crosshead_3_S",
+   "Crosshead_3_W",
+   "Crosshead_4_E",
+   "Crosshead_4_N",
+   "Crosshead_4_S",
+   "Crosshead_4_W",
+   "ExhaustCollector_E",
+   "ExhaustCollector_N",
+   "ExhaustCollector_S",
+   "ExhaustCollector_W",
+   "GuidePost.001_E",
+   "GuidePost.001_N",
+   "GuidePost.001_S",
+   "GuidePost.001_W",
+   "GuidePost.002_E",
+   "GuidePost.002_N",
+   "GuidePost.002_S",
+   "GuidePost.002_W",
+   "GuidePost.003_E",
+   "GuidePost.003_N",
+   "GuidePost.003_S",
+   "GuidePost.003_W",
+   "GuidePost_E",
+   "GuidePost_N",
+   "GuidePost_S",
+   "GuidePost_W",
+   "GuideRail.001_E",
+   "GuideRail.001_N",
+   "GuideRail.001_S",
+   "GuideRail.001_W",
+   "GuideRail_E",
+   "GuideRail_N",
+   "GuideRail_S",
+   "GuideRail_W",
+   "Head_3_E",
+   "Head_3_N",
+   "Head_3_S",
+   "Head_3_W",
+   "TG_manifold_E_a",
+   "TG_manifold_E_b",
+   "TG_manifold_E_c",
+   "TG_manifold_N_a",
+   "TG_manifold_N_b",
+   "TG_manifold_N_c",
+   "TG_manifold_S_a",
+   "TG_manifold_S_b",
+   "TG_manifold_S_c",
+   "TG_manifold_W_a",
+   "TG_manifold_W_b",
+   "TG_manifold_W_c",
+   "TG_rocker_E_o13",
+   "TG_rocker_E_o16",
+   "TG_rocker_E_o19",
+   "TG_rocker_N_o13",
+   "TG_rocker_N_o16",
+   "TG_rocker_N_o19",
+   "TG_rocker_S_o13",
+   "TG_rocker_S_o16",
+   "TG_rocker_S_o19",
+   "TG_rocker_W_o13",
+   "TG_rocker_W_o16",
+   "TG_rocker_W_o19",
+   "TailRod_1_E",
+   "TailRod_1_N",
+   "TailRod_1_S",
+   "TailRod_1_W",
+   "TailRod_2_E",
+   "TailRod_2_N",
+   "TailRod_2_S",
+   "TailRod_2_W",
+   "TailRod_3_E",
+   "TailRod_3_N",
+   "TailRod_3_S",
+   "TailRod_3_W",
+   "TailRod_4_E",
+   "TailRod_4_N",
+   "TailRod_4_S",
+   "TailRod_4_W"
+  ]
+ },
+ "function_check": {
+  "1_play_floor_unchanged": {
+   "PASS": true,
+   "moved": [],
+   "gone": [],
+   "buried_in_body": [],
+   "note": "every play-floor object kept its transform and vertex count; none is inside the body"
+  },
+  "2_stairs_stone_A": {
+   "PASS": true,
+   "stairs_vertices_inside_body": [],
+   "note": "stairs untouched; their top (+-3.18 at 4.4 m) opens into the Heart Court mouth (+-4.5)"
+  },
+  "3_rite_1342": {
+   "PASS": true,
+   "dot_row": {
+    "from_z": [
+     6.15,
+     6.49
+    ],
+    "to_course": [
+     10.0,
+     10.6
+    ],
+    "face_x": -13.46,
+    "dots": 4,
+    "y_from": [
+     -7.6,
+     -4.4,
+     3.6,
+     6.8
+    ],
+    "y_to": [
+     -10.0,
+     -6.6,
+     6.6,
+     10.0
+    ],
+    "note": "order kept; two either side of the Heart Court"
+   },
+   "hatches": [
+    "E_H2",
+    "E_H3",
+    "E_H4",
+    "N_H2",
+    "N_H3",
+    "N_H4",
+    "S_H2",
+    "S_H3",
+    "S_H4",
+    "W_H2",
+    "W_H3",
+    "W_H4"
+   ],
+   "note": "dot row on the first Power course of all four faces (v02), two dots each side of the court; H2-H4 per face; head 1 cap stands in the court (replaces H1); the Turn: see the summit plan"
+  },
+  "4_rev_xray": {
+   "PASS": true,
+   "xray_parts_moved": [],
+   "xray_state": {
+    "inside the body": 123,
+    "breaks the face": 40,
+    "in the court": 40
+   },
+   "breaks_the_face": [
+    "Bolt_3.001_E",
+    "Bolt_3.001_N",
+    "Bolt_3.001_S",
+    "Bolt_3.001_W",
+    "Bolt_3.003_E",
+    "Bolt_3.003_N",
+    "Bolt_3.003_S",
+    "Bolt_3.003_W",
+    "Bolt_4.002_E",
+    "Bolt_4.002_N",
+    "Bolt_4.002_S",
+    "Bolt_4.002_W",
+    "Bolt_4_E",
+    "Bolt_4_N",
+    "Bolt_4_S",
+    "Bolt_4_W",
+    "Crankcase_E",
+    "Crankcase_N",
+    "Crankcase_S",
+    "Crankcase_W",
+    "Crosshead_3_E",
+    "Crosshead_3_N",
+    "Crosshead_3_S",
+    "Crosshead_3_W",
+    "ExhaustCollector_E",
+    "ExhaustCollector_N",
+    "ExhaustCollector_S",
+    "ExhaustCollector_W",
+    "GuideRail.001_E",
+    "GuideRail.001_N",
+    "GuideRail.001_S",
+    "GuideRail.001_W",
+    "GuideRail_E",
+    "GuideRail_N",
+    "GuideRail_S",
+    "GuideRail_W",
+    "Head_3_E",
+    "Head_3_N",
+    "Head_3_S",
+    "Head_3_W"
+   ],
+   "in_the_court": [
+    "Bolt_4.001_E",
+    "Bolt_4.001_N",
+    "Bolt_4.001_S",
+    "Bolt_4.001_W",
+    "Bolt_4.003_E",
+    "Bolt_4.003_N",
+    "Bolt_4.003_S",
+    "Bolt_4.003_W",
+    "Crosshead_4_E",
+    "Crosshead_4_N",
+    "Crosshead_4_S",
+    "Crosshead_4_W",
+    "ExhaustStub.003_E",
+    "ExhaustStub.003_N",
+    "ExhaustStub.003_S",
+    "ExhaustStub.003_W",
+    "Gland_4_E",
+    "Gland_4_N",
+    "Gland_4_S",
+    "Gland_4_W",
+    "GuidePost.002_E",
+    "GuidePost.002_N",
+    "GuidePost.002_S",
+    "GuidePost.002_W",
+    "GuidePost.003_E",
+    "GuidePost.003_N",
+    "GuidePost.003_S",
+    "GuidePost.003_W",
+    "Head_4_E",
+    "Head_4_N",
+    "Head_4_S",
+    "Head_4_W",
+    "Jacket_4_E",
+    "Jacket_4_N",
+    "Jacket_4_S",
+    "Jacket_4_W",
+    "TailRod_4_E",
+    "TailRod_4_N",
+    "TailRod_4_S",
+    "TailRod_4_W"
+   ],
+   "added": "TG_rocker_* (12), TG_manifold_* (12) in collection TG_xray"
+  },
+  "5_iso_build_view": {
+   "targets": {
+    "plates_near": {
+     "visible": 2,
+     "of": 2,
+     "blocked_by_new_body": 0,
+     "rays": [
+      [
+       "Plate_shelf",
+       true,
+       "Plate_shelf"
+      ],
+      [
+       "Plate_shelf.001",
+       true,
+       "Plate_shelf.001"
+      ]
+     ]
+    },
+    "shelf_bar_mouths": {
+     "visible": 2,
+     "of": 4,
+     "blocked_by_new_body": 0,
+     "rays": [
+      [
+       "BarFrame_Copper",
+       false,
+       "StairA_stone"
+      ],
+      [
+       "BarFrame_Copper.001",
+       true,
+       "BarFrame_Copper.001"
+      ],
+      [
+       "BarFrame_Iron",
+       true,
+       "BarFrame_Iron"
+      ],
+      [
+       "BarFrame_Iron.001",
+       false,
+       "StairA_stone"
+      ]
+     ]
+    },
+    "lever": {
+     "visible": 1,
+     "of": 2,
+     "blocked_by_new_body": 0,
+     "rays": [
+      [
+       "Lever_rev",
+       false,
+       "Terr_fins"
+      ],
+      [
+       "LeverKnob_rev",
+       true,
+       "LeverKnob_rev"
+      ]
+     ]
+    }
+   },
+   "PASS": true,
+   "note": "rays from the iso build camera; PASS = nothing new (TG_) blocks a near plate, bar mouth or the lever; the other blocks (stairs, fins) are the same in terraces v02"
+  },
+  "4b_court_open_to_sky": {
+   "PASS": true,
+   "over_the_court": [],
+   "note": "nothing parked overhangs the Heart Court (Pulpit 3rd-person camera arc); all four cranes folded (v02); only the crane moment's working jib passes over, 27-30 m"
+  },
+  "9_colliders_plan": {
+   "PASS": true,
+   "note": "blockout has no colliders; the plan: one stepped box per course (32), never a smooth ramp; none at the corners"
+  },
+  "6_names_sides_drive_end": {
+   "PASS": true,
+   "note": "no face, side or Drive End object was renamed or moved"
+  },
+  "7_heat_rule": {
+   "PASS": true,
+   "note": "terraces heat parts below 4.4 m unchanged; S0/S2 states not drawn yet (S1 first)"
+  },
+  "8_pyramid_outline_110m": {
+   "PASS": true,
+   "note": "every course narrower than the one under it; corners unbroken (no cut or part on any corner)",
+   "corner_cuts": 0
+  },
+  "A1_profile": {
+   "PASS": true,
+   "summit_z": 22.0,
+   "summit_edge_o": -17.5,
+   "summit_half": 6.0,
+   "setback_r": 0.6121,
+   "overall_deg": 57.3,
+   "court_back_wall_top": 11.8,
+   "tower_outer_face": 6.0
+  },
+  "ALL_PASS": true
+ },
+ "labels_px": {
+  "elev": {
+   "shelf (3 bar mouths)": [
+    768.0,
+    927.8
+   ],
+   "Pulpit and Lectern": [
+    768.0,
+    845.7
+   ],
+   "Heart Court": [
+    672.7,
+    803.3
+   ],
+   "flywheel": [
+    768.0,
+    739.8
+   ],
+   "head 1 cap (in the court)": [
+    768.0,
+    617.9
+   ],
+   "H2": [
+    768.0,
+    565.2
+   ],
+   "H3": [
+    768.0,
+    441.6
+   ],
+   "H4": [
+    768.0,
+    392.0
+   ],
+   "head rungs": [
+    768.0,
+    554.4
+   ],
+   "tower": [
+    768.0,
+    181.0
+   ],
+   "crane well (shut)": [
+    791.8,
+    273.7
+   ],
+   "Governor": [
+    768.0,
+    88.3
+   ],
+   "Master": [
+    768.0,
+    829.8
+   ],
+   "stairs 1.2 m": [
+    926.9,
+    919.8
+   ],
+   "summit 22.0 m": [
+    614.4,
+    379.6
+   ],
+   "working floor 4.4 m": [
+    1085.8,
+    845.7
+   ]
+  },
+  "section": {
+   "cylinder 1 (court)": [
+    728.3,
+    710.6
+   ],
+   "cylinders 2-4 (x-ray)": [
+    834.2,
+    710.6
+   ],
+   "rocker columns": [
+    887.2,
+    538.5
+   ],
+   "manifold": [
+    847.4,
+    488.2
+   ],
+   "tower flue": [
+    966.6,
+    233.9
+   ],
+   "crane folded in its well": [
+    934.8,
+    313.4
+   ],
+   "flywheel": [
+    662.1,
+    790.1
+   ],
+   "Heart Court": [
+    715.0,
+    853.6
+   ],
+   "Pulpit": [
+    487.3,
+    872.2
+   ],
+   "Governor": [
+    1085.8,
+    101.5
+   ]
+  },
+  "summit": {
+   "Governor": [
+    768.0,
+    512.0
+   ],
+   "tower S": [
+    768.0,
+    800.0
+   ],
+   "tower N": [
+    768.0,
+    224.0
+   ],
+   "tower E": [
+    1056.0,
+    512.0
+   ],
+   "tower W": [
+    480.0,
+    512.0
+   ],
+   "basin": [
+    976.0,
+    780.8
+   ],
+   "crane well": [
+    768.0,
+    889.6
+   ],
+   "summit edge": [
+    390.4,
+    889.6
+   ]
+  },
+  "crane": {
+   "jib (2 x 9.5 m)": [
+    753.6,
+    343.8
+   ],
+   "chain 22 m": [
+    699.4,
+    378.3
+   ],
+   "block rising": [
+    653.4,
+    894.5
+   ],
+   "Master at the Lectern": [
+    526.7,
+    809.4
+   ],
+   "tower S": [
+    779.9,
+    442.2
+   ]
+  }
+ },
+ "cams": {
+  "far_s": {
+   "loc": [
+    0.0,
+    110.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "far_n": {
+   "loc": [
+    0.0,
+    -110.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "far_e": {
+   "loc": [
+    -110.0,
+    0.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "plaza": {
+   "loc": [
+    -40.0,
+    26.0,
+    1.7
+   ],
+   "lens": 18.0,
+   "ortho": null
+  },
+  "iso": {
+   "loc": [
+    -115.85,
+    115.85,
+    125.72
+   ],
+   "lens": 35.0,
+   "ortho": 82.0
+  },
+  "elev": {
+   "loc": [
+    0.0,
+    200.0,
+    17.0
+   ],
+   "lens": 35.0,
+   "ortho": 58.0
+  },
+  "section": {
+   "loc": [
+    200.0,
+    -12.0,
+    17.5
+   ],
+   "lens": 35.0,
+   "ortho": 58.0
+  },
+  "summit": {
+   "loc": [
+    0.0,
+    0.0,
+    200.0
+   ],
+   "lens": 35.0,
+   "ortho": 24.0
+  },
+  "crane": {
+   "loc": [
+    -11.0,
+    34.0,
+    1.7
+   ],
+   "lens": 16.0,
+   "ortho": null
+  }
+ }
+}
