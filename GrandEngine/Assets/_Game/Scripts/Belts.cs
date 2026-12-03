@@ -201,35 +201,43 @@ namespace GrandEngine
     {
         const int Chunk = 1023;
         static Mesh mesh;
-        static readonly Dictionary<OreType, Material> mats = new Dictionary<OreType, Material>();
-        static readonly Dictionary<OreType, List<Matrix4x4>> batch = new Dictionary<OreType, List<Matrix4x4>>();
-        static readonly Dictionary<OreType, Bounds> box = new Dictionary<OreType, Bounds>();
-        static readonly List<OreType> order = new List<OreType>();
-        static readonly Vector3 Size = Vector3.one * 0.3f;
+        // brief 7 speed: arrays by ore type (no dictionary lookups per item) and min/max corners in place of Bounds.Encapsulate
+        static readonly int Types = System.Enum.GetValues(typeof(OreType)).Length;
+        static readonly Material[] mats = new Material[Types];
+        static readonly List<Matrix4x4>[] batch = NewBatch();
+        static readonly Vector3[] lo = new Vector3[Types], hi = new Vector3[Types];
+        static List<Matrix4x4>[] NewBatch() { var b = new List<Matrix4x4>[Types]; for (int i = 0; i < Types; i++) b[i] = new List<Matrix4x4>(); return b; }
+        const float Size = 0.3f;
         public static int LastItems { get; private set; }
         public static int LastDraws { get; private set; }
 
         static Material MatFor(OreType t)
         {
-            if (mats.TryGetValue(t, out var m) && m) return m;
+            var m = mats[(int)t];
+            if (m) return m;
             m = new Material(Prim.Lit) { color = Ore.Color(t), enableInstancing = true, name = "Item_" + t };
             m.SetFloat("_Smoothness", 0.3f);
             m.SetFloat("_Metallic", 0f);
-            return mats[t] = m;
+            return mats[(int)t] = m;
         }
 
         static void Put(OreType t, Vector3 p)
         {
-            if (!batch.TryGetValue(t, out var l)) { batch[t] = l = new List<Matrix4x4>(); order.Add(t); }
-            if (l.Count == 0) box[t] = new Bounds(p, Size); else { var bb = box[t]; bb.Encapsulate(p); box[t] = bb; }
-            l.Add(Matrix4x4.TRS(p, Quaternion.identity, Size));
+            int i = (int)t;
+            var l = batch[i];
+            if (l.Count == 0) { lo[i] = p; hi[i] = p; } else { lo[i] = Vector3.Min(lo[i], p); hi[i] = Vector3.Max(hi[i], p); }
+            // = Matrix4x4.TRS(p, Quaternion.identity, Vector3.one * Size), built directly
+            var m = new Matrix4x4();
+            m.m00 = Size; m.m11 = Size; m.m22 = Size; m.m33 = 1f;
+            m.m03 = p.x; m.m13 = p.y; m.m23 = p.z;
+            l.Add(m);
         }
 
         // fills the per-ore lists (also used by the tests: no rendering)
         public static void Collect(float alpha)
         {
-            foreach (var l in batch.Values) l.Clear();
-            Belts.Ensure();
+            for (int i = 0; i < Types; i++) batch[i].Clear();
+            Belts.Ensure(); // lines are rebuilt here after any removal or wreck, so every tile in them is a live building
             foreach (var l in Belts.Lines)
             {
                 float p = l.Length;
@@ -239,18 +247,21 @@ namespace GrandEngine
                     float d = Mathf.Max(0f, l.DrawPos(k, p, alpha));
                     int ti = Mathf.Clamp(Mathf.FloorToInt(d), 0, l.Length - 1);
                     var tile = l.tiles[ti];
-                    if (Building.Live(tile)) Put(l.t[k], tile.ItemPos(d - ti));
+                    if (tile != null) Put(l.t[k], tile.ItemPos(d - ti));
                 }
             }
-            var all = Grid.all;
-            for (int i = 0; i < all.Count; i++)
-                if (all[i] is Crossing c && !c.wrecked)
+            var cs = Crossing.All; // brief 7: was a scan of the whole grid every frame
+            for (int i = 0; i < cs.Count; i++)
+            {
+                var c = cs[i];
+                if (!c.wrecked)
                     for (int j = 0; j < 2; j++) if (c.LaneItem(j, alpha, out var o, out var at)) Put(o, at);
-            int n = 0; foreach (var l in batch.Values) n += l.Count;
+            }
+            int n = 0; for (int i = 0; i < Types; i++) n += batch[i].Count;
             LastItems = n;
         }
 
-        public static int Count(OreType t) => batch.TryGetValue(t, out var l) ? l.Count : 0;
+        public static int Count(OreType t) => batch[(int)t].Count;
 
         public static void DrawAll()
         {
@@ -262,12 +273,12 @@ namespace GrandEngine
                 Prim.Kill(g);
             }
             int draws = 0;
-            foreach (var t in order)
+            for (int i = 0; i < Types; i++)
             {
-                var l = batch[t];
+                var l = batch[i];
                 if (l.Count == 0) continue;
-                var bb = box[t]; bb.Expand(1f);
-                var rp = new RenderParams(MatFor(t))
+                var bb = new Bounds((lo[i] + hi[i]) * 0.5f, hi[i] - lo[i] + Vector3.one * (Size + 1f)); // as before: item boxes, grown by 1
+                var rp = new RenderParams(MatFor((OreType)i))
                 {
                     shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On,
                     receiveShadows = true,

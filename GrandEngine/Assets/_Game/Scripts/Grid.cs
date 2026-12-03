@@ -27,7 +27,7 @@ namespace GrandEngine
         public static void Clear()
         {
             map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Views.Clear(); Belts.Reset(); Sim.Reset();
-            Chest.All.Clear(); Rack.All.Clear(); ComboArm.All.Clear(); Lab.All.Clear(); // plain data: no OnDestroy drops them any more
+            Chest.All.Clear(); Rack.All.Clear(); ComboArm.All.Clear(); Lab.All.Clear(); Crossing.All.Clear(); // plain data: no OnDestroy drops them any more
         }
 
         public static Vector2Int ToTile(Vector3 w) => new Vector2Int(Mathf.RoundToInt(w.x), Mathf.RoundToInt(w.z));
@@ -208,6 +208,10 @@ namespace GrandEngine
             Power.Tick(dt);
             Sim.Advance(dt);
         }
-        void LateUpdate() => ItemDraw.DrawAll(); // day 7: belt and crossing items, instanced, drawn between ticks
+        void LateUpdate()
+        {
+            Views.DrawAll(Time.deltaTime); // brief 7: every building view in one loop (was a LateUpdate per view)
+            ItemDraw.DrawAll(); // day 7: belt and crossing items, instanced, drawn between ticks
+        }
     }
 }

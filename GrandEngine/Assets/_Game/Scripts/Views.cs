@@ -14,7 +14,10 @@ namespace GrandEngine
         protected abstract void Build();          // make the meshes once
         protected abstract void Draw(float dt);   // follow the sim data, every frame
         public void Init(Building of) { b = of; shownDir = of.dir; Build(); Views.Add(this); }
-        void LateUpdate() { if (b == null) return; Pose(); Draw(Time.deltaTime); }
+        // Brief 7 speed: no LateUpdate per view any more (1,300 script calls a frame cost as much as the views' own work).
+        // Factory.LateUpdate draws every view in one loop (Views.DrawAll), then the belt items, still every frame.
+        internal void Frame(float dt) { if (b == null) return; Pose(); Draw(dt); }
+        internal int slot = -1; // where it sits in Views' draw list
         void OnDestroy() => Views.Remove(this);
 
         // Rebuild (views step): the sim only changes b.dir and b.wrecked; the view turns the building and shows a wreck
@@ -87,14 +90,44 @@ namespace GrandEngine
             Kill(v.gameObject);
         }
         static void Kill(GameObject go) { if (Application.isPlaying) Object.Destroy(go); else Object.DestroyImmediate(go); }
-        internal static void Add(View v) { if (v.Id != 0) byId[v.Id] = v; }
-        internal static void Remove(View v) { if (v.Id != 0 && byId.TryGetValue(v.Id, out var x) && x == v) byId.Remove(v.Id); }
+        // every view, drawn in one loop each frame (brief 7 speed); a view with no id is drawn too, as its own LateUpdate did
+        static readonly List<View> list = new List<View>();
+        internal static void Add(View v)
+        {
+            if (v.Id != 0) byId[v.Id] = v;
+            if (v.slot < 0) { v.slot = list.Count; list.Add(v); }
+        }
+        internal static void Remove(View v)
+        {
+            if (v.Id != 0 && byId.TryGetValue(v.Id, out var x) && x == v) byId.Remove(v.Id);
+            Unlist(v);
+        }
+        static void Unlist(View v)
+        {
+            int i = v.slot;
+            if (i < 0 || i >= list.Count || !ReferenceEquals(list[i], v)) return;
+            var last = list[list.Count - 1]; list[i] = last; last.slot = i;
+            list.RemoveAt(list.Count - 1); v.slot = -1;
+        }
+        // Factory.LateUpdate, every frame: each view follows its building (was each view's own LateUpdate)
+        public static void DrawAll(float dt)
+        {
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                if (i >= list.Count) continue;
+                var v = list[i];
+                if (!v) { Unlist(v); continue; } // destroyed without OnDestroy (edit mode)
+                v.Frame(dt);
+            }
+        }
+        public static int Drawn => list.Count;
         // a new world: every view left goes with its building (views own their GameObjects now)
         public static void Clear()
         {
-            var left = new List<View>(byId.Values);
-            byId.Clear();
-            foreach (var v in left) if (v) Kill(v.gameObject);
+            var left = new List<View>(list);
+            foreach (var v in byId.Values) if (!left.Contains(v)) left.Add(v);
+            byId.Clear(); list.Clear();
+            foreach (var v in left) { if (!v) continue; v.slot = -1; Kill(v.gameObject); }
         }
     }
 

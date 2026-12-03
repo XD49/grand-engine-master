@@ -142,6 +142,8 @@ namespace GrandEngine
     public class Crossing : Building
     {
         // rebuild days 4-6: sim data only; CrossingView draws the tracks and ItemDraw the two lanes' items
+        public static readonly List<Crossing> All = new List<Crossing>(); // brief 7: for ItemDraw
+        protected internal override void Removed() => All.Remove(this);
         class Lane { public OreType t; public float p, lp; public int outDir; public bool busy; } // lp: p before the last tick (day 7 drawing)
         readonly Lane[] lanes = { new Lane(), new Lane() }; // 0: north-south, 1: east-west
 
@@ -149,6 +151,7 @@ namespace GrandEngine
         {
             var c = new Crossing { kind = BKind.Belt, origin = tile };
             Grid.Register(c);
+            All.Add(c); // brief 7: ItemDraw walks this list, not the whole grid, each frame
             Views.Spawn<CrossingView>(c, "BeltCrossing", Grid.ToWorld(tile));
             return c;
         }

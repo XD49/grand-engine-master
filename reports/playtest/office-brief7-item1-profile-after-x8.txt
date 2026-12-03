@@ -1,0 +1,23 @@
+PROFILE x8: 1997 frames captured, gen0 GCs 8 in 300 frames (profiler on), LateUpdate 0.429 ms per frame
+  LateUpdate breakdown (ms per frame, calls per frame):
+    0.429 ms  x1  >LateBehaviourUpdate
+    0.368 ms  x1  >LateBehaviourUpdate>Assembly-CSharp.dll!GrandEngine::Factory.LateUpdate() [Invoke]
+    0.021 ms  x107  >LateBehaviourUpdate>Assembly-CSharp.dll!GrandEngine::DepositView.LateUpdate() [Invoke]
+    0.013 ms  x1  >LateBehaviourUpdate>Assembly-CSharp.dll!GrandEngine::IsoCamera.LateUpdate() [Invoke]
+  GC.Alloc callers (bytes per frame, allocs per frame), last 3 markers:
+    12284 B  x240.21  DrawScreenSpaceUI > GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke]
+    4254 B  x69.00  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Engineer.Update() [Invoke]
+    3278 B  x101.74  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Factory.Update() [Invoke]
+    2208 B  x24.00  DrawScreenSpaceUI > GUI.Repaint > UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    687 B  x17.20  PreLateUpdate.ScriptRunBehaviourLateUpdate > LateBehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Factory.LateUpdate() [Invoke]
+    506 B  x8.79  UpdateScene > Update.ScriptRunDelayedTasks > UnityEngine.CoreModule.dll!UnityEngine::UnitySynchronizationContext.ExecuteTasks() [Invoke]
+    254 B  x4.00  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::TutorialHud.Update() [Invoke]
+    80 B  x0.15  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > UnityEngine.IMGUIModule.dll!UnityEngine::GUIStyle.GetMeshInfo() [Invoke]
+    72 B  x2.00  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Shift.Update() [Invoke]
+    64 B  x2.00  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > UnityEngine.IMGUIModule.dll!UnityEngine::GUIStyle.GetDimensions() [Invoke]
+    13 B  x0.29  BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Factory.Update() [Invoke] > UnityEditor.CoreModule.dll!UnityEditor::MaterialEditor.ApplyMaterialPropertyDrawersFromNative() [Invoke]
+    7 B  x0.14  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Fight.Update() [Invoke]
+    0 B  x0.00  BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Factory.Update() [Invoke] > GameObject.AddComponent
+    0 B  x0.00  Assembly-CSharp.dll!GrandEngine::Factory.Update() [Invoke] > GameObject.AddComponent > Assembly-CSharp.dll!GrandEngine::Spill..ctor() [Invoke]
+    0 B  x0.00  Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > UnityEngine.IMGUIModule.dll!UnityEngine::GUIStyle.GetMeshInfo() [Invoke] > FontEngine.TryAddGlyphsToTexture
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
