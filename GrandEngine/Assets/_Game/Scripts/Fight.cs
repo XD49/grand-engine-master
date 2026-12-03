@@ -162,7 +162,7 @@ namespace GrandEngine
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
-            pending.Clear(); Gleaner.All.Clear(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; Ammo = Mag; ReloadT = 0f; PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
+            pending.Clear(); Gleaner.All.Clear(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; stopLeft = 0f; Ammo = Mag; ReloadT = 0f; PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();
@@ -170,6 +170,7 @@ namespace GrandEngine
 
         void Update()
         {
+            HitStopTick();
             float dt = Time.deltaTime;
             var en = Engineer.I; var sh = Shift.I;
             bool modal = (sh && sh.Modal) || Hud.Typing;
@@ -186,7 +187,7 @@ namespace GrandEngine
                 if (!On) { On = true; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
             }
             Blend = Mathf.MoveTowards(Blend, On ? 1f : 0f, Time.unscaledDeltaTime / SwitchTime);
-            bool look = On && !modal && !Hud.WindowOpen && !(en && en.FeedMode) && Application.isFocused;
+            bool look = On && !modal && !Hud.WindowOpen && Application.isFocused;
             var want = look ? CursorLockMode.Locked : CursorLockMode.None;
             if (Cursor.lockState != want) { Cursor.lockState = want; Cursor.visible = !look; }
             Aiming = look && In.RightHeld;
@@ -687,6 +688,22 @@ namespace GrandEngine
         }
 
         // ---------------- the gun ----------------
+        // Hit stop: a big kill freezes the world for a blink (real time). Only from normal speed (never in the bot's fast
+        // runs, never over a pause); it gives back 1x only if nothing else changed the time scale meanwhile.
+        static float stopLeft, stopScale = -1f;
+        public static void HitStop(float s)
+        {
+            if (s <= 0f || stopLeft > 0f || !Mathf.Approximately(Time.timeScale, 1f)) return;
+            stopScale = Mathf.Clamp(Knobs.Get("fight_hitstop_scale", 0.05f), 0.01f, 1f);
+            stopLeft = s; Time.timeScale = stopScale;
+        }
+        static void HitStopTick()
+        {
+            if (stopLeft <= 0f) return;
+            if ((stopLeft -= Time.unscaledDeltaTime) > 0f) return;
+            stopLeft = 0f;
+            if (Mathf.Approximately(Time.timeScale, stopScale)) Time.timeScale = 1f;
+        }
         static int ShotMask => ~((1 << Layers.Player) | (1 << Layers.Debris));
 
         void ShootFromCamera()
@@ -698,8 +715,10 @@ namespace GrandEngine
             float skip = Mathf.Max(0, Vector3.Dot(chest - ray.origin, ray.direction)); // never hit what's between the camera and you
             var muzzle = chest + Quaternion.Euler(0, Yaw, 0) * new Vector3(0.3f, 0, 0.55f);
             Shoot(ray.origin + ray.direction * skip, ray.direction, GunRange, muzzle);
-            Pitch -= Aiming ? 0.25f : 0.5f; // recoil
-            IsoCamera.Kick(0.015f);
+            // gun punch: the barrel climbs a little and wanders sideways; aiming down sights halves it
+            float rec = Knobs.Get("fight_recoil_deg", 0.5f) * (Aiming ? Knobs.Get("fight_recoil_ads_mult", 0.5f) : 1f);
+            Pitch -= rec; Yaw += Random.Range(-1f, 1f) * Knobs.Get("fight_recoil_yaw_deg", 0.15f) * (Aiming ? 0.5f : 1f);
+            IsoCamera.Kick(Knobs.Get("fight_shot_kick", 0.02f));
         }
 
         // Build A item 6: the bot fires along its own (imperfect) aim, in Fight mode, at the gun's fire rate.
@@ -727,7 +746,12 @@ namespace GrandEngine
                 end = hit.point;
                 float dmg = GunDamage * Falloff(hit.distance);
                 var g = hit.collider.GetComponentInParent<Gleaner>();
-                if (g) { g.Hit(dmg, dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; }
+                if (g)
+                {
+                    g.Hit(dmg, dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true;
+                    Tracer.Spark(hit.point, hit.normal);
+                    if (g.hp <= 0f && (g.brute || g.hunter)) HitStop(Knobs.Get("fight_hitstop_s", 0.05f)); // a big kill lands
+                }
                 else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(dmg, true); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; } }
             }
             if (raidLive) { rShots++; if (hitOne) rHits++; }
@@ -737,7 +761,7 @@ namespace GrandEngine
         }
     }
 
-    // A shot: a bright streak, a muzzle flash and a shell casing.
+    // A shot: a bright streak, a muzzle flash (with a short light) and a shell casing; a spark where it hits.
     public class Tracer : MonoBehaviour
     {
         static Material m, flashM;
@@ -750,13 +774,26 @@ namespace GrandEngine
             l.positionCount = 2; l.SetPosition(0, a); l.SetPosition(1, b); l.widthMultiplier = 0.05f; l.sharedMaterial = m;
             l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             Destroy(go, 0.05f);
-            var fl = Prim.Shape(PrimitiveType.Sphere, "Muzzle", null, Vector3.one * 0.25f, a, Color.white);
+            var fl = Prim.Shape(PrimitiveType.Sphere, "Muzzle", null, Vector3.one * Knobs.Get("fight_muzzle_m", 0.3f) * Random.Range(0.8f, 1.2f), a, Color.white);
             fl.GetComponent<Renderer>().sharedMaterial = flashM;
-            Destroy(fl, 0.04f);
+            float li = Knobs.Get("fight_muzzle_light", 4f);
+            if (li > 0f) { var L = fl.AddComponent<Light>(); L.type = LightType.Point; L.color = new Color(1f, 0.7f, 0.35f); L.intensity = li; L.range = 5f; L.shadows = LightShadows.None; }
+            Destroy(fl, Knobs.Get("fight_muzzle_s", 0.05f));
             var shell = Prim.Shape(PrimitiveType.Cube, "Casing", null, new Vector3(0.05f, 0.05f, 0.1f), a, new Color(0.85f, 0.7f, 0.3f), true);
             shell.layer = Layers.Debris;
             var rb = shell.AddComponent<Rigidbody>(); rb.linearVelocity = Random.insideUnitSphere * 1.5f + Vector3.up * 2.5f; rb.angularVelocity = Random.insideUnitSphere * 20f;
             Destroy(shell, 1.2f);
+        }
+
+        static Material sparkM;
+        public static void Spark(Vector3 at, Vector3 normal)
+        {
+            float life = Knobs.Get("fight_hit_spark_s", 0.06f);
+            if (life <= 0f) return;
+            if (!sparkM) { sparkM = Prim.Emissive(new Color(1f, 0.9f, 0.6f)); sparkM.SetColor("_EmissionColor", new Color(1f, 0.85f, 0.5f) * 10f); }
+            var sp = Prim.Shape(PrimitiveType.Sphere, "HitSpark", null, Vector3.one * Knobs.Get("fight_hit_spark_m", 0.35f), at + normal * 0.05f, Color.white);
+            sp.GetComponent<Renderer>().sharedMaterial = sparkM;
+            Destroy(sp, life);
         }
     }
 
