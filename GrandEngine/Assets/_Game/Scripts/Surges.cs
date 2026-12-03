@@ -47,8 +47,9 @@ namespace GrandEngine
             float r = Random.value;
             if (r < DeepNow) { Surge(d.Centre, d, d.deposit.type, true, d.deposit.Rich); return 0; }
             if (r < DeepNow + SurgeNow) { Surge(d.Centre, d, d.deposit.type, false, d.deposit.Rich); return 0; }
-            if (r < DeepNow + SurgeNow + TwinOdds) { Twins++; StrikePop.Make(d, 2); Sfx.Klink(d.Note, true); return 2; }
-            StrikePop.Make(d, 1); Sfx.Klink(d.Note, false);
+            // day 14: the pop and the klink are the view's (DrillView reads the drill's strike counters); the sim only counts
+            d.StrikeNo++;
+            if (r < DeepNow + SurgeNow + TwinOdds) { Twins++; d.TwinNo++; return 2; }
             return 1;
         }
 
@@ -82,20 +83,33 @@ namespace GrandEngine
     }
 
     // A small pop over the drill: an ore cube jumps up and fades. A double throws two and a gold glint.
+    // Day 14 speed pass: pooled cubes and one shared material per colour and glow (a new GameObject and Material per strike cost
+    // about 160 us). Made by DrillView from the drill's strike counters, never by the sim.
     public class StrikePop : MonoBehaviour
     {
-        float t; Vector3 v; Material m; Color c;
+        float t; Vector3 v;
+        static readonly Stack<StrikePop> pool = new Stack<StrikePop>();
+        static readonly Dictionary<(Color, float), Material> mats = new Dictionary<(Color, float), Material>();
+        static Material Mat(Color c, float glow)
+        {
+            if (mats.TryGetValue((c, glow), out var m) && m) return m;
+            m = Prim.Emissive(c); m.SetColor("_EmissionColor", c * glow);
+            mats[(c, glow)] = m; return m;
+        }
         public static void Make(Drill d, int n)
         {
             if (!d || !Camera.main) return;
             for (int i = 0; i < n; i++)
             {
                 var c = n > 1 && i == 1 ? new Color(1f, 0.85f, 0.3f) : Ore.Color(d.deposit.type);
-                var g = Prim.Shape(PrimitiveType.Cube, "StrikePop", null, Vector3.one * (n > 1 ? 0.38f : 0.3f), d.Centre + Vector3.up * (1.2f + 0.7f * d.size.x), Color.white);
-                var p = g.AddComponent<StrikePop>();
-                p.c = c; p.m = Prim.Emissive(c); p.m.SetColor("_EmissionColor", c * (n > 1 ? 2.5f : 1.2f));
-                g.GetComponent<Renderer>().sharedMaterial = p.m;
-                p.v = new Vector3((i - (n - 1) * 0.5f) * 1.2f, 3.2f + (n > 1 ? 1f : 0f), 0);
+                StrikePop p = null;
+                while (pool.Count > 0 && !p) p = pool.Pop(); // a scene change destroys pooled cubes
+                if (!p) p = Prim.Shape(PrimitiveType.Cube, "StrikePop", null, Vector3.one, Vector3.zero, Color.white).AddComponent<StrikePop>();
+                var tr = p.transform;
+                tr.position = d.Centre + Vector3.up * (1.2f + 0.7f * d.size.x); tr.rotation = Quaternion.identity; tr.localScale = Vector3.one * (n > 1 ? 0.38f : 0.3f);
+                p.GetComponent<Renderer>().sharedMaterial = Mat(c, n > 1 ? 2.5f : 1.2f);
+                p.t = 0f; p.v = new Vector3((i - (n - 1) * 0.5f) * 1.2f, 3.2f + (n > 1 ? 1f : 0f), 0);
+                p.gameObject.SetActive(true);
             }
         }
         void Update()
@@ -105,9 +119,8 @@ namespace GrandEngine
             transform.position += v * Time.deltaTime;
             transform.Rotate(0, 400f * Time.deltaTime, 0);
             transform.localScale *= 1f - 0.9f * Time.deltaTime;
-            if (t > 0.6f) Destroy(gameObject);
+            if (t > 0.6f) { gameObject.SetActive(false); pool.Push(this); }
         }
-        void OnDestroy() { if (m) Destroy(m); }
     }
 
     // The spill: a heap of ore cubes beside the drill. Hold E to gather it into your carry.

@@ -401,6 +401,7 @@ namespace GrandEngine
         int rr;
         public int charges;
         public bool Spinning { get; private set; } // rebuild day 3: DrillView spins the head and shows the charge orb
+        [System.NonSerialized] public int StrikeNo, TwinNo; // day 14: strikes so far (and how many were twins); DrillView pops and klinks on a change
         // v8: each drill clinks in its own note (a pentatonic scale, so the floor sounds musical)
         static readonly float[] Scale = { 1f, 1.125f, 1.25f, 1.5f, 1.667f, 2f, 2.25f, 2.5f };
         public float Note => Scale[Mathf.Abs(origin.x * 7 + origin.y * 13) % Scale.Length];

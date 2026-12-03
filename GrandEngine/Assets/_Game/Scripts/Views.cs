@@ -246,6 +246,8 @@ namespace GrandEngine
     {
         Transform head;
         GameObject orb;
+        int shownStrikes, shownTwins;
+        const int MaxPops = 3; // day 14: at high time scale several strikes land in one frame; show a few, klink once
         Drill D => (Drill)b;
         protected override void Build()
         {
@@ -258,6 +260,13 @@ namespace GrandEngine
         {
             var d = D;
             if (d.Spinning && !d.wrecked) head.Rotate(0, 360f * dt * d.Mult, 0);
+            if (d.StrikeNo != shownStrikes)
+            {
+                int strikes = d.StrikeNo - shownStrikes, twins = Mathf.Min(d.TwinNo - shownTwins, strikes);
+                shownStrikes = d.StrikeNo; shownTwins = d.TwinNo;
+                for (int i = 0; i < Mathf.Min(strikes, MaxPops); i++) StrikePop.Make(d, i < twins ? 2 : 1);
+                Sfx.Klink(d.Note, twins > 0);
+            }
             // a charge the drill turned up waits on top until it is taken (E)
             if (d.charges > 0 && !orb) orb = Prim.Shape(PrimitiveType.Sphere, "Charge", transform, Vector3.one * 0.45f, new Vector3(0, 0.6f + 0.7f * d.size.x + 0.6f, 0), new Color(0.8f, 0.35f, 1f));
             else if (d.charges == 0 && orb) { Destroy(orb); orb = null; }

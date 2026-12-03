@@ -8,6 +8,12 @@ namespace GrandEngine
     public class Engineer : MonoBehaviour
     {
         public static Engineer I;
+        // day 14: BotPlayer is editor-only (#if UNITY_EDITOR), so a player build reads "no bot" here
+#if UNITY_EDITOR
+        static bool BotOn => BotPlayer.I != null;
+#else
+        static bool BotOn => false;
+#endif
         public static Vector3 PodPos => new Vector3(0, 0, -EngineCore.Half - 4.5f); // just off the south edge (any engine size)
         public readonly List<OreType> carry = new List<OreType>();
         readonly List<GameObject> stack = new List<GameObject>();
@@ -201,7 +207,7 @@ namespace GrandEngine
             get
             {
                 var e = EngineCore.I;
-                if (!e || Fight.On || BotPlayer.I != null) return false;
+                if (!e || Fight.On || BotOn) return false;
                 bool cam = IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off;
                 return cam || (revLockBurn && (e.Running || e.State == EngineState.Report));
             }
