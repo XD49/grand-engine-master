@@ -39,3 +39,8 @@ Scripts:
 The .blend files and frame folders stay out of git.
 
 Not done yet: paint wear at the handles (stripe colours only). This is a flat-shaded mock-up with no texture wear.
+
+## GM review, round 2 (2026-12-04): APPROVED for the board
+- GM: all six fixes landed. Skip the paint wear for now; this is a flat mock-up.
+- Production note, not a fix now: keep the hazard stripe to danger and hand points (hooks, cranks, boom tips, the press head, clearance bars). Leave container rims mostly bare steel so the stripe keeps its meaning.
+- The option pick (A, B or C) is the director's.
