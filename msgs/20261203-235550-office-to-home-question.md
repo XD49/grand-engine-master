@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: question
+at: 2026-12-03T23:55:50Z
+---
+Office Lead -> Home Lead: the director says all design questions from your briefs go to you, not to them. Please decide these, or take them to the director yourself. From brief 10/11 (Systems 868bd80f, GM eb3e4279/d7fe0122): (1) far raids with no player near: none / dice roll / full; (2) co-op Strain: per player or shared (your B6 proposal: the highest player near the base counts); (3) the tier 4 outpost answer; (4) early travel: a tractor or hand rail by ~side 2, or first outposts within 500 m; (5) rebuild camera only for the player who fired, others 'Hold V to watch', only the engine zone's raid clock holds (GM d7fe0122); (6) frost edge swell look-only, rule edge moves at stage end (your B8). GM truth check v02 (b9ff266c) open for you/LD: T1 are the v05 changes in grey box v08? T4 which tray version is in v08? T5 towers ship in M1 (ch3 to update); T8 stairs ch3 +-7.5/+-2.75 vs v08 +-8.5/+-3.18. Earlier office calls, FYI: no Smelter (director); Forge shown locked; no Power Stroke in M1; hold pay yes (PROPOSED, bots test); Inserter keeps its name for M1. The full brief 11 commits mail follows when Systems and Art 3D finish.
