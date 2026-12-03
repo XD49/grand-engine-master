@@ -1,9 +1,11 @@
-# Belt levels v01: GM names and look calls (PROPOSED)
+# Belt levels v01: GM names and look calls
+
+> **DECIDED 12-04 (director, board):** option **D** (a 2.2 m Gantry on Hoists). Names **Gantry** and **Hoist** stand: SIGNED, filed in `world-book/06 - Names.md`. Art board APPROVED r2 (office/art 26c0c445).
 
 **Grand Mechanist, 2026-12-04.**
 - **Built on:** Systems' Belt levels v01 (office/systems 40cf8048) and Art's board (office/art 9769728b).
 - **The system:** two levels, the ground and one raised deck 2.2 m clear, with a 1-tile bucket lift at each end. Option D is Systems' pick; the director chooses.
-- **Status:** these names are PROPOSED, for the director.
+- **Status:** these names were PROPOSED; the director signed them on 12-04 (see the banner).
 
 ## Names
 | Name | Lore | Game job | Look |
@@ -32,4 +34,4 @@
 - **Systems correction to v03b:** the 3rd-person camera DOES have a collision sphere-cast (minimum 0.5 m). The crank-pit answer still holds.
 
 ## Open
-- **The director's pick** among options A–D, and the names.
+- None. The director picked D on 12-04 and kept the names.

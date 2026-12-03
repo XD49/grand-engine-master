@@ -1,4 +1,6 @@
-# Heart view v01: the build-view fade shows the machine (GM look call, PROPOSED)
+# Heart view v01: the build-view fade shows the machine (REJECTED)
+
+> **REJECTED 12-04 (director, board, ruin v04 card):** *"I think heart view is not working, we need a new solution."* The name "Heart view" and this look are dropped. New ideas for seeing the Master/cursor behind the engine: `explore/GM - Engine ruin v05 spec.md` §B. **Kept:** stone stays Section-compatible, because the REV x-ray (FCamCut) uses the same shader. This note stays as history.
 
 **Grand Mechanist, 2026-12-04.**
 - **The director's idea (via OL):** when the player walks behind the engine in the build view, **only the stone fades** and the mechanism inside stays visible. *"we can have only the stone gone. And the xray only see the mechanic inside. That would be very cool right?"*

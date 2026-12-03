@@ -48,6 +48,8 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 | Name | Lore | Game | Art idea | Locked by |
 |---|---|---|---|---|
 | **Turntable** (replaces the inserter) | The Master's hands: he copied the fallen Governor's level-turning ring | The only item mover. 1×1, a 6-socket rim, and tongs on hinged fingers that reach to the tile behind and the tile ahead or beside. 2 → 3 → 6 tongs (never 4); gear-sync. No Thai name. **OPEN:** the formal trademark check (director, with G4) | Forged grey bolted steel, a closed 6-spoke ring, stripe at the pinch point only, ≤1.6 m | **SIGNED** 12-04 (director, via OL) |
+| **Gantry** | The Master's steel copy of the god's bronze bridges: a span that carries a line over the works below | The raised belt deck: 1–5 tiles at 2.2 m clear, walk and build under it; Belt levels option **D** (director pick 12-04). Code knobs stay `belt_bridge_*`; **never "bridge" on screen** (that word stays Ancient) | Forged grey-steel Warren truss, one tile per module, bolted joint plates; Wall layer + WallFade dither | **SIGNED** 12-04 (director board: picked D, names kept; via OL) |
+| **Hoist** | A pit word: the bucket chain that brings ore up the shaft | The 1-tile bucket lift at each end of a Gantry; a Turntable feeds or takes from its ground side only. Never "lift" or "elevator" on screen | Steel lattice tower, closed head box, bucket chain showing through; Wall layer + WallFade dither | **SIGNED** 12-04 (director board, via OL) |
 
 ### Raids and enemies
 | Name | Lore | Game | Art idea | Locked by |
