@@ -37,3 +37,5 @@ Office Art 3D, 2026-12-04 (road map M1: "Wall v3 on the Gasket footing; wreck an
 
 ## Materials (by job, draft colours)
 `M_PH_GasketStone`, `M_PH_GasketFoot` (the same colours as the Gasket file), `M_PH_WallPlate`, `M_PH_WallRib`, `M_PH_OwnerBand`, `M_PH_Soot`, `M_PH_HotCrack`, `M_PH_Slag`, `M_PH_RuinStone`, `M_PH_RuinRust`.
+
+**World rules check:** rule 4 (`COL_*` colliders exist near the player only), rule 2 (`Wreck` rubble is a static mesh, not physics), rule 7 (eye view: `Wall/renders/Wall_s0_v03_eye.png`).

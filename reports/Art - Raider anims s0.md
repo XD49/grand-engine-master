@@ -28,3 +28,5 @@ Generators: `tools/blender/make_raiders_anim_s0.py`, then `tools/blender/compose
 ## Found in code (Coder's call)
 - The Glowplug code collider is a 0.8 × 0.9 × **1.8 m** box; the ladder says ~3.0 m long. The mesh is 3.0 m (lance tip to tail).
 - The Siphon matches its code capsule (r 0.45, h 1.3).
+
+**World rules check:** rule 4 (real raiders near a player only; rigid rig, 280 / 400 tris; far raids are a sim rule, no art), rule 1 (clips are view-only; attack timing comes from the sim, clips are stretched to fit), rule 6 (nothing assumes one player).

@@ -1,6 +1,6 @@
 # Art - M1 building grey boxes, stage 0 (the 5 that were missing)
 
-Office Art 3D, 2026-12-04 (road map M1, Art 3D NOW). With these, all 11 M1 machines have a stage 0. Drill, Big drill, Wall, Smelter, Belt and Inserter were already done (#14, #17).
+Office Art 3D, 2026-12-04 (road map M1, Art 3D NOW). **The M1 set is 10 kinds** (the director cut the Smelter, home brief 11 C9): Drill, Big drill, Belt, Inserter, Splitter, Chest, Forge, Assembler, Lab and Wall (v3). All 10 have a stage 0. Drill, Big drill, Belt and Inserter came from #14/#17, Wall v3 is in `reports/Art - Wall v3 grey box s0.md`, and the other five are below. The Smelter asset (#14) is kept as it is but is **not in M1**.
 Same method as `reports/Art - Building grey boxes s0.md`. Nothing is in the game's `Assets/` yet. Not GM-reviewed (director order 12-04: results go to the Office Lead).
 
 ## Files
@@ -13,7 +13,11 @@ Same method as `reports/Art - Building grey boxes s0.md`. Nothing is in the game
 | **PH_Chest** | `Chest/PH_Chest_s0_v01.{blend,fbx}` | 56 / 84 | `Chest.Make`: box 0.86 × 0.6, band at 0.45 m |
 
 Each folder has `renders/` (hero with today's size as a white wire and the Driver for scale; x-ray front and side with pivots and sockets) and a `log.md`.
-`ArtSource/Buildings/renders/M1_Buildings_s0_v01_factory.png`: all of them at the game's factory zoom.
+`ArtSource/Buildings/renders/M1_Buildings_s0_v01_factory.png`: all of them at the game's factory zoom (iso, build mode).
+
+**Third-person eye-height views (brief 10 rule 7):** `ArtSource/Buildings/<Kind>/renders/<Kind>_s0_<ver>_eye.png` for all 10 M1 kinds, next to each one's iso `hero` render. Camera at 1.7 m, Driver beside for scale. Made by `tools/blender/make_m1_eye_views_s0.py`, which appends the existing .blend files (nothing rebuilt or re-exported).
+- From eye height, the **Inserter (0.36 m) and Belt (0.16 m) read as small floor clutter**. That's fine in iso, but in third person they will be hard to spot among items. Stage 1 could lift the inserter's arm or add its lamp up high (a design call, so I'm flagging it, not changing it).
+- Drill, Big drill, Forge and Wall read well against the Driver. The Chest and Lab are about knee to hip height, which is right for something you reach into.
 Generator: `tools/blender/make_m1_buildings_s0.py` (reuses the #14/#17 helpers; never overwrites).
 
 ## How it plugs in (for the Coder)
@@ -47,4 +51,6 @@ New materials (by job, draft colours): `M_PH_CodeFlag` (recipe/filter tag, code 
 Flat shading and flat colours, no UVs, 6–8-sided cylinders. Density √(v/area) 2.7–3.7: above the 1.5 guide because of the small parts, as allowed. All are far under budget and become LOD2 later.
 
 ## Open
-- The Forge and Smelter share the brick body colour; they're told apart by height (1.3 vs 1.1 m), the anvil and the charge rack. A different body colour is a director/colour-plan call.
+- The Forge uses the brick body colour the cut Smelter also had. With the Smelter out of M1 there is no clash in M1.
+
+**World rules check:** rule 7 (eye-height views added), rule 2 (the Forge charge, Chest contents and Assembler work sockets must show counts, never real items), rule 1/3 (lamps, glows and chevrons are view-only; an 'asleep' look comes at stage 1).

@@ -20,3 +20,5 @@ Office Art 3D, 2026-12-04. Read from `origin/inbox:msgs/20261203-234350-home-to-
 | All my s0 check renders | 7 | Hero and factory views are high iso-ish cameras; there is no eye-height view yet | From now on every check sheet adds a 1.7 m third-person view first |
 
 Nothing of mine is a locked design, so none of it needs the director.
+
+**World rules check:** this file is the check itself (all 10 rules). Replaced by brief 11's per-doc line; the eye-height views it promised are done (`*_eye.png`).
