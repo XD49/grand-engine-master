@@ -67,7 +67,7 @@ int ticks = UnityEngine.Mathf.RoundToInt(MINUTES * 60f / DT);
 var from0 = T(-1, 4); var fromC = T(-1, 10); var fromD = T(-1, 14);
 var order = new System.Collections.Generic.List<GrandEngine.Building>();
 foreach (var b in GrandEngine.Grid.all) if (mine.Contains(b)) order.Add(b);
-int firstBarTick = -1, firstBTick = -1, firstDTick = -1;
+int firstBarTick = -1, firstBTick = -1, firstDTick = -1; long ran = 0, slept = 0;
 var sw = System.Diagnostics.Stopwatch.StartNew();
 System.Func<GrandEngine.BeltTile, int> drain = (bt) => { int n = bt.items.Count; if (n > 0) bt.Drain(); return n; };
 for (int k = 0; k < ticks; k++)
@@ -75,7 +75,8 @@ for (int k = 0; k < ticks; k++)
     if (beltB[0].CanTake(GrandEngine.OreType.Iron, from0)) { beltB[0].Take(GrandEngine.OreType.Iron, from0); inB++; }
     if (beltC[0].CanTake(GrandEngine.OreType.Iron, fromC)) { beltC[0].Take(GrandEngine.OreType.Iron, fromC); inC++; }
     if (beltD[0].CanTake(GrandEngine.OreType.Iron, fromD)) { beltD[0].Take(GrandEngine.OreType.Iron, fromD); inD++; }
-    foreach (var b in order) if (!b.wrecked) b.Tick(DT);
+    GrandEngine.Belts.Ensure(); // day 8: as Sim.TickBuildings does, sleepers skipped
+    foreach (var b in order) { if (b.wrecked) continue; if (GrandEngine.Building.SleepOn && b.asleep) { slept++; continue; } b.Tick(DT); ran++; }
     int nb = drain(drainB); outB += nb; if (nb > 0 && firstBTick < 0) firstBTick = k;
     int dl = drain(drainL), dr = drain(drainR); outDL += dl; outDR += dr; if (dl + dr > 0 && firstDTick < 0) firstDTick = k;
     if (firstBarTick < 0 && chestA.items.Count > 0) firstBarTick = k;
@@ -89,7 +90,8 @@ string res = $"BENCH v2 seed {SEED}, {ticks} ticks of {DT:0.00000} s = {MINUTES}
  + $"  B belt line (16 tiles, 1 corner): fed {inB}, out {outB} ({outB / mins:0.0}/min = {outB / (mins * 60f):0.000}/s), first out at {firstBTick * DT:0.00} s, on the belt at the end {onBeltB}\n"
  + $"    B steady (after the first item is out): {outB / (mins * 60f - firstBTick * DT):0.000}/s, designed 3.24\n"
  + $"  C inserter off a full belt: fed {inC}, in chest {chestC.items.Count} ({chestC.items.Count / mins:0.0}/min)\n"
- + $"  D splitter: fed {inD}, left {outDL}, right {outDR} ({(outDL + outDR) / mins:0.0}/min), first out at {firstDTick * DT:0.00} s, steady {(outDL + outDR) / (mins * 60f - firstDTick * DT):0.000}/s";
+ + $"  D splitter: fed {inD}, left {outDL}, right {outDR} ({(outDL + outDR) / mins:0.0}/min), first out at {firstDTick * DT:0.00} s, steady {(outDL + outDR) / (mins * 60f - firstDTick * DT):0.000}/s\n"
+ + $"  sleep (day 8, sim_sleep {(GrandEngine.Building.SleepOn ? 1 : 0)}): {ran} of {ran + slept} building ticks ran ({100f * ran / System.Math.Max(1, ran + slept):0}%)";
 
 // clean up
 foreach (var b in mine) { GrandEngine.Grid.Unregister(b); if (b) UnityEngine.Object.Destroy(b.gameObject); }
