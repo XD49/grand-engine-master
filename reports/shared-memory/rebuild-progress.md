@@ -18,7 +18,7 @@ The rebuild runs on `coder1/sim-split` in the worktree D:/Game Dev/GE-rebuild. T
 3. The Lead copies the logs from GE-rebuild or GE-botrun reports/playtest into the main checkout and commits them on night.
 4. The Lead sends the sha.
 
-**Progress:** days 1-10 are done (day 10 = fd1b1b2). Details are in reports/session-log/2026-12-03-rebuild-days-1-10.md.
+**Progress:** days 1-11 are done (day 10 = fd1b1b2, day 11 = a87867a BotPlayer onto commands). Day 10 bot 17-16 copper stall accepted as bot noise; Gather copper-pick fix parked until after the rebuild. Logs that clash on timestamp get a suffix (e.g. _day11check). Details are in reports/session-log/2026-12-03-rebuild-days-1-10.md.
 - The API froze on day 9 (reports/explore/Coder 1 - Sim API for Coder 2.md).
 - Base → plain data moves to the engine +3/+4 split.
 - Day 12 merges Coder 2's part.
