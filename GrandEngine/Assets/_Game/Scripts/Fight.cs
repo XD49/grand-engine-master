@@ -393,7 +393,7 @@ namespace GrandEngine
                 for (int i = 0; i < w.Count; i++) { var q = w[i]; q.hasG = true; q.gpos = q.hunter ? Fronts.GroupPoint(q.front - 1, q.spread) : gp; w[i] = q; }
             }
             var chew = w.Count > 0 ? WaveBreachTile(w[0]) : null; // wall v3 gather: the whole group chews one tile
-            if (chew && w[0].front > 0 && Fronts.HoleCount(w[0].front - 1) >= Fronts.HolesMax) chew = Fronts.HoleNear(w[0].front - 1, chew.Centre, 999f); // R3: front_holes_max per front
+            if (chew != null && w[0].front > 0 && Fronts.HoleCount(w[0].front - 1) >= Fronts.HolesMax) chew = Fronts.HoleNear(w[0].front - 1, chew.Centre, 999f); // R3: front_holes_max per front
             if (chew) Telemetry.Log("wave_breach_tile", "x", chew.origin.x, "y", chew.origin.y);
             for (int i = 0; i < w.Count; i++) { var p = w[i]; p.at = T + i * 0.4f + (p.brute ? 1f : 0f); p.chew = chew; pending.Add(p); }
             if (w.Count > 0 && !w[0].hasPos) RaidFx.Dust(w[0].hasG ? w[0].gpos : Quaternion.Euler(0, w[0].spread, 0) * Out(w[0].side) * EdgeFar, 2); // dust where they come over the edge
@@ -471,7 +471,7 @@ namespace GrandEngine
         // raiders that bit this tile in the last 1.5 s (not counting `self`)
         public static int ChewCount(Building w, Gleaner self)
         {
-            if (!w || !chewers.TryGetValue(w, out var d)) return 0;
+            if (w == null || !chewers.TryGetValue(w, out var d)) return 0;
             int n = 0; foreach (var kv in d) if (kv.Key && kv.Key != self && T - kv.Value < 1.5f) n++;
             return n;
         }
@@ -481,7 +481,7 @@ namespace GrandEngine
             Building best = null; float bd = r * r;
             foreach (var kv in chewers)
             {
-                var w = kv.Key; if (!w || w.wrecked || ChewCount(w, null) == 0) continue;
+                var w = kv.Key; if (w == null || w.wrecked || ChewCount(w, null) == 0) continue;
                 float d = Flat(w.Centre - p).sqrMagnitude; if (d < bd) { bd = d; best = w; }
             }
             return best;
@@ -504,7 +504,7 @@ namespace GrandEngine
         {
             if (raidLive) { rSize += size; return; } // overlapping raids report together
             raidLive = true; rSize = size; rShots = rHits = 0; holeSet = false; alarmed = false; chewers.Clear(); LostKinds.Clear();
-            rBase = 0; foreach (var b in Grid.all) if (b && !(b is EngineCore)) rBase++;
+            rBase = 0; foreach (var b in Grid.all) if (b != null && !(b is EngineCore)) rBase++;
             rKills = RaidKills; rStolen = Stolen; rBroken = Broken; rDowns = Downs; rEscaped = Escaped;
         }
         // Held: you stayed up and at most raid_held_escape of the raiders got away. One rule, easy to swap.
@@ -879,11 +879,11 @@ namespace GrandEngine
         public static int MarkAll()
         {
             int n = 0;
-            foreach (var b in Grid.all) if (b && b.wrecked && !(b is EngineCore) && !marks.ContainsKey(b)) { Make(b); n++; }
+            foreach (var b in Grid.all) if (b != null && b.wrecked && !(b is EngineCore) && !marks.ContainsKey(b)) { Make(b); n++; }
             return n;
         }
 
-        public static void MarkBreakIn(Building b) { if (b && !marks.ContainsKey(b)) Make(b, true); }
+        public static void MarkBreakIn(Building b) { if (b != null && !marks.ContainsKey(b)) Make(b, true); }
 
         static Material mRed;
         static void Make(Building b, bool breakIn = false)
@@ -891,8 +891,8 @@ namespace GrandEngine
             if (breakIn && !mRed) { mRed = Prim.Emissive(new Color(1f, 0.15f, 0.1f)); mRed.SetColor("_EmissionColor", new Color(1f, 0.12f, 0.08f) * 5f); }
             if (!m) { m = Prim.Emissive(new Color(1f, 0.45f, 0.2f)); m.SetColor("_EmissionColor", new Color(1f, 0.4f, 0.15f) * 3f); }
             var go = new GameObject("WreckMarker");
-            go.transform.position = b.Centre;
             var w = go.AddComponent<WreckMarker>(); w.b = b;
+            go.transform.position = w.At();
             var p = Prim.Shape(PrimitiveType.Cube, "Pin", go.transform, new Vector3(0.35f, 0.35f, 0.35f), Vector3.up * 3f, Color.white);
             p.transform.localRotation = Quaternion.Euler(45f, 0, 45f);
             p.GetComponent<Renderer>().sharedMaterial = m;
@@ -910,9 +910,17 @@ namespace GrandEngine
             marks[b] = w;
         }
 
+        // rebuild: the pin stands over the building's view (its look), not its transform; the sim Centre if it has no view
+        Vector3 At()
+        {
+            var v = Views.Get(b.id);
+            return v ? b.Centre + (v.transform.position - Grid.ToWorld(b.origin)) : b.Centre;
+        }
+
         void Update()
         {
-            if (!b || !b.wrecked) { Destroy(gameObject); return; }
+            if (b == null || Grid.Get(b.id) != b || !b.wrecked) { Destroy(gameObject); return; }
+            transform.position = At();
             t += Time.deltaTime;
             pin.localPosition = Vector3.up * (3f + 0.25f * Mathf.Sin(t * 3f));
             pin.Rotate(0, 90f * Time.deltaTime, 0, Space.World);
@@ -930,14 +938,24 @@ namespace GrandEngine
             go.transform.position = Grid.ToWorld(tile);
             var w = go.AddComponent<Wall>();
             w.kind = BKind.Wall; w.origin = tile; w.dir = 0;
-            var blk = Prim.Box("Block", go.transform, new Vector3(1f, Fight.WallH, 1f), Vector3.zero, new Color(0.42f, 0.43f, 0.46f));
-            var cap = Prim.Box("Cap", go.transform, new Vector3(1.04f, 0.12f, 1.04f), new Vector3(0, Fight.WallH, 0), new Color(0.6f, 0.5f, 0.25f), false);
-            WallFade.Apply(blk.GetComponent<Renderer>(), cap.GetComponent<Renderer>()); // dithers out between the camera and the Driver
-            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layers.Wall; // the camera's sphere cast skips walls
             Grid.Register(w);
+            Views.Spawn<WallView>(w); // rebuild: the look is a view; Wall itself has no sim state beyond Building's
             return w;
         }
         public override bool CanRotate => false;
         public override void OnWreck() => Fight.OnWallWrecked(this);
+    }
+
+    // The wall's look: a block and a gold cap, dithered out between the camera and the Driver, on the Wall camera layer.
+    public class WallView : View
+    {
+        protected override void Build()
+        {
+            var blk = Prim.Box("Block", transform, new Vector3(1f, Fight.WallH, 1f), Vector3.zero, new Color(0.42f, 0.43f, 0.46f));
+            var cap = Prim.Box("Cap", transform, new Vector3(1.04f, 0.12f, 1.04f), new Vector3(0, Fight.WallH, 0), new Color(0.6f, 0.5f, 0.25f), false);
+            WallFade.Apply(blk.GetComponent<Renderer>(), cap.GetComponent<Renderer>()); // dithers out between the camera and the Driver
+            foreach (var t in GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layers.Wall; // the camera's sphere cast skips walls
+        }
+        protected override void Draw(float dt) { }
     }
 }

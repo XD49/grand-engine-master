@@ -137,6 +137,7 @@ Starts on **day 9 (+4 = working day 13)**, when the API freezes. About 3-5 days 
   - **Gleaner.cs:** Unity null checks (`bd && ...` → `bd != null && ...`) and the drill bite target.
   - **Fight.cs:** `chewers`/`WreckMarker` keyed by building (fine as is). WreckMarker's pin follows the building's view, not its transform. `rBase` counting.
   - **Gasket.cs:** wall placement goes through the new `Wall` data plus its view.
+  - **Fight.cs `class Wall` (Lead, 2026-12-03, rebuild day 2):** move the Wall visuals (Make's block and cap, WallFade, the Wall camera layer) into a `WallView`; Wall has no sim state today. Coder 1 left it untouched because Fight.cs is Coder 2's file.
 - Every other fight file is untouched. I list every changed signature in `reports/explore/Coder 1 - Sim API for Coder 2.md` on that day.
 - **Order:** I merge their commit into my branch on day 12 (+5), then the golden check covers both.
 
