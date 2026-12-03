@@ -67,7 +67,7 @@
 - **The fix, as numbers (they replace the §4 numbers where they differ):**
   1. **Measure from the highest fixed part within r 6 m** (tower top, rings, flue lip, folded crane head). On v02 that is the crane heads at ~31.6 m. Art reads the real top from the blend.
   2. **Lowest turning part ≥ that top + 0.6 m (≈ 32.2 m), measured with the balls hanging at REST.** A flyball governor's balls hang lowest when slow and rise as they fly out, so the rest pose is the worst case, not full revs.
-  3. **Below that plane, nothing turning reaches past r 2.5 m:** the spindle, sleeve and cage only.
+  3. **Below that plane, nothing turning reaches past r 2.4 m:** the spindle, sleeve and cage only. (Art 12-04: the tower top rings reach in to r 2.7 m, so r 2.4 keeps the 0.3 m pass mark. This replaces the 2.5 in §4 rule 2.)
   4. **Ball reach at full revs:** up to 4.5 m, which keeps the balls over the tower tops. The arms pivot from the spindle head above the plane.
   5. **The cage:** keep it, but widen the gap to its tower rings to **≥ 0.3 m**. 0.20 m reads as touching at iso distance.
   6. **The spindle rises from the 6×6 seat** (v03b) or the summit (v02) **through the cage to ~33 m.** The Governor head sits on top, with its top at ~36 m. No fixed link to the towers.
