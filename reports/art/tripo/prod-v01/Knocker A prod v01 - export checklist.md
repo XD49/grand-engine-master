@@ -2,7 +2,7 @@
 
 Source: the director's Tripo Studio model (`studio-director-v01`), cleaned, rigged and animated by hand in Blender 5.1. No Tripo or Meshy credits.
 
-## anim v07: v06 + GM round-1 walk fixes (in GM review, not yet approved; v04 stays current until it is)
+## anim v07: v06 + GM round-1 walk fixes (GM APPROVED round 2, 12-04: locked set; waiting on the board. v04 stays current in game until the board says yes)
 
 - File: `export/KnockerA_anim_v07.fbx`. Source `PH_KnockerA_anim_v07.blend` (not in git), script `animref2/knocker_anim_v07.py`. Same settings as v06.
 - walk: the hammer now makes one loop off the floor and lands only at the plant (8-16). The weight settles onto it: the hips drop 4.4 cm deeper than at the foot contacts, and the shoulders tilt toward the hammer.
