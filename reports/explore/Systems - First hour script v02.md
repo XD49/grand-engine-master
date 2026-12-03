@@ -50,8 +50,8 @@ v01 note: **PROPOSED, for the director to sign** (gap list item 2). This ties th
 | **~31–36** | **First Power Stroke** ★ | The engine "learns to strike" when the nest is spotted. Aim, rev, shift: the stroke falls from the sky onto the nest | none: UI has no first-sight hints in M1 (UI spec §10A) | Stroke + impact *(Sound)* | B (StrikeCall) · M (the tell: a Sound sting or an in-world look, since there's no hint text in M1) |
 | ~32–38 | Clear nest 1 (**the first raid out, in small**) | Leave the warm ground on foot, burn the Sump, come back. It's the template for raids from side 2 (structure v01 §3). 60–90 s assault. Cleared: −20% raid points for the next raids. The crater stays warm (clinker later, tier 3) | *(UI)* | Nest break *(Sound)* | B |
 | **~35** (build: ~45) | **Knockers join raids** | Every 2nd raid | — | First Knocker in a raid *(Sound)* | B (10 min after spotting) · S (5 min, card open) |
-| **~42** (build: ~50) | **Nest 2 + the first Seizer** ★ | The boss guards nest 2. Break its parts; the wreck gives 20 gears and a heat refill | *(UI)* | Seizer wake *(Sound)* | B (Seizer v2 parts) · S (`nest_every_s` 600) |
-| **~45–50** | **✔ CHECK 2: "weak" at scale** | 2–3 enemy kinds plus a boss. Does a raid now feel **overwhelming, like Helldivers**? | — | — | Playtest point 2 |
+| **~42** (build: ~50) | **Nest 2 + a Knocker pair** ★ | **No Seizer in side 1** (director 12-03). Two Knockers guard nest 2, plus its Glowplugs. Breaking it pays 20 gears and a heat refill. As it falls, **the missing beats sound far off**: the Seizer is out in the Wilds, unseen | *(UI)* | Far missing beats *(Sound)* | B (nest 2) · **S (`seizer_on_nest` 0, `nest2_guard` 2 Knockers: Seizer arc numbers v01)** |
+| **~45–50** | **✔ CHECK 2: "weak" at scale** | 2–3 enemy kinds plus a Knocker pair (no boss in side 1). Does a raid now feel **overwhelming, like Helldivers**? | — | — | Playtest point 2 |
 | 50–65 | Labs, Electronics, Optics; nest 3 ~55 | Steady factory growth. **Side 1 only**: tier 2 at ~90–100, Clinker (T3) ~1.5–3 h, side 2 opens at ~3 h | *(UI)* | *(Sound)* | B |
 | any | **Meltdown / dark** | Too hot = meltdown, crack, wreck blast. At 0% the engine goes dark | Hint `meltdown`: "Too hot: shift sooner, or feed less coal." The dark line: **[L0 word, card pending]** (UI: the U4 card comes after C1) | Meltdown + dark *(Sound)* | B (meltdown) · **today the dark ends the run (C1)**; failure spec v01 fixes it · S (crank, DECIDED A) |
 
@@ -62,7 +62,7 @@ v01 note: **PROPOSED, for the director to sign** (gap list item 2). This ties th
 |---|---|---|---|
 | 1 | **Raid 1 stays two kinds** (Siphons + Glowplugs). My first-hour sheet's S2 fix (Siphons only) is **dropped**: it breaks the Locked "why enemies feel weak" line | Locked wins | Done in this script. The card of-sys-first-hour needs that line struck |
 | 2 | Gentler carry for the first 2 ships (`carry_frac_first_ships` 0.3) and the step 7 reword | No near-red re-ignite in the tutorial (S1) | Card of-sys-first-hour (open) |
-| 3 | `nest_first_after_s` 600 → 300, `nest_every_s` 900 → 600, `knocker_half_after_nest_min` 10 → 5 | The first Seizer lands inside hour 1; fills D1 | Card of-sys-first-hour (open) |
+| 3 | `nest_first_after_s` 600 → 300, `nest_every_s` 900 → 600, `knocker_half_after_nest_min` 10 → 5 | Nest 2 (Knocker pair) lands inside hour 1; fills D1 | Card of-sys-first-hour (open) |
 | 4 | D1 fillers at 16–24 | Dead spot | Card of-sys-d1-fillers (open) |
 | 5 | The "engine learns to strike" tell, on spotting nest 1 | The player is never told they got the strike | **M**: no hint text in M1 (UI §10A), so it needs a Sound sting and/or an in-world look (Art) |
 | 6 | The cold-open camera and first sounds (D7) | The first 30 s set the tone | **M**: Sound D7, Art/Coder camera |
@@ -70,12 +70,12 @@ v01 note: **PROPOSED, for the director to sign** (gap list item 2). This ties th
 | 8 | **No face breach at Automation.** The first pry bar and the breach of a new face move to T4 (~3 h, side 2). At Automation, the warm ring grows instead | Structure v01: 3 tiers per side | **New (v02)**, with the structure card. Coder: gate the pry bar on `lineshafts` (or T4) and add a ring push at Automation |
 
 ## 3. Storyboard moments for Art (8, sent to the Office Lead early)
-1. Cold open (0:00) · 2. First ignition and the frost roll-out (~1) · 3. First ship: beam and bars on the shelf (~2) · 4. First cold: frost creeping back (~5–6) · 5. First raid: Cold Smoke bank, Siphons on the belts, Glowplugs on the Master (~6) · 6. The warm ring grows: the second frost roll-out from the engine, side 1 (~25; reuses moment 2's look) · 7. First nest + herald Knocker (~30) · 8. First Power Stroke on the nest (~31–36). Extra: the first Seizer (~42).
+1. Cold open (0:00) · 2. First ignition and the frost roll-out (~1) · 3. First ship: beam and bars on the shelf (~2) · 4. First cold: frost creeping back (~5–6) · 5. First raid: Cold Smoke bank, Siphons on the belts, Glowplugs on the Master (~6) · 6. The warm ring grows: the second frost roll-out from the engine, side 1 (~25; reuses moment 2's look) · 7. First nest + herald Knocker (~30) · 8. First Power Stroke on the nest (~31–36). Extra: nest 2's Knocker pair (~42). The first Seizer moves to the Wilds (meeting 1, side 2).
 
 ## 4. Playtest checks inside the hour
 - **~6–8, raid 1:** Locked "weak" line. Pass if the Master takes hits in raid 1 and the player says it's a fight (director's playtest).
-- **~45–50:** with Knockers and the Seizer in play, does it feel overwhelming?
-- **Bot P1** (first-hour sheet §4): Automation at 22–30; Seizer < 55; no two new threat types within 3 min; no 8+ min stretch with nothing new.
+- **~45–50:** with a Knocker pair in play (no Seizer), does it feel overwhelming?
+- **Bot P1** (first-hour sheet §4): Automation at 22–30; nest 2 < 55, no Seizer spawn in hour 1; no two new threat types within 3 min; no 8+ min stretch with nothing new.
 
 ## 5. Lines from UI and Sound
 **UI** (source: `wt-ui/reports/explore/UI - First-hour screen lines (for Systems).md`, 12-03):
@@ -117,7 +117,7 @@ Sound has rendered drafts of the crank, breach, mended and stage-step beats (off
 - The ring grows (~25, new): **[L0 word, card pending]**; meaning "the warm ground spreads"
 - Strike tell (§2 #5): "The engine learns to strike." + "At the Pulpit: aim at the Sump, rev, shift."
 - Nest: "A Sump. Their fire has burned here for ages." / "Sump cleared." (The nest is named **Sump**, DECIDED.)
-- Seizer: "The Seizer. Hit the firebox door." / "The Seizer is still."
+- Seizer (**out of hour 1**): "The Seizer. Hit the firebox door." is removed. Meeting 1 lines (GM): "Too big. Not today." Codex: "Not yet." / "The Seizer is still." on the first kill
 - Dark: see failure spec v01 §7.
 
 **Codex (Service Book) first-sight triggers** (Systems): each opens one page, once per save, with no text pop-up (it follows UI's rule). The page just lights in the codex.
@@ -133,7 +133,7 @@ Sound has rendered drafts of the crank, breach, mended and stage-step beats (off
 | 7 | The Sump on the frost | The Sump | First nest spotted (`nest_spawn` + the Master within sight range, or its map marker) |
 | 8 | The Knocker | The Knocker | First Knocker within 30 m (the hint `knocker` trigger) |
 | 9 | The engine learns to strike | The Power Stroke | The strike unlocks (first nest spotted, StrikeCall on) |
-| 10 | The Seizer | The Seizer | First Seizer wakes (`seizer_fight` start) |
+| 10 | The Seizer | The Seizer | **Moved out of hour 1:** first sight in the Wilds (meeting 1) |
 | 11 | (optional) Ancient stitch rows | (lore find) | Walking within 3 m of the marked engine plate, only if Stitch is picked |
 
 - Telemetry: `codex_open` (page, minute).
