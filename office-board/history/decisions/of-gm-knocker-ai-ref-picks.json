@@ -19,6 +19,7 @@
       "src": "img/art3d-knocker-punch-idle-v05.gif"
     }
   ],
+  "note": "UPDATE (your idea in chat): Art 3D is generating 4 AI variants each of smash, punch and walk; GM picks the best of each, and they come here as a new card. This card stays as the baseline until then. No answer needed yet.",
   "options": [
     {
       "detail": "",
