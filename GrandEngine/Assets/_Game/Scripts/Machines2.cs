@@ -18,45 +18,32 @@ namespace GrandEngine
     }
 
     // Stoking rack: belts (or inserters) fill it; during a burn its items are cards in your hand.
+    // Rebuild day 2: sim data only; RackView draws it. Every change bumps Version.
     public class Rack : Building
     {
         public static readonly List<Rack> All = new List<Rack>();
         public readonly List<OreType> items = new List<OreType>();
-        readonly List<GameObject> vis = new List<GameObject>();
-        Transform root;
+        public int Version { get; private set; }
 
         public static Rack Make(Vector2Int tile)
         {
             var go = new GameObject("StokingRack");
             go.transform.position = Grid.ToWorld(tile);
             var r = go.AddComponent<Rack>();
-            r.kind = BKind.Rack; r.origin = tile; r.dir = 0; r.root = go.transform;
-            Prim.Box("Shelf", go.transform, new Vector3(0.94f, 0.35f, 0.94f), new Vector3(0, 0.05f, 0), new Color(0.42f, 0.3f, 0.2f));
-            Prim.Box("Lip", go.transform, new Vector3(0.94f, 0.12f, 0.08f), new Vector3(0, 0.28f, 0.44f), new Color(0.91f, 0.54f, 0.11f), false);
-            Prim.Box("Lip", go.transform, new Vector3(0.94f, 0.12f, 0.08f), new Vector3(0, 0.28f, -0.44f), new Color(0.91f, 0.54f, 0.11f), false);
+            r.kind = BKind.Rack; r.origin = tile; r.dir = 0;
             Grid.Register(r);
             All.Add(r);
+            Views.Spawn<RackView>(r);
             return r;
         }
 
         public override bool CanRotate => false;
         public override bool CanTake(OreType t, Vector2Int from) => !Ore.Part(t) && items.Count < Tune.RackSlots;
-        public override void Take(OreType t, Vector2Int from) { items.Add(t); Refresh(); }
+        public override void Take(OreType t, Vector2Int from) { items.Add(t); Version++; }
 
-        public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Refresh(); return t; }
+        public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Version++; return t; }
 
-        void Refresh()
-        {
-            foreach (var g in vis) Destroy(g);
-            vis.Clear();
-            for (int i = 0; i < items.Count; i++)
-            {
-                var g = Prim.Shape(PrimitiveType.Cube, "RackItem", root, Vector3.one * 0.18f, new Vector3(-0.3f + (i % 4) * 0.2f, 0.33f, i < 4 ? 0.15f : -0.15f), Ore.Color(items[i]));
-                vis.Add(g);
-            }
-        }
-
-        public override List<OreType> Drain() { var l = new List<OreType>(items); items.Clear(); Refresh(); return l; }
+        public override List<OreType> Drain() { var l = new List<OreType>(items); items.Clear(); Version++; return l; }
         public override void OnWreck() => Drain();
         void OnDestroy() => All.Remove(this);
     }
@@ -152,7 +139,7 @@ namespace GrandEngine
         public const int Cap = 400;
         public override bool AltInfo(out string name, out int n, out int cap) { name = "chest"; n = items.Count; cap = Cap; return true; }
         public readonly List<OreType> items = new List<OreType>();
-        readonly List<GameObject> vis = new List<GameObject>();
+        public int Version { get; private set; } // rebuild day 2: sim data only; ChestView draws it
 
         public static Chest Make(Vector2Int tile)
         {
@@ -160,10 +147,9 @@ namespace GrandEngine
             go.transform.position = Grid.ToWorld(tile);
             var c = go.AddComponent<Chest>();
             c.kind = BKind.Chest; c.origin = tile; c.dir = 0;
-            Prim.Box("Box", go.transform, new Vector3(0.86f, 0.6f, 0.86f), new Vector3(0, 0.3f, 0), new Color(0.45f, 0.32f, 0.2f));
-            Prim.Box("Band", go.transform, new Vector3(0.9f, 0.08f, 0.9f), new Vector3(0, 0.45f, 0), new Color(0.35f, 0.36f, 0.4f), false);
             Grid.Register(c);
             All.Add(c);
+            Views.Spawn<ChestView>(c);
             return c;
         }
 
@@ -174,22 +160,11 @@ namespace GrandEngine
         public bool Filtered { get { foreach (var f in Filter) if (f) return true; return false; } }
         public bool Accepts(OreType t) => items.Count < Limit && (!Filtered || Filter[(int)t]);
         public override bool CanTake(OreType t, Vector2Int from) => Accepts(t);
-        public override void Take(OreType t, Vector2Int from) { items.Add(t); Refresh(); }
-        public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Refresh(); return t; }
+        public override void Take(OreType t, Vector2Int from) { items.Add(t); Version++; }
+        public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Version++; return t; }
         public int CountOf(OreType t) { int n = 0; foreach (var x in items) if (x == t) n++; return n; }
 
-        // the top shows up to 4 of the kinds inside
-        void Refresh()
-        {
-            foreach (var g in vis) Destroy(g);
-            vis.Clear();
-            var kinds = new List<OreType>();
-            foreach (var x in items) if (!kinds.Contains(x)) { kinds.Add(x); if (kinds.Count == 4) break; }
-            for (int i = 0; i < kinds.Count; i++)
-                vis.Add(Prim.Shape(PrimitiveType.Cube, "ChestItem", transform, Vector3.one * 0.2f, new Vector3(-0.2f + (i % 2) * 0.4f, 0.62f, i < 2 ? 0.2f : -0.2f), Ore.Color(kinds[i])));
-        }
-
-        public override List<OreType> Drain() { var l = new List<OreType>(items); items.Clear(); Refresh(); return l; }
+        public override List<OreType> Drain() { var l = new List<OreType>(items); items.Clear(); Version++; return l; }
         public override void OnWreck() { }
         void OnDestroy() => All.Remove(this);
     }
@@ -284,12 +259,13 @@ namespace GrandEngine
 
     // Inserter: grabs one item from the belt (or rack) behind it and drops it into whatever is in front.
     // Lets one belt run past several racks and arms without ending at each one.
+    // Rebuild day 2: sim data only (hand, timer, filter); InserterView draws the boom, the held item and the filter tag.
     public class Inserter : Building
     {
         OreType? hand;
         float t;
-        Transform boom;
-        GameObject handVis;
+        public OreType? Hand => hand;
+        public int FilterVersion { get; private set; }
 
         public static Inserter Make(Vector2Int tile, int dir)
         {
@@ -298,12 +274,8 @@ namespace GrandEngine
             go.transform.rotation = Grid.Rot(dir);
             var s = go.AddComponent<Inserter>();
             s.kind = BKind.Inserter; s.origin = tile; s.dir = dir;
-            Prim.Box("Base", go.transform, new Vector3(0.6f, 0.2f, 0.6f), Vector3.zero, new Color(0.3f, 0.3f, 0.33f));
-            s.boom = new GameObject("Boom").transform;
-            s.boom.SetParent(go.transform, false);
-            s.boom.localPosition = new Vector3(0, 0.3f, 0);
-            Prim.Box("Arm", s.boom, new Vector3(0.12f, 0.12f, 0.7f), new Vector3(0, 0, 0.3f), new Color(0.95f, 0.8f, 0.2f), false);
             Grid.Register(s);
+            Views.Spawn<InserterView>(s);
             return s;
         }
 
@@ -318,13 +290,11 @@ namespace GrandEngine
         public readonly bool[] Filter = new bool[Ore.All.Length];
         public bool Filtered { get { foreach (var f in Filter) if (f) return true; return false; } }
         bool Pass(OreType x) => !Filtered || Filter[(int)x];
-        GameObject filterTag;
         public void SetFilter(OreType x, bool on)
         {
             if (Filter[(int)x] == on) return;
             Filter[(int)x] = on;
-            if (filterTag) Destroy(filterTag);
-            for (int i = 0; i < Filter.Length; i++) if (Filter[i]) { filterTag = Prim.Box("FilterTag", transform, new Vector3(0.36f, 0.1f, 0.36f), new Vector3(0, 0.25f, 0), Ore.Color((OreType)i), false); break; }
+            FilterVersion++;
         }
 
         public override void Tick(float dt)
@@ -332,7 +302,6 @@ namespace GrandEngine
             var front = Grid.At(Front);
             if (hand == null)
             {
-                boom.localRotation = Quaternion.Slerp(boom.localRotation, Quaternion.Euler(0, 180, 0), 1f - Mathf.Exp(-10f * dt));
                 t += dt;
                 if (t < Tune.InserterTime / Tech.InserterMult * 0.5f || front == null || front.wrecked) return;
                 var back = Grid.At(Back);
@@ -366,17 +335,16 @@ namespace GrandEngine
                     int zone = -1; var zs = Layout.TraysOn && Layout.ShelfPick(origin, out zone) && zone >= 0 ? ec.ShelfZones() : null;
                     for (int i = 0; i < ec.output.Count; i++) if ((zs == null || zs[i] == zone) && Pass(ec.output[i]) && front.CanTake(ec.output[i], origin)) { hand = ec.output[i]; ec.output.RemoveAt(i); break; }
                 }
-                if (hand != null) { t = 0; handVis = ItemVis(hand.Value, boom); handVis.transform.localPosition = new Vector3(0, 0.12f, 0.6f); handVis.transform.localScale = Vector3.one * 0.25f; }
+                if (hand != null) t = 0;
             }
             else
             {
-                boom.localRotation = Quaternion.Slerp(boom.localRotation, Quaternion.identity, 1f - Mathf.Exp(-10f * dt));
                 t += dt;
-                if (t >= Tune.InserterTime / Tech.InserterMult * 0.5f && Push(hand.Value, origin, Front)) { hand = null; t = 0; if (handVis) Destroy(handVis); }
+                if (t >= Tune.InserterTime / Tech.InserterMult * 0.5f && Push(hand.Value, origin, Front)) { hand = null; t = 0; }
             }
         }
 
-        public override List<OreType> Drain() { var l = new List<OreType>(); if (hand != null) l.Add(hand.Value); hand = null; if (handVis) Destroy(handVis); return l; }
+        public override List<OreType> Drain() { var l = new List<OreType>(); if (hand != null) l.Add(hand.Value); hand = null; return l; }
         public override void OnWreck() => Drain();
     }
 }

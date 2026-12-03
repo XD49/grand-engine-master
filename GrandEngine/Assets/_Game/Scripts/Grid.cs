@@ -24,7 +24,7 @@ namespace GrandEngine
         // 0 = north (+z), 1 = east (+x), 2 = south, 3 = west
         public static readonly Vector2Int[] Dirs = { new Vector2Int(0, 1), new Vector2Int(1, 0), new Vector2Int(0, -1), new Vector2Int(-1, 0) };
 
-        public static void Clear() { map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Sim.Reset(); }
+        public static void Clear() { map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Views.Clear(); Sim.Reset(); }
 
         public static Vector2Int ToTile(Vector3 w) => new Vector2Int(Mathf.RoundToInt(w.x), Mathf.RoundToInt(w.z));
         public static Vector3 ToWorld(Vector2Int t) => new Vector3(t.x, 0, t.y);

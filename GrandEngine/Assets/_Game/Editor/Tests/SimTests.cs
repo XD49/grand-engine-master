@@ -95,5 +95,34 @@ namespace GrandEngine.Tests
             }
             finally { Cmds.OnResult -= on; Object.DestroyImmediate(g); Grid.Clear(); }
         }
+
+        [Test]
+        public void ChestInserterChest_RunWithNoViews_AndViewsOnlyRead()
+        {
+            Grid.Clear();
+            var objs = new List<GameObject>();
+            T Add<T>(Vector2Int at, int dir = 0) where T : Building { var g = new GameObject("test " + typeof(T).Name); objs.Add(g); var b = g.AddComponent<T>(); b.origin = at; b.dir = dir; Grid.Register(b); return b; }
+            try
+            {
+                // headless: plain components, no views at all. chest (0,-50) -> inserter facing +y -> chest (0,-48)
+                var from = Add<Chest>(new Vector2Int(0, -50)); var ins = Add<Inserter>(new Vector2Int(0, -49), 0); var to = Add<Chest>(new Vector2Int(0, -48));
+                for (int i = 0; i < 5; i++) from.Take(OreType.Iron, from.origin);
+                Assert.AreEqual(5, from.Version, "every change bumps the version a view watches");
+                Assert.AreEqual(0, Views.Count, "no views");
+                // 30 sim seconds at full power (no engine here, so no heat field: tick directly instead of Sim.Step)
+                for (int i = 0; i < 20 * 30; i++) foreach (var b in Grid.all) b.Tick(Sim.Dt);
+                Assert.AreEqual(0, from.items.Count, "the inserter emptied the first chest");
+                Assert.AreEqual(5, to.items.Count, "into the second, with no view anywhere");
+                Assert.IsNull(ins.Hand);
+
+                // a view reads its building and is found by id; removing it changes nothing in the sim
+                var v = Views.Spawn<ChestView>(to);
+                Assert.AreSame(v, Views.Get(to.id));
+                Object.DestroyImmediate(v);
+                Assert.IsNull(Views.Get(to.id), "a destroyed view leaves the registry");
+                Assert.AreEqual(5, to.items.Count);
+            }
+            finally { foreach (var g in objs) Object.DestroyImmediate(g); Grid.Clear(); }
+        }
     }
 }
