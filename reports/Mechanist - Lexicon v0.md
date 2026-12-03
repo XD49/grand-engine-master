@@ -40,7 +40,7 @@ Each row cites the `Studio - Locked.md` row it comes from (date + card id). **DR
   - **Lore:** the Master's hands. The Master studied the fallen Governor's level-turning ring and built it small, with tongs. *The god's crown kept the balance; the Master's turntables keep the flow.*
   - **Game:** 1×1; a closed 6-socket rim inside its tile; the tongs reach out on hinged fingers to the tile behind and the tile ahead or beside. The tong steps are 2 → 3 → 6, never 4. Neighbours gear-sync.
   - **Art:** forged grey bolted steel; the stripe only at the pinch point; peak ≤1.6 m.
-  - **Research nodes (PROPOSED):** Oiled bearings, Third tong, Full ring.
+  - **Research nodes (PROPOSED, rules v02):** Second tong, Third tong, Full ring, Wide tongs (T6, 2 items per tong). "Oiled bearings" is dropped.
   - **Thai: none.** The director: *"I don't think we need Thai word, Thai name"*. English stays everywhere.
   - **OPEN:** the formal trademark registry check is the director's trademark call, alongside the G4 emblem. The 12-04 web check found no clash.
   - Full page: `world-book/Turntable v01.md`.

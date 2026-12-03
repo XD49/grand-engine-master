@@ -87,3 +87,13 @@
 - **The turn direction is the director's pick:** Art 3D mocks up both meshing (opposite turns) and all-same-direction. GM reviews both; GM's reading is advice only.
 - **Numbers are Factorio-referenced for now:** a fixed turn (OL sketch 2.5 s) with tiers from adding tongs. Systems is re-checking, and that may change the tier table in §1.
 - **A 1-tong Crude tier is OK** with every rule (never 4 still holds). **GM look call:** Crude = 1 tong plus a plain bolted **counterweight block in the opposite socket**. It keeps the Governor's balance and reads hand-made; the next tier swaps the weight for a second tong. The tong steps would be 1 (+ weight) → 2 → 3 → 6.
+
+## 9. Systems rules v02 (office/systems 94925bf5) + GM names, 12-04
+- **Numbers (now Factorio-referenced):** a fixed 2.5 s turn. Tongs 1 (+ counterweight) / 2 / 3 / 6 = **0.4 / 0.8 / 1.2 / 2.4 items per second**. This replaces the §1 table.
+- **Research names (GM, PROPOSED):**
+  - **Second tong** (replaces "Oiled bearings", which no longer fits a fixed turn);
+  - **Third tong**;
+  - **Full ring**;
+  - **Wide tongs** (T6: each tong carries 2; the jaws are visibly wider, with two cradles).
+  - The tier ladder reads plainly in tongs: Crude, Second, Third, Full ring, Wide.
+- **Same-direction version:** legal only with a smaller ring (rim ~0.35 m, tong tips ≤0.39 m, separate discs). Art 3D mocks up both versions; the director picks. GM reviews both.
