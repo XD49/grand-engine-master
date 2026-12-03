@@ -12,7 +12,8 @@ namespace GrandEngine.Tests
         readonly List<GameObject> objs = new List<GameObject>();
         static readonly Vector2Int O = new Vector2Int(0, -120);
 
-        [TearDown] public void Down() { Clean(); Building.SleepOn = true; }
+        [SetUp] public void Up() => FreshStatics.Begin();
+        [TearDown] public void Down() { Clean(); Building.SleepOn = true; FreshStatics.End(); }
         void Clean() { foreach (var g in objs) if (g) Object.DestroyImmediate(g); objs.Clear(); Grid.Clear(); }
         T Keep<T>(T b) where T : Building => b; // plain-data base: Grid.Clear removes the views
         static Vector2Int P(int x, int y) => O + new Vector2Int(x, y);

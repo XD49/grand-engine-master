@@ -10,8 +10,8 @@ namespace GrandEngine.Tests
         readonly List<GameObject> objs = new List<GameObject>();
         static readonly Vector2Int O = new Vector2Int(0, -80);
 
-        [SetUp] public void Up() { Grid.Clear(); objs.Clear(); }
-        [TearDown] public void Down() { foreach (var g in objs) if (g) Object.DestroyImmediate(g); Grid.Clear(); }
+        [SetUp] public void Up() { Grid.Clear(); objs.Clear(); FreshStatics.Begin(); }
+        [TearDown] public void Down() { foreach (var g in objs) if (g) Object.DestroyImmediate(g); Grid.Clear(); FreshStatics.End(); }
 
         BeltTile Belt(int x, int y, int dir) { var b = BeltTile.Make(O + new Vector2Int(x, y), dir); return b; }
         static void TickAll(float dt) { var l = new List<Building>(Grid.all); foreach (var b in l) if (!b.wrecked) b.Tick(dt); }

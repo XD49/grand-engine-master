@@ -8,6 +8,9 @@ namespace GrandEngine.Tests
     // Run: unity command test run --mode editor --filter GrandEngine.Tests
     public class SimTests
     {
+        [SetUp] public void Up() => FreshStatics.Begin();
+        [TearDown] public void Down() => FreshStatics.End();
+
         [Test]
         public void Ids_AreStable_Unique_AndNeverReused()
         {
