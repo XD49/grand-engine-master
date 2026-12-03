@@ -105,7 +105,13 @@ After the split: the same lines, in the same order.
 - **Bot 60 ranges:**
   - meltdowns 0-1, integrity 102-125
   - quota 18000, destroyed 1-5, research 6-7
-  - shifts: short 6-10, clean 40-55, perfect 31-43, over 9-14
+  - shifts: short **6-12** (was 6-10; widened on day 13, see below), clean 40-55, perfect 31-43, over 9-14
+  - **Day 13 check of the short-shift lean.** The rebuild's first 3 bot 60s (789d838: `19-27`, `19-39`, `19-51`) gave short 10, 12, 11. The check compared every release in the jsonl `shift` events: 681 from night (5 PC1 runs + `13-50`) against 313 from the rebuild.
+    - **Grading is unchanged.** It still runs locally in EngineView on the per-frame needle. Window width, window centre and rev time per gear match night to the third decimal (e.g. gear 1: width 0.090 / 0.090, centre 0.849 / 0.851, rev time 2.58 / 2.58 s). The logged grade agrees with the logged rev and window in both.
+    - **The release spread is the same distribution.** The miss from the window centre, in half-widths: night mean +0.05, sd 0.77; rebuild +0.03, sd 0.83. KS p = 0.70. Short rate 7.0% against 10.5%, z = 1.9 (not significant).
+    - Per run, night's own sd ranges 0.70-0.83, and PC1 `18-09` has 12 releases below the window, the same as `19-39`. The bot's counts come from landed shifts, so they differ slightly from the telemetry count.
+    - So it's noise in the bot's ±0.035 release, not a game change, and the range is widened.
+  - **Bars 365-389 against PC1's 374-438 follow the machine, not the extra shorts.** Night's home run `13-50` forged 369, and PC1 `18-09` had the most shorts and the most bars (438).
 - **Still fixed in bot 20:**
   - stage 2, engine level 3 (3 nodes, 1 core)
   - the same 5 builds
