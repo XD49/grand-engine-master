@@ -1,0 +1,24 @@
+{
+  "title": "THE MASTER - more options v02 (job 8)   (Codex base + Art pass)",
+  "note": "No long coats: work kit, not dress. Third person from behind at eye height, 1.8 m. Builds: bolted steel, rough welds, stencilled hazard stripes, HUD #F2B226. Co-op: player 1 yellow, player 2 cyan; nothing else changes. Art, 2026-12-03. Idea only.",
+  "out": "reports/board/img/Art - Master options v02.png",
+  "cols": 3,
+  "tile": [600, 400],
+  "items": [
+    {"file": "reports/art/codex/master/codex_master2_d_rigger_artpass_v01.png", "label": "D: The Rigger",
+     "caption": "Lean climber: short quilted jacket, harness with D-rings, welded hook plate and cable on the back, hard hat with a flip-up visor, rivet gun.",
+     "locked": [], "draft": ["D7"], "departs": "The rivet gun is hazard-striped; the far engine reads more like a castle."},
+    {"file": "reports/art/codex/master/codex_master2_e_welder_artpass_v01.png", "label": "E: The Welder",
+     "caption": "Broad, in short scorched leathers; a square steel welding helm, one bolted shoulder shield, a striped gas bottle on the back.",
+     "locked": [], "draft": ["D7"], "departs": "The boldest back shape. The helm hides the face, so the player colour has to do all the work."},
+    {"file": "reports/art/codex/master/codex_master2_f_plater_artpass_v01.png", "label": "F: The Plater",
+     "caption": "Bolted into his own work: a flat steel chest and back shell with big hex bolts, a bowl helmet with a clear face shield, a hammer and a bolt pouch.",
+     "locked": [], "draft": ["D7"], "departs": "Closest to the 'his builds are his kit' rule. The stripe band on the back is big at eye height."},
+    {"file": "reports/art/codex/master/codex_master2_g_icemech_artpass_v01.png", "label": "G: The Ice-road Mechanic",
+     "caption": "Insulated one-piece overall, collar zipped to the nose; a framed back pack with a small smoking heater box and a hose coil.",
+     "locked": [], "draft": ["D7"], "departs": "The heater pack ties him to the warmth loop. The brown suit reads a little dull."},
+    {"file": "reports/art/codex/master/codex_master2_lineup4_artpass_v01.png", "label": "Co-op: 4 players at a glance (D/F mix)",
+     "caption": "One look, four player colours on the helmet stripe, shoulder stencils and back plate: yellow #F2B226, cyan, red-orange, pale green.",
+     "locked": [], "draft": ["D7"], "departs": "The headlamp faces backwards here (fix in the model). The far factory chimneys are only a stand-in backdrop."}
+  ]
+}
