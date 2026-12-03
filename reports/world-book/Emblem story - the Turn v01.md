@@ -23,7 +23,7 @@
   - stamped in every Casting Wheel mould, so every bar is an offering (Locked);
   - on the Inspection Port's four-stroke glyph and on the seal-doors.
 - **The Master:** it is never his to use. The Master's mark is the stripe. He doesn't carve the Turn; **he lights it.**
-- **Why it matters to the Master:** each face he wakes lights one arm of the Turn on the engine's crown.
+- **Why it matters to the Master:** each face he wakes lights one arm of the Turn on the engine's crown. (Until the crown is back, the arms light on the Turn carved into the bare crown seat: GM look call 12-04, Rebuild sequence v02 §5.)
   - One lit arm at the start; all four lit is the Full Turn.
   - The emblem is the progress meter, the title screen and the brand in one image.
   - A save file could show its Turn with 1–4 arms lit.
