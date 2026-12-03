@@ -154,3 +154,4 @@ Every GAP from the book is gathered here and grouped by **who decides**. Each li
 - **The two reds are two on purpose** (ch5 §11): the world's `#FF3B2E` (the Knocker) and the HUD's `#E8553C` (all markers).
 - **The RevGauge palette exception** (Lab panel `#1C2026`) is on purpose (ch9).
 - **PS2 look = "sharp"** (director, Art's PS2 card, 2026-12-03): the screen stays at full resolution; the PS2 look lives in the textures and models; UI matches the pixel-texture style. A low-res or downscaled screen is **not chosen**.
+- **Seizer dying in the base (director, 12-03): A + B.** Its stolen fire flows into the engine as a one-time surge ("Stolen fire", PROPOSED), and its hulk must be stripped before you can rebuild there. In the Wilds it still leaves the Warm Crater. Numbers: Systems. See `explore/GM - The Seizer arc v01.md`.

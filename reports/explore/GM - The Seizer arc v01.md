@@ -80,3 +80,21 @@
   - In the Vigil, one arrives **at 120 s**. Within 15 m it holds that face at **0 load**, which pauses the count.
   - At the final turn, the second mark has a **50%** chance of bringing a second Seizer, and the third mark always does. A seized face runs at **×0.75**, so it pours less bronze.
 - **Closed flags:** the nest-2 beat is moved and the first-hour script v02 is updated (Systems). Still open: the first-hour words line and the D17 B clause for the director list (OL).
+- **Sound's cues (12-03, PROPOSED):** `wt-sound` *Sound - Seizer arc cues.md*. They layer by range: far beats out to ~120 m, the ground shakes at ~60 m, a chill crackle at 25 m, and the full Seizer at 15 m. The claw tell is 1.2 s, and the haul loss gets no jingle. In the Vigil, a lantern procession comes first, then its missing beats play under our engine. This fits the lore (a dead god misfiring under the living one). Drafting the clips is a new job, so it needs the director's yes through the OL.
+
+## A Seizer that dies in your base (director pick A+B, 12-03)
+The director asked: if it leaves a warm spot when it dies, what happens when it dies in our base? Their pick, **A + B**:
+- **A. The engine drinks it: "Stolen fire" (PROPOSED name).** The Siphons fed it stolen fire, so when it dies within your heat, **that fire flows into your engine** as a one-time surge: extra heat and pressure for a short time, or one extra bronze pour. The Siphons brought the dead god to feed on the living one; kill it at home and it goes the other way. Hint: **"It burns for us now."**
+- **B. The hulk stays: the Seizer hulk.** The body falls as a dead engine block on whatever it crushed. You must strip it before you can build there again. Stripping it pays scrap, Fittings and Relics.
+- **Out in the Wilds,** nothing changes: it leaves the Warm Crater.
+- **Guard (GM):** Stolen fire happens only in side 4 base raids and the Vigil, so it can't be farmed. Systems sets the size of the surge, the size of the hulk, how long stripping takes, and the loot.
+- **Art (via the OL, after approval):** the fallen hulk lying across wrecked buildings, with fire draining from it toward the engine.
+- **Systems' numbers (12-03, *Seizer arc numbers v01* §6, c2b6bd2):**
+  - **Stolen fire by phase:**
+    - Side 4 base raid: integrity +10, heat back to the base, and the next ship pays ×2.
+    - Vigil: the seized face comes back and the count gets +30 s (no bronze).
+    - Final turn: a flat +20 bronze, never multiplied by the push ladder.
+    - Post-game: +10 bronze per kill, at most once per 20 min.
+  - **Hulk:** 6×6 tiles, and it crushes what is under it. Stripping is 4 points × hold E for 6 s. Hands crews strip it on their own at half speed.
+  - **Loot:** 10 Salvage, 3–5 Fittings, 1 Relic, plus any drops it still had.
+  - **GM check:** the lore fits. In the Vigil the fire wakes the seized face back up, which is the cleanest reading of "it burns for us now". **Flag:** the post-game bronze needs the director's bronze-model pick (still open).
