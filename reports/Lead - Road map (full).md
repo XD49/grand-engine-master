@@ -4,7 +4,7 @@
 - The office is re-pointed to the section 2 NOW list.
 - The engine is grey box v07, not v05.
 - The ruin isn't parked until the director sees it.
-- Turntable waits for a cost answer.
+- Turntable comes after M1, and M1 has 10 building kinds with no Smelter (later 12-04).
 
 The office asked for this on the director's behalf, to check office jobs since 12-01 against it.
 
@@ -68,7 +68,7 @@ Tracks in order (working plan, 12-01): **first 10 minutes**, then **the engine**
   - integrity at 0 stops everything
   - kill reward K1 (visual only)
   - the loop sounds
-- **HUD v1:** the 11 hotbar kinds, as the flat steel slots.
+- **HUD v1:** the 10 hotbar kinds (no Smelter), as the flat steel slots.
 - **Feel workflow** for each feel item: Mechanic Lab, then a Unity Gym bench, then the game, then lock.
 
 ---
@@ -81,9 +81,9 @@ Tracks in order (working plan, 12-01): **first 10 minutes**, then **the engine**
 |---|---|---|---|
 | **Coder (office)** | Brief 8: the bot 20 meltdown cause on coder1/sim-split. Hand back Fri 12:00 | After the merge, home Coder 1 does third person; the office takes coding again only by a new brief | No new features on the rebuild branch. No Turntable A swap until the director says so at home. No world, save, or co-op networking |
 | **Systems** | M1 numbers only: side 1 (tier 0-1) raid timing, rewards and difficulty curve; the first-10-minutes tutorial numbers; the bot test plans that judge M1 | The pacing spec for tier 2 (Middle) once M1 is tuned | Tier 3 Grow, the hour-3 seal, tier 4 Line Shafts, nests 2-11, the heat upgrade tree, outposts and trains. They're designed and locked, so park them; no more depth until M1 is fun |
-| **GM** | Only the names the M1 player sees on screen (HUD, the 11 buildings, the 3 raiders, the engine parts you touch); engine truth checks | The World Book stays as the reference; keep it up to date with locks | New lore chapters, god lore and reveal, side-2+ lore, region names beyond side 1 |
-| **Art 2D** | Pictures for M1 cards only (mockups when a looks decision is asked) | The PS2 redraw of the 11 hotbar icons and the raider readability sheets | Concept galleries for later regions, the land before/after, the God Engine, night/sky palettes |
-| **Art 3D** | **Stage-0 game models for M1:** the engine grey box v07 pieces (for the Coder via the LD rules); Siphon, Glowplug and Knocker at the ladder sizes with pivots; the 11 buildings; wall v3 | Stage 1 detail (PS2 128 px textures) for the same M1 set, after the director plays it in grey box | The Deadblock model and animation, logistics/train mock-ups, outposts, giants, anything beyond side 1 |
+| **GM** | Only the names the M1 player sees on screen (HUD, the 10 buildings, the 3 raiders, the engine parts you touch); engine truth checks | The World Book stays as the reference; keep it up to date with locks | New lore chapters, god lore and reveal, side-2+ lore, region names beyond side 1 |
+| **Art 2D** | Pictures for M1 cards only (mockups when a looks decision is asked) | The PS2 redraw of the 10 hotbar icons and the raider readability sheets | Concept galleries for later regions, the land before/after, the God Engine, night/sky palettes |
+| **Art 3D** | **Stage-0 game models for M1:** the engine grey box v07 pieces (for the Coder via the LD rules); Siphon, Glowplug and Knocker at the ladder sizes with pivots; the 10 buildings; wall v3 | Stage 1 detail (PS2 128 px textures) for the same M1 set, after the director plays it in grey box | The Deadblock model and animation, logistics/train mock-ups, outposts, giants, anything beyond side 1 |
 | **UI** | HUD v1 for M1 (the third-person-first layout), the rev gauge, the "too cold to build" message, the build-mode (iso) HUD | The HUD juice pass in the M1 polish step | Screens for outposts, the world map, trains, co-op lobby, late-game menus |
 | **Sound** | The M1 loop sounds: raid alarm, gun, hits, the 3 raiders, engine under load and heat, build placement, shift rewards (already chosen) | The mix pass in M1 polish | Music (paused until M1 is fun), Deadblock cues, side-2+ ambiences |
 
@@ -106,12 +106,12 @@ Tracks in order (working plan, 12-01): **first 10 minutes**, then **the engine**
 | Engine | **States:** ruin / cold / running / hot / near red / stalled, shown by light, colour and sound (one heat value) | G (emissive + light only) | **The ruin look is not parked yet.** The director: "Let me see the ruined version first before parking it." Art ruin v05 is coming as a board card |
 | **Raiders (side 1 only)** | Siphon (1.3 m, 3 hp), Glowplug (~3 m long, 10 hp), Knocker (~5 m, 40 hp, front plate) | **G** with the run/attack/hit/death anims needed to read the fight | **The Knocker charge tell is locked.** Knocker anim v04 exists (office) |
 | Raiders | **Not in M1:** the Deadblock (side 2, the expedition raid) and nests 2+ | — | — |
-| **Machines** | The 11 M1 kinds: Drill, Big drill, Belt, Splitter, Inserter, Chest, Smelter, Forge, Assembler, Lab, Wall | **G** (Drill, Big drill, Wall, Smelter, Belt and Inserter stage 0 exist in ArtSource) | Rack and Combo arm are OUT of M1. Forge, Assembler, Lab, Splitter and Chest still need stage 0 **(Lead's reading; Art to confirm)** |
+| **Machines** | The **10** M1 kinds: Drill, Big drill, Belt, Splitter, Inserter, Chest, Forge, Assembler, Lab, Wall (**no Smelter**, the director 12-04, as the code plays now) | **G** (Drill, Big drill, Wall, Belt and Inserter stage 0 exist in ArtSource) | Rack, Combo arm and Smelter are OUT of M1. **Turntable comes after M1** (the director 12-04); the Inserter stays. Forge, Assembler, Lab, Splitter and Chest still need stage 0 **(Lead's reading; Art to confirm)** |
 | **Belts** | One start tier belt, 3.24 items/s, items drawn instanced | G | No second belt tier in M1 **(Lead's reading)** |
 | Walls | Wall v3 (on the Gasket footing; wreck and ruin looks) | G | Wreck look exists in code |
 | **World (M1)** | Today's 240 m map, ore rings L2, the start area (S2 forecourt), the Gasket wall at 49 m with a 25 m port, smoke-front raid entries, frost/heat circle | G | No 3-5 km world in M1 |
 | **Player** | The third-person Master: walk, gun, build mode, hand feed, lever | G | Mocap parked |
-| **HUD** | HUD v1, the 11 hotbar icons (64 px drafts), the rev gauge | Drafts as locked | The PS2 redraw comes later |
+| **HUD** | HUD v1, the 10 hotbar icons (64 px drafts), the rev gauge | Drafts as locked | The PS2 redraw comes later |
 
 ---
 
@@ -125,7 +125,7 @@ These are **not wasted**: they are locked and kept. But no more depth is needed 
 - **World Book chapters beyond what M1 shows** (all depts): a reference, not build input now.
 - **The 40-concepts gallery, region names, motifs, landmarks v1** (GM, Art, LD): later regions. Landmarks v1 is still waiting on the director.
 - **Open Bore engine v03b**: only if the director picks it over grey box v07.
-- **Turntable A code swap** (~30 files): not on this road map yet. The director picked it on the office board, but under the rule it waits for the director's word at home. It gets added to phase 2 when they say so. **12-04:** the director likes it a lot but asked whether it gets too complicated with 100 or 1,000 running at once. Office Systems is writing a sim and draw cost answer. It stays out of M1 until the director decides after that answer.
+- **Turntable A code swap** (~30 files): **after M1** (the director 12-04). Earlier note: The director picked it on the office board, but under the rule it waits for the director's word at home. It gets added to phase 2 when they say so. **12-04:** the director likes it a lot but asked whether it gets too complicated with 100 or 1,000 running at once. Office Systems is writing a sim and draw cost answer. It stays out of M1 until the director decides after that answer.
 
 ---
 
