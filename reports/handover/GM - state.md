@@ -323,3 +323,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-04 M1 re-point (road map da6417f, director yes): NOW = M1 on-screen names, engine truth vs grey box v07, Art loop; PARK new lore/god/side-2+/Deadblock. Wrote explore/GM - M1 on-screen names v01.md (5 gaps: Inserter vs Turntable, Smelter job, raider hp, engine state words, batch-3 pick). ch5 nest line -> Sump.
 - 12-04 M1 names: OL routing logged (M1 = Inserter until director); card text §6 (7 renames, 3 keeps, Turntable noted) sent to OL.
 - 12-04 Systems: Smelter retired (M1 = 10 kinds, director Q via OL), no screen name; raider hp M1 target 3/10/40 + Knocker plate -> ch5/05a updated (code 3/6/12 until home bots).
+- 12-04 Director: Turntable after M1, M1 keeps Inserter (GAP 1 closed; Factorio-word flag noted). Smelter: director choosing 10 kinds vs bring back.

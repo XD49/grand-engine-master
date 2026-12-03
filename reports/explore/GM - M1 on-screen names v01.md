@@ -29,9 +29,9 @@
 | Big drill | **Big stamp** | PROPOSED | |
 | Belt | **Drag chain** | PROPOSED (Logistics v01 §1 A) | Gantry/Hoist (SIGNED) are belt levels, **not in M1** |
 | Splitter | **Manifold** | PROPOSED | |
-| Inserter | **Turntable** | **DECIDED 12-04**, not applied at home | **GAP 1** below |
+| Inserter | **Inserter** in M1 | **DECIDED 12-04 (director): the Turntable comes AFTER M1** | GAP 1 closed. Flag: "Inserter" is a Factorio word on screen in M1. Batch 3's interim pick was **Rocker**; it's the director's call whether an interim rename is worth it before the Turntable lands |
 | Chest | **Parts bin** | PROPOSED | Not "Crate" (it would clash with the Service Crate call-down) |
-| Smelter | **no on-screen name** | **Systems 12-04: retired** | No recipe, tech or bar slot in code (Progress.cs:375); the engine is the shared smelter since v7. Systems' pick: M1 = **10 kinds**; director question via OL |
+| Smelter | **no on-screen name** (pending director: 10 kinds, or bring it back) | **Systems 12-04: retired** | No recipe, tech or bar slot in code (Progress.cs:375); the engine is the shared smelter since v7. Systems' pick: M1 = **10 kinds**; director question via OL |
 | Forge | **Forge** | kept (batch 3) | A real engine-shop word |
 | Assembler | **Fitter** | PROPOSED | |
 | Lab | **Test bench** | PROPOSED (batch 3) | 10 characters, fits |
@@ -58,7 +58,7 @@
 | Engine states: cold / running / hot / near red / stalled | **GAP 4** (UI + GM) | Shown by light, colour and sound | Do these words appear on screen (tooltip or gauge band)? If yes, GM signs them. Proposed: **Cold · Running · Hot · Redline · Stalled** ("Redline" is an engine-gauge word) |
 
 ## 5. Gaps to decide (flagged, not fixed)
-1. **Inserter vs Turntable in M1.**
+1. ~~Inserter vs Turntable in M1~~ **CLOSED 12-04: M1 keeps the Inserter; the Turntable comes after M1.** Was:
    - The road map's M1 list says "Inserter", but the director DECIDED the Turntable replaces it (12-04). The home rule is still "no Turntable A swap until the director says so at home".
    - **For M1, which mover ships: Inserter or Turntable?** Director, via the Lead.
 2. **Smelter.**
