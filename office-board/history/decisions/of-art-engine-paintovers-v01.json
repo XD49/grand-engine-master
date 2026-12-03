@@ -1,4 +1,6 @@
 {
+  "choice": "c",
+  "decidedAt": "2026-12-03T16:24:19.740Z",
   "dept": "art",
   "details": [
     "ART PICK C, the mix: it tells the story (an Ancient machine the Master is repairing), and smooth stone and bronze against rough bolted iron reads from the ground, from the Pulpit and at 110 m.",
@@ -15,6 +17,7 @@
       "src": "img/art-engine-paintovers-v01.png"
     }
   ],
+  "note": "I like stone and bronze.. But I dont like the scale of the details paint on the engine yet.. when you make the rivet or the details that bigs.. it makes the engine looks like a toy... we need to find a system to make it looks Good... we need design system for ancient technology so we can design and let every one know just from 1 looks that it is ancient technology.. the carve stone and bronze accent is nice..( one question is bronze would rust to green now right if its this old ? ))  we need to exploremore... and also when look at it like this.. it looks too new... doesn look like a ruined engine... \n\nI think we still need to work alot more on the art direction details..\n\n1 how ancient's tech looks\n2. how Master's tech looks\n\nI think we need to find a way to come up with this.. sicne we have been trying for a day now..",
   "options": [
     {
       "detail": "Art's pick",
@@ -41,7 +44,7 @@
   "question": "Which detail direction for the engine?",
   "recommended": "c",
   "report": "reports/board/img/Art - Engine detail paint-overs v01.png (office/art aa0b4c3)",
-  "status": "pending",
+  "status": "revise",
   "summary": "The shape is locked: crown E at +25%, towers 19.5 m, the beam and the Governor balls, on the signed v05 base (Art's locks v05: L31, L32, L33; only the exhaust stays DRAFT). Top row: the locked grey box from the ground, the Pulpit and 110 m. Under it, Codex paint-overs over those renders, each with an Art pass, in 3 directions. They design detail only: Blender stays the shape master, and where Codex let an outline drift, the grey box wins. A: Ancient stone + dark bronze, carved blocks worn smooth, circle and plus glyphs, bronze crown, balls, caps and bands. B: heavy cast iron, flanged tower sections, bolt rows, cast ribs, rust and soot. C: the mix, old carved stone and bronze repaired with bolted cast-iron plates, straps, caps and hoops.",
   "title": "Engine detail paint-overs v01: 3 material directions"
 }
