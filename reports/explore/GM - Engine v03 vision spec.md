@@ -7,6 +7,24 @@
 
 ---
 
+## AMENDMENT 1 (GM 12-04, after Art's profile check): option A. This overrides §1a, §2a, §2c and §2d where they differ
+- **My §1a was wrong.** It ignored the terraces v02 landing (2.2 m, out to o −5), the Step1 riser with its Drive parts, and the Pulpit's back (o −2.4). Following it would FAIL §4.1. Art caught it.
+- **The profile is now option A:**
+  - **Terraces v02 is kept EXACTLY up to 4.4 m:** the Intake 0.4 + 2×0.9 to 2.2 m, the 2.2 m landing, the Step1 riser 3×0.733 with its Drive parts, to the 4.4 m landing.
+  - **The body starts at the 4.4 m landing** (o −6.2, leaving a 0.6 m tread) and rises to the **summit edge at o −17.5, 22 m**: about **57° overall**.
+  - The courses are the same as §1a (Compression 0.75 / Power 0.6 / Exhaust 0.44), each with a **setback ≈ 0.64 × its height**.
+  - **The play floor has 0 changes.**
+  - Steeper reads taller. GM accepts it.
+- **Surface height now:** **h ≈ 4.4 + (|o| − 6.2) × 1.56**. That gives o −13 → 15.0 m and o −16 → 19.7 m.
+- **The summit is 12 × 12 m (half 6.0).** The towers' centres move to **4.5 m from the engine centre**, so each tower's outer face is flush with its summit edge and rises straight out of the face's top. The Governor's ball ring (radius ≤ 2.5) clears the towers by 0.5 m.
+- **Cylinder 1 shows (this replaces hatch H1):**
+  - At o −10, the face is now only ~10.3 m high, but head 1 is at 13.05 m, so it would stick out of the face.
+  - So the **Heart Court runs back to o −11** (x ±4.5, floor = the 4.4 m landing, open to the sky). **Cylinder 1 stands in the open in the court behind the flywheel**: a giant cast column from the court floor to its head at 13.05 m. Its head cap may stand proud of the court's back wall (~11.8 m).
+  - This answers "where is the piston?" in plain sight.
+  - **Hatches H2–H4 are unchanged in job and look:** H2 at o −13 (~15.0 m), H3 at o −16 (~19.7 m), H4 at the summit edge.
+  - Head 1's cap glows in its turn of the 1-3-4-2, like the hatches.
+- **The x-ray, cylinder positions, Pulpit, lever and stairs are unchanged.** The bigger court only removes mass (Systems: no blocker type). The Unity check on the Pulpit camera arc still applies.
+
 ## 0. The idea in one line
 **Each face is one engine stood on its end, and the god is tall enough that the Master is a speck at its feet.**
 - From bottom to top, each face reads up a single **centre line**:
