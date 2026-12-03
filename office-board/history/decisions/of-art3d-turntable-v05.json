@@ -1,4 +1,6 @@
 {
+  "choice": "other",
+  "decidedAt": "2026-12-03T21:32:54.339Z",
   "dept": "art3d",
   "details": [
     "Systems: speeds unchanged (0.4 / 0.8 / 1.2 / 2.4 / 4.8 items/s). The hold can't be longer than this: the finger only reaches 30° either side of the target, and a longer finger would need a new clash check.",
@@ -25,6 +27,7 @@
       "src": "img/art3d-turntable-v04-v05-corner.gif"
     }
   ],
+  "note": "Can we try to make the arm stay the same length ?  Now it looks not mechanical when the arm is stretching in and out like that. Can we try to make tinrealistically mechanic as much as possible",
   "options": [
     {
       "detail": "",
@@ -41,7 +44,7 @@
   "question": "Does the drop feel calm enough now?",
   "recommended": "approve",
   "report": "office/art 6f777175, reports/art/turntable-v05/log.md (Systems Turntable rules; GM round 2 APPROVED)",
-  "status": "pending",
+  "status": "revise",
   "summary": "Your fix to the picked Turntable (A, meshing): \"doesn't need to rush... wait for the ore to rotate over the destination first and extend the arm out a bit so it feels like a drop more.\" Now the hinged finger swings fully out, the tong glides over the target and holds still there while the ring keeps turning, then the rod dips 0.1 m, the jaws open and the ore falls the last 0.2 m; then the finger folds back along the rim. The ring never stops, so the speeds don't change. The wait depends on the tier: 1-2 tongs hold about 0.4 s, 3 tongs (shown here) 0.31 s, and the 6-tong full ring 0.14 s, because its next tong arrives soon after. GM sent v04 back because its hold still read as rushed, and approved v05 in round 2. Picture 1 is the sheet (six frames of the drop plus the timing table), picture 2 is the close-up loop, picture 3 the 90° corner, and picture 4 shows v04 beside v05.",
   "title": "Turntable v05: the calm drop (GM approved)"
 }
