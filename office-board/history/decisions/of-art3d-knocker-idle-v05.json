@@ -1,4 +1,6 @@
 {
+  "choice": "approve",
+  "decidedAt": "2026-12-03T21:21:18.406Z",
   "dept": "art3d",
   "details": [
     "The smash and punch videos are made by AI (Wan 2.2 14B, 6.2 GPU minutes on our own PC, no credits). The AI bends the hammer during the smash, so these clips are for timing only; the real animation is keyframed by hand on the rig.",
@@ -23,6 +25,7 @@
       "src": "img/art3d-knocker-punch-idle-v05.gif"
     }
   ],
+  "note": "",
   "options": [
     {
       "detail": "",
@@ -39,7 +42,7 @@
   "question": "Is this the Knocker's idle pose?",
   "recommended": "approve",
   "report": "office/art 35ecaf85, reports/art/tripo/prod-v01/animref2/idle_v05/ (GM round 1 APPROVED)",
-  "status": "pending",
+  "status": "decided",
   "summary": "Your fix to v04: the right foot was lifted, and an idle can't have a foot off the ground. Now both soles sit flat on the floor. The straight leg on the hammer side takes the weight, and the other knee bends forward so its whole sole reaches the floor. The hammer block still rests on the floor. Art 3D checked every frame of a new 3-second breathing loop (only the upper body breathes and sways, the legs stay locked): the foot gap is 0.000 m in all 90 frames. The smash and punch AI test videos were re-run from the fixed idle. GM approved it in round 1. Picture 1 is the sheet (your concept, v04 with the lifted foot in red, v05 front / 3/4 / side, the breathing loop, smash and punch frames), picture 2 is the breathing loop, and pictures 3 and 4 are the smash and punch.",
   "title": "Knocker idle v05: both feet planted (GM approved)"
 }
