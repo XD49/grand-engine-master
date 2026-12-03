@@ -24,7 +24,7 @@ FACTORY ──makes──▶ hot bricks, rivets, guns, tractors, trains ──�
 |---|---|---|---|---|
 | 1 | **Salvage** | Scrap from the Siphons' hoards: bolts, chain, plate | Any raid, any Pressure | The Master's basic gear; small factory upgrades |
 | 2 | **Fittings** | Whole Ancient parts: valves, bearings, gauges, still good | Pressure 3+, Sumps, ruins | Mid gear; most factory quality-of-life |
-| 3 | **Relics** | Ancient master-work: a governor ball, a die from a Casting Wheel | Pressure 5, the Seizer, dig sites | Top gear; the best factory unlocks; side 4 (the Deep) restores them |
+| 3 | **Relics** | Ancient master-work: a governor ball, a die from a Casting Wheel | Pressure 5, the Deadblock, dig sites | Top gear; the best factory unlocks; side 4 (the Deep) restores them |
 
 The factory **cannot make** any of them. From T6 on, research needs some finds as well as parts (Systems' 50 : 50 rule).
 
@@ -84,7 +84,7 @@ This is the director's big lever: **the best comfort features come from the fiel
 | A steam tractor | **Tractor** (a traction engine) | Side 2 | Carries bricks, haul and the Master; a moving warm spot |
 | Rail | **Tank engine**, **Armoured train** | Side 3, side 4 | See the Structure notes §3 |
 
-Not "Crawler" (the Seizer's look is the low crawler) and not "Tender" (the Siphon lore uses tenders).
+Not "Crawler" (the Deadblock's look is the low crawler) and not "Tender" (the Siphon lore uses tenders).
 
 ### 3d. Call-downs (made in the factory, picked before a raid)
 The call-downs already exist (Power Stroke, Service Crate, Magneto...). The factory **stocks** them: each costs parts to load. More stock means more calls on a raid.
@@ -107,5 +107,5 @@ The call-downs already exist (Power Stroke, Service Crate, Magneto...). The fact
 ## 6. Systems' numbers (12-03): `wt-systems` *Factory and raid numbers v01*, *Game structure v02* (2bec8dc)
 - **Hot bricks:** base warmth 90 s outside, +180 s per brick; coats ×1.25 / ×1.5. **Warm spots stop the timer:** craters, halts, the Tractor, trains. Pressure 1 needs 2 bricks; Pressure 5 needs 4 plus a coat. **No timer before T3:** the hour-1 nests sit on warm craters.
 - **Rare ore by face:** every face's ground is richest in one rare ore (Nickel, Graphite or Mica), with thin seams everywhere, so no open order dead-ends.
-- **Lore for the warm craters (GM, PROPOSED):** old Ancient fire pits where a god's heat still leaks up. This fits the Warm Crater the Seizer leaves (P5-2).
+- **Lore for the warm craters (GM, PROPOSED):** old Ancient fire pits where a god's heat still leaks up. This fits the Warm Crater the Deadblock leaves (P5-2).
 - **Flag (not fixed):** there are 4 faces and 3 rare ores. Which face has no rare ore of its own (the start?) is for Systems to say.

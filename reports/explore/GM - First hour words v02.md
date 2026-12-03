@@ -1,6 +1,6 @@
 # GM: First hour words v02
 
-**v02 (2026-12-03): the director's rule, said three times: no Seizer in the first hour or at the factory.** The first meeting is on side 2, on the expedition raid (see `GM - The Seizer arc v02.md`). The ~42 Seizer lines and codex moment 10 move there. Hour 1 keeps only the far-off missing beats when nest 2 falls (Sound; no words). v01 is kept.
+**v02 (2026-12-03): the director's rule, said three times: no Deadblock in the first hour or at the factory.** The first meeting is on side 2, on the expedition raid (see `GM - The Deadblock arc v02.md`). The ~42 Deadblock lines and codex moment 10 move there. Hour 1 keeps only the far-off missing beats when nest 2 falls (Sound; no words). v01 is kept.
 
 **Grand Mechanist, 2026-12-03 (overnight).** GM's part in Systems' **first-hour script** (`wt-systems/reports/explore/Systems - First hour script v01.md`, Systems lead): hint words and first-sight moments. **PROPOSED; UI sets the final words and sizes.** Rules kept:
 - plain engine words;
@@ -26,7 +26,7 @@ Voice: a working man talking to himself (UI's ladder).
 | ~30 | Herald Knocker seen | "Knocker. It goes for the engine." | Short form of Systems' `knocker` hint. |
 | **~31** | **The engine learns to strike** (M) | Line: **"The engine learns to strike."** Hint after: "At the Pulpit: aim at the Sump, rev, shift." | Sentence case, not the old caps "THE ENGINE LEARNS TO STRIKE". Needs a Sound sting. |
 | ~32–38 | Nest cleared | **"Sump cleared."** (DECIDED on-screen word) | No reward roll, no "!" (C2). |
-| ~42 | Nest 2 falls (Knocker pair + Glowplugs) | *no line* | Far off, the missing beats sound once: the only Seizer hint in hour 1. Sound carries it. |
+| ~42 | Nest 2 falls (Knocker pair + Glowplugs) | *no line* | Far off, the missing beats sound once: the only Deadblock hint in hour 1. Sound carries it. |
 | any | Dark (0%) | "The engine is dark. Crank it." Then, after the catch: "**Stitch** the crack: feed it parts." | Uses the jump start (DECIDED A) and GM's mend pick (Stitch). U4 still owns the L0 words. Never "GAME OVER". |
 | any | Meltdown hint | Keep "Too hot: shift sooner, or feed less coal." | Fine as is. |
 
@@ -43,9 +43,9 @@ Voice: a working man talking to himself (UI's ladder).
 10. **Optional lore find:** old **Ancient stitch rows** on the engine's iron (if Stitch is picked), or the Master's dead machine by the court (if Master take C is picked).
 
 ## 2b. Moved to side 2 (the expedition raid, meeting 1)
-- **First sight:** the hint **"Too big. Not today."**; codex page **"The Seizer"** with one line: *"Not yet."* (was moment 10 at ~42).
+- **First sight:** the hint **"Too big. Not today."**; codex page **"The Deadblock"** with one line: *"Not yet."* (was moment 10 at ~42).
 - **"Hit the firebox door."** is held for the hunt (meeting 2, side 3), when the player has tools to open the plates.
-- **"The Seizer is still."** goes with the first kill (meeting 2).
+- **"The Deadblock is still."** goes with the first kill (meeting 2).
 
 ## 3. For the owners
 - **UI:** final words and L-levels. Check that "The engine learns to strike." fits the hint slot.

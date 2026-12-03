@@ -56,8 +56,8 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 
 - **Model (12-03, not final):** the AI model route is being tested through production on the director's own Tripo Knocker (clean-up, Blender rig, animations, Unity check). The model pick is not final; the look rows above stand.
 
-## 5b. The Seizer (giant rung; name DECIDED 12-02 of-gm-names-4; look v1 DECIDED 12-03)
-- **Director direction 12-03 (chat to GM): a three-meeting arc, not an end-of-side-1 boss.** (1) Met on exploration raids in the Wilds while too weak: leave it, or fight and die at once. (2) Later (GM: side 3), hunt it with gadgets made from its own drops, Bile Titan style. (3) Side 4: it comes with the raid, in the Vigil. Working-out PROPOSED in explore/GM - The Seizer arc v01. **This replaces "a nest guard from the second nest on" (D17 B); size, look and name stay.** The built nest-2 Seizer beat (~42 min) must move (Systems).
+## 5b. The Deadblock (was the Seizer; giant rung; name DECIDED 12-03 of-gm-seizer-rename; look v1 DECIDED 12-03)
+- **Director direction 12-03 (chat to GM): a three-meeting arc, not an end-of-side-1 boss.** (1) Met on exploration raids in the Wilds while too weak: leave it, or fight and die at once. (2) Later (GM: side 3), hunt it with gadgets made from its own drops, Bile Titan style. (3) Side 4: it comes with the raid, in the Vigil. Working-out PROPOSED in explore/GM - The Deadblock arc v01. **This replaces "a nest guard from the second nest on" (D17 B); size, look and name stay.** The built nest-2 Deadblock beat (~42 min) must move (Systems).
 - **Decided (size card, option B, 2026-12-02):** a giant nest guard **from the second nest on**. The first nest keeps its herald Knocker.
 - **Look: v1, the low crawler (DECIDED, director, 12-03):** a four-legged crawler like a dragon, with crab claws raised like a scorpion's. Art's refined sheet is on the board as of-art-seizer-v1-refined (still open): ~9 m long, back ~3.5 m high, claws raised to 8-10 m, ~5 m wide; the firebox door low in the chest (~2.3 m up), with a climb from the tail along the back of cylinder heads.
 - **Shape (GM, Systems and Art agree):** 8-10 m tall, ~5 m wide, ~9 m long side-on; a walking engine block with a high hump of dead cylinder heads; never a cube. **GAP (12-03, not fixed):** "8-10 m tall" and "a high hump" were written for the old upright block. With v1 the 8-10 m is the raised claws and the back is ~3.5 m (Art's sheet). The engine-block lore (dead cylinder heads along the back) still fits. Art and Systems confirm when the refined sheet is decided.
@@ -70,7 +70,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
   - it is slow and heard first;
   - it smashes through building gaps;
   - its weak spot is the **firebox door**, at chest height or lower and the brightest thing on its body.
-- **Name: "the Seizer" is DECIDED** (director, of-gm-names-4, 12-02; the Locked row is pending at home).
+- **Name: "the Deadblock" is DECIDED** (director, of-gm-seizer-rename, 12-03): a dead Ancient engine block that walks. It replaces "the Seizer" (of-gm-names-4, 12-02), which no longer fit the crab-claw look. Its grab still **seizes** a face. Code names (`seizer_*`) are Home's.
 - **Still PROPOSED:**
   - the violet firebox `#A86CFF` waits for the colours card (it changes art-colours).
 - Full working page: `05b - Giant rung (PROPOSED).md`.
@@ -99,7 +99,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
   - **Glowplug** = flat arrow; **A (DECIDED): a low finned wolf with a plug head**;
   - **Knocker** = block; **A (DECIDED): one giant hammer arm**.
 - **Raiders get no stripes** (Art rule, engine list L22, 12-03; PROPOSED in the book until confirmed: the stripe is the Master's).
-- **Size ladder: DECIDED, option B** (director, size card, 2026-12-02): **Siphon 1.3 m < Master 1.8 m < Glowplug ~3 m long < Knocker ~5 m < Seizer 8-10 m.** The old ladder (Glowplug 0.9 / Knocker 2.0) is replaced. Systems sets the toughness for each rung; Art updates the sheets. The shapes (hunch / arrow / block / hump) are unchanged.
+- **Size ladder: DECIDED, option B** (director, size card, 2026-12-02): **Siphon 1.3 m < Master 1.8 m < Glowplug ~3 m long < Knocker ~5 m < Deadblock 8-10 m.** The old ladder (Glowplug 0.9 / Knocker 2.0) is replaced. Systems sets the toughness for each rung; Art updates the sheets. The shapes (hunch / arrow / block / hump) are unchanged.
 - **One light each, one colour each:**
   - Siphon lantern amber `#FFB04A`;
   - Glowplug tell tip orange `#FF7040` (eyes dim ember `#B8452E`);

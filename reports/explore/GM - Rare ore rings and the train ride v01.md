@@ -14,7 +14,7 @@ The regions are already decided (12-03): **Home, the Outskirts, the Wilds, the D
 | **Home** (the warm ring) | 0 to ~0.1 km | **None.** Iron, copper, coal only | On foot | Base raids |
 | **The Outskirts** | ~0.2 to 0.6 km | **Thin seams** (small, run out fast). Enough to start a tech, not to run it | On foot with bricks, or the Tractor | Pressure 1–2 |
 | **The Wilds** | ~0.6 to 1.5 km | **Good seams.** Where outposts with a warm halt go | The Tractor, then the first trains (T8) | Pressure 3–4, nests |
-| **The Deep** | ~1.5 to 3 km | **Rich seams**, the only ones that can feed a face's load | **Train only** (heavy and armoured trains, T10–T11) | Pressure 5, the Seizer, the Faults |
+| **The Deep** | ~1.5 to 3 km | **Rich seams**, the only ones that can feed a face's load | **Train only** (heavy and armoured trains, T10–T11) | Pressure 5, the Deadblock, the Faults |
 
 - **Each face's richest ore lies out along its own direction** (Systems v02: each face is richest in one of Nickel, Graphite, Mica). The map reads as four wedges times four rings.
 - **This replaces Systems' "next seam 15–25 m further out"**, which is too near to feel like a trip. Seams step out ring by ring instead.

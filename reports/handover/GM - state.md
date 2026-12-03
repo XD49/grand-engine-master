@@ -216,3 +216,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-03: Systems' base-death numbers (c2b6bd2) are added to the Seizer arc note. Flag: post-game bronze per kill depends on the open bronze-model pick.
 - 12-03: OL job (director rule, said 3x: no Seizer in hour 1 or at the factory; meeting 1 = side 2, expedition raid). New First hour words v02 + Seizer arc v02 (v01s kept); board v8 moves meeting 1 from T3 to T5 (side 2), hunt tools noted at T6.
 - 12-03: OL job: Seizer new names v01 (10 names; top: Deadblock, Wrecker, Bellcrank, Dog). Nothing renamed elsewhere.
+- Seizer -> Deadblock (director 12-03); old docs keep the old name as history. Renamed in: Deadblock arc v02 (new file; Seizer arc v02 kept), First hour words v02, Factory and raid, Rare ore rings, ch5, ch6 Names, board v9. Not touched: code ids (Home), older GM notes, built WB pages/scripts, ch11 log, Sound/Systems files.
