@@ -5,6 +5,18 @@
 - **Systems** is checking feasibility and cost. This note is the look only.
 - Any Art mock-up waits for Systems' yes.
 
+## AMENDMENT 1 (12-04, Systems: feasible, MEDIUM cost, replaces the plain dither fade)
+- **How it's built (Systems):** reuse FCamCut's **Section shader**. The cut box follows the camera-to-Master line; the stone inside it is cut away; the relic stays solid and running.
+- **What this changes in my look (GM agrees, it's better):**
+  1. **No dither, no course-line ghost.** It's a clean section cut, with a **dark, rough "cut face" fill** on the cut stone so it never looks hollow or shows sky between the arms. The thin **dark-bronze section line** stays at the cut edge (the REV x-ray language, now exactly the same shader).
+  2. **No 50% fade on cast parts.** It's replaced by a **silhouette outline of the Master and the cursor** when a cylinder bank hides them (Systems' pick).
+  3. **The stairs in the box:** the cut face fill shows the tread edges where the box slices the flights. Art checks this in the mock-up.
+- **Art rules (Systems):**
+  - **every stone surface uses the Section-compatible stone material**: courses, terraces, court walls, summit, tower shafts, **and the ruin Choke stone**;
+  - the mechanism stays on its own materials;
+  - the inside doesn't need full modelling; the cut-face fill covers it.
+- **Unchanged:** stone goes and cast stays; the beat comes from the real relic; in the ruin the Choke is cut away to show the still, buried engines; the name "Heart view" (PROPOSED).
+
 ## 0. The rule in one line
 **Stone fades; cast metal stays.** This is the signed lore ("the heart never broke; the stone body fell") made into a camera rule. The fade shows the player exactly the part of the god that survived.
 - **It's a material rule, not a list of parts.** Every Ancient part made of **cast iron or dark bronze** stays; every **stone** part fades. Art tags by material, and new parts follow automatically.
