@@ -24,3 +24,4 @@ They also want Factorio-style outposts that all keep producing, and to see thing
 - Building needs a plan approved first; see [[plan-needs-approval]].
 - Save/load is blocker #1.
 - 2026-12-03: Coder 1 asked for a tech view of the combined plan (answer only) → reports/explore/Coder 1 - Valheim + Factorio world plan (tech view).md; the Lead commits it and briefs the director. Shared-memory mirror for the office: reports/shared-memory/ (07f0314).
+- **2026-12-03 director: "Rebuild first".** Order is now: factory rebuild (Coder 1 golden numbers ~0.5 wk + sim/view split on the 240 m map ~3 wk, merge only when bots match) → Milestone 1 → save/load + seed world + outposts. No new factory features from Coder 1 during the rebuild. Locked row world-rebuild-first (c49cef3).

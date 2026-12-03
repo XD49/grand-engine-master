@@ -20,7 +20,7 @@
 - [Lead token management](lead-token-management.md) — pace to ~100% weekly by reset; hourly token-watch task messages the Lead; clear big chats (RC off first)
 - [Approval Board](approval-board.md) — director's phone board (v96); Lead seeds cards in db `decisions`, reads answers back (check status=decided!); 12-03: heat A1 built, open asks in session log 2026-12-03-heat-a1-and-office
 - [Cards need visuals](cards-need-visuals.md) — no text-only cards for visual decisions; director wants mockups ("Presentation please")
-- [Milestone 1 loop](milestone-1-loop.md) — first playable POLISHED factory + raid-defence loop before anything else; plan v3 in reports/Lead - Team working plan.md
+- [Milestone 1 loop](milestone-1-loop.md) — (after the factory rebuild, 12-03) first playable POLISHED factory + raid-defence loop before anything else; plan v3 in reports/Lead - Team working plan.md
 - [Game length](game-length.md) — 8-12 h factory + 8-12 h fighting = 16-24 h to wake the engine, then open-ended; east breach ~2 h in, not minute 20
 - [Lock, then build](lock-then-build.md) — approved working plan: lock design before code; tracks first-10 → engine → fight feel; parked list; max 5 answer-first cards
 - [Engine objectives sheet](engine-objectives-sheet.md) — update the engine objectives page with every engine decision, same turn
@@ -38,4 +38,4 @@
 - [Housekeeping needs no OK](housekeeping-no-approval.md) — clear chats after handover, review coder branches without asking; still ask for plans/design/deletions
 - [Office PC / work account](office-pc-work-account.md) — office = GM/Systems/Sound/UI/Art (2D+3D) (overflow, back home after reset); World Book approved w/ changes (art+sound in every chapter, depts cross-check each other); board export for onboarding
 - [Office decisions not applied](office-decisions-not-applied.md) — director's office-studio decisions get locked/logged but not briefed to home coders until the director says
-- [Valheim-size world](valheim-world-size.md) — Valheim-style world (seed, rings, 64 m zones), test 3-5 km first; Factorio-style live outposts + map; 240 m still locked
+- [Valheim-size world](valheim-world-size.md) — Valheim-style world, test 3-5 km; Factorio-style outposts; REBUILD FIRST (sim/view split) then Milestone 1, then world
