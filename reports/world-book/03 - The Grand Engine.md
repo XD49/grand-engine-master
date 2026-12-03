@@ -1,6 +1,6 @@
 # World Book 3: The Grand Engine
 **Lead:** GM. **Joint with:** Art, Sound. **Cross-check:** Systems, UI. Draft, 2026-12-02.
-Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. Every part has its lore, its game job and its look. Measurements are the grey box v07 values unless marked.
+Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. Every part has its lore, its game job and its look. Measurements are the grey box v07 values unless marked. **M1 engine = Engine v03b Open Bore (12-04); see `explore/GM - M1 engine truth check v02.md` for the rows that change.**
 
 ---
 
@@ -69,7 +69,7 @@ Seen from outside, facing one face. Locked positions; lore and look are DRAFT fr
 ## 4. From ruin to whole (DRAFT stages, Design v1 §2)
 | Stage | When | What you see |
 |---|---|---|
-| 0. Ruin | Start | Broken steps and rubble; the crown in pieces at the north foot; three towers broken stubs, the south one cracked; **three cuts choked with fallen tower stone (the Choke, PROPOSED name), the south engine frozen in its open cut** (Open Bore look target; **M1 on grey box v07 has no open cuts: the M1 ruin is light, colour and sound only**, road map 12-04, GM truth check T2) (Engine ruin v04, Art APPROVED 12-04); frost on everything; script dark |
+| 0. Ruin | Start | Broken steps and rubble; the crown in pieces at the north foot; three towers broken stubs, the south one cracked; **three cuts choked with fallen tower stone (the Choke, PROPOSED name), the south engine frozen in its open cut** (**the M1 engine is Engine v03b Open Bore** (director 12-04, home baaa943), so the cuts and the Choke ship in M1; GM truth check v02 T2) (Engine ruin v04, Art APPROVED 12-04); frost on everything; script dark |
 | 1. First fire | First ignition (~0:02) | The south quarter is restored clean in one short moment, its tower lit; the south arm runs |
 | 2–3. More sides | Each side you open (by breach raid; this is a different clock from heat, GAP 4) | That quarter rebuilds: steps clean, rubble gone, tower whole and lit, its dot row glowing |
 | 4. Whole | Fourth side | The last quarter rebuilds; **the crown goes back on and lights**; the full pyramid silhouette |

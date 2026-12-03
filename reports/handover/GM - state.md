@@ -328,3 +328,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-04 Director: no Smelter in M1 (10 kinds); dropped from M1 names. Keep work/reports short (tokens).
 - 12-04 Director order: no dept-to-dept messages; report only to OL, OL routes all (incl. Art reviews). Keep lean.
 - 12-04 brief 10: World-scale rules check v01 (13 rows; needs director: Deadblock nest, rebuild camera/freeze, early travel tier)
+- 12-04 brief 11: A2 Deadblock token d7f92234; B7 rebuild camera proposal d7fe0122; C11 truth check v02 vs v03b (T2 fixed, T4/T5/T8 open)

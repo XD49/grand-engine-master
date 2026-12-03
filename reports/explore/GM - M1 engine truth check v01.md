@@ -1,3 +1,5 @@
+> **SUPERSEDED 12-04 (brief 11 C11):** the M1 engine is now Engine v03b Open Bore. See `GM - M1 engine truth check v02.md`.
+
 # M1 engine truth check v01: World Book ch3 vs grey box v07
 
 **Grand Mechanist, 2026-12-04.** This is the GM's NOW job (M1 road map da6417f).
