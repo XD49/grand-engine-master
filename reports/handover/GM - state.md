@@ -314,3 +314,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-04 Director board answers: Gantry/Hoist SIGNED in 06 - Names (option D); Heart view REJECTED banner; wrote explore/GM - Engine ruin v05 spec.md (silhouette damage + 3 see-behind ideas for Art+Systems); Knocker keyframing cleared (Art 3D).
 - 12-04 Ruin v05 spec amended: §B agreed with Systems (23d6092a): Look round + Chalk line (pick) / Plan cut fallback, inset+high view dropped, card text B5; §A takes Systems' bounds (terrace-edge breaks dropped, Debris layer).
 - 12-04 Ruin v05 spec: High view back on the card as B (Systems f843b38c: LOW, strongest); COL_Engine-unchanged + no-false-path rules added to §A3; mock-ups now 6 frames.
+- 12-04 Knocker anim v06 r1 (office/art 3a544813): NOT APPROVED, walk only (hammer double-bounce + 5 cm drag 24-31 -> one arc >=0.2 m; hammer settle 4-5 cm deeper + 8-10 deg shoulder lean at 12). Smash/punch/idle PASS.
