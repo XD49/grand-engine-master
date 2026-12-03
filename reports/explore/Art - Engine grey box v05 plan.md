@@ -1,6 +1,6 @@
 # Art - Engine grey box v05 plan (Art, 2026-12-03)
 
-The director's note on v04: "can the fly wheel at the front be a bit bigger?" PROPOSAL until signed.
+The director's note on v04: "can the fly wheel at the front be a bit bigger?" SIGNED 12-03 at 1.25x (see the end).
 
 ## Outputs
 - Sheet: `reports/art/engine_greybox/engine_greybox_v05_flywheel.png` shows the 3 sizes side by side, each from the ground (third person), from the Pulpit, and front-on.
@@ -33,3 +33,6 @@ The director's note on v04: "can the fly wheel at the front be a bit bigger?" PR
 
 ## For LD
 Only the wheel grows. If 1.25x or 1.5x is picked, widen the L12 flywheel pocket to the new side reach.
+
+## SIGNED (2026-12-03)
+The director, on the board via the Lead: **1.25x (8.5 m)**, and the engine shape is SIGNED. This is locked as L12 and L30 in `reports/art/codex/engine/engine_concepts_locked_v03.md`. The DRAFT items (crown, beam, corner towers and the rest) stay DRAFT. Next: step 2, the silhouettes.
