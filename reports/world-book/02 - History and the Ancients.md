@@ -37,7 +37,7 @@ The Ancients counted time in **strokes and revs**, so the book splits their hist
 - **Worship was tending:** feeding, cranking, timing, listening. A priest was a mechanic.
 - **Their prayer is the firing order 1-3-4-2.** Their days were counted in strokes and their years in revs.
 - **They wrote in timing marks, not letters** (style C; Lexicon rule for the Lectern plates). Their script is dots, notches and tick rings.
-- **They never made faces or figures.** Their holy shapes are the circle (the bore, the flywheel) and the plus (the four strokes, the four arms). (DRAFT, from the Art rule "no faces or figures", names batch 2 §2.)
+- **They never gave themselves faces.** In murals they carved people whole, in profile, small and always at work, with a plain circle (a bore) for a head: the gods had no faces, so neither did their tenders (director, SIGNED 12-04; look brief v03 §3c). Their holy shapes are the circle (the bore, the flywheel) and the plus (the four strokes, the four arms). No letters.
 - **Their sin was not stopping** (DRAFT moral thread, Lore v0 §5). Every good ship at the right gear is the virtue; every meltdown is a small echo of the Great Burnout.
 
 ### What they built (Locked styles, with the place each style lives)
@@ -91,7 +91,7 @@ GM hooks for Sound:
 ## 8. PROPOSED (new, for cards)
 - **P2-1. The five ages** named after the four strokes plus the Stall (§2).
 - **P2-2. Three story carriers** in the world: tally walls, service plates, unfinished works (§3).
-- **P2-3. The Ancients never made figures.** Holy shapes are only the circle and the plus (§3); this turns an art rule into lore.
+- **P2-3. They never gave themselves faces** (replaces "never made figures"; director, SIGNED 12-04): faceless figures in murals; holy shapes are the circle and the plus (§3).
 
 ## 9. GAPS
 1. **"The Ancients" is not a locked name.** It is used everywhere and is plain, but no row locks it. hm-style says the Ancients get mythic names: should they have a name of their own for themselves? (Names, ch6.)

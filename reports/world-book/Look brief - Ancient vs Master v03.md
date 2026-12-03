@@ -29,7 +29,7 @@ They want anyone to tell at one look **"this is Ancient"** from **"this is the M
 - **Marks:**
   - **The circle** stands for the bore and the flywheel: the god's body.
   - **The plus** stands for the four strokes and the four arms: the cycle.
-  - **Writing is timing marks only:** dots, notches and tick rings. No letters. **Figures appear in murals** (director 12-04), with **no faces** (GM, PROPOSED), see §3c.
+  - **Writing is timing marks only:** dots, notches and tick rings. No letters. **Figures appear in murals, faceless** (director, SIGNED 12-04), see §3c.
 - **How it broke (the Burnout):**
   - The gods were pushed past the redline, and their cylinders burst.
   - The Grand Engine's **heart never broke** (its cylinders, crank, flywheels and Casting Wheels). **Its stone body fell:** the steps, towers and crown.
@@ -66,7 +66,7 @@ They want anyone to tell at one look **"this is Ancient"** from **"this is the M
 | 4 | **Joins you can't see** (dry-fit seams, sunk cramps). | **Joins you can't miss** (bolts, rivets, welds, straps). |
 | 5 | **Stone + dark bronze**: dark all over, green only under drips, gold only where touched. | **Steel** (forged grey, never near-black) + the **yellow/black stripe**. **SIGNED 12-03:** paint in the stripe colours only, worn through at the handles; everything else is bare steel. |
 | 6 | **Ruined by time:** missing pieces, rounded edges, cracks in rays from the burn, frost in every crack, ash at the feet. Nothing is clean. *This fixes the too-new look.* | **Worn by use:** fresh fixes on old dents, scorch near fires, chipped paint at handles. It's used every day, not ancient. |
-| 7 | **Circles, pluses and tick rings, plus faceless figures in murals** (director 12-04; the faceless part is PROPOSED, §3c). People are small, identical and always at work, with a plain circle for a head. Never a letter. | **No Ancient marks.** Only the stripe and plain stencils. |
+| 7 | **Circles, pluses and tick rings, plus faceless figures in murals** (director, SIGNED 12-04, §3c). People are small, identical and always at work, with a plain circle for a head. Never a letter. | **No Ancient marks.** Only the stripe and plain stencils. |
 | 8 | **Symmetric and sacred:** built to a plan round the circle and the plus. | **Asymmetric and practical:** built where it was needed, in the order it was needed. |
 
 **The quick test:** if the joints are hidden and only the edges are worn, it's Ancient. If you can count the bolts, it's the Master's.
@@ -93,7 +93,8 @@ They want anyone to tell at one look **"this is Ancient"** from **"this is the M
 
 **For Art (paint from this):** a giant round mural of tick-mark rings round a centre circle, quartered by a plus. Every mark is the same small hand-cut notch, so it reads as one huge rosette from afar and as thousands of chisel cuts up close. The outer rings bunch tighter and stop mid-ring, with a bronze chisel left in the last cut.
 
-## 3c. How the Ancients drew themselves (PROPOSED; figures allowed in murals, director 12-04)
+## 3c. How the Ancients drew themselves (figures allowed in murals, director 12-04)
+- **SIGNED 12-04 (director "Yes"): faceless figures,** whole, in profile, a plain circle for a head, the same hand-span size, always at work. The mural order below stays PROPOSED.
 - **Figures, but no faces.** People are drawn whole, in profile, but the head is a **plain circle, a bore**. The gods had no faces and never spoke, so the Ancients never gave themselves one. Faces stay out; that keeps the murals eerie and our own, not Mayan.
 - **Always the same small size**, about a hand-span tall, cut with the same human chisel line. Next to a god they are tiny, and in a crowd they are hundreds of identical figures. The scale *is* the worship.
 - **Always at work, never at rest:** cranking, feeding, carrying fire hand to hand in long lines, kneeling with an ear to the god (listening), carving the Run walls.
