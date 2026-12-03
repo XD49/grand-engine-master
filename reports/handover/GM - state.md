@@ -316,3 +316,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-04 Ruin v05 spec: High view back on the card as B (Systems f843b38c: LOW, strongest); COL_Engine-unchanged + no-false-path rules added to §A3; mock-ups now 6 frames.
 - 12-04 Knocker anim v06 r1 (office/art 3a544813): NOT APPROVED, walk only (hammer double-bounce + 5 cm drag 24-31 -> one arc >=0.2 m; hammer settle 4-5 cm deeper + 8-10 deg shoulder lean at 12). Smash/punch/idle PASS.
 - 12-04 Knocker anim v07 r2 (office/art 48a7a1ff): APPROVED (one hammer arc, 4.4 cm hammer settle + lean). Told OL -> board.
+- 12-04 OL: director builds the Knocker themself from zero; v07 anim card withdrawn; Knocker reviews leave the GM loop. Knocker lore + design rules stand.
