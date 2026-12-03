@@ -1,0 +1,56 @@
+{
+  "choice": "t195",
+  "decidedAt": "2026-12-03T16:02:37.436Z",
+  "dept": "art",
+  "details": [
+    "19.5 m, one step below (5.6 m under the crown top): the towers start to sink into the side frames.",
+    "21.3 m, AS YOU DREW IT (ART PICK, 3.8 m under the crown top): the caps line up with the Governor balls from the front, the crown is clearly the tallest point, and the towers still frame it.",
+    "23.2 m, halfway (1.9 m under the crown top): the caps crowd the Governor balls.",
+    "25.07 m, level with the crown top: towers and crown merge into one block, as at +50% on v06.",
+    "Why 21.3 m and not ~23 m as I first read it: Art measured your drawing against the 110 m camera at the front towers' depth. The front towers stand nearer the camera, so their real height is lower than they look on screen.",
+    "The beam reads at all four heights. From the Pulpit, the towers fill the view at every height.",
+    "Still open: the beam (D4) and the Governor balls (D3b) are DRAFT. Approve them with this, or keep them open?",
+    "Next after your pick: the detail paint-overs (Ancient stone + dark bronze, heavy cast iron, a mix), about 1%."
+  ],
+  "images": [
+    {
+      "caption": "Four tower heights x five views; your v06 drawing in the top right.",
+      "src": "img/art-engine-greybox-v07.png"
+    }
+  ],
+  "note": "Director in chat: \"i approve\". Read by the Lead as also signing the beam (D4) and Governor balls (D3b).",
+  "options": [
+    {
+      "detail": "Art's pick",
+      "id": "t213",
+      "label": "21.3 m, as drawn"
+    },
+    {
+      "detail": "",
+      "id": "t195",
+      "label": "19.5 m, one step lower"
+    },
+    {
+      "detail": "",
+      "id": "t232",
+      "label": "23.2 m, halfway"
+    },
+    {
+      "detail": "",
+      "id": "t251",
+      "label": "25.07 m, level with the crown"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on the picture)"
+    }
+  ],
+  "order": 1,
+  "question": "Which tower height?",
+  "recommended": "t213",
+  "report": "reports/board/img/Art - Engine grey box v07.png (office/art 541821d)",
+  "status": "decided",
+  "summary": "Your v06 answer: +25% crown, towers lower, with your drawing as the height. The crown is fixed at +25% (11.88 m tall, top 25.07 m). The pick 4 towers keep their shape (radius 2.0 m, wide caps) and are only shorter. v06 towers were 29.8 m. Four heights across five views: from the ground, from the Pulpit, far front at 110 m, beam on, and the all-black silhouette you drew on. Your drawing is in the top right corner.",
+  "title": "Engine grey box v07: the +25% crown with lower towers"
+}

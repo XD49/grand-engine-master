@@ -1,0 +1,84 @@
+{
+  "choice": "all",
+  "decidedAt": "2026-12-02T20:06:46.077Z",
+  "dept": "systems",
+  "details": [
+    "1. The Snatch (~16 min): 6-8 Siphons from a side that isn't open yet go for your bar shelf. The bars they drop leave a trail toward where the first nest will be. It replaces one normal raid. Feel: \"They're after my bars, from somewhere new.\"",
+    "2. The Cold Snap (~20 min): for 2 min the engine cools twice as fast, frost creeps in (look only, you never lose ground), and the needle drops. Ships during it add a little Power Stroke charge. Feel: \"The cold is pushing back; keep the god fed.\"",
+    "3. The Spilled Hauler (~24 min): a spill of 8 gears and 20 copper bars, 20 m past the warm edge. Strays come sooner if you go out. Feel: \"The gears I need, out in the cold.\"",
+    "Player lines (final words from UI, checked by GM; each shows once in the hint slot and waits during a fight or a rev): Snatch \"Siphons took bars. Their trail leads into the smoke.\" Cold Snap \"The cold bites. Keep it fed.\" Hauler \"A spill, out in the frost. Gears and copper.\" Sound cues are on the next listening page. No new art.",
+    "Safe with your heat pick (A1): the Snap only shortens the steady part before cold, never the after-ship bonus, and there's no nest yet, so no strays from heat.",
+    "If Automation comes late, the three events spread out to fill the longer gap. Each one can be switched off."
+  ],
+  "images": [
+    {
+      "caption": "UI's mock: each line in the hint slot under \"Wake the next stage\". Snatch at raid end, Cold Snap with the time-left strip (PROPOSED), Hauler with the \"Spill\" label and compass ping. No red, no numbers.",
+      "src": "img/ui-d1-fillers-hint-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "One small new thing every ~4 min through the quiet stretch.",
+      "examples": [
+        "Snatch ~16",
+        "Cold Snap ~20",
+        "Hauler ~24"
+      ],
+      "id": "all",
+      "label": "All three"
+    },
+    {
+      "detail": "Write which ones you want, for example \"Snatch and Hauler only\".",
+      "examples": [
+        "Each works on its own"
+      ],
+      "id": "pick",
+      "label": "Pick which (say which)"
+    },
+    {
+      "detail": "Wait for the home bot run to confirm the quiet stretch is real before adding anything.",
+      "examples": [
+        "No risk; the gap stays for now"
+      ],
+      "id": "none",
+      "label": "None until the bot run"
+    }
+  ],
+  "order": 1,
+  "question": "Which small events should fill the quiet stretch in the first hour?",
+  "recommended": "all",
+  "report": "reports/explore/Systems - Dead spot D1 fillers.md",
+  "status": "decided",
+  "summary": "Between about minute 16 and 24, nothing new happens while research waits on parts. Three small one-time events would fill it, about 4 min apart, using only things already in the game, with no new art: a raid that goes for your bars, a cold snap that makes the engine cool faster, and a spill of gears out past the warm edge.",
+  "table": {
+    "columns": [
+      "Minute",
+      "Event",
+      "What's new for the player"
+    ],
+    "rows": [
+      [
+        "~16",
+        "The Snatch",
+        "A new raid target; a trail toward the future nest"
+      ],
+      [
+        "~20",
+        "The Cold Snap",
+        "The cold fights back; ship to keep heat"
+      ],
+      [
+        "~24",
+        "The Spilled Hauler",
+        "A find outside the warm ground that unblocks research"
+      ],
+      [
+        "~25",
+        "Automation (as now)",
+        "—"
+      ]
+    ]
+  },
+  "title": "Filling the quiet stretch at minutes 16-24"
+}

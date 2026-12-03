@@ -1,0 +1,77 @@
+{
+  "choice": "amber",
+  "decidedAt": "2026-12-02T16:57:32.714Z",
+  "dept": "art",
+  "details": [
+    "The colour rules say orange #FF7040 is enemy light. That covers the Glowplug's warning glow (the one thing you must react to) and the Siphons' lanterns (which are many and always on).",
+    "Amber: Siphon lanterns become amber #FFB04A, a warmer yellow-orange. The warning stays orange #FF7040 and is the only thing that colour. At night, amber = Siphons are here, orange = something is about to jump. The final-look sheets already show amber lanterns.",
+    "Amber is still clearly not the Master's yellow #F2B226: it is lighter and glows; the Master's yellow is paint.",
+    "Same orange: keep one orange for both. Cheaper, but the warning can be lost in a swarm.",
+    "Dim orange: keep the lantern orange but much dimmer than the warning. It depends on the light settings holding on every screen."
+  ],
+  "images": [
+    {
+      "caption": "Ch 7 look at a glance v01 (palette and value check)",
+      "src": "img/art-ch7-look-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "One colour, one job: the warning orange is never used for anything else. E.g. Siphon lantern on its stalk: amber",
+      "id": "amber",
+      "label": "Amber lanterns (#FFB04A)"
+    },
+    {
+      "detail": "No change; lanterns and the warning share #FF7040. E.g. A swarm of 20 Siphons = 20 orange lights, one of them may be a Glowplug about to jump",
+      "id": "same",
+      "label": "Same orange for both"
+    },
+    {
+      "detail": "Tell them apart by brightness instead of colour. E.g. Lantern glow at a quarter of the warning's strength",
+      "id": "dim",
+      "label": "Same orange, lanterns dimmer"
+    }
+  ],
+  "order": 2,
+  "question": "Make the Siphons' lanterns amber, so they are never the same colour as the pounce warning?",
+  "recommended": "amber",
+  "report": "reports/world-book/07 - Look - Art.md (branch office/art)",
+  "status": "decided",
+  "summary": "Today one orange (#FF7040) means two things: the warning glow before a Glowplug pounces, and every Siphon's lantern. At night a swarm carries a string of lanterns, and a pounce warning can hide among them. The ch 7 sheet shows both colours side by side.",
+  "table": {
+    "columns": [
+      "",
+      "Amber ★",
+      "Same orange",
+      "Dim orange"
+    ],
+    "rows": [
+      [
+        "Siphon lantern",
+        "#FFB04A amber",
+        "#FF7040",
+        "#FF7040, low glow"
+      ],
+      [
+        "Pounce warning",
+        "#FF7040, the only thing in that colour",
+        "#FF7040",
+        "#FF7040, bright"
+      ],
+      [
+        "At night you read",
+        "amber = Siphons, orange = danger now",
+        "orange everywhere",
+        "bright vs dim orange"
+      ],
+      [
+        "Work",
+        "one new palette colour",
+        "none",
+        "light tuning"
+      ]
+    ]
+  },
+  "title": "Colour fix 2: Siphon lanterns vs the warning glow"
+}

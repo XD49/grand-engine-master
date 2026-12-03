@@ -1,0 +1,48 @@
+{
+  "choice": "fw125",
+  "decidedAt": "2026-12-03T15:00:14.212Z",
+  "dept": "art",
+  "details": [
+    "1.0x (now): 6.8 m across, top 7.90 m.",
+    "1.25x (ART PICK): 8.5 m across, top 8.75 m. From the Pulpit it hides only the feet of the two cylinders.",
+    "1.5x: 10.2 m across, top 9.60 m. The hero shot from the ground, but from the deck it hides the lower half of both cylinders and fills the middle of the view.",
+    "Clear at every size: the stairs (4.7 m in front), trays and bar shelf, Casting Wheel (1.15 m in front), corner towers.",
+    "Still DRAFT after signing: corner towers and exhaust detail. Still yours to confirm: shelf top brass (L13)."
+  ],
+  "images": [
+    {
+      "caption": "The flywheel at 1.0x, 1.25x and 1.5x: from the ground, from the Pulpit and front-on.",
+      "src": "img/art-engine-greybox-v05.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Art's pick",
+      "id": "fw125",
+      "label": "1.25x (8.5 m) and sign: start the silhouettes"
+    },
+    {
+      "detail": "",
+      "id": "fw150",
+      "label": "1.5x (10.2 m) and sign"
+    },
+    {
+      "detail": "",
+      "id": "fw100",
+      "label": "Keep 1.0x and sign v04"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change first: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Which flywheel size, and sign the engine shape so Art can start the silhouettes?",
+  "recommended": "fw125",
+  "report": "reports/art/engine_greybox/engine_greybox_v05_flywheel.png (office/art cd77e76)",
+  "status": "decided",
+  "summary": "Your note on v04: \"can the fly wheel at the front be a bit bigger?\" The half-round flywheel (L12) is shown at 3 sizes, each from the ground in third person, from the Pulpit and front-on. The wheel grows about its hub (4.5 m up), so it stays a half-round on the 4.4 m step; the thickness, hub and shaft stay the same. Everything else is v04 (crown E, Lectern moved back). Art's pick is 1.25x: clearly bigger from the ground, and the Pulpit keeps its view. Picking a size also signs the shape and lets Art start the silhouettes.",
+  "title": "Engine grey box v05: a bigger flywheel"
+}

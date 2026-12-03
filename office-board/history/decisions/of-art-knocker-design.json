@@ -1,0 +1,60 @@
+{
+  "choice": "a",
+  "decidedAt": "2026-12-02T18:44:25.220Z",
+  "dept": "art",
+  "details": [
+    "Must keep (locked or decided): scrap + rust + spikes; dark rust body; one light only, the danger red slit; size B ~5 m with an armoured front plate and weak sides and back; one-sided ram that knocks walls down; charges the Master when hit; a loot sack on its back; a hidden breath in its sound.",
+    "Round 1: 8 silhouettes, shown pure black at the same scale beside the Master (1.8 m). Art left out the gorilla hunch (it is the Siphon's outline), four legs (the Glowplug's) and the engine on its back (the Seizer's hump).",
+    "Round 2: the 3 picks in colour, front and 3/4 view. Codex base + Art pass: 16 colours, hard pixels, chunky lines.",
+    "These are ideas, not game assets. The picked design goes back to Blender as a stage 1 model.",
+    "Codex drew the silhouettes about 1.5x too big; the sheet rescales them so the upright ones stand 5 m tall."
+  ],
+  "images": [
+    {
+      "caption": "Must keep, today's block + 8 silhouettes at 5 m, then the 3 picks (Codex base + Art pass)",
+      "src": "img/art-knocker-codex-explore-v01.png"
+    },
+    {
+      "caption": "A, front + 3/4 (Codex base + Art pass)",
+      "src": "img/art-knocker-codex-design3-v01.png"
+    },
+    {
+      "caption": "B, front + 3/4 (Codex base + Art pass)",
+      "src": "img/art-knocker-codex-design5-v01.png"
+    },
+    {
+      "caption": "C, front + 3/4 (Codex base + Art pass)",
+      "src": "img/art-knocker-codex-design4-v01.png"
+    }
+  ],
+  "note": "Omg I love it. More please",
+  "options": [
+    {
+      "detail": "The arm is half its mass, so the one-sided ram reads from anywhere and the bare side is the side to flank. Watch: the small claw arm is new.",
+      "id": "a",
+      "label": "A: one giant hammer arm"
+    },
+    {
+      "detail": "The body hangs high between pumping pistons: a stride you can time, and a belly and back that show. Watch: the slit is ~4 m up, like today, so the close camera may cut it.",
+      "id": "b",
+      "label": "B: tall on piston legs"
+    },
+    {
+      "detail": "It leads with a riveted boiler head, built to charge and knock; the slit sits low on the head and stays in camera. Watch: it is lower (~4 m) and has two rams.",
+      "id": "c",
+      "label": "C: boiler-ram head"
+    },
+    {
+      "detail": "For example A's hammer arm on B's piston legs, or C's head on A's body. Write which parts you want.",
+      "id": "mix",
+      "label": "Mix: say which parts"
+    }
+  ],
+  "order": 1,
+  "question": "Which Knocker design should Art build next?",
+  "recommended": "a",
+  "report": "reports/explore/Art - Knocker design card draft v01.json + source log (branch office/art)",
+  "status": "decided",
+  "summary": "You said today's Knocker is too blocky, too plain, too simple. Codex drew 8 silhouettes; Art picked the 3 that read best from far away at night and kept every locked rule, then had Codex paint them in colour, graded to our palette with the PS2 pass. Each one is still a 5 m rust-red raider with a front plate, one red slit, one ram on one side and a loot sack.",
+  "title": "Knocker: less plain (Codex design explore v01)"
+}

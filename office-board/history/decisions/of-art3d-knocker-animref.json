@@ -1,0 +1,56 @@
+{
+  "choice": "yes",
+  "decidedAt": "2026-12-03T03:49:19.031Z",
+  "dept": "art",
+  "details": [
+    "SMASH: the reference gave real timing: a forward dip, a hold at the top, then down in 8 frames. It also showed our v02 smash swung back and under instead of over the top; v03 fixes that. The hit frame moves from 26 to 30 (1.00 s), and the clip runs 0-52.",
+    "DEATH: a long slump, then a fast topple (11 frames, was 22).",
+    "WALK, IDLE, HIT REACT: the reference was useless. Over 8 clips they came out static, or the body melted or morphed. These are unchanged from v02, and the walk stays in place.",
+    "Every reference clip drifts off-model after 1-2 seconds, so we use it for TIMING only, never for shapes.",
+    "Art 3D's verdict: worth it for big one-shot moves (attacks, deaths, a Seizer lunge); faster to key walk cycles and hit reacts by hand.",
+    "New file: export/KnockerA_anim_v03.fbx (same clip names and texture). It has not been checked in Unity yet; I'm sending it to the Home Lead's coder for a test scene."
+  ],
+  "images": [
+    {
+      "caption": "Smash: ComfyUI reference (left) vs our Blender v03 (right).",
+      "src": "img/art3d-knocker-smash-sbs-v03.gif"
+    },
+    {
+      "caption": "Death: reference (left) vs v03 (right).",
+      "src": "img/art3d-knocker-death-sbs-v03.gif"
+    },
+    {
+      "caption": "Key poses pulled from the reference, timed at 30 fps; unusable frames marked.",
+      "src": "img/art3d-knocker-animref-keyposes-v01.png"
+    },
+    {
+      "caption": "All v03 clips, contact sheet.",
+      "src": "img/art3d-knocker-anim-v03-contact.png"
+    }
+  ],
+  "note": "However we might might need to fix it later.  But use it this way first. \n\nAlso the smash is it too close ? Should we have another attack we the hand piston extend ?",
+  "options": [
+    {
+      "detail": "References for big moves, hand keys for loops.",
+      "id": "yes",
+      "label": "Yes, use it this way"
+    },
+    {
+      "detail": "Try more seeds and prompts for walk and hit.",
+      "id": "all",
+      "label": "Use references for every move"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Keep this workflow: ComfyUI reference for big moves, hand keys for loops?",
+  "recommended": "yes",
+  "report": "reports/art/tripo/prod-v01/animref/Knocker A - animation reference v01 report.md (branch office/art)",
+  "status": "decided",
+  "summary": "Your request: \"use comfy to create reference animation video first .. then try to animate according to the reference\". Art 3D rendered the Knocker still and made 15 short reference clips in ComfyUI. That used Wan 2.2, already installed, with no downloads and about 25 min of GPU before 08:00 Bangkok. It then re-keyed the Blender rig to match. In each GIF the reference is on the left and our Knocker on the right.",
+  "title": "Knocker animation from a ComfyUI reference video (v03)"
+}

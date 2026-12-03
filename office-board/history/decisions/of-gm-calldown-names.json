@@ -1,0 +1,87 @@
+{
+  "choice": "a",
+  "decidedAt": "2026-12-02T20:45:28.476Z",
+  "dept": "gm",
+  "details": [
+    "Kept: Power Stroke (locked, built), Service Crate, Magneto, Long Stroke, the Waking Stroke.",
+    "Gasket Ring clashes with the Gasket, the locked wall round the engine.",
+    "Firing Order clashes with the 1-3-4-2 play order and the Lectern's Verse.",
+    "All names fit UI's limits (tech 24, codex 22). No gun or casino words.",
+    "Unlock times in the roster are older pacing; Systems owns them."
+  ],
+  "images": [
+    {
+      "caption": "The seven call-downs with names and looks. GM card v01.",
+      "src": "img/gm-calldown-names-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Keep five names; rename Gasket Ring to Piston Ring and Firing Order to Full Cycle.",
+      "id": "a",
+      "label": "A: GM's set (Piston Ring, Full Cycle)"
+    },
+    {
+      "detail": "Same as A, but the wall ring is called the Collar.",
+      "id": "b",
+      "label": "B: Collar instead of Piston Ring"
+    },
+    {
+      "detail": "Gasket Ring and Firing Order stay, clashes and all.",
+      "id": "c",
+      "label": "C: Keep the old names"
+    }
+  ],
+  "order": 1,
+  "question": "Which names do the call-downs get?",
+  "recommended": "a",
+  "report": "wt-gm reports/explore/GM - Call-down names (G2).md (branch office/gm)",
+  "status": "decided",
+  "summary": "Systems' call-down roster is locked; the names were GM's old drafts. GM checked them against everything locked since. Five stay; two clash and get new names.",
+  "table": {
+    "headers": [
+      "Call-down",
+      "Name",
+      "What it does"
+    ],
+    "rows": [
+      [
+        "1",
+        "Power Stroke (locked)",
+        "Aim, rev, shift; charged by ships"
+      ],
+      [
+        "2",
+        "Service Crate",
+        "Driver health, fast-mend kit, 1 stroke charge"
+      ],
+      [
+        "3",
+        "Magneto",
+        "Sentry for 45 s, then runs dry"
+      ],
+      [
+        "4",
+        "Piston Ring (was Gasket Ring)",
+        "A ring of scrap walls lands round a spot"
+      ],
+      [
+        "5",
+        "Full Cycle (was Firing Order)",
+        "4 strikes along a line, 1-3-4-2"
+      ],
+      [
+        "6",
+        "Long Stroke",
+        "Deep strike: stacked nests, armour"
+      ],
+      [
+        "7",
+        "The Waking Stroke",
+        "Whole front, one per Awakening burn"
+      ]
+    ]
+  },
+  "title": "Call-down names: the seven things you call from the sky"
+}

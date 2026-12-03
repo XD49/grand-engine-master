@@ -1,0 +1,39 @@
+{
+  "choice": "sign",
+  "decidedAt": "2026-12-03T13:50:31.240Z",
+  "dept": "systems",
+  "details": [
+    "The big moments: 0:00 cold open · ~1 min first ignition, the frost rolls back · ~2 first ship · ~5-6 first cold · ~6 first raid (Siphons + Glowplugs) · ~25 Automation, the warm ring grows · ~30 first nest with its herald Knocker · ~31-36 first Power Stroke · ~42 nest 2, guarded by a KNOCKER PAIR (no Deadblock), with the missing beats heard far off.",
+    "The Deadblock (the Seizer's new name, director 12-03): hour 1 = sound only. Side 2 = the first meeting, on the expedition raid ('Too big. Not today.'). Hunt tools at T6 (late side 2). The intended kill is side 3.",
+    "Two playtest checks are built in: at ~6-8 min (is raid 1 a good fight?) and at ~45-50 min (with a Knocker pair, does it feel overwhelming?).",
+    "ONE LINE TO STRIKE: on the pacing card you picked \"only the safe ones\", which included \"first raid: Siphons only\". The Locked rule from 12-01 says the first raid needs TWO kinds, so raid 1 stays Siphons + Glowplugs. Signing this card does that.",
+    "Still missing: the cold-open camera, the first sounds (D7), and a tell for the first Power Stroke.",
+    "Art's notes on v02: frame 3's shelf top is drawn brass (please confirm); the ground in frame 5 reads blue-grey; the Master's coat reads olive-brown in frames 7-9; the engine top is flat until the JOB 4 grey box."
+  ],
+  "images": [
+    {
+      "caption": "Storyboard v02 (idea only): NO Seizer/Deadblock anywhere. Frame 9 = nest 2 with a Knocker pair, the missing beats heard far off. 8 frames in third person, ~25 min in build view; frames 5 and 9 show co-op.",
+      "src": "img/art-first-hour-storyboard-v02.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Only if you take the structure",
+      "id": "sign",
+      "label": "Sign v02"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change first: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Sign the first-hour script as the plan?",
+  "recommended": "sign",
+  "report": "reports/explore/Systems - First hour script v02.md (office/systems 7564c03)",
+  "status": "decided",
+  "summary": "Fixed (sorry, this is the 3rd time). NO SEIZER ANYWHERE IN THE FIRST HOUR, and none at the factory. The FIRST SEIZER MEETING IS ON SIDE 2, ON THE EXPEDITION RAID. In hour 1 the only hint is sound: when nest 2 falls at ~42 min you hear the missing beats far off, with nothing on screen. The whole first hour stays on side 1. At ~25 min the warm ring grows instead of the east breach, which moves to ~3 h. The old storyboard picture showed the Seizer at ~40 min, so I removed it; it no longer matches.",
+  "title": "First hour script v02 (new structure + Seizer arc)"
+}

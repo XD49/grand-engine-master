@@ -1,0 +1,46 @@
+{
+  "choice": "back",
+  "decidedAt": "2026-12-03T16:40:00.000Z",
+  "dept": "art",
+  "details": [
+    "Art's honest limits: clean and new on purpose. The 40 mm type is true size, so it can't be read at iso distance (a game would print it bigger). The Master is a simple stand-in.",
+    "Office view: the system works. Edges, knobs and labels line up across every part, and it reads as one family, unlike the AI sheets. The risk is your v01 note: at this scale it can read like white appliances. Next steps could keep the kit and push it to plant scale (bigger parts, the frame-and-rail idea from Plainwork v02 E), then add the worn layer on top.",
+    "Files: system reports/explore/Art - Plainwork Rams system v01.md; Blender ArtSource/Environment/PlainworkRams/ART_PlainworkRams_v01.blend."
+  ],
+  "images": [
+    {
+      "caption": "The kit, the lineup, the elevation on the grid, the iso factory, third person and the plan.",
+      "src": "img/art-plainwork-rams-v01.png"
+    }
+  ],
+  "note": "Director in chat: the Dieter Rams style doesn't work. Go back to the concept gallery style.",
+  "options": [
+    {
+      "detail": "Office pick",
+      "id": "keep",
+      "label": "Keep the system: push it to plant scale + wear next"
+    },
+    {
+      "detail": "",
+      "id": "asis",
+      "label": "Yes, this look as it is"
+    },
+    {
+      "detail": "",
+      "id": "back",
+      "label": "Doesn't work: go back to Plainwork v01/v02"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Does the Rams system work for the factory?",
+  "recommended": "keep",
+  "report": "reports/board/img/Art - Plainwork Rams v01.png (office/art 796579d)",
+  "status": "decided",
+  "summary": "Your one-time trial: 'if Dieter Rams designed this factory part', built in Blender with a strict system so parts line up. The earlier art rules are set aside for this pass. THE KIT: grid unit U = 0.25 m (every size is whole U); only 2 corner radii (0.125 m bodies, 0.03 m plates); one grille hole size and pitch; 2 knob sizes (0.25 m knob, 0.75 m wheel); one label strip and one type size; 10 mm panel gaps; a dark plinth under every part. Shared lines: knobs at 0.5 m, labels at 0.75 m, the work line at 1.0 m. Colour: light warm grey #E4E3DF, aluminium, dark grey, and ONE #F2B226 accent per part. 6 parts: belt, inserter, tray feeder, smelter (3x3x3 m), storage, power pole. Shown as a lineup, an elevation with the grid, an iso factory, third person with a co-op mate, and a plan. Blender shapes and procedural textures; no Codex.",
+  "title": "Plainwork as Rams would design it: Blender trial v01"
+}

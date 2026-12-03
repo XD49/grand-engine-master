@@ -1,0 +1,71 @@
+{
+  "choice": "no",
+  "decidedAt": "2026-12-03T16:40:00.000Z",
+  "dept": "art",
+  "details": [
+    "A Cabinet: 2.6 m, low detail, 0.6 m hand-wheel.",
+    "B Plant unit: 4 m, medium detail, 1 m hand-wheel, a stencilled number.",
+    "C Plant block: 6 m, high detail, ladder and landing.",
+    "D Long feeder: 2.2 m tall, 7 m long.",
+    "E Rail frame: 4.5 m slotted rails with modules hung on pins (Rams furniture).",
+    "F Open frame: 2.6 m table-like frame with hung modules (Rams furniture).",
+    "Art's known slips: in C the figure's hood is down; in the lineup C's lever handle is yellow too. Fixed in the next pass.",
+    "Office view: E is the most 'Plainwork' at plant scale; it is the only one that clearly says Rams and modular. A-D read as solid industrial plant but lose some of the Rams softness (round corners, calm empty panels). A mix could work: B's size and detail level on E's rail-and-module frame."
+  ],
+  "images": [
+    {
+      "caption": "The A-D scale lineup, then A-F each beside its Ancient twin, with the hooded Master for scale.",
+      "src": "img/art-plainwork-v02.png"
+    }
+  ],
+  "note": "Director in chat: the Dieter Rams style doesn't work. Factory goes back to the concept gallery style.",
+  "options": [
+    {
+      "detail": "Modules hung on slotted rails",
+      "id": "e",
+      "label": "E Rail frame"
+    },
+    {
+      "detail": "Office pick",
+      "id": "be",
+      "label": "Mix: B's size on E's rail frame"
+    },
+    {
+      "detail": "",
+      "id": "a",
+      "label": "A Cabinet"
+    },
+    {
+      "detail": "",
+      "id": "b",
+      "label": "B Plant unit"
+    },
+    {
+      "detail": "",
+      "id": "c",
+      "label": "C Plant block"
+    },
+    {
+      "detail": "",
+      "id": "d",
+      "label": "D Long feeder"
+    },
+    {
+      "detail": "",
+      "id": "f",
+      "label": "F Open frame"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Mix or change: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Which scale and build should Plainwork machines use?",
+  "recommended": "be",
+  "report": "reports/board/img/Art - Plainwork test v02.png (office/art 548996a)",
+  "status": "decided",
+  "summary": "Your notes on v01: machine scale, not a giant Rams gadget; a greyer base; not too new; more options; look at Rams' furniture. Six options, each the Master's machine (left) beside its Ancient twin (right), with your hooded Master (1.8 m) for scale. Machine detail instead of gadget detail: panel seams, bolted hatches, bolt rows, kick plates, conduits, a hand-wheel for a gloved hand. Neutral mid grey (~#6E6F70). Even the newest is already in service: scuffs, grime, oil, frost. The Ancient twins are darker stone, with a ceramic grille, a bronze wheel and glyphs; no welds, no yellow. #F2B226 is on the one big control only. E and F use the furniture language: slotted rails, modules hung on pins, visible joints.",
+  "title": "Plainwork test v02: machine scale, 6 options"
+}

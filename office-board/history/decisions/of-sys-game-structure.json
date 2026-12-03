@@ -1,0 +1,44 @@
+{
+  "choice": "yes",
+  "decidedAt": "2026-12-03T07:41:57.114Z",
+  "dept": "systems",
+  "details": [
+    "THE FULL TURN (the ending): all 4 faces at load (600 in / 240 out per min, at least 60% of it by train), held for 300 s. Then the last ignition has a push ladder of x1.25, x1.5 or x2 that pours 'redline bronze', the rare greed reward. Redline bronze replaces 'cores'.",
+    "SIDE ORDER: free. A breach sortie opens each face. GM adds a hidden bonus for the order 1-3-4-2.",
+    "TRAINS from T8, 'The Line', in chapter 3. GM's parts: Tank engine, Truck, Halt, Semaphore. NOTE: this changes your DECIDED 12-03 pick 'shafts now, trains later'; 'later' becomes T8. Taking v02 accepts that.",
+    "CHAPTER 3, the Settlement, as GM wrote it: the Hands, who call the Master the Chief; Rations, Lamp oil (the same stock as engine fuel), Spares, Work coats; the Bunkhouse.",
+    "Raids give the Master's gear and upgrades (agreed in your chat with GM).",
+    "SEPARATE TALK, as you asked: 'Systems - Factory and raid numbers v01' and 'GM - Factory and raid v01'. Finds (Salvage, Fittings, Relics) by Pressure, rare ores (Nickel, Graphite, Mica), hot bricks, Rivet gun, Tractor, Patterns. Flag: GM's Bolt turret has to run dry, because SD-015 turned down permanent turrets.",
+    "v01 is kept in the report history."
+  ],
+  "images": [
+    {
+      "caption": "v02: 4 chapters, free side order, trains from T8, the Full Turn at ~18 h.",
+      "src": "img/sys-game-structure-v02.png"
+    },
+    {
+      "caption": "v01, for comparison.",
+      "src": "img/sys-game-structure-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Trains move to T8",
+      "id": "yes",
+      "label": "Yes, v02 is the shape"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Is v02 the shape of the whole game?",
+  "recommended": "yes",
+  "report": "reports/explore/Systems - Game structure v02.md (office/systems 2bec8dc); GM - Structure notes v01.md (office/gm 12ea987)",
+  "status": "decided",
+  "summary": "v02 answers your chat comments on v01, which reached Systems through GM. There are 4 chapters, one per engine stroke (Intake, Compression, Power, Exhaust), with 3 tiers each. After the start face you open the other faces in ANY order with a breach raid, and the next stroke follows. The ending is the Full Turn at ~18 h, inside the locked 16-24 h. 50% factory, 50% raids from T6. The far gods come after the ending, by train.",
+  "title": "The whole game structure v02"
+}

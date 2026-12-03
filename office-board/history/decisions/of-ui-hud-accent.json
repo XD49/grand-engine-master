@@ -1,0 +1,43 @@
+{
+  "choice": "b",
+  "decidedAt": "2026-12-02T20:29:34.385Z",
+  "dept": "ui",
+  "details": [
+    "(a) Keep #D8A24A and add one line to the HUD spec and world-book ch 9: the HUD's brass is the Master's paint, not the Ancients' metal. No picture changes. The GM leaned this way, because it keeps the HUD look.",
+    "(b) Move the HUD accent to the Master's yellow #F2B226 (Art's pick). One colour, one job: #F2B226 already means \"yours\", and the HUD is the Master's tool. A brass-like accent reads as the Ancients' metal.",
+    "Cost of (b): a palette value in the mock scripts and the HUD spec; every HUD picture is re-run, and the Coder changes one colour constant. White-heat, cold blue and danger red don't change.",
+    "Both: the gauge's 16-tick ring becomes dark bronze #6E5236 (Art, 12-03), because it copies an Ancient instrument."
+  ],
+  "images": [
+    {
+      "caption": "Same P2 frame: (a) #D8A24A left, (b) #F2B226 right, close-ups at true size below. Tick ring in dark bronze in both.",
+      "src": "img/ui-hud-accent-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "No visual change; one rule line in the spec and ch 9.",
+      "examples": [
+        "The tray bars stay amber brass"
+      ],
+      "id": "a",
+      "label": "(a) Keep #D8A24A as paint"
+    },
+    {
+      "detail": "HUD accent becomes the Master's colour; re-run the HUD pictures, one constant for the Coder.",
+      "examples": [
+        "The tray bars and the heat arc turn a warmer, brighter yellow"
+      ],
+      "id": "b",
+      "label": "(b) Master's yellow #F2B226"
+    }
+  ],
+  "order": 7,
+  "question": "Which colour should the HUD's accent be?",
+  "recommended": "b",
+  "report": "reports/UI Designer - HUD v1 build spec (for the Coder).md",
+  "status": "decided",
+  "summary": "Art's new look rule (12-03) makes the Ancients' metal dark bronze, with brass #D8A24A only where hands wear it, and says the Master never uses the Ancients' brass. Our HUD accent (objective tick, heat arc, tray bars, hotbar selection) is that same #D8A24A. Same frame, two answers. Everything is PROPOSED.",
+  "title": "HUD accent colour: keep the brass-like amber, or move to the Master's yellow"
+}

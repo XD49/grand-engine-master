@@ -1,0 +1,41 @@
+{
+  "choice": "yes",
+  "decidedAt": "2026-12-03T03:29:28.226Z",
+  "dept": "art",
+  "details": [
+    "Your earlier note on v01: \"Can we make sure where where the fire box door actually is ? it is every where in this concept art\".",
+    "Size as settled: about 9 m snout to tail tip, back about 3.5 m high, claws raised to 8-10 m, about 5 m wide. The claws reach about 4 m out.",
+    "The climb: from the tail tip, along the back between the round cylinder heads, then a ladder down the chest to the door.",
+    "Colours: rust-red plates, dark iron joints, claws and head, grey wood planks, pale steel couplings. No brass. Violet ONLY at the door."
+  ],
+  "images": [
+    {
+      "caption": "v02: one firebox door (1), shown in every view; the climb route ends at it.",
+      "src": "img/art-seizer-v1-refined-v02.png"
+    },
+    {
+      "caption": "v01 (old, door looked like it was everywhere).",
+      "src": "img/art-seizer-v1-refined-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Art 3D tries the grey views in Tripo (website credits first; asks you the price before spending), then the model is cleaned in Blender at the settled size.",
+      "id": "yes",
+      "label": "Yes, build it"
+    },
+    {
+      "detail": "For example a longer neck, the claws lower, or the door higher.",
+      "id": "fix",
+      "label": "Change first: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Build the Seizer from this sheet?",
+  "recommended": "yes",
+  "report": "reports/world-book/05 - Creatures and raiders - Art.md (branch office/art)",
+  "status": "decided",
+  "summary": "Fixed after your note \"where the fire box door actually is\". There is now ONE firebox door: low in the chest front, about 2.3 m up, facing forward between the front legs. It is the only violet on the whole creature, and every view marks it \"1\". Front: the full door. Side: a thin edge at the chest front. Back: a dashed callout, \"1 is on the far side\". 3/4: on the chest. The climb now ends with a ladder down the chest front to that same door, plus a front close-up of the door.",
+  "title": "Seizer v1, the low crawler: design sheet v02 (one firebox door)"
+}

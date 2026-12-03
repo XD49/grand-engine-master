@@ -1,0 +1,57 @@
+{
+  "choice": "three-remesh",
+  "decidedAt": "2026-12-02T20:40:33.136Z",
+  "dept": "art",
+  "details": [
+    "Plan: 1 multi-image-to-3D job from the reserve. If it is refused, 1 retry, then stop.",
+    "Weak spot: the 3/4 view is only slightly turned and reads almost like a second front, so Art 3D suggests leaving it out.",
+    "Meshy's multi-image route makes a standard (high) model with no low-poly mode. Getting it to about 4,000 triangles is a second job, a remesh for 5 credits.",
+    "Scale check: the top and foot lines agree within about 3% across the views."
+  ],
+  "images": [
+    {
+      "caption": "v02: front, left side, back, 3/4 with the thicker shoulder joint",
+      "src": "img/art3d-knocker-a-multiview-v02.png"
+    },
+    {
+      "caption": "v01 for comparison (thin joint)",
+      "src": "img/art3d-knocker-a-multiview-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "1 job from the reserve, plus a 5-credit remesh to about 4,000 triangles.",
+      "examples": [
+        "The 3/4 view stays out so it doesn't fight the front"
+      ],
+      "id": "three-remesh",
+      "label": "Send front + side + back, then remesh"
+    },
+    {
+      "detail": "Same cost; the near-front 3/4 view goes in too.",
+      "examples": [],
+      "id": "four-remesh",
+      "label": "Send all 4 views, then remesh"
+    },
+    {
+      "detail": "1 job only. Decide on the remesh after you see the model.",
+      "examples": [],
+      "id": "send-no-remesh",
+      "label": "Send 3 views, no remesh yet"
+    },
+    {
+      "detail": "No credits spent.",
+      "examples": [],
+      "id": "hold",
+      "label": "Hold"
+    }
+  ],
+  "order": 8,
+  "question": "OK to spend Meshy credits on Knocker A from these views, and which views?",
+  "recommended": "three-remesh",
+  "report": "reports/art/meshy/art-knocker-a-codex-multiview-prompts-v01.md",
+  "status": "decided",
+  "summary": "Your fix from the last round: the thin shoulder bar is now a thick riveted bracket block, about as tall as the head, ending in a big round bolted pivot hub. Only the joint changed; everything else matches v01. The back shows the open frame cage, which is its weak side. Nothing has gone to Meshy yet.",
+  "title": "Knocker A v02 (thicker shoulder): send the views to Meshy?"
+}

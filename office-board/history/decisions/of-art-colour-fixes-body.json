@@ -1,0 +1,77 @@
+{
+  "choice": "other",
+  "decidedAt": "2026-12-02T16:56:46.301Z",
+  "dept": "art",
+  "details": [
+    "The rule 'nothing the player looks at is darker than #404040' exists so things never vanish on a cheap screen or at night. In grey, the raider red #6A2E28 sits below that line, and so does its shadow red #4A2620.",
+    "Lift: make the body #7A3A30. It is the same rust red, one step lighter, just over the line. The old #6A2E28 stays as worn shadow paint only (under plates, in seams). The shadow red #4A2620 is used only in cracks smaller than a hand, never on a face. The Knocker's #7A3A2E is already over the line and stays.",
+    "Exception: keep #6A2E28 and say raiders may be darker than the line, because they always carry a light (lantern, eyes, a hot nose). Cheaper, but a raider whose light is off or behind it will vanish.",
+    "Keep: no change. Both rules stay locked and keep clashing.",
+    "The final-look sheets (Siphon, Glowplug, Knocker, nest) were made with the old #6A2E28: at dusk the bodies read nearly black next to the Master."
+  ],
+  "images": [
+    {
+      "caption": "Ch 7 look at a glance v01 (palette and value check)",
+      "src": "img/art-ch7-look-v01.png"
+    }
+  ],
+  "note": "I think as dark as the raider are ok. We can lower the darkness threshold.",
+  "options": [
+    {
+      "detail": "Same rust red, one step lighter. Raiders never vanish at night, and the darkest-grey rule holds for everything. E.g. Siphon body #7A3A30 with #6A2E28 under its plates",
+      "id": "lift",
+      "label": "Lift the body to #7A3A30"
+    },
+    {
+      "detail": "Keep #6A2E28; raiders count on their own light to be seen. E.g. A Siphon with its lantern behind it reads as a black shape",
+      "id": "except",
+      "label": "Allow raiders to be darker"
+    },
+    {
+      "detail": "No change; the clash stays open. E.g. Raider body #6A2E28, darkest-grey line #404040",
+      "id": "keep",
+      "label": "Keep both rules as they are"
+    }
+  ],
+  "order": 1,
+  "question": "Lift the raider body colour so it is not darker than our darkest allowed grey?",
+  "recommended": "lift",
+  "report": "reports/world-book/07 - Look - Art.md (branch office/art)",
+  "status": "decided",
+  "summary": "Two locked rules clash. Raider rust red #6A2E28 is darker than the darkest grey the player should ever have to look at (#404040). At dusk and night the bodies sink into the ground. The ch 7 sheet shows it: every colour as a grey bar against the #404040 line.",
+  "table": {
+    "columns": [
+      "",
+      "Lift ★",
+      "Exception",
+      "Keep"
+    ],
+    "rows": [
+      [
+        "Raider body",
+        "#7A3A30 (over the line)",
+        "#6A2E28 (under the line)",
+        "#6A2E28 (under the line)"
+      ],
+      [
+        "Shadow red #4A2620",
+        "cracks only, never a face",
+        "as today",
+        "as today"
+      ],
+      [
+        "Darkest-grey rule",
+        "kept for everything",
+        "kept, raiders excepted",
+        "broken by raiders"
+      ],
+      [
+        "Work",
+        "change 2 colours in the palette and the models",
+        "one line in the rules",
+        "none"
+      ]
+    ]
+  },
+  "title": "Colour fix 1: raider bodies are too dark"
+}

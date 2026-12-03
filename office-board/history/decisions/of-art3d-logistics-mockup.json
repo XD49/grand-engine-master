@@ -1,0 +1,35 @@
+{
+  "choice": "fix",
+  "decidedAt": "2026-12-03T14:01:18.289Z",
+  "dept": "art3d",
+  "details": [
+    "It's built from the logistics concepts you saw (lines A-D, arms A-C).",
+    "Idea only: grey-box shapes, not final art."
+  ],
+  "images": [
+    {
+      "caption": "Top: build view (iso). Bottom: third person.",
+      "src": "img/art3d-logistics-mockup-v01.gif"
+    }
+  ],
+  "note": "It is very nice but it looks just like factorio lol",
+  "options": [
+    {
+      "detail": "",
+      "id": "yes",
+      "label": "Yes, this reads"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change first: say what"
+    }
+  ],
+  "order": 2,
+  "question": "Is this how logistics should look and move?",
+  "recommended": "yes",
+  "report": "reports/art/logistics-mockup-v01/ (office/art 027780a)",
+  "status": "revise",
+  "summary": "A 5 s loop at grid scale: drag chain -> Jib -> 2x2 machine -> Jib -> drag chain. Top: the build view (iso). Bottom: the same line in third person (the main view).",
+  "title": "Logistics mock-up GIF v01 (JOB 5)"
+}

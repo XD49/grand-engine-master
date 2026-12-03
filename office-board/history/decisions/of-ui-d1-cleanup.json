@@ -1,0 +1,43 @@
+{
+  "choice": "yes",
+  "decidedAt": "2026-12-03T03:49:50.768Z",
+  "dept": "ui",
+  "details": [
+    "Rivets: R1 steel, your pick.",
+    "Edge caps, inlays, border and divider: dark bronze instead of the brighter brass and copper, with worn edges.",
+    "The small WANTS / COST labels go a dimmer bone colour, so the numbers stand out.",
+    "The Log's red corner is dropped. Red is kept for danger: the gauge redline stays red.",
+    "Unchanged: the yellow #F2B226 on bars, the heat arc, and selected tabs, tiles and list entries."
+  ],
+  "images": [
+    {
+      "caption": "D1 clean-up: before | after (HUD + gauge, Log, Build menu).",
+      "src": "img/ui-d1-cleanup-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "The Coder spec is updated to match.",
+      "id": "yes",
+      "label": "Yes, apply it"
+    },
+    {
+      "detail": "Brighter caps stay; we note a UI-only exception to the metal rules.",
+      "id": "keep",
+      "label": "No, keep D1 as drawn"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what"
+    }
+  ],
+  "order": 2,
+  "question": "Apply this clean-up to the D1 Cast plate look?",
+  "recommended": "yes",
+  "report": "reports/handover/UI - state.md (branch office/ui)",
+  "status": "decided",
+  "summary": "D1 Cast plate is your final UI look. This keeps it exactly as it is and only fixes the metal colours so the HUD follows the same metal rules as the world. Left is before, right is after, at true 1080p size: the HUD panel and gauge, the Log, and the Build menu.",
+  "title": "D1 Cast plate: the small clean-up"
+}

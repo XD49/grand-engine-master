@@ -1,0 +1,76 @@
+{
+  "choice": "both",
+  "decidedAt": "2026-12-02T16:15:43.437Z",
+  "dept": "mechanist",
+  "details": [
+    "Clash 1: the engine has four quarters. The team calls each one a face, an arm or a side, depending on the file. Locked cards use all three: \"one per side\", \"every face\", \"four arms\".",
+    "Fix 1: face = the building (its stairs, tray, Pulpit and seal). Arm = lore only, in the codex (\"four arms of four cylinders\"). Side = only a direction (south side, raid side). On screen this already reads \"East side open.\" and \"Hold the east seal\".",
+    "Clash 2: \"port\" names the Inspection Port (the bronze grate over the Casting Wheel, locked) and also the 25 m opening in the Gasket wall on each face (a layout word).",
+    "Fix 2: call the Gasket's openings gates. \"Port\" is then only the Inspection Port.",
+    "Nothing in the game or the map changes, only words in text. Files that quote an old locked line keep its wording, with a note."
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Face for the building, arm in lore only, side for directions; the Gasket's openings are gates. E.g. \"The south face wakes\", \"Raiders at the east gate\".",
+      "id": "both",
+      "label": "Both fixes"
+    },
+    {
+      "detail": "Face for the building, arm in lore only, side for directions. \"Port\" stays for both openings.",
+      "id": "face",
+      "label": "Fix 1 only: face / arm / side"
+    },
+    {
+      "detail": "The Gasket's openings are gates; face, arm and side stay mixed.",
+      "id": "gate",
+      "label": "Fix 2 only: Gasket gates"
+    },
+    {
+      "detail": "No change.",
+      "id": "keep",
+      "label": "Keep as is"
+    }
+  ],
+  "order": 2,
+  "question": "Fix two word clashes in the names list?",
+  "recommended": "both",
+  "report": "reports/world-book/06 - Names.md (branch office/gm)",
+  "status": "decided",
+  "summary": "Two clashes came up when I checked the World Book's words. We use three words (face, arm, side) for one part of the engine, and \"port\" for two different things. Fixing them now keeps on-screen text and the codex clear before more text gets written.",
+  "table": {
+    "columns": [
+      "",
+      "Today",
+      "After the fix"
+    ],
+    "rows": [
+      [
+        "Engine quarter (the building)",
+        "face / arm / side",
+        "face"
+      ],
+      [
+        "Lore (codex)",
+        "arm",
+        "arm (codex only)"
+      ],
+      [
+        "A direction",
+        "side",
+        "side (only)"
+      ],
+      [
+        "The opening in the Gasket wall",
+        "port",
+        "gate"
+      ],
+      [
+        "The grate over the Casting Wheel",
+        "Inspection Port",
+        "Inspection Port (unchanged)"
+      ]
+    ]
+  },
+  "title": "One word, one thing: faces and gates"
+}

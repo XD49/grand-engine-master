@@ -1,0 +1,51 @@
+{
+  "choice": "drive",
+  "decidedAt": "2026-12-02T20:43:00.691Z",
+  "dept": "gm",
+  "details": [
+    "A The Drive End (GM's pick): the crank comes out on the west, where the Ancients took power off for their works, so its shaft sockets are the deepest. It adds no new resource. Buried dark bronze bearing blocks are salvage for tier 4 bearings (Systems to check). It explains why tier 4 is Line Shafts.",
+    "B The Coolant Side: coolant springs past the wall, a new resource. It clashes with tier 4's \"no new resource\", so it's better kept for tier 5.",
+    "C The Exhaust Side: the Burnout blew west. Scorched ground, richer copper, and the Cold Smoke is thickest there, so raids hit harder.",
+    "New lore line (PROPOSED): \"the Ancients drove their works off the crank\"."
+  ],
+  "images": [
+    {
+      "caption": "Top view of the court with the west face, plus the three options",
+      "src": "img/gm-west-face-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "A find, not a new fight; bearing salvage; supports Line Shafts.",
+      "examples": [],
+      "id": "drive",
+      "label": "A The Drive End"
+    },
+    {
+      "detail": "A new resource (coolant). Fits tier 5 better.",
+      "examples": [],
+      "id": "coolant",
+      "label": "B The Coolant Side"
+    },
+    {
+      "detail": "Richer copper, harder raids.",
+      "examples": [],
+      "id": "exhaust",
+      "label": "C The Exhaust Side"
+    },
+    {
+      "detail": "Decide after the tier 4 pick.",
+      "examples": [],
+      "id": "wait",
+      "label": "Wait"
+    }
+  ],
+  "order": 13,
+  "question": "What is the west face, the last side to wake?",
+  "recommended": "drive",
+  "report": "reports/explore/GM - West face (side 2).md",
+  "status": "decided",
+  "summary": "The west has no lore or resource of its own yet. All options keep the shared lore: the west wakes last, the Power band's last dot lights, and all four cylinders fire in order for the first time since the Burnout. Tier 4 (Line Shafts, on its own card) opens here at about 175 min. Systems checked A's numbers: 16 buried bronze blocks (7 on the west line), pried with a 4-second hold for 1 shaft bearing each. That covers about half of tier 4's bearings, with no new item. Everything is PROPOSED.",
+  "title": "The west face (side 2): what it is"
+}

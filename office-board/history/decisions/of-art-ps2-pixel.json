@@ -1,0 +1,44 @@
+{
+  "choice": "sharp",
+  "decidedAt": "2026-12-02T18:08:33.127Z",
+  "dept": "art",
+  "details": [
+    "Picture 2 is Art's pick: 480 lines, hard pixels. The shapes and the yellow wall stripe still read.",
+    "Picture 3 shows what not to do: also cutting the colours on the whole screen makes bands in the glow and turns the yellow stripe brown. Colour limits stay per texture only.",
+    "Picture 4 is the AI paint-over. It is soft and photo-like, the wrong finish, so it stays reference only.",
+    "What it changes: small things need to be drawn bigger (the Siphon lantern becomes 1-2 pixels, so it gets a glow sprite); glow becomes a few sprite halos instead of modern bloom; thin lines are drawn chunky. Board pictures get a PS2 pass as each is next touched.",
+    "Not changing: the colours, the light rules, the shapes. The exact resolution is the coders' call; 480 lines is Art's proposal.",
+    "The HUD is a separate card: UI is researching PS2-style HUDs now."
+  ],
+  "images": [
+    {
+      "caption": "PS2 pixel test v01 on the Glowplug: 1 smooth today, 2 480 lines hard pixels (Art's pick), 3 plus a colour cut (don't), 4 AI paint-over (wrong finish).",
+      "src": "img/art-ps2-pixel-test-v01.png"
+    }
+  ],
+  "note": "Yes but the UI has to replicate the pixelate styles of the texture too",
+  "options": [
+    {
+      "detail": "Picture 2. Clearly PS2, still readable at a distance.",
+      "id": "480",
+      "label": "Yes, about 480 lines, hard pixels"
+    },
+    {
+      "detail": "More retro, but small enemies and the HUD get harder to read.",
+      "id": "lower",
+      "label": "Even chunkier (about 360 lines)"
+    },
+    {
+      "detail": "PS2 only in the textures and models; the screen stays full resolution (picture 1).",
+      "id": "sharp",
+      "label": "No, keep the screen sharp"
+    }
+  ],
+  "order": 1,
+  "question": "Should the whole game screen be drawn at PS2 resolution, with hard pixels?",
+  "recommended": "480",
+  "report": "reports/world-book/07 - Look - Art.md §4b (branch office/art)",
+  "status": "decided",
+  "summary": "You said the art direction is 'pixelate PS2 style'. Our textures are already PS2-sized (small tiles, 16 colours, sharp pixels). What's new is the screen: draw the whole frame at about 480 lines and blow it up with hard edges, no smoothing. Art tested this on the Glowplug picture.",
+  "title": "The PS2 pixel look on screen"
+}

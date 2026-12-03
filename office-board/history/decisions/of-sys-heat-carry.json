@@ -1,0 +1,84 @@
+{
+  "choice": "a1",
+  "decidedAt": "2026-12-02T19:04:05.964Z",
+  "dept": "systems",
+  "details": [
+    "Option A, one smooth curve: Hot ~60 s → Running ~2 min → Cooling 20 s → Cold, about 3.5 min after a ship. Raids pause the cooling.",
+    "Igniting again while hot starts the rev just under the red, so pushing again risks a meltdown (today's 25 s blackout). It never starts in the red.",
+    "Luck for stage rewards is saved at each ship, so revving just before a stage ends earns nothing extra. No luck number or odds on screen.",
+    "Cold, two ways: A1 the factory runs at half speed (as today, just later); A2 the power is cut and machines and belts stop.",
+    "A2 can trap a player with no coal in hand, the same as at 0% integrity. It's safe once the jump start card is picked. Pick A1 now and switch to A2 later if you like.",
+    "Option B, four fixed steps (Hot, Warm, Running, Cold): easier to read, but the pistons and factory jump at each step, a smaller version of the drop you disliked.",
+    "Tuning slider (your point 8): one knob, heat_time_scale 0.5-2.0, stretches the whole on-time; fine knobs for each part.",
+    "GM (office/gm, reports/explore/GM - Heat carry-over.md): fits the lore (\"the god is fed / breathes / gone cold\"). Asks to keep two words apart: the warm ground (build area, never shrinks) and running heat (this). Overheat = the meltdown. Cold must look different from cracked at 0%. Recommends A (the cold doesn't take ground back).",
+    "UI (office/ui, reports/explore/UI - Heat carry-over.md): no new widget. The top-right gauge ring shows the heat, and a thin time-left strip under it shows Hot / Running / Cooling, with one \"until cold\" number. A red arc and \"F  Ignite · running hot\" only when a re-ignite could overheat. No bonus number. Keep red BLACKOUT for 0% only. Recommends A.",
+    "Sound (office/sound, reports/explore/Sound - Heat carry-over.md): one engine voice follows the heat: fast and bright when hot, today's idle at running heat, a sagging idle with missed beats while cooling, then silence when cold. A warning knock when you ignite hot. It steps down with Art's three mouths going dark and a cough 10 s before cold. Recommends A. Can render a 60 s listen clip if you want to hear it first.",
+    "Still open from them: does the Lectern needle mean running heat (GM)? Does luck count toward stage rewards (ties to C2)? A names card for warm ground / running heat / gone cold (GM)."
+  ],
+  "images": [],
+  "note": "",
+  "options": [
+    {
+      "detail": "Heat fades smoothly after a ship, holds steady about 2 min, then the engine goes cold and the factory runs at half speed. Safe now; switch to A2 later. Example: Hot ~60 s, Running ~2 min, Cooling 20 s; Re-ignite while hot = start near the red; Half-life 15 s, cold_mode = half.",
+      "id": "a1",
+      "label": "A1. Smooth curve, cold = half speed"
+    },
+    {
+      "detail": "Same curve, but a cold engine stops all machines and belts until you relight it. The strongest \"the god went cold\" moment. Needs a guard (hand-fed coal or ore always relights it) until the jump start exists. Example: Drills by the engine keep a trickle (cold_trickle 0.2); Pairs with the jump start card.",
+      "id": "a2",
+      "label": "A2. Smooth curve, cold = power cut"
+    },
+    {
+      "detail": "Hot, Warm, Running, Cold in fixed steps. Easy to show and hear, but the pistons and factory jump at each step. Example: Hot 0-20 s: full lift; Warm 20-40 s: half lift; Then running, then cold.",
+      "id": "b",
+      "label": "B. Four fixed steps"
+    }
+  ],
+  "order": 1,
+  "question": "After a ship, how should the engine's heat fade, and what happens when it goes cold?",
+  "recommended": "a1",
+  "report": "reports/explore/Systems - Heat carry-over.md (branch office/systems)",
+  "status": "decided",
+  "summary": "Today the pistons drop dead when a rev ends, and every rev starts from cold. With carry-over, the engine stays hot after a ship, then settles to a steady running heat, then goes cold if you leave it about 3.5 min. The factory bonus follows the heat. Igniting again while hot starts the rev higher, which brings the overheat risk. Your four-branch upgrade tree and the nest heat rule are built on this pick.",
+  "table": {
+    "columns": [
+      "",
+      "A1. Smooth, cold = half speed",
+      "A2. Smooth, cold = power cut",
+      "B. Four steps"
+    ],
+    "rows": [
+      [
+        "After a ship",
+        "Smooth fade to running heat",
+        "Smooth fade to running heat",
+        "Jumps: Hot, Warm, Running"
+      ],
+      [
+        "Cold after",
+        "~3.5 min",
+        "~3.5 min",
+        "~2 min"
+      ],
+      [
+        "When cold",
+        "Factory at half speed",
+        "Machines and belts stop",
+        "Factory at half speed"
+      ],
+      [
+        "Risk",
+        "None new",
+        "Can trap a player with no coal (until jump start)",
+        "Pistons jump at each step"
+      ],
+      [
+        "GM / UI / Sound",
+        "All pick A",
+        "All pick A",
+        "Not picked"
+      ]
+    ]
+  },
+  "title": "Heat carry-over (the engine stays hot after a ship)"
+}
