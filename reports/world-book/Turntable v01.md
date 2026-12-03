@@ -82,3 +82,8 @@
   > *Turntable:* the Master's hands. A closed six-socket ring turning level on a squat post. Its tongs reach out to take from the tile behind and give to the tile ahead or beside. Copied from the fallen Governor's ring. On screen: Turntable, tongs, sockets. Never "wheel" or "spin".
 - **A "low part" in the bar shelf bay:** YES on the look side. The peak, tongs included, stays ≤1.6 m (the same eye-line rule as the old inserter), and the rim stays inside its tile. **LD confirms** that the code's low-part height threshold is ≥ that.
 - **Tutorial line:** YES, "Put a turntable beside the ore tray". The hint "PUT AN INSERTER BETWEEN" → **"PUT A TURNTABLE BETWEEN"**.
+
+## 8. Director 12-04 (via OL): two open items
+- **The turn direction is the director's pick:** Art 3D mocks up both meshing (opposite turns) and all-same-direction. GM reviews both; GM's reading is advice only.
+- **Numbers are Factorio-referenced for now:** a fixed turn (OL sketch 2.5 s) with tiers from adding tongs. Systems is re-checking, and that may change the tier table in §1.
+- **A 1-tong Crude tier is OK** with every rule (never 4 still holds). **GM look call:** Crude = 1 tong plus a plain bolted **counterweight block in the opposite socket**. It keeps the Governor's balance and reads hand-made; the next tier swaps the weight for a second tong. The tong steps would be 1 (+ weight) → 2 → 3 → 6.

@@ -264,3 +264,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-04: 'Turntable' name check to OL: safe/low risk (no game TM or factory-game mover found by web search; nearest Minecraft Create mod block; formal registry check = director's TM call). Thai: แท่นหมุน or เทิร์นเทเบิล, avoid วงล้อ (director confirms). Backups: Tong ring, Roundhand, Capstan.
 - 12-04: Systems confirmed gear-sync works (724b66c2). Art limits: rim r<=0.5 m, tong head <=0.25 m; sent to Art 3D, page updated.
 - 12-04: Turntable SIGNED (director). Filed in Mechanist - Lexicon v0 (Decided 12-04) + WB 06 - Names §2 'The factory' row; no Thai name; TM registry check OPEN with G4. Turntable v01 updated.
+- 12-04: Director: mock both turn modes (pick theirs, GM advice only); Factorio-ref numbers, maybe 1-tong Crude. GM: 1 tong OK, Crude = 1 tong + counterweight in opposite socket. Art 3D + OL told; Turntable v01 §8.
