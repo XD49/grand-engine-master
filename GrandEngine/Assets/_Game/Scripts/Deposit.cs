@@ -114,13 +114,9 @@ namespace GrandEngine
 
         public static BeltTile Make(Vector2Int t, int dir)
         {
-            var root = new GameObject("Belt");
-            root.transform.position = Grid.ToWorld(t);
-            root.transform.rotation = Grid.Rot(dir);
-            var b = root.AddComponent<BeltTile>();
-            b.kind = BKind.Belt; b.origin = t; b.dir = dir;
+            var b = new BeltTile { kind = BKind.Belt, origin = t, dir = dir };
             Grid.Register(b);
-            Views.Spawn<BeltView>(b);
+            Views.Spawn<BeltView>(b, "Belt", Grid.ToWorld(t), Grid.Rot(dir));
             return b;
         }
 
@@ -129,7 +125,7 @@ namespace GrandEngine
         static bool FeedsInto(Vector2Int from, Vector2Int to)
         {
             var b = Grid.At(from);
-            if (b == null || b is EngineCore) return false;
+            if (b == null || b is EngineDock) return false;
             return b.OutputsTo(to);
         }
 
@@ -234,15 +230,11 @@ namespace GrandEngine
 
         public static Splitter Make(Vector2Int t, int dir)
         {
-            var root = new GameObject("Splitter");
-            var s = root.AddComponent<Splitter>();
-            s.kind = BKind.Splitter; s.origin = t; s.dir = dir;
+            var s = new Splitter { kind = BKind.Splitter, origin = t, dir = dir };
             var r = Grid.Dirs[(dir + 1) % 4];
             s.foot = new[] { t, t + r };
-            root.transform.position = Grid.ToWorld(t) + new Vector3(r.x, 0, r.y) * 0.5f;
-            root.transform.rotation = Grid.Rot(dir);
             Grid.Register(s);
-            Views.Spawn<SplitterView>(s);
+            Views.Spawn<SplitterView>(s, "Splitter", Grid.ToWorld(t) + new Vector3(r.x, 0, r.y) * 0.5f, Grid.Rot(dir));
             return s;
         }
 
@@ -295,13 +287,9 @@ namespace GrandEngine
 
         public static Smelter Make(Vector2Int tile, int dir)
         {
-            var root = new GameObject("Smelter");
-            root.transform.position = Grid.ToWorld(tile);
-            root.transform.rotation = Grid.Rot(dir);
-            var s = root.AddComponent<Smelter>();
-            s.kind = BKind.Smelter; s.origin = tile; s.dir = dir;
+            var s = new Smelter { kind = BKind.Smelter, origin = tile, dir = dir };
             Grid.Register(s);
-            Views.Spawn<SmelterView>(s);
+            Views.Spawn<SmelterView>(s, "Smelter", Grid.ToWorld(tile), Grid.Rot(dir));
             return s;
         }
 
@@ -343,13 +331,9 @@ namespace GrandEngine
 
         public static Forge Make(Vector2Int tile, int dir)
         {
-            var root = new GameObject("Forge");
-            root.transform.position = Grid.ToWorld(tile);
-            root.transform.rotation = Grid.Rot(dir);
-            var f = root.AddComponent<Forge>();
-            f.kind = BKind.Forge; f.origin = tile; f.dir = dir;
+            var f = new Forge { kind = BKind.Forge, origin = tile, dir = dir };
             Grid.Register(f);
-            Views.Spawn<ForgeView>(f);
+            Views.Spawn<ForgeView>(f, "Forge", Grid.ToWorld(tile), Grid.Rot(dir));
             return f;
         }
 
@@ -415,6 +399,8 @@ namespace GrandEngine
         }
 
         public int TakeCharges() { int n = charges; charges = 0; return n; }
+        public OreType Steal() => buffer.Dequeue(); // plain-data base: host call, a raider grabs from the buffer (OreQueue.Dequeue does Touch(); DrillView reads the count, a Drill has no Version)
+        protected internal override void Removed() { if (deposit != null && deposit.drill == this) deposit.drill = null; } // plain-data base: the vein is free again (was Unity-null after Destroy)
 
         public override bool AltInfo(out string name, out int n, out int cap) { name = deposit ? Ore.Name(deposit.type).ToLower() : "ore"; n = buffer.Count; cap = 6; return true; }
         public override int RawState { get { int b = BaseState; return b > 0 ? b : buffer.Count >= 6 ? 5 : 0; } }
@@ -423,13 +409,10 @@ namespace GrandEngine
 
         public static Drill Place(Deposit d)
         {
-            var root = new GameObject(d.Big ? "BigDrill" : "Drill");
-            root.transform.position = d.Centre + Vector3.up * 0.5f;
-            var dr = root.AddComponent<Drill>();
-            dr.kind = d.Big ? BKind.BigDrill : BKind.Drill; dr.origin = d.origin; dr.size = new Vector2Int(d.size, d.size); dr.deposit = d;
+            var dr = new Drill { kind = d.Big ? BKind.BigDrill : BKind.Drill, origin = d.origin, size = new Vector2Int(d.size, d.size), deposit = d };
             d.drill = dr;
             Grid.Register(dr);
-            Views.Spawn<DrillView>(dr);
+            Views.Spawn<DrillView>(dr, d.Big ? "BigDrill" : "Drill", d.Centre + Vector3.up * 0.5f);
             return dr;
         }
 

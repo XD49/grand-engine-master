@@ -13,7 +13,7 @@ namespace GrandEngine.Tests
         [SetUp] public void Up() { Grid.Clear(); objs.Clear(); }
         [TearDown] public void Down() { foreach (var g in objs) if (g) Object.DestroyImmediate(g); Grid.Clear(); }
 
-        BeltTile Belt(int x, int y, int dir) { var b = BeltTile.Make(O + new Vector2Int(x, y), dir); objs.Add(b.gameObject); return b; }
+        BeltTile Belt(int x, int y, int dir) { var b = BeltTile.Make(O + new Vector2Int(x, y), dir); return b; }
         static void TickAll(float dt) { var l = new List<Building>(Grid.all); foreach (var b in l) if (!b.wrecked) b.Tick(dt); }
         static int OnBelts() { Belts.Ensure(); int n = 0; foreach (var l in Belts.Lines) n += l.Count; return n; }
         static Vector2Int Back(BeltTile b) => b.origin - Grid.Dirs[b.dir];
@@ -107,8 +107,8 @@ namespace GrandEngine.Tests
         {
             var row = new List<BeltTile>();
             for (int x = 0; x < 5; x++) row.Add(Belt(x, 0, 1));
-            var ins = Inserter.Make(O + new Vector2Int(2, 1), 0); objs.Add(ins.gameObject); // takes from tile 2, faces north
-            var ch = Chest.Make(O + new Vector2Int(2, 2)); objs.Add(ch.gameObject);
+            var ins = Inserter.Make(O + new Vector2Int(2, 1), 0); // takes from tile 2, faces north
+            var ch = Chest.Make(O + new Vector2Int(2, 2));
             Belts.Ensure();
             Assert.AreEqual(1, Belts.Lines.Count, "an inserter beside a belt doesn't cut it");
             // fill the line (its end is closed), so items sit on tile 2 for the inserter

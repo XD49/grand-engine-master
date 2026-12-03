@@ -27,13 +27,10 @@ namespace GrandEngine
 
         public static Rack Make(Vector2Int tile)
         {
-            var go = new GameObject("StokingRack");
-            go.transform.position = Grid.ToWorld(tile);
-            var r = go.AddComponent<Rack>();
-            r.kind = BKind.Rack; r.origin = tile; r.dir = 0;
+            var r = new Rack { kind = BKind.Rack, origin = tile, dir = 0 };
             Grid.Register(r);
             All.Add(r);
-            Views.Spawn<RackView>(r);
+            Views.Spawn<RackView>(r, "StokingRack", Grid.ToWorld(tile));
             return r;
         }
 
@@ -45,7 +42,7 @@ namespace GrandEngine
 
         public override List<OreType> Drain() { var l = new List<OreType>(items); items.Clear(); Version++; return l; }
         public override void OnWreck() => Drain();
-        void OnDestroy() => All.Remove(this);
+        protected internal override void Removed() => All.Remove(this);
     }
 
     // Combo arm: sits against an engine side. It catches belt items that keep a known 3-item combo possible
@@ -65,14 +62,10 @@ namespace GrandEngine
         public static ComboArm Make(Vector2Int tile)
         {
             int dir = Zone.FacingEngine(tile);
-            var go = new GameObject("ComboArm");
-            go.transform.position = Grid.ToWorld(tile);
-            go.transform.rotation = Grid.Rot(dir);
-            var a = go.AddComponent<ComboArm>();
-            a.kind = BKind.Arm; a.origin = tile; a.dir = dir;
+            var a = new ComboArm { kind = BKind.Arm, origin = tile, dir = dir };
             Grid.Register(a);
             All.Add(a);
-            Views.Spawn<ComboArmView>(a);
+            Views.Spawn<ComboArmView>(a, "ComboArm", Grid.ToWorld(tile), Grid.Rot(dir));
             return a;
         }
 
@@ -106,7 +99,7 @@ namespace GrandEngine
 
         public override List<OreType> Drain() { var l = new List<OreType>(held); held.Clear(); Version++; return l; }
         public override void OnWreck() => Drain();
-        void OnDestroy() => All.Remove(this);
+        protected internal override void Removed() => All.Remove(this);
     }
 
     // v7.1 chest: storage for the hand stage and for building a bus. Inserters put in and take out; E stores what you carry.
@@ -120,13 +113,10 @@ namespace GrandEngine
 
         public static Chest Make(Vector2Int tile)
         {
-            var go = new GameObject("Chest");
-            go.transform.position = Grid.ToWorld(tile);
-            var c = go.AddComponent<Chest>();
-            c.kind = BKind.Chest; c.origin = tile; c.dir = 0;
+            var c = new Chest { kind = BKind.Chest, origin = tile, dir = 0 };
             Grid.Register(c);
             All.Add(c);
-            Views.Spawn<ChestView>(c);
+            Views.Spawn<ChestView>(c, "Chest", Grid.ToWorld(tile));
             return c;
         }
 
@@ -140,11 +130,12 @@ namespace GrandEngine
         public override bool CanTake(OreType t, Vector2Int from) => Accepts(t);
         public override void Take(OreType t, Vector2Int from) { items.Add(t); Version++; Touch(); }
         public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Version++; Touch(); return t; }
+        public OreType Steal() => TakeAt(items.Count - 1); // plain-data base: host call, a raider grabs the top item (Version++ and Touch() via TakeAt)
         public int CountOf(OreType t) { int n = 0; foreach (var x in items) if (x == t) n++; return n; }
 
         public override List<OreType> Drain() { var l = new List<OreType>(items); items.Clear(); Version++; return l; }
         public override void OnWreck() { }
-        void OnDestroy() => All.Remove(this);
+        protected internal override void Removed() => All.Remove(this);
     }
 
     // Belt crossing: two belts cross here; each item carries straight on. Made by drawing a belt across another.
@@ -156,12 +147,9 @@ namespace GrandEngine
 
         public static Crossing Make(Vector2Int tile)
         {
-            var go = new GameObject("BeltCrossing");
-            go.transform.position = Grid.ToWorld(tile);
-            var c = go.AddComponent<Crossing>();
-            c.kind = BKind.Belt; c.origin = tile;
+            var c = new Crossing { kind = BKind.Belt, origin = tile };
             Grid.Register(c);
-            Views.Spawn<CrossingView>(c);
+            Views.Spawn<CrossingView>(c, "BeltCrossing", Grid.ToWorld(tile));
             return c;
         }
 
@@ -252,18 +240,14 @@ namespace GrandEngine
 
         public static Inserter Make(Vector2Int tile, int dir)
         {
-            var go = new GameObject("Inserter");
-            go.transform.position = Grid.ToWorld(tile);
-            go.transform.rotation = Grid.Rot(dir);
-            var s = go.AddComponent<Inserter>();
-            s.kind = BKind.Inserter; s.origin = tile; s.dir = dir;
+            var s = new Inserter { kind = BKind.Inserter, origin = tile, dir = dir };
             Grid.Register(s);
-            Views.Spawn<InserterView>(s);
+            Views.Spawn<InserterView>(s, "Inserter", Grid.ToWorld(tile), Grid.Rot(dir));
             return s;
         }
 
         Vector2Int Back => origin - Grid.Dirs[dir];
-        static string Short(Building b) => b == null ? "ground" : b is EngineCore ? "tray" : b is BeltTile ? "belt" : b is Chest ? "chest" : b is Drill ? "drill" : b.kind.ToString().ToLower();
+        static string Short(Building b) => b == null ? "ground" : b is EngineDock ? "tray" : b is BeltTile ? "belt" : b is Chest ? "chest" : b is Drill ? "drill" : b.kind.ToString().ToLower();
         public override string AltRoute => (hand != null ? Ore.Name(hand.Value).ToLower() : Short(Grid.At(Back))) + " \u2192 " + Short(Grid.At(Front));
         public override int RawState { get { int b = BaseState; return b > 0 ? b : hand == null ? 4 : 0; } }
         public override bool CanRotate => true;
@@ -315,10 +299,10 @@ namespace GrandEngine
                     // v7.5: lab to lab only (an inserter never empties a lab onto a belt), like Factorio
                     for (int i = 0; i < lb.items.Count; i++) if (Pass(lb.items[i]) && front.CanTake(lb.items[i], origin)) { hand = lb.TakeAt(i); break; }
                 }
-                else if (back is EngineCore ec && ec.Dock.Count > 0)
+                else if (back is EngineDock dock && dock.Count > 0)
                 {
                     // day 9: through the engine dock (P2 bar shelf: only from the zone of the shelf tile it faces away from)
-                    if (ec.Dock.PickFor(origin, o => Pass(o) && front.CanTake(o, origin), out var bar)) hand = bar;
+                    if (dock.PickFor(origin, o => Pass(o) && front.CanTake(o, origin), out var bar)) hand = bar;
                 }
                 if (hand != null) t = 0; else Nap(front);
             }
@@ -334,7 +318,7 @@ namespace GrandEngine
         void Nap(Building front)
         {
             var back = Grid.At(Back);
-            if (front is EngineCore || back is EngineCore || front is ComboArm) return;
+            if (front is EngineDock || back is EngineDock || front is ComboArm) return;
             Sleep();
         }
 

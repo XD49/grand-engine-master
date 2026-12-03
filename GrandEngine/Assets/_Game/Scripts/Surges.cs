@@ -72,13 +72,13 @@ namespace GrandEngine
             else if (Resonant) n = Mathf.RoundToInt(n * (1f + 0.25f * (ResonanceMult - 1f)));
             if (deep) DeepHits++; else SurgeHits++;
             SurgeOre += n;
-            if (d) Spill.Make(d, n); else Spill.MakeAt(at, t, n);
-            SurgeColumn.Make(d ? d.Centre : at, Ore.Color(t), deep);
+            if (d != null) Spill.Make(d, n); else Spill.MakeAt(at, t, n);
+            SurgeColumn.Make(d != null ? d.Centre : at, Ore.Color(t), deep);
             Sfx.Surge(deep);
             IsoCamera.Kick(deep ? 1.1f : 0.45f);
-            string where = deep ? (d ? $"a {Ore.Name(t).ToLower()} drill released the Swell: {n} ore" : $"your pick released the Swell: {n} {Ore.Name(t).ToLower()}") : d ? $"a {Ore.Name(t).ToLower()} drill spilled {n} ore" : $"your pick broke open {n} {Ore.Name(t).ToLower()}";
+            string where = deep ? (d != null ? $"a {Ore.Name(t).ToLower()} drill released the Swell: {n} ore" : $"your pick released the Swell: {n} {Ore.Name(t).ToLower()}") : d != null ? $"a {Ore.Name(t).ToLower()} drill spilled {n} ore" : $"your pick broke open {n} {Ore.Name(t).ToLower()}";
             EngineCore.I?.Flash?.Invoke((deep ? "DEEP SURGE!!!   " : "SURGE!   ") + where + "   (hold E to gather it)", deep ? new Color(1f, 0.95f, 0.5f) : new Color(1f, 0.85f, 0.25f));
-            Telemetry.Log(deep ? "deep_surge" : "surge", "ore", t.ToString(), "n", n, "resonant", Resonant, "odds", deep ? DeepNow : SurgeNow, "source", d ? "drill" : "hand");
+            Telemetry.Log(deep ? "deep_surge" : "surge", "ore", t.ToString(), "n", n, "resonant", Resonant, "odds", deep ? DeepNow : SurgeNow, "source", d != null ? "drill" : "hand");
         }
     }
 
@@ -98,7 +98,7 @@ namespace GrandEngine
         }
         public static void Make(Drill d, int n)
         {
-            if (!d || !Camera.main) return;
+            if (d == null || !Camera.main) return;
             for (int i = 0; i < n; i++)
             {
                 var c = n > 1 && i == 1 ? new Color(1f, 0.85f, 0.3f) : Ore.Color(d.deposit.type);

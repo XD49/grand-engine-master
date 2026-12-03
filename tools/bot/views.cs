@@ -114,7 +114,7 @@ sb.Append($"views registered {GrandEngine.Views.Count}\n");
 
 // clean up
 GrandEngine.Tech.Active = oldActive; cam.size = oldSize;
-foreach (var b in mine) { GrandEngine.Grid.Unregister(b); if (b) UnityEngine.Object.Destroy(b.gameObject); }
+foreach (var b in mine) GrandEngine.Grid.Remove(b); // plain-data base: unregister + its view goes
 foreach (var d in new[] { dep, frozen }) { for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) GrandEngine.Grid.deposits.Remove(d.origin + new UnityEngine.Vector2Int(x, y)); GrandEngine.Deposit.All.Remove(d); }
 UnityEngine.Object.Destroy(parent.gameObject);
 System.IO.File.WriteAllText(outBase + ".txt", sb.ToString());

@@ -394,7 +394,7 @@ namespace GrandEngine
             }
             var chew = w.Count > 0 ? WaveBreachTile(w[0]) : null; // wall v3 gather: the whole group chews one tile
             if (chew != null && w[0].front > 0 && Fronts.HoleCount(w[0].front - 1) >= Fronts.HolesMax) chew = Fronts.HoleNear(w[0].front - 1, chew.Centre, 999f); // R3: front_holes_max per front
-            if (chew) Telemetry.Log("wave_breach_tile", "x", chew.origin.x, "y", chew.origin.y);
+            if (chew != null) Telemetry.Log("wave_breach_tile", "x", chew.origin.x, "y", chew.origin.y);
             for (int i = 0; i < w.Count; i++) { var p = w[i]; p.at = T + i * 0.4f + (p.brute ? 1f : 0f); p.chew = chew; pending.Add(p); }
             if (w.Count > 0 && !w[0].hasPos) RaidFx.Dust(w[0].hasG ? w[0].gpos : Quaternion.Euler(0, w[0].spread, 0) * Out(w[0].side) * EdgeFar, 2); // dust where they come over the edge
             Telemetry.Log("raid_group", "n", w.Count, "side", w.Count > 0 ? SideName(w[0].side) : "", "off", w.Count > 0 ? w[0].spread : 0f);
@@ -456,7 +456,7 @@ namespace GrandEngine
             {
                 var b = Grid.At(Grid.ToTile(Vector3.MoveTowards(from, to, d)));
                 if (b is Wall && !b.wrecked) return b;
-                if (b is EngineCore) break;
+                if (b is EngineDock) break;
             }
             return null;
         }
@@ -481,7 +481,7 @@ namespace GrandEngine
             Building best = null; float bd = r * r;
             foreach (var kv in chewers)
             {
-                var w = kv.Key; if (w == null || w.wrecked || ChewCount(w, null) == 0) continue;
+                var w = kv.Key; if (!Building.Live(w) || w.wrecked || ChewCount(w, null) == 0) continue;
                 float d = Flat(w.Centre - p).sqrMagnitude; if (d < bd) { bd = d; best = w; }
             }
             return best;
@@ -504,7 +504,7 @@ namespace GrandEngine
         {
             if (raidLive) { rSize += size; return; } // overlapping raids report together
             raidLive = true; rSize = size; rShots = rHits = 0; holeSet = false; alarmed = false; chewers.Clear(); LostKinds.Clear();
-            rBase = 0; foreach (var b in Grid.all) if (b != null && !(b is EngineCore)) rBase++;
+            rBase = 0; foreach (var b in Grid.all) if (b != null && !(b is EngineDock)) rBase++;
             rKills = RaidKills; rStolen = Stolen; rBroken = Broken; rDowns = Downs; rEscaped = Escaped;
         }
         // Held: you stayed up and at most raid_held_escape of the raiders got away. One rule, easy to swap.
@@ -549,7 +549,7 @@ namespace GrandEngine
             var w = new float[4]; float sum = 0;
             for (int s = 0; s < 4; s++) if (Open[s]) w[s] = 1f;
             foreach (var p in Spill.All) if (p) w[SideOfPos(p.transform.position)] += p.ore.Count * 0.2f;
-            foreach (var c in Chest.All) if (c) w[SideOfPos(c.Centre)] += c.items.Count * 0.05f;
+            foreach (var c in Chest.All) if (c != null) w[SideOfPos(c.Centre)] += c.items.Count * 0.05f;
             for (int s = 0; s < 4; s++) { if (!Open[s]) w[s] = 0; sum += w[s]; }
             float r = Random.value * sum;
             for (int s = 0; s < 4; s++) { if (w[s] <= 0) continue; if ((r -= w[s]) <= 0) return s; }
@@ -879,7 +879,7 @@ namespace GrandEngine
         public static int MarkAll()
         {
             int n = 0;
-            foreach (var b in Grid.all) if (b != null && b.wrecked && !(b is EngineCore) && !marks.ContainsKey(b)) { Make(b); n++; }
+            foreach (var b in Grid.all) if (b != null && b.wrecked && !(b is EngineDock) && !marks.ContainsKey(b)) { Make(b); n++; }
             return n;
         }
 
@@ -934,12 +934,9 @@ namespace GrandEngine
     {
         public static Wall Make(Vector2Int tile)
         {
-            var go = new GameObject("Wall");
-            go.transform.position = Grid.ToWorld(tile);
-            var w = go.AddComponent<Wall>();
-            w.kind = BKind.Wall; w.origin = tile; w.dir = 0;
+            var w = new Wall { kind = BKind.Wall, origin = tile, dir = 0 };
             Grid.Register(w);
-            Views.Spawn<WallView>(w); // rebuild: the look is a view; Wall itself has no sim state beyond Building's
+            Views.Spawn<WallView>(w, "Wall", Grid.ToWorld(tile)); // rebuild: the look is a view; Wall itself has no sim state beyond Building's
             return w;
         }
         public override bool CanRotate => false;

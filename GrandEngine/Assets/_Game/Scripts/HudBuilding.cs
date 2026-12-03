@@ -9,28 +9,29 @@ namespace GrandEngine
     public partial class Hud
     {
         public static Building Open;
-        public static bool Openable(Building b) => b is Chest || b is Drill || b is Inserter || b is EngineCore || b is Lab;
+        public static bool Openable(Building b) => b is Chest || b is Drill || b is Inserter || b is EngineDock || b is Lab;
         public static void OpenWindow(Building b)
         {
             Open = b; InvOpen = TechOpen = false; Book = null;
-            Telemetry.Log("window", "name", b.kind == BKind.Chest ? "chest" : b is EngineCore ? "engine" : b.kind.ToString().ToLower());
+            Telemetry.Log("window", "name", b.kind == BKind.Chest ? "chest" : b is EngineDock ? "engine" : b.kind.ToString().ToLower());
         }
 
         const float Reach = 8f;
         static bool InReachOf(Building b)
         {
-            var en = Engineer.I; if (!en || !b) return false;
+            var en = Engineer.I; if (!en || !Building.Live(b)) return false;
             var p = en.transform.position;
-            if (b is EngineCore) return Layout.MouthsOn ? Layout.NearMouth(p, 6f, false) : Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) - EngineCore.Half <= 6f;
-            return Vector3.Distance(new Vector3(p.x, 0, p.z), new Vector3(b.transform.position.x, 0, b.transform.position.z)) <= Reach;
+            if (b is EngineDock) return Layout.MouthsOn ? Layout.NearMouth(p, 6f, false) : Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) - EngineCore.Half <= 6f;
+            var bp = Views.PosOf(b);
+            return Vector3.Distance(new Vector3(p.x, 0, p.z), new Vector3(bp.x, 0, bp.z)) <= Reach;
         }
 
-        static string KindName(Building b) => b is EngineCore ? "THE GRAND ENGINE" : b.kind == BKind.BigDrill ? "BIG DRILL" : GameState.BNames[(int)b.kind].Replace(" x10", "").ToUpper();
+        static string KindName(Building b) => b is EngineDock ? "THE GRAND ENGINE" : b.kind == BKind.BigDrill ? "BIG DRILL" : GameState.BNames[(int)b.kind].Replace(" x10", "").ToUpper();
 
         void BuildingWindow(float s, float W, float H)
         {
             var b = Open; var en = Engineer.I;
-            if (!b || !en) { Open = null; return; }
+            if (!Building.Live(b) || !en) { Open = null; return; }
             float pw = 700 * s, ph = 470 * s;
             var p = Panel(new Rect(W - pw - 24 * s, H / 2 - ph / 2 + 30 * s, pw, ph));
             Fill(p, new Color(0.06f, 0.07f, 0.09f, 0.9f));
@@ -42,7 +43,7 @@ namespace GrandEngine
             y += 26 * s;
 
             if (b is Chest ch) ChestWindow(ch, en, reach, s, x, ref y, w);
-            else if (b is EngineCore e) EngineWindow(e, en, reach, s, x, ref y, w);
+            else if (Building.EngineOf(b) is EngineCore e) EngineWindow(e, en, reach, s, x, ref y, w);
             else if (b is Drill d) DrillWindow(d, en, reach, s, x, ref y, w);
             else if (b is Inserter ins) InserterWindow(ins, s, x, ref y, w);
             else if (b is Lab lab) LabWindow(lab, en, reach, s, x, ref y, w);
@@ -148,7 +149,7 @@ namespace GrandEngine
             var pick = ItemRow(new List<OreType>(e.Dock.Bars), s, x, ref y, w, "No bars waiting.", "take"); // day 9: a copy, the dock is read-only here
             if (pick != null && reach && !e.Running) Cmds.TakeOut(e.id, pick.Value, lastCount, Via.Window); // engine_take is logged when it applies
             if (e.Running) { GUI.Label(new Rect(x, y, w, 24 * s), "During a burn, hold E at a fuel mouth to add your coal.", small); y += 30 * s; }
-            else PutFromCarry(en, t => e.HandAccepts(t) && (t == OreType.Coal || Ore.Raw(t)), e, reach, s, x, ref y, w, "You carry (click to load coal and ore)");
+            else PutFromCarry(en, t => e.HandAccepts(t) && (t == OreType.Coal || Ore.Raw(t)), e.Dock, reach, s, x, ref y, w, "You carry (click to load coal and ore)");
             GUI.Label(new Rect(x, y, w, 24 * s), "Inserters: which ore may go in (lit = yes)", small); y += 26 * s;
             var allow = new bool[Ore.All.Length]; foreach (var t in RawOres) allow[(int)t] = !e.OreOff[(int)t];
             if (ToggleRow(allow, RawOres, s, x, ref y)) { foreach (var t in RawOres) e.OreOff[(int)t] = !allow[(int)t]; Telemetry.Log("engine_filter", "allow", FilterText(allow)); }

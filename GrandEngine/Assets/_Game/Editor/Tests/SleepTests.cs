@@ -14,7 +14,7 @@ namespace GrandEngine.Tests
 
         [TearDown] public void Down() { Clean(); Building.SleepOn = true; }
         void Clean() { foreach (var g in objs) if (g) Object.DestroyImmediate(g); objs.Clear(); Grid.Clear(); }
-        T Keep<T>(T b) where T : Building { objs.Add(b.gameObject); return b; }
+        T Keep<T>(T b) where T : Building => b; // plain-data base: Grid.Clear removes the views
         static Vector2Int P(int x, int y) => O + new Vector2Int(x, y);
 
         // chest -> inserter -> belt -> inserter -> smelter -> belt -> splitter; the left side goes to a chest (limit 5 at
@@ -46,7 +46,7 @@ namespace GrandEngine.Tests
                 sig.Add(Sig());
             }
             ticked = Sim.Ticked;
-            stored = b.items.Count + (c ? c.items.Count : 0);
+            stored = b.items.Count + (c != null ? c.items.Count : 0);
             return sig;
         }
 

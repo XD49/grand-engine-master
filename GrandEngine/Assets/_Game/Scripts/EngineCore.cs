@@ -8,9 +8,18 @@ namespace GrandEngine
     // The Grand Engine relic. Typed intakes on each side; ignite; SPACE engages a ramp that can't be paused;
     // ship or meltdown. The ceiling is hidden: only light, sound and shake tell you, and they are honest.
     // Catalysts in the sockets raise the payout and the blast. They are used up by the burn.
-    public class EngineCore : Building
+    public class EngineCore : MonoBehaviour
     {
         public static EngineCore I;
+        // Plain-data base: the engine's grid slot is its dock's (EngineDock is the Building); these read it, so callers don't change
+        public int id => Dock.id;
+        public BKind kind => Dock.kind;
+        public Vector2Int origin => Dock.origin;
+        public Vector2Int size => Dock.size;
+        public int dir => Dock.dir;
+        public bool wrecked => Dock.wrecked;
+        public Vector3 Centre => Dock.Centre;
+        public IEnumerable<Vector2Int> Tiles() => Dock.Tiles();
 
         public EngineState State { get; private set; } = EngineState.Idle;
         public readonly List<OreType> contents = new List<OreType>();
@@ -251,9 +260,9 @@ namespace GrandEngine
             var e = root.AddComponent<EngineCore>();
             e.View = root.AddComponent<EngineView>(); // +3: the look and the local rev game (Init after the id, in Finish)
             I = e;
-            e.kind = BKind.Belt; // not buildable; never wrecked
-            e.origin = new Vector2Int(-R, -R);
-            e.size = new Vector2Int(2 * R + 1, 2 * R + 1);
+            e.Dock.kind = BKind.Belt; // not buildable; never wrecked
+            e.Dock.origin = new Vector2Int(-R, -R);
+            e.Dock.size = new Vector2Int(2 * R + 1, 2 * R + 1);
             if (Layout.Outline) { MakeOutline(e, root); return Finish(e, root); }
             if (RelicOn && MakeRelic(e, root)) return Finish(e, root);
             var steel = new Color(0.36f, 0.38f, 0.42f);
@@ -422,10 +431,10 @@ namespace GrandEngine
             e.Combos.Gentle = (h, a) => e.GentleAdd(h, a, Tune.RedComboStep);
             e.Combos.BonusMult = () => e.InRed ? Tune.RedPay : 1f;
             e.View.ring = BlastRing.Make();
-            Grid.Register(e);
-            Layout.ClaimTrays(e); // A trays: the pit tiles out of the face are the engine's
-            Grid.all.Remove(e); // the engine is not a grid tick: Sim.Step ticks it first (SimTick)
-            e.View.Init(e);
+            Grid.Register(e.Dock);
+            Layout.ClaimTrays(e.Dock); // A trays: the pit tiles out of the face are the engine's
+            Grid.all.Remove(e.Dock); // the engine is not a grid tick: Sim.Step ticks it first (SimTick)
+            e.View.Init(e.Dock);
             return e;
         }
 
@@ -466,7 +475,7 @@ namespace GrandEngine
         public int CoalLimit = -1;
         public readonly bool[] OreOff = new bool[3];
         public void ResetSettings() { CoalLimit = -1; for (int i = 0; i < 3; i++) OreOff[i] = false; }
-        public override bool CanTake(OreType t, Vector2Int from)
+        public bool CanTake(OreType t, Vector2Int from)
         {
             if (State == EngineState.Report || !SideAccepts(SideOf(from), t) || !Layout.InputAt(from, t)) return false;
             if (t == OreType.Coal) return BeltRoom && (CoalLimit < 0 || Count - handItems < CoalLimit);
@@ -481,7 +490,7 @@ namespace GrandEngine
             if (Ore.Raw(t)) return OreRoom;
             return true;
         }
-        public override void Take(OreType t, Vector2Int from) { Add(t, false); HopperDrop.In(t, Grid.ToWorld(from)); if (Tutorial.Active) Tutorial.Ev(Grid.At(from) is Inserter ? "ins_in" : "belt_in", t.ToString()); }
+        public void Take(OreType t, Vector2Int from) { Add(t, false); HopperDrop.In(t, Grid.ToWorld(from)); if (Tutorial.Active) Tutorial.Ev(Grid.At(from) is Inserter ? "ins_in" : "belt_in", t.ToString()); }
         public void AddFuel(OreType t) => Add(t, false); // combo arm pass-through
 
         // Hand feeding: the engineer is the sorter, any ore at any side.
@@ -839,7 +848,7 @@ namespace GrandEngine
             int n = 0;
             foreach (var b in Grid.all.ToArray())
             {
-                if (b is EngineCore || b.wrecked) continue;
+                if (b is EngineDock || b.wrecked) continue;
                 if (EdgeDist(b.Centre) - 0.5f < radius) { b.Wreck(); n++; }
             }
             var eng = Engineer.I;

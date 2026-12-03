@@ -5,8 +5,8 @@ namespace GrandEngine
 {
     // Rebuild step 1, day 2: views. A view draws one building from its sim data at frame rate and never writes to it; the sim
     // never touches a view. Views are found by the building's sim id. A building or view gone or missing changes nothing in the sim.
-    // Today a view is a component on the building's own GameObject (Building is still a MonoBehaviour until every kind is split);
-    // when the Building base becomes plain data (day 10-11) each view gets a GameObject of its own and nothing else here changes.
+    // Plain-data base: Building is plain data, so each view has a GameObject of its own (Views.Spawn makes it where the building's
+    // GameObject used to stand); Views.Despawn removes it when the building leaves the world.
     public abstract class View : MonoBehaviour
     {
         public Building b;
@@ -65,10 +65,37 @@ namespace GrandEngine
         public static int Count => byId.Count;
         // a view destroyed without OnDestroy (edit mode) is dropped here too
         public static View Get(int id) { if (id == 0 || !byId.TryGetValue(id, out var v)) return null; if (v) return v; byId.Remove(id); return null; }
-        public static T Spawn<T>(Building b) where T : View { var v = b.gameObject.AddComponent<T>(); v.Init(b); return v; }
+        // the view's own GameObject, named, placed and turned as the building's GameObject was
+        public static T Spawn<T>(Building b, string name, Vector3 pos, Quaternion rot) where T : View
+        {
+            var go = new GameObject(name);
+            go.transform.SetPositionAndRotation(pos, rot);
+            return Attach<T>(b, go);
+        }
+        public static T Spawn<T>(Building b, string name, Vector3 pos) where T : View => Spawn<T>(b, name, pos, Quaternion.identity);
+        // a view on an existing GameObject (the engine's root: EngineView)
+        public static T Attach<T>(Building b, GameObject go) where T : View { var v = go.AddComponent<T>(); v.Init(b); return v; }
+        // where the building's look stands (the old building GameObject's position); its sim Centre if it has no view
+        public static Vector3 PosOf(Building b) { var v = Get(b.id); return v ? v.transform.position : b.Centre; }
+        // the building left the world: its view (and the GameObject) goes
+        public static void Despawn(Building b)
+        {
+            if (b == null) return;
+            var v = Get(b.id);
+            if (v == null) return;
+            Remove(v);
+            Kill(v.gameObject);
+        }
+        static void Kill(GameObject go) { if (Application.isPlaying) Object.Destroy(go); else Object.DestroyImmediate(go); }
         internal static void Add(View v) { if (v.Id != 0) byId[v.Id] = v; }
         internal static void Remove(View v) { if (v.Id != 0 && byId.TryGetValue(v.Id, out var x) && x == v) byId.Remove(v.Id); }
-        public static void Clear() => byId.Clear();
+        // a new world: every view left goes with its building (views own their GameObjects now)
+        public static void Clear()
+        {
+            var left = new List<View>(byId.Values);
+            byId.Clear();
+            foreach (var v in left) if (v) Kill(v.gameObject);
+        }
     }
 
     // ---------- day 2 views ----------

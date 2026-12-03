@@ -276,16 +276,16 @@ namespace GrandEngine
             // Repair aura: wrecks you walk past fix themselves (no key), as long as you can pay.
             var wreck = NearestWreck(p, Tune.RepairAura);
             repairT += Time.deltaTime;
-            if (wreck && repairT >= Tune.RepairTick)
+            if (wreck != null && repairT >= Tune.RepairTick)
             {
                 repairT = 0; Cmds.Repair(wreck.id); IsoCamera.Kick(0.03f); // day 10: a command
                 wreck = NearestWreck(p, Tune.RepairAura);
             }
-            else if (!wreck && repairT >= Tune.RepairTick) // raid addendum B: scratches mend free as you walk past
+            else if (wreck == null && repairT >= Tune.RepairTick) // raid addendum B: scratches mend free as you walk past
             {
                 foreach (var b in Grid.all)
                 {
-                    if (b.wrecked || b.hp < 0 || b is EngineCore) continue;
+                    if (b.wrecked || b.hp < 0 || b is EngineDock) continue;
                     var v = b.Centre - p; v.y = 0; float r = Tune.RepairAura + (b.size.x - 1) * 0.5f;
                     if (v.sqrMagnitude < r * r) { Cmds.Repair(b.id); repairT = 0; break; }
                 }
@@ -310,9 +310,9 @@ namespace GrandEngine
                 ? Layout.NearShelf(p, z => z < 0 || System.Array.IndexOf(zs, z) >= 0, out shelfZone)
                 : atEngine && (!Layout.MouthsOn || Layout.NearMouth(p, Layout.HandReach, false)));
             if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
-            else if (wreck) Hint = "Repairing... walk past wrecks to fix them";
+            else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
             else if (pile) Hint = $"Hold E: gather the spill ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";
-            else if (chest) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
+            else if (chest != null) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (takeOut) Hint = shelfZone >= 0 ? $"Hold E: take {(shelfZone == 0 ? "iron " : shelfZone == 2 ? "copper " : "")}bars ({eng.ShelfCount(shelfZone)} here, {eng.output.Count} on the shelf)" : $"Hold E: take the forged bars ({eng.output.Count} waiting)";
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? "Hold E: feed what you carry" : ""; // plan 4: no card hand
             else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
@@ -321,10 +321,10 @@ namespace GrandEngine
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? HF + ": ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? HF + $": ignite within {eng.CoolIn:0}s to keep the engine hot" : HF + ": ignite the engine";
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
-            else if (forge) Hint = $"Hold E: collect charges ({forge.Catalysts})";
-            else if (chargeDrill) Hint = "Hold E: take the charge this drill found";
-            else if (jam) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";
-            else if (drill) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
+            else if (forge != null) Hint = $"Hold E: collect charges ({forge.Catalysts})";
+            else if (chargeDrill != null) Hint = "Hold E: take the charge this drill found";
+            else if (jam != null) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";
+            else if (drill != null) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
             else if (dep && !Tutorial.CanMine) Hint = "Hand mining opens after your first burn";
             else if (dep) Hint = Full ? "Stack full: carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type).ToLower()}" + (Tech.Unlocked[(int)BKind.Drill] ? $"   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)" : "");
             else if (Deposit.NearestFrozen(p, 2.2f)) Hint = "This vein is frozen: E can't mine it until the heat reaches it";
@@ -349,7 +349,7 @@ namespace GrandEngine
                 if (actT >= Tune.PickupInterval * 0.3f) { actT = 0; Add(pile.TakeOne()); Sfx.Klink(1f + 0.02f * pile.ore.Count, false); Tutorial.Ev("pickup"); }
                 return;
             }
-            if (chest)
+            if (chest != null)
             {
                 if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(chest.id, null, 4); } // day 10: up to 4 of what it accepts
                 return;
@@ -364,22 +364,22 @@ namespace GrandEngine
                 if (actT >= Tune.HandFeedInterval) { actT = 0; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(eng.id, carry[oreIdx], 1); } // hand_in fires when it applies
                 return;
             }
-            if (forge)
+            if (forge != null)
             {
                 if (actT >= Tune.PickupInterval) { actT = 0; Cmds.Collect(forge.id); }
                 return;
             }
-            if (chargeDrill)
+            if (chargeDrill != null)
             {
                 if (actT >= Tune.PickupInterval) { actT = 0; Cmds.Collect(chargeDrill.id); }
                 return;
             }
-            if (jam)
+            if (jam != null)
             {
                 if (actT >= Tune.PickupInterval) { actT = 0; Cmds.TakeOut(jam.id, null, 1); }
                 return;
             }
-            if (drill)
+            if (drill != null)
             {
                 if (actT >= Tune.PickupInterval) { actT = 0; Cmds.TakeOut(drill.id, null, 1); }
                 return;
