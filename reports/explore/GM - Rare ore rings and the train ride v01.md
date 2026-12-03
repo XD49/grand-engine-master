@@ -54,3 +54,10 @@ GM's read: **yes, it can, but it is a real engineering job.** The usual tools:
 - About 60% of a face's good and rich seams are its own ore.
 - **Load check:** ~120 rare ore/min per face over ~4.5 h is ~32,000. So each face uses 2 Deep seams and moves its line once in the endgame: the "redo outposts" beat the director wants.
 - **Map shape (Systems' suggestion):** Home stays 240 m (Locked unchanged), and the rings are **a separate far map** reached by sortie, tractor or train. GM: this keeps the Locked map and fits the lore: the warm court is one place, the frost lands another. A director pick and the Home Lead's cost check are still needed.
+
+## 6. World size DECIDED (director, 12-03, Studio - Locked.md row "world-size", home 6995cda)
+- A **Valheim-style world from a seed**, the engine at the centre, **rings by distance plus noise**, 64 m zones, tested at 3–5 km first.
+- **Outposts run Factorio-style:** they keep producing while you are away, with trains and a live world map.
+- The rings in §1/§5 fit this model. **Systems' "separate far map" suggestion is superseded** (one world).
+- **Nothing is built yet;** the 240 m map stays until a plan is approved.
+- GM lore fit: the regions (Home, Outskirts, Wilds, Deep) become the ring bands; the noise means a ring's edge wanders, like frost on glass.
