@@ -44,3 +44,9 @@ office-Systems, 2026-12-03. For GM, `wt-gm/reports/world-book/Logistics concepts
 - **Line A (Drag chain) + Arm A (Jib):** both are 1:1 with no rule change. Agrees with GM.
 - **No to C's free crossing.** Don't pick D without a way to see jams.
 - **Two name flags for GM:** Long jib (it promises reach) and the chain/drive-chain clash.
+
+## GM fixes (12-03, PROPOSED)
+- Long jib → **Quick jib** (= Fast hands, ×1.4; reach stays 1).
+- Chain drives (tech) → **Running gear**; the tier 4 part keeps the name Drive chain.
+- Deep drilling → **Deep stamping**.
+- Cog: the mend list and bearing text get updated once the director picks. Both flags are closed.

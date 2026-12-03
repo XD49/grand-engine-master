@@ -129,3 +129,6 @@ Wait for the PC1 logs from the bot plan, then give the R3 verdict, the fight ret
 - 12-03 NIGHT (gap list): drafted explore/'Systems - First hour script v01.md' (UI/Sound lines pending, §5) and explore/'Systems - Failure and the mend spec v01.md' (GM names pending). Art moments sent to Lead. Asked UI + Sound for lines. Endgame options v01: waiting on GM's 3 ending ideas. All uncommitted.
 - 12-03 NIGHT: endgame options v01 + timeline img done (pick A + B's road later, NG+; 16–24 h flag). First hour script + failure spec updated with UI/Sound replies. Waiting: GM names for dark/mend. All uncommitted.
 - 12-03 NIGHT: GM words + codex triggers (script §6), GM failure names (spec §7: Dark / Crank / Stitch; walls = Patch), cores rename flag. Uncommitted.
+- 12-03: Logistics redesign check v01 (explore/) for GM: Drag chain + Jib are 1:1; no to Hook line free crossing; Steam tube hides jams; flags Long jib (new reach rule) and Chain drives vs Drive chain name clash. Uncommitted.
+- 12-03: GM closed both logistics name flags (Quick jib, Running gear, Deep stamping), noted in check v01.
+- 12-03: JOB 1 Game structure v01 (explore/ + board/img PNG): 4 sides x 3 tiers, Turnover ~18 h, 50:50 from T6, sorties (HD2 borrow), side 4 A Deep ★ / B Breach. GM asked once for side-3 lore. JOB 6 First hour script v02: no east breach in hour 1, ring grows at ~25.
