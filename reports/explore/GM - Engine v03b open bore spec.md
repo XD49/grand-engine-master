@@ -107,7 +107,8 @@ All of v03 §4 still applies, plus:
   - freeze or LOD the rockers and rods past ~60 m.
 - **One beat source:** the sight-slot flash, the exhaust puffs and the HUD dot row all run from RelicRig's Angle and FirePhase, so they never drift. This is a small Coder task.
 - **Crank pit:** the 3rd-person camera is fixed (no collision probe), so the pit can't pull it; the back wall stops falls. **Art check:** from that camera, the pit floor must look finished (not a void).
-- Raiders stay flat (y=0). FCamCut is a knob change. The colliders hold.
+- Raiders stay flat (y=0). The colliders hold.
+- **FCamCut top (Systems follow-up):** set it from the **highest point at full revs** (the balls swing out AND up), not from the rest pose. Art reports that height with the crown sweep; if it's above ~36 m, the knob simply goes higher.
 
 ## 7. For Art: the v03b board (on the v02 shape, S1)
 1. Blockout pairs, **Tall God v02 left, v03b right**, at the same cameras:
