@@ -73,3 +73,19 @@ No credits were used and no paid services (Kling, Tripo, Meshy) were touched.
 - **APPROVED as a test result:** the pose, and the Wan 2.2 14B smash and punch. Wan 2.2 14B is the pick.
 - **Walk: NOT approved, no usable result.** Marked on `compare_v03/compare_contact_v03_gm1.png` and `compare_v03/compare_walk_v03s_gm1.gif` (made by `mark_gm_round1_v03.py`).
 - GM's next step for the walk: a side-on or locked camera, or keyframe the walk from the rig.
+
+## v03 idle redo (director's idle pose, 2026-12-04)
+Target: the LEFT front figure of `codex_knocker_design3_artpass_v01.png`. The hammer block rests on the floor, the body leans to its own left to carry the heavy right arm, the claw hangs loose, the stance is wide, and nothing is raised.
+- `knocker_idle_pose_v03.py`: poses rig v04. Lean 14°, hammer out 30°. The shoulder droop is solved so the hammer block touches the floor (shoulder_R -32.3°, hips +0.077 m). Writes `idle_pose_{front,threeq,side,tp}_v03.png` and `.json`.
+- `idle_v04/pose_vs_concept_idle_v03.png`: the concept next to the rig front, 3/4 and side.
+- Wan 2.2 14B only (`comfy_video_idle_v04.py`). The idle is both the start frame and the end frame:
+
+| clip | GPU min | result |
+|---|---|---|
+| smash s301 (3/4) | 5.67 | lifts, smashes, returns to idle: good |
+| punch s302 (3/4) | 6.59 | claw jabs forward and returns to idle: subtle |
+| walk s303 (side, start frame only) | 6.01 | FAILED: turns to face the camera |
+| walk s304 (side, idle as start and end, walk-in-place prompt) | 2.92 | stays side-on, legs step in place, no travel |
+
+- Blender pose and renders: about 1 min.
+- Outputs: `idle_v04/wan14b_{smash,punch,walk}_idle_v04.gif/.mp4`, `wan14b_idle_contact_v04.png`, `wan14b_walk_side_s304.gif/.mp4` and `_contact.png`.
