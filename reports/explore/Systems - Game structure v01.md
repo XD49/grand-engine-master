@@ -18,7 +18,9 @@ office-Systems, 2026-12-03. **PROPOSED, for the director's pick.** This is the d
 - **Endgame A still holds:** the Vigil and the rite become T12. Thaw or greed endings, then NG+.
 
 ## 2. Sides 3 and 4
-**Side 3, the Settlement** (lore: GM, asked):
+**Side 3, the Settlement** (lore: GM, PROPOSED 12-03, built on the Master take A, the Keeper, which is still open):
+- **Who:** **the Hands**, the Master's own salvage folk from the last warm ground in the Outskirts. They walk in along the old pilgrims' road once the third side makes the heat ring glow through the Cold Smoke. They call the Master **the Chief** on screen ("Master" stays the codex word). Under Master take B or C they become strangers drawn by the light, called "the Walk-ins".
+- **Goods (screen words):** **Rations**, **Lamp oil** (the same stock as engine fuel: the tension), **Spares**, **Work coats** (frost gear for the Line crews). Housing: the **Bunkhouse**. Siphons go for the lamp oil.
 - People come as the engine warms. They need heat (they camp inside the warm ring), housing, food and goods. It's a loop with upkeep, not a one-way chain (the v7 settlement idea).
 - **Fed settlers become workers:** haulers on the Line, stokers for bulk feeding (never the burn), crews that rebuild after raids.
 - **Raids go for the camp.** Losing settlers costs workers, not the run.
