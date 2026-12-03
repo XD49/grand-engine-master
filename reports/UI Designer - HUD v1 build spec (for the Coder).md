@@ -346,7 +346,9 @@ These are PROPOSED: build them only once the director has answered that card. GM
   - **Never brass.** World brass is the Ancients'.
   - **Never #F2B226.** The HUD yellow stays on bars and selection.
   - Picture: `reports/board/img/UI Designer - D1 rivet colour check v01.png`.
-- **Still PROPOSED** (UI state file, "D1 Cast plate is final"):
-  - the Log edge inlays, Build corner caps and Build border in dark bronze;
-  - field labels in bone dim #B0A896;
-  - dropping D1's red corner on the Log.
+- **D1 clean-up: DECIDED (director, D1 clean-up card, 2026-12-03).** Picture: `reports/board/img/UI Designer - D1 clean-up v01.png`.
+  - **Dark bronze** for the Log edge inlays and divider, the Build corner caps, the Build inner border and the Build divider: shade #5A4230, base #6E5236, wear #8E7352. This is the only bronze on the HUD.
+  - **No brass rub** anywhere on the HUD. The gauge cap stays as it is.
+  - **Field labels** (WANTS/TELL/BREAKS/COMES, COST/SIZE/HEAT): bone dim #B0A896.
+  - **Log top-right corner:** frame iron, no red. Red is for danger only.
+  - **#F2B226 stays** on the bars, the gauge's heat arc, the selected tab, tile and list frame, the objective pip, and icon accents. Nowhere else.

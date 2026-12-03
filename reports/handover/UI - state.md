@@ -57,17 +57,18 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 - `wt-art/reports/art/ui/state_icons/ICO_State_NoInput_v03.png`: 64 px, hard alpha, 7 colours; the hopper reads at 32 px. Nit closed.
 - Frames: the Lead ruled #F2B226 (Master-built things; #D8A24A is the Ancients' only, ch9 Locked + 12-03 accent). v04 had stray #E8553C edge pixels (27 NoPower, 1 NoInput); **v05 passes** (2026-12-03): 7 colours each, #F2B226 frames, no red, hard alpha, 64 px. Use NoPower/NoInput v05 + the other three v01.
 
-## D1 Cast plate is final: brass clean-up (2026-12-03, PROPOSED)
+## D1 Cast plate is final: brass clean-up (2026-12-03, DECIDED)
+- **Director said yes to the D1 clean-up card (12-03): all of the below is DECIDED** (dark bronze #5A4230/#6E5236 with wear #8E7352, labels bone dim, red corner out, no brass rub on the HUD). Written into HUD spec §13. Next: set real text in our fonts on D1, then the map + markers job.
 - D1 is the panel surface and H2 stays the lettering voice (ch9, the Master's stencils). These are separate layers; the Lead agrees.
 - D1 paints brass in places where the look rule keeps brass for the Ancients. What each part becomes:
   - **Rivets** (HUD plates, gauge ring, Log frame): **R1 steel, DECIDED (director, D1 rivets card, 2026-12-03).** Head #8E9199, lit #B4B7BE, shade #4C4F57, with a 1 px ink #15171A ring; 5 × 5 grid px. This replaces my R2 dark bronze pick. The rest of the cast-plate look is unchanged.
   - **Rite icons:** their 2 × 2 corner rivets are dark bronze #5A4230 (S1, DECIDED earlier). Steel applies there too (Lead, 12-03). Masters v02 with steel rivets: `reports/board/img/rite-icons-final-v02/` (`rite_icons_final_v02.py`). v01 is kept; use v02.
-  - **Edge inlays** (the short strips on the Log frame's top and bottom bars) and **Build corner caps:** dark bronze #6E5236 with #86673F lit.
+  - **Edge inlays** (the short strips on the Log frame's top and bottom bars) and **Build corner caps:** dark bronze #6E5236 with wear #8E7352 (was #86673F).
   - **Build panel inner border line and divider:** dark bronze #6E5236. In yellow they would blur what yellow means.
-  - **Field labels** (WANTS/TELL, COST/SIZE/HEAT): bone dim #B0A896, PROPOSED. Yellow there also blurs what yellow means.
+  - **Field labels** (WANTS/TELL, COST/SIZE/HEAT): bone dim #B0A896, DECIDED. Yellow there also blurs what yellow means.
   - **Keep #F2B226** (the Master's HUD accent, not brass): bars, the gauge arc, the selected tab/slot/list frame, the objective pip.
   - **Also out:** the red corner D1 painted on the Log's top-right. Red is for danger only.
-- Picture: `reports/board/img/UI Designer - D1 rivet colour check v01.png` (`tools/ui-mockups/rivet_check_v01.py`). The rivet card is answered (R1). Inlays, corner caps, border and labels above are still PROPOSED.
+- Picture: `reports/board/img/UI Designer - D1 rivet colour check v01.png` (`tools/ui-mockups/rivet_check_v01.py`). The rivet card is answered (R1). Inlays, corner caps, border and labels above are DECIDED (D1 clean-up card, 12-03).
 - Wear on dark bronze: **#8E7352** (Art; the Lead agreed 12-03), replacing #86673F. No brass rub on the HUD; the gauge cap stays as it is; the v02 edging is moot.
 - Before/after for the director's card: `reports/board/img/UI Designer - D1 clean-up v01.png` (`tools/ui-mockups/d1_cleanup_v01.py`, a pixel recolour of the D1 images inside hand-set boxes, true 1080p).
 - Names batch 3 v03: all 7 fit (see the name-limits doc).
