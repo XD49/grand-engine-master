@@ -107,3 +107,28 @@ Trains are Factorio's selling point, so they must be **crucial for expansion**: 
   - ×2: a face goes dark every 8 s; 3 dark faces mean a retry.
 - **Redline bronze:** a far-god key costs 100. An at-load factory pours ~80 at ×1, so **you push or you over-build.** That is exactly the director's greed test.
 - **Lore for the bearing trench (GM, PROPOSED):** every face's crank once ran out through its own trench; only the Drive End's was the main one.
+
+## 6. Director's redline bronze idea vs Systems' one pour (12-03, director in chat)
+**Director:** "a loophole if they can just do it 2 times and 80 come out second time is 160". Instead, bronze comes **2-3 per shift**, so a 100-bronze far-god key takes many shifts. Each time you are greedy you push a little more "because we want this to end really fast". The post-game becomes **the Ancient metal era**: with a way to make Ancient metal, you unlock the old civilisation's things and **build with Ancient metal**, "replacing and becoming the ancient thing".
+
+**Is the loophole real?** In Systems' v02 the pour happens **once**, at the Turnover (pour = final rate × mark). Inside the main game there is no second pour, so no loophole there. **But the director is right about the post-game:** v02 never says where the 2nd, 3rd... key's bronze comes from. If the rite can be repeated after the Turnover, two safe ×1 rites (160) beat one risky ×1.25 rite (100), and pushing stops making sense. So v02 has a real hole: one pour can't pay for many far gods.
+
+| | Systems v02: one big pour | Director: bronze by the shift |
+|---|---|---|
+| **How greed feels** | One big bet at the very end. Close to a single gamble, which is near the casino feel we avoid | Many small choices. Greed is **impatience**: each push saves time, at a risk. This is how the Ancients slid into the Burnout: not one bet, a habit |
+| **Loophole** | None in the main game; a hole in the post-game (repeat the safe rite) | None. Playing safe is allowed; it is just slower. **Time is the price** |
+| **Fit with Factorio** | A one-off goal | Like launching many rockets: a long throughput goal. Factorio's real endgame |
+| **Risk** | The moment can feel like a coin toss | Grind can feel tedious. Fix: a **Governor** upgrade can run safe ×1 shifts by itself; **pushing always needs the Master's own hand**. Greed is never automated |
+| **Lore** | Bronze is a prize | Bronze is a **trade the Master learns**: the god teaches him to cast past the red, one shift at a time |
+| **Post-game** | Spend bronze on keys | **The Ancient metal era** (below) |
+
+**GM recommendation: the director's model, with v02's load as the gate.**
+1. **The Turnover stays a one-time story beat:** all four faces at load (600 in / 240 out per face, the 300 s Vigil), then the last ignition. Stop in time for the thaw, or hold past the last mark for the greed ending. The Turnover pours the **first** bronze.
+2. **After the Turnover, every ship at load pours a little bronze** (2-3 at ×1; more at each mark). Keys (100 each) and Ancient things are bought shift by shift. Pushing is optional and makes it faster, at the old risks (faces drop, surge, faces go dark).
+3. Systems sets the numbers so that a key takes about one evening at ×1 and noticeably less if you push.
+
+**The Ancient metal era (post-game lore, PROPOSED; needs a director decision):**
+- **Truth 3 today:** the Master never uses Ancient materials on his own parts. The director's idea needs **a time limit on truth 3**: it holds **until the Turnover**. Turning a god over is what the Ancients did, so at the Turnover the Master **becomes an Ancient**. That is the fifth stroke: the new cycle (truth 4).
+- **After it:** the Casting Wheel teaches him to cast redline bronze, and he can **build with it**: restored Ancient machines, bronze-plated gear, Ancient-style trains to the far gods. Look: the Master's bolted steel takes on **dark bronze plates and brass where hands wear it**, step by step. The player watches their factory turn Ancient.
+- **The moral sharpens:** you have become what they were, with the same pull. Every far god turned is another chance to push too far. The post-game asks truth 4 again, harder.
+- **Art risk:** "no ornate brass" (the Frostpunk ban) still holds. Bronze is dark and plain, brass only where hands wear it.
