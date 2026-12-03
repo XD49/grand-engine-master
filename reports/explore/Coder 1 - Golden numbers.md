@@ -10,9 +10,24 @@ Coder 1, 2026-12-03. These are the factory's numbers before the sim/view split. 
 | Chain | Golden | Tolerance after the split |
 |---|---|---|
 | A: 2x2 iron vein → drill → inserter → 12 belts → inserter → smelter → belt → inserter → chest | strikes **149**, bars **163** (16.30/min), first bar at **18.27 s** | bars ±3%, first bar ±0.5 s |
-| B: belt line, 16 tiles with 1 corner, fed full, emptied at the end | fed **1895**, out **1850** = **3.083 items/s**, first out at **14.42 s**, 45 on the belt at the end | out ±2%, first out ±0.3 s |
+| B: belt line, 16 tiles with 1 corner, fed full, emptied at the end (v2: into a drain belt cleared every tick) | fed **1895**, out **1850** = **3.083 items/s**, first out at **14.40 s**, 45 on the belt at the end | see the belt note below |
 | C: full belt → inserter → chest | **325** in the chest (32.5/min) | ±3% |
-| D: full belt → splitter → two lines | fed **1895**, left **936**, right **936** | total ±2%, left/right within 1 of each other |
+| D: full belt → splitter → two lines | fed **1895**, left **936**, right **936** | left/right within 1 of each other; total: see the belt note below |
+
+**Bench v2 (rebuild day 1).**
+- Lines B and D end in a drain belt that is emptied after every tick. v1 took items off the last tile only at a tick boundary, which slowed a full line in a way the game never does.
+- The 60 Hz numbers above are the same in v1 and v2 (only first out moved, 14.42 → 14.40 s), because at 60 Hz the feed is the limit.
+- The bench picks its tick from the `sim_hz` knob: 60 if the knob doesn't exist (today's game), 20 on the rebuild branch.
+
+**Belt note (a finding, for Systems and the director).**
+- Today a belt takes a new item only on a frame where the gap ahead is already free. So a full belt's spacing rounds up to whole frames, and **belt throughput depends on the frame rate**:
+  - about 3.08 items/s at 60 fps at the start tier
+  - less at 30 fps
+  - more at 144 fps
+  - the designed rate is speed 1.1 / gap 0.34 = **3.24 items/s**
+- The rebuild carries the leftover step across tiles and into a new item's spot. So a belt carries **exactly 3.24/s at any tick rate**: about 5% more than today at 60 fps.
+- My suggestion: keep it (it's the designed number, and it no longer depends on the PC). The alternative, matching 60 fps exactly, is a gap of about 0.357.
+- So for the merge check: B and D must reach **3.24/s ±1%** (or the 60 fps number ±2% if Systems picks a 0.357 gap).
 
 **Why tolerances:**
 - The new sim ticks at 20 Hz, not 60, so each step is three times longer. Every "the item arrives at pos 1" moment can land up to 0.05 s later.
@@ -58,6 +73,7 @@ After the split: the same lines, in the same order.
     - gleaner_kill 4-6, gleaner_escape 4-6
   - The same event types must appear (54 types; deep_surge, engine_cold, knocker_charge and milestone may be 0).
   - Full list: `python tools/bot/golden.py <runs>`.
+- **Note:** Coder 2's fight commits (873ac3c pry bar, c9aa153 fight feel) landed in main after these runs. They can move raid outcomes and so bars and ships. The rebuild branch was cut before them (6b31ae5), so branch-vs-golden stays fair. Before the merge, the branch takes in main, and PC1 re-takes the bot golden numbers on main at that point.
 - **The pass rule after the split:**
   - every "fixed" number matches
   - every range number lands inside the golden range widened by 10% at each end
