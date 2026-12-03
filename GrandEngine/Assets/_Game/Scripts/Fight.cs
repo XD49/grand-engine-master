@@ -488,7 +488,7 @@ namespace GrandEngine
             Telemetry.Log("break_in", "side", SideName(SideOfPos(w.Centre)), "x", w.origin.x, "y", w.origin.y, "first", !alarmed, "t", Mathf.Round(T));
             if (alarmed) return;
             alarmed = true;
-            Sfx.Alarm();
+            Sfx.RaidWarning(SideOfPos(w.Centre)); // was the horn Sfx.Alarm (retired 12-03)
             Flash($"BREAK-IN at the {SideName(SideOfPos(w.Centre))} wall", new Color(1f, 0.3f, 0.2f));
             if (w.wrecked) WreckMarker.MarkBreakIn(w); // a destroyed wall's ghost carries the red pin instead
         }
@@ -584,7 +584,7 @@ namespace GrandEngine
             BreachSide = side; BreachT = -BreachWarn; BreachWave = 0;
             BreachTotal = Mathf.Max(6, Mathf.RoundToInt(1.5f * RaidSizeNow));
             // #41: no flash; the objective line says "Get to the <side> seal" with a draining bar
-            Sfx.Alarm(); IsoCamera.Kick(0.2f);
+            Sfx.RaidWarning(side); IsoCamera.Kick(0.2f); // was the horn Sfx.Alarm (retired 12-03)
             Note($"BREACH started at the {SideName(side)} side ({BreachTotal} Siphons in 3 waves)");
             Telemetry.Log("breach_start", "side", SideName(side), "gleaners", BreachTotal);
             return true;

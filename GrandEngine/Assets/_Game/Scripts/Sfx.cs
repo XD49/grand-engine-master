@@ -8,7 +8,7 @@ namespace GrandEngine
     {
         public static float Volume = 0.5f;
         static AudioSource[] pool; static int next;
-        static AudioClip klink, surge, perfect, clean, shortS, over, bar, ignite, ship, boom, milestone, stage, research, place, craft, pick, chip, cough, shot, tick, hurt, bite, squeal, alarm;
+        static AudioClip klink, surge, perfect, clean, shortS, over, bar, ignite, ship, boom, milestone, stage, research, place, craft, pick, chip, cough, shot, tick, hurt, bite, squeal;
         static float barT; static int barRun;
 
         static void Init()
@@ -37,7 +37,6 @@ namespace GrandEngine
             hurt = Make(0.28f, (t, k) => Sin(t, 120f - 55f * k) * Env(t, 11f) * 0.8f + Noise() * Env(t, 30f) * 0.3f);
             bite = Make(0.1f, (t, k) => Noise() * Env(t, 50f) * 0.5f + Square(t, 180f) * Env(t, 40f) * 0.2f);
             squeal = Make(0.32f, (t, k) => Sin(t, 950f - 550f * k) * Env(t, 9f) * 0.4f + Noise() * Env(t, 40f) * 0.2f);
-            alarm = Make(1.3f, (t, k) => Square(t, ((int)(t * 5f)) % 2 == 0 ? 660f : 440f) * 0.22f * Mathf.Clamp01((1.3f - t) * 3f));
             // Playtest 1 item 11: the old pick and shot were 0.07-0.14 s clicks, lost under the engine. Louder, longer placeholders until Sound's clips.
             pick = Make(0.2f, (t, k) => Noise() * Env(t, 35f) * 0.8f + Bell(t, 520f, 20f) * 0.5f + Sin(t, 140f) * Env(t, 25f) * 0.5f);
             // placeholder for Sound's eng_cold_cough.wav: one low cough, then three cooling ticks
@@ -63,7 +62,7 @@ namespace GrandEngine
         // #25 mix groups (Sound's loudness ladder): which group each cue belongs to
         static SoundSet.Grp GroupOf(AudioClip c)
         {
-            if (c == shot || c == tick || c == hurt || c == bite || c == squeal || c == alarm) return SoundSet.Grp.Combat;
+            if (c == shot || c == tick || c == hurt || c == bite || c == squeal) return SoundSet.Grp.Combat;
             if (c == place || c == craft || c == pick || c == chip || c == bar) return SoundSet.Grp.Factory; // klink (strikes) stays with the engine
             if (c == milestone || c == stage || c == research || c == surge) return SoundSet.Grp.UI;
             return SoundSet.Grp.Engine;
@@ -191,7 +190,47 @@ namespace GrandEngine
         }
         public static void Bite() { Init(); Play(bite, 0.35f, Random.Range(0.85f, 1.15f)); }
         public static void Squeal(bool big) { Init(); Play(squeal, big ? 0.8f : 0.5f, big ? 0.55f : Random.Range(0.9f, 1.2f)); }
-        public static void Alarm() { Init(); Play(alarm, 0.7f); }
+        // Raid warning (Sound RaiderSet, DECIDED 12-03): replaces the retired horn Sfx.Alarm at every call site.
+        // -6 dB (0.50), 3D on the raid side at the edge of the warm ground: spatialBlend 1, spread 0, no doppler, priority 0,
+        // flat rolloff (full level everywhere, so the ear hears which side). Never ducked, not in the voice pool, no countdown.
+        // The clip's first 2.3 s are silent on purpose: the game dips its wind instead (WindDip below).
+        public const string RaidWarningClip = "Sfx_engine/raid_warning";
+        const float RaidWarningVol = 0.5f;
+        static AudioClip raidWarning; static AudioSource raidSrc;
+        public static float RaidWarnedAt = -999f;
+        public static void RaidWarning(int side)
+        {
+            RaidWarnedAt = Time.time;
+            if (Volume <= 0) return;
+            if (!raidWarning) raidWarning = Resources.Load<AudioClip>(RaidWarningClip);
+            if (!raidWarning) return;
+            if (!raidSrc)
+            {
+                raidSrc = new GameObject("RaidWarning").AddComponent<AudioSource>(); raidSrc.playOnAwake = false;
+                raidSrc.spatialBlend = 1f; raidSrc.spread = 0f; raidSrc.dopplerLevel = 0f; raidSrc.priority = 0;
+                raidSrc.rolloffMode = AudioRolloffMode.Custom; raidSrc.maxDistance = 500f;
+                raidSrc.SetCustomCurve(AudioSourceCurveType.CustomRolloff, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 1f)));
+            }
+            var o = Fight.Out(side);
+            raidSrc.transform.position = o * (EngineCore.Half + Power.Radius) + Vector3.up * 2f; // the edge of the warm ground, raid side
+            raidSrc.volume = Mathf.Clamp01(RaidWarningVol * SoundSet.GainB(SoundSet.Grp.Combat) / (DraftOne.On ? DraftOne.CueLvl : 1f)); // like the set-B combat clips
+            raidSrc.clip = raidWarning; raidSrc.Play();
+            LoudLog.Track(raidSrc, SoundSet.Grp.Combat);
+            Telemetry.Log("raid_warning", "side", Fight.SideName(side));
+        }
+        // The wind drop that goes with it (play rule): -16 dB over 0.6 s from 0.1 s, held, back over 0.8 s from 4.5 s to 5.3 s.
+        // A gain (0.158..1) for the wind bed to multiply in. There is no wind bed in the build yet: this is its hook.
+        public static float WindDip
+        {
+            get
+            {
+                float t = Time.time - RaidWarnedAt, low = 0.1585f; // -16 dB
+                if (t < 0.1f || t >= 5.3f) return 1f;
+                if (t < 0.7f) return Mathf.Lerp(1f, low, (t - 0.1f) / 0.6f);
+                if (t < 4.5f) return low;
+                return Mathf.Lerp(low, 1f, (t - 4.5f) / 0.8f);
+            }
+        }
         public static void Pick(float rise = 1f) { Init(); if (B(ref pickB)) { PlayB(Any(pickB), SoundSet.Grp.Factory, Ign * 0.25f, rise * Random.Range(0.97f, 1.03f)); return; } Play(pick, 1f, Random.Range(0.9f, 1.1f)); }
         public static void Cough() { Init(); Play(cough, 0.8f); }
         public static void Chip() { Init(); Play(chip, 0.6f, Random.Range(0.85f, 1.15f)); } // each pick swing

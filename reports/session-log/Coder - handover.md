@@ -33,7 +33,12 @@ director picks R1/R2): F camera REV view, then B2, then the x-ray.
 ## NOW (2026-12-02 ~23:20) Lead queue after the restart: 1 v13 DONE, 2 integrity-0 plan SENT (waiting a/b/c + Fight.cs OK), 3 pile spec DONE, 4 sound trims, 5 hotbar icons + fonts
 - All uncommitted (the Lead commits): knobs.csv, BarDrop.cs, HudAlt.cs, PH_EngineOutline_s0_v13.fbx(+meta), shots in reports/playtest/notes/.
 
-## NOW (2026-12-03 ~07:00): KNOCKER A PROD TEST done (test scene only), waiting for the Lead to commit. Playtest 3 = f842d07.
+## NOW (2026-12-03 ~11:00): RAID WARNING done, waiting for the Lead to commit (Knocker test = c74e81a).
+- Sfx.RaidWarning(side) replaces the retired horn Sfx.Alarm (clip + method removed) at both Fight.cs call sites (first break-in, breach start).
+  Resources/Sfx_engine/raid_warning.wav; 3D source "RaidWarning" at Out(side) x (Half + Power.Radius), y 2, flat rolloff, prio 0, never ducked.
+- Sfx.WindDip: the -16 dB wind envelope (0.1-0.7 s down, back 4.5-5.3 s). No wind bed exists yet; it is the hook.
+
+## Earlier NOW (2026-12-03 ~07:00): KNOCKER A PROD TEST done (test scene only), waiting for the Lead to commit. Playtest 3 = f842d07.
 - Art/Creatures/KnockerA/: KnockerA_anim_v03.fbx (Generic, scale 1, no anim compression, clips idle/walk/smash/hit_react/death,
   smash event "Smash" at frame 30 = 1.000 s), T_ textures (Point, no mips, uncompressed), M_KnockerA_prod_v01.mat (URP Lit,
   emission #FF3B2E x3), KnockerA_test.controller. Scene Assets/_Game/KnockerTest.unity (not in build settings) + Scripts/KnockerTest.cs.
