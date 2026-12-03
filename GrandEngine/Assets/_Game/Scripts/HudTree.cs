@@ -74,7 +74,7 @@ namespace GrandEngine
                     GUI.Label(new Rect(r.x + 8 * s, r.y + 5 * s, r.width - 12 * s, 24 * s), nd.name + (has ? "   (taken)" : locked ? "   (needs a relic)" : ""), ts);
                     var ds = new GUIStyle(small) { wordWrap = true, fontSize = Mathf.RoundToInt(small.fontSize * 0.88f) }; ds.normal.textColor = new Color(0.85f, 0.8f, 0.72f);
                     GUI.Label(new Rect(r.x + 8 * s, r.y + 30 * s, r.width - 12 * s, 54 * s), nd.desc, ds);
-                    if (Clicked(r) == 0 && EngineTree.Take(nd)) { Sfx.Research(); flash = "ENGINE: " + nd.name.ToUpper(); flashColor = new Color(1f, 0.7f, 0.35f); flashT = 2f; }
+                    if (Clicked(r) == 0) Cmds.Send(new Cmd { kind = CmdKind.EngineNode, a = System.Array.IndexOf(EngineTree.Nodes, nd) }); // day 10: the flash comes with the result
                 }
                 GUI.Label(new Rect(ox, p.yMax - 42 * s, pw - 36 * s, 30 * s), "Every smelted bar gives the engine XP. Each level gives 1 point. Click a lit node to take it. The tree resets when the run ends.", small);
             }
@@ -89,7 +89,7 @@ namespace GrandEngine
                     var ts = new GUIStyle(small) { fontStyle = FontStyle.Bold };
                     GUI.Label(new Rect(r.x + 8 * s, r.y + 5 * s, r.width - 12 * s, 24 * s), rl.name + (has ? "   (kept)" : $"   {rl.cost} cores"), ts);
                     GUI.Label(new Rect(r.x + 8 * s, r.y + 32 * s, r.width - 12 * s, 50 * s), rl.desc, new GUIStyle(small) { wordWrap = true });
-                    if (Clicked(r) == 0 && EngineTree.BuyRelic(rl)) { Sfx.Stage(); flash = "RELIC: " + rl.name.ToUpper(); flashColor = new Color(1f, 0.85f, 0.4f); flashT = 2.4f; }
+                    if (Clicked(r) == 0) Cmds.Send(new Cmd { kind = CmdKind.BuyRelic, a = i });
                 }
                 GUI.Label(new Rect(ox, p.yMax - 64 * s, pw - 36 * s, 54 * s), "When a run ends (the engine goes dark, or you wake it again), it leaves cores: half the engine level it reached. Cores and relics are kept between runs.", new GUIStyle(small) { wordWrap = true });
             }

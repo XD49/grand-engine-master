@@ -167,5 +167,36 @@ namespace GrandEngine.Tests
             }
             finally { if (ch) Object.DestroyImmediate(ch.gameObject); Grid.Clear(); }
         }
+
+        // day 10: the chest window and the repair aura are commands, applied at the next step and re-checked by the sim
+        [Test]
+        public void ChestLimitFilterAndRepair_AreCommands_CheckedWhenApplied()
+        {
+            Grid.Clear();
+            var ch = Chest.Make(new Vector2Int(0, -44));
+            try
+            {
+                int lim = ch.Limit;
+                Cmds.SetLimit(ch.id, lim + 5);
+                Assert.AreEqual(lim, ch.Limit, "sending changes nothing by itself");
+                Sim.Step();
+                Assert.AreEqual(Mathf.Clamp(lim + 5, 10, Chest.Cap), ch.Limit);
+                Cmds.SetLimit(ch.id, 1); Sim.Step();
+                Assert.AreEqual(10, ch.Limit, "the sim clamps it");
+
+                Cmds.Send(new Cmd { kind = CmdKind.SetFilter, id = ch.id, a = (int)OreType.Coal, b = 1 });
+                Sim.Step();
+                Assert.IsTrue(ch.Filtered && ch.Filter[(int)OreType.Coal]);
+                Assert.IsFalse(ch.Accepts(OreType.Iron), "the filter is live");
+
+                ch.Damage(1f); Assert.Greater(ch.hp, 0f);
+                Cmds.Repair(ch.id); Sim.Step();
+                Assert.AreEqual(-1f, ch.hp, "scratches mended");
+                ch.Wreck(); Assert.IsTrue(ch.wrecked);
+                Cmds.Repair(ch.id); Sim.Step();
+                Assert.IsFalse(ch.wrecked, "a wreck mended");
+            }
+            finally { if (ch) Object.DestroyImmediate(ch.gameObject); Grid.Clear(); }
+        }
     }
 }

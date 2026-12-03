@@ -90,33 +90,24 @@ namespace GrandEngine
             return changed;
         }
 
-        void PutFromCarry(Engineer en, System.Func<OreType, bool> accepts, System.Action<OreType> put, bool reach, float s, float x, ref float y, float w, string label)
+        void PutFromCarry(Engineer en, System.Func<OreType, bool> accepts, Building into, bool reach, float s, float x, ref float y, float w, string label)
         {
             GUI.Label(new Rect(x, y, w, 24 * s), label, small); y += 26 * s;
             var mine = new List<OreType>(); foreach (var t in en.carry) if (accepts(t)) mine.Add(t);
             var pick = ItemRow(mine, s, x, ref y, w, "Nothing you carry fits here.", "put");
-            if (pick != null && reach)
-            {
-                int n = 0;
-                for (int k = 0; k < lastCount; k++) { int j = en.carry.LastIndexOf(pick.Value); if (j < 0 || !accepts(pick.Value)) break; put(pick.Value); en.RemoveAt(j); n++; }
-                Telemetry.Log("window_put", "item", pick.Value.ToString(), "n", n, "into", Open ? Open.kind.ToString() : "");
-            }
+            if (pick != null && reach) Cmds.Put(into.id, pick.Value, lastCount, Via.Window); // day 10: a command (window_put is logged when it applies)
         }
 
         void ChestWindow(Chest ch, Engineer en, bool reach, float s, float x, ref float y, float w)
         {
             GUI.Label(new Rect(x, y, w, 24 * s), $"Inside {ch.items.Count}/{ch.Limit}" + (ch.Filtered ? "   (filtered)" : ""), small); y += 26 * s;
             var pick = ItemRow(ch.items, s, x, ref y, w, "Empty.", "take");
-            if (pick != null && reach)
-            {
-                int n = 0;
-                for (int k = ch.items.Count - 1; k >= 0 && n < lastCount; k--) if (ch.items[k] == pick.Value) { en.Add(ch.TakeAt(k)); n++; }
-                Telemetry.Log("chest_take", "item", pick.Value.ToString(), "n", n);
-            }
-            PutFromCarry(en, t => ch.Accepts(t), t => ch.Take(t, ch.origin), reach, s, x, ref y, w, "You carry (click to put in)");
+            if (pick != null && reach) Cmds.TakeOut(ch.id, pick.Value, lastCount, Via.Window);
+            PutFromCarry(en, t => ch.Accepts(t), ch, reach, s, x, ref y, w, "You carry (click to put in)");
             GUI.Label(new Rect(x, y, w, 24 * s), "Accepts (none lit = anything). Inserters and your hand obey this:", small); y += 26 * s;
-            if (ToggleRow(ch.Filter, Ore.All, s, x, ref y)) { ch.Touch(); Telemetry.Log("chest_filter", "filter", FilterText(ch.Filter)); }
-            LimitRow($"Limit {ch.Limit}", s, x, ref y, d => { ch.Limit = Mathf.Clamp(ch.Limit + d, 10, Chest.Cap); Telemetry.Log("chest_limit", "limit", ch.Limit); });
+            var cf = (bool[])ch.Filter.Clone();
+            if (ToggleRow(cf, Ore.All, s, x, ref y)) { for (int i = 0; i < cf.Length; i++) if (cf[i] != ch.Filter[i]) Cmds.Send(new Cmd { kind = CmdKind.SetFilter, id = ch.id, a = i, b = cf[i] ? 1 : 0 }); Telemetry.Log("chest_filter", "filter", FilterText(cf)); }
+            LimitRow($"Limit {ch.Limit}", s, x, ref y, d => Cmds.SetLimit(ch.id, ch.Limit + d)); // chest_limit is logged when it applies
         }
 
         // v7.5 lab window: stock, research speed, what the next research needs
@@ -130,12 +121,8 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 44 * s), st, small); y += 48 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), "Inside (click to take back)", small); y += 26 * s;
             var pick = ItemRow(lab.items, s, x, ref y, w, "Empty.", "take");
-            if (pick != null && reach)
-            {
-                int n = 0;
-                for (int k = lab.items.Count - 1; k >= 0 && n < lastCount; k--) if (lab.items[k] == pick.Value) { en.Add(lab.TakeAt(k)); n++; }
-            }
-            PutFromCarry(en, t => lab.Accepts(t), t => lab.Take(t, lab.origin), reach, s, x, ref y, w, "You carry (click to put in; 10 of each kind)");
+            if (pick != null && reach) Cmds.TakeOut(lab.id, pick.Value, lastCount, Via.Window);
+            PutFromCarry(en, t => lab.Accepts(t), lab, reach, s, x, ref y, w, "You carry (click to put in; 10 of each kind)");
         }
 
         void LimitRow(string label, float s, float x, ref float y, System.Action<int> step)
@@ -159,15 +146,9 @@ namespace GrandEngine
             if (GUI.Button(new Rect(x, y, w, 30 * s), $"Engine tree (G)   level {EngineTree.Level}, {EngineTree.Points} point{(EngineTree.Points == 1 ? "" : "s")}")) ToggleTree();
             y += 36 * s;
             var pick = ItemRow(new List<OreType>(e.Dock.Bars), s, x, ref y, w, "No bars waiting.", "take"); // day 9: a copy, the dock is read-only here
-            if (pick != null && reach && !e.Running)
-            {
-                var got = new List<OreType>();
-                int n = e.Dock.TakeAll(pick.Value, lastCount, got);
-                foreach (var g in got) en.Add(g);
-                Telemetry.Log("engine_take", "item", pick.Value.ToString(), "n", n);
-            }
+            if (pick != null && reach && !e.Running) Cmds.TakeOut(e.id, pick.Value, lastCount, Via.Window); // engine_take is logged when it applies
             if (e.Running) { GUI.Label(new Rect(x, y, w, 24 * s), "During a burn, hold E at a fuel mouth to add your coal.", small); y += 30 * s; }
-            else PutFromCarry(en, t => e.HandAccepts(t) && (t == OreType.Coal || Ore.Raw(t)), t => e.HandFeed(t), reach, s, x, ref y, w, "You carry (click to load coal and ore)");
+            else PutFromCarry(en, t => e.HandAccepts(t) && (t == OreType.Coal || Ore.Raw(t)), e, reach, s, x, ref y, w, "You carry (click to load coal and ore)");
             GUI.Label(new Rect(x, y, w, 24 * s), "Inserters: which ore may go in (lit = yes)", small); y += 26 * s;
             var allow = new bool[Ore.All.Length]; foreach (var t in RawOres) allow[(int)t] = !e.OreOff[(int)t];
             if (ToggleRow(allow, RawOres, s, x, ref y)) { foreach (var t in RawOres) e.OreOff[(int)t] = !allow[(int)t]; Telemetry.Log("engine_filter", "allow", FilterText(allow)); }

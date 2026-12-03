@@ -17,12 +17,23 @@ namespace GrandEngine
         Rebuild,    // tile of a ruin: build it again from stock
         ClearRuin,  // tile of a ruin
         Click,      // id: a building's own toggle (the splitter cycles its filter)
-        SetFilter,  // id, a = ore index, b = 1 on / 0 off (inserter filter)
+        SetFilter,  // id, a = ore index, b = 1 on / 0 off (inserter or, day 10, chest filter)
         SetRecipe,  // id, a = recipe index (assembler)
         Research,   // a = node index in Tech.Nodes: start it, queue it, or take it out of the queue
         Breach,     // a = side: start a breach (the pry bar, held E at a seal)
         Damage,     // day 9 (API freeze): id, f = amount, a = source (DmgSource). Raiders hurt buildings only through this (Cmds.DamageBuilding)
-        // still direct today, moved on their plan days: insert/take (day 10, windows), engine load/ship and the shift result (+3/+4)
+        // day 10 (CmdItems.cs): the player's hands and the windows
+        Put,        // id, a = ore (-1 anything it accepts), b = how many, dir = Via: from the player's carry into a chest, lab or the engine
+        Take,       // id, a = ore (-1 the next), b = how many, dir = Via, tile.x = engine shelf zone: chest, lab, engine shelf, belt, drill
+        Collect,    // id: the charges in a forge or a drill
+        SetLimit,   // id, a = limit (chest)
+        Repair,     // id: mend a wreck, or the scratches on a hurt building
+        Craft,      // a = list (0 parts, 1 builds), b = recipe index, dir = how many (hand crafting from the carry)
+        CraftCancel,// a = queue index: cancel that chain, parts back
+        EngineNode, // a = node index in EngineTree.Nodes: take it with a point
+        BuyRelic,   // a = index in EngineTree.Relics: buy it with cores
+        Trash,      // a = ore, b = how many: throw them out of the carry
+        // still direct, moved on their plan days: the engine's ignite/ship and the shift result (+3/+4); the bot (day 11)
     }
 
     public struct Cmd
@@ -45,7 +56,7 @@ namespace GrandEngine
 
     public struct CmdResult { public int code; public string why; public bool Ok => code > 0; }
 
-    public static class Cmds
+    public static partial class Cmds
     {
         static readonly List<Cmd> queue = new List<Cmd>(), applying = new List<Cmd>();
         public static int Pending => queue.Count;
@@ -108,7 +119,10 @@ namespace GrandEngine
                 case CmdKind.Click: { var b = Grid.Get(c.id); if (b == null || b.wrecked) return No("gone"); b.Click(); return Done(); }
                 case CmdKind.SetFilter:
                 {
-                    if (!(Grid.Get(c.id) is Inserter ins) || c.a < 0 || c.a >= Ore.All.Length) return No("not an inserter");
+                    if (c.a < 0 || c.a >= Ore.All.Length) return No("no such ore");
+                    var fb = Grid.Get(c.id);
+                    if (fb is Chest fch) { fch.Filter[c.a] = c.b != 0; fch.Touch(); return Done(); } // day 10: the chest window's filter too
+                    if (!(fb is Inserter ins)) return No("not an inserter or chest");
                     ins.SetFilter((OreType)c.a, c.b != 0); return Done();
                 }
                 case CmdKind.SetRecipe:
@@ -126,6 +140,16 @@ namespace GrandEngine
                     return got > 0 ? Done(got) : wasQueued ? Done(3) : No("not ready"); // 1 started, 2 queued, 3 taken out of the queue
                 }
                 case CmdKind.Breach: return Fight.StartBreach(c.a) ? Done() : No("can't breach here");
+                case CmdKind.Put: return ApplyPut(c);
+                case CmdKind.Take: return ApplyTake(c);
+                case CmdKind.Collect: return ApplyCollect(c);
+                case CmdKind.SetLimit: return ApplySetLimit(c);
+                case CmdKind.Repair: return ApplyRepair(c);
+                case CmdKind.Craft: return ApplyCraft(c);
+                case CmdKind.CraftCancel: if (c.a < 0 || c.a >= GrandEngine.Craft.Queue.Count) return No("not queued"); GrandEngine.Craft.Cancel(c.a); return Done();
+                case CmdKind.EngineNode: return c.a >= 0 && c.a < EngineTree.Nodes.Length && EngineTree.Take(EngineTree.Nodes[c.a]) ? Done() : No("can't take that node");
+                case CmdKind.BuyRelic: return c.a >= 0 && c.a < EngineTree.Relics.Length && EngineTree.BuyRelic(EngineTree.Relics[c.a]) ? Done() : No("can't buy that relic");
+                case CmdKind.Trash: return ApplyTrash(c);
                 case CmdKind.Damage:
                 {
                     var b = Grid.Get(c.id);

@@ -272,7 +272,7 @@ namespace GrandEngine
             repairT += Time.deltaTime;
             if (wreck && repairT >= Tune.RepairTick)
             {
-                repairT = 0; wreck.Repair(); IsoCamera.Kick(0.03f);
+                repairT = 0; Cmds.Repair(wreck.id); IsoCamera.Kick(0.03f); // day 10: a command
                 wreck = NearestWreck(p, Tune.RepairAura);
             }
             else if (!wreck && repairT >= Tune.RepairTick) // raid addendum B: scratches mend free as you walk past
@@ -281,7 +281,7 @@ namespace GrandEngine
                 {
                     if (b.wrecked || b.hp < 0 || b is EngineCore) continue;
                     var v = b.Centre - p; v.y = 0; float r = Tune.RepairAura + (b.size.x - 1) * 0.5f;
-                    if (v.sqrMagnitude < r * r) { b.hp = -1; repairT = 0; break; }
+                    if (v.sqrMagnitude < r * r) { Cmds.Repair(b.id); repairT = 0; break; }
                 }
             }
             var pile = Spill.Nearest(p, Surges.PileReach);
@@ -345,37 +345,37 @@ namespace GrandEngine
             }
             if (chest)
             {
-                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; for (int k = 0; k < 4; k++) { int j = carry.FindLastIndex(x => chest.Accepts(x)); if (j < 0) break; chest.Take(carry[j], chest.origin); RemoveAt(j); } }
+                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(chest.id, null, 4); } // day 10: up to 4 of what it accepts
                 return;
             }
             if (takeOut)
             {
-                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; if (eng.Dock.TakeFromZone(shelfZone, out var bar)) Add(bar); Tutorial.Ev("bars_taken"); }
+                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; if (!Cmds.IsPending(CmdKind.Take)) Cmds.TakeOut(eng.id, null, 1, Via.Hand, shelfZone); } // bars_taken fires when it applies
                 return;
             }
             if (atEngine && oreIdx >= 0)
             {
-                if (actT >= Tune.HandFeedInterval) { actT = 0; var fed = carry[oreIdx]; if (eng.HandFeed(fed)) { RemoveAt(oreIdx); Tutorial.Ev("hand_in", fed.ToString()); } }
+                if (actT >= Tune.HandFeedInterval) { actT = 0; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(eng.id, carry[oreIdx], 1); } // hand_in fires when it applies
                 return;
             }
             if (forge)
             {
-                if (actT >= Tune.PickupInterval) { actT = 0; int got = forge.Collect(); GameState.Catalysts += got; if (got > 0) Telemetry.Log("charge_found", "source", "forge", "n", got); }
+                if (actT >= Tune.PickupInterval) { actT = 0; Cmds.Collect(forge.id); }
                 return;
             }
             if (chargeDrill)
             {
-                if (actT >= Tune.PickupInterval) { actT = 0; int got = chargeDrill.TakeCharges(); GameState.Catalysts += got; Telemetry.Log("charge_collected", "source", "drill", "n", got); }
+                if (actT >= Tune.PickupInterval) { actT = 0; Cmds.Collect(chargeDrill.id); }
                 return;
             }
             if (jam)
             {
-                if (actT >= Tune.PickupInterval) { actT = 0; Add(jam.TakeFront()); }
+                if (actT >= Tune.PickupInterval) { actT = 0; Cmds.TakeOut(jam.id, null, 1); }
                 return;
             }
             if (drill)
             {
-                if (actT >= Tune.PickupInterval) { actT = 0; Add(drill.buffer.Dequeue()); }
+                if (actT >= Tune.PickupInterval) { actT = 0; Cmds.TakeOut(drill.id, null, 1); }
                 return;
             }
             if (dep && !Full && Tutorial.CanMine) // tutorial: hand mining opens with the first ship

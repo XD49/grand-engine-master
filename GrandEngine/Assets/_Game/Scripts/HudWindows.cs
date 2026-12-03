@@ -59,7 +59,12 @@ namespace GrandEngine
         // The sim's answer to this player's commands (rebuild co-op days +1/+2): research started or queued.
         void OnCmd(Cmd c, CmdResult r)
         {
-            if (this == null || c.player != 0 || c.kind != CmdKind.Research || c.a < 0 || c.a >= Tech.Nodes.Length) return;
+            if (this == null || c.player != 0) return;
+            // day 10: the engine tree, relics and the trash flash when their command applies
+            if (c.kind == CmdKind.EngineNode && r.Ok) { Sfx.Research(); flash = "ENGINE: " + EngineTree.Nodes[c.a].name.ToUpper(); flashColor = new Color(1f, 0.7f, 0.35f); flashT = 2f; return; }
+            if (c.kind == CmdKind.BuyRelic && r.Ok) { Sfx.Stage(); flash = "RELIC: " + EngineTree.Relics[c.a].name.ToUpper(); flashColor = new Color(1f, 0.85f, 0.4f); flashT = 2.4f; return; }
+            if (c.kind == CmdKind.Trash && r.Ok) { flash = $"THREW AWAY {r.why} {Ore.Name((OreType)c.a).ToUpper()}"; flashColor = new Color(1f, 0.7f, 0.5f); flashT = 1.2f; return; }
+            if (c.kind != CmdKind.Research || c.a < 0 || c.a >= Tech.Nodes.Length) return;
             var nd = Tech.Nodes[c.a];
             if (r.code == 1) { flash = "RESEARCHING: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }
             else if (r.code == 2) { flash = "QUEUED: " + nd.name.ToUpper(); flashColor = new Color(0.6f, 0.8f, 1f); flashT = 1.5f; }
@@ -232,7 +237,7 @@ namespace GrandEngine
                     Slot(r, Ore.Color(t), Short(t), c.ToString(), false);
                     var mk = Craft.ForItem(t);
                     Hover(r, $"{Ore.Name(t)} x{c} (carried). Fuel value {Ore.Value(t)} each.\n" + (mk != null ? $"Made from: {Craft.Ingredients(mk, false)} ({mk.time:0.#}s by hand)\n" : "Mined from a vein.\n") + $"Used in: {Craft.UsedIn(t)}\n\nRight-click: throw away 10.");
-                    if (Clicked(r) == 1) { int k = Mathf.Min(10, c); en.Take(t, k); Telemetry.Log("trash", "item", t.ToString(), "n", k); flash = $"THREW AWAY {k} {Ore.Name(t).ToUpper()}"; flashColor = new Color(1f, 0.7f, 0.5f); flashT = 1.2f; }
+                    if (Clicked(r) == 1) Cmds.Send(new Cmd { kind = CmdKind.Trash, a = (int)t, b = 10 }); // day 10: a command; the flash comes with the result
                 }
             while (n < 40) { var r = next(); Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); }
             GUI.Label(new Rect(x0, left.yMax - 64 * s, pw - 24 * s, 56 * s), "Hover an item + 1-0: put it on the quickbar.  Right-click: throw away.\nTAB close   T tech tree   ESC close all", small);
@@ -267,7 +272,7 @@ namespace GrandEngine
                     ? $"{rc.name}   {rc.time:0.#}s by hand\nNeeds: {Craft.Ingredients(rc, true)}   (you carry the number in brackets)" + (steps > 1 ? $"\nMissing parts are crafted first ({steps} steps in all)." : "") + $"\n{desc}\n\nClick: craft 1.   Right-click / shift-click: craft 5." + (rc.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(rc.kind)})." : "")
                     : $"{nm}: locked.\nResearch \"{rc.lockedBy}\" in the tech tree (T).", rc.building ? (int)rc.kind : -1);
                 int click = Clicked(r);
-                if (click >= 0 && on) { int times = click == 1 ? 5 : 1; for (int j = 0; j < times; j++) if (!Craft.Add(rc)) break; }
+                if (click >= 0 && on) Cmds.CraftAdd(rc, click == 1 ? 5 : 1); // day 10: a command
             }
             GUI.Label(new Rect(rx, right.yMax - 92 * s, rw, 86 * s), "Click to craft from what you carry; missing gears and bars are made for you. Crude belts, inserters, drills and chests take raw ore.\nThe engine smelts bars much faster. Locked: tech tree (T).", small);
         }
@@ -287,7 +292,7 @@ namespace GrandEngine
                 Slot(r, q.building ? KindColor(q.kind) : Ore.Color(q.item), q.building ? Abbrev(q.kind) : Short(q.item), q.amount > 1 ? q.amount.ToString() : "", false);
                 if (i == 0) Fill(new Rect(r.x, r.yMax - 4 * s, r.width * Craft.Progress, 4 * s), CBrass);
                 Hover(r, $"{q.name}" + (inner ? " (for the next step)" : "") + ": click to cancel this chain (you get the parts back)");
-                if (Clicked(r) >= 0) { Craft.Cancel(i); break; }
+                if (Clicked(r) >= 0) { Cmds.Send(new Cmd { kind = CmdKind.CraftCancel, a = i }); break; }
             }
         }
 
