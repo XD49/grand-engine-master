@@ -59,3 +59,24 @@
 - **Systems' finds:** "Relics from the Seizer at Pressure 4" now means meeting 2 onward.
 - **Art (via the OL):** three poses (the claws raised as the grab tell, the grab, the steam vent), the drops (boiler scale, dead heads, claw pins), and one shot of a Seizer led by lanterns.
 - **Sound:** the missing beats getting closer is the whole of meeting 1. The wake sting is already DECIDED.
+
+## Systems' numbers (12-03): `wt-systems` *Seizer arc numbers v01* (7564c03)
+- **Hour 1 has no Seizer.** Nest 2 gets a **Knocker pair + Glowplugs** and takes over the 20 gears and the heat refill. As nest 2 falls, **the missing beats sound far off**: the first tease, and it costs nothing. (Sound: this is your cue.)
+- **Meeting 1:** within **25 m** your warmth drains **×2** (warm spots are not affected). The grab downs you in **one hit**, after a **1.2 s claw tell**. The whole unbanked haul drops as **a pile that lasts 600 s**, so you can sneak back for it while the Seizer is turned away. GM lore: *the haul spilled in the frost*; the codex line stays "Not yet." The **Scale coat** survives one grab.
+- **Meeting 2:** the tools unlock at **T6** (late side 2), and the hunt is meant for **side 3**. This matches GM's pick.
+  - Its plates take **×0.1 damage** until they are opened.
+  - Drops come from hit-and-run:
+    - Boiler scale: 1 per ~150 damage, up to 6.
+    - Dead heads: 1 per back hump, from 3 humps.
+    - Claw pins: 1 per claw joint, from 2 joints.
+  - Gadgets:
+    - Drag anchor: 2 pins + 4 plate + 1 drive chain. It is reusable and slows the Seizer 50% for 20 s.
+    - Dead-head shells: 1 head makes 4 shells.
+    - Quench charge: 1 cask + 1 plate.
+    - Scale coat: 6 scale + a Lined coat.
+  - A full-kit kill takes **4–6 min** and pays **1–2 Relics + Fittings + a Warm Crater**.
+- **Meeting 3:**
+  - In side 4, **1 in 4 base raids at Pressure 4+** brings a Seizer.
+  - In the Vigil, one arrives **at 120 s**. Within 15 m it holds that face at **0 load**, which pauses the count.
+  - At the final turn, the second mark has a **50%** chance of bringing a second Seizer, and the third mark always does. A seized face runs at **×0.75**, so it pours less bronze.
+- **Closed flags:** the nest-2 beat is moved and the first-hour script v02 is updated (Systems). Still open: the first-hour words line and the D17 B clause for the director list (OL).
