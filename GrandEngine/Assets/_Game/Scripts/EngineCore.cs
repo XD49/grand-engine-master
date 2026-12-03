@@ -97,7 +97,10 @@ namespace GrandEngine
 
         // v7 forge: raw ore that goes into a burn comes out as bars when you ship, x the multiplier (x0.5 base: at x1 it matches the hand).
         public static float ForgeYield => GameState.ForgeYield;
-        public readonly List<OreType> output = new List<OreType>();
+        // day 9: the bars waiting on the shelf are the sim's engine dock (EngineDock.cs); `output` is its old name, kept so callers compile
+        EngineDock dock;
+        public EngineDock Dock => dock ??= new EngineDock(this);
+        public EngineDock output => Dock;
         readonly int[] forgeIn = new int[3];
         readonly float[] forgeFrac = new float[3];
         public int ForgeIn { get { return forgeIn[0] + forgeIn[1] + forgeIn[2]; } }
@@ -235,7 +238,7 @@ namespace GrandEngine
             {
                 b.t -= Tune.BarTime;
                 var bar = b.bars[b.made++];
-                output.Add(bar);
+                Dock.Add(bar);
                 GameState.BarsMade++;
                 int fi = (int)bar - 3, before = GameState.MilestoneLevel(fi);
                 GameState.Smelted[fi]++;
@@ -476,28 +479,8 @@ namespace GrandEngine
         public bool BeltRoom => State != EngineState.Report && Count - handItems < GameState.Capacity;
         // v7.2: the hopper holds a set amount of ore. Plan 5 (director 2026-12-02): the bar shelf never fills, so bars never block smelting.
         public bool HopperFull => ForgeIn >= GameState.Hopper;
-        // P2 bar shelf: the zone each waiting bar lies in (0 iron, 1 any, 2 copper), filled in order. Without the shelf_sort upgrade every
-        // bar lands in "any" and spills outward (to the emptier end zone) when it is full; with it the gutter drops iron and copper bars
-        // in their own zones (anything else in "any"), and a full zone spills to "any", then the other end. shelf_zone_cap bars per zone.
-        public int[] ShelfZones()
-        {
-            var z = new int[output.Count]; var n = new int[3];
-            int cap = Mathf.Max(1, Knobs.GetI("shelf_zone_cap", 14));
-            bool sort = Layout.Upgrades.Contains("shelf_sort");
-            for (int i = 0; i < output.Count; i++)
-            {
-                var t = output[i];
-                int k = sort ? (t == OreType.IronBar ? 0 : t == OreType.CopperBar ? 2 : 1) : 1;
-                if (n[k] >= cap)
-                {
-                    int a = k == 1 ? (n[0] <= n[2] ? 0 : 2) : 1, b = k == 1 ? 2 - a : 2 - k;
-                    k = n[a] < cap ? a : n[b] < cap ? b : (n[0] <= n[1] && n[0] <= n[2] ? 0 : n[1] <= n[2] ? 1 : 2);
-                }
-                n[k]++; z[i] = k;
-            }
-            return z;
-        }
-        public int ShelfCount(int zone) { int c = 0; foreach (var k in ShelfZones()) if (k == zone) c++; return c; }
+        public int[] ShelfZones() => Dock.Zones(); // day 9: the zones live in the dock
+        public int ShelfCount(int zone) => Dock.CountIn(zone);
         public bool OreRoom => !HopperFull;
         // Engine window settings for inserters: a coal limit (-1 = fill the chamber) and per-ore intake toggles.
         public int CoalLimit = -1;

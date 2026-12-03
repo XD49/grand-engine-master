@@ -145,5 +145,27 @@ namespace GrandEngine.Tests
             }
             finally { Object.DestroyImmediate(g); Grid.Clear(); }
         }
+
+        // day 9 (API freeze): raiders hurt buildings only by id, through a command applied at the next step
+        [Test]
+        public void DamageBuilding_IsACommand_ById_AndABiteOnAGoneBuildingIsNoRefusal()
+        {
+            Grid.Clear();
+            var ch = Chest.Make(new Vector2Int(0, -44));
+            try
+            {
+                Cmds.DamageBuilding(ch.id, 1f, DmgSource.Gleaner);
+                Assert.IsTrue(ch.hp < 0f, "sending changes nothing by itself (full health)");
+                Sim.Step();
+                Assert.AreEqual(ch.MaxHp - 1f, ch.hp, 1e-4f, "applied at the next step");
+                long refused = Cmds.Refused;
+                Cmds.DamageBuilding(9999, 1f, DmgSource.Brute);
+                Cmds.DamageBuilding(ch.id, -5f, DmgSource.Unknown);
+                Sim.Step();
+                Assert.AreEqual(refused, Cmds.Refused, "no building / bad amount: dropped quietly");
+                Assert.AreEqual(ch.MaxHp - 1f, ch.hp, 1e-4f);
+            }
+            finally { if (ch) Object.DestroyImmediate(ch.gameObject); Grid.Clear(); }
+        }
     }
 }

@@ -21,6 +21,7 @@ namespace GrandEngine
         SetRecipe,  // id, a = recipe index (assembler)
         Research,   // a = node index in Tech.Nodes: start it, queue it, or take it out of the queue
         Breach,     // a = side: start a breach (the pry bar, held E at a seal)
+        Damage,     // day 9 (API freeze): id, f = amount, a = source (DmgSource). Raiders hurt buildings only through this (Cmds.DamageBuilding)
         // still direct today, moved on their plan days: insert/take (day 10, windows), engine load/ship and the shift result (+3/+4)
     }
 
@@ -31,13 +32,17 @@ namespace GrandEngine
         public int id;
         public Vector2Int tile;
         public int dir, a, b;
+        public float f;         // day 9: a float payload (Damage: the amount)
         public BKind bkind;
         public long tick;       // the sim tick it was sent on (Send fills it)
-        public override string ToString() => $"{kind} p{player} id{id} {tile} dir{dir} a{a} b{b} {bkind}";
+        public override string ToString() => $"{kind} p{player} id{id} {tile} dir{dir} a{a} b{b} f{f:0.##} {bkind}";
     }
 
     // What happened to a command once the sim applied it. code: 0 refused, 1 done; Research also 2 = queued.
     // Research: 1 started, 2 queued, 3 taken out of the queue.
+    // who hurt a building (telemetry and later the network; it doesn't change the damage)
+    public enum DmgSource : byte { Unknown, Gleaner, Brute, Hunter, Siphon }
+
     public struct CmdResult { public int code; public string why; public bool Ok => code > 0; }
 
     public static class Cmds
@@ -52,6 +57,8 @@ namespace GrandEngine
         public static event System.Action<Cmd, CmdResult> OnResult;
 
         public static void Send(Cmd c) { c.tick = Sim.TickNo; queue.Add(c); Sent++; }
+        // day 9: raider damage (Gleaner bites, brute hits). Applied at the start of the next sim step, by building id; the host only.
+        public static void DamageBuilding(int id, float amount, DmgSource source) => Send(new Cmd { kind = CmdKind.Damage, player = -1, id = id, f = amount, a = (int)source });
         public static bool IsPending(CmdKind k) { foreach (var c in queue) if (c.kind == k) return true; return false; }
         public static bool IsPending(CmdKind k, Vector2Int tile) { foreach (var c in queue) if (c.kind == k && c.tile == tile) return true; return false; }
         public static void Reset() { queue.Clear(); applying.Clear(); Sent = Applied = Refused = 0; LastRefusal = ""; lastBelt.Clear(); }
@@ -70,7 +77,7 @@ namespace GrandEngine
                 CmdResult r;
                 try { r = Apply(c); }
                 catch (System.Exception e) { Debug.LogException(e); r = new CmdResult { why = "error: " + e.Message }; }
-                if (r.Ok) Applied++; else { Refused++; LastRefusal = $"{c.kind}: {r.why}"; }
+                if (r.Ok) Applied++; else if (c.kind != CmdKind.Damage) { Refused++; LastRefusal = $"{c.kind}: {r.why}"; } // a bite on a building wrecked earlier this step is no refusal
                 OnResult?.Invoke(c, r);
             }
             applying.Clear();
@@ -119,6 +126,13 @@ namespace GrandEngine
                     return got > 0 ? Done(got) : wasQueued ? Done(3) : No("not ready"); // 1 started, 2 queued, 3 taken out of the queue
                 }
                 case CmdKind.Breach: return Fight.StartBreach(c.a) ? Done() : No("can't breach here");
+                case CmdKind.Damage:
+                {
+                    var b = Grid.Get(c.id);
+                    if (b == null || b.wrecked) return No("gone");
+                    if (!(c.f > 0f) || float.IsInfinity(c.f)) return No("bad amount");
+                    b.Damage(c.f); return Done();
+                }
             }
             return No("unknown command");
         }

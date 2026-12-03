@@ -350,7 +350,7 @@ namespace GrandEngine
             }
             if (takeOut)
             {
-                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; int i = 0; if (shelfZone >= 0) { i = System.Array.LastIndexOf(zs, shelfZone); if (i < 0) i = 0; } Add(eng.output[i]); eng.output.RemoveAt(i); Tutorial.Ev("bars_taken"); }
+                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; if (eng.Dock.TakeFromZone(shelfZone, out var bar)) Add(bar); Tutorial.Ev("bars_taken"); }
                 return;
             }
             if (atEngine && oreIdx >= 0)

@@ -627,16 +627,29 @@ namespace GrandEngine
             yield return WalkTo(Grid.ToWorld(tile), 5f);
             var b = Builder.I;
             b.sel = k; b.dir = dir; b.on = true;
+            // day 9: catch the sim's answer to our place, so a failure always says why (the Lead, 12-03: run 16-21 logged none)
+            string why = null; bool sent = false;
+            System.Action<Cmd, CmdResult> on = (c, r) => { if (c.kind == CmdKind.Place && c.tile == tile) { sent = true; why = r.Ok ? null : (string.IsNullOrEmpty(r.why) ? "refused (no reason given)" : r.why); } };
+            Cmds.OnResult += on;
             In.FakeMouseWorld = Grid.ToWorld(tile);
             yield return null;
             In.FakeClick();
             yield return null; yield return null;
             In.FakeLeft = false;
             yield return null;
+            int pend = Cmds.Pending;
             yield return WaitCmds();
+            Cmds.OnResult -= on;
             b.on = false; In.FakeMouseWorld = null;
             var at = Grid.At(tile);
-            if (at == null || at.kind != k) { placeFails++; Note($"place {k} at {tile} failed: {b.Status}"); }
+            if (at == null || at.kind != k)
+            {
+                placeFails++;
+                string reason = why ?? (sent ? "placed, then gone before the check (" + (at == null ? "empty" : at.kind.ToString()) + " there now)"
+                    : Cmds.Pending > 0 ? $"no result after 2 s ({Cmds.Pending} commands still pending)"
+                    : $"no place command was sent (builder: '{b.Status}', {pend} pending at the click, tile {(at == null ? (Grid.Free(tile) ? "free" : "a deposit") : at.kind.ToString())})");
+                Note($"place {k} at {tile} failed: {reason}");
+            }
         }
 
         // ---------------- crafting ----------------

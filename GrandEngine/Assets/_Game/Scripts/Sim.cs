@@ -58,7 +58,7 @@ namespace GrandEngine
                 var b = list[i];
                 if (b.wrecked) continue;
                 if (sleep && b.asleep) { Slept++; continue; }
-                b.Tick(heat ? dt * Power.At(b) : dt); n++;
+                b.Tick(heat ? dt * b.PowerNow : dt); n++; // day 9: Power.At once per building per tick
             }
             TickedLastStep = n; Ticked += n;
         }

@@ -89,7 +89,19 @@ namespace GrandEngine
         // Building state icons (UI hotbar icon set v1, section 3): the raw state this frame, 0 = none, 1 Damaged, 2 No power,
         // 3 No fuel, 4 No input, 5 Output full (the lowest number wins). StateIcons adds the 1.5 s grace.
         public virtual int RawState => BaseState;
-        protected int BaseState => wrecked ? 0 : hp >= 0 && HpFrac < 0.999f ? 1 : Power.Needs(this) && Power.At(this) < 0.5f ? 2 : 0;
+        protected int BaseState => wrecked ? 0 : hp >= 0 && HpFrac < 0.999f ? 1 : Power.Needs(this) && PowerNow < 0.5f ? 2 : 0;
+        // Rebuild day 9: this building's power (Power.At: 0 = none, 1 = normal, more = a hot burn), worked out at most once per sim tick
+        // and read by the sim (speed), the views and the HUD, so they all agree within a tick. Outside play mode it is never cached.
+        [System.NonSerialized] float power; [System.NonSerialized] long powerTick = -1;
+        public float PowerNow
+        {
+            get
+            {
+                long t = Sim.TickNo;
+                if (t == 0 || t != powerTick || !Application.isPlaying) { power = Power.At(this); powerTick = t; }
+                return power;
+            }
+        }
         public void Damage(float d)
         {
             if (wrecked || this is EngineCore) return;

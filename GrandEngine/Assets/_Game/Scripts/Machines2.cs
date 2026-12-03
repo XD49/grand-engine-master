@@ -315,11 +315,10 @@ namespace GrandEngine
                     // v7.5: lab to lab only (an inserter never empties a lab onto a belt), like Factorio
                     for (int i = 0; i < lb.items.Count; i++) if (Pass(lb.items[i]) && front.CanTake(lb.items[i], origin)) { hand = lb.TakeAt(i); break; }
                 }
-                else if (back is EngineCore ec && ec.output.Count > 0 && ec.OutputOpen(origin))
+                else if (back is EngineCore ec && ec.Dock.Count > 0)
                 {
-                    // P2 bar shelf: only from the zone of the shelf tile it faces away from
-                    int zone = -1; var zs = Layout.TraysOn && Layout.ShelfPick(origin, out zone) && zone >= 0 ? ec.ShelfZones() : null;
-                    for (int i = 0; i < ec.output.Count; i++) if ((zs == null || zs[i] == zone) && Pass(ec.output[i]) && front.CanTake(ec.output[i], origin)) { hand = ec.output[i]; ec.output.RemoveAt(i); break; }
+                    // day 9: through the engine dock (P2 bar shelf: only from the zone of the shelf tile it faces away from)
+                    if (ec.Dock.PickFor(origin, o => Pass(o) && front.CanTake(o, origin), out var bar)) hand = bar;
                 }
                 if (hand != null) t = 0; else Nap(front);
             }

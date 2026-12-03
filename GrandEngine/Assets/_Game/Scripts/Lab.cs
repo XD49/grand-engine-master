@@ -47,7 +47,7 @@ namespace GrandEngine
 
         // ---- all labs together
         public static int Working { get { int n = 0; foreach (var l in All) if (l && l.Powered) n++; return n; } }
-        public bool Powered => !wrecked && Power.At(this) > 0f;
+        public bool Powered => !wrecked && PowerNow > 0f;
         public static int Stock(OreType t) { int n = 0; foreach (var l in All) if (l && !l.wrecked) n += l.CountOf(t); return n; }
         public static bool TakeOne(OreType t)
         {

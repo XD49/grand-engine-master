@@ -158,11 +158,12 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 48 * s), QueueText(e), small); y += 48 * s;
             if (GUI.Button(new Rect(x, y, w, 30 * s), $"Engine tree (G)   level {EngineTree.Level}, {EngineTree.Points} point{(EngineTree.Points == 1 ? "" : "s")}")) ToggleTree();
             y += 36 * s;
-            var pick = ItemRow(e.output, s, x, ref y, w, "No bars waiting.", "take");
+            var pick = ItemRow(new List<OreType>(e.Dock.Bars), s, x, ref y, w, "No bars waiting.", "take"); // day 9: a copy, the dock is read-only here
             if (pick != null && reach && !e.Running)
             {
-                int n = 0;
-                for (int k = e.output.Count - 1; k >= 0 && n < lastCount; k--) if (e.output[k] == pick.Value) { en.Add(e.output[k]); e.output.RemoveAt(k); n++; }
+                var got = new List<OreType>();
+                int n = e.Dock.TakeAll(pick.Value, lastCount, got);
+                foreach (var g in got) en.Add(g);
                 Telemetry.Log("engine_take", "item", pick.Value.ToString(), "n", n);
             }
             if (e.Running) { GUI.Label(new Rect(x, y, w, 24 * s), "During a burn, hold E at a fuel mouth to add your coal.", small); y += 30 * s; }
