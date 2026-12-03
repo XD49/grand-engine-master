@@ -184,17 +184,24 @@ namespace GrandEngine
         // spot (lever_spot_x, lever_spot_o, top) with reach lever_use_r 1.5 is the only place F ignites (ignite_on_deck 1). Knobs until
         // the LD re-places the box and lever; lever_spot_model 1 reads the LD's Lever_pivot instead. South frame: o = -z - Half.
         public static Vector3 FaceToWorld(int s, float x, float y, float o) => LayoutModels.FaceRot(s) * new Vector3(x, y, -(EngineCore.Half + o));
+        // Brief 7 GC: worked out once a frame in Play mode (EngineKeys asks every frame), and the pivot found once per model
+        // (Find walks every child into a new array: about 4.7 KB a call). Same answer as before; a knob change shows next frame.
+        static int leverFrame = -1; static Vector3 leverAt; static GameObject leverSrc; static Transform leverPivot;
         public static Vector3 LeverSouth
         {
             get
             {
+                bool play = Application.isPlaying;
+                if (play && leverFrame == Time.frameCount) return leverAt;
+                var at = new Vector3(Knobs.Get("lever_spot_x", 0f), Knobs.Get("pulpit_h", 3.9f), -(EngineCore.Half + Knobs.Get("lever_spot_o", -0.75f)));
                 if (Knobs.GetI("lever_spot_model", 0) == 1)
                 {
                     var src = LayoutModels.Source(LayoutModels.Trays);
-                    var p = src ? LayoutModels.Find(src, "Lever_pivot") : null;
-                    if (p) return p.position;
+                    if (!ReferenceEquals(src, leverSrc)) { leverSrc = src; leverPivot = src ? LayoutModels.Find(src, "Lever_pivot") : null; }
+                    if (src && leverPivot) at = leverPivot.position;
                 }
-                return new Vector3(Knobs.Get("lever_spot_x", 0f), Knobs.Get("pulpit_h", 3.9f), -(EngineCore.Half + Knobs.Get("lever_spot_o", -0.75f)));
+                if (play) { leverFrame = Time.frameCount; leverAt = at; }
+                return at;
             }
         }
         public static bool IgniteOnDeck => TraysOn && Knobs.GetI("ignite_on_deck", 1) == 1;

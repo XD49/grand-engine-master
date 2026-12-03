@@ -39,7 +39,7 @@ namespace GrandEngine
             if (GUI.Button(new Rect(p.xMax - 44 * s, p.y + 8 * s, 32 * s, 30 * s), "X")) { Open = null; return; }
             bool reach = InReachOf(b);
             float x = p.x + 14 * s, y = p.y + 44 * s, w = pw - 28 * s;
-            if (!reach) { var ws = new GUIStyle(small); ws.normal.textColor = new Color(1f, 0.7f, 0.4f); GUI.Label(new Rect(x, y, w, 24 * s), "Too far: walk closer to take or put items.", ws); }
+            if (!reach) { var ws = GS(small); ws.normal.textColor = new Color(1f, 0.7f, 0.4f); GUI.Label(new Rect(x, y, w, 24 * s), "Too far: walk closer to take or put items.", ws); }
             y += 26 * s;
 
             if (b is Chest ch) ChestWindow(ch, en, reach, s, x, ref y, w);
@@ -81,7 +81,7 @@ namespace GrandEngine
                 var t = kinds[i]; var r = new Rect(x + i % 9 * (bw + 4 * s), y + i / 9 * 34 * s, bw, 30 * s);
                 bool v = on[(int)t];
                 Fill(r, v ? Ore.Color(t) : new Color(0.18f, 0.18f, 0.2f));
-                var st = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = Mathf.RoundToInt(13 * s) };
+                var st = GS(small, alignment: TextAnchor.MiddleCenter, fontStyle: FontStyle.Bold, fontSize: Mathf.RoundToInt(13 * s));
                 st.normal.textColor = v ? new Color(0, 0, 0, 0.85f) : new Color(0.7f, 0.7f, 0.74f);
                 GUI.Label(r, Short(t), st);
                 Hover(r, Ore.Name(t));
@@ -174,7 +174,7 @@ namespace GrandEngine
             if (pick != null && reach) { int n = 0; while (d.buffer.Count > 0 && n < lastCount) { en.Add(d.buffer.Dequeue()); n++; } Telemetry.Log("drill_take", "n", n); }
             GUI.Label(new Rect(x, y, w, 40 * s), "The drill stops when its buffer is full. Put an inserter on it to move ore out.", small); y += 40 * s;
             // v8: every drill strike can surge; its odds are always shown
-            GUI.Label(new Rect(x, y, w, 46 * s), $"Every strike can surge.   Twin: {Surges.OneIn(Surges.TwinOdds)}   SURGE ({Surges.PileLo(d.deposit ? d.deposit.Rich : 1f)}-{Surges.PileHi(d.deposit ? d.deposit.Rich : 1f)} ore{(d.deposit ? d.deposit.RingName : "")}): {Surges.OneIn(Surges.SurgeNow)}   DEEP SURGE (the Swell, {Surges.Swell:0} ore now): {Surges.OneIn(Surges.DeepNow)}   (odds per strike, every drill strikes on its own)" + (Surges.Resonant ? $"   RESONANCE x{Surges.ResonanceMult:0.0} for {Surges.ResonanceLeft:0}s" : "   (a good ship makes the ground resonate)"), new GUIStyle(small) { wordWrap = true });
+            GUI.Label(new Rect(x, y, w, 46 * s), $"Every strike can surge.   Twin: {Surges.OneIn(Surges.TwinOdds)}   SURGE ({Surges.PileLo(d.deposit ? d.deposit.Rich : 1f)}-{Surges.PileHi(d.deposit ? d.deposit.Rich : 1f)} ore{(d.deposit ? d.deposit.RingName : "")}): {Surges.OneIn(Surges.SurgeNow)}   DEEP SURGE (the Swell, {Surges.Swell:0} ore now): {Surges.OneIn(Surges.DeepNow)}   (odds per strike, every drill strikes on its own)" + (Surges.Resonant ? $"   RESONANCE x{Surges.ResonanceMult:0.0} for {Surges.ResonanceLeft:0}s" : "   (a good ship makes the ground resonate)"), GS(small, wordWrap: true));
         }
 
         void InserterWindow(Inserter ins, float s, float x, ref float y, float w)

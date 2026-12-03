@@ -87,6 +87,7 @@ namespace GrandEngine
         void OnGUI()
         {
             if (Event.current.type == EventType.Layout) uiRects.Clear();
+            StylesRestart(); // brief 7: the pooled GUIStyles (GS) are handed out afresh each event
             Styles();
             var e = EngineCore.I;
             var en = Engineer.I;
@@ -143,16 +144,16 @@ namespace GrandEngine
             {
                 float k = Mathf.Clamp01(popT / 0.4f), grow = 1f + 0.25f * Mathf.Clamp01((popT - 1.3f) / 0.3f);
                 var c = popColor; c.a = k;
-                var st = new GUIStyle(big) { fontSize = Mathf.RoundToInt(52 * s * grow) }; st.normal.textColor = c;
+                var st = GS(big, fontSize: Mathf.RoundToInt(52 * s * grow)); st.normal.textColor = c;
                 GUI.Label(new Rect(0, H * 0.4f - (1.6f - popT) * 30 * s, W, 70 * s), pop, st);
-                var st2 = new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter }; st2.normal.textColor = new Color(1, 1, 1, k);
+                var st2 = GS(mid, alignment: TextAnchor.MiddleCenter); st2.normal.textColor = new Color(1, 1, 1, k);
                 GUI.Label(new Rect(0, H * 0.4f + 60 * s - (1.6f - popT) * 30 * s, W, 34 * s), popSub, st2);
             }
 
             if (flashT > 0)
             {
                 var c = flashColor; c.a = Mathf.Clamp01(flashT);
-                var st = new GUIStyle(big); st.normal.textColor = c;
+                var st = GS(big); st.normal.textColor = c;
                 GUI.Label(new Rect(0, e.Running ? H * 0.5f : H * 0.26f, W, 70 * s), flash, st);
             }
 
@@ -215,7 +216,7 @@ namespace GrandEngine
             float gy = g.y + g.height * (1 - Mathf.Min(r.grace, max) / max), ly = g.y + g.height * (1 - Mathf.Min(r.limit, max) / max);
             Fill(new Rect(g.x, gy, g.width, 2 * s), new Color(1f, 0.75f, 0.3f, 0.8f));
             Fill(new Rect(g.x, ly, g.width, 3 * s), Color.white);
-            GUI.Label(new Rect(g.xMax - 300 * s, ly - 22 * s, 300 * s, 22 * s), "the real limit this run", new GUIStyle(small) { alignment = TextAnchor.UpperRight });
+            GUI.Label(new Rect(g.xMax - 300 * s, ly - 22 * s, 300 * s, 22 * s), "the real limit this run", GS(small, alignment: TextAnchor.UpperRight));
             GUI.Label(new Rect(x, rect.yMax - 60 * s, 640 * s, 22 * s), $"Red zone at {r.ceiling:0}. Safe margin to {r.grace:0}, then the limit hid at {r.limit:0}.   Shifts: {ShiftWord(r)}", small);
             y += 160 * s;
             if (r.melted)

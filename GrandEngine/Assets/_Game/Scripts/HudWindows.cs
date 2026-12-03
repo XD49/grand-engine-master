@@ -85,7 +85,7 @@ namespace GrandEngine
             if (tipNext.Length > 0)
             {
                 var m = Event.current.mousePosition;
-                var st = new GUIStyle(small) { wordWrap = true };
+                var st = GS(small, wordWrap: true);
                 float tw = 380 * s, th = st.CalcHeight(new GUIContent(tipNext), tw - 16 * s) + 14 * s;
                 var r = new Rect(Mathf.Min(m.x + 18, W - tw - 4), Mathf.Min(m.y + 18, H - th - 4), tw, th);
                 Fill(r, new Color(0.05f, 0.05f, 0.07f, 0.95f));
@@ -171,12 +171,12 @@ namespace GrandEngine
             }
             else Fill(inner, A(c * 0.8f, dim ? 0.4f : 0.9f));
             if (sel) Border(r, 3 * s, CBrass);
-            var ls = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = Mathf.RoundToInt(14 * s), wordWrap = false };
+            var ls = GS(small, alignment: TextAnchor.MiddleCenter, fontStyle: FontStyle.Bold, fontSize: Mathf.RoundToInt(14 * s), wordWrap: false);
             ls.normal.textColor = dim ? new Color(0.6f, 0.6f, 0.6f) : Color.white;
             if (!icon) GUI.Label(new Rect(inner.x, inner.y + 2, inner.width, inner.height * 0.62f), label, ls);
             if (count.Length > 0)
             {
-                var cs = new GUIStyle(ls) { alignment = TextAnchor.LowerRight, fontSize = Mathf.RoundToInt(18 * s) }; cs.normal.textColor = icon && dim ? CSteelHi : CBone;
+                var cs = GS(ls, alignment: TextAnchor.LowerRight, fontSize: Mathf.RoundToInt(18 * s)); cs.normal.textColor = icon && dim ? CSteelHi : CBone;
                 if (icon && UiFonts.Bold) { cs.font = UiFonts.Bold; cs.fontStyle = FontStyle.Normal; cs.fontSize = Mathf.RoundToInt(20 * s); }
                 Shadowed(new Rect(inner.x, inner.y, inner.width - 1, inner.height + 2 * s), count, cs);
             }
@@ -251,7 +251,7 @@ namespace GrandEngine
             {
                 var r = new Rect(rx + i * tw, ry, tw - 4 * s, 34 * s);
                 Fill(r, i == craftTab ? new Color(1f, 0.6f, 0.2f, 0.55f) : new Color(0.2f, 0.2f, 0.23f, 0.9f));
-                GUI.Label(r, TabNames[i], new GUIStyle(center) { fontStyle = FontStyle.Bold });
+                GUI.Label(r, TabNames[i], GS(center, fontStyle: FontStyle.Bold));
                 if (Clicked(r) >= 0) craftTab = i;
             }
             ry += 44 * s;
@@ -263,7 +263,7 @@ namespace GrandEngine
                 var r = new Rect(rx + (i % 5) * (slot + gap), ry + (i / 5) * (slot + 28 * s), slot, slot);
                 bool on = rc.On; int steps = on ? Craft.Steps(rc) : 0; bool can = steps > 0;
                 Slot(r, rc.building ? KindColor(rc.kind) : Ore.Color(rc.item), on ? (rc.building ? Abbrev(rc.kind) : Short(rc.item)) : "?", "", !can, false, on && rc.building ? Icon(rc.kind) : null);
-                var cs = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, fontSize = Mathf.RoundToInt(14 * s) };
+                var cs = GS(small, alignment: TextAnchor.UpperCenter, fontSize: Mathf.RoundToInt(14 * s));
                 cs.normal.textColor = can ? new Color(0.6f, 1f, 0.6f) : new Color(0.6f, 0.6f, 0.6f);
                 GUI.Label(new Rect(r.x - 6 * s, r.yMax + 1, r.width + 12 * s, 22 * s), !on ? "locked" : steps == 1 ? "ready" : steps > 1 ? $"{steps} steps" : "need", cs);
                 string nm = rc.name.Replace(" x10", "");
@@ -297,6 +297,10 @@ namespace GrandEngine
         }
 
         // HUD v1: ten 68 px slots, 8 px gaps, on the bottom edge (slot tops at H - 76 s), no panel; each slot is its own plate
+        // brief 7 GC: the slot keys and small counts as ready strings (were a new string each, every frame)
+        static readonly string[] KeyDigits = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" };
+        static readonly string[] nums = new string[1000];
+        static string Num(int n) => n >= 0 && n < nums.Length ? nums[n] ??= n.ToString() : n.ToString();
         void Quickbar(float s, float W, float H)
         {
             float slot = 68 * s, gap = 8 * s, bw = 10 * slot + 9 * gap;
@@ -313,15 +317,16 @@ namespace GrandEngine
                 if (hotbarK > 0.9f) uiRects.Add(r);
                 var keyR = new Rect(r.x + 5 * s, r.y + 2 * s, 30 * s, 18 * s);
                 bool on = ki >= 0 && (Tech.Unlocked[ki] || GameState.Stock[ki] > 0);
-                if (ki < 0 || !on && Tutorial.Active) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, ((i + 1) % 10).ToString(), nl); continue; } // tutorial: unlocked items only
+                if (ki < 0 || !on && Tutorial.Active) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; } // tutorial: unlocked items only
                 var k = (BKind)ki;
                 float glow = Time.time - Tutorial.Glow[ki];
                 if (glow < Knobs.Get("unlock_glow_s", 2f)) Fill(new Rect(r.x - 4 * s, r.y - 4 * s, r.width + 8 * s, r.height + 8 * s), A(CHeat, 0.9f * (1f - glow / Knobs.Get("unlock_glow_s", 2f)) * (0.6f + 0.4f * Mathf.Sin(Time.time * 12f))));
                 if (!on) Fill(r, A(CHaze, 0.8f));
-                else Slot(r, KindColor(k), Abbrev(k), GameState.Stock[ki].ToString(), GameState.Stock[ki] == 0, selK, Icon(k));
-                GUI.Label(keyR, ((i + 1) % 10).ToString(), nl);
-                Hover(r, on ? $"{GameState.BNames[ki].Replace(" x10", "")}: {GameState.Stock[ki]} in stock" + (GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nRight-click clears the slot."
-                            : $"Locked: research \"{Tech.UnlockedBy(k)}\" (T)", ki);
+                else Slot(r, KindColor(k), Abbrev(k), Num(GameState.Stock[ki]), GameState.Stock[ki] == 0, selK, Icon(k));
+                GUI.Label(keyR, KeyDigits[i], nl);
+                if (r.Contains(Event.current.mousePosition)) // brief 7 GC: the tip text is built only under the mouse (Hover ignores it elsewhere)
+                    Hover(r, on ? $"{GameState.BNames[ki].Replace(" x10", "")}: {GameState.Stock[ki]} in stock" + (GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nRight-click clears the slot."
+                                : $"Locked: research \"{Tech.UnlockedBy(k)}\" (T)", ki);
                 int c = Clicked(r);
                 if (c == 0 && on) { b.sel = k; b.on = true; }
                 else if (c == 1) Quick.Slot[i] = -1;
@@ -367,13 +372,13 @@ namespace GrandEngine
                 int qi = Tech.Queue.IndexOf(nd);
                 var bg = done ? new Color(0.15f, 0.45f, 0.2f, 0.95f) : avail ? (afford ? new Color(0.55f, 0.32f, 0.08f, 0.95f) : new Color(0.3f, 0.2f, 0.1f, 0.95f)) : new Color(0.15f, 0.15f, 0.17f, 0.95f);
                 Fill(r, active ? new Color(0.12f, 0.3f, 0.45f, 0.95f) : queued ? new Color(0.2f, 0.25f, 0.4f, 0.95f) : bg);
-                if (queued) { var qs = new GUIStyle(small) { fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight }; qs.normal.textColor = new Color(0.6f, 0.8f, 1f); GUI.Label(new Rect(r.x, r.y + 6 * s, r.width - 8 * s, 24 * s), $"#{qi + 1}", qs); }
+                if (queued) { var qs = GS(small, fontStyle: FontStyle.Bold, alignment: TextAnchor.UpperRight); qs.normal.textColor = new Color(0.6f, 0.8f, 1f); GUI.Label(new Rect(r.x, r.y + 6 * s, r.width - 8 * s, 24 * s), $"#{qi + 1}", qs); }
                 if (active) Fill(new Rect(r.x, r.yMax - 6 * s, r.width * Tech.ActiveProgress, 6 * s), new Color(0.4f, 0.8f, 1f));
                 if (avail && afford && Tech.Active == null) { float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f); Fill(new Rect(r.x, r.y, r.width, 3 * s), new Color(1f, 0.7f, 0.3f, k)); }
-                var ts = new GUIStyle(small) { fontStyle = FontStyle.Bold, wordWrap = false };
+                var ts = GS(small, fontStyle: FontStyle.Bold, wordWrap: false);
                 ts.normal.textColor = avail || done || queued ? Color.white : new Color(0.55f, 0.55f, 0.58f);
                 GUI.Label(new Rect(r.x + 8 * s, r.y + 6 * s, r.width - 12 * s, 24 * s), nd.name, ts);
-                var cs = new GUIStyle(small) { wordWrap = true, fontSize = Mathf.RoundToInt(small.fontSize * 0.88f) };
+                var cs = GS(small, wordWrap: true, fontSize: Mathf.RoundToInt(small.fontSize * 0.88f));
                 cs.normal.textColor = done ? new Color(0.6f, 1f, 0.6f) : afford ? new Color(1f, 0.85f, 0.4f) : new Color(0.65f, 0.6f, 0.55f);
                 GUI.Label(new Rect(r.x + 8 * s, r.y + 30 * s, r.width - 12 * s, 46 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : ShortCost(Tech.CostText(nd, false)) + $"  {Tech.ResearchTime(nd):0}s", cs);
                 string need = ""; foreach (var rq in nd.req) if (!Tech.Done.Contains(rq)) need += (need.Length > 0 ? ", " : "") + Tech.Find(rq).name;
@@ -403,7 +408,7 @@ namespace GrandEngine
                 var r = new Rect(p.x + 16 * s, y, pw - 32 * s, 86 * s);
                 Fill(r, sel ? new Color(0.55f, 0.32f, 0.08f, 0.9f) : on ? new Color(0.16f, 0.18f, 0.22f, 0.95f) : new Color(0.12f, 0.12f, 0.13f, 0.95f));
                 Slot(new Rect(r.x + 8 * s, r.y + 8 * s, 70 * s, 70 * s), Ore.Color(rc.outT), on ? rc.name.ToUpper() : "?", "", !on);
-                var ts = new GUIStyle(mid); ts.normal.textColor = on ? Color.white : new Color(0.55f, 0.55f, 0.58f);
+                var ts = GS(mid); ts.normal.textColor = on ? Color.white : new Color(0.55f, 0.55f, 0.58f);
                 GUI.Label(new Rect(r.x + 92 * s, r.y + 6 * s, 400 * s, 30 * s), $"{rc.name}   value {Ore.Value(rc.outT)}   {rc.time:0}s   ({60f / rc.time:0.#}/min)", ts);
                 // ingredient tags
                 float ix = r.x + 92 * s;
@@ -414,7 +419,7 @@ namespace GrandEngine
                     int c = 0; foreach (var u in rc.ins) if (u == t) c++;
                     var tag = new Rect(ix, r.y + 44 * s, 150 * s, 32 * s);
                     Fill(tag, Ore.Color(t) * 0.6f + new Color(0, 0, 0, 0.4f));
-                    GUI.Label(tag, $" {c} x {Ore.Name(t)}", new GUIStyle(small) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false });
+                    GUI.Label(tag, $" {c} x {Ore.Name(t)}", GS(small, fontStyle: FontStyle.Bold, alignment: TextAnchor.MiddleLeft, wordWrap: false));
                     ix += 158 * s;
                 }
                 if (!on) GUI.Label(new Rect(ix + 6 * s, r.y + 46 * s, 260 * s, 30 * s), $"Research \"{(i == 1 ? "Electronics" : i == 2 ? "Optics" : "Automation")}\" (T)", small);

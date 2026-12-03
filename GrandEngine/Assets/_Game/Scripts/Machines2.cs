@@ -268,6 +268,7 @@ namespace GrandEngine
             Touch();
         }
 
+        [System.NonSerialized] Building pickFront; [System.NonSerialized] System.Func<OreType, bool> pickOk;
         public override void Tick(float dt)
         {
             var front = Grid.At(Front);
@@ -305,7 +306,13 @@ namespace GrandEngine
                 else if (back is EngineDock dock && dock.Count > 0)
                 {
                     // day 9: through the engine dock (P2 bar shelf: only from the zone of the shelf tile it faces away from)
-                    if (dock.PickFor(origin, o => Pass(o) && front.CanTake(o, origin), out var bar)) hand = bar;
+                    // brief 7 GC: a lambda over the local `front` made C# allocate a closure at the top of every Tick, even when this
+                    // branch never ran; the test now lives in a field-backed delegate made once per inserter
+                    pickFront = front;
+                    pickOk ??= o => Pass(o) && pickFront.CanTake(o, origin);
+                    bool got = dock.PickFor(origin, pickOk, out var bar);
+                    pickFront = null;
+                    if (got) hand = bar;
                 }
                 if (hand != null) t = 0; else Nap(front);
             }

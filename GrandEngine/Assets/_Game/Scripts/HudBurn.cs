@@ -147,7 +147,7 @@ namespace GrandEngine
         }
         void DrawFloats(Vector2 at, float s)
         {
-            var st = new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(22 * s) };
+            var st = GS(mid, alignment: TextAnchor.MiddleCenter, fontSize: Mathf.RoundToInt(22 * s));
             for (int i = floats.Count - 1; i >= 0; i--)
             {
                 var f = floats[i];
@@ -187,19 +187,19 @@ namespace GrandEngine
 
         void Box(Rect r, string label, string value, GUIStyle valStyle, Color valColor, string sub = null, Color? subColor = null)
         {
-            var ls = new GUIStyle(small) { fontSize = Mathf.RoundToInt(small.fontSize * 0.8f), fontStyle = FontStyle.Bold };
+            var ls = GS(small, fontSize: Mathf.RoundToInt(small.fontSize * 0.8f), fontStyle: FontStyle.Bold);
             ls.normal.textColor = new Color(0.75f, 0.75f, 0.78f);
             GUI.Label(new Rect(r.x, r.y, r.width, r.height * 0.3f), label.ToUpper(), ls);
-            var vs = new GUIStyle(valStyle) { alignment = TextAnchor.UpperLeft, wordWrap = false };
+            var vs = GS(valStyle, alignment: TextAnchor.UpperLeft, wordWrap: false);
             vs.normal.textColor = valColor;
             // halo so numbers stay readable over the flames
-            var halo = new GUIStyle(vs); halo.normal.textColor = new Color(0.08f, 0.08f, 0.1f, 0.85f);
+            var halo = GS(vs); halo.normal.textColor = new Color(0.08f, 0.08f, 0.1f, 0.85f);
             var vr = new Rect(r.x, r.y + r.height * 0.28f, r.width, r.height * 0.55f);
             foreach (var o in new[] { new Vector2(-2, 0), new Vector2(2, 0), new Vector2(0, -2), new Vector2(0, 2) }) GUI.Label(new Rect(vr.x + o.x, vr.y + o.y, vr.width, vr.height), value, halo);
             GUI.Label(vr, value, vs);
             if (sub != null)
             {
-                var ss = new GUIStyle(ls); ss.normal.textColor = subColor ?? ls.normal.textColor;
+                var ss = GS(ls); ss.normal.textColor = subColor ?? ls.normal.textColor;
                 Fill(new Rect(r.x - 2, r.yMax - r.height * 0.22f, r.width + 4, r.height * 0.25f), new Color(0.06f, 0.05f, 0.05f, 0.78f)); // v7.3: readable over the flames
                 GUI.Label(new Rect(r.x, r.yMax - r.height * 0.22f, r.width, r.height * 0.25f), sub, ss);
             }
@@ -247,11 +247,11 @@ namespace GrandEngine
             float rollK = Mathf.Clamp01((Time.unscaledTime - rollAt) / 0.25f);
             float shownMult = Mathf.Lerp(rollFrom, e.Multiplier, rollK);
             float popK = Time.unscaledTime - rollAt < 0.12f ? 1.12f : 1f;
-            var multStyle = new GUIStyle(big) { fontSize = Mathf.RoundToInt(46 * s * popK) };
+            var multStyle = GS(big, fontSize: Mathf.RoundToInt(46 * s * popK));
             Box(new Rect(x, y, bw - 8 * s, 78 * s), "Ratio", $"x{shownMult:0.##}", multStyle, Color.Lerp(new Color(0.94f, 0.48f, 0.23f), Color.white, 1f - rollK));
-            var numStyle = new GUIStyle(mid) { fontSize = Mathf.RoundToInt(30 * s) };
+            var numStyle = GS(mid, fontSize: Mathf.RoundToInt(30 * s));
             Box(new Rect(x + bw, y, bw - 8 * s, 78 * s), "Forges if shipped now", $"{e.ForgePreview} bars", numStyle, Color.white, Tune.Combos ? $"from {e.ForgeIn} ore   stage +{e.Projected:N0}" : $"{e.ForgeIn} ore  +{e.ForgeValue:N0} score");
-            var stStyle = new GUIStyle(numStyle);
+            var stStyle = GS(numStyle);
             if (L >= 2) stStyle.fontSize = Mathf.RoundToInt(stStyle.fontSize * (1f + 0.06f * Mathf.Abs(Mathf.Sin(Time.time * 26f))));
             if (Tune.Combos) Box(new Rect(x + bw * 2, y, bw - 8 * s, 78 * s), "Fire streak", cl.Streak > 1 ? $"{cl.Streak} (+{(cl.Streak - 1) * 10}%)" : $"{cl.Streak}", stStyle, TierColor(L), ComboLine.TierName(L), TierColor(L));
             else
@@ -280,14 +280,14 @@ namespace GrandEngine
             Fill(new Rect(pivot.x - 3 * s, pivot.y - 86 * s, 6 * s, 86 * s), new Color(0.12f, 0.12f, 0.13f));
             GUI.matrix = m0;
             Tint(new Rect(pivot.x - 11 * s, pivot.y - 11 * s, 22 * s, 22 * s), roundTex, new Color(0.12f, 0.12f, 0.13f));
-            var hs = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, fontStyle = FontStyle.Bold, wordWrap = false };
+            var hs = GS(small, alignment: TextAnchor.UpperCenter, fontStyle: FontStyle.Bold, wordWrap: false);
             hs.normal.textColor = e.InRed ? new Color(1f, 0.4f, 0.35f) : Color.white;
             hs.alignment = TextAnchor.UpperLeft;
             GUI.Label(new Rect(dial.x, dial.yMax + 2 * s, 420 * s, 22 * s), e.InRed ? "IN THE RED: pays x2. How far can it go?" : "HEAT: nothing melts below the red", hs);
 
             // right of the dial: fuel line, arm, controls
             float rx = dial.xMax + 18 * s, rw = panel.xMax - rx - 14 * s, ry = y;
-            var lab = new GUIStyle(small) { fontSize = Mathf.RoundToInt(small.fontSize * 0.8f), fontStyle = FontStyle.Bold }; lab.normal.textColor = new Color(0.75f, 0.75f, 0.78f);
+            var lab = GS(small, fontSize: Mathf.RoundToInt(small.fontSize * 0.8f), fontStyle: FontStyle.Bold); lab.normal.textColor = new Color(0.75f, 0.75f, 0.78f);
             if (Tune.Combos)
             {
                 GUI.Label(new Rect(rx, ry, rw, 20 * s), "FUEL LINE (since the last combo)", lab); ry += 20 * s;
@@ -297,10 +297,10 @@ namespace GrandEngine
                     Fill(c, new Color(1, 1, 1, 0.06f));
                     if (i < cl.line.Count) Gem(new Rect(c.x + 4 * s, c.y + 4 * s, 36 * s, 36 * s), cl.line[i], s);
                 }
-                var warn = new GUIStyle(small); warn.normal.textColor = new Color(1f, 0.6f, 0.4f);
+                var warn = GS(small); warn.normal.textColor = new Color(1f, 0.6f, 0.4f);
                 GUI.Label(new Rect(rx + 4 * 50 * s + 6 * s, ry + 10 * s, rw - 206 * s, 30 * s), cl.line.Count >= Combo.LineMax ? "full: a miss breaks it" : "", warn);
                 ry += 52 * s;
-                var armSt = new GUIStyle(small); armSt.normal.textColor = ComboArm.NextReady() != null ? new Color(0.6f, 1f, 0.7f) : new Color(0.75f, 0.75f, 0.78f);
+                var armSt = GS(small); armSt.normal.textColor = ComboArm.NextReady() != null ? new Color(0.6f, 1f, 0.7f) : new Color(0.75f, 0.75f, 0.78f);
                 GUI.Label(new Rect(rx, ry, rw, 22 * s), ArmStatus(), armSt);
                 ry += 24 * s;
             }
@@ -328,12 +328,12 @@ namespace GrandEngine
             {
                 float k = Mathf.Clamp01(popT / 0.4f), grow = 1f + 0.25f * Mathf.Clamp01((popT - 1.3f) / 0.3f);
                 var c = popColor; c.a = k;
-                var st = new GUIStyle(big) { fontSize = Mathf.RoundToInt(44 * s * grow) }; st.normal.textColor = c;
-                var halo = new GUIStyle(st); halo.normal.textColor = new Color(0.05f, 0.05f, 0.07f, 0.8f * k);
+                var st = GS(big, fontSize: Mathf.RoundToInt(44 * s * grow)); st.normal.textColor = c;
+                var halo = GS(st); halo.normal.textColor = new Color(0.05f, 0.05f, 0.07f, 0.8f * k);
                 float py = panel.yMax + 14 * s + (1.6f - popT) * 14 * s;
                 foreach (var o in new[] { new Vector2(-2, 0), new Vector2(2, 0), new Vector2(0, -2), new Vector2(0, 2) }) GUI.Label(new Rect(o.x, py + o.y, W, 60 * s), pop, halo);
                 GUI.Label(new Rect(0, py, W, 60 * s), pop, st);
-                var st2 = new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter }; st2.normal.textColor = new Color(1, 1, 1, k);
+                var st2 = GS(mid, alignment: TextAnchor.MiddleCenter); st2.normal.textColor = new Color(1, 1, 1, k);
                 GUI.Label(new Rect(0, py + 52 * s, W, 30 * s), popSub, st2);
             }
 
@@ -346,7 +346,7 @@ namespace GrandEngine
             bool bar = Ore.Processed(t);
             if (bar) { Fill(new Rect(r.x, r.y + r.height * 0.22f, r.width, r.height * 0.56f), Ore.Color(t) * 0.7f); Fill(new Rect(r.x + 3 * s, r.y + r.height * 0.22f + 3 * s, r.width - 6 * s, r.height * 0.56f - 6 * s), Ore.Color(t)); }
             else { Tint(r, roundTex, Ore.Color(t) * 0.7f); Tint(new Rect(r.x + r.width * 0.12f, r.y + r.height * 0.12f, r.width * 0.76f, r.height * 0.76f), roundTex, Ore.Color(t)); }
-            var ls = new GUIStyle(center) { fontStyle = FontStyle.Bold, fontSize = Mathf.RoundToInt(15 * s) }; ls.normal.textColor = new Color(0, 0, 0, 0.8f);
+            var ls = GS(center, fontStyle: FontStyle.Bold, fontSize: Mathf.RoundToInt(15 * s)); ls.normal.textColor = new Color(0, 0, 0, 0.8f);
             GUI.Label(r, Short(t), ls);
         }
 
@@ -356,9 +356,9 @@ namespace GrandEngine
             var cr = Panel(new Rect(W - cw - 12 * s, 260 * s, cw, (40 + 46 * Combo.Defs.Count) * s));
             GUI.Label(new Rect(cr.x + 10 * s, cr.y + 6 * s, cw, 26 * s), "COMBOS", mid);
             float cy = cr.y + 38 * s;
-            var name = new GUIStyle(small) { fontStyle = FontStyle.Bold };
-            var mul = new GUIStyle(small) { fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight }; mul.normal.textColor = new Color(0.94f, 0.48f, 0.23f);
-            var pat = new GUIStyle(small) { fontSize = Mathf.RoundToInt(small.fontSize * 0.85f) }; pat.normal.textColor = new Color(0.7f, 0.7f, 0.74f);
+            var name = GS(small, fontStyle: FontStyle.Bold);
+            var mul = GS(small, fontStyle: FontStyle.Bold, alignment: TextAnchor.UpperRight); mul.normal.textColor = new Color(0.94f, 0.48f, 0.23f);
+            var pat = GS(small, fontSize: Mathf.RoundToInt(small.fontSize * 0.85f)); pat.normal.textColor = new Color(0.7f, 0.7f, 0.74f);
             foreach (var d in Combo.Defs)
             {
                 var row = new Rect(cr.x + 8 * s, cy, cw - 16 * s, 42 * s);
@@ -380,7 +380,7 @@ namespace GrandEngine
             var ready = ComboArm.NextReady();
             if (ready != null && can)
             {
-                var q = new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(28 * s * (1f + 0.08f * Mathf.Sin(Time.time * 9f))) };
+                var q = GS(mid, alignment: TextAnchor.MiddleCenter, fontSize: Mathf.RoundToInt(28 * s * (1f + 0.08f * Mathf.Sin(Time.time * 9f))));
                 q.normal.textColor = new Color(0.55f, 1f, 0.65f);
                 GUI.Label(new Rect(0, baseY - 70 * s, W, 40 * s), $"[RIGHT-CLICK]  FIRE THE COMBO ARM: {ready.Loaded.name}", q);
             }

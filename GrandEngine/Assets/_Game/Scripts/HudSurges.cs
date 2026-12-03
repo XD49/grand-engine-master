@@ -8,7 +8,7 @@ namespace GrandEngine
         void FloorStrip(float x, float y, float w, float s)
         {
             var r = Panel(new Rect(x, y, w, 30 * s));
-            var st = new GUIStyle(small) { wordWrap = false, clipping = TextClipping.Overflow };
+            var st = GS(small, wordWrap: false, clipping: TextClipping.Overflow);
             if (Surges.Resonant) st.normal.textColor = Color.Lerp(new Color(1f, 0.8f, 0.3f), Color.white, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f));
             int piles = 0; foreach (var p in Spill.All) if (p) piles++;
             string txt = (Surges.Resonant ? $"RESONANCE {Surges.ResonanceLeft:0}s  " : "") + $"Surge {Surges.OneIn(Surges.SurgeNow)}  hits {Surges.SurgeHits + Surges.DeepHits}  SWELL {Surges.Swell:0}" + (piles > 0 ? $"  spills {piles}" : "");
@@ -19,7 +19,7 @@ namespace GrandEngine
         void PileLabels(float s)
         {
             var cam = Camera.main; if (!cam) return;
-            var st = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            var st = GS(small, alignment: TextAnchor.MiddleCenter, fontStyle: FontStyle.Bold);
             st.normal.textColor = new Color(1f, 0.85f, 0.3f);
             foreach (var p in Spill.All)
             {
