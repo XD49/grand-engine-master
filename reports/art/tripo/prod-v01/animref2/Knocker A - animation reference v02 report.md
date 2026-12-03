@@ -96,3 +96,19 @@ Target: the LEFT front figure of `codex_knocker_design3_artpass_v01.png`. The ha
 - Punch: approved as a reference. When it is animated, push the anticipation (a small pull-back) and add a hold at full reach.
 - Walk: this is a rig keyframe job. s303 = no usable result. s304 is kept only as a weight and stride-timing reference (walk-in-place, side-on).
 - Marked sheets: `idle_v04/wan14b_idle_contact_v04_gm1.png`, `idle_v04/wan14b_walk_side_s304_contact_gm1.png`.
+
+## v05 idle fix: both feet planted (director, 2026-12-04)
+The director's note on v04 was that the right foot was lifted, and an idle can't have a foot off the ground. Cause: v03/v04 planted only the lower of the two feet (one min over both), so the right foot floated.
+- `knocker_idle_pose_v05.py`: each foot is solved on its own. The hammer-side right leg stays straight and takes the weight. The left knee bends 27° forward until its sole reaches the floor. Rig v04 has no ankle bone, so each shin's world tilt is cancelled and the whole sole sits flat. Hips -0.097 m, shoulder_R -26.6°, hammer block resting on the floor (-0.02 m). Everything else matches the v03 pose.
+- **Breathing idle loop:** 3 s, 90 frames @ 30 fps. Only the upper body moves (spine, head and claw); legs and hips are locked. The hammer shoulder is re-solved every frame so the block stays resting on the floor.
+- **Feet checked on every frame** (`idle_v05/feet_check_v05.json`): foot gap 0.000 m on both feet, and the soles are flat (no lift beyond the sole's own 4 cm unevenness at rest) in 90 of 90 frames.
+- **Wan 2.2 14B re-run** from the fixed 3/4 idle as start and end frame (`comfy_video_idle_v05.py`, same settings as v04, prompt adds "both feet planted flat"):
+  - smash s501: 3.76 GPU min
+  - punch s502: 2.42 GPU min
+  - Clips (job.json + mp4) are in `refs5/`.
+- **Outputs (`idle_v05/`):**
+  - `knocker_idle_v05_sheet.png`
+  - `knocker_idle_loop_v05.gif/.mp4`
+  - `wan14b_{smash,punch}_idle_v05.gif/.mp4`
+  - `idle_pose_{front,threeq,side,tp}_v05.png`
+- v04 is kept unchanged. The walk is still a rig keyframe job (GM round 1), so it was not re-run.
