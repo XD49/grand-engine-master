@@ -325,3 +325,4 @@ Worktree: `D:/Game Dev/Grand Engine Master/wt-gm`, branch `office-gm` (from `ori
 - 12-04 Systems: Smelter retired (M1 = 10 kinds, director Q via OL), no screen name; raider hp M1 target 3/10/40 + Knocker plate -> ch5/05a updated (code 3/6/12 until home bots).
 - 12-04 Director: Turntable after M1, M1 keeps Inserter (GAP 1 closed; Factorio-word flag noted). Smelter: director choosing 10 kinds vs bring back.
 - 12-04 M1 engine truth check v01 (explore/GM - M1 engine truth check v01.md): T1 road map says v05 not v07; T2 ch3 ruin row = Open Bore, M1 v07 has no cuts (note added); T3 bar openings v08?; T4 trays v06 vs v05c; T5 towers not in LD v07c.
+- 12-04 Director: no Smelter in M1 (10 kinds); dropped from M1 names. Keep work/reports short (tokens).

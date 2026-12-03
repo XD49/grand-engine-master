@@ -18,7 +18,7 @@
 | **too cold to build** (UI message) | PROPOSED wording, UI owns | road map §2 UI | GM wording: **"Too cold to build"** (plain, heat-is-life word). Never "out of range" |
 | Hotbar: the 11 building names | see §2 | | |
 
-## 2. The 11 M1 buildings (road map §3)
+## 2. The 10 M1 buildings (director 12-04: no Smelter in M1) (road map §3)
 - **Status:** the director answered batch 3 with **"b"**: rename the names that match Factorio and find new concepts that fit the world (12-03).
 - **Decided so far:** only the **Turntable** (12-04). Every other rename is **PROPOSED, waiting for a director pick**.
 - **For M1:** the code keeps today's words until the director says so at home.
@@ -31,7 +31,6 @@
 | Splitter | **Manifold** | PROPOSED | |
 | Inserter | **Inserter** in M1 | **DECIDED 12-04 (director): the Turntable comes AFTER M1** | GAP 1 closed. Flag: "Inserter" is a Factorio word on screen in M1. Batch 3's interim pick was **Rocker**; it's the director's call whether an interim rename is worth it before the Turntable lands |
 | Chest | **Parts bin** | PROPOSED | Not "Crate" (it would clash with the Service Crate call-down) |
-| Smelter | **no on-screen name** (pending director: 10 kinds, or bring it back) | **Systems 12-04: retired** | No recipe, tech or bar slot in code (Progress.cs:375); the engine is the shared smelter since v7. Systems' pick: M1 = **10 kinds**; director question via OL |
 | Forge | **Forge** | kept (batch 3) | A real engine-shop word |
 | Assembler | **Fitter** | PROPOSED | |
 | Lab | **Test bench** | PROPOSED (batch 3) | 10 characters, fits |
@@ -92,7 +91,6 @@
 > | 7 | Lab | **Test bench** | The Master learns the god's parts by running copies on a bench · research · a bench with a test engine and a needle dial |
 > | 8 | Forge | keep **Forge** | Already an engine-shop word | |
 > | 9 | Wall | keep **Wall** | Plain | |
-> | 10 | ~~Smelter~~ | not in M1 | Systems: retired at v7 (the engine smelts); the 11-kind count goes to 10 on your one-line question | |
 > | 11 | Inserter | **Turntable** (DECIDED 12-04) | Not on this card: you are already deciding when it replaces the Inserter in M1 | |
 > - **Raiders** (Siphon, Glowplug, Knocker) and the **engine parts** (tray, bar shelf, the Lectern, Inspection Port, the Gasket, gate) are already locked, so nothing is open there.
 > - Every name fits UI's 11-character limit; the longest is "Drag chain" and "Test bench" at 10.
