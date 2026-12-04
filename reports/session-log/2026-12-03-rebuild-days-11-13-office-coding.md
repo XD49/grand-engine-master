@@ -192,3 +192,8 @@
   - M1-T timings are OK (ship 0:50, belt 3:13-3:35, research 7:05-7:55), except the drill at 4:22-4:51 vs 3:30.
   - Hold pay is not a knob.
   - **OPEN: a raid-pacing retune for Systems (home) with the director. Not briefed to the office.**
+- **15:01 Office Lead: what is not on night/main.**
+  - Main is about 1000 commits behind night.
+  - Department branches not merged into night: office/lead 174, office/gm 124, office/systems 70, office/art 79 (1514 files), office-sound 9, office/ui 18, office/wip-plain-data 20 (obsolete).
+  - The Coder branches stack on m1-greybox.
+  - **OPEN, the director decides:** merge the department branches into night (docs and art, no code), and whether main gets night or a ROADMAP.md.
