@@ -127,3 +127,13 @@ Steps 9 (fbb0f8d) and 10 (1bd0a81) are accepted. **Move step 11, the closing che
 | 13 | **The M1 bot suite: M1-T and M1-R** | office/systems 5eaa0a36 `reports/explore/Systems - M1 pack v01.md` §5 | Build the two runs in `tools/bot/` (a `run.sh` verb each). Run each on 4 seeds; a run over 20 min only after 12:00. Report the first raid time (target 8-10 min) and the raid gaps (target 5-8 min). **Report only, no tuning.** Hold pay 30 s is PROPOSED: run it both ways if it's a knob. |
 | 14 | **Raider ladder B behind a knob, default OFF** | Locked 12-02 `of-sys-raider-size B`; office/systems 10f6cec9 `Systems - Raider ladder v1 Coder list.md` | Siphon 3 hp, Glowplug 10, Knocker 40 with the front plate at x0.25. **No Seizer** (not M1). Locked says "no build change until home bot runs check fight length + Master downs", so it stays OFF. Run the fight checks (M1-F if the pack has it, otherwise bot 20 + `run.sh fight`) ON vs OFF and report fight length, Master downs and raids held. Option a for fight lines. |
 | 11 | **Closing checks + state note** (moved last) | — | As before, by 22:00. |
+
+## Brief 12d (15:20): fill 15:15-21:00
+Steps 12-14 are accepted. Fix the `run.sh fight` flake first, in the check script only. Then:
+
+| # | Step | Source | Notes |
+|---|---|---|---|
+| 15 | **The M1 pack v01 knob set as one preset, default OFF** (`m1_pack_v01`) | office/systems 5eaa0a36 M1 pack §2-§3 + its "Knobs (new or changed)" list | Include `first_raid_by_min` 10, `raid_hold_pay_s` 30 (new: hold pay drops 30 s of bar output on the shelf after a held wave), and the other listed knob values. These are Systems' picks, NOT director-approved, so the preset stays OFF and the golden set must be unchanged with it OFF. |
+| 16 | **M1-T + M1-R with the preset ON**, 4 seeds | your `run.sh m1t` / `m1r` | Report next to this morning's OFF numbers: first raid, gaps, drill time, hold pay paid out. Report only. |
+| 17 | **M1-W, M1-S, M1-D bot runs** (preset OFF; ON as well if time allows) | M1 pack §5 | Build the `run.sh` verbs and report against the §5 bands. Runs over 20 min are fine now (after 12:00). Report only. |
+| 11 | **Closing checks + state note** | — | ~21:00, as before. |
