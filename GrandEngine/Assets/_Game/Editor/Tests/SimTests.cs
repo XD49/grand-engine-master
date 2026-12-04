@@ -36,6 +36,31 @@ namespace GrandEngine.Tests
             finally { foreach (var g in objs) Object.DestroyImmediate(g); Grid.Clear(); }
         }
 
+        // Office brief 12e item 3: ids stay unique through remove -> build again cycles (what the Remove and Place commands do),
+        // a removed id is never handed out again, and only a save-free restart (Grid.Clear) starts again at 1.
+        [Test]
+        public void Ids_NeverReused_ThroughRemoveAndRebuild()
+        {
+            Grid.Clear();
+            var seen = new HashSet<int>(); int max = 0;
+            try
+            {
+                for (int round = 0; round < 50; round++)
+                {
+                    var t = new Vector2Int(round % 5 * 2, -40);
+                    var b = round % 2 == 0 ? (Building)Chest.Make(t) : BeltTile.Make(t, 1);
+                    Assert.IsTrue(seen.Add(b.id), $"round {round}: id {b.id} was handed out before");
+                    Assert.Greater(b.id, max, "ids only go up");
+                    max = b.id;
+                    if (round % 3 != 2) { int gone = b.id; Grid.Remove(b); Assert.IsNull(Grid.Get(gone), "a removed id resolves to nothing"); }
+                }
+                Grid.Clear();
+                var fresh = Chest.Make(new Vector2Int(0, -40));
+                Assert.AreEqual(1, fresh.id, "a save-free restart starts again at 1");
+            }
+            finally { Grid.Clear(); }
+        }
+
         [Test]
         public void Sim_StepsAtAFixedRate_WhateverTheFrameRate()
         {
