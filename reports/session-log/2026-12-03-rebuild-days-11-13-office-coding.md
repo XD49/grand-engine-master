@@ -185,3 +185,4 @@
   - 13: the M1-T/M1-R bots, report only
   - 14: raider ladder B behind a knob, OFF, with ON vs OFF fight checks
   - 11: closing checks, moved to the end
+- **12:47 step 12:** 48c60ec, the 4 sound hooks (SOUND12 PASS). Step 9 correction: the real gain is renderers 12948 -> 9340 and frame 3.81 -> 3.64 ms.
