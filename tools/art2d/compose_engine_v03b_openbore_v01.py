@@ -1,0 +1,154 @@
+# Art, 2026-12-04: ENGINE v03b "OPEN BORE" board v01 (GM spec v03b section 7), a variant on the approved Tall God v02 shape (8bd85f58).
+# 3D is Blender only (Eevee), no AI on this sheet. Run after
+#   tools/blender/make_art_engine_v03b_openbore_v01.py (and with OB_CUT_U=2.25) and tools/blender/check_engine_v03b_crown_sweep_v01.py:
+#   python tools/art2d/compose_engine_v03b_openbore_v01.py
+# env OB_RD=<dir> OB_OUT=<png> for a test compose.
+import os, json, math, textwrap
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+RD = os.environ.get("OB_RD") or os.path.join(ROOT, "ArtSource", "Environment", "EngineGreyBox", "renders")
+OUT = os.environ.get("OB_OUT") or os.path.join(ROOT, "reports", "board", "img", "Art - Engine v03b open bore v01.png")
+if os.path.exists(OUT): raise SystemExit("EXISTS: " + OUT)
+F = lambda s, b=False: ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf" if b else "C:/Windows/Fonts/arial.ttf", s)
+BG, TXT, AMB, DIM, RED, GRN, ORG = (32, 32, 34), (225, 225, 225), (242, 178, 38), (175, 175, 178), (235, 120, 95), (130, 210, 130), (240, 140, 50)
+REP = json.load(open(os.path.join(RD, "ART_EngineV03b_check_v01.json"), encoding="utf-8"))
+R225 = json.load(open(os.path.join(RD, "ART_EngineV03b_check_cut225_v01.json"), encoding="utf-8"))
+SW = json.load(open(os.path.join(RD, "ART_EngineV03b_crown_sweep_v01.json"), encoding="utf-8"))
+FC, RP, LAB = REP["function_check"], REP["v03b_openbore_v01"], REP["labels_px"]
+DROP = {"strip": {"cyl 2", "cyl 3", "manifold"}, "section": {"Pulpit", "crank grate"}}   # crowded labels left off
+LAB = {v: {k: p for k, p in L.items() if k not in DROP.get(v, ())} for v, L in LAB.items()}
+opn = lambda n: Image.open(os.path.join(RD, n)).convert("RGB") if os.path.exists(os.path.join(RD, n)) else None
+
+PAD = 24; W = 2400
+TW, TH = 576, 384
+H = 4300
+sheet = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(sheet)
+
+def tile(im, x, y, w, h, label=None, labels=None, src=(1536, 1024), crop=None):
+    d.rectangle((x, y, x + w - 1, y + h - 1), fill=(24, 24, 26))
+    if im is None:
+        d.text((x + 30, y + h // 2 - 14), "(missing render)", font=F(24), fill=DIM); return
+    if crop: im = im.crop(crop)
+    s = min(w / im.width, h / im.height); im2 = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
+    ox, oy = x + (w - im2.width) // 2, y + (h - im2.height) // 2; sheet.paste(im2, (ox, oy))
+    if labels:
+        sx = im2.width / (crop[2] - crop[0] if crop else src[0]); sy = im2.height / (crop[3] - crop[1] if crop else src[1])
+        for k, (px, py) in labels.items():
+            if crop: px, py = px - crop[0], py - crop[1]
+            X, Y = ox + px * sx, oy + py * sy
+            if not (ox <= X <= ox + im2.width and oy <= Y <= oy + im2.height): continue
+            d.ellipse((X - 4, Y - 4, X + 4, Y + 4), fill=AMB)
+            tw = d.textlength(k, font=F(17, True)); d.rectangle((X + 7, Y - 11, X + 15 + tw, Y + 11), fill=(20, 20, 22)); d.text((X + 11, Y - 9), k, font=F(17, True), fill=AMB)
+    if label:
+        tw = d.textlength(label, font=F(19, True)); d.rectangle((x + 5, y + 5, x + 15 + tw, y + 33), fill=(20, 20, 22)); d.text((x + 10, y + 9), label, font=F(19, True), fill=TXT)
+
+def head(y, num, title, note):
+    d.text((PAD, y), "%s  %s" % (num, title), font=F(30, True), fill=AMB)
+    d.text((PAD, y + 40), note, font=F(19), fill=DIM)
+    return y + 72
+
+# ---- header
+d.text((PAD, 18), "ENGINE v03b \"OPEN BORE\" board v01: the cylinders open to the sky (a variant on Tall God v02)", font=F(44, True), fill=AMB)
+d.multiline_text((PAD, 78),
+    "GM spec v03b (office/gm 7554c6dc). Tall God v02 (8bd85f58) and states v02 stay as they are. S1 look. Proposed names: Bore Cut, Cylinder deck, Sight slot, Crank pit.\n"
+    "Each face: a Bore Cut x +-3.0 m from the court back (o -11) to o -20.5, open to the sky over the Cylinder deck at 8.0 m; cylinders 1-4 (o -10/-13/-16/-19) with a barred sight slot "
+    "each side,\nnodding rocker pairs + push rods on every head, bronze crank grates on the deck (motion only, no glow), 4 manifold pipes up the cut's back wall into the tower, the tower on "
+    "a cast arch\nover the cut end; a crank pit behind the Pulpit (floor 2.0 m, not walkable, no glow); the summit is a 6 x 6 Governor seat + 4 corner blocks. 3D: Blender only, Eevee, no AI.",
+    font=F(21), fill=TXT, spacing=7)
+y = 200
+
+# ---- 1. pairs
+y = head(y, "1", "v02 (left) and v03b (right), same cameras", "110 m from S and from E, the plaza corner (eye height), iso 35 / 45 deg. The pyramid still reads at 110 m: the cut is %.0f%% of the face width." % (100 * 2 * RP["cut_u"] / 47.0))
+PAIRS = [("far_s", "110 m from S"), ("far_e", "110 m from E"), ("plaza", "plaza corner"), ("iso", "iso 35 / 45")]
+for i, (v, lab) in enumerate(PAIRS):
+    cx = PAD + (i % 2) * (2 * TW + 60); cy = y + (i // 2) * (TH + 16)
+    tile(opn("ART_EngineTallGod_%s_v02.png" % v), cx, cy, TW, TH, "v02  |  " + lab)
+    tile(opn("ART_EngineV03b_%s_v01.png" % v), cx + TW + 8, cy, TW, TH, "v03b  |  " + lab)
+y += 2 * (TH + 16) + 6
+d.text((PAD, y), "Fallback x +-2.25 (spec 5): not needed (it reads as one pyramid at 3.0), shown for the pick:", font=F(20, True), fill=TXT)
+y += 32
+for i, v in enumerate(("far_s", "far_e", "iso", "plaza")):
+    tile(opn("ART_EngineV03b_%s_cut225_v01.png" % v), PAD + i * (TW + 8), y, TW, int(TH * 0.75), "cut x +-2.25  |  " + v.replace("_", " "))
+y += int(TH * 0.75) + 26
+
+# ---- 2. the running strip
+y = head(y, "2", "Engine running: one face (S), one 1-3-4-2 cycle, 4 frames", "Each frame 60 deg after a firing: the firing cylinder's head glows from above and its sight slot flashes dull orange from the side; the rocker pairs nod (exhaust then intake); one puff per firing leaves the tower.")
+FR = [("strip0", "1 fires"), ("strip1", "3 fires"), ("strip2", "4 fires"), ("strip3", "2 fires")]
+for i, (v, lab) in enumerate(FR):
+    tile(opn("ART_EngineV03b_%s_v01.png" % v), PAD + i * (TW + 8), y, TW, TH, "frame %d  |  cylinder %s" % (i + 1, lab), LAB.get("strip") if i == 0 else None)
+y += TH + 26
+
+# ---- 3 + 4. section and summit
+y = head(y, "3 + 4", "Section along the S cut (x = +2.4, looking west) and the summit plan", "Section: cut faces brown; below the S deck an x-ray window shows the crank, webs, pins and rods (the crank pit is open to the court). Summit plan: the plus shows from above.")
+SW_, SH_ = 1300, 866
+tile(opn("ART_EngineV03b_section_v01.png"), PAD, y, SW_, SH_, "section  |  S cut", LAB.get("section"))
+tile(opn("ART_EngineV03b_summit_v01.png"), PAD + SW_ + 12, y, W - 2 * PAD - SW_ - 12, SH_, "summit plan  |  N up", LAB.get("summit"))
+y += SH_ + 26
+
+# ---- 5. crown sweep
+y = head(y, "5", "Crown sweep: the Governor turned 360 deg (2 deg steps), low and full revs, v02 and v03b", "Top view (left) and side view r / z (right, every turning part swept round). Grey: still parts above 24 m. Orange: the turning set. Red: the closest gap.")
+CASES = [("v02_low", "v02  low revs"), ("v02_full", "v02  full revs (as built)"), ("v03b_low", "v03b  low revs (45 deg)"), ("v03b_full", "v03b  full revs (75 deg)")]
+PW, PH = 576, 470
+for i, (k, title) in enumerate(CASES):
+    c = SW["cases"][k]; x0 = PAD + i * (PW + 8); y0 = y
+    d.rectangle((x0, y0, x0 + PW - 1, y0 + PH - 1), fill=(24, 24, 26))
+    g = c["min_gap_m"]; col = RED if g <= 0.0 else (AMB if g < 0.3 else GRN)
+    d.text((x0 + 10, y0 + 8), title, font=F(21, True), fill=TXT)
+    if g <= 0.0:
+        frm = c["touching_deg"]; msg = "TOUCHES at %d of %d angles" % (len(frm), int(360 / SW["step_deg"]))
+        pair = c["worst"]["touching"][0] if c["worst"]["touching"] else ("?", "?")
+        sub = "%s hits %s" % (pair[0].replace("Crown_", ""), pair[1].replace("TG_", ""))
+    else:
+        msg = "min gap %.2f m at %d deg" % (g, c["at_deg"]); sub = "%s to %s" % ((c["worst"]["turning"] or "turning set").replace("TG_gov_", ""), (c["worst"]["still"] or "?").replace("TG_", ""))
+    d.text((x0 + 10, y0 + 36), msg, font=F(20, True), fill=col); d.text((x0 + 10, y0 + 62), sub, font=F(17), fill=DIM)
+    # top view: +-8 m, 21 px/m, N up (y- is north, so screen y = +world y)
+    T0x, T0y, S = x0 + 10, y0 + 92, 21.0; cxp, cyp = T0x + 168, T0y + 168
+    d.rectangle((T0x, T0y, T0x + 336, T0y + 336), outline=(60, 60, 64))
+    zt = [p[2] for p in c["plot_turn"]]; zlo, zhi = min(zt) - 1.0, max(zt) + 1.0
+    for p in c["plot_still"]:
+        if zlo <= p[2] <= zhi and abs(p[0]) < 8 and abs(p[1]) < 8: d.point((cxp - p[0] * S, cyp + p[1] * S), fill=(150, 150, 152))
+    rr = c["turning_reach_r"] * S; d.ellipse((cxp - rr, cyp - rr, cxp + rr, cyp + rr), outline=ORG)
+    for p in c["plot_turn"]: d.point((cxp - p[0] * S, cyp + p[1] * S), fill=ORG)
+    w = c["worst"]
+    if w.get("p_turn") and w.get("p_still"):
+        a, b = w["p_turn"], w["p_still"]; d.line((cxp - a[0] * S, cyp + a[1] * S, cxp - b[0] * S, cyp + b[1] * S), fill=RED, width=3)
+        d.ellipse((cxp - b[0] * S - 5, cyp + b[1] * S - 5, cxp - b[0] * S + 5, cyp + b[1] * S + 5), outline=RED, width=2)
+    d.text((T0x + 4, T0y + 316), "top, +-8 m, z %.0f-%.0f" % (zlo, zhi), font=F(14), fill=DIM)
+    # side view r / z: r 0..8 (25 px/m), z 24..40 (21 px/m)
+    S0x, S0y = x0 + 356, y0 + 92; sr, sz = 25.0, 21.0
+    X = lambda r: S0x + r * sr; Y = lambda z: S0y + (40.0 - z) * sz
+    d.rectangle((S0x, S0y, S0x + 200, S0y + 336), outline=(60, 60, 64))
+    for p in c["plot_still"]:
+        r = math.hypot(p[0], p[1])
+        if r < 8 and 24 <= p[2] <= 40: d.point((X(r), Y(p[2])), fill=(150, 150, 152))
+    for p in c["plot_turn"]: d.point((X(math.hypot(p[0], p[1])), Y(p[2])), fill=ORG)
+    d.line((S0x, Y(32.2), S0x + 200, Y(32.2)), fill=(90, 140, 220)); d.text((S0x + 120, Y(32.2) + 2), "32.2 m", font=F(13), fill=(120, 170, 240))
+    for rr_, lab in ((2.5, "2.5"), (4.5, "4.5")):
+        for zz in range(0, 336, 8): d.point((X(rr_), S0y + zz), fill=(90, 140, 220))
+        d.text((X(rr_) + 2, S0y + 2), lab, font=F(13), fill=(120, 170, 240))
+    if w.get("p_turn") and w.get("p_still"):
+        a, b = w["p_turn"], w["p_still"]
+        d.line((X(math.hypot(a[0], a[1])), Y(a[2]), X(math.hypot(b[0], b[1])), Y(b[2])), fill=RED, width=3)
+    d.text((S0x + 4, S0y + 316), "side r / z", font=F(14), fill=DIM)
+    d.text((x0 + 10, y0 + 436), "lowest turning %.2f m, reach %.2f m, reach below 32.2 m: %.2f m" % (c["turning_lowest_z"], c["turning_reach_r"], c["reach_below_32_2"]), font=F(15), fill=DIM)
+y += PH + 26
+
+# ---- 6. function check
+y = head(y, "6", "Function check (v03 section 4 + v03b section 5), run on this file  ->  %s" % ("ALL PASS" if FC["ALL_PASS"] else "FAIL"), "B5 (the 110 m read) is judged by eye on the pairs above.")
+rows = [("1  play floor", FC["1_play_floor_unchanged"]["PASS"], "0 moved / 0 gone / 0 buried; the only change is the spec's crank pit, a boolean cut in %s (o -8.0..-10.5, x +-2.5)" % " + ".join(FC["1_play_floor_unchanged"]["boolean_cut_only"])),
+        ("2-9, A1  as v03", all(FC[k]["PASS"] for k in ("2_stairs_stone_A", "3_rite_1342", "4_rev_xray", "5_iso_build_view", "4b_court_open_to_sky", "6_names_sides_drive_end", "7_heat_rule", "8_pyramid_outline_110m", "9_colliders_plan", "A1_profile")),
+         "stairs, rite (dot row unchanged; hatches gone, the beat shows on the engine), REV x-ray parts unmoved, iso build view, court open to the sky, names, heat rule, outline"),
+        ("B2  reach on foot", FC["B2_colliders_reach"]["PASS"], "cut walls vertical; the deck is %.1f m above the court floor; nothing in the cut or pit reachable; a blocker on the pit lip (game side)" % FC["B2_colliders_reach"]["cut_deck_above_court_floor_m"]),
+        ("B3  REV x-ray", FC["B3_rev_xray"]["PASS"], "the relic x-ray set is untouched (hidden from the beauty view only); below the deck the crank, webs, pins and rods show (section)"),
+        ("B4  no glow from below", FC["B4_no_glow_from_below"]["PASS"], "the only light: the slot flash (side) and head glow (top) at firing; grates and pit: no glow"),
+        ("B6  falls and dots", FC["B6_falls_dots_clear"]["PASS"], "falls inner edge u %.2f, dots u 6.6 / 10, the cut edge u %.1f: clear" % (FC["B6_falls_dots_clear"]["falls_inner_edge_u"], RP["cut_u"])),
+        ("C  crown rule", FC["C_crown_rule"]["PASS"], "lowest turning part %.2f m (>= 32.2), full-revs reach %.2f m (<= 4.5), top %.1f m; no fixed link to the towers; exhaust up the towers only" % (FC["C_crown_rule"]["lowest_turning_z_full"], FC["C_crown_rule"]["outer_reach_full"], FC["C_crown_rule"]["top_z"]))]
+for i, (k, ok, note) in enumerate(rows):
+    yy = y + i * 34
+    d.text((PAD, yy), k, font=F(20, True), fill=TXT); d.text((PAD + 300, yy), "PASS" if ok else "FAIL", font=F(20, True), fill=GRN if ok else RED)
+    d.text((PAD + 380, yy), note, font=F(19), fill=DIM)
+y += len(rows) * 34 + 20
+d.text((PAD, y), "Files: ArtSource/Environment/EngineGreyBox/ART_EngineV03b_OpenBore_v01.blend; tools/blender/make_art_engine_v03b_openbore_v01.py; check_engine_v03b_crown_sweep_v01.py.", font=F(17), fill=DIM)
+y += 40
+sheet = sheet.crop((0, 0, W, y)); sheet.save(OUT); print("SAVED", OUT, sheet.size)

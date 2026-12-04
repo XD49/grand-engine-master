@@ -1,0 +1,15 @@
+{
+ "stairs_B_castiron_v01": {
+  "flights": 8,
+  "treads_checked": 152,
+  "decks_checked": 4,
+  "walking_surface_at_old_height": "156 of 156",
+  "surface_missing_or_moved": [],
+  "walk_points_checked": 4428,
+  "walk_points_blocked": [],
+  "lever_spot_blocked": [],
+  "other_locked_parts_checked": 422,
+  "other_locked_parts_newly_buried": [],
+  "master_steel_repairs": 2
+ }
+}

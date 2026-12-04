@@ -1,0 +1,33 @@
+{
+  "title": "THE MASTER - options v03: Japanese work wear + the director's helmet in worn steel (job 9)   (Codex base + Art pass)",
+  "note": "S1 = very wide trousers gathered at the ankle. S2 = cropped jacket, flared breeches, tall boots. Helmet = director ref (short peak, 2 ridges, slide-up visor) in dented steel. From behind, eye height, 1.8 m. Art, 2026-12-03. Idea only.",
+  "out": "reports/board/img/Art - Master options v03.png",
+  "cols": 4,
+  "tile": [600, 400],
+  "items": [
+    {"file": "reports/art/codex/master/codex_master3_s1a_scaffold_artpass_v02.png", "label": "S1-A: The Scaffolder",
+     "caption": "Navy pinstripe wide trousers, close shirt, wrist wraps; a work belt of bolted plates with lanyard, hook and spanner; striped steel harness plate.",
+     "departs": "Closest to the refs: the bell shape reads from 30 m. Navy goes dark at dusk. ART PICK for S1."},
+    {"file": "reports/art/codex/master/codex_master3_s1b_coverall_artpass_v02.png", "label": "S1-B: The Steel Hand",
+     "caption": "Pale grey one-piece coverall with huge balloon legs, a bolted steel shoulder yoke with stencilled stripes, steel shin guards, long coiled lanyard.",
+     "departs": "The strongest back read (yoke stripe at eye height). Pale cloth may be too bright against the frost."},
+    {"file": "reports/art/codex/master/codex_master3_s2a_cropped_artpass_v02.png", "label": "S2-A: The Fitter",
+     "caption": "Slate-purple cropped zip jacket, flared breeches, black lace-up boots; full webbing harness with a bolted steel back plate and D-ring.",
+     "departs": "Cleanest, most modern. The back plate is small from 4 m. ART PICK for S2."},
+    {"file": "reports/art/codex/master/codex_master3_s2b_wrapped_artpass_v02.png", "label": "S2-B: The Lineman",
+     "caption": "Quilted indigo cropped jacket, breeches, shins wrapped over split-toe boots with steel shin plates; crossed straps carry a bolted box frame with a cable drum.",
+     "departs": "The cable drum gives the best back shape of S2. The breeches came out less flared than asked."},
+    {"file": "reports/art/codex/master/codex_master3_x_tied_artpass_v02.png", "label": "WILDCARD: The Yard Boss",
+     "caption": "Hip-length charcoal work jacket, sleeves tied back with a cord crossing the back in an X; bolted steel collar plate; wide trousers bound at the shin; pry bar.",
+     "departs": "The X cord is a unique back mark. Risk: reads closer to a period costume than the other four."},
+    {"file": "reports/art/codex/master/codex_master3_s1_lineup4_artpass_v02.png", "label": "Co-op S1: 4 players",
+     "caption": "Player colour on the helmet ridge stripe, back plate and a wide band on one trouser leg: yellow, cyan, red-orange, pale green.",
+     "departs": "The leg band reads best of any co-op test so far. The scaffold backdrop is a stand-in."},
+    {"file": "reports/art/codex/master/codex_master3_s2_lineup4_artpass_v02.png", "label": "Co-op S2: 4 players",
+     "caption": "Player colour on the helmet ridge stripe, back plate stripes and the whole harness: yellow, cyan, red-orange, pale green.",
+     "departs": "Coloured harness straps read well from behind; the body stays one grey."},
+    {"file": "reports/art/codex/master/codex_master3_s1_lineup4_artpass_v01.png", "label": "Was: round 1, before the helmet ref",
+     "caption": "The same S1 lineup with a plain round hard hat. All 7 round-1 images are kept next to these (codex_master3_*_artpass_v01).",
+     "departs": "For comparison only: the director's helmet adds the ridges that carry the player colour."}
+  ]
+}

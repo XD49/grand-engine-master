@@ -1,0 +1,33 @@
+{
+  "title": "THE DEADBLOCK (was the Seizer) - arc art v01   (Codex base + Art pass)",
+  "note": "GM - The Deadblock arc v02 (57f24b3) + Systems numbers. Look v1 kept. Row 1 poses, row 2 drops (Master 1.8 m for scale), row 3 lantern-led + third person. Not in hour 1. Art, 2026-12-03. Idea only.",
+  "out": "reports/board/img/Art - Deadblock arc v01.png",
+  "cols": 3,
+  "tile": [600, 400],
+  "items": [
+    {"file": "reports/art/codex/deadblock/codex_deadblock_pose_tell_artpass_v01.png", "label": "Pose 1: claws raised (the grab tell, 1.2 s)",
+     "caption": "Both claws go up to ~9 m and the head drops: the warning a watching player can dodge.",
+     "locked": [], "draft": [], "departs": "Reads from far off; the 3 head humps read as small bumps."},
+    {"file": "reports/art/codex/deadblock/codex_deadblock_pose_grab_artpass_v01.png", "label": "Pose 2: the grab",
+     "caption": "Both claws slam down together; ice bursts where they land. One hit downs the Master.",
+     "locked": [], "draft": [], "departs": ""},
+    {"file": "reports/art/codex/deadblock/codex_deadblock_pose_vent_artpass_v01.png", "label": "Pose 3: the steam vent",
+     "caption": "It braces and sprays steam flat round itself; the frost melts to a wet dark ring.",
+     "locked": [], "draft": [], "departs": "The ring edge is a clear keep-out line."},
+    {"file": "reports/art/codex/deadblock/codex_deadblock_drop_scale_artpass_v01.png", "label": "Drop: boiler scale (up to 6)",
+     "caption": "Hard crust flakes knocked off its plates: pale mineral on one side, rust iron on the other.",
+     "locked": [], "draft": [], "departs": ""},
+    {"file": "reports/art/codex/deadblock/codex_deadblock_drop_heads_artpass_v01.png", "label": "Drop: dead heads (1 per hump, 3)",
+     "caption": "Cast iron cylinder heads, ~1.2 m, torn off the humps on its back. Shells for the Boiler cannon.",
+     "locked": [], "draft": [], "departs": ""},
+    {"file": "reports/art/codex/deadblock/codex_deadblock_drop_pins_artpass_v01.png", "label": "Drop: claw pins (1 per joint, 2)",
+     "caption": "Giant hinge pins shot out of a claw joint, ~2 m. They make the Drag anchor.",
+     "locked": [], "draft": [], "departs": "The split end reads a little like a claw tip."},
+    {"file": "reports/art/codex/deadblock/codex_deadblock_lanterns_artpass_v01.png", "label": "Led by lanterns (side 4, the Vigil)",
+     "caption": "Siphons walk ahead with their amber lanterns #FFB04A; the Deadblock follows out of the Cold Smoke toward the engine's glow.",
+     "locked": ["L22"], "draft": [], "departs": "The far engine reads like a stepped city."},
+    {"file": "reports/art/codex/deadblock/codex_deadblock_tp_tell_artpass_v01.png", "label": "Third person: the tell at eye height (co-op)",
+     "caption": "Two Masters at ~25 m (the warmth-drain range) as the claws go up. The violet firebox door is the weak spot.",
+     "locked": [], "draft": ["D7"], "departs": "Main-view read: the raised claws and violet door both read at eye height."}
+  ]
+}

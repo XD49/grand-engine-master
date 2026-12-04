@@ -1,0 +1,61 @@
+# The Grand Engine, 20 concepts v03: the locked items we hold to
+
+Art, 2026-12-03, for the Lead. v03 after the director signed the engine grey box (`engine_concepts_locked_v02.md` is kept).
+Every picture is checked against this list. A picture that breaks a Locked item is redone or dropped, not just noted.
+The IDs (L01, ...) are used in the "locked" field of `engine_concepts_v01.json`. IDs are never re-used: a moved item keeps a row saying where it went.
+
+**What changed from v02 (director on the board, 12-03, via the Lead):**
+- L12: the flywheel is **1.25x, 8.5 m across**, top 8.75 m, side reach +/-4.25 m, hub 4.5 m (grey box v05).
+- Added **L30**: the engine shape is SIGNED as grey box v05 at 1.25x. The DRAFT items in it (D3 crown, D4 beam, and the rest) stay DRAFT.
+- v02's change notes are in `engine_concepts_locked_v02.md`.
+
+## Locked (hold exactly)
+| ID | Item | What the picture must show | Source |
+|---|---|---|---|
+| L01 | Shape | A stepped pyramid; it starts as a ruin and is restored | WB ch3 §1 Shape (12-01 eng-throne-pyramid) |
+| L02 | Symmetry | Every face the same; stairs up from both sides | WB ch3 §1 Symmetry (12-02 sys-engine-trays-sym Z2) |
+| L03 | The ch3 face layout | One face as in the grey box v07 and the ch3 cutaway (`img/Art - WB ch3 cutaway v01.png`): flywheel at one end, cylinders inward, Pulpit in the middle, Casting Wheel below it, shelf at the foot, trays at the ends | WB ch3 §1 + §3; grey box v07 renders |
+| L04 | Trays | Square stone funnels into a dark throat, fuel inside and ore outside, filled by hand, belt or inserter | WB ch3 §1 Intake (sys-trays-out A, ld-hoppers-v06) |
+| L05 | Casting Wheel | One per face; plus-stamped moulds; seen through the Inspection Port | WB ch3 §1 Bars + §3 (eng-bar-mechanism, of-gm-names-3) |
+| L06 | Bar shelf | One long shelf out front under the Pulpit; bars drop onto it as a visible pile; never taken from the engine by hand | WB ch3 §1 Output (sys-plates-out P2, sys-bar-landing) |
+| L07 | Bar openings | 3 openings in the face above the shelf | WB ch3 §1 (sys-bar-landing, grey box v08) |
+| L08 | Stairs and Pulpit | Flights cut into the face from both sides; the Pulpit deck set into the face | WB ch3 §1 Stairs, The Pulpit (sys-stairs-deck D-in) |
+| L09 | Lectern v02 | Slanted lectern, 7 shift lamps, 1-3-4-2 row, rev dial with red zone, fuel glass, two drums, tall throw lever in a quadrant | WB ch3 §1 The Lectern (art-leverbox-v01, v02) |
+| L10 | Inspection Port | Dark bronze grate, 16-tick ring, four-stroke glyph | WB ch3 §1 (art-inspection-port-v01; 12-03 look rule) |
+| L11 | Cylinders | 4 per face in a row from the flywheel inward | WB ch3 §1 Cylinders (gm-cylinder-camera-v0 A) |
+| L12 | Flywheel | One half-round flywheel at one end of each face, **8.5 m across (1.25x)**, hub at 4.5 m, a rim with tick marks and one big notch (the tick count is D9) | WB ch3 §3 + GAP 7; director 12-03 (grey box v05, 1.25x) |
+| L13 | Metal order | Stone and cast iron, then dark bronze `#6E5236`; brass only on the lever, quadrant and rails. Brass on the shelf top: **director to confirm** (disputed in the WB) | 12-03 look rule; WB ch3 §6; OL 12-03 |
+| L14 | No glow from below | Light only from heat and from the top | WB ch3 §1 (eng-throne-surround); §4 |
+| L15 | No Frostpunk look | No Victorian dress, no round crater city, no orange heat-overlay rings, no ornate brass | Director 12-03 |
+| L16 | PS2 look, "sharp" | Hard edges, flat planes (Art pass); full-res screen, pixel look in the textures | WB ch3 §1 Look (art-ps2-fullset); ch10 page |
+| L17 | The Gasket | One square ruined wall round the court, ~49 m out, one gate per face | Lexicon (ld-court-r3, ld-gasket-far); ch10 rule 4 |
+| L18 | Heat ring | South first; +15 m per stage | WB ch3 §1 Heat; ch10 rule 1 |
+| L19 | Earned ground is never lost | A meltdown is a 25 s blackout, the frost creeps in as a look only. It is not the 0% "dark" state and is never drawn as one | ch10 rule 2 |
+| L20 | *(moved to D7)* | - | GM check 12-03 |
+| L21 | The Master's builds | Bolted steel, rough welds, stencilled hazard stripes, never mixed with Ancient stone or bronze on one part | WB ch3 §3 What the Master adds |
+| L22 | Raider looks picked | Siphon A (knuckle-walker, sack, amber lantern on a stalk), Glowplug A (flat arrow, fins, plug tip `#FF7040`), Knocker A (one giant hammer arm, red slit), with the refined build guides; raiders get no stripes | Board 12-02: of-art-knocker-design A, of-art-siphon-design A, of-art-glowplug-design A (+ refined build guides, yes) |
+| L23 | The rite | Feed below, climb, rev, shift, pull to ship; the beam ~1.6 s after the throw; bars one per forge tick | WB ch3 §5; ch10 rule 7 |
+| L24 | *(moved to D8)* | - | GM check 12-03 |
+| L25 | Rite icons S1 / UI D1 Cast plate | Only if UI shows. **None of the 20 pictures shows UI**, so these are not drawn | of-ui-rite-icons-r2; UI look D1 |
+| L26 | The Seizer look v1 | The low crawler: four splayed legs, low head, two raised crab-claw arms, 8-10 m with claws up; one firebox door low in the chest (~2.3 m, facing forward) | WB ch5 §5b (look v1 DECIDED 12-03) |
+| L27 | The engine mark | The black-and-yellow stripe only (D18); temper band, redline arc and bore row are dropped for now | WB ch11 D18 (DECIDED 12-03, director: "just use black and yellow") |
+| L28 | The Drive End | The west face (side 2) is the Drive End: the crank comes out there, its shaft sockets are the deepest | WB ch3 (DECIDED 12-03, of-gm-west-face A) |
+| L29 | Size ladder B | Siphon 1.3 m < Master 1.8 m < Glowplug ~3 m long < Knocker ~5 m < Seizer 8-10 m | WB ch5; ch11 D14 (DECIDED, size card) |
+| L30 | Engine shape (grey box SIGNED) | The shape of `engine_greybox_v05_flywheel.png` at 1.25x: outline v13 steps, the two pyramid-top steps to 13.2 m, the cylinder arms, the Lectern moved back (2.15 m clear deck). The crown (D3), beam (D4), corner towers and other DRAFT parts in it stay DRAFT | Director 12-03 (board, via the Lead); `tools/blender/make_art_engine_greybox_v05.py` |
+
+## DRAFT (shown, and labelled DRAFT in the caption)
+| ID | Item | Source |
+|---|---|---|
+| D1 | The four strokes carved on the steps | WB ch3 "The steps" (DRAFT, Art agreed) |
+| D2 | Ruin to whole stages, the rebuild moment | WB ch3 §4 (DRAFT) |
+| D3 | The crown / the Governor | WB ch3 "Above the steps" (DRAFT); the grey box has a flat round plate |
+| D4 | The beam up through the spindle | WB ch3 GAP 6 |
+| D5 | The 1-3-4-2 dot row lit on step 3 | WB ch3 "The steps" (DRAFT) |
+| D6 | Lore views (the old land, the Great Burnout scene) | WB ch2 (DRAFT ages) |
+| D7 | The Master's look (was L20): 1.8 m, bolted steel, round helmet, yellow-and-black striped chest band. No sheet picked yet; the stripe vs plain band is with the director | Art bible; director (the stripe stays); GM - The Master v01 |
+| D8 | The Ancients' shapes (was L24): circles and plus signs only, no faces or figures; timing-mark script | WB ch2 (P2-3, DRAFT as lore, an Art rule) |
+| D9 | 16 tick marks on the flywheel rim (was in L12; GM's recommendation) | WB ch3 GAP 7 |
+
+## Not drawn
+- Corner towers: still DRAFT (WB ch3). They are in grey box v05, drawn blue-grey; L30 does not lock them.
+- Master's Mark motifs: on hold (director 12-03); only the stripe is shown.

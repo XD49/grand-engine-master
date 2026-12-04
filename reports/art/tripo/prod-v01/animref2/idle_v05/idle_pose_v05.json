@@ -1,0 +1,123 @@
+{
+ "concept": "reports/art/codex/codex_knocker_design3_artpass_v01.png (left, front)",
+ "fix": "both feet planted: per-foot solve + level soles",
+ "pose": {
+  "hips": {
+   "loc": [
+    0,
+    0,
+    -0.0973118357360363
+   ],
+   "ry": 4
+  },
+  "spine": {
+   "ry": 14.0,
+   "rx": 8
+  },
+  "head": {
+   "ry": -7.0,
+   "rx": -4
+  },
+  "shoulder_R": {
+   "ry": -26.595983505249023
+  },
+  "hammer": {
+   "ry": 30.0,
+   "rx": 6
+  },
+  "claw_upper": {
+   "ry": -10,
+   "rx": -6
+  },
+  "claw_lower": {
+   "ry": 6,
+   "rx": -14
+  },
+  "thigh_R": {
+   "ry": 14.0,
+   "rx": -4.0
+  },
+  "thigh_L": {
+   "ry": -16.0,
+   "rx": -26.794776648283005
+  }
+ },
+ "shins": "world tilt cancelled (level soles)",
+ "knee_forward_deg": {
+  "R": 4.0,
+  "L": 26.794776648283005
+ },
+ "hips_dz_m": -0.0973,
+ "floor_z": 0.0098,
+ "still": {
+  "gap_R": -0.0,
+  "sole_lift_R": 0.042,
+  "gap_L": 0.0,
+  "sole_lift_L": 0.0426,
+  "hammer_low": -0.02
+ },
+ "sole_rest_spread_m": {
+  "R": 0.042,
+  "L": 0.043
+ },
+ "tolerance": {
+  "gap_m": 0.01,
+  "sole_lift_over_rest_m": 0.02
+ },
+ "still_ok": true,
+ "ground_px": {
+  "side": 858.4,
+  "front": 831.7,
+  "threeq": 831.7,
+  "tp": null
+ },
+ "cams": {
+  "side": {
+   "loc": [
+    -14.0,
+    -0.6,
+    3.4
+   ],
+   "ortho": 8.6
+  },
+  "front": {
+   "loc": [
+    -1.2,
+    -14.0,
+    3.6
+   ],
+   "ortho": 9.8,
+   "tgt": [
+    -1.2,
+    -0.6,
+    3.6
+   ]
+  },
+  "threeq": {
+   "loc": [
+    -9.8,
+    -11.0,
+    3.6
+   ],
+   "ortho": 9.8,
+   "tgt": [
+    -0.8,
+    -0.6,
+    3.6
+   ]
+  },
+  "tp": {
+   "loc": [
+    -2.4,
+    -8.6,
+    1.9098289884626864
+   ],
+   "lens": 24,
+   "tgt": [
+    0.0,
+    0,
+    3.0098289884626865
+   ]
+  }
+ }
+}

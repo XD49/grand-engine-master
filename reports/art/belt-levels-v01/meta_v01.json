@@ -1,0 +1,36 @@
+{
+ "deck_underside_m": 2.2,
+ "deck_clear_PASS": true,
+ "slat_top_m": 2.42,
+ "truss_top_m": 2.66,
+ "lift_top_m": 2.94,
+ "span_tiles": 4,
+ "span_max_knob": 5,
+ "master_m": 1.8,
+ "master_headroom_m": 0.4,
+ "turntable_under_deck_peak_m": 1.325,
+ "turntable_headroom_m": 0.875,
+ "lift_up_footprint": [
+  -1.495,
+  -0.505,
+  -0.495,
+  0.495
+ ],
+ "lift_down_footprint": [
+  3.505,
+  4.5,
+  -0.495,
+  0.495
+ ],
+ "lift_chain_mps": 0.651,
+ "lift_transit_s": 3.77,
+ "turntable_reach": {
+  "ground": 0.12,
+  "raised": 0.62,
+  "deck": "no: tongs work at 0.12-0.93 m; grab or drop at a lift's ground side"
+ },
+ "ramp_b_deg": 14.0,
+ "ramp_c_deg": 37.5,
+ "gfps": 15,
+ "loop_s": 7.5
+}

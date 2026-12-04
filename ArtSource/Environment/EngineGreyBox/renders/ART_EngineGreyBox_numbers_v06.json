@@ -1,0 +1,43 @@
+{
+ "tower": {
+  "c": 8.5,
+  "r": 2.0,
+  "z0": 6.6,
+  "shaft_top": 29.0,
+  "cap": 0.8,
+  "cap_r": 2.6,
+  "bands": [
+   10.6,
+   14.6,
+   18.6,
+   22.6,
+   26.6
+  ],
+  "top": 29.8
+ },
+ "crown_v05_top": 22.7,
+ "crown_v05_height": 9.5,
+ "options": {
+  "c100": {
+   "extra": 0.0,
+   "rib_stretch": 1.0,
+   "crown_height": 9.5,
+   "crown_top": 22.7,
+   "tower_above_crown": 7.1
+  },
+  "c125": {
+   "extra": 0.25,
+   "rib_stretch": 1.3025,
+   "crown_height": 11.875,
+   "crown_top": 25.075,
+   "tower_above_crown": 4.725
+  },
+  "c150": {
+   "extra": 0.5,
+   "rib_stretch": 1.6051,
+   "crown_height": 14.25,
+   "crown_top": 27.45,
+   "tower_above_crown": 2.35
+  }
+ }
+}

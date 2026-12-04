@@ -1,0 +1,42 @@
+{
+ "tris": 400,
+ "bones": [
+  "Root",
+  "Body",
+  "Neck",
+  "Head",
+  "Tip",
+  "Tail1",
+  "Tail2",
+  "LegFL_U",
+  "LegFL_L",
+  "LegFR_U",
+  "LegFR_L",
+  "LegBL_U",
+  "LegBL_L",
+  "LegBR_U",
+  "LegBR_L"
+ ],
+ "clips": {
+  "Glowplug_Run": {
+   "frames": 15,
+   "seconds": 0.5,
+   "loop": true
+  },
+  "Glowplug_Attack": {
+   "frames": 30,
+   "seconds": 1.0,
+   "loop": false
+  },
+  "Glowplug_Hit": {
+   "frames": 9,
+   "seconds": 0.3,
+   "loop": false
+  },
+  "Glowplug_Death": {
+   "frames": 30,
+   "seconds": 1.0,
+   "loop": false
+  }
+ }
+}

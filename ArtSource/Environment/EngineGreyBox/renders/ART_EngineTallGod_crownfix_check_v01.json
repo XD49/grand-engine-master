@@ -1,0 +1,124 @@
+{
+ "tallgod_crownfix_v01": {
+  "fade_stripped_materials": 9,
+  "crown": {
+   "facts": {
+    "highest_fixed_within_r6_z": 31.6,
+    "highest_fixed_part": "TG_crane_E_folded_a",
+    "collar_top_z": 33.175
+   },
+   "old_governor_hidden": [
+    "Crown_Arm_idle",
+    "Crown_Arm_idle.001",
+    "Crown_Arm_idle.002",
+    "Crown_Arm_idle.003",
+    "Crown_Arm_rev",
+    "Crown_Arm_rev.001",
+    "Crown_Arm_rev.002",
+    "Crown_Arm_rev.003",
+    "Crown_Arm_shift",
+    "Crown_Arm_shift.001",
+    "Crown_Arm_shift.002",
+    "Crown_Arm_shift.003",
+    "Crown_Ball_idle",
+    "Crown_Ball_idle.001",
+    "Crown_Ball_idle.002",
+    "Crown_Ball_idle.003",
+    "Crown_Ball_rev",
+    "Crown_Ball_rev.001",
+    "Crown_Ball_rev.002",
+    "Crown_Ball_rev.003",
+    "Crown_Ball_shift",
+    "Crown_Ball_shift.001",
+    "Crown_Ball_shift.002",
+    "Crown_Ball_shift.003",
+    "Crown_Cap",
+    "Crown_Link_idle",
+    "Crown_Link_idle.001",
+    "Crown_Link_idle.002",
+    "Crown_Link_idle.003",
+    "Crown_Link_rev",
+    "Crown_Link_rev.001",
+    "Crown_Link_rev.002",
+    "Crown_Link_rev.003",
+    "Crown_Link_shift",
+    "Crown_Link_shift.001",
+    "Crown_Link_shift.002",
+    "Crown_Link_shift.003",
+    "Crown_Sleeve_idle",
+    "Crown_Sleeve_rev",
+    "Crown_Sleeve_shift"
+   ],
+   "cage": {
+    "cage_parts": 28,
+    "cage_r_before": 2.506,
+    "scale_xy": 0.9576,
+    "cage_r_after": 2.4
+   },
+   "geometry": {
+    "ball_plane_z": 32.2,
+    "rest_ball_bottom_z": 33.475,
+    "pivot_z": 36.439,
+    "top_z": 36.839,
+    "base_z": 33.175
+   },
+   "numbers": {
+    "pivot_r": 0.5,
+    "arm": 2.4,
+    "ball": 0.6,
+    "link_at": 1.1,
+    "link": 1.5,
+    "rest": 10.0,
+    "full": 80.0,
+    "cage_r": 2.4,
+    "plane_clear": 0.6,
+    "collar_clear": 0.3
+   },
+   "rest": {
+    "theta_deg": 10.0,
+    "ball_centre_r": 0.917,
+    "ball_centre_z": 34.075,
+    "ball_bottom_z": 33.475,
+    "ball_top_z": 34.675,
+    "reach_r": 1.517,
+    "sleeve_z": 33.91,
+    "highest_z": 36.839
+   },
+   "full": {
+    "theta_deg": 80.0,
+    "ball_centre_r": 2.864,
+    "ball_centre_z": 36.022,
+    "ball_bottom_z": 35.422,
+    "ball_top_z": 36.622,
+    "reach_r": 3.464,
+    "sleeve_z": 35.47,
+    "highest_z": 36.839
+   },
+   "shown_pose": "full"
+  }
+ },
+ "function_check": {
+  "1_play_floor_unchanged": {
+   "PASS": true,
+   "moved": [],
+   "gone": []
+  },
+  "4_rev_xray": {
+   "PASS": true,
+   "xray_parts_moved": []
+  },
+  "C_crown_rule": {
+   "PASS": true,
+   "highest_fixed_within_r6": "TG_crane_E_folded_a 31.60 m",
+   "ball_plane_z": 32.2,
+   "lowest_ball_at_rest_z": 33.475,
+   "reach_full_r": 3.464,
+   "turning_past_r24_below_plane": [],
+   "cage_r": 2.4,
+   "highest_point_full_z": 36.839,
+   "fixed_links_to_towers": 0
+  },
+  "note": "only the crown changed; the rest of the v02 function check (all PASS, 8bd85f58) stands: the body, court, stairs, dots, falls are the same objects",
+  "ALL_PASS": true
+ }
+}

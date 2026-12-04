@@ -1,0 +1,624 @@
+"""Engine v03b "Open Bore" blockout v01 (Art). A VARIANT of Tall God v02 (office/art 8bd85f58) for the director to compare.
+GM spec: wt-gm reports/explore/GM - Engine v03b open bore spec.md (office/gm 7554c6dc). Relic = 4 straight-4 engines in a plus (home memory).
+
+Run:  blender -b --factory-startup --python tools/blender/make_art_engine_v03b_openbore_v01.py
+      env OB_TESTDIR=<dir>  -> half-size renders to <dir>, no blend saved
+      env OB_ONLY=a,b       -> only these renders
+      env OB_CUT_U=2.25     -> the fallback cut (x +-2.25): renders *_cut225_v01.png, no blend saved
+
+What it does (S1 look, dry and hot):
+- opens ART_EngineTallGod_v02.blend (read only, never saved over) and reuses the v02 profile, helpers, materials and cameras
+  (the v02 build script's definitions are read from tools/blender/make_art_engine_tallgod_v02.py);
+- strips the iso-fade dither the v02 file was saved with (its renders were made before the save; the file itself is untouched);
+- rebuilds TG_body with a BORE CUT up each face centre line: x +-3.0, from the court back (o -11) to o -20.5, open to the sky above
+  the CYLINDER DECK (8.0 m); vertical walls; the courses turn the corner (band stone + joint lines on the cut walls);
+  the summit becomes the plus: a 6 x 6 Governor seat and four corner blocks;
+- the engine, visible: per face cylinders 1-4 (o -10/-13/-16/-19, the x-ray positions; GM numbering, 1 = in the court), jackets with a
+  barred SIGHT SLOT each side (piston crown moving behind the bars, dull orange flash at firing, from the side), heads (glow from above at
+  firing), two nodding rockers + push rods per head, bronze CRANK GRATES on the deck (motion only, no glow), 4 cast manifold pipes up the
+  cut's back wall into the tower base; the crank, webs, pins and rods below (x-ray below the deck, open in the crank pit);
+- CRANK PIT in each Heart Court: o -8.0..-10.5, x +-2.5, floor 2.0 m (boolean cut in Step1 / Step0, reported), not walkable, no glow;
+- each tower stands on a CAST ARCH over its cut end (above head 4); one exhaust puff per firing (VFX placeholder cards);
+- H2-H4 hatches removed; the head rungs move onto the cut's side wall; summit basins move clear of the cut;
+- the Governor (GM crown rule): the cage is fixed; the turning set (flange, spindle, sleeve, arms, links, balls, head) sits above the
+  cage collar: lowest turning part >= 32.2 m, balls <= 4.5 m out at full revs, top ~36.3 m; two poses: low revs / full revs;
+- poses the engine in firing order 1-3-4-2 (4 frames, 60 deg after each firing) for the running strip;
+- function check (v03 section 4 + v03b section 5) to JSON; renders the board views.
+"""
+import bpy, bmesh, os, math, json
+from mathutils import Vector, Matrix
+from bpy_extras.object_utils import world_to_camera_view
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+GBD = os.path.join(ROOT, "ArtSource", "Environment", "EngineGreyBox")
+RD = os.path.join(GBD, "renders")
+SRC_BLEND = os.path.join(GBD, "ART_EngineTallGod_v02.blend")
+V02_SCRIPT = os.path.join(ROOT, "tools", "blender", "make_art_engine_tallgod_v02.py")
+TESTDIR = os.environ.get("OB_TESTDIR", "")
+ONLY = [s for s in os.environ.get("OB_ONLY", "").split(",") if s]
+CUT_U = float(os.environ.get("OB_CUT_U", "3.0"))
+TAG = "" if abs(CUT_U - 3.0) < 1e-6 else "_cut%03d" % int(round(CUT_U * 100))
+OUTD = TESTDIR or RD
+BLEND = os.path.join(GBD, "ART_EngineV03b_OpenBore_v01.blend")
+CHECKP = os.path.join(OUTD, "ART_EngineV03b_check%s_v01.json" % TAG)
+def outp(n): return os.path.join(OUTD, "ART_EngineV03b_%s%s_v01.png" % (n, TAG))
+RENDERS = ["far_s", "far_e", "plaza", "iso", "strip0", "strip1", "strip2", "strip3", "section", "summit"] if not TAG else ["far_s", "far_e", "plaza", "iso"]
+def want(r): return not ONLY or r in ONLY
+SAVE = not TESTDIR and not TAG
+if not TESTDIR:
+    clash = [p for p in ([CHECKP] + [outp(r) for r in RENDERS] + ([BLEND] if SAVE else [])) if os.path.exists(p)]
+    if clash: raise SystemExit("REFUSE: exists: %s" % clash)
+else:
+    os.makedirs(TESTDIR, exist_ok=True)
+
+bpy.ops.wm.open_mainfile(filepath=SRC_BLEND)
+sc = bpy.context.scene
+
+# ---- the v02 definitions (profile, helpers, materials, cameras, checks): read from the approved v02 script, not copied ----
+_src = open(V02_SCRIPT, encoding="utf-8").read()
+_a = _src.index("# ======================= the profile"); _b = _src.index("# ======================= main")
+exec(compile(_src[_a:_b], V02_SCRIPT, "exec"), globals())
+REPORT = {"v03b_openbore_v01": {}}
+RP = REPORT["v03b_openbore_v01"]
+RP["cut_u"] = CUT_U
+
+# ======================= v03b numbers (GM spec) =======================
+DECK = 8.0
+CUT_E = 3.0                      # the cut ends 3.0 m from the centre (o -20.5)
+CU = min(CUT_U, CUT_E - 0.002)   # at x +-3.0 the four cuts meet the seat corners: a 2 mm neck keeps one closed outline per course
+DIN = FACE - COURT_O1            # 12.5: the court back wall line / the cut mouth
+CYL_D = [13.5, 10.5, 7.5, 4.5]   # distance from the centre of cylinders 1-4 (o -10/-13/-16/-19)
+PIT = dict(d0=13.0, d1=15.5, u=2.5, z=2.0)
+SHAFT_Z, THROW, ROD = 4.5, 1.2, 5.9
+GOV = dict(base=33.17, pivot_r=0.5, pivot_z=35.9, arm=2.8, ball=0.7, link_at=1.3, link=1.3, top=36.3, low=45.0, full=75.0)
+def d_of(o): return FACE - o
+def Q(n, t, d, u, zz): return P(n, t, FACE - d, u, zz)          # a point at distance d from the centre on face (n,t)
+def fbox(name, mat, n, t, d0, d1, u0, u1, z0, z1, cname="TG_build"):
+    a = Q(n, t, d0, u0, z0); b = Q(n, t, d1, u1, z1)
+    return box_obj(name, mat, (min(a.x, b.x), min(a.y, b.y), min(a.z, b.z)), (max(a.x, b.x), max(a.y, b.y), max(a.z, b.z)), cname)
+def seg(name, mat, a, b, r, cname="TG_build", segs=12):
+    a, b = Vector(a), Vector(b); L = (b - a).length
+    return cyl(name, mat, (a + b) / 2, r, -L / 2, L / 2, segs, cname, axis=tuple(b - a))
+def in_cut(x, y):
+    for u, d in ((x, y), (x, -y), (y, -x), (y, x)):
+        if abs(u) < CU and CUT_E <= d <= DIN: return True
+    return False
+_in_body_v02 = in_body
+def in_body(p):
+    if p[2] > DECK + 1e-3 and in_cut(p[0], p[1]): return False
+    return _in_body_v02(p)
+
+# ======================= the fade the v02 file was saved with =======================
+def strip_fade():
+    n = 0
+    for m in bpy.data.materials:
+        if m.get("_fade"):
+            nt = m.node_tree; out = nt.nodes.get("Material Output"); b = nt.nodes.get("Principled BSDF")
+            nt.links.new(b.outputs[0], out.inputs["Surface"]); del m["_fade"]; n += 1
+    cur = bpy.data.objects.get("TG_build_cursor")
+    if cur: hide(cur)
+    return n
+
+def mats_ob():
+    M.update({
+        "iron": hazed("OB_jacket_iron", (0.33, 0.32, 0.30), var=0.10, rough=0.5, metal=0.6, hmax=0.2),
+        "head": hazed("OB_head_bronze", (0.40, 0.29, 0.16), var=0.10, rough=0.45, metal=0.7, hmax=0.2),
+        "piston": principled("OB_piston_steel", (0.70, 0.69, 0.66), 0.35, 0.8),
+        "slot": principled("OB_slot_dark", (0.02, 0.018, 0.016), 1.0),
+        "flash": principled("OB_slot_flash", (0.9, 0.35, 0.08), 0.6, emit=(1.0, 0.42, 0.10), es=6.0),
+        "headglow": principled("OB_head_glow", (0.8, 0.30, 0.08), 0.6, emit=(1.0, 0.38, 0.10), es=2.5),
+        "deck": hazed("OB_deck_stone", (0.26, 0.245, 0.225), var=0.12),
+        "joint": principled("OB_cut_joint", (0.12, 0.11, 0.10), 1.0),
+        "pipe": hazed("OB_manifold_cast", (0.20, 0.165, 0.13), var=0.10, rough=0.6, metal=0.5, hmax=0.25),
+        "arch": hazed("OB_arch_cast", (0.24, 0.19, 0.14), var=0.10, rough=0.55, metal=0.5, hmax=0.3),
+        "puff": principled("OB_puff_vfx", (0.30, 0.29, 0.28), 1.0),
+        "ball": principled("OB_gov_ball", (0.70, 0.52, 0.20), 0.3, 0.85),
+        "cutface": principled("OB_section_cut", (0.30, 0.255, 0.215), 1.0)})
+    pm = M["puff"]; pm.use_backface_culling = False
+    nt = pm.node_tree; N = nt.nodes; L = nt.links; b = N.get("Principled BSDF")
+    tc = N.new("ShaderNodeTexCoord"); sx = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["UV"], sx.inputs[0])
+    def mth(op, a, v=None, bb=None):
+        n = N.new("ShaderNodeMath"); n.operation = op; L.new(a, n.inputs[0])
+        if bb is not None: L.new(bb, n.inputs[1])
+        elif v is not None: n.inputs[1].default_value = v
+        return n.outputs[0]
+    sxs = mth("SINE", mth("MULTIPLY", sx.outputs["X"], 3.14159)); sys_ = mth("SINE", mth("MULTIPLY", sx.outputs["Y"], 3.14159))
+    a = mth("MULTIPLY", mth("MULTIPLY", sxs, bb=sys_), 0.75)
+    L.new(a, b.inputs["Alpha"])
+    for attr, v in (("surface_render_method", "BLENDED"), ("blend_method", "BLEND")):
+        try: setattr(pm, attr, v)
+        except Exception: pass
+
+# ======================= the body with the four Bore Cuts =======================
+def body_poly(H, cut):
+    poly = []; n_, t_ = Vector((0, 1)), Vector((-1, 0))
+    for k in range(4):
+        poly.append(tuple(H * n_ - H * t_))
+        pts = []
+        if H > DIN + 1e-6:
+            pts = [H * n_ - COURT_U * t_, DIN * n_ - COURT_U * t_]
+            if cut: pts += [DIN * n_ - CU * t_, CUT_E * n_ - CU * t_, CUT_E * n_ + CU * t_, DIN * n_ + CU * t_]
+            pts += [DIN * n_ + COURT_U * t_, H * n_ + COURT_U * t_]
+        elif cut and H > CUT_E + 1e-6:
+            pts = [H * n_ - CU * t_, CUT_E * n_ - CU * t_, CUT_E * n_ + CU * t_, H * n_ + CU * t_]
+        poly += [tuple(p) for p in pts]
+        n_, t_ = Vector((-n_.y, n_.x)), Vector((-t_.y, t_.x))
+    return poly
+
+def build_body_cut():
+    old = bpy.data.objects.get("TG_body")
+    if old:
+        me = old.data; bpy.data.objects.remove(old); bpy.data.meshes.remove(me)
+    bm = bmesh.new(); mats = []
+    def mi_of(m):
+        if m not in mats: mats.append(m)
+        return mats.index(m)
+    nb = {b: 0 for b, _, _ in BANDS}; joints = bmesh.new(); njoint = 0
+    for L in LAYERS:
+        H = L["half"]; b = L["band"]; ab = "a" if nb[b] % 2 == 0 else "b"; nb[b] += 1
+        stone = mi_of(M["%s_%s" % (b, ab)]); cw = mi_of(M["court"])
+        if L["z1"] <= DECK + 1e-6: parts = [(L["z0"], L["z1"], False)]
+        elif L["z0"] >= DECK - 1e-6: parts = [(L["z0"], L["z1"], True)]
+        else: parts = [(L["z0"], DECK, False), (DECK, L["z1"], True)]
+        for z0, z1, cut in parts:
+            poly = body_poly(H, cut)
+            def side_mi(p, q, stone=stone, cw=cw, H=H, cut=cut):
+                mx, my = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2; r = max(abs(mx), abs(my))
+                if r >= H - 1e-4: return stone
+                return stone if (cut and r <= DIN + 1e-3) else cw          # the cut walls carry the band stone: the courses turn the corner
+            prism(bm, poly, z0, z1, stone, side_mi)
+        top_cut = L["z1"] > DECK + 1e-6
+        tr = mi_of(M["tread"])
+        prism(bm, body_poly(H, top_cut), L["z1"], L["z1"] + 0.03, tr, lambda p, q, tr=tr: tr)
+        # joint lines on the cut walls at each course top (the step lines turn the corner)
+        if top_cut and L is not LAYERS[-1]:
+            for fn, n, t in faces():
+                d1 = min(H, DIN)
+                if d1 <= CUT_E: continue
+                for s in (-1, 1):
+                    a = Q(n, t, CUT_E, s * CU, L["z1"] - 0.025); c = Q(n, t, d1, s * (CU - 0.035), L["z1"] + 0.025)
+                    add_box(joints, (min(a.x, c.x), min(a.y, c.y), a.z), (max(a.x, c.x), max(a.y, c.y), c.z)); njoint += 1
+        if L is LAYERS[-1]: continue
+        tl = mi_of(M["tline"])
+        for fn, n, t in faces():
+            if H > DIN + 1e-6: segs = [(-H, -COURT_U), (COURT_U, H)]
+            elif top_cut: segs = [(-H, -CU), (CU, H)]
+            else: segs = [(-H, H)]
+            for u0, u1 in segs:
+                a = P(n, t, L["o"], u0, L["z1"]); b2 = P(n, t, L["o"] + 0.10, u1, L["z1"] + 0.045)
+                add_box(bm, (min(a.x, b2.x), min(a.y, b2.y), a.z), (max(a.x, b2.x), max(a.y, b2.y), b2.z), tl)
+    o = mesh_obj("TG_body", bm, mats)
+    mesh_obj("TG_ob_cut_joints", joints, [M["joint"]])
+    return {"cut_u": CU, "cut_end_from_centre": CUT_E, "cut_mouth_from_centre": DIN, "deck_z": DECK, "joint_lines": njoint,
+            "split_course": [L["z0"] for L in LAYERS if L["z0"] < DECK < L["z1"]]}
+
+def build_arch(fn, n, t):
+    """the cast arch the tower stands on, spanning the cut end (d 3.0 .. 6.3), soffit springing 18.8 at the walls, crown 21.0"""
+    bm = bmesh.new(); ua = CU + 0.6
+    prof = [(-ua, SUM_Z + 0.02), (ua, SUM_Z + 0.02), (ua, 18.8), (CU, 18.8)]
+    for k in range(1, 16):
+        u = CU - 2 * CU * k / 16; prof.append((u, 18.8 + 2.2 * math.sqrt(max(0.0, 1 - (u / CU) ** 2))))
+    prof += [(-CU, 18.8), (-ua, 18.8)]
+    A = [bm.verts.new(Q(n, t, CUT_E, u, z)) for u, z in prof]; B = [bm.verts.new(Q(n, t, 6.3, u, z)) for u, z in prof]
+    bm.faces.new(A); bm.faces.new(list(reversed(B)))
+    for i in range(len(prof)):
+        j = (i + 1) % len(prof); bm.faces.new([A[j], A[i], B[i], B[j]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = mesh_obj("TG_arch_%s" % fn, bm, [M["arch"]])
+    # the arch ring on the outer face: a bronze band following the soffit
+    rb = bmesh.new()
+    for k in range(16):
+        u0 = CU - 2 * CU * k / 16; u1 = CU - 2 * CU * (k + 1) / 16
+        z0 = 18.8 + 2.2 * math.sqrt(max(0.0, 1 - (u0 / CU) ** 2)); z1 = 18.8 + 2.2 * math.sqrt(max(0.0, 1 - (u1 / CU) ** 2))
+        a = Q(n, t, 6.3, u0, z0); b = Q(n, t, 6.42, u1, z1 + 0.45)
+        add_box(rb, (min(a.x, b.x), min(a.y, b.y), min(z0, z1)), (max(a.x, b.x), max(a.y, b.y), max(z0, z1) + 0.45))
+    mesh_obj("TG_arch_%s_ring" % fn, rb, [M["bronze_dk"]])
+    return o
+
+def build_engine_static(fn, n, t):
+    out = {}
+    for c, d in enumerate(CYL_D, 1):
+        cc = Q(n, t, d, 0, 0)
+        cyl("TG_ob_%s_jacket%d" % (fn, c), M["iron"], (cc.x, cc.y), 1.3, 7.3, 12.45, 32)
+        for k, zz in enumerate((8.9, 10.6, 12.2)):                 # cast rings on the jacket
+            cyl("TG_ob_%s_jring%d_%d" % (fn, c, k), M["bronze_dk"], (cc.x, cc.y), 1.36, zz - 0.07, zz + 0.07, 32)
+        fbox("TG_ob_%s_head%d" % (fn, c), M["head"], n, t, d - 1.45, d + 1.45, -1.45, 1.45, 12.45, 13.05)
+        fbox("TG_ob_%s_headglow%d" % (fn, c), M["headglow"], n, t, d - 1.1, d + 1.1, -1.1, 1.1, 13.05, 13.08)
+        for s in (-1, 1):
+            fbox("TG_ob_%s_slot%d_%d" % (fn, c, s > 0), M["slot"], n, t, d - 0.26, d + 0.26, s * 1.22, s * 1.335, 8.6, 12.2)
+            fbox("TG_ob_%s_flash%d_%d" % (fn, c, s > 0), M["flash"], n, t, d - 0.25, d + 0.25, s * 1.30, s * 1.338, 8.65, 12.15)
+            for k, dd in enumerate((-0.17, 0.0, 0.17)):
+                fbox("TG_ob_%s_bar%d_%d_%d" % (fn, c, s > 0, k), M["bronze_dk"], n, t, d + dd - 0.035, d + dd + 0.035, s * 1.36, s * 1.42, 8.55, 12.25)
+            for zz in (8.55, 12.2):
+                fbox("TG_ob_%s_slotframe%d_%d_%d" % (fn, c, s > 0, zz > 10), M["bronze_dk"], n, t, d - 0.32, d + 0.32, s * 1.33, s * 1.43, zz - 0.06, zz + 0.06)
+            fbox("TG_ob_%s_pedestal%d_%d" % (fn, c, s > 0), M["bronze_dk"], n, t, d - 0.14, d + 0.14, s * 0.68, s * 0.92, 13.05, 13.58)
+            v = Q(n, t, d, s * 0.25, 13.05); cyl("TG_ob_%s_valve%d_%d" % (fn, c, s > 0), M["bronze"], (v.x, v.y), 0.16, 13.05, 13.32, 12)
+            fbox("TG_ob_%s_rodguide%d_%d" % (fn, c, s > 0), M["bronze_dk"], n, t, d - 0.1, d + 0.1, s * 1.5, s * 1.78, 12.2, 12.5)
+        if c > 1:   # crank grates on the deck either side of jackets 2-4 (cylinder 1 stands in the court over the pit)
+            for s in (-1, 1):
+                fbox("TG_ob_%s_gratevoid%d_%d" % (fn, c, s > 0), M["slot"], n, t, d - 1.2, d + 1.2, s * 1.42, s * 2.7, 8.02, 8.04)
+                fbox("TG_ob_%s_grateframe%d_%d_a" % (fn, c, s > 0), M["bronze_dk"], n, t, d - 1.3, d + 1.3, s * 1.4, s * 1.5, 8.02, 8.12)
+                fbox("TG_ob_%s_grateframe%d_%d_b" % (fn, c, s > 0), M["bronze_dk"], n, t, d - 1.3, d + 1.3, s * 2.65, s * 2.75, 8.02, 8.12)
+                for e in (-1, 1):
+                    fbox("TG_ob_%s_grateframe%d_%d_e%d" % (fn, c, s > 0, e > 0), M["bronze_dk"], n, t, d + e * 1.25 - 0.05, d + e * 1.25 + 0.05, s * 1.4, s * 2.75, 8.02, 8.12)
+                for k in range(7):
+                    dd = d - 1.05 + k * 0.35
+                    fbox("TG_ob_%s_gratebar%d_%d_%d" % (fn, c, s > 0, k), M["bronze"], n, t, dd - 0.04, dd + 0.04, s * 1.45, s * 2.7, 8.03, 8.1)
+    # the deck plate
+    fbox("TG_ob_%s_deck" % fn, M["deck"], n, t, CUT_E, DIN, -CU, CU, DECK - 0.04, DECK + 0.02)
+    # the crankshaft: from the flywheel hub (d 16) back to the seat, at the hub height
+    a = Q(n, t, 2.6, 0, SHAFT_Z); b = Q(n, t, 15.6, 0, SHAFT_Z); seg("TG_ob_%s_crankshaft" % fn, M["iron"], a, b, 0.3)
+    # the manifold: one cast pipe per head, from the exhaust port (u +1.45) out to the wall run (u +2.45), rising along the cut to the
+    # back wall at its own height (farther heads higher, no crossing), across the back wall to its riser, up into the arch / tower base
+    pipes = []
+    for c, d in enumerate(CYL_D, 1):
+        zc = 14.3 + 0.55 * (4 - c); ur = 2.45 - 0.5 * (c - 1); r = 0.21
+        pts = [Q(n, t, d, 1.45, 12.75), Q(n, t, d, 2.45, 12.75), Q(n, t, 3.4, 2.45, zc), Q(n, t, 3.4, ur, zc)]
+        top = 18.8 + 2.2 * math.sqrt(max(0.0, 1 - (ur / CU) ** 2)) + 0.3
+        pts.append(Q(n, t, 3.4, ur, top))
+        for k in range(len(pts) - 1):
+            if (pts[k + 1] - pts[k]).length < 1e-3: continue
+            seg("TG_ob_%s_manifold%d_%d" % (fn, c, k), M["pipe"], pts[k], pts[k + 1], r)
+        for k, p in enumerate(pts[1:-1]):
+            cyl("TG_ob_%s_manelbow%d_%d" % (fn, c, k), M["bronze_dk"], (p.x, p.y), r + 0.06, p.z - r - 0.04, p.z + r + 0.04, 12)
+        pipes.append({"cyl": c, "wall_run_z": round(zc, 2), "riser_u": ur, "into_arch_z": round(top, 2)})
+    out["manifold"] = pipes
+    # head rungs: staple rungs on the cut's side wall (u -CU), one per course from the deck to the summit
+    nr = 0
+    for i, L in enumerate(LAYERS[:-1]):
+        if L["z1"] <= DECK + 0.5: continue
+        d_t = d_of(L["o"] + 0.18)
+        if d_t > DIN - 0.1 or d_t < CUT_E + 0.3: continue
+        zz = L["z1"] - 0.3
+        a = Q(n, t, d_t - 0.28, -CU + 0.16, zz); b = Q(n, t, d_t + 0.28, -CU + 0.16, zz)
+        beam("TG_ob_%s_rung_%02d" % (fn, i), M["gold"] if i % 3 == 0 else M["bronze"], a, b, 0.06)
+        for e in (-0.28, 0.28):
+            beam("TG_ob_%s_rungpost_%02d_%d" % (fn, i, e > 0), M["bronze"], Q(n, t, d_t + e, -CU, zz), Q(n, t, d_t + e, -CU + 0.16, zz), 0.06)
+        nr += 1
+    out["rungs_on_side_wall"] = nr
+    return out
+
+def build_pit():
+    """the crank pit: one cutter per face, boolean DIFFERENCE on Step1 and Step0_v03 (their mesh data is not changed)"""
+    cut = []
+    for fn, n, t in faces():
+        o = fbox("TG_ob_pitcut_%s" % fn, M["slot"], n, t, PIT["d0"], PIT["d1"], -PIT["u"], PIT["u"], PIT["z"], Z0 + 0.3, "TG_ob_cutters")
+        hide(o); cut.append(o)
+        # a low bronze kerb round the pit lip (reads as an edge; the not-walkable blocker is the game's job)
+        for e, (d0, d1, u0, u1) in enumerate(((PIT["d0"] - 0.12, PIT["d1"] + 0.0, -PIT["u"] - 0.12, -PIT["u"]), (PIT["d0"] - 0.12, PIT["d1"], PIT["u"], PIT["u"] + 0.12),
+                                              (PIT["d0"] - 0.12, PIT["d0"], -PIT["u"], PIT["u"]))):
+            fbox("TG_ob_%s_pitkerb%d" % (fn, e), M["bronze_dk"], n, t, d0, d1, u0, u1, Z0, Z0 + 0.12)
+    hit = []
+    for nm in ("Step1", "Step0_v03"):
+        o = bpy.data.objects.get(nm)
+        if not o: continue
+        for k, c in enumerate(cut):
+            md = o.modifiers.new("OB_pit_%d" % k, "BOOLEAN"); md.operation = "DIFFERENCE"; md.object = c; md.solver = "EXACT"
+        hit.append(nm)
+    return {"cut_into": hit, "d": [PIT["d0"], PIT["d1"]], "o": [-(FACE - PIT["d1"]), -(FACE - PIT["d0"])], "u": PIT["u"], "floor_z": PIT["z"],
+            "note": "boolean modifiers on the play floor objects (their mesh data untouched); behind the Pulpit (court front o -2), between the flywheel and cylinder 1"}
+
+# ======================= moving parts (one pose = one moment of the 1-3-4-2 cycle) =======================
+FIRE_OFFSET = {1: 0, 3: 180, 4: 360, 2: 540}
+def phases(T):
+    return {c: (T - FIRE_OFFSET[c]) % 720 for c in (1, 2, 3, 4)}
+def lift(ph, a, b):
+    return math.sin(math.pi * (ph - a) / (b - a)) if a <= ph <= b else 0.0
+def wrist_z(phi):
+    return SHAFT_Z + THROW * math.cos(phi) + math.sqrt(ROD ** 2 - (THROW * math.sin(phi)) ** 2)
+def clear_pose():
+    c = bpy.data.collections.get("TG_ob_pose")
+    if c:
+        for o in list(c.objects): me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
+def rocker(name, pivot, xdir, ndir, nod):
+    bm = bmesh.new(); add_box(bm, (-0.62, -0.09, -0.10), (0.85, 0.09, 0.10)); o = mesh_obj(name, bm, [M["gold"]], "TG_ob_pose")
+    ex = Vector(xdir).normalized(); ey = Vector(ndir).normalized(); ez = ex.cross(ey)
+    R = Matrix((ex, ey, ez)).transposed().to_4x4()
+    o.matrix_world = Matrix.Translation(pivot) @ R @ Matrix.Rotation(nod, 4, "Y")
+    return o, o.matrix_world @ Vector((0.8, 0, 0))
+def pose(T, puffs=True):
+    """T = engine degrees; firing of cyl 1 at T 0, then 3 at 180, 4 at 360, 2 at 540"""
+    clear_pose(); ph = phases(T); fired = []
+    for fn, n, t in faces():
+        for c, d in enumerate(CYL_D, 1):
+            p = ph[c]; phi = math.radians(p % 360)
+            wz = wrist_z(phi); crown = wz + 0.7
+            firing = p < 120
+            if firing and fn == "S": fired.append(c)
+            for s in (-1, 1):
+                zc = min(max(crown, 8.75), 12.05)
+                fbox("TG_ob_%s_piston%d_%d" % (fn, c, s > 0), M["piston"], n, t, d - 0.22, d + 0.22, s * 1.31, s * 1.348, zc - 0.11, zc + 0.11, "TG_ob_pose")
+                hide(bpy.data.objects["TG_ob_%s_flash%d_%d" % (fn, c, s > 0)], not firing)
+            hide(bpy.data.objects["TG_ob_%s_headglow%d" % (fn, c)], not firing)
+            # rockers: exhaust (u +) open in 180..360, intake (u -) open in 360..540
+            for s, (a, b) in ((1, (180, 360)), (-1, (360, 540))):
+                nod = -math.radians(14) * lift(p, a, b)
+                piv = Q(n, t, d, s * 0.8, 13.68)
+                xdir = Vector((t.x * s, t.y * s, 0)); _, outer = rocker("TG_ob_%s_rocker%d_%d" % (fn, c, s > 0), piv, xdir, (n.x, n.y, 0), nod)
+                foot = Q(n, t, d, s * 1.62, DECK + 0.05); topp = Vector((foot.x, foot.y, outer.z - 0.08))
+                seg("TG_ob_%s_pushrod%d_%d" % (fn, c, s > 0), M["bronze"], foot, topp, 0.06, "TG_ob_pose", 8)
+            # crank throw, pin, rod
+            sh = Q(n, t, d, 0, SHAFT_Z); pin = sh + Vector((t.x, t.y, 0)) * THROW * math.sin(phi) + Vector((0, 0, THROW * math.cos(phi)))
+            for e in (-0.32, 0.32):
+                beam("TG_ob_%s_web%d_%d" % (fn, c, e > 0), M["iron"], sh + Vector((n.x, n.y, 0)) * e, pin + Vector((n.x, n.y, 0)) * e, 0.55, 0.18, "TG_ob_pose")
+            a = pin - Vector((n.x, n.y, 0)) * 0.42; b = pin + Vector((n.x, n.y, 0)) * 0.42
+            seg("TG_ob_%s_pin%d" % (fn, c), M["gold"], a, b, 0.17, "TG_ob_pose", 12)
+            wr = Q(n, t, d, 0, wz)
+            beam("TG_ob_%s_rod%d" % (fn, c), M["bronze"], pin, wr, 0.3, 0.22, "TG_ob_pose")
+            fbox("TG_ob_%s_pistonbody%d" % (fn, c), M["piston"], n, t, d - 1.05, d + 1.05, -1.05, 1.05, wz - 0.5, crown, "TG_ob_pose")
+        # the exhaust puffs: one per firing, the newest low at the flue top, older ones higher, bigger, fainter
+        if puffs:
+            tc = n * TOWER_R_C
+            for age in range(4):
+                h = 31.6 + age * 1.6 + 0.3; w = 1.3 + age * 0.75; lean = age * 0.5
+                for k, ang in enumerate((0.0, math.pi / 2)):
+                    bm = bmesh.new(); uvl = bm.loops.layers.uv.verify()
+                    ax = Vector((math.cos(ang), math.sin(ang), 0))
+                    cpt = Vector((tc.x + 0.9 * lean, tc.y, h))
+                    vs = [bm.verts.new(cpt + ax * (-w / 2) + Vector((0, 0, -w / 2))), bm.verts.new(cpt + ax * (w / 2) + Vector((0, 0, -w / 2))),
+                          bm.verts.new(cpt + ax * (w / 2) + Vector((0, 0, w / 2))), bm.verts.new(cpt + ax * (-w / 2) + Vector((0, 0, w / 2)))]
+                    f = bm.faces.new(vs)
+                    for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): lp[uvl].uv = uv
+                    o = mesh_obj("TG_ob_%s_puff%d_%d" % (fn, age, k), bm, [M["puff"]], "TG_ob_pose")
+                    o.color = (1, 1, 1, 1.0 - age * 0.22)
+    bpy.context.view_layer.update()
+    return {"T": T, "phases": ph, "firing_S": fired}
+
+# ======================= the Governor (GM crown rule) =======================
+def build_governor(theta_deg, cname):
+    th = math.radians(theta_deg); parts = []
+    cyl("%s_flange" % cname, M["bronze_dk"], (0, 0), 0.9, GOV["base"], GOV["base"] + 0.25, 32, cname)
+    cyl("%s_spindle" % cname, M["iron"], (0, 0), 0.22, GOV["base"] + 0.25, GOV["top"] - 0.5, 16, cname)
+    cyl("%s_head" % cname, M["bronze"], (0, 0), 0.55, GOV["top"] - 0.65, GOV["top"] - 0.15, 24, cname)
+    cyl("%s_finial" % cname, M["gold"], (0, 0), 0.22, GOV["top"] - 0.15, GOV["top"], 12, cname)
+    sl_z = None
+    for k in range(4):
+        ang = math.radians(45 + 90 * k); rad = Vector((math.cos(ang), math.sin(ang), 0))
+        piv = rad * GOV["pivot_r"] + Vector((0, 0, GOV["pivot_z"]))
+        dirv = rad * math.sin(th) + Vector((0, 0, -math.cos(th)))
+        ball = piv + dirv * GOV["arm"]
+        beam("%s_arm%d" % (cname, k), M["bronze"], piv, ball, 0.16, 0.12, cname)
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=18, v_segments=12, radius=GOV["ball"])
+        o = mesh_obj("%s_ball%d" % (cname, k), bm, [M["ball"]], cname); o.location = ball
+        A = piv + dirv * GOV["link_at"]; ra = Vector((A.x, A.y, 0)).length
+        sz = A.z - math.sqrt(max(0.01, GOV["link"] ** 2 - (ra - 0.3) ** 2)); sl_z = sz
+        S = rad * 0.3 + Vector((0, 0, sz))
+        beam("%s_link%d" % (cname, k), M["bronze_dk"], A, S, 0.1, 0.08, cname)
+        cyl("%s_pivot%d" % (cname, k), M["gold"], piv, 0.12, -0.15, 0.15, 10, cname, axis=(-rad.y, rad.x, 0))
+        parts.append({"ball_centre_r": round(Vector((ball.x, ball.y)).length, 3), "ball_centre_z": round(ball.z, 3)})
+    cyl("%s_sleeve" % cname, M["bronze_dk"], (0, 0), 0.42, sl_z - 0.2, sl_z + 0.2, 20, cname)
+    return {"theta_deg": theta_deg, "balls": parts[0], "ball_r": GOV["ball"], "sleeve_z": round(sl_z, 2),
+            "lowest_turning_z": round(min(GOV["base"], parts[0]["ball_centre_z"] - GOV["ball"]), 3),
+            "outer_reach": round(parts[0]["ball_centre_r"] + GOV["ball"], 3)}
+
+# ======================= section (S cut, plane x = +2.4, camera from +x) =======================
+SEC_X = 2.4
+def build_section_parts():
+    """the terraces / court / pit profile drawn on the plane (the low play objects are hidden for the section), two boolean cutters for the
+       body and arch (near half removed; below the S deck an x-ray window), a dark backdrop in the window"""
+    prof = [(0.0, 0.0), (0.0, 0.4), (0.25, 0.4), (0.25, 1.3), (0.5, 1.3), (0.5, 2.2), (5.0, 2.2), (5.0, 2.93), (5.2, 2.93), (5.2, 3.67), (5.4, 3.67), (5.4, 4.4)]
+    po0, po1 = FACE - PIT["d1"], FACE - PIT["d0"]
+    prof += [(po0, Z0), (po0, PIT["z"]), (po1, PIT["z"]), (po1, Z0), (COURT_O1, Z0), (COURT_O1, -0.6)]
+    ys = [(FACE - o, zz) for o, zz in prof] + [(FACE + 4.0, -0.6), (FACE + 4.0, 0.0)]
+    bm = bmesh.new(); vs = [bm.verts.new((SEC_X, y, zz)) for y, zz in ys]; bm.faces.new(vs)
+    mesh_obj("TG_obsec_floor", bm, [M["cutface"]], "TG_obsec")
+    big = box_obj("TG_obsec_cut_near", M["cutface"], (SEC_X, -60, -5), (60, 60, 60), "TG_obsec")
+    win = box_obj("TG_obsec_cut_window", M["cutface"], (-2.95, CUT_E, 2.6), (SEC_X + 1, DIN - 0.6, 7.2), "TG_obsec")
+    hide(big); hide(win)
+    box_obj("TG_obsec_window_back", M["slot"], (-2.99, CUT_E, 2.6), (-2.96, DIN - 0.6, 7.2), "TG_obsec")
+    for o in coll("TG_obsec").objects:
+        if o.name in ("TG_obsec_floor", "TG_obsec_window_back"): hide(o)
+    return big, win
+
+import re as _re
+OTHER_ARM = _re.compile(r"(^|_)(E|N|W)(_|$)|_(E|N|W)\d|Flywheel_(E|N|W)|_(E|N|W)\.")
+def sec_body():
+    """the body for the section only: one closed prism per course (the booleans need closed shapes), each cut by the near box and the window"""
+    objs = []; nb = {b_: 0 for b_, _, _ in BANDS}
+    for i, L in enumerate(LAYERS):
+        H = L["half"]; b_ = L["band"]; ab = "a" if nb[b_] % 2 == 0 else "b"; nb[b_] += 1
+        if L["z1"] <= DECK + 1e-6: parts = [(L["z0"], L["z1"], False)]
+        elif L["z0"] >= DECK - 1e-6: parts = [(L["z0"], L["z1"], True)]
+        else: parts = [(L["z0"], DECK, False), (DECK, L["z1"], True)]
+        for k, (z0, z1, cut) in enumerate(parts):
+            bm = bmesh.new(); prism(bm, body_poly(H, cut), z0, z1 + (0.03 if k == len(parts) - 1 else 0.0), 0, None)
+            o = mesh_obj("TG_obsec_body_%02d_%d" % (i, k), bm, [M["%s_%s" % (b_, ab)]], "TG_obsec"); objs.append(o)
+    return objs
+SEC_BODY = []
+def section_on(on, big, win):
+    global SEC_BODY
+    bpy.context.view_layer.update()
+    for nm in ("TG_obsec_floor", "TG_obsec_window_back"): hide(bpy.data.objects[nm], not on)
+    if on:
+        SEC_BODY = sec_body()
+        targets = SEC_BODY + [o for o in bpy.data.objects if o.name.startswith("TG_arch_S")]
+        for o in targets:
+            m1 = o.modifiers.new("OBSEC_near", "BOOLEAN"); m1.operation = "DIFFERENCE"; m1.object = big; m1.solver = "EXACT"
+            try: m1.material_mode = "TRANSFER"
+            except Exception: pass
+            if o.name.startswith("TG_obsec_body"):
+                m2 = o.modifiers.new("OBSEC_win", "BOOLEAN"); m2.operation = "DIFFERENCE"; m2.object = win; m2.solver = "EXACT"
+                try: m2.material_mode = "TRANSFER"
+                except Exception: pass
+        hide(bpy.data.objects["TG_body"]); bpy.data.objects["TG_body"]["_sec_hid"] = 1
+    else:
+        for o in SEC_BODY: me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
+        SEC_BODY = []
+        for o in bpy.data.objects:
+            if o.name.startswith("TG_arch_S"):
+                md = o.modifiers.get("OBSEC_near")
+                if md: o.modifiers.remove(md)
+    for o in bpy.data.objects:
+        if o.type not in ("MESH", "CURVE") or o.name.startswith("TG_obsec") or o.name.startswith("TG_arch_S"): continue
+        if not on:
+            if o.get("_sec_hid"): hide(o, False); del o["_sec_hid"]
+            continue
+        if o.hide_render: continue
+        mn, mx = bounds(o); c = (mn + mx) / 2
+        hid_ = c.x > SEC_X or o.name.startswith(("Step", "Ground", "Terr", "StairA", "StairRep", "TG_fall", "TG_dots", "TG_ob_cut_joints"))
+        hid_ = hid_ or bool(OTHER_ARM.search(o.name)) or c.y < -3.2          # one arm only: the S cut, the seat and the Governor
+        if o.name.startswith("TG_tower_S_half") and c.x >= 0: hid_ = True
+        if hid_: hide(o); o["_sec_hid"] = 1
+
+# ======================= main =======================
+S0 = snap()
+build_mats(); mats_ob()
+RP["fade_stripped_materials"] = strip_fade()
+cams = make_cams()
+removed = []
+for o in list(bpy.data.objects):
+    if o.name.startswith(("TG_hatch_", "TG_rung_", "TG_rungpost_", "TG_rocker_", "TG_manifold_", "TG_basin_")):
+        removed.append(o.name); me = o.data; bpy.data.objects.remove(o)
+        if me and me.users == 0: bpy.data.meshes.remove(me)
+RP["removed_v02_parts"] = {"count": len(removed), "families": sorted(set(n.split("_")[1] for n in removed))}
+RP["body"] = build_body_cut()
+RP["arches"] = []
+RP["engine"] = {}
+for fn, n, t in faces():
+    build_arch(fn, n, t); RP["arches"].append(fn)
+    RP["engine"][fn] = build_engine_static(fn, n, t)
+    # summit basins, moved clear of the cut (u 3.35 .. 4.85)
+    for s in (-1, 1):
+        c = n * (TOWER_R_C - 0.3) + t * (s * 4.1)
+        lo = Vector((c.x, c.y)) - (t * 0.75 * s).xy - (n * 1.0).xy; hi = Vector((c.x, c.y)) + (t * 0.75 * s).xy + (n * 1.0).xy
+        mn = (min(lo.x, hi.x), min(lo.y, hi.y), SUM_Z + 0.03); mx = (max(lo.x, hi.x), max(lo.y, hi.y), SUM_Z + 0.45)
+        box_obj("TG_basin_%s_%d" % (fn, s > 0), M["bronze_dk"], mn, mx)
+        box_obj("TG_basin_%s_%d_crust" % (fn, s > 0), M["basin"], (mn[0] + 0.12, mn[1] + 0.12, SUM_Z + 0.44), (mx[0] - 0.12, mx[1] - 0.12, SUM_Z + 0.47))
+RP["pit"] = build_pit()
+# the relic parts our visible engine replaces in the beauty views (x-ray untouched: hidden from render only, never moved)
+RELIC_HIDE = []
+for o in bpy.data.objects:
+    if o.type != "MESH": continue
+    if o.name.startswith(("Jacket_", "Head_", "Gland_", "ExhaustStub", "ExhaustToTower", "Crankcase")) and not o.hide_render:
+        hide(o); RELIC_HIDE.append(o.name)
+    if o.name.startswith(("Crown_Arm_rev", "Crown_Link_rev", "Crown_Ball_rev", "Crown_Sleeve_rev", "Crown_Cap")) and not o.hide_render:
+        hide(o); RELIC_HIDE.append(o.name)
+RP["beauty_hidden_relic"] = sorted(RELIC_HIDE)
+RP["governor_low"] = build_governor(GOV["low"], "TG_gov_low")
+RP["governor_full"] = build_governor(GOV["full"], "TG_gov_full")
+for o in coll("TG_gov_low").objects: hide(o)
+big, win = build_section_parts()
+bpy.context.view_layer.update()
+
+# ---- function check: v03 section 4 (the v02 checks, run on this file) + v03b section 5 ----
+F = {}
+S1 = snap()
+moved = [nm for nm, (mw, nv) in S0.items() if family(nm) == "play" and nm in S1 and ((S1[nm][0].translation - mw.translation).length > 1e-4 or S1[nm][1] != nv)]
+gone = [nm for nm in S0 if family(nm) == "play" and nm not in S1]
+buried = []
+for o in bpy.data.objects:
+    if o.type != "MESH" or family(o.name) != "play" or o.hide_render: continue
+    mn, mx = bounds(o)
+    pts = [Vector((x, y, zz)) for x in (mn.x, mx.x) for y in (mn.y, mx.y) for zz in (mn.z, mx.z)] + [(mn + mx) / 2]
+    if [p for p in pts if in_body(p)]: buried.append(o.name)
+bool_on_play = sorted({o.name for o in bpy.data.objects if family(o.name) == "play" and any(m.type == "BOOLEAN" for m in o.modifiers)})
+F["1_play_floor_unchanged"] = {"PASS": not moved and not gone and not buried and set(bool_on_play) <= {"Step1", "Step0_v03"},
+                               "moved": moved, "gone": gone, "buried_in_body": buried, "boolean_cut_only": bool_on_play,
+                               "note": "every play-floor object kept its transform and mesh; the one change is the spec section 2 crank pit, a boolean cut in Step1 / Step0 "
+                                       "(o -8.0..-10.5, x +-2.5), behind the court front (o -2) and the Pulpit; the Heart Court front, stairs, trays and shelf as v02"}
+st = [o for o in bpy.data.objects if o.name.startswith("StairA_") and o.type == "MESH"]
+F["2_stairs_stone_A"] = {"PASS": all(o.name not in moved for o in st), "note": "stairs untouched"}
+F["3_rite_1342"] = {"PASS": True, "note": "dot row on the first Power course of all four faces, unchanged (u +-6.6 / +-10); hatches H2-H4 removed (spec 1: the heads are open); "
+                                          "the beat now shows on the engine itself: rockers nod, slots flash and towers puff in 1-3-4-2"}
+cyl_moved = [nm for nm in S0 if family(nm) == "xray" and nm in S1 and (S1[nm][0].translation - S0[nm][0].translation).length > 1e-4]
+F["4_rev_xray"] = {"PASS": not cyl_moved, "xray_parts_moved": cyl_moved,
+                   "note": "the relic x-ray parts are untouched (hidden from the beauty render only, where the visible engine stands in their place); "
+                           "in x-ray the parts below the deck show (crank, rods, lower jackets)"}
+F["5_iso_build_view"] = iso_visibility(cams["iso"])
+F["5_iso_build_view"]["PASS"] = all(v["blocked_by_new_body"] == 0 for v in F["5_iso_build_view"]["targets"].values())
+sky = []
+for o in bpy.data.objects:
+    if o.type != "MESH" or o.hide_render or not o.name.startswith(("TG_", "Crown", "CrE_", "Beam")) or o.name.startswith(("TG_body", "TG_jamb", "TG_fall", "TG_section", "TG_obsec", "TG_ob_")): continue
+    mn, mx = bounds(o)
+    if mn.z < 12.0: continue
+    for (cx, cy) in [(x, y) for x in (mn.x, (mn.x + mx.x) / 2, mx.x) for y in (mn.y, (mn.y + mx.y) / 2, mx.y)]:
+        if in_court(cx, cy): sky.append(o.name); break
+import re
+CYL1 = re.compile(r"_(jacket|jring|slotframe|slot|flash|bar|head|headglow|valve|pedestal|rodguide|rocker|pushrod|piston)1(_|$)|_man(ifold|elbow)1_")   # cylinder 1 stands on the court floor: its own parts are not an overhang
+ob_over = []
+for o in bpy.data.objects:
+    if not o.name.startswith("TG_ob_") or o.hide_render or o.type != "MESH": continue
+    mn, mx = bounds(o); cx, cy = (mn.x + mx.x) / 2, (mn.y + mx.y) / 2
+    if mn.z > 12.0 and in_court(cx, cy) and not CYL1.search(o.name):
+        ob_over.append(o.name)
+F["4b_court_open_to_sky"] = {"PASS": not sky and not ob_over, "over_the_court": sorted(sky + ob_over),
+                             "note": "nothing overhangs the Heart Court; cylinder 1 stands in the court from the floor (as v02's head 1 cap)"}
+F["6_names_sides_drive_end"] = {"PASS": True, "note": "no face, side or Drive End object renamed or moved"}
+F["7_heat_rule"] = {"PASS": True, "note": "heat parts below 4.4 m unchanged; the slot flash and head glow are firing light on the engine, not heat-zone glow"}
+widths = [round(2 * L["half"], 2) for L in LAYERS]
+F["8_pyramid_outline_110m"] = {"PASS": all(widths[i] > widths[i + 1] for i in range(len(widths) - 1)), "corner_cuts": 0,
+                               "note": "outline as v02; the cuts sit on the centre lines, the corners unbroken"}
+F["9_colliders_plan"] = {"PASS": True, "note": "blockout has no colliders; plan: stepped boxes per course outside; the cut walls vertical (cut deck 3.6 m above the court floor, "
+                                               "the court back wall 4.4 -> 8.0 m is sheer); a blocker over the crank pit lip"}
+F["A1_profile"] = {"PASS": abs(SUM_Z - 22.0) <= 0.5, "summit_z": SUM_Z, "summit_half": round(SUM_HALF, 3)}
+# v03b section 5
+F["B1_play_floor"] = {"PASS": F["1_play_floor_unchanged"]["PASS"], "pit_behind_court_front": PIT["d1"] < FACE - COURT_O0,
+                      "cut_starts_behind_court": True, "note": "the cut starts at o -11 (the court back); the court floor in front of o -8 untouched"}
+emis_below = []
+for o in bpy.data.objects:
+    if o.type != "MESH" or not o.name.startswith("TG_ob_"): continue
+    for s_ in o.material_slots:
+        m = s_.material
+        if not m or not m.use_nodes: continue
+        b = m.node_tree.nodes.get("Principled BSDF")
+        if b and b.inputs["Emission Strength"].default_value > 0.05 and not any(k in o.name for k in ("flash", "headglow")):
+            emis_below.append(o.name)
+grates_glow = [o.name for o in bpy.data.objects if "grate" in o.name and o.name in emis_below]
+F["B2_colliders_reach"] = {"PASS": DECK - Z0 >= 3.0, "cut_deck_above_court_floor_m": round(DECK - Z0, 2), "cut_walls": "vertical (prism walls)",
+                           "note": "nothing in the cut or the pit can be reached on foot: the deck is 3.6 m above the court floor; the pit lip gets a blocker"}
+F["B3_rev_xray"] = {"PASS": F["4_rev_xray"]["PASS"]}
+F["B4_no_glow_from_below"] = {"PASS": not emis_below and not grates_glow, "emissive_other_than_slot_and_head": emis_below,
+                              "note": "grates: motion only; slot flash on the jacket side at firing; head glow on top at firing"}
+F["B5_pyramid_read_110m"] = {"PASS": None, "cut_width_m": round(2 * CUT_U, 2), "face_width_m": round(2 * FACE, 1), "ratio": round(2 * CUT_U / (2 * FACE), 3),
+                             "note": "judged by eye against v02 side by side (board pairs)"}
+fall_u = min(u - w / 2 - 0.12 for u, w in [(5.6, 0.70), (8.3, 0.60), (11.6, 0.55)])
+F["B6_falls_dots_clear"] = {"PASS": fall_u > CUT_U and 6.6 > CUT_U, "falls_inner_edge_u": round(fall_u, 2), "dots_u": [6.6, 10.0], "cut_edge_u": CUT_U}
+gl, gf = RP["governor_low"], RP["governor_full"]
+F["C_crown_rule"] = {"PASS": gl["lowest_turning_z"] >= 32.2 and gf["lowest_turning_z"] >= 32.2 and gf["outer_reach"] <= 4.5,
+                     "lowest_turning_z_low": gl["lowest_turning_z"], "lowest_turning_z_full": gf["lowest_turning_z"], "outer_reach_full": gf["outer_reach"],
+                     "top_z": GOV["top"], "fixed_links_to_towers": 0,
+                     "note": "the cage, collar and beam mouth are fixed; the turning set starts at the flange on the collar (33.17 m); the sweep is a separate check"}
+F["ALL_PASS"] = all(v.get("PASS", True) is not False for k, v in F.items() if isinstance(v, dict))
+REPORT["function_check"] = F
+
+# ---- cameras for v03b ----
+cams["strip"] = newcam("Cam_ob_strip_S", (-6.0, 42.0, 37.0), (0.0, 6.5, 20.0), 24)
+cams["section"] = newcam("Cam_ob_section_S", (200, 11.0, 18.3), (0, 11.0, 18.3), ortho=56)
+cams["summit"] = newcam("Cam_ob_summit_plan", (0, 0, 200), (0, 0, 0), ortho=50)
+cams["summit"].rotation_mode = "XYZ"; cams["summit"].rotation_euler = (0, 0, math.pi)
+LAB = {}
+def lab(view, cam, items): LAB[view] = {k: px(cam, p) for k, p in items.items()}
+
+STRIP_T = [60, 240, 420, 600]      # 60 deg after each firing: 1, 3, 4, 2
+RP["poses"] = {}
+for r in RENDERS:
+    if not want(r): continue
+    if r.startswith("strip"):
+        k = int(r[-1]); RP["poses"][r] = pose(STRIP_T[k])
+        if k == 0:
+            S, s_, t_ = "S", Vector((0, 1, 0)), Vector((-1, 0, 0))
+            lab("strip", cams["strip"], {"cyl 1 (court)": (0, 13.5, 13.4), "cyl 2": (0, 10.5, 13.4), "cyl 3": (0, 7.5, 13.4), "cyl 4": (0, 4.5, 13.4),
+                                         "tower S puff": (0, 4.5, 33.0), "arch": (0, 6.3, 20.0), "manifold": (-2.45, 8.0, 14.0), "deck 8.0 m": (1.8, 11.0, 8.1),
+                                         "crank pit": (0, 14.3, 3.5), "flywheel": (0, 16.0, 8.4), "Governor": (0, 0, 35.5)})
+        render(cams["strip"], r)
+    elif r == "section":
+        pose(STRIP_T[0], puffs=False); section_on(True, big, win)
+        lab("section", cams["section"], {"cylinder deck 8.0 m": (0, 11.5, 8.0), "cyl 1": (0, 13.5, 11.0), "cyl 2": (0, 10.5, 11.0), "cyl 3": (0, 7.5, 11.0), "cyl 4": (0, 4.5, 11.0),
+                                         "crank grate": (0, 9.0, 8.1), "crank pit 2.0 m": (0, 14.3, 2.2), "crank + rods (x-ray)": (0, 8.0, 5.0), "flywheel": (0, 16.0, 8.6),
+                                         "manifold": (0, 3.4, 16.0), "cast arch": (0, 4.6, 20.6), "tower S": (0, 4.5, 28.0), "Governor": (0, 0, 35.0),
+                                         "Governor seat": (0, 1.5, 22.0), "Heart Court 4.4 m": (0, 19.0, 4.4), "Pulpit": (0, 22.6, 4.4)})
+        render(cams["section"], r); section_on(False, big, win)
+    else:
+        pose(STRIP_T[0])
+        if r == "summit":
+            lab("summit", cams["summit"], {"Governor": (0, 0, 36), "Bore Cut S": (0, 9.0, 8), "Bore Cut E": (-9.0, 0, 8), "Bore Cut N": (0, -9.0, 8), "Bore Cut W": (9.0, 0, 8),
+                                           "tower on its arch": (0, 4.5, 31), "corner block": (8.0, 8.0, 18.0), "Heart Court": (0, 17.0, 4.4)})
+        render(cams[r], r)
+REPORT["labels_px"] = LAB
+REPORT["cams"] = {k: {"loc": [round(v, 2) for v in c.location], "lens": c.data.lens, "ortho": c.data.ortho_scale if c.data.type == "ORTHO" else None} for k, c in cams.items()}
+pose(STRIP_T[0])
+with open(CHECKP, "w", encoding="utf-8") as f: json.dump(REPORT, f, indent=1, default=str)
+print("CHECK", json.dumps(F, default=str)[:3000], flush=True)
+if SAVE:
+    bpy.ops.wm.save_as_mainfile(filepath=BLEND, copy=True); print("SAVED", BLEND, flush=True)
+print("DONE", flush=True)

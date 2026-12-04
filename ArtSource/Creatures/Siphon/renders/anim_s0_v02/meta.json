@@ -1,0 +1,35 @@
+{
+ "tris": 280,
+ "bones": [
+  "Root",
+  "Body",
+  "Leg_FL",
+  "Leg_FR",
+  "Leg_BL",
+  "Leg_BR",
+  "Tube",
+  "Stalk"
+ ],
+ "clips": {
+  "Siphon_Run": {
+   "frames": 12,
+   "seconds": 0.4,
+   "loop": true
+  },
+  "Siphon_Attack": {
+   "frames": 24,
+   "seconds": 0.8,
+   "loop": false
+  },
+  "Siphon_Hit": {
+   "frames": 9,
+   "seconds": 0.3,
+   "loop": false
+  },
+  "Siphon_Death": {
+   "frames": 30,
+   "seconds": 1.0,
+   "loop": false
+  }
+ }
+}

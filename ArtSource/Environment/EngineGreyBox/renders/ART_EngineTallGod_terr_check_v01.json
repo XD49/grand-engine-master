@@ -1,0 +1,154 @@
+{
+ "tallgod_v01": {},
+ "function_check": {
+  "5_iso_build_view": {
+   "targets": {
+    "plates_near": {
+     "visible": 2,
+     "of": 2,
+     "blocked_by_new_body": 0,
+     "rays": [
+      [
+       "Plate_shelf",
+       true,
+       "Plate_shelf"
+      ],
+      [
+       "Plate_shelf.001",
+       true,
+       "Plate_shelf.001"
+      ]
+     ]
+    },
+    "shelf_bar_mouths": {
+     "visible": 2,
+     "of": 4,
+     "blocked_by_new_body": 0,
+     "rays": [
+      [
+       "BarFrame_Copper",
+       false,
+       "StairA_stone"
+      ],
+      [
+       "BarFrame_Copper.001",
+       true,
+       "BarFrame_Copper.001"
+      ],
+      [
+       "BarFrame_Iron",
+       true,
+       "BarFrame_Iron"
+      ],
+      [
+       "BarFrame_Iron.001",
+       false,
+       "StairA_stone"
+      ]
+     ]
+    },
+    "lever": {
+     "visible": 1,
+     "of": 2,
+     "blocked_by_new_body": 0,
+     "rays": [
+      [
+       "Lever_rev",
+       false,
+       "Terr_fins"
+      ],
+      [
+       "LeverKnob_rev",
+       true,
+       "LeverKnob_rev"
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "labels_px": {},
+ "cams": {
+  "far_s": {
+   "loc": [
+    0.0,
+    110.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "far_n": {
+   "loc": [
+    0.0,
+    -110.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "far_e": {
+   "loc": [
+    -110.0,
+    0.0,
+    1.7
+   ],
+   "lens": 55.0,
+   "ortho": null
+  },
+  "plaza": {
+   "loc": [
+    -40.0,
+    26.0,
+    1.7
+   ],
+   "lens": 18.0,
+   "ortho": null
+  },
+  "iso": {
+   "loc": [
+    -115.85,
+    115.85,
+    125.72
+   ],
+   "lens": 35.0,
+   "ortho": 82.0
+  },
+  "elev": {
+   "loc": [
+    0.0,
+    200.0,
+    17.0
+   ],
+   "lens": 35.0,
+   "ortho": 58.0
+  },
+  "section": {
+   "loc": [
+    200.0,
+    -12.0,
+    17.5
+   ],
+   "lens": 35.0,
+   "ortho": 58.0
+  },
+  "summit": {
+   "loc": [
+    0.0,
+    0.0,
+    200.0
+   ],
+   "lens": 35.0,
+   "ortho": 24.0
+  },
+  "crane": {
+   "loc": [
+    -11.0,
+    34.0,
+    1.7
+   ],
+   "lens": 16.0,
+   "ortho": null
+  }
+ }
+}

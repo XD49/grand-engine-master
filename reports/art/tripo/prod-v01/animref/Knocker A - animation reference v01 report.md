@@ -49,3 +49,15 @@ Director's ask: make reference videos with ComfyUI first, then animate to match 
 - **Worth keeping** for big one-shot actions. For walk cycles and hit reacts, hand-keying, or a real-footage reference, is faster.
 
 Not checked: the v03 FBX has not been imported into Unity. The side-by-side for death crops the body once it is on the ground, because the camera matches the tight start still.
+
+## Anim v04 (after Home's Unity test of v03)
+
+- **Hammer sink fixed.** Measured on the skinned mesh, v03 sank the hammer 0.49 m at the hit (Home saw 0.48 m). The v03 crouch also pushed both feet 0.49 m under the ground. The v04 hit pose stands straight with the feet re-planted, and the hammer head stops 0.02 m above the ground, 1.44 m in front. Hit frame 30, 0-52, 1.73 s: unchanged. See `art-knocker-anim-v04-hitfix.png`.
+- **New `punch` (2nd attack), 0-40, hit frame 18 (0.60 s), claw tip 2.30 m in front.**
+  - Reference: `refs/punch_threeqc_s117`. s116 turned and morphed by f6. s117 has a draw-back at f6-12, the arm out at f12-14, a hold, and a pull-back at f42-46; it breaks up from f47.
+  - Ours: draw-back to 12, aim near horizontal at 15, then the forearm fires out 0.5 m like a piston (15-18), holds to 24, and is back at rest by 40. The reference hold (1 s) was cut short for play.
+  - Compare: `sbs/sbs_punch_v04.gif` (reference | ours 3/4 | third person).
+- **Walk unchanged.** At 1.33x it is a 1.0 s loop covering 2.4 m/s with the same stride, so there is no foot slide. See `sbs/walk_133x_v04.gif`.
+- **Third-person shot** (new Locked rule): every v04 sheet has a 28 mm camera at eye height (1.7 m), behind a 1.8 m Master stand-in standing 2.6 m in front of the Knocker.
+- **Left as is:** the hammer passes up to 0.06 m under the ground near the rest pose (wind-up frame 5, recovery frames 40-50), because the rest pose has the head on the ground. Outward-swing keys were tried and jittered, so they were dropped.
+- Export: `export/KnockerA_anim_v04.fbx` (6 actions, same settings). Not checked in Unity.

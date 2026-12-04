@@ -1,0 +1,62 @@
+{
+ "ruin_v03": {
+  "locked_parts_checked": 690,
+  "locked_parts_moved": [],
+  "support_lost": [],
+  "walk_points_checked": 4374,
+  "locked_parts_newly_buried_in_stone": [
+   "TowerPlinth_c01",
+   "TowerPlinth_c01.001",
+   "TowerPlinth_c01.002",
+   "TowerPlinth_c01.003"
+  ],
+  "walk_spots_blocked_by_new_stone": [],
+  "supported_points_old": 400,
+  "supported_points_new": 380,
+  "ruin_visual_state": {
+   "whole_parts_hidden_until_wake": 88,
+   "hidden_parts_unmoved": true,
+   "towers": {
+    "NE": {
+     "state": "broken stub",
+     "break_height_m": 11.18,
+     "of_full_height": 0.38
+    },
+    "SE": {
+     "state": "standing, cracked, leans 1.5 deg"
+    },
+    "NW": {
+     "state": "broken stub",
+     "break_height_m": 11.77,
+     "of_full_height": 0.43
+    },
+    "SW": {
+     "state": "broken stub",
+     "break_height_m": 11.71,
+     "of_full_height": 0.42
+    }
+   },
+   "crown": "down in pieces at the north foot (copies); the whole crown hidden, unmoved"
+  },
+  "frame": "+y south, -y north, -x east, +x west (ExhaustCollector_N at -y)",
+  "north_face_break_cuts_made": {
+   "step0": true,
+   "step0_face": false,
+   "step1": true,
+   "step2": true
+  },
+  "new_objects": {
+   "slumped_blocks": 3,
+   "pieces": {
+    "big": 30,
+    "mid": 41,
+    "chip": 104,
+    "heart": 22,
+    "snow": 105,
+    "ash": 69,
+    "burn": 25
+   },
+   "patch_parts": 56
+  }
+ }
+}

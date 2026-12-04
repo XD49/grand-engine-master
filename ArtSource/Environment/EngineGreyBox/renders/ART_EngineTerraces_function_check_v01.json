@@ -1,0 +1,207 @@
+{
+ "terraces_v01": {
+  "source": "ART_Engine_milestone_2026-12-04_pre-ruin.blend (cd7c982, opened, never saved over)",
+  "saved_as": "ART_Engine_milestone_terraces_v01.blend",
+  "bands": {
+   "Intake": {
+    "tier": "Step0_v03",
+    "courses": 3,
+    "course_heights_m": [
+     0.4,
+     0.9,
+     0.9
+    ],
+    "setback_per_course_m": 0.35,
+    "band_setback_m": 0.7,
+    "batter_deg": 21.3,
+    "riser_stretches_cut": 368,
+    "riser_stretches_kept_as_full_height_piers": 320
+   },
+   "Compression": {
+    "tier": "Step1",
+    "courses": 3,
+    "course_heights_m": [
+     0.733,
+     0.733,
+     0.733
+    ],
+    "setback_per_course_m": 0.29,
+    "band_setback_m": 0.58,
+    "batter_deg": 21.6,
+    "riser_stretches_cut": 480,
+    "riser_stretches_kept_as_full_height_piers": 48
+   },
+   "Power": {
+    "tier": "Step2",
+    "courses": 4,
+    "course_heights_m": [
+     0.55,
+     0.55,
+     0.55,
+     0.55
+    ],
+    "setback_per_course_m": 0.21,
+    "band_setback_m": 0.63,
+    "batter_deg": 20.9,
+    "riser_stretches_cut": 408,
+    "riser_stretches_kept_as_full_height_piers": 144
+   },
+   "Exhaust": {
+    "tier": "Step3",
+    "courses": 5,
+    "course_heights_m": [
+     0.44,
+     0.44,
+     0.44,
+     0.44,
+     0.44
+    ],
+    "setback_per_course_m": 0.17,
+    "band_setback_m": 0.68,
+    "batter_deg": 21.1,
+    "riser_stretches_cut": 128,
+    "riser_stretches_kept_as_full_height_piers": 288
+   }
+  },
+  "courses_total": 25,
+  "courses_note": "4 banded tiers + 5 course lines on each of the two top tiers (no setback there: the crown seat shoulder and the Turn are unchanged)",
+  "landing_height_m": {
+   "Intake": 2.2,
+   "Compression": 4.4,
+   "Power": 6.6,
+   "Exhaust": 8.8
+  },
+  "landing_outer_edge_moved_in_m": {
+   "Intake": 0.7,
+   "Compression": 0.58,
+   "Power": 0.63,
+   "Exhaust": 0.68
+  },
+  "full_height_piers_for_locked_parts": {
+   "Intake riser": [
+    "BarFrame_Copper",
+    "BarFrame_Iron",
+    "BarHole_Copper",
+    "BarHole_Iron",
+    "BarLip_Copper",
+    "BarLip_Iron",
+    "PlateLip_shelf",
+    "PlateRib_shelf",
+    "PlateZone_any",
+    "PlateZone_copper",
+    "PlateZone_iron",
+    "Plate_shelf",
+    "Plinth_shelf"
+   ],
+   "Compression riser": [
+    "Drive_AxleBevel",
+    "Drive_CastWheel",
+    "Drive_Shaft",
+    "Drive_ShaftBearing",
+    "Drive_ShaftBevelLow"
+   ],
+   "Power riser": [
+    "Crankcase_E",
+    "Crankcase_N",
+    "Crankcase_S",
+    "Crankcase_W"
+   ],
+   "Exhaust riser": [
+    "Crankcase_E",
+    "Crankcase_N",
+    "Crankcase_S",
+    "Crankcase_W",
+    "Jacket_2_E",
+    "Jacket_2_N",
+    "Jacket_2_S",
+    "Jacket_2_W",
+    "TowerPlinth_c01",
+    "Tower_c01"
+   ]
+  },
+  "pier_faces": {
+   "Intake": [
+    "E",
+    "N",
+    "S",
+    "W"
+   ],
+   "Compression": [
+    "E",
+    "N",
+    "S",
+    "W"
+   ],
+   "Power": [
+    "E",
+    "N",
+    "S",
+    "W"
+   ],
+   "Exhaust": [
+    "E",
+    "N",
+    "S",
+    "W"
+   ]
+  },
+  "tier_mesh_verts_before_after": {
+   "Step0_v03": [
+    252,
+    5017
+   ],
+   "Step1": [
+    72,
+    5526
+   ],
+   "Step2": [
+    8,
+    5612
+   ],
+   "Step3": [
+    8,
+    1607
+   ]
+  },
+  "locked_parts_checked": 422,
+  "locked_parts_moved": [],
+  "locked_parts_seat_lost": {},
+  "locked_parts_contact_lost": [],
+  "locked_parts_newly_buried": [],
+  "stairs_A": {
+   "flights": 8,
+   "treads_checked": 152,
+   "decks_checked": 4,
+   "walking_surface_at_old_height": "156 of 156",
+   "surface_missing_or_moved": [],
+   "master_steel_repairs": 2,
+   "steel_flights_removed": true
+  },
+  "walk_points_checked": 4428,
+  "walk_points_blocked": [],
+  "lever_spot_blocked": [],
+  "new_solids_in_tower_footprints": [],
+  "new_solids_standing_free_in_crane_swing": 0,
+  "new_flush_details_in_crane_zone": 132,
+  "east_face": {
+   "fall_channels": 30,
+   "falls_per_band_y_m": {
+    "Intake": 17.5,
+    "Compression": 13.4,
+    "Power": 9.6,
+    "Exhaust": 4.3
+   },
+   "basins_with_drains": 2,
+   "dot_row_dots": 4,
+   "fins": 4302,
+   "block_joints": 352,
+   "vent_slots": 16
+  },
+  "states": {
+   "S0": "frozen ruin: rime (FROST 1), ice-choked channels, ice curtains, ice in basins, green stains below drains, north worst",
+   "S1": "dry and hot: salt lines, green stains, fin-root glow, shimmer bands, no water so no steam",
+   "S2": "coolant runs (T5): pale-green falls over the fins, water in basins, steam where water meets hot fins"
+  },
+  "FUNCTION_CHECK": "PASS"
+ }
+}

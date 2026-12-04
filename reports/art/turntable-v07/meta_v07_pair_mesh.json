@@ -1,0 +1,41 @@
+{
+ "drop_phases_deg": {
+  "arrive": -45.0,
+  "wait": -30.0,
+  "hold_end": 15.0,
+  "hold": 45.0,
+  "open": 20.0,
+  "low_until": 23.0,
+  "lift_until": 30.0,
+  "window": 75.0
+ },
+ "drop_dip_m": 0.1,
+ "hover_above_target_m": 0.3,
+ "wait_s": 0.312,
+ "open_after_station_s": 0.139,
+ "window_s": 0.521,
+ "gfps": 30,
+ "nt": 3,
+ "layout": "pair",
+ "same": false,
+ "turn_s": 2.5,
+ "s_per_item": 0.833,
+ "rim_r": 0.45,
+ "tong_head_w": 0.24,
+ "max_z": {
+  "Cylinder": 1.354,
+  "Cylinder.": 1.354,
+  "OreItem": 1.115,
+  "TTA": 1.585,
+  "TTB": 1.585
+ },
+ "min_tong_gap": 0.372,
+ "min_finger_gap": 0.181,
+ "clash_frames": 0,
+ "closest_t": 0.06666666666666667,
+ "hero_t": 0.06666666666666667,
+ "gauge_label_uv": [
+  0.1514454036951065,
+  0.24157631397247314
+ ]
+}

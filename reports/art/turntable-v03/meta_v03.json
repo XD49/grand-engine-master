@@ -1,0 +1,21 @@
+{
+ "nt": 3,
+ "layout": "single",
+ "same": false,
+ "turn_s": 2.5,
+ "s_per_item": 0.833,
+ "rim_r": 0.45,
+ "tong_head_w": 0.24,
+ "max_z": {
+  "BarItem": 1.04,
+  "OreItem": 1.122,
+  "TTIn": 1.325,
+  "TTOut": 1.325
+ },
+ "hero_t": 0.6211111111111112,
+ "corner_t": 1.022777777777778,
+ "gauge_label_uv": [
+  0.9366301894187927,
+  0.3254626393318176
+ ]
+}

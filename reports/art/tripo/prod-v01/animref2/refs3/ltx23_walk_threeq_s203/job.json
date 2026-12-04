@@ -1,0 +1,23 @@
+{
+ "model": "ltx23",
+ "move": "walk",
+ "view": "threeq",
+ "seed": 203,
+ "frames": 121,
+ "fps": 24,
+ "seconds_of_video": 5.04,
+ "size": 480,
+ "end_frame": false,
+ "quant": "fp8 (distilled)",
+ "text_encoder": "gemma 3 12B fp8_scaled",
+ "steps": 8,
+ "cfg": 1.0,
+ "sampler": "euler_ancestral, manual sigmas",
+ "guide_strength": 0.7,
+ "prompt": "A heavy stocky rusted iron machine creature with a huge spiked hammer for its right arm and a small claw for its left arm, short thick legs. It has no neck and no snout: its face is one flat armored plate with a thin glowing red slit. It stays a rigid metal machine. It starts in a wide braced stance with the hammer arm held out to its side. It lowers the hammer arm and takes four slow heavy steps forward, lifting each thick leg and planting it down, its body swaying side to side with every step. It keeps facing the same direction the whole time and never turns around. Locked camera, static shot, the camera does not move. Plain flat grey background. Full body always in view. Slow heavy weighty motion.",
+ "negative": "camera movement, zoom, pan, cut, blurry, melting, morphing body, distorted limbs, extra limbs, extra arms, deformed, flicker, text, watermark, low quality, cartoon, human, person",
+ "wall_seconds": 340.3,
+ "minutes": 5.67,
+ "peak_vram_mib": 7880,
+ "pngs": 121
+}
