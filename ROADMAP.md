@@ -1,0 +1,95 @@
+# ROADMAP: Grand Engine Master
+
+**Owner:** the home Lead. **Updated:** 2026-12-04.
+**Read this before every task.** Every brief names the ROADMAP item it serves. Anything not on this page goes on the parked list, not into work.
+
+## 1. Goal
+A one-world factory + swarm-defence game. You build a factory that feeds a giant ancient Engine, rev it, and defend it in third person against raids. 16-24 h to wake the Engine, then open-ended.
+
+**Rule #1 (the director, 2026-12-04): THE RECODE COMES FIRST.**
+- The factory is reworked into a Factorio-style plain-data sim, built co-op ready.
+- Nothing else moves on until it's signed off and on `main`.
+- M1 is built only on the recode code, so nothing is built twice.
+
+## 2. Phases
+| # | Phase | State | Done when |
+|---|---|---|---|
+| 0 | **RECODE** (sim/view split): plain C# sim at 20 Hz; belt items as gap lists, drawn instanced (no object per item); sleep/wake. **Co-op READY only**: every player action is a command, stable IDs, host-authoritative. No networking (locked 2026-12-04). | **NOW: sign-off.** All the coding is done (`coder1/sim-split`). | The 4 sign-off steps below pass and it's merged into `main` |
+| 1 | **Third person** as the main view (iso = build mode) | Next. Parts 1+2 are coded on `coder1/third-person` (on top of the recode) | The director plays in third person and says yes |
+| 2 | **M1: the first side, polished** (tier 0-1, ~0:00-1:45 h): build, feed and rev the Engine; raids; defend; repair; the next raid is harder | After 1. Grey-box work is started and **paused** on `coder1/m1-greybox` | The director plays 30 min: "this is fun, move on" |
+| 3 | **The world:** save/load, a 3-5 km seed world (Valheim style), Factorio-style outposts, trains, a world map | Later. Needs its own approved plan | The test plan is approved |
+| 4 | **Side 2+:** the east breach, nests 2+, the Deadblock, tiers 3-4, heat upgrades | Later (designed, parked) | — |
+| 5 | **Real co-op** for 2-4 players (networking, lobby, sync; ~2-3 months) | Later | — |
+| 6 | The rest of the 16-24 h arc, then the late game | Later | — |
+
+### Phase 0 sign-off (the director's yes to all 3 checks, 2026-12-04)
+1. **Office Coder (until 22:00, 12-04):** the co-op-ready audit (everything through commands), a command-replay test, a stable-ID test, and the full golden check.
+2. **Coder 2 (PC1)** reviews the option-a line list (Fight, Fronts, Gleaner).
+3. **PC1** re-takes bot 20/60 on the sign-off head.
+4. **The director plays 15 min** on the recode build.
+
+**Golden numbers:**
+- tests all pass
+- bench B/D 3.24
+- tutorial done=True
+- bot 20: ships 11-13, flameouts 0-1, meltdowns 0
+- run.sh verbs pass
+
+Then the recode merges into `main`.
+
+## 3. M1 scope (phase 2)
+**IN:**
+- the 10 building kinds: Drill, Big drill, Belt, Splitter, Inserter, Chest, Forge, Assembler, Lab, Wall
+- the 3 side-1 raiders (Siphon, Glowplug, Knocker) at the size ladder, plus nest 1
+- Engine v03b "Open Bore"
+- HUD v1
+- the loop sounds
+- today's 240 m map, the Gasket wall, smoke-front raids
+- the first 10 minutes (tutorial)
+- fight feel
+
+**OUT:**
+- Smelter, Turntable (after M1), Rack, Combo arm, Seizer
+- the 3-5 km world, the Deadblock
+- music, the sky/night, God Engine reveal details
+- lore beyond on-screen names
+- real co-op
+
+## 4. M1 asset list
+The full list (owner, G grey box / P PS2, file) is in `reports/Lead - Road map (full).md` section 3. M1 is played in G first; P comes only after the director's "fun".
+
+## 5. Departments: now / next / not yet
+All departments are at home; the office is overflow only, and only by a brief that names an item here.
+
+| Dept | NOW | NEXT | NOT YET |
+|---|---|---|---|
+| Coder 1 | Recode sign-off (phase 0) | Third person review (phase 1), then M1 | Features before the recode is on main |
+| Coder 2 | Line-list review (phase 0) | Fight feel on the recode (M1) | — |
+| Systems | M1 numbers: the raid pacing retune (first raid 8-10 min, gaps 5-8 min) | M1 tuning | Tier 3+, outposts, trains |
+| GM | Names the M1 player sees | Keep the World Book current | New lore chapters |
+| Art 2D / 3D | Stage-0 grey boxes for M1 (mirror-X fix, Q7) | Stage 1 PS2 for the M1 set after "fun" | Anything beyond side 1 |
+| UI | HUD v1 for M1 | The HUD juice pass | Late-game screens |
+| Sound | The M1 loop sounds | The M1 mix pass | Music |
+
+## 6. Open decisions (the director)
+- Ladder B (raider size ladder knob): on or off for M1?
+- Turntable after M1 (waits for Systems' cost answer)
+- The relic x-ray heads: step them to match v03b?
+
+## 7. Locked
+See `reports/Studio - Locked.md`. Latest:
+- **coop-before-m1:** co-op-ready only (12-04)
+- **recode first** (c49cef31)
+- Engine v03b Open Bore is the M1 engine
+- no Smelter in M1
+- Turntable after M1
+- third person is the main view
+- the Valheim-size world comes after M1
+
+## 8. Work rules
+- Read this first; every brief names its item here.
+- Plan first, then the director's yes.
+- `main` is the one trunk. Every work branch is cut from `main`, and the Lead merges into `main` at least daily (or says why not). Old joint versions are tags.
+- **Cost gate:** paid credits, GPU time over 30 min, and new 3D production need the Lead's OK and a locked design.
+- A department moving seats (home ↔ office) gets its item list from here.
+- No merges, deletes or force-pushes without the director's yes.
