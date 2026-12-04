@@ -43,3 +43,4 @@
 - [Main POV third person](main-pov-third-person.md) — 3rd person is the main view; iso only for building (12-03)
 - [Rebuild progress](rebuild-progress.md) — sim/view split: GE-rebuild/GE-botrun/GE-coder2 worktrees, Lead commits each day + sends sha, office did plain data + briefs 7-9 (bf39910), third person p1 30db3f1; hand-back Fri 12-04 noon; engine = v03b Open Bore; Lead world-rule calls af46cf1; office Coder till 22:00 12-04 (brief 12 4e1ae53)
 - [PA (personal assistant)](pa-personal-assistant.md) — director's PA "pa" in the studio mailbox (12-04): informs, never orders; one trunk + ROADMAP.md agreed; relayed yes (exact words + time) counts for INTERNAL work, outside/money/deletes still need his own yes
+- [Week plan 5-11 Dec](week-plan-5-11-dec.md) — 1% ~ 400 calls, home account only, Sun 6 Dec 14:45 home PC stop, director-led art in M1; open: recode merge yes

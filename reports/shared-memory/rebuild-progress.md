@@ -32,3 +32,5 @@ The rebuild runs on `coder1/sim-split` in the worktree D:/Game Dev/GE-rebuild. T
 Related: [[pc1-bot-runs]], [[coder-split-and-merge-check]], [[valheim-world-size]].
 
 **12-04 07:30:** the director moved the office Coder's hand-back to **22:00 Fri** (home reset). Home Coder 1 is idle till then. Brief 12 (4e1ae53): office/merge-trial, third person part 2 (Lead calls Q1/Q2: Third default, B = Build/Third, fight key = gun only, HUD and rev follow the gun), M1 grey box import on coder1/m1-greybox, Siphon/Glowplug rigs stretch.
+
+**12-04 17:18 +07 audit:** recode = co-op-ready for the FACTORY only. Recode part 2 (proposed, waiting on the director): modals/pause (pause rule A/B/C asked), tutorial sim-side, sim sounds -> events, per-player state, spill ids, fight Shoot/Strike Cmds (Coder 2), the raid sim into Sim.Step. List: reports/handover/Office Coder - recode audit 2026-12-04.md on coder1/recode-signoff.

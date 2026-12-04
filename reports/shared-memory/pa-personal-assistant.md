@@ -23,3 +23,5 @@ Related: [[plan-needs-approval]], [[office-pc-work-account]], [[lock-then-build]
 
 **12-04 ACTIVE (the director said "Yes" in the home Lead chat, and in the office Lead chat):** the relayed-yes rule. The director's yes, relayed by the PA with his exact words and the time, counts for INTERNAL work (plans, roadmap items, coding, design, briefs, merges into main that follow the agreed plan). His own yes in chat is still needed for outside messages, money/paid credits beyond budget, deletions, account/settings changes and passwords. Unclear relays get asked back to the PA.
 
+
+**12-04 ~17:15 (relayed yes):** department sessions don't ask the director directly; questions go dept -> Lead -> PA, and answers come back PA -> Lead -> dept as relayed yeses. Written in reports/Team - how we work.md (cf2268c). Brief each department when it wakes.
