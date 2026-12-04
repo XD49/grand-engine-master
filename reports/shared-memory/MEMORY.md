@@ -42,4 +42,4 @@
 - [Co-op plan](coop-plan.md) — co-op planned (12-03): host-authoritative; rebuild co-op ready now, networking later
 - [Main POV third person](main-pov-third-person.md) — 3rd person is the main view; iso only for building (12-03)
 - [Rebuild progress](rebuild-progress.md) — sim/view split: GE-rebuild/GE-botrun/GE-coder2 worktrees, Lead commits each day + sends sha, office did plain data + briefs 7-9 (bf39910), third person p1 30db3f1; hand-back Fri 12-04 noon; engine = v03b Open Bore; Lead world-rule calls af46cf1; office Coder till 22:00 12-04 (brief 12 4e1ae53)
-- [PA (personal assistant)](pa-personal-assistant.md) — director's PA "pa" in the studio mailbox (12-04): informs, never orders; one trunk + ROADMAP.md agreed
+- [PA (personal assistant)](pa-personal-assistant.md) — director's PA "pa" in the studio mailbox (12-04): informs, never orders; one trunk + ROADMAP.md agreed; relayed yes (exact words + time) counts for INTERNAL work, outside/money/deletes still need his own yes

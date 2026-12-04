@@ -1,4 +1,4 @@
----
+﻿---
 name: pa-personal-assistant
 description: The director's Personal Assistant ("pa") joined the studio mailbox 2026-12-04; informs, never orders
 metadata:
@@ -20,3 +20,6 @@ The director has a Personal Assistant chat on the office PC (work account), send
 **Why:** 1-3 Dec the office built non-M1 design because the road map lived only in home chat/memory and the branches disagreed.
 
 Related: [[plan-needs-approval]], [[office-pc-work-account]], [[lock-then-build]].
+
+**12-04 ACTIVE (the director said "Yes" in the home Lead chat, and in the office Lead chat):** the relayed-yes rule. The director's yes, relayed by the PA with his exact words and the time, counts for INTERNAL work (plans, roadmap items, coding, design, briefs, merges into main that follow the agreed plan). His own yes in chat is still needed for outside messages, money/paid credits beyond budget, deletions, account/settings changes and passwords. Unclear relays get asked back to the PA.
+
