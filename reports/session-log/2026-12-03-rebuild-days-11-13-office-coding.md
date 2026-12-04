@@ -160,3 +160,11 @@
     - Q4: right-click (or Esc) clears the ghost in Build.
     - Q5: the tutorial adds "B or 1-0: build view".
     - Q6: unchanged.
+- **08:45 item 3 done:** coder1/m1-greybox be213e7. The 10 M1 grey boxes and Wall v3 are in game, view-only.
+  - Golden checks pass. Bot 20 shipped 3180/3630 and bars 150, back in band, so the watch is closed.
+  - Stress: +0.04 ms.
+  - Lead calls:
+    - **Q7 axes:** the code is the truth (Splitter Filter -0.5 = left lane). Keep Bake OFF. **Art 3D (home) mirrors X in Blender and re-exports: OPEN, Art 3D's first home job.**
+    - **Q8:** add a Gasket-row test in WallView to hide the Plinth.
+    - Renderer doubling: make the shapes collider-only if time allows.
+    - Q3-Q5 had not landed yet; I sent a reminder.
