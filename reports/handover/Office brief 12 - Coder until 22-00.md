@@ -99,3 +99,21 @@ Art 3D finished stage 0 for all 10 M1 kinds and Wall v3 (office/art):
 - **Close Unity.** Home Coder 1 resumes from your shas after 22:00.
 
 World rules check: items 1-2 change no sim (rule 1 sim/view split holds); item 2 is player-local view state, co-op ready (rule 6); items 3-4 are view-only and count-driven (rules 1-2), raiders still spawn near a player only (rule 4); item 3 uses the eye-height grey boxes (rule 7).
+
+---
+## Brief 12b (08:55): keep going until 22:00 (the queue after item 3)
+**The director wants the Coder working until 22:00.**
+- Don't hand back early. The 08:45 note was early.
+- Stop only at 22:00, at the office cap (the Office Lead calls it), or if you're blocked. Write a fresh state note then.
+- The XD49 09:00-12:00 window: code edits, compiles and tests are fine. Do the bot runs and long play-mode work after 12:00.
+
+Branch: keep stacking on `coder1/m1-greybox` (one commit per step, golden checks, push, mail one line).
+
+| # | Step | Source | Notes |
+|---|---|---|---|
+| 6 | **Q3-Q5 + Q8** (one commit) | Lead replies 010734, 014459 | Q3: hotkey 1-0 in Third → Build with that ghost. Q4: right-click (or Esc, if it isn't the menu) clears the ghost in Build. Q5: tutorial line "B or 1-0: build view". Q8: the WallView Gasket-row test hides the Plinth. Q7: no code change (Art mirrors X). |
+| 7 | **Item 4: the Siphon/Glowplug rigs** | the plan in your state note; office/art a717a9e9, f73838c0 | Knocker untouched. Option a for Gleaner/Fight lines. |
+| 8 | **The M1 sound swap list** | office-sound c894f28 `reports/Sound - Coder swap list M1.md`, files in `ArtSource/Sound/RaiderSet/` | All of it is DECIDED. Start with item 1, the Knocker tell bug. Volumes and 3D rules are as in the list; play them through `PlayB`. Option a for Gleaner/Fight lines. If you skip a line, note why. |
+| 9 | **Collider-only code shapes** where a model exists | your stress note | Run stress before and after. |
+| 10 | **HUD v1 gap check** | `reports/UI Designer - HUD v1 build spec (for the Coder).md` (night, 10C/10D) + `UI Designer - UI audit and HUD v1.md` | Compare HudV1 and RevGauge with the spec under the new third-person default. Build only the DECIDED spec items that are missing, and list the rest. Check the "too cold to build" message and the build-mode (iso) HUD especially. |
+| 11 | **Closing checks** | — | The golden set, bot 20 x2, `run.sh third`, `run.sh fight`, stress. Then the state note + shas by 22:00, and close Unity. |
