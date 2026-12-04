@@ -116,3 +116,34 @@
 - **Fri 12:00 hand-back:** home Coder 1 resumes from sim-split bf39910 + third-person 30db3f1.
   - Before the merge: Coder 2 reviews the line list, PC1 re-takes bot 20/60, and the director plays 15 min.
   - Then: the sound swap list, Systems M1-T/M1-R bots, the M1 grey boxes (59b9703d), wall v3 (dcd4a9ae), the raider rigs.
+
+## Update 12-04 ~07:30: office departments handed back; office Coder until 22:00 (brief 12)
+- **Director (12-04):** every office department except the Coder is handed back to home. Index: office/lead `reports/Office Lead - Handoff to home 2026-12-04.md`.
+
+  | Dept | Branch | Commit |
+  |---|---|---|
+  | GM | office/gm | dd9903e1 |
+  | Systems | office/systems | a645a6a4 |
+  | Art 2D | office/art | f248808b |
+  | Art 3D | office/art | c51b8973 |
+  | Sound | **office-sound** | 96eaebc0 |
+  | UI | office/ui | a38bef1d |
+
+  - Board history: office-board/history cf75ca4c.
+  - The home department chats haven't been restarted on these handoffs yet.
+- **Director:** the office Coder works until **22:00 today** (the home reset). The hand-back moves from 12:00 to 22:00; home Coder 1 stays idle. Home Coder 1's chat hasn't been told (it's idle and waiting for a sha anyway).
+- **Brief 12** (4e1ae53, mail 20261204-002228):
+  1. Trial merge of sim-split into night on office/merge-trial.
+  2. Third person part 2.
+  3. M1 grey box import on coder1/m1-greybox (59b9703d, dcd4a9ae).
+  4. Stretch: the Siphon/Glowplug rigs.
+  5. Hand-back note + shas by 22:00.
+- **Lead calls on third-person Q1/Q2 (reversible; told to the director):**
+  - Third is the default view, and B toggles Build/Third.
+  - The fight key is the gun only. Drawing it in Build goes to Third.
+  - The HUD follows the gun.
+  - The rev lock and rev gauge follow the gun. Ignite from Third glides to REV and returns.
+- **Open:**
+  - The GM's tower height (home keeps 19.5 m; the lore aligns).
+  - Board cards: Turntable v07 (after M1), M1 building names, Engine v03 "Tall God" (revise), terraces v02.
+  - Merge gates: Coder 2's line list, PC1's bot re-take, the director's 15 min.
