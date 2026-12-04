@@ -117,3 +117,13 @@ Branch: keep stacking on `coder1/m1-greybox` (one commit per step, golden checks
 | 9 | **Collider-only code shapes** where a model exists | your stress note | Run stress before and after. |
 | 10 | **HUD v1 gap check** | `reports/UI Designer - HUD v1 build spec (for the Coder).md` (night, 10C/10D) + `UI Designer - UI audit and HUD v1.md` | Compare HudV1 and RevGauge with the spec under the new third-person default. Build only the DECIDED spec items that are missing, and list the rest. Check the "too cold to build" message and the build-mode (iso) HUD especially. |
 | 11 | **Closing checks** | — | The golden set, bot 20 x2, `run.sh third`, `run.sh fight`, stress. Then the state note + shas by 22:00, and close Unity. |
+
+## Brief 12c (12:25): more queue, before the closing checks
+Steps 9 (fbb0f8d) and 10 (1bd0a81) are accepted. **Move step 11, the closing checks, to the end (~21:00)**, and do these first. They go on the same branch, with the same rules.
+
+| # | Step | Source | Notes |
+|---|---|---|---|
+| 12 | **The sound hooks skipped in step 8** | `reports/Sound - Coder swap list M1.md` (office-sound c894f28) | All DECIDED: siphon_move_loop with the 6-nearest voice cap (random start), the 4 dB dip of the gun and other enemies during a tell, knocker_step_v2 on Knocker steps, knocker_wall_break on a Knocker wall hit. Option a for Gleaner/Fight lines. |
+| 13 | **The M1 bot suite: M1-T and M1-R** | office/systems 5eaa0a36 `reports/explore/Systems - M1 pack v01.md` §5 | Build the two runs in `tools/bot/` (a `run.sh` verb each). Run each on 4 seeds; a run over 20 min only after 12:00. Report the first raid time (target 8-10 min) and the raid gaps (target 5-8 min). **Report only, no tuning.** Hold pay 30 s is PROPOSED: run it both ways if it's a knob. |
+| 14 | **Raider ladder B behind a knob, default OFF** | Locked 12-02 `of-sys-raider-size B`; office/systems 10f6cec9 `Systems - Raider ladder v1 Coder list.md` | Siphon 3 hp, Glowplug 10, Knocker 40 with the front plate at x0.25. **No Seizer** (not M1). Locked says "no build change until home bot runs check fight length + Master downs", so it stays OFF. Run the fight checks (M1-F if the pack has it, otherwise bot 20 + `run.sh fight`) ON vs OFF and report fight length, Master downs and raids held. Option a for fight lines. |
+| 11 | **Closing checks + state note** (moved last) | — | As before, by 22:00. |
