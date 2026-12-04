@@ -137,3 +137,21 @@ Steps 12-14 are accepted. Fix the `run.sh fight` flake first, in the check scrip
 | 16 | **M1-T + M1-R with the preset ON**, 4 seeds | your `run.sh m1t` / `m1r` | Report next to this morning's OFF numbers: first raid, gaps, drill time, hold pay paid out. Report only. |
 | 17 | **M1-W, M1-S, M1-D bot runs** (preset OFF; ON as well if time allows) | M1 pack §5 | Build the `run.sh` verbs and report against the §5 bands. Runs over 20 min are fine now (after 12:00). Report only. |
 | 11 | **Closing checks + state note** | — | ~21:00, as before. |
+
+---
+# Office brief 12e - Coder: back to the recode until 22:00 (home Lead, 2026-12-04 15:37 +07)
+
+The director's top priority (via the PA, msgs 20261204-083459): the recode comes first, before anything else.
+ROADMAP item: phase 0, recode sign-off.
+
+**PAUSE** M1 steps 15-17 (the m1_pack preset, M1-T/R with it on, M1-W/S/D). They are parked, not dropped. Finish the run.sh fight flake fix if it's half done, commit it, then stop M1 work.
+
+Work on `coder1/sim-split`, or a new branch `coder1/recode-signoff` cut from it. Code and tests only; the usual XD49 terms apply.
+
+1. **Co-op-ready audit.** List every place where player input or a view changes sim state directly, not through a `Cmd`. Check the Builder, the HUD windows, the engine rev/shift, the tutorial hooks, the third-person E/Q use and the gun. Fix each one in your own files. For any in Coder 2's files, list it (option a). Report: the file, the line, before and after.
+2. **Command-replay test (new editor test).** Record the commands from a short scripted session (~2 min of sim). Replay them on a fresh sim and check that the end state matches: building IDs, the inventory counts and the engine state. This shows the host-authoritative path is whole. Report pass or fail, and the cause if it fails.
+3. **Stable-ID check.** IDs don't get reused after a building is removed; a save-free restart is fine. Add a test or extend one.
+4. **Full golden check on the stack** (sim-split + third-person), at ~20:30: compile, tests, bench, tutorial, bot 20 (meltdowns 0), plus the run.sh verbs. Report each number against golden.
+5. **State note by 22:00:** shas, what passed, what's open, and anything that's still not a command.
+
+No new features. No M1 tuning. No merges into night or main.
