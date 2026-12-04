@@ -186,3 +186,9 @@
   - 14: raider ladder B behind a knob, OFF, with ON vs OFF fight checks
   - 11: closing checks, moved to the end
 - **12:47 step 12:** 48c60ec, the 4 sound hooks (SOUND12 PASS). Step 9 correction: the real gain is renderers 12948 -> 9340 and frame 3.81 -> 3.64 ms.
+- **13:45 step 13:** 5029cc3, `run.sh m1t` / `m1r` on 4 seeds, report only. **Raids are far sparser than the M1 pack targets:**
+  - First raid at 12:00 on all 4 seeds (target 8-10; the `first_raid_by_min` knob is 12).
+  - Gaps average 18.8 min, all 8 over 12 (target 5-8).
+  - M1-T timings are OK (ship 0:50, belt 3:13-3:35, research 7:05-7:55), except the drill at 4:22-4:51 vs 3:30.
+  - Hold pay is not a knob.
+  - **OPEN: a raid-pacing retune for Systems (home) with the director. Not briefed to the office.**
