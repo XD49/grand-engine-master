@@ -175,3 +175,4 @@
   - 9: collider-only shapes
   - 10: the HUD v1 gap check
   - 11: closing checks + note
+- **12:07 step 6:** m1-greybox 11ada7f, Q3/Q4/Q5/Q8. Q4 uses Esc to clear the ghost, because right-click already removes buildings in Build. Golden checks OK.
