@@ -1,0 +1,55 @@
+{
+  "dept": "art",
+  "details": [
+    "Function check: ALL PASS. Nothing on the play floor moved, the 1-3-4-2 rite, stairs, Pulpit, lever and the Turntable/bot spots all work, and every course is narrower than the one below, so it reads as a pyramid at 110 m.",
+    "One real gameplay cost (Systems): the taller body hides about 31 m of ground behind it in the build view (19 m today). Systems' fix is a fade: the body goes see-through when your cursor or the Master is behind it (picture 2, bottom right). It's one code feature plus Art materials. Tell me with your answer whether to add it.",
+    "What changes in the look: the machinery mostly moves inside the stone or up to the summit, so from far away it reads as a stone pyramid crowned by the towers and the Governor, rather than machines on steps.",
+    "NEW, picture 3: the three states on this shape, GM approved in round 2. Ice chokes 3 channels per flank at the start (S0), they stain dry and hot (S1), and coolant runs down them from T5 (S2). The channels never cross the centre line, the court, the stairs or the Pulpit.",
+    "If it should feel bigger still, GM's next step is a wider base (1.5× to 2×). That moves every gameplay point, so GM left it for you.",
+    "Terraces v02 stays a milestone (git tag engine-terraces-v02) if you prefer it. Next for Art on this shape: ruin v04, held until you answer this card.",
+    "Grey box: no carvings, murals or textures yet. Blender Eevee, no AI, no credits."
+  ],
+  "images": [
+    {
+      "caption": "The full sheet: terraces v02 vs v03 at the same cameras, elevation, section, summit plan (the Turn), crane moment, function check.",
+      "src": "img/art-engine-v03-tallgod-sheet.jpg"
+    },
+    {
+      "caption": "v03: from the south at 110 m, at eye height, the build view, and the build view with the fade.",
+      "src": "img/art-engine-v03-tallgod-views.jpg"
+    },
+    {
+      "caption": "States on v03 (GM approved states v02): S0 frozen ruin, S1 dry and hot, S2 coolant running; the water reads as white threads at 110 m.",
+      "src": "img/art-engine-v03-tallgod-states.jpg"
+    }
+  ],
+  "note": "Director (in chat): likes it, looks very grand, but it's still hard to see at a glance that it's an engine. Explore more: carve around the pistons to show the machinery inside, and check that the crown can still turn without hitting the exhaust pipes. GM is speccing the carved variant and Art is running the crown clearance check. Ruin v04 stays on hold.",
+  "options": [
+    {
+      "detail": "",
+      "id": "approve",
+      "label": "Yes: this is the Grand Engine, at this size"
+    },
+    {
+      "detail": "",
+      "id": "wider",
+      "label": "Yes, and make the base wider too (moves gameplay points)"
+    },
+    {
+      "detail": "",
+      "id": "back",
+      "label": "No: go back to terraces v02"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on it)"
+    }
+  ],
+  "order": 1,
+  "question": "Is this the bigger Grand Engine you wanted?",
+  "report": "office/art 8bd85f58 shape + a83701cd states (GM Engine v03 vision spec c11d3f3e + amendment 1 d47aac83; GM round 2 APPROVED both)",
+  "status": "revise",
+  "summary": "This is the next draft you asked for, with GM given full creative control to make the Grand Engine feel vast. Each face is one engine stood on end: the body now rises steeply (about 57°) to the crown seat at 22 m, and the top reaches about 34 m (terraces v02 was 13.2 m and about 25 m). It has 32 stone courses above the old terraces. The four towers moved from the corners to the summit, one per face around the Governor; from above they make the Turn. The cranes fold into wells in those towers and lower their chains 22 m. Cylinder 1 stands open in the Heart Court so you can see a piston working. The floor you walk on is exactly the same as terraces v02, so walking distances don't change. GM approved it in round 2. Picture 1 is the full sheet (terraces v02 on the left of each pair, v03 on the right, same cameras), and picture 2 is v03 alone: from the south, at eye height, the build view, and the build view with the fade.",
+  "title": "Grand Engine v03, the bigger draft (GM's vision, \"Tall God\" blockout v02, GM approved)"
+}

@@ -1,0 +1,59 @@
+{
+  "choice": "fix",
+  "decidedAt": "2026-12-04",
+  "dept": "art3d",
+  "details": [
+    "A, ore buckets on an overhead cable: steel lattice towers carry the buckets over the yard. GM: the clearest 'feeding line'.",
+    "B, ore carts on rails through tunnel portals: low and grounded, reads like a mine. GM: it foreshadows the trains and the Line.",
+    "C, an ore bin with pour chutes, a wagon and a yard crane: the most vertical, with the biggest silhouette. GM: it ties best to the Jib.",
+    "No single pick from Art 3D or GM: the choice is yours. GM's production note: keep the stripe to danger and hand points only (hooks, cranks, boom tips), and leave container rims bare steel, so the stripe keeps its meaning.",
+    "Still a flat-shaded mock-up: no paint wear or textures. The hooded Master is a PLACEHOLDER (his look waits on your story pick)."
+  ],
+  "images": [
+    {
+      "caption": "A / B / C: third person at 0 s and 2.5 s, and the build view.",
+      "src": "img/art3d-logistics-v03-sheet.jpg"
+    },
+    {
+      "caption": "A: ore buckets on an overhead cable (5 s loop).",
+      "src": "img/art3d-logistics-v03-A.gif"
+    },
+    {
+      "caption": "B: ore carts on rails, tunnel portals (5 s loop).",
+      "src": "img/art3d-logistics-v03-B.gif"
+    },
+    {
+      "caption": "C: ore bin + pour chutes, wagon, yard crane (5 s loop).",
+      "src": "img/art3d-logistics-v03-C.gif"
+    }
+  ],
+  "note": "Answered in chat on 12-04: none of A, B or C. Ore moves on belts. Belts are flat on the ground so the player can walk on them, like Factorio. We make ours different somewhere else: explore the inserters and other handling machines. You liked the look of the small crane in C. Your idea for crane gameplay that rebuilds the engine has gone to GM, Systems and Art 3D for frank views.",
+  "options": [
+    {
+      "detail": "",
+      "id": "a",
+      "label": "A: buckets on an overhead cable"
+    },
+    {
+      "detail": "",
+      "id": "b",
+      "label": "B: carts on rails"
+    },
+    {
+      "detail": "",
+      "id": "c",
+      "label": "C: chutes + yard crane"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Mix or change: say what (or draw on it)"
+    }
+  ],
+  "order": 2,
+  "question": "Which way should ore move through the factory?",
+  "report": "reports/art/logistics-mockup-v03/log.md (office/art 438697d)",
+  "status": "decided",
+  "summary": "Your v01 note: 'It is very nice but it looks just like factorio lol'. Art 3D made 3 options with our own look: the Master's forged grey bolted steel with the hazard stripe, frost and ash around a warm yard, and ore heaped high. All 3 run the same loop: ore, then Jib 1, then the 2x2 machine, then Jib 2, then out. GM approved this version in review round 2 (round 1 sent back 6 fixes: no brass, rust or wood; bolted plates; a cold world; ore that reads). Picture 1 shows all 3 in third person (0 s / 2.5 s) and the build view; pictures 2-4 are the 5 s loops.",
+  "title": "Logistics mock-up v03: A buckets / B carts / C chutes + crane (GM approved)"
+}

@@ -1,0 +1,55 @@
+{
+  "choice": "deadblock",
+  "decidedAt": "2026-12-03T09:30:00.000Z",
+  "dept": "gm",
+  "details": [
+    "Also considered (weaker): Crankcase (a factory part may want it), Tongs (sounds small, plural), Breaker (clashes with power words), Grapnel (too close to the Drag anchor gadget), Crusher (generic).",
+    "Keep 'Seizer' is still an option."
+  ],
+  "images": [
+    {
+      "caption": "The new look (DECIDED): the low crawler, claws up, firebox door in the chest.",
+      "src": "img/art-seizer-v1-refined-v02.png"
+    }
+  ],
+  "note": "Director in chat: option 1, Deadblock.",
+  "options": [
+    {
+      "detail": "It IS a dead Ancient engine block that walks: the lore in one word",
+      "id": "deadblock",
+      "label": "Deadblock"
+    },
+    {
+      "detail": "The claws go up like a rail breakdown crane's jibs; it wrecks your walls. A doer word, like Knocker",
+      "id": "wrecker",
+      "label": "Wrecker"
+    },
+    {
+      "detail": "Its claw swing is a bell crank's lever motion: an engine part made a beast (needs a codex line)",
+      "id": "bellcrank",
+      "label": "Bellcrank"
+    },
+    {
+      "detail": "A machine's gripping claw (dog clutch) and a low four-legged hunter. 'The Dog' sounds heavy in a raid call",
+      "id": "dog",
+      "label": "Dog"
+    },
+    {
+      "detail": "",
+      "id": "keep",
+      "label": "Keep Seizer"
+    },
+    {
+      "detail": "GM writes another round (~0.5%)",
+      "id": "more",
+      "label": "More options"
+    }
+  ],
+  "order": 1,
+  "question": "Which name fits the new look?",
+  "recommended": "deadblock",
+  "report": "reports/explore/GM - Seizer new names v01.md (office/gm 8e8d6c9)",
+  "status": "decided",
+  "summary": "You said the name Seizer no longer matches the new look (the low crawler with raised crab claws, built around a dead Ancient engine). GM wrote 10 names, all within the 11-character limit and checked for clashes with existing names. These are the top 4. 'A seized face' stays as the word for its grab whatever you pick. Nothing has been renamed yet: after you pick, renaming every doc is a small job (~0.3%).",
+  "title": "A new name for the Seizer (new look)"
+}

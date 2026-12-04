@@ -1,0 +1,49 @@
+{
+  "choice": "c125",
+  "decidedAt": "2026-12-03T15:51:50.734Z",
+  "dept": "art",
+  "details": [
+    "v05 height: crown 9.50 m tall, top 22.70 m, towers 7.10 m above it.",
+    "+25% (ART PICK): crown 11.88 m tall, top 25.08 m, towers 4.72 m above. The crown stands clear between the towers.",
+    "+50%: crown 14.25 m tall, top 27.45 m, towers 2.35 m above. The Governor balls touch the back towers' outline from the front, so it starts to read as one block. If you want +50%, Art would raise the towers about 2 m too.",
+    "The beam reads at all 3 heights. From the Pulpit, the crown sits mostly behind the crosshead stack at every height, and the towers dominate that view.",
+    "Still open: the beam (D4) and the Governor balls (D3b). Should they count as signed with crown E?",
+    "Next after your pick: the detail paint-overs (Ancient stone + dark bronze, heavy cast iron, a mix), about 1%."
+  ],
+  "images": [
+    {
+      "caption": "Three crown heights with the tall towers: ground, Pulpit, far front, beam on, silhouette.",
+      "src": "img/art-engine-greybox-v06.png"
+    }
+  ],
+  "note": "+25% but tower lower height. Crown locked at +25%; tower height follows on the v07 card.",
+  "options": [
+    {
+      "detail": "Art's pick",
+      "id": "c125",
+      "label": "+25% crown (25.1 m top)"
+    },
+    {
+      "detail": "",
+      "id": "c150",
+      "label": "+50% crown, towers raised ~2 m"
+    },
+    {
+      "detail": "",
+      "id": "c100",
+      "label": "Keep the v05 crown height"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Which crown height?",
+  "recommended": "c125",
+  "report": "reports/board/img/Art - Engine grey box v06.png (office/art aaf4b8e)",
+  "status": "decided",
+  "summary": "Your pick on the silhouettes: keep crown E, take pick 4's tall towers, and make the crown higher with the same design. The base is the signed v05 (1.25x flywheel), unchanged. TOWERS (still DRAFT): the same 4 corners, still down to step 2, heavier round shafts (radius 2.0 m) with 5 bands and wide flat caps; top 29.8 m. CROWN E: same ribs, wide base, hoops and hollow post; only the ribs stretch. Three heights side by side, from the ground, from the Pulpit, far front at 110 m, with the beam on, and as an all-black silhouette.",
+  "title": "Engine grey box v06: tall towers + a taller crown E"
+}

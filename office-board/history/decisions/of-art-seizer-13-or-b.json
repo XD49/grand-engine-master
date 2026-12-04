@@ -1,0 +1,47 @@
+{
+  "choice": "mix",
+  "decidedAt": "2026-12-02T19:41:44.386Z",
+  "dept": "art",
+  "details": [
+    "Concept 13: a long, low hulk like a dead whale or tortoise, the hump of cylinder heads running down its back, the violet firebox at the front top. Siphons climb its back with lanterns to feed it. It reads as a wreck that walks, and it is its own shape: nothing else in the game is long and low at 9 m.",
+    "Crab B: a wide low body on many legs, both seize arms raised high and open. The ~4 m grab reach is the first thing you see. The Seizer fight v2 (decided) is built on those arms: break the two arm couplings and it can't seize or throw.",
+    "Concept 13 has no clear arms, so taken alone it loses the seize read and the arm-coupling part of the fight.",
+    "Mix (Art's pick): concept 13's long hulk body, the Siphons climbing its back to feed it (the feed chutes become the climbing route: shoot the climbers or the chutes), plus B's two raised seize arms at the front. The fight v2 stays as decided.",
+    "Next step for any choice: Art makes a Codex refined sheet (turnaround with the Master, build measures), then a card, then the Blender stage 1 model at a GPU window."
+  ],
+  "images": [
+    {
+      "caption": "Concept 13, Feeding the Seizer (Codex base + Art pass): the one you love",
+      "src": "img/gallery-13-feeding-the-seizer-v01.png"
+    },
+    {
+      "caption": "Crab B, 3/4 side + front (Codex base + Art pass): the one you picked",
+      "src": "img/codex-seizer-design5-artpass-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Long low hulk with Siphons climbing its back to feed it, and two seize arms raised at the front. The fight v2 stays as decided. E.g. the hump of cylinder heads runs down a 9 m back; the arms open 4 m out at the front.",
+      "id": "mix",
+      "label": "Mix: concept 13's body, B's raised arms"
+    },
+    {
+      "detail": "No raised arms. The fight v2 needs a new way to show the seize and a new second weak part instead of the arm couplings.",
+      "id": "c13",
+      "label": "Switch to concept 13 as it is"
+    },
+    {
+      "detail": "As picked. Concept 13 stays a mood picture for the nest.",
+      "id": "b",
+      "label": "Keep crab B"
+    }
+  ],
+  "order": 1,
+  "question": "You love concept 13's Seizer but already picked the crab (B). Which way should Art go?",
+  "recommended": "mix",
+  "report": "Concept gallery picks (director note on 13) + of-art-seizer-design + of-sys-seizer-fight",
+  "status": "decided",
+  "summary": "In the gallery you wrote: 'I love this seizer design.. but I already approve the crab one.. what should we do ??' Nothing is built yet (the Seizer model waits for its refined sheet), so changing costs only a Codex round. The two are close in spirit: both are a rust giant with a hump of round dead cylinder heads and a violet firebox. They differ in body and arms.",
+  "title": "Seizer: the crab you picked, or the gallery's hulk (concept 13)?"
+}

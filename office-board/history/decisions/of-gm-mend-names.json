@@ -1,0 +1,49 @@
+{
+  "choice": "dark-crank-stitch",
+  "decidedAt": "2026-12-02T23:10:28.903Z",
+  "dept": "gm",
+  "details": [
+    "The state: \"The engine is dark.\" GM avoids \"cold\" (the sleeping state), \"seized\" (the Seizer) and \"the Stall\" (an age name).",
+    "The relight: \"Tap F: crank the engine.\" When it catches: \"It caught.\" On a miss: \"Again.\"",
+    "The mend: \"Feed parts to stitch the crack.\" · \"Stitched 40%\". Other names: Refit (plainer, says nothing about cracks) or Overhaul (sounds like one big job).",
+    "Lore idea: the Grand Engine already has old Ancient stitch rows, as a quiet codex find: \"This god was cracked before. Someone mended it.\"",
+    "Art's notes on the picture: the relight scene's deck grate reads brass and its lectern is a plain box. Both get fixed if this goes ahead.",
+    "Never on screen: GAME OVER, crack counts, or shop words like \"repair\". UI sets the final words."
+  ],
+  "images": [
+    {
+      "caption": "The mend (idea only): 1 pins across the crack, old stitch rows nearby; 2 the Master cranks the dark engine at the flywheel.",
+      "src": "img/art-mend-stitch-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "GM's set, as above.",
+      "id": "dark-crank-stitch",
+      "label": "Dark, Crank, Stitch"
+    },
+    {
+      "detail": "Dark, Crank, then Refit for the parts mend.",
+      "id": "refit",
+      "label": "Same, but Refit"
+    },
+    {
+      "detail": "Dark, Crank, then Overhaul.",
+      "id": "overhaul",
+      "label": "Same, but Overhaul"
+    },
+    {
+      "detail": "For example Cracked instead of Dark.",
+      "id": "fix",
+      "label": "Change: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Name the three steps when the engine cracks to 0%: Dark, Crank, Stitch?",
+  "recommended": "dark-crank-stitch",
+  "report": "reports/explore/GM - The mend names v01.md (branch office/gm)",
+  "status": "decided",
+  "summary": "When the engine cracks to 0%, everything stops (Locked). You already picked the hand-crank restart. Now the steps need screen words. GM's set: the engine goes DARK, you CRANK it at the Pulpit to relight it, then feed parts to STITCH the crack. Metal stitching is the real repair for cracked cast iron: pins set one by one across the crack. Art drew it: a bright new pin row next to old, worn rows the Ancients left.",
+  "title": "The mend: what the player calls it"
+}

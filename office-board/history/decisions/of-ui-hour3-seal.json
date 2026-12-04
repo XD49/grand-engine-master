@@ -1,0 +1,45 @@
+{
+  "choice": "a",
+  "decidedAt": "2026-12-02T20:26:14.559Z",
+  "dept": "ui",
+  "details": [
+    "Both options: one line in the hint slot, once, never in a fight or a rev. No number, no timer.",
+    "UI's advice: show the line when the bar can be used (~195 min, Systems' hold), not when it is earned, so the HUD never shows a bar that doesn't work.",
+    "The win line copies the decided form: \"North side open.\"",
+    "Side 3's direction is not decided yet."
+  ],
+  "images": [
+    {
+      "caption": "UI's mock: the hint line (top), A the big map with seal marks (left), B the compass pulse (right).",
+      "src": "img/ui-hour3-side3-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "The big map marks each seal as open, can open or shut, and the seal glows in the world. Nothing new on the HUD.",
+      "examples": [
+        "Keeps the compass for raids only, as decided",
+        "UI's pick"
+      ],
+      "id": "a",
+      "label": "A: Map and world only"
+    },
+    {
+      "detail": "With the line, the compass shows for ~4 s with the new seal on it, then hides.",
+      "examples": [
+        "Points the way at once",
+        "Breaks the decided rule: compass only during a raid"
+      ],
+      "id": "b",
+      "label": "B: One compass pulse"
+    }
+  ],
+  "order": 5,
+  "question": "When the second pry bar can open a new seal, how should the player find it?",
+  "recommended": "a",
+  "report": "wt-ui/reports/board/img/UI Designer - Hour 3 side 3 opens v01.png",
+  "status": "decided",
+  "summary": "In hour 3 a second pry bar opens a third side. Both options show one plain line in the hint slot, once: \"A second pry bar. The north seal will give.\" (\"north\" is only a sample). The choice is how the player finds the seal.",
+  "title": "Hour 3: showing the third seal"
+}

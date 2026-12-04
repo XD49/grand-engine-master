@@ -1,0 +1,55 @@
+{
+  "choice": "g",
+  "decidedAt": "2026-12-03T17:01:31.902Z",
+  "dept": "art",
+  "details": [
+    "ART PICK: G, the broken ring. Thick straight arms round a ringed hub; the outer ring is four separate arcs, so no arm crosses a ring. It reads at 16 px, carves cleanly, casts as one piece, and you can draw it from memory in 3 seconds.",
+    "Second choice: C, the tick turn. 16 chisel ticks instead of a ring and a notch at the top. It ties straight to the Run walls.",
+    "Out: A, B and D. A cross through a ring with the arms going past it is the Celtic / sun-cross shape, also used as a hate symbol. Thick arms don't fix that.",
+    "E (four bores) is the least cross-like, but it reads as a molecule or game pad and is fussy at 16 px. F is the busiest; best kept for carvings, not the logo.",
+    "Office note on G: a circle broken into four arcs round a plus is also the classic gun-sight / crosshair icon. G's thick arms and ringed hub push it away from that, but please judge it at the small size. C doesn't have that risk.",
+    "All options: arms straight and square-ended only (never bent or hooked). Before it's final, a proper trademark and symbol search is needed.",
+    "Also open (GM's story card): the name 'the Turn' and its meaning are PROPOSED."
+  ],
+  "images": [
+    {
+      "caption": "7 shapes x flat mark, icon, 0-4 lit, carved, cast bronze, title lock-up, with look-alike risk notes.",
+      "src": "img/art-emblem-turn-v01.jpg"
+    }
+  ],
+  "note": "I like it. Please make sure it doesnt resemable anything",
+  "options": [
+    {
+      "detail": "",
+      "id": "g",
+      "label": "G: the broken ring (Art's pick)"
+    },
+    {
+      "detail": "Art's second",
+      "id": "c",
+      "label": "C: the tick turn"
+    },
+    {
+      "detail": "",
+      "id": "f",
+      "label": "F: the Run rosette"
+    },
+    {
+      "detail": "",
+      "id": "e",
+      "label": "E: the four bores"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Mix or change: say what (or draw on it)"
+    }
+  ],
+  "order": 2,
+  "question": "Which shape for the Turn emblem?",
+  "recommended": "g",
+  "report": "reports/board/img/Art - Emblem the Turn v01.png (office/art 2b26482)",
+  "status": "decided",
+  "summary": "Your note: 'the symbol needs to be iconic.. it will be our Branding'. GM's story (PROPOSED): the Turn is one god turning through its four strokes; seen from above, the Grand Engine IS the Turn. The Master never carves it; he lights one arm per face he wakes, so it is also the progress meter (0-4 arms lit), the title screen and the save icon. Art drew 7 shapes by hand (no AI). Each is shown as a flat mark, a 32/16 px icon, lit 0-4, carved at mural scale, cast in dark bronze, and next to the title (the title text is a placeholder).",
+  "title": "Emblem v01: the Turn, 7 shapes for the brand mark"
+}

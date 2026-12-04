@@ -1,0 +1,60 @@
+{
+  "choice": "a",
+  "decidedAt": "2026-12-03T19:34:09.769Z",
+  "dept": "art3d",
+  "details": [
+    "GM's advice, not a pick: A. The bigger rims and alternating turns read as a gear train on a works floor, the tongs read better, and a corner drop is a clean quarter turn. In B the right-hand corner Turntable carries the item 270°, the long way round, and the smaller rings look more like valve handwheels.",
+    "Systems also prefers A. Both are legal rules: A needs no placement rule (the spin direction comes from the tile, like a chessboard), and B needs no sync.",
+    "Speeds (Systems, PROPOSED, Factorio as reference): Crude 1 tong + counterweight 0.4 items/s (Burner) → Second tong 0.8 (Inserter) → Third tong 1.2 (Long-handed) → Full ring, 6 tongs, 2.4 (Fast). Later, Wide tongs (2 items per tong) gives 4.8. Full ring and Wide tongs get a test-bot check first. Never 4 tongs.",
+    "Sizes: hub 1.22 m, top 1.36 m, under the Master's 1.6 m eye line (the white line). Tong head 0.24 m.",
+    "Lore (GM): the Master copied the engine's Governor, the crown's level-turning ring. The name Turntable is already signed.",
+    "Flat-shaded Blender Eevee mock-up, no credits. The Master is a grey placeholder. Belts are simplified (items appear just before each grab)."
+  ],
+  "images": [
+    {
+      "caption": "Main sheet: close-up with the 1.6 m line, build view, 90° corner, wide view, tiers 1+weight / 2 / 3 / 6.",
+      "src": "img/art3d-turntable-v03-sheet.jpg"
+    },
+    {
+      "caption": "A meshing (left) vs B same way (right): a row of 4 and a corner pair, with the closest pass for each.",
+      "src": "img/art3d-turntable-v03-AB-sheet.jpg"
+    },
+    {
+      "caption": "Loop: a row of 4, A vs B.",
+      "src": "img/art3d-turntable-v03-row-AB.gif"
+    },
+    {
+      "caption": "Loop: corner pair, A vs B (in B the right one goes 270° the long way).",
+      "src": "img/art3d-turntable-v03-corner-AB.gif"
+    },
+    {
+      "caption": "Loop: one Turntable close up, 3 tongs.",
+      "src": "img/art3d-turntable-v03-close.gif"
+    }
+  ],
+  "note": "I like most of it already. .. only the dropping sequence. Doesnt need to rush .. can wait for the ore to rotate over the destination first and extend the arm out abit so it feels like a drop more",
+  "options": [
+    {
+      "detail": "",
+      "id": "a",
+      "label": "A: meshing, like gears (GM + Systems)"
+    },
+    {
+      "detail": "",
+      "id": "b",
+      "label": "B: all turn the same way"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on it)"
+    }
+  ],
+  "order": 1,
+  "question": "Should neighbouring Turntables mesh like gears (A) or all turn the same way (B)?",
+  "recommended": "a",
+  "report": "office/art 070cf4da, reports/art/turntable-v03/log.md (Systems Turntable rules v02 94925bf5; GM Turntable v01 99534e78)",
+  "status": "decided",
+  "summary": "This is your Turntable as the only item mover, on one 1×1 tile, mocked up both ways you asked for. The ring stays inside its own tile; only the tongs on hinged fingers reach the next tile, to grab and to drop. It turns at a fixed 2.5 s per turn, and tiers only add tongs (your Factorio-referenced idea). In A, neighbours turn opposite ways like gears; in B every Turntable turns clockwise, so its ring must be smaller (0.35 m instead of 0.45 m) to stay clear. Art 3D checked every frame: neither version clashes. GM approved both in round 1. Picture 1 is the main sheet (close-up, build view, 90° corner, wide view, tier strip), picture 2 compares A and B, and pictures 3-5 are loops.",
+  "title": "Turntable v03: meshing (A) vs same way (B), 1×1 (GM approved)"
+}

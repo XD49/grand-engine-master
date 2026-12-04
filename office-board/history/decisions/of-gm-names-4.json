@@ -1,0 +1,75 @@
+{
+  "choice": "seizer",
+  "decidedAt": "2026-12-02T18:06:35.898Z",
+  "dept": "mechanist",
+  "details": [
+    "Lore: a dead Ancient engine block the Siphons dragged out of the smoke and gave scrap legs. The swarm feeds it stolen fire through a firebox door in its chest, and it guards the nest in return.",
+    "Game: it grabs a building or a belt in reach, and that machine stops (shown as a lock, with no number) until you hit it off or kill it. Hit the firebox door, or kill the Siphons feeding it, and it slows down and goes cold.",
+    "Art: a long body with a high hump of dead cylinder heads, bolted scrap legs and hooked arms. Its one light is the open firebox door. The violet colour for that light goes on Art's colour card, not this one.",
+    "On screen: as with every enemy, the name appears only in the codex. The HUD uses the normal spike marker. The example lines below are codex lines.",
+    "Names we avoid: Governor (used by the crown), Backdraught (the draft name for the final rush), Sump and Crankcase (kept for the nest name)."
+  ],
+  "images": [
+    {
+      "caption": "You asked what it looks like: Seizer final look v01. About 9.5 m tall, 5 m wide, 9 m long, a walking engine block with a high hump. The violet firebox door at chest height is its weak spot. Next pass: arms wider (about 4 m out, its grab reach) so the door shows from the side.",
+      "src": "img/art-seizer-final-look-v01.png"
+    },
+    {
+      "caption": "Size chart: the giant next to the Master (1.8 m) and the 4 m wall.",
+      "src": "img/art-raider-size-chart-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "An engine seizes when a part locks and it stops dead. That is what this giant does to your machines: plain, and it names the threat the way Siphon and Knocker do. E.g. \"The Seizer: a dead engine the swarm feeds with stolen fire. What it grabs stops turning.\"",
+      "id": "seizer",
+      "label": "The Seizer"
+    },
+    {
+      "detail": "The big end is the heaviest moving part on a con-rod. Plain, and it ties to the Glowplug's con-rod legs, but it says only how big it is, not what it does. E.g. \"The Big End: the heaviest thing the swarm drags. It lies at the nest's heart.\"",
+      "id": "bigend",
+      "label": "The Big End"
+    },
+    {
+      "detail": "Hydrolock is a real engine fault: liquid fills a cylinder, the engine locks and its rods bend. It names the threat too, but it's a harder word to read in the codex or say aloud. E.g. \"The Hydrolock: it drowns what still turns and holds it still.\"",
+      "id": "hydrolock",
+      "label": "The Hydrolock"
+    }
+  ],
+  "order": 3,
+  "question": "What do we call the 8-10 m nest guard?",
+  "recommended": "seizer",
+  "report": "reports/world-book/05b - Giant rung (PROPOSED).md (branch office/gm)",
+  "status": "decided",
+  "summary": "The giant rung is now in the game (size card B): an 8-10 m walking engine block that guards each nest from the second nest on. It grabs a building and stops it until you drive it off. It needs a name. Like the Siphon and the Knocker, the name is an engine word for what it does to you.",
+  "table": {
+    "columns": [
+      "",
+      "Seizer",
+      "Big End",
+      "Hydrolock"
+    ],
+    "rows": [
+      [
+        "Engine meaning",
+        "A part locks solid and the engine stops",
+        "The heaviest end of a con-rod",
+        "Liquid in a cylinder locks the engine"
+      ],
+      [
+        "Says what it does to you",
+        "Yes: it locks your machines",
+        "No: size only",
+        "Yes, the same as Seizer"
+      ],
+      [
+        "Easy to read and say",
+        "Yes",
+        "Yes",
+        "Harder"
+      ]
+    ]
+  },
+  "title": "A name for the giant nest guard"
+}

@@ -1,0 +1,42 @@
+{
+  "dept": "art3d",
+  "details": [
+    "Checks: link lengths never change; peak height 1.585 m (under the 1.6 m limit); the corner pair never clashes (closest pass: tongs 0.37 m apart).",
+    "Systems: the drop timing and speeds are unchanged; the hub is 12 cm higher, but only visually.",
+    "GM's notes for the production model: darker teeth so the crown looks less busy from above, and a small 6 cm settle at the corner to tidy.",
+    "Grey box, flat-shaded Blender Eevee, no AI, no credits. The loops are shown at a lower frame rate to keep them light."
+  ],
+  "images": [
+    {
+      "caption": "Six frames of the drop with top-down diagrams (yellow arc = crown teeth), v06 vs v07 mid-hold, the drive close-up, the corner pair at its closest pass, the parts table.",
+      "src": "img/art3d-turntable-v07-sheet.jpg"
+    },
+    {
+      "caption": "v05 (stretching finger), v06 (rigid arm + sliding rod), v07 (chain tong + toothed drive), same camera.",
+      "src": "img/art3d-turntable-v07-compare.gif"
+    },
+    {
+      "caption": "v07 close-up loop: the drum pays out the chain and the jaws drop the bar.",
+      "src": "img/art3d-turntable-v07-close.gif"
+    }
+  ],
+  "options": [
+    {
+      "detail": "goes on to the production model",
+      "id": "approve",
+      "label": "Yes: this is the Turntable"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on it)"
+    }
+  ],
+  "order": 1,
+  "question": "Does the Turntable arm look like a real machine now?",
+  "recommended": "approve",
+  "report": "office/art 0f27b251, reports/art/turntable-v07/log.md (GM round 1 on v06 NOT APPROVED; round 2 APPROVED)",
+  "status": "pending",
+  "summary": "Your fix to v05: \"make the arm stay the same length ... realistically mechanic as much as possible.\" The stretching finger is gone. The arm is now two rigid links (0.42 m each) on pins with an elbow; their length never changes. In v06 the tong still slid down on a telescoping rod, which GM said still read as stretching, so in v07 the tong hangs on a short chain from a small winch drum under the wrist. The drum visibly turns as it pays the chain out to drop the bar, and two guide prongs stop the tong swinging. GM also asked that every joint has a visible reason to move: a fixed toothed crown sits over the hub, and pinions on each hinge pin roll along its teeth, swinging the shoulder, while a roller chain along the first link turns the elbow. The hold over the target and the drop timing are the same as v05. GM sent v06 back once and approved v07 in round 2. Picture 1 is the sheet (six frames of the drop, each with a top-down diagram; v06 vs v07; the drive close-up; the corner pair), picture 2 shows v05, v06 and v07 side by side, and picture 3 is the v07 close-up loop.",
+  "title": "Turntable v07: fixed-length arm, chain tong, visible drive (GM approved)"
+}

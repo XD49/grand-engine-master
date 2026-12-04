@@ -1,0 +1,52 @@
+{
+  "choice": "sump",
+  "decidedAt": "2026-12-02T20:42:04.693Z",
+  "dept": "gm",
+  "details": [
+    "A Sump (GM's pick): an engine's drained oil pools in the sump. The Siphons drain your fuel, and it all runs down to their sump, a camp round a fire kept for generations. On screen: \"Sump\", \"Sump cleared\".",
+    "B Ash pit: the pit under a boiler's grate. Generations of stolen fire left the ash so deep that the ground still holds the heat. It ties in with tier 3 Clinker.",
+    "C Crankcase: the Siphons squat inside a broken Ancient crank housing. Risk: it ties the nest to the Ancients before D4 (who the Siphons are) is answered.",
+    "The nest's look still waits on the Frostpunk fix: a crooked scrap line, never a ring."
+  ],
+  "images": [
+    {
+      "caption": "Art's ch5 nest row with the three name panels",
+      "src": "img/gm-nest-name-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "A siphon drains, and it runs to the sump. Short on every screen.",
+      "examples": [
+        "Sump cleared",
+        "The Sump"
+      ],
+      "id": "sump",
+      "label": "A Sump"
+    },
+    {
+      "detail": "Points at the Warm Crater; ties in with Clinker.",
+      "examples": [
+        "The Ash Pit"
+      ],
+      "id": "ashpit",
+      "label": "B Ash pit"
+    },
+    {
+      "detail": "A dead Ancient housing. Answers D4 early.",
+      "examples": [
+        "The Crankcase"
+      ],
+      "id": "crankcase",
+      "label": "C Crankcase"
+    }
+  ],
+  "order": 12,
+  "question": "What is the nest called on screen and in the codex?",
+  "recommended": "sump",
+  "report": "reports/explore/GM - Nest name (G1).md",
+  "status": "decided",
+  "summary": "The nest needs one plain engine word. \"Burrow\" never goes on screen, and \"Firebox\" is ruled out because it is the Seizer's door. All three options fit UI's length limits. The fight and the Warm Crater twist don't change. Everything is PROPOSED.",
+  "title": "The nest's name"
+}

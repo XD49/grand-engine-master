@@ -1,0 +1,53 @@
+{
+  "choice": "one-motif",
+  "decidedAt": "2026-12-02T20:44:37.896Z",
+  "dept": "art",
+  "details": [
+    "Temper band: four flat blocks (straw, bronze, dull purple, dark blue), the colours steel turns when heated. Reads well as plates on the gate posts; on the Master it is only a small shoulder strip, so for him it should be bigger (a full shoulder plate) if picked.",
+    "Redline arc: a gauge quarter-arc ending in dark red (not the Knocker's #FF3B2E). Clear as square warning plates along the wall; as a badge on the Master it is too small to read.",
+    "Bore row: four circles with bolt dots, the outline of a head gasket. The strongest of the three: carved in the old footing stones it reads at once as the Ancients' mark. On the Master's belt plate it reads too, but it is the Ancients' shape, so Art would keep it off him.",
+    "Batch 3 pictures that read close to the Frostpunk look (bright brass, ornate wheels), left as they are for now: 30 ancient brass loot, 36 meltdown, 39 timing script, and partly 29 bar shelf (the brass wheel). New work follows the metal order: stone and iron, then dark bronze, brass only where hands wear it."
+  ],
+  "images": [
+    {
+      "caption": "Top: the Master (concept 17). Bottom: the Gasket wall (concept 08). The stripe stays in all six.",
+      "src": "img/art-motifs-v01.png"
+    },
+    {
+      "caption": "Bore row carved in the footing: Art's strongest",
+      "src": "img/art-motif-bore-row-v02.png"
+    },
+    {
+      "caption": "Batch 3: 29, 30, 36, 39 read close to the Frostpunk look (left as they are)",
+      "src": "img/art-concepts-batch3-v01.png"
+    }
+  ],
+  "note": "just use black and yellow.. dont need new motif now .. sorry",
+  "options": [
+    {
+      "detail": "The stripe stays as the Master's main mark; the temper band is his second mark (bigger on him). Redline plates go on danger signs and the Gasket. The bore row is carved only on Ancient stone.",
+      "examples": [],
+      "id": "art-pick",
+      "label": "Art's pick: temper = the Master, redline = warnings, bore row = the Ancients"
+    },
+    {
+      "detail": "Say which; the other two are dropped.",
+      "examples": [],
+      "id": "one-motif",
+      "label": "Use just one motif"
+    },
+    {
+      "detail": "For example other colours in the temper band, or the redline as a full arc.",
+      "examples": [],
+      "id": "fix",
+      "label": "Change first: say what"
+    }
+  ],
+  "order": 9,
+  "question": "Which motif goes where? Art's pick: temper band = the Master's mark, redline arc = warning signs, bore row = the Ancients' mark.",
+  "recommended": "art-pick",
+  "report": "reports/world-book/07 - Look - Art.md",
+  "status": "decided",
+  "summary": "GM's top 3 engine motifs, painted over concept 17 (the Master, hot/normal/cold) and concept 08 (the Gasket wall). The black-and-yellow stripe stays everywhere; each motif is an extra mark next to it. Codex base + Art pass; only the markings changed.",
+  "title": "Engine motifs: temper band, redline arc, bore row (beside the stripe)"
+}

@@ -1,0 +1,45 @@
+{
+  "choice": "no",
+  "decidedAt": "2026-12-03T16:40:00.000Z",
+  "dept": "ui",
+  "details": [
+    "UI's flags: the FUEL and ORE bar fills are yellow too (the HUD spec makes bars #F2B226). The tower lamps and red creatures belong to the stand-in scene, not the UI. The locked 'Stop in time' icon keeps its red.",
+    "Office note: the locked rite icons are dark squares, which stand out from the light keys. If you like v02, UI could propose light versions with the same pixels.",
+    "Art's Plainwork machine v02 (machine scale, Rams furniture as the scale reference) is still being made; it comes on its own card."
+  ],
+  "images": [
+    {
+      "caption": "v02: the HUD with the hooded Master, the 3-module build menu, nameplates, the Ancient panel and the locked items.",
+      "src": "img/ui-plainwork-v02.png"
+    },
+    {
+      "caption": "v01, for comparison.",
+      "src": "img/ui-plainwork-v01.png"
+    }
+  ],
+  "note": "Director in chat: UI goes back to the dark cast plate (D1).",
+  "options": [
+    {
+      "detail": "UI redoes the HUD and menus in Plainwork; D1 becomes the nameplate family",
+      "id": "yes",
+      "label": "Yes: take the UI this way (v02)"
+    },
+    {
+      "detail": "Say what to push",
+      "id": "more",
+      "label": "Promising: one more pass"
+    },
+    {
+      "detail": "",
+      "id": "no",
+      "label": "No: keep D1 Cast plate as is"
+    }
+  ],
+  "order": 1,
+  "question": "Does the Plainwork look work for the UI?",
+  "recommended": "yes",
+  "report": "reports/board/img/UI Designer - Plainwork test sheet v02.png (office/ui ce9878c)",
+  "status": "decided",
+  "summary": "Your note on v01: closer to Dieter Rams, our accent only (refs: the Braun wall unit and the TE panels). Light warm-grey modules, pin-hole grilles, thin scale lines, rounded keys in a strict grid, small knobs, a slider and LED dots, with light wear and a little frost. The ONLY colour is #F2B226: the control in use, lit LEDs and the heat dial's overheat band; no red, orange or blue. 1) the HUD in third person with your hooded Master from behind. 2) the build menu as three modules side by side, like the wall unit. 3) the D1 plate as nameplate strips. 4) the Ancient glyph panel for contrast. 5) the locked rite icons and rivets, unchanged.",
+  "title": "Plainwork UI test v02: closer to Rams"
+}

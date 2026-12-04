@@ -1,0 +1,41 @@
+{
+  "choice": "a",
+  "decidedAt": "2026-12-02T20:41:50.362Z",
+  "dept": "gm",
+  "details": [
+    "Codex headings must fit UI's 22-character limit.",
+    "B clashes with on-screen words: the engine 'goes cold', 'until cold' on the dial, and the Warm Crater.",
+    "C clashes with the bore temples, and the names are hard to read as places."
+  ],
+  "images": [
+    {
+      "caption": "The four rings out from the engine and the three name sets. GM flat diagram v01.",
+      "src": "img/gm-region-names-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Plain place names, the way the Master's people name the ground they walk. Already used in every chapter, on Art's region sheet and in Sound's beds. Logged as a plain-word exception to the engine-word rule: places you see, not things you make.",
+      "id": "a",
+      "label": "A: Home, the Outskirts, the Wilds, the Deep"
+    },
+    {
+      "detail": "Named like a heat gauge: how far the god's heat once reached. Engine words, but they clash with 'goes cold', 'until cold' and the Warm Crater.",
+      "id": "b",
+      "label": "B: the Warm, the Cooling, the Cold, the Deep Cold"
+    },
+    {
+      "detail": "Named like a crank's travel out from the god, in the Ancients' mythic register. 'Bore' clashes with the bore temples, and these are hard to read as places.",
+      "id": "c",
+      "label": "C: the Bore, the Stroke, the Throw, the Overrun"
+    }
+  ],
+  "order": 1,
+  "question": "What do we call the four regions, from home out to the deep?",
+  "recommended": "a",
+  "report": "wt-gm reports/explore/GM - Region names (G8).md (branch office/gm)",
+  "status": "decided",
+  "summary": "Home, the Outskirts, the Wilds and the Deep are used in every chapter, but no Locked row holds them. The edge, the Cold Smoke, is Locked and stays the same in every option. These names show only in the codex and, later, on the map, never on the HUD in M1.",
+  "title": "Region names: the four rings out from the engine"
+}

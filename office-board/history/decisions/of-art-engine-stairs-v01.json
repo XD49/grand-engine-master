@@ -1,0 +1,50 @@
+{
+  "choice": "a",
+  "decidedAt": "2026-12-04",
+  "dept": "art",
+  "details": [
+    "A, stone: one stone block per step, cut into the face, with stepped cheek walls and stone piers under the Pulpit. The bottom 5 steps are worn into dips, the edges are rounded, some steps are cracked, and small chisel ticks run along the upper risers.",
+    "B, black cast iron: cast in one piece with no bolts, rivets or welds. The side plates are keyed into the stone, each step edge has a row of cast teeth, and there's gold rub on the treads, the rails and the lever rail.",
+    "In both, the Master's grey steel is only 2 small repairs, with one stripe.",
+    "Function check: PASS for both. 152 steps and 4 decks keep their height, the head room is clear, the lever spot is clear, and every face keeps both flights to the Pulpit and the lever.",
+    "ART PICK: A, because it reads as part of the engine's body. B reads clearly unlike the Master's steel, but more like added machinery than 'always there'. Art would keep B's gold-rub idea as polished stone on the worn steps. GM also picked stone.",
+    "From 110 m and the Pulpit view the two look almost the same. The close-up and ground views show the difference.",
+    "Not built: GM's fallen flight (a rubble slope), because the brief said the stairs stay usable."
+  ],
+  "images": [
+    {
+      "caption": "A stone (top) vs B black cast iron (bottom): stair close-up, ground corner, 110 m, Pulpit view, with notes and the function check.",
+      "src": "img/art-engine-stairs-v01.jpg"
+    }
+  ],
+  "note": "Decided by GM (look call, 12-04): A, stone. GM says it reads as the god's own body and passes the function check (GM abc6500). You can reopen this if you want a different pick.",
+  "options": [
+    {
+      "detail": "",
+      "id": "a",
+      "label": "A: stone, with polished wear (Art + GM pick)"
+    },
+    {
+      "detail": "",
+      "id": "b",
+      "label": "B: black cast iron"
+    },
+    {
+      "detail": "",
+      "id": "mix",
+      "label": "Mix: stone flights with cast-iron rails"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on it)"
+    }
+  ],
+  "order": 1,
+  "question": "Which stairs for the engine?",
+  "recommended": "a",
+  "report": "reports/board/img/Art - Engine stairs A stone vs B cast iron v01.png (office/art 9df06e8)",
+  "status": "decided",
+  "summary": "Your idea: the stairs were always there, either stone or a dark Ancient metal unlike the Master's grey steel. GM's PROPOSED note ('how the Ancients worked the engine', office/gm b3d8c15): about 50 tenders per shift, and only the tender at the lever climbed the stairs. Art built both options in Blender (no AI) on the ruin v01, with the same place, route and job. Top row is A, bottom row is B, each from the same 4 cameras with 1.8 m people.",
+  "title": "Engine stairs v01: A stone vs B black cast iron"
+}

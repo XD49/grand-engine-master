@@ -1,0 +1,43 @@
+{
+  "choice": "a",
+  "decidedAt": "2026-12-02T16:36:52.854Z",
+  "dept": "lead",
+  "details": [
+    "The 5 kinds studios make: world/lore bible, art bible/style guide, 'Art of' visual development book, pitch deck, one-page summary (plus reference kits for outside artists).",
+    "How rules are shown: a big picture first, then do/don't pairs, palettes with a job for each colour, silhouette line-ups, material boards. Lore is shown with a timeline, a map and faction/creature pages.",
+    "Public examples GM looked at: the Star Trek 1967 writers' guide, Overwatch reference kits, Riot's VFX guide, the 0 A.D. art document, The Art of Pixar.",
+    "Proposal A: one picture-led phone page per chapter: one big image and one sentence first, then at most ~10 rule cards (do/don't, palette, line-up), then the open questions. The text bible stays behind it. Chapter 1 and chapter 5 are remade first as the new samples (both already have pictures).",
+    "Full note: reports/world-book/Research - How world and art bibles are presented.md (branch office/gm), with a page sketch in section 6."
+  ],
+  "images": [
+    {
+      "caption": "Art: Glowplug s1 v02 (Eevee render): line-up, pounce, pack day/night, death. Night frame still too dark (gap).",
+      "src": "img/art-glowplug-s1-v02.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "On top of the text bible. Ch 1 + ch 5 first as the new samples, then the rest.",
+      "id": "a",
+      "label": "A: picture-led phone page per chapter"
+    },
+    {
+      "detail": "One long picture book, made later from the finished chapters.",
+      "id": "b",
+      "label": "B: an 'Art of' style PDF book"
+    },
+    {
+      "detail": "The bible stays text with pictures attached, as today.",
+      "id": "c",
+      "label": "C: keep text only"
+    }
+  ],
+  "order": 1,
+  "question": "How should the World Book be presented to you and the team?",
+  "recommended": "a",
+  "report": "reports/world-book/Research - How world and art bibles are presented.md (branch office/gm)",
+  "status": "decided",
+  "summary": "You asked (16:28): 'Can you do more research on how art direction and world building usually present their works?' GM researched it. Studios keep two things: a text bible (the source of truth) and a picture-led showcase (art bible pages, 'Art of' books, pitch decks). We only have the text bible so far.",
+  "title": "World Book: how should it be presented? (v2, after research)"
+}

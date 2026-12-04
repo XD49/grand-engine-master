@@ -1,0 +1,42 @@
+{
+  "choice": "other",
+  "decidedAt": "2026-12-02T22:36:15.297Z",
+  "dept": "art",
+  "details": [
+    "Picture 1: the overlap marked on the v01 renders, and front drawings of before and after with the numbers.",
+    "Picture 2: the v02 model, four views with the Master (1.8 m) for scale.",
+    "After the fix the block clears the leg by 0.15 m, and the shaft clears the body frame by 0.44 m.",
+    "The Knocker gets 0.6 m wider. Height, slit, claw arm, sack and legs do not change.",
+    "From the 3/4 view the block still sits in front of the leg; that is depth, not overlap."
+  ],
+  "images": [
+    {
+      "caption": "The overlap: marked on the v01 renders, with before and after drawings",
+      "src": "img/art-knocker-a-overlap-check-v01.png"
+    },
+    {
+      "caption": "The fix: the v02 model in four views with the Master",
+      "src": "img/art-knocker-a-s1-v02.png"
+    }
+  ],
+  "note": "wait for knocker to finish to finalize 3D work flow",
+  "options": [
+    {
+      "detail": "v02 becomes the stage 1 model; stage 2 (textures, rig) starts from it.",
+      "id": "yes",
+      "label": "Yes, keep v02"
+    },
+    {
+      "detail": "For example more gap, a bigger bracket, or a shorter block.",
+      "id": "more",
+      "label": "Move it further, or change: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Keep the fix (the hammer arm moved 0.6 m out to its right)?",
+  "recommended": "yes",
+  "report": "reports/world-book/05 - Creatures and raiders - Art.md (branch office/art)",
+  "status": "revise",
+  "summary": "You asked to check the overlap first. It was real: the hammer block sat 0.45 m inside the right leg, and the shaft sat inside the body frame. In v02 the whole hammer arm moves 0.6 m out to its right, with a riveted bracket tying the shoulder to the body. Now the block stands clear of the leg in the front and back views.",
+  "title": "Knocker A stage 1: the overlap, and the fix"
+}

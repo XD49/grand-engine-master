@@ -1,0 +1,54 @@
+{
+  "choice": "other",
+  "decidedAt": "2026-12-02T20:52:52.065Z",
+  "dept": "ui",
+  "details": [
+    "Both options: clean blue-grey riveted steel (D1's level of wear, no rust blotches), bone-white words, no hanging tags, no chalk tallies. Red is only the gauge's redline arc.",
+    "M2 Copper caps (pick): the edge and corner pieces you liked on D2, in the same dull copper-brown. They read at true size and sit well apart from the HUD's yellow (#F2B226) on the bars and the selected slot.",
+    "M1 Brass caps: the same pieces in worn dark-gold brass. Codex drew them small, and their gold sits close to the bar yellow, so the HUD gets two near-yellows.",
+    "The close-up shows the top-right panel and gauge at true size: M1, M2 and the two v01 parents side by side.",
+    "Not final: Codex letters. After a pick, every word is set again in our fonts on the pixel grid, and the world map and markers are redone in the picked look (one more Codex job of up to 10 images). This round used 7 Codex images (1 test + 6)."
+  ],
+  "images": [
+    {
+      "caption": "The mix: M2 copper caps and M1 brass caps.",
+      "src": "img/ui-designer-codex-ui-mix-card-v02.png"
+    },
+    {
+      "caption": "Edging close-up at true size: M1, M2 and the two v01 parents.",
+      "src": "img/ui-designer-codex-ui-mix-edging-close-up-v02.png"
+    },
+    {
+      "caption": "M2: the HUD.",
+      "src": "img/ui-designer-codex-ui-mix2-hud-v02.png"
+    },
+    {
+      "caption": "M2: the Log raider entry.",
+      "src": "img/ui-designer-codex-ui-mix2-log-v02.png"
+    },
+    {
+      "caption": "M2: the Build menu.",
+      "src": "img/ui-designer-codex-ui-mix2-build-v02.png"
+    }
+  ],
+  "note": "Sorry.. I like D1 cast plate more now.. Final",
+  "options": [
+    {
+      "detail": "D2's copper-brown edge pieces on clean D1-level blue-grey plates. Example: Copper-brown corner caps and a cap on the gauge's bottom rim.",
+      "id": "m2",
+      "label": "M2 Copper caps (pick)"
+    },
+    {
+      "detail": "The same pieces in worn dark-gold brass; smaller and nearer the HUD yellow. Example: Small gold corner caps on each panel.",
+      "id": "m1",
+      "label": "M1 Brass caps"
+    }
+  ],
+  "order": 1,
+  "question": "Which edge caps should the mixed look use?",
+  "recommended": "m2",
+  "report": "reports/UI Designer - source log.md (branch office/ui)",
+  "status": "decided",
+  "summary": "Your note on the Codex try: keep D1 Cast plate's clean/grime level, take D2 Field tags' details and palette, keep the brass-like pieces on the panel edges, and drop the hanging tag. Codex repainted the HUD, the Log raider entry and the Build menu once more in that mix, in two edge-cap colours. Same UI pass as v01. Labelled \"Codex base + UI pass\". Everything is PROPOSED.",
+  "title": "UI art direction v02: the mix of Cast plate and Field tags (explore)"
+}

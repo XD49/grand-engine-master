@@ -1,0 +1,51 @@
+{
+  "choice": "studio-fix",
+  "decidedAt": "2026-12-02T22:30:14.124Z",
+  "dept": "art",
+  "details": [
+    "C_smart fixed: 4,266 tris, 1 piece, 83 open edges. Left: 41 small slits at the fins, thin hammer arm fused to the torso, back sack too big.",
+    "C_quad fixed: 4,988 tris (1,554 quads), 120 pieces (was 206), 285 open edges (was 1,465). Left: merge or parent 120 pieces, 32 open single-sided plates.",
+    "Your Studio model, as it came: 9,323 tris, 221 pieces, 1,290 open edges. Best back (pack, wheel, frame, column). Already in 256 parts with the hammer column apart from the torso.",
+    "Every route still needs: palette repaint and the PS2 pass. No credits were spent on this round."
+  ],
+  "images": [
+    {
+      "caption": "Row 1 C_smart fixed, row 2 C_quad fixed, row 3 your Studio model as it came. Same cameras and lights; the Master (1.8 m) for scale.",
+      "src": "img/art3d-knocker-tripo-fixed-v04.png"
+    },
+    {
+      "caption": "Earlier sheet: s1, Meshy, Tripo A, C_smart and C_quad raw.",
+      "src": "img/art3d-knocker-tripo-vs-meshy-v02.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Best look and back, already split for the rig. Free Blender clean-up that keeps the part split; then repaint and PS2 pass.",
+      "id": "studio-fix",
+      "label": "Your Studio model, cleaned to about 5k (keep its parts)"
+    },
+    {
+      "detail": "Cleanest mesh today. Cut and thicken the hammer arm, fix the fins, shrink the sack.",
+      "id": "tripo-smart-fix",
+      "label": "C_smart, then form work (about 3 h)"
+    },
+    {
+      "detail": "Sharpest front plate and back cage, but the most hand work.",
+      "id": "tripo-quad-fix",
+      "label": "C_quad, then merge the pieces (about 6 h)"
+    },
+    {
+      "detail": "AI models stay reference only.",
+      "id": "s1",
+      "label": "Keep our Blender s1"
+    }
+  ],
+  "order": 2,
+  "question": "Which Knocker model do we carry forward?",
+  "recommended": "studio-fix",
+  "report": "reports/art/tripo/notes_knocker_a_tripo_C_fix_v03.json + notes_knocker_a_tripo_studio_director_v01.json (branch office/art)",
+  "status": "decided",
+  "summary": "Your ask is done: C_smart and C_quad were both cleaned in Blender with one script (about 15 min, no credits), and your Studio model sits in row 3 as it came. C_smart: one clean piece, 4,266 tris, about 3 h of form work left. C_quad: sharpest look, now 4,988 tris but still 120 pieces, about 3 h more work than C_smart. Your Studio model looks best and is the only one already split into parts (the hammer column is apart from the body, good for the swing), but it is 9,323 tris in 221 pieces; a free clean-up could bring it to about 5k while keeping the parts.",
+  "title": "Knocker A: both Tripo models fixed, plus your Studio model"
+}

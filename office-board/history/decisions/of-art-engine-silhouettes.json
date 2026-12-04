@@ -1,0 +1,61 @@
+{
+  "choice": "e4",
+  "decidedAt": "2026-12-03T16:10:00.000Z",
+  "dept": "art",
+  "details": [
+    "Left out: 2 reads flat, 3 is lost from far away, 5 is fragile, 6 reads as a monster, 8 reads as a gear.",
+    "Art's slips: Codex simplified the cylinder frames (the grey box fixes the base, not these paintings); pick 1 has a brass spindle tip, which breaks L13.",
+    "OFFICE FLAG: you already approved crown E on v04 (A's 12 ribs on C's base, the beam lit inside the post), and v05 kept it. These tops would REPLACE crown E. The towers are still DRAFT, so they are free to change.",
+    "Office pick: keep crown E and take pick 4's tall towers. That gives the far-away 'piston shafts' outline without reopening the crown."
+  ],
+  "images": [
+    {
+      "caption": "The signed base silhouette, 8 Codex tops (picks 1, 4, 7 outlined), and the 3 picks in third person.",
+      "src": "img/art-engine-silhouettes-v01.png"
+    },
+    {
+      "caption": "The signed v05 with crown E, for comparison.",
+      "src": "img/art-engine-greybox-v05.png"
+    }
+  ],
+  "note": "Director in chat: go with the Office pick: keep crown E plus pick 4's taller towers. The crown can also be higher, with the same design.",
+  "options": [
+    {
+      "detail": "Office pick",
+      "id": "e4",
+      "label": "Keep crown E + pick 4's tall towers"
+    },
+    {
+      "detail": "",
+      "id": "e",
+      "label": "Keep crown E, towers as v05"
+    },
+    {
+      "detail": "",
+      "id": "p1",
+      "label": "Pick 1: spindle crown (replaces E)"
+    },
+    {
+      "detail": "",
+      "id": "p4",
+      "label": "Pick 4: tall towers + small crown (replaces E)"
+    },
+    {
+      "detail": "",
+      "id": "p7",
+      "label": "Pick 7: ring crown + chimneys (replaces E)"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Mix or change: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Which top should the engine have?",
+  "recommended": "e4",
+  "report": "reports/board/img/Art - Engine silhouettes v01.png (office/art 7911e40)",
+  "status": "decided",
+  "summary": "Step 2 after you signed v05. Top: the signed base as an exact Blender silhouette (black = signed L30, grey = DRAFT, blue = the 1.8 m Master). Middle: Codex drew 8 tops on that base; Art picks 1, 4 and 7. Bottom: the 3 picks painted in third person with the hooded Master, in stone and dark iron, with the stripe as the only mark and no glow from below. Pick 1: a thin spindle crown, the Governor as one upright mark. Pick 4: tall towers above a small crown, the 'piston shafts' read, the strongest outline from far away. Pick 7: a ring crown with the beam up its middle, plus tapered chimneys.",
+  "title": "Engine silhouettes v01 (step 2): the top on the signed base"
+}

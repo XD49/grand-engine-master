@@ -1,0 +1,35 @@
+{
+  "choice": "yes",
+  "decidedAt": "2026-12-03T13:52:14.555Z",
+  "dept": "art",
+  "details": [
+    "Flaws Art noted: the 3 head humps read as small bumps; the split end of the claw pin reads a little like a claw tip; the far engine in the lantern shot reads like a stepped city.",
+    "Where each beat sits: meeting 1 = side 2, the expedition raid (pose 1 is that warning); meeting 2 = the hunt on side 3 (the drops); meeting 3 = side 4, the Vigil (the lantern shot)."
+  ],
+  "images": [
+    {
+      "caption": "Poses, drops with the Master for scale, the lantern-led shot (side 4) and the third-person tell (co-op).",
+      "src": "img/art-deadblock-arc-v01.png"
+    }
+  ],
+  "note": "However the stair likes things above the door. I dont like it. Please remove or change to something else",
+  "options": [
+    {
+      "detail": "Art fixes the 3 flaws in the model sheets later",
+      "id": "yes",
+      "label": "Yes, it fits"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change first: say what"
+    }
+  ],
+  "order": 2,
+  "question": "Does this art fit the Deadblock arc?",
+  "recommended": "yes",
+  "report": "reports/board/img/Art - Deadblock arc v01.png (office/art 2eb8c1a)",
+  "status": "decided",
+  "summary": "Art for the Deadblock arc (GM arc v02), keeping the decided look v1. Row 1: three poses: the claw tell (1.2 s, claws up to ~9 m), the grab (one hit downs the Master), and the steam vent (a melted dark ring = keep-out line). Row 2: its three drops with the Master for scale: boiler scale, dead heads (Boiler cannon shells) and claw pins (they make the Drag anchor). Row 3: side 4, the Siphons lead it to the engine with their lanterns; and the third-person tell with a co-op partner at ~25 m. Not in hour 1 anywhere.",
+  "title": "The Deadblock arc art v01 (JOB 7)"
+}

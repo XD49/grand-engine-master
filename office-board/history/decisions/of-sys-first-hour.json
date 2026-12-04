@@ -1,0 +1,99 @@
+{
+  "choice": "safe",
+  "decidedAt": "2026-12-02T20:06:24.557Z",
+  "dept": "systems",
+  "details": [
+    "Minute 2-3: the tutorial says \"feed it again before it cools\". With heat carry-over, re-igniting at once starts the rev just under the red, so a new player can melt down before they know what heat is.",
+    "Minute 6: the first raid brings Siphons and Glowplugs together, two new enemy types at once.",
+    "Minutes 16-24: no new threat while research waits on parts. The factory still gives new things, but it's quiet.",
+    "Minute 45-50: Knockers start raiding about 5 min before the first Seizer.",
+    "Fine as is: the first nest with its herald Knocker. It's two new things, but you choose when to go.",
+    "Everything after minute 6 depends on when Automation lands (bots: 19 to 36 min; this uses 25). If it's late, the first Seizer slips past the first hour.",
+    "GM is rewording tutorial step 7 separately.",
+    "Bot check at home: run 60 min and log the minute of each first. Pass: Automation at 22-30 min, the first Seizer before 55 min, no two new threats within 3 min."
+  ],
+  "images": [],
+  "note": "",
+  "options": [
+    {
+      "detail": "Fix both early spikes and move the nest, Knocker and Seizer timers earlier, so the first Seizer lands at ~42 min.",
+      "examples": [
+        "First raid: Siphons only",
+        "Gentler carry-over for 2 ships",
+        "First nest 5 min after Automation, not 10",
+        "Next nest 10 min after a clear, not 15",
+        "Knocker raids 5 min after spotting a nest, not 10"
+      ],
+      "id": "all",
+      "label": "All the changes"
+    },
+    {
+      "detail": "Fix the two early spikes now. Move the later timers only after the bot run shows when Automation really lands.",
+      "examples": [
+        "First raid: Siphons only",
+        "Gentler carry-over for the first 2 ships"
+      ],
+      "id": "safe",
+      "label": "Only the safe ones now"
+    },
+    {
+      "detail": "Change nothing until the home bot run measures the real minutes.",
+      "examples": [
+        "No risk, but the early spikes stay for now"
+      ],
+      "id": "wait",
+      "label": "Wait for the bot run"
+    }
+  ],
+  "order": 1,
+  "question": "Should we change a few timers so the first hour has no rough spikes and no long quiet stretch?",
+  "recommended": "safe",
+  "report": "reports/explore/Systems - First hour pacing sheet.md",
+  "status": "decided",
+  "summary": "We walked through the first hour using only the cards you've decided. Most of it flows well. There are two rough spots early: a new player can overheat the engine in minute 2, and the first raid brings two new enemy types at once. In the middle, minutes 16-24 bring no new threat. Near the end, the first Seizer comes only 5 min after Knockers start raiding. These are estimates from the rules; a bot run at home will check them.",
+  "table": {
+    "columns": [
+      "Minute (now)",
+      "What's new",
+      "Minute (proposed)"
+    ],
+    "rows": [
+      [
+        "~1",
+        "First ignition",
+        "~1"
+      ],
+      [
+        "~2",
+        "First ship, heat stays hot",
+        "~2 (gentler carry-over for the first 2 ships)"
+      ],
+      [
+        "~6",
+        "First raid: Siphons + Glowplugs",
+        "~6 Siphons only, Glowplugs ~9"
+      ],
+      [
+        "~25",
+        "Automation, first face opens",
+        "~25"
+      ],
+      [
+        "~35",
+        "First nest + herald Knocker",
+        "~30"
+      ],
+      [
+        "~45",
+        "Knockers join raids",
+        "~35"
+      ],
+      [
+        "~50",
+        "First Seizer",
+        "~42"
+      ]
+    ]
+  },
+  "title": "The first hour: what a new player meets, and when"
+}

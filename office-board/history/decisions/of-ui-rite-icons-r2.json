@@ -1,0 +1,46 @@
+{
+  "choice": "s1",
+  "decidedAt": "2026-12-02T20:41:30.686Z",
+  "dept": "ui",
+  "details": [
+    "S1 Riveted square (pick): a square cast-iron plate with four corner rivets. It tiles cleanly in a row or a grid, the same shape family as the hotbar, and the rivets say \"the Ancients' casting\".",
+    "S2 Chamfered square: corners cut at 45 degrees with no rivets. A little softer and closer to the old round boss, but the cut corners cost about 2 px of room at 32 px.",
+    "Both: the page picture (world-book ch3 card 8) is redrawn in S1. If you pick S2, it's one re-run of the script."
+  ],
+  "images": [
+    {
+      "caption": "S1 and S2 at x6, hotbar size and the x1 check.",
+      "src": "img/ui-rite-icons-square-v03.png"
+    },
+    {
+      "caption": "The page picture in S1 (16:9).",
+      "src": "img/ui-rite-icons-page-v03.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Square plate, four corner rivets, carved bronze glyph.",
+      "examples": [
+        "The Feed icon is a bronze hopper on a riveted iron square"
+      ],
+      "id": "s1",
+      "label": "S1 Riveted square"
+    },
+    {
+      "detail": "Square with cut corners, no rivets.",
+      "examples": [
+        "The same hopper on an eight-sided plate"
+      ],
+      "id": "s2",
+      "label": "S2 Chamfered square"
+    }
+  ],
+  "order": 15,
+  "question": "Which square plate should the six rite icons use?",
+  "recommended": "s1",
+  "report": "reports/explore/UI - Rite icons.md",
+  "status": "decided",
+  "summary": "You said the icons work better square, and you like the carved-boss colours. Same six glyphs (Feed, Climb, Rev, Shift, Ship, Stop in time) on square cast-iron plates. Dark bronze shapes, brass only on the rubbed top edges and the Ship grip, red only on \"Stop in time\". 32 px masters, no anti-aliasing. PROPOSED.",
+  "title": "Rite icons, revise: square layout with the carved-boss colours"
+}

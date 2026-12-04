@@ -1,0 +1,73 @@
+{
+  "choice": "heat",
+  "decidedAt": "2026-12-02T18:53:30.092Z",
+  "dept": "systems",
+  "details": [
+    "Nest 1: one Knocker guards it. It teaches flanking the heavy and the airstrike.",
+    "Nest 2: the Seizer arrives with its Knocker escort. Nests 3-5 add more Glowplugs, a second Knocker and a tougher Seizer (250, then 300).",
+    "While a nest stands, raids from shipping are bigger: x1.2 at nest 1, up to x1.4 at nest 5.",
+    "Heat: while your engine runs hot, a standing nest sends a few strays (2 Siphons a minute). A meltdown is loud and brings the next raid closer. Killing a Seizer heats your engine up as if you had shipped.",
+    "Raids still come from shipping (Locked). Heat never changes the real raid meter, and the warm edge never moves."
+  ],
+  "images": [],
+  "note": "",
+  "options": [
+    {
+      "detail": "Running hot calls strays; a meltdown is loud; a Seizer kill heats the engine. Example: Hot engine: 2 Siphons a minute walk in from the nest; Kill a Seizer: the engine heats up as if you had shipped.",
+      "id": "heat",
+      "label": "The ladder above, and heat stirs the nests"
+    },
+    {
+      "detail": "Nests grow by number only; heat has no effect on them. Example: Same guards and Seizers; No strays, no loud meltdowns.",
+      "id": "plain",
+      "label": "The ladder above, no heat link"
+    }
+  ],
+  "order": 1,
+  "question": "How should nests grow from the first to the fifth?",
+  "recommended": "heat",
+  "report": "reports/explore/Systems - Nest raids 1-5.md (branch office/systems)",
+  "status": "decided",
+  "summary": "Each nest is a fight you go out to, and while it stands your raids are bigger. This card sets what guards each nest, from a single Knocker at nest 1 to a 300 hp Seizer at nest 5, and how your engine's heat stirs them up.",
+  "table": {
+    "columns": [
+      "Nest",
+      "Guards",
+      "Seizer",
+      "Raids while it stands"
+    ],
+    "rows": [
+      [
+        "1",
+        "1 Knocker",
+        "none",
+        "x1.2"
+      ],
+      [
+        "2",
+        "1 Knocker",
+        "200, 2 feeders",
+        "x1.25"
+      ],
+      [
+        "3",
+        "1 Knocker + 2 Glowplugs",
+        "200, 3 feeders",
+        "x1.3"
+      ],
+      [
+        "4",
+        "2 Knockers + 2 Glowplugs",
+        "250, 3 feeders",
+        "x1.35"
+      ],
+      [
+        "5",
+        "2 Knockers + 3 Glowplugs",
+        "300, 4 feeders",
+        "x1.4"
+      ]
+    ]
+  },
+  "title": "Nests 1 to 5"
+}

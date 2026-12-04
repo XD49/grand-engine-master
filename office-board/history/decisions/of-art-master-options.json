@@ -1,0 +1,60 @@
+{
+  "choice": "fix",
+  "decidedAt": "2026-12-03T15:30:00.000Z",
+  "dept": "art",
+  "details": [
+    "S1-A The Scaffolder (ART PICK S1): navy pinstripe wide trousers, plated tool belt, striped steel harness plate. Closest to your refs; navy goes dark at dusk.",
+    "S1-B The Steel Hand: pale grey coverall, bolted shoulder yoke with stripes. Strongest back read; pale cloth may be too bright on frost.",
+    "S2-A The Fitter (ART PICK S2): slate-purple zip jacket, webbing harness, small back plate. Cleanest; the back plate is small from 4 m.",
+    "S2-B The Lineman: quilted indigo jacket, cable drum frame on the back. Best S2 back shape.",
+    "Wildcard, The Yard Boss: sleeves tied back with a cord making an X on the back. Unique mark, but may read as a costume.",
+    "Co-op: on S1 a band on one trouser leg reads best of any test so far; on S2 the harness straps carry the colour.",
+    "Office note: the co-op red-orange sits close to the Glowplug's #FF7040; Art can swap it for another colour."
+  ],
+  "images": [
+    {
+      "caption": "S1-A Scaffolder, S1-B Steel Hand, S2-A Fitter, S2-B Lineman, wildcard Yard Boss, co-op S1 and S2, and round 1 for comparison.",
+      "src": "img/art-master-options-v03.png"
+    }
+  ],
+  "note": "Director in chat: go with the hooded one (long padded coat, deep hood, scarf, steel shoulder and arm plates, stripe band on the chest). The most different from Factorio; it reads as being in the cold. Close to Frostpunk in mood, but Frostpunk never shows its characters, so it's OK.",
+  "options": [
+    {
+      "detail": "Wide trousers; co-op colour on a leg band",
+      "id": "s1a",
+      "label": "S1-A The Scaffolder (Art's pick)"
+    },
+    {
+      "detail": "",
+      "id": "s1b",
+      "label": "S1-B The Steel Hand"
+    },
+    {
+      "detail": "Breeches; co-op colour on the harness",
+      "id": "s2a",
+      "label": "S2-A The Fitter (Art's pick)"
+    },
+    {
+      "detail": "",
+      "id": "s2b",
+      "label": "S2-B The Lineman"
+    },
+    {
+      "detail": "",
+      "id": "x",
+      "label": "Wildcard: The Yard Boss"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Mix or change: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Which look should the Master have?",
+  "recommended": "s1a",
+  "report": "reports/board/img/Art - Master options v03.png (office/art 56e6bf9)",
+  "status": "decided",
+  "summary": "Your Japanese work wear direction, with your helmet (short peak, 2 ridges, slide-up visor, 4-point strap) in dented, chipped steel on every look. Silhouette 1 is very wide trousers gathered at the ankle; silhouette 2 is a cropped jacket, flared breeches and tall boots. Each look is shown as 2 Masters from behind at eye height (1.8 m), with one front view. The co-op tiles show 4 players: the colour sits on the helmet ridge stripe plus one more place. Art's picks: S1-A The Scaffolder and S2-A The Fitter. The last tile is round 1 with a plain hard hat, for comparison.",
+  "title": "The Master: Japanese work wear v03 (job 9)"
+}

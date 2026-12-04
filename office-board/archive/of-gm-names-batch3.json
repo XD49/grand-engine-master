@@ -1,0 +1,99 @@
+{
+  "choice": "b",
+  "decidedAt": "2026-12-02T22:53:13.939Z",
+  "dept": "gm",
+  "details": [
+    "Kept as plain words (Factorio uses a longer name): Belt, Assembler, Chest, Drill and Big drill, Gear, Wall, Iron, Copper, Coal. Options if you want them changed: Drive belt, Fitter, Crate, Auger, Cog.",
+    "Also from v02: Circuit becomes Coil; Batch queue I becomes Deeper tray.",
+    "UI check: every new name fits its tile, tech node, tooltip and codex line at true size.",
+    "Flag: tier 3 Steam lines might want \"manifold\" for pipes later.",
+    "GM's Factorio list is from memory, not checked against its wiki."
+  ],
+  "images": [
+    {
+      "caption": "GM card v03: the renames with lore, game use and art idea.",
+      "src": "img/gm-names-batch3-v03.png"
+    },
+    {
+      "caption": "Earlier card v02.",
+      "src": "img/gm-names-batch3-v02.png"
+    }
+  ],
+  "note": "we might need to come up with new concept for all of this logistic features. GM and art .... can you work on options for this.. forexample how other way can we transport item along the the line ? that fit the universe ?  also what can be our design of inserter whic now called arm.. but still work similar with factorio",
+  "options": [
+    {
+      "detail": "Rocker, Manifold, Test bench, Machine shop, Belt drives, Coil winding, Lens grinding; keep the plain near-matches.",
+      "id": "a",
+      "label": "Take all GM picks"
+    },
+    {
+      "detail": "Also Drive belt, Fitter, Crate, Auger, Cog.",
+      "id": "b",
+      "label": "Take GM picks, and rename the near-matches too"
+    },
+    {
+      "detail": "Name the ones to keep or swap to the other option.",
+      "id": "c",
+      "label": "Mix: say which"
+    }
+  ],
+  "order": 1,
+  "question": "Do we take GM's renames for the names that are the same word as in Factorio?",
+  "recommended": "a",
+  "report": "wt-gm reports/explore/GM - Names batch 3 (tier 0-2).md, Factorio section (branch office/gm)",
+  "status": "revise",
+  "summary": "Your question, \"should we change the name that is the same as factorio\": GM listed every tier 0-2 name that is the same word in Factorio and gave each an engine-flavoured name. UI checked that all the new names fit their slots at true size. Names where Factorio only nearly matches (Belt, Assembler, Chest, Drill, Gear) GM keeps as plain words, each with an option if you want those changed too.",
+  "table": {
+    "headers": [
+      "Now (same as Factorio)",
+      "GM pick",
+      "Other option",
+      "What it is"
+    ],
+    "rows": [
+      [
+        "Inserter",
+        "Rocker (tech: Better rockers)",
+        "Lifter",
+        "Tips a part from the belt into a machine, like a rocker arm opening a valve"
+      ],
+      [
+        "Splitter",
+        "Manifold",
+        "Tee",
+        "Splits one belt in two"
+      ],
+      [
+        "Lab",
+        "Test bench",
+        "keep Lab",
+        "The research building"
+      ],
+      [
+        "Automation (tech)",
+        "Machine shop",
+        "Fitting shop",
+        "First tech: machines make the parts"
+      ],
+      [
+        "Logistics (tech)",
+        "Belt drives",
+        "Running gear",
+        "Belt tech"
+      ],
+      [
+        "Electronics (tech)",
+        "Coil winding",
+        "keep",
+        "Unlocks the Coil (was Circuit)"
+      ],
+      [
+        "Optics (tech)",
+        "Lens grinding",
+        "Glasswork",
+        "Unlocks the Lens"
+      ]
+    ]
+  },
+  "title": "Names batch 3 v03: renaming the names that match Factorio"
+}

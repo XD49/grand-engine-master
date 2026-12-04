@@ -82,6 +82,7 @@ main .wrap { padding-block: 16px 48px; display: grid; gap: 26px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
 .card.decided { border-left: 4px solid var(--ok); }
 .card.hold { border-left: 4px solid var(--hold); }
+.card.withdrawn { opacity: 0.6; }
 .card.revise { border-left: 4px solid var(--rev); }
 .pill.revise { background: var(--rev-soft); color: var(--rev); }
 .card h3 { margin: 0; font-size: 1.05rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
@@ -139,6 +140,12 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
 .viewer { position: fixed; inset: 0; z-index: 20; background: rgba(10, 10, 12, 0.92); display: grid; align-content: center; justify-items: center; gap: 10px;
   padding: calc(env(safe-area-inset-top, 0px) + 56px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) max(12px, env(safe-area-inset-left, 0px)); }
 .viewer img { max-width: 100%; max-height: 78vh; object-fit: contain; image-rendering: pixelated; }
+.vStage { position: relative; width: 100%; height: 74vh; overflow: hidden; display: grid; place-items: center; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.vStage.drag { cursor: grabbing; }
+.vStage img { max-width: 100%; max-height: 74vh; transform-origin: 0 0; will-change: transform; pointer-events: none; -webkit-user-drag: none; }
+.vTools { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); left: max(12px, env(safe-area-inset-left, 0px)); display: flex; gap: 6px; align-items: center; }
+.vTools .btn { color: #f2f0ea; border-color: #6b6a66; min-width: 44px; }
+.vTools span { color: #e8e6e0; font-size: 0.8rem; font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: center; }
 .viewer p { color: #e8e6e0; margin: 0; font-size: 0.9rem; text-align: center; }
 .viewerClose { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); right: max(12px, env(safe-area-inset-right, 0px)); color: #f2f0ea; border-color: #6b6a66; }
 .err { color: var(--hold); font-size: 0.85rem; margin: 0; }
@@ -176,6 +183,32 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
 .st.idle { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
 .st.closed { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
 .drow .meta.ctxBig { color: var(--hold); font-weight: 500; }
+/* Draw on a picture */
+#drawCv { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.vStage.pen { cursor: crosshair; }
+.vTools .btn[aria-pressed="true"] { background: #f2b226; border-color: #f2b226; color: #1b1b1b; }
+.dTools { width: 100%; max-width: 900px; display: grid; gap: 8px; }
+.dRow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+.dRow .btn { color: #f2f0ea; border-color: #6b6a66; padding: 8px 12px; min-width: 44px; }
+.dRow .btn[aria-pressed="true"] { border-color: #f2f0ea; background: #3a3a3c; }
+.sw { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #6b6a66; cursor: pointer; padding: 0; }
+.sw[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px #1b1b1b inset; }
+.dSize { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid #6b6a66; border-radius: 8px; background: transparent; cursor: pointer; padding: 0; }
+.dSize i { display: block; border-radius: 50%; background: #f2f0ea; }
+.dSize[aria-pressed="true"] { background: #3a3a3c; border-color: #f2f0ea; }
+.dTools textarea { min-height: 44px; background: #1e1e20; color: #f2f0ea; border-color: #6b6a66; }
+.dTools .btn.primary { flex: 0 1 auto; min-width: 120px; color: #1b1b1b; background: #f2b226; border-color: #f2b226; }
+.dMsg { color: #e8e6e0; font-size: 0.85rem; text-align: center; margin: 0; min-height: 1.2em; }
+.viewer.drawing .vStage { height: 60vh; }
+.viewer.drawing .vStage img { max-height: 60vh; }
+.viewer.drawing #viewerCap { display: none; }
+.viewer.drawing { background: #0c0c0e; overflow-y: auto; align-content: start; }
+.marks { display: grid; gap: 6px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.marks h4 { margin: 0; font: 600 0.9rem var(--f-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.markRow { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: start; }
+.markRow .shotBtn img { aspect-ratio: 16 / 10; }
+.markRow p { margin: 0; font-size: 0.88rem; overflow-wrap: anywhere; }
+.markRow .when { font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); }
 </style>
 
 <header class="bar">
@@ -206,9 +239,43 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
 </main>
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Picture">
+  <div class="vTools">
+    <button type="button" class="btn" id="vOut" aria-label="Zoom out">−</button>
+    <span id="vPct">100%</span>
+    <button type="button" class="btn" id="vIn" aria-label="Zoom in">+</button>
+    <button type="button" class="btn" id="vFit">Fit</button>
+    <button type="button" class="btn" id="vDraw" aria-pressed="false" hidden>Draw</button>
+  </div>
   <button type="button" class="btn viewerClose" id="viewerClose">Close</button>
-  <img id="viewerImg" alt="">
+  <div class="vStage" id="vStage"><img id="viewerImg" alt="" draggable="false"><canvas id="drawCv" hidden></canvas></div>
   <p id="viewerCap"></p>
+  <div class="dTools" id="dTools" hidden>
+    <div class="dRow" role="group" aria-label="Pen colour">
+      <button type="button" class="sw" data-col="#ff2d2d" style="background:#ff2d2d" aria-label="Red"></button>
+      <button type="button" class="sw" data-col="#f2b226" style="background:#f2b226" aria-label="Yellow"></button>
+      <button type="button" class="sw" data-col="#2fd0ff" style="background:#2fd0ff" aria-label="Blue"></button>
+      <button type="button" class="sw" data-col="#3ee06a" style="background:#3ee06a" aria-label="Green"></button>
+      <button type="button" class="sw" data-col="#ffffff" style="background:#ffffff" aria-label="White"></button>
+      <button type="button" class="sw" data-col="#111111" style="background:#111111" aria-label="Black"></button>
+    </div>
+    <div class="dRow">
+      <button type="button" class="dSize" data-sz="3" aria-label="Thin pen"><i style="width:4px;height:4px"></i></button>
+      <button type="button" class="dSize" data-sz="6" aria-label="Medium pen"><i style="width:8px;height:8px"></i></button>
+      <button type="button" class="dSize" data-sz="12" aria-label="Thick pen"><i style="width:14px;height:14px"></i></button>
+      <button type="button" class="btn dTool" data-tool="pen" aria-pressed="true">Pen</button>
+      <button type="button" class="btn dTool" data-tool="line" aria-pressed="false">Line</button>
+      <button type="button" class="btn dTool" data-tool="circle" aria-pressed="false">Circle</button>
+      <button type="button" class="btn dTool" data-tool="move" aria-pressed="false">Move</button>
+      <button type="button" class="btn" id="dUndo">Undo</button>
+      <button type="button" class="btn" id="dClear">Clear</button>
+    </div>
+    <textarea id="dNote" placeholder="Note with the drawing (optional)" aria-label="Note with the drawing"></textarea>
+    <div class="dRow">
+      <button type="button" class="btn primary" id="dSend">Send to Lead</button>
+      <button type="button" class="btn" id="dCancel">Stop drawing</button>
+    </div>
+    <p class="dMsg" id="dMsg" aria-live="polite"></p>
+  </div>
 </div>
 
 <script>
@@ -256,8 +323,9 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
   }
 
   // Pictures: only page-relative files published with the board (img/...) are shown.
-  function safeSrc(s) { s = String(s || ""); return /^img\/[A-Za-z0-9_.\-]+\.(jpg|jpeg|png|webp)$/i.test(s) ? s : ""; }
-  function gallery(list, cls) {
+  function safeSrc(s) { s = String(s || ""); return /^img\/[A-Za-z0-9_.\-]+\.(jpg|jpeg|png|webp|gif)$/i.test(s) ? s : ""; }
+  function blobSrc(id) { id = String(id || ""); return /^[A-Za-z0-9_\-]{8,64}$/.test(id) ? "/_blob/" + id : ""; }
+  function gallery(list, cls, card) {
     const g = el("div", cls);
     list.forEach(im => {
       const src = safeSrc(im && im.src); if (!src) return;
@@ -265,7 +333,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
       const b = el("button", "shotBtn"); b.type = "button"; b.setAttribute("aria-label", "Show bigger: " + (im.caption || "picture"));
       const img = document.createElement("img"); img.src = src; img.alt = im.caption || ""; img.loading = "lazy";
       b.append(img);
-      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openViewer(src, im.caption || ""); });
+      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openViewer(src, im.caption || "", card); });
       f.append(b);
       if (im.caption) f.append(el("figcaption", null, im.caption));
       g.append(f);
@@ -284,35 +352,253 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
     });
     return g;
   }
-  function openViewer(src, cap) {
-    const v = $("#viewer"); $("#viewerImg").src = src; $("#viewerImg").alt = cap; $("#viewerCap").textContent = cap;
-    v.hidden = false; $("#viewerClose").focus();
+  let vCard = null, vSrc = "", vCap = "";
+  function openViewer(src, cap, card) {
+    const v = $("#viewer"); vCard = card || null; vSrc = src; vCap = cap;
+    $("#viewerImg").src = src; $("#viewerImg").alt = cap; $("#viewerCap").textContent = cap;
+    $("#vDraw").hidden = !(vCard && db && canWrite);
+    v.hidden = false; zFit(); $("#viewerClose").focus();
   }
-  function closeViewer() { $("#viewer").hidden = true; $("#viewerImg").removeAttribute("src"); }
+  function closeViewer() {
+    if (D.on && D.strokes.length && !confirmLeave()) return;
+    stopDraw(); $("#viewer").hidden = true; $("#viewerImg").removeAttribute("src"); zFit();
+  }
+  let leaveArmed = 0;
+  function confirmLeave() {
+    // no browser dialogs: a second tap within 4 s confirms
+    if (Date.now() - leaveArmed < 4000) return true;
+    leaveArmed = Date.now(); dMsg("Your drawing isn't sent. Tap again to throw it away."); return false;
+  }
   $("#viewerClose").addEventListener("click", closeViewer);
   $("#viewer").addEventListener("click", (e) => { if (e.target.id === "viewer") closeViewer(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#viewer").hidden) closeViewer(); });
+  document.addEventListener("keydown", (e) => {
+    if ($("#viewer").hidden) return;
+    if (e.target && e.target.tagName === "TEXTAREA") return;
+    if (e.key === "Escape") closeViewer();
+    else if (e.key === "+" || e.key === "=") zStep(1.5);
+    else if (e.key === "-") zStep(1 / 1.5);
+    else if (e.key === "0") zFit();
+  });
+
+  // Zoom: pinch, wheel, double-tap/click, drag to pan, + / − / Fit.
+  const Z = { s: 1, x: 0, y: 0, min: 1, max: 8 };
+  const zImg = () => $("#viewerImg"), zStage = () => $("#vStage");
+  function zApply() {
+    const st = zStage(), im = zImg();
+    // keep the picture from drifting fully off screen
+    const r = st.getBoundingClientRect(), w = im.offsetWidth * Z.s, h = im.offsetHeight * Z.s;
+    const bx = im.offsetLeft, by = im.offsetTop;
+    if (Z.s <= 1) { Z.x = 0; Z.y = 0; }
+    else {
+      const minX = Math.min(0, r.width - w - bx) , maxX = Math.max(0, -bx);
+      const minY = Math.min(0, r.height - h - by), maxY = Math.max(0, -by);
+      Z.x = Math.min(maxX, Math.max(minX, Z.x)); Z.y = Math.min(maxY, Math.max(minY, Z.y));
+    }
+    im.style.transform = "translate(" + Z.x + "px," + Z.y + "px) scale(" + Z.s + ")";
+    $("#vPct").textContent = Math.round(Z.s * 100) + "%";
+    const cv = $("#drawCv");
+    if (cv && !cv.hidden) {
+      cv.style.left = bx + "px"; cv.style.top = by + "px";
+      cv.style.width = im.offsetWidth + "px"; cv.style.height = im.offsetHeight + "px";
+      cv.style.transform = im.style.transform;
+    }
+  }
+  function zFit() { Z.s = 1; Z.x = 0; Z.y = 0; zApply(); }
+  // zoom about a point (cx, cy) given in stage coordinates
+  function zAt(ns, cx, cy) {
+    ns = Math.min(Z.max, Math.max(Z.min, ns));
+    const im = zImg(), ox = im.offsetLeft, oy = im.offsetTop;
+    const px = (cx - ox - Z.x) / Z.s, py = (cy - oy - Z.y) / Z.s;
+    Z.x = cx - ox - px * ns; Z.y = cy - oy - py * ns; Z.s = ns; zApply();
+  }
+  function zStep(f) { const r = zStage().getBoundingClientRect(); zAt(Z.s * f, r.width / 2, r.height / 2); }
+  function local(e) { const r = zStage().getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  $("#vIn").addEventListener("click", (e) => { e.stopPropagation(); zStep(1.5); });
+  $("#vOut").addEventListener("click", (e) => { e.stopPropagation(); zStep(1 / 1.5); });
+  $("#vFit").addEventListener("click", (e) => { e.stopPropagation(); zFit(); });
+  zStage().addEventListener("wheel", (e) => { e.preventDefault(); const [x, y] = local(e); zAt(Z.s * Math.exp(-e.deltaY * 0.0015), x, y); }, { passive: false });
+  zStage().addEventListener("dblclick", (e) => { if (penOn()) return; const [x, y] = local(e); if (Z.s > 1.01) zFit(); else zAt(3, x, y); });
+  const pts = new Map(); let pinch = null, lastTap = 0, moved = false;
+  zStage().addEventListener("pointerdown", (e) => {
+    zStage().setPointerCapture(e.pointerId); pts.set(e.pointerId, local(e)); moved = false;
+    if (pts.size === 2) {
+      if (D.cur) { D.strokes.pop(); D.cur = null; redraw(); }   // second finger: it was a pinch, not a line
+      const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: Z.s, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] };
+    } else if (pts.size === 1 && penOn() && e.button === 0) {
+      D.cur = { k: D.tool === "line" ? "l" : D.tool === "circle" ? "o" : "f", c: D.col, w: D.sz, p: [imgPt(e)] }; D.strokes.push(D.cur); redraw(); return;
+    }
+    zStage().classList.add("drag");
+  });
+  zStage().addEventListener("pointermove", (e) => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId), cur = local(e); pts.set(e.pointerId, cur);
+    if (D.cur && pts.size === 1 && D.cur.k !== "f") { D.cur.p[1] = imgPt(e); redraw(); return; }
+    if (D.cur && pts.size === 1) {
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      (evs.length ? evs : [e]).forEach(ev => D.cur.p.push(imgPt(ev)));
+      drawLast(); return;
+    }
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      zAt(pinch.s * d / pinch.d, m[0], m[1]);
+      Z.x += m[0] - pinch.m[0]; Z.y += m[1] - pinch.m[1]; pinch.m = m; zApply(); moved = true;
+    } else if (pts.size === 1 && Z.s > 1 && !penOn()) {
+      Z.x += cur[0] - prev[0]; Z.y += cur[1] - prev[1]; zApply();
+      if (Math.abs(cur[0] - prev[0]) + Math.abs(cur[1] - prev[1]) > 2) moved = true;
+    }
+  });
+  function up(e) {
+    if (!pts.has(e.pointerId)) return;
+    const p = pts.get(e.pointerId); pts.delete(e.pointerId);
+    if (D.cur) { if (e.type === "pointercancel" || (D.cur.k !== "f" && D.cur.p.length < 2)) { D.strokes.pop(); redraw(); } D.cur = null; updDraw(); }
+    if (pts.size < 2) pinch = null;
+    if (!pts.size) zStage().classList.remove("drag");
+    if (e.type === "pointerup" && e.pointerType === "touch" && !moved && !pts.size && !penOn()) {
+      const now = Date.now();
+      if (now - lastTap < 300) { if (Z.s > 1.01) zFit(); else zAt(3, p[0], p[1]); lastTap = 0; } else lastTap = now;
+    }
+  }
+  zStage().addEventListener("pointerup", up);
+  zStage().addEventListener("pointercancel", up);
+  zImg().addEventListener("load", zFit);
+  window.addEventListener("resize", () => { if (!$("#viewer").hidden) zApply(); });
+
+  // ---- Draw on a picture and send it back (collection "markups"; the picture goes to the artifact's asset store) ----
+  // doc: {card, cardTitle, src, caption, asset, note, strokes, w, h, at, status: new|seen}
+  const D = { on: false, tool: "pen", col: "#ff2d2d", sz: 6, strokes: [], cur: null, busy: false };
+  let assets = null;
+  try { const c = localStorage.getItem("ab-pen"); if (c) Object.assign(D, JSON.parse(c), { on: false, tool: "pen", strokes: [], cur: null, busy: false }); } catch (e) {}
+  const cv = () => $("#drawCv");
+  function penOn() { return D.on && D.tool !== "move"; }
+  function dMsg(t) { $("#dMsg").textContent = t || ""; }
+  function imgPt(e) {
+    const c = cv(), r = c.getBoundingClientRect();
+    return [Math.round((e.clientX - r.left) * c.width / r.width), Math.round((e.clientY - r.top) * c.height / r.height)];
+  }
+  function lw(s) { return Math.max(2, s * cv().width / 1000); }
+  function stroke(ctx, s, from) {
+    ctx.strokeStyle = s.c; ctx.fillStyle = s.c; ctx.lineWidth = lw(s.w); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const p = s.p;
+    if (s.k === "l" && p.length > 1) { ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.stroke(); return; }
+    if (s.k === "o" && p.length > 1) {
+      const cx = (p[0][0] + p[1][0]) / 2, cy = (p[0][1] + p[1][1]) / 2, rx = Math.abs(p[1][0] - p[0][0]) / 2, ry = Math.abs(p[1][1] - p[0][1]) / 2;
+      ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(rx, 1), Math.max(ry, 1), 0, 0, Math.PI * 2); ctx.stroke(); return;
+    }
+    if (s.k && s.k !== "f") return;
+    if (p.length === 1) { ctx.beginPath(); ctx.arc(p[0][0], p[0][1], ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); return; }
+    ctx.beginPath(); const i0 = Math.max(0, from || 0); ctx.moveTo(p[i0][0], p[i0][1]);
+    for (let i = i0 + 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
+    ctx.stroke();
+  }
+  function redraw() { const c = cv(), x = c.getContext("2d"); x.clearRect(0, 0, c.width, c.height); D.strokes.forEach(s => stroke(x, s)); updDraw(); }
+  function drawLast() { const s = D.cur; if (!s) return; stroke(cv().getContext("2d"), s, s.p.length - 3); }
+  function updDraw() {
+    $("#dUndo").disabled = !D.strokes.length || D.busy; $("#dClear").disabled = !D.strokes.length || D.busy;
+    $("#dSend").disabled = D.busy || (!D.strokes.length && !$("#dNote").value.trim());
+    document.querySelectorAll("#dTools .sw").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.col === D.col)));
+    document.querySelectorAll("#dTools .dSize").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.sz) === D.sz)));
+    document.querySelectorAll("#dTools .dTool").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tool === D.tool)));
+    zStage().classList.toggle("pen", penOn());
+  }
+  function startDraw() {
+    const im = zImg(); if (!im.naturalWidth) { return; }
+    const c = cv(); c.width = im.naturalWidth; c.height = im.naturalHeight; c.hidden = false;
+    D.on = true; D.tool = "pen"; D.strokes = []; D.cur = null; $("#dNote").value = ""; dMsg("Line: drag from start to end. Circle: drag across what to ring. Two fingers or Move to zoom and pan.");
+    $("#viewer").classList.add("drawing"); $("#dTools").hidden = false; $("#vDraw").setAttribute("aria-pressed", "true");
+    requestAnimationFrame(() => { zFit(); redraw(); });
+  }
+  function stopDraw() {
+    D.on = false; D.strokes = []; D.cur = null; cv().hidden = true; leaveArmed = 0;
+    $("#viewer").classList.remove("drawing"); $("#dTools").hidden = true; $("#vDraw").setAttribute("aria-pressed", "false"); dMsg("");
+    zStage().classList.remove("pen"); requestAnimationFrame(zFit);
+  }
+  function savePen() { try { localStorage.setItem("ab-pen", JSON.stringify({ col: D.col, sz: D.sz })); } catch (e) {} }
+  $("#vDraw").addEventListener("click", (e) => { e.stopPropagation(); if (D.on) { if (!D.strokes.length || confirmLeave()) stopDraw(); } else startDraw(); });
+  document.querySelectorAll("#dTools .sw").forEach(b => b.addEventListener("click", () => { D.col = b.dataset.col; if (D.tool === "move") D.tool = "pen"; savePen(); updDraw(); }));
+  document.querySelectorAll("#dTools .dSize").forEach(b => b.addEventListener("click", () => { D.sz = Number(b.dataset.sz); if (D.tool === "move") D.tool = "pen"; savePen(); updDraw(); }));
+  document.querySelectorAll("#dTools .dTool").forEach(b => b.addEventListener("click", () => { D.tool = b.dataset.tool; updDraw(); }));
+  $("#dUndo").addEventListener("click", () => { D.strokes.pop(); redraw(); });
+  $("#dClear").addEventListener("click", () => { if (confirmLeave()) { D.strokes = []; redraw(); leaveArmed = 0; dMsg(""); } });
+  $("#dNote").addEventListener("input", updDraw);
+  $("#dCancel").addEventListener("click", () => { if (!D.strokes.length || confirmLeave()) stopDraw(); });
+  $("#dTools").addEventListener("click", (e) => e.stopPropagation());
+  function toBlob(c, type, q) { return new Promise((res, rej) => { try { c.toBlob(b => b ? res(b) : rej(new Error("empty")), type, q); } catch (e) { rej(e); } }); }
+  $("#dSend").addEventListener("click", async () => {
+    if (D.busy || !db || !vCard) return;
+    D.busy = true; updDraw(); dMsg("Sending…");
+    const c = cv(), im = zImg();
+    let assetId = "", lines = D.strokes.length ? "" : "none";
+    if (D.strokes.length && assets) {
+      try {
+        const out = document.createElement("canvas"); out.width = c.width; out.height = c.height;
+        const x = out.getContext("2d"); x.drawImage(im, 0, 0, out.width, out.height); x.drawImage(c, 0, 0);
+        let blob; try { blob = await toBlob(out, "image/jpeg", 0.9); } catch (e) { blob = await toBlob(c, "image/png"); lines = "only"; }
+        const up = await assets.upload(blob); assetId = up.id;
+      } catch (e) { assetId = ""; }
+    }
+    const strokes = D.strokes.map(s => ({ k: s.k || "f", c: s.c, w: s.w, p: s.p.flat() }));
+    let sj = JSON.stringify(strokes); const keepStrokes = sj.length < 400000;
+    try {
+      await db.collection("markups").add({
+        card: vCard.id, cardTitle: String(vCard.title || ""), src: vSrc, caption: vCap,
+        asset: assetId, assetLinesOnly: lines === "only", note: $("#dNote").value.trim(),
+        strokes: keepStrokes ? strokes : [], w: c.width, h: c.height,
+        at: new Date().toISOString(), status: "new"
+      });
+      D.busy = false; stopDraw(); dMsg("");
+      $("#viewerCap").textContent = "Sent. The Lead sees it on the next check, and it shows under the card.";
+    } catch (e) {
+      D.busy = false; updDraw(); dMsg("Couldn't send. Check the connection and tap Send again.");
+    }
+  });
+
+  let marks = [];
+  function markList(r) {
+    const mine = marks.filter(m => m.card === r.id).sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")));
+    if (!mine.length) return null;
+    const box = el("div", "marks"); box.append(el("h4", null, "Your drawings (" + mine.length + ")"));
+    mine.forEach(m => {
+      const row = el("div", "markRow");
+      const src = blobSrc(m.asset);
+      const cell = el("div");
+      if (src) {
+        const b = el("button", "shotBtn"); b.type = "button"; b.setAttribute("aria-label", "Show drawing bigger");
+        const img = document.createElement("img"); img.src = src; img.alt = "Your drawing"; img.loading = "lazy";
+        img.addEventListener("error", () => { b.replaceWith(el("span", "when", "picture missing")); });
+        b.append(img); b.addEventListener("click", (e) => { e.preventDefault(); openViewer(src, m.note || "Your drawing", null); });
+        cell.append(b);
+      } else cell.append(el("span", "when", m.strokes && m.strokes.length ? "lines saved" : "note only"));
+      const txt = el("div");
+      if (m.note) txt.append(el("p", null, m.note));
+      txt.append(el("span", "when", "Sent " + fmt(m.at) + (m.status === "seen" ? " · Lead has it" : " · not picked up yet")));
+      row.append(cell, txt); box.append(row);
+    });
+    return box;
+  }
 
   function renderGauge() {
     const done = rows.filter(r => r.status === "decided").length;
     const back = rows.filter(r => r.status === "revise").length;
-    const open = rows.length - done - back;
+    const gm = rows.filter(r => r.status === "withdrawn").length;
+    const open = rows.length - done - back - gm;
     const g = $("#gauge"); g.textContent = "";
     if (!loaded) { g.textContent = "loading…"; return; }
-    const b1 = el("b", null, String(open)); g.append(b1, " waiting · " + (back ? back + " sent back · " : "") + done + " decided");
+    const b1 = el("b", null, String(open)); g.append(b1, " waiting · " + (back ? back + " sent back · " : "") + (gm ? gm + " back with GM · " : "") + done + " decided");
   }
 
   function card(r) {
-    const st = ["decided", "hold", "revise"].includes(r.status) ? r.status : "open";
+    const st = ["decided", "hold", "revise", "withdrawn"].includes(r.status) ? r.status : "open";
     const c = el("article", "card " + (st === "open" ? "" : st));
     const top = el("div", "cardTop");
-    top.append(el("span", "pill " + st, { open: "Waiting", hold: "On hold", revise: "Sent back", decided: "Decided" }[st]));
+    top.append(el("span", "pill " + st, { open: "Waiting", hold: "On hold", revise: "Sent back", decided: "Decided", withdrawn: "Back with GM" }[st]));
     if (r.report) top.append(el("span", "src", r.report));
     c.append(top);
     c.append(el("h3", null, r.title || ""));
     if (r.question) c.append(el("p", "q", r.question));
     if (r.summary) c.append(el("p", "ctx", r.summary));
-    if (Array.isArray(r.images) && r.images.length) c.append(gallery(r.images, "shots"));
+    if (Array.isArray(r.images) && r.images.length) c.append(gallery(r.images, "shots", r));
+    const mk = markList(r); if (mk) c.append(mk);
     if (Array.isArray(r.audio) && r.audio.length) c.append(clips(r.audio));
     if (r.context) c.append(el("p", "ctx", r.context));
     const hasMore = (Array.isArray(r.details) && r.details.length) || (r.table && Array.isArray(r.table.rows) && r.table.rows.length);
@@ -375,7 +661,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
       if (Array.isArray(o.examples) && o.examples.length) {
         const ul = el("ul", "ex"); o.examples.forEach(x => ul.append(el("li", null, String(x)))); txt.append(ul);
       }
-      if (Array.isArray(o.images) && o.images.length) txt.append(gallery(o.images, "shots small"));
+      if (Array.isArray(o.images) && o.images.length) txt.append(gallery(o.images, "shots small", r));
       lab.append(inp, txt); fs.append(lab);
     });
     c.append(fs);
@@ -427,7 +713,7 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
     list.textContent = "";
     if (!loaded) { list.append(el("p", "note", "Loading the decisions the department chats are waiting on…")); return; }
     if (!db) { list.append(el("p", "note", "The board can't reach its data in this view. Open it on claude.ai while signed in.")); return; }
-    const shown = rows.filter(r => filter === "all" ? true : filter === "done" ? r.status === "decided" : filter === "back" ? r.status === "revise" : (r.status !== "decided" && r.status !== "revise"));
+    const shown = rows.filter(r => filter === "all" ? true : filter === "done" ? r.status === "decided" : filter === "back" ? r.status === "revise" : (r.status !== "decided" && r.status !== "revise" && r.status !== "withdrawn"));
     if (rows.length === 0) { list.append(el("p", "note", "Nothing is waiting. When a department chat needs a call from you, the Lead adds it here.")); return; }
     let any = false;
     const known = new Set(DEPTS.map(d => d.id));
@@ -567,6 +853,8 @@ textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
     }, () => { clearTimeout(timer); loaded = true; render(); });
     db.doc("status/tokens").onSnapshot(snap => { tokens = (snap && typeof snap.data === "function" ? snap.data() : null) || null; studioLoaded = true; renderStudio(); }, () => { studioLoaded = true; renderStudio(); });
     db.collection("depts").onSnapshot(snap => { depts = snap.docs.map(d => Object.assign({ id: d.id }, d.data())); studioLoaded = true; renderStudio(); }, () => { studioLoaded = true; renderStudio(); });
+    try { assets = await claude.use("assets"); } catch (e) { assets = null; }
+    db.collection("markups").onSnapshot(snap => { marks = snap.docs.map(d => Object.assign({ id: d.id }, d.data())); if (loaded) render(); }, () => {});
     db.collection("inbox").onSnapshot(snap => { inbox = snap.docs.map(d => Object.assign({ id: d.id }, d.data())); inboxLoaded = true; renderInbox(); }, () => { inboxLoaded = true; renderInbox(); });
   }
   render();

@@ -1,0 +1,58 @@
+{
+  "choice": "a-then-b-short",
+  "decidedAt": "2026-12-03T04:01:34.277Z",
+  "dept": "systems",
+  "details": [
+    "A, the Turnover (GM and Systems pick): all four arms awake, then the last ignition. You defend the engine while it builds, then shift at the right gear and STOP IN TIME, the one thing the Ancients never did. The Sleeper under Home turns over, the thaw rolls out, the sky opens and the barrier opens. Hold the push past the red for about 10 s and you get the greed ending instead: the Sleeper bursts and the frost returns. That is an ending you choose, not a loss.",
+    "B, the Long Line: the turnover is only the midpoint. Shafts, then trains past the barrier, to far outposts beside each far God Engine, each one a different fault. It fits \"one long open world\" but has no clear story ending. As the road AFTER A, it is tier 5+.",
+    "C, the Cycle: each game is one stroke, and four games make a cycle on new ground. Strong for replay, but it fights your \"one long open world\" (11-30). Systems keeps its best idea as a new game plus: the codex, the rites and the Master's tally carry over.",
+    "Run or campaign: Systems recommends a campaign with a new game plus.",
+    "Smaller flags: C's \"different face first\" breaks the fixed 1-3-4-2 face order. The new game plus \"cores\" need a new screen word, because Heat core is already a tier 3 part.",
+    "Art's notes: A's thaw ring reads weakly. In C's first picture, the open flames and glowing ground come close to the banned heat-overlay look, and the tally does not show. C's walking engine legs are new and appear nowhere in the World Book."
+  ],
+  "images": [
+    {
+      "caption": "Endgame options (idea only): A the Turnover and its greed ending; B the Long Line and a new outpost; C the Cycle, four games and moving on.",
+      "src": "img/art-endgame-options-v01.png"
+    },
+    {
+      "caption": "Systems: where each option lands on the clock (Middle pace).",
+      "src": "img/sys-endgame-timeline-v01.png"
+    }
+  ],
+  "note": "Do do you still remember the idea we brainstrom,  the 3rd side have civilization moving in , and indontbknow about the fourth yet. If each tier is so fast.  Can we cram multiple tier into 1 side. ?  Dont need to move to next side too fast.   And also after mid game. The factory and the raid should be 50% / 50%.   So we need to look at hell diver progression too. Can we go back to drawing board and draft thebwhole structure again before we go into detail ?",
+  "options": [
+    {
+      "detail": "The far gods fill the hours after. The 16-24 h Locked line becomes the whole game, not the wake.",
+      "id": "a-then-b-short",
+      "label": "A, then B; turnover at ~8.5 h"
+    },
+    {
+      "detail": "Keep the Locked line as written; Systems slows the tiers.",
+      "id": "a-then-b-stretch",
+      "label": "A, then B; stretch to 16-24 h"
+    },
+    {
+      "detail": "The road never ends.",
+      "id": "b",
+      "label": "B only, no hard ending"
+    },
+    {
+      "detail": "Four shorter games per cycle.",
+      "id": "c",
+      "label": "C, the Cycle"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what"
+    }
+  ],
+  "order": 0,
+  "question": "First, a clash with the Locked length. Then: which ending?",
+  "recommended": "a-then-b-short",
+  "report": "reports/explore/GM - Endgame options v01.md (office/gm) + reports/explore/Systems - Endgame options v01.md (office/systems)",
+  "status": "revise",
+  "summary": "READ FIRST: the Locked line says \"about 16-24 h to wake the engine\". At the Middle pace you picked, option A's turnover lands at about 8.5 h. Only B's far gods reach 16-24 h. So either the turnover comes at about 8.5 h and the far gods fill the rest, or the turnover is stretched. Then the ending itself: GM and Systems both pick A, the Turnover, with B's long road after it, and C's carry-over kept as a new game plus.",
+  "title": "The endgame: how the game ends"
+}

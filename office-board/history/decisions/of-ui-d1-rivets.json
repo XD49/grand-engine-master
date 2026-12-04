@@ -1,0 +1,41 @@
+{
+  "choice": "r1",
+  "decidedAt": "2026-12-02T22:50:50.385Z",
+  "dept": "ui",
+  "details": [
+    "Rivets, Log frame edge inlays, Build corner caps, Build inner border and divider: all change to the chosen colour.",
+    "Field labels (WANTS, COST): bone dim #B0A896.",
+    "H2 stays the lettering voice; D1 is the panel surface. They are separate layers."
+  ],
+  "images": [
+    {
+      "caption": "D1 as painted (brass) and the three options, at true size and enlarged.",
+      "src": "img/ui-d1-rivet-check-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Matches the rite icons; warm, but clearly not brass.",
+      "id": "r2",
+      "label": "R2 Dark bronze"
+    },
+    {
+      "detail": "Cold and plain; blends into the plate.",
+      "id": "r1",
+      "label": "R1 Steel"
+    },
+    {
+      "detail": "Warmer and redder.",
+      "id": "r3",
+      "label": "R3 Copper"
+    }
+  ],
+  "order": 1,
+  "question": "Which colour for D1's rivets, inlays and corner caps?",
+  "recommended": "r2",
+  "report": "reports/handover/UI - state.md, section \"D1 Cast plate is final\" (branch office/ui)",
+  "status": "decided",
+  "summary": "D1 Cast plate is your final UI look. But D1 as painted has brass rivets, inlays and corner caps, and our look rule keeps brass for the Ancients' parts only. UI recommends dark bronze, the same rivet already decided on the rite icons. The HUD's yellow stays on the bars, gauge arc and selection, and D1's red corner on the Log goes, since red means danger only.",
+  "title": "D1 Cast plate: what colour replaces its brass?"
+}

@@ -1,0 +1,50 @@
+{
+  "choice": "fix",
+  "decidedAt": "2026-12-03T18:33:02.095Z",
+  "dept": "art3d",
+  "details": [
+    "Smash: lifts, smashes and returns to idle. GM calls it the clearest result.",
+    "Punch: the claw jabs forward and returns to idle. It's subtle, so GM approved it as reference only; the wind-up gets pushed when it's animated for real.",
+    "Walk: Wan can't do it. One try turned to face the camera, and the other stepped in place. The walk will be keyframed by hand on the rig, with the stepping clip kept only as a timing reference.",
+    "Cost: about 21 GPU minutes on the local RTX 3070 (4 clips), plus about 1 min in Blender. No credits. Logged for Friday's report.",
+    "These are videos for animation reference only, not the final animation."
+  ],
+  "images": [
+    {
+      "caption": "Your concept (left) vs the posed model: front, 3/4, side.",
+      "src": "img/art3d-knocker-idle-pose-v03.jpg"
+    },
+    {
+      "caption": "Contact sheet: smash, punch, walk, from 0 to 5 s.",
+      "src": "img/art3d-knocker-idle-contact-v04.jpg"
+    },
+    {
+      "caption": "Smash, idle to idle (Wan 2.2 14B).",
+      "src": "img/art3d-knocker-smash-idle-v04.gif"
+    },
+    {
+      "caption": "Punch, idle to idle (Wan 2.2 14B).",
+      "src": "img/art3d-knocker-punch-idle-v04.gif"
+    }
+  ],
+  "note": "The first pose dont in blender .. had his right leg lift from the ground right ?? It cant be idle pose if the foot is lifted from the ground .. redo",
+  "options": [
+    {
+      "detail": "",
+      "id": "approve",
+      "label": "Yes: this idle, smash and punch as reference"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on it)"
+    }
+  ],
+  "order": 1,
+  "question": "Is this the Knocker's idle, and do the smash and punch work as animation reference?",
+  "recommended": "approve",
+  "report": "reports/art/tripo/prod-v01/animref2/Knocker A - animation reference v02 report.md (office/art 0af39e8)",
+  "status": "revise",
+  "summary": "This is the redo of the Knocker video test, from the idle pose you picked: the left front figure of design3. The hammer block rests on the floor, the body leans to its own left to carry the heavy right arm, the claw hangs loose and nothing is raised. Each clip starts AND ends on that idle, so it loops back to it. GM approved it in round 1. Picture 1 compares your concept with the posed model, picture 2 is the contact sheet, and pictures 3 and 4 play the smash and the punch.",
+  "title": "Knocker idle redo: your idle pose, Wan 2.2 14B smash + punch (GM approved)"
+}

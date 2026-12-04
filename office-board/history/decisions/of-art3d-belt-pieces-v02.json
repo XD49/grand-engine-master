@@ -1,0 +1,41 @@
+{
+  "choice": "fix",
+  "decidedAt": "2026-12-03T20:07:05.645Z",
+  "dept": "art3d",
+  "details": [
+    "Turntable check: hub 1.22 m, top 1.32 m (under the Master's 1.6 m eye line). The tong reaches the slat top on the ground (0.12 m) and on the raised run (0.62 m), so no rule change is needed.",
+    "Ore rides heaped on the slats at 1 m/s. The loop is 7.5 s, which is 3 Turntable turns.",
+    "The Turntables here use the meshing look (A); your A/B pick on the Turntable card will apply to these too.",
+    "Flat-shaded Blender Eevee mock-up, no credits. The Master is a grey placeholder."
+  ],
+  "images": [
+    {
+      "caption": "Straight, corner, ramp to a raised run, the Turntable at both heights, build view and turnaround frames.",
+      "src": "img/art3d-belt-pieces-v02-sheet.jpg"
+    },
+    {
+      "caption": "Orbit loop around the test layout (7.5 s = 3 Turntable turns).",
+      "src": "img/art3d-belt-pieces-v02-orbit.gif"
+    }
+  ],
+  "note": "Do we have options for belt to be place in different height ?",
+  "options": [
+    {
+      "detail": "",
+      "id": "approve",
+      "label": "Yes: these are our belt pieces"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on it)"
+    }
+  ],
+  "order": 3,
+  "question": "Are these the belt pieces for our factory?",
+  "recommended": "approve",
+  "report": "office/art 42cd88e3, reports/art/belt-pieces-v02/log.md (GM round 1 APPROVED v01, notes carried in v02)",
+  "status": "revise",
+  "summary": "This is the belt you picked: flat and walkable on the ground, like Factorio's, but built as riveted steel slats with a flush top you can walk on, ankle-high rails (0.09 m), and rollers at the ends. The pieces: a 3 m straight, a 90° corner where the slats fan out, and a ramp rising 0.5 m over 2 m onto a raised run on lattice legs. Hazard stripes appear only at the roller ends, where things can pinch. Art 3D also placed a Turntable beside the straight and beside the raised run: its tong reaches the ore at both heights. GM approved v01 in round 1, and v02 carries GM's four notes. Picture 1 is the sheet, picture 2 the orbit loop.",
+  "title": "Walkable belt pieces v02, fits the Turntable (GM approved)"
+}

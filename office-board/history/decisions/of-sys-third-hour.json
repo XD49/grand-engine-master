@@ -1,0 +1,83 @@
+{
+  "choice": "grow",
+  "decidedAt": "2026-12-02T20:16:25.420Z",
+  "dept": "systems",
+  "details": [
+    "Today: nest 6, 7, 8, 9 are all nest 5 again (Seizer 300 hp), at ~125, ~143, ~161, ~179 min.",
+    "Research has nothing past column 5, so it ends ~120. Only stage gifts are new after that.",
+    "Build gap (no pick needed): only tier 1 earns a pry bar, so tier 3 can never open. The fix follows the locked rule 'one pry bar per tier'.",
+    "Until tier 3 has content, that second pry bar would wait until ~195 min so the new side doesn't open empty.",
+    "All three options use only enemies and nests we already have."
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "Each repeat is a step harder, the same step as nests 1-5: more nest hp, +50 Seizer hp, one more guard, raids a little bigger (capped).",
+      "examples": [
+        "A reason to fight every 18 min",
+        "No new art"
+      ],
+      "id": "grow",
+      "label": "Grow"
+    },
+    {
+      "detail": "No nests after nest 5 until tier 3 opens. Hour 3 is for building; raids still come.",
+      "examples": [
+        "A breather",
+        "Thin until new content lands"
+      ],
+      "id": "calm",
+      "label": "Calm"
+    },
+    {
+      "detail": "From nest 6, two nests stand at once on different sides.",
+      "examples": [
+        "Hardest",
+        "Doubles strays; can crowd the field"
+      ],
+      "id": "pair",
+      "label": "Pair"
+    }
+  ],
+  "order": 3,
+  "question": "After nest 5, should nests keep growing, stop for a while, or come two at a time?",
+  "recommended": "grow",
+  "report": "wt-systems/reports/explore/Systems - Third hour pacing sheet.md",
+  "status": "decided",
+  "summary": "By ~120 min research, heat upgrades and the enemy ladder are all used up. Nests then repeat nest 5 every ~18 min with nothing growing. Pick what nests do from nest 6 on. Separately, the game needs new content for hour 3 (tier 3 and more research); that's a plan task, not this pick.",
+  "table": {
+    "columns": [
+      "Nest",
+      "Grow",
+      "Calm",
+      "Pair"
+    ],
+    "rows": [
+      [
+        "6 (~125)",
+        "Seizer 350, one more guard",
+        "none",
+        "two nest 5s at once"
+      ],
+      [
+        "7 (~143)",
+        "Seizer 400",
+        "none",
+        "two nest 5s"
+      ],
+      [
+        "8 (~161)",
+        "Seizer 450",
+        "none",
+        "two nest 5s"
+      ],
+      [
+        "9 (~179)",
+        "Seizer 500, raids x1.6 max",
+        "none (back at tier 3)",
+        "two nest 5s"
+      ]
+    ]
+  },
+  "title": "Third hour: what happens after nest 5"
+}

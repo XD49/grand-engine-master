@@ -1,0 +1,48 @@
+{
+  "choice": "c",
+  "decidedAt": "2026-12-02T23:09:00.637Z",
+  "dept": "art",
+  "details": [
+    "A, the last tenders: heirs of the fire-keeper priests, in layered scrap robes with no skin showing and a plus scratched off the chest plate. The lantern swings like a censer.",
+    "B, the smoke-born: made by the blast. A hollow scrap shell leaking smoke, with the lantern the only solid warm thing. When killed it collapses into a scrap heap and the lantern goes dark (inset).",
+    "C, the lost tenders (GM's pick): the Ancients' small fuel-fetching engines, still running. The hump is its one cylinder, the hose its fuel line and the lantern its pilot flame.",
+    "Art's notes: A's round hood does not read, so the scratched-off plus sits on the chest plate instead. C's circle mark is faint after the Art pass.",
+    "The body stays the same whichever you pick; this changes only the details and the lore."
+  ],
+  "images": [
+    {
+      "caption": "Who the Siphons are, options A/B/C (idea only).",
+      "src": "img/art-siphons-who-v01.png"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "GM's pick. Machines still doing their old job.",
+      "id": "c",
+      "label": "C, the lost tenders"
+    },
+    {
+      "detail": "People, heirs of the priests.",
+      "id": "a",
+      "label": "A, the last tenders"
+    },
+    {
+      "detail": "Made by the blast, hollow inside.",
+      "id": "b",
+      "label": "B, the smoke-born"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Mix or change: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Who are the Siphons?",
+  "recommended": "c",
+  "report": "reports/art/codex/siphons/siphon_who_v01.json (branch office/art)",
+  "status": "decided",
+  "summary": "GM's three answers to open question D4, drawn by Art on the picked Siphon A body: 1.3 m, hunched, amber lantern stalk, hose snout, sack, rust red. Each is shown front 3/4, side and back. The pick decides the Siphon's details, the Seizer's lore, the codex creature page and Sound's trace.",
+  "title": "D4: who the Siphons are"
+}

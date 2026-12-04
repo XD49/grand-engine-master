@@ -1,0 +1,50 @@
+{
+  "choice": "bigger",
+  "dept": "art",
+  "details": [
+    "Function check passes: none of the 422 locked parts moved, no seat or contact lost, every stair, Pulpit and work point still reachable, and every landing stays at its old height.",
+    "It still reads as the same pyramid: the outline changes by under 1% from 110 m.",
+    "GM's flag, YOUR call: with the locked heights the pyramid is 13.2 m to the crown seat and 47 m wide, about 7 Masters tall. If you want it to feel even more vast, like a real pyramid, the locked shape itself has to grow, which moves the landings and work points and means re-checking gameplay.",
+    "This is the whole, rebuilt engine. The ruin (ruin v03, still waiting on your approval) gets the same stone stairs and terraces next as ruin v04, with the south more ruined than before.",
+    "Grey box: no carvings, murals or textures yet. The falls are built on the east face only for this board. Blender Eevee, no AI, no credits. The milestone cd7c982 is kept unchanged."
+  ],
+  "images": [
+    {
+      "caption": "The full sheet: before, S0 frozen, S1 hot, S2 coolant, scale, outline change, heat strips, course table.",
+      "src": "img/art-engine-terraces-v02-sheet.jpg"
+    },
+    {
+      "caption": "East face at 110 m: before (steel flights), S0 frozen, S1 dry and hot, S2 coolant falls.",
+      "src": "img/art-engine-terraces-v02-states.jpg"
+    },
+    {
+      "caption": "From the foot of the east face, looking up the courses. The yellow figures are the 1.8 m Master.",
+      "src": "img/art-engine-terraces-v02-scale.jpg"
+    }
+  ],
+  "note": "Answered in chat on 12-04: you like it, so it's logged as a milestone (git tag engine-terraces-v02 on office/art d750d8c8). Next draft: make it bigger by changing the locked shape, with GM given full creative control: the crane's place, the pistons and every detail in GM's vision. Art builds it, then the GM loop, then back to you.",
+  "options": [
+    {
+      "detail": "",
+      "id": "approve",
+      "label": "Yes: this is the pyramid, at this size"
+    },
+    {
+      "detail": "",
+      "id": "bigger",
+      "label": "Yes, but make it bigger (grow the locked shape)"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on it)"
+    }
+  ],
+  "order": 1,
+  "question": "Is this the pyramid you wanted, and is it big enough?",
+  "recommended": "approve",
+  "report": "office/art d750d8c8 (ART_Engine_milestone_terraces_v02.blend; GM spec v03; GM round 2 APPROVED)",
+  "status": "decided",
+  "summary": "This is the fix for the bland stepped pyramid you asked for. The plain steps are now 25 low stone courses in four bands, and every course is a row of cooling fins. It tells the cooling story in three states: frozen with ice in the channels at the start (S0), dry and hot once the engine wakes (S1), and pale-green coolant falls running down the courses from T5 (S2). The steel stair flights are gone; every face has stone stairs. GM sent v01 back with 5 fixes and approved v02 in round 2. Picture 1 is the full sheet, picture 2 is the east face at 110 m (before / frozen / dry and hot / coolant running), and picture 3 looks up the courses from the foot, with the Master in yellow.",
+  "title": "The stepped pyramid fixed: cooling terraces v02 (GM approved)"
+}

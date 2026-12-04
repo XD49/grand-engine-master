@@ -1,0 +1,54 @@
+{
+  "choice": "approve",
+  "decidedAt": "2026-12-03T22:24:48.343Z",
+  "dept": "art3d",
+  "details": [
+    "Everything is pose reference only. Game timing and the hit frame come from Systems.",
+    "The first picks (v01) stay as the baseline; v02 replaces them where it's better.",
+    "Art 3D already made a hand-keyed draft (anim v05) before your gate; it is parked. GM says its smash and punch already match these picks, but its walk is a plain two-legged walk, not the crutch walk. Nothing is keyed further until you say yes here.",
+    "If you say yes, Art 3D keyframes in Blender and the result loops through GM before it comes back to the board."
+  ],
+  "images": [
+    {
+      "caption": "GM's picks: green = follow, red = ignore, yellow = watch only, with the key-by-hand notes.",
+      "src": "img/gm-knocker-ai-ref-picks-v02.jpg"
+    },
+    {
+      "caption": "Smash, AI version 3 (GM's pick).",
+      "src": "img/art3d-knocker-smash-v3-v06.gif"
+    },
+    {
+      "caption": "Punch, AI version 2 (GM's pick, reach pose only).",
+      "src": "img/art3d-knocker-punch-v2-v06.gif"
+    },
+    {
+      "caption": "Walk, all 4 AI versions: none takes a step.",
+      "src": "img/art3d-knocker-walk-4var-v06.gif"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "walk keyed by hand as the crutch walk",
+      "id": "approve",
+      "label": "Yes: animate from these picks"
+    },
+    {
+      "detail": "about 8 GPU minutes per move",
+      "id": "more",
+      "label": "Generate more versions first"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on it)"
+    }
+  ],
+  "order": 1,
+  "question": "Can Art 3D animate the Knocker from these picks?",
+  "recommended": "approve",
+  "report": "office/gm 236bf66a (GM - Knocker AI ref picks v02.png); clips office/art 6b90b1ec",
+  "status": "decided",
+  "summary": "Your note: \"Please generate multiple versions of each animation so we can choose carefully.\" Art 3D made 4 AI versions each of the smash, punch and walk, all starting and ending on the approved idle (12 clips, 23.5 GPU minutes on our own PC, no credits). GM picked the best of each. Green frames are poses to follow, red are ignored, yellow are watch-only. SMASH: version 3 is the only one where the hammer comes forward and low in front; follow its lift, the overhead key pose at 2.0 s, the wind past the top, the head low in front and the drag back. Ignore the hit itself (it lands in mid-air): the hammer head is keyed onto the floor with a dead stop. PUNCH: version 2 gives the best claw reach, held straight forward; the motion is still too slow and floaty, so the pull-back and fast jab are keyed by hand. WALK: none of the 4 versions actually steps, so the 3-beat crutch walk (left foot, right foot, the hammer plants like a third foot) is keyed by hand; version 2 is shown only for the lean. Picture 1 is GM's marked strip; pictures 2-4 are smash v3, punch v2 and all 4 walk versions.",
+  "title": "Knocker animation reference v02: GM's best of 4 AI versions per move"
+}

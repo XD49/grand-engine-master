@@ -1,0 +1,92 @@
+{
+  "choice": "other",
+  "decidedAt": "2026-12-02T18:57:28.531Z",
+  "dept": "ui",
+  "details": [
+    "Log: tabs RAIDERS / PLACES / THE ENGINE / GLYPHS. The Knocker entry uses Art's design 3 art in its own pixel colours, with the Master for size, and four plain rows (wants, tell, breaks, comes) plus the lore line. No hit points. Unseen raiders show as \"? ? ?\".",
+    "Map: dithered region bands (Home, Outskirts, Wilds, Deep); the frost line on the open south fan only (it is the build line); nests with the red star while active, a warm crater once cleared; fog where you haven't been; the Master as a yellow arrow; engine time in the legend. Region names appear on the big map only, never on the HUD.",
+    "Markers: the lock is a red spiked 4-point star; its size is not locked. M2 keeps the shape and the colour and sizes the star by the decided size ladder (Siphon < Glowplug < Knocker < Seizer).",
+    "Build menu: categories MOVE / MAKE / DIG / STORE / GUARD, the 11 locked M1 icons, the selected building's cost, size and \"needs heat to place\", and the flat-steel hotbar still visible below. The costs shown are placeholders.",
+    "Names for the GM: the codex name (\"The Master's Log\" is a placeholder) and the build category words."
+  ],
+  "images": [
+    {
+      "caption": "All four screens on the 960x540 grid (x1)",
+      "src": "img/ui-designer-ps2-screens-card.png"
+    },
+    {
+      "caption": "Log: the Knocker entry (design A), x2",
+      "src": "img/ui-designer-ps2-screens-log-raider-entry-1080p.png"
+    },
+    {
+      "caption": "World map, x2",
+      "src": "img/ui-designer-ps2-screens-world-map-1080p.png"
+    },
+    {
+      "caption": "Off-screen markers M1 / M2 / M3, x2",
+      "src": "img/ui-designer-ps2-screens-off-screen-markers-1080p.png"
+    },
+    {
+      "caption": "Build menu, x2",
+      "src": "img/ui-designer-ps2-screens-build-menu-1080p.png"
+    }
+  ],
+  "note": "The art direction of the UI still doesnt work. Can you try codex too ?",
+  "options": [
+    {
+      "detail": "This direction for the log, map and build menu; off-screen stars sized by the creature. Example: A Knocker off to the right shows a star twice the size of a Siphon's.",
+      "id": "keep-m2",
+      "label": "Keep all four, markers M2"
+    },
+    {
+      "detail": "Same screens; every raider keeps the one star size. Example: Siphon and Knocker look the same at the screen edge.",
+      "id": "keep-m1",
+      "label": "Keep all four, markers as locked"
+    },
+    {
+      "detail": "Star plus a small bone silhouette of the raider. Example: A red star with a little block shape beside it for the Knocker.",
+      "id": "keep-m3",
+      "label": "Keep all four, markers M3"
+    },
+    {
+      "detail": "Say which screen to change and how; the rest stays. Example: Map: no region names; Log: show numbers.",
+      "id": "change",
+      "label": "Change some screens"
+    }
+  ],
+  "order": 1,
+  "question": "Keep this direction for the four screens, and which marker option?",
+  "recommended": "keep-m2",
+  "report": "reports/explore/UI - PS2 screens.md (branch office/ui)",
+  "status": "revise",
+  "summary": "Four screens drawn as PS2 pixel art in the H2 worn-steel hand, on the 960x540 grid shown x2: a log entry for the Knocker (your design A), a world map, off-screen markers by raider type, and a build menu. Same palette, dither and hard pixels as the HUD card. Everything is PROPOSED. GM's names: the codex screen becomes \"The Service Book\" (other options: \"The Book of Rites\", \"The Engine Log\"), and the build tab GUARD becomes DEFEND, because \"guard\" is the Seizer's word. Say in your note if you want other names.",
+  "table": {
+    "columns": [
+      "Markers",
+      "M1 as locked",
+      "M2 size ladder (pick)",
+      "M3 star + type mark"
+    ],
+    "rows": [
+      [
+        "Shape and colour",
+        "red spiked star",
+        "the same",
+        "the same, plus a small bone shape"
+      ],
+      [
+        "Tells the type",
+        "no",
+        "by size (bigger = more trouble)",
+        "by shape"
+      ],
+      [
+        "New thing to learn",
+        "none",
+        "none",
+        "a second mark at the screen edge"
+      ]
+    ]
+  },
+  "title": "PS2 pixel screens: log, map, off-screen markers, build menu (explore)"
+}

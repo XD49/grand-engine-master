@@ -1,0 +1,59 @@
+{
+  "choice": "s2cp",
+  "decidedAt": "2026-12-03T16:51:40.774Z",
+  "dept": "art",
+  "details": [
+    "ART PICK: S2 'the rule' with COLLAPSED + PATCHED ruin, plus S3's broad plain bronze bands and smoother tower shafts. HEAVY wear for the rest of the engine.",
+    "S2 rule: stone courses 2 m (taller than a person), blocks 3-5 m, bronze bands 60 cm+, the Master's rivets real size (3 cm).",
+    "S1 (the v01 scale: 1 m blocks, 30 cm bolt heads) reads as a toy in every column. That proves the cause: detail size against a person.",
+    "S3 monumental (4 m courses, 8 m blocks) is calm and huge, but almost blank close up.",
+    "LIGHT ruin still looks too new. COLLAPSED + PATCHED tells the story: an Ancient ruin, being repaired by the Master with thin grey steel, straps and cribbing.",
+    "Codex drift (the grey box shape wins): fluted towers in S2 heavy; in the 110 m view the crown is redrawn and the people are too big.",
+    "Bronze: dark brown-black in the cold, green only where melt-water runs (streaks on the stone below), bright only where rubbed. Same as GM's answer.",
+    "Already changed after this was made, and going into v02: S2 has ONE big 2.5 m glyph per face. Your rule allows big carvings and murals ('Run walls' if you approve), with a constant human chisel line. The pyramid volume is no longer locked. The Master sheet says 'small, dense'; v02 uses GM's wording ('count the bolts'). The emblem (the Turn) is a separate sheet that is coming."
+  ],
+  "images": [
+    {
+      "caption": "Scale and ruin test: grey box + 110 m check, then S1 toy / S2 rule / S3 monumental x light / heavy / collapsed + patched.",
+      "src": "img/art-scale-ruin-test-v01.jpg"
+    },
+    {
+      "caption": "Design language v01: the Ancients' tech (rules, scale drawing, references).",
+      "src": "img/art-design-language-ancient-v01.jpg"
+    },
+    {
+      "caption": "Design language v01: the Master's tech (rules, scale drawing, references).",
+      "src": "img/art-design-language-master-v01.jpg"
+    }
+  ],
+  "note": "I like this direction the most. But it is still far from good enought. I like both the design language sheet of both the master and ancients. It might change the sihoullete abit.  Can we try that without mess up the fucntioj we already ?",
+  "options": [
+    {
+      "detail": "with S3's broad bronze bands; heavy wear elsewhere",
+      "id": "s2cp",
+      "label": "S2 + collapsed and patched (Art's pick)"
+    },
+    {
+      "detail": "",
+      "id": "s2h",
+      "label": "S2 + heavy ruin everywhere"
+    },
+    {
+      "detail": "",
+      "id": "s3",
+      "label": "S3 monumental"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on it)"
+    }
+  ],
+  "order": 1,
+  "question": "Which detail scale and ruin level for the engine?",
+  "recommended": "s2cp",
+  "report": "reports/board/img/Art - Detail scale and ruin test v01.png + Design language Ancient / Master tech v01.png (office/art 6f4c899)",
+  "status": "revise",
+  "summary": "Your paint-over note: the details were too big (a toy) and it looked too new. Art made one rule page for each side, then tested one corner of the locked engine at 3 detail scales x 3 ruin levels, with 1.8 m people as the ruler and a 110 m check. Picture 1 is the test; pictures 2 and 3 are the rule pages. Art made these BEFORE GM's look brief, your carving rule, the free pyramid volume, 'Run walls' and the emblem reached it, so all of those go into v02 (see the last lines).",
+  "title": "Design language v01: Ancient vs Master tech + scale and ruin test"
+}

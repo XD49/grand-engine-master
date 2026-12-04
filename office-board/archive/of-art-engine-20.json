@@ -1,0 +1,41 @@
+{
+  "choice": "fix",
+  "decidedAt": "2026-12-03T03:38:32.346Z",
+  "dept": "art",
+  "details": [
+    "They cover: the engine at dusk, frost and night, at the foot of a face, from ruin to rebuilt to restored, the Lectern and Casting Wheel close up, the flywheel and cylinders, feeding the tray, the four strokes, the crown, rev-shift-ship, the red zone, the meltdown, Ancient marks next to ours, a raid at the Gasket, and the engine as the Ancients built it and at the Great Burnout.",
+    "Still off from the locked list (not redrawn): 11 and 18-20 draw the tray rims brass, which the list no longer allows. 16, the meltdown, reads close to the 0% dark state. 17 shows the Master without a mask (his look is not picked).",
+    "One question for you: is the engine's bar shelf top brass? The locked rules say yes, but a later note names brass only on the lever, quadrant and rails."
+  ],
+  "images": [
+    {
+      "caption": "Grand Engine concepts 01-20 (Codex base + Art pass), contact sheet.",
+      "src": "img/art-engine-20-contact-v01.png"
+    }
+  ],
+  "note": "Too clean. Where is thebpyramid top and other detail ? There is even no piston shaft .. i think we have to start from sihoulrtte first same as enemies. But to accurate we need to do the sihoullete or finalize new gray box from the current version first.  Start from gray box first",
+  "options": [
+    {
+      "detail": "Use the gallery marks to steer the next round.",
+      "id": "yes",
+      "label": "Good, keep going"
+    },
+    {
+      "detail": "Brass only on the lever, quadrant and rails.",
+      "id": "shelf-no-brass",
+      "label": "Good; shelf top not brass"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what"
+    }
+  ],
+  "order": 2,
+  "question": "Do these 20 read as our engine?",
+  "recommended": "yes",
+  "report": "reports/art/codex/engine/engine_concepts_v02.json + engine_concepts_locked_v02.md (branch office/art)",
+  "status": "revise",
+  "summary": "Your request: 20 concepts of the Grand Engine alone, based on the grey box and the lore, still tied to the locked design. Art checked every picture against a list of 29 locked items (GM cross-checked the list against the World Book). Six broke a locked item and were redrawn: two Pulpits on one face, brass or copper where dark iron belongs, cylinders lying down. Pictures that lean on open questions are labelled DRAFT. Mark each one Keep / More / Drop in the gallery (section \"The Grand Engine (20)\").",
+  "title": "The Grand Engine: 20 concepts from the grey box and the lore"
+}

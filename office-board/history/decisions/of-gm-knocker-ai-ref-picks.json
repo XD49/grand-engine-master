@@ -1,0 +1,44 @@
+{
+  "choice": "other",
+  "decidedAt": "2026-12-03T21:30:11.297Z",
+  "dept": "art3d",
+  "details": [
+    "Everything is pose reference only. The real game timing and the hit frame come from Systems.",
+    "The walk's motion reference is gorilla knuckle-walk footage (watched online, nothing downloaded).",
+    "No new AI runs. Art 3D is on hold until you answer; then it keyframes in Blender and the result loops through GM before it comes back here."
+  ],
+  "images": [
+    {
+      "caption": "GM's picks: green = follow, red = ignore, with the key-by-hand notes and the walk call at the bottom.",
+      "src": "img/gm-knocker-ai-ref-picks-v01.jpg"
+    },
+    {
+      "caption": "Full AI smash clip (for comparison).",
+      "src": "img/art3d-knocker-smash-idle-v05.gif"
+    },
+    {
+      "caption": "Full AI punch clip (for comparison).",
+      "src": "img/art3d-knocker-punch-idle-v05.gif"
+    }
+  ],
+  "note": "Please generate multiple version of each animationn so we can choose carefully",
+  "options": [
+    {
+      "detail": "",
+      "id": "approve",
+      "label": "Yes: animate from these picks"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (or draw on it)"
+    }
+  ],
+  "order": 1,
+  "question": "Is this the right reference for Art 3D to animate the Knocker from?",
+  "recommended": "approve",
+  "report": "office/gm e8dfb2dc (GM - Knocker AI ref picks v01.png); clips office/art 35ecaf85",
+  "status": "revise",
+  "summary": "As you asked, GM checked the AI clips before any animation starts, and you see the picks first. Green frames are poses to follow, red frames are ignored. SMASH is partly usable: follow the idle start, the lift-off (the hammer leaves the floor first), the KEY POSE overhead at about 2.1 s (arm vertical, leaning back, feet planted) and the settle back to rest. Ignore the middle (about 2.9-4.0 s): the body twists away, the hammer changes shape and the hit is hidden. The downswing and the impact are animated by hand: straight down in front, no twist, the hammer head lands flat with a short hold and a small knee settle. PUNCH is not usable for motion (slow, floaty, no hit): keep only 'the hammer stays planted' and the claw's full-reach pose; the jab itself is a fast hand-keyed punch from the hip. WALK has no AI clip: GM's look call is a 3-beat 'crutch walk' (left foot, right foot, then the hammer swings forward and plants like a third foot), no foot slide, a heavy settle on each step. Picture 1 is GM's marked strip; pictures 2 and 3 are the full AI clips.",
+  "title": "Knocker animation reference: GM's picks from the AI clips (before keyframing)"
+}

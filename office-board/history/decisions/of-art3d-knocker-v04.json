@@ -1,0 +1,43 @@
+{
+  "choice": "fix",
+  "decidedAt": "2026-12-03T13:45:45.184Z",
+  "dept": "art3d",
+  "details": [
+    "Known limit: near the rest pose the smash hammer still dips up to 0.06 m under the ground for ~0.2 s (wind-up frame 5, recovery frames 40-50). Small, and not yet checked in Unity.",
+    "If you sign, I mail Home the code changes: smash reach 1.7 m, hit timing follows the clip, punch reach 2.3 m at 0.60 s, walk speed 1.33x."
+  ],
+  "images": [
+    {
+      "caption": "The new punch, side by side with its reference.",
+      "src": "img/art3d-knocker-punch-sbs-v04.gif"
+    },
+    {
+      "caption": "Smash hit: v03 sank 0.49 m (left); v04 stops 0.02 m above the ground (middle); v04 in third person (right).",
+      "src": "img/art3d-knocker-anim-v04-hitfix.png"
+    },
+    {
+      "caption": "Walk at 1.33x (unchanged).",
+      "src": "img/art3d-knocker-walk133-v04.gif"
+    }
+  ],
+  "note": "I think we need to start from pose .. i think we have to pose it similar to the first concept art before we send it to ai to animate… also can we try other AI animate model too. This one seem not relieable. ..  let me check the generated video first before we start animation\n\nThis include the one I already approved too. Its still doesnt work. \n\nAlso does knocker hand extend ?  Likea piston ?",
+  "options": [
+    {
+      "detail": "",
+      "id": "yes",
+      "label": "Yes, send to Home"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change first: say what"
+    }
+  ],
+  "order": 1,
+  "question": "Is Knocker v04 ready to send to Home for Unity?",
+  "recommended": "yes",
+  "report": "reports/art/tripo/prod-v01/export/KnockerA_anim_v04.fbx (office/art 027780a)",
+  "status": "revise",
+  "summary": "Your four fixes are in. The smash hit (frame 30) now stops 0.02 m above the ground (v03 sank 0.49 m). NEW PUNCH: frames 0-40, hit at frame 18 (0.60 s), reach 2.30 m. The walk is unchanged at 1.33x. The checklist fixes are done. File: KnockerA_anim_v04.fbx (office/art 027780a).",
+  "title": "Knocker A animation v04 (JOB 3): hit fix + new punch"
+}

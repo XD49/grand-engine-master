@@ -1,0 +1,56 @@
+{
+  "choice": "d",
+  "decidedAt": "2026-12-03T22:24:57.666Z",
+  "dept": "art",
+  "details": [
+    "Names (GM PROPOSED, Systems OK): Gantry = the raised deck, Hoist = the 1-tile bucket lift. The word \"bridge\" never appears on screen.",
+    "Rules for D: span of 1-5 tiles; the two Hoist tiles take grid space and the tiles under the span stay buildable. Machines can't go under the Gantry. Turntables work on the ground only: they feed or take from a Hoist's ground side, never the Gantry itself. It unlocks at Tier 4.",
+    "Cost if picked: medium code (Systems). Art needs the Hoist tile and a tiling Gantry piece.",
+    "The Turntable in these pictures is the old v05 arm, which you sent back. Your fixed-length arm (v06) will replace it; it doesn't change the belts.",
+    "Grey box, Blender Eevee, no AI, no credits. The Master is a 1.8 m placeholder. Optional extra not done: hazard stripes on the Hoist mouths."
+  ],
+  "images": [
+    {
+      "caption": "The proposal (D), options A-D with how ramps and the Turntable work at each, the build view solid (left) vs see-through dither (right), measurements.",
+      "src": "img/art-belt-levels-v02-sheet.jpg"
+    },
+    {
+      "caption": "Hoist up, across the Gantry at 2.2 m, Hoist down; a belt and a wall underneath.",
+      "src": "img/art-belt-levels-v02-gantry.gif"
+    },
+    {
+      "caption": "A Turntable feeds the up-Hoist's ground-side hopper (old v05 arm).",
+      "src": "img/art-belt-levels-v02-feed.gif"
+    }
+  ],
+  "note": "",
+  "options": [
+    {
+      "detail": "2.2 m deck, walk under, 1-5 tile span, unlocks T4",
+      "id": "d",
+      "label": "D: Gantry on Hoists (Systems' pick)"
+    },
+    {
+      "detail": "acts as a wall, no crossing under",
+      "id": "b",
+      "label": "B: raised 0.62 m on ramps"
+    },
+    {
+      "detail": "",
+      "id": "a",
+      "label": "A: ground only (no change)"
+    },
+    {
+      "detail": "",
+      "id": "fix",
+      "label": "Change: say what (names too), or draw on it"
+    }
+  ],
+  "order": 1,
+  "question": "Which belt height option, and are the names Gantry and Hoist right?",
+  "recommended": "d",
+  "report": "office/art 26c0c445, reports/art/belt-levels-v02/log.md (Systems Belt levels v01 40cf8048; GM round 2 APPROVED)",
+  "status": "decided",
+  "summary": "Your question: \"Do we have options for belt to be placed in different height?\" There are four options. A is the ground belt we have today. B raises belts 0.62 m on ramps; it is too low to walk under and too high to step over, so it acts as a wall. C is a 2.2 m deck on ramps; at 37.5° the ore would slide back, and it is not proposed. D, Systems' pick, is a 2.2 m raised deck (GANTRY) with a 1-tile bucket lift (HOIST) at each end. The Master walks under it with 0.4 m to spare, and belts, Turntables and walls can sit under the span. In the build view the Gantry and Hoists dither see-through when you are behind them, using the same wall fade the game already has. That also stops the over-shoulder camera snapping in under the deck. GM sent v01 back once for the fade, the names and one angle number, and approved v02 in round 2. Picture 1 is the sheet (the proposal, options A-D, the build view solid vs see-through, the measurements); pictures 2 and 3 are loops.",
+  "title": "Belt levels v02: belts at different heights (GM approved)"
+}
