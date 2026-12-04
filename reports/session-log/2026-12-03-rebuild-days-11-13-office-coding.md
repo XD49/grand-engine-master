@@ -208,3 +208,5 @@
 - **15:15 mail from a new sender "pa"** ("PA joins the studio mailbox (Tanskul approved, 4 Dec)"). Not acted on; asked the director whether it is real.
 
 - **08:34Z PA question (msgs 20261204-083215):** is the road map the recode-first plan? Answered (msgs 20261204-083358): yes. Phase 0 = recode (plan 00d043c, lock c49cef31, code coder1/sim-split bf39910). M1 = phase 2, built on the new code (m1-greybox is stacked on sim-split), so nothing is built twice. The coding is done; left = 3 gates then the merge. office/wip-plain-data is not the plan.
+
+- **08:35Z PA brief (msgs 20261204-083459):** the director (driving, look-in 21:45) says it's chaos; the recode comes first. Home and office Leads are to agree 5 points by 21:00; no merges/deletes until his yes. My view sent (msgs 20261204-083629): recode = phase 0, coding done, sign-off left; branch keep/park list; 3 director items (co-op-ready vs real 2-player before M1; the gates; the trunk plan). **Brief 12e (7f4b813):** the Coder pauses M1 15-17 and does the co-op audit, a command-replay test, a stable-ID test, the golden check ~20:30, and a state note by 22:00.
