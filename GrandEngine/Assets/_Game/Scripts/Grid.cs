@@ -15,11 +15,20 @@ namespace GrandEngine
         public static readonly Dictionary<Vector2Int, Building> map = new Dictionary<Vector2Int, Building>();
         public static readonly Dictionary<Vector2Int, Deposit> deposits = new Dictionary<Vector2Int, Deposit>();
         public static readonly List<Building> all = new List<Building>();
+        // Rebuild day 1: every building gets a stable id at Register (co-op ready: views, fight, HUD and later saves and network
+        // messages name buildings by id, never by GameObject). Ids are never reused within a world.
+        public static readonly Dictionary<int, Building> byId = new Dictionary<int, Building>();
+        static int nextId;
+        public static Building Get(int id) => id != 0 && byId.TryGetValue(id, out var b) ? b : null;
 
         // 0 = north (+z), 1 = east (+x), 2 = south, 3 = west
         public static readonly Vector2Int[] Dirs = { new Vector2Int(0, 1), new Vector2Int(1, 0), new Vector2Int(0, -1), new Vector2Int(-1, 0) };
 
-        public static void Clear() { map.Clear(); deposits.Clear(); all.Clear(); }
+        public static void Clear()
+        {
+            map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Views.Clear(); Belts.Reset(); Sim.Reset();
+            Chest.All.Clear(); Rack.All.Clear(); ComboArm.All.Clear(); Lab.All.Clear(); Crossing.All.Clear(); // plain data: no OnDestroy drops them any more
+        }
 
         public static Vector2Int ToTile(Vector3 w) => new Vector2Int(Mathf.RoundToInt(w.x), Mathf.RoundToInt(w.z));
         public static Vector3 ToWorld(Vector2Int t) => new Vector3(t.x, 0, t.y);
@@ -32,24 +41,68 @@ namespace GrandEngine
         {
             foreach (var t in b.Tiles()) map[t] = b;
             all.Add(b);
+            Belts.Dirty(); // rebuild days 4-6: any building can make or break a belt line (corners, feeds)
+            if (b.id == 0) b.id = ++nextId;
+            byId[b.id] = b;
+            b.asleep = false; b.Touch(); // day 8: the neighbours may have something new to do
         }
 
         public static void Unregister(Building b)
         {
             foreach (var t in b.Tiles()) if (At(t) == b) map.Remove(t);
             all.Remove(b);
+            Belts.Dirty();
+            if (Get(b.id) == b) byId.Remove(b.id);
+            b.Touch();
+            b.Removed();
+        }
+
+        // Plain-data base: a building leaves the world. Unregister, then its view goes (was Destroy(b.gameObject)).
+        public static void Remove(Building b)
+        {
+            Unregister(b);
+            Views.Despawn(b);
         }
     }
 
     // Anything on the grid that can hold, move or use ore.
-    public abstract class Building : MonoBehaviour
+    // Rebuild, plain-data base: a plain C# object, not a MonoBehaviour. Its look is a View on a GameObject of its own (Views.Spawn).
+    public abstract class Building
     {
+        [System.NonSerialized] public int id; // stable sim id (Grid.Register gives it); 0 = not registered yet. Not serialized, so
+        // Instantiate() or a saved scene/prefab never copies an id (a copy would skip Register's id and overwrite byId).
         public BKind kind;
         public Vector2Int origin;
         public Vector2Int size = Vector2Int.one;
         public int dir;
         public bool wrecked;
         public float hp = -1; // v8 slice 2: -1 = full health
+
+        // Plain-data base: a removed building no longer turns Unity-null. Alive = it is still the one registered under its id.
+        public bool Alive => id != 0 && Grid.Get(id) == this;
+        // what `if (b)` meant for a held reference: set, and not removed since
+        public static bool Live(Building b) => b != null && b.Alive;
+        // The engine is not a Building; its dock takes its grid slot. EngineOf(b) = the engine for its dock, else null.
+        public static EngineCore EngineOf(Building b) => b is EngineDock d ? d.E : null;
+        // after Unregister (was each kind's OnDestroy, for the All lists)
+        protected internal virtual void Removed() { }
+
+        // Rebuild day 8, sleep and wake: a building whose next ticks would do nothing (blocked, empty, full) goes to sleep and
+        // the sim skips it. Whatever could give it something to do wakes it at once (Touch: it and the buildings around it),
+        // so a factory runs exactly the same with sleep on or off (knob sim_sleep; SleepTests checks it).
+        [System.NonSerialized] public bool asleep;
+        public static bool SleepOn = true;
+        protected void Sleep() { if (SleepOn) asleep = true; }
+        public virtual void Wake() => asleep = false;
+        public void Touch()
+        {
+            if (this is EngineDock) return; // its neighbours (inserters on the trays and the shelf) never sleep
+            Wake();
+            if (foot != null) { foreach (var f in foot) for (int d = 0; d < 4; d++) WakeAt(f + Grid.Dirs[d]); return; }
+            for (int x = 0; x < size.x; x++) { WakeAt(new Vector2Int(origin.x + x, origin.y - 1)); WakeAt(new Vector2Int(origin.x + x, origin.y + size.y)); }
+            for (int y = 0; y < size.y; y++) { WakeAt(new Vector2Int(origin.x - 1, origin.y + y)); WakeAt(new Vector2Int(origin.x + size.x, origin.y + y)); }
+        }
+        void WakeAt(Vector2Int t) { var b = Grid.At(t); if (b != null && b != this) b.Wake(); }
         public float MaxHp => kind == BKind.Wall ? Fight.WallHp : kind == BKind.Chest ? Fight.ChestHp : Fight.BuildingHp;
         public float HpFrac => hp < 0 ? 1f : hp / MaxHp;
         // HUD v1 Alt labels (ui-alt-labels A): what the building holds (name, count, cap; cap 0 = no cap), or where it moves things
@@ -58,18 +111,27 @@ namespace GrandEngine
         // Building state icons (UI hotbar icon set v1, section 3): the raw state this frame, 0 = none, 1 Damaged, 2 No power,
         // 3 No fuel, 4 No input, 5 Output full (the lowest number wins). StateIcons adds the 1.5 s grace.
         public virtual int RawState => BaseState;
-        protected int BaseState => wrecked ? 0 : hp >= 0 && HpFrac < 0.999f ? 1 : Power.Needs(this) && Power.At(this) < 0.5f ? 2 : 0;
+        protected int BaseState => wrecked ? 0 : hp >= 0 && HpFrac < 0.999f ? 1 : Power.Needs(this) && PowerNow < 0.5f ? 2 : 0;
+        // Rebuild day 9: this building's power (Power.At: 0 = none, 1 = normal, more = a hot burn), worked out at most once per sim tick
+        // and read by the sim (speed), the views and the HUD, so they all agree within a tick. Outside play mode it is never cached.
+        [System.NonSerialized] float power; [System.NonSerialized] long powerTick = -1;
+        public float PowerNow
+        {
+            get
+            {
+                long t = Sim.TickNo;
+                if (t == 0 || t != powerTick || !Application.isPlaying) { power = Power.At(this); powerTick = t; }
+                return power;
+            }
+        }
         public void Damage(float d)
         {
-            if (wrecked || this is EngineCore) return;
+            if (wrecked || this is EngineDock) return;
             if (hp < 0) hp = MaxHp;
             hp -= d;
             if (hp <= 0) { hp = -1; Fight.Broken++; Telemetry.Log("wrecked_by_gleaner", "kind", kind.ToString()); Ruin.Break(this); } // raid addendum B: gone, contents spill, a ghost stays
         }
         public Vector2Int[] foot; // explicit footprint (splitters); null = origin + size
-        Material[] saved;
-        Renderer[] rends;
-        static Material charred;
 
         public Vector2Int Front => origin + Grid.Dirs[dir];
         public Vector3 Centre => new Vector3(origin.x + (size.x - 1) * 0.5f, 0, origin.y + (size.y - 1) * 0.5f);
@@ -87,11 +149,12 @@ namespace GrandEngine
 
         // R on a placed 1-tile building turns it in place.
         public virtual bool CanRotate => kind == BKind.Belt || kind == BKind.Smelter || kind == BKind.Forge;
-        public void RotateInPlace() { if (!CanRotate || wrecked) return; dir = (dir + 1) % 4; transform.rotation = Grid.Rot(dir); }
+        public void RotateInPlace() { if (!CanRotate || wrecked) return; dir = (dir + 1) % 4; Belts.Dirty(); Touch(); }
+        public void TurnTo(int d) { dir = d & 3; Belts.Dirty(); Touch(); }
 
         public virtual bool CanTake(OreType t, Vector2Int from) => false;
         public virtual void Take(OreType t, Vector2Int from) { }
-        public virtual void Tick(float dt) { }
+        public virtual void Tick(float dt) => Sleep(); // day 8: nothing to do on its own (chests, racks, walls): ticks only when woken
         public virtual void Click() { }
         public virtual void OnWreck() { }
 
@@ -101,12 +164,14 @@ namespace GrandEngine
             var b = Grid.At(to);
             if (b == null || b.wrecked || !b.CanTake(t, from)) return false;
             b.Take(t, from);
+            b.Touch(); Grid.At(from)?.Touch(); // day 8: both ends changed
             return true;
         }
 
         // v6.5: belts, splitters, crossings, drills and machine outputs only hand items to belt pieces (and the combo arm,
         // which is a kind of inserter). The engine, machines and racks need an inserter in between (Factorio rules).
         public static bool IsBeltLike(Building b) => b is BeltTile || b is Splitter || b is Crossing || b is ComboArm;
+        public static bool PushBeltFrom(OreType t, Vector2Int from, Vector2Int to) => PushBelt(t, from, to); // for BeltLine
         protected static bool PushBelt(OreType t, Vector2Int from, Vector2Int to)
         {
             var b = Grid.At(to);
@@ -120,41 +185,33 @@ namespace GrandEngine
             if (wrecked) return;
             wrecked = true;
             OnWreck();
-            rends = GetComponentsInChildren<Renderer>();
-            saved = new Material[rends.Length];
-            if (charred == null) charred = Prim.Mat(new Color(0.09f, 0.08f, 0.08f), 0.05f);
-            for (int i = 0; i < rends.Length; i++) { saved[i] = rends[i].sharedMaterial; rends[i].sharedMaterial = charred; }
-            transform.localScale = new Vector3(1f, 0.35f, 1f);
-            transform.rotation *= Quaternion.Euler(Random.Range(-6f, 6f), 0, Random.Range(-6f, 6f));
+            Belts.Dirty(); Touch(); // the look (charred, squashed) is the view's: View.Pose
         }
 
         public void Repair()
         {
             if (!wrecked) return;
-            wrecked = false; hp = -1;
-            for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = saved[i];
-            transform.localScale = Vector3.one;
-            transform.rotation = Grid.Rot(dir);
+            wrecked = false; hp = -1; asleep = false;
+            Belts.Dirty(); Touch();
         }
 
         public long RepairCost => (long)Mathf.Ceil(GameState.UnitValue(kind) * Tune.WreckRepairShare);
-
-        protected static GameObject ItemVis(OreType t, Transform parent)
-        {
-            var go = Prim.Shape(PrimitiveType.Cube, "Item", parent, Vector3.one * 0.3f, Vector3.zero, Ore.Color(t));
-            return go;
-        }
     }
 
-    // Ticks the whole factory once per frame.
+    // Rebuild day 1: the factory no longer ticks once per frame. The frame hands its time to Sim, which ticks the buildings
+    // at a fixed rate (sim_hz, 20). The heat field (Power.Tick) still runs per frame until it moves into the sim.
     public class Factory : MonoBehaviour
     {
         void Update()
         {
             float dt = Time.deltaTime;
-            var list = Grid.all;
             Power.Tick(dt);
-            for (int i = 0; i < list.Count; i++) if (!list[i].wrecked) list[i].Tick(dt * Power.At(list[i]));
+            Sim.Advance(dt);
+        }
+        void LateUpdate()
+        {
+            Views.DrawAll(Time.deltaTime); // brief 7: every building view in one loop (was a LateUpdate per view)
+            ItemDraw.DrawAll(); // day 7: belt and crossing items, instanced, drawn between ticks
         }
     }
 }

@@ -45,15 +45,16 @@ namespace GrandEngine
             if (!tops.TryGetValue(b, out var top))
             {
                 top = 0.5f;
-                foreach (var r in b.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, r.bounds.max.y);
+                var v = Views.Get(b.id); // plain-data base: the renderers are the view's
+                if (v) foreach (var r in v.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, r.bounds.max.y);
                 tops[b] = top;
             }
-            var c = b.transform.position;
+            var c = Views.PosOf(b);
             if (b.size.x > 1 || b.size.y > 1) c = new Vector3(b.origin.x + (b.size.x - 1) * 0.5f, 0f, b.origin.y + (b.size.y - 1) * 0.5f);
             return new Vector3(c.x, top + 1.2f, c.z);
         }
         public static void Forget() { seen.Clear(); tops.Clear(); }
-        public static void Prune() { var dead = new List<Building>(); foreach (var k in seen.Keys) if (!k) dead.Add(k); foreach (var k in dead) { seen.Remove(k); tops.Remove(k); } }
+        public static void Prune() { var dead = new List<Building>(); foreach (var k in seen.Keys) if (!Building.Live(k)) dead.Add(k); foreach (var k in dead) { seen.Remove(k); tops.Remove(k); } }
     }
 
     public partial class Hud
@@ -70,7 +71,7 @@ namespace GrandEngine
             float pulse = 0.78f + 0.22f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f);
             foreach (var b in Grid.all)
             {
-                if (!b || b.wrecked) continue;
+                if (b == null || b.wrecked) continue;
                 int st = StateIcons.Shown(b);
                 if (st == 0 || (Fight.On && st != 1)) continue;
                 var tx = StateIcons.Tex(st); if (!tx) continue;
@@ -108,7 +109,7 @@ namespace GrandEngine
             var cp = cam.transform.position;
             foreach (var b in Grid.all)
             {
-                if (!b || b.wrecked) continue;
+                if (b == null || b.wrecked) continue;
                 string name, value; Color vc = CBone;
                 if (b.AltInfo(out name, out int n, out int cap))
                 {

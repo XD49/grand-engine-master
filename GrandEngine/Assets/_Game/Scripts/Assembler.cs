@@ -23,7 +23,6 @@ namespace GrandEngine
         OreType? output;
         float t;
         public float busy; // smoothed 0..1, for the bottleneck readout
-        Renderer flag;
 
         public Recipe R => Recipes[recipe];
         public override bool AltInfo(out string name, out int n, out int cap) { name = R.name.ToLower(); n = held.Count; cap = R.ins.Length; return true; }
@@ -31,15 +30,9 @@ namespace GrandEngine
 
         public static Assembler Make(Vector2Int tile, int dir)
         {
-            var root = new GameObject("Assembler");
-            root.transform.position = Grid.ToWorld(tile);
-            root.transform.rotation = Grid.Rot(dir);
-            var a = root.AddComponent<Assembler>();
-            a.kind = BKind.Assembler; a.origin = tile; a.dir = dir;
-            a.Body("Assembler", new Color(0.28f, 0.34f, 0.42f), 0.9f);
-            a.flag = Prim.Box("Recipe", root.transform, new Vector3(0.4f, 0.12f, 0.4f), new Vector3(0, 0.95f, 0), Color.white, false).GetComponent<Renderer>();
-            a.Refresh();
+            var a = new Assembler { kind = BKind.Assembler, origin = tile, dir = dir };
             Grid.Register(a);
+            Views.Spawn<AssemblerView>(a, "Assembler", Grid.ToWorld(tile), Grid.Rot(dir)); // rebuild day 3: the view draws the body and the recipe flag
             return a;
         }
 
@@ -50,7 +43,7 @@ namespace GrandEngine
         public override bool CanRotate => true;
         public override bool OutputsTo(Vector2Int to) => to == Front;
         public override bool CanTake(OreType o, Vector2Int from) => from != Front && Need(o) > 0 && Have(o) < 2 * Need(o);
-        public override void Take(OreType o, Vector2Int from) => held.Add(o);
+        public override void Take(OreType o, Vector2Int from) { held.Add(o); Touch(); }
 
         public override void Tick(float dt)
         {
@@ -64,10 +57,12 @@ namespace GrandEngine
                     t = 0;
                     foreach (var i in R.ins) held.Remove(i);
                     output = R.outT;
+                    Touch();
                 }
             }
             busy = Mathf.MoveTowards(busy, working ? 1f : 0f, dt / 10f);
-            Glow(working, new Color(0.4f, 0.9f, 1f));
+            Running = working;
+            if (!working && busy <= 0f) Sleep(); // day 8: after the busy readout has run down
         }
 
         // v6.4: clicking opens the recipe book. Changing recipe hands back whatever it held.
@@ -80,13 +75,12 @@ namespace GrandEngine
             foreach (var o in Drain()) en?.Add(o);
             recipe = i;
             t = 0;
-            Refresh();
+            Touch();
             Telemetry.Log("recipe_set", "recipe", Recipes[i].name, "x", origin.x, "y", origin.y);
         }
 
         public float Progress => t / R.time;
 
-        void Refresh() { if (flag) flag.sharedMaterial = Prim.Mat(Ore.Color(R.outT)); }
 
         public string Info
         {

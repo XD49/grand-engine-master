@@ -94,7 +94,7 @@ string res = $"BENCH v2 seed {SEED}, {ticks} ticks of {DT:0.00000} s = {MINUTES}
  + $"  sleep (day 8, sim_sleep {(GrandEngine.Building.SleepOn ? 1 : 0)}): {ran} of {ran + slept} building ticks ran ({100f * ran / System.Math.Max(1, ran + slept):0}%)";
 
 // clean up
-foreach (var b in mine) { GrandEngine.Grid.Unregister(b); if (b) UnityEngine.Object.Destroy(b.gameObject); }
+foreach (var b in mine) GrandEngine.Grid.Remove(b); // plain-data base: unregister + its view goes
 for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) GrandEngine.Grid.deposits.Remove(T(x, y));
 UnityEngine.Object.Destroy(parent.gameObject);
 UnityEngine.Time.timeScale = oldScale;

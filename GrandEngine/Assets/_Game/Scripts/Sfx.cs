@@ -11,6 +11,8 @@ namespace GrandEngine
         static AudioClip klink, surge, perfect, clean, shortS, over, bar, ignite, ship, boom, milestone, stage, research, place, craft, pick, chip, cough, shot, tick, hurt, bite, squeal;
         static float barT; static int barRun;
 
+        // day 14 speed pass: the clips are synthesised once (about 190 ms); do it while the scene loads, not on the first klink in play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void WarmAtLoad() => Init();
         static void Init()
         {
             if (pool != null && pool[0]) return;

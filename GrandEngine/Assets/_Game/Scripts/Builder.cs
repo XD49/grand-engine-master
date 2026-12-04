@@ -6,6 +6,8 @@ namespace GrandEngine
     // R rotates (the cursor in build mode, the building under the mouse otherwise).
     // Left-drag lays belts (they turn to follow the drag); right-click picks a building up, with any ore in it.
     // Outside build mode, left-click a splitter to set its filter.
+    // Rebuild co-op days +1/+2: the Builder only checks (ghost colour, deny sound) and sends commands (Cmds); the sim places,
+    // removes and turns buildings at the start of its next step. Check and CanCross are static so the sim re-checks every command.
     public class Builder : MonoBehaviour
     {
         public static Builder I;
@@ -16,7 +18,10 @@ namespace GrandEngine
         Transform ghost, arrow, box;
         Material okMat, badMat, coldMat;
         Vector2Int? last;
-        BeltTile lastBelt;
+        Vector2Int? lastBelt;  // the tile of the belt this drag last sent a place for
+        int lastBeltDir;
+        static void Send(CmdKind k, Vector2Int t, int dir = 0, int id = 0, BKind bk = default, int b = 0) =>
+            Cmds.Send(new Cmd { kind = k, tile = t, dir = dir, id = id, bkind = bk, b = b });
 
         public static Builder Make()
         {
@@ -29,6 +34,7 @@ namespace GrandEngine
             b.coldMat = Prim.Emissive(new Color(0.61f, 0.78f, 0.94f)); // cold blue #9CC8F0: a cold refusal reads "cold", not "danger"
             b.coldMat.SetColor("_EmissionColor", new Color(0.61f, 0.78f, 0.94f) * 0.6f);
             RefusedAt = -9f; FirstColdHint = false;
+            Cmds.OnResult += b.OnCmd;
             b.ghost = new GameObject("Ghost").transform;
             b.box = Prim.Box("GhostBox", b.ghost, new Vector3(0.95f, 0.3f, 0.95f), Vector3.zero, Color.white, false).transform;
             b.arrow = Prim.Box("GhostArrow", b.ghost, new Vector3(0.25f, 0.35f, 0.25f), new Vector3(0, 0, 0.4f), Color.white, false).transform;
@@ -67,13 +73,13 @@ namespace GrandEngine
                 Ruin.Hover = ruin;
                 if (ruin != null && eng != null && !eng.Dead)
                 {
-                    if (In.LeftDown) Rebuild(ruin, eng.transform.position);
-                    else if (In.RightDown) ruin.Clear();
+                    if (In.LeftDown) Rebuild(ruin);
+                    else if (In.RightDown) Send(CmdKind.ClearRuin, tile);
                 }
                 if (hover != null && !overUi)
                 {
-                    if (In.LeftDown) { if (hover is Splitter || hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); }
-                    if (In.Down(K.Rotate)) hover.RotateInPlace();
+                    if (In.LeftDown) { if (hover is Splitter) Send(CmdKind.Click, tile, id: hover.id); else if (hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); }
+                    if (In.Down(K.Rotate)) Send(CmdKind.Rotate, tile, -1);
                     if (In.RightHeld) Remove(tile);
                 }
                 return;
@@ -86,7 +92,7 @@ namespace GrandEngine
             var dep = Grid.DepositAt(tile);
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
             var origin = drill && dep ? dep.origin : tile;
-            string why = Check(sel, origin, dep, eng.transform.position);
+            string why = Check(sel, origin, dep, eng.transform.position, dir, lastBelt);
             Status = why ?? "";
             ShowGhost(origin, why == null, IsCold(why));
 
@@ -115,9 +121,9 @@ namespace GrandEngine
                                 var d = target - last.Value;
                                 var step = axis == 0 ? new Vector2Int((int)Mathf.Sign(d.x), 0) : new Vector2Int(0, (int)Mathf.Sign(d.y));
                                 int nd = System.Array.IndexOf(Grid.Dirs, step);
-                                if (lastBelt && lastBelt.origin == last.Value && nd == (lastBelt.dir + 2) % 4) break; // never fold back over the line
+                                if (lastBelt == last.Value && nd == (lastBeltDir + 2) % 4) break; // never fold back over the line
                                 dir = nd;
-                                if (lastBelt && lastBelt.origin == last.Value) { lastBelt.dir = nd; lastBelt.transform.rotation = Grid.Rot(nd); }
+                                if (lastBelt == last.Value) { lastBeltDir = nd; Send(CmdKind.Rotate, last.Value, nd, b: 1); } // turns it only if it was laid
                                 last = last.Value + step;
                                 TryPlace(last.Value, eng.transform.position);
                             }
@@ -128,6 +134,14 @@ namespace GrandEngine
             }
             else { last = null; lastBelt = null; }
         }
+
+        // The sim's answer to this player's commands (a refused rebuild says why).
+        void OnCmd(Cmd c, CmdResult r)
+        {
+            if (this == null || r.Ok || c.player != 0) return;
+            if (c.kind == CmdKind.Rebuild) EngineCore.I?.Flash?.Invoke(r.why, new Color(0.7f, 0.7f, 0.7f));
+        }
+        void OnDestroy() { Cmds.OnResult -= OnCmd; }
 
         // Radial heat (Locked: the build area is the heat area): every building needs heat to be placed, except a wall on the Gasket
         // footing or port sill (so sealing is never gated). A drill is judged at its vein's centre, the rest at the origin tile.
@@ -143,7 +157,8 @@ namespace GrandEngine
             if (k == BKind.Wall && Gasket.KindAt(origin) != 0) return false;
             return !Power.Covers(dep != null ? dep.Centre : Grid.ToWorld(origin));
         }
-        string Check(BKind k, Vector2Int origin, Deposit dep, Vector3 from)
+        // notCross: the tile of the belt just laid in this drag (it must not turn into a crossing under the cursor)
+        public static string Check(BKind k, Vector2Int origin, Deposit dep, Vector3 from, int dir, Vector2Int? notCross)
         {
             if (GameState.Stock[(int)k] <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x10", "")} left: craft more (TAB)" : $"Locked: research \"{Tech.UnlockedBy(k)}\" (T)";
             var c = Grid.ToWorld(origin) - from; c.y = 0;
@@ -160,7 +175,7 @@ namespace GrandEngine
             }
             var zone = Layout.ZoneSays(k, origin) ?? Gasket.BuildSays(k, origin); if (zone != null) return zone; // Z2 aprons + low bay; the Gasket footing / sill
             if (TooCold(k, origin, null)) return ColdSays;
-            if (k == BKind.Belt && CanCross(origin)) return null;
+            if (k == BKind.Belt && CanCross(origin, dir, notCross)) return null;
             if (!Grid.Free(origin)) return "Tile is taken";
             if (k == BKind.Rack && !Zone.NearEngine(origin)) return "Racks go next to the engine (within 2 tiles)";
             if (k == BKind.Arm && !Zone.ArmSlot(origin)) return "The combo arm goes right against an engine side";
@@ -168,63 +183,23 @@ namespace GrandEngine
             return null;
         }
 
-        // Raid addendum B: rebuild a ruin. It costs the item again (its full recipe): no refund, no free rebuild.
-        public void Rebuild(Ruin r, Vector3 from)
-        {
-            if (GameState.Stock[(int)r.kind] <= 0) { EngineCore.I?.Flash?.Invoke($"No {GameState.BNames[(int)r.kind].Replace(" x10", "")} to rebuild with: craft one (TAB)", new Color(0.7f, 0.7f, 0.7f)); return; }
-            var keepSel = sel; int keepDir = dir; bool keepOn = on;
-            sel = r.kind; dir = r.dir;
-            int before = GameState.Stock[(int)r.kind];
-            TryPlace(r.origin, from);
-            bool done = GameState.Stock[(int)r.kind] < before;
-            sel = keepSel; dir = keepDir; on = keepOn; lastBelt = null;
-            if (done) { Telemetry.Log("rebuild", "kind", r.kind.ToString()); r.Clear(); }
-            else EngineCore.I?.Flash?.Invoke(Check(r.kind, r.origin, r.dep, from) ?? "Can't rebuild here", new Color(0.7f, 0.7f, 0.7f));
-        }
+        // Raid addendum B: rebuild a ruin (the sim checks stock and place, see Cmds.Rebuild; a refusal flashes in OnCmd).
+        public void Rebuild(Ruin r) { if (r != null) Send(CmdKind.Rebuild, r.origin); }
 
+        // A local check first, for the deny sound on a cold tile (once per click, not per belt tile dragged); then the sim decides.
         void TryPlace(Vector2Int t, Vector3 from)
         {
             var dep = Grid.DepositAt(t);
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
             var origin = drill && dep ? dep.origin : t;
-            var why = Check(sel, origin, dep, from);
+            var why = Check(sel, origin, dep, from, dir, lastBelt);
             if (why != null)
             {
-                // a refused click on a cold tile: nudge + clunk (once per click, not per belt tile dragged)
                 if (IsCold(why) && In.LeftDown && Time.unscaledTime - RefusedAt > 0.2f) { RefusedAt = Time.unscaledTime; Sfx.Deny(); }
                 return;
             }
-            if (!(sel == BKind.Wall && Gasket.WallIsFree(origin))) GameState.Stock[(int)sel]--; // foundation walls: foundation_wall_cost_mult
-            Sfx.Place();
-            Telemetry.Placed(sel, origin, true);
-            if (sel == BKind.Belt && CanCross(origin))
-            {
-                // drawing a belt across another one turns that tile into a crossing
-                var old = (BeltTile)Grid.At(origin);
-                var en = Engineer.I;
-                foreach (var o in old.Drain()) if (en) en.Add(o);
-                Grid.Unregister(old);
-                Destroy(old.gameObject);
-                Crossing.Make(origin);
-                lastBelt = null;
-                return;
-            }
-            switch (sel)
-            {
-                case BKind.Rack: Rack.Make(origin); break;
-                case BKind.Arm: ComboArm.Make(origin); break;
-                case BKind.Inserter: Inserter.Make(origin, dir); break;
-                case BKind.Chest: Chest.Make(origin); break;
-                case BKind.Wall: Wall.Make(origin); break;
-                case BKind.Lab: Lab.Make(origin, dir); break;
-                case BKind.Belt: lastBelt = BeltTile.Make(origin, dir); break;
-                case BKind.Splitter: Splitter.Make(origin, dir); break;
-                case BKind.Smelter: Smelter.Make(origin, dir); break;
-                case BKind.Forge: Forge.Make(origin, dir); break;
-                case BKind.Assembler: Assembler.Make(origin, dir); break;
-                case BKind.Drill:
-                case BKind.BigDrill: Drill.Place(dep); break;
-            }
+            Send(CmdKind.Place, t, dir, bk: sel);
+            if (sel == BKind.Belt && !CanCross(origin, dir, lastBelt)) { lastBelt = origin; lastBeltDir = dir; } else lastBelt = null;
         }
 
         // Where the combo arm / stoking rack may go: free tiles around the engine glow while one is selected.
@@ -249,27 +224,12 @@ namespace GrandEngine
                 g.SetActive(k != null && Grid.Free(t) && (k == BKind.Rack || Zone.ArmSlot(t)));
         }
 
-        // A straight belt running across the drag direction can become a crossing.
-        bool CanCross(Vector2Int t) => Grid.At(t) is BeltTile b && !b.wrecked && b.dir % 2 != dir % 2 && b.CornerSide < 0 && b != lastBelt;
+        // A straight belt running across the drag direction can become a crossing (not the belt this drag just laid).
+        public static bool CanCross(Vector2Int t, int dir, Vector2Int? notCross) =>
+            Grid.At(t) is BeltTile b && !b.wrecked && b.dir % 2 != dir % 2 && b.CornerSide < 0 && b.origin != notCross;
 
-        // Pick a building back up. Whatever ore it held goes into your carry stack (Factorio-style).
-        void Remove(Vector2Int t)
-        {
-            var b = Grid.At(t);
-            var en = Engineer.I;
-            if (b == null || b is EngineCore || en == null) return;
-            var c = b.Centre - en.transform.position; c.y = 0;
-            if (c.magnitude > Tune.Reach) return;
-            if (!b.wrecked)
-            {
-                GameState.Stock[(int)b.kind] += b is Crossing ? 2 : 1; // wrecks are scrap; a crossing gives back both belts
-                foreach (var o in b.Drain()) en.Add(o);
-            }
-            if (b is Drill d) { d.deposit.drill = null; GameState.Catalysts += d.TakeCharges(); }
-            Telemetry.Placed(b.kind, t, false);
-            Grid.Unregister(b);
-            Destroy(b.gameObject);
-        }
+        // Pick a building back up (the sim does it, see Cmds.Remove). Held right-click sends one per tile, not one per frame.
+        void Remove(Vector2Int t) { if (Grid.At(t) != null && !Cmds.IsPending(CmdKind.Remove, t)) Send(CmdKind.Remove, t); }
 
         void ShowGhost(Vector2Int origin, bool ok, bool cold = false)
         {

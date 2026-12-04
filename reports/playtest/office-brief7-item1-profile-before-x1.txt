@@ -1,0 +1,19 @@
+PROFILE x1: 1997 frames captured, gen0 GCs 8 in 300 frames (profiler on), LateUpdate 0.803 ms per frame
+  LateUpdate breakdown (ms per frame, calls per frame):
+    0.802 ms  x1  >LateBehaviourUpdate
+    0.354 ms  x1  >LateBehaviourUpdate>Assembly-CSharp.dll!GrandEngine::Factory.LateUpdate() [Invoke]
+    0.213 ms  x1301  >LateBehaviourUpdate>Assembly-CSharp.dll!GrandEngine::View.LateUpdate() [Invoke]
+    0.014 ms  x107  >LateBehaviourUpdate>Assembly-CSharp.dll!GrandEngine::DepositView.LateUpdate() [Invoke]
+    0.012 ms  x1  >LateBehaviourUpdate>Assembly-CSharp.dll!GrandEngine::IsoCamera.LateUpdate() [Invoke]
+  GC.Alloc callers (bytes per frame, allocs per frame), last 3 markers:
+    11700 B  x233.00  DrawScreenSpaceUI > GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke]
+    4254 B  x69.00  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Engineer.Update() [Invoke]
+    2208 B  x24.00  DrawScreenSpaceUI > GUI.Repaint > UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    418 B  x12.97  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Factory.Update() [Invoke]
+    402 B  x6.40  UpdateScene > Update.ScriptRunDelayedTasks > UnityEngine.CoreModule.dll!UnityEngine::UnitySynchronizationContext.ExecuteTasks() [Invoke]
+    255 B  x4.02  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::TutorialHud.Update() [Invoke]
+    99 B  x2.48  PreLateUpdate.ScriptRunBehaviourLateUpdate > LateBehaviourUpdate > Assembly-CSharp.dll!GrandEngine::View.LateUpdate() [Invoke]
+    72 B  x2.00  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Shift.Update() [Invoke]
+    64 B  x2.00  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > UnityEngine.IMGUIModule.dll!UnityEngine::GUIStyle.GetDimensions() [Invoke]
+    1 B  x0.02  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Fight.Update() [Invoke]
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />

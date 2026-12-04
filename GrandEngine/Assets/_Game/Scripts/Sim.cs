@@ -1,0 +1,67 @@
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // Rebuild step 1 (sim/view split), day 1: the fixed-rate factory tick.
+    // The frame hands its time in (Advance); the factory moves in fixed steps of 1/Hz seconds, however fast the frames come.
+    // Later days: buildings become plain data, player actions arrive as commands applied at the start of each step,
+    // and views draw between two steps using Alpha.
+    public static class Sim
+    {
+        public const float DefaultHz = 20f;
+        public const int MaxStepsPerFrame = 12; // a long hitch drops sim time instead of freezing the game catching up
+
+        public static float Hz { get; private set; } = DefaultHz;
+        public static float Dt => 1f / Hz;
+        public static long TickNo { get; private set; }
+        public static float Time => TickNo * Dt;   // sim seconds since the world started
+        public static float Alpha => acc * Hz;     // 0..1: how far the frame is between the last step and the next (for views)
+        public static int StepsLastFrame { get; private set; }
+        public static int TickedLastStep { get; private set; } // day 8: buildings that ran their tick (the rest slept)
+        public static long Ticked { get; private set; }
+        public static long Slept { get; private set; }
+        public static long Dropped { get; private set; }
+
+        static float acc;
+
+        public static void Reset() { TickNo = 0; acc = 0f; StepsLastFrame = 0; Dropped = 0; Ticked = Slept = 0; TickedLastStep = 0; Cmds.Reset(); }
+
+        public static void Advance(float frameDt)
+        {
+            Hz = Mathf.Clamp(Knobs.Get("sim_hz", DefaultHz), 5f, 120f);
+            acc += frameDt;
+            float dt = Dt;
+            int n = 0;
+            while (acc >= dt && n < MaxStepsPerFrame) { Step(); acc -= dt; n++; }
+            if (acc >= dt) { Dropped += (long)(acc / dt); acc %= dt; }
+            StepsLastFrame = n;
+        }
+
+        // One fixed step: the players' commands first (Cmds), then the whole factory (in Grid order, scaled by the heat field).
+        public static void Step()
+        {
+            Cmds.ApplyAll();
+            var eng = EngineCore.I; if (eng != null) eng.SimTick(Dt); // +3: the engine's sim half (burn, spool, heat, smelting queue)
+            Deposit.TickAll();
+            Building.SleepOn = Knobs.Get("sim_sleep", 1f) > 0.5f;
+            TickBuildings(Dt, true);
+            TickNo++;
+        }
+
+        // every awake building, in Grid order (day 8: sleepers are skipped; the tests call this without the heat field)
+        public static void TickBuildings(float dt, bool heat)
+        {
+            Belts.Ensure(); // the belt lines are rebuilt here, before anything ticks, so a new line end is never left asleep
+            var list = Grid.all; int n = 0;
+            bool sleep = Building.SleepOn;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var b = list[i];
+                if (b.wrecked) continue;
+                if (sleep && b.asleep) { Slept++; continue; }
+                b.Tick(heat ? dt * b.PowerNow : dt); n++; // day 9: Power.At once per building per tick
+            }
+            TickedLastStep = n; Ticked += n;
+        }
+    }
+}

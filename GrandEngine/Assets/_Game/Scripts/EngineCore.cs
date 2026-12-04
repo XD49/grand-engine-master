@@ -8,9 +8,18 @@ namespace GrandEngine
     // The Grand Engine relic. Typed intakes on each side; ignite; SPACE engages a ramp that can't be paused;
     // ship or meltdown. The ceiling is hidden: only light, sound and shake tell you, and they are honest.
     // Catalysts in the sockets raise the payout and the blast. They are used up by the burn.
-    public class EngineCore : Building
+    public class EngineCore : MonoBehaviour
     {
         public static EngineCore I;
+        // Plain-data base: the engine's grid slot is its dock's (EngineDock is the Building); these read it, so callers don't change
+        public int id => Dock.id;
+        public BKind kind => Dock.kind;
+        public Vector2Int origin => Dock.origin;
+        public Vector2Int size => Dock.size;
+        public int dir => Dock.dir;
+        public bool wrecked => Dock.wrecked;
+        public Vector3 Centre => Dock.Centre;
+        public IEnumerable<Vector2Int> Tiles() => Dock.Tiles();
 
         public EngineState State { get; private set; } = EngineState.Idle;
         public readonly List<OreType> contents = new List<OreType>();
@@ -32,7 +41,7 @@ namespace GrandEngine
         public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * Omens.BlastMult * EngineTree.BlastMult;
         // v6.6: tells follow the true limit: 0.75 at the edge of the red, 1.0 at the limit. Honest, never faked.
         public float Tell => Running && InRed ? 0.75f + 0.25f * Closeness : 0.75f * Heat / Mathf.Max(1f, RedStart);
-        public float StepPop { get; private set; }
+        public float StepPop => View != null ? View.StepPop : 0f; // +3: a view pop (EngineView)
         public bool CanPush => State == EngineState.Burning && Count >= PushCostNow;
         public int PushCostNow => Tune.PushCost(Pushes);
         // Honest gauge: the hidden ceiling always sits inside the red band, and every step inside the red is small.
@@ -50,15 +59,17 @@ namespace GrandEngine
         public float LimitSdNow => Tune.LimitSd + Tune.ChargeLimitSd * Sockets;
         public int EmbersIfShipped => Mathf.RoundToInt(redEmbers * (1f + Tune.EmberPerCharge * Sockets));
         // v6.6 gear shift
-        public bool Revving { get; private set; }
-        public float Rev { get; private set; }
+        // +3 (engine split): the rev game runs locally in EngineView (frame rate); these read it
+        public EngineView View;
+        public bool Revving => View != null && View.Revving;
+        public float Rev => View != null ? View.Rev : 0f;
         public float WinCenter { get; private set; } = 0.76f;
         public float WinHalf => Tune.WinHalf * (1f - Tune.WinShrink * Depth);
         public float WinLo => WinCenter - WinHalf;
         public float WinHi => WinCenter + WinHalf;
         public readonly List<int> shifts = new List<int>(); // 0 short, 1 clean, 2 perfect, 3 over-rev
         public int LastShift { get; private set; } = -1;
-        public float ShiftPop { get; private set; }
+        public float ShiftPop => View != null ? View.ShiftPop : 0f;
         int pendingShift;
         void RollWindow() => WinCenter = Random.Range(Tune.WinCenterLo, Tune.WinCenterHi);
         public float GentleAdd(float from, float add, float redCap)
@@ -71,7 +82,12 @@ namespace GrandEngine
         int seen; float eatT;
 
         public readonly ComboLine Combos = new ComboLine();
-        public EngineFire fire;
+        public EngineFire fire => View != null ? View.fire : null;
+        // +3: what the sim tells the local view (sound, shake, fire, the beam). The sim never touches the view itself.
+        public System.Action<EngineCore> Ignited, RunEnded;
+        public System.Action<EngineCore, int> ShiftLanded;          // the spool landed: the grade
+        public System.Action<EngineCore, int, bool> Shipped;        // embers, flame-out
+        public System.Action<OreType> BarMade;
         [System.NonSerialized] public RunReport Last;
         public System.Action<string, Color> Flash;
         public System.Action<long> OnShip;
@@ -84,20 +100,17 @@ namespace GrandEngine
         public int Gear => Mathf.Min(Pushes + (spooling ? 1 : 0) + (queuedShift >= 0 ? 1 : 0) + 1, DraftOne.Gears);
         // Systems: a release during the spool can't shift yet; it is graded at the release and lands at the spool end (-1 = none)
         int queuedShift = -1; public bool ShiftQueued => queuedShift >= 0;
-        static float SpoolRevMult => Knobs.Get("spool_rev_mult", 1f);
         RunReport report;
-        Material coreMat;
-        Light coreLight;
-        Transform core;
-        readonly List<Renderer> socketVis = new List<Renderer>();
-        BlastRing ring;
         // v7.1: the Grand Engine is huge: 31 x 31 tiles (-15..15). One side faces your whole factory.
         public static int R = 15; // layout test bed: 15 x engine_scale (23 at 1.5), set when the world is built
         public static float Half => R + 0.5f;
 
         // v7 forge: raw ore that goes into a burn comes out as bars when you ship, x the multiplier (x0.5 base: at x1 it matches the hand).
         public static float ForgeYield => GameState.ForgeYield;
-        public readonly List<OreType> output = new List<OreType>();
+        // day 9: the bars waiting on the shelf are the sim's engine dock (EngineDock.cs); `output` is its old name, kept so callers compile
+        EngineDock dock;
+        public EngineDock Dock => dock ??= new EngineDock(this);
+        public EngineDock output => Dock;
         readonly int[] forgeIn = new int[3];
         readonly float[] forgeFrac = new float[3];
         public int ForgeIn { get { return forgeIn[0] + forgeIn[1] + forgeIn[2]; } }
@@ -188,7 +201,6 @@ namespace GrandEngine
         }
         public float HeatRev(float h) => RevAt(HeatRpm(h));
         // true from the catch until the first Q of the burn: the needle sits at the heat's idle (never 0) and Q takes it from there
-        public bool IdleHold { get; private set; }
         public bool QueueFull => queue.Count >= GameState.QueueCap + EngineTree.QueueBonus;
         public bool Smelting => queue.Count > 0;
         public float QueueLeft { get { float s = 0; foreach (var b in queue) s += b.Left; return s; } }
@@ -199,24 +211,6 @@ namespace GrandEngine
         public float SpeedNow => (1f + Tune.MultSpeed * (Multiplier - 1f)) * FireSpeedNow * GameState.SmeltSpeed * EngineTree.SmeltMult;
         public System.Action<long> OnBar;
         public System.Action<OreType, int> OnMilestone;
-
-        // v7.4 C: each smelted bar pops out of the south face and tumbles to the ground (show the scale).
-        int flying;
-        void BarFly(OreType bar)
-        {
-            if (flying > 40) return;
-            var g = Prim.Shape(PrimitiveType.Cube, "BarFly", null, new Vector3(0.7f, 0.3f, 0.35f), new Vector3(Random.Range(-5f, 5f), 7f, -R + 0.5f), Ore.Color(bar), true);
-            var m = Prim.Emissive(Ore.Color(bar)); m.SetColor("_EmissionColor", Ore.Color(bar) * 1.6f);
-            g.GetComponent<Renderer>().sharedMaterial = m;
-            g.layer = Layers.Debris;
-            var rb = g.AddComponent<Rigidbody>();
-            rb.linearVelocity = new Vector3(Random.Range(-2f, 2f), Random.Range(5f, 8f), Random.Range(-6f, -3.5f));
-            rb.angularVelocity = Random.insideUnitSphere * 8f;
-            flying++;
-            g.AddComponent<FlyDone>().done = () => flying--;
-            Object.Destroy(g, 2.6f);
-        }
-        class FlyDone : MonoBehaviour { public System.Action done; void OnDestroy() { done?.Invoke(); } }
 
         void ProcessQueue(float dt)
         {
@@ -235,15 +229,14 @@ namespace GrandEngine
             {
                 b.t -= Tune.BarTime;
                 var bar = b.bars[b.made++];
-                output.Add(bar);
+                Dock.Add(bar);
                 GameState.BarsMade++;
                 int fi = (int)bar - 3, before = GameState.MilestoneLevel(fi);
                 GameState.Smelted[fi]++;
                 long sc = GameState.BarScore(bar);
                 OnBar?.Invoke(sc);
-                if (Layout.TraysOn && Layout.HasShelf) { var zs = ShelfZones(); BarDrop.Fountain(bar); BarDrop.Drop(bar, zs.Length > 0 ? zs[zs.Length - 1] : 1); } // spec: VFX fountain + the bar drops from its zone's mouth
-                else BarFly(bar); // old trays (greybox_model 0 / no shelf): the old throw
-                Sfx.Bar(); EngineTree.AddXp(1);
+                BarMade?.Invoke(bar); // +3: the fountain, the drop or the throw, and the clink are the view's
+                EngineTree.AddXp(1);
                 int after = GameState.MilestoneLevel(fi);
                 if (after > before) { Telemetry.Log("milestone", "bar", bar.ToString(), "smelted", GameState.Smelted[fi], "mult", GameState.BarMult(fi)); OnMilestone?.Invoke(bar, GameState.BarMult(fi)); }
             }
@@ -254,8 +247,6 @@ namespace GrandEngine
                 if (queue.Count == 0 && !Running) Flash?.Invoke(Warm ? $"BATCH DONE   ignite within {CoolIn:0}s to keep the engine hot" : "BATCH DONE", new Color(1f, 0.7f, 0.35f));
             }
         }
-        readonly Renderer[] rims = new Renderer[4];
-        int shownSides = -1;
         // v7 sides: they open one per engine stage (S first, then N, E, W). An open side takes ore in and gives bars out.
         static readonly int[] OpenOrder = { 2, 0, 1, 3 };
         public static int SidesOpen => Fight.OpenCount; // v8 slice 2: the south side is open; the others open by breach raids
@@ -267,10 +258,11 @@ namespace GrandEngine
         {
             var root = new GameObject("GrandEngine");
             var e = root.AddComponent<EngineCore>();
+            e.View = root.AddComponent<EngineView>(); // +3: the look and the local rev game (Init after the id, in Finish)
             I = e;
-            e.kind = BKind.Belt; // not buildable; never wrecked
-            e.origin = new Vector2Int(-R, -R);
-            e.size = new Vector2Int(2 * R + 1, 2 * R + 1);
+            e.Dock.kind = BKind.Belt; // not buildable; never wrecked
+            e.Dock.origin = new Vector2Int(-R, -R);
+            e.Dock.size = new Vector2Int(2 * R + 1, 2 * R + 1);
             if (Layout.Outline) { MakeOutline(e, root); return Finish(e, root); }
             if (RelicOn && MakeRelic(e, root)) return Finish(e, root);
             var steel = new Color(0.36f, 0.38f, 0.42f);
@@ -283,9 +275,9 @@ namespace GrandEngine
             }
             Prim.Box("Crown", root.transform, new Vector3(W - 0.6f, 1.4f, W - 0.6f), new Vector3(0, 16.2f, 0), steel);
             var coreGo = Prim.Box("Core", root.transform, CoreSize, new Vector3(0, 7.2f, 0), new Color(0.2f, 0.12f, 0.08f));
-            e.core = coreGo.transform;
-            e.coreMat = Prim.Emissive(new Color(0.25f, 0.13f, 0.08f));
-            coreGo.GetComponent<Renderer>().sharedMaterial = e.coreMat;
+            e.View.core = coreGo.transform;
+            e.View.coreMat = Prim.Emissive(new Color(0.25f, 0.13f, 0.08f));
+            coreGo.GetComponent<Renderer>().sharedMaterial = e.View.coreMat;
             // Intake rims (orange = open) and a glowing furnace mouth on every face, so the tells show from any side
             for (int i = 0; i < 4; i++)
             {
@@ -293,38 +285,37 @@ namespace GrandEngine
                 var dir = new Vector3(d.x, 0, d.y);
                 var rim = Prim.Box("Intake_" + i, root.transform, new Vector3(W - 1f, 0.5f, 0.8f), dir * (Half - 0.3f) + Vector3.up * 1.05f, SideColor(i));
                 rim.transform.localRotation = Quaternion.LookRotation(dir);
-                e.rims[i] = rim.GetComponent<Renderer>();
+                e.View.rims[i] = rim.GetComponent<Renderer>();
                 var mouth = Prim.Box("Mouth_" + i, root.transform, new Vector3(16f, 6f, 0.3f), dir * (Half - 0.6f) + Vector3.up * 5f, Color.black);
                 mouth.transform.localRotation = Quaternion.LookRotation(dir);
-                mouth.GetComponent<Renderer>().sharedMaterial = e.coreMat;
+                mouth.GetComponent<Renderer>().sharedMaterial = e.View.coreMat;
                 Prim.Box("Wall_" + i, root.transform, new Vector3(W - 6f, 14f, 0.6f), dir * (Half - 1.4f) + Vector3.up * 8f, new Color(0.3f, 0.31f, 0.35f)).transform.localRotation = Quaternion.LookRotation(dir);
             }
             // Six catalyst sockets on the crown, at the south edge where you can see them
             for (int i = 0; i < Tune.Sockets; i++)
             {
                 var s = Prim.Shape(PrimitiveType.Sphere, "Socket", root.transform, Vector3.one * 1.4f, new Vector3(-6.25f + i * 2.5f, 17.4f, -R + 2f), new Color(0.15f, 0.12f, 0.18f));
-                e.socketVis.Add(s.GetComponent<Renderer>());
+                e.View.socketVis.Add(s.GetComponent<Renderer>());
             }
             var lg = new GameObject("CoreLight");
             lg.transform.SetParent(root.transform, false);
             lg.transform.localPosition = new Vector3(0, 7f, -Half - 3f);
-            e.coreLight = lg.AddComponent<Light>();
-            e.coreLight.type = LightType.Point;
-            e.coreLight.range = 40f;
-            e.coreLight.intensity = 0f;
-            e.fireAt = new Vector3(0, 9.6f, -R + 4f);
+            e.View.coreLight = lg.AddComponent<Light>();
+            e.View.coreLight.type = LightType.Point;
+            e.View.coreLight.range = 40f;
+            e.View.coreLight.intensity = 0f;
+            e.View.fireAt = new Vector3(0, 9.6f, -R + 4f);
             return Finish(e, root);
         }
 
         // The relic in place of the graybox block (reports/Plan - relic swap-in.md). The rules and the
         // 31 x 31 footprint stay as they were; the old block's tells move to the beam pit and the side edges.
         public static bool RelicOn = true;
-        public RelicSide[] Relic;
-        Vector3 coreSize = CoreSize, fireAt;
+        public RelicSide[] Relic => View != null ? View.Relic : null;
         static bool MakeRelic(EngineCore e, GameObject root)
         {
-            e.Relic = RelicBuild.Make(root.transform, true);
-            if (e.Relic == null) return false;
+            e.View.Relic = RelicBuild.Make(root.transform, true);
+            if (e.View.Relic == null) return false;
             float W = 2 * R + 1;
             // one invisible block keeps walkers and raiders off the platform, like the old plinth
             var col = root.AddComponent<BoxCollider>();
@@ -336,29 +327,29 @@ namespace GrandEngine
                 var dir = new Vector3(d.x, 0, d.y);
                 var rim = Prim.Box("Intake_" + i, root.transform, new Vector3(W - 1f, 0.05f, 0.3f), dir * (Half - 0.22f), SideColor(i), false);
                 rim.transform.localRotation = Quaternion.LookRotation(dir);
-                e.rims[i] = rim.GetComponent<Renderer>();
+                e.View.rims[i] = rim.GetComponent<Renderer>();
             }
             // heat glow: the floor of the beam pit between the four flywheels
-            e.coreSize = new Vector3(5.6f, 0.03f, 5.6f);
-            var pit = Prim.Shape(PrimitiveType.Cylinder, "Core", root.transform, e.coreSize, new Vector3(0f, 0.04f, 0f), Color.black);
-            e.core = pit.transform;
-            e.coreMat = Prim.Emissive(new Color(0.25f, 0.13f, 0.08f));
-            pit.GetComponent<Renderer>().sharedMaterial = e.coreMat;
+            e.View.coreSize = new Vector3(5.6f, 0.03f, 5.6f);
+            var pit = Prim.Shape(PrimitiveType.Cylinder, "Core", root.transform, e.View.coreSize, new Vector3(0f, 0.04f, 0f), Color.black);
+            e.View.core = pit.transform;
+            e.View.coreMat = Prim.Emissive(new Color(0.25f, 0.13f, 0.08f));
+            pit.GetComponent<Renderer>().sharedMaterial = e.View.coreMat;
             // catalyst sockets: a ring round the pit
             for (int i = 0; i < Tune.Sockets; i++)
             {
                 float a = (i + 0.5f) / Tune.Sockets * Mathf.PI * 2f;
                 var s = Prim.Shape(PrimitiveType.Sphere, "Socket", root.transform, Vector3.one * 0.6f, new Vector3(Mathf.Sin(a) * 2.2f, 0.35f, Mathf.Cos(a) * 2.2f), new Color(0.15f, 0.12f, 0.18f));
-                e.socketVis.Add(s.GetComponent<Renderer>());
+                e.View.socketVis.Add(s.GetComponent<Renderer>());
             }
             var lg = new GameObject("CoreLight");
             lg.transform.SetParent(root.transform, false);
             lg.transform.localPosition = new Vector3(0f, 4f, 0f);
-            e.coreLight = lg.AddComponent<Light>();
-            e.coreLight.type = LightType.Point;
-            e.coreLight.range = 30f;
-            e.coreLight.intensity = 0f;
-            e.fireAt = new Vector3(0f, 1.5f, 0f);
+            e.View.coreLight = lg.AddComponent<Light>();
+            e.View.coreLight.type = LightType.Point;
+            e.View.coreLight.range = 30f;
+            e.View.coreLight.intensity = 0f;
+            e.View.fireAt = new Vector3(0f, 1.5f, 0f);
             return true;
         }
 
@@ -375,27 +366,27 @@ namespace GrandEngine
                 var dir = new Vector3(d.x, 0, d.y);
                 var rim = Prim.Box("Intake_" + i, root.transform, new Vector3(W - 1f, 0.05f, 0.3f), dir * (Half + 0.05f), SideColor(i), false);
                 rim.transform.localRotation = Quaternion.LookRotation(dir);
-                e.rims[i] = rim.GetComponent<Renderer>();
+                e.View.rims[i] = rim.GetComponent<Renderer>();
             }
-            e.coreSize = new Vector3(5.6f, 0.03f, 5.6f);
-            var pit = Prim.Shape(PrimitiveType.Cylinder, "Core", root.transform, e.coreSize, new Vector3(0f, 8.85f, 0f), Color.black);
-            e.core = pit.transform;
-            e.coreMat = Prim.Emissive(new Color(0.25f, 0.13f, 0.08f));
-            pit.GetComponent<Renderer>().sharedMaterial = e.coreMat;
+            e.View.coreSize = new Vector3(5.6f, 0.03f, 5.6f);
+            var pit = Prim.Shape(PrimitiveType.Cylinder, "Core", root.transform, e.View.coreSize, new Vector3(0f, 8.85f, 0f), Color.black);
+            e.View.core = pit.transform;
+            e.View.coreMat = Prim.Emissive(new Color(0.25f, 0.13f, 0.08f));
+            pit.GetComponent<Renderer>().sharedMaterial = e.View.coreMat;
             for (int i = 0; i < Tune.Sockets; i++)
             {
                 float a = (i + 0.5f) / Tune.Sockets * Mathf.PI * 2f;
                 var s = Prim.Shape(PrimitiveType.Sphere, "Socket", root.transform, Vector3.one * 0.6f, new Vector3(Mathf.Sin(a) * 3.4f, 9.1f, Mathf.Cos(a) * 3.4f), new Color(0.15f, 0.12f, 0.18f));
-                e.socketVis.Add(s.GetComponent<Renderer>());
+                e.View.socketVis.Add(s.GetComponent<Renderer>());
             }
             var lg = new GameObject("CoreLight");
             lg.transform.SetParent(root.transform, false);
             lg.transform.localPosition = new Vector3(0f, 12f, 0f);
-            e.coreLight = lg.AddComponent<Light>();
-            e.coreLight.type = LightType.Point;
-            e.coreLight.range = 40f;
-            e.coreLight.intensity = 0f;
-            e.fireAt = new Vector3(0f, 10f, 0f);
+            e.View.coreLight = lg.AddComponent<Light>();
+            e.View.coreLight.type = LightType.Point;
+            e.View.coreLight.range = 40f;
+            e.View.coreLight.intensity = 0f;
+            e.View.fireAt = new Vector3(0f, 10f, 0f);
         }
 
         // rule 17: Art's outline carries the tells (Intake_0..3 rims, Core, Socket_0..5, CoreLight, FireAt); the code drives them
@@ -409,23 +400,23 @@ namespace GrandEngine
                 var r = t ? t.GetComponent<Renderer>() : null;
                 if (!r) return false;
                 r.sharedMaterial = Prim.Mat(SideColor(i));
-                e.rims[i] = r;
+                e.View.rims[i] = r;
             }
-            e.core = core; e.coreSize = core.localScale;
-            e.coreMat = Prim.Emissive(new Color(0.25f, 0.13f, 0.08f));
-            core.GetComponent<Renderer>().sharedMaterial = e.coreMat;
+            e.View.core = core; e.View.coreSize = core.localScale;
+            e.View.coreMat = Prim.Emissive(new Color(0.25f, 0.13f, 0.08f));
+            core.GetComponent<Renderer>().sharedMaterial = e.View.coreMat;
             for (int i = 0; i < Tune.Sockets; i++)
             {
                 var t = LayoutModels.Find(m, "Socket_" + i);
-                if (t && t.GetComponent<Renderer>()) e.socketVis.Add(t.GetComponent<Renderer>());
+                if (t && t.GetComponent<Renderer>()) e.View.socketVis.Add(t.GetComponent<Renderer>());
             }
             var lt = LayoutModels.Find(m, "CoreLight");
             var lg = lt ? lt.gameObject : new GameObject("CoreLight");
             if (!lt) { lg.transform.SetParent(root.transform, false); lg.transform.localPosition = new Vector3(0f, 12f, 0f); }
-            e.coreLight = lg.AddComponent<Light>();
-            e.coreLight.type = LightType.Point; e.coreLight.range = 40f; e.coreLight.intensity = 0f;
+            e.View.coreLight = lg.AddComponent<Light>();
+            e.View.coreLight.type = LightType.Point; e.View.coreLight.range = 40f; e.View.coreLight.intensity = 0f;
             var fa = LayoutModels.Find(m, "FireAt");
-            e.fireAt = fa ? root.transform.InverseTransformPoint(fa.position) : new Vector3(0f, 10f, 0f);
+            e.View.fireAt = fa ? root.transform.InverseTransformPoint(fa.position) : new Vector3(0f, 10f, 0f);
             return true;
         }
 
@@ -433,23 +424,24 @@ namespace GrandEngine
         {
             if (DraftOne.On) root.AddComponent<EngineVoice>().engine = e; // Engine Draft 1 voice
             else root.AddComponent<EngineHum>().engine = e;
-            e.fire = EngineFire.Make(root.transform);
-            e.fire.transform.localPosition = e.fireAt;
+            e.View.fire = EngineFire.Make(root.transform);
+            e.View.fire.transform.localPosition = e.View.fireAt;
             e.Combos.OnCombo = (d, m, bonus, disc) => { e.fire.Burst(8 + 4 * e.Combos.Tier, e.Combos.Tier >= 3 ? new Color(0.4f, 0.7f, 1f) : new Color(1f, 0.7f, 0.2f)); IsoCamera.Kick(0.06f + 0.03f * e.Combos.Tier); e.report?.Note(e.Heat); };
             e.Combos.OnBreak = () => e.fire.Smoke();
             e.Combos.Gentle = (h, a) => e.GentleAdd(h, a, Tune.RedComboStep);
             e.Combos.BonusMult = () => e.InRed ? Tune.RedPay : 1f;
-            e.ring = BlastRing.Make();
-            Grid.Register(e);
-            Layout.ClaimTrays(e); // A trays: the pit tiles out of the face are the engine's
-            Grid.all.Remove(e); // the engine runs its own Update
+            e.View.ring = BlastRing.Make();
+            Grid.Register(e.Dock);
+            Layout.ClaimTrays(e.Dock); // A trays: the pit tiles out of the face are the engine's
+            Grid.all.Remove(e.Dock); // the engine is not a grid tick: Sim.Step ticks it first (SimTick)
+            e.View.Init(e.Dock);
             return e;
         }
 
         public static string SideName(int side) => SideOpen(side) ? "open" : "closed";
         public static Color SideColor(int side) => SideOpen(side) ? new Color(1f, 0.6f, 0.2f) : new Color(0.2f, 0.2f, 0.22f);
 
-        static readonly Vector3 CoreSize = new Vector3(14f, 12f, 14f);
+        internal static readonly Vector3 CoreSize = new Vector3(14f, 12f, 14f);
 
         static int SideOf(Vector2Int from)
         {
@@ -476,34 +468,14 @@ namespace GrandEngine
         public bool BeltRoom => State != EngineState.Report && Count - handItems < GameState.Capacity;
         // v7.2: the hopper holds a set amount of ore. Plan 5 (director 2026-12-02): the bar shelf never fills, so bars never block smelting.
         public bool HopperFull => ForgeIn >= GameState.Hopper;
-        // P2 bar shelf: the zone each waiting bar lies in (0 iron, 1 any, 2 copper), filled in order. Without the shelf_sort upgrade every
-        // bar lands in "any" and spills outward (to the emptier end zone) when it is full; with it the gutter drops iron and copper bars
-        // in their own zones (anything else in "any"), and a full zone spills to "any", then the other end. shelf_zone_cap bars per zone.
-        public int[] ShelfZones()
-        {
-            var z = new int[output.Count]; var n = new int[3];
-            int cap = Mathf.Max(1, Knobs.GetI("shelf_zone_cap", 14));
-            bool sort = Layout.Upgrades.Contains("shelf_sort");
-            for (int i = 0; i < output.Count; i++)
-            {
-                var t = output[i];
-                int k = sort ? (t == OreType.IronBar ? 0 : t == OreType.CopperBar ? 2 : 1) : 1;
-                if (n[k] >= cap)
-                {
-                    int a = k == 1 ? (n[0] <= n[2] ? 0 : 2) : 1, b = k == 1 ? 2 - a : 2 - k;
-                    k = n[a] < cap ? a : n[b] < cap ? b : (n[0] <= n[1] && n[0] <= n[2] ? 0 : n[1] <= n[2] ? 1 : 2);
-                }
-                n[k]++; z[i] = k;
-            }
-            return z;
-        }
-        public int ShelfCount(int zone) { int c = 0; foreach (var k in ShelfZones()) if (k == zone) c++; return c; }
+        public int[] ShelfZones() => Dock.Zones(); // day 9: the zones live in the dock
+        public int ShelfCount(int zone) => Dock.CountIn(zone);
         public bool OreRoom => !HopperFull;
         // Engine window settings for inserters: a coal limit (-1 = fill the chamber) and per-ore intake toggles.
         public int CoalLimit = -1;
         public readonly bool[] OreOff = new bool[3];
         public void ResetSettings() { CoalLimit = -1; for (int i = 0; i < 3; i++) OreOff[i] = false; }
-        public override bool CanTake(OreType t, Vector2Int from)
+        public bool CanTake(OreType t, Vector2Int from)
         {
             if (State == EngineState.Report || !SideAccepts(SideOf(from), t) || !Layout.InputAt(from, t)) return false;
             if (t == OreType.Coal) return BeltRoom && (CoalLimit < 0 || Count - handItems < CoalLimit);
@@ -518,7 +490,7 @@ namespace GrandEngine
             if (Ore.Raw(t)) return OreRoom;
             return true;
         }
-        public override void Take(OreType t, Vector2Int from) { Add(t, false); HopperDrop.In(t, Grid.ToWorld(from)); if (Tutorial.Active) Tutorial.Ev(Grid.At(from) is Inserter ? "ins_in" : "belt_in", t.ToString()); }
+        public void Take(OreType t, Vector2Int from) { Add(t, false); HopperDrop.In(t, Grid.ToWorld(from)); if (Tutorial.Active) Tutorial.Ev(Grid.At(from) is Inserter ? "ins_in" : "belt_in", t.ToString()); }
         public void AddFuel(OreType t) => Add(t, false); // combo arm pass-through
 
         // Hand feeding: the engineer is the sorter, any ore at any side.
@@ -588,14 +560,8 @@ namespace GrandEngine
         }
 
         public bool CanSocket => State == EngineState.Idle && Sockets < Tech.SocketCap;
-        public void InsertCatalyst() { if (!CanSocket) return; Sockets++; RefreshSockets(); IsoCamera.Kick(0.15f); }
-        public bool TakeCatalyst() { if (State != EngineState.Idle || Sockets == 0) return false; Sockets--; RefreshSockets(); return true; }
-
-        void RefreshSockets()
-        {
-            for (int i = 0; i < socketVis.Count; i++)
-                socketVis[i].sharedMaterial = Prim.Mat(i < Sockets ? new Color(0.8f, 0.35f, 1f) : new Color(0.15f, 0.12f, 0.18f));
-        }
+        public void InsertCatalyst() { if (!CanSocket) return; Sockets++; } // +3: the view lights the socket and kicks
+        public bool TakeCatalyst() { if (State != EngineState.Idle || Sockets == 0) return false; Sockets--; return true; }
 
         public bool CanIgnite => State == EngineState.Idle && Count > 0 && !QueueFull && LoadNeed == "";
         // why F can't light it now ("" = it can): said on the F press, so a blocked ignite is never silent (playtest bug 6)
@@ -624,72 +590,45 @@ namespace GrandEngine
             float start = StartHeat; // step 3: the rev starts at the carried heat
             Telemetry.Log("ignite_heat", "start", start, "h", H, "since_ship", SinceShip, "red_start", RedStart);
             Heat = start;
-            EverLit = true; ShiftSounds.ResetRun(); BurnNo++;
+            EverLit = true; BurnNo++;
             ceiling = RedStart; // only drawn in the black box (where the red begins)
             grace = RedStart + GraceNow;
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
             redEmbers = 0; redWarned = false; // mendIn is NOT cleared here: parts loaded before the ignite mend on the ship (integrity-0 mend path); EndRun clears it
-            Pushes = 0; Steps = 0; shifts.Clear(); Revving = false; IdleHold = IdleRpm > 0f; Rev = IdleHold ? HeatRev(Mathf.Max(Heat, HeatBase)) : CatchRev; revThr = 0.6f; bogT = 0f; LastShift = -1; RollWindow(); spooling = false; queuedShift = -1;
+            Pushes = 0; Steps = 0; shifts.Clear(); LastShift = -1; // +3: the needle is the view's (OnIgnited) RollWindow(); spooling = false; queuedShift = -1;
             PerfectStreak = 0; BestPerfect = 0;
             VentsLeft = Tune.VentsPerRun;
             report = new RunReport { ceiling = ceiling, grace = grace, limit = limit, startHeat = Heat, catalysts = Sockets };
             report.Note(Heat);
             Combos.ResetBurn();
             State = EngineState.Burning;
-            IsoCamera.Kick(0.4f); Sfx.Ignite(); EngineTree.BurnStarted();
-            burnStart = Time.time; beltItems = 0; handFed = 0;
+            EngineTree.BurnStarted();
+            burnStart = Sim.Time; beltItems = 0; handFed = 0;
             Telemetry.Log("ignite", "count", Count, "fuel", Fuel, "mix", Mix(contents), "charges", Sockets, "grace", grace, "limit", limit, "red_start", RedStart, "red_end", RedEnd, "capacity", GameState.Capacity, "embers", GameState.Embers);
+            Ignited?.Invoke(this);
         }
 
-        // v6.6 gear shift: hold SPACE to rev, release inside the window to shift.
-        // Rev Bench (2026-12-02): the revs are continuous like the lab's EN.x. Gas climbs from wherever the needle is now
-        // (no reset), a shift drops it by the gear ratio and it climbs again while the gas is still held, off the gas it falls.
+        // +3 (engine split): the rev game (gas, needle, the release and its grade) runs locally in EngineView at frame rate. Its result
+        // reaches the sim as one Shift command (Cmds.Shift), checked and applied here (ApplyShift). These forward to the view.
         public const float CatchRev = 0.18f; // lab catchEngine: x = 0.18, thr = 0.6
-        public void BeginRev() => BeginRev(false);
-        public void BeginRev(bool quiet)
-        {
-            if (State != EngineState.Burning || Revving) return;
-            int cost = PushCostNow;
-            if (Count < cost) { if (!quiet) Flash?.Invoke($"NEED {cost} FUEL TO PUSH", new Color(1f, 0.6f, 0.3f)); return; }
-            Revving = true;
-            RevStarted?.Invoke(this);
-        }
-        float revThr, bogT;
-        public float Throttle => revThr;
+        public void BeginRev() => View?.BeginRev(false);
+        public void BeginRev(bool quiet) => View?.BeginRev(quiet);
+        public void ReleaseRev() => View?.ReleaseRev();
+        public void CancelRev() => View?.CancelRev();
+        public float Throttle => View != null ? View.Throttle : 0f;
+        public bool IdleHold => View != null && View.IdleHold;
         public static System.Action<EngineCore> RevStarted;
         public static System.Action<EngineCore, int, float> RevGraded; // engine, grade (0 short 1 good 2 perfect 3 over), rev at the release
-
-        // lab resolveShift: rpm x gearDrop into the next gear; in top gear x 0.8
-        void GearDropRev(int r)
-        {
-            int gear = Gear; // the gear being left
-            if (gear >= DraftOne.Gears) Rev = Mathf.Max(0f, Rev * 0.8f);
-            else { var p = RevPreset; float rpm = p.idle + Rev * (p.red - p.idle); Rev = Mathf.Max(0f, (rpm * DraftOne.GearDrop - p.idle) / (p.red - p.idle)); }
-            if (r == 0) bogT = Knobs.Get("rev_bog_s", 0.35f);
-        }
         static EnginePreset revPreset;
-        static EnginePreset RevPreset => revPreset ??= EnginePreset.I6().Scaled(DraftOne.Size, DraftOne.Fast);
+        internal static EnginePreset RevPreset => revPreset ??= EnginePreset.I6().Scaled(DraftOne.Size, DraftOne.Fast);
 
-        public void ReleaseRev()
+        // the sim side of a release (Cmds.Shift): r = the grade. Mid-spool it can't shift yet: it lands at the spool end.
+        public bool ApplyShift(int r)
         {
-            if (!Revving) return;
-            Revving = false;
-            if (State != EngineState.Burning) return;
-            int r = Tune.Grade(Rev, WinCenter, WinHalf, WinHalf * EngineTree.PerfectFrac);
-            Telemetry.Log("shift", "result", Tune.ShiftName[r], "rev", Rev, "win_lo", WinLo, "win_hi", WinHi, "heat", Heat, "in_red", InRed);
-            RevGraded?.Invoke(this, r, Rev);
-            GearDropRev(r);
-            if (DraftOne.On) ShiftSounds.Shift(r); // Draft 1: the shift sounds on the release, like the lab
-            if (spooling) { queuedShift = r; Telemetry.Log("shift_held", "result", Tune.ShiftName[r], "spool_t", spoolT); return; } // lands at the spool end
+            if (State != EngineState.Burning || r < 0 || r > 3) return false;
+            if (spooling) { queuedShift = r; Telemetry.Log("shift_held", "result", Tune.ShiftName[r], "spool_t", spoolT); return true; }
             Push(r);
-        }
-
-        // Draft 1 left-hand keys: let go of the gas (Q) without shifting (E). Nothing is spent; the revs fall back.
-        public void CancelRev()
-        {
-            if (!Revving) return;
-            Revving = false; // the revs fall back from here (no snap to zero)
-            Telemetry.Log("rev_cancel");
+            return true;
         }
 
         // Kept for scripts/tests: an instant clean shift.
@@ -738,24 +677,11 @@ namespace GrandEngine
             if (was && State == EngineState.Report) LeverShipped?.Invoke(this);
         }
 
-        // F camera v2: the beam (today the cargo pod + embers) fires ship_beam_delay_s after the ship, the spin-up beat.
-        float beamAt = -1f; int beamEmbers;
-        public float BeamIn => beamAt < 0f ? -1f : Mathf.Max(0f, beamAt - Time.time);
-        void FireBeam()
-        {
-            beamAt = -1f;
-            // on the grey box the beam rises from the Core (FireAt), where the B2 shot aims; elsewhere from the old south spot
-            var root = Layout.Outline ? transform.TransformPoint(fireAt) : new Vector3(0, 18f, -R + 4f);
-            if (beamEmbers > 0) EmberBurst(beamEmbers, root);
-            beamEmbers = 0;
-            var pod = Prim.Shape(PrimitiveType.Cube, "CargoPod", null, new Vector3(2f, 3f, 2f), root, new Color(0.91f, 0.87f, 0.78f));
-            pod.AddComponent<Rise>();
-        }
+        public float BeamIn => View != null ? View.BeamIn : -1f; // +3: the beam is the view's
 
         // flameOut: the chamber ran dry mid-burn. It ships at the current multiplier, but never as a redline.
         void Ship(bool flameOut)
         {
-            ShiftSounds.ResetRun(); // Draft 1: shipping ends the combo and the perfect run
             if (State != EngineState.Burning) return;
             queuedShift = -1; // a held release is dropped: the ship ends the burn
             if (spooling) { SettleSpool(); if (State != EngineState.Burning) return; } // a ship mid-spool counts the shift first
@@ -766,8 +692,6 @@ namespace GrandEngine
             long p = Mathf.RoundToInt(Projected * (redline ? Tune.RedlineMult : 1f));
             int embers = flameOut ? 0 : EmbersIfShipped;
             if (embers > 0) GameState.Embers += embers;
-            if (beamAt >= 0f) FireBeam(); // a beam still waiting from the last ship goes now
-            beamEmbers = embers;
             report.embers = embers;
             // v7: no money. The forge pays in bars, the power surges, the stage moves on.
             // v7.3: the ore becomes a batch in the smelting queue; bars come out over time.
@@ -792,21 +716,18 @@ namespace GrandEngine
             if (redline) GameState.Redlines++;
             report.Finish(false, redline, Fuel, FillBonus, Variety, Multiplier, CatalystMult, 1f, p, 0, 0);
             OnShip?.Invoke(p);
-            Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Time.time - burnStart, "ores", oreKinds,
+            Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Sim.Time - burnStart, "ores", oreKinds,
                 "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat, "forged", forged, "output_waiting", output.Count, "fire", tier, "best_perfect", BestPerfect, "hot", HotLevel, "queue", queue.Count);
             hShip = H = Heat; hT = hCoolT = 0f; hAfter = true; // heat carry-over: the ship keeps the heat (EndRun resets the rev heat)
             Shift.I?.AddLuck(hShip); // step 4: banked stage luck
             EndRun();
-            Sfx.Ship();
             Flash?.Invoke((redline ? "REDLINE" : flameOut ? "FLAMED OUT" : "SHIPPED") + (forged > 0 ? $"   {forged} BARS QUEUED" + (tier > 0 ? "   " + ComboLine.TierName(tier) : "") + (HotLevel > 0 ? $"   HOT x{HotMult(HotLevel):0.00}" : "") : "   no ore: nothing to smelt") + $"   power x{Last.mult:0.##}" + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
-            beamAt = Time.time + Knobs.Get("ship_beam_delay_s", 1.6f);
-            if (beamAt <= Time.time) FireBeam();
+            Shipped?.Invoke(this, embers, flameOut); // the view: sound, the beam after its delay, embers
         }
 
         void CheckMelt()
         {
             if (!Running || Heat < limit) return;
-            Revving = false;
             long salvage = Mathf.RoundToInt(Fuel * Tune.SalvageShare);
             long repair = Mathf.RoundToInt(Fuel * Tune.RepairShare);
             Power.OnMeltdown();
@@ -818,26 +739,11 @@ namespace GrandEngine
             report.blast = radius;
             float crack = Tune.CrackBase + Tune.CrackPerCharge * Sockets + Tune.CrackPerPush * Pushes;
             GameState.Integrity = Mathf.Max(0, GameState.Integrity - crack); report.crack = crack;
-            Telemetry.Log("meltdown", "salvage", salvage, "repair", repair, "fuel", Fuel, "mult", Multiplier, "charges", report.catalysts, "pushes", report.steps.Count, "seconds", Time.time - burnStart, "wrecked", wrecked, "blast", radius, "limit", limit, "grace", grace, "shifts", ShiftLog(), "crack", crack, "integrity", GameState.Integrity, "heat", Heat);
+            Telemetry.Log("meltdown", "salvage", salvage, "repair", repair, "fuel", Fuel, "mult", Multiplier, "charges", report.catalysts, "pushes", report.steps.Count, "seconds", Sim.Time - burnStart, "wrecked", wrecked, "blast", radius, "limit", limit, "grace", grace, "shifts", ShiftLog(), "crack", crack, "integrity", GameState.Integrity, "heat", Heat);
             EndRun();
             HeatOut(); // heat carry-over: a meltdown puts the engine out
             Flash?.Invoke($"MELTDOWN   the engine cracks -{crack:0}%   BLACKOUT", new Color(1f, 0.3f, 0.2f));
             if (GameState.Integrity <= 0) Shift.I?.EngineDark();
-        }
-
-        // Ember shards fly out of the crown when you ship from the red.
-        void EmberBurst(int n, Vector3 at)
-        {
-            for (int i = 0; i < Mathf.Min(n, 24); i++)
-            {
-                var g = Prim.Shape(PrimitiveType.Sphere, "Ember", null, Vector3.one * 0.35f, at, new Color(1f, 0.45f, 0.1f), true);
-                var m = Prim.Emissive(new Color(1f, 0.45f, 0.1f)); m.SetColor("_EmissionColor", new Color(1f, 0.5f, 0.15f) * 3f);
-                g.GetComponent<Renderer>().sharedMaterial = m;
-                g.layer = Layers.Debris;
-                var rb = g.AddComponent<Rigidbody>();
-                rb.linearVelocity = Random.insideUnitSphere * 7f + Vector3.up * 10f;
-                Object.Destroy(g, 4f);
-            }
         }
 
         string ShiftLog() { var sb = new System.Text.StringBuilder(); foreach (var x in shifts) sb.Append("SCPO"[x]); return sb.ToString(); }
@@ -853,50 +759,32 @@ namespace GrandEngine
             Fuel = 0;
             seen = 0; eatT = 0; handItems = 0;
             forgeIn[0] = forgeIn[1] = forgeIn[2] = 0;
-            Pushes = 0; Steps = 0; Revving = false; IdleHold = false; Rev = 0; mendIn = 0; spooling = false; queuedShift = -1;
+            Pushes = 0; Steps = 0; mendIn = 0; spooling = false; queuedShift = -1;
             Heat = Tune.HeatIdle;
             Sockets = 0; // catalysts are used up by the burn
-            RefreshSockets();
             State = EngineState.Report;
             reportT = 0;
+            RunEnded?.Invoke(this);
         }
 
         float reportT;
         public float ReportAge => reportT;
         public void CloseReport() { if (State == EngineState.Report) State = EngineState.Idle; }
 
-        void Update()
+        // +3 (engine split): the sim half of the old Update, on the fixed step (Sim.Step ticks it before the buildings).
+        // The rev game, the tells and the beam are EngineView's (frame rate).
+        public void SimTick(float dt)
         {
-            float dt = Time.deltaTime;
-            if (beamAt >= 0f && Time.time >= beamAt) FireBeam();
             ProcessQueue(dt);
             HeatTick(dt);
-            StepPop = Mathf.MoveTowards(StepPop, 0, dt * 2.5f);
-            ShiftPop = Mathf.MoveTowards(ShiftPop, 0, dt * 1.2f);
             GameState.BestPerMinute = Mathf.Max(GameState.BestPerMinute, GameState.ValuePerMinute);
             if (Running)
             {
                 // Rule 1: the burn eats fuel
                 eatT += dt;
-                if (eatT >= Tune.BurnEat) { eatT = 0; if (contents.Count > (Time.time - burnStart < BurnFloor ? 1 : 0)) contents.RemoveAt(0); } // the floor keeps the last item until it passes
+                if (eatT >= Tune.BurnEat) { eatT = 0; if (contents.Count > (Sim.Time - burnStart < BurnFloor ? 1 : 0)) contents.RemoveAt(0); } // the floor keeps the last item until it passes
                 handItems = Mathf.Min(handItems, contents.Count);
-                if (InRed && !redWarned) { redWarned = true; Flash?.Invoke("IN THE RED: PAYS DOUBLE. HOW FAR WILL IT GO?", new Color(1f, 0.35f, 0.25f)); Telemetry.Log("enter_red", "heat", Heat, "pushes", Pushes, "seconds", Time.time - burnStart); }
-                if (State == EngineState.Burning)
-                {
-                    // Playtest 1 item 7: the lab's natural curve (studio.html soundTick): the needle climbs fast, then slows toward redline.
-                    // Runs every frame of the burn (lab: EN.x is continuous): on the gas it climbs, off it falls.
-                    bool gas = Revving;
-                    if (IdleHold && !gas) { Rev = HeatRev(Mathf.Max(Heat, HeatBase)); goto revDone; } // playtest 3: steady at the heat's idle until Q
-                    IdleHold = false;
-                    revThr += ((gas ? 1f : 0f) - revThr) * Mathf.Min(1f, dt * 9f / DraftOne.Weight);
-                    if (bogT > 0f) bogT -= dt;
-                    int gear = Gear; // mid-spool (or with a shift queued) the rev is already in the next gear
-                    float up = DraftOne.RevSpeed * RevCurve.K * RevCurve.Torque(Rev) * revThr / (1f + DraftOne.GearSlow * (gear - 1)) * (spooling ? SpoolRevMult : 1f) * (bogT > 0f ? 0.35f : 1f);
-                    float down = (1f - revThr) * (0.35f + 1.1f * Rev) * 0.9f / DraftOne.Weight;
-                    Rev = Mathf.Max(0f, Rev + (up - down) * dt);
-                    if (Rev >= 1f) { Rev = 1f; if (gas) ReleaseRev(); }
-                    revDone:;
-                }
+                if (InRed && !redWarned) { redWarned = true; Flash?.Invoke("IN THE RED: PAYS DOUBLE. HOW FAR WILL IT GO?", new Color(1f, 0.35f, 0.25f)); Telemetry.Log("enter_red", "heat", Heat, "pushes", Pushes, "seconds", Sim.Time - burnStart); }
                 if (State == EngineState.Burning && contents.Count == 0) { Ship(true); return; }
             }
             if (spooling && State == EngineState.Burning)
@@ -917,17 +805,6 @@ namespace GrandEngine
                 reportT += dt;
                 if (reportT > 12f) CloseReport();
             }
-            UpdateTail(dt);
-        }
-
-        // good-shift shake budget: at most 0.15 in any second
-        float kickWinT = -9f, kickWinSum;
-        void GoodKick(float k)
-        {
-            if (Time.time - kickWinT > 1f) { kickWinT = Time.time; kickWinSum = 0f; }
-            k = Mathf.Min(k, 0.15f - kickWinSum);
-            if (k <= 0f) return;
-            kickWinSum += k; IsoCamera.Kick(k);
         }
 
         // the spool lands: the heat reaches its target and the shift's grade and step count
@@ -943,18 +820,14 @@ namespace GrandEngine
                     float step = Tune.ShiftStep[sr] * (red ? 2f : 1f);
                     Steps += step;
                     if (red && (sr == 1 || sr == 2)) redEmbers += Tune.EmberPerRedShift + (sr == 2 ? Tune.EmberPerPerfect + EngineTree.PerfectEmberBonus : 0);
-                    shifts.Add(sr); LastShift = sr; ShiftPop = 1f;
+                    shifts.Add(sr); LastShift = sr;
                     if (sr == 2) { PerfectStreak++; BestPerfect = Mathf.Max(BestPerfect, PerfectStreak); }
                     else if (sr == 0 && PerfectStreak > 0 && EngineTree.Forgive()) Flash?.Invoke("SECOND WIND   the streak holds", new Color(0.6f, 0.9f, 1f));
                     else if (sr != 1) PerfectStreak = 0;
                     // UI chained shifts: no flash per shift (the HUD's grade tag says it, 0.45 s, newest wins)
-                    StepPop = 1f;
                     // v7.4.1: each result feels different (sound, shake, fire). Chained shifts (UI rule 9): perfect 0.08, clean 0,
                     // good shifts capped at 0.15 a second; a MISS (short or over-rev) stays big, outside the cap.
-                    if (!DraftOne.On) Sfx.Shift(sr, PerfectStreak);
-                    if (sr == 2) { GoodKick(0.08f); fire.Burst(8 + 2 * Mathf.Min(PerfectStreak, 8), new Color(1f, 0.85f, 0.3f)); }
-                    else if (sr == 1) { }
-                    else { IsoCamera.Kick(0.35f + 0.04f * Pushes); fire.Burst(6, new Color(1f, 0.25f, 0.15f)); }
+                    ShiftLanded?.Invoke(this, sr); // +3: the view's sound, shake and fire
                     report.steps.Add(Heat);
                     Telemetry.Log("push", "pushes", Pushes, "from", spoolFrom, "heat", Heat, "in_red", spoolFrom >= RedStart, "result", Tune.ShiftName[pendingShift], "mult", Multiplier, "projected", Projected, "count", Count);
                 }
@@ -962,28 +835,6 @@ namespace GrandEngine
             if (queuedShift >= 0 && State == EngineState.Burning) { int q = queuedShift; queuedShift = -1; Push(q); } // the held release lands now
         }
 
-        void UpdateTail(float dt)
-        {
-
-            if (SidesOpen != shownSides) { shownSides = SidesOpen; for (int i = 0; i < 4; i++) if (rims[i]) rims[i].sharedMaterial = Prim.Mat(SideColor(i)); }
-            fire.SetTier(Running ? FireTier : Smelting ? 1 : 0);
-            ring.Show(Sockets > 0 && State != EngineState.Report, BlastRadius, Running);
-
-            // Tells: light, glow and shake follow the same honest ratio.
-            float r = Mathf.Clamp(Tell, 0f, 1.2f);
-            float flicker = Running ? 1f + 0.08f * r * Mathf.Sin(Time.time * (6f + 30f * r)) : 1f;
-            var hot = r < 0.6f
-                ? Color.Lerp(new Color(0.7f, 0.1f, 0.02f), new Color(1f, 0.38f, 0.06f), r / 0.6f)
-                : Color.Lerp(new Color(1f, 0.38f, 0.06f), new Color(1f, 0.9f, 0.7f), Mathf.Pow((r - 0.6f) / 0.45f, 1.5f));
-            float glow = (Running ? 0.25f + 3.2f * Mathf.Pow(r, 3f) : 0.04f + 0.8f * Mathf.Pow(r, 2f)) * flicker * (1f + 0.15f * GameState.Tolerance);
-            coreMat.SetColor("_EmissionColor", hot * glow);
-            coreLight.intensity = (Running ? 1.5f + 25f * Mathf.Pow(r, 3f) : 0.3f) * flicker;
-            coreLight.color = hot;
-            // Playtest 1 item 12: the relic shows the heat on its stacks (bright) and pipes (a dull red until it runs hot)
-            if (Relic != null) RelicBuild.SetHeat(hot * glow * 1.4f, hot * Mathf.Max(0f, glow - 0.2f) * 0.6f);
-            if (Running) IsoCamera.Rumble(0.03f + Mathf.Pow(Mathf.Max(0, r - 0.45f), 2f) * 1.1f); // item 12: a light rumble the whole burn, growing with heat
-            core.localScale = coreSize * (1f + (Running ? 0.03f * r * Mathf.Sin(Time.time * (10f + 40f * r)) : 0f) + 0.04f * StepPop);
-        }
     }
 
     // The meltdown blast: wrecks what's inside the ring, kills the engineer if inside, big ones crater the land.
@@ -997,7 +848,7 @@ namespace GrandEngine
             int n = 0;
             foreach (var b in Grid.all.ToArray())
             {
-                if (b is EngineCore || b.wrecked) continue;
+                if (b is EngineDock || b.wrecked) continue;
                 if (EdgeDist(b.Centre) - 0.5f < radius) { b.Wreck(); n++; }
             }
             var eng = Engineer.I;

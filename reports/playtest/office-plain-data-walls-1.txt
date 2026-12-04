@@ -1,0 +1,9 @@
+WALLS
+A wall 2 at (-20, -30): built: view WallView, scale y 1.00, tilt 0.0 deg, 2 renderers [GrandEngine/WallFade,GrandEngine/WallFade]
+  wrecked (wrecked=True, in grid True): view WallView, scale y 0.35, tilt 5.0 deg, 2 renderers [Universal Render Pipeline/Lit,Universal Render Pipeline/Lit]; MarkAll made 1, markers 1, a marker object at (-20.0, 0.0, -30.0)
+  repaired (wrecked=False): view WallView, scale y 1.00, tilt 0.0 deg, 2 renderers [GrandEngine/WallFade,GrandEngine/WallFade]; markers 0
+B wall 3 at (-20, -40): after a 9999 bite: in grid False, view gone, wall object destroyed, tile free True, ruin shows
+C ring of 304 walls at 38 m round the engine (0 tiles taken by other buildings)
+  raiders broke wall 177 at (11, -38) after 26 s real (x4): in grid False, view gone, ruin shows, tile free True; walls broken so far 1, wrecked (still standing) 0, Fight.Broken 2
+views without a building in the grid: 0
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />

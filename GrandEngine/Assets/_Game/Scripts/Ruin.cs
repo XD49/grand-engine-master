@@ -31,7 +31,7 @@ namespace GrandEngine
         // The building dies: contents spill, a ruin stays, the building is gone.
         public static void Break(Building b)
         {
-            if (!b || b is EngineCore) return;
+            if (b == null || !b.Alive || b is EngineDock) return; // plain data: a removed building is not Unity-null, so Alive
             var c = b.Centre;
             var items = b.Drain();
             if (b is Drill d) { if (d.deposit) d.deposit.drill = null; GameState.Catalysts += d.TakeCharges(); } // charges go back to you (not ore)
@@ -49,8 +49,7 @@ namespace GrandEngine
             Sfx.Die(true);
             var en = Engineer.I; if (en && (en.transform.position - c).sqrMagnitude < 400f) IsoCamera.Kick(0.15f);
             Telemetry.Log("building_destroyed", "kind", b.kind.ToString(), "x", b.origin.x, "y", b.origin.y, "spilled", items.Count);
-            Grid.Unregister(b);
-            Object.Destroy(b.gameObject);
+            Grid.Remove(b); // unregister + the view goes
         }
 
         static void Make(Building b)

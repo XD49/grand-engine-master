@@ -39,6 +39,7 @@ namespace GrandEngine
             Deposit.All.Clear();
             Fight.Make();                        // the engine reads which sides are open from it
             if (Fight.I) Fight.I.enabled = false; // no raids: the director never ticks
+            Sim.Reset(); new GameObject("Factory").AddComponent<Factory>(); // +3: the engine's burn runs on the sim step
             EngineCore.Make();
 
             var eng = Engineer.Make(Layout.LeverSouth + new Vector3(0f, 0.2f, -0.6f));

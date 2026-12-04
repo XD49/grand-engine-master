@@ -136,7 +136,7 @@ namespace GrandEngine
         public static void EndRaid() { foreach (var f in Live) if (f.bank) f.bank.Thin(); Live.Clear(); }
 
         // holes per front
-        public static void AddHole(int id, Building w) { var f = Get(id); if (f != null && w && !f.holes.Contains(w)) f.holes.Add(w); }
+        public static void AddHole(int id, Building w) { var f = Get(id); if (f != null && w != null && !f.holes.Contains(w)) f.holes.Add(w); }
         public static int HoleCount(int id) { var f = Get(id); return f == null ? 0 : f.holes.Count; }
         public static Building HoleNear(int id, Vector3 p, float r)
         {
@@ -144,7 +144,7 @@ namespace GrandEngine
             Building best = null; float bd = r * r;
             foreach (var w in f.holes)
             {
-                if (!w || w.wrecked) continue;
+                if (!Building.Live(w) || w.wrecked) continue; // plain-data base: a removed wall is no longer Unity-null
                 var v = w.Centre - p; v.y = 0; if (v.sqrMagnitude < bd) { bd = v.sqrMagnitude; best = w; }
             }
             return best;

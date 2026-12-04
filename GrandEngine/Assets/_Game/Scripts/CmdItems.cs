@@ -1,0 +1,152 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // Rebuild day 10: the player's hands and the building windows as commands. Putting items in, taking them out, collecting charges,
+    // a chest's limit and filter and repairs all go through Cmds now, so a client later sends the same records and the host re-checks
+    // them here (reach and the window's own rules stay on the sender's side; the building's own rules are checked again here).
+    // The player's carry changes when the command applies (the next sim step), not when it is sent.
+    public enum Via : byte { Hand, Window }
+
+    public static partial class Cmds
+    {
+        // ---- senders (one line each for the callers) ----
+
+        // from the player's carry into building id: up to max of ore (null: anything it accepts, newest first)
+        public static void Put(int id, OreType? ore, int max, Via via = Via.Hand, int player = 0) =>
+            Send(new Cmd { kind = CmdKind.Put, player = player, id = id, a = ore.HasValue ? (int)ore.Value : -1, b = max, dir = (int)via });
+        // out of building id into the carry: up to max of ore (null: the next item; the engine: `zone` of its shelf, -1 none)
+        public static void TakeOut(int id, OreType? ore, int max, Via via = Via.Hand, int zone = -1, int player = 0) =>
+            Send(new Cmd { kind = CmdKind.Take, player = player, id = id, a = ore.HasValue ? (int)ore.Value : -1, b = max, dir = (int)via, tile = new Vector2Int(zone, 0) });
+        public static void Collect(int id, int player = 0) => Send(new Cmd { kind = CmdKind.Collect, player = player, id = id });
+        public static void SetLimit(int id, int limit, int player = 0) => Send(new Cmd { kind = CmdKind.SetLimit, player = player, id = id, a = limit });
+        public static void Repair(int id, int player = 0) => Send(new Cmd { kind = CmdKind.Repair, player = player, id = id });
+
+        // ---- applied by the sim ----
+
+        static bool PutOne(Building b, OreType t, Via via)
+        {
+            switch (b)
+            {
+                case Chest ch: if (!ch.Accepts(t)) return false; ch.Take(t, ch.origin); return true;
+                case Lab lab: if (!lab.Accepts(t)) return false; lab.Take(t, lab.origin); return true;
+                case EngineDock { E: var e }:
+                    if (!e.HandFeed(t)) return false; // the engine's own rule (HandAccepts: coal, ore, and mend parts; the HUD offers coal and ore)
+                    if (via == Via.Hand && (t == OreType.Coal || Ore.Raw(t))) Tutorial.Ev("hand_in", t.ToString()); return true;
+            }
+            return false;
+        }
+
+        static CmdResult ApplyPut(Cmd c)
+        {
+            var b = Grid.Get(c.id); var en = Who(c.player);
+            if (b == null || b.wrecked) return No("gone");
+            if (en == null) return No("no player");
+            if (c.b <= 0) return No("nothing to put");
+            int n = 0; OreType last = default;
+            for (int k = 0; k < c.b; k++)
+            {
+                int j = -1;
+                for (int i = en.carry.Count - 1; i >= 0; i--)
+                    if ((c.a < 0 || (int)en.carry[i] == c.a) && Fits(b, en.carry[i])) { j = i; break; }
+                if (j < 0) break;
+                last = en.carry[j];
+                if (!PutOne(b, last, (Via)c.dir)) break;
+                en.RemoveAt(j); n++;
+            }
+            if (n == 0) return No(b is EngineDock ? "the engine won't take it now" : "it doesn't fit");
+            if ((Via)c.dir == Via.Window) Telemetry.Log("window_put", "item", (c.a < 0 ? last : (OreType)c.a).ToString(), "n", n, "into", b.kind.ToString());
+            return Done();
+        }
+        static bool Fits(Building b, OreType t) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : Building.EngineOf(b) is EngineCore e && e.HandAccepts(t);
+
+        static CmdResult ApplyTake(Cmd c)
+        {
+            var b = Grid.Get(c.id); var en = Who(c.player);
+            if (b == null || b.wrecked) return No("gone");
+            if (en == null) return No("no player");
+            int max = Mathf.Max(1, c.b), n = 0;
+            OreType? want = c.a >= 0 && c.a < Ore.All.Length ? (OreType)c.a : (OreType?)null;
+            var got = new List<OreType>();
+            switch (b)
+            {
+                case Chest ch: n = TakeNewest(ch.items, want, max, i => ch.TakeAt(i), got); break;
+                case Lab lab: n = TakeNewest(lab.items, want, max, i => lab.TakeAt(i), got); break;
+                case EngineDock { E: var e }:
+                    if (want.HasValue) n = e.Dock.TakeAll(want.Value, max, got);
+                    else for (; n < max && e.Dock.TakeFromZone(c.tile.x, out var bar); n++) got.Add(bar);
+                    if (n > 0 && (Via)c.dir == Via.Hand) Tutorial.Ev("bars_taken");
+                    break;
+                case BeltTile bt: for (; n < max && bt.Count > 0; n++) got.Add(bt.TakeFront()); break;
+                case Drill dr: for (; n < max && dr.buffer.Count > 0; n++) got.Add(dr.buffer.Dequeue()); break;
+                default: return No("nothing to take here");
+            }
+            foreach (var t in got) en.Add(t);
+            if (n == 0) return No("empty");
+            if ((Via)c.dir == Via.Window && b is Chest) Telemetry.Log("chest_take", "item", want?.ToString() ?? "any", "n", n);
+            if ((Via)c.dir == Via.Window && b is EngineDock) Telemetry.Log("engine_take", "item", want?.ToString() ?? "any", "n", n);
+            return Done();
+        }
+        static int TakeNewest(List<OreType> items, OreType? want, int max, System.Func<int, OreType> takeAt, List<OreType> into)
+        {
+            int n = 0;
+            for (int k = items.Count - 1; k >= 0 && n < max; k--)
+                if (!want.HasValue || items[k] == want.Value) { into.Add(takeAt(k)); n++; }
+            return n;
+        }
+
+        static CmdResult ApplyCollect(Cmd c)
+        {
+            var b = Grid.Get(c.id);
+            if (b == null || b.wrecked) return No("gone");
+            int got;
+            if (b is Forge f) { got = f.Collect(); if (got > 0) Telemetry.Log("charge_found", "source", "forge", "n", got); }
+            else if (b is Drill d) { got = d.TakeCharges(); Telemetry.Log("charge_collected", "source", "drill", "n", got); }
+            else return No("no charges here");
+            GameState.Catalysts += got;
+            return got > 0 ? Done() : No("none");
+        }
+
+        static CmdResult ApplySetLimit(Cmd c)
+        {
+            if (!(Grid.Get(c.id) is Chest ch)) return No("not a chest");
+            int l = Mathf.Clamp(c.a, 10, Chest.Cap);
+            if (l == ch.Limit) return No("already");
+            ch.Limit = l; Telemetry.Log("chest_limit", "limit", ch.Limit);
+            return Done();
+        }
+
+        static CmdResult ApplyRepair(Cmd c)
+        {
+            var b = Grid.Get(c.id);
+            if (b == null || b is EngineDock) return No("nothing to mend");
+            if (b.wrecked) { b.Repair(); return Done(); }
+            if (b.hp < 0) return No("not hurt");
+            b.hp = -1; return Done(); // scratches mend free
+        }
+        public static void CraftAdd(GrandEngine.Craft.Recipe r, int times = 1, int player = 0)
+        {
+            int i = System.Array.IndexOf(GrandEngine.Craft.Parts, r), list = 0;
+            if (i < 0) { i = System.Array.IndexOf(GrandEngine.Craft.Builds, r); list = 1; }
+            if (i >= 0) Send(new Cmd { kind = CmdKind.Craft, player = player, a = list, b = i, dir = times });
+        }
+        static CmdResult ApplyCraft(Cmd c)
+        {
+            var arr = c.a == 0 ? GrandEngine.Craft.Parts : GrandEngine.Craft.Builds;
+            if (c.b < 0 || c.b >= arr.Length) return No("no such recipe");
+            int n = 0;
+            for (int j = 0; j < Mathf.Clamp(c.dir, 1, 50); j++) { if (!GrandEngine.Craft.Add(arr[c.b])) break; n++; } // craft_denied is logged by Craft.Add
+            return n > 0 ? Done() : No("missing parts");
+        }
+        static CmdResult ApplyTrash(Cmd c)
+        {
+            var en = Who(c.player);
+            if (en == null || c.a < 0 || c.a >= Ore.All.Length) return No("nothing to throw");
+            var t = (OreType)c.a; int k = Mathf.Min(c.b, en.CountOf(t));
+            if (k <= 0 || !en.Take(t, k)) return No("not carried");
+            Telemetry.Log("trash", "item", t.ToString(), "n", k);
+            return new CmdResult { code = 1, why = k.ToString() };
+        }
+    }
+}

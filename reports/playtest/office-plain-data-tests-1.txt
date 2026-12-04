@@ -1,0 +1,50 @@
+FULL NAME                                                                 STATUS  DURATION   MESSAGE  STACK TRACE
+GrandEngine.Tests.BeltTests.AFullBelt_Carries_SpeedOverGap_AtAnyTickRate  Passed  0.0751222           
+GrandEngine.Tests.BeltTests.ALoop_IsOneLine_AndKeepsItsItems              Passed  0.0025377           
+GrandEngine.Tests.BeltTests.Corner_JoinsTheLine_SideLoadDoesNot           Passed  0.0074853           
+GrandEngine.Tests.BeltTests.Inserter_PicksMidLine_AndWreckingATileCutsTheLine  Passed  0.0111318           
+GrandEngine.Tests.BeltTests.Items_AreDrawnBetweenTicks_OneListPerOre      Passed  0.0395411           
+GrandEngine.Tests.BeltTests.StraightRun_IsOneLine_AndCuttingAndRejoiningKeepsEveryItemWhereItWas  Passed  0.0036408           
+GrandEngine.Tests.RuleTests.BotRoute_GoesRoundTheEngine                   Passed  0.0021415           
+GrandEngine.Tests.RuleTests.Breach_NeedsTierOneEvenWithACharge            Passed  0.001487            
+GrandEngine.Tests.RuleTests.ChargeMult_GrowsButLessForEachMore            Passed  0.0005796           
+GrandEngine.Tests.RuleTests.Csv_ReadsQuotedCommasAndEscapes               Passed  0.0009461           
+GrandEngine.Tests.RuleTests.Draft1Zone_FitsUnderTheLimiter                Passed  0.0025477           
+GrandEngine.Tests.RuleTests.Grade: well before the window is short        Passed  0.000359            
+GrandEngine.Tests.RuleTests.Grade: just before the window is short        Passed  8E-05               
+GrandEngine.Tests.RuleTests.Grade: early in the window is clean           Passed  7.16E-05            
+GrandEngine.Tests.RuleTests.Grade: the window centre is perfect           Passed  6.05E-05            
+GrandEngine.Tests.RuleTests.Grade: just off centre is still perfect       Passed  5.68E-05            
+GrandEngine.Tests.RuleTests.Grade: late in the window is clean            Passed  5.51E-05            
+GrandEngine.Tests.RuleTests.Grade: past the window is over-rev            Passed  5.55E-05            
+GrandEngine.Tests.RuleTests.Grade: hitting the limiter is over-rev        Passed  5.24E-05            
+GrandEngine.Tests.RuleTests.Grade_WiderPerfectZoneOnlyTurnsCleanIntoPerfect  Passed  0.0005595           
+GrandEngine.Tests.RuleTests.HeatEdge_IgnoresPowerLevel_AndSumsItsSources  Passed  0.0019894           
+GrandEngine.Tests.RuleTests.IntegrityZero_StopsDrillAndBelt_MendRunsThemAgain  Passed  0.0015765           
+GrandEngine.Tests.RuleTests.KnockerTell_ThreeKnocksSpreadOverTheTell      Passed  0.0003663           
+GrandEngine.Tests.RuleTests.Nest_GunsDoAFifthStrokesDoFull                Passed  0.0016878           
+GrandEngine.Tests.RuleTests.Noise_ComesFromShipsAgainstYourOwnAverage     Passed  0.0011447           
+GrandEngine.Tests.RuleTests.Odds_AreShownHonestly                         Passed  0.0002284           
+GrandEngine.Tests.RuleTests.PlayerText_HasNoCasinoWords                   Skipped  0.000207   Known leaks waiting on board card code-casino-words; un-ignore once the words are replaced  
+GrandEngine.Tests.RuleTests.PushCost_NeverDropsAsYouPush                  Passed  0.0003103           
+GrandEngine.Tests.RuleTests.Raid held: nobody got away                    Passed  0.0003764           
+GrandEngine.Tests.RuleTests.Raid held: a quarter got away                 Passed  0.0001075           
+GrandEngine.Tests.RuleTests.Raid held: a third got away                   Passed  7.39E-05            
+GrandEngine.Tests.RuleTests.Raid lost: more than a third got away         Passed  6.45E-05            
+GrandEngine.Tests.RuleTests.Raid lost: you went down                      Passed  6.13E-05            
+GrandEngine.Tests.RuleTests.RaidPoints_GrowWithARootOfHaul                Passed  0.0004029           
+GrandEngine.Tests.RuleTests.Stroke_LockedUntilTheNestThenOnePerTenShipsHoldTwo  Passed  0.0006459           
+GrandEngine.Tests.RuleTests.TierOne_IsTheColumns0To2ResearchSet           Passed  0.003603            
+GrandEngine.Tests.RuleTests.Tiers_AreALadder                              Passed  0.0019414           
+GrandEngine.Tests.RuleTests.TiersCsv_IsInOrderAndTargetsRise              Passed  0.0006502           
+GrandEngine.Tests.SimTests.Buildings_ArePlainData_AndEveryViewsBuildingIsAlive  Passed  0.0025462           
+GrandEngine.Tests.SimTests.ChestInserterChest_RunWithNoViews_AndViewsOnlyRead  Passed  0.0016706           
+GrandEngine.Tests.SimTests.ChestLimitFilterAndRepair_AreCommands_CheckedWhenApplied  Passed  0.0056868           
+GrandEngine.Tests.SimTests.Cmds_ApplyAtTheStartOfTheNextStep_AndTheSimRechecksThem  Passed  0.0032929           
+GrandEngine.Tests.SimTests.DamageBuilding_IsACommand_ById_AndABiteOnAGoneBuildingIsNoRefusal  Passed  0.0006327           
+GrandEngine.Tests.SimTests.Ids_AreStable_Unique_AndNeverReused            Passed  0.000793            
+GrandEngine.Tests.SimTests.Sim_StepsAtAFixedRate_WhateverTheFrameRate     Passed  0.0008052           
+GrandEngine.Tests.SimTests.Smelter_RunsHeadless_AndItsRunningFlagIsWhatTheViewGlowsFrom  Passed  0.0017288           
+GrandEngine.Tests.SleepTests.AFactory_RunsTheSame_WithSleepOnOrOff_AndSleepSkipsMostTicks  Passed  0.08146             
+GrandEngine.Tests.SleepTests.AnInserter_Sleeps_WithNothingToDo_AndANeighbourWakesIt  Passed  0.0010299           
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
