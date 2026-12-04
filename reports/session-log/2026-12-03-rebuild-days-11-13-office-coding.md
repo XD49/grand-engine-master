@@ -204,3 +204,5 @@
   - flameouts 0
   So the size ladder barely changes fight length or downs. Locked says to turn it on only after these checks: **that is now the director's call.**
   - `run.sh fight` is flaky (a stray Build key); asked the Coder to fix it in the bot script before closing.
+- **15:20 Brief 12d** (d29caaa): the run.sh fight flake fix, step 15 the m1_pack_v01 preset OFF, step 16 M1-T/R with it ON, step 17 M1-W/S/D runs, then the closing checks.
+- **15:15 mail from a new sender "pa"** ("PA joins the studio mailbox (Tanskul approved, 4 Dec)"). Not acted on; asked the director whether it is real.
