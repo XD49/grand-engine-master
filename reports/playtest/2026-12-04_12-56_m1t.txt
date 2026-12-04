@@ -1,0 +1,7 @@
+M1T (Systems M1 pack v01 section 5), 4 seeds, today's bot (tutorial off), report only
+seed 1: first ship 0:50 (<= 2:00), drill 4:23 (<= 3:30), belt 3:13 (<= 5:00), research 7:52 (<= 8:00), hints 0 (<= 3), first raid - (8:00-10:00)
+seed 2: first ship 0:50 (<= 2:00), drill 4:22 (<= 3:30), belt 3:17 (<= 5:00), research 7:05 (<= 8:00), hints 0 (<= 3), first raid - (8:00-10:00)
+seed 3: first ship 0:53 (<= 2:00), drill 4:51 (<= 3:30), belt 3:35 (<= 5:00), research 7:28 (<= 8:00), hints 0 (<= 3), first raid - (8:00-10:00)
+seed 4: first ship 0:53 (<= 2:00), drill 4:36 (<= 3:30), belt 3:26 (<= 5:00), research 7:55 (<= 8:00), hints 0 (<= 3), first raid - (8:00-10:00)
+first raid: -, -, -, -; in 8-10 min: 0 of 4
+files: D:/Game Dev/Grand Engine Master/GE-greybox-office/reports/playtest/2026-12-04_12-48_bot10_m1_seed-1.txt D:/Game Dev/Grand Engine Master/GE-greybox-office/reports/playtest/2026-12-04_12-50_bot10_m1_seed-2.txt D:/Game Dev/Grand Engine Master/GE-greybox-office/reports/playtest/2026-12-04_12-52_bot10_m1_seed-3.txt D:/Game Dev/Grand Engine Master/GE-greybox-office/reports/playtest/2026-12-04_12-54_bot10_m1_seed-4.txt

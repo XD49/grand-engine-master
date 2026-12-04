@@ -15,6 +15,7 @@ case "$check" in
   third)    src="$(cat "$here/third.cs")"; tmo=200 ;; # third person part 2: walk / build / fight / ignite pass with screenshots
   greybox)  src="$(cat "$here/greybox.cs")"; tmo=200 ;; # office brief 12 item 3: the M1 grey boxes on every kind, iso + eye height (reports/playtest/<date>_greybox_*.png)
   sound12)  src="$(cat "$here/sound12.cs")"; tmo=90 ;; # brief 12c step 12: the raider sound hooks on set B (move-loop cap, steps, tell dip, wall break)
+  m1t|m1r)  exec bash "$here/m1.sh" "$@" ;; # brief 12c step 13: Systems M1 pack v01 section 5, M1-T / M1-R on 4 world seeds (report only)
   rigs)     src="$(cat "$here/rigs.cs")"; tmo=120 ;; # office brief 12 item 4: the Siphon / Glowplug rigs, each take pictured (reports/playtest/<date>_rigs_*.png)
   stress)   v="${2:-rebuild}"; k=R; [ "$v" = night ] && k=N # day 14 speed pass: the stress map; "night" for the step-0 game (GE_ROOT=its checkout)
             src="$(sed -e "s|^//$k ||" -e "/^\/\/[RN] /d" -e "s|const string VARIANT = \"?\";|const string VARIANT = \"$v\";|" "$here/stress.cs")"; tmo=600 ;;
@@ -34,6 +35,9 @@ esac
 cd "$root/GrandEngine"
 unity recompile . >/dev/null
 unity command editor.playmode stop >/dev/null 2>&1 || true
+# brief 12c: wait until Play mode has really stopped, so back-to-back runs start from a fresh world (a bot 20 x2 once carried on the first world)
+for i in $(seq 60); do unity command editor.status 2>/dev/null | grep -q "playMode: stopped" && break; sleep 0.5; done
 unity command editor.playmode start >/dev/null
+for i in $(seq 60); do unity command editor.status 2>/dev/null | grep -q "playMode: playing" && break; sleep 0.5; done
 unity command script eval "$src" --timeout "$tmo"
 unity command editor.playmode stop >/dev/null 2>&1 || true
