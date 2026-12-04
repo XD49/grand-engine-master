@@ -17,3 +17,10 @@ Director, 2026-12-03: "this game main pov should be 3rd person.. I think people 
 - Mockups and renders should include a third-person view, not only iso.
 - The tutorial and default controls start in third person.
 - The F rev view enters from third person.
+
+**12-04, the director said "Keep all" (locked):**
+- Third person is the default view, and B toggles Build (iso) / Third.
+- The fight key is only the gun. Drawing it in Build goes to Third.
+- The HUD follows the gun: full factory HUD with the gun away.
+- The rev lock and rev gauge follow the gun. Ignite from Third glides to the REV view and returns.
+- Briefed in office brief 12.

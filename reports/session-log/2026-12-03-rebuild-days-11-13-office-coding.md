@@ -138,7 +138,7 @@
   3. M1 grey box import on coder1/m1-greybox (59b9703d, dcd4a9ae).
   4. Stretch: the Siphon/Glowplug rigs.
   5. Hand-back note + shas by 22:00.
-- **Lead calls on third-person Q1/Q2 (reversible; told to the director):**
+- **Third-person Q1/Q2 calls (Lead; the director said "Keep all", 12-04):**
   - Third is the default view, and B toggles Build/Third.
   - The fight key is the gun only. Drawing it in Build goes to Third.
   - The HUD follows the gun.
