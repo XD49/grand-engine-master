@@ -156,3 +156,14 @@
 4. **Summit edge from the plaza:** the stepped-down skyline under the stubs.
 5. **§B6:** the see-behind mock-ups (6 frames) with Systems' cost line under each.
 6. **The function check (§C).**
+
+## GM review r1 (12-04): APPROVED (office/art eb83ec9a, sheet v01 + 6 frames)
+- **§A:** all 4 notches are within spec (4.4–7.5 m deep, 6.6–11.4 m tall); the summit steps down; slumps on N and W; everything sits above 4.4 m and behind o −6.2. The pairs read as ruined from 110 m (3–5% of the outline removed). v03b play floor unchanged; function check ALL PASS.
+- **§B:** all four see-behind options are mocked on v03b, with the Systems cost and the Master ray count on each frame.
+- **Notes, for the card text and the next pass (not blocking):**
+  1. **High view (B) shows the Master on 0 of 18 rays at both 35° and 70°** from the S side. The card must keep that count on the frame, so the director sees that the High view alone doesn't clear the N court.
+  2. The sheet text says NW 4.6 m deep; the log says 4.4 m. Make them match.
+  3. The fresh-break stone reads near-white at iso (it looks like snow). Drop it about 20% toward the old stone.
+  4. The SE close-up is busy (Art's own note); fine for the board.
+
+**World rules check:** rule 7 (the see-behind options are iso/build-mode only, and third person is unaffected); rule 1 (the ruin is visual only). Pass.
