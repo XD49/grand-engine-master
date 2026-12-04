@@ -31,3 +31,8 @@ The goal is a polished loop that is fun to play: build the factory, feed the eng
 15. **Tracks** (in this order): 1 first 10 minutes, 2 the engine, 3 fight feel. Work on your track's tasks first. Parked until the loop is fun: God Engine reveal details, sky/night/flashlight, land before/after, lore names not on screen, music. No new cards on parked items unless the director asks.
 16. **At most 5 "answer first" cards** on the board at a time. The Lead chooses which.
 17. **3D comes from the Level Designer and Art, never from code** (director, 2026-12-02). Every visible layout piece (engine faces, trays, stairs, walls, the Gasket, build markers), even a stage 0 grey box, is modelled in Blender by the Level Designer (layout) or Art, because they agreed the shape with the director. The Coder imports their FBX from `GrandEngine/Assets/_Game/Art/Layout/` and owns only logic and colliders; a code box is allowed only as a logged PLACEHOLDER until the model arrives. **Before a model goes on a card,** Systems checks it against the mechanic (belts, inserters, reach, hand feeding, bot routes) with a quick read from the GM and Art.
+
+## Questions for the director go through your Lead (12-04, the director's 'Yes' to the PA ~17:15)
+- Don't ask the director in your own chat. Send the question to your Lead (home or office): the choice, the options, your pick, the deadline.
+- The Lead sends it to the PA, the PA brings one list to the director, and the answer comes back PA -> Lead -> you as a relayed yes (his exact words + the time). Act on it as his word, for internal work.
+- Outside actions still need his own yes: money or paid credits beyond budget, deleting, settings, passwords.
