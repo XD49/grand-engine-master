@@ -306,7 +306,7 @@ namespace GrandEngine
             var a = (Assembler)b;
             if (a.recipe == seen) return;
             seen = a.recipe;
-            flag.sharedMaterial = Prim.Mat(Ore.Color(a.R.outT)); // the flag shows what it makes
+            if (flag) flag.sharedMaterial = Prim.Mat(Ore.Color(a.R.outT)); // the flag shows what it makes (a stripped code flag is gone: step 9)
         }
     }
 

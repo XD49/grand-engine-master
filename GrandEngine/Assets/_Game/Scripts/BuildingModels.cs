@@ -54,7 +54,20 @@ namespace GrandEngine
                 if (On && warned.Add(kind)) Debug.Log($"PLACEHOLDER: no Art model for {kind} in {Dir}/{kind}; code shapes stay");
                 return null;
             }
-            foreach (var r in root.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+            // brief 12b step 9: the code shapes go collider-only (their MeshRenderer + MeshFilter removed; transforms and colliders
+            // stay, so the views still move them and the sim's hits still land). Anything with other parts (a TextMesh) is only hidden.
+            // Knob code_shapes_collider_only 0 = hide them as before.
+            bool strip = Knobs.Get("code_shapes_collider_only", 1f) >= 1f;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                r.enabled = false;
+                if (!strip || !(r is MeshRenderer)) continue;
+                bool plain = true;
+                foreach (var c in r.GetComponents<Component>()) if (!(c is Transform || c is MeshFilter || c is MeshRenderer || c is Collider)) { plain = false; break; }
+                if (!plain) continue;
+                var mf = r.GetComponent<MeshFilter>();
+                if (Application.isPlaying) { Object.Destroy(r); if (mf) Object.Destroy(mf); } else { Object.DestroyImmediate(r); if (mf) Object.DestroyImmediate(mf); } // edit-mode tests build views too
+            }
             var go = Object.Instantiate(src, root, false);
             go.name = "Model";
             // the FBX root keeps its own rotation and scale (Blender's Z-up comes in as a 90 deg X turn on the root, even with Bake Axis Conversion)
