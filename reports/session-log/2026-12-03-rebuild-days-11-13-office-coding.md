@@ -220,3 +220,5 @@
 - **08:52Z:** Coder 2 (PC1) is on. Job sent: review the option-a lines (Fight/Fronts/Gleaner/HudFight, diff 789d838..third-person) to coder2/review, then bot 20 x3 + bot 60 x1 on the sign-off head (~20:30). The Playtester is offline, so Coder 2 runs the bots.
 
 - **Coder 2 review (coder2/review 571b10c):** all 33 option-a hunks OK. 3 pre-existing bugs in its files: Gleaner:583 gapWall Live check (the raider keeps chewing a removed wall); Fight:475 ChewCount; Fight:925 WreckMarker offset. Go given; fixes on coder2/signoff-fixes (from 34777f4), then the office cherry-picks them before golden. Parked: raider targeting by sim ID (with co-op fight sync, phase 5).
+
+- **Coder 2 fixes** (coder2/signoff-fixes 6daa84e, from 34777f4): b41f6bd, cfc78a1, 6daa84e; 4 lines; compile clean, its tests 34+1 (golden 47+1, asked the office to confirm), run.sh fight OK. Not eye-checked: the marker on a wrecked 2x2 drill. Sent to the office to cherry-pick before golden.
