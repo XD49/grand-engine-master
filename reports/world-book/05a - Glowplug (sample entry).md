@@ -10,7 +10,7 @@ This sample shows every layer an entry in chapter 5 carries: name, lore, look, s
 | Name | **the Glowplug** (pl. Glowplugs), on screen too | 12-01 gm-hunter-name |
 | Role | The first raid's second enemy: it **tries to kill you**, while the Siphon steals. The first raid alone must be a good fight before the Knocker | 12-01 (director) "enemies feel weak" |
 | Mechanic | Hunter + pounce + player dash; first raid taught in waves that **must not feel like waves**; enemies can break the base; combat is hardcore | 12-01 sys-first-raid |
-| Numbers | hp 6, pounce 25 from 10 m; 3–4 hits down the player; fights at 5–15 m | 12-02 sys-fight-numbers-v1 |
+| Numbers | hp **10** (M1 target, of-sys-raider-size B; code still 6 until home bot runs), pounce 25 from 10 m; 3–4 hits down the player; fights at 5–15 m | 12-02 sys-fight-numbers-v1 |
 | Raids | Arrive inside the Blow-by (smoke fronts, dark rolling bank) | 12-02 ld-raid-routes R3, art-blowby-look A |
 
 ## 2. The name

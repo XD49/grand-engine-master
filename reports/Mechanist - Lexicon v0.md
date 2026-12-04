@@ -33,6 +33,19 @@ Each row cites the `Studio - Locked.md` row it comes from (date + card id). **DR
 | (team word: **REV view**; no player text) | — | The Master watches the god's working parts while giving the rhythm | Revving always moves the camera to the same section view: square to the cut, 12 mm lens, player at the far right; then a glide to B2 (1.2 s) for the beam | Camera only | 12-02 gm-rev-camera-v2; 12-02 f-cam-any-view |
 | **rev gauge** | (copies the Lectern's Turn-Eye: tick-ring script) | The HUD dial is the Ancients' script | Big gauge on screen only, near the player: rev needle with no smoothing, green shift window, shift lights | HUD | 12-02 rev-gauge-hud |
 
+## Decided (director, 2026-12-04, via OL)
+- **Turntable** (SIGNED 12-04; the director: *"I like the word turntable"*). **It replaces the inserter completely**; there is no Jib, Ram, Wheel or Nodder.
+  - **On screen:** "Turntable", "tongs", "sockets". The hint "PUT A TURNTABLE BETWEEN". The tutorial line "Put a turntable beside the ore tray".
+  - **Never in player text:** "wheel", "spin" or "inserter".
+  - **Lore:** the Master's hands. The Master studied the fallen Governor's level-turning ring and built it small, with tongs. *The god's crown kept the balance; the Master's turntables keep the flow.*
+  - **Game:** 1×1; a closed 6-socket rim inside its tile; the tongs reach out on hinged fingers to the tile behind and the tile ahead or beside. The tong steps are 2 → 3 → 6, never 4. Neighbours gear-sync.
+  - **Art:** forged grey bolted steel; the stripe only at the pinch point; peak ≤1.6 m.
+  - **Research nodes (PROPOSED, rules v02):** Second tong, Third tong, Full ring, Wide tongs (T6, 2 items per tong). "Oiled bearings" is dropped.
+  - **Thai: none.** The director: *"I don't think we need Thai word, Thai name"*. English stays everywhere.
+  - **OPEN:** the formal trademark registry check is the director's trademark call, alongside the G4 emblem. The 12-04 web check found no clash.
+  - Full page: `world-book/Turntable v01.md`.
+- **Old rows that say "inserter"** (bar shelf, fuel/ore tray, below): read them as **Turntable**. They are left as written to keep their history.
+
 ## Decided (director, 2026-12-03, board)
 - **The nest: the Sump** (of-gm-nest-name A). On screen "Sump", "Sump cleared"; codex "The Sump". Never "burrow".
 - **Regions: Home, the Outskirts, the Wilds, the Deep** (of-gm-region-names A), then the Cold Smoke. Plain-register places.

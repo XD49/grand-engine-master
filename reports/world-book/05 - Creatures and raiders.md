@@ -13,7 +13,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 | The carrier | **The Blow-by**: A, one dense dark rolling bank | 12-02 art-blowby-look |
 | Threat | Enemies must attack the player; a raid feels **overwhelming, like Helldivers**; the first raid has **one that steals and one that hunts**, and must be a good fight before the Knocker | 12-01 (director) "enemies feel weak" |
 | First raid | Hunter, pounce, dash; taught in waves that **must not feel like waves**; enemies can **break your base**, rebuilding costs full price; combat is **hardcore** | 12-01 sys-first-raid |
-| Numbers | Siphon hp 3, hit 25, attacks within 8 m (strike, back off, return); Glowplug hp 6, pounce 25 from 10 m; Knocker hp 12, hit 35, charge 30 at 6 m/s; 3–4 hits down you; fights at 5–15 m | 12-02 sys-fight-numbers-v1 |
+| Numbers | Siphon hp 3, hit 25, attacks within 8 m (strike, back off, return); Glowplug hp **10**, pounce 25 from 10 m; Knocker hp **40** with a **front plate (gun damage ×0.25)**, hit 35, charge 30 at 6 m/s; 3–4 hits down you; fights at 5–15 m (**M1 target, of-sys-raider-size B 12-02, supersedes sys-fight-numbers-v1; code still 3/6/12 with no plate until home bot runs check fight length + Master downs**) | 12-02 sys-fight-numbers-v1 |
 | Walls | All enemies break in (Factorio-like 4 m wall) | 12-01 sys-wall-v2 |
 | The nest | A fight you choose from tier 1; very tough; where you first learn the airstrike; its twist is **the Warm Crater** | 12-01 sys-loop, sys-nest |
 | Night | Enemies may carry lights; deep night = flashlight + enemy lanterns | 12-01 art-palette (palette v2) |
@@ -42,21 +42,22 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
 
 ## 4. The Glowplug (Locked name) → full entry in **5a**
 - The hunter: it wants **you**, the warmest thing outside the engine. *"Siphons want your fuel. Glowplugs want your heat."*
-- Glow tell 0.5 s, pounce 25 from 10 m, stuck 1.5 s after a miss; circles at 5.5 m; up to 2 pounce 0.35 s apart; hp 6. Look, sound and UI layers are all in 5a. **Look A DECIDED** (of-art-glowplug-design A; Art's build guide `Art - Glowplug A refined v01.png`): a low wolf with a saw of 5-6 bent fins along the spine, the head one spark plug held low like a lance (ringed collar, pale ceramic band, threaded tip), four coiled-spring legs, a cable tail; ~2.8 m plug tip to rear legs; one light only, the plug tip. 5a's shape line now says ~2.8 m (fixed 12-03, size ladder B).
+- Glow tell 0.5 s, pounce 25 from 10 m, stuck 1.5 s after a miss; circles at 5.5 m; up to 2 pounce 0.35 s apart; hp **10** (**M1 target, of-sys-raider-size B 12-02, supersedes sys-fight-numbers-v1; code still 3/6/12 with no plate until home bot runs check fight length + Master downs**). Look, sound and UI layers are all in 5a. **Look A DECIDED** (of-art-glowplug-design A; Art's build guide `Art - Glowplug A refined v01.png`): a low wolf with a saw of 5-6 bent fins along the spine, the head one spark plug held low like a lance (ringed collar, pale ceramic band, threaded tip), four coiled-spring legs, a cable tail; ~2.8 m plug tip to rear legs; one light only, the plug tip. 5a's shape line now says ~2.8 m (fixed 12-03, size ladder B).
 
 ## 5. The Knocker (Locked name)
 | Layer | Content | Source |
 |---|---|---|
 | **Name** | Engine knock = the heavy metal-on-metal pounding of a sick engine. On screen too | Locked 12-01 gm-names-v2-1 |
 | **Lore** (DRAFT) | The Siphons' big ones, **built round stolen pistons**. You hear them before you see them | Loop names v2 §2 |
-| **Game** | The heavy enemy; **comes with the first nest** (one herald Knocker guards it; then every 2nd raid from +10 min, every raid from +30 min). It heads for the nearest open engine face and **breaks through anything in its way to reach the engine** (walls and buildings alike, 5 per hit vs a Siphon's 1). Hit it and it **charges the Master** for 3 s at 6 m/s (30 damage); hp 12, hit 35. Peak raids are built round them | Locked numbers; First raid fight |
+| **Game** | The heavy enemy; **comes with the first nest** (one herald Knocker guards it; then every 2nd raid from +10 min, every raid from +30 min). It heads for the nearest open engine face and **breaks through anything in its way to reach the engine** (walls and buildings alike, 5 per hit vs a Siphon's 1). Hit it and it **charges the Master** for 3 s at 6 m/s (30 damage); hp **40** + front plate (×0.25 gun damage), hit 35 (**M1 target, of-sys-raider-size B 12-02, supersedes sys-fight-numbers-v1; code still 3/6/12 with no plate until home bot runs check fight length + Master downs**). Peak raids are built round them | Locked numbers; First raid fight |
 | **Look** (**A DECIDED**, of-art-knocker-design A 12-02, then of-art-knocker-a-refined yes; Art's build guide `Art - Knocker A refined v01.png`) | **One giant hammer arm** on its right, as tall as the body, ending in a spiked block ~1.4 m across, and a small claw arm on its left; a round dark head with one narrow **red slit** (~3.1 m up), a tall riveted front plate from head to knees, an open back (the weak side) with the loot sack; ~5.3 m to the shoulder spikes. Earlier DRAFT words: a big two-legged block with a glowing slit; one **piston arm** (the knocking ram) that pounds walls; a sack on its back like the Siphon. Its glow is **danger red `#FF3B2E`**, the only creature allowed that colour | Loop names v2 §2; Art grey box s0 (`PH_Knocker`, box 1.6 × 2 × 1.4 m, fists ±1.18 m; grows to ~5 m under size option B) |
 | **Sound** (DRAFT hooks) | **Every step is a deep knock**: the sound is its warning, heard off-screen first. Its charge = the knock speeding up like an engine about to fail | Loop names v2 §2 |
 | **On screen** | "Knocker"; the red spiked marker | UI HUD v1 §4 |
 
 - **Model (12-03, not final):** the AI model route is being tested through production on the director's own Tripo Knocker (clean-up, Blender rig, animations, Unity check). The model pick is not final; the look rows above stand.
 
-## 5b. The Seizer (giant rung; name DECIDED 12-02 of-gm-names-4; look v1 DECIDED 12-03)
+## 5b. The Deadblock (was the Seizer; giant rung; name DECIDED 12-03 of-gm-seizer-rename; look v1 DECIDED 12-03)
+- **Director direction 12-03 (chat to GM): a three-meeting arc, not an end-of-side-1 boss.** (1) Met on exploration raids in the Wilds while too weak: leave it, or fight and die at once. (2) Later (GM: side 3), hunt it with gadgets made from its own drops, Bile Titan style. (3) Side 4: it comes with the raid, in the Vigil. Working-out PROPOSED in explore/GM - The Deadblock arc v01. **This replaces "a nest guard from the second nest on" (D17 B); size, look and name stay.** The built nest-2 Deadblock beat (~42 min) must move (Systems).
 - **Decided (size card, option B, 2026-12-02):** a giant nest guard **from the second nest on**. The first nest keeps its herald Knocker.
 - **Look: v1, the low crawler (DECIDED, director, 12-03):** a four-legged crawler like a dragon, with crab claws raised like a scorpion's. Art's refined sheet is on the board as of-art-seizer-v1-refined (still open): ~9 m long, back ~3.5 m high, claws raised to 8-10 m, ~5 m wide; the firebox door low in the chest (~2.3 m up), with a climb from the tail along the back of cylinder heads.
 - **Shape (GM, Systems and Art agree):** 8-10 m tall, ~5 m wide, ~9 m long side-on; a walking engine block with a high hump of dead cylinder heads; never a cube. **GAP (12-03, not fixed):** "8-10 m tall" and "a high hump" were written for the old upright block. With v1 the 8-10 m is the raised claws and the back is ~3.5 m (Art's sheet). The engine-block lore (dead cylinder heads along the back) still fits. Art and Systems confirm when the refined sheet is decided.
@@ -69,7 +70,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
   - it is slow and heard first;
   - it smashes through building gaps;
   - its weak spot is the **firebox door**, at chest height or lower and the brightest thing on its body.
-- **Name: "the Seizer" is DECIDED** (director, of-gm-names-4, 12-02; the Locked row is pending at home).
+- **Name: "the Deadblock" is DECIDED** (director, of-gm-seizer-rename, 12-03): a dead Ancient engine block that walks. It replaces "the Seizer" (of-gm-names-4, 12-02), which no longer fit the crab-claw look. Its grab still **seizes** a face. Code names (`seizer_*`) are Home's.
 - **Still PROPOSED:**
   - the violet firebox `#A86CFF` waits for the colours card (it changes art-colours).
 - Full working page: `05b - Giant rung (PROPOSED).md`.
@@ -98,7 +99,7 @@ Tags as in chapter 1: **Locked** / **PROPOSED** / **DRAFT** / **GAP**. The full 
   - **Glowplug** = flat arrow; **A (DECIDED): a low finned wolf with a plug head**;
   - **Knocker** = block; **A (DECIDED): one giant hammer arm**.
 - **Raiders get no stripes** (Art rule, engine list L22, 12-03; PROPOSED in the book until confirmed: the stripe is the Master's).
-- **Size ladder: DECIDED, option B** (director, size card, 2026-12-02): **Siphon 1.3 m < Master 1.8 m < Glowplug ~3 m long < Knocker ~5 m < Seizer 8-10 m.** The old ladder (Glowplug 0.9 / Knocker 2.0) is replaced. Systems sets the toughness for each rung; Art updates the sheets. The shapes (hunch / arrow / block / hump) are unchanged.
+- **Size ladder: DECIDED, option B** (director, size card, 2026-12-02): **Siphon 1.3 m < Master 1.8 m < Glowplug ~3 m long < Knocker ~5 m < Deadblock 8-10 m.** The old ladder (Glowplug 0.9 / Knocker 2.0) is replaced. Systems sets the toughness for each rung; Art updates the sheets. The shapes (hunch / arrow / block / hump) are unchanged.
 - **One light each, one colour each:**
   - Siphon lantern amber `#FFB04A`;
   - Glowplug tell tip orange `#FF7040` (eyes dim ember `#B8452E`);
@@ -127,7 +128,7 @@ Sound writes `05 - Creatures and raiders - Sound.md`; the Glowplug's is `05a - G
 
 ## 11. Cross-check asks
 - **Systems (done, 2026-12-02):** rows right. The Knocker comes with the first nest: one herald Knocker guards it (your first sight of one); from 10 min after the nest is spotted a Knocker comes every 2nd raid, from 30 min every raid. Knocker hit tell 0.45 s wind-up; its pre-raid tell is 8 s (vs 5–7 s). Sound's 3-knock charge tell (~0.6 s): yes in principle, needs a Coder knob later. Siphons fight within 8 m and steal from belts, chests and the bar shelf. Nest: hp 45, gun ×0.2, spawns 3 Siphons every 10 s while hit; the next nest comes 15 min after a kill.
-- **UI (done, 2026-12-02):** on-screen words: Siphon, Glowplug, Knocker, **nest** (never "burrow" on screen), "H  To arms", "Quiet again", **"Get to / Hold the east seal"**, **"SEAL CRACKS"**.
+- **UI (done, 2026-12-02):** on-screen words: Siphon, Glowplug, Knocker, **nest** (never "burrow" on screen; **superseded 12-03: the nest is "Sump" on screen**, of-gm-nest-name), "H  To arms", "Quiet again", **"Get to / Hold the east seal"**, **"SEAL CRACKS"**.
 - **Two reds, on purpose:** the Knocker's world glow is danger red `#FF3B2E` (Art); the HUD's enemy marker red `#E8553C` (Locked, all enemies) is a different red. They are two on purpose: one lives in the world, one on the HUD.
 
 ## 12. PROPOSED (new, for cards)

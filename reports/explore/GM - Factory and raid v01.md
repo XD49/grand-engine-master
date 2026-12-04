@@ -5,7 +5,7 @@
 - some important ore must keep being found out in the world, to unlock tech or craft key things;
 - in turn, the factory builds the vehicles and weapons the raids need.
 
-**PROPOSED.** Systems sets every rate and cost. GM gives the loop's shape, the lore and the names. It builds on Systems' *Game structure v01* §3 (sorties, Pressure 1–5, finds).
+**PROPOSED.** Systems sets every rate and cost. GM gives the loop's shape, the lore and the names. It builds on Systems' *Game structure v01* §3 (raids, Pressure 1–5, finds).
 
 ---
 
@@ -13,7 +13,7 @@
 **The factory sends the Master out; the field brings back what the factory can't make.** Neither half can grow alone.
 
 ```
-FACTORY ──makes──▶ hot bricks, rivets, guns, tractors, trains ──▶ SORTIE
+FACTORY ──makes──▶ hot bricks, rivets, guns, tractors, trains ──▶ RAID
    ▲                                                               │
    └──── finds (Salvage · Fittings · Relics) + rare ore + seams ◀──┘
 ```
@@ -22,9 +22,9 @@ FACTORY ──makes──▶ hot bricks, rivets, guns, tractors, trains ──�
 ### 2a. Finds: three grades (names owed to Systems)
 | Grade | Name | Lore | Where | Unlocks |
 |---|---|---|---|---|
-| 1 | **Salvage** | Scrap from the Siphons' hoards: bolts, chain, plate | Any sortie, any Pressure | The Master's basic gear; small factory upgrades |
+| 1 | **Salvage** | Scrap from the Siphons' hoards: bolts, chain, plate | Any raid, any Pressure | The Master's basic gear; small factory upgrades |
 | 2 | **Fittings** | Whole Ancient parts: valves, bearings, gauges, still good | Pressure 3+, Sumps, ruins | Mid gear; most factory quality-of-life |
-| 3 | **Relics** | Ancient master-work: a governor ball, a die from a Casting Wheel | Pressure 5, the Seizer, dig sites | Top gear; the best factory unlocks; side 4 (the Deep) restores them |
+| 3 | **Relics** | Ancient master-work: a governor ball, a die from a Casting Wheel | Pressure 5, the Deadblock, dig sites | Top gear; the best factory unlocks; side 4 (the Deep) restores them |
 
 The factory **cannot make** any of them. From T6 on, research needs some finds as well as parts (Systems' 50 : 50 rule).
 
@@ -45,7 +45,7 @@ This is the director's big lever: **the best comfort features come from the fiel
 |---|---|---|
 | Copy and paste a build (blueprints) | **Patterns** | Foundry patterns: the wooden master shape you cast from. Found as Ancient patterns in ruins (Fittings) |
 | Ghost building (plan, then build) | **Chalk marks** | The Master chalks the ground before he builds |
-| Bulk jib upgrade (stack hand-over) | **Grab head** | A Fittings part |
+| Bulk Turntable upgrade (stack hand-over; was jib, 12-04) | **Grab head** | A Fittings part |
 | Build from a distance | **Builder's line** | Needs a Relic |
 | Auto-sort into parts bins | **Sorting gate** | A Fittings part |
 | The map shows live rates | **Rate gauges** | Ancient gauges, a Fittings part |
@@ -84,22 +84,22 @@ This is the director's big lever: **the best comfort features come from the fiel
 | A steam tractor | **Tractor** (a traction engine) | Side 2 | Carries bricks, haul and the Master; a moving warm spot |
 | Rail | **Tank engine**, **Armoured train** | Side 3, side 4 | See the Structure notes §3 |
 
-Not "Crawler" (the Seizer's look is the low crawler) and not "Tender" (the Siphon lore uses tenders).
+Not "Crawler" (the Deadblock's look is the low crawler) and not "Tender" (the Siphon lore uses tenders).
 
-### 3d. Call-downs (made in the factory, picked before a sortie)
-The call-downs already exist (Power Stroke, Service Crate, Magneto...). The factory **stocks** them: each costs parts to load. More stock means more calls on a sortie.
+### 3d. Call-downs (made in the factory, picked before a raid)
+The call-downs already exist (Power Stroke, Service Crate, Magneto...). The factory **stocks** them: each costs parts to load. More stock means more calls on a raid.
 
 ## 4. The balance: how one feeds the other
 | Tier band | The factory gates the raid by... | The raid gates the factory by... |
 |---|---|---|
 | Side 1 (T1–T3) | Rivets and the first bricks | Salvage for the first gear (light) |
-| Side 2 (T4–T6) | The Tractor; bricks for longer sorties | Fittings for Patterns; Nickel for speed parts |
+| Side 2 (T4–T6) | The Tractor; bricks for longer raids | Fittings for Patterns; Nickel for speed parts |
 | Side 3 (T7–T9) | Trains to reach seams | Graphite and Mica; Fittings for the Line |
 | Side 4 (T10–T12) | The Armoured train for deep raids | Relics, and the rare ore the Full Turn load needs |
 
 ## 5. Gaps (not fixed)
 - **Finds grade names** answer Systems' "names: GM". If the director picks side 4 "the Deep", **Relics** there are dug up and restored, which fits.
-- **Hot bricks** add a timer to every sortie. Systems should check it doesn't fight the 5–12 min sortie length.
+- **Hot bricks** add a timer to every raid. Systems should check it doesn't fight the 5–12 min raid length.
 - ~~Blowtorch on lamp oil~~: closed, coal until T7 (Systems).
 - ~~Mica and the Magneto~~: closed, Mica gates Magneto II only (Systems).
 - **"Patterns"** must not clash with any UI word (UI to check).
@@ -107,5 +107,5 @@ The call-downs already exist (Power Stroke, Service Crate, Magneto...). The fact
 ## 6. Systems' numbers (12-03): `wt-systems` *Factory and raid numbers v01*, *Game structure v02* (2bec8dc)
 - **Hot bricks:** base warmth 90 s outside, +180 s per brick; coats ×1.25 / ×1.5. **Warm spots stop the timer:** craters, halts, the Tractor, trains. Pressure 1 needs 2 bricks; Pressure 5 needs 4 plus a coat. **No timer before T3:** the hour-1 nests sit on warm craters.
 - **Rare ore by face:** every face's ground is richest in one rare ore (Nickel, Graphite or Mica), with thin seams everywhere, so no open order dead-ends.
-- **Lore for the warm craters (GM, PROPOSED):** old Ancient fire pits where a god's heat still leaks up. This fits the Warm Crater the Seizer leaves (P5-2).
+- **Lore for the warm craters (GM, PROPOSED):** old Ancient fire pits where a god's heat still leaks up. This fits the Warm Crater the Deadblock leaves (P5-2).
 - **Flag (not fixed):** there are 4 faces and 3 rare ores. Which face has no rare ore of its own (the start?) is for Systems to say.

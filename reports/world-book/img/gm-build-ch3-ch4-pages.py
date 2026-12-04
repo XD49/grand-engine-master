@@ -112,7 +112,7 @@ build("ch3", 3, "The Grand Engine", "03 - The Grand Engine",
          "P3-3. Art's codex page v01: dark bronze balls on a stone seat; the Master shows the scale."),
       ],
       [("S1", "Two clocks", "Heat grows per ship stage; faces open per tier. Keep them apart, or tie them? (Systems' card)"),
-       ("Mend", "The mend at 0%", "Today 0% ends the run. Is there a way back?"),
+       ("Mend", "The mend at 0%", "At 0% the god goes dark and everything stops; feed parts and ship to mend it (the run goes on). What is the mend called?"),
        ("P3-3", "The crown in play", "Does the Governor do something in the game? (the heat-tree branch)")],
       "Pictures are Art's and the Level Designer's existing sheets, cropped.")
 

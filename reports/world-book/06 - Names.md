@@ -44,13 +44,20 @@ This chapter is the book's name list. The working file behind it is `Mechanist -
 | **REV view** (team word) | The Master watches the working parts | The section camera while revving | Square cut, x-ray of one face | 12-02 gm-rev-camera-v2 |
 | **rev gauge** | The HUD dial copies the Ancients' tick script | On-screen gauge only | Lab-style dial | 12-02 rev-gauge-hud |
 
+### The factory
+| Name | Lore | Game | Art idea | Locked by |
+|---|---|---|---|---|
+| **Turntable** (replaces the inserter) | The Master's hands: he copied the fallen Governor's level-turning ring | The only item mover. 1×1, a 6-socket rim, and tongs on hinged fingers that reach to the tile behind and the tile ahead or beside. 2 → 3 → 6 tongs (never 4); gear-sync. No Thai name. **OPEN:** the formal trademark check (director, with G4) | Forged grey bolted steel, a closed 6-spoke ring, stripe at the pinch point only, ≤1.6 m | **SIGNED** 12-04 (director, via OL) |
+| **Gantry** | The Master's steel copy of the god's bronze bridges: a span that carries a line over the works below | The raised belt deck: 1–5 tiles at 2.2 m clear, walk and build under it; Belt levels option **D** (director pick 12-04). Code knobs stay `belt_bridge_*`; **never "bridge" on screen** (that word stays Ancient) | Forged grey-steel Warren truss, one tile per module, bolted joint plates; Wall layer + WallFade dither | **SIGNED** 12-04 (director board: picked D, names kept; via OL) |
+| **Hoist** | A pit word: the bucket chain that brings ore up the shaft | The 1-tile bucket lift at each end of a Gantry; a Turntable feeds or takes from its ground side only. Never "lift" or "elevator" on screen | Steel lattice tower, closed head box, bucket chain showing through; Wall layer + WallFade dither | **SIGNED** 12-04 (director board, via OL) |
+
 ### Raids and enemies
 | Name | Lore | Game | Art idea | Locked by |
 |---|---|---|---|---|
 | **Siphon** | Scavengers from the Cold Smoke who drain fuel | Swarm; steals; fights within 8 m | Tall hunch, lantern on a stalk, hose snout | 12-01 hm-renames |
 | **Glowplug** | The Siphons' hounds; want your heat | The hunter; glow tell, pounce | Flat arrow, plug-tip head, ember eyes | 12-01 gm-hunter-name |
 | **Knocker** | The Siphons' big ones, built round stolen pistons | Heavy; breaks walls | Block with a piston arm, danger-red slit | 12-01 gm-names-v2-1 |
-| **the Seizer** | A dead Ancient engine block the Siphons feed with stolen fire; the nest's heart. An engine *seizes* when a part locks solid | The giant nest guard (8-10 m) from the 2nd nest on; what it grabs stops until you drive it off; weak spot = the firebox door | Look DECIDED 12-03: v1, the low crawler (four legs, crab claws raised like a scorpion's), dead cylinder heads along the back, glowing firebox door low in the chest (colour on Art's colour card); refined sheet of-art-seizer-v1-refined open | **DECIDED** 12-02 of-gm-names-4 (director; Locked row pending at home) |
+| **the Deadblock** (was the Seizer, renamed 12-03) | A dead Ancient engine block the Siphons feed with stolen fire; the nest's heart. Its grab *seizes* what it holds, as an engine seizes when a part locks solid | The giant nest guard (8-10 m) from the 2nd nest on; what it grabs stops until you drive it off; weak spot = the firebox door | Look DECIDED 12-03: v1, the low crawler (four legs, crab claws raised like a scorpion's), dead cylinder heads along the back, glowing firebox door low in the chest (colour on Art's colour card); refined sheet of-art-seizer-v1-refined open | **DECIDED** 12-02 of-gm-names-4 (director; Locked row pending at home) |
 | **Noise** | A running engine is loud in a silent world | The raid meter (mostly shipping; plus a slow floor of 2/min) | A ring on the HUD, no number; the word only in codex/tech text | 12-01 gm-names-v2-1 |
 | **Power Stroke** | The one stroke of four that drives an engine, thrown out as a beam | The first call-down (airstrike) | The beam from the apex | 12-01 gm-names-v2-1 |
 | **Pry bar** | A mechanic's tool for a stuck part | Earned at each tier complete; "Hold E: Pry open the seal" starts the breach fight | — | 12-01 gm-names-v2-1 |
@@ -127,7 +134,7 @@ These have no name, or only a placeholder, and are needed soon. Each comes to a 
 ## 6. Cross-check results
 - **UI (done, 2026-12-02; `wt-ui/reports/world-book/06 - Names - UI.md`):** rulings applied to §1 and GAPS 3–5. UI has an **on-screen column** for §2 ready to copy (next pass). "the Blow-by" is the codex heading for raid lore. UI wants the batch 3 tech list early for label length limits.
 - **Sound (done, 2026-12-02):** a sound-signature column for every locked name in §2 is in `wt-sound/reports/world-book/06 - Names and the Lexicon - Sound.md` (to merge with UI's column next pass). Two beams, not one (PROPOSED, ch11 A9): the **ship beam** is the offering sent up, a long rising roar; the **Power Stroke** is the god striking down, a short bang.
-- **Systems (done, 2026-12-02):** game columns right; Noise is "mostly shipping"; pry bar per tier. Asks 4 (mend after 0%) and 5 (second call-down) wait: 0% ends the run in today's build, and there is no call-down roster yet.
+- **Systems (done, 2026-12-02):** game columns right; Noise is "mostly shipping"; pry bar per tier. Asks 4 (mend after 0%) and 5 (second call-down) wait: 0% does NOT end the run (Systems 12-04: it goes dark until mended, `Shift.cs:149`), and there is no call-down roster yet.
 
 ## 7. PROPOSED (new, for cards)
 - **P6-1.** The names list in §2 is the book's master list: no name goes into player text unless it's in §2 or on a card.
