@@ -1,5 +1,5 @@
 ﻿- [Grand Engine project](grand-engine-project.md) — concept, doc links, desktop Mechanic Lab (db `lab`), phase plan, Claude Sheet tech tree (2026-11-30)
-- [Latest joint version](grand-engine-latest-version.md) — graybox-v7.4 on main is the last version made with the director; solo work goes on branches
+- [One trunk = main](grand-engine-latest-version.md) — since 12-04 main (89f788f) is the one trunk + ROADMAP.md (recode first); night read-only; old main = tag graybox-v7.4
 - [Plans need approval](plan-needs-approval.md) — present any plan and wait for the director's yes before building
 - [One long world](one-long-world.md) — the game is one persistent Factorio-style world, not short runs; big procedural map
 - [Hide casino words](hide-casino-words.md) — design with casino mechanics, but player text uses engine/world words only
