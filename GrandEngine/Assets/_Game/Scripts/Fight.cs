@@ -959,8 +959,27 @@ namespace GrandEngine
             var blk = Prim.Box("Block", transform, new Vector3(1f, Fight.WallH, 1f), Vector3.zero, new Color(0.42f, 0.43f, 0.46f));
             var cap = Prim.Box("Cap", transform, new Vector3(1.04f, 0.12f, 1.04f), new Vector3(0, Fight.WallH, 0), new Color(0.6f, 0.5f, 0.25f), false);
             WallFade.Apply(blk.GetComponent<Renderer>(), cap.GetComponent<Renderer>()); // dithers out between the camera and the Driver
+            model = BuildingModels.Put("Wall", transform); // brief 12 item 3: Wall v3 grey box (Whole / Damaged / Wreck / Ruin groups)
+            if (model)
+            {
+                whole = BuildingModels.Part(model, "Whole"); damaged = BuildingModels.Part(model, "Damaged"); wreck = BuildingModels.Part(model, "Wreck");
+                var ruin = BuildingModels.Part(model, "Ruin"); if (ruin) ruin.gameObject.SetActive(false); // map dressing, not a player wall
+                WallFade.Apply(model.GetComponentsInChildren<Renderer>(true));
+            }
             foreach (var t in GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layers.Wall; // the camera's sphere cast skips walls
+            shownState = -1;
         }
-        protected override void Draw(float dt) { }
+        GameObject model; Transform whole, damaged, wreck; int shownState;
+        protected override bool DrawsOwnWreck => model != null;
+        protected override void Draw(float dt) // brief 12 item 3: whole, damaged under half hp, the Wreck group when wrecked
+        {
+            if (!model) return;
+            int st = b.wrecked ? 2 : b.HpFrac < 0.5f ? 1 : 0;
+            if (st == shownState) return;
+            shownState = st;
+            if (whole) whole.gameObject.SetActive(st == 0);
+            if (damaged) damaged.gameObject.SetActive(st == 1);
+            if (wreck) wreck.gameObject.SetActive(st == 2);
+        }
     }
 }

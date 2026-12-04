@@ -19,7 +19,7 @@ namespace GrandEngine
             {
                 if (!r) continue;
                 var c = r.sharedMaterial ? r.sharedMaterial.color : Color.gray;
-                if (!mats.TryGetValue(c, out var m)) { m = new Material(sh); m.SetColor("_BaseColor", c); mats[c] = m; }
+                if (!mats.TryGetValue(c, out var m) || !m) { m = new Material(sh); m.SetColor("_BaseColor", c); mats[c] = m; } // the cache outlives Play mode (no domain reload); its materials do not
                 r.sharedMaterial = m;
             }
         }

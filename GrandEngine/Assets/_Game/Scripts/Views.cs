@@ -25,8 +25,11 @@ namespace GrandEngine
         int shownDir; bool shownWreck;
         Renderer[] rends; Material[] saved;
         static Material charred;
+        // brief 12 item 3: a view whose Art model has its own wreck look (Wall v3's Wreck group) skips the squash and char
+        protected virtual bool DrawsOwnWreck => false;
         void Pose()
         {
+            if (b.wrecked != shownWreck && DrawsOwnWreck) shownWreck = b.wrecked;
             if (b.wrecked != shownWreck)
             {
                 shownWreck = b.wrecked;
@@ -143,6 +146,7 @@ namespace GrandEngine
         {
             Prim.Box("Box", transform, new Vector3(0.86f, 0.6f, 0.86f), new Vector3(0, 0.3f, 0), new Color(0.45f, 0.32f, 0.2f));
             Prim.Box("Band", transform, new Vector3(0.9f, 0.08f, 0.9f), new Vector3(0, 0.45f, 0), new Color(0.35f, 0.36f, 0.4f), false);
+            BuildingModels.Put("Chest", transform); // brief 12 item 3: Art's grey box (the contents still show as counts on top)
         }
         // the top shows up to 4 of the kinds inside
         protected override void Draw(float dt)
@@ -189,6 +193,9 @@ namespace GrandEngine
             boom.localPosition = new Vector3(0, 0.3f, 0);
             boom.localRotation = Quaternion.Euler(0, 180, 0);
             Prim.Box("Arm", boom, new Vector3(0.12f, 0.12f, 0.7f), new Vector3(0, 0, 0.3f), new Color(0.95f, 0.8f, 0.2f), false);
+            var m = BuildingModels.Put("Inserter", transform); // brief 12 item 3: Art's Boom (0.3 m up) swings as the code boom did
+            var mb = BuildingModels.Part(m, "Boom");
+            if (mb) { boom = BuildingModels.Pivot(mb, transform, 0f); boom.localRotation = Quaternion.Euler(0, 180, 0); } // Art's rest = 0 (front); the code starts at 180 (back)
         }
         protected override void Draw(float dt)
         {
@@ -234,7 +241,16 @@ namespace GrandEngine
             glowMat = Prim.Emissive(new Color(0.1f, 0.05f, 0.02f));
             g.GetComponent<Renderer>().sharedMaterial = glowMat;
             BuildMore();
+            if (ModelKind != null) Model = BuildingModels.Put(ModelKind, transform); // brief 12 item 3: Art's grey box
+            if (Model)
+            {
+                var w = BuildingModels.PartRenderer(Model, "Window"); if (w) w.sharedMaterial = glowMat; // the window still glows while it works
+                ModelParts();
+            }
         }
+        protected GameObject Model;
+        protected virtual string ModelKind => null; // the Art folder name; null = code shapes (the Smelter is out of M1)
+        protected virtual void ModelParts() { }      // pick the moving parts out of the model
         protected virtual void BuildMore() { }
         protected override void Draw(float dt)
         {
@@ -261,6 +277,7 @@ namespace GrandEngine
         protected override Color BodyColor => new Color(0.3f, 0.22f, 0.4f);
         protected override float Height => 1.3f;
         protected override Color GlowColor => new Color(0.7f, 0.3f, 1f);
+        protected override string ModelKind => "Forge"; // the charges still show as spheres at the rack (Socket_Charge1..3 = the same spots)
         protected override void DrawMore(float dt)
         {
             int n = ((Forge)b).Catalysts; // the charges waiting on top
@@ -281,6 +298,8 @@ namespace GrandEngine
         protected override Color BodyColor => new Color(0.28f, 0.34f, 0.42f);
         protected override float Height => 0.9f;
         protected override Color GlowColor => new Color(0.4f, 0.9f, 1f);
+        protected override string ModelKind => "Assembler";
+        protected override void ModelParts() { var r = BuildingModels.PartRenderer(Model, "Recipe"); if (r) flag = r; }
         protected override void BuildMore() => flag = Prim.Box("Recipe", transform, new Vector3(0.4f, 0.12f, 0.4f), new Vector3(0, 0.95f, 0), Color.white, false).GetComponent<Renderer>();
         protected override void DrawMore(float dt)
         {
@@ -298,6 +317,8 @@ namespace GrandEngine
         protected override Color BodyColor => new Color(0.3f, 0.32f, 0.4f);
         protected override float Height => 0.7f;
         protected override Color GlowColor => new Color(0.45f, 0.8f, 1f);
+        protected override string ModelKind => "Lab";
+        protected override void ModelParts() { var d = BuildingModels.Part(Model, "Dome"); if (d) dome = BuildingModels.Pivot(d, transform); } // on top now (0.7-1.02 m); the code dome sat inside the body
         protected override void BuildMore() => dome = Prim.Shape(PrimitiveType.Sphere, "Dome", transform, new Vector3(0.6f, 0.45f, 0.6f), new Vector3(0, 0.45f, 0), new Color(0.45f, 0.75f, 1f)).transform;
         protected override void DrawMore(float dt) { if (((Lab)b).Running && !b.wrecked) dome.Rotate(0, 90f * dt, 0, Space.Self); }
     }
@@ -315,6 +336,18 @@ namespace GrandEngine
             Prim.Box("Frame", transform, new Vector3(s - 0.2f, 0.4f, s - 0.2f), Vector3.zero, new Color(0.38f, 0.4f, 0.44f));
             Prim.Box("Tower", transform, new Vector3(s * 0.45f, 0.7f * s, s * 0.45f), new Vector3(0, 0.4f, 0), new Color(0.45f, 0.47f, 0.5f));
             head = Prim.Shape(PrimitiveType.Cylinder, "Head", transform, new Vector3(s * 0.3f, 0.15f, s * 0.3f), new Vector3(0, 0.4f + 0.7f * s + 0.15f, 0), Ore.Color(D.deposit.type)).transform;
+            var m = BuildingModels.Put(s >= 3 ? "BigDrill" : "Drill", transform); // brief 12 item 3: Art's grey box (origin 0.5 m up, as this root)
+            var mh = BuildingModels.Part(m, "Head");
+            if (mh)
+            {
+                head = BuildingModels.Pivot(mh, transform);
+                var r = mh.GetComponent<Renderer>(); // M_PH_OreTint takes the ore colour
+                if (r)
+                {
+                    var mats = r.sharedMaterials; var mpb = new MaterialPropertyBlock(); mpb.SetColor("_BaseColor", Ore.Color(D.deposit.type));
+                    for (int i = 0; i < mats.Length; i++) if (mats[i] && mats[i].name.StartsWith("M_PH_OreTint")) r.SetPropertyBlock(mpb, i);
+                }
+            }
         }
         protected override void Draw(float dt)
         {

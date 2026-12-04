@@ -1,0 +1,55 @@
+Office brief 12 item 3: M1 grey boxes + Wall v3 in the game (coder1/m1-greybox, cut from coder1/third-person 34777f4d; GE-greybox-office, 2026-12-04 08:13-08:43 +07)
+World rules (brief 10): 1 and 2 (view-only, count-driven: no sim, footprint, port or timing change), 7 (the eye-height grey boxes).
+
+What changed
+- Art's files from origin/office/art 59b9703d + dcd4a9ae (git checkout -- paths): ArtSource/Buildings/{Forge,Assembler,Lab,Splitter,Chest,Wall}
+  and the two docs. Drill, BigDrill, Belt, Inserter were already in ArtSource. No Smelter (out of M1; it keeps its code shapes).
+- Imported: Assets/_Game/Art/Buildings/<Kind>/PH_<Kind>_s0_v01.fbx (Wall: v03 only), 10 kinds.
+- BuildingModels.cs (new): finds the highest PH_<Kind>_s0_vNN (knob <kind>_model_ver pins one; knob building_models 0 = code shapes).
+  Put() turns the view's code renderers off (their colliders stay) and puts the model under the view root; COL_ meshes hidden.
+  Pivot() gives each moving part a plain pivot so the view's code turns/moves it as before.
+- Views: Chest, Inserter (Boom swings, hand item on it), Belt (Corner moves/shows), Splitter (Filter takes the colour),
+  Forge, Assembler (Recipe takes the colour), Lab (Dome spins), Drill / Big drill (Head spins, M_PH_OreTint = the ore colour),
+  machine Window = the glow material. Wall: Whole / Damaged (hp under half) / Wreck (wrecked) groups; Ruin hidden.
+  View.DrawsOwnWreck: a model with its own wreck look skips the squash and char (only the wall).
+- Editor/BuildingModelImport.cs: first import of a file under Art/Buildings = no animation, cameras, lights; Bake Axis Conversion OFF (see mismatch 1).
+- tools/bot/greybox.cs + run.sh "greybox": both views of every kind, walls in all three looks.
+
+Checks
+compile: clean (only the old warnings)
+tests: 47 passed + 1 known skip (casino words)
+bench: A 162 bars, B steady 3.237/s, C 331, D steady 3.235/s (identical)
+tutorial: PASS (2026-12-04_08-19 and 08-37: steps in order, done=True, belt/drill/inserter/lab/wall all True)
+bot 20: 08-19 ships 12, shipped 3180, flameouts 0, meltdowns 0, place fails 0 (before the WallFade fix)
+        08-37 ships 11, shipped 3630, bars 150, flameouts 0, meltdowns 0, place fails 0, raid held (final code)
+greybox (run.sh greybox, new): GREYBOX PASS, 14 of 14 buildings draw Art's model; walls whole / damaged / wreck as wanted.
+  Pictures: reports/playtest/2026-12-04_08-36_greybox_<kind>_iso.png and _eye.png (chest, inserter, belt_corner, splitter,
+  forge, assembler, lab, drill, bigdrill, walls_whole_damaged_wreck). Also 2026-12-04_08-18_views_*.png (the old views pass).
+stress (run.sh stress, 1000 belts + 200 machines, same session):
+  models on : frame ms mean 3.36 / p95 3.99 at x1, 4.03 / 6.00 at x8; gen0 GCs 11 / 5; 17551 transforms, 12953 renderers
+  models off: frame ms mean 3.32 / p95 3.89 at x1, 3.79 / 5.99 at x8; gen0 GCs 11 / 6;  8557 transforms,  6852 renderers
+  sim alone 0.131 vs 0.130 ms per step, GC 0.0 KB per step both. No new GC. Belt items still drawn instanced
+  (Graphics.RenderMeshInstanced, untouched). The renderer count doubles because the code shapes stay as colliders with
+  their renderers off; a later pass could keep only the collider.
+
+Mismatches for home (nothing reshaped in code)
+1. Axes: with Bake Axis Conversion ON (Art's doc), front and back swap: the Forge's Out, the Drill's hopper and the
+   Inserter's hand land at -Z. With it OFF (as every other Art FBX in the project) the fronts are right (+Z) but left and
+   right swap against today's code: Splitter Filter at x +0.5 (code -0.5, doc "over the left lane"), Forge charge rack slots
+   mirrored. I used OFF. Art may want to mirror X in Blender, or home says which lane is "left".
+2. Inserter Boom rest pose is 0 (front, hand at +0.6); the code starts at 180 (back). Handled with the pivot, no change asked.
+3. Wall Plinth: the doc says hide it on the Gasket wall row. Not done (WallView has no Gasket-row test today). Question for home.
+4. WallFade uses one material per renderer (the first slot's colour), so a multi-material wall part draws in one colour.
+5. Lab Dome now sits on top (0.7-1.02 m) as Art's doc notes; the code dome was hidden inside the body.
+6. The Forge's charges still show as code spheres at -0.25 / 0 / 0.25 (Art's Socket_Charge1..3 are the same spots, mirrored order).
+
+Found and fixed on the way (view-only)
+- WallFade's material cache outlived Play mode (no domain reload) and handed back destroyed materials: walls drew magenta
+  from the second Play in one editor session. One line: rebuild when the cached material is gone.
+- (check only) the Driver mends walls it stands near, so greybox.cs pauses the Engineer for the wall pictures.
+
+Coder 2's file (Fight.cs, option a) - lines on coder1/m1-greybox:
+  962-968  WallView.Build: model = BuildingModels.Put("Wall"), Whole/Damaged/Wreck groups, Ruin hidden, WallFade on the model
+  970      shownState = -1
+  972-983  fields, DrawsOwnWreck => model != null, Draw: state 0/1/2 toggles the groups (replaces the empty Draw)
+  WallFade.cs:22 (from #34 wall v3; Coder 2's if it is theirs): the cache fix above.

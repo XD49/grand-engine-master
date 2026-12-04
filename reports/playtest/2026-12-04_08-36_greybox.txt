@@ -1,0 +1,36 @@
+walls: whole [hp frac 1.00 wrecked False: Damaged off Whole on Wreck off; drawn: Plinth(GrandEngine/WallFade) PlinthFoot(GrandEngine/WallFade) Band(GrandEngine/WallFade) Body(GrandEngine/WallFade) Cap(GrandEngine/WallFade) Ribs(GrandEngine/WallFade)], damaged [hp frac 0.30 wrecked False: Damaged on Whole off Wreck off; drawn: Band_D(GrandEngine/WallFade) Body_D(GrandEngine/WallFade) Cap_D(GrandEngine/WallFade) Cracks(GrandEngine/WallFade) Ribs_D(GrandEngine/WallFade) Plinth(GrandEngine/WallFade) PlinthFoot(GrandEngine/WallFade)], wreck [hp frac 1.00 wrecked True: Damaged off Whole off Wreck on; drawn: Plinth(GrandEngine/WallFade) PlinthFoot(GrandEngine/WallFade) Rubble(GrandEngine/WallFade) Stubs(GrandEngine/WallFade)]
+Chest at (0, 0): Art model
+Inserter at (3, 0): Art model
+Belt at (6, 0): Art model
+Belt at (6, 1): Art model
+Belt at (7, 1): Art model
+Splitter at (10, 0): Art model
+Forge at (13, 0): Art model
+Assembler at (15, 0): Art model
+Lab at (17, 0): Art model
+Drill at (0, 4): Art model
+BigDrill at (4, 4): Art model
+Wall at (10, 5): Art model
+Wall at (11, 5): Art model
+Wall at (12, 5): Art model
+shot chest_iso
+shot chest_eye
+shot inserter_iso
+shot inserter_eye
+shot belt_corner_iso
+shot belt_corner_eye
+shot splitter_iso
+shot splitter_eye
+shot forge_iso
+shot forge_eye
+shot assembler_iso
+shot assembler_eye
+shot lab_iso
+shot lab_eye
+shot drill_iso
+shot drill_eye
+shot bigdrill_iso
+shot bigdrill_eye
+shot walls_whole_damaged_wreck_iso
+shot walls_whole_damaged_wreck_eye
+walls at the last picture (the Driver paused, it mends walls nearby): whole [hp frac 1.00 wrecked False: Damaged off Whole on Wreck off; drawn: Plinth(GrandEngine/WallFade) PlinthFoot(GrandEngine/WallFade) Band(GrandEngine/WallFade) Body(GrandEngine/WallFade) Cap(GrandEngine/WallFade) Ribs(GrandEngine/WallFade)], damaged [hp frac 0.30 wrecked False: Damaged on Whole off Wreck off; drawn: Band_D(GrandEngine/WallFade) Body_D(GrandEngine/WallFade) Cap_D(GrandEngine/WallFade) Cracks(GrandEngine/WallFade) Ribs_D(GrandEngine/WallFade) Plinth(GrandEngine/WallFade) PlinthFoot(GrandEngine/WallFade)], wreck [hp frac 1.00 wrecked True: Damaged off Whole off Wreck on; drawn: Plinth(GrandEngine/WallFade) PlinthFoot(GrandEngine/WallFade) Rubble(GrandEngine/WallFade) Stubs(GrandEngine/WallFade)]

@@ -305,6 +305,9 @@ namespace GrandEngine
             var c2 = Prim.Box("Chev", transform, new Vector3(0.06f, 0.03f, 0.45f), new Vector3(0.15f, 0.12f, 0.1f), top, false);
             c2.transform.localRotation = Quaternion.Euler(0, -45, 0);
             corner = Prim.Box("Corner", transform, new Vector3(0.5f, 0.13f, 0.4f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false).transform;
+            var m = BuildingModels.Put("Belt", transform); // brief 12 item 3: Art's grey box; its Corner moves and shows as the code corner did
+            var mc = BuildingModels.Part(m, "Corner");
+            if (mc) { corner.gameObject.SetActive(false); corner = BuildingModels.Pivot(mc, transform, 0f, true); }
             corner.gameObject.SetActive(false);
         }
         protected override void Draw(float dt)
@@ -326,6 +329,9 @@ namespace GrandEngine
             Prim.Box("Track", transform, new Vector3(1.9f, 0.12f, 1f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false);
             Prim.Box("Body", transform, new Vector3(1.9f, 0.5f, 0.35f), Vector3.zero, new Color(0.45f, 0.4f, 0.3f));
             flag = Prim.Box("Filter", transform, new Vector3(0.36f, 0.2f, 0.36f), new Vector3(-0.5f, 0.5f, 0), Color.white, false).GetComponent<Renderer>();
+            var m = BuildingModels.Put("Splitter", transform); // brief 12 item 3: Art's grey box; its Filter tag takes the colour
+            var mf = BuildingModels.PartRenderer(m, "Filter");
+            if (mf) flag = mf;
         }
         protected override void Draw(float dt)
         {

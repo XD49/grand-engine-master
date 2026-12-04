@@ -1,0 +1,13 @@
+shot all
+shot chest_inserter_rack_a
+shot chest_inserter_rack_b
+shot smelter_forge
+shot assembler_lab
+shot drill_frozen
+shot belts_splitter_crossing
+belts: 7 lines in the world, fed 45, on the showcase lines 15 (feed) / east end 6 / north 1, splitter filter -1
+patch (0, -37), power at lab 0.50, running: smelter True forge True (charges 2) assembler True (Gear) lab True drill spinning True charges 1
+chests 36 -> 4, inserter hand empty, rack 5, frozen vein face 3 frozen True
+shot drill_thawed
+thawed frozen True
+views registered 29
