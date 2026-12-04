@@ -70,5 +70,46 @@ Uncommitted files: none (checked with `git status` before this commit).
 - **Page clips:** gated RMS -20 dBFS, peaks ≤ -1, hp 30 Hz. MP3: `ffmpeg -i in.wav -codec:a libmp3lame -q:a 2 out.mp3`. Copies go to `studio-board/listening/audio/` and `studio-board/snd/`.
 - **Listening answers:** the page's Submit button writes one doc per submit to the artifact db collection `submissions` (`at`, `by`, `text`, `picks`, `notes`, `revisions[]`). Read it with the claude-artifacts `db_query` (slug 5YSVxXiicYh5otRZvScrGD, orderBy `-at`). v15 pick keys: `gun`, `hits`, `gd`, `bld`, plus the `fh*` first-hour keys. A new page version is built from the old one by a patch script, then republished by the Lead.
 
-## 7. World rules check
+## 7. Everything made or decided in the office (12-02 to 12-04)
+The office started on 12-02. The last home Sound commits were 74fae631 (heat in Lab v36) and 796e6616. Status words: LOCKED/DECIDED (the director said yes), PROPOSED (nobody has decided), PARKED (on hold), DONE (a doc or tool, nothing to decide). In paths, "RS" means `ArtSource/Sound/RaiderSet/`, "SS" means `ArtSource/Sound/SeizerSet/` and "WB" means `reports/world-book/`.
+
+| Date | Commit | Item | Path | Status |
+|---|---|---|---|---|
+| 12-02 | (artifact only) | Listening page v1-v8: reward A vs B pairs, heat clips, Glowplug and raider synth. Source committed from v9 | https://claude.ai/artifact/5YSVxXiicYh5otRZvScrGD | The director's answers 12-02: good shift A, perfect v1 A, perfect v2 A, missed shift B; synth raiders/Glowplug "too comic", "want more realistic dangerous sound" |
+| 12-02 | c32c60ff | Loop sound list renamed to the locked names; gun 10/s; A/B loudness match; heat render tool | `reports/Sound - Loop sound list.md`, `tools/sound/match_ab.py`, `render_heat.js` | DONE |
+| 12-02 | cfb31746, cb941e6f, c7837b3f | World Book samples: ch 1 and the Glowplug; Glowplug tell climbs in 3 steps with Art's heat collar | WB `01`, `05a`, `tools/sound/render_glowplug.js` | PROPOSED |
+| 12-02 | 7228d583 | Glowplug synth clip renderer (superseded by the realistic redo) | `tools/sound/render_glowplug.js` | Replaced by the redo |
+| 12-02 | 7a3c2246, aa16e25a, cf2d22a6 | World Book ch 8 (Sound) plus Sound parts 02-06, aligned to GM's chapters; 8 gaps; synth raider tool | WB `02`-`06`, `08 - Sound.md`, `tools/sound/render_raiders.js` | PROPOSED |
+| 12-02 | 1f38a712, 956d6646 | Knocker charge tell game file: 0.6 s, 3 knocks (C4); louder, with an iron tak | RS `knocker_charge_tell.wav` | C4 LOCKED; file superseded by v2 |
+| 12-02 | 956d6646 | Tells-duck rule: the gun and enemies dip 4 dB under any tell (because there is no HUD flare) | WB `08` §1, RS README | PROPOSED (used in every tell since) |
+| 12-02 | 1213231c | 3D rule for attack tells (on the attacker, full level to 15 m, low-pass from behind) | WB `08` §1, RS README | PROPOSED |
+| 12-02 | c06cab15 | Glowplug tell game files a + b (+3 st) | RS `glowplug_tell.wav`, `_b.wav` | Superseded by v2 |
+| 12-02 | 8b6bc42a, 84dd8359 | Size-to-sound rule (size ladder B); 5 m Knocker re-pitch (tell plus 3 steps); 1.9 m tell kept for A/B | WB `08` §5.7-5.9, RS `knocker_charge_tell_1p9m.wav`, `knocker_step_01-03` | Size B DECIDED; files superseded by v2 |
+| 12-02 | 876c0a44 | Shift cue level `snd_shift_cue_db` = -4 | `reports/Sound - loudness offsets.md` (state) | LOCKED |
+| 12-03 | aa881d2d | Heat near red round 2: `heatPush` (+4.5 st to shift), grit, clatter, roar | `studio-board/studio.html`, `render_heat.js` | Kept under the locked tone |
+| 12-03 | 80b71698 | Freesound CC0 fetch list; licence log rows; ch 8 breath-layer line | `reports/Sound - Freesound fetch list.md`, `license log.md` | DONE |
+| 12-03 | 06d071fd, 7f44dce4, 8ef5ebb2, 30212549 | Heat carry-over answer: point 8, cooling cues, timeline on Systems' times, Art's 10 s mouth spacing | `reports/explore/Sound - Heat carry-over.md` | PROPOSED |
+| 12-03 | 6c98f2cb, 30691280 | Raider redo v2 (Freesound CC0 + Sonniss GDC 2017, hidden breath layer); listening v9 | `tools/sound/render_raiders_v2.py`, `studio-board/listening/sound-listen.html` | DECIDED: "New is right, keep it" |
+| 12-03 | b69f0e27 | Tells v2 game files; heat round 3 (A/B/C); listening v10 | RS `knocker_charge_tell_v2.wav`, `glowplug_tell_v2.wav` | Tells DECIDED; round 3: no pick |
+| 12-03 | f9f9812f | Shift cue at -4 clears heat round 3 (+10 to +12 dB) | state row 3 | DONE (checked again each round) |
+| 12-03 | 53752477 | Heat round 4 (rising distorted square); Seizer set; 3 places; listening v11 | `render_heat.js`, `tools/sound/render_seizer_places.py` | Seizer "right idea"; places DECIDED: "All right, keep going" |
+| 12-03 | e8915d94, 11d0fc93 | Heat round 5 (half range, knob `heatSqRange`); Seizer death redo; listening v12 | `render_heat.js`, `render_seizer_places.py` | Round 5: "start of as C and end as B" |
+| 12-03 | 2cd8cf68 | D1 filler cues: Snatch, Cold Snap, Spilled Hauler, compass ping | `reports/explore/Sound - Dead spot D1 cues.md`, `tools/sound/render_d1_cues.py` | Kept ("Some right") |
+| 12-03 | ee9f2583 | Heat round 6 (C into B at 40/55/70%); Seizer death v2 game file; listening v13 | SS `seizer_death_v2.wav` | Death DECIDED: "Yes, keep the new one" |
+| 12-03 | 57856a94 | WB ch5 card 9 montage clip; `glowplug_tell_b_v2` | `tools/sound/render_wb_cards.py`, RS `glowplug_tell_b_v2.wav` | DONE |
+| 12-03 | a4e1141d | Seizer MIX tail: tell, swing, ramp break (A/B) | `reports/explore/Sound - Seizer MIX tail sounds.md`, SS `seizer_*_A/B.wav` | Ramp break A, tail sweep A DECIDED (round 7) |
+| 12-03 | 7cb8a838 | Ch 8 word fixes (Master, warm ground, goes cold) | WB `08 - Sound.md` | DONE |
+| 12-03 | 02c3e1bd | Heat tone LOCKED (C into B at 70%, half range); compass ping redo; listening v14 | `reports/Sound - Engine heat v0.md`, `render_d1_cues.py` | Heat LOCKED; ping A DECIDED (round 7) |
+| 12-03 | c5f95ae7, 81e3a996 | First-hour beats for Systems; 4 drafts (crank ratchet, breach, mended, stage step) | `reports/explore/Sound - First hour beats.md`, `tools/sound/render_first_hour.py` | Waiting (v15 Part 5) |
+| 12-03 | 8caae3f3 | Raid warning v2 game file and play rule | RS `raid_warning.wav` + README | DECIDED |
+| 12-03 | f10c51e3 | Sonniss licence proof saved; v2 source rows say "in the game" | `reports/sound-licenses/` | DONE |
+| 12-03 | f548a1ee, 94576d6f | Seizer arc cues (spec only) | `reports/explore/Sound - Seizer arc cues.md` | PARKED |
+| 12-04 | 36e9d2e1 | M1 gap list | `reports/Sound - M1 gap list.md` | DONE |
+| 12-04 | c894f283 | M1 raider game files (12), Coder swap list, heat tone port spec | RS, `reports/Sound - Coder swap list M1.md`, `Heat tone port spec.md` | Files DECIDED; Coder to wire |
+| 12-04 | 3aeb768e | Listening v15 (the gun, hits, Glowplug death, build) | `studio-board/listening/sound-listen.html`, `tools/sound/render_m1_picks.py` | Waiting for picks |
+| 12-04 | 0d7ad6de | Brief 10 world-scale rules check | `reports/Sound - World-scale rules check.md` | DONE |
+
+The state file `reports/handover/Sound - state.md` was updated in most of these commits.
+
+## 8. World rules check
 Checked against brief 10: this handoff adds no new sound. Every file listed plays on a sim event near a listener, with no per-item or per-tick sound and nothing heard past the active zone, and the per-player mix rules in section 4 apply to all of them.
