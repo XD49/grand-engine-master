@@ -12,6 +12,11 @@
 | **T8 (new)** | ch3 stairs "foot ±7.5 → top ±2.75"; v03 spec §4.1 (= v08) says "foot ±8.5 → top ±3.18, 20 risers" | LD / GM | Which is right for v08? GM fixes ch3 |
 | **T9 (new)** | v03b's **Governor crown at ~36 m** (ball plane ≥ 32.2 m) and the **4 tower puffs** are new M1 parts | Systems | FCamCut top must be raised to ~36 m (v03b §5); already flagged to Systems in v03b |
 
+## Answers from home (12-04)
+- **T5:** the towers ship in M1 as grey box, 19.5 m. ch3 updated.
+- **T8:** the stair positions come from Art's v03b file; the stairs are 3.0 m wide and the deck is 7×3. ch3 updated.
+- **Question for the home Lead:** the v03b spec has the tower tops at 31 m (the Governor's ball plane ≥ 32.2 m sits above them). Is 19.5 m the M1 grey box height only, with 31 m as the final? If so, the Governor clearance is checked again at the final height.
+
 ## Notes
 - On-screen names are unchanged: the Lectern, tray, bar shelf, Inspection Port, the Gasket, gate, face. "Bore Cut" stays PROPOSED and is codex-only, so it isn't an M1 screen word.
 - `GM - M1 on-screen names v01.md` says "grey box v07" in its header; read it as v03b. The names don't change.
