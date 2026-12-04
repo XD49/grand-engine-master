@@ -43,6 +43,36 @@ None of it is in `GrandEngine/Assets/` yet; home's Coder imports it. Grey boxes 
 - **Meshy:** multiview beat single-image, but the back and parts were worse than Tripo's. See `reports/art/meshy/art-knocker-a-meshy-vs-s1-v01-notes.md`.
 - **AI anim references** (Wan 2.2 14B on local ComfyUI) helped as timing refs only. Every clip was keyed by hand. Rule: a GM check, then the director's yes on the board, before any keyframing.
 
+## 3b. Full office history, Art 3D (first office day 12-02 → 12-04)
+Every 3D item made or decided in the office, oldest first. Commits are on `office/art`.
+- "Art (office)" 2D sheets and Codex concepts from 12-02/03 belong to the Art/Art 2D seat and are left out.
+- 3D items from before the seat split are included and marked *(Art seat)*.
+
+| Date | Item | Commit(s) | Path | Status |
+|---|---|---|---|---|
+| 12-03 | Knocker A stage-1 Blender model v01 → v02 (arm 0.6 m out), overlap check *(Art seat)* | 970453bf, 82c8c615, c55fcb5d | `ArtSource/Creatures/Knocker/`, `tools/blender/` | superseded by the Tripo production model; Knocker now CLOSED |
+| 12-03 | Siphon A s1 and Glowplug A s1 Blender models *(Art seat)* | c55fcb5d | `ArtSource/Creatures/{Siphon,Glowplug}/` | reference only; M1 uses the s0 v02 rigs |
+| 12-03 | Meshy vs Blender s1 test on Knocker A (single image), 3-row sheet v02 | 57890cad, 870ee749 | `reports/art/meshy/` | done; lesson: Meshy was weaker than Tripo |
+| 12-03 | Knocker A multi-view set v02 (thicker shoulder) + Meshy multiview (35 credits, 4,019-tri remesh) | 82eb1d03, 9c1de74b, b435cba1 | `reports/art/meshy/` | done, closed |
+| 12-03 | Tripo test A (P1 + segmentation), best-practice note, 4-row sheet | 9d88f04e | `reports/art/tripo/`, `Art 3D - Tripo best practice v01.md` | done; the note is still valid |
+| 12-03 | Tripo test C (multiview smart mesh + P2 quad), Blender fix v03, director's Studio model row (sheet v04) | 415cf276, 1bc66366 | `reports/art/tripo/testC-*` | done |
+| 12-03 | Director's Tripo recipe mapped to MCP/SDK with prices (3 steps) | 6ffb8f42, 030e41e7 | `reports/art/tripo/` | **DECIDED** recipe for any later AI raider (credits need the director's yes) |
+| 12-03 | Knocker A production v01: clean-up (5,037 tris, parts kept), 12-bone rig, 5 actions, Unity FBX v02 + textures | 05b6b23c, f202bd50 | `reports/art/tripo/prod-v01/` | made; Knocker CLOSED 12-04 (the director builds from zero). Keep as reference, untouched |
+| 12-03 | Knocker anim v03 (from a Wan ref) and v04 (hammer fix, new punch, third person) | 194904ee, 027780af | `reports/art/tripo/prod-v01/animref*` | superseded by v07 |
+| 12-03 | Logistics 3D mock-up v01 | 027780af | `reports/art/logistics-mockup-v01/` | superseded by v03 |
+| 12-03 | Engine grey box v01-v07 (sheets; crown options; flywheel 1.0/1.25/1.5×; 4 towers; crown E +25 %) | d0e2ef80, 6af62d3f, bcf61430, f1b1686e, cd77e765, aaf4b8ef, 541821df | `ArtSource/Environment/EngineGreyBox/ART_EngineGreyBox_v0*.blend`, `reports/art/engine_greybox/` | v05 flywheel 1.25× **LOCKED** (548996a6: L12, L30). v06/v07 DRAFT; the crown and towers pick is the director's |
+| 12-04 | Job A: Knocker concept pose + video-model comparison | 3a710220 | `reports/art/tripo/prod-v01/` | done (stopped at videos) |
+| 12-04 | Logistics mock-up v02 (3 non-Factorio options) → v03 (steel, rivets, stripes, frost, heaped ore) | 8af0b085, 438697d0, 1ae4b54b | `reports/art/logistics-mockup-v0{2,3}/` | v03 **GM APPROVED** for the board; the A/B/C pick is the director's |
+| 12-04 | Knocker idle redo v03 (director's pose) → v05 (both feet planted, director fix) + Wan 14B refs | 0af39e8d, ab175751, 35ecaf85 | `reports/art/tripo/prod-v01/animref2/` | idle GM APPROVED; closed |
+| 12-04 | Inserter options v01-v03 (Jib, Ram, Wheel, Nodder) | f978c952, 43d8db91, 6ee0689c, 3d9d398a | `reports/art/inserter-options-v0*/` | **GM r3 APPROVED**; pick open |
+| 12-04 | Turntable v03 → v07 | 070cf4da, b747a70c, 6f777175, b4710bd1, 0f27b251 | `reports/art/turntable-v0*/` | v07 **GM APPROVED**; director: "after M1"; keep, no work |
+| 12-04 | Walkable belt pieces v01, v02 | 7ebe6139, 42cd88e3 | `reports/art/belt-pieces-v0*/` | v01 GM APPROVED, v02 = notes done |
+| 12-04 | Belt levels v01, v02 (lift + 2.2 m deck, options A-D) | 9769728b, 26c0c445 | `reports/art/belt-levels-v0*/` | PROPOSED; GM round 1 answered, not re-reviewed |
+| 12-04 | Knocker anim v05 (keyed) → v06 (crutch walk) → v07, Wan anim refs v06 | 4e2ec96c, 6b90b1ec, 3a544813, 48a7a1ff, ac406a66 | `reports/art/tripo/prod-v01/animref2/` | v07 **GM APPROVED**; Knocker CLOSED |
+| 12-04 | Knocker director reference v01 (Codex hi-res redraw + 3-view) | a2836716 | `reports/art/knocker-director-ref-v01/` | reference for the director's own build |
+| 12-04 | Hoist + Gantry v01 | 1933674a | `reports/art/hoist-gantry-v01/` | **PARKED** |
+| 12-04 | M1 grey boxes, Wall v3, raider rigs/anims, eye views, brief 10 check, this handoff | 59b9703d, dcd4a9ae, a717a9e9, f73838c0, 4ad50207, a947d1e8 | see section 2 | done |
+
 ## 4. Locked decisions and rules I follow
 - **M1 scope:** home's road map M1 NOW list; 10 building kinds with the Smelter cut (director, via the Lead, 12-04).
 - **Grey boxes:** no AI 3D, no credits, no GPU, hand-built in Blender (AD job brief, 12-04).
