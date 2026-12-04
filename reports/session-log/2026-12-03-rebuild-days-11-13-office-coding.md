@@ -197,3 +197,10 @@
   - Department branches not merged into night: office/lead 174, office/gm 124, office/systems 70, office/art 79 (1514 files), office-sound 9, office/ui 18, office/wip-plain-data 20 (obsolete).
   - The Coder branches stack on m1-greybox.
   - **OPEN, the director decides:** merge the department branches into night (docs and art, no code), and whether main gets night or a ROADMAP.md.
+- **15:14 step 14:** 82c1100, `fight_ladder_b` OFF by default. M1F 4x40 min, OFF vs ON:
+  - fight length 2.3 / 2.3 min
+  - Master downs 0 / 0
+  - raids held 3/8 / 4/8
+  - flameouts 0
+  So the size ladder barely changes fight length or downs. Locked says to turn it on only after these checks: **that is now the director's call.**
+  - `run.sh fight` is flaky (a stray Build key); asked the Coder to fix it in the bot script before closing.
