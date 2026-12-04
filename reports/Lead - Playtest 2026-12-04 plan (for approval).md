@@ -38,16 +38,32 @@
 - **(b)** Systems' existing "doses" spec: keep the mixed parts, but eat them slowly while researching. Less of a change, still the chore.
 - **(c)** One currency for all research (embers). Simplest, but no Factorio logistics puzzle.
 
-## C. Building in third person
-**Today:** building is locked to the Build (iso) view (`Builder.cs:57`). The hotbar shows in third person, but its keys do nothing there.
+## C. Hotbar, inventory and camera (discussed with the director 4 Dec; replaces C1/C2/C3)
+**Today:** building is locked to the Build (iso) view (`Builder.cs:57`). The code switches between a Fight mode and a Build mode. The move between the views is a 60° lens the whole way and then snaps to iso (`IsoCamera.cs:61-79`), so it "pops".
 
-| Option | What | Effort |
-|---|---|---|
-| C1 | Press 1-0 in third person → it switches to Build view with that ghost ready (Lead call Q3, approved earlier, not built yet). Quick, but you still change view. | ~0.5 day |
-| **C2 (pick)** | Build in third person directly. Pick an item (1-0 or click it in the inventory), and the ghost snaps to the tile under your crosshair in front of you. Click to place, R to rotate, Esc to cancel. Build view stays for big layouts (dragging belt lines). Like Valheim/Satisfactory. | ~2-3 days (+ Coder 2: the gun and build share the mouse) |
-| C3 | C2 plus a radial menu (hold Tab) to pick items without the hotbar | +1 day, later |
+**The director's direction:** like Minecraft + Factorio. **What you hold is what the mouse does.** The camera is a view, not a mode. Only third person and iso (no first person).
 
-**Pick:** C2, with C1 as a quick stopgap if you want it this week.
+**C4: the held item is the action**
+- **Hotbar:** one row of 10 at the bottom. The wheel or 1-0 picks the slot. The gun is a hotbar item like any building or tool.
+- **Inventory:** Tab opens a grid with category tabs (Logistics / Production / Defence / Engine / Tools). Drag items onto the hotbar.
+
+| You hold | Left click | Right click | Other |
+|---|---|---|---|
+| A building (Belt, Drill...) | place it (ghost under the crosshair / cursor) | hold over a building = remove it (Factorio style) | R rotate; middle click = pick up the type under the cursor (Factorio "pipette") |
+| The gun | shoot | aim | reload |
+| Empty hand / a tool | mine ore, pick up | hold over a building = remove it | E use/open |
+
+- **In iso (Factorio style):** the same rules, aimed at the mouse cursor. You can shoot in iso too (aim at the cursor), so players choose their view.
+- **Iso has 2 rows:**
+  - **top row:** the same scrollable hotbar as in third person
+  - **second row:** a clickable building palette, so you click any building and place it straight away. This makes iso the easy building view on purpose.
+- **Order of work:** UI mockup card first (hotbar 1 row, iso 2 rows, inventory tabs), then code.
+- **Effort:** ~4-6 coder days. Coder 1 does the hotbar, building and inventory; Coder 2 does the gun as an item, plus shooting in iso. This removes the Fight/Build mode split.
+
+**C5: smooth view switch (the director's focal-length idea = a dolly zoom)**
+- While the camera glides from third person to iso, the lens narrows and the camera pulls back to keep the framing, so the picture flattens into iso and the switch can't be seen. The reverse happens going back.
+- **Limit to check on the Gym bench:** a ~2° lens means ~700 m away, and shadows and fog break there. The plan is to narrow to ~8-10° (~150 m), then blend the last bit of perspective straight into iso.
+- **Effort:** ~0.5-1 day + a look with the director.
 
 ## D. Choose which ore goes onto the tray
 **Today:** an ore filter exists (Iron/Copper/Aurite toggles in the engine window), but:
@@ -76,9 +92,9 @@
 1. **Recode part 1 into main.** It needs your yes. None of these notes is a recode bug.
 2. **Quick fixes now:** B1 (the research message and the Lab check) + E1/E2 (fight back). ~1 day. These are bugs and feel, and they are cheap.
 3. **Recode part 2** (the co-op items; you asked for the recode first) **+ cut omens and gifts** (your call on 12-04, option b). This makes part 2 smaller: the pause rule goes, and only Restart stays. Systems retunes the stages, then one new bot baseline.
-4. **M1, in this order:** E3 (fight feel), C2 (third-person building), A1 → A2 (engine start + crank), D1 (the tray filter), B2 (research keys, after the Systems spec).
+4. **M1, in this order:** E3 (fight feel), C4 + C5 (hotbar and view switch, after the UI mockup), A1 → A2 (engine start + crank), D1 (the tray filter), B2 (research keys, after the Systems spec).
 
 ## What I need from you
-1. A **yes** (or changes) to the picks: A1+A2, B1+B2(a), C2, D1, E1+E2+E3.
+1. A **yes** (or changes) to the picks: A1+A2, B1+B2(a), C4+C5, D1, E1+E2+E3.
 2. The **order**: as above, or your notes before recode part 2?
 3. Your recode sign-off: a **yes** puts part 1 into main.
