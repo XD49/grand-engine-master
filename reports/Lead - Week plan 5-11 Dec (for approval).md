@@ -15,7 +15,7 @@
 | **Thu 10** | Same as Wed | Night: play + decisions | Coders | ~84% |
 | **Fri 11** | Same; reset at 22:00 | Evening: the week's "first raid" play + next week's plan | Buffer + the "next jobs" list until 22:00 | ~98-100% |
 
-**HARD STOP on the home PC at 15:00 (most likely Sun 6; the PA is confirming Sat or Sun):** Arm (Mindfreakk! helper) uses the home desktop. By 14:45: every chat commits + pushes, no runs left open, chats parked, Claude windows and anything private closed (the home PA hub too). GE restarts only after Arm is done. The PC1 laptop (Playtester + Coder 2) may keep going. Plan the coders' work so nothing on the home PC is mid-run at 15:00.
+**HARD STOP on the home PC at 15:00 Sun 6 Dec (CONFIRMED by Tanskul 01:05):** Arm (Mindfreakk! helper) uses the home desktop. By 14:45: every chat commits + pushes, no runs left open, chats parked, Claude windows and anything private closed (the home PA hub too). GE restarts only after Arm is done. The PC1 laptop (Playtester + Coder 2) may keep going. Plan the coders' work so nothing on the home PC is mid-run at 15:00.
 **Next week:** Sat 12 Dec = Mindfreakk! kick-off with Billy + Gone (time TBC), so treat it as busy.
 
 **Gym nights:** Fri night (tonight) and Mon night end by ~01:00 (gym Sat 09:00 and Tue 09:00).
