@@ -65,4 +65,77 @@ All Systems work is committed and pushed to office/systems, with no uncommitted 
 - `tools/bot/`: the bot harness the plans target (runs at home on PC1).
 - Board images: `reports/board/img/Systems - *.png`.
 
+
+## 8. Everything Systems made or decided in the office (12-02 → 12-04)
+All files under `reports/` that office-Systems created or edited since the first office commit (545e7a2e, 2026-12-02). First / last = commits. Work from before the office (Tension director, Retunes 1–5, Tutorial series, First 10 v1, Radial heat, Loop v3, decision log) is home's and is not listed here.
+
+| Path (reports/) | First | Last | Status |
+|---|---|---|---|
+| Systems - Bar pile on the shelf (Coder spec).md | e4ef8f08 | e4ef8f08 | DECIDED (director yes 12-02) |
+| Systems - Bar shoot-out landing options.md | ac4d88f0 | a426c353 | DECIDED (fountain VFX only, director 12-02) |
+| Systems - Bot plan R3 fight surge.md | c5424ed9 | c5424ed9 | Plan; waits for PC1 |
+| Systems - Call-downs and crater fuel.md | a1e9bfc5 | e61a46b8 | DECIDED sys-calldowns A / Warm Crater; parts STALE |
+| Systems - Heat carry-over Coder list.md | 7c0800f3 | 7c0800f3 | DECIDED A1 |
+| Systems - Heat upgrade tree Coder list.md | 113ae3fe | 7c0800f3 | DECIDED four (names PROPOSED) |
+| Systems - Jump start Coder list.md | bf549721 | bf549721 | DECIDED A; parked |
+| Systems - Nest raids Coder list.md | 113ae3fe | 7c0800f3 | DECIDED heat |
+| Systems - Pacing Middle Coder spec.md | e61a46b8 | e61a46b8 | DECIDED |
+| Systems - Raider ladder v1 Coder list.md | 10f6cec9 | 10f6cec9 | DECIDED B |
+| Systems - Seizer fight Coder list.md | 7c0800f3 | 6a8d5e20 | DECIDED v2 parts |
+| Systems - Ship-to-beam beat.md | c5424ed9 | c5424ed9 | Done (keep 1.6 s) |
+| Systems - Tier 3 and Grow Coder spec.md | a1973b2d | 14eae704 | DECIDED |
+| board/img/Systems - Endgame options timeline v01.png | e48e7bc1 | e48e7bc1 | Board image |
+| board/img/Systems - Game structure v01.png | 64dc5b7a | 64dc5b7a | Board image |
+| board/img/Systems - Game structure v02.png | 2bec8dc7 | ff044ce5 | Board image |
+| board/img/Systems - Tier 3 resource sources.png | 0893ed22 | 0893ed22 | Board image |
+| board/img/Systems - Tier 4 leap options.png | 8c9f7d2e | 8c9f7d2e | Board image |
+| board/img/Systems - Tier 4 shafts vs trains.png | e61a46b8 | e61a46b8 | Board image |
+| board/img/Systems - Tier pacing vs plan.png | 8c9f7d2e | 8c9f7d2e | Board image |
+| explore/Systems - Belt levels v01.md | 40cf8048 | 40cf8048 | DECIDED D (Gantry on Hoists, T4); parked |
+| explore/Systems - Bot run brief P1+P2 v02.md | f01264b7 | f01264b7 | Plan; waits for PC1 |
+| explore/Systems - Bot run brief P1+P2.md | bea57625 | bea57625 | Superseded by v02 |
+| explore/Systems - Bot run checklist P3 (tier 3 + Grow).md | f9c75fdc | f9c75fdc | PROPOSED |
+| explore/Systems - Build view options v01.md | 23d6092a | 3c30409b | PROPOSED |
+| explore/Systems - Dead spot D1 fillers.md | 7324139b | 66424ac4 | PROPOSED |
+| explore/Systems - Endgame options v01.md | e48e7bc1 | f79e5a8f | PROPOSED (pick A + road B later) |
+| explore/Systems - Factory and raid numbers v01.md | 2bec8dc7 | ff044ce5 | PROPOSED |
+| explore/Systems - Failure and the mend spec v01.md | 58c92c17 | f79e5a8f | PROPOSED |
+| explore/Systems - First hour pacing sheet v02.md | f01264b7 | f01264b7 | PROPOSED |
+| explore/Systems - First hour pacing sheet.md | fd16fbb1 | fd16fbb1 | Superseded by v02 |
+| explore/Systems - First hour script v01.md | 58c92c17 | f79e5a8f | PROPOSED |
+| explore/Systems - First hour script v02.md | ebf064b1 | 7564c037 | PROPOSED |
+| explore/Systems - Game structure v01.md | 64dc5b7a | afce31f4 | PROPOSED |
+| explore/Systems - Game structure v02.md | 2bec8dc7 | ff044ce5 | PROPOSED |
+| explore/Systems - Heat carry-over.md | 9bb6a39a | 7c0800f3 | DECIDED |
+| explore/Systems - Heat upgrade tree.md | cd294e22 | 113ae3fe | DECIDED |
+| explore/Systems - Hours 2-3 pacing sheet v02.md | f01264b7 | d304938d | PROPOSED |
+| explore/Systems - Jump start crank tuning sheet.md | 187ece96 | 187ece96 | DECIDED A; parked |
+| explore/Systems - Jump start.md | 6fecc166 | bf549721 | DECIDED |
+| explore/Systems - Logistics redesign check v01.md | 32db210a | ebf064b1 | PROPOSED (crossings stay a cost) |
+| explore/Systems - M1 pack v01.md | 5c26cd6b | 5eaa0a36 | PROPOSED |
+| explore/Systems - Nest raids 1-5 v02.md | f01264b7 | f01264b7 | PROPOSED change to DECIDED card |
+| explore/Systems - Nest raids 1-5.md | cd294e22 | 113ae3fe | DECIDED heat (v01 kept) |
+| explore/Systems - New knobs for the Coder.md | e70d0dd3 | e70d0dd3 | PROPOSED |
+| explore/Systems - Pacing v03.md | e16d7d6f | 4bdf6122 | PROPOSED; pacing DECIDED Middle |
+| explore/Systems - Rebuild timing v01.md | 22b0db07 | e130b53b | PROPOSED |
+| explore/Systems - Second hour pacing sheet.md | a4ccba25 | a4ccba25 | Superseded by Hours 2-3 v02 |
+| explore/Systems - Seizer arc numbers v01.md | 7564c037 | c2b6bd26 | PROPOSED |
+| explore/Systems - Seizer boss fight.md | cd294e22 | 7c0800f3 | Superseded by fight v2 |
+| explore/Systems - Seizer fight v2 (Bile Titan study).md | bf549721 | 6a8d5e20 | DECIDED v2 parts, Art shape B |
+| explore/Systems - Third hour pacing sheet.md | 6b98c816 | a1973b2d | Superseded by Hours 2-3 v02 |
+| explore/Systems - Tier 3 content plan.md | 45c50b18 | 14eae704 | DECIDED |
+| explore/Systems - Tier 4 content plan.md | 335ce905 | e61a46b8 | PROPOSED; parked to phase 3 |
+| explore/Systems - Turntable at scale v01.md | 84ee50a5 | 84ee50a5 | Filed for later |
+| explore/Systems - Turntable rules v01.md | 5ba132ad | 724b66c2 | PROPOSED; Turntable after M1 |
+| explore/Systems - Turntable rules v02.md | 94925bf5 | 94925bf5 | PROPOSED; after M1 |
+| explore/Systems - Turntable rules v03.md | 40cf8048 | 40cf8048 | PROPOSED; after M1 |
+| explore/Systems - Turntable rules v04.md | 06495f6a | 06495f6a | PROPOSED; after M1 |
+| explore/Systems - West face Drive End salvage check.md | 1de543dd | e61a46b8 | DECIDED A |
+| explore/Systems - World rules fixes B and D v01.md | ba7ac348 | 7447ced1 | LOCKED (Lead, delegated) |
+| explore/Systems - World-scale rules check v01.md | 868bd80f | 868bd80f | Done (brief 10) |
+| handover/Systems - state.md | 545e7a2e | 3c30409b | Running log |
+| world-book/Systems - Raider size and toughness ladder v0.md | 05c304a1 | b5ab9083 | Superseded by v1 |
+| world-book/Systems - Raider size and toughness ladder v1 (decided).md | 10f6cec9 | a256f8b3 | DECIDED B |
+| world-book/Systems - play facts for cross-check.md | 7b1914a8 | 4cc519a3 | Reference for GM |
+
 **World rules check:** a handoff only; it changes no design. Every listed design follows brief 10's rules after the brief 11 fixes. The far raids (rule 4), co-op (rule 6) and travel (rule 8) are covered by the locked B6/B8/D and A1–A3. Rules 1–3, 5, 7, 9 and 10: n/a or already passing.
