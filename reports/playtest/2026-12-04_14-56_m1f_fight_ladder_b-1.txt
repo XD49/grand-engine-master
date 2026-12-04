@@ -1,0 +1,8 @@
+M1F (Systems M1 pack v01 section 5), 4 seeds, today's bot (tutorial off), report only
+seed 1: raids 2, ended 2, held 1; fight length (min) 2.3, 2.2; Master downs per raid 0, 0; ships 21 flameouts 0 meltdowns 0
+seed 2: raids 2, ended 2, held 1; fight length (min) 2.6, 2.4; Master downs per raid 0, 0; ships 22 flameouts 0 meltdowns 0
+seed 3: raids 2, ended 2, held 1; fight length (min) 2.4, 2.4; Master downs per raid 0, 0; ships 26 flameouts 0 meltdowns 0
+seed 4: raids 2, ended 2, held 1; fight length (min) 1.7, 2.3; Master downs per raid 0, 0; ships 24 flameouts 0 meltdowns 0
+first raid: 12:00, 12:00, 12:00, 12:00; in 8-10 min: 0 of 4
+all seeds: raids ended 8, held 4; fight length mean 2.3 min (max 2.6); Master downs 0 in 8 raids (0.00 per raid)
+files: D:/Game Dev/Grand Engine Master/GE-greybox-office/reports/playtest/2026-12-04_14-21_bot40_fight_ladder_b-1_m1_seed-1.txt D:/Game Dev/Grand Engine Master/GE-greybox-office/reports/playtest/2026-12-04_14-30_bot40_fight_ladder_b-1_m1_seed-2.txt D:/Game Dev/Grand Engine Master/GE-greybox-office/reports/playtest/2026-12-04_14-38_bot40_fight_ladder_b-1_m1_seed-3.txt D:/Game Dev/Grand Engine Master/GE-greybox-office/reports/playtest/2026-12-04_14-47_bot40_fight_ladder_b-1_m1_seed-4.txt

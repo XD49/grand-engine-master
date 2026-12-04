@@ -59,7 +59,22 @@ namespace GrandEngine
 
         public int Cap => brute ? 12 : Knobs.GetI("siphon_carry", 8);
         // sys-fight-numbers-v1 (Helldivers research, locked 2026-12-02): health, hits and speeds as fight_* knobs
-        public float MaxHp => brute ? Knobs.Get("fight_knocker_hp", 12f) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
+        public float MaxHp => LadderB ? (brute ? Knobs.Get("ladder_b_knocker_hp", 40f) : hunter ? Knobs.Get("ladder_b_hunter_hp", 10f) : Knobs.Get("ladder_b_siphon_hp", 3f))
+            : brute ? Knobs.Get("fight_knocker_hp", 12f) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
+        // brief 12c step 14: raider ladder B (Locked 12-02 of-sys-raider-size B; Systems "Raider ladder v1 Coder list" steps 1 and 3, hp and
+        // the front plate only; no Seizer, not M1). Knob fight_ladder_b, default 0 = today's numbers: the Locked rule says no build change
+        // until home's bot runs check fight length and Master downs.
+        public static bool LadderB => Knobs.GetI("fight_ladder_b", 0) == 1;
+        // The Knocker's front plate: a gun hit coming at its face (within fight_knocker_front_deg / 2 of its facing) does x0.25.
+        // Only the gun calls this (Fight.Shoot); the Power Stroke ignores the plate.
+        public float PlateMult(Vector3 shotDir)
+        {
+            if (!brute || !LadderB || !body) return 1f;
+            float half = Knobs.Get("fight_knocker_front_deg", 90f) * 0.5f;
+            bool front = Vector3.Angle(body.forward, Flat(-shotDir)) <= half;
+            if (front) Telemetry.Log("knocker_plate_hit");
+            return front ? Knobs.Get("fight_knocker_front_mult", 0.25f) : 1f;
+        }
         float Speed => hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
         float HitDmg => brute ? Knobs.Get("fight_knocker_hit", 35f) : Knobs.Get("fight_siphon_hit", 25f);
         float SwingS => brute ? Knobs.Get("fight_knocker_swing_s", 1.4f) : Knobs.Get("fight_siphon_swing_s", 1f);

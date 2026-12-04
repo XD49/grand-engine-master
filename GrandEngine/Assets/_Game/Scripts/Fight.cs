@@ -756,7 +756,7 @@ namespace GrandEngine
                 var g = hit.collider.GetComponentInParent<Gleaner>();
                 if (g)
                 {
-                    g.Hit(dmg, dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true;
+                    g.Hit(dmg * g.PlateMult(dir), dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; // brief 12c step 14: the Knocker's front plate (ladder B only)
                     Tracer.Spark(hit.point, hit.normal);
                     if (g.hp <= 0f && (g.brute || g.hunter)) HitStop(Knobs.Get("fight_hitstop_s", 0.05f)); // a big kill lands
                 }

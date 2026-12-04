@@ -8,7 +8,7 @@ set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 root="${GE_ROOT:-$(cd "$here/../.." && pwd)}"
 mode="$1"; shift
-case "$mode" in m1t) min=10 ;; m1r) min=60 ;; *) echo "m1.sh: m1t or m1r"; exit 1 ;; esac
+case "$mode" in m1t) min=10 ;; m1r) min=60 ;; m1f) min=40 ;; *) echo "m1.sh: m1t, m1r or m1f"; exit 1 ;; esac # m1f: fight length, downs, raids held (brief 12c step 14)
 seeds="${SEEDS:-1 2 3 4}"
 csv="$root/GrandEngine/Assets/_Game/Resources/Data/knobs.csv"
 bak="$(mktemp)"; cp "$csv" "$bak"
@@ -22,5 +22,5 @@ for s in $seeds; do
   files+=("$f")
 done
 cp "$bak" "$csv"
-stamp="$(date +%Y-%m-%d_%H-%M)"
-python "$here/m1_report.py" "$mode" "${files[@]}" | tee "$root/reports/playtest/${stamp}_${mode}.txt"
+stamp="$(date +%Y-%m-%d_%H-%M)"; tag="$(echo "$@" | tr " =" "_-")"
+python "$here/m1_report.py" "$mode" "${files[@]}" | tee "$root/reports/playtest/${stamp}_${mode}${tag:+_$tag}.txt"
