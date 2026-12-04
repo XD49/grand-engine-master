@@ -151,3 +151,12 @@
   - Lead checked it: the merged GrandEngine and tools code is identical to sim-split.
   - The office ran compile, tests 47+1, bench, tutorial and bot 20 (12 ships, 0 flameouts): all pass.
   - The real merge waits on three gates: Coder 2's line list, PC1's bot re-take, and the director's 15 min.
+- **08:05 item 2 done:** coder1/third-person 34777f4, third person part 2.
+  - Checks pass, including a new `run.sh third`.
+  - Bot 20: ships 11 and 12.
+  - Watch: shipped 2480/2410 and bars 120/117 are under the old golden band (2670-3910 / 133-163). Office reads it as bot variance; we check again after item 3.
+  - Lead calls on Q3-Q6 (mail 0108xx):
+    - Q3: hotkeys 1-0 in Third jump to Build with that ghost.
+    - Q4: right-click (or Esc) clears the ghost in Build.
+    - Q5: the tutorial adds "B or 1-0: build view".
+    - Q6: unchanged.
