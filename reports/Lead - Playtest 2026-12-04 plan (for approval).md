@@ -116,9 +116,62 @@
 | **E3b (pick)** | **No mercy** | Turn off wave hold + wave shrink (keep Strain only for music/sound later). Remove the first-raid softeners | knobs |
 | **E3c (pick)** | **More, faster, tougher** | First raid ~24 Siphons + 5 Glowplugs (~130 shots ≈ 4-5 mags); Siphon health 3 → 4, speed 5 → 6 m/s (you sprint 6.75: you can just outrun them, not forever) | knobs + Systems tune |
 | **E3d (pick)** | **Evolution = ladder B ON** | Raiders grow tougher raid by raid (Factorio evolution); later raids need the next gun/ammo upgrade | built, switch on + tune |
-| **E3e (pick)** | **Call for help (Helldivers breach)** | A Siphon that is shot but not killed within ~3 s shrieks (a clear tell + sound); a new group comes to that spot. Kill fast, or it grows | ~1 day (Coder 2) |
-| E3f | Ranged raider (like a spitter) | A new raider that hits from range, so you can't stand still | new content: M1 OUT today, a director call |
-| E3g | Ammo from the factory | Bullets are crafted (as in Factorio), so a bad factory = a weak fight | design (Systems), later |
+| **E3e (director: YES, as a NEW raider)** | **The Caller** (working name; GM names it) | A new raider whose only job is to call. When it reaches the edge of your base it starts a loud call (a clear glow + sound tell, ~5-8 s). **If you don't kill it in time, the NEXT raid is bigger** (and/or a group comes now). Kill it fast = a smaller raid. Helldivers' breach, made into one target you hunt | new raider: model + ~1-2 days code |
+| **E3f (director: YES)** | **The ranged raider** (like Factorio's spitter; working name) | Very slow, long range: it shells you or your buildings from far away. You can't stand still, but if you run at it, it can't get away and dies fast. A "go get it" target | new raider: model + ~1-2 days code |
+| **E3g (director: YES)** | **Ammo from the factory + a gun progression** | See "Gun and ammo start" below | Systems design first |
+| **E3h (director asked)** | **A real swarm** | See "Swarm" below | design + a tech spike |
+
+**Note:** E3e-h are new content, so M1 scope changes (ROADMAP "M1 IN" gets 3 new raider kinds + ammo). The director's call is the yes.
+
+### Swarm (E3h): "how did they get so many in one frame?"
+**Games that do it:**
+- **World War Z** (its "Swarm Engine": hundreds of zombies at once)
+- **Days Gone** (hordes of ~300-500)
+- **They Are Billions** (thousands)
+- **The Riftbreaker** (base building + hordes, the closest to us)
+- **Deep Rock Galactic** ("swarm incoming" waves)
+- **Helldivers 2**, **Earth Defense Force**, **Starship Troopers: Extermination**
+
+**The design trick they share: fodder + elites.**
+- Most of the swarm is **fodder**: small, fast, dies in ONE shot, small bites. You feel strong (everything you hit pops) AND overwhelmed (there are 60 of them).
+- A few **elites** need focus: here the Glowplug, Knocker, Caller and the ranged raider.
+- **Proposal:** a new fodder raider, the **Swarmling** (working name): 1 shot, fast (~6.5 m/s), small bites (~5 damage), comes in packs of 20-40 from the smoke front. The Siphon stays as the ore thief.
+- Also: they pour out of holes, smoke and over walls; a wall of sound; dust; bodies pile up and fade. This makes the count feel bigger than it is.
+
+**The tech trick: the same as our recode, for raiders.**
+- Today each raider is a full Unity object with its own Animator and physics (`Gleaner.cs`). Unity's own case study says that way only gives "a few dozen" animated characters before the frame rate drops.
+- The swarm way:
+  1. Raiders are **plain data** in the 20 Hz sim, like belt items after the recode. This also fixes the audit item "the raid sim runs outside Sim.Step" (co-op).
+  2. **One shared path map** (a flow field) toward the base and the player, instead of a path per raider.
+  3. **Animation baked into textures** (VAT), drawn with **GPU instancing**: hundreds of animated raiders in a few draw calls.
+  4. Far raiders: a lower animation rate and simpler models (LOD).
+  5. Pushing apart through a cheap grid, with no physics per raider.
+- **Plan:**
+  1. A **tech spike** on a new **Fight Gym** map: 300 Swarmlings on screen at 60 fps on the director's PC, in third person. Coder 2, ~2-3 days.
+  2. If it works, the raider sim moves into recode part 2. If not, we cap the swarm at what holds 60 fps.
+- **Target to tune:** first raid ~40-60 on screen at the peak; later raids 150+.
+
+### Gun and ammo start (E3g): how Factorio does it, and our version
+**Factorio:**
+- You start with a **pistol + 10 magazines**.
+- A magazine is crafted from **4 iron plates in 1 s** (a pistol = 5 iron + 5 copper).
+- Biters only attack when your pollution reaches their nests, so the start is calm, and the first attacks are small. Gun turrets come early in research.
+- The starting pistol "fends off the first few attacks", then you must upgrade.
+
+**Today in our game:** you always have the gun, and ammo is endless (a reload refills from nothing; `Fight.cs:22-35`).
+
+**Proposal (Systems specs it):**
+1. **The start:** you begin with the basic gun (a pistol) + a starting ammo stock (e.g. 5 mags). You are never unarmed at the first raid (12 min).
+2. **Ammo = an item in the inventory** (one-tab inventory, C4). It's crafted by hand or in an Assembler from iron bars (Factorio: 4 plates = 1 mag of 10). The tutorial teaches "craft ammo" BEFORE the first raid.
+3. **Safety net:** with 0 ammo you can still melee-bash (a weak wrench hit), so you never feel helpless.
+4. **Upgrades via research:** a better gun (SMG-like), better ammo (more damage), later turrets fed from belts. They match the evolution (E3d): your old gun slowly stops being enough.
+5. **Open question for the director:** do turrets come in M1? Factorio leans on them early. Today, walls are our only defence building.
+
+### The Gym maps (next topic; the director wants to plan this next)
+- **Build Gym:** test building, the hotbar, the inventory and the camera switch (C4/C5/C6).
+- **Fight Gym:** enemy rating + gun testing (E1-E3, the swarm spike, the gun and ammo numbers).
+- To be planned with the director next, before the code.
+
 
 **The target for the first raid (Systems tunes, then we test on the Gym bench and with you):** playing well, you end it at ~40-60% health; careless, you go down. It takes 4-5 mags. At its peak 10+ raiders are on screen.
 
@@ -129,6 +182,6 @@
 4. **M1, in this order:** E3a-e (fight: harder, not earlier), C4 + C5 + C6 (hotbar, one-tab inventory, view switch, no back pile; after the UI mockup), A1 → A2 (engine start + crank), D1 (the tray filter), B2 (research keys, after the Systems spec).
 
 ## What I need from you
-1. A **yes** (or changes) to the picks: A1+A2, B1+B2(a), C4+C5+C6, D1, E1+E2 + E3a-e.
+1. A **yes** (or changes) to the picks: A1+A2, B1+B2(a), C4+C5+C6, D1, E1+E2 + E3a-h (+ the Swarm spike, the gun/ammo start, the Gym maps).
 2. The **order**: as above, or your notes before recode part 2?
 3. Your recode sign-off: a **yes** puts part 1 into main.
