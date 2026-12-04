@@ -30,3 +30,5 @@ The rebuild runs on `coder1/sim-split` in the worktree D:/Game Dev/GE-rebuild. T
 **12-04:** the office finished plain data + brief 7/8/9 on coder1/sim-split (head bf39910; meltdowns were the bot, 1a6a920). Third person part 1 is 30db3f1 on coder1/third-person. Hand-back to home Coder 1 Fri 12-04 12:00. Merge gates left: Coder 2 line-list review, PC1 bot 20/60 re-take, the director's 15-min play. Engine = v03b Open Bore (Locked engine-latest, not applied at home). Lead world-rule calls in Locked af46cf1. Road map: reports/Lead - Road map (full).md. Log: reports/session-log/2026-12-03-rebuild-days-11-13-office-coding.md.
 
 Related: [[pc1-bot-runs]], [[coder-split-and-merge-check]], [[valheim-world-size]].
+
+**12-04 07:30:** the director moved the office Coder's hand-back to **22:00 Fri** (home reset). Home Coder 1 is idle till then. Brief 12 (4e1ae53): office/merge-trial, third person part 2 (Lead calls Q1/Q2: Third default, B = Build/Third, fight key = gun only, HUD and rev follow the gun), M1 grey box import on coder1/m1-greybox, Siphon/Glowplug rigs stretch.

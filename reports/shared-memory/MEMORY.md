@@ -36,9 +36,9 @@
 - [Eevee, never Cycles](blender-eevee-standard.md) — Blender renders: Eevee + ray tracing standard; Cycles only if the director says, or for texture baking
 - [Blender renders: Eevee](blender-render-eevee.md) — Eevee + ray tracing standard, never Cycles unless asked; Workbench OK for grey box
 - [Housekeeping needs no OK](housekeeping-no-approval.md) — clear chats after handover, review coder branches without asking; still ask for plans/design/deletions
-- [Office PC / work account](office-pc-work-account.md) — office = GM/Systems/Sound/UI/Art (2D+3D) (overflow, back home after reset); CODING moved there 12-03 until Fri 12-04 noon (brief 6); World Book approved w/ changes (art+sound in every chapter, depts cross-check each other); board export for onboarding
+- [Office PC / work account](office-pc-work-account.md) — office = GM/Systems/Sound/UI/Art (2D+3D) (depts handed back to home 12-04; office = Coder only till 22:00); CODING moved there 12-03 until Fri 12-04 noon (brief 6); World Book approved w/ changes (art+sound in every chapter, depts cross-check each other); board export for onboarding
 - [Office decisions not applied](office-decisions-not-applied.md) — director's office-studio decisions get locked/logged but not briefed to home coders until the director says
 - [Valheim-size world](valheim-world-size.md) — Valheim-style world, test 3-5 km; Factorio-style outposts; REBUILD FIRST (sim/view split) then Milestone 1, then world
 - [Co-op plan](coop-plan.md) — co-op planned (12-03): host-authoritative; rebuild co-op ready now, networking later
 - [Main POV third person](main-pov-third-person.md) — 3rd person is the main view; iso only for building (12-03)
-- [Rebuild progress](rebuild-progress.md) — sim/view split: GE-rebuild/GE-botrun/GE-coder2 worktrees, Lead commits each day + sends sha, office did plain data + briefs 7-9 (bf39910), third person p1 30db3f1; hand-back Fri 12-04 noon; engine = v03b Open Bore; Lead world-rule calls af46cf1
+- [Rebuild progress](rebuild-progress.md) — sim/view split: GE-rebuild/GE-botrun/GE-coder2 worktrees, Lead commits each day + sends sha, office did plain data + briefs 7-9 (bf39910), third person p1 30db3f1; hand-back Fri 12-04 noon; engine = v03b Open Bore; Lead world-rule calls af46cf1; office Coder till 22:00 12-04 (brief 12 4e1ae53)
