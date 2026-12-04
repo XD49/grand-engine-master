@@ -147,3 +147,7 @@
   - The GM's tower height (home keeps 19.5 m; the lore aligns).
   - Board cards: Turntable v07 (after M1), M1 building names, Engine v03 "Tall God" (revise), terraces v02.
   - Merge gates: Coder 2's line list, PC1's bot re-take, the director's 15 min.
+- **07:43 brief 12 item 1 done:** office/merge-trial 51156f2 merges sim-split bf39910 into night 96cbb85 with no conflicts.
+  - Lead checked it: the merged GrandEngine and tools code is identical to sim-split.
+  - The office ran compile, tests 47+1, bench, tutorial and bot 20 (12 ships, 0 flameouts): all pass.
+  - The real merge waits on three gates: Coder 2's line list, PC1's bot re-take, and the director's 15 min.
