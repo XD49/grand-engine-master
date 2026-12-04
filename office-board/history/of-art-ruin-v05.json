@@ -1,0 +1,23 @@
+{
+  "dept": "art",
+  "order": 1,
+  "status": "pending",
+  "title": "Engine ruin v05: you asked to see it before it's parked (GM approved)",
+  "question": "Ruin v05 on the v03b Open Bore engine: use it in M1, or park it for later?",
+  "summary": "You said: \"Let me see the ruined version first before parking it.\" This is it, on the v03b Open Bore engine. Each of the four corners is broken at its own height (the SW notch is the biggest, 10.6-22 m). The summit steps down, and the N and W sides have slumped, with fans of fallen blocks. The outline is 3-5% smaller than the whole engine. Section 5 shows ways to see behind the engine in build view (Look round, Chalk line, High view, Plan cut). The ruin is visual only: the landing, stairs, courts and the engine's collider don't change, and every function check passes. GM approved it in round 1.",
+  "details": [
+    "GM's small notes for the next pass: match the NW notch depth (4.6 m on the sheet, 4.4 m in the log), tone the fresh-break stone ~20% toward the old stone, and calm the SE close-up.",
+    "If it's parked, M1 shows the engine's damage with light and colour only, as on home's road map.",
+    "World rules check: rules 1 and 2 (visual only, no item physics, no collider change) and 7 (judged at eye height): pass."
+  ],
+  "images": [
+    {"src": "img/art-ruin-v05-sheet.jpg", "caption": "1: whole vs ruin from 4 views with black outlines. 2-4: corner notch, N slump, summit edge and plan. 5: see-behind options. 6: function check, all pass."}
+  ],
+  "options": [
+    {"id": "m1", "label": "Use it in M1", "detail": "the art team finishes GM's small notes; the Coder swaps the mesh after the rebuild"},
+    {"id": "park", "label": "Park it for later", "detail": "M1 keeps the whole engine; damage is light and colour only"},
+    {"id": "fix", "label": "Change: say what (or draw on it)", "detail": ""}
+  ],
+  "recommended": "m1",
+  "report": "office/art eb83ec9a, reports/art/engine-ruin-v05/log.md; GM review office/gm 2bb64f59"
+}
