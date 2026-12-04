@@ -27,7 +27,7 @@ namespace GrandEngine
             new BKind[0],
             new[] { BKind.Belt, BKind.Inserter, BKind.Splitter, BKind.Chest, BKind.Wall },
             new[] { BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Lab, BKind.Forge },
-            new[] { BKind.Rack, BKind.Arm },
+            new BKind[0], // Engine: the Rack and the Combo arm are out of M1 (spec 9F); the tab is hidden while it is empty
         };
 
         static readonly K[] Nums = { K.N1, K.N2, K.N3, K.N4, K.N5, K.N6, K.N7, K.N8, K.N9, K.N0 };
@@ -139,22 +139,42 @@ namespace GrandEngine
         }
 
         // HUD v1 slot plate: steel_lo 90%, 2 px steel_hi border at 40%; selected = 3 px brass; empty stock = the icon at 40%
-        void Slot(Rect r, Color c, string label, string count, bool dim, bool sel = false)
+        // Spec 9F (locked ui-hotbar-icons-m1): a building slot with an icon is A, flat steel: no kind colour, the 64 px icon at 44 px
+        // in the 68 px slot; ran out = icon at 35% and the "0" in steel_hi (icon set v1, section 2). Count in Barlow Condensed Bold.
+        void Slot(Rect r, Color c, string label, string count, bool dim, bool sel = false, Texture icon = null)
         {
             float s = Screen.height / 1080f;
             Fill(r, A(CSteelLo, 0.9f));
             Border(r, 2 * s, A(CSteelHi, 0.4f));
             var inner = new Rect(r.x + 6 * s, r.y + 6 * s, r.width - 12 * s, r.height - 12 * s);
-            Fill(inner, A(c * 0.8f, dim ? 0.4f : 0.9f));
+            if (icon)
+            {
+                float isz = r.width * 44f / 68f;
+                var oc = GUI.color; GUI.color = new Color(oc.r, oc.g, oc.b, oc.a * (dim ? 0.35f : 1f));
+                GUI.DrawTexture(new Rect(r.center.x - isz / 2, r.center.y - isz / 2, isz, isz), icon, ScaleMode.ScaleToFit, true);
+                GUI.color = oc;
+            }
+            else Fill(inner, A(c * 0.8f, dim ? 0.4f : 0.9f));
             if (sel) Border(r, 3 * s, CBrass);
             var ls = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = Mathf.RoundToInt(14 * s), wordWrap = false };
             ls.normal.textColor = dim ? new Color(0.6f, 0.6f, 0.6f) : Color.white;
-            GUI.Label(new Rect(inner.x, inner.y + 2, inner.width, inner.height * 0.62f), label, ls);
+            if (!icon) GUI.Label(new Rect(inner.x, inner.y + 2, inner.width, inner.height * 0.62f), label, ls);
             if (count.Length > 0)
             {
-                var cs = new GUIStyle(ls) { alignment = TextAnchor.LowerRight, fontSize = Mathf.RoundToInt(18 * s) }; cs.normal.textColor = CBone;
-                GUI.Label(new Rect(inner.x, inner.y, inner.width - 3, inner.height - 1), count, cs);
+                var cs = new GUIStyle(ls) { alignment = TextAnchor.LowerRight, fontSize = Mathf.RoundToInt(18 * s) }; cs.normal.textColor = icon && dim ? CSteelHi : CBone;
+                if (icon && UiFonts.Bold) { cs.font = UiFonts.Bold; cs.fontStyle = FontStyle.Normal; cs.fontSize = Mathf.RoundToInt(20 * s); }
+                Shadowed(new Rect(inner.x, inner.y, inner.width - 1, inner.height + 2 * s), count, cs);
             }
+        }
+
+        // Spec 9F hotbar icons (Resources/UI/Hotbar, from tools/ui-mockups/export/hotbar-m1-64px); null = no icon for that kind (Rack, Arm)
+        static readonly Texture2D[] icons = new Texture2D[GameState.Kinds];
+        static readonly bool[] iconTried = new bool[GameState.Kinds];
+        static Texture2D Icon(BKind k)
+        {
+            int i = (int)k;
+            if (!iconTried[i]) { iconTried[i] = true; icons[i] = Resources.Load<Texture2D>($"UI/Hotbar/ICON_hotbar_{k}_v01"); if (!icons[i] && Quick.InM1(k)) LayoutModels.Placeholder($"hotbar icon ICON_hotbar_{k}_v01 (kind colour + name)"); }
+            return icons[i];
         }
 
         void Hover(Rect r, string text, int kind = -1)
@@ -180,9 +200,9 @@ namespace GrandEngine
             System.Func<Rect> next = () => { var r = new Rect(x0 + (n % 10) * (slot + gap), y0 + (n / 10) * (slot + gap), slot, slot); n++; return r; };
             for (int i = 0; i < GameState.Kinds; i++)
             {
-                if (GameState.Stock[i] <= 0) continue;
+                if (GameState.Stock[i] <= 0 || !Quick.InM1((BKind)i)) continue;
                 var k = (BKind)i; var r = next();
-                Slot(r, KindColor(k), Abbrev(k), GameState.Stock[i].ToString(), false);
+                Slot(r, KindColor(k), Abbrev(k), GameState.Stock[i].ToString(), false, false, Icon(k));
                 Hover(r, $"{GameState.BNames[i].Replace(" x10", "")}  x{GameState.Stock[i]}\n{KindDesc(k)}\n\nClick: pick it to build.   Press 1-0: put it on the quickbar (now {Quick.KeyFor(k)}).", i);
                 if (Clicked(r) == 0) { var b = Builder.I; b.sel = k; b.on = true; InvOpen = false; }
             }
@@ -210,8 +230,9 @@ namespace GrandEngine
             // ---- crafting
             float rx = right.x + 12 * s, ry = right.y + 8 * s, rw = right.width - 24 * s;
             GUI.Label(new Rect(rx, ry, rw, 30 * s), "CRAFTING", mid); ry += 38 * s;
-            float tw = rw / 4f;
-            for (int i = 0; i < 4; i++)
+            int nt = TabKinds[3].Length > 0 ? 4 : 3; if (craftTab >= nt) craftTab = 0; // the Engine tab hides while it is empty (9F)
+            float tw = rw / nt;
+            for (int i = 0; i < nt; i++)
             {
                 var r = new Rect(rx + i * tw, ry, tw - 4 * s, 34 * s);
                 Fill(r, i == craftTab ? new Color(1f, 0.6f, 0.2f, 0.55f) : new Color(0.2f, 0.2f, 0.23f, 0.9f));
@@ -226,7 +247,7 @@ namespace GrandEngine
                 var rc = recs[i];
                 var r = new Rect(rx + (i % 5) * (slot + gap), ry + (i / 5) * (slot + 28 * s), slot, slot);
                 bool on = rc.On; int steps = on ? Craft.Steps(rc) : 0; bool can = steps > 0;
-                Slot(r, rc.building ? KindColor(rc.kind) : Ore.Color(rc.item), on ? (rc.building ? Abbrev(rc.kind) : Short(rc.item)) : "?", "", !can);
+                Slot(r, rc.building ? KindColor(rc.kind) : Ore.Color(rc.item), on ? (rc.building ? Abbrev(rc.kind) : Short(rc.item)) : "?", "", !can, false, on && rc.building ? Icon(rc.kind) : null);
                 var cs = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, fontSize = Mathf.RoundToInt(14 * s) };
                 cs.normal.textColor = can ? new Color(0.6f, 1f, 0.6f) : new Color(0.6f, 0.6f, 0.6f);
                 GUI.Label(new Rect(r.x - 6 * s, r.yMax + 1, r.width + 12 * s, 22 * s), !on ? "locked" : steps == 1 ? "ready" : steps > 1 ? $"{steps} steps" : "need", cs);
@@ -268,10 +289,10 @@ namespace GrandEngine
             float x0 = W / 2 - bw / 2, top = H - 76 * s + drop;
             var b = Builder.I;
             var oc = GUI.color; GUI.color = new Color(1, 1, 1, hotbarK);
-            var nl = Txt(13, CSteelHi, false, TextAnchor.UpperLeft);
+            var nl = Txt(13, CSteelHi, false, TextAnchor.UpperLeft); if (UiFonts.SemiBold) { nl.font = UiFonts.SemiBold; nl.fontSize = Mathf.RoundToInt(15 * s); } // key number
             for (int i = 0; i < 10; i++)
             {
-                int ki = Quick.Slot[i];
+                int ki = Quick.Slot[i]; if (ki >= 0 && !Quick.InM1((BKind)ki)) ki = -1; // 9F: a saved Rack / Arm slot shows empty
                 bool selK = ki >= 0 && b.on && (int)b.sel == ki;
                 var r = new Rect(x0 + i * (slot + gap), top - (selK ? 6 * s : 0), slot, slot);
                 if (hotbarK > 0.9f) uiRects.Add(r);
@@ -282,7 +303,7 @@ namespace GrandEngine
                 float glow = Time.time - Tutorial.Glow[ki];
                 if (glow < Knobs.Get("unlock_glow_s", 2f)) Fill(new Rect(r.x - 4 * s, r.y - 4 * s, r.width + 8 * s, r.height + 8 * s), A(CHeat, 0.9f * (1f - glow / Knobs.Get("unlock_glow_s", 2f)) * (0.6f + 0.4f * Mathf.Sin(Time.time * 12f))));
                 if (!on) Fill(r, A(CHaze, 0.8f));
-                else Slot(r, KindColor(k), Abbrev(k), GameState.Stock[ki].ToString(), GameState.Stock[ki] == 0, selK);
+                else Slot(r, KindColor(k), Abbrev(k), GameState.Stock[ki].ToString(), GameState.Stock[ki] == 0, selK, Icon(k));
                 GUI.Label(keyR, ((i + 1) % 10).ToString(), nl);
                 Hover(r, on ? $"{GameState.BNames[ki].Replace(" x10", "")}: {GameState.Stock[ki]} in stock" + (GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nRight-click clears the slot."
                             : $"Locked: research \"{Tech.UnlockedBy(k)}\" (T)", ki);

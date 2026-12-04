@@ -70,6 +70,8 @@ namespace GrandEngine
         // Turns the crank on by a set angle (used to start the four arms out of step).
         public void Phase(float deg) { if (!Init()) return; Angle += deg; Step(0f); }
         public bool Turning = true;   // false: the crank winds down and stops (engine not running)
+        public bool Running = true;   // with the engine: true = follow the needle (Rev); false = follow the carried heat H (heat carry-over)
+        public float H;
         float speed;
 
         Transform Find(string n)
@@ -78,9 +80,9 @@ namespace GrandEngine
             return null;
         }
 
-        void Update()
+        void LateUpdate() // after EngineCore's Update, so the pistons use this frame's needle (piston fix A)
         {
-            if (UseEngine && EngineCore.I != null) { Rev = EngineCore.I.Rev; Tier = EngineCore.I.FireTier; Turning = EngineCore.I.Running; }
+            if (UseEngine && EngineCore.I != null) { Rev = EngineCore.I.Rev; Tier = EngineCore.I.FireTier; Running = EngineCore.I.Running; H = EngineCore.I.H; Turning = Running || H > 0f; }
             Step(Time.deltaTime);
         }
 
@@ -88,8 +90,17 @@ namespace GrandEngine
         {
             if (!Init()) return;
             float before = Angle;
-            float want = Turning ? Mathf.Lerp(IdleDegPerSec, TopDegPerSec, Rev * Rev) : 0f;
-            speed = UseEngine ? Mathf.MoveTowards(speed, want, (Turning ? 2000f : 150f) * dt) : want; // the bench follows the key directly
+            float want;
+            if (UseEngine)
+            {
+                // Piston fix A (director 2026-12-03): even with the needle (piston_*_tps, like the Mechanic Lab), following it at
+                // piston_follow both ways; stopping still winds down slowly.
+                // Heat carry-over step 1: after the ship they follow the heat H (FCamCut.HeatSpin) down to a stop at cold.
+                if (Turning && Running) { want = FCamCut.NeedleSpin(Rev) * Mathf.Rad2Deg; speed = Mathf.Lerp(speed, want, FCamCut.Follow(dt)); }
+                else if (Turning) { want = FCamCut.HeatSpin(H) * Mathf.Rad2Deg; speed = Mathf.Lerp(speed, want, FCamCut.HeatFollow(dt)); }
+                else { want = 0f; speed = Mathf.MoveTowards(speed, 0f, 150f * dt); }
+            }
+            else speed = want = Turning ? Mathf.Lerp(IdleDegPerSec, TopDegPerSec, Rev * Rev) : 0f; // the preview follows the key directly
             Angle += speed * dt;
             crank.rotation = Quaternion.AngleAxis(Angle, axis) * crankRest;
             for (int i = 0; i < 4; i++)

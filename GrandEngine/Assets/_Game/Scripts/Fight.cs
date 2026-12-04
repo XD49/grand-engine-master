@@ -74,6 +74,9 @@ namespace GrandEngine
         public static int Charges;
         public static bool Tier1Done; // Build A item 5: the tier-1 research set is done
         public const int Tier1Cols = 2; // columns 0-2 of techs.csv
+        public static bool Tier2Done; // the tier-2 research set (columns 3..fight_tier2_cols) is done: second pry bar
+        public static int Tier2Cols => Knobs.GetI("fight_tier2_cols", 5);
+        public static float Tier2PryMin => Knobs.Get("fight_tier2_pry_min", 0f); // the tier-2 pry bar can't be used before this minute
         public static readonly bool[] Open = new bool[4];
         public static int BreachSide = -1, BreachWave, BreachTotal;
         public static float BreachT, BreachCool;
@@ -85,6 +88,8 @@ namespace GrandEngine
         public static int Kills, Stolen, Downs, Raids, Breaches, BreachFails, Broken, Bites;
         public static float Cracked;
         public static System.Action<string> OnNote;
+        // Locked fight-knocker-charge-tell: a Knocker about to charge (its position, the tell length in s). A hook only: the director said no HUD flare (2026-12-02); the warning is the sound.
+        public static System.Action<Vector3, float> OnKnockerTell;
         static float fireT;
         static bool swoopPending;
         static bool lowWarned;
@@ -132,7 +137,9 @@ namespace GrandEngine
             }
         }
         public static bool BreachLive => BreachSide >= 0 && BreachT >= 0;
-        public static bool CanBreach => Tier1Done && Charges > 0 && !Breaching && BreachCool <= 0;
+        public static bool CanBreach => Tier1Done && Charges > 0 && !Breaching && BreachCool <= 0 && !Tier2Held;
+        // the charge in hand is the tier-2 one (two sides open already) and its minute hasn't come yet
+        public static bool Tier2Held => OpenCount >= 2 && T / 60f < Tier2PryMin;
         public static int RaidSizeNow => Director.PointsNow;
         public static string SideName(int s) => s == 0 ? "north" : s == 1 ? "east" : s == 2 ? "south" : "west";
         public static int SideOfPos(Vector3 p) => Mathf.Abs(p.x) > Mathf.Abs(p.z) ? (p.x > 0 ? 1 : 3) : (p.z > 0 ? 0 : 2);
@@ -152,10 +159,10 @@ namespace GrandEngine
         {
             On = false; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
             TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
-            Charges = 0; Tier1Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
+            Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
-            pending.Clear(); Gleaner.All.Clear(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; Ammo = Mag; ReloadT = 0f; PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
+            pending.Clear(); Gleaner.All.Clear(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; stopLeft = 0f; Ammo = Mag; ReloadT = 0f; PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();
@@ -163,6 +170,7 @@ namespace GrandEngine
 
         void Update()
         {
+            HitStopTick();
             float dt = Time.deltaTime;
             var en = Engineer.I; var sh = Shift.I;
             bool modal = (sh && sh.Modal) || Hud.Typing;
@@ -179,7 +187,7 @@ namespace GrandEngine
                 if (!On) { On = true; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
             }
             Blend = Mathf.MoveTowards(Blend, On ? 1f : 0f, Time.unscaledDeltaTime / SwitchTime);
-            bool look = On && !modal && !Hud.WindowOpen && !(en && en.FeedMode) && Application.isFocused;
+            bool look = On && !modal && !Hud.WindowOpen && Application.isFocused;
             var want = look ? CursorLockMode.Locked : CursorLockMode.None;
             if (Cursor.lockState != want) { Cursor.lockState = want; Cursor.visible = !look; }
             Aiming = look && In.RightHeld;
@@ -338,10 +346,11 @@ namespace GrandEngine
             string from = fromNest ? $"the nest at the {SideName(RaidSide)}" : $"the {SideName(RaidSide)}";
             if (fr) { from += $" (front {fdeg:0} deg, {Fronts.Live[0].width:0} m" + (f2 > 0 ? $", 2nd front {fdeg2:0} deg" : "") + ")"; Telemetry.Log("front", "deg", fdeg, "w", Fronts.Live[0].width, "deg2", f2 > 0 ? fdeg2 : 999f, "holes_max", Fronts.HolesMax, "tell_far", tell); }
             if (!firstHintShown) { firstHintShown = true; Flash("They come when the engine is loud.", new Color(0.85f, 0.85f, 0.85f)); }
+            Sfx.RaidWarning(RaidSide); // the raid-start tell (Sound 12-03): once per raid, at the call; no horn, siren or shriek
             if (fr) Fronts.FarBeat(); // R3: the far beat (dust all along the front, the bank rises); the shriek waits for the near beat
             else
             {
-                Sfx.Squeal(true); IsoCamera.Kick(tellHeavy ? 0.4f : 0.2f);
+                IsoCamera.Kick(tellHeavy ? 0.4f : 0.2f); // the shriek is gone: the raid warning is the sound
                 RaidFx.Dust(Out(RaidSide) * EdgeFar, 6); RaidFx.Birds(Out(RaidSide) * (EdgeFar - 10f));
             }
             if (side2 >= 0) RaidFx.Dust(Out(side2) * EdgeFar, 3);
@@ -486,7 +495,6 @@ namespace GrandEngine
             Telemetry.Log("break_in", "side", SideName(SideOfPos(w.Centre)), "x", w.origin.x, "y", w.origin.y, "first", !alarmed, "t", Mathf.Round(T));
             if (alarmed) return;
             alarmed = true;
-            Sfx.Alarm();
             Flash($"BREAK-IN at the {SideName(SideOfPos(w.Centre))} wall", new Color(1f, 0.3f, 0.2f));
             if (w.wrecked) WreckMarker.MarkBreakIn(w); // a destroyed wall's ghost carries the red pin instead
         }
@@ -566,14 +574,26 @@ namespace GrandEngine
         // Tier 1 is complete when every tech in columns 0-2 is researched; that earns the first breach charge,
         // and no breach can start before it, even with a charge left over.
         public static int Tier1Left() { int n = 0; foreach (var t in Tech.Nodes) if (t.col <= Tier1Cols && !Tech.Done.Contains(t.id)) n++; return n; }
+        // Tier 2 (columns Tier1Cols+1..fight_tier2_cols) earns the second pry bar the same way, so side 3 can open.
+        public static int Tier2Left() { int n = 0, hi = Tier2Cols; foreach (var t in Tech.Nodes) if (t.col > Tier1Cols && t.col <= hi && !Tech.Done.Contains(t.id)) n++; return n; }
         public static void OnResearch()
         {
-            if (Tier1Done || Tier1Left() > 0) return;
-            Tier1Done = true;
-            if (OpenCount + Charges < 4) Charges++;
-            Flash("TIER 1 COMPLETE   a pry bar: hold E at a sealed side of the engine", Gold);
-            Note($"TIER 1 COMPLETE at {T / 60f:0.0} min: pry bar earned ({Charges})");
-            Telemetry.Log("tier1_complete", "charges", Charges, "researched", Tech.Done.Count);
+            if (!Tier1Done && Tier1Left() == 0)
+            {
+                Tier1Done = true;
+                if (OpenCount + Charges < 4) Charges++;
+                Flash("TIER 1 COMPLETE   a pry bar: hold E at a sealed side of the engine", Gold);
+                Note($"TIER 1 COMPLETE at {T / 60f:0.0} min: pry bar earned ({Charges})");
+                Telemetry.Log("tier1_complete", "charges", Charges, "researched", Tech.Done.Count);
+            }
+            if (Tier1Done && !Tier2Done && Tier2Left() == 0)
+            {
+                Tier2Done = true;
+                if (OpenCount + Charges < 4) Charges++;
+                Flash("TIER 2 COMPLETE   another pry bar: hold E at a sealed side of the engine", Gold);
+                Note($"TIER 2 COMPLETE at {T / 60f:0.0} min: pry bar earned ({Charges})");
+                Telemetry.Log("tier2_complete", "charges", Charges, "researched", Tech.Done.Count);
+            }
         }
 
         public static bool StartBreach(int side)
@@ -582,7 +602,7 @@ namespace GrandEngine
             BreachSide = side; BreachT = -BreachWarn; BreachWave = 0;
             BreachTotal = Mathf.Max(6, Mathf.RoundToInt(1.5f * RaidSizeNow));
             // #41: no flash; the objective line says "Get to the <side> seal" with a draining bar
-            Sfx.Alarm(); IsoCamera.Kick(0.2f);
+            IsoCamera.Kick(0.2f); // no sound here (Sound 12-03: the raid warning plays once, at the raid call)
             Note($"BREACH started at the {SideName(side)} side ({BreachTotal} Siphons in 3 waves)");
             Telemetry.Log("breach_start", "side", SideName(side), "gleaners", BreachTotal);
             return true;
@@ -608,7 +628,7 @@ namespace GrandEngine
         {
             int side = BreachSide;
             Open[side] = true; Charges--; BreachSide = -1; RaidQuietUntil = T + BreachQuiet; Breaches++;
-            // the breach bounty: a bonus spill on the new side, odds on the banner
+            // the breach bounty: a bonus spill on the new side (paid and rolled as before; no odds or x3 on screen: hide-casino-words, HUD v1 s6)
             bool x3 = Random.value < BountyX3;
             int n = Random.Range(BountyMin, BountyMax + 1) * (x3 ? 3 : 1);
             var t = SideOre(side);
@@ -616,7 +636,7 @@ namespace GrandEngine
             Spill.MakeAt(at, t, n);
             SurgeColumn.Make(at, Ore.Color(t), x3);
             Sfx.Surge(x3); IsoCamera.Kick(0.6f);
-            Flash($"{SideName(side).ToUpper()} SIDE OPEN!   BOUNTY: {n} {Ore.Name(t).ToLower()}" + (x3 ? "  x3!" : "") + $"   ({BountyMin}-{BountyMax} ore, x3 at 1 in {Mathf.RoundToInt(1f / BountyX3)})", Gold);
+            Flash($"{char.ToUpper(SideName(side)[0])}{SideName(side).Substring(1)} side open.", new Color(0.8f, 0.8f, 0.8f)); // quiet line (Lead item 6, WB ch 9)
             Note($"BREACH WON: {SideName(side)} side open; bounty {n} {t}{(x3 ? " (x3)" : "")}");
             Telemetry.Log("breach_win", "side", SideName(side), "bounty", n, "x3", x3);
         }
@@ -668,6 +688,22 @@ namespace GrandEngine
         }
 
         // ---------------- the gun ----------------
+        // Hit stop: a big kill freezes the world for a blink (real time). Only from normal speed (never in the bot's fast
+        // runs, never over a pause); it gives back 1x only if nothing else changed the time scale meanwhile.
+        static float stopLeft, stopScale = -1f;
+        public static void HitStop(float s)
+        {
+            if (s <= 0f || stopLeft > 0f || !Mathf.Approximately(Time.timeScale, 1f)) return;
+            stopScale = Mathf.Clamp(Knobs.Get("fight_hitstop_scale", 0.05f), 0.01f, 1f);
+            stopLeft = s; Time.timeScale = stopScale;
+        }
+        static void HitStopTick()
+        {
+            if (stopLeft <= 0f) return;
+            if ((stopLeft -= Time.unscaledDeltaTime) > 0f) return;
+            stopLeft = 0f;
+            if (Mathf.Approximately(Time.timeScale, stopScale)) Time.timeScale = 1f;
+        }
         static int ShotMask => ~((1 << Layers.Player) | (1 << Layers.Debris));
 
         void ShootFromCamera()
@@ -679,8 +715,10 @@ namespace GrandEngine
             float skip = Mathf.Max(0, Vector3.Dot(chest - ray.origin, ray.direction)); // never hit what's between the camera and you
             var muzzle = chest + Quaternion.Euler(0, Yaw, 0) * new Vector3(0.3f, 0, 0.55f);
             Shoot(ray.origin + ray.direction * skip, ray.direction, GunRange, muzzle);
-            Pitch -= Aiming ? 0.25f : 0.5f; // recoil
-            IsoCamera.Kick(0.015f);
+            // gun punch: the barrel climbs a little and wanders sideways; aiming down sights halves it
+            float rec = Knobs.Get("fight_recoil_deg", 0.5f) * (Aiming ? Knobs.Get("fight_recoil_ads_mult", 0.5f) : 1f);
+            Pitch -= rec; Yaw += Random.Range(-1f, 1f) * Knobs.Get("fight_recoil_yaw_deg", 0.15f) * (Aiming ? 0.5f : 1f);
+            IsoCamera.Kick(Knobs.Get("fight_shot_kick", 0.02f));
         }
 
         // Build A item 6: the bot fires along its own (imperfect) aim, in Fight mode, at the gun's fire rate.
@@ -708,7 +746,12 @@ namespace GrandEngine
                 end = hit.point;
                 float dmg = GunDamage * Falloff(hit.distance);
                 var g = hit.collider.GetComponentInParent<Gleaner>();
-                if (g) { g.Hit(dmg, dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; }
+                if (g)
+                {
+                    g.Hit(dmg, dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true;
+                    Tracer.Spark(hit.point, hit.normal);
+                    if (g.hp <= 0f && (g.brute || g.hunter)) HitStop(Knobs.Get("fight_hitstop_s", 0.05f)); // a big kill lands
+                }
                 else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(dmg, true); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; } }
             }
             if (raidLive) { rShots++; if (hitOne) rHits++; }
@@ -718,7 +761,7 @@ namespace GrandEngine
         }
     }
 
-    // A shot: a bright streak, a muzzle flash and a shell casing.
+    // A shot: a bright streak, a muzzle flash (with a short light) and a shell casing; a spark where it hits.
     public class Tracer : MonoBehaviour
     {
         static Material m, flashM;
@@ -731,13 +774,26 @@ namespace GrandEngine
             l.positionCount = 2; l.SetPosition(0, a); l.SetPosition(1, b); l.widthMultiplier = 0.05f; l.sharedMaterial = m;
             l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             Destroy(go, 0.05f);
-            var fl = Prim.Shape(PrimitiveType.Sphere, "Muzzle", null, Vector3.one * 0.25f, a, Color.white);
+            var fl = Prim.Shape(PrimitiveType.Sphere, "Muzzle", null, Vector3.one * Knobs.Get("fight_muzzle_m", 0.3f) * Random.Range(0.8f, 1.2f), a, Color.white);
             fl.GetComponent<Renderer>().sharedMaterial = flashM;
-            Destroy(fl, 0.04f);
+            float li = Knobs.Get("fight_muzzle_light", 4f);
+            if (li > 0f) { var L = fl.AddComponent<Light>(); L.type = LightType.Point; L.color = new Color(1f, 0.7f, 0.35f); L.intensity = li; L.range = 5f; L.shadows = LightShadows.None; }
+            Destroy(fl, Knobs.Get("fight_muzzle_s", 0.05f));
             var shell = Prim.Shape(PrimitiveType.Cube, "Casing", null, new Vector3(0.05f, 0.05f, 0.1f), a, new Color(0.85f, 0.7f, 0.3f), true);
             shell.layer = Layers.Debris;
             var rb = shell.AddComponent<Rigidbody>(); rb.linearVelocity = Random.insideUnitSphere * 1.5f + Vector3.up * 2.5f; rb.angularVelocity = Random.insideUnitSphere * 20f;
             Destroy(shell, 1.2f);
+        }
+
+        static Material sparkM;
+        public static void Spark(Vector3 at, Vector3 normal)
+        {
+            float life = Knobs.Get("fight_hit_spark_s", 0.06f);
+            if (life <= 0f) return;
+            if (!sparkM) { sparkM = Prim.Emissive(new Color(1f, 0.9f, 0.6f)); sparkM.SetColor("_EmissionColor", new Color(1f, 0.85f, 0.5f) * 10f); }
+            var sp = Prim.Shape(PrimitiveType.Sphere, "HitSpark", null, Vector3.one * Knobs.Get("fight_hit_spark_m", 0.35f), at + normal * 0.05f, Color.white);
+            sp.GetComponent<Renderer>().sharedMaterial = sparkM;
+            Destroy(sp, life);
         }
     }
 

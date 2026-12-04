@@ -1,5 +1,7 @@
 # Design: enemy concepts (for you to pick one)
 
+> **STALE (2026-12-03):** the "not like Factorio's biters (nests you clear out)" line below is out of date. Nests are Locked now: the nest 1–5 setup (`reports/explore/Systems - Nest raids 1-5.md`), plus Grow for nests 6–11 (director pick, 2026-12-03). See `reports/Systems - Tier 3 and Grow Coder spec.md` §2.
+
 Date: 2026-11-30, night. This doc is design only: nothing here is coded. You pick one in the morning, and I build that one next (v8 graybox).
 
 **What all three must do:**

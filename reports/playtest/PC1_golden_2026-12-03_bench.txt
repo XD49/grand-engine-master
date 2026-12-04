@@ -1,0 +1,10 @@
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
+BENCH v2 seed 1234, 36000 ticks of 0.01667 s = 10 game min, patch at (30, 30), 59 buildings, 29154 ms real
+  tune: belt_speed 2.2 x0.5, smelt 1.6 s, inserter 0.9 s /0.5, drill interval 2 s, drill mult 0.5
+  A mining chain: strikes 149, bars in chest 163 (16.30/min), first bar at 18.27 s, drill buffer left 1
+  B belt line (16 tiles, 1 corner): fed 1895, out 1850 (185.0/min = 3.083/s), first out at 14.40 s, on the belt at the end 45
+    B steady (after the first item is out): 3.159/s, designed 3.24
+  C inserter off a full belt: fed 343, in chest 325 (32.5/min)
+  D splitter: fed 1895, left 936, right 936 (187.2/min), first out at 7.20 s, steady 3.158/s
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />

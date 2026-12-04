@@ -1,0 +1,49 @@
+{
+ "tris": 4054,
+ "verts": 3821,
+ "size_m": [
+  2.83,
+  3.32,
+  5.0
+ ],
+ "height_m": 5.0,
+ "loose_parts": 269,
+ "biggest_parts": [
+  61,
+  48,
+  47,
+  45,
+  44,
+  44
+ ],
+ "open_edges": 3090,
+ "non_manifold_edges": 3090,
+ "welded_parts": 73,
+ "welded_biggest": [
+  621,
+  136,
+  129,
+  105,
+  102,
+  67
+ ],
+ "welded_small_parts_under_20v": 56,
+ "welded_open_edges": 56,
+ "welded_non_manifold": 56,
+ "color_steps": [
+  0.013,
+  0.0144,
+  0.0287,
+  0.064
+ ],
+ "tiny_faces": 0,
+ "slit_at": [
+  0.7,
+  0.4,
+  2.77
+ ],
+ "texture": [
+  2048,
+  2048
+ ]
+}

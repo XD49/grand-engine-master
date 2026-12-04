@@ -1,0 +1,316 @@
+<title>Grand Engine Progression</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one scroll-down rail of nodes per view (phone first); two views switched by a stencilled tab bar. Dark iron world, the Master's yellow as the only accent. */
+:root{
+  --bg:#15171a; --panel:#1e2125; --panel2:#262a2f; --line:#3a3f46;
+  --fg:#e7e2d6; --muted:#9c978c;
+  --yellow:#f2b226; --bronze:#8a6a44; --frost:#8fb4c8; --red:#ff5a45; --green:#8cc084;
+  --display:"Saira Condensed","Bahnschrift","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:720px;margin:0 auto}
+header{padding-block:22px 10px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 34px/1.05 var(--display);letter-spacing:.01em;margin:6px 0 8px;text-wrap:balance}
+h1 span{color:var(--yellow)}
+.lead{color:var(--muted);margin:0;max-width:62ch}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:8px;padding-block:12px;border-bottom:1px solid var(--line)}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--fg);font:700 16px var(--display);letter-spacing:.04em;text-transform:uppercase;
+  padding:10px 8px;border:2px solid var(--line);border-radius:3px}
+nav a[aria-current="page"]{border-color:var(--yellow);color:var(--bg);background:var(--yellow)}
+nav a:focus-visible,summary:focus-visible{outline:2px solid var(--frost);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:14px 0 4px;font:500 12px var(--mono);color:var(--muted)}
+.tag{display:inline-block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:2px;border:1px solid currentColor;white-space:nowrap}
+.t-dec{color:var(--green)} .t-pro{color:var(--yellow)} .t-open{color:var(--red)} .t-dir{color:var(--frost)}
+/* the rail */
+.chapter{margin-top:26px}
+.chap-head{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline}
+.stroke{font:700 13px var(--mono);color:var(--bg);background:var(--bronze);padding:3px 7px;border-radius:2px;letter-spacing:.06em}
+.chap-head h2{font:700 24px/1.1 var(--display);margin:0;text-wrap:balance}
+.chap-head p{grid-column:1/-1;margin:2px 0 0;color:var(--muted);font-size:14px}
+.split{grid-column:1/-1;height:8px;border-radius:2px;background:linear-gradient(90deg,var(--frost) 0 var(--f),var(--red) var(--f) 100%);margin-top:8px;max-width:320px}
+.splitlab{grid-column:1/-1;font:500 11px var(--mono);color:var(--muted)}
+.rail{list-style:none;margin:10px 0 0;padding:0 0 0 18px;border-left:2px dashed var(--line);display:grid;gap:10px}
+.rail li{position:relative;min-width:0}
+.rail li::before{content:"";position:absolute;left:-26px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--yellow)}
+.rail li.big::before{background:var(--yellow)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:4px}
+details[open]{background:var(--panel2);border-color:var(--bronze)}
+summary{list-style:none;cursor:pointer;padding:11px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+.tier{font:700 15px var(--mono);color:var(--yellow);min-width:3.2ch}
+.name{font:700 18px/1.15 var(--display);letter-spacing:.01em}
+.hrs{font:500 12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.sub{grid-column:2/-1;color:var(--muted);font-size:13px}
+.chev{grid-row:1;grid-column:3;color:var(--muted);transition:transform .15s}
+details[open] .chev{transform:rotate(90deg)}
+.body{padding:0 12px 12px;border-top:1px solid var(--line)}
+.body h3{font:700 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--frost);margin:12px 0 4px}
+.body p,.body ul{margin:4px 0;max-width:62ch}
+.body ul{padding-left:18px}
+.body li{margin:2px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;width:100%;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{margin-top:22px;padding:12px;border:1px dashed var(--line);border-radius:4px;color:var(--muted);font-size:13px}
+/* factory <-> raid */
+.loop{display:grid;grid-template-columns:1fr;gap:8px;margin-top:18px}
+.pole{border:2px solid var(--line);border-radius:4px;padding:12px}
+.pole.f{border-color:var(--yellow)} .pole.r{border-color:var(--red)}
+.pole h2{font:700 22px var(--display);margin:0 0 4px}
+.pole.f h2{color:var(--yellow)} .pole.r h2{color:var(--red)}
+.arrow{font:700 13px var(--mono);color:var(--muted);text-align:center;padding:2px 0}
+.arrow b{color:var(--fg)}
+.sec{margin-top:24px}
+.sec>h2{font:700 22px var(--display);margin:0 0 8px}
+.cards{display:grid;gap:10px}
+@media (min-width:620px){.loop{grid-template-columns:1fr auto 1fr;align-items:center}.arrow{writing-mode:horizontal-tb}}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Grand Engine Master · GM board · 2026-12-03</div>
+  <h1>Wake the god, <span>turn it over</span></h1>
+  <p class="lead">The whole run on one rail: four sides, twelve tiers, the Full Turn, then the far gods. Tap any node for its detail. Built from Systems' Game structure v02 and GM's Structure notes v01.</p>
+</header>
+
+<nav aria-label="Board pages">
+  <a href="#progression" id="tab-progression">Progression</a>
+  <a href="#factory-raid" id="tab-factory-raid">Factory ⇄ Raid</a>
+</nav>
+
+<!-- ================= PROGRESSION ================= -->
+<section id="view-progression">
+<div class="legend">
+  <span><span class="tag t-dec">Decided</span> director</span>
+  <span><span class="tag t-dir">Agreed</span> director in chat 12-03</span>
+  <span><span class="tag t-pro">Proposed</span> waits on a pick</span>
+  <span><span class="tag t-open">Open</span> a conflict</span>
+</div>
+
+<div class="chapter">
+  <div class="chap-head">
+    <span class="stroke">STROKE 1</span><h2>Intake: the start face</h2>
+    <p>0–3 h · the south face · wake the engine and build the first factory</p>
+    <div class="split" style="--f:80%"></div><div class="splitlab">factory 80 : raids 20</div>
+  </div>
+  <ol class="rail">
+    <li class="big"><details><summary><span class="tier">0:00</span><span class="name">The cold engine</span><span class="chev">›</span><span class="hrs sub">first ignition at ~0:02 · the frost rolls back</span></summary>
+      <div class="body"><h3>What happens</h3><ul><li>Cold open: "Cold as stone." Crank by hand, feed the tray, first ignition. The south quarter restores in one moment.</li><li>Heat = build area = frost line = power line. <span class="tag t-dec">Locked</span></li><li>First ship: the beam fires ~1.6 s after the throw, bars drop on the shelf.</li></ul>
+      <h3>Codex moments</h3><p>The Grand Engine, asleep · Heat is life · The ship.</p></div></details></li>
+    <li><details><summary><span class="tier">T1</span><span class="name">By hand, then belts</span><span class="chev">›</span><span class="hrs sub">the first factory</span></summary>
+      <div class="body"><h3>New</h3><ul><li>Hand mining (twin strike), the first Drag chain and Jib <span class="tag t-pro">Proposed names</span>.</li><li>Siphons and Glowplugs arrive in the Blow-by. "Siphons. They want your fuel."</li><li>The warm ground grows ring by ring (GROW); no new face opens.</li></ul></div></details></li>
+    <li><details><summary><span class="tier">T2</span><span class="name">Automation</span><span class="chev">›</span><span class="hrs sub">Machine shop, Test bench</span></summary>
+      <div class="body"><ul><li>Fitters (assemblers), Test benches (labs) <span class="tag t-pro">Proposed names</span>.</li><li>~30 min: the first Sump and its herald Knocker. ~31: "The engine learns to strike." The Power Stroke call-down.</li></ul></div></details></li>
+    <li><details><summary><span class="tier">T3</span><span class="name">Clinker: hot burns</span><span class="chev">›</span><span class="hrs sub">hot bricks start here</span></summary>
+      <div class="body"><ul><li>Clinker unlocks hot burns and <b>hot bricks</b> (2 per clinker): the first frost time outside the ring.</li><li>The base Magneto call-down lands here (~5:00 on the call-down sheet).</li><li>~42 min on: the Seizer guards the second nest. "Hit the firebox door."</li></ul></div></details></li>
+  </ol>
+</div>
+
+<div class="chapter">
+  <div class="chap-head">
+    <span class="stroke">STROKE 2</span><h2>Compression: the second face</h2>
+    <p>3–8 h · any sealed face, opened by a breach sortie (Pressure 2), then the pry</p>
+    <div class="split" style="--f:60%"></div><div class="splitlab">factory 65 : raids 35 → 50 : 50 from T6</div>
+  </div>
+  <ol class="rail">
+    <li class="big"><details><summary><span class="tier">⚑</span><span class="name">You choose the side</span><span class="chev">›</span><span class="hrs sub">free open order <span class="tag t-dir">Asked</span></span></summary>
+      <div class="body"><ul><li>Each sleeping face is sealed by rubble and frost. Win its breach sortie, then pry it open at the engine.</li><li>The stroke follows the chapter, not the face: the second face you open is always Compression.</li><li>Every face keeps its own ground, raider mix and richest rare ore. The west face (the Drive End) has 7 bearing blocks, the others 3: the easy road.</li><li><b>Easter egg:</b> open in firing order 1-3-4-2 (south, east, north, west) and the last ignition gets a free, risk-free first mark, plus a hidden codex page. Never hinted.</li></ul></div></details></li>
+    <li><details><summary><span class="tier">T4</span><span class="name">Line shafts</span><span class="chev">›</span><span class="hrs sub">power runs out along the shafts</span></summary>
+      <div class="body"><ul><li>Shafts belong to chapter 2, so to whichever face opens second. Bearings come from that face's trench.</li><li>The <b>Tractor</b>: the warm vehicle before rail.</li><li>Chalk marks (ghost building) should land T4–T5, bought with Fittings from raids.</li><li>Rivet gun (hot rivets), Blowtorch (coal).</li></ul></div></details></li>
+    <li><details><summary><span class="tier">T5</span><span class="name">Coolant</span><span class="chev">›</span><span class="hrs sub">springs past the wall</span></summary>
+      <div class="body"><ul><li>Springs on every face's ground, most in the west.</li><li>Sorties start in earnest: Pressure 1–3, runs of 2–3.</li></ul></div></details></li>
+    <li><details><summary><span class="tier">T6</span><span class="name">Throughput</span><span class="chev">›</span><span class="hrs sub">research now needs finds</span></summary>
+      <div class="body"><ul><li>From T6, every research costs finds as well as parts (~10 Salvage per column). Target: about one sortie per two research picks. The 50 : 50 starts.</li><li>Patterns (copy and paste builds) by T6. Speed parts need <b>Nickel</b>.</li><li>Boiler cannon (Nickel).</li></ul></div></details></li>
+  </ol>
+</div>
+
+<div class="chapter">
+  <div class="chap-head">
+    <span class="stroke">STROKE 3</span><h2>Power: the Settlement</h2>
+    <p>8–13 h · breach sortie Pressure 3 · <span class="tag t-dir">Agreed</span></p>
+    <div class="split" style="--f:50%"></div><div class="splitlab">factory 50 : raids 50 (raids also hit the camp)</div>
+  </div>
+  <ol class="rail">
+    <li><details><summary><span class="tier">T7</span><span class="name">The Hands arrive</span><span class="chev">›</span><span class="hrs sub">the Master's own people</span></summary>
+      <div class="body"><ul><li>The heat ring now glows through the Cold Smoke. The Master's salvage folk walk in on the old pilgrims' road. They call him <b>the Chief</b>.</li><li>They need heat (they camp in the ring), housing (the <b>Bunkhouse</b>), food and goods.</li><li>Lamp oil first exists here. The Blowtorch may burn it from now on.</li><li>Rests on Master take A, the Keeper <span class="tag t-pro">Proposed</span>. Under B or C they are "the Walk-ins".</li></ul></div></details></li>
+    <li class="big"><details><summary><span class="tier">T8</span><span class="name">The Line: first trains</span><span class="chev">›</span><span class="hrs sub">the key to expansion</span></summary>
+      <div class="body"><ul><li>Tank engines and trucks link the base, the camp and the first outposts, on <b>schedules</b>. The Hands crew them.</li><li>A running train is a small warm bubble; outposts need a <b>warm halt</b>.</li><li>Names <span class="tag t-pro">Proposed</span>: Tank engine, Truck, Tank truck, Halt, Semaphore.</li><li>Changes the 12-03 card "trains later" <span class="tag t-open">Card to update</span></li></ul></div></details></li>
+    <li><details><summary><span class="tier">T9</span><span class="name">Settlement goods</span><span class="chev">›</span><span class="hrs sub">feed the people or feed the engine</span></summary>
+      <div class="body"><ul><li><b>Rations</b>, <b>Lamp oil</b>, <b>Spares</b>, <b>Work coats</b>.</li><li>Fed settlers become workers: haulers on the Line, stokers for bulk feeding (never the burn), crews that rebuild after raids.</li><li>Lamp oil is the same stock the engine and the trains burn. Siphons go for it.</li></ul></div></details></li>
+  </ol>
+</div>
+
+<div class="chapter">
+  <div class="chap-head">
+    <span class="stroke">STROKE 4</span><h2>Exhaust: the last face</h2>
+    <p>13–17 h · breach sortie Pressure 4 · side 4 pick: the Deep ★ or the Breach <span class="tag t-pro">Proposed</span></p>
+    <div class="split" style="--f:50%"></div><div class="splitlab">factory 50 : raids 50</div>
+  </div>
+  <ol class="rail">
+    <li><details><summary><span class="tier">T10</span><span class="name">Heavy trains</span><span class="chev">›</span><span class="hrs sub">the rebuild begins</span></summary>
+      <div class="body"><ul><li>A face's own ground can feed at most ~40% of its load. The rest must come by train from outposts, so heavy trains are required.</li><li>Rare-ore seams (200–400 each) run out and the next lies 15–25 m further out.</li></ul></div></details></li>
+    <li><details><summary><span class="tier">T11</span><span class="name">Deep raids</span><span class="chev">›</span><span class="hrs sub">the armoured train</span></summary>
+      <div class="body"><ul><li>Ride the armoured train out, fight from it, bring the haul home.</li><li>Relics needed in research from T11.</li><li>The Deep ★: dig up Ancient relics, restore them; the Faults rise from the dig sites.</li></ul></div></details></li>
+    <li class="big"><details><summary><span class="tier">T12</span><span class="name">The Vigil</span><span class="chev">›</span><span class="hrs sub">all four faces at load, 300 s</span></summary>
+      <div class="body">
+        <h3>The load per face</h3>
+        <div class="scroll"><table><thead><tr><th>Face</th><th>Load is</th></tr></thead><tbody>
+          <tr><td>1 Intake</td><td class="num">600 in / 240 out per min</td></tr>
+          <tr><td>2 Compression</td><td>Shaft power sent out</td></tr>
+          <tr><td>3 Power</td><td>Rations + Lamp oil kept at 100% while the face ships</td></tr>
+          <tr><td>4 Exhaust</td><td>Relics restored, or far ore hauled</td></tr>
+        </tbody></table></div>
+        <ul><li>Hold all four at load for 300 s. A face under 90% pauses the count. Raids come at full strength, the camp too.</li></ul></div></details></li>
+  </ol>
+</div>
+
+<div class="chapter">
+  <div class="chap-head">
+    <span class="stroke">5TH STROKE</span><h2>The Full Turn</h2>
+    <p>~17–18 h · the last ignition · <span class="tag t-dir">Asked</span> not "open side 4"</p>
+  </div>
+  <ol class="rail">
+    <li class="big"><details><summary><span class="tier">⟳</span><span class="name">The push ladder</span><span class="chev">›</span><span class="hrs sub">stop in time, or push for more</span></summary>
+      <div class="body">
+        <p>A 180 s burn, then the 30 s final turn. Holding the needle past the red multiplies the final rate.</p>
+        <div class="scroll"><table><thead><tr><th>Mark</th><th>×</th><th>Risk while held</th></tr></thead><tbody>
+          <tr><td>Stop in time</td><td class="num">×1</td><td>None. The thaw always works.</td></tr>
+          <tr><td>First mark</td><td class="num">×1.25</td><td>10% per 5 s a face drops off load</td></tr>
+          <tr><td>Second mark</td><td class="num">×1.5</td><td>+ a raid surge on every face and the camp</td></tr>
+          <tr><td>Third mark</td><td class="num">×2</td><td>+ a face goes dark every 8 s; 3 dark = retry</td></tr>
+          <tr><td>Past the last</td><td class="num">—</td><td>Held 10 s: the greed ending</td></tr>
+        </tbody></table></div></div></details></li>
+    <li><details><summary><span class="tier">◆</span><span class="name">Redline bronze: two models</span><span class="chev">›</span><span class="hrs sub">the greed reward <span class="tag t-open">Pick</span></span></summary>
+      <div class="body">
+        <div class="scroll"><table><thead><tr><th></th><th>Systems v02: one pour</th><th>Director: by the shift</th></tr></thead><tbody>
+          <tr><td>How</td><td>One pour at the Turnover = rate × mark. ~80 at ×1; a key costs 100</td><td>2–3 bronze per shift at load; each mark pours more; keys take many shifts</td></tr>
+          <tr><td>Greed feels like</td><td>One big bet</td><td>Impatience, shift after shift: how the Ancients slid</td></tr>
+          <tr><td>Loophole</td><td>A hole after the Turnover: where do key 2, 3… come from? Repeating a safe rite would beat pushing</td><td>None. Safe is allowed, just slower</td></tr>
+          <tr><td>Risk</td><td>Feels like a coin toss</td><td>Grind; fixed by a Governor that runs safe shifts. Pushing always by hand</td></tr>
+        </tbody></table></div>
+        <p><b>GM recommends, Systems agrees:</b> keep the Vigil and the one-time Turnover (once per save) as the story beat. It pours the first bronze. Then bronze by the ship for everything after.</p>
+        <h3>Systems' numbers (v02 §3b)</h3>
+        <div class="scroll"><table><thead><tr><th>Needle at the ship</th><th>Bronze per ship</th><th>Key 2 (250) at ~48 ships/h</th></tr></thead><tbody>
+          <tr><td>×1</td><td class="num">2</td><td class="num">~2.6 h</td></tr>
+          <tr><td>First mark</td><td class="num">3</td><td class="num">~1.7 h</td></tr>
+          <tr><td>Second mark</td><td class="num">4</td><td class="num">~1.3 h</td></tr>
+          <tr><td>Third mark</td><td class="num">6</td><td class="num">~0.9 h on paper; dark time eats it</td></tr>
+          <tr><td>Governor (alone)</td><td class="num">1.5</td><td>Safe ×1 ships only; only the Master pushes</td></tr>
+        </tbody></table></div>
+        <p>Key costs: <span class="num">100</span> (the Turnover) · <span class="num">250</span> · <span class="num">300</span> · <span class="num">350</span>. The risk of a mark is today's cracks, meltdown and Noise: no new risk rules.</p></div></details></li>
+    <li><details><summary><span class="tier">✓</span><span class="name">The endings</span><span class="chev">›</span><span class="hrs sub">thaw, or greed</span></summary>
+      <div class="body"><ul><li><b>Stop in time:</b> the Sleeper under Home turns over, the thaw rolls out, the barrier opens.</li><li><b>Greed:</b> held past the last mark, the Sleeper bursts. The most bronze, no thaw, NG+ colder. An ending, not a loss.</li></ul></div></details></li>
+  </ol>
+</div>
+
+<div class="chapter">
+  <div class="chap-head">
+    <span class="stroke">AFTER</span><h2>The far gods</h2>
+    <p>18 h + · <span class="tag t-dir">Agreed</span> the open road is the post-game</p>
+  </div>
+  <ol class="rail">
+    <li><details><summary><span class="tier">→</span><span class="name">Trains past the barrier</span><span class="chev">›</span><span class="hrs sub">one key per far god</span></summary>
+      <div class="body"><ul><li>Each far god is a different fault (Misfire, Seizure, Backfire, Sludge), with its own raiders and rite twist.</li><li>Every woken god pushes the Cold Smoke back; the land between turns peaceful.</li></ul></div></details></li>
+    <li><details><summary><span class="tier">◆</span><span class="name">The Ancient metal era</span><span class="chev">›</span><span class="hrs sub">build with redline bronze <span class="tag t-open">Needs a decision</span></span></summary>
+      <div class="body"><ul><li>Director's idea: once you can make Ancient metal, unlock the old civilisation's things and build with them.</li><li>Lore: at the Turnover the Master <b>becomes an Ancient</b> (the fifth stroke). Truth 3 (never Ancient metal on his parts) would hold only until then.</li><li>Look: his steel takes on dark bronze plates step by step. Still no ornate brass.</li><li>The moral sharpens: you are now what they were, with the same pull to push.</li></ul></div></details></li>
+    <li><details><summary><span class="tier">+</span><span class="name">NG+</span><span class="chev">›</span><span class="hrs sub">harder ground, bronze carried</span></summary>
+      <div class="body"><p>A campaign with NG+: the codex, the rites and the Master's tally carry over. After a greed ending the world starts colder.</p></div></details></li>
+  </ol>
+</div>
+<p class="note">All numbers are Systems' first pass (bot-tuned later). Sources: Systems - Game structure v02 · Factory and raid numbers v01 · GM - Structure notes v01 · GM - Factory and raid v01.</p>
+</section>
+
+<!-- ================= FACTORY <-> RAID ================= -->
+<section id="view-factory-raid" hidden>
+<div class="loop">
+  <div class="pole f"><h2>The factory</h2><p>Makes what the Master needs to go out: hot bricks, rivets, guns, the Tractor, trains, call-down stock.</p></div>
+  <div class="arrow"><b>sends him out →</b><br>← <b>brings back</b></div>
+  <div class="pole r"><h2>The raid</h2><p>Brings back what the factory can't make: finds, rare ore, gear and comforts.</p></div>
+</div>
+<p class="lead" style="margin-top:12px">Neither half can grow alone. From T6, research needs finds; the frost needs bricks. <span class="tag t-pro">Proposed</span> · for the separate talk</p>
+
+<div class="sec"><h2>What the raid gives</h2><div class="cards">
+  <details open><summary><span class="tier">1</span><span class="name">Finds: three grades</span><span class="chev">›</span><span class="hrs sub">the factory can't make any</span></summary>
+    <div class="body"><div class="scroll"><table><thead><tr><th>Grade</th><th>From</th><th>Per sortie</th><th>Buys</th></tr></thead><tbody>
+      <tr><td><b>Salvage</b></td><td>Any Pressure</td><td class="num">6–20</td><td>Basic gear, small upgrades (20–40 each)</td></tr>
+      <tr><td><b>Fittings</b></td><td>Pressure 2+</td><td class="num">0–5</td><td>Mid gear, most comforts (5–10 each)</td></tr>
+      <tr><td><b>Relics</b></td><td>Pressure 4–5, the Seizer</td><td class="num">0–2</td><td>Top gear, Builder's line (1–3 each)</td></tr>
+    </tbody></table></div><p>Runs of 2–3 sorties: +50% on the last haul. A haul banks only at a warm spot.</p></div></details>
+  <details><summary><span class="tier">2</span><span class="name">The Master's gear</span><span class="chev">›</span><span class="hrs sub">why people want to raid</span></summary>
+    <div class="body"><div class="scroll"><table><thead><tr><th>Gear</th><th>Does</th></tr></thead><tbody>
+      <tr><td>Hobnails → Spring boots</td><td class="num">run +10% → +25%</td></tr>
+      <tr><td>Tool roll → Kit bag</td><td>more hand slots (+4)</td></tr>
+      <tr><td>Long spanner</td><td class="num">reach +2 tiles</td></tr>
+      <tr><td>Lined coat → Stoker's coat</td><td class="num">frost time ×1.25 → ×1.5</td></tr>
+      <tr><td>Helmet lamp</td><td>night sight</td></tr>
+      <tr><td>Bench gloves</td><td class="num">hand-craft ×1.5</td></tr>
+      <tr><td>Signal flare pouch</td><td>+1 call-down slot per grade</td></tr>
+    </tbody></table></div></div></details>
+  <details><summary><span class="tier">3</span><span class="name">Factory comforts</span><span class="chev">›</span><span class="hrs sub">the best quality of life comes from the field</span></summary>
+    <div class="body"><ul><li><b>Chalk marks</b>: plan, then build (ghost building). By T4–T5.</li><li><b>Patterns</b>: copy and paste builds (foundry patterns from the ruins). By T6.</li><li><b>Grab head</b>: jibs hand over stacks.</li><li><b>Sorting gate</b>: auto-sort into parts bins.</li><li><b>Rate gauges</b>: live rates on the map.</li><li><b>Builder's line</b>: build from a distance (a Relic).</li></ul></div></details>
+  <details><summary><span class="tier">4</span><span class="name">Rare ore you keep finding</span><span class="chev">›</span><span class="hrs sub">exploration</span></summary>
+    <div class="body"><div class="scroll"><table><thead><tr><th>Ore</th><th>Engine truth</th><th>Needed for</th></tr></thead><tbody>
+      <tr><td><b>Nickel</b></td><td>Hard steel for valves and springs</td><td>T6 speed parts, Spring boots, trains, the cannon</td></tr>
+      <tr><td><b>Graphite</b></td><td>Crucibles, bearing grease</td><td>Bearings from T6, the Casting Wheel's load</td></tr>
+      <tr><td><b>Mica</b></td><td>Insulator in plugs and magnetos</td><td>Magneto II, coils, top signals</td></tr>
+    </tbody></table></div><p>Only out in the frost. Seams of 200–400 run out; the next lies 15–25 m further. Each sealed face is richest in one. <span class="tag t-open">Open</span> 4 faces, 3 ores: which face has none?</p></div></details>
+</div></div>
+
+<div class="sec"><h2>What the factory gives</h2><div class="cards">
+  <details><summary><span class="tier">5</span><span class="name">Heat: hot bricks</span><span class="chev">›</span><span class="hrs sub">no life outside the warm ground</span></summary>
+    <div class="body"><ul><li>Base warmth 90 s outside; each brick +180 s. At 0: slowed, then downed and carried home after 30 s (half the haul kept).</li><li>Warm spots stop the timer: the ring, nest craters, warm halts, the Tractor, trains.</li><li>Pressure 1 (6 min) needs 2 bricks; Pressure 5 (12 min) needs 4 and a coat. Bricks gate Pressure, not every trip.</li><li>No timer before T3.</li></ul></div></details>
+  <details><summary><span class="tier">6</span><span class="name">Weapons</span><span class="chev">›</span><span class="hrs sub">made at the factory</span></summary>
+    <div class="body"><div class="scroll"><table><thead><tr><th>Weapon</th><th>Ammo / fuel</th><th>Note</th></tr></thead><tbody>
+      <tr><td>Rivet gun</td><td>Rivets (1 bar → 10)</td><td>From T4</td></tr>
+      <tr><td>Blowtorch</td><td>Coal; lamp oil from T7</td><td>Side 2</td></tr>
+      <tr><td>Boiler cannon</td><td>Shells</td><td>T6+, needs Nickel</td></tr>
+      <tr><td>Steam charge</td><td>2 plate + 1 coal</td><td>Breaks walls and Knockers</td></tr>
+      <tr><td>Bolt turret</td><td>Rivets</td><td>Runs dry after ~60 s (no permanent turrets)</td></tr>
+    </tbody></table></div></div></details>
+  <details><summary><span class="tier">7</span><span class="name">Vehicles</span><span class="chev">›</span><span class="hrs sub">moving warm spots</span></summary>
+    <div class="body"><ul><li><b>Tractor</b> (side 2): carries the Master, the haul and warmth.</li><li><b>Tank engine</b> (T8): the Line between base, camp and outposts.</li><li><b>Armoured train</b> (T11): deep raids.</li></ul></div></details>
+  <details><summary><span class="tier">8</span><span class="name">Call-down stock</span><span class="chev">›</span><span class="hrs sub">loadout before a sortie</span></summary>
+    <div class="body"><p>Power Stroke, Service Crate, Magneto and the rest cost parts per charge. Pick 3–4 slots before you go out; the pouch adds slots.</p></div></details>
+</div></div>
+
+<div class="sec"><h2>How they gate each other</h2>
+  <div class="scroll"><table><thead><tr><th>Band</th><th>Factory gates the raid by…</th><th>Raid gates the factory by…</th></tr></thead><tbody>
+    <tr><td>Side 1 · T1–T3</td><td>Rivets, the first bricks</td><td>Salvage for the first gear</td></tr>
+    <tr><td>Side 2 · T4–T6</td><td>The Tractor; more bricks</td><td>Fittings for Patterns; Nickel</td></tr>
+    <tr><td>Side 3 · T7–T9</td><td>Trains to reach seams</td><td>Graphite, Mica; Fittings for the Line</td></tr>
+    <tr><td>Side 4 · T10–T12</td><td>The armoured train</td><td>Relics; rare ore for the load</td></tr>
+  </tbody></table></div>
+</div>
+<p class="note">Rates are Systems' first pass (Factory and raid numbers v01); names and lore are GM's, all proposed.</p>
+</section>
+</div>
+
+<script>
+(function(){
+  var views={"progression":"view-progression","factory-raid":"view-factory-raid"};
+  function show(){
+    var k=(location.hash||"").replace("#","");
+    if(!views[k]) k="progression";
+    for(var v in views){
+      document.getElementById(views[v]).hidden=(v!==k);
+      var t=document.getElementById("tab-"+v);
+      if(v===k) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current");
+    }
+  }
+  window.addEventListener("hashchange",function(){show();window.scrollTo(0,0);});
+  show();
+})();
+</script>

@@ -42,7 +42,7 @@ E("meltdown", null, 1); await Task.Delay(300); sb.Append("hint now: '" + GrandEn
 UnityEngine.ScreenCapture.CaptureScreenshot(outBase + "_hint.png");
 await Task.Delay(400);
 var eng = GrandEngine.EngineCore.I;
-sb.Append($"tier0={GrandEngine.Pacing.Tier0} loadNeed='{eng.LoadNeed}' canIgnite={eng.CanIgnite} mine={GrandEngine.GameState.MineTime} eat={GrandEngine.Tune.BurnEat} grace={GrandEngine.Tune.CoolGrace}\n");
+sb.Append($"tier0={GrandEngine.Pacing.Tier0} loadNeed='{eng.LoadNeed}' canIgnite={eng.CanIgnite} mine={GrandEngine.GameState.MineTime} eat={GrandEngine.Tune.BurnEat} hot_margin={GrandEngine.EngineCore.HotMargin}\n");
 // PASS: every step line advances, done=True after research, all unlocks True, no exception in the console
 sb.Append("PASS if: steps advance 1..12 in order, done=True, belt/drill/inserter/lab/wall all True\n");
 System.IO.File.WriteAllText(outBase + ".txt", sb.ToString());

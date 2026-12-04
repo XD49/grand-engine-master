@@ -18,6 +18,13 @@ namespace GrandEngine
         bool Calm => stray && Knobs.GetI("stray_biters", 0) == 0;
         public Vector3? guardAt; // the herald Knocker: holds this spot by the first nest, goes for the Driver who comes close // raider: part of a raid (the raid report counts these) // biter (Build A item 8): goes for the Driver from any range
         public float chargeT; // a Knocker that is hit charges the Driver
+        // Locked fight-knocker-charge-tell (director 2026-12-02): before the charge the Knocker stands for fight_knocker_charge_tell_s
+        // while Sound's three-knock clip plays (Sfx.KnockerTell, 3D on the Knocker), and Fight.OnKnockerTell fires (hook only: the director
+        // turned down a HUD flare). The knocks are in the clip at KnockAt times; here they only drive the body lunge.
+        public float tellT; int knocksDone;
+        public static float TellS => Mathf.Max(0f, Knobs.Get("fight_knocker_charge_tell_s", 0.6f));
+        public const int TellKnocks = 3;
+        public static float KnockAt(int i, float tell) => tell * i / TellKnocks; // knock i plays this long after the tell starts (0, 1/3, 2/3)
         public const float ChargeTime = 3f, ChargeKnock = 9f;
         public static float ChargeHit => Knobs.Get("fight_knocker_charge_hit", 30f);
         public int side;
@@ -33,7 +40,21 @@ namespace GrandEngine
         int engineBites;
         Transform body, sack;
         Renderer[] rends; Material[] mats;
-        static Material white, lantern, bruteEye;
+        static Material white, lantern, bruteEye, tellM;
+        // co-op plan (host-authoritative): the one place an enemy picks the player it goes for. One Driver today;
+        // with more players this becomes the nearest (or the biggest threat), decided on the host.
+        public static Engineer Target(Vector3 from) => Engineer.I;
+        // Readable tells: during a Siphon or Knocker wind-up and the Knocker's charge knocks the whole body glows hot
+        // (fight_tell_glow = its brightness, 0 = off). Pure visual, local to each player.
+        bool tellOn;
+        void Tell(bool on)
+        {
+            float k = Knobs.Get("fight_tell_glow", 3f);
+            if (on && k <= 0f) return;
+            if (on && !tellM) { tellM = Prim.Emissive(new Color(1f, 0.35f, 0.15f)); tellM.SetColor("_EmissionColor", new Color(1f, 0.3f, 0.1f) * k); }
+            tellOn = on;
+            if (flashT <= 0) Unflash();
+        }
 
         public int Cap => brute ? 12 : Knobs.GetI("siphon_carry", 8);
         // sys-fight-numbers-v1 (Helldivers research, locked 2026-12-02): health, hits and speeds as fight_* knobs
@@ -41,7 +62,7 @@ namespace GrandEngine
         float Speed => hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
         float HitDmg => brute ? Knobs.Get("fight_knocker_hit", 35f) : Knobs.Get("fight_siphon_hit", 25f);
         float SwingS => brute ? Knobs.Get("fight_knocker_swing_s", 1.4f) : Knobs.Get("fight_siphon_swing_s", 1f);
-        float windT = -1f, backT; // Siphon strike: wind-up (the tell; -1 = none), then back off and come again
+        float windT = -1f, windS = 0.3f, backT; bool winding, smashHit; // Siphon strike: wind-up (the tell; -1 = none), then back off and come again
 
         public static int CountBreach() { int n = 0; foreach (var g in All) if (g && g.breach && !g.fleeing) n++; return n; }
 
@@ -90,6 +111,7 @@ namespace GrandEngine
                 var l = Prim.Shape(PrimitiveType.Sphere, "Lantern", g.body, Vector3.one * 0.26f, new Vector3(0, 1.28f, 0.34f), Color.white);
                 l.GetComponent<Renderer>().sharedMaterial = lantern;
             }
+            if (brute) g.AttachKnockerA();
             if (!hunter) TankBurst.AddTank(g.body, brute); // K1: the tank of stolen fuel on its back
             g.sack = Prim.Shape(PrimitiveType.Cube, "Sack", g.body, Vector3.one * 0.34f, new Vector3(0, brute ? 2.05f : 0.95f, -0.35f), Color.white).transform;
             g.sack.gameObject.SetActive(false);
@@ -110,10 +132,20 @@ namespace GrandEngine
             if (flashT > 0 && (flashT -= dt) <= 0) Unflash();
             lunge = Mathf.MoveTowards(lunge, 0, dt * 4f);
             body.localPosition = new Vector3(0, 0, lunge * 0.5f);
-            var en = Engineer.I; var p = transform.position;
+            var en = Target(transform.position); var p = transform.position;
             bool playerOk = en && !en.Dead;
             float pd = playerOk ? Flat(en.transform.position - p).magnitude : 999f;
             actT -= dt;
+            // the charge tell: stand, face the Driver, knock three times, then charge
+            if (tellT > 0)
+            {
+                float tell = TellS, el = tell - tellT;
+                while (knocksDone < TellKnocks && el >= KnockAt(knocksDone, tell)) { knocksDone++; lunge = 0.35f; }
+                if (playerOk) { var to = Flat(en.transform.position - p); if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to); }
+                tellT -= dt;
+                if (tellT <= 0) { tellT = 0; Tell(false); if (playerOk && hp > 0) { chargeT = ChargeTime; Telemetry.Log("knocker_charge"); } }
+                return;
+            }
             // a charging Knocker rushes the Driver; the first contact hits hard and shoves
             if (chargeT > 0)
             {
@@ -137,12 +169,17 @@ namespace GrandEngine
             }
             // the strike: a short wind-up (crouch + lunge back, the tell), then the hit if the Driver is still in reach
             float reachM = brute ? 2.3f : 1.5f;
-            if (windT >= 0f)
+            if (winding)
             {
                 windT -= dt; Face(playerOk ? en.transform.position : p + body.forward);
-                body.localScale = new Vector3(1.1f, 0.8f, 1.05f);
-                if (windT > 0f) return;
-                windT = -1f; body.localScale = Vector3.one; actT = SwingS; lunge = 1f; Sfx.Bite();
+                if (anim) { if (!smashHit && windT > -0.6f) return; } // Knocker A: the smash clip's event lands it (0.6 s fallback)
+                else
+                {
+                    float wk = 1f - Mathf.Clamp01(windT / Mathf.Max(0.01f, windS)); // the crouch deepens up to the strike
+                    body.localScale = Vector3.Lerp(Vector3.one, new Vector3(1.15f, 0.72f, 1.05f), wk);
+                    if (windT > 0f) return;
+                }
+                winding = smashHit = false; windT = -1f; Tell(false); body.localScale = Vector3.one; actT = SwingS; lunge = anim ? 0f : 1f; Sfx.Bite();
                 if (playerOk && pd < Knobs.Get(brute ? "fight_knocker_lunge_m" : "fight_siphon_lunge_m", brute ? 3f : 2.2f)) { en.Hurt(HitDmg); Telemetry.Log("raider_hit", "kind", brute ? "knocker" : "siphon", "dmg", HitDmg); }
                 if (!brute) backT = Knobs.Get("fight_siphon_backoff_s", 1.2f);
                 return;
@@ -150,7 +187,11 @@ namespace GrandEngine
             if (playerOk && pd < reachM && !Calm)
             {
                 Face(en.transform.position);
-                if (actT <= 0) windT = Knobs.Get(brute ? "fight_knocker_windup_s" : "fight_siphon_windup_s", brute ? 0.45f : 0.3f);
+                if (actT <= 0)
+                {
+                    windS = windT = Knobs.Get(brute ? "fight_knocker_windup_s" : "fight_siphon_windup_s", brute ? 0.45f : 0.3f); winding = true; smashHit = false; Tell(true);
+                    if (anim) PlayAnim("smash", Knobs.Get("fight_knocker_smash_sync", 1f) >= 1f ? Mathf.Clamp(smashEvtS / windS, 0.5f, 4f) : 1f); // the clip's hit frame lands at the end of the wind-up
+                }
                 return;
             }
             if (guardAt.HasValue && !fleeing)
@@ -354,7 +395,8 @@ namespace GrandEngine
             if (hState == 1) // the tell: crouch, head glows, hiss
             {
                 hT -= dt;
-                body.localScale = new Vector3(1.08f, 0.7f, 1.05f);
+                float hk = 1f - Mathf.Clamp01(hT / Mathf.Max(0.01f, Knobs.Get("hunter_pounce_tell_s", 0.5f)));
+                body.localScale = Vector3.Lerp(new Vector3(1.04f, 0.85f, 1f), new Vector3(1.12f, 0.62f, 1.05f), hk); // coils deeper to the leap
                 Face(p + hTo); // the aim is locked when the tell starts: a dash during the tell dodges
                 if (hT <= 0f)
                 {
@@ -483,7 +525,7 @@ namespace GrandEngine
             if (i < 0) return;
             if (!headMat) headMat = mats[i];
             mats[i] = on ? glowHead : headMat;
-            if (flashT <= 0) r.sharedMaterial = mats[i];
+            if (flashT <= 0 && !tellOn) r.sharedMaterial = mats[i];
         }
 
         Building PickChew(Vector3 p, Building ahead)
@@ -576,13 +618,18 @@ namespace GrandEngine
         public void Hit(float dmg, Vector3 dir)
         {
             hp -= dmg;
-            flashT = 0.07f;
+            flashT = Knobs.Get("fight_hit_flash_s", 0.08f);
             for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = white;
-            if (!brute && !Pouncing) transform.position += Flat(dir).normalized * 0.12f;
-            else if (chargeT <= 0 && !fleeing && hp > 0) { chargeT = ChargeTime; Telemetry.Log("knocker_charge"); }
+            if (!brute && !Pouncing) transform.position += Flat(dir).normalized * Knobs.Get("fight_hit_push_m", 0.12f);
+            else if (chargeT <= 0 && tellT <= 0 && !fleeing && hp > 0)
+            {
+                float tell = TellS;
+                if (tell <= 0f) { chargeT = ChargeTime; Telemetry.Log("knocker_charge"); }
+                else { tellT = tell; knocksDone = 0; Tell(true); if (anim) PlayAnim("hit_react", 1f); Sfx.KnockerTell(gameObject); Telemetry.Log("knocker_tell", "s", tell); Fight.OnKnockerTell?.Invoke(transform.position, tell); }
+            }
             if (hp <= 0) Kill(false);
         }
-        void Unflash() { for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = mats[i]; }
+        void Unflash() { for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = tellOn ? tellM : mats[i]; }
 
         public void Retreat() { breach = false; fleeing = true; }
 
@@ -646,5 +693,57 @@ namespace GrandEngine
         }
 
         void OnDestroy() { All.Remove(this); Fight.ReleasePounce(this); }
+
+        // ---------------- Knocker A (Art/Creatures/KnockerA, via Resources/Creatures/KnockerA.prefab) ----------------
+        // Swaps the brute's grey-box for the animated model. The collider (1.6 x 2 x 1.4) stays as it was; the model is scaled
+        // to fight_knocker_model_m tall (it is authored ~5.4 m). fight_knocker_model 0 = keep the grey box.
+        Animator anim; float smashEvtS = 1f; string animState = ""; Vector3 animLastP;
+        static GameObject knockerA; static bool knockerATried;
+        void AttachKnockerA()
+        {
+            if (Knobs.Get("fight_knocker_model", 1f) < 1f) return;
+            if (!knockerATried) { knockerATried = true; knockerA = Resources.Load<GameObject>("Creatures/KnockerA"); }
+            if (!knockerA) return;
+            for (int i = body.childCount - 1; i >= 0; i--) DestroyImmediate(body.GetChild(i).gameObject); // the grey box goes
+            var m = Instantiate(knockerA, body, false); m.name = "KnockerA";
+            m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.identity; m.transform.localScale = Vector3.one;
+            var rs = m.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) { Destroy(m); return; }
+            var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            float k = Knobs.Get("fight_knocker_model_m", 2.2f) / Mathf.Max(0.1f, b.size.y);
+            m.transform.localScale = Vector3.one * k;
+            m.transform.localPosition = new Vector3(0f, -(b.min.y - transform.position.y) * k, 0f); // feet on the ground
+            anim = m.GetComponent<Animator>();
+            if (!anim) return;
+            m.AddComponent<KnockerAEvents>().g = this;
+            foreach (var c in anim.runtimeAnimatorController.animationClips)
+                if (c.name == "smash") foreach (var e in c.events) if (e.functionName == "Smash") smashEvtS = e.time;
+            animLastP = transform.position; PlayAnim("idle", 1f);
+        }
+        void PlayAnim(string st, float speed)
+        {
+            if (!anim) return;
+            animState = st; anim.speed = speed;
+            if (st == "smash" || st == "hit_react") anim.Play(st, 0, 0f); else anim.CrossFadeInFixedTime(st, 0.15f);
+        }
+        public void OnSmash() { if (winding) smashHit = true; } // the smash clip's hit frame
+        void LateUpdate()
+        {
+            if (!anim) return;
+            float dt = Time.deltaTime; if (dt <= 0f) return;
+            float v = Flat(transform.position - animLastP).magnitude / dt; animLastP = transform.position;
+            if (winding || tellT > 0f) return; // the smash or the hit react is playing
+            if ((animState == "smash" || animState == "hit_react") && anim.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f) return;
+            bool walk = v > 0.3f;
+            if (walk && animState != "walk") PlayAnim("walk", 1f);
+            else if (!walk && animState != "idle") PlayAnim("idle", 1f);
+            if (walk) anim.speed = Mathf.Clamp(v / Knobs.Get("fight_knocker_walk_clip_ms", 1.8f), 0.5f, 3f); // feet keep up with the ground
+        }
+    }
+
+    // receives the Knocker A smash clip's import event (frame 30) and hands it to its Gleaner
+    public class KnockerAEvents : MonoBehaviour
+    {
+        public Gleaner g;
+        public void Smash() { if (g) g.OnSmash(); }
     }
 }

@@ -171,7 +171,7 @@ notes = ("Is it procedural? Yes (B, C): the frozen ground is a mask in the groun
          "Engine activity and day/night: B follows the engine's reach (which faces are open, which stage). C later multiplies it by a smoothed engine warmth, so a stall lets the frost creep in. Night waits for the parked sky cycle.",
          "Frost does nothing new to play (Systems): it is look only, but it shows the build line: thawed = powered = buildable. Frozen veins keep their locked rule; their own crust (v09) stays inside the 1 m pad.",
          "Team pick (Art + Systems + LD): B. LD: it is exactly the locked build-line quarter, and it melts from the face, where the player works first. A is the fallback if a ground mask has to wait (Systems: cheapest now).",
-         "Open: ring 1 fans past the diagonals, so some ring-1 patches sit in a sealed quarter's frost (they are outside power there anyway). Clamp ring 1 to 90 deg, or keep them as sealed-side reward? (GM / Systems).")
+         "Settled: ring 1 fanned past the diagonals into sealed quarters (LD); Systems clamps its spread to +-45 deg, so every ring-1 patch sits in its own face's quarter.")
 for j, s in enumerate(notes):
     d.text((16, y0 + CH + 12 + j * 25), s, font=F(15, False), fill=(TXT, TXT, TXT, CY, GREY)[j])
 p = os.path.join(IMG, "Art - Frozen ground options %s.png" % VER); card.save(p); print("WROTE", p)

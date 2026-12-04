@@ -80,9 +80,23 @@ These are shown over a building in the world, one icon per building. **The worst
 - The states come from fields the buildings already have (buffer counts, power, fuel).
 - The priority order and the 1.5 s grace live in one place.
 
-## 4. M1 card (2026-12-02, late)
+## 4. M1 card: ui-hotbar-icons-m1 (redone 2026-12-02, office)
+
+> **Decided (director, 2026-12-02): Q1 = A, flat steel slots. Q2 = OUT: the Rack and the Combo arm leave M1 (11 kinds).** The 64 px PNGs are exported to `tools/ui-mockups/export/hotbar-m1-64px/` (made by `tools/ui-mockups/export_icons.py`). Spec section 9F is locked to match. Art redraws the icons in the PS2 look later, with the same names and slots.
 Picture: `reports/board/img/UI Designer - Hotbar icons M1 card.png` (script `tools/ui-mockups/icons2.py`).
-- **The set for M1 has 11 icons.** The Rack and the Combo arm are out, since the burn card hand is gone and combos are parked.
-- **Card question: how are the slots finished?**
-  - **A (recommended): flat steel slots, as locked in HUD v1.** The Coder ships the drafts as 64 px PNGs now, and Art redraws them in the PS2 look later.
-  - **B: bolted brass-rim plates.** These are closer to the forged world, but noisier at the screen edge, and the bolts crowd the key number and the count.
+
+**Card title:** Hotbar icons for M1: how the slots are finished, and two icons to decide
+**Summary:** 11 icons cover what M1 builds. Two more, the Rack and the Combo arm, have no job in M1 right now, so the card asks about them separately.
+
+**Question 1. How should the hotbar slots look?** (Both show the locked hotbar on the bottom edge with the 8 px margin.)
+- **A (recommended): flat steel slots, as in HUD v1.** This is the quietest option, and the icons carry the read. The Coder ships these drafts as 64 px PNGs now; Art redraws them in the PS2 look later without changing the slots.
+- **B: bolted brass-rim plates.** These are closer to the forged-steel world, but busier at the screen edge, and the bolts crowd the key number and the count.
+
+**Question 2. The Rack and the Combo arm in M1: keep them or take them out?** No default; the director decides.
+- **Out for M1 (11 kinds):** the build menu and the hotbar show only what M1 uses. Both come back when their feature returns (a new job for the Rack, or combos unparked).
+- **Keep (13 kinds):** both stay in the build menu and can go on the hotbar. The Rack has no job in M1 until it gets a new one (it fed the burn card hand, which is gone). The Combo arm stays locked while combos are parked (`Combos = false`).
+
+**After the answer:**
+- **Q1 = A:** the Office Lead passes the 64 px PNG export to the Coder.
+- **Q1 = B:** UI redoes the slot style in the HUD v1 spec (section 1).
+- **Q2:** UI updates spec section 9F to match the answer.

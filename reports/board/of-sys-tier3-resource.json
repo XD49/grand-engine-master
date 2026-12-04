@@ -1,0 +1,98 @@
+{
+ "dept": "systems",
+ "cards": [
+  {
+   "id": "of-sys-tier3-resource",
+   "title": "Tier 3: the new resource",
+   "question": "What should tier 3's new resource be?",
+   "summary": "Tier 3 'The new resource' is empty today, and research runs out at ~120 min. The plan adds one new resource, a few parts and 8 research steps (about 45 min). Tier 2's 'steel' becomes real: iron smelted while the engine runs hot, but below the red, comes out as steel. Names from GM, all proposed.",
+   "details": [
+    "Timing: tier 3 lands at ~125 min instead of the 210 in tiers.csv (the long plan). Research costs can push it later if wanted.",
+    "Steel (all options): keep the god hot, below the red zone, and iron comes out as steel bars. Steel never pays for pushing into the red.",
+    "Parts (all options): steel plate, the tier 3 material, a heat core, and a great charge from the forge.",
+    "Research columns 6-8: 8 steps, one new thing every ~5 min from ~125 to ~170.",
+    "Clinker is what the locked nest card already promised: the cleared crater gives a new fuel beyond coal.",
+    "Art: recolours of meshes we have (coal lump, ore rock, bar, crater, wreck). Only one small new mesh, a flat plate."
+   ],
+   "table": {
+    "columns": [
+     "",
+     "Clinker",
+     "Liner iron",
+     "Seizer bearings"
+    ],
+    "rows": [
+     [
+      "What",
+      "a fuel",
+      "an ore",
+      "salvage"
+     ],
+     [
+      "Where",
+      "every cleared nest's crater",
+      "deep veins behind side 3",
+      "Seizer wrecks"
+     ],
+     [
+      "Story",
+      "the Siphons' stolen fires fused the ground",
+      "walls of burst god cylinders",
+      "Ancient work, taken back"
+     ],
+     [
+      "Does",
+      "burns hotter: more bars and steel, bigger raids",
+      "smelted only while hot",
+      "used as is"
+     ],
+     [
+      "Supply",
+      "steady while you fight",
+      "steady",
+      "very low"
+     ]
+    ]
+   },
+   "recommended": "clinker",
+   "options": [
+    {
+     "id": "clinker",
+     "label": "Clinker (fuel)",
+     "detail": "Every nest you clear leaves clinker in its crater. Burn it and the engine ships hotter: more bars, fired steel for tier 3, and bigger raids.",
+     "examples": [
+      "Keeps the locked nest promise",
+      "The repeating nests become your supply",
+      "GM and Systems pick"
+     ]
+    },
+    {
+     "id": "liner",
+     "label": "Liner iron (ore)",
+     "detail": "Deep veins behind the third side, mined with the big drill and smelted only while the engine runs hot.",
+     "examples": [
+      "Plain and safe",
+      "The god mends its own bores"
+     ]
+    },
+    {
+     "id": "bearings",
+     "label": "Seizer bearings (salvage)",
+     "detail": "Each Seizer wreck gives bearings. Very scarce, so parts would be cheap.",
+     "examples": [
+      "Big reward for the boss",
+      "Too scarce to carry a tier alone"
+     ]
+    }
+   ],
+   "report": "reports/explore/Systems - Tier 3 content plan.md",
+   "images": [
+    {
+     "file": "reports/board/img/Systems - Tier 3 resource sources.png",
+     "caption": "Where each option's resource comes from, top-down: nest craters / deep veins past side 3 / Seizer wrecks"
+    }
+   ]
+  }
+ ],
+ "needs": "A pick (explore draft, PROPOSED)."
+}

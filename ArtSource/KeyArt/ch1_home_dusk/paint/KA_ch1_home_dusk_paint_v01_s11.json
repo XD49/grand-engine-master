@@ -1,0 +1,16 @@
+{
+ "model": "sd_xl_base_1.0.safetensors + controlnet-depth-sdxl-1.0.fp16.safetensors",
+ "image": "ArtSource/KeyArt/ch1_home_dusk/KA_ch1_home_dusk_depth_v04.png",
+ "cn": "depth",
+ "strength": 0.75,
+ "end": 0.8,
+ "init": true,
+ "init_image": "ArtSource/KeyArt/ch1_home_dusk/KA_ch1_home_dusk_base_v04.png",
+ "denoise": 0.62,
+ "seed": 11,
+ "steps": 30,
+ "cfg": 6.0,
+ "prompt": "concept art painting, PlayStation 2 era game key art, low poly shapes with painted low resolution textures, a huge ancient stepped stone pyramid engine standing alone on a frozen plain at dusk, weathered pale stone blocks and dark cast iron, a great half-buried bronze flywheel on its south face, two arched furnace mouths at its foot glowing deep orange, warm firelight spilling onto thawed brown earth in front of it, frost on the ground further away, a low wall of brown-grey smoke along the whole horizon, inside the smoke the faint giant silhouette of a much larger stepped pyramid, dusk sky from warm orange at the horizon to slate blue above, one small lone figure in a yellow work coat standing at the foot of the stairs, quiet, lonely, vast scale, painterly, muted colours",
+ "negative": "skulls, gothic, candles, latin text, letters, words, watermark, logo, chrome, hot rod, sci-fi panels, neon, high poly, smooth subdivision surfaces, photoreal 4k, glossy modern render, anime, black metal, rust, blurry, motion blur, people crowd, modern buildings, city, trees, snow mountains, text",
+ "seconds": 114.1
+}

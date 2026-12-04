@@ -113,24 +113,86 @@ namespace GrandEngine
         public float FireSpeedNow => Tune.FireSpeed[FireTier];
 
         // v7.3 smelting queue: a shipped burn becomes a batch; bars come out one by one. Ignite again while it runs
-        // (or within CoolGrace seconds of it running dry) and the engine stays hot: each chained batch +HotStep bars.
+        // (or, heat carry-over step 2, while the heat H is still above heat_base + hot_margin) and the engine stays hot:
+        // each chained batch +HotStep bars.
         public class Batch { public readonly List<OreType> bars = new List<OreType>(); public int made; public float t, speed; public int fire, hot; public float Left => (bars.Count - made) * Tune.BarTime / speed - t / speed; }
         public readonly List<Batch> queue = new List<Batch>();
         public int HotLevel { get; private set; }
-        float dryT; bool warm;
-        public bool Warm => queue.Count == 0 && warm;
-        // v8.1 first loop: once lit, an engine left idle goes cold and the machines in its field run at half speed.
-        // It never breaks: ignite it again. Cold comes ColdAfter seconds after the last batch (or burn) ends.
-        public const float ColdAfter = 40f, ColdPower = 0.5f;
+        public static float HotMargin => Knobs.Get("hot_margin", 10f);
+        bool HotHeat => EverLit && !Running && H > HeatBase + HotMargin; // heat carry-over step 2: "keep it hot" = ignite while H is above this
+        public bool Warm => queue.Count == 0 && HotHeat;
+        // v8.1 first loop: once lit, an engine left idle goes cold and the machines in its field run at ColdPower (A1: half speed).
+        // It never breaks: ignite it again.
+        // Heat carry-over A1 step 1 (director 2026-12-03; reports/Systems - Heat carry-over Coder list.md): one heat value H.
+        // While a burn runs H is the rev heat. The ship no longer drops it: H eases to heat_base (half-life heat_half_life_s),
+        // holds, then cooling starts cool_start_s after the ship and H falls to 0 over cool_fade_s. H = 0 is Cold (this replaces
+        // the 40 s ColdAfter timer). A raid pauses the cooling clock. heat_time_scale stretches every time; heat_min_on_min is a
+        // floor on the whole on-time. A meltdown or integrity 0 sets H to 0.
+        // Step 2: the factory lift follows H (LiftFrac; replaces Power's 40 s Surge). Step 3: a re-ignite starts its rev at the
+        // carried heat (StartHeat). Step 4: each ship banks stage luck (Shift.AddLuck).
+        public static float ColdPower => Knobs.Get("cold_power", 0.5f);
         public bool EverLit { get; private set; }
-        public bool Cold => EverLit && !Running && queue.Count == 0 && coldT >= ColdAfter;
-        public float ColdIn => Mathf.Max(0, ColdAfter - coldT);
-        float coldT; bool wasCold;
-        public float CoolIn => Mathf.Max(0, Tune.CoolGrace - dryT);
+        public float H { get; private set; }
+        float hShip, hT, hCoolT; bool hAfter, wasCold; // after a ship: heat at the ship, seconds since, the cooling clock (paused in raids)
+        public static float HeatBase => Knobs.Get("heat_base", 30f);
+        public static float HeatScale => Mathf.Clamp(Knobs.Get("heat_time_scale", 1f), 0.5f, 2f);
+        public static float HalfLife => Mathf.Max(0.1f, Knobs.Get("heat_half_life_s", 15f) * HeatScale);
+        public static float CoolFade => Mathf.Max(1f, Knobs.Get("cool_fade_s", 20f) * HeatScale);
+        public static float CoolStart => Mathf.Max(Knobs.Get("cool_start_s", 190f) * HeatScale, Knobs.Get("heat_min_on_min", 2f) * 60f - CoolFade);
+        public static float OnTime => CoolStart + CoolFade; // a ship to cold, with no raid
+        // H at t seconds after a ship that left hShip, with the cooling clock at coolT (= t when no raid paused it)
+        public static float HeatAt(float hShip, float t, float coolT)
+        {
+            float b = HeatBase, h = b + (hShip - b) * Mathf.Pow(0.5f, t / HalfLife);
+            return Mathf.Max(0f, h * Mathf.Clamp01(1f - (coolT - CoolStart) / CoolFade));
+        }
+        public bool Cold => EverLit && !Running && H <= 0f;
+        public float ColdIn => Running || !hAfter ? 999f : Mathf.Max(0f, OnTime - hCoolT); // seconds until cold (999 when running or already out)
+        public float HeatShip => hShip;
+        public float SinceShip => hAfter ? hT : -1f;
+        public float CoolClock => hAfter ? hCoolT : -1f;
+        public void HeatOut() { H = 0f; hAfter = false; wasCold = true; } // meltdown / integrity 0: out at once (they have their own flash)
+        void HeatTick(float dt)
+        {
+            if (Running) { H = Heat; hAfter = false; wasCold = false; Power.Lift = 0f; return; }
+            if (hAfter)
+            {
+                hT += dt;
+                if (!(Knobs.GetI("cool_pause_in_raid", 1) != 0 && Fight.RaidLive)) hCoolT += dt;
+                H = HeatAt(hShip, hT, hCoolT);
+                if (H <= 0f) { H = 0f; hAfter = false; }
+            }
+            Power.Lift = LiftFrac; // step 2: the factory lift follows H
+            bool cold = Cold;
+            if (cold && !wasCold) { Flash?.Invoke("THE ENGINE WENT COLD   machines at half speed: ignite it to wake the factory", new Color(0.6f, 0.75f, 0.95f)); Telemetry.Log("engine_cold", "since_ship", hT); }
+            wasCold = cold;
+        }
+        // seconds left to ignite and keep it hot: until H falls to heat_base + hot_margin (H(t) = base + (Hs - base) x 0.5^(t / half-life))
+        public float CoolIn => !HotHeat || !hAfter ? 0f : Mathf.Max(0f, HalfLife * Mathf.Log((hShip - HeatBase) / HotMargin, 2f) - hT);
+        // step 2: how much of the ship's lift is left, 1 at the ship -> 0 at base (and below); the factory runs at lerp(1, gear mult, this)
+        public float LiftFrac => Running || !hAfter || hShip <= HeatBase + 0.01f ? 0f : Mathf.Clamp01((H - HeatBase) / (hShip - HeatBase));
+        // step 3: the heat a new rev starts at: base + carry_frac x (H - base), never above RedStart - carry_red_margin; a cold engine starts at idle
+        public float StartHeat => H <= 0f || !EverLit ? Tune.HeatIdle : Mathf.Max(Tune.HeatIdle, Mathf.Min(HeatBase + Knobs.Get("carry_frac", 0.6f) * (H - HeatBase), RedStart - Knobs.Get("carry_red_margin", 8f)));
+        // Playtest 3 item 2 (director 2026-12-03): a running engine idles at idle_rpm on the rev gauge (base heat), up to idle_rpm_hot
+        // at the red start; below base it slows with the heat. HeatRev is that rpm as the needle's x (gauge rpm = P.idle + x (P.red - P.idle)).
+        // idle_rpm 0 = off (the old needle: CatchRev at the catch, falling to 0 off the gas).
+        public static float IdleRpm => Knobs.Get("idle_rpm", 750f);
+        public static float HotRpm => Knobs.Get("idle_rpm_hot", 1400f);
+        public static float GaugeRpm(float x) { var p = RevPreset; return p.idle + x * (p.red - p.idle); }
+        public static float RevAt(float rpm) { var p = RevPreset; return Mathf.Clamp01((rpm - p.idle) / (p.red - p.idle)); }
+        public float HeatRpm(float h)
+        {
+            float b = HeatBase;
+            if (h <= b) return IdleRpm * Mathf.Clamp01(h / Mathf.Max(1f, b));
+            return Mathf.Lerp(IdleRpm, Mathf.Max(IdleRpm, HotRpm), Mathf.Clamp01((h - b) / Mathf.Max(1f, RedStart - b)));
+        }
+        public float HeatRev(float h) => RevAt(HeatRpm(h));
+        // true from the catch until the first Q of the burn: the needle sits at the heat's idle (never 0) and Q takes it from there
+        public bool IdleHold { get; private set; }
         public bool QueueFull => queue.Count >= GameState.QueueCap + EngineTree.QueueBonus;
         public bool Smelting => queue.Count > 0;
         public float QueueLeft { get { float s = 0; foreach (var b in queue) s += b.Left; return s; } }
-        bool Chained => queue.Count > 0 || warm;
+        bool Chained => queue.Count > 0 || HotHeat;
         public int HotNext => Chained ? Mathf.Min(Tune.HotMax, HotLevel + 1) : 0;
         public float HotMult(int lvl) => 1f + EngineTree.HotStep * lvl;
         public float YieldNow => Multiplier * ForgeYield * FireYieldNow * HotMult(HotNext);
@@ -160,23 +222,13 @@ namespace GrandEngine
         {
             if (queue.Count == 0)
             {
-                if (!Running) coldT += dt;
-                bool cold = Cold;
-                if (cold && !wasCold) { Flash?.Invoke("THE ENGINE WENT COLD   machines at half speed: ignite it to wake the factory", new Color(0.6f, 0.75f, 0.95f)); Telemetry.Log("engine_cold"); }
-                wasCold = cold;
-                if (warm)
+                if (HotLevel > 0 && !Running && !HotHeat) // step 2: the heat fell below heat_base + hot_margin before a new ignite
                 {
-                    dryT += dt;
-                    if (dryT >= Tune.CoolGrace)
-                    {
-                        warm = false;
-                        if (HotLevel > 0) { if (!Running) Flash?.Invoke("THE ENGINE COOLED   hot bonus back to 0", new Color(0.6f, 0.7f, 0.8f)); Telemetry.Log("engine_cooled", "hot", HotLevel); }
-                        HotLevel = 0;
-                    }
+                    Flash?.Invoke("THE ENGINE COOLED   hot bonus back to 0", new Color(0.6f, 0.7f, 0.8f)); Telemetry.Log("engine_cooled", "hot", HotLevel, "h", H);
+                    HotLevel = 0;
                 }
                 return;
             }
-            wasCold = false; coldT = 0;
             var b = queue[0];
             b.t += dt * b.speed;
             while (b.t >= Tune.BarTime && b.made < b.bars.Count)
@@ -199,7 +251,7 @@ namespace GrandEngine
             {
                 queue.RemoveAt(0);
                 Telemetry.Log("batch_done", "bars", b.bars.Count, "queue", queue.Count, "hot", b.hot, "fire", b.fire);
-                if (queue.Count == 0) { warm = true; dryT = 0; if (!Running) Flash?.Invoke($"BATCH DONE   ignite within {Tune.CoolGrace:0}s to keep the engine hot", new Color(1f, 0.7f, 0.35f)); }
+                if (queue.Count == 0 && !Running) Flash?.Invoke(Warm ? $"BATCH DONE   ignite within {CoolIn:0}s to keep the engine hot" : "BATCH DONE", new Color(1f, 0.7f, 0.35f));
             }
         }
         readonly Renderer[] rims = new Renderer[4];
@@ -569,12 +621,15 @@ namespace GrandEngine
         public void Ignite()
         {
             if (!CanIgnite) return;
-            EverLit = true; coldT = 0; ShiftSounds.ResetRun(); BurnNo++;
+            float start = StartHeat; // step 3: the rev starts at the carried heat
+            Telemetry.Log("ignite_heat", "start", start, "h", H, "since_ship", SinceShip, "red_start", RedStart);
+            Heat = start;
+            EverLit = true; ShiftSounds.ResetRun(); BurnNo++;
             ceiling = RedStart; // only drawn in the black box (where the red begins)
             grace = RedStart + GraceNow;
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
-            redEmbers = 0; redWarned = false; mendIn = 0;
-            Pushes = 0; Steps = 0; shifts.Clear(); Revving = false; Rev = CatchRev; revThr = 0.6f; bogT = 0f; LastShift = -1; RollWindow(); spooling = false; queuedShift = -1;
+            redEmbers = 0; redWarned = false; // mendIn is NOT cleared here: parts loaded before the ignite mend on the ship (integrity-0 mend path); EndRun clears it
+            Pushes = 0; Steps = 0; shifts.Clear(); Revving = false; IdleHold = IdleRpm > 0f; Rev = IdleHold ? HeatRev(Mathf.Max(Heat, HeatBase)) : CatchRev; revThr = 0.6f; bogT = 0f; LastShift = -1; RollWindow(); spooling = false; queuedShift = -1;
             PerfectStreak = 0; BestPerfect = 0;
             VentsLeft = Tune.VentsPerRun;
             report = new RunReport { ceiling = ceiling, grace = grace, limit = limit, startHeat = Heat, catalysts = Sockets };
@@ -726,7 +781,7 @@ namespace GrandEngine
                 for (int k = 0; k < n; k++) batch.bars.Add((OreType)(f + 3));
             }
             int bv = 0; foreach (var bb in batch.bars) bv += (int)GameState.BarScore(bb);
-            if (forged > 0) { HotLevel = hotNext; queue.Add(batch); warm = false; dryT = 0; Telemetry.Log("batch_add", "bars", forged, "value", bv, "speed", batch.speed, "fire", tier, "hot", hotNext, "queue", queue.Count, "seconds", batch.Left); }
+            if (forged > 0) { HotLevel = hotNext; queue.Add(batch); Telemetry.Log("batch_add", "bars", forged, "value", bv, "speed", batch.speed, "fire", tier, "hot", hotNext, "queue", queue.Count, "seconds", batch.Left); }
             report.forged = forged; report.fireTier = tier; report.bestPerfect = BestPerfect; report.hot = forged > 0 ? hotNext : 0; report.batchValue = bv; report.batchSecs = forged > 0 ? batch.Left : 0; report.oreIn = ForgeIn;
             Power.OnShip(Multiplier);
             Surges.OnShip(Multiplier, tier); // v8: a good ship makes the ground resonate
@@ -739,6 +794,8 @@ namespace GrandEngine
             OnShip?.Invoke(p);
             Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Time.time - burnStart, "ores", oreKinds,
                 "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat, "forged", forged, "output_waiting", output.Count, "fire", tier, "best_perfect", BestPerfect, "hot", HotLevel, "queue", queue.Count);
+            hShip = H = Heat; hT = hCoolT = 0f; hAfter = true; // heat carry-over: the ship keeps the heat (EndRun resets the rev heat)
+            Shift.I?.AddLuck(hShip); // step 4: banked stage luck
             EndRun();
             Sfx.Ship();
             Flash?.Invoke((redline ? "REDLINE" : flameOut ? "FLAMED OUT" : "SHIPPED") + (forged > 0 ? $"   {forged} BARS QUEUED" + (tier > 0 ? "   " + ComboLine.TierName(tier) : "") + (HotLevel > 0 ? $"   HOT x{HotMult(HotLevel):0.00}" : "") : "   no ore: nothing to smelt") + $"   power x{Last.mult:0.##}" + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
@@ -763,6 +820,7 @@ namespace GrandEngine
             GameState.Integrity = Mathf.Max(0, GameState.Integrity - crack); report.crack = crack;
             Telemetry.Log("meltdown", "salvage", salvage, "repair", repair, "fuel", Fuel, "mult", Multiplier, "charges", report.catalysts, "pushes", report.steps.Count, "seconds", Time.time - burnStart, "wrecked", wrecked, "blast", radius, "limit", limit, "grace", grace, "shifts", ShiftLog(), "crack", crack, "integrity", GameState.Integrity, "heat", Heat);
             EndRun();
+            HeatOut(); // heat carry-over: a meltdown puts the engine out
             Flash?.Invoke($"MELTDOWN   the engine cracks -{crack:0}%   BLACKOUT", new Color(1f, 0.3f, 0.2f));
             if (GameState.Integrity <= 0) Shift.I?.EngineDark();
         }
@@ -795,7 +853,7 @@ namespace GrandEngine
             Fuel = 0;
             seen = 0; eatT = 0; handItems = 0;
             forgeIn[0] = forgeIn[1] = forgeIn[2] = 0;
-            Pushes = 0; Steps = 0; Revving = false; Rev = 0; mendIn = 0; spooling = false; queuedShift = -1;
+            Pushes = 0; Steps = 0; Revving = false; IdleHold = false; Rev = 0; mendIn = 0; spooling = false; queuedShift = -1;
             Heat = Tune.HeatIdle;
             Sockets = 0; // catalysts are used up by the burn
             RefreshSockets();
@@ -812,6 +870,7 @@ namespace GrandEngine
             float dt = Time.deltaTime;
             if (beamAt >= 0f && Time.time >= beamAt) FireBeam();
             ProcessQueue(dt);
+            HeatTick(dt);
             StepPop = Mathf.MoveTowards(StepPop, 0, dt * 2.5f);
             ShiftPop = Mathf.MoveTowards(ShiftPop, 0, dt * 1.2f);
             GameState.BestPerMinute = Mathf.Max(GameState.BestPerMinute, GameState.ValuePerMinute);
@@ -827,6 +886,8 @@ namespace GrandEngine
                     // Playtest 1 item 7: the lab's natural curve (studio.html soundTick): the needle climbs fast, then slows toward redline.
                     // Runs every frame of the burn (lab: EN.x is continuous): on the gas it climbs, off it falls.
                     bool gas = Revving;
+                    if (IdleHold && !gas) { Rev = HeatRev(Mathf.Max(Heat, HeatBase)); goto revDone; } // playtest 3: steady at the heat's idle until Q
+                    IdleHold = false;
                     revThr += ((gas ? 1f : 0f) - revThr) * Mathf.Min(1f, dt * 9f / DraftOne.Weight);
                     if (bogT > 0f) bogT -= dt;
                     int gear = Gear; // mid-spool (or with a shift queued) the rev is already in the next gear
@@ -834,6 +895,7 @@ namespace GrandEngine
                     float down = (1f - revThr) * (0.35f + 1.1f * Rev) * 0.9f / DraftOne.Weight;
                     Rev = Mathf.Max(0f, Rev + (up - down) * dt);
                     if (Rev >= 1f) { Rev = 1f; if (gas) ReleaseRev(); }
+                    revDone:;
                 }
                 if (State == EngineState.Burning && contents.Count == 0) { Ship(true); return; }
             }

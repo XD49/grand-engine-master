@@ -1,0 +1,87 @@
+{
+ "dept": "systems",
+ "cards": [
+  {
+   "id": "of-sys-second-hour",
+   "title": "Second hour pacing (minutes 60-120)",
+   "question": "Make the two small timing fixes for the second hour?",
+   "summary": "Using only decided cards, the second hour has two clashes: Knockers join every raid 5 min before nest 3, and the tier 2 breach fight can land on nest 5 or a Seizer march. Two small knobs fix both. The rest holds: research gives something new every ~5 min.",
+   "details": [
+    "~60-65: Knockers in every raid. ~70: nest 3 (first Seizer with 3 feeders). Only 5 min apart today.",
+    "~88: nest 4 (Seizer 250 hp). ~100: tier 2, the second side opens with a breach fight. ~106: nest 5 (Seizer 300 hp).",
+    "The breach and nest 5 (or an ignored Seizer marching) can overlap. If Automation is slow, they very likely do.",
+    "No new enemy type after ~70. That's fine while research and heat upgrades keep landing; the bot run checks it.",
+    "Raid growth: the surge cap (x1.5) is reached ~60 min; after that raids grow with your haul and nests. Keep the cap."
+   ],
+   "table": {
+    "columns": [
+     "Min",
+     "Today",
+     "With the fixes"
+    ],
+    "rows": [
+     [
+      "~60",
+      "-",
+      "Knockers in every raid"
+     ],
+     [
+      "~65",
+      "Knockers in every raid",
+      "-"
+     ],
+     [
+      "~70",
+      "Nest 3",
+      "Nest 3"
+     ],
+     [
+      "~88",
+      "Nest 4",
+      "Nest 4"
+     ],
+     [
+      "~100",
+      "Tier 2 breach",
+      "Tier 2 breach"
+     ],
+     [
+      "~106",
+      "Nest 5 (can hit the breach)",
+      "Nest 5 held 3 min past the breach (~109)"
+     ]
+    ]
+   },
+   "recommended": "all",
+   "options": [
+    {
+     "id": "all",
+     "label": "Both fixes",
+     "detail": "Knockers in every raid 5 min sooner, and nothing new starts during a breach fight or 3 min after.",
+     "examples": [
+      "Every new threat at least 9 min apart",
+      "Nest 5 waits until the breach is done"
+     ]
+    },
+    {
+     "id": "safe",
+     "label": "Breach guard only",
+     "detail": "Keep Knocker timing; only stop nests and marches landing on a breach fight.",
+     "examples": [
+      "Knockers and nest 3 stay 5 min apart"
+     ]
+    },
+    {
+     "id": "wait",
+     "label": "Wait for the bot run",
+     "detail": "Change nothing until the 120-min bot run at home shows the real timings.",
+     "examples": [
+      "Decide after bot batch P2"
+     ]
+    }
+   ],
+   "report": "reports/explore/Systems - Second hour pacing sheet.md"
+  }
+ ],
+ "needs": "A pick (explore draft, PROPOSED)."
+}

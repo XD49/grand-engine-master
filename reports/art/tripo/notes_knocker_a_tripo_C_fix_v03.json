@@ -1,0 +1,40 @@
+{
+ "date": "2026-12-03",
+ "credits": "none: Blender only (CPU clean-up, Eevee renders about 15 s in all). No Tripo or Meshy job.",
+ "smart": {
+  "row_label": "C_smart fixed v03\n(H3.1 Smart Mesh\n+ Blender clean)",
+  "before": {"tris": 4268, "shells": 1, "floaters": 0, "open_edges": 87, "non_manifold": 276},
+  "after": {"tris": 4266, "shells": 1, "floaters": 0, "open_edges": 83, "non_manifold": 272, "holes_left": 41, "fan_edges": 189},
+  "done": "welded seams (8,160 to 2,031 verts), 1 hole filled, imported normals cleared and re-split at 35 deg",
+  "hours": "0.1 h script time (one script, both models); about 0.25 h incl. checks",
+  "lacks": [
+   "41 open slits left: each is 1-5 edges next to a fan edge (3+ faces on one edge, 189 of them) where flat fins (spike plates, rags) meet the body; fill cannot close them, needs a hand fix of the fins (about 1.5 h)",
+   "hammer arm thin and fused to the torso: cut at the shoulder bracket and thicken (about 1 h)",
+   "back sack too big, covers the frame: shrink by hand (about 0.5 h)",
+   "palette repaint + PS2 pass, as for every model"
+  ],
+  "verdict": "already clean: one piece, no floaters, at budget. The clean-up changed little; what is left is form work."
+ },
+ "quad": {
+  "row_label": "C_quad fixed v03\n(P2 quads\n+ Blender clean)",
+  "before": {"tris": 7087, "quads": 2659, "shells": 206, "floaters": 168, "open_edges": 1465, "non_manifold": 1593},
+  "after": {"tris": 4988, "quads": 1554, "shells": 120, "floaters": 96, "open_edges": 285, "non_manifold": 413, "holes_left": 32},
+  "done": "welded touching shells (206 to 196), removed 76 loose bits under 15 cm (bolts, chips), filled 119 of 151 holes, decimated 7,051 to 4,988 tris keeping UV seams, normals re-split at 35 deg",
+  "hours": "0.1 h script time; about 0.25 h incl. checks",
+  "lacks": [
+   "still 120 separate pieces (96 small: spikes and rings that sit on the body, not welded to it): fine for a static prop, but for the rig each must be parented or merged (about 2 h)",
+   "32 big openings left: single-sided plates and rags (51/31/28-edge rims); need a thin solidify or caps (about 1 h, adds tris)",
+   "the decimate turned about 1,100 quads into tris; quads now 1,554 + 1,880 tris",
+   "hammer arm: cut at the shoulder bracket (about 0.5 h: it is already a separate-looking column)",
+   "palette repaint + PS2 pass, as for every model"
+  ],
+  "verdict": "biggest gain from the clean-up and still the sharpest shapes (front plate, slit, back cage), but about 3 h more hand work than C_smart before it can be rigged."
+ },
+ "reading": [
+  "- Both fixed with the same script (reports/art/tripo/fix_knocker_a_tripo_v03.py): weld, drop loose bits under 15 cm, fill small holes, make normals consistent, decimate to 5,000 tris (quad only), smooth by angle 35 deg.",
+  "- C_smart: 4,266 tris, 1 piece, 83 open edges (was 87). It was already clean, so little changed; the new normals make the plates read crisper. Left: 41 small slits at the fins, thin fused hammer arm, big sack.",
+  "- C_quad: 4,988 tris (was 7,087), 120 pieces (was 206), 285 open edges (was 1,465). Keeps the sharpest plate, slit and back cage. Left: 120 pieces to merge or parent, 32 open single-sided plates.",
+  "- Lean: C_smart for the rig (one piece now, about 3 h of form work); C_quad if the sharper look is worth about 3 h more clean-up. Either way: cut the hammer arm, repaint, PS2 pass.",
+  "- No credits spent. A paid Tripo remesh/retopo could seal C_quad into one piece, but it would re-melt the sharp edges we want from it; not asked for."
+ ]
+}

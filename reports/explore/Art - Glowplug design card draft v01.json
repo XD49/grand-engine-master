@@ -1,0 +1,65 @@
+{
+  "id": "art-glowplug-design",
+  "title": "Glowplug: stronger shape (Codex design explore v01)",
+  "question": "Which Glowplug design should Art build next?",
+  "summary": "Same method as the Knocker and the Siphon. Codex drew 8 Glowplug silhouettes in side view; Art picked the 3 that keep the low wedge and read as a hunter that pounces, then had Codex paint them in colour beside our Master, graded to our palette with the PS2 pass. Each one is still a ~3 m four-legged scrap hunter with a stolen spark-plug head whose tip glows orange before it pounces.",
+  "details": [
+    "Must keep (locked or decided): scrap + rust + spikes; body #6A2E28; ~3 m long, ~1.5 m at the shoulder; always four coiled-piston legs; spark-plug head (hex body, threads, tip); the tell: only the plug tip glows #FF7040; pounce 25 damage from 10 m, hp 6; cable tail with copper ends; back fins; hidden breath in its sound.",
+    "Round 1: 8 silhouettes, pure black at one scale beside the Master (1.8 m). Art left out 2 (back hump reads as the Siphon's sack), 3 (too tall, loses the low wedge), 5 (big front = the Knocker's mass), 6 (whip tail, too animal) and 8 (round plates, close to the Knocker).",
+    "Round 2: the 3 picks in colour, side + 3/4, with our Master for scale. Codex base + Art pass: 16 colours, hard pixels, chunky lines.",
+    "Honest note: all three came back as hound shapes; B is less spider-like than asked. The top line (a saw of fins, a level lance head) is what keeps them apart from the other raiders.",
+    "These are ideas, not game assets. The picked design goes back to Blender as a stage 1 model."
+  ],
+  "recommended": "a",
+  "options": [
+    {
+      "id": "a",
+      "label": "A: low wolf, fins on the spine",
+      "detail": "Today's flat arrow with a clear top line: a saw of bent fins from neck to tail, the plug head held low and level like a lance. Closest to today; the safest read.",
+      "examples": [],
+      "images": [
+        {
+          "file": "reports/art/codex/codex_glowplug_design1_artpass_v01.png",
+          "caption": "A, side + 3/4 (Codex base + Art pass)"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "label": "B: splayed and flat",
+      "detail": "Lower between wider legs, the plug head straight out at the Master's chest height: a stinger. Watch: reads close to A.",
+      "examples": [],
+      "images": [
+        {
+          "file": "reports/art/codex/codex_glowplug_design4_artpass_v01.png",
+          "caption": "B, side + 3/4 (Codex base + Art pass)"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "label": "C: long-legged leaper",
+      "detail": "Long front legs and a stretched body, so the pounce reads even standing still; hooks forward, cable tail curled up. Watch: longer than 3 m; the Master came out khaki in this one.",
+      "examples": [],
+      "images": [
+        {
+          "file": "reports/art/codex/codex_glowplug_design7_artpass_v01.png",
+          "caption": "C, side + 3/4 (Codex base + Art pass)"
+        }
+      ]
+    },
+    {
+      "id": "mix",
+      "label": "Mix: say which parts",
+      "detail": "For example A's fin saw on C's long front legs. Write which parts you want.",
+      "examples": []
+    }
+  ],
+  "report": "reports/Art - source log.md",
+  "images": [
+    {
+      "file": "reports/board/img/Art - Glowplug codex design explore v01.png",
+      "caption": "Must keep, today's Glowplug + 8 silhouettes beside the Master, then the 3 picks (Codex base + Art pass)"
+    }
+  ]
+}

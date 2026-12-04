@@ -4,6 +4,8 @@ Systems Designer, 2026-12-01. This page follows the director's pick on `sys-nest
 Picture: `ArtSource/Board/Nest/calldowns_v1.png` (source `make_calldowns_v1.py`).
 Names are GM drafts (Loop names v0, section 5b); they go to the director with the loop-names card.
 
+**12-03: the play times in §2 and §3 are STALE** (they come from the old hours-long curve). The new times are in **§3b, re-timed (PROPOSED)**. §4's Crater Bore and Hot Bulbs are replaced by **Clinker** (DECIDED, tier 3 plan).
+
 **The director's ask, in short:**
 - The cleared nest's crater becomes a new fuel, "instead of coal". It is unlocked later ("second or third phase"), so you go back to the old nest you killed.
 - The nest has very high health. Guns can chip it, but it is where you **first learn the airstrike**: rare, precious, saved for the nest.
@@ -28,7 +30,7 @@ Names are GM drafts (Loop names v0, section 5b); they go to the director with th
 | guard | the herald Knocker at the first nest; later nests get 1–2 Knockers | |
 
 ## 2. The strike arc: from precious to constant
-Rarity comes from **how fast ships fill the stroke charge** and **how many strokes you can hold**. Both grow with tiers through research ("Stroke charge I–V", GM draft). Enemies grow faster still: Knocker packs at tier 4, flyers at tier 5, the Backdraught at tier 6.
+Rarity comes from **how fast ships fill the stroke charge** and **how many strokes you can hold**. Both grow with tiers through research ("Stroke charge I–V", GM draft; **PROPOSED future tech-tree item, not M1**, see §3b). Enemies grow faster still: Knocker packs at tier 4, flyers at tier 5, the Backdraught at tier 6.
 
 | Tier (play time, rough) | Ships per stroke | Stored (max) | Floor between strikes | Strokes per raid, typical | Feel |
 |---|---|---|---|---|---|
@@ -59,6 +61,44 @@ Rarity comes from **how fast ships fill the stroke charge** and **how many strok
 - The **Relief Driver** (respawn) is not on this list. It is automatic, not called.
 - **Turrets check:** SD-015 turned down permanent "turrets anywhere". A timed Magneto that runs dry is a call-down, not a building, so it keeps that rule.
 - **The Service Crate's stroke charge** is a deliberate link: in the mid game, factory shells can top up the precious strike.
+
+## 3b. Re-timed to the current pacing (PROPOSED, 12-03)
+**LOCKED to the Middle column (12-03):** the director picked **Middle** on of-sys-pacing. The times stay **PROPOSED until the bot runs** check them (pacing spec: `Systems - Pacing Middle Coder spec.md`). The Fast column is kept only for reference; it's today's build before the pacing change.
+
+**Tier windows (minutes, estimates):**
+
+| Tier | **Middle (decided)** | Fast (reference) |
+|---|---|---|
+| 1 Automation | 25–100 | 25–100 |
+| 2 Steel and the east | 100–140 | 100–125 |
+| 3 Clinker and the north | 140–215 | 125–175 |
+| 4 Shafts and the west | 215–~290 (content ends) | 175–~220 (content ends) |
+| 5, 6 | not in content yet | not in content yet |
+
+**Roster unlocks** (names: GM's G2 card, **DECIDED** A: Piston Ring, Full Cycle):
+
+| # | Call-down | Old time | Rule kept | **Middle (decided)** | Fast (reference) |
+|---|---|---|---|---|---|
+| 1 | Power Stroke | ~0:50 | first nest (nest 1 spotted) | **~35** | ~35 |
+| 2 | Service Crate | ~4:00 | late tier 2 (locked) | **~130** | ~118 |
+| 3 | Magneto | ~5:00 | early tier 3 | **~150** | ~132 |
+| 4 | Piston Ring (was Gasket Ring) | ~5:30 | mid tier 3 | **~175** | ~150 |
+| 5 | Full Cycle (was Firing Order) | ~9:00 | tier 4, when the west wakes | **~225** | ~185 |
+| 6 | Long Stroke | ~12:00 | tier 5 | held: needs tier 5 | held |
+| 7 | The Waking Stroke | ~16:00 | tier 6 | held: needs tier 6 | held |
+
+- **Full Cycle on the west:** the west breach is when "all four cylinders fire in order" (GM's shared lore). A call-down that lands four strokes in order fits there well.
+- **Long Stroke and Waking Stroke** stay on the roster. They wait for tiers 5–6, which come with the pacing pick, since both Fast and Middle need more tiers.
+- **The strike arc (§2)** moves the same way:
+  - tier 1 runs 35–100: 10 ships per stroke, 2 stored;
+  - tier 2: 6 ships per stroke, 3 stored;
+  - tier 3: 4 ships, 4 stored;
+  - tier 4: 2 ships, 5 stored.
+  - The "constant" rows (tiers 5–6) wait for those tiers.
+  - At a ship every ~40 s in tier 1, a stroke still comes about every 7 min, so the rarity feel holds.
+- **Stroke charge I–V: PROPOSED future tech-tree item, not M1.** It was never briefed and isn't in the build. Today the charge comes from ships (`StrikeCall.OnShip`, `stroke_ship_cap` 2) and hunter kills (`hunter_kill_charge` 0.03), and the store size is fixed in `StrikeCall`. Nothing gets built until the director says so. (Home Lead, 12-03.)
+- **Spacing check (Middle):** the call-downs land ~20–25 min apart in 130–225, so each one is a beat of its own and never doubles up with a pry bar.
+  - Fast squeezes 118–185 to ~15–20 min apart: still fine.
 
 ## 4. Crater fuel (from the director's Warm Crater pick)
 **In Milestone 1:**

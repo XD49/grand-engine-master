@@ -1,0 +1,25 @@
+{
+  "title": "LOGISTICS SHEET 1: LINES - idea only   (Codex base + Art pass)",
+  "note": "GM - Logistics concepts v01, block F. 3/4 view left, top-down game view right, Master 1.8 m. No brass. GM picks A. Art, 2026-12-03. Not a pick.",
+  "out": "reports/board/img/Art - Logistics lines v01.png",
+  "cols": 2,
+  "tile": [700, 466],
+  "items": [
+    {"file": "reports/art/codex/logistics/codex_log_line_a_drag_chain_artpass_v01.png", "label": "LINE A  Drag chain (GM's pick)   TOP-DOWN: CLEAR",
+     "caption": "A low open steel trough; an endless chain along the bottom with bright scraper bars every half metre pushing coal, ore and bars; a sprocket box at each end.",
+     "lore": "GM - Logistics concepts v01, A", "locked": ["L16", "L21"], "draft": ["D7"],
+     "departs": "The items read a little big (about 50-60 cm, not 30 cm)."},
+    {"file": "reports/art/codex/logistics/codex_log_line_b_sled_rail_artpass_v01.png", "label": "LINE B  Sled rail   TOP-DOWN: GOOD",
+     "caption": "Two low rails with a hot steam pipe between them; small iron sleds, one item each, pushed on by puffs of steam from the pipe.",
+     "lore": "GM - Logistics concepts v01, B", "locked": ["L16", "L21"], "draft": ["D7"],
+     "departs": "Reads well, but as Systems said it is busy and reads like a small train. Codex curved the corner instead of a square turn."},
+    {"file": "reports/art/codex/logistics/codex_log_line_c_hook_line_artpass_v01.png", "label": "LINE C  Hook line   TOP-DOWN: WEAK",
+     "caption": "Steel posts every 2 m carry a running cable on pulley wheels; hooks with small baskets, one item each, hang from it.",
+     "lore": "GM - Logistics concepts v01, C", "locked": ["L16", "L21"], "draft": ["D7"],
+     "departs": "READS WEAKLY from top-down: the cable is a thin line and the baskets sit under it. Codex left out the corner. (Systems: free crossing is a no.)"},
+    {"file": "reports/art/codex/logistics/codex_log_line_d_steam_tube_artpass_v01.png", "label": "LINE D  Steam tube   TOP-DOWN: WEAK",
+     "caption": "A thick bolted steel pipe on low cradles with flange rings; round glass windows show the items rushing through; steam at the joints.",
+     "lore": "GM - Logistics concepts v01, D", "locked": ["L16", "L21"], "draft": ["D7"],
+     "departs": "READS WEAKLY from top-down: the items are hidden except in the windows, and the flow direction does not show. Codex added a big steel tower behind it and curved the corner."}
+  ]
+}

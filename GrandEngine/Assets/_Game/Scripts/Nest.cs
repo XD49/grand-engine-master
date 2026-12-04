@@ -52,16 +52,50 @@ namespace GrandEngine
         }
 
         // Retune 2: at least nest_min_dist_m from the Driver, on this side's half of the ground (120 x 120 m).
-        static bool Make(int side)
+        // Item 8 (director 2026-12-02): with the Gasket, the nest digs in outside it, so its raids come through a gate: between
+        // gasket_half_m + nest_gasket_gap_m and map_half_m - nest_edge_m out from the centre, in this side's quarter, and at least
+        // nest_ore_clear_m from any ore. The front still follows the nest (Fronts.Pick).
+        public static bool Range(out float lo, out float hi)
+        {
+            bool gk = Gasket.On;
+            lo = gk ? Gasket.Line + K("nest_gasket_gap_m", 15f) : Mathf.Min(EngineCore.Half + Power.Radius + 10f, 54f);
+            hi = gk ? Layout.MapHalf - K("nest_edge_m", 10f) : 56f;
+            return gk;
+        }
+        public static bool OreClear(Vector3 at, float r)
+        {
+            var c = Grid.ToTile(at); int n = Mathf.CeilToInt(r) + 1;
+            for (int dx = -n; dx <= n; dx++)
+                for (int dz = -n; dz <= n; dz++)
+                {
+                    var t = new Vector2Int(c.x + dx, c.y + dz);
+                    if (!Grid.deposits.ContainsKey(t)) continue;
+                    float ex = t.x - at.x, ez = t.y - at.z; // from the exact spot, not the rounded tile
+                    if (ex * ex + ez * ez < r * r) return false;
+                }
+            return true;
+        }
+        // a spot for a nest on this side, or null (the Driver too close to every try, or no room)
+        public static Vector3? PickSpot(int side, int tries = 40)
         {
             var en = Engineer.I;
-            float min = K("nest_min_dist_m", 60f), near = Mathf.Min(EngineCore.Half + Power.Radius + 10f, 54f);
-            Vector3 at = Vector3.zero; bool found = false;
-            for (int i = 0; i < 40 && !found; i++)
+            float min = K("nest_min_dist_m", 60f), clear = K("nest_ore_clear_m", 8f);
+            bool gk = Range(out float lo, out float hi);
+            for (int i = 0; i < tries; i++)
             {
-                at = Fight.Out(side) * Random.Range(near, 56f) + Fight.Across(side) * Random.Range(-50f, 50f);
-                found = Mathf.Abs(at.x) <= 56f && Mathf.Abs(at.z) <= 56f && (!en || Flat(en.transform.position - at).magnitude >= min);
+                float o = Random.Range(lo, hi);
+                Vector3 at = Fight.Out(side) * o + Fight.Across(side) * (gk ? Random.Range(-o, o) : Random.Range(-50f, 50f)); // gk: inside this side's quarter
+                if (Mathf.Abs(at.x) > hi || Mathf.Abs(at.z) > hi) continue;
+                if (en && Flat(en.transform.position - at).magnitude < min) continue;
+                if (gk && !OreClear(at, clear)) continue;
+                return at;
             }
+            return null;
+        }
+        static bool Make(int side)
+        {
+            var spot = PickSpot(side);
+            bool found = spot.HasValue; Vector3 at = found ? spot.Value : Vector3.zero;
             if (!found) return false;
             var go = new GameObject("Nest");
             go.transform.position = new Vector3(at.x, 0, at.z);
@@ -164,7 +198,7 @@ namespace GrandEngine
             Fight.Attention = Mathf.Max(0f, Fight.Attention - drop);
             if (guard) guard.guardAt = null;
             WarmCrater.Make(at);
-            Fight.Flash($"NEST DESTROYED   BOUNTY +{n} {Ore.Name(t).ToLower()}" + (x3 ? "  x3!" : "") + "   the ground goes quiet", new Color(1f, 0.85f, 0.3f));
+            Fight.Flash("Nest cleared.", new Color(0.8f, 0.8f, 0.8f)); // quiet line (Lead item 6): the bounty is still paid, no odds / x3 on screen
             Fight.Note($"NEST KILLED at the {Fight.SideName(side)} side after {age:0}s; bounty {n} {t}{(x3 ? " (x3)" : "")}; noise -{drop:0}");
             Telemetry.Log("nest_kill", "side", Fight.SideName(side), "age", age, "bounty", n, "x3", x3);
             I = null;

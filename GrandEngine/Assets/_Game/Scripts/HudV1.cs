@@ -96,6 +96,7 @@ namespace GrandEngine
                 if (Fight.BreachT < 0) { line = $"Get to the {side} seal"; bar = -Fight.BreachT / Fight.BreachWarn; }
                 else { line = $"Hold the {side} seal"; bar = Fight.BreachFill; }
             }
+            else if (Power.Dark) line = "The engine is dark: hand-feed it parts, then ship to mend it"; // Locked coder-integrity-0: one line
             else if (Tutorial.Active) { string r = Tutorial.Shown13; line = r != "" ? r : Tutorial.Line; }
             else line = sh ? $"Wake engine stage {sh.index + 2}: smelt {sh.quota:N0} bars" : "";
             float a = Fight.On && !breach ? 0.55f : 1f;
@@ -166,7 +167,7 @@ namespace GrandEngine
             }
             GUI.color = A(CSteelHi, 0.5f); GUI.DrawTexture(new Rect(c.x - R, c.y - R, 2 * R, 2 * R), roundTex);
             GUI.color = A(CHaze, 0.9f); GUI.DrawTexture(new Rect(c.x - R + 2 * s, c.y - R + 2 * s, 2 * R - 4 * s, 2 * R - 4 * s), roundTex); GUI.color = Color.white;
-            float t = e.Smelting ? e.QueueLeft + Tune.CoolGrace : e.Warm ? e.CoolIn : 0f;
+            float t = e.Running || !e.EverLit || e.Cold ? 0f : e.ColdIn; // heat carry-over step 1: the real time until H reaches 0 (was the 20 s keep-hot window)
             string big = e.Running ? "LIT" : t > 0 ? $"{(int)t / 60}:{(int)t % 60:00}" : "COLD";
             string sub = e.Running ? "burning" : t > 0 ? "until cold" : $"coal {e.Count}";
             GUI.Label(new Rect(c.x - R, c.y - 30 * s, 2 * R, 46 * s), big, Txt(40, t > 0 || e.Running ? CHeat : CCold, true, TextAnchor.MiddleCenter));

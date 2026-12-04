@@ -1,0 +1,65 @@
+{
+  "id": "art-seizer-design",
+  "title": "Seizer: stronger shape (Codex design explore v01)",
+  "question": "Which Seizer design should Art build next?",
+  "summary": "Same method as the other raiders. Codex drew 8 Seizer silhouettes; Art picked the 3 that keep the giant's size, the wide seize arms and the round cylinder hump, and that stay clear of the Knocker (upright) and the Siphon (gorilla lean). Codex then painted them in colour beside our Master, graded to our palette with the PS2 pass. Each is still an 8-10 m rust-red siege giant with a hump of dead cylinder heads and a violet firebox in its chest.",
+  "details": [
+    "Must keep (locked or decided): scrap + rust + spikes; body #6A2E28; 8-10 m tall, ~5 m wide, ~9 m long; seize arms ~4 m out to each side; a hump of round dead cylinder heads, never a cube; firebox violet #A86CFF (PROPOSED) as the only light; the Siphons feed it; hidden breath in its sound.",
+    "Round 1: 8 silhouettes, pure black at one scale beside the Master (1.8 m). Art left out 2 and 7 (upright, the Knocker's read; 7 also has one big arm like Knocker A), 6 (leaning on its arms, the Siphon's read), 4 (boxy, cube risk) and 3 (too low for 8-10 m).",
+    "Round 2: the 3 picks in colour, 3/4 side + front, with our Master for scale. Codex base + Art pass: 16 colours, hard pixels, chunky lines.",
+    "The violet firebox reads in all three. Note: the Master came out khaki in the pass; his yellow band is too small to keep at this scale.",
+    "These are ideas, not game assets. The picked design goes back to Blender as a stage 1 model."
+  ],
+  "recommended": "b",
+  "options": [
+    {
+      "id": "a",
+      "label": "A: bull on all fours",
+      "detail": "A long heavy body on four legs, the hump high over the shoulders, arms forward like pincers. Keeps the long body best. Watch: a busy outline, and the arms sit close to the body at rest.",
+      "examples": [],
+      "images": [
+        {
+          "file": "reports/art/codex/codex_seizer_design1_artpass_v01.png",
+          "caption": "A, 3/4 side + front (Codex base + Art pass)"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "label": "B: crab, arms raised",
+      "detail": "A wide low body on many legs, both seize arms raised high and open over the hump: the ~4 m reach is the first thing you see, and no other raider has this outline. Watch: many legs to rig; reads wider than long.",
+      "examples": [],
+      "images": [
+        {
+          "file": "reports/art/codex/codex_seizer_design5_artpass_v01.png",
+          "caption": "B, 3/4 side + front (Codex base + Art pass)"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "label": "C: toad, arms in a ring",
+      "detail": "Crouched wide and low, the arms wrapped forward in a ring like a hug, with the firebox glowing inside: the seize is its whole shape. Watch: the round body risks a blob; the hump must stay tall.",
+      "examples": [],
+      "images": [
+        {
+          "file": "reports/art/codex/codex_seizer_design8_artpass_v01.png",
+          "caption": "C, 3/4 side + front (Codex base + Art pass)"
+        }
+      ]
+    },
+    {
+      "id": "mix",
+      "label": "Mix: say which parts",
+      "detail": "For example B's raised arms on A's long four-legged body. Write which parts you want.",
+      "examples": []
+    }
+  ],
+  "report": "reports/Art - source log.md",
+  "images": [
+    {
+      "file": "reports/board/img/Art - Seizer codex design explore v01.png",
+      "caption": "Must keep, today's Seizer + 8 silhouettes at 9 m beside the Master, then the 3 picks (Codex base + Art pass)"
+    }
+  ]
+}

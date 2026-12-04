@@ -11,6 +11,9 @@ namespace GrandEngine
     //   Groups: each clip voice is followed sample by sample (clip data x its volume); the engine voice adds its own output.
     //   Group levels are taken before the limiter but include its cue-level gain (DraftOne.CueLvl), so they read as dBFS
     //   while the limiter isn't squeezing. "total" is exact: read on the AudioListener after the limiter.
+    //   The engine group is also split (measure only, Lead 2026-12-02, for Sound's shift-cue pick), as extra columns at the end:
+    //   eng_voice (EngineVoice's running sound), eng_oneshot (EngineVoice.PlayOne: ignition, coughs), eng_sfx (Sfx cues in the engine
+    //   group: klink, ship, boom...), eng_shift (ShiftSounds' shift cues). engine_db = the sum of the four.
     // File: <project>/PlaytestLogs/loudness_<time>.csv
     // RunScript() plays one scripted pass: idle (mining), ignition, running (revs and shifts), raid with gun, strike, cold.
     public class LoudLog : MonoBehaviour
@@ -20,10 +23,12 @@ namespace GrandEngine
         public static bool ScriptDone;
         public static string PathNow = "";
         static LoudLog I;
-        class Voice { public AudioSource s; public AudioClip c; public SoundSet.Grp g; public int pos; }
+        public enum Part { Sfx, VoiceOneShot, Shift } // where an engine-group voice comes from (the split columns)
+        class Voice { public AudioSource s; public AudioClip c; public SoundSet.Grp g; public Part p; public int pos; }
         static readonly List<Voice> voices = new List<Voice>();
         static readonly Dictionary<AudioClip, float[]> data = new Dictionary<AudioClip, float[]>();
         static readonly double[] E = new double[4];
+        static readonly double[] EP = new double[3]; // engine group by Part
         static double engE, totE, totT; // audio-thread sums (amplitude^2 x seconds)
         static float winT, startT; static StreamWriter w;
 
@@ -33,12 +38,12 @@ namespace GrandEngine
             I = new GameObject("LoudLog").AddComponent<LoudLog>();
         }
 
-        public static void Track(AudioSource s, SoundSet.Grp g)
+        public static void Track(AudioSource s, SoundSet.Grp g, Part p = Part.Sfx)
         {
             if (!On || !s || !s.clip) return;
             Ensure();
             voices.RemoveAll(v => v.s == s); // the pool reuses sources: the old voice was cut off
-            voices.Add(new Voice { s = s, c = s.clip, g = g, pos = 0 });
+            voices.Add(new Voice { s = s, c = s.clip, g = g, p = p, pos = 0 });
         }
 
         // EngineVoice's filter, on the audio thread: one block's sum of squares (one channel), pre-limiter.
@@ -70,7 +75,8 @@ namespace GrandEngine
                     {
                         float vol = v.s.volume; double sum = 0; int ch = v.c.channels;
                         for (int k = v.pos; k < to; k++) { float x = d[k * ch] * vol; sum += x * x; }
-                        E[(int)v.g] += sum / v.c.frequency / Mathf.Max(0.01f, v.s.pitch);
+                        double e = sum / v.c.frequency / Mathf.Max(0.01f, v.s.pitch);
+                        E[(int)v.g] += e; if (v.g == SoundSet.Grp.Engine) EP[(int)v.p] += e;
                     }
                     v.pos = to;
                 }
@@ -95,8 +101,11 @@ namespace GrandEngine
             sb.Append((Time.unscaledTime - startT).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(',').Append(Phase);
             for (int g = 0; g < 4; g++) sb.Append(',').Append(Db(E[g], winT, cue));
             sb.Append(',').Append(Db(totE, totT));
+            sb.Append(',').Append(Db(engE, winT, cue)).Append(',').Append(Db(EP[(int)Part.VoiceOneShot], winT, cue))
+              .Append(',').Append(Db(EP[(int)Part.Sfx], winT, cue)).Append(',').Append(Db(EP[(int)Part.Shift], winT, cue));
             w.WriteLine(sb.ToString());
             for (int g = 0; g < 4; g++) E[g] = 0;
+            for (int p = 0; p < 3; p++) EP[p] = 0;
             engE = 0; totE = 0; totT = 0; winT = 0;
         }
 
@@ -106,7 +115,7 @@ namespace GrandEngine
             Directory.CreateDirectory(dir);
             PathNow = Path.Combine(dir, "loudness_" + System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture) + ".csv");
             w = new StreamWriter(PathNow, false, new UTF8Encoding(false)) { AutoFlush = true };
-            w.WriteLine("t_s,phase,engine_db,combat_db,factory_db,ui_db,total_db");
+            w.WriteLine("t_s,phase,engine_db,combat_db,factory_db,ui_db,total_db,eng_voice_db,eng_oneshot_db,eng_sfx_db,eng_shift_db");
             w.WriteLine("# set " + (SoundSet.B ? "B" : "A") + ", mix " + (SoundSet.NewMix ? "new" : "old") + ", Sfx.Volume " + Sfx.Volume + ", cue level " + DraftOne.CueLvl + ". Group dB: pre-limiter x cue level. total: final mix after the limiter.");
             startT = Time.unscaledTime; winT = 0;
         }
@@ -131,7 +140,9 @@ namespace GrandEngine
             // ignition: a little coal in, then it catches
             Phase = "ignition";
             for (int i = 0; i < 24; i++) e.AddFuel(OreType.Coal); // enough to run through the raid and strike
+            for (int i = 0; i < 4; i++) e.AddFuel(OreType.Iron); // tier 0 needs ore in the load to ignite (first-10 trial)
             e.Ignite();
+            if (!e.Running) Debug.LogWarning("LoudLog: the engine did not ignite: " + e.IgniteBlock);
             yield return Wait(5f);
             // running: rev up and shift through the gears
             Phase = "running"; t = 0f;

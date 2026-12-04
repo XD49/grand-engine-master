@@ -1,0 +1,44 @@
+﻿- [Grand Engine project](grand-engine-project.md) — concept, doc links, desktop Mechanic Lab (db `lab`), phase plan, Claude Sheet tech tree (2026-11-30)
+- [Latest joint version](grand-engine-latest-version.md) — graybox-v7.4 on main is the last version made with the director; solo work goes on branches
+- [Plans need approval](plan-needs-approval.md) — present any plan and wait for the director's yes before building
+- [One long world](one-long-world.md) — the game is one persistent Factorio-style world, not short runs; big procedural map
+- [Hide casino words](hide-casino-words.md) — design with casino mechanics, but player text uses engine/world words only
+- [Hand-crank progression](hand-crank-progression.md) — approved: tier 0 hand crank, rhythm cranking, stalls, starter upgrade path
+- [Core loop direction](core-loop-direction.md) — first loop: build + tend engine, surprise raids into 3rd person, strike by rev-and-shift; missions later
+- [Artifact db is read-only](artifact-db-readonly.md) — clone db snapshot data before editing; offline tests miss it
+- [Engine draft 1](engine-draft-1.md) — director-locked engine baseline: lab save "1st DRAFT" (vmx3izo30), tag engine-draft-1-final (lab v34)
+- [Engine cut-away camera](engine-camera-cutaway.md) — director picked B framing; F glides the camera in; idea: 4 relic engines in a square (always there, learned not built); ship = beam+explosion sized by gears; plan approved 2026-12-01; relic = 4 straight-4 engines in a plus (vertical pistons, one row each; NOT V8), pulleys to centre, bellhousing+lever at outer ends; director models it from the reference blend + rigging guide; x-ray on F
+- [PS2 art style](ps2-art-style.md) — low poly, 128px realistic PBR textures, forged steel but not near-black
+- [Relic build state](relic-build-state.md) — relic is in the game (f17f125): lever boxes, Mouth_S_1..20, x-ray section shader, glide to the director camera; tools and open items
+- [Context handoff](context-handoff.md) — lead self-clears + grand-engine-wake task wakes it (3 min); session log first; hooks back up chat to chat-log/
+- [Team](team-agents-proposal.md) — 8 roles (Level Designer + UI Designer added 2026-12-02) as own chats (ids inside); rules in reports/Team - how we work.md; Lead commits
+- [UPS power-out](ups-power-out.md) — Power Guard: global hook + ~/.claude/power-guard scripts + Power Guard chat wake chats after a UPS shutdown
+- [Engine-worship lore](engine-worship-lore.md) — ancient civilization worships an Engine God; all names come from engine words
+- [Art density and stages](art-density-and-stages.md) — budgets per metre (texels/m, verts/m); stage 0 mechanic model first, then detail; keep all versions + LODs
+- [Design frame](design-frame-factorio-helldivers.md) — factory ~4x shorter than Factorio, fewer chores and more arcade; half the time Helldivers swarm shooting; both are the references
+- [Game title](game-title.md) — the game is "Grand Engine Master"; role 1 renamed Grand Mechanist (GM for short)
+- [Lead token management](lead-token-management.md) — pace to ~100% weekly by reset; hourly token-watch task messages the Lead; clear big chats (RC off first)
+- [Approval Board](approval-board.md) — director's phone board (v96); Lead seeds cards in db `decisions`, reads answers back (check status=decided!); 12-03: heat A1 built, open asks in session log 2026-12-03-heat-a1-and-office
+- [Cards need visuals](cards-need-visuals.md) — no text-only cards for visual decisions; director wants mockups ("Presentation please")
+- [Milestone 1 loop](milestone-1-loop.md) — (after the factory rebuild, 12-03) first playable POLISHED factory + raid-defence loop before anything else; plan v3 in reports/Lead - Team working plan.md
+- [Game length](game-length.md) — 8-12 h factory + 8-12 h fighting = 16-24 h to wake the engine, then open-ended; east breach ~2 h in, not minute 20
+- [Lock, then build](lock-then-build.md) — approved working plan: lock design before code; tracks first-10 → engine → fight feel; parked list; max 5 answer-first cards
+- [Engine objectives sheet](engine-objectives-sheet.md) — update the engine objectives page with every engine decision, same turn
+- [PC1 bot runs](pc1-bot-runs.md) — bot playtests run on Playtester PC1, which pushes logs to reports/playtest/; pull --rebase --autostash before commits
+- [Models, not code](models-not-code.md) — layout 3D (even grey boxes) comes from LD/Art in Blender; the Coder only imports + logic
+- [Engine face locks 12-02](engine-face-layout-locks.md) — trays A, P2 shelf, stairs in, deck D-in, frost radial-heat revise; lever box card open
+- [Unity editor is the Coder's](unity-editor-is-coders.md) — other roles don't write into GrandEngine/Assets or drive the editor; send scripts and files to the Coder
+- [No cross-talk](no-cross-talk.md) — departments don't discuss/review with each other unless the director asks or it's engine-level gameplay design (2026-12-02)
+- [Coder 2 on PC1](coder-2-pc1.md) — second coder on the PC1 laptop, branch coder2/ore-and-bars, Lead merges; separate files from Coder 1
+- [Coder split + merge check](coder-split-and-merge-check.md) — Coder 1 factory+engine owns shared files, Coder 2 fight on coder2/fight; always test + review before a merge; watch their tokens
+- [Studio status tab](studio-status-tab.md) — board Studio tab: token meters + dept status; hourly job writes meters/state, Lead writes job lines on every hand-off
+- [Lab → Gym → game](lab-gym-game-workflow.md) — approved feel workflow: tune in the Lab, match on a Unity Gym bench (F1), move into the game, lock
+- [Eevee, never Cycles](blender-eevee-standard.md) — Blender renders: Eevee + ray tracing standard; Cycles only if the director says, or for texture baking
+- [Blender renders: Eevee](blender-render-eevee.md) — Eevee + ray tracing standard, never Cycles unless asked; Workbench OK for grey box
+- [Housekeeping needs no OK](housekeeping-no-approval.md) — clear chats after handover, review coder branches without asking; still ask for plans/design/deletions
+- [Office PC / work account](office-pc-work-account.md) — office = GM/Systems/Sound/UI/Art (2D+3D) (depts handed back to home 12-04; office = Coder only till 22:00); CODING moved there 12-03 until Fri 12-04 noon (brief 6); World Book approved w/ changes (art+sound in every chapter, depts cross-check each other); board export for onboarding
+- [Office decisions not applied](office-decisions-not-applied.md) — director's office-studio decisions get locked/logged but not briefed to home coders until the director says
+- [Valheim-size world](valheim-world-size.md) — Valheim-style world, test 3-5 km; Factorio-style outposts; REBUILD FIRST (sim/view split) then Milestone 1, then world
+- [Co-op plan](coop-plan.md) — co-op planned (12-03): host-authoritative; rebuild co-op ready now, networking later
+- [Main POV third person](main-pov-third-person.md) — 3rd person is the main view; iso only for building (12-03)
+- [Rebuild progress](rebuild-progress.md) — sim/view split: GE-rebuild/GE-botrun/GE-coder2 worktrees, Lead commits each day + sends sha, office did plain data + briefs 7-9 (bf39910), third person p1 30db3f1; hand-back Fri 12-04 noon; engine = v03b Open Bore; Lead world-rule calls af46cf1; office Coder till 22:00 12-04 (brief 12 4e1ae53)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace GrandEngine
@@ -9,8 +10,8 @@ namespace GrandEngine
     // It reaches Reach metres out from the wall and runs a little past the engine's corners. Each stage reaches further.
     public static class Power
     {
-        public const float BaseReachOld = 24f, ReachPerStage = 8f, Overhang = 6f, SurgeTime = 40f, BlackoutTime = 25f, BurnReach = 0.06f;
-        public static float Surge, SurgeMult = 1f, Blackout;
+        public const float BaseReachOld = 24f, ReachPerStage = 8f, Overhang = 6f, BlackoutTime = 25f;
+        public static float SurgeMult = 1f, Blackout, Lift; // SurgeMult: the last ship's gear multiplier (the lift's top); Lift 0..1: how much is left (EngineCore sets it from the heat H each frame)
         static readonly LineRenderer[] rings = new LineRenderer[4];
         static float shownR = -1f; static int shownMode = -1, shownSides = -1;
 
@@ -23,17 +24,26 @@ namespace GrandEngine
                 var e = EngineCore.I;
                 if (e && e.Running) return e.Multiplier;
                 if (e && e.Cold) return EngineCore.ColdPower; // v8.1: a cold engine runs the factory at half speed
-                if (Surge > 0) return Mathf.Lerp(1f, SurgeMult, Surge / SurgeTime);
+                if (Lift > 0f) return Mathf.Lerp(1f, SurgeMult, Lift); // heat carry-over step 2: the lift follows the heat H (was a 40 s line); speed only
                 return 1f;
             }
         }
         // how far out from the engine wall the field reaches (shown as "field N m")
         public static float BaseReach => Layout.FieldBase; // layout test bed: field_base_m (24 on today's map)
-        public static float Radius => Shape == 2 ? HeatR - EngineCore.Half : (BaseReach + ReachPerStage * Stage) * (1f + BurnReach * Mathf.Max(0, Level - 1f));
+        public static float Radius => Shape == 2 ? HeatR - EngineCore.Half : BaseReach + ReachPerStage * Stage; // item 7: no burn swell
         // Radial heat (Locked 2026-12-02, Systems' radial heat mechanic): R from the engine centre = heat_base_m + heat_per_stage_m x stage
-        // (+ heat_face_bonus_m per extra open face), x the burn swell. Each open face's own front rolls out from the face at heat_warm_mps
+        // (+ heat_face_bonus_m per extra open face). Each open face's own front rolls out from the face at heat_warm_mps
         // from when it opened (the south face: from the first ignite) until it reaches R. A sealed face is 0 (frozen).
-        public static float HeatR => (Knobs.Get("heat_base_m", 50f) + Knobs.Get("heat_per_stage_m", 15f) * Stage + Knobs.Get("heat_face_bonus_m", 0f) * Mathf.Max(0, EngineCore.SidesOpen - 1)) * (1f + BurnReach * Mathf.Max(0, Level - 1f));
+        // Item 7 (director 2026-12-02, option a): the burn swell is gone, so a ship (Level dropping) never pulls the edge back in.
+        // R is a sum of sources: upgrades and other things add theirs with Power.HeatSources.Add(() => metres). Keep every source
+        // one that never shrinks in play, so R never drops.
+        public static readonly List<System.Func<float>> HeatSources = new List<System.Func<float>>
+        {
+            () => Knobs.Get("heat_base_m", 50f),
+            () => Knobs.Get("heat_per_stage_m", 15f) * Stage,
+            () => Knobs.Get("heat_face_bonus_m", 0f) * Mathf.Max(0, EngineCore.SidesOpen - 1),
+        };
+        public static float HeatR { get { float r = 0f; for (int i = 0; i < HeatSources.Count; i++) r += HeatSources[i](); return r; } }
         static readonly float[] openAt = { -1f, -1f, -1f, -1f }, rf = new float[4];
         static int rfFrame = -1;
         static void TrackOpen()
@@ -95,11 +105,14 @@ namespace GrandEngine
             }
             return false;
         }
-        public static float At(Building b) => !Needs(b) ? 1f : Covers(b.Centre) ? Level : 0f;
+        // Locked coder-integrity-0 (director 2026-12-02, option c): integrity 0 = the engine goes dark, not the end of the run. Every
+        // building stops (machines and belts); walls, chests and the engine itself don't. Mending: hand-fed parts + a ship (EngineCore).
+        public static bool Dark => GameState.Integrity <= 0f;
+        public static float At(Building b) => Dark ? (b is Wall || b is Chest || b is Rack || b is EngineCore ? 1f : 0f) : !Needs(b) ? 1f : Covers(b.Centre) ? Level : 0f;
 
-        public static void OnShip(float mult) { SurgeMult = Mathf.Max(1f, mult); Surge = SurgeTime; }
-        public static void OnMeltdown() { Blackout = BlackoutTime; Surge = 0; }
-        public static void Reset() { Surge = 0; SurgeMult = 1f; Blackout = 0; Creep = 0f; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; for (int s = 0; s < 4; s++) { openAt[s] = -1f; shownRf[s] = -1f; } rfFrame = -1; loggedStage = -1; }
+        public static void OnShip(float mult) { SurgeMult = Mathf.Max(1f, mult); }
+        public static void OnMeltdown() { Blackout = BlackoutTime; Lift = 0f; }
+        public static void Reset() { SurgeMult = 1f; Lift = 0f; Blackout = 0; Creep = 0f; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; for (int s = 0; s < 4; s++) { openAt[s] = -1f; shownRf[s] = -1f; } rfFrame = -1; loggedStage = -1; }
         static readonly float[] shownRf = { -1f, -1f, -1f, -1f };
         static int loggedStage = -1;
         // field_shape 2: one quarter's outline = an arc at radius R (+-45 deg, or where the circle leaves the engine face when R < Half x 1.41)
@@ -234,7 +247,6 @@ namespace GrandEngine
 
         public static void Tick(float dt)
         {
-            Surge = Mathf.Max(0, Surge - dt);
             Blackout = Mathf.Max(0, Blackout - dt);
             Gasket.Tick();
             if (!rings[0]) return;

@@ -1,0 +1,17 @@
+{
+ "label": "Tripo A (concept art, P1)",
+ "row_label": "Tripo A\n(concept art,\nP1 4k)",
+ "credits": "about 2.5 min, 90 credits (50 + 40 seg)",
+ "hammer": "raised, reads well; fused to the torso",
+ "back": "closed body + sack: open frame missing",
+ "colour": "blotchy rust; needs repaint",
+ "rig": "no: arm fused, 58 tiny floaters",
+ "parts_row": "Tripo A\nsegmented\n(part colours)",
+ "reading": [
+  "- Shape: Test A (one 3/4 concept image) holds up from all four cameras: the raised hammer, chains, front plate, slit and claw all read, and it isn't mushy. So Test B (multi-view) was not run.",
+  "- Pose: it keeps the concept's action pose (hammer raised), not a neutral stance. Scaled to 5.0 m to the top of the hammer, so the body is smaller than the other rows.",
+  "- Segmentation (simple, 40 credits) gives 94 parts: 6 big ones (torso+hammer arm, sack, legs x2, hips, claw arm) and 88 small bits (spikes, chains, plate, wheel). The hammer arm is NOT its own part: it is one piece with the torso.",
+  "- Still Blender work: cut the hammer arm off at the shoulder, clean 58 floaters, open the back frame, repaint to the palette and do the PS2 pass.",
+  "- Cost: Tripo 90 credits (Test A 50, more than the 30 the price list suggested for P1; segmentation 40). Balance 2,500 to 2,410. Only the cut-out picture went to Tripo, no text."
+ ]
+}

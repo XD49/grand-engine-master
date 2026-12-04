@@ -1,0 +1,16 @@
+{
+ "model": "RealVisXL_V5.0_fp16.safetensors + controlnet-depth-sdxl-1.0.fp16.safetensors",
+ "image": "ArtSource/Creatures/Seizer/final_v05/FL_seizer_hero_depth_v05.png",
+ "cn": "depth",
+ "strength": 0.6,
+ "end": 0.7,
+ "init": true,
+ "init_image": "ArtSource/Creatures/Seizer/final_v05/FL_seizer_hero_v05.png",
+ "denoise": 0.78,
+ "seed": 11,
+ "steps": 30,
+ "cfg": 5.5,
+ "prompt": "concept art painting, PlayStation 2 era game screenshot, low poly shapes with painted low resolution textures, a giant walking engine block machine creature as tall as a four storey building, a long heavy body of dark rust red riveted plates with a high hump of cylinder heads and short exhaust stacks on top, four thick blued steel piston legs, two long hooked grabbing arms, a riveted darker armour plate on its front, below it a barred furnace door glowing bright violet purple at chest height, the only bright thing on it, violet light spilling on the ground, it pushes between two low grey steel machines with yellow bands, a tiny worker in a grey bolted steel suit with a yellow visor helmet standing in front of it, frozen white ground, a dark steel wall with a yellow stripe behind, dusk sky slate blue, cold desert, muted colours, painterly, vast scale, menacing",
+ "negative": "skulls, gothic, candles, text, letters, words, watermark, logo, chrome, shiny, sci-fi panels, neon, high poly, smooth subdivision, photoreal 4k, glossy modern render, anime, cartoon, blurry, motion blur, crowd, organic flesh, fur, insect legs, trees, grass, city, flame jet, flamethrower, fire beam, hard hat, green light",
+ "seconds": 20.1
+}

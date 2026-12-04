@@ -3,6 +3,8 @@ Grand Mechanist, 2026-12-01. One card that locks the engine; then the Coder buil
 **Locked inputs:** scale **1.5×** to try first (designed to grow to 2×); bars come out of a **Casting Wheel** (M1); the pyramid goes toward **P1 stepped**, with the engine slowly rebuilding from a ruin (director); no glow from below; light from the top (tower caps, apex, beam).
 Director's words: *"I like P1 with the progression idea of how the engine slowly rebuilds; maybe at first it looks more like a ruin. Add more detail and lore on why the design is like this. Watch the wheel in front; make sure it doesn't intersect the front wall."* And: *"each side has one [casting wheel], right? So the input from that side spits out from the same side."*
 
+> **SUPERSEDED layout (2026-12-03, GM):** the layout here (hopper left, output right, one tray) is old. The locked layout is symmetric: twin hopper trays, a centre bar shelf, the Pulpit in the face and stairs from both sides (World Book ch3; trays v06). The lore (§1) and stages (§2) are still read as DRAFT in ch3. The stage strip needs redoing on the locked layout.
+
 ## 1. Why it looks like this (lore)
 - **The Grand Engine is a temple first.** The Ancients built every engine as a place of worship, and the Grand Engine, their masterpiece, is a **stepped pyramid** because their rite was a climb.
 - **Four steps = the four strokes.** A priest climbed in order: **intake** (the bottom step, where fuel is fed), **compression**, **power**, **exhaust** (the top floor). The apex is where the engine's power leaves the world as the beam: the power stroke made visible. Every bar shipped "climbs the steps".

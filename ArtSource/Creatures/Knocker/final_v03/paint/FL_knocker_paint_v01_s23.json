@@ -1,0 +1,16 @@
+{
+ "model": "RealVisXL_V5.0_fp16.safetensors + controlnet-depth-sdxl-1.0.fp16.safetensors",
+ "image": "ArtSource/Creatures/Knocker/final_v03/FL_knocker_hero_depth_v03.png",
+ "cn": "depth",
+ "strength": 0.6,
+ "end": 0.7,
+ "init": true,
+ "init_image": "ArtSource/Creatures/Knocker/final_v03/FL_knocker_hero_v03.png",
+ "denoise": 0.78,
+ "seed": 23,
+ "steps": 30,
+ "cfg": 5.5,
+ "prompt": "concept art painting, PlayStation 2 era game screenshot, low poly shapes with painted low resolution textures, a huge walking block machine creature twice the height of a man, a box body of dark rust red riveted plates with a heavy darker armour plate covered in rivets across its front, one narrow glowing danger red eye slit near the top, iron spikes on its top, short thick blued steel legs, a hydraulic piston ram on one side, a heavy sack on its back, a small worker in a grey bolted steel suit with a yellow band and yellow visor helmet in the foreground left looking up at it, thawed brown earth, frozen white ground, a tall dark steel wall with a yellow stripe behind, dusk sky slate blue, cold desert, muted colours, painterly, menacing, vast scale",
+ "negative": "skulls, gothic, candles, text, letters, words, watermark, logo, chrome, shiny, sci-fi panels, neon, high poly, smooth subdivision, photoreal 4k, glossy modern render, anime, cartoon, blurry, motion blur, crowd, organic flesh, fur, insect legs, trees, grass, city, flame jet, flamethrower, hard hat",
+ "seconds": 20.1
+}

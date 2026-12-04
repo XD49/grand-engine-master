@@ -1,6 +1,6 @@
 # Mechanist: World environment v0 (task #22)
 
-Grand Mechanist, 2026-12-01. Status: **cold world LOCKED** (gm-environment, 2026-12-01; Frostpunk-like is OK; the world turns peaceful at the end). Names updated to God Engines. Builds on the approved Lore whole picture v0.
+Grand Mechanist, 2026-12-01. Status: **cold world LOCKED** (gm-environment, 2026-12-01; Frostpunk-like in concept is OK (a world kept alive by an engine's heat); the look must be our own visual identity, never Frostpunk's (director, 2026-12-03); the world turns peaceful at the end). Names updated to God Engines. Builds on the approved Lore whole picture v0.
 Director's ask: "Can we design the environment too? Are we in a desert? What should this world look like?" Cold is liked; a desert only if it is on purpose.
 Pictures: `reports/board/img/Mechanist - world cross-section.png` (mine, a diagram). Paintings per region come from Art (ComfyUI first look v02).
 
@@ -17,6 +17,7 @@ Pictures: `reports/board/img/Mechanist - world cross-section.png` (mine, a diagr
 ## 3. One rule that everything shows: the warm ring
 - A running engine keeps a **warm ring** around it: thawed ground, dry grass, breath you can't see. Outside it, frost.
 - **It is gameplay you can read at a glance.** If the engine stalls, frost creeps in from the ring's edge within about a minute and the Driver's breath shows. Relight it and the frost pulls back.
+  - **SUPERSEDED (2026-12-02, Systems from the build):** a stall does not bring the frost back; machines just run at half speed. Only a meltdown's 25 s blackout lets the drawn frost creep in (look only), and it pulls back at 2 m/s on relight. See World Book ch1 GAP 6.
 - **Day and night (locked sky cycle):** nights are colder, so frost pushes toward the ring after dark and pulls back at dawn. Dusks are long and orange.
 - **Waking arms grows the ring.** Each side you open pushes the frost line further out, so the player sees their progress in the land itself.
 - **The ring on a clock** (Systems' numbers, Loop v3 + bot runs R1b/R1c, first-time player; the bot is ~30% faster):
@@ -44,6 +45,7 @@ Every one has a **reason to go** (loot or power), a **lore hook**, and a **look 
 | **Flywheel plaza** | Wilds, Deep | A fight arena: a set-piece raid or boss guard; loot after | The Ancients' public squares round a great flywheel | Round paved plaza, a huge flywheel standing on edge in the middle |
 | **Siphon nest** | Deep, edge | Clear it to stop raids from that side; stolen fuel to take back | The Siphons' camps, built from what they stole | Lanterns, patched tents on scrap, heat glow; reads at night |
 | **God Engine temple** | Deep, far landmarks | Late-game goal; the way into the God Engines' story | The temples of the many God Engines, now cold | Huge silhouette on the horizon, seen from Home: gives the map a direction |
+> **OPEN (2026-12-03, GM):** "warm crater" here (a fallen spark) is not the Locked Warm Crater (a cleared nest that becomes a fuel, sys-nest; tier 3 fuel = Clinker, PROPOSED). Both readings are logged in World Book ch4 open item 1. Not fixed here; it waits on that answer.
 - **Spacing rule (draft, Systems to check):** something worth seeing every ~30–60 s of walking; a big landmark always on the horizon.
 - **Before/after:** each point changes after the Awakening (craters cool into lakes, springs become rivers, plazas fill with grass), so the ending shows on the same map.
 

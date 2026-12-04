@@ -1,4 +1,4 @@
-# Board pictures for first look v02 (#21/#22) and palette v2 (#23). Art Director, 2026-12-01.
+# Board pictures for first look v02-v03 (#21/#22) and palette v2 (#23). Art Director, 2026-12-01.
 # Run from the repo root: python tools/comfy/make_board_sheets_v02.py
 # Output: reports/board/img/Art - *.png, 1000 px wide, labelled (never overwritten).
 import os
@@ -66,3 +66,25 @@ for k, (n, h) in enumerate(FIXED):
     d.text((x0 + 48, y + 6), n, font=FS, fill=(235, 232, 225)); d.text((x0 + 48, y + 26), h, font=FS, fill=(170, 168, 160))
 d.text((6, y + 60), "Nothing darker than 0.25 value, even at night (night zenith 0.32). Pictures: SDXL mood paintings, same view.", font=FS, fill=(170, 168, 160))
 save(c, "Art - palette v2 day and night sky.png")
+
+# --- first look v03: the GM's lore notes (fire only in the engine, round not spiky, salt pan, ice lake, edge snow, frost)
+stack([(SD + "FL_home_dusk_v03c_glow.png", "Home at dusk: fire only inside the engine (mouths, pit, stacks), none on the ground"),
+       (SD + "FL_home_stalled_v03b_s2.png", "Home stalled: smooth round engine, frost has taken the ground")], "Art - first look v03 Home dusk and stalled.png")
+stack([(SD + "FL_wilds_A_v03_s2.png", "Wilds A: salt crust lines on the cold desert"),
+       (SD + "FL_strip4_deep_v03_s1.png", "Deep: a frozen coolant lake, open dark water at its centre"),
+       (SD + "FL_strip5_edge_v03_s2.png", "The Last Exhaust: soot-snow drifts over the buried gear and walls")], "Art - first look v03 fixes.png")
+stack([(SD + "FL_strip1_home_v02b_s1.png", "1  Home: tan-grey dust, the engine's warm ring"),
+       (SD + "FL_strip2_outskirts_v02b_s2.png", "2  Outskirts: frozen dirt, dead orchard rows, cart ruts"),
+       (SD + "FL_strip3_wilds_v02_s2.png", "3  Wilds: grey snow, tower ring, a steaming warm crater"),
+       (SD + "FL_strip4_deep_v03_s1.png", "4  Deep: iron plateau, a frozen coolant lake, a rimed giant temple"),
+       (SD + "FL_strip5_edge_v03_s2.png", "5  The Last Exhaust: soot-snow over buried engine parts")], "Art - first look v03 region strip.png")
+
+# --- palette v2, 5th state: deep night with a flashlight and lantern-carrying enemies (Blender lighting mockup, no AI)
+dn = label(fit(FLD + "FL_wilds_deepnight_grey_v01.png"), "Deep night: the flashlight cone and Siphon lanterns are the light; dead towers stay dark")
+DN = [("sky top", "#1C2130"), ("horizon", "#3A4050"), ("moon (faint)", "#9EB2E6"), ("flashlight", "#FFF2D9"), ("lantern", "#FFB04A")]
+c = Image.new("RGB", (W, dn.height + 120), (20, 22, 26)); c.paste(dn, (0, 0)); d = ImageDraw.Draw(c); y = dn.height + 10
+for k, (n, h) in enumerate(DN):
+    x0 = 10 + k * 198; d.rectangle((x0, y, x0 + 44, y + 44), fill=h)
+    d.text((x0 + 52, y + 2), n, font=FS, fill=(235, 232, 225)); d.text((x0 + 52, y + 22), h, font=FS, fill=(170, 168, 160))
+d.text((10, y + 62), "Breaks the 0.25 floor on purpose: only the sky and unlit ground. Lit things stay readable.", font=FS, fill=(170, 168, 160))
+save(c, "Art - palette v2 deep night mockup.png")

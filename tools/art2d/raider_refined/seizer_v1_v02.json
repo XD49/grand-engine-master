@@ -1,0 +1,130 @@
+{
+ "out": "Art - Seizer v1 refined v02.png",
+ "title": "Seizer v1 refined v02: ONE firebox door, low in the chest front. Design sheet and build guide for the Blender model",
+ "sub": "Codex base + Art pass v02 (held lights, 1 texel = 2 px). Idea only. v02 fixes the director's note: the door is in one place in every view. No GPU used. Clean grey views for 3D: reports/art/codex/seizer_v1_views/.",
+ "turnaround": "codex_seizer_v1_turnaround_artpass_v02.png",
+ "pose": "codex_seizer_v1_detail_artpass_v03.png",
+ "crop": [
+  0,
+  290,
+  1536,
+  720
+ ],
+ "view_labels": [
+  "Front (Master 1.8 m)",
+  "Left side",
+  "Back",
+  "3/4 front"
+ ],
+ "label_x": [
+  40,
+  470,
+  880,
+  1200
+ ],
+ "pose_labels": [
+  "The climb: tail tip, along the back, down the chest ladder to the door",
+  "Firebox door close-up (front)"
+ ],
+ "pose_split": 0.687,
+ "marks": [
+  [
+   "turn",
+   250,
+   600,
+   "1"
+  ],
+  [
+   "turn",
+   412,
+   580,
+   "1"
+  ],
+  [
+   "turn",
+   1300,
+   560,
+   "1"
+  ],
+  [
+   "pose",
+   430,
+   730,
+   "1"
+  ],
+  [
+   "pose",
+   1300,
+   640,
+   "1"
+  ],
+  [
+   "pose",
+   905,
+   120,
+   "2"
+  ],
+  [
+   "pose",
+   680,
+   470,
+   "3"
+  ],
+  [
+   "pose",
+   395,
+   520,
+   "3"
+  ],
+  [
+   "pose",
+   306,
+   440,
+   "4"
+  ],
+  [
+   "pose",
+   1125,
+   330,
+   "4"
+  ]
+ ],
+ "hidden": [
+  [
+   960,
+   545,
+   85,
+   80,
+   "1 is on the far side"
+  ]
+ ],
+ "notes": [
+  "1  ONE firebox door, the only violet #A86CFF on it:",
+  "   ~1.5 m wide, centre ~2.3 m up, in the FRONT of the",
+  "   chest, facing forward between the front legs, under",
+  "   the neck. Heavy hinge + latch. Same door in every view:",
+  "   front = full; side = thin edge at the chest front;",
+  "   back = hidden (dashed); 3/4 = on the chest front.",
+  "   No door, vent or violet glow on the flanks, back,",
+  "   tail, cylinder heads or legs.",
+  "2  The climb starts at the tail tip (it can lift).",
+  "3  Planks along the back between the round cylinder",
+  "   heads, over the shoulders, a short ladder down the",
+  "   chest front to the door.",
+  "4  Pale steel couplings ~1.2 m round at the claw roots.",
+  "",
+  "Size (settled): ~9 m long snout to tail tip (tail ~3.5 m),",
+  "  back ~3.5 m, claws raised up to 8-10 m, ~5 m wide.",
+  "Low poly at 4 verts/m (creature rate); 64 px/m textures.",
+  "Palette: body #6A2E28 to #7A3A2E, worn #8A4A3A; iron",
+  "  #3E3A40; planks grey wood; steel couplings. Lights:",
+  "  violet firebox, dim amber eyes, lanterns #FFB04A.",
+  "  No brass, no stripes.",
+  "",
+  "Watch: v01 drew the door on the flank; v01 is kept",
+  "  but superseded. Build from this sheet.",
+  "Watch: Codex drew the claws only ~7 m; build 8-10 m."
+ ],
+ "raw": "codex_seizer_v1_turnaround_v02, codex_seizer_v1_detail_v03",
+ "prompts": "SV3, SV5"
+}

@@ -2,7 +2,10 @@
 
 Grand Mechanist, 2026-12-01. One page: the whole story at a glance, before any detail is made.
 **Locked** = in `Studio - Locked.md`. Everything else is **draft**.
+> **Catch-up 2026-12-02 (office GM):** Knocker and Noise are now marked locked. The Glowplug, the Blow-by, the Gasket and the warm ring are added with their Locked rows. The Backdraught, the Governors, the Vigil, the Awakening and the Sleeper are tagged DRAFT. "Waking Engine" in older text = the Grand Engine.
 Pictures: `reports/board/img/Mechanist - lore timeline.png` and `reports/board/img/Mechanist - lore region map.png`.
+
+> **STALE (12-03, GM):** both pictures are old. The region map still says "the Last Exhaust" (now **the Cold Smoke**, locked gm-edge-name 12-01) and "the Waking Engine" (now **the Grand Engine**). The timeline says "Waking Engine" and "Grand Ignition". Do not use them as they are (ch1 GAP 1, ch2). Region names: see `explore/GM - Region names (G8).md` (on the board).
 
 ## 1. The gods: the God Engines (locked 2026-12-01, gm-who-is-who)
 - **The world's gods are many giant engines, the God Engines**, one at the heart of each holy place. Their heat kept the world warm, their coolant was its rivers, and while they ran the ground gave ore and the fires stayed lit. They never spoke; they ran.
@@ -25,9 +28,13 @@ Pictures: `reports/board/img/Mechanist - lore timeline.png` and `reports/board/i
 - The Ancients are gone: burned in the blast, or scattered into the smoke. Their temples stand cold. **The Grand Engine survived**, because it was built never to break, but no one has known the rites since.
 - **Why raiders now:**
   - The **Siphons** (locked) are scavengers who live in the Cold Smoke and steal fire and metal to survive the cold.
-  - A running engine is the only warm, loud thing in a dead world, so **your engine's noise draws them** (draft name "Noise").
-  - The **Knockers** (draft) are their heavy brutes. The **Governors** (draft) are the Ancients' own guardians, built to stop anyone over-revving the God Engines again. They wake as you do.
-  - The final rush, today's "Dark Tide" (draft name: **the Backdraught**), is the old smoke rolling back in when the first God Engine starts to turn.
+  - A running engine is the only warm, loud thing in a dead world, so **your engine's noise draws them**: the raid meter is **Noise** (locked 12-01, gm-names-v2-1).
+  - The **Glowplugs** (locked 12-01, gm-hunter-name) hunt the Master, not the ore: *"Siphons want your fuel. Glowplugs want your heat."* The Master is the warmest thing outside the engine.
+  - The **Knockers** (locked 12-01, gm-names-v2-1) are their heavy brutes. The **Governors** (**DRAFT**) are the Ancients' own guardians, built to stop anyone over-revving the God Engines again. They wake as you do.
+  - **The Blow-by** (locked look 12-02, art-blowby-look; R3 smoke fronts, ld-raid-routes): raids come as the Cold Smoke leaking in, a dark rolling bank that the Siphons and Glowplugs travel inside. It thins at the warm ring, so they step out of the fog near your base.
+  - The final rush, today's "Dark Tide" (**DRAFT** name: **the Backdraught**), is the old smoke rolling back in when the first God Engine starts to turn.
+- **The Gasket** (locked 12-02, ld-court-r3): the ruined square wall round the Grand Engine's court, 49 m out from each face. It once sealed the god from the world; the Burnout knocked it down to its footing. Raiders come through its ports, and the Master reseals it.
+- **The warm ring** (locked 12-02, heat = build area): the engine's heat shows as thawed ground, starting on the south side. The frost line is also the power line and the build line, and it grows as the engine wakes.
 
 ## 4. The regions, from Home to the edge
 Same rings as the world map plan. The further out you go, the older and grander the ruins, and the more script covers them.
@@ -42,7 +49,7 @@ Same rings as the world map plan. The further out you go, the older and grander 
 ## 5. Where the player fits: waking the God Engines (16–24 h, locked length)
 - **You are a newcomer** who finds the Grand Engine cold and learns its rites by hand: crank, feed, shift, ship. Each skill is a rite the Ancients knew. (Other options, such as "an echo printed by the engine", stay open for later.)
 - **Each opened side wakes one arm** (the breaches). Four arms awake means the Grand Engine runs whole.
-- **The Awakening** (end of the 16–24 h): you turn over the first God Engine, under Home. That brings the Backdraught and the Vigil, a stand on all four fronts at once. Then it catches and the world starts to thaw: warmer, richer, open to explore, and in the end peaceful (director). The other God Engines wait out in the one long world after the ending.
+- **The Awakening** (end of the 16–24 h; the name is **DRAFT**): you turn over the first God Engine, under Home (reveal R2, locked 12-01 gm-god-engine; "the Sleeper" is a **DRAFT** name, parked). That brings the Backdraught (DRAFT) and the Vigil (DRAFT), a stand on all four fronts at once. Then it catches and the world starts to thaw: warmer, richer, open to explore, and in the end peaceful (director). The other God Engines wait out in the one long world after the ending.
 - **The moral thread:** the Ancients' sin was not stopping. Every good ship at the right gear is the virtue, and every meltdown is a small echo of the Great Burnout. At the Awakening you face the same choice they did: push past the redline, or not. (Draft; the ending's details come later.)
 
 ## Parked (director, 2026-12-01: "let's think later", no work now)

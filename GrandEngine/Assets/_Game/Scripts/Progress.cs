@@ -372,12 +372,17 @@ namespace GrandEngine
 
         public static void Reset()
         {
-            BKind[] d = { BKind.Belt, BKind.Inserter, BKind.Chest, BKind.Splitter, BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Rack, BKind.Wall, BKind.Lab }; // v8: the wall takes the combo arm's slot (combos are off)
+            BKind[] d = { BKind.Belt, BKind.Inserter, BKind.Chest, BKind.Splitter, BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Forge, BKind.Wall, BKind.Lab }; // v8: the wall takes the combo arm's slot (combos are off); 9F: the forge takes the rack's
             for (int i = 0; i < 10; i++) Slot[i] = (int)d[i];
         }
 
+        // Spec 9F (locked, director 2026-12-02, card ui-hotbar-icons-m1): the Rack and the Combo arm are out of the hotbar and the
+        // build menu in M1 (the Rack fed the burn card hand, gone; combos are parked). They come back with their feature.
+        public static bool InM1(BKind k) => k != BKind.Rack && k != BKind.Arm;
+
         public static void Set(int i, BKind k)
         {
+            if (!InM1(k)) return;
             for (int j = 0; j < 10; j++) if (Slot[j] == (int)k) Slot[j] = -1;
             Slot[i] = (int)k;
             Telemetry.Log("quickbar_set", "slot", (i + 1) % 10, "kind", k.ToString());

@@ -250,5 +250,64 @@ namespace GrandEngine.Tests
             }
             Assert.IsEmpty(hits, "Casino words in player text:\n" + string.Join("\n", hits));
         }
+        // Item 7 (director 2026-12-02, option a): the power level (burn, surge, ship) no longer swells the heat edge, and the edge is a
+        // sum of sources that later upgrades add to.
+        [Test]
+        public void HeatEdge_IgnoresPowerLevel_AndSumsItsSources()
+        {
+            float s0 = Power.Lift, m0 = Power.SurgeMult;
+            try
+            {
+                Power.Lift = 0f; float flat = Power.HeatR, rad = Power.Radius;
+                Power.Lift = 1f; Power.SurgeMult = 3f; // the level a big burn or a ship's lift gives (heat carry-over step 2: Lift replaces the 40 s Surge)
+                Assert.Greater(Power.Level, 2f, "the surge should lift the power level");
+                Assert.AreEqual(flat, Power.HeatR, 1e-4f, "the heat edge must not swell with the power level");
+                Assert.AreEqual(rad, Power.Radius, 1e-4f, "the field radius must not swell with the power level");
+                Power.HeatSources.Add(() => 7f);
+                try { Assert.AreEqual(flat + 7f, Power.HeatR, 1e-4f, "an added source adds its metres"); }
+                finally { Power.HeatSources.RemoveAt(Power.HeatSources.Count - 1); }
+            }
+            finally { Power.Lift = s0; Power.SurgeMult = m0; }
+        }
+        // Locked coder-integrity-0 (option c): integrity 0 = the engine goes dark. Machines and belts stop (Power.At = 0, the
+        // factor Grid ticks every building with); walls, chests and the engine keep going. Mended above 0, they run again.
+        [Test]
+        public void IntegrityZero_StopsDrillAndBelt_MendRunsThemAgain()
+        {
+            float was = GameState.Integrity;
+            var objs = new List<GameObject>();
+            T Make<T>(string n) where T : Building { var g = new GameObject(n); objs.Add(g); g.transform.position = new Vector3(0, 0, -30); return g.AddComponent<T>(); }
+            try
+            {
+                var drill = Make<Drill>("test drill"); var belt = Make<BeltTile>("test belt");
+                var wall = Make<Wall>("test wall"); var chest = Make<Chest>("test chest");
+                GameState.Integrity = 0f;
+                Assert.IsTrue(Power.Dark, "integrity 0 is dark");
+                Assert.AreEqual(0f, Power.At(drill), "a drill stops while dark");
+                Assert.AreEqual(0f, Power.At(belt), "a belt stops while dark");
+                Assert.AreEqual(1f, Power.At(wall), "walls are unaffected");
+                Assert.AreEqual(1f, Power.At(chest), "chests are unaffected");
+                GameState.Integrity = 5f; // a ship with parts mended it
+                Assert.IsFalse(Power.Dark, "mended above 0 is not dark");
+                Assert.AreEqual(1f, Power.At(belt), "the belt runs again");
+                Assert.AreEqual(Power.Covers(drill.Centre) ? Power.Level : 0f, Power.At(drill), "the drill is back on the normal power rule");
+            }
+            finally { GameState.Integrity = was; foreach (var g in objs) Object.DestroyImmediate(g); }
+        }
+        // Locked fight-knocker-charge-tell: three knocks, spread evenly over the 0.6 s tell, the first at once, all before the charge.
+        [Test]
+        public void KnockerTell_ThreeKnocksSpreadOverTheTell()
+        {
+            Assert.AreEqual(0.6f, Knobs.Get("fight_knocker_charge_tell_s", -1f), 1e-4f, "the tell knob is 0.6 s");
+            Assert.AreEqual(3, Gleaner.TellKnocks);
+            float tell = 0.6f, last = -1f;
+            for (int i = 0; i < Gleaner.TellKnocks; i++)
+            {
+                float k = Gleaner.KnockAt(i, tell);
+                Assert.Greater(k, last, "knocks come in order"); Assert.Less(k, tell, "every knock is before the charge");
+                if (i > 0) Assert.AreEqual(tell / 3f, k - last, 1e-4f, "evenly spread"); last = k;
+            }
+            Assert.AreEqual(0f, Gleaner.KnockAt(0, tell), "the first knock is at once");
+        }
     }
 }

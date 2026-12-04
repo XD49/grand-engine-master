@@ -1,0 +1,21 @@
+{
+  "title": "WHO THE SIPHONS ARE - option A/B/C, idea only   (Codex base + Art pass)",
+  "note": "GM briefs (GM - Who the Siphons are v01). All keep the picked Siphon A silhouette: 1.3 m, hunch, amber lantern stalk, hose snout, sack, rust red #6A2E28. Front 3/4, side, back. Art, 2026-12-03. Not a pick.",
+  "out": "reports/board/img/Art - Who the Siphons are v01.png",
+  "cols": 3,
+  "tile": [640, 427],
+  "items": [
+    {"file": "reports/art/codex/siphons/codex_siphon_who_a_tenders_artpass_v01.png", "label": "A  The last tenders (people)",
+     "caption": "Heirs of the fire-keeper priests: layered rust-red scrap robes and wrappings, no skin showing, a plus scratched off the chest plate, the lantern swinging like a censer, the hose snout as a breathing mask, wrapped hands.",
+     "lore": "GM - Who the Siphons are v01, option A", "locked": ["L22 Siphon A silhouette", "L22 raiders get no stripes", "L24 the plus is scratched off, no faces"],
+     "departs": "The round cowl does not read (head stays hidden in the robe); the scratched plus sits on the chest plate, not a cowl."},
+    {"file": "reports/art/codex/siphons/codex_siphon_who_b_smokeborn_artpass_v01.png", "label": "B  The smoke-born (made by the blast)",
+     "caption": "A hollow rust-red scrap shell with nothing solid inside, brown-black smoke leaking at the seams; the amber lantern the only solid warm thing. Inset: killed, it collapses into a scrap heap with one puff of smoke and the lantern goes dark.",
+     "lore": "GM - Who the Siphons are v01, option B", "locked": ["L22 Siphon A silhouette", "L22 raiders get no stripes"],
+     "departs": ""},
+    {"file": "reports/art/codex/siphons/codex_siphon_who_c_losttenders_artpass_v01.png", "label": "C  The lost tenders (GM pick)",
+     "caption": "The Ancients' small fuel-fetching engines, still running: a hunched pump engine on crank-arm legs, the hump its one cylinder, the hose its fuel line, the lantern its pilot flame. Crooked scrap plates bolted on; a worn dark-iron crankcase shows one faint circle.",
+     "lore": "GM - Who the Siphons are v01, option C", "locked": ["L22 Siphon A silhouette", "L22 raiders get no stripes", "L24 circle only, dark iron, never bronze or brass"],
+     "departs": "The circle mark is faint after the Art pass (it shows best on the raw front view)."}
+  ]
+}

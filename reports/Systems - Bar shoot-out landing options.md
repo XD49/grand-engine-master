@@ -1,5 +1,11 @@
 # Systems: bar shoot-out landing options (2026-12-02)
 
+## Update 2026-12-02: bar openings settled (Systems + GM; Art's gap)
+- **Final: 3 openings in the face at x −3, 0, +3, as built in grey box v08.** The side openings are 0.6 × 0.4 with sill 1.1. **The centre one is the Casting Wheel notch** (x ±1.2, y 1.3–2.2), so before sorting every bar comes off the Wheel. Lore (GM): one wheel gives, through three openings into one gutter. The plain word "mouth" stays.
+- Picked over the one-mouth + gutter variant because it needs no change to the grey box or the code, and the home departments are paused.
+- **Art:** outline v13 keeps the ±3 holes and adds the centre opening (the notch). A brass gutter look behind the openings is optional, Art and GM's call.
+- The Locked row says "a mouth"; three openings are built. That's a wording fix for the Home Lead if wanted.
+
 ## Build check, grey box v08 (office-Systems, 2026-12-02, code read of `BarDrop.cs` + `EngineCore.cs:193`)
 - **Pass: each bar drops from its zone's mouth onto its own zone.** The zone comes from `ShelfZones()` for the newest bar. `BarMouth_Iron/_Any/_Copper` are read from the v08 model, with knob fallbacks. The rest spot is kept inside the zone (side ±0.4, Any ±1.2; with the bar's half-width it stays inside the zone edge at ±1.5). The bar can't land past its rest spot. Lag catch-ups are staggered 0.05 s apart. The cap of 40 on screen is kept.
 - **Pass: the sparks die in the air.** They start from the spout at about 7 m with up speed 5–8 m/s and live 0.9 s, so the lowest spark ends at about 7.5 m, far above the shelf (0.5 m).

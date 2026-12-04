@@ -50,19 +50,30 @@ namespace GrandEngine
         [System.NonSerialized] public List<Reward> picks;
         public System.Action<string, Color> Flash;
 
-        public class Reward { public string name; public System.Action apply; }
+        public class Reward { public string name; public System.Action apply; public Reward big; }
 
+        // Heat carry-over step 4: each reward has a bigger pack. A hot stage turns some offers into their bigger pack (luck, below).
         static readonly Reward[] RewardPool =
         {
-            new Reward { name = "Engine capacity +6", apply = () => GameState.BonusCapacity += 6 },
-            new Reward { name = "2 charges", apply = () => GameState.Catalysts += 2 },
-            new Reward { name = "20 belts", apply = () => GameState.Stock[(int)BKind.Belt] += 20 },
-            new Reward { name = "A free drill", apply = () => GameState.Stock[(int)BKind.Drill] += 1 },
-            new Reward { name = "4 inserters", apply = () => GameState.Stock[(int)BKind.Inserter] += 4 },
-            new Reward { name = "Mend the engine +30%", apply = () => GameState.Integrity = Mathf.Min(EngineTree.IntegrityCap, GameState.Integrity + 30f) },
-            new Reward { name = "Engine tolerance +1", apply = () => GameState.BonusTolerance += 1 },
-            new Reward { name = "4 chests", apply = () => GameState.Stock[(int)BKind.Chest] += 4 },
+            new Reward { name = "Engine capacity +6", apply = () => GameState.BonusCapacity += 6, big = new Reward { name = "Engine capacity +12", apply = () => GameState.BonusCapacity += 12 } },
+            new Reward { name = "2 charges", apply = () => GameState.Catalysts += 2, big = new Reward { name = "4 charges", apply = () => GameState.Catalysts += 4 } },
+            new Reward { name = "20 belts", apply = () => GameState.Stock[(int)BKind.Belt] += 20, big = new Reward { name = "40 belts", apply = () => GameState.Stock[(int)BKind.Belt] += 40 } },
+            new Reward { name = "A free drill", apply = () => GameState.Stock[(int)BKind.Drill] += 1, big = new Reward { name = "2 free drills", apply = () => GameState.Stock[(int)BKind.Drill] += 2 } },
+            new Reward { name = "4 inserters", apply = () => GameState.Stock[(int)BKind.Inserter] += 4, big = new Reward { name = "8 inserters", apply = () => GameState.Stock[(int)BKind.Inserter] += 8 } },
+            new Reward { name = "Mend the engine +30%", apply = () => GameState.Integrity = Mathf.Min(EngineTree.IntegrityCap, GameState.Integrity + 30f), big = new Reward { name = "Mend the engine +50%", apply = () => GameState.Integrity = Mathf.Min(EngineTree.IntegrityCap, GameState.Integrity + 50f) } },
+            new Reward { name = "Engine tolerance +1", apply = () => GameState.BonusTolerance += 1, big = new Reward { name = "Engine tolerance +2", apply = () => GameState.BonusTolerance += 2 } },
+            new Reward { name = "4 chests", apply = () => GameState.Stock[(int)BKind.Chest] += 4, big = new Reward { name = "8 chests", apply = () => GameState.Stock[(int)BKind.Chest] += 8 } },
         };
+
+        // Heat carry-over step 4 (Systems list): luck banked at each ship, luck_per_heat x (heat at the ship - heat_base). At the stage
+        // end each whole 1.0 turns one offer into its bigger pack. Telemetry only: no number, odds or % on screen. luck_per_heat 0 = off.
+        public float Luck { get; private set; }
+        public void AddLuck(float hShip)
+        {
+            float add = Mathf.Max(0f, Knobs.Get("luck_per_heat", 0.01f) * (hShip - EngineCore.HeatBase));
+            Luck += add;
+            if (add > 0f) Telemetry.Log("luck_bank", "add", add, "luck", Luck, "h_ship", hShip, "stage", index + 1);
+        }
 
         public bool Modal => pendingOffer != null || picks != null || over;
         public float Progress => quota <= 0 ? 1 : Mathf.Clamp01(shipped / (float)quota);
@@ -81,7 +92,7 @@ namespace GrandEngine
             index = i;
             timeLeft = 0;
             quota = (long)(Tune.FirstQuota * Pacing.Quota * Mathf.Pow(Tune.QuotaGrowth, i));
-            shipped = 0;
+            shipped = 0; Luck = 0f; // step 4: luck resets each stage
             Omens.Clear();
             Telemetry.Log("stage_start", "index", i + 1, "quota", quota);
             if (i == 0) return; // first shift: calm, learn the loop
@@ -115,6 +126,7 @@ namespace GrandEngine
         void Update()
         {
             Pacing.Tick(Time.deltaTime);
+            if (darkLogged && !Power.Dark) { darkLogged = false; Telemetry.Log("engine_dark_mended", "integrity", GameState.Integrity); } // a ship mended it: everything runs again
             if (over)
             {
                 if (In.Down(K.Confirm)) Restart();
@@ -128,18 +140,23 @@ namespace GrandEngine
             var pool = new List<Reward>(RewardPool);
             picks = new List<Reward>();
             for (int k = 0; k < 3; k++) { int r = Random.Range(0, pool.Count); picks.Add(pool[r]); pool.RemoveAt(r); }
+            int better = Mathf.Min(picks.Count, Mathf.FloorToInt(Luck + 1e-4f)); // step 4: each 1.0 of banked luck = one bigger pack
+            for (int k = 0; k < better; k++) if (picks[k].big != null) picks[k] = picks[k].big;
+            Telemetry.Log("stage_luck", "luck", Luck, "better", better);
             Time.timeScale = 0;
         }
 
-        // Integrity hit 0: the run is over.
+        // Integrity hit 0: the engine goes dark (Locked coder-integrity-0, option c). Not the end of the run: Power.Dark stops every
+        // building until a ship mends integrity above 0. No jump start yet (Systems designs it later). The objective line says what to do.
         public void EngineDark()
         {
-            if (over) return;
-            over = true;
-            EngineTree.GiveCores();
+            EngineCore.I?.HeatOut(); // heat carry-over: integrity 0 puts the heat out
+            if (darkLogged) return;
+            darkLogged = true;
             Telemetry.Log("engine_dark", "stage", index + 1, "runs", GameState.Runs, "meltdowns", GameState.Meltdowns, "researched", Tech.Done.Count);
-            Time.timeScale = 0;
+            EngineCore.I?.Flash?.Invoke("THE ENGINE GOES DARK", new Color(1f, 0.35f, 0.25f));
         }
+        bool darkLogged;
 
         public static void Restart()
         {

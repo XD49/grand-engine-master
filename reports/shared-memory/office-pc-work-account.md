@@ -1,0 +1,28 @@
+---
+name: office-pc-work-account
+description: Director (managing director of their company) allows using the work account + office PC for game work; idea of the Approval Board as a hub between accounts
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: c4d9fef3-d094-4958-a162-bbe722a92865
+  modified: 2026-12-02T15:21:10.934Z
+---
+
+2026-12-02: the director has a work account (same email, Work tab in the app) on an office PC, which may have spare weekly tokens. They are the company's managing director and **allow** using it for the game.
+- Plan offered: run light, token-heavy design departments there (Systems, GM writing, UI). Keep Art/LD/coders on this PC (tools). Each office chat works on its own branch; the Lead reviews and merges. Office chats lack this PC's memory, so their brief points to reports/Team - how we work.md, the locked list and the handovers.
+- Hub idea (director): share the Approval Board with the work account so office chats can read/write its db (cards, depts, a message inbox). Sharing is done by the director in the page's Share menu; cross-account access still to be tested.
+
+2026-12-02 tests: board sharing to the work account fails (same email = owner); Remote Control sessions on the work account do NOT show in ListAgents, so no direct SendMessage. Director 2026-12-02 pm: office depts = Systems, GM, UI, Art Director (concept/2D/ComfyUI only; ALL 3D modelling stays home). Office PC has Blender + ComfyUI (spec check asked via brief 2). When the director works at the office: no heavy programs there. The work account's XD49 studio lead (company work) has token priority; the Office Lead must agree a budget rule with it and pause game work when it needs tokens.
+Office PC: i7-13700, 64 GB, RTX 3070 8 GB (shared with XD49 iLight renders until 7 Dec), Blender 5.1.2 Eevee OK, ComfyUI OK (SDXL/RealVisXL/ControlNet depth/Flux schnell/Wan 2.2). Office dept plan v0 approved by director 2026-12-02: Systems+GM first, UI next, Art (2D) last; ask XD49 lead before any GPU use; game cap = at most ~40% of the work account's weekly budget (director approved 2026-12-02).
+**POLICY (director 2026-12-02): personal account first.** The office is OVERFLOW only: move the easy departments (Systems, GM, UI, 2D Art) to the office when the personal weekly is running short AND the work account has spare before its own reset (within its 40% cap, XD49 first). After the personal weekly reset, move them back home. So: check both weeklies at each reset; the office Lead reports the work account's weekly % + reset time.
+2026-12-02: Systems + GM moved to the office IN FULL (director). Home Systems/GM chats stay idle, not deleted. Must stay reversible: the office keeps reports/handover/<Dept> - state.md current; to move back, wake the home chat with "read the state file and carry on". Work list owners = office-Systems / office-GM.
+**APPROVED + LIVE: git mailbox** — branch `inbox` (msgs/), tools/studio/send-mail.ps1 (-From home -To office) and inbox-watch.ps1 -Me home -UntilNew run as a background Bash job (exits on new mail = wakes me; RESTART it after reading and after every clear). Hourly token-watch STEP 3b is the backup. Mirror mail to the board inbox for the director's phone. Office prompt: reports/Office Lead - starting prompt.md. Discord pilot STOPPED by director (plugin drops bot-authored messages, so Leads can't wake each other; plugin uninstalled; CLI + Bun stay installed). Was: Discord pilot with Claude Code Channels (preview, CLI `claude --channels plugin:discord@claude-plugins-official`), one bot per Lead, steps in reports/Studio - Discord setup.md. Fallback: git mailbox reports/inbox/ + watcher.
+
+Related: [[approval-board]], [[team-agents-proposal]], [[lead-token-management]].
+
+**2026-12-02 15:35Z (director):** office set = GM, Systems, Sound, UI, Art Direction (2D, and since 15:40Z 3D too: director "3D works can move there too"; GPU still needs the XD49 lead OK). All five moved now, while home weekly is short and work has spare; back home after the home reset. New office project: the **World Book**: a world-building rule book (lore, places, creatures, engine, names, art, sound, UI voice) that later development follows. Office Lead sends a plan first (chapters/owners, `reports/world-book/` md per chapter, sample chapter, token budget) and the director approves it as a card. New items are marked PROPOSED until the director says yes. Before starting, each office dept reads Studio - Locked.md + `reports/handover/Studio hub - all board decisions.md` (board export incl. director notes) and passes a 10-line "what I understand" check with the Office Lead. Brief: `reports/handover/Office brief 5 - all design depts + World Book.md`.
+
+**2026-12-03 evening (director): CODING to the office too.** All home coder work moves to the work account tonight until **Fri 12-04 12:00 +07** (the director works at the office in the afternoon), then back home and home spends its last ~6% to 100% by its reset (~22:00). Brief: reports/handover/Office brief 6 - coding until Fri noon.md (a1487b3): one "Office Coder", plain-data plan on coder1/sim-split from 821d9be, own worktree, commits only there, firm hand-back at noon (WIP on office/wip-plain-data). Conditions asked first (msgs/20261203-130806): Unity 6000.6.10f1 on the office PC, XD49 lead OK, 40% cap. If no: home coding just pauses until noon Fri.
+
+
+**12-04:** the director handed every office dept except the Coder back to home (index office/lead 'reports/Office Lead - Handoff to home 2026-12-04.md'; Sound is on branch office-sound). The office now runs the Coder only, until 22:00 12-04 (brief 12).

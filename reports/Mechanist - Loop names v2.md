@@ -6,7 +6,7 @@ Picture: `reports/board/img/Mechanist - names v2 batch 1.png`.
 ## 1. Siphon (locked; shown for completeness)
 - **Lore:** scavengers who live in the smoke at the edge and steal fire and metal to survive the cold. To siphon = to suck fuel out of a tank: that is what they do to your belts and your engine.
 - **Game function:** the swarm enemy. Raids come for your fuel (Noise from shipping draws them); they grab from belts and chests and run, or swarm the engine.
-- **Art idea** (fits Art's grey box): a low four-legged scrap critter, rust red, with a lantern on a stalk and a hose snout (the siphon) it pushes into belts and tanks. In a swarm the lanterns read as a moving string of lights at night.
+- **Art idea** (fits Art's grey box): a hunched scrap thing with a lantern on a stalk (changed 2026-12-02 from "a low four-legged scrap critter": that read like the Glowplug; Art ch5 sheet v02, World Book ch5 GAP 1), rust red, with a lantern on a stalk and a hose snout (the siphon) it pushes into belts and tanks. In a swarm the lanterns read as a moving string of lights at night.
 - On screen: "RAID! 6 Siphons, south side".
 
 ## 2. Knocker (propose)
@@ -14,12 +14,14 @@ Picture: `reports/board/img/Mechanist - names v2 batch 1.png`.
 - **Game function:** the heavy enemy (was "Brute"). Arrives in tier 1's second half; knocks walls down; one perfect Power Stroke kills it. Peak raids are built round them.
 - **Art idea** (fits Art's grey box): a big two-legged block with a glowing slit; give it one piston arm (the knocking ram) that pounds walls. Every step makes a deep knock; the sound is its warning.
 - On screen: "A Knocker is coming, east side". Other options: **Rammer**, **Piston**.
+> **STALE (2026-12-03, GM):** the Knocker numbers and timing are in World Book ch5 (Locked: ~5 m, hp 12, hit 35, charge 6 m/s). The charge tell still has no knob (ch11 C4). The on-screen raid lines are UI's (ch6 card 3, sys-first-raid), not this line.
 
 ## 3. Noise (propose)
 - **Lore:** a running engine is loud, and in a cold, silent world the noise carries. Every ship you send roars out across the desert, and the Siphons follow the sound.
 - **Game function:** the raid meter (design term "Attention"). Only shipping raises it; at 100 a raid starts. Tells the player plainly: ship more = more raids.
 - **Art idea:** sound rings spreading out from the engine on the map; the HUD meter is a sound-wave bar that turns red near 100.
 - On screen: "Noise 72". Other options: **Roar**, **Rumble**.
+> **STALE (2026-12-03, GM):** no number on screen. Noise is a ring on the HUD only, and the word appears in codex text (World Book ch1). The red near 100 follows the danger-only rule.
 
 ## 4. Power Stroke (propose; fixes the "strike" clash)
 - **Lore:** the power stroke is the one stroke of four that drives an engine. The Grand Engine can throw that stroke out as a beam: the Ancients' weapon, a rite.

@@ -1,4 +1,35 @@
-# Coder handover (updated 2026-12-02 ~14:50, before a chat clear)
+# Coder handover (updated 2026-12-03 ~21:00, Coder 1 going idle until Fri 12-04 12:00)
+
+## RESUME HERE (2026-12-03): rebuild, plain-data step next
+- **State:** coder1/sim-split at **821d9be** (pushed). Days 1-12 are merged, plus the day 12 wall check. Day 13 is done: it was the short-shift check, noise, so the bot 60 short range is now 6-12 (1166ac7 on night). Nothing of mine is uncommitted in GE-rebuild except old untracked 12-03 16-15/16-16 playtest files there. Leave those.
+- **Golden check on 789d838:** PASS.
+  - Tests 46 pass, 1 skip; bench identical; tutorial PASS.
+  - bot 20 ×3 is in range. bot 60 ×3 is in range apart from noise.
+  - walls.cs A/B/C OK.
+  - Ranges: reports/explore/Coder 1 - Golden numbers.md.
+- **Next:** the base to plain data. Plan (OK'd by the Lead, option a): reports/explore/Coder 1 - Plain-data base plan.md.
+- **Worktrees:**
+  - D:/Game Dev/GE-rebuild (branch coder1/sim-split): compile, tests, bench, stress.
+  - D:/Game Dev/GE-botrun (detached): bots.
+  - Never open one folder in two editors. `cd` into the project before any `unity` command, and `export UNITY_PROJECT_PATH`.
+- **Commands** (from the project dir):
+  - Compile: `unity recompile . --timeout 400`
+  - Tests: `unity command test run --mode editor --filter GrandEngine.Tests --timeout 500` (expect 46 pass, 1 skip)
+  - From the checkout root: `bash tools/bot/run.sh bench | tutorial | bot 20 8 | bot 60 8 | stress`
+  - Summaries: `python tools/bot/golden.py <txt>`
+  - walls.cs: Play mode, then `unity command script eval "$(cat ../tools/bot/walls.cs)" --timeout 280`
+- **Gotchas for plain data:**
+  - EngineCore must stay a MonoBehaviour. Make the existing plain EngineDock the grid building, and swap the 34 `is EngineCore` checks for one helper.
+  - A plain building doesn't turn Unity-null when removed. Add `b.Alive` (`Grid.Get(b.id) == b`) and use it wherever code relied on `b == null` after a Destroy: Gleaner targets, WreckMarker, cached neighbours, BotPlayer, walls.cs.
+  - Today the views share the building's GameObject (Views.Spawn does AddComponent on b.gameObject). They need their own GO at Grid.ToWorld(origin), so check the view children's positions against the 16-15 view screenshots.
+  - Gleaner.cs 275/276 take from a chest or drill directly, without Version++ or Touch. Make them host calls.
+  - Coder 2's files (Fight, Gleaner, Nest, Fronts, Gasket) get mechanical lines only. List every line for Coder 2's review.
+  - Keep every file's BOM and CRLF. Never commit the URP GlobalSettings asset. The belt rate is locked at 3.24/s (bench B and D steady 3.24).
+  - Eval-script strings: a `\n` written through a bash heredoc can turn into a real newline. Use the Write tool, or `(char)10`.
+  - Player builds work again since 686a356 (Engineer `BotOn` guard). The stress player build is in D:/Game Dev/GE-stressbuild.
+- **Still open after plain data:** the speed fixes for Views/ItemDraw LateUpdate (0.65-0.91 ms per frame) and the gen-0 GC count.
+
+## Older notes (2026-12-02)
 
 ## RESUME HERE (2026-12-02 ~14:50)
 - State: everything I built is COMMITTED by the Lead: 15cd8f5 (Rev Bench phase 1 + HUD rev gauge + continuous revs, F1
@@ -29,6 +60,122 @@ Role now (director split 2026-12-02): FACTORY + ENGINE coder. Coder 2 (PC1) = FI
 Director, HudFight, HudSurges): stay out. I own the shared files (GameState, Knobs/knobs.csv, In, IsoCamera, Hud, Bootstrap,
 Layout, EngineCore, Engineer); Coder 2 may append fight_* rows at the END of knobs.csv only. Queue item 4 (later, after the
 director picks R1/R2): F camera REV view, then B2, then the x-ray.
+
+## NOW (2026-12-02 ~23:20) Lead queue after the restart: 1 v13 DONE, 2 integrity-0 plan SENT (waiting a/b/c + Fight.cs OK), 3 pile spec DONE, 4 sound trims, 5 hotbar icons + fonts
+- All uncommitted (the Lead commits): knobs.csv, BarDrop.cs, HudAlt.cs, PH_EngineOutline_s0_v13.fbx(+meta), shots in reports/playtest/notes/.
+
+## NOW (2026-12-03 ~11:00): RAID WARNING done, waiting for the Lead to commit (Knocker test = c74e81a).
+- Sfx.RaidWarning(side) replaces the retired horn Sfx.Alarm (clip + method removed) at both Fight.cs call sites (first break-in, breach start).
+  Resources/Sfx_engine/raid_warning.wav; 3D source "RaidWarning" at Out(side) x (Half + Power.Radius), y 2, flat rolloff, prio 0, never ducked.
+- Sfx.WindDip: the -16 dB wind envelope (0.1-0.7 s down, back 4.5-5.3 s). No wind bed exists yet; it is the hook.
+
+## Earlier NOW (2026-12-03 ~07:00): KNOCKER A PROD TEST done (test scene only), waiting for the Lead to commit. Playtest 3 = f842d07.
+- Art/Creatures/KnockerA/: KnockerA_anim_v03.fbx (Generic, scale 1, no anim compression, clips idle/walk/smash/hit_react/death,
+  smash event "Smash" at frame 30 = 1.000 s), T_ textures (Point, no mips, uncompressed), M_KnockerA_prod_v01.mat (URP Lit,
+  emission #FF3B2E x3), KnockerA_test.controller. Scene Assets/_Game/KnockerTest.unity (not in build settings) + Scripts/KnockerTest.cs.
+- Live Knocker (Gleaner brute) untouched. Setup/check scripts: scratchpad knocker_setup.cs, knocker_play.cs, knocker_play2.cs.
+- NEXT when the Lead sends the path: raid alarm Sfx.Alarm (Sfx.cs:194) -> the decided raid_warning sound.
+
+## Earlier NOW (2026-12-03 ~04:30): PLAYTEST 3 items 1+2 DONE (after-ship voice + F entry idle), waiting for the Lead to commit.
+- EngineCore: IdleRpm (idle_rpm 750, 0 = off) / HotRpm (idle_rpm_hot 1400 at the red start); HeatRpm(h), HeatRev(h), GaugeRpm(x), RevAt(rpm).
+  IdleHold: from the catch until the first Q the needle sits at HeatRev(max(Heat, base)) (was CatchRev 0.18 then falling to 0 = 205 rpm).
+- FCamCut.HeatSpin: with idle_rpm on, = NeedleSpin(HeatRev(h)) above base, scaled by h/base below (pistons match the needle; no jump at the catch).
+- EngineVoice: after a ship pitch = idle_rpm x (1 + voice_hot_rise x hot share), held voice_hot_hold_s, eased over voice_come_down_s;
+  level ambG = voice_after_gain (0.45) outside the F camera, voice_f_gain (1) while RelicView.ActiveSide >= 0; glide voice_gain_glide_s.
+- F2: third panel "Engine idle + after-ship voice" (7 rows + live needle/voice readout). knobs.csv +8 rows.
+- Checks: tests 31+1 skip; tutorial done=True; bot20 159 bars, 0 meltdowns; Gym numbers in the Lead report (scratchpad pt3check.cs / pt3hot.cs).
+
+## Earlier NOW (2026-12-03 ~03:40): heat carry-over STEPS 2-4 DONE, waiting for the Lead to commit (step 1 = ba2bbca).
+- Step 2: Power.Lift (0..1) set by EngineCore.HeatTick from LiftFrac = (H - base)/(hShip - base); Level = lerp(1, SurgeMult, Lift).
+  Power.Surge/SurgeTime removed (RuleTests HeatEdge test now sets Power.Lift). Keep-hot = HotHeat (H > base + hot_margin);
+  warm/dryT, GameState.CoolGrace, knobs cool_grace_s/_t1_s removed; CoolIn = time until H < base + margin.
+- Step 3: Ignite sets Heat = StartHeat (base + carry_frac (H - base), cap RedStart - carry_red_margin; cold = HeatIdle);
+  telemetry ignite_heat. No extra red arc (the heat dial already shows the red zone).
+- Step 4: Shift.Luck / AddLuck (luck_per_heat), Reward.big packs; stage end turns floor(Luck) offers big; telemetry luck_bank/stage_luck.
+- tools/bot/bot_run.cs + tutorial.cs: cool_grace prints -> hot_margin. F2 heat panel +4 rows.
+- Checks: tests 31+1 skip; tutorial done=True; bots 129 / 146 bars (step 1: 129); luck 3.2-4.1 per stage (always 3 big: too generous);
+  Gym trial 6 shifts: re-ignite 1 s after ship 2/12 melts (start 50.9), 90 s after 0/12 (start 28.4). Bots never re-ignite < 20 s.
+
+## Earlier NOW (2026-12-03 ~02:50): heat carry-over A1 STEP 1 DONE, waiting for the Lead to commit. Step 2+ NOT started.
+- Spec: reports/Systems - Heat carry-over Coder list.md (step 1 + point 8). Piston fix A + 12/18/30 sliders committed (58a81dc); defaults follow 30 / top 6.
+- EngineCore: H (= rev Heat while running; after a ship HeatAt(hShip, t, coolT): base + half-life, cooling from CoolStart over CoolFade,
+  raid pauses the cool clock (Fight.RaidLive), floor heat_min_on_min). Cold = EverLit && !Running && H <= 0 (ColdAfter 40 s gone).
+  HeatOut() on meltdown + Shift.EngineDark (no cold flash for those). ColdPower = knob cold_power. Power's 40 s Surge untouched (step 2).
+- FCamCut.HeatSpin/HeatFollow (piston_heat_follow 3) + RelicRig follow H after the ship; EngineVoice stays alive on H (idle sags
+  below base, cough at cold). HudV1 gauge "until cold" = ColdIn (was the 20 s keep-hot window). F2: second panel with 5 heat
+  sliders + live curve + now marker. knobs.csv: 9 new rows.
+- Trace: ship at H 75.5 -> 58.7 @10 s, 41.4 @30, 32.8 @60, 30.0 @150, cooling 190-210, COLD at 210.0 s. Raid 30 s -> cold +30 s.
+  Tests 31 + 1 skip; tutorial done=True; bot 20 min: 0 colds (was 10), bars 129 (was 138, 1 meltdown).
+
+## Earlier NOW (2026-12-03 ~01:10): piston fix A DONE, waiting for the Lead to commit. Do NOT start heat carry-over (B) or point 8.
+- Files (uncommitted): knobs.csv (piston_idle_tps 0.6, piston_top_tps 4.0, piston_follow 12), FCamCut.cs (NeedleSpin/Follow;
+  running = lerp with the needle, one follow rate both ways; after-ship spin + wind-down unchanged), RelicRig.cs (same, Update -> LateUpdate).
+- Rev Bench (scratchpad pistons2.cs proxies / pistons2r.cs relic built with RelicBuild.Make): follow 12 -> proxies worst 0.090 t/s,
+  shifts 0.087-0.091 s PASS; relic worst 0.146, shifts 0.144-0.157 s (just over). follow 18 -> proxies 0.083 / 0.061 s, relic 0.097 / 0.109-0.119 s, both pass.
+  Offered the Lead piston_follow 18. Tests 31 pass + 1 skip; tutorial bot done=True.
+
+## Earlier NOW (2026-12-03 ~00:20): IDLE. Queue empty; the director is playtesting the pushed build on PC1.
+- Lead committed items 1-4 + LoudLog split (item 8 = 79bdbcb).
+- REVERTED (Lead/director: decisions made with the office studio are not applied yet): snd_shift_cue_db -4 and the per-event
+  shift reward sets. Tree clean. The notes below are kept for when they are approved.
+
+## PARKED (2026-12-03 ~00:15): shift sounds, built then reverted
+- snd_shift_cue_db -4 (new mix): ShiftSounds gear clunk + rev ticks only. Peaks barely moved (A -16.0, B -13.2): the loud layer is the
+  perfect reward chime bonus-2/3 (~10 dB over the clunk). Asked Sound: also cut the rewards (a2), or accept. Scratchpad shiftclips.cs.
+- Locked snd-shift-rewards: SoundSet.Mode 0 Picked (default) / 1 all A / 2 all B; F8 cycles; PlayerPrefs key snd_set_mode.
+  SoundSet.BFor(evt, def) reads knobs snd_shift_good_b 0, snd_shift_perfect_b 0, snd_shift_miss_b 1. SoundSet.B = Mode 2 (other cues A in
+  Picked, like today's default). SetMode(m) for scripts (loudA/loudB use it). Check: scratchpad shiftsets.cs.
+- Raider clips are temporary (director: too comic; Sound redoes them); Sfx.KnockerTellClip swaps.
+- Lead: listener on the Driver, behind low-pass, tell duck = not now (director's ear at the playtest).
+
+## (2026-12-03 ~00:30): Lead's list 1-4 (Knocker clip, LoudLog split, item 7, item 8), all uncommitted, reported
+- 1 Knocker clip: Resources/Sfx_engine/knocker_charge_tell_1p9m.wav (+meta). Sfx.KnockerTell(go) = 3D AudioSource on the Knocker
+  (RaiderSet 3D rule: blend 1, spread 0, doppler 0, prio 0, custom rolloff full to 15 m, -12 dB at 40 m), -4 dB x set-B combat gain,
+  one constant Sfx.KnockerTellClip (size B swaps to knocker_charge_tell). Sfx.Knock() removed. NO HUD flare (director): the hook stays.
+  Not built: Sound's duck (not approved), listener on the Driver + behind low-pass (asked the Lead).
+- 2 LoudLog: Part tag (Sfx / VoiceOneShot / Shift), 4 csv columns at the end (eng_voice/oneshot/sfx/shift). Shift cues peak -15.6 A /
+  -13.3 B while running; voice -25. Office Sound picks (a) cue knob or (c) accept.
+- 3 Item 7: Power.HeatSources (sum of sources; upgrades add), BurnReach gone. Test HeatEdge_IgnoresPowerLevel_AndSumsItsSources.
+  Check: 4 ships, HeatR flat 50 (old formula would swing 6.8 m).
+- 4 Item 8: Nest.Range/OreClear/PickSpot; knobs nest_gasket_gap_m 15, nest_edge_m 10, nest_ore_clear_m 8 (after nest_bounty_max).
+  Band 88.5..110 m in the side's quarter. Check (scratchpad nest50.cs): 400 digs all in band, ore >= 8.0 m, front pulled to the nest.
+- Naming (Locked of-gm-names-3): Gasket openings are 'gates'; 'port' = only the Inspection Port.
+
+## (2026-12-02 ~23:50) after the Lead's long list
+- Committed by the Lead: items 1-6, item 2 (dark engine), dark rule test + BotPlayer.MendDark (bot_dark_at_min test knob), snd_new_engine_run_db -14.3.
+- Uncommitted, sent: item 9 Knocker charge tell (Gleaner tellT/KnockAt, Fight.OnKnockerTell, Sfx.Knock placeholder, knob
+  fight_knocker_charge_tell_s 0.6 at the end of knobs.csv, test KnockerTell_ThreeKnocksSpreadOverTheTell). Tests 30/1, tutorial pass.
+- Waiting: items 7 (heat swell: my pick drop BurnReach) + 8 (nest outside the Gasket, 88.5-110 m) plans at the director;
+  engine-voice peaks: the shift cues (ShiftSounds, snd_new_engine_db) peak over the ignition, not the voice; Sound picks a/b/c.
+- For the big rename pass (Locked code-casino-words, GM's word list): odds on screen at HudBuilding.cs:194 (drill panel "1 in N")
+  and HudSurges.cs:14 ("Surge 1 in N"). Not now.
+- Not now (Lead): HUD-wide font swap, the "TAB  Craft more" prompt. Leave Art's ore v05/v06 files + .meta untracked.
+
+## DONE 2026-12-02 ~23:30: item 5 hotbar M1 icons + fonts (uncommitted)
+- Icons: Resources/UI/Hotbar/ICON_hotbar_<Kind>_v01.png (11, import GUI, uncompressed, no mips). HudWindows.Slot(..., icon): flat steel,
+  icon 44 of 68 px, ran out = 35% + steel "0", count in Barlow Condensed Bold. Used in the hotbar, inventory and craft list.
+- Rack + Combo arm out of M1: Quick.InM1(k); Quick.Set refuses them, a saved slot shows empty, hotkey skips, inventory hides,
+  craft "Engine" tab hidden while empty, Engineer hints gated. Default slot 8 = Forge (was Rack).
+- Fonts: Resources/Fonts (Barlow Condensed 400/600/700 + Big Shoulders Display Black, a static 900 instance cut with fontTools; OFL.txt
+  beside each, README). UiFonts.cs loads them. In use only in the hotbar (counts, key numbers); the HUD-wide swap is a separate job.
+- Not done: icon set proposal 1 "TAB  Craft more" prompt on pressing an empty slot (not in 9F).
+- Shots _coder_hotbar_m1_icons.png, _coder_hotbar_m1_inventory.png. Tests 28/1, tutorial pass.
+
+## DONE 2026-12-02 ~23:20: item 4 LoudLog re-run (trims were already in bc2cba6; uncommitted LoudLog fix: 4 iron ore so tier 0 ignites)
+- Trims check out; NEW: running engine voice about 10 dB over the ladder since 2fde151 (voice follows the needle). Notes _coder_loudness_round3_*.
+
+## DONE 2026-12-02 ~23:15: Systems bar pile spec (gaps vs 8a41521 closed; uncommitted)
+- knobs: shelf_pile_on 1, shelf_pile_cap 14 (separate from shelf_zone_cap), shelf_pile_hide_s 0.4, bar_pile_dull 0.08; bar_drop_life = glow fade.
+  My old bar_pile_col_m/row_m/o_m/layer_m knobs are gone.
+- BarDrop: spec slot table (8 bottom 4x2 + 6 top 3x2, front row o 1.4 first), fixed per-slot yaw +-8; drop rests on slot min(shown+inFlight, cap-1);
+  over-cap bar lands on top and shrinks out in 0.4 s (opaque mats, so scale not alpha); pile bar glow fades to col*dull, never goes;
+  shared glow mat per source + MaterialPropertyBlock. HudAlt: second line "14 on the shelf" when a zone is over the cap.
+- Check: 40 bars -> 40 pile objects; 48 -> 42 (capped), labels 16 + "14 on the shelf"; E at the shelf took 46 in 1 s, pile shrank.
+  Shots _coder_pile_spec_hot.png, _coder_pile_spec_alt.png. Tests 28/1, tutorial pass.
+
+## DONE 2026-12-02 ~22:55: outline v13 (uncommitted)
+- PH_EngineOutline_s0_v13 in Art/Layout, outline_model_ver 13. Holes at x -3/+3 on all faces, centre = Casting Wheel notch; COL_Engine still solid.
+  Shots _coder_outline_v13_front.png / _east.png.
 
 ## DONE 2026-12-02 ~22:45: Art's bar ingot in (Lead)
 - PH_BarIron_s0_v01 / PH_BarCopper_s0_v01 copied to Art/Props; BarDrop.MakeBar loads the newest via LeverStand.Model (now public,

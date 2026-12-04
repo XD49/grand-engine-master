@@ -53,7 +53,7 @@ def wet_ring(cx, cy, rng, tag):
     for i in range(6):
         a = rng.uniform(0, 2 * math.pi); x, y = cx + 3.2 * math.cos(a), cy + 1.5 * math.sin(a); r = rng.uniform(0.25, 0.55)
         pud.append(R.p_cyl((x, y, 0.009), (x, y, 0.014), r, n=10))
-    mesh_obj("Puddles_" + tag, pud, clear_mat("M_puddle_" + tag, "#5A6A78", 0.7, 0.03))
+    mesh_obj("Puddles_" + tag, pud, clear_mat("M_puddle_" + tag, "#6E7C88", 0.5, 0.03))
 
 def look_A(cx, cy, rng):
     ice = []

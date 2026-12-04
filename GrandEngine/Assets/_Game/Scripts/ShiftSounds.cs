@@ -41,7 +41,7 @@ namespace GrandEngine
             var s = pool[next]; next = (next + 1) % pool.Length;
             s.Stop(); s.clip = c; s.volume = Mathf.Clamp01(vol * Gain * SoundSet.Gain(SoundSet.Grp.Engine)); s.pitch = pitch;
             if (at > 0) s.PlayScheduled(AudioSettings.dspTime + at); else s.Play();
-            LoudLog.Track(s, SoundSet.Grp.Engine);
+            LoudLog.Track(s, SoundSet.Grp.Engine, LoudLog.Part.Shift);
         }
 
         // r: 0 short, 1 clean (good), 2 perfect, 3 over-rev

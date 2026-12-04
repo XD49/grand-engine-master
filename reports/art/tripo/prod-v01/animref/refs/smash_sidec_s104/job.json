@@ -1,0 +1,16 @@
+{
+ "move": "smash",
+ "start": "sidec",
+ "seed": 104,
+ "frames": 81,
+ "fps": 24,
+ "size": 480,
+ "steps": 30,
+ "cfg": 5.0,
+ "sampler": "uni_pc/simple",
+ "shift": 8.0,
+ "prompt": "A heavy stocky rusted iron machine creature with a huge spiked hammer for its right arm and a small claw for its left arm, short thick legs. It has no neck and no snout: its face is one flat armored plate with a thin glowing red slit. It stays a rigid metal machine. It slowly winds up, lifting the hammer arm high up and back over its shoulder, pauses, then swings the hammer down hard and smashes it into the ground in front of it, crouching with the impact, then slowly straightens back up to standing. It keeps facing the same direction the whole time and never turns around. Locked camera, static shot, the camera does not move. Plain flat grey background. Full body always in view. Slow heavy weighty motion.",
+ "negative": "camera movement, zoom, pan, cut, blurry, melting, morphing body, distorted limbs, extra limbs, extra arms, deformed, flicker, text, watermark, low quality, cartoon, human, person",
+ "seconds": 100.1,
+ "pngs": 81
+}

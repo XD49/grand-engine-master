@@ -1,0 +1,84 @@
+{
+ "dept": "systems",
+ "cards": [
+  {
+   "id": "of-sys-tier4-leap",
+   "title": "Tier 4: the logistics leap",
+   "question": "What should tier 4's logistics leap be?",
+   "summary": "Tier 4 opens the last side (the west). With goods coming from all four faces, tier 4 gives one better way to move them. No new resource: it spends the steel and clinker from tiers 2-3. 8 research steps (about 45 min). Names from GM, all proposed.",
+   "details": [
+    "Timing: tier 4 would open at ~175 min and be complete at ~220, the end of today's content. tiers.csv's long plan says 330.",
+    "Separate question for later: the build runs about 1.7x faster than the 8-12 h plan. Keep the fast pace (and add tiers later) or slow research down. Not part of this pick.",
+    "Line Shafts lore (GM): each face has old empty shaft sockets from the Ancients; the Master bolts steel shafts into them. Restore, not build.",
+    "Ring Belt look risk: a ring round a central heart is the banned Frostpunk layout. If picked, it must be crooked and broken at the gates.",
+    "Tier 4 row name: 'Shafts and the west' if Line Shafts wins."
+   ],
+   "table": {
+    "columns": [
+     "",
+     "Line Shafts",
+     "Ring Belt",
+     "Underrun"
+    ],
+    "rows": [
+     [
+      "What",
+      "a steel shaft from each open face drives a fast trunk belt and speeds nearby machines",
+      "a loop belt round the engine, every side feeds it",
+      "belts that pass under other lines"
+     ],
+     [
+      "Heat",
+      "up to 2x when hot, half when cold",
+      "faster when hot",
+      "none"
+     ],
+     [
+      "Moves goods from 4 sides",
+      "yes, 4 straight trunks",
+      "yes, one loop",
+      "no, but lines stop crossing"
+     ],
+     [
+      "Look risk",
+      "none",
+      "Frostpunk ring: keep it broken",
+      "none"
+     ]
+    ]
+   },
+   "recommended": "shafts",
+   "options": [
+    {
+     "id": "shafts",
+     "label": "Line Shafts",
+     "detail": "From each open face, a steel shaft bolted into the old socket drives a fast trunk belt and speeds up machines next to it. Hot = up to twice as fast. Raiders can break its bearings.",
+     "examples": [
+      "Each pry bar opens a new trunk",
+      "GM and Systems pick"
+     ]
+    },
+    {
+     "id": "ring",
+     "label": "Ring Belt",
+     "detail": "A loop belt around the engine that every side feeds; take-offs pull goods off at each face. Must be crooked and broken at the gates, never a clean circle.",
+     "examples": [
+      "One line for everything",
+      "Look risk"
+     ]
+    },
+    {
+     "id": "rununder",
+     "label": "Underrun",
+     "detail": "Belts that dive under the ground and come up 8-12 tiles away.",
+     "examples": [
+      "Small and safe",
+      "No heat tie, no lore"
+     ]
+    }
+   ],
+   "report": "reports/explore/Systems - Tier 4 content plan.md"
+  }
+ ],
+ "needs": "A pick (explore draft, PROPOSED)."
+}

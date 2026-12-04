@@ -1,0 +1,25 @@
+{
+ "smart": {
+  "row_label": "Tripo C_smart\n(multi-view,\nH3.1 Smart Mesh)",
+  "credits": "about 2 min, 40 credits, API wallet",
+  "hammer": "yes, clear gap; thinner arm",
+  "back": "ribs/frame partly read; sack big",
+  "colour": "flat rust, even; repaint",
+  "rig": "closest: one clean piece, arm fused"
+ },
+ "quad": {
+  "row_label": "Tripo C_quad\n(multi-view,\nP2 quads)",
+  "credits": "about 1.5 min, 110 credits, API wallet",
+  "hammer": "yes, clear gap; crisp bracket",
+  "back": "ribbed cage reads best of the AI rows",
+  "colour": "crisp plate + slit; repaint",
+  "rig": "no: 206 pieces, 1,465 open edges"
+ },
+ "reading": [
+  "- Same three Codex views Meshy got (front, claw side, back). Both new Tripo models face the right way and keep the standing pose, the hammer column clear of the body and the slit plate.",
+  "- C_smart (H3.1 + smart low poly, 4,000 target): 4,268 tris, ONE piece with no floaters, 87 open edges. The cleanest AI mesh so far, matching Meshy multi-view, for 40 credits.",
+  "- C_quad (P2 + quad, 4,000 target): 4,428 faces = 2,659 quads + 1,769 tris (7,087 tris). Sharpest shapes (front plate, slit, rings, back cage), but built from 206 loose shells with 1,465 open edges: not a single sealed mesh. Arrives as FBX.",
+  "- Still Blender work on all of them: cut the hammer arm off for the swing, repaint to the palette and do the PS2 pass. For C_quad also merge or clean the shells.",
+  "- Cost: C_smart 40 + C_quad 110 (P2 quad charged far above the list) = 150; Tripo total 240 credits, all from the API wallet. Balance 2,500 to 2,260. Only the three pictures went to Tripo, no text."
+ ]
+}

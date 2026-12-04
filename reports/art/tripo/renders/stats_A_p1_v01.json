@@ -1,0 +1,57 @@
+{
+ "glb": "knocker_a_tripo_A_p1_v01.glb",
+ "mode": "palette",
+ "glb_parts": 1,
+ "glb_big_parts_150t": 1,
+ "glb_part_tris": [
+  3684
+ ],
+ "rot_deg": 0.0,
+ "tris": 3684,
+ "verts": 6132,
+ "size_m": [
+  4.08,
+  4.86,
+  5.0
+ ],
+ "height_m": 5.0,
+ "loose_parts": 1276,
+ "biggest_parts": [
+  32,
+  31,
+  29,
+  29,
+  25,
+  24
+ ],
+ "open_edges": 6047,
+ "non_manifold_edges": 6048,
+ "welded_parts": 71,
+ "welded_biggest": [
+  1142,
+  45,
+  43,
+  42,
+  36,
+  25
+ ],
+ "welded_small_parts_under_20v": 58,
+ "welded_open_edges": 45,
+ "welded_non_manifold": 63,
+ "color_steps": [
+  0.005,
+  0.0064,
+  0.0099,
+  0.0368
+ ],
+ "tiny_faces": 0,
+ "slit_at": [
+  2.04,
+  0.0,
+  2.9
+ ],
+ "texture": [
+  2048,
+  2048
+ ]
+}

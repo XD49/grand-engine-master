@@ -1,0 +1,294 @@
+{"ev":"session_start","rt":0.006,"gt":0,"shift":0,"credits":0,"version":"0.1.0","build":"graybox-v8.2-draft1","screen":"1920x888","editor":true}
+{"ev":"tier","rt":0.009,"gt":0,"shift":0,"credits":0,"index":0,"name":"Hands","minute":0,"target":0}
+{"ev":"stage_start","rt":0.01,"gt":0,"shift":1,"credits":0,"index":1,"quota":2000}
+{"ev":"tutorial_step","rt":0.042,"gt":0,"shift":1,"credits":0,"step":1}
+{"ev":"tutorial_start","rt":0.042,"gt":0,"shift":1,"credits":0,"steps":12}
+{"ev":"heat_r","rt":0.239,"gt":0,"shift":1,"credits":0,"stage":0,"r":50}
+{"ev":"sound_set","rt":0.293,"gt":0,"shift":1,"credits":0,"set":"A","mix":"old"}
+{"ev":"strain","rt":10.91,"gt":9.984,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":0.333,"alive":0,"haul":0}
+{"ev":"strain","rt":22.491,"gt":19.986,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":0.667,"alive":0,"haul":0}
+{"ev":"hint","rt":22.506,"gt":20,"shift":1,"credits":0,"id":"pile"}
+{"ev":"snapshot","rt":29.451,"gt":26.946,"shift":1,"credits":0,"charges":0,"stock":"","placed":"","carry":0,"value_per_min":0,"best_vpm":0,"stage":1,"quota":2000,"shipped":0,"researched":0,"researching":"","embers":0,"affordable_tech":0,"craft_queue":0,"engine_count":0,"runs":0,"hand_mined":0}
+{"ev":"strain","rt":32.495,"gt":29.99,"shift":1,"credits":0,"strain":0,"mood":"BuildUp","noise":1,"alive":0,"haul":0}
+{"ev":"test_map","rt":34.662,"gt":32.156,"shift":1,"credits":0,"map":"Gym"}
+{"ev":"cores","rt":34.662,"gt":32.156,"shift":1,"credits":0,"earned":0,"bank":0}
+{"ev":"layout_model","rt":34.669,"gt":32.156,"shift":1,"credits":0,"model":"PH_EngineOutline_s0_v13","tag":""}
+{"ev":"layout_model","rt":34.671,"gt":32.156,"shift":1,"credits":0,"model":"LD_EngineGB_s0_row73_v08","tag":"N"}
+{"ev":"layout_model","rt":34.672,"gt":32.156,"shift":1,"credits":0,"model":"LD_EngineGB_s0_row73_v08","tag":"E"}
+{"ev":"layout_model","rt":34.674,"gt":32.156,"shift":1,"credits":0,"model":"LD_EngineGB_s0_row73_v08","tag":"S"}
+{"ev":"layout_model","rt":34.675,"gt":32.156,"shift":1,"credits":0,"model":"LD_EngineGB_s0_row73_v08","tag":"W"}
+{"ev":"gym","rt":34.689,"gt":32.156,"shift":1,"credits":0,"station":"G1 Rev Bench"}
+{"ev":"ignite","rt":37.048,"gt":34.219,"shift":0,"credits":0,"count":4,"fuel":8,"mix":"Coal=4","charges":0,"grace":96,"limit":100.13,"red_start":80,"red_end":120,"capacity":12,"embers":0}
+{"ev":"rev_cancel","rt":39.574,"gt":37.013,"shift":0,"credits":0}
+{"ev":"rev_cancel","rt":40.038,"gt":37.478,"shift":0,"credits":0}
+{"ev":"rev_cancel","rt":40.309,"gt":37.749,"shift":0,"credits":0}
+{"ev":"rev_cancel","rt":41.047,"gt":38.486,"shift":0,"credits":0}
+{"ev":"shift","rt":43.872,"gt":41.308,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.902,"win_lo":0.859,"win_hi":0.949,"heat":5,"in_red":false}
+{"ev":"rev_cancel","rt":44.249,"gt":41.689,"shift":0,"credits":0}
+{"ev":"push","rt":44.475,"gt":41.91,"shift":0,"credits":0,"pushes":1,"from":5,"heat":16.896,"in_red":false,"result":"PERFECT SHIFT","mult":1.25,"projected":48,"count":12}
+{"ev":"shift","rt":46.302,"gt":43.741,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.911,"win_lo":0.86,"win_hi":0.95,"heat":16.896,"in_red":false}
+{"ev":"push","rt":46.907,"gt":44.346,"shift":0,"credits":0,"pushes":2,"from":16.896,"heat":38.229,"in_red":false,"result":"PERFECT SHIFT","mult":1.5,"projected":64.8,"count":12}
+{"ev":"shift","rt":48.481,"gt":45.92,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.925,"win_lo":0.877,"win_hi":0.967,"heat":38.229,"in_red":false}
+{"ev":"push","rt":49.085,"gt":46.523,"shift":0,"credits":0,"pushes":3,"from":38.229,"heat":65.32,"in_red":false,"result":"PERFECT SHIFT","mult":1.75,"projected":84,"count":12}
+{"ev":"shift","rt":49.634,"gt":47.073,"shift":0,"credits":0,"result":"CLEAN SHIFT","rev":0.798,"win_lo":0.742,"win_hi":0.832,"heat":65.32,"in_red":false}
+{"ev":"enter_red","rt":50.068,"gt":47.508,"shift":0,"credits":0,"heat":80.218,"pushes":3,"seconds":13.289}
+{"ev":"push","rt":50.238,"gt":47.679,"shift":0,"credits":0,"pushes":4,"from":65.32,"heat":83.934,"in_red":false,"result":"CLEAN SHIFT","mult":2,"projected":110.4,"count":12}
+{"ev":"shift","rt":51.012,"gt":48.451,"shift":0,"credits":0,"result":"CLEAN SHIFT","rev":0.782,"win_lo":0.728,"win_hi":0.814,"heat":83.934,"in_red":true}
+{"ev":"push","rt":51.617,"gt":49.058,"shift":0,"credits":0,"pushes":5,"from":83.934,"heat":87.84,"in_red":true,"result":"CLEAN SHIFT","mult":2.5,"projected":156,"count":12}
+{"ev":"shift","rt":52.552,"gt":49.991,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.783,"win_lo":0.741,"win_hi":0.823,"heat":87.84,"in_red":true}
+{"ev":"push","rt":53.157,"gt":50.594,"shift":0,"credits":0,"pushes":6,"from":87.84,"heat":90.658,"in_red":true,"result":"PERFECT SHIFT","mult":3,"projected":216,"count":12}
+{"ev":"shift","rt":54.411,"gt":51.849,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.804,"win_lo":0.764,"win_hi":0.843,"heat":90.658,"in_red":true}
+{"ev":"rev_cancel","rt":54.98,"gt":52.42,"shift":0,"credits":0}
+{"ev":"push","rt":55.019,"gt":52.455,"shift":0,"credits":0,"pushes":7,"from":90.658,"heat":94.177,"in_red":true,"result":"PERFECT SHIFT","mult":3.5,"projected":294,"count":12}
+{"ev":"batch_add","rt":55.441,"gt":52.878,"shift":0,"credits":0,"bars":49,"value":1470,"speed":1.788,"fire":2,"hot":0,"queue":1,"seconds":27.413}
+{"ev":"resonance","rt":55.441,"gt":52.878,"shift":0,"credits":0,"mult":3.25,"odds":0.011}
+{"ev":"ship","rt":55.442,"gt":52.878,"shift":0,"credits":0,"payout":382,"redline":true,"fuel":70,"variety":1.2,"mult":3.5,"charges":0,"pushes":7,"seconds":18.659,"ores":1,"combos":0,"combo_bonus":0,"belt_items":62,"hand_items":0,"closeness":0.704,"limit":100.13,"shifts":"PPPCCPP","mended":0,"integrity":100,"embers":5,"embers_total":5,"heat":94.177,"forged":49,"output_waiting":0,"fire":2,"best_perfect":5,"hot":0,"queue":1}
+{"ev":"snapshot","rt":59.456,"gt":56.897,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":78,"best_vpm":78,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":5,"affordable_tech":0,"craft_queue":0,"engine_count":4,"runs":1,"hand_mined":0}
+{"ev":"ignite","rt":62.119,"gt":59.559,"shift":0,"credits":0,"count":4,"fuel":8,"mix":"Coal=4","charges":0,"grace":96,"limit":102.416,"red_start":80,"red_end":120,"capacity":12,"embers":5}
+{"ev":"rev_cancel","rt":64.475,"gt":61.915,"shift":0,"credits":0}
+{"ev":"shift","rt":67.058,"gt":64.495,"shift":0,"credits":0,"result":"CLEAN SHIFT","rev":0.906,"win_lo":0.846,"win_hi":0.936,"heat":5,"in_red":false}
+{"ev":"push","rt":67.658,"gt":65.099,"shift":0,"credits":0,"pushes":1,"from":5,"heat":22.014,"in_red":false,"result":"CLEAN SHIFT","mult":1.25,"projected":45,"count":12}
+{"ev":"shift","rt":68.013,"gt":65.452,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.802,"win_lo":0.76,"win_hi":0.85,"heat":22.014,"in_red":false}
+{"ev":"push","rt":68.617,"gt":66.055,"shift":0,"credits":0,"pushes":2,"from":22.014,"heat":46.121,"in_red":false,"result":"PERFECT SHIFT","mult":1.5,"projected":57.6,"count":12}
+{"ev":"engine_level","rt":69.43,"gt":66.87,"shift":0,"credits":0,"level":1,"bars":25}
+{"ev":"shift","rt":69.739,"gt":67.179,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.869,"win_lo":0.82,"win_hi":0.91,"heat":46.121,"in_red":false}
+{"ev":"push","rt":70.342,"gt":67.78,"shift":0,"credits":0,"pushes":3,"from":46.121,"heat":52.975,"in_red":false,"result":"PERFECT SHIFT","mult":1.75,"projected":79.8,"count":12}
+{"ev":"shift","rt":71.649,"gt":69.088,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.879,"win_lo":0.828,"win_hi":0.918,"heat":52.975,"in_red":false}
+{"ev":"push","rt":72.252,"gt":69.69,"shift":0,"credits":0,"pushes":4,"from":52.975,"heat":76.451,"in_red":false,"result":"PERFECT SHIFT","mult":2,"projected":105.6,"count":12}
+{"ev":"shift","rt":74.15,"gt":71.589,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.914,"win_lo":0.865,"win_hi":0.955,"heat":76.451,"in_red":false}
+{"ev":"enter_red","rt":74.511,"gt":71.952,"shift":0,"credits":0,"heat":80.097,"pushes":4,"seconds":12.393}
+{"ev":"push","rt":74.756,"gt":72.194,"shift":0,"credits":0,"pushes":5,"from":76.451,"heat":82.217,"in_red":false,"result":"PERFECT SHIFT","mult":2.25,"projected":140.4,"count":12}
+{"ev":"shift","rt":76.228,"gt":73.667,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.866,"win_lo":0.818,"win_hi":0.906,"heat":82.217,"in_red":true}
+{"ev":"rev_cancel","rt":76.462,"gt":73.901,"shift":0,"credits":0}
+{"ev":"push","rt":76.836,"gt":74.273,"shift":0,"credits":0,"pushes":6,"from":82.217,"heat":85.324,"in_red":true,"result":"PERFECT SHIFT","mult":2.75,"projected":191.4,"count":12}
+{"ev":"rev_cancel","rt":82.617,"gt":80.056,"shift":0,"credits":0}
+{"ev":"batch_done","rt":82.852,"gt":80.292,"shift":0,"credits":0,"bars":49,"queue":0,"hot":0,"fire":2}
+{"ev":"rev_cancel","rt":83.785,"gt":81.225,"shift":0,"credits":0}
+{"ev":"rev_cancel","rt":89.316,"gt":86.756,"shift":0,"credits":0}
+{"ev":"snapshot","rt":89.457,"gt":86.898,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":138,"best_vpm":138,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":5,"affordable_tech":0,"craft_queue":0,"engine_count":12,"runs":1,"hand_mined":0}
+{"ev":"shift","rt":92.609,"gt":90.048,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.891,"win_lo":0.846,"win_hi":0.93,"heat":85.324,"in_red":true}
+{"ev":"push","rt":93.216,"gt":90.653,"shift":0,"credits":0,"pushes":7,"from":85.324,"heat":87.713,"in_red":true,"result":"PERFECT SHIFT","mult":3.25,"projected":312,"count":12}
+{"ev":"shift","rt":95.496,"gt":92.935,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.895,"win_lo":0.851,"win_hi":0.933,"heat":87.713,"in_red":true}
+{"ev":"push","rt":96.1,"gt":93.537,"shift":0,"credits":0,"pushes":8,"from":87.713,"heat":90.417,"in_red":true,"result":"PERFECT SHIFT","mult":3.75,"projected":405,"count":12}
+{"ev":"shift","rt":97.538,"gt":94.977,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.9,"win_lo":0.855,"win_hi":0.935,"heat":90.417,"in_red":true}
+{"ev":"push","rt":98.142,"gt":95.578,"shift":0,"credits":0,"pushes":9,"from":90.417,"heat":93.252,"in_red":true,"result":"PERFECT SHIFT","mult":4.25,"projected":520.2,"count":12}
+{"ev":"shift","rt":99.585,"gt":97.024,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.9,"win_lo":0.864,"win_hi":0.941,"heat":93.252,"in_red":true}
+{"ev":"rev_cancel","rt":99.697,"gt":97.137,"shift":0,"credits":0}
+{"ev":"push","rt":100.191,"gt":97.627,"shift":0,"credits":0,"pushes":10,"from":93.252,"heat":96.792,"in_red":true,"result":"PERFECT SHIFT","mult":4.75,"projected":649.8,"count":12}
+{"ev":"batch_add","rt":100.223,"gt":97.663,"shift":0,"credits":0,"bars":138,"value":4140,"speed":2.344,"fire":3,"hot":1,"queue":1,"seconds":58.88}
+{"ev":"resonance","rt":100.223,"gt":97.663,"shift":0,"credits":0,"mult":4,"odds":0.013}
+{"ev":"ship","rt":100.223,"gt":97.663,"shift":0,"credits":0,"payout":845,"redline":true,"fuel":114,"variety":1.2,"mult":4.75,"charges":0,"pushes":10,"seconds":38.104,"ores":1,"combos":0,"combo_bonus":0,"belt_items":106,"hand_items":0,"closeness":0.749,"limit":102.416,"shifts":"CPPPPPPPPP","mended":0,"integrity":100,"embers":10,"embers_total":15,"heat":96.792,"forged":138,"output_waiting":0,"fire":3,"best_perfect":9,"hot":1,"queue":1}
+{"ev":"engine_level","rt":104.496,"gt":101.936,"shift":0,"credits":0,"level":2,"bars":59}
+{"ev":"ignite","rt":108.35,"gt":105.791,"shift":0,"credits":0,"count":4,"fuel":8,"mix":"Coal=4","charges":0,"grace":96,"limit":99.695,"red_start":80,"red_end":120,"capacity":12,"embers":15}
+{"ev":"rev_cancel","rt":110.243,"gt":107.682,"shift":0,"credits":0}
+{"ev":"rev_cancel","rt":111.542,"gt":108.981,"shift":0,"credits":0}
+{"ev":"rev_cancel","rt":112.649,"gt":110.089,"shift":0,"credits":0}
+{"ev":"rev_cancel","rt":113.569,"gt":111.008,"shift":0,"credits":0}
+{"ev":"shift","rt":117.119,"gt":114.558,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.856,"win_lo":0.813,"win_hi":0.903,"heat":5,"in_red":false}
+{"ev":"push","rt":117.72,"gt":115.159,"shift":0,"credits":0,"pushes":1,"from":5,"heat":27.353,"in_red":false,"result":"PERFECT SHIFT","mult":1.25,"projected":48,"count":12}
+{"ev":"shift","rt":118.38,"gt":115.82,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.842,"win_lo":0.803,"win_hi":0.893,"heat":27.353,"in_red":false}
+{"ev":"push","rt":118.989,"gt":116.426,"shift":0,"credits":0,"pushes":2,"from":27.353,"heat":34.008,"in_red":false,"result":"PERFECT SHIFT","mult":1.5,"projected":64.8,"count":12}
+{"ev":"snapshot","rt":119.459,"gt":116.9,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":142,"best_vpm":172,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":15,"affordable_tech":0,"craft_queue":0,"engine_count":12,"runs":2,"hand_mined":0}
+{"ev":"shift","rt":120.113,"gt":117.552,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.875,"win_lo":0.82,"win_hi":0.91,"heat":34.008,"in_red":false}
+{"ev":"push","rt":120.722,"gt":118.16,"shift":0,"credits":0,"pushes":3,"from":34.008,"heat":44.28,"in_red":false,"result":"PERFECT SHIFT","mult":1.75,"projected":84,"count":12}
+{"ev":"milestone","rt":121.989,"gt":119.429,"shift":0,"credits":0,"bar":"IronBar","smelted":100,"mult":2}
+{"ev":"shift","rt":122.157,"gt":119.594,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.892,"win_lo":0.842,"win_hi":0.932,"heat":44.28,"in_red":false}
+{"ev":"push","rt":122.76,"gt":120.198,"shift":0,"credits":0,"pushes":4,"from":44.28,"heat":65.378,"in_red":false,"result":"PERFECT SHIFT","mult":2,"projected":110.4,"count":12}
+{"ev":"engine_level","rt":124.12,"gt":121.56,"shift":0,"credits":0,"level":3,"bars":105}
+{"ev":"shift","rt":124.241,"gt":121.68,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.88,"win_lo":0.826,"win_hi":0.916,"heat":65.378,"in_red":false}
+{"ev":"rev_cancel","rt":124.658,"gt":122.095,"shift":0,"credits":0}
+{"ev":"enter_red","rt":124.725,"gt":122.163,"shift":0,"credits":0,"heat":80.181,"pushes":4,"seconds":16.373}
+{"ev":"push","rt":124.847,"gt":122.283,"shift":0,"credits":0,"pushes":5,"from":65.378,"heat":82.728,"in_red":false,"result":"PERFECT SHIFT","mult":2.25,"projected":145.8,"count":12}
+{"ev":"batch_add","rt":125.151,"gt":122.592,"shift":0,"credits":0,"bars":27,"value":1620,"speed":1.544,"fire":2,"hot":2,"queue":2,"seconds":17.49}
+{"ev":"resonance","rt":125.151,"gt":122.592,"shift":0,"credits":0,"mult":4,"odds":0.013}
+{"ev":"ship","rt":125.151,"gt":122.592,"shift":0,"credits":0,"payout":146,"redline":false,"fuel":54,"variety":1.2,"mult":2.25,"charges":0,"pushes":5,"seconds":16.801,"ores":1,"combos":0,"combo_bonus":0,"belt_items":46,"hand_items":0,"closeness":0.139,"limit":99.695,"shifts":"PPPPP","mended":0,"integrity":100,"embers":0,"embers_total":15,"heat":82.728,"forged":27,"output_waiting":0,"fire":2,"best_perfect":5,"hot":2,"queue":2}
+{"ev":"snapshot","rt":149.463,"gt":146.903,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":100,"best_vpm":172,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":15,"affordable_tech":0,"craft_queue":0,"engine_count":0,"runs":3,"hand_mined":0}
+{"ev":"engine_level","rt":150.573,"gt":148.014,"shift":0,"credits":0,"level":4,"bars":167}
+{"ev":"batch_done","rt":159.105,"gt":156.545,"shift":0,"credits":0,"bars":138,"queue":1,"hot":1,"fire":3}
+{"ev":"ignite","rt":162.112,"gt":159.552,"shift":0,"credits":0,"count":4,"fuel":8,"mix":"Coal=4","charges":0,"grace":96,"limit":110.51,"red_start":80,"red_end":120,"capacity":12,"embers":15}
+{"ev":"rev_cancel","rt":164.342,"gt":161.781,"shift":0,"credits":0}
+{"ev":"rev_cancel","rt":164.976,"gt":162.416,"shift":0,"credits":0}
+{"ev":"shift","rt":167.438,"gt":164.877,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.82,"win_lo":0.778,"win_hi":0.868,"heat":5,"in_red":false}
+{"ev":"push","rt":168.043,"gt":165.481,"shift":0,"credits":0,"pushes":1,"from":5,"heat":11.67,"in_red":false,"result":"PERFECT SHIFT","mult":1.25,"projected":45,"count":12}
+{"ev":"shift","rt":168.703,"gt":166.142,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.835,"win_lo":0.794,"win_hi":0.884,"heat":11.67,"in_red":false}
+{"ev":"push","rt":169.308,"gt":166.747,"shift":0,"credits":0,"pushes":2,"from":11.67,"heat":23.535,"in_red":false,"result":"PERFECT SHIFT","mult":1.5,"projected":57.6,"count":12}
+{"ev":"shift","rt":169.975,"gt":167.414,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.817,"win_lo":0.769,"win_hi":0.859,"heat":23.535,"in_red":false}
+{"ev":"push","rt":170.576,"gt":168.014,"shift":0,"credits":0,"pushes":3,"from":23.535,"heat":30.51,"in_red":false,"result":"PERFECT SHIFT","mult":1.75,"projected":79.8,"count":12}
+{"ev":"shift","rt":171.521,"gt":168.959,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.828,"win_lo":0.775,"win_hi":0.865,"heat":30.51,"in_red":false}
+{"ev":"push","rt":172.128,"gt":169.566,"shift":0,"credits":0,"pushes":4,"from":30.51,"heat":49.36,"in_red":false,"result":"PERFECT SHIFT","mult":2,"projected":100.8,"count":12}
+{"ev":"shift","rt":174.27,"gt":171.709,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.927,"win_lo":0.881,"win_hi":0.971,"heat":49.36,"in_red":false}
+{"ev":"push","rt":174.878,"gt":172.314,"shift":0,"credits":0,"pushes":5,"from":49.36,"heat":69.265,"in_red":false,"result":"PERFECT SHIFT","mult":2.25,"projected":140.4,"count":12}
+{"ev":"batch_done","rt":176.596,"gt":174.037,"shift":0,"credits":0,"bars":27,"queue":0,"hot":2,"fire":2}
+{"ev":"shift","rt":176.952,"gt":174.39,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.918,"win_lo":0.873,"win_hi":0.963,"heat":69.265,"in_red":false}
+{"ev":"push","rt":177.553,"gt":174.99,"shift":0,"credits":0,"pushes":6,"from":69.265,"heat":75.202,"in_red":false,"result":"PERFECT SHIFT","mult":2.5,"projected":180,"count":12}
+{"ev":"snapshot","rt":179.465,"gt":176.906,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":78,"best_vpm":172,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":15,"affordable_tech":0,"craft_queue":0,"engine_count":12,"runs":3,"hand_mined":0}
+{"ev":"shift","rt":179.821,"gt":177.26,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.912,"win_lo":0.864,"win_hi":0.954,"heat":75.202,"in_red":false}
+{"ev":"enter_red","rt":180.182,"gt":177.622,"shift":0,"credits":0,"heat":80.072,"pushes":6,"seconds":18.07}
+{"ev":"push","rt":180.429,"gt":177.866,"shift":0,"credits":0,"pushes":7,"from":75.202,"heat":82.842,"in_red":false,"result":"PERFECT SHIFT","mult":2.75,"projected":231,"count":12}
+{"ev":"shift","rt":182.128,"gt":179.566,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.857,"win_lo":0.81,"win_hi":0.897,"heat":82.842,"in_red":true}
+{"ev":"push","rt":182.732,"gt":180.168,"shift":0,"credits":0,"pushes":8,"from":82.842,"heat":86.106,"in_red":true,"result":"PERFECT SHIFT","mult":3.25,"projected":312,"count":12}
+{"ev":"shift","rt":184.332,"gt":181.771,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.9,"win_lo":0.85,"win_hi":0.934,"heat":86.106,"in_red":true}
+{"ev":"push","rt":184.936,"gt":182.372,"shift":0,"credits":0,"pushes":9,"from":86.106,"heat":88.966,"in_red":true,"result":"PERFECT SHIFT","mult":3.75,"projected":414,"count":12}
+{"ev":"shift","rt":186.019,"gt":183.458,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.878,"win_lo":0.833,"win_hi":0.914,"heat":88.966,"in_red":true}
+{"ev":"push","rt":186.625,"gt":184.061,"shift":0,"credits":0,"pushes":10,"from":88.966,"heat":92.708,"in_red":true,"result":"PERFECT SHIFT","mult":4.25,"projected":520.2,"count":12}
+{"ev":"shift","rt":188.21,"gt":185.649,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.892,"win_lo":0.85,"win_hi":0.928,"heat":92.708,"in_red":true}
+{"ev":"push","rt":188.821,"gt":186.257,"shift":0,"credits":0,"pushes":11,"from":92.708,"heat":95.374,"in_red":true,"result":"PERFECT SHIFT","mult":4.75,"projected":661.2,"count":12}
+{"ev":"shift","rt":190.583,"gt":188.022,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.921,"win_lo":0.884,"win_hi":0.958,"heat":95.374,"in_red":true}
+{"ev":"rev_cancel","rt":190.788,"gt":188.227,"shift":0,"credits":0}
+{"ev":"push","rt":191.191,"gt":188.627,"shift":0,"credits":0,"pushes":12,"from":95.374,"heat":97.878,"in_red":true,"result":"PERFECT SHIFT","mult":5.25,"projected":819,"count":12}
+{"ev":"batch_add","rt":191.29,"gt":188.731,"shift":0,"credits":0,"bars":194,"value":11640,"speed":2.456,"fire":3,"hot":3,"queue":1,"seconds":78.982}
+{"ev":"resonance","rt":191.29,"gt":188.731,"shift":0,"credits":0,"mult":4,"odds":0.013}
+{"ev":"ship","rt":191.29,"gt":188.731,"shift":0,"credits":0,"payout":819,"redline":false,"fuel":130,"variety":1.2,"mult":5.25,"charges":0,"pushes":12,"seconds":29.178,"ores":1,"combos":0,"combo_bonus":0,"belt_items":122,"hand_items":0,"closeness":0.586,"limit":110.51,"shifts":"PPPPPPPPPPPP","mended":0,"integrity":100,"embers":10,"embers_total":25,"heat":97.878,"forged":194,"output_waiting":0,"fire":3,"best_perfect":12,"hot":3,"queue":1}
+{"ev":"ignite","rt":203.041,"gt":200.482,"shift":0,"credits":0,"count":4,"fuel":8,"mix":"Coal=4","charges":0,"grace":96,"limit":100.087,"red_start":80,"red_end":120,"capacity":12,"embers":25}
+{"ev":"engine_level","rt":205.95,"gt":203.39,"shift":0,"credits":0,"level":5,"bars":250}
+{"ev":"snapshot","rt":209.468,"gt":206.908,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":158,"best_vpm":172,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":25,"affordable_tech":0,"craft_queue":0,"engine_count":12,"runs":4,"hand_mined":0}
+{"ev":"shift","rt":210.089,"gt":207.528,"shift":0,"credits":0,"result":"CLEAN SHIFT","rev":0.886,"win_lo":0.83,"win_hi":0.92,"heat":5,"in_red":false}
+{"ev":"push","rt":210.691,"gt":208.132,"shift":0,"credits":0,"pushes":1,"from":5,"heat":11.334,"in_red":false,"result":"CLEAN SHIFT","mult":1.25,"projected":48,"count":12}
+{"ev":"shift","rt":211.741,"gt":209.18,"shift":0,"credits":0,"result":"CLEAN SHIFT","rev":0.898,"win_lo":0.84,"win_hi":0.93,"heat":11.334,"in_red":false}
+{"ev":"push","rt":212.34,"gt":209.78,"shift":0,"credits":0,"pushes":2,"from":11.334,"heat":19.51,"in_red":false,"result":"CLEAN SHIFT","mult":1.5,"projected":61.2,"count":12}
+{"ev":"rev_cancel","rt":213.272,"gt":210.712,"shift":0,"credits":0}
+{"ev":"shift","rt":214.326,"gt":211.765,"shift":0,"credits":0,"result":"CLEAN SHIFT","rev":0.822,"win_lo":0.758,"win_hi":0.848,"heat":19.51,"in_red":false}
+{"ev":"push","rt":214.931,"gt":212.372,"shift":0,"credits":0,"pushes":3,"from":19.51,"heat":49.425,"in_red":false,"result":"CLEAN SHIFT","mult":1.75,"projected":84,"count":12}
+{"ev":"rev_cancel","rt":216.075,"gt":213.515,"shift":0,"credits":0}
+{"ev":"rev_cancel","rt":216.675,"gt":214.115,"shift":0,"credits":0}
+{"ev":"shift","rt":220.011,"gt":217.45,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.908,"win_lo":0.857,"win_hi":0.947,"heat":49.425,"in_red":false}
+{"ev":"push","rt":220.616,"gt":218.055,"shift":0,"credits":0,"pushes":4,"from":49.425,"heat":69.863,"in_red":false,"result":"PERFECT SHIFT","mult":2,"projected":120,"count":12}
+{"ev":"shift","rt":222.197,"gt":219.637,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.892,"win_lo":0.848,"win_hi":0.938,"heat":69.863,"in_red":false}
+{"ev":"enter_red","rt":222.609,"gt":220.05,"shift":0,"credits":0,"heat":80.2,"pushes":4,"seconds":19.568}
+{"ev":"push","rt":222.807,"gt":220.244,"shift":0,"credits":0,"pushes":5,"from":69.863,"heat":83.61,"in_red":false,"result":"PERFECT SHIFT","mult":2.25,"projected":151.2,"count":12}
+{"ev":"rev_cancel","rt":223.337,"gt":220.777,"shift":0,"credits":0}
+{"ev":"rev_cancel","rt":225.247,"gt":222.687,"shift":0,"credits":0}
+{"ev":"milestone","rt":226.311,"gt":223.751,"shift":0,"credits":0,"bar":"IronBar","smelted":300,"mult":4}
+{"ev":"shift","rt":228.997,"gt":226.436,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.875,"win_lo":0.827,"win_hi":0.913,"heat":83.61,"in_red":true}
+{"ev":"push","rt":229.603,"gt":227.041,"shift":0,"credits":0,"pushes":6,"from":83.61,"heat":86.604,"in_red":true,"result":"PERFECT SHIFT","mult":2.75,"projected":224.4,"count":12}
+{"ev":"shift","rt":231.406,"gt":228.845,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.869,"win_lo":0.828,"win_hi":0.911,"heat":86.604,"in_red":true}
+{"ev":"push","rt":232.012,"gt":229.449,"shift":0,"credits":0,"pushes":7,"from":86.604,"heat":89.953,"in_red":true,"result":"PERFECT SHIFT","mult":3.25,"projected":304.2,"count":12}
+{"ev":"rev_cancel","rt":232.268,"gt":229.707,"shift":0,"credits":0}
+{"ev":"shift","rt":234.51,"gt":231.948,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.815,"win_lo":0.779,"win_hi":0.859,"heat":89.953,"in_red":true}
+{"ev":"push","rt":235.113,"gt":232.549,"shift":0,"credits":0,"pushes":8,"from":89.953,"heat":92.866,"in_red":true,"result":"PERFECT SHIFT","mult":3.75,"projected":396,"count":12}
+{"ev":"shift","rt":235.689,"gt":233.128,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.807,"win_lo":0.763,"win_hi":0.84,"heat":92.866,"in_red":true}
+{"ev":"push","rt":236.296,"gt":233.732,"shift":0,"credits":0,"pushes":9,"from":92.866,"heat":95.686,"in_red":true,"result":"PERFECT SHIFT","mult":4.25,"projected":510,"count":12}
+{"ev":"shift","rt":237.037,"gt":234.476,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.821,"win_lo":0.784,"win_hi":0.858,"heat":95.686,"in_red":true}
+{"ev":"push","rt":237.645,"gt":235.081,"shift":0,"credits":0,"pushes":10,"from":95.686,"heat":98.513,"in_red":true,"result":"PERFECT SHIFT","mult":4.75,"projected":627,"count":12}
+{"ev":"shift","rt":237.845,"gt":235.284,"shift":0,"credits":0,"result":"CLEAN SHIFT","rev":0.769,"win_lo":0.746,"win_hi":0.817,"heat":98.513,"in_red":true}
+{"ev":"meltdown","rt":238.135,"gt":235.572,"shift":0,"credits":0,"salvage":31,"repair":50,"fuel":124,"mult":4.75,"charges":0,"pushes":10,"seconds":35.09,"wrecked":0,"blast":3.5,"limit":100.087,"grace":96,"shifts":"CCCPPPPPPP","crack":33,"integrity":67,"heat":100.136}
+{"ev":"snapshot","rt":239.469,"gt":236.909,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":202,"best_vpm":202,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":25,"affordable_tech":0,"craft_queue":0,"engine_count":4,"runs":5,"hand_mined":0}
+{"ev":"engine_level","rt":251.545,"gt":248.985,"shift":0,"credits":0,"level":6,"bars":362}
+{"ev":"ignite","rt":253.269,"gt":250.71,"shift":0,"credits":0,"count":4,"fuel":8,"mix":"Coal=4","charges":0,"grace":96,"limit":99.548,"red_start":80,"red_end":120,"capacity":12,"embers":25}
+{"ev":"shift","rt":257.185,"gt":254.624,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.877,"win_lo":0.837,"win_hi":0.927,"heat":5,"in_red":false}
+{"ev":"push","rt":257.793,"gt":255.232,"shift":0,"credits":0,"pushes":1,"from":5,"heat":12.535,"in_red":false,"result":"PERFECT SHIFT","mult":1.25,"projected":42,"count":12}
+{"ev":"shift","rt":258.335,"gt":255.775,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.829,"win_lo":0.784,"win_hi":0.874,"heat":12.535,"in_red":false}
+{"ev":"push","rt":258.942,"gt":256.38,"shift":0,"credits":0,"pushes":2,"from":12.535,"heat":34.769,"in_red":false,"result":"PERFECT SHIFT","mult":1.5,"projected":57.6,"count":12}
+{"ev":"shift","rt":259.523,"gt":256.962,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.802,"win_lo":0.749,"win_hi":0.839,"heat":34.769,"in_red":false}
+{"ev":"push","rt":260.131,"gt":257.569,"shift":0,"credits":0,"pushes":3,"from":34.769,"heat":50.472,"in_red":false,"result":"PERFECT SHIFT","mult":1.75,"projected":75.6,"count":12}
+{"ev":"shift","rt":260.814,"gt":258.253,"shift":0,"credits":0,"result":"CLEAN SHIFT","rev":0.79,"win_lo":0.756,"win_hi":0.846,"heat":50.472,"in_red":false}
+{"ev":"enter_red","rt":261.307,"gt":258.747,"shift":0,"credits":0,"heat":80.312,"pushes":3,"seconds":8.037}
+{"ev":"push","rt":261.415,"gt":258.856,"shift":0,"credits":0,"pushes":4,"from":50.472,"heat":83.42,"in_red":false,"result":"CLEAN SHIFT","mult":2,"projected":100.8,"count":12}
+{"ev":"shift","rt":263.329,"gt":260.768,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.901,"win_lo":0.857,"win_hi":0.944,"heat":83.42,"in_red":true}
+{"ev":"push","rt":263.934,"gt":261.372,"shift":0,"credits":0,"pushes":5,"from":83.42,"heat":86.974,"in_red":true,"result":"PERFECT SHIFT","mult":2.5,"projected":150,"count":12}
+{"ev":"shift","rt":264.7,"gt":262.139,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.793,"win_lo":0.752,"win_hi":0.835,"heat":86.974,"in_red":true}
+{"ev":"push","rt":265.302,"gt":262.739,"shift":0,"credits":0,"pushes":6,"from":86.974,"heat":90.528,"in_red":true,"result":"PERFECT SHIFT","mult":3,"projected":201.6,"count":12}
+{"ev":"shift","rt":266.713,"gt":264.152,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.822,"win_lo":0.778,"win_hi":0.857,"heat":90.528,"in_red":true}
+{"ev":"push","rt":267.315,"gt":264.752,"shift":0,"credits":0,"pushes":7,"from":90.528,"heat":93.723,"in_red":true,"result":"PERFECT SHIFT","mult":3.5,"projected":277.2,"count":12}
+{"ev":"shift","rt":268.498,"gt":265.937,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.791,"win_lo":0.752,"win_hi":0.828,"heat":93.723,"in_red":true}
+{"ev":"push","rt":269.105,"gt":266.538,"shift":0,"credits":0,"pushes":8,"from":93.723,"heat":95.991,"in_red":true,"result":"PERFECT SHIFT","mult":4,"projected":364.8,"count":12}
+{"ev":"snapshot","rt":269.474,"gt":266.915,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":172,"best_vpm":202,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":25,"affordable_tech":0,"craft_queue":0,"engine_count":12,"runs":5,"hand_mined":0}
+{"ev":"rev_cancel","rt":269.699,"gt":267.139,"shift":0,"credits":0}
+{"ev":"batch_done","rt":270.278,"gt":267.719,"shift":0,"credits":0,"bars":194,"queue":0,"hot":3,"fire":3}
+{"ev":"shift","rt":270.862,"gt":268.3,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.79,"win_lo":0.746,"win_hi":0.819,"heat":95.991,"in_red":true}
+{"ev":"push","rt":271.472,"gt":268.907,"shift":0,"credits":0,"pushes":9,"from":95.991,"heat":98.29,"in_red":true,"result":"PERFECT SHIFT","mult":4.5,"projected":475.2,"count":12}
+{"ev":"shift","rt":273.64,"gt":271.079,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.92,"win_lo":0.885,"win_hi":0.956,"heat":98.29,"in_red":true}
+{"ev":"meltdown","rt":273.889,"gt":271.328,"shift":0,"credits":0,"salvage":25,"repair":40,"fuel":100,"mult":4.5,"charges":0,"pushes":9,"seconds":20.618,"wrecked":0,"blast":3.5,"limit":99.548,"grace":96,"shifts":"PPPCPPPPP","crack":31.5,"integrity":35.5,"heat":99.578}
+{"ev":"ignite","rt":276.567,"gt":274.007,"shift":0,"credits":0,"count":4,"fuel":8,"mix":"Coal=4","charges":0,"grace":96,"limit":102.093,"red_start":80,"red_end":120,"capacity":12,"embers":25}
+{"ev":"shift","rt":280.837,"gt":278.276,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.925,"win_lo":0.873,"win_hi":0.963,"heat":5,"in_red":false}
+{"ev":"push","rt":281.443,"gt":278.882,"shift":0,"credits":0,"pushes":1,"from":5,"heat":22.576,"in_red":false,"result":"PERFECT SHIFT","mult":1.25,"projected":42,"count":12}
+{"ev":"shift","rt":281.664,"gt":279.104,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.782,"win_lo":0.732,"win_hi":0.822,"heat":22.576,"in_red":false}
+{"ev":"push","rt":282.271,"gt":279.709,"shift":0,"credits":0,"pushes":2,"from":22.576,"heat":44.74,"in_red":false,"result":"PERFECT SHIFT","mult":1.5,"projected":57.6,"count":12}
+{"ev":"shift","rt":283.284,"gt":280.722,"shift":0,"credits":0,"result":"CLEAN SHIFT","rev":0.852,"win_lo":0.796,"win_hi":0.886,"heat":44.74,"in_red":false}
+{"ev":"rev_cancel","rt":283.839,"gt":281.279,"shift":0,"credits":0}
+{"ev":"push","rt":283.889,"gt":281.33,"shift":0,"credits":0,"pushes":3,"from":44.74,"heat":63.39,"in_red":false,"result":"CLEAN SHIFT","mult":1.75,"projected":75.6,"count":12}
+{"ev":"engine_cooled","rt":290.283,"gt":287.724,"shift":0,"credits":0,"hot":3}
+{"ev":"shift","rt":296.785,"gt":294.224,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.773,"win_lo":0.731,"win_hi":0.821,"heat":63.39,"in_red":false}
+{"ev":"push","rt":297.394,"gt":294.831,"shift":0,"credits":0,"pushes":4,"from":63.39,"heat":73.844,"in_red":false,"result":"PERFECT SHIFT","mult":2,"projected":124.8,"count":12}
+{"ev":"shift","rt":299.22,"gt":296.659,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.892,"win_lo":0.856,"win_hi":0.946,"heat":73.844,"in_red":false}
+{"ev":"rev_cancel","rt":299.39,"gt":296.83,"shift":0,"credits":0}
+{"ev":"snapshot","rt":299.476,"gt":296.916,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":152,"best_vpm":206,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":25,"affordable_tech":0,"craft_queue":0,"engine_count":12,"runs":6,"hand_mined":0}
+{"ev":"vent","rt":299.557,"gt":296.995,"shift":0,"credits":0,"heat":61.409,"left":1}
+{"ev":"enter_red","rt":299.589,"gt":297.03,"shift":0,"credits":0,"heat":80.017,"pushes":4,"seconds":23.023}
+{"ev":"push","rt":299.825,"gt":297.262,"shift":0,"credits":0,"pushes":5,"from":73.844,"heat":83.284,"in_red":false,"result":"PERFECT SHIFT","mult":2.25,"projected":124.2,"count":12}
+{"ev":"vent","rt":300.488,"gt":297.927,"shift":0,"credits":0,"heat":65.284,"left":0}
+{"ev":"shift","rt":304.779,"gt":302.218,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.774,"win_lo":0.738,"win_hi":0.828,"heat":65.284,"in_red":false}
+{"ev":"push","rt":305.385,"gt":302.822,"shift":0,"credits":0,"pushes":6,"from":65.284,"heat":82.35,"in_red":false,"result":"PERFECT SHIFT","mult":2.5,"projected":142.8,"count":12}
+{"ev":"shift","rt":307.172,"gt":304.611,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.852,"win_lo":0.81,"win_hi":0.898,"heat":82.35,"in_red":true}
+{"ev":"rev_cancel","rt":307.258,"gt":304.698,"shift":0,"credits":0}
+{"ev":"push","rt":307.775,"gt":305.212,"shift":0,"credits":0,"pushes":7,"from":82.35,"heat":84.887,"in_red":true,"result":"PERFECT SHIFT","mult":3,"projected":207.36,"count":12}
+{"ev":"rev_cancel","rt":309.364,"gt":306.803,"shift":0,"credits":0}
+{"ev":"snapshot","rt":329.48,"gt":326.92,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":142,"best_vpm":206,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":25,"affordable_tech":0,"craft_queue":0,"engine_count":12,"runs":6,"hand_mined":0}
+{"ev":"rev_cancel","rt":336.106,"gt":333.545,"shift":0,"credits":0}
+{"ev":"rev_cancel","rt":339.301,"gt":336.741,"shift":0,"credits":0}
+{"ev":"batch_add","rt":339.857,"gt":337.297,"shift":0,"credits":0,"bars":90,"value":10800,"speed":1.95,"fire":3,"hot":0,"queue":1,"seconds":46.154}
+{"ev":"resonance","rt":339.857,"gt":337.297,"shift":0,"credits":0,"mult":3.5,"odds":0.012}
+{"ev":"ship","rt":339.857,"gt":337.297,"shift":0,"credits":0,"payout":301,"redline":false,"fuel":83.6,"variety":1.2,"mult":3,"charges":0,"pushes":7,"seconds":63.29,"ores":1,"combos":0,"combo_bonus":0,"belt_items":118,"hand_items":0,"closeness":0.221,"limit":102.093,"shifts":"PPCPPPP","mended":0,"integrity":35.5,"embers":2,"embers_total":27,"heat":84.887,"forged":90,"output_waiting":0,"fire":3,"best_perfect":6,"hot":0,"queue":1}
+{"ev":"ignite","rt":344.845,"gt":342.285,"shift":0,"credits":0,"count":4,"fuel":8,"mix":"Coal=4","charges":0,"grace":96,"limit":98.402,"red_start":80,"red_end":120,"capacity":12,"embers":27}
+{"ev":"shift","rt":347.99,"gt":345.429,"shift":0,"credits":0,"result":"SHORT SHIFT","rev":0.697,"win_lo":0.821,"win_hi":0.911,"heat":5,"in_red":false}
+{"ev":"rev_cancel","rt":348.093,"gt":345.533,"shift":0,"credits":0}
+{"ev":"push","rt":348.594,"gt":346.034,"shift":0,"credits":0,"pushes":1,"from":5,"heat":15.433,"in_red":false,"result":"SHORT SHIFT","mult":1.125,"projected":37.8,"count":12}
+{"ev":"shift","rt":349.543,"gt":346.982,"shift":0,"credits":0,"result":"SHORT SHIFT","rev":0.591,"win_lo":0.775,"win_hi":0.865,"heat":15.433,"in_red":false}
+{"ev":"push","rt":350.149,"gt":347.588,"shift":0,"credits":0,"pushes":2,"from":15.433,"heat":32.993,"in_red":false,"result":"SHORT SHIFT","mult":1.25,"projected":48,"count":12}
+{"ev":"shift","rt":352.284,"gt":349.723,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.891,"win_lo":0.848,"win_hi":0.938,"heat":32.993,"in_red":false}
+{"ev":"rev_cancel","rt":352.773,"gt":350.213,"shift":0,"credits":0}
+{"ev":"push","rt":352.889,"gt":350.328,"shift":0,"credits":0,"pushes":3,"from":32.993,"heat":45.84,"in_red":false,"result":"PERFECT SHIFT","mult":1.5,"projected":68.4,"count":12}
+{"ev":"shift","rt":358.189,"gt":355.628,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.775,"win_lo":0.727,"win_hi":0.817,"heat":45.84,"in_red":false}
+{"ev":"shift","rt":358.731,"gt":356.169,"shift":0,"credits":0,"result":"SHORT SHIFT","rev":0.589,"win_lo":0.882,"win_hi":0.972,"heat":59.714,"in_red":false}
+{"ev":"shift_held","rt":358.735,"gt":356.169,"shift":0,"credits":0,"result":"SHORT SHIFT","spool_t":0.902}
+{"ev":"push","rt":358.795,"gt":356.233,"shift":0,"credits":0,"pushes":4,"from":45.84,"heat":60.098,"in_red":false,"result":"PERFECT SHIFT","mult":1.75,"projected":96.6,"count":12}
+{"ev":"push","rt":359.396,"gt":356.834,"shift":0,"credits":0,"pushes":5,"from":60.098,"heat":66.143,"in_red":false,"result":"SHORT SHIFT","mult":1.875,"projected":117,"count":12}
+{"ev":"snapshot","rt":359.483,"gt":356.924,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":118,"best_vpm":206,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":27,"affordable_tech":0,"craft_queue":0,"engine_count":12,"runs":7,"hand_mined":0}
+{"ev":"rev_cancel","rt":361.333,"gt":358.773,"shift":0,"credits":0}
+{"ev":"rev_cancel","rt":374.112,"gt":371.552,"shift":0,"credits":0}
+{"ev":"shift","rt":378.114,"gt":375.554,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.804,"win_lo":0.768,"win_hi":0.858,"heat":66.143,"in_red":false}
+{"ev":"enter_red","rt":378.548,"gt":375.989,"shift":0,"credits":0,"heat":80.039,"pushes":5,"seconds":33.704}
+{"ev":"push","rt":378.72,"gt":376.158,"shift":0,"credits":0,"pushes":6,"from":66.143,"heat":83.522,"in_red":false,"result":"PERFECT SHIFT","mult":2.125,"projected":188.7,"count":12}
+{"ev":"shift","rt":380.565,"gt":378.004,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.862,"win_lo":0.819,"win_hi":0.905,"heat":83.522,"in_red":true}
+{"ev":"push","rt":381.169,"gt":378.606,"shift":0,"credits":0,"pushes":7,"from":83.522,"heat":86.46,"in_red":true,"result":"PERFECT SHIFT","mult":2.625,"projected":264.6,"count":12}
+{"ev":"shift","rt":382.176,"gt":379.615,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.782,"win_lo":0.744,"win_hi":0.827,"heat":86.46,"in_red":true}
+{"ev":"push","rt":382.779,"gt":380.218,"shift":0,"credits":0,"pushes":8,"from":86.46,"heat":89.578,"in_red":true,"result":"PERFECT SHIFT","mult":3.125,"projected":352.5,"count":12}
+{"ev":"shift","rt":384.084,"gt":381.522,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.86,"win_lo":0.819,"win_hi":0.899,"heat":89.578,"in_red":true}
+{"ev":"push","rt":384.693,"gt":382.13,"shift":0,"credits":0,"pushes":9,"from":89.578,"heat":91.897,"in_red":true,"result":"PERFECT SHIFT","mult":3.625,"projected":452.4,"count":12}
+{"ev":"shift","rt":385.367,"gt":382.806,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.833,"win_lo":0.797,"win_hi":0.875,"heat":91.897,"in_red":true}
+{"ev":"push","rt":385.969,"gt":383.406,"shift":0,"credits":0,"pushes":10,"from":91.897,"heat":94.341,"in_red":true,"result":"PERFECT SHIFT","mult":4.125,"projected":574.2,"count":12}
+{"ev":"batch_done","rt":386.012,"gt":383.452,"shift":0,"credits":0,"bars":90,"queue":0,"hot":0,"fire":3}
+{"ev":"shift","rt":386.515,"gt":383.954,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.811,"win_lo":0.78,"win_hi":0.856,"heat":94.341,"in_red":true}
+{"ev":"push","rt":387.13,"gt":384.557,"shift":0,"credits":0,"pushes":11,"from":94.341,"heat":96.651,"in_red":true,"result":"PERFECT SHIFT","mult":4.625,"projected":710.4,"count":12}
+{"ev":"snapshot","rt":389.484,"gt":386.925,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":138,"best_vpm":206,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":27,"affordable_tech":0,"craft_queue":0,"engine_count":12,"runs":7,"hand_mined":0}
+{"ev":"rev_cancel","rt":389.589,"gt":387.029,"shift":0,"credits":0}
+{"ev":"shift","rt":391.314,"gt":388.753,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.814,"win_lo":0.772,"win_hi":0.845,"heat":96.651,"in_red":true}
+{"ev":"meltdown","rt":391.722,"gt":389.162,"shift":0,"credits":0,"salvage":36,"repair":58,"fuel":144,"mult":4.625,"charges":0,"pushes":11,"seconds":46.877,"wrecked":0,"blast":3.5,"limit":98.402,"grace":96,"shifts":"SSPPSPPPPPP","crack":34.5,"integrity":1,"heat":98.432}
+{"ev":"snapshot","rt":419.485,"gt":416.926,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":100,"best_vpm":206,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":27,"affordable_tech":0,"craft_queue":0,"engine_count":4,"runs":8,"hand_mined":0}
+{"ev":"engine_cold","rt":431.726,"gt":429.167,"shift":0,"credits":0}
+{"ev":"ignite","rt":436.425,"gt":433.865,"shift":0,"credits":0,"count":4,"fuel":8,"mix":"Coal=4","charges":0,"grace":96,"limit":98.684,"red_start":80,"red_end":120,"capacity":12,"embers":27}
+{"ev":"shift","rt":440,"gt":437.439,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.899,"win_lo":0.859,"win_hi":0.949,"heat":5,"in_red":false}
+{"ev":"push","rt":440.605,"gt":438.043,"shift":0,"credits":0,"pushes":1,"from":5,"heat":19.522,"in_red":false,"result":"PERFECT SHIFT","mult":1.25,"projected":42,"count":12}
+{"ev":"shift","rt":441.006,"gt":438.445,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.81,"win_lo":0.761,"win_hi":0.851,"heat":19.522,"in_red":false}
+{"ev":"push","rt":441.611,"gt":439.049,"shift":0,"credits":0,"pushes":2,"from":19.522,"heat":30.812,"in_red":false,"result":"PERFECT SHIFT","mult":1.5,"projected":57.6,"count":12}
+{"ev":"shift","rt":442.105,"gt":439.544,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.782,"win_lo":0.743,"win_hi":0.833,"heat":30.812,"in_red":false}
+{"ev":"push","rt":442.707,"gt":440.144,"shift":0,"credits":0,"pushes":3,"from":30.812,"heat":55.784,"in_red":false,"result":"PERFECT SHIFT","mult":1.75,"projected":75.6,"count":12}
+{"ev":"shift","rt":443.68,"gt":441.119,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.824,"win_lo":0.782,"win_hi":0.872,"heat":55.784,"in_red":false}
+{"ev":"enter_red","rt":444.163,"gt":441.604,"shift":0,"credits":0,"heat":80.108,"pushes":3,"seconds":7.739}
+{"ev":"push","rt":444.283,"gt":441.72,"shift":0,"credits":0,"pushes":4,"from":55.784,"heat":83.056,"in_red":false,"result":"PERFECT SHIFT","mult":2,"projected":100.8,"count":12}
+{"ev":"shift","rt":445.035,"gt":442.474,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.785,"win_lo":0.743,"win_hi":0.83,"heat":83.056,"in_red":true}
+{"ev":"push","rt":445.637,"gt":443.074,"shift":0,"credits":0,"pushes":5,"from":83.056,"heat":85.911,"in_red":true,"result":"PERFECT SHIFT","mult":2.5,"projected":144,"count":12}
+{"ev":"shift","rt":447.33,"gt":444.77,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.863,"win_lo":0.82,"win_hi":0.904,"heat":85.911,"in_red":true}
+{"ev":"push","rt":447.937,"gt":445.374,"shift":0,"credits":0,"pushes":6,"from":85.911,"heat":89.151,"in_red":true,"result":"PERFECT SHIFT","mult":3,"projected":201.6,"count":12}
+{"ev":"shift","rt":448.782,"gt":446.221,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.778,"win_lo":0.733,"win_hi":0.814,"heat":89.151,"in_red":true}
+{"ev":"push","rt":449.39,"gt":446.826,"shift":0,"credits":0,"pushes":7,"from":89.151,"heat":91.862,"in_red":true,"result":"PERFECT SHIFT","mult":3.5,"projected":277.2,"count":12}
+{"ev":"snapshot","rt":449.489,"gt":446.929,"shift":0,"credits":0,"charges":0,"stock":"Belt=24","placed":"","carry":0,"value_per_min":80,"best_vpm":206,"stage":0,"quota":0,"shipped":0,"researched":0,"researching":"","embers":27,"affordable_tech":0,"craft_queue":0,"engine_count":12,"runs":8,"hand_mined":0}
+{"ev":"shift","rt":450.66,"gt":448.099,"shift":0,"credits":0,"result":"PERFECT SHIFT","rev":0.79,"win_lo":0.757,"win_hi":0.835,"heat":91.862,"in_red":true}
+{"ev":"push","rt":451.269,"gt":448.705,"shift":0,"credits":0,"pushes":8,"from":91.862,"heat":95.474,"in_red":true,"result":"PERFECT SHIFT","mult":4,"projected":355.2,"count":12}
+{"ev":"rev_cancel","rt":452.621,"gt":450.06,"shift":0,"credits":0}
+{"ev":"batch_add","rt":453.616,"gt":451.057,"shift":0,"credits":0,"bars":73,"value":8760,"speed":2.175,"fire":3,"hot":0,"queue":1,"seconds":33.563}
+{"ev":"resonance","rt":453.617,"gt":451.057,"shift":0,"credits":0,"mult":4,"odds":0.013}
+{"ev":"ship","rt":453.617,"gt":451.057,"shift":0,"credits":0,"payout":474,"redline":true,"fuel":76,"variety":1.2,"mult":4,"charges":0,"pushes":8,"seconds":17.192,"ores":1,"combos":0,"combo_bonus":0,"belt_items":68,"hand_items":0,"closeness":0.828,"limit":98.684,"shifts":"PPPPPPPP","mended":0,"integrity":1,"embers":8,"embers_total":35,"heat":95.474,"forged":73,"output_waiting":0,"fire":3,"best_perfect":8,"hot":0,"queue":1}
+{"ev":"engine_level","rt":460.514,"gt":457.954,"shift":0,"credits":0,"level":7,"bars":513}
+{"ev":"rev_bench_save","rt":469.451,"gt":466.88,"shift":0,"credits":0,"knobs":"rev_punch=0.5 rev_top_end=0.5 rev_time_s=1.05 rev_speed=0.5 rev_gear_slow=0.15 win_center_lo=0.77 win_center_hi=0.93 win_half=0.045 rev_bog_s=0.351 lever_needle_ease=18 piston_follow=30 piston_top_tps=6"}
+{"ev":"session_end","rt":471.548,"gt":468.956,"shift":0,"credits":0,"minutes":7.859,"runs":9,"meltdowns":3,"researched":0}
