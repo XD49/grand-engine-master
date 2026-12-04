@@ -168,3 +168,10 @@
     - **Q8:** add a Gasket-row test in WallView to hide the Plinth.
     - Renderer doubling: make the shapes collider-only if time allows.
     - Q3-Q5 had not landed yet; I sent a reminder.
+- **08:47:** the office Coder handed back early (state note 30d0869 on m1-greybox) and the Office Lead asked what next. **Brief 12b** (2defefc, mail 014730) keeps them working until 22:00:
+  - 6: Q3-Q5 + Q8
+  - 7: the raider rigs
+  - 8: the M1 sound swap list (office-sound c894f28)
+  - 9: collider-only shapes
+  - 10: the HUD v1 gap check
+  - 11: closing checks + note
