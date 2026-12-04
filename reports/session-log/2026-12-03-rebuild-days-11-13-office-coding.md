@@ -176,3 +176,6 @@
   - 10: the HUD v1 gap check
   - 11: closing checks + note
 - **12:07 step 6:** m1-greybox 11ada7f, Q3/Q4/Q5/Q8. Q4 uses Esc to clear the ghost, because right-click already removes buildings in Build. Golden checks OK.
+- **12:13 step 7:** m1-greybox adec647, Siphon + Glowplug s0 rigs. Knocker untouched. Gleaner lines are listed for Coder 2. Lead looked at the pictures: OK.
+- **12:14 step 8:** m1-greybox e000dad, the M1 sound swap list. The Knocker tell bug is fixed, plus 9 clips.
+  - Skipped (no hook yet): siphon_move_loop (needs a voice cap), knocker_wall_break, knocker_step_v2, the 4 dB tell dip (needs ducking). These are for Sound + Coder later.
