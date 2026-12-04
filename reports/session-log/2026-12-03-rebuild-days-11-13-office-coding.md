@@ -218,3 +218,5 @@
 - **08:48Z TRUNK DONE** (the director: 'Yes, push it', in the Lead chat): main and night fast-forwarded to 89f788f (6 dept merges + ROADMAP.md + night tip). The old main = tag graybox-v7.4. night is read-only; the home checkout is on main. lead/trunk-prep removed. Announced in msgs 20261204-084859.
 
 - **08:52Z:** Coder 2 (PC1) is on. Job sent: review the option-a lines (Fight/Fronts/Gleaner/HudFight, diff 789d838..third-person) to coder2/review, then bot 20 x3 + bot 60 x1 on the sign-off head (~20:30). The Playtester is offline, so Coder 2 runs the bots.
+
+- **Coder 2 review (coder2/review 571b10c):** all 33 option-a hunks OK. 3 pre-existing bugs in its files: Gleaner:583 gapWall Live check (the raider keeps chewing a removed wall); Fight:475 ChewCount; Fight:925 WreckMarker offset. Go given; fixes on coder2/signoff-fixes (from 34777f4), then the office cherry-picks them before golden. Parked: raider targeting by sim ID (with co-op fight sync, phase 5).
