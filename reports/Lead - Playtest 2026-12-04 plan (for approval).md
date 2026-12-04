@@ -45,7 +45,10 @@
 
 **C4: the held item is the action**
 - **Hotbar:** one row of 10 at the bottom. The wheel or 1-0 picks the slot. The gun is a hotbar item like any building or tool.
-- **Inventory:** Tab opens a grid with category tabs (Logistics / Production / Defence / Engine / Tools). Drag items onto the hotbar.
+- **Inventory (director, 4 Dec): ONE tab, like Factorio, no category tabs.** One grid of slots holds everything: ore, bars, parts, buildings, the gun, ammo. Each slot holds one item type up to its stack size. Drag items onto the hotbar.
+  - **Factorio for reference:** the main inventory is **80 slots** (10 x 8). The Toolbelt research adds +10, and armour/equipment adds more. Stack sizes are per item: ore 50, plates 100, belts 100, inserters/machines 50. Its quickbar slots are shortcuts to inventory items, not extra storage (the same for our hotbar).
+  - **Our start (Lead proposal, Systems tunes):** **40 slots** (4 x 10). Our factory is ~4x shorter, so a smaller bag still holds a full early build; one later research adds +10 ("bigger pack"). Stacks: ore 50, bars 100, belts 100, other buildings 50, gears/parts 100.
+- **C6: remove the ore stack on the player's back (director, 4 Dec).** Today picked-up ore shows as coloured cubes piled on the back, but only the first 18 are drawn (`Engineer.cs:443-462`), so it misleads about how much you carry. Remove it. Ore goes into the inventory as counted stacks, and the HUD shows the real numbers. Small (~0.5 day; part of C4). Open for Systems: the down/spill rule now drops ore from the inventory instead of the back pile.
 
 | You hold | Left click | Right click | Other |
 |---|---|---|---|
@@ -92,9 +95,9 @@
 1. **Recode part 1 into main.** It needs your yes. None of these notes is a recode bug.
 2. **Quick fixes now:** B1 (the research message and the Lab check) + E1/E2 (fight back). ~1 day. These are bugs and feel, and they are cheap.
 3. **Recode part 2** (the co-op items; you asked for the recode first) **+ cut omens and gifts** (your call on 12-04, option b). This makes part 2 smaller: the pause rule goes, and only Restart stays. Systems retunes the stages, then one new bot baseline.
-4. **M1, in this order:** E3 (fight feel), C4 + C5 (hotbar and view switch, after the UI mockup), A1 → A2 (engine start + crank), D1 (the tray filter), B2 (research keys, after the Systems spec).
+4. **M1, in this order:** E3 (fight feel), C4 + C5 + C6 (hotbar, one-tab inventory, view switch, no back pile; after the UI mockup), A1 → A2 (engine start + crank), D1 (the tray filter), B2 (research keys, after the Systems spec).
 
 ## What I need from you
-1. A **yes** (or changes) to the picks: A1+A2, B1+B2(a), C4+C5, D1, E1+E2+E3.
+1. A **yes** (or changes) to the picks: A1+A2, B1+B2(a), C4+C5+C6, D1, E1+E2+E3.
 2. The **order**: as above, or your notes before recode part 2?
 3. Your recode sign-off: a **yes** puts part 1 into main.
