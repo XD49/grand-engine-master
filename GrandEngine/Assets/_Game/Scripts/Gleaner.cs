@@ -39,6 +39,7 @@ namespace GrandEngine
         public int gapKey = -1, gapStage; Vector3 gapA, gapB; Building gapWall; // R3 gap-seek: 1 to the outer point, 2 to the inner point, 3 chewing a wall on the row
         int engineBites;
         Transform body, sack;
+        RaiderRig rig; // brief 12 item 4: Art's Siphon / Glowplug rig (null = the code shapes, and always for the Knocker)
         Renderer[] rends; Material[] mats;
         static Material white, lantern, bruteEye, tellM;
         // co-op plan (host-authoritative): the one place an enemy picks the player it goes for. One Driver today;
@@ -112,6 +113,7 @@ namespace GrandEngine
                 l.GetComponent<Renderer>().sharedMaterial = lantern;
             }
             if (brute) g.AttachKnockerA();
+            else { g.rig = RaiderRig.Attach(go, g.body, hunter, lantern); if (g.rig && g.rig.Tip) g.head = g.rig.Tip; } // the tell glow goes on the lance tip
             if (!hunter) TankBurst.AddTank(g.body, brute); // K1: the tank of stolen fuel on its back
             g.sack = Prim.Shape(PrimitiveType.Cube, "Sack", g.body, Vector3.one * 0.34f, new Vector3(0, brute ? 2.05f : 0.95f, -0.35f), Color.white).transform;
             g.sack.gameObject.SetActive(false);
@@ -191,6 +193,7 @@ namespace GrandEngine
                 {
                     windS = windT = Knobs.Get(brute ? "fight_knocker_windup_s" : "fight_siphon_windup_s", brute ? 0.45f : 0.3f); winding = true; smashHit = false; Tell(true);
                     if (anim) PlayAnim("smash", Knobs.Get("fight_knocker_smash_sync", 1f) >= 1f ? Mathf.Clamp(smashEvtS / windS, 0.5f, 4f) : 1f); // the clip's hit frame lands at the end of the wind-up
+                    if (rig) rig.Attack(windS, 9f / 30f); // the Siphon take's tell ends at frame 9
                 }
                 return;
             }
@@ -345,7 +348,7 @@ namespace GrandEngine
                 else
                 {
                     Face(ahead.Centre);
-                    if (actT <= 0) { actT = 1f; if (ahead is Wall) Fight.Chewed(ahead, this); Cmds.DamageBuilding(ahead.id, brute ? 5f : 1f, brute ? DmgSource.Brute : DmgSource.Gleaner); lunge = 1f; Sfx.Bite(); }
+                    if (actT <= 0) { actT = 1f; if (ahead is Wall) Fight.Chewed(ahead, this); Cmds.DamageBuilding(ahead.id, brute ? 5f : 1f, brute ? DmgSource.Brute : DmgSource.Gleaner); lunge = 1f; Sfx.Bite(); if (rig) rig.Attack(0.15f, 9f / 30f); }
                     return;
                 }
             }
@@ -449,7 +452,7 @@ namespace GrandEngine
             if (pd < 1.5f)
             {
                 Face(en.transform.position);
-                if (actT <= 0) { actT = Knobs.Get("fight_hunter_claw_s", 0.6f); en.Hurt(Knobs.Get("fight_hunter_claw", 12f) * HunterDmgMult); lunge = 1f; Sfx.Bite(); }
+                if (actT <= 0) { actT = Knobs.Get("fight_hunter_claw_s", 0.6f); en.Hurt(Knobs.Get("fight_hunter_claw", 12f) * HunterDmgMult); lunge = 1f; Sfx.Bite(); if (rig) rig.Attack(0.2f, 10f / 30f); }
                 return;
             }
             // the pounce token: the holder closes in, then tells
@@ -476,6 +479,7 @@ namespace GrandEngine
                 var aim = Flat(en.transform.position + Fight.PlayerVel * leadS - transform.position); if (aim.sqrMagnitude < 0.01f) aim = body.forward;
                 hTo = aim.normalized; // hTo holds the locked direction during the tell
                 hState = 1; hT = Knobs.Get("hunter_pounce_tell_s", 0.5f); HeadGlow(true); Sfx.Squeal(false);
+                if (rig) rig.Attack(hT, 10f / 30f); // the Glowplug take's tell (Tip push) ends at frame 10
                 Telemetry.Log("hunter_tell");
                 return;
             }
@@ -620,6 +624,7 @@ namespace GrandEngine
             hp -= dmg;
             flashT = Knobs.Get("fight_hit_flash_s", 0.08f);
             for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = white;
+            if (rig) rig.Hit();
             if (!brute && !Pouncing) transform.position += Flat(dir).normalized * Knobs.Get("fight_hit_push_m", 0.12f);
             else if (chargeT <= 0 && tellT <= 0 && !fleeing && hp > 0)
             {
@@ -639,6 +644,7 @@ namespace GrandEngine
             if (!this || !gameObject) return;
             var p = transform.position;
             Fight.ReleasePounce(this);
+            if (rig) { flashT = 0f; Unflash(); rig.Corpse(); } // the death take plays on a corpse after the Gleaner goes
             if (hunter)
             {
                 // a hard crack and a short burst; no ore. The heat it stole goes back to the engine: a little Power Stroke charge.

@@ -1,0 +1,13 @@
+Siphon: rig yes, takes: PH_Siphon|Siphon_Attack(0.80s, Clamp) PH_Siphon|Siphon_Death(1.00s, ClampForever) PH_Siphon|Siphon_Hit(0.30s, Clamp) PH_Siphon|Siphon_Run(0.40s, Loop); renderers drawn 10, hidden 9; head (tell glow) = none
+Glowplug: rig yes, takes: PH_Glowplug|Glowplug_Attack(1.00s, Clamp) PH_Glowplug|Glowplug_Death(1.00s, ClampForever) PH_Glowplug|Glowplug_Hit(0.30s, Clamp) PH_Glowplug|Glowplug_Run(0.50s, Loop); renderers drawn 17, hidden 9; head (tell glow) = Tip_Mesh
+shot stand
+shot run
+shot attack_tell
+shot attack_strike
+shot hit
+shot death_mid
+shot death_end
+corpses on the ground after ~1.2 s: 2
+  corpse at (-1.40, 0.00, 34.00) rot (270, 210, 0) scale (1.00, 1.00, 1.00), 8/8 drawn, bounds (-1.32, 0.28, 33.77) (1.11, 0.85, 1.52), playing True
+  corpse at (1.60, 0.00, 34.50) rot (270, 210, 0) scale (1.00, 1.00, 1.00), 17/17 drawn, bounds (1.89, 0.30, 34.43) (1.57, 0.83, 2.78), playing True
+corpses left after ~2.7 s (death 1.0 s + fight_raider_corpse_s 0.8): 0
