@@ -41,6 +41,9 @@ namespace GrandEngine
         Socket,     // a charge from the player's stock into an engine socket
         CloseReport,
         FireArm,    // id = the combo arm: drop its three into the burn
+        // recode sign-off (office brief 12e item 1): the player's hands at the ground
+        PickUp,     // one ore from the nearest spill pile within reach of the player (the host finds the pile)
+        Mine,       // tile = the deposit, a = ore this pick strike won (the strike rhythm is local, like Shift; the host adds and rolls the charge)
     }
 
     public struct Cmd
@@ -128,6 +131,7 @@ namespace GrandEngine
                 {
                     if (c.a < 0 || c.a >= Ore.All.Length) return No("no such ore");
                     var fb = Grid.Get(c.id);
+                    if (fb is EngineDock { E: var fe }) { fe.OreOff[c.a] = c.b == 0; Telemetry.Log("engine_filter", "ore", ((OreType)c.a).ToString(), "allow", c.b != 0); return Done(); } // recode sign-off: the engine window's inserter filter
                     if (fb is Chest fch) { fch.Filter[c.a] = c.b != 0; fch.Touch(); return Done(); } // day 10: the chest window's filter too
                     if (!(fb is Inserter ins)) return No("not an inserter or chest");
                     ins.SetFilter((OreType)c.a, c.b != 0); return Done();
@@ -157,6 +161,8 @@ namespace GrandEngine
                 case CmdKind.EngineNode: return c.a >= 0 && c.a < EngineTree.Nodes.Length && EngineTree.Take(EngineTree.Nodes[c.a]) ? Done() : No("can't take that node");
                 case CmdKind.BuyRelic: return c.a >= 0 && c.a < EngineTree.Relics.Length && EngineTree.BuyRelic(EngineTree.Relics[c.a]) ? Done() : No("can't buy that relic");
                 case CmdKind.Trash: return ApplyTrash(c);
+                case CmdKind.PickUp: return ApplyPickUp(c);
+                case CmdKind.Mine: return ApplyMine(c);
                 case CmdKind.Ignite: case CmdKind.Shift: case CmdKind.Ship: case CmdKind.Vent: case CmdKind.Socket: case CmdKind.CloseReport: case CmdKind.FireArm:
                     return ApplyEngine(c);
                 case CmdKind.Damage:

@@ -234,6 +234,7 @@ namespace GrandEngine
                 int fi = (int)bar - 3, before = GameState.MilestoneLevel(fi);
                 GameState.Smelted[fi]++;
                 long sc = GameState.BarScore(bar);
+                Shift.I?.Shipped(sc); // recode sign-off: the quota counts in the sim (the HUD used to wire this up)
                 OnBar?.Invoke(sc);
                 BarMade?.Invoke(bar); // +3: the fountain, the drop or the throw, and the clink are the view's
                 EngineTree.AddXp(1);

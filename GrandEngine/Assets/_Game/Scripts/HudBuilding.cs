@@ -152,7 +152,7 @@ namespace GrandEngine
             else PutFromCarry(en, t => e.HandAccepts(t) && (t == OreType.Coal || Ore.Raw(t)), e.Dock, reach, s, x, ref y, w, "You carry (click to load coal and ore)");
             GUI.Label(new Rect(x, y, w, 24 * s), "Inserters: which ore may go in (lit = yes)", small); y += 26 * s;
             var allow = new bool[Ore.All.Length]; foreach (var t in RawOres) allow[(int)t] = !e.OreOff[(int)t];
-            if (ToggleRow(allow, RawOres, s, x, ref y)) { foreach (var t in RawOres) e.OreOff[(int)t] = !allow[(int)t]; Telemetry.Log("engine_filter", "allow", FilterText(allow)); }
+            if (ToggleRow(allow, RawOres, s, x, ref y)) foreach (var t in RawOres) if (allow[(int)t] == e.OreOff[(int)t]) Cmds.Send(new Cmd { kind = CmdKind.SetFilter, id = e.id, a = (int)t, b = allow[(int)t] ? 1 : 0 }); // recode sign-off: through the sim
             int lim = e.CoalLimit < 0 ? GameState.Capacity : Mathf.Min(e.CoalLimit, GameState.Capacity);
             GUI.Label(new Rect(x, y + 4 * s, 220 * s, 24 * s), $"Inserter coal limit {lim}" + (e.CoalLimit < 0 ? " (full)" : ""), small);
             int[] d = { -6, -1, 1, 6 };
@@ -160,8 +160,7 @@ namespace GrandEngine
                 if (GUI.Button(new Rect(x + 230 * s + i * 56 * s, y, 52 * s, 30 * s), (d[i] > 0 ? "+" : "") + d[i]))
                 {
                     int v = Mathf.Clamp(lim + d[i], 0, GameState.Capacity);
-                    e.CoalLimit = v >= GameState.Capacity ? -1 : v;
-                    Telemetry.Log("engine_coal_limit", "limit", e.CoalLimit);
+                    Cmds.SetLimit(e.id, v >= GameState.Capacity ? -1 : v); // recode sign-off: through the sim (engine_coal_limit is logged when it applies)
                 }
             y += 36 * s;
         }
@@ -171,7 +170,7 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 24 * s), $"Mining {(d.deposit ? Ore.Name(d.deposit.type) : "?")}    buffer {d.buffer.Count}", small); y += 26 * s;
             var items = new List<OreType>(d.buffer);
             var pick = ItemRow(items, s, x, ref y, w, "The buffer is empty.", "take");
-            if (pick != null && reach) { int n = 0; while (d.buffer.Count > 0 && n < lastCount) { en.Add(d.buffer.Dequeue()); n++; } Telemetry.Log("drill_take", "n", n); }
+            if (pick != null && reach) Cmds.TakeOut(d.id, null, lastCount, Via.Window); // recode sign-off: through the sim (drill_take is logged when it applies)
             GUI.Label(new Rect(x, y, w, 40 * s), "The drill stops when its buffer is full. Put an inserter on it to move ore out.", small); y += 40 * s;
             // v8: every drill strike can surge; its odds are always shown
             GUI.Label(new Rect(x, y, w, 46 * s), $"Every strike can surge.   Twin: {Surges.OneIn(Surges.TwinOdds)}   SURGE ({Surges.PileLo(d.deposit ? d.deposit.Rich : 1f)}-{Surges.PileHi(d.deposit ? d.deposit.Rich : 1f)} ore{(d.deposit ? d.deposit.RingName : "")}): {Surges.OneIn(Surges.SurgeNow)}   DEEP SURGE (the Swell, {Surges.Swell:0} ore now): {Surges.OneIn(Surges.DeepNow)}   (odds per strike, every drill strikes on its own)" + (Surges.Resonant ? $"   RESONANCE x{Surges.ResonanceMult:0.0} for {Surges.ResonanceLeft:0}s" : "   (a good ship makes the ground resonate)"), GS(small, wordWrap: true));

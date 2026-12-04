@@ -85,6 +85,7 @@ namespace GrandEngine
             foreach (var t in got) en.Add(t);
             if (n == 0) return No("empty");
             if ((Via)c.dir == Via.Window && b is Chest) Telemetry.Log("chest_take", "item", want?.ToString() ?? "any", "n", n);
+            if ((Via)c.dir == Via.Window && b is Drill) Telemetry.Log("drill_take", "n", n);
             if ((Via)c.dir == Via.Window && b is EngineDock) Telemetry.Log("engine_take", "item", want?.ToString() ?? "any", "n", n);
             return Done();
         }
@@ -108,8 +109,48 @@ namespace GrandEngine
             return got > 0 ? Done() : No("none");
         }
 
+        // recode sign-off: picking up from a spill pile and hand mining (both changed the carry straight from Engineer before)
+        public static void PickUp(int player = 0) { if (!IsPending(CmdKind.PickUp)) Send(new Cmd { kind = CmdKind.PickUp, player = player }); }
+        public static void Mine(Vector2Int depTile, int got, int player = 0) => Send(new Cmd { kind = CmdKind.Mine, player = player, tile = depTile, a = got });
+        static CmdResult ApplyPickUp(Cmd c)
+        {
+            var en = Who(c.player);
+            if (en == null || en.Dead) return No("no player");
+            var pile = Spill.Nearest(en.transform.position, Surges.PileReach);
+            if (pile == null || pile.ore.Count == 0) return No("no pile in reach");
+            en.Add(pile.TakeOne()); Tutorial.Ev("pickup");
+            return Done();
+        }
+        static CmdResult ApplyMine(Cmd c)
+        {
+            var en = Who(c.player); var dep = Grid.DepositAt(c.tile);
+            if (en == null || en.Dead) return No("no player");
+            if (dep == null) return No("no vein");
+            if (!Tutorial.CanMine) return No("not yet");
+            var d0 = dep.Centre - en.transform.position; d0.y = 0;
+            if (d0.magnitude > Tune.Reach) return No("Too far: walk closer");
+            int got = Mathf.Clamp(c.a, 1, Mathf.Max(2, Knobs.GetI("mine_surge_n", 5)) * 4); // a surge is the most one strike wins
+            for (int g = 0; g < got; g++) { en.Add(dep.type); Tutorial.Ev("mined", dep.type.ToString()); }
+            Telemetry.HandMined++;
+            // v6.4: a rare find. Aurite veins hide them more often. The host rolls it.
+            if (Random.value < (dep.type == OreType.Aurite ? Tune.ChargeAuriteOdds : Tune.ChargeHandOdds))
+            {
+                GameState.Catalysts++;
+                EngineCore.I?.Flash?.Invoke("YOU FOUND A CHARGE  (C at the engine)", new Color(0.8f, 0.45f, 1f));
+                Telemetry.Log("charge_found", "source", "hand", "vein", dep.type.ToString());
+            }
+            return Done();
+        }
+
         static CmdResult ApplySetLimit(Cmd c)
         {
+            if (Grid.Get(c.id) is EngineDock { E: var e }) // recode sign-off: the engine window's inserter coal limit (-1 = full)
+            {
+                int el = c.a < 0 || c.a >= GameState.Capacity ? -1 : Mathf.Max(0, c.a);
+                if (el == e.CoalLimit) return No("already");
+                e.CoalLimit = el; Telemetry.Log("engine_coal_limit", "limit", e.CoalLimit);
+                return Done();
+            }
             if (!(Grid.Get(c.id) is Chest ch)) return No("not a chest");
             int l = Mathf.Clamp(c.a, 10, Chest.Cap);
             if (l == ch.Limit) return No("already");

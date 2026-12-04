@@ -34,9 +34,7 @@ namespace GrandEngine
 
         void WindowsUpdate()
         {
-            Craft.Tick(Time.deltaTime);
-            var doneNode = Tech.Tick(Time.deltaTime);
-            if (doneNode != null) { Sfx.Research(); flash = "RESEARCHED: " + doneNode.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2.5f; }
+            // recode sign-off: Craft.Tick and Tech.Tick moved into Sim.Step; the research banner is Sim.Researched (set in Hud)
             Telemetry.Tick();
             if (MarkOpen) return; // MarkUp owns the keys and mouse while the F9 note is open
             // F9: not while a text box has the keys (a panel's text field) or the F1 menu is up

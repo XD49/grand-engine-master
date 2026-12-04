@@ -15,12 +15,14 @@ namespace GrandEngine.Tests
             omenBelt = Omens.BeltMult; omenCopper = Omens.CopperMult; omenAurite = Omens.AuriteMult;
             Tech.BeltMult = Tech.InserterMult = Tech.ArmMult = Tech.DrillMult = 1f;
             Omens.BeltMult = Omens.CopperMult = Omens.AuriteMult = 1f;
+            Sim.RunsProgress = false; // 12e: research/crafting left by a play session must not finish mid-test
         }
 
         public static void End()
         {
             Tech.BeltMult = belt; Tech.InserterMult = inserter; Tech.ArmMult = arm; Tech.DrillMult = drill;
             Omens.BeltMult = omenBelt; Omens.CopperMult = omenCopper; Omens.AuriteMult = omenAurite;
+            Sim.RunsProgress = true;
         }
     }
 }

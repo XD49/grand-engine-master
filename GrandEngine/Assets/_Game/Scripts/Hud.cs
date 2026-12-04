@@ -28,7 +28,8 @@ namespace GrandEngine
             System.Action<string, Color> f = (s, c) => { flash = s; flashColor = c; flashT = 2.6f; };
             EngineCore.I.Flash = f;
             Cmds.OnResult += OnCmd;
-            EngineCore.I.OnBar = p => { Shift.I?.Shipped(p); AddFloat(p); }; // v7.3: the quota counts smelted bars (coal is fuel only)
+            EngineCore.I.OnBar = p => AddFloat(p); // v7.3: the quota counts smelted bars (the count is EngineCore's now, recode sign-off)
+            Sim.Researched = n => { Sfx.Research(); flash = "RESEARCHED: " + n.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2.5f; };
             EngineCore.I.OnMilestone = (bar, m) =>
             {
                 int fi = (int)bar - 3; int nx = GameState.NextMilestone(fi);

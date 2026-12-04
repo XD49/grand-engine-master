@@ -346,7 +346,7 @@ namespace GrandEngine
             }
             if (pile)
             {
-                if (actT >= Tune.PickupInterval * 0.3f) { actT = 0; Add(pile.TakeOne()); Sfx.Klink(1f + 0.02f * pile.ore.Count, false); Tutorial.Ev("pickup"); }
+                if (actT >= Tune.PickupInterval * 0.3f) { actT = 0; Cmds.PickUp(); Sfx.Klink(1f + 0.02f * pile.ore.Count, false); } // recode sign-off: the sim takes it (pickup fires there)
                 return;
             }
             if (chest != null)
@@ -398,17 +398,8 @@ namespace GrandEngine
                 }
                 if (got > 0)
                 {
-                    for (int g = 0; g < got; g++) { Add(dep.type); Tutorial.Ev("mined", dep.type.ToString()); }
+                    Cmds.Mine(dep.origin, got); // recode sign-off: the sim adds the ore and rolls the charge find (mined fires there)
                     IsoCamera.Kick(got > 1 ? 0.14f : 0.08f); Sfx.Pick();
-                    Telemetry.HandMined++;
-                    // v6.4: a rare find. Aurite veins hide them more often.
-                    if (Random.value < (dep.type == OreType.Aurite ? Tune.ChargeAuriteOdds : Tune.ChargeHandOdds))
-                    {
-                        GameState.Catalysts++;
-                        eng?.Flash?.Invoke("YOU FOUND A CHARGE  (C at the engine)", new Color(0.8f, 0.45f, 1f));
-                        IsoCamera.Kick(0.2f);
-                        Telemetry.Log("charge_found", "source", "hand", "vein", dep.type.ToString());
-                    }
                 }
             }
         }
@@ -449,24 +440,30 @@ namespace GrandEngine
             return got;
         }
 
-        public void Add(OreType t)
+        // Recode sign-off (office brief 12e item 1): the carry is sim data; the backpack cubes are its view. Add / RemoveAt / Take
+        // change only the carry (the sim's commands call them on the host); LateUpdate redraws the cubes when it changed. Only the
+        // first 18 were ever shown, so only those are made.
+        public void Add(OreType t) { carry.Add(t); stackDirty = true; }
+        bool stackDirty;
+        void LateUpdate()
         {
-            carry.Add(t);
-            var c = Prim.Shape(PrimitiveType.Cube, "Carried", backpack, new Vector3(0.5f, 0.5f, 1f), Vector3.zero, Ore.Color(t));
-            int i = stack.Count;
-            c.transform.localPosition = StackPos(i);
-            c.SetActive(i < 18);
-            stack.Add(c);
+            if (!stackDirty) return;
+            stackDirty = false;
+            foreach (var g in stack) if (g) Destroy(g);
+            stack.Clear();
+            for (int j = 0; j < carry.Count && j < 18; j++)
+            {
+                var c = Prim.Shape(PrimitiveType.Cube, "Carried", backpack, new Vector3(0.5f, 0.5f, 1f), Vector3.zero, Ore.Color(carry[j]));
+                c.transform.localPosition = StackPos(j);
+                stack.Add(c);
+            }
         }
 
         static Vector3 StackPos(int j) => new Vector3((j % 3 - 1) * 0.52f, 0.6f + 0.52f * (j / 3), 0f);
 
         public void RemoveAt(int i)
         {
-            carry.RemoveAt(i);
-            Destroy(stack[i]);
-            stack.RemoveAt(i);
-            for (int j = 0; j < stack.Count; j++) { stack[j].transform.localPosition = StackPos(j); stack[j].SetActive(j < 18); }
+            carry.RemoveAt(i); stackDirty = true;
         }
 
         // v6.6 hand crafting: take n of an item from the stack. False (and nothing taken) if you don't have them.
@@ -479,9 +476,7 @@ namespace GrandEngine
 
         void RemoveTop()
         {
-            carry.RemoveAt(carry.Count - 1);
-            Destroy(stack[stack.Count - 1]);
-            stack.RemoveAt(stack.Count - 1);
+            carry.RemoveAt(carry.Count - 1); stackDirty = true;
         }
     }
 }
