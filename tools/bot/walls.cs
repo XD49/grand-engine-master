@@ -4,6 +4,7 @@
 // C. a real raid against a ring of walls round the base: a wall the raiders break shows B's result.
 // Nothing is saved: Play mode ends after the check.
 await Wait.Until(() => GrandEngine.Engineer.I != null && GrandEngine.EngineCore.I != null, 20000); await System.Threading.Tasks.Task.Delay(1500);
+GrandEngine.IsoCamera.Mode = GrandEngine.ViewMode.Build; // third person part 2: Third is the default; this check looks from the iso view, as before
 string R = "";
 System.Func<UnityEngine.Vector2Int, bool> free3 = t => { for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (!GrandEngine.Grid.Free(t + new UnityEngine.Vector2Int(i, j))) return false; return true; };
 UnityEngine.Vector2Int Spot(int z0) { for (int z = z0; z < z0 + 60; z += 2) for (int x = -20; x <= 20; x += 2) { var t = new UnityEngine.Vector2Int(x, -z); if (free3(t)) return t; } return new UnityEngine.Vector2Int(int.MinValue, 0); }

@@ -2,6 +2,7 @@
 // Builds a small showcase patch in the engine's field, keeps it busy for a few seconds, takes pictures, then removes it.
 // Run in Play mode. Output: reports/playtest/<date>_views_*.png + .txt
 await Wait.Until(() => GrandEngine.Engineer.I != null && GrandEngine.EngineCore.I != null, 20000);
+GrandEngine.IsoCamera.Mode = GrandEngine.ViewMode.Build; // third person part 2: Third is the default; this check looks from the iso view, as before
 await System.Threading.Tasks.Task.Delay(1500);
 string root = System.IO.Directory.GetParent(UnityEngine.Application.dataPath).Parent.FullName.Replace('\\', '/');
 string stamp = System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm", System.Globalization.CultureInfo.InvariantCulture);

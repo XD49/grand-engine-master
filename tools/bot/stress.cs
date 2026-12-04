@@ -10,6 +10,7 @@ const int FRAMES = 600, FRAMES8 = 300, WARM = 120;
 const float SIM_SECONDS = 20f;
 const string VARIANT = "?";
 await Wait.Until(() => GrandEngine.Engineer.I != null && GrandEngine.EngineCore.I != null, 20000); await System.Threading.Tasks.Task.Delay(1500);
+GrandEngine.IsoCamera.Mode = GrandEngine.ViewMode.Build; // third person part 2: Third is the default; this check looks from the iso view, as before
 // power everything we build: the square field (field_shape 1, lit by open face; the south face is open from the start) reaching
 // 500 m. The radial heat (shape 2) only lights a face after the first ignite. The knobs are put back at the end.
 GrandEngine.Knobs.Set("field_shape", 1f); GrandEngine.Knobs.Set("field_base_m", 500f);

@@ -1,8 +1,10 @@
-// Check "fight" (Office brief 9, third person part 1): a fight-mode smoke test after the ViewMode split.
-// A. the fight key: Fight.On and the camera's ViewMode go to Third together, the camera blends over, the Builder is off.
+// Check "fight" (Office brief 9 part 1, updated for brief 12 part 2): a fight-mode smoke test.
+// Part 2 rules: Third is the default, B toggles Build <-> Third, the fight key is only the gun.
+// A. the fight key in Third: the gun is out, the view stays Third.
 // B. a raid: StartRaid, gleaners come, the Driver shoots them (Fight.BotFire, the bot's own fire path, same mag rules).
-// C. the fight key again: back to Build (iso), the blend goes back to 0.
-// D. ignite while in fight mode: Fight.ToEngine takes you out (ViewMode back to Build).
+// C. the fight key again: holstered, still Third.
+// E. B: Build (iso), blend 0. The fight key in Build: gun out AND Third. B with the gun out: Build, holstered.
+// D. ignite with the gun out: Fight.ToEngine holsters, the view stays.
 // Nothing is saved: Play mode ends after the check.
 await Wait.Until(() => GrandEngine.Engineer.I != null && GrandEngine.EngineCore.I != null, 20000); await System.Threading.Tasks.Task.Delay(1500);
 string R = "";
@@ -11,7 +13,7 @@ int bad = 0;
 void Want(bool ok, string what) { if (!ok) { bad++; R += $"  FAIL: {what}\n"; } }
 
 R += $"start: {State()}\n";
-Want(!GrandEngine.Fight.On && GrandEngine.IsoCamera.Mode == GrandEngine.ViewMode.Build, "the game starts in Build (iso), not fighting");
+Want(!GrandEngine.Fight.On && GrandEngine.IsoCamera.Mode == GrandEngine.ViewMode.Third, "the game starts in Third, gun away");
 
 // ---- A. into fight mode ----
 GrandEngine.In.FakeTap(GrandEngine.K.Fight);
@@ -48,8 +50,26 @@ UnityEngine.Time.timeScale = 1f;
 GrandEngine.In.FakeTap(GrandEngine.K.Fight);
 await System.Threading.Tasks.Task.Delay(800);
 R += $"C after the fight key again: {State()}\n";
-Want(!GrandEngine.Fight.On && GrandEngine.IsoCamera.Mode == GrandEngine.ViewMode.Build, "fight key: back to Build, not fighting");
-Want(GrandEngine.Fight.Blend < 0.01f, "the camera blended back to iso");
+Want(!GrandEngine.Fight.On && GrandEngine.IsoCamera.Mode == GrandEngine.ViewMode.Third, "fight key: holstered, still Third");
+Want(GrandEngine.Fight.Blend > 0.99f, "the camera stays in third person");
+
+// ---- E. B, and the fight key from Build ----
+GrandEngine.In.FakeTap(GrandEngine.K.Build);
+await System.Threading.Tasks.Task.Delay(800);
+R += $"E1 after B: {State()}\n";
+Want(!GrandEngine.Fight.On && GrandEngine.IsoCamera.Mode == GrandEngine.ViewMode.Build, "B: Build view");
+Want(GrandEngine.Fight.Blend < 0.01f, "the camera blended to iso");
+GrandEngine.In.FakeTap(GrandEngine.K.Fight);
+await System.Threading.Tasks.Task.Delay(800);
+R += $"E2 fight key in Build: {State()}\n";
+Want(GrandEngine.Fight.On && GrandEngine.IsoCamera.Mode == GrandEngine.ViewMode.Third, "drawing in Build goes to Third");
+GrandEngine.In.FakeTap(GrandEngine.K.Build);
+await System.Threading.Tasks.Task.Delay(800);
+R += $"E3 B with the gun out: {State()}\n";
+Want(!GrandEngine.Fight.On && GrandEngine.IsoCamera.Mode == GrandEngine.ViewMode.Build, "B holsters and goes to Build");
+GrandEngine.In.FakeTap(GrandEngine.K.Build);
+await System.Threading.Tasks.Task.Delay(800);
+Want(GrandEngine.IsoCamera.Third && GrandEngine.Fight.Blend > 0.99f, "B again: back to Third");
 
 // ---- D. ToEngine (ignite from fight mode) ----
 GrandEngine.In.FakeTap(GrandEngine.K.Fight);
@@ -57,6 +77,6 @@ await System.Threading.Tasks.Task.Delay(300);
 GrandEngine.Fight.ToEngine();
 await System.Threading.Tasks.Task.Delay(300);
 R += $"D fight key, then ToEngine: {State()}\n";
-Want(!GrandEngine.Fight.On && GrandEngine.IsoCamera.Mode == GrandEngine.ViewMode.Build, "ToEngine: back to Build");
+Want(!GrandEngine.Fight.On && GrandEngine.IsoCamera.Mode == GrandEngine.ViewMode.Third, "ToEngine: holstered, the view stays Third");
 
 return $"FIGHT {(bad == 0 ? "PASS" : "FAIL x" + bad)}\n" + R;

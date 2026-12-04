@@ -49,6 +49,7 @@ namespace GrandEngine
         {
             Application.runInBackground = true;
             Tutorial.Off(); // the bot plays today's game (tutorial_on 0)
+            IsoCamera.Mode = ViewMode.Build; // third person part 2: Third is the default; the bot plays from the Build (iso) view, as before
             t0 = Time.time; nextSnap = 0;
             Fight.OnNote = Note;
             Note($"bot start: speed x{speed}, {minutes} game minutes, shift error sd {shiftSd}");
@@ -629,6 +630,7 @@ namespace GrandEngine
             if (GameState.Stock[(int)k] <= 0) { Note($"no {k} in stock to place"); placeFails++; yield break; }
             yield return WalkTo(Grid.ToWorld(tile), 5f);
             var b = Builder.I;
+            if (!Fight.On) IsoCamera.Mode = ViewMode.Build; // part 2: building only in the Build view
             b.sel = k; b.dir = dir; b.on = true;
             // day 9: catch the sim's answer to our place, so a failure always says why (the Lead, 12-03: run 16-21 logged none)
             string why = null; bool sent = false;
@@ -1001,7 +1003,7 @@ namespace GrandEngine
         Component aimAt; float aimT; Vector2 aimBias; Vector3 aimLast, aimVel;
 
         void EnterFight() { if (!Fight.On) In.FakeTap(K.Fight); }
-        void LeaveFight() { if (Fight.On) In.FakeTap(K.Fight); aimAt = null; }
+        void LeaveFight() { if (Fight.On) In.FakeTap(K.Fight); aimAt = null; IsoCamera.Mode = ViewMode.Build; } // part 2: holstering stays in Third; the bot goes back to Build (its B)
 
         // Turn toward g and fire when settled enough. Call once a frame while fighting.
         void AimAndFire(Gleaner g) { if (g) AimAt(g, g.transform.position, g.brute ? 1f : 0.6f); }

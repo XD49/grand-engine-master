@@ -157,7 +157,7 @@ namespace GrandEngine
 
         public static void Make()
         {
-            On = false; IsoCamera.Mode = ViewMode.Build; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
+            On = false; IsoCamera.Mode = ViewMode.Third; Aiming = false; Blend = 1; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
             TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
@@ -176,18 +176,18 @@ namespace GrandEngine
             bool modal = (sh && sh.Modal) || Hud.Typing;
             if (!modal && en && In.Down(K.Fight))
             {
-                On = !On; IsoCamera.Mode = On ? ViewMode.Third : ViewMode.Build; swoopPending = false;
-                if (On) { Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; }
+                On = !On; swoopPending = false; // third person part 2: the fight key is only the gun; holstering stays in Third
+                if (On && !IsoCamera.Third) { IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; } // drawing in Build: no gun in iso
                 Telemetry.Log("mode", "fight", On);
             }
             // v8.1: a raid swoops you into Fight mode (after any open window closes). H takes you back.
             if (swoopPending && !modal && en && !Hud.WindowOpen)
             {
                 swoopPending = false;
-                if (!On) { On = true; IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
+                if (!On) { On = true; if (!IsoCamera.Third) { IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; } if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
             }
             Blend = Mathf.MoveTowards(Blend, IsoCamera.Third ? 1f : 0f, Time.unscaledDeltaTime / SwitchTime);
-            bool look = IsoCamera.Third && !modal && !Hud.WindowOpen && Application.isFocused; // the camera's mouse-look
+            bool look = IsoCamera.Third && !(IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off) && !modal && !Hud.WindowOpen && Application.isFocused; // the camera's mouse-look
             bool armed = look && On; // the gun: aim, reload, fire
             var want = look ? CursorLockMode.Locked : CursorLockMode.None;
             if (Cursor.lockState != want) { Cursor.lockState = want; Cursor.visible = !look; }
@@ -654,8 +654,15 @@ namespace GrandEngine
         public static void ToEngine()
         {
             if (!On) return;
-            On = false; IsoCamera.Mode = ViewMode.Build; swoopPending = false; Aiming = false;
+            On = false; swoopPending = false; Aiming = false; // part 2: holsters, the view stays (the REV view glides from it and back)
             Telemetry.Log("mode", "fight", false, "auto", "ignite");
+        }
+        // Third person part 2: B to the Build view holsters the gun (no gun in iso).
+        public static void Holster()
+        {
+            if (!On) return;
+            On = false; swoopPending = false; Aiming = false;
+            Telemetry.Log("mode", "fight", false, "auto", "build");
         }
 
         public static void OnDowned()

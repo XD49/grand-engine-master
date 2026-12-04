@@ -42,7 +42,7 @@ namespace GrandEngine
             var e = EngineCore.I;
             hotbarK = Mathf.MoveTowards(hotbarK, e.Running || Fight.On ? 0f : 1f, dt / (e.Running ? 0.35f : 0.25f));
             oneHintT -= dt;
-            if (Fight.On && !wasFight) { if (fightsSeen++ < 2) ShowHint("WASD move   SHIFT run   LEFT fire   RIGHT aim   H back to building"); }
+            if (Fight.On && !wasFight) { if (fightsSeen++ < 2) ShowHint("WASD move   SHIFT run   LEFT fire   RIGHT aim   H holster   B build view"); }
             wasFight = Fight.On;
             var en = Engineer.I;
             if (!warnedSeal && en && en.Hint.StartsWith("Hold E: Pry open")) { warnedSeal = true; ShowHint("If you go down while the seal is open, it fails."); }

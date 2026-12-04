@@ -56,7 +56,7 @@ namespace GrandEngine
             Ruin.Hover = null;
             if (IsoCamera.Third) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; } // v8: no building in Fight mode (third person part 1: building only in the Build view)
             if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
-            if (In.Down(K.Build)) { on = !on; last = null; }
+            // third person part 2: B is the view toggle now (IsoCamera.SetMode); 1-0 pick a building here
             // v6.4: 1-0 follow the quickbar (set it from the inventory, TAB)
             if (!Hud.WindowOpen) for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Slot[i] >= 0 && Quick.InM1((BKind)Quick.Slot[i])) { sel = (BKind)Quick.Slot[i]; on = true; }
 
