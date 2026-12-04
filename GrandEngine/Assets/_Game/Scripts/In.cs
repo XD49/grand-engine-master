@@ -21,6 +21,9 @@ namespace GrandEngine
         public static void FakeRelease(K k) => FakeHeld.Remove(k);
         public static void FakeClick() { FakeLeft = true; fakeLeftFrame = Time.frameCount + 1; }
         public static void FakeClear() { FakeMove = null; FakeHeld.Clear(); fakeDown.Clear(); FakeMouseWorld = null; FakeLeft = false; }
+        // Play mode starts without a domain reload (EnterPlayModeOptions), so a fake press from the last session stayed in fakeDown and fired
+        // when the new session reached that frame number: a stray B in the fight check (2026-12-04). Clear the fakes each session.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void NewSession() { FakeClear(); fakeLeftFrame = -1; }
 
         public static Vector2 Move()
         {
