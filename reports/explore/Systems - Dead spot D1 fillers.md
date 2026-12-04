@@ -13,7 +13,7 @@ Each fires **once**, in order, about 4 min apart, so the gap gets one new thing 
 
 ## 1. The Snatch (a raid variant), ~16 min
 - **What happens:** one small raid (6–8 Siphons, no Glowplugs) comes from **an unopened side**, off the usual line (`group_offline_share` already does this). It goes straight for **the bar shelf**, not the buildings. Each Siphon grabs bars and runs for the fog with an orange sack.
-- **The twist:** the ones that get away leave a **trail of dropped bars** into the fog, toward where the first nest will dig in. Following it is optional. It hints at the nest before the nest exists, and you get some bars back.
+- **The twist:** the ones that get away leave a **trail of 3–4 Spill piles** (each one a count of bars, brief 11 A5) into the fog, toward where the first nest will dig in. Following it is optional. It hints at the nest before the nest exists, and you get some bars back.
 - **What the player feels:** "They're after my bars now, and they came from somewhere new."
 - **Rules held:** the raid still comes from Noise (it replaces one normal raid, no extra). The warm edge doesn't move.
 - **Knobs:**
@@ -22,6 +22,7 @@ Each fires **once**, in order, about 4 min apart, so the gap gets one new thing 
   - `snatch_target` shelf
   - `snatch_trail_drop` 0–1, 0.5 (share of stolen bars dropped on the way)
   - `snatch_trail_toward_nest` 0/1, 1
+  - `snatch_trail_piles` 3–4, 4 (the dropped share is split evenly across the piles; each pile is one Spill count, picked up with E)
 
 ## 2. The Cold Snap (an engine event), ~20 min
 - **What happens:** the night bites. For 120 s the engine **cools 2× faster** (heat carry-over runs double speed in Running and Cooling). The frost look creeps in at the edge, **as a look only** (GM's rule: the warm ground you earned is never lost). The Lectern needle drops visibly. Sound: wind rises, the idle sags.
@@ -97,3 +98,6 @@ All three, in this order. Each one is small, uses parts we already have, and tea
 New knobs from this check:
 - `snap_min_hold_s` 30–120, 60
 - `hauler_after_snap_s` 0–240, 120
+
+## World-rules fix 12-04 (brief 11 A5)
+- **Rule 2:** the trail is **3–4 Spill piles**, each a single count (bars = stolen × `snatch_trail_drop` ÷ `snatch_trail_piles`), laid 10–15 m apart toward the future nest. No bar is ever its own object. The piles use the same Spill record and view as the D1 scavenger haul.
