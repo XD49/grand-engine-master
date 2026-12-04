@@ -18,7 +18,7 @@ This adds to `Lead - Week plan 5-11 Dec (for approval).md` (the week's shape sta
 | Token watch (hourly) + PA checks | ~300 | <1% |
 
 - **Why we ran dry:** 1 Dec had 8 seats busy at once = ~38% in one day.
-- **Not counted here:** Coder 2 on PC1 and the office. If PC1 runs on the home account, it counts too. **Tell me which account PC1 is on.**
+- **Not counted here:** Coder 2 on PC1 (it IS on the home account, director 5 Dec, so it's in the budget below) and the office (separate account).
 
 ## 2. Speed: estimates in "coder-days" were too long
 - **Your note:** a 3-4 week job got done in 2-3 days.
@@ -40,7 +40,7 @@ This adds to `Lead - Week plan 5-11 Dec (for approval).md` (the week's shape sta
 | 4 | **Guns + defence** | Pistol start + crafted ammo + melee at 0 ammo; Turret (fed ammo); gun/ammo research steps | Systems spec yes; play |
 | 5 | **Building flow** | C4 hotbar + one-tab inventory + iso 2-row palette; C6 no back pile; C5 dolly-zoom switch; Build Gym | UI mockup yes; play |
 | 6 | **Engine** | A1 needle follows heat; A2 hand-crank cold start; Engine v03b "Open Bore" into the game | Lab→Gym feel check |
-| 7 | **Economy** | B1 research message fix; B2 research keys; D1 tray filter; Systems retune with no gifts | Systems spec yes |
+| 7 | **Economy** | B1 research message fix; B2 research keys; D3 tray insert (no filter); Systems retune with no gifts | Systems spec yes |
 | 8 | **First 10 min + HUD + sound** | Tutorial teaches the hotbar, ammo and turret; HUD v1 with the hotbar; loop sounds + the new raiders' sounds | UI/Sound cards |
 | 9 | **The fun gate** | 30-min play + fixes | "This is fun, move on" |
 | 10 | M1b | PS2 art for the M1 set, polish | Art cards |
@@ -60,7 +60,7 @@ This adds to `Lead - Week plan 5-11 Dec (for approval).md` (the week's shape sta
 |---|---|---|---|
 | Lead (lean: Sonnet for routine mail, clear at 60%) | 7 | ~3.5 | **25** |
 | Coder 1 (recode 2, quick fixes, C4) | 6 | ~5 | **30** |
-| Coder 2 (Fight Gym, swarm test, E3) *if on the home account* | 5 | ~5 | **25** |
+| Coder 2 (Fight Gym, swarm test, E3), on the **home account** (director, 5 Dec) | 5 | ~5 | **25** |
 | Systems (E3, ammo/turret, B2, raider stats specs) | 3 | ~3 | 9 |
 | UI (hotbar + inventory mockup) | 2 | ~2.5 | 5 |
 | LD (Gym sketches) | 1.5 | ~2.5 | 4 |
@@ -83,7 +83,7 @@ Cut in this order; each step saves ~5-10%:
 
 ## 6. Plan C: we finish early or have tokens left (under the target by 5+)
 Pull forward in this order. **All already approved, so no one waits on you:**
-1. D1 tray filter (small)
+1. D3 Factorio-style tray insert (small)
 2. A1 needle follows heat (small)
 3. The Swarmling + raider sim (if the swarm test passed)
 4. C5 camera dolly-zoom switch

@@ -68,7 +68,7 @@ All departments are at home; the office is overflow only, and only by a brief th
 | Coder 2 | Line-list review (phase 0) | Fight feel on the recode (M1) | — |
 | Systems | M1 numbers: the raid retune: **harder, not earlier** (the first raid stays ~12 min; director 12-04; playtest plan E3); **retune stages 1-3 + the tutorial with no gifts**, and re-home or drop the heat A1 'luck' (omens/gifts cut 12-04) | M1 tuning | Tier 3+, outposts, trains |
 | GM | Names the M1 player sees | Keep the World Book current | New lore chapters |
-| Art 2D / 3D | Stage-0 grey boxes for M1 (mirror-X fix, Q7) | Stage 1 PS2 for the M1 set after "fun" | Anything beyond side 1 |
+| Art 2D / 3D | **No Claude art agents in M1** (director 12-05): the director makes the characters/enemies himself with one Art Claude on the laptop. Claude seats only do gameplay grey boxes (LD) and the **swarm poly test** (stand-in raiders at the final tri/vertex count) | Stage 1 PS2 for the M1 set after "fun" | Anything beyond side 1 |
 | UI | HUD v1 for M1 | The HUD juice pass | Late-game screens |
 | Sound | The M1 loop sounds | The M1 mix pass | Music |
 

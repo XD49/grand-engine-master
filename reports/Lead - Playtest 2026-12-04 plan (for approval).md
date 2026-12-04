@@ -68,15 +68,19 @@
 - **Limit to check on the Gym bench:** a ~2° lens means ~700 m away, and shadows and fog break there. The plan is to narrow to ~8-10° (~150 m), then blend the last bit of perspective straight into iso.
 - **Effort:** ~0.5-1 day + a look with the director.
 
-## D. Choose which ore goes onto the tray
-**Today:** an ore filter exists (Iron/Copper/Aurite toggles in the engine window), but:
-- you can only open it by clicking the engine in Build view
-- it only stops inserters and belts, not ore you drop by hand
+## D. Putting the ore you want onto the tray (director, 5 Dec: NO filter)
+**The director's note:** no filter. He picks a different ore each round, and changing a filter every time is a chore. He wants it like Factorio: click the tray, an inventory window shows, and he moves the items in.
 
-| Option | What | Effort |
-|---|---|---|
-| **D1 (pick)** | E on the engine/tray in third person opens the engine window. The filter also applies to hand drops, so with mixed ore in your pack, only the allowed ore goes in. | ~1 day |
-| D2 | A filter per tray (each tray picks its ore). More Factorio, more UI. | +1-2 days, later if needed |
+**D3 (pick): Factorio-style insert, two ways, both in C4's "held item = action"**
+1. **Fast way, no window:** hold an ore in the hotbar and click the tray. That whole stack goes in. Hold Shift + click = every stack of that ore you carry. (Factorio's ctrl-click insert.)
+2. **Window way:** E or a click on the tray opens a split window, **your inventory on the left, the tray's slots on the right**.
+   - Click a stack = move all of it.
+   - Right click = half.
+   - Click a tray slot = take it back.
+   - The tray shows what's inside and how much.
+
+- **The engine-window ore filter goes** (no filter UI in M1). Inserters and belts feed whatever comes. If automated lines need sorting later, that's Factorio's filter splitter/inserter, later research.
+- **Effort:** ~1 day, part of C4.
 
 ## E. The fight
 **Today:**
@@ -199,9 +203,9 @@
 1. **Recode part 1 into main.** It needs your yes. None of these notes is a recode bug.
 2. **Quick fixes now:** B1 (the research message and the Lab check) + E1/E2 (fight back). ~1 day. These are bugs and feel, and they are cheap. **In parallel: the Fight Gym + the swarm spike** (Coder 2, ~2-3 days). Its answer decides if the plain-data raider sim joins recode part 2.
 3. **Recode part 2** (the co-op items; you asked for the recode first) **+ cut omens and gifts** (your call on 12-04, option b). This makes part 2 smaller: the pause rule goes, and only Restart stays. Systems retunes the stages, then one new bot baseline.
-4. **M1, in this order:** E3a-e (fight: harder, not earlier), C4 + C5 + C6 (hotbar, one-tab inventory, view switch, no back pile; after the UI mockup), A1 → A2 (engine start + crank), D1 (the tray filter), B2 (research keys, after the Systems spec).
+4. **M1, in this order:** E3a-e (fight: harder, not earlier), C4 + C5 + C6 (hotbar, one-tab inventory, view switch, no back pile; after the UI mockup), A1 → A2 (engine start + crank), D3 (Factorio-style tray insert), B2 (research keys, after the Systems spec).
 
 ## What I need from you
-1. A **yes** (or changes) to the picks: A1+A2, B1+B2(a), C4+C5+C6, D1, E1+E2 + E3a-h (+ the Swarm spike, the gun/ammo start), turrets (yes 5 Dec), and the **Fight Gym + Build Gym**.
+1. A **yes** (or changes) to the picks: A1+A2, B1+B2(a), C4+C5+C6, D3, E1+E2 + E3a-h (+ the Swarm spike, the gun/ammo start), turrets (yes 5 Dec), and the **Fight Gym + Build Gym**.
 2. The **order**: as above, or your notes before recode part 2?
 3. Your recode sign-off: a **yes** puts part 1 into main.
