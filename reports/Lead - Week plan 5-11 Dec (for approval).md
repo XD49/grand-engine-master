@@ -8,7 +8,7 @@
 | Day | Your time with me | What we do together | What runs without you | Token target (cumulative) |
 |---|---|---|---|---|
 | **Sat 5** | Afternoon + night (gym was 09:00) | Recode sign-off + merge; brief everyone; first play of the quick fixes | Coders on the quick fixes + Fight Gym | ~16% |
-| **Sun 6** | Full day until 16:00 (after 16:00 = maybe; nothing planned that needs you) | 2 decision batches (~11:00, ~15:00); Fight Gym play + enemy rating; the swarm test result | Recode part 2 + the omen/gift cut | ~34% |
+| **Sun 6** | Full day until ~16:00. A guest comes before evening (music stems), so **Sun evening = busy** | 2 decision batches (~10:30, ~13:00); Fight Gym play + enemy rating; the swarm test result | Recode part 2 + the omen/gift cut | ~34% |
 | **Mon 7** | Day = XD49 + iLight (due 22:59). GE in the **evening, after iLight is sent** | Play recode part 2; approve the new bot baseline | Coders all day on approved items | ~48% |
 | **Tue 8** | Morning: short answers via PA. Gym 09:00. Night starts late (17:00-18:00 Song Wat meeting + drive) | Night: play + decisions | Coders on the M1 order | ~60% |
 | **Wed 9** | Questions via PA at look-ins; night ~21:00 | Night: play + decisions | Coders | ~72% |
@@ -28,8 +28,8 @@
 | 3 | **Fight Gym + swarm test** (300 Swarmlings at 60 fps?) | Coder 2 | Sat-Sun | You rate fights on Sun; we know the swarm size |
 | 4 | **Recode part 2** (co-op items + cut omens/gifts) + one new bot baseline | Coder 1 (+ PC1 bots) | Sun-Mon | You play it Mon evening |
 | 5 | Specs: E3 numbers, ammo + pistol + turret, research keys (B2), the 3 raiders' stats | Systems | Sat-Sun | Your yes in the Sun batches |
-| 6 | Names for the Caller, ranged raider, Swarmling | GM | Sat | Your pick, Sun 11:00 |
-| 7 | Hotbar + one-tab inventory + iso 2-row mockup (C4) | UI | Sat-Sun | Your yes, Sun 15:00 |
+| 6 | Names for the Caller, ranged raider, Swarmling | GM | Sat | Your pick, Sun 10:30 |
+| 7 | Hotbar + one-tab inventory + iso 2-row mockup (C4) | UI | Sat-Sun | Your yes, Sun 13:00 |
 | 8 | Fight Gym + Build Gym top-down sketches | LD | Sat | Your yes, Sun 11:00 |
 | 9 | **E3 harder raids** (arrive together, no mercy, more/tougher, ladder B) | Coder 2 + Systems | Mon-Tue | You play the first raid Tue night |
 | 10 | Raider sim as plain data (if the swarm test says yes) + Swarmling | Coder 2 | Tue-Thu | 40-60 on screen in the first raid |
@@ -41,7 +41,7 @@
 
 ## 3. How we work together
 - **Decision batches, not pings.** I collect questions into batches: most important first, my pick marked, with pictures for anything about look or feel.
-  - **Weekend:** Sat ~15:00 + ~22:00; Sun ~11:00 + ~15:00.
+  - **Weekend:** Sat ~15:00 + ~22:00; Sun ~10:30 + ~13:00 (moved earlier: the music stems guest).
   - **Weekdays:** the PA gives you short choice questions at its look-ins (one ~13:00 with the day plan). Night batches open at ~21:00.
 - **Pings only** for decisions, red lights, and "ready to play".
 - **Every night, before you sleep:**
