@@ -14,7 +14,7 @@ A one-world factory + swarm-defence game. You build a factory that feeds a giant
 ## 2. Phases
 | # | Phase | State | Done when |
 |---|---|---|---|
-| 0 | **RECODE** (sim/view split): plain C# sim at 20 Hz; belt items as gap lists, drawn instanced (no object per item); sleep/wake. **Co-op READY only**: every player action is a command, stable IDs, host-authoritative. No networking (locked 2026-12-04). | **NOW: sign-off.** All the coding is done (`coder1/sim-split`). | The 4 sign-off steps below pass and it's merged into `main` |
+| 0 | **RECODE** (sim/view split): plain C# sim at 20 Hz; belt items as gap lists, drawn instanced (no object per item); sleep/wake. **Co-op READY only**: every player action is a command, stable IDs, host-authoritative. No networking (locked 2026-12-04). | **NOW: sign-off.** All the coding is done (`coder1/sim-split`). | The 4 sign-off steps below pass and it's merged into `main`. **Part 2** (after part 1 is on main): the audit's open co-op items + **cut omens and gifts** (locked 12-04), then one new bot baseline |
 | 1 | **Third person** as the main view (iso = build mode) | Next. Parts 1+2 are coded on `coder1/third-person` (on top of the recode) | The director plays in third person and says yes |
 | 2 | **M1: the first side, polished** (tier 0-1, ~0:00-1:45 h): build, feed and rev the Engine; raids; defend; repair; the next raid is harder | After 1. Grey-box work is started and **paused** on `coder1/m1-greybox` | The director plays 30 min: "this is fun, move on" |
 | 3 | **The world:** save/load, a 3-5 km seed world (Valheim style), Factorio-style outposts, trains, a world map | Later. Needs its own approved plan | The test plan is approved |
@@ -65,7 +65,7 @@ All departments are at home; the office is overflow only, and only by a brief th
 |---|---|---|---|
 | Coder 1 | Recode sign-off (phase 0) | Third person review (phase 1), then M1 | Features before the recode is on main |
 | Coder 2 | Line-list review (phase 0) | Fight feel on the recode (M1) | — |
-| Systems | M1 numbers: the raid pacing retune (first raid 8-10 min, gaps 5-8 min) | M1 tuning | Tier 3+, outposts, trains |
+| Systems | M1 numbers: the raid pacing retune (first raid 8-10 min, gaps 5-8 min); **retune stages 1-3 + the tutorial with no gifts**, and re-home or drop the heat A1 'luck' (omens/gifts cut 12-04) | M1 tuning | Tier 3+, outposts, trains |
 | GM | Names the M1 player sees | Keep the World Book current | New lore chapters |
 | Art 2D / 3D | Stage-0 grey boxes for M1 (mirror-X fix, Q7) | Stage 1 PS2 for the M1 set after "fun" | Anything beyond side 1 |
 | UI | HUD v1 for M1 | The HUD juice pass | Late-game screens |
@@ -78,6 +78,7 @@ All departments are at home; the office is overflow only, and only by a brief th
 
 ## 7. Locked
 See `reports/Studio - Locked.md`. Latest:
+- **cut-omens-gifts:** omens and gifts are cut, with no stage reward in their place (12-04)
 - **coop-before-m1:** co-op-ready only (12-04)
 - **recode first** (c49cef31)
 - Engine v03b Open Bore is the M1 engine

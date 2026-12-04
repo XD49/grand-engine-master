@@ -75,7 +75,7 @@
 ## Order (my proposal)
 1. **Recode part 1 into main.** It needs your yes. None of these notes is a recode bug.
 2. **Quick fixes now:** B1 (the research message and the Lab check) + E1/E2 (fight back). ~1 day. These are bugs and feel, and they are cheap.
-3. **Recode part 2** (the co-op items; you asked for the recode first). With the omen/gift decision it gets smaller.
+3. **Recode part 2** (the co-op items; you asked for the recode first) **+ cut omens and gifts** (your call on 12-04, option b). This makes part 2 smaller: the pause rule goes, and only Restart stays. Systems retunes the stages, then one new bot baseline.
 4. **M1, in this order:** E3 (fight feel), C2 (third-person building), A1 → A2 (engine start + crank), D1 (the tray filter), B2 (research keys, after the Systems spec).
 
 ## What I need from you
