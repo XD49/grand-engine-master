@@ -222,3 +222,5 @@
 - **Coder 2 review (coder2/review 571b10c):** all 33 option-a hunks OK. 3 pre-existing bugs in its files: Gleaner:583 gapWall Live check (the raider keeps chewing a removed wall); Fight:475 ChewCount; Fight:925 WreckMarker offset. Go given; fixes on coder2/signoff-fixes (from 34777f4), then the office cherry-picks them before golden. Parked: raider targeting by sim ID (with co-op fight sync, phase 5).
 
 - **Coder 2 fixes** (coder2/signoff-fixes 6daa84e, from 34777f4): b41f6bd, cfc78a1, 6daa84e; 4 lines; compile clean, its tests 34+1 (golden 47+1, asked the office to confirm), run.sh fight OK. Not eye-checked: the marker on a wrecked 2x2 drill. Sent to the office to cherry-pick before golden.
+
+- **09:09Z:** the office Lead AGREES with all 5 points (msgs 090834, 090857). A, B and C are all decided. Office doc pushes are based on main; the office Lead reads ROADMAP.md before routing. The two Leads now have ONE plan for the PA's 21:45 page.
