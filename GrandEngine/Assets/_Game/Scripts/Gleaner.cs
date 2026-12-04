@@ -580,7 +580,7 @@ namespace GrandEngine
         {
             if (gapStage == 3)
             {
-                if (gapWall != null && !gapWall.wrecked) { dir = Flat(gapWall.Centre - p).normalized; return; }
+                if (Building.Live(gapWall) && !gapWall.wrecked) { dir = Flat(gapWall.Centre - p).normalized; return; }
                 gapStage = 0; gapWall = null;
             }
             if (gapStage == 1 || gapStage == 2)
