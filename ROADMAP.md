@@ -39,8 +39,9 @@ Then the recode merges into `main`.
 
 ## 3. M1 scope (phase 2)
 **IN:**
-- the 10 building kinds: Drill, Big drill, Belt, Splitter, Inserter, Chest, Forge, Assembler, Lab, Wall
-- the 3 side-1 raiders (Siphon, Glowplug, Knocker) at the size ladder, plus nest 1
+- the 11 building kinds: Drill, Big drill, Belt, Splitter, Inserter, Chest, Forge, Assembler, Lab, Wall, **Turret** (director yes 12-05)
+- the side-1 raiders (Siphon, Glowplug, Knocker) at the size ladder, plus nest 1; **new for M1 (director 12-04/05): the Caller, the ranged raider, the Swarmling** (working names; playtest plan E3)
+- **the pistol + crafted ammo** (playtest plan E3g)
 - Engine v03b "Open Bore"
 - HUD v1
 - the loop sounds
