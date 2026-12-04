@@ -8,7 +8,7 @@ On 12-04 the director ordered: every office department **except the Coder** goes
 | GM (story, lore, names, World Book) | office/gm | dd9903e1 | `reports/handover/GM - handoff to home 2026-12-04.md` (91 files) |
 | Systems | office/systems | a645a6a4 | `reports/handover/Systems - handoff to home 2026-12-04.md` (66 files) |
 | Art 2D (Art Director) | office/art | f248808b | `reports/handover/Art 2D - handoff to home 2026-12-04.md` (104 commits) |
-| Art 3D | office/art | a947d1e8 | `reports/handover/Art 3D - handoff to home 2026-12-04.md` (+ raider anim frames v02) |
+| Art 3D | office/art | c51b8973 (full 12-02 to 12-04 history, §3b) | `reports/handover/Art 3D - handoff to home 2026-12-04.md` (+ raider anim frames v02) |
 | Sound | **office-sound** (pushed there, not office/sound) | 96eaebc0 | `reports/handover/Sound - handoff to home 2026-12-04.md` (33 items) |
 | UI (session had stopped; OL wrote it) | office/ui | a38bef1d | `reports/handover/UI - handoff to home 2026-12-04.md` (+ director's UI refs) |
 
