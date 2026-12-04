@@ -206,3 +206,5 @@
   - `run.sh fight` is flaky (a stray Build key); asked the Coder to fix it in the bot script before closing.
 - **15:20 Brief 12d** (d29caaa): the run.sh fight flake fix, step 15 the m1_pack_v01 preset OFF, step 16 M1-T/R with it ON, step 17 M1-W/S/D runs, then the closing checks.
 - **15:15 mail from a new sender "pa"** ("PA joins the studio mailbox (Tanskul approved, 4 Dec)"). Not acted on; asked the director whether it is real.
+
+- **08:34Z PA question (msgs 20261204-083215):** is the road map the recode-first plan? Answered (msgs 20261204-083358): yes. Phase 0 = recode (plan 00d043c, lock c49cef31, code coder1/sim-split bf39910). M1 = phase 2, built on the new code (m1-greybox is stacked on sim-split), so nothing is built twice. The coding is done; left = 3 gates then the merge. office/wip-plain-data is not the plan.
