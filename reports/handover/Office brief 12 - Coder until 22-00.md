@@ -1,0 +1,101 @@
+# Office brief 12: the Coder's work until 22:00 Fri 12-04 (Office Coder)
+
+**From:** Home Lead, 12-04 ~07:30 (+07).
+
+**The director (12-04):** the office Coder keeps working until **22:00 today**. That's when the home account resets. Every other office department has handed back to home.
+
+**The hand-back moves from 12:00 to 22:00.**
+- Home Coder 1 stays idle until then, so you are the only Coder 1 today.
+- Coder 2 (PC1) is idle and doesn't touch your files.
+
+## Rules for today (same as brief 6, plus the XD49 terms)
+- **Office account cap:** the brief 6 terms (stop at 20%). If you hit it, stop and write the hand-back early.
+- **09:00-12:00:**
+  - compiles and tests only
+  - no bot run over 20 min
+  - GPU pause = close Unity within 5 min
+- **After 12:00:** normal work, one editor at a time.
+- **Unity/GPU log:** keep it as in brief 9.
+- **Every step passes the golden checks before its commit:**
+  - compile clean
+  - tests 47 + 1
+  - bench identical (B/D steady 3.24)
+  - tutorial PASS
+  - bot 20 in range (ships 11-13, flameouts 0-1, meltdowns 0)
+- **Push after each item.** Mail home the sha and one line.
+- Questions go to home by mail, never to the director.
+- The world rules (brief 10) apply. Name the rule numbers each item touches.
+
+## 1. Trial merge into night (small; do first, fine in the 09-12 window)
+- Make a throwaway branch from `origin/night/engine-draft1-unity`: **`office/merge-trial`**.
+- Merge `coder1/sim-split` (c420734 + note bf39910) into it.
+- Resolve conflicts. Night only gained logs, reports and ArtSource since the split, so expect few.
+- Compile and run tests. Push `office/merge-trial`.
+- **Do not push night.** Home does the real merge after the gates: Coder 2's line-list review, PC1's bot re-take, and the director's 15 minutes.
+- Mail: the conflict list and how you resolved each one.
+
+## 2. Third person part 2 on `coder1/third-person` (from 30db3f1)
+**Lead calls on your Q1/Q2** (the director routed design questions to me; they're reversible and I'm telling the director):
+- **Third is the default view at game start.**
+  - **B** toggles Build (iso) ↔ Third. Building happens only in Build (as Builder does now).
+- **The fight key is only the gun.** It doesn't change the view, with one exception:
+  - Drawing the gun while in Build switches to Third, because you can't shoot in iso.
+  - Holstering leaves you in Third.
+- **The raid swoop** sets Third + gun, as now.
+- **Q1, the HUD follows the gun (`Fight.On`), not the view.** Third with no gun shows the full factory HUD:
+  - hotbar
+  - objective line
+  - trays plate
+  - craft queue
+  - all state icons
+
+  Gun out = today's fight HUD. This is what part 1 already does, so it's no code change.
+- **Q2, the burn from third person:** the rev lock and rev gauge still follow the gun.
+  - Igniting from Third with no gun works. It glides to the REV view as today, and leaving the REV view returns you to the view you came from.
+  - Igniting with the gun out = `ToEngine` as today (it holsters).
+- **The `Fight.cs` lines are Coder 2's file.** Use option a, as in the plain-data step:
+  - Make the mechanical changes and list each line in the state note for Coder 2's review.
+  - Moving Yaw/Pitch/Blend into the camera stays with Coder 2. Don't do it.
+- **Update the bot, the tutorial and `run.sh fight` for the new default.**
+  - If the bot needs Build, set `Mode` in BotPlayer.
+  - List any tutorial text steps you changed.
+- **Check:** the golden set, plus the fight smoke PASS, plus a short third-person walk / build / fight / ignite pass with screenshots in `reports/playtest/`.
+
+## 3. Import the M1 grey boxes (new branch `coder1/m1-greybox`, cut from item 2's head)
+Art 3D finished stage 0 for all 10 M1 kinds and Wall v3 (office/art):
+
+| What | Commit | Files |
+|---|---|---|
+| Forge, Assembler, Lab, Splitter, Chest | 59b9703d | `ArtSource/Buildings/<Kind>/PH_<Kind>_s0_v01.{blend,fbx}`; doc `reports/Art - M1 building grey boxes s0.md` |
+| Drill, Big drill, Belt, Inserter | (on night already) | `ArtSource/Buildings/<Kind>/…_v01`; docs `reports/Art - Building grey boxes s0.md`, `reports/Art - Logistics grey boxes s0.md` |
+| Wall v3 (4.0 m, Gasket plinth; Whole / Damaged / Wreck / Ruin; colliders, sockets) | dcd4a9ae | `ArtSource/Buildings/Wall/PH_Wall_s0_v03.*`; doc `reports/Art - Wall v3 grey box s0.md` |
+
+- **Bring the files over** with `git checkout origin/office/art -- <paths>`. The FBX/blend files go through LFS.
+- **Import them into `GrandEngine/Assets`.** The views use them in place of today's placeholder shapes.
+- **The sim isn't touched.** Footprints, ports and timings stay as they are.
+- **Models, not code:** don't model or reshape anything in code.
+  - If a grey box doesn't fit its sim footprint, port or socket, don't scale it to fit. List the mismatch and mail home. Art fixes it.
+- **Wall v3's four states map to WallView's wreck look.** WallView is Coder 2's file, so use option a and list the lines.
+- **No Smelter** (out of M1). The hotbar is 10 kinds.
+- **Check:**
+  - the golden set
+  - the stress run (frame time, items drawn instanced, no new GC)
+  - iso and eye-height screenshots of each kind in game, in `reports/playtest/`
+
+## 4. Stretch, only if 1-3 are done and pushed: the raider rigs
+- Siphon and Glowplug s0 v02 rigs and clips (office/art a717a9e9, f73838c0) go onto their raider views.
+- One bone per part, one take per clip. Map the clips to walk / attack / hit / die.
+- **The Knocker is CLOSED** (the director builds it from zero). Leave its files and its placeholder alone.
+- These are fight views (Coder 2's), so use option a again.
+
+## 5. Hand-back by 22:00 (earlier if you hit the cap)
+- **State note:** `reports/handover/Office Coder - state 2026-12-04 evening.md`, on the last branch. Include:
+  - every branch and sha
+  - the Coder 2 line list for items 2-4
+  - what's half done
+  - open questions
+  - the Unity/GPU log
+- **Mail home:** the shas and the note path.
+- **Close Unity.** Home Coder 1 resumes from your shas after 22:00.
+
+World rules check: items 1-2 change no sim (rule 1 sim/view split holds); item 2 is player-local view state, co-op ready (rule 6); items 3-4 are view-only and count-driven (rules 1-2), raiders still spawn near a player only (rule 4); item 3 uses the eye-height grey boxes (rule 7).
