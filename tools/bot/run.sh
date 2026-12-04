@@ -14,6 +14,7 @@ case "$check" in
   fight)    src="$(cat "$here/fight.cs")"; tmo=150 ;; # third person part 1: fight-mode smoke test (fight key, raid, shoot, leave, ToEngine)
   third)    src="$(cat "$here/third.cs")"; tmo=200 ;; # third person part 2: walk / build / fight / ignite pass with screenshots
   greybox)  src="$(cat "$here/greybox.cs")"; tmo=200 ;; # office brief 12 item 3: the M1 grey boxes on every kind, iso + eye height (reports/playtest/<date>_greybox_*.png)
+  sound12)  src="$(cat "$here/sound12.cs")"; tmo=90 ;; # brief 12c step 12: the raider sound hooks on set B (move-loop cap, steps, tell dip, wall break)
   rigs)     src="$(cat "$here/rigs.cs")"; tmo=120 ;; # office brief 12 item 4: the Siphon / Glowplug rigs, each take pictured (reports/playtest/<date>_rigs_*.png)
   stress)   v="${2:-rebuild}"; k=R; [ "$v" = night ] && k=N # day 14 speed pass: the stress map; "night" for the step-0 game (GE_ROOT=its checkout)
             src="$(sed -e "s|^//$k ||" -e "/^\/\/[RN] /d" -e "s|const string VARIANT = \"?\";|const string VARIANT = \"$v\";|" "$here/stress.cs")"; tmo=600 ;;

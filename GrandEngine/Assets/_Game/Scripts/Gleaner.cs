@@ -114,6 +114,7 @@ namespace GrandEngine
             }
             if (brute) g.AttachKnockerA();
             else { g.rig = RaiderRig.Attach(go, g.body, hunter, lantern); if (g.rig && g.rig.Tip) g.head = g.rig.Tip; } // the tell glow goes on the lance tip
+            RaiderVoice.Attach(go, brute, hunter); // brief 12c step 12: the Siphon move loop, the Knocker steps
             if (!hunter) TankBurst.AddTank(g.body, brute); // K1: the tank of stolen fuel on its back
             g.sack = Prim.Shape(PrimitiveType.Cube, "Sack", g.body, Vector3.one * 0.34f, new Vector3(0, brute ? 2.05f : 0.95f, -0.35f), Color.white).transform;
             g.sack.gameObject.SetActive(false);
@@ -350,7 +351,7 @@ namespace GrandEngine
                 else
                 {
                     Face(ahead.Centre);
-                    if (actT <= 0) { actT = 1f; if (ahead is Wall) Fight.Chewed(ahead, this); Cmds.DamageBuilding(ahead.id, brute ? 5f : 1f, brute ? DmgSource.Brute : DmgSource.Gleaner); lunge = 1f; Sfx.Bite(); if (rig) rig.Attack(0.15f, 9f / 30f); }
+                    if (actT <= 0) { actT = 1f; if (ahead is Wall) Fight.Chewed(ahead, this); if (brute && ahead is Wall && !ahead.wrecked && (ahead.hp < 0f ? ahead.MaxHp : ahead.hp) <= 5f) RaiderVoice.WallBreak(ahead.Centre); Cmds.DamageBuilding(ahead.id, brute ? 5f : 1f, brute ? DmgSource.Brute : DmgSource.Gleaner); lunge = 1f; Sfx.Bite(); if (rig) rig.Attack(0.15f, 9f / 30f); }
                     return;
                 }
             }

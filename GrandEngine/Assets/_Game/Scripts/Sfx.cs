@@ -8,6 +8,21 @@ namespace GrandEngine
     {
         public static float Volume = 0.5f;
         static AudioSource[] pool; static int next;
+        // brief 12c step 12: while an attack tell plays, the gun and other enemy sounds dip 4 dB (10 ms down, 150 ms back up; RaiderSet
+        // README 3D rule). The tells have their own sources, so they never dip. Dip is read by RaiderVoice too.
+        public static float Dip { get; private set; } = 1f;
+        static float tellUntil = -9f; static float[] poolBase; static bool[] poolCombat;
+        static void Track(int i, bool combat) { poolBase[i] = pool[i].volume; poolCombat[i] = combat; if (combat) pool[i].volume *= Dip; }
+        class Dipper : MonoBehaviour
+        {
+            void Update()
+            {
+                float want = Time.time < tellUntil ? 0.631f : 1f, dt = Time.unscaledDeltaTime;
+                Dip = Mathf.MoveTowards(Dip, want, dt * 0.369f / (want < Dip ? 0.01f : 0.15f));
+                if (pool == null) return;
+                for (int i = 0; i < pool.Length; i++) if (poolCombat[i] && pool[i] && pool[i].isPlaying) pool[i].volume = poolBase[i] * Dip;
+            }
+        }
         static AudioClip klink, surge, perfect, clean, shortS, over, bar, ignite, ship, boom, milestone, stage, research, place, craft, pick, chip, cough, shot, tick, hurt, bite, squeal;
         static float barT; static int barRun;
 
@@ -17,7 +32,7 @@ namespace GrandEngine
         {
             if (pool != null && pool[0]) return;
             var go = new GameObject("Sfx"); Object.DontDestroyOnLoad(go);
-            pool = new AudioSource[10];
+            pool = new AudioSource[10]; poolBase = new float[10]; poolCombat = new bool[10]; go.AddComponent<Dipper>();
             for (int i = 0; i < pool.Length; i++) { pool[i] = go.AddComponent<AudioSource>(); pool[i].playOnAwake = false; pool[i].spatialBlend = 0f; }
             perfect = Make(0.45f, (t, k) => Bell(t, 1046.5f, 7f) * 0.6f + Bell(t - 0.07f, 1568f, 6f) * 0.5f);
             clean = Make(0.18f, (t, k) => Sin(t, 330f) * Env(t, 18f) * 0.7f + Noise() * Env(t, 60f) * 0.25f);
@@ -74,8 +89,9 @@ namespace GrandEngine
         {
             if (Volume <= 0) return;
             Init();
-            var s = pool[next]; next = (next + 1) % pool.Length;
+            int pi = next; var s = pool[next]; next = (next + 1) % pool.Length;
             s.pitch = pitch; s.volume = Volume * vol * SoundSet.Gain(GroupOf(c)) * SoundSet.GainOld(GroupOf(c)) * (c == boom ? SoundSet.StrikeGain * SoundSet.StrikeB : 1f) / (DraftOne.On ? DraftOne.CueLvl : 1f); // MasterLimiter adds the Draft 1 cue level to the whole mix
+            Track(pi, GroupOf(c) == SoundSet.Grp.Combat);
             s.clip = c; s.Play(); // was inside the comment above since 9fdc973, so no Sfx cue played
             LoudLog.Track(s, GroupOf(c));
         }
@@ -160,8 +176,9 @@ namespace GrandEngine
         static void PlayB(AudioClip c, SoundSet.Grp g, float vol, float pitch)
         {
             if (!c || Volume <= 0) return;
-            var s = pool[next]; next = (next + 1) % pool.Length;
+            int pi = next; var s = pool[next]; next = (next + 1) % pool.Length;
             s.pitch = pitch; s.volume = Mathf.Clamp01(vol * SoundSet.GainB(g) / (DraftOne.On ? DraftOne.CueLvl : 1f)); // like the rumble: not scaled by Sfx.Volume
+            Track(pi, g == SoundSet.Grp.Combat);
             s.clip = c; s.Play();
             LoudLog.Track(s, g);
         }
@@ -193,6 +210,7 @@ namespace GrandEngine
             }
             s.volume = Mathf.Clamp01(vol * SoundSet.GainB(SoundSet.Grp.Combat) / (DraftOne.On ? DraftOne.CueLvl : 1f)); // like the set-B combat clips
             s.clip = c; s.Play();
+            tellUntil = Mathf.Max(tellUntil, Time.time + c.length); // the dip lasts while the tell plays
             LoudLog.Track(s, SoundSet.Grp.Combat);
         }
         // Glowplug pounce tell (Sound swap list M1 item 2, DECIDED glowplug_tell_v2): -6 dB (0.50), started on the tell event; the click at
