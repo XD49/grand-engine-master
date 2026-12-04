@@ -472,7 +472,7 @@ namespace GrandEngine
         // raiders that bit this tile in the last 1.5 s (not counting `self`)
         public static int ChewCount(Building w, Gleaner self)
         {
-            if (w == null || !chewers.TryGetValue(w, out var d)) return 0;
+            if (!Building.Live(w) || !chewers.TryGetValue(w, out var d)) return 0;
             int n = 0; foreach (var kv in d) if (kv.Key && kv.Key != self && T - kv.Value < 1.5f) n++;
             return n;
         }
