@@ -243,3 +243,5 @@
 3. Should the Lead write the laptop art setup + the Art Claude brief Sat (proposed: WIP .blend outside git in D:\GE-Art; exports to ArtSource/Characters/<name>/vNN on art/<name> branches; a spec sheet per asset; a Blender check script; no cross-chat review).
 **Then Sat:** brief Coder 1 (B1 + E1/E2, then recode part 2 + the omen cut), Coder 2 (Fight Gym + swarm spike), Systems (E3/ammo/turret/B2/raider specs), GM (3 raider names), LD (Gym sketches), UI (hotbar/inventory mockup). Use the overnight brief form: goal / done when / stop when / don't touch / open questions. Morning token report to the PA every day (Sat 00:20: 5h 8%, weekly 1%).
 **Watcher:** tools/studio/inbox-watch.ps1 -Me home -UntilNew (restart after each mail). Home PA = the "PA-brain setup" session (told about Sun 15:00).
+
+- **01:20 Director: YES to all 3.** Recode part 1 merged into main **9e4809d3** (game folders identical to 8b4fcab). Week plan + M1 budget + playtest plan APPROVED. Art setup brief: write Sat afternoon. Sat: brief the coders per the M1 plan (Coder 1 starts from main 9e4809d3).

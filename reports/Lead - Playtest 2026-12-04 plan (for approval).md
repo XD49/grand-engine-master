@@ -1,4 +1,4 @@
-# The director's playtest 4 Dec: the plan (home Lead, FOR APPROVAL, nothing changed yet)
+# The director's playtest 4 Dec: the plan (home Lead, APPROVED by the director 5 Dec: "I like your plan" + "YES" 01:15)
 
 **Played:** 8b4fcab, the recode + third person, on PC1. 14 min; log `reports/playtest/2026-12-04_22-39_director_play.jsonl` (coder2/review 7392c89).
 **Code facts:** read at 8b4fcab, with file:line references. Effort is in coder-days (rough; the AI coders have been faster).

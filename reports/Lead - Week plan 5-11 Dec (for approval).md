@@ -1,4 +1,4 @@
-# Week plan, Sat 5 to Fri 11 Dec: time + tokens (home Lead, FOR APPROVAL)
+# Week plan, Sat 5 to Fri 11 Dec: time + tokens (home Lead, APPROVED by the director 5 Dec ~01:15)
 
 **Made with the PA** (msgs 20261205 00:26, from the work calendar + PA notes). The PA can't see personal/family calendars, so add anything missing.
 **Account:** home only (Tanskul, 5 Dec: "we never bring XD work into personal account"). Max plan, weekly 1% now, **reset Fri 11 Dec 22:00**. Office account only as a special case, and only if it has lots to spare.

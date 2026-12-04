@@ -1,4 +1,4 @@
-# M1 plan + token budget: baseline, plan B, plan C (home Lead, 5 Dec, FOR APPROVAL)
+# M1 plan + token budget: baseline, plan B, plan C (home Lead, 5 Dec, APPROVED by the director 5 Dec ~01:15)
 This adds to `Lead - Week plan 5-11 Dec (for approval).md` (the week's shape stays the same).
 
 ## 1. What a token costs, measured (not guessed)
