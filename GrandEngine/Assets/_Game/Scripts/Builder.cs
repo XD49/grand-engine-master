@@ -47,6 +47,7 @@ namespace GrandEngine
         // moves 2+ tiles off that line, so a fast sloppy drag never spills onto the next row.
         Vector2Int anchor;
         int axis = -1; // -1 not decided, 0 along x, 1 along y
+        bool escWin; // a window or the tree was open last frame (Esc closes that first)
 
         static int SizeOf(BKind k) => k == BKind.Drill ? 2 : k == BKind.BigDrill ? 3 : 1;
 
@@ -54,11 +55,20 @@ namespace GrandEngine
         {
             var eng = Engineer.I;
             Ruin.Hover = null;
-            if (IsoCamera.Third) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; } // v8: no building in Fight mode (third person part 1: building only in the Build view)
-            if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
+            bool blocked = (Shift.I && Shift.I.Modal) || Hud.Typing;
             // third person part 2: B is the view toggle now (IsoCamera.SetMode); 1-0 pick a building here
             // v6.4: 1-0 follow the quickbar (set it from the inventory, TAB)
-            if (!Hud.WindowOpen) for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Slot[i] >= 0 && Quick.InM1((BKind)Quick.Slot[i])) { sel = (BKind)Quick.Slot[i]; on = true; }
+            // home Q3 (2026-12-04): 1-0 in Third jump to Build with that ghost (SetMode first: it turns the ghost off)
+            int hot = -1;
+            if (!blocked && !Hud.WindowOpen && Engineer.I) for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Slot[i] >= 0 && Quick.InM1((BKind)Quick.Slot[i])) hot = i;
+            if (hot >= 0 && IsoCamera.Third) IsoCamera.SetMode(ViewMode.Build);
+            if (IsoCamera.Third) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); escWin = false; return; } // v8: no building in Fight mode (third person part 1: building only in the Build view)
+            if (blocked) { ghost.gameObject.SetActive(false); return; }
+            if (hot >= 0) { sel = (BKind)Quick.Slot[hot]; on = true; }
+            // home Q4: Esc clears the ghost and stays in Build (right-click is taken: it removes buildings). Esc first
+            // closes an open window or the tree, so only when none was open last frame.
+            if (on && In.Down(K.Esc) && !escWin && !Hud.WindowOpen) on = false;
+            escWin = Hud.WindowOpen;
 
             bool overUi = Hud.OverUI(In.Mouse);
             bool hasGround = In.MouseGround(out var mp);

@@ -6,7 +6,7 @@ step,text,counter,goal,also
 5,"Ship the burn, then walk down and pick up the bars",bars_taken,1,
 6,Mine coal ({n}/{goal}),mined:Coal,15,
 7,Feed it again before it cools,ship,1,
-8,Place a drill on coal,place:Drill,1,
+8,Place a drill on coal (B or 1-0: build view),place:Drill,1,
 9,Belt the drill to the engine,belt_in,1,
 10,Put an inserter beside the engine,ins_in,1,
 11,Feed two kinds of ore together,combo,1,

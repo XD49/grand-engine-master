@@ -965,6 +965,9 @@ namespace GrandEngine
                 whole = BuildingModels.Part(model, "Whole"); damaged = BuildingModels.Part(model, "Damaged"); wreck = BuildingModels.Part(model, "Wreck");
                 var ruin = BuildingModels.Part(model, "Ruin"); if (ruin) ruin.gameObject.SetActive(false); // map dressing, not a player wall
                 WallFade.Apply(model.GetComponentsInChildren<Renderer>(true));
+                // home Q8: on the Gasket wall row (a footing piece or the port sill) the Gasket stone is already there: hide the Plinth
+                int gk = Gasket.KindAt(b.origin);
+                if (gk == 1 || gk == 2) foreach (var t in model.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("Plinth")) t.gameObject.SetActive(false);
             }
             foreach (var t in GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layers.Wall; // the camera's sphere cast skips walls
             shownState = -1;

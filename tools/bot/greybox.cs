@@ -42,6 +42,20 @@ var big = GrandEngine.Drill.Place(dep3); mine.Add(big);
 var w0 = GrandEngine.Wall.Make(T(10, 5)); mine.Add(w0);
 var w1 = GrandEngine.Wall.Make(T(11, 5)); mine.Add(w1); w1.hp = w1.MaxHp * 0.3f;
 var w2 = GrandEngine.Wall.Make(T(12, 5)); mine.Add(w2); w2.wrecked = true;
+// home Q8: a wall on the Gasket row (a footing piece) hides its Plinth; the plain walls above keep it
+GrandEngine.Building wg = null;
+if (GrandEngine.Gasket.On) for (int gx = GrandEngine.Gasket.PortHalf + 2; gx < GrandEngine.Gasket.Row - 4 && wg == null; gx++)
+{
+    var gt = new UnityEngine.Vector2Int(gx, -GrandEngine.Gasket.Row);
+    if (GrandEngine.Gasket.KindAt(gt) == 1 && GrandEngine.Grid.Free(gt)) { wg = GrandEngine.Wall.Make(gt); mine.Add(wg); }
+}
+string Plinths(GrandEngine.Building w)
+{
+    var vw = w != null ? GrandEngine.Views.Get(w.id) : null; int on = 0, off = 0;
+    if (vw) foreach (var t in vw.GetComponentsInChildren<UnityEngine.Transform>(true)) if (t.name.StartsWith("Plinth")) { if (t.gameObject.activeSelf) on++; else off++; }
+    return $"{on} on, {off} off";
+}
+sb.Append($"plinth: plain wall {Plinths(w0)}; gasket-row wall {(wg != null ? wg.origin + " " + Plinths(wg) : "none (no Gasket here)")}\n");
 await System.Threading.Tasks.Task.Delay(500);
 string WallState(GrandEngine.Building w)
 {
