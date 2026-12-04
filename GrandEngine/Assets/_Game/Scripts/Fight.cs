@@ -591,7 +591,7 @@ namespace GrandEngine
             {
                 Tier2Done = true;
                 if (OpenCount + Charges < 4) Charges++;
-                Flash("TIER 2 COMPLETE   another pry bar: hold E at a sealed side of the engine", Gold);
+                // UI spec 10D: no banner; HudV1 shows the one hint line when not in a fight or a rev
                 Note($"TIER 2 COMPLETE at {T / 60f:0.0} min: pry bar earned ({Charges})");
                 Telemetry.Log("tier2_complete", "charges", Charges, "researched", Tech.Done.Count);
             }

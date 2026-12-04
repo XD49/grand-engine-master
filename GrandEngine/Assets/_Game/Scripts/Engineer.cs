@@ -309,7 +309,7 @@ namespace GrandEngine
             bool takeOut = eng && eng.output.Count > 0 && !Full && (shelfOn
                 ? Layout.NearShelf(p, z => z < 0 || System.Array.IndexOf(zs, z) >= 0, out shelfZone)
                 : atEngine && (!Layout.MouthsOn || Layout.NearMouth(p, Layout.HandReach, false)));
-            if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
+            if (sealHere) Hint = Fight.CanBreach ? $"Hold E  Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
             else if (pile) Hint = $"Hold E: gather the spill ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";
             else if (chest != null) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";

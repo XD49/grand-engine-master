@@ -8,7 +8,7 @@ namespace GrandEngine
     public partial class Hud
     {
         // Style Guide palette
-        static readonly Color CBrass = Hex(0xD8A24A), CBone = Hex(0xE6DDC8), CHaze = Hex(0x3A3F46), CSteelLo = Hex(0x4C4F57),
+        static readonly Color CBrass = Hex(0xF2B226), CBone = Hex(0xE6DDC8), CHaze = Hex(0x3A3F46), CSteelLo = Hex(0x4C4F57),
             CSteelHi = Hex(0x8E9199), CHeat = Hex(0xFFD98A), CCold = Hex(0x9CC8F0), CDanger = Hex(0xE8553C), CEmber = Hex(0xFF7A26),
             CTopBlue = Hex(0x6FA8DC), CDebug = Hex(0x9FE8A0);
         static Color Hex(int h, float a = 1f) => new Color(((h >> 16) & 255) / 255f, ((h >> 8) & 255) / 255f, (h & 255) / 255f, a);
@@ -45,7 +45,9 @@ namespace GrandEngine
             if (Fight.On && !wasFight) { if (fightsSeen++ < 2) ShowHint("WASD move   SHIFT run   LEFT fire   RIGHT aim   H holster   B build view"); }
             wasFight = Fight.On;
             var en = Engineer.I;
-            if (!warnedSeal && en && en.Hint.StartsWith("Hold E: Pry open")) { warnedSeal = true; ShowHint("If you go down while the seal is open, it fails."); }
+            if (!warnedSeal && en && en.Hint.StartsWith("Hold E  Pry open")) { warnedSeal = true; ShowHint("If you go down while the seal is open, it fails."); }
+            // UI spec 10D (DECIDED): the second pry bar is one line in the hint slot, once, never in a fight or a rev
+            if (Fight.Tier2Done && !Fight.On && !RevGauge.Shown && !(Shift.I && Shift.I.Modal)) OnceHint("pry_bar_2", "A second pry bar. The north seal will give.");
             AltUpdate(dt);
             if (en) CarryUpdate(en, Power.Level < 1f || Power.Blackout > 0, dt);
         }
@@ -311,7 +313,7 @@ namespace GrandEngine
             if (e.Sockets > 0) sb.AppendLine($"sockets {e.Sockets}/{Tech.SocketCap} x{e.CatalystMult:0.00}  blast {e.BlastRadius:0} m");
             sb.AppendLine(MilestoneText());
             sb.AppendLine(QueueText(e).Replace("\n", "   "));
-            sb.AppendLine($"noise {Fight.Attention:0}   sides open {Fight.OpenCount}/4   pry bars {Fight.Charges}" + (Fight.Breaching ? $"   breach wave {Mathf.Max(1, Fight.BreachWave)}/3, {Gleaner.CountBreach()} left" : ""));
+            sb.AppendLine($"noise {Fight.Attention:0}   faces open {Fight.OpenCount}/4   pry bars {Fight.Charges}" + (Fight.Breaching ? $"   breach wave {Mathf.Max(1, Fight.BreachWave)}/3, {Gleaner.CountBreach()} left" : ""));
             if (Tune.Combos) sb.AppendLine(ArmStatus());
             var st = GS(GUI.skin.label, font: Mono, fontSize: Mathf.RoundToInt(14 * s), wordWrap: false);
             st.normal.textColor = CDebug;

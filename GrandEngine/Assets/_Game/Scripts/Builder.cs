@@ -31,8 +31,7 @@ namespace GrandEngine
             b.okMat.SetColor("_EmissionColor", new Color(0.3f, 1f, 0.45f) * 0.8f);
             b.badMat = Prim.Emissive(new Color(0.6f, 0.2f, 0.2f));
             b.badMat.SetColor("_EmissionColor", new Color(1f, 0.25f, 0.2f) * 0.8f);
-            b.coldMat = Prim.Emissive(new Color(0.61f, 0.78f, 0.94f)); // cold blue #9CC8F0: a cold refusal reads "cold", not "danger"
-            b.coldMat.SetColor("_EmissionColor", new Color(0.61f, 0.78f, 0.94f) * 0.6f);
+            b.coldMat = HatchMat(); // UI spec 10A (Locked, director): past the frost line the ghost is dim steel grey with hatching, never red or cold blue
             RefusedAt = -9f; FirstColdHint = false;
             Cmds.OnResult += b.OnCmd;
             b.ghost = new GameObject("Ghost").transform;
@@ -240,6 +239,22 @@ namespace GrandEngine
 
         // Pick a building back up (the sim does it, see Cmds.Remove). Held right-click sends one per tile, not one per frame.
         void Remove(Vector2Int t) { if (Grid.At(t) != null && !Cmds.IsPending(CmdKind.Remove, t)) Send(CmdKind.Remove, t); }
+
+        // steel_hi #8E9199 at ~33% alpha, 45 deg stripes 6 on / 8 off in steel_lo #4C4F57 (a 14 px repeat), unlit-looking (no emission).
+        // The 4 px dashed outline is a screen-space line; the 3D ghost has none (listed in the HUD gap check).
+        static Material HatchMat()
+        {
+            var tex = new Texture2D(14, 14, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point, name = "GhostHatch" };
+            Color fill = new Color(0x8E / 255f, 0x91 / 255f, 0x99 / 255f, 0.33f), stripe = new Color(0x4C / 255f, 0x4F / 255f, 0x57 / 255f, 0.6f);
+            for (int x = 0; x < 14; x++) for (int y = 0; y < 14; y++) tex.SetPixel(x, y, (x + y) % 14 < 6 ? stripe : fill);
+            tex.Apply();
+            var m = new Material(Prim.Lit) { color = Color.white, mainTexture = tex };
+            m.SetTexture("_BaseMap", tex); m.SetTextureScale("_BaseMap", new Vector2(4f, 4f)); m.mainTextureScale = new Vector2(4f, 4f);
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetFloat("_ZWrite", 0f); m.SetFloat("_Smoothness", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = 3000;
+            return m;
+        }
 
         void ShowGhost(Vector2Int origin, bool ok, bool cold = false)
         {
