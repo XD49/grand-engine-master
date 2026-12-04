@@ -918,11 +918,11 @@ namespace GrandEngine
             marks[b] = w;
         }
 
-        // rebuild: the pin stands over the building's view (its look), not its transform; the sim Centre if it has no view
+        // rebuild: the pin stands over the building's view xz (views spawn at the centre or origin tile); the sim Centre if it has no view
         Vector3 At()
         {
             var v = Views.Get(b.id);
-            return v ? b.Centre + (v.transform.position - Grid.ToWorld(b.origin)) : b.Centre;
+            if (!v) return b.Centre; var p = v.transform.position; return new Vector3(p.x, 0f, p.z);
         }
 
         void Update()
