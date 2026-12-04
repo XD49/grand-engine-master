@@ -37,3 +37,14 @@
 ## Open
 - Research node (tier 3 mock, 2026-12-03): the name has 160 px in Bold 16, about 25 typical characters, so the 24-character tech limit holds. "Engine tolerance IV" is 112 px.
 - If a building must keep a long name, the tile label can wrap to two lines. That costs about 14 px of height per tile row, so it's a card, not a default.
+- Batch 3 check (GM's tier 0–2 list, 2026-12-03): every name fits.
+  - **Build tile (54 px):** Test bench 45 is the widest new name; Assembler 44 and Inserter 34.
+  - **Tech node (160 px):** Engine tolerance III 112 is the widest; Bench speed I 81, Test benches 78, Coil winding 70.
+  - **Codex list (182 px):** The Test bench 90; The Coil 47.
+  - **Follow-up (GM, same day):** Deeper tray (node 68 px) and Charge sockets I / II (97 / 101 px) fit, of 160. Rack is still unnamed (its job is a GAP).
+- **Batch 3 v03 check (GM's Factorio names, 2026-12-03): all 7 fit.** These are true grid px in our fonts. The D1 Cast plate tile has about a 2 px rim on each side, which leaves 50 px of the 54.
+  - **Build tile (54 px):** Rocker 30, Manifold 34 (Test bench 45 is still the widest).
+  - **Tech node (160 px):** Better rockers 85, Machine shop 79, Lens grinding 79, Coil winding 70, Belt drives 63.
+  - **Tooltip ("Locked: research …", 13 px):** the longest line is 154 px. It fits on one line.
+  - **Codex list (182 px):** The Better rockers 110, The Manifold 74, The Rocker 66.
+  - **Prompt band (410 px):** "Hold E  Place Manifold" is 123.

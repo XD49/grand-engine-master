@@ -339,6 +339,46 @@
       "report": "reports/explore/UI - Codex UI directions.md"
     },
     {
+      "id": "of-ui-codex-mix",
+      "title": "UI art direction v02: the mix of Cast plate and Field tags (explore)",
+      "question": "Which edge caps should the mixed look use?",
+      "summary": "Your note on the Codex try: keep D1 Cast plate's clean/grime level, take D2 Field tags' details and palette, keep the brass-like pieces on the panel edges, and drop the hanging tag. Codex repainted the HUD, the Log raider entry and the Build menu once more in that mix, in two edge-cap colours. Same UI pass as v01. Labelled \"Codex base + UI pass\". Everything is PROPOSED.",
+      "details": [
+        "Both options: clean blue-grey riveted steel (D1's level of wear, no rust blotches), bone-white words, no hanging tags, no chalk tallies. Red is only the gauge's redline arc.",
+        "M2 Copper caps (pick): the edge and corner pieces you liked on D2, in the same dull copper-brown. They read at true size and sit well apart from the HUD's yellow (#F2B226) on the bars and the selected slot.",
+        "M1 Brass caps: the same pieces in worn dark-gold brass. Codex drew them small, and their gold sits close to the bar yellow, so the HUD gets two near-yellows.",
+        "The close-up shows the top-right panel and gauge at true size: M1, M2 and the two v01 parents side by side.",
+        "Not final: Codex letters. After a pick, every word is set again in our fonts on the pixel grid, and the world map and markers are redone in the picked look (one more Codex job of up to 10 images). This round used 7 Codex images (1 test + 6)."
+      ],
+      "recommended": "m2",
+      "options": [
+        {
+          "id": "m2",
+          "label": "M2 Copper caps (pick)",
+          "detail": "D2's copper-brown edge pieces on clean D1-level blue-grey plates.",
+          "examples": [
+            "Copper-brown corner caps and a cap on the gauge's bottom rim"
+          ]
+        },
+        {
+          "id": "m1",
+          "label": "M1 Brass caps",
+          "detail": "The same pieces in worn dark-gold brass; smaller and nearer the HUD yellow.",
+          "examples": [
+            "Small gold corner caps on each panel"
+          ]
+        }
+      ],
+      "images": [
+        "reports/board/img/UI Designer - Codex UI mix card v02.png",
+        "reports/board/img/UI Designer - Codex UI mix edging close-up v02.png",
+        "reports/board/img/UI Designer - Codex UI mix2 hud v02.png",
+        "reports/board/img/UI Designer - Codex UI mix2 log v02.png",
+        "reports/board/img/UI Designer - Codex UI mix2 build v02.png"
+      ],
+      "report": "reports/UI Designer - source log.md"
+    },
+    {
       "id": "of-ui-hud-accent",
       "dept": "ui",
       "status": "open",
@@ -377,7 +417,50 @@
         }
       ],
       "report": "reports/UI Designer - HUD v1 build spec (for the Coder).md"
+    },
+    {
+      "id": "of-ui-rite-icons-r2",
+      "dept": "ui",
+      "status": "open",
+      "title": "Rite icons, revise: square layout with the carved-boss colours",
+      "question": "Which square plate should the six rite icons use?",
+      "summary": "You said the icons work better square, and you like the carved-boss colours. Same six glyphs (Feed, Climb, Rev, Shift, Ship, Stop in time) on square cast-iron plates. Dark bronze shapes, brass only on the rubbed top edges and the Ship grip, red only on \"Stop in time\". 32 px masters, no anti-aliasing. PROPOSED.",
+      "details": [
+        "S1 Riveted square (pick): a square cast-iron plate with four corner rivets. It tiles cleanly in a row or a grid, the same shape family as the hotbar, and the rivets say \"the Ancients' casting\".",
+        "S2 Chamfered square: corners cut at 45 degrees with no rivets. A little softer and closer to the old round boss, but the cut corners cost about 2 px of room at 32 px.",
+        "Both: the page picture (world-book ch3 card 8) is redrawn in S1. If you pick S2, it's one re-run of the script."
+      ],
+      "recommended": "s1",
+      "options": [
+        {
+          "id": "s1",
+          "label": "S1 Riveted square",
+          "detail": "Square plate, four corner rivets, carved bronze glyph.",
+          "examples": [
+            "The Feed icon is a bronze hopper on a riveted iron square"
+          ]
+        },
+        {
+          "id": "s2",
+          "label": "S2 Chamfered square",
+          "detail": "Square with cut corners, no rivets.",
+          "examples": [
+            "The same hopper on an eight-sided plate"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "src": "img/UI Designer - Rite icons square options v03.png",
+          "caption": "S1 and S2 at x6, hotbar size and the x1 check."
+        },
+        {
+          "src": "img/UI Designer - Rite icons page v03.png",
+          "caption": "The page picture in S1 (16:9)."
+        }
+      ],
+      "report": "reports/explore/UI - Rite icons.md"
     }
   ],
-  "needs": "A pick on of-ui-hud-hand (revise 2: P2 recommended) and on of-ui-ps2-screens (keep + markers M2 recommended); yes/no on baking our own pixel cuts of the OFL fonts; a pick on of-ui-codex-directions (D1 Cast plate recommended); a pick on of-ui-hud-accent ((b) the Master's yellow #F2B226 recommended, Art's pick)."
+  "needs": "A pick on of-ui-hud-hand (revise 2: P2 recommended) and on of-ui-ps2-screens (keep + markers M2 recommended); yes/no on baking our own pixel cuts of the OFL fonts; a pick on of-ui-codex-mix (M2 Copper caps recommended); a pick on of-ui-rite-icons-r2 (S1 riveted square recommended)."
 }

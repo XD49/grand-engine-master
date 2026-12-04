@@ -19,7 +19,6 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 ## Codex UI directions (done 2026-12-03, waiting on the director)
 - Card `of-ui-codex-directions` (D1 Cast plate recommended); notes in `reports/explore/UI - Codex UI directions.md`; prompts in `reports/UI Designer - source log.md`.
 - Tools: `tools/ui-mockups/codex_ui_jobs_v01.py` (the prompt goes on stdin; `-i` takes many files) and `codex_ui_pass_v01.py`.
-- Codex CLI: `C:\Program Files\WindowsApps\OpenAI.Codex_26.1123.12889.0_x64__2p2nqsd0c76g0pp
 - Codex CLI: `C:/Program Files/WindowsApps/OpenAI.Codex_26.1123.12889.0_x64__2p2nqsd0c76g0/app/resources/codex.exe` (not on PATH).
 - After a pick: set the real text, then run one Codex job for the map and markers, then update the HUD card.
 
@@ -29,7 +28,7 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 - `reports/board/img/UI Designer - Hour 3 side 3 opens v01.png` (`tools/ui-mockups/hour3_side3_v01.py`), from Systems' third-hour sheet R1/R2.
 - Hint line "A second pry bar. The north seal will give." ("north" = sample). A map + world seal marks (pick; compass stays Blow-by only) vs B one compass pulse.
 - Open: show the line when the bar can be used (~195), not when earned; else prompt "The seal won't give yet."
-- Also: D1 filler hint mock pushed d52d813 (board v25). My queue item "batch 3 list" still waits for the tech list.
+- Also: D1 filler hint mock pushed d52d813 (board v25). Batch 3 length check done (all fit; Deeper tray, Charge sockets I/II too). The Rack is out of M1 (hotbar decision 12-02), so it isn't named.
 
 ## Director answers 2026-12-02 (relayed 12-03)
 - **HUD accent DECIDED (b) #F2B226.** `wbps2.PAL["brass"]` is now #F2B226 (key name kept), `brass_d` #A97D1B, new `bronze` #6E5236 for the tick ring and the map's engine square. Re-runs (v02): H2 PS2 P1/P2/resolution card, PS2 screens (4 + card), D1 fillers hint, Hour 3, Tier 3 column; ch6 card 8 v04. Spec §1 palette + §10C; Coder: `HudV1.cs:11 CBrass`. Flag: the fleeing Siphon marker uses CBrass (proposed white-heat).
@@ -37,3 +36,53 @@ Passed (Office Lead, 2026-12-02). One correction: **taking the Rack and the Comb
 - **Tier 3 names DECIDED** (GM's list).
 - **Rite icons REVISE:** square layout + carved-boss colours. **Codex directions REVISE:** cast plate clean/grime + field tags details/palette/brass-like edging, no hanging tag.
 - Not re-run (historic, pre-PS2 or comparison cards): hud_accent_v01, wb9, blowby/fight/research HTML mocks.
+
+## Codex mix v02 (2026-12-03, item 3 of the 12-02 answers)
+- Card of-ui-codex-mix (rec M2 Copper caps; M1 brass caps drew small and near the #F2B226 bar yellow). 7 Codex images (1 test with red creatures, kept out in `_codex/try1_v02/`).
+- Scripts: `tools/ui-mockups/codex_ui_jobs_v02.py` (3 images attached: layout + D1 v01 + D2 v01), `codex_ui_pass_v02.py`. Prompts in the source log.
+- Siphon fleeing marker → white-heat #FFD98A: Lead OK, spec §10C says PROPOSED until the director sees it.
+- **Answered 2026-12-03 20:52 UTC: "other", director: "I like D1 cast plate more now.. Final".** D1 Cast plate is the final UI art direction. M1/M2 and D2 are out; the v02 mix files are history only.
+- Next: set real text in our fonts on D1, then the map + markers job (≤10 images), after the D1 brass clean-up below is ruled.
+
+
+## Clean stop (2026-12-03, after 204878f)
+- Everything is committed. Nothing left that doesn't wait on the director or another dept.
+- Waiting on the director: hud-hand rev 2, ps2-screens, font pixel cut (codex-mix since answered: D1 final). Next: set real text in our fonts, then the map + markers Codex job (≤10 images).
+- Waiting on others: the Coder's HUD v1 build (check sections 1-9), Art's NoInput colour fix (icon v03, queued; Art tells me when it's done). The Rack is out of M1 on purpose (hotbar decision 12-02); it gets a name only when its feature returns.
+
+## Rite icons DECIDED (2026-12-03): S1 riveted square
+- Final masters in `reports/board/img/rite-icons-final/` (`tools/ui-mockups/rite_icons_final.py`); the spec is in `reports/explore/UI - Rite icons.md` §Final. GM was told to swap the ch3 card 8 and ch7/ch10 page builds from page v02 to page v03.
+
+## Art state icons: NoInput v03 checked (2026-12-03)
+- `wt-art/reports/art/ui/state_icons/ICO_State_NoInput_v03.png`: 64 px, hard alpha, 7 colours; the hopper reads at 32 px. Nit closed.
+- Frames: the Lead ruled #F2B226 (Master-built things; #D8A24A is the Ancients' only, ch9 Locked + 12-03 accent). v04 had stray #E8553C edge pixels (27 NoPower, 1 NoInput); **v05 passes** (2026-12-03): 7 colours each, #F2B226 frames, no red, hard alpha, 64 px. Use NoPower/NoInput v05 + the other three v01.
+
+## D1 Cast plate is final: brass clean-up (2026-12-03, DECIDED)
+- **Director said yes to the D1 clean-up card (12-03): all of the below is DECIDED** (dark bronze #5A4230/#6E5236 with wear #8E7352, labels bone dim, red corner out, no brass rub on the HUD). Written into HUD spec §13. Next: set real text in our fonts on D1, then the map + markers job.
+- D1 is the panel surface and H2 stays the lettering voice (ch9, the Master's stencils). These are separate layers; the Lead agrees.
+- D1 paints brass in places where the look rule keeps brass for the Ancients. What each part becomes:
+  - **Rivets** (HUD plates, gauge ring, Log frame): **R1 steel, DECIDED (director, D1 rivets card, 2026-12-03).** Head #8E9199, lit #B4B7BE, shade #4C4F57, with a 1 px ink #15171A ring; 5 × 5 grid px. This replaces my R2 dark bronze pick. The rest of the cast-plate look is unchanged.
+  - **Rite icons:** their 2 × 2 corner rivets are dark bronze #5A4230 (S1, DECIDED earlier). Steel applies there too (Lead, 12-03). Masters v02 with steel rivets: `reports/board/img/rite-icons-final-v02/` (`rite_icons_final_v02.py`). v01 is kept; use v02.
+  - **Edge inlays** (the short strips on the Log frame's top and bottom bars) and **Build corner caps:** dark bronze #6E5236 with wear #8E7352 (was #86673F).
+  - **Build panel inner border line and divider:** dark bronze #6E5236. In yellow they would blur what yellow means.
+  - **Field labels** (WANTS/TELL, COST/SIZE/HEAT): bone dim #B0A896, DECIDED. Yellow there also blurs what yellow means.
+  - **Keep #F2B226** (the Master's HUD accent, not brass): bars, the gauge arc, the selected tab/slot/list frame, the objective pip.
+  - **Also out:** the red corner D1 painted on the Log's top-right. Red is for danger only.
+- Picture: `reports/board/img/UI Designer - D1 rivet colour check v01.png` (`tools/ui-mockups/rivet_check_v01.py`). The rivet card is answered (R1). Inlays, corner caps, border and labels above are DECIDED (D1 clean-up card, 12-03).
+- Wear on dark bronze: **#8E7352** (Art; the Lead agreed 12-03), replacing #86673F. No brass rub on the HUD; the gauge cap stays as it is; the v02 edging is moot.
+- Before/after for the director's card: `reports/board/img/UI Designer - D1 clean-up v01.png` (`tools/ui-mockups/d1_cleanup_v01.py`, a pixel recolour of the D1 images inside hand-set boxes, true 1080p).
+- Names batch 3 v03: all 7 fit (see the name-limits doc).
+
+## Plainwork UI test v01/v02 (2026-12-03): DROPPED, archive only
+- **Director: Plainwork is dropped. The UI direction is D1 Cast plate, as locked:** R1 steel rivets, #F2B226 as the HUD accent, rite icons S1 (v02 steel-rivet masters), plus the D1 clean-up (DECIDED). Nothing from Plainwork is used; the v01/v02 sheets and scripts stay as an archive.
+- History below, for reference only:
+- Director GO (via Lead): Plainwork = worn ~100-year-old Rams/Braun/TE language for what the Master builds. Sheet: `reports/board/img/UI Designer - Plainwork test sheet v01.png` (HUD, build menu, D1 as nameplates, Ancient "Old Plainwork" glyph panel, locked-items strip). 4 Codex calls, logged in the source log.
+- Open notes: HUD shows one key row (not a multi-row grid); the build menu's hazard stripe is a second, dull yellow (stripes allowed); the red creatures are the layout scene's, not UI. Waiting on the director's read.
+- **v02 (closer to Rams, accent only):** `reports/board/img/UI Designer - Plainwork test sheet v02.png`. Light warm-grey modules, grilles, scale lines, LED dots; the only UI colour is #F2B226; the heat dial has a yellow overheat band, no red. The hooded Master is shown from behind. 4 Codex calls, logged. Flags: the FUEL/ORE bar fills are yellow too (spec: bars are #F2B226); the scene's tower lamps and red creatures are world, not UI; the locked "Stop in time" rite icon keeps its red. Waiting on the director's read.
+
+## M1 re-point (2026-12-04, director YES via the Lead): NOW list
+Source: road map `git show da6417f:"reports/Lead - Road map (full).md"` §2–3. Design third person first and co-op ready (2–4 players). D1 look as locked, PIL hand-drawn, no Codex. Each mock-up goes to the Lead as a board card draft (one true-1080p picture + the question, 2–4 options + a pick).
+1. **Next:** third-person HUD v1 layout around the Master from behind: gauge, trays, objective, hint slot, prompt band, plus a co-op ally strip (player tags, carry pips). 3 options. ~1 h.
+2. Build-mode (iso) HUD: the 11 hotbar kinds as flat steel slots (locked), place/rotate prompts, the "Too cold to build" grey hatched ghost with its bone label (spec §10A). 2 slot-bar options. ~1 h.
+3. Big rev gauge (rev lock): size, position, what hides while it's up, room for a second player's gauge. 2–3 options. ~45 min.
+Parked: outposts, world map, trains, co-op lobby, late menus, Plainwork. The HUD juice pass comes in M1 polish.

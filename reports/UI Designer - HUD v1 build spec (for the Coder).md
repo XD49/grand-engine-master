@@ -294,7 +294,7 @@ The stale text in section 2 ("2 intake + 3 output, Y2") is replaced by this:
 ### 10C. Two hands in colour (DECIDED 2026-12-02: card of-ui-hud-accent, (b))
 - **The HUD accent is the Master's yellow #F2B226.** It covers the objective tick, the tray bars, the heat arc, the seal bar, the hotbar selection, the Power Stroke charges and the carry "near cap" value. One colour, one job: #F2B226 means "yours", and the HUD is the Master's tool.
 - **The Coder makes one change:** `HudV1.cs:11` `CBrass = Hex(0xD8A24A)` → `Hex(0xF2B226)`. Every use of `CBrass` follows, and no other code changes.
-  - **Flag (PROPOSED):** `HudFight.cs:87–88` also draws the **fleeing Siphon's** marker in `CBrass`. With (b) that would put the Master's yellow on an enemy. Proposal: the fleeing thief marker uses white-heat #FFD98A (still not danger red). That needs a `CHeat` there in place of `CBrass`. It waits on the Office Lead's OK.
+  - **Flag (PROPOSED):** `HudFight.cs:87–88` also draws the **fleeing Siphon's** marker in `CBrass`. With (b) that would put the Master's yellow on an enemy. Proposal: the fleeing thief marker uses white-heat #FFD98A (still not danger red). That needs a `CHeat` (#FFD98A) there in place of `CBrass`. Office Lead OK 2026-12-03: it follows the (b) rule, the Master's yellow never goes on an enemy. Still PROPOSED until the director sees it; the Home Lead gets this line with `HudV1.cs:11`.
 - **The Ancients' hand is stone and iron, then dark bronze** (Art ch7 §3: #6E5236 / #5A4230, worn #86673F). Brass #B08A48 / #D8A24A appears only in the world (lever grips, the Lectern, rubbed edges) and never on the HUD.
 - **Copied Ancient instruments** use dark bronze #6E5236 (the gauge's 16-tick ring, codex marks, the engine square on the big map).
 - World-book ch 9 §1, §2 and §6 say the same.
@@ -336,3 +336,19 @@ These are PROPOSED: build them only once the director has answered that card. GM
 - **Snatch:** "Siphons took bars. Their trail leads into the smoke." Show it when the raid ends, and only if at least 1 bar was dropped on the trail.
 - **Cold Snap:** "The cold bites. Keep it fed." Show it at the start of the Snap. If a raid is on, show it after the raid, but only while the Snap is still running.
 - **Spilled Hauler:** "A spill, out in the frost. Gears and copper." Show it when the hauler spawns. The world label stays "Spill".
+
+## 13. Amendment 2026-12-03: D1 Cast plate look and its rivets
+- **The UI art direction is D1 Cast plate. The director's final answer was given on of-ui-codex-mix.** Clean, solid plates with light edge wear. The lettering voice stays H2 (ch9).
+- **Rivets: steel, DECIDED (director, D1 rivets card, R1).** This applies to the HUD plates (objective, trays, carry/power, prompt band), the gauge ring and the Log frame.
+  - **Size:** 5 × 5 px on the 960 × 540 grid (10 × 10 at 1080p).
+  - **Pixels:** a 1 px ink ring #15171A, a 3 × 3 head #8E9199, the top-left pixel lit #B4B7BE, and the bottom-right three pixels in shade #4C4F57.
+  - **Placement:** one rivet in each plate corner, inset 3 px. The gauge ring gets four, at 12/3/6/9 o'clock.
+  - **Never brass.** World brass is the Ancients'.
+  - **Never #F2B226.** The HUD yellow stays on bars and selection.
+  - Picture: `reports/board/img/UI Designer - D1 rivet colour check v01.png`.
+- **D1 clean-up: DECIDED (director, D1 clean-up card, 2026-12-03).** Picture: `reports/board/img/UI Designer - D1 clean-up v01.png`.
+  - **Dark bronze** for the Log edge inlays and divider, the Build corner caps, the Build inner border and the Build divider: shade #5A4230, base #6E5236, wear #8E7352. This is the only bronze on the HUD.
+  - **No brass rub** anywhere on the HUD. The gauge cap stays as it is.
+  - **Field labels** (WANTS/TELL/BREAKS/COMES, COST/SIZE/HEAT): bone dim #B0A896.
+  - **Log top-right corner:** frame iron, no red. Red is for danger only.
+  - **#F2B226 stays** on the bars, the gauge's heat arc, the selected tab, tile and list frame, the objective pip, and icon accents. Nowhere else.
