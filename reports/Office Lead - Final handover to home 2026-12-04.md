@@ -54,4 +54,4 @@ The office drifted ahead of M1: about half of the 12-01 to 12-03 design work was
 - work only from home's M1 NOW list;
 - every doc needs a World rules check line;
 - departments report only to their lead;
-- questions go to home, not Tanskul.
+- when the road map, plan or context is missing or unclear, the lead asks the home lead (not Tanskul); real director decisions still go to Tanskul.

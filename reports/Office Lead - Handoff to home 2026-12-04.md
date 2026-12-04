@@ -39,6 +39,6 @@ On 12-04 the director ordered: every office department **except the Coder** goes
 
 ## 5. Office from now
 - Only the Coder works in the office. The Coder was stood down by home earlier; the office needs a Coder task list from home.
-- Mail stays the channel: questions go to home, never the director.
+- Mail stays the channel. When the road map or context is missing, ask home; real director decisions still go to the director.
 
 World rules check: this is an index; each department handoff has its own World rules check line.
