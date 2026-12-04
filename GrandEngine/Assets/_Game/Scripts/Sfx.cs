@@ -168,8 +168,9 @@ namespace GrandEngine
         public static void Tick() { Init(); Play(tick, 0.5f, Random.Range(0.95f, 1.1f)); }
         public static void Hurt() { Init(); Play(hurt, 0.8f); }
         // Knocker charge tell (Locked fight-knocker-charge-tell): Sound's clip, 0.6 s, three knocks at 0 / 0.2 / 0.4 s; play once at tell start.
-        // Size B (the 5 m Knocker) swaps this to "Sfx_engine/knocker_charge_tell".
-        public const string KnockerTellClip = "Sfx_engine/knocker_charge_tell_1p9m";
+        // M1 = size B (the 5 m Knocker): the DECIDED raider-redo tell knocker_charge_tell_v2 (Sound swap list M1 item 1, same 0.6 s and
+        // knocks); knocker_charge_tell_1p9m is the old 1.9 m Knocker's, kept only for A/B.
+        public const string KnockerTellClip = "Sfx_engine/knocker_charge_tell_v2";
         const float KnockerTellVol = 0.63f; // -4 dB on Sound's ladder (RaiderSet README)
         static AudioClip knockerTell;
         // 3D on the Knocker (RaiderSet 3D rule): spatialBlend 1, spread 0, no doppler, priority 0 (never culled), full to 15 m, -12 dB at 40 m.
@@ -179,6 +180,10 @@ namespace GrandEngine
             if (Volume <= 0 || !on) return;
             if (!knockerTell) knockerTell = Resources.Load<AudioClip>(KnockerTellClip);
             if (!knockerTell) return;
+            TellPlay(on, knockerTell, KnockerTellVol);
+        }
+        static void TellPlay(GameObject on, AudioClip c, float vol)
+        {
             var s = on.GetComponent<AudioSource>();
             if (!s)
             {
@@ -186,9 +191,53 @@ namespace GrandEngine
                 s.rolloffMode = AudioRolloffMode.Custom; s.maxDistance = 40f;
                 s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(15f / 40f, 1f), new Keyframe(1f, 0.251f)));
             }
-            s.volume = Mathf.Clamp01(KnockerTellVol * SoundSet.GainB(SoundSet.Grp.Combat) / (DraftOne.On ? DraftOne.CueLvl : 1f)); // like the set-B combat clips
-            s.clip = knockerTell; s.Play();
+            s.volume = Mathf.Clamp01(vol * SoundSet.GainB(SoundSet.Grp.Combat) / (DraftOne.On ? DraftOne.CueLvl : 1f)); // like the set-B combat clips
+            s.clip = c; s.Play();
             LoudLog.Track(s, SoundSet.Grp.Combat);
+        }
+        // Glowplug pounce tell (Sound swap list M1 item 2, DECIDED glowplug_tell_v2): -6 dB (0.50), started on the tell event; the click at
+        // 0.500 s is the dodge cue. A second pouncer within 0.5 s gets the baked +3 semitone twin (never a pitched source). The same 3D
+        // setup as the Knocker's tell: never ducked, not in the voice pool. Returns false when the clip is missing (the caller keeps its old cue).
+        static AudioClip glowTell, glowTellB; static float glowTellAt = -9f;
+        public static bool GlowplugTell(GameObject on)
+        {
+            if (Volume <= 0 || !on) return true;
+            if (!glowTell) { glowTell = Resources.Load<AudioClip>("Sfx_engine/glowplug_tell_v2"); glowTellB = Resources.Load<AudioClip>("Sfx_engine/glowplug_tell_b_v2"); }
+            if (!glowTell) return false;
+            bool second = Time.time - glowTellAt < 0.5f && glowTellB; glowTellAt = Time.time;
+            TellPlay(on, second ? glowTellB : glowTell, 0.5f);
+            return true;
+        }
+        // The raider redo one-shots (Sound swap list M1 item 3): set-B combat clips through PlayB at the README volumes. Set A keeps the old cues.
+        static AudioClip[] rB; static bool rLoaded; // 0 glowplug_pounce, 1 siphon_strike, 2 siphon_steal, 3 knocker_charge_hit, 4 knocker_death_v2, 5-6 siphon_death_01/02
+        static readonly string[] rNames = { "glowplug_pounce", "siphon_strike", "siphon_steal", "knocker_charge_hit", "knocker_death_v2", "siphon_death_01", "siphon_death_02" };
+        static AudioClip R(int i)
+        {
+            if (!SoundSet.B) return null;
+            if (!rLoaded) { rLoaded = true; rB = new AudioClip[rNames.Length]; for (int k = 0; k < rNames.Length; k++) rB[k] = Resources.Load<AudioClip>("Sfx_engine/" + rNames[k]); }
+            return rB[i];
+        }
+        public static void GlowplugPounce() { Init(); var c = R(0); if (c) PlayB(c, SoundSet.Grp.Combat, Ign * 0.63f, 1f); else Bite(); }
+        public static void SiphonStrike() { Init(); var c = R(1); if (c) PlayB(c, SoundSet.Grp.Combat, Ign * 0.40f, 1f); else Bite(); }
+        public static bool SiphonSteal() { Init(); var c = R(2); if (!c) return false; PlayB(c, SoundSet.Grp.Combat, Ign * 0.32f, 1f); return true; } // the caller repeats it with a 0.3 s gap
+        public static float SiphonStealLen => R(2) ? R(2).length : 0f;
+        public static void KnockerChargeHit() { Init(); var c = R(3); if (c) PlayB(c, SoundSet.Grp.Combat, Ign * 0.79f, 1f); else Bite(); }
+        // A raider dies, by kind: Siphon = siphon_death_01/02 (random, pitch +-3%, 0.40, at most 3 a second), Knocker = knocker_death_v2
+        // (0.71, no pitch), Glowplug = the old enemy_die until its death is picked (Die(true) as before).
+        public static void DieRaider(bool knocker, bool glowplug)
+        {
+            Init();
+            if (!glowplug)
+            {
+                var c = knocker ? R(4) : (Random.value < 0.5f ? R(5) : R(6));
+                if (c)
+                {
+                    if (Time.time - dieWindow > 1f) { dieWindow = Time.time; diesInWindow = 0; }
+                    if (diesInWindow >= (knocker ? 4 : 3)) return;
+                    diesInWindow++; PlayB(c, SoundSet.Grp.Combat, Ign * (knocker ? 0.71f : 0.40f), knocker ? 1f : Random.Range(0.97f, 1.03f)); return;
+                }
+            }
+            Die(knocker || glowplug);
         }
         public static void Bite() { Init(); Play(bite, 0.35f, Random.Range(0.85f, 1.15f)); }
         public static void Squeal(bool big) { Init(); Play(squeal, big ? 0.8f : 0.5f, big ? 0.55f : Random.Range(0.9f, 1.2f)); }

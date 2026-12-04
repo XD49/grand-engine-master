@@ -155,7 +155,7 @@ namespace GrandEngine
                 if (!playerOk) chargeT = 0;
                 else if (pd < 1.8f)
                 {
-                    chargeT = 0; actT = 1.4f; lunge = 1f; Sfx.Bite();
+                    chargeT = 0; actT = 1.4f; lunge = 1f; Sfx.KnockerChargeHit();
                     en.Hurt(ChargeHit); en.Knock(Flat(en.transform.position - p).normalized * ChargeKnock);
                     Telemetry.Log("knocker_charge_hit");
                 }
@@ -181,7 +181,7 @@ namespace GrandEngine
                     body.localScale = Vector3.Lerp(Vector3.one, new Vector3(1.15f, 0.72f, 1.05f), wk);
                     if (windT > 0f) return;
                 }
-                winding = smashHit = false; windT = -1f; Tell(false); body.localScale = Vector3.one; actT = SwingS; lunge = anim ? 0f : 1f; Sfx.Bite();
+                winding = smashHit = false; windT = -1f; Tell(false); body.localScale = Vector3.one; actT = SwingS; lunge = anim ? 0f : 1f; if (brute) Sfx.Bite(); else Sfx.SiphonStrike();
                 if (playerOk && pd < Knobs.Get(brute ? "fight_knocker_lunge_m" : "fight_siphon_lunge_m", brute ? 3f : 2.2f)) { en.Hurt(HitDmg); Telemetry.Log("raider_hit", "kind", brute ? "knocker" : "siphon", "dmg", HitDmg); }
                 if (!brute) backT = Knobs.Get("fight_siphon_backoff_s", 1.2f);
                 return;
@@ -279,9 +279,11 @@ namespace GrandEngine
             else if (target is Drill d) { if (!d.Alive || d.wrecked || d.buffer.Count == 0) return false; loot.Add(d.Steal()); }
             else return false;
             lunge = 0.6f;
-            ShowSack();
+            ShowSack(); StealSound();
             return true;
         }
+        float stealNext; // Sound swap list M1: siphon_steal repeats with a 0.3 s gap while it steals
+        void StealSound() { if (!brute && !hunter && Time.time >= stealNext && Sfx.SiphonSteal()) stealNext = Time.time + Sfx.SiphonStealLen + 0.3f; }
 
         void BiteEngine()
         {
@@ -292,7 +294,7 @@ namespace GrandEngine
                 for (int k = 0; k < 2 && loot.Count < Cap && eng.Dock.TakeLast(out var bar); k++) loot.Add(bar); // rebuild: the newest bars, off the engine dock (a host call)
             Fight.Crack(Fight.BiteCrack);
             lunge = 1f; Sfx.Bite();
-            ShowSack();
+            ShowSack(); if (!breach) StealSound();
             engineBites++;
             if (!breach && (loot.Count >= Cap || engineBites >= 4)) fleeing = true;
         }
@@ -404,7 +406,7 @@ namespace GrandEngine
                 if (hT <= 0f)
                 {
                     hFrom = p; hTo = p + hTo * pounceM; hT = 0f; hHit = false; hState = 2;
-                    Sfx.Bite(); lunge = 1f;
+                    Sfx.GlowplugPounce(); lunge = 1f; // at the dodge click, as the tell ends
                 }
                 return;
             }
@@ -478,7 +480,7 @@ namespace GrandEngine
                 float leadS = Knobs.Get("fight_hunter_lead", 0.7f) * (Knobs.Get("hunter_pounce_tell_s", 0.5f) + 0.5f * Knobs.Get("fight_hunter_leap_s", 0.5f));
                 var aim = Flat(en.transform.position + Fight.PlayerVel * leadS - transform.position); if (aim.sqrMagnitude < 0.01f) aim = body.forward;
                 hTo = aim.normalized; // hTo holds the locked direction during the tell
-                hState = 1; hT = Knobs.Get("hunter_pounce_tell_s", 0.5f); HeadGlow(true); Sfx.Squeal(false);
+                hState = 1; hT = Knobs.Get("hunter_pounce_tell_s", 0.5f); HeadGlow(true); if (!Sfx.GlowplugTell(gameObject)) Sfx.Squeal(false);
                 if (rig) rig.Attack(hT, 10f / 30f); // the Glowplug take's tell (Tip push) ends at frame 10
                 Telemetry.Log("hunter_tell");
                 return;
@@ -650,7 +652,7 @@ namespace GrandEngine
                 // a hard crack and a short burst; no ore. The heat it stole goes back to the engine: a little Power Stroke charge.
                 Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
                 Fight.HunterKills++;
-                Sfx.Die(true);
+                Sfx.DieRaider(false, true);
                 StrikeCall.AddCharge(Knobs.Get("hunter_kill_charge", 0.03f));
                 for (int i = 0; i < 6; i++)
                 {
@@ -676,7 +678,7 @@ namespace GrandEngine
             TankBurst.Make(p, drop, brute, r < mini); // K1: the tank bursts, a pillar of flame, the ore sprays out as hot nuggets
             if (drop.Count > 0) Spill.MakeMixed(p, drop);
             Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
-            Sfx.Die(brute);
+            Sfx.DieRaider(brute, false);
             for (int i = 0; i < (brute ? 10 : 5); i++)
             {
                 var c = Prim.Shape(PrimitiveType.Cube, "Gib", null, Vector3.one * (brute ? 0.3f : 0.18f), p + Vector3.up * 0.7f, new Color(0.15f, 0.12f, 0.16f), true);
