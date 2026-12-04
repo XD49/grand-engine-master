@@ -29,3 +29,20 @@ Size B (Knocker ~5 m) is in: the knock is 8 semitones lower with the same timing
 - AudioSource on the raid side, at the edge of the warm ground facing where the raid comes from: `spatialBlend` 1, `spread` 0, `dopplerLevel` 0, `priority` 0, full volume (no rolloff past 15 m), so the ear hears **which side**. Never ducked or voice-capped (08 §1: the raid warning is never ducked).
 - No HUD countdown or text goes with it (Locked: raids are not waves).
 - Licence: built from CC0 Freesound cuts and Sonniss GDC 2017 Part 3 cuts (son-machfar, son-tank, son-cefa), processed and mixed. The Sonniss EULA allows this in a commercial game; only this mix ships, never the raw files (`reports/Sound - license log.md`).
+
+## Raider redo game files (DECIDED redo, 12-04; for M1)
+Made by `tools/sound/render_raider_game.py <cache> ArtSource/Sound/RaiderSet` (fixed seeds, so every render is byte-identical; it never overwrites without `--force`). These are the same recipes as the decided page clips, cut into one-shots and loops: dry, or with only their own short tail, so the game's 3D adds the space. 44.1 kHz mono 16-bit, -1 dBFS peak. Levels follow the ladder (ignition 0 dB). The sources are in the licence log, and only these mixes ship.
+
+| File | Event | Level | Volume | Notes |
+|---|---|---|---|---|
+| siphon_move_loop.wav | A Siphon moving (loop) | -16 dB | 0.16 | 4.0 s, loops cleanly: scurry, lantern rattle, the hidden breath. 3D, rolloff out to 30 m. Start each Siphon at a random point in the loop. Voice cap: the 6 nearest, the rest are dropped (a swarm of 8 reads as many) |
+| siphon_steal.wav | A Siphon stealing fuel (a tray, a belt) | -10 dB | 0.32 | 3.2 s: the hose sucks, then a deep gurgle in the tank. The key "it's robbing you" sound. Loop it with a 0.3 s gap while the steal lasts |
+| siphon_strike.wav | A Siphon's attack on the Master | -8 dB | 0.40 | 0.9 s: spray jet, pressure hiss, hose whip |
+| siphon_death_01/02.wav | A Siphon killed (3 layers: impact, the tank gushing out, the lantern glass) | -8 dB | 0.40 | 3.5 s. Pick one at random, pitch plus or minus 3%. **Replaces `enemy_die_01/02` for Siphons**. Max 3 at once; a 4th within 0.2 s plays only the first 0.4 s |
+| knocker_step_v2_01..03.wav | 5 m Knocker footfall, redo; replaces `knocker_step_01..03` | -6 dB | 0.50 | 0.9 s each; the same rules as the v1 steps (random pick, pitch plus or minus 3%, low-pass with distance out to 60 m, cut the tail on the next step in the charge) |
+| knocker_charge_hit.wav | The Knocker's charge lands (on the Master or a building) | -2 dB | 0.79 | 2.2 s: a giant impact, debris, the iron ring after the blow. Plays where it lands |
+| knocker_wall_break.wav | A Knocker breaks a wall | -4 dB | 0.63 | 3.4 s: the ram, the punch at 0.8 s, steel tearing, debris. Line up the punch with the wall breaking: start it 0.8 s before, or cut the first 0.8 s if there is no lead-in |
+| knocker_death_v2.wav | A Knocker killed | -3 dB | 0.71 | 7.5 s: ragged knocks, the pistons seize, the long hiss, its last breath. **Replaces `enemy_die_*` for Knockers** |
+| glowplug_pounce.wav | A Glowplug pounces (fires as the tell ends, at the dodge click) | -4 dB | 0.63 | 1.8 s: a burst of fire and iron, then the sparks trailing. The tell is its own file (`glowplug_tell_v2`) |
+
+Not made yet: a **Glowplug death** (the redo had none) and the **hits** on raiders (armour vs weak spot). Both go to the director's pick on listening page v15, with the gun.

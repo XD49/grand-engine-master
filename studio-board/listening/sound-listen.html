@@ -75,37 +75,55 @@ button.copy.alt{background:transparent; color:var(--fg); border:1px solid var(--
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:10px">
     <h1>Engine sound: listen and pick</h1>
-    <p class="lede">Three parts, about 5 minutes. Thank you for round 6: the heat tone is locked (C turns into B at 70% heat), and the Snatch, Cold Snap and Spilled Hauler cues are kept. <b>Part 1 is the compass ping again, darker.</b> <b>Part 2 is new: two Seizer tail moves</b>, the ramp breaking and the tail sweep, two takes each. <b>Part 3 is new: four first-hour sounds</b> that had no sound yet (DRAFT). All are early sketches (PROPOSED). Use headphones or proper speakers; a phone speaker drops the low end. Pick below. If one sound is close but not right, press <b>Ask for a revision</b> on it and say what to change. At the end press <b>Submit my answers</b>; the team gets them straight away.</p>
+    <p class="lede">Five parts, about 6 minutes. Thank you for round 7: compass ping A, ramp break A and tail sweep A are kept. <b>Parts 1 to 4 are new: the sounds for the first playable build (M1)</b>: the gun, the hits, the Glowplug's death and the build sounds, two takes each. <b>Part 5 is still open</b> from last time: four first-hour drafts. All are early sketches (PROPOSED). Use headphones or proper speakers; a phone speaker drops the low end. Pick below. If one sound is close but not right, press <b>Ask for a revision</b> on it and say what to change. At the end press <b>Submit my answers</b>; the team gets them straight away.</p>
   </header>
 
-  <section aria-labelledby="s11">
-    <h2 id="s11"><span class="tag">PART 1</span>The compass ping, darker</h2>
-    <p>You said: <i>"only the compass sound.. too bright.."</i>. Both new takes are lower, duller and more like struck metal than a bell: the bright bell ring is gone, the tone is uneven like a real iron part, and it dies away faster. The old one is first so you can compare.</p>
-    <div class="plates" id="cp"></div>
+  <section aria-labelledby="m0">
+    <h2 id="m0"><span class="tag">PART 1 · NEW</span>The gun</h2>
+    <p>The Master's gun fires 10 shots a second (locked). It should sound engine-built, not modern: dry and punchy, with an iron action. Three versions take turns on each shot, so it never sounds like a loop. In the last 5 rounds a thin click joins each shot, so you hear the magazine running out. Each clip has three single shots, then the end of a magazine and the empty click.</p>
+    <div class="plates" id="gun"></div>
     <div class="plate">
-      <div class="what"><div class="name">Your pick: the compass ping</div><div class="desc">A: a struck iron plate. B: lower again, a knock on a heavy pipe.</div></div>
-      <div class="pick" role="radiogroup" aria-label="Compass ping pick" id="cpPick"></div>
-      <div style="grid-column:1/-1"><label for="cpNote" class="small">Note (optional)</label><textarea id="cpNote" placeholder="e.g. A, but a little shorter"></textarea></div>
+      <div class="what"><div class="name">Your pick: the gun</div><div class="desc">A: a tight crack with a bright iron tak. B: lower and thicker, with a heavier bolt.</div></div>
+      <div class="pick" role="radiogroup" aria-label="The gun pick" id="gunPick"></div>
+      <div style="grid-column:1/-1"><label for="gunNote" class="small">Note (optional)</label><textarea id="gunNote" placeholder="e.g. B, but the crack a little brighter"></textarea></div>
     </div>
   </section>
 
-  <section aria-labelledby="s10">
-    <h2 id="s10"><span class="tag">PART 2</span>Seizer tail: the ramp breaks, the tail sweeps</h2>
-    <p>Two moves from the Seizer fight. <b>The ramp:</b> the Siphons climb the Seizer's back on a scrap plank and ladder; when you break it, it snaps and falls, and the Siphons on it fall too. <b>The tail sweep:</b> the tail lifts for exactly one second (the warning, so you can step out of the way), then sweeps the ground behind it. Same rule as the other raiders: metal only, no roar. Each clip has the Seizer's engine under it.</p>
-    <div class="plates" id="sz"></div>
+  <section aria-labelledby="m1">
+    <h2 id="m1"><span class="tag">PART 2 · NEW</span>Hits: armour or a weak spot</h2>
+    <p>"Enemies feel weak" is mostly the hit sound. New rule: bullets on armour give a thin ping (little damage), and bullets on a weak spot give a deep thud, so you hear where to shoot. In each clip the gun (take A, quieter) fires at a Knocker: 6 shots on its front plate (pings), then 6 on its side (thuds), twice.</p>
+    <div class="plates" id="hits"></div>
     <div class="plate">
-      <div class="what"><div class="name">Your pick: the ramp breaking</div><div class="desc">A: one big snap, a quick fall. B: two snaps and a heavier, longer fall.</div></div>
-      <div class="pick" role="radiogroup" aria-label="Ramp break pick" id="rbPick"></div>
+      <div class="what"><div class="name">Your pick: hits</div><div class="desc">A: a thin ricochet ping; a dull, wet thud. B: a longer metal "tang"; a deeper, hollow thud.</div></div>
+      <div class="pick" role="radiogroup" aria-label="Hits: armour or a weak spot pick" id="hitsPick"></div>
+      <div style="grid-column:1/-1"><label for="hitsNote" class="small">Note (optional)</label><textarea id="hitsNote" placeholder="e.g. A pings with B thuds"></textarea></div>
     </div>
+  </section>
+
+  <section aria-labelledby="m2">
+    <h2 id="m2"><span class="tag">PART 3 · NEW</span>The Glowplug's death</h2>
+    <p>The raider redo had no Glowplug death yet. The Glowplug is heat and a gas jet, so its death is fire going out. It is made from the same recordings as its tell and pounce.</p>
+    <div class="plates" id="gd"></div>
     <div class="plate">
-      <div class="what"><div class="name">Your pick: the tail sweep</div><div class="desc">A: the warning counts three ticks, then a fast sweep. B: two ticks, then a slower, heavier sweep.</div></div>
-      <div class="pick" role="radiogroup" aria-label="Tail sweep pick" id="tsPick"></div>
-      <div style="grid-column:1/-1"><label for="szNote" class="small">Note (optional)</label><textarea id="szNote" placeholder="e.g. ramp B, but shorter; the sweep warning needs to be easier to hear"></textarea></div>
+      <div class="what"><div class="name">Your pick: the glowplug's death</div><div class="desc">A: it gutters out. B: its tank bursts.</div></div>
+      <div class="pick" role="radiogroup" aria-label="The Glowplug's death pick" id="gdPick"></div>
+      <div style="grid-column:1/-1"><label for="gdNote" class="small">Note (optional)</label><textarea id="gdNote" placeholder="e.g. B, but shorter"></textarea></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="m3">
+    <h2 id="m3"><span class="tag">PART 4 · NEW</span>Build: place, refuse, remove</h2>
+    <p>Build mode sounds. The game has stand-ins today. Placing gets heavier for bigger buildings. A refused build (for example, too cold) is a dull dead knock, never a buzz or a chime. Each clip plays a small, a middle and a big building being placed, then two refusals, then a removal.</p>
+    <div class="plates" id="bld"></div>
+    <div class="plate">
+      <div class="what"><div class="name">Your pick: build</div><div class="desc">A: a heavy clunk; one dead knock; unbolt and lift. B: clunk and bolted down; knock-knock; steam lets go and a chain lifts it.</div></div>
+      <div class="pick" role="radiogroup" aria-label="Build: place, refuse, remove pick" id="bldPick"></div>
+      <div style="grid-column:1/-1"><label for="bldNote" class="small">Note (optional)</label><textarea id="bldNote" placeholder="e.g. A place, B remove"></textarea></div>
     </div>
   </section>
 
   <section aria-labelledby="s12">
-    <h2 id="s12"><span class="tag">PART 3 · DRAFT</span>First hour: four new sounds</h2>
+    <h2 id="s12"><span class="tag">PART 5 · DRAFT · STILL OPEN</span>First hour: four new sounds</h2>
     <p>Systems is writing the first hour minute by minute. These four moments had no sound yet, so here are first drafts, made only from recordings we already have. No horns, chimes or fanfares: the engine and the iron do the talking. Give each one a verdict.</p>
     <div class="plates" id="fh"></div>
     <div class="plate" id="fhPicks">
@@ -124,22 +142,12 @@ button.copy.alt{background:transparent; color:var(--fg); border:1px solid var(--
     <p class="sent" id="sent" aria-live="polite"></p>
     <p class="small" id="copied" aria-live="polite"></p>
   </section>
-  <p class="small">Compass ping: tools/sound/render_d1_cues.py (our own synth plus one logged iron recording; no bell.wav). Seizer tail: tools/sound/render_seizer_mix.py, from Freesound CC0 and Sonniss GDC 2017 recordings already in the licence log, plus synth (no downloads). First hour: tools/sound/render_first_hour.py, from the same logged recordings plus our own EngineSet cough and ignition. Gated RMS -20 dBFS.</p>
+  <p class="small">Parts 1-4: tools/sound/render_m1_picks.py. First hour: tools/sound/render_first_hour.py. All from Freesound CC0 and Sonniss GDC 2017 recordings already in the licence log, our own EngineSet files and synth (no downloads). Gated RMS -20 dBFS.</p>
 </div>
 
 <script>
 (function(){
-const CP=[
- {f:"d1_4_compass_ping",name:"Old ping, for comparison (3 s)",desc:"The one you found too bright."},
- {f:"d1_4_compass_ping_r2_A",name:"Take A: struck iron plate (3 s)",desc:"About an octave lower than the old one, with uneven metal overtones and a short iron tick on the hit."},
- {f:"d1_4_compass_ping_r2_B",name:"Take B: heavy pipe knock (3 s)",desc:"Lower again, duller and shorter, with a low body under the knock."}
-];
-const SZ=[
- {f:"seizer_mix_ramp_break_A",name:"Ramp breaking, take A (6 s)",desc:"One big metal snap; the bolts tear out; the ladder clatters down the hull and lands; two Siphons fall off (a lantern swinging, a small iron thud below)."},
- {f:"seizer_mix_ramp_break_B",name:"Ramp breaking, take B (6 s)",desc:"Two snaps (the top bracket, then the foot); the plank bends and lets go, hitting the ground hard; a longer clatter; three Siphons fall."},
- {f:"seizer_mix_tail_sweep_A",name:"Tail sweep, take A (6 s)",desc:"The tail lifts for one second: hydraulics rising, iron joints creaking, three chain ticks counting it down. Then a fast sweep: chains whipping, the tip scraping the ground, a hard landing."},
- {f:"seizer_mix_tail_sweep_B",name:"Tail sweep, take B (6 s)",desc:"The same one-second lift with two chain ticks. Then a slower, heavier sweep that stops later with a ground-shaking thud."}
-];
+const M1=[{"k": "gun", "n": "gun", "title": "The gun", "note": "gun", "clips": [{"f": "m1_gun_A_v01", "name": "Take A: iron rattle (5 s)", "desc": "A tight, dry crack, a bright iron tak and a short punch, with the action cycling just after."}, {"f": "m1_gun_B_v01", "name": "Take B: heavy bore (5 s)", "desc": "Lower and thicker, with a bigger thump and a heavier bolt. Still short, so 10 shots a second stay clear."}]}, {"k": "hits", "n": "hits", "title": "Hits: armour or a weak spot", "note": "hits", "clips": [{"f": "m1_hits_A_v01", "name": "Take A (5 s)", "desc": "Ping: a high iron tick and a short ring that drops a little. Thud: dull and deep with a wet edge, like it went in."}, {"f": "m1_hits_B_v01", "name": "Take B (5 s)", "desc": "Ping: a longer, ringing metal tang. Thud: deeper and hollower, like hitting a drum of iron."}]}, {"k": "gd", "n": "Glowplug death", "title": "The Glowplug's death", "note": "glowDeath", "clips": [{"f": "m1_glowplug_death_A_v01", "name": "Take A: gutters out (3 s)", "desc": "A pop, the torch falling away in pitch, the sizzle dying, a long hiss and bits of hot iron."}, {"f": "m1_glowplug_death_B_v01", "name": "Take B: the tank bursts (3.5 s)", "desc": "A bigger bang, a whoomph of flame, a shower of sparks and debris."}]}, {"k": "bld", "n": "build", "title": "Build: place, refuse, remove", "note": "build", "clips": [{"f": "m1_build_A_v01", "name": "Take A (7 s)", "desc": "Place: a heavy iron clunk, then grit settling. Refuse: one dull knock. Remove: three quick unbolt clicks, a creak as it lifts, a light clank."}, {"f": "m1_build_B_v01", "name": "Take B (7 s)", "desc": "Place: a lighter clunk, two quick wrench clicks and a breath of steam. Refuse: knock-knock. Remove: steam lets go, a chain rattles as it lifts, a lighter thunk."}]}];
 const FH=[
  {f:"fh_crank_ratchet_v01",k:"fhCrank",short:"Crank",name:"The crank and the first catch (15 s)",desc:"The dead engine in the wind. Three heavy pulls on the flywheel: a groan and a ratcheting pawl. The first two fail with a cough. On the third, the fires catch one by one in 1-3-4-2 and the ignition roars; the wind ducks under it."},
  {f:"fh_breach_v01",k:"fhBreach",short:"Breach",name:"The breach: pry bar (12 s)",desc:"The pry bar levers an Ancient lock: iron creaking under load, the bar biting and slipping, then the lock snaps, steam vents and bits fall. A second wave is harder and longer. One per wave, no horn."},
@@ -171,25 +179,20 @@ function clipPlate(r,part,h,box){ const p=document.createElement("div"); p.class
   rb.addEventListener("click",()=>{ const on=!rev[r.f]; if(on) rev[r.f]={part,name:r.name,note:nb.t.value}; else delete rev[r.f];
     rb.setAttribute("aria-pressed",String(on)); nb.w.hidden=!on; if(on) nb.t.focus(); render(); });
   b.append(btn("Play",r.f,h),rb); p.append(b,nb.w); box.appendChild(p); }
-const cpBox=document.getElementById("cp"); CP.forEach(r=>clipPlate(r,"Compass ping","cp",cpBox));
-pickGroup("cp",[["A","A"],["B","B"],["change","One of them, with changes (see note)"],["none","Neither"]],document.getElementById("cpPick"));
+M1.forEach(P=>{ const b=document.getElementById(P.k); P.clips.forEach(r=>clipPlate(r,P.title,P.k,b));
+  pickGroup(P.k,[["A","A"],["B","B"],["change","One of them, with changes (see note)"],["none","Neither"]],document.getElementById(P.k+"Pick")); });
 const fhBox=document.getElementById("fh"); FH.forEach(r=>clipPlate(r,"First hour","fh",fhBox));
 const fhPicks=document.getElementById("fhPicks"), fhNoteWrap=fhPicks.lastElementChild;
 FH.forEach(r=>{ const g=pickGroup(r.k,[["yes","Right idea"],["some","Some right"],["no","Wrong idea"]]); g.setAttribute("aria-label",r.short+" verdict");
   g.querySelector(".lbl").textContent=r.short+":"; fhPicks.insertBefore(g,fhNoteWrap); });
-const szBox=document.getElementById("sz"); SZ.forEach(r=>clipPlate(r,"Seizer tail","sz",szBox));
-pickGroup("rb",[["A","A"],["B","B"],["change","One of them, with changes (see note)"],["none","Neither"]],document.getElementById("rbPick"));
-pickGroup("ts",[["A","A"],["B","B"],["change","One of them, with changes (see note)"],["none","Neither"]],document.getElementById("tsPick"));
-const fhNote=document.getElementById("fhNote"), cpNote=document.getElementById("cpNote"), szNote=document.getElementById("szNote"), out=document.getElementById("out");
+const fhNote=document.getElementById("fhNote"), m1Note=k=>document.getElementById(k+"Note"), out=document.getElementById("out");
 function revLines(part){ return Object.entries(rev).filter(([,v])=>v.part===part).map(([,v])=>`  Revise "${v.name}": ${v.note.trim()||"(no note)"}`); }
-function render(){ const L=["Sound listening, director's answers (round 7):"];
-  L.push(`- Compass ping, darker: ${picks.cp||"(not picked)"}`); if(cpNote.value.trim()) L.push(`  Note: ${cpNote.value.trim()}`); L.push(...revLines("Compass ping"));
-  L.push(`- Seizer ramp breaking: ${picks.rb||"(not picked)"}`); L.push(`- Seizer tail sweep: ${picks.ts||"(not picked)"}`);
-  if(szNote.value.trim()) L.push(`  Note: ${szNote.value.trim()}`); L.push(...revLines("Seizer tail"));
+function render(){ const L=["Sound listening, director's answers (round 8):"];
+  M1.forEach(P=>{ L.push(`- ${P.title}: ${picks[P.k]||"(not picked)"}`); const t=m1Note(P.k).value.trim(); if(t) L.push(`  Note: ${t}`); L.push(...revLines(P.title)); });
   L.push("- First hour drafts:"); FH.forEach(r=>L.push(`  ${r.short}: ${picks[r.k]||"(not picked)"}`));
   if(fhNote.value.trim()) L.push(`  Note: ${fhNote.value.trim()}`); L.push(...revLines("First hour"));
   out.textContent=L.join("\n"); }
-cpNote.addEventListener("input",render); fhNote.addEventListener("input",render); szNote.addEventListener("input",render); render();
+M1.forEach(P=>m1Note(P.k).addEventListener("input",render)); fhNote.addEventListener("input",render); render();
 document.getElementById("copy").addEventListener("click",()=>{ const t=out.textContent, msg=document.getElementById("copied");
   const sel=()=>{ const r=document.createRange(); r.selectNodeContents(out); const s=getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent="Selected: copy it with your device's Copy."; };
   try{ navigator.clipboard.writeText(t).then(()=>{ msg.textContent="Copied. Paste it to the Lead."; },sel); }catch(e){ sel(); } });
@@ -212,7 +215,7 @@ let db=null, me=null;
 submitBtn.addEventListener("click",async()=>{ if(!db) return; render();
   const at=new Date().toISOString();
   const doc={at, by:me||null, text:out.textContent,
-    picks:{...picks}, notes:{compassPing:cpNote.value.trim(), seizerTail:szNote.value.trim(), firstHour:fhNote.value.trim()},
+    picks:{...picks}, notes:{...Object.fromEntries(M1.map(P=>[P.note,m1Note(P.k).value.trim()])), firstHour:fhNote.value.trim()},
     revisions:Object.entries(rev).map(([clip,v])=>({clip, part:v.part, name:v.name, note:v.note.trim()}))};
   submitBtn.disabled=true; submitBtn.textContent="Sending…"; sent.textContent="";
   const go=()=>db.collection("submissions").add(doc);
