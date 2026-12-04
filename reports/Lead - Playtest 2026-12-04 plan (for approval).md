@@ -1,0 +1,84 @@
+# The director's playtest 4 Dec: the plan (home Lead, FOR APPROVAL, nothing changed yet)
+
+**Played:** 8b4fcab, the recode + third person, on PC1. 14 min; log `reports/playtest/2026-12-04_22-39_director_play.jsonl` (coder2/review 7392c89).
+**Code facts:** read at 8b4fcab, with file:line references. Effort is in coder-days (rough; the AI coders have been faster).
+
+## 0. "The game closed itself after the first raid"
+**Not a bug.** Coder 2 sent a "stop Play" command while waiting on its editor check. It thought the editor had started Play by itself, but it was the director playing. The log shows a normal stop, with no crash and no error. Fixed in the process: once an editor is handed to the director, no chat sends it any commands.
+
+## A. Engine needle, heat and the first start
+**Today:**
+- On F, the needle jumps to the idle rpm (750, `idle_rpm` knob) even when cold, because the start is clamped up to base heat (`EngineView.cs:134-139`).
+- With no revving, heat does NOT fall during a burn, so the needle sits flat until the fuel runs out (`EngineCore.cs:786-803`).
+- The heat-to-rpm curve already exists (`HeatRpm`: 0 → 750 at base heat → 1400 hot), but it only drives the pistons AFTER a run.
+- The hand-crank start is designed and locked (`Design - hand crank.md`, Jump start A) but **not built**.
+
+**What the director wants:** the needle and pistons start where the heat is. With no rev, they slowly fall as the engine cools and stop at heat 0. A cold first start begins at 0. 700 is the standard idle; hotter goes higher on the existing curve.
+
+| Option | What | Effort |
+|---|---|---|
+| **A1 (pick)** | On F, the rev = `HeatRpm(heat)` with no clamp. Burning with no Q makes the heat cool slowly (new knob `burn_idle_cool`), so the needle and pistons follow down. At heat 0 the engine stalls (fuel kept). `idle_rpm` 750 → **700**. The gauge also shows the fall after a run. | ~1 day |
+| **A2 (next)** | The cold first start = the **hand crank** (already designed: rhythm taps build momentum, it can stall, a starter upgrade later). Old-car-hard. Tuned in the Lab, then a Gym bench, then the game (the feel workflow). | ~2-3 days + tuning with you |
+
+**Note:** the old Playtest 2 note said "never start from 0, base ~700-800". A1 + A2 replace it: cold = 0, the crank brings it to idle, and a warm engine starts at its heat.
+
+## B. Research
+**Today (from the log):**
+- The director queued "inserters" (= **Better inserters**) at 2:15. It "started" at 6:13, but **no Lab was ever placed**, so it never finished.
+- Better inserters doesn't unlock the Inserter anyway: it only makes inserters faster (`Progress.cs:86`). In the tutorial, the Inserter unlocks after you place 20 belts (`Tutorial.cs:197`). The director placed ~18.
+- The "Locked: research Better inserters" message points at the wrong thing (`Progress.cs:184-188`). Two bugs.
+
+| Item | What | Effort |
+|---|---|---|
+| **B1 (bug fix)** | The locked message tells the real way ("place 20 belts" / "needs research X"). Research can't start without a Lab, and it says "build a Lab". Same fix for Belt and Drill. | ~0.5 day |
+| **B2 (design)** | A **research currency like Factorio's science packs**. Today each tech costs its own mix of bars/gears/circuits, paid up front, which means reading many ore counts. That's a chore. | Systems spec first |
+
+**B2 options:**
+- **(a) Tier keys (pick).** One crafted "key" per tier, e.g. tier 0 = 1 iron bar + 1 copper bar in an Assembler. Labs eat keys while researching, and each tech says "30 tier-0 keys". It's Factorio's red/green packs. The names are already in the Lexicon (Plug / Cam / Crown).
+- **(b)** Systems' existing "doses" spec: keep the mixed parts, but eat them slowly while researching. Less of a change, still the chore.
+- **(c)** One currency for all research (embers). Simplest, but no Factorio logistics puzzle.
+
+## C. Building in third person
+**Today:** building is locked to the Build (iso) view (`Builder.cs:57`). The hotbar shows in third person, but its keys do nothing there.
+
+| Option | What | Effort |
+|---|---|---|
+| C1 | Press 1-0 in third person → it switches to Build view with that ghost ready (Lead call Q3, approved earlier, not built yet). Quick, but you still change view. | ~0.5 day |
+| **C2 (pick)** | Build in third person directly. Pick an item (1-0 or click it in the inventory), and the ghost snaps to the tile under your crosshair in front of you. Click to place, R to rotate, Esc to cancel. Build view stays for big layouts (dragging belt lines). Like Valheim/Satisfactory. | ~2-3 days (+ Coder 2: the gun and build share the mouse) |
+| C3 | C2 plus a radial menu (hold Tab) to pick items without the hotbar | +1 day, later |
+
+**Pick:** C2, with C1 as a quick stopgap if you want it this week.
+
+## D. Choose which ore goes onto the tray
+**Today:** an ore filter exists (Iron/Copper/Aurite toggles in the engine window), but:
+- you can only open it by clicking the engine in Build view
+- it only stops inserters and belts, not ore you drop by hand
+
+| Option | What | Effort |
+|---|---|---|
+| **D1 (pick)** | E on the engine/tray in third person opens the engine window. The filter also applies to hand drops, so with mixed ore in your pack, only the allowed ore goes in. | ~1 day |
+| D2 | A filter per tray (each tray picks its ore). More Factorio, more UI. | +1-2 days, later if needed |
+
+## E. The fight
+**Today:**
+- Siphons only fight the player within 8 m (the locked fight-numbers spec). Being shot does NOT change their target (`Gleaner.cs:618-631`). The gun reaches 25 m, so you shoot and they ignore you: "playing catch".
+- Glowplugs always hunt you. A Knocker charges you when hit.
+- The first raid: 10 Siphons + 3 Glowplugs.
+- Raider ladder B (tougher raiders) is built, but OFF.
+
+| Option | What | Effort |
+|---|---|---|
+| **E1 (pick)** | **Shot = they turn on you.** Any raider you hit drops its ore run and attacks the shooter for ~6 s; its group mates within 10 m join. | ~0.5 day |
+| **E2 (pick)** | Close = attack. Every raider within **12 m** goes for you (8 m today). | knob |
+| **E3 (pick)** | Harder, Helldivers-like: ladder B ON. Then Systems retunes with you: more raiders per wave, more hunters, harder hits, the first raid earlier (it's at 12:00; target 8-10). Tuned in Lab/Gym, then the game. | ~1 day + tuning with you |
+
+## Order (my proposal)
+1. **Recode part 1 into main.** It needs your yes. None of these notes is a recode bug.
+2. **Quick fixes now:** B1 (the research message and the Lab check) + E1/E2 (fight back). ~1 day. These are bugs and feel, and they are cheap.
+3. **Recode part 2** (the co-op items; you asked for the recode first). With the omen/gift decision it gets smaller.
+4. **M1, in this order:** E3 (fight feel), C2 (third-person building), A1 → A2 (engine start + crank), D1 (the tray filter), B2 (research keys, after the Systems spec).
+
+## What I need from you
+1. A **yes** (or changes) to the picks: A1+A2, B1+B2(a), C2, D1, E1+E2+E3.
+2. The **order**: as above, or your notes before recode part 2?
+3. Your recode sign-off: a **yes** puts part 1 into main.
