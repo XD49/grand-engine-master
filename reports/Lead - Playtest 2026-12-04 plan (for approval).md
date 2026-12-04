@@ -89,15 +89,46 @@
 |---|---|---|
 | **E1 (pick)** | **Shot = they turn on you.** Any raider you hit drops its ore run and attacks the shooter for ~6 s; its group mates within 10 m join. | ~0.5 day |
 | **E2 (pick)** | Close = attack. Every raider within **12 m** goes for you (8 m today). | knob |
-| **E3 (pick)** | Harder, Helldivers-like: ladder B ON. Then Systems retunes with you: more raiders per wave, more hunters, harder hits, the first raid earlier (it's at 12:00; target 8-10). Tuned in Lab/Gym, then the game. | ~1 day + tuning with you |
+
+### E3: harder, Factorio/Helldivers-hard (director, 4 Dec: harder and tougher, but NOT earlier; the first raid stays at ~12 min)
+**Why it's easy today (knobs.csv at 8b4fcab):**
+1. **Little total health.** A Siphon dies in 3 shots, a Glowplug in 6. The gun fires 10/s with a 30 mag. The whole first raid (10 Siphons + 3 Glowplugs) = **48 shots = under 5 s of trigger, less than 2 mags.**
+2. **It trickles in.** The first raid comes in 6 groups spread over 60-150 s, so you only ever face 2-3 at once. Nothing overwhelms.
+3. **A mercy system.** When you're under pressure ("Strain"), the next wave WAITS (`wave_hold_strain` 80), and if it stays high the last wave SHRINKS by 30%. The game backs off exactly when it should hurt.
+4. **First-raid softeners.** Glowplug damage x0.75 in the first raid, and Siphon aggro only 5 m.
+5. **They ignore you.** Siphons go for ore, not you (fixed by E1/E2).
+
+**What makes Factorio and Helldivers hard (research):**
+- **Factorio:**
+  - Biters come as ONE group at once, and they come for your factory, so you must answer.
+  - They evolve (small → medium → big; health 15 → 75 → 375) and gain resistances, so your old gun stops working and you must upgrade.
+  - Spitters attack from range.
+  - No mercy system.
+- **Helldivers 2:**
+  - Any bug can call a **breach** that keeps spawning bugs until it closes itself, so a slow fight grows. Kill the caller fast or get flooded.
+  - Pressure comes from every side.
+  - Heavy units need a specific answer, so you have to move.
+
+**Options (all keep the first raid at ~12 min):**
+| # | What | Change | Effort |
+|---|---|---|---|
+| **E3a (pick)** | **Arrive together** | First raid in 2 big groups (not 6), spread 20-40 s (not 60-150). Waves 3, gap 14 s kept | knobs |
+| **E3b (pick)** | **No mercy** | Turn off wave hold + wave shrink (keep Strain only for music/sound later). Remove the first-raid softeners | knobs |
+| **E3c (pick)** | **More, faster, tougher** | First raid ~24 Siphons + 5 Glowplugs (~130 shots ≈ 4-5 mags); Siphon health 3 → 4, speed 5 → 6 m/s (you sprint 6.75: you can just outrun them, not forever) | knobs + Systems tune |
+| **E3d (pick)** | **Evolution = ladder B ON** | Raiders grow tougher raid by raid (Factorio evolution); later raids need the next gun/ammo upgrade | built, switch on + tune |
+| **E3e (pick)** | **Call for help (Helldivers breach)** | A Siphon that is shot but not killed within ~3 s shrieks (a clear tell + sound); a new group comes to that spot. Kill fast, or it grows | ~1 day (Coder 2) |
+| E3f | Ranged raider (like a spitter) | A new raider that hits from range, so you can't stand still | new content: M1 OUT today, a director call |
+| E3g | Ammo from the factory | Bullets are crafted (as in Factorio), so a bad factory = a weak fight | design (Systems), later |
+
+**The target for the first raid (Systems tunes, then we test on the Gym bench and with you):** playing well, you end it at ~40-60% health; careless, you go down. It takes 4-5 mags. At its peak 10+ raiders are on screen.
 
 ## Order (my proposal)
 1. **Recode part 1 into main.** It needs your yes. None of these notes is a recode bug.
 2. **Quick fixes now:** B1 (the research message and the Lab check) + E1/E2 (fight back). ~1 day. These are bugs and feel, and they are cheap.
 3. **Recode part 2** (the co-op items; you asked for the recode first) **+ cut omens and gifts** (your call on 12-04, option b). This makes part 2 smaller: the pause rule goes, and only Restart stays. Systems retunes the stages, then one new bot baseline.
-4. **M1, in this order:** E3 (fight feel), C4 + C5 + C6 (hotbar, one-tab inventory, view switch, no back pile; after the UI mockup), A1 → A2 (engine start + crank), D1 (the tray filter), B2 (research keys, after the Systems spec).
+4. **M1, in this order:** E3a-e (fight: harder, not earlier), C4 + C5 + C6 (hotbar, one-tab inventory, view switch, no back pile; after the UI mockup), A1 → A2 (engine start + crank), D1 (the tray filter), B2 (research keys, after the Systems spec).
 
 ## What I need from you
-1. A **yes** (or changes) to the picks: A1+A2, B1+B2(a), C4+C5+C6, D1, E1+E2+E3.
+1. A **yes** (or changes) to the picks: A1+A2, B1+B2(a), C4+C5+C6, D1, E1+E2 + E3a-e.
 2. The **order**: as above, or your notes before recode part 2?
 3. Your recode sign-off: a **yes** puts part 1 into main.
