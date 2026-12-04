@@ -179,3 +179,9 @@
 - **12:13 step 7:** m1-greybox adec647, Siphon + Glowplug s0 rigs. Knocker untouched. Gleaner lines are listed for Coder 2. Lead looked at the pictures: OK.
 - **12:14 step 8:** m1-greybox e000dad, the M1 sound swap list. The Knocker tell bug is fixed, plus 9 clips.
   - Skipped (no hook yet): siphon_move_loop (needs a voice cap), knocker_wall_break, knocker_step_v2, the 4 dB tell dip (needs ducking). These are for Sound + Coder later.
+- **12:21 steps 9-10:** fbb0f8d (collider-only shapes, no measurable change) and 1bd0a81 (HUD 10A-10D; not built: the 10A dashed outline and the PROPOSED HUD items; list in reports/playtest/2026-12-04_office-brief12b-hud-gap-check.md).
+- **Brief 12c** (1cff6da):
+  - 12: the sound hooks
+  - 13: the M1-T/M1-R bots, report only
+  - 14: raider ladder B behind a knob, OFF, with ON vs OFF fight checks
+  - 11: closing checks, moved to the end
