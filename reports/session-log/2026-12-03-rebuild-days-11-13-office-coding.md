@@ -216,3 +216,5 @@
 - **08:45Z:** the PA relayed the director's B = yes (all 3 checks, start now) and C = yes (one trunk). The trunk is prepared on lead/trunk-prep 10251bb: 6 dept merges, 0 conflicts, no GrandEngine changes, ROADMAP.md recode-first. main/night are NOT moved; waiting for the director's direct yes in the Lead chat. PC1 (Coder 2, Playtester) is offline, so checks (a)/(b) are blocked. Office Coder: coder1/recode-signoff is cut from third-person 34777f4 (sim-split + third person), worktree GE-recode-office; M1 15-17 parked. So the play build will be recode + third person.
 
 - **08:48Z TRUNK DONE** (the director: 'Yes, push it', in the Lead chat): main and night fast-forwarded to 89f788f (6 dept merges + ROADMAP.md + night tip). The old main = tag graybox-v7.4. night is read-only; the home checkout is on main. lead/trunk-prep removed. Announced in msgs 20261204-084859.
+
+- **08:52Z:** Coder 2 (PC1) is on. Job sent: review the option-a lines (Fight/Fronts/Gleaner/HudFight, diff 789d838..third-person) to coder2/review, then bot 20 x3 + bot 60 x1 on the sign-off head (~20:30). The Playtester is offline, so Coder 2 runs the bots.
