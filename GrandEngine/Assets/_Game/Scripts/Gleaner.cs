@@ -31,7 +31,7 @@ namespace GrandEngine
         public float hp;
         public readonly List<OreType> loot = new List<OreType>();
         Vector3 home;
-        Component target; Vector3 tpos; bool targetEngine, targetPlayer;
+        object target; Vector3 tpos; bool targetEngine, targetPlayer; // plain-data base: target is a Spill (Component) or a building (plain data), so object
         float thinkT, actT, flashT, age, lunge;
         bool viaHole; // wall v3: heading for the raid's break-in hole
         public Building chewTile; // wall v3 gather: the wave's breach tile
@@ -219,7 +219,7 @@ namespace GrandEngine
             if (actT <= 0)
             {
                 actT = 0.25f;
-                if (target is Drill bd && bd && !bd.wrecked && bd.buffer.Count == 0 && !Calm) { actT = 1f; bd.Damage(1f); lunge = 1f; Sfx.Bite(); } // the drill itself
+                if (target is Drill bd && bd.Alive && !bd.wrecked && bd.buffer.Count == 0 && !Calm) { actT = 1f; Cmds.DamageBuilding(bd.id, 1f, DmgSource.Gleaner); lunge = 1f; Sfx.Bite(); } // the drill itself (rebuild: damage is a sim command, lands next step)
                 else if (!TakeOne()) { thinkT = 0; target = null; if (loot.Count > 0) fleeing = true; }
                 else if (loot.Count >= Cap) fleeing = true;
             }
@@ -241,13 +241,13 @@ namespace GrandEngine
             var p = transform.position;
             float bd = float.MaxValue;
             foreach (var pl in Spill.All) { if (!pl || pl.ore.Count == 0) continue; float d = Flat(pl.transform.position - p).sqrMagnitude; if (d < bd) { bd = d; target = pl; tpos = pl.transform.position; } }
-            if (target) return;
-            foreach (var c in Chest.All) { if (!c || c.wrecked || c.items.Count == 0) continue; float d = Flat(c.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = c; tpos = c.Centre; } }
-            if (target) return;
+            if (target != null) return;
+            foreach (var c in Chest.All) { if (c == null || c.wrecked || c.items.Count == 0) continue; float d = Flat(c.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = c; tpos = c.Centre; } }
+            if (target != null) return;
             foreach (var b in Grid.all) { if (!(b is Drill dr) || dr.wrecked || dr.buffer.Count == 0) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } }
-            if (target) return;
+            if (target != null) return;
             if (!Calm) foreach (var b in Grid.all) { if (!(b is Drill dr) || dr.wrecked) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } } // raid addendum B: an empty drill gets bitten
-            if (target) return;
+            if (target != null) return;
             // nothing lying around: go for the engine's winnings at the nearest open side
             int best = -1; float bs = float.MaxValue;
             for (int s = 0; s < 4; s++) { if (!Fight.Open[s]) continue; float d = Flat(Fight.WallPoint(s, p) - p).sqrMagnitude; if (d < bs) { bs = d; best = s; } }
@@ -272,8 +272,8 @@ namespace GrandEngine
         bool TakeOne()
         {
             if (target is Spill pl) { if (!pl || pl.ore.Count == 0) return false; loot.Add(pl.TakeOne()); }
-            else if (target is Chest c) { if (!c || c.wrecked || c.items.Count == 0) return false; loot.Add(c.TakeAt(c.items.Count - 1)); }
-            else if (target is Drill d) { if (!d || d.wrecked || d.buffer.Count == 0) return false; loot.Add(d.buffer.Dequeue()); }
+            else if (target is Chest c) { if (!c.Alive || c.wrecked || c.items.Count == 0) return false; loot.Add(c.Steal()); }
+            else if (target is Drill d) { if (!d.Alive || d.wrecked || d.buffer.Count == 0) return false; loot.Add(d.Steal()); }
             else return false;
             lunge = 0.6f;
             ShowSack();
@@ -286,7 +286,7 @@ namespace GrandEngine
             if (!eng) return;
             Fight.Bites++;
             if (!breach)
-                for (int k = 0; k < 2 && eng.output.Count > 0 && loot.Count < Cap; k++) { loot.Add(eng.output[eng.output.Count - 1]); eng.output.RemoveAt(eng.output.Count - 1); }
+                for (int k = 0; k < 2 && loot.Count < Cap && eng.Dock.TakeLast(out var bar); k++) loot.Add(bar); // rebuild: the newest bars, off the engine dock (a host call)
             Fight.Crack(Fight.BiteCrack);
             lunge = 1f; Sfx.Bite();
             ShowSack();
@@ -312,7 +312,7 @@ namespace GrandEngine
                 // #36: a hunter never bites buildings: it steps around them (through the hole when there is one)
                 if (ahead != null && !ahead.wrecked && Blocks(ahead))
                 {
-                    if (ahead is EngineCore) { var a = Fight.Across(Fight.SideOfPos(p)); dir = a * Mathf.Sign(Vector3.Dot(dest - p, a) + 0.001f); }
+                    if (ahead is EngineDock) { var a = Fight.Across(Fight.SideOfPos(p)); dir = a * Mathf.Sign(Vector3.Dot(dest - p, a) + 0.001f); }
                     else if (WallStep(p, dest, out var st)) dir = st;
                     else { var sd = Vector3.Cross(Vector3.up, dir) * orbitDir; if (!WallStep(p, p + sd * 3f, out dir)) { orbitDir = -orbitDir; return; } }
                 }
@@ -334,9 +334,9 @@ namespace GrandEngine
                     else if (WallStep(p, t.Centre, out var step)) { dir = step; ahead = null; }
                 }
             }
-            if (ahead != null && !ahead.wrecked && (Component)ahead != target && Blocks(ahead) && (!rush || ahead is EngineCore)) // a charge goes past buildings
+            if (ahead != null && !ahead.wrecked && (object)ahead != target && Blocks(ahead) && (!rush || ahead is EngineDock)) // a charge goes past buildings
             {
-                if (ahead is EngineCore)
+                if (ahead is EngineDock)
                 {
                     // slide along the engine wall toward the destination
                     var a = Fight.Across(Fight.SideOfPos(p));
@@ -345,7 +345,7 @@ namespace GrandEngine
                 else
                 {
                     Face(ahead.Centre);
-                    if (actT <= 0) { actT = 1f; if (ahead is Wall) Fight.Chewed(ahead, this); ahead.Damage(brute ? 5f : 1f); lunge = 1f; Sfx.Bite(); }
+                    if (actT <= 0) { actT = 1f; if (ahead is Wall) Fight.Chewed(ahead, this); Cmds.DamageBuilding(ahead.id, brute ? 5f : 1f, brute ? DmgSource.Brute : DmgSource.Gleaner); lunge = 1f; Sfx.Bite(); }
                     return;
                 }
             }
@@ -531,15 +531,15 @@ namespace GrandEngine
         Building PickChew(Vector3 p, Building ahead)
         {
             Building t = null;
-            if (chewTile && !chewTile.wrecked && Flat(chewTile.Centre - p).sqrMagnitude < 40f * 40f) t = chewTile;
-            if (!t && front > 0)
+            if (Building.Live(chewTile) && !chewTile.wrecked && Flat(chewTile.Centre - p).sqrMagnitude < 40f * 40f) t = chewTile;
+            if (t == null && front > 0)
             {
                 // R3: join this front's hole within front_gather_m; at front_holes_max, its nearest hole anywhere
                 t = Fronts.HoleNear(front - 1, p, Fronts.GatherM);
-                if (!t && Fronts.HoleCount(front - 1) >= Fronts.HolesMax) t = Fronts.HoleNear(front - 1, p, 999f);
+                if (t == null && Fronts.HoleCount(front - 1) >= Fronts.HolesMax) t = Fronts.HoleNear(front - 1, p, 999f);
             }
-            else if (!t) t = Fight.ChewedNear(p, Knobs.Get("wall_gather_m", 6f));
-            if (!t) return ahead;
+            else if (t == null) t = Fight.ChewedNear(p, Knobs.Get("wall_gather_m", 6f));
+            if (t == null) return ahead;
             int max = Knobs.GetI("wall_chew_max", 6);
             if (Fight.ChewCount(t, this) < max) return t;
             if (Flat(t.Centre - p).sqrMagnitude > 9f) return t; // queue: walk up to within 3 m first
@@ -550,8 +550,8 @@ namespace GrandEngine
                 if (!(b is Wall) || b.wrecked) continue;
                 int n = Fight.ChewCount(b, this); if (n < bn) { bn = n; best = b; }
             }
-            if (best) chewTile = best;
-            return best ? best : t;
+            if (best != null) chewTile = best;
+            return best != null ? best : t;
         }
 
         // A step toward the hole that isn't into a standing wall: straight, else along one axis (walking the wall's face).
@@ -570,7 +570,7 @@ namespace GrandEngine
         }
 
         bool Blocks(Building b) => brute || Solid(b);
-        public static bool Solid(Building b) => b is EngineCore || b is Wall || b is Chest || b is Drill || b is Assembler || b is Lab || b is Smelter || b is Forge || b is Rack;
+        public static bool Solid(Building b) => b is EngineDock || b is Wall || b is Chest || b is Drill || b is Assembler || b is Lab || b is Smelter || b is Forge || b is Rack;
 
         // R3 gap-seek (ld-raid-routes R3): the Gasket footing is knee-high. A Siphon or Glowplug whose next step crosses it walks to
         // a gap instead (an open port sill or a corner gap): two waypoints, 1.6 m outside then 1.6 m inside. A gap takes
@@ -580,7 +580,7 @@ namespace GrandEngine
         {
             if (gapStage == 3)
             {
-                if (gapWall && !gapWall.wrecked) { dir = Flat(gapWall.Centre - p).normalized; return; }
+                if (Building.Live(gapWall) && !gapWall.wrecked) { dir = Flat(gapWall.Centre - p).normalized; return; }
                 gapStage = 0; gapWall = null;
             }
             if (gapStage == 1 || gapStage == 2)
@@ -588,7 +588,7 @@ namespace GrandEngine
                 var wp = gapStage == 1 ? gapA : gapB;
                 if (Flat(wp - p).sqrMagnitude < 0.5f)
                 {
-                    if (gapStage == 1 && gapWall) { gapStage = 3; chewTile = gapWall; dir = Flat(gapWall.Centre - p).normalized; return; }
+                    if (gapStage == 1 && Building.Live(gapWall)) { gapStage = 3; chewTile = gapWall; dir = Flat(gapWall.Centre - p).normalized; return; }
                     if (gapStage == 2) { gapStage = 0; gapKey = -1; return; }
                     gapStage = 2; wp = gapB;
                 }
@@ -602,7 +602,7 @@ namespace GrandEngine
             if (!ok && !wall) ok = Gasket.FindGap(face, p, true, 999f, out gapA, out gapB, out gapKey);
             if (ok) { gapStage = 1; gapWall = null; dir = Flat(gapA - p).normalized; return; }
             if (wall) return; // a wall straight ahead: chew it, as before
-            gapWall = Gasket.NearestWallOnRow(face, p); if (!gapWall) return;
+            gapWall = Gasket.NearestWallOnRow(face, p); if (gapWall == null) return;
             gapA = Gasket.Beside(face, gapWall.Centre, p); gapKey = -1; gapStage = 1; dir = Flat(gapA - p).normalized;
         }
         public static int GapLoad(int key) { int n = 0; foreach (var g in All) if (g && g.gapKey == key && (g.gapStage == 1 || g.gapStage == 2)) n++; return n; }

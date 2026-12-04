@@ -1,0 +1,26 @@
+Office brief 12 item 2: third person part 2 checks (coder1/third-person, GE-third-office, 2026-12-04 07:44-08:04 +07)
+Rules (Lead calls Q1/Q2, director "Keep all"): Third is the default; B toggles Build <-> Third; fight key = gun only
+(drawing in Build goes to Third, holstering stays in Third); B with the gun out holsters; raid swoop = Third + gun;
+HUD, rev lock and rev gauge follow the gun; ignite from Third glides to the REV view and back; ignite with the gun = ToEngine (holsters, view stays).
+
+compile: clean
+tests: 47 passed + 1 known skip (casino words)
+bench: A 162 bars, B steady 3.237/s, C 331, D steady 3.235/s (identical)
+tutorial: PASS (2026-12-04_07-45_tutorial, done=True)
+fight smoke (run.sh fight, updated): FIGHT PASS
+  start Third/gun off, blend 1; A gun out stays Third; B raid 40 shots 17 hits; C holster stays Third;
+  E1 B -> Build blend 0; E2 fight key in Build -> gun + Third; E3 B with gun -> Build, holstered; B again -> Third; D ToEngine -> holstered, Third
+third pass (run.sh third, new): THIRD PASS, screenshots reports/playtest/2026-12-04_08-03_third_*.png
+  1 start Third  2 walk 5.0 m  6 gun out  7 holstered  8 ignite at the lever from Third, no gun -> REV view (view stays Third)
+  9 after the ship -> back to Third, blend 1  a B -> Build  b belt placed (stock 24 -> 23)  c B -> Third, builder off
+  (building is locked until the engine has been lit once, "Too cold", so the build step comes after the burn)
+bot 20 x3:
+  07-46 ships 14, place_fails 24, integrity 88: NOT VALID. Real keyboard input reached the editor during the run:
+        telemetry shows view->Third at gt 172 s and fight on at gt 179 s with no bot key tap (the bot never taps B,
+        and no "defending" note); the bot's places then failed while the gun was out. Re-run.
+  07-51 ships 11, shipped 2480, bars 120, flameouts 0, meltdowns 0, place_fails 0, integrity 100
+  07-56 ships 12, shipped 2410, bars 117, flameouts 0, meltdowns 0, place_fails 0, integrity 100
+  Both valid runs are inside the brief 12 range (ships 11-13, flameouts 0-1, meltdowns 0).
+  Note: shipped/bars sit under the older golden band (2670-3910 / 133-163); part 1 runs gave 3400/4090, brief 8
+  gave 2470-3900 on sim-split. The bot plays from the Build view as before (BotPlayer sets Mode), so I read it as
+  bot variance, not part 2, but home may want PC1's re-take to watch it.

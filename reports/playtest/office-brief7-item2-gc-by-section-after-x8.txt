@@ -1,0 +1,25 @@
+PROFILE x8: 1997 frames captured, gen0 GCs 3 in 300 frames (profiler on), LateUpdate 0.506 ms per frame
+  LateUpdate breakdown (ms per frame, calls per frame):
+  GC.Alloc callers (bytes per frame, allocs per frame), last 3 markers:
+    2208 B  x24.00  DrawScreenSpaceUI > GUI.Repaint > UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    1920 B  x64.00  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.Quickbar
+    1664 B  x60.00  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.EngineCorner
+    1112 B  x12.00  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.Objective
+    1056 B  x0.97  Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.Prompt > UnityEngine.IMGUIModule.dll!UnityEngine::GUIStyle.GetMeshInfo() [Invoke]
+    882 B  x22.08  PreLateUpdate.ScriptRunBehaviourLateUpdate > LateBehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Factory.LateUpdate() [Invoke]
+    544 B  x9.71  UpdateScene > Update.ScriptRunDelayedTasks > UnityEngine.CoreModule.dll!UnityEngine::UnitySynchronizationContext.ExecuteTasks() [Invoke]
+    308 B  x2.57  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.Prompt
+    268 B  x10.00  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.CarryPlate
+    254 B  x4.00  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::TutorialHud.Update() [Invoke]
+    98 B  x2.00  BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Engineer.Update() [Invoke] > EN.Keys
+    72 B  x2.00  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Shift.Update() [Invoke]
+    26 B  x0.59  SIM.Buildings > B.Drill > UnityEditor.CoreModule.dll!UnityEditor::MaterialEditor.ApplyMaterialPropertyDrawersFromNative() [Invoke]
+    24 B  x1.00  BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Engineer.Update() [Invoke] > EN.Act
+    21 B  x0.48  Assembly-CSharp.dll!GrandEngine::Factory.Update() [Invoke] > SIM.Buildings > B.Drill
+    21 B  x0.04  Assembly-CSharp.dll!GrandEngine::Factory.Update() [Invoke] > SIM.Buildings > B.Inserter
+    8 B  x0.16  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Fight.Update() [Invoke]
+    0 B  x0.00  SIM.Buildings > B.Drill > GameObject.AddComponent
+    0 B  x0.00  B.Drill > GameObject.AddComponent > Assembly-CSharp.dll!GrandEngine::Spill..ctor() [Invoke]
+    0 B  x0.00  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.StateIconPass
+    0 B  x0.00  LateBehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Factory.LateUpdate() [Invoke] > GameObject.AddComponent
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />

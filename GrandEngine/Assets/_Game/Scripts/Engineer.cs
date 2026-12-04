@@ -8,6 +8,12 @@ namespace GrandEngine
     public class Engineer : MonoBehaviour
     {
         public static Engineer I;
+        // day 14: BotPlayer is editor-only (#if UNITY_EDITOR), so a player build reads "no bot" here
+#if UNITY_EDITOR
+        static bool BotOn => BotPlayer.I != null;
+#else
+        static bool BotOn => false;
+#endif
         public static Vector3 PodPos => new Vector3(0, 0, -EngineCore.Half - 4.5f); // just off the south edge (any engine size)
         public readonly List<OreType> carry = new List<OreType>();
         readonly List<GameObject> stack = new List<GameObject>();
@@ -54,9 +60,6 @@ namespace GrandEngine
         public float MineProgress => mineProgress;
         public Chest NearChest; // v7.1: the HUD shows its panel
         public bool Full => false; // v7.1: carry as much as you like
-        // Plan 4 (director 2026-12-02): the burn-time card hand is gone; 1-6 stay on the quickbar during burns.
-        // Kept as a stub only because Fight.cs (Coder 2) still reads it.
-        public bool FeedMode => false;
         public int CountOf(OreType t) { int n = 0; foreach (var c in carry) if (c == t) n++; return n; }
 
         public static Engineer Make(Vector3 pos)
@@ -141,7 +144,7 @@ namespace GrandEngine
             bool near = eng.InReach(transform.position);
             if (Layout.IgniteOnDeck && eng.State == EngineState.Idle) near = Layout.AtLever(transform.position); // P2: F ignites only at the lever on the deck
             // Playtest 1 item 5: Space no longer revs (Q/E do); a stray press during a burn does nothing. It only closes the report.
-            if (In.Down(K.Overdrive) && eng.State == EngineState.Report) eng.CloseReport();
+            if (In.Down(K.Overdrive) && eng.State == EngineState.Report) Cmds.CloseReport();
             // Engine Draft 1 left hand: hold Q for gas, press E to shift; let go of Q without E and the revs just fall back
             if (!Fight.On && eng.Running)
             {
@@ -154,7 +157,7 @@ namespace GrandEngine
             // F: hold at the engine to ignite; hold during a burn to ship.
             if (In.Down(K.Ignite))
             {
-                if (eng.State == EngineState.Report) eng.CloseReport();
+                if (eng.State == EngineState.Report) Cmds.CloseReport();
                 else if ((eng.State == EngineState.Idle && near && eng.CanIgnite) || eng.Running) { holding = true; ShipHold = 0; }
                 else if (eng.State == EngineState.Idle && near && eng.IgniteBlock != "") eng.Flash?.Invoke(eng.IgniteBlock, new Color(1f, 0.6f, 0.3f)); // bug 6: say why
             }
@@ -167,20 +170,20 @@ namespace GrandEngine
                     ShipHold += Time.deltaTime / Tune.ShipHold;
                     if (ShipHold >= 1f)
                     {
-                        if (idle) { eng.Ignite(); holding = false; ShipHold = 0; if (Fight.On && eng.Running) Fight.ToEngine(); if (eng.Running && !Fight.On) revLockBurn = true; } // item 6: igniting from third person drops into the burn view, where Q/E rev and shift
-                        else if (eng.State == EngineState.Burning) { eng.Ship(); holding = false; ShipHold = 0; }
+                        if (idle) { bool lit = eng.CanIgnite; Cmds.Ignite(); holding = false; ShipHold = 0; if (Fight.On && lit) Fight.ToEngine(); if (lit && !Fight.On) revLockBurn = true; } // +3: a command; it lights on the next sim step // item 6: igniting from third person drops into the burn view, where Q/E rev and shift
+                        else if (eng.State == EngineState.Burning) { Cmds.ShipBurn(); holding = false; ShipHold = 0; }
                         else ShipHold = 1f; // still spooling: ships the moment the push settles
                     }
                 }
             }
-            if (In.Down(K.Vent)) eng.Vent();
+            if (In.Down(K.Vent) && eng.Running) Cmds.Vent();
             if (Tune.Combos && !Fight.On && In.RightDown && eng.Running) // Draft 1: Q is the gas now, so the combo arm fires on right-click (key to be chosen later)
             {
                 var arm = ComboArm.NextReady();
-                if (arm != null) eng.FireArm(arm.Unload());
+                if (arm != null) Cmds.FireArm(arm.id);
                 else eng.Flash?.Invoke(ComboArm.All.Count == 0 ? "NO COMBO ARM: CRAFT ONE (TAB), PLACE IT AGAINST THE ENGINE" : "NO ARM IS LOADED YET", new Color(0.7f, 0.7f, 0.7f));
             }
-            if (In.Down(K.Catalyst) && eng.InReach(transform.position) && GameState.Catalysts > 0 && eng.CanSocket) { GameState.Catalysts--; eng.InsertCatalyst(); Telemetry.Log("charge_socket", "sockets", eng.Sockets, "left", GameState.Catalysts); }
+            if (In.Down(K.Catalyst) && eng.InReach(transform.position) && GameState.Catalysts > 0 && eng.CanSocket) Cmds.Socket(); // +3: the sim checks reach and stock again
         }
 
         const float DashTime = 0.15f;
@@ -204,7 +207,7 @@ namespace GrandEngine
             get
             {
                 var e = EngineCore.I;
-                if (!e || Fight.On || BotPlayer.I != null) return false;
+                if (!e || Fight.On || BotOn) return false;
                 bool cam = IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off;
                 return cam || (revLockBurn && (e.Running || e.State == EngineState.Report));
             }
@@ -212,7 +215,7 @@ namespace GrandEngine
         static void RevLockTick()
         {
             var e = EngineCore.I;
-            if (!e || (e.State == EngineState.Idle && !(IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off))) revLockBurn = false;
+            if (!e || (e.State == EngineState.Idle && !Cmds.IsPending(CmdKind.Ignite) && !(IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off))) revLockBurn = false;
         }
 
         void Move()
@@ -273,24 +276,24 @@ namespace GrandEngine
             // Repair aura: wrecks you walk past fix themselves (no key), as long as you can pay.
             var wreck = NearestWreck(p, Tune.RepairAura);
             repairT += Time.deltaTime;
-            if (wreck && repairT >= Tune.RepairTick)
+            if (wreck != null && repairT >= Tune.RepairTick)
             {
-                repairT = 0; wreck.Repair(); IsoCamera.Kick(0.03f);
+                repairT = 0; Cmds.Repair(wreck.id); IsoCamera.Kick(0.03f); // day 10: a command
                 wreck = NearestWreck(p, Tune.RepairAura);
             }
-            else if (!wreck && repairT >= Tune.RepairTick) // raid addendum B: scratches mend free as you walk past
+            else if (wreck == null && repairT >= Tune.RepairTick) // raid addendum B: scratches mend free as you walk past
             {
                 foreach (var b in Grid.all)
                 {
-                    if (b.wrecked || b.hp < 0 || b is EngineCore) continue;
+                    if (b.wrecked || b.hp < 0 || b is EngineDock) continue;
                     var v = b.Centre - p; v.y = 0; float r = Tune.RepairAura + (b.size.x - 1) * 0.5f;
-                    if (v.sqrMagnitude < r * r) { b.hp = -1; repairT = 0; break; }
+                    if (v.sqrMagnitude < r * r) { Cmds.Repair(b.id); repairT = 0; break; }
                 }
             }
             var pile = Spill.Nearest(p, Surges.PileReach);
             var forge = NearestOf<Forge>(p, 1.8f, f => f.Catalysts > 0);
             var chargeDrill = NearestOf<Drill>(p, 2.4f, d => d.charges > 0);
-            var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.items.Count > 0 && b.stalled > 0.8f);
+            var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.stalled > 0.8f && b.Count > 0);
             var drill = Full ? null : NearestOf<Drill>(p, 2.2f, d => d.buffer.Count > 0);
             var dep = Deposit.Nearest(p, 2.2f);
             if (dep && dep.drill != null) dep = null;
@@ -307,9 +310,9 @@ namespace GrandEngine
                 ? Layout.NearShelf(p, z => z < 0 || System.Array.IndexOf(zs, z) >= 0, out shelfZone)
                 : atEngine && (!Layout.MouthsOn || Layout.NearMouth(p, Layout.HandReach, false)));
             if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
-            else if (wreck) Hint = "Repairing... walk past wrecks to fix them";
+            else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
             else if (pile) Hint = $"Hold E: gather the spill ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";
-            else if (chest) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
+            else if (chest != null) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (takeOut) Hint = shelfZone >= 0 ? $"Hold E: take {(shelfZone == 0 ? "iron " : shelfZone == 2 ? "copper " : "")}bars ({eng.ShelfCount(shelfZone)} here, {eng.output.Count} on the shelf)" : $"Hold E: take the forged bars ({eng.output.Count} waiting)";
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? "Hold E: feed what you carry" : ""; // plan 4: no card hand
             else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
@@ -318,10 +321,10 @@ namespace GrandEngine
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? HF + ": ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? HF + $": ignite within {eng.CoolIn:0}s to keep the engine hot" : HF + ": ignite the engine";
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
-            else if (forge) Hint = $"Hold E: collect charges ({forge.Catalysts})";
-            else if (chargeDrill) Hint = "Hold E: take the charge this drill found";
-            else if (jam) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";
-            else if (drill) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
+            else if (forge != null) Hint = $"Hold E: collect charges ({forge.Catalysts})";
+            else if (chargeDrill != null) Hint = "Hold E: take the charge this drill found";
+            else if (jam != null) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";
+            else if (drill != null) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
             else if (dep && !Tutorial.CanMine) Hint = "Hand mining opens after your first burn";
             else if (dep) Hint = Full ? "Stack full: carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type).ToLower()}" + (Tech.Unlocked[(int)BKind.Drill] ? $"   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)" : "");
             else if (Deposit.NearestFrozen(p, 2.2f)) Hint = "This vein is frozen: E can't mine it until the heat reaches it";
@@ -338,47 +341,47 @@ namespace GrandEngine
             if (sealHere && Fight.CanBreach)
             {
                 mineProgress = actT / Fight.BreachHold;
-                if (actT >= Fight.BreachHold) { actT = 0; mineProgress = 0; Fight.StartBreach(sideHere); }
+                if (actT >= Fight.BreachHold) { actT = 0; mineProgress = 0; Cmds.Send(new Cmd { kind = CmdKind.Breach, a = sideHere }); }
                 return;
             }
             if (pile)
             {
-                if (actT >= Tune.PickupInterval * 0.3f) { actT = 0; Add(pile.TakeOne()); Sfx.Klink(1f + 0.02f * pile.ore.Count, false); Tutorial.Ev("pickup"); }
+                if (actT >= Tune.PickupInterval * 0.3f) { actT = 0; Cmds.PickUp(); Sfx.Klink(1f + 0.02f * pile.ore.Count, false); } // recode sign-off: the sim takes it (pickup fires there)
                 return;
             }
-            if (chest)
+            if (chest != null)
             {
-                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; for (int k = 0; k < 4; k++) { int j = carry.FindLastIndex(x => chest.Accepts(x)); if (j < 0) break; chest.Take(carry[j], chest.origin); RemoveAt(j); } }
+                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(chest.id, null, 4); } // day 10: up to 4 of what it accepts
                 return;
             }
             if (takeOut)
             {
-                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; int i = 0; if (shelfZone >= 0) { i = System.Array.LastIndexOf(zs, shelfZone); if (i < 0) i = 0; } Add(eng.output[i]); eng.output.RemoveAt(i); Tutorial.Ev("bars_taken"); }
+                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; if (!Cmds.IsPending(CmdKind.Take)) Cmds.TakeOut(eng.id, null, 1, Via.Hand, shelfZone); } // bars_taken fires when it applies
                 return;
             }
             if (atEngine && oreIdx >= 0)
             {
-                if (actT >= Tune.HandFeedInterval) { actT = 0; var fed = carry[oreIdx]; if (eng.HandFeed(fed)) { RemoveAt(oreIdx); Tutorial.Ev("hand_in", fed.ToString()); } }
+                if (actT >= Tune.HandFeedInterval) { actT = 0; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(eng.id, carry[oreIdx], 1); } // hand_in fires when it applies
                 return;
             }
-            if (forge)
+            if (forge != null)
             {
-                if (actT >= Tune.PickupInterval) { actT = 0; int got = forge.Collect(); GameState.Catalysts += got; if (got > 0) Telemetry.Log("charge_found", "source", "forge", "n", got); }
+                if (actT >= Tune.PickupInterval) { actT = 0; Cmds.Collect(forge.id); }
                 return;
             }
-            if (chargeDrill)
+            if (chargeDrill != null)
             {
-                if (actT >= Tune.PickupInterval) { actT = 0; int got = chargeDrill.TakeCharges(); GameState.Catalysts += got; Telemetry.Log("charge_collected", "source", "drill", "n", got); }
+                if (actT >= Tune.PickupInterval) { actT = 0; Cmds.Collect(chargeDrill.id); }
                 return;
             }
-            if (jam)
+            if (jam != null)
             {
-                if (actT >= Tune.PickupInterval) { actT = 0; Add(jam.TakeFront()); }
+                if (actT >= Tune.PickupInterval) { actT = 0; Cmds.TakeOut(jam.id, null, 1); }
                 return;
             }
-            if (drill)
+            if (drill != null)
             {
-                if (actT >= Tune.PickupInterval) { actT = 0; Add(drill.buffer.Dequeue()); }
+                if (actT >= Tune.PickupInterval) { actT = 0; Cmds.TakeOut(drill.id, null, 1); }
                 return;
             }
             if (dep && !Full && Tutorial.CanMine) // tutorial: hand mining opens with the first ship
@@ -395,17 +398,8 @@ namespace GrandEngine
                 }
                 if (got > 0)
                 {
-                    for (int g = 0; g < got; g++) { Add(dep.type); Tutorial.Ev("mined", dep.type.ToString()); }
+                    Cmds.Mine(dep.origin, got); // recode sign-off: the sim adds the ore and rolls the charge find (mined fires there)
                     IsoCamera.Kick(got > 1 ? 0.14f : 0.08f); Sfx.Pick();
-                    Telemetry.HandMined++;
-                    // v6.4: a rare find. Aurite veins hide them more often.
-                    if (Random.value < (dep.type == OreType.Aurite ? Tune.ChargeAuriteOdds : Tune.ChargeHandOdds))
-                    {
-                        GameState.Catalysts++;
-                        eng?.Flash?.Invoke("YOU FOUND A CHARGE  (C at the engine)", new Color(0.8f, 0.45f, 1f));
-                        IsoCamera.Kick(0.2f);
-                        Telemetry.Log("charge_found", "source", "hand", "vein", dep.type.ToString());
-                    }
                 }
             }
         }
@@ -446,24 +440,30 @@ namespace GrandEngine
             return got;
         }
 
-        public void Add(OreType t)
+        // Recode sign-off (office brief 12e item 1): the carry is sim data; the backpack cubes are its view. Add / RemoveAt / Take
+        // change only the carry (the sim's commands call them on the host); LateUpdate redraws the cubes when it changed. Only the
+        // first 18 were ever shown, so only those are made.
+        public void Add(OreType t) { carry.Add(t); stackDirty = true; }
+        bool stackDirty;
+        void LateUpdate()
         {
-            carry.Add(t);
-            var c = Prim.Shape(PrimitiveType.Cube, "Carried", backpack, new Vector3(0.5f, 0.5f, 1f), Vector3.zero, Ore.Color(t));
-            int i = stack.Count;
-            c.transform.localPosition = StackPos(i);
-            c.SetActive(i < 18);
-            stack.Add(c);
+            if (!stackDirty) return;
+            stackDirty = false;
+            foreach (var g in stack) if (g) Destroy(g);
+            stack.Clear();
+            for (int j = 0; j < carry.Count && j < 18; j++)
+            {
+                var c = Prim.Shape(PrimitiveType.Cube, "Carried", backpack, new Vector3(0.5f, 0.5f, 1f), Vector3.zero, Ore.Color(carry[j]));
+                c.transform.localPosition = StackPos(j);
+                stack.Add(c);
+            }
         }
 
         static Vector3 StackPos(int j) => new Vector3((j % 3 - 1) * 0.52f, 0.6f + 0.52f * (j / 3), 0f);
 
         public void RemoveAt(int i)
         {
-            carry.RemoveAt(i);
-            Destroy(stack[i]);
-            stack.RemoveAt(i);
-            for (int j = 0; j < stack.Count; j++) { stack[j].transform.localPosition = StackPos(j); stack[j].SetActive(j < 18); }
+            carry.RemoveAt(i); stackDirty = true;
         }
 
         // v6.6 hand crafting: take n of an item from the stack. False (and nothing taken) if you don't have them.
@@ -476,9 +476,7 @@ namespace GrandEngine
 
         void RemoveTop()
         {
-            carry.RemoveAt(carry.Count - 1);
-            Destroy(stack[stack.Count - 1]);
-            stack.RemoveAt(stack.Count - 1);
+            carry.RemoveAt(carry.Count - 1); stackDirty = true;
         }
     }
 }

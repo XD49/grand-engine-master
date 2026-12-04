@@ -34,9 +34,7 @@ namespace GrandEngine
 
         void WindowsUpdate()
         {
-            Craft.Tick(Time.deltaTime);
-            var doneNode = Tech.Tick(Time.deltaTime);
-            if (doneNode != null) { Sfx.Research(); flash = "RESEARCHED: " + doneNode.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2.5f; }
+            // recode sign-off: Craft.Tick and Tech.Tick moved into Sim.Step; the research banner is Sim.Researched (set in Hud)
             Telemetry.Tick();
             if (MarkOpen) return; // MarkUp owns the keys and mouse while the F9 note is open
             // F9: not while a text box has the keys (a panel's text field) or the F1 menu is up
@@ -46,8 +44,8 @@ namespace GrandEngine
             if (In.Down(K.Tech)) { TechOpen = !TechOpen; InvOpen = TreeOpen = false; Book = null; Open = null; }
             TreeKeys();
             if (In.Down(K.Esc)) { InvOpen = TechOpen = false; Book = null; Open = null; }
-            if (Book != null && !Book) Book = null;
-            if (Open != null && !Open) Open = null;
+            if (Book != null && !Book.Alive) Book = null;
+            if (Open != null && !Open.Alive) Open = null;
             bool isOpen = InvOpen || TechOpen;
             if (isOpen && !wasOpen) { openedAt = Time.realtimeSinceStartup; Telemetry.Log("window", "name", InvOpen ? "inventory" : "tech"); }
             if (!isOpen && wasOpen) Telemetry.Log("window_close", "seconds", Time.realtimeSinceStartup - openedAt);
@@ -56,6 +54,21 @@ namespace GrandEngine
         }
 
         // MarkUp: the note was saved
+        // The sim's answer to this player's commands (rebuild co-op days +1/+2): research started or queued.
+        void OnCmd(Cmd c, CmdResult r)
+        {
+            if (this == null || c.player != 0) return;
+            // day 10: the engine tree, relics and the trash flash when their command applies
+            if (c.kind == CmdKind.EngineNode && r.Ok) { Sfx.Research(); flash = "ENGINE: " + EngineTree.Nodes[c.a].name.ToUpper(); flashColor = new Color(1f, 0.7f, 0.35f); flashT = 2f; return; }
+            if (c.kind == CmdKind.BuyRelic && r.Ok) { Sfx.Stage(); flash = "RELIC: " + EngineTree.Relics[c.a].name.ToUpper(); flashColor = new Color(1f, 0.85f, 0.4f); flashT = 2.4f; return; }
+            if (c.kind == CmdKind.Trash && r.Ok) { flash = $"THREW AWAY {r.why} {Ore.Name((OreType)c.a).ToUpper()}"; flashColor = new Color(1f, 0.7f, 0.5f); flashT = 1.2f; return; }
+            if (c.kind != CmdKind.Research || c.a < 0 || c.a >= Tech.Nodes.Length) return;
+            var nd = Tech.Nodes[c.a];
+            if (r.code == 1) { flash = "RESEARCHING: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }
+            else if (r.code == 2) { flash = "QUEUED: " + nd.name.ToUpper(); flashColor = new Color(0.6f, 0.8f, 1f); flashT = 1.5f; }
+        }
+        void OnDestroy() { Cmds.OnResult -= OnCmd; }
+
         public void Noted(string what) { flash = "NOTED: " + what; flashColor = new Color(0.6f, 0.9f, 1f); flashT = 1.5f; }
 
         // ---------- drawing ----------
@@ -65,12 +78,12 @@ namespace GrandEngine
             if (InvOpen) Inventory(s, W, H);
             if (TechOpen) TechTree(s, W, H);
             if (TreeOpen) TreeWindow(s, W, H);
-            if (Book != null && Book) RecipeBook(Book, s, W, H);
+            if (Building.Live(Book)) RecipeBook(Book, s, W, H);
             if (Open != null) BuildingWindow(s, W, H);
             if (tipNext.Length > 0)
             {
                 var m = Event.current.mousePosition;
-                var st = new GUIStyle(small) { wordWrap = true };
+                var st = GS(small, wordWrap: true);
                 float tw = 380 * s, th = st.CalcHeight(new GUIContent(tipNext), tw - 16 * s) + 14 * s;
                 var r = new Rect(Mathf.Min(m.x + 18, W - tw - 4), Mathf.Min(m.y + 18, H - th - 4), tw, th);
                 Fill(r, new Color(0.05f, 0.05f, 0.07f, 0.95f));
@@ -156,12 +169,12 @@ namespace GrandEngine
             }
             else Fill(inner, A(c * 0.8f, dim ? 0.4f : 0.9f));
             if (sel) Border(r, 3 * s, CBrass);
-            var ls = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = Mathf.RoundToInt(14 * s), wordWrap = false };
+            var ls = GS(small, alignment: TextAnchor.MiddleCenter, fontStyle: FontStyle.Bold, fontSize: Mathf.RoundToInt(14 * s), wordWrap: false);
             ls.normal.textColor = dim ? new Color(0.6f, 0.6f, 0.6f) : Color.white;
             if (!icon) GUI.Label(new Rect(inner.x, inner.y + 2, inner.width, inner.height * 0.62f), label, ls);
             if (count.Length > 0)
             {
-                var cs = new GUIStyle(ls) { alignment = TextAnchor.LowerRight, fontSize = Mathf.RoundToInt(18 * s) }; cs.normal.textColor = icon && dim ? CSteelHi : CBone;
+                var cs = GS(ls, alignment: TextAnchor.LowerRight, fontSize: Mathf.RoundToInt(18 * s)); cs.normal.textColor = icon && dim ? CSteelHi : CBone;
                 if (icon && UiFonts.Bold) { cs.font = UiFonts.Bold; cs.fontStyle = FontStyle.Normal; cs.fontSize = Mathf.RoundToInt(20 * s); }
                 Shadowed(new Rect(inner.x, inner.y, inner.width - 1, inner.height + 2 * s), count, cs);
             }
@@ -222,7 +235,7 @@ namespace GrandEngine
                     Slot(r, Ore.Color(t), Short(t), c.ToString(), false);
                     var mk = Craft.ForItem(t);
                     Hover(r, $"{Ore.Name(t)} x{c} (carried). Fuel value {Ore.Value(t)} each.\n" + (mk != null ? $"Made from: {Craft.Ingredients(mk, false)} ({mk.time:0.#}s by hand)\n" : "Mined from a vein.\n") + $"Used in: {Craft.UsedIn(t)}\n\nRight-click: throw away 10.");
-                    if (Clicked(r) == 1) { int k = Mathf.Min(10, c); en.Take(t, k); Telemetry.Log("trash", "item", t.ToString(), "n", k); flash = $"THREW AWAY {k} {Ore.Name(t).ToUpper()}"; flashColor = new Color(1f, 0.7f, 0.5f); flashT = 1.2f; }
+                    if (Clicked(r) == 1) Cmds.Send(new Cmd { kind = CmdKind.Trash, a = (int)t, b = 10 }); // day 10: a command; the flash comes with the result
                 }
             while (n < 40) { var r = next(); Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); }
             GUI.Label(new Rect(x0, left.yMax - 64 * s, pw - 24 * s, 56 * s), "Hover an item + 1-0: put it on the quickbar.  Right-click: throw away.\nTAB close   T tech tree   ESC close all", small);
@@ -236,7 +249,7 @@ namespace GrandEngine
             {
                 var r = new Rect(rx + i * tw, ry, tw - 4 * s, 34 * s);
                 Fill(r, i == craftTab ? new Color(1f, 0.6f, 0.2f, 0.55f) : new Color(0.2f, 0.2f, 0.23f, 0.9f));
-                GUI.Label(r, TabNames[i], new GUIStyle(center) { fontStyle = FontStyle.Bold });
+                GUI.Label(r, TabNames[i], GS(center, fontStyle: FontStyle.Bold));
                 if (Clicked(r) >= 0) craftTab = i;
             }
             ry += 44 * s;
@@ -248,7 +261,7 @@ namespace GrandEngine
                 var r = new Rect(rx + (i % 5) * (slot + gap), ry + (i / 5) * (slot + 28 * s), slot, slot);
                 bool on = rc.On; int steps = on ? Craft.Steps(rc) : 0; bool can = steps > 0;
                 Slot(r, rc.building ? KindColor(rc.kind) : Ore.Color(rc.item), on ? (rc.building ? Abbrev(rc.kind) : Short(rc.item)) : "?", "", !can, false, on && rc.building ? Icon(rc.kind) : null);
-                var cs = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, fontSize = Mathf.RoundToInt(14 * s) };
+                var cs = GS(small, alignment: TextAnchor.UpperCenter, fontSize: Mathf.RoundToInt(14 * s));
                 cs.normal.textColor = can ? new Color(0.6f, 1f, 0.6f) : new Color(0.6f, 0.6f, 0.6f);
                 GUI.Label(new Rect(r.x - 6 * s, r.yMax + 1, r.width + 12 * s, 22 * s), !on ? "locked" : steps == 1 ? "ready" : steps > 1 ? $"{steps} steps" : "need", cs);
                 string nm = rc.name.Replace(" x10", "");
@@ -257,7 +270,7 @@ namespace GrandEngine
                     ? $"{rc.name}   {rc.time:0.#}s by hand\nNeeds: {Craft.Ingredients(rc, true)}   (you carry the number in brackets)" + (steps > 1 ? $"\nMissing parts are crafted first ({steps} steps in all)." : "") + $"\n{desc}\n\nClick: craft 1.   Right-click / shift-click: craft 5." + (rc.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(rc.kind)})." : "")
                     : $"{nm}: locked.\nResearch \"{rc.lockedBy}\" in the tech tree (T).", rc.building ? (int)rc.kind : -1);
                 int click = Clicked(r);
-                if (click >= 0 && on) { int times = click == 1 ? 5 : 1; for (int j = 0; j < times; j++) if (!Craft.Add(rc)) break; }
+                if (click >= 0 && on) Cmds.CraftAdd(rc, click == 1 ? 5 : 1); // day 10: a command
             }
             GUI.Label(new Rect(rx, right.yMax - 92 * s, rw, 86 * s), "Click to craft from what you carry; missing gears and bars are made for you. Crude belts, inserters, drills and chests take raw ore.\nThe engine smelts bars much faster. Locked: tech tree (T).", small);
         }
@@ -277,11 +290,15 @@ namespace GrandEngine
                 Slot(r, q.building ? KindColor(q.kind) : Ore.Color(q.item), q.building ? Abbrev(q.kind) : Short(q.item), q.amount > 1 ? q.amount.ToString() : "", false);
                 if (i == 0) Fill(new Rect(r.x, r.yMax - 4 * s, r.width * Craft.Progress, 4 * s), CBrass);
                 Hover(r, $"{q.name}" + (inner ? " (for the next step)" : "") + ": click to cancel this chain (you get the parts back)");
-                if (Clicked(r) >= 0) { Craft.Cancel(i); break; }
+                if (Clicked(r) >= 0) { Cmds.Send(new Cmd { kind = CmdKind.CraftCancel, a = i }); break; }
             }
         }
 
         // HUD v1: ten 68 px slots, 8 px gaps, on the bottom edge (slot tops at H - 76 s), no panel; each slot is its own plate
+        // brief 7 GC: the slot keys and small counts as ready strings (were a new string each, every frame)
+        static readonly string[] KeyDigits = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" };
+        static readonly string[] nums = new string[1000];
+        static string Num(int n) => n >= 0 && n < nums.Length ? nums[n] ??= n.ToString() : n.ToString();
         void Quickbar(float s, float W, float H)
         {
             float slot = 68 * s, gap = 8 * s, bw = 10 * slot + 9 * gap;
@@ -298,15 +315,16 @@ namespace GrandEngine
                 if (hotbarK > 0.9f) uiRects.Add(r);
                 var keyR = new Rect(r.x + 5 * s, r.y + 2 * s, 30 * s, 18 * s);
                 bool on = ki >= 0 && (Tech.Unlocked[ki] || GameState.Stock[ki] > 0);
-                if (ki < 0 || !on && Tutorial.Active) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, ((i + 1) % 10).ToString(), nl); continue; } // tutorial: unlocked items only
+                if (ki < 0 || !on && Tutorial.Active) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; } // tutorial: unlocked items only
                 var k = (BKind)ki;
                 float glow = Time.time - Tutorial.Glow[ki];
                 if (glow < Knobs.Get("unlock_glow_s", 2f)) Fill(new Rect(r.x - 4 * s, r.y - 4 * s, r.width + 8 * s, r.height + 8 * s), A(CHeat, 0.9f * (1f - glow / Knobs.Get("unlock_glow_s", 2f)) * (0.6f + 0.4f * Mathf.Sin(Time.time * 12f))));
                 if (!on) Fill(r, A(CHaze, 0.8f));
-                else Slot(r, KindColor(k), Abbrev(k), GameState.Stock[ki].ToString(), GameState.Stock[ki] == 0, selK, Icon(k));
-                GUI.Label(keyR, ((i + 1) % 10).ToString(), nl);
-                Hover(r, on ? $"{GameState.BNames[ki].Replace(" x10", "")}: {GameState.Stock[ki]} in stock" + (GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nRight-click clears the slot."
-                            : $"Locked: research \"{Tech.UnlockedBy(k)}\" (T)", ki);
+                else Slot(r, KindColor(k), Abbrev(k), Num(GameState.Stock[ki]), GameState.Stock[ki] == 0, selK, Icon(k));
+                GUI.Label(keyR, KeyDigits[i], nl);
+                if (r.Contains(Event.current.mousePosition)) // brief 7 GC: the tip text is built only under the mouse (Hover ignores it elsewhere)
+                    Hover(r, on ? $"{GameState.BNames[ki].Replace(" x10", "")}: {GameState.Stock[ki]} in stock" + (GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nRight-click clears the slot."
+                                : $"Locked: research \"{Tech.UnlockedBy(k)}\" (T)", ki);
                 int c = Clicked(r);
                 if (c == 0 && on) { b.sel = k; b.on = true; }
                 else if (c == 1) Quick.Slot[i] = -1;
@@ -352,13 +370,13 @@ namespace GrandEngine
                 int qi = Tech.Queue.IndexOf(nd);
                 var bg = done ? new Color(0.15f, 0.45f, 0.2f, 0.95f) : avail ? (afford ? new Color(0.55f, 0.32f, 0.08f, 0.95f) : new Color(0.3f, 0.2f, 0.1f, 0.95f)) : new Color(0.15f, 0.15f, 0.17f, 0.95f);
                 Fill(r, active ? new Color(0.12f, 0.3f, 0.45f, 0.95f) : queued ? new Color(0.2f, 0.25f, 0.4f, 0.95f) : bg);
-                if (queued) { var qs = new GUIStyle(small) { fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight }; qs.normal.textColor = new Color(0.6f, 0.8f, 1f); GUI.Label(new Rect(r.x, r.y + 6 * s, r.width - 8 * s, 24 * s), $"#{qi + 1}", qs); }
+                if (queued) { var qs = GS(small, fontStyle: FontStyle.Bold, alignment: TextAnchor.UpperRight); qs.normal.textColor = new Color(0.6f, 0.8f, 1f); GUI.Label(new Rect(r.x, r.y + 6 * s, r.width - 8 * s, 24 * s), $"#{qi + 1}", qs); }
                 if (active) Fill(new Rect(r.x, r.yMax - 6 * s, r.width * Tech.ActiveProgress, 6 * s), new Color(0.4f, 0.8f, 1f));
                 if (avail && afford && Tech.Active == null) { float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f); Fill(new Rect(r.x, r.y, r.width, 3 * s), new Color(1f, 0.7f, 0.3f, k)); }
-                var ts = new GUIStyle(small) { fontStyle = FontStyle.Bold, wordWrap = false };
+                var ts = GS(small, fontStyle: FontStyle.Bold, wordWrap: false);
                 ts.normal.textColor = avail || done || queued ? Color.white : new Color(0.55f, 0.55f, 0.58f);
                 GUI.Label(new Rect(r.x + 8 * s, r.y + 6 * s, r.width - 12 * s, 24 * s), nd.name, ts);
-                var cs = new GUIStyle(small) { wordWrap = true, fontSize = Mathf.RoundToInt(small.fontSize * 0.88f) };
+                var cs = GS(small, wordWrap: true, fontSize: Mathf.RoundToInt(small.fontSize * 0.88f));
                 cs.normal.textColor = done ? new Color(0.6f, 1f, 0.6f) : afford ? new Color(1f, 0.85f, 0.4f) : new Color(0.65f, 0.6f, 0.55f);
                 GUI.Label(new Rect(r.x + 8 * s, r.y + 30 * s, r.width - 12 * s, 46 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : ShortCost(Tech.CostText(nd, false)) + $"  {Tech.ResearchTime(nd):0}s", cs);
                 string need = ""; foreach (var rq in nd.req) if (!Tech.Done.Contains(rq)) need += (need.Length > 0 ? ", " : "") + Tech.Find(rq).name;
@@ -367,9 +385,7 @@ namespace GrandEngine
                 Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ResearchTime(nd) - Tech.ActiveT:0}s left." : (need.Length > 0 ? "Needs: " + need + "\n" : "") + $"Costs {Tech.CostText(nd, true)}, takes {Tech.ResearchTime(nd):0}s.\n(The number in brackets is what you carry.)") + tail);
                 if (Clicked(r) >= 0 && (queued || canQ))
                 {
-                    int got = Tech.Click(nd);
-                    if (got == 1) { flash = "RESEARCHING: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }
-                    else if (got == 2) { flash = "QUEUED: " + nd.name.ToUpper(); flashColor = new Color(0.6f, 0.8f, 1f); flashT = 1.5f; }
+                    if (!Cmds.IsPending(CmdKind.Research)) Cmds.Send(new Cmd { kind = CmdKind.Research, a = Cmds.NodeIndex(nd) }); // the flash comes back in OnCmd
                 }
             }
             GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), (Tech.Queue.Count > 0 ? $"Queue: {Tech.Queue.Count} waiting (next: {Tech.Waiting.name}).  " : "") + "Click nodes to start or queue them (chains are fine); click a queued node to remove it.  Embers come from shipping out of the red.   T / ESC close", small);
@@ -390,7 +406,7 @@ namespace GrandEngine
                 var r = new Rect(p.x + 16 * s, y, pw - 32 * s, 86 * s);
                 Fill(r, sel ? new Color(0.55f, 0.32f, 0.08f, 0.9f) : on ? new Color(0.16f, 0.18f, 0.22f, 0.95f) : new Color(0.12f, 0.12f, 0.13f, 0.95f));
                 Slot(new Rect(r.x + 8 * s, r.y + 8 * s, 70 * s, 70 * s), Ore.Color(rc.outT), on ? rc.name.ToUpper() : "?", "", !on);
-                var ts = new GUIStyle(mid); ts.normal.textColor = on ? Color.white : new Color(0.55f, 0.55f, 0.58f);
+                var ts = GS(mid); ts.normal.textColor = on ? Color.white : new Color(0.55f, 0.55f, 0.58f);
                 GUI.Label(new Rect(r.x + 92 * s, r.y + 6 * s, 400 * s, 30 * s), $"{rc.name}   value {Ore.Value(rc.outT)}   {rc.time:0}s   ({60f / rc.time:0.#}/min)", ts);
                 // ingredient tags
                 float ix = r.x + 92 * s;
@@ -401,11 +417,11 @@ namespace GrandEngine
                     int c = 0; foreach (var u in rc.ins) if (u == t) c++;
                     var tag = new Rect(ix, r.y + 44 * s, 150 * s, 32 * s);
                     Fill(tag, Ore.Color(t) * 0.6f + new Color(0, 0, 0, 0.4f));
-                    GUI.Label(tag, $" {c} x {Ore.Name(t)}", new GUIStyle(small) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false });
+                    GUI.Label(tag, $" {c} x {Ore.Name(t)}", GS(small, fontStyle: FontStyle.Bold, alignment: TextAnchor.MiddleLeft, wordWrap: false));
                     ix += 158 * s;
                 }
                 if (!on) GUI.Label(new Rect(ix + 6 * s, r.y + 46 * s, 260 * s, 30 * s), $"Research \"{(i == 1 ? "Electronics" : i == 2 ? "Optics" : "Automation")}\" (T)", small);
-                if (Clicked(r) >= 0 && on) { a.SetRecipe(i); }
+                if (Clicked(r) >= 0 && on) Cmds.Send(new Cmd { kind = CmdKind.SetRecipe, id = a.id, a = i });
                 y += 96 * s;
             }
             GUI.Label(new Rect(p.x + 16 * s, p.yMax - 34 * s, pw, 26 * s), "Click a recipe to set it (what it held comes back to you).   ESC close", small);

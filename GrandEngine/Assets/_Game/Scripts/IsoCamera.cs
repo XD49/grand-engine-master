@@ -2,9 +2,29 @@ using UnityEngine;
 
 namespace GrandEngine
 {
+    // Third person part 1 (Office brief 9): which view the camera is in. Third = over the shoulder (today's fight
+    // camera), Build = the iso view. Owned by the camera, apart from Fight.On, which now only means "gun out /
+    // strokes armed". Part 2 (Office brief 12, Lead calls Q1/Q2 locked 12-04): Third is the default, B toggles
+    // Build <-> Third (SetMode), the fight key is only the gun (drawing in Build goes to Third, holstering stays),
+    // going to Build holsters. The HUD, rev lock and rev gauge follow the gun; the REV view glides from either view
+    // and back to it. Player-local view state (world rule 6).
+    public enum ViewMode { Third, Build }
+
     // Orthographic game camera: 35 degrees down, 45 degree yaw, turns in 90 degree steps (art spec).
     public class IsoCamera : MonoBehaviour
     {
+        public static ViewMode Mode = ViewMode.Third;
+        public static bool Third => Mode == ViewMode.Third;
+        // B: Third -> Build holsters the gun and leaves the ghost off (1-0 pick a building); Build -> Third looks the
+        // way the iso camera faced.
+        public static void SetMode(ViewMode m)
+        {
+            if (Mode == m) return;
+            if (m == ViewMode.Build) { Fight.Holster(); if (Builder.I) Builder.I.on = false; }
+            else { Fight.Yaw = I ? I.Yaw : 45f; Fight.Pitch = 15f; }
+            Mode = m;
+            Telemetry.Log("mode", "view", m.ToString());
+        }
         public static IsoCamera I;
         public Transform target;
         public float size = 10f;
@@ -167,6 +187,7 @@ namespace GrandEngine
 
         void LateUpdate()
         {
+            if (In.Down(K.Build) && Engineer.I && !(Shift.I && Shift.I.Modal) && !Hud.Typing && rp == RelicPhase.Off) SetMode(Third ? ViewMode.Build : ViewMode.Third);
             if (In.Down(K.RotLeft)) yawTarget -= 90f;
             if (In.Down(K.RotRight)) yawTarget += 90f;
             yaw = Mathf.MoveTowardsAngle(yaw, yawTarget, 360f * Time.deltaTime);

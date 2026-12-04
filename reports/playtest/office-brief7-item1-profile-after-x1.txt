@@ -1,0 +1,19 @@
+PROFILE x1: 1997 frames captured, gen0 GCs 8 in 300 frames (profiler on), LateUpdate 0.416 ms per frame
+  LateUpdate breakdown (ms per frame, calls per frame):
+    0.416 ms  x1  >LateBehaviourUpdate
+    0.358 ms  x1  >LateBehaviourUpdate>Assembly-CSharp.dll!GrandEngine::Factory.LateUpdate() [Invoke]
+    0.019 ms  x107  >LateBehaviourUpdate>Assembly-CSharp.dll!GrandEngine::DepositView.LateUpdate() [Invoke]
+    0.013 ms  x1  >LateBehaviourUpdate>Assembly-CSharp.dll!GrandEngine::IsoCamera.LateUpdate() [Invoke]
+  GC.Alloc callers (bytes per frame, allocs per frame), last 3 markers:
+    12000 B  x236.69  DrawScreenSpaceUI > GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke]
+    4254 B  x69.00  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Engineer.Update() [Invoke]
+    2208 B  x24.00  DrawScreenSpaceUI > GUI.Repaint > UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    398 B  x6.30  UpdateScene > Update.ScriptRunDelayedTasks > UnityEngine.CoreModule.dll!UnityEngine::UnitySynchronizationContext.ExecuteTasks() [Invoke]
+    397 B  x12.29  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Factory.Update() [Invoke]
+    255 B  x4.01  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::TutorialHud.Update() [Invoke]
+    139 B  x0.27  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > UnityEngine.IMGUIModule.dll!UnityEngine::GUIStyle.GetMeshInfo() [Invoke]
+    97 B  x2.42  PreLateUpdate.ScriptRunBehaviourLateUpdate > LateBehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Factory.LateUpdate() [Invoke]
+    77 B  x2.40  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > UnityEngine.IMGUIModule.dll!UnityEngine::GUIStyle.GetDimensions() [Invoke]
+    72 B  x2.00  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Shift.Update() [Invoke]
+    1 B  x0.02  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Fight.Update() [Invoke]
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />

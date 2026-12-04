@@ -1,0 +1,6 @@
+STRESS player: patch at (-1, -177), 1000 belts, 200 machines, 1300 buildings; 200 need power, 200 powered
+  player 6000.6.10f1, 1920x1080, NVIDIA GeForce RTX 3070, vSync 0, target fps -1
+  time scale 1: 600 frames, frame ms mean 3.32, p50 2.88, p95 5.00, max 14.45 (301 fps); gen0 GCs 6; sim steps 40
+    per frame ms: PlayerLoop 3.32; Update.ScriptRunBehaviourUpdate 0.46; PreLateUpdate.ScriptRunBehaviourLateUpdate 0.38; PostLateUpdate.UpdateAllRenderers 0.15;
+  time scale 8: 300 frames, frame ms mean 2.50, p50 2.40, p95 3.22, max 10.02 (400 fps); gen0 GCs 3; sim steps 120
+    per frame ms: PlayerLoop 2.50; Update.ScriptRunBehaviourUpdate 0.47; PreLateUpdate.ScriptRunBehaviourLateUpdate 0.41; PostLateUpdate.UpdateAllRenderers 0.17;

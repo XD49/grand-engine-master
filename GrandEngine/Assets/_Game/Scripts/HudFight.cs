@@ -11,7 +11,7 @@ namespace GrandEngine
         void FightStrip(float x, float y, float w, float s)
         {
             var r = Panel(new Rect(x, y, w, 50 * s));
-            var st = new GUIStyle(small) { wordWrap = false, clipping = TextClipping.Overflow };
+            var st = GS(small, wordWrap: false, clipping: TextClipping.Overflow);
             float a = Fight.Attention / 100f;
             string raid = Fight.Breaching || Fight.T < Fight.RaidQuietUntil ? "the ground is quiet for now" // raid addendum A: no "raid" word, no countdown
                 : Director.M == Director.Mood.Relax ? "the ground is quiet for now"
@@ -27,7 +27,7 @@ namespace GrandEngine
                 : Fight.Tier2Held && Fight.Charges > 0 ? $"Pry bars {Fight.Charges}   usable at minute {Fight.Tier2PryMin:0}"
                 : !Fight.Tier2Done && Fight.OpenCount < 4 ? $"Sides open {Fight.OpenCount}/4   finish the tier 2 research for a pry bar ({Fight.Tier2Left()} left)"
                 : $"Sides open {Fight.OpenCount}/4";
-            var st2 = new GUIStyle(st);
+            var st2 = GS(st);
             if (Fight.CanBreach) st2.normal.textColor = FGold;
             GUI.Label(new Rect(r.x + 10 * s, r.y + 28 * s, r.width - 20 * s, 22 * s), br, st2);
         }
@@ -54,7 +54,7 @@ namespace GrandEngine
                     float k = Mathf.Min((W * 0.5f - 60 * s) / Mathf.Max(0.001f, Mathf.Abs(d.x)), (H * 0.5f - 70 * s) / Mathf.Max(0.001f, Mathf.Abs(d.y)));
                     p = c + d * k;
                 }
-                var ast = new GUIStyle(mid) { alignment = TextAnchor.MiddleCenter };
+                var ast = GS(mid, alignment: TextAnchor.MiddleCenter);
                 ast.normal.textColor = Fight.Breaching ? FGold : FRed;
                 string tag = Fight.Breaching ? "SEAL" : "BREAK-IN";
                 float bw = hole != null && !Fight.Breaching ? 70 * s : 52 * s;
@@ -65,7 +65,7 @@ namespace GrandEngine
             // markers over Gleaners
             if (cam)
             {
-                var gst = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = false };
+                var gst = GS(small, alignment: TextAnchor.MiddleCenter, fontStyle: FontStyle.Bold, wordWrap: false);
                 foreach (var g in Gleaner.All)
                 {
                     if (!g) continue;
@@ -114,7 +114,7 @@ namespace GrandEngine
             {
                 var gr = new Rect(W * 0.5f - 200 * s, H * 0.5f + 60 * s, 400 * s, 54 * s);
                 Fill(gr, new Color(0, 0, 0, 0.55f));
-                var lst = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+                var lst = GS(small, alignment: TextAnchor.MiddleCenter, wordWrap: false);
                 GUI.Label(new Rect(gr.x, gr.y + 2 * s, gr.width, 20 * s), "POWER STROKE   press E in the window (let go of Q to cancel)", lst);
                 var track = new Rect(gr.x + 12 * s, gr.y + 28 * s, gr.width - 24 * s, 14 * s);
                 Fill(track, new Color(0.15f, 0.15f, 0.17f, 0.9f));

@@ -113,7 +113,7 @@ namespace GrandEngine
         // The way the Driver looks: the fight aim (Yaw; the body turns to it in fight mode), else the body's forward.
         public static Vector3 PlayerLook(Engineer en)
         {
-            if (On) return Quaternion.Euler(0, Yaw, 0) * Vector3.forward;
+            if (IsoCamera.Third) return Quaternion.Euler(0, Yaw, 0) * Vector3.forward;
             var f = en ? en.transform.forward : Vector3.forward; f.y = 0f;
             return f.sqrMagnitude > 0.01f ? f.normalized : Vector3.forward;
         }
@@ -157,7 +157,7 @@ namespace GrandEngine
 
         public static void Make()
         {
-            On = false; Aiming = false; Blend = 0; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
+            On = false; IsoCamera.Mode = ViewMode.Third; Aiming = false; Blend = 1; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
             TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
@@ -176,21 +176,22 @@ namespace GrandEngine
             bool modal = (sh && sh.Modal) || Hud.Typing;
             if (!modal && en && In.Down(K.Fight))
             {
-                On = !On; swoopPending = false;
-                if (On) { Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; }
+                On = !On; swoopPending = false; // third person part 2: the fight key is only the gun; holstering stays in Third
+                if (On && !IsoCamera.Third) { IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; } // drawing in Build: no gun in iso
                 Telemetry.Log("mode", "fight", On);
             }
             // v8.1: a raid swoops you into Fight mode (after any open window closes). H takes you back.
             if (swoopPending && !modal && en && !Hud.WindowOpen)
             {
                 swoopPending = false;
-                if (!On) { On = true; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
+                if (!On) { On = true; if (!IsoCamera.Third) { IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; } if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
             }
-            Blend = Mathf.MoveTowards(Blend, On ? 1f : 0f, Time.unscaledDeltaTime / SwitchTime);
-            bool look = On && !modal && !Hud.WindowOpen && Application.isFocused;
+            Blend = Mathf.MoveTowards(Blend, IsoCamera.Third ? 1f : 0f, Time.unscaledDeltaTime / SwitchTime);
+            bool look = IsoCamera.Third && !(IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off) && !modal && !Hud.WindowOpen && Application.isFocused; // the camera's mouse-look
+            bool armed = look && On; // the gun: aim, reload, fire
             var want = look ? CursorLockMode.Locked : CursorLockMode.None;
             if (Cursor.lockState != want) { Cursor.lockState = want; Cursor.visible = !look; }
-            Aiming = look && In.RightHeld;
+            Aiming = armed && In.RightHeld;
             if (look)
             {
                 var d = In.MouseDelta * (Aiming ? 0.06f : 0.12f);
@@ -205,8 +206,8 @@ namespace GrandEngine
                 lastPos = ep; hasLastPos = true;
             }
             if (ReloadT > 0f && (ReloadT -= dt) <= 0f) { ReloadT = 0f; Ammo = Mag; }
-            if (look && In.Down(K.Rotate)) StartReload(); // R = reload in fight mode
-            if (look && In.LeftHeld && en && !en.Dead && fireT <= 0 && TakeRound()) { fireT = 1f / FireRate; ShootFromCamera(); }
+            if (armed && In.Down(K.Rotate)) StartReload(); // R = reload in fight mode
+            if (armed && In.LeftHeld && en && !en.Dead && fireT <= 0 && TakeRound()) { fireT = 1f / FireRate; ShootFromCamera(); }
             if (dt <= 0) return;
 
             T += dt;
@@ -393,8 +394,8 @@ namespace GrandEngine
                 for (int i = 0; i < w.Count; i++) { var q = w[i]; q.hasG = true; q.gpos = q.hunter ? Fronts.GroupPoint(q.front - 1, q.spread) : gp; w[i] = q; }
             }
             var chew = w.Count > 0 ? WaveBreachTile(w[0]) : null; // wall v3 gather: the whole group chews one tile
-            if (chew && w[0].front > 0 && Fronts.HoleCount(w[0].front - 1) >= Fronts.HolesMax) chew = Fronts.HoleNear(w[0].front - 1, chew.Centre, 999f); // R3: front_holes_max per front
-            if (chew) Telemetry.Log("wave_breach_tile", "x", chew.origin.x, "y", chew.origin.y);
+            if (chew != null && w[0].front > 0 && Fronts.HoleCount(w[0].front - 1) >= Fronts.HolesMax) chew = Fronts.HoleNear(w[0].front - 1, chew.Centre, 999f); // R3: front_holes_max per front
+            if (chew != null) Telemetry.Log("wave_breach_tile", "x", chew.origin.x, "y", chew.origin.y);
             for (int i = 0; i < w.Count; i++) { var p = w[i]; p.at = T + i * 0.4f + (p.brute ? 1f : 0f); p.chew = chew; pending.Add(p); }
             if (w.Count > 0 && !w[0].hasPos) RaidFx.Dust(w[0].hasG ? w[0].gpos : Quaternion.Euler(0, w[0].spread, 0) * Out(w[0].side) * EdgeFar, 2); // dust where they come over the edge
             Telemetry.Log("raid_group", "n", w.Count, "side", w.Count > 0 ? SideName(w[0].side) : "", "off", w.Count > 0 ? w[0].spread : 0f);
@@ -456,7 +457,7 @@ namespace GrandEngine
             {
                 var b = Grid.At(Grid.ToTile(Vector3.MoveTowards(from, to, d)));
                 if (b is Wall && !b.wrecked) return b;
-                if (b is EngineCore) break;
+                if (b is EngineDock) break;
             }
             return null;
         }
@@ -471,7 +472,7 @@ namespace GrandEngine
         // raiders that bit this tile in the last 1.5 s (not counting `self`)
         public static int ChewCount(Building w, Gleaner self)
         {
-            if (!w || !chewers.TryGetValue(w, out var d)) return 0;
+            if (!Building.Live(w) || !chewers.TryGetValue(w, out var d)) return 0;
             int n = 0; foreach (var kv in d) if (kv.Key && kv.Key != self && T - kv.Value < 1.5f) n++;
             return n;
         }
@@ -481,7 +482,7 @@ namespace GrandEngine
             Building best = null; float bd = r * r;
             foreach (var kv in chewers)
             {
-                var w = kv.Key; if (!w || w.wrecked || ChewCount(w, null) == 0) continue;
+                var w = kv.Key; if (!Building.Live(w) || w.wrecked || ChewCount(w, null) == 0) continue;
                 float d = Flat(w.Centre - p).sqrMagnitude; if (d < bd) { bd = d; best = w; }
             }
             return best;
@@ -504,7 +505,7 @@ namespace GrandEngine
         {
             if (raidLive) { rSize += size; return; } // overlapping raids report together
             raidLive = true; rSize = size; rShots = rHits = 0; holeSet = false; alarmed = false; chewers.Clear(); LostKinds.Clear();
-            rBase = 0; foreach (var b in Grid.all) if (b && !(b is EngineCore)) rBase++;
+            rBase = 0; foreach (var b in Grid.all) if (b != null && !(b is EngineDock)) rBase++;
             rKills = RaidKills; rStolen = Stolen; rBroken = Broken; rDowns = Downs; rEscaped = Escaped;
         }
         // Held: you stayed up and at most raid_held_escape of the raiders got away. One rule, easy to swap.
@@ -549,7 +550,7 @@ namespace GrandEngine
             var w = new float[4]; float sum = 0;
             for (int s = 0; s < 4; s++) if (Open[s]) w[s] = 1f;
             foreach (var p in Spill.All) if (p) w[SideOfPos(p.transform.position)] += p.ore.Count * 0.2f;
-            foreach (var c in Chest.All) if (c) w[SideOfPos(c.Centre)] += c.items.Count * 0.05f;
+            foreach (var c in Chest.All) if (c != null) w[SideOfPos(c.Centre)] += c.items.Count * 0.05f;
             for (int s = 0; s < 4; s++) { if (!Open[s]) w[s] = 0; sum += w[s]; }
             float r = Random.value * sum;
             for (int s = 0; s < 4; s++) { if (w[s] <= 0) continue; if ((r -= w[s]) <= 0) return s; }
@@ -653,8 +654,15 @@ namespace GrandEngine
         public static void ToEngine()
         {
             if (!On) return;
-            On = false; swoopPending = false; Aiming = false;
+            On = false; swoopPending = false; Aiming = false; // part 2: holsters, the view stays (the REV view glides from it and back)
             Telemetry.Log("mode", "fight", false, "auto", "ignite");
+        }
+        // Third person part 2: B to the Build view holsters the gun (no gun in iso).
+        public static void Holster()
+        {
+            if (!On) return;
+            On = false; swoopPending = false; Aiming = false;
+            Telemetry.Log("mode", "fight", false, "auto", "build");
         }
 
         public static void OnDowned()
@@ -879,11 +887,11 @@ namespace GrandEngine
         public static int MarkAll()
         {
             int n = 0;
-            foreach (var b in Grid.all) if (b && b.wrecked && !(b is EngineCore) && !marks.ContainsKey(b)) { Make(b); n++; }
+            foreach (var b in Grid.all) if (b != null && b.wrecked && !(b is EngineDock) && !marks.ContainsKey(b)) { Make(b); n++; }
             return n;
         }
 
-        public static void MarkBreakIn(Building b) { if (b && !marks.ContainsKey(b)) Make(b, true); }
+        public static void MarkBreakIn(Building b) { if (b != null && !marks.ContainsKey(b)) Make(b, true); }
 
         static Material mRed;
         static void Make(Building b, bool breakIn = false)
@@ -891,8 +899,8 @@ namespace GrandEngine
             if (breakIn && !mRed) { mRed = Prim.Emissive(new Color(1f, 0.15f, 0.1f)); mRed.SetColor("_EmissionColor", new Color(1f, 0.12f, 0.08f) * 5f); }
             if (!m) { m = Prim.Emissive(new Color(1f, 0.45f, 0.2f)); m.SetColor("_EmissionColor", new Color(1f, 0.4f, 0.15f) * 3f); }
             var go = new GameObject("WreckMarker");
-            go.transform.position = b.Centre;
             var w = go.AddComponent<WreckMarker>(); w.b = b;
+            go.transform.position = w.At();
             var p = Prim.Shape(PrimitiveType.Cube, "Pin", go.transform, new Vector3(0.35f, 0.35f, 0.35f), Vector3.up * 3f, Color.white);
             p.transform.localRotation = Quaternion.Euler(45f, 0, 45f);
             p.GetComponent<Renderer>().sharedMaterial = m;
@@ -910,9 +918,17 @@ namespace GrandEngine
             marks[b] = w;
         }
 
+        // rebuild: the pin stands over the building's view xz (views spawn at the centre or origin tile); the sim Centre if it has no view
+        Vector3 At()
+        {
+            var v = Views.Get(b.id);
+            if (!v) return b.Centre; var p = v.transform.position; return new Vector3(p.x, 0f, p.z);
+        }
+
         void Update()
         {
-            if (!b || !b.wrecked) { Destroy(gameObject); return; }
+            if (b == null || Grid.Get(b.id) != b || !b.wrecked) { Destroy(gameObject); return; }
+            transform.position = At();
             t += Time.deltaTime;
             pin.localPosition = Vector3.up * (3f + 0.25f * Mathf.Sin(t * 3f));
             pin.Rotate(0, 90f * Time.deltaTime, 0, Space.World);
@@ -926,18 +942,25 @@ namespace GrandEngine
     {
         public static Wall Make(Vector2Int tile)
         {
-            var go = new GameObject("Wall");
-            go.transform.position = Grid.ToWorld(tile);
-            var w = go.AddComponent<Wall>();
-            w.kind = BKind.Wall; w.origin = tile; w.dir = 0;
-            var blk = Prim.Box("Block", go.transform, new Vector3(1f, Fight.WallH, 1f), Vector3.zero, new Color(0.42f, 0.43f, 0.46f));
-            var cap = Prim.Box("Cap", go.transform, new Vector3(1.04f, 0.12f, 1.04f), new Vector3(0, Fight.WallH, 0), new Color(0.6f, 0.5f, 0.25f), false);
-            WallFade.Apply(blk.GetComponent<Renderer>(), cap.GetComponent<Renderer>()); // dithers out between the camera and the Driver
-            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layers.Wall; // the camera's sphere cast skips walls
+            var w = new Wall { kind = BKind.Wall, origin = tile, dir = 0 };
             Grid.Register(w);
+            Views.Spawn<WallView>(w, "Wall", Grid.ToWorld(tile)); // rebuild: the look is a view; Wall itself has no sim state beyond Building's
             return w;
         }
         public override bool CanRotate => false;
         public override void OnWreck() => Fight.OnWallWrecked(this);
+    }
+
+    // The wall's look: a block and a gold cap, dithered out between the camera and the Driver, on the Wall camera layer.
+    public class WallView : View
+    {
+        protected override void Build()
+        {
+            var blk = Prim.Box("Block", transform, new Vector3(1f, Fight.WallH, 1f), Vector3.zero, new Color(0.42f, 0.43f, 0.46f));
+            var cap = Prim.Box("Cap", transform, new Vector3(1.04f, 0.12f, 1.04f), new Vector3(0, Fight.WallH, 0), new Color(0.6f, 0.5f, 0.25f), false);
+            WallFade.Apply(blk.GetComponent<Renderer>(), cap.GetComponent<Renderer>()); // dithers out between the camera and the Driver
+            foreach (var t in GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layers.Wall; // the camera's sphere cast skips walls
+        }
+        protected override void Draw(float dt) { }
     }
 }

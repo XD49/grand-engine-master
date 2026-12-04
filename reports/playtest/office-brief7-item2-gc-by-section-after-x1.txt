@@ -1,0 +1,21 @@
+PROFILE x1: 1997 frames captured, gen0 GCs 4 in 300 frames (profiler on), LateUpdate 0.443 ms per frame
+  LateUpdate breakdown (ms per frame, calls per frame):
+  GC.Alloc callers (bytes per frame, allocs per frame), last 3 markers:
+    2208 B  x24.00  DrawScreenSpaceUI > GUI.Repaint > UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    1920 B  x64.00  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.Quickbar
+    1664 B  x60.00  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.EngineCorner
+    1349 B  x14.76  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.Objective
+    400 B  x6.35  UpdateScene > Update.ScriptRunDelayedTasks > UnityEngine.CoreModule.dll!UnityEngine::UnitySynchronizationContext.ExecuteTasks() [Invoke]
+    279 B  x0.52  Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.Prompt > UnityEngine.IMGUIModule.dll!UnityEngine::GUIStyle.GetMeshInfo() [Invoke]
+    268 B  x10.00  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.CarryPlate
+    255 B  x4.01  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::TutorialHud.Update() [Invoke]
+    99 B  x2.48  PreLateUpdate.ScriptRunBehaviourLateUpdate > LateBehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Factory.LateUpdate() [Invoke]
+    98 B  x2.00  BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Engineer.Update() [Invoke] > EN.Keys
+    72 B  x2.00  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Shift.Update() [Invoke]
+    24 B  x1.00  BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Engineer.Update() [Invoke] > EN.Act
+    15 B  x0.22  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.Prompt
+    5 B  x0.05  Assembly-CSharp.dll!GrandEngine::Factory.Update() [Invoke] > SIM.Buildings > B.Inserter
+    1 B  x0.02  Update.ScriptRunBehaviourUpdate > BehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Fight.Update() [Invoke]
+    0 B  x0.00  GUI.Repaint > Assembly-CSharp.dll!GrandEngine::Hud.OnGUI() [Invoke] > HUD.StateIconPass
+    0 B  x0.00  LateBehaviourUpdate > Assembly-CSharp.dll!GrandEngine::Factory.LateUpdate() [Invoke] > GameObject.AddComponent
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />

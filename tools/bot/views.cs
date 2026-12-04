@@ -2,6 +2,7 @@
 // Builds a small showcase patch in the engine's field, keeps it busy for a few seconds, takes pictures, then removes it.
 // Run in Play mode. Output: reports/playtest/<date>_views_*.png + .txt
 await Wait.Until(() => GrandEngine.Engineer.I != null && GrandEngine.EngineCore.I != null, 20000);
+GrandEngine.IsoCamera.Mode = GrandEngine.ViewMode.Build; // third person part 2: Third is the default; this check looks from the iso view, as before
 await System.Threading.Tasks.Task.Delay(1500);
 string root = System.IO.Directory.GetParent(UnityEngine.Application.dataPath).Parent.FullName.Replace('\\', '/');
 string stamp = System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm", System.Globalization.CultureInfo.InvariantCulture);
@@ -114,7 +115,7 @@ sb.Append($"views registered {GrandEngine.Views.Count}\n");
 
 // clean up
 GrandEngine.Tech.Active = oldActive; cam.size = oldSize;
-foreach (var b in mine) { GrandEngine.Grid.Unregister(b); if (b) UnityEngine.Object.Destroy(b.gameObject); }
+foreach (var b in mine) GrandEngine.Grid.Remove(b); // plain-data base: unregister + its view goes
 foreach (var d in new[] { dep, frozen }) { for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) GrandEngine.Grid.deposits.Remove(d.origin + new UnityEngine.Vector2Int(x, y)); GrandEngine.Deposit.All.Remove(d); }
 UnityEngine.Object.Destroy(parent.gameObject);
 System.IO.File.WriteAllText(outBase + ".txt", sb.ToString());

@@ -276,7 +276,7 @@ namespace GrandEngine.Tests
         {
             float was = GameState.Integrity;
             var objs = new List<GameObject>();
-            T Make<T>(string n) where T : Building { var g = new GameObject(n); objs.Add(g); g.transform.position = new Vector3(0, 0, -30); return g.AddComponent<T>(); }
+            T Make<T>(string n) where T : Building, new() => new T(); // plain-data base: buildings are plain objects (no GameObject)
             try
             {
                 var drill = Make<Drill>("test drill"); var belt = Make<BeltTile>("test belt");

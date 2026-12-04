@@ -1,0 +1,26 @@
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
+layout Z2 trays + L2 Three Rings  (engine x1.5)  knobs: mine_time_s 0.8 burn_eat_s 2.5 hot_margin 10 first_raid_by_min 12 ignite_min_load 8 world_seed 2 bot_wall_mode 0 bot_hold_side 1 raid_fronts 1
+[01.1m] SKIPPED circuit assembler line: no room or no vein
+[01.1m] SKIPPED big iron drill to a chest: no room or no vein
+[01.1m] SKIPPED second big iron drill to a chest: no room or no vein
+[03.3m] BUILT output inserter + chest for bars
+[03.3m] SKIPPED gear assembler line: no room or no vein
+[04.3m] BUILT third iron drill to a chest
+[05.3m] BUILT fourth iron drill to a chest
+[07.0m] BUILT fifth iron drill to a chest
+[09.9m] BUILT third copper drill to a chest
+[12.0m] RAID: 10 Siphons + 3 Glowplugs from the south (front -1 deg, 32 m) (15 points, haul 64, tell 30.0s, 6 groups over 109s)
+[14.5m] RAID HELD: 13 raiders, 10 killed, 3 got away, 14 ore lost, 1 destroyed of 24, downs 0, shots 307, hits 54, fire_s 31
+[29.4m] RAID: 16 Siphons + 2 Glowplugs from the south (front -33 deg, 32 m) (20 points, haul 258, tell 30.0s, 3 groups over 60s)
+[31.5m] RAID LOST: 18 raiders, 6 killed, 12 got away, 52 ore lost, 1 destroyed of 23, downs 0, shots 238, hits 45, fire_s 24
+[38.0m] BUILT two labs in the power field with 1 failed placements
+[56.1m] RAID: 14 Siphons + 4 Glowplugs + 1 Knocker from the nest at the south (front 45 deg, 33 m) (28 points, haul 391, tell 30.0s, 5 groups over 60s)
+[58.4m] RAID HELD: 19 raiders, 14 killed, 5 got away, 13 ore lost, 1 destroyed of 22, downs 0, shots 286, hits 85, fire_s 29
+[60.0m] FINISH at 60.0 min: stage 3, shipped 17120/18000, research 6/26, labs 1, engine level 6 (nodes 6, cores 3), burns 28 (ships 28, flameouts 0, meltdowns 0), bars forged 428, shifts short/clean/perfect/over 15/42/39/13, built: output inserter + chest for bars, third iron drill to a chest, fourth iron drill to a chest, fifth iron drill to a chest, third copper drill to a chest, two labs in the power field (some failed), place fails 1, teleports 21, integrity 125
+[60.0m] PACE (knobs cost x1 time x1 quota x1 threat x1 rich x1):  tier 1 Automation at 0:25 (target 0:30, -5m) |  tier 2 Steel and the east not reached (target 1:45) |  tier 3 The new resource not reached (target 3:30) |  tier 4 The logistics leap not reached (target 5:30)
+[60.0m] FIGHT: raids 3, breaches won 0 failed 0, sides open 1, kills 34, stolen 79 ore (of 2759 strikes), downs 1, buildings broken 4, engine bites 0, cracked 0.0%, defend trips 2, raids held/lost 2/1, gun hits 193/856 (23%), tier 1 complete no (11 left), strikes called 1 (short/clean/perfect/over 0/0/1/0) kills 1, stored 0
+[60.0m] DIRECTOR: raids 3, strain in band 5% of the time, held waves 0, strays 0, haul 428; nests made 1 killed 0 (first seen 35.9 min), nest trips 1, hold trips 3, ship re-presses 0; stroke unlocked True, charge 90%; bot think 0.3 min
+[60.0m] SURGES: strikes 2759, twins 219, surges 11, deep 0 (136 ore), swell now 47, pile trips 13
+wrote D:/Game Dev/Grand Engine Master/GE-rebuild-office/reports/playtest/2026-12-03_21-14_bot60.txt/.jsonl
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />

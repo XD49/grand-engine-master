@@ -42,7 +42,7 @@ namespace GrandEngine
             var e = EngineCore.I;
             hotbarK = Mathf.MoveTowards(hotbarK, e.Running || Fight.On ? 0f : 1f, dt / (e.Running ? 0.35f : 0.25f));
             oneHintT -= dt;
-            if (Fight.On && !wasFight) { if (fightsSeen++ < 2) ShowHint("WASD move   SHIFT run   LEFT fire   RIGHT aim   H back to building"); }
+            if (Fight.On && !wasFight) { if (fightsSeen++ < 2) ShowHint("WASD move   SHIFT run   LEFT fire   RIGHT aim   H holster   B build view"); }
             wasFight = Fight.On;
             var en = Engineer.I;
             if (!warnedSeal && en && en.Hint.StartsWith("Hold E: Pry open")) { warnedSeal = true; ShowHint("If you go down while the seal is open, it fails."); }
@@ -67,9 +67,30 @@ namespace GrandEngine
             Fill(new Rect(r.x, r.y, r.width, t), c); Fill(new Rect(r.x, r.yMax - t, r.width, t), c);
             Fill(new Rect(r.x, r.y + t, t, r.height - 2 * t), c); Fill(new Rect(r.xMax - t, r.y + t, t, r.height - 2 * t), c);
         }
+        // Brief 7 GC: a GUIStyle copy cost ~10 allocations, and the HUD made dozens a frame. GS hands out pooled copies instead:
+        // each call in one OnGUI event gets its own style (the pool restarts at the top of OnGUI), set from `from` on the only
+        // fields the HUD ever changes (font, size, style, alignment, wrap, clipping, text colour), so it reads as new GUIStyle(from).
+        static readonly System.Collections.Generic.List<GUIStyle> stylePool = new System.Collections.Generic.List<GUIStyle>();
+        static int styleNext;
+        static void StylesRestart() => styleNext = 0;
+        static GUIStyle GS(GUIStyle from, int? fontSize = null, FontStyle? fontStyle = null, TextAnchor? alignment = null, bool? wordWrap = null,
+            TextClipping? clipping = null, Font font = null)
+        {
+            GUIStyle st;
+            if (styleNext < stylePool.Count) st = stylePool[styleNext]; else { st = new GUIStyle(GUI.skin.label); stylePool.Add(st); }
+            styleNext++;
+            st.font = font != null ? font : from.font;
+            st.fontSize = fontSize ?? from.fontSize;
+            st.fontStyle = fontStyle ?? from.fontStyle;
+            st.alignment = alignment ?? from.alignment;
+            st.wordWrap = wordWrap ?? from.wordWrap;
+            st.clipping = clipping ?? from.clipping;
+            st.normal.textColor = from.normal.textColor;
+            return st;
+        }
         GUIStyle Txt(float px, Color c, bool bold = false, TextAnchor al = TextAnchor.MiddleLeft)
         {
-            var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(px * Screen.height / 1080f), fontStyle = bold ? FontStyle.Bold : FontStyle.Normal, alignment = al, wordWrap = false, clipping = TextClipping.Overflow };
+            var st = GS(GUI.skin.label, fontSize: Mathf.RoundToInt(px * Screen.height / 1080f), fontStyle: bold ? FontStyle.Bold : FontStyle.Normal, alignment: al, wordWrap: false, clipping: TextClipping.Overflow);
             st.normal.textColor = c;
             return st;
         }
@@ -292,7 +313,7 @@ namespace GrandEngine
             sb.AppendLine(QueueText(e).Replace("\n", "   "));
             sb.AppendLine($"noise {Fight.Attention:0}   sides open {Fight.OpenCount}/4   pry bars {Fight.Charges}" + (Fight.Breaching ? $"   breach wave {Mathf.Max(1, Fight.BreachWave)}/3, {Gleaner.CountBreach()} left" : ""));
             if (Tune.Combos) sb.AppendLine(ArmStatus());
-            var st = new GUIStyle(GUI.skin.label) { font = Mono, fontSize = Mathf.RoundToInt(14 * s), wordWrap = false };
+            var st = GS(GUI.skin.label, font: Mono, fontSize: Mathf.RoundToInt(14 * s), wordWrap: false);
             st.normal.textColor = CDebug;
             string txt = sb.ToString().TrimEnd();
             var sz = st.CalcSize(new GUIContent(txt));

@@ -271,7 +271,7 @@ namespace GrandEngine
                 foreach (var g in Gleaner.All)
                 {
                     if (!g || !g.raider || g.hunter) continue;
-                    foreach (var d in Object.FindObjectsByType<Drill>()) if (d && (d.transform.position - g.transform.position).sqrMagnitude < 36f) { raidShown = true; Telemetry.Log("tutorial_step", "step", 13); break; }
+                    foreach (var b in Grid.all) if (b is Drill d && (Views.PosOf(d) - g.transform.position).sqrMagnitude < 36f) { raidShown = true; Telemetry.Log("tutorial_step", "step", 13); break; }
                     if (raidShown) break;
                 }
             }

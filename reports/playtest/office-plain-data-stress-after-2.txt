@@ -1,0 +1,18 @@
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
+STRESS rebuild: patch at (-1, -177), 1000 belts, 200 machines (25 drills, 25 smelters, 150 inserters), 100 chests; 1300 buildings in the grid; 200 need power, 200 powered; 1000 items put on the belts at the start, 1178 on them at the end
+  scene: 8359 transforms, 6658 renderers, 1548 MonoBehaviours
+FRAMES (Play mode, Game view on the map):
+  time scale 1: 600 frames, frame ms mean 3.73, p50 3.52, p95 4.75, max 15.96 (268 fps); gen0 GCs 18
+    per frame ms: PlayerLoop 2.80; ScriptRunBehaviourUpdate 0.40; ScriptRunBehaviourLateUpdate 0.67; UpdateAllRenderers 0.12; FinishFrameRendering n/a; Gfx.WaitForPresentOnGfxThread n/a;
+  time scale 8: 300 frames, frame ms mean 4.34, p50 3.90, p95 6.48, max 15.29 (231 fps); gen0 GCs 8
+    per frame ms: PlayerLoop 3.26; ScriptRunBehaviourUpdate 0.45; ScriptRunBehaviourLateUpdate 0.68; UpdateAllRenderers 0.14; FinishFrameRendering n/a; Gfx.WaitForPresentOnGfxThread n/a;
+SIM ALONE (400 steps of 50.0 ms = 20 game s, live game frozen):
+  0.147 ms per step (p50 0.140, p95 0.172, max 1.418) = 2.94 ms per game second; GC alloc 0.0 KB per step
+  per kind (timed one by one; engine/commands/deposits/belt lines/power outside the grid loop 0.049 ms per game s; 128362 ticks ran, 391638 slept):
+    BeltTile     n 1000: 0.666 ms per game second (0.44 us per tick, 75 ticked per step)
+    Inserter     n  150: 0.511 ms per game second (0.19 us per tick, 137 ticked per step)
+    Drill        n   25: 0.088 ms per game second (0.18 us per tick, 25 ticked per step)
+    Chest        n  100: 0.046 ms per game second (0.03 us per tick, 72 ticked per step)
+    Smelter      n   25: 0.018 ms per game second (0.08 us per tick, 12 ticked per step)
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
