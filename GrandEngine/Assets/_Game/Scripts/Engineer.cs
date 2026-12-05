@@ -343,7 +343,7 @@ namespace GrandEngine
             }
             if (pile)
             {
-                if (actT >= Tune.PickupInterval * 0.3f) { actT = 0; Cmds.PickUp(); Sfx.Klink(1f + 0.02f * pile.ore.Count, false); } // recode sign-off: the sim takes it (pickup fires there)
+                if (actT >= Tune.PickupInterval * 0.3f) { actT = 0; Cmds.PickUp(0, pile.id); Sfx.Klink(1f + 0.02f * pile.ore.Count, false); } // recode sign-off: the sim takes it (pickup fires there)
                 return;
             }
             if (chest != null)

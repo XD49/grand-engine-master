@@ -28,7 +28,7 @@ namespace GrandEngine
         public static float DeepNow => DeepOdds * (Resonant ? ResonanceMult : 1f);
         public static string OneIn(float p) => p <= 0 ? "never" : $"1 in {Mathf.RoundToInt(1f / p)}";
 
-        public static void Reset() { ResonanceUntil = -999f; ResonanceMult = 1f; Swell = SwellSeed; Strikes = Twins = SurgeHits = DeepHits = SurgeOre = 0; Spill.All.Clear(); }
+        public static void Reset() { ResonanceUntil = -999f; ResonanceMult = 1f; Swell = SwellSeed; Strikes = Twins = SurgeHits = DeepHits = SurgeOre = 0; Spill.All.Clear(); Spill.ResetIds(); }
 
         // called by the engine when it ships
         public static void OnShip(float mult, int tier)
@@ -130,6 +130,12 @@ namespace GrandEngine
         public readonly List<OreType> ore = new List<OreType>();
         readonly List<GameObject> cubes = new List<GameObject>();
         public float age;
+        // recode part 2 (Sat 5 Dec): a sim id, so a PickUp command names its pile (co-op: the client's nearest may differ)
+        public int id;
+        static int nextId = 1;
+        public static void ResetIds() => nextId = 1;
+        static Spill Register(Spill p) { p.id = nextId++; All.Add(p); return p; }
+        public static Spill ById(int id) { foreach (var q in All) if (q && q.id == id) return q; return null; }
 
         public static Spill Make(Drill d, int n)
         {
@@ -145,8 +151,7 @@ namespace GrandEngine
             var go = new GameObject("Spill"); go.transform.position = new Vector3(at.x, 0, at.z);
             var p = go.AddComponent<Spill>();
             for (int i = 0; i < n; i++) p.Add(d.deposit.type);
-            All.Add(p);
-            return p;
+            return Register(p);
         }
 
         public static Spill MakeAt(Vector3 at, OreType t, int n)
@@ -154,8 +159,7 @@ namespace GrandEngine
             var go = new GameObject("Spill"); go.transform.position = new Vector3(at.x, 0, at.z);
             var p = go.AddComponent<Spill>();
             for (int i = 0; i < n; i++) p.Add(t);
-            All.Add(p);
-            return p;
+            return Register(p);
         }
 
         // v8 slice 2: a spill of mixed items (a downed Diver, a dead Gleaner's loot)
@@ -165,8 +169,7 @@ namespace GrandEngine
             var go = new GameObject("Spill"); go.transform.position = new Vector3(at.x, 0, at.z);
             var p = go.AddComponent<Spill>();
             foreach (var t in items) p.Add(t);
-            All.Add(p);
-            return p;
+            return Register(p);
         }
 
         void Add(OreType t)
