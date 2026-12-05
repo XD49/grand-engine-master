@@ -240,3 +240,12 @@ Made reports/explore/Lead - World map detail v01.png (tools/art2d/world_map_deta
 Proposed (working names): the Blowout (origin, split cylinder = central peak), the Deep inside it, the Pan (crater lake round the peak, warm, steams), the Overflow (rim gap waterfall), arm causeway over the Pan, the Firewall (far wall, tallest, ice falls, tribe facing temples), the Heads (bare inside, mounds outside), climb-out up the South Head through the rim, the Flats (outside steppe, camps on arm roads), Slag Fields (debris past the far rim), uncle's hold on the last north Head, coolant springs, Cold Smoke.
 Water: rim sends outside rivers away; inside drains to the Pan; warmth + wind shelter = forest inside, bare steppe outside; Home stays cold.
 Progression: Prologue Flats -> fall in; S1 Home+Outskirts 0-550 m; S2 crater floor, ends climb-out; S3 outside; S4 far side, wake the engine. Waiting on the director.
+
+## 19:50 World map detail v02 - Sides 3 and 4 (ideation, not locked)
+Director: likes Sides 1-2. Asks: must the blast start at a cylinder? Side 4 only behind the Firewall? Wants Valheim-like exploring (hard by distance in every direction, procedural, progression hidden), detail Sides 3-4, by train.
+Made reports/explore/Lead - World map detail v02.png (tools/art2d/world_map_detail_v02.py).
+- Blast origin types: A Head burst, B arm burst (thrown rod, oval crater), C buried tank between the arms (no peak, deepest lake).
+- Side 3 ring (rim to 1.6 km, rail to Heads 2-3): the Flats, the Radiator (fin marshes), Flywheel Hills (gear-towns inside), small burst craters (dungeons, lore ch2 Great Burnout), Firewall + Slag Fields where the seed puts them.
+- Side 4 ring (1.6-2.2 km, rail to Head 4): the four arm ends = the four strokes (Intake N, Squeeze S, Power W = Drive End, Exhaust E), Seized Lands between them, one Plug vault per arm end (4 keys to wake the engine), uncle's hold at one end.
+- Rail only along the arms; vaults/towns/craters sit between them, so you leave the train to explore.
+Waiting on the director.
