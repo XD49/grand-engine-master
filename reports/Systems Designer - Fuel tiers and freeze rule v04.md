@@ -4,6 +4,7 @@
 - **No raid slow-down.** The COLD timer runs at normal speed in raids; `smelt_base_raid_mult` is dropped. The director will revisit it after playtests.
 - **New: the Heat Sump** (placeholder name for the GM), a building that takes the heat of raiders killed near it and adds it to the COLD timer. It comes later, so early on you can still lose the engine. See the new section (i).
 - **v03 questions answered (12-06):** belts **cannot** cross a ground shaft; they need their own **Belt Tunnel** (a Factorio-style underground belt), new in (f). There's no 45° piece: the 90° Bevel Box only.
+- **Heat Sump answers (12-06):** raiders **cannot** attack it (for now). **Yes** to a later range upgrade from 12 to 20 m: the **Wide Sump** research, in (i).
 - **General rule (director):** "strictly inspired by Factorio for now". Where we're unsure, we do what Factorio does.
 
 **v03 changes (the director agrees with v02 as the direction, 12-05; 4 additions):**
@@ -284,12 +285,12 @@ Ground shafts **block walking**, like Factorio's heat pipes. This is the cost of
 | research | **Heat Sump**, ~**2:00 h**, after the Flywheel (1:30 h), at about the time of the Shaft Tunnel |
 | research cost | 30 IronBar + 20 Gear + 10 CopperBar |
 | building | 2 × 2 m; 8 IronBar + 4 Gear + 4 CopperBar |
-| hit points | as any building (`building_hp`); raiders may hit it like any building |
+| hit points | **raiders can't attack it** (director, 12-06, for now); not a raid target |
 
 So the first ~2 hours run on the bare timer (360 s, then 600 s from 1:30 h). A raid that drags on, or a raid during a trip, can still freeze the base then.
 
 **Range and the network**
-- It works on kills within **12 m** of it (`sump_range_m`).
+- It works on kills within **12 m** of it (`sump_range_m`); **20 m** after the Wide Sump research (below).
 - It must be **covered**: inside the main R, or touching a shaft's warm strip. The heat travels down the shaft, so a sump on a frozen or dead network does nothing.
 - **Placement:** it belongs at the walls and along the raid paths. That gives the player a reason to run a shaft out to the Gasket.
 
@@ -320,7 +321,19 @@ Time is given per raid point, so bigger enemies give more.
 - **Raids can't be baited for free.** Raids come from Noise, and Noise fills only from engine ships (`noise_per_ship`). To call a raid sooner you have to ship, and a ship already refills the timer. So there's nothing to bank.
 - **The caps** (the timer maximum and 40% per raid) mean a raid can, at most, put back part of one window. It can never build a reserve beyond one full timer.
 - **It never adds ore or power.** It only buys time.
-- **The real risk stays:** a sump at the wall is where the raid is, and the player has to be there to get the full seconds.
+- **The real risk stays:** a sump at the wall is where the raid is, and the player has to be there to get the full seconds. Raiders can't break the sump itself, but they can still cut its power: a frozen or dead shaft makes it do nothing.
+
+**The range upgrade: Wide Sump** (director: yes, 12-06)
+
+| | value |
+|---|---|
+| research | **Wide Sump**, ~**5:00 h**: after the Heavy Flywheel (4:00 h) and before the Great Flywheel (6:30 h) |
+| needs | Heat Sump + Pitch reached |
+| cost | 20 SteelBar + 20 Gear + 10 CopperBar + 10 Pitch |
+| effect | range 12 → **20 m** for every sump |
+
+- The range grows, but the seconds per kill and both caps stay the same.
+- About 2.8× the area means fewer sumps for the same wall. It does not mean more time per raid: the 40% cap holds.
 
 **With the Flywheel ladder**
 
@@ -343,15 +356,15 @@ Time is given per raid point, so bigger enemies give more.
 
 | knob | value |
 |---|---|
-| `sump_range_m` | 12 |
+| `sump_range_m` | 12 (20 after Wide Sump, `sump_range_wide_m`) |
 | `sump_s_per_point` | 5 |
 | `sump_turret_mult` | 0.5 |
 | `sump_raid_cap` | 0.4 (of the current timer maximum) |
 | `sump_unlock` | the Heat Sump research, ~2:00 h |
 
 **Open questions (v04)**
-10. Should a frozen sump take 1.5× damage like other frozen buildings, or should sumps be immune to raid hits so the time can't be cut off? My draft: normal building, so defending it matters.
-11. Should there be a later upgrade (a wider range, e.g. 12 → 20 m at ~5 h)? I left it out to keep the sump simple.
+10. ~~Raiders hit the sump?~~ answered: no, for now.
+11. ~~Range upgrade?~~ answered: yes, the Wide Sump (12 → 20 m, ~5:00 h).
 
 ## (j) Belt Tunnel: check against today's belt plan (v04)
 - **Today's code** has no underground belt. `BKind` holds Belt and Splitter only. A belt drawn straight across another belt becomes a **crossing** on the same tile (Builder.cs, Belts.cs); the `fastbelts` text already says "belts and crossings". A crossing only crosses another belt, never a shaft or a building.
