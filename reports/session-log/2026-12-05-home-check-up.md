@@ -100,3 +100,7 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - The director: the GM drafts yesterday's story into game-design sections. It goes onto a horizontal timeline whiteboard he can edit (move and add), with each story point marked with the mechanic design it needs (settlement, trains, shaft...), to see the coder scope.
 - The GM writes reports/explore/GM - Storyline timeline v01.md (stages M1-M8, beats, mechanic status LOCKED/DESIGNED/IDEA/UNTHOUGHT, dept, coder size guess, links). The Lead then builds the Whiteboard artifact.
 - C5 dolly try: later, when Coder 1 is free.
+
+## 15:34 Storyline timeline board
+- GM draft committed 47abf581 (8 stages, 76 beats, ~250 coder-days guess).
+- Whiteboard published: https://claude.ai/artifact/Uxv1SWskz71qGxE3fWP3ao (8 lanes M1-M8 left to right, cards coloured LOCKED green / DESIGNED blue / IDEA yellow / NO DESIGN pink, coder-days bar per stage, open questions under each lane). Dependencies are written on the cards (the ← IDs); no arrows yet.
