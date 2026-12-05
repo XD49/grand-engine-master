@@ -1135,6 +1135,7 @@ namespace GrandEngine
         Gleaner lastPri;
         // Lead 12-05: turn on Swarmlings in reach (they bite): aim at the nearest one inside bot_swarm_reach_m, backing off if it's on us.
         // Swarmlings are plain data (Swarm.Pos), so the aim key is the Swarmling's slot.
+        int SwarmNear(float reach) { int n = 0; for (int i = 0; i < Swarm.Count; i++) { var d = Swarm.Pos[i] - P; d.y = 0; if (d.sqrMagnitude < reach * reach) n++; } return n; }
         int NearSwarm(float reach)
         {
             int best = -1; float bd = reach * reach;
@@ -1173,7 +1174,10 @@ namespace GrandEngine
         {
             if (g == null || (g is Object uo && !uo) || En.Dead) return;
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
-            if (!Equals(g, aimAt)) { aimAt = g; aimT = 0; aimBias = Random.insideUnitCircle * AimErrStartNow; aimLast = gp; aimVel = Vector3.zero; }
+            // Lead 12-05 (Coder 2: the bot fired 90-135 shots a raid, the gun spec wants 6+ reloads): on a pack of Swarmlings it holds the
+            // trigger: switching to the next one in the pack needs no new reaction, and it fires inside a wider cone (bot_pack_cone_deg)
+            bool pack = g is int && aimAt is int && SwarmNear(Knobs.Get("bot_pack_m", 10f)) >= Knobs.GetI("bot_pack_n", 3);
+            if (!Equals(g, aimAt)) { bool keep = pack; aimAt = g; aimLast = gp; aimVel = Vector3.zero; if (!keep) { aimT = 0; aimBias = Random.insideUnitCircle * AimErrStartNow; } }
             aimT += dt;
             aimVel = Vector3.Lerp(aimVel, (gp - aimLast) / dt, 1f - Mathf.Exp(-8f * dt)); aimLast = gp;
             float k = Mathf.Clamp01(aimT / AimSettle);
@@ -1184,7 +1188,7 @@ namespace GrandEngine
             // turn the view (the camera follows Fight.Yaw) at a human turn rate
             float want = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
             Fight.Yaw = Mathf.MoveTowardsAngle(Fight.Yaw, want, TurnRate * dt);
-            if (aimT < AimReact || Mathf.Abs(Mathf.DeltaAngle(Fight.Yaw, want)) > 8f || Fight.Blend < 0.7f) return;
+            if ((!pack && aimT < AimReact) || Mathf.Abs(Mathf.DeltaAngle(Fight.Yaw, want)) > (pack ? Knobs.Get("bot_pack_cone_deg", 20f) : 8f) || Fight.Blend < 0.7f) return;
             var bias = aimBias * (1f - k);
             var jit = new Vector2(Gauss(), Gauss()) * err * 0.5f;
             var shot = Quaternion.AngleAxis(bias.x + jit.x, Vector3.up) * Quaternion.AngleAxis(bias.y + jit.y, Vector3.Cross(dir, Vector3.up).normalized) * dir;
