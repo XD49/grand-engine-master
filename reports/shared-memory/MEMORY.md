@@ -53,3 +53,4 @@
 - [Train system approved](train-system-approved.md) — 12-05 approved, built LATE: auto Factorio signals + manual edit, raids ignore trains, gun wagon; spec in reports
 - [But/Therefore story rule](but-therefore-story.md) — 12-06: every story beat links by BUT or THEREFORE, never 'and then'
 - [Story tone: Silent Hill](story-tone-silent-hill.md) — 12-06: mysterious, dreadful, lonely; colossal neutral watcher; brother dies in the Vigil
+- [Storyline v04 in flight](storyline-v04-in-flight.md) — 12-06: GM+Systems+Coder cross-talk writing v04 from the player's view; final push = Vigil+Turnover merged; next: read v04 to the director, then the Art Director

@@ -1,0 +1,58 @@
+---
+name: storyline-v04-in-flight
+description: "12-06 state of the story work - GM + Systems + Coder cross-talk writing Storyline v04 from the player's view; what's decided, what's waiting"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: d5a5678d-fe0e-4a6c-9df5-ea79622dfc4c
+  modified: 2026-12-05T16:48:45.420Z
+---
+
+**State on 2026-12-06 ~07:15. The Lead chat was cleared here (the director switched it to Fable).**
+
+**Docs on main** (session log: reports/session-log/2026-12-05-home-check-up.md, entries to 07:10):
+- reports/explore/GM - Storyline v03 (but-therefore).md
+  - the Witness (options A/B/C);
+  - the Four Strokes;
+  - Wakes/Falls;
+  - landmarks as goals;
+  - a 47-picture concept art list.
+- reports/Systems Designer - Fear, expeditions and endgame v01.md
+  - Heart/Dread, Answers/Asks;
+  - Relics, growing Sumps, Flares, dry veins;
+  - the Drop at ~14 h;
+  - Face Fittings;
+  - section 6 = answers to the Coder's Q&A.
+- reports/Coder - Buildability check of storyline v03 + Systems v01.md
+  - it can become a game; ~45-60 coder weeks after M1;
+  - risks: arm-end tests 6-8 weeks, final push 3, Fittings 4-5.5.
+
+**Director decisions 12-06 (not locked in code):**
+- The brother dies in the final push, cranking the torn face.
+- The final push = the MOST intense moment: the biggest timer, many pushes, the full rate, and all settlement people fight beside the player.
+- Coder + GM merged the Vigil and the Turnover into ONE final push:
+  - 360 s, 12 pushes; the count pauses when a face is under 90%; non-stop raids;
+  - a face falls, the brother cranks, the Witness at the peak;
+  - the red-line choice is the last input; the brother's death comes after.
+- Cheap versions agreed by the Coder:
+  - the Hands build by ghost fill (1 per 6 s × Heart);
+  - the Deep = a rail shooter;
+  - settlement fighters = wall gun slots + one 4-6 escort;
+  - no new Sumps in Side 4; the Smoke stays at ~1.8 km.
+- The world map v02 drawing is out of date (redraw before world art).
+
+**In flight:**
+- The director opened cross-talk between the GM (local_da4827fa-d4bb-4367-b7aa-0c4c1fc1ffd1), Systems (local_fd4b7aa4-48f6-485d-97bb-cb66bdf764df) and the Coder (local_34151e61-5289-4f54-851c-2bd3ada03a46), for this job only.
+- The GM leads and writes **reports/explore/GM - Storyline v04 (agreed with Systems + Coder).md**:
+  - from the PLAYER'S view: every beat tagged CUTSCENE / PLAYING / MIXED, with what the player does, sees and hears, feels, and how long it lasts;
+  - a "player's 24 hours" overview at the top;
+  - "what we agreed" at the top, and a short list of what's left for the director.
+- Systems updates its doc to match.
+
+**Next for the Lead:**
+1. When the GM's summary arrives: commit v04 + the Systems doc.
+2. Read it to the director as listenable prose, including the open items (the Witness option/name, renames, the remaining clashes).
+3. Ask whether the story is ready for the Art Director (local_860ddac3-c761-41b2-adf9-da21dcd38c18) to paint the concept art in story order.
+4. Don't brief the Art Director before the director's yes. Lock nothing.
+
+Related: [[world-map-ideation]], [[but-therefore-story]], [[story-tone-silent-hill]], [[make-it-hard]].
