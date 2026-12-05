@@ -215,6 +215,15 @@ namespace GrandEngine
             Fill(r, new Color(0f, 0f, 0f, 0.55f));
             Fill(new Rect(r.x, r.yMax - 4 * s, r.width * Mathf.Clamp01(e.SmeltProgress), 4 * s), new Color(1f, 0.6f, 0.2f, 0.9f));
             GUI.Label(r, t, st);
+            // v3: the HOT LOAD (charge, lost on a meltdown) and the BOOST window (after a ship)
+            var r2 = new Rect(r.x, r.yMax + 4 * s, r.width, 26 * s);
+            Fill(r2, new Color(0f, 0f, 0f, 0.55f));
+            float bl = e.BoostLeft; int hl = e.HotLoad;
+            string t2 = $"HOT LOAD {hl}" + (e.SmeltInRed ? " (RED)" : "") + (hl > 0 ? "   hold F at the engine to ship it" : "   rev to charge")
+                + (bl > 0f ? $"      BOOST {Mathf.FloorToInt(bl / 60f)}:{Mathf.FloorToInt(bl % 60f):00} left   +{e.BoostBarsLeft} bars to come" : "");
+            if (e.BoostNow > 0f) Fill(new Rect(r2.x, r2.yMax - 4 * s, r2.width * Mathf.Clamp01(e.BoostNow), 4 * s), e.BoostRed ? new Color(1f, 0.25f, 0.15f, 0.9f) : new Color(1f, 0.8f, 0.2f, 0.9f));
+            st.fontSize = Mathf.RoundToInt(17 * s); st.normal.textColor = e.SmeltInRed ? new Color(1f, 0.4f, 0.3f) : new Color(1f, 0.8f, 0.45f);
+            GUI.Label(r2, t2, st);
         }
 
         void BurnUI(EngineCore e, Engineer en, float s, float W, float H)
@@ -332,7 +341,7 @@ namespace GrandEngine
             if (e.Revving || e.Rev > 0) Fill(new Rect(gauge.x + gauge.width * e.Rev - 2 * s, gauge.y - 3 * s, 4 * s, gauge.height + 6 * s), Color.white);
             }
             ry += 20 * s;
-            GUI.Label(new Rect(rx, ry, rw, 22 * s), e.Spooling ? "shifting..." : EngineCore.Continuous ? "HOLD Q rev, E shift: hotter = more bars    F / Esc step out" : "HOLD Q rev, E shift    HOLD F ship    V vent", lab);
+            GUI.Label(new Rect(rx, ry, rw, 22 * s), e.Spooling ? "shifting..." : EngineCore.Continuous ? $"HOT LOAD {e.HotLoad}   Q + E charge   HOLD F ship it   tap F / Esc step out" : "HOLD Q rev, E shift    HOLD F ship    V vent", lab);
             if (en.ShipHold > 0) Bar(new Rect(rx, ry + 22 * s, rw, 8 * s), en.ShipHold, new Color(0.4f, 1f, 0.5f));
 
             // combo pop over the panel

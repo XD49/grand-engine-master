@@ -227,9 +227,59 @@ namespace GrandEngine
         public static float SmeltRed => SK("smelt_heat_red", 80f);
         public bool SmeltInRed => Heat >= SmeltRed;
         public float HeatFrac => Mathf.Clamp01((Heat - SmeltIdle) / Mathf.Max(1f, SmeltRed - SmeltIdle));
-        public float SmeltSpeedNow => (SmeltInRed ? SK("smelt_speed_red", 2.5f) : Mathf.Lerp(SK("smelt_speed_idle", 0.5f), SK("smelt_speed_hot", 2f), HeatFrac)) * GameState.SmeltSpeed * EngineTree.SmeltMult;
-        public float SmeltYieldNow => SmeltInRed ? SK("smelt_yield_red", 1.75f) : Mathf.Lerp(1f, SK("smelt_yield_hot", 1.5f), HeatFrac);
-        public float SmeltFuelNow => SmeltInRed ? SK("smelt_fuel_red", 2.5f) : Mathf.Lerp(1f, SK("smelt_fuel_hot", 2f), HeatFrac);
+        // v3 (director, Sat 5 Dec): REV = CHARGE, SHIP = RELEASE. The smelter always runs at the base speed (smelt_speed_idle);
+        // revving no longer changes it live. The heat above idle is the HOT LOAD (stored energy). A ship (hold F) moves it down
+        // into the smelter: a boost window k (0..1 = the charge, red = the red speeds) that fades to 0 over smelt_boost_s.
+        // A meltdown before the ship loses the charge; base smelting carries on. You can charge again at once.
+        float boostK, boostT; bool boostRed;
+        static float BoostS => Mathf.Max(1f, SK("smelt_boost_s", 150f));
+        public float BoostNow => boostK > 0f ? boostK * Mathf.Clamp01(1f - boostT / BoostS) : 0f;
+        public float BoostLeft => boostK > 0f ? Mathf.Max(0f, BoostS - boostT) : 0f;
+        public bool BoostRed => boostRed && BoostNow > 0f;
+        static float SpeedAt(float k, bool red) => Mathf.Lerp(SK("smelt_speed_idle", 0.5f), red ? SK("smelt_speed_red", 2.5f) : SK("smelt_speed_hot", 2f), k);
+        static float YieldAt(float k, bool red) => Mathf.Lerp(1f, red ? SK("smelt_yield_red", 1.75f) : SK("smelt_yield_hot", 1.5f), k);
+        static float FuelAt(float k, bool red) => Mathf.Lerp(1f, red ? SK("smelt_fuel_red", 2.5f) : SK("smelt_fuel_hot", 2f), k);
+        public float SmeltSpeedNow => SpeedAt(BoostNow, BoostRed) * GameState.SmeltSpeed * EngineTree.SmeltMult;
+        public float SmeltYieldNow => YieldAt(BoostNow, BoostRed);
+        public float SmeltFuelNow => FuelAt(BoostNow, BoostRed);
+        // the bars a boost window from charge k0 is worth over base smelting (if the trays keep up)
+        static int LoadBars(float k0, bool red)
+        {
+            if (k0 <= 0.005f) return 0;
+            const int N = 30; float sum = 0f, barS = Mathf.Max(0.1f, SK("smelt_bar_s", 3.2f));
+            for (int i = 0; i < N; i++) { float k = k0 * (1f - (i + 0.5f) / N); sum += SpeedAt(k, red) * YieldAt(k, red) - SpeedAt(0f, red); }
+            return Mathf.RoundToInt(sum * BoostS / N / barS * GameState.SmeltSpeed * EngineTree.SmeltMult);
+        }
+        public float ChargeNow => SmeltInRed ? 1f : HeatFrac;
+        public int HotLoad => LoadBars(ChargeNow, SmeltInRed);
+        public int BoostBarsLeft => LoadBars(BoostNow, BoostRed);
+        public int SmeltShips, SmeltMelts;
+        void ContinuousShip()
+        {
+            int m0 = SmeltMelts;
+            if (spooling) SettleSpool();
+            if (SmeltMelts != m0 || State != EngineState.Burning) return; // the shift it was on melted it: nothing to ship
+            float k = ChargeNow; bool red = SmeltInRed; int bars = HotLoad;
+            if (k <= 0.01f) { Flash?.Invoke("NO HOT LOAD   rev it (Q + E) to charge, then hold F to ship", new Color(1f, 0.7f, 0.35f)); return; }
+            float now = BoostNow;
+            boostRed = red || (boostRed && now > 0f); boostK = Mathf.Min(1f, now + k); boostT = 0f;
+            Heat = SmeltIdle; queuedShift = -1; Pushes = 0; SmeltShips++;
+            Flash?.Invoke($"SHIPPED   HOT LOAD {bars} INTO THE SMELTER   speed x{SmeltSpeedNow:0.00}  bars x{SmeltYieldNow:0.00}  fading over {BoostS / 60f:0.#} min", new Color(1f, 0.55f, 0.2f));
+            Telemetry.Log("smelt_ship", "charge", k, "red", red, "hot_load", bars, "boost", boostK);
+        }
+        void ContinuousMelt()
+        {
+            int lost = HotLoad; SmeltMelts++;
+            Power.OnMeltdown(); GameState.Meltdowns++;
+            int wrecked = Blast.Detonate(BlastRadius);
+            float crack = Tune.CrackBase;
+            GameState.Integrity = Mathf.Max(0, GameState.Integrity - crack);
+            Heat = SmeltIdle; spooling = false; queuedShift = -1; Pushes = 0;
+            grace = RedStart + GraceNow; limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow))); // a new hidden limit for the next charge
+            Telemetry.Log("smelt_melt", "lost", lost, "crack", crack, "wrecked", wrecked, "integrity", GameState.Integrity);
+            Flash?.Invoke($"MELTDOWN   the HOT LOAD ({lost} bars) is lost   -{crack:0}%   the smelter carries on", new Color(1f, 0.3f, 0.2f));
+            if (GameState.Integrity <= 0) Shift.I?.EngineDark();
+        }
         public int BarsPerMinNow => Mathf.RoundToInt(60f / Mathf.Max(0.1f, SK("smelt_bar_s", 3.2f)) * SmeltSpeedNow * SmeltYieldNow * Mathf.Max(1, Knobs.GetI("smelt_slots", 1)));
         public static float SmeltStep(int grade) => grade == 0 ? SK("smelt_step_short", 4f) : grade == 1 ? SK("smelt_step_clean", 10f) : grade == 2 ? SK("smelt_step_perfect", 15f) : SK("smelt_step_over", 22f);
         void SmeltPauseSet(string why)
@@ -248,6 +298,7 @@ namespace GrandEngine
         {
             // Noise per minute: a floor + the heat (x1.5 in the red); shifts and bars add theirs where they happen
             Noise((SK("smelt_noise_floor", 2f) + SK("smelt_noise_heat", 8f) * HeatFrac * (SmeltInRed ? 1.5f : 1f)) * dt / 60f);
+            if (boostK > 0f) { boostT += dt; if (boostT >= BoostS) { boostK = 0f; boostRed = false; Flash?.Invoke("THE BOOST IS SPENT   back to base smelting", new Color(1f, 0.7f, 0.35f)); } }
             toastT += dt;
             if (toastT >= SK("smelt_toast_s", 60f))
             {
@@ -769,7 +820,7 @@ namespace GrandEngine
         public static System.Action<EngineCore> LeverShipped;
         public void Ship()
         {
-            if (Continuous && State == EngineState.Burning) { Flash?.Invoke("THE ENGINE SMELTS ON ITS OWN   rev it (Q + E) to run it hotter", new Color(1f, 0.7f, 0.35f)); return; } // throwaway test
+            if (Continuous && State == EngineState.Burning) { ContinuousShip(); return; } // throwaway test v3: the ship releases the hot load
             bool was = State == EngineState.Burning;
             Ship(false);
             if (was && State == EngineState.Report) LeverShipped?.Invoke(this);
@@ -826,6 +877,7 @@ namespace GrandEngine
         void CheckMelt()
         {
             if (!Running || Heat < limit) return;
+            if (Continuous) { ContinuousMelt(); return; } // throwaway test v3: the charge is lost, the smelter carries on
             long salvage = Mathf.RoundToInt(Fuel * Tune.SalvageShare);
             long repair = Mathf.RoundToInt(Fuel * Tune.RepairShare);
             Power.OnMeltdown();

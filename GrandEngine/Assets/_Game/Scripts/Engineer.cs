@@ -148,7 +148,7 @@ namespace GrandEngine
             if (In.Down(K.Overdrive) && eng.State == EngineState.Report) Cmds.CloseReport();
             if (EngineCore.Continuous) // throwaway smelter test: step in / out of the rev view
             {
-                if (Seated && (!eng.Running || Fight.On || !near || In.Down(K.Esc))) Seated = false;
+                if (Seated && ((!eng.Running && !Cmds.IsPending(CmdKind.Ignite)) || Fight.On || !near || In.Down(K.Esc))) Seated = false; // the ignite lights on the next sim step
                 if (!Seated && qRev) { if (eng.Revving) eng.CancelRev(); qRev = false; }
             }
             // Engine Draft 1 left hand: hold Q for gas, press E to shift; let go of Q without E and the revs just fall back
@@ -163,7 +163,7 @@ namespace GrandEngine
             // F: hold at the engine to ignite; hold during a burn to ship.
             if (In.Down(K.Ignite))
             {
-                if (EngineCore.Continuous && eng.Running) { if (Seated) Seated = false; else if (near && !Fight.On) Seated = true; } // throwaway smelter test: F steps in / out
+                if (EngineCore.Continuous && eng.Running) { if (Seated) { holding = true; ShipHold = 0; } else if (near && !Fight.On) Seated = true; } // throwaway smelter test: F steps in; seated, tap F steps out, hold F ships
                 else if (eng.State == EngineState.Report) Cmds.CloseReport();
                 else if ((eng.State == EngineState.Idle && near && eng.CanIgnite) || eng.Running) { holding = true; ShipHold = 0; }
                 else if (eng.State == EngineState.Idle && near && eng.IgniteBlock != "") eng.Flash?.Invoke(eng.IgniteBlock, new Color(1f, 0.6f, 0.3f)); // bug 6: say why
@@ -171,7 +171,8 @@ namespace GrandEngine
             if (holding)
             {
                 bool idle = eng.State == EngineState.Idle;
-                if (!In.Held(K.Ignite) || eng.State == EngineState.Report || (idle && !near)) { holding = false; ShipHold = 0; }
+                if (EngineCore.Continuous && !idle && (!Seated || Fight.On)) { holding = false; ShipHold = 0; }
+                else if (!In.Held(K.Ignite) || eng.State == EngineState.Report || (idle && !near)) { if (EngineCore.Continuous && !idle && ShipHold < 1f) Seated = false; holding = false; ShipHold = 0; } // smelter test: a short tap steps out
                 else
                 {
                     ShipHold += Time.deltaTime / Tune.ShipHold;
