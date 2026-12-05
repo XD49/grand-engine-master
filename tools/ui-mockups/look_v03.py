@@ -232,8 +232,9 @@ def needle_dial(d, cx, cy, r, val, vmax=125, mark=100, dead=False):
     a = math.radians(180 + 180 * mark / vmax)
     d.line([(cx + (r + 5) * math.cos(a), cy + (r + 5) * math.sin(a)), (cx + (r - 16) * math.cos(a), cy + (r - 16) * math.sin(a))], fill=BONE, width=4)
     d.text((cx + (r + 16) * math.cos(a), cy + (r + 16) * math.sin(a)), "100", font=fd(14, 800), fill=BONE, anchor="mm")
-    a = math.radians(180 + 180 * min(val, vmax) / vmax)
-    d.line([(cx, cy), (cx + (r - 6) * math.cos(a), cy + (r - 6) * math.sin(a))], fill=(120, 116, 108) if dead else BONE, width=3)
+    if val is not None:
+        a = math.radians(180 + 180 * min(val, vmax) / vmax)
+        d.line([(cx, cy), (cx + (r - 6) * math.cos(a), cy + (r - 6) * math.sin(a))], fill=(120, 116, 108) if dead else BONE, width=3)
     d.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=(132, 100, 52), outline=INK)
     d.line([(cx - r - 6, cy), (cx + r + 6, cy)], fill=INK, width=2)
 
