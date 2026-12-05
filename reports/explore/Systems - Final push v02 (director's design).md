@@ -87,11 +87,11 @@ This uses today's engine: the red band, the hidden limit inside it, and push ste
 | ~3:00 | **F2 · A face falls** | Raiders break a face; it stops (−25% base) | **Not your pull.** The first Hand leaves its slot and cranks it (§4) |
 | 3:20 | 5 | 1 Old Knocker (it breaks walls), 2 Knockers, 3 Stokers | ~4:00: the walls open |
 | 4:10 | 6 | A pack of 6 Kindlers comes **to the lever**, plus 150 Swarf | ~4:50: you fight *at* the lever, so revving and fighting overlap |
-| *4:30* | *option* | *One Ladle climbs out of a burst pit: the Titan moment of every extraction. 1 Bronze (spare). The Lead's call: the Founder is dead by S3.12, so a Ladle is the only Titan left* | *It goes for a face* |
+| 4:30 | **The Titan** (Lead call 12-06: IN) | One Ladle climbs out of a burst pit: the Titan moment of every extraction. 1 Bronze (spare). The Founder is dead by S3.12, so a Ladle is the only Titan left | It goes for a face |
 | 5:00 | 7 · **Everything** | Swarf to the cap, 4 Whistles, 2 Old Knockers, 4 Stokers, Kindlers | Hold to the end. In the last minute, the Knockers you left alive out in the world strike in time with your engine (sound only) |
 | 6:00+ | **Overtime** | If the bar isn't full yet: wave 7 again every 40 s, +15% each time | Every pull costs more |
 
-- **The Founder doesn't join;** it's dead by S3.12, and the bible says there's only one.
+- **The Founder doesn't join;** it's dead by S3.12, and the bible says there's only one. The 4:30 Ladle is the Titan.
 - **Swarf cap:** ~60 live bodies; more wake as some die. Counts are totals per wave.
 - **Wave size scales with the Hands you have:** about +10% enemies per 4 Hands over 12, so a big crew doesn't make it easy.
 
@@ -137,11 +137,12 @@ Then the playtest question is: **does an 85% factory feel hard-but-fair, and doe
 ---
 
 ## 6. Open
-- The Ladle option at 4:30 (the Lead's call).
-- ~~**The red-line choice:** does it live here?~~ **Agreed with the GM (12-06): it is the last input, after the bar fills.**
+- ~~The Ladle at 4:30~~ **Lead call 12-06: IN.**
+- **The red-line choice (GM picked this version, 12-06; bible §7):** the last input, after the bar fills.
   - When the bar fills, the waves freeze (the Witness's tick fills the sky), and the needle sits on the red line for a **10 s window**.
   - **Stop:** shift down. The world engine runs governed, and the open game starts at its normal level.
   - **Push past:** hold the rev through the red line for 3 s. In this window the hidden limit can't stall you, so it's a choice, never an accident. The open game then starts harder (raids +1 step, COLD timer −20%) **and richer** (warm ring +25%, engine output +15%), so overrun is a real trade, not just a challenge mode.
   - If the window runs out with no input, that counts as stop.
   - Stalls during the push itself never count as the choice.
-- Does each push's base use a snapshot of the factory, or the live buses? I propose **live**, so the Siphons on the feed matter.
+- ~~Snapshot or live base?~~ **Lead call 12-06: LIVE buses**, so the Siphons on the feed matter.
+- **Red-line choice: settled 12-06, the GM picked the 10 s window after the fill** (above). **Fail = scar and retry** (GM: each scar shows on the face like a new carving), and everything kneels **to the Engine**, facing past you (bible §7).
