@@ -55,7 +55,7 @@ Systems, Sat 5 Dec. Brief: the Lead, approved by the director. It replaces v01's
 - **The burst-out:** if any player comes within ~10 m, the whole ring **lunges out at once** (one shared 0.35 s tell: hiss + glow), then reforms. Rushing the master is punished, and a good dodge on the tell opens it wide.
 - **Timing:** it lasts 4-6 s, then ends (the guards rejoin the cycle), then a cool-down before it can fire again.
 - **Why (bees):** a hit hive balls its defenders round the queen and the nest and stings out at anything that comes close. Here that becomes a readable puzzle: hole, flank, or bait the burst and dodge.
-- **Knobs:** `master_guard_share` 0.33, `master_guard_m` 3.5, `master_guard_s_min` / `_max` 4 / 6, `master_guard_cd_s` 8, `master_guard_block` 1 (guards stop shots), `master_guard_bite` 0 (no attacks while guarding), `master_burst_m` 10, `master_burst_tell_s` 0.35, `master_burst_reform_s` 1.5, `master_guard_bunch` 0.6 (share of the ring on the shooter's side).
+- **Knobs:** `master_guard_share` 0.33, `master_guard_m` 3.5, `master_guard_s_min` / `_max` 4 / 6, `master_guard_cd_s` 8, `master_guard_block` 1 (guards stop shots), `master_guard_bite` 0 (no attacks while guarding), `master_burst_m` 10, `master_burst_tell_s` 0.35, `master_burst_reform_s` 1.5, `master_guard_bunch` 0.6 (share of the ring on the shooter's side), `master_guard_turn_dps` 25 (the ring turns toward the shooter at only 25°/s: a slow turn keeps the open side reachable, so a sprint round it finds the gap).
 - **Bot check:** the bot hits the master during a shield in ≥ 40% of shields (it holes or flanks); burst-outs dodged ≥ 50%.
 
 ### 3.3 What happens on its death
@@ -88,6 +88,7 @@ Systems, Sat 5 Dec. Brief: the Lead, approved by the director. It replaces v01's
 | `master_order_s` / `master_tell_s` | 5 / 0.6 | |
 | `master_guard_share` / `master_guard_s_min`-`_max` / `master_guard_m` / `master_guard_cd_s` | 0.33 / 4-6 / 3.5 / 8 | the living shield (§3.2) |
 | `master_guard_block` / `master_guard_bite` / `master_guard_bunch` | 1 / 0 / 0.6 | guards stop shots, don't bite, bunch toward the shooter |
+| `master_guard_turn_dps` | 25 | a slow ring turn keeps the open side reachable |
 | `master_burst_m` / `master_burst_tell_s` / `master_burst_reform_s` | 10 / 0.35 / 1.5 | the burst-out |
 | `master_rush_s` / `master_rush_mult` | 3 / 1.15 | |
 | `master_split_m` / `master_split_s` | 18 / 2 | |
