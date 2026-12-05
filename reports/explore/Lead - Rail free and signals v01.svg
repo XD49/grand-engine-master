@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="1920" viewBox="0 0 1400 960" font-family="Arial, Helvetica, sans-serif">
+<rect width="1400" height="960" fill="#FFFFFF"/>
+<text x="20" y="30" font-size="17" font-weight="bold" fill="#2C2C2A">Heavy rail anywhere + signals, and how trains get out of the crater (ideation, not locked) - Lead, 5 Dec</text>
+<text x="20" y="62" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">1. PLAN: heavy track anywhere (one quarter of the map, not to scale)</text>
+<rect x="20" y="72" width="680" height="520" rx="10" fill="#E9E4D6"/>
+<path d="M20 72 L360 72 Q330 250 180 330 Q100 370 20 360 Z" fill="#D7E3CF" stroke="#BA7517" stroke-width="5"/>
+<rect x="20" y="128" width="680" height="28" fill="#CFCABB" stroke="#8A867B" stroke-dasharray="5 3"/>
+<text x="560" y="122" font-size="11" fill="#5F5E5A" text-anchor="start" >arm (buried)</text>
+<circle cx="500" cy="142" r="26" fill="#D3CFC2" stroke="#3F3E3A"/>
+<text x="500" y="110" font-size="11" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Head 2</text>
+<rect x="44" y="120" width="40" height="40" fill="#EF9F27" stroke="#854F0B" stroke-width="1.5"/>
+<text x="90" y="176" font-size="11" fill="#2C2C2A" text-anchor="start" font-weight="bold">Home</text>
+<path d="M84 142 L280 142" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/><path d="M84 142 L280 142" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-dasharray="7 5"/>
+<path d="M280 142 L500 142" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-dasharray="3 3"/>
+<path d="M500 168 L500 250 Q500 290 540 310 L660 370" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/><path d="M500 168 L500 250 Q500 290 540 310 L660 370" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-dasharray="7 5"/>
+<path d="M500 250 Q490 330 420 380 L300 470" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/><path d="M500 250 Q490 330 420 380 L300 470" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-dasharray="7 5"/>
+<path d="M64 160 L64 300 Q70 360 150 380" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/><path d="M64 160 L64 300 Q70 360 150 380" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-dasharray="7 5"/>
+<path d="M150 380 L300 470 L460 540 L640 560" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/><path d="M150 380 L300 470 L460 540 L640 560" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-dasharray="7 5"/>
+<ellipse cx="660" cy="360" rx="34" ry="24" fill="#A9D9CF" stroke="#0F6E56"/>
+<text x="660" y="400" font-size="11" fill="#0F6E56" text-anchor="middle" font-weight="bold">Radiator mine</text>
+<circle cx="650" cy="556" r="26" fill="#BFB7A6" stroke="#BA7517" stroke-width="2"/>
+<text x="640" y="525" font-size="11" fill="#854F0B" text-anchor="middle" font-weight="bold">crater mine</text>
+<circle cx="300" cy="470" r="16" fill="none" stroke="#7F77DD" stroke-width="2" stroke-dasharray="3 2"/>
+<text x="205" y="500" font-size="11" fill="#3C3489" text-anchor="start" font-weight="bold">junction</text>
+<circle cx="258" cy="446" r="6" fill="#378ADD" stroke="#2C2C2A" stroke-width="1.2"/>
+<circle cx="206" cy="412" r="6" fill="#378ADD" stroke="#2C2C2A" stroke-width="1.2"/>
+<circle cx="340" cy="492" r="6" fill="#2E9D5A" stroke="#2C2C2A" stroke-width="1.2"/>
+<circle cx="412" cy="410" r="6" fill="#E24B4A" stroke="#2C2C2A" stroke-width="1.2"/>
+<rect x="336" y="418" width="48" height="14" rx="3" fill="#993C1D" transform="rotate(-37 360 425)"/>
+<rect x="146" y="388" width="48" height="14" rx="3" fill="#5F5E5A" transform="rotate(25 170 395)"/>
+<text x="395" y="410" font-size="11" fill="#2C2C2A" text-anchor="start" ></text>
+<circle cx="280" cy="118" r="11" fill="#378ADD"/><text x="280" y="122.5" font-size="12.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<circle cx="526" cy="205" r="11" fill="#378ADD"/><text x="526" y="209.5" font-size="12.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+<circle cx="46" cy="290" r="11" fill="#378ADD"/><text x="46" y="294.5" font-size="12.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<g font-size="12" fill="#2C2C2A">
+<circle cx="40" cy="612" r="6" fill="#2E9D5A" stroke="#2C2C2A" stroke-width="1.2"/>
+<text x="54" y="616" font-size="12" fill="#2C2C2A" text-anchor="start" >block signal: one train per block (green = free, red = taken)</text>
+<circle cx="40" cy="634" r="6" fill="#378ADD" stroke="#2C2C2A" stroke-width="1.2"/>
+<text x="54" y="638" font-size="12" fill="#2C2C2A" text-anchor="start" >chain signal: wait before a junction until the way through is free</text>
+<line x1="30" y1="658" x2="52" y2="658" stroke="#2C2C2A" stroke-width="6" stroke-dasharray="3 3"/>
+<text x="60" y="662" font-size="12" fill="#2C2C2A" text-anchor="start" >track inside the arm (a tunnel under the land)</text>
+</g>
+<text x="730" y="62" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">2. SIDE VIEW: the rim, cut through (heights are a first guess)</text>
+<rect x="730" y="72" width="650" height="400" rx="10" fill="#F4F2EC"/>
+<rect x="730" y="72" width="650" height="120" rx="10" fill="#EAF2F9"/>
+<path d="M730 350 L930 350 Q960 345 980 300 L1010 190 Q1030 162 1060 170 Q1090 200 1120 200 L1380 200 L1380 472 L730 472 Z" fill="#C9B79A" stroke="#7A6A50" stroke-width="1.5"/>
+<path d="M730 350 L930 350" stroke="#3B6D11" stroke-width="3"/>
+<text x="780" y="340" font-size="11" fill="#3B6D11" text-anchor="start" font-weight="bold">crater floor</text>
+<text x="1250" y="192" font-size="11" fill="#5C3D0E" text-anchor="start" font-weight="bold">outside ground</text>
+<text x="1062" y="160" font-size="11" fill="#854F0B" text-anchor="middle" font-weight="bold">rim</text>
+<line x1="1395" y1="200" x2="1395" y2="350" stroke="#5F5E5A"/>
+<text x="1392" y="280" font-size="10" fill="#5F5E5A" text-anchor="end" >~40 m</text>
+<rect x="730" y="350" width="650" height="44" fill="#9C9A92" stroke="#3F3E3A" stroke-width="1.2"/>
+<rect x="930" y="356" width="450" height="32" fill="#4A4945"/>
+<path d="M740 372 L1370 372" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/><path d="M740 372 L1370 372" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-dasharray="7 5"/>
+<rect x="846" y="365" width="48" height="14" rx="3" fill="#993C1D" transform="rotate(0 870 372)"/>
+<rect x="1086" y="365" width="48" height="14" rx="3" fill="#993C1D" transform="rotate(0 1110 372)"/>
+<text x="745" y="412" font-size="11" fill="#FFFFFF" text-anchor="start" >arm casing: roof blown off inside the crater, whole under the land</text>
+<rect x="1250" y="200" width="70" height="150" fill="#7E7C75" stroke="#3F3E3A" stroke-width="1.2"/><rect x="1262" y="200" width="46" height="150" fill="#5F5E5A"/>
+<rect x="1262" y="262" width="46" height="16" fill="#D85A30"/><rect x="1265" y="248" width="40" height="12" rx="2" fill="#993C1D"/>
+<rect x="1240" y="186" width="90" height="16" fill="#D3CFC2" stroke="#3F3E3A"/>
+<text x="1285" y="182" font-size="11" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Head</text>
+<path d="M1322 280 l8 -10 l8 10" fill="none" stroke="#D85A30" stroke-width="2"/><path d="M1330 270 v34" stroke="#D85A30" stroke-width="2"/>
+<path d="M940 348 L985 290 L955 270 L1000 215 L1020 180" fill="none" stroke="#2C2C2A" stroke-width="3.5" stroke-dasharray="6 3"/>
+<path d="M1000 300 L1180 300 Q1200 300 1215 270 L1230 205" fill="none" stroke="#2C2C2A" stroke-width="4"/>
+<path d="M1000 300 L1180 300" fill="none" stroke="#7F77DD" stroke-width="10" opacity="0.35"/>
+<circle cx="860" cy="330" r="11" fill="#378ADD"/><text x="860" y="334.5" font-size="12.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<circle cx="1345" cy="240" r="11" fill="#378ADD"/><text x="1345" y="244.5" font-size="12.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+<circle cx="935" cy="255" r="11" fill="#378ADD"/><text x="935" y="259.5" font-size="12.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<circle cx="1100" cy="288" r="11" fill="#7F77DD"/><text x="1100" y="292.5" font-size="12.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="730" y="500" font-size="14" fill="#378ADD" text-anchor="start" font-weight="bold">HOW TRAINS GET OUT OF THE CRATER</text>
+<circle cx="742" cy="520" r="11" fill="#378ADD"/><text x="742" y="524.5" font-size="12.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="760" y="524" font-size="12.5" fill="#2C2C2A" text-anchor="start" font-weight="bold">Through the arm (the natural way).</text>
+<text x="760" y="524" font-size="12.5" fill="#2C2C2A"><tspan font-weight="bold">Through the arm (the natural way).</tspan> The arm is level. In the crater its roof is gone; outside it is a tunnel</text>
+<text x="760" y="543" font-size="12" fill="#2C2C2A" text-anchor="start" >under the land. Track inside it runs out under the rim, no climbing.</text>
+<circle cx="742" cy="558" r="11" fill="#378ADD"/><text x="742" y="562.5" font-size="12.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="760" y="562" font-size="12.5" fill="#2C2C2A" text-anchor="start" font-weight="bold">Piston lifts at the Heads.</text>
+<text x="760" y="562" font-size="12.5" fill="#2C2C2A"><tspan font-weight="bold">Piston lifts at the Heads.</tspan> A cylinder is a shaft: its piston lifts a wagon to the surface. This links</text>
+<text x="760" y="581" font-size="12" fill="#2C2C2A" text-anchor="start" >the arm tunnel to your lines up top. Engine-powered, slow, high load.</text>
+<circle cx="742" cy="596" r="11" fill="#378ADD"/><text x="742" y="600.5" font-size="12.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="760" y="600" font-size="12.5" fill="#2C2C2A" text-anchor="start" font-weight="bold">Ramps cut in the rim wall.</text>
+<text x="760" y="600" font-size="12.5" fill="#2C2C2A"><tspan font-weight="bold">Ramps cut in the rim wall.</tspan> Build anywhere, but a train climbs slowly, so a ramp up ~40 m is long</text>
+<text x="760" y="619" font-size="12" fill="#2C2C2A" text-anchor="start" >(switchbacks). Best at low spots like the Overflow gap.</text>
+<circle cx="742" cy="634" r="11" fill="#7F77DD"/><text x="742" y="638.5" font-size="12.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="760" y="638" font-size="12.5" fill="#2C2C2A" text-anchor="start" font-weight="bold">Bored tunnels (late tech).</text>
+<text x="760" y="638" font-size="12.5" fill="#2C2C2A"><tspan font-weight="bold">Bored tunnels (late tech).</tspan> Short, straight, expensive. The pro way once you can afford it.</text>
+<text x="730" y="665" font-size="12" fill="#5F5E5A" text-anchor="start" >The story gate stays: the arm tunnel mouth is sealed until you climb out</text>
+<text x="730" y="682" font-size="12" fill="#5F5E5A" text-anchor="start" >at the end of Side 2. After that, rail can follow.</text>
+<rect x="20" y="690" width="1360" height="255" rx="10" fill="#F3F1FC" stroke="#7F77DD"/>
+<text x="36" y="716" font-size="14" fill="#3C3489" text-anchor="start" font-weight="bold">MY VIEW: yes, it can work. What it costs:</text>
+<text x="36" y="744" font-size="13" fill="#2C2C2A"><tspan font-weight="bold">Player:</tspan> signals are the most loved and the most feared part of Factorio. Many players stop the game at their first train jam.</text>
+<text x="36" y="768" font-size="13" fill="#2C2C2A"><tspan font-weight="bold"></tspan> Our frame is a factory ~4x lighter, with fewer chores. Full signals pull the other way, so they need help:</text>
+<text x="36" y="792" font-size="13" fill="#2C2C2A"><tspan font-weight="bold">Help:</tspan> a simple start (one train on one line needs no signals), a block-colour view, junctions that come with their signals placed,</text>
+<text x="36" y="816" font-size="13" fill="#2C2C2A"><tspan font-weight="bold"></tspan> and a clear warning when a train is stuck. Then signals are depth for players who want it, not a wall for everyone.</text>
+<text x="36" y="840" font-size="13" fill="#2C2C2A"><tspan font-weight="bold">Raids:</tspan> a free network is long and open: raiders can cut it anywhere. Good for the fighting half, but the rail must be repairable fast.</text>
+<text x="36" y="864" font-size="13" fill="#2C2C2A"><tspan font-weight="bold">Coder 1:</tspan> the biggest system after the factory: route finding, blocks, jams, and co-op sync. Weeks of work, after Milestone 1.</text>
+<text x="36" y="888" font-size="13" fill="#2C2C2A"><tspan font-weight="bold">Land:</tspan> free track needs flat-ish ground. The crater, rim and Heads give natural bottlenecks, which is good: places worth fighting over.</text>
+<text x="36" y="912" font-size="13" fill="#2C2C2A"><tspan font-weight="bold">Pick:</tspan> heavy track anywhere + signals, with the helps above; the arm tunnels and piston lifts as the cheap, natural ways out.</text>
+</svg>

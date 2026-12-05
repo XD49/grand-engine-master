@@ -1,0 +1,46 @@
+---
+name: enemy-redo
+description: "12-06 the director wants the enemy looks and concept redone under Lead supervision and wants to steer it; roster survey result, contradictions, gaps"
+metadata:
+  type: project
+---
+
+On 2026-12-06 the director said they have a problem with the enemy looks and concept from the last draft, asked for a redo "with your supervision, so we have the full images", asked the Lead to check every enemy type, and then said "i want to steer it". This lifts [[no-new-enemy-art]] for the redo.
+
+**State (12-06 ~13:30):** the Lead asked what bothers them (look, what the enemies should be, which to keep, a reference). Waiting for the steer. Nothing briefed to the Art Director yet.
+
+**Roster found by the survey:**
+- In code: Siphon (class Gleaner), Glowplug (Hunter), Knocker (Brute) + Knocker v2 spec, Swarmling (Swarm.cs), Swarm master (Fight Gym only), Sump (Nest.cs).
+- On the Coder 2 branch, live raids off: Caller, ranged raider.
+- Spec only: Deadblock (old name Seizer), Old Knocker (a 1.4x Knocker, drops Crank pins).
+- Name only: Deep kin.
+- Proposed names, not approved: Swarf (Swarmling), Whistle (Caller), Slinger (ranged).
+- Hero images: ArtSource/Creatures/<name>/final_v*/FL_*_hero_*.png (Siphon v02, Glowplug v06, Knocker v04, Seizer v05, Nest v03); grey line-up ArtSource/Creatures/Caller/renders/LD_Raiders_s0_lineup.png.
+
+**Contradictions to settle in the new concept:**
+- Siphons: decided lore = machines (lost tenders), but storyline S1.12 says "they were people once".
+- Deep kin: Knockers below ground vs the Deadblock's kin; roadmap v06 says Bronze.
+- Deadblock: drops (v06 = 1 Bronze), size (crawler 3.5 m back vs "8-10 m tall"), an old doc still has it guarding nests.
+- Knocker: herald with nest 1 (old) vs natural, never in Home, raids from step 3 (v06 wins).
+- The Caller's amber glow breaks "amber = Siphon".
+
+**Gaps:** no look for Old Knocker, Deep kin, Swarm master, Swarmling; the N, E and W arm ends have no enemy; why they kneel is unanswered.
+
+**How to apply:** once the director steers, write ONE enemy concept (v06 roadmap wins on conflicts), have the Art Director draw the full line-up at one scale, review, present.
+
+Related: [[storyline-v04-in-flight]], [[lead-decides-then-presents]], [[story-tone-silent-hill]].
+
+**THE DIRECTOR'S STEER (12-06 ~14:30), in their words, shortened:**
+- The old enemies "don't feel like they came from the same universe": a theme, a brainstormed name and a look thrown on. "No origin, no ecosystem, where they came from, what they do and why, and how it makes the gameplay fun."
+- Feeling: Dark Souls / Elden Ring. A world that existed for a very long time without us, with its own ecosystem tied to the main story; everyone has their own story. A dark dystopian world: "a soulslike game with guns and a cool engine", a "mechanical dystopian nightmare of the engine world".
+- Raid and expedition gameplay reference Helldivers: hordes, run and survive in a harsh nightmare.
+- What they are: "I was thinking machine, but anything is possible for now."
+- Likes: the SWARM (image: riding the train, standing on its roof, shooting a swarm that chases it); very hard enemies like the Helldivers Charger (= our Knocker) and the Bile Titan (= our Deadblock, which "is not working at all").
+- Likes myth and colossal things: the Subnautica leviathan feeling.
+- ENDING: does not want the world to turn green with everyone happy. "This world is brutal and we just survive it." It must not copy Frostpunk; it needs our own twist.
+
+**Plan (Lead):** GM writes an enemy bible (one origin, one ecosystem, each enemy's duty, story and what it does when we are not there), Systems checks the fun (horde, charger, titan, leviathan, train chase), then the Art Director draws the line-up. The GM also proposes new endings.
+
+**12-06 ~15:00 director confirmed:** settlement parked ("we can even remove the people and find a new story"), the Witness as a silhouette, crude iron cage lamps, storyboards OK. They asked whether the story should change now. Lead lean, sent to the GM as an add-on to the bible job: remove the crowd, keep the brother, the Hands are old tenders of the same origin as the enemies, the Hands stand on the walls in the final push. Proposal only; present with the bible.
+
+**12-06 ~16:45 director approved the naming rule: JOB NAMES.** Every enemy name is the job it did in the Rite, never just an engine part. Glowplug -> Kindler. Keep Siphon, Knocker, Stoker, Whistle, Founder (was Deadblock), Ladle, Tender, the Hands, Swarf, the Witness (the Governor is learned late). Chokes/Tappets/Baffles get job names later. Bible: reports/explore/GM - Enemy bible v01.md; first-look art: reports/explore/enemies/en_v01_sheet_01-03.png (sent to the director; waiting for their reaction, and on ending A and the brother).

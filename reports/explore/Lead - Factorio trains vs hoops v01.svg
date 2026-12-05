@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="2480" viewBox="0 0 1400 1240" font-family="Arial, Helvetica, sans-serif">
+<rect width="1400" height="1240" fill="#FFFFFF"/>
+<text x="20" y="36" font-size="22" fill="#2C2C2A" text-anchor="start" font-weight="bold">How Factorio trains work, in simple words, and how hoops compare (ideation, not locked)</text>
+<text x="20" y="60" font-size="13" fill="#5F5E5A" text-anchor="start" >Sources: the Factorio wiki (train signals tutorial), Factorio dev blog 2024 (2.0 trains), Satisfactory wiki. Lead, 5 Dec.</text>
+<text x="20" y="100" font-size="17" fill="#854F0B" text-anchor="start" font-weight="bold">1. WHAT A FACTORIO PLAYER BUILDS AND LEARNS</text>
+<rect x="20" y="112" width="218" height="190" rx="8" fill="#E9E4D6"/>
+<line x1="89" y1="170" x2="169" y2="170" stroke="#2C2C2A" stroke-width="6"/>
+<text x="32" y="224" font-size="16" fill="#2C2C2A" text-anchor="start" font-weight="bold">Track</text>
+<text x="32" y="248" font-size="14" fill="#2C2C2A" text-anchor="start" >Lay it anywhere. One-way</text>
+<text x="32" y="267" font-size="14" fill="#2C2C2A" text-anchor="start" >or two-way.</text>
+<rect x="248" y="112" width="218" height="190" rx="8" fill="#E9E4D6"/>
+<line x1="317" y1="170" x2="397" y2="170" stroke="#2C2C2A" stroke-width="6"/>
+<rect x="349" y="144" width="16" height="14" rx="2" fill="#378ADD"/>
+<text x="357" y="140" font-size="11" fill="#378ADD" text-anchor="middle" font-weight="bold">stop</text>
+<text x="260" y="224" font-size="16" fill="#2C2C2A" text-anchor="start" font-weight="bold">Train stop</text>
+<text x="260" y="248" font-size="14" fill="#2C2C2A" text-anchor="start" >A named stop. Trains load</text>
+<text x="260" y="267" font-size="14" fill="#2C2C2A" text-anchor="start" >and unload here.</text>
+<rect x="476" y="112" width="218" height="190" rx="8" fill="#E9E4D6"/>
+<line x1="545" y1="170" x2="625" y2="170" stroke="#2C2C2A" stroke-width="6"/>
+<rect x="578" y="142" width="14" height="22" rx="3" fill="#3F3E3A"/><circle cx="585" cy="153" r="5" fill="#2E9D5A"/>
+<text x="488" y="224" font-size="16" fill="#2C2C2A" text-anchor="start" font-weight="bold">Rail signal</text>
+<text x="488" y="248" font-size="14" fill="#2C2C2A" text-anchor="start" >Cuts the track into</text>
+<text x="488" y="267" font-size="14" fill="#2C2C2A" text-anchor="start" >blocks. One train per</text>
+<text x="488" y="286" font-size="14" fill="#2C2C2A" text-anchor="start" >block.</text>
+<rect x="704" y="112" width="218" height="190" rx="8" fill="#E9E4D6"/>
+<line x1="773" y1="170" x2="853" y2="170" stroke="#2C2C2A" stroke-width="6"/>
+<rect x="806" y="142" width="14" height="22" rx="3" fill="#3F3E3A"/><circle cx="813" cy="153" r="5" fill="#378ADD"/>
+<text x="716" y="224" font-size="16" fill="#2C2C2A" text-anchor="start" font-weight="bold">Chain signal</text>
+<text x="716" y="248" font-size="14" fill="#2C2C2A" text-anchor="start" >Before a junction: go only</text>
+<text x="716" y="267" font-size="14" fill="#2C2C2A" text-anchor="start" >if the way OUT is free</text>
+<text x="716" y="286" font-size="14" fill="#2C2C2A" text-anchor="start" >too.</text>
+<rect x="932" y="112" width="218" height="190" rx="8" fill="#E9E4D6"/>
+<rect x="1005" y="140" width="72" height="44" rx="8" fill="#FFFFFF"/>
+<text x="1013" y="158" font-size="11" fill="#2C2C2A" text-anchor="start" >1. Mine</text>
+<text x="1013" y="176" font-size="11" fill="#2C2C2A" text-anchor="start" >2. Smelter</text>
+<text x="944" y="224" font-size="16" fill="#2C2C2A" text-anchor="start" font-weight="bold">Schedule</text>
+<text x="944" y="248" font-size="14" fill="#2C2C2A" text-anchor="start" >Each train's list: go to</text>
+<text x="944" y="267" font-size="14" fill="#2C2C2A" text-anchor="start" >A, wait till full, go to B</text>
+<text x="944" y="286" font-size="14" fill="#2C2C2A" text-anchor="start" >...</text>
+<rect x="1160" y="112" width="218" height="190" rx="8" fill="#E9E4D6"/>
+<rect x="1233" y="140" width="72" height="44" rx="8" fill="#FFFFFF"/>
+<text x="1269" y="168" font-size="18" fill="#7F77DD" text-anchor="middle" font-weight="bold">+ + +</text>
+<text x="1172" y="224" font-size="16" fill="#2C2C2A" text-anchor="start" font-weight="bold">Extras (2.0)</text>
+<text x="1172" y="248" font-size="14" fill="#2C2C2A" text-anchor="start" >Train limits, stop</text>
+<text x="1172" y="267" font-size="14" fill="#2C2C2A" text-anchor="start" >priority, interrupts,</text>
+<text x="1172" y="286" font-size="14" fill="#2C2C2A" text-anchor="start" >circuit wires.</text>
+<text x="20" y="326" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">The player places every signal by hand. The two rules to learn: "rail signal after a junction, chain signal before it", and "signal gaps must fit your longest train".</text>
+<text x="20" y="372" font-size="17" fill="#E24B4A" text-anchor="start" font-weight="bold">2. WHERE FACTORIO PLAYERS GET STUCK (all from the official wiki and forums)</text>
+<rect x="20" y="384" width="332" height="165" rx="8" fill="#E9E4D6"/>
+<line x1="40" y1="454" x2="320" y2="454" stroke="#2C2C2A" stroke-width="6"/>
+<line x1="180" y1="389" x2="180" y2="534" stroke="#2C2C2A" stroke-width="6"/>
+<rect x="133" y="426" width="14" height="22" rx="3" fill="#3F3E3A"/><circle cx="140" cy="437" r="5" fill="#2E9D5A"/>
+<rect x="158.0" y="445" width="44" height="18" rx="3" fill="#993C1D"/>
+<text x="180" y="459" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">A</text>
+<rect x="158.0" y="405" width="44" height="18" rx="3" fill="#5F5E5A"/>
+<text x="180" y="419" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">B</text>
+<g stroke="#E24B4A" stroke-width="4" stroke-linecap="round"><line x1="211" y1="405" x2="229" y2="423"/><line x1="229" y1="405" x2="211" y2="423"/></g>
+<text x="26" y="574" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Only plain signals at a crossing</text>
+<text x="26" y="596" font-size="14" fill="#2C2C2A" text-anchor="start" >A train stops ON the crossing and</text>
+<text x="26" y="615" font-size="14" fill="#2C2C2A" text-anchor="start" >blocks the other line. Fix: chain</text>
+<text x="26" y="634" font-size="14" fill="#2C2C2A" text-anchor="start" >signals.</text>
+<rect x="362" y="384" width="332" height="165" rx="8" fill="#E9E4D6"/>
+<circle cx="522" cy="462" r="62" fill="none" stroke="#2C2C2A" stroke-width="6"/>
+<rect x="504.0" y="391" width="36" height="18" rx="3" fill="#993C1D"/>
+<text x="522" y="405" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">A</text>
+<rect x="564.0" y="469" width="36" height="18" rx="3" fill="#993C1D"/>
+<text x="582" y="483" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">B</text>
+<rect x="450.0" y="483" width="36" height="18" rx="3" fill="#993C1D"/>
+<text x="468" y="497" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">C</text>
+<g stroke="#E24B4A" stroke-width="4" stroke-linecap="round"><line x1="513" y1="453" x2="531" y2="471"/><line x1="531" y1="453" x2="513" y2="471"/></g>
+<text x="368" y="574" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Too many trains on a loop</text>
+<text x="368" y="596" font-size="14" fill="#2C2C2A" text-anchor="start" >Every train waits for the one ahead.</text>
+<text x="368" y="615" font-size="14" fill="#2C2C2A" text-anchor="start" >Fix: fewer trains, or no loop.</text>
+<rect x="704" y="384" width="332" height="165" rx="8" fill="#E9E4D6"/>
+<line x1="724" y1="462" x2="1004" y2="462" stroke="#2C2C2A" stroke-width="6"/>
+<rect x="792.0" y="453" width="44" height="18" rx="3" fill="#993C1D"/>
+<text x="814" y="467" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">A →</text>
+<rect x="892.0" y="453" width="44" height="18" rx="3" fill="#5F5E5A"/>
+<text x="914" y="467" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">← B</text>
+<g stroke="#E24B4A" stroke-width="4" stroke-linecap="round"><line x1="855" y1="423" x2="873" y2="441"/><line x1="873" y1="423" x2="855" y2="441"/></g>
+<text x="710" y="574" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Two-way track with many trains</text>
+<text x="710" y="596" font-size="14" fill="#2C2C2A" text-anchor="start" >Trains meet head on and can't pass.</text>
+<text x="710" y="615" font-size="14" fill="#2C2C2A" text-anchor="start" >Fix: two one-way tracks.</text>
+<rect x="1046" y="384" width="332" height="165" rx="8" fill="#E9E4D6"/>
+<line x1="1066" y1="462" x2="1346" y2="462" stroke="#2C2C2A" stroke-width="6"/>
+<rect x="1139" y="434" width="14" height="22" rx="3" fill="#3F3E3A"/><circle cx="1146" cy="445" r="5" fill="#2E9D5A"/>
+<rect x="1239" y="434" width="14" height="22" rx="3" fill="#3F3E3A"/><circle cx="1246" cy="445" r="5" fill="#D85A30"/>
+<rect x="1161.0" y="453" width="150" height="18" rx="3" fill="#993C1D"/>
+<text x="1236" y="467" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">long train</text>
+<g stroke="#E24B4A" stroke-width="4" stroke-linecap="round"><line x1="1197" y1="415" x2="1215" y2="433"/><line x1="1215" y1="415" x2="1197" y2="433"/></g>
+<text x="1052" y="574" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Blocks shorter than the train</text>
+<text x="1052" y="596" font-size="14" fill="#2C2C2A" text-anchor="start" >A long train hangs into two blocks and</text>
+<text x="1052" y="615" font-size="14" fill="#2C2C2A" text-anchor="start" >blocks both. Fix: space signals out.</text>
+<text x="20" y="690" font-size="17" fill="#3C3489" text-anchor="start" font-weight="bold">3. THE SAME IDEAS, SIDE BY SIDE</text>
+<rect x="20" y="702" width="1360" height="34" fill="#F1EFE8"/>
+<text x="30" y="725" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Idea</text>
+<text x="330" y="725" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Factorio: the PLAYER does it</text>
+<text x="860" y="725" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Hoops: the GAME does it</text>
+<text x="30" y="764" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">One train per piece of track</text>
+<text x="330" y="764" font-size="15" fill="#2C2C2A" text-anchor="start" >Block between two rail signals</text>
+<text x="860" y="764" font-size="15" fill="#2C2C2A" text-anchor="start" >Stretch between two posts, shown by a hoop</text>
+<rect x="20" y="780" width="1360" height="44" fill="#FAF9F5"/>
+<text x="30" y="808" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Who cuts the track up</text>
+<text x="330" y="808" font-size="15" fill="#2C2C2A" text-anchor="start" >You place every signal</text>
+<text x="860" y="808" font-size="15" fill="#2C2C2A" text-anchor="start" >Your posts cut it; junctions are added for you</text>
+<text x="30" y="852" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Safe junctions</text>
+<text x="330" y="852" font-size="15" fill="#2C2C2A" text-anchor="start" >You must use chain signals before them</text>
+<text x="860" y="852" font-size="15" fill="#2C2C2A" text-anchor="start" >Automatic: a train takes all hoops through at once</text>
+<rect x="20" y="868" width="1360" height="44" fill="#FAF9F5"/>
+<text x="30" y="896" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Loop with too many trains</text>
+<text x="330" y="896" font-size="15" fill="#2C2C2A" text-anchor="start" >Jams; you find out later</text>
+<text x="860" y="896" font-size="15" fill="#2C2C2A" text-anchor="start" >The game refuses the train and says why</text>
+<text x="30" y="940" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Long trains</text>
+<text x="330" y="940" font-size="15" fill="#2C2C2A" text-anchor="start" >You space signals to fit them</text>
+<text x="860" y="940" font-size="15" fill="#2C2C2A" text-anchor="start" >Platforms must fit the train (one length rule)</text>
+<rect x="20" y="956" width="1360" height="44" fill="#FAF9F5"/>
+<text x="30" y="984" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Seeing what's wrong</text>
+<text x="330" y="984" font-size="15" fill="#2C2C2A" text-anchor="start" >Read signal colours</text>
+<text x="860" y="984" font-size="15" fill="#2C2C2A" text-anchor="start" >See who holds which hoop; wait reason on the train</text>
+<text x="30" y="1028" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Flexibility / top speed</text>
+<text x="330" y="1028" font-size="15" fill="#2C2C2A" text-anchor="start" >Highest: dense, fast networks</text>
+<text x="860" y="1028" font-size="15" fill="#2C2C2A" text-anchor="start" >A bit lower; late 'automatic post' closes the gap</text>
+<rect x="20" y="1044" width="1360" height="44" fill="#FAF9F5"/>
+<text x="30" y="1072" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Build cost (Coder 1)</text>
+<text x="330" y="1072" font-size="15" fill="#2C2C2A" text-anchor="start" >~4.5-6 weeks (free track)</text>
+<text x="860" y="1072" font-size="15" fill="#2C2C2A" text-anchor="start" >~3.5-4.5 weeks (free track); +1 week on two-tier rail</text>
+<rect x="20" y="1100" width="1360" height="122" rx="10" fill="#F3F1FC" stroke="#7F77DD"/>
+<text x="36" y="1128" font-size="16" fill="#3C3489" text-anchor="start" font-weight="bold">THE KEY POINT</text>
+<text x="36" y="1154" font-size="15" fill="#2C2C2A" text-anchor="start" >Hoops ARE Factorio's system underneath: a stretch is a block, a post is a rail signal, a junction is a chain signal.</text>
+<text x="36" y="1178" font-size="15" fill="#2C2C2A" text-anchor="start" >The only difference is who places them. In Factorio the player places every signal and learns the rules by jamming.</text>
+<text x="36" y="1202" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">With hoops the game places them and stops the jams before they happen. Same machine, easier to drive.</text>
+</svg>

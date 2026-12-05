@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="1640" viewBox="0 0 1400 820" font-family="Arial, Helvetica, sans-serif">
+<rect width="1400" height="820" fill="#FFFFFF"/>
+<text x="20" y="36" font-size="22" fill="#2C2C2A" text-anchor="start" font-weight="bold">Fuel tiers and the melt line: the Systems Designer's draft v01, drawn (not locked)</text>
+<text x="20" y="60" font-size="15" fill="#5F5E5A" text-anchor="start" >The better the fuel burning in the engine, the farther the snow melts, and only melted ground can be built on.</text>
+<rect x="20" y="80" width="680" height="720" rx="10" fill="#EEF3F7"/>
+<circle cx="360" cy="445" r="320.0" fill="none" stroke="#9FB6C8" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="360" y="145.0" font-size="13" fill="#5A7A92" text-anchor="middle" font-weight="bold">opening Primer roar: 250 m, then pulls back in ~90 s</text>
+<circle cx="360" cy="445" r="217.6" fill="#F6D7C2" stroke="#C98B5A" stroke-width="1.5"/>
+<circle cx="360" cy="445" r="166.4" fill="#F8E0C0" stroke="#C98B5A" stroke-width="1.5"/>
+<circle cx="360" cy="445" r="134.4" fill="#FBE9CC" stroke="#C98B5A" stroke-width="1.5"/>
+<circle cx="360" cy="445" r="108.8" fill="#FDF1DA" stroke="#C98B5A" stroke-width="1.5"/>
+<circle cx="360" cy="445" r="83.2" fill="#FFF8EA" stroke="#C98B5A" stroke-width="1.5"/>
+<circle cx="360" cy="445" r="64.0" fill="#FFFFFF" stroke="#C98B5A" stroke-width="1.5"/>
+<text x="366" y="243.4" font-size="12.5" fill="#8A4A1E" text-anchor="start" font-weight="bold">Primer ×4  R 170 m</text>
+<text x="366" y="294.6" font-size="12.5" fill="#8A4A1E" text-anchor="start" font-weight="bold">Spirit ×2.5  R 130 m</text>
+<text x="366" y="326.6" font-size="12.5" fill="#8A4A1E" text-anchor="start" font-weight="bold">Pitch ×1.75  R 105 m</text>
+<text x="366" y="352.2" font-size="12.5" fill="#8A4A1E" text-anchor="start" font-weight="bold">Pressed coal ×1.5  R 85 m</text>
+<text x="366" y="377.8" font-size="12.5" fill="#8A4A1E" text-anchor="start" font-weight="bold">Coal ×1 (start)  R 65 m</text>
+<text x="366" y="397.0" font-size="12.5" fill="#8A4A1E" text-anchor="start" font-weight="bold">Kindling ×0.5  R 50 m</text>
+<circle cx="332" cy="475" r="11" fill="#3F3E3A"/>
+<text x="332" y="503" font-size="12" fill="#2C2C2A" text-anchor="middle" font-weight="bold">first coal (38-50 m)</text>
+<rect x="338" y="431" width="44" height="28" rx="4" fill="#993C1D"/>
+<text x="360" y="450" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">engine</text>
+<text x="40" y="790" font-size="13" fill="#5F5E5A" text-anchor="start" font-weight="bold">Coal ring never freezes below 50 m: the first coal can always be dug by hand.</text>
+<text x="730" y="106" font-size="17" fill="#854F0B" text-anchor="start" font-weight="bold">THE LADDER</text>
+<rect x="730" y="110" width="650" height="40" fill="#FAF6EE"/>
+<text x="740" y="135" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Coal</text>
+<text x="880" y="135" font-size="14" fill="#5F5E5A" text-anchor="start" >start</text>
+<text x="980" y="135" font-size="14" fill="#2C2C2A" text-anchor="start" >the start pile + coal next to the engine</text>
+<text x="740" y="175" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Pressed coal</text>
+<text x="880" y="175" font-size="14" fill="#5F5E5A" text-anchor="start" >~1.5-2 h</text>
+<text x="980" y="175" font-size="14" fill="#2C2C2A" text-anchor="start" >6 coal -> 1 in a Press</text>
+<rect x="730" y="190" width="650" height="40" fill="#FAF6EE"/>
+<text x="740" y="215" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Pitch</text>
+<text x="880" y="215" font-size="14" fill="#5F5E5A" text-anchor="start" >~3.5-4.5 h</text>
+<text x="980" y="215" font-size="14" fill="#2C2C2A" text-anchor="start" >a 2nd resource from far tar seeps (250-500 m)</text>
+<text x="740" y="255" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Spirit</text>
+<text x="880" y="255" font-size="14" fill="#5F5E5A" text-anchor="start" >~6-7 h</text>
+<text x="980" y="255" font-size="14" fill="#2C2C2A" text-anchor="start" >4 Pitch + 1 pressed coal in a Still</text>
+<rect x="730" y="270" width="650" height="40" fill="#FAF6EE"/>
+<text x="740" y="295" font-size="15" fill="#2C2C2A" text-anchor="start" font-weight="bold">Primer</text>
+<text x="880" y="295" font-size="14" fill="#5F5E5A" text-anchor="start" >~9-11 h</text>
+<text x="980" y="295" font-size="14" fill="#2C2C2A" text-anchor="start" >2 Spirit + 2 pressed + a Flask; burns 3 min</text>
+<text x="730" y="345" font-size="17" fill="#3C6E91" text-anchor="start" font-weight="bold">WHEN THE FUEL RUNS OUT (the freeze rule)</text>
+<rect x="730" y="352" width="120" height="36" rx="18" fill="#DCE8F2"/>
+<text x="790" y="375" font-size="14" fill="#2F5C7C" text-anchor="middle" font-weight="bold">45 s grace</text>
+<text x="865" y="375" font-size="14" fill="#2C2C2A" text-anchor="start" >nothing happens yet: time to refill</text>
+<rect x="730" y="404" width="120" height="36" rx="18" fill="#DCE8F2"/>
+<text x="790" y="427" font-size="14" fill="#2F5C7C" text-anchor="middle" font-weight="bold">then 1 m/s</text>
+<text x="865" y="427" font-size="14" fill="#2C2C2A" text-anchor="start" >the melt line creeps in to the next fuel down</text>
+<rect x="730" y="456" width="120" height="36" rx="18" fill="#DCE8F2"/>
+<text x="790" y="479" font-size="14" fill="#2F5C7C" text-anchor="middle" font-weight="bold">frozen</text>
+<text x="865" y="479" font-size="14" fill="#2C2C2A" text-anchor="start" >buildings stay with their items, stop, frost shell; no new building</text>
+<rect x="730" y="508" width="120" height="36" rx="18" fill="#DCE8F2"/>
+<text x="790" y="531" font-size="14" fill="#2F5C7C" text-anchor="middle" font-weight="bold">re-light</text>
+<text x="865" y="531" font-size="14" fill="#2C2C2A" text-anchor="start" >the thaw rolls out at 2 m/s; each building restarts 3 s after</text>
+<text x="730" y="600" font-size="17" fill="#0F6E56" text-anchor="start" font-weight="bold">FAIRNESS RULE</text>
+<text x="730" y="626" font-size="14" fill="#2C2C2A" text-anchor="start" >Each fuel's own chain must fit inside the ring of the fuel below it.</text>
+<text x="730" y="648" font-size="14" fill="#2C2C2A" text-anchor="start" >So a drop never freezes the machines you need to climb back.</text>
+<text x="730" y="690" font-size="17" fill="#B03A2E" text-anchor="start" font-weight="bold">RAIDS</text>
+<text x="730" y="716" font-size="14" fill="#2C2C2A" text-anchor="start" >Siphons go for the fuel feed: cut it -> drop -> freeze.</text>
+<text x="730" y="738" font-size="14" fill="#2C2C2A" text-anchor="start" >Frozen buildings take 1.5x damage.</text>
+<text x="730" y="778" font-size="13" fill="#5F5E5A" text-anchor="start" >Names (Pitch, Spirit, Press, Still, Ember Post) are GM drafts.</text>
+</svg>

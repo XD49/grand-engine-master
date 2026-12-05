@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="1600" viewBox="0 0 1400 800" font-family="Arial, Helvetica, sans-serif">
+<rect width="1400" height="800" fill="#FFFFFF"/>
+<text x="20" y="36" font-size="21" fill="#2C2C2A" text-anchor="start" font-weight="bold">Shafts: one network carries drive AND warmth, like Factorio power poles (Systems draft v02, not locked)</text>
+<text x="20" y="60" font-size="15" fill="#5F5E5A" text-anchor="start" >Left: the same shaft line on coal and on Spirit. Buildings on the line work outside the main melt area; better fuel = bigger warm room around each.</text>
+<rect x="20" y="80" width="760" height="300" rx="10" fill="#EEF3F7"/>
+<text x="36" y="106" font-size="16" fill="#2C2C2A" text-anchor="start" font-weight="bold">On coal: tiny warm room (0.5 m), network reaches 150 m</text>
+<circle cx="130" cy="250" r="55" fill="#FBE9CC" stroke="#C98B5A"/>
+<rect x="110" y="236" width="40" height="28" rx="4" fill="#993C1D"/>
+<text x="130" y="255" font-size="10" fill="#FFFFFF" text-anchor="middle" font-weight="bold">engine</text>
+<line x1="150" y1="250" x2="740" y2="250" stroke="#7A5A3A" stroke-width="4"/>
+<rect x="255" y="236" width="10" height="28" fill="#7A5A3A"/>
+<rect x="375" y="236" width="10" height="28" fill="#7A5A3A"/>
+<rect x="495" y="236" width="10" height="28" fill="#7A5A3A"/>
+<rect x="615" y="236" width="10" height="28" fill="#7A5A3A"/>
+<rect x="735" y="236" width="10" height="28" fill="#7A5A3A"/>
+<rect x="305" y="169" width="50" height="42" rx="8" fill="#F3C9A3" opacity="0.6"/>
+<rect x="308" y="172" width="44" height="36" rx="3" fill="#6A655E"/>
+<text x="330" y="195" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Press</text>
+<line x1="330" y1="208" x2="330" y2="250" stroke="#7A5A3A" stroke-width="2"/>
+<rect x="475" y="169" width="50" height="42" rx="8" fill="#F3C9A3" opacity="0.6"/>
+<rect x="478" y="172" width="44" height="36" rx="3" fill="#6A655E"/>
+<text x="500" y="195" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Still</text>
+<line x1="500" y1="208" x2="500" y2="250" stroke="#7A5A3A" stroke-width="2"/>
+<rect x="645" y="169" width="50" height="42" rx="8" fill="#F3C9A3" opacity="0.6"/>
+<rect x="648" y="172" width="44" height="36" rx="3" fill="#6A655E"/>
+<text x="670" y="195" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Drill</text>
+<line x1="670" y1="208" x2="670" y2="250" stroke="#7A5A3A" stroke-width="2"/>
+<rect x="250" y="290" width="490" height="16" fill="#B8B2A6"/>
+<text x="495" y="303" font-size="11" fill="#2C2C2A" text-anchor="middle" font-weight="bold">belt along the shaft: covered + driven</text>
+<rect x="20" y="400" width="760" height="300" rx="10" fill="#EEF3F7"/>
+<text x="36" y="426" font-size="16" fill="#2C2C2A" text-anchor="start" font-weight="bold">On Spirit: warm room 4 m, network reaches 1.2 km</text>
+<circle cx="130" cy="570" r="110" fill="#FBE9CC" stroke="#C98B5A"/>
+<rect x="110" y="556" width="40" height="28" rx="4" fill="#993C1D"/>
+<text x="130" y="575" font-size="10" fill="#FFFFFF" text-anchor="middle" font-weight="bold">engine</text>
+<line x1="150" y1="570" x2="740" y2="570" stroke="#7A5A3A" stroke-width="4"/>
+<rect x="255" y="556" width="10" height="28" fill="#7A5A3A"/>
+<rect x="375" y="556" width="10" height="28" fill="#7A5A3A"/>
+<rect x="495" y="556" width="10" height="28" fill="#7A5A3A"/>
+<rect x="615" y="556" width="10" height="28" fill="#7A5A3A"/>
+<rect x="735" y="556" width="10" height="28" fill="#7A5A3A"/>
+<rect x="282" y="466" width="96" height="88" rx="8" fill="#F3C9A3" opacity="0.6"/>
+<rect x="308" y="492" width="44" height="36" rx="3" fill="#6A655E"/>
+<text x="330" y="515" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Press</text>
+<line x1="330" y1="528" x2="330" y2="570" stroke="#7A5A3A" stroke-width="2"/>
+<rect x="452" y="466" width="96" height="88" rx="8" fill="#F3C9A3" opacity="0.6"/>
+<rect x="478" y="492" width="44" height="36" rx="3" fill="#6A655E"/>
+<text x="500" y="515" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Still</text>
+<line x1="500" y1="528" x2="500" y2="570" stroke="#7A5A3A" stroke-width="2"/>
+<rect x="622" y="466" width="96" height="88" rx="8" fill="#F3C9A3" opacity="0.6"/>
+<rect x="648" y="492" width="44" height="36" rx="3" fill="#6A655E"/>
+<text x="670" y="515" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Drill</text>
+<line x1="670" y1="528" x2="670" y2="570" stroke="#7A5A3A" stroke-width="2"/>
+<rect x="250" y="610" width="490" height="16" fill="#B8B2A6"/>
+<text x="495" y="623" font-size="11" fill="#2C2C2A" text-anchor="middle" font-weight="bold">belt along the shaft: covered + driven</text>
+<text x="810" y="106" font-size="17" fill="#854F0B" text-anchor="start" font-weight="bold">THE PIECES</text>
+<text x="810" y="132" font-size="14" fill="#2C2C2A" text-anchor="start" >Bearing Post: 9 m links, warms 3 m around it. 2 iron bar + 1 gear, ~45 min.</text>
+<text x="810" y="156" font-size="14" fill="#2C2C2A" text-anchor="start" >Long Shaft: 30 m spans (45 m later). Belts on it run. 4 steel + 2 gear, ~3 h.</text>
+<text x="810" y="196" font-size="17" fill="#854F0B" text-anchor="start" font-weight="bold">BY FUEL</text>
+<rect x="810" y="203" width="560" height="28" fill="#FAF6EE"/>
+<text x="820" y="222" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">Fuel</text>
+<text x="1010" y="222" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">warm room</text>
+<text x="1150" y="222" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">reach</text>
+<text x="820" y="250" font-size="14" fill="#2C2C2A" text-anchor="start" >Wood</text>
+<text x="1010" y="250" font-size="14" fill="#2C2C2A" text-anchor="start" >none</text>
+<text x="1150" y="250" font-size="14" fill="#2C2C2A" text-anchor="start" >dead</text>
+<rect x="810" y="259" width="560" height="28" fill="#FAF6EE"/>
+<text x="820" y="278" font-size="14" fill="#2C2C2A" text-anchor="start" >Coal</text>
+<text x="1010" y="278" font-size="14" fill="#2C2C2A" text-anchor="start" >0.5 m</text>
+<text x="1150" y="278" font-size="14" fill="#2C2C2A" text-anchor="start" >150 m</text>
+<text x="820" y="306" font-size="14" fill="#2C2C2A" text-anchor="start" >Pressed coal</text>
+<text x="1010" y="306" font-size="14" fill="#2C2C2A" text-anchor="start" >1.5 m</text>
+<text x="1150" y="306" font-size="14" fill="#2C2C2A" text-anchor="start" >300 m</text>
+<rect x="810" y="315" width="560" height="28" fill="#FAF6EE"/>
+<text x="820" y="334" font-size="14" fill="#2C2C2A" text-anchor="start" >Pitch</text>
+<text x="1010" y="334" font-size="14" fill="#2C2C2A" text-anchor="start" >2.5 m</text>
+<text x="1150" y="334" font-size="14" fill="#2C2C2A" text-anchor="start" >600 m</text>
+<text x="820" y="362" font-size="14" fill="#2C2C2A" text-anchor="start" >Spirit</text>
+<text x="1010" y="362" font-size="14" fill="#2C2C2A" text-anchor="start" >4 m</text>
+<text x="1150" y="362" font-size="14" fill="#2C2C2A" text-anchor="start" >1.2 km</text>
+<rect x="810" y="371" width="560" height="28" fill="#FAF6EE"/>
+<text x="820" y="390" font-size="14" fill="#2C2C2A" text-anchor="start" >Primer</text>
+<text x="1010" y="390" font-size="14" fill="#2C2C2A" text-anchor="start" >6 m</text>
+<text x="1150" y="390" font-size="14" fill="#2C2C2A" text-anchor="start" >2.5 km</text>
+<text x="810" y="446" font-size="17" fill="#0F6E56" text-anchor="start" font-weight="bold">THE PRICE (make it hard, no chore)</text>
+<text x="810" y="472" font-size="14" fill="#2C2C2A" text-anchor="start" >Each shafted building outside the main area slows the engine 0.25%.</text>
+<text x="810" y="494" font-size="14" fill="#2C2C2A" text-anchor="start" >40 buildings = 10% slower. Enemies never attack shafts.</text>
+<text x="810" y="534" font-size="17" fill="#3C6E91" text-anchor="start" font-weight="bold">WHEN FUEL DROPS</text>
+<text x="810" y="560" font-size="14" fill="#2C2C2A" text-anchor="start" >45 s grace, then frost runs back along the shafts, far end first.</text>
+<text x="810" y="582" font-size="14" fill="#2C2C2A" text-anchor="start" >Re-light: a warm pulse runs out along the shafts again.</text>
+<text x="810" y="604" font-size="14" fill="#2C2C2A" text-anchor="start" >Ember Posts are dropped: shafts do the outpost job.</text>
+<rect x="810" y="632" width="570" height="140" rx="10" fill="#FCEDE6" stroke="#D85A30"/>
+<text x="826" y="660" font-size="16" fill="#B03A2E" text-anchor="start" font-weight="bold">ONE NEW QUESTION FOR YOU</text>
+<text x="826" y="686" font-size="14" fill="#2C2C2A" text-anchor="start" >COLD now drops to the floor and kills the shaft network.</text>
+<text x="826" y="708" font-size="14" fill="#2C2C2A" text-anchor="start" >Today BASE turns COLD after 300 s with no rev. That means</text>
+<text x="826" y="730" font-size="14" fill="#2C2C2A" text-anchor="start" >5 min away from the engine freezes the outer factory.</text>
+<text x="826" y="756" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">Keep 300 s, or give a longer time before COLD?</text>
+</svg>

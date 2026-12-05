@@ -21,7 +21,7 @@ canvas{background:#24221d;border-radius:6px;display:block}
  <div class="card"><h2>Armour zones vs the starter gun</h2><table id="zones"></table></div>
  <div class="card"><h2>Parts (Art's grey box)</h2><table id="parts"></table></div>
  <div class="card"><h2>The charge cycle (top-down, 40 m)</h2><canvas id="cc" width="360" height="360"></canvas>
-  <div style="font-size:12.5px;color:#b9b4aa;margin-top:6px;max-width:360px">Tell 0.8 s → charge at 13 m/s (it turns badly) → overshoot 8 m → stumble 1.6 s with its back to you. Sidestep late, then empty the mag into the back.</div></div>
+  <div style="font-size:12.5px;color:#b9b4aa;margin-top:6px;max-width:360px">Tell 0.8 s → charge at 13 m/s (it turns badly) → overshoot ~6.5 m (1.0 s) → stumble 1.4 s with its back to you. Sidestep late, then empty the mag into the back.</div></div>
 </div>
 <p class="note">Zone numbers are the spec's proposed knobs (reports/explore/Systems - Knocker v2 spec v01.md §2). "Bounce" = 0 damage, sparks and a ping. Sheet colours only: the light rule stays (the slit is the Knocker's one light). How the weak back and the core read in the art is the director's and Art's call.</p>
 <script>
@@ -89,9 +89,9 @@ function step(dt){t+=dt;stT+=dt;const dx=Pl.x-K.x,dy=Pl.y-K.y,d=Math.hypot(dx,dy
  else if(st==='tell'){turn(2.1);if(stT>0.8){st='charge';stT=0;K.v=0;lab='CHARGE 13 m/s: sidestep late, don\'t run back'}}
  else if(st==='charge'){K.v=Math.min(13,K.v+26*dt);turn(0.44);K.x+=Math.cos(K.a)*K.v*dt;K.y+=Math.sin(K.a)*K.v*dt;
   if(d<5.5&&!Pl.dodge){Pl.dodge=0.4;Pl.dir=Math.random()<0.5?-1:1}
-  const fx=Math.cos(K.a),fy=Math.sin(K.a),along=dx*fx+dy*fy;if(along<-1||stT>3){st='over';stT=0;lab='OVERSHOOT 8 m: it can\'t stop'}}
- else if(st==='over'){K.v=Math.max(0,K.v-10*dt);K.x+=Math.cos(K.a)*K.v*dt;K.y+=Math.sin(K.a)*K.v*dt;if(K.v<=0.2){st='stumble';stT=0;lab='STUMBLE 1.6 s: its back is yours'}}
- else if(st==='stumble'){turn(1.0);if(stT>1.6){st='walk';stT=0;lab='It turns. Again: ~2 charges kill it'}}
+  const fx=Math.cos(K.a),fy=Math.sin(K.a),along=dx*fx+dy*fy;if(along<-1||stT>3){st='over';stT=0;lab='OVERSHOOT 6.5 m: it can\'t stop'}}
+ else if(st==='over'){K.v=Math.max(0,K.v-13*dt);K.x+=Math.cos(K.a)*K.v*dt;K.y+=Math.sin(K.a)*K.v*dt;if(K.v<=0.2){st='stumble';stT=0;lab='STUMBLE 1.4 s: its back is yours'}}
+ else if(st==='stumble'){turn(1.0);if(stT>1.4){st='walk';stT=0;lab='It turns. Again: ~2 charges kill it'}}
  if(st==='walk'&&d<12){Pl.x+=dx/d*4*dt-Pl.x*0.05*dt;Pl.y+=dy/d*4*dt-Pl.y*0.05*dt}
  if(Pl.dodge>0){Pl.dodge-=dt;const px=-Math.sin(K.a)*Pl.dir,py=Math.cos(K.a)*Pl.dir;Pl.x+=px*9*dt;Pl.y+=py*9*dt}
  Pl.fire=(Pl.fire||0)-dt;if((st==='stumble'||st==='over')&&Pl.fire<=0){Pl.fire=0.1;shots.push({x:K.x-Math.cos(K.a)*1.2+(Math.random()-0.5),y:K.y-Math.sin(K.a)*1.2+(Math.random()-0.5),t:0.06,b:0});if(Math.random()<0.7)dmg+=Math.random()<0.3?2.5:1.5}

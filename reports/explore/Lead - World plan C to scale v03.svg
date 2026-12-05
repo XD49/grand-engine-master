@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1440" viewBox="0 0 900 720" font-family="Arial, Helvetica, sans-serif">
+<defs><clipPath id="ib"><rect x="590" y="55" width="290" height="280"/></clipPath>
+<marker id="aC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#D85A30" stroke-width="1.5"/></marker>
+<marker id="aT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#1D9E75" stroke-width="1.5"/></marker>
+<marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#E24B4A" stroke-width="1.5"/></marker>
+</defs><rect width="900" height="720" fill="#FFFFFF"/>
+<text x="20" y="30" font-size="15" font-weight="bold" fill="#2C2C2A">World plan C v03, to scale: world centred on the Grand Engine (0,0) (ideation) - Lead, 5 Dec</text>
+<circle cx="290" cy="330" r="260.0" fill="#F7F6F2" stroke="#B4B2A9" stroke-width="8"/>
+<circle cx="358.6" cy="330.0" r="124.8" fill="#EFEDE6"/>
+<circle cx="358.6" cy="330.0" r="31.2" fill="#FAECE7" stroke="#F0997B" stroke-width="0.6"/>
+<circle cx="290" cy="330" r="52.0" fill="none" stroke="#888780" stroke-width="0.8" stroke-dasharray="2 3"/>
+<circle cx="290" cy="330" r="23.4" fill="none" stroke="#97C459" stroke-width="15.6" opacity="0.8"/>
+<line x1="466.7" y1="267.6" x2="386.6" y2="313.9" stroke="#378ADD" stroke-width="2" stroke-linecap="round"/>
+<line x1="454.2" y1="410.2" x2="383.3" y2="350.7" stroke="#378ADD" stroke-width="2" stroke-linecap="round"/>
+<line x1="316.0" y1="212.7" x2="347.6" y2="299.7" stroke="#378ADD" stroke-width="2" stroke-linecap="round"/>
+<line x1="296.2" y1="438.1" x2="342.5" y2="357.9" stroke="#378ADD" stroke-width="2" stroke-linecap="round"/>
+<path d="M258.0 242.0 A93.6 93.6 0 0 0 258.0 418.0" fill="none" stroke="#888780" stroke-width="1.5" stroke-dasharray="3 4"/>
+<rect x="221.4" y="326.9" width="137.3" height="6.2" fill="none" stroke="#888780" stroke-width="0.8" stroke-dasharray="3 2"/>
+<rect x="286.9" y="261.4" width="6.2" height="137.3" fill="none" stroke="#888780" stroke-width="0.8" stroke-dasharray="3 2"/>
+<rect x="286.9" y="337.8" width="6.2" height="60.8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5"/>
+<rect x="221.4" y="326.9" width="60.8" height="6.2" fill="#CECBF6" stroke="#534AB7" stroke-width="0.5"/>
+<circle cx="358.6" cy="330.0" r="124.8" fill="none" stroke="#BA7517" stroke-width="2.5"/>
+<g fill="#D3D1C7" stroke="#5F5E5A" stroke-width="0.5"><rect x="301.4" y="327.7" width="4.7" height="4.7"/><rect x="273.9" y="327.7" width="4.7" height="4.7"/><rect x="287.7" y="313.9" width="4.7" height="4.7"/><rect x="287.7" y="341.4" width="4.7" height="4.7"/><rect x="315.1" y="327.7" width="4.7" height="4.7"/><rect x="260.2" y="327.7" width="4.7" height="4.7"/><rect x="287.7" y="300.2" width="4.7" height="4.7"/><rect x="287.7" y="355.1" width="4.7" height="4.7"/><rect x="328.8" y="327.7" width="4.7" height="4.7"/><rect x="246.5" y="327.7" width="4.7" height="4.7"/><rect x="287.7" y="286.5" width="4.7" height="4.7"/><rect x="287.7" y="368.8" width="4.7" height="4.7"/><rect x="342.6" y="327.7" width="4.7" height="4.7"/><rect x="232.7" y="327.7" width="4.7" height="4.7"/><rect x="287.7" y="272.7" width="4.7" height="4.7"/><rect x="287.7" y="382.6" width="4.7" height="4.7"/><circle cx="221.4" cy="330.0" r="4.2"/><circle cx="290.0" cy="261.4" r="4.2"/><circle cx="290.0" cy="398.6" r="4.2"/><polygon points="449.2,253.8 454.2,243.8 459.2,253.8"/><polygon points="437.1,241.3 442.1,231.3 447.1,241.3"/><ellipse cx="62" cy="96" rx="20" ry="8"/><ellipse cx="530" cy="600" rx="20" ry="8"/></g>
+<circle cx="358.6" cy="330.0" r="7.3" fill="#F0997B" stroke="#993C1D" stroke-width="1"/>
+<rect x="282.4" y="322.4" width="15.3" height="15.3" fill="#EF9F27" stroke="#854F0B" stroke-width="0.8"/>
+<g fill="#5DCAA5" stroke="#0F6E56" stroke-width="0.5"><circle cx="378.4" cy="176.9" r="5"/><circle cx="188.6" cy="185.2" r="5"/><circle cx="113.2" cy="330.0" r="5"/><circle cx="188.6" cy="474.8" r="5"/><circle cx="378.4" cy="483.1" r="5"/></g>
+<line x1="199.9" y1="314.1" x2="232.6" y2="319.9" stroke="#D85A30" stroke-width="1.5" marker-end="url(#aC)"/>
+<line x1="233.9" y1="337.9" x2="205.5" y2="341.9" stroke="#1D9E75" stroke-width="1.5" marker-end="url(#aT)"/>
+<line x1="541.3" y1="294.7" x2="392.6" y2="325.2" stroke="#E24B4A" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aR)"/>
+<circle cx="313.9" cy="306.1" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="313.9" y="306.1" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">1</text><circle cx="417.5" cy="209.4" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="417.5" y="209.4" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">2</text><circle cx="267.3" cy="71.0" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="267.3" y="71.0" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">3</text><circle cx="307.7" cy="271.8" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="307.7" y="271.8" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">4</text><circle cx="358.6" cy="310.2" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="358.6" y="310.2" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">5</text><circle cx="265.6" cy="305.6" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="265.6" y="305.6" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">6</text><circle cx="252.6" cy="367.4" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="252.6" y="367.4" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">7</text><circle cx="223.9" cy="294.8" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="223.9" y="294.8" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">8</text><circle cx="307.7" cy="384.1" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="307.7" y="384.1" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">9</text><circle cx="252.6" cy="347.7" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="252.6" y="347.7" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">10</text><circle cx="434.6" cy="308.2" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="434.6" y="308.2" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">11</text><circle cx="458.1" cy="233.9" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="458.1" y="233.9" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">12</text><circle cx="161.2" cy="410.5" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="161.2" y="410.5" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">13</text><circle cx="514.1" cy="345.7" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="514.1" y="345.7" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">14</text><circle cx="92.0" cy="90.0" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="92.0" y="90.0" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">15</text>
+<line x1="40" y1="628" x2="144" y2="628" stroke="#2C2C2A" stroke-width="2"/><line x1="40" y1="623" x2="40" y2="633" stroke="#2C2C2A"/><line x1="92" y1="625" x2="92" y2="631" stroke="#2C2C2A"/><line x1="144" y1="623" x2="144" y2="633" stroke="#2C2C2A"/>
+<text x="40" y="648" font-size="11" fill="#2C2C2A">0</text><text x="86" y="648" font-size="11" fill="#2C2C2A">500</text><text x="138" y="648" font-size="11" fill="#2C2C2A">1 km</text>
+<text x="170" y="626" font-size="11" fill="#5F5E5A">World: Cold Smoke circle R 2.5 km centred on the Grand Engine (0,0).</text>
+<text x="170" y="641" font-size="11" fill="#5F5E5A">Crater R 1.2 km, centre 660 m east of Home (0.55 R).</text>
+<text x="170" y="656" font-size="11" fill="#5F5E5A">West rim 540 m from Home; east rim 1.86 km, then only 640 m to the smoke.</text>
+<text x="170" y="671" font-size="11" fill="#5F5E5A">Farthest point 2.5 km from Home (floats fine). World 5 km across.</text>
+<text x="590" y="48" font-size="12" font-weight="bold" fill="#2C2C2A">Home close-up, to scale (340 m across)</text>
+<rect x="590" y="55" width="290" height="280" fill="#EFEDE6" stroke="#5F5E5A" stroke-width="0.6"/>
+<g clip-path="url(#ib)">
+<rect x="590" y="169.5" width="290" height="51.0" fill="#E4E2DA"/><rect x="709.5" y="55" width="51.0" height="280" fill="#E4E2DA"/>
+<rect x="709.5" y="258.8" width="51.0" height="200" fill="#E1F5EE"/>
+<circle cx="735" cy="195" r="191.2" fill="none" stroke="#97C459" stroke-width="127.5" opacity="0.8"/>
+<circle cx="735" cy="195" r="34.0" fill="none" stroke="#888780" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="735" cy="195" r="51.0" fill="none" stroke="#888780" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="735" cy="195" r="72.2" fill="none" stroke="#888780" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<circle cx="735" cy="195" r="42.5" fill="none" stroke="#EF9F27" stroke-width="1.2" stroke-dasharray="5 3"/>
+<circle cx="735" cy="195" r="93.5" fill="none" stroke="#EF9F27" stroke-width="1.2" stroke-dasharray="5 3"/>
+<line x1="672.5" y1="132.5" x2="724.4" y2="132.5" stroke="#444441" stroke-width="2"/>
+<line x1="745.6" y1="132.5" x2="797.5" y2="132.5" stroke="#444441" stroke-width="2"/>
+<line x1="797.5" y1="257.5" x2="797.5" y2="205.6" stroke="#444441" stroke-width="2"/>
+<line x1="797.5" y1="184.4" x2="797.5" y2="132.5" stroke="#444441" stroke-width="2"/>
+<line x1="672.5" y1="257.5" x2="724.4" y2="257.5" stroke="#444441" stroke-width="2"/>
+<line x1="745.6" y1="257.5" x2="797.5" y2="257.5" stroke="#444441" stroke-width="2"/>
+<line x1="672.5" y1="257.5" x2="672.5" y2="205.6" stroke="#444441" stroke-width="2"/>
+<line x1="672.5" y1="184.4" x2="672.5" y2="132.5" stroke="#444441" stroke-width="2"/>
+<rect x="714.2" y="174.2" width="41.6" height="41.6" fill="#EF9F27" stroke="#854F0B" stroke-width="1"/>
+<line x1="714.2" y1="215.8" x2="755.8" y2="215.8" stroke="#0F6E56" stroke-width="3"/>
+</g>
+<line x1="592" y1="352" x2="610" y2="352" stroke="#444441" stroke-width="2"/>
+<text x="618" y="352" font-size="11" fill="#2C2C2A" dominant-baseline="central">Gasket wall 147 m, 25 m gates</text>
+<rect x="592" y="363" width="18" height="10" fill="#EF9F27"/>
+<text x="618" y="368" font-size="11" fill="#2C2C2A" dominant-baseline="central">Grand Engine 49 m (south face open)</text>
+<line x1="592" y1="384" x2="610" y2="384" stroke="#EF9F27" stroke-width="2" stroke-dasharray="4 2"/>
+<text x="618" y="384" font-size="11" fill="#2C2C2A" dominant-baseline="central">Heat R 50 m (stage 0) to R 110 m</text>
+<line x1="592" y1="400" x2="610" y2="400" stroke="#888780" stroke-width="2" stroke-dasharray="1.5 2"/>
+<text x="618" y="400" font-size="11" fill="#2C2C2A" dominant-baseline="central">Ore rings 0 / 1 / 2 (~40 / 60 / 85 m)</text>
+<rect x="592" y="412" width="18" height="8" fill="#97C459"/>
+<text x="618" y="416" font-size="11" fill="#2C2C2A" dominant-baseline="central">Forest band 150-300 m</text>
+<rect x="592" y="428" width="18" height="8" fill="#D3D1C7"/>
+<text x="618" y="432" font-size="11" fill="#2C2C2A" dominant-baseline="central">Buried God Engine arms, 60 m wide</text>
+<text x="590" y="461" font-size="12" font-weight="bold" fill="#2C2C2A">Map key</text>
+<circle cx="598.0" cy="478.0" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="478.0" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">1</text>
+<text x="612" y="478.0" font-size="11" fill="#2C2C2A" dominant-baseline="central">Grand Engine at (0,0) on the God Engine hub</text>
+<circle cx="598.0" cy="493.5" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="493.5" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">2</text>
+<text x="612" y="493.5" font-size="11" fill="#2C2C2A" dominant-baseline="central">Crater rim (the barrier?), R 1.2 km</text>
+<circle cx="598.0" cy="509.0" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="509.0" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">3</text>
+<text x="612" y="509.0" font-size="11" fill="#2C2C2A" dominant-baseline="central">Cold Smoke edge, R 2.5 km round Home</text>
+<circle cx="598.0" cy="524.5" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="524.5" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">4</text>
+<text x="612" y="524.5" font-size="11" fill="#2C2C2A" dominant-baseline="central">God Engine arm 660 m, 4 cylinder heads</text>
+<circle cx="598.0" cy="540.0" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="540.0" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">5</text>
+<text x="612" y="540.0" font-size="11" fill="#2C2C2A" dominant-baseline="central">Burst cylinder = the Deep (crater centre)</text>
+<circle cx="598.0" cy="555.5" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="555.5" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">6</text>
+<text x="612" y="555.5" font-size="11" fill="#2C2C2A" dominant-baseline="central">Forest hides the pyramid</text>
+<circle cx="598.0" cy="571.0" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="571.0" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">7</text>
+<text x="612" y="571.0" font-size="11" fill="#2C2C2A" dominant-baseline="central">Outskirts to ~500 m, the Wilds beyond</text>
+<circle cx="598.0" cy="586.5" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="586.5" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">8</text>
+<text x="612" y="586.5" font-size="11" fill="#2C2C2A" dominant-baseline="central">West rim 540 m: fall in, climb out</text>
+<circle cx="598.0" cy="602.0" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="602.0" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">9</text>
+<text x="612" y="602.0" font-size="11" fill="#2C2C2A" dominant-baseline="central">Side 1: south arm</text>
+<circle cx="598.0" cy="617.5" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="617.5" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">10</text>
+<text x="612" y="617.5" font-size="11" fill="#2C2C2A" dominant-baseline="central">Side 2: west arm, the Drive End</text>
+<circle cx="598.0" cy="633.0" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="633.0" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">11</text>
+<text x="612" y="633.0" font-size="11" fill="#2C2C2A" dominant-baseline="central">Frozen coolant rivers to the Deep</text>
+<circle cx="598.0" cy="648.5" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="648.5" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">12</text>
+<text x="612" y="648.5" font-size="11" fill="#2C2C2A" dominant-baseline="central">Facing temples on the rim</text>
+<circle cx="598.0" cy="664.0" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="664.0" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">13</text>
+<text x="612" y="664.0" font-size="11" fill="#2C2C2A" dominant-baseline="central">Nomad trail + Side 3 camps (uncle, Side 4)</text>
+<circle cx="598.0" cy="679.5" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="679.5" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">14</text>
+<text x="612" y="679.5" font-size="11" fill="#2C2C2A" dominant-baseline="central">Raids from the east, out of the Deep</text>
+<circle cx="598.0" cy="695.0" r="8.5" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.6"/><text x="598.0" y="695.0" font-size="10.5" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">15</text>
+<text x="612" y="695.0" font-size="11" fill="#2C2C2A" dominant-baseline="central">Far God Engines (R1) past the smoke</text>
+</svg>

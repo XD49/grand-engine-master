@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="1720" viewBox="0 0 1400 860" font-family="Arial, Helvetica, sans-serif">
+<rect width="1400" height="860" fill="#FFFFFF"/>
+<text x="20" y="36" font-size="21" fill="#2C2C2A" text-anchor="start" font-weight="bold">Shafts v03: three ways to run a shaft, the warm strip, and the COLD timer (Systems draft, not locked)</text>
+<text x="20" y="60" font-size="15" fill="#5F5E5A" text-anchor="start" >Side views. Shafts run in straight lines on the grid; a Bevel Box turns them 90 degrees or splits them.</text>
+<rect x="20" y="80" width="440" height="300" rx="10" fill="#EEF3F7"/>
+<rect x="20" y="290" width="440" height="90" fill="#E7E1D6"/>
+<rect x="60" y="256" width="360" height="34" fill="#F6D7B8" opacity="0.8"/>
+<rect x="60" y="276" width="360" height="14" rx="3" fill="#7A5A3A"/>
+<circle cx="240" cy="226" r="7" fill="#378ADD"/><line x1="240" y1="233" x2="240" y2="250" stroke="#378ADD" stroke-width="4"/><line x1="240" y1="250" x2="233" y2="260" stroke="#378ADD" stroke-width="3"/><line x1="240" y1="250" x2="247" y2="260" stroke="#378ADD" stroke-width="3"/>
+<path d="M180 284 Q240 210 300 284" fill="none" stroke="#378ADD" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="36" y="108" font-size="16" fill="#2C2C2A" text-anchor="start" font-weight="bold">1. Ground Shaft (~0:45 h)</text>
+<text x="36" y="132" font-size="14" fill="#2C2C2A" text-anchor="start" >Low, 0.6 m. You hop over it (0.5 s). Free to cross.</text>
+<text x="36" y="154" font-size="14" fill="#5F5E5A" text-anchor="start" >Belts can't cross it (draft).</text>
+<rect x="475" y="80" width="440" height="300" rx="10" fill="#EEF3F7"/>
+<rect x="475" y="290" width="440" height="90" fill="#E7E1D6"/>
+<path d="M505 280 L615 280 L645 350 L745 350 L775 280 L885 280" fill="none" stroke="#7A5A3A" stroke-width="12"/>
+<rect x="610" y="256" width="22" height="34" fill="#5A5650"/><rect x="758" y="256" width="22" height="34" fill="#5A5650"/>
+<circle cx="695" cy="256" r="7" fill="#378ADD"/><line x1="695" y1="263" x2="695" y2="280" stroke="#378ADD" stroke-width="4"/><line x1="695" y1="280" x2="688" y2="290" stroke="#378ADD" stroke-width="3"/><line x1="695" y1="280" x2="702" y2="290" stroke="#378ADD" stroke-width="3"/>
+<text x="491" y="108" font-size="16" fill="#2C2C2A" text-anchor="start" font-weight="bold">2. Shaft Tunnel (~2:00 h)</text>
+<text x="491" y="132" font-size="14" fill="#2C2C2A" text-anchor="start" >Dips 6 m under for a crossing.</text>
+<text x="491" y="154" font-size="14" fill="#5F5E5A" text-anchor="start" >4 iron bar + 2 gear per pair.</text>
+<rect x="930" y="80" width="440" height="300" rx="10" fill="#EEF3F7"/>
+<rect x="930" y="290" width="440" height="90" fill="#E7E1D6"/>
+<rect x="990" y="160" width="12" height="130" fill="#6A655E"/>
+<rect x="1310" y="160" width="12" height="130" fill="#6A655E"/>
+<rect x="970" y="166" width="370" height="10" rx="3" fill="#7A5A3A"/>
+<rect x="970" y="270" width="370" height="20" fill="#F6D7B8" opacity="0.8"/>
+<circle cx="1150" cy="256" r="7" fill="#378ADD"/><line x1="1150" y1="263" x2="1150" y2="280" stroke="#378ADD" stroke-width="4"/><line x1="1150" y1="280" x2="1143" y2="290" stroke="#378ADD" stroke-width="3"/><line x1="1150" y1="280" x2="1157" y2="290" stroke="#378ADD" stroke-width="3"/>
+<text x="1230" y="200" font-size="13" fill="#5F5E5A" text-anchor="start" font-weight="bold">3 m clear</text>
+<text x="946" y="108" font-size="16" fill="#2C2C2A" text-anchor="start" font-weight="bold">3. Overhead Shaft (~3:00 h)</text>
+<text x="946" y="132" font-size="14" fill="#2C2C2A" text-anchor="start" >On gantries, 3 m clear, 30-45 m spans.</text>
+<text x="946" y="154" font-size="14" fill="#5F5E5A" text-anchor="start" >Walk under. Warms only half as wide.</text>
+<text x="20" y="420" font-size="17" fill="#854F0B" text-anchor="start" font-weight="bold">THE WARM STRIP ALONG A SHAFT (top view, width by fuel)</text>
+<text x="20" y="468" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">Coal</text>
+<rect x="150" y="456.4" width="500" height="13.200000000000001" fill="#F6D7B8"/>
+<rect x="150" y="460" width="500" height="6" fill="#7A5A3A"/>
+<text x="665" y="468" font-size="14" fill="#2C2C2A" text-anchor="start" >3 m wide</text>
+<text x="20" y="510" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">Pressed coal</text>
+<rect x="150" y="498.4" width="500" height="13.200000000000001" fill="#F6D7B8"/>
+<rect x="150" y="502" width="500" height="6" fill="#7A5A3A"/>
+<text x="665" y="510" font-size="14" fill="#2C2C2A" text-anchor="start" >3 m wide</text>
+<text x="20" y="552" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">Pitch</text>
+<rect x="150" y="536.0" width="500" height="22.0" fill="#F6D7B8"/>
+<rect x="150" y="544" width="500" height="6" fill="#7A5A3A"/>
+<text x="665" y="552" font-size="14" fill="#2C2C2A" text-anchor="start" >5 m wide</text>
+<text x="20" y="594" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">Spirit</text>
+<rect x="150" y="573.6" width="500" height="30.800000000000004" fill="#F6D7B8"/>
+<rect x="150" y="586" width="500" height="6" fill="#7A5A3A"/>
+<text x="665" y="594" font-size="14" fill="#2C2C2A" text-anchor="start" >7 m wide</text>
+<text x="20" y="636" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">Primer</text>
+<rect x="150" y="611.2" width="500" height="39.6" fill="#F6D7B8"/>
+<rect x="150" y="628" width="500" height="6" fill="#7A5A3A"/>
+<text x="665" y="636" font-size="14" fill="#2C2C2A" text-anchor="start" >9 m wide</text>
+<text x="20" y="670" font-size="14" fill="#2C2C2A" text-anchor="start" >A building that touches the strip is covered and gets its warm room.</text>
+<text x="20" y="692" font-size="14" fill="#5F5E5A" text-anchor="start" >Raiders walk over shafts, so shafts never work as cheap walls.</text>
+<text x="790" y="420" font-size="17" fill="#3C6E91" text-anchor="start" font-weight="bold">THE COLD TIMER (time before the engine goes COLD)</text>
+<text x="790" y="466" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">Start</text>
+<rect x="980" y="450" width="115.2" height="22" rx="4" fill="#9FC1DC"/>
+<text x="980" y="492" font-size="13" fill="#5F5E5A" text-anchor="start" >6 min: one raid OR one short trip</text>
+<text x="790" y="518" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">Flywheel ~1:30 h</text>
+<rect x="980" y="502" width="192.0" height="22" rx="4" fill="#9FC1DC"/>
+<text x="980" y="544" font-size="13" fill="#5F5E5A" text-anchor="start" >10 min: a Pitch trip + a raid</text>
+<text x="790" y="570" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">Heavy Flywheel ~4:00 h</text>
+<rect x="980" y="554" width="288.0" height="22" rx="4" fill="#9FC1DC"/>
+<text x="980" y="596" font-size="13" fill="#5F5E5A" text-anchor="start" >15 min: Spirit-era outposts</text>
+<text x="790" y="622" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">Great Flywheel ~6:30 h</text>
+<rect x="980" y="606" width="384.0" height="22" rx="4" fill="#9FC1DC"/>
+<text x="980" y="648" font-size="13" fill="#5F5E5A" text-anchor="start" >20 min: late outposts</text>
+<text x="790" y="672" font-size="14" fill="#2C2C2A" text-anchor="start" >During a raid the timer runs at half speed (not paused).</text>
+<text x="790" y="694" font-size="14" fill="#5F5E5A" text-anchor="start" >The PC1 bot measures the gaps between ships to set the start value.</text>
+</svg>

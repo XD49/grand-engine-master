@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v05_frame_19_S2-4_wake.png",
+"item": 19,
+"beat": "S2.4-S2.5 The land wakes",
+"cap": "Split ice, a breathing vent; tap the black Pitch.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_20_S2-6_stair.png",
+"item": 20,
+"beat": "S2.6 The Stack",
+"cap": "Inside: a stair round a giant cold cylinder; the engine carved on it.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_21_S2-6_stacktop_v02.png",
+"item": 21,
+"beat": "S2.6 The Stack top",
+"cap": "The lamp lit, nobody there; the bowl, the rim, a mountain-shape.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_22_S2-7_silent.png",
+"item": 22,
+"beat": "S2.7 The silent place",
+"cap": "A split stack in a frozen lake; no sound; a sealed door.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_23_S2-9_darkoutpost_v02.png",
+"item": 23,
+"beat": "S2.9 A dark outpost",
+"cap": "A lamp missing from the line; a snapped shaft; Home's plume far off.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_24_S2-10_trolley.png",
+"item": 24,
+"beat": "S2.10 The trolley",
+"cap": "A hand-crank trolley on the causeway; its lamp swaying in fog.",
+"tag": "PLAYING"
+}
+]
