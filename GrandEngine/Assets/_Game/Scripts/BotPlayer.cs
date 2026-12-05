@@ -80,6 +80,7 @@ namespace GrandEngine
             }
             if (sh && sh.index != lastStage) { lastStage = sh.index; Note($"STAGE {sh.index + 1} begins, quota {sh.quota}"); }
             SpendPoints();
+            CraftClips();
             if (GT >= nextSnap) { nextSnap += 120f; Snapshot(); }
             if (!testDark && Knobs.Get("bot_dark_at_min", 0f) > 0f && GT >= Knobs.Get("bot_dark_at_min", 0f) * 60f) { testDark = true; Note($"TEST: crack to integrity 0 at {GT / 60f:0.0} min (bot_dark_at_min)"); Fight.Crack(10000f); } // bot test of the dark-engine mend
             if (!testWalls && Knobs.GetI("bot_wall_mode", 0) > 0 && GT >= Knobs.Get("bot_wall_at_min", 9f) * 60f)
@@ -92,6 +93,18 @@ namespace GrandEngine
         }
         readonly HashSet<string> doneSeen = new HashSet<string>();
         bool testWalls;
+
+        // evo-ammo (spec §5): ammo is finite, so the bot keeps bot_clips_min clips (6) carried or queued, crafting one at a time from
+        // the iron bars it carries (clip_iron_bars each). Without this it runs dry and loses raid 1.
+        float clipCheckT; int clipsCrafted;
+        void CraftClips()
+        {
+            if (Fight.Endless || (clipCheckT -= Time.deltaTime) > 0f) return;
+            clipCheckT = 0.5f;
+            var en = Engineer.I;
+            if (!en || en.Dead || Fight.Clips + Fight.ClipQueue >= Knobs.GetI("bot_clips_min", 6) || en.CountOf(OreType.IronBar) < Fight.ClipBars) return;
+            if (Fight.QueueClip() && ++clipsCrafted % 5 == 1) Note($"CLIP crafted #{clipsCrafted} (clips {Fight.Clips}, queued {Fight.ClipQueue})");
+        }
 
         // v7.5-night: spend engine points as soon as they come, in a fixed order (shift skill first)
         static readonly string[] TreeOrder = { "u_window", "f_queue", "f_smelt", "u_forgive", "h_integ", "f_hot", "u_embers", "h_blast", "h_grace", "f_white" };
