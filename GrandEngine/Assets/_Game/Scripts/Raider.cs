@@ -802,12 +802,12 @@ namespace GrandEngine
             {
                 // E3e: killed before its call got through: the next raid is smaller. No ore (it carries none).
                 bool before = cState != 2;
-                if (before) Fight.CallerNext *= Knobs.Get("caller_kill_next_mult", 0.9f);
+                if (before) Fight.CallerNext *= Knobs.Get("caller_kill_next_mult", 1f);
                 Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
                 Sfx.Die(false);
                 Gibs(p + Vector3.up * 1f, 6, 0.2f, new Color(0.3f, 0.3f, 0.28f), 4f, 4f);
                 Telemetry.Log("caller_killed", "into_call_s", cState == 1 ? CallS - cT : -1f, "state", cState == 0 ? "walking" : cState == 1 ? "calling" : "after", "next_mult", Fight.CallerNext);
-                if (before) Fight.Note($"CALLER down" + (cState == 1 ? $" {CallS - cT:0.0} s into its call" : " before it called") + $": the next raid x{Fight.CallerNext:0.00}");
+                if (before && !Mathf.Approximately(Fight.CallerNext, 1f)) Fight.Note($"CALLER down" + (cState == 1 ? $" {CallS - cT:0.0} s into its call" : " before it called") + $": the next raid x{Fight.CallerNext:0.00}");
                 Remove(); return;
             }
             if (hunter)
