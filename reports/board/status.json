@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Done: starter gun spec v01 + Swarmling behaviour options v01 (+ live page ArtSource/Board/Fight/swarm_behaviour.html). Uncommitted, for the Lead.",
-      "waiting": "The Lead's review + the director's pick of the swarm mix.",
+      "doing": "Done: Swarmling behaviour + swarm master v02 (real swarms, games, master, Caller overlap, raid mix) + live page ArtSource/Board/Fight/swarm_master.html. Uncommitted, for the Lead.",
+      "waiting": "The director's pick on the master mix (v02 replaces v01's pick).",
       "blocked": ""
     },
     {

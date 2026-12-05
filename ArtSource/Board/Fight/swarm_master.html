@@ -1,0 +1,203 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Swarmlings + the swarm master v02</title><style>
+html,body{margin:0;background:#1d1f24;color:#e9e6df;font-family:"Segoe UI",Arial,sans-serif}
+h1{font-size:26px;margin:18px 24px 4px} .sub{margin:0 24px 10px;color:#b9b4aa;font-size:15px;max-width:1100px}
+h3{margin:18px 24px 8px;font-size:18px;color:#e0a84f}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;padding:0 24px 10px}
+.card{background:#2b2822;border-radius:8px;padding:10px 12px 12px;border:2px solid transparent}
+.card.star{border-color:#e0a84f}
+.card h2{font-size:16px;margin:2px 0 6px} canvas{width:100%;aspect-ratio:1;background:#24221d;border-radius:6px;display:block}
+.feel{font-size:13.5px;color:#d8d2c6;margin:8px 0 4px;line-height:1.35} .meta{font-size:12.5px;color:#a9a397;line-height:1.35}
+.k{color:#e0a84f} .legend{margin:0 24px 8px;font-size:13px;color:#b9b4aa}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 12px;vertical-align:middle}
+.ctl{margin:0 24px 6px;font-size:13px;color:#b9b4aa} button{background:#3a362e;color:#e9e6df;border:1px solid #5a554a;border-radius:4px;padding:3px 10px;cursor:pointer}
+</style></head><body>
+<h1>Swarmlings + the swarm master (v02)</h1>
+<p class="sub">Top-down, 60 × 60 m around you. Every panel runs live. Swarmlings run 7 m/s and you sprint 6.75 m/s. You (blue) shoot the nearest Swarmling within 14 m. The master (purple) gives the orders. Swarmlings inside its 30 m link obey it; outside the link they just run at you.</p>
+<div class="legend"><span class="dot" style="background:#4f9fe0"></span>you<span class="dot" style="background:#e07a3a"></span>Swarmling (linked)<span class="dot" style="background:#8f5a3a"></span>Swarmling (no link)<span class="dot" style="background:#a35ad6"></span>swarm master<span class="dot" style="background:#c77a9a"></span>guarding the master<span class="dot" style="background:#f0d050"></span>tell<span class="dot" style="background:#ff3b3b"></span>lunge / frenzy<span class="dot" style="background:#6f6a60"></span>fleeing<span class="dot" style="background:#d6c35a"></span>Caller</div>
+<div class="ctl"><button id="pause">Pause</button> <button id="restart">Restart all</button> <span style="margin-left:8px">shown at 0.7× speed</span></div>
+<h3>1. Borrowed from real swarms</h3><div class="grid" id="g1"></div>
+<h3>2. The swarm master</h3><div class="grid" id="g2"></div>
+<script>
+const W=60,SW=7.0,SPR=6.75,WALK=3.2,LINK=30;
+const OBS=[{x:-14,y:-12,w:9,h:3},{x:6,y:-16,w:3,h:9},{x:-4,y:9,w:8,h:3}];
+const BASE=9; // caller panel base half-size
+function rnd(a,b){return a+Math.random()*(b-a)}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function inObs(x,y,pad,obs){for(const o of obs)if(x>o.x-pad&&x<o.x+o.w+pad&&y>o.y-pad&&y<o.y+o.h+pad)return o;return null}
+function pushOut(a,obs){const o=inObs(a.x,a.y,0.4,obs);if(!o)return;
+ const dl=a.x-(o.x-0.4),dr=o.x+o.w+0.4-a.x,dt=a.y-(o.y-0.4),db=o.y+o.h+0.4-a.y;const m=Math.min(dl,dr,dt,db);
+ if(m===dl)a.x=o.x-0.4;else if(m===dr)a.x=o.x+o.w+0.4;else if(m===dt)a.y=o.y-0.4;else a.y=o.y+o.h+0.4;}
+function clampW(o,r){o.x=Math.max(-r,Math.min(r,o.x));o.y=Math.max(-r,Math.min(r,o.y))}
+function falloff(d){return d<=12?1:Math.max(0.25,1-0.75*(d-12)/13)}
+
+const G1=[
+{id:'star',t:'Starlings: watch 7 neighbours, flinch as a wave',f:{n:36,sep:1,weave:1,align:1,ripple:1},
+ feel:'Each one copies only its ~7 nearest, so the pack turns as one. When you shoot one, a flinch ripples outward (pale). It looks like one creature, not 36.',
+ meta:'<b>Source:</b> Ballerini et al. 2008 (PNAS). <b>Build:</b> ~0.25 day on top of A. <span class="k">Knobs:</span> swarm_nn 7, swarm_align_w 0.5, swarm_flinch_m 2.2, swarm_flinch_s 0.35.'},
+{id:'trail',t:'Army ants: the trail points home',f:{n:30,master:1,trail:1,sep:1,weave:1,immortal:1,still:1},
+ feel:'They stream out from the master along their own trail (faint marks). The stream points back at the master, so you can read where it is.',
+ meta:'<b>Source:</b> army ant columns + living bridges (Reid et al. 2015, PNAS). <b>Build:</b> ~0.25 day (a trail decal, or just the stream). <span class="k">Knobs:</span> swarm_stream_w 0.6, master_trail_s 6.'},
+{id:'fish',t:'Fish: split round a charge, close behind',f:{n:30,sep:1,fountain:1,pm:'charge'},
+ feel:'Sprint into them and they part round you and close in behind (the "fountain"). Charging into the swarm is a trap unless you mean it.',
+ meta:'<b>Source:</b> fountain effect in sardines vs marlin (Bartashevich et al. 2024, Communications Biology). <b>Build:</b> ~0.25 day. <span class="k">Knobs:</span> swarm_split_m 7, swarm_split_w 2.5.'},
+{id:'bee',t:'Bees: a bite marks you (co-op)',f:{n:30,sep:1,alarm:1,two:1},
+ feel:'A bite leaves a scent mark (yellow ring) for 3 s, and every Swarmling within 14 m switches to the marked player. In co-op, your friend can peel them off you.',
+ meta:'<b>Source:</b> honeybee sting alarm pheromone (isopentyl acetate) recruits defenders to the sting site. <b>Build:</b> ~0.25 day. <span class="k">Knobs:</span> swarm_mark_s 3, swarm_mark_m 14.'},
+];
+const G2=[
+{id:'orders',t:'The master gives orders (reactive)',f:{n:32,master:1,orders:1,sep:1,weave:1,lunge:1,flank:0.5,immortal:1,pm:'burst'},
+ feel:'It stays ~22 m back. <b>Surround</b> sends half the pack wide. When you reload, it calls <b>Rush</b>. When you shoot it, it calls <b>Defend me</b> (pink ring). Each order has a 0.6 s glow + sound tell.',
+ meta:'<b>Build:</b> ~1 day for the orders on top of A + B + D. <span class="k">Knobs:</span> master_order_s 5, master_tell_s 0.6, master_keep_m 22, master_link_m 30, master_guard_share 0.33.'},
+{id:'death',t:'Kill the master: a short frenzy, then they flee',f:{n:32,master:1,orders:1,sep:1,weave:1,lunge:1,flank:0.5,pm:'hunt',huntAt:6},
+ feel:'You push through to the master and kill it. The pack goes into a <b>frenzy for 3 s</b> (faster, more lunges, red), then <b>flees</b> (grey). Fleeing ones you shoot still count as kills.',
+ meta:'<b>Build:</b> ~1.5 days (body, link, death, frenzy, flee). <span class="k">Knobs:</span> master_hp 40, master_speed 4.5, master_frenzy_s 3, swarm_frenzy_speed 1.3, swarm_flee_speed 8.',star:1},
+{id:'caller',t:'The Caller summons, the master commands',f:{n:0,caller:1,sep:1,weave:1,lunge:1,flank:0.5,orders:1,pm:'base'},
+ feel:'The Caller plants outside your walls and calls for 6 s. If you don\'t stop it, a <b>master + pack</b> come up from the nearest edge and attack with orders.',
+ meta:'<b>Build:</b> ~0.25 day on top of both (the Caller\'s "12 now" becomes "a master + 12"). <span class="k">Knobs:</span> caller_now_master 1, caller_now_swarm 12.'},
+{id:'mix',t:'★ Mix (raid 2+): orders + split + burrow',f:{n:36,master:1,orders:1,split:1,burrow:1,sep:1,weave:1,lunge:1,flank:0.5,pm:'hunt',huntAt:14},
+ feel:'It all together. Sprint at the master and the pack splits round you; every 12 s it sends 6 to <b>Burrow</b> and come up behind you. Kill it, ride out the frenzy, watch them flee.',
+ meta:'<b>Build:</b> raid 1 set ~3.75 days, raid 2 adds ~1.5 days. See the paper §5.',star:1},
+];
+
+class Sim{constructor(def,cv){this.d=def;this.f=def.f;this.cv=cv;this.g=cv.getContext('2d');this.obs=def.f.caller?[]:OBS;this.reset()}
+ reset(){const f=this.f;this.t=0;this.shots=[];this.trail=[];this.fx=[];this.phase='fight';this.phaseT=0;this.fled=0;this.shotFlee=0;this.kills=0;
+  this.ps=[{x:0,y:5,vx:0,vy:0,a:0,hit:0,mark:0,ammo:45,rel:0,fire:0,ph:0}];if(f.two)this.ps.push({x:7,y:5,vx:0,vy:0,a:0,hit:0,mark:0,ammo:45,rel:0,fire:0,ph:2.5});
+  if(f.caller)this.ps[0].y=0;
+  this.m=null;if(f.master)this.makeMaster(0,-22);
+  this.c=f.caller?{x:-29,y:-22,st:'walk',tt:0}:null;
+  this.ag=[];for(let i=0;i<(f.n||0);i++)this.ag.push(this.spawn(true));}
+ makeMaster(x,y){this.m={x,y,hp:40,max:40,alive:true,ang:Math.atan2(y-this.ps[0].y,x-this.ps[0].x),order:'Surround',orderT:5,tell:0.6,hurt:0,burrowT:12,splitT:0,flash:0}}
+ spawn(first,at){const f=this.f,m=this.m;const a={vx:0,vy:0,st:'run',tt:0,cd:rnd(0,2),wob:rnd(0,6.28),spd:SW*rnd(0.85,1.15),dead:0,fl:0,gen:0,drop:rnd(0,0.4),guard:0,fd:0,fang:undefined,gang:rnd(0,6.28),mode:'',flank:Math.random()<(f.flank||0),fo:(Math.random()<0.5?-1:1)*rnd(70,160)*Math.PI/180};
+  if(at){a.x=at.x+rnd(-3,3);a.y=at.y+rnd(-3,3)}
+  else if(m&&m.alive){if(first&&!f.still){const k=rnd(0.1,1);a.x=m.x+(this.ps[0].x-m.x)*k*0.7+rnd(-7,7);a.y=m.y+(this.ps[0].y-m.y)*k*0.7+rnd(-5,5)}else{a.x=m.x+rnd(-3,3);a.y=m.y+rnd(-3,3)}}
+  else{const side=Math.random(),s=rnd(-28,28);if(side<0.55){a.x=s;a.y=-29-rnd(0,first?14:3)}else if(side<0.8){a.x=-29-rnd(0,first?8:2);a.y=s*0.6-10}else{a.x=29+rnd(0,first?8:2);a.y=s*0.6-10}}
+  pushOut(a,this.obs);return a}
+ movePlayer(p,dt,i){const f=this.f,m=this.m;let gx,gy,sp=WALK;const t=this.t+p.ph;
+  const pm=f.pm||'wander';
+  if(pm==='charge'&&(this.t%6)<2.2){if(!p.cx){let cx=0,cy=0,n=0;for(const a of this.ag)if(!a.dead){cx+=a.x;cy+=a.y;n++}if(n){p.cx=cx/n;p.cy=cy/n;const d=Math.hypot(p.cx-p.x,p.cy-p.y)||1;p.cx=p.x+(p.cx-p.x)/d*16;p.cy=p.y+(p.cy-p.y)/d*16}}
+   gx=p.cx;gy=p.cy;sp=SPR}
+  else if(pm==='base'){p.cx=0;gx=Math.cos(t*0.5)*4;gy=Math.sin(t*0.7)*3}
+  else if(pm==='hunt'&&m&&m.alive&&this.t>f.huntAt){const d=dist(p,m);if(d>13){gx=m.x;gy=m.y;sp=d>18?SPR:WALK}else{const ang=Math.atan2(p.y-m.y,p.x-m.x)+0.6;gx=m.x+Math.cos(ang)*12;gy=m.y+Math.sin(ang)*12}}
+  else{p.cx=0;const pa=t*0.35;gx=Math.cos(pa)*7;gy=Math.sin(pa*1.3)*5+4}
+  let vx=(gx-p.x)/dt,vy=(gy-p.y)/dt;const v=Math.hypot(vx,vy);if(v>sp){vx*=sp/v;vy*=sp/v}
+  p.vx=vx;p.vy=vy;p.spr=Math.hypot(vx,vy)>5;p.x+=vx*dt;p.y+=vy*dt;pushOut(p,this.obs);clampW(p,28);p.hit=Math.max(0,p.hit-dt);p.mark=Math.max(0,p.mark-dt)}
+ shoot(p,dt){const f=this.f,m=this.m;if(p.rel>0){p.rel-=dt;if(p.rel<=0)p.ammo=45;return}
+  p.fire-=dt;if(p.fire>0)return;
+  let near=null,nd=14,close=false;for(const a of this.ag){if(a.dead||a.st==='under')continue;const d=dist(a,p);if(d<nd){nd=d;near=a}}
+  if(near&&nd<5)close=true;
+  p.alt=!p.alt;const wantM=m&&m.alive&&(!close||p.alt)&&((f.pm==='hunt'&&this.t>f.huntAt)||(f.pm==='burst'&&(this.t%10)<1.2))&&dist(p,m)<25;
+  if(wantM){p.a=Math.atan2(m.y-p.y,m.x-p.x);p.fire=0.1;p.ammo--;this.shots.push({x:m.x,y:m.y,t:0.06});m.hurt=2.5;m.flash=0.1;if(!f.immortal)m.hp-=falloff(dist(p,m))*0.8;if(m.hp<=0)this.killMaster()}
+  else if(near){p.a=Math.atan2(near.y-p.y,near.x-p.x);p.fire=0.18;p.ammo-=2;this.shots.push({x:near.x+rnd(-0.6,0.6),y:near.y+rnd(-0.6,0.6),t:0.08});if(Math.random()<(nd<8?0.8:0.5))this.kill(near)}
+  if(p.ammo<=0){p.rel=2.2;p.ammo=0}}
+ kill(a){a.dead=1.2;this.kills++;if(a.mode==='flee')this.shotFlee++;
+  if(this.f.ripple){for(const b of this.ag){if(b===a||b.dead)continue;if(dist(a,b)<3){b.fl=0.35;b.gen=1;b.sx=a.x;b.sy=a.y;b.spread=0}}}}
+ killMaster(){const m=this.m;m.alive=false;this.phase='frenzy';this.phaseT=3;this.fx.push({x:m.x,y:m.y,r:0,t:1,c:'#a35ad6'});for(const a of this.ag)if(!a.dead)a.mode='frenzy'}
+ order(w){const m=this.m;m.order=w;m.orderT=w==='Rush'?3:5;m.tell=0.6;this.fx.push({x:m.x,y:m.y,r:1,t:0.6,c:'#c58af0'});
+  if(w==='Defend me'){let i=0;for(const a of this.ag){if(a.dead||a.st==='under')continue;if(dist(a,m)<LINK&&(i++%3===0||dist(a,m)<10))a.guard=4}}
+  if(w==='Split')m.splitT=2;
+  if(w==='Burrow'){const p=this.ps[0];const list=this.ag.filter(a=>!a.dead&&a.st==='run'&&dist(a,m)<LINK).sort((u,v)=>dist(u,p)-dist(v,p)).slice(-6);
+   const bx=p.x-m.x,by=p.y-m.y,bl=Math.hypot(bx,by)||1;for(const a of list){a.st='under';a.tt=1.3;let ex=p.x+bx/bl*rnd(10,14)+rnd(-4,4),ey=p.y+by/bl*rnd(10,14)+rnd(-4,4);const q={x:ex,y:ey};clampW(q,28);pushOut(q,this.obs);a.ex=q.x;a.ey=q.y}}}
+ stepMaster(dt){const m=this.m,f=this.f,p=this.ps[0];if(!m||!m.alive)return;
+  m.hurt-=dt;m.tell-=dt;m.orderT-=dt;m.splitT-=dt;m.burrowT-=dt;m.flash-=dt;
+  if(!f.still){m.ang+=dt*0.07;const keep=m.hurt>0?27:22;const gx=p.x+Math.cos(m.ang)*keep,gy=p.y+Math.sin(m.ang)*keep;const q={x:gx,y:gy};clampW(q,26);
+   const dx=q.x-m.x,dy=q.y-m.y,d=Math.hypot(dx,dy);const sp=m.hurt>0?6:4.5;if(d>0.2){const s=Math.min(d,sp*dt);m.x+=dx/d*s;m.y+=dy/d*s}pushOut(m,this.obs)}
+  if(f.orders){let w=null;
+   if(m.hurt>0&&m.order!=='Defend me'&&m.orderT<4.2)w='Defend me';
+   else if(p.rel>0&&m.order!=='Rush')w='Rush';
+   else if(f.split&&p.spr&&dist(p,m)<18&&m.order!=='Split')w='Split';
+   else if(f.burrow&&m.burrowT<=0){w='Burrow';m.burrowT=12}
+   else if(m.orderT<=0)w=m.order==='Surround'?'Rush':'Surround';
+   if(w)this.order(w)}}
+ stepCaller(dt){const c=this.c;if(!c)return;
+  if(c.st==='walk'){const tx=-15,ty=-15,d=Math.hypot(tx-c.x,ty-c.y);if(d<0.3){c.st='call';c.tt=6}else{c.x+=(tx-c.x)/d*3*dt;c.y+=(ty-c.y)/d*3*dt}}
+  else if(c.st==='call'){c.tt-=dt;if(c.tt<=0){c.st='done';this.makeMaster(-27,-26);this.m.orderT=3;for(let i=0;i<12;i++)this.ag.push(this.spawn(false,{x:-26,y:-25}));this.fx.push({x:-27,y:-26,r:0,t:1,c:'#d6c35a'});this.phaseT=16}}
+  else if(c.st==='done'){this.phaseT-=dt;if(this.phaseT<=0)this.reset()}}
+ step(dt){const f=this.f,m=this.m;this.t+=dt;
+  this.ps.forEach((p,i)=>{this.movePlayer(p,dt,i);this.shoot(p,dt)});
+  this.stepMaster(dt);this.stepCaller(dt);
+  if(this.phase==='frenzy'){this.phaseT-=dt;if(this.phaseT<=0){this.phase='flee';this.phaseT=7;for(const a of this.ag)if(!a.dead){a.mode='flee';a.st='run'}}}
+  else if(this.phase==='flee'){this.phaseT-=dt;if(this.phaseT<=0)this.reset()}
+  for(const s of this.shots)s.t-=dt;this.shots=this.shots.filter(s=>s.t>0);
+  for(const x of this.fx){x.t-=dt;x.r+=dt*14}this.fx=this.fx.filter(x=>x.t>0);
+  for(const tr of this.trail)tr.t-=dt;if(this.trail.length&&this.trail[0].t<=0)this.trail=this.trail.filter(t=>t.t>0);
+  const live=this.ag.filter(a=>!a.dead&&a.st!=='under');
+  for(let i=0;i<this.ag.length;i++){const a=this.ag[i];
+   if(a.gone)continue;
+   if(a.dead){a.dead-=dt;if(a.dead<=0){if(this.phase!=='fight'||(f.caller&&!(m&&m.alive)))a.gone=1;else this.ag[i]=this.spawn(false)}continue}
+   if(a.st==='under'){a.tt-=dt;if(a.tt<=0){a.x=a.ex;a.y=a.ey;a.st='run'}continue}
+   // pick target player
+   let tp=this.ps[0],td=dist(a,tp);for(const p of this.ps){const d=dist(a,p);if(d<td){td=d;tp=p}}
+   if(f.alarm){for(const p of this.ps)if(p.mark>0&&dist(a,p)<14){tp=p;td=dist(a,p);break}}
+   const dx=tp.x-a.x,dy=tp.y-a.y,d=td||0.01;let tx=dx/d,ty=dy/d,spd=a.spd;
+   if(a.mode==='flee'){let ox=a.x-tp.x,oy=a.y-tp.y;const ol=Math.hypot(ox,oy)||1;tx=ox/ol+a.x/30;ty=oy/ol+a.y/30;spd=8;
+    const tl=Math.hypot(tx,ty)||1;a.x+=tx/tl*spd*dt;a.y+=ty/tl*spd*dt;pushOut(a,this.obs);if(Math.abs(a.x)>31||Math.abs(a.y)>31){a.gone=1;this.fled++}continue}
+   if(d<1.2){tp.hit=0.25;if(f.alarm){tp.mark=3;this.fx.push({x:tp.x,y:tp.y,r:0.5,t:0.5,c:'#f0d050'})}a.dead=0.6;continue}
+   if(a.st==='tell'){a.tt-=dt;if(a.tt<=0){a.st='lunge';a.tt=0.31;a.lx=tx;a.ly=ty}continue}
+   if(a.st==='lunge'){a.tt-=dt;a.x+=a.lx*13*dt;a.y+=a.ly*13*dt;pushOut(a,this.obs);if(a.tt<=0){a.st='rec';a.tt=0.8}continue}
+   if(a.st==='rec'){a.tt-=dt;spd*=0.3;if(a.tt<=0){a.st='run';a.cd=a.mode==='frenzy'?0.8:2.5}}
+   a.cd-=dt;
+   if(f.lunge&&a.st==='run'&&d<4.2&&d>2&&a.cd<=0){a.st='tell';a.tt=0.35;continue}
+   const linked=m&&m.alive&&dist(a,m)<LINK;a.linked=linked;
+   if(a.mode==='frenzy')spd*=1.3;
+   else if(linked&&f.orders){
+    a.guard-=dt;
+    if(a.guard>0){a.gang+=dt*0.8;const gx=m.x+Math.cos(a.gang)*3.5,gy=m.y+Math.sin(a.gang)*3.5,gd=Math.hypot(gx-a.x,gy-a.y)||1;tx=(gx-a.x)/gd;ty=(gy-a.y)/gd;if(gd<1)spd*=0.3}
+    else if(m.order==='Rush')spd*=1.15;
+    else if(a.flank&&m.order==='Surround'&&!a.fd){const ang=Math.atan2(a.y-tp.y,a.x-tp.x);if(a.fang===undefined)a.fang=ang+a.fo;const gx=tp.x+Math.cos(a.fang)*9,gy=tp.y+Math.sin(a.fang)*9,gd=Math.hypot(gx-a.x,gy-a.y);if(gd<3||d<6)a.fd=1;else{tx=(gx-a.x)/gd;ty=(gy-a.y)/gd}}
+   }
+   if(m&&m.order!=='Surround'){a.fd=0;a.fang=undefined}
+   if(f.sep){a.wob+=dt*3;const w=Math.sin(a.wob)*(f.weave?0.35:0);const ox=tx,oy=ty;tx=ox-oy*w;ty=oy+ox*w;
+    let sx=0,sy=0;for(const b of live){if(b===a)continue;const ex=a.x-b.x,ey=a.y-b.y,e=ex*ex+ey*ey;if(e<1.96&&e>0.0001){const el=Math.sqrt(e);sx+=ex/el*(1.4-el);sy+=ey/el*(1.4-el)}}
+    tx+=sx*1.5;ty+=sy*1.5;
+    const o=inObs(a.x+tx*3,a.y+ty*3,1.2,this.obs);if(o){const cx=o.x+o.w/2,cy=o.y+o.h/2;let px=-ty,py=tx;if((cx-a.x)*px+(cy-a.y)*py>0){px=-px;py=-py}tx+=px*1.6;ty+=py*1.6}}
+   if(f.align){const nn=live.filter(b=>b!==a).map(b=>[dist(a,b),b]).sort((u,v)=>u[0]-v[0]).slice(0,7);let ax=0,ay=0;for(const [,b] of nn){ax+=b.vx;ay+=b.vy}const al=Math.hypot(ax,ay);if(al>0){tx+=ax/al*0.5;ty+=ay/al*0.5}}
+   if((f.fountain||(m&&m.alive&&m.splitT>0&&linked))&&tp.spr){const vl=Math.hypot(tp.vx,tp.vy)||1,hx=tp.vx/vl,hy=tp.vy/vl,rx=a.x-tp.x,ry=a.y-tp.y,along=rx*hx+ry*hy,lat=-rx*hy+ry*hx;
+    if(along>-1&&along<7&&Math.abs(lat)<5){const s=lat>=0?1:-1;tx+=-hy*s*2.5;ty+=hx*s*2.5}}
+   if(a.fl>0){a.fl-=dt;const fx=a.x-a.sx,fy=a.y-a.sy,fd=Math.hypot(fx,fy)||1;tx+=fx/fd*2;ty+=fy/fd*2;
+    if(!a.spread&&a.fl<0.27&&a.gen<4){a.spread=1;for(const b of live){if(b!==a&&b.fl<=0&&dist(a,b)<2.4){b.fl=0.35;b.gen=a.gen+1;b.sx=a.sx;b.sy=a.sy;b.spread=0}}}}
+   const tl=Math.hypot(tx,ty)||1;a.vx=tx/tl*spd;a.vy=ty/tl*spd;a.x+=a.vx*dt;a.y+=a.vy*dt;pushOut(a,this.obs);
+   if(f.trail){a.drop-=dt;if(a.drop<=0){a.drop=0.4;this.trail.push({x:a.x,y:a.y,t:6})}}
+  }
+  this.ag=this.ag.filter(a=>!a.gone);
+  if(this.phase==='flee'&&this.ag.length===0&&this.phaseT<5)this.phaseT=Math.min(this.phaseT,1.5);
+ }
+ draw(){const g=this.g,c=this.cv,Z=c.width/W,f=this.f,m=this.m;g.setTransform(1,0,0,1,0,0);g.fillStyle='#24221d';g.fillRect(0,0,c.width,c.height);g.setTransform(Z,0,0,Z,c.width/2,c.height/2);
+  g.strokeStyle='rgba(255,255,255,0.05)';g.lineWidth=0.08;for(let i=-30;i<=30;i+=10){g.beginPath();g.moveTo(i,-30);g.lineTo(i,30);g.stroke();g.beginPath();g.moveTo(-30,i);g.lineTo(30,i);g.stroke()}
+  g.fillStyle='#7a6a55';for(const o of this.obs)g.fillRect(o.x,o.y,o.w,o.h);
+  if(f.caller){g.strokeStyle='#9a8a70';g.lineWidth=0.6;g.strokeRect(-BASE,-BASE,BASE*2,BASE*2)}
+  for(const tr of this.trail){g.fillStyle='rgba(200,160,96,'+(tr.t/6*0.35)+')';g.fillRect(tr.x-0.15,tr.y-0.15,0.3,0.3)}
+  if(m&&m.alive){g.strokeStyle='rgba(163,90,214,0.22)';g.lineWidth=0.15;g.setLineDash([1,1]);g.beginPath();g.arc(m.x,m.y,LINK,0,6.283);g.stroke();g.setLineDash([])}
+  for(const a of this.ag){if(a.dead)continue;
+   if(a.st==='under'){if(a.tt<1){g.fillStyle='rgba(122,106,85,'+(0.5+0.5*Math.sin(a.tt*30))+')';g.beginPath();g.arc(a.ex,a.ey,1.1,0,6.283);g.fill();g.strokeStyle='#f0d050';g.lineWidth=0.15;g.beginPath();g.arc(a.ex,a.ey,1.1+(1-a.tt),0,6.283);g.stroke()}continue}
+   let col='#e07a3a';
+   if(a.mode==='flee')col='#6f6a60';else if(a.mode==='frenzy')col='#ff5a2a';
+   else if(a.st==='lunge')col='#ff3b3b';else if(a.st==='tell')col='#f0d050';
+   else if(a.fl>0)col='#f5e0c0';else if(a.guard>0&&a.linked)col='#c77a9a';
+   else if(m&&f.orders&&!a.linked)col='#8f5a3a';
+   g.fillStyle=col;g.beginPath();g.arc(a.x,a.y,0.5,0,6.283);g.fill();
+   if(a.st==='tell'){g.strokeStyle='#f0d050';g.lineWidth=0.12;g.beginPath();g.arc(a.x,a.y,1.1,0,6.283);g.stroke()}}
+  const c0=this.c;if(c0&&c0.st!=='done'){g.fillStyle='#d6c35a';g.beginPath();g.arc(c0.x,c0.y,1,0,6.283);g.fill();if(c0.st==='call'){const k=1-c0.tt/6;g.strokeStyle='rgba(214,195,90,'+(0.4+0.4*Math.sin(this.t*12))+')';g.lineWidth=0.25;g.beginPath();g.arc(c0.x,c0.y,1.5+k*5,0,6.283);g.stroke()}}
+  if(m&&m.alive){g.fillStyle=m.flash>0?'#ffffff':'#a35ad6';g.beginPath();g.arc(m.x,m.y,1.5,0,6.283);g.fill();g.strokeStyle='#fff';g.lineWidth=0.15;g.stroke();
+   if(m.tell>0){g.strokeStyle='rgba(197,138,240,'+(m.tell/0.6)+')';g.lineWidth=0.3;g.beginPath();g.arc(m.x,m.y,1.5+(0.6-m.tell)*8,0,6.283);g.stroke()}
+   if(!f.immortal){g.fillStyle='#3a2a44';g.fillRect(m.x-2,m.y-2.8,4,0.5);g.fillStyle='#c58af0';g.fillRect(m.x-2,m.y-2.8,4*m.hp/m.max,0.5)}}
+  for(const x of this.fx){g.strokeStyle=x.c;g.globalAlpha=Math.max(0,x.t);g.lineWidth=0.3;g.beginPath();g.arc(x.x,x.y,x.r,0,6.283);g.stroke();g.globalAlpha=1}
+  for(const p of this.ps){for(const s of this.shots){g.strokeStyle='#c8c0b0';g.lineWidth=0.1;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(s.x,s.y);g.stroke()}break}
+  for(const p of this.ps){g.fillStyle=p.hit>0?'#ff6060':'#4f9fe0';g.beginPath();g.arc(p.x,p.y,0.9,0,6.283);g.fill();g.strokeStyle='#fff';g.lineWidth=0.15;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x+Math.cos(p.a)*1.8,p.y+Math.sin(p.a)*1.8);g.stroke();
+   if(p.mark>0){g.strokeStyle='rgba(240,208,80,'+(0.5+0.5*Math.sin(this.t*14))+')';g.lineWidth=0.25;g.beginPath();g.arc(p.x,p.y,2,0,6.283);g.stroke()}}
+  g.setTransform(1,0,0,1,0,0);g.font='bold 14px Segoe UI';
+  let lab='';if(this.phase==='frenzy')lab='MASTER DOWN: FRENZY';else if(this.phase==='flee')lab='FLEEING';else if(m&&m.alive&&f.orders)lab='ORDER: '+m.order.toUpperCase();
+  else if(this.c&&this.c.st==='call')lab='CALLER CALLING '+this.c.tt.toFixed(1)+' s';else if(this.c&&this.c.st==='walk')lab='Caller walks to the wall';
+  if(lab){g.fillStyle=this.phase==='fight'?'#e9e6df':'#ff8a5a';g.fillText(lab,10,20)}
+  g.font='12px Segoe UI';g.fillStyle='#b9b4aa';const p=this.ps[0];
+  g.fillText(p.rel>0?'you: reloading':'you: '+Math.max(0,p.ammo|0)+'/45',10,c.height-10);
+  if(this.f.master&&!this.f.immortal)g.fillText('fled '+this.fled+' · shot while fleeing '+this.shotFlee,150,c.height-10)}
+}
+const sims=[];
+function build(list,gid){const grid=document.getElementById(gid);for(const d of list){const el=document.createElement('div');el.className='card'+(d.star?' star':'');el.innerHTML='<h2>'+d.t+'</h2><canvas width="330" height="330"></canvas><div class="feel">'+d.feel+'</div><div class="meta">'+d.meta+'</div>';grid.appendChild(el);sims.push(new Sim(d,el.querySelector('canvas')))}}
+build(G1,'g1');build(G2,'g2');
+let paused=false,last=performance.now();
+document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause'};
+document.getElementById('restart').onclick=()=>sims.forEach(s=>s.reset());
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused)for(const s of sims){s.step(dt*0.7);s.draw()}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>
