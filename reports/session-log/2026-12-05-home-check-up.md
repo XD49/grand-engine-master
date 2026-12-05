@@ -34,3 +34,22 @@ The director was at the home desktop from ~11:45, going through his waiting list
 
 ## Still waiting on him
 Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred questions; GM picks; LD picks; turret pads; C5 dolly try.
+
+## Update 13:45
+- **Smelter rev 4 LOCKED:** melt = stress meter + wall at H 100. Spec rev 4 is c874d859, objectives page updated. Bars per ore = 1 everywhere; the red buys speed and time only.
+- **Fight:** the 10 §15 hard numbers are approved. Turret research is REQUIRED for the tier 1 breach. Clips stay 1 bar.
+- **Merged:** turret stack 9ae20c35; smelter phase 1 + rev 4 is 5e8b6ca4 (bot 20: raid 1 lost 11/13, flagged).
+- **Director mindset:** make it hard (memory make-it-hard).
+- **OPEN, waiting on the director: the ladder.**
+  - ★: cold <50 none; safe 75%; red entry 80; 90 -> 85; 95 -> 91; wall 100 -> 100%. Bars per slot in the bonus: 28/30/40/46/75.
+  - Gentler: safe 80 / entry 85.
+  - His yes also locks:
+    - Misses never climb faster than perfect (over +2).
+    - A yellow miss = +10 stress and a little heat loss.
+    - Past the wall is allowed: +20% timer per shift, capped at H 120, stress +15/+20/+25/+30, hard melt at 125.
+  - Then: Systems rev 5 -> Coder 1 knobs -> objectives page -> mail the PA.
+- **In flight:**
+  - Coder 1: catch_odds 1 -> bot fight rule -> C4+D3 -> smelter phase 2.
+  - Coder 2: merge main into coder2/ranged 42c27b89, re-test, then the Lead merges it.
+  - Systems: phase 2 Q1-3.
+- **Still waiting on him:** ladder; Swarmlings try (F4); new way to plan; game plan ★; GM/LD picks; turret pads card; C5 dolly try.
