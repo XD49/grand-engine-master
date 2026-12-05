@@ -299,3 +299,6 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - Picture: reports/explore/Lead - Factorio trains vs hoops v01.png (tools/art2d/rail_factorio_vs_hoop_v01.py): the kit (track, stop, rail signal, chain signal, schedule, 2.0 extras), 4 places players get stuck (plain signals at a crossing, loop too full, two-way track, blocks shorter than the train), a side-by-side table.
 - Key point: hoops = Factorio blocks with signals placed by the game (post = rail signal, junction = chain signal); the jams Factorio teaches by failure, hoops prevent up front. Ideation, not locked.
 - Also answered: a platform is a short side track at a post where trains wait; trains drive on the single line holding the hoop; a long train needs a platform as long as itself.
+
+## 21:05 - Can Factorio signals be placed automatically?
+- Yes. Factorio has popular mods that do it (Rail Signal Planner and forks: rail signal vs chain signal at junctions, spaced to train length). Known weak spots: stations and odd junctions. Told the director: option C = Factorio-style signals placed by the game, with manual editing for experts; effectively the same as hoops, with signal looks. Ideation.
