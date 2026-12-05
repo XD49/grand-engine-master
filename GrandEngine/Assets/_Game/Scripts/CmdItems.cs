@@ -69,31 +69,32 @@ namespace GrandEngine
             int max = Mathf.Max(1, c.b), n = 0;
             OreType? want = c.a >= 0 && c.a < Ore.All.Length ? (OreType)c.a : (OreType?)null;
             var got = new List<OreType>();
+            bool Fit(OreType t) => Pack.Room(t, Pack.CountIn(got, t)) > 0; // C4 P2: the pack cap stops the take; nothing spills
             switch (b)
             {
-                case Chest ch: n = TakeNewest(ch.items, want, max, i => ch.TakeAt(i), got); break;
-                case Lab lab: n = TakeNewest(lab.items, want, max, i => lab.TakeAt(i), got); break;
+                case Chest ch: n = TakeNewest(ch.items, want, max, i => ch.TakeAt(i), got, Fit); break;
+                case Lab lab: n = TakeNewest(lab.items, want, max, i => lab.TakeAt(i), got, Fit); break;
                 case EngineDock { E: var e }:
-                    if (want.HasValue) n = e.Dock.TakeAll(want.Value, max, got);
-                    else for (; n < max && e.Dock.TakeFromZone(c.tile.x, out var bar); n++) got.Add(bar);
+                    if (want.HasValue) n = e.Dock.TakeAll(want.Value, Mathf.Min(max, Pack.Room(want.Value)), got);
+                    else for (; n < max && Fit(OreType.IronBar) && Fit(OreType.CopperBar) && Fit(OreType.AuriteCut) && e.Dock.TakeFromZone(c.tile.x, out var bar); n++) got.Add(bar);
                     if (n > 0 && (Via)c.dir == Via.Hand) Tutorial.Ev("bars_taken");
                     break;
-                case BeltTile bt: for (; n < max && bt.Count > 0; n++) got.Add(bt.TakeFront()); break;
-                case Drill dr: for (; n < max && dr.buffer.Count > 0; n++) got.Add(dr.buffer.Dequeue()); break;
+                case BeltTile bt: for (; n < max && bt.Count > 0 && Fit(bt.TypeAt(0)); n++) got.Add(bt.TakeFront()); break;
+                case Drill dr: for (; n < max && dr.buffer.Count > 0 && Fit(dr.buffer.Peek()); n++) got.Add(dr.buffer.Dequeue()); break;
                 default: return No("nothing to take here");
             }
             foreach (var t in got) en.Add(t);
-            if (n == 0) return No("empty");
+            if (n == 0) return No(Pack.CapOn && !Pack.FreeSlot ? "Pack full" : "empty");
             if ((Via)c.dir == Via.Window && b is Chest) Telemetry.Log("chest_take", "item", want?.ToString() ?? "any", "n", n);
             if ((Via)c.dir == Via.Window && b is Drill) Telemetry.Log("drill_take", "n", n);
             if ((Via)c.dir == Via.Window && b is EngineDock) Telemetry.Log("engine_take", "item", want?.ToString() ?? "any", "n", n);
             return Done();
         }
-        static int TakeNewest(List<OreType> items, OreType? want, int max, System.Func<int, OreType> takeAt, List<OreType> into)
+        static int TakeNewest(List<OreType> items, OreType? want, int max, System.Func<int, OreType> takeAt, List<OreType> into, System.Func<OreType, bool> fits)
         {
             int n = 0;
             for (int k = items.Count - 1; k >= 0 && n < max; k--)
-                if (!want.HasValue || items[k] == want.Value) { into.Add(takeAt(k)); n++; }
+                if ((!want.HasValue || items[k] == want.Value) && fits(items[k])) { into.Add(takeAt(k)); n++; }
             return n;
         }
 
@@ -124,6 +125,7 @@ namespace GrandEngine
             }
             else pile = Spill.Nearest(en.transform.position, Surges.PileReach);
             if (pile == null || pile.ore.Count == 0) return No("no pile in reach");
+            if (Pack.Room(pile.ore[pile.ore.Count - 1]) <= 0) return No("Pack full"); // C4 P2: the pile stays on the ground
             en.Add(pile.TakeOne()); Tutorial.Ev("pickup");
             return Done();
         }
@@ -136,6 +138,8 @@ namespace GrandEngine
             var d0 = dep.Centre - en.transform.position; d0.y = 0;
             if (d0.magnitude > Tune.Reach) return No("Too far: walk closer");
             int got = Mathf.Clamp(c.a, 1, Mathf.Max(2, Knobs.GetI("mine_surge_n", 5)) * 4); // a surge is the most one strike wins
+            got = Mathf.Min(got, Pack.Room(dep.type)); // C4 P2: the pack cap
+            if (got <= 0) return No("Pack full");
             for (int g = 0; g < got; g++) { en.Add(dep.type); Tutorial.Ev("mined", dep.type.ToString()); }
             Telemetry.HandMined++;
             // v6.4: a rare find. Aurite veins hide them more often. The host rolls it.

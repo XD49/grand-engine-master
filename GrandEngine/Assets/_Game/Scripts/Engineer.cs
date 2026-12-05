@@ -65,7 +65,7 @@ namespace GrandEngine
         public string Hint { get; private set; } = "";
         public float MineProgress => mineProgress;
         public Chest NearChest; // v7.1: the HUD shows its panel
-        public bool Full => Pack.CapOn && Pack.SlotsUsed() >= Pack.SlotsMax; // v7.1: carry as much as you like; C4 P2: knob pack_cap 1 = the 40-slot pack (off until Systems say)
+        public bool Full => !Pack.FreeSlot; // v7.1: carry as much as you like; C4 P2: knob pack_cap 1 = the 40-slot pack (off until Systems say)
         public int CountOf(OreType t) { int n = 0; foreach (var c in carry) if (c == t) n++; return n; }
 
         public static Engineer Make(Vector3 pos)
@@ -343,9 +343,9 @@ namespace GrandEngine
             else if (jam != null) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";
             else if (drill != null) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
             else if (dep && !Tutorial.CanMine) Hint = "Hand mining opens after your first burn";
-            else if (dep) Hint = Full ? "Pack full (40 slots): carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type).ToLower()}" + (Tech.Unlocked[(int)BKind.Drill] ? $"   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)" : "");
+            else if (dep) Hint = Pack.Room(dep.type) <= 0 ? $"Pack full ({Pack.Cap} slots): carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type).ToLower()}" + (Tech.Unlocked[(int)BKind.Drill] ? $"   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)" : "");
             else if (Deposit.NearestFrozen(p, 2.2f)) Hint = "This vein is frozen: E can't mine it until the heat reaches it";
-            else if (Full) Hint = "Pack full (40 slots): carry it to the engine";
+            else if (Full) Hint = $"Pack full ({Pack.Cap} slots): carry it to the engine";
             else if (Quick.InM1(BKind.Arm) && GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = $"You have a combo arm: press {Quick.KeyFor(BKind.Arm)} and place it right against the engine";
             else if (Quick.InM1(BKind.Rack) && GameState.Stock[(int)BKind.Rack] > 0 && Rack.All.Count == 0) Hint = $"You have a stoking rack: press {Quick.KeyFor(BKind.Rack)} and place it next to the engine";
             else if (Tech.Active == null && Tech.AnyAffordable()) Hint = Lab.Working > 0 ? "Research is ready to start: press T" : "Build a lab and feed it plugs to research: press T";
@@ -406,7 +406,7 @@ namespace GrandEngine
                 if (actT >= Tune.PickupInterval) { actT = 0; Cmds.TakeOut(drill.id, null, 1); }
                 return;
             }
-            if (dep && !Full && Tutorial.CanMine) // tutorial: hand mining opens with the first ship
+            if (dep && Pack.Room(dep.type) > 0 && Tutorial.CanMine) // tutorial: hand mining opens with the first ship
             {
                 body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
                 int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); } // item 11: a chip on every swing

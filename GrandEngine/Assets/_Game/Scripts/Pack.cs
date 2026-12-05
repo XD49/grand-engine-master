@@ -61,9 +61,42 @@ namespace GrandEngine
     {
         // Coder 2: add the gun's stack here (n = 1). Called each time the pack is listed.
         public static event System.Action<List<PackStack>> AddStacks;
-        public static int SlotsMax => 40;
-        // the cap (C4 P2): off until Systems / the Lead turn it on; when on, ore you can't fit stays where it is
-        public static bool CapOn => Knobs.GetI("pack_cap", 0) > 0;
+        // the cap (C4 P2, the director's 40-slot pick): knob pack_cap (0 = no cap). When full, pickups stop (mining, piles, taking
+        // from chests, drills, belts and the shelf) with a "Pack full" line; nothing spills. Crafted items and a picked-up building's
+        // contents still land (they show red past the cap).
+        public static int Cap => Mathf.Max(0, Knobs.GetI("pack_cap", 40));
+        public static bool CapOn => Cap > 0;
+        public static int SlotsMax => CapOn ? Cap : 40;
+        static int SlotsFor(int n, int size) => n <= 0 ? 0 : (n + size - 1) / size;
+        static readonly int[] oreN = new int[32];
+        // slots in use, without making the stack list (the HUD and the hints ask every frame)
+        public static int SlotsUsed()
+        {
+            int s = 0;
+            for (int i = 0; i < GameState.Kinds; i++) if (GameState.Stock[i] > 0 && Quick.InM1((BKind)i)) s += SlotsFor(GameState.Stock[i], Item.StackSize(i));
+            s += SlotsFor(GameState.Catalysts, Item.StackSize(Item.Charge)) + SlotsFor(Fight.Clips, Item.StackSize(Item.Clip));
+            var en = Engineer.I;
+            if (en)
+            {
+                System.Array.Clear(oreN, 0, oreN.Length);
+                foreach (var t in en.carry) oreN[(int)t]++;
+                foreach (var t in Ore.All) s += SlotsFor(oreN[(int)t], Item.StackSize(Item.Of(t)));
+            }
+            foreach (var x in Extras()) s += SlotsFor(x.n, Item.StackSize(x.id));
+            return s;
+        }
+        public static bool FreeSlot => !CapOn || SlotsUsed() < Cap;
+        // how many more of t fit; `extra` = more of t already promised in this command
+        public static int Room(OreType t, int extra = 0)
+        {
+            if (!CapOn) return 1 << 20;
+            int size = Item.StackSize(Item.Of(t)); var en = Engineer.I;
+            int cur = en ? en.CountOf(t) : 0, have = cur + extra;
+            int used = SlotsUsed() - SlotsFor(cur, size) + SlotsFor(have, size);
+            int partial = have % size == 0 ? 0 : size - have % size;
+            return partial + Mathf.Max(0, Cap - used) * size;
+        }
+        public static int CountIn(List<OreType> l, OreType t) { int n = 0; foreach (var u in l) if (u == t) n++; return n; }
 
         static readonly List<PackStack> extras = new List<PackStack>();
         public static List<PackStack> Extras() { extras.Clear(); AddStacks?.Invoke(extras); return extras; }
@@ -87,6 +120,5 @@ namespace GrandEngine
             return o;
         }
 
-        public static int SlotsUsed() => Stacks().Count;
     }
 }
