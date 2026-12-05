@@ -124,3 +124,18 @@ The director wants a category page first, as in Factorio and Minecraft.
   - Minecraft's red "can't make": we use a dim tile and "0".
   - Search: it can come later, when recipes outgrow 4 tabs.
 - **Tab memory:** the last-used tab stays open the next time TAB opens. During the tutorial's "make 10 clips", FIGHT opens first.
+
+## 9. v04 (5 Dec, the director's pick): MAKE done Factorio's way
+- **Pictures** (made by `tools/ui-mockups/c4_v04.py`):
+  - `UI Designer - C4 make full v04.png`: late game, the LOGISTICS tab full, with 6 tabs, and it scrolls.
+  - `UI Designer - C4 make early v04.png`: early game, the FIGHT tab nearly empty, clips hovered.
+- **Big category tabs on top**: LOGISTICS, PRODUCTION, PARTS and FIGHT (working names). More items later means more tabs, up to 6 like Factorio. Diamonds mark future tabs.
+- **Under a tab: a packed grid**, 10 tiles of 50 px across, with no row labels.
+  - Each subgroup starts a new line and wraps at 10. There are no empty filler cells.
+  - 6 lines show at once. Past that the tab scrolls with the mouse wheel, with a thin bar on the right.
+- **Tiles** follow the v02 rules: the count you can make, dim + "?" for locked, "0" for not enough, the hover plate, Click 1 / Shift 5.
+  - Tier marks (II, III) sit at the top left.
+  - In the full picture, the diamond tiles and tiers are future placeholders that show the scale.
+- **The top bar** has room left for a search box ("search (later)", dashed) and keeps "Only what I can make [C]".
+- **Clips:** 1 iron bar → 1 clip (10 rounds), the director's yes. The hover plate shows "You can make 36".
+- **The PACK stays one tab.**
