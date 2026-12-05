@@ -259,3 +259,8 @@ Sent reports/explore/Lead - Rail two tiers v01.png. Not locked.
 Director asked to try heavy track anywhere + Factorio-style signals, and how trains get out of the crater.
 Sent reports/explore/Lead - Rail free and signals v01.png. Exits: 1 through the arm (level; roofless in the crater, a tunnel under the land outside), 2 piston lifts in the Heads (cylinder = shaft), 3 ramps cut in the rim wall (long, best at low spots like the Overflow), 4 bored tunnels (late tech). Arm tunnel sealed until the Side 2 climb-out.
 Lead view: workable; needs helps (one-train lines need no signals, block-colour view, junctions with signals placed, stuck-train warning); raids can cut the open network (fast repair); biggest Coder system after the factory, after Milestone 1. Not locked.
+
+## 20:05 Factorio fact check + Coder 1 asked for world advice (exploration only)
+Director: thought trains were loved (they are; Lead overstated "feared" - signals are a learning hump, not a dislike). Wants Factorio rules: enemies don't attack track; trains run over enemies (use trains to reach the Deadblock deeps). New ideas: separate rail networks inside/outside the crater joined at player-built stations on the wall/bridges; free building like Valheim/Minecraft/Create mod. Explore only, nothing committed.
+Fact check (forums + wiki, version-dependent): biters don't target bare rails on their own; rails get hit near fights, trains, or artillery retaliation. Train impact damage scales with mass x speed, and trains do kill biters; big waves can still stop a train.
+Sent Coder 1 (local_34151e61) an advice-only brief: terrain, procgen, free building, trains, co-op, effort and order. Waiting on the reply.
