@@ -31,3 +31,5 @@ Rules that go with it:
 **How to apply:** check any story beat or system against this frame. A beat that reads "go to X because the plot says so" is wrong. Recast it as a recipe need or a discovery.
 
 Related: [[storyline-v04-in-flight]], [[make-it-hard]], [[design-frame-factorio-helldivers]].
+
+**Added 12-06 (director):** higher Pry bar tiers should need HIGHER-LEVEL drops, not just more of the same (e.g. a Deadblock drop for Side 4). Exact recipes decided later. The principle: all progression is tied together by needing one thing to do the next.
