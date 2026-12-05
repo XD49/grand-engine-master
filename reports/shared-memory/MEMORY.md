@@ -60,3 +60,4 @@
 - [Lead decides, then presents](lead-decides-then-presents.md) — 12-06: director delegated design picks; iterate with departments until good, present one result; log each 'Lead call'
 - [Ending not green](ending-not-green.md) — 12-06: no happy green ending; brutal world, we just survive; our own twist, not Frostpunk; likes colossal myth (leviathans)
 - [Master is alone](master-is-alone.md) — 12-06: no settlement people, no brother; fully alone like Minecraft/Factorio; Hands take their places
+- [Final push + ending](final-push-and-ending.md) — 12-06 director's design: 6 min output quota, rev into red for a multiplier, bonus timer decays while fighting; ending = beam, world pistons move, ground turns, zoom out: the Engine is the map, kneeling
