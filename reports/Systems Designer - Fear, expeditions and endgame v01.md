@@ -1,5 +1,11 @@
 # Systems Designer: fear, expeditions and the endgame v01 (2026-12-06, DRAFT, nothing locked)
 
+> **PARKED (Lead + director, 12-06): the settlement as a system.** The text is kept, but none of it is live: Heart, Dread, Answers/Tunings, Asks/Loads, Demands/Terms, Jamming/Choke, the Walkout/Drift, rations and lamp oil. The director: "we can have a good game with just factory and expedition".
+> **What stays instead:** the Hands as build drones only (a thin Factorio-robot version). See `Systems Designer - Materials and navigation pass v02.md`, section 4.
+> **Side 3's new layer is now DISTANCE** (trains, the gun wagon, the Throw/Pull, blueprints + Hands).
+> **The final push:** everyone still fights (wall slots + escort), with no meter modifiers.
+> Sections 2 (expeditions) and 3 (the ending) still stand where they don't lean on the meters.
+
 **The ask (director, 12-06, through the home Lead, after the GM's Storyline v02):**
 1. Make the town's fear a real mechanic, and give the people a motivation. Look at Frostpunk's Hope and Discontent.
 2. The expedition loop is weak: why go out again and again?
@@ -16,7 +22,7 @@
 
 ---
 
-## 1. The town's fear and the people's motivation
+## 1. The town's fear and the people's motivation (PARKED 12-06)
 
 ### 1a. What Frostpunk does (my own summary, from playing knowledge; no numbers copied)
 - **Two meters.** **Hope** is how much the people believe they'll survive. **Discontent** is how angry they are at the leader right now.

@@ -2,6 +2,11 @@
 
 **Asked by:** the director's notes on Storyline v04, via the Lead. The GM writes Storyline v05 (mechanic layers) from this; cross-talk with the GM is open for this job.
 
+**v02 note (Lead's calls, 12-06):** `Systems Designer - Materials and navigation pass v02.md` is ACCEPTED as the direction and overrides this doc's materials and bars:
+- **Bars:** Pry bar = 6 Gudgeon pins; Heavy Pry bar = 1 Pry bar + 4 Crank pins (Old Knockers) + 20 steel; Deep Pry bar = 1 Heavy Pry bar + 6 Bronze + 30 steel.
+- **Gudgeon pins gate the Pry bar only**, so the other Gudgeon uses below (Long Shaft, gates, Anchors, Flywheels, Crank Frames, rail, Fittings) are void.
+- **The settlement is PARKED.** Side 3's layer is now **DISTANCE**. The ladder in section 4 is updated.
+
 **Agreed with the GM (12-06), folded in:**
 - **Final (GM, 12-06):** the drop is **Gudgeons**; Gudgeons is dropped. Below ground, Deep kin drop **Deep Gudgeons**.
 - **Three bars**, each used up: Pry bar 6 Gudgeons (face 2), Heavy Pry bar 20 (face 3), Deep Pry bar 12 Deep Gudgeons + 30 SteelBar + 10 Nickel (face 4). There is no Great bar and no Seal Breaker.
@@ -14,7 +19,7 @@
 **The frame (director, 12-06):**
 - **Side 1:** factory + raids.
 - **Side 2:** + the expedition (it's all about learning to go out).
-- **Side 3:** + the settlement (the work is automatic, but you care for people's bodies and minds).
+- **Side 3:** ~~+ the settlement~~ **+ distance** (v02, Lead 12-06: trains, the gun wagon, the Throw/Pull, blueprints + Hands as build drones; the settlement's meters are parked).
 - **Side 4:** all three, optimised (deep expeditions, the train into the Deep, resources from all over the world).
 
 **Rules:**
@@ -29,7 +34,7 @@
 - Relics (Filings, Castings, Bronze), Wakes, Falls, Sumps and the Deadblock, as in Storyline v04.
 - Nickel, Graphite and Mica in rings (`GM - Rare ore rings and the train ride v01.md`; Systems ring numbers 12-03). **Home has none** (director, 12-03).
 - The COLD timer ladder and the Heat Sump (fuel v04).
-- Heart and Dread (fear doc v01).
+- ~~Heart and Dread (fear doc v01)~~ PARKED 12-06.
 
 ---
 
@@ -183,12 +188,12 @@ Everything in the table comes **only from outside the Home ring**. Each one open
 
 ## 4. One ladder per mechanic, across the four Sides
 
-| mechanic | Side 1 (0–5 h): factory + raids | Side 2 (5–11 h): + expedition | Side 3 (11–17 h): + settlement | Side 4 (17–24 h): all, optimised |
+| mechanic | Side 1 (0–5 h): factory + raids | Side 2 (5–11 h): + expedition | Side 3 (11–17 h): + distance and automation | Side 4 (17–24 h): all, optimised |
 |---|---|---|---|---|
 | **Factory** | hand crank → coal → drills, belts, copper, research (Plug/Cam) → shafts → pressed coal → the Flywheel (600 s) | steel (Graphite) → Long Shaft → Pitch (R 105) → face 2 → Heavy Flywheel (900 s) → Spirit at the end (R 130) | the Hands run lines as a rate; Great Flywheel (1200 s); face 3; Nickel parts; trains (gun wagon later) | Primer (R 170); face 4; Face Fittings (planned by you, built by the Hands); rich Deep seams feed a face's load |
-| **Raids** | Siphons + Glowplug hunters; size steps 1–3; turrets; Heat Sump (~4:00); the first raid Knocker at step 3+ | Sumps grow raids (+10%/h, max +50%); walls + gates + lamps; Scrap Rack; call-down shells (Castings) | raids hit outposts and Lines too (raids ignore trains); the Hands man wall slots; Dread rises with losses | stroke steps (each stroke +1 raid size); the Deadblock's kin; the final push (12 pushes, everyone fights) |
+| **Raids** | Siphons + Glowplug hunters; size steps 1–3; turrets; Heat Sump (~4:00); the first raid Knocker at step 3+ | Sumps grow raids (+10%/h, max +50%); walls + gates + lamps; Scrap Rack; call-down shells (Castings) | raids hit outposts and Lines too (raids ignore trains); walls and turrets at outposts and stations | stroke steps (each stroke +1 raid size); the Deadblock's kin; the final push (12 pushes, everyone fights) |
 | **Expedition** | none planned; ring-2 empty pits show Graphite; the knocking is heard from the yard edge late in the Side | **learn to go out:** Graphite trips → the first Knocker at the Stack (heard, not marked) → Wakes → outposts → Falls (after loud nights) → the trolley; trips sized by the COLD timer (600 → 900 s) | longer trips to find the lost; rescue sorties (Loads); the Throw + the Pull; Wilds Knocker hunts for Gudgeons | **deep:** the train into the Deep (fixed-track set piece + free rail elsewhere); Deep kin for the Seal Breaker; resources from every wedge (Nickel, Graphite, Mica rich seams); the Smoke creep makes the last trips urgent |
-| **Settlement** | none (alone) | the lost appear at Falls and Wakes; taking them in = heat load (Storyline v04 S2) | **care:** body (warmth: each hut must be covered; food; rest) and mind (Heart / Dread meters, Tunings, Loads); the Hands work automatically at 1 building per 6 s × Heart | everyone works and fights; Heart sets the fire rate in the final push; Dread 60+ jams guns; tuned well, the settlement runs itself |
+| **Distance and automation** (v02; replaces the settlement row) | the hand crank, then Ground Shafts (reach 150 → 300 m); you carry everything | the Long Shaft + Shaft Tunnel; the trolley; way lamps; Outpost Anchors that run as rates while you're away; your own map pins | **the Line**: rails + locomotives (Nickel), stations at the Stacks, the gun wagon; **the Throw + the Pull** (~14 h); **blueprints + Hands** (bunkhouses in warmth fill your ghosts); rescued groups bring more Hands; 12–18 min trips | Primer reach 2.5 km; the rail planner + four Lines to the four ends; Hands build the Face Fittings; the train into the Deep; the final push: every Hand on a wall slot, one flat fire rate |
 
 **Make-it-hard checks:**
 - Every Side adds a mechanic and keeps the earlier ones live. Raids never stop and the COLD timer never goes away.
