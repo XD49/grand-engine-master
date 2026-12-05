@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v07_frame_40_S4-5_floor.png",
+"item": "40",
+"beat": "S4.5 The picture in the floor",
+"cap": "Four empty sockets carved with four shapes.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_41_S4-7_north.png",
+"item": "41",
+"beat": "S4.7 N, the Great Grille",
+"cap": "The vault; the Curfews ride the wind.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_42_S4-7_east.png",
+"item": "42",
+"beat": "S4.7 E, the Crushed Gate",
+"cap": "The vault; the Porters drop from the niches.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_43_S4-7_south.png",
+"item": "43",
+"beat": "S4.7 S, the Drive Shaft",
+"cap": "The vault; two Ladles climb out.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_44_S4-7_west.png",
+"item": "44",
+"beat": "S4.7 W, the Stack Field",
+"cap": "The vault; the Mutes in the haze.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_45_S4-8_whiteout.png",
+"item": "45",
+"beat": "S4.8 The world answers",
+"cap": "The Smoke steps in over the Cold Blocks: whiteout.",
+"tag": "MIXED"
+}
+]

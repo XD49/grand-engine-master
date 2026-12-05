@@ -1,0 +1,30 @@
+[
+{
+"file": "reports/explore/storyboard/v07_frame_52c_E3_groundturns_b.png",
+"item": "52c-b",
+"beat": "E3 The ground turns (close)",
+"cap": "Floor-gear teeth mesh at the Master's feet.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_52a_E4_pullback_v02.png",
+"item": "52a",
+"beat": "E4 The pull-back",
+"cap": "The whole map is one Engine; the Tender walks into the Grille.",
+"tag": "CUTSCENE"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_52b_E5_kneel_v02.png",
+"item": "52b",
+"beat": "E5 They kneel",
+"cap": "Amber lamps, the Hands, the empty handprint slot; the Master stands alone.",
+"tag": "CUTSCENE"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_53_A1_after.png",
+"item": "53",
+"beat": "A1 After",
+"cap": "A turning world, cold; the sky torn but grey; huge tracks walking away.",
+"tag": "PLAYING"
+}
+]
