@@ -447,3 +447,4 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - 02:25 GM: Storyline v07 (roadmap) in: stands alone, section 0 = decided items + 13 Lead calls; storyboard 38 KEEP / 15 REDRAW / 6 NEW / 3 CUT. Committed; Lead review running.
 - 02:30 DIRECTOR: 'yes all three': (1) coder time for the Gym fight-feel test, (2) review + test + merge knocker-v2 and c4-d3, (3) the Lead may self-clear. Queue saved in memory night-queue-12-06. v07 consistency review running (subagent).
 - 02:40 GM: v07 updated with Systems' four numbers (raid clock, train chase, Tender window, vault run). Committed with any matching Systems doc edits.
+- 02:55 v07 review (subagent) done: ready with small fixes; 8 fixes sent to the GM. Director: the queue is too small. Briefed Sound (enemy sound bible), UI (final push HUD + navigation), Level Designer (world map v03 as one engine + push arena), AD (storyboard redraws + Founder A/B).
