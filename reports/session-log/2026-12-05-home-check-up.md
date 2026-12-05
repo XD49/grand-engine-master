@@ -208,3 +208,13 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 
 ## Director asks for a Coder tech check on an off-centre Home
 - Sent to Coder 1 (advice only): what assumes Home = the world centre? Is it a problem, how much effort, and which origin (Home or the crater centre)? Waiting on the reply.
+
+## Coder 1 answer: an off-centre Home is fine (advice, from reading c4-d3)
+- Pick (a): world origin = Home, with the crater and the Cold Smoke as offset shapes. Today's code already treats the origin as Home: EngineCore.Make, Fight.SideOfPos, Fronts.Dir/DegOf, Power heat, PlaceVein rings, IsoCamera, the bot leash. Option (b) would mean re-basing all of these.
+- New work, all small:
+  - raids spawn at the edge distance on their bearing;
+  - ring 2 and the outposts are clipped to inside the crater;
+  - a Cold Smoke "outside" test (distance to the crater centre > R).
+- Zone streaming, saves and co-op don't care about the origin.
+- Float precision: the farthest point is ~3.9 km at a 5 km world, which is fine. Shift the origin only if the world grows past 6-8 km.
+- Risks: the lopsided world (short west, long east travel and raid times); arm lengths differ, so set per-arm values; test several seeds so the west side fits ring 1-2 veins.
