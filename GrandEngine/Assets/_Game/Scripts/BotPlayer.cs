@@ -72,7 +72,7 @@ namespace GrandEngine
                 if (sh.over) { Note("ENGINE DARK: the run is over"); Finish(); return; }
                 return;
             }
-            Time.timeScale = E && E.Running ? 1f : speed;
+            Time.timeScale = E && (Continuous ? Engineer.Seated : E.Running) ? 1f : speed; // smelter: 1x only while stepped in to rev
             if (Tech.Done.Count != lastDone)
             {
                 foreach (var id in Tech.Done) if (!doneSeen.Contains(id)) { doneSeen.Add(id); Note($"RESEARCHED {id}"); }
@@ -136,6 +136,7 @@ namespace GrandEngine
             Finished = true;
             StopAllCoroutines(); In.FakeClear(); Time.timeScale = 1f;
             var sh = Shift.I;
+            if (Continuous) { forgedTotal = E.SmeltBars; Note($"SMELTER: ships {E.SmeltShips}, melts {E.SmeltMelts}, bars {E.SmeltBars}, coal {E.SmeltCoal}, cranks {cranks} ({(cranks > 0 ? crankTaps / cranks : 0)} taps, {(cranks > 0 ? crankSecs / cranks : 0):0} s each), stage now {E.Stage}"); }
             Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}, integrity {GameState.Integrity:0}");
             Note(Pacing.PaceLine());
             Note($"FIGHT: raids {Fight.Raids}, breaches won {Fight.Breaches} failed {Fight.BreachFails}, sides open {Fight.OpenCount}, kills {Fight.Kills}, stolen {Fight.Stolen} ore (of {Surges.Strikes} strikes), downs {Fight.Downs}, buildings broken {Fight.Broken}, engine bites {Fight.Bites}, cracked {Fight.Cracked:0.0}%, defend trips {defends}, raids held/lost {Fight.Held}/{Fight.Lost}, gun hits {hits}/{shots} ({(shots > 0 ? 100f * hits / shots : 0):0}%), tier 1 complete {(Fight.Tier1Done ? "yes" : $"no ({Fight.Tier1Left()} left)")}, strikes called {StrikeCall.Called} (short/clean/perfect/over {StrikeCall.Results[0]}/{StrikeCall.Results[1]}/{StrikeCall.Results[2]}/{StrikeCall.Results[3]}) kills {StrikeCall.Kills}, stored {StrikeCall.Stored.Count}");
@@ -164,9 +165,10 @@ namespace GrandEngine
                 if (BreachReady()) { yield return DoBreach(); continue; }
                 if (NestReady()) { yield return NestTrip(); continue; }
                 // 0c. integrity 0 (Locked coder-integrity-0): the engine is dark and every machine stops. Hand-feed mend parts, then burn and ship.
-                if (Power.Dark && E.State == EngineState.Idle && Time.time >= mendBlockT && MendCarried() + MendInChests() > 0) { yield return MendDark(); continue; }
+                if (!Continuous && Power.Dark && E.State == EngineState.Idle && Time.time >= mendBlockT && MendCarried() + MendInChests() > 0) { yield return MendDark(); continue; }
                 // 1. burn when the engine is ready
-                if (E.State == EngineState.Idle && ReadyToBurn() && !BuildFirst()) { yield return Burn(); continue; }
+                if (Continuous) { if (TendReady()) { yield return Tend(); continue; } } // smelter: crank / light / charge + ship
+                else if (E.State == EngineState.Idle && ReadyToBurn() && !BuildFirst()) { yield return Burn(); continue; }
                 // 1a. R1c: keep the engine fed. Raw ore we carry goes in the hopper before it becomes research parts.
                 if (HopperLow() && CarriedRawForEngine() > 0 && Time.time >= feedBlockT) { yield return LoadEngine(true); continue; }
                 // 1a'. copper we carry goes in before anything else while copper bars are short (any tier)
@@ -174,11 +176,11 @@ namespace GrandEngine
                 // 1b. v8: gather spills (they are worth a trip)
                 if (Spill.All.Count > 0) { yield return GatherSpill(); continue; }
                 // 2. take bars out of the tray if nothing does it for us
-                if (E.State == EngineState.Idle && E.output.Count >= 10 && !outputLine) { yield return TakeBars(); continue; }
+                if ((Continuous || E.State == EngineState.Idle) && E.output.Count >= 10 && !outputLine) { yield return TakeBars(); continue; }
                 // 2a. 08-32: with an output line the tray was only emptied when full, so research bars sat in it (29 at 14 min) while research waited
                 if (BarShort(out var sb2))
                 {
-                    if (E.State == EngineState.Idle && !E.Running && E.output.Contains(sb2) && Time.time >= barTakeT) { barTakeT = Time.time + 15f; yield return TakeBars(); continue; } // 15 s apart: never loop on a tray that won't give
+                    if (Open && E.output.Contains(sb2) && Time.time >= barTakeT) { barTakeT = Time.time + 15f; yield return TakeBars(); continue; } // 15 s apart: never loop on a tray that won't give
                     Chest oc = null; foreach (var c in outChests) if (Building.Live(c) && c.items.Contains(sb2)) oc = c;
                     if (!Building.Live(oc) && Building.Live(outChest) && outChest.items.Contains(sb2)) oc = outChest;
                     if (Building.Live(oc)) { Status = "taking bars for research"; yield return TakeAll(oc); continue; }
@@ -195,7 +197,7 @@ namespace GrandEngine
 
         bool coalLine, oreLine, outputLine;
         int[] wantBuild = new int[Ore.All.Length], holdBuild = new int[Ore.All.Length]; float feedBlockT; // R1c: raw ore held back for the next building only
-        bool HopperLow() => Tech.Done.Contains("automation") && E.State == EngineState.Idle && !E.Running && !E.QueueFull && E.ForgeIn < GameState.Hopper / 2;
+        bool HopperLow() => Tech.Done.Contains("automation") && Open && !E.QueueFull && E.ForgeIn < GameState.Hopper / 2;
         int CarriedRawForEngine() => Mathf.Max(0, Have(OreType.Iron) - holdBuild[(int)OreType.Iron]) + Mathf.Max(0, Have(OreType.Copper) - holdBuild[(int)OreType.Copper]);
         bool ReadyToBurn()
         {
@@ -307,7 +309,7 @@ namespace GrandEngine
             int n = 0; foreach (var i in r.ins) n += CuBarsIn(i); return n;
         }
         int CarriedCuForEngine() => Mathf.Max(0, Have(OreType.Copper) - holdBuild[(int)OreType.Copper]);
-        bool CuLoadReady() => cuHungry && E.State == EngineState.Idle && !E.Running && E.ForgeInOf(OreType.Copper) < CuHalf && E.ForgeIn < GameState.Hopper && CarriedCuForEngine() > 0 && Time.time >= feedBlockT;
+        bool CuLoadReady() => cuHungry && Open && E.ForgeInOf(OreType.Copper) < CuHalf && E.ForgeIn < GameState.Hopper && CarriedCuForEngine() > 0 && Time.time >= feedBlockT;
         int[] barNeed = new int[Ore.All.Length], wantFeed = new int[Ore.All.Length]; bool countBars = true;
         static bool IsBar(OreType t) => t == OreType.IronBar || t == OreType.CopperBar;
         void AddRaw(OreType t, int n)
@@ -733,7 +735,7 @@ namespace GrandEngine
                 if (Building.Live(c) && c.items.Count >= 8 && (c.items.Count >= 300 || (feShort <= 0 || c.items.Contains(OreType.Iron)) && (cuShort <= 0 || c.items.Contains(OreType.Copper)) || feShort <= 0 && cuShort <= 0)) { Status = "emptying a drill chest"; yield return TakeAll(c); yield return LoadEngineIfNear(); yield break; }
             if (FullestOut() is Chest fo && fo.items.Count >= 10) { Status = "taking bars from the output chest"; yield return TakeAll(fo); yield break; }
             // Systems 12-02: a 1000-ore carry means the hopper is the bottleneck, not mining. Load what we carry before mining more.
-            if (E.State == EngineState.Idle && !E.Running && E.ForgeIn < GameState.Hopper && Time.time >= feedBlockT && (CuLoadReady() || CarriedRawForEngine() >= 12)) { yield return LoadEngine(true); yield break; }
+            if (Open && E.ForgeIn < GameState.Hopper && Time.time >= feedBlockT && (CuLoadReady() || CarriedRawForEngine() >= 12)) { yield return LoadEngine(true); yield break; }
             OreType pick; int n;
             if (coalGoal > 0) { pick = OreType.Coal; n = Mathf.Min(coalGoal, 12); }
             else
@@ -745,7 +747,7 @@ namespace GrandEngine
                 else
                 {
                     // nothing needed: fill the hopper, or load what we carry
-                    if (E.State == EngineState.Idle && (En.CountOf(OreType.Coal) > 0 || Surplus(OreType.Iron) + Surplus(OreType.Copper) > 0) && E.ForgeIn < GameState.Hopper) { yield return LoadEngine(); yield break; }
+                    if ((Continuous || E.State == EngineState.Idle) && (En.CountOf(OreType.Coal) > 0 || Surplus(OreType.Iron) + Surplus(OreType.Copper) > 0) && E.ForgeIn < GameState.Hopper) { yield return LoadEngine(); yield break; }
                     if (E.ForgeIn + Surplus(OreType.Iron) + Surplus(OreType.Copper) < GameState.Hopper && !oreLine) { pick = (Time.frameCount / 7) % 2 == 0 ? OreType.Iron : OreType.Copper; n = 8; }
                     else { pick = OreType.Coal; n = 6; }
                 }
@@ -779,7 +781,7 @@ namespace GrandEngine
             Status = "taking bars from the engine tray";
             yield return WalkTo(ShelfSpot(), 0.4f);
             In.FakePress(K.Interact);
-            float tm = 0; while (E.output.Count > 0 && tm < 20f && (Layout.TraysOn && Layout.HasShelf || !E.Running)) { tm += Time.deltaTime; yield return null; } // plan 5: the shelf gives bars while lit too
+            float tm = 0; while (E.output.Count > 0 && tm < 20f && (Layout.TraysOn && Layout.HasShelf || !E.Running || Continuous)) { tm += Time.deltaTime; yield return null; } // plan 5: the shelf gives bars while lit too
             In.FakeRelease(K.Interact);
         }
 
@@ -849,7 +851,7 @@ namespace GrandEngine
         bool WillTake(OreType t)
         {
             if (!E.HandAccepts(t)) return false;
-            if (t == OreType.Coal) return E.Running || E.Count + pend[(int)t] < GameState.Capacity;
+            if (t == OreType.Coal) return (E.Running && !Continuous) || E.Count + pend[(int)t] < GameState.Capacity;
             if (Ore.Raw(t)) return ForgeInP < GameState.Hopper;
             return true;
         }
@@ -868,7 +870,7 @@ namespace GrandEngine
             System.Array.Clear(pend, 0, pend.Length); // after the wait: the carry has dropped by then
         }
 
-        IEnumerator LoadEngineIfNear() { if (Mathf.Abs(P.z) < EngineCore.Half + 6.5f && E.State == EngineState.Idle) yield return LoadEngine(); }
+        IEnumerator LoadEngineIfNear() { if (Mathf.Abs(P.z) < EngineCore.Half + 6.5f && (Continuous || E.State == EngineState.Idle)) yield return LoadEngine(); }
         IEnumerator LoadEngine(bool feedFirst = false)
         {
             Status = "loading the engine (window put)";
@@ -933,6 +935,89 @@ namespace GrandEngine
             float room = (E.Heat - E.RedStart) * (1f / E.Closeness - 1f);
             return room < Tune.RedPushHi * Tune.ShiftHeat[3];
         }
+        // ---- the continuous smelter (spec v02): the engine stays lit; the bot tends it ----
+        static bool Continuous => EngineCore.Continuous;
+        bool Open => Continuous || (E.State == EngineState.Idle && !E.Running); // the old engine took feed only between burns
+        bool EngBusy => Continuous ? Engineer.Seated || E.NeedsCrank : E.Running || E.State != EngineState.Idle;
+        int cranks, crankTaps; float crankSecs;
+        bool TendReady()
+        {
+            if (E.NeedsCrank) return true;
+            if (!E.Running) return E.State == EngineState.Idle && ReadyToBurn() && !BuildFirst(); // the first light
+            if (E.RevBlocked) return false;
+            bool due = E.Stage == SmeltStage.Base || (E.Stage == SmeltStage.Bonus && E.StageLeft < Knobs.Get("bot_reship_s", 25f));
+            return due && E.Count + En.CountOf(OreType.Coal) >= Knobs.GetI("bot_charge_coal", 6) && E.ForgeIn + Surplus(OreType.Iron) + Surplus(OreType.Copper) >= 6;
+        }
+        IEnumerator Tend()
+        {
+            LeaveFight();
+            if (E.NeedsCrank) { yield return CrankIt(); yield break; }
+            yield return LoadEngine(HopperLow() || Continuous);
+            yield return ToDeck();
+            if (!E.Running)
+            {
+                if (!E.CanIgnite) yield break;
+                Status = "lighting the engine";
+                In.FakePress(K.Ignite);
+                float tl = 0; while (!E.Running && tl < 3f) { tl += Time.deltaTime; yield return null; }
+                In.FakeRelease(K.Ignite);
+                if (!E.Running) { Note("ignite failed"); yield break; }
+                yield return null; yield return null;
+            }
+            yield return Charge();
+        }
+        // A2: tap F at the lever ~3 a second (no chuff timing) until it catches
+        IEnumerator CrankIt()
+        {
+            Status = "cranking the cold engine";
+            yield return ToDeck();
+            float t0 = Time.time, nextTap = 0f; int taps = 0;
+            while (E.NeedsCrank && Time.time - t0 < Knobs.Get("bot_crank_give_up_s", 90f))
+            {
+                if (En.Dead || Fight.Telling || Fight.RaidLive) break;
+                if (Time.time >= nextTap) { In.FakeTap(K.Ignite); taps++; nextTap = Time.time + Random.Range(0.3f, 0.4f); }
+                yield return null;
+            }
+            bool caught = !E.NeedsCrank && E.Running;
+            if (caught) { cranks++; crankTaps += taps; crankSecs += Time.time - t0; }
+            Note($"CRANK: {(caught ? "caught" : "stopped")} after {taps} taps, {Time.time - t0:0} s (integrity {GameState.Integrity:0})");
+        }
+        // step in, rev to a target heat (the bet), hold F to ship; the ship steps us out
+        IEnumerator Charge()
+        {
+            if (!E.Running || E.RevBlocked) yield break;
+            Status = "charging the engine";
+            if (!Engineer.Seated) { In.FakeTap(K.Ignite); yield return null; yield return null; }
+            if (!Engineer.Seated) { Note("could not step in"); yield break; }
+            burns++;
+            float targetH = Random.Range(Knobs.Get("bot_ship_heat_lo", 84f), Knobs.Get("bot_ship_heat_hi", 96f));
+            int melts = GameState.Meltdowns, ships0 = E.SmeltShips;
+            float t0 = Time.time, next = Time.time + Random.Range(0.4f, 1f), target = 0f, pressT = Time.time;
+            bool shipping = false; float shipH = 0f; var sh = new List<int>();
+            while (Engineer.Seated && E.Running && Time.time - t0 < 45f)
+            {
+                if (En.Dead || GameState.Meltdowns > melts || E.SmeltShips > ships0) break;
+                if (shipping) { if (Time.time - pressT > Tune.ShipHold + 1.5f) { In.FakeRelease(K.Ignite); yield return null; In.FakePress(K.Ignite); pressT = Time.time; stuckPresses++; } }
+                else if (E.Revving)
+                {
+                    if (E.Rev >= target) { In.FakeTap(K.ShiftUp); yield return null; In.FakeRelease(K.Gas); next = Time.time + Random.Range(0.15f, 0.4f); }
+                    else if (Time.time - pressT > 6f) { In.FakeRelease(K.Gas); next = Time.time + Random.Range(0.5f, 1.2f); }
+                }
+                else if (!E.Spooling && Time.time >= next)
+                {
+                    if (E.Heat >= targetH || E.Count < 1 || E.RevBlocked) { shipping = true; shipH = E.Heat; sh.AddRange(E.shifts); In.FakePress(K.Ignite); pressT = Time.time; }
+                    else { target = Mathf.Clamp(E.WinCenter + Gauss() * shiftSd, 0.3f, 0.99f); In.FakePress(K.Gas); pressT = Time.time; }
+                }
+                yield return null;
+            }
+            In.FakeRelease(K.Ignite); In.FakeRelease(K.Gas);
+            bool melted = GameState.Meltdowns > melts, shipped = E.SmeltShips > ships0;
+            if (Engineer.Seated) { In.FakeTap(K.Esc); yield return null; }
+            foreach (var x in sh) shiftCounts[x]++;
+            if (melted) meltdowns++; else if (shipped) ships++;
+            Note($"charge {burns}: {(melted ? "MELTDOWN (load lost)" : shipped ? $"shipped at heat {shipH:0} -> {E.StageLine}" : "no ship")}, target {targetH:0}, shifts {string.Join("", sh)}, bars {E.SmeltBars}, stage {Shift.I.shipped}/{Shift.I.quota}");
+        }
+
         IEnumerator Burn()
         {
             yield return LoadEngine(HopperLow());
@@ -1117,7 +1202,7 @@ namespace GrandEngine
         bool NestReady()
         {
             var n = Nest.I;
-            if (!n || Fight.T < nestGiveUpUntil || E.Running || E.State != EngineState.Idle || Fight.RaidLive || Fight.Breaching) return false;
+            if (!n || Fight.T < nestGiveUpUntil || EngBusy || Fight.RaidLive || Fight.Breaching) return false;
             foreach (var g in Gleaner.All) if (g && !g.guardAt.HasValue) return false;
             if (Nest.FirstSeenAt < 0) return true;                                  // go and look
             return StrikeCall.Stored.Count >= StrikeCall.Cap || (StrikeCall.Stored.Count >= 1 && Fight.T - Nest.FirstSeenAt > 900f);
@@ -1156,7 +1241,7 @@ namespace GrandEngine
         float strikeCool;
         bool BreachReady()
         {
-            if (!Fight.CanBreach || Fight.Attention > 70f || E.State != EngineState.Idle || E.Running) return false;
+            if (!Fight.CanBreach || Fight.Attention > 70f || EngBusy) return false;
             foreach (var g in Gleaner.All) if (g) return false;
             return true;
         }

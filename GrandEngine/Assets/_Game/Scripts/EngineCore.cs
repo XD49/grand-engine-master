@@ -8,7 +8,7 @@ namespace GrandEngine
     // The Grand Engine relic. Typed intakes on each side; ignite; SPACE engages a ramp that can't be paused;
     // ship or meltdown. The ceiling is hidden: only light, sound and shake tell you, and they are honest.
     // Catalysts in the sockets raise the payout and the blast. They are used up by the burn.
-    public class EngineCore : MonoBehaviour
+    public partial class EngineCore : MonoBehaviour
     {
         public static EngineCore I;
         // Plain-data base: the engine's grid slot is its dock's (EngineDock is the Building); these read it, so callers don't change
@@ -43,7 +43,7 @@ namespace GrandEngine
         public float Tell => Running && InRed ? 0.75f + 0.25f * Closeness : 0.75f * Heat / Mathf.Max(1f, RedStart);
         public float StepPop => View != null ? View.StepPop : 0f; // +3: a view pop (EngineView)
         public bool CanPush => State == EngineState.Burning && Count >= PushCostNow;
-        public int PushCostNow => Tune.PushCost(Pushes);
+        public int PushCostNow => Continuous ? Knobs.GetI("smelt_rev_coal", 1) : Tune.PushCost(Pushes); // smelter: a shift costs a flat coal
         // Honest gauge: the hidden ceiling always sits inside the red band, and every step inside the red is small.
         // v6.4: every socketed charge widens the red band (and the ceiling hides anywhere inside it)
         public float RedHalfNow => Tune.RedHalf + Tune.ChargeRedWiden * Sockets;
@@ -167,7 +167,7 @@ namespace GrandEngine
         public void HeatOut() { H = 0f; hAfter = false; wasCold = true; } // meltdown / integrity 0: out at once (they have their own flash)
         void HeatTick(float dt)
         {
-            if (Running) { H = Heat; hAfter = false; wasCold = false; Power.Lift = 0f; return; }
+            if (Running) { H = Heat; hAfter = false; wasCold = false; Power.Lift = Continuous && Stage == SmeltStage.Bonus && StageLen > 0f ? Mathf.Clamp01(StageLeft / StageLen) : 0f; return; } // smelter: the ship's lift fades over the bonus
             if (hAfter)
             {
                 hT += dt;
@@ -511,7 +511,7 @@ namespace GrandEngine
         {
             if (State == EngineState.Report || !Feedable(t)) return false;
             if (Layout.MouthsOn && Engineer.I && !Layout.HandFeedOk(Engineer.I.transform.position, t)) return false; // E: hand feed at the mouths
-            if (t == OreType.Coal) return Room || Running;
+            if (t == OreType.Coal) return Room || (Running && !Continuous); // smelter: the chamber holds Capacity coal, lit or not
             if (Ore.Raw(t)) return OreRoom;
             return true;
         }
@@ -573,7 +573,7 @@ namespace GrandEngine
             seen |= 1 << (int)t;
             GameState.Delivered(Ore.Value(t));
             if (Running && hand && t == OreType.Coal) handItems++;
-            if (Running && hand && t != OreType.Coal)
+            if (Running && hand && t != OreType.Coal && !Continuous)
             {
                 Telemetry.Log("feed", "item", t.ToString(), "heat", Heat, "in_red", InRed, "fuel", Fuel, "count", Count);
                 if (InRed) Fuel += Ore.Value(t) * (Tune.RedPay - 1f);
@@ -588,9 +588,9 @@ namespace GrandEngine
         public void InsertCatalyst() { if (!CanSocket) return; Sockets++; } // +3: the view lights the socket and kicks
         public bool TakeCatalyst() { if (State != EngineState.Idle || Sockets == 0) return false; Sockets--; return true; }
 
-        public bool CanIgnite => State == EngineState.Idle && Count > 0 && !QueueFull && LoadNeed == "";
+        public bool CanIgnite => State == EngineState.Idle && Count > 0 && !QueueFull && LoadNeed == "" && !NeedsCrank;
         // why F can't light it now ("" = it can): said on the F press, so a blocked ignite is never silent (playtest bug 6)
-        public string IgniteBlock => State != EngineState.Idle ? "" : Count == 0 ? "NO FUEL IN THE CHAMBER"
+        public string IgniteBlock => State != EngineState.Idle ? "" : NeedsCrank ? "COLD: TAP F TO CRANK IT" : Count == 0 ? "NO FUEL IN THE CHAMBER"
             : QueueFull ? $"SMELTING QUEUE FULL: WAIT {queue[0].Left:0}s"
             : LoadNeed != "" ? LoadNeed.Trim().ToUpper() : "";
         // first-10 trial, tier 0 only: a load of ignite_min_load (coal + ore) that holds ore. "" = fine, else the hint tail.
@@ -619,6 +619,7 @@ namespace GrandEngine
             ceiling = RedStart; // only drawn in the black box (where the red begins)
             grace = RedStart + GraceNow;
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
+            if (Continuous) RollLimit(); // smelter: the melt floor is smelt_red_grace over the red start
             redEmbers = 0; redWarned = false; // mendIn is NOT cleared here: parts loaded before the ignite mend on the ship (integrity-0 mend path); EndRun clears it
             Pushes = 0; Steps = 0; shifts.Clear(); LastShift = -1; // +3: the needle is the view's (OnIgnited) RollWindow(); spooling = false; queuedShift = -1;
             PerfectStreak = 0; BestPerfect = 0;
@@ -630,6 +631,7 @@ namespace GrandEngine
             EngineTree.BurnStarted();
             burnStart = Sim.Time; beltItems = 0; handFed = 0;
             Telemetry.Log("ignite", "count", Count, "fuel", Fuel, "mix", Mix(contents), "charges", Sockets, "grace", grace, "limit", limit, "red_start", RedStart, "red_end", RedEnd, "capacity", GameState.Capacity, "embers", GameState.Embers);
+            if (Continuous) ContinuousLit(); // smelter: lit = base smelting at idle heat
             Ignited?.Invoke(this);
         }
 
@@ -651,6 +653,7 @@ namespace GrandEngine
         public bool ApplyShift(int r)
         {
             if (State != EngineState.Burning || r < 0 || r > 3) return false;
+            if (Continuous && MeltCool > 0f) return false; // smelter: no revs for 45 s after a melt
             if (spooling) { queuedShift = r; Telemetry.Log("shift_held", "result", Tune.ShiftName[r], "spool_t", spoolT); return true; }
             Push(r);
             return true;
@@ -669,7 +672,8 @@ namespace GrandEngine
             float g = Mathf.Pow(Tune.IncGrowth, Pushes) * Omens.RampMult, f = Tune.ShiftHeat[result];
             pendingShift = result;
             spoolFrom = Heat;
-            spoolTo = Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g) * f, Random.Range(Tune.RedPushLo, Tune.RedPushHi) * f);
+            spoolTo = Continuous ? Heat + SmeltStep(result) : Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g) * f, Random.Range(Tune.RedPushLo, Tune.RedPushHi) * f);
+            if (Continuous) Noise(Knobs.Get("smelt_noise_shift", 1f)); // smelter: a shift is noise
             spoolT = 0;
             spooling = true;
             RollWindow(); // the next rev's window is set now, so it can't move under a rev that starts mid-spool
@@ -697,6 +701,7 @@ namespace GrandEngine
         public static System.Action<EngineCore> LeverShipped;
         public void Ship()
         {
+            if (Continuous) { if (State == EngineState.Burning) ContinuousShip(); return; } // smelter: the ship releases the hot load
             bool was = State == EngineState.Burning;
             Ship(false);
             if (was && State == EngineState.Report) LeverShipped?.Invoke(this);
@@ -753,6 +758,7 @@ namespace GrandEngine
         void CheckMelt()
         {
             if (!Running || Heat < limit) return;
+            if (Continuous) { ContinuousMelt(); return; } // smelter: the load is lost, the stage carries on
             long salvage = Mathf.RoundToInt(Fuel * Tune.SalvageShare);
             long repair = Mathf.RoundToInt(Fuel * Tune.RepairShare);
             Power.OnMeltdown();
@@ -803,6 +809,21 @@ namespace GrandEngine
             ProcessQueue(dt);
             HeatTick(dt);
             GameState.BestPerMinute = Mathf.Max(GameState.BestPerMinute, GameState.ValuePerMinute);
+            if (Continuous)
+            {
+                CrankTick(dt);
+                if (!Running) return;
+                if (spooling && State == EngineState.Burning)
+                {
+                    spoolT += dt / Tune.SpoolTime;
+                    Heat = Mathf.Lerp(spoolFrom, spoolTo, Mathf.SmoothStep(0, 1, spoolT));
+                    report?.Note(Heat);
+                    CheckMelt();
+                    if (spoolT >= 1f && spooling) SettleSpool();
+                }
+                if (Running) ContinuousTick(dt);
+                return;
+            }
             if (Running)
             {
                 // Rule 1: the burn eats fuel
@@ -854,7 +875,7 @@ namespace GrandEngine
                     // v7.4.1: each result feels different (sound, shake, fire). Chained shifts (UI rule 9): perfect 0.08, clean 0,
                     // good shifts capped at 0.15 a second; a MISS (short or over-rev) stays big, outside the cap.
                     ShiftLanded?.Invoke(this, sr); // +3: the view's sound, shake and fire
-                    report.steps.Add(Heat);
+                    report?.steps.Add(Heat);
                     Telemetry.Log("push", "pushes", Pushes, "from", spoolFrom, "heat", Heat, "in_red", spoolFrom >= RedStart, "result", Tune.ShiftName[pendingShift], "mult", Multiplier, "projected", Projected, "count", Count);
                 }
             }

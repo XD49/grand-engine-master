@@ -22,7 +22,7 @@ namespace GrandEngine
             {
                 if (Blackout > 0) return 0f;
                 var e = EngineCore.I;
-                if (e && e.Running) return e.Multiplier;
+                if (e && e.Running) return EngineCore.Continuous ? (Lift > 0f ? Mathf.Lerp(1f, SurgeMult, Lift) : 1f) : e.Multiplier; // smelter: always lit; a ship lifts the factory over its bonus
                 if (e && e.Cold) return EngineCore.ColdPower; // v8.1: a cold engine runs the factory at half speed
                 if (Lift > 0f) return Mathf.Lerp(1f, SurgeMult, Lift); // heat carry-over step 2: the lift follows the heat H (was a 40 s line); speed only
                 return 1f;

@@ -106,7 +106,8 @@ namespace GrandEngine
             AltLabels(s);     // hold Alt: what is inside everything
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
-            if (e.Running) BurnUI(e, en, s, W, H);
+            if (e.Running && (!EngineCore.Continuous || Engineer.Seated)) BurnUI(e, en, s, W, H); // smelter: the rev panel only while stepped in
+            if (EngineCore.Continuous && e.EverLit) SmeltLine(e, s, W, H); // smelter: the stage, the rate, why it waits
 
             // ---- Bottom: hotbar on the edge, the prompt band above it, carry/power bottom left
             if (hotbarK > 0.01f) Quickbar(s, W, H);
