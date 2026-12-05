@@ -61,3 +61,5 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 ## 14:27 Director tried Swarmlings (Fight Gym). APPROVED 5: Helldivers over-shoulder camera (Coder 2); starter gun spec from the Liberator (Systems); clip_rounds 45 + start_clips 6, 1 bar = 1 clip; Swarmling behaviour paper with visuals (Systems); Knocker 5.4 m (Coder 2). Coder 1 phase 2 4ce2e45d + F1 fix 51d238cd on coder1/bot-fight; bot 20 running. Coder 2: swarm leaves at raid end (A+C).
 
 ## 14:41 Gun spec v01 APPROVED (Coder 2 builds). Swarm: no pick; Systems writes v02 (real swarms + games + SWARM MASTER, Caller overlap, new mix, live page). v01 page published: https://claude.ai/artifact/NFzxABu1UAmoEiqt9axGWk. Merged coder2/ranged 85b5ef27. Coder 1 bot fixing phase 2 economy (no key halving without a human playtest).
+
+## 14:56 Swarm v02 star mix APPROVED (page https://claude.ai/artifact/4iYvckF8zWtXQmN1jjGgKg). Master placement/progression PARKED (build first, decide later); master Gym-only. Defend me = living shield (to try). Knocker v2 = spec + silhouette only, director designs. Merged fight-feel 7b7ae2d6. Coder 2 on coder2/swarm-behaviour.
