@@ -70,8 +70,6 @@ namespace GrandEngine
                 if (modalT < 0.8f) return;
                 modalT = 0;
                 if (sh.over) { Note("ENGINE DARK: the run is over"); Finish(); return; }
-                if (sh.picks != null) { int k = Random.Range(0, sh.picks.Count); Note($"stage {sh.index + 1} done; reward picked: {sh.picks[k].name}"); sh.Pick(k); }
-                else if (sh.pendingOffer != null) { bool yes = Random.value < 0.5f; Note($"omen offer {sh.pendingOffer.name}: {(yes ? "accepted" : "refused")}"); sh.AnswerOffer(yes); }
                 return;
             }
             Time.timeScale = E && E.Running ? 1f : speed;

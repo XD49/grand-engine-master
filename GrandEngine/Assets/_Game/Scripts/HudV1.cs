@@ -15,7 +15,7 @@ namespace GrandEngine
         static Color A(Color c, float a) { c.a = a; return c; }
 
         public static readonly bool V1 = true;
-        public static bool DebugOn; // (not "Debug": that would hide UnityEngine.Debug in the Hud partials) F12: the old numbers (integrity, omen, field, value, milestones, floor, Noise, XP)
+        public static bool DebugOn; // (not "Debug": that would hide UnityEngine.Debug in the Hud partials) F12: the old numbers (integrity, field, value, milestones, floor, Noise, XP)
         float pickT = -9f; int pickKind = -1; // the hotbar item name, 1.5 s after a pick
         float statusT; string statusText = ""; float coldPromptT;
         public const string ColdPrompt = "Load the trays, then light the engine at the Pulpit";
@@ -305,7 +305,6 @@ namespace GrandEngine
         {
             var sb = new System.Text.StringBuilder();
             sb.AppendLine($"stage {sh.index + 1}   integrity {GameState.Integrity:0}/{EngineTree.IntegrityCap:0}   layout {Layout.Name}");
-            sb.AppendLine($"omen: {Omens.Name}. {Omens.Text}");
             sb.AppendLine($"power x{Power.Level:0.##}  field {Power.Radius:0}m{EngineWord()}   embers {GameState.Embers}   charges {GameState.Catalysts}");
             sb.AppendLine($"factory {GameState.ValuePerMinute:N0}/min (best {GameState.BestPerMinute:N0})   yield x{GameState.ForgeYield:0.0#}   variety x{e.Variety:0.0}");
             if (e.Sockets > 0) sb.AppendLine($"sockets {e.Sockets}/{Tech.SocketCap} x{e.CatalystMult:0.00}  blast {e.BlastRadius:0} m");
