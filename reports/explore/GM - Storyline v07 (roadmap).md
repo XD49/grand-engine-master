@@ -97,7 +97,7 @@
 ### The Master is alone
 - The Master is the **only living person in the whole game**. No family, no town, no voices.
 - Everything else is a servant machine.
-- **The only thing that is yours** is the first Hand: the one you warm in your arms. It carries your scorched handprint and learns to crank by watching you.
+- **The only one that is yours alone** is the first Hand: the one you warm in your arms. It carries your scorched handprint and learns to crank by watching you.
 
 ### The big secret (told only at the end)
 The map was always **one machine**, and you've been crawling around inside it.
@@ -130,7 +130,7 @@ The map was always **one machine**, and you've been crawling around inside it.
 | 2 | + Kindler pairs | Side 1, ~3:00 |
 | 3 | + a Whistle with Swarf, + 1 Knocker | Side 2, ~6:00 (after trip 2 teaches Knockers, ~5:00) |
 | 4 | + Stokers (2 at most) | late Side 2, ~8:30 |
-| 5 | + the Old Knocker | Side 3, ~11:30 (after you've hunted Old Knockers at 8:00-11:00) |
+| 5 | + the Old Knocker | Side 3, ~11:30. Old Knockers are **hunted in the Wilds from late Side 2** (S2.18, ~10:00) and **join raids only from Side 3** |
 
 - **Side 4** adds no new types; each stroke makes raids +1 size (S4.8).
 - **Home raids** come every 8-12 min; within a step they grow ~10% per hour.
@@ -138,7 +138,7 @@ The map was always **one machine**, and you've been crawling around inside it.
 ### Side 1 (0:00-~4:30): FACTORY + RAIDS — *wonder, edged with dread*
 | Layer | Its progression | What it needs from outside | Places and their story |
 |---|---|---|---|
-| **Factory** | crank → Coal → Iron bar + Copper bar → drill → Ground Shaft → Gear, Circuit → Spark plug + Camshaft (research) → Flywheel → Pressed coal (reach 300 m) | Nothing yet. **The wall (~4:30):** the next techs show **Steel bar**, which needs **Graphite**, and Home has none. | the Stems, the ruin, the lever box (a plate appears that wasn't there: mystery 1) |
+| **Factory** | crank → Coal → Iron bar + Copper bar → drill → Ground Shaft → Gear, Circuit → Spark plug + Camshaft (research) → Flywheel → Pressed coal (reach 300 m) | Nothing yet. **The wall (~4:30):** the next techs show **Steel bar**, which needs **Graphite**. Home holds only a trace, enough to prove steel; the real seam is ~350 m out. | the Stems, the ruin, the lever box (a plate appears that wasn't there: mystery 1) |
 | **Raids** | Siphons, then Kindler pairs, at the yard → walls, pistol, Ammo clip, first turret → the stall → Recuperator (kills feed the COLD timer) | — | the Skirt and a Siphon shrine, found while pushing shafts out (mystery 3) |
 | **Expedition** | — (only the body cold, in the prologue) | — | seen, never reached: a lamp on a stack in the fog, and knocking in time with your pistons (mystery 2) |
 | **Distance** | — | — | — |
@@ -234,7 +234,7 @@ The map was always **one machine**, and you've been crawling around inside it.
 | **17:00-18:20** The offering | make your own flask and Primer; read the picture in the floor; plan the Lines | Primer, the rail planner | a huge goal |
 | **18:20-21:40** The four ends | one arm end at a time, any order; one vault needs two hands; after each, the world shudders and the Smoke closes in | 4 different end plays, strokes, the Smoke creep, whiteouts | each one harder; a shrinking world |
 | **21:40-23:15** The Deep and the Fittings | ride the gun wagon down into the dark, alone; make the Deep Pry bar; raise the Fittings | the rail shooter (fixed track), Face Fittings | the loneliest dark; then everything at once |
-| **23:15-23:30** The Turnover | read the last carving; rev into the red for 6 minutes while seven waves pull you off the lever; the first Hand cranks the fallen face; the Witness seen; stop or push past | the Turnover bar, the multiplier, the bonus timer, the red-line choice | **the peak**: panic, hope, awe |
+| **23:15-23:30** The Turnover | read the last carving; rev into the red for 6 minutes while seven waves pull you off the lever; the first Hand cranks the fallen face; the Witness seen whole; stop or push past. **The clock is for a clean push;** a slow one runs longer (overtime, stalls, retries) | the Turnover bar, the multiplier, the bonus timer, the red-line choice | **the peak**: panic, hope, awe |
 | **23:30-23:35** The World Engine | the beam; its lamp is out; the world's pistons rise; the ground turns; the map is the Engine; everything kneels | — | release → grief → revelation → unease |
 | **23:35 →** After | walk out on a world that never stops turning | the open game | survival, with no end |
 
@@ -343,8 +343,8 @@ The map was always **one machine**, and you've been crawling around inside it.
   - Feel: being answered.
 - **S1.17 · BUT · The wall** — PLAYING — ~4:30.
   - The next techs need **Steel bar**, and the recipe plate shows **Graphite**.
-  - Do: scrape 5-10 Graphite from the black scree in the Ancients' emptied pits by Home; they run dry.
-  - See/hear: the black glitter you've learned to see is nowhere inside the warmth.
+  - Do: scrape a trace of Graphite (5-10) from the black scree in the Ancients' emptied pits by Home: enough for your first Steel bars, to prove steel works. Then the pits run dry.
+  - See/hear: the black glitter you've learned to see is nowhere else inside the warmth. The real seam is out in the cold (~350 m, S2.1).
   - Feel: the factory starving for one thing; the itch to leave.
   - [factory → expedition]
 
@@ -452,7 +452,7 @@ The map was always **one machine**, and you've been crawling around inside it.
   - [factory: Spirit T3]
 - **S2.18 · BUT · The Heavy Pry bar** — PLAYING (hunt, fight) — 10:00-10:30.
   - The third face won't take a Pry bar. The recipe plate shows the **Heavy Pry bar**: 1 Pry bar + **4 Crank pins** + 20 Steel bar.
-  - Do: Crank pins come from **Old Knockers**, bigger and slower, which live in the Wilds and at Sumps left alone for hours; you find them by a slower, deeper knock heard from ~500 m. You hunt the warm old stones you know; the farthest is the **rim Stack**, set into the crater wall, within Spirit range. Inside, a dead piston lift.
+  - Do: Crank pins come from **Old Knockers**, bigger and slower, which live in the Wilds and at Sumps left alone for hours; you find them by a slower, deeper knock heard from ~500 m. (They stay out there for now; they join raids only from Side 3.) You hunt the warm old stones you know; the farthest is the **rim Stack**, set into the crater wall, within Spirit range. Inside, a dead piston lift.
   - Feel: dread you chose.
   - [expedition]
 - **S2.19 · THEREFORE · The climb-out** — MIXED (ride the lift) — 10:50.
@@ -597,9 +597,10 @@ The map was always **one machine**, and you've been crawling around inside it.
 - **F3 · THEREFORE · The first Hand's crank** — MIXED — ~3:00-4:00.
   - See/hear: the Hand with your handprint leaves its wall slot and cranks the dead face back, **in your rhythm, with your stalls** (S1.3); the old CLANK under the roar. Its empty slot leaks; you feel it in play.
   - Feel: hope; *don't stop.*
-  - (At ~5:30 its crank slows and its lamp goes out. You don't see it yet: the push never stops for a cutscene.)
-- **F4 · BUT · The Witness, seen** — MIXED — when the bar fills.
-  - See/hear: the waves freeze. The tick fills the sky. The camera tilts up while you hold the lever: **a silhouette taller than the rim, nothing more.**
+  - (Its crank slows and its lamp goes out **about 30 s before the bar fills**, whenever that is: ~5:30 on a 6:00 push, ~4:20 on the best ~4:50 push, later in overtime. You don't see it yet: the push never stops for a cutscene.)
+- **F4 · BUT · The Witness, seen whole** — MIXED — when the bar fills.
+  - Until now it was a far mountain-shape in the Smoke (S2.6, S4.8). Now, for the only time before the ending, you see it whole.
+  - See/hear: the waves freeze. The tick fills the sky. The camera tilts up while you hold the lever: **a whole silhouette taller than the rim, nothing more.**
   - Feel: judged.
 - **F5 · THEREFORE · Where to stop** — PLAYING (the last input, a 10 s window).
   - The needle sits on the red line. Nothing can stall you in this window: it's always a choice, never an accident.
@@ -711,13 +712,16 @@ The map was always **one machine**, and you've been crawling around inside it.
 | 49 | The Fittings: four Turnover parts in their sockets; one face dark | S4.16, F2 | KEEP | |
 | 50 | **The Last Carving:** one figure at a lever, a small kneeling figure at a crank | L1 | REDRAW | add the kneeling figure; no other people |
 | 50a | **The Turnover:** Hands on the walls; the handprint Hand at the dead crank; the Master at the lever | F1-F3 | NEW | the final-push frame |
-| 51 | The Witness, seen: silhouette only | F4 | KEEP | caption: "the Witness" (the Governor is not named here) |
+| 51 | The Witness, seen whole: silhouette only | F4 | KEEP | caption: "the Witness" (the Governor is not named here) |
+| 51a | **The beam:** the Grand Engine's beam straight up, a ring blown in the Smoke overhead | E1 | NEW | the director asked for it by name |
+| 51b | **Its lamp is out:** the running face; the still crank; the Hand with the handprint, its white lamp dark | F6 | NEW | |
 | 52 | **The world's pistons** rising out of the Stacks across the map | E2 | REDRAW | was the twist from above |
+| 52c | **The ground turns:** the Master standing still while the bowl rotates; causeways sweeping past like spokes; floor-gear teeth meshing | E3 | NEW | the director asked for it by name |
 | 52a | **The pull-back:** the whole map as one Engine; the Tender walking into the Grille; the Governor at the top | E4 | NEW | |
 | 52b | **They kneel:** amber lamps in the Smoke, the Hands, the empty handprint slot, the Master standing alone | E5 | NEW | |
 | 53 | **After:** a turning world, cold, the sky torn but grey; huge tracks walking away | A1 | REDRAW | was the open edge (no thaw) |
 
-**Count:** KEEP 38, REDRAW 15, NEW 6, CUT 3.
+**Count:** KEEP 38, REDRAW 15, NEW 9, CUT 3. (51a, 51b, 52c added after the Lead's review, 12-06.)
 
 ---
 

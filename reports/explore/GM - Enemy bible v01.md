@@ -114,7 +114,7 @@ Systems checks the fun and the numbers (§6).
 - **Story:** round a Kindler bed in a Sump lie dozens of dead lanterns, each one snuffed.
 - **Lives:** curled in Sump warmth; it hunts in pairs along the lamp-lines.
 - **Wants:** you. It leaps, clings and drains your body heat (the COLD timer drops while it holds you).
-- **Reads as:** a low wolf with fins on its spine (the locked Glowplug A look); a rising element-whine as it heats; its spine fins glow **orange-white** when it locks on.
+- **Reads as:** a low wolf with fins on its spine (the locked Kindler A look, drawn as Glowplug A); a rising element-whine as it heats; its spine fins glow **orange-white** when it locks on.
 - **Fight role:** fast flanker (the Helldivers Hunter). It punishes standing still.
 
 ### The Swarf — the swarm (cleaner family)
@@ -178,14 +178,14 @@ Systems checks the fun and the numbers (§6).
 - Chokes → **the Curfews**: they covered the god's fire every night ("curfew" was the old rite of covering the fire). Other options: the Closers, the Sealers.
 - Tappets → **the Porters**: the keepers of the gate. Other options: the Gatekeepers, the Keepers.
 - Baffles → **the Mutes**: the silent attendants, like the hired silent mourners of old. Other options: the Hushers, the Stillers.
-- The table below still uses the old names until the director picks.
+- The table below uses the new names (Lead call 12-06; the director can overrule).
 
 | End | Servant | Duty, now | Story | Reads as | Fight role |
 |---|---|---|---|---|---|
-| **N, the Great Grille** (intake; hold a warm road into the wind) | **the Chokes** | They shut the god's intake every night. They still clamp onto any warm opening to smother it. | The Grille's bars are crusted shut with them, layer on layer. | flat frost-plated crabs riding the wind; a clank-and-hiss; **frost blue** | they ride the wind onto your road's heaters and smother them. Pry them off and protect the heat (tug-of-war) |
-| **E, the Crushed Gate** (squeeze; a canyon fight, pistons as cover) | **the Tappets** | They opened and shut the gate's valves in time. They still drop from wall niches in rhythm. | The canyon walls are honeycombed with niches, each worn to a Tappet's shape. | stubby hammer-heads in the rock; a ticking rhythm that speeds up; **no light** | close-quarters ambush; read the rhythm and move between drops |
+| **N, the Great Grille** (intake; hold a warm road into the wind) | **the Curfews** | They shut the god's intake every night. They still clamp onto any warm opening to smother it. | The Grille's bars are crusted shut with them, layer on layer. | flat frost-plated crabs riding the wind; a clank-and-hiss; **frost blue** | they ride the wind onto your road's heaters and smother them. Pry them off and protect the heat (tug-of-war) |
+| **E, the Crushed Gate** (squeeze; a canyon fight, pistons as cover) | **the Porters** | They opened and shut the gate's valves in time. They still drop from wall niches in rhythm. | The canyon walls are honeycombed with niches, each worn to a Porter's shape. | stubby hammer-heads in the rock; a ticking rhythm that speeds up; **no light** | close-quarters ambush; read the rhythm and move between drops |
 | **S, the Drive Shaft** (the open big fight) | **two Ladles** | (above) | They come up the shaft the Founder came up. | (above) | the big fight; call-downs, the gun wagon |
-| **W, the Stack Field** (exhaust; hold a forward camp through 3 raids) | **the Baffles** | They silenced the god's exhaust. They still damp every sound round them. | Among the stacks the snow doesn't creak; your own steps go quiet. | tall smoke-grey louvred shapes inside the exhaust haze; **the world's sound fades under a low hum** (never full mute) and the smoke bends toward them; **no light** | the siege you can't hear: watch the smoke, not your ears |
+| **W, the Stack Field** (exhaust; hold a forward camp through 3 raids) | **the Mutes** | They silenced the god's exhaust. They still damp every sound round them. | Among the stacks the snow doesn't creak; your own steps go quiet. | tall smoke-grey louvred shapes inside the exhaust haze; **the world's sound fades under a low hum** (never full mute) and the smoke bends toward them; **no light** | the siege you can't hear: watch the smoke, not your ears |
 
 ---
 
@@ -224,7 +224,7 @@ Systems checks the fun and the numbers (§6).
 4. **S2.13:** the slag heap at the Fall stands up: **the Founder**. You break two parts and it burrows away hurt (scars stay); it dies only in S3.12. The colossal "moving hill" is now the Tender.
 5. **S3.5:** the Tender crosses the Line, and at night passes under the lake ice beneath the train (Deep tell 2 becomes this shadow; new storyboard **33b**; #33a's caption changes).
 6. **S3.6:** the ambush on the line becomes **the Swarf rising behind the train** at chase stretches near Wakes and Sumps (Systems' train-chase spec; it's not a raid, so "raids ignore trains" holds). Storyboard #33 caption.
-7. **S4.7:** each end names its servant (Chokes, Tappets, Ladles, Baffles). The plays are unchanged.
+7. **S4.7:** each end names its servant (Curfews, Porters, Ladles, Mutes). The plays are unchanged.
 8. **The Glowplug is renamed the Kindler** (the director's naming rule: every name is the job it did in the Rite).
 9. **Lore only:**
    - Falls are flyweights;
@@ -241,7 +241,7 @@ Systems checks the fun and the numbers (§6).
   - **Swarf:** wake at 15 m from heat, ~40 m when a Whistle blows; at most ~60 live; 4 dmg a bite. A dead Whistle puts them dormant again in 3 s.
   - **Stoker:** fire pools last 3 s at most, so they never read as the Founder's slag.
   - **The Founder never raids inside Home's walls before S3.12**; it eats outposts and Falls.
-  - **Chokes:** at most 6 at a time, shoot them in the wind or pry for 1.5 s; a heater smothers in 8 s. **Tappets:** a drop every 1.2 s, 10% faster each cycle. **The Tender:** a 5 s ground-shake before its warm path kills.
+  - **Curfews:** at most 6 at a time, shoot them in the wind or pry for 1.5 s; a heater smothers in 8 s. **Porters:** a drop every 1.2 s, 10% faster each cycle. **The Tender:** a 5 s ground-shake before its warm path kills.
   - **Infighting:** only two cases (Knockers hit Siphons in their ring; Kindlers hunt Siphon lanterns), to keep the AI cost down.
 - **Added from Systems' gap list:**
   - **Deep Knockers:** the timers below, striking the dead gods' stones in the dark. The same model and fight as the Knocker, so the Deep has a hunter besides the Ladles and the Swarf.
@@ -344,7 +344,7 @@ You keep a world-sized engine running and fed as it turns: every stroke sweeps t
 - **The first Hand** is the one you warm by hand (S2.15).
   - It carries **a scorched handprint** on its shell from that moment, so you can always pick it out.
   - It copies you: it learned to crank by watching you crank.
-  - **It is the only thing in the game that is yours.**
+  - **It is the only one in the game that is yours alone.**
 
 **Beats (S2.14-S2.16 replace the lost ones):**
 - **S2.14 · BUT · Something in the wall** — MIXED — ~9:45.
