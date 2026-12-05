@@ -13,8 +13,12 @@ namespace GrandEngine
         public const int Max = 2048;
         public static int Count;
         public static readonly Vector3[] Pos = new Vector3[Max], Vel = new Vector3[Max];
-        public static readonly float[] Hp = new float[Max], AtkT = new float[Max], Flash = new float[Max], Phase = new float[Max];
-        public static int Kills, Hits;
+        public static readonly float[] Hp = new float[Max], AtkT = new float[Max], Flash = new float[Max], Phase = new float[Max], Age = new float[Max];
+        // the leave rule (like the Caller's and the ranged raider's): a raid's Swarmling leaves when its raid ends, or when it is
+        // older than fight_swarm_leave_s. It runs out from the base, doesn't bite, and is gone past fight_swarm_gone_m.
+        // Gym swarms (raid = false) never leave.
+        public static readonly bool[] Raid = new bool[Max], Leaving = new bool[Max];
+        public static int Kills, Hits, Left;
         public static float TickMs; // the last sim tick's cost (ms), for the meter
 
         static float K(string k, float d) => Knobs.Get(k, d);
@@ -22,10 +26,18 @@ namespace GrandEngine
         public static float MaxHp => K("fight_swarm_hp", 1f);
         public static float Radius => K("fight_swarm_radius_m", 0.4f);
 
-        public static void Clear() { Count = 0; Kills = Hits = 0; }
+        public static void Clear() { Count = 0; Kills = Hits = Left = 0; }
+
+        // the raid is over: every raid Swarmling still alive heads out (Fight.EndRaid)
+        public static void RaidOver()
+        {
+            int n = 0;
+            for (int i = 0; i < Count; i++) if (Raid[i] && !Leaving[i]) { Leaving[i] = true; n++; }
+            if (n > 0) Telemetry.Log("swarm_leave", "n", n, "why", "raid_end");
+        }
 
         // n Swarmlings on an arc of radius r around 'centre', facing direction 'fwd' (spread = the arc's half angle)
-        public static void SpawnArc(int n, Vector3 centre, Vector3 fwd, float r, float spreadDeg = 50f)
+        public static void SpawnArc(int n, Vector3 centre, Vector3 fwd, float r, float spreadDeg = 50f, bool raid = true)
         {
             fwd.y = 0f; if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward; fwd.Normalize();
             float baseYaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg;
@@ -35,6 +47,7 @@ namespace GrandEngine
                 int k = Count++;
                 Pos[k] = centre + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * rr; Pos[k].y = 0f;
                 Vel[k] = Vector3.zero; Hp[k] = MaxHp; AtkT[k] = Random.Range(0f, 1f); Flash[k] = 0f; Phase[k] = Random.value * 10f;
+                Age[k] = 0f; Raid[k] = raid; Leaving[k] = false;
             }
             SwarmRunner.Ensure(); // the game has no Gym runner: this is what makes a raid's swarm move
             Telemetry.Log("swarm_spawn", "n", n, "alive", Count);
@@ -44,6 +57,7 @@ namespace GrandEngine
         {
             int last = --Count;
             Pos[i] = Pos[last]; Vel[i] = Vel[last]; Hp[i] = Hp[last]; AtkT[i] = AtkT[last]; Flash[i] = Flash[last]; Phase[i] = Phase[last];
+            Age[i] = Age[last]; Raid[i] = Raid[last]; Leaving[i] = Leaving[last];
         }
 
         // ---------------- the gun ----------------
@@ -90,6 +104,8 @@ namespace GrandEngine
             float speed = Speed, r = Radius, sep = r * 2.5f, sep2 = sep * sep, reach = K("fight_swarm_reach_m", 1.1f) + r;
             float hit = K("fight_swarm_hit", 3f), gap = Mathf.Max(0.1f, K("fight_swarm_hit_gap_s", 0.8f));
             float steer = 1f - Mathf.Exp(-6f * dt);
+            float leaveS = K("fight_swarm_leave_s", 150f), goneM = K("fight_swarm_gone_m", 75f);
+            Vector3 home = EngineCore.I ? EngineCore.I.transform.position : Vector3.zero; home.y = 0f;
 
             // bucket everyone into the grid
             gridO = tp - new Vector3(GridN * Cell * 0.5f, 0f, GridN * Cell * 0.5f);
@@ -103,9 +119,17 @@ namespace GrandEngine
             for (int i = 0; i < Count; i++)
             {
                 var p = Pos[i];
+                Age[i] += dt;
+                if (Raid[i] && !Leaving[i] && leaveS > 0f && Age[i] > leaveS) { Leaving[i] = true; Telemetry.Log("swarm_leave", "n", 1, "why", "age"); }
                 var to = tp - p; to.y = 0f; float d = to.magnitude;
                 Vector3 want = d > 0.01f ? to / d * speed : Vector3.zero;
                 if (d < reach * 0.8f) want = Vector3.zero; // at the player: stop and bite
+                if (Leaving[i])
+                {
+                    var o0 = p - home; o0.y = 0f; float od0 = o0.magnitude;
+                    want = (od0 > 0.01f ? o0 / od0 : Vector3.forward) * speed;
+                    d = float.MaxValue; // no bite on the way out
+                }
                 // separation from neighbours in the 3x3 cells around
                 Vector3 push = Vector3.zero;
                 int cx = Mathf.Clamp((int)((p.x - gridO.x) / Cell), 0, GridN - 1), cz = Mathf.Clamp((int)((p.z - gridO.z) / Cell), 0, GridN - 1);
@@ -134,6 +158,13 @@ namespace GrandEngine
                 Phase[i] += dt * (4f + Vel[i].magnitude * 2f);
                 // the bite
                 if ((AtkT[i] -= dt) <= 0f && playerOk && d < reach) { AtkT[i] = gap; en.Hurt(hit); }
+            }
+            // leavers out of sight are gone (not kills); after the loop so the grid's indices stay good
+            for (int i = Count - 1; i >= 0; i--)
+            {
+                if (!Leaving[i]) continue;
+                var o = Pos[i] - home; o.y = 0f;
+                if (o.sqrMagnitude > goneM * goneM) { RemoveAt(i); Left++; }
             }
             TickMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
         }

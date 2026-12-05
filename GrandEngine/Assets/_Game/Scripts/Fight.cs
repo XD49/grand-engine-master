@@ -603,6 +603,7 @@ namespace GrandEngine
         {
             raidLive = false;
             Fronts.EndRaid(); // the banks thin out
+            Swarm.RaidOver(); // the raid's Swarmlings leave too (a swarm camping the respawn is a bug, not difficulty)
             Director.OnRaidEnd();
             int kills = RaidKills - rKills, lost = Stolen - rStolen, wrecked = Broken - rBroken, downs = Downs - rDowns, esc = Escaped - rEscaped;
             bool held = RaidHeld(rSize, esc, downs);
