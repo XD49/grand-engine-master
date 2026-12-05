@@ -2,11 +2,28 @@
 # Run one check against the open Unity editor (GrandEngine project, Unity 6000.6.10f1).
 # Usage (Git Bash, from the repo root):  ./tools/bot/run.sh tutorial
 #                                        ./tools/bot/run.sh bot [minutes] [speed] [knob=value ...]
+#                                        ./tools/bot/run.sh tests   (domain reload, then the GrandEngine.Tests edit-mode tests)
 # Logs land in reports/playtest/<date>_<check>.txt / .jsonl
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 root="${GE_ROOT:-$(cd "$here/../.." && pwd)}" # GE_ROOT: run a check in another checkout (stress night)
 check="${1:-tutorial}"
+# 12-05: play mode leaves statics behind (destroyed Sfx AudioSource on EngineView.OnIgnited, the Z2 tray layout), so edit-mode tests run
+# right after a bot run failed 7 of 60. Reload the domain (and wait for the editor to come back) before tests and after each play run.
+reload_domain() {
+  unity command script eval "UnityEditor.EditorUtility.RequestScriptReload(); return 0;" >/dev/null 2>&1 || true
+  for i in $(seq 1 60); do sleep 2; unity recompile . >/dev/null 2>&1 && return 0; done
+  echo "domain reload: the editor did not come back in 120 s"; return 1
+}
+if [ "$check" = tests ]; then
+  cd "$root/GrandEngine"
+  unity command editor.playmode stop >/dev/null 2>&1 || true
+  reload_domain
+  out="$(unity command test run --mode editor --filter GrandEngine.Tests --timeout 600 2>&1 || true)"
+  echo "$out" | grep " Failed " || true
+  echo "tests: passed $(echo "$out" | grep -c " Passed ") failed $(echo "$out" | grep -c " Failed ")"
+  exit 0
+fi
 case "$check" in
   tutorial) src="$(cat "$here/tutorial.cs")"; tmo=120 ;;
   bench)    src="$(cat "$here/factory_bench.cs")"; tmo=300 ;;
@@ -34,3 +51,4 @@ unity command editor.playmode stop >/dev/null 2>&1 || true
 unity command editor.playmode start >/dev/null
 unity command script eval "$src" --timeout "$tmo"
 unity command editor.playmode stop >/dev/null 2>&1 || true
+reload_domain || true
