@@ -357,3 +357,6 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - The start area is VERY cold; the engine is the player's only survival. So no warm Pan or soft forest near Home.
 - He wants the engine hidden at first: walk through a forest (or something else) and see the gigantic thing hiding inside. Asked for proposals: cold-hardy trees or something else.
 - Lead proposals sent: the start = the existing Prologue (e65 snow town -> e66 haul -> lost -> e68 finds the ruin) moved beyond the Cold Smoke; the Smoke and the Fall-in over the rim cut the way back. Everything cold: the Pan frozen, the Blowout cold; the Exhaust land is the one warm place, far away; your engine is the only heat, so heat-hunters come to it. Cover options sketch: reports/explore/Lead - Cold forest options v01.png (A rime spruce, B winter larch, C the Stems, D frost pillars).
+
+## 22:55 - Director: the cover must also be a crafting material (like Valheim / Minecraft / Factorio trees)
+- Lead proposal: tiered cover near the engine: rime spruce (common wood + engine fuel), winter larch (hard wood + resin, farther out), the Stems (metal rods, need a tool, closest to the engine), frost pillars (ice -> water/coolant). Wood is NEW to the economy (the Systems docs have ore, coal, scrap, stone): needs the Systems Designer's check before any lock.
