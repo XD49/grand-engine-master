@@ -12,7 +12,8 @@ namespace GrandEngine
     //   Split when you sprint at it; Burrow every master_burrow_s; Defend me when it is hit.
     //   Defend me = a LIVING SHIELD (Lead's proposal, director confirmed): guards rear up in an arc between it and you and block
     //   bullets (its back stays open: flank it); come within master_burst_m and every guard lunges at once, then they reform;
-    //   guards don't bite while guarding; it lasts master_guard_s, then master_defend_cd_s before the next.
+    //   guards don't bite while guarding (master_guard_bite); it lasts master_guard_s_min-max, then master_guard_cd_s before the next.
+    //   The ring turns toward you at only master_guard_turn_dps, so a fast flank reaches the open side. Knob names: Systems v02 §3.5.
     //   Death: a master_frenzy_s frenzy (faster, quicker lunges, red), then the brood flees; a fleer you shoot is a kill.
     public static class SwarmMaster
     {
@@ -23,7 +24,7 @@ namespace GrandEngine
         public static readonly Vector3[] P = new Vector3[MM];
         public static readonly float[] Hp = new float[MM], Yaw = new float[MM], OrderT = new float[MM], TellT = new float[MM], CycleT = new float[MM],
             BurrowT = new float[MM], DefendCd = new float[MM], BurstCd = new float[MM], SplitCd = new float[MM], FrenzyT = new float[MM],
-            Angle = new float[MM], Drift = new float[MM], FirstOrderAt = new float[MM], HurtT = new float[MM];
+            Angle = new float[MM], RingYaw = new float[MM], Drift = new float[MM], FirstOrderAt = new float[MM], HurtT = new float[MM];
         public static readonly int[] Order = new int[MM], Pending = new int[MM];
         static readonly string[] Trig = new string[MM];
         public static int Kills, Orders, Bursts;
@@ -49,10 +50,10 @@ namespace GrandEngine
             if (o.sqrMagnitude < pm * pm) k *= K("swarm_push_mult", 1.1f); // locusts: the back pushes the front
             return k;
         }
-        public static Vector3 GuardSpot(int m, Vector3 tp, float k, float r, float arc)
+        // a guard's place on the ring: the arc (master_guard_bunch of the circle) is centred on RingYaw, which turns slowly toward you
+        public static Vector3 GuardSpot(int m, float k, float r, float arc)
         {
-            var d = tp - P[m]; d.y = 0f; d = d.sqrMagnitude > 0.01f ? d.normalized : Vector3.forward;
-            return P[m] + Quaternion.Euler(0f, k * arc, 0f) * d * r;
+            return P[m] + Quaternion.Euler(0f, RingYaw[m] + k * arc, 0f) * Vector3.forward * r;
         }
 
         // a master + its brood (Fight Gym)
@@ -117,15 +118,16 @@ namespace GrandEngine
                 // the timed orders run out back to Surround
                 if (Order[m] != Surround && (OrderT[m] -= dt) <= 0f)
                 {
-                    if (Order[m] == Defend) { for (int i = 0; i < Swarm.Count; i++) if (Swarm.Brood[i] == m) Swarm.Guard[i] = false; DefendCd[m] = K("master_defend_cd_s", 8f); }
+                    if (Order[m] == Defend) { for (int i = 0; i < Swarm.Count; i++) if (Swarm.Brood[i] == m) Swarm.Guard[i] = false; DefendCd[m] = K("master_guard_cd_s", 8f); }
                     Order[m] = Surround; CycleT[m] = K("master_order_s", 5f);
                 }
+                if (Order[m] == Defend) { var td = tp - P[m]; td.y = 0f; if (td.sqrMagnitude > 0.01f) RingYaw[m] = Mathf.MoveTowardsAngle(RingYaw[m], Mathf.Atan2(td.x, td.z) * Mathf.Rad2Deg, K("master_guard_turn_dps", 25f) * dt); }
                 // Defend me: come too close and the ring bursts out (every guard lunges at once), then reforms
                 if (Order[m] == Defend && playerOk && BurstCd[m] <= 0f && d < K("master_burst_m", 10f))
                 {
-                    int n = 0; float tell = K("swarm_lunge_tell_s", 0.35f);
+                    int n = 0; float tell = K("master_burst_tell_s", 0.35f);
                     for (int i = 0; i < Swarm.Count; i++) if (Swarm.Brood[i] == m && Swarm.Guard[i] && Swarm.St[i] == Swarm.Run) { Swarm.StartLunge(i, tp, tell); n++; }
-                    BurstCd[m] = K("master_burst_cd_s", 2.5f); Bursts++;
+                    BurstCd[m] = tell + 0.6f + K("master_burst_reform_s", 1.5f); Bursts++; // the next burst only once they have reformed
                     Telemetry.Log("master_burst", "guards", n, "dist", Mathf.RoundToInt(d));
                 }
 
@@ -158,7 +160,7 @@ namespace GrandEngine
                 }
                 case Rush: Order[m] = Rush; OrderT[m] = K("master_rush_s", 3f); CycleT[m] = K("master_order_s", 5f); break;
                 case Split: Order[m] = Split; OrderT[m] = K("master_split_s", 2f); SplitCd[m] = OrderT[m] + 2f; break;
-                case Defend: PickGuards(m, tp); Order[m] = Defend; OrderT[m] = K("master_guard_s", 5f); BurstCd[m] = 0.5f; break;
+                case Defend: PickGuards(m, tp); Order[m] = Defend; OrderT[m] = Random.Range(K("master_guard_s_min", 4f), K("master_guard_s_max", 6f)); BurstCd[m] = 0.5f; break;
                 case Burrow: DoBurrow(m, tp, en); break;
             }
         }
@@ -190,6 +192,7 @@ namespace GrandEngine
                 if (best < 0) break; tmp.Add(best);
             }
             var dir = tp - P[m]; dir.y = 0f;
+            RingYaw[m] = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg; // the ring starts square on to you
             pairs.Clear();
             for (int q = 0; q < tmp.Count; q++) { var o = Swarm.Pos[tmp[q]] - P[m]; o.y = 0f; pairs.Add((Vector3.SignedAngle(dir, o, Vector3.up), tmp[q])); }
             pairs.Sort((x, y) => x.a.CompareTo(y.a));

@@ -128,11 +128,11 @@ namespace GrandEngine
         public static int Ray(Vector3 from, Vector3 dir, float range, out float dist)
         {
             dist = range; int best = -1;
-            float r = Radius, r2 = r * r, gh = GuardH;
+            float r = Radius, r2 = r * r, gh = GuardH; bool block = Knobs.Get("master_guard_block", 1f) > 0f; // guards block bullets
             for (int i = 0; i < Count; i++)
             {
                 if (St[i] == Under) continue;
-                if (Guarding(i))
+                if (Guarding(i) && block)
                 {
                     if (RayCapsule(from, dir, Pos[i], gh, 0.45f, out float tg) && tg < dist) { dist = tg; best = i; }
                     continue;
@@ -262,7 +262,7 @@ namespace GrandEngine
             bool sprinting = playerOk && pvs > splitSpd, marked = MarkT[pid] > 0f;
             float fleeSpd = K("swarm_flee_speed", 8f), fleeGone = K("swarm_flee_gone_m", 45f);
             float frenzySpd = K("swarm_frenzy_speed", 1.3f), frenzyCd = K("swarm_frenzy_lunge_cd_s", 0.8f);
-            float guardM = K("master_guard_m", 3.5f), guardArc = K("master_guard_arc_deg", 240f);
+            float guardM = K("master_guard_m", 3.5f), guardArc = Mathf.Clamp01(K("master_guard_bunch", 0.6f)) * 360f, reformS = K("master_burst_reform_s", 1.5f); bool guardBite = K("master_guard_bite", 0f) > 0f;
             Vector3 home = EngineCore.I ? EngineCore.I.transform.position : Vector3.zero; home.y = 0f;
 
             // bucket everyone into the grid
@@ -308,9 +308,9 @@ namespace GrandEngine
                 else if (guard && St[i] == Run)
                 {
                     // Defend me: a living shield. Hold a place on the arc between the master and you (its back stays open).
-                    var g = SwarmMaster.GuardSpot(m, tp, GuardK[i], guardM, guardArc) - p; g.y = 0f; float gd = g.magnitude;
+                    var g = SwarmMaster.GuardSpot(m, GuardK[i], guardM, guardArc) - p; g.y = 0f; float gd = g.magnitude;
                     dir = gd > 0.01f ? g / gd : Vector3.zero; mag = Mathf.Min(spd * 1.2f, gd * 4f);
-                    canBite = canLunge = false; avoid = gd > 1.5f;
+                    canBite = guardBite; canLunge = false; avoid = gd > 1.5f; // master_guard_bite 0: guards don't bite while guarding
                 }
                 else
                 {
@@ -380,7 +380,7 @@ namespace GrandEngine
                             var fwd = en.transform.forward; fwd.y = 0f;
                             Telemetry.Log("swarm_lunge_bite", "from_deg", Mathf.RoundToInt(Vector3.SignedAngle(fwd, -to, Vector3.up)), "frenzy", frenzy);
                         }
-                        if ((StT[i] -= dt) <= 0f) { St[i] = Recover; StT[i] = recS; }
+                        if ((StT[i] -= dt) <= 0f) { St[i] = Recover; StT[i] = guard ? reformS : recS; } // a burst guard reforms after master_burst_reform_s
                         canBite = false; break;
                     case Recover:
                         want *= 0.3f; canBite = false;

@@ -107,3 +107,21 @@ Coder 2, Sat 5 Dec 2026. Branch `coder2/swarm-behaviour`, cut from main 6c1e9402
   - Not softened.
 - **No master events in any bot run** (`master_*` = 0): the live raids are master-free, as briefed.
 - **Raid 2 on seeds 2-3:** 21 Swarmlings, as before.
+
+## Pass 2: the shield knobs use Systems' v02 §3.5 names (Lead, Sat 5 Dec)
+- **Renamed or replaced:**
+  - `master_guard_s` 5 → `master_guard_s_min` 4 / `master_guard_s_max` 6 (each ring lasts a random time in that range);
+  - `master_defend_cd_s` → `master_guard_cd_s` 8;
+  - `master_guard_arc_deg` 240 → `master_guard_bunch` 0.6 (the ring covers 0.6 of the circle, 216°, centred toward you);
+  - `master_burst_cd_s` → `master_burst_tell_s` 0.35 + `master_burst_reform_s` 1.5 (guards reform 1.5 s after the leap; no new burst before).
+- **New:**
+  - `master_guard_block` 1 (guards block bullets);
+  - `master_guard_bite` 0 (guards don't bite while guarding);
+  - `master_guard_turn_dps` 25: the ring turns toward you at only 25°/s.
+- **Kept:** `master_burst_m` 10, plus `master_guard_share`, `_near_m`, `_m` and `_h_m`.
+- **My reading of `master_guard_bunch`:** the arc's share of the circle. Systems' commit 0dcbb1ef wasn't on origin when I checked, so this is to confirm.
+- **Check** (Play mode, the master held still): step 90° round at 15 m.
+  - In 1 s the ring turned 25°, and **a shot reached the master**.
+  - After 3 more s it had turned the full 90°, and a shot hit a guard.
+  - So a flank buys you about 3 s on the open side.
+- Tests 54/0. Tutorial PASS. No bot20 for this (a knob rename, per the Lead).
