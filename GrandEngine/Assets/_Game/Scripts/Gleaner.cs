@@ -92,7 +92,8 @@ namespace GrandEngine
             var dark = new Color(0.13f, 0.11f, 0.15f);
             if (brute)
             {
-                var col = go.AddComponent<BoxCollider>(); col.size = new Vector3(1.6f, 2f, 1.4f); col.center = new Vector3(0, 1f, 0);
+                float kk = Raider.KnockerK; // Knocker size: the collider grows with the model
+                var col = go.AddComponent<BoxCollider>(); col.size = new Vector3(1.6f, 2f, 1.4f) * kk; col.center = new Vector3(0, 1f, 0) * kk;
                 Prim.Shape(PrimitiveType.Cube, "Hulk", g.body, new Vector3(1.5f, 1.4f, 1.2f), new Vector3(0, 1.15f, 0), new Color(0.24f, 0.13f, 0.13f));
                 Prim.Shape(PrimitiveType.Cube, "ArmL", g.body, new Vector3(0.45f, 1.3f, 0.45f), new Vector3(-0.95f, 0.75f, 0.25f), new Color(0.2f, 0.11f, 0.11f));
                 Prim.Shape(PrimitiveType.Cube, "ArmR", g.body, new Vector3(0.45f, 1.3f, 0.45f), new Vector3(0.95f, 0.75f, 0.25f), new Color(0.2f, 0.11f, 0.11f));
@@ -130,6 +131,7 @@ namespace GrandEngine
             if (!hunter && !caller && !ranged) TankBurst.AddTank(g.body, brute); // K1: the tank of stolen fuel on its back
             g.sack = Prim.Shape(PrimitiveType.Cube, "Sack", g.body, Vector3.one * 0.34f, new Vector3(0, brute ? 2.05f : 0.95f, -0.35f), Color.white).transform;
             g.sack.gameObject.SetActive(false);
+            if (brute && Raider.KnockerK != 1f) foreach (Transform c in g.body) if (c.name == "Tank" || c.name == "Sack") { c.localPosition *= Raider.KnockerK; c.localScale *= Raider.KnockerK; } // on its back, at its size
             g.rends = g.body.GetComponentsInChildren<Renderer>(true);
             g.mats = new Material[g.rends.Length];
             for (int i = 0; i < g.rends.Length; i++) g.mats[i] = g.rends[i].sharedMaterial;
@@ -339,8 +341,8 @@ namespace GrandEngine
         }
 
         // ---------------- Knocker A (Art/Creatures/KnockerA, via Resources/Creatures/KnockerA.prefab) ----------------
-        // Swaps the brute's grey-box for the animated model. The collider (1.6 x 2 x 1.4) stays as it was; the model is scaled
-        // to fight_knocker_model_m tall (it is authored ~5.4 m). fight_knocker_model 0 = keep the grey box.
+        // Swaps the brute's grey-box for the animated model, scaled to fight_knocker_model_m tall (authored ~5.4 m; 5.4 since
+        // director 12-05). The collider, reach and lunge scale with it (Raider.KnockerK). fight_knocker_model 0 = keep the grey box.
         Animator anim; float smashEvtS = 1f; string animState = ""; Vector3 animLastP;
         static GameObject knockerA; static bool knockerATried;
         void AttachKnockerA()
@@ -353,7 +355,7 @@ namespace GrandEngine
             m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.identity; m.transform.localScale = Vector3.one;
             var rs = m.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) { Destroy(m); return; }
             var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
-            float k = Knobs.Get("fight_knocker_model_m", 2.2f) / Mathf.Max(0.1f, b.size.y);
+            float k = Knobs.Get("fight_knocker_model_m", 5.4f) / Mathf.Max(0.1f, b.size.y);
             m.transform.localScale = Vector3.one * k;
             m.transform.localPosition = new Vector3(0f, -(b.min.y - transform.position.y) * k, 0f); // feet on the ground
             anim = m.GetComponent<Animator>();

@@ -17,17 +17,17 @@ namespace GrandEngine
         public static float FalloffFrom => Knobs.Get("fight_falloff_from_m", 12f);    // full damage up to here...
         public static float FalloffFloor => Knobs.Get("fight_falloff_floor", 0.25f);  // ...down to this share at GunRange
         public static float SpreadDeg => Knobs.Get("fight_spread_deg", 2f);           // half-cone
-        // E3g ammo, Factorio numbers first (director 12-05, tune in playtest): the pistol's mag is one clip (clip_rounds, 10).
-        // You start with start_clips (10, one of them loaded); a reload takes the next clip from your stock; 4 iron bars craft
+        // E3g ammo, Factorio numbers first (director 12-05, tune in playtest): the pistol's mag is one clip (clip_rounds, 45).
+        // You start with start_clips (6, one of them loaded; clip_rounds 45, director 12-05); a reload takes the next clip from your stock; 4 iron bars craft
         // a clip (J, clip_craft_s). Out of rounds and clips, the left click is a weak wrench bash. The stock is a plain counter
         // until the one-tab inventory (C4) exists.
-        public static int Mag => Mathf.Max(1, Knobs.GetI("clip_rounds", 10));
+        public static int Mag => Mathf.Max(1, Knobs.GetI("clip_rounds", 45));
         public static int Clips, Loose, ClipQueue; static float clipT, bashT; // clips carried; loose rounds from a part-used mag (a reload never wastes rounds); clips being crafted
         public static int RoundsCarried => Clips * Mag + Loose;
         public static bool Endless => Knobs.Get("ammo_endless", 0f) > 0f || FightGym.EndlessAmmo;
         public static bool Dry => !Endless && Ammo <= 0 && RoundsCarried <= 0; // nothing to shoot: the wrench
         public static int ClipBars => Mathf.Max(0, Knobs.GetI("clip_iron_bars", 1));
-        public static void ResetAmmo() { Clips = Mathf.Max(0, Knobs.GetI("start_clips", 5) - 1); Loose = 0; ClipQueue = 0; clipT = 0f; bashT = 0f; Ammo = Knobs.GetI("start_clips", 5) > 0 ? Mag : 0; ReloadT = 0f; }
+        public static void ResetAmmo() { Clips = Mathf.Max(0, Knobs.GetI("start_clips", 6) - 1); Loose = 0; ClipQueue = 0; clipT = 0f; bashT = 0f; Ammo = Knobs.GetI("start_clips", 6) > 0 ? Mag : 0; ReloadT = 0f; }
         // Queue one clip: the iron bars come off your stack now, the clip lands after clip_craft_s. False if you lack the bars.
         public static bool QueueClip()
         {
@@ -62,7 +62,7 @@ namespace GrandEngine
             {
                 var g = Gleaner.All[i]; if (!g || g.r == null) continue;
                 var d = g.transform.position - p; d.y = 0f;
-                if (d.magnitude > reach + (g.brute ? 0.8f : 0.4f) || Vector3.Angle(fwd, d) > half) continue;
+                if (d.magnitude > reach + (g.brute ? 0.8f * Raider.KnockerK : 0.4f) || Vector3.Angle(fwd, d) > half) continue;
                 g.r.Shove(d.normalized * push, g.brute || g.hunter ? 0f : Knobs.Get("bash_stun_s", 0.4f));
                 g.Hit(dmg, d); n++;
             }
@@ -125,6 +125,14 @@ namespace GrandEngine
 
         public static Fight I;
         public static bool On, Aiming;
+        // Fight camera (director 12-05, over the shoulder): close behind the right shoulder, the Diver lower-left from the waist up,
+        // the screen centre clear for aim. Right mouse pulls in with a narrower FOV. IsoCamera.FightView reads these (fight_cam_*).
+        public static float AimK; // 0 = hip, 1 = aimed, eased by fight_cam_aim_speed
+        static float CK(string k, float d) => Knobs.Get(k, d);
+        public static float CamBack => Mathf.Lerp(CK("fight_cam_back_m", 1.2f), CK("fight_cam_aim_back_m", 0.9f), AimK);
+        public static float CamRight => Mathf.Lerp(CK("fight_cam_right_m", 0.6f), CK("fight_cam_aim_right_m", 0.55f), AimK);
+        public static float CamUp => Mathf.Lerp(CK("fight_cam_up_m", 1.65f), CK("fight_cam_aim_up_m", 1.6f), AimK);
+        public static float CamFov => Mathf.Lerp(CK("fight_cam_fov", 60f), CK("fight_cam_aim_fov", 45f), AimK);
         public static float Blend, Yaw = 45f, Pitch = 15f, T, Attention, HitMarkT, RaidQuietUntil; // Attention = Noise, the raid clock (Director)
         public static int RaidSide = -1, RaidSize, RaidBrutes;
         public static bool RaidWarned;
@@ -250,6 +258,7 @@ namespace GrandEngine
             var want = look ? CursorLockMode.Locked : CursorLockMode.None;
             if (Cursor.lockState != want) { Cursor.lockState = want; Cursor.visible = !look; }
             Aiming = armed && In.RightHeld;
+            AimK = Mathf.MoveTowards(AimK, Aiming ? 1f : 0f, CK("fight_cam_aim_speed", 6f) * Time.unscaledDeltaTime);
             if (look)
             {
                 var d = In.MouseDelta * (Aiming ? 0.06f : 0.12f);

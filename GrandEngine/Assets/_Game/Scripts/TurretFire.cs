@@ -51,7 +51,7 @@ namespace GrandEngine
             g.fireT += 1f / Mathf.Max(0.1f, K("turret_rate", 4f)); if (g.fireT < 0f) g.fireT = 0f;
             Shots++;
             var from = muzzle ? muzzle.position : pos + Vector3.up * 1.2f;
-            var hitAt = aim + Vector3.up * (tr != null && tr.brute ? 1.2f : 0.6f);
+            var hitAt = aim + Vector3.up * (tr != null && tr.brute ? 1.2f * Raider.KnockerK : 0.6f);
             bool hit = Random.value < K("turret_acc", 0.9f);
             if (hit)
             {

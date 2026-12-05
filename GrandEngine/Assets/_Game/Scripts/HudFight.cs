@@ -69,7 +69,7 @@ namespace GrandEngine
                 foreach (var g in Gleaner.All)
                 {
                     if (!g) continue;
-                    var v = cam.WorldToScreenPoint(g.transform.position + Vector3.up * (g.brute ? 2.6f : g.hunter ? 1.3f : 1.7f));
+                    var v = cam.WorldToScreenPoint(g.transform.position + Vector3.up * (g.brute ? 2.6f * Raider.KnockerK : g.hunter ? 1.3f : 1.7f));
                     if (g.hunter && !g.fleeing)
                     {
                         // #36: a screen-edge marker for every hunter off screen (Helldivers-style)

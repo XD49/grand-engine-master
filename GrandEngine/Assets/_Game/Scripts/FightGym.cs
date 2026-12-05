@@ -348,6 +348,68 @@ namespace GrandEngine
                 rating = 0; note = ""; fighting = false;
             }
             GUI.enabled = true;
+            CamPanel(s, small, btn, head);
+        }
+
+        // Fight camera tuning (director 12-05): live sliders for the fight_cam_* knobs (Knobs.Set, this session), Save writes
+        // them into knobs.csv (editor only), Reset goes back to the file. Right mouse in the gym shows the aim values.
+        static readonly (string key, string label, float lo, float hi)[] CamRows =
+        {
+            ("fight_cam_back_m", "Behind (m)", 0.4f, 5f), ("fight_cam_right_m", "Right (m)", -1f, 1.5f),
+            ("fight_cam_up_m", "Height (m)", 0.8f, 2.6f), ("fight_cam_fov", "FOV", 30f, 90f),
+            ("fight_cam_aim_back_m", "Aim: behind (m)", 0.3f, 4f), ("fight_cam_aim_right_m", "Aim: right (m)", -1f, 1.5f),
+            ("fight_cam_aim_up_m", "Aim: height (m)", 0.8f, 2.6f), ("fight_cam_aim_fov", "Aim: FOV", 20f, 80f),
+            ("fight_cam_aim_speed", "Aim blend speed", 1f, 30f),
+        };
+        static readonly float[] camDefs = { 1.2f, 0.6f, 1.65f, 60f, 0.9f, 0.55f, 1.6f, 45f, 6f };
+        string camMsg = "";
+        void CamPanel(float s, GUIStyle small, GUIStyle btn, GUIStyle head)
+        {
+            float w = 300 * s, x = 380 * s, y = 10 * s, rh = 36 * s;
+            GUI.Box(new Rect(x, y, w, (66 + CamRows.Length * 36 + 52) * s), ""); GUI.Box(new Rect(x, y, w, (66 + CamRows.Length * 36 + 52) * s), "");
+            x += 10 * s; w -= 20 * s; y += 6 * s;
+            GUI.Label(new Rect(x, y, w, 22 * s), "Fight camera (fight_cam_*)", head); y += 26 * s;
+            GUI.Label(new Rect(x, y, w, 20 * s), Fight.Aiming ? "aiming (right mouse)" : "hip (hold right mouse to see aim)", small); y += 22 * s;
+            for (int i = 0; i < CamRows.Length; i++)
+            {
+                var r = CamRows[i]; float v = Knobs.Get(r.key, camDefs[i]);
+                GUI.Label(new Rect(x, y, w, 18 * s), $"{r.label}: {v:0.00}", small);
+                float nv = GUI.HorizontalSlider(new Rect(x, y + 20 * s, w, 14 * s), v, r.lo, r.hi);
+                if (Mathf.Abs(nv - v) > 1e-4f) Knobs.Set(r.key, Mathf.Round(nv * 100f) / 100f);
+                y += rh;
+            }
+            if (GUI.Button(new Rect(x, y, w / 2f - 2 * s, 26 * s), "Save to knobs.csv", btn)) camMsg = SaveCam();
+            if (GUI.Button(new Rect(x + w / 2f + 2 * s, y, w / 2f - 2 * s, 26 * s), "Reset (file)", btn)) { Knobs.Reload(); camMsg = "Back to knobs.csv"; }
+            y += 28 * s;
+            GUI.Label(new Rect(x, y, w, 20 * s), camMsg, small);
+        }
+
+        static string SaveCam()
+        {
+            if (!Application.isEditor) return "Save works in the editor only";
+            var p = TuningPanel.KnobsPath; if (!System.IO.File.Exists(p)) return "No knobs.csv";
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            string text = System.IO.File.ReadAllText(p); string nl = text.Contains("\r\n") ? "\r\n" : "\n";
+            var lines = new List<string>(text.Split(new[] { nl }, System.StringSplitOptions.None));
+            int changed = 0;
+            for (int i = 0; i < CamRows.Length; i++)
+            {
+                string key = CamRows[i].key, val = Knobs.Get(key, camDefs[i]).ToString("0.###", ci);
+                for (int j = 0; j < lines.Count; j++)
+                {
+                    if (!lines[j].StartsWith(key + ",")) continue;
+                    int a = key.Length + 1, b = lines[j].IndexOf(',', a);
+                    string nline = lines[j].Substring(0, a) + val + (b >= 0 ? lines[j].Substring(b) : "");
+                    if (nline != lines[j]) { lines[j] = nline; changed++; }
+                    break;
+                }
+            }
+            System.IO.File.WriteAllText(p, string.Join(nl, lines));
+            Telemetry.Log("fight_cam_save", "changed", changed);
+#if UNITY_EDITOR
+            UnityEditor.AssetDatabase.ImportAsset("Assets/_Game/Resources/Data/knobs.csv");
+#endif
+            return changed == 0 ? "knobs.csv already has these" : $"Saved {changed} value(s)";
         }
     }
 
