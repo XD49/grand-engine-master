@@ -4,8 +4,8 @@
 **The frame:** Side 1 factory + raids. Side 2 + **expedition**. Side 3 + **settlement**. Side 4 all three, optimised, to wake the Grand Engine.
 
 **The four rules, and how v05 keeps them:**
-1. **Natural mechanics, not scripted bosses.** Knockers are an ordinary enemy type: one lives at each old stone with heat behind it (Stacks, seals, vaults), one comes to a Wake left alone 30 min, one at each Sump, and from raid step 3 one can join a raid; never in Home. They drop **Knock Iron** *(PROPOSED name)*. The **Pry bar is made** from Knock Iron + bars + gears, and **it breaks in the seam** (used up), so the hunt never ends. The ladder: **Pry bar → Heavy → Great → Seal Breaker**, each needing more. Walls, gates, outposts, the gun wagon and the Fittings use Knock Iron too. Like Minecraft's heart of the sea: you know what you need and where it tends to be (Knockers live round the Stacks and knock in time with your engine, so you can *hear* where they are).
-2. **The first trip out is for ore: Graphite**, which makes steel (Systems). Home has none, only emptied Ancient pits with black scree. The nearest seam is ~250 m out, and from it you hear the first Stack's knocking.
+1. **Natural mechanics, not scripted bosses.** Knockers are an ordinary enemy type: one lives at each old stone with heat behind it (Stacks, seals, vaults), one comes to a Wake left alone 30 min, one at each Sump, and from raid step 3 one can join a raid; never in Home. They drop **Gudgeons** *(PROPOSED; the gudgeon is a piston's pivot pin)*: 2 each near home, 3 farther out. The **Pry bar is made** from Gudgeons + bars + gears, and **it breaks in the seam** (used up), so the hunt never ends. The ladder: **Pry bar (6) → Heavy Pry bar (20) → Deep Pry bar (12 Deep Gudgeons)**. Walls, gates, outposts, the gun wagon and the Fittings use Gudgeons too. Like Minecraft's heart of the sea: you know what you need and where it tends to be (Knockers live round the Stacks and knock in time with your engine, so you can *hear* where they are).
+2. **The first trip out is for ore: Graphite**, which makes steel (Systems). Home has none, only emptied Ancient pits with black scree. The nearest seam is ~350 m out, just past the 300 m shaft reach, and from it you hear the first Stack's knocking.
 3. **Every mechanic has its own progression** across the Sides (tables below).
 4. **Story is never an objective or a map marker.** There are **no markers at all**: the map shows only what you've seen, high points reveal circles, and you can drop your own pins. Plates at the lever box are **recipes** or pictures of places, never tasks. Lore lives in places: you find it because the materials took you there.
 
@@ -24,8 +24,8 @@
 ### Side 2 (~4:30-11:00): + EXPEDITION — *terror* (Side 2 is learning to go out)
 | Layer | Its progression this Side | What it needs from outside, and why | Places that unlock, and their story |
 |---|---|---|---|
-| **Expedition** (new) | on foot, 5-8 min trips → warm spots and banking → outposts on Wakes → the trolley on a fixed track → 8-12 min trips; learn the COLD timer, no healing in the cold, dying costs half | **Graphite** (steel: walls, Long Shaft, Heavy Flywheel; 3-4 hand trips before an outpost pays); **Knock Iron** (Pry bar = base expansion; Wall Gates; Outpost Anchors); **Pitch** from Wakes; **Castings** from Sumps and Falls (tier-2 turrets, call-down shells); **Scrap** from raiders (the Scrap Rack → gears and ammo) | the first Stack (Knocker nest; inside, a stair round a cold cylinder; at the top the lamp, lit, nobody there, and the whole bowl); the silent place (no Wake, no Knockers); Fall craters; the Spall Fields; the warding stones at the Firewall; the rim Stack and its dead lift |
-| **Factory** | the Steel Pot (Graphite + iron → steel) → face 2 (Pry bar) → Pitch T2, Long Shaft, Shaft Tunnel, Heavy Flywheel → Spirit T3 (the Still) → face 3 (Heavy Pry bar) | each step asks for more from outside: **Knock Iron climbs** (Pry bar 2, Heavy 6, plus gates and anchors: "we have to do that again") | the Firewall cliff and the tribe's warding stones (the tribe was here, and afraid) |
+| **Expedition** (new) | on foot, 5-8 min trips → warm spots and banking → outposts on Wakes → the trolley on a fixed track → 8-12 min trips; learn the COLD timer, no healing in the cold, dying costs half | **Graphite** (steel: walls, Long Shaft, Heavy Flywheel; 3-4 hand trips before an outpost pays); **Gudgeons** (Pry bar = base expansion; Wall Gates; Outpost Anchors); **Pitch** from Wakes; **Castings** from Sumps and Falls (tier-2 turrets, call-down shells); **Scrap** from raiders (the Scrap Rack → gears and ammo) | the first Stack (Knocker nest; inside, a stair round a cold cylinder; at the top the lamp, lit, nobody there, and the whole bowl); the silent place (no Wake, no Knockers); Fall craters; the Spall Fields; the warding stones at the Firewall; the rim Stack and its dead lift |
+| **Factory** | the Steel Pot (Graphite + iron → steel) → face 2 (Pry bar) → Pitch T2, Long Shaft, Shaft Tunnel, Heavy Flywheel → Spirit T3 (the Still) → face 3 (Heavy Pry bar) | each step asks for more from outside: **Gudgeons climb** (Pry bar 6, Heavy 20, one per Long Shaft gantry, gates, anchors: "we have to do that again") | the Firewall cliff and the tribe's warding stones (the tribe was here, and afraid) |
 | **Raids** | raids on outposts while you're away; Wakes left alone seed Sumps (raids grow); the Deadblock roams to heat and can't be killed yet; Wide Recuperator | more raid resource: Filings from salvage + Wakes | the dark outpost (kneeling marks); the moving hill |
 | **Settlement** | (seed) the lost ones arrive; always taken in; people as a heat load; Heart's first point | — | the Overflow gap in the rim (they came down it, following the roar) |
 
@@ -34,15 +34,15 @@
 |---|---|---|---|
 | **Settlement** (new) | the Hands work by themselves → **body**: food, warmth, shelter, lamp oil → bunkhouses, drill towns → **mind**: Heart (fear of the dark, the missing, deaths) → Loads (promises) → Dread arrives with the brother's news | more Hands come from rescues; food and lamp oil from the towns; Heart rises when missing groups come home alive | the gear-towns in Flywheel Hills (half the people walked out toward the first roar: mystery 4); the burst pits (footprints go down, none up); the nomad camps (backs turned) |
 | **Factory** | Great Flywheel, Spirit at scale (reach 1.2 km) → the Line (trains, stations at the Stacks) → the Priming Still research | bulk from 1-1.6 km (towns, fin marshes, Wakes) is too far for the trolley: **trains** | Stack stations; the Radiator fin marshes |
-| **Expedition** | trains + gun wagon → **the Throw** and **the Pull** (~14 h) → rescue sorties (Loads) → 12-18 min trips | Bronze (only from the Deadblock now); Nickel and Mica from the far rings; the Great Pry bar's Knock Iron from Wilds Knockers; Knocker tracks in the pits go *down* | the burst pit entrances |
+| **Expedition** | trains + gun wagon → **the Throw** and **the Pull** (~14 h) → rescue sorties (Loads) → 12-18 min trips | Bronze (only from the Deadblock now); Nickel and Mica from the far rings; Knocker tracks in the pits go *down* | the burst pit entrances |
 | **Raids** | ambushes on the Line; wrecks; the Deadblock now killable with gadgets (reused call-downs); it drops Bronze | — | the Spall Fields outside the rim |
 
 ### Side 4 (17:00-24:00): ALL THREE, OPTIMISED — *doubt*
 | Layer | Its progression this Side | What it needs from outside, and why | Places that unlock, and their story |
 |---|---|---|---|
-| **Factory** | Primer T4 (reach 2.5 km) → blueprints + rail planner → four Lines → Face Fittings (Hands build as a rate) → the Great Pry bar (the silent door) → the Seal Breaker (face 4) → the final push | the floor plan is the last recipe: **Rime glass (N), Spall iron (E), Bronze (S), Ash salt (W)** for the Fittings; a **Turnover part** from each arm end's vault; the **Great Pry bar** (opens the silent door) and the **Seal Breaker** (Knock Iron from the Deep kin + Bronze + Nickel) | the floor rings (the plan clears from the frost); the four arm ends: the Great Grille, the Crushed Gate, the Drive Shaft, the Stack Field |
+| **Factory** | Primer T4 (reach 2.5 km) → blueprints + rail planner → four Lines → Face Fittings (Hands build as a rate) → the Deep Pry bar (face 4) → the final push | the floor plan is the last recipe: **Rime glass (N), Spall iron (E), Bronze (S), Ash salt (W)** for the Fittings; a **Turnover part** from each arm end's vault; a **Heavy Pry bar** for the silent door, and the **Deep Pry bar** (12 Deep Gudgeons from the Deep kin + steel + Nickel) | the floor rings (the plan clears from the frost); the four arm ends: the Great Grille, the Crushed Gate, the Drive Shaft, the Stack Field |
 | **Settlement** | the town arrives: twice the people, twice the fear → Tunings (Keep the Rule / Show the Engine) → the uncle's Terms → the Choke at Dread 60 → everyone fights in the final push | the town's needs scale everything | the uncle's hold (blocks one arm end) |
-| **Expedition** | the four ends (any order, no two alike) → deep trips 15-20 min → the Deep by gun wagon on a fixed track | the Seal Breaker's Knock Iron drops only from the Deep kin, below ground: the deepest way down is the silent place | the Deep and the Burnout wall (they all died at once) |
+| **Expedition** | the four ends (any order, no two alike) → deep trips 15-20 min → the Deep by gun wagon on a fixed track | Deep Gudgeons drop only from the Deep kin, below ground: the deepest way down is the silent place | the Deep and the Burnout wall (they all died at once) |
 | **Raids** | each stroke: +1 raid size, Wakes flare, the Smoke steps in; the creep eats unclaimed Wakes; the final push (360 s, 12 pushes) | — | the Cold Blocks shrinking; the Witness in the Smoke |
 
 ---
@@ -54,20 +54,20 @@
 | S1.1-S1.15 (waking, factory, raids, stall, Flywheel, Recuperator) | **fits** | S1.12 the Siphon shrine is now found while pushing shafts into the Skirt, not a trip |
 | S1.16 the knocking + a plate showing the Stack's door | **changes** | the knocking and the lamp stay as *world*, never a summons. The plate of the door is **cut**. |
 | S1.17 "out to the Stack because it called" | **changes** | becomes **the first trip out, for Graphite** (S1.17-S2.1): steel is the next gate and Home has none |
-| S1.18 the Knocker guardian at the door | **changes** | Knockers are an **enemy type** near the ore and round the Stacks. First meeting = a small group, not a boss. They drop **Knock Iron** (2). |
-| S1.19 "the Knocker's bar is a Pry bar" | **changes** | the **Pry bar is made** (2 Knock Iron + 10 bars + 4 gears) and breaks in the seam. The Stack climb and view become a place you find because that's where Knockers live (S2.6). |
+| S1.18 the Knocker guardian at the door | **changes** | Knockers are an **enemy type** near the ore and round the Stacks. First meeting = a small group, not a boss. They drop **Gudgeons** (2-3). |
+| S1.19 "the Knocker's bar is a Pry bar" | **changes** | the **Pry bar is made** (6 Gudgeons + 10 bars + 4 gears, about 3 Knockers) and breaks in the seam. The Stack climb and view become a place you find because that's where Knockers live (S2.6). |
 | S2.1 second face | **fits** | opened with the crafted Pry bar (S2.3) |
 | S2.2-S2.10 Wakes, silent place, outposts, Falls, Deadblock | **fits** | the Deadblock is a roaming heat-eater, not a scripted meeting; it turns up at Falls and Wakes |
 | S2.11 "Not the apprentice" | **cut** | a quiet beat with no mechanic; the climb-out carries that feeling |
 | S2.12-S2.15 the lost ones, gate, mouths, Still | **fits** | the lost ones are the settlement layer's seed |
-| S2.16 the second Knocker waiting at the rim Stack's door | **changes** | no guardian. The **Heavy Pry bar** for face 3 needs 6 Knock Iron + steel; Knockers live at the rim Stack as at any warm old stone (residents, not a boss). Inside you find a dead piston lift. |
+| S2.16 the second Knocker waiting at the rim Stack's door | **changes** | no guardian. The **Heavy Pry bar** for face 3 needs 20 Gudgeons + steel (about 7 Knockers); Knockers live at the rim Stack as at any warm old stone (residents, not a boss). Inside you find a dead piston lift. |
 | S2.17 the climb-out | **changes slightly** | you bring face-3 power to the lift by shaft; it rises. Witness heard 2/3 stays. |
 | S3.1-S3.11 | **fits** | + a new beat **S3.8 Their minds** (mental care, Heart, Loads); the Deadblock hunt is now "it's killable at last", the brother's line a hint |
 | S4.5 the plan in the floor | **fits** | it is the last **recipe**, not a marker: the rings show each line ending in its land's sign |
 | S4.7 the four ends | **fits** | you go because the Fittings need those lands' stone (where it tends to be) |
-| S4.11 "a plate shows the seal under the split stack" | **changes** | no plate pointing at it. Face 4 needs the **Seal Breaker**, whose Knock Iron drops only from the **Deep kin**, below ground. Knocker tracks in the burst pits go *down*; the deepest way down is the silent door you couldn't open in Side 2, and the **Great Pry bar** finally opens it. The player works it out. |
+| S4.11 "a plate shows the seal under the split stack" | **changes** | no plate pointing at it. Face 4 needs the **Deep Pry bar**, from **Deep Gudgeons**, which drop only from the **Deep kin**, below ground. Knocker tracks in the burst pits go *down*; the deepest way down is the silent door you couldn't open in Side 2, and a Heavy Pry bar opens it. The player works it out. |
 | S4.12-S4.16, L1, F1-F6, W1, A1 | **fits** | unchanged (all decided) |
-| "The carvings call" (v04 pull 1) | **cut as a pull** | carvings are recipes, pictures of places and lore only. The pulls are now all needs: Graphite, Knock Iron, Pitch, Castings, Scrap, people. |
+| "The carvings call" (v04 pull 1) | **cut as a pull** | carvings are recipes, pictures of places and lore only. The pulls are now all needs: Graphite, Gudgeons, Pitch, Castings, Scrap, people. |
 
 ---
 
@@ -99,14 +99,14 @@
 - **S1.14 · THEREFORE · The Flywheel** — PLAYING — 3:00. Build it; press coal (reach 300 m) · a wheel spinning down slowly · a longer leash. [factory]
 - **S1.15 · THEREFORE · The heat trap** — PLAYING — 3:30. Build the Recuperator; fight beside it · kills pouring glow into the pipe · grim satisfaction. [raids]
 - **S1.16 · BUT · The knocking** — MIXED (ambient) — 3:45 on. Rev hot and something knocks back from the fog, in time; at night a lamp on a stack ~600 m out. Nothing tells you to go · being answered. [world]
-- **S1.17 · BUT · The wall** — PLAYING — ~4:00. The next techs show **Graphite** greyed out: steel. You scrape 5-10 from the black scree in the Ancients' emptied pits by Home, and they run dry. The black glitter you've learned to see isn't anywhere inside the warmth · the factory starving for one thing · the itch to leave. [factory → expedition]
+- **S1.17 · BUT · The wall** — PLAYING — ~4:30. The next techs show **Graphite** greyed out: steel. You scrape 5-10 from the black scree in the Ancients' emptied pits by Home, and they run dry. The black glitter you've learned to see isn't anywhere inside the warmth · the factory starving for one thing · the itch to leave. [factory → expedition]
 
-### SIDE 2: + EXPEDITION (5:00-11:00)
-- **S2.1 · THEREFORE · The first trip out** — PLAYING (sortie, 5-8 min) — ~4:30 (the hinge into Side 2). Leave the ring on foot; ~250 m out, black glitter in the snow; mine 60 by hand (a full pack slows you); run home before COLD runs out. 3-4 trips before an outpost pays · the engine's beat fading behind you; your breath; and from the seam, a knocking, near · exposed. [expedition]
-- **S2.2 · BUT · The knocking, close** — PLAYING (fight) — ~4:45. You follow the sound from the seam: a **Knocker** at the foot of the lamp-stack, beating the stone in time with your engine. It turns. · heavy steps; the knocking stops · terror, then you win, barely. It drops **Knock Iron** (2). [expedition, raids]
-- **S2.3 · THEREFORE · The Pry bar** — PLAYING (craft, breach, defend) — ~5:00. That night the frost-thick seam on a sealed face creaks. Make the **Pry bar** (2 Knock Iron + 10 bars + 4 gears); pry the second face; the bar snaps in the seam; hold the yard while the face rebuilds · a new face lighting · *I made the key myself.* Gates and anchors want Knock Iron too. [factory]
+### SIDE 2: + EXPEDITION (~4:30-11:00)
+- **S2.1 · THEREFORE · The first trip out** — PLAYING (sortie, 5-8 min) — ~4:45 (the hinge into Side 2). Leave the ring on foot; ~350 m out, past your shafts' reach, black glitter in the snow; mine 60 by hand (a full pack slows you); run home before COLD runs out. 3-4 trips before an outpost pays · the engine's beat fading behind you; your breath; and from the seam, a knocking, near · exposed. [expedition]
+- **S2.2 · BUT · The knocking, close** — PLAYING (fight) — ~5:00. You follow the sound from the seam: a **Knocker** at the foot of the lamp-stack, beating the stone in time with your engine. It turns. · heavy steps; the knocking stops · terror, then you win, barely. It drops **Gudgeons** (2). [expedition, raids]
+- **S2.3 · THEREFORE · The Pry bar** — PLAYING (craft, breach, defend) — ~5:30. A plate shows the **Pry bar**: 6 Gudgeons + 10 bars + 4 gears. You have 2. **You go back out**, twice, hunting by ear. When you hold enough, the frost-thick seam on a sealed face creaks at night. Make it; pry the second face; the bar snaps in the seam; hold the yard while the face rebuilds · a new face lighting · *I made the key myself.* Gates, anchors and every Long Shaft gantry want Gudgeons too. [factory]
 - **S2.4 · BUT · The land wakes** — MIXED (10 s camera pull) — 5:45. Lights come on across the bowl; ice splits; a vent breathes oil · thrilling and wrong. [Wakes]
-- **S2.5 · THEREFORE · Take the Wake** — PLAYING (sortie, fight) — 6:00. Fight raiders off it; tap the Pitch · black oil steaming in snow · greed rewarded. Wall Gates and Outpost Anchors ask for Knock Iron: *we have to do that again.* [expedition, factory]
+- **S2.5 · THEREFORE · Take the Wake** — PLAYING (sortie, fight) — 6:00. Fight raiders off it; tap the Pitch · black oil steaming in snow · greed rewarded. Wall Gates, Outpost Anchors and the Long Shaft ask for Gudgeons: *we have to do that again.* [expedition, factory]
 - **S2.6 · THEREFORE · The Stack** — PLAYING (sortie, explore) — ~6:30. A new Knocker has come to the lamp-stack (one lives at every warm old stone). Kill it for its iron; inside, climb a stair round a giant cold cylinder (a carving of your engine with a second face open); at the top, the lamp, **lit, and nobody there**, and the whole bowl: black stains, a frozen lake round a split stack, the far rim, and in the Smoke beyond it a shape like a mountain. · awe; the map is huge. [place story; Witness unrecognised]
 - **S2.7 · BUT · The silent place** — PLAYING (explore) — 7:00. The split stack in the frozen lake: no Wake, no Knockers, no sound. A sealed door that won't open · dread through absence.
 - **S2.8 · THEREFORE · Outposts** — PLAYING (build) — 7:00-8:00. Shaft, drill, wall, a lamp, out on the Wakes · your lamps in the fog · ownership. [expedition]
@@ -119,7 +119,7 @@
 - **S2.15 · THEREFORE · He opens the gate** — PLAYING (one action) — 9:50. Open the gate; there's no other button · warmth. **Heart, first point.** [settlement]
 - **S2.16 · BUT · More mouths, more heat** — PLAYING — 10:00. Bunks freeze at the ring's edge; people crowd the engine · weight. [settlement, factory]
 - **S2.17 · THEREFORE · The still under the wall** — PLAYING (sortie, build) — 10:15. A hotter fuel; the Still plate needs Spall stone from under the Firewall; at its foot, the tribe's **warding stones** · the tribe was here, and afraid. [factory: Spirit T3]
-- **S2.18 · BUT · The Heavy Pry bar** — PLAYING (sortie, fight) — 10:00-10:30. The third face needs a **Heavy Pry bar (6 Knock Iron + steel)**. You hunt the warm old stones you know; the last is the **rim Stack**, the one set into the crater wall (the lost ones saw its lamp from above). Its Knocker lives there like any other. Inside, a dead piston lift · dread you chose. [expedition]
+- **S2.18 · BUT · The Heavy Pry bar** — PLAYING (sortie, fight) — 10:00-10:30. The third face needs a **Heavy Pry bar (20 Gudgeons + steel, about 7 Knockers)**. You hunt the warm old stones you know; the last is the **rim Stack**, the one set into the crater wall, within Spirit range (the lost ones saw its lamp from above). Wilds groups of 2-3 live at four sites round it, like any warm old stone. Inside, a dead piston lift · dread you chose. [expedition]
 - **S2.19 · THEREFORE · The climb-out** — MIXED (ride the lift) — 10:50. Open face 3; run its power to the lift by shaft; ride up through the rim · at the top, the Smoke on every horizon, and the tick closer · escape, and a colder world. **Witness heard 2/3.**
 
 ### SIDE 3: + SETTLEMENT (11:00-17:00)
@@ -131,7 +131,7 @@
 - **S3.6 · BUT · Ambushes on the line** — PLAYING (gun wagon) — 13:30. Ride out; clear a wreck · a burning wagon · the network can bleed. [raids]
 - **S3.7 · THEREFORE · The Throw** — PLAYING (Throw + the Pull) — ~14:00. Ride the iron shell 3-6 s through grey; to come home, hold a beacon 60 s or catch a train · fog closing behind you · daring, then very far from home. [expedition]
 - **S3.8 · BUT · Their minds** — PLAYING (care) — 14:15. People stop working at dusk and stare at the Smoke; someone keeps a lamp lit for the missing; Heart sags. They ask you for things (**Loads**): a lamp in every bunk, a search for the missing · the weight of being looked at. [settlement: mind]
-- **S3.9 · THEREFORE · The tracks into the pits** — PLAYING (rescue sortie) — 14:30. Follow the missing; find some alive (Heart up), and at the burst pits only footprints going **down**, and Knocker tracks going down with them · cold dread. Around ~16:00 the **Great Pry bar** (12 Knock Iron + steel + Nickel + Castings) can be made; nothing yet tells you what it's for. [settlement, expedition]
+- **S3.9 · THEREFORE · The tracks into the pits** — PLAYING (rescue sortie) — 14:30. Follow the missing; find some alive (Heart up), and at the burst pits only footprints going **down**, and Knocker tracks going down with them · cold dread. [settlement, expedition]
 - **S3.10 · BUT · The camps watch** — PLAYING — 15:00. Nomad camps turn their backs; the crossed-out mark by your rails: your uncle's people · judged by kin.
 - **S3.11 · BUT · His brother** — MIXED — 15:30. A familiar walk out of the fog; three lines: the town is coming; the flask recipe; he stays. **Dread starts** · joy, then fear. [settlement]
 - **S3.12 · THEREFORE · The hunt** — PLAYING (fight, with the brother) — 16:00. "It follows the heat." With two gadgets (reused call-downs) you can finally bring the Deadblock down; it drops **Bronze** · this time you don't run. [raids]
@@ -153,10 +153,10 @@
 - **S4.8 · BUT · The world answers each stroke** — MIXED (×4) — ~19:10 / 20:00 / 20:50 / 21:40. A 3 s tremor; a warning tick; raids +1 size; Wakes flare; the Smoke steps in (stroke 2 takes your farthest outpost); between strokes it creeps over unclaimed Wakes. After the third, the mountain-shape is closer: **Witness heard 3/3** · a shrinking world. [raids]
 - **S4.9 · BUT · The uncle's end** — PLAYING — when first reached. The vault lies under the uncle's hold; the tribe stands on the wall · stuck between work and family.
 - **S4.10 · THEREFORE · The brother goes alone** — MIXED — that night. Watch his lamp go into the fog; at dawn the gate is open; nobody says why · gratitude, not knowing.
-- **S4.11 · BUT · The fourth face won't take it** — PLAYING — ~21:40. The Great Pry bar snaps on the fourth face's seal. Its plate shows the **Seal Breaker**, and its iron comes only from the **Deep kin**, the Knockers below ground. You've seen their tracks go down in the pits. The deepest way down is the silent door; a second Great Pry bar can open a door · a chill: of course. [factory → expedition]
-- **S4.12 · THEREFORE · Into the Deep** — PLAYING (gun wagon on a fixed track, then on foot) — 21:45 (35 min). Pry the silent door open with a Great Pry bar; ride down the old shaft lines, the brother on the gun; the Deep kin on both sides; on foot to the bottom for their Knock Iron · the wagon's lamp the only light; the engine's beat gone · the loneliest dark. [expedition]
+- **S4.11 · BUT · The fourth face won't take it** — PLAYING — ~21:40. A Heavy Pry bar snaps on the fourth face's seal. The plate shows the **Deep Pry bar**: **Deep Gudgeons**, which come only from the **Deep kin**, the Knockers below ground. You've seen their tracks go down in the pits. The deepest way down is the silent door, and a Heavy Pry bar opens doors · a chill: of course. [factory → expedition]
+- **S4.12 · THEREFORE · Into the Deep** — PLAYING (gun wagon on a fixed track, then on foot) — 21:45 (35 min). Pry the silent door open with a Heavy Pry bar; ride down the old shaft lines, the brother on the gun; the Deep kin on both sides; on foot to the bottom; 12 Deep Gudgeons (3 per Deep kin) · the wagon's lamp the only light; the engine's beat gone · the loneliest dark. [expedition]
 - **S4.13 · BUT · They all died at once** — PLAYING (look) — 22:20. A carving: a heartbeat ring tightening and stopping, figures scattered · *this is what I'm doing.*
-- **S4.14 · THEREFORE · The fourth face** — PLAYING (craft, breach) — 22:25. Make the **Seal Breaker** (20 Knock Iron + 2 Bronze + 20 Nickel); open face 4 · defiance. [factory]
+- **S4.14 · THEREFORE · The fourth face** — PLAYING (craft, breach) — 22:25. Make the **Deep Pry bar** (12 Deep Gudgeons + 30 steel + 10 Nickel); open face 4 · defiance. [factory]
 - **S4.15 · BUT · Four faces can't hold full** — PLAYING — 22:30. Push one to full; watch it sag · one more wall. [factory]
 - **S4.16 · THEREFORE · The Fittings** — PLAYING (trains, Hands, defence) — 22:35. Four trains bring four lands' stone; the Fittings rise; raids keep coming · everything at once. [all three]
 
@@ -193,9 +193,9 @@ Rules: PS2 level B, fog and low light; no new enemy art (Knockers, raiders and t
 13. The Siphon shrine (S1.12)
 14. Home stalled and dark (S1.13)
 15. The lamp-stack seen from the yard at night (S1.16)
-16. **NEW: the first trip out:** the Master small at the edge of the warmth, black Graphite glitter in the snow ~250 m out; an emptied Ancient pit behind him (S1.17-S2.1)
+16. **NEW: the first trip out:** the Master small at the edge of the warmth, black Graphite glitter in the snow ~350 m out; an emptied Ancient pit behind him (S1.17-S2.1)
 17. **NEW: the knocking, close:** the lamp-stack's foot beaten smooth in rings, snow flattened (no creature shown) (S2.2)
-18. **NEW: the Pry bar snapped in the face's seam**, Knock Iron on the bench (S2.3)
+18. **NEW: the Pry bar snapped in the face's seam**, Gudgeons on the bench (S2.3)
 19. A Wake: split ice, a breathing vent, Pitch (S2.4-S2.5)
 20. Inside the first Stack: the stair round the cylinder (S2.6)
 21. The view from the Stack top: the lamp, the bowl, the mountain-shape (S2.6)
@@ -221,7 +221,7 @@ Rules: PS2 level B, fog and low light; no new enemy art (Knockers, raiders and t
 41-44. The four ends: the Great Grille, the Crushed Gate, the Drive Shaft, the Stack Field (S4.7)
 45. The Smoke stepping in over the Cold Blocks (S4.8)
 46. The uncle's hold, its gate open in fog (S4.9-S4.10)
-47. **NEW: the Great Pry bar snapped in the fourth face's seal** (S4.11)
+47. **NEW: a Heavy Pry bar snapped in the fourth face's seal** (S4.11)
 48. The Deep: the gun wagon's track into dark; the Burnout wall (S4.12-S4.13)
 49. The Fittings and the four faces; one face dark (S4.16, F2)
 50. The Last Carving (L1)
@@ -234,7 +234,7 @@ Dropped from v04: the Stack door with the guardian absent (v04 #13), now covered
 ---
 
 ## (e) Open for the director (short)
-1. **Knock Iron** (the Knocker drop) and the four-bar ladder Pry → Heavy → Great → Seal Breaker, used up in the seam (Systems' numbers); **Graphite** as the first-trip ore.
+1. **Gudgeons** (the Knocker drop) and the three-bar ladder Pry → Heavy → Deep, used up in the seam (Systems' numbers); **Graphite** as the first-trip ore.
 2. **The Witness:** option A / B / C (v04), and may it be drawn as a silhouette?
 3. **No markers at all** (Systems + GM): only what you've seen, high-point reveals and your own pins. Is that OK?
 4. Carried from v04: the names pass; Systems' open set; the map v02 redraw.
