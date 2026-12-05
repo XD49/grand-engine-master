@@ -300,9 +300,13 @@ Systems checks the fun and the numbers (§6).
 
 ### What the red-line choice still changes (fits Systems' `Final push v02`)
 - **The push is a 6-min Turnover bar.** You rev into the red to fill it while seven waves pull you off the lever. The first Hand's crank (F3) comes at ~3:00. Its lamp goes out at ~5:30, but the 40 s cutscene (F6) plays **after** the beam, so the push never stops.
-- **The choice lives in the last 20 s:**
-  - **Push past:** hold step 8 through the hidden limit. You get a bigger beam, the overrun ending (the Governor's flyweights tear loose, another Burnout begins), and a harder open game. You also risk a final stall.
-  - **Stop (governed):** let off before the limit. The strokes stay slow and steady, and the open game starts at its normal level.
+- **The choice comes when the bar fills** (Systems, Final push v02 §6):
+  - The waves freeze and the Governor's tick fills the sky. The needle sits on the red line for a **10 s window**.
+  - **Stop (governed):** shift down, or give no input. The strokes stay slow and steady, and the open game starts at its normal level.
+  - **Push past (overrun):** hold the rev through the red line for 3 s. The strokes run fast and the Governor's flyweights tear loose: another Burnout begins.
+    - The open game is **harder** (raids +1 step, COLD timer −20%) **and richer** (warm ring +25%, engine output +15%).
+  - Nothing can stall you in the window, so it is always a choice, never an accident.
+  - The beam, the pistons, the zoom-out and the kneeling (E1-E5) play after the choice, in either tempo.
 - **Failing never ends the game.** A failed Turnover scars the faces (repair = 25% of the Fittings' materials), and you try again.
   - This fits the story: the Rite is repetition, and the Ancients failed it once.
   - Each scar shows on the face like a new carving.

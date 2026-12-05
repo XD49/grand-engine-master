@@ -138,5 +138,10 @@ Then the playtest question is: **does an 85% factory feel hard-but-fair, and doe
 
 ## 6. Open
 - The Ladle option at 4:30 (the Lead's call).
-- **The red-line choice** from the old ending: does it live here? For example, in the last 20 s, hold step 8 through the hidden limit for a bigger beam and risk a final stall. That's the GM's call.
+- ~~**The red-line choice:** does it live here?~~ **Agreed with the GM (12-06): it is the last input, after the bar fills.**
+  - When the bar fills, the waves freeze (the Witness's tick fills the sky), and the needle sits on the red line for a **10 s window**.
+  - **Stop:** shift down. The world engine runs governed, and the open game starts at its normal level.
+  - **Push past:** hold the rev through the red line for 3 s. In this window the hidden limit can't stall you, so it's a choice, never an accident. The open game then starts harder (raids +1 step, COLD timer −20%) **and richer** (warm ring +25%, engine output +15%), so overrun is a real trade, not just a challenge mode.
+  - If the window runs out with no input, that counts as stop.
+  - Stalls during the push itself never count as the choice.
 - Does each push's base use a snapshot of the factory, or the live buses? I propose **live**, so the Siphons on the feed matter.
