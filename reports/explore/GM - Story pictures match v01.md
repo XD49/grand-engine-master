@@ -109,7 +109,7 @@ Fit: **good** = usable as a reference as it is · **partial** = the right scene,
   | e82 Knocker nest | `37` |
 
   Their briefs below are on hold.
-- **Engine picked (director, 5 Dec): v03b Open Bore.** Use **ruin v05** (built on v03b) while the engine is still broken, and **whole v03b** once it is repaired or awake. The call for each card:
+- **Engine picked (director, 5 Dec): v03b Open Bore.** Use **ruin v05** (built on v03b) while the engine is still broken. Once it wakes, use **mixed** (see below). The call for each card:
 
 | Card | Engine | Why |
 |---|---|---|
@@ -117,21 +117,21 @@ Fit: **good** = usable as a reference as it is · **partial** = the right scene,
 | e66 Haul | none | Open snow. The steam plume on the horizon can stay as a far hint |
 | e67 Ambush | — | Waits (no-enemy rule). Keep `16` as the placeholder |
 | e68 Lost, finds the ruin | **ruin v05** | Cold, half buried, no light |
-| e72 Wake the Engine | **ruin v05** | Still broken while he feeds and cranks. Lantern light only |
-| e73 It roars | **whole v03b** | The moment it wakes: snow sliding off, light at the top and the step vents. Keep it weathered, not clean |
-| e74 Keep it warm | **whole v03b** | Running |
-| e75 The first drill | whole v03b, far | Only if the engine is in view behind the drill |
-| e76 Build the first factory | **whole v03b** | Iso; the factory sits in its warm ring |
+| e72 Wake the Engine | **ruin v05** | Still broken while he feeds and cranks. Lantern light only. Third person at the foot of the south face (the one that wakes) |
+| e73 It roars | **mixed** | Wide and low from the south-east corner: the woken south face on the left, with snow sliding off and its step vents lit from the top; the ruined east face on the right, dark and still. Weathered, not clean |
+| e74 Keep it warm | **mixed** | Iso from the south: the woken face fills the frame, with the Lectern, P2 shelf and warm ring. A ruined side face shows at one edge |
+| e75 The first drill | mixed, far | Only if in view: a lit south side, dark ruined corners. No detail needed |
+| e76 Build the first factory | **mixed** | Iso, high, from the south-west: the factory in the warm ring in front of the woken south face; the ruined west face behind it |
 | e77 Siphons raid | — | Out. Keep `34` |
 | e78 Carving: the lamp lines | none | Close on the Ancient wall |
 | e79 Bigger raids | — | Out. Keep `25` |
-| e80 The stall and the mend | **whole v03b, dark** | A stall is not a ruin: same whole model with no light, smoke and frost on it |
-| e81 Past the ridges | whole v03b, far | Only as the small warm glow behind him |
+| e80 The stall and the mend | **mixed, dark** | Third person, close at the woken south face: repaired but dark, with smoke and frost on it (a stall is not a ruin). The ruined faces stay off frame or at the edge |
+| e81 Past the ridges | mixed, far | Only as the small warm glow behind him (the south side) |
 | e82 Knocker nest | — | Out. Keep `37` |
-| e83 Walk home | whole v03b, far | The glow ahead |
-| e84 Home: the Engine's glow | **whole v03b** | Running at night |
+| e83 Walk home | mixed, far | The glow ahead (the south side) |
+| e84 Home: the Engine's glow | **mixed** | Wide from the ridge, a three-quarter view from the south-east: the lit woken face next to the dark ruined east face. The contrast is the shot |
 
-**Open point for the director (not blocking):** at Side 1 only the first face is awake. Should the other three faces look sealed and dark on the whole model, or still broken (ruin v05 parts)? Until he says, GM suggests whole, with the unopened faces sealed and dark.
+**DECIDED (director, 5 Dec): at Side 1 only one face is awake, and the other three are still RUINED.** "Mixed" = the woken face repaired (whole v03b), with ruin v05 on the other three faces. GM takes the **south** face as the woken one: the REV view and `ge_01` use it, and the hour-3 seal is the north. Light comes only from the woken face: its step vents and the top above it. The ruined faces stay dark.
 
 **Check of Art's pictures so far** (the raw `_base_v01` files are final, finish A; `reports/art/codex/story/`, 5 Dec):
 
