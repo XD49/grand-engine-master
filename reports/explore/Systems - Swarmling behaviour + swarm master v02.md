@@ -50,13 +50,13 @@ Systems, Sat 5 Dec. Brief: the Lead, approved by the director. It replaces v01's
 
 **Defend me = a living shield + a burst-out** (APPROVED by the director, 5 Dec; to build in the Fight Gym):
 - **The ring:** the guards ring the master at 3.5 m and **block bullets**: a shot that hits a guard stops there (the guard dies, hp 1). The master backs off to 27 m at 6 m/s inside the ring.
-- **The front is a wall (hard):** guard hit radius `master_guard_hit_r_m` **0.7** (a Swarmling's body, so a shot stops on what you see). With ~9 guards on the near half (~1.5 m apart on the ring) that closes the front: target **≤ 10% of shots reach the master from 0-45°**. Ways in: **break** it (each blocked shot kills a guard; slots are fixed for the shield, so a hole stays a hole) or **flank** (135° stays ≥ 80% open; the ring turns only 25°/s). The far-side centre guard stays: shooting from straight behind is not a free pass either.
+- **The front is a wall (hard):** guard hit radius `master_guard_hit_r_m` **0.7** (a Swarmling's body, so a shot stops on what you see). With bunch 0.7 (~10 guards on the near half, 4 on the far) that closes the front: target **≤ 10% of shots reach the master from 0-45°**. Ways in: **break** it (each blocked shot kills a guard; slots are fixed for the shield, so a hole stays a hole) or **flank** (135° stays ≥ 80% open; the ring turns only 25°/s). Straight behind (180°) is open too: it's the deepest flank, and the 25°/s turn makes it the hardest spot to reach. Coder 2's check (febfa433): 0° 0%, 45° 0%, 90° ~16%, 135° 100%, 180° 100%; killing the 0° guard opens 14% there.
 - **The gap:** the ring is thinnest on its far side (guards bunch toward the shooter), so you either **break the ring** (spray a hole, then hit the master through it) or **flank to the open side**.
 - **No bites while guarding:** guards don't attack, so the shield is a breather. You trade pressure for a target you can't hit.
 - **The burst-out:** if any player comes within ~10 m, the whole ring **lunges out at once** (one shared 0.35 s tell: hiss + glow), then reforms. Rushing the master is punished, and a good dodge on the tell opens it wide.
 - **Timing:** it lasts 4-6 s, then ends (the guards rejoin the cycle), then a cool-down before it can fire again.
 - **Why (bees):** a hit hive balls its defenders round the queen and the nest and stings out at anything that comes close. Here that becomes a readable puzzle: hole, flank, or bait the burst and dodge.
-- **Knobs:** `master_guard_share` 0.33, `master_guard_m` 3.5, `master_guard_s_min` / `_max` 4 / 6, `master_guard_cd_s` 8, `master_guard_block` 1 (guards stop shots), `master_guard_bite` 0 (no attacks while guarding), `master_burst_m` 10, `master_burst_tell_s` 0.35, `master_burst_reform_s` 1.5, `master_guard_bunch` 0.6 (share of the ring on the shooter's side), `master_guard_turn_dps` 25 (the ring turns toward the shooter at only 25°/s: a slow turn keeps the open side reachable, so a sprint round it finds the gap).
+- **Knobs:** `master_guard_share` 0.33, `master_guard_m` 3.5, `master_guard_s_min` / `_max` 4 / 6, `master_guard_cd_s` 8, `master_guard_block` 1 (guards stop shots), `master_guard_bite` 0 (no attacks while guarding), `master_burst_m` 10, `master_burst_tell_s` 0.35, `master_burst_reform_s` 1.5, `master_guard_bunch` 0.7 (share of the ring on the shooter's side), `master_guard_turn_dps` 25 (the ring turns toward the shooter at only 25°/s: a slow turn keeps the open side reachable, so a sprint round it finds the gap).
 - **Bot check:** the bot hits the master during a shield in ≥ 40% of shields (it holes or flanks); burst-outs dodged ≥ 50%. **Ring check** (master still, 15 m): shots through ≤ 10% at 0° and 45°, ≥ 80% at 135°.
 
 ### 3.3 What happens on its death
@@ -88,7 +88,7 @@ Systems, Sat 5 Dec. Brief: the Lead, approved by the director. It replaces v01's
 | `master_link_m` | 30 | most of the brood is linked; stragglers aren't |
 | `master_order_s` / `master_tell_s` | 5 / 0.6 | |
 | `master_guard_share` / `master_guard_s_min`-`_max` / `master_guard_m` / `master_guard_cd_s` | 0.33 / 4-6 / 3.5 / 8 | the living shield (§3.2) |
-| `master_guard_block` / `master_guard_bite` / `master_guard_bunch` | 1 / 0 / 0.6 | guards stop shots, don't bite, bunch toward the shooter |
+| `master_guard_block` / `master_guard_bite` / `master_guard_bunch` | 1 / 0 / 0.7 | guards stop shots, don't bite, bunch toward the shooter |
 | `master_guard_turn_dps` | 25 | a slow ring turn keeps the open side reachable |
 | `master_guard_hit_r_m` | **0.7** (was 0.45 hard-coded) | the front is a wall: break it or flank it |
 | `master_burst_m` / `master_burst_tell_s` / `master_burst_reform_s` | 10 / 0.35 / 1.5 | the burst-out |
