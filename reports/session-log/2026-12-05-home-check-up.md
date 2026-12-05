@@ -302,3 +302,7 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 
 ## 21:05 - Can Factorio signals be placed automatically?
 - Yes. Factorio has popular mods that do it (Rail Signal Planner and forks: rail signal vs chain signal at junctions, spaced to train length). Known weak spots: stations and odd junctions. Told the director: option C = Factorio-style signals placed by the game, with manual editing for experts; effectively the same as hoops, with signal looks. Ideation.
+
+## 21:10 - Director leans to auto signals + optional manual edit
+- Director: likes automatic rail signals that players can customize themselves ("easier, but still customizable"). Not locked.
+- Asked Coder 1 (advice only): cost vs manual/hoops; how auto and manual edits mix; keeping the safety rules with manual signals; two-way track with sidings; co-op/rate model. Reply pending.
