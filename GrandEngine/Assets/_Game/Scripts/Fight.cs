@@ -27,7 +27,7 @@ namespace GrandEngine
         public static bool Endless => Knobs.Get("ammo_endless", 0f) > 0f || FightGym.EndlessAmmo;
         public static bool Dry => !Endless && Ammo <= 0 && RoundsCarried <= 0; // nothing to shoot: the wrench
         public static int ClipBars => Mathf.Max(0, Knobs.GetI("clip_iron_bars", 1));
-        public static void ResetAmmo() { Clips = Mathf.Max(0, Knobs.GetI("start_clips", 10) - 1); Loose = 0; ClipQueue = 0; clipT = 0f; bashT = 0f; Ammo = Knobs.GetI("start_clips", 10) > 0 ? Mag : 0; ReloadT = 0f; }
+        public static void ResetAmmo() { Clips = Mathf.Max(0, Knobs.GetI("start_clips", 5) - 1); Loose = 0; ClipQueue = 0; clipT = 0f; bashT = 0f; Ammo = Knobs.GetI("start_clips", 5) > 0 ? Mag : 0; ReloadT = 0f; }
         // Queue one clip: the iron bars come off your stack now, the clip lands after clip_craft_s. False if you lack the bars.
         public static bool QueueClip()
         {
@@ -56,7 +56,7 @@ namespace GrandEngine
         {
             bashT = Knobs.Get("bash_s", 0.6f);
             var p = en.transform.position; var fwd = PlayerLook(en); fwd.y = 0f; if (fwd.sqrMagnitude < 0.01f) fwd = en.transform.forward; fwd.Normalize();
-            float reach = Knobs.Get("bash_reach_m", 2f), half = Knobs.Get("bash_arc_deg", 100f) * 0.5f, dmg = Knobs.Get("bash_dmg", 2f), push = Knobs.Get("bash_push_m", 1.5f);
+            float reach = Knobs.Get("bash_reach_m", 2f), half = Knobs.Get("bash_arc_deg", 100f) * 0.5f, dmg = Knobs.Get("bash_dmg", 1f), push = Knobs.Get("bash_push_m", 1.5f);
             int max = Knobs.GetI("bash_max", 3), n = 0;
             for (int i = Gleaner.All.Count - 1; i >= 0 && n < max; i--)
             {
@@ -150,7 +150,7 @@ namespace GrandEngine
         static float fireT;
         static bool swoopPending;
         static bool lowWarned;
-        struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos, hunter, shriek; public float spread; public Vector3 pos; public Building chew; public int front; public bool hasG; public Vector3 gpos; } // R3: front = front id + 1 (0 none); gpos = the group's point on its front
+        struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos, hunter, shriek, caller, ranged; public float spread; public Vector3 pos; public Building chew; public int front; public bool hasG; public Vector3 gpos; } // R3: front = front id + 1 (0 none); gpos = the group's point on its front
         // #36 pounce token. Coder 2 (fight gap 1): fight_pounce_tokens hunters may hold it at once (was 1), staggered by
         // fight_pounce_stagger_s so two never leap on the same beat; a holder may take it from fight_pounce_take_m (it
         // dash-flanks in from there; was 9 m and a straight walk).
@@ -220,7 +220,7 @@ namespace GrandEngine
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
-            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); TurretFire.Reset(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; stopLeft = 0f; ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
+            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); TurretFire.Reset(); CallerNext = 1f; RaidCallers = RaidRanged = 0; swarmN = 0; Swarm.Clear(); RangedShells.Reset(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; stopLeft = 0f; ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();
@@ -266,6 +266,7 @@ namespace GrandEngine
             if (ReloadT > 0f && (ReloadT -= dt) <= 0f) { ReloadT = 0f; FinishReload(); }
             ClipTick(dt); bashT -= dt;
             if (!modal && en && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.jKey.wasPressedThisFrame) QueueClip(); // J: craft a clip (a test key until C4's hand-craft)
+            if (en) { int ci = en.CountOf(OreType.Clip); if (ci > 0 && en.Take(OreType.Clip, ci)) Clips += ci; } // picked-up clips (a down's pile) go back to your stock until C4's pack
             if (armed && In.Down(K.Rotate)) StartReload(); // R = reload in fight mode
             if (armed && In.LeftHeld && en && !en.Dead && fireT <= 0 && TakeRound()) { fireT = 1f / FireRate; ShootFromCamera(); }
             else if (armed && In.LeftHeld && en && !en.Dead && Dry && bashT <= 0f) Bash(en); // out of rounds and clips: the wrench
@@ -288,6 +289,7 @@ namespace GrandEngine
                 if (p.hunter && HuntersAlive() >= Knobs.GetI("max_hunters", 8)) continue; // #36: at most max_hunters at once
                 pending.RemoveAt(i); Spawn(p); alive++;
             }
+            if (swarmN > 0 && T >= swarmAt) { var o = Out(RaidSide); float far = Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f); Swarm.SpawnArc(swarmN, Vector3.zero, o, far, 20f); Note($"SWARM: {swarmN} Swarmlings from the {SideName(RaidSide)}"); swarmN = 0; }
             if (raidLive && !Telling && waves.Count == 0 && !pending.Exists(p => p.raider) && !AnyRaider()) EndRaid();
             if (!lowWarned && GameState.Integrity < 30f) { lowWarned = true; Flash("ENGINE INTEGRITY BELOW 30%   defend it, ship well to mend", Red); }
             else if (GameState.Integrity > 40f) lowWarned = false;
@@ -304,10 +306,17 @@ namespace GrandEngine
         // E3d evolution A (director 12-05): raid points from shipping grow the raiders. evo 0..1 between evo_points_start and
         // evo_points_full; a share (evo x evo_grown_share_max) of each raid's Siphons and Glowplugs spawn grown (Gleaner.Grow).
         public static float Evo;
-        public static float EvoOf(int points) { float a = Knobs.Get("evo_points_start", 34f), b = Knobs.Get("evo_points_full", 90f); return Mathf.Clamp01((points - a) / Mathf.Max(1f, b - a)); }
+        public static float EvoOf(int points) { float a = Knobs.Get("evo_points_start", 25f), b = Knobs.Get("evo_points_full", 90f); return Mathf.Clamp01((points - a) / Mathf.Max(1f, b - a)); }
+        // E3e the Caller: a call that got through grows the next raid, a Caller killed before it shrinks it (Raider.CallerTick/Kill).
+        // The multiplier applies to the next raid's points (before evolution A reads them), then resets. Callers join live raids
+        // only with caller_in_raids 1 (off until the director approves the raid-size knobs): caller_from_raid on, 2 after caller_two_after_min.
+        public static float CallerNext = 1f;
+        public static int RaidCallers, RaidRanged;
+        static int swarmN; static float swarmAt; // §15 #10 the raid-1 Swarmling pack
         public static void StartRaid(int points, int knockers)
         {
             Raids++;
+            if (!Mathf.Approximately(CallerNext, 1f)) { int was = points; points = Mathf.Max(1, Mathf.RoundToInt(points * CallerNext)); Note($"CALLERS: this raid x{CallerNext:0.00} ({was} -> {points} points)"); Telemetry.Log("caller_raid_mult", "mult", CallerNext, "from", was, "to", points); CallerNext = 1f; }
             Evo = EvoOf(points);
             Telemetry.Log("raid_evo", "points", points, "evo", Evo);
             var nest = Nest.I;
@@ -333,12 +342,21 @@ namespace GrandEngine
             RaidHunters = Mathf.Max(0, Mathf.RoundToInt(points * Knobs.Get("hunter_share", 0.25f) / hp)); // #36: a share of the points buys hunters
             RaidSize = Mathf.Max(1, points - knockers * Knobs.GetI("knocker_points", 6) - RaidHunters * hp);
             if (first) { RaidSize = FirstSiphons; RaidHunters = FirstHunters; } // the lesson raid: a fixed budget
+            swarmN = first ? Knobs.GetI("first_raid_swarm", 16) : 0; // §15 #10: raid 1 brings a Swarmling pack, mid-raid
+            RaidCallers = Knobs.GetI("caller_in_raids", 0) == 1 && Raids >= Knobs.GetI("caller_from_raid", 2) ? (T / 60f >= Knobs.Get("caller_two_after_min", 60f) ? 2 : 1) : 0;
+            if (RaidCallers > 0) RaidSize = Mathf.Max(1, RaidSize - RaidCallers * Knobs.GetI("caller_points", 4));
+            // E3f the ranged raider: live raids only with ranged_in_raids 1 (off until the director approves); 2 after ranged_two_after_min
+            RaidRanged = Knobs.GetI("ranged_in_raids", 0) == 1 && Raids >= Knobs.GetI("ranged_from_raid", 2) ? (T / 60f >= Knobs.Get("ranged_two_after_min", 75f) ? 2 : 1) : 0;
+            if (RaidRanged > 0) RaidSize = Mathf.Max(1, RaidSize - RaidRanged * Knobs.GetI("ranged_points", 5));
             string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} Glowplugs" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "");
             // the tell: rumble for 5-8 s, then the first group comes over the edge
             tellHeavy = RaidBrutes > 0;
             float tell = fr ? Fronts.TellFar : tellHeavy ? TellHeavy : Random.Range(TellLo, TellHi); // R3: far beat front_tell_far_s, near beat front_tell_near_s before they come
             frontTell = fr; nearDone = false;
             TellUntil = T + tell;
+            swarmAt = TellUntil + Knobs.Get("first_raid_swarm_after_s", 20f);
+            for (int i = 0; i < RaidRanged; i++) pending.Add(new Pending { at = TellUntil + 3f + i * 15f, side = RaidSide, raider = true, ranged = true, front = f1 }); // E3f
+            for (int i = 0; i < RaidCallers; i++) pending.Add(new Pending { at = TellUntil + 6f + i * 12f, side = RaidSide, raider = true, caller = true, front = f1 }); // E3e
             waves.Clear(); gaps.Clear(); wavesSent = 0; waveHeldNow = false; waveAt = TellUntil;
             // group sizes: Siphons in random groups of 1..group_max, arranged to ramp up and die out
             int gmax = Mathf.Max(1, Knobs.GetI("group_max", 6));
@@ -585,6 +603,7 @@ namespace GrandEngine
         {
             raidLive = false;
             Fronts.EndRaid(); // the banks thin out
+            Swarm.RaidOver(); // the raid's Swarmlings leave too (a swarm camping the respawn is a bug, not difficulty)
             Director.OnRaidEnd();
             int kills = RaidKills - rKills, lost = Stolen - rStolen, wrecked = Broken - rBroken, downs = Downs - rDowns, esc = Escaped - rEscaped;
             bool held = RaidHeld(rSize, esc, downs);
@@ -632,11 +651,11 @@ namespace GrandEngine
             if (p.hunter && !p.hasPos) at = Out(p.side) * far; // the pack flanks (spread below)
             if (!p.hasPos && p.spread != 0f) at = Quaternion.Euler(0, p.spread, 0) * at; // a group off the main line
             if (p.hasG && !p.hasPos) at = p.gpos + new Vector3(Random.Range(-2.5f, 2.5f), 0, Random.Range(-2.5f, 2.5f)); // R3: out of the front
-            var g = Gleaner.Make(at, p.hasG ? SideOfPos(at) : p.side, p.brute, p.breach, p.hunter);
+            var g = Gleaner.Make(at, p.hasG ? SideOfPos(at) : p.side, p.brute, p.breach, p.hunter, p.caller, p.ranged);
             g.front = p.front;
             if (p.shriek) Sfx.Squeal(true); // the pack announces itself
             g.biter = p.biter; g.raider = p.raider; g.stray = p.stray; g.chewTile = p.chew;
-            if (p.raider && (!p.brute || Knobs.Get("grown_knocker", 0f) > 0f) && Random.value < Evo * Knobs.Get("evo_grown_share_max", 0.5f)) g.Grow(); // evolution A
+            if (p.raider && !p.caller && !p.ranged && (!p.brute || Knobs.Get("grown_knocker", 0f) > 0f) && Random.value < Evo * Knobs.Get("evo_grown_share_max", 0.7f)) g.Grow(); // evolution A
         }
 
         // ---------------- breach raids ----------------
@@ -737,6 +756,10 @@ namespace GrandEngine
         public static void OnDowned()
         {
             Downs++;
+            // §15 #3 (hard start): a down drops down_clip_drop of your clips in a pile you can pick up (the first-down lesson keeps them,
+            // like it keeps your ore). Picked-up clips go back to your stock (ClipPickup).
+            { var en0 = Engineer.I; int drop = Mathf.FloorToInt(Clips * Knobs.Get("down_clip_drop", 0.5f)); bool soft = Downs == 1 && Knobs.GetI("first_down_soft", 1) == 1;
+              if (en0 && drop > 0 && !soft) { Clips -= drop; Spill.MakeAt(en0.transform.position + new Vector3(1f, 0f, 0.5f), OreType.Clip, drop); Telemetry.Log("down_clip_drop", "clips", drop, "left", Clips); } }
             if (!Breaching) return;
             int side = BreachSide;
             BreachSide = -1; BreachCool = BreachCooldown; BreachFails++; RaidQuietUntil = T + BreachQuiet;

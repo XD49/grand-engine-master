@@ -31,7 +31,7 @@ namespace GrandEngine
 
         public static void Reset()
         {
-            M = Mood.BuildUp; Strain = Haul = InBandT = TotalT = 0; Holding = Shrink = false; HeldWaves = Strays = RaidCount = 0;
+            M = Mood.BuildUp; Strain = Haul = InBandT = TotalT = 0; Holding = Shrink = false; HeldWaves = Strays = RaidCount = 0; lastRaidT = 0f;
             aliveSmooth = wreckHeat = oreHeat = calmT = strayT = relaxUntil = logT = overT = burnWaitT = 0;
             lastBroken = lastStolen = 0; strayVisits = 0; lastShips.Clear();
         }
@@ -115,13 +115,16 @@ namespace GrandEngine
 
             // a raid when Noise is full and nothing forbids it
             bool firstDue = RaidCount == 0 && K("first_raid_by_min", 12f) > 0f && Fight.T >= K("first_raid_by_min", 12f) * 60f; // first-10 trial: first raid only
-            if ((Fight.Attention >= 100f || firstDue) && CanRaid(en))
+            // E3 §15 #9 (hard start): a raid at least every smelt_raid_max_gap_min, start to start, even with Noise low
+            bool gapDue = RaidCount > 0 && K("smelt_raid_max_gap_min", 8f) > 0f && Fight.T - lastRaidT >= K("smelt_raid_max_gap_min", 8f) * 60f;
+            if ((Fight.Attention >= 100f || firstDue || gapDue) && CanRaid(en))
             {
                 bool burning = EngineCore.I && EngineCore.I.Running && (!EngineCore.Continuous || Engineer.Seated); // smelter: the engine is always lit, so wait only for someone mid-rev
                 burnWaitT = burning ? burnWaitT + dt : 0f;
                 if (!burning || burnWaitT >= K("tell_burn_wait_s", 20f))
                 {
                     burnWaitT = 0f; Fight.Attention = 0f; RaidCount++; strayVisits = 0; Shrink = false; HeldWaves = 0;
+                    lastRaidT = Fight.T; if (gapDue) Telemetry.Log("raid_gap_due", "min", K("smelt_raid_max_gap_min", 8f));
                     Fight.StartRaid(PointsNow, KnockersNow());
                     SessionRaids++;
                 }
@@ -137,6 +140,7 @@ namespace GrandEngine
         }
 
         // Never: before first_raid_min, while the Driver is down, during a breach, during a tell or a raid, during the breather.
+        static float lastRaidT; // when the last raid started (Fight.T), for the max gap
         static bool CanRaid(Engineer en) => Fight.T >= K("first_raid_min", 4f) * 60f && en && !en.Dead && !Fight.Breaching
             && Fight.T >= Fight.RaidQuietUntil && !Fight.Telling && !Fight.RaidLive && M == Mood.BuildUp;
 
