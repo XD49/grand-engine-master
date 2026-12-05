@@ -132,3 +132,12 @@ This is built to `reports/explore/Systems - Final push v02 (director's design).m
   - red = 2 steps, capped at 8;
   - the timer: it holds at the lever, drains off it, and drops a step 5 s after it empties.
 - Tutorial bot: **PASS.**
+
+## Knockdown test hook (Lead 12-06, after main 162d2b3f)
+- **The hook:** `Raider.SetKnockdown(player, s)` (s ≤ 0 clears it). The charge hit uses it too.
+- **Edit-mode test** `KnockdownTests`: it sets, clears, is per player, and a stale entry from an earlier world's clock never counts.
+- **"A knocked-down player doesn't move" can't be an edit-mode test.** Edit mode has no frame time and no `Time.time`, so `Engineer.Move` can't travel, turn or bob there; the first try came back Inconclusive, so I took it out. It's checked in Play mode instead (Fight Gym, `In.FakeMove` held forward):
+  - knocked down for 1.0 s: moved **0.00 m**;
+  - after the knockdown ran out, 1.0 s: moved **4.52 m**.
+- A real Play-mode test would need a PlayMode test assembly. There isn't one yet; that's the Lead's call.
+- Editor tests: **70 pass, 0 fail** (1 skipped, as before).

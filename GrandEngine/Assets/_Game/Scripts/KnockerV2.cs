@@ -27,6 +27,8 @@ namespace GrandEngine
         public static System.Action<int, float> OnPlayerKnockdown; // (player id, seconds): for a fall anim / camera later
         public static bool KnockedDown(int player) => downUntil.TryGetValue(player, out var t) && Sim.Time < t && t - Sim.Time <= K("knocker_knockdown_s", 1.2f) + 0.05f; // sim time; a stale entry from an earlier world (Sim.Time reset) never counts
         public static void ClearKnockdowns() => downUntil.Clear();
+        // set / clear a knockdown (the charge hit uses it; tests too). s <= 0 clears it
+        public static void SetKnockdown(int player, float s) { if (s > 0f) downUntil[player] = Sim.Time + s; else downUntil.Remove(player); }
         public enum KState { Walk, Tell, Charge, Brake, Stumble, Stun, Kick }
         public KState ks;
         public float ksT, chargeV, chargeRun, chargeCd, behindT; // public for the Gym checks
@@ -345,7 +347,7 @@ namespace GrandEngine
             var side = Vector3.Cross(Vector3.up, Fwd) * (l.x >= 0f ? 1f : -1f);
             en.Hurt(K("knocker_v2_charge_hit", 60f) * HitMult);
             float kd = K("knocker_knockdown_s", 1.2f);
-            if (kd > 0f) { downUntil[en.id] = Sim.Time + kd; OnPlayerKnockdown?.Invoke(en.id, kd); }
+            if (kd > 0f) { SetKnockdown(en.id, kd); OnPlayerKnockdown?.Invoke(en.id, kd); }
             en.Knock((side + Fwd * 0.3f).normalized * ShoveV(K("knocker_shove_m", 6f))); // mostly sideways: it runs on past you
             IsoCamera.Kick(0.5f); Sfx.Bite();
             Telemetry.Log("knocker_charge", "result", "hit");

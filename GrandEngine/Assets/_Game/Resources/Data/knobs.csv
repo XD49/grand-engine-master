@@ -720,7 +720,9 @@ knocker_kick_tell_s,0.5,"Coder 2 Knocker v2 (spec §3.8): back-kick tell (s)"
 knocker_kick_m,3,"Coder 2 Knocker v2 (spec §3.8): back-kick range behind its body (m)"
 knocker_kick_shove_m,4,"Coder 2 Knocker v2 (spec §3.8): back-kick shove (m)"
 knocker_kick_behind_s,1,"Coder 2 Knocker v2 (spec §3.8): you stay behind it this long, then it kicks"
-<<<<<<< HEAD
+pack_cap,40,"C4 P2: pack slots; takes stop at the cap, nothing spills (0 = no cap)"
+tray_tap_s,0.25,"C4 P3: E held shorter than this at the engine = a tap (opens the split window)"
+takeback_debt_s,30,"C4 P3b fix 1: smelter mode, seconds a take-back debt lasts (the next ore of that kind in gives no new credit)"
 fight_push_base,0.85,"Coder 2 Push drill (Gym only, Final push v02): stand-in factory level the F6 panel marks as default (0.60 early try / 0.85 optimised / 1.00); the start buttons pick 60/85/100"
 fight_push_bonus_a_s,50,"Coder 2 Push drill (Gym only, Final push v02): §1d bonus timer when full, push time 0:00-2:00 (s)"
 fight_push_bonus_b_s,45,"Coder 2 Push drill (Gym only, Final push v02): §1d bonus timer when full, 2:00-4:00 (s)"
@@ -783,8 +785,3 @@ fight_push_w_ladle_s,270,"Coder 2 Push drill (Gym only, Final push v02): §2 the
 fight_push_whistle_brood,20,"Coder 2 Push drill (Gym only, Final push v02): §2 Swarf each Whistle (swarm master) brings, inside the cap"
 fight_push_whistle_m,8,"Coder 2 Push drill (Gym only, Final push v02): §2 Whistles plant this far past the engine wall (m)"
 fight_knocker_turret_scan_s,0.25,"Coder 2 Knocker v2 (Gym): how often a walking v2 looks for a turret to charge (s); was every sub-step"
-=======
-pack_cap,40,"C4 P2: pack slots; takes stop at the cap, nothing spills (0 = no cap)"
-tray_tap_s,0.25,"C4 P3: E held shorter than this at the engine = a tap (opens the split window)"
-takeback_debt_s,30,"C4 P3b fix 1: smelter mode, seconds a take-back debt lasts (the next ore of that kind in gives no new credit)"
->>>>>>> origin/main
