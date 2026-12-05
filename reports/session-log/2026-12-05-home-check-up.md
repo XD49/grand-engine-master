@@ -367,3 +367,5 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - Big shape: unlike Factorio (crafting mostly in items), here much of the crafting is in FUEL: bring fuel in and process it before the engine. Raw ore goes through the engine fast; the output then needs lots of processing. The engine = the grand bottleneck (hourglass: fuel side -> engine -> item side).
 - Lead drew it: reports/explore/Lead - Fuel first hourglass v01.png (tools/art2d/fuel_hourglass_v01.py). Sent.
 - Needs: Systems Designer check (fuel chain, wood, engine throughput vs today's ore/coal/scrap/stone economy) + GM check (the brother's gift, Primer name in engine words). Asked the director before sending.
+
+- 23:10 Director said yes: fuel idea sent to the GM (story/name check) and the Systems Designer (economy check). Waiting for replies.
