@@ -104,3 +104,7 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 ## 15:34 Storyline timeline board
 - GM draft committed 47abf581 (8 stages, 71 beats, ~250 coder-days guess).
 - Whiteboard published: https://claude.ai/artifact/Uxv1SWskz71qGxE3fWP3ao (8 lanes M1-M8 left to right, cards coloured LOCKED green / DESIGNED blue / IDEA yellow / NO DESIGN pink, coder-days bar per stage, open questions under each lane). Dependencies are written on the cards (the ← IDs); no arrows yet.
+
+## 15:50 Storyline board made linear
+- The director asked for the board to read like the storytelling form: this happens, then that, with the mechanic under each moment.
+- Each stage (M1-M8) is now one row, read left to right. The top card is the story moment in the GM's words, with an arrow to the next moment. The coloured card under it is the mechanic it needs (same colours, dept, size, needs). His earlier M6 edits were kept. Same link.
