@@ -299,6 +299,7 @@ namespace GrandEngine
             int oreIdx = -1; bool oreHeld = false;
             for (int i = carry.Count - 1; i >= 0; i--) if (Ore.Raw(carry[i]) || carry[i] == OreType.Coal) { oreHeld = true; if (atEngine && eng.HandAccepts(carry[i])) { oreIdx = i; break; } }
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
+            var turret = chest == null ? NearestOf<Turret>(p, 2.2f, t => true) : null; // turret placing: hold E loads clips
             NearChest = chest;
             // plan 5: with the P2 shelf you take bars at the shelf (front or sides), from the nearest zone with bars, lit or not
             int shelfZone = -1; bool shelfOn = Layout.TraysOn && Layout.HasShelf;
@@ -310,6 +311,7 @@ namespace GrandEngine
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
             else if (pile) Hint = $"Hold E: gather the spill ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";
             else if (chest != null) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
+            else if (turret != null) Hint = turret.Full ? $"Gun turret: full ({turret.rounds}/{Turret.RoundsMax} rounds)" : Turret.TakeHeldClips == null ? $"Gun turret: {turret.rounds}/{Turret.RoundsMax} rounds" : $"Hold E: load clips ({turret.rounds}/{Turret.RoundsMax} rounds)";
             else if (takeOut) Hint = shelfZone >= 0 ? $"Hold E: take {(shelfZone == 0 ? "iron " : shelfZone == 2 ? "copper " : "")}bars ({eng.ShelfCount(shelfZone)} here, {eng.output.Count} on the shelf)" : $"Hold E: take the forged bars ({eng.output.Count} waiting)";
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? "Hold E: feed what you carry" : ""; // plan 4: no card hand
             else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
@@ -349,6 +351,11 @@ namespace GrandEngine
             if (chest != null)
             {
                 if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(chest.id, null, 4); } // day 10: up to 4 of what it accepts
+                return;
+            }
+            if (turret != null && !turret.Full && Turret.TakeHeldClips != null)
+            {
+                if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; if (!Cmds.IsPending(CmdKind.FeedTurret)) Cmds.Send(new Cmd { kind = CmdKind.FeedTurret, id = turret.id, b = 1 }); } // one clip per beat
                 return;
             }
             if (takeOut)

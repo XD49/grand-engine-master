@@ -25,7 +25,7 @@ namespace GrandEngine
         static readonly BKind[][] TabKinds =
         {
             new BKind[0],
-            new[] { BKind.Belt, BKind.Inserter, BKind.Splitter, BKind.Chest, BKind.Wall },
+            new[] { BKind.Belt, BKind.Inserter, BKind.Splitter, BKind.Chest, BKind.Wall, BKind.Turret },
             new[] { BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Lab, BKind.Forge },
             new BKind[0], // Engine: the Rack and the Combo arm are out of M1 (spec 9F); the tab is hidden while it is empty
         };
@@ -118,6 +118,7 @@ namespace GrandEngine
                 case BKind.Chest: return new Color(0.6f, 0.45f, 0.3f);
                 case BKind.Lab: return new Color(0.45f, 0.75f, 1f);
                 case BKind.Wall: return new Color(0.5f, 0.52f, 0.56f);
+                case BKind.Turret: return new Color(0.75f, 0.3f, 0.25f);
                 default: return new Color(0.95f, 0.8f, 0.25f);
             }
         }
@@ -128,7 +129,7 @@ namespace GrandEngine
             {
                 case BKind.Belt: return "BELT"; case BKind.Splitter: return "SPLIT"; case BKind.Smelter: return "SMELT"; case BKind.Forge: return "FORGE";
                 case BKind.Drill: return "DRILL"; case BKind.BigDrill: return "BIG\nDRILL"; case BKind.Assembler: return "ASM"; case BKind.Rack: return "RACK";
-                case BKind.Arm: return "ARM"; case BKind.Chest: return "CHEST"; case BKind.Lab: return "LAB"; case BKind.Wall: return "WALL"; default: return "INS";
+                case BKind.Arm: return "ARM"; case BKind.Chest: return "CHEST"; case BKind.Lab: return "LAB"; case BKind.Wall: return "WALL"; case BKind.Turret: return "GUN"; default: return "INS";
             }
         }
 
@@ -147,6 +148,7 @@ namespace GrandEngine
                 case BKind.Arm: return "Combo arm against the engine: catches a combo from its belt; Q fires it in a burn.";
                 case BKind.Lab: return "Lab: holds research parts (gears, bars, circuits, cut aurite, lenses; 10 of each). Queued research starts from lab stock, and each lab makes research faster. Inserters feed it, and pass parts lab to lab.";
                 case BKind.Wall: return "Wall: slows raiders; they will break through. Go where they break in.";
+                case BKind.Turret: return "Gun turret (2x2): shoots raiders in range. Place it in the heat; hold E to load clips (10 clips, 100 rounds).";
                 case BKind.Chest: return "Chest: holds 400 items. Hold E to put in everything you carry; click an item on its panel to take it. Inserters put into it and take out of it.";
                 default: return "Inserter: moves one item from the belt behind it into what is in front (engine, smelter, assembler, forge, rack). Belts can't do that on their own.";
             }

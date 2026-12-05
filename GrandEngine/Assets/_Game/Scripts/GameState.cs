@@ -109,14 +109,14 @@ namespace GrandEngine
     }
 
     public enum Upg { Capacity, Carry, Pick, Tolerance }
-    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill, Assembler, Rack, Arm, Inserter, Chest, Lab, Wall }
+    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill, Assembler, Rack, Arm, Inserter, Chest, Lab, Wall, Turret }
 
     public static class GameState
     {
         public static long Credits;
         public static int Runs, Meltdowns, Redlines;
         public static readonly int[] Level = new int[4];
-        public const int Kinds = 13;
+        public const int Kinds = 14;
         public static readonly int[] Stock = new int[Kinds];   // buildings in hand, by BKind
         public static readonly int[] Bought = new int[Kinds];
         public static int Catalysts;                       // carried by the engineer
@@ -168,7 +168,7 @@ namespace GrandEngine
         public static int BestPerMinute;
 
         public static readonly string[] UpgNames = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)" };
-        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Rack", "Combo arm", "Inserter", "Chest", "Lab", "Wall" };
+        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Rack", "Combo arm", "Inserter", "Chest", "Lab", "Wall", "Gun turret" };
 
         public static long UpgCost(Upg u)
         {
@@ -196,6 +196,7 @@ namespace GrandEngine
                 case BKind.Arm: return 600;
                 case BKind.Inserter: return 60;
                 case BKind.Lab: return 300;
+                case BKind.Turret: return 400;
                 case BKind.Drill: return (long)(150 * Mathf.Pow(1.25f, Bought[(int)BKind.Drill]));
                 case BKind.BigDrill: return (long)(900 * Mathf.Pow(1.3f, Bought[(int)BKind.BigDrill]));
             }
@@ -225,12 +226,12 @@ namespace GrandEngine
     }
 
     // Luck-rolled ore and its processed forms.
-    public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens, Coal }
+    public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens, Coal, Clip }
     public enum Family { Iron, Copper, Aurite }
 
     public static class Ore
     {
-        public static readonly OreType[] All = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut, OreType.Gear, OreType.Circuit, OreType.Lens, OreType.Coal };
+        public static readonly OreType[] All = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut, OreType.Gear, OreType.Circuit, OreType.Lens, OreType.Coal, OreType.Clip };
 
         public static int Value(OreType t)
         {
@@ -254,8 +255,8 @@ namespace GrandEngine
         public static float Mend(OreType t) => t == OreType.Gear ? 0.5f : t == OreType.Circuit ? 2f : t == OreType.Lens ? 6f : 0f;
         // v7.1: coal is the engine's fuel. It is not an ore to smelt and not a part.
         public static bool Raw(OreType t) => t < OreType.IronBar;
-        public static bool Processed(OreType t) => t >= OreType.IronBar && t != OreType.Coal;
-        public static bool Part(OreType t) => t >= OreType.Gear && t != OreType.Coal; // assembled goods
+        public static bool Processed(OreType t) => t >= OreType.IronBar && t != OreType.Coal && t != OreType.Clip;
+        public static bool Part(OreType t) => t >= OreType.Gear && t != OreType.Coal && t != OreType.Clip; // assembled goods (a clip is ammo, not a part)
         public static Family FamilyOf(OreType t) => (Family)((int)t % 3);
         public static OreType Process(OreType t) => Processed(t) ? t : (OreType)((int)t + 3);
         public static string Name(OreType t) => t == OreType.IronBar ? "Iron bar" : t == OreType.CopperBar ? "Copper bar" : t == OreType.AuriteCut ? "Cut aurite" : t.ToString();
@@ -275,6 +276,7 @@ namespace GrandEngine
                 case OreType.Circuit: return new Color(0.3f, 0.95f, 0.4f);
                 case OreType.Lens: return new Color(0.85f, 0.55f, 1f);
                 case OreType.Coal: return new Color(0.13f, 0.13f, 0.14f);
+                case OreType.Clip: return new Color(0.78f, 0.62f, 0.28f);
             }
             return UnityEngine.Color.white;
         }

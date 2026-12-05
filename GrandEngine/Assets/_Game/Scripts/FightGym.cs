@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace GrandEngine
@@ -15,7 +16,7 @@ namespace GrandEngine
     {
         public static FightGym I;
         public static bool PanelOpen;
-        public static bool God = true, EndlessAmmo, Slow;
+        public static bool God = true, EndlessAmmo, Slow, Grown;
         public static string BenchResult = "";
         public static bool Benching;
         static readonly Vector3 Start = new Vector3(0f, 0f, -45f); // the Driver's spot: south of the engine, looking south
@@ -120,7 +121,8 @@ namespace GrandEngine
             for (int i = 0; i < n; i++)
             {
                 var at = Ahead(dist + Random.Range(-1.5f, 1.5f), (i - (n - 1) / 2f) * 1.6f);
-                Gleaner.Make(at, 2, kind == "knocker", false, kind == "glowplug");
+                var g = Gleaner.Make(at, 2, kind == "knocker", false, kind == "glowplug");
+                if (Grown) g.Grow(); // E3d evolution A preview
             }
             FightStart();
             Telemetry.Log("gym_spawn", "kind", kind, "n", n, "dist", dist);
@@ -240,12 +242,16 @@ namespace GrandEngine
             var btn = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(14 * s) };
             var head = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(16 * s), fontStyle = FontStyle.Bold };
             var tog = new GUIStyle(GUI.skin.toggle) { fontSize = Mathf.RoundToInt(14 * s) }; // a toggle needs the toggle style, or no box shows
+            var penBtn0 = new GUIStyle(btn) { fontSize = Mathf.RoundToInt(11 * s), padding = new RectOffset(1, 1, 2, 2) };
             float w = 360 * s, x = 10 * s, y = 10 * s, bh = 26 * s;
-            GUI.Box(new Rect(x, y, w, 760 * s), ""); GUI.Box(new Rect(x, y, w, 760 * s), "");
+            GUI.Box(new Rect(x, y, w, 820 * s), ""); GUI.Box(new Rect(x, y, w, 820 * s), "");
             x += 10 * s; w -= 20 * s; y += 6 * s;
             GUI.Label(new Rect(x, y, w, 22 * s), "Fight Gym   (F4 closes)", head); y += 28 * s;
 
-            GUI.Label(new Rect(x, y, w, 20 * s), "Raider pen: count @ metres ahead", head); y += 24 * s;
+            GUI.Label(new Rect(x, y, w, 20 * s), "Raider pen: count @ m", head);
+            Grown = GUI.Toggle(new Rect(x + w - 170 * s, y, 80 * s, 22 * s), Grown, " Grown", tog);
+            if (GUI.Button(new Rect(x + w - 86 * s, y, 86 * s, 22 * s), "+10 clips", penBtn0)) { Fight.Clips += 10; Telemetry.Log("gym_clips", "clips", Fight.Clips); }
+            y += 24 * s;
             var penBtn = new GUIStyle(btn) { fontSize = Mathf.RoundToInt(11 * s), padding = new RectOffset(1, 1, 2, 2) };
             foreach (var kind in new[] { "siphon", "glowplug", "knocker" })
             {
@@ -291,6 +297,12 @@ namespace GrandEngine
                 y += bh + 4 * s;
             }
             y += 4 * s;
+            GUI.Label(new Rect(x, y, w, 20 * s), $"Turret stand-in (until Coder 1's Turret): {GymTurret.Status}", small); y += 22 * s;
+            if (GUI.Button(new Rect(x, y, w / 4f - 2 * s, bh), "Place 8 m", penBtn0)) GymTurret.Place();
+            if (GUI.Button(new Rect(x + w / 4f, y, w / 4f - 2 * s, bh), "+1 clip", penBtn0)) GymTurret.Load(1);
+            if (GUI.Button(new Rect(x + w / 2f, y, w / 4f - 2 * s, bh), "Clear", penBtn0)) GymTurret.ClearAll();
+            GymTurret.Heated = GUI.Toggle(new Rect(x + 3 * w / 4f, y, w / 4f, bh), GymTurret.Heated, " Heat", tog);
+            y += bh + 8 * s;
             God = GUI.Toggle(new Rect(x, y, w / 3f, bh), God, " God mode", tog);
             EndlessAmmo = GUI.Toggle(new Rect(x + w / 3f, y, w / 3f, bh), EndlessAmmo, " Endless ammo", tog);
             Slow = GUI.Toggle(new Rect(x + 2 * w / 3f, y, w / 3f, bh), Slow, " Slow 0.3x", tog);
@@ -423,6 +435,43 @@ namespace GrandEngine
                 st.normal.textColor = new Color(1f, 0.55f, 0.3f, 1f - a);
                 GUI.Label(new Rect(ps.x - 40 * s, Screen.height - ps.y - 11 * s, 80 * s, 22 * s), "-" + pp.dmg.ToString("0.##"), st);
             }
+        }
+    }
+
+    // A stand-in for Coder 1's Turret (plain-data building) so turret FIRING can be tested in the Fight Gym before it lands:
+    // a grey box with a pivot, its own rounds and yaw, driven by the same TurretFire.Step the real one's FireTick will call.
+    // Fight Gym only. "Heat" stands for Power.At(turret) > 0 (the arena is outside the engine's heat).
+    public class GymTurret : MonoBehaviour
+    {
+        public static readonly List<GymTurret> All = new List<GymTurret>();
+        public static bool Heated = true;
+        static int nextKey = 900000;
+        int key; public int rounds; public float yaw; public int targetId; Transform pivot, muzzle;
+        public static string Status { get { int n = 0, r = 0; foreach (var t in All) if (t) { n++; r += t.rounds; } return n == 0 ? "none" : $"{n} up, {r} rounds, kills {TurretFire.Kills}, shots {TurretFire.Shots}"; } }
+        public static void Place()
+        {
+            var en = Engineer.I; if (!en) return;
+            var fwd = Quaternion.Euler(0f, Fight.Yaw, 0f) * Vector3.forward;
+            var at = en.transform.position + fwd * 8f; at.y = 0f;
+            var go = new GameObject("GymTurret"); go.transform.position = at;
+            var t = go.AddComponent<GymTurret>(); t.key = ++nextKey; t.yaw = Fight.Yaw;
+            Prim.Shape(PrimitiveType.Cube, "Base", go.transform, new Vector3(1.8f, 0.6f, 1.8f), new Vector3(0, 0.3f, 0), new Color(0.3f, 0.3f, 0.32f));
+            t.pivot = new GameObject("Pivot").transform; t.pivot.SetParent(go.transform, false); t.pivot.localPosition = new Vector3(0, 0.9f, 0);
+            Prim.Shape(PrimitiveType.Cube, "Head", t.pivot, new Vector3(0.8f, 0.5f, 0.8f), Vector3.zero, new Color(0.45f, 0.42f, 0.38f));
+            Prim.Shape(PrimitiveType.Cube, "Barrel", t.pivot, new Vector3(0.15f, 0.15f, 1.1f), new Vector3(0, 0.05f, 0.75f), new Color(0.15f, 0.15f, 0.15f));
+            t.muzzle = new GameObject("Muzzle").transform; t.muzzle.SetParent(t.pivot, false); t.muzzle.localPosition = new Vector3(0, 0.05f, 1.35f);
+            t.rounds = Knobs.GetI("turret_clips_max", 10) * Fight.Mag;
+            All.Add(t);
+            Telemetry.Log("gym_turret", "rounds", t.rounds);
+        }
+        public static void Load(int clips) { foreach (var t in All) if (t) t.rounds = Mathf.Min(t.rounds + clips * Fight.Mag, Knobs.GetI("turret_clips_max", 10) * Fight.Mag); }
+        public static void ClearAll() { foreach (var t in All) if (t) { TurretFire.Forget(t.key); Destroy(t.gameObject); } All.Clear(); }
+        bool UseRound() { if (rounds <= 0) return false; rounds--; return true; }
+        void OnDestroy() => All.Remove(this);
+        void Update()
+        {
+            TurretFire.Step(key, transform.position, ref yaw, ref targetId, Heated, UseRound, muzzle, Time.deltaTime);
+            pivot.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
     }
 }

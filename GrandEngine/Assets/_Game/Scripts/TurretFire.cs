@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // Turret FIRING (Coder 2; spec E3 §9, director approved the split 12-05): Coder 1's Turret (plain data, a Building) owns
+    // placing, hp and ammo (rounds, UseRound); this is its gun. Each sim step its FireTick hook calls Step: pick a target in
+    // range, turn the pivot (yaw, world deg) at turret_turn_dps, fire turret_rate rounds a second while it faces the target.
+    // It works only inside heat. Target order: a raider biting a building -> the nearest raider -> Swarmlings last.
+    // A Knocker's front plate cuts a turret round to turret_plate_mult. targetId: a raider id (>0), -1 a Swarmling, 0 none.
+    public static class TurretFire
+    {
+        static float K(string k, float d) => Knobs.Get(k, d);
+        public static float Range => K("turret_range_m", 18f);
+        public static int Kills, Shots, Hits; // for the bot check (turret share of kills) and the Gym meter
+
+        // per-turret gun state that isn't in the Turret record: the time to the next shot and the time to the next re-pick
+        class Gun { public float fireT, pickT; }
+        static readonly Dictionary<int, Gun> guns = new Dictionary<int, Gun>();
+        public static void Reset() { guns.Clear(); Kills = Shots = Hits = 0; }
+        public static void Forget(int key) => guns.Remove(key);
+
+        static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+
+        // One sim step of one turret. key: a stable id (the building id). muzzle may be null (no art yet: Centre + 1.2 m).
+        public static void Step(int key, Vector3 pos, ref float yaw, ref int targetId, bool heated, System.Func<bool> useRound, Transform muzzle, float dt)
+        {
+            if (!guns.TryGetValue(key, out var g)) guns[key] = g = new Gun();
+            g.fireT -= dt; g.pickT -= dt;
+            if (!heated) { targetId = 0; return; } // cold: the turret sleeps where it points
+            float range = Range;
+            // keep the target while it's alive and in range; otherwise (and every turret_repick_s) pick again
+            Vector3 aim; Raider tr = targetId > 0 ? Find(targetId) : null;
+            bool keep = tr != null && Flat(tr.pos - pos).sqrMagnitude <= range * range;
+            if (!keep || g.pickT <= 0f || targetId == -1) { targetId = Pick(pos, range, out tr, out _); g.pickT = K("turret_repick_s", 0.5f); }
+            int si = -1;
+            if (targetId == 0) return;
+            if (targetId == -1) { si = NearestSwarm(pos, range); if (si < 0) { targetId = 0; return; } aim = Swarm.Pos[si]; }
+            else aim = tr.pos;
+            // turn
+            var to = Flat(aim - pos);
+            float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            yaw = Mathf.MoveTowardsAngle(yaw, want, K("turret_turn_dps", 180f) * dt);
+            if (Mathf.Abs(Mathf.DeltaAngle(yaw, want)) > K("turret_aim_deg", 6f) || g.fireT > 0f) return;
+            // fire
+            if (!useRound()) return; // empty: no shot (Coder 1's Empty drives the icon)
+            g.fireT += 1f / Mathf.Max(0.1f, K("turret_rate", 4f)); if (g.fireT < 0f) g.fireT = 0f;
+            Shots++;
+            var from = muzzle ? muzzle.position : pos + Vector3.up * 1.2f;
+            var hitAt = aim + Vector3.up * (tr != null && tr.brute ? 1.2f : 0.6f);
+            bool hit = Random.value < K("turret_acc", 0.9f);
+            if (hit)
+            {
+                Hits++;
+                float dmg = K("turret_dmg", 1f);
+                var dir = Flat(hitAt - from).normalized;
+                if (si >= 0) { int before = Swarm.Kills; Swarm.Hit(si, dmg, dir); if (Swarm.Kills > before) Kills++; }
+                else
+                {
+                    if (tr.brute && Vector3.Dot(tr.rot * Vector3.forward, -dir) > K("turret_plate_cos", 0.5f)) dmg *= K("turret_plate_mult", 0.25f); // the Knocker's front plate
+                    tr.Hit(dmg, dir);
+                    if (tr.dead) { Kills++; Telemetry.Log("turret_kill", "kind", tr.brute ? "knocker" : tr.hunter ? "hunter" : "siphon"); }
+                }
+            }
+            else hitAt += new Vector3(Random.Range(-1.2f, 1.2f), Random.Range(0f, 0.8f), Random.Range(-1.2f, 1.2f)); // a miss goes wide
+            Tracer.Make(from, hitAt);
+            var en = Engineer.I; // the sound only near the player: a turret across the map stays quiet
+            if (en && Flat(en.transform.position - pos).sqrMagnitude < K("turret_sound_m", 25f) * K("turret_sound_m", 25f)) Sfx.Shot();
+        }
+
+        static Raider Find(int id) { foreach (var r in Raider.All) if (r.id == id && !r.dead) return r; return null; }
+
+        // Target order (spec §9): a raider biting a building, then the nearest raider, then Swarmlings last.
+        public static int Pick(Vector3 pos, float range, out Raider best, out int swarmIdx)
+        {
+            best = null; swarmIdx = -1; float bd = float.MaxValue; bool bestBiting = false, r2ok;
+            float r2 = range * range;
+            foreach (var r in Raider.All)
+            {
+                if (r.dead) continue;
+                float d = Flat(r.pos - pos).sqrMagnitude; r2ok = d <= r2;
+                if (!r2ok) continue;
+                bool biting = r.Biting;
+                if (biting && !bestBiting) { best = r; bd = d; bestBiting = true; continue; }
+                if (biting == bestBiting && d < bd) { best = r; bd = d; }
+            }
+            if (best != null) return best.id;
+            swarmIdx = NearestSwarm(pos, range);
+            return swarmIdx >= 0 ? -1 : 0;
+        }
+
+        static int NearestSwarm(Vector3 pos, float range)
+        {
+            int b = -1; float bd = range * range;
+            for (int i = 0; i < Swarm.Count; i++) { float d = Flat(Swarm.Pos[i] - pos).sqrMagnitude; if (d <= bd) { bd = d; b = i; } }
+            return b;
+        }
+    }
+}

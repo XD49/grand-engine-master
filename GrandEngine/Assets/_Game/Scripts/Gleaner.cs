@@ -39,6 +39,23 @@ namespace GrandEngine
         public void Retreat() => r.Retreat();
         public void Kill(bool strike) => r.Kill(strike);
         public void OnSmash() => r.Smash(); // the smash clip's hit frame
+        public bool grown => r.grown;
+        // E3d evolution A: grown = x grown_scale size, a darker shell (grown_tint), x grown_hp_mult hp (full), x grown_hit_mult hits
+        static readonly Dictionary<Material, Material> darkMats = new Dictionary<Material, Material>();
+        public void Grow()
+        {
+            if (r.grown) return;
+            r.grown = true; r.hp = r.MaxHp;
+            transform.localScale = Vector3.one * Knobs.Get("grown_scale", 1.2f);
+            float k = Knobs.Get("grown_tint", 0.6f);
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var m = mats[i]; if (!m || m == white || m == lantern || m == bruteEye) continue;
+                if (!darkMats.TryGetValue(m, out var d) || !d) { d = new Material(m); d.color = m.color * k; darkMats[m] = d; }
+                mats[i] = d; if (rends[i] && flashT <= 0 && !tellOn) rends[i].sharedMaterial = d;
+            }
+            Telemetry.Log("raider_grown", "kind", r.brute ? "knocker" : r.hunter ? "hunter" : "siphon");
+        }
 
         // Locked fight-knocker-charge-tell (director 2026-12-02): before the charge the Knocker stands for fight_knocker_charge_tell_s
         // while Sound's three-knock clip plays (Sfx.KnockerTell, 3D on the Knocker), and Fight.OnKnockerTell fires (hook only).

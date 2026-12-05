@@ -48,7 +48,7 @@ namespace GrandEngine
         Vector2Int anchor;
         int axis = -1; // -1 not decided, 0 along x, 1 along y
 
-        static int SizeOf(BKind k) => k == BKind.Drill ? 2 : k == BKind.BigDrill ? 3 : 1;
+        static int SizeOf(BKind k) => k == BKind.Drill || k == BKind.Turret ? 2 : k == BKind.BigDrill ? 3 : 1;
 
         void Update()
         {
@@ -91,7 +91,7 @@ namespace GrandEngine
             // Drills snap onto a whole vein
             var dep = Grid.DepositAt(tile);
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
-            var origin = drill && dep ? dep.origin : tile;
+            var origin = drill && dep ? dep.origin : sel == BKind.Turret ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile; // a 2x2 turret centres on the cursor
             string why = Check(sel, origin, dep, eng.transform.position, dir, lastBelt);
             Status = why ?? "";
             ShowGhost(origin, why == null, IsCold(why));
@@ -173,6 +173,18 @@ namespace GrandEngine
                 if (TooCold(k, origin, dep)) return ColdSays;
                 if (k == BKind.Drill && dep.Big) return $"Big vein: needs the big drill ({Quick.KeyFor(BKind.BigDrill)})";
                 if (k == BKind.BigDrill && !dep.Big) return $"Small vein: use the drill ({Quick.KeyFor(BKind.Drill)})";
+                return null;
+            }
+            if (k == BKind.Turret) // turret placing: all 2x2 tiles free, in a build zone and in the heat
+            {
+                for (int x = 0; x < Turret.Size; x++)
+                    for (int y = 0; y < Turret.Size; y++)
+                    {
+                        var t = origin + new Vector2Int(x, y);
+                        var z = Layout.ZoneSays(k, t) ?? Gasket.BuildSays(k, t); if (z != null) return z;
+                        if (TooCold(k, t, null)) return ColdSays;
+                        if (!Grid.Free(t)) return "The turret needs 2x2 free tiles";
+                    }
                 return null;
             }
             var zone = Layout.ZoneSays(k, origin) ?? Gasket.BuildSays(k, origin); if (zone != null) return zone; // Z2 aprons + low bay; the Gasket footing / sill
