@@ -238,7 +238,11 @@ Systems checks the fun and the numbers (§6).
 - **Added from Systems' gap list:**
   - **Deep Knockers:** the timers below, striking the dead gods' stones in the dark. The same model and fight as the Knocker, so the Deep has a hunter besides the Ladles and the Swarf.
   - **The Founder must never look like the Tender:** claws and a glowing belly vs a long, low slag back.
-- Open: how far the Glowplug's "go cold to hide" can go against the COLD timer (Systems).
+- **Going dark (Systems, settled):**
+  - **Dark** means your lamp is off. You can walk, but sprinting or shooting relights your heat. The COLD timer drains 1.5× while you're dark.
+  - **Dark and still** (crouched 3 s): Glowplugs lose you beyond 8 m, search for 10 s, then move on. Swarf don't wake for you, though a Whistle still wakes them.
+  - There is no cap: the COLD timer is the limit, and if you hide too long you freeze.
+  - Going dark doesn't free you from a Glowplug that is already clinging; that needs the break-free.
 
 ---
 
