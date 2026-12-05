@@ -1,10 +1,13 @@
-# 13:15 GE check-up: agenda (Sat 5 Dec)
-Lead, 10:40 Bangkok. Everything in one talk (the PA's note: the 15:00 batch moved here). **Most-unblocking first. ★ = Lead's pick.** Each answer unlocks the work listed next to it.
+﻿# GE check-up (moved to ~11:45): agenda (Sat 5 Dec)
+Lead, 10:40 Bangkok. Everything in one talk (the PA's note: the 15:00 batch moved here). **Most-unblocking first. â˜… = Lead's pick.** Each answer unlocks the work listed next to it.
 
 ## 0. Done since this morning (FYI, no decision)
 - B1 locked messages, E1/E2 raiders fight back, recode part 2a-c: on main (05eec77e).
-- Fight Gym + 300-Swarmling test (167 fps): on main (efb2af49). Fight Gym 2 (dummies, raid replay, swarm start 20/75/150 m): on main (8266306e). **Try it:** F1 → Fight Gym, F4 panel.
+- Fight Gym + 300-Swarmling test (167 fps): on main (efb2af49). Fight Gym 2 (dummies, raid replay, swarm start 20/75/150 m): on main (8266306e). **Try it:** F1 â†’ Fight Gym, F4 panel.
 - LD Gym sketches, UI hotbar/inventory mockup, GM names + story cross-check, Systems fight specs: committed.
+- **Omens + stage gifts cut** (your 12-04 lock): on main (41108734). A stage end now flashes and play goes on; golden OK.
+- **Caller + ranged raider grey boxes** (LD, working names): committed (3c178b1e), card in ArtSource/Creatures/Caller/.
+- Running: Coder 1's C5 camera-switch spike (dolly zoom, toggle `cam_dolly`); Coder 2's plain-data raider sim.
 
 ## 1. The smelter (~10 min). Unlocks Coder 1 for ~4-5 days
 **Test result** (throwaway branch `lab/smelter-continuous`; report `reports/Coder - Throwaway smelter test.md` on that branch):
@@ -14,66 +17,66 @@ Lead, 10:40 Bangkok. Everything in one talk (the PA's note: the 15:00 batch move
 
 **Decision 1a: what does heat buy?**
 - A. Speed + extra bars per ore (your original words).
-- ★ B. **Extra bars per ore + noise only.** Speed stays fixed, a bit above supply, and grows by research (slots).
+- â˜… B. **Extra bars per ore + noise only.** Speed stays fixed, a bit above supply, and grows by research (slots).
   - Revving always pays: it turns scarce ore into more bars.
   - The price is coal and raids ("the roar calls them").
   - Coder 1's idea; the Lead agrees.
 - **Want to feel it?** Coder 1 can open the branch on this PC with `smelt_on 1` for a 5-min try before you pick.
 
-**Decision 1b: the 10 picks, all at once** (yes to all ★ / change any):
-1. Output full → pause, keep fuel, lamp ★
-2. Fuel burns only while smelting ★
-3. Ore in by hand + belts + inserters ★
-4. Raids drawn by rev/heat noise ★
-5. Heat fades over ~2-3 min ★
-6. Report screen removed; a toast ★
-7. Slots 1 → 2 → more by research; 3.2 s per bar ★
-8. Factorio recipes; B2 folded in ★
-9. Bigger drill boxes (50 / 150) ★
-10. First drill on any ore; iron + coal first ★
+**Decision 1b: the 10 picks, all at once** (yes to all â˜… / change any):
+1. Output full â†’ pause, keep fuel, lamp â˜…
+2. Fuel burns only while smelting â˜…
+3. Ore in by hand + belts + inserters â˜…
+4. Raids drawn by rev/heat noise â˜…
+5. Heat fades over ~2-3 min â˜…
+6. Report screen removed; a toast â˜…
+7. Slots 1 â†’ 2 â†’ more by research; 3.2 s per bar â˜…
+8. Factorio recipes; B2 folded in â˜…
+9. Bigger drill boxes (50 / 150) â˜…
+10. First drill on any ore; iron + coal first â˜…
 
-**Decision 1c:** cracks past the red: ★ hidden as today / a visible drip.
-**Note:** ~3× more bars → Systems re-prices all tech and building costs (part of the spec job).
+**Decision 1c:** cracks past the red: â˜… hidden as today / a visible drip.
+**Note:** ~3Ã— more bars â†’ Systems re-prices all tech and building costs (part of the spec job).
 
 ## 2. Fight picks (Systems, 5). Unlocks Coder 2
-1. Evolution A ★
-2. Swarmlings in raid 1, a pack of 16 ★
-3. 1 bar → 2 clips ★
-4. Turret researched at 18-25 min ★
-5. Hand-craft make list ★
-- Plus: **the plain-data raider sim goes into recode part 2** (Coder 2) ★ yes.
-- Plus: turret split: Coder 1 does the placing, Coder 2 the firing. Needs an LD grey box ★ yes.
+1. Evolution A â˜…
+2. Swarmlings in raid 1, a pack of 16 â˜…
+3. 1 bar â†’ 2 clips â˜…
+4. Turret researched at 18-25 min â˜…
+5. Hand-craft make list â˜…
+- Plus: **the plain-data raider sim goes into recode part 2** (Coder 2) â˜… yes.
+- Plus: turret split: Coder 1 does the placing, Coder 2 the firing. Needs an LD grey box â˜… yes.
 
 ## 3. New way to plan (his version). Unlocks QA + the roadmap rewrite
 `reports/Lead - New way to plan v01 (PROPOSED).md` (v02 inside).
-1. QA = ★ grow Playtester PC1 / a new chat
-2. Approved queue depth ★ ~1 day per coder / ~2 days
-3. QA checks ★ every merge / only big ones
+1. QA = â˜… grow Playtester PC1 / a new chat
+2. Approved queue depth â˜… ~1 day per coder / ~2 days
+3. QA checks â˜… every merge / only big ones
 
 ## 4. Game plan from the story (the planning job; we work it until tonight)
 `reports/Lead - Game plan from the story v01 (DRAFT).md`: M0-M8, each with a creative goal + technical objectives.
 Start with the 7 starred questions that unblock the most:
 1. Smelter (above)
-2. Save/load: ★ right after M1
+2. Save/load: â˜… right after M1
 3. The cold: a body-warmth meter / mood only
 4. An expedition = the same world further out / a separate area
-5. The base while he's away: ★ fights alone with turrets / pauses / hit harder
-6. Who the Master is: ★ D, the Apprentice
+5. The base while he's away: â˜… fights alone with turrets / pauses / hit harder
+6. Who the Master is: â˜… D, the Apprentice
 7. Prologue: played / told
 
-## 5. Quick picks (yes to all ★ / change any)
+## 5. Quick picks (yes to all â˜… / change any)
 - **GM:**
-  - Names Whistle / Slinger / Swarf ★
-  - Pry bar opens a face, not a "key" ★
-  - Only the how-to plates readable at 0:00 ★
-  - Beats follow the count of faces opened ★
-  - Lost ones become the Hands ★
+  - Names Whistle / Slinger / Swarf â˜…
+  - Pry bar opens a face, not a "key" â˜…
+  - Only the how-to plates readable at 0:00 â˜…
+  - Beats follow the count of faces opened â˜…
+  - Lost ones become the Hands â˜…
 - **UI:**
-  - K1 make list ★
-  - Held-item line for 3 s ★
-  - A palette click puts the building in your hand ★
+  - K1 make list â˜…
+  - Held-item line for 3 s â˜…
+  - A palette click puts the building in your hand â˜…
 - **LD:**
-  - One Fight Gym floor ★
-  - Swarm run-up 150 m ★ (you can now feel 75 vs 150 in F4)
-  - B2 field 128 m ★
+  - One Fight Gym floor â˜…
+  - Swarm run-up 150 m â˜… (you can now feel 75 vs 150 in F4)
+  - B2 field 128 m â˜…
 - **FYI:** B1 option (a): a Lab is needed only once "labs" is researched.
