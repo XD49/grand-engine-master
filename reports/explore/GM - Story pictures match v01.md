@@ -140,6 +140,24 @@ Fit: **good** = usable as a reference as it is · **partial** = the right scene,
 | `codex_story_e65_the_rule_base_v01` | **Pass.** No enemy, no engine. The townsfolk are people, not enemies | The coat, hood, shoulder plates and stripe band on the back all match. The stepped icon on the sign is plain enough to fit either engine model |
 | `codex_story_e66_haul_base_v01` | **Pass.** The Master and the haulers only | Matches the brief: dusk, blue snow, sledges, one lamp far off |
 
+**Look check 2, the 12 pictures (commit 8ee9c1d8, raw bases):**
+- **The band:** the black-and-yellow hazard stripe band is right (the Master's colours are yellow `#F2B226` + black stencil `#1E1E1E`, "hazard stripes", ch7). A solid yellow band or a yellow sash is off. My earlier pass on e65 and e66 missed this.
+
+| Card | Verdict | Note |
+|---|---|---|
+| e65 The Rule | **FAIL** (band only) | Solid yellow band. Everything else passes |
+| e66 Haul | **FAIL** (band only) | Solid yellow band |
+| e68 Finds the ruin v02 | **FAIL** (band only) | Solid yellow band. Ruin v05 reads well: cold, no light, storm |
+| e72 Wake | PASS | Ruin, the hand crank, lantern light only, coal and tray |
+| e73 It roars | **FAIL** (band only) | A diagonal yellow sash, not the band. The mixed engine reads: the lit south face, the dark ruined east face, light from the top |
+| e74 Keep it warm | **FAIL** (faces) | From above the ruin does not read. The east and west faces look mostly whole (broken only at their top edges), and the woken south face has rubble in its bore, so it looks no more repaired than the others |
+| e76 First factory | PASS | The south face is lit; the west face is broken. Drills, belt and smelter wear the stripe; the warm ring melts the ground |
+| e78 Lamp lines | PASS | Faceless round-headed figures carrying lamps, walking in rows toward a stepped pyramid. Reads at once |
+| e80 Stall | PASS | Whole but dark, smoke, a ruined face at the right, the Master at an open port with a spark |
+| e81 Past the ridges | PASS | An Ancient part half buried, a pale green frozen lake. The base light sits ahead-left, not behind; fine |
+| e83 Walk home | PASS | The pry bar on his back, the half haul on the sledge, the glow ahead |
+| e84 Home | PASS | The lit south face next to the dark slumped east face, fire and smoke at the top |
+
 **Template note for Art (via the Lead):** the v03b opener now stands. For ruin cards, attach the ruin v05 render and set STATE to "ruined and cold". Add one fixed line to every MOMENT: "no creatures or raiders in the picture".
 
 **For every brief:**
