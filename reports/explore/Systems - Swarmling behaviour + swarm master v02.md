@@ -32,7 +32,7 @@ Systems, Sat 5 Dec. Brief: the Lead, approved by the director. It replaces v01's
 ### 3.1 Role and where it stays
 - **One per brood** of up to `master_brood` 40 Swarmlings. It **leads from the back:** it holds `master_keep_m` 22 m from you, behind its brood, and drifts round you slowly so the brood's angle shifts.
 - **The link:** Swarmlings within `master_link_m` 30 m of it are **linked** and obey orders. Unlinked ones fall back to **instinct**: v01 A + D (flow, spacing, lunge), no orders. They're shown darker on the page.
-- **Guards:** when it's hit, ~1/3 of the linked brood plus everyone within 10 m circle it at 3.5 m (*Defend me*).
+- **Guards:** when it's hit, ~1/3 of the linked brood plus everyone within 10 m ring it at 3.5 m as a **living shield** (*Defend me*, §3.2).
 
 ### 3.2 How it commands (reactive; one order at a time)
 - **Every order has a tell:** a 0.6 s glow pulse + a call sound. A good player reads the order before it lands.
@@ -42,11 +42,21 @@ Systems, Sat 5 Dec. Brief: the Lead, approved by the director. It replaces v01's
 |---|---|---|---|
 | **Surround** | the default | 50% take flank slots 70-160° off and collapse in at 6 m | B |
 | **Rush** | **you reload** (any linked player within 25 m), or the cycle | everyone straight in at ×1.15 speed for 3 s | C (now an order, not a pack type) |
-| **Defend me** | the master takes damage | guards ring it for 4 s; the master backs off to 27 m at 6 m/s | new (bees) |
+| **Defend me** ✅ (the director, 5 Dec) | the master takes damage, cool-down ready | **a living shield** (below) | new (bees) |
 | **Split** | you **sprint** toward it within 18 m | the fountain: the brood parts round you and closes behind | new (fish) |
 | **Burrow** | every 12 s (raid 2+) | the 6 linked Swarmlings farthest from you dive and come up 10-14 m **behind** you (1 s dirt tell) | E (now an order) |
 
 - **D (lunge)** isn't an order: it's instinct, always on.
+
+**Defend me = a living shield + a burst-out** (APPROVED by the director, 5 Dec; to build in the Fight Gym):
+- **The ring:** the guards ring the master at 3.5 m and **block bullets**: a shot that hits a guard stops there (the guard dies, hp 1). The master backs off to 27 m at 6 m/s inside the ring.
+- **The gap:** the ring is thinnest on its far side (guards bunch toward the shooter), so you either **break the ring** (spray a hole, then hit the master through it) or **flank to the open side**.
+- **No bites while guarding:** guards don't attack, so the shield is a breather. You trade pressure for a target you can't hit.
+- **The burst-out:** if any player comes within ~10 m, the whole ring **lunges out at once** (one shared 0.35 s tell: hiss + glow), then reforms. Rushing the master is punished, and a good dodge on the tell opens it wide.
+- **Timing:** it lasts 4-6 s, then ends (the guards rejoin the cycle), then a cool-down before it can fire again.
+- **Why (bees):** a hit hive balls its defenders round the queen and the nest and stings out at anything that comes close. Here that becomes a readable puzzle: hole, flank, or bait the burst and dodge.
+- **Knobs:** `master_guard_share` 0.33, `master_guard_m` 3.5, `master_guard_s_min` / `_max` 4 / 6, `master_guard_cd_s` 8, `master_guard_block` 1 (guards stop shots), `master_guard_bite` 0 (no attacks while guarding), `master_burst_m` 10, `master_burst_tell_s` 0.35, `master_burst_reform_s` 1.5, `master_guard_bunch` 0.6 (share of the ring on the shooter's side).
+- **Bot check:** the bot hits the master during a shield in ≥ 40% of shields (it holes or flanks); burst-outs dodged ≥ 50%.
 
 ### 3.3 What happens on its death
 | Option | Feel | Hard? |
@@ -76,7 +86,9 @@ Systems, Sat 5 Dec. Brief: the Lead, approved by the director. It replaces v01's
 | `master_keep_m` / `master_hurt_keep_m` | 22 / 27 | at the back, out of easy range (falloff 0.42 at 22 m) |
 | `master_link_m` | 30 | most of the brood is linked; stragglers aren't |
 | `master_order_s` / `master_tell_s` | 5 / 0.6 | |
-| `master_guard_share` / `master_guard_s` / `master_guard_m` | 0.33 / 4 / 3.5 | |
+| `master_guard_share` / `master_guard_s_min`-`_max` / `master_guard_m` / `master_guard_cd_s` | 0.33 / 4-6 / 3.5 / 8 | the living shield (§3.2) |
+| `master_guard_block` / `master_guard_bite` / `master_guard_bunch` | 1 / 0 / 0.6 | guards stop shots, don't bite, bunch toward the shooter |
+| `master_burst_m` / `master_burst_tell_s` / `master_burst_reform_s` | 10 / 0.35 / 1.5 | the burst-out |
 | `master_rush_s` / `master_rush_mult` | 3 / 1.15 | |
 | `master_split_m` / `master_split_s` | 18 / 2 | |
 | `master_burrow_s` / `master_burrow_n` | 12 / 6 | raid 2+ |
@@ -147,7 +159,9 @@ Systems, Sat 5 Dec. Brief: the Lead, approved by the director. It replaces v01's
 
 **Bot rule:** go for the master when it's ≤ 25 m and not behind ≥ 6 guards; sidestep the lunge tell; don't sprint into a brood.
 
-## 6. Where the master fits (addendum, the director's notes)
+## 6. Where the master fits (addendum, the director's notes): PARKED
+> **PARKED (the director, 5 Dec):** liked, **not locked**. "Lets park it first where we place swarmling in the progression and which side. Lets try to build it first and decide later." Coder 2 builds the master in the **Fight Gym only**. The ladder, the sighting, the roamers and the boss raid below wait for a Gym try. §5's raid mix keeps "no master at the base" until then.
+
 - **The director's notes:**
   - "This can be a very interesting fight." It could be side 1's boss or side 2's: "it depends on how hard it felt, but we have to find the way".
   - The first time should be a **"whoa" outside**: "it shouldn't be in the red at the base. We should see those scary intimidating enemy outside first."
