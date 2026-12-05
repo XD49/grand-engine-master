@@ -138,3 +138,10 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 ## 16:08 Knocker spec v02 (Systems fda3d19a)
 - Punish window back to 2.4 s: overshoot_brake 13, stumble_s 1.4. The spec now uses Coder 2's knob names. Knobs sent to Coder 2 (with the turret test); QA re-checks the window on the new sha. Systems matches the blocking sheet to v02.
 - 16:09 Systems: blocking sheet matched to v02 (995b2bf8). Systems is free.
+
+## 16:15 Story and gameplay board v02 (restart)
+- The director: scrap the storyline board and restart from story + gameplay only, with no code. Sections 0 Prologue, Side 1-4, 5 Far Gods; hours per section; a Factory / Fighting / Raid / Expedition mix per section; yesterday's story placed as play-scene cards vs cutscene cards; then the gameplay gaps.
+- New whiteboard: https://claude.ai/artifact/RTf8vS73cWyK8m3soje9YX (v01 kept, not deleted). Lead guesses: Prologue 10 min, Side 1 2 h, Side 2 5 h, Side 3 6 h, Side 4 6 h (with the Vigil + final turn), ~19 h to the twist, then the Far Gods open-ended. Factory ~46% overall.
+- 23 gap cards (red outline): 17 with no gameplay design, 6 partly designed. Biggest: the Hands, keeping people alive, the Line, outposts, the Deep. Side 1 is nearly all designed.
+- Four open questions on the board with grey guesses (length, the end of Side 1, the Fighting/Raid split, the prologue played or a film).
+- The coders carry on with the approved M1 work (not scrapped; the director's restart is the story plan).
