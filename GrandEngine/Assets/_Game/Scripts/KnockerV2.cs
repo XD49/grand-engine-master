@@ -25,12 +25,13 @@ namespace GrandEngine
         // with one line (the Lead queues it for Coder 1):   var m = RevLock || Raider.KnockedDown(id) ? Vector2.zero : In.Move();
         static readonly Dictionary<int, float> downUntil = new Dictionary<int, float>();
         public static System.Action<int, float> OnPlayerKnockdown; // (player id, seconds): for a fall anim / camera later
-        public static bool KnockedDown(int player) => downUntil.TryGetValue(player, out var t) && Time.time < t;
+        public static bool KnockedDown(int player) => downUntil.TryGetValue(player, out var t) && Sim.Time < t && t - Sim.Time <= K("knocker_knockdown_s", 1.2f) + 0.05f; // sim time; a stale entry from an earlier world (Sim.Time reset) never counts
         public static void ClearKnockdowns() => downUntil.Clear();
         public enum KState { Walk, Tell, Charge, Brake, Stumble, Stun, Kick }
         public KState ks;
         public float ksT, chargeV, chargeRun, chargeCd, behindT; // public for the Gym checks
-        Building chargeB; bool chargeHitDone;
+        Building chargeB, turSeen; bool chargeHitDone; float turScanT;
+        readonly HashSet<int> trampled = new HashSet<int>(); // this charge's victims (one damage command each)
         public float shinL, shinR, legL, legR;
         public bool limp;
         public bool SlitOpen => v2 && (ks == KState.Tell || winding);
@@ -98,7 +99,9 @@ namespace GrandEngine
         public Vector3 SurfacePoint(Vector3 dir) { var d = Flat(dir); if (d.sqrMagnitude < 0.0001f) d = -Fwd; return pos - d.normalized * 1.25f * S + Vector3.up * 1.9f * S; }
 
         // returns false for a bounce (no damage)
-        public bool HitV2(float dmg, Vector3 dir, Vector3 at)
+        public bool HitV2(float dmg, Vector3 dir, Vector3 at) => HitV2(dmg, dir, at, false, default);
+        // byTurret: a turret round from "shooter" (it charges that turret, never you)
+        public bool HitV2(float dmg, Vector3 dir, Vector3 at, bool byTurret, Vector3 shooter)
         {
             if (dead) return false;
             int z = Zone(at, dir);
@@ -120,7 +123,7 @@ namespace GrandEngine
             bool bounce = dd <= 0f;
             Telemetry.Log("knocker_zone_hit", "zone", ZoneNames[z], "dmg", dd, "bounce", bounce);
             Provoke(true);
-            V2Provoked();
+            V2Provoked(byTurret, shooter);
             if (bounce) { Sfx.Chip(); return false; } // the ping: it must sound useless
             view.Flash();
             if (z == ZShin)
@@ -136,7 +139,7 @@ namespace GrandEngine
                 {
                     limp = true; V2LegBreaks++; Telemetry.Log("knocker_leg_break", "side", left ? "left" : "right");
                     Sfx.Squeal(true); Gibs(pos + Vector3.up * 0.6f * S, 6, 0.25f, new Color(0.15f, 0.12f, 0.16f), 3f, 2f);
-                    if (ks == KState.Tell || ks == KState.Charge) { ks = KState.Stumble; ksT = K("knocker_stumble_s", 1.4f); view.SetTell(false); }
+                    if (ks == KState.Tell || ks == KState.Charge) { ks = KState.Stumble; ksT = K("knocker_stumble_s", 1.4f); view.SetTell(false); winStart = age; }
                 }
                 return true;
             }
@@ -146,9 +149,15 @@ namespace GrandEngine
         }
 
         // hit while walking: tell + charge if it can, else it just turns to you (Walk faces you anyway)
-        void V2Provoked()
+        void V2Provoked(bool byTurret, Vector3 shooter)
         {
             if (ks != KState.Walk || winding || limp || chargeCd > 0f || hp <= 0f) return;
+            if (byTurret)
+            {
+                var b = Grid.At(Grid.ToTile(shooter)); // a grid turret; a Gym practice turret isn't a building: no charge
+                if (b != null && IsTurret(b) && !b.wrecked && b.Alive) StartTell(b);
+                return;
+            }
             var en = Engineer.I; if (!en || en.Dead) return;
             StartTell(null);
         }
@@ -197,7 +206,7 @@ namespace GrandEngine
                     {
                         view.SetTell(false);
                         if (hp <= 0f || (chargeB == null && !playerOk)) { ks = KState.Walk; return true; }
-                        ks = KState.Charge; ksT = 0f; chargeV = 0f; chargeRun = 0f; chargeHitDone = false; V2Charges++;
+                        ks = KState.Charge; ksT = 0f; chargeV = 0f; chargeRun = 0f; chargeHitDone = false; trampled.Clear(); V2Charges++;
                         Telemetry.Log("knocker_charge_start", "at", chargeB != null ? "turret" : "player");
                     }
                     return true;
@@ -260,7 +269,8 @@ namespace GrandEngine
             if (!limp && chargeCd <= 0f)
             {
                 if (playerOk && InCone(en.transform.position, out _) && Sees(en.transform.position)) { StartTell(null); return true; }
-                var tu = NearestTurret(p, K("knocker_turret_m", 40f));
+                if ((turScanT -= dt) <= 0f) { turScanT = K("fight_knocker_turret_scan_s", 0.25f); turSeen = NearestTurret(p, K("knocker_turret_m", 40f)); } // throttled: not every sub-step
+                var tu = turSeen != null && !turSeen.wrecked ? turSeen : null;
                 if (tu != null && InCone(tu.Centre, out _) && Sees(tu.Centre, tu)) { StartTell(tu); return true; }
             }
             if (playerOk && pd < K("knocker_v2_smash_reach_m", 4f))
@@ -290,11 +300,19 @@ namespace GrandEngine
         // one step of the charge or the skid; true if it hit something solid (and is now stunned)
         bool ChargeStep(float dt)
         {
-            var f = Fwd; float s = S;
-            var b = Grid.At(Grid.ToTile(pos + f * 1.6f * s));
-            if (b != null && !b.wrecked && chargeV > 1f)
+            var f = Fwd; float s = S; var rt = Vector3.Cross(Vector3.up, f);
+            // the 2.5 m body: three probes across its front (centre and both shoulders), not one tile
+            Building b = null;
+            if (chargeV > 1f)
+                for (int i = -1; i <= 1 && b == null; i++)
+                {
+                    var c = Grid.At(Grid.ToTile(pos + f * 1.6f * s + rt * (i * 1.0f * s)));
+                    if (c == null || c.wrecked) continue;
+                    if (Gleaner.Solid(c)) b = c;
+                    else if (K("knocker_trample", 1f) > 0f && trampled.Add(c.id)) { Cmds.DamageBuilding(c.id, 999f, DmgSource.Brute); Telemetry.Log("knocker_trample", "kind", c.GetType().Name); } // once per victim
+                }
+            if (b != null)
             {
-                if (Gleaner.Solid(b))
                 {
                     Cmds.DamageBuilding(b.id, K("knocker_charge_build_dmg", 20f) * HitMult, DmgSource.Brute);
                     bool tur = IsTurret(b);
@@ -305,7 +323,6 @@ namespace GrandEngine
                     var en = Engineer.I; if (en && Flat(en.transform.position - pos).sqrMagnitude < 900f) IsoCamera.Kick(0.35f);
                     return true;
                 }
-                if (K("knocker_trample", 1f) > 0f) { Cmds.DamageBuilding(b.id, 999f, DmgSource.Brute); Telemetry.Log("knocker_trample", "kind", b.GetType().Name); }
             }
             float step = chargeV * dt;
             pos += f * step; chargeRun += step;
@@ -328,7 +345,7 @@ namespace GrandEngine
             var side = Vector3.Cross(Vector3.up, Fwd) * (l.x >= 0f ? 1f : -1f);
             en.Hurt(K("knocker_v2_charge_hit", 60f) * HitMult);
             float kd = K("knocker_knockdown_s", 1.2f);
-            if (kd > 0f) { downUntil[en.id] = Time.time + kd; OnPlayerKnockdown?.Invoke(en.id, kd); }
+            if (kd > 0f) { downUntil[en.id] = Sim.Time + kd; OnPlayerKnockdown?.Invoke(en.id, kd); }
             en.Knock((side + Fwd * 0.3f).normalized * ShoveV(K("knocker_shove_m", 6f))); // mostly sideways: it runs on past you
             IsoCamera.Kick(0.5f); Sfx.Bite();
             Telemetry.Log("knocker_charge", "result", "hit");

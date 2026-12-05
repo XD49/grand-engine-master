@@ -61,7 +61,7 @@ namespace GrandEngine
                 if (si >= 0) { int before = Swarm.Kills; Swarm.Hit(si, dmg, dir); if (Swarm.Kills > before) Kills++; }
                 else
                 {
-                    if (tr.v2) tr.HitV2(dmg, dir, tr.SurfacePoint(dir)); // Knocker v2 (Gym only): pen 1, its armour zones
+                    if (tr.v2) tr.HitV2(dmg, dir, tr.SurfacePoint(dir), true, pos); // Knocker v2 (Gym only): pen 1, its armour zones
                     else
                     {
                         if (tr.brute && Vector3.Dot(tr.rot * Vector3.forward, -dir) > K("turret_plate_cos", 0.5f)) dmg *= K("turret_plate_mult", 0.25f); // the Knocker's front plate

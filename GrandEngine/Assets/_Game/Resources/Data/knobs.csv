@@ -781,3 +781,4 @@ fight_push_w7_whistles,4,"Coder 2 Push drill (Gym only, Final push v02): §2 wav
 fight_push_w_ladle_s,270,"Coder 2 Push drill (Gym only, Final push v02): §2 the Ladle (Titan stand-in) push time (s)"
 fight_push_whistle_brood,20,"Coder 2 Push drill (Gym only, Final push v02): §2 Swarf each Whistle (swarm master) brings, inside the cap"
 fight_push_whistle_m,8,"Coder 2 Push drill (Gym only, Final push v02): §2 Whistles plant this far past the engine wall (m)"
+fight_knocker_turret_scan_s,0.25,"Coder 2 Knocker v2 (Gym): how often a walking v2 looks for a turret to charge (s); was every sub-step"
