@@ -125,3 +125,24 @@ Coder 2, Sat 5 Dec 2026. Branch `coder2/swarm-behaviour`, cut from main 6c1e9402
   - After 3 more s it had turned the full 90°, and a shot hit a guard.
   - So a flank buys you about 3 s on the open side.
 - Tests 54/0. Tutorial PASS. No bot20 for this (a knob rename, per the Lead).
+
+## Pass 3: the ring as Systems wrote it (spec 0dcbb1ef)
+- **The ring is a full circle** at `master_guard_m` 3.5.
+  - `master_guard_bunch` 0.6 = the share of the guards on your half; the rest sit thin on the far half.
+  - The ring still turns toward you at only 25°/s.
+  - (This replaces my pass-2 reading of bunch as the share of the circle the ring covers.)
+- **Guard count:** `master_guard_share` 0.33 of the linked brood guards, the nearest to the master first (14 of 40). The rest keep following orders.
+  - I dropped my `master_guard_near_m` (everyone within 10 m guarding too), per the Lead's message.
+  - Note: the spec's §3.1 line still says "plus everyone within 10 m".
+- **New knob:** `master_guard_hit_r_m` 0.45, a guard's hit radius (it was hard-coded).
+- **Check** (Play mode, master and ring held still): 14 guards, 9 on your half and 5 on the far half.
+  - Aimed shots at the master from 15 m (63 aim points across its body) that reach it:
+
+| Angle off your side | 0° | 45° | 90° | 135° | 180° |
+|---|---|---|---|---|---|
+| Shots through | 22/63 (35%) | 24/63 | 43/63 | 63/63 | 30/63 |
+
+- **For Systems:** at these numbers your half isn't a solid wall. About a third of aimed shots slip between 8-9 guards spread over 180° at 3.5 m.
+  - The far side is easier (up to 100% at 135°, ~50% straight behind, where one guard stands dead centre).
+  - If "break the ring" should be the only way through on your side, raise `master_guard_hit_r_m` (~0.7 closes it), `master_guard_share`, or `master_guard_bunch`. I haven't changed any of them.
+- Tests 54/0. Tutorial PASS.

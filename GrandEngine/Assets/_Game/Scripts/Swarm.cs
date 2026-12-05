@@ -39,7 +39,7 @@ namespace GrandEngine
         public static readonly float[] StuckT = new float[Max], ClimbT = new float[Max]; public static readonly sbyte[] Side = new sbyte[Max];
         public static readonly short[] Brood = new short[Max];                               // master index, -1 = loose
         public static readonly bool[] Guard = new bool[Max], Flee = new bool[Max];
-        public static readonly float[] GuardK = new float[Max];                              // place on the guard arc, -0.5..0.5
+        public static readonly float[] GuardK = new float[Max];                              // place on the guard ring, deg off the side facing you
 
         public static int Kills, Hits, Left, Lunges, LungeHits, Fled, FleeShot;
         public static float TickMs; // the last sim tick's cost (ms), for the meter
@@ -129,12 +129,13 @@ namespace GrandEngine
         {
             dist = range; int best = -1;
             float r = Radius, r2 = r * r, gh = GuardH; bool block = Knobs.Get("master_guard_block", 1f) > 0f; // guards block bullets
+            float gr = Knobs.Get("master_guard_hit_r_m", 0.45f); // a guard's hit radius (its width / 2)
             for (int i = 0; i < Count; i++)
             {
                 if (St[i] == Under) continue;
                 if (Guarding(i) && block)
                 {
-                    if (RayCapsule(from, dir, Pos[i], gh, 0.45f, out float tg) && tg < dist) { dist = tg; best = i; }
+                    if (RayCapsule(from, dir, Pos[i], gh, gr, out float tg) && tg < dist) { dist = tg; best = i; }
                     continue;
                 }
                 var c = Pos[i]; c.y = r;
@@ -262,7 +263,7 @@ namespace GrandEngine
             bool sprinting = playerOk && pvs > splitSpd, marked = MarkT[pid] > 0f;
             float fleeSpd = K("swarm_flee_speed", 8f), fleeGone = K("swarm_flee_gone_m", 45f);
             float frenzySpd = K("swarm_frenzy_speed", 1.3f), frenzyCd = K("swarm_frenzy_lunge_cd_s", 0.8f);
-            float guardM = K("master_guard_m", 3.5f), guardArc = Mathf.Clamp01(K("master_guard_bunch", 0.6f)) * 360f, reformS = K("master_burst_reform_s", 1.5f); bool guardBite = K("master_guard_bite", 0f) > 0f;
+            float guardM = K("master_guard_m", 3.5f), reformS = K("master_burst_reform_s", 1.5f); bool guardBite = K("master_guard_bite", 0f) > 0f;
             Vector3 home = EngineCore.I ? EngineCore.I.transform.position : Vector3.zero; home.y = 0f;
 
             // bucket everyone into the grid
@@ -307,8 +308,8 @@ namespace GrandEngine
                 }
                 else if (guard && St[i] == Run)
                 {
-                    // Defend me: a living shield. Hold a place on the arc between the master and you (its back stays open).
-                    var g = SwarmMaster.GuardSpot(m, GuardK[i], guardM, guardArc) - p; g.y = 0f; float gd = g.magnitude;
+                    // Defend me: a living shield. Hold a place on the ring round the master (bunched toward you).
+                    var g = SwarmMaster.GuardSpot(m, GuardK[i], guardM) - p; g.y = 0f; float gd = g.magnitude;
                     dir = gd > 0.01f ? g / gd : Vector3.zero; mag = Mathf.Min(spd * 1.2f, gd * 4f);
                     canBite = guardBite; canLunge = false; avoid = gd > 1.5f; // master_guard_bite 0: guards don't bite while guarding
                 }

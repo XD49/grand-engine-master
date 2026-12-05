@@ -10,8 +10,8 @@ namespace GrandEngine
     //   Leads from the back: keeps master_keep_m from you, drifting round; links its brood within master_link_m. Unlinked = instinct.
     //   Orders (each with a master_tell_s crest glow + a call): Surround <-> Rush every master_order_s; Rush on your reload;
     //   Split when you sprint at it; Burrow every master_burrow_s; Defend me when it is hit.
-    //   Defend me = a LIVING SHIELD (Lead's proposal, director confirmed): guards rear up in an arc between it and you and block
-    //   bullets (its back stays open: flank it); come within master_burst_m and every guard lunges at once, then they reform;
+    //   Defend me = a LIVING SHIELD (Lead's proposal, director confirmed): guards rear up in a full ring, bunched toward you
+    //   (master_guard_bunch on your half, the far half thin), and block bullets (flank to the thin side, or spray a hole); come within master_burst_m and every guard lunges at once, then they reform;
     //   guards don't bite while guarding (master_guard_bite); it lasts master_guard_s_min-max, then master_guard_cd_s before the next.
     //   The ring turns toward you at only master_guard_turn_dps, so a fast flank reaches the open side. Knob names: Systems v02 §3.5.
     //   Death: a master_frenzy_s frenzy (faster, quicker lunges, red), then the brood flees; a fleer you shoot is a kill.
@@ -50,10 +50,10 @@ namespace GrandEngine
             if (o.sqrMagnitude < pm * pm) k *= K("swarm_push_mult", 1.1f); // locusts: the back pushes the front
             return k;
         }
-        // a guard's place on the ring: the arc (master_guard_bunch of the circle) is centred on RingYaw, which turns slowly toward you
-        public static Vector3 GuardSpot(int m, float k, float r, float arc)
+        // a guard's place on the ring: 'deg' off RingYaw (0 = toward you), which turns slowly toward you
+        public static Vector3 GuardSpot(int m, float deg, float r)
         {
-            return P[m] + Quaternion.Euler(0f, RingYaw[m] + k * arc, 0f) * Vector3.forward * r;
+            return P[m] + Quaternion.Euler(0f, RingYaw[m] + deg, 0f) * Vector3.forward * r;
         }
 
         // a master + its brood (Fight Gym)
@@ -171,16 +171,12 @@ namespace GrandEngine
         // Defend me: a share of the linked brood plus everyone near it; placed on the arc in their current angular order (no crossing)
         static void PickGuards(int m, Vector3 tp)
         {
-            float near = K("master_guard_near_m", 10f), share = K("master_guard_share", 0.33f);
+            // master_guard_share of the linked brood guards (the nearest to the master first); the rest keep following orders
+            float share = K("master_guard_share", 0.33f);
             int linked = 0; tmp.Clear();
             for (int i = 0; i < Swarm.Count; i++)
-            {
-                if (Swarm.Brood[i] != m || Swarm.Flee[i] || Swarm.St[i] == Swarm.Under || !Linked(m, Swarm.Pos[i])) continue;
-                linked++;
-                var o = Swarm.Pos[i] - P[m]; o.y = 0f;
-                if (o.sqrMagnitude < near * near) tmp.Add(i);
-            }
-            int want = Mathf.Max(tmp.Count, Mathf.CeilToInt(linked * share));
+                if (Swarm.Brood[i] == m && !Swarm.Flee[i] && Swarm.St[i] != Swarm.Under && Linked(m, Swarm.Pos[i])) linked++;
+            int want = Mathf.CeilToInt(linked * share);
             while (tmp.Count < want)
             {
                 int best = -1; float bd = float.MaxValue;
@@ -193,13 +189,23 @@ namespace GrandEngine
             }
             var dir = tp - P[m]; dir.y = 0f;
             RingYaw[m] = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg; // the ring starts square on to you
+            // a full ring: master_guard_bunch of the guards on your half (bunched toward the shooter), the rest thin on the far half.
+            // The ones already nearest your side take the near half; each half is filled in angular order, so nobody crosses.
             pairs.Clear();
             for (int q = 0; q < tmp.Count; q++) { var o = Swarm.Pos[tmp[q]] - P[m]; o.y = 0f; pairs.Add((Vector3.SignedAngle(dir, o, Vector3.up), tmp[q])); }
-            pairs.Sort((x, y) => x.a.CompareTo(y.a));
-            int n = pairs.Count;
-            for (int q = 0; q < n; q++) { int i = pairs[q].i; Swarm.Guard[i] = true; Swarm.GuardK[i] = n > 1 ? q / (float)(n - 1) - 0.5f : 0f; Swarm.Flee[i] = false; }
+            int n = pairs.Count, nNear = Mathf.Clamp(Mathf.RoundToInt(n * Mathf.Clamp01(K("master_guard_bunch", 0.6f))), 0, n), nFar = n - nNear;
+            pairs.Sort((x, y) => Mathf.Abs(x.a).CompareTo(Mathf.Abs(y.a)));
+            near.Clear(); far.Clear();
+            for (int q = 0; q < n; q++) (q < nNear ? near : far).Add(pairs[q]);
+            near.Sort((x, y) => x.a.CompareTo(y.a));
+            far.Sort((x, y) => Mathf.Repeat(x.a, 360f).CompareTo(Mathf.Repeat(y.a, 360f)));
+            for (int q = 0; q < nNear; q++) SetGuard(near[q].i, -90f + 180f * (q + 0.5f) / nNear);
+            for (int q = 0; q < nFar; q++) SetGuard(far[q].i, 90f + 180f * (q + 0.5f) / nFar);
             Telemetry.Log("master_guards", "n", n, "linked", linked);
         }
+
+        static readonly System.Collections.Generic.List<(float a, int i)> near = new System.Collections.Generic.List<(float a, int i)>(), far = new System.Collections.Generic.List<(float a, int i)>();
+        static void SetGuard(int i, float deg) { Swarm.Guard[i] = true; Swarm.GuardK[i] = deg; Swarm.Flee[i] = false; }
 
         // Burrow: the linked Swarmlings farthest from you dive and come up behind you (a dirt tell first)
         static void DoBurrow(int m, Vector3 tp, Engineer en)
