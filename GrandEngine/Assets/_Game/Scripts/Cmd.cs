@@ -49,6 +49,7 @@ namespace GrandEngine
         Restart,
         FeedTurret, // turret placing: id = the turret, b = most clips (0 = as many as fit), from the player's ammo (Turret.cs)
         Crank,      // smelter A2: one tap of the hand crank at the lever (cold or dark engine); any player
+        CraftClip,  // Lead review fix 3: b = how many clips to queue (MAKE > FIGHT clip tile; iron bars from the player's stack)
     }
 
     public struct Cmd
@@ -69,7 +70,7 @@ namespace GrandEngine
     // who hurt a building (telemetry and later the network; it doesn't change the damage)
     public enum DmgSource : byte { Unknown, Gleaner, Brute, Hunter, Siphon }
 
-    public struct CmdResult { public int code; public string why; public bool Ok => code > 0; }
+    public struct CmdResult { public int code; public string why; public int n; public bool Ok => code > 0; } // n: how many a Put moved
 
     public static partial class Cmds
     {
@@ -160,7 +161,7 @@ namespace GrandEngine
                 {
                     if (c.a < 0 || c.a >= Ore.All.Length) return No("no such ore");
                     var fb = Grid.Get(c.id);
-                    if (fb is EngineDock { E: var fe }) { fe.OreOff[c.a] = c.b == 0; Telemetry.Log("engine_filter", "ore", ((OreType)c.a).ToString(), "allow", c.b != 0); return Done(); } // recode sign-off: the engine window's inserter filter
+                    if (fb is EngineDock) return No("the engine has no filter"); // C4 P3 (D3): the engine's ore filter is gone
                     if (fb is Chest fch) { fch.Filter[c.a] = c.b != 0; fch.Touch(); return Done(); } // day 10: the chest window's filter too
                     if (!(fb is Inserter ins)) return No("not an inserter or chest");
                     ins.SetFilter((OreType)c.a, c.b != 0); return Done();
@@ -191,6 +192,7 @@ namespace GrandEngine
                 case CmdKind.EngineNode: return c.a >= 0 && c.a < EngineTree.Nodes.Length && EngineTree.Take(EngineTree.Nodes[c.a]) ? Done() : No("can't take that node");
                 case CmdKind.BuyRelic: return c.a >= 0 && c.a < EngineTree.Relics.Length && EngineTree.BuyRelic(EngineTree.Relics[c.a]) ? Done() : No("can't buy that relic");
                 case CmdKind.Trash: return ApplyTrash(c);
+                case CmdKind.CraftClip: return ApplyCraftClip(c);
                 case CmdKind.PickUp: return ApplyPickUp(c);
                 case CmdKind.Mine: return ApplyMine(c);
                 case CmdKind.Restart: if (c.player != 0) return No("host only"); restartPending = true; return Done();

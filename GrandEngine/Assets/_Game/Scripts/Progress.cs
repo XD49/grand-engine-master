@@ -377,6 +377,14 @@ namespace GrandEngine
         public static bool CanMake(Recipe r) => Engineer.I && Plan(r, Inventory(), new List<Recipe>(), 0);
         // How many steps a click would queue (1 = you have everything)
         public static int Steps(Recipe r) { var p = new List<Recipe>(); return Plan(r, Inventory(), p, 0) ? p.Count : 0; }
+        // C4 P1: how many times the recipe can be made now from what you carry (missing parts made on the way), up to cap
+        public static int CountCanMake(Recipe r, int cap)
+        {
+            if (!Engineer.I || r == null) return 0;
+            var inv = Inventory(); var p = new List<Recipe>(); int n = 0;
+            while (n < cap) { p.Clear(); if (!Plan(r, inv, p, 0)) break; n++; }
+            return n;
+        }
 
         public static bool Add(Recipe r)
         {
@@ -434,27 +442,78 @@ namespace GrandEngine
         public static float Progress => Queue.Count == 0 ? 0 : T / Queue[0].r.time;
     }
 
-    // The quickbar: 10 slots, each holds a building kind (or nothing). Hover an item in the inventory and press 1-0 to set it.
+    // The quickbar: 10 slots, each holds an item id (Pack.cs: a building kind, a carried item, a clip, the gun) or -1.
+    // Hover an item in the pack and press 1-0, or drag it onto a slot (C4 P2). A slot is a shortcut, not storage.
     public static class Quick
     {
         public static readonly int[] Slot = new int[10];
+        // C4 P2: a non-building item in hand (ore, a part, clips, the gun); a building in hand is Builder.sel / on
+        public static int HeldItem = Item.None;
+        // C4 P3 (D3): how many of the held item the next tray click puts in (a pack click = that stack, right-click = half); 0 = one stack
+        public static int HeldN;
+        public static bool TrayPutSent; // C4 P3b: a tray click's Put is on its way; its result trims HeldN (kept on a fail)
+        // fires when what is in hand changes (a building, an item, or -1): Coder 2's gun listens here
+        public static event System.Action<int> HeldChanged;
+        static int heldWas = Item.None;
+        public static int InHand => Builder.I && Builder.I.on ? (int)Builder.I.sel : HeldItem;
+        public static void TickHeld() { int h = InHand; if (h != heldWas) { heldWas = h; HeldChanged?.Invoke(h); } }
+        public static bool Ok(int id) => id >= 0 && (!Item.IsBuilding(id) || InM1((BKind)id));
+        // put a non-building item in hand (a building goes through the Builder)
+        public static void Hold(int id, int n = 0)
+        {
+            if (Builder.I) Builder.I.on = false;
+            HeldItem = id; Held2 = -1; HeldN = Mathf.Max(0, n);
+            Telemetry.Log("hold", "item", Item.Name(id));
+        }
 
         public static void Reset()
         {
             BKind[] d = { BKind.Belt, BKind.Inserter, BKind.Chest, BKind.Splitter, BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Forge, BKind.Wall, BKind.Lab }; // v8: the wall takes the combo arm's slot (combos are off); 9F: the forge takes the rack's
             for (int i = 0; i < 10; i++) Slot[i] = (int)d[i];
+            // C4 P1 (spec 10 v05): row 2, iso only, player-filled; starts with the first five buildings
+            BKind[] d2 = { BKind.Belt, BKind.Inserter, BKind.Drill, BKind.Smelter, BKind.Chest };
+            for (int i = 0; i < 10; i++) Row2[i] = i < d2.Length ? (int)d2[i] : -1;
+            Held2 = -1; HeldItem = Item.None; HeldN = 0; TrayPutSent = false;
+        }
+
+        public static readonly int[] Row2 = new int[10];
+        public static int Held2 = -1; // the row-2 slot whose item is in hand, -1 = none (row 1's highlight is off while set)
+
+        public static void Set2(int i, BKind k)
+        {
+            if (!InM1(k)) return;
+            for (int j = 0; j < 10; j++) if (Row2[j] == (int)k) Row2[j] = -1;
+            Row2[i] = (int)k;
+            Telemetry.Log("row2_set", "slot", (i + 1) % 10, "kind", k.ToString());
+        }
+
+        // a row-2 slot can go in the hand: unlocked or in stock (the smelter has no hand recipe in P1: only with stock)
+        public static bool Pick2(int i)
+        {
+            int k = Row2[i]; if (k < 0 || !InM1((BKind)k)) return false;
+            if ((BKind)k == BKind.Smelter) return GameState.Stock[k] > 0;
+            return Tech.Unlocked[k] || GameState.Stock[k] > 0;
+        }
+
+        public static void Clear2(int i)
+        {
+            if (Row2[i] < 0) return;
+            Telemetry.Log("row2_clear", "slot", (i + 1) % 10, "kind", ((BKind)Row2[i]).ToString());
+            Row2[i] = -1;
+            if (Held2 == i) Held2 = -1;
         }
 
         // Spec 9F (locked, director 2026-12-02, card ui-hotbar-icons-m1): the Rack and the Combo arm are out of the hotbar and the
         // build menu in M1 (the Rack fed the burn card hand, gone; combos are parked). They come back with their feature.
         public static bool InM1(BKind k) => k != BKind.Rack && k != BKind.Arm;
 
-        public static void Set(int i, BKind k)
+        public static void Set(int i, BKind k) => Set(i, (int)k);
+        public static void Set(int i, int id)
         {
-            if (!InM1(k)) return;
-            for (int j = 0; j < 10; j++) if (Slot[j] == (int)k) Slot[j] = -1;
-            Slot[i] = (int)k;
-            Telemetry.Log("quickbar_set", "slot", (i + 1) % 10, "kind", k.ToString());
+            if (!Ok(id)) return;
+            for (int j = 0; j < 10; j++) if (Slot[j] == id) Slot[j] = -1;
+            Slot[i] = id;
+            Telemetry.Log("quickbar_set", "slot", (i + 1) % 10, "kind", Item.Name(id));
         }
 
         // "8" when the kind is on the bar, else "TAB" (pick it from the inventory)

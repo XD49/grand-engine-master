@@ -54,11 +54,24 @@ namespace GrandEngine
         {
             var eng = Engineer.I;
             Ruin.Hover = null;
+            // C4 P2: a row-1 slot holding an item (ore, a part, clips, the gun) puts it in hand in any view
+            if (!Hud.WindowOpen && !(In.ShiftHeld && !IsoCamera.Third) && !Hud.Typing)
+                for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Ok(Quick.Slot[i]) && !Item.IsBuilding(Quick.Slot[i])) Quick.Hold(Quick.Slot[i]);
             if (IsoCamera.Third) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; } // v8: no building in Fight mode (third person part 1: building only in the Build view)
             if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
             // third person part 2: B is the view toggle now (IsoCamera.SetMode); 1-0 pick a building here
             // v6.4: 1-0 follow the quickbar (set it from the inventory, TAB)
-            if (!Hud.WindowOpen) for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Slot[i] >= 0 && Quick.InM1((BKind)Quick.Slot[i])) { sel = (BKind)Quick.Slot[i]; on = true; }
+            // C4 P1: Shift + 1-0 pick from row 2 (iso only, and this is the iso view)
+            if (!Hud.WindowOpen)
+            {
+                bool row2 = In.ShiftHeld;
+                for (int i = 0; i < Hot.Length; i++)
+                {
+                    if (!In.Down(Hot[i])) continue;
+                    if (row2) { if (Quick.Pick2(i)) { sel = (BKind)Quick.Row2[i]; on = true; Quick.Held2 = i; } }
+                    else if (Quick.Ok(Quick.Slot[i]) && Item.IsBuilding(Quick.Slot[i])) { sel = (BKind)Quick.Slot[i]; on = true; Quick.Held2 = -1; }
+                }
+            }
 
             bool overUi = Hud.OverUI(In.Mouse);
             bool hasGround = In.MouseGround(out var mp);
@@ -78,7 +91,7 @@ namespace GrandEngine
                 }
                 if (hover != null && !overUi)
                 {
-                    if (In.LeftDown) { if (hover is Splitter) Send(CmdKind.Click, tile, id: hover.id); else if (hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); }
+                    if (In.LeftDown && !(hover is EngineDock && Engineer.TrayItem(Quick.HeldItem))) { if (hover is Splitter) Send(CmdKind.Click, tile, id: hover.id); else if (hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); } // C4 P3: held ore + click = the tray insert
                     if (In.Down(K.Rotate)) Send(CmdKind.Rotate, tile, -1);
                     if (In.RightHeld) Remove(tile);
                 }

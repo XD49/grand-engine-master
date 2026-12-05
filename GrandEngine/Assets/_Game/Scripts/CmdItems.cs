@@ -19,6 +19,9 @@ namespace GrandEngine
         // out of building id into the carry: up to max of ore (null: the next item; the engine: `zone` of its shelf, -1 none)
         public static void TakeOut(int id, OreType? ore, int max, Via via = Via.Hand, int zone = -1, int player = 0) =>
             Send(new Cmd { kind = CmdKind.Take, player = player, id = id, a = ore.HasValue ? (int)ore.Value : -1, b = max, dir = (int)via, tile = new Vector2Int(zone, 0) });
+        // C4 P3 (D3): coal or ore back out of the engine's intake trays (tile.y = 1 marks the trays, not the shelf)
+        public static void TakeBack(int id, OreType ore, int max, int player = 0) =>
+            Send(new Cmd { kind = CmdKind.Take, player = player, id = id, a = (int)ore, b = max, dir = (int)Via.Window, tile = new Vector2Int(-1, 1) });
         public static void Collect(int id, int player = 0) => Send(new Cmd { kind = CmdKind.Collect, player = player, id = id });
         public static void SetLimit(int id, int limit, int player = 0) => Send(new Cmd { kind = CmdKind.SetLimit, player = player, id = id, a = limit });
         public static void Repair(int id, int player = 0) => Send(new Cmd { kind = CmdKind.Repair, player = player, id = id });
@@ -32,8 +35,8 @@ namespace GrandEngine
                 case Chest ch: if (!ch.Accepts(t)) return false; ch.Take(t, ch.origin); return true;
                 case Lab lab: if (!lab.Accepts(t)) return false; lab.Take(t, lab.origin); return true;
                 case EngineDock { E: var e }:
-                    if (!e.HandFeed(t)) return false; // the engine's own rule (HandAccepts: coal, ore, and mend parts; the HUD offers coal and ore)
-                    if (via == Via.Hand && (t == OreType.Coal || Ore.Raw(t))) Tutorial.Ev("hand_in", t.ToString()); return true;
+                    if (!e.HandFeed(t, via == Via.Window)) return false; // the engine's own rule (HandAccepts: coal, ore, and mend parts; the HUD offers coal and ore)
+                    if (via == Via.Hand && !e.LastFree && (t == OreType.Coal || Ore.Raw(t))) Tutorial.Ev("hand_in", t.ToString()); return true; // C4 P3b: a taken-back item doesn't count twice
             }
             return false;
         }
@@ -49,7 +52,7 @@ namespace GrandEngine
             {
                 int j = -1;
                 for (int i = en.carry.Count - 1; i >= 0; i--)
-                    if ((c.a < 0 || (int)en.carry[i] == c.a) && Fits(b, en.carry[i])) { j = i; break; }
+                    if ((c.a < 0 || (int)en.carry[i] == c.a) && Fits(b, en.carry[i], (Via)c.dir)) { j = i; break; }
                 if (j < 0) break;
                 last = en.carry[j];
                 if (!PutOne(b, last, (Via)c.dir)) break;
@@ -57,9 +60,11 @@ namespace GrandEngine
             }
             if (n == 0) return No(b is EngineDock ? "the engine won't take it now" : "it doesn't fit");
             if ((Via)c.dir == Via.Window) Telemetry.Log("window_put", "item", (c.a < 0 ? last : (OreType)c.a).ToString(), "n", n, "into", b.kind.ToString());
-            return Done();
+            var ok = Done(); ok.n = n; return ok; // C4 P3b: how many went in (the held pick keeps the rest)
         }
-        static bool Fits(Building b, OreType t) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : Building.EngineOf(b) is EngineCore e && e.HandAccepts(t);
+        static bool Fits(Building b, OreType t, Via via = Via.Hand) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : Building.EngineOf(b) is EngineCore e && e.HandAccepts(t, via == Via.Window);
+        // C4 P3: what the split window's pack side may put into b (the engine: coal and raw ore, into either tray)
+        public static bool PutFits(Building b, OreType t) => b is EngineDock ? (t == OreType.Coal || Ore.Raw(t)) && Fits(b, t, Via.Window) : Fits(b, t);
 
         static CmdResult ApplyTake(Cmd c)
         {
@@ -69,31 +74,33 @@ namespace GrandEngine
             int max = Mathf.Max(1, c.b), n = 0;
             OreType? want = c.a >= 0 && c.a < Ore.All.Length ? (OreType)c.a : (OreType?)null;
             var got = new List<OreType>();
+            bool Fit(OreType t) => Pack.Room(t, en, 0, got) > 0; // C4 P2: the pack cap stops the take; nothing spills (fix 2: this player's pack, all of got)
             switch (b)
             {
-                case Chest ch: n = TakeNewest(ch.items, want, max, i => ch.TakeAt(i), got); break;
-                case Lab lab: n = TakeNewest(lab.items, want, max, i => lab.TakeAt(i), got); break;
+                case Chest ch: n = TakeNewest(ch.items, want, max, i => ch.TakeAt(i), got, Fit); break;
+                case Lab lab: n = TakeNewest(lab.items, want, max, i => lab.TakeAt(i), got, Fit); break;
                 case EngineDock { E: var e }:
-                    if (want.HasValue) n = e.Dock.TakeAll(want.Value, max, got);
-                    else for (; n < max && e.Dock.TakeFromZone(c.tile.x, out var bar); n++) got.Add(bar);
+                    if (c.tile.y == 1) { if (want.HasValue) for (; n < max && Fit(want.Value) && e.TakeBack(want.Value); n++) got.Add(want.Value); break; } // C4 P3: the trays
+                    if (want.HasValue) n = e.Dock.TakeAll(want.Value, Mathf.Min(max, Pack.Room(want.Value, en, 0, null)), got);
+                    else for (; n < max && e.Dock.PeekZone(c.tile.x, out var nb) && Fit(nb) && e.Dock.TakeFromZone(c.tile.x, out var bar); n++) got.Add(bar); // only the bar it takes needs room
                     if (n > 0 && (Via)c.dir == Via.Hand) Tutorial.Ev("bars_taken");
                     break;
-                case BeltTile bt: for (; n < max && bt.Count > 0; n++) got.Add(bt.TakeFront()); break;
-                case Drill dr: for (; n < max && dr.buffer.Count > 0; n++) got.Add(dr.buffer.Dequeue()); break;
+                case BeltTile bt: for (; n < max && bt.Count > 0 && Fit(bt.TypeAt(0)); n++) got.Add(bt.TakeFront()); break;
+                case Drill dr: for (; n < max && dr.buffer.Count > 0 && Fit(dr.buffer.Peek()); n++) got.Add(dr.buffer.Dequeue()); break;
                 default: return No("nothing to take here");
             }
             foreach (var t in got) en.Add(t);
-            if (n == 0) return No("empty");
+            if (n == 0) return No(Pack.CapOn && !Pack.FreeSlotOf(en) ? "Pack full" : "empty");
             if ((Via)c.dir == Via.Window && b is Chest) Telemetry.Log("chest_take", "item", want?.ToString() ?? "any", "n", n);
             if ((Via)c.dir == Via.Window && b is Drill) Telemetry.Log("drill_take", "n", n);
             if ((Via)c.dir == Via.Window && b is EngineDock) Telemetry.Log("engine_take", "item", want?.ToString() ?? "any", "n", n);
             return Done();
         }
-        static int TakeNewest(List<OreType> items, OreType? want, int max, System.Func<int, OreType> takeAt, List<OreType> into)
+        static int TakeNewest(List<OreType> items, OreType? want, int max, System.Func<int, OreType> takeAt, List<OreType> into, System.Func<OreType, bool> fits)
         {
             int n = 0;
             for (int k = items.Count - 1; k >= 0 && n < max; k--)
-                if (!want.HasValue || items[k] == want.Value) { into.Add(takeAt(k)); n++; }
+                if ((!want.HasValue || items[k] == want.Value) && fits(items[k])) { into.Add(takeAt(k)); n++; }
             return n;
         }
 
@@ -124,6 +131,7 @@ namespace GrandEngine
             }
             else pile = Spill.Nearest(en.transform.position, Surges.PileReach);
             if (pile == null || pile.ore.Count == 0) return No("no pile in reach");
+            if (Pack.Room(pile.ore[pile.ore.Count - 1], en, 0, null) <= 0) return No("Pack full"); // C4 P2: the pile stays on the ground
             en.Add(pile.TakeOne()); Tutorial.Ev("pickup");
             return Done();
         }
@@ -136,6 +144,8 @@ namespace GrandEngine
             var d0 = dep.Centre - en.transform.position; d0.y = 0;
             if (d0.magnitude > Tune.Reach) return No("Too far: walk closer");
             int got = Mathf.Clamp(c.a, 1, Mathf.Max(2, Knobs.GetI("mine_surge_n", 5)) * 4); // a surge is the most one strike wins
+            got = Mathf.Min(got, Pack.Room(dep.type, en, 0, null)); // C4 P2: the pack cap
+            if (got <= 0) return No("Pack full");
             for (int g = 0; g < got; g++) { en.Add(dep.type); Tutorial.Ev("mined", dep.type.ToString()); }
             Telemetry.HandMined++;
             // v6.4: a rare find. Aurite veins hide them more often. The host rolls it.
@@ -185,6 +195,17 @@ namespace GrandEngine
             int n = 0;
             for (int j = 0; j < Mathf.Clamp(c.dir, 1, 50); j++) { if (!GrandEngine.Craft.Add(arr[c.b])) break; n++; } // craft_denied is logged by Craft.Add
             return n > 0 ? Done() : No("missing parts");
+        }
+        // Lead review fix 3: the clip tile goes through the sim. Fight.QueueClip (Coder 2's) takes the bars from the host's engineer
+        // today; when co-op lands it needs the player passed in (one-line ask to the Lead).
+        static CmdResult ApplyCraftClip(Cmd c)
+        {
+            var en = Who(c.player);
+            if (en == null || en.Dead) return No("no player");
+            int want = Mathf.Clamp(c.b, 1, 20), n = 0;
+            for (; n < want; n++) if (!Fight.QueueClip()) break;
+            if (n == 0) return No("needs iron bars");
+            var ok = Done(); ok.n = n; return ok;
         }
         static CmdResult ApplyTrash(Cmd c)
         {

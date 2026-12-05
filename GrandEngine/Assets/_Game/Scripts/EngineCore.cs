@@ -38,6 +38,9 @@ namespace GrandEngine
         public float CatalystMult => Tune.ChargeMult(Sockets);
         public float Projected => Fuel * FillBonus * Variety * Multiplier * CatalystMult * Omens.PayMult;
         public bool Running => State == EngineState.Burning || State == EngineState.Spooling;
+        // UI bug fix (12-06): the smelter stays lit once lit, so the burn HUD keys off this, not Running: lit AND the player
+        // is at the lever (smelter: seated; the old burn: any time it runs)
+        public bool AtLever => Running && (!Continuous || Engineer.Seated);
         public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * Omens.BlastMult * EngineTree.BlastMult;
         // v6.6: tells follow the true limit: 0.75 at the edge of the red, 1.0 at the limit. Honest, never faked.
         // smelter rev 4: the tells follow the stress only, never the heat (0.4 calm .. 1.1 full)
@@ -82,6 +85,19 @@ namespace GrandEngine
         }
         public float StarveIn => Count * Tune.BurnEat - eatT; // seconds until the chamber runs dry, with no more feed
         int seen; float eatT;
+        // C4 P3b: a take-back leaves a debt per ore: the next one of that ore in (any way) is fuel only, no value, heat or combo
+        // credit, so put -> take back -> put gives what one put gave. LastFree: the last Add paid a debt (no hand_in either).
+        readonly int[] owed = new int[Ore.All.Length];
+        public bool LastFree { get; private set; }
+        // Lead review fix 1: the smelter never ends a run, so there a debt runs out takeback_debt_s after the last take-back of
+        // that ore (put it back inside that time: no new credit; keep it longer: the next one in counts again)
+        readonly float[] owedT = new float[Ore.All.Length];
+        void OwedTick(float dt)
+        {
+            for (int i = 0; i < owed.Length; i++)
+                if (owed[i] > 0 && (owedT[i] -= dt) <= 0f) owed[i] = 0;
+        }
+        public int Owed(OreType t) => owed[(int)t];
 
         public readonly ComboLine Combos = new ComboLine();
         public EngineFire fire => View != null ? View.fire : null;
@@ -498,21 +514,21 @@ namespace GrandEngine
         public int[] ShelfZones() => Dock.Zones(); // day 9: the zones live in the dock
         public int ShelfCount(int zone) => Dock.CountIn(zone);
         public bool OreRoom => !HopperFull;
-        // Engine window settings for inserters: a coal limit (-1 = fill the chamber) and per-ore intake toggles.
+        // Engine window settings for inserters: a coal limit (-1 = fill the chamber). C4 P3 (D3, director 5 Dec): the per-ore intake
+        // filter is gone; inserters and belts feed whatever comes.
         public int CoalLimit = -1;
-        public readonly bool[] OreOff = new bool[3];
-        public void ResetSettings() { CoalLimit = -1; for (int i = 0; i < 3; i++) OreOff[i] = false; }
+        public void ResetSettings() { CoalLimit = -1; }
         public bool CanTake(OreType t, Vector2Int from)
         {
             if (State == EngineState.Report || !SideAccepts(SideOf(from), t) || !Layout.InputAt(from, t)) return false;
             if (t == OreType.Coal) return BeltRoom && (CoalLimit < 0 || Count - handItems < CoalLimit);
-            if (Ore.Raw(t)) return OreRoom && !OreOff[(int)t];
+            if (Ore.Raw(t)) return OreRoom;
             return true;
         }
-        public bool HandAccepts(OreType t)
+        public bool HandAccepts(OreType t, bool anyMouth = false)
         {
             if (State == EngineState.Report || !Feedable(t)) return false;
-            if (Layout.MouthsOn && Engineer.I && !Layout.HandFeedOk(Engineer.I.transform.position, t)) return false; // E: hand feed at the mouths
+            if (!anyMouth && Layout.MouthsOn && Engineer.I && !Layout.HandFeedOk(Engineer.I.transform.position, t)) return false; // E: hand feed at the mouths (C4 P3: the split window has both trays)
             if (t == OreType.Coal) return Room || (Running && !Continuous); // smelter: the chamber holds Capacity coal, lit or not
             if (Ore.Raw(t)) return OreRoom;
             return true;
@@ -520,11 +536,28 @@ namespace GrandEngine
         public void Take(OreType t, Vector2Int from) { Add(t, false); HopperDrop.In(t, Grid.ToWorld(from)); if (Tutorial.Active) Tutorial.Ev(Grid.At(from) is Inserter ? "ins_in" : "belt_in", t.ToString()); }
         public void AddFuel(OreType t) => Add(t, false); // combo arm pass-through
 
+        // C4 P3 (D3 window way): click a tray slot = take it back. Coal out of the chamber, raw ore off the hopper (what is not
+        // smelting yet). Its fuel value goes with it. Not while the report is up or an old-style burn runs.
+        public bool TakeBack(OreType t)
+        {
+            if (State == EngineState.Report || Running && !Continuous) return false;
+            if (t == OreType.Coal)
+            {
+                int i = contents.LastIndexOf(OreType.Coal); if (i < 0) return false;
+                contents.RemoveAt(i); handItems = Mathf.Min(handItems, contents.Count);
+            }
+            else if (Ore.Raw(t) && (int)t < 3 && forgeIn[(int)t] > 0) forgeIn[(int)t]--;
+            else return false;
+            Fuel = Mathf.Max(0f, Fuel - Ore.Value(t));
+            owed[(int)t]++; owedT[(int)t] = Knobs.Get("takeback_debt_s", 30f);
+            return true;
+        }
+
         // Hand feeding: the engineer is the sorter, any ore at any side.
         // During a burn your hand always has room (belts stop at capacity; overstuffing just runs hotter).
-        public bool HandFeed(OreType t)
+        public bool HandFeed(OreType t, bool anyMouth = false)
         {
-            if (!HandAccepts(t)) return false;
+            if (!HandAccepts(t, anyMouth)) return false;
             Add(t, true); if (Engineer.I) HopperDrop.In(t, Engineer.I.transform.position); return true;
         }
 
@@ -569,6 +602,8 @@ namespace GrandEngine
 
         void Add(OreType t, bool hand)
         {
+            LastFree = owed[(int)t] > 0;
+            if (LastFree) { owed[(int)t]--; Store(t); Fuel += Ore.Value(t); return; } // C4 P3b: it came back; its credit was given already
             if (Running) { if (hand) handFed++; else beltItems++; }
             Store(t);
             Fuel += Ore.Value(t);
@@ -792,6 +827,7 @@ namespace GrandEngine
             Fuel = 0;
             seen = 0; eatT = 0; handItems = 0;
             forgeIn[0] = forgeIn[1] = forgeIn[2] = 0;
+            System.Array.Clear(owed, 0, owed.Length);
             Pushes = 0; Steps = 0; mendIn = 0; spooling = false; queuedShift = -1;
             Heat = Tune.HeatIdle;
             Sockets = 0; // catalysts are used up by the burn
@@ -813,6 +849,7 @@ namespace GrandEngine
             GameState.BestPerMinute = Mathf.Max(GameState.BestPerMinute, GameState.ValuePerMinute);
             if (Continuous)
             {
+                OwedTick(dt);
                 CrankTick(dt);
                 if (!Running) return;
                 if (spooling && State == EngineState.Burning)
