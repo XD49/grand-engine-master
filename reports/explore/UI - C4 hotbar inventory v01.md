@@ -141,6 +141,7 @@ The director wants a category page first, as in Factorio and Minecraft.
 - **The PACK stays one tab.**
 
 ## 10. v05 (5 Dec, director 15:14): iso row 2 is a second shortcut row the player fills
+**DECIDED 5 Dec 15:20 (director):** both picks below. Row 2 starts pre-filled ("try pre-fill first"; this may change after play) and shows only in iso (top-down).
 This replaces §4's auto building palette. The MAKE tabs (v04) and the held-item line (pick 2) stay as they are.
 - **Pictures** (made by `tools/ui-mockups/c4_v05.py`):
   - `UI Designer - C4 iso row2 drag v05.png`: iso with TAB open, dragging a Splitter onto row-2 slot 6.
@@ -154,6 +155,6 @@ This replaces §4's auto building palette. The MAKE tabs (v04) and the held-item
 - **TAB closed:** clicking a row-2 slot puts that item in your hand. Row 1 is not touched; its highlight just goes off while a row-2 item is held.
   - The held-item line and the cursor label follow what is in hand ("Smelter x2  [R] rotate").
   - Esc empties the hand.
-- **My picks:**
+- **Picks (both decided 5 Dec 15:20):**
   1. **Row 2 starts pre-filled** with the starter buildings (Belt, Inserter, Drill, Smelter, Chest), and the player rearranges it. An empty row teaches nothing the first time you enter iso to build.
   2. **Row 2 shows only in iso.** Third person keeps the one low hotbar (the HUD v1 lock, and a clean screen in fights). The row and its contents are kept, and come back next time you switch to iso.
