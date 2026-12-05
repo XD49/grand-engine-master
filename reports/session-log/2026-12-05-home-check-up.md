@@ -53,3 +53,5 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
   - Coder 2: merge main into coder2/ranged 42c27b89, re-test, then the Lead merges it.
   - Systems: phase 2 Q1-3.
 - **Still waiting on him:** ladder; Swarmlings try (F4); new way to plan; game plan ★; GM/LD picks; turret pads card; C5 dolly try.
+
+## 13:47 Ladder LOCKED: safe 75 / red entry 80 (the star option) + the three exploit fixes. Objectives page v1796453023-b690. Systems: rev 5; Coder 1: knobs after catch_odds.
