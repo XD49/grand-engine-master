@@ -107,6 +107,7 @@ namespace GrandEngine.Tests
             var origStock = (int[])GameState.Stock.Clone(); cat0 = GameState.Catalysts;
             var open0 = (bool[])Fight.Open.Clone(); System.Array.Clear(Fight.Open, 0, 4); Fight.Open[2] = true; // the south side, as at the game start
             float shape0 = Knobs.Get("field_shape", 1f); Knobs.Set("field_shape", 1f); // the heat field is a build rule, not the command path: off here
+            float stall0 = Knobs.Get("burn_stall_s", 4f); Knobs.Set("burn_stall_s", 999f); // A1: a cold engine with no gas stalls; no view revs here, so keep it lit
             for (int i = 0; i < GameState.Stock.Length; i++) GameState.Stock[i] = 0;
             GameState.Stock[(int)BKind.Chest] = 4; GameState.Stock[(int)BKind.Inserter] = 2; GameState.Stock[(int)BKind.Belt] = 6; GameState.Stock[(int)BKind.Wall] = 1;
             startStock = (int[])GameState.Stock.Clone();
@@ -156,7 +157,7 @@ namespace GrandEngine.Tests
                 Engineer.I = null;
                 Grid.Clear();
                 if (EngineCore.I) { Object.DestroyImmediate(EngineCore.I.gameObject); EngineCore.I = null; }
-                System.Array.Copy(origStock, GameState.Stock, origStock.Length); GameState.Catalysts = cat0; Knobs.Set("field_shape", shape0); System.Array.Copy(open0, Fight.Open, 4);
+                System.Array.Copy(origStock, GameState.Stock, origStock.Length); GameState.Catalysts = cat0; Knobs.Set("field_shape", shape0); Knobs.Set("burn_stall_s", stall0); System.Array.Copy(open0, Fight.Open, 4);
             }
         }
     }

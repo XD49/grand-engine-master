@@ -185,11 +185,11 @@ namespace GrandEngine
         // step 2: how much of the ship's lift is left, 1 at the ship -> 0 at base (and below); the factory runs at lerp(1, gear mult, this)
         public float LiftFrac => Running || !hAfter || hShip <= HeatBase + 0.01f ? 0f : Mathf.Clamp01((H - HeatBase) / (hShip - HeatBase));
         // step 3: the heat a new rev starts at: base + carry_frac x (H - base), never above RedStart - carry_red_margin; a cold engine starts at idle
-        public float StartHeat => H <= 0f || !EverLit ? Tune.HeatIdle : Mathf.Max(Tune.HeatIdle, Mathf.Min(HeatBase + Knobs.Get("carry_frac", 0.6f) * (H - HeatBase), RedStart - Knobs.Get("carry_red_margin", 8f)));
+        public float StartHeat => H <= 0f || !EverLit ? 0f : Mathf.Max(Tune.HeatIdle, Mathf.Min(HeatBase + Knobs.Get("carry_frac", 0.6f) * (H - HeatBase), RedStart - Knobs.Get("carry_red_margin", 8f)));
         // Playtest 3 item 2 (director 2026-12-03): a running engine idles at idle_rpm on the rev gauge (base heat), up to idle_rpm_hot
         // at the red start; below base it slows with the heat. HeatRev is that rpm as the needle's x (gauge rpm = P.idle + x (P.red - P.idle)).
         // idle_rpm 0 = off (the old needle: CatchRev at the catch, falling to 0 off the gas).
-        public static float IdleRpm => Knobs.Get("idle_rpm", 750f);
+        public static float IdleRpm => Knobs.Get("idle_rpm", 700f);
         public static float HotRpm => Knobs.Get("idle_rpm_hot", 1400f);
         public static float GaugeRpm(float x) { var p = RevPreset; return p.idle + x * (p.red - p.idle); }
         public static float RevAt(float rpm) { var p = RevPreset; return Mathf.Clamp01((rpm - p.idle) / (p.red - p.idle)); }
@@ -200,6 +200,30 @@ namespace GrandEngine
             return Mathf.Lerp(IdleRpm, Mathf.Max(IdleRpm, HotRpm), Mathf.Clamp01((h - b) / Mathf.Max(1f, RedStart - b)));
         }
         public float HeatRev(float h) => RevAt(HeatRpm(h));
+        // A1 (playtest 4 Dec): the needle may sit BELOW the gauge's idle mark (x < 0, down to 0 rpm at MinRev) while it idles on the
+        // heat, so a cold start begins at 0 and a cooling engine winds down to 0. On the gas it climbs from there.
+        public static float RevAtRaw(float rpm) { var p = RevPreset; return Mathf.Max(MinRev, (rpm - p.idle) / (p.red - p.idle)); }
+        public static float MinRev { get { var p = RevPreset; return -p.idle / (p.red - p.idle); } }
+        public float HeatRevRaw(float h) => RevAtRaw(HeatRpm(h));
+        // the gauge's needle: the rev while burning; after a run it follows the cooling heat H down to 0 (A1)
+        public float GaugeRev => Running ? Rev : HeatRevRaw(H);
+        // A1: burning with no gas cools at burn_idle_cool heat/s; at heat 0 with no gas for burn_stall_s it stalls (fuel kept)
+        public static float IdleCool => Knobs.Get("burn_idle_cool", 0.5f);
+        float stallT;
+        void IdleCoolTick(float dt)
+        {
+            if (Revving) { stallT = 0f; return; }
+            Heat = Mathf.Max(0f, Heat - IdleCool * dt);
+            if (Heat > 0f) { stallT = 0f; return; }
+            stallT += dt;
+            if (stallT < Knobs.Get("burn_stall_s", 4f)) return;
+            stallT = 0f; Heat = 0f; queuedShift = -1; spooling = false; report = null;
+            State = EngineState.Idle; // the fuel, the ore and the charges stay in; hold F to start it again
+            Telemetry.Log("stall", "seconds", Sim.Time - burnStart, "fuel", contents.Count);
+            Flash?.Invoke("THE ENGINE STALLED   it cooled to 0: fuel kept, hold F to start it again", new Color(0.6f, 0.75f, 0.95f));
+            Stalled?.Invoke(this);
+        }
+        public System.Action<EngineCore> Stalled;
         // true from the catch until the first Q of the burn: the needle sits at the heat's idle (never 0) and Q takes it from there
         public bool QueueFull => queue.Count >= GameState.QueueCap + EngineTree.QueueBonus;
         public bool Smelting => queue.Count > 0;
@@ -788,6 +812,7 @@ namespace GrandEngine
                 if (InRed && !redWarned) { redWarned = true; Flash?.Invoke("IN THE RED: PAYS DOUBLE. HOW FAR WILL IT GO?", new Color(1f, 0.35f, 0.25f)); Telemetry.Log("enter_red", "heat", Heat, "pushes", Pushes, "seconds", Sim.Time - burnStart); }
                 if (State == EngineState.Burning && contents.Count == 0) { Ship(true); return; }
             }
+            if (State == EngineState.Burning && !spooling) IdleCoolTick(dt); // A1: off the gas it cools; at 0 it stalls
             if (spooling && State == EngineState.Burning)
             {
                 spoolT += dt / Tune.SpoolTime;
