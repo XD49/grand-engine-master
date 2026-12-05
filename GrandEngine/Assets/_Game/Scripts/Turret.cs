@@ -4,7 +4,7 @@ using UnityEngine;
 namespace GrandEngine
 {
     // Turret placing (Lead 2026-12-05, Systems E3 §9): the gun turret building. 2x2, needs heat to place (no power to run),
-    // research "turrets" unlocks it, hand-fed with clips (hold E; inserter feed later, once a clip is an item).
+    // research "turrets" unlocks it, hand-fed with clips (hold E, from Fight.Clips); an inserter can feed it OreType.Clip.
     // Coder 1 owns the building, its record and its look; Coder 2 owns the firing: it sets FireTick (aim, yaw, targetId,
     // UseRound) and TakeHeldClips (the player's clips) from its own files, so this file never names Fight's ammo.
     public class Turret : Building
@@ -23,9 +23,19 @@ namespace GrandEngine
 
         // ---- Coder 2's hooks (set once from the fight code)
         // every sim tick for every live turret: aim, turn, fire (UseRound). null = turrets sit idle.
-        public static System.Action<Turret, float> FireTick;
+        public static System.Action<Turret, float> FireTick = Fire;
         // (player, most clips wanted) -> clips taken from that player's ammo. null = no clips in the game yet.
-        public static System.Func<int, int, int> TakeHeldClips;
+        public static System.Func<int, int, int> TakeHeldClips = FromCarried;
+        // until C4's pack replaces the counter, the player's clips are Fight.Clips (evo-ammo)
+        static int FromCarried(int player, int want) { int g = Mathf.Clamp(Fight.Clips, 0, want); Fight.Clips -= g; return g; }
+        // Coder 2's gun (TurretFire.Step): fires only in heat; dt is the plain sim step (a hot burn doesn't speed the gun)
+        System.Func<bool> useRound;
+        static void Fire(Turret t, float dt)
+        {
+            if (t.useRound == null) t.useRound = t.UseRound;
+            var v = Views.Get(t.id) as TurretView;
+            TurretFire.Step(t.id, t.Centre, ref t.yaw, ref t.targetId, t.PowerNow > 0f, t.useRound, v ? v.Muzzle : null, Sim.Dt);
+        }
 
         public bool Empty => rounds <= 0;
         public int ClipRoom => (RoundsMax - rounds) / ClipRounds;
@@ -46,8 +56,11 @@ namespace GrandEngine
         public override bool CanRotate => false;
         public override bool AltInfo(out string name, out int n, out int cap) { name = "rounds"; n = rounds; cap = RoundsMax; return true; }
         public override int RawState { get { int b = BaseState; return b > 0 ? b : Empty ? 4 : 0; } } // 4 = no input (no rounds)
-        public override void Tick(float dt) { if (FireTick != null) FireTick(this, dt); } // never sleeps: it watches for raiders
-        protected internal override void Removed() => All.Remove(this);
+        public override void Tick(float dt) { if (FireTick != null) FireTick(this, dt); } // every sim step, even empty or cold; never sleeps
+        protected internal override void Removed() { All.Remove(this); TurretFire.Forget(id); }
+        // the clip item (inserter feed): one clip in = ClipRounds rounds
+        public override bool CanTake(OreType o, Vector2Int from) => o == OreType.Clip && !Full;
+        public override void Take(OreType o, Vector2Int from) { if (o == OreType.Clip) Load(1); }
     }
 
     public static partial class Cmds

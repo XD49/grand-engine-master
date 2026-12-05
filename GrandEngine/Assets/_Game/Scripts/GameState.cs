@@ -226,12 +226,12 @@ namespace GrandEngine
     }
 
     // Luck-rolled ore and its processed forms.
-    public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens, Coal }
+    public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens, Coal, Clip }
     public enum Family { Iron, Copper, Aurite }
 
     public static class Ore
     {
-        public static readonly OreType[] All = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut, OreType.Gear, OreType.Circuit, OreType.Lens, OreType.Coal };
+        public static readonly OreType[] All = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut, OreType.Gear, OreType.Circuit, OreType.Lens, OreType.Coal, OreType.Clip };
 
         public static int Value(OreType t)
         {
@@ -255,8 +255,8 @@ namespace GrandEngine
         public static float Mend(OreType t) => t == OreType.Gear ? 0.5f : t == OreType.Circuit ? 2f : t == OreType.Lens ? 6f : 0f;
         // v7.1: coal is the engine's fuel. It is not an ore to smelt and not a part.
         public static bool Raw(OreType t) => t < OreType.IronBar;
-        public static bool Processed(OreType t) => t >= OreType.IronBar && t != OreType.Coal;
-        public static bool Part(OreType t) => t >= OreType.Gear && t != OreType.Coal; // assembled goods
+        public static bool Processed(OreType t) => t >= OreType.IronBar && t != OreType.Coal && t != OreType.Clip;
+        public static bool Part(OreType t) => t >= OreType.Gear && t != OreType.Coal && t != OreType.Clip; // assembled goods (a clip is ammo, not a part)
         public static Family FamilyOf(OreType t) => (Family)((int)t % 3);
         public static OreType Process(OreType t) => Processed(t) ? t : (OreType)((int)t + 3);
         public static string Name(OreType t) => t == OreType.IronBar ? "Iron bar" : t == OreType.CopperBar ? "Copper bar" : t == OreType.AuriteCut ? "Cut aurite" : t.ToString();
@@ -276,6 +276,7 @@ namespace GrandEngine
                 case OreType.Circuit: return new Color(0.3f, 0.95f, 0.4f);
                 case OreType.Lens: return new Color(0.85f, 0.55f, 1f);
                 case OreType.Coal: return new Color(0.13f, 0.13f, 0.14f);
+                case OreType.Clip: return new Color(0.78f, 0.62f, 0.28f);
             }
             return UnityEngine.Color.white;
         }

@@ -44,11 +44,16 @@ namespace GrandEngine.Tests
                 Assert.AreEqual(1, GameState.Stock[(int)BKind.Turret]);
                 Assert.AreEqual(90f, t.yaw, "faces the placing direction");
                 Assert.AreEqual(Turret.Hp, t.MaxHp);
-                Assert.IsFalse(Power.Needs(t), "no power to run");
-                Assert.AreEqual(4, t.RawState, "empty = no input");
+                Assert.IsTrue(Power.Needs(t), "a heat building: it fires only in heat (Coder 2 note 3)");
+                Assert.IsTrue(t.RawState == 4 || t.RawState == 2, "empty = no input (or no heat)");
 
+                // the default hook takes from Fight.Clips
+                int clips0 = Fight.Clips; Fight.Clips = 2; r.Clear(); Cmds.Send(new Cmd { kind = CmdKind.FeedTurret, id = t.id }); Sim.Step();
+                Assert.IsTrue(r[0].Ok); Assert.AreEqual(2 * Turret.ClipRounds, t.rounds); Assert.AreEqual(0, Fight.Clips); Fight.Clips = clips0; t.rounds = 0;
+                // an inserter can put a clip item in
+                Assert.IsTrue(t.CanTake(OreType.Clip, O)); Assert.IsFalse(t.CanTake(OreType.IronBar, O)); t.Take(OreType.Clip, O); Assert.AreEqual(Turret.ClipRounds, t.rounds); t.rounds = 0;
                 // no hook: nothing to load
-                r.Clear(); Cmds.Send(new Cmd { kind = CmdKind.FeedTurret, id = t.id, b = 1 }); Sim.Step();
+                Turret.TakeHeldClips = null; r.Clear(); Cmds.Send(new Cmd { kind = CmdKind.FeedTurret, id = t.id, b = 1 }); Sim.Step();
                 Assert.IsFalse(r[0].Ok); Assert.AreEqual(0, t.rounds);
                 // the hook hands over 3 clips, one per command; the 4th is refused
                 int bank = 3; Turret.TakeHeldClips = (p, want) => { int g = Mathf.Min(want, bank); bank -= g; return g; };
