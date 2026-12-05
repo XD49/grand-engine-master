@@ -1,5 +1,5 @@
-# Game plan from the story v01 (DRAFT for the 13:15 talk)
-Lead, Sat 5 Dec 10:45 Bangkok. First planning job (director's OK ~10:33, via the PA).
+﻿# Game plan from the story v01 (DRAFT for the 13:15 talk)
+Lead, Sat 5 Dec 10:35 Bangkok. First planning job (director's OK ~10:33, via the PA).
 **Sources:**
 - `world-book/Story - the whole game v01 (director, PROPOSED).md`
 - `world-book/GM - Story v01 cross-check.md`
@@ -8,23 +8,23 @@ Lead, Sat 5 Dec 10:45 Bangkok. First planning job (director's OK ~10:33, via the
 - `explore/Systems - Continuous smelter spec v01 (DRAFT).md`
 
 **Status:** DRAFT. Nothing here is approved. Once he approves a milestone, it goes into ROADMAP.md (decision queue on top, then the ready queue).
-**How to read it:** each milestone has a **creative goal** (his vision, how it should feel), **technical objectives** (measurable), what it needs, and how the team works after each decision. ★ = an open question for him.
+**How to read it:** each milestone has a **creative goal** (his vision, how it should feel), **technical objectives** (measurable), what it needs, and how the team works after each decision. â˜… = an open question for him.
 
 ---
 
 ## The whole game in one table
 | # | Milestone | Story part | Player feels | Play time | State |
 |---|---|---|---|---|---|
-| M0 | Foundation (the recode) | — | — | — | Part 1 on main; part 2 running |
+| M0 | Foundation (the recode) | â€” | â€” | â€” | Part 1 on main; part 2 running |
 | M1 | **The Waking** | Prologue + Side 1, first half | Wonder: *I woke something* | 0:00-1:45 | Designed; smelter decided today |
 | M2 | **The First Sump** | Side 1, second half | Terror, then pride | 1:45-3:00 | Partly designed |
-| M3 | **The World** (tech milestone) | lets the Master leave home | — | — | Needs its own plan |
+| M3 | **The World** (tech milestone) | lets the Master leave home | â€” | â€” | Needs its own plan |
 | M4 | **Beyond the World** | Side 2 Compression | Terror: *the world wants me dead* | 3-8 h | Designed on paper (Systems v02) |
 | M5 | **The Settlement + the Line** | Side 3 Power | Weight: *people need me* | 8-13 h | Lore only; mechanics thin |
 | M6 | **The Deep** | Side 4 Exhaust | Doubt: *what have I become?* | 13-17 h | Story only |
 | M7 | **The Vigil + the Turnover** | the end + the twist | Mastery: *I choose where to stop* | 17-18 h | Numbers on paper (Systems v02) |
 | M8 | **The Far Gods** | After | Open road | 18 h + | Idea only |
-| — | Real co-op (networking) | runs beside M4+ | — | — | Later (~2-3 months) |
+| â€” | Real co-op (networking) | runs beside M4+ | â€” | â€” | Later (~2-3 months) |
 
 The order is a proposal. M3 sits before M4 because Side 2 is the first time the Master lives away from home.
 
@@ -59,8 +59,8 @@ The order is a proposal. M3 sits before M4 because Side 2 is the first time the 
   - HUD v1, the hotbar/inventory (UI C4 mockup);
   - loop sounds.
 - **Open in the story but not designed:**
-  - ★ **The cold.** In the story the cold kills: "every time he slows, the cold creeps back". Today the cold has no rule for the Master's body. Is there a body-warmth meter (Valheim-style), or is the cold only a mood?
-  - ★ **The prologue.** Is it played (the supply group, the raid, running lost) or a short told intro? A played prologue is a whole extra level.
+  - â˜… **The cold.** In the story the cold kills: "every time he slows, the cold creeps back". Today the cold has no rule for the Master's body. Is there a body-warmth meter (Valheim-style), or is the cold only a mood?
+  - â˜… **The prologue.** Is it played (the supply group, the raid, running lost) or a short told intro? A played prologue is a whole extra level.
   - **The first drill on any ore** (Q10; his pick at 13:15).
   - **Iron + coal first, copper later.** It changes the ring-0 map (LD).
 
@@ -75,9 +75,9 @@ The order is a proposal. M3 sits before M4 because Side 2 is the first time the 
   - a boss fight: Knocker herald, 2-4 min, readable tells, 0 cheap deaths in 5 test runs;
   - the Power Stroke call-down (the first airstrike, Locked) feels like the engine's hand.
 - **Open:**
-  - ★ **What does an "expedition" mean in play?** Same map further out, or a separate area? How long? Can he die out there, and what does he lose?
-  - ★ **The base while he's away.** Does it fight alone (turrets), pause, or get raided harder?
-  - **The key vs the Pry bar** (GM Q2; ★ Pry bar).
+  - â˜… **What does an "expedition" mean in play?** Same map further out, or a separate area? How long? Can he die out there, and what does he lose?
+  - â˜… **The base while he's away.** Does it fight alone (turrets), pause, or get raided harder?
+  - **The key vs the Pry bar** (GM Q2; â˜… Pry bar).
   - **Glowplugs hit the supply group in the prologue** (GM B6).
 
 ## M3 The World (tech milestone, no new story)
@@ -88,34 +88,34 @@ The order is a proposal. M3 sits before M4 because Side 2 is the first time the 
   - a world map;
   - the factory sim keeps running in far places (outposts) at low cost (sleep/wake).
 - **Open:**
-  - ★ **When does save/load come?** Today there is none. The story's long world needs it before M2's expedition, maybe before M1's 30-min test. Lead pick: build save/load right after M1, before M2.
+  - â˜… **When does save/load come?** Today there is none. The story's long world needs it before M2's expedition, maybe before M1's 30-min test. Lead pick: build save/load right after M1, before M2.
   - The Valheim-size test (3-5 km) still needs its own plan (ROADMAP phase 3).
 
 ## M4 Beyond the World (Side 2, 3-8 h)
 - **Creative goal:** the world is bigger and scarier, and he gets better at it. He isn't the intern any more. Coming home to a dark outpost hurts.
 - **Technical objectives:**
-  - the second face opens by a breach raid + the pry (any of 3 faces, free order; each order reaches T6 within ±15%);
+  - the second face opens by a breach raid + the pry (any of 3 faces, free order; each order reaches T6 within Â±15%);
   - shafts carry **power** to outposts (GM A2);
   - the tractor: a drivable warm vehicle, 3rd person, hauls ore;
   - outposts: drill + wall + warm spot, raided when he's away; a broken shaft shows on the map;
   - coolant (T5) and throughput (T6) tiers.
 - **Open:**
-  - ★ **The lost ones.** Do they become the Hands (GM A3 ★)? Turning them away costs what?
+  - â˜… **The lost ones.** Do they become the Hands (GM A3 â˜…)? Turning them away costs what?
   - **The Deadblock meeting 1** (a moving mountain; he runs). Not in the story yet (GM B4).
   - The R1 shadow in the smoke (GM C2).
-  - ★ **Outposts by hand vs blueprints.** Factorio players expect copy/paste for outposts. Not discussed.
+  - â˜… **Outposts by hand vs blueprints.** Factorio players expect copy/paste for outposts. Not discussed.
 
 ## M5 The Settlement + the Line (Side 3, 8-13 h)
 - **Creative goal:** people carry, build, repair and fight where he points. Plan heat late and people freeze. Lit trains at dusk. He sleeps in a bed.
 - **Technical objectives:**
   - the Hands: 50+ helpers doing jobs (like Factorio robots) at 60 fps;
   - needs: food, warmth, shelter, lamp oil; a broken need shows a warning before anyone dies;
-  - **trains**: rail, halts, signals, schedules (the biggest new system in the game, Systems v02 §5);
+  - **trains**: rail, halts, signals, schedules (the biggest new system in the game, Systems v02 Â§5);
   - outposts grow into drill towns; raiders attack the Line.
 - **Open (thin, never talked through):**
-  - ★ **How the Hands are told what to do.** Point and order (RTS), zones, or fully automatic like robots?
-  - ★ **Can Hands die?** If so, is there grief, a funeral, a cost?
-  - ★ **Trains: how deep?** Full Factorio signals, or simple point-to-point lines?
+  - â˜… **How the Hands are told what to do.** Point and order (RTS), zones, or fully automatic like robots?
+  - â˜… **Can Hands die?** If so, is there grief, a funeral, a cost?
+  - â˜… **Trains: how deep?** Full Factorio signals, or simple point-to-point lines?
   - **"Going deeper"** (one line in the story): what is down there before Side 4?
   - Children, songs, the bed: art and sound only, or a mechanic (morale)?
 
@@ -124,11 +124,11 @@ The order is a proposal. M3 sits before M4 because Side 2 is the first time the 
 - **Technical objectives:**
   - the town arrives: a population jump (Systems sizes it); the foreman's scenes;
   - the armoured train goes down old shaft lines into the Deep (an underground layer);
-  - **the load gauge**: a face's own ground feeds at most ~40%; ≥60% comes by train (bot checks L1, L2);
+  - **the load gauge**: a face's own ground feeds at most ~40%; â‰¥60% comes by train (bot checks L1, L2);
   - the rebuild: tearing out the early lines is the play.
 - **Open:**
-  - ★ **The Deep = an underground layer.** That's a big tech change (a second map level). Real layer, or a separate scene behind a tunnel?
-  - ★ **Doubt as a mechanic.** Raids scale with noise (the smelter talk). Does the town's fear do anything (morale, a vote, people leaving)?
+  - â˜… **The Deep = an underground layer.** That's a big tech change (a second map level). Real layer, or a separate scene behind a tunnel?
+  - â˜… **Doubt as a mechanic.** Raids scale with noise (the smelter talk). Does the town's fear do anything (morale, a vote, people leaving)?
   - Side 4 pick in Systems v02: relics restored (A, the Deep) or far ore hauled (B). The story says the Deep. Confirm.
 
 ## M7 The Vigil + the Turnover (17-18 h)
@@ -136,46 +136,46 @@ The order is a proposal. M3 sits before M4 because Side 2 is the first time the 
 - **Technical objectives:**
   - `vigil_hold_s` 300 s; a face under 90% pauses the count;
   - the largest raid in the game at 60 fps (every face, outpost, camp and the Line at once);
-  - the rite (180 s) + the turn (30 s) with the push ladder ×1 / ×1.25 / ×1.5 / ×2;
+  - the rite (180 s) + the turn (30 s) with the push ladder Ã—1 / Ã—1.25 / Ã—1.5 / Ã—2;
   - the twist reveal: the floor gear, the God Engine under Home, the thaw across the whole map.
 - **Open:**
   - **The greed ending.** Does that save still go on to the far gods, or only into NG+ (GM B9)?
-  - ★ **The thaw.** Does the whole world visibly change (snow melts) in the same save? That's a big art/tech job.
+  - â˜… **The thaw.** Does the whole world visibly change (snow melts) in the same save? That's a big art/tech job.
   - The name: **the Turnover** (GM B8).
 
 ## M8 The Far Gods (after, 18 h+)
 - **Creative goal:** the barrier opens, other God Engines sleep, and the trains roll out past the edge of the world.
 - **Technical objectives:** a new region per far god; bronze keys 100 / 250 / 300 / 350; the Governor idle upgrade.
-- **Open:** ★ How many far gods, and is each a new map? It's out of scope until M7 is real.
+- **Open:** â˜… How many far gods, and is each a new map? It's out of scope until M7 is real.
 
 ---
 
-## Open questions, ★ first (for 13:15 onwards)
+## Open questions, â˜… first (for 13:15 onwards)
 Sorted by what unblocks the most work first.
-1. ★ **Smelter** (Q1-Q10; the throwaway test result). It unblocks M1's engine, A1, B2 and D3.
-2. ★ **Save/load timing**: right after M1 (Lead pick) or later. It unblocks M2 and M3, and the 30-min test.
-3. ★ **The cold**: a body-warmth meter, or mood only. It changes M1 feel and the HUD.
-4. ★ **Expedition = what in play** (same world further out, or a separate area). It unblocks M2's design.
-5. ★ **The base while he's away** (fights alone / pauses / gets hit harder). M2 and M4.
-6. ★ **Who the Master is**: D, the Apprentice (GM Q1). Story, codex and tutorial text.
-7. ★ **Prologue played or told.** M1 scope.
+1. â˜… **Smelter** (Q1-Q10; the throwaway test result). It unblocks M1's engine, A1, B2 and D3.
+2. â˜… **Save/load timing**: right after M1 (Lead pick) or later. It unblocks M2 and M3, and the 30-min test.
+3. â˜… **The cold**: a body-warmth meter, or mood only. It changes M1 feel and the HUD.
+4. â˜… **Expedition = what in play** (same world further out, or a separate area). It unblocks M2's design.
+5. â˜… **The base while he's away** (fights alone / pauses / gets hit harder). M2 and M4.
+6. â˜… **Who the Master is**: D, the Apprentice (GM Q1). Story, codex and tutorial text.
+7. â˜… **Prologue played or told.** M1 scope.
 8. **Pry bar, not key** (GM Q2). Story text and the face opening.
 9. **Readable at the start: only the how-to plates** (GM Q3). Tutorial.
 10. **Story beats follow the count of faces opened** (GM Q4). Story text.
-11. ★ **The lost ones become the Hands** (GM Q5). M4/M5.
-12. ★ **Hands: how they're ordered, can they die.** M5 design.
-13. ★ **Trains: full signals or simple lines.** M5 size (the biggest system).
-14. ★ **The Deep: real underground layer or a separate scene.** M6 tech.
-15. ★ **The thaw: the whole world changes or not.** M7 art/tech.
+11. â˜… **The lost ones become the Hands** (GM Q5). M4/M5.
+12. â˜… **Hands: how they're ordered, can they die.** M5 design.
+13. â˜… **Trains: full signals or simple lines.** M5 size (the biggest system).
+14. â˜… **The Deep: real underground layer or a separate scene.** M6 tech.
+15. â˜… **The thaw: the whole world changes or not.** M7 art/tech.
 16. **Outposts: blueprints / copy-paste?** M4.
 17. **Doubt as a mechanic** (the town's fear). M6.
-18. **The greed ending → far gods or NG+ only.** M7.
+18. **The greed ending â†’ far gods or NG+ only.** M7.
 19. **Far gods: how many, new maps?** M8.
 20. **Play hours:** Systems v02 = ~18 h; the game-length memo = 16-24 h (8-12 factory + 8-12 fight). Which is the target?
 
 ## What runs after each decision (no dates)
-- **Smelter yes** → Coder 1: smelter + omen/gift cut + recode part 2 engine parts (~2-3 days by the old guess; the test gives a real number). Systems: re-price tech and building costs (~3× more bars).
-- **Fight picks yes** → Coder 2: raiders into the plain-data sim, then the Caller and the ranged raider. LD: turret pads, grey box.
-- **Save/load yes** → Coder 1 after the smelter: save/load + a load test.
-- **Cold yes** → Systems: the warmth rule; UI: the meter; Coder 1: player warmth.
-- **Expedition + base-away yes** → Systems + LD: the M2 design pack (map, Knocker herald fight, base turrets). Coder 2: the boss fight in the Fight Gym first.
+- **Smelter yes** â†’ Coder 1: smelter + omen/gift cut + recode part 2 engine parts (~2-3 days by the old guess; the test gives a real number). Systems: re-price tech and building costs (~3Ã— more bars).
+- **Fight picks yes** â†’ Coder 2: raiders into the plain-data sim, then the Caller and the ranged raider. LD: turret pads, grey box.
+- **Save/load yes** â†’ Coder 1 after the smelter: save/load + a load test.
+- **Cold yes** â†’ Systems: the warmth rule; UI: the meter; Coder 1: player warmth.
+- **Expedition + base-away yes** â†’ Systems + LD: the M2 design pack (map, Knocker herald fight, base turrets). Coder 2: the boss fight in the Fight Gym first.
