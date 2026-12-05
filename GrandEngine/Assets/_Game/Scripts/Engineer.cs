@@ -154,7 +154,7 @@ namespace GrandEngine
             if (Hud.Typing) return;
             dashCd -= Time.deltaTime; dashT -= Time.deltaTime;
             RevLockTick();
-            if (Fight.On && !RevLock && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
+            if (Fight.On && !RevLock && !Raider.KnockedDown(id) && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
             Move();
             Act();
             EngineKeys();
@@ -254,7 +254,7 @@ namespace GrandEngine
 
         void Move()
         {
-            var m = RevLock ? Vector2.zero : In.Move();
+            var m = RevLock || Raider.KnockedDown(id) ? Vector2.zero : In.Move(); // Coder 2 Knocker v2 (spec 3.4): no walking while knocked down
             float yaw = Fight.Blend > 0.5f ? Fight.Yaw : IsoCamera.I ? IsoCamera.I.Yaw : 45f;
             var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
             var right = Quaternion.Euler(0, yaw, 0) * Vector3.right;
