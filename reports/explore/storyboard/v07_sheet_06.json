@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v05_frame_31_S2-19_climbout.png",
+"item": "31",
+"beat": "S2.19 The climb-out",
+"cap": "The Smoke on every horizon; the plume small below.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_31a_S3-1_wallwakes.png",
+"item": "31a",
+"beat": "S3.1 The wall wakes",
+"cap": "Niche after niche of cold white lamps.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_32_S3-3_geartown.png",
+"item": "32",
+"beat": "S3.3 The empty towns",
+"cap": "Human-size doors; nobody ever lived there.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/enemies/en_v02_04_swarf_train_A.png",
+"item": "33",
+"beat": "S3.5-S3.6 Swarf behind the train",
+"cap": "The carpet pours after the train; the Master on the roof.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_33a_S3-5_undertheice.png",
+"item": "33a",
+"beat": "S3.5 Iron roads",
+"cap": "The Line across the lake at night; a vast shadow under the ice.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/enemies/en_v02_08_tender_line.png",
+"item": "33b",
+"beat": "S3.5 The Tender",
+"cap": "Crosses the Line ahead of the stopped train.",
+"tag": "PLAYING"
+}
+]
