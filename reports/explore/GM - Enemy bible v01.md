@@ -230,7 +230,7 @@ Systems checks the fun and the numbers (§6).
    - Falls are flyweights;
    - the Witness is the Governor;
    - Knockers are Ancient-built (old lore said Siphons built them round stolen pistons).
-10. **W1/A1:** only if an ending other than v06's is picked (§7).
+10. **W1/A1:** replaced by the World Engine ending (§7: E1-E5, A1).
 
 ## 6. Systems' fun check: done (`Systems - Enemy roles v01.md`)
 - Taken: the heat rule, the Titan's body and parts fight, the colossal danger window, the train chase, the Whistle without amber, the Stoker rare from raid step 4.
@@ -254,34 +254,62 @@ Systems checks the fun and the numbers (§6).
 
 ---
 
-## 7. Endings (the red-line choice stays; the loss at the crank is now the first Hand, §8)
-**Rule:** brutal; we just survive. Not Frostpunk: no saved city, no hope speech, no green world.
+## 7. The ending: THE WORLD ENGINE (the director's, 12-06; kept rough)
+**Rule:** brutal. Nobody is saved, the world doesn't go green, and the Master is alone. It is option B's image with the old option A's kneeling.
 
-### A. The fire with no priest ★ GM pick
-- **The red-line choice:** the God under Home catches.
-  - **BUT** it doesn't warm the world. It draws heat *in*: across the map, every Wake goes dark at once.
-  - Only the bowl stays warm.
-- **Then (W1):** out in the Smoke, thousands of amber lamps turn toward the bowl and **kneel**. The Rite has a god again, and **you are its priest.**
-- **Stop at the red line:** the Governor's tick slows and it turns away. You are allowed to live. Small.
-- **Push past (overrun):** the ring is wider and the heat greater, **BUT** for the first time the Governor walks toward you. The last shot is its shadow falling over Home.
-- **After (A1):** the open game is the siege that never ends: a warm bowl in a world going dark, everything coming to it.
-- **Why it's ours:** you didn't save anyone. You became what the Ancients were.
+**The one idea:** the map was always one machine, and you have been crawling around inside it.
+- The four arm ends are its **four strokes**, and they match the directions already decided:
+  - N, the Great Grille, is the **intake**;
+  - E, the Crushed Gate, is the **compression** (the squeeze);
+  - S, the Drive Shaft, is the **power** stroke;
+  - W, the Stack Field, is the **exhaust**.
+- The **Stacks** are its cylinders.
+- The **causeways** are the spokes of its flywheel.
+- **The Deep** is its **sump**, the oil pan at the bottom.
+- **Home** is the hub, and the Grand Engine is its **starter**.
+- **Therefore** the Ancients' Rite was never about many gods. It was about starting this one.
 
-### B. The world is the machine
-- The God turns, and the floor's gear tooth (W1) is one tooth of something world-sized.
-- **The ground starts to move.** New craters split open, and the Smoke parts on a land that is travelling somewhere.
-- **After:** survive on a moving world.
-- **Why it's ours:** the myth scale (leviathans). **The risk:** it's big to build and pulls focus from the engine.
+### The beats
+1. **E1 · THEREFORE · The beam** — CUTSCENE (from the last input) — 23:30.
+   - See/hear: the Grand Engine fires its biggest beam straight up. The loudest explosion in the game blows a ring in the Smoke overhead. Then silence.
+   - Feel: release, then *what did I do?*
+2. **E2 · BUT · The world answers** — CUTSCENE.
+   - See/hear: a tremor. Across the map, out of every Stack, a **giant piston** rises, slowly, and falls. At the ends, the Grille breathes in, the Gate squeezes, the Drive Shaft turns, and the Stack Field exhales.
+   - Feel: awe and dread at once.
+3. **E3 · THEREFORE · The ground turns** — PLAYING (you can only stand and look) — ~30 s.
+   - See/hear: the bowl begins to rotate under your feet. The causeways sweep past like spokes, and the floor-gear teeth (the old W1 picture) mesh.
+   - Feel: very small.
+4. **E4 · THEREFORE · The pull-back** — CUTSCENE.
+   - See/hear: the camera rises through the hole in the Smoke until the whole map is one Engine: a hub, four arms, rows of cylinders, the sump below.
+     - **The Tender** walks its old causeway into the Grille: the fuel wagon is feeding the intake again.
+     - **The Witness** stands at the top, the mountain-shape now plainly the **Governor** of the world engine, its flyweights spinning up.
+   - Feel: revelation.
+5. **E5 · BUT · They kneel** — CUTSCENE.
+   - See/hear: every servant in the world kneels: thousands of amber lamps in the Smoke, the Knockers at their stones, the Hands on your walls beside the empty slot with the handprint. Then the camera comes all the way down to the one figure still standing: you, at the lever.
+   - Feel: grief and unease.
+6. **A1 · THEREFORE · After** — PLAYING.
+   - Do: walk out onto a world that never stops turning. The cold stays; the sky is torn but grey.
 
-### C. Another Burnout
-- **Push past:** the bowl becomes a new crater, and you walk out of it as the last servant of a fire you killed. The game restarts as NG+, with you as the legend in the carvings (L1's fresh carving was you).
-- **Stop:** the God barely turns; a little heat, nothing more; you endure.
-- **Why it's ours:** the loop of the Rite. **The risk:** it may read as a punishment for playing.
+### Kneel to whom?
+1. **To the Engine** ★ GM pick (the Lead's lean).
+   - They all face the hub, which means *past you*. You're the small figure standing between them and it.
+   - The last shot never says whether you are its **priest** (the one who keeps the Rite) or its **fuel** (the next thing it eats).
+   - It's the strongest because it stays open, and it keeps the Silent Hill tone.
+2. **To you.** They face the Master, the new priest.
+   - It's clearer. **BUT** it says you won, and the director wants "we just survive".
 
-**The pick: A.**
-- It reuses everything we built: the kneeling, the Governor, the Wakes.
-- It keeps the red line meaningful.
-- It turns the open world into "survive what you woke".
+### What the red-line choice still changes (fits Systems' `Final push v02`)
+- **The push is a 6-min Turnover bar.** You rev into the red to fill it while seven waves pull you off the lever. The first Hand's crank (F3) comes at ~3:00. Its lamp goes out at ~5:30, but the 40 s cutscene (F6) plays **after** the beam, so the push never stops.
+- **The choice lives in the last 20 s:**
+  - **Push past:** hold step 8 through the hidden limit. You get a bigger beam, the overrun ending (the Governor's flyweights tear loose, another Burnout begins), and a harder open game. You also risk a final stall.
+  - **Stop (governed):** let off before the limit. The strokes stay slow and steady, and the open game starts at its normal level.
+- **Failing never ends the game.** A failed Turnover scars the faces (repair = 25% of the Fittings' materials), and you try again.
+  - This fits the story: the Rite is repetition, and the Ancients failed it once.
+  - Each scar shows on the face like a new carving.
+- **Systems' option for the Lead:** one Ladle climbs out at 4:30 as the push's Titan.
+
+### The open game in one line
+You keep a world-sized engine running and fed as it turns: every stroke sweeps the map as weather and raids, the far cylinders are cold God Engines still to wake, and nothing ever warms.
 
 ---
 
@@ -298,7 +326,7 @@ Systems checks the fun and the numbers (§6).
 - **P3 · BUT · The kneeler** — MIXED — 0:06.
   - Do: at a shrine on the road, a small rusted machine kneels frozen, holding up a **sealed flask**: an offering it never delivered. Take it (a locked item).
   - Feel: a gift from no one.
-  - **Who made the flask:** the Ancients. It is the priming charge for the Grand Engine, and the kneeler froze carrying it. **You finish its walk.** That plants ending A: from the first minutes, you are doing a servant's duty.
+  - **Who made the flask:** the Ancients. It is the priming charge for the Grand Engine, and the kneeler froze carrying it. **You finish its walk.** That plants the ending: from the first minutes, you are doing a servant's duty.
 - **P4 · BUT · The lamps** — PLAYING (run, hide) — 0:07.
   - Do: amber lamps come down the posts, many of them; stay out of their light. They pass, kneel at the shrine, and strip the kneeler bare.
   - Feel: panic; the first Siphons, unexplained.
@@ -345,10 +373,10 @@ Systems checks the fun and the numbers (§6).
   - Feel: grief.
 - **The Lead's lean holds, and the GM adds the handprint and the copied rhythm.** Together they make the loss *yours*: it's the one thing that learned from you.
 
-### Does ending A still land with nobody to lose? Yes, harder.
+### Does the ending still land with nobody to lose? Yes, harder.
 - The loss happens just before, in F6.
-- **W1:** every Hand on your walls turns and kneels to you. **Beside them, the empty slot with the handprint where the first one stood.** Out in the Smoke, thousands of amber lamps kneel too.
-- You are the priest of a machine religion, and the only person in the world.
+- **E5:** every Hand on your walls kneels. **Beside them, the empty slot with the handprint where the first one stood.** Out in the Smoke, thousands of amber lamps kneel too.
+- You are the only person in the world, standing among things that kneel (§7).
 
 ### What changes in v06 (proposal; v06 is not rewritten yet)
 **Beats:**
