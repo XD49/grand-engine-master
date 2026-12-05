@@ -160,3 +160,4 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - Art told to HOLD the engine shots until the director picks; non-engine Prologue shots go ahead.
 - Director rule: NO new enemy images (he may redesign the enemies). New pictures = Master and/or engine only. Enemy cards keep the old images as placeholders or get a rough frame. Art + GM told. Engine pick still open.
 - Coder 1 C4 P3 done: be62e5ea on coder1/c4-d3 (tests 60/0, tutorial PASS, bot 20: 6 ships, raid 1 lost 12/13). Lead review OK. QA asked to test the branch head after knocker-v2. Merge on PASS.
+- Art: Prologue e65-e67 made (reports/art/codex/story/, uncommitted), GM check pending; e68 held for the engine pick. e67 (ambush) has newly drawn enemies, made before the no-enemy rule reached Art: not for the board, the card keeps the old placeholder. Finish question (raw low-poly base vs office 16-colour pass) sent to the director with e65 A/B.
