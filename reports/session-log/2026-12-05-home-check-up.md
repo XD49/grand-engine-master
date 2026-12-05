@@ -229,3 +229,7 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 
 ## World plan C to scale v03 (ideation)
 - Director: the Grand Engine must be at the world centre (0,0). Redrawn: Cold Smoke circle R 2.5 km centred on Home; crater R 1.2 km centred 660 m east; arms 660 m; west rim 540 m; east rim 1.86 km, then only 640 m to the smoke. v02 had the world centred on the crater (wrong).
+
+## Director idea: God Engine spans the map + random crater per seed (ideation)
+- Director: our engine on top of the God Engine hub; the 4 arms span 5 km total (whole map, giant cylinders); the crater is random per map but always contains the Grand Engine, with rules (the rim never closer than X m); the outer edge stays a circle.
+- Lead sketch: 3 seeds (A ok, B rejected for a rim at 372 m < 450 m, C ok); rules shown: rim >= 450 m from Home, crater inside a 2 km circle. Lead feedback + open questions in chat (Drive End / near rim direction, R1 = our own arm ends?).
