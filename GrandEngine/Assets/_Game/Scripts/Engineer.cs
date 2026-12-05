@@ -154,7 +154,7 @@ namespace GrandEngine
             if (Hud.Typing) return;
             dashCd -= Time.deltaTime; dashT -= Time.deltaTime;
             RevLockTick();
-            if (Fight.On && !RevLock && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
+            if (Fight.On && !RevLock && !Raider.KnockedDown(id) && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
             Move();
             Act();
             EngineKeys();
