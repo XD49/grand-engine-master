@@ -51,3 +51,6 @@ Coder 2, Sat 5 Dec 2026. Branch `coder2/evo-ammo`, cut from main 9ee68380. **Not
 
 ## Files
 `Fight.cs`, `Raider.cs`, `Gleaner.cs`, `HudFight.cs`, `FightGym.cs` (all mine). No shared files.
+
+## Update 12-05 14:15: 1 iron bar = 1 clip
+The director picked **1 iron bar -> 1 clip**. `clip_iron_bars` is now 1 (code default and knobs.csv). Raid 1's ~10 extra clips now cost about 10 iron bars, roughly 15-20% of the iron to that point, inside the spec's 15-30%.
