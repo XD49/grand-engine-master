@@ -226,3 +226,6 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - Director: redo with the Coder limits (circular edge, Grand Engine at 0,0), to scale.
 - Proposed numbers: crater R 1.5 km, centred 825 m east of Home; Cold Smoke R 2.5 km on the same centre (world 5 km); God Engine arms 825 m x 60 m with heads every 165 m; west rim 675 m from Home; forest 150-300 m; Outskirts to ~600 m.
 - Inset shows Home at true size (Gasket 147 m, heat R50-110, ore rings). reports/explore/Lead - World plan C to scale v02.png. Not locked.
+
+## World plan C to scale v03 (ideation)
+- Director: the Grand Engine must be at the world centre (0,0). Redrawn: Cold Smoke circle R 2.5 km centred on Home; crater R 1.2 km centred 660 m east; arms 660 m; west rim 540 m; east rim 1.86 km, then only 640 m to the smoke. v02 had the world centred on the crater (wrong).
