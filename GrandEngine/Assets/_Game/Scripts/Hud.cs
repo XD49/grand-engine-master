@@ -18,6 +18,7 @@ namespace GrandEngine
         public static bool OverUI(Vector2 mouse)
         {
             if (In.FakeMouseWorld.HasValue) return false; // the bot clicks the world
+            if (Dragging) return true; // C4 P1: a slot is being dragged
             var p = new Vector2(mouse.x, Screen.height - mouse.y);
             foreach (var r in uiRects) if (r.Contains(p)) return true;
             return false;

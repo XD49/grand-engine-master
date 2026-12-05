@@ -377,6 +377,14 @@ namespace GrandEngine
         public static bool CanMake(Recipe r) => Engineer.I && Plan(r, Inventory(), new List<Recipe>(), 0);
         // How many steps a click would queue (1 = you have everything)
         public static int Steps(Recipe r) { var p = new List<Recipe>(); return Plan(r, Inventory(), p, 0) ? p.Count : 0; }
+        // C4 P1: how many times the recipe can be made now from what you carry (missing parts made on the way), up to cap
+        public static int CountCanMake(Recipe r, int cap)
+        {
+            if (!Engineer.I || r == null) return 0;
+            var inv = Inventory(); var p = new List<Recipe>(); int n = 0;
+            while (n < cap) { p.Clear(); if (!Plan(r, inv, p, 0)) break; n++; }
+            return n;
+        }
 
         public static bool Add(Recipe r)
         {
@@ -443,6 +451,37 @@ namespace GrandEngine
         {
             BKind[] d = { BKind.Belt, BKind.Inserter, BKind.Chest, BKind.Splitter, BKind.Drill, BKind.BigDrill, BKind.Assembler, BKind.Forge, BKind.Wall, BKind.Lab }; // v8: the wall takes the combo arm's slot (combos are off); 9F: the forge takes the rack's
             for (int i = 0; i < 10; i++) Slot[i] = (int)d[i];
+            // C4 P1 (spec 10 v05): row 2, iso only, player-filled; starts with the first five buildings
+            BKind[] d2 = { BKind.Belt, BKind.Inserter, BKind.Drill, BKind.Smelter, BKind.Chest };
+            for (int i = 0; i < 10; i++) Row2[i] = i < d2.Length ? (int)d2[i] : -1;
+            Held2 = -1;
+        }
+
+        public static readonly int[] Row2 = new int[10];
+        public static int Held2 = -1; // the row-2 slot whose item is in hand, -1 = none (row 1's highlight is off while set)
+
+        public static void Set2(int i, BKind k)
+        {
+            if (!InM1(k)) return;
+            for (int j = 0; j < 10; j++) if (Row2[j] == (int)k) Row2[j] = -1;
+            Row2[i] = (int)k;
+            Telemetry.Log("row2_set", "slot", (i + 1) % 10, "kind", k.ToString());
+        }
+
+        // a row-2 slot can go in the hand: unlocked or in stock (the smelter has no hand recipe in P1: only with stock)
+        public static bool Pick2(int i)
+        {
+            int k = Row2[i]; if (k < 0 || !InM1((BKind)k)) return false;
+            if ((BKind)k == BKind.Smelter) return GameState.Stock[k] > 0;
+            return Tech.Unlocked[k] || GameState.Stock[k] > 0;
+        }
+
+        public static void Clear2(int i)
+        {
+            if (Row2[i] < 0) return;
+            Telemetry.Log("row2_clear", "slot", (i + 1) % 10, "kind", ((BKind)Row2[i]).ToString());
+            Row2[i] = -1;
+            if (Held2 == i) Held2 = -1;
         }
 
         // Spec 9F (locked, director 2026-12-02, card ui-hotbar-icons-m1): the Rack and the Combo arm are out of the hotbar and the

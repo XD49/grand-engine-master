@@ -264,7 +264,8 @@ namespace GrandEngine
             float maxW = Mathf.Min(900 * s, W - 2 * 340 * s);
             float bw = Mathf.Min(st.CalcSize(new GUIContent(body)).x, maxW - capW - (cap != null ? 12 * s : 0));
             float total = capW + (cap != null ? 12 * s : 0) + bw;
-            float x = W / 2 - total / 2, y = 918 * s;
+            float up = IsoCamera.Third ? 0f : 76 * s; // C4 P1: in iso the hotbar has two rows, the band sits over them
+            float x = W / 2 - total / 2, y = 918 * s - up;
             if (cap != null)
             {
                 var kr = new Rect(x, y + 6 * s, capW, 28 * s);
@@ -275,7 +276,7 @@ namespace GrandEngine
             // a soft shadow behind the words so they read on bright ground
             st.clipping = TextClipping.Clip;
             Shadowed(new Rect(x, y, bw, 40 * s), body, st);
-            if (progress > 0f) Fill(new Rect(x, 956 * s, bw * Mathf.Clamp01(progress), 3 * s), progC);
+            if (progress > 0f) Fill(new Rect(x, 956 * s - up, bw * Mathf.Clamp01(progress), 3 * s), progC);
         }
 
         // the build label at the cursor: "8 belts   R rotate", or the error in danger red for 1.5 s.

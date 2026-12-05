@@ -35,6 +35,9 @@ namespace GrandEngine
             return Vector2.ClampMagnitude(new Vector2(x, y), 1f);
         }
 
+        // C4 P1: Shift picks from row 2 (Shift + 1-0); the bot never holds it
+        public static bool ShiftHeld { get { var k = Keyboard.current; return k != null && (k.leftShiftKey.isPressed || k.rightShiftKey.isPressed); } }
+
         public static bool Held(K key) { if (FakeHeld.Contains(key)) return true; var c = Ctl(key); return c != null && c.isPressed; }
         public static bool Down(K key) { if (fakeDown.TryGetValue(key, out var f) && f == Time.frameCount) return true; var c = Ctl(key); return c != null && c.wasPressedThisFrame; }
 
