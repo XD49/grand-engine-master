@@ -139,3 +139,21 @@ The director wants a category page first, as in Factorio and Minecraft.
 - **The top bar** has room left for a search box ("search (later)", dashed) and keeps "Only what I can make [C]".
 - **Clips:** 1 iron bar → 1 clip (10 rounds), the director's yes. The hover plate shows "You can make 36".
 - **The PACK stays one tab.**
+
+## 10. v05 (5 Dec, director 15:14): iso row 2 is a second shortcut row the player fills
+This replaces §4's auto building palette. The MAKE tabs (v04) and the held-item line (pick 2) stay as they are.
+- **Pictures** (made by `tools/ui-mockups/c4_v05.py`):
+  - `UI Designer - C4 iso row2 drag v05.png`: iso with TAB open, dragging a Splitter onto row-2 slot 6.
+  - `UI Designer - C4 iso row2 in hand v05.png`: iso with TAB closed. Row-2 slot 4 is clicked, and the Smelter ghost is in hand.
+- **Row 2** has 10 slots of 68 px, the same as row 1, on one D1 plate 8 px from the bottom. Row 1 moves up to y 928, and the held-item line sits at y 886.
+  - It is labelled "ROW 2 · Shift + 1-0" on the left. Shift + 1-0 picks a slot from the keyboard (proposed).
+- **TAB open:** drag any pack item onto a row-2 slot: a building, the gun or a consumable.
+  - The slot becomes a shortcut, and the item stays in the pack.
+  - The count is the pack total; 0 shows dim and the slot keeps its place.
+  - Dragging onto a filled slot replaces the shortcut. Dragging a slot out of the row clears it.
+- **TAB closed:** clicking a row-2 slot puts that item in your hand. Row 1 is not touched; its highlight just goes off while a row-2 item is held.
+  - The held-item line and the cursor label follow what is in hand ("Smelter x2  [R] rotate").
+  - Esc empties the hand.
+- **My picks:**
+  1. **Row 2 starts pre-filled** with the starter buildings (Belt, Inserter, Drill, Smelter, Chest), and the player rearranges it. An empty row teaches nothing the first time you enter iso to build.
+  2. **Row 2 shows only in iso.** Third person keeps the one low hotbar (the HUD v1 lock, and a clean screen in fights). The row and its contents are kept, and come back next time you switch to iso.
