@@ -36,6 +36,7 @@ namespace GrandEngine
                 Pos[k] = centre + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * rr; Pos[k].y = 0f;
                 Vel[k] = Vector3.zero; Hp[k] = MaxHp; AtkT[k] = Random.Range(0f, 1f); Flash[k] = 0f; Phase[k] = Random.value * 10f;
             }
+            SwarmRunner.Ensure(); // the game has no Gym runner: this is what makes a raid's swarm move
             Telemetry.Log("swarm_spawn", "n", n, "alive", Count);
         }
 
@@ -180,10 +181,14 @@ namespace GrandEngine
         }
     }
 
-    // Ticks and draws the swarm once a frame. Lives on the Fight Gym root (the map swap destroys it with the scene).
+    // Ticks and draws the swarm once a frame. The Fight Gym adds one to its root; in the game Swarm.SpawnArc calls Ensure()
+    // (raid 1's pack, a Caller's call), which makes one if none is live. Only one ever ticks. The scene swap destroys it.
     public class SwarmRunner : MonoBehaviour
     {
-        void OnDestroy() => Swarm.Clear();
-        void Update() { Swarm.Tick(Time.deltaTime); Swarm.Draw(); }
+        static SwarmRunner I;
+        public static void Ensure() { if (!I) new GameObject("SwarmRunner").AddComponent<SwarmRunner>(); }
+        void Awake() { if (!I) I = this; }
+        void OnDestroy() { if (I == this) { I = null; Swarm.Clear(); } }
+        void Update() { if (!I) I = this; if (I != this) return; Swarm.Tick(Time.deltaTime); Swarm.Draw(); }
     }
 }
