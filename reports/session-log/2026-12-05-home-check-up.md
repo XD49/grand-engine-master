@@ -233,3 +233,10 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 ## Director idea: God Engine spans the map + random crater per seed (ideation)
 - Director: our engine on top of the God Engine hub; the 4 arms span 5 km total (whole map, giant cylinders); the crater is random per map but always contains the Grand Engine, with rules (the rim never closer than X m); the outer edge stays a circle.
 - Lead sketch: 3 seeds (A ok, B rejected for a rim at 372 m < 450 m, C ok); rules shown: rim >= 450 m from Home, crater inside a 2 km circle. Lead feedback + open questions in chat (Drive End / near rim direction, R1 = our own arm ends?).
+
+## 19:30 World map detail v01 (ideation, not locked)
+Director: crater in ANY direction (answer to the west question). Asked for a detailed map with two new biomes (the Cylinders/Heads, the Origin of the explosion), forest, realistic water, the far side of the crater, the far side outside (settlements), linked to progression.
+Made reports/explore/Lead - World map detail v01.png (tools/art2d/world_map_detail_v01.py). Example seed: blast on the north arm Head 1, near rim 577 m, far rim 1.7 km.
+Proposed (working names): the Blowout (origin, split cylinder = central peak), the Deep inside it, the Pan (crater lake round the peak, warm, steams), the Overflow (rim gap waterfall), arm causeway over the Pan, the Firewall (far wall, tallest, ice falls, tribe facing temples), the Heads (bare inside, mounds outside), climb-out up the South Head through the rim, the Flats (outside steppe, camps on arm roads), Slag Fields (debris past the far rim), uncle's hold on the last north Head, coolant springs, Cold Smoke.
+Water: rim sends outside rivers away; inside drains to the Pan; warmth + wind shelter = forest inside, bare steppe outside; Home stays cold.
+Progression: Prologue Flats -> fall in; S1 Home+Outskirts 0-550 m; S2 crater floor, ends climb-out; S3 outside; S4 far side, wake the engine. Waiting on the director.
