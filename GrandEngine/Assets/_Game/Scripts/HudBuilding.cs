@@ -26,7 +26,7 @@ namespace GrandEngine
             return Vector3.Distance(new Vector3(p.x, 0, p.z), new Vector3(bp.x, 0, bp.z)) <= Reach;
         }
 
-        static string KindName(Building b) => b is EngineDock ? "THE GRAND ENGINE" : b.kind == BKind.BigDrill ? "BIG DRILL" : GameState.BNames[(int)b.kind].Replace(" x10", "").ToUpper();
+        static string KindName(Building b) => b is EngineDock ? "THE GRAND ENGINE" : b.kind == BKind.BigDrill ? "BIG DRILL" : GameState.BNames[(int)b.kind].Replace(" x2", "").ToUpper();
 
         void BuildingWindow(float s, float W, float H)
         {
@@ -114,11 +114,11 @@ namespace GrandEngine
         // v7.5 lab window: stock, research speed, what the next research needs
         void LabWindow(Lab lab, Engineer en, bool reach, float s, float x, ref float y, float w)
         {
-            GUI.Label(new Rect(x, y, w, 24 * s), $"Research speed x{Tech.Speed:0.0}  ({Lab.Working} lab{(Lab.Working == 1 ? "" : "s")}, +{Tech.LabBoost * 100:0}% each)", small); y += 26 * s;
+            GUI.Label(new Rect(x, y, w, 24 * s), $"Research: {Tech.Speed:0} unit{(Tech.Speed == 1 ? "" : "s")} at a time  ({Lab.Working} lab{(Lab.Working == 1 ? "" : "s")}, {Tech.UnitsPerLab} each)", small); y += 26 * s;
             var now = Tech.Active; var next = Tech.Waiting;
             string st = now != null ? $"Researching {now.name}  {Tech.ActiveProgress * 100:0}%" : "Not researching.";
             if (next != null) st += $"   Next: {next.name} needs {Tech.CostText(next, true)}";
-            else if (now == null) st += "   Queue research in the tech tree (T); it starts when the labs hold its parts.";
+            else if (now == null) st += "   Pick research in the tech tree (T). Each unit eats its plugs (and cams) from a lab as it starts.";
             GUI.Label(new Rect(x, y, w, 44 * s), st, small); y += 48 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), "Inside (click to take back)", small); y += 26 * s;
             var pick = ItemRow(lab.items, s, x, ref y, w, "Empty.", "take");

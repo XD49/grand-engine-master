@@ -26,7 +26,7 @@ namespace GrandEngine
         readonly List<string> built = new List<string>();
         int[] want = new int[Ore.All.Length];
 
-        static readonly string[] Wishlist = { "drills", "inserters", "belts", "automation", "labs", "capacity1", "refining1", "queue1", "smelt1", "logistics", "capacity2", "electronics", "labspeed1", "deepdrill", "refining2", "fastbelts", "sockets2", "tolerance1", "fasthands", "capacity3", "tolerance2", "refining3", "optics" };
+        static readonly string[] Wishlist = { "drills", "inserters", "belts", "automation", "slot2", "longburn1", "logistics", "electronics", "slot3", "labspeed1", "deepdrill", "tolerance1", "fastbelts", "longburn2", "fasthands", "tolerance2", "slot4", "longburn3", "optics", "tolerance3" }; // smelter phase 2 tree
 
         public static BotPlayer Run(float speed, float minutes)
         {
@@ -136,8 +136,9 @@ namespace GrandEngine
             Finished = true;
             StopAllCoroutines(); In.FakeClear(); Time.timeScale = 1f;
             var sh = Shift.I;
+            Note($"BOT FIGHT: priority targets (Caller/ranged) {priorityPicks}, Swarmling turns {swarmTurns}, Swarm kills {Swarm.Kills}");
             if (Continuous) { forgedTotal = E.SmeltBars; Note($"SMELTER: ships {E.SmeltShips}, melts {E.SmeltMelts}, bars {E.SmeltBars}, coal {E.SmeltCoal}, cranks {cranks} ({(cranks > 0 ? crankTaps / cranks : 0)} taps, {(cranks > 0 ? crankSecs / cranks : 0):0} s each), stage now {E.Stage}"); }
-            Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}, integrity {GameState.Integrity:0}");
+            Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, keys fed {keysFed}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}, integrity {GameState.Integrity:0}");
             Note(Pacing.PaceLine());
             Note($"FIGHT: raids {Fight.Raids}, breaches won {Fight.Breaches} failed {Fight.BreachFails}, sides open {Fight.OpenCount}, kills {Fight.Kills}, stolen {Fight.Stolen} ore (of {Surges.Strikes} strikes), downs {Fight.Downs}, buildings broken {Fight.Broken}, engine bites {Fight.Bites}, cracked {Fight.Cracked:0.0}%, defend trips {defends}, raids held/lost {Fight.Held}/{Fight.Lost}, gun hits {hits}/{shots} ({(shots > 0 ? 100f * hits / shots : 0):0}%), tier 1 complete {(Fight.Tier1Done ? "yes" : $"no ({Fight.Tier1Left()} left)")}, strikes called {StrikeCall.Called} (short/clean/perfect/over {StrikeCall.Results[0]}/{StrikeCall.Results[1]}/{StrikeCall.Results[2]}/{StrikeCall.Results[3]}) kills {StrikeCall.Kills}, stored {StrikeCall.Stored.Count}");
             Note($"DIRECTOR: raids {Director.RaidCount}, strain in band {100f * Director.BandShare:0}% of the time, held waves {Director.HeldWaves}, strays {Director.Strays}, haul {Director.Haul:0}; nests made {Nest.Made} killed {Nest.Killed} (first seen {(Nest.FirstSeenAt < 0 ? "never" : (Nest.FirstSeenAt / 60f).ToString("0.0") + " min")}), nest trips {nestTrips}, hold trips {holdTrips}, ship re-presses {stuckPresses}; stroke unlocked {StrikeCall.Unlocked}, charge {StrikeCall.Charge * 100f:0}%; bot think {thinkTotal / 60f:0.0} min");
@@ -169,6 +170,9 @@ namespace GrandEngine
                 // 1. burn when the engine is ready
                 if (Continuous) { if (TendReady()) { yield return Tend(); continue; } } // smelter: crank / light / charge + ship
                 else if (E.State == EngineState.Idle && ReadyToBurn() && !BuildFirst()) { yield return Burn(); continue; }
+                // 1'. smelter phase 2: research eats keys from lab stock only, so carry the plugs (and cams) to a lab
+                // (bot20 15-08: below the hopper/spill steps the 10 plugs waited 12.0 -> 16.2 min in the pocket next to an empty lab)
+                if (FeedReady(out var flab, out var fkey)) { yield return FeedLab(flab, fkey); continue; }
                 // 1a. R1c: keep the engine fed. Raw ore we carry goes in the hopper before it becomes research parts.
                 if (HopperLow() && CarriedRawForEngine() > 0 && Time.time >= feedBlockT) { yield return LoadEngine(true); continue; }
                 // 1a'. copper we carry goes in before anything else while copper bars are short (any tier)
@@ -185,6 +189,10 @@ namespace GrandEngine
                     if (!Building.Live(oc) && Building.Live(outChest) && outChest.items.Contains(sb2)) oc = outChest;
                     if (Building.Live(oc)) { Status = "taking bars for research"; yield return TakeAll(oc); continue; }
                 }
+                // 2a'. phase 2 (bot20 14-41: the chamber sat empty from 14 to 20 min while the bot made and fed single plugs): coal first
+                if (Continuous && E.Running && E.Count + En.CountOf(OreType.Coal) < Knobs.GetI("bot_charge_coal", 6)) { yield return Gather(); continue; }
+                // bot20 14-55: the chamber ran 4 -> 0 in BONUS while the bot carried 9 coal (it loads only when it charges): top it up
+                if (Continuous && E.EverLit && E.Count < Knobs.GetI("bot_chamber_min", 4) && En.CountOf(OreType.Coal) > 0 && Time.time >= coalTopT) { coalTopT = Time.time + 10f; Status = "topping up the coal"; yield return LoadEngine(); continue; }
                 // 3. craft research parts and buildings we can make right now
                 if (CraftSomething()) { yield return WaitCraft(); continue; }
                 // 4. place what we have in stock
@@ -197,7 +205,7 @@ namespace GrandEngine
 
         bool coalLine, oreLine, outputLine;
         int[] wantBuild = new int[Ore.All.Length], holdBuild = new int[Ore.All.Length]; float feedBlockT; // R1c: raw ore held back for the next building only
-        bool HopperLow() => Tech.Done.Contains("automation") && Open && !E.QueueFull && E.ForgeIn < GameState.Hopper / 2;
+        bool HopperLow() => (Continuous || Tech.Done.Contains("automation")) && Open && !E.QueueFull && E.ForgeIn < GameState.Hopper / 2;
         int CarriedRawForEngine() => Mathf.Max(0, Have(OreType.Iron) - holdBuild[(int)OreType.Iron]) + Mathf.Max(0, Have(OreType.Copper) - holdBuild[(int)OreType.Copper]);
         bool ReadyToBurn()
         {
@@ -214,6 +222,49 @@ namespace GrandEngine
         {
             foreach (var n in Tech.Queue) { bool ready = true; foreach (var r in n.req) if (!Tech.Done.Contains(r)) ready = false; if (ready && GameState.Embers >= Tech.EmberCost(n)) return n; }
             return null;
+        }
+        // smelter phase 2: the keys of kind t still to bring for the research in hand (the active one, else the next), one batch at
+        // a time (bot_key_batch, at most what the labs hold), minus what the labs hold now. The carry is counted by the callers.
+        int KeysWanted(OreType t)
+        {
+            var n = Tech.Active ?? NextResearch(); if (n == null) return 0;
+            int left = Tech.KeyCount(n, t);
+            if (n == Tech.Active) for (int i = 0; i < Tech.UnitsStarted; i++) left -= Tech.KeysForUnit(n, t, i);
+            int batch = Mathf.Min(left, Mathf.Min(Knobs.GetI("bot_key_batch", 10), Mathf.Max(1, Lab.All.Count) * Lab.PerKind));
+            return Mathf.Max(0, batch - Lab.Stock(t));
+        }
+        // the labs are out of keys while research waits on them (then keys come before the next building)
+        bool LabsStarved() => Lab.Working > 0 && (Tech.Active ?? NextResearch()) != null && Lab.Stock(OreType.Plug) + Lab.Stock(OreType.Cam) == 0 && En.CountOf(OreType.Plug) + En.CountOf(OreType.Cam) == 0;
+        // Lead 12-05: keep the labs topped up once there are keys: keys are crafted before a build saves its bars while lab stock + pocket is under a batch
+        bool LabsLow()
+        {
+            if (Lab.Working == 0 || (Tech.Active ?? NextResearch()) == null) return false;
+            foreach (var t in Lab.Packs) { var r = Craft.ForItem(t); if (r != null && r.On && KeysWanted(t) > En.CountOf(t)) return true; }
+            return false;
+        }
+        int keysFed;
+        bool FeedReady(out Lab lab, out OreType key)
+        {
+            lab = null; key = OreType.Plug;
+            foreach (var t in Lab.Packs)
+            {
+                if (En.CountOf(t) == 0) continue;
+                int kw = KeysWanted(t), have = En.CountOf(t);
+                if (have < kw && (Lab.Stock(t) >= Knobs.GetI("bot_key_low", 4) || have < Mathf.Min(Knobs.GetI("bot_key_trip_min", 3), kw))) continue; // a whole batch per trip; a part batch (3+) when the labs run low // a whole batch per trip, unless the labs ran dry
+                float bd = float.MaxValue;
+                foreach (var l in Lab.All) if (Building.Live(l) && l.Powered && l.Accepts(t)) { float d = (l.Centre - En.transform.position).sqrMagnitude; if (d < bd) { bd = d; lab = l; key = t; } }
+                if (lab != null) return true;
+            }
+            return false;
+        }
+        IEnumerator FeedLab(Lab l, OreType t)
+        {
+            Status = "feeding " + Ore.Name(t).ToLower() + "s to a lab";
+            yield return WalkTo(l.Centre, 3f);
+            if (!Building.Live(l)) yield break;
+            int n = Mathf.Min(En.CountOf(t), Lab.PerKind - l.CountOf(t)); if (n <= 0) yield break;
+            Cmds.Put(l.id, t, n, Via.Hand); yield return WaitCmds();
+            keysFed += n; Telemetry.Log("bot_lab_feed", "item", t.ToString(), "n", n, "lab_stock", l.CountOf(t));
         }
         // 07-02: with the whole wishlist queued, cheap techs (capacity1, queue1) started first and ate the parts gathered for automation
         // and labs. The bot queues bot_research_window techs at a time (0 = all) and adds the next as each lands.
@@ -236,7 +287,7 @@ namespace GrandEngine
             want = new int[Ore.All.Length];
             var items = new Dictionary<OreType, int>();
             var n = NextResearch();
-            if (n != null && Tech.Active == null || (n != null && Tech.Active != null && Tech.ActiveProgress > 0.5f)) foreach (var t in Tech.PartsCost(n)) items[t] = (items.TryGetValue(t, out var k) ? k : 0) + 1;
+            foreach (var t in Lab.Packs) { int kw = KeysWanted(t); if (kw > 0) items[t] = kw; } // phase 2: keys for the research in hand, a batch at a time
             var bk = NeededKind();
             if (bk.HasValue) foreach (var t in Craft.For(bk.Value).ins) items[t] = (items.TryGetValue(t, out var k) ? k : 0) + 1;
             // R1c: the building's share alone, so feeding the engine never eats a planned building
@@ -343,8 +394,9 @@ namespace GrandEngine
             if (cu2 != null) plans.Add(new Plan { name = "second copper drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => true, act = () => ChestDrill(cu2) });
             var coal2 = VeinFor(OreType.Coal, false, coal);
             if (coal2 != null) plans.Add(new Plan { name = "second coal drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => true, act = () => ChestDrill(coal2) });
+            plans.Add(new Plan { name = "a lab in the power field", kinds = new[] { BKind.Lab }, ok = () => Tech.Unlocked[(int)BKind.Lab] && Power.HeatR > 0f, act = () => Labs(1) }); // phase 2: research needs a lab (after the drills: bars build them now, bot20 14-33 starved)
             plans.Add(ExtraDrill("third iron drill to a chest", OreType.Iron));
-            plans.Add(new Plan { name = "two labs in the power field", kinds = new[] { BKind.Lab, BKind.Lab }, ok = () => Tech.Unlocked[(int)BKind.Lab], act = () => Labs() });
+            plans.Add(new Plan { name = "second lab in the power field", kinds = new[] { BKind.Lab }, ok = () => Tech.Unlocked[(int)BKind.Lab], act = () => Labs(2) });
             // R1c: the tier-1 factory. Gears from engine bars, more iron, then circuits.
             plans.Add(new Plan { name = "gear assembler line", kinds = new[] { BKind.Inserter, BKind.Assembler, BKind.Belt, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Assembler] && Building.Live(outChest) && AsmLayout() != null, skip = () => Building.Live(outChest) && AsmLayout() == null, act = () => GearLine() });
             plans.Add(ExtraDrill("fourth iron drill to a chest", OreType.Iron));
@@ -541,16 +593,22 @@ namespace GrandEngine
         Chest outChest;
         readonly List<Chest> outChests = new List<Chest>(); // P2: the iron and copper zone chests (outChest is the centre one)
         Chest FullestOut() { Chest b = outChest; foreach (var c in outChests) if (Building.Live(c) && (!Building.Live(b) || c.items.Count > b.items.Count)) b = c; return b; }
-        IEnumerator Labs()
+        IEnumerator Labs(int upto)
         {
-            int placed = 0;
-            for (int z = B - 2; z >= B - 14 && placed < 2; z--)
-                for (int x = -10; x <= 10 && placed < 2; x++)
+            int placed = Lab.All.Count;
+            var keepOff = FeedSpots(); keepOff.Add(EngineSpot()); // bot20 14-55: the lab went on the coal spot (-9,-26), the bot could not reach the fuel mouth and the chamber sat empty 12-20 min
+            float keepM = Knobs.Get("bot_lab_keep_off_m", 3.5f);
+            for (int z = B - 2; z >= B - 14 && placed < upto; z--)
+                for (int x = -10; x <= 10 && placed < upto; x++)
                 {
                     var t = new Vector2Int(x, z);
                     if (!Grid.Free(t) || !Power.Covers(Grid.ToWorld(t))) continue;
                     bool clear = true; for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (!Grid.Free(t + new Vector2Int(dx, dz))) clear = false;
                     if (!clear) continue;
+                    var tw = Grid.ToWorld(t); bool nearSpot = false; foreach (var s in keepOff) { var d = s - tw; d.y = 0; if (d.magnitude < keepM) nearSpot = true; }
+                    if (nearSpot) continue;
+                    bool zoneOk = true; for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (Layout.ZoneSays(BKind.Lab, t + new Vector2Int(dx, dz)) != null) zoneOk = false;
+                    if (!zoneOk) continue; // bot20 15-03: the centre bay takes only low parts, all 3 lab clicks were refused
                     yield return Place(BKind.Lab, t, 0); placed++; x += 2;
                 }
             Note($"labs working: {Lab.Working}, research speed x{Tech.Speed:0.0}");
@@ -676,24 +734,26 @@ namespace GrandEngine
             if (Craft.Queue.Count > 0) return false;
             // v8: a ready build plan comes before the next research (else research can eat the iron forever)
             var k0 = NeededKind();
+            // Lead 12-05 (research >= 3 by 20 min, no cost changes): while a lab waits on keys they come before the next build
+            if (Knobs.GetI("bot_keys_first", 1) == 1 && LabsLow() && CraftKey()) return true;
             if (k0.HasValue && Craft.CanMake(Craft.For(k0.Value))) { Cmds.CraftAdd(Craft.For(k0.Value)); Status = "crafting " + k0.Value; return true; }
-            if (k0.HasValue && !RawOnly(Craft.For(k0.Value))) return false; // save the bars for the build; Gather() fetches what it needs
+            if (k0.HasValue && !RawOnly(Craft.For(k0.Value)) && !LabsLow()) return false; // save the bars for the build (unless the labs sit empty); Gather() fetches what it needs
             // a raw-ore build (drill, inserter, chest, belt) doesn't share inputs with research (gears, bars): research crafts on meanwhile
-            var n = NextResearch();
-            if (n != null && (Tech.Active == null || Tech.ActiveProgress > 0.5f))
-            {
-                var need = new Dictionary<OreType, int>();
-                foreach (var t in Tech.PartsCost(n)) need[t] = (need.TryGetValue(t, out var v) ? v : 0) + 1;
-                foreach (var kv in need)
-                {
-                    if (En.CountOf(kv.Key) >= kv.Value) continue;
-                    var r = Craft.ForItem(kv.Key);
-                    if (r != null && RawOnly(r)) continue; // bars come from the engine (Systems 12-02); hand-smelting starved the burns (bot25 05-34: 3 in 25 min)
-                    if (r != null && Craft.CanMake(r)) { Cmds.CraftAdd(r); Status = "crafting " + r.name + " for research"; return true; }
-                }
-            }
+            // phase 2: research keys (plugs, cams), a batch at a time; the labs take them, never the pockets
+            if (CraftKey()) return true;
             var k = NeededKind();
             if (k.HasValue && Craft.CanMake(Craft.For(k.Value))) { Cmds.CraftAdd(Craft.For(k.Value)); Status = "crafting " + k.Value; return true; }
+            return false;
+        }
+        bool CraftKey()
+        {
+            foreach (var t in Lab.Packs)
+            {
+                if (En.CountOf(t) >= KeysWanted(t)) continue;
+                var r = Craft.ForItem(t);
+                if (r == null || !r.On) continue;
+                if (Craft.CanMake(r)) { Cmds.CraftAdd(r); Status = "crafting " + r.name + " for research"; return true; }
+            }
             return false;
         }
         static bool RawOnly(Craft.Recipe r) { if (r == null) return false; foreach (var t in r.ins) if (!Ore.Raw(t) && t != OreType.Coal) return false; return true; }
@@ -939,7 +999,7 @@ namespace GrandEngine
         static bool Continuous => EngineCore.Continuous;
         bool Open => Continuous || (E.State == EngineState.Idle && !E.Running); // the old engine took feed only between burns
         bool EngBusy => Continuous ? Engineer.Seated || E.NeedsCrank : E.Running || E.State != EngineState.Idle;
-        int cranks, crankTaps; float crankSecs;
+        int cranks, crankTaps; float crankSecs, coalTopT;
         bool TendReady()
         {
             if (E.NeedsCrank) return true;
@@ -1081,11 +1141,41 @@ namespace GrandEngine
 
         // ---------------- fighting (v8 slice 2) ----------------
         public int defends;
+        // Lead 12-05 fight rule: hunt Callers and ranged raiders first (within bot_priority_m, past the plain range), else the nearest
+        public int priorityPicks, swarmTurns;
+        static bool Priority(Gleaner g) => g && g.r != null && (g.r.caller || g.r.ranged);
         Gleaner Nearest(float range)
         {
-            Gleaner best = null; float bd = range * range;
-            foreach (var g in Gleaner.All) { if (!g) continue; var d = g.transform.position - P; d.y = 0; if (d.sqrMagnitude < bd) { bd = d.sqrMagnitude; best = g; } }
+            Gleaner best = null, pri = null; float bd = range * range, pr = Mathf.Max(range, Knobs.Get("bot_priority_m", 45f)), pd = pr * pr;
+            foreach (var g in Gleaner.All)
+            {
+                if (!g) continue; var d = g.transform.position - P; d.y = 0; float sq = d.sqrMagnitude;
+                if (Priority(g) && sq < pd) { pd = sq; pri = g; }
+                if (sq < bd) { bd = sq; best = g; }
+            }
+            if (pri) { if (pri != lastPri) { lastPri = pri; priorityPicks++; } return pri; }
             return best;
+        }
+        Gleaner lastPri;
+        // Lead 12-05: turn on Swarmlings in reach (they bite): aim at the nearest one inside bot_swarm_reach_m, backing off if it's on us.
+        // Swarmlings are plain data (Swarm.Pos), so the aim key is the Swarmling's slot.
+        int SwarmNear(float reach) { int n = 0; for (int i = 0; i < Swarm.Count; i++) { var d = Swarm.Pos[i] - P; d.y = 0; if (d.sqrMagnitude < reach * reach) n++; } return n; }
+        int NearSwarm(float reach)
+        {
+            int best = -1; float bd = reach * reach;
+            for (int i = 0; i < Swarm.Count; i++) { var d = Swarm.Pos[i] - P; d.y = 0; if (d.sqrMagnitude < bd) { bd = d.sqrMagnitude; best = i; } }
+            return best;
+        }
+        bool SwarmFirst()
+        {
+            if (En.Dead) return false;
+            int i = NearSwarm(Knobs.Get("bot_swarm_reach_m", 7f));
+            if (i < 0) return false;
+            if (!(aimAt is int k && k == i)) swarmTurns++;
+            AimAt(i, Swarm.Pos[i], 0.3f);
+            var d = Swarm.Pos[i] - P; d.y = 0;
+            In.FakeMove = d.magnitude < 2.5f ? ToInput(-d.normalized) : Vector2.zero;
+            return true;
         }
         // ---- Build A item 6: fight like a person, in Fight mode, with aim error ----
         // A new target takes a reaction time. The aim starts a few degrees off and settles while you track;
@@ -1097,18 +1187,21 @@ namespace GrandEngine
         static float AimErrStartNow => Mathf.Max(AimErrStart, AimErrFloor);
         public const float AimErrStart = 7f, AimSettle = 0.8f, AimLag = 0.12f, AimWalkErr = 1.5f, TurnRate = 540f;
         public int shots, hits;
-        Component aimAt; float aimT; Vector2 aimBias; Vector3 aimLast, aimVel;
+        object aimAt; float aimT; Vector2 aimBias; Vector3 aimLast, aimVel;
 
         void EnterFight() { if (!Fight.On) In.FakeTap(K.Fight); }
         void LeaveFight() { if (Fight.On) In.FakeTap(K.Fight); aimAt = null; IsoCamera.Mode = ViewMode.Build; } // part 2: holstering stays in Third; the bot goes back to Build (its B)
 
         // Turn toward g and fire when settled enough. Call once a frame while fighting.
         void AimAndFire(Gleaner g) { if (g) AimAt(g, g.transform.position, g.brute ? 1f : 0.6f); }
-        void AimAt(Component g, Vector3 gp, float up)
+        void AimAt(object g, Vector3 gp, float up)
         {
-            if (!g || En.Dead) return;
+            if (g == null || (g is Object uo && !uo) || En.Dead) return;
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
-            if (g != aimAt) { aimAt = g; aimT = 0; aimBias = Random.insideUnitCircle * AimErrStartNow; aimLast = gp; aimVel = Vector3.zero; }
+            // Lead 12-05 (Coder 2: the bot fired 90-135 shots a raid, the gun spec wants 6+ reloads): on a pack of Swarmlings it holds the
+            // trigger: switching to the next one in the pack needs no new reaction, and it fires inside a wider cone (bot_pack_cone_deg)
+            bool pack = g is int && aimAt is int && SwarmNear(Knobs.Get("bot_pack_m", 12f)) >= Knobs.GetI("bot_pack_n", 2);
+            if (!Equals(g, aimAt)) { bool keep = pack; aimAt = g; aimLast = gp; aimVel = Vector3.zero; if (!keep) { aimT = 0; aimBias = Random.insideUnitCircle * AimErrStartNow; } }
             aimT += dt;
             aimVel = Vector3.Lerp(aimVel, (gp - aimLast) / dt, 1f - Mathf.Exp(-8f * dt)); aimLast = gp;
             float k = Mathf.Clamp01(aimT / AimSettle);
@@ -1119,7 +1212,7 @@ namespace GrandEngine
             // turn the view (the camera follows Fight.Yaw) at a human turn rate
             float want = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
             Fight.Yaw = Mathf.MoveTowardsAngle(Fight.Yaw, want, TurnRate * dt);
-            if (aimT < AimReact || Mathf.Abs(Mathf.DeltaAngle(Fight.Yaw, want)) > 8f || Fight.Blend < 0.7f) return;
+            if ((!pack && aimT < AimReact) || Mathf.Abs(Mathf.DeltaAngle(Fight.Yaw, want)) > (pack ? Knobs.Get("bot_pack_cone_deg", 20f) : 8f) || Fight.Blend < 0.7f) return;
             var bias = aimBias * (1f - k);
             var jit = new Vector2(Gauss(), Gauss()) * err * 0.5f;
             var shot = Quaternion.AngleAxis(bias.x + jit.x, Vector3.up) * Quaternion.AngleAxis(bias.y + jit.y, Vector3.Cross(dir, Vector3.up).normalized) * dir;
@@ -1142,11 +1235,12 @@ namespace GrandEngine
             while (t < maxT)
             {
                 if (En.Dead) { In.FakeMove = Vector2.zero; break; }
+                if (SwarmFirst()) { t += Time.deltaTime; yield return null; continue; }
                 var g = Threat();
                 if (!g) break;
                 var d = g.transform.position - P; d.y = 0;
                 float m = d.magnitude;
-                In.FakeMove = m > 9f ? ToInput(d.normalized) : m < 4f ? ToInput(-d.normalized) : Vector2.zero;
+                In.FakeMove = m > (Priority(g) ? Fight.GunRange * 0.7f : 9f) ? ToInput(d.normalized) : m < 4f ? ToInput(-d.normalized) : Vector2.zero;
                 BotStrike(g);
                 AimAndFire(g);
                 t += Time.deltaTime;
@@ -1170,11 +1264,13 @@ namespace GrandEngine
             while ((Fight.Telling || Fight.RaidLive || Threat() != null) && t < 300f)
             {
                 if (En.Dead) { In.FakeMove = Vector2.zero; t += Time.deltaTime; yield return null; continue; }
+                if (SwarmFirst()) { t += Time.deltaTime; yield return null; continue; }
                 var g = Nearest(30f);
                 if (g)
                 {
                     var d = g.transform.position - P; d.y = 0; var home = spot - P; home.y = 0;
-                    In.FakeMove = d.magnitude < 4f ? ToInput(-d.normalized) : home.magnitude > 8f ? ToInput(home.normalized) : Vector2.zero;
+                    bool hunt = Priority(g) && d.magnitude > Fight.GunRange * 0.7f && home.magnitude < Knobs.Get("bot_hunt_leash_m", 30f);
+                    In.FakeMove = d.magnitude < 4f ? ToInput(-d.normalized) : hunt ? ToInput(d.normalized) : home.magnitude > 8f ? ToInput(home.normalized) : Vector2.zero;
                     BotStrike(g); AimAndFire(g);
                 }
                 else { var home = spot - P; home.y = 0; In.FakeMove = home.magnitude > 2f ? ToInput(home.normalized) : Vector2.zero; }
@@ -1222,6 +1318,7 @@ namespace GrandEngine
             float t = 0, give = 180f;
             while (t < give && Nest.I && !En.Dead)
             {
+                if (SwarmFirst()) { t += Time.deltaTime; yield return null; continue; }
                 var g = Nearest(11f);
                 if (g) { BotStrike(g); AimAndFire(g); var dg = g.transform.position - P; dg.y = 0; In.FakeMove = dg.magnitude < 4f ? ToInput(-dg.normalized) : Vector2.zero; }
                 else
@@ -1270,6 +1367,7 @@ namespace GrandEngine
             while (Fight.Breaching && t < 240f)
             {
                 if (En.Dead) { In.FakeMove = Vector2.zero; yield return null; t += Time.deltaTime; continue; }
+                if (SwarmFirst()) { t += Time.deltaTime; yield return null; continue; }
                 var g = Nearest(40f);
                 if (g)
                 {

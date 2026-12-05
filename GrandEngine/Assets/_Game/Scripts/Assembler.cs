@@ -13,9 +13,13 @@ namespace GrandEngine
         public static readonly Recipe[] Recipes =
         {
             // v6.4: every recipe takes 3-4 items of 2-3 kinds, and takes its time
-            new Recipe { name = "Gear", outT = OreType.Gear, ins = new[] { OreType.IronBar, OreType.IronBar, OreType.CopperBar }, time = Tune.GearTime },
-            new Recipe { name = "Circuit", outT = OreType.Circuit, ins = new[] { OreType.Gear, OreType.CopperBar, OreType.CopperBar, OreType.IronBar }, time = Tune.CircuitTime },
+            // smelter phase 2 (Systems keys note, LOCKED): bars only; the assembler runs at half hand speed (Factorio's assembler 1)
+            new Recipe { name = "Gear", outT = OreType.Gear, ins = new[] { OreType.IronBar, OreType.IronBar }, time = 1f },
+            new Recipe { name = "Circuit", outT = OreType.Circuit, ins = new[] { OreType.IronBar, OreType.CopperBar, OreType.CopperBar }, time = 1f },
             new Recipe { name = "Lens", outT = OreType.Lens, ins = new[] { OreType.Circuit, OreType.AuriteCut, OreType.AuriteCut, OreType.Gear }, time = Tune.LensTime },
+            new Recipe { name = "Plug", outT = OreType.Plug, ins = new[] { OreType.Gear, OreType.IronBar }, time = 10f },
+            new Recipe { name = "Clip", outT = OreType.Clip, ins = new[] { OreType.IronBar }, time = 2f },
+            new Recipe { name = "Cam", outT = OreType.Cam, ins = new[] { OreType.Gear, OreType.Gear, OreType.IronBar, OreType.CopperBar }, time = 12f },
         };
 
         public int recipe;

@@ -56,6 +56,7 @@ namespace GrandEngine
             foreach (var r in rows)
             {
                 if (r.Length < 9 || string.IsNullOrWhiteSpace(r[0])) continue;
+                if (r.Length > 10 && r[10].Trim() == "1") continue; // the "off" column: parked (the row stays in the sheet)
                 var id = r[0].Trim();
                 if (!byId.TryGetValue(id, out var n)) { Debug.LogWarning($"Pacing: tech '{id}' has no effect in code yet, skipped"); continue; }
                 n.name = r[1];

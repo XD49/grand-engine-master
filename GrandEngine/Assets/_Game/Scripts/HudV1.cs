@@ -286,7 +286,7 @@ namespace GrandEngine
             if (In.FakeMouseWorld.HasValue) { var fm = In.Mouse; m = new Vector2(fm.x, Screen.height - fm.y); } // the bot's / a test's mouse
             bool err = statusT > 0f && statusText != "";
             bool cold = err && Builder.IsCold(statusText);
-            string nm = GameState.BNames[(int)b.sel].Replace(" x10", "").ToLower();
+            string nm = GameState.BNames[(int)b.sel].Replace(" x2", "").ToLower();
             string t = err ? statusText : $"{GameState.Stock[(int)b.sel]} {nm}   R rotate";
             var st = Txt(18, cold ? CCold : err ? CDanger : CBone, true);
             var sz = st.CalcSize(new GUIContent(t));

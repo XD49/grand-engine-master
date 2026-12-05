@@ -22,7 +22,7 @@ namespace GrandEngine
         {
             get
             {
-                string nm = GameState.BNames[(int)kind].Replace(" x10", "");
+                string nm = GameState.BNames[(int)kind].Replace(" x2", "");
                 int n = GameState.Stock[(int)kind];
                 return n > 0 ? $"Ruined {nm}: click to rebuild ({n} in stock)   right-click to clear" : $"Ruined {nm}: craft one to rebuild it (TAB)   right-click to clear";
             }

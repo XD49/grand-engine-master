@@ -621,7 +621,7 @@ namespace GrandEngine
             ceiling = RedStart; // only drawn in the black box (where the red begins)
             grace = RedStart + GraceNow;
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
-            if (Continuous) { limit = float.MaxValue; Stress = 0f; stressPath.Clear(); } // smelter rev 4: no random line; the stress meter melts it
+            if (Continuous) { limit = float.MaxValue; Stress = 0f; stressPath.Clear(); wallShifts = wallTimerShifts = 0; } // smelter rev 4: no random line; the stress meter melts it
             redEmbers = 0; redWarned = false; // mendIn is NOT cleared here: parts loaded before the ignite mend on the ship (integrity-0 mend path); EndRun clears it
             Pushes = 0; Steps = 0; shifts.Clear(); LastShift = -1; // +3: the needle is the view's (OnIgnited) RollWindow(); spooling = false; queuedShift = -1;
             PerfectStreak = 0; BestPerfect = 0;
@@ -674,7 +674,7 @@ namespace GrandEngine
             float g = Mathf.Pow(Tune.IncGrowth, Pushes) * Omens.RampMult, f = Tune.ShiftHeat[result];
             pendingShift = result;
             spoolFrom = Heat;
-            spoolTo = Continuous ? Heat + SmeltStep(result, Heat) : Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g) * f, Random.Range(Tune.RedPushLo, Tune.RedPushHi) * f);
+            spoolTo = Continuous ? Mathf.Max(SmeltIdle, Heat + SmeltStep(result, Heat)) : Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g) * f, Random.Range(Tune.RedPushLo, Tune.RedPushHi) * f);
             if (Continuous) Noise(Knobs.Get("smelt_noise_shift", 1f)); // smelter: a shift is noise
             spoolT = 0;
             spooling = true;

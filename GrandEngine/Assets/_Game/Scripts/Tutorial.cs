@@ -73,7 +73,7 @@ namespace GrandEngine
         {
             if (!Active) return;
             Active = false; Line = ""; HintNow = ""; queue.Clear(); mineOk = true;
-            foreach (var k in new[] { BKind.Belt, BKind.Inserter, BKind.Drill, BKind.Wall }) Tech.Unlocked[(int)k] = true;
+            foreach (var k in new[] { BKind.Belt, BKind.Inserter, BKind.Drill, BKind.Wall, BKind.Lab }) Tech.Unlocked[(int)k] = true; // phase 2: the lab is open from the start
             if (Layout.OreOn && GameState.Stock[(int)BKind.Belt] == 0) GameState.Stock[(int)BKind.Belt] += Mathf.RoundToInt(Layout.P("start_belts"));
             if (Pile) Object.Destroy(Pile.gameObject);
             Pile = null;

@@ -22,7 +22,8 @@ namespace GrandEngine
 
         public static readonly HashSet<string> Done = new HashSet<string>();
         public static readonly bool[] Unlocked = new bool[GameState.Kinds];
-        public static readonly bool[] RecipeOn = new bool[3];
+        public static readonly bool[] RecipeOn = new bool[6]; // the Assembler's recipes: gear, circuit, lens, plug, clip, cam
+        public static bool CamOn; // phase 2: Logistics unlocks the Cam (hand and assembler)
         public static int SocketCap = 2;
         // v6.5: research costs 10x, takes time (one at a time) and deeper columns need Ember shards.
         static readonly int[] ColEmbers = { 0, 0, 2, 4, 8, 15 };
@@ -40,35 +41,53 @@ namespace GrandEngine
             new[] { OreType.Lens, OreType.Lens, OreType.Lens, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit, OreType.Circuit },
         };
         public static OreType[] PartsCost(Node n) => n.parts ?? ColParts[n.col];
+        // ---- smelter phase 2 (Systems keys note, LOCKED): research is paid per unit, Factorio-style. A tech costing
+        // "10 Plug" is 10 units; each unit eats its keys from a lab as it starts and takes UnitTime. With two key kinds of
+        // different counts (75 Plug + 50 Cam) there are as many units as the bigger count, and the smaller kind is spread
+        // evenly over them, so the totals come out exact. Keys only ever come from lab stock, never from your pockets.
+        public static int KeyCount(Node n, OreType t) { int k = 0; foreach (var u in PartsCost(n)) if (u == t) k++; return k; }
+        public static int Units(Node n) { int u = 0; foreach (var t in Lab.Packs) u = Mathf.Max(u, KeyCount(n, t)); return Mathf.Max(1, u); }
+        public static int KeysForUnit(Node n, OreType t, int i)
+        {
+            int c = KeyCount(n, t), u = Units(n);
+            return c * (i + 1) / u - c * i / u;
+        }
         public static string CostText(Node n, bool have)
         {
-            var en = Engineer.I; var sb = new StringBuilder(); var seen = new List<OreType>(); var c = PartsCost(n);
-            foreach (var t in c)
+            var sb = new StringBuilder();
+            foreach (var t in Lab.Packs)
             {
-                if (seen.Contains(t)) continue; seen.Add(t);
-                int k = 0; foreach (var u in c) if (u == t) k++;
+                int k = KeyCount(n, t); if (k == 0) continue;
                 if (sb.Length > 0) sb.Append(" + ");
                 sb.Append($"{k} {Ore.Name(t).ToLower()}");
-                if (have && en) sb.Append($" ({en.CountOf(t) + Lab.Stock(t)})");
+                if (have) sb.Append($" ({Lab.Stock(t)} in labs)");
             }
             if (EmberCost(n) > 0) sb.Append($" + {EmberCost(n)} ember");
             return sb.ToString();
         }
-        static bool HasParts(Node n)
-        {
-            var en = Engineer.I; if (!en) return false; var c = PartsCost(n);
-            foreach (var t in c) { int k = 0; foreach (var u in c) if (u == t) k++; if (en.CountOf(t) + Lab.Stock(t) < k) return false; }
-            return true;
-        }
         public static bool AnyAffordable() { foreach (var n in Nodes) if (Available(n) && Affordable(n)) return true; return false; }
         public static int EmberCost(Node n) => n.parts != null ? n.embers : ColEmbers[n.col];
-        public static float ResearchTime(Node n) => (n.time > 0 ? n.time : ColTime[n.col]) * Pacing.ResearchTime;
-        public static Node Active; public static float ActiveT;
-        public static float ActiveProgress => Active == null ? 0 : ActiveT / ResearchTime(Active);
-        public static bool Affordable(Node n) => HasParts(n) && GameState.Embers >= EmberCost(n);
-        // v7.5 labs: each working lab adds LabBoost to the research speed (Lab speed I raises it). Max 10 labs count.
-        public static float LabBoost = 0.5f; public static int LastFromLab;
-        public static float Speed => 1f + LabBoost * Mathf.Min(Knobs.GetI("lab_cap", 4), Lab.Working);
+        // the time one unit takes in one lab (techs.csv research_s), and the whole tech in one lab
+        public static float UnitTime(Node n) => Mathf.Max(0.1f, (n.time > 0 ? n.time : ColTime[n.col]) * Pacing.ResearchTime);
+        public static float ResearchTime(Node n) => UnitTime(n) * Units(n);
+        public static Node Active; public static int UnitsStarted, UnitsDone;
+        public static float ActiveProgress
+        {
+            get
+            {
+                if (Active == null) return 0f;
+                float part = 0f, ut = UnitTime(Active); foreach (var l in Lab.All) if (l != null) foreach (var u in l.units) part += Mathf.Clamp01(u / ut);
+                return Mathf.Clamp01((UnitsDone + part) / Units(Active));
+            }
+        }
+        // the seconds left with the labs working now (or one lab, if none works)
+        public static float ActiveLeft => Active == null ? 0f : ResearchTime(Active) * (1f - ActiveProgress) / Mathf.Max(1, Mathf.Min(Knobs.GetI("lab_cap", 4), Lab.Working) * UnitsPerLab);
+        // research can start without keys in place (the labs pause until fed); only embers are paid when it starts
+        public static bool Affordable(Node n) => GameState.Embers >= EmberCost(n);
+        // units a lab runs side by side (Lab speed I: 2). lab_cap labs count.
+        public static int UnitsPerLab = 1;
+        public static float Speed => Mathf.Min(Knobs.GetI("lab_cap", 4), Lab.Working) * UnitsPerLab;
+        public static void UnitsLost(int n) { if (n > 0 && Active != null) UnitsStarted = Mathf.Max(UnitsDone, UnitsStarted - n); }
         public static float BeltMult = 1f, InserterMult = 1f, ArmMult = 1f, DrillMult = 1f;
         // v7.4: you start with crude belts, inserters and drills (half speed). Research makes them good.
         public const float Crude = 0.5f;
@@ -87,16 +106,23 @@ namespace GrandEngine
             new Node { id = "drills", name = "Better drills", desc = "Drills mine at full speed (crude ones mine at half).", cost = 80, req = new string[0], col = 0, row = 2, apply = () => DrillMult = Mathf.Max(DrillMult, 1f) },
             new Node { id = "queue1", name = "Batch queue I", desc = "The engine queues 3 batches to smelt (was 2).", cost = 120, req = new string[0], col = 0, row = 3, apply = () => GameState.QueueCap = Mathf.Max(GameState.QueueCap, 3) },
             new Node { id = "smelt1", name = "Fast smelting I", desc = "The engine smelts bars 30% faster.", cost = 300, req = new[] { "queue1" }, col = 1, row = 3, apply = () => GameState.SmeltSpeed = Mathf.Max(GameState.SmeltSpeed, 1.3f) },
+            // smelter phase 2 (Systems keys note, LOCKED): smelt slots and the bonus timer
+            new Node { id = "slot2", name = "Slot 2", desc = "The engine smelts in 2 slots side by side (x2 every rate).", cost = 0, req = new string[0], col = 0, row = 3, apply = () => GameState.SmeltSlots = Mathf.Max(GameState.SmeltSlots, 2) },
+            new Node { id = "slot3", name = "Slot 3", desc = "The engine smelts in 3 slots side by side.", cost = 0, req = new[] { "slot2", "logistics" }, col = 1, row = 3, apply = () => GameState.SmeltSlots = Mathf.Max(GameState.SmeltSlots, 3) },
+            new Node { id = "slot4", name = "Slot 4", desc = "The engine smelts in 4 slots side by side.", cost = 0, req = new[] { "slot3" }, col = 3, row = 3, apply = () => GameState.SmeltSlots = Mathf.Max(GameState.SmeltSlots, 4) },
+            new Node { id = "longburn1", name = "Long burn I", desc = "A shipped load burns 25% longer (bonus timer x1.25).", cost = 0, req = new[] { "drills" }, col = 1, row = 2, apply = () => GameState.LongBurn = Mathf.Max(GameState.LongBurn, 1.25f) },
+            new Node { id = "longburn2", name = "Long burn II", desc = "Bonus timer x1.5.", cost = 0, req = new[] { "longburn1", "logistics" }, col = 3, row = 2, apply = () => GameState.LongBurn = Mathf.Max(GameState.LongBurn, 1.5f) },
+            new Node { id = "longburn3", name = "Long burn III", desc = "Bonus timer x2.", cost = 0, req = new[] { "longburn2" }, col = 4, row = 2, apply = () => GameState.LongBurn = Mathf.Max(GameState.LongBurn, 2f) },
             new Node { id = "capacity1", name = "Engine capacity I", desc = "The chamber holds 6 more coal and the hopper 12 more ore.", cost = 150, req = new string[0], col = 0, row = 4, apply = () => GameState.Level[(int)Upg.Capacity]++ },
             // v7.5 labs (row 5)
             new Node { id = "labs", name = "Labs", desc = "Unlocks the lab: feed it parts and queued research starts from its stock. Each lab makes research 50% faster.", cost = 150, req = new[] { "inserters" }, col = 1, row = 5, apply = () => U(BKind.Lab) },
             // turret placing (Systems E3 §9): the gun turret, after labs
             new Node { id = "turrets", name = "Gun turrets", desc = "Unlocks the gun turret: a 2x2 gun that guards the factory. It needs heat to place; load it with clips by hand (hold E).", cost = 150, req = new[] { "labs" }, col = 1, row = 6, apply = () => U(BKind.Turret) },
-            new Node { id = "labspeed1", name = "Lab speed I", desc = "Each lab adds 75% research speed (was 50%).", cost = 600, req = new[] { "labs" }, col = 2, row = 5, apply = () => LabBoost = Mathf.Max(LabBoost, 0.75f) },
+            new Node { id = "labspeed1", name = "Lab speed I", desc = "Each lab adds 75% research speed (was 50%).", cost = 600, req = new[] { "labs" }, col = 2, row = 5, apply = () => UnitsPerLab = Mathf.Max(UnitsPerLab, 2) }, // phase 2: +1 unit side by side per lab
             // column 1
-            new Node { id = "automation", name = "Automation", desc = "Unlocks the assembler and the gear recipe (2 iron bar + 1 copper bar).", cost = 200, req = new[] { "drills" }, col = 1, row = 0, apply = () => { U(BKind.Assembler); RecipeOn[0] = true; } },
+            new Node { id = "automation", name = "Automation", desc = "Unlocks the assembler and its gear, plug and clip recipes.", cost = 200, req = new[] { "drills" }, col = 1, row = 0, apply = () => { U(BKind.Assembler); RecipeOn[0] = RecipeOn[3] = RecipeOn[4] = true; RecipeOn[5] = Done.Contains("logistics"); } }, // phase 2: gear, plug, clip (+ cam)
             new Node { id = "refining1", name = "Refining I", desc = "The engine makes 0.4 bars per ore at x1 (was 0.3).", cost = 200, req = new[] { "drills" }, col = 1, row = 2, apply = () => GameState.ForgeYield = Mathf.Max(GameState.ForgeYield, 0.4f) },
-            new Node { id = "logistics", name = "Logistics", desc = "Unlocks the splitter, with ore filters.", cost = 150, req = new[] { "belts" }, col = 1, row = 1, apply = () => U(BKind.Splitter) },
+            new Node { id = "logistics", name = "Logistics", desc = "Unlocks the splitter, with ore filters.", cost = 150, req = new[] { "belts" }, col = 1, row = 1, apply = () => { U(BKind.Splitter); CamOn = true; RecipeOn[5] = Done.Contains("automation"); } }, // phase 2: the Cam recipe
             new Node { id = "capacity2", name = "Engine capacity II", desc = "The chamber holds 6 more coal and the hopper 12 more ore.", cost = 450, req = new[] { "capacity1" }, col = 1, row = 4, apply = () => GameState.Level[(int)Upg.Capacity]++ },
             // column 2
             new Node { id = "electronics", name = "Electronics", desc = "Circuit recipe: 1 gear + 2 copper bar + 1 iron bar.", cost = 600, req = new[] { "automation" }, col = 2, row = 0, apply = () => RecipeOn[1] = true },
@@ -137,15 +163,13 @@ namespace GrandEngine
             while (changed) { changed = false; foreach (var q in Queue.ToArray()) if (!QueueOk(q)) { Queue.Remove(q); changed = true; } }
         }
         static bool QueueOk(Node n) { foreach (var r in n.req) if (!Planned(r)) return false; return true; }
-        // B1b (Lead 2026-12-05, option a): once "labs" is researched, research needs a powered Lab. Before that it runs by hand
-        // as before (the tutorial gives the Lab building early but not the "labs" research, so it is unchanged).
-        // Knob research_needs_lab_after_unlock (1 = on); B2 (research currency) may change this.
-        public static bool LabNeeded => Knobs.GetI("research_needs_lab_after_unlock", 1) == 1 && Done.Contains("labs") && Lab.Working == 0;
+        // phase 2: research needs a lab, always (keys come only from lab stock). It can be started without one; it waits.
+        public static bool LabNeeded => Lab.Working == 0;
         // Click: start it now if you can, otherwise put it in the queue. Returns 1 started, 2 queued, 0 nothing.
         public static int Click(Node n)
         {
             if (Queue.Contains(n)) { Dequeue(n); return 0; }
-            if (Active == null && Available(n) && Affordable(n) && !LabNeeded) return Research(n) ? 1 : 0;
+            if (Active == null && Available(n) && Affordable(n)) return Research(n) ? 1 : 0;
             if (!Queueable(n)) return 0;
             Queue.Add(n);
             Telemetry.Log("research_queue", "id", n.id, "queue", Queue.Count);
@@ -153,7 +177,7 @@ namespace GrandEngine
         }
         static void StartFromQueue()
         {
-            if (Active != null || LabNeeded) return; // B1b: the queue waits for a Lab
+            if (Active != null) return;
             foreach (var n in Queue) if (Ready(n) && Affordable(n)) { Queue.Remove(n); Research(n); return; }
         }
         public static Node Waiting { get { foreach (var n in Queue) return n; return null; } }
@@ -162,25 +186,29 @@ namespace GrandEngine
         {
             if (!Available(n)) return false;
             if (Active != null) { Telemetry.Log("research_denied", "id", n.id, "why", "busy", "busy_with", Active.id); return false; }
-            if (LabNeeded) { Telemetry.Log("research_denied", "id", n.id, "why", "no_lab"); return false; } // B1b
             if (!Affordable(n)) { Telemetry.Log("research_denied", "id", n.id, "cost", CostText(n, true), "embers_needed", EmberCost(n), "embers", GameState.Embers); return false; }
-            // v7.5: labs pay first, then what you carry
-            int fromLab = 0;
-            foreach (var t in PartsCost(n)) { if (Lab.TakeOne(t)) fromLab++; else Engineer.I.Take(t, 1); }
-            LastFromLab = fromLab;
             GameState.Embers -= EmberCost(n);
-            Active = n; ActiveT = 0;
-            Telemetry.Log("research_start", "id", n.id, "cost", CostText(n, false), "embers", EmberCost(n), "seconds", ResearchTime(n), "from_lab", fromLab, "labs", Lab.Working);
+            Active = n; UnitsStarted = UnitsDone = 0;
+            Telemetry.Log("research_start", "id", n.id, "cost", CostText(n, false), "embers", EmberCost(n), "units", Units(n), "unit_s", UnitTime(n), "labs", Lab.Working);
             return true;
         }
 
-        // Returns the node that just finished, if any.
+        // Returns the node that just finished, if any. Each working lab (lab_cap of them) runs UnitsPerLab units at once;
+        // a unit starts when its lab holds its keys (they are eaten then), so a starved lab pauses the research.
         public static Node Tick(float dt)
         {
             if (Active == null) { StartFromQueue(); return null; }
-            ActiveT += dt * Speed;
-            if (ActiveT < ResearchTime(Active)) return null;
-            var n = Active; Active = null; ActiveT = 0;
+            int cap = Knobs.GetI("lab_cap", 4), used = 0, total = Units(Active); float ut = UnitTime(Active);
+            foreach (var l in Lab.All)
+            {
+                if (l == null || l.wrecked || !l.Powered) continue;
+                if (used++ >= cap) break;
+                while (l.units.Count < UnitsPerLab && UnitsStarted < total && l.HasKeysFor(Active, UnitsStarted)) { l.EatKeysFor(Active, UnitsStarted); UnitsStarted++; l.units.Add(0f); }
+                for (int i = l.units.Count - 1; i >= 0; i--) { l.units[i] += dt; if (l.units[i] >= ut) { l.units.RemoveAt(i); UnitsDone++; } }
+            }
+            if (UnitsDone < total) return null;
+            var n = Active; Active = null; UnitsStarted = UnitsDone = 0;
+            foreach (var l in Lab.All) if (l != null) l.units.Clear();
             Done.Add(n.id);
             n.apply();
             Telemetry.Log("research", "id", n.id, "embers", EmberCost(n), "researched", Done.Count);
@@ -192,7 +220,7 @@ namespace GrandEngine
         // inserters but only speeds them up, and the old lookup sent the player there. null = no research unlocks it.
         public static string UnlockedBy(BKind k)
         {
-            string nm = GameState.BNames[(int)k].Replace(" x10", "").ToLower();
+            string nm = GameState.BNames[(int)k].Replace(" x2", "").ToLower();
             foreach (var n in Nodes)
             {
                 string d = n.desc.ToLower();
@@ -213,14 +241,15 @@ namespace GrandEngine
 
         public static void Reset()
         {
-            Done.Clear(); Active = null; ActiveT = 0; Queue.Clear();
+            Done.Clear(); Active = null; UnitsStarted = UnitsDone = 0; Queue.Clear(); CamOn = false;
             for (int i = 0; i < Unlocked.Length; i++) Unlocked[i] = false;
             for (int i = 0; i < RecipeOn.Length; i++) RecipeOn[i] = false;
             // v6.6: nothing is unlocked. You start with your hands. v7.1: except the chest, you need somewhere to put things.
             Unlocked[(int)BKind.Chest] = true;
             Unlocked[(int)BKind.Wall] = true; // v8 slice 2: walls from the start, built by hand
             Unlocked[(int)BKind.Belt] = Unlocked[(int)BKind.Inserter] = Unlocked[(int)BKind.Drill] = true;
-            LabBoost = 0.5f; LastFromLab = 0;
+            Unlocked[(int)BKind.Lab] = true; // phase 2: research needs a lab, so the lab is open from the start (the Labs tech is cut)
+            UnitsPerLab = 1;
             SocketCap = 2; ArmMult = 1f; BeltMult = InserterMult = DrillMult = Crude;
         }
     }
@@ -238,37 +267,52 @@ namespace GrandEngine
         }
 
         static Recipe P(OreType o, float t, System.Func<bool> on, string lk, params OreType[] ins) => new Recipe { name = Ore.Name(o), item = o, ins = ins, time = t, on = on, lockedBy = lk };
-        static Recipe B(BKind k, float t, params OreType[] ins) => new Recipe { name = GameState.BNames[(int)k], building = true, kind = k, amount = k == BKind.Belt ? 10 : 1, ins = ins, time = t, on = () => Tech.Unlocked[(int)k], lockedBy = Tech.UnlockedBy(k) ?? "" };
-        const OreType Fe = OreType.Iron, Cu = OreType.Copper, Au = OreType.Aurite, FeB = OreType.IronBar, CuB = OreType.CopperBar, AuC = OreType.AuriteCut, G = OreType.Gear, Ci = OreType.Circuit, Le = OreType.Lens;
+        static Recipe B(BKind k, float t, params OreType[] ins) => new Recipe { name = GameState.BNames[(int)k], building = true, kind = k, amount = k == BKind.Belt ? 2 : 1, ins = ins, time = t, on = () => Tech.Unlocked[(int)k], lockedBy = Tech.UnlockedBy(k) ?? "" };
+        const OreType Fe = OreType.Iron, Cu = OreType.Copper, Au = OreType.Aurite, FeB = OreType.IronBar, CuB = OreType.CopperBar, AuC = OreType.AuriteCut, G = OreType.Gear, Ci = OreType.Circuit, Le = OreType.Lens, Pl = OreType.Plug;
 
+        // smelter phase 2 (Systems keys note Q3, LOCKED): Factorio's prices, everything from bars (1 bar per ore in the engine;
+        // before first light you hand-smelt 2 ore -> 1 bar). Gear is the base. Times are Factorio's hand times.
         public static readonly Recipe[] Parts =
         {
             P(FeB, 2.5f, null, "", Fe, Fe),
             P(CuB, 2.5f, null, "", Cu, Cu),
             P(AuC, 3f, null, "", Au, Au),
-            P(G, 3f, null, "", FeB, FeB, CuB),
-            P(Ci, 5f, () => Tech.RecipeOn[1], "Electronics", G, CuB, CuB, FeB),
+            P(G, 0.5f, null, "", FeB, FeB),
+            P(Ci, 0.5f, () => Tech.RecipeOn[1], "Electronics", FeB, CuB, CuB),
             P(Le, 8f, () => Tech.RecipeOn[2], "Optics", Ci, AuC, AuC, G),
+            P(Pl, 5f, null, "", G, FeB),                                        // the tier 0 key
+            P(OreType.Cam, 6f, () => Tech.CamOn, "Logistics", G, G, FeB, CuB), // the tier 1 key
         };
         static Recipe[] builds;
         public static Recipe[] Builds => builds ?? (builds = new[]
         {
-            B(BKind.Belt, 1.5f, Fe, Fe, Fe, Fe), // v7.4.1: crude belts, inserters, drills and chests are hand-made from raw ore, so automation starts before the first bars
-            B(BKind.Inserter, 1.5f, Fe, Fe, Cu, Cu),
-            B(BKind.Splitter, 2f, G, G, CuB, CuB),
-            B(BKind.Drill, 3f, Fe, Fe, Fe, Fe, Fe, Fe, Cu, Cu, Cu),
-            B(BKind.BigDrill, 6f, G, G, G, G, G, G, Ci, Ci),
-            B(BKind.Assembler, 4f, G, G, G, G, CuB, CuB, CuB),
+            B(BKind.Belt, 0.5f, G, FeB),                       // x2
+            B(BKind.Inserter, 0.5f, G, FeB),                   // crude (half speed) until Better inserters
+            B(BKind.Splitter, 1f, Ci, Ci, Ci, Ci, Ci, FeB, FeB, FeB, FeB, FeB, FeB, FeB, G, G),
+            B(BKind.Drill, 2f, G, G, G, FeB, FeB, FeB),
+            B(BKind.BigDrill, 2f, Ci, Ci, Ci, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
+            B(BKind.Assembler, 0.5f, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, CuB, CuB, CuB),
             B(BKind.Forge, 6f, Ci, Ci, Le),
             B(BKind.Rack, 2f, FeB, FeB, FeB, FeB),
-            B(BKind.Chest, 1f, Fe, Fe, Fe, Fe),
-            B(BKind.Lab, 4f, G, G, G, CuB, CuB, FeB, FeB),
+            B(BKind.Chest, 0.5f, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
+            B(BKind.Lab, 2f, G, G, G, G, G, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
             B(BKind.Arm, 5f, G, G, G, CuB, CuB),
-            B(BKind.Wall, 1f, FeB, FeB),
-            B(BKind.Turret, 5f, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, G, G, G, G, CuB, CuB, CuB, CuB, CuB), // Systems E3: 10 iron bar + 4 gear + 5 copper bar
+            B(BKind.Wall, 0.5f, FeB, FeB, FeB, FeB, FeB),
+            // fight spec §9 (LOCKED 13:55): Factorio's gun turret, 50 bars
+            B(BKind.Turret, 8f, G, G, G, G, G, G, G, G, G, G, CuB, CuB, CuB, CuB, CuB, CuB, CuB, CuB, CuB, CuB,
+                FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
         });
         public static Recipe For(BKind k) { foreach (var r in Builds) if (r.kind == k) return r; return null; }
         public static Recipe ForItem(OreType t) { foreach (var r in Parts) if (r.item == t) return r; return null; }
+        // bars in one item / one placed building, through its recipe chain (raw ore counts half: the 2:1 hand smelt)
+        public static float BarsOf(OreType t, int depth = 0)
+        {
+            if (t == FeB || t == CuB) return 1f;
+            if (Ore.Raw(t)) return 0.5f;
+            var r = ForItem(t); if (r == null || depth > 6) return 0f;
+            float s = 0f; foreach (var i in r.ins) s += BarsOf(i, depth + 1); return s / Mathf.Max(1, r.amount);
+        }
+        public static float BarsIn(BKind k) { var r = For(k); if (r == null) return 0f; float s = 0f; foreach (var i in r.ins) s += BarsOf(i); return s / Mathf.Max(1, r.amount); }
 
         // v7: one click plans the whole chain (bars -> gears -> belt), Factorio-style. Ingredients are taken when queued;
         // inner steps feed the next step, only the last one lands in your stack or stock.
@@ -298,7 +342,7 @@ namespace GrandEngine
         {
             var sb = new StringBuilder();
             foreach (var r in Parts) if (System.Array.IndexOf(r.ins, t) >= 0) sb.Append((sb.Length > 0 ? ", " : "") + r.name);
-            foreach (var r in Builds) if (System.Array.IndexOf(r.ins, t) >= 0) sb.Append((sb.Length > 0 ? ", " : "") + r.name.Replace(" x10", "s"));
+            foreach (var r in Builds) if (System.Array.IndexOf(r.ins, t) >= 0) sb.Append((sb.Length > 0 ? ", " : "") + r.name.Replace(" x2", "s"));
             return sb.Length > 0 ? sb.ToString() : "nothing by hand (feed it to the engine)";
         }
 
