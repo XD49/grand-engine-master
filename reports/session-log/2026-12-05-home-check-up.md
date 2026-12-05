@@ -87,3 +87,6 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - QA = Playtester PC1 grows into QA; queue ~1 day per coder; QA checks every merge (tests, tutorial, bot 20, done-when list, 5-min hand play, his words). The Lead merges only on a QA pass.
 - The home Lead = planner + runs the team; no Planner seat.
 - Still open: UI's row-2 picks (pre-filled starters / iso only).
+
+## 15:20 Row 2 picks
+- Row 2 (iso shortcut row): shows in the top-down view only, and starts **pre-filled** with Belt, Inserter, Drill, Smelter, Chest (try it first; may change). It goes into Coder 1's C4.
