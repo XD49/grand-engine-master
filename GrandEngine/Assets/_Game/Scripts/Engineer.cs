@@ -8,6 +8,10 @@ namespace GrandEngine
     public class Engineer : MonoBehaviour
     {
         public static Engineer I;
+        // THROWAWAY smelter test: in continuous mode there is no ship to end the rev, so you step in and out. F at the engine steps
+        // in (the rev view; Q/E rev), F or Esc steps out (normal play; the engine keeps smelting). Fight, a raid swoop, walking out of
+        // reach or the engine going out also step you out.
+        public static bool Seated;
         // day 14: BotPlayer is editor-only (#if UNITY_EDITOR), so a player build reads "no bot" here
 #if UNITY_EDITOR
         static bool BotOn => BotPlayer.I != null;
@@ -70,7 +74,7 @@ namespace GrandEngine
             root.layer = Layers.Player;
             root.transform.position = pos;
             var e = root.AddComponent<Engineer>();
-            I = e;
+            I = e; Seated = false;
             e.cc = root.AddComponent<CharacterController>();
             e.cc.height = 1.8f;
             e.cc.radius = 0.35f;
@@ -142,8 +146,13 @@ namespace GrandEngine
             if (Layout.IgniteOnDeck && eng.State == EngineState.Idle) near = Layout.AtLever(transform.position); // P2: F ignites only at the lever on the deck
             // Playtest 1 item 5: Space no longer revs (Q/E do); a stray press during a burn does nothing. It only closes the report.
             if (In.Down(K.Overdrive) && eng.State == EngineState.Report) Cmds.CloseReport();
+            if (EngineCore.Continuous) // throwaway smelter test: step in / out of the rev view
+            {
+                if (Seated && (!eng.Running || Fight.On || !near || In.Down(K.Esc))) Seated = false;
+                if (!Seated && qRev) { if (eng.Revving) eng.CancelRev(); qRev = false; }
+            }
             // Engine Draft 1 left hand: hold Q for gas, press E to shift; let go of Q without E and the revs just fall back
-            if (!Fight.On && eng.Running)
+            if (!Fight.On && eng.Running && (!EngineCore.Continuous || Seated))
             {
                 // the gas is held, not tapped: still held after a shift, the next rev starts at once (lab: EN.gas stays on)
                 if (In.Held(K.Gas) && !eng.Revving) { eng.BeginRev(!In.Down(K.Gas)); qRev = eng.Revving; }
@@ -154,7 +163,8 @@ namespace GrandEngine
             // F: hold at the engine to ignite; hold during a burn to ship.
             if (In.Down(K.Ignite))
             {
-                if (eng.State == EngineState.Report) Cmds.CloseReport();
+                if (EngineCore.Continuous && eng.Running) { if (Seated) Seated = false; else if (near && !Fight.On) Seated = true; } // throwaway smelter test: F steps in / out
+                else if (eng.State == EngineState.Report) Cmds.CloseReport();
                 else if ((eng.State == EngineState.Idle && near && eng.CanIgnite) || eng.Running) { holding = true; ShipHold = 0; }
                 else if (eng.State == EngineState.Idle && near && eng.IgniteBlock != "") eng.Flash?.Invoke(eng.IgniteBlock, new Color(1f, 0.6f, 0.3f)); // bug 6: say why
             }
@@ -167,7 +177,7 @@ namespace GrandEngine
                     ShipHold += Time.deltaTime / Tune.ShipHold;
                     if (ShipHold >= 1f)
                     {
-                        if (idle) { bool lit = eng.CanIgnite; Cmds.Ignite(); holding = false; ShipHold = 0; if (Fight.On && lit) Fight.ToEngine(); if (lit && !Fight.On) revLockBurn = true; } // +3: a command; it lights on the next sim step // item 6: igniting from third person drops into the burn view, where Q/E rev and shift
+                        if (idle) { bool lit = eng.CanIgnite; Cmds.Ignite(); holding = false; ShipHold = 0; if (Fight.On && lit) Fight.ToEngine(); if (lit && !Fight.On) { if (EngineCore.Continuous) Seated = true; else revLockBurn = true; } } // +3: a command; it lights on the next sim step // item 6: igniting from third person drops into the burn view, where Q/E rev and shift
                         else if (eng.State == EngineState.Burning) { Cmds.ShipBurn(); holding = false; ShipHold = 0; }
                         else ShipHold = 1f; // still spooling: ships the moment the push settles
                     }
@@ -205,7 +215,7 @@ namespace GrandEngine
             {
                 var e = EngineCore.I;
                 if (!e || Fight.On || BotOn) return false;
-                bool cam = IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off;
+                bool cam = IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off && (!EngineCore.Continuous || Seated); // smelter test: stepping out frees you at once
                 return cam || (revLockBurn && (e.Running || e.State == EngineState.Report));
             }
         }

@@ -194,7 +194,7 @@ namespace GrandEngine
             // Burn cam: during a burn at the engine, swoop in low and close; pull back out to build.
             if (In.Down(K.Cam)) BurnCamOn = !BurnCamOn;
             var e = EngineCore.I; var en = Engineer.I;
-            bool burnView = BurnCamOn && !Fight.On && e && en && e.Running && e.InReach(en.transform.position);
+            bool burnView = BurnCamOn && !Fight.On && e && en && e.Running && e.InReach(en.transform.position) && (!EngineCore.Continuous || Engineer.Seated); // smelter test: only while stepped in
             // Relic: the burn view is the F camera (REV view, then B2 on the ship) at the side you stand at, that arm cut open.
             bool relic = RelicView.CamOn;
             burnK = Mathf.MoveTowards(burnK, burnView && !relic ? 1f : 0f, Time.deltaTime / 0.6f);

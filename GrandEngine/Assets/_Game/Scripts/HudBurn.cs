@@ -209,7 +209,7 @@ namespace GrandEngine
         void SmeltLine(EngineCore e, float s, float W, float H)
         {
             var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(20 * s), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            string t = e.SmeltPause != "" ? e.SmeltPause : e.ForgeIn == 0 ? "SMELTER ON   trays empty: feed ore" : $"SMELTING   {e.ForgeIn} ore in the trays   ~{e.BarsPerMinNow} bars/min   speed x{e.SmeltSpeedNow:0.0}  bars x{e.SmeltYieldNow:0.00}   coal {e.Count}";
+            string t = (Engineer.Seated ? "" : "F AT THE ENGINE: STEP IN TO REV    ") + (e.SmeltPause != "" ? e.SmeltPause : e.ForgeIn == 0 ? "SMELTER ON   trays empty: feed ore" : $"SMELTING   {e.ForgeIn} ore in the trays   ~{e.BarsPerMinNow} bars/min   speed x{e.SmeltSpeedNow:0.00}  bars x{e.SmeltYieldNow:0.00}   coal {e.Count}");
             st.normal.textColor = e.SmeltPause != "" ? new Color(1f, 0.6f, 0.3f) : new Color(1f, 0.85f, 0.5f);
             var r = new Rect(W / 2f - 420 * s, H * 0.62f, 840 * s, 30 * s);
             Fill(r, new Color(0f, 0f, 0f, 0.55f));
@@ -332,7 +332,7 @@ namespace GrandEngine
             if (e.Revving || e.Rev > 0) Fill(new Rect(gauge.x + gauge.width * e.Rev - 2 * s, gauge.y - 3 * s, 4 * s, gauge.height + 6 * s), Color.white);
             }
             ry += 20 * s;
-            GUI.Label(new Rect(rx, ry, rw, 22 * s), e.Spooling ? "shifting..." : EngineCore.Continuous ? "HOLD Q rev, E shift: hotter = faster + more bars" : "HOLD Q rev, E shift    HOLD F ship    V vent", lab);
+            GUI.Label(new Rect(rx, ry, rw, 22 * s), e.Spooling ? "shifting..." : EngineCore.Continuous ? "HOLD Q rev, E shift: hotter = more bars    F / Esc step out" : "HOLD Q rev, E shift    HOLD F ship    V vent", lab);
             if (en.ShipHold > 0) Bar(new Rect(rx, ry + 22 * s, rw, 8 * s), en.ShipHold, new Color(0.4f, 1f, 0.5f));
 
             // combo pop over the panel
