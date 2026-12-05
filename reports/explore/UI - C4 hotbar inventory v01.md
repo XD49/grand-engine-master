@@ -98,3 +98,29 @@ The director confirmed C4 and D3, with picks 2 and 3 as starred. He changed the 
 - **Click** makes 1 and **Shift** makes 5. The job goes into the craft queue at the bottom right.
 - **Numbers** are Factorio's, as the director picked: Clips = 4 iron bars → 1 clip (10 rounds); Gear = 2 iron bars. Systems re-prices the rest. The counts in the picture are examples.
 - **Coder:** this is the current `HudWindows.cs` crafting grid with the category tabs replaced by family rows. The hover text and Click/Shift already exist there.
+
+## 8. v03 (5 Dec): MAKE = category tabs first, then the grid
+The director wants a category page first, as in Factorio and Minecraft.
+- **Pictures** (made by `tools/ui-mockups/c4_v03.py`):
+  - `UI Designer - C4 make tabs fight v03.png`: the FIGHT tab, clips hovered.
+  - `UI Designer - C4 make tabs logistics v03.png`: the LOGISTICS tab, belt hovered.
+- **The PACK stays one tab** (4 Dec lock). Only the MAKE side has tabs.
+- **4 big tabs** (working names; the GM names them):
+  - LOGISTICS: STORE, BELTS, INSERTERS.
+  - PRODUCTION: MINING, HEAT, MAKING, RESEARCH.
+  - PARTS.
+  - FIGHT: AMMO, TURRETS, WALLS.
+  - Each tab is a 44 px icon with a stencil label. The open tab is lit with a yellow rim.
+- **Under the tab:** one row per subgroup, 7 tiles across. The tile rules are the same as v02 (count, dim "?", hover plate, Click 1 / Shift 5). The new 64 px item icons are used.
+- **Taken from Factorio:**
+  - big group tabs on top;
+  - one row per subgroup;
+  - the hover plate with needs and makes;
+  - Click 1 / Shift 5 into the craft queue.
+- **Taken from Minecraft:** the "Only what I can make [C]" toggle at the top right. It hides "0" and locked tiles.
+- **Left out:**
+  - Minecraft's side tabs: with only 4 tabs, a row on top fits the window better.
+  - Minecraft's pages: rows scroll instead.
+  - Minecraft's red "can't make": we use a dim tile and "0".
+  - Search: it can come later, when recipes outgrow 4 tabs.
+- **Tab memory:** the last-used tab stays open the next time TAB opens. During the tutorial's "make 10 clips", FIGHT opens first.
