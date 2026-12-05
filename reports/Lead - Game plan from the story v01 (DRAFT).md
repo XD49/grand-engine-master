@@ -178,6 +178,7 @@ Sorted by what unblocks the most work first.
 22. **Where turrets go:** players and the tutorial choose freely. LD's turret spots (`ArtSource/Buildings/Turret/LD - Turret pads v01.png`) are **for bot testing only**. They aren't shown or hinted in play.
 23. **Where the swarm master and the Knocker sit in the progression** (which side, first sighting outside, boss or not): parked 5 Dec. Build it in the Fight Gym first and decide later.
 25. **GM quick picks moved here (director 5 Dec 15:11):** the names Whistle / Slinger / Swarf, plus items 8-11 above (pry bar, readable plates, beats by faces, lost ones = Hands). Decide them with the storyline plan.
+26. **Decided 5 Dec 15:23 (director):** ★2 save/load = **build right after M1** (before M2). The five story ★ questions (3 the cold, 4 the expedition, 5 the base while he's away, 6 who the Master is, 7 the prologue) **move to the storyline plan**, to be decided with the whole storyline.
 24. **World building + storytelling gaps:** the narrative isn't figured out yet. Every mechanic that depends on the story (turret power, the enemies' place in the world, why the Engine feeds things) waits for the storyline plan.
 
 ## Options for the ★ questions (so each one is a fast pick)

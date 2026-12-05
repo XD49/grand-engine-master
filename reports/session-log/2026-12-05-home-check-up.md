@@ -90,3 +90,8 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 
 ## 15:20 Row 2 picks
 - Row 2 (iso shortcut row): shows in the top-down view only, and starts **pre-filled** with Belt, Inserter, Drill, Smelter, Chest (try it first; may change). It goes into Coder 1's C4.
+
+## 15:23 Game plan questions
+- Save/load: build right after M1 (before M2), Coder 1, ~2-3 days. It goes into the roadmap after M1.
+- The five story questions (the cold, the expedition, the base while away, who the Master is, the prologue) move to the storyline plan (item 26 in the story plan).
+- Left on the check-up list: the C5 dolly try (hands-on, no decision needed).
