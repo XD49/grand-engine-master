@@ -7,7 +7,7 @@ Lead, 10:40 Bangkok. Everything in one talk (the PA's note: the 15:00 batch move
 - LD Gym sketches, UI hotbar/inventory mockup, GM names + story cross-check, Systems fight specs: committed.
 - **Omens + stage gifts cut** (your 12-04 lock): on main (41108734). A stage end now flashes and play goes on; golden OK.
 - **Caller + ranged raider grey boxes** (LD, working names): committed (3c178b1e), card in ArtSource/Creatures/Caller/.
-- Running: Coder 1's C5 camera-switch spike (dolly zoom, toggle `cam_dolly`); Coder 2's plain-data raider sim.
+- **Raider brains as plain data** (week item 10, Coder 2): on main (d6fee016). Same fight, golden OK, 300 mixed raiders = 82 fps. Not played by hand yet.
 
 ## 1. The smelter (~10 min). Unlocks Coder 1 for ~4-5 days
 **Test result** (throwaway branch `lab/smelter-continuous`; report `reports/Coder - Throwaway smelter test.md` on that branch):
