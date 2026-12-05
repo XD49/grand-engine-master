@@ -108,7 +108,7 @@ namespace GrandEngine
             if (replay.Count == 0) return;
             ClearAll(); fighting = false;
             replaying = true;
-            foreach (var r in replay) { if (r.kind == "swarm") SpawnSwarm(r.n, r.dist); else SpawnRaider(r.kind, r.n, r.dist); }
+            foreach (var r in replay) { if (r.kind == "swarm") SpawnSwarm(r.n, r.dist); else if (r.kind == "master") SpawnMaster(r.dist); else SpawnRaider(r.kind, r.n, r.dist); }
             replaying = false; newSet = false;
             Telemetry.Log("gym_replay", "set", ReplayText());
         }
@@ -133,6 +133,14 @@ namespace GrandEngine
             Record("swarm", n, dist);
             var en = Engineer.I; var p = en ? en.transform.position : Start;
             Swarm.SpawnArc(n, p, Quaternion.Euler(0f, Fight.Yaw, 0f) * Vector3.forward, dist, 50f, false); // gym swarms don't leave
+            FightStart();
+        }
+
+        static void SpawnMaster(float dist)
+        {
+            Record("master", 40, dist);
+            var en = Engineer.I; var p = en ? en.transform.position : Start; p.y = 0f;
+            SwarmMaster.Spawn(Ahead(dist), Knobs.GetI("master_brood", 40), p);
             FightStart();
         }
 
@@ -296,6 +304,17 @@ namespace GrandEngine
                 foreach (var n in new[] { 50, 100, 300, 500 }) { if (GUI.Button(new Rect(bx, y, 64 * s, bh), "+" + n, btn)) SpawnSwarm(n, SwarmDist); bx += 68 * s; }
                 if (GUI.Button(new Rect(bx, y, 64 * s, bh), "Clear", btn)) ClearAll();
                 y += bh + 4 * s;
+                // the swarm master (v02 §3; Gym only, its place in the progression is parked)
+                GUI.Label(new Rect(x, y, 90 * s, bh), "master+40", small);
+                bx = x + 90 * s;
+                foreach (var d in new[] { 30f, 45f, 60f }) { if (GUI.Button(new Rect(bx, y, 56 * s, bh), "@" + d.ToString("0"), penBtn)) SpawnMaster(d); bx += 58 * s; }
+                y += bh + 2 * s;
+                GUI.Label(new Rect(x, y, 90 * s, bh), "order now", small);
+                bx = x + 90 * s;
+                foreach (var o in new[] { SwarmMaster.Rush, SwarmMaster.Defend, SwarmMaster.Split, SwarmMaster.Burrow })
+                { if (GUI.Button(new Rect(bx, y, 58 * s, bh), SwarmMaster.Names[o], penBtn)) SwarmMaster.Force(o); bx += 60 * s; }
+                y += bh + 2 * s;
+                { var ms = new GUIStyle(small) { fontSize = Mathf.RoundToInt(11 * s), wordWrap = true }; GUI.Label(new Rect(x, y, w, 46 * s), SwarmMaster.Status(), ms); y += 48 * s; }
                 GUI.enabled = !Benching;
                 if (GUI.Button(new Rect(x, y, w, bh), Benching ? "Benchmark running..." : "Benchmark 100 / 300 / 500 (~30 s)", btn)) Bench();
                 GUI.enabled = true;
@@ -330,7 +349,7 @@ namespace GrandEngine
 
             GUI.Label(new Rect(x, y, w, 20 * s), "Rate this fight", head); y += 24 * s;
             float dur = fighting ? Time.time - fightT0 : 0f;
-            int kills = Fight.Kills - kills0 + Swarm.Kills - swarmKills0;
+            int kills = Fight.Kills - kills0 + Swarm.Kills - swarmKills0 + SwarmMaster.Kills;
             GUI.Label(new Rect(x, y, w, 20 * s), $"{dur:0} s, kills {kills}, shots {shots}, damage taken {dmgTaken:0} ({hitsTaken} hits)", small); y += 22 * s;
             {
                 string[] words = { "too easy", "easy", "right", "hard", "too hard" };
