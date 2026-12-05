@@ -9,7 +9,8 @@ namespace GrandEngine
     //   F3 Swarm arena: 50 / 100 / 300 / 500 Swarmlings (plain data, Swarm.cs) and the 100/300/500 benchmark.
     //   Rate this fight: 1-5 + a note, saved to telemetry with the fight's numbers.
     // The meter (top right) is always on: fps, frame ms (avg / worst over 1 s), swarm sim ms, GC bytes per frame.
-    // Not yet: F1 firing-range dummies, F4 raid replay, Caller / ranged raider (they don't exist yet), the LD's grey-box layout.
+    //   Raid replay: re-runs the spawns since the last Clear. Practice dummies: Siphon / Glowplug / Knocker size at 5 / 12 / 25 m.
+    // Not yet: Caller / ranged raider (they don't exist yet), the LD's grey-box layout.
     public class FightGym : MonoBehaviour
     {
         public static FightGym I;
@@ -34,7 +35,7 @@ namespace GrandEngine
             var world = new GameObject("World").transform;
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground"; ground.transform.SetParent(world, false);
-            ground.transform.localScale = new Vector3(24f, 1f, 24f); // 240 m
+            ground.transform.localScale = new Vector3(44f, 1f, 44f); // 440 m: a swarm can start 150 m out
             var gm = new Material(Prim.Lit); gm.SetColor("_BaseColor", new Color(0.24f, 0.25f, 0.26f)); gm.SetFloat("_Smoothness", 0.1f);
             ground.GetComponent<Renderer>().sharedMaterial = gm;
 
@@ -70,6 +71,8 @@ namespace GrandEngine
             gym.AddComponent<SwarmRunner>();
             Swarm.Clear();
             PanelOpen = false; Benching = false; BenchResult = "";
+            Dummy.MakeRow(Start);
+            replay.Clear(); newSet = true;
             Telemetry.Log("gym", "station", "Fight Gym");
         }
 
@@ -84,8 +87,37 @@ namespace GrandEngine
             return p + f * d + r * side;
         }
 
+        // ---------------- raid replay: the spawns since the last Clear, re-run with one button ----------------
+        struct Spawn { public string kind; public int n; public float dist; }
+        static readonly System.Collections.Generic.List<Spawn> replay = new System.Collections.Generic.List<Spawn>();
+        static bool newSet = true, replaying;
+        static void Record(string kind, int n, float dist)
+        {
+            if (replaying) return;
+            if (newSet) { replay.Clear(); newSet = false; }
+            replay.Add(new Spawn { kind = kind, n = n, dist = dist });
+        }
+        static string ReplayText()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var r in replay) { if (sb.Length > 0) sb.Append(", "); sb.Append(r.n).Append(' ').Append(r.kind).Append(" @").Append(r.dist.ToString("0")); }
+            return sb.ToString();
+        }
+        public static void Replay()
+        {
+            if (replay.Count == 0) return;
+            ClearAll(); fighting = false;
+            replaying = true;
+            foreach (var r in replay) { if (r.kind == "swarm") SpawnSwarm(r.n, r.dist); else SpawnRaider(r.kind, r.n, r.dist); }
+            replaying = false; newSet = false;
+            Telemetry.Log("gym_replay", "set", ReplayText());
+        }
+
+        public static float SwarmDist = 20f; // the swarm's start distance (F4: 20 / 75 / 150 m; the LD's question)
+
         static void SpawnRaider(string kind, int n, float dist)
         {
+            Record(kind, n, dist);
             for (int i = 0; i < n; i++)
             {
                 var at = Ahead(dist + Random.Range(-1.5f, 1.5f), (i - (n - 1) / 2f) * 1.6f);
@@ -97,6 +129,7 @@ namespace GrandEngine
 
         static void SpawnSwarm(int n, float dist)
         {
+            Record("swarm", n, dist);
             var en = Engineer.I; var p = en ? en.transform.position : Start;
             Swarm.SpawnArc(n, p, Quaternion.Euler(0f, Fight.Yaw, 0f) * Vector3.forward, dist);
             FightStart();
@@ -107,6 +140,7 @@ namespace GrandEngine
             foreach (var g in Gleaner.All.ToArray()) if (g) Destroy(g.gameObject);
             Gleaner.All.Clear();
             Swarm.Clear();
+            newSet = true; // the next spawn starts a new replay set
         }
 
         // ---------------- the fight's numbers (for the rating) ----------------
@@ -172,7 +206,7 @@ namespace GrandEngine
             foreach (var n in counts)
             {
                 ClearAll(); yield return null;
-                SpawnSwarm(n, 20f);
+                replaying = true; SpawnSwarm(n, 20f); replaying = false;
                 float t = 0f; while (t < settleS) { t += Time.unscaledDeltaTime; yield return null; }
                 var frames = new System.Collections.Generic.List<float>(1024);
                 float simSum = 0f; long gcBytes = 0; int gcCount0 = System.GC.CollectionCount(0);
@@ -206,8 +240,9 @@ namespace GrandEngine
 
             var btn = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(14 * s) };
             var head = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(16 * s), fontStyle = FontStyle.Bold };
+            var tog = new GUIStyle(GUI.skin.toggle) { fontSize = Mathf.RoundToInt(14 * s) }; // a toggle needs the toggle style, or no box shows
             float w = 360 * s, x = 10 * s, y = 10 * s, bh = 26 * s;
-            GUI.Box(new Rect(x, y, w, 590 * s), ""); GUI.Box(new Rect(x, y, w, 590 * s), "");
+            GUI.Box(new Rect(x, y, w, 760 * s), ""); GUI.Box(new Rect(x, y, w, 760 * s), "");
             x += 10 * s; w -= 20 * s; y += 6 * s;
             GUI.Label(new Rect(x, y, w, 22 * s), "Fight Gym   (F4 closes)", head); y += 28 * s;
 
@@ -226,10 +261,14 @@ namespace GrandEngine
                 y += bh + 4 * s;
             }
             y += 6 * s;
-            GUI.Label(new Rect(x, y, w, 20 * s), "Swarm arena (Swarmlings, 20 m ahead)", head); y += 24 * s;
+            GUI.Label(new Rect(x, y, w, 20 * s), $"Swarm arena (Swarmlings, {SwarmDist:0} m ahead)", head); y += 24 * s;
             {
+                GUI.Label(new Rect(x, y, 90 * s, bh), "start at", small);
+                float dx = x + 90 * s;
+                foreach (var d in new[] { 20f, 75f, 150f }) { if (GUI.Button(new Rect(dx, y, 70 * s, bh), (Mathf.Approximately(SwarmDist, d) ? "> " : "") + d.ToString("0") + " m", btn)) SwarmDist = d; dx += 74 * s; }
+                y += bh + 4 * s;
                 float bx = x;
-                foreach (var n in new[] { 50, 100, 300, 500 }) { if (GUI.Button(new Rect(bx, y, 64 * s, bh), "+" + n, btn)) SpawnSwarm(n, 20f); bx += 68 * s; }
+                foreach (var n in new[] { 50, 100, 300, 500 }) { if (GUI.Button(new Rect(bx, y, 64 * s, bh), "+" + n, btn)) SpawnSwarm(n, SwarmDist); bx += 68 * s; }
                 if (GUI.Button(new Rect(bx, y, 64 * s, bh), "Clear", btn)) ClearAll();
                 y += bh + 4 * s;
                 GUI.enabled = !Benching;
@@ -239,9 +278,23 @@ namespace GrandEngine
                 if (BenchResult.Length > 0) { var bs = new GUIStyle(small) { fontSize = Mathf.RoundToInt(11 * s), wordWrap = true }; GUI.Label(new Rect(x, y, w, 96 * s), BenchResult, bs); y += 98 * s; }
             }
             y += 4 * s;
-            God = GUI.Toggle(new Rect(x, y, w / 3f, bh), God, " God mode", small);
-            EndlessAmmo = GUI.Toggle(new Rect(x + w / 3f, y, w / 3f, bh), EndlessAmmo, " Endless ammo", small);
-            Slow = GUI.Toggle(new Rect(x + 2 * w / 3f, y, w / 3f, bh), Slow, " Slow 0.3x", small);
+            GUI.Label(new Rect(x, y, w, 20 * s), "Raid replay", head); y += 24 * s;
+            GUI.enabled = replay.Count > 0;
+            if (GUI.Button(new Rect(x, y, w, bh), replay.Count > 0 ? "Replay: " + ReplayText() : "Replay (spawn something first)", new GUIStyle(btn) { fontSize = Mathf.RoundToInt(12 * s), clipping = TextClipping.Clip })) Replay();
+            GUI.enabled = true;
+            y += bh + 4 * s;
+            GUI.Label(new Rect(x, y, w, 20 * s), "Practice dummies (5 / 12 / 25 m)", head); y += 24 * s;
+            {
+                bool show = GUI.Toggle(new Rect(x, y, w / 3f, bh), Dummy.Shown, " Show", tog);
+                if (show != Dummy.Shown) Dummy.Show(show);
+                Dummy.Moving = GUI.Toggle(new Rect(x + w / 3f, y, w / 3f, bh), Dummy.Moving, " Moving", tog);
+                if (GUI.Button(new Rect(x + 2 * w / 3f, y, w / 3f, bh), "Reset", btn)) Dummy.ResetAll();
+                y += bh + 4 * s;
+            }
+            y += 4 * s;
+            God = GUI.Toggle(new Rect(x, y, w / 3f, bh), God, " God mode", tog);
+            EndlessAmmo = GUI.Toggle(new Rect(x + w / 3f, y, w / 3f, bh), EndlessAmmo, " Endless ammo", tog);
+            Slow = GUI.Toggle(new Rect(x + 2 * w / 3f, y, w / 3f, bh), Slow, " Slow 0.3x", tog);
             y += bh + 10 * s;
 
             GUI.Label(new Rect(x, y, w, 20 * s), "Rate this fight", head); y += 24 * s;
@@ -264,6 +317,113 @@ namespace GrandEngine
                 rating = 0; note = ""; fighting = false;
             }
             GUI.enabled = true;
+        }
+    }
+
+    // Fight Gym F1 firing range: practice dummies the size of each raider (same collider), with that raider's health,
+    // in a row right of the firing lane (the lane between the posts stays clear for spawns).
+    // They stand still (or strafe 3 m side to side with Moving), show each hit's damage and the health left, and say
+    // how many shots and seconds a kill took. A killed dummy stands up again after 1.5 s; Reset refills them all.
+    public class Dummy : MonoBehaviour
+    {
+        public static readonly System.Collections.Generic.List<Dummy> All = new System.Collections.Generic.List<Dummy>();
+        public static bool Shown = true, Moving;
+        string kind; float dist, maxHp, hp, firstHitT = -1f, killedT = -1f, killSecs, baseX, phase; int hits, killShots;
+        struct Pop { public float dmg, t; public Vector3 at; }
+        readonly System.Collections.Generic.List<Pop> pops = new System.Collections.Generic.List<Pop>();
+        GameObject look;
+
+        public static void MakeRow(Vector3 start)
+        {
+            All.Clear(); Shown = true; Moving = false;
+            foreach (var d in new[] { 5f, 12f, 25f })
+            {
+                Make("siphon", start + new Vector3(-8f, 0f, -d), d);
+                Make("glowplug", start + new Vector3(-11f, 0f, -d), d);
+                Make("knocker", start + new Vector3(-14.5f, 0f, -d), d);
+            }
+        }
+
+        static void Make(string kind, Vector3 at, float dist)
+        {
+            var go = new GameObject("Dummy_" + kind + "_" + dist);
+            go.transform.position = at;
+            var dm = go.AddComponent<Dummy>();
+            dm.kind = kind; dm.dist = dist; dm.baseX = at.x; dm.phase = Random.value * 6f;
+            var c = new Color(0.78f, 0.74f, 0.66f); // pale sandbag, so it never reads as a live raider
+            if (kind == "knocker")
+            {
+                var col = go.AddComponent<BoxCollider>(); col.size = new Vector3(1.6f, 2f, 1.4f); col.center = new Vector3(0, 1f, 0);
+                dm.look = Prim.Shape(PrimitiveType.Cube, "Look", go.transform, new Vector3(1.5f, 1.9f, 1.3f), new Vector3(0, 0.95f, 0), c);
+                dm.maxHp = Knobs.Get("fight_knocker_hp", 12f);
+            }
+            else if (kind == "glowplug")
+            {
+                var col = go.AddComponent<BoxCollider>(); col.size = new Vector3(0.8f, 0.9f, 1.8f); col.center = new Vector3(0, 0.45f, 0);
+                dm.look = Prim.Shape(PrimitiveType.Cube, "Look", go.transform, new Vector3(0.7f, 0.85f, 1.7f), new Vector3(0, 0.43f, 0), c);
+                dm.maxHp = Knobs.Get("fight_hunter_hp", 6f);
+            }
+            else
+            {
+                var col = go.AddComponent<CapsuleCollider>(); col.radius = 0.45f; col.height = 1.3f; col.center = new Vector3(0, 0.65f, 0);
+                dm.look = Prim.Shape(PrimitiveType.Capsule, "Look", go.transform, new Vector3(0.85f, 0.65f, 0.85f), new Vector3(0, 0.65f, 0), c);
+                dm.maxHp = Knobs.Get("fight_siphon_hp", 3f);
+            }
+            foreach (var cl in dm.look.GetComponentsInChildren<Collider>()) Prim.Kill(cl); // the root collider is the raider's
+            dm.hp = dm.maxHp;
+            All.Add(dm);
+        }
+
+        public static void Show(bool on) { Shown = on; foreach (var d in All) if (d) d.gameObject.SetActive(on); }
+        public static void ResetAll() { foreach (var d in All) if (d) d.Refill(); }
+        void Refill() { hp = maxHp; hits = 0; firstHitT = killedT = -1f; pops.Clear(); look.SetActive(true); }
+        void OnDestroy() => All.Remove(this);
+
+        public void Hit(float dmg, Vector3 at, float range)
+        {
+            if (killedT >= 0f) return;
+            if (firstHitT < 0f) firstHitT = Time.time;
+            hits++; hp -= dmg;
+            pops.Add(new Pop { dmg = dmg, t = Time.time, at = at });
+            if (hp <= 0f)
+            {
+                hp = 0f; killedT = Time.time; killShots = hits; killSecs = Time.time - firstHitT;
+                look.SetActive(false); Tracer.Spark(transform.position + Vector3.up, Vector3.up);
+                Telemetry.Log("dummy_kill", "kind", kind, "dist", dist, "range", range, "shots", killShots, "secs", killSecs, "moving", Moving);
+            }
+        }
+
+        void Update()
+        {
+            if (killedT >= 0f && Time.time - killedT > 1.5f) Refill();
+            var p = transform.position;
+            p.x = Moving ? baseX + Mathf.Sin(Time.time * Knobs.Get("fight_dummy_speed", 4f) / 3f + phase) * 3f : baseX;
+            transform.position = p;
+            for (int i = pops.Count - 1; i >= 0; i--) if (Time.time - pops[i].t > 0.9f) pops.RemoveAt(i);
+        }
+
+        static GUIStyle st;
+        void OnGUI()
+        {
+            var cam = Camera.main; if (!cam) return;
+            float s = Mathf.Max(1f, Screen.height / 1080f);
+            if (st == null) st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            st.fontSize = Mathf.RoundToInt(13 * s);
+            var top = transform.position + Vector3.up * (kind == "knocker" ? 2.4f : 1.6f);
+            var sp = cam.WorldToScreenPoint(top);
+            if (sp.z <= 0f || sp.z > 35f) return;
+            float y = Screen.height - sp.y;
+            string line = killedT >= 0f ? $"KILLED  {killShots} shots, {killSecs:0.0} s" : $"{kind} {dist:0} m   {hp:0.#}/{maxHp:0} hp";
+            st.normal.textColor = killedT >= 0f ? new Color(1f, 0.85f, 0.3f) : Color.white;
+            GUI.Label(new Rect(sp.x - 110 * s, y - 12 * s, 220 * s, 22 * s), line, st);
+            foreach (var pp in pops)
+            {
+                float a = (Time.time - pp.t) / 0.9f;
+                var ps = cam.WorldToScreenPoint(pp.at + Vector3.up * (0.3f + a * 0.8f));
+                if (ps.z <= 0f) continue;
+                st.normal.textColor = new Color(1f, 0.55f, 0.3f, 1f - a);
+                GUI.Label(new Rect(ps.x - 40 * s, Screen.height - ps.y - 11 * s, 80 * s, 22 * s), "-" + pp.dmg.ToString("0.##"), st);
+            }
         }
     }
 }

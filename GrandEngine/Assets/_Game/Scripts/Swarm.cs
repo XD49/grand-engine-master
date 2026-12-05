@@ -75,7 +75,7 @@ namespace GrandEngine
         }
 
         // ---------------- the sim ----------------
-        const float Cell = 1.5f; const int GridN = 128; // 192 m square around the target, hashed into GridN x GridN cells
+        const float Cell = 1.5f; const int GridN = 256; // 384 m square (a swarm can start 150 m out) around the target, hashed into GridN x GridN cells
         static readonly int[] head = new int[GridN * GridN], next = new int[Max];
         static Vector3 gridO;
 

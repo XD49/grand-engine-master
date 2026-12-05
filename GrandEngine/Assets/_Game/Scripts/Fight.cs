@@ -763,7 +763,7 @@ namespace GrandEngine
                     Tracer.Spark(hit.point, hit.normal);
                     if (g.hp <= 0f && (g.brute || g.hunter)) HitStop(Knobs.Get("fight_hitstop_s", 0.05f)); // a big kill lands
                 }
-                else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(dmg, true); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; } }
+                else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(dmg, true); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; } else { var dm = hit.collider.GetComponentInParent<Dummy>(); if (dm) { dm.Hit(dmg, hit.point, hit.distance); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; Tracer.Spark(hit.point, hit.normal); } } } // Fight Gym practice dummies
             }
             else if (si >= 0) { end = from + dir * sd; Swarm.Hit(si, GunDamage * Falloff(sd), dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; }
             if (raidLive) { rShots++; if (hitOne) rHits++; }
