@@ -25,12 +25,14 @@ namespace GrandEngine
         static EnginePreset preset;
         static EnginePreset P => preset ??= EnginePreset.I6().Scaled(DraftOne.Size, DraftOne.Fast);
 
-        static float A(float x) => Mathf.PI * (0.75f + 1.5f * Mathf.Clamp(x, 0f, 1.08f)); // Lab: A(x), canvas angle (y down)
+        // A1: after a run (or a stall) the gauge stays up while the engineer is at the engine and the heat is still falling
+        static bool AfterRun(EngineCore e) => e.EverLit && e.H > 0f && Engineer.I != null && e.InReach(Engineer.I.transform.position);
+        static float A(float x) => Mathf.PI * (0.75f + 1.5f * Mathf.Clamp(x, EngineCore.MinRev, 1.08f)); // Lab: A(x), canvas angle (y down); A1: below the idle mark down to 0 rpm
 
         void OnGUI()
         {
             var e = EngineCore.I;
-            Shown = e != null && e.Running && !Fight.On && !TestMapsMenu.Open;
+            Shown = e != null && (e.Running || AfterRun(e)) && !Fight.On && !TestMapsMenu.Open;
             if (!Shown) { placed = false; return; }
             float R = Mathf.Round(Screen.height * 0.115f), k = R / 120f; // the Lab: R = 0.4 x 300 = 120
             float bw = R * 2.7f, bh = R * 2.4f + 40f * k;
@@ -53,12 +55,12 @@ namespace GrandEngine
             var box = new Rect(Mathf.Round(anchor.x - bw * 0.5f), Mathf.Round(anchor.y - bh * 0.5f), bw, bh);
             float cx = box.center.x, cy = box.y + R * 1.22f;
 
-            float h = e.WinHalf, c = e.WinCenter, x = e.Rev, pf = EngineTree.PerfectFrac;
+            float h = e.WinHalf, c = e.WinCenter, x = e.GaugeRev, pf = EngineTree.PerfectFrac;
             if (Event.current.type == EventType.Repaint)
             {
                 if (!Begin()) return;
                 RoundRect(box, 10f * k, Panel); // opaque like the Lab's canvas
-                Arc(cx, cy, R, 12f * k, A(0f), A(1f), Sunk);
+                Arc(cx, cy, R, 12f * k, A(EngineCore.MinRev), A(1f), Sunk);
                 Arc(cx, cy, R, 12f * k, A(0.95f), A(1f), new Color(Bad.r, Bad.g, Bad.b, 0.5f));
                 Arc(cx, cy, R, 12f * k, A(c - h), A(c + h), new Color(Ok.r, Ok.g, Ok.b, 0.55f));
                 Arc(cx, cy, R, 16f * k, A(c - h * pf), A(c + h * pf), Ok);
@@ -87,7 +89,7 @@ namespace GrandEngine
             float U = P.red >= 2000f ? 1000f : P.red >= 200f ? 100f : 10f;
             for (int i = 0; i <= Mathf.FloorToInt(P.red / U); i++)
             {
-                float xv = (i * U - P.idle) / (P.red - P.idle); if (xv < -0.02f) continue;
+                float xv = (i * U - P.idle) / (P.red - P.idle); if (xv < EngineCore.MinRev - 0.02f) continue;
                 float an = A(xv), tx = cx + Mathf.Cos(an) * (R - 22f * k), ty = cy + Mathf.Sin(an) * (R - 22f * k);
                 GUI.Label(new Rect(tx - 15f * k, ty - 9f * k, 30f * k, 18f * k), i.ToString(), num);
             }

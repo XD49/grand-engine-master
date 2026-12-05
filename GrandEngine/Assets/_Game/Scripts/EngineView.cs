@@ -43,7 +43,7 @@ namespace GrandEngine
             e.Ignited += OnIgnited;
             e.ShiftLanded += OnShiftLanded;
             e.Shipped += OnShipped;
-            e.RunEnded += OnRunEnded;
+            e.RunEnded += OnRunEnded; e.Stalled += OnRunEnded;
             e.BarMade += OnBarMade;
         }
 
@@ -115,7 +115,7 @@ namespace GrandEngine
                 // Playtest 1 item 7: the lab's natural curve (studio.html soundTick): the needle climbs fast, then slows toward redline.
                 // Every frame of the burn (lab: EN.x is continuous): on the gas it climbs, off it falls.
                 bool gas = Revving;
-                if (IdleHold && !gas) Rev = e.HeatRev(Mathf.Max(e.Heat, EngineCore.HeatBase)); // playtest 3: steady at the heat's idle until Q
+                if (IdleHold && !gas) Rev = e.HeatRevRaw(e.Heat); // playtest 3 + A1: the needle sits on the heat's rpm (0 when cold) and follows it down
                 else
                 {
                     IdleHold = false;
@@ -124,8 +124,10 @@ namespace GrandEngine
                     int gear = Gear; // mid-spool (or with a shift queued) the rev is already in the next gear
                     float up = DraftOne.RevSpeed * RevCurve.K * RevCurve.Torque(Rev) * revThr / (1f + DraftOne.GearSlow * (gear - 1)) * (e.Spooling ? SpoolRevMult : 1f) * (bogT > 0f ? 0.35f : 1f);
                     float down = (1f - revThr) * (0.35f + 1.1f * Rev) * 0.9f / DraftOne.Weight;
-                    Rev = Mathf.Max(0f, Rev + (up - down) * dt);
+                    Rev = Mathf.Max(Mathf.Min(0f, Rev), Rev + (up - down) * dt); // A1: from below the idle mark it climbs, never drops further
                     if (Rev >= 1f) { Rev = 1f; if (gas) ReleaseRev(); }
+                    // A1: off the gas the revs fall back onto the heat's rpm and ride it down as it cools (to 0 at heat 0)
+                    if (!gas && EngineCore.IdleRpm > 0f && !e.Spooling && Rev <= e.HeatRevRaw(e.Heat)) { IdleHold = true; Rev = e.HeatRevRaw(e.Heat); }
                 }
             }
         }
@@ -135,7 +137,7 @@ namespace GrandEngine
         {
             ShiftSounds.ResetRun();
             Revving = false; IdleHold = EngineCore.IdleRpm > 0f;
-            Rev = IdleHold ? e.HeatRev(Mathf.Max(e.Heat, EngineCore.HeatBase)) : EngineCore.CatchRev;
+            Rev = IdleHold ? e.HeatRevRaw(e.Heat) : EngineCore.CatchRev; // A1: no clamp, a cold start begins at 0 rpm
             revThr = 0.6f; bogT = 0f;
             IsoCamera.Kick(0.4f); Sfx.Ignite();
         }

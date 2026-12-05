@@ -44,7 +44,7 @@ namespace GrandEngine
         // Playtest 3 (director 2026-12-03): the engine's idle on the gauge and the after-ship voice. Third panel, right of the heat panel.
         public static readonly Row[] VoiceRows =
         {
-            new Row { key = "idle_rpm",           label = "Idle on the gauge at base heat (rpm, 0 = off)", def = 750f, lo = 0f, hi = 1200f, quick = new[] { 700f, 750f, 800f } },
+            new Row { key = "idle_rpm",           label = "Idle on the gauge at base heat (rpm, 0 = off)", def = 700f, lo = 0f, hi = 1200f, quick = new[] { 700f, 750f, 800f } },
             new Row { key = "idle_rpm_hot",       label = "Idle at the red start (rpm)", def = 1400f, lo = 750f, hi = 2000f },
             new Row { key = "voice_hot_rise",     label = "After ship: hot pitch above idle (share)", def = 0.15f, lo = 0f, hi = 0.6f },
             new Row { key = "voice_hot_hold_s",   label = "After ship: hold the hot sound (s)", def = 6f, lo = 0f, hi = 30f },
