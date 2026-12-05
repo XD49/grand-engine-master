@@ -446,3 +446,4 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - 02:10 AD: enemy family v02 in (4 sheets, 2 Codex runs): the five fixes done, names updated. LEAD REVIEW: accepted as the direction. Open: the Founder has two bodies (line-up = a boiler on four legs, duty frame = a clawed crab hulk); the Governor is lost in the fog. Sent to the director.
 - 02:25 GM: Storyline v07 (roadmap) in: stands alone, section 0 = decided items + 13 Lead calls; storyboard 38 KEEP / 15 REDRAW / 6 NEW / 3 CUT. Committed; Lead review running.
 - 02:30 DIRECTOR: 'yes all three': (1) coder time for the Gym fight-feel test, (2) review + test + merge knocker-v2 and c4-d3, (3) the Lead may self-clear. Queue saved in memory night-queue-12-06. v07 consistency review running (subagent).
+- 02:40 GM: v07 updated with Systems' four numbers (raid clock, train chase, Tender window, vault run). Committed with any matching Systems doc edits.

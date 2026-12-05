@@ -122,15 +122,18 @@ The map was always **one machine**, and you've been crawling around inside it.
 - The Silent Hill tone.
 - Engine and world words only in player text.
 
-**Raid steps** (Systems' ladder; which Side each step lands in is a GM guess for Systems to set):
+**Raid steps** (Systems' ladder and clock, 12-06):
 
 | Step | Adds | Roughly |
 |---|---|---|
-| 1 | Siphons | Side 1, from ~2:00 |
+| 1 | Siphons | Side 1, ~1:30 |
 | 2 | + Kindler pairs | Side 1, ~3:00 |
-| 3 | + a Whistle with Swarf, + 1 Knocker | Side 2 |
-| 4 | + Stokers (2 at most) | late Side 2 |
-| 5 | + the Old Knocker | Side 3 on |
+| 3 | + a Whistle with Swarf, + 1 Knocker | Side 2, ~6:00 (after trip 2 teaches Knockers, ~5:00) |
+| 4 | + Stokers (2 at most) | late Side 2, ~8:30 |
+| 5 | + the Old Knocker | Side 3, ~11:30 (after you've hunted Old Knockers at 8:00-11:00) |
+
+- **Side 4** adds no new types; each stroke makes raids +1 size (S4.8).
+- **Home raids** come every 8-12 min; within a step they grow ~10% per hour.
 
 ### Side 1 (0:00-~4:30): FACTORY + RAIDS — *wonder, edged with dread*
 | Layer | Its progression | What it needs from outside | Places and their story |
@@ -313,7 +316,7 @@ The map was always **one machine**, and you've been crawling around inside it.
 - **S1.10 · THEREFORE · The factory** — PLAYING — 1:20-2:30.
   - Do: Gears, Circuits, belts, arms; research with Spark plugs and Camshafts.
   - Feel: flow.
-- **S1.11 · BUT · The roar was heard** — MIXED — ~2:00.
+- **S1.11 · BUT · The roar was heard** — MIXED — ~1:30.
   - See/hear: amber lamps come out of the Skirt's fog and **kneel** to your engine (5 s; you can shoot), then the rush for your coal. Raid step 1: Siphons.
   - Feel: *the world wants me dead*, and why kneel?
   - [raids]
@@ -476,12 +479,20 @@ The map was always **one machine**, and you've been crawling around inside it.
   - Do: Nickel from the Wilds rings; lay the Line, stations at the Stacks. One line crosses the frozen lake.
   - See/hear:
     - the first train's lamp out of the fog, on time;
-    - by day, **a hill crosses the Line ahead of the train**: the **Tender**, a colossal fuel wagon with one dim firebox glow under its slag, Siphons following it like gulls. You stop and wait in the dark (the colossal rule: 30-60 s of danger; lights draw it; if it notices you, your COLD timer drops to 20%);
-    - on the lake, at night, **something vast passes under the ice beneath your train**.
+    - by day, **a hill crosses the Line ahead of the train**: the **Tender**, a colossal fuel wagon with one dim firebox glow under its slag, Siphons following it like gulls. A 5 s ground shake first, then the glow. To the signals it fills the block like a train, so your train stops on its own. You wait in the dark: **45 s of danger** (30-60). Lights draw it (train lamps, your lamp); going dark works. If it notices you, your COLD timer drops to 20% and the train's lamps and heaters go out. It never attacks. It crosses the drowned causeway about every 40 min, so this repeats; a train with no one aboard just waits 45 s;
+    - on the lake, at night, **something vast passes under the ice beneath your train**: the same walk, a 20 s window, lights only; the train keeps moving.
   - Feel: mastery of distance; then very small.
   - **Deep tell 2.**
 - **S3.6 · BUT · The Swarf rise behind the train** — PLAYING (train-roof fight, gun wagon) — 13:30.
-  - Do: at a chase stretch near Swarf carpets or a Sump, the rust rises and pours after the moving heat. Stand on the roof and shoot; the train only gets caught where it slows. A Knocker can throw you off.
+  - Do: at a **chase stretch** (track within ~300 m of Swarf carpets or a Sump; the rail planner shows it as a cold hatch) the rust rises and pours after the moving heat. Stand on the roof and shoot.
+  - **The rules (Systems):**
+    - your first pass through a stretch always chases (this beat); after that 30% by day, 60% at night (50% / 80% in Side 4);
+    - at most 1 chase per Line per 15 min; each lasts 45-90 s;
+    - waves: 20-30 Swarf; then 30-40 with 1 Knocker across the track; at night or in Side 4 a third wave brings an Old Knocker or a Whistle on a ridge;
+    - Swarf run at train speed −10%, so they catch you only where the train slows;
+    - 6 on one car strip 25% of that car's cargo;
+    - a Knocker hit throws you off: walk to the next station or wait for the next train;
+    - a train with no player aboard loses cargo by one formula (gun wagon level vs chase size).
   - See/hear: a funnel of blue-white sparks behind the last car; a stripped wagon.
   - Feel: the network can bleed; and it's the best fight in the game.
   - (Not a raid: raids still ignore trains.)
@@ -533,7 +544,10 @@ The map was always **one machine**, and you've been crawling around inside it.
   - Feel: a shrinking world.
   - **The Witness heard (3 of 3).**
 - **S4.9 · BUT · The end that needs two hands** — PLAYING — at the first vault you reach.
-  - Do: the vault lever springs back the moment you let go, and the part is out of reach while you hold it. You run warmth out to the vault (a Long Shaft or heaters), and the **first Hand** walks out along it and holds the lever while you take the part.
+  - Do: the vault lever springs back the moment you let go, and the part is out of reach while you hold it. **Every vault works this way**; this beat is the first one.
+    - The vault sits ~150 m past the arm end's station. Run warmth out to it: a 150 m Long Shaft, or 5 Pitch-fed heaters ~30 m apart.
+    - The **first Hand** rides to the end's station in a heated wagon on the Line, then walks out along your warm run and holds the lever while you take the part. If a heater goes out, it stops where it stands.
+    - After this you know the drill: blueprint the warm run once, then paste it at each end. **At N the Curfews smother the heaters, so there the warm run is the fight.**
   - Feel: you needed it. (This sets up F3.)
 - ~~S4.10 The brother goes alone~~ — **cut** (no people).
 - **S4.11 · BUT · The fourth face won't take it** — PLAYING — ~21:40.
@@ -732,7 +746,7 @@ The map was always **one machine**, and you've been crawling around inside it.
 
 ## 7. Still open (one list)
 1. **Director to see:** the Lead calls in §0 (any can be overruled), and the enemy first-look sheets.
-2. **Systems to match their docs to v07:** the raid-step clock per Side (§2 is a GM guess); the train-chase numbers in S3.6; the Tender's danger window in S3.5; the S4.9 two-hands vault (which end, and how far the warm shaft must run).
+2. **Systems:** done 12-06 (the raid clock, the train chase, the Tender window, the vault run are in this doc). Systems' docs win if a number changes.
 3. **The Coder needs a fresh cost count:** the settlement and all people are gone; added: the Hands wall-wake, the first Hand's follow and crank, going dark, the train chase, the Founder's two states, the ending (E1-E5).
 4. **The Art Director:** the §5 list (15 redraws, 6 new frames); the first Hand's handprint and cold white lamp; the Tender and the Founder must never read alike (a long low slag back vs claws and a glowing belly).
 5. **Carried:** the map v02 redraw (arm-end directions match the four strokes: N intake, E compression, S power, W exhaust).

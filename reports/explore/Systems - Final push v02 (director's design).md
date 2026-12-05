@@ -115,7 +115,7 @@ So the punishment is **time, then a costly retry**, never a reload. An early try
 - **F3:** the first Hand (the one with the scorched handprint) leaves its wall slot and cranks the dead face back. It cranks **in your rhythm, with your stalls (S1.3)**.
   - It takes ~60 s, and the face comes back at 50%, then rises to 100% over 30 s.
   - Its wall slot is empty meanwhile, so that wall leaks; you feel the loss in play.
-- **~5:30 (F6):** its crank slows and stops, and its lamp goes out (the 40 s cutscene plays **after** the beam, not during the push; the push never stops for a cutscene).
+- **~5:30 (F6):** its crank slows and stops, and its lamp goes out (the 40 s cutscene plays **right after the E1 beam and before E2**, per Storyline v07; the push never stops for a cutscene).
 - **If you lose a second face,** no one comes. You crank it yourself (10 s) and lose your multiplier while you do.
 
 ---
