@@ -249,3 +249,8 @@ Made reports/explore/Lead - World map detail v02.png (tools/art2d/world_map_deta
 - Side 4 ring (1.6-2.2 km, rail to Head 4): the four arm ends = the four strokes (Intake N, Squeeze S, Power W = Drive End, Exhaust E), Seized Lands between them, one Plug vault per arm end (4 keys to wake the engine), uncle's hold at one end.
 - Rail only along the arms; vaults/towns/craters sit between them, so you leave the train to explore.
 Waiting on the director.
+
+## 19:55 Arm ends fixed; two-tier rail idea (ideation)
+Director: the four arm ends are FIXED (N Intake, S Squeeze, W Power = Drive End, E Exhaust), like Valheim's outer lands. Asked: can players lay their own lines, two train systems (main heavy ore line + small trams out to outposts)?
+Lead view: yes. Main line on the arms (graded, heavy, one train per arm, stops at Head yards, no signals); feed lines drawn anywhere from a Head yard to outposts (one tram per line, no signals); Head yards = transfer + small base to defend; hand-crank trolley in Side 2; heavy line off the arms only as a late costly upgrade. Code after Milestone 1.
+Sent reports/explore/Lead - Rail two tiers v01.png. Not locked.

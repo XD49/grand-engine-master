@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="1720" viewBox="0 0 1400 860" font-family="Arial, Helvetica, sans-serif">
+<rect width="1400" height="860" fill="#FFFFFF"/>
+<text x="20" y="30" font-size="17" font-weight="bold" fill="#2C2C2A">Two kinds of rail (ideation, not locked) - Lead, 5 Dec. One quarter of the map (south-east), not to scale.</text>
+<rect x="20" y="50" width="860" height="790" rx="12" fill="#E9E4D6"/>
+<path d="M20 50 L330 50 Q300 210 160 300 Q90 340 20 330 Z" fill="#D7E3CF" stroke="#BA7517" stroke-width="4"/>
+<path d="M640 840 Q800 700 880 520 L880 840 Z" fill="#C7CED6"/>
+<ellipse cx="560" cy="300" rx="120" ry="80" fill="#A9D9CF" stroke="#0F6E56"/><text x="560" y="262" font-size="12" text-anchor="middle" fill="#0F6E56" font-weight="bold">Radiator</text>
+<circle cx="300" cy="560" r="62" fill="#D9BE94" stroke="#8A6B3A" stroke-width="3" stroke-dasharray="3 2"/><text x="300" y="520" font-size="12" text-anchor="middle" fill="#5C3D0E" font-weight="bold">Flywheel Hill</text>
+<circle cx="640" cy="620" r="48" fill="#BFB7A6" stroke="#BA7517" stroke-width="2.5"/><text x="640" y="688" font-size="12" text-anchor="middle" fill="#854F0B" font-weight="bold">burst crater</text>
+<rect x="20" y="110" width="860" height="34" fill="#CFCABB" stroke="#8A867B" stroke-dasharray="5 3"/>
+<rect x="60" y="50" width="34" height="790" fill="#CFCABB" stroke="#8A867B" stroke-dasharray="5 3"/>
+<line x1="20" y1="127" x2="880" y2="127" stroke="#2C2C2A" stroke-width="7"/><line x1="20" y1="127" x2="880" y2="127" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="8 6"/>
+<line x1="77" y1="50" x2="77" y2="840" stroke="#2C2C2A" stroke-width="7"/><line x1="77" y1="50" x2="77" y2="840" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="8 6"/>
+<rect x="56" y="106" width="42" height="42" fill="#EF9F27" stroke="#854F0B" stroke-width="1.5"/><text x="104" y="98" font-size="12" font-weight="bold" fill="#2C2C2A">Home</text>
+<circle cx="400" cy="127" r="30" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/><rect x="389" y="116" width="22" height="22" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2"/>
+<circle cx="760" cy="127" r="30" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/><rect x="749" y="116" width="22" height="22" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2"/>
+<circle cx="77" cy="450" r="30" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/><rect x="66" y="439" width="22" height="22" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2"/>
+<circle cx="77" cy="760" r="30" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/><rect x="66" y="749" width="22" height="22" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2"/>
+<text x="400" y="82" font-size="12" text-anchor="middle" fill="#2C2C2A" font-weight="bold">Head 2 yard</text><text x="760" y="82" font-size="12" text-anchor="middle" fill="#2C2C2A" font-weight="bold">Head 3 yard</text>
+<text x="118" y="455" font-size="12" fill="#2C2C2A" font-weight="bold">Head 2 yard</text><text x="118" y="738" font-size="12" fill="#2C2C2A" font-weight="bold">Head 3 yard</text>
+<path d="M400 157 C420 220 470 260 520 290" fill="none" stroke="#378ADD" stroke-width="3" stroke-linecap="round"/><path d="M400 157 C420 220 470 260 520 290" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M760 157 C740 220 700 260 655 290" fill="none" stroke="#378ADD" stroke-width="3" stroke-linecap="round"/><path d="M760 157 C740 220 700 260 655 290" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M107 450 C170 470 220 520 245 545" fill="none" stroke="#378ADD" stroke-width="3" stroke-linecap="round"/><path d="M107 450 C170 470 220 520 245 545" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M400 157 C430 300 520 470 610 590" fill="none" stroke="#378ADD" stroke-width="3" stroke-linecap="round"/><path d="M400 157 C430 300 520 470 610 590" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M107 760 C250 760 420 700 600 640" fill="none" stroke="#378ADD" stroke-width="3" stroke-linecap="round"/><path d="M107 760 C250 760 420 700 600 640" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 5"/>
+<rect x="521" y="286" width="18" height="18" fill="#1D9E75" stroke="#085041" stroke-width="1.2"/>
+<rect x="636" y="284" width="18" height="18" fill="#1D9E75" stroke="#085041" stroke-width="1.2"/>
+<rect x="243" y="543" width="18" height="18" fill="#1D9E75" stroke="#085041" stroke-width="1.2"/>
+<rect x="603" y="587" width="18" height="18" fill="#1D9E75" stroke="#085041" stroke-width="1.2"/>
+<rect x="210" y="118" width="70" height="18" rx="3" fill="#993C1D"/><text x="245" y="131" font-size="11" text-anchor="middle" fill="#FFFFFF" font-weight="bold">heavy train</text>
+<rect x="465" y="376" width="34" height="13" rx="3" fill="#1F4E79" transform="rotate(62 482 382)"/><text x="500" y="372" font-size="11" fill="#1F4E79" font-weight="bold">tram</text>
+<text x="910" y="70" font-size="14" fill="#2C2C2A" font-weight="bold">MAIN LINE (on the arms)</text>
+<text x="910" y="92" font-size="12.5" fill="#2C2C2A" >Heavy track on the arm causeway: flat, solid, already graded.</text>
+<text x="910" y="110" font-size="12.5" fill="#2C2C2A" >Big, slow trains carry a lot of ore. Cheap to lay here.</text>
+<text x="910" y="128" font-size="12.5" fill="#2C2C2A" >Stops only at the Head yards. One train per arm, so no</text>
+<text x="910" y="146" font-size="12.5" fill="#2C2C2A" >signals to manage (keeps the factory 4x lighter).</text>
+<text x="910" y="184" font-size="14" fill="#378ADD" font-weight="bold">FEED LINES (anywhere you draw them)</text>
+<text x="910" y="206" font-size="12.5" fill="#2C2C2A" >Light track the player draws freely from a Head yard</text>
+<text x="910" y="224" font-size="12.5" fill="#2C2C2A" >out to an outpost. Small trams, one per line, there and</text>
+<text x="910" y="242" font-size="12.5" fill="#2C2C2A" >back. Curves and slopes are fine; long ones cost more.</text>
+<text x="910" y="260" font-size="12.5" fill="#2C2C2A" >Each land gives its own ore, so each outpost is a reason</text>
+<text x="910" y="278" font-size="12.5" fill="#2C2C2A" >to build a line out into it.</text>
+<text x="910" y="316" font-size="14" fill="#2C2C2A" font-weight="bold">HEAD YARDS (the link)</text>
+<text x="910" y="338" font-size="12.5" fill="#2C2C2A" >Trams unload, the heavy train loads. The yard is a small</text>
+<text x="910" y="356" font-size="12.5" fill="#2C2C2A" >base to build and to defend.</text>
+<text x="910" y="394" font-size="14" fill="#1D9E75" font-weight="bold">WHY IT FITS THE GAME</text>
+<text x="910" y="416" font-size="12.5" fill="#2C2C2A" >- Not rigid: the arms are the spine, your lines are the ribs.</text>
+<text x="910" y="434" font-size="12.5" fill="#2C2C2A" >- Feed lines and outposts sit out in the open: raids hit</text>
+<text x="910" y="452" font-size="12.5" fill="#2C2C2A" >  them, so the fighting half has places to defend.</text>
+<text x="910" y="470" font-size="12.5" fill="#2C2C2A" >- Grows with the Sides: Side 2 a hand-crank trolley,</text>
+<text x="910" y="488" font-size="12.5" fill="#2C2C2A" >  Side 3 trams and the main line to Heads 2-3,</text>
+<text x="910" y="506" font-size="12.5" fill="#2C2C2A" >  Side 4 main line to Head 4 and the arm ends.</text>
+<text x="910" y="524" font-size="12.5" fill="#2C2C2A" >- The heavy line could also leave the arms, but only</text>
+<text x="910" y="542" font-size="12.5" fill="#2C2C2A" >  with costly bridges and cuttings (a late upgrade).</text>
+<text x="910" y="580" font-size="14" fill="#7F77DD" font-weight="bold">FOR CODER 1 (later, after Milestone 1)</text>
+<text x="910" y="602" font-size="12.5" fill="#2C2C2A" >Feed lines = player-drawn curves; one tram per line means</text>
+<text x="910" y="620" font-size="12.5" fill="#2C2C2A" >no signals. Main line = fixed path per arm. Works with</text>
+<text x="910" y="638" font-size="12.5" fill="#2C2C2A" >the sim/view split and host-run co-op.</text>
+<g font-size="12" fill="#2C2C2A"><line x1="910" y1="700" x2="950" y2="700" stroke="#2C2C2A" stroke-width="7"/><line x1="910" y1="700" x2="950" y2="700" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="8 6"/><text x="960" y="704">main line</text><line x1="910" y1="724" x2="950" y2="724" stroke="#378ADD" stroke-width="3"/><text x="960" y="728">feed line</text><rect x="921" y="738" width="18" height="18" fill="#1D9E75" stroke="#085041"/><text x="960" y="752">outpost (mine)</text><rect x="919" y="766" width="22" height="22" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2"/><text x="960" y="782">Head yard</text></g>
+</svg>
