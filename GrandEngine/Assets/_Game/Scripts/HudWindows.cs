@@ -59,6 +59,7 @@ namespace GrandEngine
         {
             // recode sign-off: Craft.Tick and Tech.Tick moved into Sim.Step; the research banner is Sim.Researched (set in Hud)
             Telemetry.Tick();
+            if (said != null) { flash = said.ToUpper(); flashColor = new Color(1f, 0.7f, 0.5f); flashT = 1.4f; said = null; }
             if (MarkOpen) return; // MarkUp owns the keys and mouse while the F9 note is open
             // F9: not while a text box has the keys (a panel's text field) or the F1 menu is up
             if (In.Down(K.Mark) && GUIUtility.keyboardControl == 0 && !TestMapsMenu.Open) { MarkUp.For(this).Begin(); return; }
@@ -68,7 +69,7 @@ namespace GrandEngine
             TreeKeys();
             if (In.Down(K.Esc))
             {
-                if (!anyWin && !Engineer.Seated && (Builder.I && Builder.I.on || Quick.HeldItem >= 0)) { if (Builder.I) Builder.I.on = false; Quick.Held2 = -1; Quick.HeldItem = Item.None; } // C4 P1: Esc empties the hand
+                if (!anyWin && !Engineer.Seated && (Builder.I && Builder.I.on || Quick.HeldItem >= 0)) { if (Builder.I) Builder.I.on = false; Quick.Held2 = -1; Quick.HeldItem = Item.None; Quick.HeldN = 0; } // C4 P1: Esc empties the hand
                 InvOpen = TechOpen = false; Book = null; Open = null;
             }
             if (Book != null && !Book.Alive) Book = null;
@@ -89,6 +90,7 @@ namespace GrandEngine
             // day 10: the engine tree, relics and the trash flash when their command applies
             if (c.kind == CmdKind.EngineNode && r.Ok) { Sfx.Research(); flash = "ENGINE: " + EngineTree.Nodes[c.a].name.ToUpper(); flashColor = new Color(1f, 0.7f, 0.35f); flashT = 2f; return; }
             if (c.kind == CmdKind.BuyRelic && r.Ok) { Sfx.Stage(); flash = "RELIC: " + EngineTree.Relics[c.a].name.ToUpper(); flashColor = new Color(1f, 0.85f, 0.4f); flashT = 2.4f; return; }
+            if (!r.Ok && (c.kind == CmdKind.Put && (c.b > 1 || (Via)c.dir == Via.Window) || c.kind == CmdKind.Take && (Via)c.dir == Via.Window)) { flash = r.why.ToUpper(); flashColor = new Color(1f, 0.7f, 0.5f); flashT = 1.4f; return; } // C4 P3
             if (c.kind == CmdKind.Trash && r.Ok) { flash = $"THREW AWAY {r.why} {Ore.Name((OreType)c.a).ToUpper()}"; flashColor = new Color(1f, 0.7f, 0.5f); flashT = 1.2f; return; }
             if (c.kind != CmdKind.Research || c.a < 0 || c.a >= Tech.Nodes.Length) return;
             var nd = Tech.Nodes[c.a];
@@ -97,6 +99,10 @@ namespace GrandEngine
             else if (r.code == 2) { flash = "QUEUED: " + nd.name.ToUpper(); flashColor = new Color(0.6f, 0.8f, 1f); flashT = 1.5f; }
         }
         void OnDestroy() { Cmds.OnResult -= OnCmd; }
+
+        // C4 P3: a short refusal line from anywhere (a tray click with nothing to put, a window slot out of reach)
+        static string said;
+        public static void Say(string what) => said = what;
 
         public void Noted(string what) { flash = "NOTED: " + what; flashColor = new Color(0.6f, 0.9f, 1f); flashT = 1.5f; }
 
@@ -268,11 +274,14 @@ namespace GrandEngine
                 if (n >= Pack.SlotsMax) Border(r, 2 * s, CDanger);
                 if (!r.Contains(evp.mousePosition)) continue;
                 Hover(r, PackTip(id) + (n >= Pack.SlotsMax ? "\nOver the 40 slots." : ""), id);
-                if (evp.type == EventType.MouseDown && evp.button == 0 && !evp.shift) { dragK = id; dragFrom2 = -1; dragAt = evp.mousePosition; dragMoved = false; Dragging = true; evp.Use(); } // press = drag; let go without moving = click
-                else if (Item.IsOre(id) && Clicked(r) == 1) Cmds.Send(new Cmd { kind = CmdKind.Trash, a = (int)Item.OreOf(id), b = 10 }); // day 10: a command; the flash comes with the result
+                if (evp.type != EventType.MouseDown) continue;
+                if (evp.button == 0 && !evp.shift) { dragK = id; dragN = st.n; dragFrom2 = -1; dragAt = evp.mousePosition; dragMoved = false; Dragging = true; evp.Use(); } // press = drag; let go without moving = click (take the stack)
+                else if (evp.button == 1 && evp.control) { if (Item.IsOre(id)) Cmds.Send(new Cmd { kind = CmdKind.Trash, a = (int)Item.OreOf(id), b = 10 }); evp.Use(); } // day 10: a command; the flash comes with the result
+                else if (evp.button == 1) { if (!Item.IsBuilding(id)) Quick.Hold(id, (st.n + 1) / 2); evp.Use(); } // C4 P3: half the stack in hand
+                else if (evp.button == 0 && evp.shift) { ShiftIntoTray(id); evp.Use(); }
             }
             if (stacks.Count > Pack.SlotsMax + 10) GUI.Label(new Rect(x0, y0 + 5 * (slot + gap), pw, 24 * s), $"+{stacks.Count - Pack.SlotsMax - 10} more", small);
-            GUI.Label(new Rect(x0, left.yMax - 64 * s, pw - 24 * s, 56 * s), "Drag onto the hotbar or hover + 1-0: a shortcut.   Right-click ore: throw away 10.\nTAB close   T tech tree   ESC close all", small);
+            GUI.Label(new Rect(x0, left.yMax - 84 * s, pw - 24 * s, 80 * s), "Click: take the stack   Right-click: half   Shift + click: into the trays\nDrag onto the hotbar: a shortcut   Ctrl + right-click ore: throw away 10\nTAB close   T tech tree   ESC close all", small);
 
             // ---- MAKE (C4 P1, v04): big tabs, then a top bar, then a packed grid (10 tiles of 50 px, 6 lines, wheel scroll)
             float rx = right.x + 12 * s, ry = right.y + 10 * s, rw = right.width - 24 * s;
@@ -398,7 +407,16 @@ namespace GrandEngine
         // player-filled (drag from TAB, drag out to clear), Shift + 1-0. Third person: row 1 alone on the bottom edge, as before.
         readonly Rect[] row2R = new Rect[10], row1R = new Rect[10];
         bool row2Shown, row1Shown;
-        int dragK = -1, dragFrom2 = -1; Vector2 dragAt; bool dragMoved;
+        int dragK = -1, dragFrom2 = -1, dragN; Vector2 dragAt; bool dragMoved;
+
+        // C4 P3: Shift + click in the TAB pack puts every one of that kind into the engine's trays, if you stand at them
+        static void ShiftIntoTray(int id)
+        {
+            var en = Engineer.I; var e = EngineCore.I;
+            if (!Engineer.TrayItem(id)) { Say("Only coal and ore go into the trays"); return; }
+            if (!en || !e || !e.InReach(en.transform.position)) { Say("Walk to the engine's trays first (or tap E there)"); return; }
+            Cmds.Put(e.id, Item.OreOf(id), Item.Count(id), Via.Window);
+        }
         public static bool Dragging;
 
         void Quickbar(float s, float W, float H)
@@ -504,6 +522,7 @@ namespace GrandEngine
             {
                 if (from2 >= 0) { if (Quick.Pick2(from2) && b) { b.sel = (BKind)id; b.on = true; Quick.Held2 = from2; } }
                 else if (bld && b) { b.sel = (BKind)id; b.on = true; Quick.Held2 = -1; InvOpen = false; }
+                else if (!bld) Quick.Hold(id, dragN); // C4 P3: take the stack (into your hand; it stays in the pack until you use it)
                 return;
             }
             int to2 = -1, to1 = -1;
@@ -530,7 +549,7 @@ namespace GrandEngine
             var verbSt = Txt(15, A(CBone, 0.85f * a), false, TextAnchor.MiddleLeft);
             string nm = Item.Name(pickKind);
             var caps = Item.VerbsFor(pickKind) ?? NoCaps; // C4 P2: an item without verbs yet (ore into a tray is D3) shows its name and count
-            if (caps.Length == 0) nm += "  x" + Item.Count(pickKind);
+            if (!Item.IsBuilding(pickKind)) nm += Quick.HeldN > 0 && pickKind == Quick.HeldItem ? $"  {Mathf.Min(Quick.HeldN, Item.Count(pickKind))} of {Item.Count(pickKind)}" : "  x" + Item.Count(pickKind); // C4 P3
             float h = 24 * s, pad = 6 * s;
             float wName = nameSt.CalcSize(new GUIContent(nm)).x, w = wName + 18 * s;
             for (int i = 0; i < caps.Length; i += 2)

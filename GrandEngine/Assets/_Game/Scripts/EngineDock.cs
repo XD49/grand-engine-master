@@ -80,10 +80,17 @@ namespace GrandEngine
         public bool TakeFromZone(int zone, out OreType t)
         {
             t = default;
-            if (bars.Count == 0) return false;
+            int i = ZoneIndex(zone); if (i < 0) return false;
+            t = TakeAt(i); return true;
+        }
+        // C4 P3: the bar TakeFromZone would give, left where it is (the pack cap checks that bar's room)
+        public bool PeekZone(int zone, out OreType t) { int i = ZoneIndex(zone); t = i < 0 ? default : bars[i]; return i >= 0; }
+        int ZoneIndex(int zone)
+        {
+            if (bars.Count == 0) return -1;
             int i = 0;
             if (zone >= 0) { i = System.Array.LastIndexOf(Zones(), zone); if (i < 0) i = 0; }
-            t = TakeAt(i); return true;
+            return i;
         }
 
         // up to `max` bars of one type, newest first (the HUD's take button)

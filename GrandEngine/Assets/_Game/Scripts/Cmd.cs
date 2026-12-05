@@ -160,7 +160,7 @@ namespace GrandEngine
                 {
                     if (c.a < 0 || c.a >= Ore.All.Length) return No("no such ore");
                     var fb = Grid.Get(c.id);
-                    if (fb is EngineDock { E: var fe }) { fe.OreOff[c.a] = c.b == 0; Telemetry.Log("engine_filter", "ore", ((OreType)c.a).ToString(), "allow", c.b != 0); return Done(); } // recode sign-off: the engine window's inserter filter
+                    if (fb is EngineDock) return No("the engine has no filter"); // C4 P3 (D3): the engine's ore filter is gone
                     if (fb is Chest fch) { fch.Filter[c.a] = c.b != 0; fch.Touch(); return Done(); } // day 10: the chest window's filter too
                     if (!(fb is Inserter ins)) return No("not an inserter or chest");
                     ins.SetFilter((OreType)c.a, c.b != 0); return Done();

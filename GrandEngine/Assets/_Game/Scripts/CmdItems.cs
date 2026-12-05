@@ -19,6 +19,9 @@ namespace GrandEngine
         // out of building id into the carry: up to max of ore (null: the next item; the engine: `zone` of its shelf, -1 none)
         public static void TakeOut(int id, OreType? ore, int max, Via via = Via.Hand, int zone = -1, int player = 0) =>
             Send(new Cmd { kind = CmdKind.Take, player = player, id = id, a = ore.HasValue ? (int)ore.Value : -1, b = max, dir = (int)via, tile = new Vector2Int(zone, 0) });
+        // C4 P3 (D3): coal or ore back out of the engine's intake trays (tile.y = 1 marks the trays, not the shelf)
+        public static void TakeBack(int id, OreType ore, int max, int player = 0) =>
+            Send(new Cmd { kind = CmdKind.Take, player = player, id = id, a = (int)ore, b = max, dir = (int)Via.Window, tile = new Vector2Int(-1, 1) });
         public static void Collect(int id, int player = 0) => Send(new Cmd { kind = CmdKind.Collect, player = player, id = id });
         public static void SetLimit(int id, int limit, int player = 0) => Send(new Cmd { kind = CmdKind.SetLimit, player = player, id = id, a = limit });
         public static void Repair(int id, int player = 0) => Send(new Cmd { kind = CmdKind.Repair, player = player, id = id });
@@ -32,7 +35,7 @@ namespace GrandEngine
                 case Chest ch: if (!ch.Accepts(t)) return false; ch.Take(t, ch.origin); return true;
                 case Lab lab: if (!lab.Accepts(t)) return false; lab.Take(t, lab.origin); return true;
                 case EngineDock { E: var e }:
-                    if (!e.HandFeed(t)) return false; // the engine's own rule (HandAccepts: coal, ore, and mend parts; the HUD offers coal and ore)
+                    if (!e.HandFeed(t, via == Via.Window)) return false; // the engine's own rule (HandAccepts: coal, ore, and mend parts; the HUD offers coal and ore)
                     if (via == Via.Hand && (t == OreType.Coal || Ore.Raw(t))) Tutorial.Ev("hand_in", t.ToString()); return true;
             }
             return false;
@@ -49,7 +52,7 @@ namespace GrandEngine
             {
                 int j = -1;
                 for (int i = en.carry.Count - 1; i >= 0; i--)
-                    if ((c.a < 0 || (int)en.carry[i] == c.a) && Fits(b, en.carry[i])) { j = i; break; }
+                    if ((c.a < 0 || (int)en.carry[i] == c.a) && Fits(b, en.carry[i], (Via)c.dir)) { j = i; break; }
                 if (j < 0) break;
                 last = en.carry[j];
                 if (!PutOne(b, last, (Via)c.dir)) break;
@@ -59,7 +62,9 @@ namespace GrandEngine
             if ((Via)c.dir == Via.Window) Telemetry.Log("window_put", "item", (c.a < 0 ? last : (OreType)c.a).ToString(), "n", n, "into", b.kind.ToString());
             return Done();
         }
-        static bool Fits(Building b, OreType t) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : Building.EngineOf(b) is EngineCore e && e.HandAccepts(t);
+        static bool Fits(Building b, OreType t, Via via = Via.Hand) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : Building.EngineOf(b) is EngineCore e && e.HandAccepts(t, via == Via.Window);
+        // C4 P3: what the split window's pack side may put into b (the engine: coal and raw ore, into either tray)
+        public static bool PutFits(Building b, OreType t) => b is EngineDock ? (t == OreType.Coal || Ore.Raw(t)) && Fits(b, t, Via.Window) : Fits(b, t);
 
         static CmdResult ApplyTake(Cmd c)
         {
@@ -75,8 +80,9 @@ namespace GrandEngine
                 case Chest ch: n = TakeNewest(ch.items, want, max, i => ch.TakeAt(i), got, Fit); break;
                 case Lab lab: n = TakeNewest(lab.items, want, max, i => lab.TakeAt(i), got, Fit); break;
                 case EngineDock { E: var e }:
+                    if (c.tile.y == 1) { if (want.HasValue) for (; n < max && Fit(want.Value) && e.TakeBack(want.Value); n++) got.Add(want.Value); break; } // C4 P3: the trays
                     if (want.HasValue) n = e.Dock.TakeAll(want.Value, Mathf.Min(max, Pack.Room(want.Value)), got);
-                    else for (; n < max && Fit(OreType.IronBar) && Fit(OreType.CopperBar) && Fit(OreType.AuriteCut) && e.Dock.TakeFromZone(c.tile.x, out var bar); n++) got.Add(bar);
+                    else for (; n < max && e.Dock.PeekZone(c.tile.x, out var nb) && Fit(nb) && e.Dock.TakeFromZone(c.tile.x, out var bar); n++) got.Add(bar); // only the bar it takes needs room
                     if (n > 0 && (Via)c.dir == Via.Hand) Tutorial.Ev("bars_taken");
                     break;
                 case BeltTile bt: for (; n < max && bt.Count > 0 && Fit(bt.TypeAt(0)); n++) got.Add(bt.TakeFront()); break;

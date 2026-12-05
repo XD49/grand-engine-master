@@ -21,7 +21,8 @@ namespace GrandEngine
         // the held-item line's keys and verbs; buildings have theirs here, the gun's come from Coder 2
         public static readonly Dictionary<int, string[]> Verbs = new Dictionary<int, string[]>();
         static readonly string[] BuildVerbs = { "LMB", "Place", "RMB hold", "Remove", "R", "Rotate" };
-        public static string[] VerbsFor(int id) => Verbs.TryGetValue(id, out var v) ? v : IsBuilding(id) ? BuildVerbs : null;
+        static readonly string[] TrayVerbs = { "LMB", "Put in tray", "Shift + LMB", "Put all" }; // C4 P3 (D3 fast way): at the engine's trays
+        public static string[] VerbsFor(int id) => Verbs.TryGetValue(id, out var v) ? v : IsBuilding(id) ? BuildVerbs : Engineer.TrayItem(id) ? TrayVerbs : null;
 
         public static readonly Dictionary<int, string> Names = new Dictionary<int, string>(); // Coder 2 may name the gun
         public static string Name(int id)
@@ -101,17 +102,19 @@ namespace GrandEngine
         static readonly List<PackStack> extras = new List<PackStack>();
         public static List<PackStack> Extras() { extras.Clear(); AddStacks?.Invoke(extras); return extras; }
 
-        // everything you hold, one entry per stack (an item past its stack size takes more slots)
+        // everything you hold, one entry per stack (an item past its stack size takes more slots). C4 P3: the two lists are kept
+        // and refilled (the HUD asks on every OnGUI event); don't keep the returned list past the call.
+        static readonly List<PackStack> raw = new List<PackStack>(), outList = new List<PackStack>();
         public static List<PackStack> Stacks()
         {
-            var raw = new List<PackStack>();
+            raw.Clear();
             raw.AddRange(Extras());
             for (int i = 0; i < GameState.Kinds; i++) if (GameState.Stock[i] > 0 && Quick.InM1((BKind)i)) raw.Add(new PackStack(i, GameState.Stock[i]));
             if (GameState.Catalysts > 0) raw.Add(new PackStack(Item.Charge, GameState.Catalysts));
             if (Fight.Clips > 0) raw.Add(new PackStack(Item.Clip, Fight.Clips));
             var en = Engineer.I;
             if (en) foreach (var t in Ore.All) { int c = en.CountOf(t); if (c > 0) raw.Add(new PackStack(Item.Of(t), c)); }
-            var o = new List<PackStack>();
+            var o = outList; o.Clear();
             foreach (var s in raw)
             {
                 int size = Mathf.Max(1, Item.StackSize(s.id)), left = s.n;

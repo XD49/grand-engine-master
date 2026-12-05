@@ -91,7 +91,7 @@ namespace GrandEngine
                 }
                 if (hover != null && !overUi)
                 {
-                    if (In.LeftDown) { if (hover is Splitter) Send(CmdKind.Click, tile, id: hover.id); else if (hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); }
+                    if (In.LeftDown && !(hover is EngineDock && Engineer.TrayItem(Quick.HeldItem))) { if (hover is Splitter) Send(CmdKind.Click, tile, id: hover.id); else if (hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); } // C4 P3: held ore + click = the tray insert
                     if (In.Down(K.Rotate)) Send(CmdKind.Rotate, tile, -1);
                     if (In.RightHeld) Remove(tile);
                 }

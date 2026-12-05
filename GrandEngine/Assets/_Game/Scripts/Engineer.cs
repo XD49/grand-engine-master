@@ -24,6 +24,27 @@ namespace GrandEngine
         CharacterController cc;
         Transform body, backpack;
         float actT, mineProgress, vy, repairT;
+        // C4 P3 (D3): E pressed at the engine at eDownT (-1 none); eFed = that press fed something, so letting go is not a tap
+        float eDownT = -1f; bool eFed;
+        static float TapS => Knobs.Get("tray_tap_s", 0.25f);
+        // what a tray takes from the hand: coal and raw ore
+        public static bool TrayItem(int id) => Item.IsOre(id) && (Item.OreOf(id) == OreType.Coal || Ore.Raw(Item.OreOf(id)));
+
+        // D3 fast way: hold an ore (or coal) and click at the trays: one stack goes in (a picked stack or half: that many);
+        // Shift + click: every one you carry. Third person: standing at the trays is the aim; iso: the click is on the engine.
+        void TrayClick(EngineCore eng, bool atEngine)
+        {
+            int h = Quick.HeldItem;
+            if (!eng || !atEngine || Seated || Dead || !TrayItem(h) || !In.LeftDown || Hud.WindowOpen || Hud.OverUI(In.Mouse)) return;
+            if (!IsoCamera.Third && !(In.MouseGround(out var mp) && Grid.At(Grid.ToTile(mp)) is EngineDock)) return;
+            var t = Item.OreOf(h); int have = CountOf(t);
+            if (have <= 0) { Hud.Say($"No {Ore.Name(t).ToLower()} in the pack"); return; }
+            bool all = In.ShiftHeld;
+            int n = all ? have : Mathf.Min(have, Quick.HeldN > 0 ? Quick.HeldN : Item.StackSize(h));
+            if (Cmds.IsPending(CmdKind.Put)) return;
+            Cmds.Put(eng.id, t, n, Via.Hand); Quick.HeldN = 0;
+            Telemetry.Log("tray_insert", "item", t.ToString(), "n", n, "all", all);
+        }
         // v8 slice 2: the Diver can be hurt. Down at 0: the carry spills, a drop pod brings you back.
         // Recode part 2: hp, the down timer and respawn live in the host's PlayerState (Players.cs, ticked in Sim.Step);
         // these forward to it, and this class plays the view half (body, flash, drop pod, back at the pod).
@@ -65,7 +86,7 @@ namespace GrandEngine
         public string Hint { get; private set; } = "";
         public float MineProgress => mineProgress;
         public Chest NearChest; // v7.1: the HUD shows its panel
-        public bool Full => !Pack.FreeSlot; // v7.1: carry as much as you like; C4 P2: knob pack_cap 1 = the 40-slot pack (off until Systems say)
+        public bool Full => !Pack.FreeSlot; // C4 P2: the pack is full (knob pack_cap, default 40 slots; 0 = no cap)
         public int CountOf(OreType t) { int n = 0; foreach (var c in carry) if (c == t) n++; return n; }
 
         public static Engineer Make(Vector3 pos)
@@ -351,6 +372,17 @@ namespace GrandEngine
             else if (Tech.Active == null && Tech.AnyAffordable()) Hint = Lab.Working > 0 ? "Research is ready to start: press T" : "Build a lab and feed it plugs to research: press T";
             else Hint = "";
 
+            // C4 P3 (D3, director 5 Dec): the fast way (an ore in hand + a click at the trays) and the window way (a tap of E at the engine)
+            TrayClick(eng, atEngine);
+            bool trayTap = atEngine && !Seated && !sealHere && wreck == null && !pile && chest == null && turret == null && !takeOut && !In.FakeHeld.Contains(K.Interact);
+            if (trayTap && Hint == "") Hint = "E: open the trays (tap)"; // the window way; the band shows "E" as the key cap
+            if (In.Down(K.Interact)) { eDownT = trayTap ? Time.time : -1f; eFed = false; }
+            if (eDownT >= 0f && !In.Held(K.Interact))
+            {
+                if (trayTap && !eFed && Time.time - eDownT < TapS && !Hud.WindowOpen) { Hud.OpenWindow(eng.Dock); Telemetry.Log("tray_window", "via", "tap_e"); }
+                eDownT = -1f;
+            }
+
             if (eLatch) { if (!In.Held(K.Interact)) eLatch = false; mineProgress = 0; actT = 0; return; }
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
             actT += Time.deltaTime;
@@ -383,7 +415,7 @@ namespace GrandEngine
             }
             if (atEngine && oreIdx >= 0)
             {
-                if (actT >= Tune.HandFeedInterval) { actT = 0; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(eng.id, carry[oreIdx], 1); } // hand_in fires when it applies
+                if (actT >= Tune.HandFeedInterval && (eFed || eDownT < 0f || Time.time - eDownT >= TapS)) { actT = 0; eFed = true; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(eng.id, carry[oreIdx], 1); } // hand_in fires when it applies; C4 P3: the first feed waits out a tap
                 return;
             }
             if (forge != null)

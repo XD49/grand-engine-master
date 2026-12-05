@@ -449,6 +449,8 @@ namespace GrandEngine
         public static readonly int[] Slot = new int[10];
         // C4 P2: a non-building item in hand (ore, a part, clips, the gun); a building in hand is Builder.sel / on
         public static int HeldItem = Item.None;
+        // C4 P3 (D3): how many of the held item the next tray click puts in (a pack click = that stack, right-click = half); 0 = one stack
+        public static int HeldN;
         // fires when what is in hand changes (a building, an item, or -1): Coder 2's gun listens here
         public static event System.Action<int> HeldChanged;
         static int heldWas = Item.None;
@@ -456,10 +458,10 @@ namespace GrandEngine
         public static void TickHeld() { int h = InHand; if (h != heldWas) { heldWas = h; HeldChanged?.Invoke(h); } }
         public static bool Ok(int id) => id >= 0 && (!Item.IsBuilding(id) || InM1((BKind)id));
         // put a non-building item in hand (a building goes through the Builder)
-        public static void Hold(int id)
+        public static void Hold(int id, int n = 0)
         {
             if (Builder.I) Builder.I.on = false;
-            HeldItem = id; Held2 = -1;
+            HeldItem = id; Held2 = -1; HeldN = Mathf.Max(0, n);
             Telemetry.Log("hold", "item", Item.Name(id));
         }
 
@@ -470,7 +472,7 @@ namespace GrandEngine
             // C4 P1 (spec 10 v05): row 2, iso only, player-filled; starts with the first five buildings
             BKind[] d2 = { BKind.Belt, BKind.Inserter, BKind.Drill, BKind.Smelter, BKind.Chest };
             for (int i = 0; i < 10; i++) Row2[i] = i < d2.Length ? (int)d2[i] : -1;
-            Held2 = -1; HeldItem = Item.None;
+            Held2 = -1; HeldItem = Item.None; HeldN = 0;
         }
 
         public static readonly int[] Row2 = new int[10];
