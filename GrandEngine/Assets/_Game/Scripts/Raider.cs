@@ -57,9 +57,13 @@ namespace GrandEngine
         int engineBites;
 
         public int Cap => brute ? 12 : Knobs.GetI("siphon_carry", 8);
-        public float MaxHp => brute ? Knobs.Get("fight_knocker_hp", 12f) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
+        // E3d evolution A: a grown raider (x grown_hp_mult hp, x grown_hit_mult hits; Gleaner.Grow scales and darkens the view). Same AI.
+        public bool grown;
+        float HitMult => grown ? Knobs.Get("grown_hit_mult", 1.25f) : 1f;
+        public float MaxHp => (grown ? Knobs.Get("grown_hp_mult", 2f) : 1f) * BaseHp;
+        float BaseHp => brute ? Knobs.Get("fight_knocker_hp", 12f) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
         float Speed => hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
-        float HitDmg => brute ? Knobs.Get("fight_knocker_hit", 35f) : Knobs.Get("fight_siphon_hit", 25f);
+        float HitDmg => (brute ? Knobs.Get("fight_knocker_hit", 35f) : Knobs.Get("fight_siphon_hit", 25f)) * HitMult;
         float SwingS => brute ? Knobs.Get("fight_knocker_swing_s", 1.4f) : Knobs.Get("fight_siphon_swing_s", 1f);
         float windT = -1f, windS = 0.3f, backT; bool winding; // Siphon strike: wind-up (the tell; -1 = none), then back off and come again
         public bool Winding => winding;
@@ -109,6 +113,7 @@ namespace GrandEngine
             age += dt;
             if (angryT > 0f) angryT -= dt;
             bodyOff = Vector3.zero;
+            if (stunT > 0f) { stunT -= dt; return; } // the wrench's stun
             var en = Gleaner.Target(pos); var p = pos;
             bool playerOk = en && !en.Dead;
             float pd = playerOk ? Flat(en.transform.position - p).magnitude : 999f;
@@ -131,7 +136,7 @@ namespace GrandEngine
                 else if (pd < 1.8f)
                 {
                     chargeT = 0; actT = 1.4f; Lunge(1f); Sfx.Bite();
-                    en.Hurt(Gleaner.ChargeHit); en.Knock(Flat(en.transform.position - p).normalized * Gleaner.ChargeKnock);
+                    en.Hurt(Gleaner.ChargeHit * HitMult); en.Knock(Flat(en.transform.position - p).normalized * Gleaner.ChargeKnock);
                     Telemetry.Log("knocker_charge_hit");
                 }
                 else { MoveTo(en.transform.position, dt, true); return; }
@@ -389,7 +394,7 @@ namespace GrandEngine
                 if (!hHit && playerOk && SegDist(p, pos, en.transform.position) < Knobs.Get("fight_hunter_pounce_reach_m", 1.1f))
                 {
                     hHit = true;
-                    float dmg = Knobs.Get("fight_hunter_pounce_dmg", 25f) * Gleaner.HunterDmgMult;
+                    float dmg = Knobs.Get("fight_hunter_pounce_dmg", 25f) * Gleaner.HunterDmgMult * HitMult;
                     en.Hurt(dmg); en.Knock(Flat(hTo - hFrom).normalized * 6f);
                     Telemetry.Log("hunter_pounce", "hit", true, "dmg", dmg);
                 }
@@ -420,7 +425,7 @@ namespace GrandEngine
             if (pd < 1.5f)
             {
                 Face(en.transform.position);
-                if (actT <= 0) { actT = Knobs.Get("fight_hunter_claw_s", 0.6f); en.Hurt(Knobs.Get("fight_hunter_claw", 12f) * Gleaner.HunterDmgMult); Lunge(1f); Sfx.Bite(); }
+                if (actT <= 0) { actT = Knobs.Get("fight_hunter_claw_s", 0.6f); en.Hurt(Knobs.Get("fight_hunter_claw", 12f) * Gleaner.HunterDmgMult * HitMult); Lunge(1f); Sfx.Bite(); }
                 return;
             }
             // the pounce token: the holder closes in, then tells
@@ -578,6 +583,10 @@ namespace GrandEngine
             }
             if (hp <= 0) Kill(false);
         }
+
+        // the wrench: shoved back (and a short stun)
+        float stunT;
+        public void Shove(Vector3 v, float stun) { if (dead || Pouncing) return; pos += v; prevPos += v; stunT = Mathf.Max(stunT, stun); }
 
         public void Retreat() { breach = false; fleeing = true; }
 

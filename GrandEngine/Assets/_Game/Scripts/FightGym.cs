@@ -15,7 +15,7 @@ namespace GrandEngine
     {
         public static FightGym I;
         public static bool PanelOpen;
-        public static bool God = true, EndlessAmmo, Slow;
+        public static bool God = true, EndlessAmmo, Slow, Grown;
         public static string BenchResult = "";
         public static bool Benching;
         static readonly Vector3 Start = new Vector3(0f, 0f, -45f); // the Driver's spot: south of the engine, looking south
@@ -120,7 +120,8 @@ namespace GrandEngine
             for (int i = 0; i < n; i++)
             {
                 var at = Ahead(dist + Random.Range(-1.5f, 1.5f), (i - (n - 1) / 2f) * 1.6f);
-                Gleaner.Make(at, 2, kind == "knocker", false, kind == "glowplug");
+                var g = Gleaner.Make(at, 2, kind == "knocker", false, kind == "glowplug");
+                if (Grown) g.Grow(); // E3d evolution A preview
             }
             FightStart();
             Telemetry.Log("gym_spawn", "kind", kind, "n", n, "dist", dist);
@@ -240,12 +241,16 @@ namespace GrandEngine
             var btn = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(14 * s) };
             var head = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(16 * s), fontStyle = FontStyle.Bold };
             var tog = new GUIStyle(GUI.skin.toggle) { fontSize = Mathf.RoundToInt(14 * s) }; // a toggle needs the toggle style, or no box shows
+            var penBtn0 = new GUIStyle(btn) { fontSize = Mathf.RoundToInt(11 * s), padding = new RectOffset(1, 1, 2, 2) };
             float w = 360 * s, x = 10 * s, y = 10 * s, bh = 26 * s;
             GUI.Box(new Rect(x, y, w, 760 * s), ""); GUI.Box(new Rect(x, y, w, 760 * s), "");
             x += 10 * s; w -= 20 * s; y += 6 * s;
             GUI.Label(new Rect(x, y, w, 22 * s), "Fight Gym   (F4 closes)", head); y += 28 * s;
 
-            GUI.Label(new Rect(x, y, w, 20 * s), "Raider pen: count @ metres ahead", head); y += 24 * s;
+            GUI.Label(new Rect(x, y, w, 20 * s), "Raider pen: count @ m", head);
+            Grown = GUI.Toggle(new Rect(x + w - 170 * s, y, 80 * s, 22 * s), Grown, " Grown", tog);
+            if (GUI.Button(new Rect(x + w - 86 * s, y, 86 * s, 22 * s), "+10 clips", penBtn0)) { Fight.Clips += 10; Telemetry.Log("gym_clips", "clips", Fight.Clips); }
+            y += 24 * s;
             var penBtn = new GUIStyle(btn) { fontSize = Mathf.RoundToInt(11 * s), padding = new RectOffset(1, 1, 2, 2) };
             foreach (var kind in new[] { "siphon", "glowplug", "knocker" })
             {
