@@ -327,3 +327,7 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 
 ## 21:50 - Gun wagon loss = only the gun wagon (director, ideation)
 - When the gun wagon is destroyed, only that wagon is lost; the rest of the train and cargo are kept. Not locked.
+
+## 22:00 - Train system APPROVED (late game); concept art per map location asked
+- Director: keep the whole train system as the approved design, built late in development; it shapes the map now. Wrote reports/Lead - Train system (approved, late game).md.
+- Director likes the proposed map and wants concept art for every location on it, to see the world together. 25 places (Sides 1-2: 9, Side 3: 6, Side 4: 10). Plan sent to the director for a yes (who paints it, given the week plan says no Claude art agents in M1; order; PS2 level B; no enemies in the pictures).
