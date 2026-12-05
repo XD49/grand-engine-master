@@ -175,3 +175,9 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - GM look check 2: 7 PASS (e72 e76 e78 e80 e81 e83 e84) -> on the story board. 5 FAIL: band must be hazard stripes (e65 e66 e68 e73; 2D paint fix suggested), e74 one-face rule doesn't read from above. Art fixing.
 - GM look check 3: all 5 fixes PASS -> all 12 Prologue + Side 1 story pictures pass and are on the story board. e67 e77 e79 e82 wait for the enemy redesign. Codex spend: 12 first runs + 1 re-run (+ the withdrawn e67 x2 and e68 v01).
 - Director: Side 2+ story pictures NOT yet. He will rearrange the story board and add his own on page 2 of the board, then tell the Lead to carry on. Art + GM hold.
+
+## Director idea: the valley rim is the God Engine's blast crater (ideation only, nothing locked)
+- His idea: the valley rim is the crater left by the God Engine's ancient explosion. Home (the Grand Engine, which is only the starter) sits off to the side near the rim, not in the middle. The final plan review shows this.
+- Teacher = the Master's father (the leader's brother, "the greatest guy"); he dies protecting him in the ambush. The man at the end ("You don't know what you've done") = the uncle, the tribe leader.
+- Lead drew a plan-view sketch in chat: Cold Smoke edge > crater rim > God Engine core at the centre; Home inside the NE rim with a forest ring; the fall off the rim cliff from the nomad trail; frozen rivers running to the core; Side 2 climb-out through a SE rim gap.
+- Lore change if he approves: R2 "the Sleeper under Home" moves to the crater centre. Waiting on his answers; no briefs sent.
