@@ -96,7 +96,7 @@ namespace GrandEngine
         static int NearestSwarm(Vector3 pos, float range)
         {
             int b = -1; float bd = range * range;
-            for (int i = 0; i < Swarm.Count; i++) { float d = Flat(Swarm.Pos[i] - pos).sqrMagnitude; if (d <= bd) { bd = d; b = i; } }
+            for (int i = 0; i < Swarm.Count; i++) { if (!Swarm.Hittable(i)) continue; float d = Flat(Swarm.Pos[i] - pos).sqrMagnitude; if (d <= bd) { bd = d; b = i; } }
             return b;
         }
     }

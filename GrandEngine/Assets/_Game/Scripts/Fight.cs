@@ -76,6 +76,7 @@ namespace GrandEngine
             }
             for (int i = Swarm.Count - 1; i >= 0 && n < max; i--)
             {
+                if (!Swarm.Hittable(i)) continue; // burrowed
                 var d = Swarm.Pos[i] - p; d.y = 0f;
                 if (d.magnitude > reach + 0.4f || Vector3.Angle(fwd, d) > half) continue;
                 Swarm.Hit(i, dmg, d); n++;
