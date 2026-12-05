@@ -56,3 +56,5 @@ metadata:
 4. Don't brief the Art Director before the director's yes. Lock nothing.
 
 Related: [[world-map-ideation]], [[but-therefore-story]], [[story-tone-silent-hill]], [[make-it-hard]].
+
+**UPDATE 07:25: v04 ARRIVED and is committed** (reports/explore/GM - Storyline v04 (agreed with Systems + Coder).md, 806 lines, player's view, a '24 hours' screen at the top, only 3 cutscenes under 3 min, the final push at 23:20-23:30). Coder: 47-61 coder weeks after M1. Cut: 'drive the crush', the tractor (now a trolley), the Turntable/Gantry beat, NG+/bronze keys post-launch. The Smoke creep only eats unclaimed sites. Open for the director: names, the Witness, the arm-end resources. NEXT: read v04 to the director as listenable prose, then ask about the Art Director.

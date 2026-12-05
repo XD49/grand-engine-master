@@ -312,3 +312,63 @@ The 4th end comes at the world's worst.
    - The Smoke eats only the Cold Blocks band, outside ~1.8 km.
    - Jammings come only at Dread ≥ 85, so a normal run doesn't stack all five.
 5. **The Drop:** no instant drop is needed. A **3–6 s** flight that loads the land is fine. If the land isn't loaded yet, the capsule hangs at the top of its arc until it is. The 60 s Recall hold stays.
+
+## 7. Storyline v04 alignment (12-06, Systems' side, sent to the GM and the Coder; PROPOSED until the GM's v04 is agreed)
+The director opened cross-talk for this one job. The GM leads v04. These are Systems' positions; where they replace parts of sections 1–3 above, this section wins.
+
+1. **The rebuild:** settled. Face Fittings go on top, built from blueprints. The Hands fill ghosts (section 6, point 1), and trains bring each end's resource. Nothing is torn out by hand.
+2. **The pulls are merged into the GM's four reasons to go out** (carvings, Wakes, Falls, people). My 2b pulls fold in:
+
+   | GM's reason | takes in | numbers |
+   |---|---|---|
+   | **Carvings** | — | one-off story goals; no loop numbers |
+   | **Wakes** | Flares, Sump seeding, dry veins | Appear on each face opened or fuel tier reached, plus one every ~40 min, inside shaft reach + 300 m. A rich spot with a finite vein (Filings + the local bulk resource). **Unclaimed for 60 min → it becomes a Sump** (+10% raid size per hour alive, max +50%). A claimed vein runs dry in ~1.5–3 h. |
+   | **Falls** | Relics (Castings, flask parts, gun-wagon plate; Bronze from Side 3) | Come after a loud night: a raid triggered at Noise ≥ 150%, or a ship past the last mark. **At most 1 per 45 min.** The crater lasts **20 min**; raiders race you to it (and the Deadblock in Sides 2–3). Loud play brings more Falls and more Dread. |
+   | **People** | Asks, rescues | Heart up, more Hands |
+
+   Sumps no longer seed at random; they grow only from Wakes you ignored. The trip lengths and the ~1 trip per 30–40 min from 2c–2e stand.
+3. **End order:** the GM's order. The first three ends are in the player's order, and the uncle's end is always last. Difficulty goes by how many ends are done. **Cost cut (agreed with Coder 1, 12-06): only two ends get a special test.**
+   - **N** holds a warm road (it reuses the shafts).
+   - **W** holds a forward camp (it reuses the fight and the turrets).
+   - **E** and **S** get a landmark, a guardian fight and a vault, and they differ by arena:
+     - **E** is a tight-canyon fight: close quarters, no room for turrets, the pistons as cover.
+     - **S** is the open-arena big fight under the Drive Shaft: call-downs, and the gun wagon if the Line reaches it.
+   - Drive the crush (train timing) is cut.
+   - Rule 1 in 3d bends to "**no two ends play the same**".
+   - This takes the cost from ~6–8 weeks to ~3.
+4. **The Smoke deadline and escalation are one system.** Strokes are the steps, and the Smoke is the deadline between them.
+   - After each stroke: +1 raid size step everywhere, every Wake flares (×2 output for 10 min), and the Smoke edge jumps in. Stroke 2 always swallows the farthest outpost (the GM's beat).
+   - Between strokes, the Smoke eats one Wake or outpost in the outer band every **~20 min**, with a 3 min grey warning. The outer band is outside ~1.8 km, never the arm-end lands, the Lines or Home's side.
+   - Falls land only outside the Smoke. So waiting shrinks your outer resources and loot, but there is no fail state.
+   - No Wake turns into a Sump in Side 4: the Smoke takes them instead.
+5. **The final push** (director 12-06: the most intense moment; ALL settlement people fight). The Vigil merges into the Turnover.
+   - A **360 s** burn with a push every **30 s** (12 pushes) at full rate. A face under 90% pauses the count, and raids come non-stop.
+   - **Every** Hand and townsperson fights on wall gun slots, plus the 4–6 escort.
+   - **This changes 1g:** the meters now set how well they fight, not whether: fire rate ×0.75 / 1 / 1.25 by Heart. The uncle takes a gun at the start if Dread < 40; otherwise at V3, when the brother runs in.
+   - The GM's rules stay: stop or overrun is the last input, and V4 comes after it.
+
+### 7b. After the GM's points A–F (12-06; replaces 7 where they differ)
+- **Wakes:**
+  - A Wake wakes rich for **20–30 min** (×2).
+  - If claimed, it stays as a finite vein that runs dry in 1.5–3 h.
+  - If unclaimed with raiders on it for 60 min, it seeds a Sump.
+- **Falls:**
+  - About **every 90 min** after loud nights, never closer than 45 min.
+  - The crater lasts 20 min.
+  - It holds Castings, a chance of Bronze, and flask parts.
+  - Bronze otherwise comes from the Deadblock and the heralds.
+- **End order:** any order, with difficulty by count. The uncle's end has one extra gate the first time you reach it: the brother's night walk (S4.9).
+- **The Smoke:** a step after each stroke, plus Systems' slow creep between strokes (one Cold Blocks Wake or outpost every ~20 min, 3 min warning). **The creep is still open with the GM.**
+- **Ends:** only N and W get special tests. E is a canyon guardian fight; S is the open big fight.
+- **The final push:** everyone fights. **Up to ~24 gunners are drawn**; the rest add fire rate to the slot they stand behind (Coder). Dread ≥ 60 means the uncle's people jam a face (one cause of V2), and the uncle takes a gun only at V3.
+- **Names (GM, PROPOSED):**
+  - Spark (Heart), Shudder (Dread);
+  - Tunings (Answers), Calls (Asks; Systems flags a clash with call-downs), Terms (Demands);
+  - the Choke (the Jamming), the Drift (the Walkout);
+  - the Throw (the Drop), the Return Stroke (the Recall).
+
+### 7c. Agreed (12-06): Storyline v04
+Systems said yes to `explore/GM - Storyline v04 (agreed with Systems + Coder).md`. Where it differs from sections 1–7b, v04 wins:
+- **The Smoke creep** swallows only *unclaimed* Wakes or empty sites. Only the strokes take lit outposts.
+- **Names (PROPOSED):** Asks = **Loads**, the Recall = **the Pull**.
+- **Spirit timing:** fuel v04's clock moved Spirit to ~10:30–11:30 h (the end of Side 2) and the Great Flywheel to ~11:30–12 h, to match v04's 24 h table.
