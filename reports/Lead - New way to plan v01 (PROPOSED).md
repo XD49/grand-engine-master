@@ -1,4 +1,5 @@
-# New way to plan v02 (the director's version, for the 13:15 Q&A)
+# New way to plan v02 (APPROVED 5 Dec 15:17)
+> **Director, 5 Dec 15:17:** yes to all three: QA = grow Playtester PC1 into QA; queue depth ~1 day per coder; QA checks every merge. Confirmed: the home Lead is the planner (no new Planner seat).
 Lead, Sat 5 Dec 10:16 Bangkok. From the director's 8 points (PA mail 10:30) and his chosen version (PA mail ~10:15 UTC 03:15). It starts once the PA's planning prompt arrives and he OKs it.
 
 **The problem (his words):** "every time last time they plan it 4 weeks, it finished in 1 day... which is everyone waiting on me."

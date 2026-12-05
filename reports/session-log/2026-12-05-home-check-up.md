@@ -82,3 +82,8 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 ## 15:14 UI picks
 - K1 make list (as the v04 tabs) and the held-item line (3 s / first 15 min / Alt): kept.
 - **Palette CHANGED:** iso row 2 is no longer an auto list of all buildings. It's a second shortcut row you fill yourself: open the pack (TAB) and drag any item onto it (buildings, the gun, a consumable). Close TAB, click a row-2 slot, and that item is in your hand. Like the hotbar, a slot is a shortcut and the item stays in the pack. UI to update the mockup (v05); goes into Coder 1's C4.
+
+## 15:17 New way to plan APPROVED
+- QA = Playtester PC1 grows into QA; queue ~1 day per coder; QA checks every merge (tests, tutorial, bot 20, done-when list, 5-min hand play, his words). The Lead merges only on a QA pass.
+- The home Lead = planner + runs the team; no Planner seat.
+- Still open: UI's row-2 picks (pre-filled starters / iso only).
