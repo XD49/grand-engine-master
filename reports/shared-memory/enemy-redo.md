@@ -29,3 +29,14 @@ On 2026-12-06 the director said they have a problem with the enemy looks and con
 **How to apply:** once the director steers, write ONE enemy concept (v06 roadmap wins on conflicts), have the Art Director draw the full line-up at one scale, review, present.
 
 Related: [[storyline-v04-in-flight]], [[lead-decides-then-presents]], [[story-tone-silent-hill]].
+
+**THE DIRECTOR'S STEER (12-06 ~14:30), in their words, shortened:**
+- The old enemies "don't feel like they came from the same universe": a theme, a brainstormed name and a look thrown on. "No origin, no ecosystem, where they came from, what they do and why, and how it makes the gameplay fun."
+- Feeling: Dark Souls / Elden Ring. A world that existed for a very long time without us, with its own ecosystem tied to the main story; everyone has their own story. A dark dystopian world: "a soulslike game with guns and a cool engine", a "mechanical dystopian nightmare of the engine world".
+- Raid and expedition gameplay reference Helldivers: hordes, run and survive in a harsh nightmare.
+- What they are: "I was thinking machine, but anything is possible for now."
+- Likes: the SWARM (image: riding the train, standing on its roof, shooting a swarm that chases it); very hard enemies like the Helldivers Charger (= our Knocker) and the Bile Titan (= our Deadblock, which "is not working at all").
+- Likes myth and colossal things: the Subnautica leviathan feeling.
+- ENDING: does not want the world to turn green with everyone happy. "This world is brutal and we just survive it." It must not copy Frostpunk; it needs our own twist.
+
+**Plan (Lead):** GM writes an enemy bible (one origin, one ecosystem, each enemy's duty, story and what it does when we are not there), Systems checks the fun (horde, charger, titan, leviathan, train chase), then the Art Director draws the line-up. The GM also proposes new endings.
