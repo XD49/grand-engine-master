@@ -21,10 +21,30 @@ namespace GrandEngine
 #endif
         public static Vector3 PodPos => new Vector3(0, 0, -EngineCore.Half - 4.5f); // just off the south edge (any engine size)
         public readonly List<OreType> carry = new List<OreType>();
-        readonly List<GameObject> stack = new List<GameObject>();
         CharacterController cc;
         Transform body, backpack;
         float actT, mineProgress, vy, repairT;
+        // C4 P3 (D3): E pressed at the engine at eDownT (-1 none); eFed = that press fed something, so letting go is not a tap
+        float eDownT = -1f; bool eFed;
+        static float TapS => Knobs.Get("tray_tap_s", 0.25f);
+        // what a tray takes from the hand: coal and raw ore
+        public static bool TrayItem(int id) => Item.IsOre(id) && (Item.OreOf(id) == OreType.Coal || Ore.Raw(Item.OreOf(id)));
+
+        // D3 fast way: hold an ore (or coal) and click at the trays: one stack goes in (a picked stack or half: that many);
+        // Shift + click: every one you carry. Third person: standing at the trays is the aim; iso: the click is on the engine.
+        void TrayClick(EngineCore eng, bool atEngine)
+        {
+            int h = Quick.HeldItem;
+            if (!eng || !atEngine || Seated || Dead || !TrayItem(h) || !In.LeftDown || Hud.WindowOpen || Hud.OverUI(In.Mouse)) return;
+            if (!IsoCamera.Third && !(In.MouseGround(out var mp) && Grid.At(Grid.ToTile(mp)) is EngineDock)) return;
+            var t = Item.OreOf(h); int have = CountOf(t);
+            if (have <= 0) { Hud.Say($"No {Ore.Name(t).ToLower()} in the pack"); return; }
+            bool all = In.ShiftHeld;
+            int n = all ? have : Mathf.Min(have, Quick.HeldN > 0 ? Quick.HeldN : Item.StackSize(h));
+            if (Cmds.IsPending(CmdKind.Put)) return;
+            Cmds.Put(eng.id, t, n, Via.Hand); Quick.TrayPutSent = true; // C4 P3b: HeldN changes when the result comes (Hud.OnCmd)
+            Telemetry.Log("tray_insert", "item", t.ToString(), "n", n, "all", all);
+        }
         // v8 slice 2: the Diver can be hurt. Down at 0: the carry spills, a drop pod brings you back.
         // Recode part 2: hp, the down timer and respawn live in the host's PlayerState (Players.cs, ticked in Sim.Step);
         // these forward to it, and this class plays the view half (body, flash, drop pod, back at the pod).
@@ -66,7 +86,7 @@ namespace GrandEngine
         public string Hint { get; private set; } = "";
         public float MineProgress => mineProgress;
         public Chest NearChest; // v7.1: the HUD shows its panel
-        public bool Full => false; // v7.1: carry as much as you like
+        public bool Full => !Pack.FreeSlotOf(this); // C4 P2: the pack is full (knob pack_cap, default 40 slots; 0 = no cap)
         public int CountOf(OreType t) { int n = 0; foreach (var c in carry) if (c == t) n++; return n; }
 
         public static Engineer Make(Vector3 pos)
@@ -134,7 +154,7 @@ namespace GrandEngine
             if (Hud.Typing) return;
             dashCd -= Time.deltaTime; dashT -= Time.deltaTime;
             RevLockTick();
-            if (Fight.On && !RevLock && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
+            if (Fight.On && !RevLock && !Raider.KnockedDown(id) && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
             Move();
             Act();
             EngineKeys();
@@ -234,7 +254,7 @@ namespace GrandEngine
 
         void Move()
         {
-            var m = RevLock ? Vector2.zero : In.Move();
+            var m = RevLock || Raider.KnockedDown(id) ? Vector2.zero : In.Move(); // Coder 2 Knocker v2 (spec 3.4): no walking while knocked down
             float yaw = Fight.Blend > 0.5f ? Fight.Yaw : IsoCamera.I ? IsoCamera.I.Yaw : 45f;
             var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
             var right = Quaternion.Euler(0, yaw, 0) * Vector3.right;
@@ -344,13 +364,24 @@ namespace GrandEngine
             else if (jam != null) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";
             else if (drill != null) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
             else if (dep && !Tutorial.CanMine) Hint = "Hand mining opens after your first burn";
-            else if (dep) Hint = Full ? "Stack full: carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type).ToLower()}" + (Tech.Unlocked[(int)BKind.Drill] ? $"   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)" : "");
+            else if (dep) Hint = Pack.Room(dep.type) <= 0 ? $"Pack full ({Pack.Cap} slots): carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type).ToLower()}" + (Tech.Unlocked[(int)BKind.Drill] ? $"   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)" : "");
             else if (Deposit.NearestFrozen(p, 2.2f)) Hint = "This vein is frozen: E can't mine it until the heat reaches it";
-            else if (Full) Hint = "Stack full: carry it to the engine";
+            else if (Full) Hint = $"Pack full ({Pack.Cap} slots): carry it to the engine";
             else if (Quick.InM1(BKind.Arm) && GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = $"You have a combo arm: press {Quick.KeyFor(BKind.Arm)} and place it right against the engine";
             else if (Quick.InM1(BKind.Rack) && GameState.Stock[(int)BKind.Rack] > 0 && Rack.All.Count == 0) Hint = $"You have a stoking rack: press {Quick.KeyFor(BKind.Rack)} and place it next to the engine";
             else if (Tech.Active == null && Tech.AnyAffordable()) Hint = Lab.Working > 0 ? "Research is ready to start: press T" : "Build a lab and feed it plugs to research: press T";
             else Hint = "";
+
+            // C4 P3 (D3, director 5 Dec): the fast way (an ore in hand + a click at the trays) and the window way (a tap of E at the engine)
+            TrayClick(eng, atEngine);
+            bool trayTap = atEngine && !Seated && !sealHere && wreck == null && !pile && chest == null && turret == null && !takeOut && !In.FakeHeld.Contains(K.Interact);
+            if (trayTap && Hint == "") Hint = "E: open the trays (tap)"; // the window way; the band shows "E" as the key cap
+            if (In.Down(K.Interact)) { eDownT = trayTap ? Time.time : -1f; eFed = false; }
+            if (eDownT >= 0f && !In.Held(K.Interact))
+            {
+                if (trayTap && !eFed && Time.time - eDownT < TapS && !Hud.WindowOpen) { Hud.OpenWindow(eng.Dock); Telemetry.Log("tray_window", "via", "tap_e"); }
+                eDownT = -1f;
+            }
 
             if (eLatch) { if (!In.Held(K.Interact)) eLatch = false; mineProgress = 0; actT = 0; return; }
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
@@ -384,7 +415,7 @@ namespace GrandEngine
             }
             if (atEngine && oreIdx >= 0)
             {
-                if (actT >= Tune.HandFeedInterval) { actT = 0; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(eng.id, carry[oreIdx], 1); } // hand_in fires when it applies
+                if (actT >= Tune.HandFeedInterval && (eFed || eDownT < 0f || Time.time - eDownT >= TapS)) { actT = 0; eFed = true; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(eng.id, carry[oreIdx], 1); } // hand_in fires when it applies; C4 P3: the first feed waits out a tap
                 return;
             }
             if (forge != null)
@@ -407,7 +438,7 @@ namespace GrandEngine
                 if (actT >= Tune.PickupInterval) { actT = 0; Cmds.TakeOut(drill.id, null, 1); }
                 return;
             }
-            if (dep && !Full && Tutorial.CanMine) // tutorial: hand mining opens with the first ship
+            if (dep && Pack.Room(dep.type) > 0 && Tutorial.CanMine) // tutorial: hand mining opens with the first ship
             {
                 body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
                 int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); } // item 11: a chip on every swing
@@ -463,30 +494,13 @@ namespace GrandEngine
             return got;
         }
 
-        // Recode sign-off (office brief 12e item 1): the carry is sim data; the backpack cubes are its view. Add / RemoveAt / Take
-        // change only the carry (the sim's commands call them on the host); LateUpdate redraws the cubes when it changed. Only the
-        // first 18 were ever shown, so only those are made.
-        public void Add(OreType t) { carry.Add(t); stackDirty = true; }
-        bool stackDirty;
-        void LateUpdate()
-        {
-            if (!stackDirty) return;
-            stackDirty = false;
-            foreach (var g in stack) if (g) Destroy(g);
-            stack.Clear();
-            for (int j = 0; j < carry.Count && j < 18; j++)
-            {
-                var c = Prim.Shape(PrimitiveType.Cube, "Carried", backpack, new Vector3(0.5f, 0.5f, 1f), Vector3.zero, Ore.Color(carry[j]));
-                c.transform.localPosition = StackPos(j);
-                stack.Add(c);
-            }
-        }
-
-        static Vector3 StackPos(int j) => new Vector3((j % 3 - 1) * 0.52f, 0.6f + 0.52f * (j / 3), 0f);
+        // Recode sign-off (office brief 12e item 1): the carry is sim data. C6 (director 4 Dec, C4 P2): no ore cubes on the back any
+        // more (only the first 18 were drawn, so it misled); the pack window and the hotbar counts show the real numbers.
+        public void Add(OreType t) { carry.Add(t); }
 
         public void RemoveAt(int i)
         {
-            carry.RemoveAt(i); stackDirty = true;
+            carry.RemoveAt(i);
         }
 
         // v6.6 hand crafting: take n of an item from the stack. False (and nothing taken) if you don't have them.
@@ -499,7 +513,7 @@ namespace GrandEngine
 
         void RemoveTop()
         {
-            carry.RemoveAt(carry.Count - 1); stackDirty = true;
+            carry.RemoveAt(carry.Count - 1);
         }
     }
 }

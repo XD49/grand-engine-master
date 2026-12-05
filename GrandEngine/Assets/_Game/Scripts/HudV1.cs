@@ -20,6 +20,8 @@ namespace GrandEngine
         float statusT; string statusText = ""; float coldPromptT;
         public const string ColdPrompt = "Load the trays, then light the engine at the Pulpit";
         float hotbarK = 1f; // the hotbar slides down and fades in fight and burn
+        // 12-06 UI bug fix: hidden in a fight or at the lever, not just because the smelter is lit
+        public static bool HotbarHidden => (EngineCore.I && EngineCore.I.AtLever) || Fight.On;
         string oneHint = ""; float oneHintT;
         static bool warnedSeal; static int fightsSeen; bool wasFight;
         static Texture2D starTex;
@@ -30,8 +32,10 @@ namespace GrandEngine
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null && kb.f12Key.wasPressedThisFrame) DebugOn = !DebugOn;
             var b = Builder.I;
-            if (b && b.on && (int)b.sel != pickKind) { pickKind = (int)b.sel; pickT = Time.unscaledTime; }
-            if (b && !b.on) pickKind = -1;
+            if (b && b.on) Quick.HeldItem = Item.None; // C4 P2: one thing in hand (a building, or an item)
+            int inHand = Quick.InHand;
+            if (inHand != pickKind) { pickKind = inHand; pickT = Time.unscaledTime; }
+            Quick.TickHeld();
             if (b && b.Status != "") { statusT = 1.5f; statusText = b.Status; } else statusT -= dt;
             if (b && Time.unscaledTime - Builder.RefusedAt < dt + 0.01f) { statusT = 1.5f; statusText = Builder.ColdSays; } // a refused click restarts the 1.5 s
             // ui-too-cold: the first cold refusal before the first fire puts the two steps in the prompt band for 4 s, once a world
@@ -40,7 +44,7 @@ namespace GrandEngine
             { Builder.FirstColdHint = true; coldPromptT = 4f; Telemetry.Log("hint", "id", "too_cold_first"); }
             if (EngineCore.I && EngineCore.I.EverLit) coldPromptT = 0f;
             var e = EngineCore.I;
-            hotbarK = Mathf.MoveTowards(hotbarK, e.Running || Fight.On ? 0f : 1f, dt / (e.Running ? 0.35f : 0.25f));
+            hotbarK = Mathf.MoveTowards(hotbarK, HotbarHidden ? 0f : 1f, dt / (e.AtLever ? 0.35f : 0.25f));
             oneHintT -= dt;
             if (Fight.On && !wasFight) { if (fightsSeen++ < 2) ShowHint("WASD move   SHIFT run   LEFT fire   RIGHT aim   H holster   B build view"); }
             wasFight = Fight.On;
@@ -108,7 +112,7 @@ namespace GrandEngine
         // ---- 1: the objective line, research and the hint (top left)
         void Objective(float s, float W)
         {
-            if (EngineCore.I.Running) { BurnHint(s); return; } // the burn instrument owns the top centre: only the hint shows
+            if (EngineCore.I.AtLever) { BurnHint(s); return; } // the burn instrument owns the top centre: only the hint shows (12-06: only at the lever)
             var sh = Shift.I;
             string line; float bar = -1f; bool breach = Fight.Breaching;
             if (breach)
@@ -223,7 +227,7 @@ namespace GrandEngine
         // ---- 5: carry + power (bottom left)
         void CarryPlate(Engineer en, float s, float W, float H)
         {
-            if (Fight.On || EngineCore.I.Running || en.hp < Fight.DiverHp || en.Dead) return; // the health plate takes the corner
+            if (Fight.On || EngineCore.I.AtLever || en.hp < Fight.DiverHp || en.Dead) return; // the health plate takes the corner
             bool pw = Power.Level < 1f || Power.Blackout > 0;
             float k = carryK; if (k <= 0.01f) return; // ui-carry-autohide A: shows only when it matters (CarryUpdate)
             float bottom = W / 2 - 376 * s < 340 * s ? 990 * s : H - 8 * s; // 5:4: lift above the slot row
@@ -264,7 +268,8 @@ namespace GrandEngine
             float maxW = Mathf.Min(900 * s, W - 2 * 340 * s);
             float bw = Mathf.Min(st.CalcSize(new GUIContent(body)).x, maxW - capW - (cap != null ? 12 * s : 0));
             float total = capW + (cap != null ? 12 * s : 0) + bw;
-            float x = W / 2 - total / 2, y = 918 * s;
+            float up = IsoCamera.Third ? 0f : 76 * s; // C4 P1: in iso the hotbar has two rows, the band sits over them
+            float x = W / 2 - total / 2, y = 918 * s - up;
             if (cap != null)
             {
                 var kr = new Rect(x, y + 6 * s, capW, 28 * s);
@@ -275,7 +280,7 @@ namespace GrandEngine
             // a soft shadow behind the words so they read on bright ground
             st.clipping = TextClipping.Clip;
             Shadowed(new Rect(x, y, bw, 40 * s), body, st);
-            if (progress > 0f) Fill(new Rect(x, 956 * s, bw * Mathf.Clamp01(progress), 3 * s), progC);
+            if (progress > 0f) Fill(new Rect(x, 956 * s - up, bw * Mathf.Clamp01(progress), 3 * s), progC);
         }
 
         // the build label at the cursor: "8 belts   R rotate", or the error in danger red for 1.5 s.

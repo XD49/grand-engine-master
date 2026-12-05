@@ -21,6 +21,7 @@ namespace GrandEngine
         {
             var en = Engineer.I; if (!en || !Building.Live(b)) return false;
             var p = en.transform.position;
+            if (b is EngineDock ed && ed.E && ed.E.InReach(p)) return true; // C4 P3: where E reaches the engine, its window does too
             if (b is EngineDock) return Layout.MouthsOn ? Layout.NearMouth(p, 6f, false) : Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) - EngineCore.Half <= 6f;
             var bp = Views.PosOf(b);
             return Vector3.Distance(new Vector3(p.x, 0, p.z), new Vector3(bp.x, 0, bp.z)) <= Reach;
@@ -28,17 +29,23 @@ namespace GrandEngine
 
         static string KindName(Building b) => b is EngineDock ? "THE GRAND ENGINE" : b.kind == BKind.BigDrill ? "BIG DRILL" : GameState.BNames[(int)b.kind].Replace(" x2", "").ToUpper();
 
+        // C4 P3 (D3): windows you put into open split, Factorio-style: your pack on the left, the building's slots on the right
+        static bool Splits(Building b) => b is Chest || b is Lab || b is EngineDock;
+
         void BuildingWindow(float s, float W, float H)
         {
             var b = Open; var en = Engineer.I;
             if (!Building.Live(b) || !en) { Open = null; return; }
-            float pw = 700 * s, ph = 470 * s;
-            var p = Panel(new Rect(W - pw - 24 * s, H / 2 - ph / 2 + 30 * s, pw, ph));
-            Fill(p, new Color(0.06f, 0.07f, 0.09f, 0.9f));
-            GUI.Label(new Rect(p.x + 14 * s, p.y + 8 * s, pw, 30 * s), KindName(b), mid);
-            if (GUI.Button(new Rect(p.xMax - 44 * s, p.y + 8 * s, 32 * s, 30 * s), "X")) { Open = null; return; }
+            bool split = Splits(b);
+            float lw = split ? 476 * s : 0f, pw = 700 * s + lw, ph = 470 * s;
+            var all = Panel(split ? new Rect(W / 2 - pw / 2, H / 2 - ph / 2 - 40 * s, pw, ph) : new Rect(W - pw - 24 * s, H / 2 - ph / 2 + 30 * s, pw, ph));
+            Fill(all, new Color(0.06f, 0.07f, 0.09f, 0.9f));
             bool reach = InReachOf(b);
-            float x = p.x + 14 * s, y = p.y + 44 * s, w = pw - 28 * s;
+            if (split) { PackSide(b, reach, s, new Rect(all.x, all.y, lw, ph)); Fill(new Rect(all.x + lw - 1 * s, all.y + 10 * s, 2 * s, ph - 20 * s), new Color(1f, 1f, 1f, 0.08f)); }
+            var p = new Rect(all.x + lw, all.y, pw - lw, ph);
+            GUI.Label(new Rect(p.x + 14 * s, p.y + 8 * s, p.width, 30 * s), KindName(b), mid);
+            if (GUI.Button(new Rect(p.xMax - 44 * s, p.y + 8 * s, 32 * s, 30 * s), "X")) { Open = null; return; }
+            float x = p.x + 14 * s, y = p.y + 44 * s, w = p.width - 28 * s;
             if (!reach) { var ws = GS(small); ws.normal.textColor = new Color(1f, 0.7f, 0.4f); GUI.Label(new Rect(x, y, w, 24 * s), "Too far: walk closer to take or put items.", ws); }
             y += 26 * s;
 
@@ -47,7 +54,36 @@ namespace GrandEngine
             else if (b is Drill d) DrillWindow(d, en, reach, s, x, ref y, w);
             else if (b is Inserter ins) InserterWindow(ins, s, x, ref y, w);
             else if (b is Lab lab) LabWindow(lab, en, reach, s, x, ref y, w);
-            GUI.Label(new Rect(x, p.yMax - 30 * s, w, 24 * s), "Click: all of a kind   Right-click: 10   ESC close", small);
+            GUI.Label(new Rect(x, p.yMax - 30 * s, w, 24 * s), split ? "Click a slot: take all of it back   Right-click: 10   ESC close" : "Click: all of a kind   Right-click: 10   ESC close", small);
+        }
+
+        // D3's left side: your pack, one slot per stack. What this building takes is lit; click = put that stack in,
+        // right-click = half of it, Shift + click = every one you carry.
+        void PackSide(Building b, bool reach, float s, Rect a)
+        {
+            var stacks = Pack.Stacks();
+            GUI.Label(new Rect(a.x + 14 * s, a.y + 8 * s, a.width, 30 * s), $"YOUR PACK  {stacks.Count} / {Pack.SlotsMax}", mid);
+            float slot = 40 * s, gap = 4 * s, x0 = a.x + 14 * s, y0 = a.y + 50 * s;
+            var ev = Event.current;
+            int shown = Mathf.Max(Pack.SlotsMax, Mathf.Min(stacks.Count, Pack.SlotsMax + 10));
+            for (int n = 0; n < shown; n++)
+            {
+                var r = new Rect(x0 + (n % 10) * (slot + gap), y0 + (n / 10) * (slot + gap), slot, slot);
+                if (n >= stacks.Count) { Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); continue; }
+                var st = stacks[n]; int id = st.id;
+                bool fits = Item.IsOre(id) && Cmds.PutFits(b, Item.OreOf(id));
+                Slot(r, Item.ColorOf(id), ItemLabel(id), Num(st.n), !fits, false, Item.IsBuilding(id) ? Icon((BKind)id) : null);
+                if (n >= Pack.SlotsMax) Border(r, 2 * s, CDanger);
+                if (!r.Contains(ev.mousePosition)) continue;
+                Hover(r, fits ? $"{Item.Name(id)} x{st.n}\nClick: put this stack in   Right-click: half   Shift + click: all {Item.Count(id)}" : $"{Item.Name(id)}: the {KindName(b).ToLower()} doesn't take it");
+                if (ev.type != EventType.MouseDown) continue;
+                ev.Use();
+                if (!fits) continue;
+                if (!reach) { Say("Too far: walk closer"); continue; }
+                int m = ev.shift ? Item.Count(id) : ev.button == 1 ? (st.n + 1) / 2 : st.n;
+                Cmds.Put(b.id, Item.OreOf(id), m, Via.Window); // window_put is logged when it applies
+            }
+            GUI.Label(new Rect(x0, a.yMax - 54 * s, a.width - 28 * s, 48 * s), "Click: put the stack in   Right-click: half\nShift + click: all of that kind", small);
         }
 
         // A row of item slots. Returns the clicked item and how many (all or 10), or null.
@@ -91,20 +127,11 @@ namespace GrandEngine
             return changed;
         }
 
-        void PutFromCarry(Engineer en, System.Func<OreType, bool> accepts, Building into, bool reach, float s, float x, ref float y, float w, string label)
-        {
-            GUI.Label(new Rect(x, y, w, 24 * s), label, small); y += 26 * s;
-            var mine = new List<OreType>(); foreach (var t in en.carry) if (accepts(t)) mine.Add(t);
-            var pick = ItemRow(mine, s, x, ref y, w, "Nothing you carry fits here.", "put");
-            if (pick != null && reach) Cmds.Put(into.id, pick.Value, lastCount, Via.Window); // day 10: a command (window_put is logged when it applies)
-        }
-
         void ChestWindow(Chest ch, Engineer en, bool reach, float s, float x, ref float y, float w)
         {
             GUI.Label(new Rect(x, y, w, 24 * s), $"Inside {ch.items.Count}/{ch.Limit}" + (ch.Filtered ? "   (filtered)" : ""), small); y += 26 * s;
             var pick = ItemRow(ch.items, s, x, ref y, w, "Empty.", "take");
-            if (pick != null && reach) Cmds.TakeOut(ch.id, pick.Value, lastCount, Via.Window);
-            PutFromCarry(en, t => ch.Accepts(t), ch, reach, s, x, ref y, w, "You carry (click to put in)");
+            if (pick != null && reach) Cmds.TakeOut(ch.id, pick.Value, lastCount, Via.Window); // C4 P3: putting in is the pack side (left)
             GUI.Label(new Rect(x, y, w, 24 * s), "Accepts (none lit = anything). Inserters and your hand obey this:", small); y += 26 * s;
             var cf = (bool[])ch.Filter.Clone();
             if (ToggleRow(cf, Ore.All, s, x, ref y)) { for (int i = 0; i < cf.Length; i++) if (cf[i] != ch.Filter[i]) Cmds.Send(new Cmd { kind = CmdKind.SetFilter, id = ch.id, a = i, b = cf[i] ? 1 : 0 }); Telemetry.Log("chest_filter", "filter", FilterText(cf)); }
@@ -123,7 +150,6 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 24 * s), "Inside (click to take back)", small); y += 26 * s;
             var pick = ItemRow(lab.items, s, x, ref y, w, "Empty.", "take");
             if (pick != null && reach) Cmds.TakeOut(lab.id, pick.Value, lastCount, Via.Window);
-            PutFromCarry(en, t => lab.Accepts(t), lab, reach, s, x, ref y, w, "You carry (click to put in; 10 of each kind)");
         }
 
         void LimitRow(string label, float s, float x, ref float y, System.Action<int> step)
@@ -137,8 +163,6 @@ namespace GrandEngine
 
         static string FilterText(bool[] f) { var sb = new System.Text.StringBuilder(); for (int i = 0; i < f.Length; i++) if (f[i]) sb.Append((OreType)i).Append(' '); return sb.ToString().Trim(); }
 
-        static readonly OreType[] RawOres = { OreType.Iron, OreType.Copper, OreType.Aurite };
-
         void EngineWindow(EngineCore e, Engineer en, bool reach, float s, float x, ref float y, float w)
         {
             GUI.Label(new Rect(x, y, w, 24 * s), $"Coal {e.Count}/{GameState.Capacity}    Ore hopper {e.ForgeIn}/{GameState.Hopper}    yield x{GameState.ForgeYield:0.0#} per ore", small); y += 26 * s;
@@ -146,13 +170,12 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 48 * s), QueueText(e), small); y += 48 * s;
             if (GUI.Button(new Rect(x, y, w, 30 * s), $"Engine tree (G)   level {EngineTree.Level}, {EngineTree.Points} point{(EngineTree.Points == 1 ? "" : "s")}")) ToggleTree();
             y += 36 * s;
+            // C4 P3 (D3): the trays, what is in them and how much; click = take it back (the filter row is gone)
+            GUI.Label(new Rect(x, y, w, 24 * s), "In the trays (not smelted yet)", small); y += 26 * s;
+            TrayRow(e, reach, s, x, ref y);
+            GUI.Label(new Rect(x, y, w, 24 * s), "Bars on the shelf", small); y += 26 * s;
             var pick = ItemRow(new List<OreType>(e.Dock.Bars), s, x, ref y, w, "No bars waiting.", "take"); // day 9: a copy, the dock is read-only here
             if (pick != null && reach && !e.Running) Cmds.TakeOut(e.id, pick.Value, lastCount, Via.Window); // engine_take is logged when it applies
-            if (e.Running) { GUI.Label(new Rect(x, y, w, 24 * s), "During a burn, hold E at a fuel mouth to add your coal.", small); y += 30 * s; }
-            else PutFromCarry(en, t => e.HandAccepts(t) && (t == OreType.Coal || Ore.Raw(t)), e.Dock, reach, s, x, ref y, w, "You carry (click to load coal and ore)");
-            GUI.Label(new Rect(x, y, w, 24 * s), "Inserters: which ore may go in (lit = yes)", small); y += 26 * s;
-            var allow = new bool[Ore.All.Length]; foreach (var t in RawOres) allow[(int)t] = !e.OreOff[(int)t];
-            if (ToggleRow(allow, RawOres, s, x, ref y)) foreach (var t in RawOres) if (allow[(int)t] == e.OreOff[(int)t]) Cmds.Send(new Cmd { kind = CmdKind.SetFilter, id = e.id, a = (int)t, b = allow[(int)t] ? 1 : 0 }); // recode sign-off: through the sim
             int lim = e.CoalLimit < 0 ? GameState.Capacity : Mathf.Min(e.CoalLimit, GameState.Capacity);
             GUI.Label(new Rect(x, y + 4 * s, 220 * s, 24 * s), $"Inserter coal limit {lim}" + (e.CoalLimit < 0 ? " (full)" : ""), small);
             int[] d = { -6, -1, 1, 6 };
@@ -163,6 +186,25 @@ namespace GrandEngine
                     Cmds.SetLimit(e.id, v >= GameState.Capacity ? -1 : v); // recode sign-off: through the sim (engine_coal_limit is logged when it applies)
                 }
             y += 36 * s;
+        }
+
+        // the trays' slots: coal (the chamber) and the three raw ores (the hopper), empty ones dim
+        static readonly OreType[] TrayKinds = { OreType.Coal, OreType.Iron, OreType.Copper, OreType.Aurite };
+        void TrayRow(EngineCore e, bool reach, float s, float x, ref float y)
+        {
+            float slot = 58 * s, gap = 4 * s;
+            for (int i = 0; i < TrayKinds.Length; i++)
+            {
+                var t = TrayKinds[i]; int c = t == OreType.Coal ? e.Count : e.ForgeInOf(t);
+                var r = new Rect(x + i * (slot + gap), y, slot, slot);
+                Slot(r, Ore.Color(t), Short(t), Num(c), c == 0);
+                Hover(r, t == OreType.Coal ? $"Coal in the chamber: {c} / {GameState.Capacity}\nClick: take it back   Right-click: 10" : $"{Ore.Name(t)} on the hopper: {c}  ({e.ForgeIn} / {GameState.Hopper} ore)\nClick: take it back   Right-click: 10");
+                int k = Clicked(r);
+                if (k < 0 || c == 0) continue;
+                if (!reach) { Say("Too far: walk closer"); continue; }
+                Cmds.TakeBack(e.id, t, k == 0 ? c : Mathf.Min(10, c));
+            }
+            y += slot + gap + 6 * s;
         }
 
         void DrillWindow(Drill d, Engineer en, bool reach, float s, float x, ref float y, float w)
