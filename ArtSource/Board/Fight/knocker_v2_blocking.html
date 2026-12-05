@@ -1,0 +1,115 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Knocker v2: blocking sheet + charge cycle</title><style>
+html,body{margin:0;background:#1d1f24;color:#e9e6df;font-family:"Segoe UI",Arial,sans-serif}
+h1{font-size:26px;margin:18px 24px 4px} .sub{margin:0 24px 12px;color:#b9b4aa;font-size:15px;max-width:1150px}
+.row{display:flex;flex-wrap:wrap;gap:14px;padding:0 24px 14px}
+.card{background:#2b2822;border-radius:8px;padding:10px 12px 12px}
+.card h2{font-size:16px;margin:2px 0 6px}
+table{border-collapse:collapse;font-size:12.5px} td,th{padding:3px 8px;border-bottom:1px solid #3a362e;text-align:left} th{color:#b9b4aa;font-weight:600}
+.sw{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #0006}
+.k{color:#e0a84f} .note{font-size:12.5px;color:#a9a397;max-width:1150px;margin:0 24px 16px;line-height:1.4}
+canvas{background:#24221d;border-radius:6px;display:block}
+</style></head><body>
+<h1>Knocker v2: blocking sheet (mechanics only, not the final look)</h1>
+<p class="sub">Boxes in metres, grid = 1 m. Colours show the <b>armour zones</b>, not the art palette. The director designs the look; Art can grey-box straight from the parts table. The hammer arm is on its right (our left in the front view).</p>
+<div class="row">
+ <div class="card"><h2>Front (it faces you)</h2><svg id="vFront" width="380" height="420"></svg></div>
+ <div class="card"><h2>Side (from its left, the claw side; front is to the right)</h2><svg id="vSide" width="320" height="420"></svg></div>
+ <div class="card"><h2>Top (front is down)</h2><svg id="vTop" width="380" height="300"></svg>
+  <div style="font-size:12.5px;color:#b9b4aa;margin-top:6px">Dashed: the collider (capsule r 1.25 m, h 5.0 m + the hammer box).<br>Red arc: the front cone ±45° the plate guards.</div></div>
+</div>
+<div class="row">
+ <div class="card"><h2>Armour zones vs the starter gun</h2><table id="zones"></table></div>
+ <div class="card"><h2>Parts (Art's grey box)</h2><table id="parts"></table></div>
+ <div class="card"><h2>The charge cycle (top-down, 40 m)</h2><canvas id="cc" width="360" height="360"></canvas>
+  <div style="font-size:12.5px;color:#b9b4aa;margin-top:6px;max-width:360px">Tell 0.8 s → charge at 13 m/s (it turns badly) → overshoot 8 m → stumble 1.6 s with its back to you. Sidestep late, then empty the mag into the back.</div></div>
+</div>
+<p class="note">Zone numbers are the spec's proposed knobs (reports/explore/Systems - Knocker v2 spec v01.md §2). "Bounce" = 0 damage, sparks and a ping. Sheet colours only: the light rule stays (the slit is the Knocker's one light). How the weak back and the core read in the art is the director's and Art's call.</p>
+<script>
+const Z={plate:{c:'#7d8a96',n:'Front plate + spikes',m:'bounce (0)',why:'stops the starter gun dead'},
+ arm:{c:'#56616c',n:'Hammer arm + block',m:'bounce (0)',why:'shields its right side'},
+ head:{c:'#3e444c',n:'Head shutter',m:'bounce (0)',why:'—'},
+ slit:{c:'#FF3B2E',n:'Slit (open only in a tell)',m:'×2 while open',why:'the frontal skill shot'},
+ legplate:{c:'#a7b0b8',n:'Shin plates',m:'×0.5 to the plate (10 hp each), then off',why:'the slow frontal answer'},
+ leg:{c:'#9a5a44',n:'Leg (bare once the plate is off)',m:'×1.5, leg hp 15 → breaks',why:'broken leg = limp, no charge'},
+ side:{c:'#6A2E28',n:'Torso sides, claw arm',m:'×1',why:'—'},
+ back:{c:'#d08a4a',n:'Back frame + sack',m:'×1.5',why:'the punish side'},
+ core:{c:'#f2c27a',n:'Back core (piston pump)',m:'×2.5',why:'the reward for a clean dodge'}};
+// box: x(right of the Knocker = +), y(up), z(front = +)
+const P=[
+['Leg L','leg',-1.2,-0.4,0,2.0,-0.45,0.45],['Leg R','leg',0.4,1.2,0,2.0,-0.45,0.45],
+['Shin plate L','legplate',-1.25,-0.35,0.3,1.9,0.45,0.65],['Shin plate R','legplate',0.35,1.25,0.3,1.9,0.45,0.65],
+['Torso','side',-1.1,1.1,1.9,4.6,-0.8,0.8],['Back frame','back',-1.0,1.0,2.0,4.5,-1.05,-0.8],
+['Sack','back',-0.8,0.8,3.4,4.8,-1.7,-1.05],['Core','core',-0.45,0.45,2.4,3.2,-1.25,-1.05],
+['Claw arm','side',-1.5,-1.15,1.6,4.2,-0.2,0.3],['Shoulder spikes','plate',-1.2,1.2,4.6,5.3,-0.4,0.4],
+['Hammer shaft','arm',1.6,1.95,1.9,4.4,-0.2,0.2],['Hammer block','arm',1.1,2.5,0.5,1.9,-0.7,0.7],
+['Front plate','plate',-1.2,1.2,1.0,3.3,0.8,1.05],['Head','head',-0.5,0.5,3.2,4.1,0.6,1.5],['Slit','slit',-0.4,0.4,3.55,3.7,1.5,1.56]];
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function view(id,S,ox,oy,map,order,extra){const s=document.getElementById(id);
+ const W=+s.getAttribute('width'),H=+s.getAttribute('height');
+ for(let gx=0;gx<W;gx+=S)el('line',{x1:gx+ox%S,y1:0,x2:gx+ox%S,y2:H,stroke:'#ffffff10'},s);
+ for(let gy=0;gy<H;gy+=S)el('line',{x1:0,y1:gy+oy%S,x2:W,y2:gy+oy%S,stroke:'#ffffff10'},s);
+ const parts=P.slice().sort(order);
+ for(const p of parts){const r=map(p);const z=Z[p[1]];el('rect',{x:ox+r[0]*S,y:oy-r[3]*S,width:(r[1]-r[0])*S,height:(r[3]-r[2])*S,fill:z.c,stroke:'#111',"stroke-width":1,opacity:p[1]==='side'?0.95:1},s)}
+ if(extra)extra(s,S,ox,oy);return s}
+// front: horizontal = -x (its right on our left), vertical = y; draw back to front (z ascending)
+view('vFront',58,190,395,p=>[-p[3],-p[2],p[4],p[5]].map((v,i)=>v).length?[-p[3],-p[2],p[4],p[5]]:0,(a,b)=>a[6]-b[6],(s,S,ox,oy)=>{
+ el('line',{x1:0,y1:oy,x2:380,y2:oy,stroke:'#888'},s);
+ for(const h of [1,2,3,4,5]){el('text',{x:4,y:oy-h*S+4,fill:'#888','font-size':11},s).textContent=h+' m'}
+ el('text',{x:ox-2.3*S,y:oy+16,fill:'#b9b4aa','font-size':11},s).textContent='hammer (its right)';
+ el('text',{x:ox+0.9*S,y:oy+16,fill:'#b9b4aa','font-size':11},s).textContent='claw (its left)';
+ el('rect',{x:ox-1.25*S,y:oy-5.0*S,width:2.5*S,height:5.0*S,rx:1.25*S,fill:'none',stroke:'#fff',"stroke-dasharray":'5 4'},s);
+ el('text',{x:ox+0.55*S,y:oy-3.62*S,fill:'#FF3B2E','font-size':11},s).textContent='◄ slit 3.6 m';
+ el('text',{x:ox-1.0*S,y:oy-5.35*S,fill:'#e9e6df','font-size':11},s).textContent='5.3 m';});
+// side: horizontal = z (front to the right), vertical = y; draw from its left (x descending -> nearest last is smallest x)
+view('vSide',58,150,395,p=>[p[6],p[7],p[4],p[5]],(a,b)=>b[2]-a[2],(s,S,ox,oy)=>{
+ el('line',{x1:0,y1:oy,x2:320,y2:oy,stroke:'#888'},s);
+ el('rect',{x:ox-1.25*S,y:oy-5.0*S,width:2.5*S,height:5.0*S,rx:1.25*S,fill:'none',stroke:'#fff',"stroke-dasharray":'5 4'},s);
+ el('text',{x:ox+1.7*S,y:oy-1.5*S,fill:'#b9b4aa','font-size':11},s).textContent='front ►';
+ el('text',{x:4,y:oy-1.5*S,fill:'#b9b4aa','font-size':11},s).textContent='◄ back';});
+// top: horizontal = -x, vertical = -z (front down => z+ is down)
+view('vTop',58,190,130,p=>[-p[3],-p[2],-p[7],-p[6]].length?[-p[3],-p[2],-p[7],-p[6]]:0,(a,b)=>a[5]-b[5],(s,S,ox,oy)=>{
+ // y in view(): top = oy - r[3]*S; we pass r[2]=-z1 r[3]=-z0 so z+ (front) goes down
+ el('circle',{cx:ox,cy:oy,r:1.25*S,fill:'none',stroke:'#fff',"stroke-dasharray":'5 4'},s);
+ el('rect',{x:ox-2.5*S,y:oy-0.7*S,width:1.4*S,height:1.4*S,fill:'none',stroke:'#fff',"stroke-dasharray":'5 4'},s);
+ const r=2.2*S;el('path',{d:`M ${ox+Math.cos(Math.PI/4)*r} ${oy+Math.sin(Math.PI/4)*r} A ${r} ${r} 0 0 1 ${ox+Math.cos(3*Math.PI/4)*r} ${oy+Math.sin(3*Math.PI/4)*r}`,fill:'none',stroke:'#FF3B2E','stroke-width':3},s);
+ el('text',{x:ox-14,y:oy+2.6*S,fill:'#FF3B2E','font-size':11},s).textContent='front ±45°';});
+const zt=document.getElementById('zones');zt.innerHTML='<tr><th>Zone</th><th>Starter gun</th><th>Why</th></tr>'+Object.values(Z).map(z=>`<tr><td><span class="sw" style="background:${z.c}"></span>${z.n}</td><td>${z.m}</td><td>${z.why}</td></tr>`).join('');
+const pt=document.getElementById('parts');pt.innerHTML='<tr><th>Part</th><th>W × H × D (m)</th><th>Bottom (m)</th></tr>'+P.map(p=>`<tr><td><span class="sw" style="background:${Z[p[1]].c}"></span>${p[0]}</td><td>${(p[3]-p[2]).toFixed(2)} × ${(p[5]-p[4]).toFixed(2)} × ${(p[7]-p[6]).toFixed(2)}</td><td>${p[4].toFixed(1)}</td></tr>`).join('');
+// ---- charge cycle sim
+(function(){const c=document.getElementById('cc'),g=c.getContext('2d'),W=40,S=c.width/W;
+let K,Pl,t,st,stT,shots,dmg,lab,spark;
+function reset(){K={x:0,y:-14,a:Math.PI/2,v:0};Pl={x:0,y:8,dodge:0,dir:1};t=0;st='walk';stT=0;shots=[];dmg=0;spark=0;lab='It walks in. Front shots bounce'}
+reset();window.__cc=()=>({st,dmg,t,K,Pl});
+function ang(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a}
+function step(dt){t+=dt;stT+=dt;const dx=Pl.x-K.x,dy=Pl.y-K.y,d=Math.hypot(dx,dy),want=Math.atan2(dy,dx);
+ const turn=(r)=>{const da=ang(want-K.a);K.a+=Math.max(-r*dt,Math.min(r*dt,da))};
+ if(st==='walk'){turn(1.6);K.x+=Math.cos(K.a)*3*dt;K.y+=Math.sin(K.a)*3*dt;if(stT>0.3&&Math.random()<0.25){spark=0.1;shots.push({x:K.x+Math.cos(K.a)*1.2,y:K.y+Math.sin(K.a)*1.2,t:0.06,b:1})}
+  if(d<26&&d>6&&stT>1.2){st='tell';stT=0;lab='TELL 0.8 s: it rears, the slit opens (×2)'}}
+ else if(st==='tell'){turn(2.1);if(stT>0.8){st='charge';stT=0;K.v=0;lab='CHARGE 13 m/s: sidestep late, don\'t run back'}}
+ else if(st==='charge'){K.v=Math.min(13,K.v+26*dt);turn(0.44);K.x+=Math.cos(K.a)*K.v*dt;K.y+=Math.sin(K.a)*K.v*dt;
+  if(d<5.5&&!Pl.dodge){Pl.dodge=0.4;Pl.dir=Math.random()<0.5?-1:1}
+  const fx=Math.cos(K.a),fy=Math.sin(K.a),along=dx*fx+dy*fy;if(along<-1||stT>3){st='over';stT=0;lab='OVERSHOOT 8 m: it can\'t stop'}}
+ else if(st==='over'){K.v=Math.max(0,K.v-10*dt);K.x+=Math.cos(K.a)*K.v*dt;K.y+=Math.sin(K.a)*K.v*dt;if(K.v<=0.2){st='stumble';stT=0;lab='STUMBLE 1.6 s: its back is yours'}}
+ else if(st==='stumble'){turn(1.0);if(stT>1.6){st='walk';stT=0;lab='It turns. Again: ~2 charges kill it'}}
+ if(st==='walk'&&d<12){Pl.x+=dx/d*4*dt-Pl.x*0.05*dt;Pl.y+=dy/d*4*dt-Pl.y*0.05*dt}
+ if(Pl.dodge>0){Pl.dodge-=dt;const px=-Math.sin(K.a)*Pl.dir,py=Math.cos(K.a)*Pl.dir;Pl.x+=px*9*dt;Pl.y+=py*9*dt}
+ Pl.fire=(Pl.fire||0)-dt;if((st==='stumble'||st==='over')&&Pl.fire<=0){Pl.fire=0.1;shots.push({x:K.x-Math.cos(K.a)*1.2+(Math.random()-0.5),y:K.y-Math.sin(K.a)*1.2+(Math.random()-0.5),t:0.06,b:0});if(Math.random()<0.7)dmg+=Math.random()<0.3?2.5:1.5}
+ for(const s of shots)s.t-=dt;shots=shots.filter(s=>s.t>0);spark-=dt;
+ Pl.x=Math.max(-18,Math.min(18,Pl.x));Pl.y=Math.max(-18,Math.min(18,Pl.y));K.x=Math.max(-18,Math.min(18,K.x));K.y=Math.max(-18,Math.min(18,K.y));
+ if(dmg>=60&&!Pl.won){Pl.won=1;lab='DOWN: 2 dodges, 2 punishes';setTimeout(reset,1500)}if(t>30)reset();}
+function draw(){g.setTransform(1,0,0,1,0,0);g.fillStyle='#24221d';g.fillRect(0,0,c.width,c.height);g.setTransform(S,0,0,S,c.width/2,c.height/2);
+ g.strokeStyle='#ffffff10';g.lineWidth=0.05;for(let i=-20;i<=20;i+=5){g.beginPath();g.moveTo(i,-20);g.lineTo(i,20);g.stroke();g.beginPath();g.moveTo(-20,i);g.lineTo(20,i);g.stroke()}
+ g.save();g.translate(K.x,K.y);g.rotate(K.a);
+ g.fillStyle=st==='stumble'||st==='over'?'#d08a4a':'#6A2E28';g.fillRect(-1.6,-1.2,3.2,2.4);
+ g.fillStyle='#f2c27a';g.fillRect(-1.75,-0.45,0.35,0.9);
+ g.fillStyle='#56616c';g.fillRect(-0.7,-2.5,1.4,1.4);
+ g.strokeStyle='#7d8a96';g.lineWidth=0.45;g.beginPath();g.arc(0,0,1.9,-Math.PI/4,Math.PI/4);g.stroke();
+ if(st==='tell'){g.fillStyle='#FF3B2E';g.fillRect(1.3,-0.4,0.3,0.8)}
+ g.restore();
+ for(const s of shots){g.strokeStyle=s.b?'#c8c0b0':'#f2c27a';g.lineWidth=0.08;g.beginPath();g.moveTo(Pl.x,Pl.y);g.lineTo(s.x,s.y);g.stroke();if(s.b){g.fillStyle='#fff';g.fillRect(s.x-0.2,s.y-0.2,0.4,0.4)}}
+ g.fillStyle='#4f9fe0';g.beginPath();g.arc(Pl.x,Pl.y,0.6,0,6.283);g.fill();g.strokeStyle='#fff';g.lineWidth=0.1;g.stroke();
+ g.setTransform(1,0,0,1,0,0);g.font='bold 13px Segoe UI';g.fillStyle=st==='charge'?'#FF3B2E':'#e9e6df';g.fillText(lab,8,18);
+ g.font='12px Segoe UI';g.fillStyle='#b9b4aa';g.fillText('damage to the back: '+Math.min(60,dmg).toFixed(0)+' / hp 60',8,c.height-10)}
+let last=performance.now();function loop(n){const dt=Math.min(0.05,(n-last)/1000);last=n;step(dt*0.8);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop)})();
+</script></body></html>
