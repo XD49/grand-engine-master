@@ -10,7 +10,7 @@
 - Systems fuel v04;
 - the Train system (approved, late).
 
-**Status:** PROPOSED. Renames are PROPOSED only and marked *(PROPOSED)*. Nothing is briefed.
+**Status:** PROPOSED (updated 12-06 with the director's answers). Renames are PROPOSED only and marked *(PROPOSED)*. Nothing is briefed.
 
 **How to read a beat:**
 - `ID · BUT/THEREFORE · the beat`, then **Place** (from the map) and **System** (what it teaches or unlocks).
@@ -28,9 +28,25 @@
 | Spirit | 1.2 km | Side 3, out to Head 2 |
 | The Primer | 2.5 km | the arm ends: Side 4 and the Vigil |
 
-**The family thread (session log, 12-05):**
+**Updated 12-06 with the director's answers** (story direction, not locked):
+1. The home town is beyond the Cold Smoke (below).
+2. The lost ones are always taken in; there is no choice (S2.10-S2.12).
+3. The brother stays after he arrives and gets a hero's landing (S3.9, S4.1, S4.2b, S4.6, V2-V4).
+
+**Where the home town is (director, 12-06):**
+- The Master's home town lies **beyond the Cold Smoke**, far outside the map.
+- The Smoke is a wall of grey wind round the whole world. There is **one way through it: the uncle's pass**, kept by the tribe at the uncle's hold on one arm end.
+- The supply group crosses by that pass once a year to trade on the Flats.
+- After the Fall-in the Master is inside the crater, with the rim above him and the Smoke beyond that. He cannot get home: the rim is sheer, and only the tribe knows the pass.
+- In Side 4 the town comes in the same way, through the pass.
+- After the twist, the whole Smoke thins, not just the pass. That is the far-gods ending.
+
+**The family thread (session log 12-05, director 12-06):**
 - the **father** (the Master's teacher) dies shielding him in the ambush;
-- the **brother** is the secret engine ally; his gift is the Primer flask;
+- the **brother** is the secret engine ally:
+  - his first gift is the Primer flask;
+  - he arrives in Side 3 and stays;
+  - he dies keeping a face alive at the Vigil, the second gift;
 - the **uncle** leads the tribe that keeps the Rule ("You don't know what you've done").
 
 **The arc:** wonder → terror → weight → doubt → mastery → open road (unchanged from v01).
@@ -228,19 +244,30 @@
 **S2.10 · BUT · The lost ones.**
 - Starving people stand at the edge of the light. They came down a gap in the rim, following the roar. They are from the gear-towns outside.
 - **Place:** the Overflow: the frozen waterfall gap in the rim.
-- **System:** the lost ones' choice: open the gate or turn them away, both costing something; NOT decided (e108).
+- **System:** none yet (e108).
 
-**S2.11 · THEREFORE · They need warmth he doesn't have.**
-- More mouths need more heat. A carving at the foot of the tallest wall shows a still: Pitch and pressed coal into something clear and fierce.
+**S2.11 · THEREFORE · He opens the gate.**
+- He remembers crawling into the ruin with nothing. He takes them in. **There is no choice here: the people are always taken in** (director, 12-06).
+- They can't work for the engine yet (that comes with the third face). For now they only eat and need warmth.
+- **Place:** the Home yard gate; the first bunks against the engine's warm wall.
+- **System:** people in the yard: each bunk is a heat load inside the ring (the start of the settlement needs).
+
+**S2.12 · BUT · More mouths, more heat.**
+- The Pitch ring can't hold them all. Bunks at the edge freeze at night, and the people crowd in round the engine, where the factory needs to be.
+- **Place:** the yard, crowded, with frozen bunks at the ring's edge.
+- **System:** the heat load presses on the build area: people or machines inside the ring.
+
+**S2.13 · THEREFORE · The still under the wall.**
+- He needs a hotter fuel. A carving at the foot of the tallest wall shows a still turning Pitch and pressed coal into something clear and fierce.
 - **Place:** **the Firewall**, the tall far cliff with ice falls. At its foot stand the tribe's **warding stones** (*PROPOSED*, replacing "temples": stone pyramids cut with a crossed-out mark: the Rule, carved by people who fear the engine). Seeing them, he knows the tribe has been here.
 - **System:** **Spirit** T3 (the Still) arrives at the end of Side 2 / start of Side 3.
 
-**S2.12 · BUT · The Sump under the wall.**
+**S2.14 · BUT · The Sump under the wall.**
 - The deepest raider camp in the bowl sits under the Firewall, and its herald holds the second Pry bar.
 - **Place:** the Firewall Sump.
 - **System:** nest fight 2.
 
-**S2.13 · THEREFORE · The third face and the climb-out.**
+**S2.15 · THEREFORE · The third face and the climb-out.**
 - The second Pry bar opens the third face. Its power wakes a piston lift inside the Stack that stands on the near rim. The lift rises through the rim wall: **the Climb-out**. For the first time since the Fall-in, he stands outside the bowl.
 - **Place:** the Climb-out Stack (the opposite arm's first Head, on the near rim) (e120, e121).
 - **System:**
@@ -251,7 +278,7 @@
 ## SIDE 3: The Settlement (11-17 h) — *weight: "people need me"* — outside the rim, to 1.6 km
 
 **S3.1 · THEREFORE · The Hands.**
-- The lost ones come up through the lift with him. The third face lets the engine set people to work: they carry, build, repair and fight where he points.
+- The people he took in come up through the lift with him. The third face lets the engine set people to work: they carry, build, repair and fight where he points.
 - **Place:** the rim yard above the Climb-out.
 - **System:** the Hands (e122).
 
@@ -299,7 +326,7 @@
 - **System:** a faction that won't trade (a closed shop, a story lock).
 
 **S3.9 · BUT · His brother.**
-- One night a lone figure walks out of the Flats to his rim yard: his brother, who left the tribe's caravan to find him. He brings news. The roar reached the town, the uncle has called it a curse, and the town is coming. He also brings the Ancient recipe for the flask: what is in the Primer and how it is made.
+- One night a lone figure walks out of the Flats to his rim yard: his brother, who left the tribe's caravan to find him. He brings news. The roar reached the town, the uncle has called it a curse, and the town is coming. He also brings the Ancient recipe for the flask: what is in the Primer and how it is made. **He stays** (director, 12-06).
 - **Place:** the rim yard at night.
 - **System:** unlocks the **Priming Still** research.
 - **Picture:** none (two people).
@@ -317,7 +344,7 @@
 ## SIDE 4: The Arm Ends (17-24 h) — *doubt: "what have I become?"* — 1.6-2.2 km, the four ends
 
 **S4.1 · THEREFORE · The brother's fire.**
-- He builds the Priming Still and makes his first flask with his own hands, the thing his brother gave him. Now he can keep the Primer burning.
+- The brothers build the Priming Still together, and the Master makes his first flask with his own hands: the thing his brother gave him. The brother keeps the Still running while the Master is away. Now the Primer can burn without end.
 - **Place:** the Still house in the Home yard.
 - **System:** **the Primer** T4 sustained (R 170, shaft reach 2.5 km = the arm ends).
 
@@ -325,6 +352,12 @@
 - The town arrives through the uncle's pass, the uncle at the front: "You don't know what you've done." The townspeople drift into the warmth anyway and whisper: *the one who touched the engine.*
 - **Place:** the uncle's hold at one arm end (the seed puts it), and the town's camp at the rim.
 - **System:** the town arrives: population jump, needs; their fear (e141, e142).
+
+**S4.2b · THEREFORE · The brother stands between them.**
+- The uncle orders the engine-breaker taken. The brother steps in front: "I gave him the flask. If he's cursed, so am I." The uncle can't take one nephew without the other. The town stays, warm and afraid.
+- **Place:** the rim yard gate.
+- **System:** none (a scene). The town's fear stays a pressure in Side 4 (whether it does anything in play is still open, timeline M6.2).
+- **Picture:** none (people).
 
 **S4.3 · BUT · The roar is a bell.**
 - Raids now come when the engine is loudest. Every rev asks how much is too much.
@@ -350,7 +383,7 @@
 - **System:** points back to the Deep (faces open by count).
 
 **S4.6 · THEREFORE · Into the Deep.**
-- He drives the gun wagon down through the Blowout: dark tunnels, the old shaft lines, warding stones even here, and the deep Sumps.
+- He drives the gun wagon down through the Blowout, his brother in the gun seat: dark tunnels, the old shaft lines, warding stones even here, and the deep Sumps.
 - **Place:** **the Deep** under the Blowout.
 - **System:** the armoured/gun wagon underground; deep raids (e144).
 
@@ -374,13 +407,28 @@
 
 ## THE VIGIL (end of Side 4)
 **V1 · THEREFORE · Hold.**
-- All four faces open to full: hold them together for five minutes. Every raider in the world comes at once: every face, the outposts, the rim yard, the Line. The Deadblock's kin walks in. The Hands and the town fight on the walls; the uncle holds a gun for the first time. The count climbs, stalls, climbs. The Vigil holds.
+- All four faces open to full: hold them together for five minutes. Every raider in the world comes at once: every face, the outposts, the rim yard, the Line. The Deadblock's kin walks in. The Hands and the town fight on the walls; the uncle holds a gun for the first time. The count climbs.
 - **Place:** Home, all of it.
 - **System:** the Vigil (300 s, a face under 90% pauses the count); Recuperators at full use (e148).
 
+**V2 · BUT · A face falls.**
+- With under a minute left, the shaft into one face is torn apart. The face drops under 90%, and the count stops. The Master is pinned on the far wall and can't reach it.
+- **Place:** the fallen face, dark, its shaft broken.
+- **System:** a face under 90% pauses the count; a dead shaft stops a Recuperator too.
+
+**V3 · THEREFORE · The brother's crank.**
+- The brother runs into the dead face and turns its hand crank: the tier-0 rhythm, the first thing the Master ever did to the engine. The face climbs back over 90%. The count climbs again. The Vigil holds.
+- **Place:** inside the face, at its crank.
+- **System:** the opening crank comes back for the last time (an echo, not a new mechanic).
+
+**V4 · BUT · He doesn't come out.**
+- A face at full Primer power is no place for a body. When the count ends, the brother is gone: the second gift, after the flask. The uncle stands at the face a long time. He doesn't say it again. Now he knows what was done, and what it cost.
+- **Place:** the face, cooling.
+- **System:** none (a scene).
+
 ## THE LAST CARVING
-**L1 · BUT · The fresh carving.**
-- At the lever box, where he poured in the flask, a fresh carving with the bronze chisel still in the cut shows his own gauge (the red line, three marks past it) and one figure alone at a lever, pushing. This is how the world ended last time. The foreman beside him (from the town) says "Master": the first time anyone uses the word.
+**L1 · THEREFORE · The fresh carving.**
+- He goes to the lever box, where he poured in the flask, alone. A fresh carving with the bronze chisel still in the cut shows his own gauge (the red line, three marks past it) and **one figure alone at a lever, pushing**. Now the "alone" is true. This is how the world ended last time. The foreman at the door (from the town) says "Master": the first time anyone uses the word.
 - **Place:** the lever box (e149).
 - **System:** a carving.
 
@@ -437,8 +485,8 @@ Nothing here is started; who paints is not decided.
 14. **The causeways and Stacks** (S2.5) — bare stone causeways crossing the bowl, a mound-like Stack, a small outpost with a wall and a lamp.
 15. **The Spall Fields** (S2.8, S3.10) — burst debris field near the far rim, a far shape like a moving hill (impostor only, no creature detail).
 16. **The Overflow** (S2.10) — a frozen waterfall in a gap of the rim, a path down beside it.
-17. **The Firewall and the warding stones** (S2.11-S2.12) — the tallest cliff with ice falls; stone pyramids at its foot cut with the crossed-out mark.
-18. **The Climb-out** (S2.13) — a piston lift rising inside a Stack through the rim wall; the Master on the platform, the outside visible for the first time.
+17. **The Firewall and the warding stones** (S2.13-S2.14) — the tallest cliff with ice falls; stone pyramids at its foot cut with the crossed-out mark.
+18. **The Climb-out** (S2.15) — a piston lift rising inside a Stack through the rim wall; the Master on the platform, the outside visible for the first time.
 19. **Flywheel Hills** (S3.3) — round hills ringed with teeth; a gear-town built inside the wheel, half-empty, lamps in a few windows.
 20. **The Radiator** (S3.4) — fin marshes: metal fins tall as trees like a frozen reed forest, springs and ice pools.
 21. **A Stack station on the Line** (S3.5-S3.6) — rails along a buried arm mound, a station at a Stack, the gun wagon standing (no enemies).
@@ -453,7 +501,7 @@ Nothing here is started; who paints is not decided.
 30. **The Cold Blocks** (S4.4) — dead engines frozen solid between the arm ends.
 31. **A Plug vault interior** (S4.4) — a small vault with one Turnover part on a stone cradle.
 32. **The Deep** (S4.6-S4.7) — tunnels under the Blowout, old shaft lines, the Burnout wall carving (a ring tightening, scattered figures in the carving only).
-33. **The four faces awake** (S4.8-V1) — the engine, all four faces whole (v03b), at full roar.
+33. **The four faces awake** (S4.8-V1) — the engine, all four faces whole (v03b), at full roar. A second frame for V2: one face dark, its shaft torn, the other three roaring (no figures).
 34. **The Last Carving** (L1) — the lever box, a fresh carving with the bronze chisel still in the cut; the Master at the lever.
 35. **The twist from above** (W1) — the whole map from high up: the floor gear, the arms lit end to end, the bowl thawing.
 36. **The Smoke opens** (A1) — the Cold Smoke parting, a second sleeping God Engine in the distance.
@@ -484,7 +532,7 @@ Nothing here is started; who paints is not decided.
 4. **"Shafts across the snow" (e99): moved from Side 2 to Side 1** (S1.9). Under the freeze rule, the first outer drill needs a shaft; the Ground Shaft research is ~0:45 h.
 5. **"The first expedition beyond the ridges" (e81): rewritten.** "Beyond the ridges" was a separate world; now it is the edge of the Skirt looking across the bowl. The bowl itself is Side 2.
 6. **"Frozen forests, bone canyons" in Side 2 (e101): cut as places.** The frozen forest is now Home's cover (S1.1). Bone canyons have no place on map v02. The Spall Fields and the Cold Blocks take their role.
-7. **"The lost ones" (e108): rewritten.** They now come down the **Overflow** gap from the gear-towns. The choice itself is still NOT decided.
+7. **"The lost ones" (e108): rewritten.** They now come down the **Overflow** gap from the gear-towns. **The choice is cut** (director, 12-06): he always takes them in (S2.11). The BUT is the cost: more mouths, more heat (S2.12), which drives the step to Spirit.
 8. **"The third face opens and the Hands come" (e120): rewritten.** It is tied to the **Climb-out**: the third face powers the Head lift, so the face, the lift and leaving the bowl are one beat.
 9. **"The Line" (e124-e127): moved to Side 3, outside the bowl.** It is built on the approved train rules (auto signals, gun wagon, wrecks), not the old "one train per line". Trains inside the bowl are cut. The bowl uses the tractor or the hand-crank trolley, so trains stay late.
 10. **"The town arrives / the foreman's line" (e141): rewritten.** The **uncle** speaks the line and leads the town through his pass. The foreman stays, for the "Master" line at the Last Carving (locked).
@@ -494,7 +542,10 @@ Nothing here is started; who paints is not decided.
     - P3 the gift;
     - S1.8 the ring is too small;
     - S1.13-S1.15 the stall, the Flywheel, the Recuperator;
+    - S2.11-S2.12 taking the people in, and what it costs;
     - S3.8-S3.9 the camps and the brother;
+    - S4.2b the brother stands between the uncle and the Master;
+    - V2-V4 a face falls, the brother's crank, he doesn't come out;
     - S4.1 the Priming Still.
     Each one teaches a new system or makes a family thread pay off.
 
@@ -507,8 +558,25 @@ Nothing here is started; who paints is not decided.
 - **Seized Lands → the Cold Blocks** (avoids the Seizure Fault).
 - **Firewall temples → warding stones**.
 
+## The brother's landing: why the sacrifice fits, and the fallback
+**Why it fits:**
+- **It pays off the gift.** The flask was the first gift; his life at the crank is the second. Both are heat given to the engine.
+- **It echoes the start.** He dies doing the first thing the Master ever did, the tier-0 hand crank. That is the game's first mechanic, used for the last time.
+- **It makes the Last Carving true.** The carving shows "one figure alone at a lever"; the Master walks to the lever box alone.
+- **It answers the uncle.** "You don't know what you've done": at the Vigil both of them learn the price, and the uncle is silent.
+- **It is not a copy of the father.** The father died *from* the world (the ambush), shielding the Master as a child. The brother dies *for* the engine, by choice, beside the Master as an equal. Mood: grief, not shock.
+
+**The risk:** two family deaths can feel heavy-handed.
+
+**Fallback B, if the director wants him alive:**
+- V4 becomes "he comes out with burned hands and can never crank again".
+- He stays the keeper of the Still to the end and stands at the door at the Last Carving.
+- The "alone" at the lever becomes a choice: he sends everyone out.
+- This works, but it is weaker.
+
+**GM pick:** A (the sacrifice).
+
 ## Open for the director (not decided)
-1. Is the home town beyond the Cold Smoke, reached by one pass at the uncle's hold (my proposal)? This also makes the Smoke a real barrier for the far-god ending.
-2. The lost ones' choice: what turning them away costs.
-3. Does the brother stay in the game after S3.9 (a figure in the Settlement), or leave?
-4. Systems: does the ×2 whole-game clock for the fuel hours hold (the Primer sustained ~18-22 h, landing in Side 4)?
+1. The brother: A (dies at the Vigil, my pick) or B (survives, burned)?
+2. Does the town's fear do anything in play in Side 4 (timeline M6.2), or is it story only?
+3. Systems: does the ×2 whole-game clock for the fuel hours hold (the Primer sustained ~18-22 h)? The Lead is asking Systems.
