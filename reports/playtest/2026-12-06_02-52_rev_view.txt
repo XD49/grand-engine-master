@@ -1,0 +1,4 @@
+relic Rev, running True, rev 0.739 (window 0.715-0.805), gear 1, screen 2048x960, RevGauge.Shown True
+RevGauge box (GUI px, y down from top): x 1209, y 541, w 297, h 301
+Master at screen x 1555, y-from-top 691
+hidden for the clean plate: TutorialHud, TestMapsMenu, RevGauge, SoundSet, Hud, LayoutMarks
