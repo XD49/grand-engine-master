@@ -42,5 +42,9 @@
 - [Co-op plan](coop-plan.md) — co-op planned (12-03): host-authoritative; rebuild co-op ready now, networking later
 - [Main POV third person](main-pov-third-person.md) — 3rd person is the main view; iso only for building (12-03)
 - [Rebuild progress](rebuild-progress.md) — sim/view split: GE-rebuild/GE-botrun/GE-coder2 worktrees, Lead commits each day + sends sha, office did plain data + briefs 7-9 (bf39910), third person p1 30db3f1; hand-back Fri 12-04 noon; engine = v03b Open Bore; Lead world-rule calls af46cf1; office Coder till 22:00 12-04 (brief 12 4e1ae53)
-- [PA (personal assistant)](pa-personal-assistant.md) — director's PA "pa" in the studio mailbox (12-04): informs, never orders; one trunk + ROADMAP.md agreed; relayed yes (exact words + time) counts for INTERNAL work, outside/money/deletes still need his own yes
-- [Week plan 5-11 Dec](week-plan-5-11-dec.md) — 1% ~ 400 calls, home account only, Sun 6 Dec 14:45 home PC stop, director-led art in M1; open: recode merge yes
+- [PA (personal assistant)](pa-personal-assistant.md) — director's PA "pa" in the studio mailbox (12-04): informs, never orders; one trunk + ROADMAP.md agreed; relayed yes counts for INTERNAL work; ALWAYS reply to PA by mail; lead-mail-wake task (10 min); real clock for times
+- [Week plan 5-11 Dec](week-plan-5-11-dec.md) — 1% ~ 400 calls, home account only, Sun 6 Dec 14:45 home PC stop, director-led art in M1; approved 12-05; recode part 1 on main 9e4809d3
+- [English only](english-only.md) — always answer the director in English, even when he speaks Thai (12-05, all Claudes)
+- [Make it hard](make-it-hard.md) — hard survival game; my proposals were too easy (enemies, smelter); start hard, 100% = the stage's optimum, everything else under (12-05)
+- [Answer in English](answer-in-english.md) — director may write/dictate in Thai; always answer in English (rule 10, 12-05)
+- [New way to plan](new-way-to-plan.md) - approved 12-05: home Lead = planner; QA = Playtester PC1; ~1 day queue; QA every merge

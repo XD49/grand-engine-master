@@ -34,3 +34,7 @@ Related: [[pc1-bot-runs]], [[coder-split-and-merge-check]], [[valheim-world-size
 **12-04 07:30:** the director moved the office Coder's hand-back to **22:00 Fri** (home reset). Home Coder 1 is idle till then. Brief 12 (4e1ae53): office/merge-trial, third person part 2 (Lead calls Q1/Q2: Third default, B = Build/Third, fight key = gun only, HUD and rev follow the gun), M1 grey box import on coder1/m1-greybox, Siphon/Glowplug rigs stretch.
 
 **12-04 17:18 +07 audit:** recode = co-op-ready for the FACTORY only. Recode part 2 (proposed, waiting on the director): modals/pause (pause rule A/B/C asked), tutorial sim-side, sim sounds -> events, per-player state, spill ids, fight Shoot/Strike Cmds (Coder 2), the raid sim into Sim.Step. List: reports/handover/Office Coder - recode audit 2026-12-04.md on coder1/recode-signoff.
+
+- 2026-12-05 Sat SAFE items (Coder 1, branch coder1/sat-safe): B1 locked texts, B1b Lab rule (knob research_needs_lab_after_unlock), E1/E2 raider aggro, recode part 2 (host Restart cmd + pause apply, Players.cs per-player hp/down/respawn, spill ids) merged by Lead into main 05eec77e. Next engine job waits on the 13:15 smelter talk.
+
+- 12-05: omen/gift cut + place sound/tutorial fill check off sim/HUD paths merged to main 41108734 (branch coder1/omen-gift-cut). Part 2 left is blocked on the smelter pick (stage advance from ships, engine cues, Omens consts + luck, Report pause).

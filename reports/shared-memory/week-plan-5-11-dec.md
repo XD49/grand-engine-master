@@ -12,4 +12,4 @@ Plans on main, written 2026-12-05 for the director's yes: `reports/Lead - Week p
 - Art in M1: no Claude art agents; the director models the characters with one Art Claude on the laptop (PC1).
 
 **Why:** last week ran dry midweek with 8 chats at once; the director wants ~100% use with no idle waiting on him.
-**How to apply:** check get_usage against the daily targets; keep 2+ days of approved work per coder; batch questions. Still open: his recode sign-off yes (merge 8b4fcab), and the laptop art setup brief. Related: [[lead-token-management]], [[pa-personal-assistant]], [[milestone-1-loop]].
+**How to apply:** check get_usage against the daily targets; keep 2+ days of approved work per coder; batch questions. Approved 5 Dec 01:15: recode part 1 merged into main 9e4809d3; plans approved. Still to do: the laptop art setup brief (Sat). Related: [[lead-token-management]], [[pa-personal-assistant]], [[milestone-1-loop]].
