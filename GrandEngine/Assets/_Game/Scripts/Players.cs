@@ -1,0 +1,82 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // Recode part 2 (Sat 5 Dec): each player's health, down and respawn timer, owned by the host and ticked in Sim.Step.
+    // Plain data (no Unity object), so co-op can send it later. Engineer keeps its old API (hp, Dead, Hurt, Die) as
+    // forwarders and only plays the view half: hide the body, the flash, the drop pod, back at the pod on respawn.
+    public class PlayerState
+    {
+        public int id;
+        public float hp = Fight.DiverHp;
+        public float deadT;       // > 0 = down; the pod brings you back when it runs out
+        public float hurtT = 99f; // seconds since the last hit (regen waits Fight.RegenDelay)
+        public int spilled;       // how many items the last down spilled (for the flash)
+        public int life;          // +1 on every respawn: the view moves the body to the pod when it changes
+        public bool Dead => deadT > 0;
+    }
+
+    public static class Players
+    {
+        static readonly Dictionary<int, PlayerState> map = new Dictionary<int, PlayerState>();
+
+        public static PlayerState Get(int id)
+        {
+            if (!map.TryGetValue(id, out var p)) { p = new PlayerState { id = id }; map[id] = p; }
+            return p;
+        }
+
+        public static void Reset() => map.Clear();
+
+        // host: a hit. Down at 0: the carry spills (not on the first down ever), a drop pod brings you back.
+        public static void Hurt(int id, float d)
+        {
+            var p = Get(id);
+            if (p.Dead || d <= 0) return;
+            p.hp -= d; p.hurtT = 0;
+            if (p.hp <= 0) Down(p);
+        }
+
+        static void Down(PlayerState p)
+        {
+            var en = Cmds.Who(p.id);
+            bool first = Fight.Downs == 0 && Knobs.GetI("first_down_soft", 1) == 1; // #36: the first down ever: no spill, a short wait (the lesson)
+            var spill = new List<OreType>();
+            if (!first && en != null) { spill.AddRange(en.carry); en.DropAll(); }
+            if (spill.Count > 0 && en != null) Spill.MakeMixed(en.transform.position, spill);
+            p.deadT = first ? Knobs.Get("first_down_s", 4f) : Fight.DownTime; p.hp = 0; p.spilled = spill.Count;
+            Telemetry.Log("downed", "spilled", spill.Count);
+            en?.ShowDown(true); // the host's own view at once (the flash before a breach-fail flash, as before)
+            Fight.OnDowned();
+        }
+
+        // host: killed outright (the engine's blast). What you carried burns with you.
+        public static void Die(int id)
+        {
+            var p = Get(id);
+            if (p.Dead) return;
+            p.deadT = Tune.RespawnTime; p.spilled = 0;
+            var en = Cmds.Who(id);
+            en?.DropAll();
+            en?.ShowDown(false);
+            Fight.OnDowned(); // v8: a breach fails if you go down
+        }
+
+        // host, every sim step: the down timer and respawn, then regen
+        public static void Tick(float dt)
+        {
+            foreach (var p in map.Values)
+            {
+                if (p.Dead)
+                {
+                    p.deadT -= dt;
+                    if (p.deadT <= 0) { p.deadT = 0; p.hp = Fight.DiverHp; p.hurtT = 99f; p.life++; }
+                    continue;
+                }
+                p.hurtT += dt;
+                if (p.hurtT > Fight.RegenDelay) p.hp = Mathf.Min(Fight.DiverHp, p.hp + Fight.RegenRate * dt);
+            }
+        }
+    }
+}
