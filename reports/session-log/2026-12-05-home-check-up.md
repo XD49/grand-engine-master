@@ -283,3 +283,10 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - Director asked for many hoop-system train layouts: what the player faces, where it fails, and the fix; asked Coder 1 too.
 - Drew `reports/explore/Lead - Rail hoop layouts v01.png` (tools/art2d/rail_hoop_layouts_v01.py), 8 panels: 1 one line/one train (works), 2 two trains + 1-platform post (FAILS -> siding), 3 passing post (works), 4 branch = auto post (works), 5 crossing = own tiny hoop (works), 6 loop trains >= stretches (FAILS -> count + warn), 7 double track (pro), 8 raid drops hoop (FAILS by design -> recover or post forges spare).
 - Coder 1 asked about hoop cost and edge cases; reply pending.
+
+## 20:45 - Coder 1 on hoops (advice only)
+- Good fit, cheaper and clearer than signals. Cost: hoops on two-tier rail +~1 wk; on free track 3.5-4.5 wk (~1-1.5 wk less than signals; most cost is the track itself).
+- Core rule: take a hoop only when you also reserve a free platform at the far post (atomic). Junction/crossing posts have 0 platforms (pass through in one go; crossing merges into the junction post). Loop check when a schedule is set (trains < platforms on a cycle, else refuse with a reason). Wait-for cycle check every second as a backstop. First come, first served.
+- Rate model/co-op: fine; hoops are plain host state.
+- Missed cases: a wreck blocks the track (spare hoop appears on clear/repair, not on a timer); no removing a held stretch; minimum stretch/platform length; termini need trains that run both ways; player-driven trains obey hoops; colour + short name ("Blue-3").
+- Simplify: stations default to 2 platforms; ship straight lines + passing posts first, junctions after a playtest.
