@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Knocker v2 spec v01 done (Charger feel): front bounces, punish the back, 60 hp, charge 13 m/s + overshoot + stumble; blocking sheet in ArtSource/Board/Fight/",
-      "waiting": "The director's pick on Knocker v2 (tell 0.6 -> 0.8 touches a Locked row) and the master mix",
+      "doing": "Storyline v04 agreed with GM + Coder (Systems yes); my endgame doc 7c + fuel v04 Spirit moved to ~10:30-11:30 h to match",
+      "waiting": "The director's read of Storyline v04 (nothing locked or briefed)",
       "blocked": ""
     },
     {
@@ -15,8 +15,8 @@
     },
     {
       "dept": "art",
-      "doing": "12-03 overnight queue done and sent (engine 20, gaps A-E, Seizer v1 v02, logistics, Knocker views v02 check, UI edge-cap check). Stopped at a clean point; waiting for the director's picks",
-      "waiting": "Director: Knocker fix card, Siphon A s1 + Glowplug A s1 cards; Systems: does cold shrink the build area; director: overheat core #FFF6DE",
+      "doing": "Story pictures (finish A, raw base): 12 done; GM check 2 fails fixed (band paint fix e65 v02, e66 v02, e68 v03, e73 v02; e74 v02 re-run); e67, e77, e79, e82 wait for the enemy redesign",
+      "waiting": "Lead: go + the GM's scene briefs (reports/explore/GM - Story pictures match v01.md)",
       "blocked": ""
     },
     {
@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "C4 v04 done: MAKE = big tabs + packed 10-wide grid (no labels, wraps, scrolls); full + early pictures sent to the Lead",
+      "doing": "C4 v05 decided 15:20 (row 2 pre-filled, iso only); §10 marked",
       "waiting": "Lead commit",
       "blocked": ""
     }
