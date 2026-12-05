@@ -1,0 +1,30 @@
+[
+{
+"file": "reports/explore/enemies/en_v02_06b_oldknocker.png",
+"item": "5b",
+"beat": "Old Knocker",
+"cap": "~1.4x the Knocker, more worn, patched over patches; same stone.",
+"tag": "DUTY"
+},
+{
+"file": "reports/explore/enemies/en_v01_07_founder_feed.png",
+"item": "6",
+"beat": "Founder",
+"cap": "Stands to feed over a wreck; molten-bronze belly. The Master hides.",
+"tag": "DUTY"
+},
+{
+"file": "reports/explore/enemies/en_v02_08_tender_line.png",
+"item": "7",
+"beat": "Tender",
+"cap": "Crosses the Line ahead of our stopped armoured train. Nobody else alive.",
+"tag": "DUTY"
+},
+{
+"file": "reports/explore/enemies/en_v01_09_hand_niche.png",
+"item": "8",
+"beat": "Hand",
+"cap": "Curled cold in a Gasket niche; the first warmth reaches it.",
+"tag": "DUTY"
+}
+]
