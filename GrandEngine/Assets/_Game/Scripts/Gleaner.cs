@@ -69,7 +69,7 @@ namespace GrandEngine
         // co-op plan (host-authoritative): the one place an enemy picks the player it goes for. One Driver today;
         // with more players this becomes the nearest (or the biggest threat), decided on the host.
         public static Engineer Target(Vector3 from) => Engineer.I;
-        public static bool Solid(Building b) => b is EngineDock || b is Wall || b is Chest || b is Drill || b is Assembler || b is Lab || b is Smelter || b is Forge || b is Rack;
+        public static bool Solid(Building b) => Raider.IsTurret(b) || b is EngineDock || b is Wall || b is Chest || b is Drill || b is Assembler || b is Lab || b is Smelter || b is Forge || b is Rack;
         public static int CountBreach() { int n = 0; foreach (var g in All) if (g && g.breach && !g.fleeing) n++; return n; }
         public static int GapLoad(int key) { int n = 0; foreach (var g in All) if (g && g.gapKey == key && (g.gapStage == 1 || g.gapStage == 2)) n++; return n; }
 
@@ -79,15 +79,15 @@ namespace GrandEngine
         static Material white, lantern, bruteEye, tellM, glowHead, headMat;
         float flashT, vLunge, phase; int seenLunge; bool tellOn;
 
-        public static Gleaner Make(Vector3 at, int side, bool brute, bool breach, bool hunter = false)
+        public static Gleaner Make(Vector3 at, int side, bool brute, bool breach, bool hunter = false, bool caller = false)
         {
             if (!white) { white = Prim.Emissive(Color.white); white.SetColor("_EmissionColor", Color.white * 2f); }
             if (!lantern) { lantern = Prim.Emissive(new Color(1f, 0.6f, 0.2f)); lantern.SetColor("_EmissionColor", new Color(1f, 0.55f, 0.15f) * 4f); }
             if (!bruteEye) { bruteEye = Prim.Emissive(new Color(1f, 0.2f, 0.15f)); bruteEye.SetColor("_EmissionColor", new Color(1f, 0.15f, 0.1f) * 5f); }
-            var go = new GameObject(brute ? "Knocker" : hunter ? "Glowplug" : "Siphon"); // rename batch 1 (class stays Gleaner)
+            var go = new GameObject(caller ? "Caller" : brute ? "Knocker" : hunter ? "Glowplug" : "Siphon"); // rename batch 1 (class stays Gleaner)
             go.transform.position = new Vector3(at.x, 0, at.z);
             var g = go.AddComponent<Gleaner>();
-            var r = new Raider(at, side, brute, breach, hunter); g.r = r; r.view = g; g.phase = Random.value * 10f; // week plan 10: the brain is plain data
+            var r = new Raider(at, side, brute, breach, hunter); g.r = r; if (caller) { r.caller = true; r.hp = r.MaxHp; } r.view = g; g.phase = Random.value * 10f; // week plan 10: the brain is plain data
             g.body = new GameObject("Body").transform; g.body.SetParent(go.transform, false);
             var dark = new Color(0.13f, 0.11f, 0.15f);
             if (brute)
@@ -114,6 +114,7 @@ namespace GrandEngine
                 var eyes = Prim.Shape(PrimitiveType.Cube, "Eyes", g.body, new Vector3(0.36f, 0.08f, 0.08f), new Vector3(0, 0.82f, 0.62f), Color.white);
                 eyes.GetComponent<Renderer>().sharedMaterial = bruteEye;
             }
+            else if (caller) g.BuildCaller(dark);
             else
             {
                 var col = go.AddComponent<CapsuleCollider>(); col.radius = 0.45f; col.height = 1.3f; col.center = new Vector3(0, 0.65f, 0);
@@ -125,7 +126,7 @@ namespace GrandEngine
                 l.GetComponent<Renderer>().sharedMaterial = lantern;
             }
             if (brute) g.AttachKnockerA();
-            if (!hunter) TankBurst.AddTank(g.body, brute); // K1: the tank of stolen fuel on its back
+            if (!hunter && !caller) TankBurst.AddTank(g.body, brute); // K1: the tank of stolen fuel on its back
             g.sack = Prim.Shape(PrimitiveType.Cube, "Sack", g.body, Vector3.one * 0.34f, new Vector3(0, brute ? 2.05f : 0.95f, -0.35f), Color.white).transform;
             g.sack.gameObject.SetActive(false);
             g.rends = g.body.GetComponentsInChildren<Renderer>(true);
@@ -194,6 +195,91 @@ namespace GrandEngine
             body.localPosition = off;
             body.localScale = Vector3.Lerp(r.prevBodyScale, r.bodyScale, a);
             AnimTick(dt);
+            if (r.caller) CallerView(dt);
+        }
+
+        // ---------------- E3e the Caller's grey box (LD s0: a thin upright body on 3 legs, a flared horn (bell) on its back) ----------------
+        // Walking: the horn lies back 35 deg. Calling: legs splay, the horn stands straight up, the bell rim and the chest core glow
+        // brighter as the call goes on, an amber ring (r 1.6) lights on the ground, and a rising howl plays (3D, heard to 60 m).
+        Transform horn, ring; Transform[] cLegs; Material callGlow; AudioSource howl; bool wasCalling;
+        static AudioClip howlClip;
+        void BuildCaller(Color dark)
+        {
+            var go = gameObject;
+            var col = go.AddComponent<CapsuleCollider>(); col.radius = 0.4f; col.height = 2f; col.center = new Vector3(0, 1f, 0);
+            var shell = new Color(0.3f, 0.29f, 0.27f);
+            callGlow = Prim.Emissive(new Color(1f, 0.62f, 0.2f)); callGlow.SetColor("_EmissionColor", new Color(1f, 0.55f, 0.15f) * 1.5f);
+            Prim.Shape(PrimitiveType.Cylinder, "Body", body, new Vector3(0.42f, 0.55f, 0.42f), new Vector3(0, 1.15f, 0), shell);
+            Prim.Shape(PrimitiveType.Sphere, "Head", body, Vector3.one * 0.36f, new Vector3(0, 1.8f, 0.08f), shell);
+            var core = Prim.Shape(PrimitiveType.Sphere, "Core", body, Vector3.one * 0.22f, new Vector3(0, 1.3f, 0.2f), Color.white);
+            core.GetComponent<Renderer>().sharedMaterial = callGlow;
+            cLegs = new Transform[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var hip = new GameObject("Hip").transform; hip.SetParent(body, false); hip.localPosition = new Vector3(0, 0.65f, 0); hip.localRotation = Quaternion.Euler(0, i * 120f + 60f, 0);
+                Prim.Shape(PrimitiveType.Cube, "Leg", hip, new Vector3(0.09f, 0.7f, 0.09f), new Vector3(0, -0.33f, 0.12f), dark);
+                cLegs[i] = hip;
+            }
+            horn = new GameObject("Horn").transform; horn.SetParent(body, false); horn.localPosition = new Vector3(0, 1.4f, -0.22f);
+            Prim.Shape(PrimitiveType.Cylinder, "Pipe", horn, new Vector3(0.14f, 0.35f, 0.14f), new Vector3(0, 0.35f, 0), dark);
+            Prim.Shape(PrimitiveType.Cylinder, "Bell", horn, new Vector3(0.6f, 0.12f, 0.6f), new Vector3(0, 0.78f, 0), shell);
+            var rim = Prim.Shape(PrimitiveType.Cylinder, "Rim", horn, new Vector3(0.66f, 0.03f, 0.66f), new Vector3(0, 0.9f, 0), Color.white);
+            rim.GetComponent<Renderer>().sharedMaterial = callGlow;
+            ring = new GameObject("CallRing").transform; ring.SetParent(transform, false);
+            for (int i = 0; i < 20; i++)
+            {
+                float a = i * Mathf.PI * 2f / 20f;
+                var seg = Prim.Shape(PrimitiveType.Cube, "Seg", ring, new Vector3(0.5f, 0.04f, 0.12f), new Vector3(Mathf.Cos(a), 0.03f, Mathf.Sin(a)) * 1.6f, Color.white);
+                seg.transform.localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg + 90f, 0); seg.GetComponent<Renderer>().sharedMaterial = callGlow;
+                var c = seg.GetComponent<Collider>(); if (c) Destroy(c);
+            }
+            ring.gameObject.SetActive(false);
+            callGlow = new Material(callGlow); // its own copy: each Caller glows on its own clock
+            core.GetComponent<Renderer>().sharedMaterial = callGlow; rim.GetComponent<Renderer>().sharedMaterial = callGlow;
+            foreach (Transform seg in ring) seg.GetComponent<Renderer>().sharedMaterial = callGlow;
+        }
+
+        void CallerView(float dt)
+        {
+            bool on = r.Calling;
+            float k = on ? 1f - r.CallLeft / Raider.CallS : 0f; // 0..1 through the call
+            float pose = on ? 1f : 0f;
+            horn.localRotation = Quaternion.Slerp(horn.localRotation, Quaternion.Euler(Mathf.Lerp(-35f, 0f, pose), 0, 0), 1f - Mathf.Exp(-8f * dt));
+            for (int i = 0; i < 3; i++) cLegs[i].localRotation = Quaternion.Slerp(cLegs[i].localRotation, Quaternion.Euler(Mathf.Lerp(0f, 28f, pose), i * 120f + 60f, 0), 1f - Mathf.Exp(-8f * dt));
+            float glow = on ? Knobs.Get("caller_glow", 3f) * (1f + 3f * k) * (0.8f + 0.2f * Mathf.Sin(Time.time * (8f + 16f * k))) : 1.5f;
+            callGlow.SetColor("_EmissionColor", new Color(1f, 0.55f, 0.15f) * glow);
+            ring.gameObject.SetActive(on);
+            if (on) ring.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(Time.time * 10f));
+            if (on != wasCalling)
+            {
+                wasCalling = on;
+                if (on) PlayHowl(); else if (howl) howl.Stop();
+            }
+        }
+
+        void PlayHowl()
+        {
+            if (Sfx.Volume <= 0f) return;
+            if (!howlClip)
+            {
+                // a rising siren howl, 6 s: 170 -> 520 Hz with a quickening wobble, louder toward the end (grey-box sound; Sound makes the real one)
+                int rate = 22050, n = rate * 6; var d = new float[n]; double ph = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = (float)i / rate, u = t / 6f;
+                    float f = Mathf.Lerp(170f, 520f, u * u) * (1f + 0.03f * Mathf.Sin(t * Mathf.PI * 2f * Mathf.Lerp(4f, 11f, u)));
+                    ph += 2 * System.Math.PI * f / rate;
+                    float v = (float)(System.Math.Sin(ph) * 0.6 + System.Math.Sin(ph * 2) * 0.25 + System.Math.Sin(ph * 3) * 0.1);
+                    d[i] = v * Mathf.Lerp(0.35f, 0.9f, u) * Mathf.Clamp01(t / 0.15f) * Mathf.Clamp01((6f - t) / 0.1f);
+                }
+                howlClip = AudioClip.Create("caller_howl", n, 1, rate, false); howlClip.SetData(d, 0);
+            }
+            if (!howl)
+            {
+                howl = gameObject.AddComponent<AudioSource>(); howl.playOnAwake = false; howl.spatialBlend = 1f; howl.dopplerLevel = 0f; howl.priority = 0;
+                howl.rolloffMode = AudioRolloffMode.Linear; howl.minDistance = 15f; howl.maxDistance = 60f;
+            }
+            howl.clip = howlClip; howl.volume = Mathf.Clamp01(Sfx.Volume * Knobs.Get("caller_howl_vol", 1.2f)); howl.pitch = 6f / Raider.CallS; howl.Play();
         }
 
         // ---------------- Knocker A (Art/Creatures/KnockerA, via Resources/Creatures/KnockerA.prefab) ----------------
