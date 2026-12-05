@@ -272,7 +272,7 @@ namespace GrandEngine
                 else if (Item.IsOre(id) && Clicked(r) == 1) Cmds.Send(new Cmd { kind = CmdKind.Trash, a = (int)Item.OreOf(id), b = 10 }); // day 10: a command; the flash comes with the result
             }
             if (stacks.Count > Pack.SlotsMax + 10) GUI.Label(new Rect(x0, y0 + 5 * (slot + gap), pw, 24 * s), $"+{stacks.Count - Pack.SlotsMax - 10} more", small);
-            GUI.Label(new Rect(x0, left.yMax - 64 * s, pw - 24 * s, 56 * s), "Drag onto the hotbar, or hover + 1-0: a shortcut (the stack stays here).  Right-click ore: throw away 10.\nTAB close   T tech tree   ESC close all", small);
+            GUI.Label(new Rect(x0, left.yMax - 64 * s, pw - 24 * s, 56 * s), "Drag onto the hotbar or hover + 1-0: a shortcut.   Right-click ore: throw away 10.\nTAB close   T tech tree   ESC close all", small);
 
             // ---- MAKE (C4 P1, v04): big tabs, then a top bar, then a packed grid (10 tiles of 50 px, 6 lines, wheel scroll)
             float rx = right.x + 12 * s, ry = right.y + 10 * s, rw = right.width - 24 * s;
