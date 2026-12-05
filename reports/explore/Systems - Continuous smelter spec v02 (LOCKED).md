@@ -1,126 +1,140 @@
-# Continuous smelter spec v02 (LOCKED), rev 2
-Systems, 2026-12-05. The director **LOCKED the loop** (13:50) and then **added the cycle and picked the options** (Lead's message, 14:15). Coder 1 builds from this. Replaces v01 (DRAFT), and this rev replaces the "fading boost" in v02 rev 1 (ee5ac185).
-- **Numbers:** Factorio first (the director's rule), then tuned in playtest. ★ = my pick where the lock left a number open. **DIRECTOR** = his yes.
-- **Reference build:** the throwaway `lab/smelter-continuous` at c50b8527 (rev = charge, hold F = ship, melt loses the charge) and `reports/Coder - Throwaway smelter test.md` on that branch.
-- **Heat scale (kept):** 0 cold · 30 idle · 80 red start · the hidden limit inside the red · red end ~120 (`RedEnd`).
-  - **Charge** k = (H − 30)/50, clamped to 0..1.
-  - **Red depth** m = 1 + `Depth` (today's `EngineCore.Depth` = (H − RedStart)/(RedEnd − RedStart)), so **×1 at the red start, ×2 at the deepest push**.
+# Continuous smelter spec v02 (LOCKED), rev 3
+Systems, 2026-12-05. The director **LOCKED the loop** (13:50), **added the cycle** (14:15), and **set the ship ladder + the hard mindset** (14:55). Coder 1 builds from this. Replaces v01 (DRAFT); rev 3 replaces rev 1 (ee5ac185) and rev 2.
+- **Mindset (director):** a hard survival game. Start from hard; the playtest softens. **100% = the optimum rate for the stage**, and everything else sits under it. The engine is **the bottleneck**, so every player pushes into the red every time.
+- **Numbers:** Factorio first, then the playtest. ★ = my pick where the lock left it open. **DIRECTOR** = his yes.
+- **Reference build:** `lab/smelter-continuous` c50b8527 + `reports/Coder - Throwaway smelter test.md` (on that branch).
+- **Heat scale (today's code, kept):**
+  - 0 cold · 30 idle · **80 red start** · red end 120.
+  - The hidden melt line = **96** (`RedStart` + `RedGrace` 16) + |N(0, 9)|, so its **average is ~103**.
+  - Charge k = (H − 30)/50. Depth = (H − 80)/40 (`EngineCore.Depth`).
 
-## 1. The cycle after a ship (locked)
-1. **Rev = charge a HOT LOAD.** The heat above idle is the load. Each shift adds a fixed step (short 4 · clean 10 · perfect 15 · over 22) and costs 1 coal. Unshipped heat leaks back to idle with a 60 s half-life.
-2. **Ship (hold F) → BONUS STAGE.** A **clear timer**, not a fade. The engine runs at the **designed rate**.
-   - The red depth **m multiplies both** the bars per ore **and** the timer: 2.5 min at the red start, up to 5 min at the deepest push.
-3. **Timer ends → BASE STAGE** for 5 min, at **60% of the bonus rate**.
-4. **Base ends → COLD.** Smelting stops fully, but the fuel and ore stay in. A cold engine needs the **hand crank start** (A2, `reports/Design - hand crank.md`) before it can be revved again.
-5. **Ship again during the bonus:** the new timer **replaces** the time left, but only if it's longer. **There's no stacking.** If the new load is shorter, the ship is refused and the heat stays, so you can keep charging. A ship during the base stage always starts a new bonus.
-6. **A melt before you ship** loses ALL of the load, and the engine cracks (cracks hidden as today). Then comes a **45 s cool-down: no revving** (DIRECTOR). Whatever stage is running carries on.
-7. **The 10 starred details** (agenda 1b) hold.
+## 1. The cycle (locked)
+1. **Rev = charge a HOT LOAD:** short 4 · clean 10 · perfect 15 · over 22 heat per shift, 1 coal per shift. Unshipped heat leaks to idle (60 s half-life).
+2. **Ship (hold F) → BONUS STAGE:** a clear timer at the **ladder %** (§2).
+3. **Timer ends → BASE STAGE:** 60% for 5 min.
+4. **Base ends → COLD:** smelting stops, but fuel and ore stay in. It needs the **hand crank** (A2) before you can rev again.
+5. **Ship again during the bonus:** the new stage replaces the running one **only if its timer is longer**. No stacking. A shorter ship is refused and the heat stays.
+6. **A melt before the ship:** ALL of the load is lost, the engine cracks (hidden as today), and then **45 s with no revs** (DIRECTOR). The running stage carries on.
 
-## 2. Numbers (per slot)
-| Thing | Value | Knob | Factorio / why |
-|---|---|---|---|
-| **Bonus ore rate** (the designed rate) | **15 ore/min** (4.0 s per ore) | `smelt_ore_s` 4.0 | Stone furnace 3.2 s at ×0.8 ★ |
-| Bonus bars per ore | **m** (1 at the red start → 2 at the deepest push) | `smelt_red_max` 2 | Factorio: 1 ore = 1 plate. The red is the "more bars per ore" |
-| **Bonus timer** | **150 s × m** (2.5 → 5 min) ★ | `smelt_bonus_s` 150 | Locked 2.5-3 min. ★ 150 s; 180 s if it feels short |
-| A ship below the red start | timer × k, bars per ore 1. Refused under k 0.2 ("no hot load") ★ | `smelt_min_load` 0.2 | A half load = half the time |
-| **Base rate** | **60%** = 9 ore/min, 1 bar per ore | `smelt_base_frac` 0.6 | Locked |
-| **Base length** | **300 s** | `smelt_base_s` 300 | Locked "~5 min" |
-| Cold | 0. Needs the hand crank (A2) | (A2 knobs) | Locked |
-| Coal | **1 per 8 ore smelted**, at any rate. The red's extra bars cost no coal | `smelt_ore_per_coal` 8 | Fuel follows the work done. The price of the red is the risk |
-| Coal per shift | 1 | `smelt_rev_coal` | — |
-| Melt cool-down | **45 s** | `smelt_melt_cool_s` 45 | DIRECTOR |
-| Empty / full / no coal | smelting **pauses**, **the timers keep running** ★ | — | A starved bonus is wasted, so keep the trays fed |
-| Slots | 1 → 2 → 3 → 4 (each multiplies every rate) | `smelt_slots` + research | Like more furnaces |
-| Drill box | 50 / big 150 | `drill_box`, `bigdrill_box` | ★9 |
-
-**What one ship is worth (1 slot, trays stocked):**
-
-| Shipped at | Bonus timer | Ore used | **Bars** | Coal | Then the base stage |
+## 2. The ship ladder (DIRECTOR's 4 steps; the cut-offs are mine ★)
+| Ship at | Heat | **Bonus speed** | Bonus timer | Bars (1 slot) | Chance to melt on the way |
 |---|---|---|---|---|---|
-| Half charge (k 0.5) | 75 s | 19 | 19 | 2.3 | +45 bars over 5 min (45 ore, 5.6 coal) |
-| **Red start (m 1)** | 150 s | 37.5 | **37.5** | 4.7 | the same |
-| Typical red (m 1.5; the limit averages ~100) | 225 s | 56 | **84** | 7 | the same |
-| Deepest push (m 2) | 300 s | 75 | **150** | 9.4 | the same |
+| **Cold ship** | under 50 (k < 0.4) | **no bonus**: straight to base 60% | — | 0 (base only) | 0 |
+| **Safe ship** | 50-79 | **80%** | 150 s × k (60-147 s) | ~24 at H 70 | 0 |
+| **Red entry** | 80 | **90%** | 150 s | 34 | 0 |
+| Deeper | 88 | 92.5% | 180 s | 42 | 0 |
+| Deeper | 96 | 95% | 210 s | 50 | 0 (the hidden floor) |
+| **The optimum** ★ | **100** | **100%** | 225 s | **56** | **~34%** |
+| Past the optimum | 110 | 100% (cap) | 262 s | 66 | ~88% |
 
-- **The red pays m² in bars** (more per ore × longer), so a deep push is worth 4× a red-start ship. The prices are the hidden limit (melt = load lost + crack + 45 s), the Noise from the bars (150 bars ≈ +22 Noise), and the ore the long bonus eats.
-- **A whole cycle at the red start:** 37.5 + 45 = 82.5 bars in 7.5 min (11/min), ~15 coal with the shifts, then a hand crank.
+- **The % formula:**
+  - 90 + 5 × (H − 80)/16 up to 95% at H 96;
+  - then 95 + 5 × (H − 96)/4 up to **100% at H 100**;
+  - capped at 100.
+  - The gauge shows a whole number (91, 92, 93...). Small red pushes (1-5 heat) move it 1-2 points.
+- ★ **Where 100% sits: H 100, the ceiling mean, ~3 heat under the average melt line.**
+  - About **1 push in 3 melts before it reaches 100%.** The last 5% costs the most, which is where the bet is.
+  - The other options: H 96 (no risk; too easy, since 96 is the fixed floor and players will learn it) / H 103 (the average melt line: 1 in 2 melt; too punishing for the *designed* rate).
+- **The timer still grows with depth** (150 s × (1 + Depth); 300 s at the red end). **Bars per ore are dropped: 1 bar per ore everywhere (Factorio).** My call, and why:
+  - Rev 2's bars-per-ore m pushed the bars rate **above** the optimum (150 bars, 4×). That breaks "100% is the top".
+  - The timer only decides **how long you stay at your %**. It never beats 100%, so it's safe to keep, and it's what makes pushing past 100 still worth a little (a longer hold before you must rev again).
+  - ⚠ **This changes a 13:50 lock** ("speed + more bars per ore"). The ladder % is the speed. **Needs the director's OK.**
+- **Flag (hard):** the melt line never falls below 96, so **80-96 is risk-free**, and players will learn it.
+  - ★ For the hard start: **`RedGrace` 16 → 12** (floor 92). Then reaching 100% melts ~3 in 5 and H 96 ~1 in 3. (At 10, it's ~3 in 4 and ~1 in 2: too much.)
+  - It's one knob. The director decides whether that counts as "cracks hidden as today".
 
-## 3. Where the ore supply sits (re-check)
-★ **Supply ≈ 80% of the bonus ore rate:** below the bonus, above the base.
+## 3. Rates per slot (100% = optimum = ore supply)
+| Thing | Value | Knob |
+|---|---|---|
+| **100% (the optimum)** | **15 ore/min** (4.0 s per ore; stone furnace 3.2 s at ×0.8) = 15 bars | `smelt_ore_s` 4.0 |
+| Bars per ore | **1** | — |
+| Ladder | cold 0 / safe 80 / red entry 90 / → 100% at H 100 | `smelt_pct_safe` 0.8, `smelt_pct_red` 0.9, `smelt_pct_floor_h` 96 (95%), `smelt_pct_top_h` 100 |
+| Cold-ship cut-off | k < 0.4 | `smelt_min_load` 0.4 |
+| Bonus timer | 150 s × (1 + Depth); safe = 150 × k | `smelt_bonus_s` 150 |
+| Base | 60% for 300 s | `smelt_base_frac` 0.6, `smelt_base_s` 300 |
+| Coal | 1 per 8 ore; 1 per shift | `smelt_ore_per_coal` 8, `smelt_rev_coal` 1 |
+| Melt cool-down | 45 s | `smelt_melt_cool_s` 45 |
+| Empty / full / no coal | pauses; **timers keep running** | — |
+| Slots | 1 → 2 → 3 → 4 (×1/2/3/4 to every rate) | `smelt_slots` |
 
-| Stage | When | Slots | Bonus draw | Base draw | **Supply target (bot)** | v02 rev 1 estimate |
-|---|---|---|---|---|---|---|
-| 0: hand + 1 drill | 0-12 min | 1 | 15 | 9 | **~12** | ~11 |
-| 1: 2-3 drills on a belt | 12-30 min | 2 (research ~12-15 min) | 30 | 18 | **~24** | ~22 |
-| 2: 4-5 drills | 30-90 min | 3 (~30 min) | 45 | 27 | **~36** | ~33 |
-| 3: tier 2 | 90 min + | 4 | 60 | 36 | **~48** | ~45 |
+## 4. Ore supply = the 100% rate: where the ore piles up
+**The factory design rate = 15 ore/min per slot:**
 
-What that means in play:
-- **During the bonus,** the engine eats ~25% more ore than arrives, so the trays run down.
-- **During the base stage,** it eats 75% of what arrives, so the trays fill (+3 ore/min per slot, ~15 per base stage).
-- **A relaxed tender** (ship at the red start, ride the whole base): the average draw is 73% of the bonus rate, just under the supply. The trays creep up, so nothing is starved.
-- **A tight tender** (ships again as each bonus ends): the draw is 100% of the bonus rate. The trays run dry and the engine pauses for ore. That's the cue to **build more drills**, and it's the Factorio shape: the engine outruns the miners.
-- **A deep-red push** (m 2, 5 min) needs ~15 ore from the trays on top of the supply. So **a full tray before a push** is the plan, and the base stage is what fills it.
-- **The bonus rate is the "designed" factory rate.** Building drills to the full bonus rate rewards the tight tender. That's the ladder.
-- **Tray size:** must hold ≥ ~40-60 ore per type. ⚠ That needs a check against `trays.csv` / D3.
-- **If the bot's supply differs,** re-set `smelt_ore_s` so that supply ≈ 0.8 × the bonus rate (one knob).
-
-## 4. Research: a longer bonus timer (replaces "Slow fade")
-| Step (working name) | Bonus timer at the red start (×m in the red) | Unlock | Cost (B2 keys) |
+| Stage | When | Slots | **Supply = 100%** |
 |---|---|---|---|
-| — | 150 s (up to 300) | start | — |
-| **Long burn I** | 190 s (×1.25; up to 6.3 min) | tier 1, ~30 min | 50 Plug |
-| **Long burn II** | 225 s (×1.5; up to 7.5 min) | end of tier 1, ~1:30 | 75 Plug + 50 Cam |
-| **Long burn III** | 300 s (×2; up to 10 min) | tier 2 (expeditions) | 100 Plug + 100 Cam |
+| 0: hand + 1 drill | 0-12 min | 1 | **15 ore/min** |
+| 1: 2-3 drills on a belt | 12-30 min | 2 (~12-15 min) | **30** |
+| 2: 4-5 drills | 30-90 min | 3 (~30 min) | **45** |
+| 3: tier 2 | 90 min + | 4 | **60** |
 
-- It lengthens the bonus only, not the base stage (5 min).
-- Longer = more bars at the same rate, so it's a real upgrade, and it lets you go far from the engine.
-- **Knob:** `smelt_bonus_s` × the research mult (`EngineTree`), like `SmeltMult`. The GM names the steps.
+The bot reaches these supply targets. One drill makes 30/min at vein rate 1, so stage 0 asks for ~half a drill's run time plus hand mining.
 
-## 5. Re-pricing for the extra bars (v02 rev 1 numbers stand)
-- **Buildings:** Factorio recipes (v01 §5, ★8): drill = 3 gear + 3 iron, belt = 1 gear + 1 iron → 2, chest 8 iron, and so on.
-- **Techs:** paid in **B2 keys** (Plug = 1 gear + 1 iron, 5 s; Cam = 1 arm + 1 belt, 6 s). The Lab is buildable from the start.
-- **Raid size and the stage quota:** bars ÷ `smelt_haul_div` 3.
+**The backlog per slot for each kind of player:**
 
-| Tech | Today (bars) | **v02 (keys, Factorio count)** | Factorio |
+| Player | Average draw | Ore piling up | In 10 min |
 |---|---|---|---|
-| Better belts / inserters / drills | ~14-17 | **10 Plug** | 10 red |
-| Automation | ~79 | **10 Plug** | 10 red |
-| Slot 2 (was Batch queue I) | ~34 | **25 Plug** | — |
-| Gun turrets | — | **10 Plug** | 10 red |
-| Electronics | ~120 | **30 Plug** | 30 red |
-| Logistics | ~105 | **75 Plug** | 75 red |
-| Slot 3 | — | **75 Plug + 50 Cam** | — |
+| Rides one safe ship + the whole base, then cranks (~1 min) | ~59% | ~6 ore/min | **~60** |
+| Chains safe ships (80%) | 80% | 3 ore/min | 30 |
+| Chains red entries (90%) | 90% | 1.5 ore/min | 15 |
+| Chains at 100% (H 100, the bet) | 100% | 0 | 0 |
 
-- **Cut:** Charge sockets I-III and Engine capacity I-III (there are no rounds).
-- **Kept:** Engine tolerance (the red is safer, so deeper m). Fast smelting I becomes slot 2.
-- **Starter upgrades (hand crank → cord → electric → auto restart):** they now matter every cycle, because a cold engine needs the crank every ~10 min. That's a tier 1-2 research line for the tech-tree talk. Not costed here.
-- **If bot 20 can't reach Automation by ~25 min,** halve the key counts.
+- **The engine is the bottleneck in every row but the last.** Ore piles up in the trays, then in the drill boxes (50 / 150), and then the **drills stop**. The halted drills are the visible "push harder" signal. No ore is lost; it's waiting.
+- ★ **Tray size: 50 ore per ore type** (one Factorio stack, about one relaxed cycle's backlog).
+  - Then a relaxed player fills the trays by the 2nd cycle and the drill boxes by the 3rd. A red-chaining player never does.
+  - ⚠ `trays.csv` has no capacity column today. The Coder adds `tray_cap` 50.
+- **Can the player ever beat the backlog?** Only by chaining at 100%. That clears nothing (100% = supply), so **ore that has piled up stays piled up.** That's the hard version.
+  - Softer option for the playtest: let past-100 ships (H > 100) run at 105-110% to eat the backlog (`smelt_pct_max` 1.0 → 1.1).
 
-## 6. Clips (DIRECTOR: 1 iron bar → 1 clip)
-- **The knob:** `clip_per_iron` 1 (was 2). A clip = 10 rounds; start with 10 clips.
-- **Raid 1:** ~13 crafted clips = **13 iron bars**.
-- **Iron by 12 min:** ~65-80 bars (1 slot, ~100-130 bars total, ~60% iron). So raid 1 takes **~16-20%** of the iron, inside the 15-30% target.
-- **The tutorial's "make 10 clips"** = 10 bars.
+## 5. Research: a longer bonus timer (was "Slow fade")
+| Step (working name) | Timer at red entry (×(1 + Depth) deeper) | Unlock | Cost (B2 keys) |
+|---|---|---|---|
+| — | 150 s | start | — |
+| **Long burn I** | 190 s (×1.25) | tier 1, ~30 min | 50 Plug |
+| **Long burn II** | 225 s (×1.5) | end of tier 1, ~1:30 | 75 Plug + 50 Cam |
+| **Long burn III** | 300 s (×2) | tier 2 (expeditions) | 100 Plug + 100 Cam |
 
-## 7. Changes for Coder 1 (from the test branch)
-- **Replace** the fading boost (`BoostNow`, `boostK`, `LoadBars`) with a **stage machine**:
-  - Bonus(timer, m) → Base(300 s) → Cold.
-  - Plus `meltCool`.
-  - Ship = replace the timer only if it's longer.
-- **Cold:** routes into A2's crank start; F relight is not enough.
-- **Remove the knobs:**
-  - `smelt_speed_idle/_hot/_red`, `smelt_yield_hot/_red`, `smelt_fuel_hot/_red`, `smelt_bars_per_coal`;
-  - `smelt_boost_s`, `smelt_pilot_s`, `smelt_cool_s`;
-  - the drip-crack knobs.
-- **New knobs:** `smelt_ore_s` 4.0, `smelt_bonus_s` 150, `smelt_red_max` 2, `smelt_min_load` 0.2, `smelt_base_frac` 0.6, `smelt_base_s` 300, `smelt_ore_per_coal` 8, `smelt_melt_cool_s` 45.
-- **Bars per ore uses a meter, not a roll:** it carries the fraction (m 1.5 = 1 bar, then 2, then 1...).
-- **The HUD** shows the stage and the time left: "BONUS 2:14 ×1.4" / "BASE 3:40" / "COLD: crank it".
-- **Noise (v01 §7, kept):** floor 2 + 8k per min while charged (×1.5 in the red) + 1 per shift + 0.15 per bar. The 10-min raid gap stays. Power lift and drill surges read the real ship event.
+- Bonus only; the base stage stays 5 min. It never raises the %, so it fits "100% is the top".
+- `smelt_bonus_s` × the research mult (`EngineTree`). The GM names the steps.
+
+## 6. Re-pricing (rev 1/2 numbers stand; hard start)
+- **Buildings:** Factorio recipes (★8). **Techs:** B2 keys (Plug = 1 gear + 1 iron, 5 s; Cam = 1 arm + 1 belt, 6 s). The Lab is buildable from the start.
+- **Raid size / stage quota:** bars ÷ `smelt_haul_div` 3.
+
+| Tech | **Keys (Factorio count)** |
+|---|---|
+| Better belts / inserters / drills, Automation | **10 Plug** each |
+| Slot 2 | **25 Plug** |
+| Gun turrets | **20 Plug** (hard: was 10; see the fight re-check) |
+| Electronics | **30 Plug** |
+| Logistics | **75 Plug** |
+| Slot 3 | **75 Plug + 50 Cam** |
+
+- **Cut:** Charge sockets I-III and Engine capacity I-III.
+- **Kept:** Engine tolerance (raises the melt floor: the main relief valve for the hard red). Fast smelting I becomes slot 2.
+- **Starter upgrades (crank → cord → electric → auto restart):** now every cycle ends cold, so this is a tier 1-2 line for the tech-tree talk.
+- **Hard start, no halving in advance.** Halve only if bot 20 misses Automation by ~30 min.
+
+## 7. Clips (DIRECTOR: 1 iron bar → 1 clip)
+- **Iron by 12 min:** at 1 slot and ~60-80% draw, ~110-140 bars, ~60% iron, so **~65-85 iron**.
+- **Raid 1:** ~230 rounds. With the hard start of 5 clips (see the fight re-check), that's **~18 crafted = ~18 bars ≈ 21-28% of the iron**. Inside 15-30%, at the hard end.
+
+## 8. Changes for Coder 1 (from the test branch)
+- **Stage machine:** Bonus(pct, timer) → Base(0.6, 300 s) → Cold (A2 crank). Plus `meltCool` 45 s.
+  - A ship computes the % from the ladder and the timer from Depth/k; it replaces the running stage only if its timer is longer.
+- **Remove:**
+  - the fading boost (`BoostNow`, `boostK`, `LoadBars`);
+  - every `smelt_speed_*`, `smelt_yield_*`, `smelt_fuel_*`;
+  - `smelt_bars_per_coal`, `smelt_boost_s`, `smelt_pilot_s`, `smelt_cool_s`;
+  - the drip knobs.
+- **New knobs:** `smelt_ore_s` 4.0, `smelt_pct_safe` 0.8, `smelt_pct_red` 0.9, `smelt_pct_floor_h` 96, `smelt_pct_top_h` 100, `smelt_pct_max` 1.0, `smelt_min_load` 0.4, `smelt_bonus_s` 150, `smelt_base_frac` 0.6, `smelt_base_s` 300, `smelt_ore_per_coal` 8, `smelt_melt_cool_s` 45, `tray_cap` 50.
+- **HUD:** "BONUS 94% 2:14" / "BASE 60% 3:40" / "COLD: crank it". While charging, the gauge shows **the % this ship would get**. That's the bet, in plain view.
+- **Noise (v01 §7):** floor 2 + 8k per min while charged (×1.5 in the red) + 1 per shift + 0.15 per bar. The raid gap cap drops 10 → **8 min** (hard). Power lift and drill surges read the real ship event.
 
 ## World rules check
-- **Co-op:** ship, rev and crank are `Cmd`s. The stage, the timers, m and the cool-down are engine (host) state. The rev timing is checked by the host, and the crank can be done by any player. There's no modal screen. Pass.
-- **Rule 5:** the rebuild freeze holds the timers, heat and Noise in the engine zone. Pass.
-- **Rule 6:** the heat edge moves at stage end (the bars quota ÷ 3). Pass.
-- **Player words:** "hot load", "bonus" and "base" are working names. The GM names them, with no casino words. The red depth is a gauge, not odds, and the bars-per-ore meter is shown, not rolled. Pass.
+- **Co-op:** ship, rev and crank are `Cmd`s. The stage, the timers, the % and the cool-down are host engine state. Any player can crank. No modal. Pass.
+- **Rule 5:** the rebuild freeze holds the timers, heat and Noise. Pass.
+- **Rule 6:** the heat edge moves at stage end (bars quota ÷ 3). Pass.
+- **Player words:** working names only; the GM names them.
+  - The % is a gauge reading, not odds. The melt line stays hidden as today (a known risk, never shown as a chance).
+  - No casino words. Pass.
 - **Rules 1-4:** n/a.

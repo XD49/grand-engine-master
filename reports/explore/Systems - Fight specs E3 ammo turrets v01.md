@@ -344,6 +344,28 @@ Steps 4-5 can swap. Each is played in the Fight Gym and rated (1-5) before it jo
 4. **Turret timing:** research at ~18-25 min, raid 1 gun-only ★ / a turret from the start (raid 1 is easier).
 5. **Hand crafting:** clips (and the turret) made from a small "make" list in the inventory window (C4 adds it) ★ / no hand craft: start with 20 clips, then Assemblers only.
 
+## 15. Hard-mindset re-check (2026-12-05 14:55, PROPOSED)
+The director: "a hard survival game; start from hard, the playtest softens".
+- **Already locked:** clips are now **1 bar → 1 clip** (DIRECTOR).
+- **Soft spots in v01, with the hard start ★:**
+
+| # | v01 (soft) | Hard start ★ | Knob |
+|---|---|---|---|
+| 1 | Raid 1 bot check: ≤ 2 downs in 7 runs | **0.5-1 down per raid 1** (about one run in two goes down); raids 2-6: 0.3-0.6 | bot target |
+| 2 | Start with 10 clips (Factorio's 10 mags) | **5 clips**: raid 1 needs ~18 crafted (~18 iron bars, ~21-28% of the iron by 12 min) | `start_clips` 5, `tut_make_clips` 15 |
+| 3 | A down keeps all your clips | **A down drops half your clips** in a pickable pile (with the ore) | `down_clip_drop` 0.5 |
+| 4 | Siphon 6 m/s vs sprint 6.75: you can outrun it | **Siphon 6.5**: you barely gain. **Swarmling 7.0**: faster than you, so you must turn and fight | `fight_siphon_speed` 6.5, `swarm_speed` 7.0 |
+| 5 | The wrench: dmg 2 (a Siphon in 2 bashes) | **dmg 1**: a Siphon takes 4 bashes. The wrench is a last resort; it still kills Swarmlings in 1 | `melee_dmg` 1 |
+| 6 | Killing the Caller: next raid −10% | **Kill = no change; a finished call = +25% and 12 Swarmlings now.** Killing it stops a loss; it doesn't earn a gift | `caller_kill_next_mult` 1.0 |
+| 7 | Gun turrets at 10 Plug (~15 min) | **20 Plug**: ~20-25 min, so raid 1 and usually raid 2 are gun only | techs row |
+| 8 | Evolution starts at 34 raid points, grown share up to 0.5 | **Starts at 25, up to 0.7**: grown raiders from raid 2-3 | `evo_points_start` 25, `evo_grown_share_max` 0.7 |
+| 9 | Raids come at least every 10 min | **8 min** (the smelter spec's Noise cap) | `smelt_raid_max_gap_min` 8 |
+| 10 | Raid 1 = 24 Siphons + 5 Glowplugs, Swarmlings optional | **+ the 16-Swarmling pack in raid 1** (Q2 yes): 162 hits, ~260 rounds | `first_raid_swarm` 16 |
+
+- **Kept, already hard:** no hold or shrink on waves (E3b), full Glowplug damage in raid 1, the shell's 1 s tell, and the turret not reaching Callers or ranged raiders.
+- **Engine side (the link):** a melt now loses the whole hot load and locks the revs for 45 s, so a raid during a red push is the worst moment. That's on purpose.
+- **Watch in playtest:** #2 + #3 together can spiral (down → fewer clips → down). If bot raid-1 downs go over 1.2 on average, soften #3 first.
+
 ## World rules check
 - **Rule 1 (far raids = dice):** turrets and ammo count in the dice later; nothing now. Pass.
 - **Rule 2 (Strain per player; down = every player near the base down):** E3b keeps Strain as a per-player measure; Callers and evolution read raid points, not Strain. Pass.
