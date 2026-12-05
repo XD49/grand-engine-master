@@ -20,11 +20,15 @@ namespace GrandEngine
         CharacterController cc;
         Transform body, backpack;
         float actT, mineProgress, vy, repairT;
-        public float deadT;
         // v8 slice 2: the Diver can be hurt. Down at 0: the carry spills, a drop pod brings you back.
-        public float hp = Fight.DiverHp;
-        float hurtT = 99f; bool podSent;
-        public float HurtAgo => hurtT;
+        // Recode part 2: hp, the down timer and respawn live in the host's PlayerState (Players.cs, ticked in Sim.Step);
+        // these forward to it, and this class plays the view half (body, flash, drop pod, back at the pod).
+        public int id; // the player this engineer is (0 = host)
+        PlayerState P => Players.Get(id);
+        public float deadT { get => P.deadT; set => P.deadT = value; }
+        public float hp { get => P.hp; set => P.hp = value; }
+        bool podSent, shownDead; int seenLife;
+        public float HurtAgo => P.hurtT;
         Vector3 knock; // Build A item 8: a Knocker's charge shoves you
         float dashT, dashCd; Vector3 dashDir; // #36: Space in Fight mode: a quick sidestep dash
         public float DashCooldown => dashCd;
@@ -32,24 +36,22 @@ namespace GrandEngine
         public void Hurt(float d)
         {
             if (Dead || d <= 0) return;
-            hp -= d; hurtT = 0;
+            Players.Hurt(id, d);
             IsoCamera.Kick(0.1f + d * 0.01f); Sfx.Hurt();
-            if (hp <= 0) Down();
+            if (Dead) ShowDown(true);
         }
-        void Down()
+        // the view half of a down (Players.Down / Die did the rest)
+        internal void ShowDown(bool flash)
         {
-            bool first = Fight.Downs == 0 && Knobs.GetI("first_down_soft", 1) == 1; // #36: the first down ever: no spill, a short wait (the lesson)
-            var spill = new List<OreType>();
-            if (!first) { spill.AddRange(carry); while (carry.Count > 0) RemoveTop(); }
-            if (spill.Count > 0) Spill.MakeMixed(transform.position, spill);
-            deadT = first ? Knobs.Get("first_down_s", 4f) : Fight.DownTime; hp = 0;
+            if (shownDead) return;
+            shownDead = true; podSent = false;
             body.gameObject.SetActive(false);
             cc.enabled = false;
             mineProgress = 0;
-            Telemetry.Log("downed", "spilled", spill.Count);
-            EngineCore.I?.Flash?.Invoke(spill.Count > 0 ? $"YOU WENT DOWN   {spill.Count} items spilled where you fell" : "YOU WENT DOWN", new Color(1f, 0.3f, 0.25f));
-            Fight.OnDowned();
+            int n = P.spilled;
+            if (flash) EngineCore.I?.Flash?.Invoke(n > 0 ? $"YOU WENT DOWN   {n} items spilled where you fell" : "YOU WENT DOWN", new Color(1f, 0.3f, 0.25f));
         }
+        public void DropAll() { while (carry.Count > 0) RemoveTop(); }
         bool holding;
         bool qRev, eLatch; // Engine Draft 1 left hand: Q gas, E shift (E does not also interact while it shifts)
         public bool HoldingIgnite => holding;
@@ -98,37 +100,32 @@ namespace GrandEngine
         public void Die()
         {
             if (Dead) return;
-            deadT = Tune.RespawnTime;
-            while (carry.Count > 0) RemoveTop(); // what you carried burns with you
-            Fight.OnDowned(); // v8: a breach fails if you go down
-            body.gameObject.SetActive(false);
-            cc.enabled = false;
-            mineProgress = 0;
+            Players.Die(id); // what you carried burns with you
+            ShowDown(false);
         }
 
         void Respawn()
         {
             transform.position = PodPos;
             cc.enabled = true;
-            hp = Fight.DiverHp; podSent = false;
+            shownDead = false; podSent = false;
             body.gameObject.SetActive(true);
             IsoCamera.Kick(0.2f);
         }
 
         void Update()
         {
-            if (Dead)
+            var p = P; // recode part 2: the host ticks the down timer, respawn and regen (Players.Tick); this follows it
+            if (p.life != seenLife) { seenLife = p.life; if (shownDead) Respawn(); }
+            if (p.Dead)
             {
-                deadT -= Time.deltaTime;
-                Hint = $"Drop pod on its way... {Mathf.CeilToInt(deadT)}";
-                if (!podSent && deadT <= 0.6f) { podSent = true; DropPod.Make(PodPos, 0.6f); }
-                if (deadT <= 0) { deadT = 0; Respawn(); }
+                ShowDown(true);
+                Hint = $"Drop pod on its way... {Mathf.CeilToInt(p.deadT)}";
+                if (!podSent && p.deadT <= 0.6f) { podSent = true; DropPod.Make(PodPos, 0.6f); }
                 return;
             }
             if (Shift.I && Shift.I.Modal) return;
             if (Hud.Typing) return;
-            hurtT += Time.deltaTime;
-            if (hurtT > Fight.RegenDelay) hp = Mathf.Min(Fight.DiverHp, hp + Fight.RegenRate * Time.deltaTime);
             dashCd -= Time.deltaTime; dashT -= Time.deltaTime;
             RevLockTick();
             if (Fight.On && !RevLock && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
@@ -346,7 +343,7 @@ namespace GrandEngine
             }
             if (pile)
             {
-                if (actT >= Tune.PickupInterval * 0.3f) { actT = 0; Cmds.PickUp(); Sfx.Klink(1f + 0.02f * pile.ore.Count, false); } // recode sign-off: the sim takes it (pickup fires there)
+                if (actT >= Tune.PickupInterval * 0.3f) { actT = 0; Cmds.PickUp(0, pile.id); Sfx.Klink(1f + 0.02f * pile.ore.Count, false); } // recode sign-off: the sim takes it (pickup fires there)
                 return;
             }
             if (chest != null)

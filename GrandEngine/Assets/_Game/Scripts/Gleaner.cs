@@ -16,6 +16,20 @@ namespace GrandEngine
         float dashCd, dashT; Vector3 dashTo; // Coder 2 (fight gap 2): the hunter's dash (flank in / jink on the circle)
         public bool stray; // retune 2: with stray_biters 0, a stray never goes for the Driver (it wants buffers and spills)
         bool Calm => stray && Knobs.GetI("stray_biters", 0) == 0;
+        // E1 (playtest 2026-12-04, Coder 1): shot = they turn on you. A raider you hit drops its ore run and goes for you for
+        // fight_hit_aggro_s; raiders within fight_hit_aggro_group_m of it join. A calm stray you shoot fights back too.
+        float angryT;
+        bool Angry => angryT > 0f;
+        void Provoke(bool spread)
+        {
+            if (hp <= 0f) return;
+            bool was = Angry;
+            angryT = Knobs.Get("fight_hit_aggro_s", 6f); fleeing = false; thinkT = 0f;
+            if (!was) Telemetry.Log("raider_aggro", "kind", brute ? "knocker" : hunter ? "hunter" : "siphon", "joined", !spread);
+            if (!spread) return;
+            float r = Knobs.Get("fight_hit_aggro_group_m", 10f);
+            foreach (var g in All) if (g != null && g != this && !g.Angry && Flat(g.transform.position - transform.position).sqrMagnitude < r * r) g.Provoke(false);
+        }
         public Vector3? guardAt; // the herald Knocker: holds this spot by the first nest, goes for the Driver who comes close // raider: part of a raid (the raid report counts these) // biter (Build A item 8): goes for the Driver from any range
         public float chargeT; // a Knocker that is hit charges the Driver
         // Locked fight-knocker-charge-tell (director 2026-12-02): before the charge the Knocker stands for fight_knocker_charge_tell_s
@@ -129,6 +143,7 @@ namespace GrandEngine
             float dt = Time.deltaTime;
             if (dt <= 0) return;
             age += dt;
+            if (angryT > 0f) angryT -= dt;
             if (flashT > 0 && (flashT -= dt) <= 0) Unflash();
             lunge = Mathf.MoveTowards(lunge, 0, dt * 4f);
             body.localPosition = new Vector3(0, 0, lunge * 0.5f);
@@ -184,7 +199,7 @@ namespace GrandEngine
                 if (!brute) backT = Knobs.Get("fight_siphon_backoff_s", 1.2f);
                 return;
             }
-            if (playerOk && pd < reachM && !Calm)
+            if (playerOk && pd < reachM && (!Calm || Angry))
             {
                 Face(en.transform.position);
                 if (actT <= 0)
@@ -206,7 +221,7 @@ namespace GrandEngine
                 if (Flat(home - transform.position).magnitude < 1.2f) Escape();
                 return;
             }
-            if (!breach && age > 150f) { fleeing = true; return; } // a raid doesn't hang around forever
+            if (!breach && age > 150f && !Angry) { fleeing = true; return; } // a raid doesn't hang around forever
             thinkT -= dt;
             if (thinkT <= 0) { thinkT = 0.8f; Think(en, pd); }
             if (fleeing) return;
@@ -229,6 +244,7 @@ namespace GrandEngine
         {
             targetPlayer = false; targetEngine = false; target = null;
             bool playerOk = en && !en.Dead;
+            if (Angry && playerOk) { targetPlayer = true; return; } // E1
             if (breach)
             {
                 if (playerOk && pd < 14f) { targetPlayer = true; return; }
@@ -237,7 +253,7 @@ namespace GrandEngine
             if (loot.Count >= Cap) { fleeing = true; return; }
             if (brute && !guardAt.HasValue) { int bs0 = NearestOpen(transform.position); if (bs0 >= 0) { targetEngine = true; tpos = Fight.WallPoint(bs0, transform.position); return; } } // raid addendum B: Knockers wreck their way to the engine
             if (biter && playerOk) { targetPlayer = true; return; }
-            if (!brute && !Calm && playerOk && pd < Knobs.Get("fight_siphon_aggro_m", 8f)) { targetPlayer = true; return; } // sys-fight-numbers-v1: within 8 m a Siphon turns and fights (was 5 m, empty-handed only)
+            if (!brute && !Calm && playerOk && pd < Knobs.Get("fight_siphon_aggro_m", 12f)) { targetPlayer = true; return; } // sys-fight-numbers-v1: within this a Siphon turns and fights (5 m, then 8 m; E2 12 m)
             var p = transform.position;
             float bd = float.MaxValue;
             foreach (var pl in Spill.All) { if (!pl || pl.ore.Count == 0) continue; float d = Flat(pl.transform.position - p).sqrMagnitude; if (d < bd) { bd = d; target = pl; tpos = pl.transform.position; } }
@@ -618,6 +634,7 @@ namespace GrandEngine
         public void Hit(float dmg, Vector3 dir)
         {
             hp -= dmg;
+            Provoke(true); // E1
             flashT = Knobs.Get("fight_hit_flash_s", 0.08f);
             for (int i = 0; i < rends.Length; i++) if (rends[i]) rends[i].sharedMaterial = white;
             if (!brute && !Pouncing) transform.position += Flat(dir).normalized * Knobs.Get("fight_hit_push_m", 0.12f);

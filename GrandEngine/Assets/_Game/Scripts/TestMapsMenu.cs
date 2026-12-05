@@ -36,7 +36,7 @@ namespace GrandEngine
             Open = false;
             Telemetry.Log("test_map", "map", map.ToString());
             Current = map;
-            if (map == TestMap.Game) { Shift.Restart(); return; } // the normal restart path: clear, then Bootstrap.Build
+            if (map == TestMap.Game) { Cmds.Restart(); return; } // the normal restart path: clear, then Bootstrap.Build
             EngineTree.GiveCores();
             Time.timeScale = 1;
             GameState.Reset();

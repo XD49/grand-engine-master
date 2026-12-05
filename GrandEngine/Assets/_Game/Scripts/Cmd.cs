@@ -44,6 +44,9 @@ namespace GrandEngine
         // recode sign-off (office brief 12e item 1): the player's hands at the ground
         PickUp,     // one ore from the nearest spill pile within reach of the player (the host finds the pile)
         Mine,       // tile = the deposit, a = ore this pick strike won (the strike rhythm is local, like Shift; the host adds and rolls the charge)
+        // recode part 2 (Sat 5 Dec): host-only world restart. It lands even while a modal pauses the game (Sim.Advance), and
+        // after the rest of that step's queue (it wipes the grid and the queue).
+        Restart,
     }
 
     public struct Cmd
@@ -79,6 +82,7 @@ namespace GrandEngine
 
         public static void Send(Cmd c) { c.tick = Sim.TickNo; queue.Add(c); Sent++; }
         // day 9: raider damage (Gleaner bites, brute hits). Applied at the start of the next sim step, by building id; the host only.
+        public static void Restart(int player = 0) { if (!IsPending(CmdKind.Restart)) Send(new Cmd { kind = CmdKind.Restart, player = player }); }
         public static void DamageBuilding(int id, float amount, DmgSource source) => Send(new Cmd { kind = CmdKind.Damage, player = -1, id = id, f = amount, a = (int)source });
         public static bool IsPending(CmdKind k) { foreach (var c in queue) if (c.kind == k) return true; return false; }
         public static bool IsPending(CmdKind k, Vector2Int tile) { foreach (var c in queue) if (c.kind == k && c.tile == tile) return true; return false; }
@@ -102,6 +106,29 @@ namespace GrandEngine
                 OnResult?.Invoke(c, r);
             }
             applying.Clear();
+            RunRestart();
+        }
+
+        // Recode part 2: the host's pause (a modal sets Time.timeScale 0, so no sim step runs). Commands that answer a paused
+        // modal still land: they're applied here, every paused frame. The rest wait in the queue for the next step.
+        public static bool PauseOk(CmdKind k) => k == CmdKind.Restart;
+        public static void ApplyPaused()
+        {
+            if (queue.Count == 0) return;
+            for (int i = 0; i < queue.Count; i++) if (PauseOk(queue[i].kind)) applying.Add(queue[i]);
+            if (applying.Count == 0) return;
+            queue.RemoveAll(c => PauseOk(c.kind));
+            foreach (var c in applying) { var r = Apply(c); if (r.Ok) Applied++; OnResult?.Invoke(c, r); }
+            applying.Clear();
+            RunRestart();
+        }
+
+        static bool restartPending;
+        static void RunRestart()
+        {
+            if (!restartPending) return;
+            restartPending = false;
+            GrandEngine.Shift.Restart(); // clears the grid, the sim and this queue, then builds the world again
         }
 
         static CmdResult Done(int code = 1) => new CmdResult { code = code };
@@ -163,6 +190,7 @@ namespace GrandEngine
                 case CmdKind.Trash: return ApplyTrash(c);
                 case CmdKind.PickUp: return ApplyPickUp(c);
                 case CmdKind.Mine: return ApplyMine(c);
+                case CmdKind.Restart: if (c.player != 0) return No("host only"); restartPending = true; return Done();
                 case CmdKind.Ignite: case CmdKind.Shift: case CmdKind.Ship: case CmdKind.Vent: case CmdKind.Socket: case CmdKind.CloseReport: case CmdKind.FireArm:
                     return ApplyEngine(c);
                 case CmdKind.Damage:

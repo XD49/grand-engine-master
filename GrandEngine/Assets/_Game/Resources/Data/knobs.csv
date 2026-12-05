@@ -1,6 +1,7 @@
 knob,value,what it does
 research_cost,1,"Multiplies every tech's part cost (rounded, at least 1 of each part)"
 research_time,1,Multiplies every tech's research time
+research_needs_lab_after_unlock,1,"B1b: 1 = once the labs research is done, research needs a powered Lab (before that it runs by hand); 0 = never"
 quota,1,Multiplies the ore each stage wants shipped
 threat,1,Multiplies raid and breach size
 richness,1,Multiplies vein richness (bigger surges)
@@ -381,7 +382,9 @@ fight_siphon_hit,25,"sys-fight-numbers-v1: Siphon strike damage (4 hits down you
 fight_siphon_swing_s,1,"sys-fight-numbers-v1: least time between Siphon strikes"
 fight_siphon_windup_s,0.3,"Coder 2: Siphon strike tell (crouch) before the hit; step out of reach to dodge"
 fight_siphon_backoff_s,1.2,"sys-fight-numbers-v1: after a strike the Siphon backs off this long, then comes again"
-fight_siphon_aggro_m,8,"sys-fight-numbers-v1: a Siphon within this of the Driver turns and fights (was 5, empty-handed only); 5 if the first raid is too hard"
+fight_siphon_aggro_m,12,"sys-fight-numbers-v1: a Siphon within this of the Driver turns and fights (5, then 8; E2 playtest 2026-12-04: 12)"
+fight_hit_aggro_s,6,"E1 playtest 2026-12-04: a raider you hit drops its ore run and goes for you this long (s)"
+fight_hit_aggro_group_m,10,"E1: raiders within this of a hit raider join it (m)"
 fight_siphon_speed,5,"sys-fight-numbers-v1: Siphon speed (m/s)"
 fight_hunter_hp,6,"sys-fight-numbers-v1: Glowplug health (replaces hunter_hp 8)"
 fight_hunter_speed,6,"sys-fight-numbers-v1: Glowplug speed (replaces hunter_speed)"

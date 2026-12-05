@@ -26,10 +26,11 @@ namespace GrandEngine
 
         public static bool RunsProgress = true;            // the edit-mode tests turn it off: a play session can leave research running
         public static System.Action<Tech.Node> Researched; // the view's cue (sound, banner); set, not added: play mode skips the domain reload
-        public static void Reset() { TickNo = 0; acc = 0f; StepsLastFrame = 0; Dropped = 0; Ticked = Slept = 0; TickedLastStep = 0; Cmds.Reset(); }
+        public static void Reset() { TickNo = 0; acc = 0f; StepsLastFrame = 0; Dropped = 0; Ticked = Slept = 0; TickedLastStep = 0; Cmds.Reset(); Players.Reset(); }
 
         public static void Advance(float frameDt)
         {
+            if (frameDt <= 0f) { Cmds.ApplyPaused(); StepsLastFrame = 0; return; } // recode part 2: paused (a modal): no steps, but a restart still lands
             Hz = Mathf.Clamp(Knobs.Get("sim_hz", DefaultHz), 5f, 120f);
             acc += frameDt;
             float dt = Dt;
@@ -43,6 +44,7 @@ namespace GrandEngine
         public static void Step()
         {
             Cmds.ApplyAll();
+            Players.Tick(Dt); // recode part 2: each player's hp regen, down timer and respawn (host-owned)
             if (RunsProgress) // recode sign-off: hand crafting and research advance in the sim step (they ran in Hud.Update at frame rate)
             {
                 Craft.Tick(Dt);

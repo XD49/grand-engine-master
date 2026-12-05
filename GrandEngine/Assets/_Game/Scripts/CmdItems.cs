@@ -110,13 +110,19 @@ namespace GrandEngine
         }
 
         // recode sign-off: picking up from a spill pile and hand mining (both changed the carry straight from Engineer before)
-        public static void PickUp(int player = 0) { if (!IsPending(CmdKind.PickUp)) Send(new Cmd { kind = CmdKind.PickUp, player = player }); }
+        public static void PickUp(int player = 0, int pile = 0) { if (!IsPending(CmdKind.PickUp)) Send(new Cmd { kind = CmdKind.PickUp, player = player, id = pile }); } // pile = Spill.id (0 = the nearest)
         public static void Mine(Vector2Int depTile, int got, int player = 0) => Send(new Cmd { kind = CmdKind.Mine, player = player, tile = depTile, a = got });
         static CmdResult ApplyPickUp(Cmd c)
         {
             var en = Who(c.player);
             if (en == null || en.Dead) return No("no player");
-            var pile = Spill.Nearest(en.transform.position, Surges.PileReach);
+            Spill pile; // recode part 2: by its id when the sender named one (it must still be in reach), else the nearest
+            if (c.id != 0)
+            {
+                pile = Spill.ById(c.id);
+                if (pile != null) { var v = pile.transform.position - en.transform.position; v.y = 0; if (v.magnitude > Surges.PileReach) pile = null; }
+            }
+            else pile = Spill.Nearest(en.transform.position, Surges.PileReach);
             if (pile == null || pile.ore.Count == 0) return No("no pile in reach");
             en.Add(pile.TakeOne()); Tutorial.Ev("pickup");
             return Done();
