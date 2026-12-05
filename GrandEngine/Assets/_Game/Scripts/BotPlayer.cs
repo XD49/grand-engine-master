@@ -734,10 +734,19 @@ namespace GrandEngine
             if (Craft.Queue.Count > 0) return false;
             // v8: a ready build plan comes before the next research (else research can eat the iron forever)
             var k0 = NeededKind();
+            // Lead 12-05 (research >= 3 by 20 min, no cost changes): while a lab waits on keys they come before the next build
+            if (Knobs.GetI("bot_keys_first", 1) == 1 && LabsLow() && CraftKey()) return true;
             if (k0.HasValue && Craft.CanMake(Craft.For(k0.Value))) { Cmds.CraftAdd(Craft.For(k0.Value)); Status = "crafting " + k0.Value; return true; }
             if (k0.HasValue && !RawOnly(Craft.For(k0.Value)) && !LabsLow()) return false; // save the bars for the build (unless the labs sit empty); Gather() fetches what it needs
             // a raw-ore build (drill, inserter, chest, belt) doesn't share inputs with research (gears, bars): research crafts on meanwhile
             // phase 2: research keys (plugs, cams), a batch at a time; the labs take them, never the pockets
+            if (CraftKey()) return true;
+            var k = NeededKind();
+            if (k.HasValue && Craft.CanMake(Craft.For(k.Value))) { Cmds.CraftAdd(Craft.For(k.Value)); Status = "crafting " + k.Value; return true; }
+            return false;
+        }
+        bool CraftKey()
+        {
             foreach (var t in Lab.Packs)
             {
                 if (En.CountOf(t) >= KeysWanted(t)) continue;
@@ -745,8 +754,6 @@ namespace GrandEngine
                 if (r == null || !r.On) continue;
                 if (Craft.CanMake(r)) { Cmds.CraftAdd(r); Status = "crafting " + r.name + " for research"; return true; }
             }
-            var k = NeededKind();
-            if (k.HasValue && Craft.CanMake(Craft.For(k.Value))) { Cmds.CraftAdd(Craft.For(k.Value)); Status = "crafting " + k.Value; return true; }
             return false;
         }
         static bool RawOnly(Craft.Recipe r) { if (r == null) return false; foreach (var t in r.ins) if (!Ore.Raw(t) && t != OreType.Coal) return false; return true; }
