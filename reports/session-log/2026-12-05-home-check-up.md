@@ -278,3 +278,8 @@ Anecdotal only (Steam + Factorio forums, no survey): trains are widely loved (fu
 
 ## 20:30 Hoop (token) rail idea (ideation)
 Director asked about the real hoop system (one hoop per stretch; no hoop, no entry). It is the single-line token / Tyer tablet system, handed over in a hoop. Sent reports/explore/Lead - Rail hoop token v01.png: a hoop post at each station, one hoop per stretch, branches are their own stretch, more trains = more posts/sidings; late upgrade = automatic post (a real signal). Each post needs room for two trains. Not locked; Coder 1 to confirm the cost later.
+
+## 20:35 - Hoop rail layouts sheet (ideation, not locked)
+- Director asked for many hoop-system train layouts: what the player faces, where it fails, and the fix; asked Coder 1 too.
+- Drew `reports/explore/Lead - Rail hoop layouts v01.png` (tools/art2d/rail_hoop_layouts_v01.py), 8 panels: 1 one line/one train (works), 2 two trains + 1-platform post (FAILS -> siding), 3 passing post (works), 4 branch = auto post (works), 5 crossing = own tiny hoop (works), 6 loop trains >= stretches (FAILS -> count + warn), 7 double track (pro), 8 raid drops hoop (FAILS by design -> recover or post forges spare).
+- Coder 1 asked about hoop cost and edge cases; reply pending.
