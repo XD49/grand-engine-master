@@ -213,56 +213,84 @@ namespace GrandEngine
         public System.Action<OreType, int> OnMilestone;
 
         // ===== THROWAWAY TEST (lab/smelter-continuous, Sat 5 Dec): the engine smelts like a Factorio furnace =====
-        // smelt_continuous 1: once lit, the engine stays on (Burning). It smelts one ore at a time from the trays,
-        // smelt_bar_s per ore at base heat. Revs raise Heat as before; Heat sets the speed and an ore multiplier, and decays
-        // back to heat_base (time constant smelt_heat_decay_s). Coal burns only while smelting (smelt_coal_per_bar).
-        // Output full (smelt_out_cap bars waiting) or no coal: it pauses. No ship, no report; a toast every smelt_toast_s,
-        // which also sends a "virtual ship" to the Director / power / surges so raid timing reads as today.
-        public static bool Continuous => Knobs.GetI("smelt_continuous", 0) == 1;
-        float smeltT, coalDebt, toastT, smeltFrac; int toastBars, toastOre; string smeltPause = "";
+        // v2: matches Systems' spec draft v01 section 10 (smelt_* knobs). smelt_on 1: once lit the engine stays on (Burning) and
+        // smelts one ore at a time from the trays. Heat t = (H - idle) / (red - idle): speed 0.5 -> 2.0 (2.5 in the red),
+        // bars per ore 1 -> 1.5 (1.75), fuel per bar 1 -> 2 (2.5). A shift adds a fixed heat step per grade; heat above idle
+        // fades with a half-life. Nothing to smelt / output full / no coal: it pauses, holds its heat (pilot), then cools to 0
+        // and stops (F relights). Noise per minute (raids) comes from heat, shifts and bars, not ships. No ship, no report.
+        public static bool Continuous => Knobs.GetI("smelt_on", 0) == 1;
+        static float SK(string k, float d) => Knobs.Get(k, d);
+        float smeltT, coalDebt, toastT, smeltFrac, pauseT; int toastBars, toastOre; string smeltPause = "";
         public string SmeltPause => smeltPause;
-        public float SmeltProgress => smeltT / Mathf.Max(0.1f, Knobs.Get("smelt_bar_s", 3.2f));
-        public float HeatFrac => Mathf.Clamp01((Heat - HeatBase) / Mathf.Max(1f, RedStart - HeatBase));
-        public float SmeltSpeedNow => (1f + Knobs.Get("smelt_heat_speed", 1f) * HeatFrac) * GameState.SmeltSpeed * EngineTree.SmeltMult;
-        public float SmeltYieldNow => Knobs.Get("smelt_yield_base", 1f) * (1f + Knobs.Get("smelt_heat_yield", 1f) * HeatFrac);
-        public int BarsPerMinNow => Mathf.RoundToInt(60f / Mathf.Max(0.1f, Knobs.Get("smelt_bar_s", 3.2f)) * SmeltSpeedNow * SmeltYieldNow);
+        public float SmeltProgress => smeltT / Mathf.Max(0.1f, SK("smelt_bar_s", 3.2f));
+        public static float SmeltIdle => SK("smelt_heat_idle", 30f);
+        public static float SmeltRed => SK("smelt_heat_red", 80f);
+        public bool SmeltInRed => Heat >= SmeltRed;
+        public float HeatFrac => Mathf.Clamp01((Heat - SmeltIdle) / Mathf.Max(1f, SmeltRed - SmeltIdle));
+        public float SmeltSpeedNow => (SmeltInRed ? SK("smelt_speed_red", 2.5f) : Mathf.Lerp(SK("smelt_speed_idle", 0.5f), SK("smelt_speed_hot", 2f), HeatFrac)) * GameState.SmeltSpeed * EngineTree.SmeltMult;
+        public float SmeltYieldNow => SmeltInRed ? SK("smelt_yield_red", 1.75f) : Mathf.Lerp(1f, SK("smelt_yield_hot", 1.5f), HeatFrac);
+        public float SmeltFuelNow => SmeltInRed ? SK("smelt_fuel_red", 2.5f) : Mathf.Lerp(1f, SK("smelt_fuel_hot", 2f), HeatFrac);
+        public int BarsPerMinNow => Mathf.RoundToInt(60f / Mathf.Max(0.1f, SK("smelt_bar_s", 3.2f)) * SmeltSpeedNow * SmeltYieldNow * Mathf.Max(1, Knobs.GetI("smelt_slots", 1)));
+        public static float SmeltStep(int grade) => grade == 0 ? SK("smelt_step_short", 4f) : grade == 1 ? SK("smelt_step_clean", 10f) : grade == 2 ? SK("smelt_step_perfect", 15f) : SK("smelt_step_over", 22f);
         void SmeltPauseSet(string why)
         {
             if (why == smeltPause) return;
             smeltPause = why;
-            if (why != "") { Flash?.Invoke(why, new Color(1f, 0.6f, 0.3f)); Telemetry.Log("smelt_pause", "why", why); }
+            if (why != "") { Flash?.Invoke(why, new Color(1f, 0.6f, 0.3f)); Telemetry.Log("smelt_pause", "why", why, "heat", Heat); }
         }
+        static void Noise(float n)
+        {
+            if (n <= 0f || Director.M == Director.Mood.Relax) return;
+            Fight.Attention = Mathf.Min(100f, Fight.Attention + n);
+        }
+        public static void SmeltShiftNoise() { if (Continuous) Noise(SK("smelt_noise_shift", 1f)); }
         void ContinuousTick(float dt)
         {
-            // heat falls back to base while no shift spools (a rev lifts it; this lets it go)
-            if (!spooling) { float tc = Mathf.Max(1f, Knobs.Get("smelt_heat_decay_s", 50f)); if (Heat > HeatBase) Heat = HeatBase + (Heat - HeatBase) * Mathf.Exp(-dt / tc); else Heat = Mathf.MoveTowards(Heat, HeatBase, 2f * dt); }
+            // Noise per minute: a floor + the heat (x1.5 in the red); shifts and bars add theirs where they happen
+            Noise((SK("smelt_noise_floor", 2f) + SK("smelt_noise_heat", 8f) * HeatFrac * (SmeltInRed ? 1.5f : 1f)) * dt / 60f);
             toastT += dt;
-            if (toastT >= Knobs.Get("smelt_toast_s", 60f))
+            if (toastT >= SK("smelt_toast_s", 60f))
             {
-                if (toastBars > 0) Flash?.Invoke($"SMELTED {toastBars} BARS   ({toastOre} ore)   heat x{SmeltSpeedNow:0.0} speed, x{SmeltYieldNow:0.00} bars", new Color(1f, 0.7f, 0.35f));
-                Telemetry.Log("smelt_minute", "bars", toastBars, "ore", toastOre, "heat", Heat, "speed", SmeltSpeedNow, "yield", SmeltYieldNow);
-                // the virtual ship: raids, the power lift and the drill surges are keyed to ships today
-                float mult = 1f + Knobs.Get("smelt_ship_mult", 1f) * HeatFrac;
-                Power.OnShip(mult); Surges.OnShip(mult, 0); Fight.OnShip(HeatFrac * 4f, 0, toastBars);
+                if (toastBars > 0) Flash?.Invoke($"SMELTED {toastBars} BARS   ({toastOre} ore)   speed x{SmeltSpeedNow:0.0}   bars x{SmeltYieldNow:0.00}", new Color(1f, 0.7f, 0.35f));
+                Telemetry.Log("smelt_minute", "bars", toastBars, "ore", toastOre, "heat", Heat, "speed", SmeltSpeedNow, "yield", SmeltYieldNow, "noise", Fight.Attention);
+                Power.OnShip(1f + HeatFrac); Surges.OnShip(1f + HeatFrac, 0); // not in the spec: power and drill surges still read ships
                 GameState.Runs++;
                 toastT = 0f; toastBars = toastOre = 0;
             }
             int oi = -1; for (int f = 0; f < 3; f++) if (forgeIn[f] > 0 && (oi < 0 || forgeIn[f] > forgeIn[oi])) oi = f;
-            if (oi < 0) { SmeltPauseSet(""); smeltT = 0f; return; } // nothing to smelt: idle, no fuel used
-            if (Dock.Count >= Knobs.GetI("smelt_out_cap", 60)) { SmeltPauseSet("OUTPUT FULL   smelting paused (fuel kept): take the bars"); return; }
-            if (contents.Count == 0 && coalDebt <= 0f) { SmeltPauseSet("NO COAL   smelting paused"); return; }
-            SmeltPauseSet("");
-            float barS = Mathf.Max(0.1f, Knobs.Get("smelt_bar_s", 3.2f));
+            string why = oi < 0 ? "NOTHING TO SMELT   feed ore into the trays"
+                : Knobs.GetI("smelt_out_full", 1) == 1 && Dock.Count >= Knobs.GetI("smelt_out_cap", 60) ? "OUTPUT FULL   smelting paused (fuel kept): take the bars"
+                : contents.Count == 0 && coalDebt <= 0f ? "NO COAL   smelting paused" : "";
+            if (why != "")
+            {
+                SmeltPauseSet(why);
+                pauseT += dt;
+                float pilot = SK("smelt_pilot_s", 120f), cool = Mathf.Max(1f, SK("smelt_cool_s", 60f));
+                if (pauseT > pilot && !spooling) Heat = Mathf.MoveTowards(Heat, 0f, SmeltIdle / cool * dt * Mathf.Max(1f, Heat / SmeltIdle));
+                if (Heat <= 0.01f) // cold: the engine stops; F relights it when there's coal and ore
+                {
+                    Heat = 0f; State = EngineState.Idle; spooling = false; queuedShift = -1; pauseT = 0f;
+                    Flash?.Invoke("THE ENGINE WENT OUT   load it and press F to relight", new Color(0.6f, 0.75f, 0.95f)); Telemetry.Log("smelt_out");
+                }
+                return;
+            }
+            SmeltPauseSet(""); pauseT = 0f;
+            // heat above idle fades with a half-life (the hot spell); below idle it warms back up to idle while it smelts
+            if (!spooling) { if (Heat > SmeltIdle) Heat = SmeltIdle + (Heat - SmeltIdle) * Mathf.Pow(0.5f, dt / Mathf.Max(1f, SK("smelt_heat_half_s", 60f))); else Heat = Mathf.MoveTowards(Heat, SmeltIdle, 3f * dt); }
+            float barS = Mathf.Max(0.1f, SK("smelt_bar_s", 3.2f));
             smeltT += dt * SmeltSpeedNow;
             if (smeltT < barS) return;
             smeltT -= barS;
             forgeIn[oi]--; toastOre++;
-            coalDebt -= Knobs.Get("smelt_coal_per_bar", 0.25f);
-            while (coalDebt < 0f && contents.Count > 0) { contents.RemoveAt(0); coalDebt += 1f; }
-            float y = SmeltYieldNow + smeltFrac; int n = Mathf.FloorToInt(y); smeltFrac = y - n;
+            coalDebt -= SmeltFuelNow / Mathf.Max(0.1f, SK("smelt_bars_per_coal", 8f));
+            while (coalDebt < 0f && contents.Count > 0) { contents.RemoveAt(0); coalDebt += 1f; SmeltCoal++; }
+            float y = SmeltYieldNow + smeltFrac; int n = Mathf.FloorToInt(y); smeltFrac = y - n; // the bonus meter: shown, not rolled
             for (int k = 0; k < n; k++) EmitBar((OreType)(oi + 3));
             toastBars += n;
+            Noise(SK("smelt_noise_bar", 0.15f) * n);
+            Director.Haul += n / Mathf.Max(0.1f, SK("smelt_haul_div", 3f));
         }
+        public int SmeltCoal; // coal burned by smelting (the test's coal-per-100-bars number)
         void EmitBar(OreType bar)
         {
             Dock.Add(bar);
@@ -712,7 +740,8 @@ namespace GrandEngine
             float g = (Continuous ? 1f : Mathf.Pow(Tune.IncGrowth, Pushes)) * Omens.RampMult, f = Tune.ShiftHeat[result];
             pendingShift = result;
             spoolFrom = Heat;
-            spoolTo = Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g) * f, Random.Range(Tune.RedPushLo, Tune.RedPushHi) * f);
+            spoolTo = Continuous ? Heat + SmeltStep(result) : Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g) * f, Random.Range(Tune.RedPushLo, Tune.RedPushHi) * f);
+            if (Continuous) SmeltShiftNoise(); // throwaway test: a shift is noise
             spoolT = 0;
             spooling = true;
             RollWindow(); // the next rev's window is set now, so it can't move under a rev that starts mid-spool
