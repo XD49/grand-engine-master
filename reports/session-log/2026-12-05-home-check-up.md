@@ -317,3 +317,6 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 
 ## 21:30 - Do Factorio biters attack trains waiting at signals?
 - Forums only (no official rule found): biters don't hunt trains; trains get hit as collateral (pushing biters on their way to an attack, then stopping at a signal; artillery-train retaliation); a wrecked wagon blocks the track and stalls trains. Suggested to the director: raiders don't hunt trains, but a stopped train near a fight or after hitting a pack can be attacked. Undecided.
+
+## 21:35 - Trains and raids: director picks A (ideation)
+- A: raiders don't hunt trains; a stopped train near a fight or after hitting a pack can be hit. Plus the director's twist: when the PLAYER rides, enemies target the player a little more (not the train). Lead view: good; bigger notice radius while riding, the damage goes to the player not the wagons, so the line stays whole. Asked: a gun seat on the train? Not locked.
