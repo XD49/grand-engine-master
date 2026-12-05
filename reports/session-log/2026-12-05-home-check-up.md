@@ -334,3 +334,12 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 
 ## 22:05 - Map idea sent to GM and Coder 1 before concept art
 - Director: before any concept art, send the map idea to GM (story/lore fit, clashes, names) and Coder 1 (can each place be generated from a seed, water, crater-direction guards, what to cut). Both sent; replies pending. Concept art waits.
+
+## 22:15 - Coder 1 world check (advice only)
+- Yes, the map can be made from a seed. One rule changes: a type A crater can only centre on one of the 4 FIRST Heads (600 m); centred on 1100 m, Home ends up ~50 m from the rim, and farther out Home is outside the crater. Variety comes from rim noise, the Overflow spot, the lake shape, the patches; types B and C later add more (+3-5 days each).
+- The same geometry every seed: the burst Head = the Blowout; the 1100 Head on that arm is inside near the far side; the side arms' first Heads are inside (~850 m); the opposite arm's first Head sits on the near rim = the Climb-out.
+- Guards: the rim never cuts a Head half-way; the lake stays ≥250 m from Home; the Slag Fields stop 150 m before the arm-end biome (or shrink that arm end); no Side 3 patches inside the crater; arms are bare inside the crater and buried outside.
+- Procedural: the land, bowl, rim, Pan basin, Firewall height, canyons, scatter. Set pieces: Home, arms, Heads, arm-end landmarks, Plug vaults, uncle's hold, Blowout, Deep entry, Overflow, Climb-out, Firewall kit + temples, Flywheel Hills, burst-crater entries.
+- Water: static. The Pan is a shaped basin with a flat plane; the Overflow is a set piece; 1-3 outward river splines; no water sim.
+- Cost ~7-9 wk of coding plus art. Cut for now: dungeon interiors (entrances only), more than 3 rivers, water sim. Fix: the Heads are at 600/1100/1600/2100 (the v01 label "every 500 m" is wrong).
+- Waiting for GM before reporting to the director.
