@@ -2,7 +2,10 @@
 name: night-queue-12-06
 description: "Lead's work queue after the Sun 6 Dec ~02:30 self-clear: what is approved, what is running, what to do next, what goes on the Approval Board"
 metadata:
+  node_type: memory
   type: project
+  originSessionId: b00e82ad-902f-4cbd-a34b-51e5cce59b34
+  modified: 2026-12-05T19:04:45.561Z
 ---
 
 **State at Sun 6 Dec ~02:30 (real clock). The director went to sleep; back ~10:30; decision batch 13:00-13:30; home PC paused 15:00 to ~22:00 (30-min warning at 14:30).**
@@ -32,5 +35,14 @@ metadata:
 **Tokens at 02:00:** weekly 27%, Fable 5%, reset Fri 11 Dec ~22:00. Under pace; fine to run the queue. Keep at most 4 chats busy.
 
 Related: [[roadmap-is-the-spine]], [[enemy-redo]], [[final-push-and-ending]], [[master-is-alone]], [[week-plan-5-11-dec]].
+
+**UPDATE later that night (after a compaction; main at b1e3bc30):**
+- Director decided in chat: **Founder = B (clawed hulk)**, **Swarf name kept**, **coders may start Side 1 gaps** when the M1 queue runs dry (Lead briefs + reviews each).
+- Approval Board cards (dept lead): OPEN = lead-witness-silhouette (A Flyball / B Cowl / C Gauge, lean A), lead-v07-spine, lead-calls-12-06. The director asked whether the Lead watches the board: answered YES, so read `decisions` (filter status/dept, not the whole collection) after each job and on every wake, and act on answers without being told.
+- Board facts: the artifact is PUBLIC, so every db_write / publish_files needs shared_live "public" (+ artifact_title "Grand Engine Approval Board" for files); slug 505e2251-7147-48c8-97df-95f5e27e7f05.
+- Storyboard v07 v02 (64 frames) accepted; Witness directions in reports/explore/witness/.
+- Coder 2 briefed on the Push drill (branch coder2/push-drill from 363c104f; re-cost reply expected; delivery over Remote Control not confirmed).
+- Merges: read-only reviews of knocker-v2 363c104f and c4-d3 a10b0336 were started; tests + merge still to do.
+- Still waiting: UI look comparison (Instruments vs Carved), Level Designer map v03, Sound and Systems reports (their files sit uncommitted).
 
 **UPDATE ~02:55:** the v07 review is done (ready with small fixes; 8 fixes sent to the GM: Graphite by Home, Old Knocker timing, wording, F4 title, frames for E1/E3/F6, lamp-out timing, clock note, old names in the bible and Final push v02). The director said the queue is too small ("2 weeks of work gets done in 2 days") and asked what more the Lead can do for fun and playtesting. Added jobs, all briefed: Art Director = storyboard REDRAW/NEW frames from v07 + a Founder A/B comparison image; Sound = reports/explore/Sound - Enemy family and final push v01.md; UI = final push HUD + navigation mockups into reports/explore/ui/; Level Designer = world map v03 (the map reads as one engine from above) + the final-push arena into reports/explore/level/. Lead offers on playtesting (told to the director): a numbers simulation of the final push before code, a Helldivers reference study, reading PC1 bot logs for a fun diagnosis, watching recorded play clips with the watch-video skill, and a juice audit of the fight code. Asked the director: may coders start Side 1 gaps when the M1 queue runs dry (check the log for the answer).

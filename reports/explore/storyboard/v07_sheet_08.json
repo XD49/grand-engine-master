@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v07_frame_51a_E1_beam.png",
+"item": "51a",
+"beat": "E1 The beam",
+"cap": "The beam straight up; a ring blown in the Smoke.",
+"tag": "CUTSCENE"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_51b_F6_lampout.png",
+"item": "51b",
+"beat": "F6 Its lamp is out",
+"cap": "The running face; the still crank; the handprint Hand dark.",
+"tag": "CUTSCENE"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_52_E2_pistons.png",
+"item": "52",
+"beat": "E2 The world answers",
+"cap": "Pistons rise out of the Stacks across the map.",
+"tag": "CUTSCENE"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_52c_E3_groundturns.png",
+"item": "52c",
+"beat": "E3 The ground turns",
+"cap": "The bowl rotates; causeways sweep past like spokes.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_52c_E3_groundturns_b.png",
+"item": "52c-b",
+"beat": "E3 The ground turns (close)",
+"cap": "Floor-gear teeth mesh at the Master's feet.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_52a_E4_pullback.png",
+"item": "52a",
+"beat": "E4 The pull-back",
+"cap": "The whole map is one Engine; the Tender walks into the Grille.",
+"tag": "CUTSCENE"
+}
+]

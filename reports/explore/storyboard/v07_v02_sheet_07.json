@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v07_frame_33a_S3-5_undertheice_v02.png",
+"item": "33a",
+"beat": "S3.5 Iron roads",
+"cap": "The Line across the lake at night; a vast shadow under the ice.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/enemies/en_v02_08_tender_line.png",
+"item": "33b",
+"beat": "S3.5 The Tender",
+"cap": "Crosses the Line ahead of the stopped train.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_34_S3-7_throw.png",
+"item": "34",
+"beat": "S3.7 The Throw",
+"cap": "A shell half-buried in snow; a beacon lit.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_36_S3-9_burstpit.png",
+"item": "36",
+"beat": "S3.9 The lamp-lines go down",
+"cap": "A burst pit: amber lamp-lines and Knocker tracks going down.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_38_S3-13_home.png",
+"item": "38",
+"beat": "S3.13 Home",
+"cap": "Home from the rim at dusk.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_38a_S3-11_firsthand.png",
+"item": "38a",
+"beat": "S3.11 It waits",
+"cap": "The first Hand's white lamp at the frost line; the handprint.",
+"tag": "MIXED"
+}
+]

@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v07_frame_01_P1_lastfire.png",
+"item": "1",
+"beat": "P1 The last fire",
+"cap": "Alone in the Smoke by a fire going out. No words.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_02_P2_posts.png",
+"item": "2",
+"beat": "P2 The posts",
+"cap": "Carved pilgrim posts lead into the grey.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_03_P3_kneeler.png",
+"item": "3",
+"beat": "P3 The kneeler",
+"cap": "A rusted machine frozen kneeling, holding up the sealed flask.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_04_P4_amberlamps.png",
+"item": "4",
+"beat": "P4 The lamps",
+"cap": "Amber lamps come down the posts; hide out of their light.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_05_P5_whiteout.png",
+"item": "5",
+"beat": "P5 Lost",
+"cap": "Whiteout. Alone; a tick the size of the sky.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_06_P6_icewall.png",
+"item": "6",
+"beat": "P6 The Fall-in",
+"cap": "Slid into a pit: a sheer ice wall. The only way is forward.",
+"tag": "MIXED"
+}
+]
