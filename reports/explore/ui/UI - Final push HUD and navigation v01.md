@@ -49,3 +49,28 @@ Pictures (in this folder, made by `tools/ui-mockups/push_nav_v01.py`) are 1080p,
 
 ## 3. Picks in one line
 Push ring **A** (centre top); map **A** (ink on bone paper); compass **A** (top strip). The names are working names; the GM names them.
+
+## 4. v02 (6 Dec, after the Lead's review). Lead calls: ring A, map A, compass A; the director can overrule
+Script: `tools/ui-mockups/push_nav_v02.py`. The v01 helpers got a style "C" and ring width options; the v01 pictures are unchanged.
+1. **Map A, colder:** `UI - Navigation map A v02.png`.
+   - The paper is a step greyer (#C0BFB9) and the ink is cold grey.
+   - The lakes are frozen: pale ice (#DEE4E6) with thin crack lines, no blue water.
+   - The tree glyphs are now **Stems**, thin ink rods.
+   - The fog is colder and darker. It reads as a lonely survey sheet, not a treasure map.
+2. **The hold ring on bright snow:** `UI - Final push ring on snow check v02.png`, v01 and v02 side by side at 0:07.
+   - The v01 ring already read, because its dark disc carries it on snow.
+   - v02 makes it safer anyway: a 14 px arc (was 10) and a near-solid back-plate (alpha 245, was 200).
+   - The wall moment is re-rendered with it: `UI - Final push HUD 2 wall v02.png`.
+3. **The stall band shows beats, not seconds:** `UI - Final push HUD 3 stall v02.png`.
+   - Systems §1c says "8-12 s of rhythm cranking (S1.3)", knob `stall_crank_s`.
+   - In S1.3, progress only moves when a crank lands on the beat, so the band shows **one pip per beat landed** (3 of 10), with no number and no "s".
+   - The pip count = `stall_crank_s` at about one beat per second. If Systems changes the beat rate, only the pip count changes.
+
+## 5. Open question (not solved here; the Lead takes it to the GM and the Level Designer)
+**A fully explored map would show that the world is one Engine before the ending's pull-back reveals it.**
+- Possible ways out:
+  - a zoom limit, so you never see the whole map at once;
+  - a hand-drawn roughness that blurs the big shape;
+  - the map only drawn around pins and paths;
+  - fog that comes back far from Home.
+- The UI can do any of these. The choice belongs to the GM and the LD.

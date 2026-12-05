@@ -87,13 +87,13 @@ def lever_glyph(d, cx, cy, col):
     d.rectangle([cx - 16, cy + 12, cx + 6, cy + 18], fill=col)
 
 
-def hold_ring(img, frac, secs, cx=W // 2, cy=206, r=50, low=False):
+def hold_ring(img, frac, secs, cx=W // 2, cy=206, r=50, low=False, w=10, plate=200):
     """the hold ring (the bonus timer) round the lever glyph: big, centre top, readable from the walls."""
     d = ImageDraw.Draw(img, "RGBA")
-    d.ellipse([cx - r - 10, cy - r - 10, cx + r + 10, cy + r + 10], fill=(28, 30, 34, 200), outline=PAL["ink"], width=2)
-    d.arc([cx - r, cy - r, cx + r, cy + r], 0, 360, fill=(70, 73, 80), width=10)
+    d.ellipse([cx - r - 10, cy - r - 10, cx + r + 10, cy + r + 10], fill=(28, 30, 34, plate), outline=PAL["ink"], width=2)
+    d.arc([cx - r, cy - r, cx + r, cy + r], 0, 360, fill=(70, 73, 80), width=w)
     if frac > 0:
-        d.arc([cx - r, cy - r, cx + r, cy + r], -90, -90 + 360 * frac, fill=RED if low else AMBER, width=10)
+        d.arc([cx - r, cy - r, cx + r, cy + r], -90, -90 + 360 * frac, fill=RED if low else AMBER, width=w)
     lever_glyph(d, cx, cy - 6, PAL["bone"])
     text(d, (cx, cy + 26), secs, font("bc", 22), col="white" if not low else "bone", anchor="mm")
     text(d, (cx, cy + r + 24), "HOLD", font("stencil", 15), col="bone_d", anchor="mm")
@@ -198,6 +198,8 @@ def world_map(style="A"):
     hgt = noise(mw, mh, 7)
     if style == "A":     # ink on bone paper
         water, land, hill, ink, fog = (150, 168, 172), (214, 202, 172), (190, 176, 140), (64, 52, 40), (38, 36, 34)
+    elif style == "C":   # v02: cold survey sheet - grey paper, frozen lakes
+        water, land, hill, ink, fog = (222, 228, 230), (192, 191, 185), (172, 172, 168), (46, 48, 52), (26, 28, 31)
     else:                # etched cast-steel plate
         water, land, hill, ink, fog = (44, 52, 60), (88, 92, 100), (104, 108, 116), (220, 212, 192), (22, 24, 27)
     a = np.zeros((mh, mw, 3), np.uint8)
@@ -211,10 +213,20 @@ def world_map(style="A"):
     for x, y in zip(xs[::2], ys[::2]):
         d.point((int(x), int(y)), fill=ink)
     R = random.Random(5)
-    for _ in range(140):                                    # trees as small ink ticks on land
+    if style == "C":
+        for _ in range(90):                                 # ice cracks on the frozen lakes
+            x, y = R.randrange(mw), R.randrange(mh)
+            if hgt[y, x] < 0.4:
+                for _ in range(3):
+                    a2 = R.uniform(0, 6.28); L = R.uniform(10, 34)
+                    d.line([(x, y), (x + L * math.cos(a2), y + L * math.sin(a2))], fill=(120, 130, 138, 200), width=1)
+    for _ in range(140):                                    # trees (A/B) or Stems: thin rods (C)
         x, y = R.randrange(mw), R.randrange(mh)
         if 0.45 < hgt[y, x] < 0.6:
-            d.line([(x, y), (x, y - 6)], fill=ink + (160,), width=1); d.line([(x - 3, y - 2), (x, y - 7), (x + 3, y - 2)], fill=ink + (160,))
+            if style == "C":
+                d.line([(x, y), (x, y - 9)], fill=ink + (170,), width=1)
+            else:
+                d.line([(x, y), (x, y - 6)], fill=ink + (160,), width=1); d.line([(x - 3, y - 2), (x, y - 7), (x + 3, y - 2)], fill=ink + (160,))
     # explored mask: Home and the walked trails
     mask = Image.new("L", (mw, mh), 0)
     md = ImageDraw.Draw(mask)
