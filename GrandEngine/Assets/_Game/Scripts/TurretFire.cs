@@ -17,8 +17,12 @@ namespace GrandEngine
         // per-turret gun state that isn't in the Turret record: the time to the next shot and the time to the next re-pick
         class Gun { public float fireT, pickT; }
         static readonly Dictionary<int, Gun> guns = new Dictionary<int, Gun>();
-        public static void Reset() { guns.Clear(); Kills = Shots = Hits = 0; }
-        public static void Forget(int key) => guns.Remove(key);
+        public static void Reset() { guns.Clear(); seen.Clear(); Kills = Shots = Hits = 0; }
+        public static void Forget(int key) { guns.Remove(key); seen.Remove(key); }
+        // where each turret stood when it last stepped (cold ones too): the Caller plants outside their range (E3e)
+        static readonly Dictionary<int, (Vector3 p, float t)> seen = new Dictionary<int, (Vector3, float)>();
+        static readonly List<Vector3> spots = new List<Vector3>();
+        public static List<Vector3> Spots() { spots.Clear(); float now = Time.time; foreach (var kv in seen) if (now - kv.Value.t < 1f) spots.Add(kv.Value.p); return spots; }
 
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
 
@@ -26,7 +30,7 @@ namespace GrandEngine
         public static void Step(int key, Vector3 pos, ref float yaw, ref int targetId, bool heated, System.Func<bool> useRound, Transform muzzle, float dt)
         {
             if (!guns.TryGetValue(key, out var g)) guns[key] = g = new Gun();
-            g.fireT -= dt; g.pickT -= dt;
+            g.fireT -= dt; g.pickT -= dt; seen[key] = (pos, Time.time);
             if (!heated) { targetId = 0; return; } // cold: the turret sleeps where it points
             float range = Range;
             // keep the target while it's alive and in range; otherwise (and every turret_repick_s) pick again

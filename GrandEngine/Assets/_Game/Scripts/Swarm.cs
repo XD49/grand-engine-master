@@ -18,7 +18,7 @@ namespace GrandEngine
         public static float TickMs; // the last sim tick's cost (ms), for the meter
 
         static float K(string k, float d) => Knobs.Get(k, d);
-        public static float Speed => K("fight_swarm_speed", 5.5f);
+        public static float Speed => K("fight_swarm_speed", 7f);
         public static float MaxHp => K("fight_swarm_hp", 1f);
         public static float Radius => K("fight_swarm_radius_m", 0.4f);
 

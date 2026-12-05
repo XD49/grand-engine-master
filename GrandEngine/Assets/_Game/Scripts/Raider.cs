@@ -65,8 +65,8 @@ namespace GrandEngine
         public bool grown;
         float HitMult => grown ? Knobs.Get("grown_hit_mult", 1.25f) : 1f;
         public float MaxHp => (grown ? Knobs.Get("grown_hp_mult", 2f) : 1f) * BaseHp;
-        float BaseHp => brute ? Knobs.Get("fight_knocker_hp", 12f) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
-        float Speed => hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
+        float BaseHp => ranged ? Knobs.Get("ranged_hp", 15f) : caller ? Knobs.Get("caller_hp", 12f) : brute ? Knobs.Get("fight_knocker_hp", 12f) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
+        float Speed => ranged ? (rBack ? Knobs.Get("ranged_back_speed", 1.5f) : Knobs.Get("ranged_speed", 1.5f)) : caller ? Knobs.Get("caller_speed", 3f) : hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
         float HitDmg => (brute ? Knobs.Get("fight_knocker_hit", 35f) : Knobs.Get("fight_siphon_hit", 25f)) * HitMult;
         float SwingS => brute ? Knobs.Get("fight_knocker_swing_s", 1.4f) : Knobs.Get("fight_siphon_swing_s", 1f);
         float windT = -1f, windS = 0.3f, backT; bool winding; // Siphon strike: wind-up (the tell; -1 = none), then back off and come again
@@ -88,7 +88,7 @@ namespace GrandEngine
         // ---------------- the sim step (Sim.Step calls this once per fixed step) ----------------
         public static void StepAll(float dt)
         {
-            if (All.Count == 0) { StepMs = 0f; return; }
+            if (All.Count == 0) { StepMs = 0f; RangedShells.Step(dt); return; }
             var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             // the brain runs at fight_raider_hz (60) inside each sim step: its timers (wind-ups, tells, think) were tuned
             // per frame, and at the sim's 20 Hz every state change rounded up to 50 ms (a Siphon's strike cycle ran ~0.15 s long)
@@ -101,6 +101,7 @@ namespace GrandEngine
                 if (r.dead || r.view == null) { All.RemoveAt(i); continue; } // the view went with its scene
                 r.prevPos = r.pos; r.prevRot = r.rot; r.prevBodyOff = r.bodyOff; r.prevBodyScale = r.bodyScale;
             }
+            RangedShells.Step(dt); // E3f: the shells in flight
             for (int k = 0; k < sub; k++)
                 for (int i = All.Count - 1; i >= 0; i--)
                 {
@@ -121,6 +122,8 @@ namespace GrandEngine
             var en = Gleaner.Target(pos); var p = pos;
             bool playerOk = en && !en.Dead;
             float pd = playerOk ? Flat(en.transform.position - p).magnitude : 999f;
+            if (caller) { CallerTick(en, playerOk, pd, dt); return; }
+            if (ranged) { RangedTick(en, playerOk, pd, dt); return; }
             actT -= dt;
             // the charge tell: stand, face the Driver, knock three times, then charge
             if (tellT > 0)
@@ -205,7 +208,12 @@ namespace GrandEngine
             if (actT <= 0)
             {
                 actT = 0.25f;
-                if (target is Drill bd && bd.Alive && !bd.wrecked && bd.buffer.Count == 0 && !Calm) { actT = 1f; Cmds.DamageBuilding(bd.id, 1f, DmgSource.Gleaner); lastBite = age; Lunge(1f); Sfx.Bite(); } // the drill itself (a sim command, lands next step)
+                if (target is Building tb && IsTurret(tb)) // a Knocker smashing a turret
+                {
+                    if (!tb.Alive || tb.wrecked) { thinkT = 0; target = null; }
+                    else { actT = SwingS; Cmds.DamageBuilding(tb.id, Knobs.Get("knocker_turret_dmg", 10f) * HitMult, DmgSource.Brute); lastBite = age; Lunge(1f); Sfx.Bite(); Telemetry.Log("knocker_turret_hit"); }
+                }
+                else if (target is Drill bd && bd.Alive && !bd.wrecked && bd.buffer.Count == 0 && !Calm) { actT = 1f; Cmds.DamageBuilding(bd.id, 1f, DmgSource.Gleaner); lastBite = age; Lunge(1f); Sfx.Bite(); } // the drill itself (a sim command, lands next step)
                 else if (!TakeOne()) { thinkT = 0; target = null; if (loot.Count > 0) fleeing = true; }
                 else if (loot.Count >= Cap) fleeing = true;
             }
@@ -222,6 +230,7 @@ namespace GrandEngine
                 targetEngine = true; tpos = Fight.WallPoint(side, pos); return;
             }
             if (loot.Count >= Cap) { fleeing = true; return; }
+            if (brute && !guardAt.HasValue) { var tu = NearestTurret(pos, Knobs.Get("knocker_turret_m", 40f)); if (tu != null) { target = tu; tpos = tu.Centre; return; } } // turrets first (E3 §9)
             if (brute && !guardAt.HasValue) { int bs0 = NearestOpen(pos); if (bs0 >= 0) { targetEngine = true; tpos = Fight.WallPoint(bs0, pos); return; } } // raid addendum B: Knockers wreck their way to the engine
             if (biter && playerOk) { targetPlayer = true; return; }
             if (!brute && !Calm && playerOk && pd < Knobs.Get("fight_siphon_aggro_m", 12f)) { targetPlayer = true; return; } // E2 12 m
@@ -241,6 +250,16 @@ namespace GrandEngine
             targetEngine = true; tpos = Fight.WallPoint(best, p);
         }
 
+        // Coder 1's Turret (a Building, Turret.cs): matched by type name so this compiles before Turret.cs lands and works once it does
+        public static bool IsTurret(Building b) => b != null && b.GetType().Name == "Turret";
+        // spec E3 §9: the Knocker goes for a turret first (the nearest live one within knocker_turret_m)
+        static Building NearestTurret(Vector3 p, float range)
+        {
+            Building best = null; float bd = range * range;
+            foreach (var b in Grid.all) { if (!IsTurret(b) || b.wrecked) continue; float d = Flat(b.Centre - p).sqrMagnitude; if (d < bd) { bd = d; best = b; } }
+            return best;
+        }
+
         static int NearestOpen(Vector3 p)
         {
             int best = -1; float bs = float.MaxValue;
@@ -252,6 +271,7 @@ namespace GrandEngine
         {
             if (target is Drill d) return d.size.x * 0.5f + 0.9f;
             if (target is Chest) return 1.2f;
+            if (target is Building tb && IsTurret(tb)) return tb.size.x * 0.5f + 1.2f;
             return 0.9f;
         }
 
@@ -571,14 +591,181 @@ namespace GrandEngine
 
         void Face(Vector3 at) { var d = Flat(at - pos); if (d.sqrMagnitude > 0.01f) rot = Quaternion.LookRotation(d); }
 
+        // ---------------- E3e the Caller (working name; spec E3 §7, director yes 12-04) ----------------
+        // It walks out to a spot caller_plant_out_m outside your outermost building on its bearing, and caller_turret_clear_m
+        // beyond every turret's range (so a turret can't solve it), keeping caller_keepaway_m from the player if it can.
+        // There it plants and calls for caller_call_s (glow + a rising howl; it can't move and takes x caller_call_dmg_mult).
+        // Killed before the call ends: the next raid x caller_kill_next_mult. Call done: the next raid x caller_done_next_mult
+        // (capped at caller_bonus_cap), caller_now_swarm Swarmlings come now from its front, and it walks back out and can
+        // call again after caller_recall_s.
+        public bool caller;
+        int cState, calls; float cT, cRepick; Vector3 plantAt; bool planted; // cState: 0 walk to the spot, 1 calling, 2 going back
+        public bool Calling => caller && cState == 1;
+        public float CallLeft => Calling ? cT : 0f; // for the view (the glow and the howl rise with it)
+        public static float CallS => Mathf.Max(0.5f, Knobs.Get("caller_call_s", 6f));
+        static Vector3 BaseCentre => EngineCore.I ? Flat(EngineCore.I.transform.position) : Vector3.zero;
+
+        // the spot: the outermost building within 10 m of the caller's bearing from the base, + caller_plant_out_m,
+        // then pushed out along the bearing until it is caller_turret_clear_m outside every turret's range
+        public static Vector3 PlantSpot(Vector3 from)
+        {
+            var c = BaseCentre; var d = Flat(from - c); if (d.sqrMagnitude < 0.01f) d = Vector3.forward; d.Normalize();
+            float edge = EngineCore.I ? EngineCore.Half : 0f; // the engine itself is the innermost edge
+            foreach (var b in Grid.all)
+            {
+                if (b == null || b.wrecked) continue;
+                var v = Flat(b.Centre - c); float along = Vector3.Dot(v, d);
+                if (along <= 0f || (v - d * along).magnitude > 10f) continue;
+                edge = Mathf.Max(edge, along + 0.5f * Mathf.Max(b.size.x, b.size.y));
+            }
+            float t = edge + Knobs.Get("caller_plant_out_m", 12f);
+            float need = TurretFire.Range + Knobs.Get("caller_turret_clear_m", 2f);
+            for (int pass = 0; pass < 4; pass++)
+            {
+                bool moved = false;
+                foreach (var s in TurretFire.Spots())
+                {
+                    var v = Flat(s - c); float along = Vector3.Dot(v, d), lat = (v - d * along).magnitude;
+                    if (lat >= need || Flat(c + d * t - s).magnitude >= need) continue;
+                    t = along + Mathf.Sqrt(need * need - lat * lat) + 0.1f; moved = true;
+                }
+                if (!moved) break;
+            }
+            return c + d * t;
+        }
+
+        void CallerTick(Engineer en, bool playerOk, float pd, float dt)
+        {
+            var p = pos; bodyScale = Vector3.one;
+            if (cState == 1)
+            {
+                Face(BaseCentre); cT -= dt;
+                if (cT > 0f) return;
+                // the call is done: the next raid grows, a Swarmling pack comes now, and the Caller goes back out
+                Fight.CallerNext = Mathf.Min(Fight.CallerNext * Knobs.Get("caller_done_next_mult", 1.25f), Knobs.Get("caller_bonus_cap", 1.5f));
+                int n = Knobs.GetI("caller_now_swarm", 12);
+                var c = BaseCentre; var h = Flat(home - c);
+                if (n > 0) Swarm.SpawnArc(n, c, h, Mathf.Max(8f, h.magnitude), 12f);
+                Telemetry.Log("caller_call_done", "next_mult", Fight.CallerNext, "swarm", n);
+                Fight.Note($"CALLER: the call got through, the next raid x{Fight.CallerNext:0.00}" + (n > 0 ? $", {n} Swarmlings now" : ""));
+                cState = 2; cT = Knobs.Get("caller_recall_s", 30f); planted = false; calls++;
+                return;
+            }
+            // a raid ends when its raiders are gone: a Caller that has made caller_calls_max calls, or is older than
+            // caller_leave_s and isn't calling, walks back out and leaves (Escape)
+            bool leaving = calls >= Knobs.GetI("caller_calls_max", 2) || age > Knobs.Get("caller_leave_s", 150f);
+            if (leaving) { cState = 2; cT = 999f; }
+            if (cState == 2)
+            {
+                cT -= dt;
+                if (Flat(home - p).magnitude > 1.5f) Step(Flat(home - p).normalized, dt);
+                else if (leaving) { Escape(); return; }
+                if (cT <= 0f) { cState = 0; cRepick = 0f; }
+                return;
+            }
+            // walk to the spot (re-picked each second: walls and turrets can change)
+            cRepick -= dt;
+            if (!planted || cRepick <= 0f) { plantAt = PlantSpot(planted ? plantAt : p); planted = true; cRepick = 1f; }
+            var to = Flat(plantAt - p); float dist = to.magnitude;
+            if (dist < 0.6f)
+            {
+                cState = 1; cT = CallS;
+                Telemetry.Log("caller_plant", "from_base_m", Flat(p - BaseCentre).magnitude, "player_m", pd);
+                return;
+            }
+            var dir = to / dist;
+            float keep = Knobs.Get("caller_keepaway_m", 10f);
+            if (playerOk && pd < keep + 2f) // keep away from the player if it can: circle round them at caller_keepaway_m, back off inside it
+            {
+                var away = Flat(p - en.transform.position).normalized;
+                var tang = new Vector3(away.z, 0f, -away.x); if (Vector3.Dot(tang, dir) < 0f) tang = -tang;
+                float w = Mathf.Clamp01((keep + 2f - pd) / 2f);
+                if (Vector3.Dot(dir, -away) > 0f) dir = Vector3.Lerp(dir, tang, w); // only bend if it was heading toward the player
+                dir = (dir + away * Mathf.Clamp01((keep - pd) / keep) * 3f).normalized;
+            }
+            Step(dir, dt, Mathf.Min(1f, dist / Mathf.Max(0.01f, Speed * dt)));
+        }
+
+        // ---------------- E3f the ranged raider (working name; spec E3 §8, director yes 12-04, "start hard") ----------------
+        // Very slow (ranged_speed) and long range (ranged_range_m, past the pistol's 25 m and the turret's 18 m). Target: the
+        // player if in range, else the nearest turret, else the nearest building, else the engine. In range it stops, plants for
+        // ranged_plant_s (the tube rises, the muzzle glows), and lobs a shell (RangedShells) at where the target is NOW, every
+        // ranged_every_s. Inside ranged_min_m of the player it can't fire and backs off at ranged_back_speed, so you catch it.
+        public bool ranged;
+        int rState; float rT, rCd, rPick; Vector3 rAim; bool rAtPlayer, rBack; object rTarget; // rState: 0 move/stand, 1 planting
+        public bool Planting => ranged && rState == 1;
+        public int shotN; // the view plays the muzzle flash + smoke when this changes
+        Vector3? rFirstShotPlayerAt; // for ranged_killed: how far the player ran to get it
+        public bool BackingOff => ranged && rBack;
+
+        void RangedTick(Engineer en, bool playerOk, float pd, float dt)
+        {
+            var p = pos; bodyScale = Vector3.one; rBack = false;
+            float range = Knobs.Get("ranged_range_m", 38f), minR = Knobs.Get("ranged_min_m", 8f);
+            if (age > Knobs.Get("ranged_leave_s", 180f) && rState == 0) // a raid ends when its raiders are gone
+            {
+                if (Flat(home - p).magnitude > 1.5f) Step(Flat(home - p).normalized, dt); else Escape();
+                return;
+            }
+            rCd -= dt; rPick -= dt;
+            if (rState == 1)
+            {
+                Face(rAim); rT -= dt;
+                if (rT > 0f) return;
+                // fire at where the target is now (the player can't stand still)
+                Vector3 to = rAim;
+                if (rAtPlayer && playerOk) to = en.transform.position;
+                else if (rTarget is Building tb && tb.Alive) to = tb.Centre;
+                var from = p + Vector3.up * 2.4f + rot * Vector3.forward * 0.6f;
+                RangedShells.Fire(from, to, rAtPlayer); shotN++; Lunge(0.5f);
+                if (rAtPlayer && playerOk && !rFirstShotPlayerAt.HasValue) rFirstShotPlayerAt = en.transform.position;
+                rState = 0; rCd = Knobs.Get("ranged_every_s", 3.5f);
+                return;
+            }
+            // pick a target (every 0.5 s)
+            if (rPick <= 0f || rTarget == null)
+            {
+                rPick = 0.5f; rTarget = null; rAtPlayer = false;
+                if (playerOk && pd <= range) { rTarget = en; rAtPlayer = true; }
+                else
+                {
+                    Building best = null; float bd = float.MaxValue; bool bestTurret = false;
+                    foreach (var b in Grid.all)
+                    {
+                        if (b == null || b.wrecked || !b.Alive) continue;
+                        bool tu = IsTurret(b); float d = Flat(b.Centre - p).sqrMagnitude;
+                        if (tu && !bestTurret) { best = b; bd = d; bestTurret = true; continue; }
+                        if (tu == bestTurret && d < bd) { best = b; bd = d; }
+                    }
+                    if (best != null) rTarget = best;
+                }
+            }
+            Vector3 tp = rAtPlayer && playerOk ? en.transform.position : rTarget is Building tb2 ? tb2.Centre : BaseCentre;
+            float dist = Flat(tp - p).magnitude;
+            if (rAtPlayer && pd < minR) // too close to fire: back off (slowly; you catch it)
+            {
+                rBack = true;
+                var away = Flat(p - en.transform.position).normalized;
+                if (Free(p, away)) Step(away, dt);
+                else Face(en.transform.position);
+                return;
+            }
+            if (dist > range * 0.92f) { Step(Flat(tp - p).normalized, dt); return; } // walk in until well inside range
+            Face(tp);
+            if (rCd <= 0f) { rState = 1; rT = Knobs.Get("ranged_plant_s", 1f); rAim = tp; }
+        }
+
         // ---------------- hits, death, escape ----------------
         public void Hit(float dmg, Vector3 dir)
         {
             if (dead) return;
+            if (Calling) dmg *= Knobs.Get("caller_call_dmg_mult", 1.5f); // E3e: planted and calling, its core is open
             hp -= dmg;
             Provoke(true); // E1
             view.Flash();
-            if (!brute && !Pouncing) { var push = Flat(dir).normalized * Knobs.Get("fight_hit_push_m", 0.12f); pos += push; prevPos += push; }
+            if (ranged) { } // heavy: a round doesn't shove it
+            else if (caller) { if (!Calling) { var push = Flat(dir).normalized * Knobs.Get("fight_hit_push_m", 0.12f); pos += push; prevPos += push; } }
+            else if (!brute && !Pouncing) { var push = Flat(dir).normalized * Knobs.Get("fight_hit_push_m", 0.12f); pos += push; prevPos += push; }
             else if (chargeT <= 0 && tellT <= 0 && !fleeing && hp > 0)
             {
                 float tell = Gleaner.TellS;
@@ -600,6 +787,29 @@ namespace GrandEngine
             if (dead || view == null) return;
             var p = view.transform.position; // where the player saw it die
             Fight.ReleasePounce(view);
+            if (ranged)
+            {
+                // E3f: no ore (it carries none); a fat burst. ran_m = how far the player went from where its first shell found them.
+                var en0 = Engineer.I;
+                float ran = rFirstShotPlayerAt.HasValue && en0 ? Flat(en0.transform.position - rFirstShotPlayerAt.Value).magnitude : -1f;
+                Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
+                Sfx.Die(true);
+                Gibs(p + Vector3.up * 0.8f, 9, 0.25f, new Color(0.26f, 0.24f, 0.2f), 4f, 4f);
+                Telemetry.Log("ranged_killed", "ran_m", ran, "shots", shotN, "age_s", age);
+                Remove(); return;
+            }
+            if (caller)
+            {
+                // E3e: killed before its call got through: the next raid is smaller. No ore (it carries none).
+                bool before = cState != 2;
+                if (before) Fight.CallerNext *= Knobs.Get("caller_kill_next_mult", 1f);
+                Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
+                Sfx.Die(false);
+                Gibs(p + Vector3.up * 1f, 6, 0.2f, new Color(0.3f, 0.3f, 0.28f), 4f, 4f);
+                Telemetry.Log("caller_killed", "into_call_s", cState == 1 ? CallS - cT : -1f, "state", cState == 0 ? "walking" : cState == 1 ? "calling" : "after", "next_mult", Fight.CallerNext);
+                if (before && !Mathf.Approximately(Fight.CallerNext, 1f)) Fight.Note($"CALLER down" + (cState == 1 ? $" {CallS - cT:0.0} s into its call" : " before it called") + $": the next raid x{Fight.CallerNext:0.00}");
+                Remove(); return;
+            }
             if (hunter)
             {
                 // a hard crack and a short burst; no ore. The heat it stole goes back to the engine: a little Power Stroke charge.
