@@ -195,3 +195,13 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
   - B: Home on an outer port; play grows in rings toward the core.
   - C: Home on the hub, but the crater is offset toward one burst arm, so the rim is near on one side.
 - Lead's pick: C. Waiting on the director.
+
+## Director picked world layout C; full world sketch drawn (ideation, not locked)
+- Layout C: Home on the hub of the buried plus-shaped God Engine; the crater is centred on the burst east cylinder (= the Deep); the near rim is to the west.
+- Mapped onto it:
+  - Side 1 = south arm; Side 2 = west arm (the Drive End, "the crank comes out on the west") running to the near rim: where the Prologue fall happens and where the climb out ends Side 2.
+  - The region bands become Home, then the Outskirts, then the Wilds, then the Deep (the burst cylinder).
+  - Frozen coolant rivers drain to the burst. Facing temples sit on the rim. Raids come from the burst side.
+  - Outside the rim: the nomad trail and the Side 3 camps (the uncle comes from them in Side 4). The Cold Smoke surrounds everything; the R1 far God Engines stand in it.
+- Proposal: the crater rim IS "the barrier" (ch4 GAP 7, the cliff option).
+- Open: ring-0/court numbers unchanged; the court's 4 faces now map onto the 4 arms.
