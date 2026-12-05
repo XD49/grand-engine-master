@@ -187,3 +187,11 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - The ancient landmarks are God Engine parts sticking out of the ground, laid out with radial symmetry.
 - Father: NO death. The director doesn't want the player to hate the character before play starts. The Lead offered alternatives.
 - Lead sketch v2: the God Engine as a giant plus, the same shape as our relic. Each arm has 4 cylinder heads (the landmarks) and a starter port at its outer end. Home sits on the east port; the other 3 ports remain.
+
+## Director, crater idea round 3 (ideation, not locked)
+- Family: he picked C (the secret engine ally), but as our BROTHER rather than the father. Not a major character, but he stands up for us. The uncle stays the tribe leader.
+- World question: how do a round world and an off-axis plus engine fit together? The Lead drew 3 options:
+  - A: the God Engine directly below Home; 4 faces = 4 arms = 4 sides.
+  - B: Home on an outer port; play grows in rings toward the core.
+  - C: Home on the hub, but the crater is offset toward one burst arm, so the rim is near on one side.
+- Lead's pick: C. Waiting on the director.
