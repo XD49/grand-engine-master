@@ -114,3 +114,7 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - coder2/swarm-behaviour febfa433 -> main e001fcc1 (swarm v02, living shield, Fight Gym only).
 - Next: Coder 1 re-tests main, then C4 + D3 with row 2 (coder1/c4-d3). Coder 2: Knocker v2 in the Fight Gym (coder2/knocker-v2).
 - Flag: raid 1 is lost in every bot run.
+
+## 15:57 Storyline board spread out + plain words
+- The director said the cards were too close to move, and the codes (e.g. "M3.4 Far sim sleep/wake / C1 · L · ← M3.2") were unreadable.
+- Spread out: ~120 px between cards, 500 px between rows. Each mechanic card now reads in plain words: a title, one line on what it is, "Who designs", "Coder work" in days, and "Needs first" with the names of the other cards. The M code is kept small at the bottom. The how-to-read note is in plain words too. Same link.
