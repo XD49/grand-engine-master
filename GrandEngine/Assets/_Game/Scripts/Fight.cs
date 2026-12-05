@@ -155,9 +155,10 @@ namespace GrandEngine
         public static void Flash(string s, Color c) => EngineCore.I?.Flash?.Invoke(s, c);
         public static void Note(string s) => OnNote?.Invoke(s);
 
+        public static bool Quiet; // Fight Gym: no raids (set after Make; Make clears it)
         public static void Make()
         {
-            On = false; IsoCamera.Mode = ViewMode.Third; Aiming = false; Blend = 1; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
+            Quiet = false; On = false; IsoCamera.Mode = ViewMode.Third; Aiming = false; Blend = 1; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
             TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
@@ -187,7 +188,7 @@ namespace GrandEngine
                 if (!On) { On = true; if (!IsoCamera.Third) { IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; } if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
             }
             Blend = Mathf.MoveTowards(Blend, IsoCamera.Third ? 1f : 0f, Time.unscaledDeltaTime / SwitchTime);
-            bool look = IsoCamera.Third && !(IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off) && !modal && !Hud.WindowOpen && Application.isFocused; // the camera's mouse-look
+            bool look = IsoCamera.Third && !(IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off) && !modal && !Hud.WindowOpen && !FightGym.PanelOpen && Application.isFocused; // the camera's mouse-look
             bool armed = look && On; // the gun: aim, reload, fire
             var want = look ? CursorLockMode.Locked : CursorLockMode.None;
             if (Cursor.lockState != want) { Cursor.lockState = want; Cursor.visible = !look; }
@@ -212,6 +213,7 @@ namespace GrandEngine
 
             T += dt;
             BreachCool = Mathf.Max(0, BreachCool - dt);
+            if (Quiet) return; // Fight Gym: the gun, look and reload run; no director, waves, nests or spawns
             Director.Tick(dt); // item 2: decides when a raid comes and how big
             TellTick();
             WaveTick();
@@ -749,7 +751,8 @@ namespace GrandEngine
             dir = Spread(dir); // sys-fight-numbers-v1: 2 deg half-cone; the bot's shots spread the same
             var end = from + dir * range;
             bool hitOne = false;
-            if (Physics.Raycast(from, dir, out var hit, range, ShotMask, QueryTriggerInteraction.Ignore))
+            int si = Swarm.Ray(from, dir, range, out float sd); // swarm spike: plain-data Swarmlings have no colliders
+            if (Physics.Raycast(from, dir, out var hit, si >= 0 ? sd : range, ShotMask, QueryTriggerInteraction.Ignore))
             {
                 end = hit.point;
                 float dmg = GunDamage * Falloff(hit.distance);
@@ -762,6 +765,7 @@ namespace GrandEngine
                 }
                 else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(dmg, true); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; } }
             }
+            else if (si >= 0) { end = from + dir * sd; Swarm.Hit(si, GunDamage * Falloff(sd), dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; }
             if (raidLive) { rShots++; if (hitOne) rHits++; }
             Tracer.Make(muzzle, end);
             Sfx.Shot();

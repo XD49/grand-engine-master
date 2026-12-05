@@ -6,7 +6,7 @@ namespace GrandEngine
     // Test maps plan phase 1 (studio-board/test-maps-plan.html): F1 opens the "Test maps" menu in the normal build.
     // Game = the normal map (Bootstrap.Build), Gym = the bench stations (GymScene). Playground and Zoo come later.
     // Both maps are built in code into the same Graybox scene, like Shift.Restart does, so no scene file is needed.
-    public enum TestMap { Game, Gym }
+    public enum TestMap { Game, Gym, FightGym }
 
     public class TestMapsMenu : MonoBehaviour
     {
@@ -45,14 +45,14 @@ namespace GrandEngine
             Deposit.All.Clear();
             In.FakeClear();
             foreach (var go in SceneManager.GetActiveScene().GetRootGameObjects()) Destroy(go);
-            GymScene.Build();
+            if (map == TestMap.FightGym) FightGym.Build(); else GymScene.Build();
         }
 
         void OnGUI()
         {
             if (!Open) return;
             GUI.depth = -100;
-            float s = Mathf.Max(1f, Screen.height / 1080f), w = 340 * s, h = 250 * s;
+            float s = Mathf.Max(1f, Screen.height / 1080f), w = 340 * s, h = 298 * s;
             var r = new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
             GUI.Box(r, ""); GUI.Box(r, "");
             var title = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(24 * s), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
@@ -63,6 +63,8 @@ namespace GrandEngine
             if (GUI.Button(new Rect(bx, y, bw, bh), (Current == TestMap.Game ? "> " : "") + "Game  (the normal map)", btn)) Load(TestMap.Game);
             y += bh + 8 * s;
             if (GUI.Button(new Rect(bx, y, bw, bh), (Current == TestMap.Gym ? "> " : "") + "Gym  (G1 Rev Bench)", btn)) Load(TestMap.Gym);
+            y += bh + 8 * s;
+            if (GUI.Button(new Rect(bx, y, bw, bh), (Current == TestMap.FightGym ? "> " : "") + "Fight Gym  (raiders + swarm)", btn)) Load(TestMap.FightGym);
             y += bh + 8 * s;
             GUI.enabled = false;
             GUI.Button(new Rect(bx, y, bw / 2f - 4 * s, bh), "Playground", btn);
