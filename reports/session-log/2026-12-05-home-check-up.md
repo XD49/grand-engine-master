@@ -181,3 +181,9 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - Teacher = the Master's father (the leader's brother, "the greatest guy"); he dies protecting him in the ambush. The man at the end ("You don't know what you've done") = the uncle, the tribe leader.
 - Lead drew a plan-view sketch in chat: Cold Smoke edge > crater rim > God Engine core at the centre; Home inside the NE rim with a forest ring; the fall off the rim cliff from the nomad trail; frozen rivers running to the core; Side 2 climb-out through a SE rim gap.
 - Lore change if he approves: R2 "the Sleeper under Home" moves to the crater centre. Waiting on his answers; no briefs sent.
+
+## Director, crater idea round 2 (ideation, not locked)
+- The God Engine is buried under the whole crater, which is why the map is round. Sides 1 and 2 are played inside the crater. Climbing out is the reward at the end of Side 2. Side 3 goes beyond the rim to where the nomads still live, which gives the settlements.
+- The ancient landmarks are God Engine parts sticking out of the ground, laid out with radial symmetry.
+- Father: NO death. The director doesn't want the player to hate the character before play starts. The Lead offered alternatives.
+- Lead sketch v2: the God Engine as a giant plus, the same shape as our relic. Each arm has 4 cylinder heads (the landmarks) and a starter port at its outer end. Home sits on the east port; the other 3 ports remain.
