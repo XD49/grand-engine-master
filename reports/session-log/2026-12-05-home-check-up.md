@@ -320,3 +320,7 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 
 ## 21:35 - Trains and raids: director picks A (ideation)
 - A: raiders don't hunt trains; a stopped train near a fight or after hitting a pack can be hit. Plus the director's twist: when the PLAYER rides, enemies target the player a little more (not the train). Lead view: good; bigger notice radius while riding, the damage goes to the player not the wagons, so the line stays whole. Asked: a gun seat on the train? Not locked.
+
+## 21:45 - Gun seats + attackable ridden wagon (director idea, ideation)
+- Gun seats on trains, for co-op friends too: ride and mow down hordes.
+- Enemies attack the WAGON the player rides (not empty trains), so riders armour that wagon. First trip you may lose it; next time you protect it more. Lead view: good fit with "make it hard"; asked what is lost when the ridden wagon dies. Not locked.
