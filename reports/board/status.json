@@ -3,7 +3,7 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Final push v02 done: Ladle IN, live base, red-line = 10 s window after the fill (GM)",
+      "doing": "Storyline v07 matched (GM folded in raid clock, train chase, Tender window, vault run)",
       "waiting": "nothing; free for the next job",
       "blocked": ""
     },
@@ -15,13 +15,13 @@
     },
     {
       "dept": "art",
-      "doing": "Enemy family v02 (Swarf shavings, 14 m Founder, Kindler hound, own train at the Tender, Old Knocker 1.4x, new names) in reports/explore/enemies/; sent to the Lead",
+      "doing": "Witness/Governor silhouettes v01: 3 directions on one sheet (1 Codex run), pick A Flyball; sent to the Lead",
       "waiting": "Lead: go + the GM's scene briefs (reports/explore/GM - Story pictures match v01.md)",
       "blocked": ""
     },
     {
       "dept": "sound",
-      "doing": "Track 3 clips delivered: gun, hit, die, mining in ArtSource/Sound/EngineSet/",
+      "doing": "Wrote reports/explore/Sound - Enemy family and final push v01.md (proposal, nothing rendered), uncommitted",
       "waiting": "Coder A/B switch; licence proof for stock sounds",
       "blocked": ""
     },
@@ -33,14 +33,14 @@
     },
     {
       "dept": "level",
-      "doing": "Gun turret s0 grey box v01 + pads card done (2x2, TUR_Pivot/TUR_Muzzle/TUR_AmmoIn empties, FBX); F4 + engine pads PROPOSED",
-      "waiting": "Lead commit; director: pad positions, gym sketch Qs, raider names, landmarks v1",
+      "doing": "World map v03 (the map is one Engine) + Final push arena v01 (lever on the engine top, run table) in reports/explore/level/",
+      "waiting": "Lead commit; director: lever on the engine top (A) vs S Pulpit (B); turret pads; gym Qs; landmarks v1 rings vs map v03",
       "blocked": ""
     },
     {
       "dept": "ui",
-      "doing": "C4 v05 decided 15:20 (row 2 pre-filled, iso only); §10 marked",
-      "waiting": "Lead commit",
+      "doing": "Look pass v03 done: D1 Instruments + D2 Carved + comparison sheet (pick D1)",
+      "waiting": "Director pick at 13:00 via the Lead",
       "blocked": ""
     }
   ]
