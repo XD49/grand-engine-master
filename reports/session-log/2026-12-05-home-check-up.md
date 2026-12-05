@@ -126,3 +126,11 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
   - P2 (~2 days): 40-slot pack + C6; Coder 2 plugs in the gun as an item.
   - P3 (~1 day): D3 tray fill.
 - P1 approved. The Smelter slot shows a dimmed 0 for the try.
+
+## 16:07 Knocker v2 in the Gym (Coder 2)
+- coder2/knocker-v2 695f83a2 (from e001fcc1): tests 60/0, tutorial PASS, Gym-only (F4 row "knocker v2"); the live Knocker keeps the 0.6 s tell. Report: reports/Coder 2 - Knocker v2 gym v01.md.
+- Sent to QA (Playtester PC1); merge only on a QA pass.
+- Lead calls: the 1.2 s knockdown hook stays out of the shared Engineer file. Coder 2 sends the one line it needs, and Coder 1 adds it after C4 P1. Sound/VFX placeholders are OK. Next for Coder 2: a Gym row with a real grid turret, to test the charge at a turret.
+- Systems (fight specs): spec v02. The punish window comes out ~2.9 s vs the spec's 2.4 (8 m overshoot at 10 m/s²), so Systems picks the numbers. Also the knob rename: cone_min/max_m 6/26, run_m 30.
+- Coder 1 is on C4 P1. The Lead restarted the inbox watcher (it was started before the chat was cleared).
+- Coder 2's approved queue is nearly empty after this. The PA was told so it can bring the director the next plan.
