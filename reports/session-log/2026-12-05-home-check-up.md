@@ -145,3 +145,4 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - 23 gap cards (red outline): 17 with no gameplay design, 6 partly designed. Biggest: the Hands, keeping people alive, the Line, outposts, the Deep. Side 1 is nearly all designed.
 - Four open questions on the board with grey guesses (length, the end of Side 1, the Fighting/Raid split, the prologue played or a film).
 - The coders carry on with the approved M1 work (not scrapped; the director's restart is the story plan).
+- 16:15 Coder 2 Knocker v2 pass 2 is 363c104f: spec v02 knobs (window 2.4 s), the knockdown hook on Coder 2's side, a grid-turret Gym row (the charge at a turret is verified; line-of-sight bug fixed). QA re-pointed to 363c104f. **Queued for Coder 1 after C4 P1:** Engineer.cs Move() first line -> ar m = RevLock || Raider.KnockedDown(id) ? Vector2.zero : In.Move();. Coder 2's approved queue is empty; the next plan comes via the PA.
