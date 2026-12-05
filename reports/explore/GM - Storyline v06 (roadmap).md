@@ -59,13 +59,13 @@ Systems owns every number here. The Coder's weeks need a fresh count, because th
 ### Side 4 (17:00-24:00): ALL OF IT, OPTIMISED — *doubt*
 | Layer | Its progression | What it needs from outside | Places and their story |
 |---|---|---|---|
-| **Factory** | Primer T4 (Flask = 2 Copper bar + 1 Steel bar; reach 2.5 km) → Face Fittings → the Deep Pry bar (face 4) → the final push | a **Turnover part** from each arm end's vault; the **Deep Pry bar** (1 Heavy Pry bar + 6 Bronze + 10 Nickel) | the floor rings (the picture clears from the frost) |
+| **Factory** | Primer T4 (Flask = 2 Copper bar + 1 Steel bar; reach 2.5 km) → Face Fittings → the Deep Pry bar (face 4) → the final push | a **Turnover part** from each arm end's vault; the **Deep Pry bar** (1 Heavy Pry bar + 6 Bronze + 30 Steel bar) | the floor rings (the picture clears from the frost) |
 | **Distance** | four Lines planned with the rail planner; the Hands raise the Fittings; bulk comes in by train | — | the uncle's hold (blocks one arm end) |
 | **Expedition** | the four arm ends (any order, no two alike) → deep trips of 15-20 min → the Deep by gun wagon on a fixed track | Bronze below ground, from the Deadblock's Deep kin | the Great Grille, the Crushed Gate, the Drive Shaft, the Stack Field; the Deep and the Burnout wall |
 | **Raids** | each stroke: raids +1 size, Wakes flare, the Smoke steps in; between strokes the Smoke creeps over unclaimed Wakes; the final push (360 s, 12 pushes) | — | the Cold Blocks shrinking; the Witness in the Smoke |
 
 ### The materials (25), from Systems' pass, by where you meet them
-- **Home raws:** Iron, Copper, Coal, Wood (the fuel is called Kindling).
+- **Home raws:** Iron, Copper, Coal, Firewood.
 - **Outside raws:** Graphite (Side 2), Stone (Side 2), Pitch (Side 2), Nickel (Side 3).
 - **Drops:**
   - Gudgeon pin, from Knockers (S2);
@@ -81,7 +81,7 @@ Systems owns every number here. The Coder's weeks need a fresh count, because th
 |---|---|---|---|
 | Pry bar | 6 Gudgeon pin + 10 Iron bar + 4 Gear | face 2 | ~6:00 |
 | Heavy Pry bar | 1 Pry bar + 4 Crank pin + 20 Steel bar | face 3 (a second one opens the silent door) | ~10:30 |
-| Deep Pry bar | 1 Heavy Pry bar + 6 Bronze + 10 Nickel | face 4 | ~22:25 |
+| Deep Pry bar | 1 Heavy Pry bar + 6 Bronze + 30 Steel bar | face 4 | ~22:25 |
 
 **Cut:**
 - the three end stones (Rime glass, Spall iron, Ash salt);
@@ -101,7 +101,7 @@ Systems owns every number here. The Coder's weeks need a fresh count, because th
 
 **Home:**
 - always on the map;
-- a **compass strip** appears only outside the warm ring, with a Home tick, its distance in metres, and your pins.
+- a **compass strip** appears only outside the warm ring, with a Home **direction** tick (no number; metres only as an accessibility option) and your pins. You judge the distance against the COLD timer yourself.
 
 **The world leads you home:**
 - **The beat.** The engine's beat carries ~600 m. It's the same beat the Knockers knock to.
@@ -249,7 +249,7 @@ Systems owns every number here. The Coder's weeks need a fresh count, because th
 
 - **S2.1 · THEREFORE · Trip 1: Graphite by hand** — PLAYING (on foot, 5-8 min) — ~4:45.
   - Do:
-    - cross the warm edge and the **compass strip** appears: a Home tick, its metres climbing;
+    - cross the warm edge and the **compass strip** appears: a Home tick behind you;
     - ~350 m out, past your shafts' reach, black glitter in the snow;
     - **drop your first pin**;
     - mine by hand; a full pack slows you;
@@ -345,7 +345,7 @@ Systems owns every number here. The Coder's weeks need a fresh count, because th
   - [factory: Spirit T3]
 - **S2.18 · BUT · The Heavy Pry bar** — PLAYING (hunt, fight) — 10:00-10:30.
   - The third face won't take a Pry bar. The recipe plate shows the **Heavy Pry bar**: 1 Pry bar + **4 Crank pins** + 20 Steel bar.
-  - Do: Crank pins come from **Old Knockers**, bigger and slower, which live in the Wilds and at Sumps left alone for hours. You hunt the warm old stones you know; the farthest is the **rim Stack**, set into the crater wall, within Spirit range. Inside, a dead piston lift.
+  - Do: Crank pins come from **Old Knockers**, bigger and slower, which live in the Wilds and at Sumps left alone for hours; you find them by a slower, deeper knock heard from ~500 m. You hunt the warm old stones you know; the farthest is the **rim Stack**, set into the crater wall, within Spirit range. Inside, a dead piston lift.
   - Feel: dread you chose.
   - [expedition]
 - **S2.19 · THEREFORE · The climb-out** — MIXED (ride the lift) — 10:50.
@@ -435,7 +435,7 @@ Systems owns every number here. The Coder's weeks need a fresh count, because th
   - See/hear: watch his lamp go into the fog; at dawn the gate is open; nobody says why.
   - Feel: gratitude, not knowing.
 - **S4.11 · BUT · The fourth face won't take it** — PLAYING — ~21:40.
-  - A Heavy Pry bar snaps on the fourth face's seal. The recipe plate shows the **Deep Pry bar**: 1 Heavy Pry bar + 6 **Bronze** + 10 Nickel.
+  - A Heavy Pry bar snaps on the fourth face's seal. The recipe plate shows the **Deep Pry bar**: 1 Heavy Pry bar + 6 **Bronze** + 30 Steel bar.
   - Do: you put it together yourself:
     - Bronze comes from the Deadblock, and the Deadblock came **up** out of a pit (tell 4);
     - the tracks in the pits go **down** (tell 3);
@@ -605,12 +605,12 @@ Systems owns every number here. The Coder's weeks need a fresh count, because th
 ---
 
 ## 6. Still open (one list)
-1. **Bronze before the Deep:** if the Deadblock drops 1-3 per kill, a strong player can skip the Deep. **GM proposal:** surface Bronze is capped at 3 before S4.11, so everyone goes down. (This is a question for Systems.)
+1. **Bronze before the Deep: settled with Systems.** The Deadblock drops 1 per kill and only 2-3 roam before S4.11, so surface Bronze tops out at 3. The Deep Pry bar needs 6, so everyone goes down. (Remove from open once the Lead agrees.)
 2. **Systems' four questions. GM answers:**
    - renames yes (Stone, Gudgeon pin, Crank pin, Spark plug, Camshaft, Ammo clip);
    - vaults give the Turnover part directly: yes;
    - the Old Knocker as a scaled Knocker (no new art): yes;
-   - the compass shows Home in **metres**: yes (the whiteout is the hard version).
+   - compass: Home **direction** only, metres as an accessibility option (the Lead's call on Systems v02).
 3. **The Witness:** option A, silhouette only (the Lead's pick), unless the director overrules.
 4. **The Coder needs a fresh cost count** now that the settlement is parked, and with the compass, pins and way lamps added.
 5. **Carried:** the map v02 redraw (arm-end directions); whether the uncle's hold still blocks one end now that there are no Terms (GM: yes, as story only).
