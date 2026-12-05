@@ -218,3 +218,6 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - Zone streaming, saves and co-op don't care about the origin.
 - Float precision: the farthest point is ~3.9 km at a 5 km world, which is fine. Shift the origin only if the world grows past 6-8 km.
 - Risks: the lopsided world (short west, long east travel and raid times); arm lengths differ, so set per-arm values; test several seeds so the west side fits ring 1-2 veins.
+
+## World plans A and B drawn (ideation)
+- The director asked to see B, then A (the Grand Engine at the centre). reports/explore/Lead - World plan A v01.png and B v01.png sent, next to C v01. Nothing locked.
