@@ -136,6 +136,7 @@ namespace GrandEngine
             Finished = true;
             StopAllCoroutines(); In.FakeClear(); Time.timeScale = 1f;
             var sh = Shift.I;
+            Note($"BOT FIGHT: priority targets (Caller/ranged) {priorityPicks}, Swarmling turns {swarmTurns}, Swarm kills {Swarm.Kills}");
             if (Continuous) { forgedTotal = E.SmeltBars; Note($"SMELTER: ships {E.SmeltShips}, melts {E.SmeltMelts}, bars {E.SmeltBars}, coal {E.SmeltCoal}, cranks {cranks} ({(cranks > 0 ? crankTaps / cranks : 0)} taps, {(cranks > 0 ? crankSecs / cranks : 0):0} s each), stage now {E.Stage}"); }
             Note($"FINISH at {GT / 60f:0.0} min: stage {sh.index + 1}, shipped {sh.shipped}/{sh.quota}, research {Tech.Done.Count}/{Tech.Nodes.Length}, labs {Lab.Working}, engine level {EngineTree.Level} (nodes {EngineTree.Taken.Count}, cores {EngineTree.CoresThisRun}), burns {burns} (ships {ships}, flameouts {flameouts}, meltdowns {meltdowns}), bars forged {forgedTotal}, shifts short/clean/perfect/over {shiftCounts[0]}/{shiftCounts[1]}/{shiftCounts[2]}/{shiftCounts[3]}, built: {string.Join(", ", built)}, place fails {placeFails}, teleports {teleports}, integrity {GameState.Integrity:0}");
             Note(Pacing.PaceLine());
@@ -1081,11 +1082,40 @@ namespace GrandEngine
 
         // ---------------- fighting (v8 slice 2) ----------------
         public int defends;
+        // Lead 12-05 fight rule: hunt Callers and ranged raiders first (within bot_priority_m, past the plain range), else the nearest
+        public int priorityPicks, swarmTurns;
+        static bool Priority(Gleaner g) => g && g.r != null && (g.r.caller || g.r.ranged);
         Gleaner Nearest(float range)
         {
-            Gleaner best = null; float bd = range * range;
-            foreach (var g in Gleaner.All) { if (!g) continue; var d = g.transform.position - P; d.y = 0; if (d.sqrMagnitude < bd) { bd = d.sqrMagnitude; best = g; } }
+            Gleaner best = null, pri = null; float bd = range * range, pr = Mathf.Max(range, Knobs.Get("bot_priority_m", 45f)), pd = pr * pr;
+            foreach (var g in Gleaner.All)
+            {
+                if (!g) continue; var d = g.transform.position - P; d.y = 0; float sq = d.sqrMagnitude;
+                if (Priority(g) && sq < pd) { pd = sq; pri = g; }
+                if (sq < bd) { bd = sq; best = g; }
+            }
+            if (pri) { if (pri != lastPri) { lastPri = pri; priorityPicks++; } return pri; }
             return best;
+        }
+        Gleaner lastPri;
+        // Lead 12-05: turn on Swarmlings in reach (they bite): aim at the nearest one inside bot_swarm_reach_m, backing off if it's on us.
+        // Swarmlings are plain data (Swarm.Pos), so the aim key is the Swarmling's slot.
+        int NearSwarm(float reach)
+        {
+            int best = -1; float bd = reach * reach;
+            for (int i = 0; i < Swarm.Count; i++) { var d = Swarm.Pos[i] - P; d.y = 0; if (d.sqrMagnitude < bd) { bd = d.sqrMagnitude; best = i; } }
+            return best;
+        }
+        bool SwarmFirst()
+        {
+            if (En.Dead) return false;
+            int i = NearSwarm(Knobs.Get("bot_swarm_reach_m", 7f));
+            if (i < 0) return false;
+            if (!(aimAt is int k && k == i)) swarmTurns++;
+            AimAt(i, Swarm.Pos[i], 0.3f);
+            var d = Swarm.Pos[i] - P; d.y = 0;
+            In.FakeMove = d.magnitude < 2.5f ? ToInput(-d.normalized) : Vector2.zero;
+            return true;
         }
         // ---- Build A item 6: fight like a person, in Fight mode, with aim error ----
         // A new target takes a reaction time. The aim starts a few degrees off and settles while you track;
@@ -1097,18 +1127,18 @@ namespace GrandEngine
         static float AimErrStartNow => Mathf.Max(AimErrStart, AimErrFloor);
         public const float AimErrStart = 7f, AimSettle = 0.8f, AimLag = 0.12f, AimWalkErr = 1.5f, TurnRate = 540f;
         public int shots, hits;
-        Component aimAt; float aimT; Vector2 aimBias; Vector3 aimLast, aimVel;
+        object aimAt; float aimT; Vector2 aimBias; Vector3 aimLast, aimVel;
 
         void EnterFight() { if (!Fight.On) In.FakeTap(K.Fight); }
         void LeaveFight() { if (Fight.On) In.FakeTap(K.Fight); aimAt = null; IsoCamera.Mode = ViewMode.Build; } // part 2: holstering stays in Third; the bot goes back to Build (its B)
 
         // Turn toward g and fire when settled enough. Call once a frame while fighting.
         void AimAndFire(Gleaner g) { if (g) AimAt(g, g.transform.position, g.brute ? 1f : 0.6f); }
-        void AimAt(Component g, Vector3 gp, float up)
+        void AimAt(object g, Vector3 gp, float up)
         {
-            if (!g || En.Dead) return;
+            if (g == null || (g is Object uo && !uo) || En.Dead) return;
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
-            if (g != aimAt) { aimAt = g; aimT = 0; aimBias = Random.insideUnitCircle * AimErrStartNow; aimLast = gp; aimVel = Vector3.zero; }
+            if (!Equals(g, aimAt)) { aimAt = g; aimT = 0; aimBias = Random.insideUnitCircle * AimErrStartNow; aimLast = gp; aimVel = Vector3.zero; }
             aimT += dt;
             aimVel = Vector3.Lerp(aimVel, (gp - aimLast) / dt, 1f - Mathf.Exp(-8f * dt)); aimLast = gp;
             float k = Mathf.Clamp01(aimT / AimSettle);
@@ -1142,11 +1172,12 @@ namespace GrandEngine
             while (t < maxT)
             {
                 if (En.Dead) { In.FakeMove = Vector2.zero; break; }
+                if (SwarmFirst()) { t += Time.deltaTime; yield return null; continue; }
                 var g = Threat();
                 if (!g) break;
                 var d = g.transform.position - P; d.y = 0;
                 float m = d.magnitude;
-                In.FakeMove = m > 9f ? ToInput(d.normalized) : m < 4f ? ToInput(-d.normalized) : Vector2.zero;
+                In.FakeMove = m > (Priority(g) ? Fight.GunRange * 0.7f : 9f) ? ToInput(d.normalized) : m < 4f ? ToInput(-d.normalized) : Vector2.zero;
                 BotStrike(g);
                 AimAndFire(g);
                 t += Time.deltaTime;
@@ -1170,11 +1201,13 @@ namespace GrandEngine
             while ((Fight.Telling || Fight.RaidLive || Threat() != null) && t < 300f)
             {
                 if (En.Dead) { In.FakeMove = Vector2.zero; t += Time.deltaTime; yield return null; continue; }
+                if (SwarmFirst()) { t += Time.deltaTime; yield return null; continue; }
                 var g = Nearest(30f);
                 if (g)
                 {
                     var d = g.transform.position - P; d.y = 0; var home = spot - P; home.y = 0;
-                    In.FakeMove = d.magnitude < 4f ? ToInput(-d.normalized) : home.magnitude > 8f ? ToInput(home.normalized) : Vector2.zero;
+                    bool hunt = Priority(g) && d.magnitude > Fight.GunRange * 0.7f && home.magnitude < Knobs.Get("bot_hunt_leash_m", 30f);
+                    In.FakeMove = d.magnitude < 4f ? ToInput(-d.normalized) : hunt ? ToInput(d.normalized) : home.magnitude > 8f ? ToInput(home.normalized) : Vector2.zero;
                     BotStrike(g); AimAndFire(g);
                 }
                 else { var home = spot - P; home.y = 0; In.FakeMove = home.magnitude > 2f ? ToInput(home.normalized) : Vector2.zero; }
@@ -1222,6 +1255,7 @@ namespace GrandEngine
             float t = 0, give = 180f;
             while (t < give && Nest.I && !En.Dead)
             {
+                if (SwarmFirst()) { t += Time.deltaTime; yield return null; continue; }
                 var g = Nearest(11f);
                 if (g) { BotStrike(g); AimAndFire(g); var dg = g.transform.position - P; dg.y = 0; In.FakeMove = dg.magnitude < 4f ? ToInput(-dg.normalized) : Vector2.zero; }
                 else
@@ -1270,6 +1304,7 @@ namespace GrandEngine
             while (Fight.Breaching && t < 240f)
             {
                 if (En.Dead) { In.FakeMove = Vector2.zero; yield return null; t += Time.deltaTime; continue; }
+                if (SwarmFirst()) { t += Time.deltaTime; yield return null; continue; }
                 var g = Nearest(40f);
                 if (g)
                 {
