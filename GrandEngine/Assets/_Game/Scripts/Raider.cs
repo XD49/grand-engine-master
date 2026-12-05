@@ -68,6 +68,10 @@ namespace GrandEngine
         float BaseHp => ranged ? Knobs.Get("ranged_hp", 15f) : caller ? Knobs.Get("caller_hp", 12f) : brute ? Knobs.Get("fight_knocker_hp", 12f) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
         float Speed => ranged ? (rBack ? Knobs.Get("ranged_back_speed", 1.5f) : Knobs.Get("ranged_speed", 1.5f)) : caller ? Knobs.Get("caller_speed", 3f) : hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
         float HitDmg => (brute ? Knobs.Get("fight_knocker_hit", 35f) : Knobs.Get("fight_siphon_hit", 25f)) * HitMult;
+        // Knocker size (director 12-05): the model is fight_knocker_model_m tall (5.4) and plays like it. Reach, lunge, the
+        // collider and the smash range scale by this over the 2.2 m it was tuned at. 1 for the grey box (fight_knocker_model 0).
+        public static float KnockerK => Knobs.Get("fight_knocker_model", 1f) >= 1f ? Mathf.Max(0.5f, Knobs.Get("fight_knocker_model_m", 5.4f) / 2.2f) : 1f;
+        float SizeK => brute ? KnockerK : 1f;
         float SwingS => brute ? Knobs.Get("fight_knocker_swing_s", 1.4f) : Knobs.Get("fight_siphon_swing_s", 1f);
         float windT = -1f, windS = 0.3f, backT; bool winding; // Siphon strike: wind-up (the tell; -1 = none), then back off and come again
         public bool Winding => winding;
@@ -157,7 +161,7 @@ namespace GrandEngine
                 backT = 0f;
             }
             // the strike: a short wind-up (crouch + lunge back, the tell), then the hit if the Driver is still in reach
-            float reachM = brute ? 2.3f : 1.5f;
+            float reachM = brute ? 2.3f * KnockerK : 1.5f;
             if (winding)
             {
                 windT -= dt; Face(playerOk ? en.transform.position : p + rot * Vector3.forward);
@@ -169,7 +173,7 @@ namespace GrandEngine
                     if (windT > 0f) return;
                 }
                 winding = smashHit = false; windT = -1f; view.SetTell(false); bodyScale = Vector3.one; actT = SwingS; Lunge(animated ? 0f : 1f); Sfx.Bite();
-                if (playerOk && pd < Knobs.Get(brute ? "fight_knocker_lunge_m" : "fight_siphon_lunge_m", brute ? 3f : 2.2f)) { en.Hurt(HitDmg); Telemetry.Log("raider_hit", "kind", brute ? "knocker" : "siphon", "dmg", HitDmg); }
+                if (playerOk && pd < Knobs.Get(brute ? "fight_knocker_lunge_m" : "fight_siphon_lunge_m", brute ? 3f : 2.2f) * SizeK) { en.Hurt(HitDmg); Telemetry.Log("raider_hit", "kind", brute ? "knocker" : "siphon", "dmg", HitDmg); }
                 if (!brute) backT = Knobs.Get("fight_siphon_backoff_s", 1.2f);
                 return;
             }
@@ -200,7 +204,7 @@ namespace GrandEngine
             if (thinkT <= 0) { thinkT = 0.8f; Think(en, pd); }
             if (fleeing) return;
             if (targetPlayer && playerOk) tpos = en.transform.position;
-            float reach = targetEngine ? 0.6f : targetPlayer ? 1.2f : TargetReach();
+            float reach = (targetEngine ? 0.6f : targetPlayer ? 1.2f : TargetReach()) + 0.8f * (SizeK - 1f); // a big Knocker smashes from further out
             if (Flat(tpos - p).magnitude > reach) { MoveTo(tpos, dt); return; }
             Face(tpos);
             if (targetPlayer) return;
@@ -513,7 +517,7 @@ namespace GrandEngine
             Telemetry.Log("hunter_dash", "kind", kind);
         }
 
-        bool Free(Vector3 p, Vector3 d) { var b = Grid.At(Grid.ToTile(p + d * 0.75f)); return b == null || b.wrecked || !Blocks(b); }
+        bool Free(Vector3 p, Vector3 d) { var b = Grid.At(Grid.ToTile(p + d * 0.75f * SizeK)); return b == null || b.wrecked || !Blocks(b); }
 
         Building PickChew(Vector3 p, Building ahead)
         {
@@ -645,6 +649,7 @@ namespace GrandEngine
                 Fight.CallerNext = Mathf.Min(Fight.CallerNext * Knobs.Get("caller_done_next_mult", 1.25f), Knobs.Get("caller_bonus_cap", 1.5f));
                 int n = Knobs.GetI("caller_now_swarm", 12);
                 var c = BaseCentre; var h = Flat(home - c);
+                n = Mathf.Min(n, Mathf.Max(0, Knobs.GetI("swarm_max_alive", 120) - Swarm.Count)); // the alive cap
                 if (n > 0) Swarm.SpawnArc(n, c, h, Mathf.Max(8f, h.magnitude), 12f);
                 Telemetry.Log("caller_call_done", "next_mult", Fight.CallerNext, "swarm", n);
                 Fight.Note($"CALLER: the call got through, the next raid x{Fight.CallerNext:0.00}" + (n > 0 ? $", {n} Swarmlings now" : ""));

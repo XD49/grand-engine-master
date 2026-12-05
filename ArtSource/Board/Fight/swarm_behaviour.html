@@ -1,0 +1,97 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Swarmling behaviour options v01</title><style>
+html,body{margin:0;background:#1d1f24;color:#e9e6df;font-family:"Segoe UI",Arial,sans-serif}
+h1{font-size:26px;margin:18px 24px 4px} .sub{margin:0 24px 14px;color:#b9b4aa;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;padding:0 24px 24px}
+.card{background:#2b2822;border-radius:8px;padding:10px 12px 12px;border:2px solid transparent}
+.card.star{border-color:#e0a84f}
+.card h2{font-size:17px;margin:2px 0 6px} canvas{width:100%;aspect-ratio:1;background:#24221d;border-radius:6px;display:block}
+.feel{font-size:13.5px;color:#d8d2c6;margin:8px 0 4px;line-height:1.35} .meta{font-size:12.5px;color:#a9a397;line-height:1.35}
+.k{color:#e0a84f} .legend{margin:0 24px 12px;font-size:13px;color:#b9b4aa}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 12px;vertical-align:middle}
+.ctl{margin:0 24px 10px;font-size:13px;color:#b9b4aa} button{background:#3a362e;color:#e9e6df;border:1px solid #5a554a;border-radius:4px;padding:3px 10px;cursor:pointer}
+</style></head><body>
+<h1>Swarmlings: how they move (options v01)</h1>
+<p class="sub">Top-down, 60 × 60 m around you. Each panel runs one option live. Swarmlings run 7 m/s and you sprint 6.75 m/s. You (blue) strafe and shoot the nearest one within 14 m.</p>
+<div class="legend"><span class="dot" style="background:#4f9fe0"></span>you<span class="dot" style="background:#e07a3a"></span>Swarmling<span class="dot" style="background:#f0d050"></span>tell (about to lunge or emerge)<span class="dot" style="background:#ff3b3b"></span>lunging<span class="dot" style="background:#7a6a55"></span>rock / wall<span class="dot" style="background:#c8c0b0"></span>shot</div>
+<div class="ctl"><button id="pause">Pause</button> <button id="restart">Restart</button> <span id="clock"></span></div>
+<div class="grid" id="grid"></div>
+<script>
+const W=60,S=7.0,PS=3.2;
+const OBS=[{x:-14,y:-12,w:9,h:3},{x:6,y:-16,w:3,h:9},{x:-4,y:9,w:8,h:3}];
+const P=[
+{id:'today',t:'0. Today: everyone walks straight at you',feel:'They come in a line from one side. You back off and hold the trigger. It gets dull fast, and they stack up behind rocks.',meta:'This is the baseline. Nothing to build.'},
+{id:'flow',t:'A. Flow + spacing (boids)',feel:'They pour round rocks like water and arrive as a wide front, not a queue. They weave, so your spray has to sweep.',meta:'<b>Build:</b> ~0.5 day (a flow field + separation, plain sim data). <span class="k">Knobs:</span> swarm_sep_m 1.4, swarm_sep_w 1.5, swarm_weave_deg 20, swarm_speed_var 0.15, swarm_avoid_m 4.'},
+{id:'flank',t:'B. Flank + surround',feel:'Some swing wide and close in from the sides or behind. You can\'t just back away: you have to turn, and you get caught if you tunnel-vision.',meta:'<b>Build:</b> ~0.5 day (a slot angle per Swarmling, arc then collapse). <span class="k">Knobs:</span> swarm_flank_share 0.4, swarm_flank_deg 70-160, swarm_flank_r_m 9, swarm_collapse_m 3.'},
+{id:'pulse',t:'C. Pulses (rush, fall back, rush)',feel:'A pack rushes for 3 s, scatters back to 12 m, then comes again. There\'s a breath to reload, then the next hit. The chaos has a beat.',meta:'<b>Build:</b> ~0.25 day (a pack clock). <span class="k">Knobs:</span> swarm_rush_s 3, swarm_back_s 1.5, swarm_back_m 12, swarm_pulse_share 0.5.'},
+{id:'lunge',t:'D. The lunge (dodgeable)',feel:'At ~4 m one crouches and flashes (0.35 s), then leaps 4 m. Sidestep, and it lands on nothing. Dodge, then shoot.',meta:'<b>Build:</b> ~0.5 day (tell + leap + a recover state; Sound/Art cue). <span class="k">Knobs:</span> swarm_lunge_m 4, swarm_lunge_tell_s 0.35, swarm_lunge_speed 13, swarm_lunge_cd_s 2.5, swarm_lunge_recover_s 0.8.'},
+{id:'emerge',t:'E. Emerge from the ground',feel:'The dirt boils (1 s), then a pack bursts out 12-20 m away, often behind you. No safe side. Your ears save you.',meta:'<b>Build:</b> ~0.5-1 day (valid ground points, a dirt VFX + sound tell, not in the build area). <span class="k">Knobs:</span> swarm_emerge_share 0.25, swarm_emerge_min_m 12, swarm_emerge_max_m 20, swarm_emerge_tell_s 1, swarm_emerge_behind 0.6.'},
+{id:'mix',t:'★ Mix: A + B + D (+ E from raid 2)',feel:'A wide, weaving front, flankers closing from the sides, and lunges to dodge. Spray, dodge, turn, reload. C stays as a later pack type.',meta:'<b>Build:</b> ~1.5 days for A + B + D; E +0.5-1 day for raid 2. All as plain sim data, co-op ready.',star:1},
+];
+const grid=document.getElementById('grid');const sims=[];
+function rnd(a,b){return a+Math.random()*(b-a)}
+function inObs(x,y,pad){for(const o of OBS)if(x>o.x-pad&&x<o.x+o.w+pad&&y>o.y-pad&&y<o.y+o.h+pad)return o;return null}
+function pushOut(a){const o=inObs(a.x,a.y,0.4);if(!o)return;const cx=Math.max(o.x-0.4,Math.min(a.x,o.x+o.w+0.4)),cy=Math.max(o.y-0.4,Math.min(a.y,o.y+o.h+0.4));
+ const dl=a.x-(o.x-0.4),dr=o.x+o.w+0.4-a.x,dt=a.y-(o.y-0.4),db=o.y+o.h+0.4-a.y;const m=Math.min(dl,dr,dt,db);
+ if(m===dl)a.x=o.x-0.4;else if(m===dr)a.x=o.x+o.w+0.4;else if(m===dt)a.y=o.y-0.4;else a.y=o.y+o.h+0.4;}
+class Sim{constructor(def,cv){this.d=def;this.cv=cv;this.g=cv.getContext('2d');this.reset()}
+ reset(){this.t=0;this.p={x:0,y:0,a:0,hit:0};this.ag=[];this.shots=[];this.fireT=0;this.pulseT=0;this.n=this.d.id==='today'?22:30;
+  for(let i=0;i<this.n;i++)this.ag.push(this.spawn(true));}
+ spawn(first){const id=this.d.id;const a={vx:0,vy:0,st:'run',tt:0,cd:rnd(0,2),wob:rnd(0,6.28),spd:S*(id==='today'?1:rnd(0.85,1.15)),dead:0,em:0};
+  const emerge=(id==='emerge')||(id==='mix'&&this.t>6&&Math.random()<0.25);
+  if(emerge&&!first){const bh=Math.atan2(-this.p.vy||0.001,-this.p.vx||0.001);let ang=Math.random()<0.6?bh+rnd(-0.9,0.9):rnd(0,6.28);const r=rnd(12,20);
+   a.x=this.p.x+Math.cos(ang)*r;a.y=this.p.y+Math.sin(ang)*r;if(inObs(a.x,a.y,0.5)||Math.abs(a.x)>29||Math.abs(a.y)>29){a.x=rnd(-28,28);a.y=-29}a.st='emerge';a.tt=1;return a}
+  if(id==='today'){a.x=rnd(-6,6);a.y=-29-rnd(0,first?20:4);}
+  else{const side=Math.random();const s=rnd(-28,28);if(side<0.55){a.x=s;a.y=-29-rnd(0,first?14:3)}else if(side<0.8){a.x=-29-rnd(0,first?8:2);a.y=s*0.6-10}else{a.x=29+rnd(0,first?8:2);a.y=s*0.6-10}}
+  a.flank=(id==='flank'&&Math.random()<0.4)||(id==='mix'&&Math.random()<0.35);a.fo=(Math.random()<0.5?-1:1)*rnd(70,160)*Math.PI/180;a.fd=0;
+  return a}
+ step(dt){const p=this.p,id=this.d.id;this.t+=dt;
+  const pa=this.t*0.35;const nx=Math.cos(pa)*7,ny=Math.sin(pa*1.3)*5+4;p.vx=(nx-p.x)/dt;p.vy=(ny-p.y)/dt;const sp=Math.hypot(p.vx,p.vy);if(sp>PS){p.vx*=PS/sp;p.vy*=PS/sp}
+  p.x+=p.vx*dt;p.y+=p.vy*dt;p.hit=Math.max(0,p.hit-dt);
+  this.pulseT+=dt;const cyc=4.5,ph=this.pulseT%cyc,rushing=ph<3;
+  // shoot
+  this.fireT-=dt;let best=null,bd=14;for(const a of this.ag){if(a.dead||a.st==='emerge')continue;const d=Math.hypot(a.x-p.x,a.y-p.y);if(d<bd){bd=d;best=a}}
+  if(best){p.a=Math.atan2(best.y-p.y,best.x-p.x);if(this.fireT<=0){this.fireT=0.28;best.dead=1.2;this.shots.push({x:best.x,y:best.y,t:0.08})}}
+  for(const s of this.shots)s.t-=dt;this.shots=this.shots.filter(s=>s.t>0);
+  for(let i=0;i<this.ag.length;i++){const a=this.ag[i];
+   if(a.dead){a.dead-=dt;if(a.dead<=0)this.ag[i]=this.spawn(false);continue}
+   if(a.st==='emerge'){a.tt-=dt;if(a.tt<=0)a.st='run';continue}
+   const dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy)||0.01;let tx=dx/d,ty=dy/d,spd=a.spd;
+   if(d<1.2){p.hit=0.25;a.dead=0.6;continue}
+   if(a.st==='tell'){a.tt-=dt;if(a.tt<=0){a.st='lunge';a.tt=0.31;a.lx=tx;a.ly=ty}a.vx*=0.8;a.vy*=0.8;a.x+=a.vx*dt;a.y+=a.vy*dt;continue}
+   if(a.st==='lunge'){a.tt-=dt;a.x+=a.lx*13*dt;a.y+=a.ly*13*dt;pushOut(a);if(a.tt<=0){a.st='rec';a.tt=0.8}continue}
+   if(a.st==='rec'){a.tt-=dt;spd*=0.3;if(a.tt<=0){a.st='run';a.cd=2.5}}
+   a.cd-=dt;
+   if((id==='lunge'||id==='mix')&&a.st==='run'&&d<4.2&&d>2&&a.cd<=0){a.st='tell';a.tt=0.35;continue}
+   if(a.flank&&!a.fd){const base=Math.atan2(a.y-p.y,a.x-p.x)+a.fo*0.02;const ang=Math.atan2(a.y-p.y,a.x-p.x);
+     const want=a.fang===undefined?(a.fang=ang+a.fo):a.fang;const R=9,gx=p.x+Math.cos(want)*R,gy=p.y+Math.sin(want)*R;const gd=Math.hypot(gx-a.x,gy-a.y);
+     if(gd<3||d<6)a.fd=1;else{tx=(gx-a.x)/gd;ty=(gy-a.y)/gd}}
+   if(id==='pulse'){if(!rushing){if(d<12){tx=-tx;ty=-ty;spd*=0.8}else{const tt=tx;tx=-ty;ty=tt;spd*=0.4}}else spd*=1.1}
+   if(id!=='today'){ // weave + separation + avoidance
+     a.wob+=dt*3;const w=Math.sin(a.wob)*0.35;const ox=tx,oy=ty;tx=ox-oy*w;ty=oy+ox*w;
+     let sx=0,sy=0;for(const b of this.ag){if(b===a||b.dead||b.st==='emerge')continue;const ex=a.x-b.x,ey=a.y-b.y,e=ex*ex+ey*ey;if(e<1.96&&e>0.0001){const el=Math.sqrt(e);sx+=ex/el*(1.4-el);sy+=ey/el*(1.4-el)}}
+     tx+=sx*1.5;ty+=sy*1.5;
+     const ax=a.x+tx*3,ay=a.y+ty*3;const o=inObs(ax,ay,1.2);if(o){const cx=o.x+o.w/2,cy=o.y+o.h/2;let px=-ty,py=tx;if((cx-a.x)*px+(cy-a.y)*py>0){px=-px;py=-py}tx+=px*1.6;ty+=py*1.6}
+   }
+   const tl=Math.hypot(tx,ty)||1;a.vx=tx/tl*spd;a.vy=ty/tl*spd;a.x+=a.vx*dt;a.y+=a.vy*dt;
+   if(id==='today'){for(const b of this.ag){if(b===a||b.dead)continue;const ex=a.x-b.x,ey=a.y-b.y,e=Math.hypot(ex,ey);if(e<0.9&&e>0.001&&(b.x-a.x)*tx+(b.y-a.y)*ty>0){a.x-=a.vx*dt*0.9;a.y-=a.vy*dt*0.9;break}}}
+   pushOut(a);
+  }}
+ draw(){const g=this.g,c=this.cv,Z=c.width/W;g.setTransform(1,0,0,1,0,0);g.fillStyle='#24221d';g.fillRect(0,0,c.width,c.height);g.setTransform(Z,0,0,Z,c.width/2,c.height/2);
+  g.strokeStyle='rgba(255,255,255,0.05)';g.lineWidth=0.08;for(let i=-30;i<=30;i+=10){g.beginPath();g.moveTo(i,-30);g.lineTo(i,30);g.stroke();g.beginPath();g.moveTo(-30,i);g.lineTo(30,i);g.stroke()}
+  g.fillStyle='#7a6a55';for(const o of OBS)g.fillRect(o.x,o.y,o.w,o.h);
+  const p=this.p;g.strokeStyle='rgba(79,159,224,0.18)';g.lineWidth=0.12;g.beginPath();g.arc(p.x,p.y,14,0,6.283);g.stroke();
+  for(const a of this.ag){if(a.dead)continue;
+   if(a.st==='emerge'){g.fillStyle='rgba(122,106,85,'+(0.5+0.5*Math.sin(a.tt*30))+')';g.beginPath();g.arc(a.x,a.y,1.3,0,6.283);g.fill();g.strokeStyle='#f0d050';g.lineWidth=0.15;g.beginPath();g.arc(a.x,a.y,1.3+(1-a.tt),0,6.283);g.stroke();continue}
+   g.fillStyle=a.st==='lunge'?'#ff3b3b':a.st==='tell'?'#f0d050':a.flank&&!a.fd?'#e09a5a':'#e07a3a';
+   g.beginPath();g.arc(a.x,a.y,0.5,0,6.283);g.fill();
+   if(a.st==='tell'){g.strokeStyle='#f0d050';g.lineWidth=0.12;g.beginPath();g.arc(a.x,a.y,1.1,0,6.283);g.stroke()}}
+  for(const s of this.shots){g.strokeStyle='#c8c0b0';g.lineWidth=0.1;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(s.x,s.y);g.stroke()}
+  g.fillStyle=p.hit>0?'#ff6060':'#4f9fe0';g.beginPath();g.arc(p.x,p.y,0.9,0,6.283);g.fill();g.strokeStyle='#fff';g.lineWidth=0.15;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x+Math.cos(p.a)*1.8,p.y+Math.sin(p.a)*1.8);g.stroke();
+  if(this.d.id==='pulse'){g.setTransform(1,0,0,1,0,0);g.fillStyle='#e9e6df';g.font='13px Segoe UI';g.fillText((this.pulseT%4.5)<3?'RUSH':'FALL BACK',10,20)}}
+}
+for(const d of P){const el=document.createElement('div');el.className='card'+(d.star?' star':'');el.innerHTML='<h2>'+d.t+'</h2><canvas width="330" height="330"></canvas><div class="feel">'+d.feel+'</div><div class="meta">'+d.meta+'</div>';grid.appendChild(el);sims.push(new Sim(d,el.querySelector('canvas')))}
+let paused=false,last=performance.now();document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause'};
+document.getElementById('restart').onclick=()=>sims.forEach(s=>s.reset());
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused)for(const s of sims){s.step(dt*0.7);s.draw()}document.getElementById('clock').textContent='shown at 0.7× speed';requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>

@@ -59,3 +59,5 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 ## 13:49 Phase 2 picks LOCKED: turret build 50 bars (Factorio), Charge forge parked for tier 2, research needs a Lab + keys per unit. Spec rev 5.1 391dad8b. Objectives page v1796453338-d43b. Director trying Swarmlings on the desktop (F4).
 
 ## 14:27 Director tried Swarmlings (Fight Gym). APPROVED 5: Helldivers over-shoulder camera (Coder 2); starter gun spec from the Liberator (Systems); clip_rounds 45 + start_clips 6, 1 bar = 1 clip; Swarmling behaviour paper with visuals (Systems); Knocker 5.4 m (Coder 2). Coder 1 phase 2 4ce2e45d + F1 fix 51d238cd on coder1/bot-fight; bot 20 running. Coder 2: swarm leaves at raid end (A+C).
+
+## 14:41 Gun spec v01 APPROVED (Coder 2 builds). Swarm: no pick; Systems writes v02 (real swarms + games + SWARM MASTER, Caller overlap, new mix, live page). v01 page published: https://claude.ai/artifact/NFzxABu1UAmoEiqt9axGWk. Merged coder2/ranged 85b5ef27. Coder 1 bot fixing phase 2 economy (no key halving without a human playtest).

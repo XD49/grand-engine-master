@@ -241,7 +241,7 @@ namespace GrandEngine
             var dir = fwd * m.y + right * m.x;
             const float slow = 1f; // v7.1: a heavy stack no longer slows you
             vy = cc.isGrounded ? -1f : vy - 20f * Time.deltaTime;
-            float run = In.Held(K.Run) ? Fight.RunMult : 1f;
+            float run = Fight.MoveMult; // sprint, and x fight_ads_move_mult while aiming (Coder 2, gun spec v01)
             var dash = dashT > 0f ? dashDir * (Fight.DashM / DashTime) : Vector3.zero;
             cc.Move((dir * Tune.MoveSpeed * run * Mathf.Max(0.6f, slow) + Vector3.up * vy + knock + dash) * Time.deltaTime);
             knock = Vector3.MoveTowards(knock, Vector3.zero, 30f * Time.deltaTime);
