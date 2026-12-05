@@ -242,9 +242,9 @@ Everything in the table comes **only from outside the Home ring**. Each one open
 ---
 
 ### The Deadblock and the climb-out (agreed with the GM)
-- **The Deadblock** roams; it is not a scripted meeting. About one is out every ~2 h, and it goes to Falls and Wakes.
+- **The Deadblock** roams; it is not a scripted meeting. There is **one** on the surface, and it goes to Falls and Wakes.
   - **Side 2:** it can't be killed. Within 40 m your body cold rises fast, and it drains a Wake to empty.
-  - **From Side 3:** gadgets (reused call-downs) bring it down in 3 hits. It drops **1 Bronze** per kill (surface cap 3: only 2–3 roam before the Deep; materials pass v02), the only Bronze before Side 4.
+  - **From Side 3:** gadgets (reused call-downs) bring it down in 3 hits. There is **one** surface Deadblock; killed once, it drops **2 Bronze** and never returns. With the S end's 2 kin (1 each), the surface holds at most 4 Bronze (materials pass v02).
 - **The rim climb-out** has no guardian. The rim Stack holds a dead piston lift; a shaft carrying face-3 power raises it.
   - The shaft needs Spirit range (1200 m), so **the rim Stack must sit within ~1.2 km of the engine** (a map rule for the LD).
   - Spirit arrives at the end of Side 2, which fits the timing.

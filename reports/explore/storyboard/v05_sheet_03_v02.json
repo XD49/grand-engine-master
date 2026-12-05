@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v05_frame_13_S1-12_shrine.png",
+"item": 13,
+"beat": "S1.12 The lamp lines",
+"cap": "A Siphon shrine: people carrying fire to an engine; kneeling marks.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_14_S1-13_stall.png",
+"item": 14,
+"beat": "S1.13 A long raid",
+"cap": "COLD hits 0: the engine stalls, frost creeps in; mend it in the dark.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_15_S1-16_lampstack.png",
+"item": 15,
+"beat": "S1.16 The knocking",
+"cap": "At night a lamp on a stack ~600 m out. Nothing tells you to go.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_16_S2-1_tripout.png",
+"item": 16,
+"beat": "S1.17-S2.1 The first trip out",
+"cap": "~350 m out: Graphite glitter by an emptied pit; Home's glow far behind.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_17_S2-2_knocking.png",
+"item": 17,
+"beat": "S2.2 The knocking, close",
+"cap": "The stack's foot beaten smooth in rings; heavy prints. (No creature.)",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_18_S2-3_prybar_v02.png",
+"item": 18,
+"beat": "S2.3 The Pry bar",
+"cap": "The bar snaps in the face's seam; Gudgeon pins on the bench.",
+"tag": "PLAYING"
+}
+]

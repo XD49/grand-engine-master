@@ -54,14 +54,14 @@ Systems owns every number here. The Coder's weeks need a fresh count, because th
 | **Distance** (new) | **the Hands** (people you took in, now thin build drones: they build what you plan, inside warmth, with no needs) + **blueprints** → the **Line** (trains, stations at the Stacks) → the **gun wagon** → **the Throw and the Pull** (~14:00) | **Nickel** from the Wilds rings (rails, locomotives, the gun wagon); bulk from 1-1.6 km, too far for the trolley | Stack stations; the gear-towns in Flywheel Hills (half the people walked out toward the first roar: mystery 4) |
 | **Factory** | Great Flywheel (Castings) → Spirit at scale (reach 1.2 km) → the Priming Still research | Castings, Nickel | the Radiator fin marshes |
 | **Expedition** | trips of 12-18 min; following the missing to the burst pits; Old Knockers farther out | Knocker tracks in the pits go *down* | the burst pits; the nomad camps |
-| **Raids** | ambushes on the Line; wrecks; the Deadblock killable at last with two gadgets (reused call-downs); it drops **Bronze** | — | the Spall Fields beyond the rim |
+| **Raids** | ambushes on the Line; wrecks; the Deadblock killable at last with two gadgets (reused call-downs). There is only **one** on the surface; killed, it gives **2 Bronze** and never comes back | — | the Spall Fields beyond the rim |
 
 ### Side 4 (17:00-24:00): ALL OF IT, OPTIMISED — *doubt*
 | Layer | Its progression | What it needs from outside | Places and their story |
 |---|---|---|---|
 | **Factory** | Primer T4 (Flask = 2 Copper bar + 1 Steel bar; reach 2.5 km) → Face Fittings → the Deep Pry bar (face 4) → the final push | a **Turnover part** from each arm end's vault; the **Deep Pry bar** (1 Heavy Pry bar + 6 Bronze + 30 Steel bar) | the floor rings (the picture clears from the frost) |
 | **Distance** | four Lines planned with the rail planner; the Hands raise the Fittings; bulk comes in by train | — | the uncle's hold (blocks one arm end) |
-| **Expedition** | the four arm ends (any order, no two alike) → deep trips of 15-20 min → the Deep by gun wagon on a fixed track | Bronze below ground, from the Deadblock's Deep kin | the Great Grille, the Crushed Gate, the Drive Shaft, the Stack Field; the Deep and the Burnout wall |
+| **Expedition** | the four arm ends (any order, no two alike) → deep trips of 15-20 min → the Deep by gun wagon on a fixed track | Bronze from the Deadblock's kin, which live only below ground and at the S end | the Great Grille, the Crushed Gate, the Drive Shaft, the Stack Field; the Deep and the Burnout wall |
 | **Raids** | each stroke: raids +1 size, Wakes flare, the Smoke steps in; between strokes the Smoke creeps over unclaimed Wakes; the final push (360 s, 12 pushes) | — | the Cold Blocks shrinking; the Witness in the Smoke |
 
 ### The materials (25), from Systems' pass, by where you meet them
@@ -72,7 +72,7 @@ Systems owns every number here. The Coder's weeks need a fresh count, because th
   - Crank pin, from Old Knockers (S2);
   - Scrap, from raiders (S2);
   - Castings, from Sumps and Falls (S2);
-  - Bronze, from the Deadblock and its Deep kin (S3-S4).
+  - Bronze, from the one surface Deadblock (2, once) and its kin (1 each), which live only at the S end (2) and in the Deep (S3-S4). The surface gives at most 4; the Deep Pry bar needs 6, so the Deep is a must by the world's own count, with no hidden cap.
 - **Made:** Iron bar, Copper bar, Steel bar, Gear, Circuit, Spark plug, Camshaft, Ammo clip, Pressed coal, Spirit, Flask, Primer.
 
 **The Pry bar ladder** (each bar = the bar before it + a harder enemy's drop; used up in the seam):
@@ -393,7 +393,7 @@ Systems owns every number here. The Coder's weeks need a fresh count, because th
   - See/hear: a familiar walk out of the fog, following the plume; three lines: the town is coming; the flask recipe; he stays.
   - Feel: joy, then fear.
 - **S3.12 · THEREFORE · The hunt** — PLAYING (fight, with the brother) — 16:00.
-  - "It follows the heat." With two gadgets (reused call-downs) you finally bring the Deadblock down; it drops **Bronze**.
+  - "It follows the heat." With two gadgets (reused call-downs) you finally bring the Deadblock down. It was the only one; it drops **2 Bronze**, and the Spall Fields are still afterward.
   - See/hear: its trail runs back to a burst pit, where it **came up**.
   - Feel: this time you don't run.
   - **Deep tell 4.**
@@ -421,7 +421,7 @@ Systems owns every number here. The Coder's weeks need a fresh count, because th
 - **S4.7 · THEREFORE · The four ends** — PLAYING, any order — 18:20-21:40 (~50 min each). You go to the shapes you recognise; each end is harder by how many you've done, and no two play alike:
   - **N, the Great Grille:** hold a warm road into the wind for 10 min. A tug-of-war with the cold.
   - **E, the Crushed Gate:** a close-quarters canyon fight, pistons as cover. Claustrophobic.
-  - **S, the Drive Shaft:** the open big fight with the Deadblock's kin (reuses its logic), call-downs, the gun wagon. Spectacle.
+  - **S, the Drive Shaft:** the open big fight with two of the Deadblock's kin (reuses its logic), call-downs, the gun wagon. They don't come back; 1 Bronze each. Spectacle.
   - **W, the Stack Field:** hold a forward camp through 3 raids among deep Sumps. Siege.
   - Past each test, a vault, and in it **the Turnover part itself**.
 - **S4.8 · BUT · The world answers each stroke** — MIXED (×4) — ~19:10 / 20:00 / 20:50 / 21:40.
@@ -437,7 +437,7 @@ Systems owns every number here. The Coder's weeks need a fresh count, because th
 - **S4.11 · BUT · The fourth face won't take it** — PLAYING — ~21:40.
   - A Heavy Pry bar snaps on the fourth face's seal. The recipe plate shows the **Deep Pry bar**: 1 Heavy Pry bar + 6 **Bronze** + 30 Steel bar.
   - Do: you put it together yourself:
-    - Bronze comes from the Deadblock, and the Deadblock came **up** out of a pit (tell 4);
+    - you hold 2-4 Bronze and every surface Deadblock is dead; it came **up** out of a pit (tell 4), so its kin live below;
     - the tracks in the pits go **down** (tell 3);
     - something knocks **under** the lake (tell 2);
     - the one door with warm breath coming out of it is the silent door (tell 1);
@@ -605,12 +605,11 @@ Systems owns every number here. The Coder's weeks need a fresh count, because th
 ---
 
 ## 6. Still open (one list)
-1. **Bronze before the Deep: settled with Systems.** The Deadblock drops 1 per kill and only 2-3 roam before S4.11, so surface Bronze tops out at 3. The Deep Pry bar needs 6, so everyone goes down. (Remove from open once the Lead agrees.)
-2. **Systems' four questions. GM answers:**
+1. **Systems' four questions. GM answers:**
    - renames yes (Stone, Gudgeon pin, Crank pin, Spark plug, Camshaft, Ammo clip);
    - vaults give the Turnover part directly: yes;
    - the Old Knocker as a scaled Knocker (no new art): yes;
    - compass: Home **direction** only, metres as an accessibility option (the Lead's call on Systems v02).
-3. **The Witness:** option A, silhouette only (the Lead's pick), unless the director overrules.
-4. **The Coder needs a fresh cost count** now that the settlement is parked, and with the compass, pins and way lamps added.
-5. **Carried:** the map v02 redraw (arm-end directions); whether the uncle's hold still blocks one end now that there are no Terms (GM: yes, as story only).
+2. **The Witness:** option A, silhouette only (the Lead's pick), unless the director overrules.
+3. **The Coder needs a fresh cost count** now that the settlement is parked, and with the compass, pins and way lamps added.
+4. **Carried:** the map v02 redraw (arm-end directions); whether the uncle's hold still blocks one end now that there are no Terms (GM: yes, as story only).

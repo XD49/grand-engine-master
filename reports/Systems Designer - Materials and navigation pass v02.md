@@ -208,12 +208,12 @@
 |---|---|---|---|---|---|---|
 | 1 | **Pry bar** | 6 Gudgeon pin + 10 Iron bar + 4 Gear | **Gudgeon pin** (2 per Knocker) | **Knocker** | old stone in the Outskirts (Stacks, seals) | ~5:00 → face 2 |
 | 2 | **Heavy Pry bar** | **1 Pry bar** + 4 Crank pin + 20 Steel bar | **Crank pin** (1 per Old Knocker) | **Old Knocker**: a bigger, slower, tougher Knocker (the same model scaled ~1.4×; no new art). It also drops 2 Gudgeon pins | the Wilds, and Sumps older than 2 h | ~10:30 → face 3; a second bar opens the silent door |
-| 3 | **Deep Pry bar** | **1 Heavy Pry bar** + 6 Bronze + 30 Steel bar | **Bronze** | **the Deadblock** (**1 per kill**, gadgets from Side 3; only 2–3 roam before the Deep) and **its Deep kin** (1 each, in the Deep) | roaming at Falls/Wakes; the Deep | ~22:25 → face 4 |
+| 3 | **Deep Pry bar** | **1 Heavy Pry bar** + 6 Bronze + 30 Steel bar | **Bronze** | **the Deadblock** (**one** surface Deadblock: killed once in Side 3, S3.12, for **2 Bronze**; it never comes back) and **its Deep kin** (1 each, in the Deep) | roaming at Falls/Wakes; the Deep | ~22:25 → face 4 |
 
 **Make-it-hard:**
 - A Heavy Pry bar costs a whole Pry bar: 6 Gudgeon pins (~3 Knockers) plus 4 Old Knockers. The silent door costs a second one.
 - The Deep Pry bar costs one more Heavy Pry bar (so a third Pry bar's worth), plus 6 Bronze.
-- **Bronze (surface cap 3, agreed with the GM 12-06):** the Deadblock drops **1 per kill**, and only **2–3 roam before S4.11**, so a strong player holds at most 3 Bronze before the Deep. The other 3+ must come from the Deep kin in S4.12 (1 each). Nobody can skip the Deep.
+- **Bronze (a natural cap; GM v06 + Lead, 12-06; replaces "1 per kill, 2–3 roam"):** there is **one** surface Deadblock. Killed once in Side 3 (S3.12), it gives **2 Bronze** and never returns. Its kin live only below ground and at the S end. The S end's fight has **2 kin, 1 Bronze each**, and they don't return. So the surface gives **at most 4 Bronze**. The Deep Pry bar needs 6, so everyone takes **at least 2 from the Deep kin** (1 each). No invisible rule: there is simply no more Bronze up top.
 
 ### 2a. The Old Knocker: where it lives, and how you learn it without a marker (Lead's C3)
 

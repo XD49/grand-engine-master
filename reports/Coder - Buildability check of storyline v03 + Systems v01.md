@@ -70,3 +70,52 @@ Asked both on 12-06. No real fights: they agreed to every point, and Systems add
 | 8 | The Drop vs world streaming | No instant drop needed? | **Systems confirmed:** a 3-6 s flight; if the land isn't loaded yet, the capsule hangs at the top of its arc. The 60 s Recall stays |
 
 **Left open (not ours to settle):** the arm-end resources and the four tests are Systems' and the director's; the Witness option and whether it may be drawn are the director's.
+
+---
+
+## Re-cost for roadmap v06 (2026-12-06, review only)
+
+Read: `explore/GM - Storyline v06 (roadmap).md` and `Systems Designer - Materials and navigation pass v02.md`. Weeks are rough, for one coder, after Milestone 1. This time I counted bottom-up, beat by beat, so some outside-world work that the v03 table lumped together (or missed) now shows up.
+
+### (1) New total, and what parking the settlement saved
+
+**About 58-64 coder weeks after M1**, including the world (7-9) and trains (6-7.5). At v04 I said ~47-61.
+
+- **Parking the settlement saved ~4-4.5 weeks:** settlement base 2 + Heart/Dread meters 1-1.5 + laws, Terms and the Choke 2 = 5-5.5 saved, minus ~1 because the Hands are now Factorio-style build drones that fetch parts from storage (v02 §4) instead of a flat ghost-fill rate.
+- **Added since v04 (~+4.5):** Valheim navigation 2-2.5 (explored map, pins, compass strip, footprints, way lamps, the plume, the homing beat, whiteout rules); the 25 materials + the used-up Pry bar ladder 1.5; natural Knockers + the Old Knocker as a scaled Knocker 0.5.
+- **Counted properly for the first time (~+5):** expedition core (haul, banking, dropped pile, no healing in cold) 1.5; outposts + far sim + outpost raids + thaw 2.5; Side 2 set pieces (Stacks, silent door, Firewall) 1.
+- The total is higher than v04 because of the honest count, not because v06 is a bigger game. v06 is actually simpler than v04.
+
+### (2) Weeks per Side
+
+| Side | What it costs | Weeks |
+|---|---|---|
+| **Side 1** (factory + raids) | Ground Shaft (warm strip, drill reach) 1.5; Flywheel + Pressed coal as a fuel tier 1; Recuperator (kills feed COLD) 0.5; item renames + new items + tech re-cost 1; lever-box plates, carvings, Siphon shrine, the far lamp + knocking tells 0.5; the played prologue 2-3 | **6.5-7.5** |
+| **Side 2** (+ expedition) | **world + terrain + streaming 7-9**; expedition core 1.5; navigation 2-2.5; outposts + far sim 2.5; Wakes, Falls, Sumps 3; Knockers, Old Knocker, roaming Deadblock + meeting 1 1.5; new materials + Pry bar ladder 1.5; trolley on a causeway 1; Wide Recuperator + tier-2 turrets 1; set pieces 1 | **22-24.5** |
+| **Side 3** (+ distance) | **trains + auto signals + gun wagon 6-7.5**; blueprints 1.5; Hands + bunkhouse 2.5; the Throw + the Pull 1-1.5; Deadblock meeting 2 (one arena, reused call-downs) 2; rescued groups + burst pits + nomad camps 1.5 | **14.5-16.5** |
+| **Side 4** (all of it) | four arm ends 4.5; the Deep (fixed track) 2; Face Fittings 1; strokes + Smoke steps + creep 1.5; the final push 3.5; three cutscenes + camera moves + the Witness 2; Primer T4 + the uncle's hold gate 0.5-1 | **15-15.5** |
+| **Total** | | **~58-64** |
+
+**Sides 1 + 2 playable first: ~29-32 weeks.** Side 2 is the expensive one because it carries the whole world foundation; Sides 3 and 4 then build on it.
+
+### (3) The three riskiest items now
+
+1. **The world: terrain, streaming, far sim (Side 2, 7-9 weeks).** Everything outside Home sits on it, and nothing in Side 2 can be tested properly until it exists. Mitigation: build it first in Side 2, with the seed checker and contact sheet from my earlier notes.
+2. **Trains with auto signals (Side 3, 6-7.5 weeks).** The biggest single system and the bug magnet. It is already approved for late; keep it late.
+3. **The Side 4 content block: four arm ends + the final push (~8 weeks).** Four different plays plus the most tuned six minutes in the game (big swarm + 24 wall gunners + escort, performance).
+
+**Watch item:** the Hands as fetch-and-carry drones. Keep it cheap: the sim counts loads per minute from the distance to storage, and the visible Hands walk straight lines on local NavMesh only. No real logistics routing.
+
+### (4) Side 1: what M1 already serves, and what it still lacks
+
+**Already in main (checked by grep of the code, 0fd59e42):** the engine (smelter, COLD cycle, revs and shifts, the ship ladder, the lever); the crank, the stall and the mend; radial heat = build area and the freeze rule; drills, belts, inserters, chests, labs, research, the forge; raids by fronts with Siphons, Glowplugs and the Knocker; walls, turrets, call-downs; the codex, the tutorial, third person; Gear and Circuit items.
+
+**Side 1 still lacks:**
+- the **Ground Shaft**;
+- the **Flywheel** and **Pressed coal** as a fuel tier (reach 300 m);
+- the **Recuperator** (kills feed the COLD timer);
+- the **renamed and new items:** Spark plug, Camshaft, Ammo clip, Firewood, plus the tech tree re-cost to the v06 chain, ending at the **Steel bar / Graphite wall** (~4:30);
+- the **pistol** as the named player weapon (no class by that name; check what the player gun is today);
+- the **story props:** a plate appearing at the lever box, the Siphon shrine on the Skirt, the far lamp on a stack and the knocking in time with the pistons (sound + one prop, no expedition yet);
+- the **played prologue** (2-3 weeks; it needs a small hand-built outdoor scene, not the full world);
+- **a little land around Home** (the Skirt), so shafts have somewhere to go before the full terrain system exists.

@@ -1,0 +1,23 @@
+[
+{
+"file": "reports/explore/storyboard/v05_frame_F4_smoke.png",
+"item": "F4",
+"beat": "The last 30 s",
+"cap": "The camera tilts up while you push: the Smoke parts (no figure drawn).",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_F5_gauge.png",
+"item": "F5",
+"beat": "Where to stop",
+"cap": "Stop at the red line, or push past.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_F6_cooling.png",
+"item": "F6",
+"beat": "He doesn't come out",
+"cap": "The face cooling; the crank turning slower, stopped.",
+"tag": "CUTSCENE"
+}
+]

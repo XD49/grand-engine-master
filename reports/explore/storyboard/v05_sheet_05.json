@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v05_frame_25_S2-11_fall.png",
+"item": 25,
+"beat": "S2.11-S2.12 The Falls",
+"cap": "A slow streak out of the Smoke; a glowing crater; race the raiders to it.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_26_S2-13_spall.png",
+"item": 26,
+"beat": "S2.13 The moving hill",
+"cap": "A hill in the Spall Fields that may stand up. You can't hurt it. Run.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_27_S2-14_lostones.png",
+"item": 27,
+"beat": "S2.14-S2.15 The lost ones",
+"cap": "Starving people down the Overflow gap, following the roar; open the gate.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_28_S2-16_crowded.png",
+"item": 28,
+"beat": "S2.16 More mouths, more heat",
+"cap": "Tents and fires crowd the engine; bunks freeze at the ring's edge.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_29_S2-17_firewall.png",
+"item": 29,
+"beat": "S2.17 The still under the wall",
+"cap": "Spall stone from under the Firewall; the tribe's warding stones.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_30_S2-18_rimstack.png",
+"item": 30,
+"beat": "S2.18 The rim Stack",
+"cap": "The last warm stone, set in the crater wall; inside, a dead piston lift.",
+"tag": "PLAYING"
+}
+]
