@@ -63,3 +63,9 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 ## 14:41 Gun spec v01 APPROVED (Coder 2 builds). Swarm: no pick; Systems writes v02 (real swarms + games + SWARM MASTER, Caller overlap, new mix, live page). v01 page published: https://claude.ai/artifact/NFzxABu1UAmoEiqt9axGWk. Merged coder2/ranged 85b5ef27. Coder 1 bot fixing phase 2 economy (no key halving without a human playtest).
 
 ## 14:56 Swarm v02 star mix APPROVED (page https://claude.ai/artifact/4iYvckF8zWtXQmN1jjGgKg). Master placement/progression PARKED (build first, decide later); master Gym-only. Defend me = living shield (to try). Knocker v2 = spec + silhouette only, director designs. Merged fight-feel 7b7ae2d6. Coder 2 on coder2/swarm-behaviour.
+
+## 15:02 Turret pads decided (card 3)
+- The LD turret spots are for **bot testing only**. The tutorial and players choose turret spots freely, with no hints.
+- How turrets get fed (Factorio-style ammo feed, power drawn from the Engine, or other) waits for the whole storyline plan; the story shapes the mechanic. The clip feed stays for now.
+- The director asked to note the world-building/storytelling gaps. Added as open items 21-24 in reports/Lead - Game plan from the story v01 (DRAFT).md.
+- Systems swarm v02 (Defend me living shield, §6 parked) committed 7a7dc126.

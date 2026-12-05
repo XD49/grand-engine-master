@@ -173,6 +173,12 @@ Sorted by what unblocks the most work first.
 19. **Far gods: how many, new maps?** M8.
 20. **Play hours:** Systems v02 = ~18 h; the game-length memo = 16-24 h (8-12 factory + 8-12 fight). Which is the target?
 
+### Added 5 Dec 15:02: wait for the whole storyline plan (the story shapes the mechanic)
+21. **How turrets get fed** (director 5 Dec). Options: a Factorio-style ammo feed (inserter → turret), power drawn from the Engine, or something else. Decide this when we plan the whole storyline, because the story should shape the mechanic. Until then the game keeps today's clip feed.
+22. **Where turrets go:** players and the tutorial choose freely. LD's turret spots (`ArtSource/Buildings/Turret/LD - Turret pads v01.png`) are **for bot testing only**. They aren't shown or hinted in play.
+23. **Where the swarm master and the Knocker sit in the progression** (which side, first sighting outside, boss or not): parked 5 Dec. Build it in the Fight Gym first and decide later.
+24. **World building + storytelling gaps:** the narrative isn't figured out yet. Every mechanic that depends on the story (turret power, the enemies' place in the world, why the Engine feeds things) waits for the storyline plan.
+
 ## Options for the ★ questions (so each one is a fast pick)
 **2. Save/load timing**
 - ★ A. Right after M1 is fun, before M2. The expedition needs a world that lasts. Cost ~2-3 Coder 1 days (the recode's plain-data sim makes saving easy: it's mostly writing the sim state).
