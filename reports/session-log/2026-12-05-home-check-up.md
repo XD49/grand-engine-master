@@ -272,3 +272,6 @@ Sent Coder 1 (local_34151e61) an advice-only brief: terrain, procgen, free build
 - Trains: two tiers ~2 wks (best value); free track + signals 4-6+ wks; run-over small; enemies ignore track trivial; two networks in/out simpler; Head lifts small-med; arm tunnels small; rim ramps/bored tunnels need terrain edits -> fixed spots only.
 - Co-op OK if: send the seed, edits as deltas, trains on host, far outposts as a rate model. Only voxels/digging would hurt.
 - Order after M1: terrain+crater+pads 2-3 wks (+ seed checker 3-4 d); far-outpost rate model 1-2 wks; lake/river/forest/biomes ~2 wks + art; two-tier rail ~2 wks; tunnels+lifts ~1 wk; options if playtests ask: signals 4-6 wks, free pieces 1-2 wks, Create shafts big.
+
+## 20:25 Do players like Factorio trains? (web check)
+Anecdotal only (Steam + Factorio forums, no survey): trains are widely loved (fulfilling, fun to watch, the mid/late-game way to move ore); signals are a known learning hump (forum thread "train signals are hard", wiki tutorial, in-game tutorial exist), some players learn them easily. Told the director I overstated "feared".
