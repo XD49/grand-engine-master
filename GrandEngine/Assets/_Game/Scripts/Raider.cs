@@ -82,14 +82,24 @@ namespace GrandEngine
         {
             if (All.Count == 0) { StepMs = 0f; return; }
             var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            // the brain runs at fight_raider_hz (60) inside each sim step: its timers (wind-ups, tells, think) were tuned
+            // per frame, and at the sim's 20 Hz every state change rounded up to 50 ms (a Siphon's strike cycle ran ~0.15 s long)
+            int sub = Mathf.Clamp(Mathf.CeilToInt(Knobs.Get("fight_raider_hz", 60f) * dt - 0.001f), 1, 8);
+            float sdt = dt / sub;
             for (int i = All.Count - 1; i >= 0; i--)
             {
                 if (i >= All.Count) continue;
                 var r = All[i];
                 if (r.dead || r.view == null) { All.RemoveAt(i); continue; } // the view went with its scene
                 r.prevPos = r.pos; r.prevRot = r.rot; r.prevBodyOff = r.bodyOff; r.prevBodyScale = r.bodyScale;
-                r.Tick(dt);
             }
+            for (int k = 0; k < sub; k++)
+                for (int i = All.Count - 1; i >= 0; i--)
+                {
+                    if (i >= All.Count) continue;
+                    var r = All[i];
+                    if (!r.dead && r.view != null) r.Tick(sdt);
+                }
             StepMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
         }
 
