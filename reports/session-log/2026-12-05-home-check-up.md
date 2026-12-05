@@ -360,3 +360,10 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 
 ## 22:55 - Director: the cover must also be a crafting material (like Valheim / Minecraft / Factorio trees)
 - Lead proposal: tiered cover near the engine: rime spruce (common wood + engine fuel), winter larch (hard wood + resin, farther out), the Stems (metal rods, need a tool, closest to the engine), frost pillars (ice -> water/coolant). Wood is NEW to the economy (the Systems docs have ore, coal, scrap, stone): needs the Systems Designer's check before any lock.
+
+## 23:05 Director: fuel-first idea (ideation, not locked)
+- Wood = the first fuel: slow, inefficient, fits the slow start. (Answers the cover question in part: spruce wood is fuel.)
+- Prologue: the Master's brother gives a rare end-game engine fuel nobody uses (working name: the Primer). Lost in the cold, it is all the player has; fed to the dead engine, it wakes at full power for a short time (a taste of the end game), then burns out. Then only wood.
+- Big shape: unlike Factorio (crafting mostly in items), here much of the crafting is in FUEL: bring fuel in and process it before the engine. Raw ore goes through the engine fast; the output then needs lots of processing. The engine = the grand bottleneck (hourglass: fuel side -> engine -> item side).
+- Lead drew it: reports/explore/Lead - Fuel first hourglass v01.png (tools/art2d/fuel_hourglass_v01.py). Sent.
+- Needs: Systems Designer check (fuel chain, wood, engine throughput vs today's ore/coal/scrap/stone economy) + GM check (the brother's gift, Primer name in engine words). Asked the director before sending.

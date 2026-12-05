@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="1800" viewBox="0 0 1400 900" font-family="Arial, Helvetica, sans-serif">
+<rect width="1400" height="900" fill="#FFFFFF"/>
+<defs><marker id="ah" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 Z" fill="#2C2C2A"/></marker></defs>
+<text x="20" y="36" font-size="22" fill="#2C2C2A" text-anchor="start" font-weight="bold">Fuel first: the director's idea, drawn (ideation, not locked)</text>
+<text x="20" y="60" font-size="15" fill="#5F5E5A" text-anchor="start" >Top: how the game opens. Bottom: the shape of the whole factory. The engine sits in the narrow middle of an hourglass.</text>
+<text x="20" y="100" font-size="17" fill="#854F0B" text-anchor="start" font-weight="bold">1. THE OPENING</text>
+<rect x="20" y="112" width="330" height="170" rx="8" fill="#FBF6EC" stroke="#E2D4B5" stroke-width="2"/>
+<circle cx="44" cy="136" r="14" fill="#2C2C2A"/>
+<text x="44" y="141" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">1</text>
+<text x="66" y="142" font-size="17" fill="#2C2C2A" text-anchor="start" font-weight="bold">The gift</text>
+<text x="36" y="176" font-size="15" fill="#2C2C2A" text-anchor="start" >Before the trip, the Master's</text>
+<text x="36" y="198" font-size="15" fill="#2C2C2A" text-anchor="start" >brother gives a rare fuel:</text>
+<text x="36" y="220" font-size="15" fill="#2C2C2A" text-anchor="start" >end-game engine fuel nobody</text>
+<text x="36" y="242" font-size="15" fill="#2C2C2A" text-anchor="start" >uses. Working name: the Primer.</text>
+<line x1="352" y1="197" x2="363" y2="197" stroke="#2C2C2A" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="365" y="112" width="330" height="170" rx="8" fill="#FBF6EC" stroke="#E2D4B5" stroke-width="2"/>
+<circle cx="389" cy="136" r="14" fill="#2C2C2A"/>
+<text x="389" y="141" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">2</text>
+<text x="411" y="142" font-size="17" fill="#2C2C2A" text-anchor="start" font-weight="bold">Lost in the cold</text>
+<text x="381" y="176" font-size="15" fill="#2C2C2A" text-anchor="start" >The expedition is lost. In the</text>
+<text x="381" y="198" font-size="15" fill="#2C2C2A" text-anchor="start" >pocket: only the Primer.</text>
+<text x="381" y="220" font-size="15" fill="#2C2C2A" text-anchor="start" >The player feeds it to the</text>
+<text x="381" y="242" font-size="15" fill="#2C2C2A" text-anchor="start" >dead engine in the forest.</text>
+<line x1="697" y1="197" x2="708" y2="197" stroke="#2C2C2A" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="710" y="112" width="330" height="170" rx="8" fill="#FCEDE6" stroke="#993C1D" stroke-width="2"/>
+<circle cx="734" cy="136" r="14" fill="#2C2C2A"/>
+<text x="734" y="141" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">3</text>
+<text x="756" y="142" font-size="17" fill="#2C2C2A" text-anchor="start" font-weight="bold">The roar</text>
+<text x="726" y="176" font-size="15" fill="#2C2C2A" text-anchor="start" >The engine wakes at full power</text>
+<text x="726" y="198" font-size="15" fill="#2C2C2A" text-anchor="start" >for a short time: a taste of the</text>
+<text x="726" y="220" font-size="15" fill="#2C2C2A" text-anchor="start" >end game. Lights, heat, noise,</text>
+<text x="726" y="242" font-size="15" fill="#2C2C2A" text-anchor="start" >the size of what it can be.</text>
+<line x1="1042" y1="197" x2="1053" y2="197" stroke="#2C2C2A" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="1055" y="112" width="330" height="170" rx="8" fill="#FBF6EC" stroke="#E2D4B5" stroke-width="2"/>
+<circle cx="1079" cy="136" r="14" fill="#2C2C2A"/>
+<text x="1079" y="141" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">4</text>
+<text x="1101" y="142" font-size="17" fill="#2C2C2A" text-anchor="start" font-weight="bold">Back to wood</text>
+<text x="1071" y="176" font-size="15" fill="#2C2C2A" text-anchor="start" >The Primer burns out. The engine</text>
+<text x="1071" y="198" font-size="15" fill="#2C2C2A" text-anchor="start" >drops to a crawl. The only fuel</text>
+<text x="1071" y="220" font-size="15" fill="#2C2C2A" text-anchor="start" >around is frozen wood: slow,</text>
+<text x="1071" y="242" font-size="15" fill="#2C2C2A" text-anchor="start" >weak, but enough to survive.</text>
+<text x="20" y="312" font-size="14" fill="#5F5E5A" text-anchor="start" font-weight="bold">Engine power over those minutes:</text>
+<polyline points="260,330 440,330 500,292 900,292 980,326 1380,326" fill="none" stroke="#993C1D" stroke-width="4"/>
+<line x1="260" y1="334" x2="1380" y2="334" stroke="#C9C6BC"/>
+<text x="560" y="314" font-size="13" fill="#993C1D" text-anchor="start" font-weight="bold">Primer: full power (end-game taste)</text>
+<text x="1010" y="320" font-size="13" fill="#993C1D" text-anchor="start" font-weight="bold">wood: a crawl. Now the real game starts.</text>
+<text x="20" y="380" font-size="17" fill="#3C3489" text-anchor="start" font-weight="bold">2. THE WHOLE FACTORY: AN HOURGLASS</text>
+<path d="M140 400 L1260 400 L770 580 L630 580 Z" fill="#FBF1E1"/>
+<path d="M630 660 L770 660 L1260 860 L140 860 Z" fill="#E7F0FA"/>
+<text x="160" y="428" font-size="15" fill="#BA7517" text-anchor="start" font-weight="bold">FUEL SIDE (new: this is where most crafting is)</text>
+<rect x="160" y="448" width="140" height="34" rx="17" fill="#FFFFFF" stroke="#BA7517" stroke-width="2"/>
+<text x="230" y="470" font-size="14" fill="#BA7517" text-anchor="middle" font-weight="bold">wood</text>
+<line x1="302" y1="465" x2="344" y2="465" stroke="#2C2C2A" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="348" y="448" width="140" height="34" rx="17" fill="#FFFFFF" stroke="#BA7517" stroke-width="2"/>
+<text x="418" y="470" font-size="14" fill="#BA7517" text-anchor="middle" font-weight="bold">charcoal</text>
+<line x1="490" y1="465" x2="532" y2="465" stroke="#2C2C2A" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="536" y="448" width="140" height="34" rx="17" fill="#FFFFFF" stroke="#BA7517" stroke-width="2"/>
+<text x="606" y="470" font-size="14" fill="#BA7517" text-anchor="middle" font-weight="bold">coal</text>
+<line x1="678" y1="465" x2="720" y2="465" stroke="#2C2C2A" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="724" y="448" width="140" height="34" rx="17" fill="#FFFFFF" stroke="#BA7517" stroke-width="2"/>
+<text x="794" y="470" font-size="14" fill="#BA7517" text-anchor="middle" font-weight="bold">coke</text>
+<line x1="866" y1="465" x2="908" y2="465" stroke="#2C2C2A" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="912" y="448" width="140" height="34" rx="17" fill="#FFFFFF" stroke="#BA7517" stroke-width="2"/>
+<text x="982" y="470" font-size="14" fill="#BA7517" text-anchor="middle" font-weight="bold">... better fuels</text>
+<line x1="1054" y1="465" x2="1096" y2="465" stroke="#2C2C2A" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="1100" y="448" width="140" height="34" rx="17" fill="#FFFFFF" stroke="#BA7517" stroke-width="2"/>
+<text x="1170" y="470" font-size="14" fill="#BA7517" text-anchor="middle" font-weight="bold">Primer (end game)</text>
+<text x="700" y="518" font-size="15" fill="#2C2C2A" text-anchor="middle" >Gather, dry, burn down, refine, blend: fuel is carried in and worked before it may enter the engine.</text>
+<text x="700" y="542" font-size="15" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Better fuel = more engine power = more heat and more ore per minute.</text>
+<line x1="700" y1="552" x2="700" y2="574" stroke="#BA7517" stroke-width="4" marker-end="url(#ah)"/>
+<rect x="550" y="582" width="300" height="76" rx="12" fill="#993C1D" />
+<text x="700" y="614" font-size="20" fill="#FFFFFF" text-anchor="middle" font-weight="bold">THE ENGINE</text>
+<text x="700" y="638" font-size="12.5" fill="#FFFFFF" text-anchor="middle" >the grand bottleneck: fast, but only as fast as its fuel</text>
+<rect x="890" y="590" width="230" height="60" rx="8" fill="#FFFFFF" stroke="#378ADD" stroke-width="2"/>
+<text x="902" y="612" font-size="14" fill="#378ADD" text-anchor="start" font-weight="bold">raw ore goes in here too</text>
+<text x="902" y="634" font-size="14" fill="#378ADD" text-anchor="start" >and comes out very fast</text>
+<line x1="888" y1="620" x2="854" y2="620" stroke="#378ADD" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="280" y="590" width="230" height="60" rx="8" fill="#FFFFFF" stroke="#D85A30" stroke-width="2"/>
+<text x="292" y="612" font-size="14" fill="#D85A30" text-anchor="start" font-weight="bold">also: the only heat</text>
+<text x="292" y="634" font-size="14" fill="#D85A30" text-anchor="start" >in the frozen land</text>
+<line x1="700" y1="662" x2="700" y2="712" stroke="#378ADD" stroke-width="4" marker-end="url(#ah)"/>
+<text x="700" y="736" font-size="15" fill="#378ADD" text-anchor="middle" font-weight="bold">ITEM SIDE: what comes out still needs lots of work</text>
+<rect x="225" y="754" width="150" height="34" rx="17" fill="#FFFFFF" stroke="#378ADD" stroke-width="2"/>
+<text x="300" y="776" font-size="14" fill="#378ADD" text-anchor="middle" font-weight="bold">broken ore</text>
+<line x1="377" y1="771" x2="423" y2="771" stroke="#2C2C2A" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="425" y="754" width="150" height="34" rx="17" fill="#FFFFFF" stroke="#378ADD" stroke-width="2"/>
+<text x="500" y="776" font-size="14" fill="#378ADD" text-anchor="middle" font-weight="bold">bars</text>
+<line x1="577" y1="771" x2="623" y2="771" stroke="#2C2C2A" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="625" y="754" width="150" height="34" rx="17" fill="#FFFFFF" stroke="#378ADD" stroke-width="2"/>
+<text x="700" y="776" font-size="14" fill="#378ADD" text-anchor="middle" font-weight="bold">parts</text>
+<line x1="777" y1="771" x2="823" y2="771" stroke="#2C2C2A" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="825" y="754" width="150" height="34" rx="17" fill="#FFFFFF" stroke="#378ADD" stroke-width="2"/>
+<text x="900" y="776" font-size="14" fill="#378ADD" text-anchor="middle" font-weight="bold">machines</text>
+<line x1="977" y1="771" x2="1023" y2="771" stroke="#2C2C2A" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="1025" y="754" width="150" height="34" rx="17" fill="#FFFFFF" stroke="#378ADD" stroke-width="2"/>
+<text x="1100" y="776" font-size="14" fill="#378ADD" text-anchor="middle" font-weight="bold">engine upgrades</text>
+<text x="700" y="820" font-size="15" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Engine upgrades loop back: a bigger engine takes more fuel and more ore. The squeeze in the middle is the game.</text>
+</svg>
