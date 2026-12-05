@@ -55,3 +55,4 @@
 - [Story tone: Silent Hill](story-tone-silent-hill.md) — 12-06: mysterious, dreadful, lonely; colossal neutral watcher; brother dies in the Vigil
 - [Storyline v04 in flight](storyline-v04-in-flight.md) — 12-06: GM+Systems+Coder cross-talk writing v04 from the player's view; final push = Vigil+Turnover merged; next: read v04 to the director, then the Art Director
 - [Side mechanic layers](side-mechanic-layers.md) — 12-06: Side 1 factory+raid, 2 +expedition, 3 +settlement, 4 all optimized; natural Minecraft-like progress, no scripted bosses/objectives/markers
+- [One roadmap, Lead produces](one-roadmap-lead-produces.md) — 12-06: director wants one stable roadmap, Lead manages/produces and gives opinions; settlement in doubt; storyboards batch 1 briefed
