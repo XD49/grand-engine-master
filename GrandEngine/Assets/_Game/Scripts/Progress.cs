@@ -442,10 +442,26 @@ namespace GrandEngine
         public static float Progress => Queue.Count == 0 ? 0 : T / Queue[0].r.time;
     }
 
-    // The quickbar: 10 slots, each holds a building kind (or nothing). Hover an item in the inventory and press 1-0 to set it.
+    // The quickbar: 10 slots, each holds an item id (Pack.cs: a building kind, a carried item, a clip, the gun) or -1.
+    // Hover an item in the pack and press 1-0, or drag it onto a slot (C4 P2). A slot is a shortcut, not storage.
     public static class Quick
     {
         public static readonly int[] Slot = new int[10];
+        // C4 P2: a non-building item in hand (ore, a part, clips, the gun); a building in hand is Builder.sel / on
+        public static int HeldItem = Item.None;
+        // fires when what is in hand changes (a building, an item, or -1): Coder 2's gun listens here
+        public static event System.Action<int> HeldChanged;
+        static int heldWas = Item.None;
+        public static int InHand => Builder.I && Builder.I.on ? (int)Builder.I.sel : HeldItem;
+        public static void TickHeld() { int h = InHand; if (h != heldWas) { heldWas = h; HeldChanged?.Invoke(h); } }
+        public static bool Ok(int id) => id >= 0 && (!Item.IsBuilding(id) || InM1((BKind)id));
+        // put a non-building item in hand (a building goes through the Builder)
+        public static void Hold(int id)
+        {
+            if (Builder.I) Builder.I.on = false;
+            HeldItem = id; Held2 = -1;
+            Telemetry.Log("hold", "item", Item.Name(id));
+        }
 
         public static void Reset()
         {
@@ -454,7 +470,7 @@ namespace GrandEngine
             // C4 P1 (spec 10 v05): row 2, iso only, player-filled; starts with the first five buildings
             BKind[] d2 = { BKind.Belt, BKind.Inserter, BKind.Drill, BKind.Smelter, BKind.Chest };
             for (int i = 0; i < 10; i++) Row2[i] = i < d2.Length ? (int)d2[i] : -1;
-            Held2 = -1;
+            Held2 = -1; HeldItem = Item.None;
         }
 
         public static readonly int[] Row2 = new int[10];
@@ -488,12 +504,13 @@ namespace GrandEngine
         // build menu in M1 (the Rack fed the burn card hand, gone; combos are parked). They come back with their feature.
         public static bool InM1(BKind k) => k != BKind.Rack && k != BKind.Arm;
 
-        public static void Set(int i, BKind k)
+        public static void Set(int i, BKind k) => Set(i, (int)k);
+        public static void Set(int i, int id)
         {
-            if (!InM1(k)) return;
-            for (int j = 0; j < 10; j++) if (Slot[j] == (int)k) Slot[j] = -1;
-            Slot[i] = (int)k;
-            Telemetry.Log("quickbar_set", "slot", (i + 1) % 10, "kind", k.ToString());
+            if (!Ok(id)) return;
+            for (int j = 0; j < 10; j++) if (Slot[j] == id) Slot[j] = -1;
+            Slot[i] = id;
+            Telemetry.Log("quickbar_set", "slot", (i + 1) % 10, "kind", Item.Name(id));
         }
 
         // "8" when the kind is on the bar, else "TAB" (pick it from the inventory)

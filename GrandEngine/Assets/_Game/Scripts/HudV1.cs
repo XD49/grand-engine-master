@@ -30,8 +30,10 @@ namespace GrandEngine
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null && kb.f12Key.wasPressedThisFrame) DebugOn = !DebugOn;
             var b = Builder.I;
-            if (b && b.on && (int)b.sel != pickKind) { pickKind = (int)b.sel; pickT = Time.unscaledTime; }
-            if (b && !b.on) pickKind = -1;
+            if (b && b.on) Quick.HeldItem = Item.None; // C4 P2: one thing in hand (a building, or an item)
+            int inHand = Quick.InHand;
+            if (inHand != pickKind) { pickKind = inHand; pickT = Time.unscaledTime; }
+            Quick.TickHeld();
             if (b && b.Status != "") { statusT = 1.5f; statusText = b.Status; } else statusT -= dt;
             if (b && Time.unscaledTime - Builder.RefusedAt < dt + 0.01f) { statusT = 1.5f; statusText = Builder.ColdSays; } // a refused click restarts the 1.5 s
             // ui-too-cold: the first cold refusal before the first fire puts the two steps in the prompt band for 4 s, once a world

@@ -68,7 +68,7 @@ namespace GrandEngine
             TreeKeys();
             if (In.Down(K.Esc))
             {
-                if (!anyWin && !Engineer.Seated && Builder.I && Builder.I.on) { Builder.I.on = false; Quick.Held2 = -1; } // C4 P1: Esc empties the hand
+                if (!anyWin && !Engineer.Seated && (Builder.I && Builder.I.on || Quick.HeldItem >= 0)) { if (Builder.I) Builder.I.on = false; Quick.Held2 = -1; Quick.HeldItem = Item.None; } // C4 P1: Esc empties the hand
                 InvOpen = TechOpen = false; Book = null; Open = null;
             }
             if (Book != null && !Book.Alive) Book = null;
@@ -78,7 +78,7 @@ namespace GrandEngine
             if (!isOpen && wasOpen) Telemetry.Log("window_close", "seconds", Time.realtimeSinceStartup - openedAt);
             if (InvOpen && In.Down(K.Catalyst)) onlyCan = !onlyCan; // C4 P1: "Only what I can make [C]"
             if (InvOpen && hoverK >= 0)
-                for (int i = 0; i < 10; i++) if (In.Down(Nums[i])) Quick.Set(i, (BKind)hoverK);
+                for (int i = 0; i < 10; i++) if (In.Down(Nums[i])) Quick.Set(i, hoverK); // hoverK is an item id (C4 P2)
         }
 
         // MarkUp: the note was saved
@@ -229,6 +229,22 @@ namespace GrandEngine
             Fill(new Rect(r.x, r.y, r.width, 2), Color.white);
         }
 
+        // C4 P2 pack helpers
+        static string ItemLabel(int id) => Item.IsBuilding(id) ? Abbrev((BKind)id) : Item.IsOre(id) ? Short(Item.OreOf(id)) : id == Item.Clip ? "CLIP" : id == Item.Charge ? "CHRG" : id == Item.Gun ? "GUN" : "?";
+        string PackTip(int id)
+        {
+            int c = Item.Count(id);
+            if (Item.IsBuilding(id)) { var k = (BKind)id; return $"{Item.Name(id)}  x{c}\n{KindDesc(k)}\n\nClick: pick it to build.   Drag onto the hotbar or press 1-0: a shortcut (now {Quick.KeyFor(k)})." + (IsoCamera.Third ? "" : "\nDrag it onto row 2: a Shift + 1-0 shortcut."); }
+            if (Item.IsOre(id))
+            {
+                var t = Item.OreOf(id); var mk = Craft.ForItem(t);
+                return $"{Ore.Name(t)} x{c} (carried). Fuel value {Ore.Value(t)} each.\n" + (mk != null ? $"Made from: {Craft.Ingredients(mk, false)} ({mk.time:0.#}s by hand)\n" : "Mined from a vein.\n") + $"Used in: {Craft.UsedIn(t)}\n\nDrag onto the hotbar: a shortcut.   Right-click: throw away 10.";
+            }
+            if (id == Item.Charge) return $"Charge x{c}: a rare find (hand mining, drills, the charge forge).\nPress C at the engine before you ignite to socket one (up to {Tech.SocketCap}).\nEach socketed charge: more pay (+0.5x for the first, a bit less for each more), the red zone widens {Tune.ChargeRedWiden * 2:0} heat, the limit is harder to guess, more Ember shards, a bigger blast. A burn uses them up.";
+            if (id == Item.Clip) return $"Clips x{c} (10 rounds each). Make them in MAKE > FIGHT (1 iron bar).\n\nDrag onto the hotbar: a shortcut.";
+            return $"{Item.Name(id)} x{c}\n\nDrag onto the hotbar: a shortcut.";
+        }
+
         void Inventory(float s, float W, float H)
         {
             float slot = 62 * s, gap = 4 * s;
@@ -237,41 +253,26 @@ namespace GrandEngine
             var right = Panel(new Rect(W / 2 + 8 * s, left.y, 10 * 56 * s - 6 * s + 24 * s, ph));
             Fill(left, new Color(0.08f, 0.08f, 0.1f, 0.8f)); Fill(right, new Color(0.08f, 0.08f, 0.1f, 0.8f));
 
-            // ---- inventory
-            var en0 = Engineer.I;
-            GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"INVENTORY      {en0?.carry.Count ?? 0} carried      embers {GameState.Embers}", mid);
+            // ---- the pack (C4 P2, spec 2): one 10 x 4 grid of stacks; past 40 the extra stacks show red under it (the cap is knob pack_cap)
+            var stacks = Pack.Stacks();
+            GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"PACK  {stacks.Count} / {Pack.SlotsMax} slots      embers {GameState.Embers}", mid);
             float x0 = left.x + 12 * s, y0 = left.y + 46 * s;
-            int n = 0;
-            System.Func<Rect> next = () => { var r = new Rect(x0 + (n % 10) * (slot + gap), y0 + (n / 10) * (slot + gap), slot, slot); n++; return r; };
-            for (int i = 0; i < GameState.Kinds; i++)
+            var evp = Event.current;
+            int shown = Mathf.Max(Pack.SlotsMax, Mathf.Min(stacks.Count, Pack.SlotsMax + 10));
+            for (int n = 0; n < shown; n++)
             {
-                if (GameState.Stock[i] <= 0 || !Quick.InM1((BKind)i)) continue;
-                var k = (BKind)i; var r = next();
-                Slot(r, KindColor(k), Abbrev(k), GameState.Stock[i].ToString(), false, false, Icon(k));
-                Hover(r, $"{GameState.BNames[i].Replace(" x2", "")}  x{GameState.Stock[i]}\n{KindDesc(k)}\n\nClick: pick it to build.   Press 1-0: put it on the quickbar (now {Quick.KeyFor(k)})." + (IsoCamera.Third ? "" : "\nDrag it onto row 2: a Shift + 1-0 shortcut."), i);
-                var ev = Event.current; // C4 P1: press starts a drag; let go without moving = the old click (pick it to build)
-                if (ev.type == EventType.MouseDown && ev.button == 0 && r.Contains(ev.mousePosition)) { dragK = i; dragFrom2 = -1; dragAt = ev.mousePosition; dragMoved = false; Dragging = true; ev.Use(); }
+                var r = new Rect(x0 + (n % 10) * (slot + gap), y0 + (n / 10) * (slot + gap), slot, slot);
+                if (n >= stacks.Count) { Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); continue; }
+                var st = stacks[n]; int id = st.id;
+                Slot(r, Item.ColorOf(id), ItemLabel(id), Num(st.n), false, false, Item.IsBuilding(id) ? Icon((BKind)id) : null);
+                if (n >= Pack.SlotsMax) Border(r, 2 * s, CDanger);
+                if (!r.Contains(evp.mousePosition)) continue;
+                Hover(r, PackTip(id) + (n >= Pack.SlotsMax ? "\nOver the 40 slots." : ""), id);
+                if (evp.type == EventType.MouseDown && evp.button == 0 && !evp.shift) { dragK = id; dragFrom2 = -1; dragAt = evp.mousePosition; dragMoved = false; Dragging = true; evp.Use(); } // press = drag; let go without moving = click
+                else if (Item.IsOre(id) && Clicked(r) == 1) Cmds.Send(new Cmd { kind = CmdKind.Trash, a = (int)Item.OreOf(id), b = 10 }); // day 10: a command; the flash comes with the result
             }
-            if (GameState.Catalysts > 0)
-            {
-                var r = next();
-                Slot(r, new Color(0.8f, 0.35f, 1f), "CHRG", GameState.Catalysts.ToString(), false);
-                Hover(r, $"Charge x{GameState.Catalysts}: a rare find (hand mining, drills, the charge forge).\nPress C at the engine before you ignite to socket one (up to {Tech.SocketCap}).\nEach socketed charge: more pay (+0.5x for the first, a bit less for each more), the red zone widens {Tune.ChargeRedWiden * 2:0} heat, the limit is harder to guess, more Ember shards, a bigger blast. A burn uses them up.");
-            }
-            var en = Engineer.I;
-            if (en)
-                foreach (var t in Ore.All)
-                {
-                    int c = 0; foreach (var o in en.carry) if (o == t) c++;
-                    if (c == 0) continue;
-                    var r = next();
-                    Slot(r, Ore.Color(t), Short(t), c.ToString(), false);
-                    var mk = Craft.ForItem(t);
-                    Hover(r, $"{Ore.Name(t)} x{c} (carried). Fuel value {Ore.Value(t)} each.\n" + (mk != null ? $"Made from: {Craft.Ingredients(mk, false)} ({mk.time:0.#}s by hand)\n" : "Mined from a vein.\n") + $"Used in: {Craft.UsedIn(t)}\n\nRight-click: throw away 10.");
-                    if (Clicked(r) == 1) Cmds.Send(new Cmd { kind = CmdKind.Trash, a = (int)t, b = 10 }); // day 10: a command; the flash comes with the result
-                }
-            while (n < 40) { var r = next(); Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); }
-            GUI.Label(new Rect(x0, left.yMax - 64 * s, pw - 24 * s, 56 * s), "Hover an item + 1-0: put it on the quickbar.  Right-click: throw away.\nTAB close   T tech tree   ESC close all", small);
+            if (stacks.Count > Pack.SlotsMax + 10) GUI.Label(new Rect(x0, y0 + 5 * (slot + gap), pw, 24 * s), $"+{stacks.Count - Pack.SlotsMax - 10} more", small);
+            GUI.Label(new Rect(x0, left.yMax - 64 * s, pw - 24 * s, 56 * s), "Drag onto the hotbar, or hover + 1-0: a shortcut (the stack stays here).  Right-click ore: throw away 10.\nTAB close   T tech tree   ESC close all", small);
 
             // ---- MAKE (C4 P1, v04): big tabs, then a top bar, then a packed grid (10 tiles of 50 px, 6 lines, wheel scroll)
             float rx = right.x + 12 * s, ry = right.y + 10 * s, rw = right.width - 24 * s;
@@ -395,8 +396,8 @@ namespace GrandEngine
         static string Num(int n) => n >= 0 && n < nums.Length ? nums[n] ??= n.ToString() : n.ToString();
         // C4 P1 (spec 10 v05): in iso the bar has two rows. Row 1 moves up (top at 928); row 2 sits on a D1 plate 8 px from the bottom,
         // player-filled (drag from TAB, drag out to clear), Shift + 1-0. Third person: row 1 alone on the bottom edge, as before.
-        readonly Rect[] row2R = new Rect[10];
-        bool row2Shown;
+        readonly Rect[] row2R = new Rect[10], row1R = new Rect[10];
+        bool row2Shown, row1Shown;
         int dragK = -1, dragFrom2 = -1; Vector2 dragAt; bool dragMoved;
         public static bool Dragging;
 
@@ -412,26 +413,32 @@ namespace GrandEngine
             var nl = Txt(13, CSteelHi, false, TextAnchor.UpperLeft); if (UiFonts.SemiBold) { nl.font = UiFonts.SemiBold; nl.fontSize = Mathf.RoundToInt(15 * s); } // key number
             for (int i = 0; i < 10; i++)
             {
-                int ki = Quick.Slot[i]; if (ki >= 0 && !Quick.InM1((BKind)ki)) ki = -1; // 9F: a saved Rack / Arm slot shows empty
-                bool selK = ki >= 0 && b.on && (int)b.sel == ki && Quick.Held2 < 0; // row 1's highlight is off while a row-2 item is held
+                int ki = Quick.Slot[i]; if (!Quick.Ok(ki)) ki = -1; // 9F: a saved Rack / Arm slot shows empty
+                bool bld = Item.IsBuilding(ki); // C4 P2: a slot holds any item id; a building is picked to build, anything else is held
+                bool selK = ki >= 0 && (bld ? b.on && (int)b.sel == ki && Quick.Held2 < 0 : Quick.HeldItem == ki); // row 1's highlight is off while a row-2 item is held
                 var r = new Rect(x0 + i * (slot + gap), top - (selK ? 6 * s : 0), slot, slot);
+                row1R[i] = new Rect(r.x, top, slot, slot);
                 if (hotbarK > 0.9f) uiRects.Add(r);
                 var keyR = new Rect(r.x + 5 * s, r.y + 2 * s, 30 * s, 18 * s);
-                bool on = ki >= 0 && (Tech.Unlocked[ki] || GameState.Stock[ki] > 0);
+                bool on = ki >= 0 && (!bld || Tech.Unlocked[ki] || GameState.Stock[ki] > 0);
                 if (ki < 0 || !on && Tutorial.Active) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; } // tutorial: unlocked items only
-                var k = (BKind)ki;
-                float glow = Time.time - Tutorial.Glow[ki];
-                if (glow < Knobs.Get("unlock_glow_s", 2f)) Fill(new Rect(r.x - 4 * s, r.y - 4 * s, r.width + 8 * s, r.height + 8 * s), A(CHeat, 0.9f * (1f - glow / Knobs.Get("unlock_glow_s", 2f)) * (0.6f + 0.4f * Mathf.Sin(Time.time * 12f))));
+                if (bld)
+                {
+                    float glow = Time.time - Tutorial.Glow[ki];
+                    if (glow < Knobs.Get("unlock_glow_s", 2f)) Fill(new Rect(r.x - 4 * s, r.y - 4 * s, r.width + 8 * s, r.height + 8 * s), A(CHeat, 0.9f * (1f - glow / Knobs.Get("unlock_glow_s", 2f)) * (0.6f + 0.4f * Mathf.Sin(Time.time * 12f))));
+                }
+                int cnt = Item.Count(ki);
                 if (!on) Fill(r, A(CHaze, 0.8f));
-                else Slot(r, KindColor(k), Abbrev(k), Num(GameState.Stock[ki]), GameState.Stock[ki] == 0, selK, Icon(k));
+                else Slot(r, Item.ColorOf(ki), ItemLabel(ki), Num(cnt), cnt == 0, selK, bld ? Icon((BKind)ki) : null);
                 GUI.Label(keyR, KeyDigits[i], nl);
                 if (r.Contains(Event.current.mousePosition)) // brief 7 GC: the tip text is built only under the mouse (Hover ignores it elsewhere)
-                    Hover(r, on ? $"{GameState.BNames[ki].Replace(" x2", "")}: {GameState.Stock[ki]} in stock" + (GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nRight-click clears the slot."
-                                : Tech.LockedText(k), ki);
+                    Hover(r, on ? $"{Item.Name(ki)}: {cnt} " + (bld ? "in stock" + (cnt == 0 ? "  (craft more: TAB)" : "") : "in the pack") + "\nRight-click clears the slot."
+                                : Tech.LockedText((BKind)ki), ki);
                 int c = Clicked(r);
-                if (c == 0 && on) { b.sel = k; b.on = true; Quick.Held2 = -1; }
+                if (c == 0 && on) { if (bld) { b.sel = (BKind)ki; b.on = true; Quick.Held2 = -1; } else Quick.Hold(ki); }
                 else if (c == 1) Quick.Slot[i] = -1;
             }
+            row1Shown = hotbarK > 0.01f;
             row2Shown = iso && hotbarK > 0.01f;
             if (row2Shown) Row2(s, W, H, x0, slot, gap, bw, drop, nl);
             GUI.color = oc;
@@ -474,8 +481,9 @@ namespace GrandEngine
             }
         }
 
-        // C4 P1 drag: a building from the TAB pack onto row 2 sets that slot; a row-2 item dragged off the row clears it.
-        // A press without a move is a click: pack = pick it to build (closes TAB), row 2 = put it in hand.
+        // C4 P1/P2 drag: an item from the TAB pack onto row 1 (any item) or row 2 (iso, buildings only) makes a shortcut there; the stack
+        // stays in the pack. A row-2 item dragged off the row clears it. A press without a move is a click: a building in the pack =
+        // pick it to build (closes TAB), row 2 = put it in hand.
         void DragUpdate(float s)
         {
             if (dragK < 0) { Dragging = false; return; }
@@ -483,34 +491,36 @@ namespace GrandEngine
             if (ev.type == EventType.MouseDrag && (ev.mousePosition - dragAt).sqrMagnitude > 36f) dragMoved = true;
             if (dragMoved && ev.type == EventType.Repaint)
             {
-                float sz = 52 * s; var ic = Icon((BKind)dragK); var g = new Rect(ev.mousePosition.x - sz / 2, ev.mousePosition.y - sz / 2, sz, sz);
+                float sz = 52 * s; var ic = Item.IsBuilding(dragK) ? Icon((BKind)dragK) : null; var g = new Rect(ev.mousePosition.x - sz / 2, ev.mousePosition.y - sz / 2, sz, sz);
                 var oc = GUI.color; GUI.color = new Color(1, 1, 1, 0.75f);
-                if (ic) GUI.DrawTexture(g, ic, ScaleMode.ScaleToFit, true); else Fill(g, KindColor((BKind)dragK));
+                if (ic) GUI.DrawTexture(g, ic, ScaleMode.ScaleToFit, true); else Fill(g, Item.ColorOf(dragK));
                 GUI.color = oc;
             }
             if (ev.rawType != EventType.MouseUp) return;
-            var k = (BKind)dragK; int from2 = dragFrom2;
+            int id = dragK, from2 = dragFrom2; bool bld = Item.IsBuilding(id);
             dragK = -1; dragFrom2 = -1; Dragging = false;
             var b = Builder.I;
             if (!dragMoved)
             {
-                if (from2 >= 0) { if (Quick.Pick2(from2) && b) { b.sel = k; b.on = true; Quick.Held2 = from2; } }
-                else if (b) { b.sel = k; b.on = true; Quick.Held2 = -1; InvOpen = false; }
+                if (from2 >= 0) { if (Quick.Pick2(from2) && b) { b.sel = (BKind)id; b.on = true; Quick.Held2 = from2; } }
+                else if (bld && b) { b.sel = (BKind)id; b.on = true; Quick.Held2 = -1; InvOpen = false; }
                 return;
             }
-            int to = -1;
-            if (row2Shown) for (int i = 0; i < 10; i++) if (row2R[i].Contains(ev.mousePosition)) to = i;
-            if (to >= 0) { if (to != from2) { Quick.Set2(to, k); } }
+            int to2 = -1, to1 = -1;
+            if (row2Shown && bld) for (int i = 0; i < 10; i++) if (row2R[i].Contains(ev.mousePosition)) to2 = i;
+            if (row1Shown && from2 < 0) for (int i = 0; i < 10; i++) if (row1R[i].Contains(ev.mousePosition)) to1 = i;
+            if (to2 >= 0) { if (to2 != from2) Quick.Set2(to2, (BKind)id); }
+            else if (to1 >= 0) Quick.Set(to1, id);
             else if (from2 >= 0) Quick.Clear2(from2);
         }
 
         // C4 P1 held-item line (spec 10 v05): the name in accent, then key caps with verbs. 3 s after a switch, always in the first
         // 15 min of play, and while Alt is held. Iso: y 886 (over row 1); third person: y 970.
         static readonly Color CAccent = new Color(0xF2 / 255f, 0xB2 / 255f, 0x26 / 255f);
-        static readonly string[] HeldCaps = { "LMB", "Place", "RMB hold", "Remove", "R", "Rotate" };
+        static readonly string[] NoCaps = new string[0];
         void HeldLine(Builder b, float s, float W, float H, bool iso, float drop)
         {
-            if (pickKind < 0 || !b.on) return;
+            if (pickKind < 0) return;
             float age = Time.unscaledTime - pickT, keep = Knobs.Get("held_line_s", 3f);
             bool always = Sim.Time < Knobs.Get("held_line_always_min", 15f) * 60f || altK > 0.5f;
             float a = always ? 1f : Mathf.Clamp01((keep - age) / 0.3f);
@@ -518,22 +528,24 @@ namespace GrandEngine
             var nameSt = Txt(18, A(CAccent, a), true, TextAnchor.MiddleLeft);
             var capSt = Txt(13, A(CBone, a), true, TextAnchor.MiddleCenter);
             var verbSt = Txt(15, A(CBone, 0.85f * a), false, TextAnchor.MiddleLeft);
-            string nm = GameState.BNames[pickKind].Replace(" x2", "");
+            string nm = Item.Name(pickKind);
+            var caps = Item.VerbsFor(pickKind) ?? NoCaps; // C4 P2: an item without verbs yet (ore into a tray is D3) shows its name and count
+            if (caps.Length == 0) nm += "  x" + Item.Count(pickKind);
             float h = 24 * s, pad = 6 * s;
             float wName = nameSt.CalcSize(new GUIContent(nm)).x, w = wName + 18 * s;
-            for (int i = 0; i < HeldCaps.Length; i += 2)
-                w += capSt.CalcSize(new GUIContent(HeldCaps[i])).x + 2 * pad + 6 * s + verbSt.CalcSize(new GUIContent(HeldCaps[i + 1])).x + 16 * s;
+            for (int i = 0; i < caps.Length; i += 2)
+                w += capSt.CalcSize(new GUIContent(caps[i])).x + 2 * pad + 6 * s + verbSt.CalcSize(new GUIContent(caps[i + 1])).x + 16 * s;
             float y = (iso ? 886 * s : 970 * s) + drop, x = W / 2 - w / 2;
             Fill(new Rect(x - 10 * s, y - 3 * s, w + 20 * s, h + 6 * s), A(CHaze, 0.6f * a));
             Shadowed(new Rect(x, y, wName + 4, h), nm, nameSt); x += wName + 18 * s;
-            for (int i = 0; i < HeldCaps.Length; i += 2)
+            for (int i = 0; i < caps.Length; i += 2)
             {
-                float cw = capSt.CalcSize(new GUIContent(HeldCaps[i])).x + 2 * pad;
+                float cw = capSt.CalcSize(new GUIContent(caps[i])).x + 2 * pad;
                 var cr = new Rect(x, y + 1 * s, cw, h - 2 * s);
                 Fill(cr, A(CSteelLo, 0.9f * a)); Border(cr, 1 * s, A(CSteelHi, 0.7f * a));
-                GUI.Label(cr, HeldCaps[i], capSt); x += cw + 6 * s;
-                float vw = verbSt.CalcSize(new GUIContent(HeldCaps[i + 1])).x;
-                GUI.Label(new Rect(x, y, vw + 4, h), HeldCaps[i + 1], verbSt); x += vw + 16 * s;
+                GUI.Label(cr, caps[i], capSt); x += cw + 6 * s;
+                float vw = verbSt.CalcSize(new GUIContent(caps[i + 1])).x;
+                GUI.Label(new Rect(x, y, vw + 4, h), caps[i + 1], verbSt); x += vw + 16 * s;
             }
         }
 

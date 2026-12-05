@@ -21,7 +21,6 @@ namespace GrandEngine
 #endif
         public static Vector3 PodPos => new Vector3(0, 0, -EngineCore.Half - 4.5f); // just off the south edge (any engine size)
         public readonly List<OreType> carry = new List<OreType>();
-        readonly List<GameObject> stack = new List<GameObject>();
         CharacterController cc;
         Transform body, backpack;
         float actT, mineProgress, vy, repairT;
@@ -66,7 +65,7 @@ namespace GrandEngine
         public string Hint { get; private set; } = "";
         public float MineProgress => mineProgress;
         public Chest NearChest; // v7.1: the HUD shows its panel
-        public bool Full => false; // v7.1: carry as much as you like
+        public bool Full => Pack.CapOn && Pack.SlotsUsed() >= Pack.SlotsMax; // v7.1: carry as much as you like; C4 P2: knob pack_cap 1 = the 40-slot pack (off until Systems say)
         public int CountOf(OreType t) { int n = 0; foreach (var c in carry) if (c == t) n++; return n; }
 
         public static Engineer Make(Vector3 pos)
@@ -344,9 +343,9 @@ namespace GrandEngine
             else if (jam != null) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";
             else if (drill != null) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
             else if (dep && !Tutorial.CanMine) Hint = "Hand mining opens after your first burn";
-            else if (dep) Hint = Full ? "Stack full: carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type).ToLower()}" + (Tech.Unlocked[(int)BKind.Drill] ? $"   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)" : "");
+            else if (dep) Hint = Full ? "Pack full (40 slots): carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type).ToLower()}" + (Tech.Unlocked[(int)BKind.Drill] ? $"   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)" : "");
             else if (Deposit.NearestFrozen(p, 2.2f)) Hint = "This vein is frozen: E can't mine it until the heat reaches it";
-            else if (Full) Hint = "Stack full: carry it to the engine";
+            else if (Full) Hint = "Pack full (40 slots): carry it to the engine";
             else if (Quick.InM1(BKind.Arm) && GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = $"You have a combo arm: press {Quick.KeyFor(BKind.Arm)} and place it right against the engine";
             else if (Quick.InM1(BKind.Rack) && GameState.Stock[(int)BKind.Rack] > 0 && Rack.All.Count == 0) Hint = $"You have a stoking rack: press {Quick.KeyFor(BKind.Rack)} and place it next to the engine";
             else if (Tech.Active == null && Tech.AnyAffordable()) Hint = Lab.Working > 0 ? "Research is ready to start: press T" : "Build a lab and feed it plugs to research: press T";
@@ -463,30 +462,13 @@ namespace GrandEngine
             return got;
         }
 
-        // Recode sign-off (office brief 12e item 1): the carry is sim data; the backpack cubes are its view. Add / RemoveAt / Take
-        // change only the carry (the sim's commands call them on the host); LateUpdate redraws the cubes when it changed. Only the
-        // first 18 were ever shown, so only those are made.
-        public void Add(OreType t) { carry.Add(t); stackDirty = true; }
-        bool stackDirty;
-        void LateUpdate()
-        {
-            if (!stackDirty) return;
-            stackDirty = false;
-            foreach (var g in stack) if (g) Destroy(g);
-            stack.Clear();
-            for (int j = 0; j < carry.Count && j < 18; j++)
-            {
-                var c = Prim.Shape(PrimitiveType.Cube, "Carried", backpack, new Vector3(0.5f, 0.5f, 1f), Vector3.zero, Ore.Color(carry[j]));
-                c.transform.localPosition = StackPos(j);
-                stack.Add(c);
-            }
-        }
-
-        static Vector3 StackPos(int j) => new Vector3((j % 3 - 1) * 0.52f, 0.6f + 0.52f * (j / 3), 0f);
+        // Recode sign-off (office brief 12e item 1): the carry is sim data. C6 (director 4 Dec, C4 P2): no ore cubes on the back any
+        // more (only the first 18 were drawn, so it misled); the pack window and the hotbar counts show the real numbers.
+        public void Add(OreType t) { carry.Add(t); }
 
         public void RemoveAt(int i)
         {
-            carry.RemoveAt(i); stackDirty = true;
+            carry.RemoveAt(i);
         }
 
         // v6.6 hand crafting: take n of an item from the stack. False (and nothing taken) if you don't have them.
@@ -499,7 +481,7 @@ namespace GrandEngine
 
         void RemoveTop()
         {
-            carry.RemoveAt(carry.Count - 1); stackDirty = true;
+            carry.RemoveAt(carry.Count - 1);
         }
     }
 }

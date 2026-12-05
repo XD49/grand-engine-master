@@ -54,6 +54,9 @@ namespace GrandEngine
         {
             var eng = Engineer.I;
             Ruin.Hover = null;
+            // C4 P2: a row-1 slot holding an item (ore, a part, clips, the gun) puts it in hand in any view
+            if (!Hud.WindowOpen && !(In.ShiftHeld && !IsoCamera.Third) && !Hud.Typing)
+                for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Ok(Quick.Slot[i]) && !Item.IsBuilding(Quick.Slot[i])) Quick.Hold(Quick.Slot[i]);
             if (IsoCamera.Third) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; } // v8: no building in Fight mode (third person part 1: building only in the Build view)
             if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
             // third person part 2: B is the view toggle now (IsoCamera.SetMode); 1-0 pick a building here
@@ -66,7 +69,7 @@ namespace GrandEngine
                 {
                     if (!In.Down(Hot[i])) continue;
                     if (row2) { if (Quick.Pick2(i)) { sel = (BKind)Quick.Row2[i]; on = true; Quick.Held2 = i; } }
-                    else if (Quick.Slot[i] >= 0 && Quick.InM1((BKind)Quick.Slot[i])) { sel = (BKind)Quick.Slot[i]; on = true; Quick.Held2 = -1; }
+                    else if (Quick.Ok(Quick.Slot[i]) && Item.IsBuilding(Quick.Slot[i])) { sel = (BKind)Quick.Slot[i]; on = true; Quick.Held2 = -1; }
                 }
             }
 
