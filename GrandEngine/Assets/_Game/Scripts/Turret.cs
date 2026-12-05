@@ -1,0 +1,148 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // Turret placing (Lead 2026-12-05, Systems E3 §9): the gun turret building. 2x2, needs heat to place (no power to run),
+    // research "turrets" unlocks it, hand-fed with clips (hold E; inserter feed later, once a clip is an item).
+    // Coder 1 owns the building, its record and its look; Coder 2 owns the firing: it sets FireTick (aim, yaw, targetId,
+    // UseRound) and TakeHeldClips (the player's clips) from its own files, so this file never names Fight's ammo.
+    public class Turret : Building
+    {
+        public static readonly List<Turret> All = new List<Turret>();
+        public const int Size = 2;
+        public static int ClipRounds => Mathf.Max(1, Knobs.GetI("clip_rounds", 10));
+        public static int ClipsMax => Mathf.Max(1, Knobs.GetI("turret_clips_max", 10));
+        public static int RoundsMax => ClipRounds * ClipsMax;
+        public static float Hp => Knobs.Get("turret_hp", 60f);
+
+        // ---- the record (plain data; the host owns it, a client copies it)
+        public int rounds;      // rounds loaded (0..RoundsMax)
+        public float yaw;       // world yaw of the gun head, degrees (0 = +Z north); Coder 2 writes it while aiming
+        public int targetId;    // what it aims at (Coder 2's raider id), 0 = nothing
+
+        // ---- Coder 2's hooks (set once from the fight code)
+        // every sim tick for every live turret: aim, turn, fire (UseRound). null = turrets sit idle.
+        public static System.Action<Turret, float> FireTick;
+        // (player, most clips wanted) -> clips taken from that player's ammo. null = no clips in the game yet.
+        public static System.Func<int, int, int> TakeHeldClips;
+
+        public bool Empty => rounds <= 0;
+        public int ClipRoom => (RoundsMax - rounds) / ClipRounds;
+        public bool Full => ClipRoom <= 0;
+        // one shot's round: false when empty (no shot)
+        public bool UseRound() { if (rounds <= 0) return false; rounds--; return true; }
+        public void Load(int clips) { rounds = Mathf.Min(RoundsMax, rounds + Mathf.Max(0, clips) * ClipRounds); }
+
+        public static Turret Make(Vector2Int origin, int dir)
+        {
+            var t = new Turret { kind = BKind.Turret, origin = origin, size = new Vector2Int(Size, Size), dir = 0, yaw = (dir & 3) * 90f };
+            Grid.Register(t);
+            Views.Spawn<TurretView>(t, "Turret", t.Centre);
+            All.Add(t);
+            return t;
+        }
+
+        public override bool CanRotate => false;
+        public override bool AltInfo(out string name, out int n, out int cap) { name = "rounds"; n = rounds; cap = RoundsMax; return true; }
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : Empty ? 4 : 0; } } // 4 = no input (no rounds)
+        public override void Tick(float dt) { if (FireTick != null) FireTick(this, dt); } // never sleeps: it watches for raiders
+        protected internal override void Removed() => All.Remove(this);
+    }
+
+    public static partial class Cmds
+    {
+        // FeedTurret: id = the turret, b = most clips (0 = as many as fit). The clips come from the player's ammo (Coder 2's hook).
+        static CmdResult FeedTurret(Cmd c)
+        {
+            if (!(Grid.Get(c.id) is Turret t) || t.wrecked) return No("not a turret");
+            var en = Who(c.player);
+            if (en == null || en.Dead) return No("no engineer");
+            var d = t.Centre - en.transform.position; d.y = 0;
+            if (d.magnitude > Tune.Reach) return No("Too far: walk closer");
+            int room = t.ClipRoom;
+            if (room <= 0) return No("The turret is full");
+            int want = c.b <= 0 ? room : Mathf.Min(c.b, room);
+            int got = Turret.TakeHeldClips != null ? Mathf.Clamp(Turret.TakeHeldClips(c.player, want), 0, want) : 0;
+            if (got <= 0) return No("No clips to load");
+            t.Load(got);
+            Telemetry.Log("turret_fed", "clips", got, "rounds", t.rounds);
+            return Done();
+        }
+    }
+
+    // The look: the LD grey box PH_Turret_s0 (Assets/_Game/Art/Layout), or a grey cube stand-in if the file is missing.
+    // The head turns about TUR_Pivot to the record's yaw; Muzzle (TUR_Muzzle) is where Coder 2's shots start.
+    public class TurretView : View
+    {
+        Transform pivot; Quaternion pivotRest; float restYaw;
+        public Transform Muzzle { get; private set; }
+        public Transform AmmoIn { get; private set; }
+        Turret T => (Turret)b;
+
+        protected override void Build()
+        {
+            var src = LayoutModels.Source("PH_Turret_s0");
+            if (src)
+            {
+                var go = Instantiate(src, transform);
+                go.name = src.name;
+                go.transform.localPosition = Vector3.zero;
+                // v01 imports turned 180 degrees (barrel to -Z, the ammo hatch to -X); turn it back so the hatch is east (+X) and the
+                // barrel points north (+Z) at rest, as the LD drew it in Blender
+                go.transform.localRotation = Quaternion.Euler(0, 180f, 0) * src.transform.localRotation;
+                pivot = Find(go.transform, "TUR_Pivot");
+                Muzzle = Find(go.transform, "TUR_Muzzle");
+                AmmoIn = Find(go.transform, "TUR_AmmoIn");
+                foreach (var col in go.GetComponentsInChildren<Collider>(true)) Destroy(col);
+                if (pivot) FixMuzzle();
+            }
+            else
+            {
+                LayoutModels.Placeholder("PH_Turret_s0 (grey cube turret)");
+                Prim.Box("Base", transform, new Vector3(2f, 0.8f, 2f), new Vector3(0, 0.4f, 0), new Color(0.45f, 0.46f, 0.48f));
+                pivot = new GameObject("TUR_Pivot").transform; pivot.SetParent(transform, false); pivot.localPosition = new Vector3(0, 1f, 0);
+                Prim.Box("Head", pivot, new Vector3(1.1f, 0.6f, 1.1f), new Vector3(0, 0.3f, 0), new Color(0.55f, 0.56f, 0.58f));
+                Prim.Box("Barrel", pivot, new Vector3(0.18f, 0.18f, 1.2f), new Vector3(0, 0.85f, 0.75f), new Color(0.3f, 0.3f, 0.32f));
+                Muzzle = new GameObject("TUR_Muzzle").transform; Muzzle.SetParent(pivot, false); Muzzle.localPosition = new Vector3(0, 0.85f, 1.35f);
+                AmmoIn = new GameObject("TUR_AmmoIn").transform; AmmoIn.SetParent(transform, false); AmmoIn.localPosition = new Vector3(1f, 0.6f, 0);
+            }
+            var box = gameObject.AddComponent<BoxCollider>(); box.center = new Vector3(0, 0.9f, 0); box.size = new Vector3(2f, 1.8f, 2f); // one 2x2x1.8 box (LD)
+            if (pivot)
+            {
+                pivotRest = pivot.rotation;
+                // which way the barrel points at rest, read from the muzzle (so the FBX axis convention doesn't matter)
+                var f = Muzzle ? Muzzle.position - pivot.position : pivot.forward; f.y = 0;
+                restYaw = f.sqrMagnitude > 1e-4f ? Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg : 0f;
+            }
+        }
+
+        protected override void Draw(float dt)
+        {
+            if (pivot && !b.wrecked) pivot.rotation = Quaternion.Euler(0, T.yaw - restYaw, 0) * pivotRest;
+        }
+
+        // v01's TUR_Muzzle exports at the foot of the pivot (its parent offset is lost). If it is not out along the barrel,
+        // put a muzzle at the far end of the part that reaches farthest from the pivot (the muzzle brake).
+        void FixMuzzle()
+        {
+            if (Muzzle) { var m = Muzzle.position - pivot.position; m.y = 0; if (m.magnitude > 0.5f) return; }
+            Renderer far = null; float best = 0f; Vector3 dir = Vector3.forward;
+            foreach (var r in pivot.GetComponentsInChildren<Renderer>(true))
+            {
+                var d = r.bounds.center - pivot.position; d.y = 0;
+                if (d.magnitude > best) { best = d.magnitude; far = r; dir = d.normalized; }
+            }
+            if (!far) return;
+            var tip = far.bounds.center + dir * Vector3.Dot(far.bounds.extents, new Vector3(Mathf.Abs(dir.x), 0, Mathf.Abs(dir.z)));
+            var mz = new GameObject("TUR_Muzzle_fixed").transform; mz.SetParent(pivot, false); mz.position = tip;
+            Muzzle = mz;
+        }
+
+        static Transform Find(Transform root, string name)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t;
+            return null;
+        }
+    }
+}

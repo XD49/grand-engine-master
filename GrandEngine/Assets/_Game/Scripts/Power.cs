@@ -79,7 +79,7 @@ namespace GrandEngine
         }
         public static float HalfWidth => EngineCore.Half + Overhang;
 
-        public static bool Needs(Building b) => !(b is BeltTile || b is Splitter || b is Crossing || b is Rack || b is Chest || b is EngineDock || b is Wall);
+        public static bool Needs(Building b) => !(b is BeltTile || b is Splitter || b is Crossing || b is Rack || b is Chest || b is EngineDock || b is Wall || b is Turret); // the turret needs heat to place, not to run (Systems E3)
         // ld-buildline A (Locked): field_shape 1 = the square ring lit by quarter; 0 = the old box in front of each open side
         public static int Shape => Knobs.GetI("field_shape", 1);
         static int FaceOf(float x, float z) => Mathf.Abs(z) >= Mathf.Abs(x) ? (z >= 0 ? 0 : 2) : (x >= 0 ? 1 : 3);

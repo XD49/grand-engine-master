@@ -109,14 +109,14 @@ namespace GrandEngine
     }
 
     public enum Upg { Capacity, Carry, Pick, Tolerance }
-    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill, Assembler, Rack, Arm, Inserter, Chest, Lab, Wall }
+    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill, Assembler, Rack, Arm, Inserter, Chest, Lab, Wall, Turret }
 
     public static class GameState
     {
         public static long Credits;
         public static int Runs, Meltdowns, Redlines;
         public static readonly int[] Level = new int[4];
-        public const int Kinds = 13;
+        public const int Kinds = 14;
         public static readonly int[] Stock = new int[Kinds];   // buildings in hand, by BKind
         public static readonly int[] Bought = new int[Kinds];
         public static int Catalysts;                       // carried by the engineer
@@ -168,7 +168,7 @@ namespace GrandEngine
         public static int BestPerMinute;
 
         public static readonly string[] UpgNames = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)" };
-        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Rack", "Combo arm", "Inserter", "Chest", "Lab", "Wall" };
+        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Rack", "Combo arm", "Inserter", "Chest", "Lab", "Wall", "Gun turret" };
 
         public static long UpgCost(Upg u)
         {
@@ -196,6 +196,7 @@ namespace GrandEngine
                 case BKind.Arm: return 600;
                 case BKind.Inserter: return 60;
                 case BKind.Lab: return 300;
+                case BKind.Turret: return 400;
                 case BKind.Drill: return (long)(150 * Mathf.Pow(1.25f, Bought[(int)BKind.Drill]));
                 case BKind.BigDrill: return (long)(900 * Mathf.Pow(1.3f, Bought[(int)BKind.BigDrill]));
             }
