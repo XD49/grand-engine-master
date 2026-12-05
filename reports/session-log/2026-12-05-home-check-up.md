@@ -108,3 +108,9 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 ## 15:50 Storyline board made linear
 - The director asked for the board to read like the storytelling form: this happens, then that, with the mechanic under each moment.
 - Each stage (M1-M8) is now one row, read left to right. The top card is the story moment in the GM's words, with an arrow to the next moment. The coloured card under it is the mechanic it needs (same colours, dept, size, needs). His earlier M6 edits were kept. Same link.
+
+## 15:52 Merged both coders
+- coder1/bot-fight 31750858 -> main 932c68c2: ladder rev 5.1, smelter phase 2 (keys, labs per unit), bot fight rule, F1 fix. Tests 60/60 after a domain reload, tutorial PASS. Bot 20 x4: 0 melts, never cold, ships 5-6, research 2-3 (2 of 4 runs under 3; Belts lands at ~19.5 min). Raid 1 lost each run (11-13 of 13 killed). Merged as is: research is bot skill.
+- coder2/swarm-behaviour febfa433 -> main e001fcc1 (swarm v02, living shield, Fight Gym only).
+- Next: Coder 1 re-tests main, then C4 + D3 with row 2 (coder1/c4-d3). Coder 2: Knocker v2 in the Fight Gym (coder2/knocker-v2).
+- Flag: raid 1 is lost in every bot run.
