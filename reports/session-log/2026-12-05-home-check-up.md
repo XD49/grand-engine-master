@@ -174,3 +174,4 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - Art: 12 Prologue + Side 1 story pictures (raw, 1 Codex run each, no enemies) + mixed-face grey-box renders (make_story_engine_mixed_v01.py). Committed; sent to the GM for the look check; contact sheet to the director. e67 e77 e79 e82 wait for the enemy redesign.
 - GM look check 2: 7 PASS (e72 e76 e78 e80 e81 e83 e84) -> on the story board. 5 FAIL: band must be hazard stripes (e65 e66 e68 e73; 2D paint fix suggested), e74 one-face rule doesn't read from above. Art fixing.
 - GM look check 3: all 5 fixes PASS -> all 12 Prologue + Side 1 story pictures pass and are on the story board. e67 e77 e79 e82 wait for the enemy redesign. Codex spend: 12 first runs + 1 re-run (+ the withdrawn e67 x2 and e68 v01).
+- Director: Side 2+ story pictures NOT yet. He will rearrange the story board and add his own on page 2 of the board, then tell the Lead to carry on. Art + GM hold.
