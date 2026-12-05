@@ -306,3 +306,11 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 ## 21:10 - Director leans to auto signals + optional manual edit
 - Director: likes automatic rail signals that players can customize themselves ("easier, but still customizable"). Not locked.
 - Asked Coder 1 (advice only): cost vs manual/hoops; how auto and manual edits mix; keeping the safety rules with manual signals; two-way track with sidings; co-op/rate model. Reply pending.
+
+## 21:20 - Coder 1 on auto signals + manual override (advice only)
+- Cost: manual 4.5-6 wk; +auto-placer 1-1.5 wk; +manual override 0.5-1 wk; total ~6-7.5 wk vs hoops 3.5-4.5 (UI is ~1 wk of it). Build order: block core (same as hoops) -> auto signals -> manual override last.
+- Mixing: each signal is auto or manual; auto never touches manual; re-signal only near the edit; edits never blocked; rule checker flags problems; "reset area to auto".
+- Safety: auto areas keep the guarantees; manual areas can jam -> warnings + run-time jam check naming the trains; mark areas "manual: jams possible".
+- Two-way single track: own rule (+few days): between sidings = one block with chain signals at both ends (= hoop behaviour).
+- Co-op/rate model fine. New question: do raids target trains stopped at signals in the open?
+- Coder 1 pick: ship blocks + auto signals first; add manual only if a playtest shows players want it.
