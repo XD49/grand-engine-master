@@ -186,6 +186,8 @@ namespace GrandEngine
                     if (!Building.Live(oc) && Building.Live(outChest) && outChest.items.Contains(sb2)) oc = outChest;
                     if (Building.Live(oc)) { Status = "taking bars for research"; yield return TakeAll(oc); continue; }
                 }
+                // 2a'. phase 2 (bot20 14-41: the chamber sat empty from 14 to 20 min while the bot made and fed single plugs): coal first
+                if (Continuous && E.Running && E.Count + En.CountOf(OreType.Coal) < Knobs.GetI("bot_charge_coal", 6)) { yield return Gather(); continue; }
                 // 2b. smelter phase 2: research eats keys from lab stock only, so carry the plugs (and cams) to a lab
                 if (FeedReady(out var flab, out var fkey)) { yield return FeedLab(flab, fkey); continue; }
                 // 3. craft research parts and buildings we can make right now
@@ -200,7 +202,7 @@ namespace GrandEngine
 
         bool coalLine, oreLine, outputLine;
         int[] wantBuild = new int[Ore.All.Length], holdBuild = new int[Ore.All.Length]; float feedBlockT; // R1c: raw ore held back for the next building only
-        bool HopperLow() => Tech.Done.Contains("automation") && Open && !E.QueueFull && E.ForgeIn < GameState.Hopper / 2;
+        bool HopperLow() => (Continuous || Tech.Done.Contains("automation")) && Open && !E.QueueFull && E.ForgeIn < GameState.Hopper / 2;
         int CarriedRawForEngine() => Mathf.Max(0, Have(OreType.Iron) - holdBuild[(int)OreType.Iron]) + Mathf.Max(0, Have(OreType.Copper) - holdBuild[(int)OreType.Copper]);
         bool ReadyToBurn()
         {
@@ -237,6 +239,7 @@ namespace GrandEngine
             foreach (var t in Lab.Packs)
             {
                 if (En.CountOf(t) == 0) continue;
+                if (En.CountOf(t) < KeysWanted(t) && Lab.Stock(t) > 0) continue; // a whole batch per trip, unless the labs ran dry
                 float bd = float.MaxValue;
                 foreach (var l in Lab.All) if (Building.Live(l) && l.Powered && l.Accepts(t)) { float d = (l.Centre - En.transform.position).sqrMagnitude; if (d < bd) { bd = d; lab = l; key = t; } }
                 if (lab != null) return true;
@@ -373,7 +376,6 @@ namespace GrandEngine
             if (cu != null) plans.Add(new Plan { name = "copper drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Drill] && Tech.Unlocked[(int)BKind.Inserter], act = () => ChestDrill(cu) });
             var fe = VeinFor(OreType.Iron, false);
             if (fe != null) plans.Add(new Plan { name = "iron drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Drill] && Tech.Unlocked[(int)BKind.Inserter], act = () => ChestDrill(fe) });
-            plans.Add(new Plan { name = "a lab in the power field", kinds = new[] { BKind.Lab }, ok = () => Tech.Unlocked[(int)BKind.Lab] && Power.HeatR > 0f, act = () => Labs(1) }); // phase 2: research needs a lab
             plans.Add(new Plan { name = "output inserter + chest for bars", kinds = Layout.TraysOn ? new[] { BKind.Inserter, BKind.Belt, BKind.Belt, BKind.Chest, BKind.Inserter, BKind.Belt, BKind.Belt, BKind.Chest, BKind.Inserter, BKind.Belt, BKind.Belt, BKind.Chest } : new[] { BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Inserter], act = () => OutputLine() });
             var fe2 = VeinFor(OreType.Iron, true, fe);
             if (fe2 != null) plans.Add(new Plan { name = "iron line to the engine", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Inserter, BKind.Belt }, ok = () => Tech.Unlocked[(int)BKind.Belt] && Tech.Unlocked[(int)BKind.Drill], act = () => Line(fe2, () => oreLine = true) });
@@ -382,6 +384,7 @@ namespace GrandEngine
             var coal2 = VeinFor(OreType.Coal, false, coal);
             if (coal2 != null) plans.Add(new Plan { name = "second coal drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => true, act = () => ChestDrill(coal2) });
             plans.Add(ExtraDrill("third iron drill to a chest", OreType.Iron));
+            plans.Add(new Plan { name = "a lab in the power field", kinds = new[] { BKind.Lab }, ok = () => Tech.Unlocked[(int)BKind.Lab] && Power.HeatR > 0f, act = () => Labs(1) }); // phase 2: research needs a lab (after the drills: bars build them now, bot20 14-33 starved)
             plans.Add(new Plan { name = "second lab in the power field", kinds = new[] { BKind.Lab }, ok = () => Tech.Unlocked[(int)BKind.Lab], act = () => Labs(2) });
             // R1c: the tier-1 factory. Gears from engine bars, more iron, then circuits.
             plans.Add(new Plan { name = "gear assembler line", kinds = new[] { BKind.Inserter, BKind.Assembler, BKind.Belt, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Assembler] && Building.Live(outChest) && AsmLayout() != null, skip = () => Building.Live(outChest) && AsmLayout() == null, act = () => GearLine() });
