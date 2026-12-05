@@ -82,7 +82,7 @@
 - **P5 · THEREFORE · Lost** — PLAYING (body cold) — 0:10. Walk in white · a tick the size of the sky · alone, then watched. **Witness heard 1/3.**
 - **P6 · BUT · The Fall-in** — MIXED (slide) — 0:13. Steer a little; get up; turn round · a sheer ice wall · trapped; the only way is forward.
 
-### SIDE 1: FACTORY + RAIDS (0:15-5:00)
+### SIDE 1: FACTORY + RAIDS (0:15-~4:30)
 - **S1.1 · THEREFORE · The forest** — PLAYING — 0:15. Walk toward shelter · trees turning into metal rods that hum · wonder with an edge. [—]
 - **S1.2 · BUT · The thing in the forest** — PLAYING — 0:20. Walk round a cold machine bigger than the town; find the lever box · the hum stops as you step in · awe, and the Rule in your head.
 - **S1.3 · THEREFORE · The flask** — PLAYING (crank) — 0:25. Pour the flask; crank; find the rhythm · something deep answers · desperate hope. [factory]
