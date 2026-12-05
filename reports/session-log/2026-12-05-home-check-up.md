@@ -254,3 +254,8 @@ Waiting on the director.
 Director: the four arm ends are FIXED (N Intake, S Squeeze, W Power = Drive End, E Exhaust), like Valheim's outer lands. Asked: can players lay their own lines, two train systems (main heavy ore line + small trams out to outposts)?
 Lead view: yes. Main line on the arms (graded, heavy, one train per arm, stops at Head yards, no signals); feed lines drawn anywhere from a Head yard to outposts (one tram per line, no signals); Head yards = transfer + small base to defend; hand-crank trolley in Side 2; heavy line off the arms only as a late costly upgrade. Code after Milestone 1.
 Sent reports/explore/Lead - Rail two tiers v01.png. Not locked.
+
+## 20:00 Free heavy rail + Factorio signals; crater exits (ideation)
+Director asked to try heavy track anywhere + Factorio-style signals, and how trains get out of the crater.
+Sent reports/explore/Lead - Rail free and signals v01.png. Exits: 1 through the arm (level; roofless in the crater, a tunnel under the land outside), 2 piston lifts in the Heads (cylinder = shaft), 3 ramps cut in the rim wall (long, best at low spots like the Overflow), 4 bored tunnels (late tech). Arm tunnel sealed until the Side 2 climb-out.
+Lead view: workable; needs helps (one-train lines need no signals, block-colour view, junctions with signals placed, stuck-train warning); raids can cut the open network (fast repair); biggest Coder system after the factory, after Milestone 1. Not locked.
