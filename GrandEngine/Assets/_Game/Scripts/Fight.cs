@@ -245,7 +245,7 @@ namespace GrandEngine
                 if (!On) { On = true; if (!IsoCamera.Third) { IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; } if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
             }
             Blend = Mathf.MoveTowards(Blend, IsoCamera.Third ? 1f : 0f, Time.unscaledDeltaTime / SwitchTime);
-            bool look = IsoCamera.Third && !(IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off) && !modal && !Hud.WindowOpen && !FightGym.PanelOpen && Application.isFocused; // the camera's mouse-look
+            bool look = IsoCamera.Third && !(IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off) && !modal && !Hud.WindowOpen && !FightGym.PanelOpen && !TestMapsMenu.Open && Application.isFocused; // the camera's mouse-look (12-05: the F1 test maps menu frees the cursor too)
             bool armed = look && On; // the gun: aim, reload, fire
             var want = look ? CursorLockMode.Locked : CursorLockMode.None;
             if (Cursor.lockState != want) { Cursor.lockState = want; Cursor.visible = !look; }
