@@ -59,3 +59,4 @@
 - [One roadmap, Lead produces](one-roadmap-lead-produces.md) — 12-06: director wants one stable roadmap, Lead manages/produces and gives opinions; settlement in doubt; storyboards batch 1 briefed
 - [Lead decides, then presents](lead-decides-then-presents.md) — 12-06: director delegated design picks; iterate with departments until good, present one result; log each 'Lead call'
 - [Ending not green](ending-not-green.md) — 12-06: no happy green ending; brutal world, we just survive; our own twist, not Frostpunk; likes colossal myth (leviathans)
+- [Master is alone](master-is-alone.md) — 12-06: no settlement people, no brother; fully alone like Minecraft/Factorio; Hands take their places
