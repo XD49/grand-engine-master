@@ -293,3 +293,9 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 
 ## 20:55 - Hoop rail v02 (director: "I don't understand a thing")
 - Redrew as 8 separate pictures, one scenario each, 3 steps left to right, with Coder 1's rule (junctions have no platforms; the loop check refuses a train; a wreck gives a new hoop after repair): reports/explore/hoop_v02/hoop_v02_1..8.png (tools/art2d/rail_hoop_steps_v02.py). Each scenario explained in plain text in chat. Ideation, not locked.
+
+## 21:00 - Factorio train research (director: "maybe it's easier to just use Factorio")
+- Sources: Factorio wiki Train signals tutorial + rail/chain signal pages; FFF #389/#395/#403 (2.0: interrupts, train limits, stop priority); Satisfactory wiki (block/path signals).
+- Picture: reports/explore/Lead - Factorio trains vs hoops v01.png (tools/art2d/rail_factorio_vs_hoop_v01.py): the kit (track, stop, rail signal, chain signal, schedule, 2.0 extras), 4 places players get stuck (plain signals at a crossing, loop too full, two-way track, blocks shorter than the train), a side-by-side table.
+- Key point: hoops = Factorio blocks with signals placed by the game (post = rail signal, junction = chain signal); the jams Factorio teaches by failure, hoops prevent up front. Ideation, not locked.
+- Also answered: a platform is a short side track at a post where trains wait; trains drive on the single line holding the hoop; a long train needs a platform as long as itself.
