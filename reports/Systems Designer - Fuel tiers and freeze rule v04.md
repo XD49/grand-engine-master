@@ -3,6 +3,8 @@
 **v04 changes (the director's answers on v03, 12-06):**
 - **No raid slow-down.** The COLD timer runs at normal speed in raids; `smelt_base_raid_mult` is dropped. The director will revisit it after playtests.
 - **New: the Heat Sump** (placeholder name for the GM), a building that takes the heat of raiders killed near it and adds it to the COLD timer. It comes later, so early on you can still lose the engine. See the new section (i).
+- **v03 questions answered (12-06):** belts **cannot** cross a ground shaft; they need their own **Belt Tunnel** (a Factorio-style underground belt), new in (f). There's no 45° piece: the 90° Bevel Box only.
+- **General rule (director):** "strictly inspired by Factorio for now". Where we're unsure, we do what Factorio does.
 
 **v03 changes (the director agrees with v02 as the direction, 12-05; 4 additions):**
 - **The COLD timer** is a starter value with an upgrade ladder: see the new section (g).
@@ -119,8 +121,8 @@ Ore/min below is for 1 smelter slot at 100%. Today's `smelt_ore_s` of 4 s gives 
 1. ~~Idle engine R~~ answered. ~~`smelt_base_s`~~ answered: a starter value plus an upgrade ladder. New question: is 360 s right as the start? (The raid half-speed is dropped in v04; the Heat Sump in (i) takes its place.)
 2. Should the stage still add a little R (+5/stage) or nothing? The fuel alone is cleaner.
 3. ~~Ember Posts~~ replaced by Heat Shafts. New questions: is the shaft drag OK (see (f))? Should Kindling run the network?
-8. (v03) Can belts cross a ground shaft, or do they need a Shaft Tunnel like the player does? My draft: they need the tunnel (harder, and it gives the tunnel a second job).
-9. (v03) Shafts on the grid axes only (90° turns), or a 45° Mitre Box later?
+8. ~~Belts across a ground shaft~~ answered: no. Belts use their own Belt Tunnel; shafts keep the Shaft Tunnel.
+9. ~~45° Mitre Box~~ answered: no. 90° Bevel Box only.
 4. Pitch as the 2nd fuel resource (tar seeps, far): or should it be larch resin, or another engine-lore resource? The GM names it.
 5. Should the Primer be sustainable at the end of the factory half (my draft: yes, hard), or only ever found and crafted rarely?
 6. Grace 45 s and creep 1 m/s: are these hard enough, or too punishing? The bot can measure it once the code is in.
@@ -136,13 +138,14 @@ Ore/min below is for 1 smelter slot at 100%. Today's `smelt_ore_s` of 4 s gives 
 - The real decision it gives the player: **the fuel tier sets how far the network reaches and how much room each building gets.** Better fuel = a wider, roomier factory.
 
 ### Pieces (v03: mechanical, straight lines only)
-A shaft is a turning steel rod. It runs **straight**, on the build grid's axes. It cannot bend; a turn or a split needs a box.
+A shaft is a turning steel rod. It runs **straight**, on the build grid's axes. It cannot bend; a turn or a split needs a box. Turns are **90° only** (director, 12-06): there is no 45° piece.
 
 | piece (draft name) | what it does | cost | unlock |
 |---|---|---|---|
 | **Ground Shaft** | laid by the metre in a straight line, like a belt; low (0.6 m), **blocks walking**; 1 m wide | 1 IronBar per 2 m | tier-1 research, ~0:45 h, so the first outer drills can run |
 | **Bevel Box** | a 1 × 1 m gearbox: a **90° turn**, or a **T split** (one in, two out) | 1 IronBar + 2 Gear | with the Ground Shaft, ~0:45 h |
 | **Shaft Tunnel** (pair) | takes the shaft under the ground for up to **6 m**; you and belts pass over the gap | 4 IronBar + 2 Gear per pair | ~2:00 h, see (h) |
+| **Belt Tunnel** (pair; new in v04) | a Factorio-style underground belt: the belt dives under for up to **4 tiles** of gap and comes back up; it passes under a ground shaft, a belt, or a row of buildings. Same speed as the belt it's made from; `fastbelts` speeds it up too | 4 IronBar + 2 Gear + 2 belts per pair | **with the Ground Shaft, ~0:45 h**, so the first shaft never cuts a belt line |
 | **Long Shaft** (the parked tier-4 Line Shaft, folded in) | an **overhead** shaft on gantries, **3 m** clear; one span of up to **30 m** (45 after `longshafts`); you walk and build under it; only the gantry feet (1 × 1 m) block | 4 SteelBar + 2 Gear per gantry; a **Bevel Gantry** (turn or T) is 6 SteelBar + 4 Gear | ~3:00 h, when Pitch at 250–500 m is the next goal; see (h) |
 
 - A network starts at a face socket. It must chain unbroken to the engine: shaft, box, tunnel, gantry.
@@ -204,6 +207,7 @@ They fold into this network as the **Long Shaft** (now the overhead shaft on gan
 | `shaft_strip_<fuel>` | 0 / 1 / 1 / 2 / 3 / 4 tiles each side |
 | `shaft_strip_overhead_mult` | 0.5 (rounded down) |
 | `shaft_tunnel_m` | 6 |
+| `belt_tunnel_gap_max` | 4 tiles |
 | `shaft_long_span_m` | 30 (45 after research) |
 | `shaft_long_clear_m` | 3 |
 | `hop_s` | 0.5 (no sprint during the hop) |
@@ -266,7 +270,7 @@ Ground shafts **block walking**, like Factorio's heat pipes. This is the cost of
 | 3 | **Long Shaft** overhead on gantries, 3 m clear, 30 m spans (45 after `longshafts`) | 4 SteelBar + 2 Gear per gantry | ~3:00 h | free walking and building under it, but the ground strip is only half as wide |
 
 - **Raiders cross shafts freely** (they climb). Shafts never act as walls, so a shaft line is not a cheap defence. That keeps raid paths as they are.
-- **Belts:** my draft is that a belt cannot cross a ground shaft either; it needs a Shaft Tunnel (open question 8).
+- **Belts cannot cross a ground shaft** (director, 12-06). A belt uses a **Belt Tunnel** under it. Belts may also run over the gap of a Shaft Tunnel, as you can.
 - **Fight feel:** a ground shaft is cover for nothing and blocks your retreat. It's a reason to lay shafts with gaps (tunnels) near the walls. The bot's R-runs need the hop in the bot's pathing.
 
 ## (i) The Heat Sump: kills feed the COLD timer (new in v04)
@@ -348,3 +352,9 @@ Time is given per raid point, so bigger enemies give more.
 **Open questions (v04)**
 10. Should a frozen sump take 1.5× damage like other frozen buildings, or should sumps be immune to raid hits so the time can't be cut off? My draft: normal building, so defending it matters.
 11. Should there be a later upgrade (a wider range, e.g. 12 → 20 m at ~5 h)? I left it out to keep the sump simple.
+
+## (j) Belt Tunnel: check against today's belt plan (v04)
+- **Today's code** has no underground belt. `BKind` holds Belt and Splitter only. A belt drawn straight across another belt becomes a **crossing** on the same tile (Builder.cs, Belts.cs); the `fastbelts` text already says "belts and crossings". A crossing only crosses another belt, never a shaft or a building.
+- **Today's plan:** `explore/Systems - Belt levels v01.md` (office, 12-04, PROPOSED, not decided) offers an overhead **belt bridge** (a lift tile at each end, 1–5 tiles of span, 2.2 m clear).
+- **The Belt Tunnel above is new.** Under "strictly Factorio", it should replace the belt bridge proposal: Factorio's answer is the underground belt, not a bridge. My suggestion is that the Lead marks the belt bridge proposal as replaced by the Belt Tunnel. The same-tile crossing can stay as it is.
+- **Hour:** it must come with the first shafts (~0:45 h). Otherwise the first shaft line cuts the factory in two.
