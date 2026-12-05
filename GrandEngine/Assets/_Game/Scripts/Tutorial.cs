@@ -198,6 +198,22 @@ namespace GrandEngine
             Give(BKind.Lab, N("combo") >= KnI("unlock_combo_n", 1));
             Give(BKind.Wall, N("gleaner_kill") >= KnI("unlock_kill_n", 10));
         }
+        // B1: how the tutorial unlocks a building, with the count so far (null = the tutorial doesn't give it, or it's open).
+        // Same counters and knobs as Unlocks() above.
+        public static string HowToUnlock(BKind k)
+        {
+            if (!Active || Tech.Unlocked[(int)k]) return null;
+            switch (k)
+            {
+                case BKind.Drill: { int g = KnI("unlock_mine_n", 20); return mineOk ? $"mine {g} ore by hand ({Mathf.Min(N("mined"), g)}/{g})" : $"ship your first burn, then mine {g} ore by hand"; }
+                case BKind.Belt: { int g = KnI("unlock_carry_n", 30); return $"hand {g} ore in to the engine ({Mathf.Min(N("hand_in"), g)}/{g})"; }
+                case BKind.Inserter: { int g = KnI("unlock_belt_n", 20); return $"place {g} belts ({Mathf.Min(N("place:Belt"), g)}/{g})"; }
+                case BKind.Lab: return "feed two kinds of ore to the engine together";
+                case BKind.Wall: { int g = KnI("unlock_kill_n", 10); return $"kill {g} raiders ({Mathf.Min(N("gleaner_kill"), g)}/{g})"; }
+            }
+            return null;
+        }
+
         static void Give(BKind k, bool now)
         {
             if (!now || Tech.Unlocked[(int)k]) return;

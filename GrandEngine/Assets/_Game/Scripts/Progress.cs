@@ -181,10 +181,27 @@ namespace GrandEngine
             return n;
         }
 
+        // B1 (playtest 2026-12-04): only a node whose text says "Unlocks the <building>" unlocks it. "Better inserters" mentions
+        // inserters but only speeds them up, and the old lookup sent the player there. null = no research unlocks it.
         public static string UnlockedBy(BKind k)
         {
-            foreach (var n in Nodes) if (n.desc.ToLower().Contains(GameState.BNames[(int)k].Replace(" x10", "").ToLower())) return n.name;
-            return "the tech tree";
+            string nm = GameState.BNames[(int)k].Replace(" x10", "").ToLower();
+            foreach (var n in Nodes)
+            {
+                string d = n.desc.ToLower();
+                if (d.StartsWith("unlocks") && (d.Contains("the " + nm + " ") || d.Contains("the " + nm + ",") || d.Contains("the " + nm + ":") || d.Contains("the " + nm + "."))) return n.name;
+            }
+            return null;
+        }
+
+        // B1: why a building is locked, said the real way: the tutorial's own step ("place 20 belts (18/20)") or the research
+        // that unlocks it. Used by the hotbar, the builder and the craft window.
+        public static string LockedText(BKind k)
+        {
+            var how = Tutorial.HowToUnlock(k);
+            if (how != null) return $"Locked: {how}";
+            var by = UnlockedBy(k);
+            return by != null ? $"Locked: research \"{by}\" (T)" : "Locked";
         }
 
         public static void Reset()
@@ -214,7 +231,7 @@ namespace GrandEngine
         }
 
         static Recipe P(OreType o, float t, System.Func<bool> on, string lk, params OreType[] ins) => new Recipe { name = Ore.Name(o), item = o, ins = ins, time = t, on = on, lockedBy = lk };
-        static Recipe B(BKind k, float t, params OreType[] ins) => new Recipe { name = GameState.BNames[(int)k], building = true, kind = k, amount = k == BKind.Belt ? 10 : 1, ins = ins, time = t, on = () => Tech.Unlocked[(int)k], lockedBy = Tech.UnlockedBy(k) };
+        static Recipe B(BKind k, float t, params OreType[] ins) => new Recipe { name = GameState.BNames[(int)k], building = true, kind = k, amount = k == BKind.Belt ? 10 : 1, ins = ins, time = t, on = () => Tech.Unlocked[(int)k], lockedBy = Tech.UnlockedBy(k) ?? "" };
         const OreType Fe = OreType.Iron, Cu = OreType.Copper, Au = OreType.Aurite, FeB = OreType.IronBar, CuB = OreType.CopperBar, AuC = OreType.AuriteCut, G = OreType.Gear, Ci = OreType.Circuit, Le = OreType.Lens;
 
         public static readonly Recipe[] Parts =

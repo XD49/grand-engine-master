@@ -268,7 +268,7 @@ namespace GrandEngine
                 string desc = rc.building ? KindDesc(rc.kind) + $"\nYou have {GameState.Stock[(int)rc.kind]}." : $"Fuel value {Ore.Value(rc.item)}. Used in: {Craft.UsedIn(rc.item)}";
                 Hover(r, on
                     ? $"{rc.name}   {rc.time:0.#}s by hand\nNeeds: {Craft.Ingredients(rc, true)}   (you carry the number in brackets)" + (steps > 1 ? $"\nMissing parts are crafted first ({steps} steps in all)." : "") + $"\n{desc}\n\nClick: craft 1.   Right-click / shift-click: craft 5." + (rc.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(rc.kind)})." : "")
-                    : $"{nm}: locked.\nResearch \"{rc.lockedBy}\" in the tech tree (T).", rc.building ? (int)rc.kind : -1);
+                    : rc.building ? $"{nm}: {Tech.LockedText(rc.kind).Replace("Locked: ", "locked.\n")}" : $"{nm}: locked.\nResearch \"{rc.lockedBy}\" in the tech tree (T).", rc.building ? (int)rc.kind : -1);
                 int click = Clicked(r);
                 if (click >= 0 && on) Cmds.CraftAdd(rc, click == 1 ? 5 : 1); // day 10: a command
             }
@@ -324,7 +324,7 @@ namespace GrandEngine
                 GUI.Label(keyR, KeyDigits[i], nl);
                 if (r.Contains(Event.current.mousePosition)) // brief 7 GC: the tip text is built only under the mouse (Hover ignores it elsewhere)
                     Hover(r, on ? $"{GameState.BNames[ki].Replace(" x10", "")}: {GameState.Stock[ki]} in stock" + (GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nRight-click clears the slot."
-                                : $"Locked: research \"{Tech.UnlockedBy(k)}\" (T)", ki);
+                                : Tech.LockedText(k), ki);
                 int c = Clicked(r);
                 if (c == 0 && on) { b.sel = k; b.on = true; }
                 else if (c == 1) Quick.Slot[i] = -1;
