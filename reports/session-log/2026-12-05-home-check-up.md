@@ -95,3 +95,8 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - Save/load: build right after M1 (before M2), Coder 1, ~2-3 days. It goes into the roadmap after M1.
 - The five story questions (the cold, the expedition, the base while away, who the Master is, the prologue) move to the storyline plan (item 26 in the story plan).
 - Left on the check-up list: the C5 dolly try (hands-on, no decision needed).
+
+## 15:28 Storyline plan started
+- The director: the GM drafts yesterday's story into game-design sections. It goes onto a horizontal timeline whiteboard he can edit (move and add), with each story point marked with the mechanic design it needs (settlement, trains, shaft...), to see the coder scope.
+- The GM writes reports/explore/GM - Storyline timeline v01.md (stages M1-M8, beats, mechanic status LOCKED/DESIGNED/IDEA/UNTHOUGHT, dept, coder size guess, links). The Lead then builds the Whiteboard artifact.
+- C5 dolly try: later, when Coder 1 is free.
