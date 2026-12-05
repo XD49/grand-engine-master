@@ -451,6 +451,7 @@ namespace GrandEngine
         public static int HeldItem = Item.None;
         // C4 P3 (D3): how many of the held item the next tray click puts in (a pack click = that stack, right-click = half); 0 = one stack
         public static int HeldN;
+        public static bool TrayPutSent; // C4 P3b: a tray click's Put is on its way; its result trims HeldN (kept on a fail)
         // fires when what is in hand changes (a building, an item, or -1): Coder 2's gun listens here
         public static event System.Action<int> HeldChanged;
         static int heldWas = Item.None;
@@ -472,7 +473,7 @@ namespace GrandEngine
             // C4 P1 (spec 10 v05): row 2, iso only, player-filled; starts with the first five buildings
             BKind[] d2 = { BKind.Belt, BKind.Inserter, BKind.Drill, BKind.Smelter, BKind.Chest };
             for (int i = 0; i < 10; i++) Row2[i] = i < d2.Length ? (int)d2[i] : -1;
-            Held2 = -1; HeldItem = Item.None; HeldN = 0;
+            Held2 = -1; HeldItem = Item.None; HeldN = 0; TrayPutSent = false;
         }
 
         public static readonly int[] Row2 = new int[10];

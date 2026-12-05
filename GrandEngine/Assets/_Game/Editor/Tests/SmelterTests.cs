@@ -41,6 +41,32 @@ namespace GrandEngine.Tests
         // a shift of the given grade, run until its spool lands
         static void Shift(EngineCore e, int grade) { Assert.IsTrue(e.ApplyShift(grade), "the shift is taken"); Run(Tune.SpoolTime + 0.1f); }
 
+        // C4 P3b: a take-back can't farm credit. put, take back, put 20 times = one put (heat, fuel, value per minute, hopper)
+        [Test]
+        public void TakeBack_NoFarm()
+        {
+            try
+            {
+                var e = Engine();
+                Assert.IsTrue(e.HandFeed(OreType.Iron, true), "a window put of iron goes in");
+                float heat = e.Heat, fuel = e.Fuel; int vpm = GameState.ValuePerMinute, ore = e.ForgeInOf(OreType.Iron);
+                for (int i = 0; i < 20; i++)
+                {
+                    Assert.IsTrue(e.TakeBack(OreType.Iron), "take back " + i);
+                    Assert.IsTrue(e.HandFeed(OreType.Iron, true), "put again " + i);
+                    Assert.IsTrue(e.LastFree, "the put after a take-back is credit-free " + i);
+                }
+                Assert.AreEqual(heat, e.Heat, 0.001f, "heat as after one put");
+                Assert.AreEqual(fuel, e.Fuel, 0.001f, "fuel as after one put");
+                Assert.AreEqual(vpm, GameState.ValuePerMinute, "value per minute as after one put");
+                Assert.AreEqual(ore, e.ForgeInOf(OreType.Iron), "hopper as after one put");
+                Assert.IsTrue(e.HandFeed(OreType.Iron, true));
+                Assert.IsFalse(e.LastFree, "with the debt paid, a new put is credited again");
+                Assert.Greater(GameState.ValuePerMinute, vpm);
+            }
+            finally { Cleanup(); }
+        }
+
         [Test]
         public void Ladder_PctAndTimer()
         {

@@ -69,7 +69,7 @@ namespace GrandEngine
     // who hurt a building (telemetry and later the network; it doesn't change the damage)
     public enum DmgSource : byte { Unknown, Gleaner, Brute, Hunter, Siphon }
 
-    public struct CmdResult { public int code; public string why; public bool Ok => code > 0; }
+    public struct CmdResult { public int code; public string why; public int n; public bool Ok => code > 0; } // n: how many a Put moved
 
     public static partial class Cmds
     {

@@ -42,7 +42,7 @@ namespace GrandEngine
             bool all = In.ShiftHeld;
             int n = all ? have : Mathf.Min(have, Quick.HeldN > 0 ? Quick.HeldN : Item.StackSize(h));
             if (Cmds.IsPending(CmdKind.Put)) return;
-            Cmds.Put(eng.id, t, n, Via.Hand); Quick.HeldN = 0;
+            Cmds.Put(eng.id, t, n, Via.Hand); Quick.TrayPutSent = true; // C4 P3b: HeldN changes when the result comes (Hud.OnCmd)
             Telemetry.Log("tray_insert", "item", t.ToString(), "n", n, "all", all);
         }
         // v8 slice 2: the Diver can be hurt. Down at 0: the carry spills, a drop pod brings you back.

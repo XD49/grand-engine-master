@@ -87,6 +87,8 @@ namespace GrandEngine
         void OnCmd(Cmd c, CmdResult r)
         {
             if (this == null || c.player != 0) return;
+            if (c.kind == CmdKind.Put && Quick.TrayPutSent && (Via)c.dir == Via.Hand) // C4 P3b: all in = the pick is used; part = the rest stays picked; none = kept
+            { Quick.TrayPutSent = false; if (r.Ok) Quick.HeldN = r.n >= c.b ? 0 : Quick.HeldN > 0 ? Mathf.Max(1, Quick.HeldN - r.n) : 0; }
             // day 10: the engine tree, relics and the trash flash when their command applies
             if (c.kind == CmdKind.EngineNode && r.Ok) { Sfx.Research(); flash = "ENGINE: " + EngineTree.Nodes[c.a].name.ToUpper(); flashColor = new Color(1f, 0.7f, 0.35f); flashT = 2f; return; }
             if (c.kind == CmdKind.BuyRelic && r.Ok) { Sfx.Stage(); flash = "RELIC: " + EngineTree.Relics[c.a].name.ToUpper(); flashColor = new Color(1f, 0.85f, 0.4f); flashT = 2.4f; return; }

@@ -82,6 +82,10 @@ namespace GrandEngine
         }
         public float StarveIn => Count * Tune.BurnEat - eatT; // seconds until the chamber runs dry, with no more feed
         int seen; float eatT;
+        // C4 P3b: a take-back leaves a debt per ore: the next one of that ore in (any way) is fuel only, no value, heat or combo
+        // credit, so put -> take back -> put gives what one put gave. LastFree: the last Add paid a debt (no hand_in either).
+        readonly int[] owed = new int[Ore.All.Length];
+        public bool LastFree { get; private set; }
 
         public readonly ComboLine Combos = new ComboLine();
         public EngineFire fire => View != null ? View.fire : null;
@@ -533,6 +537,7 @@ namespace GrandEngine
             else if (Ore.Raw(t) && (int)t < 3 && forgeIn[(int)t] > 0) forgeIn[(int)t]--;
             else return false;
             Fuel = Mathf.Max(0f, Fuel - Ore.Value(t));
+            owed[(int)t]++;
             return true;
         }
 
@@ -585,6 +590,8 @@ namespace GrandEngine
 
         void Add(OreType t, bool hand)
         {
+            LastFree = owed[(int)t] > 0;
+            if (LastFree) { owed[(int)t]--; Store(t); Fuel += Ore.Value(t); return; } // C4 P3b: it came back; its credit was given already
             if (Running) { if (hand) handFed++; else beltItems++; }
             Store(t);
             Fuel += Ore.Value(t);
@@ -808,6 +815,7 @@ namespace GrandEngine
             Fuel = 0;
             seen = 0; eatT = 0; handItems = 0;
             forgeIn[0] = forgeIn[1] = forgeIn[2] = 0;
+            System.Array.Clear(owed, 0, owed.Length);
             Pushes = 0; Steps = 0; mendIn = 0; spooling = false; queuedShift = -1;
             Heat = Tune.HeatIdle;
             Sockets = 0; // catalysts are used up by the burn

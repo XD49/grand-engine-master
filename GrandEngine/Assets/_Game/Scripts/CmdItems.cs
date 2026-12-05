@@ -36,7 +36,7 @@ namespace GrandEngine
                 case Lab lab: if (!lab.Accepts(t)) return false; lab.Take(t, lab.origin); return true;
                 case EngineDock { E: var e }:
                     if (!e.HandFeed(t, via == Via.Window)) return false; // the engine's own rule (HandAccepts: coal, ore, and mend parts; the HUD offers coal and ore)
-                    if (via == Via.Hand && (t == OreType.Coal || Ore.Raw(t))) Tutorial.Ev("hand_in", t.ToString()); return true;
+                    if (via == Via.Hand && !e.LastFree && (t == OreType.Coal || Ore.Raw(t))) Tutorial.Ev("hand_in", t.ToString()); return true; // C4 P3b: a taken-back item doesn't count twice
             }
             return false;
         }
@@ -60,7 +60,7 @@ namespace GrandEngine
             }
             if (n == 0) return No(b is EngineDock ? "the engine won't take it now" : "it doesn't fit");
             if ((Via)c.dir == Via.Window) Telemetry.Log("window_put", "item", (c.a < 0 ? last : (OreType)c.a).ToString(), "n", n, "into", b.kind.ToString());
-            return Done();
+            var ok = Done(); ok.n = n; return ok; // C4 P3b: how many went in (the held pick keeps the rest)
         }
         static bool Fits(Building b, OreType t, Via via = Via.Hand) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : Building.EngineOf(b) is EngineCore e && e.HandAccepts(t, via == Via.Window);
         // C4 P3: what the split window's pack side may put into b (the engine: coal and raw ore, into either tray)
