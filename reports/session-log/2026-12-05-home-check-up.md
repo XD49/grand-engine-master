@@ -73,3 +73,8 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 ## 15:08 Knocker v2 approved for now
 - Yes for now (may change later): the charge tell goes 0.6 -> 0.8 s, and Knocker v2 spec v01 replaces World Book ch5's M1 numbers. Placement stays parked. Not briefed to a coder yet (Coder 2 is on the swarm first).
 - Systems swarm page + turn knob: 9d6b48b7, 0dcbb1ef.
+
+## 15:15 Quick picks
+- LD: yes to all three (one Fight Gym floor, swarm run-up 150 m, B2 field 128 m).
+- GM: moved to the storyline plan (item 25 in the story plan).
+- UI: explained to him. They're already covered by the C4/D3 yes (make list = v04 tabs, held-item line 3 s + first 15 min + Alt, palette click = building in hand). Waiting on his OK.
