@@ -173,6 +173,47 @@ Sorted by what unblocks the most work first.
 19. **Far gods: how many, new maps?** M8.
 20. **Play hours:** Systems v02 = ~18 h; the game-length memo = 16-24 h (8-12 factory + 8-12 fight). Which is the target?
 
+## Options for the ★ questions (so each one is a fast pick)
+**2. Save/load timing**
+- ★ A. Right after M1 is fun, before M2. The expedition needs a world that lasts. Cost ~2-3 Coder 1 days (the recode's plain-data sim makes saving easy: it's mostly writing the sim state).
+- B. Inside M1. Safer for the 30-min test, but it delays M1's feel work.
+- C. With M3, the world. Means M2 is tested with no saves.
+
+**3. The cold**
+- A. A body-warmth meter (Valheim style). Cold drains it away from heat; at 0 you slowly freeze. Makes the engine "life", and fits the story best. Adds a HUD meter + one rule.
+- ★ B. Warmth only outside the heat ring: inside the engine's heat you're safe; outside, a frost timer runs (Systems already has frost timers + hot bricks for raids). Same feeling, reuses existing rules, no new meter at home.
+- C. Mood only (sound, frost on screen). Cheapest, but the story's "warmth = life" becomes words.
+
+**4. What an expedition is**
+- ★ A. The same world, further out. Walk or drive past the ridges; no loading. Fits "one long world" and Valheim. Needs M3's bigger map first.
+- B. A separate area behind a gate (a dungeon). Faster to build and easy to tune, but it breaks "one world".
+
+**5. The base while he's away**
+- ★ A. It fights alone: turrets + walls hold small raids; big ones need him (a warning reaches him). It makes defence-building matter.
+- B. Raids pause while he's away. Easy, but there's no tension.
+- C. Raids hit harder while he's away. A strong pull to go home, but it can punish exploring.
+
+**7. Prologue**
+- A. Played: 3-5 min (the supply group, the raid, running lost in the snow). A great first impression, but a whole extra level.
+- ★ B. Told in 3-4 still pictures (carving-style panels) + one line each, then he wakes up at the ruin. Cheap, and the first thing he *plays* is the Engine.
+
+**12. Hands**
+- ★ A. Robot-style (Factorio): Hands take jobs on their own from a job board (build, carry, repair); he sets priorities and zones.
+- B. Point and order (RTS). More control, more clicks.
+- Can they die? ★ Yes in raids, which makes defence matter; a new one walks in at the next warm halt. No grief system.
+
+**13. Trains**
+- ★ A. Simple first: fixed lines between halts, one train per line, no signals (T8). Signals come later with heavy trains (T10) when load needs them.
+- B. Full Factorio signals from the start: deep, but the biggest system in the game on day one.
+
+**14. The Deep**
+- A. A real second layer under the map (like Factorio's Space Age planets or Terraria). Huge tech job.
+- ★ B. Tunnel scenes: the armoured train enters a tunnel and loads a separate underground map. It feels deep, at a fraction of the cost.
+
+**15. The thaw**
+- ★ A. A big moment, then the world changes in steps: snow melts around Home first, then outward across the map over the next hours. The world-shader swaps snow cover; no new map.
+- B. Only an ending film, and the world stays as it was.
+
 ## What runs after each decision (no dates)
 - **Smelter yes** â†’ Coder 1: smelter + omen/gift cut + recode part 2 engine parts (~2-3 days by the old guess; the test gives a real number). Systems: re-price tech and building costs (~3Ã— more bars).
 - **Fight picks yes** â†’ Coder 2: raiders into the plain-data sim, then the Caller and the ranged raider. LD: turret pads, grey box.
