@@ -290,3 +290,6 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - Rate model/co-op: fine; hoops are plain host state.
 - Missed cases: a wreck blocks the track (spare hoop appears on clear/repair, not on a timer); no removing a held stretch; minimum stretch/platform length; termini need trains that run both ways; player-driven trains obey hoops; colour + short name ("Blue-3").
 - Simplify: stations default to 2 platforms; ship straight lines + passing posts first, junctions after a playtest.
+
+## 20:55 - Hoop rail v02 (director: "I don't understand a thing")
+- Redrew as 8 separate pictures, one scenario each, 3 steps left to right, with Coder 1's rule (junctions have no platforms; the loop check refuses a train; a wreck gives a new hoop after repair): reports/explore/hoop_v02/hoop_v02_1..8.png (tools/art2d/rail_hoop_steps_v02.py). Each scenario explained in plain text in chat. Ideation, not locked.

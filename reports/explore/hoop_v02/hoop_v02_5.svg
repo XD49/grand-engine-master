@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="960" viewBox="0 0 1400 480" font-family="Arial, Helvetica, sans-serif">
+<rect width="1400" height="480" fill="#FFFFFF"/>
+<text x="20" y="34" font-size="24" fill="#2C2C2A" text-anchor="start" font-weight="bold">5. Two lines cross</text>
+<text x="20" y="58" font-size="15" fill="#5F5E5A" text-anchor="start" >A crossing works like a junction: one train through at a time.</text>
+<rect x="20" y="72" width="440" height="230" rx="8" fill="#E9E4D6"/>
+<circle cx="40" cy="92" r="13" fill="#2C2C2A"/>
+<text x="40" y="97" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">1</text>
+<g transform="translate(20,72)">
+<path d="M50.0,120.0 L206.0,120.0" fill="none" stroke="#D85A30" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M50.0,120.0 L206.0,120.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M234.0,120.0 L390.0,120.0" fill="none" stroke="#378ADD" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M234.0,120.0 L390.0,120.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M220.0,18.0 L220.0,106.0" fill="none" stroke="#1D9E75" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M220.0,18.0 L220.0,106.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M220.0,134.0 L220.0,220.0" fill="none" stroke="#1D9E75" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M220.0,134.0 L220.0,220.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<rect x="33" y="103.0" width="34" height="34" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="36" y1="114" x2="64" y2="114" stroke="#2C2C2A" stroke-width="3"/>
+<line x1="36" y1="126" x2="64" y2="126" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="373" y="103.0" width="34" height="34" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="376" y1="114" x2="404" y2="114" stroke="#2C2C2A" stroke-width="3"/>
+<line x1="376" y1="126" x2="404" y2="126" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="208" y="108" width="24" height="24" rx="4" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2.5" stroke-dasharray="4 3"/>
+<text x="250" y="40" font-size="13" fill="#1D9E75" text-anchor="start" font-weight="bold">tram line</text>
+<text x="50" y="160" font-size="13" fill="#2C2C2A" text-anchor="middle" font-weight="bold">ore line</text>
+</g>
+<text x="470" y="195" font-size="34" fill="#8A867B" text-anchor="middle" font-weight="bold">›</text>
+<text x="24" y="328" font-size="15" fill="#2C2C2A" text-anchor="start" >Your ore line crosses a tram line. The crossing</text>
+<text x="24" y="348" font-size="15" fill="#2C2C2A" text-anchor="start" >becomes a junction by itself (no platforms).</text>
+<rect x="480" y="72" width="440" height="230" rx="8" fill="#E9E4D6"/>
+<circle cx="500" cy="92" r="13" fill="#2C2C2A"/>
+<text x="500" y="97" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">2</text>
+<g transform="translate(480,72)">
+<path d="M50.0,120.0 L206.0,120.0" fill="none" stroke="#D85A30" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M50.0,120.0 L206.0,120.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M234.0,120.0 L390.0,120.0" fill="none" stroke="#378ADD" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M234.0,120.0 L390.0,120.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M220.0,18.0 L220.0,106.0" fill="none" stroke="#1D9E75" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M220.0,18.0 L220.0,106.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M220.0,134.0 L220.0,220.0" fill="none" stroke="#1D9E75" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M220.0,134.0 L220.0,220.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<rect x="33" y="103.0" width="34" height="34" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="36" y1="114" x2="64" y2="114" stroke="#2C2C2A" stroke-width="3"/>
+<line x1="36" y1="126" x2="64" y2="126" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="373" y="103.0" width="34" height="34" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="376" y1="114" x2="404" y2="114" stroke="#2C2C2A" stroke-width="3"/>
+<line x1="376" y1="126" x2="404" y2="126" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="208" y="108" width="24" height="24" rx="4" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2.5" stroke-dasharray="4 3"/>
+<g transform="rotate(0 280 120)"><rect x="258" y="111" width="44" height="18" rx="3" fill="#993C1D"/><text x="280" y="125" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text></g>
+<circle cx="280" cy="96" r="8" fill="#FFFFFF" stroke="#378ADD" stroke-width="4.5"/>
+<g transform="rotate(90 220 46)"><rect x="198" y="37" width="44" height="18" rx="3" fill="#1D9E75"/><text x="220" y="51" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">T</text></g>
+<rect x="250" y="38" width="60" height="20" rx="10" fill="#E24B4A"/>
+<text x="280" y="53" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="bold">waits</text>
+</g>
+<text x="930" y="195" font-size="34" fill="#8A867B" text-anchor="middle" font-weight="bold">›</text>
+<text x="484" y="328" font-size="15" fill="#2C2C2A" text-anchor="start" >Ore train A goes through first. Tram T waits before</text>
+<text x="484" y="348" font-size="15" fill="#2C2C2A" text-anchor="start" >the crossing until A is clear.</text>
+<rect x="940" y="72" width="440" height="230" rx="8" fill="#E9E4D6"/>
+<circle cx="960" cy="92" r="13" fill="#2C2C2A"/>
+<text x="960" y="97" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">3</text>
+<g transform="translate(940,72)">
+<path d="M50.0,120.0 L206.0,120.0" fill="none" stroke="#D85A30" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M50.0,120.0 L206.0,120.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M234.0,120.0 L390.0,120.0" fill="none" stroke="#378ADD" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M234.0,120.0 L390.0,120.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M220.0,18.0 L220.0,106.0" fill="none" stroke="#1D9E75" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M220.0,18.0 L220.0,106.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M220.0,134.0 L220.0,220.0" fill="none" stroke="#1D9E75" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M220.0,134.0 L220.0,220.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<rect x="33" y="103.0" width="34" height="34" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="36" y1="114" x2="64" y2="114" stroke="#2C2C2A" stroke-width="3"/>
+<line x1="36" y1="126" x2="64" y2="126" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="373" y="103.0" width="34" height="34" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="376" y1="114" x2="404" y2="114" stroke="#2C2C2A" stroke-width="3"/>
+<line x1="376" y1="126" x2="404" y2="126" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="208" y="108" width="24" height="24" rx="4" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2.5" stroke-dasharray="4 3"/>
+<g transform="rotate(0 340 120)"><rect x="318" y="111" width="44" height="18" rx="3" fill="#993C1D"/><text x="340" y="125" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text></g>
+<circle cx="340" cy="96" r="8" fill="#FFFFFF" stroke="#378ADD" stroke-width="4.5"/>
+<g transform="rotate(90 220 180)"><rect x="198" y="171" width="44" height="18" rx="3" fill="#1D9E75"/><text x="220" y="185" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">T</text></g>
+</g>
+<text x="944" y="328" font-size="15" fill="#2C2C2A" text-anchor="start" >A is past, so T crosses. Each crossing is a short</text>
+<text x="944" y="348" font-size="15" fill="#2C2C2A" text-anchor="start" >wait. Later, a bridge removes the wait.</text>
+<line x1="20" y1="428" x2="1380" y2="428" stroke="#D3CFC2"/>
+<g transform="translate(40,446)">
+<rect x="-17" y="-11.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="-14" y1="0" x2="14" y2="0" stroke="#2C2C2A" stroke-width="3"/>
+</g>
+<text x="66" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >post (lines = platforms where a train can stop)</text>
+<g transform="translate(420,446)">
+<rect x="-12" y="-12" width="24" height="24" rx="4" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2.5" stroke-dasharray="4 3"/>
+</g>
+<text x="440" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >junction (no platforms, no stopping)</text>
+<circle cx="720" cy="447" r="9" fill="#FFFFFF" stroke="#D85A30" stroke-width="4.5"/>
+<text x="738" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >hoop (one per stretch)</text>
+<path d="M900 447 L960 447" stroke="#D85A30" stroke-width="14" opacity="0.35"/><path d="M900 447 L960 447" stroke="#2C2C2A" stroke-width="5"/>
+<text x="970" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >stretch (colour = its hoop)</text>
+<g transform="rotate(0 1180 447)"><rect x="1158" y="438" width="44" height="18" rx="3" fill="#993C1D"/><text x="1180" y="452" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text></g>
+<text x="1210" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >train</text>
+</svg>

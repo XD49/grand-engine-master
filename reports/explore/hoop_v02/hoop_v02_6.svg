@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="960" viewBox="0 0 1400 480" font-family="Arial, Helvetica, sans-serif">
+<rect width="1400" height="480" fill="#FFFFFF"/>
+<text x="20" y="34" font-size="24" fill="#2C2C2A" text-anchor="start" font-weight="bold">6. A round line</text>
+<text x="20" y="58" font-size="15" fill="#5F5E5A" text-anchor="start" >A loop can jam if every post is full. The game stops you before that happens.</text>
+<rect x="20" y="72" width="440" height="230" rx="8" fill="#E9E4D6"/>
+<circle cx="40" cy="92" r="13" fill="#2C2C2A"/>
+<text x="40" y="97" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">1</text>
+<g transform="translate(20,72)">
+<path d="M220.0,40.0 L233.5,41.2 L246.7,44.7 L259.0,50.5 L270.1,58.2 L279.8,67.9 L287.5,79.0 L293.3,91.3 L296.8,104.5 L298.0,118.0 L296.8,131.5 L293.3,144.7 L287.5,157.0" fill="none" stroke="#D85A30" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M220.0,40.0 L233.5,41.2 L246.7,44.7 L259.0,50.5 L270.1,58.2 L279.8,67.9 L287.5,79.0 L293.3,91.3 L296.8,104.5 L298.0,118.0 L296.8,131.5 L293.3,144.7 L287.5,157.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M287.5,157.0 L279.8,168.1 L270.1,177.8 L259.0,185.5 L246.7,191.3 L233.5,194.8 L220.0,196.0 L206.5,194.8 L193.3,191.3 L181.0,185.5 L169.9,177.8 L160.2,168.1 L152.5,157.0" fill="none" stroke="#378ADD" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M287.5,157.0 L279.8,168.1 L270.1,177.8 L259.0,185.5 L246.7,191.3 L233.5,194.8 L220.0,196.0 L206.5,194.8 L193.3,191.3 L181.0,185.5 L169.9,177.8 L160.2,168.1 L152.5,157.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M152.5,157.0 L146.7,144.7 L143.2,131.5 L142.0,118.0 L143.2,104.5 L146.7,91.3 L152.5,79.0 L160.2,67.9 L169.9,58.2 L181.0,50.5 L193.3,44.7 L206.5,41.2 L220.0,40.0" fill="none" stroke="#7F77DD" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M152.5,157.0 L146.7,144.7 L143.2,131.5 L142.0,118.0 L143.2,104.5 L146.7,91.3 L152.5,79.0 L160.2,67.9 L169.9,58.2 L181.0,50.5 L193.3,44.7 L206.5,41.2 L220.0,40.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<rect x="203.0" y="29.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="206.0" y1="40.0" x2="234.0" y2="40.0" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="270.5499814951862" y="146.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="273.5499814951862" y1="157.0" x2="301.5499814951862" y2="157.0" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="135.45001850481378" y="146.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="138.45001850481378" y1="157.0" x2="166.45001850481378" y2="157.0" stroke="#2C2C2A" stroke-width="3"/>
+<g transform="rotate(60 287.5499814951862 79.0)"><rect x="265.5499814951862" y="70.0" width="44" height="18" rx="3" fill="#993C1D"/><text x="287.5499814951862" y="84.0" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text></g>
+<g transform="rotate(0 220.0 196.0)"><rect x="198.0" y="187.0" width="44" height="18" rx="3" fill="#5F5E5A"/><text x="220.0" y="201.0" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">B</text></g>
+<text x="220" y="123" font-size="13" fill="#5F5E5A" text-anchor="middle" font-weight="bold">one way ↻</text>
+</g>
+<text x="470" y="195" font-size="34" fill="#8A867B" text-anchor="middle" font-weight="bold">›</text>
+<text x="24" y="328" font-size="15" fill="#2C2C2A" text-anchor="start" >A one-way loop with 3 posts, one platform each. Two</text>
+<text x="24" y="348" font-size="15" fill="#2C2C2A" text-anchor="start" >trains run round it: fine.</text>
+<rect x="480" y="72" width="440" height="230" rx="8" fill="#E9E4D6"/>
+<circle cx="500" cy="92" r="13" fill="#2C2C2A"/>
+<text x="500" y="97" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">2</text>
+<g transform="translate(480,72)">
+<path d="M220.0,40.0 L233.5,41.2 L246.7,44.7 L259.0,50.5 L270.1,58.2 L279.8,67.9 L287.5,79.0 L293.3,91.3 L296.8,104.5 L298.0,118.0 L296.8,131.5 L293.3,144.7 L287.5,157.0" fill="none" stroke="#D85A30" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M220.0,40.0 L233.5,41.2 L246.7,44.7 L259.0,50.5 L270.1,58.2 L279.8,67.9 L287.5,79.0 L293.3,91.3 L296.8,104.5 L298.0,118.0 L296.8,131.5 L293.3,144.7 L287.5,157.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M287.5,157.0 L279.8,168.1 L270.1,177.8 L259.0,185.5 L246.7,191.3 L233.5,194.8 L220.0,196.0 L206.5,194.8 L193.3,191.3 L181.0,185.5 L169.9,177.8 L160.2,168.1 L152.5,157.0" fill="none" stroke="#378ADD" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M287.5,157.0 L279.8,168.1 L270.1,177.8 L259.0,185.5 L246.7,191.3 L233.5,194.8 L220.0,196.0 L206.5,194.8 L193.3,191.3 L181.0,185.5 L169.9,177.8 L160.2,168.1 L152.5,157.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M152.5,157.0 L146.7,144.7 L143.2,131.5 L142.0,118.0 L143.2,104.5 L146.7,91.3 L152.5,79.0 L160.2,67.9 L169.9,58.2 L181.0,50.5 L193.3,44.7 L206.5,41.2 L220.0,40.0" fill="none" stroke="#7F77DD" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M152.5,157.0 L146.7,144.7 L143.2,131.5 L142.0,118.0 L143.2,104.5 L146.7,91.3 L152.5,79.0 L160.2,67.9 L169.9,58.2 L181.0,50.5 L193.3,44.7 L206.5,41.2 L220.0,40.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<rect x="203.0" y="29.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="206.0" y1="40.0" x2="234.0" y2="40.0" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="270.5499814951862" y="146.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="273.5499814951862" y1="157.0" x2="301.5499814951862" y2="157.0" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="135.45001850481378" y="146.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="138.45001850481378" y1="157.0" x2="166.45001850481378" y2="157.0" stroke="#2C2C2A" stroke-width="3"/>
+<g transform="rotate(60 287.5499814951862 79.0)"><rect x="265.5499814951862" y="70.0" width="44" height="18" rx="3" fill="#993C1D"/><text x="287.5499814951862" y="84.0" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text></g>
+<g transform="rotate(0 220.0 196.0)"><rect x="198.0" y="187.0" width="44" height="18" rx="3" fill="#5F5E5A"/><text x="220.0" y="201.0" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">B</text></g>
+<rect x="250" y="150" width="182" height="68" rx="6" fill="#FFFFFF" stroke="#E24B4A" stroke-width="2"/>
+<text x="260" y="172" font-size="13" fill="#E24B4A" text-anchor="start" font-weight="bold">Can't add train C</text>
+<text x="260" y="190" font-size="13" fill="#2C2C2A" text-anchor="start" >This loop fits 2 trains.</text>
+<text x="260" y="208" font-size="13" fill="#2C2C2A" text-anchor="start" >Add a platform first.</text>
+</g>
+<text x="930" y="195" font-size="34" fill="#8A867B" text-anchor="middle" font-weight="bold">›</text>
+<text x="484" y="328" font-size="15" fill="#2C2C2A" text-anchor="start" >You try to add a third train. The game says no and</text>
+<text x="484" y="348" font-size="15" fill="#2C2C2A" text-anchor="start" >tells you why: the loop only has room for 2.</text>
+<rect x="940" y="72" width="440" height="230" rx="8" fill="#E9E4D6"/>
+<circle cx="960" cy="92" r="13" fill="#2C2C2A"/>
+<text x="960" y="97" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">3</text>
+<g transform="translate(940,72)">
+<path d="M220.0,40.0 L233.5,41.2 L246.7,44.7 L259.0,50.5 L270.1,58.2 L279.8,67.9 L287.5,79.0 L293.3,91.3 L296.8,104.5 L298.0,118.0 L296.8,131.5 L293.3,144.7 L287.5,157.0" fill="none" stroke="#D85A30" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M220.0,40.0 L233.5,41.2 L246.7,44.7 L259.0,50.5 L270.1,58.2 L279.8,67.9 L287.5,79.0 L293.3,91.3 L296.8,104.5 L298.0,118.0 L296.8,131.5 L293.3,144.7 L287.5,157.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M287.5,157.0 L279.8,168.1 L270.1,177.8 L259.0,185.5 L246.7,191.3 L233.5,194.8 L220.0,196.0 L206.5,194.8 L193.3,191.3 L181.0,185.5 L169.9,177.8 L160.2,168.1 L152.5,157.0" fill="none" stroke="#378ADD" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M287.5,157.0 L279.8,168.1 L270.1,177.8 L259.0,185.5 L246.7,191.3 L233.5,194.8 L220.0,196.0 L206.5,194.8 L193.3,191.3 L181.0,185.5 L169.9,177.8 L160.2,168.1 L152.5,157.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<path d="M152.5,157.0 L146.7,144.7 L143.2,131.5 L142.0,118.0 L143.2,104.5 L146.7,91.3 L152.5,79.0 L160.2,67.9 L169.9,58.2 L181.0,50.5 L193.3,44.7 L206.5,41.2 L220.0,40.0" fill="none" stroke="#7F77DD" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M152.5,157.0 L146.7,144.7 L143.2,131.5 L142.0,118.0 L143.2,104.5 L146.7,91.3 L152.5,79.0 L160.2,67.9 L169.9,58.2 L181.0,50.5 L193.3,44.7 L206.5,41.2 L220.0,40.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<rect x="203.0" y="23.0" width="34" height="34" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="206.0" y1="34.0" x2="234.0" y2="34.0" stroke="#2C2C2A" stroke-width="3"/>
+<line x1="206.0" y1="46.0" x2="234.0" y2="46.0" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="270.5499814951862" y="146.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="273.5499814951862" y1="157.0" x2="301.5499814951862" y2="157.0" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="135.45001850481378" y="146.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="138.45001850481378" y1="157.0" x2="166.45001850481378" y2="157.0" stroke="#2C2C2A" stroke-width="3"/>
+<g transform="rotate(60 287.5499814951862 79.0)"><rect x="265.5499814951862" y="70.0" width="44" height="18" rx="3" fill="#993C1D"/><text x="287.5499814951862" y="84.0" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text></g>
+<g transform="rotate(0 220.0 196.0)"><rect x="198.0" y="187.0" width="44" height="18" rx="3" fill="#5F5E5A"/><text x="220.0" y="201.0" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">B</text></g>
+<g transform="rotate(-70 146.70397557869916 91.32242882059785)"><rect x="124.70397557869916" y="82.32242882059785" width="44" height="18" rx="3" fill="#1F4E79"/><text x="146.70397557869916" y="96.32242882059785" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">C</text></g>
+<text x="220" y="26" font-size="13" fill="#3C3489" text-anchor="middle" font-weight="bold"></text>
+<text x="260" y="22" font-size="13" fill="#3C3489" text-anchor="start" font-weight="bold">2 platforms now</text>
+</g>
+<text x="944" y="328" font-size="15" fill="#2C2C2A" text-anchor="start" >You give one post a second platform. Now there is</text>
+<text x="944" y="348" font-size="15" fill="#2C2C2A" text-anchor="start" >always a free spot, so 3 trains fit.</text>
+<line x1="20" y1="428" x2="1380" y2="428" stroke="#D3CFC2"/>
+<g transform="translate(40,446)">
+<rect x="-17" y="-11.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="-14" y1="0" x2="14" y2="0" stroke="#2C2C2A" stroke-width="3"/>
+</g>
+<text x="66" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >post (lines = platforms where a train can stop)</text>
+<g transform="translate(420,446)">
+<rect x="-12" y="-12" width="24" height="24" rx="4" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2.5" stroke-dasharray="4 3"/>
+</g>
+<text x="440" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >junction (no platforms, no stopping)</text>
+<circle cx="720" cy="447" r="9" fill="#FFFFFF" stroke="#D85A30" stroke-width="4.5"/>
+<text x="738" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >hoop (one per stretch)</text>
+<path d="M900 447 L960 447" stroke="#D85A30" stroke-width="14" opacity="0.35"/><path d="M900 447 L960 447" stroke="#2C2C2A" stroke-width="5"/>
+<text x="970" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >stretch (colour = its hoop)</text>
+<g transform="rotate(0 1180 447)"><rect x="1158" y="438" width="44" height="18" rx="3" fill="#993C1D"/><text x="1180" y="452" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text></g>
+<text x="1210" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >train</text>
+</svg>
