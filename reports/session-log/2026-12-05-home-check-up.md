@@ -78,3 +78,7 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - LD: yes to all three (one Fight Gym floor, swarm run-up 150 m, B2 field 128 m).
 - GM: moved to the storyline plan (item 25 in the story plan).
 - UI: explained to him. They're already covered by the C4/D3 yes (make list = v04 tabs, held-item line 3 s + first 15 min + Alt, palette click = building in hand). Waiting on his OK.
+
+## 15:14 UI picks
+- K1 make list (as the v04 tabs) and the held-item line (3 s / first 15 min / Alt): kept.
+- **Palette CHANGED:** iso row 2 is no longer an auto list of all buildings. It's a second shortcut row you fill yourself: open the pack (TAB) and drag any item onto it (buildings, the gun, a consumable). Close TAB, click a row-2 slot, and that item is in your hand. Like the hotbar, a slot is a shortcut and the item stays in the pack. UI to update the mockup (v05); goes into Coder 1's C4.
