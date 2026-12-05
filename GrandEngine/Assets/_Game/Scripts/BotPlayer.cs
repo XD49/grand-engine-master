@@ -170,6 +170,9 @@ namespace GrandEngine
                 // 1. burn when the engine is ready
                 if (Continuous) { if (TendReady()) { yield return Tend(); continue; } } // smelter: crank / light / charge + ship
                 else if (E.State == EngineState.Idle && ReadyToBurn() && !BuildFirst()) { yield return Burn(); continue; }
+                // 1'. smelter phase 2: research eats keys from lab stock only, so carry the plugs (and cams) to a lab
+                // (bot20 15-08: below the hopper/spill steps the 10 plugs waited 12.0 -> 16.2 min in the pocket next to an empty lab)
+                if (FeedReady(out var flab, out var fkey)) { yield return FeedLab(flab, fkey); continue; }
                 // 1a. R1c: keep the engine fed. Raw ore we carry goes in the hopper before it becomes research parts.
                 if (HopperLow() && CarriedRawForEngine() > 0 && Time.time >= feedBlockT) { yield return LoadEngine(true); continue; }
                 // 1a'. copper we carry goes in before anything else while copper bars are short (any tier)
@@ -190,8 +193,6 @@ namespace GrandEngine
                 if (Continuous && E.Running && E.Count + En.CountOf(OreType.Coal) < Knobs.GetI("bot_charge_coal", 6)) { yield return Gather(); continue; }
                 // bot20 14-55: the chamber ran 4 -> 0 in BONUS while the bot carried 9 coal (it loads only when it charges): top it up
                 if (Continuous && E.EverLit && E.Count < Knobs.GetI("bot_chamber_min", 4) && En.CountOf(OreType.Coal) > 0 && Time.time >= coalTopT) { coalTopT = Time.time + 10f; Status = "topping up the coal"; yield return LoadEngine(); continue; }
-                // 2b. smelter phase 2: research eats keys from lab stock only, so carry the plugs (and cams) to a lab
-                if (FeedReady(out var flab, out var fkey)) { yield return FeedLab(flab, fkey); continue; }
                 // 3. craft research parts and buildings we can make right now
                 if (CraftSomething()) { yield return WaitCraft(); continue; }
                 // 4. place what we have in stock
@@ -248,7 +249,8 @@ namespace GrandEngine
             foreach (var t in Lab.Packs)
             {
                 if (En.CountOf(t) == 0) continue;
-                if (En.CountOf(t) < KeysWanted(t) && Lab.Stock(t) >= Knobs.GetI("bot_key_low", 4)) continue; // a whole batch per trip, unless the labs run low // a whole batch per trip, unless the labs ran dry
+                int kw = KeysWanted(t), have = En.CountOf(t);
+                if (have < kw && (Lab.Stock(t) >= Knobs.GetI("bot_key_low", 4) || have < Mathf.Min(Knobs.GetI("bot_key_trip_min", 3), kw))) continue; // a whole batch per trip; a part batch (3+) when the labs run low // a whole batch per trip, unless the labs ran dry
                 float bd = float.MaxValue;
                 foreach (var l in Lab.All) if (Building.Live(l) && l.Powered && l.Accepts(t)) { float d = (l.Centre - En.transform.position).sqrMagnitude; if (d < bd) { bd = d; lab = l; key = t; } }
                 if (lab != null) return true;
