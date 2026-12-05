@@ -75,7 +75,10 @@ namespace GrandEngine
         static readonly Vector3[] FaceDir = { Vector3.forward, Vector3.right, Vector3.back, Vector3.left };
 
         public static void Make(GameObject on) { I = on.AddComponent<PushDrill>(); PanelOpen = false; }
-        void OnDestroy() { if (I == this) I = null; Unsub(); EngineCore.RevStarted -= OnRev; }
+        void OnDestroy() { if (I == this) I = null; Unsub(); EngineCore.RevStarted -= OnRev; RestoreKnobs(); }
+        // the drill lets coal alone light the Gym engine; the old value comes back on Stop / OnDestroy (the live game is never changed)
+        float? oreKnob;
+        void RestoreKnobs() { if (oreKnob.HasValue) { Knobs.Set("ignite_needs_ore", oreKnob.Value); oreKnob = null; } }
         void Awake() { EngineCore.RevStarted += OnRev; Level = K("fight_push_base", 0.85f); }
 
         void Sub()
@@ -117,14 +120,14 @@ namespace GrandEngine
             FightGym.ClearPen();
             ToLever();
             // the Gym has no factory: the drill keeps the chamber fed (in memory only; the Gym's build reloads the knobs)
-            Knobs.Set("ignite_needs_ore", 0f); Feed();
+            if (!oreKnob.HasValue) oreKnob = Knobs.Get("ignite_needs_ore", 1f); Knobs.Set("ignite_needs_ore", 0f); Feed();
             Flash($"PUSH DRILL: factory {level * 100f:0}%. F to light the engine, rev into the red, fill the bar.");
             Telemetry.Log("push_drill_start", "level", level, "waves", Waves);
         }
         public void Stop(string why)
         {
             if (!Running) return;
-            Running = false;
+            Running = false; RestoreKnobs();
             Telemetry.Log("push_drill_end", "why", why, "t", T, "bar", Bar, "stalls", Stalls, "max_steps", MaxStepsHeld, "overtime", OvertimeN, "level", Level);
         }
 
