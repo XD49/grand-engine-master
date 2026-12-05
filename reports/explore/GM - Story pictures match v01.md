@@ -158,6 +158,10 @@ Fit: **good** = usable as a reference as it is · **partial** = the right scene,
 | e83 Walk home | PASS | The pry bar on his back, the half haul on the sledge, the glow ahead |
 | e84 Home | PASS | The lit south face next to the dark slumped east face, fire and smoke at the top |
 
+**Look check 3, the 5 fixes (commit 1b5f8209):** all PASS.
+- e65 v02, e66 v02, e68 v03 and e73 v02: the hazard stripe band is painted on. The sash is gone from e73; the paint fix reads cleanly at full size.
+- e74 v02: the east and west faces are collapsed (slumped steps, fallen stone), and the south bore is clear and lit. The one-face rule reads from above.
+
 **Template note for Art (via the Lead):** the v03b opener now stands. For ruin cards, attach the ruin v05 render and set STATE to "ruined and cold". Add one fixed line to every MOMENT: "no creatures or raiders in the picture".
 
 **For every brief:**
