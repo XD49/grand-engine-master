@@ -282,7 +282,7 @@ namespace GrandEngine
         public static OreType Roll(float richness)
         {
             float r = Random.value;
-            float aur = 0.05f * richness * Omens.AuriteMult, cop = 0.25f * richness * Omens.CopperMult;
+            float aur = 0.05f * richness, cop = 0.25f * richness;
             if (r < aur) return OreType.Aurite;
             if (r < aur + cop) return OreType.Copper;
             return OreType.Iron;

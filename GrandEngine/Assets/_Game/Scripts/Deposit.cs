@@ -44,8 +44,7 @@ namespace GrandEngine
         }
         public Vector3 Centre => new Vector3(origin.x + (size - 1) * 0.5f, 0, origin.y + (size - 1) * 0.5f);
         public bool Big => size >= 3;
-        public float OmenRate => type == OreType.Copper ? Omens.CopperMult : type == OreType.Aurite ? Omens.AuriteMult : 1f;
-        public float PerMinute(float drillMult) => 60f / Tune.DrillInterval * rate * drillMult * OmenRate;
+        public float PerMinute(float drillMult) => 60f / Tune.DrillInterval * rate * drillMult;
 
         public static Deposit Make(Vector2Int origin, int size, OreType type, float rate, Transform parent)
         {
@@ -99,7 +98,7 @@ namespace GrandEngine
         // Rebuild day 1: an item that crosses into the next piece keeps the part of its step past the edge (Carry). Inside a line
         // there are no edges any more; Carry is still used where a line hands an item to another line, a splitter or a crossing.
         public static float Carry;
-        public static float Speed => Tune.BeltSpeed * Omens.BeltMult * Tech.BeltMult;
+        public static float Speed => Tune.BeltSpeed * Tech.BeltMult;
         // one tick's step: the dt the lines last ticked with (Sim.Dt until the first tick), so feeding matches the tick rate
         public static float TickDt = -1f;
         static float StepNow => Speed * (TickDt > 0f ? TickDt : Sim.Dt);
@@ -405,7 +404,7 @@ namespace GrandEngine
         public override bool AltInfo(out string name, out int n, out int cap) { name = deposit ? Ore.Name(deposit.type).ToLower() : "ore"; n = buffer.Count; cap = 6; return true; }
         public override int RawState { get { int b = BaseState; return b > 0 ? b : buffer.Count >= 6 ? 5 : 0; } }
         public float Mult => (kind == BKind.BigDrill ? Tune.BigDrillMult : 1f) * Tech.DrillMult; // v7.4: crude drills mine at half speed until researched
-        public float Interval => Tune.DrillInterval / (deposit.rate * Mult * deposit.OmenRate);
+        public float Interval => Tune.DrillInterval / (deposit.rate * Mult);
 
         public static Drill Place(Deposit d)
         {

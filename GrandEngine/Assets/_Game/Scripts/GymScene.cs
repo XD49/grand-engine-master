@@ -15,7 +15,6 @@ namespace GrandEngine
             Layout.BeginWorld();
             EngineCore.R = Mathf.FloorToInt(15 * Layout.Scale + 0.5f);
             GameState.Reset();
-            Omens.Clear();
             Layers.Setup();
             Random.InitState(System.Environment.TickCount);
             GameState.SessionStart = Time.time;

@@ -40,7 +40,6 @@ namespace GrandEngine
             EngineTree.GiveCores();
             Time.timeScale = 1;
             GameState.Reset();
-            Omens.Clear();
             Grid.Clear();
             Deposit.All.Clear();
             In.FakeClear();

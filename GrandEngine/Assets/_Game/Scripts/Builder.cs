@@ -138,7 +138,9 @@ namespace GrandEngine
         // The sim's answer to this player's commands (a refused rebuild says why).
         void OnCmd(Cmd c, CmdResult r)
         {
-            if (this == null || r.Ok || c.player != 0) return;
+            if (this == null) return;
+            if (r.Ok) { if (c.kind == CmdKind.Place) Sfx.Place(); return; } // recode part 2: the sim no longer plays the place sound; every player hears it here
+            if (c.player != 0) return;
             if (c.kind == CmdKind.Rebuild) EngineCore.I?.Flash?.Invoke(r.why, new Color(0.7f, 0.7f, 0.7f));
         }
         void OnDestroy() { Cmds.OnResult -= OnCmd; }

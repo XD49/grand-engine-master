@@ -52,6 +52,7 @@ namespace GrandEngine
                 if (done != null) Researched?.Invoke(done);
             }
             var eng = EngineCore.I; if (eng != null) eng.SimTick(Dt); // +3: the engine's sim half (burn, spool, heat, smelting queue)
+            Tutorial.SimTick(); // recode part 2: the tutorial's sim checks (unlocks) run in the step, not the HUD
             Deposit.TickAll();
             Building.SleepOn = Knobs.Get("sim_sleep", 1f) > 0.5f;
             TickBuildings(Dt, true);

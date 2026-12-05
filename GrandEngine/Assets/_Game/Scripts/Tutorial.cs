@@ -219,7 +219,7 @@ namespace GrandEngine
             if (!now || Tech.Unlocked[(int)k]) return;
             Tech.Unlocked[(int)k] = true; Glow[(int)k] = Time.time;
             if (k == BKind.Belt) GameState.Stock[(int)BKind.Belt] += KnI("start_belts", Layout.OreOn ? Mathf.RoundToInt(Layout.P("start_belts")) : 24);
-            Sfx.Klink(1.4f, false);
+            Unlocked++;
             Telemetry.Log("tutorial_unlock", "what", k.ToString());
         }
 
@@ -269,6 +269,17 @@ namespace GrandEngine
             if (ev == "rebuild") rebuildOpen = rebuildOpen && Ruin.All.Count > 0;
         }
 
+        // ---------------- every sim step (Sim.Step) ----------------
+        // recode part 2: what moves the line and unlocks buildings runs here, host-side, not in TutorialHud.Update
+        public static void SimTick()
+        {
+            if (!Active || LineDone) return;
+            var e = EngineCore.I;
+            // step 2: loaded enough to ignite, with ore in it
+            if (steps[Cur].id == 2 && e != null && e.Count >= KnI("ignite_min_load", 8) && (KnI("ignite_needs_ore", 1) == 0 || e.ForgeIn > 0)) Ev("fill");
+        }
+        public static int Unlocked; // how many buildings the tutorial gave; TutorialHud plays the klink when it grows
+
         // ---------------- every frame (TutorialHud.Update) ----------------
         static float slow, noFire, coalOnly; static int sidesSeen = -1;
         public static void Tick(float dt)
@@ -276,8 +287,6 @@ namespace GrandEngine
             if (!Active) return;
             var e = EngineCore.I; var en = Engineer.I;
             int step = LineDone ? 99 : steps[Cur].id;
-            // step 2: loaded enough to ignite, with ore in it
-            if (step == 2 && e != null && e.Count >= KnI("ignite_min_load", 8) && (KnI("ignite_needs_ore", 1) == 0 || e.ForgeIn > 0)) Ev("fill");
             // hint: coal only in the engine
             if (step == 2 && e != null && e.Count >= 3 && e.ForgeIn == 0) { coalOnly += dt; if (coalOnly > 4f) Hint("add_ore"); } else coalOnly = 0;
             // step 13: the line shows when the first raider group reaches a drill
@@ -318,9 +327,12 @@ namespace GrandEngine
     public class TutorialHud : MonoBehaviour
     {
         Light glint;
+        int heard = -1;
         void Update()
         {
             Tutorial.Tick(Time.deltaTime);
+            if (heard < 0 || Tutorial.Unlocked < heard) heard = Tutorial.Unlocked;
+            if (Tutorial.Unlocked > heard) { heard = Tutorial.Unlocked; Sfx.Klink(1.4f, false); } // the unlock sound (view side)
             if (Tutorial.PileGlint)
             {
                 if (!glint) { glint = new GameObject("PileGlint").AddComponent<Light>(); glint.type = LightType.Point; glint.color = new Color(1f, 0.85f, 0.5f); glint.range = 5f; }
