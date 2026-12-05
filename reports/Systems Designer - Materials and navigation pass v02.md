@@ -163,39 +163,39 @@
 
 **Result:** all 25 have one main gate. Two names are flagged for the GM: Castings → Flywheel castings, and Spirit → Pitch spirit.
 
-### 1e. Make-it-hard: is there still a sortie every 30–40 min in Side 2? (Lead's C2)
+### 1e. Make-it-hard: is there still a sortie every 30–40 min in Side 2? (Lead's C2; retuned 12-06 after the Lead's review)
 
-**What one sortie carries:** 3 free slots. Graphite, Stone and Pitch stack to 20, Scrap to 50; drops (pins, Bronze, Castings) stack to 10. So a sortie brings home **~60 bulk + a few drops**. That fits in a 5–8 min trip on a 600–900 s COLD timer.
+**The rule (retune):**
+- **Hauling by hand is a learning phase**, early in Side 2 only. After that an outpost, a belt or the trolley moves **every bulk raw**.
+- **The drops stay hand-only all game**: Gudgeon pins, Crank pins, Flywheel castings, Bronze. Getting them is a fight.
+- Scrap is a fight drop too, from raids at home and outside.
+- So the steady-state sortie is a **hunt, a Wake or a Fall**, not a haul run.
+- **Make-it-hard comes from danger and the COLD timer** (outside raiders, outposts that get raided, the 600 → 900 s window), not from the number of trips.
 
-**Side 2 demand** (5:00–11:00 whole, 6 h):
+**What one sortie carries:** 3 free slots. Bulk stacks to 20 (Scrap 50); drops stack to 10. That is ~60 bulk, which only matters in the learning phase.
 
-| outside material | Side 2 total | what for | per hour | how it comes home |
-|---|---|---|---|---|
-| **Graphite** | ~140 | ~130 Steel bar: Long Shaft 300 m (40), Heavy Flywheel (20), Heavy Pry bar (20), 3 Outpost Anchors (30), the rest | ~23 | by hand until a Graphite outpost runs (~7:00), then the trolley |
-| **Stone** | ~300 | ~60 wall tiles on the raid lanes (240) + 6 turret mounts (60) | ~50 | **by hand only**: scree can't be drilled. The main reason to keep going out |
-| **Pitch** | ~600 | fuel T2 burns ~1.7/min, plus Spirit (4 each) late in the Side | ~100 | a Wake outpost from ~6:00; by hand only for the first loads |
-| **Gudgeon pin** | 12 | 2 Pry bars (face 2; one goes into the Heavy) | 2 | a hunt: ~3 Knockers each |
-| **Crank pin** | 4 | the Heavy Pry bar | 0.7 | a hunt: 4 Old Knockers, Wilds and old Sumps |
-| **Scrap** | ~200 | 4 Scrap Guns (20 each) + their ammo | ~33 | half from base raids, half outside (outside raiders drop 2×) |
-| **Flywheel castings** | 4 | the Heavy Flywheel | 0.7 | one Sump cleared or one Fall |
+**When each bulk raw stops needing your hands (Side 2, whole clock):**
 
-**Sorties this adds up to:**
-- **5:00–7:00 (no outposts yet):**
-  - Graphite 80 + Stone 150 + the first Pitch 40 ≈ 270, which is **~4.5 sorties**;
-  - plus 1 Knocker hunt for the Pry bar.
-  - That is **one sortie every ~22–27 min**.
-- **7:00–11:00 (outposts run Graphite and Pitch):**
-  - the rest of the Stone (150) is **~2.5 sorties**;
-  - claiming new Wakes (one every ~40 min) is **~5**;
-  - the Old Knocker hunt is **~2**;
-  - a Sump or a Fall for Castings is **1**;
-  - fixing raided outposts is **~1–2**.
-  - That is **~12 sorties in 4 h, one every ~20–25 min**.
-- **Verdict:** yes. With fewer names there is still a reason to go out about every **20–30 min**, so it doesn't run dry.
-  - **Stone** (hand-only, heavy, needed in bulk) is the steady pull.
-  - **Wakes** pull you out on a clock.
-  - The **pins** are the big hunts.
-  - If playtests show Side 2 feels too busy, raise the Stone stack to 30 first.
+| bulk raw | by hand | what takes over | hands-free from |
+|---|---|---|---|
+| **Graphite** | the first trip (~4:45: 60 = the first Steel Pot runs + the first Anchor) | a **Graphite outpost** (drill + Anchor + lamp) with a **belt home** (~350 m, Belt Tunnels under the shafts) | **~6:00** |
+| **Stone** | 2 trips (~5:30, ~6:30), for the first raid-lane walls (~20 tiles + 2 mounts ≈ 100) | a **Quarry** (new, draft): a steel rake on ruin scree inside an outpost lamp; 20 Stone/min; research ~6:00 (10 Steel bar + 10 Gear); its output is belted home or, if far, goes by trolley | **~6:30–7:00** |
+| **Pitch** | the first loads for the first T2 burn (~5:45) | a **Seep Tap on a claimed Wake** (an outpost), belted home; the **trolley** from ~7:45 for far Wakes | **~6:15**; far Wakes from 7:45 |
+| **Scrap** | never hauled | it drops in fights, at home and outside | (always a fight drop) |
+
+**The cadence:**
+
+| phase | sorties | about |
+|---|---|---|
+| **Learning (~4:45–7:00)** | Graphite trip; Knocker hunt for the Pry bar (+ Graphite); 1st Stone trip; build the Graphite outpost; claim the first Wake (Pitch); 2nd Stone trip + build the Quarry | **6 in ~2 h ≈ one per 20–25 min**. Each trip teaches one thing and ends in a building that makes that trip unneeded |
+| **Steady (7:00–11:00)** | claim the good Wakes (~1 in 2 of the Wakes that appear: ~3); Knocker hunt for the second Pry bar (1); Old Knocker hunts for 4 Crank pins (2); a Sump or a Fall for Flywheel castings (1) | **~7 in 4 h ≈ one per ~35 min**, and **all of them are fights**: hunts, Wakes, Falls |
+| Home raids (all Side 2) | every 8–12 min, unchanged | the fight half at home |
+
+**Verdict:**
+- After the learning phase, the steady state is **one sortie per ~30–40 min** (the target).
+- Every one of those is a hunt, a Wake or a Fall, never a haul run.
+- Outposts can be raided, which pulls you out sometimes. That is a fight too, and it isn't counted above.
+- **Tuning knob:** if Side 2 still feels busy, claim fewer Wakes (raise the Wake gap from ~40 to ~50 min) before touching the drops.
 
 ## 2. Pry bar tiers: a higher-level drop each tier (director 12-06)
 
@@ -347,9 +347,23 @@
 - **Its area** is the **warm area it sits in**: all ground warm and connected to it (the main R, plus the shaft warm strips and outpost-lamp circles that touch it).
 - **A cold gap breaks the area.** An outpost on its own lamp needs **its own bunkhouse**.
 
-**Build rate (draft):**
-- Each Hand walks at **4 m/s**, carries **one building's parts** per run, and places it in **5 s**.
-- Close to the bunkhouse, that is **about 1 building per 15–30 s per Hand**. Six Hands are roughly **1 building per 3–5 s** near home, and slower far down a shaft strip.
+**Build rate (draft; replaces the fear doc's "1 building per 6 s × Heart", section 6):**
+- Hands work in **loads**: one fetch-and-place run.
+  - A small building (belt, drill, wall tile, lamp) is **1 load**.
+  - A big one (a station, a bunkhouse) is **3 loads**.
+  - **A Face Fitting piece is 6 loads.**
+- **One Hand does 2 loads per minute** (one per 30 s: walk at 4 m/s, fetch, place in 5 s, near its bunkhouse). It is slower at the far end of a long shaft strip.
+
+| Hands | loads per minute | small buildings | when |
+|---|---|---|---|
+| 1 | 2 | 1 per 30 s | — |
+| **a full bunkhouse (6)** | **12** | **1 per 5 s** | early Side 3 (4–10 Hands) |
+| 12 | 24 | 1 per 2.5 s | late Side 3 |
+| **the cap (24)** | **48** | **1 per 1.25 s** | Side 4, after the town arrives |
+
+- **The Fittings job:** 4 faces × ~50 Fitting pieces × 6 loads ≈ **1,200 loads**. At the cap (48 loads/min) that is **~25 min**, which is the 20–30 min target.
+  - The real limit, as in Factorio: a ghost waits (red) until its parts are in storage. If the factory can't keep up, the job runs longer, and that's the player's problem to solve.
+  - With fewer Hands (e.g. 12, if the player skipped rescues) it is ~50 min. Rescuing people still pays.
 - **Repair:** 25 HP/s per Hand, on anything damaged in the area, once the raid has gone.
 - **Order:** repairs first, then the ghosts you placed, oldest first.
 

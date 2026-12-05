@@ -306,7 +306,7 @@ The 4th end comes at the world's worst.
 - **The branch pick** (Keep the Rule or Show the Engine) is a story moment in Side 4.
 
 ## 6. Coder 1's buildability check (12-06): Systems' answers (nothing locked)
-1. **Hands building:** yes to the cheap version. Inside warmth, blueprint ghosts fill in at a rate: **1 building per 6 s** for the whole settlement, × the Heart factor (0.75 / 1 / 1.25). A few Hand figures work at the front ghost. There is no real logistics, and there is no fill outside warmth.
+1. **Hands building:** yes to the cheap version. Inside warmth, blueprint ghosts fill in at a rate: ~~1 building per 6 s × Heart~~ (superseded 12-06: see the Hands build rate in Materials pass v02, section 4). A few Hand figures work at the front ghost. There is no real logistics, and there is no fill outside warmth.
 2. **Hands in fights:** yes. Wall gun slots are the main use. Plus one escort squad of **4–6** with follow-and-shoot AI, for the final push only.
 3. **The final push:** merging the Vigil into the Turnover is the GM's story call; the meters in 1g stay. Numbers:
    - a **360 s** burn with a push every **30 s** (12 pushes);
