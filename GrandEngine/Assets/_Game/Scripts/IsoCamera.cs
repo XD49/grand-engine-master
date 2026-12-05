@@ -109,7 +109,7 @@ namespace GrandEngine
         {
             if (!RelicView.CamOn) { rp = RelicPhase.Off; relicK = 0f; RelicView.NoLens(cam); return; }
             var e = EngineCore.I;
-            if (rp == RelicPhase.Off && (e == null || !e.Running)) relicDismissed = false; // a new burn may glide in again
+            if (rp == RelicPhase.Off && (e == null || !e.Running || (EngineCore.Continuous && !Engineer.Seated))) relicDismissed = false; // a new burn (smelter: a new step-in) may glide in again
             var mv = In.Move(); bool move = mv.sqrMagnitude > 0.25f && !Engineer.RevLock, movePressed = move && !moveHeld; moveHeld = move; // bug 3: a move key no longer leaves the rev view
             // the play camera we glide from and back to: the perspective twin of the iso view, or the fight camera
             Vector3 basePos; Quaternion baseRot; float baseHFov;
@@ -138,7 +138,7 @@ namespace GrandEngine
                     else if (rp == RelicPhase.In && rpT >= Knobs.Get("relic_cam_in_s", 1.3f)) { rp = RelicPhase.Rev; rpT = 0f; }
                     break;
                 case RelicPhase.Ship:
-                    if (rpT >= Knobs.Get("ship_beam_delay_s", 1.6f) + Knobs.Get("relic_cam_beam_hold_s", 1.0f) || (e != null && e.Running)) RelicGo(RelicPhase.Out);
+                    if (rpT >= Knobs.Get("ship_beam_delay_s", 1.6f) + Knobs.Get("relic_cam_beam_hold_s", 1.0f) || (e != null && e.Running && !EngineCore.Continuous)) RelicGo(RelicPhase.Out); // smelter: the engine stays lit, so the glide plays out
                     break;
                 case RelicPhase.Out:
                     if (rpT >= Knobs.Get("relic_cam_out_s", 1.1f)) { rp = RelicPhase.Off; rpT = 0f; }
@@ -194,7 +194,7 @@ namespace GrandEngine
             // Burn cam: during a burn at the engine, swoop in low and close; pull back out to build.
             if (In.Down(K.Cam)) BurnCamOn = !BurnCamOn;
             var e = EngineCore.I; var en = Engineer.I;
-            bool burnView = BurnCamOn && !Fight.On && e && en && e.Running && e.InReach(en.transform.position);
+            bool burnView = BurnCamOn && !Fight.On && e && en && e.Running && e.InReach(en.transform.position) && (!EngineCore.Continuous || Engineer.Seated); // smelter: only while stepped in
             // Relic: the burn view is the F camera (REV view, then B2 on the ship) at the side you stand at, that arm cut open.
             bool relic = RelicView.CamOn;
             burnK = Mathf.MoveTowards(burnK, burnView && !relic ? 1f : 0f, Time.deltaTime / 0.6f);

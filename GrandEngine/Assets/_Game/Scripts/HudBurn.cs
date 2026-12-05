@@ -205,6 +205,30 @@ namespace GrandEngine
             }
         }
 
+        // smelter (spec v02 HUD): one line: "BONUS 94% 2:14" / "BASE 60% 3:40" / "COLD: crank it", the bars a minute, why it waits.
+        // While charging (stepped in, heat over idle) a second line shows the % this ship would get: the bet in plain view.
+        void SmeltLine(EngineCore e, float s, float W, float H)
+        {
+            var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(20 * s), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            bool cold = e.NeedsCrank;
+            string t = cold ? "COLD: crank it   tap F at the lever" + (e.Crank.Taps > 0 ? $"   ({e.Crank.Taps} taps)" : "")
+                : e.StageLine + (e.SmeltPause != "" ? "   " + e.SmeltPause : $"   ~{e.BarsPerMinNow:0} bars/min   {e.ForgeIn} ore in the trays   coal {e.Count}");
+            if (e.MeltCool > 0f) t += $"   NO REVS {e.MeltCool:0}s";
+            st.normal.textColor = cold ? new Color(0.6f, 0.8f, 1f) : e.SmeltPause != "" ? new Color(1f, 0.6f, 0.3f) : e.Stage == SmeltStage.Bonus ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 0.8f, 0.6f);
+            var r = new Rect(W / 2f - 420 * s, H * 0.62f, 840 * s, 30 * s);
+            Fill(r, new Color(0f, 0f, 0f, 0.55f));
+            if (!cold && e.StageLen > 0f) Fill(new Rect(r.x, r.yMax - 4 * s, r.width * Mathf.Clamp01(e.StageLeft / e.StageLen), 4 * s), e.Stage == SmeltStage.Bonus ? new Color(1f, 0.75f, 0.2f, 0.9f) : new Color(0.8f, 0.5f, 0.3f, 0.9f));
+            if (cold) Fill(new Rect(r.x, r.yMax - 4 * s, r.width * Mathf.Clamp01(e.Crank.Spin / Mathf.Max(0.05f, Knobs.Get("jump_crank_catch", 0.6f))), 4 * s), new Color(0.5f, 0.8f, 1f, 0.9f)); // the spin creeping to the catch mark (no odds)
+            GUI.Label(r, t, st);
+            if (!e.Running || !Engineer.Seated) return;
+            float pct = e.ShipPctNow;
+            var r2 = new Rect(r.x, r.yMax + 4 * s, r.width, 26 * s);
+            Fill(r2, new Color(0f, 0f, 0f, 0.55f));
+            string t2 = pct <= 0f ? "SHIP NOW: no bonus   rev past half charge (Q + E)" : $"SHIP NOW: BONUS {Mathf.RoundToInt(pct * 100)}% for {EngineCore.Clock(e.ShipTimerNow)}" + (e.Stage == SmeltStage.Bonus && e.ShipTimerNow <= e.StageLeft ? "   (shorter than the running bonus)" : "   hold F");
+            st.fontSize = Mathf.RoundToInt(17 * s); st.normal.textColor = e.InRed ? new Color(1f, 0.4f, 0.3f) : new Color(1f, 0.8f, 0.45f);
+            GUI.Label(r2, t2, st);
+        }
+
         void BurnUI(EngineCore e, Engineer en, float s, float W, float H)
         {
             EnsureTex(e.RedStart / e.RedEnd);
@@ -320,7 +344,7 @@ namespace GrandEngine
             if (e.Revving || e.Rev > 0) Fill(new Rect(gauge.x + gauge.width * e.Rev - 2 * s, gauge.y - 3 * s, 4 * s, gauge.height + 6 * s), Color.white);
             }
             ry += 20 * s;
-            GUI.Label(new Rect(rx, ry, rw, 22 * s), e.Spooling ? "shifting..." : "HOLD Q rev, E shift    HOLD F ship    V vent", lab);
+            GUI.Label(new Rect(rx, ry, rw, 22 * s), e.Spooling ? "shifting..." : EngineCore.Continuous ? $"Q + E charge    HOLD F ship ({Mathf.RoundToInt(e.ShipPctNow * 100)}%)    F / Esc step out" : "HOLD Q rev, E shift    HOLD F ship    V vent", lab);
             if (en.ShipHold > 0) Bar(new Rect(rx, ry + 22 * s, rw, 8 * s), en.ShipHold, new Color(0.4f, 1f, 0.5f));
 
             // combo pop over the panel

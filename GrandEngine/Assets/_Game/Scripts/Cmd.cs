@@ -48,6 +48,7 @@ namespace GrandEngine
         // after the rest of that step's queue (it wipes the grid and the queue).
         Restart,
         FeedTurret, // turret placing: id = the turret, b = most clips (0 = as many as fit), from the player's ammo (Turret.cs)
+        Crank,      // smelter A2: one tap of the hand crank at the lever (cold or dark engine); any player
     }
 
     public struct Cmd
@@ -193,7 +194,7 @@ namespace GrandEngine
                 case CmdKind.PickUp: return ApplyPickUp(c);
                 case CmdKind.Mine: return ApplyMine(c);
                 case CmdKind.Restart: if (c.player != 0) return No("host only"); restartPending = true; return Done();
-                case CmdKind.Ignite: case CmdKind.Shift: case CmdKind.Ship: case CmdKind.Vent: case CmdKind.Socket: case CmdKind.CloseReport: case CmdKind.FireArm:
+                case CmdKind.Ignite: case CmdKind.Shift: case CmdKind.Ship: case CmdKind.Vent: case CmdKind.Socket: case CmdKind.CloseReport: case CmdKind.FireArm: case CmdKind.Crank:
                     return ApplyEngine(c);
                 case CmdKind.Damage:
                 {

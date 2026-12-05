@@ -139,7 +139,7 @@ namespace GrandEngine
         }
 
         public static int Capacity => 12 + 6 * Level[(int)Upg.Capacity] + BonusCapacity;
-        public static int Hopper => Tune.HopperBase + Tune.HopperPerLevel * Level[(int)Upg.Capacity];
+        public static int Hopper => EngineCore.Continuous ? Mathf.Max(1, Knobs.GetI("tray_cap", 50)) : Tune.HopperBase + Tune.HopperPerLevel * Level[(int)Upg.Capacity];
         // v7.2: bars per ore at x1. Refining research raises it.
         public static float ForgeYield = 0.3f;
         // v7.3: how many batches the engine can queue, and how fast it smelts. Research raises both.

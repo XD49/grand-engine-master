@@ -119,7 +119,7 @@ namespace GrandEngine
             bool gapDue = RaidCount > 0 && K("smelt_raid_max_gap_min", 8f) > 0f && Fight.T - lastRaidT >= K("smelt_raid_max_gap_min", 8f) * 60f;
             if ((Fight.Attention >= 100f || firstDue || gapDue) && CanRaid(en))
             {
-                bool burning = EngineCore.I && EngineCore.I.Running;
+                bool burning = EngineCore.I && EngineCore.I.Running && (!EngineCore.Continuous || Engineer.Seated); // smelter: the engine is always lit, so wait only for someone mid-rev
                 burnWaitT = burning ? burnWaitT + dt : 0f;
                 if (!burning || burnWaitT >= K("tell_burn_wait_s", 20f))
                 {
