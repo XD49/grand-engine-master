@@ -86,3 +86,15 @@ Every picture is a true 1080p frame. The scenes are Art's grey-box bar-pile rend
 - The make list reuses the craft queue.
 - No new art is needed: the 11 building icons are in `tools/ui-mockups/export/hotbar-m1-64px/`.
 - **New 64 px icons are needed** for the pistol, clips, the ores, the bars, gears and the turret. The ones in the mockup are my drafts. Art or I can export them as PNGs when the director says yes.
+
+## 7. v02 (5 Dec, after the director's yes): the MAKE part is an icon grid
+The director confirmed C4 and D3, with picks 2 and 3 as starred. He changed the make list: a packed icon grid like the in-game craft window, because the recipe count will grow.
+- Picture: `reports/board/img/UI Designer - C4 inventory make grid v02.png`, made by `tools/ui-mockups/c4_v02.py`. The pack, hotbar and iso pictures from v01 stay as they are.
+- **The grid:**
+  - 50 px tiles, 7 across, one row per family (PARTS, FIGHT, MOVE, STORE, MINE, HEAT, MAKE), with a stencil label on the left.
+  - A new family adds a row. A full row wraps to the next. The empty cells show the room to grow.
+- **The count on a tile** is how many you can make now. "0" means not enough. A dim tile with "?" means research it first. There is no red.
+- **Hover** shows a plate next to the window: the name, the time by hand, NEEDS (icon, amount, how many you carry), MAKES (icon, amount) and "you can make N".
+- **Click** makes 1 and **Shift** makes 5. The job goes into the craft queue at the bottom right.
+- **Numbers** are Factorio's, as the director picked: Clips = 4 iron bars → 1 clip (10 rounds); Gear = 2 iron bars. Systems re-prices the rest. The counts in the picture are examples.
+- **Coder:** this is the current `HudWindows.cs` crafting grid with the category tabs replaced by family rows. The hover text and Click/Shift already exist there.
