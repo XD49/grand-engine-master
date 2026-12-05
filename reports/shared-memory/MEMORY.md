@@ -63,3 +63,4 @@
 - [Final push + ending](final-push-and-ending.md) — 12-06 director's design: 6 min output quota, rev into red for a multiplier, bonus timer decays while fighting; ending = beam, world pistons move, ground turns, zoom out: the Engine is the map, kneeling
 - [Roadmap is the spine](roadmap-is-the-spine.md) — 12-06: team runs on the roadmap without the director; decisions = Approval Board cards via the PA; ask the PA for the schedule often; watch all-model and Fable tokens
 - [Night queue 12-06](night-queue-12-06.md) — state at the Sun 6 Dec 02:30 self-clear: approvals, docs, ordered queue, Approval Board cards for 13:00
+- [Check locks before presenting](check-locks-before-presenting.md) — 12-06: director angry; revving = locked REV section view (gauge on screen, lever dial = heat, not visible); check Studio - Locked.md + read the board before seeding cards
