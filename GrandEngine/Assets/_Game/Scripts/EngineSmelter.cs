@@ -51,10 +51,13 @@ namespace GrandEngine
         {
             float k = Mathf.Clamp01((h - SmeltIdle) / Mathf.Max(1f, RedStart - SmeltIdle));
             if (k < SK("smelt_min_load", 0.4f)) return 0f;
-            float safe = SK("smelt_pct_safe", 0.8f), red = SK("smelt_pct_red", 0.9f), max = SK("smelt_pct_max", 1f);
+            float safe = SK("smelt_pct_safe", 0.75f), red = SK("smelt_pct_red", 0.8f), max = SK("smelt_pct_max", 1f);
             if (h < RedStart) return safe;
-            // rev 4: 90% at the red start, +1% per 2 heat, 100% at the wall, capped
-            float p = red + (1f - red) * (h - RedStart) / Mathf.Max(0.01f, WallH - RedStart);
+            // rev 5 (LOCKED): straight lines 80 / 85 / 91 / 100 at H 80 / 90 / 95 / the wall
+            float p90 = SK("smelt_pct_h90", 0.85f), p95 = SK("smelt_pct_h95", 0.91f), top = SK("smelt_pct_wall", 1f);
+            float p = h < 90f ? Mathf.Lerp(red, p90, (h - RedStart) / Mathf.Max(0.01f, 90f - RedStart))
+                    : h < 95f ? Mathf.Lerp(p90, p95, (h - 90f) / 5f)
+                    : Mathf.Lerp(p95, top, (h - 95f) / Mathf.Max(0.01f, WallH - 95f));
             return Mathf.Floor(Mathf.Min(p, max) * 100f + 1e-3f) / 100f; // a whole number on the gauge (91, 92, 93...)
         }
         public float LadderTimer(float h)
@@ -63,20 +66,28 @@ namespace GrandEngine
             float s = SK("smelt_bonus_s", 150f);
             if (k < SK("smelt_min_load", 0.4f)) return 0f;
             if (h < RedStart) return s * k;
-            return s * (1f + Mathf.Clamp01((h - RedStart) / Mathf.Max(1f, RedEnd - RedStart)));
+            // rev 5: back-loaded like the speed: x(1 + slope x (pct - pct_red)), x1 at red entry, x2 at the wall;
+            // past the wall each landed shift (under smelt_timer_cap_h) adds smelt_wall_timer_add x the base timer (time only)
+            float mult = 1f + SK("smelt_timer_slope", 5f) * Mathf.Max(0f, LadderPct(Mathf.Min(h, WallH)) - SK("smelt_pct_red", 0.8f));
+            if (h > WallH) mult += SK("smelt_wall_timer_add", 0.2f) * wallTimerShifts;
+            return s * mult;
         }
+        int wallShifts, wallTimerShifts; // shifts landed from past the wall this charge (stress count; the ones that paid time)
+        public int WallShifts => wallShifts;
+        public string LastMeltCause { get; private set; } = "";
         // the heat a shift adds (section 3): fixed steps, smaller in the red (no random push)
         public float SmeltStep(int grade, float from)
         {
-            if (from >= RedStart) return grade == 0 ? SK("smelt_red_step_short", 1f) : grade == 1 ? SK("smelt_red_step_clean", 3f) : grade == 2 ? SK("smelt_red_step_perfect", 5f) : SK("smelt_red_step_over", 6f);
-            return grade == 0 ? SK("smelt_step_short", 4f) : grade == 1 ? SK("smelt_step_clean", 10f) : grade == 2 ? SK("smelt_step_perfect", 15f) : SK("smelt_step_over", 22f);
+            if (from >= RedStart) return grade == 0 ? SK("smelt_red_step_short", 1f) : grade == 1 ? SK("smelt_red_step_clean", 3f) : grade == 2 ? SK("smelt_red_step_perfect", 5f) : SK("smelt_red_step_over", 2f);
+            // rev 5: a miss never climbs faster than perfect; below the red it loses a little heat
+            return grade == 1 ? SK("smelt_step_clean", 10f) : grade == 2 ? SK("smelt_step_perfect", 15f) : SK("smelt_step_miss", -5f);
         }
         // the stress a shift of this grade adds from heat h (section 4); engine tolerance cuts it 15% a level
         public float StressFor(int grade, float h)
         {
             bool miss = grade == 0 || grade == 3, perfect = grade == 2;
             float s;
-            if (h < RedStart) s = miss ? SK("smelt_stress_miss_cold", 5f) : 0f;
+            if (h < RedStart) s = miss ? SK("smelt_stress_miss_yellow", 10f) : 0f;
             else if (h <= WallH)
             {
                 float d = Mathf.Clamp01((h - RedStart) / Mathf.Max(0.01f, WallH - RedStart));
@@ -86,10 +97,10 @@ namespace GrandEngine
             }
             else
             {
-                float w = h - WallH;
-                s = perfect ? SK("smelt_stress_wall_perfect", 15f) + SK("smelt_stress_wall_perfect_per_h", 2f) * w
-                  : miss ? 100f
-                  : SK("smelt_stress_wall_clean", 30f) + SK("smelt_stress_wall_clean_per_h", 3f) * w;
+                // rev 5.1 (LOCKED): by shift count past the wall: 1st +15, 2nd +20, 3rd +25, 4th and later +30 (perfect or clean);
+                // a miss past the wall melts (100). The count resets once the heat is back at the wall or under.
+                int i = Mathf.Min(wallShifts, 3) + 1;
+                s = miss ? SK("smelt_wall_stress_miss", 100f) : SK("smelt_wall_stress_" + i, 10f + 5f * i);
             }
             return s * Mathf.Pow(Mathf.Max(0.01f, SK("smelt_stress_tolerance_mult", 0.85f)), GameState.Tolerance);
         }
@@ -97,11 +108,14 @@ namespace GrandEngine
         void ShiftStress(int grade, float from)
         {
             float add = StressFor(grade, from);
+            bool past = from > WallH;
+            if (past) { wallShifts++; if (from < SK("smelt_timer_cap_h", 120f)) wallTimerShifts++; }
             Stress = Mathf.Min(100f, Stress + add);
             stressPath.Add(Mathf.RoundToInt(Stress));
-            Telemetry.Log("smelt_shift", "grade", Tune.ShiftName[grade], "heat", from, "stress_added", add, "stress", Stress);
+            Telemetry.Log("smelt_shift", "grade", Tune.ShiftName[grade], "heat", from, "stress_added", add, "stress", Stress, "past_wall", past, "timer_mult", LadderTimer(Heat) / Mathf.Max(1f, SK("smelt_bonus_s", 150f)));
             if (add > 0f) StressAdded?.Invoke(this, add);
-            if (Stress >= 100f - 1e-3f) ContinuousMelt();
+            if (Stress >= 100f - 1e-3f) ContinuousMelt("stress");
+            else if (Heat >= SK("smelt_hard_melt_h", 125f)) ContinuousMelt("hard_h"); // rev 5: the hard melt, whatever the stress
         }
         public float ShipPctNow => LadderPct(Heat);       // the gauge: the % this ship would get (the bet in plain view)
         public float ShipTimerNow => LadderTimer(Heat);
@@ -147,16 +161,16 @@ namespace GrandEngine
             StrikeCall.OnShip(Steps, 0, 1f);
             Shift.I?.AddLuck(h);
             Telemetry.Log("ship", "heat", h, "pct", pct, "timer", secs, "ores", oreKinds, "pushes", Pushes, "shifts", ShiftLog(), "stress", Stress, "mended", mended, "integrity", GameState.Integrity, "mult", mult);
-            Heat = SmeltIdle; Pushes = 0; Steps = 0; shifts.Clear(); // the stress carries across ships (it bleeds out of the red)
+            Heat = SmeltIdle; Pushes = 0; Steps = 0; shifts.Clear(); wallShifts = wallTimerShifts = 0; // the stress carries across ships (it bleeds out of the red)
             Flash?.Invoke($"SHIPPED   BONUS {Mathf.RoundToInt(pct * 100)}% for {Clock(secs)}   then base {Mathf.RoundToInt(BaseFrac * 100)}%", new Color(1f, 0.55f, 0.2f));
             Shipped?.Invoke(this, 0, false);
             LeverShipped?.Invoke(this); // the camera glides out to the beam, and you step out
         }
 
         // ---- a melt before the ship: the load is lost, the engine cracks, 45 s of no revs; the stage carries on
-        void ContinuousMelt()
+        void ContinuousMelt(string cause)
         {
-            SmeltMelts++; GameState.Meltdowns++;
+            SmeltMelts++; GameState.Meltdowns++; LastMeltCause = cause;
             float lost = Heat;
             Power.OnMeltdown();
             int wrecked = Blast.Detonate(BlastRadius);
@@ -164,8 +178,8 @@ namespace GrandEngine
             GameState.Integrity = Mathf.Max(0, GameState.Integrity - crack);
             Heat = SmeltIdle; spooling = false; queuedShift = -1; Pushes = 0; Steps = 0; shifts.Clear();
             MeltCool = SK("smelt_melt_cool_s", 45f);
-            Telemetry.Log("smelt_melt", "stress_path", string.Join(" ", stressPath), "heat", lost);
-            Stress = 0f; stressPath.Clear(); // the engine vented
+            Telemetry.Log("smelt_melt", "cause", cause, "stress_path", string.Join(" ", stressPath), "heat", lost);
+            Stress = 0f; stressPath.Clear(); wallShifts = wallTimerShifts = 0; // the engine vented
             Telemetry.Log("meltdown", "heat", lost, "crack", crack, "wrecked", wrecked, "integrity", GameState.Integrity, "stage", Stage.ToString());
             Flash?.Invoke($"MELTDOWN   the hot load is lost   the engine cracks -{crack:0}%   no revs for {MeltCool:0}s", new Color(1f, 0.3f, 0.2f));
             if (GameState.Integrity <= 0) { Shift.I?.EngineDark(); GoCold("THE ENGINE GOES DARK   crank it at the lever to relight it"); }
@@ -173,7 +187,7 @@ namespace GrandEngine
 
         void GoCold(string why)
         {
-            Heat = 0f; spooling = false; queuedShift = -1; Pushes = 0; Steps = 0; shifts.Clear(); MeltCool = 0f; Stress = 0f; stressPath.Clear();
+            Heat = 0f; spooling = false; queuedShift = -1; Pushes = 0; Steps = 0; shifts.Clear(); MeltCool = 0f; Stress = 0f; stressPath.Clear(); wallShifts = wallTimerShifts = 0;
             State = EngineState.Idle; Stage = SmeltStage.Cold; StagePct = 0f; StageLeft = 0f;
             H = 0f; hAfter = false; wasCold = true; // our own flash says it (HeatTick's would say "ignite")
             Crank.Reset();
@@ -186,6 +200,7 @@ namespace GrandEngine
         void ContinuousTick(float dt)
         {
             if (MeltCool > 0f) MeltCool = Mathf.Max(0f, MeltCool - dt);
+            if (Heat <= WallH && !spooling) wallShifts = wallTimerShifts = 0; // rev 5.1: back at the wall or under, the count starts again
             // the stress bleeds off only out of the red (section 4), and carries across ships
             if (Stress > 0f && Heat < RedStart) { Stress = Mathf.Max(0f, Stress - SK("smelt_stress_bleed_min", 20f) * dt / 60f); if (Stress <= 0f) stressPath.Clear(); }
             // Noise per minute: the heat while charged (x1.5 in the red); the floor is the Director's; shifts and bars add theirs

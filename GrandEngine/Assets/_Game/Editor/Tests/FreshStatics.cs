@@ -8,17 +8,20 @@ namespace GrandEngine.Tests
     static class FreshStatics
     {
         static float belt, inserter, arm, drill; // (omen statics went with the omen cut, 12-04)
+        static float integrity; // 12-05: a run or test that cracked the engine left it low (at 0 the factory stops)
 
         public static void Begin()
         {
             belt = Tech.BeltMult; inserter = Tech.InserterMult; arm = Tech.ArmMult; drill = Tech.DrillMult;
             Tech.BeltMult = Tech.InserterMult = Tech.ArmMult = Tech.DrillMult = 1f;
+            integrity = GameState.Integrity; GameState.Integrity = Tune.IntegrityMax;
             Sim.RunsProgress = false; // 12e: research/crafting left by a play session must not finish mid-test
         }
 
         public static void End()
         {
             Tech.BeltMult = belt; Tech.InserterMult = inserter; Tech.ArmMult = arm; Tech.DrillMult = drill;
+            GameState.Integrity = integrity;
             Sim.RunsProgress = true;
         }
     }

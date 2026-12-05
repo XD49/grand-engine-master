@@ -18,6 +18,7 @@ namespace GrandEngine.Tests
         {
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // EngineCore.Make builds its look too (edit-mode material warnings)
             Set("smelt_on", 1); Set("ignite_min_load", 0);
+            GameState.Integrity = Tune.IntegrityMax; // a run or an earlier test can leave it cracked low (a melt at 10 goes dark)
             if (EngineCore.I) { Object.DestroyImmediate(EngineCore.I.gameObject); EngineCore.I = null; }
             Grid.Clear(); Cmds.Reset();
             var e = EngineCore.Make();
@@ -48,16 +49,19 @@ namespace GrandEngine.Tests
                 var e = Engine();
                 Assert.AreEqual(80f, e.RedStart, 0.01f, "red start 80 (spec heat scale)");
                 Assert.AreEqual(0f, e.LadderPct(49f), "under half charge: a cold ship, no bonus");
-                Assert.AreEqual(0.8f, e.LadderPct(60f), 0.001f, "safe ship 80%");
-                Assert.AreEqual(0.9f, e.LadderPct(80f), 0.001f, "red entry 90%");
-                Assert.AreEqual(0.95f, e.LadderPct(90f), 0.001f, "+1% per 2 heat");
-                Assert.AreEqual(0.98f, e.LadderPct(96f), 0.001f);
+                Assert.AreEqual(0.75f, e.LadderPct(60f), 0.001f, "safe ship 75% (rev 5)");
+                Assert.AreEqual(0.8f, e.LadderPct(80f), 0.001f, "red entry 80%");
+                Assert.AreEqual(0.85f, e.LadderPct(90f), 0.001f, "85% at 90");
+                Assert.AreEqual(0.91f, e.LadderPct(95f), 0.001f, "91% at 95");
+                Assert.AreEqual(0.92f, e.LadderPct(96f), 0.001f, "back-loaded to the wall");
                 Assert.AreEqual(1f, e.LadderPct(100f), 0.001f, "100% at the wall (the optimum)");
                 Assert.AreEqual(1f, e.LadderPct(110f), 0.001f, "capped at 100%");
                 Assert.AreEqual(150f * 0.8f, e.LadderTimer(70f), 0.01f, "safe timer 150 x k");
                 Assert.AreEqual(150f, e.LadderTimer(80f), 0.01f);
-                Assert.AreEqual(225f, e.LadderTimer(100f), 0.01f, "150 x (1 + depth)");
-                Assert.AreEqual(300f, e.LadderTimer(120f), 0.01f);
+                Assert.AreEqual(187.5f, e.LadderTimer(90f), 0.1f, "x1.25 at 90");
+                Assert.AreEqual(232.5f, e.LadderTimer(95f), 0.1f, "x1.55 at 95");
+                Assert.AreEqual(300f, e.LadderTimer(100f), 0.1f, "x2 at the wall");
+                Assert.AreEqual(300f, e.LadderTimer(120f), 0.1f, "past the wall heat alone pays no more time (shifts do)");
             }
             finally { Cleanup(); }
         }
@@ -122,10 +126,14 @@ namespace GrandEngine.Tests
                 e.Ignite();
                 float integ = GameState.Integrity;
                 int guard = 0;
-                // over-revs: 52, 74, 96 below the red (5 stress each), then a miss at 96 (d 0.8: 85) fills the meter
+                Shift(e, 3); Assert.AreEqual(30f, e.Heat, 0.5f, "a yellow miss loses heat (not under idle)");
+                Assert.AreEqual(10f, e.Stress, 0.1f, "a yellow miss costs 10");
+                for (int i = 0; i < 4; i++) Shift(e, 2); // perfect to ~89
+                // over-revs in the red: ~89 (d 0.45: ~59) then ~91 (d 0.55: ~66) fills the meter
                 while (e.SmeltMelts == 0 && guard++ < 12) Shift(e, 3);
                 Assert.AreEqual(1, e.SmeltMelts, "it melted");
-                Assert.That(guard, Is.InRange(4, 5), "on the 4th-5th over-rev (the heat leak between shifts trims the depth)");
+                Assert.AreEqual(2, guard, "on the 2nd over-rev in the red (no dice)");
+                Assert.AreEqual("stress", e.LastMeltCause);
                 Assert.AreEqual(0f, e.Stress, "the melt vents the stress");
                 Assert.AreEqual(30f, e.Heat, 0.01f, "the load is lost");
                 Assert.Less(GameState.Integrity, integ, "the engine cracked");
@@ -148,16 +156,23 @@ namespace GrandEngine.Tests
                 Assert.AreEqual(12f, e.StressFor(1, 90f), 0.01f, "clean at d 0.5: 6 -> 18");
                 Assert.AreEqual(81.25f, e.StressFor(0, 95f), 0.01f, "a miss at d 0.75");
                 Assert.AreEqual(100f, e.StressFor(3, 100f), 0.01f, "a miss at the wall ends it");
-                Assert.AreEqual(5f, e.StressFor(3, 60f), 0.01f, "below the red only a miss costs (5)");
-                Assert.AreEqual(25f, e.StressFor(2, 105f), 0.01f, "past the wall even perfect: 15 + 2 x 5");
+                Assert.AreEqual(10f, e.StressFor(3, 60f), 0.01f, "below the red only a miss costs (10)");
+                Assert.AreEqual(15f, e.StressFor(2, 105f), 0.01f, "past the wall even perfect: the 1st costs 15");
+                Assert.AreEqual(15f, e.StressFor(1, 105f), 0.01f, "clean costs the same: by the shift's number");
+                Assert.AreEqual(100f, e.StressFor(0, 105f), 0.01f, "a miss past the wall melts");
                 Assert.AreEqual(5f, e.SmeltStep(2, 90f), 0.01f, "fixed red steps");
+                Assert.AreEqual(2f, e.SmeltStep(3, 90f), 0.01f, "an over-rev in the red: +2");
+                Assert.AreEqual(-5f, e.SmeltStep(0, 60f), 0.01f, "below the red a miss loses heat");
                 e.Ignite();
                 for (int i = 0; i < 6; i++) Shift(e, 2); // 45 60 75 90 95 100: perfect play reaches the wall
                 Assert.AreEqual(0f, e.Stress, "perfect play reaches 100% with zero stress");
                 Assert.GreaterOrEqual(e.ShipPctNow, 0.99f);
                 Shift(e, 2); Assert.AreEqual(0f, e.Stress, 0.01f, "a perfect shift from the wall itself is still free");
-                float h = e.Heat; Shift(e, 2);
-                Assert.AreEqual(15f + 2f * (h - 100f), e.Stress, 0.01f, "past the wall a perfect shift costs");
+                Shift(e, 2);
+                Assert.AreEqual(15f, e.Stress, 0.01f, "the 1st shift past the wall costs 15");
+                Assert.AreEqual(1f, e.ShipPctNow, 0.001f, "past the wall: time only, the % stays 100");
+                Assert.AreEqual(330f, e.ShipTimerNow, 0.5f, "+0.2 x 150 s for the shift past the wall");
+                Assert.AreEqual(20f, e.StressFor(2, e.Heat), 0.01f, "the 2nd costs 20");
                 Assert.AreEqual(0, e.SmeltMelts);
                 float s = e.Stress;
                 Run(30f); Assert.AreEqual(s, e.Stress, 0.01f, "no bleed while in the red");
@@ -165,6 +180,40 @@ namespace GrandEngine.Tests
                 Assert.AreEqual(s, e.Stress, 0.01f, "the stress carries across a ship");
                 Run(30f); Assert.AreEqual(s - 10f, e.Stress, 0.1f, "20 a minute bleeds out of the red");
                 Assert.AreEqual(0.4f + 0.7f * e.EngineStress, e.Tell, 0.001f, "the tells follow the stress");
+            }
+            finally { Cleanup(); }
+        }
+
+        [Test]
+        public void PastWall_CountResets_AtTheWall()
+        {
+            try
+            {
+                var e = Engine();
+                e.Ignite();
+                for (int i = 0; i < 8; i++) Shift(e, 2); // ~110: one shift landed past the wall
+                Assert.AreEqual(1, e.WallShifts);
+                Run(15f); Assert.LessOrEqual(e.Heat, 100f, "leaked back to the wall");
+                Assert.AreEqual(0, e.WallShifts, "back at the wall or under, the count starts again");
+            }
+            finally { Cleanup(); }
+        }
+
+        [Test]
+        public void PastWall_TimerCap_HardMelt()
+        {
+            try
+            {
+                var e = Engine();
+                Set("smelt_wall_stress_1", 5f); Set("smelt_wall_stress_2", 5f); Set("smelt_wall_stress_3", 5f); Set("smelt_wall_stress_4", 5f);
+                Set("smelt_timer_cap_h", 108f); Set("smelt_hard_melt_h", 113f);
+                e.Ignite();
+                for (int i = 0; i < 7; i++) Shift(e, 2); // to ~105, past the wall
+                int guard = 0; float tMax = 0f;
+                while (e.SmeltMelts == 0 && guard++ < 12) { tMax = Mathf.Max(tMax, e.ShipTimerNow); Shift(e, 2); }
+                Assert.AreEqual(1, e.SmeltMelts, "it melted");
+                Assert.AreEqual("hard_h", e.LastMeltCause, "at the hard-melt heat, whatever the stress");
+                Assert.AreEqual(150f * (2f + 0.2f), tMax, 0.5f, "only the shift from ~105 (under the cap 108) paid time; the one from ~110 did not");
             }
             finally { Cleanup(); }
         }
