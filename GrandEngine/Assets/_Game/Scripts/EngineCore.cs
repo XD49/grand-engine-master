@@ -38,6 +38,9 @@ namespace GrandEngine
         public float CatalystMult => Tune.ChargeMult(Sockets);
         public float Projected => Fuel * FillBonus * Variety * Multiplier * CatalystMult * Omens.PayMult;
         public bool Running => State == EngineState.Burning || State == EngineState.Spooling;
+        // UI bug fix (12-06): the smelter stays lit once lit, so the burn HUD keys off this, not Running: lit AND the player
+        // is at the lever (smelter: seated; the old burn: any time it runs)
+        public bool AtLever => Running && (!Continuous || Engineer.Seated);
         public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * Omens.BlastMult * EngineTree.BlastMult;
         // v6.6: tells follow the true limit: 0.75 at the edge of the red, 1.0 at the limit. Honest, never faked.
         // smelter rev 4: the tells follow the stress only, never the heat (0.4 calm .. 1.1 full)

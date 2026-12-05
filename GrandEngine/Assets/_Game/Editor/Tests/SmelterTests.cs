@@ -129,6 +129,28 @@ namespace GrandEngine.Tests
             finally { Cleanup(); }
         }
 
+        // 12-06 UI bug fix: the smelter stays lit, so the burn HUD keys off "at the lever" (seated), not Running
+        [Test]
+        public void Hud_AtLeverOnly()
+        {
+            try
+            {
+                var e = Engine();
+                e.Ignite();
+                Assert.IsTrue(e.Running);
+                Engineer.I.transform.position = Layout.LeverSouth; // near the engine, so the after-run rule can't show it either
+                Engineer.Seated = false;
+                Assert.IsFalse(e.AtLever, "lit, not seated: not at the lever");
+                Assert.IsFalse(Hud.HotbarHidden, "lit, not seated: the hotbar shows");
+                Assert.IsFalse(RevGauge.ShowFor(e), "lit, not seated: no rev gauge");
+                Engineer.Seated = true;
+                Assert.IsTrue(e.AtLever, "lit and seated: at the lever");
+                Assert.IsTrue(Hud.HotbarHidden, "lit and seated: the hotbar hides");
+                Assert.IsTrue(RevGauge.ShowFor(e), "lit and seated: the rev gauge shows");
+            }
+            finally { Engineer.Seated = false; Cleanup(); }
+        }
+
         [Test]
         public void Ladder_PctAndTimer()
         {

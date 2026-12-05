@@ -20,6 +20,8 @@ namespace GrandEngine
         float statusT; string statusText = ""; float coldPromptT;
         public const string ColdPrompt = "Load the trays, then light the engine at the Pulpit";
         float hotbarK = 1f; // the hotbar slides down and fades in fight and burn
+        // 12-06 UI bug fix: hidden in a fight or at the lever, not just because the smelter is lit
+        public static bool HotbarHidden => (EngineCore.I && EngineCore.I.AtLever) || Fight.On;
         string oneHint = ""; float oneHintT;
         static bool warnedSeal; static int fightsSeen; bool wasFight;
         static Texture2D starTex;
@@ -42,7 +44,7 @@ namespace GrandEngine
             { Builder.FirstColdHint = true; coldPromptT = 4f; Telemetry.Log("hint", "id", "too_cold_first"); }
             if (EngineCore.I && EngineCore.I.EverLit) coldPromptT = 0f;
             var e = EngineCore.I;
-            hotbarK = Mathf.MoveTowards(hotbarK, e.Running || Fight.On ? 0f : 1f, dt / (e.Running ? 0.35f : 0.25f));
+            hotbarK = Mathf.MoveTowards(hotbarK, HotbarHidden ? 0f : 1f, dt / (e.AtLever ? 0.35f : 0.25f));
             oneHintT -= dt;
             if (Fight.On && !wasFight) { if (fightsSeen++ < 2) ShowHint("WASD move   SHIFT run   LEFT fire   RIGHT aim   H holster   B build view"); }
             wasFight = Fight.On;
@@ -110,7 +112,7 @@ namespace GrandEngine
         // ---- 1: the objective line, research and the hint (top left)
         void Objective(float s, float W)
         {
-            if (EngineCore.I.Running) { BurnHint(s); return; } // the burn instrument owns the top centre: only the hint shows
+            if (EngineCore.I.AtLever) { BurnHint(s); return; } // the burn instrument owns the top centre: only the hint shows (12-06: only at the lever)
             var sh = Shift.I;
             string line; float bar = -1f; bool breach = Fight.Breaching;
             if (breach)
@@ -225,7 +227,7 @@ namespace GrandEngine
         // ---- 5: carry + power (bottom left)
         void CarryPlate(Engineer en, float s, float W, float H)
         {
-            if (Fight.On || EngineCore.I.Running || en.hp < Fight.DiverHp || en.Dead) return; // the health plate takes the corner
+            if (Fight.On || EngineCore.I.AtLever || en.hp < Fight.DiverHp || en.Dead) return; // the health plate takes the corner
             bool pw = Power.Level < 1f || Power.Blackout > 0;
             float k = carryK; if (k <= 0.01f) return; // ui-carry-autohide A: shows only when it matters (CarryUpdate)
             float bottom = W / 2 - 376 * s < 340 * s ? 990 * s : H - 8 * s; // 5:4: lift above the slot row

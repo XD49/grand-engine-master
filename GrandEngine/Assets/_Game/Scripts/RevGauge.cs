@@ -26,13 +26,15 @@ namespace GrandEngine
         static EnginePreset P => preset ??= EnginePreset.I6().Scaled(DraftOne.Size, DraftOne.Fast);
 
         // A1: after a run (or a stall) the gauge stays up while the engineer is at the engine and the heat is still falling
+        // 12-06 UI bug fix: at the lever (smelter: seated), or after a run near the engine; not while lit and walking about
+        public static bool ShowFor(EngineCore e) => e != null && (e.AtLever || !e.Running && AfterRun(e)) && !Fight.On && !TestMapsMenu.Open;
         static bool AfterRun(EngineCore e) => e.EverLit && e.H > 0f && Engineer.I != null && e.InReach(Engineer.I.transform.position);
         static float A(float x) => Mathf.PI * (0.75f + 1.5f * Mathf.Clamp(x, EngineCore.MinRev, 1.08f)); // Lab: A(x), canvas angle (y down); A1: below the idle mark down to 0 rpm
 
         void OnGUI()
         {
             var e = EngineCore.I;
-            Shown = e != null && (e.Running || AfterRun(e)) && !Fight.On && !TestMapsMenu.Open;
+            Shown = ShowFor(e);
             if (!Shown) { placed = false; return; }
             float R = Mathf.Round(Screen.height * 0.115f), k = R / 120f; // the Lab: R = 0.4 x 300 = 120
             float bw = R * 2.7f, bh = R * 2.4f + 40f * k;
