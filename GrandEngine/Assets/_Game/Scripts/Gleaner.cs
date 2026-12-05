@@ -79,15 +79,15 @@ namespace GrandEngine
         static Material white, lantern, bruteEye, tellM, glowHead, headMat;
         float flashT, vLunge, phase; int seenLunge; bool tellOn;
 
-        public static Gleaner Make(Vector3 at, int side, bool brute, bool breach, bool hunter = false, bool caller = false)
+        public static Gleaner Make(Vector3 at, int side, bool brute, bool breach, bool hunter = false, bool caller = false, bool ranged = false)
         {
             if (!white) { white = Prim.Emissive(Color.white); white.SetColor("_EmissionColor", Color.white * 2f); }
             if (!lantern) { lantern = Prim.Emissive(new Color(1f, 0.6f, 0.2f)); lantern.SetColor("_EmissionColor", new Color(1f, 0.55f, 0.15f) * 4f); }
             if (!bruteEye) { bruteEye = Prim.Emissive(new Color(1f, 0.2f, 0.15f)); bruteEye.SetColor("_EmissionColor", new Color(1f, 0.15f, 0.1f) * 5f); }
-            var go = new GameObject(caller ? "Caller" : brute ? "Knocker" : hunter ? "Glowplug" : "Siphon"); // rename batch 1 (class stays Gleaner)
+            var go = new GameObject(ranged ? "Ranged" : caller ? "Caller" : brute ? "Knocker" : hunter ? "Glowplug" : "Siphon"); // rename batch 1 (class stays Gleaner)
             go.transform.position = new Vector3(at.x, 0, at.z);
             var g = go.AddComponent<Gleaner>();
-            var r = new Raider(at, side, brute, breach, hunter); g.r = r; if (caller) { r.caller = true; r.hp = r.MaxHp; } r.view = g; g.phase = Random.value * 10f; // week plan 10: the brain is plain data
+            var r = new Raider(at, side, brute, breach, hunter); g.r = r; if (caller) { r.caller = true; r.hp = r.MaxHp; } if (ranged) { r.ranged = true; r.hp = r.MaxHp; } r.view = g; g.phase = Random.value * 10f; // week plan 10: the brain is plain data
             g.body = new GameObject("Body").transform; g.body.SetParent(go.transform, false);
             var dark = new Color(0.13f, 0.11f, 0.15f);
             if (brute)
@@ -115,6 +115,7 @@ namespace GrandEngine
                 eyes.GetComponent<Renderer>().sharedMaterial = bruteEye;
             }
             else if (caller) g.BuildCaller(dark);
+            else if (ranged) g.BuildRanged(dark);
             else
             {
                 var col = go.AddComponent<CapsuleCollider>(); col.radius = 0.45f; col.height = 1.3f; col.center = new Vector3(0, 0.65f, 0);
@@ -126,7 +127,7 @@ namespace GrandEngine
                 l.GetComponent<Renderer>().sharedMaterial = lantern;
             }
             if (brute) g.AttachKnockerA();
-            if (!hunter && !caller) TankBurst.AddTank(g.body, brute); // K1: the tank of stolen fuel on its back
+            if (!hunter && !caller && !ranged) TankBurst.AddTank(g.body, brute); // K1: the tank of stolen fuel on its back
             g.sack = Prim.Shape(PrimitiveType.Cube, "Sack", g.body, Vector3.one * 0.34f, new Vector3(0, brute ? 2.05f : 0.95f, -0.35f), Color.white).transform;
             g.sack.gameObject.SetActive(false);
             g.rends = g.body.GetComponentsInChildren<Renderer>(true);
@@ -196,6 +197,61 @@ namespace GrandEngine
             body.localScale = Vector3.Lerp(r.prevBodyScale, r.bodyScale, a);
             AnimTick(dt);
             if (r.caller) CallerView(dt);
+            if (r.ranged) RangedView(dt);
+        }
+
+        // ---------------- E3f the ranged raider's grey box (LD s0: a wide low shell on 4 legs with a mortar tube standing out) ----------------
+        // Walking: the tube lies back 40 deg. Planting: legs spread, body lower, the tube rises toward the target and the muzzle glows.
+        // Each shot: a muzzle flash and a smoke puff (so you can find where it fires from at 35 m).
+        Transform tube, muzzleT; Transform[] rLegs; Material muzzleGlow; int seenShot;
+        void BuildRanged(Color dark)
+        {
+            var col = gameObject.AddComponent<BoxCollider>(); col.size = new Vector3(2f, 1.3f, 2.2f); col.center = new Vector3(0, 0.75f, 0);
+            var shell = new Color(0.27f, 0.25f, 0.2f);
+            Prim.Shape(PrimitiveType.Sphere, "Shell", body, new Vector3(2f, 0.9f, 2.2f), new Vector3(0, 0.95f, 0), shell);
+            Prim.Shape(PrimitiveType.Cube, "Belly", body, new Vector3(1.4f, 0.3f, 1.6f), new Vector3(0, 0.6f, 0), dark);
+            rLegs = new Transform[4];
+            for (int i = 0; i < 4; i++)
+            {
+                var hip = new GameObject("Hip").transform; hip.SetParent(body, false); hip.localPosition = new Vector3(i < 2 ? -0.75f : 0.75f, 0.7f, i % 2 == 0 ? -0.7f : 0.7f);
+                Prim.Shape(PrimitiveType.Cube, "Leg", hip, new Vector3(0.18f, 0.75f, 0.18f), new Vector3(0, -0.35f, 0), dark);
+                rLegs[i] = hip;
+            }
+            tube = new GameObject("Tube").transform; tube.SetParent(body, false); tube.localPosition = new Vector3(0, 1.3f, -0.1f);
+            Prim.Shape(PrimitiveType.Cylinder, "Barrel", tube, new Vector3(0.38f, 0.6f, 0.38f), new Vector3(0, 0.6f, 0), dark);
+            muzzleGlow = Prim.Emissive(new Color(1f, 0.3f, 0.1f)); muzzleGlow = new Material(muzzleGlow); muzzleGlow.SetColor("_EmissionColor", new Color(1f, 0.25f, 0.08f) * 0.3f);
+            var mz = Prim.Shape(PrimitiveType.Cylinder, "Muzzle", tube, new Vector3(0.42f, 0.05f, 0.42f), new Vector3(0, 1.2f, 0), Color.white);
+            mz.GetComponent<Renderer>().sharedMaterial = muzzleGlow; muzzleT = mz.transform;
+            Prim.Shape(PrimitiveType.Sphere, "Eyes", body, new Vector3(0.5f, 0.15f, 0.15f), new Vector3(0, 0.95f, 1.08f), Color.white).GetComponent<Renderer>().sharedMaterial = bruteEye;
+        }
+
+        void RangedView(float dt)
+        {
+            bool plant = r.Planting;
+            float pose = plant ? 1f : 0f, ease = 1f - Mathf.Exp(-6f * dt);
+            tube.localRotation = Quaternion.Slerp(tube.localRotation, Quaternion.Euler(plant ? 25f : -40f, 0, 0), ease); // up and leaning toward the target
+            for (int i = 0; i < 4; i++)
+            {
+                float sx = i < 2 ? -1f : 1f, sz = i % 2 == 0 ? -1f : 1f;
+                rLegs[i].localRotation = Quaternion.Slerp(rLegs[i].localRotation, Quaternion.Euler(-sz * 22f * pose, 0, sx * 22f * pose), ease);
+            }
+            body.localPosition += Vector3.down * 0.18f * pose;
+            muzzleGlow.SetColor("_EmissionColor", new Color(1f, 0.25f, 0.08f) * (plant ? 2f + 3f * Mathf.PingPong(Time.time * 6f, 1f) : 0.3f));
+            if (r.shotN != seenShot)
+            {
+                seenShot = r.shotN;
+                var at = muzzleT.position;
+                var fl = Prim.Shape(PrimitiveType.Sphere, "MuzzleFlash", null, Vector3.one * 0.9f, at, Color.white, true);
+                if (!white) { white = Prim.Emissive(Color.white); white.SetColor("_EmissionColor", Color.white * 2f); }
+                fl.GetComponent<Renderer>().sharedMaterial = lantern; var c = fl.GetComponent<Collider>(); if (c) Destroy(c); Destroy(fl, 0.08f);
+                for (int k = 0; k < 4; k++)
+                {
+                    var puff = Prim.Shape(PrimitiveType.Sphere, "Smoke", null, Vector3.one * Random.Range(0.6f, 1f), at + Random.insideUnitSphere * 0.4f + Vector3.up * 0.3f * k, new Color(0.45f, 0.43f, 0.4f), true);
+                    var pc = puff.GetComponent<Collider>(); if (pc) Destroy(pc);
+                    puff.AddComponent<SmokePuff>();
+                }
+                Sfx.Shot();
+            }
         }
 
         // ---------------- E3e the Caller's grey box (LD s0: a thin upright body on 3 legs, a flared horn (bell) on its back) ----------------

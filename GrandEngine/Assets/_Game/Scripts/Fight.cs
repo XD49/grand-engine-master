@@ -150,7 +150,7 @@ namespace GrandEngine
         static float fireT;
         static bool swoopPending;
         static bool lowWarned;
-        struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos, hunter, shriek, caller; public float spread; public Vector3 pos; public Building chew; public int front; public bool hasG; public Vector3 gpos; } // R3: front = front id + 1 (0 none); gpos = the group's point on its front
+        struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos, hunter, shriek, caller, ranged; public float spread; public Vector3 pos; public Building chew; public int front; public bool hasG; public Vector3 gpos; } // R3: front = front id + 1 (0 none); gpos = the group's point on its front
         // #36 pounce token. Coder 2 (fight gap 1): fight_pounce_tokens hunters may hold it at once (was 1), staggered by
         // fight_pounce_stagger_s so two never leap on the same beat; a holder may take it from fight_pounce_take_m (it
         // dash-flanks in from there; was 9 m and a straight walk).
@@ -220,7 +220,7 @@ namespace GrandEngine
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
-            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); TurretFire.Reset(); CallerNext = 1f; RaidCallers = 0; Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; stopLeft = 0f; ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
+            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); TurretFire.Reset(); CallerNext = 1f; RaidCallers = RaidRanged = 0; RangedShells.Reset(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; stopLeft = 0f; ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();
@@ -309,7 +309,7 @@ namespace GrandEngine
         // The multiplier applies to the next raid's points (before evolution A reads them), then resets. Callers join live raids
         // only with caller_in_raids 1 (off until the director approves the raid-size knobs): caller_from_raid on, 2 after caller_two_after_min.
         public static float CallerNext = 1f;
-        public static int RaidCallers;
+        public static int RaidCallers, RaidRanged;
         public static void StartRaid(int points, int knockers)
         {
             Raids++;
@@ -341,12 +341,16 @@ namespace GrandEngine
             if (first) { RaidSize = FirstSiphons; RaidHunters = FirstHunters; } // the lesson raid: a fixed budget
             RaidCallers = Knobs.GetI("caller_in_raids", 0) == 1 && Raids >= Knobs.GetI("caller_from_raid", 2) ? (T / 60f >= Knobs.Get("caller_two_after_min", 60f) ? 2 : 1) : 0;
             if (RaidCallers > 0) RaidSize = Mathf.Max(1, RaidSize - RaidCallers * Knobs.GetI("caller_points", 4));
+            // E3f the ranged raider: live raids only with ranged_in_raids 1 (off until the director approves); 2 after ranged_two_after_min
+            RaidRanged = Knobs.GetI("ranged_in_raids", 0) == 1 && Raids >= Knobs.GetI("ranged_from_raid", 2) ? (T / 60f >= Knobs.Get("ranged_two_after_min", 75f) ? 2 : 1) : 0;
+            if (RaidRanged > 0) RaidSize = Mathf.Max(1, RaidSize - RaidRanged * Knobs.GetI("ranged_points", 5));
             string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} Glowplugs" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "");
             // the tell: rumble for 5-8 s, then the first group comes over the edge
             tellHeavy = RaidBrutes > 0;
             float tell = fr ? Fronts.TellFar : tellHeavy ? TellHeavy : Random.Range(TellLo, TellHi); // R3: far beat front_tell_far_s, near beat front_tell_near_s before they come
             frontTell = fr; nearDone = false;
             TellUntil = T + tell;
+            for (int i = 0; i < RaidRanged; i++) pending.Add(new Pending { at = TellUntil + 3f + i * 15f, side = RaidSide, raider = true, ranged = true, front = f1 }); // E3f
             for (int i = 0; i < RaidCallers; i++) pending.Add(new Pending { at = TellUntil + 6f + i * 12f, side = RaidSide, raider = true, caller = true, front = f1 }); // E3e
             waves.Clear(); gaps.Clear(); wavesSent = 0; waveHeldNow = false; waveAt = TellUntil;
             // group sizes: Siphons in random groups of 1..group_max, arranged to ramp up and die out
@@ -641,11 +645,11 @@ namespace GrandEngine
             if (p.hunter && !p.hasPos) at = Out(p.side) * far; // the pack flanks (spread below)
             if (!p.hasPos && p.spread != 0f) at = Quaternion.Euler(0, p.spread, 0) * at; // a group off the main line
             if (p.hasG && !p.hasPos) at = p.gpos + new Vector3(Random.Range(-2.5f, 2.5f), 0, Random.Range(-2.5f, 2.5f)); // R3: out of the front
-            var g = Gleaner.Make(at, p.hasG ? SideOfPos(at) : p.side, p.brute, p.breach, p.hunter, p.caller);
+            var g = Gleaner.Make(at, p.hasG ? SideOfPos(at) : p.side, p.brute, p.breach, p.hunter, p.caller, p.ranged);
             g.front = p.front;
             if (p.shriek) Sfx.Squeal(true); // the pack announces itself
             g.biter = p.biter; g.raider = p.raider; g.stray = p.stray; g.chewTile = p.chew;
-            if (p.raider && !p.caller && (!p.brute || Knobs.Get("grown_knocker", 0f) > 0f) && Random.value < Evo * Knobs.Get("evo_grown_share_max", 0.5f)) g.Grow(); // evolution A
+            if (p.raider && !p.caller && !p.ranged && (!p.brute || Knobs.Get("grown_knocker", 0f) > 0f) && Random.value < Evo * Knobs.Get("evo_grown_share_max", 0.5f)) g.Grow(); // evolution A
         }
 
         // ---------------- breach raids ----------------

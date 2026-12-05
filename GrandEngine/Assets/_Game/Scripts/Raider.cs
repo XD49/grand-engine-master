@@ -65,8 +65,8 @@ namespace GrandEngine
         public bool grown;
         float HitMult => grown ? Knobs.Get("grown_hit_mult", 1.25f) : 1f;
         public float MaxHp => (grown ? Knobs.Get("grown_hp_mult", 2f) : 1f) * BaseHp;
-        float BaseHp => caller ? Knobs.Get("caller_hp", 12f) : brute ? Knobs.Get("fight_knocker_hp", 12f) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
-        float Speed => caller ? Knobs.Get("caller_speed", 3f) : hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
+        float BaseHp => ranged ? Knobs.Get("ranged_hp", 15f) : caller ? Knobs.Get("caller_hp", 12f) : brute ? Knobs.Get("fight_knocker_hp", 12f) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
+        float Speed => ranged ? (rBack ? Knobs.Get("ranged_back_speed", 1.5f) : Knobs.Get("ranged_speed", 1.5f)) : caller ? Knobs.Get("caller_speed", 3f) : hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
         float HitDmg => (brute ? Knobs.Get("fight_knocker_hit", 35f) : Knobs.Get("fight_siphon_hit", 25f)) * HitMult;
         float SwingS => brute ? Knobs.Get("fight_knocker_swing_s", 1.4f) : Knobs.Get("fight_siphon_swing_s", 1f);
         float windT = -1f, windS = 0.3f, backT; bool winding; // Siphon strike: wind-up (the tell; -1 = none), then back off and come again
@@ -88,7 +88,7 @@ namespace GrandEngine
         // ---------------- the sim step (Sim.Step calls this once per fixed step) ----------------
         public static void StepAll(float dt)
         {
-            if (All.Count == 0) { StepMs = 0f; return; }
+            if (All.Count == 0) { StepMs = 0f; RangedShells.Step(dt); return; }
             var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             // the brain runs at fight_raider_hz (60) inside each sim step: its timers (wind-ups, tells, think) were tuned
             // per frame, and at the sim's 20 Hz every state change rounded up to 50 ms (a Siphon's strike cycle ran ~0.15 s long)
@@ -101,6 +101,7 @@ namespace GrandEngine
                 if (r.dead || r.view == null) { All.RemoveAt(i); continue; } // the view went with its scene
                 r.prevPos = r.pos; r.prevRot = r.rot; r.prevBodyOff = r.bodyOff; r.prevBodyScale = r.bodyScale;
             }
+            RangedShells.Step(dt); // E3f: the shells in flight
             for (int k = 0; k < sub; k++)
                 for (int i = All.Count - 1; i >= 0; i--)
                 {
@@ -122,6 +123,7 @@ namespace GrandEngine
             bool playerOk = en && !en.Dead;
             float pd = playerOk ? Flat(en.transform.position - p).magnitude : 999f;
             if (caller) { CallerTick(en, playerOk, pd, dt); return; }
+            if (ranged) { RangedTick(en, playerOk, pd, dt); return; }
             actT -= dt;
             // the charge tell: stand, face the Driver, knock three times, then charge
             if (tellT > 0)
@@ -684,6 +686,75 @@ namespace GrandEngine
             Step(dir, dt, Mathf.Min(1f, dist / Mathf.Max(0.01f, Speed * dt)));
         }
 
+        // ---------------- E3f the ranged raider (working name; spec E3 §8, director yes 12-04, "start hard") ----------------
+        // Very slow (ranged_speed) and long range (ranged_range_m, past the pistol's 25 m and the turret's 18 m). Target: the
+        // player if in range, else the nearest turret, else the nearest building, else the engine. In range it stops, plants for
+        // ranged_plant_s (the tube rises, the muzzle glows), and lobs a shell (RangedShells) at where the target is NOW, every
+        // ranged_every_s. Inside ranged_min_m of the player it can't fire and backs off at ranged_back_speed, so you catch it.
+        public bool ranged;
+        int rState; float rT, rCd, rPick; Vector3 rAim; bool rAtPlayer, rBack; object rTarget; // rState: 0 move/stand, 1 planting
+        public bool Planting => ranged && rState == 1;
+        public int shotN; // the view plays the muzzle flash + smoke when this changes
+        Vector3? rFirstShotPlayerAt; // for ranged_killed: how far the player ran to get it
+        public bool BackingOff => ranged && rBack;
+
+        void RangedTick(Engineer en, bool playerOk, float pd, float dt)
+        {
+            var p = pos; bodyScale = Vector3.one; rBack = false;
+            float range = Knobs.Get("ranged_range_m", 38f), minR = Knobs.Get("ranged_min_m", 8f);
+            if (age > Knobs.Get("ranged_leave_s", 180f) && rState == 0) // a raid ends when its raiders are gone
+            {
+                if (Flat(home - p).magnitude > 1.5f) Step(Flat(home - p).normalized, dt); else Escape();
+                return;
+            }
+            rCd -= dt; rPick -= dt;
+            if (rState == 1)
+            {
+                Face(rAim); rT -= dt;
+                if (rT > 0f) return;
+                // fire at where the target is now (the player can't stand still)
+                Vector3 to = rAim;
+                if (rAtPlayer && playerOk) to = en.transform.position;
+                else if (rTarget is Building tb && tb.Alive) to = tb.Centre;
+                var from = p + Vector3.up * 2.4f + rot * Vector3.forward * 0.6f;
+                RangedShells.Fire(from, to, rAtPlayer); shotN++; Lunge(0.5f);
+                if (rAtPlayer && playerOk && !rFirstShotPlayerAt.HasValue) rFirstShotPlayerAt = en.transform.position;
+                rState = 0; rCd = Knobs.Get("ranged_every_s", 3.5f);
+                return;
+            }
+            // pick a target (every 0.5 s)
+            if (rPick <= 0f || rTarget == null)
+            {
+                rPick = 0.5f; rTarget = null; rAtPlayer = false;
+                if (playerOk && pd <= range) { rTarget = en; rAtPlayer = true; }
+                else
+                {
+                    Building best = null; float bd = float.MaxValue; bool bestTurret = false;
+                    foreach (var b in Grid.all)
+                    {
+                        if (b == null || b.wrecked || !b.Alive) continue;
+                        bool tu = IsTurret(b); float d = Flat(b.Centre - p).sqrMagnitude;
+                        if (tu && !bestTurret) { best = b; bd = d; bestTurret = true; continue; }
+                        if (tu == bestTurret && d < bd) { best = b; bd = d; }
+                    }
+                    if (best != null) rTarget = best;
+                }
+            }
+            Vector3 tp = rAtPlayer && playerOk ? en.transform.position : rTarget is Building tb2 ? tb2.Centre : BaseCentre;
+            float dist = Flat(tp - p).magnitude;
+            if (rAtPlayer && pd < minR) // too close to fire: back off (slowly; you catch it)
+            {
+                rBack = true;
+                var away = Flat(p - en.transform.position).normalized;
+                if (Free(p, away)) Step(away, dt);
+                else Face(en.transform.position);
+                return;
+            }
+            if (dist > range * 0.92f) { Step(Flat(tp - p).normalized, dt); return; } // walk in until well inside range
+            Face(tp);
+            if (rCd <= 0f) { rState = 1; rT = Knobs.Get("ranged_plant_s", 1f); rAim = tp; }
+        }
+
         // ---------------- hits, death, escape ----------------
         public void Hit(float dmg, Vector3 dir)
         {
@@ -692,7 +763,8 @@ namespace GrandEngine
             hp -= dmg;
             Provoke(true); // E1
             view.Flash();
-            if (caller) { if (!Calling) { var push = Flat(dir).normalized * Knobs.Get("fight_hit_push_m", 0.12f); pos += push; prevPos += push; } }
+            if (ranged) { } // heavy: a round doesn't shove it
+            else if (caller) { if (!Calling) { var push = Flat(dir).normalized * Knobs.Get("fight_hit_push_m", 0.12f); pos += push; prevPos += push; } }
             else if (!brute && !Pouncing) { var push = Flat(dir).normalized * Knobs.Get("fight_hit_push_m", 0.12f); pos += push; prevPos += push; }
             else if (chargeT <= 0 && tellT <= 0 && !fleeing && hp > 0)
             {
@@ -715,6 +787,17 @@ namespace GrandEngine
             if (dead || view == null) return;
             var p = view.transform.position; // where the player saw it die
             Fight.ReleasePounce(view);
+            if (ranged)
+            {
+                // E3f: no ore (it carries none); a fat burst. ran_m = how far the player went from where its first shell found them.
+                var en0 = Engineer.I;
+                float ran = rFirstShotPlayerAt.HasValue && en0 ? Flat(en0.transform.position - rFirstShotPlayerAt.Value).magnitude : -1f;
+                Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
+                Sfx.Die(true);
+                Gibs(p + Vector3.up * 0.8f, 9, 0.25f, new Color(0.26f, 0.24f, 0.2f), 4f, 4f);
+                Telemetry.Log("ranged_killed", "ran_m", ran, "shots", shotN, "age_s", age);
+                Remove(); return;
+            }
             if (caller)
             {
                 // E3e: killed before its call got through: the next raid is smaller. No ore (it carries none).

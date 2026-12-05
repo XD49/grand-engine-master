@@ -6,7 +6,7 @@ namespace GrandEngine
     // Fight Gym (Lead brief Sat 5 Dec; Fight Gym section of "Lead - Playtest 2026-12-04 plan"). Opens from the F1 Test maps menu.
     // A flat grey arena south of the engine (the engine stays because the HUD and the Driver lean on it), the Driver in
     // third person with the gun out, and no raids (Fight.Quiet). F4 opens the panel (the mouse is free while it is open):
-    //   F2 Raider pen: Siphon / Glowplug / Knocker x 1 / 5 / 20 at 12 or 25 m; Caller x 1 / 3 at 25 or 40 m. God mode, endless ammo, slow motion.
+    //   F2 Raider pen: Siphon / Glowplug / Knocker x 1 / 5 / 20 at 12 or 25 m; Caller x 1 / 3 at 25 or 40 m; ranged raider x 1 / 3 at 30 or 45 m. God mode, endless ammo, slow motion.
     //   F3 Swarm arena: 50 / 100 / 300 / 500 Swarmlings (plain data, Swarm.cs) and the 100/300/500 benchmark.
     //   Rate this fight: 1-5 + a note, saved to telemetry with the fight's numbers.
     // The meter (top right) is always on: fps, frame ms (avg / worst over 1 s), swarm sim ms, GC bytes per frame.
@@ -121,8 +121,8 @@ namespace GrandEngine
             for (int i = 0; i < n; i++)
             {
                 var at = Ahead(dist + Random.Range(-1.5f, 1.5f), (i - (n - 1) / 2f) * 1.6f);
-                var g = Gleaner.Make(at, 2, kind == "knocker", false, kind == "glowplug", kind == "caller");
-                if (Grown && kind != "caller") g.Grow(); // E3d evolution A preview
+                var g = Gleaner.Make(at, 2, kind == "knocker", false, kind == "glowplug", kind == "caller", kind == "ranged");
+                if (Grown && kind != "caller" && kind != "ranged") g.Grow(); // E3d evolution A preview
             }
             FightStart();
             Telemetry.Log("gym_spawn", "kind", kind, "n", n, "dist", dist);
@@ -244,7 +244,7 @@ namespace GrandEngine
             var tog = new GUIStyle(GUI.skin.toggle) { fontSize = Mathf.RoundToInt(14 * s) }; // a toggle needs the toggle style, or no box shows
             var penBtn0 = new GUIStyle(btn) { fontSize = Mathf.RoundToInt(11 * s), padding = new RectOffset(1, 1, 2, 2) };
             float w = 360 * s, x = 10 * s, y = 10 * s, bh = 26 * s;
-            GUI.Box(new Rect(x, y, w, 880 * s), ""); GUI.Box(new Rect(x, y, w, 880 * s), "");
+            GUI.Box(new Rect(x, y, w, 940 * s), ""); GUI.Box(new Rect(x, y, w, 940 * s), "");
             x += 10 * s; w -= 20 * s; y += 6 * s;
             GUI.Label(new Rect(x, y, w, 22 * s), "Fight Gym   (F4 closes)", head); y += 28 * s;
 
@@ -274,6 +274,15 @@ namespace GrandEngine
                 y += bh + 2 * s;
                 string cs = ""; foreach (var r in Raider.All) if (r.caller && !r.dead) cs += r.Calling ? $" CALLING {r.CallLeft:0.0}s" : " walking";
                 GUI.Label(new Rect(x, y, w, 20 * s), $"next raid x{Fight.CallerNext:0.00}  |{(cs.Length > 0 ? cs : " no Callers")}", small);
+                y += 22 * s;
+            }
+            {
+                // E3f the ranged raider: shells you from 38 m; run at it and it can't get away
+                GUI.Label(new Rect(x, y, 80 * s, bh), "ranged", small);
+                float bx = x + 80 * s;
+                foreach (var (n, d) in new[] { (1, 30f), (1, 45f), (3, 45f) }) { if (GUI.Button(new Rect(bx, y, 68 * s, bh), $"{n}@{d:0}", penBtn)) SpawnRaider("ranged", n, d); bx += 70 * s; }
+                y += bh + 2 * s;
+                GUI.Label(new Rect(x, y, w, 20 * s), $"shells {RangedShells.Fired}, hit you {RangedShells.HitPlayer}, hit buildings {RangedShells.HitBuildings}", small);
                 y += 22 * s;
             }
             y += 6 * s;
