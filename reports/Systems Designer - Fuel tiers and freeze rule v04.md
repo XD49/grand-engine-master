@@ -36,8 +36,8 @@
 | Pitch | ~3:30–4:30 | ~7–9 h | 2 |
 | Heavy Flywheel (900 s) | ~4:00 | ~8:00 | 2 |
 | Wide Sump (20 m) | ~5:00 | ~10:00 | 2 |
-| Spirit | ~6:00–7:00 | ~12–14 h | 3 (11–17 h) |
-| Great Flywheel (1200 s) | ~6:30 | ~13:00 | 3 |
+| Spirit | ~5:15–5:45 | ~10:30–11:30 (Storyline v04: end of Side 2) | 2→3 |
+| Great Flywheel (1200 s) | ~5:45 | ~11:30–12:00 (S3.2) | 3 |
 | The Primer, sustained | ~9:00–11:00 | ~18–22 h | 4 (17–24 h) |
 
 **Bot runs measure real play time,** which is the whole-game clock.
@@ -54,7 +54,7 @@ Ore/min below is for 1 smelter slot at 100%. Today's `smelt_ore_s` of 4 s gives 
 | T0 | **Coal** | mined | ring 0 (the starter pair), more in rings 1–2 | ×1.0, 15 | 8 (today) | **65** | 0:00 |
 | T1 | **Pressed coal** (super coal) | 6 coal → 1 in a Coal Press (powered, 6 s) | coal patches | ×1.5, 22.5 | 40 | **85** | ~1:30–2:00 |
 | T2 | **Pitch** (the 2nd fuel resource) | tapped at Pitch Seeps with a Seep Tap (powered) | far: **250–500 m** out, past ring 2, in 3–4 seep fields | ×1.75, 26 | 15 | **105** | ~3:30–4:30 |
-| T3 | **Spirit** (super Pitch) | 4 Pitch + 1 Pressed coal → 1 in a Still (powered, 12 s) | – | ×2.5, 37.5 | 90 | **130** | ~6:00–7:00 |
+| T3 | **Spirit** (super Pitch) | 4 Pitch + 1 Pressed coal → 1 in a Still (powered, 12 s) | – | ×2.5, 37.5 | 90 | **130** | ~5:15–5:45 (moved 12-06 to match Storyline v04) |
 | T4 | **The Primer** (the ancient flask) | 2 Spirit + 2 Pressed coal + 1 Flask (brass + glass) in a Priming Still, **300 s per flask** | – | ×4, 60 | burns for **180 s** (time, not ore) | **170** | sustained ~9:00–11:00; the end of the factory half is running on Primer |
 
 **Why this shape**
@@ -259,7 +259,7 @@ They fold into this network as the **Long Shaft** (now the overhead shaft on gan
 | Start | **360 s (6 min)** | ~8.5–9.5 min | 0:00 | one raid, or one short trip, between ships. Not both. |
 | **Flywheel** (research) | **600 s (10 min)** | ~12.5–13.5 min | ~1:30 h, with pressed coal | a Pitch trip with a raid in it |
 | **Heavy Flywheel** | **900 s (15 min)** | ~17.5–18.5 min | ~4:00 h, with Pitch | a Spirit-era outpost trip |
-| **Great Flywheel** | **1200 s (20 min)** | ~22.5–23.5 min | ~6:30 h, with Spirit | a late outpost trip, tight |
+| **Great Flywheel** | **1200 s (20 min)** | ~22.5–23.5 min | ~5:45 h, with Spirit (whole game ~11:30–12) | a late outpost trip, tight |
 
 - Draft costs, in that tier's research: Flywheel 20 IronBar + 10 Gear; Heavy Flywheel 20 SteelBar + 20 Gear; Great Flywheel 30 SteelBar + 30 Gear + 5 Spirit. The GM names them; flywheel is an engine word.
 - **Why 360 to start:** the Lead's lean was a bit above 5 min. At 360 s a raid (2–3.5 min) fits once with room to spare, but a trip plus a raid does not. That is the pressure the first hour should have.

@@ -409,3 +409,4 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - 07:10 Director: v04 written from the PLAYER's view: each beat tagged CUTSCENE / PLAYING / MIXED, with what the player does, sees and hears, and feels, plus how long; a 'player's 24 hours' overview at the top. Sent to the GM (queued behind its v04 work).
 - 07:15 Handoff: the director is switching this Lead chat to Fable and clearing once. State saved in memory storyline-v04-in-flight. Waiting on the GM v04 (player's view).
 - 07:25 GM v04 agreed by GM + Systems + Coder arrived (player's view, 3 cutscenes, 47-61 coder weeks). Committed; to be read to the director after the clear.
+- 07:40 GM formal v04 summary received (same doc, already read to the director). Systems moved its fuel clock to match v04 (Spirit ~10:30-11:30) in fuel v04. Waiting on the director: story yes/no, the Witness, names, Systems' open set, map redraw.
