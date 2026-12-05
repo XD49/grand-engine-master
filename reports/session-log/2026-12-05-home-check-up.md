@@ -205,3 +205,6 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
   - Outside the rim: the nomad trail and the Side 3 camps (the uncle comes from them in Side 4). The Cold Smoke surrounds everything; the R1 far God Engines stand in it.
 - Proposal: the crater rim IS "the barrier" (ch4 GAP 7, the cliff option).
 - Open: ring-0/court numbers unchanged; the court's 4 faces now map onto the 4 arms.
+
+## Director asks for a Coder tech check on an off-centre Home
+- Sent to Coder 1 (advice only): what assumes Home = the world centre? Is it a problem, how much effort, and which origin (Home or the crater centre)? Waiting on the reply.
