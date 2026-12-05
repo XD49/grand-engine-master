@@ -58,3 +58,5 @@ metadata:
 Related: [[world-map-ideation]], [[but-therefore-story]], [[story-tone-silent-hill]], [[make-it-hard]].
 
 **UPDATE 07:25: v04 ARRIVED and is committed** (reports/explore/GM - Storyline v04 (agreed with Systems + Coder).md, 806 lines, player's view, a '24 hours' screen at the top, only 3 cutscenes under 3 min, the final push at 23:20-23:30). Coder: 47-61 coder weeks after M1. Cut: 'drive the crush', the tractor (now a trolley), the Turntable/Gantry beat, NG+/bronze keys post-launch. The Smoke creep only eats unclaimed sites. Open for the director: names, the Witness, the arm-end resources. NEXT: read v04 to the director as listenable prose, then ask about the Art Director.
+
+**UPDATE 12-06 later: director read v04 and gave a new frame ([[side-mechanic-layers]]).** GM writing reports/explore/GM - Storyline v05 (mechanic layers).md; Systems writing reports/Systems Designer - Mechanic progression by Side v01.md. Then the Art Director makes STORYBOARDS (the director wants images to understand the scenes). Not briefed yet; wait for v05 + the director's OK.
