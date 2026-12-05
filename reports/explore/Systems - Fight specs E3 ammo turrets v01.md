@@ -262,8 +262,8 @@ Systems, 2026-12-05. **Everything here is PROPOSED** unless a row says LOCKED. �
 
 **Rules:**
 - **Building:** the 11th M1 kind. 2×2, **needs heat to place** (Locked heat = build area: "future turrets need heat"), no power.
-- **Cost:** 10 iron bar + 4 gear + 5 copper bar.
-- **Unlocked by the research Gun turrets:** column 1, needs Labs. Cost Gear 6, IronBar 30, CopperBar 15; research 120 s. You can reach it at about 18-25 min, so **raid 1 (12 min) is gun only** and turrets arrive around raid 2-3.
+- **Cost (LOCKED 12-05, Factorio):** **10 gear + 10 copper bar + 20 iron bar** (50 bars), 8 s by hand. Was 10 iron bar + 4 gear + 5 copper bar. See `reports/explore/Systems - Smelter phase 2 keys and recipes v01.md`.
+- **Unlocked by the research Gun turrets:** column 1, needs Better inserters (Labs is cut). Cost **20 Plug** (LOCKED, §15), spent per unit in a Lab. You can reach it at about 18-25 min, so **raid 1 (12 min) is gun only** and turrets arrive around raid 2-3.
 - **Ammo:** holds up to **10 clips** (100 rounds). You fill it by hand (the held-item click from C4/D3: hold clips + click = put them in) or with an Inserter from a belt or chest. An empty turret shows an "empty" state (UI).
 - **Fire:**
   - 4 shots/s, damage 1 (the same rounds; Hard rounds ×1.5);
@@ -272,14 +272,14 @@ Systems, 2026-12-05. **Everything here is PROPOSED** unless a row says LOCKED. �
 - **Target order:** a raider hitting a building → the nearest → Swarmlings last when anything else is in range (so it doesn't waste the mag on fodder).
 - **hp 60** (like a wall tile). Raiders treat it as a building, and the Knocker goes for it first.
 - **Why it helps but doesn't replace you:**
-  - it drains: one turret in a full raid uses ~6-12 clips (3-6 iron bars);
+  - it drains: one turret in a full raid uses ~6-12 clips (6-12 iron bars at the locked 1 bar → 1 clip);
   - it can't reach Callers (§7) or ranged raiders (§8);
   - a Knocker's front plate cuts it to ×0.25.
 - **No count cap** (Factorio has none); cost + ammo is the limit.
 - **Bot target:** 3-6 turrets by 1:45.
 - **Far raids (phase 3, World rule 1):** turret count and ammo count into the dice roll. Nothing to build now.
 
-**Knobs:** `turret_rate` 4, `turret_dmg` 1, `turret_range_m` 18, `turret_turn_dps` 180, `turret_acc` 0.9, `turret_hp` 60, `turret_clips_max` 10, `turret_cost` "IronBar*10 Gear*4 CopperBar*5", `turret_size` 2; techs.csv row `turrets,Gun turrets,1,6,labs,Gear*6 IronBar*30 CopperBar*15,0,120`.
+**Knobs:** `turret_rate` 4, `turret_dmg` 1, `turret_range_m` 18, `turret_turn_dps` 180, `turret_acc` 0.9, `turret_hp` 60, `turret_clips_max` 10, `turret_cost` "Gear*10 CopperBar*10 IronBar*20", `turret_size` 2; techs.csv row `turrets,Gun turrets,1,6,inserters,Plug*20,0,…` (unit time per the keys note).
 
 **Who builds it:** the building half (placement, cost, sim entity, inserter feed) touches shared factory files, so that's **Coder 1** (split rule). The firing half (targets, shots, ammo use) is **Coder 2**. The Lead decides (Q4). It needs a grey box from the LD/Art (rule 17); until then a logged PLACEHOLDER box.
 

@@ -1,5 +1,5 @@
-# Smelter phase 2: keys, the Lab, and recipes v01 (PROPOSED)
-Systems, Sat 5 Dec. These are the answers to Coder 1's phase 2 questions in `reports/Coder - Smelter v02 build.md` (Q4, the cuts, is already OK'd).
+# Smelter phase 2: keys, the Lab, and recipes v01 (LOCKED)
+Systems, Sat 5 Dec. **LOCKED by the director (13:55):** the turret at Factorio's 50 bars, the Charge forge parked for tier 2, research needs a Lab with keys spent per unit. Other ★ picks stand as written unless the playtest says otherwise. These are the answers to Coder 1's phase 2 questions in `reports/Coder - Smelter v02 build.md` (Q4, the cuts, is already OK'd).
 - **The basis:** smelter spec v02 rev 4 §9.
 - **Mindset:** hard start; the playtest softens. **1 bar per ore everywhere.**
 - **Marks:** ★ = my pick. "Plug", "Cam" and "key" are working names; the GM names them.
@@ -23,15 +23,15 @@ Systems, Sat 5 Dec. These are the answers to Coder 1's phase 2 questions in `rep
 - **`Lab.Packs` = { Plug, Cam }.** Gear, bars, Circuit, AuriteCut and Lens are no longer packs.
   - It's fed **by hand** (the held-item click, as today) **and by inserter** (as today, including lab-to-lab passing).
 - ★ **`Lab.PerKind` 10 → 20**, so a hand-fed lab runs ~3 min, not ~1.5. That's hard, but not a chore.
-- ★ **Research needs a Lab** (hard; Factorio):
+- **Research needs a Lab (LOCKED)** (hard; Factorio):
   - keys come only from lab stock, never from your pockets;
   - delete the `Engineer.I.Take` fallback in `Tech.Start`.
   - The Lab is unlocked from the start (Labs tech cut, Q4).
 - **How keys are spent:**
-  - ★ **Per unit (Factorio).** A tech costing "10 Plug" = 10 units. Each unit eats 1 Plug (+1 Cam if it's a 2-key tech) and takes the unit time. Units pull keys as they start, so a starved lab pauses the research.
+  - **Per unit (Factorio; LOCKED).** A tech costing "10 Plug" = 10 units. Each unit eats 1 Plug (+1 Cam if it's a 2-key tech) and takes the unit time. Units pull keys as they start, so a starved lab pauses the research.
   - **Unit time:** col 0 = 5 s, col 1-2 = 10 s, col 3+ = 15 s.
   - **Labs:** each working lab runs units in parallel (Factorio), which replaces `LabBoost` +50%. `lab_cap` 4 stays.
-  - **Fallback (~0 code):** today's take-all-at-start, with `research_s` = units × unit time.
+  - ~~Fallback: today's take-all-at-start~~ (not used: per unit is locked).
 - **Ember shards** for cols 2+ stay as today. They're not touched here.
 
 ## Q3. Recipes (new prices)
@@ -63,10 +63,10 @@ Systems, Sat 5 Dec. These are the answers to Coder 1's phase 2 questions in `rep
 | **Assembler** | 5 Gear + 9 IronBar + 3 CopperBar [19 Fe 3 Cu] | 1 | 0.5 s | Automation | assembler 1 (3 circuits → 3 copper) |
 | **Splitter** | 5 Circuit + 7 IronBar + 2 Gear [16 Fe 10 Cu] | 1 | 1 s | Logistics | splitter (4 belts flattened) |
 | **Big drill** | 3 Circuit + 5 Gear + 10 IronBar [23 Fe 6 Cu] | 1 | 2 s | Deep drilling | electric drill |
-| **Gun turret** | 10 Gear + 10 CopperBar + 20 IronBar [40 Fe 10 Cu] | 1 | 8 s | Gun turrets | gun turret ⚠ |
+| **Gun turret** | 10 Gear + 10 CopperBar + 20 IronBar [40 Fe 10 Cu] | 1 | 8 s | Gun turrets | gun turret (LOCKED) |
 | Combo arm, Rack, Forge | as today | | | | ours; no Factorio twin |
 
-- **⚠ The turret cost** changes fight spec §9 (10 Fe + 4 gear + 5 Cu = 18 Fe 5 Cu). Factorio-first and hard puts it at 50 bars. **Flag for the Lead/director.** The other option: keep §9's price.
+- **The turret cost is LOCKED at Factorio's 50 bars** (10 Gear + 10 CopperBar + 20 IronBar, 8 s). Fight spec §9 is updated to match (it was 18 Fe + 5 Cu).
 - **The `Credits` paths retire under `smelt_on` 1** (there are no ships, so no credits):
   - `BuildCost`, `BuyBuild` and `UpgCost` go.
   - `UnitValue` (repairs) = the recipe's bar count.
@@ -93,7 +93,7 @@ Systems, Sat 5 Dec. These are the answers to Coder 1's phase 2 questions in `rep
 | 3 | **Slot 4** (was Engine capacity III's spot) | 150 Plug + 150 Cam | |
 | 4 | **Long burn III** (was Refining III) | 100 Plug + 100 Cam | |
 | 4-5 | Optics, Engine tolerance III | 150 Plug + 150 Cam + their parts + embers as today | a tier-2 key comes later |
-| 5 | Charge forge | ⚠ **flag:** its charges fed the sockets, which are cut. Cut it, or park it for tier 2 | |
+| 5 | Charge forge | **Parked for tier 2 (LOCKED)**: hidden from the M1 tree; the row stays in techs.csv, switched off | |
 
 **Pace check (1 slot, 15 bars/min at 100%):**
 - A Plug = 3 iron bars, so Automation (10 Plug) = 30 bars ≈ 2-3 min of a hard-pushed engine. The Lab is another 30.
