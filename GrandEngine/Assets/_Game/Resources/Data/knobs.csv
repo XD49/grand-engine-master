@@ -437,7 +437,7 @@ fight_knocker_walk_clip_ms,1.8,"Knocker A: ground speed the walk clip is authore
 fight_raider_hz,60,"Week plan 10: the raider brain runs at this rate inside each sim step (substeps), so its timers match the old per-frame brain"
 clip_rounds,10,"E3g ammo (Factorio first): rounds in one clip, which is also the pistol's mag (replaces fight_mag)"
 start_clips,10,"E3g ammo: clips you start with (one is loaded)"
-clip_iron_bars,4,"E3g ammo: iron bars one clip costs to craft (J; Factorio: 4 plates a magazine)"
+clip_iron_bars,1,"E3g ammo: iron bars one clip costs to craft (J; director 12-05: 1 bar = 1 clip)"
 clip_craft_s,1,"E3g ammo: seconds to craft one clip (presses queue)"
 clip_per_craft,1,"E3g ammo: clips one craft makes"
 ammo_endless,0,"E3g ammo: 1 = reloads never use clips (a test switch; the Fight Gym toggle does the same)"

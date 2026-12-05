@@ -26,7 +26,7 @@ namespace GrandEngine
         public static int RoundsCarried => Clips * Mag + Loose;
         public static bool Endless => Knobs.Get("ammo_endless", 0f) > 0f || FightGym.EndlessAmmo;
         public static bool Dry => !Endless && Ammo <= 0 && RoundsCarried <= 0; // nothing to shoot: the wrench
-        public static int ClipBars => Mathf.Max(0, Knobs.GetI("clip_iron_bars", 4));
+        public static int ClipBars => Mathf.Max(0, Knobs.GetI("clip_iron_bars", 1));
         public static void ResetAmmo() { Clips = Mathf.Max(0, Knobs.GetI("start_clips", 10) - 1); Loose = 0; ClipQueue = 0; clipT = 0f; bashT = 0f; Ammo = Knobs.GetI("start_clips", 10) > 0 ? Mag : 0; ReloadT = 0f; }
         // Queue one clip: the iron bars come off your stack now, the clip lands after clip_craft_s. False if you lack the bars.
         public static bool QueueClip()
