@@ -17,6 +17,7 @@ Read this first, then your own section in `reports/Team - job descriptions.md`.
 7. **Phase 1 research is done** (2026-12-01). We are now in **Milestone 1** (see below).
 8. **Options, not orders.** For creative choices, bring the director 2 to 4 options with a recommendation.
 9. **No cross-department talk by default** (director, 2026-12-02; it eats tokens). Do your own task and report to the Lead only. Don't message other departments, and don't ask for or run multi-department reviews. Two exceptions: the director asks for it, or the design changes gameplay a lot (like the engine). The Lead decides which case it is. Plain hand-offs (e.g. Art's file → the Coder imports it) go through the Lead.
+10. **English only** (director, 2026-12-05, every Claude on every account). The director may type or dictate in Thai. Understand it, but always answer in English, never in Thai.
 
 ## Milestone 1: First Playable Loop (from 2026-12-01)
 The goal is a polished loop that is fun to play: build the factory, feed the engine, defend the base from raids in third person, repair, upgrade, repeat. The full plan is in `reports/Lead - Team working plan.md`.
