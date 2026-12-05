@@ -571,3 +571,5 @@ smelt_wall_stress_miss,100,"Smelter stress rev 5.1: a miss past the wall (100 = 
 smelt_wall_timer_add,0.2,"Smelter rev 5: each landed shift past the wall adds this x smelt_bonus_s to the timer (time only, the % stays 100)"
 smelt_timer_cap_h,120,"Smelter rev 5: shifts from this heat on add no more timer"
 smelt_hard_melt_h,125,"Smelter rev 5: the hard melt at this heat, whatever the stress"
+fight_swarm_leave_s,150,"Swarm leave rule (like the Caller and ranged raider): a raid Swarmling leaves after this long (s). It also leaves when its raid ends. Gym swarms never leave"
+fight_swarm_gone_m,75,"Swarm leave rule: a leaving Swarmling is gone this far from the engine (m; not a kill)"

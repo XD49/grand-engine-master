@@ -132,7 +132,7 @@ namespace GrandEngine
         {
             Record("swarm", n, dist);
             var en = Engineer.I; var p = en ? en.transform.position : Start;
-            Swarm.SpawnArc(n, p, Quaternion.Euler(0f, Fight.Yaw, 0f) * Vector3.forward, dist);
+            Swarm.SpawnArc(n, p, Quaternion.Euler(0f, Fight.Yaw, 0f) * Vector3.forward, dist, 50f, false); // gym swarms don't leave
             FightStart();
         }
 
