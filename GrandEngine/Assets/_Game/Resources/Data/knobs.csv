@@ -678,3 +678,6 @@ master_burst_tell_s,0.35,"Coder 2 swarm v02 (Systems v02 §3.5): Defend me: the 
 master_burst_reform_s,1.5,"Coder 2 swarm v02 (Systems v02 §3.5): Defend me: after a burst leap, guards take this long to reform (s); no new burst before"
 master_guard_turn_dps,25,"Coder 2 swarm v02 (Systems v02 §3.5): Defend me: the ring turns toward you at only this (deg/s), so a fast flank reaches the open side"
 master_guard_hit_r_m,0.7,"Coder 2 swarm v02 (Systems v02): Defend me: a guard's hit radius (m; a Swarmling's body). Targets: <=10% of shots reach the master at 0-45 deg, >=80% at 135 deg"
+pack_cap,40,"C4 P2: pack slots; takes stop at the cap, nothing spills (0 = no cap)"
+tray_tap_s,0.25,"C4 P3: E held shorter than this at the engine = a tap (opens the split window)"
+takeback_debt_s,30,"C4 P3b fix 1: smelter mode, seconds a take-back debt lasts (the next ore of that kind in gives no new credit)"

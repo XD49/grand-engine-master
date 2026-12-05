@@ -71,29 +71,31 @@ namespace GrandEngine
         static int SlotsFor(int n, int size) => n <= 0 ? 0 : (n + size - 1) / size;
         static readonly int[] oreN = new int[32];
         // slots in use, without making the stack list (the HUD and the hints ask every frame)
-        public static int SlotsUsed()
+        public static int SlotsUsed() => SlotsUsed(Engineer.I, null);
+        // Lead review fix 2: whose pack (co-op: the command's player); `plus` = items this command has taken so far
+        public static int SlotsUsed(Engineer en, List<OreType> plus)
         {
             int s = 0;
             for (int i = 0; i < GameState.Kinds; i++) if (GameState.Stock[i] > 0 && Quick.InM1((BKind)i)) s += SlotsFor(GameState.Stock[i], Item.StackSize(i));
             s += SlotsFor(GameState.Catalysts, Item.StackSize(Item.Charge)) + SlotsFor(Fight.Clips, Item.StackSize(Item.Clip));
-            var en = Engineer.I;
-            if (en)
-            {
-                System.Array.Clear(oreN, 0, oreN.Length);
-                foreach (var t in en.carry) oreN[(int)t]++;
-                foreach (var t in Ore.All) s += SlotsFor(oreN[(int)t], Item.StackSize(Item.Of(t)));
-            }
+            System.Array.Clear(oreN, 0, oreN.Length);
+            if (en) foreach (var t in en.carry) oreN[(int)t]++;
+            if (plus != null) foreach (var t in plus) oreN[(int)t]++;
+            foreach (var t in Ore.All) s += SlotsFor(oreN[(int)t], Item.StackSize(Item.Of(t)));
             foreach (var x in Extras()) s += SlotsFor(x.n, Item.StackSize(x.id));
             return s;
         }
-        public static bool FreeSlot => !CapOn || SlotsUsed() < Cap;
+        public static bool FreeSlot => FreeSlotOf(Engineer.I);
+        public static bool FreeSlotOf(Engineer en) => !CapOn || SlotsUsed(en, null) < Cap;
         // how many more of t fit; `extra` = more of t already promised in this command
-        public static int Room(OreType t, int extra = 0)
+        public static int Room(OreType t, int extra = 0) => Room(t, Engineer.I, extra, null);
+        // ... in en's pack, with `plus` (any ore) already taken by this command
+        public static int Room(OreType t, Engineer en, int extra, List<OreType> plus)
         {
             if (!CapOn) return 1 << 20;
-            int size = Item.StackSize(Item.Of(t)); var en = Engineer.I;
-            int cur = en ? en.CountOf(t) : 0, have = cur + extra;
-            int used = SlotsUsed() - SlotsFor(cur, size) + SlotsFor(have, size);
+            int size = Item.StackSize(Item.Of(t));
+            int cur = (en ? en.CountOf(t) : 0) + (plus != null ? CountIn(plus, t) : 0), have = cur + extra;
+            int used = SlotsUsed(en, plus) - SlotsFor(cur, size) + SlotsFor(have, size);
             int partial = have % size == 0 ? 0 : size - have % size;
             return partial + Mathf.Max(0, Cap - used) * size;
         }

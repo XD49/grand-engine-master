@@ -86,6 +86,15 @@ namespace GrandEngine
         // credit, so put -> take back -> put gives what one put gave. LastFree: the last Add paid a debt (no hand_in either).
         readonly int[] owed = new int[Ore.All.Length];
         public bool LastFree { get; private set; }
+        // Lead review fix 1: the smelter never ends a run, so there a debt runs out takeback_debt_s after the last take-back of
+        // that ore (put it back inside that time: no new credit; keep it longer: the next one in counts again)
+        readonly float[] owedT = new float[Ore.All.Length];
+        void OwedTick(float dt)
+        {
+            for (int i = 0; i < owed.Length; i++)
+                if (owed[i] > 0 && (owedT[i] -= dt) <= 0f) owed[i] = 0;
+        }
+        public int Owed(OreType t) => owed[(int)t];
 
         public readonly ComboLine Combos = new ComboLine();
         public EngineFire fire => View != null ? View.fire : null;
@@ -537,7 +546,7 @@ namespace GrandEngine
             else if (Ore.Raw(t) && (int)t < 3 && forgeIn[(int)t] > 0) forgeIn[(int)t]--;
             else return false;
             Fuel = Mathf.Max(0f, Fuel - Ore.Value(t));
-            owed[(int)t]++;
+            owed[(int)t]++; owedT[(int)t] = Knobs.Get("takeback_debt_s", 30f);
             return true;
         }
 
@@ -837,6 +846,7 @@ namespace GrandEngine
             GameState.BestPerMinute = Mathf.Max(GameState.BestPerMinute, GameState.ValuePerMinute);
             if (Continuous)
             {
+                OwedTick(dt);
                 CrankTick(dt);
                 if (!Running) return;
                 if (spooling && State == EngineState.Burning)

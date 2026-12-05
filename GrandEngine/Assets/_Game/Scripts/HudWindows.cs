@@ -370,7 +370,7 @@ namespace GrandEngine
         static void MakeClick(MakeTile t, int click)
         {
             int times = click == 1 ? 5 : 1;
-            if (t.clip) { for (int i = 0; i < times; i++) if (!Fight.QueueClip()) break; return; }
+            if (t.clip) { Cmds.Send(new Cmd { kind = CmdKind.CraftClip, b = times }); return; } // Lead review fix 3: a command, not a direct call
             Cmds.CraftAdd(t.r, times); // day 10: a command
         }
 

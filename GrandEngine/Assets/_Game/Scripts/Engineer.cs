@@ -86,7 +86,7 @@ namespace GrandEngine
         public string Hint { get; private set; } = "";
         public float MineProgress => mineProgress;
         public Chest NearChest; // v7.1: the HUD shows its panel
-        public bool Full => !Pack.FreeSlot; // C4 P2: the pack is full (knob pack_cap, default 40 slots; 0 = no cap)
+        public bool Full => !Pack.FreeSlotOf(this); // C4 P2: the pack is full (knob pack_cap, default 40 slots; 0 = no cap)
         public int CountOf(OreType t) { int n = 0; foreach (var c in carry) if (c == t) n++; return n; }
 
         public static Engineer Make(Vector3 pos)

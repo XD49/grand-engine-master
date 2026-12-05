@@ -49,6 +49,7 @@ namespace GrandEngine
         Restart,
         FeedTurret, // turret placing: id = the turret, b = most clips (0 = as many as fit), from the player's ammo (Turret.cs)
         Crank,      // smelter A2: one tap of the hand crank at the lever (cold or dark engine); any player
+        CraftClip,  // Lead review fix 3: b = how many clips to queue (MAKE > FIGHT clip tile; iron bars from the player's stack)
     }
 
     public struct Cmd
@@ -191,6 +192,7 @@ namespace GrandEngine
                 case CmdKind.EngineNode: return c.a >= 0 && c.a < EngineTree.Nodes.Length && EngineTree.Take(EngineTree.Nodes[c.a]) ? Done() : No("can't take that node");
                 case CmdKind.BuyRelic: return c.a >= 0 && c.a < EngineTree.Relics.Length && EngineTree.BuyRelic(EngineTree.Relics[c.a]) ? Done() : No("can't buy that relic");
                 case CmdKind.Trash: return ApplyTrash(c);
+                case CmdKind.CraftClip: return ApplyCraftClip(c);
                 case CmdKind.PickUp: return ApplyPickUp(c);
                 case CmdKind.Mine: return ApplyMine(c);
                 case CmdKind.Restart: if (c.player != 0) return No("host only"); restartPending = true; return Done();

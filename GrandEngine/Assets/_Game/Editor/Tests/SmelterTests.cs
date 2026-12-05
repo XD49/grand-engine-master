@@ -67,6 +67,68 @@ namespace GrandEngine.Tests
             finally { Cleanup(); }
         }
 
+        // Lead review fix 1: the smelter never ends a run, so a take-back debt runs out (takeback_debt_s) instead of eating
+        // the credit of the next ore in for ever
+        [Test]
+        public void TakeBack_DebtRunsOut()
+        {
+            try
+            {
+                var e = Engine();
+                Set("takeback_debt_s", 30f);
+                Assert.IsTrue(e.HandFeed(OreType.Iron, true));
+                Assert.IsTrue(e.TakeBack(OreType.Iron));
+                Assert.AreEqual(1, e.Owed(OreType.Iron), "one owed after a take-back");
+                Run(10f);
+                Assert.AreEqual(1, e.Owed(OreType.Iron), "still owed inside the time");
+                Run(21f);
+                Assert.AreEqual(0, e.Owed(OreType.Iron), "the debt has run out");
+                Assert.IsTrue(e.HandFeed(OreType.Iron, true));
+                Assert.IsFalse(e.LastFree, "the next iron is credited again");
+            }
+            finally { Cleanup(); }
+        }
+
+        // Lead review fixes 2 + 6: a mixed take is capped by the command player's pack, counting every ore it has taken
+        [Test]
+        public void PackCap_MixedTake()
+        {
+            try
+            {
+                Engine();
+                var en = Engineer.I;
+                Set("pack_cap", 0); int used = Pack.SlotsUsed(en, null);
+                Set("pack_cap", used + 1); // one free slot
+                var ch = Chest.Make(new Vector2Int(30, 30));
+                for (int i = 0; i < 3; i++) { ch.Take(OreType.Iron, ch.origin); ch.Take(OreType.Copper, ch.origin); }
+                var r = Cmds.Apply(new Cmd { kind = CmdKind.Take, id = ch.id, a = -1, b = 10, dir = (int)Via.Window });
+                Assert.IsTrue(r.Ok, "something is taken");
+                Assert.LessOrEqual(Pack.SlotsUsed(en, null), used + 1, "no more than the one free slot is filled");
+            }
+            finally { Grid.Clear(); Cleanup(); }
+        }
+
+        // Lead review fix 3: the MAKE > FIGHT clip tile is a command; it queues as many clips as the bars allow
+        [Test]
+        public void CraftClip_Command()
+        {
+            try
+            {
+                Engine();
+                Set("clip_iron_bars", 1); Set("pack_cap", 0);
+                var en = Engineer.I;
+                for (int i = 0; i < 3; i++) en.Add(OreType.IronBar);
+                int q = Fight.ClipQueue;
+                var r = Cmds.Apply(new Cmd { kind = CmdKind.CraftClip, b = 5 });
+                Assert.IsTrue(r.Ok);
+                Assert.AreEqual(3, r.n, "three bars, three clips");
+                Assert.AreEqual(q + 3, Fight.ClipQueue);
+                Assert.AreEqual(0, en.CountOf(OreType.IronBar));
+                Assert.IsFalse(Cmds.Apply(new Cmd { kind = CmdKind.CraftClip, b = 1 }).Ok, "no bars: refused");
+            }
+            finally { Cleanup(); }
+        }
+
         [Test]
         public void Ladder_PctAndTimer()
         {

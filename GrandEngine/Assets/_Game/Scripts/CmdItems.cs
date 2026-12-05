@@ -74,14 +74,14 @@ namespace GrandEngine
             int max = Mathf.Max(1, c.b), n = 0;
             OreType? want = c.a >= 0 && c.a < Ore.All.Length ? (OreType)c.a : (OreType?)null;
             var got = new List<OreType>();
-            bool Fit(OreType t) => Pack.Room(t, Pack.CountIn(got, t)) > 0; // C4 P2: the pack cap stops the take; nothing spills
+            bool Fit(OreType t) => Pack.Room(t, en, 0, got) > 0; // C4 P2: the pack cap stops the take; nothing spills (fix 2: this player's pack, all of got)
             switch (b)
             {
                 case Chest ch: n = TakeNewest(ch.items, want, max, i => ch.TakeAt(i), got, Fit); break;
                 case Lab lab: n = TakeNewest(lab.items, want, max, i => lab.TakeAt(i), got, Fit); break;
                 case EngineDock { E: var e }:
                     if (c.tile.y == 1) { if (want.HasValue) for (; n < max && Fit(want.Value) && e.TakeBack(want.Value); n++) got.Add(want.Value); break; } // C4 P3: the trays
-                    if (want.HasValue) n = e.Dock.TakeAll(want.Value, Mathf.Min(max, Pack.Room(want.Value)), got);
+                    if (want.HasValue) n = e.Dock.TakeAll(want.Value, Mathf.Min(max, Pack.Room(want.Value, en, 0, null)), got);
                     else for (; n < max && e.Dock.PeekZone(c.tile.x, out var nb) && Fit(nb) && e.Dock.TakeFromZone(c.tile.x, out var bar); n++) got.Add(bar); // only the bar it takes needs room
                     if (n > 0 && (Via)c.dir == Via.Hand) Tutorial.Ev("bars_taken");
                     break;
@@ -90,7 +90,7 @@ namespace GrandEngine
                 default: return No("nothing to take here");
             }
             foreach (var t in got) en.Add(t);
-            if (n == 0) return No(Pack.CapOn && !Pack.FreeSlot ? "Pack full" : "empty");
+            if (n == 0) return No(Pack.CapOn && !Pack.FreeSlotOf(en) ? "Pack full" : "empty");
             if ((Via)c.dir == Via.Window && b is Chest) Telemetry.Log("chest_take", "item", want?.ToString() ?? "any", "n", n);
             if ((Via)c.dir == Via.Window && b is Drill) Telemetry.Log("drill_take", "n", n);
             if ((Via)c.dir == Via.Window && b is EngineDock) Telemetry.Log("engine_take", "item", want?.ToString() ?? "any", "n", n);
@@ -131,7 +131,7 @@ namespace GrandEngine
             }
             else pile = Spill.Nearest(en.transform.position, Surges.PileReach);
             if (pile == null || pile.ore.Count == 0) return No("no pile in reach");
-            if (Pack.Room(pile.ore[pile.ore.Count - 1]) <= 0) return No("Pack full"); // C4 P2: the pile stays on the ground
+            if (Pack.Room(pile.ore[pile.ore.Count - 1], en, 0, null) <= 0) return No("Pack full"); // C4 P2: the pile stays on the ground
             en.Add(pile.TakeOne()); Tutorial.Ev("pickup");
             return Done();
         }
@@ -144,7 +144,7 @@ namespace GrandEngine
             var d0 = dep.Centre - en.transform.position; d0.y = 0;
             if (d0.magnitude > Tune.Reach) return No("Too far: walk closer");
             int got = Mathf.Clamp(c.a, 1, Mathf.Max(2, Knobs.GetI("mine_surge_n", 5)) * 4); // a surge is the most one strike wins
-            got = Mathf.Min(got, Pack.Room(dep.type)); // C4 P2: the pack cap
+            got = Mathf.Min(got, Pack.Room(dep.type, en, 0, null)); // C4 P2: the pack cap
             if (got <= 0) return No("Pack full");
             for (int g = 0; g < got; g++) { en.Add(dep.type); Tutorial.Ev("mined", dep.type.ToString()); }
             Telemetry.HandMined++;
@@ -195,6 +195,17 @@ namespace GrandEngine
             int n = 0;
             for (int j = 0; j < Mathf.Clamp(c.dir, 1, 50); j++) { if (!GrandEngine.Craft.Add(arr[c.b])) break; n++; } // craft_denied is logged by Craft.Add
             return n > 0 ? Done() : No("missing parts");
+        }
+        // Lead review fix 3: the clip tile goes through the sim. Fight.QueueClip (Coder 2's) takes the bars from the host's engineer
+        // today; when co-op lands it needs the player passed in (one-line ask to the Lead).
+        static CmdResult ApplyCraftClip(Cmd c)
+        {
+            var en = Who(c.player);
+            if (en == null || en.Dead) return No("no player");
+            int want = Mathf.Clamp(c.b, 1, 20), n = 0;
+            for (; n < want; n++) if (!Fight.QueueClip()) break;
+            if (n == 0) return No("needs iron bars");
+            var ok = Done(); ok.n = n; return ok;
         }
         static CmdResult ApplyTrash(Cmd c)
         {
