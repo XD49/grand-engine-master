@@ -54,3 +54,4 @@ Related: [[roadmap-is-the-spine]], [[enemy-redo]], [[final-push-and-ending]], [[
 - Open question to the director: is reports/playtest/2026-12-04_08-03_third_8_rev_view.png the right revving view; get a fresh capture from Coder 1 when it is back.
 - Not done: review of the Sound and Level reports (committed), mail to the PA (decided / running / waits + schedule), mailbox watcher restart.
 - Tokens: director said watch them; no subagents tonight.
+- UPDATE 03:0x: board card lead-rev-gauge-place OPEN (rev gauge placement A-E, Lead pick A); board base_version now 1796500788-5492. Coder 1 IS reachable (local_34151e61-5289-4f54-851c-2bd3ada03a46, use send_message by id); fresh REV captures in reports/playtest/2026-12-06_02-52_rev_view_*.png. UI Information audit v01 committed, not yet reviewed by the Lead. Open lead cards: 3 (v07 spine, Lead calls, rev gauge place).
