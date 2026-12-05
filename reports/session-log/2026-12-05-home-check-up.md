@@ -221,3 +221,8 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 
 ## World plans A and B drawn (ideation)
 - The director asked to see B, then A (the Grand Engine at the centre). reports/explore/Lead - World plan A v01.png and B v01.png sent, next to C v01. Nothing locked.
+
+## World plan C to scale v02 (ideation)
+- Director: redo with the Coder limits (circular edge, Grand Engine at 0,0), to scale.
+- Proposed numbers: crater R 1.5 km, centred 825 m east of Home; Cold Smoke R 2.5 km on the same centre (world 5 km); God Engine arms 825 m x 60 m with heads every 165 m; west rim 675 m from Home; forest 150-300 m; Outskirts to ~600 m.
+- Inset shows Home at true size (Gasket 147 m, heat R50-110, ore rings). reports/explore/Lead - World plan C to scale v02.png. Not locked.
