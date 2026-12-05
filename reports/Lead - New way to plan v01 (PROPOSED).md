@@ -1,32 +1,34 @@
-# New way to plan v01 (PROPOSED, for the director's yes)
-Lead, Sat 5 Dec 10:10 Bangkok. From the director's 8 points (via the PA, 10:15-10:30). Nothing changes until he says yes.
+# New way to plan v02 (the director's version, for the 13:15 Q&A)
+Lead, Sat 5 Dec 10:16 Bangkok. From the director's 8 points (PA mail 10:30) and his chosen version (PA mail ~10:15 UTC 03:15). It starts once the PA's planning prompt arrives and he OKs it.
 
 **The problem (his words):** "every time last time they plan it 4 weeks, it finished in 1 day... which is everyone waiting on me."
 
-## How it would work
-1. **The plan is a list of his decisions.** ROADMAP.md gets a **Decision queue** at the top. Each row: the decision, its slot (e.g. 13:15), what it unlocks, and how much ready work sits behind it.
-   e.g. *13:15 smelter talk -> A1, B2, D3, recode part 2 engine parts (~2-3 Coder 1 days)*.
-2. **A deep queue of ready, APPROVED work**, at least ~1 day for each coder. It's measured in tokens (about 3% weekly of ready work) rather than calendar days, because tokens are our real clock. The Lead fills it early with approved roadmap items, throwaway tests he asked for, and 2-3 options of a design so his pick is fast.
-3. **Only approved work runs.** Any new plan from any chat (the Lead's too) waits until he has seen it and said yes. "Keep working" only ever means more of what he already asked for.
-4. **Technical choices are shown.** Inside approved work the Lead picks a default and keeps going. Each report gets a short **Tech choices** box (the choice, why, the other option). They're collected in the next decision batch so he can change any of them.
-5. **Tokens are the clock.** Target ~100% weekly by Fri 22:00 (home account). Under pace: pull more APPROVED work forward. Over pace: slow down. The hourly token watch already measures this.
-6. **Learn from real speed.** A new `reports/Lead - estimate log.md`: planned vs actual for every job. Each Sunday the Lead works out a speed factor and applies it to the next plans. Example: today's Sat items were planned for the day and done by 09:45.
-7. **A Planner chat** (home account, the GE team; never office):
-   - **Planner** = what / why / order: direction, roadmap, milestones. It talks only with him, prepares the next 1-2 milestones early, and is idle between talks.
-   - **Lead** = how / who / when: turns approved milestones into objectives and tasks.
-   - **Systems** = numbers. **GM** = story. **PA** = his day and his time (not the game plan).
-   - Planning talks get their own slot, e.g. the first 15 min of each GE block.
-8. **If approved work runs out anyway:** the Lead mails the PA, and the PA brings him the next plan. Nobody starts unapproved work.
+## Who does what
+- **Home Lead = planner + runs the team.** Talks direction with him, keeps the roadmap, writes the tasks. No new Planner seat.
+- **QA chat = checks every result** against the plan and his brief before it reaches him. **Lead's proposal: grow Playtester (PC1) into QA.** It already runs the bots, has its own machine, and isn't a coder, so it checks work it didn't write.
+- **Systems** = numbers. **GM** = story. **PA** = his day and his time.
 
-## Lead's changes / adds
-- The decision queue goes **in ROADMAP.md**, not a new file. One place to look.
-- The queue depth is counted per coder, so neither coder waits on the other's approvals.
-- The Planner is a **new seat**, not GM or Systems, because both are busy with content and would mix "what" with "how much". It's created only after his yes. Until then the Lead keeps the roadmap.
-- Busy-chat cap: the Planner counts as the design seat when it's talking. Still max 4 busy.
+## The 8 rules
+1. **The plan is a list of his decisions,** at the top of ROADMAP.md (in a file, so a compact never loses it). Each row: the decision, its slot, what it unlocks, how much ready work sits behind it.
+2. **A deep queue of ready, APPROVED work,** ~1 day per coder (about 3% weekly of tokens), filled early: approved roadmap items, throwaway tests he asked for, 2-3 options of a design so his pick is fast.
+3. **Only approved work runs.** Any new plan from any chat (the Lead's too) waits for his yes.
+4. **Tech choices are shown.** Inside approved work the Lead picks a default and keeps going. Each report has a **Tech choices** box (the choice, why, the other option), collected in the next check-up.
+5. **Tokens are the clock:** ~100% weekly by Fri 22:00. Under pace = pull approved work forward.
+6. **Learn real speed:** `reports/Lead - estimate log.md`, planned vs actual per job; a speed factor every Sunday.
+7. **Planning slot:** the first ~15 min of each GE block.
+8. **Approved work runs out:** the Lead mails the PA, and the PA brings him the next plan.
 
-## Questions for him (Lead's pick first)
-1. Planner = a new seat / or the Lead keeps planning (cheaper, but the Lead is busy).
-2. Queue depth: ~1 day per coder / ~2 days.
-3. Planning slot: first 15 min of each GE block / one long talk per week.
+## QA, the Lead's proposal
+- **Who:** Playtester (PC1), renamed QA.
+- **What it checks, for every coder result before the merge:**
+  - tests pass, the tutorial completes, a bot 20 run;
+  - the brief's "done when" list, one line each, pass or fail;
+  - a 5-min hand play of the changed feature + 1 screenshot;
+  - "does this match what he asked for": quote his words from the brief.
+- **Out:** a short QA note in reports/playtest/. The Lead merges only on a QA pass. Coder 1 stops doing merge checks, which frees Coder 1 time.
+- **Cost:** about one bot run plus a short check per merge. It's idle between merges.
 
-**When:** the 15:00 batch (13:15 is for the smelter only).
+## Questions for 13:15 (Lead's pick first)
+1. QA = Playtester PC1 / a new chat on the home PC.
+2. Queue depth ~1 day per coder / ~2 days.
+3. QA checks every merge / only the big ones.
