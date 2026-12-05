@@ -42,3 +42,12 @@
   - a redline-arc crest over the RATE dial;
   - the timing-mark band as a raised cast rim.
 - **Cost of v05:** 2 Codex runs, a free design pass of the top panel and then a kit pass. Everything else stays.
+
+## Revving, at the lever (director's note: "reving UI need to be iconic. The gauge is the center point and fit with the camera angle.")
+Script: `tools/ui-mockups/look_v04_rev.py` (no Codex run; it reuses the v04 kit). Pictures: `UI - Look v04 revving hero sheet.png` (A beside B, each with a 1:1 gauge crop), `UI - Look v04 revving A on the box.png`, `UI - Look v04 revving B push-in.png`, and a new last row on `UI - Look v04 comparison sheet.png`.
+- **One dial, not two:** the lever box's own dial IS the hero gauge. While you rev, the live state is drawn on the box face, warped into the lever camera's perspective (fitted to the box's 4 rivets), so it sits on the metal at the camera angle.
+- **On the face:** the rev dial with a big needle and a redline arc that lights red only past 78% (danger); a timing-mark band round the rim with one arrow at the redline; 8 shift lamps in an arc over the dial (1-4 amber, 5-8 red); the hold ring as the hub boss the needle turns on; the Turnover sight-glass upright on the left; drum counters for time to go (left) and the step multiplier (right).
+- **The rest steps back:** the top plate shrinks to a slim RATE strip ("104 %", "4:08 to go"); the hold dial and the shift row leave the top centre (they are on the box now). Verbs and hotbar stay at the bottom and cover nothing of the dial.
+- **A (pick): locked B framing, no camera change.** The dial is about 520 px wide at 1080p, the biggest thing on screen, and readable at 1:1.
+- **B (option, not applied): push the lever camera in ~1.3x on the dial.** Bigger and more iconic, but less of the engine around it. The director decides; the locked layout is unchanged.
+- **Owners:** the face paint here is a UI mock. The box model and its material belong to Art; in the game the Coder would render this face as a UI texture on the box (screen-space fallback if the camera moves).
