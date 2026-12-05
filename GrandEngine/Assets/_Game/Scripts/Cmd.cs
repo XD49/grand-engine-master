@@ -47,6 +47,7 @@ namespace GrandEngine
         // recode part 2 (Sat 5 Dec): host-only world restart. It lands even while a modal pauses the game (Sim.Advance), and
         // after the rest of that step's queue (it wipes the grid and the queue).
         Restart,
+        FeedTurret, // turret placing: id = the turret, b = most clips (0 = as many as fit), from the player's ammo (Turret.cs)
     }
 
     public struct Cmd
@@ -178,6 +179,7 @@ namespace GrandEngine
                     return got > 0 ? Done(got) : wasQueued ? Done(3) : No("not ready"); // 1 started, 2 queued, 3 taken out of the queue
                 }
                 case CmdKind.Breach: return Fight.StartBreach(c.a) ? Done() : No("can't breach here");
+                case CmdKind.FeedTurret: return FeedTurret(c);
                 case CmdKind.Put: return ApplyPut(c);
                 case CmdKind.Take: return ApplyTake(c);
                 case CmdKind.Collect: return ApplyCollect(c);
@@ -237,6 +239,7 @@ namespace GrandEngine
                 case BKind.Chest: Chest.Make(origin); break;
                 case BKind.Wall: Wall.Make(origin); break;
                 case BKind.Lab: Lab.Make(origin, c.dir); break;
+                case BKind.Turret: Turret.Make(origin, c.dir); break;
                 case BKind.Belt: lastBelt[c.player] = BeltTile.Make(origin, c.dir).id; break;
                 case BKind.Splitter: Splitter.Make(origin, c.dir); break;
                 case BKind.Smelter: Smelter.Make(origin, c.dir); break;

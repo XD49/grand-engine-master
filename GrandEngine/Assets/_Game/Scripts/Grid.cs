@@ -27,7 +27,7 @@ namespace GrandEngine
         public static void Clear()
         {
             map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Views.Clear(); Belts.Reset(); Sim.Reset();
-            Chest.All.Clear(); Rack.All.Clear(); ComboArm.All.Clear(); Lab.All.Clear(); Crossing.All.Clear(); // plain data: no OnDestroy drops them any more
+            Chest.All.Clear(); Rack.All.Clear(); ComboArm.All.Clear(); Lab.All.Clear(); Turret.All.Clear(); Crossing.All.Clear(); // plain data: no OnDestroy drops them any more
         }
 
         public static Vector2Int ToTile(Vector3 w) => new Vector2Int(Mathf.RoundToInt(w.x), Mathf.RoundToInt(w.z));
@@ -103,7 +103,7 @@ namespace GrandEngine
             for (int y = 0; y < size.y; y++) { WakeAt(new Vector2Int(origin.x - 1, origin.y + y)); WakeAt(new Vector2Int(origin.x + size.x, origin.y + y)); }
         }
         void WakeAt(Vector2Int t) { var b = Grid.At(t); if (b != null && b != this) b.Wake(); }
-        public float MaxHp => kind == BKind.Wall ? Fight.WallHp : kind == BKind.Chest ? Fight.ChestHp : Fight.BuildingHp;
+        public float MaxHp => kind == BKind.Wall ? Fight.WallHp : kind == BKind.Turret ? Turret.Hp : kind == BKind.Chest ? Fight.ChestHp : Fight.BuildingHp;
         public float HpFrac => hp < 0 ? 1f : hp / MaxHp;
         // HUD v1 Alt labels (ui-alt-labels A): what the building holds (name, count, cap; cap 0 = no cap), or where it moves things
         public virtual bool AltInfo(out string name, out int n, out int cap) { name = null; n = cap = 0; return false; }

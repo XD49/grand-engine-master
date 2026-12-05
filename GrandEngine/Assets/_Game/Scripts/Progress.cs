@@ -90,6 +90,8 @@ namespace GrandEngine
             new Node { id = "capacity1", name = "Engine capacity I", desc = "The chamber holds 6 more coal and the hopper 12 more ore.", cost = 150, req = new string[0], col = 0, row = 4, apply = () => GameState.Level[(int)Upg.Capacity]++ },
             // v7.5 labs (row 5)
             new Node { id = "labs", name = "Labs", desc = "Unlocks the lab: feed it parts and queued research starts from its stock. Each lab makes research 50% faster.", cost = 150, req = new[] { "inserters" }, col = 1, row = 5, apply = () => U(BKind.Lab) },
+            // turret placing (Systems E3 §9): the gun turret, after labs
+            new Node { id = "turrets", name = "Gun turrets", desc = "Unlocks the gun turret: a 2x2 gun that guards the factory. It needs heat to place; load it with clips by hand (hold E).", cost = 150, req = new[] { "labs" }, col = 1, row = 6, apply = () => U(BKind.Turret) },
             new Node { id = "labspeed1", name = "Lab speed I", desc = "Each lab adds 75% research speed (was 50%).", cost = 600, req = new[] { "labs" }, col = 2, row = 5, apply = () => LabBoost = Mathf.Max(LabBoost, 0.75f) },
             // column 1
             new Node { id = "automation", name = "Automation", desc = "Unlocks the assembler and the gear recipe (2 iron bar + 1 copper bar).", cost = 200, req = new[] { "drills" }, col = 1, row = 0, apply = () => { U(BKind.Assembler); RecipeOn[0] = true; } },
@@ -263,6 +265,7 @@ namespace GrandEngine
             B(BKind.Lab, 4f, G, G, G, CuB, CuB, FeB, FeB),
             B(BKind.Arm, 5f, G, G, G, CuB, CuB),
             B(BKind.Wall, 1f, FeB, FeB),
+            B(BKind.Turret, 5f, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, G, G, G, G, CuB, CuB, CuB, CuB, CuB), // Systems E3: 10 iron bar + 4 gear + 5 copper bar
         });
         public static Recipe For(BKind k) { foreach (var r in Builds) if (r.kind == k) return r; return null; }
         public static Recipe ForItem(OreType t) { foreach (var r in Parts) if (r.item == t) return r; return null; }

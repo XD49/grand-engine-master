@@ -115,7 +115,7 @@ namespace GrandEngine
         // Piston fix A (director 2026-12-03): while running, the speed is even with the needle like the Mechanic Lab,
         // piston_idle_tps..piston_top_tps turns/s, and follows it at piston_follow both ways (a shift drops it with the needle).
         // After the ship they follow the heat H (HeatSpin, heat carry-over step 1).
-        public static float NeedleSpin(float rev) => Mathf.Lerp(Knobs.Get("piston_idle_tps", 0.6f), Knobs.Get("piston_top_tps", 6f), Mathf.Clamp01(rev)) * 2f * Mathf.PI; // rad/s
+        public static float NeedleSpin(float rev) => rev < 0f ? Knobs.Get("piston_idle_tps", 0.6f) * Mathf.Clamp01(1f - rev / Mathf.Min(-0.001f, EngineCore.MinRev)) * 2f * Mathf.PI : Mathf.Lerp(Knobs.Get("piston_idle_tps", 0.6f), Knobs.Get("piston_top_tps", 6f), Mathf.Clamp01(rev)) * 2f * Mathf.PI; // rad/s
         public static float Follow(float dt) { float k = Knobs.Get("piston_follow", 30f); return k <= 0f ? 1f : 1f - Mathf.Exp(-k * dt); }
         // Heat carry-over step 1 (director 2026-12-03): after a ship the pistons follow the heat H: piston_idle_tps at heat_base,
         // up to piston_top_tps at the red, slowing to a stop as H cools to 0; reached at piston_heat_follow (gentler than the rev).
