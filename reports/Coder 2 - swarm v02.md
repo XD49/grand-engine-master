@@ -146,3 +146,22 @@ Coder 2, Sat 5 Dec 2026. Branch `coder2/swarm-behaviour`, cut from main 6c1e9402
   - The far side is easier (up to 100% at 135°, ~50% straight behind, where one guard stands dead centre).
   - If "break the ring" should be the only way through on your side, raise `master_guard_hit_r_m` (~0.7 closes it), `master_guard_share`, or `master_guard_bunch`. I haven't changed any of them.
 - Tests 54/0. Tutorial PASS.
+
+## Pass 4: Systems' ring call (hit radius 0.7)
+- **Hit radius:** `master_guard_hit_r_m` 0.45 → 0.7 (a Swarmling's body). Guards are now drawn the same width.
+  - Unchanged: share 0.33, turn 25°/s, far-centre guard.
+- **Slots stay fixed** for the whole shield.
+  - A guard's slot (`GuardK`) is set once when Defend starts and moves with the agent when the arrays compact. A killed guard leaves a real hole; nobody refills it.
+- **Check method fix:** my pass-3 check fired 2.5 s after Defend, while the far guards were still walking in (up to 6 m off their slots).
+  - By 3.5 s every guard is within 0.36 m of its slot. The check now waits 4 s, and the numbers repeat exactly run to run.
+  - The pass-3 table was taken too early, so treat it as noise.
+- **Ring check** (master held still, 15 m, 63 aim points, 3 runs each, identical):
+
+| Bunch | Near / far guards | 0° | 45° | 90° | 135° | 180° |
+|---|---|---|---|---|---|---|
+| 0.6 | 8 / 6 | 0/63 (0%) | 0/63 | 9/63 | **0/63 (0%)** | 21–24/63 |
+| **0.7** | 10 / 4 | **0/63 (0%)** | **0/63** | 9–12/63 | **63/63 (100%)** | 63/63 |
+
+  - At 0.6, 135° misses the target: with 6 far guards, one sits on the 135° line. So, per Systems' rule, `master_guard_bunch` goes **0.6 → 0.7**, not a smaller radius. At 0.7 the far slots are 112.5/157.5/202.5/247.5°, so 135° and 180° are open lanes.
+  - **Hole check (bunch 0.7):** killing the guard nearest the 0° slot (at ±9°) opens 0° to 9/63 (14%) and the shot at the dead guard's own angle to 15–16/63. The other 13 guards hold their slots.
+- Tests 54/0. Tutorial PASS.

@@ -129,7 +129,7 @@ namespace GrandEngine
         {
             dist = range; int best = -1;
             float r = Radius, r2 = r * r, gh = GuardH; bool block = Knobs.Get("master_guard_block", 1f) > 0f; // guards block bullets
-            float gr = Knobs.Get("master_guard_hit_r_m", 0.45f); // a guard's hit radius (its width / 2)
+            float gr = Knobs.Get("master_guard_hit_r_m", 0.7f); // a guard's hit radius (a Swarmling's body)
             for (int i = 0; i < Count; i++)
             {
                 if (St[i] == Under) continue;
@@ -530,7 +530,7 @@ namespace GrandEngine
             SwarmMaster.Draw();
             if (Count == 0) return;
             Make();
-            int nb = 0, nf = 0, nt = 0, nr = 0, nd = 0; float r = Radius, gh = GuardH, burT = K("master_burrow_tell_s", 1f);
+            int nb = 0, nf = 0, nt = 0, nr = 0, nd = 0; float r = Radius, gh = GuardH, gw = 2f * K("master_guard_hit_r_m", 0.7f), burT = K("master_burrow_tell_s", 1f);
             var scale = new Vector3(r * 1.5f, r * 1.1f, r * 1.0f); // a low, long body (capsule lying along its run)
             for (int i = 0; i < Count; i++)
             {
@@ -546,7 +546,7 @@ namespace GrandEngine
                 var v = Vel[i]; v.y = 0f;
                 Matrix4x4 m;
                 if (Guarding(i)) // reared up: a living wall
-                    m = Matrix4x4.TRS(Pos[i] + Vector3.up * gh * 0.5f, Quaternion.identity, new Vector3(0.9f, gh * 0.5f, 0.9f));
+                    m = Matrix4x4.TRS(Pos[i] + Vector3.up * gh * 0.5f, Quaternion.identity, new Vector3(gw, gh * 0.5f, gw));
                 else
                 {
                     var rot = (v.sqrMagnitude > 0.04f ? Quaternion.LookRotation(v) : Quaternion.identity) * lie;

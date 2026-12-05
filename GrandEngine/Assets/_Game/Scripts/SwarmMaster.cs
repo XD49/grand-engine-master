@@ -193,7 +193,7 @@ namespace GrandEngine
             // The ones already nearest your side take the near half; each half is filled in angular order, so nobody crosses.
             pairs.Clear();
             for (int q = 0; q < tmp.Count; q++) { var o = Swarm.Pos[tmp[q]] - P[m]; o.y = 0f; pairs.Add((Vector3.SignedAngle(dir, o, Vector3.up), tmp[q])); }
-            int n = pairs.Count, nNear = Mathf.Clamp(Mathf.RoundToInt(n * Mathf.Clamp01(K("master_guard_bunch", 0.6f))), 0, n), nFar = n - nNear;
+            int n = pairs.Count, nNear = Mathf.Clamp(Mathf.RoundToInt(n * Mathf.Clamp01(K("master_guard_bunch", 0.7f))), 0, n), nFar = n - nNear;
             pairs.Sort((x, y) => Mathf.Abs(x.a).CompareTo(Mathf.Abs(y.a)));
             near.Clear(); far.Clear();
             for (int q = 0; q < n; q++) (q < nNear ? near : far).Add(pairs[q]);
