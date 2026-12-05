@@ -65,6 +65,7 @@ namespace GrandEngine
             if (c.kind != CmdKind.Research || c.a < 0 || c.a >= Tech.Nodes.Length) return;
             var nd = Tech.Nodes[c.a];
             if (r.code == 1) { flash = "RESEARCHING: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }
+            else if (r.code == 2 && Tech.LabNeeded) { flash = "QUEUED: " + nd.name.ToUpper() + "   BUILD A LAB: research needs a powered Lab"; flashColor = new Color(1f, 0.6f, 0.35f); flashT = 2.5f; } // B1b
             else if (r.code == 2) { flash = "QUEUED: " + nd.name.ToUpper(); flashColor = new Color(0.6f, 0.8f, 1f); flashT = 1.5f; }
         }
         void OnDestroy() { Cmds.OnResult -= OnCmd; }
@@ -381,14 +382,14 @@ namespace GrandEngine
                 GUI.Label(new Rect(r.x + 8 * s, r.y + 30 * s, r.width - 12 * s, 46 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : ShortCost(Tech.CostText(nd, false)) + $"  {Tech.ResearchTime(nd):0}s", cs);
                 string need = ""; foreach (var rq in nd.req) if (!Tech.Done.Contains(rq)) need += (need.Length > 0 ? ", " : "") + Tech.Find(rq).name;
                 string tail = queued ? $"\nQueued #{qi + 1}: it starts when its parents are done and you carry the parts. Click to take it out of the queue."
-                    : canQ ? (Tech.Active == null && avail && afford ? "\nClick to start." : "\nClick to queue it.") : "";
+                    : canQ ? (Tech.LabNeeded ? "\nBuild a Lab: research needs a powered Lab now. Click to queue it." : Tech.Active == null && avail && afford ? "\nClick to start." : "\nClick to queue it.") : "";
                 Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ResearchTime(nd) - Tech.ActiveT:0}s left." : (need.Length > 0 ? "Needs: " + need + "\n" : "") + $"Costs {Tech.CostText(nd, true)}, takes {Tech.ResearchTime(nd):0}s.\n(The number in brackets is what you carry.)") + tail);
                 if (Clicked(r) >= 0 && (queued || canQ))
                 {
                     if (!Cmds.IsPending(CmdKind.Research)) Cmds.Send(new Cmd { kind = CmdKind.Research, a = Cmds.NodeIndex(nd) }); // the flash comes back in OnCmd
                 }
             }
-            GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), (Tech.Queue.Count > 0 ? $"Queue: {Tech.Queue.Count} waiting (next: {Tech.Waiting.name}).  " : "") + "Click nodes to start or queue them (chains are fine); click a queued node to remove it.  Embers come from shipping out of the red.   T / ESC close", small);
+            GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), (Tech.LabNeeded ? "BUILD A LAB: research needs a powered Lab.  " : "") + (Tech.Queue.Count > 0 ? $"Queue: {Tech.Queue.Count} waiting (next: {Tech.Waiting.name}).  " : "") + "Click nodes to start or queue them (chains are fine); click a queued node to remove it.  Embers come from shipping out of the red.   T / ESC close", small);
         }
 
         void RecipeBook(Assembler a, float s, float W, float H)

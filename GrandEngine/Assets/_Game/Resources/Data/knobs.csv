@@ -1,6 +1,7 @@
 knob,value,what it does
 research_cost,1,"Multiplies every tech's part cost (rounded, at least 1 of each part)"
 research_time,1,Multiplies every tech's research time
+research_needs_lab_after_unlock,1,"B1b: 1 = once the labs research is done, research needs a powered Lab (before that it runs by hand); 0 = never"
 quota,1,Multiplies the ore each stage wants shipped
 threat,1,Multiplies raid and breach size
 richness,1,Multiplies vein richness (bigger surges)

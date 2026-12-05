@@ -135,11 +135,15 @@ namespace GrandEngine
             while (changed) { changed = false; foreach (var q in Queue.ToArray()) if (!QueueOk(q)) { Queue.Remove(q); changed = true; } }
         }
         static bool QueueOk(Node n) { foreach (var r in n.req) if (!Planned(r)) return false; return true; }
+        // B1b (Lead 2026-12-05, option a): once "labs" is researched, research needs a powered Lab. Before that it runs by hand
+        // as before (the tutorial gives the Lab building early but not the "labs" research, so it is unchanged).
+        // Knob research_needs_lab_after_unlock (1 = on); B2 (research currency) may change this.
+        public static bool LabNeeded => Knobs.GetI("research_needs_lab_after_unlock", 1) == 1 && Done.Contains("labs") && Lab.Working == 0;
         // Click: start it now if you can, otherwise put it in the queue. Returns 1 started, 2 queued, 0 nothing.
         public static int Click(Node n)
         {
             if (Queue.Contains(n)) { Dequeue(n); return 0; }
-            if (Active == null && Available(n) && Affordable(n)) return Research(n) ? 1 : 0;
+            if (Active == null && Available(n) && Affordable(n) && !LabNeeded) return Research(n) ? 1 : 0;
             if (!Queueable(n)) return 0;
             Queue.Add(n);
             Telemetry.Log("research_queue", "id", n.id, "queue", Queue.Count);
@@ -147,7 +151,7 @@ namespace GrandEngine
         }
         static void StartFromQueue()
         {
-            if (Active != null) return;
+            if (Active != null || LabNeeded) return; // B1b: the queue waits for a Lab
             foreach (var n in Queue) if (Ready(n) && Affordable(n)) { Queue.Remove(n); Research(n); return; }
         }
         public static Node Waiting { get { foreach (var n in Queue) return n; return null; } }
@@ -156,6 +160,7 @@ namespace GrandEngine
         {
             if (!Available(n)) return false;
             if (Active != null) { Telemetry.Log("research_denied", "id", n.id, "why", "busy", "busy_with", Active.id); return false; }
+            if (LabNeeded) { Telemetry.Log("research_denied", "id", n.id, "why", "no_lab"); return false; } // B1b
             if (!Affordable(n)) { Telemetry.Log("research_denied", "id", n.id, "cost", CostText(n, true), "embers_needed", EmberCost(n), "embers", GameState.Embers); return false; }
             // v7.5: labs pay first, then what you carry
             int fromLab = 0;
