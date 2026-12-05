@@ -190,7 +190,7 @@ namespace GrandEngine
                 Fill(r, new Color(0.15f, 0.03f, 0.02f, 0.85f));
                 GUI.Label(new Rect(r.x, r.y + 14 * s, r.width, 50 * s), "THE ENGINE GOES DARK", big);
                 GUI.Label(new Rect(r.x + 20 * s, r.y + 74 * s, r.width - 40 * s, 60 * s), $"Its integrity broke at stage {sh.index + 1}.  Burns {GameState.Runs}, meltdowns {GameState.Meltdowns}, redlines {GameState.Redlines}, research {Tech.Done.Count}.\nEngine level {EngineTree.Level}: it leaves {EngineTree.CoresThisRun} cores (you have {EngineTree.Cores}). Spend them on relics (G) once it wakes.", center);
-                if (GUI.Button(new Rect(r.x + r.width / 2 - 150 * s, r.y + 150 * s, 300 * s, 50 * s), "Wake it again (ENTER)")) Shift.Restart();
+                if (GUI.Button(new Rect(r.x + r.width / 2 - 150 * s, r.y + 150 * s, 300 * s, 50 * s), "Wake it again (ENTER)")) Cmds.Restart();
             }
         }
 

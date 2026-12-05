@@ -792,7 +792,7 @@ namespace GrandEngine
         static void Restart()
         {
             Telemetry.Log("layout_switch", "mouths", Mouths, "ore", OreSet, "trays", TrayLayout);
-            Shift.Restart();
+            Cmds.Restart(); // recode part 2: a host-only command
         }
     }
 

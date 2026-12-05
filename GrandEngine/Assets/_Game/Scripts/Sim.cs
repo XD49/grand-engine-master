@@ -30,6 +30,7 @@ namespace GrandEngine
 
         public static void Advance(float frameDt)
         {
+            if (frameDt <= 0f) { Cmds.ApplyPaused(); StepsLastFrame = 0; return; } // recode part 2: paused (a modal): no steps, but a restart still lands
             Hz = Mathf.Clamp(Knobs.Get("sim_hz", DefaultHz), 5f, 120f);
             acc += frameDt;
             float dt = Dt;
