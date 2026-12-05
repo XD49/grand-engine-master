@@ -61,3 +61,4 @@
 - [Ending not green](ending-not-green.md) — 12-06: no happy green ending; brutal world, we just survive; our own twist, not Frostpunk; likes colossal myth (leviathans)
 - [Master is alone](master-is-alone.md) — 12-06: no settlement people, no brother; fully alone like Minecraft/Factorio; Hands take their places
 - [Final push + ending](final-push-and-ending.md) — 12-06 director's design: 6 min output quota, rev into red for a multiplier, bonus timer decays while fighting; ending = beam, world pistons move, ground turns, zoom out: the Engine is the map, kneeling
+- [Roadmap is the spine](roadmap-is-the-spine.md) — 12-06: team runs on the roadmap without the director; decisions = Approval Board cards via the PA; ask the PA for the schedule often; watch all-model and Fable tokens
