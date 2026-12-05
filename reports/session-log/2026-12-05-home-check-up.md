@@ -158,3 +158,4 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 ## Engine model for the story pictures (director asked "which one, V7?")
 - Showed 3 sheets (reports/art/engine-pick/): Terraces v02 (12-04, newest, logged milestone, bigger draft still with the GM), v03b Open Bore (12-03 21:07, the locked shape), grey box v07 (12-03 16:02, base that v03b is built on).
 - Art told to HOLD the engine shots until the director picks; non-engine Prologue shots go ahead.
+- Director rule: NO new enemy images (he may redesign the enemies). New pictures = Master and/or engine only. Enemy cards keep the old images as placeholders or get a rough frame. Art + GM told. Engine pick still open.
