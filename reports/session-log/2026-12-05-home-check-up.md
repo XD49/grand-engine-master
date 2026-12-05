@@ -314,3 +314,6 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - Two-way single track: own rule (+few days): between sidings = one block with chain signals at both ends (= hoop behaviour).
 - Co-op/rate model fine. New question: do raids target trains stopped at signals in the open?
 - Coder 1 pick: ship blocks + auto signals first; add manual only if a playtest shows players want it.
+
+## 21:30 - Do Factorio biters attack trains waiting at signals?
+- Forums only (no official rule found): biters don't hunt trains; trains get hit as collateral (pushing biters on their way to an attack, then stopping at a signal; artillery-train retaliation); a wrecked wagon blocks the track and stalls trains. Suggested to the director: raiders don't hunt trains, but a stopped train near a fight or after hitting a pack can be attacked. Undecided.
