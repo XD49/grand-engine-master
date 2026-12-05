@@ -350,3 +350,10 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - Missing: Sumps (raider camps) in Sides 2-4; the Deadblock range; the frozen forests and bone canyons; a sightline to the R1 shadow from the crater. Make it hard: Glowplugs hunt heat, so the warm Pan is their ground.
 - Names: Slag Fields -> the Spall Fields; the Flats -> the Bedplate; the Outskirts -> the Skirt; Seized Lands clashes with "Seizure" (far-god Faults).
 - Reporting GM + Coder 1 to the director together.
+
+## 22:40 - Director map decisions (ideation; not locked until v03 is approved)
+- Arm ends in the true stroke order, with what they do moved to match: clockwise N Intake, E Squeeze, S Power (the Drive End), W Exhaust.
+- The start is far away, so the player can't go back: a very long expedition from their own home, then lost.
+- The start area is VERY cold; the engine is the player's only survival. So no warm Pan or soft forest near Home.
+- He wants the engine hidden at first: walk through a forest (or something else) and see the gigantic thing hiding inside. Asked for proposals: cold-hardy trees or something else.
+- Lead proposals sent: the start = the existing Prologue (e65 snow town -> e66 haul -> lost -> e68 finds the ruin) moved beyond the Cold Smoke; the Smoke and the Fall-in over the rim cut the way back. Everything cold: the Pan frozen, the Blowout cold; the Exhaust land is the one warm place, far away; your engine is the only heat, so heat-hunters come to it. Cover options sketch: reports/explore/Lead - Cold forest options v01.png (A rime spruce, B winter larch, C the Stems, D frost pillars).
