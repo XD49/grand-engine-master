@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="1800" viewBox="0 0 1400 900" font-family="Arial, Helvetica, sans-serif">
+<rect width="1400" height="900" fill="#FFFFFF"/>
+<text x="20" y="30" font-size="17" font-weight="bold" fill="#2C2C2A">The hoop (token) idea: one hoop per stretch of track, instead of signals (ideation, not locked) - Lead, 5 Dec</text>
+<text x="20" y="66" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">1. REAL RAILWAYS (still used on some single-track lines)</text>
+<rect x="20" y="76" width="1360" height="200" rx="10" fill="#F4F2EC"/>
+<line x1="160" y1="170" x2="1240" y2="170" stroke="#2C2C2A" stroke-width="6"/><line x1="160" y1="170" x2="1240" y2="170" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="114" y="150" width="52" height="40" rx="5" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<text x="140" y="208" font-size="12" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Station A</text>
+<rect x="1234" y="150" width="52" height="40" rx="5" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<text x="1260" y="208" font-size="12" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Station B</text>
+<rect x="530" y="161" width="60" height="18" rx="4" fill="#993C1D"/>
+<text x="560" y="174" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Train 1</text>
+<circle cx="560" cy="140" r="11" fill="none" stroke="#D85A30" stroke-width="4"/>
+<line x1="560" y1="151" x2="560" y2="161" stroke="#D85A30" stroke-width="2"/>
+<rect x="30" y="221" width="60" height="18" rx="4" fill="#5F5E5A"/>
+<text x="60" y="234" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Train 2</text>
+<text x="100" y="234" font-size="12" fill="#E24B4A" text-anchor="start" font-weight="bold">waits: no hoop, no go</text>
+<text x="600" y="120" font-size="13" fill="#2C2C2A" text-anchor="start" >Train 1 caught the only hoop for this stretch at Station A.</text>
+<text x="600" y="140" font-size="13" fill="#2C2C2A" text-anchor="start" >It hands it back at Station B. Only then can a train go the other way.</text>
+<text x="160" y="262" font-size="13" fill="#5C3D0E" text-anchor="start" font-weight="bold">One stretch = one hoop. No hoop in your hand = you may not enter. That is all.</text>
+<text x="20" y="312" font-size="14" fill="#2C2C2A" text-anchor="start" font-weight="bold">2. OUR GAME: a hoop post at each station; every stretch between two posts has ONE hoop</text>
+<rect x="20" y="322" width="1360" height="330" rx="10" fill="#E9E4D6"/>
+<line x1="140" y1="430" x2="560" y2="430" stroke="#2C2C2A" stroke-width="6"/><line x1="140" y1="430" x2="560" y2="430" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="7 5"/>
+<line x1="620" y1="430" x2="1040" y2="430" stroke="#2C2C2A" stroke-width="6"/><line x1="620" y1="430" x2="1040" y2="430" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="7 5"/>
+<line x1="620" y1="440" x2="820" y2="548" stroke="#2C2C2A" stroke-width="6"/><line x1="620" y1="440" x2="820" y2="548" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="7 5"/>
+<line x1="1100" y1="430" x2="1300" y2="430" stroke="#2C2C2A" stroke-width="6"/><line x1="1100" y1="430" x2="1300" y2="430" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="84" y="410" width="52" height="40" rx="5" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<text x="110" y="468" font-size="12" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Home yard</text>
+<rect x="564" y="410" width="52" height="40" rx="5" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<text x="590" y="468" font-size="12" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Head 2 yard</text>
+<rect x="1044" y="410" width="52" height="40" rx="5" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<text x="1070" y="468" font-size="12" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Head 3 yard</text>
+<rect x="824" y="540" width="52" height="40" rx="5" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<text x="850" y="598" font-size="12" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Radiator mine</text>
+<rect x="1280" y="415" width="40" height="30" rx="4" fill="#1D9E75"/>
+<text x="1300" y="470" font-size="12" fill="#2C2C2A" text-anchor="middle" font-weight="bold">outpost</text>
+<rect x="300" y="421" width="60" height="18" rx="4" fill="#993C1D"/>
+<text x="330" y="434" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">ore train</text>
+<circle cx="330" cy="400" r="11" fill="none" stroke="#D85A30" stroke-width="4"/>
+<circle cx="830" cy="400" r="11" fill="none" stroke="#378ADD" stroke-width="4"/>
+<text x="848" y="405" font-size="12" fill="#1F4E79" text-anchor="start" >blue hoop waits at the post: stretch is free</text>
+<rect x="700" y="491" width="60" height="18" rx="4" fill="#5F5E5A"/>
+<text x="730" y="504" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">tram</text>
+<circle cx="732" cy="470" r="11" fill="none" stroke="#7F77DD" stroke-width="4"/>
+<rect x="1162" y="388" width="30" height="24" rx="3" fill="#FFFFFF" stroke="#2C2C2A"/>
+<circle cx="1177" cy="400" r="8" fill="none" stroke="#1D9E75" stroke-width="4"/>
+<text x="140" y="360" font-size="13" fill="#2C2C2A" text-anchor="start" >Red stretch: the ore train holds the red hoop, so nothing else may enter.</text>
+<text x="140" y="380" font-size="13" fill="#2C2C2A" text-anchor="start" >A train coming the other way stops at the Head 2 post and waits for the hoop to come back.</text>
+<text x="890" y="530" font-size="12" fill="#3C3489" text-anchor="start" font-weight="bold">Branch = its own stretch, its own hoop</text>
+<text x="1000" y="512" font-size="12" fill="#2C2C2A" text-anchor="start" ></text>
+<text x="140" y="632" font-size="13" fill="#5C3D0E" text-anchor="start" font-weight="bold">The posts are the stations you build. Long stretch = one train at a time. Want more trains? Build a post in the middle (a passing loop).</text>
+<rect x="20" y="668" width="1360" height="220" rx="10" fill="#F3F1FC" stroke="#7F77DD"/>
+<text x="36" y="694" font-size="14" fill="#3C3489" text-anchor="start" font-weight="bold">WHY IT FITS US</text>
+<text x="36" y="722" font-size="13.5" fill="#2C2C2A"><tspan font-weight="bold">Easy to see:</tspan> you can SEE who holds the hoop (on the train, on the map). No hidden blocks, no wrong-side signals.</text>
+<text x="36" y="748" font-size="13.5" fill="#2C2C2A"><tspan font-weight="bold">Few jams:</tspan> a train can't enter without the hoop, and you see where every hoop is. One rule: each post needs room for two trains (a siding).</text>
+<text x="36" y="774" font-size="13.5" fill="#2C2C2A"><tspan font-weight="bold">Grows with you:</tspan> start with one hoop per line (= one train). Add posts and passing loops to run more trains. Late upgrade: an</text>
+<text x="36" y="800" font-size="13.5" fill="#2C2C2A"><tspan font-weight="bold"></tspan> automatic post, which is really a Factorio signal, for the players who want dense networks.</text>
+<text x="36" y="826" font-size="13.5" fill="#2C2C2A"><tspan font-weight="bold">Cost:</tspan> smaller than full signals: the stretch between two posts is the only block. Coder 1 to confirm.</text>
+<text x="36" y="852" font-size="13.5" fill="#2C2C2A"><tspan font-weight="bold">Lore:</tspan> the Ancients' hoop could be a carved ring (name later, engine words). The Master catches it from a post: a nice moment.</text>
+</svg>

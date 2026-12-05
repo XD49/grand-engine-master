@@ -275,3 +275,6 @@ Sent Coder 1 (local_34151e61) an advice-only brief: terrain, procgen, free build
 
 ## 20:25 Do players like Factorio trains? (web check)
 Anecdotal only (Steam + Factorio forums, no survey): trains are widely loved (fulfilling, fun to watch, the mid/late-game way to move ore); signals are a known learning hump (forum thread "train signals are hard", wiki tutorial, in-game tutorial exist), some players learn them easily. Told the director I overstated "feared".
+
+## 20:30 Hoop (token) rail idea (ideation)
+Director asked about the real hoop system (one hoop per stretch; no hoop, no entry). It is the single-line token / Tyer tablet system, handed over in a hoop. Sent reports/explore/Lead - Rail hoop token v01.png: a hoop post at each station, one hoop per stretch, branches are their own stretch, more trains = more posts/sidings; late upgrade = automatic post (a real signal). Each post needs room for two trains. Not locked; Coder 1 to confirm the cost later.
