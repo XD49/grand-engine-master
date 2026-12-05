@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v07_frame_17a_S2-2a_outpost.png",
+"item": "17a",
+"beat": "S2.2a The first outpost",
+"cap": "One Anchor lamp; way lamps strung back toward the plume.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_18_S2-3_prybar_v02.png",
+"item": "18",
+"beat": "S2.3 The Pry bar",
+"cap": "The bar snaps in the face's seam; Gudgeon pins.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_19_S2-4_wake.png",
+"item": "19",
+"beat": "S2.4-S2.5 A Wake",
+"cap": "Split ice, a breathing vent; tap the black Pitch.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_20_S2-6_stair.png",
+"item": "20",
+"beat": "S2.6 The Stack",
+"cap": "Inside: a stair round a giant cold cylinder.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_21_S2-6_stacktop.png",
+"item": "21",
+"beat": "S2.6 The Stack top",
+"cap": "The lamp lit, nobody there; the Tender's hill out in the Spall Fields.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_22_S2-7_silent.png",
+"item": "22",
+"beat": "S2.7 The silent place",
+"cap": "A split stack in a frozen lake; a sealed door.",
+"tag": "PLAYING"
+}
+]

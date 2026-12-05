@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Knocker v2 spec v01 done (Charger feel): front bounces, punish the back, 60 hp, charge 13 m/s + overshoot + stumble; blocking sheet in ArtSource/Board/Fight/",
-      "waiting": "The director's pick on Knocker v2 (tell 0.6 -> 0.8 touches a Locked row) and the master mix",
+      "doing": "Storyline v07 matched (GM folded in raid clock, train chase, Tender window, vault run)",
+      "waiting": "nothing; free for the next job",
       "blocked": ""
     },
     {
@@ -15,13 +15,13 @@
     },
     {
       "dept": "art",
-      "doing": "12-03 overnight queue done and sent (engine 20, gaps A-E, Seizer v1 v02, logistics, Knocker views v02 check, UI edge-cap check). Stopped at a clean point; waiting for the director's picks",
-      "waiting": "Director: Knocker fix card, Siphon A s1 + Glowplug A s1 cards; Systems: does cold shrink the build area; director: overheat core #FFF6DE",
+      "doing": "Parked. Witness direction logged (E2 iris port, blended in); Founder B rule logged; for the next storyboard/enemy pass",
+      "waiting": "Lead: go + the GM's scene briefs (reports/explore/GM - Story pictures match v01.md)",
       "blocked": ""
     },
     {
       "dept": "sound",
-      "doing": "Track 3 clips delivered: gun, hit, die, mining in ArtSource/Sound/EngineSet/",
+      "doing": "Wrote reports/explore/Sound - Enemy family and final push v01.md (proposal, nothing rendered), uncommitted",
       "waiting": "Coder A/B switch; licence proof for stock sounds",
       "blocked": ""
     },
@@ -33,14 +33,14 @@
     },
     {
       "dept": "level",
-      "doing": "Gun turret s0 grey box v01 + pads card done (2x2, TUR_Pivot/TUR_Muzzle/TUR_AmmoIn empties, FBX); F4 + engine pads PROPOSED",
-      "waiting": "Lead commit; director: pad positions, gym sketch Qs, raider names, landmarks v1",
+      "doing": "World map v03 (the map is one Engine) + Final push arena v01 (lever on the engine top, run table) in reports/explore/level/",
+      "waiting": "Lead commit; director: lever on the engine top (A) vs S Pulpit (B); turret pads; gym Qs; landmarks v1 rings vs map v03",
       "blocked": ""
     },
     {
       "dept": "ui",
-      "doing": "C4 v04 done: MAKE = big tabs + packed 10-wide grid (no labels, wraps, scrolls); full + early pictures sent to the Lead",
-      "waiting": "Lead commit",
+      "doing": "Look v04 + revving hero: rev gauge lives on the lever box dial in camera perspective; A locked framing (pick), B camera push-in option",
+      "waiting": "Lead puts v04 + revving A/B on the Approval Board",
       "blocked": ""
     }
   ]

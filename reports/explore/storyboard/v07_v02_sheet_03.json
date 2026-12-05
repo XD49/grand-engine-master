@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v07_frame_13_S1-12_shrine.png",
+"item": "13",
+"beat": "S1.12 The lamp lines",
+"cap": "The shrine carving: people made them, to kneel.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_14_S1-13_stall.png",
+"item": "14",
+"beat": "S1.13 A long raid",
+"cap": "COLD hits 0: the engine stalls, frost creeps in; mend it in the dark.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_15_S1-16_lampstack.png",
+"item": "15",
+"beat": "S1.16 The knocking",
+"cap": "At night a lamp on a stack ~600 m out. Nothing tells you to go.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_16_S2-1_tripout.png",
+"item": "16",
+"beat": "S2.1 Trip 1: Graphite",
+"cap": "~350 m out: Graphite glitter by an emptied pit; Home's glow far behind.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_16a_S2-1_lookback.png",
+"item": "16a",
+"beat": "S2.1 Looking back",
+"cap": "From the seam: the plume, the only warm light; tracks back to it.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_17_S2-2_knocking.png",
+"item": "17",
+"beat": "S2.2 The knocking, close",
+"cap": "The stack's foot beaten smooth in rings; heavy prints.",
+"tag": "PLAYING"
+}
+]

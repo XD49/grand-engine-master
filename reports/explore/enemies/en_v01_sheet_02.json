@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/enemies/en_v01_02_siphon_kneel.png",
+"item": "1",
+"beat": "Siphon",
+"cap": "A lamp-line kneels at a Wake before taking. Amber lanterns only.",
+"tag": "DUTY"
+},
+{
+"file": "reports/explore/enemies/en_v01_03_glowplug_hunt.png",
+"item": "2",
+"beat": "Glowplug",
+"cap": "Runs down a straggler Siphon; its lantern goes out. Orange-white fins.",
+"tag": "DUTY"
+},
+{
+"file": "reports/explore/enemies/en_v01_04_swarf_train_A.png",
+"item": "3",
+"beat": "Swarf - KEY FRAME A",
+"cap": "Rises behind the train; the Master on the roof. Blue-white sparks.",
+"tag": "KEY"
+},
+{
+"file": "reports/explore/enemies/en_v01_05_whistle_call.png",
+"item": "4",
+"beat": "Whistle",
+"cap": "Plants and screams; the dormant carpet rises and follows. White steam.",
+"tag": "DUTY"
+},
+{
+"file": "reports/explore/enemies/en_v01_06_knocker_bowl.png",
+"item": "5",
+"beat": "Knocker",
+"cap": "Strikes its warm stone; the stone beaten into a bowl, holed through.",
+"tag": "DUTY"
+},
+{
+"file": "reports/explore/enemies/en_v01_07_founder_feed.png",
+"item": "6",
+"beat": "Founder",
+"cap": "Stands to feed over a wreck; molten-bronze belly. The Master hides.",
+"tag": "DUTY"
+}
+]

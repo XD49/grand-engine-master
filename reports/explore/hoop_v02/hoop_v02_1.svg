@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="960" viewBox="0 0 1400 480" font-family="Arial, Helvetica, sans-serif">
+<rect width="1400" height="480" fill="#FFFFFF"/>
+<text x="20" y="34" font-size="24" fill="#2C2C2A" text-anchor="start" font-weight="bold">1. The basic idea: one hoop per stretch</text>
+<text x="20" y="58" font-size="15" fill="#5F5E5A" text-anchor="start" >A stretch is the track between two posts. Only the train holding its hoop may be on it.</text>
+<rect x="20" y="72" width="440" height="230" rx="8" fill="#E9E4D6"/>
+<circle cx="40" cy="92" r="13" fill="#2C2C2A"/>
+<text x="40" y="97" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">1</text>
+<g transform="translate(20,72)">
+<path d="M50.0,140.0 L390.0,140.0" fill="none" stroke="#D85A30" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M50.0,140.0 L390.0,140.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<rect x="33" y="129.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="36" y1="140" x2="64" y2="140" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="373" y="129.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="376" y1="140" x2="404" y2="140" stroke="#2C2C2A" stroke-width="3"/>
+<circle cx="50" cy="102" r="10" fill="#FFFFFF" stroke="#D85A30" stroke-width="4.5"/>
+<text x="50" y="180" font-size="13" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Home</text>
+<text x="390" y="180" font-size="13" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Mine</text>
+</g>
+<text x="470" y="195" font-size="34" fill="#8A867B" text-anchor="middle" font-weight="bold">›</text>
+<text x="24" y="328" font-size="15" fill="#2C2C2A" text-anchor="start" >Home to the Mine is one stretch, so it has one hoop</text>
+<text x="24" y="348" font-size="15" fill="#2C2C2A" text-anchor="start" >(red). The hoop hangs at the Home post.</text>
+<rect x="480" y="72" width="440" height="230" rx="8" fill="#E9E4D6"/>
+<circle cx="500" cy="92" r="13" fill="#2C2C2A"/>
+<text x="500" y="97" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">2</text>
+<g transform="translate(480,72)">
+<path d="M50.0,140.0 L390.0,140.0" fill="none" stroke="#D85A30" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M50.0,140.0 L390.0,140.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<rect x="33" y="129.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="36" y1="140" x2="64" y2="140" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="373" y="129.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="376" y1="140" x2="404" y2="140" stroke="#2C2C2A" stroke-width="3"/>
+<g transform="rotate(0 220 140)"><rect x="198" y="131" width="44" height="18" rx="3" fill="#993C1D"/><text x="220" y="145" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text></g>
+<circle cx="220" cy="116" r="8" fill="#FFFFFF" stroke="#D85A30" stroke-width="4.5"/>
+<text x="50" y="180" font-size="13" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Home</text>
+<text x="390" y="180" font-size="13" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Mine</text>
+</g>
+<text x="930" y="195" font-size="34" fill="#8A867B" text-anchor="middle" font-weight="bold">›</text>
+<text x="484" y="328" font-size="15" fill="#2C2C2A" text-anchor="start" >Train A picks up the red hoop and drives. While A</text>
+<text x="484" y="348" font-size="15" fill="#2C2C2A" text-anchor="start" >holds it, no other train may enter this stretch.</text>
+<rect x="940" y="72" width="440" height="230" rx="8" fill="#E9E4D6"/>
+<circle cx="960" cy="92" r="13" fill="#2C2C2A"/>
+<text x="960" y="97" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">3</text>
+<g transform="translate(940,72)">
+<path d="M50.0,140.0 L390.0,140.0" fill="none" stroke="#D85A30" stroke-width="16" opacity="0.35" stroke-linejoin="round"/>
+<path d="M50.0,140.0 L390.0,140.0" fill="none" stroke="#2C2C2A" stroke-width="6" stroke-linejoin="round"/>
+<rect x="33" y="129.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="36" y1="140" x2="64" y2="140" stroke="#2C2C2A" stroke-width="3"/>
+<rect x="373" y="129.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="376" y1="140" x2="404" y2="140" stroke="#2C2C2A" stroke-width="3"/>
+<g transform="rotate(0 390 106)"><rect x="368" y="97" width="44" height="18" rx="3" fill="#993C1D"/><text x="390" y="111" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text></g>
+<circle cx="390" cy="174" r="10" fill="#FFFFFF" stroke="#D85A30" stroke-width="4.5"/>
+<text x="50" y="180" font-size="13" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Home</text>
+<text x="390" y="202" font-size="13" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Mine</text>
+</g>
+<text x="944" y="328" font-size="15" fill="#2C2C2A" text-anchor="start" >At the Mine, A hangs the red hoop up. Now the next</text>
+<text x="944" y="348" font-size="15" fill="#2C2C2A" text-anchor="start" >train may take it.</text>
+<line x1="20" y1="428" x2="1380" y2="428" stroke="#D3CFC2"/>
+<g transform="translate(40,446)">
+<rect x="-17" y="-11.0" width="34" height="22" rx="4" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.5"/>
+<line x1="-14" y1="0" x2="14" y2="0" stroke="#2C2C2A" stroke-width="3"/>
+</g>
+<text x="66" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >post (lines = platforms where a train can stop)</text>
+<g transform="translate(420,446)">
+<rect x="-12" y="-12" width="24" height="24" rx="4" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2.5" stroke-dasharray="4 3"/>
+</g>
+<text x="440" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >junction (no platforms, no stopping)</text>
+<circle cx="720" cy="447" r="9" fill="#FFFFFF" stroke="#D85A30" stroke-width="4.5"/>
+<text x="738" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >hoop (one per stretch)</text>
+<path d="M900 447 L960 447" stroke="#D85A30" stroke-width="14" opacity="0.35"/><path d="M900 447 L960 447" stroke="#2C2C2A" stroke-width="5"/>
+<text x="970" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >stretch (colour = its hoop)</text>
+<g transform="rotate(0 1180 447)"><rect x="1158" y="438" width="44" height="18" rx="3" fill="#993C1D"/><text x="1180" y="452" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text></g>
+<text x="1210" y="452" font-size="13" fill="#2C2C2A" text-anchor="start" >train</text>
+</svg>

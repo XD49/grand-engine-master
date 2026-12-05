@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v07_frame_38a_S3-11_firsthand.png",
+"item": "38a",
+"beat": "S3.11 It waits",
+"cap": "The first Hand's white lamp at the frost line; the handprint.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_46_S4-9_handlever.png",
+"item": "46",
+"beat": "S4.9 Two hands",
+"cap": "The first Hand holds a vault lever at the end of a warm shaft.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_49_F2_fourfaces.png",
+"item": "49",
+"beat": "S4.16 / F2 The Fittings",
+"cap": "Four faces; one dark. (KEEP; people on the walls need a redraw)",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_50_L1_carving.png",
+"item": "50",
+"beat": "L1 The fresh carving",
+"cap": "One figure at a lever, a small figure kneeling at a crank.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_50a_F1_turnover.png",
+"item": "50a",
+"beat": "F1-F3 The Turnover",
+"cap": "Hands on the walls; the handprint Hand at the dead crank; the Master at the lever.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_F4_smoke.png",
+"item": "51",
+"beat": "F4 The Witness, seen whole",
+"cap": "Silhouette only (placeholder: the Smoke parts).",
+"tag": "MIXED"
+}
+]

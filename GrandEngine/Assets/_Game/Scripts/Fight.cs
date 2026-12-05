@@ -896,7 +896,7 @@ namespace GrandEngine
                 var g = hit.collider.GetComponentInParent<Gleaner>();
                 if (g)
                 {
-                    g.Hit(dmg, dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true;
+                    if (g.HitAt(dmg, dir, hit.point)) { HitMarkT = 0.12f; Sfx.Hit(); } hitOne = true; // a Knocker v2 bounce: sparks + its ping, no hit-marker
                     Tracer.Spark(hit.point, hit.normal);
                     if (g.hp <= 0f && (g.brute || g.hunter)) HitStop(Knobs.Get("fight_hitstop_s", 0.05f)); // a big kill lands
                 }

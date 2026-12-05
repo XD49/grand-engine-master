@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v05_frame_25_S2-11_fall.png",
+"item": "25",
+"beat": "S2.11-S2.12 The Falls",
+"cap": "A streak out of the Smoke; a glowing crater; race to it.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_26_S2-13_spall.png",
+"item": "26",
+"beat": "S2.13 The Founder",
+"cap": "The slag heap in the Spall Fields that stands up.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/enemies/en_v01_09_hand_niche.png",
+"item": "27",
+"beat": "S2.14 Something in the wall",
+"cap": "A frosted Hand curled in a Gasket niche.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_28_S2-15_carryhand.png",
+"item": "28",
+"beat": "S2.15-S2.16 You warm it",
+"cap": "Carry it to the engine in both arms.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_29_S2-17_firewall.png",
+"item": "29",
+"beat": "S2.17 The Still under the wall",
+"cap": "Spall stone under the Firewall; the warding stones.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_30_S2-18_rimstack.png",
+"item": "30",
+"beat": "S2.18 The rim Stack",
+"cap": "Nests in the rock; the dead lift inside.",
+"tag": "PLAYING"
+}
+]

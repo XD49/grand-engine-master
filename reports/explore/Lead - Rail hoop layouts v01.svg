@@ -1,0 +1,273 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="2060" viewBox="0 0 1400 1030" font-family="Arial, Helvetica, sans-serif">
+<rect width="1400" height="1030" fill="#FFFFFF"/>
+<text x="20" y="30" font-size="17" font-weight="bold" fill="#2C2C2A">Hoop rail: 8 layouts a player will build, where they fail, and the fix (ideation, not locked) - Lead, 5 Dec</text>
+<rect x="20" y="46" width="333" height="480" rx="10" fill="#FFFFFF" stroke="#B4B2A9"/>
+<rect x="20" y="46" width="333" height="30" rx="10" fill="#F1EFE8"/><rect x="20" y="66" width="333" height="10" fill="#F1EFE8"/>
+<text x="32" y="66" font-size="13" fill="#2C2C2A" text-anchor="start" font-weight="bold">1. One line, one train</text>
+<rect x="261" y="53" width="82" height="17" rx="8" fill="#1D9E75"/>
+<text x="302" y="66" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">WORKS</text>
+<rect x="28" y="84" width="317" height="200" rx="6" fill="#E9E4D6"/>
+<text x="32" y="308" font-size="11.5" fill="#854F0B" text-anchor="start" font-weight="bold">WHAT YOU FACE</text>
+<text x="32" y="326" font-size="12" fill="#2C2C2A" text-anchor="start" >Home yard to a mine, one train.</text>
+<text x="32" y="343" font-size="12" fill="#2C2C2A" text-anchor="start" >The train takes the red hoop out</text>
+<text x="32" y="360" font-size="12" fill="#2C2C2A" text-anchor="start" >and brings it back each trip.</text>
+<text x="32" y="377" font-size="12" fill="#2C2C2A" text-anchor="start" >No thinking needed: your first line.</text>
+<text x="32" y="402" font-size="11.5" fill="#0F6E56" text-anchor="start" font-weight="bold">THE FIX / THE RULE</text>
+<text x="32" y="420" font-size="12" fill="#2C2C2A" text-anchor="start" >Nothing to do. This is the start</text>
+<text x="32" y="437" font-size="12" fill="#2C2C2A" text-anchor="start" >of the game (and the hand-crank</text>
+<text x="32" y="454" font-size="12" fill="#2C2C2A" text-anchor="start" >trolley in Side 2).</text>
+<path d="M60,184 L297,184" fill="none" stroke="#D85A30" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M60,184 L297,184" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<rect x="37" y="176.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="39" y1="184" x2="61" y2="184" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="294" y="176.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="296" y1="184" x2="318" y2="184" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="156" y="179" width="28" height="10" rx="2" fill="#993C1D" transform="rotate(0 170 184)"/>
+<circle cx="170" cy="171" r="5" fill="none" stroke="#D85A30" stroke-width="3"/>
+<text x="50" y="214" font-size="11" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Home</text>
+<text x="307" y="214" font-size="11" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Mine</text>
+<rect x="362" y="46" width="333" height="480" rx="10" fill="#FFFFFF" stroke="#B4B2A9"/>
+<rect x="362" y="46" width="333" height="30" rx="10" fill="#F1EFE8"/><rect x="362" y="66" width="333" height="10" fill="#F1EFE8"/>
+<text x="374" y="66" font-size="13" fill="#2C2C2A" text-anchor="start" font-weight="bold">2. Two trains, posts too small</text>
+<rect x="603" y="53" width="82" height="17" rx="8" fill="#E24B4A"/>
+<text x="644" y="66" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">FAILS</text>
+<rect x="370" y="84" width="317" height="200" rx="6" fill="#E9E4D6"/>
+<text x="374" y="308" font-size="11.5" fill="#854F0B" text-anchor="start" font-weight="bold">WHAT YOU FACE</text>
+<text x="374" y="326" font-size="12" fill="#2C2C2A" text-anchor="start" >You add a 2nd train. Train A waits</text>
+<text x="374" y="343" font-size="12" fill="#2C2C2A" text-anchor="start" >at the mine post for the hoop.</text>
+<text x="374" y="360" font-size="12" fill="#2C2C2A" text-anchor="start" >Train B brings it back, but the post</text>
+<text x="374" y="377" font-size="12" fill="#2C2C2A" text-anchor="start" >has one platform and A is on it.</text>
+<text x="374" y="394" font-size="12" fill="#2C2C2A" text-anchor="start" >B can't get in, A can't get out.</text>
+<text x="374" y="419" font-size="11.5" fill="#0F6E56" text-anchor="start" font-weight="bold">THE FIX / THE RULE</text>
+<text x="374" y="437" font-size="12" fill="#2C2C2A" text-anchor="start" >Give a post 2 platforms (a siding)</text>
+<text x="374" y="454" font-size="12" fill="#2C2C2A" text-anchor="start" >if trains meet there. The game</text>
+<text x="374" y="471" font-size="12" fill="#2C2C2A" text-anchor="start" >warns: 'This post can jam: 2 trains,</text>
+<text x="374" y="488" font-size="12" fill="#2C2C2A" text-anchor="start" >1 platform.' and shows the fix.</text>
+<path d="M402,184 L639,184" fill="none" stroke="#D85A30" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M402,184 L639,184" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<rect x="379" y="176.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="381" y1="184" x2="403" y2="184" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="636" y="176.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="638" y1="184" x2="660" y2="184" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="635" y="159" width="28" height="10" rx="2" fill="#5F5E5A" transform="rotate(0 649 164)"/>
+<text x="649" y="148" font-size="11" fill="#2C2C2A" text-anchor="middle" font-weight="bold">A</text>
+<rect x="598" y="179" width="28" height="10" rx="2" fill="#993C1D" transform="rotate(0 612 184)"/>
+<circle cx="612" cy="171" r="5" fill="none" stroke="#D85A30" stroke-width="3"/>
+<text x="590" y="206" font-size="11" fill="#2C2C2A" text-anchor="start" font-weight="bold">B</text>
+<g stroke="#E24B4A" stroke-width="3" stroke-linecap="round"><line x1="623" y1="197" x2="637" y2="211"/><line x1="637" y1="197" x2="623" y2="211"/></g>
+<rect x="704" y="46" width="333" height="480" rx="10" fill="#FFFFFF" stroke="#B4B2A9"/>
+<rect x="704" y="46" width="333" height="30" rx="10" fill="#F1EFE8"/><rect x="704" y="66" width="333" height="10" fill="#F1EFE8"/>
+<text x="716" y="66" font-size="13" fill="#2C2C2A" text-anchor="start" font-weight="bold">3. Long line, add a passing post</text>
+<rect x="945" y="53" width="82" height="17" rx="8" fill="#1D9E75"/>
+<text x="986" y="66" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">WORKS</text>
+<rect x="712" y="84" width="317" height="200" rx="6" fill="#E9E4D6"/>
+<text x="716" y="308" font-size="11.5" fill="#854F0B" text-anchor="start" font-weight="bold">WHAT YOU FACE</text>
+<text x="716" y="326" font-size="12" fill="#2C2C2A" text-anchor="start" >One long stretch = one train at a</text>
+<text x="716" y="343" font-size="12" fill="#2C2C2A" text-anchor="start" >time, so ore arrives too slowly.</text>
+<text x="716" y="360" font-size="12" fill="#2C2C2A" text-anchor="start" >You build a post with 2 platforms</text>
+<text x="716" y="377" font-size="12" fill="#2C2C2A" text-anchor="start" >in the middle. Now 2 stretches,</text>
+<text x="716" y="394" font-size="12" fill="#2C2C2A" text-anchor="start" >2 hoops: 2 trains can run at once.</text>
+<text x="716" y="419" font-size="11.5" fill="#0F6E56" text-anchor="start" font-weight="bold">THE FIX / THE RULE</text>
+<text x="716" y="437" font-size="12" fill="#2C2C2A" text-anchor="start" >More posts = more trains. This is</text>
+<text x="716" y="454" font-size="12" fill="#2C2C2A" text-anchor="start" >the main 'puzzle' of the system:</text>
+<text x="716" y="471" font-size="12" fill="#2C2C2A" text-anchor="start" >where to split, how many sidings.</text>
+<path d="M744,184 L854,184" fill="none" stroke="#D85A30" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M744,184 L854,184" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M880,184 L981,184" fill="none" stroke="#378ADD" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M880,184 L981,184" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<rect x="721" y="176.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="723" y1="184" x2="745" y2="184" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="854" y="171.0" width="26" height="26" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="856" y1="179" x2="878" y2="179" stroke="#2C2C2A" stroke-width="2"/>
+<line x1="856" y1="189" x2="878" y2="189" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="978" y="176.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="980" y1="184" x2="1002" y2="184" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="785" y="179" width="28" height="10" rx="2" fill="#993C1D" transform="rotate(0 799 184)"/>
+<circle cx="799" cy="171" r="5" fill="none" stroke="#D85A30" stroke-width="3"/>
+<rect x="915" y="179" width="28" height="10" rx="2" fill="#5F5E5A" transform="rotate(0 929 184)"/>
+<circle cx="929" cy="171" r="5" fill="none" stroke="#378ADD" stroke-width="3"/>
+<rect x="1046" y="46" width="333" height="480" rx="10" fill="#FFFFFF" stroke="#B4B2A9"/>
+<rect x="1046" y="46" width="333" height="30" rx="10" fill="#F1EFE8"/><rect x="1046" y="66" width="333" height="10" fill="#F1EFE8"/>
+<text x="1058" y="66" font-size="13" fill="#2C2C2A" text-anchor="start" font-weight="bold">4. A branch to a second mine</text>
+<rect x="1287" y="53" width="82" height="17" rx="8" fill="#1D9E75"/>
+<text x="1328" y="66" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">WORKS</text>
+<rect x="1054" y="84" width="317" height="200" rx="6" fill="#E9E4D6"/>
+<text x="1058" y="308" font-size="11.5" fill="#854F0B" text-anchor="start" font-weight="bold">WHAT YOU FACE</text>
+<text x="1058" y="326" font-size="12" fill="#2C2C2A" text-anchor="start" >You split the track to reach a new</text>
+<text x="1058" y="343" font-size="12" fill="#2C2C2A" text-anchor="start" >mine. The split point becomes a</text>
+<text x="1058" y="360" font-size="12" fill="#2C2C2A" text-anchor="start" >post by itself (you can't skip it).</text>
+<text x="1058" y="377" font-size="12" fill="#2C2C2A" text-anchor="start" >Main line and branch each get</text>
+<text x="1058" y="394" font-size="12" fill="#2C2C2A" text-anchor="start" >their own hoop.</text>
+<text x="1058" y="419" font-size="11.5" fill="#0F6E56" text-anchor="start" font-weight="bold">THE FIX / THE RULE</text>
+<text x="1058" y="437" font-size="12" fill="#2C2C2A" text-anchor="start" >Junction = post, always. Give it 2</text>
+<text x="1058" y="454" font-size="12" fill="#2C2C2A" text-anchor="start" >platforms if trains from the branch</text>
+<text x="1058" y="471" font-size="12" fill="#2C2C2A" text-anchor="start" >and the main line meet there.</text>
+<path d="M1086,154 L1196,154" fill="none" stroke="#D85A30" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M1086,154 L1196,154" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M1222,154 L1323,154" fill="none" stroke="#378ADD" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M1222,154 L1323,154" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M1216,166 L1316,254" fill="none" stroke="#7F77DD" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M1216,166 L1316,254" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<rect x="1063" y="146.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="1065" y1="154" x2="1087" y2="154" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="1196" y="141.0" width="26" height="26" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="1198" y1="149" x2="1220" y2="149" stroke="#2C2C2A" stroke-width="2"/>
+<line x1="1198" y1="159" x2="1220" y2="159" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="1320" y="146.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="1322" y1="154" x2="1344" y2="154" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="1313" y="254.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="1315" y1="262" x2="1337" y2="262" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="1257" y="149" width="28" height="10" rx="2" fill="#993C1D" transform="rotate(0 1271 154)"/>
+<circle cx="1271" cy="141" r="5" fill="none" stroke="#378ADD" stroke-width="3"/>
+<rect x="1254" y="207" width="28" height="10" rx="2" fill="#5F5E5A" transform="rotate(42 1268 212)"/>
+<circle cx="1268" cy="199" r="5" fill="none" stroke="#7F77DD" stroke-width="3"/>
+<text x="1333" y="184" font-size="11" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Mine 1</text>
+<text x="1281" y="280" font-size="11" fill="#2C2C2A" text-anchor="middle" font-weight="bold">Mine 2</text>
+<rect x="20" y="538" width="333" height="480" rx="10" fill="#FFFFFF" stroke="#B4B2A9"/>
+<rect x="20" y="538" width="333" height="30" rx="10" fill="#F1EFE8"/><rect x="20" y="558" width="333" height="10" fill="#F1EFE8"/>
+<text x="32" y="558" font-size="13" fill="#2C2C2A" text-anchor="start" font-weight="bold">5. Two lines cross</text>
+<rect x="261" y="545" width="82" height="17" rx="8" fill="#1D9E75"/>
+<text x="302" y="558" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">WORKS</text>
+<rect x="28" y="576" width="317" height="200" rx="6" fill="#E9E4D6"/>
+<text x="32" y="800" font-size="11.5" fill="#854F0B" text-anchor="start" font-weight="bold">WHAT YOU FACE</text>
+<text x="32" y="818" font-size="12" fill="#2C2C2A" text-anchor="start" >Your ore line crosses a tram line.</text>
+<text x="32" y="835" font-size="12" fill="#2C2C2A" text-anchor="start" >The crossing square becomes its</text>
+<text x="32" y="852" font-size="12" fill="#2C2C2A" text-anchor="start" >own tiny stretch with an orange</text>
+<text x="32" y="869" font-size="12" fill="#2C2C2A" text-anchor="start" >hoop. Whoever holds it crosses;</text>
+<text x="32" y="886" font-size="12" fill="#2C2C2A" text-anchor="start" >the other waits a moment.</text>
+<text x="32" y="911" font-size="11.5" fill="#0F6E56" text-anchor="start" font-weight="bold">THE FIX / THE RULE</text>
+<text x="32" y="929" font-size="12" fill="#2C2C2A" text-anchor="start" >Automatic. Keep crossings few:</text>
+<text x="32" y="946" font-size="12" fill="#2C2C2A" text-anchor="start" >every crossing is a small wait.</text>
+<text x="32" y="963" font-size="12" fill="#2C2C2A" text-anchor="start" >A bridge (later tech) removes it.</text>
+<path d="M50,676 L160,676" fill="none" stroke="#D85A30" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M50,676 L160,676" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M200,676 L310,676" fill="none" stroke="#D85A30" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M200,676 L310,676" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M180,596 L180,656" fill="none" stroke="#378ADD" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M180,596 L180,656" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M180,696 L180,761" fill="none" stroke="#378ADD" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M180,696 L180,761" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M160,676 L200,676" fill="none" stroke="#BA7517" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M160,676 L200,676" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M180,656 L180,696" fill="none" stroke="#BA7517" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M180,656 L180,696" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<rect x="106" y="671" width="28" height="10" rx="2" fill="#993C1D" transform="rotate(0 120 676)"/>
+<circle cx="120" cy="663" r="5" fill="none" stroke="#BA7517" stroke-width="3"/>
+<rect x="166" y="626" width="28" height="10" rx="2" fill="#5F5E5A" transform="rotate(90 180 631)"/>
+<g stroke="#E24B4A" stroke-width="3" stroke-linecap="round"><line x1="195" y1="624" x2="209" y2="638"/><line x1="209" y1="624" x2="195" y2="638"/></g>
+<text x="220" y="726" font-size="11" fill="#E24B4A" text-anchor="start" font-weight="bold">tram waits</text>
+<rect x="362" y="538" width="333" height="480" rx="10" fill="#FFFFFF" stroke="#B4B2A9"/>
+<rect x="362" y="538" width="333" height="30" rx="10" fill="#F1EFE8"/><rect x="362" y="558" width="333" height="10" fill="#F1EFE8"/>
+<text x="374" y="558" font-size="13" fill="#2C2C2A" text-anchor="start" font-weight="bold">6. A loop with too many trains</text>
+<rect x="603" y="545" width="82" height="17" rx="8" fill="#E24B4A"/>
+<text x="644" y="558" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">FAILS</text>
+<rect x="370" y="576" width="317" height="200" rx="6" fill="#E9E4D6"/>
+<text x="374" y="800" font-size="11.5" fill="#854F0B" text-anchor="start" font-weight="bold">WHAT YOU FACE</text>
+<text x="374" y="818" font-size="12" fill="#2C2C2A" text-anchor="start" >A one-way loop with 3 stretches</text>
+<text x="374" y="835" font-size="12" fill="#2C2C2A" text-anchor="start" >and 3 trains. Each train holds a</text>
+<text x="374" y="852" font-size="12" fill="#2C2C2A" text-anchor="start" >hoop and wants the next one.</text>
+<text x="374" y="869" font-size="12" fill="#2C2C2A" text-anchor="start" >Nobody can move: a ring jam.</text>
+<text x="374" y="894" font-size="11.5" fill="#0F6E56" text-anchor="start" font-weight="bold">THE FIX / THE RULE</text>
+<text x="374" y="912" font-size="12" fill="#2C2C2A" text-anchor="start" >Rule: trains on a loop must be fewer</text>
+<text x="374" y="929" font-size="12" fill="#2C2C2A" text-anchor="start" >than its stretches (or posts need</text>
+<text x="374" y="946" font-size="12" fill="#2C2C2A" text-anchor="start" >a free platform). The game counts</text>
+<text x="374" y="963" font-size="12" fill="#2C2C2A" text-anchor="start" >and warns before you add the train.</text>
+<path d="M592.0,676.0 L590.9365427108546,688.1553724366851 L587.7784834550135,699.9414100327969 L582.6217782649107,711.0 L575.6231110183285,720.9951326780578 L566.9951326780578,729.6231110183285 L557.0,736.6217782649107 L545.9414100327969,741.7784834550135 L534.1553724366852,744.9365427108546 L522.0,746.0 L509.8446275633149,744.9365427108546 L498.0585899672032,741.7784834550135 L487.0,736.6217782649107" fill="none" stroke="#D85A30" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M592.0,676.0 L590.9365427108546,688.1553724366851 L587.7784834550135,699.9414100327969 L582.6217782649107,711.0 L575.6231110183285,720.9951326780578 L566.9951326780578,729.6231110183285 L557.0,736.6217782649107 L545.9414100327969,741.7784834550135 L534.1553724366852,744.9365427108546 L522.0,746.0 L509.8446275633149,744.9365427108546 L498.0585899672032,741.7784834550135 L487.0,736.6217782649107" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M487.0,736.6217782649107 L477.00486732194224,729.6231110183285 L468.3768889816715,720.9951326780578 L461.3782217350893,711.0 L456.2215165449864,699.9414100327969 L453.06345728914545,688.1553724366851 L452.0,676.0 L453.06345728914545,663.8446275633148 L456.2215165449864,652.0585899672031 L461.3782217350893,641.0 L468.3768889816715,631.0048673219422 L477.00486732194224,622.3768889816715 L487.0,615.3782217350893" fill="none" stroke="#378ADD" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M487.0,736.6217782649107 L477.00486732194224,729.6231110183285 L468.3768889816715,720.9951326780578 L461.3782217350893,711.0 L456.2215165449864,699.9414100327969 L453.06345728914545,688.1553724366851 L452.0,676.0 L453.06345728914545,663.8446275633148 L456.2215165449864,652.0585899672031 L461.3782217350893,641.0 L468.3768889816715,631.0048673219422 L477.00486732194224,622.3768889816715 L487.0,615.3782217350893" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M487.0,615.3782217350893 L498.0585899672032,610.2215165449865 L509.8446275633149,607.0634572891454 L522.0,606.0 L534.1553724366851,607.0634572891454 L545.9414100327969,610.2215165449865 L557.0,615.3782217350893 L566.9951326780578,622.3768889816715 L575.6231110183285,631.0048673219422 L582.6217782649107,641.0 L587.7784834550135,652.0585899672031 L590.9365427108546,663.8446275633148 L592.0,676.0" fill="none" stroke="#7F77DD" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M487.0,615.3782217350893 L498.0585899672032,610.2215165449865 L509.8446275633149,607.0634572891454 L522.0,606.0 L534.1553724366851,607.0634572891454 L545.9414100327969,610.2215165449865 L557.0,615.3782217350893 L566.9951326780578,622.3768889816715 L575.6231110183285,631.0048673219422 L582.6217782649107,641.0 L587.7784834550135,652.0585899672031 L590.9365427108546,663.8446275633148 L592.0,676.0" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<rect x="579.0" y="668.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="581.0" y1="676.0" x2="603.0" y2="676.0" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="474.0" y="728.6217782649107" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="476.0" y1="736.6217782649107" x2="498.0" y2="736.6217782649107" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="474.0" y="607.3782217350893" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="476.0" y1="615.3782217350893" x2="498.0" y2="615.3782217350893" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="495.8446275633149" y="739.9365427108546" width="28" height="10" rx="2" fill="#993C1D" transform="rotate(190 509.8446275633149 744.9365427108546)"/>
+<circle cx="493.8446275633149" cy="738.9365427108546" r="5" fill="none" stroke="#D85A30" stroke-width="3"/>
+<rect x="454.3768889816715" y="626.0048673219422" width="28" height="10" rx="2" fill="#993C1D" transform="rotate(310 468.3768889816715 631.0048673219422)"/>
+<circle cx="452.3768889816715" cy="625.0048673219422" r="5" fill="none" stroke="#378ADD" stroke-width="3"/>
+<rect x="573.7784834550135" y="647.0585899672031" width="28" height="10" rx="2" fill="#993C1D" transform="rotate(430 587.7784834550135 652.0585899672031)"/>
+<circle cx="603.7784834550135" cy="646.0585899672031" r="5" fill="none" stroke="#7F77DD" stroke-width="3"/>
+<g stroke="#E24B4A" stroke-width="3" stroke-linecap="round"><line x1="515" y1="669" x2="529" y2="683"/><line x1="529" y1="669" x2="515" y2="683"/></g>
+<rect x="704" y="538" width="333" height="480" rx="10" fill="#FFFFFF" stroke="#B4B2A9"/>
+<rect x="704" y="538" width="333" height="30" rx="10" fill="#F1EFE8"/><rect x="704" y="558" width="333" height="10" fill="#F1EFE8"/>
+<text x="716" y="558" font-size="13" fill="#2C2C2A" text-anchor="start" font-weight="bold">7. Busy main line: double track</text>
+<rect x="945" y="545" width="82" height="17" rx="8" fill="#7F77DD"/>
+<text x="986" y="558" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">PRO</text>
+<rect x="712" y="576" width="317" height="200" rx="6" fill="#E9E4D6"/>
+<text x="716" y="800" font-size="11.5" fill="#854F0B" text-anchor="start" font-weight="bold">WHAT YOU FACE</text>
+<text x="716" y="818" font-size="12" fill="#2C2C2A" text-anchor="start" >Late game: two one-way tracks,</text>
+<text x="716" y="835" font-size="12" fill="#2C2C2A" text-anchor="start" >each split by posts every Head.</text>
+<text x="716" y="852" font-size="12" fill="#2C2C2A" text-anchor="start" >Trains never meet head-on, and</text>
+<text x="716" y="869" font-size="12" fill="#2C2C2A" text-anchor="start" >each stretch has its own hoop:</text>
+<text x="716" y="886" font-size="12" fill="#2C2C2A" text-anchor="start" >many trains, high flow.</text>
+<text x="716" y="911" font-size="11.5" fill="#0F6E56" text-anchor="start" font-weight="bold">THE FIX / THE RULE</text>
+<text x="716" y="929" font-size="12" fill="#2C2C2A" text-anchor="start" >The 'expert' layout. The upgrade</text>
+<text x="716" y="946" font-size="12" fill="#2C2C2A" text-anchor="start" >here is an automatic post (really</text>
+<text x="716" y="963" font-size="12" fill="#2C2C2A" text-anchor="start" >a signal) to split stretches even</text>
+<text x="716" y="980" font-size="12" fill="#2C2C2A" text-anchor="start" >shorter, for players who want it.</text>
+<path d="M744,651 L854,651" fill="none" stroke="#D85A30" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M744,651 L854,651" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M880,651 L981,651" fill="none" stroke="#378ADD" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M880,651 L981,651" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M744,701 L854,701" fill="none" stroke="#1D9E75" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M744,701 L854,701" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M880,701 L981,701" fill="none" stroke="#7F77DD" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M880,701 L981,701" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<rect x="721" y="643.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="723" y1="651" x2="745" y2="651" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="721" y="693.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="723" y1="701" x2="745" y2="701" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="854" y="643.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="856" y1="651" x2="878" y2="651" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="854" y="693.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="856" y1="701" x2="878" y2="701" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="978" y="643.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="980" y1="651" x2="1002" y2="651" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="978" y="693.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="980" y1="701" x2="1002" y2="701" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="790" y="646" width="28" height="10" rx="2" fill="#993C1D" transform="rotate(0 804 651)"/>
+<circle cx="804" cy="638" r="5" fill="none" stroke="#D85A30" stroke-width="3"/>
+<rect x="915" y="646" width="28" height="10" rx="2" fill="#993C1D" transform="rotate(0 929 651)"/>
+<circle cx="929" cy="638" r="5" fill="none" stroke="#378ADD" stroke-width="3"/>
+<rect x="780" y="696" width="28" height="10" rx="2" fill="#5F5E5A" transform="rotate(0 794 701)"/>
+<circle cx="794" cy="688" r="5" fill="none" stroke="#1D9E75" stroke-width="3"/>
+<rect x="910" y="696" width="28" height="10" rx="2" fill="#5F5E5A" transform="rotate(0 924 701)"/>
+<circle cx="924" cy="688" r="5" fill="none" stroke="#7F77DD" stroke-width="3"/>
+<text x="864" y="624" font-size="11" fill="#2C2C2A" text-anchor="middle" font-weight="bold">outbound  →</text>
+<text x="864" y="736" font-size="11" fill="#2C2C2A" text-anchor="middle" font-weight="bold">←  inbound</text>
+<rect x="1046" y="538" width="333" height="480" rx="10" fill="#FFFFFF" stroke="#B4B2A9"/>
+<rect x="1046" y="538" width="333" height="30" rx="10" fill="#F1EFE8"/><rect x="1046" y="558" width="333" height="10" fill="#F1EFE8"/>
+<text x="1058" y="558" font-size="13" fill="#2C2C2A" text-anchor="start" font-weight="bold">8. A raid wrecks a train</text>
+<rect x="1287" y="545" width="82" height="17" rx="8" fill="#E24B4A"/>
+<text x="1328" y="558" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">FAILS*</text>
+<rect x="1054" y="576" width="317" height="200" rx="6" fill="#E9E4D6"/>
+<text x="1058" y="800" font-size="11.5" fill="#854F0B" text-anchor="start" font-weight="bold">WHAT YOU FACE</text>
+<text x="1058" y="818" font-size="12" fill="#2C2C2A" text-anchor="start" >Raiders destroy a train that holds</text>
+<text x="1058" y="835" font-size="12" fill="#2C2C2A" text-anchor="start" >the red hoop. The hoop drops on the</text>
+<text x="1058" y="852" font-size="12" fill="#2C2C2A" text-anchor="start" >track. The stretch stays locked:</text>
+<text x="1058" y="869" font-size="12" fill="#2C2C2A" text-anchor="start" >every other train waits.</text>
+<text x="1058" y="894" font-size="11.5" fill="#0F6E56" text-anchor="start" font-weight="bold">THE FIX / THE RULE</text>
+<text x="1058" y="912" font-size="12" fill="#2C2C2A" text-anchor="start" >Go and get the hoop back (a short</text>
+<text x="1058" y="929" font-size="12" fill="#2C2C2A" text-anchor="start" >fight). Or the post forges a spare</text>
+<text x="1058" y="946" font-size="12" fill="#2C2C2A" text-anchor="start" >after a few minutes. *A fail by</text>
+<text x="1058" y="963" font-size="12" fill="#2C2C2A" text-anchor="start" >design: it gives raids a real goal.</text>
+<path d="M1086,676 L1323,676" fill="none" stroke="#D85A30" stroke-width="11" opacity="0.28" stroke-linejoin="round"/>
+<path d="M1086,676 L1323,676" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linejoin="round"/>
+<rect x="1063" y="668.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="1065" y1="676" x2="1087" y2="676" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="1320" y="668.0" width="26" height="16" rx="3" fill="#D3CFC2" stroke="#3F3E3A" stroke-width="1.2"/>
+<line x1="1322" y1="676" x2="1344" y2="676" stroke="#2C2C2A" stroke-width="2"/>
+<g fill="#5F5E5A"><polygon points="1186,670 1214,666 1221,684 1191,688"/></g>
+<circle cx="1236" cy="696" r="7" fill="none" stroke="#D85A30" stroke-width="3"/>
+<text x="1250" y="700" font-size="11" fill="#E24B4A" text-anchor="start" font-weight="bold">dropped hoop</text>
+<rect x="1102" y="671" width="28" height="10" rx="2" fill="#5F5E5A" transform="rotate(0 1116 676)"/>
+<g stroke="#E24B4A" stroke-width="3" stroke-linecap="round"><line x1="1109" y1="649" x2="1123" y2="663"/><line x1="1123" y1="649" x2="1109" y2="663"/></g>
+<circle cx="1196" cy="626" r="5" fill="#2C2C2A"/>
+<circle cx="1224" cy="616" r="5" fill="#2C2C2A"/>
+<circle cx="1246" cy="638" r="5" fill="#2C2C2A"/>
+<circle cx="1174" cy="726" r="5" fill="#2C2C2A"/>
+<circle cx="1261" cy="726" r="5" fill="#2C2C2A"/>
+</svg>

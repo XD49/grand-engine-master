@@ -36,6 +36,8 @@ namespace GrandEngine
         public bool Pouncing => r.Pouncing;
         public bool Stuck => r.Stuck;
         public void Hit(float dmg, Vector3 dir) => r.Hit(dmg, dir);
+        // the gun: with the hit point (Knocker v2 armour zones). False = it bounced (no damage).
+        public bool HitAt(float dmg, Vector3 dir, Vector3 at) { if (r.v2) return r.HitV2(dmg, dir, at); r.Hit(dmg, dir); return true; }
         public void Retreat() => r.Retreat();
         public void Kill(bool strike) => r.Kill(strike);
         public void OnSmash() => r.Smash(); // the smash clip's hit frame

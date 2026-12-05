@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v05_frame_29_S2-17_firewall.png",
+"item": "29",
+"beat": "S2.17 The Still under the wall",
+"cap": "Spall stone under the Firewall; the warding stones.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_30_S2-18_rimstack.png",
+"item": "30",
+"beat": "S2.18 The rim Stack",
+"cap": "Nests in the rock; the dead lift inside.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_31_S2-19_climbout.png",
+"item": "31",
+"beat": "S2.19 The climb-out",
+"cap": "The Smoke on every horizon; the plume small below.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_31a_S3-1_wallwakes.png",
+"item": "31a",
+"beat": "S3.1 The wall wakes",
+"cap": "Niche after niche of cold white lamps.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v07_frame_32_S3-3_geartown.png",
+"item": "32",
+"beat": "S3.3 The empty towns",
+"cap": "Human-size doors; nobody ever lived there.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/enemies/en_v02_04_swarf_train_A.png",
+"item": "33",
+"beat": "S3.5-S3.6 Swarf behind the train",
+"cap": "The carpet pours after the train; the Master on the roof.",
+"tag": "PLAYING"
+}
+]

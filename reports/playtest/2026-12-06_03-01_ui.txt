@@ -1,0 +1,12 @@
+1_walk: state Idle, Running False, Seated False, InReach True, RevGauge.Shown False, hotbarK 1.00, relic Off, fight False, stage Off
+2_tab: state Idle, Running False, Seated False, InReach True, RevGauge.Shown False, hotbarK 1.00, relic Off, fight False, stage Off
+3_tech: state Idle, Running False, Seated False, InReach True, RevGauge.Shown False, hotbarK 1.00, relic Off, fight False, stage Off
+4_engine_window: state Idle, Running False, Seated False, InReach True, RevGauge.Shown False, hotbarK 1.00, relic Off, fight False, stage Off
+5_lit_seated: state Burning, Running True, Seated True, InReach True, RevGauge.Shown True, hotbarK 0.00, relic Rev, fight False, stage Base
+  after Esc: state Burning, Running True, Seated False, InReach True, RevGauge.Shown True, hotbarK 0.00, relic Off, fight False, stage Base
+6_lit_walk_away: state Burning, Running True, Seated False, InReach False, RevGauge.Shown True, hotbarK 0.00, relic Off, fight False, stage Base
+7_raid: state Burning, Running True, Seated False, InReach False, RevGauge.Shown False, hotbarK 0.00, relic Off, fight True, stage Base
+8_raid_later: state Burning, Running True, Seated False, InReach False, RevGauge.Shown False, hotbarK 0.00, relic Off, fight True, stage Base
+9_stall: state Idle, Running False, Seated False, InReach True, RevGauge.Shown False, hotbarK 1.00, relic Off, fight False, stage Cold
+10_crank: state Idle, Running False, Seated False, InReach True, RevGauge.Shown False, hotbarK 1.00, relic Off, fight False, stage Cold
+needsCrank True

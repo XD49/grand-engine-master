@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v05_frame_07_S1-1_forest.png",
+"item": 7,
+"beat": "S1.1 The forest",
+"cap": "Trees turn into humming metal rods: the Stems.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_08_S1-2_ruin.png",
+"item": 8,
+"beat": "S1.2 The thing in the forest",
+"cap": "A cold machine bigger than the town; the lever box.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_09_S1-3_flask.png",
+"item": 9,
+"beat": "S1.3 The flask",
+"cap": "Pour the flask, crank, find the rhythm; something answers.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_10_S1-4_meltline.png",
+"item": 10,
+"beat": "S1.4-S1.5 It roars / pulls back",
+"cap": "The melt line runs out through the Stems, then frost crawls back.",
+"tag": "CUTSCENE"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_11_S1-6_yard.png",
+"item": 11,
+"beat": "S1.6-S1.10 Coal, drill, shaft",
+"cap": "Ring edge = build area; a heat shaft thaws a strip; past it a drill freezes.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_12_S1-11_lamps.png",
+"item": 12,
+"beat": "S1.11 The roar was heard",
+"cap": "Lamps kneel in the Skirt's fog (5 s, you can shoot); then the rush.",
+"tag": "MIXED"
+}
+]

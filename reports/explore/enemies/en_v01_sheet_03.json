@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/enemies/en_v01_08_tender_line.png",
+"item": "7",
+"beat": "Tender",
+"cap": "Crosses the Line ahead of the stopped train; Siphons trail it.",
+"tag": "DUTY"
+},
+{
+"file": "reports/explore/enemies/en_v01_09_hand_niche.png",
+"item": "8",
+"beat": "Hand",
+"cap": "Curled cold in a Gasket niche; the first warmth reaches it.",
+"tag": "DUTY"
+},
+{
+"file": "reports/explore/enemies/en_v01_04b_swarf_train_B.png",
+"item": "3b",
+"beat": "Swarf - KEY FRAME B",
+"cap": "Same beat from high behind: the carpet races the train.",
+"tag": "KEY"
+},
+{
+"file": "reports/explore/enemies/en_v01_10_chokes.png",
+"item": "N",
+"beat": "Chokes (Great Grille)",
+"cap": "Ride the wind and clamp over warm openings. Frost blue.",
+"tag": "THUMB"
+},
+{
+"file": "reports/explore/enemies/en_v01_11_tappets.png",
+"item": "E",
+"beat": "Tappets (Crushed Gate)",
+"cap": "Drop from worn wall niches in rhythm. No light.",
+"tag": "THUMB"
+},
+{
+"file": "reports/explore/enemies/en_v01_12_baffles.png",
+"item": "W",
+"beat": "Baffles (Stack Field)",
+"cap": "Louvred shapes in the haze; the smoke bends to them. No light.",
+"tag": "THUMB"
+}
+]

@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/storyboard/v05_frame_31_S2-19_climbout.png",
+"item": 31,
+"beat": "S2.19 The climb-out",
+"cap": "Up through the rim: the Smoke on every horizon; the home bowl below.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_49_F2_fourfaces.png",
+"item": 49,
+"beat": "S4.16 / F2 The four faces",
+"cap": "The Fittings up; all four faces burning, the walls manned.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_50_L1_carving.png",
+"item": 50,
+"beat": "L1 The fresh carving",
+"cap": "Your gauge drawn in stone; one figure alone at a lever.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_F1_burn.png",
+"item": "F1",
+"beat": "The burn",
+"cap": "Rev and shift at the lever; everyone fights on the walls.",
+"tag": "PLAYING"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_F2_facedark.png",
+"item": "F2",
+"beat": "A face falls",
+"cap": "One face frosts over and goes dark. You can't leave the lever.",
+"tag": "MIXED"
+},
+{
+"file": "reports/explore/storyboard/v05_frame_F3_crank.png",
+"item": "F3",
+"beat": "The brother's crank",
+"cap": "He cranks the dead face back; the old CLANK under the roar.",
+"tag": "MIXED"
+}
+]

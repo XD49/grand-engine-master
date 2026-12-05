@@ -1,0 +1,23 @@
+[
+{
+"file": "reports/explore/enemies/en_v01_10_chokes.png",
+"item": "N",
+"beat": "Curfews (Great Grille)",
+"cap": "Ride the wind and clamp over warm openings. Frost blue.",
+"tag": "THUMB"
+},
+{
+"file": "reports/explore/enemies/en_v01_11_tappets.png",
+"item": "E",
+"beat": "Porters (Crushed Gate)",
+"cap": "Drop from worn wall niches in rhythm. No light.",
+"tag": "THUMB"
+},
+{
+"file": "reports/explore/enemies/en_v01_12_baffles.png",
+"item": "W",
+"beat": "Mutes (Stack Field)",
+"cap": "Louvred shapes in the haze; the smoke bends to them. No light.",
+"tag": "THUMB"
+}
+]

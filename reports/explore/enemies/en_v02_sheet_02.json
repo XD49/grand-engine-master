@@ -1,0 +1,44 @@
+[
+{
+"file": "reports/explore/enemies/en_v01_02_siphon_kneel.png",
+"item": "1",
+"beat": "Siphon",
+"cap": "A lamp-line kneels at a Wake before taking. Amber lanterns only.",
+"tag": "DUTY"
+},
+{
+"file": "reports/explore/enemies/en_v02_03_kindler_hunt.png",
+"item": "2",
+"beat": "Kindler",
+"cap": "A lean hound; runs down a straggler Siphon, its lantern goes out. Orange-white fins.",
+"tag": "DUTY"
+},
+{
+"file": "reports/explore/enemies/en_v02_04_swarf_train_A.png",
+"item": "3",
+"beat": "Swarf - KEY FRAME A",
+"cap": "A rolling carpet of shavings rises behind the train; the Master on the roof.",
+"tag": "KEY"
+},
+{
+"file": "reports/explore/enemies/en_v02_04b_swarf_train_B.png",
+"item": "3b",
+"beat": "Swarf - KEY FRAME B",
+"cap": "Same beat from high behind: the carpet races the train. Blue-white sparks.",
+"tag": "KEY"
+},
+{
+"file": "reports/explore/enemies/en_v02_05_whistle_call.png",
+"item": "4",
+"beat": "Whistle",
+"cap": "Plants and screams; the dormant carpet lifts and streams to it. White steam.",
+"tag": "DUTY"
+},
+{
+"file": "reports/explore/enemies/en_v01_06_knocker_bowl.png",
+"item": "5",
+"beat": "Knocker",
+"cap": "Strikes its warm stone; the stone beaten into a bowl, holed through.",
+"tag": "DUTY"
+}
+]
