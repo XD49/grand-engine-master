@@ -7,7 +7,7 @@
 - roadmap v06 (it wins on conflicts);
 - `GM - Who the Siphons are v01` (option C);
 - `Mechanist - Lore whole picture v0`;
-- the locked looks for Knocker A, Siphon A and Glowplug A (kept wherever they fit).
+- the locked looks for Knocker A, Siphon A and Kindler A (kept wherever they fit).
 
 Systems checks the fun and the numbers (§6).
 
@@ -51,16 +51,16 @@ Systems checks the fun and the numbers (§6).
 | Heat source | What it is | Who comes |
 |---|---|---|
 | **Wakes** | a stalled god's last heat leaking up through the ice | Siphons fill sacks; a Knocker settles after 30 min; the Tender drains them |
-| **Sumps** | a burst god-fragment the Siphons keep feeding, their shrine | Siphons, Glowplugs bedding in its warmth, Swarf carpets, Whistles |
+| **Sumps** | a burst god-fragment the Siphons keep feeding, their shrine | Siphons, Kindlers bedding in its warmth, Swarf carpets, Whistles |
 | **Falls** | a **flyweight** thrown by the Governor after a loud night (see §4) | the Founder comes to recast it; Siphons strip it |
 | **Warm old stones** (Stacks, seals, vaults) | Ancient heat stored in stone | Knockers, striking time |
 | **Your engine** | the new fire | everyone |
 
 **What feeds on what:**
 - **Siphons** carry fuel to the Sumps. **Therefore** Sumps grow warm.
-  - **Therefore** Glowplugs bed there.
+  - **Therefore** Kindlers bed there.
   - **Therefore** Swarf gather there.
-- **Glowplugs eat pilot flames.** They hunt stray Siphons for the flame in their lantern, and they hunt you for the heat in your body.
+- **Kindlers eat pilot flames.** They hunt stray Siphons for the flame in their lantern, and they hunt you for the heat in your body.
 - **Swarf strip dead metal.** Every corpse in the snow is a rust-carpet a day later.
 - **The Founder eats the dead.** It recasts wrecks, Siphon husks and Falls into Bronze in its belly, then carries it down into the Deep.
 - **Knockers keep time.** They strike anything that breaks the beat, including Siphons that stumble into their ring.
@@ -69,14 +69,14 @@ Systems checks the fun and the numbers (§6).
 
 **What you can watch from cover, with no raid running:**
 - a Siphon lamp-line walking to a Sump and kneeling at a Wake on the way;
-- a Glowplug running down a straggler and its lamp going out;
+- a Kindler running down a straggler and its lamp going out;
 - two Knockers on far stones striking in turn at dusk;
 - a Swarf carpet rising like rust in the wind when a sack of fuel goes by;
 - the Founder pouring slag over a Fall crater;
 - the Tender's hill moving across the Spall Fields at the edge of the fog.
 
 **Why it's fun:** the ecosystem gives tactics.
-- Lead Glowplugs onto a Siphon line.
+- Lead Kindlers onto a Siphon line.
 - Break a Knocker's beat to pull it onto raiders.
 - Use the Founder's path to clear a Sump.
 - Cross a Swarf field only when it's cold.
@@ -107,14 +107,14 @@ Systems checks the fun and the numbers (§6).
   - **Reads as:** a long shovel-arm, a scrape-then-whoosh, a red-hot coal arcing in the fog.
   - **Fight role:** ranged; it breaks walls and makes you leave cover. **Rare:** raids from step 4 only (Systems), because our horde is a melee flood.
 
-### The Glowplug — the hunter (igniter family)
+### The Kindler — the hunter (igniter family; was the Kindler)
 - **Duty:** carry the flame that lit the gods.
 - **Now:** there's nothing left to light. **Therefore** it seeks the brightest heat it can reach: Siphon lanterns, and you. The Master is the warmest thing outside the engine.
-  - **"Siphons want your fuel. Glowplugs want your heat."** (locked)
-- **Story:** round a Glowplug bed in a Sump lie dozens of dead lanterns, each one snuffed.
+  - **"Siphons want your fuel. Kindlers want your heat."** (the locked line, with the new name)
+- **Story:** round a Kindler bed in a Sump lie dozens of dead lanterns, each one snuffed.
 - **Lives:** curled in Sump warmth; it hunts in pairs along the lamp-lines.
 - **Wants:** you. It leaps, clings and drains your body heat (the COLD timer drops while it holds you).
-- **Reads as:** a low wolf with fins on its spine (Glowplug A, locked); a rising element-whine as it heats; its spine fins glow **orange-white** when it locks on.
+- **Reads as:** a low wolf with fins on its spine (the locked Glowplug A look); a rising element-whine as it heats; its spine fins glow **orange-white** when it locks on.
 - **Fight role:** fast flanker (the Helldivers Hunter). It punishes standing still.
 
 ### The Swarf — the swarm (cleaner family)
@@ -174,6 +174,12 @@ Systems checks the fun and the numbers (§6).
   - 1 Bronze each (v06 Bronze rule unchanged).
 
 ### The arm-end servants (same ecosystem, one per land)
+**Names (the naming rule: the job, not the part). GM pick first, then the other options:**
+- Chokes → **the Curfews**: they covered the god's fire every night ("curfew" was the old rite of covering the fire). Other options: the Closers, the Sealers.
+- Tappets → **the Porters**: the keepers of the gate. Other options: the Gatekeepers, the Keepers.
+- Baffles → **the Mutes**: the silent attendants, like the hired silent mourners of old. Other options: the Hushers, the Stillers.
+- The table below still uses the old names until the director picks.
+
 | End | Servant | Duty, now | Story | Reads as | Fight role |
 |---|---|---|---|---|---|
 | **N, the Great Grille** (intake; hold a warm road into the wind) | **the Chokes** | They shut the god's intake every night. They still clamp onto any warm opening to smother it. | The Grille's bars are crusted shut with them, layer on layer. | flat frost-plated crabs riding the wind; a clank-and-hiss; **frost blue** | they ride the wind onto your road's heaters and smother them. Pry them off and protect the heat (tug-of-war) |
@@ -205,6 +211,7 @@ Systems checks the fun and the numbers (§6).
   - After a loud night, it throws a **flyweight** into the bowl: **that is a Fall**.
   - At the red line, it is there.
 - **Story:** the Falls' Castings are all the same shape: a governor's weight, ancient, numbered.
+- **The name:** the player only ever calls it **the Witness**. **The Governor** is the truth, learned late.
 - **Seen:** heard at P5, the climb-out and the third stroke; **seen once**, F4, as a silhouette only (option A).
 - **Fight role:** none. It is the judge of the last input.
 
@@ -218,31 +225,32 @@ Systems checks the fun and the numbers (§6).
 5. **S3.5:** the Tender crosses the Line, and at night passes under the lake ice beneath the train (Deep tell 2 becomes this shadow; new storyboard **33b**; #33a's caption changes).
 6. **S3.6:** the ambush on the line becomes **the Swarf rising behind the train** at chase stretches near Wakes and Sumps (Systems' train-chase spec; it's not a raid, so "raids ignore trains" holds). Storyboard #33 caption.
 7. **S4.7:** each end names its servant (Chokes, Tappets, Ladles, Baffles). The plays are unchanged.
-8. **Lore only:**
+8. **The Glowplug is renamed the Kindler** (the director's naming rule: every name is the job it did in the Rite).
+9. **Lore only:**
    - Falls are flyweights;
    - the Witness is the Governor;
    - Knockers are Ancient-built (old lore said Siphons built them round stolen pistons).
-9. **W1/A1:** only if an ending other than v06's is picked (§7).
+10. **W1/A1:** only if an ending other than v06's is picked (§7).
 
 ## 6. Systems' fun check: done (`Systems - Enemy roles v01.md`)
 - Taken: the heat rule, the Titan's body and parts fight, the colossal danger window, the train chase, the Whistle without amber, the Stoker rare from raid step 4.
 - All v06 numbers kept: Knocker drops 2/3/1, the Old Knocker, the Pry bar ladder, the Bronze rule (surface 4 at most, the Deep at least 2).
 - **Systems' numbers (fun check, second message):**
-  - **Raid ladder:** step 1 Siphons; step 2 + Glowplug pairs; step 3 + a Whistle with Swarf, + 1 Knocker; step 4 + Stokers (2 at most); step 5 + the Old Knocker.
-  - **Glowplug escape:** the cling drains the COLD timer 4× and does 5 dmg/s; break free with a roll or melee within 1.5 s, or 15 damage to it.
+  - **Raid ladder:** step 1 Siphons; step 2 + Kindler pairs; step 3 + a Whistle with Swarf, + 1 Knocker; step 4 + Stokers (2 at most); step 5 + the Old Knocker.
+  - **Kindler escape:** the cling drains the COLD timer 4× and does 5 dmg/s; break free with a roll or melee within 1.5 s, or 15 damage to it.
   - **Swarf:** wake at 15 m from heat, ~40 m when a Whistle blows; at most ~60 live; 4 dmg a bite. A dead Whistle puts them dormant again in 3 s.
   - **Stoker:** fire pools last 3 s at most, so they never read as the Founder's slag.
   - **The Founder never raids inside Home's walls before S3.12**; it eats outposts and Falls.
   - **Chokes:** at most 6 at a time, shoot them in the wind or pry for 1.5 s; a heater smothers in 8 s. **Tappets:** a drop every 1.2 s, 10% faster each cycle. **The Tender:** a 5 s ground-shake before its warm path kills.
-  - **Infighting:** only two cases (Knockers hit Siphons in their ring; Glowplugs hunt Siphon lanterns), to keep the AI cost down.
+  - **Infighting:** only two cases (Knockers hit Siphons in their ring; Kindlers hunt Siphon lanterns), to keep the AI cost down.
 - **Added from Systems' gap list:**
   - **Deep Knockers:** the timers below, striking the dead gods' stones in the dark. The same model and fight as the Knocker, so the Deep has a hunter besides the Ladles and the Swarf.
   - **The Founder must never look like the Tender:** claws and a glowing belly vs a long, low slag back.
 - **Going dark (Systems, settled):**
   - **Dark** means your lamp is off. You can walk, but sprinting or shooting relights your heat. The COLD timer drains 1.5× while you're dark.
-  - **Dark and still** (crouched 3 s): Glowplugs lose you beyond 8 m, search for 10 s, then move on. Swarf don't wake for you, though a Whistle still wakes them.
+  - **Dark and still** (crouched 3 s): Kindlers lose you beyond 8 m, search for 10 s, then move on. Swarf don't wake for you, though a Whistle still wakes them.
   - There is no cap: the COLD timer is the limit, and if you hide too long you freeze.
-  - Going dark doesn't free you from a Glowplug that is already clinging; that needs the break-free.
+  - Going dark doesn't free you from a Kindler that is already clinging; that needs the break-free.
 
 ---
 
