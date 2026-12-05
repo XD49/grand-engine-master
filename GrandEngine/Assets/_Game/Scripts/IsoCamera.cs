@@ -57,9 +57,60 @@ namespace GrandEngine
         public static void Kick(float amount) { if (I) I.kick = Mathf.Max(I.kick, amount); }
         public static void Rumble(float amount) { if (I) I.rumble = Mathf.Max(I.rumble, amount); }
 
+        // C5 spike (coder1/c5-dolly-spike): the view switch as a dolly zoom. Knob cam_dolly 1 = on, 0 = today's switch; F6 flips it
+        // in play to compare. Going third -> iso: the lens narrows to cam_dolly_fov while the camera pulls back so the frame stays
+        // the same, and it travels to the iso angle; the last cam_dolly_flat of the move blends that narrow perspective into the
+        // ortho iso view. Iso -> third is the same path backwards. Times and the lens end are knobs (cam_dolly_*).
+        public static int DollyOverride = -1; // F6: -1 = the knob, 0/1 = forced
+        public static bool DollyOn => DollyOverride >= 0 ? DollyOverride == 1 : Knobs.GetI("cam_dolly", 1) == 1;
+        float dollyK = 1f, thirdFov = 60f; bool customProj;
+        void NoCustomProj() { if (customProj) { cam.ResetProjectionMatrix(); customProj = false; } }
+        static Matrix4x4 Mix(Matrix4x4 a, Matrix4x4 b, float t) { var m = new Matrix4x4(); for (int i = 0; i < 16; i++) m[i] = Mathf.Lerp(a[i], b[i], t); return m; }
+
+        void DollyView(Quaternion isoRot, Vector3 jitter)
+        {
+            dollyK = Mathf.MoveTowards(dollyK, Third ? 1f : 0f, Time.unscaledDeltaTime / Mathf.Max(0.05f, Knobs.Get("cam_dolly_s", 1.1f)));
+            if (dollyK <= 0f || !target) { cam.orthographic = true; NoCustomProj(); return; }
+            float fk = Mathf.SmoothStep(0f, 1f, dollyK);
+            float ortho = cam.orthographicSize;
+            thirdFov = Mathf.Lerp(thirdFov, Fight.Aiming ? 42f : 60f, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
+            // the third-person pose (as FightView): pivot over the right shoulder, the camera dist behind it
+            var frot = Quaternion.Euler(Fight.Pitch, Fight.Yaw, 0f);
+            var pivot = target.position + Vector3.up * 1.6f + frot * Vector3.right * 1.0f;
+            float dist = Fight.Aiming ? 2.2f : 3.8f;
+            var back = -(frot * Vector3.forward);
+            int mask = ~((1 << Layers.Player) | (1 << Layers.Debris) | (1 << Layers.Wall));
+            if (Physics.SphereCast(target.position + Vector3.up * 1.6f, 0.25f, (pivot + back * dist - (target.position + Vector3.up * 1.6f)).normalized, out var hit, dist + 0.6f, mask, QueryTriggerInteraction.Ignore)) dist = Mathf.Max(0.5f, hit.distance - 0.1f);
+            // u: 0 = narrow lens at the iso frame, 1 = the third-person camera. The lens moves in log(tan) space, so the
+            // zoom speed looks even; the frame (centre, angle, half height) moves with it, and the distance keeps the frame.
+            float flat = Mathf.Clamp(Knobs.Get("cam_dolly_flat", 0.2f), 0.01f, 0.9f);
+            float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((fk - flat) / (1f - flat)));
+            float t0 = Mathf.Tan(Mathf.Clamp(Knobs.Get("cam_dolly_fov", 9f), 1f, 60f) * 0.5f * Mathf.Deg2Rad), t1 = Mathf.Tan(thirdFov * 0.5f * Mathf.Deg2Rad);
+            float tv = Mathf.Exp(Mathf.Lerp(Mathf.Log(t0), Mathf.Log(t1), u));
+            float h = Mathf.Exp(Mathf.Lerp(Mathf.Log(ortho), Mathf.Log(dist * t1), u));
+            var centre = Vector3.Lerp(focus, pivot, u);
+            var r = Quaternion.Slerp(isoRot, frot, u);
+            cam.orthographic = false;
+            cam.fieldOfView = 2f * Mathf.Atan(tv) * Mathf.Rad2Deg;
+            transform.rotation = r;
+            transform.position = centre - r * Vector3.forward * (h / tv) + r * jitter * ShakeFight;
+            DollyDist = h / tv;
+            if (fk < flat)
+            {
+                // the last bit: blend the narrow perspective into the ortho iso projection (same frame, so it can't be seen)
+                float a = Mathf.SmoothStep(0f, 1f, fk / flat), asp = cam.aspect, n = cam.nearClipPlane, f = cam.farClipPlane;
+                cam.projectionMatrix = Mix(Matrix4x4.Ortho(-ortho * asp, ortho * asp, -ortho, ortho, n, f), Matrix4x4.Perspective(cam.fieldOfView, asp, n, f), a);
+                customProj = true;
+            }
+            else NoCustomProj();
+        }
+        public static float DollyDist; // the camera's distance from the frame centre now (the spike's limit readout)
+
         // v8 slice 2: Fight mode swoops from the iso view down to over the Diver's right shoulder (perspective).
         void FightView(Quaternion isoRot, Vector3 jitter)
         {
+            if (DollyOn) { DollyView(isoRot, jitter); return; }
+            NoCustomProj(); dollyK = Fight.Blend;
             float fb = Fight.Blend;
             if (fb <= 0f || !target) { cam.orthographic = true; return; }
             float fk = Mathf.SmoothStep(0f, 1f, fb);
@@ -188,6 +239,8 @@ namespace GrandEngine
         void LateUpdate()
         {
             if (In.Down(K.Build) && Engineer.I && !(Shift.I && Shift.I.Modal) && !Hud.Typing && rp == RelicPhase.Off) SetMode(Third ? ViewMode.Build : ViewMode.Third);
+            var kb = UnityEngine.InputSystem.Keyboard.current; // C5 spike: F6 flips the dolly switch on/off to compare
+            if (kb != null && kb.f6Key.wasPressedThisFrame && !Hud.Typing) { DollyOverride = DollyOn ? 0 : 1; EngineCore.I?.Flash?.Invoke(DollyOn ? "VIEW SWITCH: DOLLY ZOOM" : "VIEW SWITCH: TODAY'S", new Color(0.6f, 0.85f, 1f)); }
             if (In.Down(K.RotLeft)) yawTarget -= 90f;
             if (In.Down(K.RotRight)) yawTarget += 90f;
             yaw = Mathf.MoveTowardsAngle(yaw, yawTarget, 360f * Time.deltaTime);

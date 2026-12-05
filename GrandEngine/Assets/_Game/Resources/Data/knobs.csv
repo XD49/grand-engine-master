@@ -434,3 +434,7 @@ fight_knocker_model,1,"Knocker A: 1 = the live Knocker uses the animated Knocker
 fight_knocker_model_m,2.2,"Knocker A: model height in m (authored ~5.4 m; the collider stays 1.6 x 2 x 1.4)"
 fight_knocker_smash_sync,1,"Knocker A: 1 = the smash clip is sped up so its hit frame lands at the end of fight_knocker_windup_s; 0 = the clip plays at 1x and its hit frame (1.0 s) decides"
 fight_knocker_walk_clip_ms,1.8,"Knocker A: ground speed the walk clip is authored for, m/s (the clip speeds up to match)"
+cam_dolly,1,"C5 spike: 1 = the view switch is a dolly zoom (lens narrows, camera pulls back, then blends into iso); 0 = today's switch. F6 flips it in play"
+cam_dolly_fov,9,"C5 spike: the narrowest lens (vertical degrees) the dolly reaches before it blends into iso. 9 = ~130 m back at the default zoom"
+cam_dolly_flat,0.2,"C5 spike: the share of the move (iso end) spent blending the narrow perspective into the ortho iso view"
+cam_dolly_s,1.1,"C5 spike: seconds for the whole switch, either way (today's switch is 0.6)"
