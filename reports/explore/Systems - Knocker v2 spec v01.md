@@ -1,4 +1,5 @@
-# Knocker v2 spec v01 (PROPOSED): the Charger feel
+# Knocker v2 spec v01 (APPROVED FOR NOW, 5 Dec 15:08): the Charger feel
+> **Director, 5 Dec 15:08:** yes for now, may change later. Approved: the charge tell 0.6 -> 0.8 s, and this spec replaces World Book ch5's M1 Knocker numbers (hp 40, front x0.25, charge 30 at 6 m/s). Placement in the progression stays parked.
 Systems, Sat 5 Dec. Brief: the Lead, approved by the director: "make the Knocker as scary as the Helldivers 2 Charger". **Mechanics only.** The director designs the final look, so the shape here is only what the mechanics need.
 - **Blocking sheet + charge cycle (live):** `ArtSource/Board/Fight/knocker_v2_blocking.html` has front, side and top views in metres, the armour zones, the collider, Art's parts table, and an animated top-down charge cycle.
 - **Kept from the World Book (ch5):** ~5 m tall, one giant hammer arm on its right, a small claw on its left, a riveted front plate, a bare back with the sack, one light (the red slit), danger red `#FF3B2E`, every step a deep knock.

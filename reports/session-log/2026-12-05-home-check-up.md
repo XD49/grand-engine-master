@@ -69,3 +69,7 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - How turrets get fed (Factorio-style ammo feed, power drawn from the Engine, or other) waits for the whole storyline plan; the story shapes the mechanic. The clip feed stays for now.
 - The director asked to note the world-building/storytelling gaps. Added as open items 21-24 in reports/Lead - Game plan from the story v01 (DRAFT).md.
 - Systems swarm v02 (Defend me living shield, §6 parked) committed 7a7dc126.
+
+## 15:08 Knocker v2 approved for now
+- Yes for now (may change later): the charge tell goes 0.6 -> 0.8 s, and Knocker v2 spec v01 replaces World Book ch5's M1 numbers. Placement stays parked. Not briefed to a coder yet (Coder 2 is on the swarm first).
+- Systems swarm page + turn knob: 9d6b48b7, 0dcbb1ef.
