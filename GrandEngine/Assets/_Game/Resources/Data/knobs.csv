@@ -498,7 +498,7 @@ jump_crank_timing_mult,1.7,"Hand crank: a tap within the window after a chuff gi
 jump_crank_window_s,0.16,"Hand crank: seconds after a chuff that count as in time"
 jump_crank_bleed,0.04,"Hand crank: spin lost per second (x (1 + 2 x spin))"
 jump_crank_catch,0.6,"Hand crank: spin needed at a chuff to catch"
-jump_crank_catch_odds,0.65,"Hand crank: chance a fast-enough chuff catches (hidden; else it sputters)"
+jump_crank_catch_odds,1,"Hand crank: chance a fast-enough chuff catches (1 = skill, no dice; Lead 12-05)"
 jump_crank_rpm,120,"Hand crank: shaft rpm at spin 1 (one chuff per 720 degrees)"
 jump_integrity,10,"Hand crank at integrity 0 (dark): the integrity a catch gives back"
 smelt_wall_h,100,"Smelter rev 4: the wall (100% speed); past it even a perfect shift adds stress"
