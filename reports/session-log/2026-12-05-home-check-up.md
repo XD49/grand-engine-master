@@ -442,3 +442,4 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - 18:40 GM + Systems settled the red-line choice: a 10 s window after the bar fills, in which nothing can stall, to stop or push past. Final push v02 updated; committed.
 - CLOCK FIX: the entries above labelled 13:10-18:40 were written on Sat 5 Dec ~20:00 to Sun 6 Dec ~01:40 real Bangkok time; the labels are wrong, the order is right.
 - 01:45 (real, Sun 6 Dec) DIRECTOR working rules: the roadmap is the creative spine; the team runs without them; decisions as Approval Board cards via the PA; ask the PA for the schedule often; tokens to ~100% at reset, watch Fable. Home PC must be paused and closed for ~15:00 today (30 min warning). Usage now: weekly 27%, Fable 5%, 5d20h to reset; Lead context 72%.
+- 01:55 PA replied with the director's slots: Sun decision batch 13:00-13:30, home PC paused 15:00 to ~22:00, Mon none until late, Tue ~19:30. Saved in memory week-plan-5-11-dec.
