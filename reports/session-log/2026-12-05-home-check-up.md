@@ -55,3 +55,5 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - **Still waiting on him:** ladder; Swarmlings try (F4); new way to plan; game plan ★; GM/LD picks; turret pads card; C5 dolly try.
 
 ## 13:47 Ladder LOCKED: safe 75 / red entry 80 (the star option) + the three exploit fixes. Objectives page v1796453023-b690. Systems: rev 5; Coder 1: knobs after catch_odds.
+
+## 13:49 Phase 2 picks LOCKED: turret build 50 bars (Factorio), Charge forge parked for tier 2, research needs a Lab + keys per unit. Spec rev 5.1 391dad8b. Objectives page v1796453338-d43b. Director trying Swarmlings on the desktop (F4).
