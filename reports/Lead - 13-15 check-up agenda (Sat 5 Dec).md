@@ -80,3 +80,9 @@ Start with the 7 starred questions that unblock the most:
   - Swarm run-up 150 m â˜… (you can now feel 75 vs 150 in F4)
   - B2 field 128 m â˜…
 - **FYI:** B1 option (a): a Lab is needed only once "labs" is researched.
+
+## 6. C5 camera switch spike (try it, no decision needed yet)
+- Branch coder1/c5-dolly-spike, editor open in GE-c5. Press Play; F6 flips the dolly vs today's switch.
+- The lens narrows 60° -> 9° while pulling back (~127 m), then blends into iso over 1.1 s. No pop.
+- Limits: shadows go lighter for ~0.3 s; ~5° is the floor (the far clip); future fog must follow the frame.
+- Pick later: keep it (★) / today's switch. Tune the speed after your try.
