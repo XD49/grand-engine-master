@@ -394,8 +394,8 @@ namespace GrandEngine
             if (cu2 != null) plans.Add(new Plan { name = "second copper drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => true, act = () => ChestDrill(cu2) });
             var coal2 = VeinFor(OreType.Coal, false, coal);
             if (coal2 != null) plans.Add(new Plan { name = "second coal drill to a chest", kinds = new[] { BKind.Drill, BKind.Inserter, BKind.Chest }, ok = () => true, act = () => ChestDrill(coal2) });
-            plans.Add(ExtraDrill("third iron drill to a chest", OreType.Iron));
             plans.Add(new Plan { name = "a lab in the power field", kinds = new[] { BKind.Lab }, ok = () => Tech.Unlocked[(int)BKind.Lab] && Power.HeatR > 0f, act = () => Labs(1) }); // phase 2: research needs a lab (after the drills: bars build them now, bot20 14-33 starved)
+            plans.Add(ExtraDrill("third iron drill to a chest", OreType.Iron));
             plans.Add(new Plan { name = "second lab in the power field", kinds = new[] { BKind.Lab }, ok = () => Tech.Unlocked[(int)BKind.Lab], act = () => Labs(2) });
             // R1c: the tier-1 factory. Gears from engine bars, more iron, then circuits.
             plans.Add(new Plan { name = "gear assembler line", kinds = new[] { BKind.Inserter, BKind.Assembler, BKind.Belt, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Assembler] && Building.Live(outChest) && AsmLayout() != null, skip = () => Building.Live(outChest) && AsmLayout() == null, act = () => GearLine() });
