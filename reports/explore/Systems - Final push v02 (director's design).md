@@ -115,7 +115,7 @@ So the punishment is **time, then a costly retry**, never a reload. An early try
 - **F3:** the first Hand (the one with the scorched handprint) leaves its wall slot and cranks the dead face back. It cranks **in your rhythm, with your stalls (S1.3)**.
   - It takes ~60 s, and the face comes back at 50%, then rises to 100% over 30 s.
   - Its wall slot is empty meanwhile, so that wall leaks; you feel the loss in play.
-- **~5:30 (F6):** its crank slows and stops, and its lamp goes out (the 40 s cutscene plays **right after the E1 beam and before E2**, per Storyline v07; the push never stops for a cutscene).
+- **~30 s before the bar fills (F6):** its crank slows and stops, and its lamp goes out (the 40 s cutscene plays **right after the E1 beam and before E2**, per Storyline v07; the push never stops for a cutscene).
 - **If you lose a second face,** no one comes. You crank it yourself (10 s) and lose your multiplier while you do.
 
 ---
@@ -123,7 +123,7 @@ So the punishment is **time, then a costly retry**, never a reload. An early try
 ## 5. What we can test in the Fight Gym today
 **With today's code (no new code):**
 - **Rev + red + the hidden limit + push steps:** the engine is in the Gym. Measure how many steps a tester can hold, and how often they stall at steps 5-8.
-- **The round trip:** rev, run to the 25 m and 40 m posts, fight a pen spawn (Siphon / Glowplug-Kindler / Knocker ×5), and run back. Time it: the target is 40-60 s, inside the bonus timer.
+- **The round trip:** rev, run to the 25 m and 40 m posts, fight a pen spawn (Siphon / Kindler / Knocker ×5), and run back. Time it: the target is 40-60 s, inside the bonus timer.
 - **Swarm load:** the 300-500 Swarm arena benchmark, with the swarm master as a stand-in Whistle (kill the master: does the swarm scatter?).
 - **Fight at the lever:** spawn Kindler stand-ins at 12 m while revving. Can you do both?
 
