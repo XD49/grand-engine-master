@@ -234,6 +234,13 @@ namespace GrandEngine
         }
         // the labs are out of keys while research waits on them (then keys come before the next building)
         bool LabsStarved() => Lab.Working > 0 && (Tech.Active ?? NextResearch()) != null && Lab.Stock(OreType.Plug) + Lab.Stock(OreType.Cam) == 0 && En.CountOf(OreType.Plug) + En.CountOf(OreType.Cam) == 0;
+        // Lead 12-05: keep the labs topped up once there are keys: keys are crafted before a build saves its bars while lab stock + pocket is under a batch
+        bool LabsLow()
+        {
+            if (Lab.Working == 0 || (Tech.Active ?? NextResearch()) == null) return false;
+            foreach (var t in Lab.Packs) { var r = Craft.ForItem(t); if (r != null && r.On && KeysWanted(t) > En.CountOf(t)) return true; }
+            return false;
+        }
         int keysFed;
         bool FeedReady(out Lab lab, out OreType key)
         {
@@ -241,7 +248,7 @@ namespace GrandEngine
             foreach (var t in Lab.Packs)
             {
                 if (En.CountOf(t) == 0) continue;
-                if (En.CountOf(t) < KeysWanted(t) && Lab.Stock(t) > 0) continue; // a whole batch per trip, unless the labs ran dry
+                if (En.CountOf(t) < KeysWanted(t) && Lab.Stock(t) >= Knobs.GetI("bot_key_low", 4)) continue; // a whole batch per trip, unless the labs run low // a whole batch per trip, unless the labs ran dry
                 float bd = float.MaxValue;
                 foreach (var l in Lab.All) if (Building.Live(l) && l.Powered && l.Accepts(t)) { float d = (l.Centre - En.transform.position).sqrMagnitude; if (d < bd) { bd = d; lab = l; key = t; } }
                 if (lab != null) return true;
@@ -598,6 +605,8 @@ namespace GrandEngine
                     if (!clear) continue;
                     var tw = Grid.ToWorld(t); bool nearSpot = false; foreach (var s in keepOff) { var d = s - tw; d.y = 0; if (d.magnitude < keepM) nearSpot = true; }
                     if (nearSpot) continue;
+                    bool zoneOk = true; for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (Layout.ZoneSays(BKind.Lab, t + new Vector2Int(dx, dz)) != null) zoneOk = false;
+                    if (!zoneOk) continue; // bot20 15-03: the centre bay takes only low parts, all 3 lab clicks were refused
                     yield return Place(BKind.Lab, t, 0); placed++; x += 2;
                 }
             Note($"labs working: {Lab.Working}, research speed x{Tech.Speed:0.0}");
@@ -724,7 +733,7 @@ namespace GrandEngine
             // v8: a ready build plan comes before the next research (else research can eat the iron forever)
             var k0 = NeededKind();
             if (k0.HasValue && Craft.CanMake(Craft.For(k0.Value))) { Cmds.CraftAdd(Craft.For(k0.Value)); Status = "crafting " + k0.Value; return true; }
-            if (k0.HasValue && !RawOnly(Craft.For(k0.Value)) && !LabsStarved()) return false; // save the bars for the build (unless the labs sit empty); Gather() fetches what it needs
+            if (k0.HasValue && !RawOnly(Craft.For(k0.Value)) && !LabsLow()) return false; // save the bars for the build (unless the labs sit empty); Gather() fetches what it needs
             // a raw-ore build (drill, inserter, chest, belt) doesn't share inputs with research (gears, bars): research crafts on meanwhile
             // phase 2: research keys (plugs, cams), a batch at a time; the labs take them, never the pockets
             foreach (var t in Lab.Packs)
