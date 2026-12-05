@@ -137,3 +137,4 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 
 ## 16:08 Knocker spec v02 (Systems fda3d19a)
 - Punish window back to 2.4 s: overshoot_brake 13, stumble_s 1.4. The spec now uses Coder 2's knob names. Knobs sent to Coder 2 (with the turret test); QA re-checks the window on the new sha. Systems matches the blocking sheet to v02.
+- 16:1x Systems: blocking sheet matched to v02 (995b2bf8). Systems is free.
