@@ -40,7 +40,9 @@ namespace GrandEngine
         public bool Running => State == EngineState.Burning || State == EngineState.Spooling;
         public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * Omens.BlastMult * EngineTree.BlastMult;
         // v6.6: tells follow the true limit: 0.75 at the edge of the red, 1.0 at the limit. Honest, never faked.
-        public float Tell => Running && InRed ? 0.75f + 0.25f * Closeness : 0.75f * Heat / Mathf.Max(1f, RedStart);
+        // smelter rev 4: the tells follow the stress only, never the heat (0.4 calm .. 1.1 full)
+        public float Tell => Continuous ? (Running ? 0.4f + 0.7f * EngineStress : 0f)
+            : Running && InRed ? 0.75f + 0.25f * Closeness : 0.75f * Heat / Mathf.Max(1f, RedStart);
         public float StepPop => View != null ? View.StepPop : 0f; // +3: a view pop (EngineView)
         public bool CanPush => State == EngineState.Burning && Count >= PushCostNow;
         public int PushCostNow => Continuous ? Knobs.GetI("smelt_rev_coal", 1) : Tune.PushCost(Pushes); // smelter: a shift costs a flat coal
@@ -53,7 +55,7 @@ namespace GrandEngine
         // v6.6: no fuse. Inside the red sits a hidden safe margin, then the real limit a random way further on.
         float limit, grace, mendIn; int redEmbers; bool redWarned;
         public float Limit => limit;
-        public float Closeness => Mathf.Clamp01((Heat - RedStart) / Mathf.Max(1f, limit - RedStart));
+        public float Closeness => Continuous ? EngineStress : Mathf.Clamp01((Heat - RedStart) / Mathf.Max(1f, limit - RedStart));
         public float Depth => Mathf.Clamp01((Heat - RedStart) / Mathf.Max(1f, RedEnd - RedStart));
         public float GraceNow => Tune.RedGrace + Tune.GracePerTolerance * GameState.Tolerance + EngineTree.GraceBonus;
         public float LimitSdNow => Tune.LimitSd + Tune.ChargeLimitSd * Sockets;
@@ -619,7 +621,7 @@ namespace GrandEngine
             ceiling = RedStart; // only drawn in the black box (where the red begins)
             grace = RedStart + GraceNow;
             limit = Mathf.Min(RedEnd, grace + Mathf.Abs(Prim.Gaussian(0f, LimitSdNow)));
-            if (Continuous) RollLimit(); // smelter: the melt floor is smelt_red_grace over the red start
+            if (Continuous) { limit = float.MaxValue; Stress = 0f; stressPath.Clear(); } // smelter rev 4: no random line; the stress meter melts it
             redEmbers = 0; redWarned = false; // mendIn is NOT cleared here: parts loaded before the ignite mend on the ship (integrity-0 mend path); EndRun clears it
             Pushes = 0; Steps = 0; shifts.Clear(); LastShift = -1; // +3: the needle is the view's (OnIgnited) RollWindow(); spooling = false; queuedShift = -1;
             PerfectStreak = 0; BestPerfect = 0;
@@ -672,7 +674,7 @@ namespace GrandEngine
             float g = Mathf.Pow(Tune.IncGrowth, Pushes) * Omens.RampMult, f = Tune.ShiftHeat[result];
             pendingShift = result;
             spoolFrom = Heat;
-            spoolTo = Continuous ? Heat + SmeltStep(result) : Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g) * f, Random.Range(Tune.RedPushLo, Tune.RedPushHi) * f);
+            spoolTo = Continuous ? Heat + SmeltStep(result, Heat) : Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g) * f, Random.Range(Tune.RedPushLo, Tune.RedPushHi) * f);
             if (Continuous) Noise(Knobs.Get("smelt_noise_shift", 1f)); // smelter: a shift is noise
             spoolT = 0;
             spooling = true;
@@ -757,8 +759,8 @@ namespace GrandEngine
 
         void CheckMelt()
         {
-            if (!Running || Heat < limit) return;
-            if (Continuous) { ContinuousMelt(); return; } // smelter: the load is lost, the stage carries on
+            if (!Running || Continuous) return; // smelter rev 4: the stress meter melts it (ShiftStress), never the heat
+            if (Heat < limit) return;
             long salvage = Mathf.RoundToInt(Fuel * Tune.SalvageShare);
             long repair = Mathf.RoundToInt(Fuel * Tune.RepairShare);
             Power.OnMeltdown();
@@ -877,6 +879,7 @@ namespace GrandEngine
                     ShiftLanded?.Invoke(this, sr); // +3: the view's sound, shake and fire
                     report?.steps.Add(Heat);
                     Telemetry.Log("push", "pushes", Pushes, "from", spoolFrom, "heat", Heat, "in_red", spoolFrom >= RedStart, "result", Tune.ShiftName[pendingShift], "mult", Multiplier, "projected", Projected, "count", Count);
+                    if (Continuous) ShiftStress(sr, spoolFrom); // rev 4: the stress meter (a full one melts it here)
                 }
             }
             if (queuedShift >= 0 && State == EngineState.Burning) { int q = queuedShift; queuedShift = -1; Push(q); } // the held release lands now

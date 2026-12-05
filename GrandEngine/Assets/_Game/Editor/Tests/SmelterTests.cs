@@ -50,8 +50,9 @@ namespace GrandEngine.Tests
                 Assert.AreEqual(0f, e.LadderPct(49f), "under half charge: a cold ship, no bonus");
                 Assert.AreEqual(0.8f, e.LadderPct(60f), 0.001f, "safe ship 80%");
                 Assert.AreEqual(0.9f, e.LadderPct(80f), 0.001f, "red entry 90%");
-                Assert.AreEqual(0.95f, e.LadderPct(96f), 0.001f, "95% at the floor");
-                Assert.AreEqual(1f, e.LadderPct(100f), 0.001f, "100% at H 100 (the optimum)");
+                Assert.AreEqual(0.95f, e.LadderPct(90f), 0.001f, "+1% per 2 heat");
+                Assert.AreEqual(0.98f, e.LadderPct(96f), 0.001f);
+                Assert.AreEqual(1f, e.LadderPct(100f), 0.001f, "100% at the wall (the optimum)");
                 Assert.AreEqual(1f, e.LadderPct(110f), 0.001f, "capped at 100%");
                 Assert.AreEqual(150f * 0.8f, e.LadderTimer(70f), 0.01f, "safe timer 150 x k");
                 Assert.AreEqual(150f, e.LadderTimer(80f), 0.01f);
@@ -67,12 +68,12 @@ namespace GrandEngine.Tests
             try
             {
                 var e = Engine();
-                Set("smelt_red_grace", 30f); // the melt line is over 110 here: this test is not about melts
                 e.Ignite();
                 Assert.IsTrue(e.Running); Assert.AreEqual(SmeltStage.Base, e.Stage); Assert.AreEqual(0.6f, e.StagePct, 0.001f);
                 Assert.AreEqual(30f, e.Heat, 0.01f, "lit at idle heat");
                 int coal0 = e.Count;
-                for (int i = 0; i < 4; i++) Shift(e, 2); // 30 + 4 x 15 = 90
+                for (int i = 0; i < 4; i++) Shift(e, 2); // 30 + 4 x 15 = 90 (the 4th is from 75, below the red)
+                Assert.AreEqual(0f, e.Stress, "perfect shifts cost no stress");
                 Assert.AreEqual(coal0 - 4, e.Count, 1, "1 coal per shift (smelting may burn one more)");
                 Assert.Greater(e.Heat, 85f);
                 float h = e.Heat, want = e.LadderPct(h), wantT = e.LadderTimer(h);
@@ -87,7 +88,7 @@ namespace GrandEngine.Tests
                 e.Ship();
                 Assert.AreEqual(SmeltStage.Bonus, e.Stage); Assert.AreEqual(want, e.StagePct, "the running bonus stays");
                 Assert.AreEqual(h2, e.Heat, 0.5f, "the heat stays");
-                // smelting at the stage %: 60 s at ~93% of 15 ore/min
+                // smelting at the stage %: 60 s at ~95% of 15 ore/min
                 int bars0 = e.output.Count, ore0 = e.ForgeIn;
                 Run(60f);
                 int made = e.output.Count - bars0;
@@ -118,12 +119,14 @@ namespace GrandEngine.Tests
             try
             {
                 var e = Engine();
-                Set("smelt_red_grace", 0f);
                 e.Ignite();
                 float integ = GameState.Integrity;
                 int guard = 0;
-                while (e.SmeltMelts == 0 && guard++ < 12) Shift(e, 3); // over-revs (+22) until it melts (the line is at most 120)
+                // over-revs: 52, 74, 96 below the red (5 stress each), then a miss at 96 (d 0.8: 85) fills the meter
+                while (e.SmeltMelts == 0 && guard++ < 12) Shift(e, 3);
                 Assert.AreEqual(1, e.SmeltMelts, "it melted");
+                Assert.That(guard, Is.InRange(4, 5), "on the 4th-5th over-rev (the heat leak between shifts trims the depth)");
+                Assert.AreEqual(0f, e.Stress, "the melt vents the stress");
                 Assert.AreEqual(30f, e.Heat, 0.01f, "the load is lost");
                 Assert.Less(GameState.Integrity, integ, "the engine cracked");
                 Assert.IsTrue(e.Running); Assert.AreEqual(SmeltStage.Base, e.Stage, "the running stage carries on");
@@ -131,6 +134,37 @@ namespace GrandEngine.Tests
                 Assert.IsFalse(e.ApplyShift(1), "no revs while it cools");
                 Run(46f);
                 Assert.IsTrue(e.ApplyShift(1), "revs again after 45 s");
+            }
+            finally { Cleanup(); }
+        }
+
+        [Test]
+        public void Stress_PerfectFree_WallCosts_Bleeds()
+        {
+            try
+            {
+                var e = Engine();
+                Assert.AreEqual(0f, e.StressFor(2, 95f), "perfect in the red: free");
+                Assert.AreEqual(12f, e.StressFor(1, 90f), 0.01f, "clean at d 0.5: 6 -> 18");
+                Assert.AreEqual(81.25f, e.StressFor(0, 95f), 0.01f, "a miss at d 0.75");
+                Assert.AreEqual(100f, e.StressFor(3, 100f), 0.01f, "a miss at the wall ends it");
+                Assert.AreEqual(5f, e.StressFor(3, 60f), 0.01f, "below the red only a miss costs (5)");
+                Assert.AreEqual(25f, e.StressFor(2, 105f), 0.01f, "past the wall even perfect: 15 + 2 x 5");
+                Assert.AreEqual(5f, e.SmeltStep(2, 90f), 0.01f, "fixed red steps");
+                e.Ignite();
+                for (int i = 0; i < 6; i++) Shift(e, 2); // 45 60 75 90 95 100: perfect play reaches the wall
+                Assert.AreEqual(0f, e.Stress, "perfect play reaches 100% with zero stress");
+                Assert.GreaterOrEqual(e.ShipPctNow, 0.99f);
+                Shift(e, 2); Assert.AreEqual(0f, e.Stress, 0.01f, "a perfect shift from the wall itself is still free");
+                float h = e.Heat; Shift(e, 2);
+                Assert.AreEqual(15f + 2f * (h - 100f), e.Stress, 0.01f, "past the wall a perfect shift costs");
+                Assert.AreEqual(0, e.SmeltMelts);
+                float s = e.Stress;
+                Run(30f); Assert.AreEqual(s, e.Stress, 0.01f, "no bleed while in the red");
+                e.Ship(); Assert.AreEqual(SmeltStage.Bonus, e.Stage);
+                Assert.AreEqual(s, e.Stress, 0.01f, "the stress carries across a ship");
+                Run(30f); Assert.AreEqual(s - 10f, e.Stress, 0.1f, "20 a minute bleeds out of the red");
+                Assert.AreEqual(0.4f + 0.7f * e.EngineStress, e.Tell, 0.001f, "the tells follow the stress");
             }
             finally { Cleanup(); }
         }

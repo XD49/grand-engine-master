@@ -990,7 +990,8 @@ namespace GrandEngine
             if (!Engineer.Seated) { In.FakeTap(K.Ignite); yield return null; yield return null; }
             if (!Engineer.Seated) { Note("could not step in"); yield break; }
             burns++;
-            float targetH = Random.Range(Knobs.Get("bot_ship_heat_lo", 84f), Knobs.Get("bot_ship_heat_hi", 96f));
+            float targetH = Random.Range(Knobs.Get("bot_ship_heat_lo", 90f), Knobs.Get("bot_ship_heat_hi", 100f));
+            float stressStop = Knobs.Get("bot_stress_stop", 0.45f); // a player reads the tells (steam, rattle), not a number
             int melts = GameState.Meltdowns, ships0 = E.SmeltShips;
             float t0 = Time.time, next = Time.time + Random.Range(0.4f, 1f), target = 0f, pressT = Time.time;
             bool shipping = false; float shipH = 0f; var sh = new List<int>();
@@ -1005,7 +1006,7 @@ namespace GrandEngine
                 }
                 else if (!E.Spooling && Time.time >= next)
                 {
-                    if (E.Heat >= targetH || E.Count < 1 || E.RevBlocked) { shipping = true; shipH = E.Heat; sh.AddRange(E.shifts); In.FakePress(K.Ignite); pressT = Time.time; }
+                    if (E.Heat >= targetH || E.EngineStress >= stressStop || E.Count < 1 || E.RevBlocked) { shipping = true; shipH = E.Heat; sh.AddRange(E.shifts); In.FakePress(K.Ignite); pressT = Time.time; }
                     else { target = Mathf.Clamp(E.WinCenter + Gauss() * shiftSd, 0.3f, 0.99f); In.FakePress(K.Gas); pressT = Time.time; }
                 }
                 yield return null;
