@@ -6,8 +6,8 @@
 No new images were made. File names below are short: `33` = `codex_concept_33_*_v01.png`, `ge_05` = `codex_ge_05*.png`.
 
 ## Flags that apply to every image
-1. **None is in the PS2 look.** All are flat pixel art (16 colours, chunky screen pixels). The locked look is low-poly 3D with 128 px real textures and a sharp screen (ch7 §4b). Use them for mood and layout only, never as the final look.
-2. **None shows v03b Open Bore with stone stairs.** The concepts show older engine shapes. The `ge_*` set is closest (a stepped pyramid with stairs), but it is on the **revise** card (too clean). Every `ge_*` use below is **flagged ⚑**.
+1. **None is in the story-picture finish.** All are flat 16-colour pixel art. **Director, 5 Dec: the story pictures use finish A, the raw low-poly Codex base, with no pixel pass.** That replaces the 12-03 pixel-pass rule for the story set. Use the old gallery for mood and layout only.
+2. **None shows v03b Open Bore with stone stairs.** (The engine pick is now on hold: Terraces v02 or v03b.) The concepts show older engine shapes. The `ge_*` set is closest (a stepped pyramid with stairs), but it is on the **revise** card (too clean). Every `ge_*` use below is **flagged ⚑**.
 3. **None shows the current Master.** The pick is a hooded long padded coat with steel shoulder plates. `17` is closest (long coats, one hooded, stripe bands) but has no shoulder plates. `19` and `22` show a helmet, not a hood.
 4. **Brass and plus marks** appear in many concepts. Brass is fine on Ancient things, but the Master never uses brass (ch7 rule 3). Plus marks are a new motif, and only the black-and-yellow stripe is allowed.
 
@@ -97,11 +97,56 @@ Fit: **good** = usable as a reference as it is · **partial** = the right scene,
 **Count:** good 2, partial 37, none 17, across 56 cards.
 
 ## 2. Picture gaps: Prologue + Side 1 (no good image)
+### Director's rule, 5 Dec (it overrides the briefs below)
+- **No new enemy images**, because the enemies may be redesigned. New pictures show only the Master and/or the engine.
+- **Enemy-led cards get no new picture.** They keep their old image as a placeholder, or a rough frame:
+
+  | Card | Placeholder |
+  |---|---|
+  | e67 Ambush | `16` |
+  | e77 Siphons raid | `34` |
+  | e79 Bigger raids | `25` |
+  | e82 Knocker nest | `37` |
+
+  Their briefs below are on hold.
+- **Engine picked (director, 5 Dec): v03b Open Bore.** Use **ruin v05** (built on v03b) while the engine is still broken, and **whole v03b** once it is repaired or awake. The call for each card:
+
+| Card | Engine | Why |
+|---|---|---|
+| e65 The Rule | none | Only the crossed-out icon on the stone |
+| e66 Haul | none | Open snow. The steam plume on the horizon can stay as a far hint |
+| e67 Ambush | — | Waits (no-enemy rule). Keep `16` as the placeholder |
+| e68 Lost, finds the ruin | **ruin v05** | Cold, half buried, no light |
+| e72 Wake the Engine | **ruin v05** | Still broken while he feeds and cranks. Lantern light only |
+| e73 It roars | **whole v03b** | The moment it wakes: snow sliding off, light at the top and the step vents. Keep it weathered, not clean |
+| e74 Keep it warm | **whole v03b** | Running |
+| e75 The first drill | whole v03b, far | Only if the engine is in view behind the drill |
+| e76 Build the first factory | **whole v03b** | Iso; the factory sits in its warm ring |
+| e77 Siphons raid | — | Out. Keep `34` |
+| e78 Carving: the lamp lines | none | Close on the Ancient wall |
+| e79 Bigger raids | — | Out. Keep `25` |
+| e80 The stall and the mend | **whole v03b, dark** | A stall is not a ruin: same whole model with no light, smoke and frost on it |
+| e81 Past the ridges | whole v03b, far | Only as the small warm glow behind him |
+| e82 Knocker nest | — | Out. Keep `37` |
+| e83 Walk home | whole v03b, far | The glow ahead |
+| e84 Home: the Engine's glow | **whole v03b** | Running at night |
+
+**Open point for the director (not blocking):** at Side 1 only the first face is awake. Should the other three faces look sealed and dark on the whole model, or still broken (ruin v05 parts)? Until he says, GM suggests whole, with the unopened faces sealed and dark.
+
+**Check of Art's pictures so far** (the raw `_base_v01` files are final, finish A; `reports/art/codex/story/`, 5 Dec):
+
+| Picture | Rule | Other notes |
+|---|---|---|
+| `codex_story_e65_the_rule_base_v01` | **Pass.** No enemy, no engine. The townsfolk are people, not enemies | The coat, hood, shoulder plates and stripe band on the back all match. The stepped icon on the sign is plain enough to fit either engine model |
+| `codex_story_e66_haul_base_v01` | **Pass.** The Master and the haulers only | Matches the brief: dusk, blue snow, sledges, one lamp far off |
+
+**Template note for Art (via the Lead):** the v03b opener now stands. For ruin cards, attach the ruin v05 render and set STATE to "ruined and cold". Add one fixed line to every MOMENT: "no creatures or raiders in the picture".
+
 **For every brief:**
 - **Look:** PS2 (low poly, 128 px real textures, sharp pixels).
 - **Light:** one warm key and one cool fill.
 - **The Master:** hooded long padded coat with steel shoulder plates; face hidden by the hood.
-- **The engine:** v03b Open Bore, a stepped pyramid with stone stairs. Light comes from the top and the step vents, **never from below**.
+- **The engine:** v03b Open Bore (ruin v05 while broken; see the table above), a stepped pyramid with stone stairs. Light comes from the top and the step vents, **never from below**.
 - **Materials:** Ancient = plain stone, iron and dark bronze. The Master's = bolted grey steel with the black-and-yellow stripe, and no other motif.
 
 | Card | Camera | In frame | Time / light | Mood | Framing |
