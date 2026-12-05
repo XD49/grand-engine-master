@@ -40,3 +40,5 @@ Related: [[storyline-v04-in-flight]], [[lead-decides-then-presents]], [[story-to
 - ENDING: does not want the world to turn green with everyone happy. "This world is brutal and we just survive it." It must not copy Frostpunk; it needs our own twist.
 
 **Plan (Lead):** GM writes an enemy bible (one origin, one ecosystem, each enemy's duty, story and what it does when we are not there), Systems checks the fun (horde, charger, titan, leviathan, train chase), then the Art Director draws the line-up. The GM also proposes new endings.
+
+**12-06 ~15:00 director confirmed:** settlement parked ("we can even remove the people and find a new story"), the Witness as a silhouette, crude iron cage lamps, storyboards OK. They asked whether the story should change now. Lead lean, sent to the GM as an add-on to the bible job: remove the crowd, keep the brother, the Hands are old tenders of the same origin as the enemies, the Hands stand on the walls in the final push. Proposal only; present with the bible.
