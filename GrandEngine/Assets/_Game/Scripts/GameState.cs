@@ -134,7 +134,7 @@ namespace GrandEngine
             for (int i = 0; i < Level.Length; i++) Level[i] = 0;
             for (int i = 0; i < Stock.Length; i++) { Stock[i] = 0; Bought[i] = 0; }
             Catalysts = 0; Embers = 0; Integrity = Tune.IntegrityMax; Streak = 0; EngineTree.Reset(); Surges.Reset(); LastShipTime = -999f;
-            BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0; ForgeYield = 0.3f; QueueCap = 2; SmeltSpeed = 1f; BarsMade = 0; Smelted[0] = Smelted[1] = Smelted[2] = 0; Combo.ResetCodex();
+            BonusCapacity = BonusCarry = BonusTolerance = 0; StreakCapBonus = 0; ForgeYield = 0.3f; QueueCap = 2; SmeltSpeed = 1f; SmeltSlots = 1; LongBurn = 1f; BarsMade = 0; Smelted[0] = Smelted[1] = Smelted[2] = 0; Combo.ResetCodex();
             delivered.Clear(); deliveredSum = 0; BestPerMinute = 0;
         }
 
@@ -168,70 +168,25 @@ namespace GrandEngine
         public static int BestPerMinute;
 
         public static readonly string[] UpgNames = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)" };
-        public static readonly string[] BNames = { "Belt x10", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Rack", "Combo arm", "Inserter", "Chest", "Lab", "Wall", "Gun turret" };
+        public static readonly string[] BNames = { "Belt x2", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Rack", "Combo arm", "Inserter", "Chest", "Lab", "Wall", "Gun turret" };
 
-        public static long UpgCost(Upg u)
-        {
-            int l = Level[(int)u];
-            switch (u)
-            {
-                case Upg.Capacity: return (long)(80 * Mathf.Pow(1.6f, l));
-                case Upg.Carry: return (long)(60 * Mathf.Pow(1.5f, l));
-                case Upg.Pick: return l >= 4 ? -1 : (long)(60 * Mathf.Pow(1.6f, l));
-                case Upg.Tolerance: return (long)(250 * Mathf.Pow(1.9f, l));
-            }
-            return -1;
-        }
+        // Smelter phase 2: the credit shop (UpgCost, BuildCost, BuyUpg, BuyBuild) is gone (no ships pay credits).
+        // One placed unit is worth its recipe's bars (repairs).
+        public static float UnitValue(BKind k) => Craft.BarsIn(k);
 
-        public static long BuildCost(BKind k)
-        {
-            switch (k)
-            {
-                case BKind.Belt: return 40;          // per 10
-                case BKind.Splitter: return 120;
-                case BKind.Smelter: return 300;
-                case BKind.Forge: return 500;
-                case BKind.Assembler: return 400;
-                case BKind.Rack: return 150;
-                case BKind.Arm: return 600;
-                case BKind.Inserter: return 60;
-                case BKind.Lab: return 300;
-                case BKind.Turret: return 400;
-                case BKind.Drill: return (long)(150 * Mathf.Pow(1.25f, Bought[(int)BKind.Drill]));
-                case BKind.BigDrill: return (long)(900 * Mathf.Pow(1.3f, Bought[(int)BKind.BigDrill]));
-            }
-            return -1;
-        }
-
-        // Value of one placed unit, for repair costs
-        public static long UnitValue(BKind k) => k == BKind.Belt ? 4 : BuildCost(k);
-
-
-        public static bool BuyUpg(Upg u)
-        {
-            long c = UpgCost(u);
-            if (c < 0 || Credits < c) return false;
-            Credits -= c; Level[(int)u]++; return true;
-        }
-
-        public static bool BuyBuild(BKind k)
-        {
-            long c = BuildCost(k);
-            if (c < 0 || Credits < c) return false;
-            Credits -= c; Bought[(int)k]++;
-            Stock[(int)k] += k == BKind.Belt ? 10 : 1;
-            return true;
-        }
+        // Smelter phase 2 research: smelt slots (Slot 2-4) and the bonus timer (Long burn I-III)
+        public static int SmeltSlots = 1;
+        public static float LongBurn = 1f;
 
     }
 
     // Luck-rolled ore and its processed forms.
-    public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens, Coal, Clip }
+    public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens, Coal, Clip, Plug, Cam } // Plug, Cam: smelter phase 2 research keys (working names)
     public enum Family { Iron, Copper, Aurite }
 
     public static class Ore
     {
-        public static readonly OreType[] All = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut, OreType.Gear, OreType.Circuit, OreType.Lens, OreType.Coal, OreType.Clip };
+        public static readonly OreType[] All = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut, OreType.Gear, OreType.Circuit, OreType.Lens, OreType.Coal, OreType.Clip, OreType.Plug, OreType.Cam };
 
         public static int Value(OreType t)
         {
@@ -247,6 +202,8 @@ namespace GrandEngine
                 case OreType.Circuit: return 50;
                 case OreType.Lens: return 140;
                 case OreType.Coal: return 1;
+                case OreType.Plug: return 25;
+                case OreType.Cam: return 60;
             }
             return 1;
         }
@@ -277,6 +234,8 @@ namespace GrandEngine
                 case OreType.Lens: return new Color(0.85f, 0.55f, 1f);
                 case OreType.Coal: return new Color(0.13f, 0.13f, 0.14f);
                 case OreType.Clip: return new Color(0.78f, 0.62f, 0.28f);
+                case OreType.Plug: return new Color(0.85f, 0.3f, 0.25f);
+                case OreType.Cam: return new Color(0.35f, 0.75f, 0.35f);
             }
             return UnityEngine.Color.white;
         }

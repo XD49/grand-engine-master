@@ -276,7 +276,7 @@ namespace GrandEngine
         {
             var r = Ruin.At(c.tile);
             if (r == null) return No("no ruin");
-            if (GameState.Stock[(int)r.kind] <= 0) return No($"No {GameState.BNames[(int)r.kind].Replace(" x10", "")} to rebuild with: craft one (TAB)");
+            if (GameState.Stock[(int)r.kind] <= 0) return No($"No {GameState.BNames[(int)r.kind].Replace(" x2", "")} to rebuild with: craft one (TAB)");
             var p = Place(new Cmd { kind = CmdKind.Place, player = c.player, tile = r.origin, dir = r.dir, bkind = r.kind, tick = c.tick });
             if (!p.Ok) return No(p.why ?? "Can't rebuild here");
             Telemetry.Log("rebuild", "kind", r.kind.ToString());

@@ -146,7 +146,7 @@ namespace GrandEngine
                 case BKind.Assembler: return "Makes parts from 3-4 inputs. Click it for the recipe book.";
                 case BKind.Rack: return "Stoking rack by the engine: what an inserter puts on it becomes cards in your hand during a burn.";
                 case BKind.Arm: return "Combo arm against the engine: catches a combo from its belt; Q fires it in a burn.";
-                case BKind.Lab: return "Lab: holds research parts (gears, bars, circuits, cut aurite, lenses; 10 of each). Queued research starts from lab stock, and each lab makes research faster. Inserters feed it, and pass parts lab to lab.";
+                case BKind.Lab: return $"Lab: holds plugs and cams ({Lab.PerKind} of each). Research needs a lab: each unit eats its keys here as it starts, and every lab runs its own units. Inserters feed it, and pass keys lab to lab.";
                 case BKind.Wall: return "Wall: slows raiders; they will break through. Go where they break in.";
                 case BKind.Turret: return "Gun turret (2x2): shoots raiders in range. Place it in the heat; hold E to load clips (10 clips, 100 rounds).";
                 case BKind.Chest: return "Chest: holds 400 items. Hold E to put in everything you carry; click an item on its panel to take it. Inserters put into it and take out of it.";
@@ -219,7 +219,7 @@ namespace GrandEngine
                 if (GameState.Stock[i] <= 0 || !Quick.InM1((BKind)i)) continue;
                 var k = (BKind)i; var r = next();
                 Slot(r, KindColor(k), Abbrev(k), GameState.Stock[i].ToString(), false, false, Icon(k));
-                Hover(r, $"{GameState.BNames[i].Replace(" x10", "")}  x{GameState.Stock[i]}\n{KindDesc(k)}\n\nClick: pick it to build.   Press 1-0: put it on the quickbar (now {Quick.KeyFor(k)}).", i);
+                Hover(r, $"{GameState.BNames[i].Replace(" x2", "")}  x{GameState.Stock[i]}\n{KindDesc(k)}\n\nClick: pick it to build.   Press 1-0: put it on the quickbar (now {Quick.KeyFor(k)}).", i);
                 if (Clicked(r) == 0) { var b = Builder.I; b.sel = k; b.on = true; InvOpen = false; }
             }
             if (GameState.Catalysts > 0)
@@ -267,7 +267,7 @@ namespace GrandEngine
                 var cs = GS(small, alignment: TextAnchor.UpperCenter, fontSize: Mathf.RoundToInt(14 * s));
                 cs.normal.textColor = can ? new Color(0.6f, 1f, 0.6f) : new Color(0.6f, 0.6f, 0.6f);
                 GUI.Label(new Rect(r.x - 6 * s, r.yMax + 1, r.width + 12 * s, 22 * s), !on ? "locked" : steps == 1 ? "ready" : steps > 1 ? $"{steps} steps" : "need", cs);
-                string nm = rc.name.Replace(" x10", "");
+                string nm = rc.name.Replace(" x2", "");
                 string desc = rc.building ? KindDesc(rc.kind) + $"\nYou have {GameState.Stock[(int)rc.kind]}." : $"Fuel value {Ore.Value(rc.item)}. Used in: {Craft.UsedIn(rc.item)}";
                 Hover(r, on
                     ? $"{rc.name}   {rc.time:0.#}s by hand\nNeeds: {Craft.Ingredients(rc, true)}   (you carry the number in brackets)" + (steps > 1 ? $"\nMissing parts are crafted first ({steps} steps in all)." : "") + $"\n{desc}\n\nClick: craft 1.   Right-click / shift-click: craft 5." + (rc.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(rc.kind)})." : "")
@@ -326,7 +326,7 @@ namespace GrandEngine
                 else Slot(r, KindColor(k), Abbrev(k), Num(GameState.Stock[ki]), GameState.Stock[ki] == 0, selK, Icon(k));
                 GUI.Label(keyR, KeyDigits[i], nl);
                 if (r.Contains(Event.current.mousePosition)) // brief 7 GC: the tip text is built only under the mouse (Hover ignores it elsewhere)
-                    Hover(r, on ? $"{GameState.BNames[ki].Replace(" x10", "")}: {GameState.Stock[ki]} in stock" + (GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nRight-click clears the slot."
+                    Hover(r, on ? $"{GameState.BNames[ki].Replace(" x2", "")}: {GameState.Stock[ki]} in stock" + (GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nRight-click clears the slot."
                                 : Tech.LockedText(k), ki);
                 int c = Clicked(r);
                 if (c == 0 && on) { b.sel = k; b.on = true; }
@@ -338,7 +338,7 @@ namespace GrandEngine
             if (pickKind >= 0 && age < 1.8f)
             {
                 float a = Mathf.Clamp01((1.8f - age) / 0.3f) * hotbarK;
-                Shadowed(new Rect(0, 970 * s + drop, W, 22 * s), GameState.BNames[pickKind].Replace(" x10", ""), Txt(18, A(CBone, a), true, TextAnchor.MiddleCenter));
+                Shadowed(new Rect(0, 970 * s + drop, W, 22 * s), GameState.BNames[pickKind].Replace(" x2", ""), Txt(18, A(CBone, a), true, TextAnchor.MiddleCenter));
             }
             // the help line moved to the Esc / help page (HUD v1)
         }
@@ -383,9 +383,9 @@ namespace GrandEngine
                 cs.normal.textColor = done ? new Color(0.6f, 1f, 0.6f) : afford ? new Color(1f, 0.85f, 0.4f) : new Color(0.65f, 0.6f, 0.55f);
                 GUI.Label(new Rect(r.x + 8 * s, r.y + 30 * s, r.width - 12 * s, 46 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : ShortCost(Tech.CostText(nd, false)) + $"  {Tech.ResearchTime(nd):0}s", cs);
                 string need = ""; foreach (var rq in nd.req) if (!Tech.Done.Contains(rq)) need += (need.Length > 0 ? ", " : "") + Tech.Find(rq).name;
-                string tail = queued ? $"\nQueued #{qi + 1}: it starts when its parents are done and you carry the parts. Click to take it out of the queue."
+                string tail = queued ? $"\nQueued #{qi + 1}: it starts when its parents are done. Click to take it out of the queue."
                     : canQ ? (Tech.LabNeeded ? "\nBuild a Lab: research needs a powered Lab now. Click to queue it." : Tech.Active == null && avail && afford ? "\nClick to start." : "\nClick to queue it.") : "";
-                Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ResearchTime(nd) - Tech.ActiveT:0}s left." : (need.Length > 0 ? "Needs: " + need + "\n" : "") + $"Costs {Tech.CostText(nd, true)}, takes {Tech.ResearchTime(nd):0}s.\n(The number in brackets is what you carry.)") + tail);
+                Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ActiveProgress * 100:0}%, about {Tech.ActiveLeft:0}s left with the labs working now." : (need.Length > 0 ? "Needs: " + need + "\n" : "") + $"Costs {Tech.CostText(nd, true)}: {Tech.Units(nd)} units of {Tech.UnitTime(nd):0}s in a lab.\nFeed plugs (and cams) into labs; each lab runs its own units.") + tail);
                 if (Clicked(r) >= 0 && (queued || canQ))
                 {
                     if (!Cmds.IsPending(CmdKind.Research)) Cmds.Send(new Cmd { kind = CmdKind.Research, a = Cmds.NodeIndex(nd) }); // the flash comes back in OnCmd

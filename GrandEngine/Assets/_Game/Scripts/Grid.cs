@@ -195,7 +195,7 @@ namespace GrandEngine
             Belts.Dirty(); Touch();
         }
 
-        public long RepairCost => (long)Mathf.Ceil(GameState.UnitValue(kind) * Tune.WreckRepairShare);
+        public long RepairCost => (long)Mathf.Ceil(GameState.UnitValue(kind) * Tune.WreckRepairShare); // phase 2: in bars
     }
 
     // Rebuild day 1: the factory no longer ticks once per frame. The frame hands its time to Sim, which ticks the buildings

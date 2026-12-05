@@ -10,9 +10,12 @@ namespace GrandEngine
     public class Lab : Machine
     {
         public static readonly List<Lab> All = new List<Lab>();
-        public const int PerKind = 10;
-        public static readonly OreType[] Packs = { OreType.Gear, OreType.IronBar, OreType.CopperBar, OreType.Circuit, OreType.AuriteCut, OreType.Lens };
+        // smelter phase 2 (Systems keys note, LOCKED): the lab takes keys only, 20 a kind. Research needs a lab: each research
+        // unit eats its keys from this lab's stock as it starts, and every working lab runs units side by side (Factorio).
+        public static int PerKind => Mathf.Max(1, Knobs.GetI("lab_hold", 20));
+        public static readonly OreType[] Packs = { OreType.Plug, OreType.Cam };
         public readonly List<OreType> items = new List<OreType>();
+        public readonly List<float> units = new List<float>(); // the research units running here (seconds in)
 
         public static Lab Make(Vector2Int tile, int dir)
         {
@@ -34,17 +37,21 @@ namespace GrandEngine
         public override void Take(OreType t, Vector2Int from) { items.Add(t); Touch(); }
         public OreType TakeAt(int i) { var t = items[i]; items.RemoveAt(i); Touch(); return t; }
         public override List<OreType> Drain() { var l = new List<OreType>(items); items.Clear(); return l; }
-        public override void OnWreck() { }
-        protected internal override void Removed() => All.Remove(this);
+        public override void OnWreck() { Tech.UnitsLost(units.Count); units.Clear(); } // a wrecked lab loses the units it ran (their keys too)
+        protected internal override void Removed() { Tech.UnitsLost(units.Count); units.Clear(); All.Remove(this); }
 
         public override void Tick(float dt)
         {
-            Running = Tech.Active != null && Powered;
+            Running = units.Count > 0 && Powered;
         }
+        // this lab has the keys unit i of the active research eats
+        public bool HasKeysFor(Tech.Node n, int i) { foreach (var t in Packs) if (Tech.KeysForUnit(n, t, i) > CountOf(t)) return false; return true; }
+        public void EatKeysFor(Tech.Node n, int i) { foreach (var t in Packs) for (int k = Tech.KeysForUnit(n, t, i); k > 0; k--) items.Remove(t); Touch(); }
 
         // ---- all labs together
         public static int Working { get { int n = 0; foreach (var l in All) if (l != null && l.Powered) n++; return n; } }
-        public bool Powered => !wrecked && PowerNow > 0f;
+        public bool Powered => TestPowered || (!wrecked && PowerNow > 0f);
+        [System.NonSerialized] public bool TestPowered; // ResearchTests: a lab with no engine heat around it
         public static int Stock(OreType t) { int n = 0; foreach (var l in All) if (l != null && !l.wrecked) n += l.CountOf(t); return n; }
         public static bool TakeOne(OreType t)
         {

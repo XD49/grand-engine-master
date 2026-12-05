@@ -30,7 +30,7 @@ namespace GrandEngine
 
         public static float SmeltIdle => HeatBase;                       // 30
         public float ChargeK => Mathf.Clamp01((Heat - SmeltIdle) / Mathf.Max(1f, RedStart - SmeltIdle)); // k = (H - 30) / 50
-        public static int Slots => Mathf.Clamp(Knobs.GetI("smelt_slots", 1), 1, 4);
+        public static int Slots => Mathf.Clamp(Mathf.Max(Knobs.GetI("smelt_slots", 1), GameState.SmeltSlots), 1, 4); // phase 2: Slot 2-4 research
         public static float OreSeconds => Mathf.Max(0.1f, SK("smelt_ore_s", 4f));
         public static float BaseFrac => SK("smelt_base_frac", 0.6f);
         // ---- rev 4: the stress meter + the wall (spec section 4). No dice: a full meter (100) melts it. Never shown as a number:
@@ -63,7 +63,7 @@ namespace GrandEngine
         public float LadderTimer(float h)
         {
             float k = Mathf.Clamp01((h - SmeltIdle) / Mathf.Max(1f, RedStart - SmeltIdle));
-            float s = SK("smelt_bonus_s", 150f);
+            float s = SK("smelt_bonus_s", 150f) * GameState.LongBurn; // phase 2: Long burn I-III x1.25 / x1.5 / x2
             if (k < SK("smelt_min_load", 0.4f)) return 0f;
             if (h < RedStart) return s * k;
             // rev 5: back-loaded like the speed: x(1 + slope x (pct - pct_red)), x1 at red entry, x2 at the wall;
