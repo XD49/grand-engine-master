@@ -134,3 +134,6 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - Systems (fight specs): spec v02. The punish window comes out ~2.9 s vs the spec's 2.4 (8 m overshoot at 10 m/s²), so Systems picks the numbers. Also the knob rename: cone_min/max_m 6/26, run_m 30.
 - Coder 1 is on C4 P1. The Lead restarted the inbox watcher (it was started before the chat was cleared).
 - Coder 2's approved queue is nearly empty after this. The PA was told so it can bring the director the next plan.
+
+## 16:08 Knocker spec v02 (Systems fda3d19a)
+- Punish window back to 2.4 s: overshoot_brake 13, stumble_s 1.4. The spec now uses Coder 2's knob names. Knobs sent to Coder 2 (with the turret test); QA re-checks the window on the new sha. Systems matches the blocking sheet to v02.
