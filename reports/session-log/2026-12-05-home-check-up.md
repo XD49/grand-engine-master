@@ -154,3 +154,7 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 - 16:36 Director: picture storyboard (an image per player moment). Mailed the Office Lead for the GM art guide, the approved images and the Codex workflow; plan to the director for a yes. Nothing built.
 - 16:43 Director yes: picture storyboard. Cards listed (acd4980e). GM briefed for step 1 (match images to cards, Prologue + Side 1 scene briefs). Art briefed: get Codex running at home + prompt template, then Side 1 gap images after the GM. Sides 2+ wait for his yes.
 - 16:49 GM match in (a8571a35): 56 cards, 2 good, 37 partial, 17 none; 16 Side 1 scene briefs. I put the matched images under each card on the story board (labels: good / partial / do not reuse; red box = no picture). Art told to start with the 4 Prologue pictures, GM check, then the other 12.
+
+## Engine model for the story pictures (director asked "which one, V7?")
+- Showed 3 sheets (reports/art/engine-pick/): Terraces v02 (12-04, newest, logged milestone, bigger draft still with the GM), v03b Open Bore (12-03 21:07, the locked shape), grey box v07 (12-03 16:02, base that v03b is built on).
+- Art told to HOLD the engine shots until the director picks; non-engine Prologue shots go ahead.
