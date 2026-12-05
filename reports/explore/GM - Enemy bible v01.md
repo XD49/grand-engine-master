@@ -254,7 +254,7 @@ Systems checks the fun and the numbers (§6).
 
 ---
 
-## 7. Endings (the brother's death and the red-line choice stay)
+## 7. Endings (the red-line choice stays; the loss at the crank is now the first Hand, §8)
 **Rule:** brutal; we just survive. Not Frostpunk: no saved city, no hope speech, no green world.
 
 ### A. The fire with no priest ★ GM pick
@@ -285,77 +285,101 @@ Systems checks the fun and the numbers (§6).
 
 ---
 
-## 8. The story without the settlement (director: "we can even remove the people")
-**GM call: yes, remove the crowd.**
-- No lost ones, no town arriving through the Smoke, no tents, no nomad camps, no uncle's hold.
-- **The world is empty of people.** You and, later, your brother are the only living people in it.
-- It is lonelier, and it fits a world that lived for ages without us.
+## 8. The story, fully alone (director 12-06: "no brother at all... alone like Minecraft or Factorio")
+**The Master is the only living person in the whole game.** No brother, no uncle, no town, no voices. Everything else in the world is a servant machine. That's the loneliest version, and it fits a world that ran for ages without us.
 
-### Who stays
-- **The prologue stays** (P1-P6). You come from a town beyond the Smoke, and the brother gives you the flask.
-  - **BUT** in P4 the fires die and nobody follows. That town is gone for good; it never arrives.
-  - The uncle is only a voice on the rope in P2.
-- **The brother stays, and his death at the crank stays.**
-  - **S3.11:** he walks out of the fog alone, following your plume. Three lines: "There's no one else." / the flask recipe / "I'm staying."
-  - Nothing stronger exists: he is the only other person in the whole game, so losing him is losing everyone.
+### The prologue, wordless (found objects, not people)
+- **P1 · (opening) · The last fire** — PLAYING — 0:00.
+  - Do: crouch by a dying fire in the grey; feed it your last stick; it goes out.
+  - Feel: alone, cold; you have to move.
+- **P2 · THEREFORE · The posts** — PLAYING (body cold) — 0:03.
+  - Do: walk. Out of the Smoke, a line of carved posts, an old pilgrim road. Each post is a little warmer than the last, so you follow them.
+  - Feel: first dread; shapes in the grey, no voices, only sounds.
+- **P3 · BUT · The kneeler** — MIXED — 0:06.
+  - Do: at a shrine on the road, a small rusted machine kneels frozen, holding up a **sealed flask**: an offering it never delivered. Take it (a locked item).
+  - Feel: a gift from no one.
+  - **Who made the flask:** the Ancients. It is the priming charge for the Grand Engine, and the kneeler froze carrying it. **You finish its walk.** That plants ending A: from the first minutes, you are doing a servant's duty.
+- **P4 · BUT · The lamps** — PLAYING (run, hide) — 0:07.
+  - Do: amber lamps come down the posts, many of them; stay out of their light. They pass, kneel at the shrine, and strip the kneeler bare.
+  - Feel: panic; the first Siphons, unexplained.
+- **P5 · THEREFORE · Lost** — unchanged (the whiteout; the tick; the Witness heard 1 of 3).
+- **P6 · BUT · The Fall-in** — unchanged.
 
-### Who the Hands are (the Lead's lean holds; it fits the Rite)
-- **The Hands are the Grand Engine's own servants:** small engine-house attendants that sleep cold in the niches of the Gasket wall.
-- They serve whoever keeps this engine's Rite. Every face you open warms the wall further, and more of them wake.
-- **Why they serve you and the Siphons don't:** the Siphons belong to other, dead gods. The Hands belong to *this* house.
-- **What it ties together:**
-  - **The factory:** your builders are woken servants.
-  - **The enemies:** the same kind of thing, still doing a duty.
-  - **The ending:** they were the first to kneel to you (ending A).
-- **They read as:** thin, stooped, one lamp each, **a cold white light** (never amber); a soft tick when they work.
+### The Hands, and the first one
+- **The Hands** are the Grand Engine's own servants, asleep cold in the Gasket wall's niches. They serve whoever keeps this engine's Rite.
+  - **Why they serve you and the Siphons don't:** the Siphons belong to other, dead gods; the Hands belong to *this* house.
+  - **They read as:** thin, stooped, one lamp each, **a cold white light** (never amber); a soft tick when they work.
+- **The first Hand** is the one you warm by hand (S2.15).
+  - It carries **a scorched handprint** on its shell from that moment, so you can always pick it out.
+  - It copies you: it learned to crank by watching you crank.
+  - **It is the only thing in the game that is yours.**
 
-**The beats that replace the lost ones (S2.14-S2.16):**
+**Beats (S2.14-S2.16 replace the lost ones):**
 - **S2.14 · BUT · Something in the wall** — MIXED — ~9:45.
-  - Face 2's heat reaches the Gasket. In a niche, a curled small machine with frost on it twitches.
-  - Feel: you're not the only thing awake here.
+  - See/hear: face 2's heat reaches the Gasket; in a niche, a curled small machine with frost on it twitches.
+  - Feel: you're not the only thing awake.
 - **S2.15 · THEREFORE · He warms it** — PLAYING (one action) — 9:50.
-  - Run a shaft to the niche; there's no other button. It unfolds.
+  - Do: there's no shaft long enough, so you carry it to the engine in your arms. It unfolds with your handprint scorched on it.
   - Feel: warmth, and unease.
 - **S2.16 · THEREFORE · It starts carrying** — MIXED — 10:00.
-  - It picks up coal and feeds the engine, the way you do. It doesn't look at you.
+  - Do: it feeds the engine the way you do. At the next stall it cranks a second handle beside you, a small help.
   - Feel: not alone, and not sure that's good.
-- **S3.1 (the Hands):** face 3's heat wakes the whole wall. The beat is otherwise the same.
+- **S3.1:** face 3's heat wakes the whole wall: the Hands. Otherwise the same.
+- **S3.11 · BUT · It waits** (replaces *His brother*) — MIXED — 15:30.
+  - See/hear: every time you leave, the first Hand walks you to the frost line and stops; Hands can't leave warmth. When you come back from a long trip, its lamp is still there at the edge.
+  - Feel: something waits for you. It's the only warm feeling in Side 3.
 
-### The final push: who stands on the walls
-**Everything you woke fights beside you:**
-- **The Hands** crew the wall gun slots (up to ~24 drawn).
-- **Your turrets**, and **the gun wagon** on the ring line.
-- **The escort:** 4 Hands carry the 4 keys.
-- **The brother** is at the dead face's crank (F3).
+### The final push: who stands on the walls, and who cranks
+- **Everything you woke fights beside you:**
+  - the Hands crew the wall gun slots;
+  - your turrets and the gun wagon on the ring line;
+  - 4 Hands carry the 4 keys.
+- **In the last minute,** from every warm stone where you left a Knocker alive, the Knockers strike **in time with your engine**. The whole bowl keeps your beat. (Sound only.)
+- **F2 · BUT · A face falls** (raiders). You can't leave the lever.
+- **F3 · THEREFORE · The first Hand's crank.**
+  - It leaves its wall slot, the one with the handprint, and cranks the dead face back over 90%.
+  - It does it the way *you* cranked in S1.3: your rhythm, your stalls.
+  - The old CLANK under the roar.
+- **F6 · BUT · Its lamp goes out** — CUTSCENE (40 s).
+  - See/hear: the crank turning slower, then stopped. The white lamp dims to nothing.
+  - Feel: grief.
+- **The Lead's lean holds, and the GM adds the handprint and the copied rhythm.** Together they make the loss *yours*: it's the one thing that learned from you.
 
-**The new peak, sound only:** in the last minute, from every warm stone where you left a Knocker alive, the Knockers strike **in time with your engine** for the first time. The whole bowl keeps your beat. It's the most intense moment, and it's a chill: the world is starting to serve you (it sets up ending A).
+### Does ending A still land with nobody to lose? Yes, harder.
+- The loss happens just before, in F6.
+- **W1:** every Hand on your walls turns and kneels to you. **Beside them, the empty slot with the handprint where the first one stood.** Out in the Smoke, thousands of amber lamps kneel too.
+- You are the priest of a machine religion, and the only person in the world.
 
 ### What changes in v06 (proposal; v06 is not rewritten yet)
 **Beats:**
-- **S2.14-S2.16:** replaced as above.
-- **S3.1:** the whole wall wakes.
-- **S3.3:** the gear-towns become **empty ruins**: no lit windows, nobody ever lived there in our time.
-- **S3.9:** "following the missing" becomes "following the Siphon lamp-lines down into the burst pits". Deep tell 3 stays: tracks go down and none come up.
+- **P1-P4:** reworked as above.
+- **S2.14-S2.16** and **S3.1:** as above.
+- **S3.3:** the gear-towns are empty ruins.
+- **S3.9:** follow the Siphon lamp-lines down into the burst pits (Deep tell 3 stays).
 - **S3.10 The camps watch:** cut.
-- **S3.11:** the brother's lines change (above).
+- **S3.11:** becomes *It waits*.
+- **S3.12:** you hunt the Founder alone.
 - **S3.13:** "shift songs" become the Hands' ticking.
-- **S4.2 Smoke from home** and **S4.3 The brother stands between them:** cut. That ends the "controls held 30 s" exception.
-- **S4.9 The uncle's end** becomes **the end that needs two hands**: one vault's lever must be held while you take the part.
-- **S4.10** stays: the brother goes alone at night; at dawn the gate is open and he won't say what he saw.
-- **L1:** the uncle's "Master" line is cut.
-- **F1:** the walls are crewed by Hands, plus the Knockers' beat.
-- **F2:** unchanged (raiders).
+- **S4.1:** "The brother's fire" becomes **"The offering"**: the recipe plate shows the kneeler's flask, and you make your own. You make the offerings now.
+- **S4.2 and S4.3:** cut. That ends the "controls held 30 s" exception.
+- **S4.9:** becomes **the end that needs two hands**. You run warmth out to the vault, and the first Hand holds its lever while you take the part. This sets up F3.
+- **S4.10:** cut.
+- **S4.12:** you ride the Deep alone; the gun is yours, and the wagon runs itself.
+- **L1:** the fresh carving shows one figure at a lever, and beside it a small kneeling one at a crank. The uncle's line is cut.
+- **F1, F3, F6:** as above.
 
 **Storyboard frames to redraw (only these):**
-- **27** Overflow gap → **a frosted Hand curled in a Gasket niche**;
-- **28** crowded yard → **one Hand carrying coal alone in the yard**;
-- **32** gear-town → **empty** (caption only, if no windows are lit);
-- **35** lamp for the missing → **cut** (or: a Siphon kneeling at an empty town's dead lamp);
-- **37** nomad camps → **cut**;
-- **39** the town filing in → **cut**;
-- **46** the uncle's hold → **the brother's lamp going into the fog**;
-- **the final push frame** → **Hands on the walls**.
+- **1** home town → **the last fire in the Smoke**;
+- **2** the rope → **the carved posts**;
+- **3** the brother's workshop → **the kneeler holding up the flask**;
+- **4** the Flats at night → **amber lamps coming down the posts**;
+- **27** → **a frosted Hand curled in a Gasket niche**;
+- **28** → **the Master carrying it to the engine**;
+- **32** → the gear-town **empty** (caption);
+- **35, 37, 39:** cut;
+- **46** → **the first Hand holding a vault lever**;
+- **50** → the Last Carving with the small kneeling figure (caption);
+- **new 38a** → **its white lamp waiting at the frost line**;
+- **the final-push frame** → **Hands on the walls; the handprint Hand at the dead crank**.
 
-**Untouched:** prologue frames 1-6, and 3, the brother's workshop.
-
-**One open question for the director:** is the brother enough, or should he go too, making it fully alone? (GM: keep him. His death needs someone to lose.)
+**Untouched:** 5, 6 and every frame from 7 to 26 not listed above.

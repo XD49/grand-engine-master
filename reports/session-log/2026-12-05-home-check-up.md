@@ -435,3 +435,4 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - 16:45 DIRECTOR: 'yes job names'. GM briefed: Glowplug -> Kindler, job names for the arm-end three.
 - 16:55 GM: Kindler rename done in the bible; proposed job names for the arm-end three: Curfews (Chokes), Porters (Tappets), Mutes (Baffles). LEAD CALL: accept the GM's first picks as working names. Committed.
 - 17:10 DIRECTOR: no brother at all; the Master is fully alone (overrides the brother's death and the settlement fighters). GM asked to revise bible section 8 (prologue without people, first Hand cranks the fallen face as the Lead's lean, frames to change).
+- 17:25 GM: bible section 8 rewritten as 'fully alone' (wordless prologue: last fire, pilgrim posts, a kneeling machine holding the flask; the first Hand with a scorched handprint cranks the fallen face; redraw list inside). Committed as a proposal.
