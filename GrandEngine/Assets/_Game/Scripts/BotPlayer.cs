@@ -188,6 +188,8 @@ namespace GrandEngine
                 }
                 // 2a'. phase 2 (bot20 14-41: the chamber sat empty from 14 to 20 min while the bot made and fed single plugs): coal first
                 if (Continuous && E.Running && E.Count + En.CountOf(OreType.Coal) < Knobs.GetI("bot_charge_coal", 6)) { yield return Gather(); continue; }
+                // bot20 14-55: the chamber ran 4 -> 0 in BONUS while the bot carried 9 coal (it loads only when it charges): top it up
+                if (Continuous && E.EverLit && E.Count < Knobs.GetI("bot_chamber_min", 4) && En.CountOf(OreType.Coal) > 0 && Time.time >= coalTopT) { coalTopT = Time.time + 10f; Status = "topping up the coal"; yield return LoadEngine(); continue; }
                 // 2b. smelter phase 2: research eats keys from lab stock only, so carry the plugs (and cams) to a lab
                 if (FeedReady(out var flab, out var fkey)) { yield return FeedLab(flab, fkey); continue; }
                 // 3. craft research parts and buildings we can make right now
@@ -585,6 +587,8 @@ namespace GrandEngine
         IEnumerator Labs(int upto)
         {
             int placed = Lab.All.Count;
+            var keepOff = FeedSpots(); keepOff.Add(EngineSpot()); // bot20 14-55: the lab went on the coal spot (-9,-26), the bot could not reach the fuel mouth and the chamber sat empty 12-20 min
+            float keepM = Knobs.Get("bot_lab_keep_off_m", 3.5f);
             for (int z = B - 2; z >= B - 14 && placed < upto; z--)
                 for (int x = -10; x <= 10 && placed < upto; x++)
                 {
@@ -592,6 +596,8 @@ namespace GrandEngine
                     if (!Grid.Free(t) || !Power.Covers(Grid.ToWorld(t))) continue;
                     bool clear = true; for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (!Grid.Free(t + new Vector2Int(dx, dz))) clear = false;
                     if (!clear) continue;
+                    var tw = Grid.ToWorld(t); bool nearSpot = false; foreach (var s in keepOff) { var d = s - tw; d.y = 0; if (d.magnitude < keepM) nearSpot = true; }
+                    if (nearSpot) continue;
                     yield return Place(BKind.Lab, t, 0); placed++; x += 2;
                 }
             Note($"labs working: {Lab.Working}, research speed x{Tech.Speed:0.0}");
@@ -975,7 +981,7 @@ namespace GrandEngine
         static bool Continuous => EngineCore.Continuous;
         bool Open => Continuous || (E.State == EngineState.Idle && !E.Running); // the old engine took feed only between burns
         bool EngBusy => Continuous ? Engineer.Seated || E.NeedsCrank : E.Running || E.State != EngineState.Idle;
-        int cranks, crankTaps; float crankSecs;
+        int cranks, crankTaps; float crankSecs, coalTopT;
         bool TendReady()
         {
             if (E.NeedsCrank) return true;
@@ -1176,7 +1182,7 @@ namespace GrandEngine
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
             // Lead 12-05 (Coder 2: the bot fired 90-135 shots a raid, the gun spec wants 6+ reloads): on a pack of Swarmlings it holds the
             // trigger: switching to the next one in the pack needs no new reaction, and it fires inside a wider cone (bot_pack_cone_deg)
-            bool pack = g is int && aimAt is int && SwarmNear(Knobs.Get("bot_pack_m", 10f)) >= Knobs.GetI("bot_pack_n", 3);
+            bool pack = g is int && aimAt is int && SwarmNear(Knobs.Get("bot_pack_m", 12f)) >= Knobs.GetI("bot_pack_n", 2);
             if (!Equals(g, aimAt)) { bool keep = pack; aimAt = g; aimLast = gp; aimVel = Vector3.zero; if (!keep) { aimT = 0; aimBias = Random.insideUnitCircle * AimErrStartNow; } }
             aimT += dt;
             aimVel = Vector3.Lerp(aimVel, (gp - aimLast) / dt, 1f - Mathf.Exp(-8f * dt)); aimLast = gp;
