@@ -69,6 +69,7 @@ namespace GrandEngine
             var gym = new GameObject("FightGym");
             I = gym.AddComponent<FightGym>();
             gym.AddComponent<SwarmRunner>();
+            PushDrill.Make(gym); // F6: the Push drill (Final push v02 §5)
             Swarm.Clear();
             PanelOpen = false; Benching = false; BenchResult = "";
             Dummy.MakeRow(Start);
@@ -155,6 +156,7 @@ namespace GrandEngine
             FightStart();
         }
 
+        public static void ClearPen() { ClearAll(); SwarmMaster.Clear(); } // the Push drill's reset
         static void ClearAll()
         {
             foreach (var g in Gleaner.All.ToArray()) if (g) Destroy(g.gameObject);
