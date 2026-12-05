@@ -83,3 +83,18 @@ Built to `reports/explore/Systems - Knocker v2 spec v01.md` (approved for now, 5
 - **Not tuned yet:** the spec's M1-F bot checks (25-50 s kills, 2-3 charges per kill, etc.) need the bot to fight a v2. That comes once v2 has a place in the game.
 - **Telemetry:** `knocker_tell`, `knocker_charge_start`, `knocker_charge` (hit / miss / wall / turret), `knocker_zone_hit` (zone, dmg, bounce), `knocker_shin_break`, `knocker_leg_break`, `knocker_kick`, `knocker_trample`.
 - Tests 60/0. Tutorial PASS.
+
+## Pass 2 (Lead's calls + Systems spec v02)
+- **Spec v02 numbers:** `knocker_overshoot_brake` 10 → **13**, `knocker_stumble_s` 1.6 → **1.4**.
+  - Gym check (stand still, 15 m): overshoot **6.4 m**; the status line reads **punish window 2.4 s**.
+  - The status line now shows the window: from the moment it passes you (or hits a wall) to walking again.
+- **Knockdown hook (no shared file touched):** `Raider.KnockedDown(playerId)` is true for `knocker_knockdown_s` (1.2) after a charge hit. `Raider.OnPlayerKnockdown(id, s)` fires for a fall anim or camera later.
+  - Checked in the Gym: true at the hit, false again 1.20 s later.
+  - **The one line for Coder 1**, in `Engineer.cs` → `Move()`, its first line:
+    `var m = RevLock || Raider.KnockedDown(id) ? Vector2.zero : In.Move();`
+    (was `var m = RevLock ? Vector2.zero : In.Move();`)
+- **Grid turret Gym row:** F4 → "grid turret" `@10`, `@20`, `clear`. It places a real 2×2 grid Turret (Coder 1's public `Turret.Make`; no shared file touched).
+  - It doesn't fire in the Gym, because turrets fire only in the engine's heat. The practice turrets still fire.
+  - **The charge-at-turret path works:** a v2 18 m from a grid turret (you outside its cone) tells, charges and rams it. The turret takes 20, then a 10 smash right after the stun (60 → 30), and the Knocker is stunned 2.5 s. Same on two runs.
+  - **Bug found and fixed:** the line-of-sight check counted the turret's own 2×2 tiles as a wall in the way, so the Knocker charged you instead. Line of sight now ignores its target's tiles.
+- Tests 60/0. Tutorial PASS.

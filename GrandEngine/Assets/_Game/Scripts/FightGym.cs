@@ -129,6 +129,16 @@ namespace GrandEngine
             Telemetry.Log("gym_spawn", "kind", kind, "n", n, "dist", dist);
         }
 
+        // a real grid turret (2x2), dist m ahead; 1 m to your right so it isn't on your line
+        public static Turret GridTurret(float dist)
+        {
+            var at = Ahead(dist, 1f);
+            var t = Turret.Make(Grid.ToTile(at), 0);
+            Telemetry.Log("gym_grid_turret", "dist", dist);
+            return t;
+        }
+        public static void ClearGridTurrets() { foreach (var t in Turret.All.ToArray()) if (t != null) Grid.Remove(t); }
+
         static void SpawnSwarm(int n, float dist)
         {
             Record("swarm", n, dist);
@@ -303,6 +313,15 @@ namespace GrandEngine
                 y += bh + 2 * s;
                 var ks = new GUIStyle(small) { fontSize = Mathf.RoundToInt(11 * s), wordWrap = true };
                 GUI.Label(new Rect(x, y, w, 46 * s), Raider.V2Status(), ks); y += 48 * s;
+                // a real grid turret (Coder 1's Turret, via its public Make) so the v2 charge-at-turret path can be tested.
+                // It doesn't fire in the Gym (turrets fire only in the engine's heat); the practice turrets below do fire.
+                GUI.Label(new Rect(x, y, 80 * s, bh), "grid turret", small);
+                bx = x + 80 * s;
+                foreach (var d in new[] { 10f, 20f }) { if (GUI.Button(new Rect(bx, y, 68 * s, bh), $"@{d:0}", penBtn)) GridTurret(d); bx += 70 * s; }
+                if (GUI.Button(new Rect(bx, y, 68 * s, bh), "clear", penBtn)) ClearGridTurrets();
+                bx += 70 * s;
+                { int n = 0; float hp = 0f; foreach (var t in Turret.All) if (t != null && !t.wrecked) { n++; hp += t.hp < 0f ? Turret.Hp : t.hp; } GUI.Label(new Rect(bx, y, w - (bx - x), bh), n == 0 ? "none" : $"{n} up, hp {hp:0}", small); }
+                y += bh + 4 * s;
             }
             y += 6 * s;
             GUI.Label(new Rect(x, y, w, 20 * s), $"Swarm arena (Swarmlings, {SwarmDist:0} m ahead)", head); y += 24 * s;
