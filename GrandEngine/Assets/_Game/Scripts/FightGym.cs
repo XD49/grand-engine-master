@@ -121,7 +121,8 @@ namespace GrandEngine
             for (int i = 0; i < n; i++)
             {
                 var at = Ahead(dist + Random.Range(-1.5f, 1.5f), (i - (n - 1) / 2f) * 1.6f);
-                var g = Gleaner.Make(at, 2, kind == "knocker", false, kind == "glowplug", kind == "caller", kind == "ranged");
+                var g = Gleaner.Make(at, 2, kind == "knocker" || kind == "knocker2", false, kind == "glowplug", kind == "caller", kind == "ranged");
+                if (kind == "knocker2") { g.r.MakeV2(); var to = (Engineer.I ? Engineer.I.transform.position : Start) - at; to.y = 0f; if (to.sqrMagnitude > 0.01f) g.transform.rotation = g.r.rot = g.r.rootRot = g.r.prevRot = Quaternion.LookRotation(to); } // Knocker v2 spec v01 (Gym only)
                 if (Grown && kind != "caller" && kind != "ranged") g.Grow(); // E3d evolution A preview
             }
             FightStart();
@@ -149,6 +150,7 @@ namespace GrandEngine
             foreach (var g in Gleaner.All.ToArray()) if (g) Destroy(g.gameObject);
             Gleaner.All.Clear();
             Swarm.Clear();
+            Raider.ResetV2Stats();
             newSet = true; // the next spawn starts a new replay set
         }
 
@@ -252,7 +254,7 @@ namespace GrandEngine
             var tog = new GUIStyle(GUI.skin.toggle) { fontSize = Mathf.RoundToInt(14 * s) }; // a toggle needs the toggle style, or no box shows
             var penBtn0 = new GUIStyle(btn) { fontSize = Mathf.RoundToInt(11 * s), padding = new RectOffset(1, 1, 2, 2) };
             float w = 360 * s, x = 10 * s, y = 10 * s, bh = 26 * s;
-            GUI.Box(new Rect(x, y, w, 940 * s), ""); GUI.Box(new Rect(x, y, w, 940 * s), "");
+            GUI.Box(new Rect(x, y, w, 1010 * s), ""); GUI.Box(new Rect(x, y, w, 1010 * s), "");
             x += 10 * s; w -= 20 * s; y += 6 * s;
             GUI.Label(new Rect(x, y, w, 22 * s), "Fight Gym   (F4 closes)", head); y += 28 * s;
 
@@ -292,6 +294,15 @@ namespace GrandEngine
                 y += bh + 2 * s;
                 GUI.Label(new Rect(x, y, w, 20 * s), $"shells {RangedShells.Fired}, hit you {RangedShells.HitPlayer}, hit buildings {RangedShells.HitBuildings}", small);
                 y += 22 * s;
+            }
+            {
+                // Knocker v2 (Systems spec v01, approved for now; Gym only): armour zones, the 0.8 s tell, the 13 m/s charge
+                GUI.Label(new Rect(x, y, 80 * s, bh), "knocker v2", small);
+                float bx = x + 80 * s;
+                foreach (var (n, d) in new[] { (1, 15f), (1, 30f), (3, 30f) }) { if (GUI.Button(new Rect(bx, y, 68 * s, bh), $"{n}@{d:0}", penBtn)) SpawnRaider("knocker2", n, d); bx += 70 * s; }
+                y += bh + 2 * s;
+                var ks = new GUIStyle(small) { fontSize = Mathf.RoundToInt(11 * s), wordWrap = true };
+                GUI.Label(new Rect(x, y, w, 46 * s), Raider.V2Status(), ks); y += 48 * s;
             }
             y += 6 * s;
             GUI.Label(new Rect(x, y, w, 20 * s), $"Swarm arena (Swarmlings, {SwarmDist:0} m ahead)", head); y += 24 * s;

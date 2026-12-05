@@ -8,7 +8,7 @@ namespace GrandEngine
     // factory). The GameObject (Gleaner) is the view only: it draws the raider between two steps (Sim.Alpha), carries the
     // collider the gun hits, plays tells, flashes and the Knocker A animation, and forwards the old public API to its Raider.
     // The brain is the old Gleaner.Update moved over unchanged: same rules, same knobs, same numbers.
-    public sealed class Raider
+    public sealed partial class Raider
     {
         public static readonly List<Raider> All = new List<Raider>();
         public static float StepMs; // the last sim step's raider cost (ms), for the Fight Gym meter
@@ -65,8 +65,8 @@ namespace GrandEngine
         public bool grown;
         float HitMult => grown ? Knobs.Get("grown_hit_mult", 1.25f) : 1f;
         public float MaxHp => (grown ? Knobs.Get("grown_hp_mult", 2f) : 1f) * BaseHp;
-        float BaseHp => ranged ? Knobs.Get("ranged_hp", 15f) : caller ? Knobs.Get("caller_hp", 12f) : brute ? Knobs.Get("fight_knocker_hp", 12f) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
-        float Speed => ranged ? (rBack ? Knobs.Get("ranged_back_speed", 1.5f) : Knobs.Get("ranged_speed", 1.5f)) : caller ? Knobs.Get("caller_speed", 3f) : hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
+        float BaseHp => ranged ? Knobs.Get("ranged_hp", 15f) : caller ? Knobs.Get("caller_hp", 12f) : brute ? (v2 ? Knobs.Get("knocker_v2_hp", 60f) : Knobs.Get("fight_knocker_hp", 12f)) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
+        float Speed => ranged ? (rBack ? Knobs.Get("ranged_back_speed", 1.5f) : Knobs.Get("ranged_speed", 1.5f)) : caller ? Knobs.Get("caller_speed", 3f) : hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (v2 ? V2Speed : chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
         float HitDmg => (brute ? Knobs.Get("fight_knocker_hit", 35f) : Knobs.Get("fight_siphon_hit", 25f)) * HitMult;
         // Knocker size (director 12-05): the model is fight_knocker_model_m tall (5.4) and plays like it. Reach, lunge, the
         // collider and the smash range scale by this over the 2.2 m it was tuned at. 1 for the grey box (fight_knocker_model 0).
@@ -129,6 +129,7 @@ namespace GrandEngine
             if (caller) { CallerTick(en, playerOk, pd, dt); return; }
             if (ranged) { RangedTick(en, playerOk, pd, dt); return; }
             actT -= dt;
+            if (v2 && V2Tick(en, playerOk, pd, dt)) return; // Knocker v2 (Fight Gym only): KnockerV2.cs
             // the charge tell: stand, face the Driver, knock three times, then charge
             if (tellT > 0)
             {
@@ -161,7 +162,7 @@ namespace GrandEngine
                 backT = 0f;
             }
             // the strike: a short wind-up (crouch + lunge back, the tell), then the hit if the Driver is still in reach
-            float reachM = brute ? 2.3f * KnockerK : 1.5f;
+            float reachM = brute ? (v2 ? Knobs.Get("knocker_v2_smash_reach_m", 4f) : 2.3f * KnockerK) : 1.5f;
             if (winding)
             {
                 windT -= dt; Face(playerOk ? en.transform.position : p + rot * Vector3.forward);
@@ -173,7 +174,8 @@ namespace GrandEngine
                     if (windT > 0f) return;
                 }
                 winding = smashHit = false; windT = -1f; view.SetTell(false); bodyScale = Vector3.one; actT = SwingS; Lunge(animated ? 0f : 1f); Sfx.Bite();
-                if (playerOk && pd < Knobs.Get(brute ? "fight_knocker_lunge_m" : "fight_siphon_lunge_m", brute ? 3f : 2.2f) * SizeK) { en.Hurt(HitDmg); Telemetry.Log("raider_hit", "kind", brute ? "knocker" : "siphon", "dmg", HitDmg); }
+                if (v2) V2Smashes++;
+                if (playerOk && pd < (v2 ? Knobs.Get("knocker_v2_smash_reach_m", 4f) + 0.5f : Knobs.Get(brute ? "fight_knocker_lunge_m" : "fight_siphon_lunge_m", brute ? 3f : 2.2f) * SizeK)) { en.Hurt(HitDmg); Telemetry.Log("raider_hit", "kind", brute ? "knocker" : "siphon", "dmg", HitDmg); }
                 if (!brute) backT = Knobs.Get("fight_siphon_backoff_s", 1.2f);
                 return;
             }
@@ -764,6 +766,7 @@ namespace GrandEngine
         public void Hit(float dmg, Vector3 dir)
         {
             if (dead) return;
+            if (v2) { HitV2(dmg, dir, SurfacePoint(dir)); return; } // Knocker v2: armour zones (no point: the surface facing the hit)
             if (Calling) dmg *= Knobs.Get("caller_call_dmg_mult", 1.5f); // E3e: planted and calling, its core is open
             hp -= dmg;
             Provoke(true); // E1
