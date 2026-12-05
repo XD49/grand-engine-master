@@ -649,6 +649,7 @@ namespace GrandEngine
                 Fight.CallerNext = Mathf.Min(Fight.CallerNext * Knobs.Get("caller_done_next_mult", 1.25f), Knobs.Get("caller_bonus_cap", 1.5f));
                 int n = Knobs.GetI("caller_now_swarm", 12);
                 var c = BaseCentre; var h = Flat(home - c);
+                n = Mathf.Min(n, Mathf.Max(0, Knobs.GetI("swarm_max_alive", 120) - Swarm.Count)); // the alive cap
                 if (n > 0) Swarm.SpawnArc(n, c, h, Mathf.Max(8f, h.magnitude), 12f);
                 Telemetry.Log("caller_call_done", "next_mult", Fight.CallerNext, "swarm", n);
                 Fight.Note($"CALLER: the call got through, the next raid x{Fight.CallerNext:0.00}" + (n > 0 ? $", {n} Swarmlings now" : ""));

@@ -16,7 +16,15 @@ namespace GrandEngine
         public static float GunDamage => Knobs.Get("fight_gun_dmg", 1f);
         public static float FalloffFrom => Knobs.Get("fight_falloff_from_m", 12f);    // full damage up to here...
         public static float FalloffFloor => Knobs.Get("fight_falloff_floor", 0.25f);  // ...down to this share at GunRange
-        public static float SpreadDeg => Knobs.Get("fight_spread_deg", 2f);           // half-cone
+        // Starter gun spec v01 (director 12-05, Liberator-shaped): hip 2.5 deg, aimed 0.8 deg half-cone, plus bloom that grows
+        // fight_bloom_deg a shot to fight_bloom_max_deg and recovers fight_bloom_recover_dps. Short bursts stay tight.
+        public static float SpreadDeg => Mathf.Lerp(Knobs.Get("fight_spread_deg", 2.5f), Knobs.Get("fight_spread_ads_deg", 0.8f), AimK) + Bloom; // half-cone
+        public static float Bloom;
+        // aim (right mouse): FOV x fight_ads_fov_mult over fight_ads_in_s; you move at x fight_ads_move_mult. Engineer reads MoveMult.
+        public static float MoveMult => (In.Held(K.Run) ? RunMult : 1f) * Mathf.Lerp(1f, Knobs.Get("fight_ads_move_mult", 0.6f), AimK);
+        // dodge then shoot: no shot until fight_sprint_fire_s after you stop sprinting
+        static float sprintT = -99f;
+        public static bool SprintReady => Time.time - sprintT >= Knobs.Get("fight_sprint_fire_s", 0.15f);
         // E3g ammo, Factorio numbers first (director 12-05, tune in playtest): the pistol's mag is one clip (clip_rounds, 45).
         // You start with start_clips (6, one of them loaded; clip_rounds 45, director 12-05); a reload takes the next clip from your stock; 4 iron bars craft
         // a clip (J, clip_craft_s). Out of rounds and clips, the left click is a weak wrench bash. The stock is a plain counter
@@ -75,7 +83,8 @@ namespace GrandEngine
             if (n > 0) { HitMarkT = 0.12f; Sfx.Hit(); } else Sfx.Bite();
             Telemetry.Log("bash", "hits", n);
         }
-        public static float ReloadS => Knobs.Get("fight_reload_s", 1.8f);
+        public static float ReloadS => Knobs.Get("fight_reload_s", 1.5f);            // tactical: rounds left in the mag
+        public static float ReloadEmptyS => Knobs.Get("fight_reload_empty_s", 2.2f); // empty: running dry costs you
         public static int Ammo = 30; public static float ReloadT; // ReloadT > 0 while reloading (counts down)
         public static bool Reloading => ReloadT > 0f;
         public static Vector3 PlayerVel; static Vector3 lastPos; static bool hasLastPos;
@@ -83,7 +92,7 @@ namespace GrandEngine
         public const float DiverHp = 100f, RunMult = 1.5f;
         // Damage share at a distance: 1 up to FalloffFrom, then down in a straight line to FalloffFloor at GunRange.
         public static float Falloff(float d) => d <= FalloffFrom ? 1f : Mathf.Lerp(1f, FalloffFloor, Mathf.InverseLerp(FalloffFrom, Mathf.Max(FalloffFrom + 0.01f, GunRange), d));
-        static void StartReload() { if (!Reloading && Ammo < Mag && (Endless || RoundsCarried > 0)) { ReloadT = ReloadS; Sfx.Deny(); Telemetry.Log("reload", "left", Ammo); } }
+        static void StartReload() { if (!Reloading && Ammo < Mag && (Endless || RoundsCarried > 0)) { bool empty = Ammo <= 0; ReloadT = empty ? ReloadEmptyS : ReloadS; Sfx.Deny(); Telemetry.Log("reload", "left", Ammo, "empty", empty); } }
         // One round out of the mag; false (and a reload starts) when it is empty.
         static bool TakeRound()
         {
@@ -132,7 +141,7 @@ namespace GrandEngine
         public static float CamBack => Mathf.Lerp(CK("fight_cam_back_m", 1.2f), CK("fight_cam_aim_back_m", 0.9f), AimK);
         public static float CamRight => Mathf.Lerp(CK("fight_cam_right_m", 0.6f), CK("fight_cam_aim_right_m", 0.55f), AimK);
         public static float CamUp => Mathf.Lerp(CK("fight_cam_up_m", 1.65f), CK("fight_cam_aim_up_m", 1.6f), AimK);
-        public static float CamFov => Mathf.Lerp(CK("fight_cam_fov", 60f), CK("fight_cam_aim_fov", 45f), AimK);
+        public static float CamFov => CK("fight_cam_fov", 60f) * Mathf.Lerp(1f, CK("fight_ads_fov_mult", 0.75f), AimK); // gun spec: aim = FOV x0.75
         public static float Blend, Yaw = 45f, Pitch = 15f, T, Attention, HitMarkT, RaidQuietUntil; // Attention = Noise, the raid clock (Director)
         public static int RaidSide = -1, RaidSize, RaidBrutes;
         public static bool RaidWarned;
@@ -228,7 +237,7 @@ namespace GrandEngine
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
-            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); TurretFire.Reset(); CallerNext = 1f; RaidCallers = RaidRanged = 0; swarmN = 0; Swarm.Clear(); RangedShells.Reset(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; stopLeft = 0f; ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
+            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); TurretFire.Reset(); CallerNext = 1f; RaidCallers = RaidRanged = 0; swarmPacks.Clear(); Swarm.Clear(); RangedShells.Reset(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; stopLeft = 0f; ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();
@@ -258,7 +267,9 @@ namespace GrandEngine
             var want = look ? CursorLockMode.Locked : CursorLockMode.None;
             if (Cursor.lockState != want) { Cursor.lockState = want; Cursor.visible = !look; }
             Aiming = armed && In.RightHeld;
-            AimK = Mathf.MoveTowards(AimK, Aiming ? 1f : 0f, CK("fight_cam_aim_speed", 6f) * Time.unscaledDeltaTime);
+            AimK = Mathf.MoveTowards(AimK, Aiming ? 1f : 0f, Time.unscaledDeltaTime / Mathf.Max(0.01f, CK("fight_ads_in_s", 0.15f))); // gun spec: in over 0.15 s
+            Bloom = Mathf.MoveTowards(Bloom, 0f, Knobs.Get("fight_bloom_recover_dps", 6f) * Time.deltaTime);
+            if (en && In.Held(K.Run) && In.Move().sqrMagnitude > 0.25f) sprintT = Time.time;
             if (look)
             {
                 var d = In.MouseDelta * (Aiming ? 0.06f : 0.12f);
@@ -277,7 +288,7 @@ namespace GrandEngine
             if (!modal && en && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.jKey.wasPressedThisFrame) QueueClip(); // J: craft a clip (a test key until C4's hand-craft)
             if (en) { int ci = en.CountOf(OreType.Clip); if (ci > 0 && en.Take(OreType.Clip, ci)) Clips += ci; } // picked-up clips (a down's pile) go back to your stock until C4's pack
             if (armed && In.Down(K.Rotate)) StartReload(); // R = reload in fight mode
-            if (armed && In.LeftHeld && en && !en.Dead && fireT <= 0 && TakeRound()) { fireT = 1f / FireRate; ShootFromCamera(); }
+            if (armed && In.LeftHeld && en && !en.Dead && fireT <= 0 && SprintReady && TakeRound()) { fireT = 1f / FireRate; ShootFromCamera(); }
             else if (armed && In.LeftHeld && en && !en.Dead && Dry && bashT <= 0f) Bash(en); // out of rounds and clips: the wrench
             if (dt <= 0) return;
 
@@ -298,8 +309,20 @@ namespace GrandEngine
                 if (p.hunter && HuntersAlive() >= Knobs.GetI("max_hunters", 8)) continue; // #36: at most max_hunters at once
                 pending.RemoveAt(i); Spawn(p); alive++;
             }
-            if (swarmN > 0 && T >= swarmAt) { var o = Out(RaidSide); float far = Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f); Swarm.SpawnArc(swarmN, Vector3.zero, o, far, 20f); Note($"SWARM: {swarmN} Swarmlings from the {SideName(RaidSide)}"); swarmN = 0; }
-            if (raidLive && !Telling && waves.Count == 0 && !pending.Exists(p => p.raider) && !AnyRaider()) EndRaid();
+            // Swarmling packs (raid 1: first_raid_swarm in first_raid_swarm_packs; raid 2+: swarm_share of the points). At most
+            // swarm_max_alive at once: the rest of a pack waits at the front and comes as room opens.
+            for (int i = 0; i < swarmPacks.Count; i++)
+            {
+                var sp = swarmPacks[i]; if (T < sp.at) continue;
+                int room = Mathf.Max(0, Knobs.GetI("swarm_max_alive", 120) - Swarm.Count), n = Mathf.Min(sp.n, room);
+                if (n <= 0) continue;
+                var o = Out(RaidSide); float far = Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f);
+                Swarm.SpawnArc(n, Vector3.zero, o, far, 20f);
+                if (!sp.told) Note($"SWARM: {sp.n} Swarmlings from the {SideName(RaidSide)}" + (n < sp.n ? $" ({sp.n - n} wait: {Swarm.Count} alive)" : ""));
+                sp.n -= n; sp.told = true;
+                if (sp.n <= 0) { swarmPacks.RemoveAt(i); i--; } else swarmPacks[i] = sp;
+            }
+            if (raidLive && !Telling && waves.Count == 0 && swarmPacks.Count == 0 && !pending.Exists(p => p.raider) && !AnyRaider()) EndRaid();
             if (!lowWarned && GameState.Integrity < 30f) { lowWarned = true; Flash("ENGINE INTEGRITY BELOW 30%   defend it, ship well to mend", Red); }
             else if (GameState.Integrity > 40f) lowWarned = false;
         }
@@ -321,7 +344,9 @@ namespace GrandEngine
         // only with caller_in_raids 1 (off until the director approves the raid-size knobs): caller_from_raid on, 2 after caller_two_after_min.
         public static float CallerNext = 1f;
         public static int RaidCallers, RaidRanged;
-        static int swarmN; static float swarmAt; // §15 #10 the raid-1 Swarmling pack
+        struct SwarmPack { public float at; public int n; public bool told; }
+        static readonly List<SwarmPack> swarmPacks = new List<SwarmPack>(); // this raid's Swarmling packs still to come
+        public static int RaidSwarm; // Swarmlings this raid brings (all packs)
         public static void StartRaid(int points, int knockers)
         {
             Raids++;
@@ -351,19 +376,30 @@ namespace GrandEngine
             RaidHunters = Mathf.Max(0, Mathf.RoundToInt(points * Knobs.Get("hunter_share", 0.25f) / hp)); // #36: a share of the points buys hunters
             RaidSize = Mathf.Max(1, points - knockers * Knobs.GetI("knocker_points", 6) - RaidHunters * hp);
             if (first) { RaidSize = FirstSiphons; RaidHunters = FirstHunters; } // the lesson raid: a fixed budget
-            swarmN = first ? Knobs.GetI("first_raid_swarm", 16) : 0; // §15 #10: raid 1 brings a Swarmling pack, mid-raid
+            // §15 #10 + starter gun v01: raid 1 brings first_raid_swarm (40) Swarmlings; from raid 2 swarm_share of the points
+            // buys Swarmlings at swarm_points each (out of the Siphons' points)
+            float swPts = first ? 0f : points * Knobs.Get("swarm_share", 0.35f);
+            RaidSwarm = first ? Knobs.GetI("first_raid_swarm", 40) : Mathf.FloorToInt(swPts / Mathf.Max(0.01f, Knobs.Get("swarm_points", 0.25f)));
+            if (!first && RaidSwarm > 0) RaidSize = Mathf.Max(1, RaidSize - Mathf.RoundToInt(swPts));
             RaidCallers = Knobs.GetI("caller_in_raids", 0) == 1 && Raids >= Knobs.GetI("caller_from_raid", 2) ? (T / 60f >= Knobs.Get("caller_two_after_min", 60f) ? 2 : 1) : 0;
             if (RaidCallers > 0) RaidSize = Mathf.Max(1, RaidSize - RaidCallers * Knobs.GetI("caller_points", 4));
             // E3f the ranged raider: live raids only with ranged_in_raids 1 (off until the director approves); 2 after ranged_two_after_min
             RaidRanged = Knobs.GetI("ranged_in_raids", 0) == 1 && Raids >= Knobs.GetI("ranged_from_raid", 2) ? (T / 60f >= Knobs.Get("ranged_two_after_min", 75f) ? 2 : 1) : 0;
             if (RaidRanged > 0) RaidSize = Mathf.Max(1, RaidSize - RaidRanged * Knobs.GetI("ranged_points", 5));
-            string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} Glowplugs" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "");
+            string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} Glowplugs" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "") + (RaidSwarm > 0 ? $" + {RaidSwarm} Swarmlings" : "");
             // the tell: rumble for 5-8 s, then the first group comes over the edge
             tellHeavy = RaidBrutes > 0;
             float tell = fr ? Fronts.TellFar : tellHeavy ? TellHeavy : Random.Range(TellLo, TellHi); // R3: far beat front_tell_far_s, near beat front_tell_near_s before they come
             frontTell = fr; nearDone = false;
             TellUntil = T + tell;
-            swarmAt = TellUntil + Knobs.Get("first_raid_swarm_after_s", 20f);
+            swarmPacks.Clear();
+            if (RaidSwarm > 0)
+            {
+                int np = first ? Mathf.Max(1, Knobs.GetI("first_raid_swarm_packs", 2)) : Mathf.Max(1, Mathf.CeilToInt(RaidSwarm / (float)Mathf.Max(1, Knobs.GetI("swarm_pack_max", 40))));
+                float at0 = TellUntil + Knobs.Get("first_raid_swarm_after_s", 20f), gap = Knobs.Get("swarm_pack_gap_s", 25f);
+                for (int i = 0, left = RaidSwarm; i < np; i++) { int n = i == np - 1 ? left : RaidSwarm / np; left -= n; swarmPacks.Add(new SwarmPack { at = at0 + i * gap, n = n }); }
+                Telemetry.Log("raid_swarm", "n", RaidSwarm, "packs", np);
+            }
             for (int i = 0; i < RaidRanged; i++) pending.Add(new Pending { at = TellUntil + 3f + i * 15f, side = RaidSide, raider = true, ranged = true, front = f1 }); // E3f
             for (int i = 0; i < RaidCallers; i++) pending.Add(new Pending { at = TellUntil + 6f + i * 12f, side = RaidSide, raider = true, caller = true, front = f1 }); // E3e
             waves.Clear(); gaps.Clear(); wavesSent = 0; waveHeldNow = false; waveAt = TellUntil;
@@ -825,7 +861,7 @@ namespace GrandEngine
             var muzzle = chest + Quaternion.Euler(0, Yaw, 0) * new Vector3(0.3f, 0, 0.55f);
             Shoot(ray.origin + ray.direction * skip, ray.direction, GunRange, muzzle);
             // gun punch: the barrel climbs a little and wanders sideways; aiming down sights halves it
-            float rec = Knobs.Get("fight_recoil_deg", 0.5f) * (Aiming ? Knobs.Get("fight_recoil_ads_mult", 0.5f) : 1f);
+            float rec = Knobs.Get("fight_recoil_deg", 0.3f) * (Aiming ? Knobs.Get("fight_recoil_ads_mult", 0.5f) : 1f);
             Pitch -= rec; Yaw += Random.Range(-1f, 1f) * Knobs.Get("fight_recoil_yaw_deg", 0.15f) * (Aiming ? 0.5f : 1f);
             IsoCamera.Kick(Knobs.Get("fight_shot_kick", 0.02f));
         }
@@ -835,7 +871,7 @@ namespace GrandEngine
         public static int BotFire(Vector3 dir)
         {
             var en = Engineer.I;
-            if (!en || en.Dead || fireT > 0 || !TakeRound()) return -1; // the bot keeps the same mag + reload rules
+            if (!en || en.Dead || fireT > 0 || !SprintReady || !TakeRound()) return -1; // the bot keeps the same mag + reload rules
             fireT = 1f / FireRate;
             var from = en.transform.position + Vector3.up * 1.3f;
             var muzzle = from + Quaternion.Euler(0, Yaw, 0) * new Vector3(0.3f, 0, 0.55f);
@@ -847,7 +883,8 @@ namespace GrandEngine
         static string GunTail => $", shots {rShots}, hits {rHits}, fire_s {rShots / FireRate:0}";
         static bool Shoot(Vector3 from, Vector3 dir, float range, Vector3 muzzle)
         {
-            dir = Spread(dir); // sys-fight-numbers-v1: 2 deg half-cone; the bot's shots spread the same
+            dir = Spread(dir); // gun spec v01: hip 2.5 / aimed 0.8 deg + bloom; the bot's shots spread the same
+            Bloom = Mathf.Min(Bloom + Knobs.Get("fight_bloom_deg", 0.08f), Knobs.Get("fight_bloom_max_deg", 2f));
             var end = from + dir * range;
             bool hitOne = false;
             int si = Swarm.Ray(from, dir, range, out float sd); // swarm spike: plain-data Swarmlings have no colliders

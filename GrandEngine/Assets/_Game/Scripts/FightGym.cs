@@ -358,10 +358,10 @@ namespace GrandEngine
             ("fight_cam_back_m", "Behind (m)", 0.4f, 5f), ("fight_cam_right_m", "Right (m)", -1f, 1.5f),
             ("fight_cam_up_m", "Height (m)", 0.8f, 2.6f), ("fight_cam_fov", "FOV", 30f, 90f),
             ("fight_cam_aim_back_m", "Aim: behind (m)", 0.3f, 4f), ("fight_cam_aim_right_m", "Aim: right (m)", -1f, 1.5f),
-            ("fight_cam_aim_up_m", "Aim: height (m)", 0.8f, 2.6f), ("fight_cam_aim_fov", "Aim: FOV", 20f, 80f),
-            ("fight_cam_aim_speed", "Aim blend speed", 1f, 30f),
+            ("fight_cam_aim_up_m", "Aim: height (m)", 0.8f, 2.6f), ("fight_ads_fov_mult", "Aim: FOV x", 0.4f, 1f),
+            ("fight_ads_in_s", "Aim: in (s)", 0.02f, 0.6f),
         };
-        static readonly float[] camDefs = { 1.2f, 0.6f, 1.65f, 60f, 0.9f, 0.55f, 1.6f, 45f, 6f };
+        static readonly float[] camDefs = { 1.2f, 0.6f, 1.65f, 60f, 0.9f, 0.55f, 1.6f, 0.75f, 0.15f };
         string camMsg = "";
         void CamPanel(float s, GUIStyle small, GUIStyle btn, GUIStyle head)
         {
@@ -542,11 +542,11 @@ namespace GrandEngine
             Prim.Shape(PrimitiveType.Cube, "Head", t.pivot, new Vector3(0.8f, 0.5f, 0.8f), Vector3.zero, new Color(0.45f, 0.42f, 0.38f));
             Prim.Shape(PrimitiveType.Cube, "Barrel", t.pivot, new Vector3(0.15f, 0.15f, 1.1f), new Vector3(0, 0.05f, 0.75f), new Color(0.15f, 0.15f, 0.15f));
             t.muzzle = new GameObject("Muzzle").transform; t.muzzle.SetParent(t.pivot, false); t.muzzle.localPosition = new Vector3(0, 0.05f, 1.35f);
-            t.rounds = Knobs.GetI("turret_clips_max", 10) * Fight.Mag;
+            t.rounds = Knobs.GetI("turret_clips_max", 3) * Fight.Mag;
             All.Add(t);
             Telemetry.Log("gym_turret", "rounds", t.rounds);
         }
-        public static void Load(int clips) { foreach (var t in All) if (t) t.rounds = Mathf.Min(t.rounds + clips * Fight.Mag, Knobs.GetI("turret_clips_max", 10) * Fight.Mag); }
+        public static void Load(int clips) { foreach (var t in All) if (t) t.rounds = Mathf.Min(t.rounds + clips * Fight.Mag, Knobs.GetI("turret_clips_max", 3) * Fight.Mag); }
         public static void ClearAll() { foreach (var t in All) if (t) { TurretFire.Forget(t.key); Destroy(t.gameObject); } All.Clear(); }
         bool UseRound() { if (rounds <= 0) return false; rounds--; return true; }
         void OnDestroy() => All.Remove(this);
