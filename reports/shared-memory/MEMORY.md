@@ -48,7 +48,8 @@
 - [Make it hard](make-it-hard.md) — hard survival game; my proposals were too easy (enemies, smelter); start hard, 100% = the stage's optimum, everything else under (12-05)
 - [Answer in English](answer-in-english.md) — director may write/dictate in Thai; always answer in English (rule 10, 12-05)
 - [New way to plan](new-way-to-plan.md) - approved 12-05: home Lead = planner; QA = Playtester PC1; ~1 day queue; QA every merge
-- [No new enemy art](no-new-enemy-art.md) — 12-05: no new enemy images (redesign likely); story pictures = Master + engine only, old enemy images as placeholders
+- [No new enemy art](no-new-enemy-art.md) — 12-05 rule, LIFTED 12-06 for the enemy redo (see enemy-redo)
+- [Enemy redo](enemy-redo.md) — 12-06: director wants enemies redone and will steer; roster, contradictions, gaps; waiting for the steer
 - [World map ideation](world-map-ideation.md) — 12-05 not locked: God Engine arms span 5 km map, Home on hub, random crater any direction; fixed arm ends; rail ideas incl. hoop token system (0d0bd936)
 - [Train system approved](train-system-approved.md) — 12-05 approved, built LATE: auto Factorio signals + manual edit, raids ignore trains, gun wagon; spec in reports
 - [But/Therefore story rule](but-therefore-story.md) — 12-06: every story beat links by BUT or THEREFORE, never 'and then'

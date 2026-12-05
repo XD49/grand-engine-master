@@ -12,3 +12,5 @@ On 2026-12-05 the director said not to make any new enemy images, because he may
 
 **Why:** the enemy redesign is still open, so new enemy art would be wasted.
 **How to apply:** this covers every Art/Codex brief until he lifts the rule. Story-picture engine (director 12-05): v03b Open Bore, ruin v05 where the engine is still broken. Finish = raw low-poly Codex base (no 16-colour pixel pass). Skip enemy shots entirely: no silhouettes either (saves Codex credits). Side 1 engine: only the woken face whole, the other 3 faces still ruined. Related: [[engine-camera-cutaway]], [[ps2-art-style]].
+
+**12-06:** lifted for the enemy redo the director asked for; see [[enemy-redo]].
