@@ -118,3 +118,11 @@ Bonus ladder; Swarmlings try; new way to plan (3 questions); game plan starred q
 ## 15:57 Storyline board spread out + plain words
 - The director said the cards were too close to move, and the codes (e.g. "M3.4 Far sim sleep/wake / C1 · L · ← M3.2") were unreadable.
 - Spread out: ~120 px between cards, 500 px between rows. Each mechanic card now reads in plain words: a title, one line on what it is, "Who designs", "Coder work" in days, and "Needs first" with the names of the other cards. The M code is kept small at the bottom. The how-to-read note is in plain words too. Same link.
+
+## 15:58 Coder 1: main passes, C4+D3 split in 3
+- Coder 1 re-tested main e001fcc1: tests 60/0, tutorial PASS. run.sh now reloads the domain after each play run (coder1/c4-d3 2d2d9ca9).
+- C4+D3 split into 3 shas, each with tests + tutorial + bot 20:
+  - P1 (~1 day): row 2 (buildings only), the held-item line, MAKE v04.
+  - P2 (~2 days): 40-slot pack + C6; Coder 2 plugs in the gun as an item.
+  - P3 (~1 day): D3 tray fill.
+- P1 approved. The Smelter slot shows a dimmed 0 for the try.
