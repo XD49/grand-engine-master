@@ -107,6 +107,7 @@ namespace GrandEngine
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
             if (e.Running) BurnUI(e, en, s, W, H);
+            if (e.Running && EngineCore.Continuous) SmeltLine(e, s, W, H); // throwaway smelter test
 
             // ---- Bottom: hotbar on the edge, the prompt band above it, carry/power bottom left
             if (hotbarK > 0.01f) Quickbar(s, W, H);

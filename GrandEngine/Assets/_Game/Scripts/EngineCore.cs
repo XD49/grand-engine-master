@@ -43,7 +43,7 @@ namespace GrandEngine
         public float Tell => Running && InRed ? 0.75f + 0.25f * Closeness : 0.75f * Heat / Mathf.Max(1f, RedStart);
         public float StepPop => View != null ? View.StepPop : 0f; // +3: a view pop (EngineView)
         public bool CanPush => State == EngineState.Burning && Count >= PushCostNow;
-        public int PushCostNow => Tune.PushCost(Pushes);
+        public int PushCostNow => Continuous ? Knobs.GetI("smelt_rev_coal", 1) : Tune.PushCost(Pushes); // throwaway test: a rev costs a flat coal
         // Honest gauge: the hidden ceiling always sits inside the red band, and every step inside the red is small.
         // v6.4: every socketed charge widens the red band (and the ceiling hides anywhere inside it)
         public float RedHalfNow => Tune.RedHalf + Tune.ChargeRedWiden * Sockets;
@@ -211,6 +211,73 @@ namespace GrandEngine
         public float SpeedNow => (1f + Tune.MultSpeed * (Multiplier - 1f)) * FireSpeedNow * GameState.SmeltSpeed * EngineTree.SmeltMult;
         public System.Action<long> OnBar;
         public System.Action<OreType, int> OnMilestone;
+
+        // ===== THROWAWAY TEST (lab/smelter-continuous, Sat 5 Dec): the engine smelts like a Factorio furnace =====
+        // smelt_continuous 1: once lit, the engine stays on (Burning). It smelts one ore at a time from the trays,
+        // smelt_bar_s per ore at base heat. Revs raise Heat as before; Heat sets the speed and an ore multiplier, and decays
+        // back to heat_base (time constant smelt_heat_decay_s). Coal burns only while smelting (smelt_coal_per_bar).
+        // Output full (smelt_out_cap bars waiting) or no coal: it pauses. No ship, no report; a toast every smelt_toast_s,
+        // which also sends a "virtual ship" to the Director / power / surges so raid timing reads as today.
+        public static bool Continuous => Knobs.GetI("smelt_continuous", 0) == 1;
+        float smeltT, coalDebt, toastT, smeltFrac; int toastBars, toastOre; string smeltPause = "";
+        public string SmeltPause => smeltPause;
+        public float SmeltProgress => smeltT / Mathf.Max(0.1f, Knobs.Get("smelt_bar_s", 3.2f));
+        public float HeatFrac => Mathf.Clamp01((Heat - HeatBase) / Mathf.Max(1f, RedStart - HeatBase));
+        public float SmeltSpeedNow => (1f + Knobs.Get("smelt_heat_speed", 1f) * HeatFrac) * GameState.SmeltSpeed * EngineTree.SmeltMult;
+        public float SmeltYieldNow => Knobs.Get("smelt_yield_base", 1f) * (1f + Knobs.Get("smelt_heat_yield", 1f) * HeatFrac);
+        public int BarsPerMinNow => Mathf.RoundToInt(60f / Mathf.Max(0.1f, Knobs.Get("smelt_bar_s", 3.2f)) * SmeltSpeedNow * SmeltYieldNow);
+        void SmeltPauseSet(string why)
+        {
+            if (why == smeltPause) return;
+            smeltPause = why;
+            if (why != "") { Flash?.Invoke(why, new Color(1f, 0.6f, 0.3f)); Telemetry.Log("smelt_pause", "why", why); }
+        }
+        void ContinuousTick(float dt)
+        {
+            // heat falls back to base while no shift spools (a rev lifts it; this lets it go)
+            if (!spooling) { float tc = Mathf.Max(1f, Knobs.Get("smelt_heat_decay_s", 50f)); if (Heat > HeatBase) Heat = HeatBase + (Heat - HeatBase) * Mathf.Exp(-dt / tc); else Heat = Mathf.MoveTowards(Heat, HeatBase, 2f * dt); }
+            toastT += dt;
+            if (toastT >= Knobs.Get("smelt_toast_s", 60f))
+            {
+                if (toastBars > 0) Flash?.Invoke($"SMELTED {toastBars} BARS   ({toastOre} ore)   heat x{SmeltSpeedNow:0.0} speed, x{SmeltYieldNow:0.00} bars", new Color(1f, 0.7f, 0.35f));
+                Telemetry.Log("smelt_minute", "bars", toastBars, "ore", toastOre, "heat", Heat, "speed", SmeltSpeedNow, "yield", SmeltYieldNow);
+                // the virtual ship: raids, the power lift and the drill surges are keyed to ships today
+                float mult = 1f + Knobs.Get("smelt_ship_mult", 1f) * HeatFrac;
+                Power.OnShip(mult); Surges.OnShip(mult, 0); Fight.OnShip(HeatFrac * 4f, 0, toastBars);
+                GameState.Runs++;
+                toastT = 0f; toastBars = toastOre = 0;
+            }
+            int oi = -1; for (int f = 0; f < 3; f++) if (forgeIn[f] > 0 && (oi < 0 || forgeIn[f] > forgeIn[oi])) oi = f;
+            if (oi < 0) { SmeltPauseSet(""); smeltT = 0f; return; } // nothing to smelt: idle, no fuel used
+            if (Dock.Count >= Knobs.GetI("smelt_out_cap", 60)) { SmeltPauseSet("OUTPUT FULL   smelting paused (fuel kept): take the bars"); return; }
+            if (contents.Count == 0 && coalDebt <= 0f) { SmeltPauseSet("NO COAL   smelting paused"); return; }
+            SmeltPauseSet("");
+            float barS = Mathf.Max(0.1f, Knobs.Get("smelt_bar_s", 3.2f));
+            smeltT += dt * SmeltSpeedNow;
+            if (smeltT < barS) return;
+            smeltT -= barS;
+            forgeIn[oi]--; toastOre++;
+            coalDebt -= Knobs.Get("smelt_coal_per_bar", 0.25f);
+            while (coalDebt < 0f && contents.Count > 0) { contents.RemoveAt(0); coalDebt += 1f; }
+            float y = SmeltYieldNow + smeltFrac; int n = Mathf.FloorToInt(y); smeltFrac = y - n;
+            for (int k = 0; k < n; k++) EmitBar((OreType)(oi + 3));
+            toastBars += n;
+        }
+        void EmitBar(OreType bar)
+        {
+            Dock.Add(bar);
+            GameState.BarsMade++;
+            int fi = (int)bar - 3, before = GameState.MilestoneLevel(fi);
+            GameState.Smelted[fi]++;
+            long sc = GameState.BarScore(bar);
+            Shift.I?.Shipped(sc);
+            OnBar?.Invoke(sc);
+            BarMade?.Invoke(bar);
+            EngineTree.AddXp(1);
+            int after = GameState.MilestoneLevel(fi);
+            if (after > before) { Telemetry.Log("milestone", "bar", bar.ToString(), "smelted", GameState.Smelted[fi], "mult", GameState.BarMult(fi)); OnMilestone?.Invoke(bar, GameState.BarMult(fi)); }
+        }
+        // ===== end throwaway test =====
 
         void ProcessQueue(float dt)
         {
@@ -642,7 +709,7 @@ namespace GrandEngine
             if (Count < cost) { Flash?.Invoke($"NEED {cost} FUEL TO PUSH", new Color(1f, 0.6f, 0.3f)); return; }
             if (spooling) { queuedShift = -1; SettleSpool(); if (State != EngineState.Burning) return; } // scripts only: the last shift's spool lands first (its grade, its step)
             for (int i = 0; i < cost; i++) contents.RemoveAt(0); // burned: its value stays in the pay
-            float g = Mathf.Pow(Tune.IncGrowth, Pushes) * Omens.RampMult, f = Tune.ShiftHeat[result];
+            float g = (Continuous ? 1f : Mathf.Pow(Tune.IncGrowth, Pushes)) * Omens.RampMult, f = Tune.ShiftHeat[result];
             pendingShift = result;
             spoolFrom = Heat;
             spoolTo = Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g) * f, Random.Range(Tune.RedPushLo, Tune.RedPushHi) * f);
@@ -673,6 +740,7 @@ namespace GrandEngine
         public static System.Action<EngineCore> LeverShipped;
         public void Ship()
         {
+            if (Continuous && State == EngineState.Burning) { Flash?.Invoke("THE ENGINE SMELTS ON ITS OWN   rev it (Q + E) to run it hotter", new Color(1f, 0.7f, 0.35f)); return; } // throwaway test
             bool was = State == EngineState.Burning;
             Ship(false);
             if (was && State == EngineState.Report) LeverShipped?.Invoke(this);
@@ -779,6 +847,20 @@ namespace GrandEngine
             ProcessQueue(dt);
             HeatTick(dt);
             GameState.BestPerMinute = Mathf.Max(GameState.BestPerMinute, GameState.ValuePerMinute);
+            if (Continuous && Running)
+            {
+                ContinuousTick(dt);
+                if (spooling && State == EngineState.Burning)
+                {
+                    spoolT += dt / Tune.SpoolTime;
+                    Heat = Mathf.Lerp(spoolFrom, spoolTo, Mathf.SmoothStep(0, 1, spoolT));
+                    report.Note(Heat);
+                    CheckMelt();
+                    if (!Running) { spooling = false; return; }
+                    if (spoolT >= 1f) SettleSpool();
+                }
+                return;
+            }
             if (Running)
             {
                 // Rule 1: the burn eats fuel
