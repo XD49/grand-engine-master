@@ -1,5 +1,5 @@
 # Belt levels v01: belts at different heights (Systems, explore)
-office-Systems, 2026-12-04. **PROPOSED.** The director asked whether belts can sit at different heights.
+office-Systems, 2026-12-04. **REPLACED (director, 2026-12-06):** the Belt Tunnel (underground belt) in "Systems Designer - Fuel tiers and freeze rule v04.md" replaces this bridge proposal. Kept for the record.
 
 **Today (51149aa):** the grid is flat. There's one building per tile, and no bridges or underground belts (BKind has Belt and Splitter only). So a full second level is a big change, touching the grid, saves, building placement, walk paths, raiders and bots.
 

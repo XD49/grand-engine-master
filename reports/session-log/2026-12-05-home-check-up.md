@@ -392,3 +392,4 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - 02:10 Director: raiders can't attack the heat-gathering building (for now); yes to a later 12 -> 20 m range upgrade. Sent to Systems to fold into v04.
 - 02:20 Systems: v04 updated in place (belts can't cross a ground shaft; 90 deg Bevel Box only; strict Factorio). The underground belt is NOT in code or the belt plan; added the Belt Tunnel (4-tile gap, 4 IronBar + 2 Gear + 2 belts per pair, ~0:45 h). Suggests marking the office belt-bridge proposal as replaced: asked the director. Heat Sump answers queued with Systems.
 - 02:30 Systems: v04 updated: the Heat Sump is not a raid target (a frozen/dead shaft still turns it off); Wide Sump research ~5:00 h: 12 -> 20 m, 20 SteelBar + 20 Gear + 10 CopperBar + 10 Pitch.
+- 02:40 Director: YES, the Belt Tunnel replaces the office belt-bridge proposal. Marked 'reports/explore/Systems - Belt levels v01.md' as REPLACED.
