@@ -1,4 +1,4 @@
-# Continuous smelter spec v02 (LOCKED), rev 5
+# Continuous smelter spec v02 (LOCKED), rev 5.1
 Systems, 2026-12-05. Coder 1 builds from this.
 - **The director's decisions:**
   - 13:50: the loop, LOCKED.
@@ -77,15 +77,16 @@ Systems, 2026-12-05. Coder 1 builds from this.
 ## 4. Stress + the wall (rev 4, with the miss change)
 - **Stress S runs 0-100; at 100 the engine melts.** Depth d = (H − 80)/20.
 
-| Grade | Yellow (< 80) | **In the red (80-100)** | **Past the wall (> 100)** (LOCKED) |
+| Grade | Yellow (< 80) | **In the red (80-100)** | **Past the wall (> 100)** (LOCKED: by shift count) |
 |---|---|---|---|
-| Perfect | 0 | **0** | **+15** |
-| Clean | 0 | **6 + 12d** (6 → 18) | **+20** |
-| Over-rev (miss) | **+10** (LOCKED) | **25 + 75d** (25 → 100) | **+25** |
-| Short (miss) | **+10** (LOCKED) | **25 + 75d** | **+30** |
+| Perfect | 0 | **0** | **by count:** 1st **+15**, 2nd **+20**, 3rd **+25**, 4th and later **+30** |
+| Clean | 0 | **6 + 12d** (6 → 18) | **by count** (same as perfect) |
+| Over-rev (miss) | **+10** (LOCKED) | **25 + 75d** (25 → 100) | **100: melts** (as in rev 4) |
+| Short (miss) | **+10** (LOCKED) | **25 + 75d** | **100: melts** |
 
-- **My reading of "+15 / +20 / +25 / +30":** it's per grade, perfect / clean / over / short, in the same order as the locked heat steps.
-  - ⚠ If the director meant per successive shift past the wall (1st +15, 2nd +20, 3rd +25, 4th+ +30), it's a one-line change: `smelt_wall_stress_mode` 0 = by grade, 1 = by count.
+- **Past the wall it's by shift count (LOCKED, 13:50):** the 1st landed shift past H 100 costs +15, the 2nd +20, the 3rd +25, and every later one +30. Perfect and clean cost the same; a clean shift only climbs slower (+3 heat, not +5).
+  - **The count resets** whenever the heat drops back to H 100 or below (a ship, a melt, or a leak).
+  - **A miss past the wall melts** (stress 100), as in rev 4.
 - **A miss deep in the red still ends it:** at H 95 a miss costs 81, and at the wall it costs 100.
 - **Perfect play reaches 100% with zero stress.** All-clean play reaches it at ~80 stress, with no room for a miss.
 - **Bleed:** 20 per min, only while H < 80. It carries across ships, and resets on a melt or a cold engine.
@@ -94,16 +95,18 @@ Systems, 2026-12-05. Coder 1 builds from this.
   - `smelt_wall_h` 100, `smelt_hard_melt_h` 125;
   - `smelt_stress_miss_yellow` 10;
   - `smelt_stress_clean_lo` / `_hi` 6 / 18, `smelt_stress_miss_lo` / `_hi` 25 / 100;
-  - `smelt_wall_stress_perfect` / `_clean` / `_over` / `_short` 15 / 20 / 25 / 30;
+  - `smelt_wall_stress_1` / `_2` / `_3` / `_4` 15 / 20 / 25 / 30 (the 4th value repeats for later shifts), `smelt_wall_stress_miss` 100;
   - `smelt_stress_bleed_min` 20, `smelt_tolerance_mult` 0.85.
 
 ## 5. Past the wall (LOCKED: time only)
 - **The speed stays 100%.** Each landed shift past the wall adds **+20% of the base bonus timer** (★ additive: +30 s on the 150 s base, so +0.4 on the ×2 mult).
 - **The timer stops growing at H 120.** At H 125 the engine melts, whatever the stress.
 - **An example (all perfect from H 100):**
-  - 4 perfect shifts → H 120, timer ×3.6 = 540 s, stress 60;
+  - 4 perfect shifts → H 120, timer ×3.6 = 540 s, **stress 90** (15 + 20 + 25 + 30);
   - a 5th perfect shift → H 125 = melt.
-  - So the most you can bank is ~2× the wall's bonus time, for 60+ stress. A miss along the way (+25 / +30) can end it.
+  - So the full run needs **perfect play to the wall** (0 stress) and then 4 perfect shifts with stress at 10 or less going in. Any earlier clean shift in the red (6-18 each) forces you to stop at 2-3 shifts past the wall.
+  - All-clean past the wall: 6-7 shifts to H 120, which is ≥ 150 stress, so it melts by the 5th shift.
+  - **A miss past the wall melts.**
 - **Knobs:** `smelt_wall_timer_add` 0.2 (share of the base timer per shift), `smelt_timer_cap_h` 120.
 
 ## 6. The tells (rev 4, unchanged) — for Sound + Art
@@ -157,7 +160,7 @@ Systems, 2026-12-05. Coder 1 builds from this.
   - red over-rev = +2 (was +6).
 - **Stress:**
   - a yellow miss = +10 (was 5);
-  - past the wall = by-grade +15 / +20 / +25 / +30 (was perfect 15 + 2w, clean 30 + 3w, miss 100).
+  - past the wall = **by shift count** +15 / +20 / +25 / +30 for any landed shift (count resets at H ≤ 100); a miss = 100 (melt). This replaces perfect 15 + 2w and clean 30 + 3w.
 - **Past the wall:** +0.2 × the base timer per landed shift, the timer cap at H 120, and the **hard melt at H 125** (`smelt_hard_melt_h`).
 - **Telemetry:** `smelt_shift` adds `past_wall` and `timer_mult`; `smelt_melt` adds `cause` (stress | hard_h).
 
