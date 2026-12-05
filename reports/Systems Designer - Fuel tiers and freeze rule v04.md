@@ -24,6 +24,24 @@
 
 **Names:** all names are working drafts for the GM. Player text uses engine words only.
 
+**Clock (added 12-06):** every hour in this doc is on the **factory-half clock**: hours of factory play, 8–12 h in all. The whole game is 16–24 h, with the fight half woven through it, so **whole-game hours ≈ 2 × the hours here** (the GM's Storyline v02 uses this; Systems confirms it).
+
+| milestone | factory-half clock | whole-game clock | map side |
+|---|---|---|---|
+| Ground Shaft, Bevel Box, Belt Tunnel | ~0:45 | ~1:30 | 1 (0–5 h) |
+| Flywheel (600 s) | ~1:30 | ~3:00 | 1 |
+| Pressed coal | ~1:30–2:00 | ~3–4 h | 1 |
+| Heat Sump, Shaft Tunnel | ~2:00 | ~4:00 | 1 |
+| Long Shaft (overhead) | ~3:00 | ~6:00 | 2 (5–11 h) |
+| Pitch | ~3:30–4:30 | ~7–9 h | 2 |
+| Heavy Flywheel (900 s) | ~4:00 | ~8:00 | 2 |
+| Wide Sump (20 m) | ~5:00 | ~10:00 | 2 |
+| Spirit | ~6:00–7:00 | ~12–14 h | 3 (11–17 h) |
+| Great Flywheel (1200 s) | ~6:30 | ~13:00 | 3 |
+| The Primer, sustained | ~9:00–11:00 | ~18–22 h | 4 (17–24 h) |
+
+**Bot runs measure real play time,** which is the whole-game clock.
+
 **Measure:** all distances are metres from the engine centre. The engine edge is 23.5. Ring 0 runs about 38–50, ring 1 starts at 55.5, the Gasket line is 73.5, and ring 2 is about 78–89.
 
 ## (a) The fuel tiers
@@ -254,7 +272,7 @@ They fold into this network as the **Long Shaft** (now the overhead shaft on gan
 - COLD entries per hour, and minutes frozen per hour;
 - the same gaps split into: gaps with a raid in them, and gaps where the Driver went more than 150 m from the engine.
 
-Target for the start value: in the first 2 h, a steady bot goes COLD **at most once an hour**, and its p90 gap is under **80%** of bonus + base. If the p90 is over, raise the start by 60 s; if COLD never happens, lower it by 60 s (make-it-hard).
+Target for the start value: before the Flywheel (the first ~3 h of real play), a steady bot goes COLD **at most once an hour**, and its p90 gap is under **80%** of bonus + base. If the p90 is over, raise the start by 60 s; if COLD never happens, lower it by 60 s (make-it-hard).
 
 **New knobs (draft):** `smelt_base_s` 360; `flywheel_base_s` 600 / 900 / 1200. (~~`smelt_base_raid_mult`~~ dropped in v04.)
 
@@ -276,7 +294,7 @@ Ground shafts **block walking**, like Factorio's heat pipes. This is the cost of
 
 ## (i) The Heat Sump: kills feed the COLD timer (new in v04)
 
-**The idea (director, 12-06).** The raiders hunt heat. A Heat Sump takes theirs back: when a raider dies near it, its heat runs down the shaft into the engine and adds time to the COLD timer. Raids stop being a sure way to lose the engine, and fighting well keeps you warm. It comes later, so in the first two hours you **can** lose the engine.
+**The idea (director, 12-06).** The raiders hunt heat. A Heat Sump takes theirs back: when a raider dies near it, its heat runs down the shaft into the engine and adds time to the COLD timer. Raids stop being a sure way to lose the engine, and fighting well keeps you warm. It comes later, so in the first two factory hours (~4 h of real play) you **can** lose the engine.
 
 **Unlock and cost**
 
