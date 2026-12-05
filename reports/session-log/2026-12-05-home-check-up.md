@@ -343,3 +343,10 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - Water: static. The Pan is a shaped basin with a flat plane; the Overflow is a set piece; 1-3 outward river splines; no water sim.
 - Cost ~7-9 wk of coding plus art. Cut for now: dungeon interiors (entrances only), more than 3 rivers, water sim. Fix: the Heads are at 600/1100/1600/2100 (the v01 label "every 500 m" is wrong).
 - Waiting for GM before reporting to the director.
+
+## 22:25 - GM story read on world map (advice only)
+- Works for the story (hub over the Sleeper, burst = Great Burnout, Exhaust the one warm land, Cold Smoke edge with R1 gods).
+- Clashes: (1) the twist: "arms/Heads" names spoil the Last Carving reveal; use neutral names (the Stacks / old causeways) until the twist, then rename as a payoff. (2) The Deep is sealed until Side 4 (seen early, opened last). (3) Plug vaults: don't call them keys; they hold named Turnover parts. (4) Temples -> warding stones (the tribe fears the engine). (5) Prologue: nomad camps vs the e65 stone town: pick one. (6) Arm-end order vs the stroke cycle (Intake, Squeeze, Power, Exhaust clockwise): swap them or add a lore line: director's call. (7) Pick one word set (Squeeze/Compression; Exhaust/breathe).
+- Missing: Sumps (raider camps) in Sides 2-4; the Deadblock range; the frozen forests and bone canyons; a sightline to the R1 shadow from the crater. Make it hard: Glowplugs hunt heat, so the warm Pan is their ground.
+- Names: Slag Fields -> the Spall Fields; the Flats -> the Bedplate; the Outskirts -> the Skirt; Seized Lands clashes with "Seizure" (far-god Faults).
+- Reporting GM + Coder 1 to the director together.
