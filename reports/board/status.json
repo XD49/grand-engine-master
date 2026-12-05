@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Symmetric trays card sys-engine-trays-sym (pick Z2 twin basins, two stairs); R3 final for port B (knobs sent to the Coder); UI answers written",
-      "waiting": "Director: sys-engine-trays-sym; Level Designer: port B at −12..+12; director playtest of the first-10 trial values",
+      "doing": "Done: starter gun spec v01 + Swarmling behaviour options v01 (+ live page ArtSource/Board/Fight/swarm_behaviour.html). Uncommitted, for the Lead.",
+      "waiting": "The Lead's review + the director's pick of the swarm mix.",
       "blocked": ""
     },
     {
@@ -33,14 +33,14 @@
     },
     {
       "dept": "level",
-      "doing": "Z2 trays stage 0 grey box exported (GrandEngine/Assets/_Game/Art/Layout/LD_Trays_Z2_s0.fbx): basins, plates, walkable stairs, Pulpit deck, aprons, low bay; build line needs no 3D",
-      "waiting": "Coder: confirm the FBX format; Art: the engine-face recess join; Systems: stair_apron_along 3?",
+      "doing": "Gun turret s0 grey box v01 + pads card done (2x2, TUR_Pivot/TUR_Muzzle/TUR_AmmoIn empties, FBX); F4 + engine pads PROPOSED",
+      "waiting": "Lead commit; director: pad positions, gym sketch Qs, raider names, landmarks v1",
       "blocked": ""
     },
     {
       "dept": "ui",
-      "doing": "HUD v1 final A locked: Coder build spec done (hotbar 8 px from the bottom edge at 1080p, fixed prompt band 918-958, #41 wave-text fix) + final A build-mode picture",
-      "waiting": "Lead: commit and hand the spec to the Coder; GM: confirm the breach words (Hold the east seal, SEAL CRACKS)",
+      "doing": "C4 v04 done: MAKE = big tabs + packed 10-wide grid (no labels, wraps, scrolls); full + early pictures sent to the Lead",
+      "waiting": "Lead commit",
       "blocked": ""
     }
   ]
