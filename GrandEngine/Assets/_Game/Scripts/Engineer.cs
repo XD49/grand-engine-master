@@ -8,6 +8,11 @@ namespace GrandEngine
     public class Engineer : MonoBehaviour
     {
         public static Engineer I;
+        // Smelter (spec v02): the engine stays lit, so you step in and out of the rev view. F at the running engine steps in (Q/E rev,
+        // hold F ships); tap F or Esc steps out; a ship glides the camera out to the beam and steps you out by itself. Fight, a raid
+        // swoop, walking out of reach or the engine going cold also step you out.
+        public static bool Seated;
+        static void ShipStepOut(EngineCore e) { if (EngineCore.Continuous) Seated = false; }
         // day 14: BotPlayer is editor-only (#if UNITY_EDITOR), so a player build reads "no bot" here
 #if UNITY_EDITOR
         static bool BotOn => BotPlayer.I != null;
@@ -70,7 +75,8 @@ namespace GrandEngine
             root.layer = Layers.Player;
             root.transform.position = pos;
             var e = root.AddComponent<Engineer>();
-            I = e;
+            I = e; Seated = false;
+            EngineCore.LeverShipped -= ShipStepOut; EngineCore.LeverShipped += ShipStepOut;
             e.cc = root.AddComponent<CharacterController>();
             e.cc.height = 1.8f;
             e.cc.radius = 0.35f;
@@ -142,8 +148,17 @@ namespace GrandEngine
             if (Layout.IgniteOnDeck && eng.State == EngineState.Idle) near = Layout.AtLever(transform.position); // P2: F ignites only at the lever on the deck
             // Playtest 1 item 5: Space no longer revs (Q/E do); a stray press during a burn does nothing. It only closes the report.
             if (In.Down(K.Overdrive) && eng.State == EngineState.Report) Cmds.CloseReport();
+            bool cranked = false;
+            if (EngineCore.Continuous)
+            {
+                if (Seated && ((!eng.Running && !Cmds.IsPending(CmdKind.Ignite)) || Fight.On || !near || In.Down(K.Esc))) { Seated = false; revLockBurn = false; } // Esc always steps out
+                if (!Seated && qRev) { if (eng.Revving) eng.CancelRev(); qRev = false; }
+                // A2: a cold (or dark) engine: every F tap at the lever turns the crank
+                if (eng.NeedsCrank && near && !Fight.On && In.Down(K.Ignite)) { Cmds.Crank(); cranked = true; }
+                if (Seated && eng.MeltCool > 0f && In.Down(K.Gas)) eng.Flash?.Invoke($"IT'S COOLING AFTER THE MELT   no revs for {eng.MeltCool:0}s", new Color(1f, 0.5f, 0.3f));
+            }
             // Engine Draft 1 left hand: hold Q for gas, press E to shift; let go of Q without E and the revs just fall back
-            if (!Fight.On && eng.Running)
+            if (!Fight.On && eng.Running && (!EngineCore.Continuous || (Seated && !eng.RevBlocked)))
             {
                 // the gas is held, not tapped: still held after a shift, the next rev starts at once (lab: EN.gas stays on)
                 if (In.Held(K.Gas) && !eng.Revving) { eng.BeginRev(!In.Down(K.Gas)); qRev = eng.Revving; }
@@ -152,22 +167,24 @@ namespace GrandEngine
             }
             if (qRev && !eng.Revving) qRev = false; // over-revved (auto shift) or the burn ended
             // F: hold at the engine to ignite; hold during a burn to ship.
-            if (In.Down(K.Ignite))
+            if (In.Down(K.Ignite) && !cranked)
             {
-                if (eng.State == EngineState.Report) Cmds.CloseReport();
+                if (EngineCore.Continuous && eng.Running) { if (Seated) { holding = true; ShipHold = 0; } else if (near && !Fight.On) Seated = true; } // smelter: F steps in; seated, hold F ships
+                else if (eng.State == EngineState.Report) Cmds.CloseReport();
                 else if ((eng.State == EngineState.Idle && near && eng.CanIgnite) || eng.Running) { holding = true; ShipHold = 0; }
                 else if (eng.State == EngineState.Idle && near && eng.IgniteBlock != "") eng.Flash?.Invoke(eng.IgniteBlock, new Color(1f, 0.6f, 0.3f)); // bug 6: say why
             }
             if (holding)
             {
                 bool idle = eng.State == EngineState.Idle;
-                if (!In.Held(K.Ignite) || eng.State == EngineState.Report || (idle && !near)) { holding = false; ShipHold = 0; }
+                if (EngineCore.Continuous && !idle && (!Seated || Fight.On)) { holding = false; ShipHold = 0; }
+                else if (!In.Held(K.Ignite) || eng.State == EngineState.Report || (idle && !near)) { if (EngineCore.Continuous && !idle && ShipHold < 1f) Seated = false; holding = false; ShipHold = 0; } // smelter: a short tap steps out
                 else
                 {
                     ShipHold += Time.deltaTime / Tune.ShipHold;
                     if (ShipHold >= 1f)
                     {
-                        if (idle) { bool lit = eng.CanIgnite; Cmds.Ignite(); holding = false; ShipHold = 0; if (Fight.On && lit) Fight.ToEngine(); if (lit && !Fight.On) revLockBurn = true; } // +3: a command; it lights on the next sim step // item 6: igniting from third person drops into the burn view, where Q/E rev and shift
+                        if (idle) { bool lit = eng.CanIgnite; Cmds.Ignite(); holding = false; ShipHold = 0; if (Fight.On && lit) Fight.ToEngine(); if (lit && !Fight.On) { if (EngineCore.Continuous) Seated = true; else revLockBurn = true; } } // +3: a command; it lights on the next sim step // item 6: igniting from third person drops into the burn view, where Q/E rev and shift
                         else if (eng.State == EngineState.Burning) { Cmds.ShipBurn(); holding = false; ShipHold = 0; }
                         else ShipHold = 1f; // still spooling: ships the moment the push settles
                     }
@@ -205,7 +222,7 @@ namespace GrandEngine
             {
                 var e = EngineCore.I;
                 if (!e || Fight.On || BotOn) return false;
-                bool cam = IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off;
+                bool cam = IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off && (!EngineCore.Continuous || Seated || IsoCamera.I.Relic == IsoCamera.RelicPhase.Ship); // smelter: stepping out frees you (the ship glide plays out first)
                 return cam || (revLockBurn && (e.Running || e.State == EngineState.Report));
             }
         }
@@ -313,6 +330,8 @@ namespace GrandEngine
             else if (chest != null) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (turret != null) Hint = turret.Full ? $"Gun turret: full ({turret.rounds}/{Turret.RoundsMax} rounds)" : Turret.TakeHeldClips == null ? $"Gun turret: {turret.rounds}/{Turret.RoundsMax} rounds" : $"Hold E: load clips ({turret.rounds}/{Turret.RoundsMax} rounds)";
             else if (takeOut) Hint = shelfZone >= 0 ? $"Hold E: take {(shelfZone == 0 ? "iron " : shelfZone == 2 ? "copper " : "")}bars ({eng.ShelfCount(shelfZone)} here, {eng.output.Count} on the shelf)" : $"Hold E: take the forged bars ({eng.output.Count} waiting)";
+            else if (EngineCore.Continuous && atEngine && eng.NeedsCrank) Hint = (Layout.IgniteOnDeck && !Layout.AtLever(p) ? "Up the stair at the lever: " : "") + "Tap F: crank the engine (tap with the chuff for more spin)" + (oreIdx >= 0 ? "   Hold E: feed what you carry" : "");
+            else if (EngineCore.Continuous && atEngine && eng.Running) Hint = (oreIdx >= 0 ? "Hold E: feed what you carry   " : "") + (Seated ? "Q + E: charge   Hold F: ship   F / Esc: step out" : "F: step in to rev");
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? "Hold E: feed what you carry" : ""; // plan 4: no card hand
             else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
             else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
