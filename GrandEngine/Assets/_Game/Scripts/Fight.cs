@@ -220,7 +220,7 @@ namespace GrandEngine
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
-            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; stopLeft = 0f; ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
+            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); TurretFire.Reset(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; stopLeft = 0f; ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();

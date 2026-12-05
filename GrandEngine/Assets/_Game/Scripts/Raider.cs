@@ -14,6 +14,10 @@ namespace GrandEngine
         public static float StepMs; // the last sim step's raider cost (ms), for the Fight Gym meter
 
         public Gleaner view;
+        static int nextId;
+        public readonly int id = ++nextId; // turret targets (TurretFire: targetId)
+        float lastBite = -99f;
+        public bool Biting => age - lastBite < 1.2f; // bit a building (or the engine) in the last 1.2 s: a turret shoots these first
         // what the view draws: this step and the one before (the view blends them with Sim.Alpha)
         public Vector3 pos, prevPos;
         public Quaternion rot = Quaternion.identity, prevRot = Quaternion.identity, rootRot = Quaternion.identity;
@@ -201,7 +205,7 @@ namespace GrandEngine
             if (actT <= 0)
             {
                 actT = 0.25f;
-                if (target is Drill bd && bd.Alive && !bd.wrecked && bd.buffer.Count == 0 && !Calm) { actT = 1f; Cmds.DamageBuilding(bd.id, 1f, DmgSource.Gleaner); Lunge(1f); Sfx.Bite(); } // the drill itself (a sim command, lands next step)
+                if (target is Drill bd && bd.Alive && !bd.wrecked && bd.buffer.Count == 0 && !Calm) { actT = 1f; Cmds.DamageBuilding(bd.id, 1f, DmgSource.Gleaner); lastBite = age; Lunge(1f); Sfx.Bite(); } // the drill itself (a sim command, lands next step)
                 else if (!TakeOne()) { thinkT = 0; target = null; if (loot.Count > 0) fleeing = true; }
                 else if (loot.Count >= Cap) fleeing = true;
             }
@@ -266,7 +270,7 @@ namespace GrandEngine
         {
             var eng = EngineCore.I;
             if (!eng) return;
-            Fight.Bites++;
+            Fight.Bites++; lastBite = age;
             if (!breach)
                 for (int k = 0; k < 2 && loot.Count < Cap && eng.Dock.TakeLast(out var bar); k++) loot.Add(bar); // the newest bars, off the engine dock
             Fight.Crack(Fight.BiteCrack);
@@ -327,7 +331,7 @@ namespace GrandEngine
                 else
                 {
                     Face(ahead.Centre);
-                    if (actT <= 0) { actT = 1f; if (ahead is Wall) Fight.Chewed(ahead, view); Cmds.DamageBuilding(ahead.id, brute ? 5f : 1f, brute ? DmgSource.Brute : DmgSource.Gleaner); Lunge(1f); Sfx.Bite(); }
+                    if (actT <= 0) { actT = 1f; if (ahead is Wall) Fight.Chewed(ahead, view); Cmds.DamageBuilding(ahead.id, brute ? 5f : 1f, brute ? DmgSource.Brute : DmgSource.Gleaner); lastBite = age; Lunge(1f); Sfx.Bite(); }
                     return;
                 }
             }
