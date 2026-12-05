@@ -200,4 +200,86 @@ document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent
 document.getElementById('restart').onclick=()=>sims.forEach(s=>s.reset());
 function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused)for(const s of sims){s.step(dt*0.7);s.draw()}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-</script></body></html>
+</script><h3>3. Where the master fits (paper §6)</h3>
+<div style="padding:0 24px 10px"><div class="card star" style="max-width:1100px"><h2>★ The ladder: seen outside → roams outside → side 1's boss at the base → leads raids from side 2</h2>
+<svg viewBox="0 0 1060 210" style="width:100%;display:block;background:#24221d;border-radius:6px" font-family="Segoe UI" font-size="13">
+<rect x="20" y="40" width="90" height="34" fill="#3a362e"/><text x="65" y="62" fill="#b9b4aa" text-anchor="middle">tier 0</text>
+<rect x="110" y="40" width="450" height="34" fill="#46402f"/><text x="335" y="62" fill="#e9e6df" text-anchor="middle">tier 1 · side 1 (M1)</text>
+<rect x="560" y="40" width="300" height="34" fill="#4a3a3a"/><text x="710" y="62" fill="#e9e6df" text-anchor="middle">tier 2 · side 2 (east breach ~2:15)</text>
+<rect x="860" y="40" width="180" height="34" fill="#3d3446"/><text x="950" y="62" fill="#e9e6df" text-anchor="middle">side 3-4 →</text>
+<g fill="#b9b4aa"><text x="20" y="30">0:00</text><text x="98" y="30">0:30</text><text x="548" y="30">1:45</text><text x="848" y="30">3:30</text></g>
+<g stroke="#a35ad6" stroke-width="3"><line x1="160" y1="74" x2="160" y2="100"/><line x1="345" y1="74" x2="345" y2="100"/><line x1="500" y1="74" x2="500" y2="100"/><line x1="700" y1="74" x2="700" y2="100"/><line x1="930" y1="74" x2="930" y2="100"/></g>
+<g fill="#a35ad6"><circle cx="160" cy="104" r="7"/><circle cx="345" cy="104" r="7"/><circle cx="500" cy="104" r="9" stroke="#e0a84f" stroke-width="3"/><circle cx="700" cy="104" r="7"/><circle cx="930" cy="104" r="9"/></g>
+<g fill="#e9e6df" font-weight="bold"><text x="160" y="132" text-anchor="middle">1. First sighting</text><text x="345" y="132" text-anchor="middle">2. Roams outside</text><text x="500" y="132" text-anchor="middle">3. ★ Side 1's boss</text><text x="700" y="132" text-anchor="middle">4. Raid leader</text><text x="930" y="132" text-anchor="middle">5. Grown master</text></g>
+<g fill="#b9b4aa" font-size="12"><text x="160" y="150" text-anchor="middle">~0:40-1:00 · outside, ring 1</text><text x="160" y="166" text-anchor="middle">shows itself, burrows away</text>
+<text x="345" y="150" text-anchor="middle">~1:00-1:30 · ring 1-2</text><text x="345" y="166" text-anchor="middle">optional hunt, hard</text>
+<text x="500" y="150" text-anchor="middle">~1:30-1:45 · AT THE BASE</text><text x="500" y="166" text-anchor="middle">finale raid: master + 80</text>
+<text x="700" y="150" text-anchor="middle">~2:15+ · every brood of 40</text><text x="700" y="166" text-anchor="middle">Caller summons master + 12</text>
+<text x="930" y="150" text-anchor="middle">hp ×2, link 40 m</text><text x="930" y="166" text-anchor="middle">leads 2 broods</text></g>
+<text x="500" y="195" fill="#e0a84f" text-anchor="middle" font-size="12">knob master_debut_tier 1 (★ hard) → set 2 to move the boss to side 2</text>
+</svg></div></div>
+<div class="grid" id="g3"></div>
+<script>
+(function(){
+const g3=document.getElementById('g3');
+function card(t,feel,meta,star){const el=document.createElement('div');el.className='card'+(star?' star':'');el.innerHTML='<h2>'+t+'</h2><canvas width="330" height="330"></canvas><div class="feel">'+feel+'</div><div class="meta">'+meta+'</div>';g3.appendChild(el);return el.querySelector('canvas')}
+const cA=card('Step 1: the first sighting (outside, ~0:45 h)','You climb a ridge on your first trip out. A brood of ~60 streams across the valley below. The master stops; they all stop. It turns to you, calls once, and they all boil into the ground. Silence.','<b>Build:</b> ~0.5 day (a world event token). <span class="k">Knobs:</span> master_sighting_min_m 150, master_sighting_brood 60, master_sighting_push_m 30, master_sighting_immortal 1.',1);
+const cB=card('Steps 2-3: roams outside, then comes to the base','Top-down ~600 m. Masters (purple) roam ring 1 with their broods. You (blue) take a trip out for copper and hear one pass. At the end of tier 1, one turns and leads its broods to your walls: the boss raid.','<b>Build:</b> roamers ~0.5 day (sim tokens on routes), finale raid ~0.25 day. <span class="k">Knobs:</span> master_roam_count 2, master_roam_brood 40, master_boss_broods 2.');
+// ---- A: sighting, 120 m view
+const A={t:0,ag:[],m:{x:-40,y:-22}};const WA=120;
+function resetA(){A.t=0;A.ag=[];A.m={x:-40,y:-22,ang:0,gone:0};for(let i=0;i<60;i++)A.ag.push({ox:rnd(-22,8),oy:rnd(-8,8),x:0,y:0,fl:0,dirt:0,ph:rnd(0,6.28)})}
+resetA();
+function stepA(dt){A.t+=dt;const t=A.t,m=A.m;
+ if(t<8){m.x+=5*dt}
+ for(const a of A.ag){const wob=Math.sin(t*2+a.ph)*0.8;a.x=m.x+a.ox+(t<8?wob:0);a.y=m.y+a.oy+(t<8?Math.cos(t*1.7+a.ph)*0.6:0);
+  if(t>=8&&t<8.6&&!a.fl){const d=Math.hypot(a.ox,a.oy);if(t-8>d*0.02)a.fl=0.3}
+  if(a.fl>0)a.fl-=dt}
+ if(t>15)resetA()}
+function drawA(){const c=cA,g=c.getContext('2d'),Z=c.width/WA,t=A.t,m=A.m,py=Math.max(14,40-t*4);
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='#24221d';g.fillRect(0,0,c.width,c.height);g.setTransform(Z,0,0,Z,c.width/2,c.height/2);
+ g.fillStyle='#2e2a22';g.fillRect(-60,-45,120,48);g.fillStyle='#5a4e3c';g.fillRect(-60,8,120,3);
+ g.fillStyle='#6a5d48';for(const r of [[-30,-34,8,4],[12,-12,6,5],[34,-36,7,3]])g.fillRect(...r);
+ const show=t<10.5;
+ for(const a of A.ag){if(t>9.6&&t<11){g.fillStyle='rgba(122,106,85,0.8)';g.beginPath();g.arc(a.x,a.y,0.7,0,6.283);g.fill()}
+  if(t<10.2||(t<10.8&&Math.random()<0.5)){g.fillStyle=a.fl>0?'#f5e0c0':'#e07a3a';g.beginPath();g.arc(a.x,a.y,0.55,0,6.283);g.fill()}}
+ if(t>9.6&&t<12){g.fillStyle='rgba(122,106,85,0.5)';for(const a of A.ag){g.beginPath();g.arc(a.x,a.y,0.5,0,6.283);g.fill()}}
+ if(t<10.4){g.fillStyle='#a35ad6';g.beginPath();g.arc(m.x,m.y,1.8,0,6.283);g.fill();g.strokeStyle='#fff';g.lineWidth=0.2;g.stroke();
+  const ang=t<8.2?0:Math.atan2(py-m.y,0-m.x);g.strokeStyle='#e0b0ff';g.lineWidth=0.5;g.beginPath();g.moveTo(m.x,m.y);g.lineTo(m.x+Math.cos(ang)*3.5,m.y+Math.sin(ang)*3.5);g.stroke();
+  if(t>8.6&&t<9.6){g.strokeStyle='rgba(197,138,240,'+(9.6-t)+')';g.lineWidth=0.5;g.beginPath();g.arc(m.x,m.y,2+(t-8.6)*30,0,6.283);g.stroke()}}
+ g.fillStyle='#4f9fe0';g.beginPath();g.arc(0,py,1.2,0,6.283);g.fill();g.strokeStyle='#fff';g.lineWidth=0.2;g.stroke();
+ if(t<10.4){g.strokeStyle='rgba(79,159,224,0.4)';g.setLineDash([1.5,1.5]);g.beginPath();g.moveTo(0,py);g.lineTo(m.x,m.y);g.stroke();g.setLineDash([]);}
+ g.setTransform(1,0,0,1,0,0);g.font='bold 14px Segoe UI';g.fillStyle='#e9e6df';
+ const lab=t<4?'A low drone... a dry rustle':t<8?'From the ridge: a brood of 60 crossing':t<8.6?'It stops. They all stop.':t<9.6?'It turns to you. One call.':t<11?'They boil into the ground':'Silence.';g.fillText(lab,10,20);
+ g.font='12px Segoe UI';g.fillStyle='#b9b4aa';g.fillText('ridge',10,c.height/2+28);g.fillText('valley ~60-80 m below',10,58);g.fillText('120 m view · it can\'t die here; push within 30 m and it fights',10,c.height-10)}
+// ---- B: world map 600 m
+const WB=600;const B={t:0};
+function resetB(){B.t=0;B.ms=[{r:210,a:0,s:0.05,ph:0},{r:260,a:2.6,s:-0.04,ph:1}];B.p={x:0,y:0};B.boss=0;B.fx=[]}
+resetB();
+function stepB(dt){B.t+=dt*4;const t=B.t;
+ for(const m of B.ms){if(!m.boss){m.a+=m.s*dt*4*0.25;m.x=Math.cos(m.a)*m.r;m.y=Math.sin(m.a)*m.r*0.85}}
+ // player trip: out to copper at (180,-150) and back, t 0-40
+ const k=t<20?t/20:t<26?1:t<46?1-(t-26)/20:0;B.p.x=180*k;B.p.y=-150*k;
+ for(const m of B.ms){if(!m.seen&&Math.hypot(m.x-B.p.x,m.y-B.p.y)<110&&k>0.4){m.seen=1;B.fx.push({x:m.x,y:m.y,r:5,t:1})}}
+ if(t>50&&!B.boss){B.boss=1;const m=B.ms[0];m.boss=1;B.fx.push({x:0,y:0,r:20,t:1.5})}
+ if(B.boss){const m=B.ms[0];const d=Math.hypot(m.x,m.y);if(d>48){m.x-=m.x/d*dt*4*5;m.y-=m.y/d*dt*4*5}}
+ for(const f of B.fx){f.t-=dt;f.r+=dt*60}B.fx=B.fx.filter(f=>f.t>0);
+ if(t>80)resetB()}
+function drawB(){const c=cB,g=c.getContext('2d'),Z=c.width/WB,t=B.t;
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='#24221d';g.fillRect(0,0,c.width,c.height);g.setTransform(Z,0,0,Z,c.width/2,c.height/2);
+ g.strokeStyle='rgba(224,168,79,0.25)';g.lineWidth=2;g.setLineDash([8,8]);g.beginPath();g.arc(0,0,150,0,6.283);g.stroke();g.beginPath();g.arc(0,0,290,0,6.283);g.stroke();g.setLineDash([]);
+ g.fillStyle='#b87333';g.beginPath();g.arc(180,-150,9,0,6.283);g.fill();
+ g.fillStyle='#7a3a4a';for(const n of [[-170,90],[120,170],[-200,-140]]){g.beginPath();g.arc(n[0],n[1],8,0,6.283);g.fill()}
+ g.strokeStyle=B.boss?'#ff5a3a':'#9a8a70';g.lineWidth=5;g.strokeRect(-40,-40,80,80);g.fillStyle='#c8a24a';g.beginPath();g.arc(0,0,10,0,6.283);g.fill();
+ for(const m of B.ms){const n=m.boss?80:40;for(let i=0;i<n;i++){const a=i*2.4+t*0.3,rr=6+(i%9)*2.2;g.fillStyle='#e07a3a';g.fillRect(m.x+Math.cos(a)*rr-1.2,m.y+Math.sin(a)*rr-1.2,2.4,2.4)}
+  g.fillStyle='#a35ad6';g.beginPath();g.arc(m.x,m.y,7,0,6.283);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}
+ for(const f of B.fx){g.strokeStyle='rgba(197,138,240,'+f.t+')';g.lineWidth=3;g.beginPath();g.arc(f.x,f.y,f.r,0,6.283);g.stroke()}
+ g.fillStyle='#4f9fe0';g.beginPath();g.arc(B.p.x,B.p.y,6,0,6.283);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();
+ g.setTransform(1,0,0,1,0,0);g.font='bold 14px Segoe UI';g.fillStyle=B.boss?'#ff8a5a':'#e9e6df';
+ g.fillText(B.boss?'END OF TIER 1: IT COMES TO THE BASE':t<26?'Trip out for copper: you hear one pass':'Back home. They are still out there',10,20);
+ g.font='12px Segoe UI';g.fillStyle='#b9b4aa';g.fillText('base',c.width/2-12,c.height/2+26);g.fillText('ring 1',c.width/2+60,c.height/2+86);g.fillText('copper',c.width/2+82,c.height/2-90);g.fillText('red = nests · 600 m view',10,c.height-10)}
+let last=performance.now();function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused){stepA(dt*0.7);stepB(dt*0.7);drawA();drawB()}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+document.getElementById('restart').addEventListener('click',()=>{resetA();resetB()});
+})();
+</script>
+</body></html>

@@ -106,7 +106,7 @@ Systems, Sat 5 Dec. Brief: the Lead, approved by the director. It replaces v01's
 |---|---|---|
 | A flow + spacing (+ starling 7-nn + flinch) | on | on |
 | D lunge | on | on |
-| **Master** (link, orders Surround / Rush / Defend me, frenzy → flee) | **1 master, leading pack 2 only.** Pack 1 is leaderless, so you feel the difference | one per brood of 40 |
+| **Master** (link, orders Surround / Rush / Defend me, frenzy → flee) | ~~1 master leading pack 2~~ **none at the base** (changed by §6: the first sighting is outside; the base debut is the side-1 finale raid) | one per brood of 40, **from the base debut on** |
 | Split (fish) | off | on |
 | Burrow (E as an order) | off | on |
 | Bite mark (bees) | off | on (it matters most in co-op) |
@@ -114,7 +114,8 @@ Systems, Sat 5 Dec. Brief: the Lead, approved by the director. It replaces v01's
 | Locust push, army-ant trail decal | push on; decal is art later | same |
 | Living ramp over walls | parked (tier 2) | parked |
 
-- **Raid 1 numbers** (with the gun spec's 40): pack 1 has 20 leaderless, pack 2 has 20 + a master. Hard: the master's guards and Rush on reload mean you can't just spray from one spot.
+- **Raid 1 numbers** (with the gun spec's 40): two leaderless packs of 20 (A + D). The master is met outside first (§6).
+- **The Caller** calls 12 loose Swarmlings (fight §7 as written) until the master's base debut; after that, a finished call = master + 12.
 
 **Build days and order:**
 1. A + starling alignment + flinch: **0.75 day**. This alone fixes "everyone walks at me", so it's the first Fight Gym try.
@@ -145,6 +146,94 @@ Systems, Sat 5 Dec. Brief: the Lead, approved by the director. It replaces v01's
 - `swarm_flee` (count, shot, escaped).
 
 **Bot rule:** go for the master when it's ≤ 25 m and not behind ≥ 6 guards; sidestep the lunge tell; don't sprint into a brood.
+
+## 6. Where the master fits (addendum, the director's notes)
+- **The director's notes:**
+  - "This can be a very interesting fight." It could be side 1's boss or side 2's: "it depends on how hard it felt, but we have to find the way".
+  - The first time should be a **"whoa" outside**: "it shouldn't be in the red at the base. We should see those scary intimidating enemy outside first."
+- **The frame:** one long Valheim-size world; tier 1 / side 1 is ~0:30-1:45 h; the east breach (side 2) is ~2:15 h; 8-12 h factory + 8-12 h fight.
+- **Visual:** the page's section 3 has a timeline, the world map with roaming masters, and the first sighting.
+
+### 6.1 Options
+| Option | When and where | + | − |
+|---|---|---|---|
+| a. Side 1 boss | a boss raid at the base to close tier 1 (~1:35 h) | a clear climax for M1 | met **at the base first**, which is the director's ✗ |
+| b. Side 2 boss | leads the east breach (~2:15 h) | more time to learn the swarm | the master's cool factor sits unused for 2 h; side 2 already has the Deadblock meeting as its big moment |
+| c. Roaming elite outside only | walks the rings with a brood; you hunt it if you want | the scary outside, optional | it never threatens what you built, so it loses the "hive mind attacks my base" |
+| d. Raid leader later | just a raid enemy from side 2 | simple | no "whoa" |
+| **e. ★ A ladder: seen outside → roams outside → comes to the base as side 1's boss → leads raids from side 2** | below | every option's best part, in order; the debut tier is a knob | ~1 day more build (the sighting + the roaming token) |
+
+### 6.2 ★ The ladder
+| When (h) | Step | What happens |
+|---|---|---|
+| **~0:40-1:00** (tier 1, the first trip past the walls: the copper in ring 1, or nest 1) | **1. The first sighting** (outside, no fight) | see below |
+| ~1:00-1:30 | **2. Signs + roaming elite** | 1-2 masters roam ring 1-2 on sim routes (like the Wilds Deadblock tokens), each with a brood of ~40. You hear the drone from far off and see streams crossing the land. **Hunting one is optional and hard:** a 40 + master fight away from your turrets. The reward is a first-kill part (a "crest", GM name) for a research or gear step. Base raids stay leaderless |
+| **~1:30-1:45** (the end of tier 1) | **3. Side 1's boss: it comes to the base** | the tier-1 finale raid: the warning drone, then one master leads two broods (80) at your walls with all raid-1 orders (Surround / Rush / Defend me). Kill it → frenzy → flee → **tier 1 is closed**. Now it's personal: you've seen it out there, and now it's here |
+| ~2:15+ (side 2, the east breach) | **4. Raid leader** | from now on, every raid brood of 40 has a master. The Caller summons master + 12. Split, Burrow and the bite mark come in |
+| side 3-4 | **5. Grown master** (evolution, fight §15) | hp ×2, link 40 m, leads 2 broods, orders every 4 s |
+
+- **"Find the way":** the boss step is a knob, `master_debut_tier` **1** ★ (hard). If the playtest says it's too much for the end of M1, set it to 2. Then step 3 becomes the east breach's leader, and side 1 ends on the Caller (as today).
+
+### 6.3 Step 1: the first sighting (the "whoa")
+- **Where:**
+  - on the first trip **past ~150 m** from the engine, on the way to the first ring-1 goal (copper / nest 1), on open ground with a **ridge or low wall of rock** between you and a shallow valley;
+  - a world event token placed by the seed near that route; not a cutscene, and your camera stays yours.
+  - **In M1** (the 240 m map) it's the map edge, ~100 m out on the copper side, until the world comes.
+- **What you hear first (from ~120 m):** a low drone and a dry rustle like a wave of insects, getting louder. The music drops out.
+- **What you see:**
+  - from the ridge, a **brood of ~60 streaming across the valley 60-80 m away**, left to right, flowing like water round the rocks (A + starlings);
+  - the master in the middle-back, taller, its crest glowing in slow pulses.
+- **The beat** (~12 s):
+  - the master **stops**, and the whole brood stops with it (a flinch ripple runs through them);
+  - its crest **turns to face you**;
+  - **one call** rings out (the order call, loud), and the brood all turn their heads at once;
+  - then it **burrows**, and the brood boils into the ground after it. Silence.
+- **Does it fight?** ★ **No, it shows itself and leaves**, unless you push:
+  - shoot it, or come within 30 m, and it orders *Defend me* + *Surround*;
+  - 60 Swarmlings come at you, 120 m from your turrets, which is a likely down: **hard, and you chose it**;
+  - it still burrows away after 20 s and **can't die in the sighting** (`master_sighting_immortal` 1), because it has to come back.
+- **After:**
+  - its burrow holes stay as a mark on the map;
+  - Swarmling streams sometimes cross ring 1 at a distance;
+  - the base hears its drone once, far off, before the tier-1 finale.
+- **Telemetry:** `master_sighting` (time, distance, pushed y/n, downed y/n).
+
+### 6.4 Knobs (additions)
+| Knob | Value | Note |
+|---|---|---|
+| `master_debut_tier` | 1 | the base boss step; 2 = slide to side 2 |
+| `master_sighting_min_m` | 150 | from the engine, on the first trip out |
+| `master_sighting_brood` | 60 | |
+| `master_sighting_view_m` | 60-80 | the valley distance |
+| `master_sighting_push_m` | 30 | inside this, or if shot, it fights |
+| `master_sighting_leave_s` | 20 | burrows away after this if pushed |
+| `master_sighting_immortal` | 1 | |
+| `master_roam_count` | 2 | ring 1-2, tier 1 |
+| `master_roam_brood` | 40 | |
+| `master_roam_respawn_s` | 1200 | a killed roamer returns after this (farmable crest, slow) |
+| `master_boss_broods` | 2 | the tier-1 finale raid = 80 + master |
+| `master_grown_mult` | 2 | side 3-4 |
+
+### 6.5 Build + fit
+- **Extra build:**
+  - sighting event 0.5 day;
+  - roaming token on a route 0.5 day (it reuses the Deadblock token idea);
+  - finale raid wiring 0.25 day.
+  - **+1.25 days** on top of §5 (so the master set is ~5 days for raid 1-side 1, ~6.5 days in total).
+- **Roadmap fit:**
+  - **M1 (phase 2, side 1):** steps 1 (map-edge version) and 3, plus step 2 as one roaming master on the 240 m map's edge.
+  - **The world (phase 3):** moves step 1 and the roamers to ring 1-2 for real.
+  - **Side 2 (phase 4):** step 4.
+- **The order inside the master work:**
+  - master body + orders (§5 steps 3-4);
+  - then the side-1 finale raid (step 3), since it's the testable fight;
+  - then the sighting (step 1);
+  - then the roamers (step 2).
+- **Sim/co-op:**
+  - the sighting is a world event token in host state, seen by every player near it;
+  - a roamer is a sim token on a zone route, and its brood exists only while a player is within ~300 m (like the Sumps);
+  - the boss raid is the normal raid builder with `master_boss_broods`.
+- **The Deadblock check:** the Deadblock stays side 2's unwinnable "run" meeting. The master is the "fight it" boss. They don't clash: the master's lesson is "kill the leader", the Deadblock's is "you can't, yet".
 
 ## Sources
 - Reynolds, C. (1987), *Flocks, herds and schools: a distributed behavioral model*, SIGGRAPH. Overview: [Flocking (Wikipedia)](https://en.wikipedia.org/wiki/Flocking)
