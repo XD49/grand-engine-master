@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "Done: Revving screen build sheet v01 for Coder 1 (rects, colours, sim reads, timings, 8 textures in ArtSource/UI/RevScreen), uncommitted; stopped",
-      "waiting": "Lead commits + hands the sheet to Coder 1; next UI job",
+      "doing": "Done: Lean HUD build sheet v01 for Coder 1 (M1-10: rects, drivers, hide rules, ring states incl. cold drain + full freeze, 12 textures in ArtSource/UI/HUD), uncommitted",
+      "waiting": "Lead commits + hands it to Coder 1; director sees the new freeze steps panel",
       "blocked": ""
     }
   ]
