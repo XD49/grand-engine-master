@@ -848,7 +848,7 @@ raid_points_mult,1.8,"M1-05 (retune v02 E3c): from the raid after the table, the
 raid_groups,2,"M1-05 (E3a): every raid lands as this many groups, raid_span_min_s..max_s apart, the Swarf packs with them; 0 = the old random groups"
 m1_no_knockers,1,"M1-05: 1 = no Knockers in live raids (the M1 roster is Siphon, Kindler, Swarf; the Fight Gym keeps them)"
 siphon_bite_engine,0,"M1-05 1b (lead-enemy-attacks-v01): 1 = a Siphon with nothing to steal bites the Engine (the old rule; Gym); 0 = it never does"
-siphon_idle_leave_s,12,"M1-05 1b: a Siphon with nothing to steal waits at the warm edge this long (re-checking for loot), then goes home empty"
+siphon_idle_leave_s,12,"M1-05: a Siphon with nothing at all to steal or wreck waits at the warm edge this long (re-checking), then goes home empty"
 raid_held_wrecked,0,M1-05 1c: a raid is lost if more buildings than this were destroyed
 siphon_take_ore_tray,1,"M1-05 push 2: a Siphon takes from the ORE half of the Engine's twin tray (after spills and chests, before drill buffers); never the fuel chamber. 0 = belts and buffers only"
 siphon_rob_belts,1,"M1-05 push 2: a Siphon takes from the nearest loaded belt tile (after drill buffers; a backed-up belt holds ~3 a tile)"
@@ -860,3 +860,6 @@ hunter_search_s,10,"M1-05 push 2: a Kindler that lost you searches your last spo
 nests_on,0,"M1-05 (Lead call): 1 = nests dig in (nest_first_after_s after Automation) with their herald Knocker; 0 = no nests (M1)"
 fight_auto_holster_s,3,"Playtest A audit A3: the gun goes away by itself this long after a raid ends, once no raider is within 30 m (0 = off)"
 test_raid1_spill,0,"M1-05 test aid: this much iron is spilled on the raid side when raid 1 starts (bot runs; 0 in play)"
+siphon_wreck_when_empty,1,"M1-05 push 2 (Director 19:13): with no loot left anywhere an empty Siphon wrecks the nearest factory building, then the next, until killed or the raid ages out"
+siphon_wreck_dmg,10,"M1-05 push 2: damage per Siphon hit on a building (placeholder until Systems)"
+siphon_wreck_period_s,1.5,"M1-05 push 2: seconds between Siphon hits on a building (placeholder until Systems)"

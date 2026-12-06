@@ -71,6 +71,41 @@ namespace GrandEngine.Tests
         }
 
         [Test]
+        public void NearestLootFirst_AnyKind_ABeltBeforeAFarSpill()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            var spill = Spill.MakeAt(new Vector3(-30f, 0f, 0f), OreType.Iron, 8); // far
+            var belt = BeltTile.Make(new Vector2Int(28, 0), 1);
+            belt.Take(OreType.Iron, belt.origin + Vector2Int.up);
+            Gleaner.Make(new Vector3(35f, 0f, 0f), 0, false, false, false);
+            for (float t = 0f; t < 4f && belt.Count > 0; t += 0.05f) Raider.StepAll(0.05f);
+            Assert.AreEqual(0, belt.Count, "the nearest loot (a belt) goes first");
+            Assert.AreEqual(8, spill.ore.Count, "the far spill is untouched so far (no fixed order between kinds)");
+            Object.DestroyImmediate(spill.gameObject); Spill.All.Clear();
+        }
+
+        [Test]
+        public void NoLootLeft_EmptySiphonsWreckTheNearestBuilding_ThenTheNext()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            Assert.AreEqual(1, Knobs.GetI("siphon_wreck_when_empty", -1));
+            var near = new Chest { origin = new Vector2Int(20, 0) }; Grid.Register(near); // empty: no loot, a factory building
+            var far = new Chest { origin = new Vector2Int(20, 12) }; Grid.Register(far);
+            Gleaner.Make(new Vector3(32f, 0f, 0f), 0, false, false, false);
+            Gleaner.Make(new Vector3(32f, 0f, 2f), 0, false, false, false);
+            bool seenWreck = false;
+            for (float t = 0f; t < 90f && (near.Alive && !near.wrecked || far.Alive && !far.wrecked); t += 0.05f)
+            {
+                Raider.StepAll(0.05f); Cmds.ApplyAll();
+                foreach (var r in Raider.All) { Assert.IsFalse(r.idle && (near.Alive && !near.wrecked), "with a building left it does not wait"); seenWreck |= r.wrecking; }
+            }
+            Assert.IsTrue(seenWreck, "the empty Siphons turn on the factory");
+            Assert.IsTrue(!near.Alive || near.wrecked, "the nearest building is wrecked");
+            Assert.IsTrue(!far.Alive || far.wrecked, "then the next");
+            Assert.AreEqual(0, Fight.Bites, "never the Engine itself");
+        }
+
+        [Test]
         public void Belts_LoadedTiles_AreRobbed()
         {
             Assert.AreEqual(1, Knobs.GetI("siphon_rob_belts", -1));

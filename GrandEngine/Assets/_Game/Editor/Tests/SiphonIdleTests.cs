@@ -7,7 +7,12 @@ namespace GrandEngine.Tests
     // for siphon_idle_leave_s, then goes home empty. It never bites the Engine (siphon_bite_engine 0).
     public class SiphonIdleTests
     {
-        [SetUp] public void Up() { FreshStatics.Begin(); Raider.All.Clear(); Gleaner.All.Clear(); Fight.Bites = 0; }
+        [SetUp] public void Up()
+        {
+            FreshStatics.Begin(); Raider.All.Clear(); Gleaner.All.Clear(); Fight.Bites = 0;
+            if (EngineCore.I) { Object.DestroyImmediate(EngineCore.I.gameObject); EngineCore.I = null; } // an earlier test's engine: its tray would be loot
+            Grid.Clear(); foreach (var s in Spill.All) if (s) Object.DestroyImmediate(s.gameObject); Spill.All.Clear(); // nothing to steal, nothing to wreck
+        }
         [TearDown] public void Down()
         {
             foreach (var g in Object.FindObjectsByType<Gleaner>()) Object.DestroyImmediate(g.gameObject);
