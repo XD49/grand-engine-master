@@ -101,6 +101,7 @@ namespace GrandEngine.Tests
                 Set("pack_cap", used + 1); // one free slot
                 var ch = Chest.Make(new Vector2Int(30, 30));
                 for (int i = 0; i < 3; i++) { ch.Take(OreType.Iron, ch.origin); ch.Take(OreType.Copper, ch.origin); }
+                en.transform.position = ch.Centre + new Vector3(2f, 0f, 0f); // review item 7: the host checks reach, so stand at the chest
                 var r = Cmds.Apply(new Cmd { kind = CmdKind.Take, id = ch.id, a = -1, b = 10, dir = (int)Via.Window });
                 Assert.IsTrue(r.Ok, "something is taken");
                 Assert.LessOrEqual(Pack.SlotsUsed(en, null), used + 1, "no more than the one free slot is filled");
