@@ -29,7 +29,10 @@ namespace GrandEngine
         public static string ColdLine => !Active ? "" : c4 == 2 ? C4Line : c1 == 2 ? "Crank the Engine awake" : "";
         // audit B3: C4's line moves on with the player: coal in -> crank, caught -> ship
         static bool c4Caught;
-        static string C4Line => c4Caught ? "Ship a burn to warm the ring" : EngineCore.I && EngineCore.I.ZeroNeed == 0 ? "Crank the Engine awake" : "Bring coal to the fire";
+        static string C4Line => c4Caught ? "Ship a burn to warm the ring" : CoalIn ? "Crank the Engine awake" : "Bring coal to the fire";
+        // Systems cold sheet: a frozen Engine with under ignite_min_load (8) coal in the chamber = bring coal; the coal is there = crank.
+        // (Was ZeroNeed == 0, which is also 0 when the ring isn't frozen or there is no engine: it said "crank" with no coal in.)
+        static bool CoalIn => EngineCore.I && EngineCore.I.Count > 0 && EngineCore.I.Count >= Knobs.GetI("ignite_min_load", 8);
         // the HUD takes a step title once; it shows in the flash slot
         public static bool TakeTitle(out string t, out Color c) { t = titleDue; c = titleCol; titleDue = null; return t != null; }
         // the first ENGINE STALLED / FROZEN flash belongs to the step title while it waits: never both

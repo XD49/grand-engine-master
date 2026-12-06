@@ -30,6 +30,8 @@ E("ship", null, 1); sb.Append("ship -> canMine " + GrandEngine.Tutorial.CanMine 
 E("bars_taken", null, 1); sb.Append("bars " + S() + "\n");
 E("mined", "Coal", 15); sb.Append("mined 15 " + S() + " drill " + B(GrandEngine.BKind.Drill) + "\n");
 E("mined", "Coal", 5); sb.Append("mined 20 -> drill " + B(GrandEngine.BKind.Drill) + "\n");
+E("mined", "Iron", 9); sb.Append("mined 9 iron (step 6b) " + S() + "\n"); // audit A7: step 6b, mine 10 iron ore
+E("mined", "Iron", 1); sb.Append("mined 10 iron -> step 7 " + S() + "\n");
 E("ship", null, 1); sb.Append("ship2 " + S() + "\n");
 E("place", "Drill", 1); sb.Append("drill " + S() + "\n");
 E("belt_in", "Coal", 1); sb.Append("belt_in " + S() + "\n");

@@ -232,6 +232,7 @@ namespace GrandEngine.Tests
         {
             try
             {
+                if (EngineCore.I) { Object.DestroyImmediate(EngineCore.I.gameObject); EngineCore.I = null; } // C4's line reads the chamber: no engine left by an earlier test
                 Tutorial.ColdForTest(true);
                 Assert.AreEqual("", Tutorial.ColdLine);
                 Tutorial.Ev("cold_start");

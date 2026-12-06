@@ -124,6 +124,7 @@ namespace GrandEngine.Tests
         {
             try
             {
+                if (EngineCore.I) { UnityEngine.Object.DestroyImmediate(EngineCore.I.gameObject); EngineCore.I = null; } // C4's line reads the chamber: no engine left by an earlier test
                 Tutorial.ColdForTest(true);
                 Tutorial.Ev("cold_start"); Tutorial.Tick(0.1f); Tutorial.TakeTitle(out _, out _);
                 Assert.AreEqual("Crank the Engine awake", Tutorial.ColdLine);
