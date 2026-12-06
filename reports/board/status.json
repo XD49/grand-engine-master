@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Done: M1 one-pager v03 + M1-11 aligned with the locked warm ring; stopped",
-      "waiting": "Lead: next job",
+      "doing": "Raid 1 what is at stake v01: the pack is the free answer; fix = Siphons take the ore tray (never the fuel chamber)",
+      "waiting": "Lead call: does the lock cover the ore tray; then the PC1 bot report",
       "blocked": ""
     },
     {
@@ -21,7 +21,7 @@
     },
     {
       "dept": "sound",
-      "doing": "Hits v02 (noise, ArtSource/Sound/HitSet) on card snd-m1-hits-v02; game files for gun B, Kindler death B, build A cut: ArtSource/Sound/M1Set (not yet heard)",
+      "doing": "Hits v02 (noise, ArtSource/Sound/HitSet) on card snd-m1-hits-v02; M1 cold + lamp set: ArtSource/Sound/ColdSet (synth + mp3 previews, not yet heard); game files M1Set + HitSet cut",
       "waiting": "Coder A/B switch; licence proof for stock sounds",
       "blocked": ""
     },
@@ -33,14 +33,14 @@
     },
     {
       "dept": "level",
-      "doing": "World map v03 (the map is one Engine) + Final push arena v01 (lever on the engine top, run table) in reports/explore/level/",
-      "waiting": "Lead commit; director: lever on the engine top (A) vs S Pulpit (B); turret pads; gym Qs; landmarks v1 rings vs map v03",
+      "doing": "Done: Ground Shaft kit s0 v01 (shaft, Bevel Box L/T, Belt Tunnel end, take-off; FBX + COL_ + sheet) in ArtSource/Buildings/GroundShaft, uncommitted",
+      "waiting": "Lead commit + hand to Coder 1; socket tiles per face; PC free for Workbench stills; earlier: lever A vs B, turret pads, map v03",
       "blocked": ""
     },
     {
       "dept": "ui",
-      "doing": "Done: Revving screen build sheet v01 for Coder 1 (rects, colours, sim reads, timings, 8 textures in ArtSource/UI/RevScreen), uncommitted; stopped",
-      "waiting": "Lead commits + hands the sheet to Coder 1; next UI job",
+      "doing": "Done: Tutorial lines build sheet v01 (title/objective/hint slots, C1-C4 + raid + freeze-flash rules), uncommitted; parked",
+      "waiting": "Coder 1's lean HUD screenshots from PC1 for the UI compare",
       "blocked": ""
     }
   ]

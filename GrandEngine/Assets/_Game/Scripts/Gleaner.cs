@@ -86,7 +86,7 @@ namespace GrandEngine
             if (!white) { white = Prim.Emissive(Color.white); white.SetColor("_EmissionColor", Color.white * 2f); }
             if (!lantern) { lantern = Prim.Emissive(new Color(1f, 0.6f, 0.2f)); lantern.SetColor("_EmissionColor", new Color(1f, 0.55f, 0.15f) * 4f); }
             if (!bruteEye) { bruteEye = Prim.Emissive(new Color(1f, 0.2f, 0.15f)); bruteEye.SetColor("_EmissionColor", new Color(1f, 0.15f, 0.1f) * 5f); }
-            var go = new GameObject(ranged ? "Ranged" : caller ? "Caller" : brute ? "Knocker" : hunter ? "Glowplug" : "Siphon"); // rename batch 1 (class stays Gleaner)
+            var go = new GameObject(ranged ? "Ranged" : caller ? "Caller" : brute ? "Knocker" : hunter ? "Kindler" : "Siphon"); // rename batch 1 (class stays Gleaner); M1-08 Glowplug -> Kindler
             go.transform.position = new Vector3(at.x, 0, at.z);
             var g = go.AddComponent<Gleaner>();
             var r = new Raider(at, side, brute, breach, hunter); g.r = r; if (caller) { r.caller = true; r.hp = r.MaxHp; } if (ranged) { r.ranged = true; r.hp = r.MaxHp; } r.view = g; g.phase = Random.value * 10f; // week plan 10: the brain is plain data
@@ -103,20 +103,7 @@ namespace GrandEngine
                 var eye = Prim.Shape(PrimitiveType.Cube, "Eyes", g.body, new Vector3(0.9f, 0.15f, 0.1f), new Vector3(0, 1.55f, 0.62f), Color.white);
                 eye.GetComponent<Renderer>().sharedMaterial = bruteEye;
             }
-            else if (hunter)
-            {
-                // grey box: low and long (1.8 m nose to tail, 0.9 m high), a hard blunt head, red eyes, legs coiled
-                var col = go.AddComponent<BoxCollider>(); col.size = new Vector3(0.8f, 0.9f, 1.8f); col.center = new Vector3(0, 0.45f, 0);
-                var rust = new Color(0.36f, 0.14f, 0.1f);
-                Prim.Shape(PrimitiveType.Cube, "Body", g.body, new Vector3(0.6f, 0.42f, 1.3f), new Vector3(0, 0.55f, -0.1f), rust);
-                for (int i = 0; i < 4; i++)
-                    Prim.Shape(PrimitiveType.Cube, "Leg", g.body, new Vector3(0.12f, 0.4f, 0.22f), new Vector3(i < 2 ? -0.34f : 0.34f, 0.2f, i % 2 == 0 ? -0.5f : 0.35f), dark);
-                Prim.Shape(PrimitiveType.Cube, "Tail", g.body, new Vector3(0.06f, 0.06f, 0.5f), new Vector3(0, 0.62f, -0.95f), dark);
-                g.head = Prim.Shape(PrimitiveType.Cylinder, "Head", g.body, new Vector3(0.34f, 0.25f, 0.34f), new Vector3(0, 0.62f, 0.75f), new Color(0.32f, 0.3f, 0.3f)).transform;
-                g.head.localRotation = Quaternion.Euler(90, 0, 0);
-                var eyes = Prim.Shape(PrimitiveType.Cube, "Eyes", g.body, new Vector3(0.36f, 0.08f, 0.08f), new Vector3(0, 0.82f, 0.62f), Color.white);
-                eyes.GetComponent<Renderer>().sharedMaterial = bruteEye;
-            }
+            else if (hunter) g.BuildKindler(dark);
             else if (caller) g.BuildCaller(dark);
             else if (ranged) g.BuildRanged(dark);
             else
@@ -160,12 +147,50 @@ namespace GrandEngine
         {
             if (!head) return;
             if (!glowHead) { glowHead = Prim.Emissive(new Color(1f, 0.75f, 0.45f)); glowHead.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.3f) * 6f); }
-            var hr = head.GetComponent<Renderer>();
+            Glow(head.GetComponent<Renderer>(), on, ref headMat);
+            if (fins != null) for (int k = 0; k < fins.Length; k++) Glow(fins[k].GetComponentInChildren<Renderer>(), on, ref finMat); // M1-08: the Kindler's fins glow on lock-on
+        }
+        void Glow(Renderer hr, bool on, ref Material off)
+        {
             int i = System.Array.IndexOf(rends, hr);
             if (i < 0) return;
-            if (!headMat) headMat = mats[i];
-            mats[i] = on ? glowHead : headMat;
+            if (!off && mats[i] != glowHead) off = mats[i];
+            mats[i] = on ? glowHead : off;
             if (flashT <= 0 && !tellOn) hr.sharedMaterial = mats[i];
+        }
+
+        // ---------------- M1-08 the Kindler's grey box (lead-enemy-attacks-v01) ----------------
+        // 3 m nose to tail, ~1 m at the shoulder, two back fins whose tops stand at 1.5 m. The fins glow on lock-on (HeadGlow)
+        // and open wide while it clings and drains (FinView).
+        Transform[] fins; Material finMat; float finK;
+        void BuildKindler(Color dark)
+        {
+            var col = gameObject.AddComponent<BoxCollider>(); col.size = new Vector3(1f, 1.2f, 3f); col.center = new Vector3(0, 0.6f, 0);
+            var rust = new Color(0.36f, 0.14f, 0.1f);
+            Prim.Shape(PrimitiveType.Cube, "Body", body, new Vector3(0.9f, 0.6f, 2.2f), new Vector3(0, 0.7f, -0.1f), rust);
+            for (int i = 0; i < 4; i++)
+                Prim.Shape(PrimitiveType.Cube, "Leg", body, new Vector3(0.16f, 0.5f, 0.3f), new Vector3(i < 2 ? -0.5f : 0.5f, 0.25f, i % 2 == 0 ? -0.8f : 0.7f), dark);
+            Prim.Shape(PrimitiveType.Cube, "Tail", body, new Vector3(0.1f, 0.1f, 0.4f), new Vector3(0, 0.8f, -1.3f), dark);
+            head = Prim.Shape(PrimitiveType.Cylinder, "Head", body, new Vector3(0.5f, 0.25f, 0.5f), new Vector3(0, 0.75f, 1.25f), new Color(0.32f, 0.3f, 0.3f)).transform;
+            head.localRotation = Quaternion.Euler(90, 0, 0);
+            Prim.Shape(PrimitiveType.Cube, "Eyes", body, new Vector3(0.5f, 0.08f, 0.08f), new Vector3(0, 0.95f, 1.08f), Color.white).GetComponent<Renderer>().sharedMaterial = bruteEye;
+            fins = new Transform[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var pv = new GameObject("Fin").transform; pv.SetParent(body, false); pv.localPosition = new Vector3(i == 0 ? -0.15f : 0.15f, 1f, -0.1f);
+                Prim.Shape(PrimitiveType.Cube, "FinPlate", pv, new Vector3(0.05f, 0.52f, 1.1f), new Vector3(0, 0.26f, 0), dark);
+                fins[i] = pv;
+            }
+            FinView(0f, true);
+        }
+
+        void FinView(float dt, bool snap = false)
+        {
+            if (fins == null) return;
+            finK = snap ? (r.Clinging ? 1f : 0f) : Mathf.MoveTowards(finK, r.Clinging ? 1f : 0f, dt * 4f);
+            float z = Mathf.Lerp(8f, 60f, finK); // closed: near upright (tops at 1.5 m); draining: spread wide
+            fins[0].localRotation = Quaternion.Euler(0, 0, z);
+            fins[1].localRotation = Quaternion.Euler(0, 0, -z);
         }
 
         public void ShowSack()
@@ -202,6 +227,20 @@ namespace GrandEngine
             AnimTick(dt);
             if (r.caller) CallerView(dt);
             if (r.ranged) RangedView(dt);
+            if (fins != null) FinView(dt);
+            if (r.hunter) ClingCollision();
+        }
+
+        // M1-08: while it rides the Master their CharacterController ignores its body (else the overlap pushes them along and off the map)
+        Collider ownCol; CharacterController ignoring;
+        void ClingCollision()
+        {
+            var want = r.Clinging && r.clingOn ? r.clingOn.GetComponent<CharacterController>() : null;
+            if (want == ignoring) return;
+            if (!ownCol) ownCol = GetComponent<Collider>();
+            if (ignoring && ownCol) Physics.IgnoreCollision(ownCol, ignoring, false);
+            if (want && ownCol) Physics.IgnoreCollision(ownCol, want, true);
+            ignoring = want;
         }
 
         // ---------------- E3f the ranged raider's grey box (LD s0: a wide low shell on 4 legs with a mortar tube standing out) ----------------

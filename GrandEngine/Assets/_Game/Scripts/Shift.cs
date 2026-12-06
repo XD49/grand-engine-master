@@ -15,15 +15,8 @@ namespace GrandEngine
         public bool over;
         public System.Action<string, Color> Flash;
 
-        // Heat carry-over step 4 (Systems list): luck banked at each ship, luck_per_heat x (heat at the ship - heat_base). It used to
-        // turn stage gifts into bigger packs; since the gift cut (12-04) it is telemetry only. EngineCore's ship still calls AddLuck.
-        public float Luck { get; private set; }
-        public void AddLuck(float hShip)
-        {
-            float add = Mathf.Max(0f, Knobs.Get("luck_per_heat", 0.01f) * (hShip - EngineCore.HeatBase));
-            Luck += add;
-            if (add > 0f) Telemetry.Log("luck_bank", "add", add, "luck", Luck, "h_ship", hShip, "stage", index + 1);
-        }
+        // M1-11: the stage clock for the bot run's pass marks (game seconds, Time.time: the bot's 4x counts as play time)
+        float runT0 = -1f, stageT0;
 
         public bool Modal => over;
         public float Progress => quota <= 0 ? 1 : Mathf.Clamp01(shipped / (float)quota);
@@ -41,8 +34,10 @@ namespace GrandEngine
             index = i;
             timeLeft = 0;
             quota = (long)(Tune.FirstQuota * Pacing.Quota * Mathf.Pow(Tune.QuotaGrowth, i));
-            shipped = 0; Luck = 0f; // step 4: luck resets each stage
-            Telemetry.Log("stage_start", "index", i + 1, "quota", quota);
+            shipped = 0;
+            if (runT0 < 0f) runT0 = Time.time;
+            stageT0 = Time.time;
+            Telemetry.Log("stage_start", "index", i + 1, "quota", quota, "run_s", Time.time - runT0);
         }
 
         public void Shipped(long p) => shipped += p;
@@ -60,8 +55,7 @@ namespace GrandEngine
             var eng = EngineCore.I;
             if (shipped < quota || (eng && eng.Running)) return;
             SimCues.Fire(Cue.Stage);
-            Telemetry.Log("stage_end", "index", index + 1, "shipped", shipped, "quota", quota, "researched", Tech.Done.Count, "charges", GameState.Catalysts, "integrity", GameState.Integrity);
-            Telemetry.Log("stage_luck", "luck", Luck);
+            Telemetry.Log("stage_end", "index", index + 1, "run_s", Time.time - runT0, "stage_s", Time.time - stageT0, "shipped", shipped, "quota", quota, "researched", Tech.Done.Count, "charges", GameState.Catalysts, "integrity", GameState.Integrity);
             Flash?.Invoke($"THE ENGINE WAKES  -  STAGE {index + 2}", new Color(0.4f, 1f, 0.6f)); // gift cut 12-04: no modal, play goes on
             Begin(index + 1);
         }

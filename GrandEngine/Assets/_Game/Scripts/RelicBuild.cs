@@ -232,7 +232,16 @@ namespace GrandEngine
 
         public static int SideAt(Vector3 p) => Mathf.Abs(p.z) >= Mathf.Abs(p.x) ? (p.z > 0 ? 0 : 2) : (p.x > 0 ? 1 : 3);
         public static Vector3 Pos(int side) => RelicBuild.Turn(side) * RevPos;
-        public static Quaternion Rot(int side) => Quaternion.LookRotation(RelicBuild.Turn(side) * RevFwd, Vector3.up);
+        public static Quaternion Rot(int side) => Quaternion.LookRotation(RelicBuild.Turn(side) * Fwd, Vector3.up);
+        // UI revving screen v01 (Locked ui-rev-screen-v04): the REV view pitched down about 8 deg more, so the engine clears the scope band
+        static Vector3 Fwd
+        {
+            get
+            {
+                float d = Knobs.GetI("rev_screen", 1) != 0 ? Knobs.Get("rev_cam_pitch_down_deg", 8f) : 0f;
+                return Quaternion.AngleAxis(d, Vector3.Cross(Vector3.up, RevFwd).normalized) * RevFwd;
+            }
+        }
         public static Vector3 ShipPos(int side) => RelicBuild.Turn(side) * B2Pos;
         public static Quaternion ShipRot(int side) => Quaternion.LookRotation(RelicBuild.Turn(side) * (B2Aim - B2Pos), Vector3.up);
         public static float VFov(float aspect) => Camera.HorizontalToVerticalFieldOfView(RevHFov, aspect);

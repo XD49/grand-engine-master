@@ -66,6 +66,8 @@ namespace GrandEngine
             var p = en.transform.position; var fwd = PlayerLook(en); fwd.y = 0f; if (fwd.sqrMagnitude < 0.01f) fwd = en.transform.forward; fwd.Normalize();
             float reach = Knobs.Get("bash_reach_m", 2f), half = Knobs.Get("bash_arc_deg", 100f) * 0.5f, dmg = Knobs.Get("bash_dmg", 1f), push = Knobs.Get("bash_push_m", 1.5f);
             int max = Knobs.GetI("bash_max", 3), n = 0;
+            // M1-08: the wrench shakes off a Kindler clinging to your back (it is behind you, outside the arc)
+            for (int i = Raider.All.Count - 1; i >= 0 && n < max; i--) { var r = Raider.All[i]; if (!r.Clinging || r.clingOn != en) continue; r.KnockOff(r.pos - p, "bash"); if (r.view) r.view.Hit(dmg, r.pos - p); n++; }
             for (int i = Gleaner.All.Count - 1; i >= 0 && n < max; i--)
             {
                 var g = Gleaner.All[i]; if (!g || g.r == null) continue;
@@ -106,7 +108,7 @@ namespace GrandEngine
         {
             if (Reloading) return false;
             if (Ammo <= 0) { StartReload(); return false; }
-            Ammo--; if (Ammo <= 0) StartReload();
+            Ammo--; if (Ammo <= 0) { if (Engineer.I) FightSfx.Empty(Engineer.I.transform.position); StartReload(); } // M1-08: gun B's empty click
             return true;
         }
         static Vector3 Spread(Vector3 dir)
@@ -245,7 +247,7 @@ namespace GrandEngine
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
-            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); TurretFire.Reset(); CallerNext = 1f; RaidCallers = RaidRanged = 0; swarmPacks.Clear(); Swarm.Clear(); RangedShells.Reset(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; StopLeft = 0f; BotHits = 0; Cmds.ClearFight(); ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
+            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); TurretFire.Reset(); CallerNext = 1f; RaidCallers = RaidRanged = 0; swarmPacks.Clear(); Swarm.Clear(); RangedShells.Reset(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; StopLeft = 0f; StopAt = -99f; BotHits = 0; Cmds.ClearFight(); ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();
@@ -394,7 +396,7 @@ namespace GrandEngine
             // E3f the ranged raider: live raids only with ranged_in_raids 1 (off until the director approves); 2 after ranged_two_after_min
             RaidRanged = Knobs.GetI("ranged_in_raids", 0) == 1 && Raids >= Knobs.GetI("ranged_from_raid", 2) ? (T / 60f >= Knobs.Get("ranged_two_after_min", 75f) ? 2 : 1) : 0;
             if (RaidRanged > 0) RaidSize = Mathf.Max(1, RaidSize - RaidRanged * Knobs.GetI("ranged_points", 5));
-            string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} Glowplugs" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "") + (RaidSwarm > 0 ? $" + {RaidSwarm} Swarmlings" : "");
+            string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} Kindlers" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "") + (RaidSwarm > 0 ? $" + {RaidSwarm} Swarmlings" : "");
             // the tell: rumble for 5-8 s, then the first group comes over the edge
             tellHeavy = RaidBrutes > 0;
             float tell = fr ? Fronts.TellFar : tellHeavy ? TellHeavy : Random.Range(TellLo, TellHi); // R3: far beat front_tell_far_s, near beat front_tell_near_s before they come
@@ -844,10 +846,12 @@ namespace GrandEngine
         // Hit stop (M0-3, recode audit): a big kill lands with an impact frame on this screen only: a white flash, a held hit
         // marker and a camera punch, for fight_hitstop_s real seconds. It no longer touches Time.timeScale: a client must never
         // slow the host's sim (fight_hitstop_scale is unused now).
-        public static float StopLeft;
+        public static float StopLeft, StopAt = -99f; // StopAt: the last flash (unscaled time)
         public static void HitStop(float s)
         {
             if (s <= 0f || StopLeft > 0f) return;
+            if (Time.unscaledTime - StopAt < Knobs.Get("fight_hitstop_flash_gap_s", 0.33f)) return; // at most ~3 flashes a second (no strobe)
+            StopAt = Time.unscaledTime;
             StopLeft = s; HitMarkT = Mathf.Max(HitMarkT, s + 0.12f);
             IsoCamera.Kick(Knobs.Get("fight_hitstop_kick", 0.12f));
         }
@@ -888,7 +892,7 @@ namespace GrandEngine
         static string GunTail => $", shots {rShots}, hits {rHits}, fire_s {rShots / FireRate:0}";
         // M0-3: the host's side of a shot (Cmds.ApplyShoot): spread, bloom, the raycast and the damage. What the screen shows
         // (tracer, sounds, hit marker, sparks, the hit stop) is in Shot, the view's reaction to the applied command.
-        public struct Shot { public Vector3 muzzle, end, at, normal; public bool hit, marker, spark, bigKill; }
+        public struct Shot { public Vector3 muzzle, end, at, normal; public bool hit, marker, spark, bigKill, armour; public int who; } // armour: a bounce off armour; who: the target (hit sounds, one per 60 ms each)
         public static Shot LastShot;
         internal static bool HostShoot(Vector3 from, Vector3 dir, Vector3 muzzle)
         {
@@ -905,12 +909,12 @@ namespace GrandEngine
                 var g = hit.collider.GetComponentInParent<Gleaner>();
                 if (g)
                 {
-                    o.marker = g.HitAt(dmg, dir, hit.point); o.hit = o.spark = true; // a Knocker v2 bounce: sparks + its ping, no hit-marker
+                    Raider.GunShot = true; o.marker = g.HitAt(dmg, dir, hit.point); Raider.GunShot = false; o.hit = o.spark = true; o.armour = !o.marker; o.who = g.GetHashCode(); // a Knocker v2 bounce: sparks + the armour clank, no hit-marker
                     o.bigKill = g.hp <= 0f && (g.brute || g.hunter); // a big kill lands
                 }
-                else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(dmg, true); o.hit = o.marker = true; } else { var dm = hit.collider.GetComponentInParent<Dummy>(); if (dm) { dm.Hit(dmg, hit.point, hit.distance); o.hit = o.marker = o.spark = true; } } } // Fight Gym practice dummies
+                else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(dmg, true); o.hit = o.marker = true; o.who = n.GetHashCode(); } else { var dm = hit.collider.GetComponentInParent<Dummy>(); if (dm) { dm.Hit(dmg, hit.point, hit.distance); o.hit = o.marker = o.spark = true; o.who = dm.GetHashCode(); } } } // Fight Gym practice dummies
             }
-            else if (si >= 0) { o.end = from + dir * sd; Swarm.Hit(si, GunDamage * Falloff(sd), dir); o.hit = o.marker = true; }
+            else if (si >= 0) { o.end = from + dir * sd; Swarm.Hit(si, GunDamage * Falloff(sd), dir); o.hit = o.marker = true; o.at = o.end; o.who = -1 - si; }
             if (raidLive) { rShots++; if (o.hit) rHits++; }
             LastShot = o;
             return o.hit;
@@ -919,11 +923,12 @@ namespace GrandEngine
         // the view's reaction to an applied Shoot (Cmds.OnResult): on this screen only
         internal static void ShowShot(Shot o)
         {
-            if (o.marker) { HitMarkT = Mathf.Max(HitMarkT, 0.12f); Sfx.Hit(); }
+            if (o.marker) { HitMarkT = Mathf.Max(HitMarkT, 0.12f); if (!HitSfx.Weak(o.at, o.who)) Sfx.Hit(); } // hit sounds v02: a hit that hurts
+            else if (o.armour && !HitSfx.Armour(o.at, o.who)) Sfx.Chip(); // a bounce off armour (else the old ping)
             if (o.spark) Tracer.Spark(o.at, o.normal);
             if (o.bigKill) HitStop(Knobs.Get("fight_hitstop_s", 0.05f));
             Tracer.Make(o.muzzle, o.end);
-            Sfx.Shot();
+            if (!FightSfx.Shot(o.muzzle, !Endless && Ammo < 5)) Sfx.Shot(); // M1-08: gun B (the last 5 rounds thin), else the old shot
         }
     }
 
