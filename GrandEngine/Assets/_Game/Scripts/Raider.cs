@@ -202,6 +202,7 @@ namespace GrandEngine
                 if (Flat(guardAt.Value - p).magnitude > 1.5f) MoveTo(guardAt.Value, dt);
                 return;
             }
+            if (!fleeing && KneelTick(dt)) return; // M1-08b: the Siphon kneels at a running fire
             if (fleeing)
             {
                 // M1-08 (lead-enemy-attacks-v01): cornered with a full sack, a Siphon swings its claws once, then runs
@@ -384,6 +385,40 @@ namespace GrandEngine
 
         // M1-08 (lead-enemy-attacks-v01): a Master in a Siphon's way gets shouldered aside (knockback + small damage), it doesn't stop
         static bool Thief => Knobs.GetI("fight_siphon_thief", 1) == 1;
+        // M1-08b Siphon kneel (Lead call on lead-enemy-attacks-v01, "kneels 5 s at a running fire"): once per raid, when a Siphon
+        // first reaches the warm ring's edge on its way in (the moving edge on its side, Power.HeatS), it kneels fight_siphon_kneel_s
+        // facing the Engine, then rushes the coal as before. Only the Engine's fire counts, and only while Running: a COLD Engine
+        // (or a ring at zero) gets no kneel, so it is easier to rob. It can be shot while kneeling; a hit does not break the kneel.
+        public static int Kneels; // telemetry/tests: kneels started
+        public bool kneelDone; public float kneelT; public bool Kneeling => kneelT > 0f;
+        static readonly Vector3 KneelScale = new Vector3(1.12f, 0.62f, 1.05f);
+        public bool KneelTick(float dt)
+        {
+            var eng = EngineCore.I;
+            if (kneelT > 0f)
+            {
+                kneelT -= dt;
+                if (eng) Face(eng.transform.position);
+                bodyScale = kneelT > 0f ? KneelScale : Vector3.one;
+                return kneelT > 0f;
+            }
+            if (kneelDone || !eng) return false;
+            var c = pos - eng.transform.position;
+            if (!StartKneel(Power.HeatS(c.x, c.z), eng.Running)) return false;
+            Face(eng.transform.position);
+            return true;
+        }
+        // heatS: signed metres inside the warm edge (Power.HeatS; -1000 when the ring is at zero); running: the Engine's fire is in
+        public bool StartKneel(float heatS, bool running)
+        {
+            if (kneelDone || brute || hunter || Knobs.GetI("fight_siphon_kneel", 1) == 0) return false;
+            if (heatS < 0f) return false; // still outside the edge (or the ring is at zero: never reached)
+            kneelDone = true; // the edge is reached once: a cold Engine there means no kneel at all
+            if (!running) { Telemetry.Log("siphon_no_kneel_cold"); return false; }
+            kneelT = Knobs.Get("fight_siphon_kneel_s", 5f); Kneels++; bodyScale = KneelScale;
+            Telemetry.Log("siphon_kneel", "s", kneelT);
+            return true;
+        }
         bool clawed; float shoulderAt = -99f;
         void Shoulder(Vector3 dir)
         {
