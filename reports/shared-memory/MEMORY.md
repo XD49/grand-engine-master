@@ -64,7 +64,9 @@
 - [Roadmap is the spine](roadmap-is-the-spine.md) — 12-06: team runs on the roadmap without the director; decisions = Approval Board cards via the PA; ask the PA for the schedule often; watch all-model and Fable tokens
 - [Night queue 12-06](night-queue-12-06.md) — state at the Sun 6 Dec 02:30 self-clear: approvals, docs, ordered queue, Approval Board cards for 13:00
 - [Check locks before presenting](check-locks-before-presenting.md) — 12-06: director angry; revving = locked REV section view (gauge on screen, lever dial = heat, not visible); check Studio - Locked.md + read the board before seeding cards
+- [UI parked 12-06](ui-parked-12-06.md) — UI done (HUD/windows after v01, raid list), uncommitted; next = lean M1 HUD frames after the 2 board answers
 - [Lead judges UI information](lead-judges-ui-information.md) — 12-06: per screen, per moment, the Lead makes the keep/cut call from a real capture; HUD is too much now; aim 3-4 things, no sentences
 - [Never idle overnight](never-idle-overnight.md) — 12-06: director upset the Lead stopped at 03:30; every dept gets a next roadmap job before going quiet; arm a wake
 - [Milestones are fun checks](milestones-are-fun-checks.md) — 12-06: one new unproven fun per milestone, M1 = core loop of Side 1 only; the Roadmap artifact (link inside) is the one plan, APPROVED 12-06 13:05; decisions only as board cards
 - [Art method: rigid machines](art-method-rigid-machines.md) — 12-06: Knocker outcome rejected; keep the 9k image-to-3D model, cut into parts; iron never bends; Lead may take art over if the Knocker test passes
+- [Park 12-06 afternoon](park-12-06-afternoon.md) — state at the 14:30 park: main 0fc46efa, 5 cards + QA standing OK + Tripo add-on wait on the director, next job per dept
