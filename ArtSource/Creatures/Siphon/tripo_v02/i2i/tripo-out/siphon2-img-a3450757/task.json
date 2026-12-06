@@ -1,0 +1,19 @@
+{
+  "task_id": "a3450757-310d-4623-817d-5cd65c4b79fd",
+  "type": "image_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Keep this exact machine creature, pose, proportions and camera. Change only the material: cold dark grey forged iron with patches of white frost and light rust, no bronze, no gold. Hands become two-finger iron hook claws. Keep the cloth sack and the amber lantern. Plain flat mid-grey background, soft even light, sharp clean image.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-06T06:36:09.027535Z",
+  "completed_at": "2026-12-06T06:36:42.819445Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

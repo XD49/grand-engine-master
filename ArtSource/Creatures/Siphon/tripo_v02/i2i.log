@@ -1,0 +1,11 @@
+task created a3450757-310d-4623-817d-5cd65c4b79fd (@siphon2-img)
+generate_image · queued
+generate_image · running · a3450757
+generate_image · running · a3450757
+generate_image · running · a3450757
+generate_image · running · a3450757
+generate_image · success 100% · a3450757
+[32m✓[39m generate_image · a3450757-310d-4623-817d-5cd65c4b79fd · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to i2i\tripo-out\siphon2-img-a3450757
+{"task_id":"a3450757-310d-4623-817d-5cd65c4b79fd","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"i2i\\tripo-out\\siphon2-img-a3450757","files":["generated_image.png","preview.png"],"preview":"i2i\\tripo-out\\siphon2-img-a3450757\\preview.png"}
