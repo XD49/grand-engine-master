@@ -38,3 +38,8 @@ Research files (agents): reports/explore/research/Factorio base tech tree data.m
 - **Cold storms DROPPED** ("would just annoy us"). Instead: the map is so cold that going out is hard; heat around the base lets you walk freely; **the further from home, the colder** (debuff or damage); vehicles, armour and weapons are heat-themed to stay out longer and go further.
 - Narrative: unsure the God Engine and the "wake the God Engine" ending still fit; enemies and landmarks still fit. Wants a more Elden Ring style (world tells the story; maybe no big end). OPEN, story comes after mechanics.
 - **Weapons, armour, vehicles are the deeper crafting part of the game**: lots of production to earn cool gear, robots, flying capsules; weapons hard to make and/or customizable from crafted parts (scope, body...) combined by the player. How = OPEN; Lead proposed factory-made parts + assembly bench, volume from consumables.
+
+**UPDATE Mon 7 Dec ~01:00:**
+- Cold = a warmth meter that drains faster with distance from home: YES (decided).
+- Weapons (decided direction): a weapon is always the hardest/most expensive thing of its tier (cost on the scale of ~100 science packs of that tier, so you choose factory or gun); it needs many materials (around 10) fed into a dedicated machine from many lines, NOT hand-craftable: the weapon line is the puzzle; parts + hand fitting of attachments; big factory volume for expendables (ammunition, capsules, grenades).
+- What draws the enemy: still OPEN. He asked "why would they destroy the factory if they seek warmth?". Lead's answer: they do not come to get warm, they come to put the fire out (your heat thaws their ground + it is a false fire per the GM rule book; Siphons carry the fuel away). Alternative offered: noise.
