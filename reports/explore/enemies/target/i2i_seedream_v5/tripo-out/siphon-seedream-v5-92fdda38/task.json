@@ -1,0 +1,19 @@
+{
+  "task_id": "92fdda38-5025-4024-9a47-5cc804379a7b",
+  "type": "image_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Redraw the machine creature in image[1] as a clean game character concept for 3D modelling. Same design: a hunched iron scavenger machine, a large patched cloth sack strapped on its back, a thin curved iron pole rising from its back with one small amber lantern hanging from it, a blunt riveted iron helmet head with a narrow eye slit, long arms ending in a two-finger iron claw, short piston legs with heavy iron feet. Built from clearly separate rigid plates and tubes with visible hinge and piston joints, cold grey forged iron with frost, worn, low-poly PS2-era game model look: big simple readable shapes, few small details, no thin wires. Full body, standing upright in a neutral pose with arms slightly away from the body, three-quarter front view, centred, plain flat mid-grey background, soft even studio light, no fog, no snow, no ground, no text.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-06T06:30:01.003638Z",
+  "completed_at": "2026-12-06T06:30:23.109629Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

@@ -1,0 +1,15 @@
+[33m! generate_parts=true disables texture (adjusted; run "tripo model texture" afterwards)[39m
+[33m! generate_parts=true disables pbr (adjusted; run "tripo model texture" afterwards)[39m
+task created 46abdf1d-ff14-493e-911a-e067216ab323 (@siphon-b)
+image_to_model · queued
+image_to_model · running 11% · 46abdf1d
+image_to_model · running 19% · 46abdf1d
+image_to_model · running 32% · 46abdf1d
+image_to_model · running 50% · 46abdf1d
+image_to_model · running 76% · 46abdf1d
+image_to_model · running 99% · 46abdf1d
+image_to_model · success 100% · 46abdf1d
+[32m✓[39m image_to_model · 46abdf1d-ff14-493e-911a-e067216ab323 · 40 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to B_parts\tripo-out\siphon-b-46abdf1d
+{"task_id":"46abdf1d-ff14-493e-911a-e067216ab323","type":"image_to_model","status":"success","credits_consumed":40,"output_dir":"B_parts\\tripo-out\\siphon-b-46abdf1d","files":["model.glb","rendered_image.webp","preview.png"],"model_file":"B_parts\\tripo-out\\siphon-b-46abdf1d\\model.glb","preview":"B_parts\\tripo-out\\siphon-b-46abdf1d\\preview.png"}

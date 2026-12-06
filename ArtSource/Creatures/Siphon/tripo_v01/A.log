@@ -1,0 +1,13 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created a805d864-0425-49ea-b9f4-697eea9d8e65 (@siphon-a)
+image_to_model · queued
+image_to_model · running 9% · a805d864
+image_to_model · running 17% · a805d864
+image_to_model · running 27% · a805d864
+image_to_model · running 42% · a805d864
+image_to_model · running 63% · a805d864
+image_to_model · success 100% · a805d864
+[32m✓[39m image_to_model · a805d864-0425-49ea-b9f4-697eea9d8e65 · 45 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to A_smartlow_quad1500\tripo-out\siphon-a-a805d864
+{"task_id":"a805d864-0425-49ea-b9f4-697eea9d8e65","type":"image_to_model","status":"success","credits_consumed":45,"output_dir":"A_smartlow_quad1500\\tripo-out\\siphon-a-a805d864","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"A_smartlow_quad1500\\tripo-out\\siphon-a-a805d864\\model.fbx","preview":"A_smartlow_quad1500\\tripo-out\\siphon-a-a805d864\\preview.png"}
