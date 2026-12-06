@@ -13,7 +13,7 @@ UNITS = [
     ("Siphon",   "ArtSource/Creatures/Siphon/tripo_v02/rigid_v03/Siphon_rigid_s0_v03.fbx",            1.3, "z",  (-1.2, 4.5), 180),
     ("Kindler",  "ArtSource/Creatures/Kindler/tripo_v01/rigid_v01/Kindler_rigid_s0_v01.blend",        3.0, "xy", (2.2, 7.0), 225),
 ]
-SWARF = "ArtSource/Creatures/Swarf/tripo_v03/tripo-out/*/model.*"   # Lead's v03 run; falls back to v02 if missing
+SWARF = "ArtSource/Creatures/Swarf/tripo_v03/A_plain300/tripo-out/swarf-v03-a-aff64720/model.glb"   # Lead v03 run, 288 tris; falls back to v02 if missing
 SWARF_V02 = "ArtSource/Creatures/Swarf/tripo_v02/tripo-out/swarf2-a-d3a685f6/model.fbx"
 SWARF_SPOTS = [(0.2, 3.0, 10), (0.8, 3.4, 70), (1.2, 2.8, 140), (-0.4, 3.6, 200), (1.0, 4.1, 290)]  # x, y, spin
 SWARF_SIZE = 0.3   # across (dinner plate)
