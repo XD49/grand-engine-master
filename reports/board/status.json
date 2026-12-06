@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Tutorial unlock fix v01 (A7-A9): new step 6b mine iron 10, unlock_belt_n 12, carry 30 kept",
-      "waiting": "m1-05 bot report for the raid comparison",
+      "doing": "Siphon wreckers v01: 2 dps per Siphon, Factorio-ratio building hp; unanswered raid 1 = yard gone ~1:40",
+      "waiting": "Lead review; then the raid comparison",
       "blocked": ""
     },
     {
@@ -21,7 +21,7 @@
     },
     {
       "dept": "sound",
-      "doing": "Hits v02 (noise, ArtSource/Sound/HitSet) on card snd-m1-hits-v02; Build A mix sheet v01 written (reports/Sound - Build A mix sheet v01.md); M1 cold + lamp set: ArtSource/Sound/ColdSet (synth + mp3 previews, not yet heard); game files M1Set + HitSet cut",
+      "doing": "Hits v02 (noise, ArtSource/Sound/HitSet) on card snd-m1-hits-v02; FactorySet (noise replacements for the tonal blips) ArtSource/Sound/FactorySet + 3 previews; M1 cold + lamp set: ArtSource/Sound/ColdSet (synth + mp3 previews, not yet heard); game files M1Set + HitSet cut",
       "waiting": "Coder A/B switch; licence proof for stock sounds",
       "blocked": ""
     },
@@ -33,14 +33,14 @@
     },
     {
       "dept": "level",
-      "doing": "Done: Playtest A yard check v01 (sheet + note, reports/explore/level/), uncommitted; shaft kit committed 62606f99",
-      "waiting": "Lead: commit; the face socket call; earlier: lever A vs B, turret pads, map v03",
+      "doing": "Parked on purpose (Lead) until the PC is free for the Ground Shaft kit renders; socket options in ArtSource/Buildings/GroundShaft/log.md",
+      "waiting": "PC free for Workbench stills; Lead: face socket call with the playtest A fix list",
       "blocked": ""
     },
     {
       "dept": "ui",
-      "doing": "Done: Tutorial lines build sheet v01 (title/objective/hint slots, C1-C4 + raid + freeze-flash rules), uncommitted; parked",
-      "waiting": "Coder 1's lean HUD screenshots from PC1 for the UI compare",
+      "doing": "Done: HUD shots check v01 (17 PC1 shots vs the 3 build sheets: layout PASS; 7 must-fix, 10 can-wait), uncommitted",
+      "waiting": "Lead: keep/cut calls (key-hint row, chuff hint) + commit",
       "blocked": ""
     }
   ]
