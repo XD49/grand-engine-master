@@ -26,7 +26,7 @@ Want(GrandEngine.Fight.Blend > 0.99f, "the camera blended to third person");
 UnityEngine.Time.timeScale = 2f;
 GrandEngine.Fight.StartRaid(6, 0);
 await Wait.Until(() => GrandEngine.Gleaner.All.Count > 0, 30000);
-int shots = 0, hits = 0, ammo0 = GrandEngine.Fight.Ammo; float t0 = UnityEngine.Time.realtimeSinceStartup;
+int shots = 0, hits = 0, hits0 = GrandEngine.Fight.BotHits, ammo0 = GrandEngine.Fight.Ammo; /* M0-3: a shot is a command; the host counts its hits in Fight.BotHits */ float t0 = UnityEngine.Time.realtimeSinceStartup;
 while (UnityEngine.Time.realtimeSinceStartup - t0 < 40f && shots < 40)
 {
     var en = GrandEngine.Engineer.I; GrandEngine.Gleaner g = null; float best = 1e9f;
@@ -37,7 +37,7 @@ while (UnityEngine.Time.realtimeSinceStartup - t0 < 40f && shots < 40)
         var dir = (g.transform.position + UnityEngine.Vector3.up * 0.6f - from).normalized;
         GrandEngine.Fight.Yaw = UnityEngine.Mathf.Atan2(dir.x, dir.z) * UnityEngine.Mathf.Rad2Deg;
         int r = GrandEngine.Fight.BotFire(dir);
-        if (r >= 0) { shots++; hits += r; }
+        if (r >= 0) shots++; hits = GrandEngine.Fight.BotHits - hits0;
     }
     await System.Threading.Tasks.Task.Delay(50);
 }

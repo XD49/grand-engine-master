@@ -1220,7 +1220,7 @@ namespace GrandEngine
             var jit = new Vector2(Gauss(), Gauss()) * err * 0.5f;
             var shot = Quaternion.AngleAxis(bias.x + jit.x, Vector3.up) * Quaternion.AngleAxis(bias.y + jit.y, Vector3.Cross(dir, Vector3.up).normalized) * dir;
             int r = Fight.BotFire(shot);
-            if (r >= 0) { shots++; hits += r; }
+            if (r >= 0) shots++; hits = Fight.BotHits; // M0-3: the shot is a command; the host counts its hits
         }
         Gleaner Threat()
         {
