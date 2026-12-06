@@ -166,3 +166,8 @@
 - Files: ArtSource/Buildings/GroundShaft/ (log.md lists them); scripts tools/blender/make_ld_groundshaft_s0.py, tools/level/ld_groundshaft_sheet.py. Uncommitted.
 - Heights: axis 0.42, everything tops 0.6 (hop); take-off socket block 0.9 at the face. Origin = tile centre (Grid.ToTile rounds).
 - Open: socket tiles per face (Lead/Systems); Bevel height kept at 0.6; Workbench stills when the PC is free; Shaft Tunnel + Long Shaft gantry not done yet.
+
+## 2026-12-06 Playtest A yard check v01 (Lead job)
+- Sheet + note in reports/explore/level/ ("LD - Playtest A yard check v01" .png/.md), script tools/level/ld_yard_check_a.py; positions from main 75ea7dbf code. Uncommitted.
+- Findings: Gasket port 23.5 m outside R 50 (first wall can't close it); ring-1 iron frozen with no ground mark; lever hidden 3.9 m up; spilled pile covers the shelf apron (move to +-7,-27); starter coal only in 2 pockets south of the trays; raid lane = build lane, so no shaft from the S face centre.
+- Socket question sent to the Lead (A centre / B two per face at +-18..20 / C any tile; pick B).
