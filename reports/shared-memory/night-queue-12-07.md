@@ -16,4 +16,4 @@ Director, Mon 7 Dec 2026 ~03:50 (real clock): going to sleep, checks in the morn
 
 **Merge order when green:** smelters → patches (PC1 compile + tests on the fixed shas, counts only) → five screenshots on main → C2-A (one review + PC1) → belts parts. After a merge commit push WITHOUT `pull --rebase` (it replays the merge and gets stuck).
 
-**Owed to the director in the morning:** the five screenshots; answer whether screenshots must come before every merge; token state; the open [mine] numbers. Deletion jobs DEL-1/DEL-2 are approved ([[old-code-deletion-approved]]). Scale rule: [[factorio-scale-tech]]. Home PC quiet rule still on (PA has not answered).
+**Owed to the director in the morning:** the five screenshots; answer whether screenshots must come before every merge; token state; the open [mine] numbers. Deletion jobs DEL-1/DEL-2 are approved ([[old-code-deletion-approved]]). Scale rule: [[factorio-scale-tech]]. Home PC quiet rule LIFTED by the director ~04:50 ("Arm is finish"): Coder 1 compiles and tests locally before each push; sound off at night.

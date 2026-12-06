@@ -31,7 +31,7 @@ Read first, in this order:
 - Coder 1 owns the shared files (`Grid`, `Sim`, `Cmd`, `Power`, `GameState`, `Belts`, `Deposit`, `Progress`). Coder 2 asks before touching them.
 - Every number is a knob in `knobs.csv`. No number typed into code.
 - Rules code runs on the 20-a-second step with plain data: no `Time.time`, no unseeded random.
-- **Home PC: no Unity, no sound, no heavy load until the Lead says the PC is free.** Write code; PC1 compiles and tests.
+- **Home PC is free (director, 7 Dec ~04:50).** Coder 1 compiles and runs the tests before every push and gives the counts. Sound off at night. PC1 still runs the merge gate.
 - Old Engine-loop code is **switched off by a knob, not deleted**, in this milestone.
 - Keep hand-overs short. Clear your chat after each job is handed over.
 
