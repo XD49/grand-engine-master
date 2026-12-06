@@ -85,6 +85,24 @@ Branch `coder1/m1v2-patches`. Cut it from `main` once C1-1 is merged; until then
 
 ---
 
+## Deleting the old code (director's yes, Mon 7 Dec ~04:00)
+Everything is recoverable from the tag `last-old-engine-loop` (39a9986c). Each deletion is its own small job on its own branch, with QA and review like any other. Nothing is deleted outside these two jobs.
+
+**Job DEL-1, Coder 1, right after C1-4 (heat as an amount) is merged:**
+- [ ] Delete the old Engine smelting loop: trays, crank, stages, quotas, cold timer, freeze, meltdown, and the old warm-ring radius rules that C1-4 replaced.
+- [ ] Delete its tests, the old tutorial, and the old single ore spots.
+- [ ] Remove the knobs `engine_smelter_on` and `ore_patches_on` and every branch on them; remove the knob rows nothing reads any more.
+- [ ] The hand-over lists the files and line counts removed, and every place that still names `EngineCore`.
+- [ ] Compile clean, all remaining tests pass.
+
+**Job DEL-2, after C1-6 (the new bot) is merged:**
+- [ ] Coder 1 deletes the old bot.
+- [ ] Coder 2 deletes the raid clock driven by shipping (`raid_source noise`) and the fight code that assumes the Engine is the heat source, from the list in the C2-A hand-over.
+
+**Kept until Milestone 2 decides:** the revving code, the Engine's body and view, and the enemies switched off for Milestone 1 (Kindler, Knocker, swarm, Caller, ranged raider).
+
+---
+
 ## Coder 2, job C2-A: "Warmth brings them"
 Starts after your pushes 2 and 3 are merged (review is running). Branch `coder2/m1v2-warmth` from `main`.
 

@@ -75,4 +75,5 @@
 - [Ultimate Board Sheet](ultimate-board-sheet.md) — 12-06: every GE card also goes into the director's Google Sheet; read answers on both, first wins; morning checks 10:00
 - [Direction rethink 12-06](direction-rethink-12-06.md) — 21:30: director doubts the Engine-as-smelter and our tech tree; wants Factorio factory + Helldivers expeditions; ALL DEPTS ON HOLD, not decided
 - [Factorio-scale tech](factorio-scale-tech.md) — 12-07: tech must carry Factorio-like item counts; M1 target 20k belts / 50k items / 5k machines at 60 fps; scale list in the jobs page, part of C1-3
+- [Old code deletion approved](old-code-deletion-approved.md) — 12-07: delete old Engine-loop code in two jobs (DEL-1 after C1-4, DEL-2 after C1-6); tag last-old-engine-loop; rev code kept till M2
 - [Team structure M1](team-structure-m1.md) — 12-07 approved lean team: Lead+Coder 1+Coder 2+QA always on, Art and Layout on call, UI/Sound/GM/Systems parked; tiered review; token rules
