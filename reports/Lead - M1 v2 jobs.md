@@ -97,7 +97,7 @@ The director's rule: Factorio is built so that a huge number of items can ride b
 - [ ] A stress map whose size is a knob (1x = today's 1,000 belts; 20x = the target). QA runs it at 1x, 5x and 20x before the belt work and again after, and reports step ms, frame ms and garbage collections.
 - [ ] A moving line costs by the number of its moving runs, not by its items. No per-item list shift when an item leaves.
 - [ ] Placing or removing a belt rebuilds only the lines it touches.
-- [ ] Items are collected for drawing only for lines near the camera's view; far items cast no shadow.
+- [ ] Items are collected for drawing only for lines near the camera's view, in three distance tiers as Satisfactory does: near full, mid simple mesh and no shadow, far not drawn (distances are knobs). See `reports/explore/research/Satisfactory conveyor tech.md`.
 - [ ] Belt tiles draw in instanced batches, not one object each.
 - [ ] No memory handed out per step in the belt, arm and machine ticks.
 
