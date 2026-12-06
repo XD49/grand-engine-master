@@ -160,3 +160,9 @@
 - 2026-12-05 **Caller + ranged raider s0 v01** (Lead job 10:45): note `reports/explore/LD - Caller and ranged raider s0 v01.md`, card + blend in `ArtSource/Creatures/Caller/`, renders in Caller/renders + Ranged/renders, scripts `tools/blender/make_ld_raiders_caller_ranged_s0.py`, `tools/level/ld_raiders_card.py`. Caller = bell horn + tripod plant; ranged = shell + mortar tube. Uncommitted.
 - 2026-12-05 **Gun turret s0 v01 + pads** (Lead 12:35, the turret split was approved): note `reports/explore/LD - Gun turret s0 + pads v01.md`, cards + FBX + blend + log in `ArtSource/Buildings/Turret/`, scripts `tools/blender/make_ld_turret_s0.py`, `tools/level/ld_turret_cards.py`. 2x2, 1.8 m, hatch east, heat fins west; empties TUR_Pivot / TUR_Muzzle / TUR_AmmoIn. Pads: F4 T1-T4, engine E1-E3 (R 50) + P1/P2 at the port (R 80). Uncommitted.
 - 2026-12-06 **World map v03 + Final push arena v01** (Lead roadmap job): `reports/explore/level/` (2 PNG + 2 md), script `tools/level/ld_world_v03_push_arena.py`. Map: hub = Home + bowl (rim 900, 8 causeway spokes, Line ring 650), 4 arms N intake/E compression/S power/W exhaust with Stack banks, Deep under the hub, Tender loop NE via the drowned causeway. Arena: pick A = Turnover lever on the engine top (all pulls 27-56 s); B = S Pulpit fails the N side (70 s). Uncommitted.
+
+## 2026-12-06 Ground Shaft kit s0 v01 (Lead job, M1)
+- Done headless (PC busy: no renders): 4 pieces + Bevel T variant, FBX each with COL_ box + empties, blend, one-page sheet (matplotlib).
+- Files: ArtSource/Buildings/GroundShaft/ (log.md lists them); scripts tools/blender/make_ld_groundshaft_s0.py, tools/level/ld_groundshaft_sheet.py. Uncommitted.
+- Heights: axis 0.42, everything tops 0.6 (hop); take-off socket block 0.9 at the face. Origin = tile centre (Grid.ToTile rounds).
+- Open: socket tiles per face (Lead/Systems); Bevel height kept at 0.6; Workbench stills when the PC is free; Shaft Tunnel + Long Shaft gantry not done yet.

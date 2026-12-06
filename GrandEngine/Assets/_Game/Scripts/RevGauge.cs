@@ -34,7 +34,7 @@ namespace GrandEngine
         void OnGUI()
         {
             var e = EngineCore.I;
-            Shown = ShowFor(e);
+            Shown = ShowFor(e) && !RevScreen.On; // the revving screen's own REV gauge replaces the tachometer in the REV view
             if (!Shown) { placed = false; return; }
             float R = Mathf.Round(Screen.height * 0.115f), k = R / 120f; // the Lab: R = 0.4 x 300 = 120
             float bw = R * 2.7f, bh = R * 2.4f + 40f * k;
