@@ -9,6 +9,7 @@ const int LANE = 20;        // belts per row
 const int FRAMES = 600, FRAMES8 = 300, WARM = 120;
 const float SIM_SECONDS = 20f;
 const string VARIANT = "?";
+const float SIZE = -1f;     // M1 v2 C1-3: the stress map size (run.sh: stress rebuild <size>); -1 = the knob stress_size
 await Wait.Until(() => GrandEngine.Engineer.I != null && GrandEngine.EngineCore.I != null, 20000); await System.Threading.Tasks.Task.Delay(1500);
 GrandEngine.IsoCamera.Mode = GrandEngine.ViewMode.Build; // third person part 2: Third is the default; this check looks from the iso view, as before
 // power everything we build: the square field (field_shape 1, lit by open face; the south face is open from the start) reaching
@@ -16,67 +17,76 @@ GrandEngine.IsoCamera.Mode = GrandEngine.ViewMode.Build; // third person part 2:
 GrandEngine.Knobs.Set("field_shape", 1f); GrandEngine.Knobs.Set("field_base_m", 500f);
 await System.Threading.Tasks.Task.Delay(500);
 
-// a free (2 x 31) x (ROWS*3+2) patch south of the engine
-int W = 62, H = ROWS * 3 + 2;
-UnityEngine.Vector2Int O = new UnityEngine.Vector2Int(int.MinValue, 0);
-for (int z = 40; z < 400 && O.x == int.MinValue; z += 6)
-    for (int x = -W / 2; x > -W / 2 - 60 && O.x == int.MinValue; x -= 10)
-    {
-        var c = new UnityEngine.Vector2Int(x + 30, -z - H);
-        bool ok = true;
-        for (int i = -1; i <= W && ok; i++) for (int j = -1; j <= H && ok; j++) if (!GrandEngine.Grid.Free(c + new UnityEngine.Vector2Int(i, j))) ok = false;
-        if (ok) O = c;
-    }
-if (O.x == int.MinValue) return "STRESS FAIL: no free patch";
-System.Func<int, int, UnityEngine.Vector2Int> T = (x, y) => O + new UnityEngine.Vector2Int(x, y);
-var parent = new UnityEngine.GameObject("StressMap").transform;
-var feeds = new System.Collections.Generic.List<GrandEngine.BeltTile>(); var drains = new System.Collections.Generic.List<GrandEngine.BeltTile>();
-var allBelts = new System.Collections.Generic.List<GrandEngine.BeltTile>();
-int machines = 0, chests = 0;
-for (int col = 0; col < 2; col++)
-for (int r = 0; r < ROWS; r++)
-{
-    int bx = col * 31, y = r * 3;
-    if (col == 0)
-    {
-        // ore chain: 2x2 iron vein -> drill -> inserter -> 19 belts -> inserter -> smelter -> belt -> inserter -> chest
-        var dep = GrandEngine.Deposit.Make(T(bx, y), 2, GrandEngine.OreType.Iron, 1f, parent);
-        GrandEngine.Drill.Place(dep); machines++;
-        GrandEngine.Inserter.Make(T(bx + 2, y), 1); machines++;
-        for (int i = 0; i < LANE - 1; i++) allBelts.Add(GrandEngine.BeltTile.Make(T(bx + 3 + i, y), 1));
-        GrandEngine.Inserter.Make(T(bx + 2 + LANE, y), 1); machines++;
-        GrandEngine.Smelter.Make(T(bx + 3 + LANE, y), 1); machines++;
-        allBelts.Add(GrandEngine.BeltTile.Make(T(bx + 4 + LANE, y), 1)); // the smelter pushes onto a belt only
-        GrandEngine.Inserter.Make(T(bx + 5 + LANE, y), 1); machines++;
-        GrandEngine.Chest.Make(T(bx + 6 + LANE, y)); chests++;
-    }
-    else
-    {
-        // belt lane: fed at the start of the lane every frame/step, emptied at the end (a drain belt), 3 inserters pull into chests
-        var lane = new System.Collections.Generic.List<GrandEngine.BeltTile>();
-        for (int i = 0; i < LANE - 1; i++) lane.Add(GrandEngine.BeltTile.Make(T(bx + 3 + i, y), 1));
-        var dr = GrandEngine.BeltTile.Make(T(bx + 2 + LANE, y), 1);
-        allBelts.AddRange(lane); allBelts.Add(dr); feeds.Add(lane[0]); drains.Add(dr);
-        for (int k = 0; k < 3; k++) { int x = bx + 7 + k * 5; GrandEngine.Inserter.Make(T(x, y + 1), 0); machines++; GrandEngine.Chest.Make(T(x, y + 2)); chests++; }
-    }
-}
-//R GrandEngine.Belts.Ensure();
-// fill every belt (the lanes and the ore chains' belts alike)
-int filled = 0;
-for (int pass = 0; pass < 8; pass++)
-    foreach (var bt in allBelts) { var from = bt.origin - GrandEngine.Grid.Dirs[bt.dir]; while (bt.CanTake(GrandEngine.OreType.Iron, from)) { bt.Take(GrandEngine.OreType.Iron, from); filled++; } }
-System.Action feedDrain = () =>
-{
-    foreach (var bt in feeds) { var from = bt.origin - GrandEngine.Grid.Dirs[bt.dir]; if (bt.CanTake(GrandEngine.OreType.Iron, from)) bt.Take(GrandEngine.OreType.Iron, from); }
-//R foreach (var bt in drains) if (bt.items.Count > 0) bt.Drain();
+//N // a free (2 x 31) x (ROWS*3+2) patch south of the engine
+//N int W = 62, H = ROWS * 3 + 2;
+//N UnityEngine.Vector2Int O = new UnityEngine.Vector2Int(int.MinValue, 0);
+//N for (int z = 40; z < 400 && O.x == int.MinValue; z += 6)
+//N     for (int x = -W / 2; x > -W / 2 - 60 && O.x == int.MinValue; x -= 10)
+//N     {
+//N         var c = new UnityEngine.Vector2Int(x + 30, -z - H);
+//N         bool ok = true;
+//N         for (int i = -1; i <= W && ok; i++) for (int j = -1; j <= H && ok; j++) if (!GrandEngine.Grid.Free(c + new UnityEngine.Vector2Int(i, j))) ok = false;
+//N         if (ok) O = c;
+//N     }
+//N if (O.x == int.MinValue) return "STRESS FAIL: no free patch";
+//N System.Func<int, int, UnityEngine.Vector2Int> T = (x, y) => O + new UnityEngine.Vector2Int(x, y);
+//N var parent = new UnityEngine.GameObject("StressMap").transform;
+//N var feeds = new System.Collections.Generic.List<GrandEngine.BeltTile>(); var drains = new System.Collections.Generic.List<GrandEngine.BeltTile>();
+//N var allBelts = new System.Collections.Generic.List<GrandEngine.BeltTile>();
+//N int machines = 0, chests = 0;
+//N for (int col = 0; col < 2; col++)
+//N for (int r = 0; r < ROWS; r++)
+//N {
+//N     int bx = col * 31, y = r * 3;
+//N     if (col == 0)
+//N     {
+//N         // ore chain: 2x2 iron vein -> drill -> inserter -> 19 belts -> inserter -> smelter -> belt -> inserter -> chest
+//N         var dep = GrandEngine.Deposit.Make(T(bx, y), 2, GrandEngine.OreType.Iron, 1f, parent);
+//N         GrandEngine.Drill.Place(dep); machines++;
+//N         GrandEngine.Inserter.Make(T(bx + 2, y), 1); machines++;
+//N         for (int i = 0; i < LANE - 1; i++) allBelts.Add(GrandEngine.BeltTile.Make(T(bx + 3 + i, y), 1));
+//N         GrandEngine.Inserter.Make(T(bx + 2 + LANE, y), 1); machines++;
+//N         GrandEngine.Smelter.Make(T(bx + 3 + LANE, y), 1); machines++;
+//N         allBelts.Add(GrandEngine.BeltTile.Make(T(bx + 4 + LANE, y), 1)); // the smelter pushes onto a belt only
+//N         GrandEngine.Inserter.Make(T(bx + 5 + LANE, y), 1); machines++;
+//N         GrandEngine.Chest.Make(T(bx + 6 + LANE, y)); chests++;
+//N     }
+//N     else
+//N     {
+//N         // belt lane: fed at the start of the lane every frame/step, emptied at the end (a drain belt), 3 inserters pull into chests
+//N         var lane = new System.Collections.Generic.List<GrandEngine.BeltTile>();
+//N         for (int i = 0; i < LANE - 1; i++) lane.Add(GrandEngine.BeltTile.Make(T(bx + 3 + i, y), 1));
+//N         var dr = GrandEngine.BeltTile.Make(T(bx + 2 + LANE, y), 1);
+//N         allBelts.AddRange(lane); allBelts.Add(dr); feeds.Add(lane[0]); drains.Add(dr);
+//N         for (int k = 0; k < 3; k++) { int x = bx + 7 + k * 5; GrandEngine.Inserter.Make(T(x, y + 1), 0); machines++; GrandEngine.Chest.Make(T(x, y + 2)); chests++; }
+//N     }
+//N }
+//N // fill every belt (the lanes and the ore chains' belts alike)
+//N int filled = 0;
+//N for (int pass = 0; pass < 8; pass++)
+//N     foreach (var bt in allBelts) { var from = bt.origin - GrandEngine.Grid.Dirs[bt.dir]; while (bt.CanTake(GrandEngine.OreType.Iron, from)) { bt.Take(GrandEngine.OreType.Iron, from); filled++; } }
+//N System.Action feedDrain = () =>
+//N {
+//N     foreach (var bt in feeds) { var from = bt.origin - GrandEngine.Grid.Dirs[bt.dir]; if (bt.CanTake(GrandEngine.OreType.Iron, from)) bt.Take(GrandEngine.OreType.Iron, from); }
 //N foreach (var bt in drains) { foreach (var it in bt.items) if (it.vis) UnityEngine.Object.Destroy(it.vis); bt.items.Clear(); }
-};
-int powered = 0, needs = 0;
-foreach (var b in GrandEngine.Grid.all) if (GrandEngine.Power.Needs(b)) { needs++; if (GrandEngine.Power.At(b) > 0.5f) powered++; }
+//N };
+//N int powered = 0, needs = 0;
+//N foreach (var b in GrandEngine.Grid.all) if (GrandEngine.Power.Needs(b)) { needs++; if (GrandEngine.Power.At(b) > 0.5f) powered++; }
 
-// look at it: the engineer (and the camera) to the middle of the map
-var mid = GrandEngine.Grid.ToWorld(T(W / 2, H / 2));
-GrandEngine.Engineer.I.transform.position = new UnityEngine.Vector3(mid.x, GrandEngine.Engineer.I.transform.position.y, mid.z);
+//N // look at it: the engineer (and the camera) to the middle of the map
+//N var mid = GrandEngine.Grid.ToWorld(T(W / 2, H / 2));
+//N GrandEngine.Engineer.I.transform.position = new UnityEngine.Vector3(mid.x, GrandEngine.Engineer.I.transform.position.y, mid.z);
+// M1 v2 C1-3: the rebuild's map is GrandEngine.StressMap (the same as the player run's), size SIZE (run.sh: stress rebuild <size>)
+// or, at -1, the knob stress_size; it feeds iron and coal (the stone smelters and burner drills need coal)
+//R var smap = GrandEngine.StressMap.Build(SIZE > 0f ? SIZE : GrandEngine.StressMap.Size());
+//R if (smap.blocks.Count == 0) return "STRESS FAIL: no free patch";
+//R var O = smap.blocks[0]; var allBelts = smap.belts; int machines = smap.machines, chests = smap.chests, filled = smap.filled;
+//R System.Action feedDrain = smap.FeedDrain; string note = smap.Head;
+//R int powered = 0, needs = 0;
+//R foreach (var b in GrandEngine.Grid.all) if (GrandEngine.Power.Needs(b)) { needs++; if (GrandEngine.Power.At(b) > 0.5f) powered++; }
+//R var mid = smap.Middle;
+//R GrandEngine.Engineer.I.transform.position = new UnityEngine.Vector3(mid.x, GrandEngine.Engineer.I.transform.position.y, mid.z);
+//N string note = $"25 drills, 25 smelters, {machines - 50} inserters";
 await System.Threading.Tasks.Task.Delay(500);
 
 // ---- 1. frames (Play mode as it runs) ----
@@ -164,7 +174,7 @@ int onBelts = 0; foreach (var bt in allBelts) onBelts += bt.items.Count;
 
 UnityEngine.Time.timeScale = 1f;
 GrandEngine.Knobs.Reload(); // back to knobs.csv
-return $"STRESS {VARIANT}: patch at {O}, {allBelts.Count} belts, {machines} machines (25 drills, 25 smelters, {machines - 50} inserters), {chests} chests; {GrandEngine.Grid.all.Count} buildings in the grid; "
+return $"STRESS {VARIANT}: patch at {O}, {allBelts.Count} belts, {machines} machines ({note}), {chests} chests; {GrandEngine.Grid.all.Count} buildings in the grid; "
  + $"{needs} need power, {powered} powered; {filled} items put on the belts at the start, {onBelts} on them at the end\n"
  + $"  scene: {gos} transforms, {rends} renderers, {monos} MonoBehaviours\n"
  + "FRAMES (Play mode, Game view on the map):\n" + frames1 + frames8

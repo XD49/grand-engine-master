@@ -918,3 +918,4 @@ bdrill_coal_s,26.7,"M1 v2 C1-2: seconds of burner drill work per coal (Factorio:
 bdrill_auto_fuel,2,"M1 v2 C1-2: inserters top a burner drill's fuel up to this many coal"
 bdrill_fuel_cap,50,"M1 v2 C1-2: coal a burner drill's fuel slot holds by hand"
 bdrill_stack,50,"M1 v2 C1-2: ore a burner drill holds when nothing takes it at its lip (then it sleeps)"
+stress_size,1,"M1 v2 C1-3: stress map size in blocks (1 = 1,000 belts, 200 machines; 20 = the M1 target); a player run's -stressSize N wins"

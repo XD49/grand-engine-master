@@ -14,9 +14,10 @@ namespace GrandEngine
     {
         public int id;
         public readonly List<BeltTile> tiles = new List<BeltTile>(); // from the head (back) to the end (front)
-        public readonly List<OreType> t = new List<OreType>();      // items, the furthest along first
-        public readonly List<float> gap = new List<float>();        // gap[0]: to the line end; gap[i]: to item i-1
-        public readonly List<float> moved = new List<float>();      // day 7: how far each item moved in the last tick (views draw between ticks)
+        // M1 v2 C1-3: HeadLists, so the leading item leaving the line is a head step, not a shift of every item behind it
+        public readonly HeadList<OreType> t = new HeadList<OreType>(); // items, the furthest along first
+        public readonly HeadList<float> gap = new HeadList<float>();   // gap[0]: to the line end; gap[i]: to item i-1
+        public readonly HeadList<float> moved = new HeadList<float>(); // day 7: how far each item moved in the last tick (views draw between ticks)
         public float stalled;
         public bool asleep; // day 8: empty, or backed up for 2 s with nothing moving; any change to it or around its end wakes it
         public readonly List<Building> watchers = new List<Building>(); // everything beside its tiles (not its own tiles)
@@ -116,6 +117,38 @@ namespace GrandEngine
             if (any) for (int w = 0; w < watchers.Count; w++) watchers[w].Wake();
             // day 8: an empty line, or one backed up past the hint and the engineer's jam check, sleeps until something changes
             if (t.Count == 0 || (blocked && !any && stalled > 2f && !(Grid.At(End.Front) is ComboArm))) asleep = Building.SleepOn;
+        }
+    }
+
+    // M1 v2 C1-3: a list that drops its first item by moving a head index (no shift), for the belt lines' items. Adds go at the
+    // tail; when the tail meets the array's end it slides back to 0 if at most half is in use, else it doubles, so a steady flow
+    // (one in at the tail, one out at the head each step) costs no copying per item and no memory once it has grown.
+    public sealed class HeadList<T>
+    {
+        T[] a = new T[8]; int head, n;
+        public int Count => n;
+        public int Capacity => a.Length; // tests
+        public T this[int i] { get => a[head + i]; set => a[head + i] = value; }
+        public void Add(T x) { Room(); a[head + n] = x; n++; }
+        public void Insert(int i, T x)
+        {
+            if (i == 0 && head > 0) { head--; a[head] = x; n++; return; }
+            Room();
+            System.Array.Copy(a, head + i, a, head + i + 1, n - i);
+            a[head + i] = x; n++;
+        }
+        public void RemoveAt(int i)
+        {
+            if (i == 0) { head++; n--; if (n == 0) head = 0; return; }
+            System.Array.Copy(a, head + i + 1, a, head + i, n - i - 1);
+            n--;
+        }
+        public void Clear() { head = n = 0; }
+        void Room()
+        {
+            if (head + n < a.Length) return;
+            if (head > 0 && n <= a.Length / 2) { System.Array.Copy(a, head, a, 0, n); head = 0; return; }
+            var b = new T[a.Length * 2]; System.Array.Copy(a, head, b, 0, n); a = b; head = 0;
         }
     }
 

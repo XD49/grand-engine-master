@@ -292,13 +292,16 @@ namespace GrandEngine
         public float BurnLeft => CoalS > 0f ? Mathf.Clamp01(burn / CoalS) : 0f;
         public OreType? Making => oreN > 0 ? Product(oreType.Value) : (OreType?)null; // the world icon
 
-        static float SmeltS => Knobs.Get("smelter_time_s", 3.2f);
-        static float CoalS => Knobs.Get("smelter_coal_s", 44.4f); // Factorio: 90 kW furnace, 4 MJ coal
-        static int AutoOre => Knobs.GetI("smelter_auto_ore", 2);
-        static int AutoFuel => Knobs.GetI("smelter_auto_fuel", 2);
-        static int OreCap => Knobs.GetI("smelter_ore_cap", 50);
-        static int FuelCap => Knobs.GetI("smelter_fuel_cap", 50);
-        static int OutCap => Knobs.GetI("smelter_out_cap", 100);
+        // M1 v2 C1-3: cached, read again only after a Knobs.Reload / Set
+        static readonly KnobF kSmelt = new KnobF("smelter_time_s", 3.2f), kCoal = new KnobF("smelter_coal_s", 44.4f), kAutoOre = new KnobF("smelter_auto_ore", 2),
+            kAutoFuel = new KnobF("smelter_auto_fuel", 2), kOreCap = new KnobF("smelter_ore_cap", 50), kFuelCap = new KnobF("smelter_fuel_cap", 50), kOutCap = new KnobF("smelter_out_cap", 100);
+        static float SmeltS => kSmelt.V;
+        static float CoalS => kCoal.V; // Factorio: 90 kW furnace, 4 MJ coal
+        static int AutoOre => kAutoOre.I;
+        static int AutoFuel => kAutoFuel.I;
+        static int OreCap => kOreCap.I;
+        static int FuelCap => kFuelCap.I;
+        static int OutCap => kOutCap.I;
 
         public static readonly OreType[] OreTakes = { OreType.Iron, OreType.Copper, OreType.Stone }; // the window's ghost icons
         public static bool Smeltable(OreType t) => t == OreType.Iron || t == OreType.Copper || t == OreType.Stone || t == OreType.Aurite;

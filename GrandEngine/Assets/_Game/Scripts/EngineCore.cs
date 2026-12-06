@@ -859,7 +859,8 @@ namespace GrandEngine
         // cold timer, freeze or meltdown (Sim.Step skips SimTick, Cmds refuse the engine commands, Power.At runs every building,
         // Builder places anywhere, the tutorial is off). 1 = the old loop (the old tests set it through FreshStatics).
         public static int SmelterOnForTest = -1;
-        public static bool SmelterOn => SmelterOnForTest >= 0 ? SmelterOnForTest == 1 : Knobs.GetI("engine_smelter_on", 0) == 1;
+        static readonly KnobF kSmelterOn = new KnobF("engine_smelter_on", 0); // C1-3: cached (Power.At reads it for every building every step)
+        public static bool SmelterOn => SmelterOnForTest >= 0 ? SmelterOnForTest == 1 : kSmelterOn.I == 1;
         public void SimTick(float dt)
         {
             ProcessQueue(dt);

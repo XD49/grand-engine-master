@@ -33,7 +33,8 @@ namespace GrandEngine
     {
         public static readonly List<OrePatch> All = new List<OrePatch>();
         public static int OnForTest = -1; // tests: -1 = the knob, 0 = off, 1 = on (Knobs.Reload would wipe a Knobs.Set)
-        public static bool On => OnForTest >= 0 ? OnForTest == 1 : Knobs.GetI("ore_patches_on", 1) == 1;
+        static readonly KnobF kOn = new KnobF("ore_patches_on", 1); // C1-3: cached
+        public static bool On => OnForTest >= 0 ? OnForTest == 1 : kOn.I == 1;
         public static readonly OreType[] Starting = { OreType.Iron, OreType.Copper, OreType.Coal, OreType.Stone };
 
         public static void Clear() => All.Clear();

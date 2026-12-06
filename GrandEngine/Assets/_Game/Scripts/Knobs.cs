@@ -39,4 +39,14 @@ namespace GrandEngine
             }
         }
     }
+
+    // M1 v2 C1-3: one knob for code that runs every step. It looks the sheet up once, then again only after a Knobs.Reload or
+    // Knobs.Set (Knobs.Version), so a building's tick costs no string hashing. Make it once: static readonly KnobF x = new KnobF(..).
+    public sealed class KnobF
+    {
+        readonly string key; readonly float def; int seen = -1; float val;
+        public KnobF(string key, float def) { this.key = key; this.def = def; }
+        public float V { get { if (seen != Knobs.Version) { seen = Knobs.Version; val = Knobs.Get(key, def); } return val; } }
+        public int I => Mathf.RoundToInt(V);
+    }
 }

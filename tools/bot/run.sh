@@ -32,7 +32,7 @@ case "$check" in
   fight)    src="$(cat "$here/fight.cs")"; tmo=150 ;; # third person part 1: fight-mode smoke test (fight key, raid, shoot, leave, ToEngine)
   third)    src="$(cat "$here/third.cs")"; tmo=200 ;; # third person part 2: walk / build / fight / ignite pass with screenshots
   stress)   v="${2:-rebuild}"; k=R; [ "$v" = night ] && k=N # day 14 speed pass: the stress map; "night" for the step-0 game (GE_ROOT=its checkout)
-            src="$(sed -e "s|^//$k ||" -e "/^\/\/[RN] /d" -e "s|const string VARIANT = \"?\";|const string VARIANT = \"$v\";|" "$here/stress.cs")"; tmo=600 ;;
+            src="$(sed -e "s|^//$k ||" -e "/^\/\/[RN] /d" -e "s|const string VARIANT = \"?\";|const string VARIANT = \"$v\";|" -e "s|const float SIZE = -1f;|const float SIZE = ${3:--1}f;|" "$here/stress.cs")"; tmo=1800 ;; # M1 v2 C1-3: stress rebuild <size> (1, 5, 20; default the knob stress_size)
   bot)      shift; m=20; s=8; sets=""; tag=""; n=0
             # positional: [minutes] [speed]; any key=value sets a knob for this run (live knobs only: raid, bot and fight knobs;
             # world-build knobs such as frozen_slots or world_seed need knobs.csv, the world is built before the bot starts)

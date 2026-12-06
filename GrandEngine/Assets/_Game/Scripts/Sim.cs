@@ -41,6 +41,7 @@ namespace GrandEngine
         }
 
         // One fixed step: the players' commands first (Cmds), then the whole factory (in Grid order, scaled by the heat field).
+        static readonly KnobF kSleep = new KnobF("sim_sleep", 1f);
         public static void Step()
         {
             Cmds.ApplyAll();
@@ -56,7 +57,7 @@ namespace GrandEngine
             Tutorial.SimTick(); // recode part 2: the tutorial's sim checks (unlocks) run in the step, not the HUD
             Raider.StepAll(Dt); // week plan 10 (Coder 2): the raiders' brains step here, plain data (Raider.cs)
             Deposit.TickAll();
-            Building.SleepOn = Knobs.Get("sim_sleep", 1f) > 0.5f;
+            Building.SleepOn = kSleep.V > 0.5f; // C1-3: cached
             TickBuildings(Dt, true);
             TickNo++;
         }
