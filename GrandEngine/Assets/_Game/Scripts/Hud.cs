@@ -100,7 +100,6 @@ namespace GrandEngine
 
             // ---- HUD v1 (ui-hud-v1 = A): four corners; the old numbers live behind F12
             Objective(s, W);
-            EngineCorner(e, s, W);
             if (DebugOn) DebugBlock(e, en, sh, s, W);
             PileLabels(s);
             StateIconPass(s); // building state icons (Art ICO_State v01)
@@ -110,7 +109,6 @@ namespace GrandEngine
             bool revScreen = RevScreen.On; // UI revving screen v01: in the REV view it replaces the burn panel and the smelt line
             if (e.Running && (!EngineCore.Continuous || Engineer.Seated) && !revScreen) BurnUI(e, en, s, W, H); // smelter: the rev panel only while stepped in
             if (EngineCore.Continuous && e.EverLit && e.AtLever && !revScreen) SmeltLine(e, s, W, H); // lean HUD: only at the lever (the revving screen is UI's, untouched); walking, the ring has the hot time
-            CrankBar(e, en, s, W, H); // lean HUD 4a/4b: the spin bar + pips while cold at the lever
 
             // ---- Bottom: hotbar on the edge, the prompt band above it, carry/power bottom left
             if (hotbarK > 0.01f) Quickbar(s, W, H);
@@ -127,7 +125,7 @@ namespace GrandEngine
                 PromptBand(prompt, prog, pc, s, W);
             }
             if (b.on && !WindowOpen) BuildLabel(b, s); else RefusalCentre(s, W, H); // M1 v2: a refusal always shows somewhere
-            if (b.on && !WindowOpen && OrePatches.On) OreLabel(true, s); // M1 v2 C1-2 review fix 5: while building only, not in every iso view
+            if (b.on && !WindowOpen) OreLabel(true, s); // M1 v2 C1-2 review fix 5: while building only, not in every iso view
 
             // Hover info for splitters
             if (!b.on && In.MouseGround(out var mp) && Grid.At(Grid.ToTile(mp)) is Splitter so)

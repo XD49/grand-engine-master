@@ -234,8 +234,6 @@ namespace GrandEngine
         // that unlocks it. Used by the hotbar, the builder and the craft window.
         public static string LockedText(BKind k)
         {
-            var how = Tutorial.HowToUnlock(k);
-            if (how != null) return $"Locked: {how}";
             var by = UnlockedBy(k);
             return by != null ? $"Locked: research \"{by}\" (T)" : "Locked";
         }
@@ -252,7 +250,7 @@ namespace GrandEngine
             Unlocked[(int)BKind.Underground] = true; // M1 v2 C1-3 part 2: open until C1-5's research gate
             Unlocked[(int)BKind.Tap] = Unlocked[(int)BKind.Shaft] = Unlocked[(int)BKind.BurnerArm] = true; // M1 v2 C1-4: the same
             Unlocked[(int)BKind.Lab] = true; // phase 2: research needs a lab, so the lab is open from the start (the Labs tech is cut)
-            if (!EngineCore.SmelterOn) Unlocked[(int)BKind.Smelter] = true; // M1 v2 C1-1: stone smelters from the start
+            Unlocked[(int)BKind.Smelter] = true; // M1 v2 C1-1: stone smelters from the start
             UnitsPerLab = 1;
             SocketCap = 2; ArmMult = 1f; BeltMult = InserterMult = DrillMult = Crude;
         }
@@ -301,7 +299,7 @@ namespace GrandEngine
             B(BKind.Shaft, 0.5f, FeB, FeB, CuB, CuB),          // C1-4: 2 iron + 2 copper bars make 2 Ground Shafts [mine]
             B(BKind.Splitter, 1f, Ci, Ci, Ci, Ci, Ci, FeB, FeB, FeB, FeB, FeB, FeB, FeB, G, G),
             WithBins(B(BKind.Underground, 1f, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB), null, BKind.Belt, BKind.Belt, BKind.Belt, BKind.Belt, BKind.Belt), // M1 v2 C1-3: 10 iron bars + 5 belts make 2 (Factorio)
-            WithBins(B(BKind.Drill, 2f, G, G, G, FeB, FeB, FeB), () => OrePatches.On, BKind.Smelter), // M1 v2 C1-2: the burner drill eats a stone smelter
+            WithBins(B(BKind.Drill, 2f, G, G, G, FeB, FeB, FeB), null, BKind.Smelter), // M1 v2 C1-2: the burner drill eats a stone smelter
             B(BKind.BigDrill, 2f, Ci, Ci, Ci, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
             B(BKind.Assembler, 0.5f, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, CuB, CuB, CuB),
             B(BKind.Forge, 6f, Ci, Ci, Le),
@@ -466,7 +464,6 @@ namespace GrandEngine
         public static int HeldItem = Item.None;
         // C4 P3 (D3): how many of the held item the next tray click puts in (a pack click = that stack, right-click = half); 0 = one stack
         public static int HeldN;
-        public static bool TrayPutSent; // C4 P3b: a tray click's Put is on its way; its result trims HeldN (kept on a fail)
         // fires when what is in hand changes (a building, an item, or -1): Coder 2's gun listens here
         public static event System.Action<int> HeldChanged;
         static int heldWas = Item.None;
@@ -488,7 +485,7 @@ namespace GrandEngine
             // C4 P1 (spec 10 v05): row 2, iso only, player-filled; starts with the first five buildings
             BKind[] d2 = { BKind.Belt, BKind.Inserter, BKind.Drill, BKind.Smelter, BKind.Chest };
             for (int i = 0; i < 10; i++) Row2[i] = i < d2.Length ? (int)d2[i] : -1;
-            Held2 = -1; HeldItem = Item.None; HeldN = 0; TrayPutSent = false;
+            Held2 = -1; HeldItem = Item.None; HeldN = 0;
         }
 
         public static readonly int[] Row2 = new int[10];
@@ -506,7 +503,6 @@ namespace GrandEngine
         public static bool Pick2(int i)
         {
             int k = Row2[i]; if (k < 0 || !InM1((BKind)k)) return false;
-            if ((BKind)k == BKind.Smelter && EngineCore.SmelterOn) return GameState.Stock[k] > 0; // the old loop: no hand recipe
             return Tech.Unlocked[k] || GameState.Stock[k] > 0;
         }
 
@@ -579,7 +575,6 @@ namespace GrandEngine
 
         public static void Log(string ev, params object[] kv)
         {
-            Tutorial.Tele(ev, kv); // the tutorial counts what the game logs
             if (w == null) return;
             var s = new StringBuilder(160);
             s.Append("{\"ev\":\"").Append(ev).Append('"');

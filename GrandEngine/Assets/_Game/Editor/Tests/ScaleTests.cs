@@ -10,13 +10,11 @@ namespace GrandEngine.Tests
         [SetUp] public void Up()
         {
             FreshStatics.Begin(); Grid.Clear();
-            OrePatches.OnForTest = 1; EngineCore.SmelterOnForTest = 0; // the M1 v2 game
         }
         [TearDown] public void Down()
         {
             var sm = GameObject.Find("StressMap"); if (sm) Object.DestroyImmediate(sm);
             Grid.Clear(); Knobs.Reload();
-            OrePatches.OnForTest = 0; EngineCore.SmelterOnForTest = 1;
             FreshStatics.End();
         }
 

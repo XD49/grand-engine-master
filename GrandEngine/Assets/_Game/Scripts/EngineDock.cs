@@ -21,8 +21,8 @@ namespace GrandEngine
         // the dock's id is the engine's building id: Grid.Get(dock.Id) is the dock, and a command names the engine by it
         public int Id => id;
         // what goes into the engine from a neighbour (an inserter, a belt) goes through the dock
-        public override bool CanTake(OreType t, Vector2Int from) => e != null && EngineCore.SmelterOn && e.CanTake(t, from); // M1 v2 C1-1: no trays with the loop off
-        public override void Take(OreType t, Vector2Int from) => e.Take(t, from);
+        public override bool CanTake(OreType t, Vector2Int from) => false; // DEL-1: the trays are gone, nothing feeds the engine
+        public override void Take(OreType t, Vector2Int from) { }
         public int Count => bars.Count;
         public OreType this[int i] => bars[i];
         public IReadOnlyList<OreType> Bars => bars;

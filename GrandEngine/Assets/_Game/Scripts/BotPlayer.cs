@@ -167,8 +167,6 @@ namespace GrandEngine
                 if (Threat() != null) { yield return Defend(25f); continue; }
                 if (BreachReady()) { yield return DoBreach(); continue; }
                 if (NestReady()) { yield return NestTrip(); continue; }
-                // 0c. integrity 0 (Locked coder-integrity-0): the engine is dark and every machine stops. Hand-feed mend parts, then burn and ship.
-                if (!Continuous && Power.Dark && E.State == EngineState.Idle && Time.time >= mendBlockT && MendCarried() + MendInChests() > 0) { yield return MendDark(); continue; }
                 // 1. burn when the engine is ready
                 if (Continuous) { if (TendReady()) { yield return Tend(); continue; } } // smelter: crank / light / charge + ship
                 else if (E.State == EngineState.Idle && ReadyToBurn() && !BuildFirst()) { yield return Burn(); continue; }
@@ -609,8 +607,6 @@ namespace GrandEngine
                     if (!clear) continue;
                     var tw = Grid.ToWorld(t); bool nearSpot = false; foreach (var s in keepOff) { var d = s - tw; d.y = 0; if (d.magnitude < keepM) nearSpot = true; }
                     if (nearSpot) continue;
-                    bool zoneOk = true; for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (Layout.ZoneSays(BKind.Lab, t + new Vector2Int(dx, dz)) != null) zoneOk = false;
-                    if (!zoneOk) continue; // bot20 15-03: the centre bay takes only low parts, all 3 lab clicks were refused
                     yield return Place(BKind.Lab, t, 0); placed++; x += 2;
                 }
             Note($"labs working: {Lab.Working}, research speed x{Tech.Speed:0.0}");
@@ -937,13 +933,7 @@ namespace GrandEngine
         int ForgeInP => E.ForgeIn + pend[(int)OreType.Iron] + pend[(int)OreType.Copper] + pend[(int)OreType.Aurite];
         int ForgeInOfP(OreType t) => E.ForgeInOf(t) + (Ore.Raw(t) ? pend[(int)t] : 0);
         // would the engine take one more t after the planned ones (same rules as EngineCore.HandAccepts, with the planned counts)
-        bool WillTake(OreType t)
-        {
-            if (!E.HandAccepts(t)) return false;
-            if (t == OreType.Coal) return (E.Running && !Continuous) || E.Count + pend[(int)t] < GameState.Capacity;
-            if (Ore.Raw(t)) return ForgeInP < GameState.Hopper;
-            return true;
-        }
+        bool WillTake(OreType t) => false; // DEL-1: the trays are gone, nothing feeds the engine
         bool PlanPut(OreType t) { if (Have(t) <= 0 || !WillTake(t)) return false; pend[(int)t]++; planned.Add(t); return true; }
         // send the plan (a run of the same ore is one command) and wait for the sim
         IEnumerator SendPuts()
@@ -1073,7 +1063,7 @@ namespace GrandEngine
             }
             bool caught = !E.NeedsCrank && E.Running;
             if (caught) { cranks++; crankTaps += taps; crankSecs += Time.time - t0; }
-            Note($"CRANK: {(caught ? "caught" : "stopped")} after {taps} taps, {Time.time - t0:0} s (integrity {GameState.Integrity:0}, at the lever {Layout.AtLever(P)}, spin {E.Crank.Spin:0.00}, zero {Power.Frozen})");
+            Note($"CRANK: {(caught ? "caught" : "stopped")} after {taps} taps, {Time.time - t0:0} s (integrity {GameState.Integrity:0}, at the lever {Layout.AtLever(P)}, zero {Power.Frozen})");
         }
         // step in, rev to a target heat (the bet), hold F to ship; the ship steps us out
         IEnumerator Charge()

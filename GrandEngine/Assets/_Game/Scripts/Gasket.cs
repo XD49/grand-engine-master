@@ -36,16 +36,6 @@ namespace GrandEngine
         }
         public static int KindAt(Vector2Int t) => KindAt(t, out _);
 
-        public static string BuildSays(BKind k, Vector2Int t)
-        {
-            if (!EngineCore.SmelterOn) return null; // M1 v2 C1-1: no footing or sill rules with the loop off
-            int kind = KindAt(t, out int face);
-            if (kind == 0 || kind == 3) return null;
-            if (kind == 2 && !EngineCore.SideOpen(face)) return "This port is sealed";
-            if (k == BKind.Wall) return null;
-            if (kind == 2 && (k == BKind.Belt || k == BKind.Underground || k == BKind.Splitter)) return null; // C1-3: underground belts too
-            return kind == 2 ? "Only belts and walls on the port sill" : "Only walls go on the old footing";
-        }
         // walls on the footing or the sill cost foundation_wall_cost_mult: one wall item per 1/mult walls
         static float credit;
         public static bool WallIsFree(Vector2Int t)

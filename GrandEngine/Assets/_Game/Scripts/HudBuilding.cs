@@ -250,46 +250,13 @@ namespace GrandEngine
 
         void EngineWindow(EngineCore e, Engineer en, bool reach, float s, float x, ref float y, float w)
         {
-            GUI.Label(new Rect(x, y, w, 24 * s), $"Coal {e.Count}/{GameState.Capacity}    Ore hopper {e.ForgeIn}/{GameState.Hopper}    yield x{GameState.ForgeYield:0.0#} per ore", small); y += 26 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), $"Bars waiting on the shelf: {e.output.Count}", small); y += 26 * s;
             GUI.Label(new Rect(x, y, w, 48 * s), QueueText(e), small); y += 48 * s;
             if (GUI.Button(new Rect(x, y, w, 30 * s), $"Engine tree (G)   level {EngineTree.Level}, {EngineTree.Points} point{(EngineTree.Points == 1 ? "" : "s")}")) ToggleTree();
             y += 36 * s;
-            // C4 P3 (D3): the trays, what is in them and how much; click = take it back (the filter row is gone)
-            GUI.Label(new Rect(x, y, w, 24 * s), "In the trays (not smelted yet)", small); y += 26 * s;
-            TrayRow(e, reach, s, x, ref y);
             GUI.Label(new Rect(x, y, w, 24 * s), "Bars on the shelf", small); y += 26 * s;
             var pick = ItemRow(new List<OreType>(e.Dock.Bars), s, x, ref y, w, "No bars waiting.", "take"); // day 9: a copy, the dock is read-only here
             if (pick != null && reach && !e.Running) Cmds.TakeOut(e.id, pick.Value, lastCount, Via.Window); // engine_take is logged when it applies
-            int lim = e.CoalLimit < 0 ? GameState.Capacity : Mathf.Min(e.CoalLimit, GameState.Capacity);
-            GUI.Label(new Rect(x, y + 4 * s, 220 * s, 24 * s), $"Inserter coal limit {lim}" + (e.CoalLimit < 0 ? " (full)" : ""), small);
-            int[] d = { -6, -1, 1, 6 };
-            for (int i = 0; i < d.Length; i++)
-                if (GUI.Button(new Rect(x + 230 * s + i * 56 * s, y, 52 * s, 30 * s), (d[i] > 0 ? "+" : "") + d[i]))
-                {
-                    int v = Mathf.Clamp(lim + d[i], 0, GameState.Capacity);
-                    Cmds.SetLimit(e.id, v >= GameState.Capacity ? -1 : v); // recode sign-off: through the sim (engine_coal_limit is logged when it applies)
-                }
-            y += 36 * s;
-        }
-
-        // the trays' slots: coal (the chamber) and the three raw ores (the hopper), empty ones dim
-        static readonly OreType[] TrayKinds = { OreType.Coal, OreType.Iron, OreType.Copper, OreType.Aurite };
-        void TrayRow(EngineCore e, bool reach, float s, float x, ref float y)
-        {
-            float slot = 58 * s, gap = 4 * s;
-            for (int i = 0; i < TrayKinds.Length; i++)
-            {
-                var t = TrayKinds[i]; int c = t == OreType.Coal ? e.Count : e.ForgeInOf(t);
-                var r = new Rect(x + i * (slot + gap), y, slot, slot);
-                Slot(r, Ore.Color(t), Short(t), Num(c), c == 0);
-                Hover(r, t == OreType.Coal ? $"Coal in the chamber: {c} / {GameState.Capacity}\nClick: take it back   Right-click: 10" : $"{Ore.Name(t)} on the hopper: {c}  ({e.ForgeIn} / {GameState.Hopper} ore)\nClick: take it back   Right-click: 10");
-                int k = Clicked(r);
-                if (k < 0 || c == 0) continue;
-                if (!reach) { Say("Too far: walk closer"); continue; }
-                Cmds.TakeBack(e.id, t, k == 0 ? c : Mathf.Min(10, c));
-            }
-            y += slot + gap + 6 * s;
         }
 
         void DrillWindow(Drill d, Engineer en, bool reach, float s, float x, ref float y, float w)

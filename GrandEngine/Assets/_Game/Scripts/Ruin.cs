@@ -59,7 +59,7 @@ namespace GrandEngine
             if (!pinRed) { pinRed = Prim.Emissive(new Color(1f, 0.15f, 0.1f)); pinRed.SetColor("_EmissionColor", new Color(1f, 0.12f, 0.08f) * 5f); }
             var go = new GameObject("Ruin");
             var r = go.AddComponent<Ruin>();
-            r.kind = b is Crossing ? BKind.Belt : b.kind; r.origin = b.origin; r.dir = b.dir;
+            r.kind = b.kind; r.origin = b.origin; r.dir = b.dir;
             if (b is Drill d) r.dep = d.deposit;
             foreach (var t in b.Tiles()) r.tiles.Add(t);
             // the red outline around the footprint

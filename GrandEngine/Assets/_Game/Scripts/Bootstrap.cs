@@ -68,41 +68,10 @@ namespace GrandEngine
             Fight.Make(); // v8 slice 2: before the engine, which reads which sides are open
             EngineCore.Make();
 
-            // v7.1: every vein sits on the south side, the one side that is open and powered at stage 1.
-            // Starter veins (2x2, small drill) a few steps from the engine wall; big veins (3x3) at the back of the field;
-            // a last row further out that the field only reaches at later stages. Veins never run dry.
-            int wall = -EngineCore.R - 1;
-            Gasket.Make(world); // L2: the old forecourt footing with one port per face (ld-buildline A, Art v04); before the veins (the tray rows' Blocked check is unaffected)
-            if (OrePatches.On) // M1 v2 C1-2: four seeded starting patches (ore_seed, else world_seed, else a fresh one, logged)
-            {
+            Gasket.Make(world); // L2: the old forecourt footing with one port per face (ld-buildline A, Art v04)
+            { // M1 v2 C1-2: four seeded starting patches (ore_seed, else world_seed, else a fresh one, logged). DEL-1: the old spots are gone
                 int os = Knobs.GetI("ore_seed", 0); if (os == 0) os = Knobs.GetI("world_seed", 0); if (os == 0) os = Random.Range(1, int.MaxValue);
                 OrePatches.Build(os); OrePatchView.Make(world);
-            }
-            else if (Layout.OreOn) { Layout.PlaceVeins(world, PlaceAt); Layout.MakePatchLooks(world); }
-            else {
-            (int x, int z, OreType t, float rate)[] starter = {
-                (-3, wall - 5, OreType.Coal, 0.6f), (-12, wall - 6, OreType.Iron, 0.6f), (8, wall - 5, OreType.Copper, 0.5f),
-                (15, wall - 11, OreType.Iron, 0.6f), (-18, wall - 12, OreType.Copper, 0.5f), (3, wall - 12, OreType.Coal, 0.6f), (-7, wall - 15, OreType.Aurite, 0.3f),
-                (-8, wall - 9, OreType.Iron, 0.6f) }; // retune 4: a third small iron vein inside the early field (raid side)
-            foreach (var v in starter) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 2, v.t, v.rate, world, 0);
-            (int x, int z, OreType t)[] big = { (-15, wall - 21, OreType.Iron), (10, wall - 20, OreType.Copper), (-2, wall - 22, OreType.Coal), (18, wall - 21, OreType.Aurite) };
-            foreach (var v in big) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 3, v.t, Random.Range(0.9f, 1.3f), world, 1);
-            (int x, int z, OreType t)[] far = { (-10, wall - 30, OreType.Iron), (6, wall - 31, OreType.Copper), (16, wall - 34, OreType.Coal), (-19, wall - 35, OreType.Aurite) };
-            foreach (var v in far) PlaceAt(v.x + Random.Range(-1, 2), v.z + Random.Range(-1, 2), 3, v.t, Random.Range(1.3f, 1.7f), world, 2);
-
-            // v8 slice 2: veins behind the sealed sides (rich ones), the reward for a breach raid
-            int[] closed = { 0, 1, 3 };
-            OreType[][] sideOre = { new[] { OreType.Iron, OreType.Coal, OreType.Copper, OreType.Iron }, new[] { OreType.Copper, OreType.Coal, OreType.Aurite, OreType.Copper }, new[] { OreType.Iron, OreType.Copper, OreType.Coal, OreType.Aurite } };
-            (int o, int a)[] spots = { (5, -9), (9, 6), (14, -2), (19, 8) };
-            for (int c = 0; c < 3; c++)
-            {
-                var d = Grid.Dirs[closed[c]]; var ac = new Vector2Int(-d.y, d.x);
-                for (int k = 0; k < 4; k++)
-                {
-                    var t = d * (EngineCore.R + 1 + spots[k].o) + ac * (spots[k].a + Random.Range(-1, 2));
-                    PlaceAt(t.x, t.y, k == 3 ? 3 : 2, sideOre[c][k], k == 3 ? 1.1f : 0.6f, world, 1);
-                }
-            }
             }
 
             // Ancient craters at the map's edge: the old civilisation's stakes, written on the land
@@ -136,33 +105,6 @@ namespace GrandEngine
             PostFx(cam.GetComponent<Camera>());
             { var al = cam.GetComponent<AudioListener>(); if (al && !al.GetComponent<MasterLimiter>()) al.gameObject.AddComponent<MasterLimiter>(); } // after a restart the engine voice found the old (dying) listener
             { var hud = new GameObject("HUD"); hud.AddComponent<Hud>(); hud.AddComponent<RevGauge>(); hud.AddComponent<RevScreen>(); } // RevGauge: the Lab's tachometer (director 2026-12-02)
-            Tutorial.Begin(world); // tutorial_on: the rigged start, the objective line and the hints
-        }
-
-        static void PlaceAt(int x, int z, int size, OreType type, float rate, Transform parent, int ring)
-        {
-            for (int tries = 0; tries < 8; tries++)
-            {
-                var o = new Vector2Int(x + (tries % 3 - 1) * tries, z - tries / 2);
-                bool free = true;
-                for (int i = -1; i <= size; i++) for (int j = -1; j <= size; j++) if (!Grid.Free(o + new Vector2Int(i, j))) free = false;
-                if (!free) continue;
-                Deposit.Make(o, size, type, rate, parent).ring = ring; // v8: ring 0 starter, 1 big, 2 far (richer surges)
-                return;
-            }
-        }
-
-        static void PlaceVein(float angle, float radius, int size, OreType type, float rate, Transform parent)
-        {
-            for (int tries = 0; tries < 8; tries++, angle += 0.35f)
-            {
-                var o = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(angle) * radius), Mathf.RoundToInt(Mathf.Sin(angle) * radius));
-                bool free = true;
-                for (int x = -1; x <= size; x++) for (int y = -1; y <= size; y++) if (!Grid.Free(o + new Vector2Int(x, y))) free = false;
-                if (!free) continue;
-                Deposit.Make(o, size, type, rate, parent);
-                return;
-            }
         }
 
         // Bloom + ACES so the engine's glow blooms instead of clipping to flat white.

@@ -22,7 +22,7 @@ namespace GrandEngine
         // R3 frozen ore (ld-court-r3): ring 0 repeats on each sealed face (N, E, W), frozen under a frost crust until that face opens
         // Rebuild day 3: the vein is sim data; DepositView draws the base, the ore bits and the frost.
         public int frozenFace = -1;
-        public bool Frozen => frozenFace >= 0 && EngineCore.SmelterOn && !Fight.Open[frozenFace]; // M1 v2 C1-2: no sealed faces at engine_smelter_on 0
+        public bool Frozen => false; // DEL-1: the sealed-face freeze is gone (Fight still reads Deposit, kept)
         bool thawLogged;
         DepositView view;
         // Art's ore patch model (v08) brings its own Frost node: it replaces the Crust/Ice boxes and hides when the face opens

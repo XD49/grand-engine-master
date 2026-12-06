@@ -14,14 +14,12 @@ namespace GrandEngine.Tests
         [SetUp] public void Up()
         {
             FreshStatics.Begin(); Grid.Clear(); Cmds.Reset(); Players.Reset();
-            OrePatches.OnForTest = 1; EngineCore.SmelterOnForTest = 0; // the M1 v2 game: patches on, the Engine loop off
         }
         [TearDown] public void Down()
         {
             foreach (var o in objs) if (o) Object.DestroyImmediate(o);
             objs.Clear(); Engineer.I = null; en = null;
             Grid.Clear(); Cmds.Reset(); Players.Reset();
-            OrePatches.OnForTest = 0; EngineCore.SmelterOnForTest = 1;
             FreshStatics.End();
         }
 
@@ -219,54 +217,10 @@ namespace GrandEngine.Tests
         }
 
         [Test]
-        public void DrillRecipe_EatsAStoneSmelter_OnlyWithPatchesOn()
+        public void DrillRecipe_EatsAStoneSmelter()
         {
             var r = Craft.For(BKind.Drill);
             CollectionAssert.AreEqual(new[] { BKind.Smelter }, r.Bins, "3 gears + 3 iron bars + 1 stone smelter");
-            OrePatches.OnForTest = 0;
-            Assert.IsNull(r.Bins, "the old drill needs no smelter");
-        }
-
-        // review fix 2: the Engine loop on means the old spots, whatever ore_patches_on says
-        [Test]
-        public void EngineLoopOn_KeepsTheOldSpots_EvenWithPatchesOn()
-        {
-            Assert.IsTrue(OrePatches.On);
-            EngineCore.SmelterOnForTest = 1;
-            Assert.IsFalse(OrePatches.On, "engine_smelter_on 1 wins");
-            EngineCore.SmelterOnForTest = 0;
-        }
-
-        // Lead call 12-07: with the patches on (engine_smelter_on 0) a belt laid across a belt is no crossing
-        [Test]
-        public void NoCrossing_WhilePatchesAreOn()
-        {
-            var t = new Vector2Int(0, -70);
-            Player(Grid.ToWorld(t));
-            GameState.Stock[(int)BKind.Belt] = 3;
-            Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Place, bkind = BKind.Belt, tile = t, dir = 1 }).Ok, "an east belt");
-            Assert.IsFalse(Builder.CanCross(t, 0, null), "no crossing with the patches on");
-            var r = Cmds.Apply(new Cmd { kind = CmdKind.Place, bkind = BKind.Belt, tile = t, dir = 0 });
-            Assert.IsFalse(r.Ok, "a north belt over it is refused");
-            Assert.IsNotInstanceOf<Crossing>(Grid.At(t));
-            OrePatches.OnForTest = 0;
-            Assert.IsTrue(Builder.CanCross(t, 0, null), "the old game still crosses (until DEL-1)");
-        }
-
-        [Test]
-        public void KnobAt0_KeepsTheOldSpots()
-        {
-            OrePatches.OnForTest = 0;
-            Assert.IsFalse(OrePatches.On);
-            var dep = Deposit.Make(new Vector2Int(10, -70), 2, OreType.Iron, 1f, null); objs.Add(dep.gameObject);
-            Player(dep.Centre + new Vector3(1.5f, 0, 0));
-            GameState.Stock[(int)BKind.Drill] = 1;
-            Assert.AreEqual("Drills go on an ore vein", Builder.Check(BKind.Drill, new Vector2Int(0, -70), null, dep.Centre, 0, null), "the old rule");
-            Assert.IsNull(Builder.Check(BKind.Drill, dep.origin, dep, dep.Centre, 0, null), "a drill on the old spot");
-            Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Mine, tile = dep.origin, a = 1 }).Ok, "hand mining the old spot");
-            Assert.AreEqual(1, en.CountOf(OreType.Iron));
-            OrePatches.OnForTest = 1;
-            Assert.IsFalse(Cmds.Apply(new Cmd { kind = CmdKind.Mine, tile = dep.origin, a = 1 }).Ok, "knob 1: only patch tiles give ore");
         }
 
         [Test]

@@ -45,7 +45,6 @@ namespace GrandEngine
         void Update()
         {
             Pacing.Tick(Time.deltaTime);
-            if (darkLogged && !Power.Dark) { darkLogged = false; Telemetry.Log("engine_dark_mended", "integrity", GameState.Integrity); } // a ship mended it: everything runs again
             if (over)
             {
                 if (In.Down(K.Confirm)) Restart();
@@ -73,14 +72,8 @@ namespace GrandEngine
         // building until a ship mends integrity above 0. No jump start yet (Systems designs it later). The objective line says what to do.
         public void EngineDark()
         {
-            if (!EngineCore.SmelterOn) return; // M1 v2 C1-1: no dark (Power.Dark), no flash, with the loop off
-            EngineCore.I?.HeatOut(); // heat carry-over: integrity 0 puts the heat out
-            if (darkLogged) return;
-            darkLogged = true;
-            Telemetry.Log("engine_dark", "stage", index + 1, "runs", GameState.Runs, "meltdowns", GameState.Meltdowns, "researched", Tech.Done.Count);
-            EngineCore.I?.Flash?.Invoke("THE ENGINE GOES DARK", new Color(1f, 0.35f, 0.25f));
+            // DEL-1: no dark in M1 (Power.Dark is gone). The method stays: Fight and StrikeCall call it.
         }
-        bool darkLogged;
 
         public static void Restart()
         {

@@ -566,13 +566,6 @@ namespace GrandEngine
                     }
                 }
             }
-            var cs = Crossing.All; // brief 7: was a scan of the whole grid every frame
-            for (int i = 0; i < cs.Count; i++)
-            {
-                var c = cs[i];
-                if (!c.wrecked && ViewCull.Sees(Grid.ToWorld(c.origin), 1f))
-                    for (int j = 0; j < 2; j++) if (c.LaneItem(j, alpha, out var o, out var at)) Put(o, at);
-            }
             int n = 0, m = 0; for (int i = 0; i < Types; i++) { n += batch[i].Count; m += mid[i].Count; }
             LastItems = n + m; LastMid = m; LastSkippedLines = skipped;
         }
@@ -643,17 +636,6 @@ namespace GrandEngine
             seen = s.FilterVersion;
             flag.sharedMaterial = Prim.Mat(s.filter < 0 ? new Color(0.5f, 0.5f, 0.5f) : Ore.Color(Ore.All[s.filter]));
         }
-    }
-
-    public class CrossingView : View
-    {
-        protected override void Build()
-        {
-            Prim.Box("TrackNS", transform, new Vector3(0.6f, 0.1f, 1f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false);
-            Prim.Box("TrackEW", transform, new Vector3(1f, 0.16f, 0.6f), Vector3.zero, new Color(0.16f, 0.34f, 0.38f), false);
-            Prim.Box("Hub", transform, new Vector3(0.3f, 0.2f, 0.3f), Vector3.zero, new Color(1f, 0.85f, 0.3f), false);
-        }
-        protected override void Draw(float dt) { } // the items are drawn by ItemDraw
     }
 
     public class ComboArmView : View

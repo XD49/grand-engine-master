@@ -269,32 +269,6 @@ namespace GrandEngine.Tests
             }
             finally { Power.Lift = s0; Power.SurgeMult = m0; }
         }
-        // Locked coder-integrity-0 (option c): integrity 0 = the engine goes dark. Machines and belts stop (Power.At = 0, the
-        // factor Grid ticks every building with); walls, chests and the engine keep going. Mended above 0, they run again.
-        [Test]
-        public void IntegrityZero_StopsDrillAndBelt_MendRunsThemAgain()
-        {
-            float was = GameState.Integrity;
-            int smelterWas = EngineCore.SmelterOnForTest; EngineCore.SmelterOnForTest = 1; // M1 v2 C1-1: the old Engine power rule (engine_smelter_on 1)
-            var objs = new List<GameObject>();
-            T Make<T>(string n) where T : Building, new() => new T(); // plain-data base: buildings are plain objects (no GameObject)
-            try
-            {
-                var drill = Make<Drill>("test drill"); var belt = Make<BeltTile>("test belt");
-                var wall = Make<Wall>("test wall"); var chest = Make<Chest>("test chest");
-                GameState.Integrity = 0f;
-                Assert.IsTrue(Power.Dark, "integrity 0 is dark");
-                Assert.AreEqual(0f, Power.At(drill), "a drill stops while dark");
-                Assert.AreEqual(0f, Power.At(belt), "a belt stops while dark");
-                Assert.AreEqual(1f, Power.At(wall), "walls are unaffected");
-                Assert.AreEqual(1f, Power.At(chest), "chests are unaffected");
-                GameState.Integrity = 5f; // a ship with parts mended it
-                Assert.IsFalse(Power.Dark, "mended above 0 is not dark");
-                Assert.AreEqual(1f, Power.At(belt), "the belt runs again");
-                Assert.AreEqual(Power.Covers(drill.Centre) ? Power.Level : 0f, Power.At(drill), "the drill is back on the normal power rule");
-            }
-            finally { GameState.Integrity = was; EngineCore.SmelterOnForTest = smelterWas; foreach (var g in objs) Object.DestroyImmediate(g); }
-        }
         // Locked fight-knocker-charge-tell: three knocks, spread evenly over the 0.6 s tell, the first at once, all before the charge.
         [Test]
         public void KnockerTell_ThreeKnocksSpreadOverTheTell()

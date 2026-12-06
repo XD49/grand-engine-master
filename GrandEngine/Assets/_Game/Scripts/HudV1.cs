@@ -72,7 +72,7 @@ namespace GrandEngine
             if (b && refused != null) { statusT = Mathf.Max(statusT, dt + 0.01f); statusText = refused; }
             // ui-too-cold: the first cold refusal before the first fire puts the two steps in the prompt band for 4 s, once a world
             coldPromptT -= dt;
-            if (b && b.on && !Builder.FirstColdHint && b.Status == Builder.ColdFirstSays && !Tutorial.OnIgniteStep)
+            if (b && b.on && !Builder.FirstColdHint && b.Status == Builder.ColdFirstSays)
             { Builder.FirstColdHint = true; coldPromptT = 4f; Telemetry.Log("hint", "id", "too_cold_first"); }
             if (EngineCore.I && EngineCore.I.EverLit) coldPromptT = 0f;
             var e = EngineCore.I;
@@ -154,9 +154,6 @@ namespace GrandEngine
                 if (Fight.BreachT < 0) { line = $"Get to the {side} seal"; bar = -Fight.BreachT / Fight.BreachWarn; }
                 else { line = $"Hold the {side} seal"; bar = Fight.BreachFill; }
             }
-            else if (Power.Dark) line = "The engine is dark: hand-feed it parts, then ship to mend it"; // Locked coder-integrity-0: one line
-            else if (Tutorial.Active) { string r = Tutorial.Shown13; line = r != "" ? r : Tutorial.Line; }
-            else if (sh && EngineCore.SmelterOn) { line = $"Stage {sh.index + 2}"; bar = Mathf.Clamp01(sh.Progress); barNum = $"{sh.quota:N0}"; } // lean HUD 12-06: "Stage 2" + bar + "2,000"
             else line = "";
             float a = Fight.On && !breach ? 0.55f : 1f;
             float x = 40 * s, y = 36 * s;
@@ -206,82 +203,6 @@ namespace GrandEngine
             if (hint == "") return;
             var st = Txt(18, A(CBone, 0.9f * Mathf.Clamp01(oneHintT / 0.3f))); st.wordWrap = true; st.clipping = TextClipping.Clip;
             Shadowed(new Rect(40 * s, 36 * s, 460 * s, 60 * s), hint, st);
-        }
-
-        // ---- 2: the engine gauge (time until cold, Noise ring) and 3: the trays plate (top right)
-        void EngineCorner(EngineCore e, float s, float W)
-        {
-            EnsureTex(-1f); // shared textures only; the dial belongs to BurnUI
-            if (!EngineCore.SmelterOn) return; // M1 v2: no Engine loop at engine_smelter_on 0, so no COLD ring and no trays plate
-            float R = (Fight.On ? 60 : 90) * s; var c = new Vector2(W - 42 * s - R, 26 * s + R); // lean HUD: a small ring in a fight
-            uiRects.Add(new Rect(c.x - R, c.y - R, 2 * R, 2 * R));
-            // the Noise ring: 24 dashes, lit as Noise climbs; glows at full
-            float noise = Mathf.Clamp01(Fight.Attention / 100f);
-            int lit = Mathf.RoundToInt(noise * 24);
-            for (int i = 0; i < 24; i++)
-            {
-                float ang = (i / 24f) * Mathf.PI * 2f - Mathf.PI * 0.5f;
-                var p = c + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (R + 6 * s);
-                var col = i < lit ? (noise >= 1f ? A(CDanger, 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 8f)) : A(CBrass, 0.9f)) : A(CSteelHi, 0.25f);
-                float d = 5 * s;
-                GUI.color = col; GUI.DrawTexture(new Rect(p.x - d / 2, p.y - d / 2, d, d), roundTex); GUI.color = Color.white;
-            }
-            // lean HUD (approved 12-06): one word when cold, the hot time + an arc when lit. Colour: bonus red > cold ice > normal yellow
-            int ring = RingState(e);
-            Color arcC = ring == 1 ? CRingBonus : CAccent, txtC = ring == 1 ? CRingBonus : ring == 2 ? CRingIce : CRingText;
-            GUI.color = ring == 2 ? A(CRingFrost, 0.9f) : A(CSteelHi, 0.5f); GUI.DrawTexture(new Rect(c.x - R, c.y - R, 2 * R, 2 * R), roundTex);
-            GUI.color = A(CHaze, 0.9f); GUI.DrawTexture(new Rect(c.x - R + 2 * s, c.y - R + 2 * s, 2 * R - 4 * s, 2 * R - 4 * s), roundTex); GUI.color = Color.white;
-            string big = "COLD"; float arc = ring == 2 ? 1f : -1f;
-            if (ring != 2) { RingTime(e, out float left, out arc); big = left >= 0f ? EngineCore.Clock(left) : "LIT"; }
-            if (arc >= 0f)
-            {
-                const int N = 60; float ar = R - 10 * s, d = 4 * s;
-                for (int i = 0; i < N; i++)
-                {
-                    float ang = (i / (float)N) * Mathf.PI * 2f - Mathf.PI * 0.5f;
-                    var p = c + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * ar;
-                    GUI.color = ring == 2 ? A(CRingIce, 0.7f) : i < Mathf.RoundToInt(arc * N) ? arcC : A(CSteelLo, 0.7f);
-                    GUI.DrawTexture(new Rect(p.x - d / 2, p.y - d / 2, d, d), roundTex);
-                }
-                GUI.color = Color.white;
-            }
-            float k = R / (90 * s);
-            GUI.Label(new Rect(c.x - R, c.y - 24 * s * k, 2 * R, 46 * s * k), big, Txt(40 * k, txtC, true, TextAnchor.MiddleCenter));
-            int starve = Starving(e, out bool coal); // one icon, no words: low = amber, out = red; both pulse
-            if (starve > 0)
-            {
-                float pulse = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * (starve == 2 ? 6f : 3.5f)));
-                var ic = new Rect(c.x - 14 * s * k, c.y + R * 0.38f, 28 * s * k, 28 * s * k);
-                var tx = StateIcons.Tex(coal ? 3 : 4); // NoFuel / NoInput
-                GUI.color = A(starve == 2 ? CRingBonus : CStarveLow, pulse);
-                if (tx) GUI.DrawTexture(ic, tx, ScaleMode.ScaleToFit, true); else GUI.DrawTexture(ic, roundTex);
-                GUI.color = Color.white;
-            }
-
-            // the trays plate: fuel, ore, bars, stage goal. In fight mode the rows fold into the gauge.
-            if (Fight.On || traysK < 0.5f) return; // lean HUD: the trays plate only while Alt is held
-            var sh = Shift.I;
-            var pr = Plate(new Rect(W - 580 * s, 38 * s, 338 * s, 4 * 30 * s + 16 * s));
-            float y = pr.y + 8 * s;
-            Row(pr, ref y, "FUEL", e.Fill, $"{e.Count}/{GameState.Capacity}", e.Fill < 0.25f ? CCold : CBrass, CBone, s);
-            float of = GameState.Hopper > 0 ? e.ForgeIn / (float)GameState.Hopper : 0f;
-            Row(pr, ref y, "ORE", of, $"{e.ForgeIn}/{GameState.Hopper}", CBrass, CBone, s);
-            Row(pr, ref y, "BARS", Mathf.Clamp01(e.output.Count / (3f * Mathf.Max(1, Knobs.GetI("shelf_zone_cap", 14)))), $"{e.output.Count}", CBrass, CBone, s); // plan 5: the shelf never fills, the count keeps going
-            if (sh)
-            {
-                if (sh.shipped < shownShipped || sh.index != shownStage) { shownShipped = sh.shipped; shownStage = sh.index; }
-                shownShipped = Mathf.MoveTowards(shownShipped, sh.shipped, Mathf.Max(20f, (sh.shipped - shownShipped) * 4f) * Time.unscaledDeltaTime);
-                Row(pr, ref y, $"STAGE {sh.index + 1}", sh.quota <= 0 ? 1 : shownShipped / sh.quota, $"{shownShipped:N0}", sh.Progress >= 1 ? CHeat : CBrass, CBone, s);
-                DrawFloats(new Vector2(pr.x - 60 * s, y - 20 * s), s);
-            }
-        }
-        void Row(Rect pr, ref float y, string name, float f, string val, Color barC, Color valC, float s)
-        {
-            GUI.Label(new Rect(pr.x + 12 * s, y, 80 * s, 26 * s), name, Txt(18, CBone));
-            var br = new Rect(pr.x + 96 * s, y + 7 * s, 150 * s, 12 * s);
-            Fill(br, CSteelLo); Fill(new Rect(br.x, br.y, br.width * Mathf.Clamp01(f), br.height), barC);
-            GUI.Label(new Rect(br.xMax + 8 * s, y, pr.xMax - br.xMax - 16 * s, 26 * s), val, Txt(20, valC, true, TextAnchor.MiddleRight));
-            y += 30 * s;
         }
 
         // ---- 5: carry + power (bottom left)

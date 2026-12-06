@@ -15,7 +15,6 @@ namespace GrandEngine
         public static void Vent(int player = 0) { if (!IsPending(CmdKind.Vent)) Send(new Cmd { kind = CmdKind.Vent, player = player }); }
         public static void Socket(int player = 0) { if (!IsPending(CmdKind.Socket)) Send(new Cmd { kind = CmdKind.Socket, player = player }); }
         public static void CloseReport(int player = 0) { if (!IsPending(CmdKind.CloseReport)) Send(new Cmd { kind = CmdKind.CloseReport, player = player }); }
-        public static void Crank(int player = 0) => Send(new Cmd { kind = CmdKind.Crank, player = player }); // every tap counts (no pending check)
         public static void FireArm(int armId, int player = 0) { if (!IsPending(CmdKind.FireArm)) Send(new Cmd { kind = CmdKind.FireArm, player = player, id = armId }); }
 
         // ---- applied by the sim ----
@@ -23,7 +22,12 @@ namespace GrandEngine
         {
             var e = EngineCore.I;
             if (e == null) return No("no engine");
-            if (!EngineCore.SmelterOn) return No("the Engine does not smelt"); // M1 v2 C1-1: no ignite, crank, shift or ship
+            return No("the Engine does not smelt"); // DEL-1: no ignite, shift or ship in M1; ApplyRev below is the revving code, kept for M2
+        }
+
+        // DEL-1: the old engine commands (the revving code), not called in M1. M2 decides.
+        static CmdResult ApplyRev(Cmd c, EngineCore e)
+        {
             switch (c.kind)
             {
                 case CmdKind.Ignite:
@@ -35,8 +39,6 @@ namespace GrandEngine
                 case CmdKind.Ship:
                     if (e.State != EngineState.Burning) return No("not burning");
                     e.Ship(); return Done();
-                case CmdKind.Crank:
-                    return e.CrankTap() ? Done() : No("nothing to crank");
                 case CmdKind.Vent:
                     if (!e.Running || e.VentsLeft <= 0) return No("no vent left");
                     e.Vent(); return Done();
