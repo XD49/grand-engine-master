@@ -70,8 +70,8 @@ namespace GrandEngine
         {
             if (shownDead) return;
             shownDead = true; podSent = false;
-            body.gameObject.SetActive(false);
-            cc.enabled = false;
+            if (body) body.gameObject.SetActive(false); // a view call never throws without its view (host-only / headless / edit-mode tests)
+            if (cc) cc.enabled = false;
             mineProgress = 0;
             int n = P.spilled;
             if (flash) EngineCore.I?.Flash?.Invoke(n > 0 ? $"YOU WENT DOWN   {n} items spilled where you fell" : "YOU WENT DOWN", new Color(1f, 0.3f, 0.25f));
@@ -155,9 +155,9 @@ namespace GrandEngine
         void Respawn()
         {
             transform.position = PodPos;
-            cc.enabled = true;
+            if (cc) cc.enabled = true;
             shownDead = false; podSent = false;
-            body.gameObject.SetActive(true);
+            if (body) body.gameObject.SetActive(true);
             IsoCamera.Kick(0.2f);
         }
 
