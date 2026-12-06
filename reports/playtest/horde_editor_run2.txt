@@ -1,0 +1,31 @@
+HORDE STRESS (M1-P1)
+  factory: 1000 belts, 200 machines, 1300 buildings; 200 need power, 200 powered; the horde stands on it; the player stays at the engine
+  EDITOR Play mode 6000.6.10f1, 1920x888, NVIDIA GeForce RTX 3060 Laptop GPU (Direct3D12), AMD Ryzen 5 5600H with Radeon Graphics , 12 threads, vSync off for the run (was 0), quality 'PC', skin weights FourBones, compute skinning True
+  stand-ins: giant 9984 tris / 60 bones, raider 2496 tris / 30 bones, swarm 300 tris (no bones); horde centred on the factory, fixed camera 45 deg down from 54 m
+  A factory only: frame ms mean 12.78, p50 12.40, p95 16.43, max 27.33 (78 fps); gen0 GCs 0
+    ms: loop 10.31; scripts 1.11; late 0.86; anim 0.00; skin 0.00; renderers 0.15; draw 0.76; shadow draw 0.57; wait-gfx n/a; CPU main 10.31; GPU 2.72;
+    per frame: batches n/a; setpass 186; draws 11080; instanced draws 4784; tris 203498; shadow casters 2289; visible skinned n/a;
+  B + 400 swarm (instanced): frame ms mean 14.69, p50 13.55, p95 19.48, max 204.96 (68 fps); gen0 GCs 2
+    ms: loop 11.48; scripts 1.42; late 0.92; anim 0.00; skin 0.00; renderers 0.16; draw 0.96; shadow draw 1.07; wait-gfx n/a; CPU main 11.44; GPU 2.93;
+    per frame: batches n/a; setpass 193; draws 11162; instanced draws 7926; tris 935110; shadow casters 2311; visible skinned n/a;
+  C + 40 raiders (skinned): frame ms mean 14.25, p50 13.65, p95 19.31, max 31.60 (70 fps); gen0 GCs 0; big bodies on screen 40/40
+    ms: loop 11.32; scripts 1.34; late 0.92; anim 0.32; skin 0.14; renderers 0.18; draw 0.98; shadow draw 1.02; wait-gfx n/a; CPU main 11.34; GPU 3.15;
+    per frame: batches n/a; setpass 190; draws 11287; instanced draws 9054; tris 1194875; shadow casters 2329; visible skinned 40;
+  D FULL: + 3 giants (skinned): frame ms mean 13.11, p50 12.74, p95 16.51, max 44.44 (76 fps); gen0 GCs 0; big bodies on screen 43/43
+    ms: loop 10.28; scripts 1.17; late 0.82; anim 0.34; skin 0.13; renderers 0.17; draw 0.94; shadow draw 0.98; wait-gfx n/a; CPU main 10.27; GPU 2.94;
+    per frame: batches n/a; setpass 189; draws 11289; instanced draws 8927; tris 1334620; shadow casters 2338; visible skinned 43;
+  E full, horde casts no shadows: frame ms mean 16.20, p50 14.54, p95 25.11, max 76.33 (62 fps); gen0 GCs 1; big bodies on screen 43/43
+    ms: loop 12.96; scripts 1.41; late 1.03; anim 0.38; skin 0.16; renderers 0.20; draw 1.10; shadow draw 0.74; wait-gfx n/a; CPU main 12.97; GPU 2.78;
+    per frame: batches n/a; setpass 182; draws 11257; instanced draws 7112; tris 725972; shadow casters 2308; visible skinned 43;
+  F full, no bones (same meshes, static): frame ms mean 15.35, p50 14.46, p95 21.04, max 87.41 (65 fps); gen0 GCs 1; big bodies on screen 43/43
+    ms: loop 12.12; scripts 1.55; late 1.06; anim 0.00; skin 0.00; renderers 0.18; draw 0.98; shadow draw 1.01; wait-gfx n/a; CPU main 12.17; GPU 3.06;
+    per frame: batches n/a; setpass 187; draws 11278; instanced draws 8454; tris 1281082; shadow casters 2329; visible skinned n/a;
+  G full, swarm as 400 GameObjects: frame ms mean 15.98, p50 15.39, p95 20.61, max 30.53 (63 fps); gen0 GCs 1; big bodies on screen 43/43
+    ms: loop 12.38; scripts 1.56; late 0.97; anim 0.39; skin 0.17; renderers 0.33; draw 0.83; shadow draw 0.62; wait-gfx n/a; CPU main 12.36; GPU 3.10;
+    per frame: batches n/a; setpass 187; draws 12243; instanced draws 5813; tris 890548; shadow casters 2481; visible skinned 43;
+  H full, swarm not drawn (sim-free stand-ins): frame ms mean 15.91, p50 15.25, p95 20.89, max 62.02 (63 fps); gen0 GCs 0; big bodies on screen 43/43
+    ms: loop 12.17; scripts 1.25; late 1.02; anim 0.41; skin 0.17; renderers 0.21; draw 0.82; shadow draw 0.70; wait-gfx n/a; CPU main 12.22; GPU 3.02;
+    per frame: batches n/a; setpass 204; draws 11282; instanced draws 5772; tris 596448; shadow casters 2329; visible skinned 43;
+  I game sim: 400 real Swarm + 40 real raiders, no stand-ins: frame ms mean 17.29, p50 15.99, p95 22.45, max 181.86 (58 fps); gen0 GCs 4; live: swarm 400, raiders 38
+    ms: loop 14.76; scripts 3.77; late 1.08; anim 0.00; skin 0.06; renderers 0.27; draw 0.80; shadow draw 0.67; wait-gfx n/a; CPU main 14.77; GPU 3.17;
+    per frame: batches n/a; setpass 288; draws 12739; instanced draws 5691; tris 493226; shadow casters 2507; visible skinned 10;

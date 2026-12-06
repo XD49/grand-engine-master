@@ -189,6 +189,8 @@ namespace GrandEngine
             if (GameState.Integrity <= 0) { Shift.I?.EngineDark(); GoCold("THE ENGINE GOES DARK   crank it at the lever to relight it"); }
         }
 
+        // bot test (bot_cold_at_min): put the fire out now, as the COLD timer would; dry = the chamber's coal is taken out too
+        public void TestGoCold(bool dry) { if (!Continuous || !Running) return; GoCold("TEST: COLD"); if (dry) contents.Clear(); }
         void GoCold(string why)
         {
             Heat = 0f; spooling = false; queuedShift = -1; Pushes = 0; Steps = 0; shifts.Clear(); MeltCool = 0f; Stress = 0f; stressPath.Clear(); wallShifts = wallTimerShifts = 0;
@@ -273,6 +275,8 @@ namespace GrandEngine
         // ---- A2: the hand crank (Systems - Jump start section 3b; the Lab's crank, geared down for the God Engine)
         // Offered when the engine is cold after a lit spell (and at integrity 0, dark). Each F tap at the lever adds spin; spin bleeds
         // off; one chuff per shaft turn (720 deg); at a chuff with spin >= the catch speed it catches (odds) or sputters.
+        // warm ring v01: coal still needed in the chamber before a crank from zero (0 = enough, or not at zero)
+        public int ZeroNeed => Power.Frozen ? Mathf.Max(0, Knobs.GetI("ignite_min_load", 8) - Count) : 0;
         public bool NeedsCrank => Continuous && State == EngineState.Idle && EverLit && (Stage == SmeltStage.Cold || GameState.Integrity <= 0);
         public readonly JumpCrank Crank = new JumpCrank();
         public System.Action<EngineCore, bool> Chuffed; // the view: a chuff (true = it caught)
@@ -281,6 +285,7 @@ namespace GrandEngine
         public bool CrankTap()
         {
             if (!NeedsCrank) return false;
+            if (ZeroNeed > 0) return false; // warm ring v01: from zero the crank needs ignite_min_load coal in the chamber
             Crank.Tap(Sim.Time);
             return true;
         }
@@ -288,14 +293,17 @@ namespace GrandEngine
         void CrankTick(float dt)
         {
             if (!NeedsCrank) { if (Crank.Spin > 0f) Crank.Reset(); return; }
+            if (Power.Frozen && Crank.Taps > 0 && Crank.Spin <= 0f) Crank.Reset(); // from zero a stall in the rhythm restarts it
             int chuff = Crank.Step(dt, Sim.Time);
             if (chuff == 0) return;
+            // warm ring v01: from zero it can't catch before jump_zero_min_s of cranking (15-20 s), nor with too little coal in
+            if (chuff == 2 && Power.Frozen && (ZeroNeed > 0 || Sim.Time - Crank.Started < Knobs.Get("jump_zero_min_s", 15f))) chuff = 3;
             Chuffed?.Invoke(this, chuff == 2);
             if (chuff == 3) Flash?.Invoke("SPUTTER   keep cranking", new Color(1f, 0.7f, 0.35f));
             if (chuff != 2) return;
             // it caught
             if (GameState.Integrity <= 0) GameState.Integrity = Knobs.Get("jump_integrity", 10f);
-            Telemetry.Log("jump_start", "taps", Crank.Taps, "seconds", Sim.Time - Crank.Started, "in_time", Crank.InTime, "sputters", Crank.Sputters, "integrity", GameState.Integrity);
+            Telemetry.Log("jump_start", "taps", Crank.Taps, "seconds", Sim.Time - Crank.Started, "in_time", Crank.InTime, "sputters", Crank.Sputters, "integrity", GameState.Integrity, "from_zero", Power.Frozen ? 1 : 0);
             Crank.Reset();
             State = EngineState.Burning; EverLit = true; BurnNo++;
             report = new RunReport { startHeat = SmeltIdle };

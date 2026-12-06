@@ -61,8 +61,8 @@ def demo():  # 10 hits/s: 6 armour, 6 weak, twice, with a gap
 
 if __name__ == "__main__":
     out = sys.argv[1]; force = "--force" in sys.argv; os.makedirs(out, exist_ok=True)
-    jobs = {f"hit_armour_v02_{i + 1:02d}": (lambda i=i: armour(i)) for i in range(3)}
-    jobs.update({f"hit_weak_v02_{i + 1:02d}": (lambda i=i: weak(i)) for i in range(3)})
+    jobs = {f"hit_armour_v02_{i + 1:02d}": (lambda i=i: armour(i)) for i in range(5)}
+    jobs.update({f"hit_weak_v02_{i + 1:02d}": (lambda i=i: weak(i)) for i in range(5)})
     raw = {}
     for nm, fn in jobs.items():
         x = fn(); raw[nm] = x; check(nm, x); p = os.path.join(out, nm + ".wav")

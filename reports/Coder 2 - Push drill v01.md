@@ -141,3 +141,17 @@ This is built to `reports/explore/Systems - Final push v02 (director's design).m
   - after the knockdown ran out, 1.0 s: moved **4.52 m**.
 - A real Play-mode test would need a PlayMode test assembly. There isn't one yet; that's the Lead's call.
 - Editor tests: **70 pass, 0 fail** (1 skipped, as before).
+
+## PC1 QA fixes (Lead 12-06, branch coder2/drill-fixes)
+1. **The start spot:** Start now puts the Driver **on the S lever deck, gun holstered, facing the engine**. It's the Rev Bench's spot: `Layout.LeverSouth` + (0, 0.2, -0.6). Before, it was the floor 2.5 m south, gun out, facing away.
+   - **Play check:** at the lever and holstered after Start; one Ignite lit the engine (Burning).
+2. **`Swarm.Draw` threw MissingReferenceException in a second Play session:** the static Materials from the earlier session were destroyed, but the cache still held them.
+   - `Swarm.Make` and `SwarmMaster.Draw` now remake any destroyed Material.
+   - `Swarm.ResetDrawCache()` runs at every Play start (`RuntimeInitializeOnLoadMethod`, SubsystemRegistration) and clears SwarmMaster's cache too.
+   - **New test `SwarmDrawCacheTests`:** a destroyed body Material is made again, and the reset starts a fresh cache.
+   - **Play check:** two Play sessions in a row, no recompile, 40 swarm plus a master each time: 0 errors.
+3. **Re-crank after a second stall works; it was the QA script.**
+   - In the drill, I lit the engine, forced 2 melts (the second took integrity to 0, so the engine went Cold), then cranked.
+   - After the burst of taps it caught: Burning, integrity 6, the drill still running, stalls 2.
+   - **Why the script looked stuck:** the crank's spin bleeds off about 0.05/s near zero, and one tap adds 0.05. A tap about every 1 s never builds spin; my own first try at that rate stayed at 0 too. Tapping like a player (several taps a second) works.
+- Editor tests: **76 pass, 0 fail**. Tutorial bot: **PASS.**

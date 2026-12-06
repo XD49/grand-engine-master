@@ -295,10 +295,12 @@ namespace GrandEngine
         static Mesh cube; static Material bodyM, plateM, crestM, crestHotM, hurtM;
         static readonly Matrix4x4[] one = new Matrix4x4[1];
 
+        public static void ResetDrawCache() { cube = null; bodyM = plateM = crestM = crestHotM = hurtM = null; }
+
         public static void Draw()
         {
             if (!Any) return;
-            if (!cube)
+            if (!cube || !bodyM || !plateM || !crestM || !crestHotM || !hurtM) // remade if an earlier Play session destroyed them
             {
                 var t = GameObject.CreatePrimitive(PrimitiveType.Cube); cube = t.GetComponent<MeshFilter>().sharedMesh; Prim.Kill(t);
                 bodyM = new Material(Prim.Lit) { color = new Color(0.22f, 0.10f, 0.20f) };
