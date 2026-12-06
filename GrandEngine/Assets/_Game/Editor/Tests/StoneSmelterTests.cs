@@ -104,6 +104,38 @@ namespace GrandEngine.Tests
         }
 
         [Test]
+        public void KnobAt0_NoEngineZoneRules_AroundTheEngine()
+        {
+            EngineCore.SmelterOnForTest = 0;
+            int T = Layout.T;
+            for (int s = 0; s < 4; s++)
+                for (int row = 0; row < 8; row++)
+                    for (int a = -T - 2; a <= T + 2; a++)
+                    {
+                        var d = Grid.Dirs[s]; var side = new Vector2Int(-d.y, d.x);
+                        var t = d * (T + row) + side * a; // the stair feet, the centre bay, the footing and the sill rows
+                        Assert.IsNull(Layout.ZoneSays(BKind.Smelter, t), "no Engine-face zone at " + t);
+                        Assert.IsNull(Gasket.BuildSays(BKind.Smelter, t), "no footing or sill rule at " + t);
+                    }
+        }
+
+        [Test]
+        public void KnobAt0_IntegrityZero_IsNotDark()
+        {
+            float was = GameState.Integrity;
+            try
+            {
+                EngineCore.SmelterOnForTest = 0;
+                GameState.Integrity = 0f;
+                Assert.IsFalse(Power.Dark, "nothing can mend it at knob 0, so it never goes dark");
+                Assert.AreEqual(1f, Power.At(New()), 1e-4f, "the smelter runs");
+                EngineCore.SmelterOnForTest = 1;
+                Assert.IsTrue(Power.Dark, "knob 1: the old rule");
+            }
+            finally { GameState.Integrity = was; }
+        }
+
+        [Test]
         public void KnobAt1_OldLoop_SmelterNotFree()
         {
             EngineCore.SmelterOnForTest = 1;

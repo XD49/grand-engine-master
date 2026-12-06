@@ -247,7 +247,7 @@ namespace GrandEngine
         // (centre_bay_half 5 either side, centre_bay_depth 4 out) takes only low parts: belts, inserters, splitters, walls.
         public static string ZoneSays(BKind k, Vector2Int t)
         {
-            if (!TraysOn) return null;
+            if (!TraysOn || !EngineCore.SmelterOn) return null; // M1 v2 C1-1: the Engine-face zones go with the loop (the body itself stays taken in the Grid)
             for (int s = 0; s < 4; s++)
             {
                 var d = Grid.Dirs[s]; int row = t.x * d.x + t.y * d.y - T, a = Mathf.Abs(OffsetOf(t, s));
