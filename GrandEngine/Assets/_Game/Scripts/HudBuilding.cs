@@ -16,16 +16,8 @@ namespace GrandEngine
             Telemetry.Log("window", "name", b.kind == BKind.Chest ? "chest" : b is EngineDock ? "engine" : b.kind.ToString().ToLower());
         }
 
-        const float Reach = 8f;
-        static bool InReachOf(Building b)
-        {
-            var en = Engineer.I; if (!en || !Building.Live(b)) return false;
-            var p = en.transform.position;
-            if (b is EngineDock ed && ed.E && ed.E.InReach(p)) return true; // C4 P3: where E reaches the engine, its window does too
-            if (b is EngineDock) return Layout.MouthsOn ? Layout.NearMouth(p, 6f, false) : Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) - EngineCore.Half <= 6f;
-            var bp = Views.PosOf(b);
-            return Vector3.Distance(new Vector3(p.x, 0, p.z), new Vector3(bp.x, 0, bp.z)) <= Reach;
-        }
+        // review item 7: the same rule the host checks (Cmds.InReachOf)
+        static bool InReachOf(Building b) { var en = Engineer.I; return en && Cmds.InReachOf(b, en.transform.position); }
 
         static string KindName(Building b) => b is EngineDock ? "THE GRAND ENGINE" : b.kind == BKind.BigDrill ? "BIG DRILL" : GameState.BNames[(int)b.kind].Replace(" x2", "").ToUpper();
 

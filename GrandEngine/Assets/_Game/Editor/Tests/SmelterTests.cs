@@ -145,6 +145,27 @@ namespace GrandEngine.Tests
             finally { Tutorial.ResetHand(); }
         }
 
+        // c4-d3 review item 7: a window put (or take) from out of reach is refused by the host, the same as a hand put
+        [Test]
+        public void Put_NeedsReach()
+        {
+            try
+            {
+                Engine();
+                var en = Engineer.I; Set("pack_cap", 0);
+                var ch = Chest.Make(new Vector2Int(30, 30));
+                en.Add(OreType.Iron); en.Add(OreType.Iron);
+                en.transform.position = ch.Centre + new Vector3(30f, 0f, 0f);
+                var far = Cmds.Apply(new Cmd { kind = CmdKind.Put, id = ch.id, a = (int)OreType.Iron, b = 1, dir = (int)Via.Window });
+                Assert.IsFalse(far.Ok, "30 m away: refused");
+                Assert.IsFalse(Cmds.Apply(new Cmd { kind = CmdKind.Take, id = ch.id, a = -1, b = 1, dir = (int)Via.Window }).Ok, "take from 30 m: refused");
+                en.transform.position = ch.Centre + new Vector3(2f, 0f, 0f);
+                Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Put, id = ch.id, a = (int)OreType.Iron, b = 1, dir = (int)Via.Window }).Ok, "2 m away: it goes in");
+                Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Put, id = ch.id, a = (int)OreType.Iron, b = 1, dir = (int)Via.Hand }).Ok, "a hand put in reach: it goes in");
+            }
+            finally { Grid.Clear(); Cleanup(); }
+        }
+
         // 12-06 UI bug fix: the smelter stays lit, so the burn HUD keys off "at the lever" (seated), not Running
         [Test]
         public void Hud_AtLeverOnly()

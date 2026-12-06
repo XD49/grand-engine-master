@@ -41,11 +41,24 @@ namespace GrandEngine
             return false;
         }
 
+        // c4-d3 review item 7 (Lead: not intended): the host checks reach for every put and take, hand or window, with the rule
+        // the window uses (HudBuilding asks this too): the engine where E reaches it or 6 m from a mouth, anything else 8 m.
+        public const float WindowReach = 8f;
+        public static bool InReachOf(Building b, Vector3 p)
+        {
+            if (!Building.Live(b)) return false;
+            if (b is EngineDock ed && ed.E && ed.E.InReach(p)) return true; // C4 P3: where E reaches the engine, its window does too
+            if (b is EngineDock) return Layout.MouthsOn ? Layout.NearMouth(p, 6f, false) : Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) - EngineCore.Half <= 6f;
+            var bp = b.Centre;
+            return Vector2.Distance(new Vector2(p.x, p.z), new Vector2(bp.x, bp.z)) <= WindowReach;
+        }
+
         static CmdResult ApplyPut(Cmd c)
         {
             var b = Grid.Get(c.id); var en = Who(c.player);
             if (b == null || b.wrecked) return No("gone");
             if (en == null) return No("no player");
+            if (!InReachOf(b, en.transform.position)) return No("Too far: walk closer"); // review item 7
             if (c.b <= 0) return No("nothing to put");
             int n = 0; OreType last = default;
             for (int k = 0; k < c.b; k++)
@@ -71,6 +84,7 @@ namespace GrandEngine
             var b = Grid.Get(c.id); var en = Who(c.player);
             if (b == null || b.wrecked) return No("gone");
             if (en == null) return No("no player");
+            if (!InReachOf(b, en.transform.position)) return No("Too far: walk closer"); // review item 7
             int max = Mathf.Max(1, c.b), n = 0;
             OreType? want = c.a >= 0 && c.a < Ore.All.Length ? (OreType)c.a : (OreType?)null;
             var got = new List<OreType>();
