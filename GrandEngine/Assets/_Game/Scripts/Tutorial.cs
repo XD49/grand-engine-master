@@ -76,8 +76,8 @@ namespace GrandEngine
             foreach (var k in new[] { BKind.Belt, BKind.Inserter, BKind.Drill, BKind.Wall, BKind.Lab }) Tech.Unlocked[(int)k] = false;
             GameState.Stock[(int)BKind.Belt] = 0; // the starting belts come with the belt unlock
             var pile = new List<OreType>();
-            for (int i = 0; i < KnI("start_coal_pile", 20); i++) pile.Add(OreType.Coal);
-            for (int i = 0; i < KnI("start_ore_pile", 10); i++) pile.Add(OreType.Iron);
+            for (int i = 0; i < KnI("start_coal_pile", 12); i++) pile.Add(OreType.Coal);
+            for (int i = 0; i < KnI("start_ore_pile", 6); i++) pile.Add(OreType.Iron);
             Pile = Spill.MakeMixed(new Vector3(2.5f, 0, -EngineCore.Half - 2.5f), pile);
             lastPickup = Time.time;
             new GameObject("Tutorial").AddComponent<TutorialHud>().transform.SetParent(world, false);
@@ -96,6 +96,9 @@ namespace GrandEngine
             Pile = null;
         }
 
+        // M1-11 (Lead call 12-06): step 1's goal is the pile ("pile" in tutorial.csv), so moving the pile knobs can't dead-end it
+        public static int PileSize => Mathf.Max(1, KnI("start_coal_pile", 12) + KnI("start_ore_pile", 6));
+        public static List<Step> Steps { get { if (steps == null) Load(); return steps; } } // for the tests
         static void Load()
         {
             steps = new List<Step>();
@@ -106,7 +109,7 @@ namespace GrandEngine
                 for (int i = 1; i < rows.Count; i++)
                 {
                     var r = rows[i]; if (r.Length < 4 || !int.TryParse(r[0].Trim(), out int id)) continue;
-                    int.TryParse(r[3].Trim(), out int goal);
+                    int goal; if (r[3].Trim() == "pile") goal = PileSize; else int.TryParse(r[3].Trim(), out goal);
                     steps.Add(new Step { id = id, text = r[1].Trim(), counter = r[2].Trim(), goal = Mathf.Max(1, goal), also = r.Length > 4 ? r[4].Trim() : "" });
                 }
             }
