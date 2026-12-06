@@ -41,7 +41,8 @@ namespace GrandEngine
         public static float StillFor(int id) => map.TryGetValue(id, out var p) ? p.stillT : 0f;
         public static bool Crouched(int id) => false; // there is no crouch in the game yet: always false until one is built
         public static bool AnyDark { get { foreach (var p in map.Values) if (p.dark && !p.Dead) return true; return false; } }
-        public static System.Action<int, bool> OnLamp; // the lamp clicked off (true) or on (false): the hook for Sound's click (not wired yet)
+        public static System.Action<int, bool> OnLamp; // the lamp clicked off (true) or on (false): Sound's click (ColdSounds)
+        public static string LampWhy = ""; // why the last OnLamp: key, sprint, shoot, craft, bash, down (ColdSounds skips the shot relight)
         // host only: the L key and sprint come through CmdKind.Lamp (Cmds.Lamp); shots, crafts, bashes and a down relight here
         public static void SetDark(int id, bool on, string why)
         {
@@ -49,7 +50,7 @@ namespace GrandEngine
             if (p.dark == on || (on && p.Dead)) return;
             p.dark = on;
             Telemetry.Log(on ? "dark_on" : "dark_off", "player", id, "why", why);
-            OnLamp?.Invoke(id, on);
+            LampWhy = why; OnLamp?.Invoke(id, on);
         }
         public static void Relight(int id, string why) { if (map.TryGetValue(id, out var p) && p.dark) SetDark(id, false, why); }
         // a shot, a craft or a clip craft relights whoever sent it (applied commands; the gun's own files are left alone)
@@ -116,7 +117,7 @@ namespace GrandEngine
             foreach (var p in map.Values)
             {
                 var who = Cmds.Who(p.id); if (who != null) p.Track(who.transform.position, dt);
-                if (p.Dead && p.dark) { p.dark = false; Telemetry.Log("dark_off", "player", p.id, "why", "down"); OnLamp?.Invoke(p.id, false); } // back from the pod lit
+                if (p.Dead && p.dark) { p.dark = false; Telemetry.Log("dark_off", "player", p.id, "why", "down"); LampWhy = "down"; OnLamp?.Invoke(p.id, false); } // back from the pod lit
                 if (p.Dead)
                 {
                     p.deadT -= dt;

@@ -126,7 +126,8 @@ namespace GrandEngine
             if (running && !wasRunning) // caught: the one loud moment, then it settles to a steady rumble
             {
                 simState = 2; x = 0.18f; thr = 0.6f; dying = false; caughtFlag = true;
-                if (rumbleClip) PlayOne(rumbleClip, 1f / DraftOne.CueLvl);
+                if (rumbleClip && !ColdSounds.HoldRumble) PlayOne(rumbleClip, 1f / DraftOne.CueLvl);
+                ColdSounds.HoldRumble = false; // a catch from zero: ColdSounds plays the rumble at 0.5, 0.55 s after jump_start_catch
             }
             if (!alive && wasAlive) // going cold: a quick sag (0.3 s), the rumble fades, then a cough
             {

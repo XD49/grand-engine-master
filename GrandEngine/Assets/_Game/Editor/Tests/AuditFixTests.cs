@@ -75,6 +75,16 @@ namespace GrandEngine.Tests
             finally { Tech.Unlocked[(int)BKind.Drill] = drillWas; }
         }
 
+        // LD yard check: the start pile lies at (7, -27), off the bar shelf apron in front of the south face (was (2.5, -26))
+        [Test]
+        public void Tutorial_StartPileOffTheShelf()
+        {
+            var p = Tutorial.PilePos;
+            Assert.AreEqual(7f, p.x, 1e-4f);
+            Assert.AreEqual(-EngineCore.Half - 3.5f, p.z, 1e-4f);
+            if (UnityEngine.Mathf.Approximately(EngineCore.Half, 23.5f)) Assert.AreEqual(-27f, p.z, 1e-4f);
+        }
+
         // A12: in a full freeze the drop pod lands inside the ember zone; otherwise 4.5 m out as before
         [Test]
         public void Engineer_PodInsideEmberZoneWhenFrozen()

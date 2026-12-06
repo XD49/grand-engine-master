@@ -57,6 +57,8 @@ namespace GrandEngine
         public static string HintNow = ""; static float hintLeft;
 
         public static Spill Pile; static float lastPickup;
+        // LD Playtest A yard check v01: off the bar shelf's apron (step 5 sends the player there); was (2.5, face - 2.5) = (2.5, -26)
+        public static Vector3 PilePos => new Vector3(7f, 0, -EngineCore.Half - 3.5f); // (7, -27) at today's engine
 
         static float Kn(string k, float d) => Knobs.Get(k, d);
         static int KnI(string k, int d) => Knobs.GetI(k, d);
@@ -78,7 +80,7 @@ namespace GrandEngine
             var pile = new List<OreType>();
             for (int i = 0; i < KnI("start_coal_pile", 12); i++) pile.Add(OreType.Coal);
             for (int i = 0; i < KnI("start_ore_pile", 6); i++) pile.Add(OreType.Iron);
-            Pile = Spill.MakeMixed(new Vector3(2.5f, 0, -EngineCore.Half - 2.5f), pile);
+            Pile = Spill.MakeMixed(PilePos, pile);
             lastPickup = Time.time;
             new GameObject("Tutorial").AddComponent<TutorialHud>().transform.SetParent(world, false);
             Open();
