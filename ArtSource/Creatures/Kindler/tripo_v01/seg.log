@@ -1,0 +1,12 @@
+task created f266bbac-ea7e-4e6f-acdd-b8f1f77e9763 (@kindler1-seg)
+mesh_segmentation · queued
+mesh_segmentation · running 19% · f266bbac
+mesh_segmentation · running 35% · f266bbac
+mesh_segmentation · running 60% · f266bbac
+mesh_segmentation · running 94% · f266bbac
+mesh_segmentation · running 99% · f266bbac
+mesh_segmentation · success 100% · f266bbac
+[32m✓[39m mesh_segmentation · f266bbac-ea7e-4e6f-acdd-b8f1f77e9763 · 40 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to D:\Game Dev\Dopamine Factory\ArtSource\Creatures\Kindler\tripo_v01\seg\tripo-out\kindler1-seg-f266bbac
+{"task_id":"f266bbac-ea7e-4e6f-acdd-b8f1f77e9763","type":"mesh_segmentation","status":"success","credits_consumed":40,"output_dir":"D:\\Game Dev\\Dopamine Factory\\ArtSource\\Creatures\\Kindler\\tripo_v01\\seg\\tripo-out\\kindler1-seg-f266bbac","files":["model.glb","rendered_image.webp","preview.png"],"model_file":"D:\\Game Dev\\Dopamine Factory\\ArtSource\\Creatures\\Kindler\\tripo_v01\\seg\\tripo-out\\kindler1-seg-f266bbac\\model.glb","preview":"D:\\Game Dev\\Dopamine Factory\\ArtSource\\Creatures\\Kindler\\tripo_v01\\seg\\tripo-out\\kindler1-seg-f266bbac\\preview.png"}

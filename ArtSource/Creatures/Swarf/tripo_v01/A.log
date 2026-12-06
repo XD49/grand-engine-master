@@ -1,0 +1,14 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 97b0a470-3474-4449-af18-061ae05ee05c (@swarf1-a)
+image_to_model · queued
+image_to_model · running 8% · 97b0a470
+image_to_model · running 15% · 97b0a470
+image_to_model · running 23% · 97b0a470
+image_to_model · running 36% · 97b0a470
+image_to_model · running 54% · 97b0a470
+image_to_model · running 81% · 97b0a470
+image_to_model · success 100% · 97b0a470
+[32m✓[39m image_to_model · 97b0a470-3474-4449-af18-061ae05ee05c · 45 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to D:\Game Dev\Dopamine Factory\ArtSource\Creatures\Swarf\tripo_v01\tripo-out\swarf1-a-97b0a470
+{"task_id":"97b0a470-3474-4449-af18-061ae05ee05c","type":"image_to_model","status":"success","credits_consumed":45,"output_dir":"D:\\Game Dev\\Dopamine Factory\\ArtSource\\Creatures\\Swarf\\tripo_v01\\tripo-out\\swarf1-a-97b0a470","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"D:\\Game Dev\\Dopamine Factory\\ArtSource\\Creatures\\Swarf\\tripo_v01\\tripo-out\\swarf1-a-97b0a470\\model.fbx","preview":"D:\\Game Dev\\Dopamine Factory\\ArtSource\\Creatures\\Swarf\\tripo_v01\\tripo-out\\swarf1-a-97b0a470\\preview.png"}

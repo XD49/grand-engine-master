@@ -1,0 +1,23 @@
+{
+  "task_id": "f266bbac-ea7e-4e6f-acdd-b8f1f77e9763",
+  "type": "mesh_segmentation",
+  "status": "success",
+  "input": {
+    "model_version": "v2.0-20260430",
+    "original_model_id": "63d850d1-df70-483f-a338-ebace9417215",
+    "split_by_connectivity": true,
+    "segmentation_granularity": "balanced"
+  },
+  "output_fields": [
+    "model_url",
+    "rendered_image_url"
+  ],
+  "credits_consumed": 40,
+  "created_at": "2026-12-06T07:23:50.714601Z",
+  "completed_at": "2026-12-06T07:24:54.326983Z",
+  "files": [
+    "model.glb",
+    "rendered_image.webp",
+    "preview.png"
+  ]
+}
