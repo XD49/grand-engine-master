@@ -202,12 +202,13 @@ namespace GrandEngine
 
         // ---- the two-word flash (ENGINE STALLED / ENGINE FROZEN): 52 px bold at (1024,282), 3 px drop shadow, 2.5 s + 0.3 s fade
         public const string FlashFrozen = "ENGINE FROZEN", FlashStalled = "ENGINE STALLED";
-        static bool IsLeanFlash(string t) => t == FlashFrozen || t == FlashStalled;
+        static bool IsLeanFlash(string t) => t == FlashFrozen || t == FlashStalled || IsStepTitle(t); // + the COLD step titles (HudTutLines)
         const float LeanFlashS = 2.8f;
         void LeanFlash(string t, Color col, float left, float W, float H)
         {
-            float k = H / 960f, a = Mathf.Clamp01(left / 0.3f);
-            var st = T9(52, new Color(0, 0, 0, 0.7f * a));
+            bool title = IsStepTitle(t); // tutorial lines sheet: 48 px, 0.2 s in, 0.4 s out
+            float k = H / 960f, a = title ? Mathf.Min(Mathf.Clamp01((TitleS - left) / TitleIn), Mathf.Clamp01(left / TitleOut)) : Mathf.Clamp01(left / 0.3f);
+            var st = T9(title ? 48 : 52, new Color(0, 0, 0, 0.7f * a));
             var r = new Rect(0, 282f * k - 40f * k, W, 80f * k);
             GUI.Label(new Rect(r.x + 3f * k, r.y + 3f * k, r.width, r.height), t, st);
             st.normal.textColor = A(col, a);
@@ -218,7 +219,7 @@ namespace GrandEngine
         void FrozenFlashUpdate()
         {
             bool z = RingState(EngineCore.I) == 3 && EngineCore.I && EngineCore.I.EverLit;
-            if (z && !wasFrozenHud) { flash = FlashFrozen; flashColor = CRingFrost; flashT = LeanFlashS; }
+            if (z && !wasFrozenHud && !TitleUp && !Tutorial.OwnsFlash(FlashFrozen)) { flash = FlashFrozen; flashColor = CRingFrost; flashT = LeanFlashS; }
             wasFrozenHud = z;
         }
     }

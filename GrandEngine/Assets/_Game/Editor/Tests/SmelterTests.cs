@@ -225,6 +225,33 @@ namespace GrandEngine.Tests
             finally { EngineCore.Clings = 0; Cleanup(); }
         }
 
+        // Tutorial COLD steps (Systems COLD step v01 + UI tutorial lines sheet): C1 on the first COLD past step 7 owns the first
+        // ENGINE STALLED flash, then its title and line; C4 on the first freeze takes over; a ship ends both; once per save
+        [Test]
+        public void Tutorial_ColdSteps_TitleLineAndDone()
+        {
+            try
+            {
+                Tutorial.ColdForTest(true);
+                Assert.AreEqual("", Tutorial.ColdLine);
+                Tutorial.Ev("cold_start");
+                Assert.IsTrue(Tutorial.OwnsFlash(Hud.FlashStalled), "C1 due: it owns the first ENGINE STALLED flash");
+                Tutorial.Tick(0.1f);
+                Assert.IsTrue(Tutorial.TakeTitle(out var t, out _)); Assert.AreEqual(Tutorial.TitleC1, t);
+                Assert.AreEqual("Crank the Engine awake", Tutorial.ColdLine);
+                Assert.IsFalse(Tutorial.OwnsFlash(Hud.FlashStalled), "shown: later stalls get the flash");
+                Tutorial.Ev("ring_zero"); Tutorial.Tick(0.1f);
+                Assert.IsTrue(Tutorial.TakeTitle(out t, out _)); Assert.AreEqual(Tutorial.TitleC4, t);
+                Assert.AreEqual("Bring coal to the fire", Tutorial.ColdLine, "no count on the line");
+                Tutorial.Ev("ring_ship");
+                Assert.AreEqual("", Tutorial.ColdLine, "a ship ends C4 and C1");
+                Tutorial.Ev("cold_start"); Tutorial.Ev("ring_zero"); Tutorial.Tick(0.1f);
+                Assert.IsFalse(Tutorial.TakeTitle(out _, out _), "once per save");
+                Assert.IsTrue(Tutorial.IsPill("clips") && Tutorial.IsPill("cold_warmth") && Tutorial.IsPill("cold_frost"));
+            }
+            finally { Tutorial.ColdForTest(false); }
+        }
+
         // Going dark (M1 one page v03 section 6): dark drains the COLD timer x1.5 (stacking with a cling), a shot or a craft
         // command relights, a down relights, StillFor counts time without moving
         [Test]

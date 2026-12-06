@@ -12,7 +12,7 @@ namespace GrandEngine
     //   F5 the quickbar shows unlocked items only, with an unlock_glow_s glow when one appears.
     //   F6 the rigged start: a spilled pile of start_coal_pile coal + start_ore_pile iron at the engine; everything else locked but the hand.
     // Counters come from Telemetry.Log (Tutorial.Tele) plus a few direct calls (Ev) where the game logs nothing.
-    public static class Tutorial
+    public static partial class Tutorial
     {
         public static bool Active;                  // this world runs the tutorial
         public static bool CanMine => !Active || mineOk;
@@ -64,7 +64,7 @@ namespace GrandEngine
         // ---------------- start / stop ----------------
         public static void Begin(Transform world)
         {
-            count.Clear(); shown.Clear(); queue.Clear(); HintNow = ""; hintLeft = 0;
+            count.Clear(); shown.Clear(); queue.Clear(); HintNow = ""; hintLeft = 0; ColdReset(); // + the COLD steps (TutorialCold)
             ResetHand();
             for (int i = 0; i < Glow.Length; i++) Glow[i] = -99f;
             Cur = 0; baseN = baseAlso = 0; raidShown = raidLive = raidDone = lostBuilding = rebuildOpen = false;
@@ -89,7 +89,7 @@ namespace GrandEngine
         public static void Off()
         {
             if (!Active) return;
-            Active = false; Line = ""; HintNow = ""; queue.Clear(); mineOk = true;
+            Active = false; Line = ""; HintNow = ""; HintId = ""; queue.Clear(); mineOk = true;
             foreach (var k in new[] { BKind.Belt, BKind.Inserter, BKind.Drill, BKind.Wall, BKind.Lab }) Tech.Unlocked[(int)k] = true; // phase 2: the lab is open from the start
             if (Layout.OreOn && GameState.Stock[(int)BKind.Belt] == 0) GameState.Stock[(int)BKind.Belt] += Mathf.RoundToInt(Layout.P("start_belts"));
             if (Pile) Object.Destroy(Pile.gameObject);
@@ -128,7 +128,7 @@ namespace GrandEngine
         public static void Tele(string ev, object[] kv)
         {
             if (!Active) return;
-            if (ev.StartsWith("tutorial_") || ev.StartsWith("hint")) return; // our own lines: counting them recursed forever (Check -> Log -> Tele -> Check)
+            if (ev.StartsWith("tut") || ev.StartsWith("hint")) return; // tutorial_* and tut_cold_* // our own lines: counting them recursed forever (Check -> Log -> Tele -> Check)
             string arg = null;
             if (kv != null && kv.Length > 1 && kv[0] is string k0 && (k0 == "kind" || k0 == "result" || k0 == "item")) arg = kv[1]?.ToString();
             if ((ev == "ship" || ev == "flameout") && kv != null)
@@ -268,7 +268,7 @@ namespace GrandEngine
         {
             int step = LineDone ? 99 : steps[Cur].id;
             if (ev == "shift" && arg == "SHORT SHIFT" && step == 4 && N("shift:SHORT SHIFT") >= 2) Hint("band");
-            if (ev == "engine_cold") Hint("cold");
+            ColdEvent(ev); // the COLD steps C1-C4 (TutorialCold). The old "half speed" cold hint is retired (Systems COLD step v01)
             if (ev == "ship" && step == 11 && shipsNoCombo >= 3) Hint("mix");
             if (ev == "pounce_hit") Hint("dash");
             if (ev == "mine_strike" && arg == "offbeat" && step == 6 && N("mine_strike:offbeat") >= 3) Hint("twin");
@@ -329,8 +329,8 @@ namespace GrandEngine
             if (en != null && !Shown("knocker"))
                 foreach (var g in Gleaner.All) if (g && g.brute && (g.transform.position - en.transform.position).sqrMagnitude < 900f) { Hint("knocker"); break; }
             // hints on screen: one at a time
-            if (hintLeft > 0f) { hintLeft -= dt; if (hintLeft <= 0f) HintNow = ""; }
-            if (hintLeft <= 0f && queue.Count > 0) { var h = queue.Dequeue(); HintNow = h.text; hintLeft = Hud.HintTime(h.text); /* HUD v1: 1.5 s + 0.3 s a word, at least 3 s */ Telemetry.Log("hint", "id", h.id); }
+            ColdTick(dt);
+            HintClock(dt); // TutorialCold: one at a time; the pill hints wait for titles and raiders and hold until done
             // the pile glints when nobody has touched it for 20 s
             if (step == 1 && Pile && Time.time - lastPickup > 20f) Hint("pile");
             Text();

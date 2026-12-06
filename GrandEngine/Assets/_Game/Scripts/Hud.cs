@@ -26,7 +26,7 @@ namespace GrandEngine
 
         void Start()
         {
-            System.Action<string, Color> f = (s, c) => { flash = s; flashColor = c; flashT = IsLeanFlash(s) ? LeanFlashS : 2.6f; };
+            System.Action<string, Color> f = (s, c) => { if (IsLeanFlash(s) && (TitleUp || Tutorial.OwnsFlash(s))) return; /* the step title is that flash */ flash = s; flashColor = c; flashT = IsLeanFlash(s) ? LeanFlashS : 2.6f; };
             EngineCore.I.Flash = f;
             Cmds.OnResult += OnCmd;
             EngineCore.I.OnBar = p => AddFloat(p); // v7.3: the quota counts smelted bars (the count is EngineCore's now, recode sign-off)
@@ -118,6 +118,7 @@ namespace GrandEngine
             FightHud(s, W, H);
             LampMark(W, H); // going dark: a grey lamp bottom-left, only while dark
             if (!WindowOpen) CarryPlate(en, s, W, H); // lean windows: CARRY hides behind an open window
+            PromptUp = false;
             if (!e.Running)
             {
                 string prompt = en.Hint; float prog = 0f; Color pc = CBrass;
@@ -127,7 +128,9 @@ namespace GrandEngine
                 if (string.IsNullOrEmpty(prompt) && AltPrompt != null) prompt = AltPrompt;
                 if (coldPromptT > 0f) prompt = ColdPrompt; // ui-too-cold: 4 s, once, before the first fire
                 PromptBand(prompt, prog, pc, s, W);
+                PromptUp = !string.IsNullOrEmpty(prompt);
             }
+            TutHintPill(W, H); // tutorial lines: the hint pill (hidden under a key prompt)
             if (b.on && !WindowOpen) BuildLabel(b, s);
 
             // Hover info for splitters

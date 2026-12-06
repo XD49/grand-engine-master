@@ -84,9 +84,10 @@ namespace GrandEngine
             var en = Engineer.I;
             if (!warnedSeal && en && en.Hint.StartsWith("Hold E: Pry open")) { warnedSeal = true; ShowHint("If you go down while the seal is open, it fails."); }
             AltUpdate(dt);
+            TutLinesUpdate(dt); // tutorial lines: a COLD step title takes the flash slot first
             FrozenFlashUpdate(); // lean HUD: "ENGINE FROZEN" once when the freeze starts
             if (en) CarryUpdate(en, Power.Blackout > 0, dt);
-            if (e && e.EverLit && Power.Level < 1f) OnceHint("power_half", "Machines run at half speed while the engine is cold");
+            // the old "half speed" cold hint is retired (Systems COLD step v01): the ice ring and the frost edge show the cost
         }
 
         // L4 hint under the objective: 1.5 s + 0.3 s per word, at least 3 s
@@ -160,10 +161,22 @@ namespace GrandEngine
             else if (Tutorial.Active) { string r = Tutorial.Shown13; line = r != "" ? r : Tutorial.Line; }
             else if (sh) { line = $"Stage {sh.index + 2}"; bar = Mathf.Clamp01(sh.Progress); barNum = $"{sh.quota:N0}"; } // lean HUD 12-06: "Stage 2" + bar + "2,000"
             else line = "";
-            if (Fight.On && !breach) line = ""; // lean HUD: a raid hides the objective (the key hint still shows)
+            string cold = ColdObjective(out float coldA, out bool coldTick); if (breach || Power.Dark) cold = null; // tutorial lines: a COLD step replaces Stage + bar
+            if (cold != null) { line = cold; bar = -1f; barNum = null; }
+            if (Fight.On && !breach && cold == null) line = ""; // lean HUD: a raid hides the objective (the key hint still shows); a COLD step waited its 10 s
             float a = RingState(EngineCore.I) == 3 || WindowOpen ? 150f / 255f : 1f; // frozen, or behind an open window: the objective goes quiet
             float x = 40 * s, y = 36 * s;
-            if (barNum != null && line != "" && !breach)
+            if (cold != null)
+            {
+                // tutorial lines sheet: tick 20,40-24,62; the line 26 px bold #ECECEC at x 36, centre y 51; no bar, no number
+                float k = s * 1080f / 960f, cy = 51f * k, ca = a * coldA;
+                var st = T9(26, Hex(0xECECEC, ca), true, TextAnchor.MiddleLeft);
+                float tw = st.CalcSize(new GUIContent(cold)).x;
+                Fill(new Rect(20f * k, 40f * k, 4f * k, 22f * k), A(coldTick ? Color.Lerp(CAccent, Color.white, 0.5f) : CAccent, ca));
+                Shadowed(new Rect(36f * k, cy - 16f * k, tw + 4f * k, 32f * k), cold, st);
+                y = 72f * k;
+            }
+            else if (barNum != null && line != "" && !breach)
             {
                 // Lean HUD build sheet v01 (px at 960 high): tick 20,40 4x22; "Stage N" 26 px bold at x 36, centre y 51;
                 // the bar 160x8 at the text end + 16; the stage goal 24 px after it
@@ -206,10 +219,11 @@ namespace GrandEngine
                 y += 30 * s;
             }
             y = Mathf.Max(y, 112 * s);
-            string hint = WindowOpen ? "" : !string.IsNullOrEmpty(Tutorial.HintNow) ? Tutorial.HintNow : oneHintT > 0 ? oneHint : ""; // lean windows: the hint hides behind a window
+            string th = Tutorial.IsPill(Tutorial.HintId) ? "" : Tutorial.HintNow; // the pill hints draw bottom centre (HudTutLines)
+            string hint = WindowOpen ? "" : !string.IsNullOrEmpty(th) ? th : oneHintT > 0 ? oneHint : ""; // lean windows: the hint hides behind a window
             if (hint != "")
             {
-                var st = Txt(18, A(CBone, 0.9f * Mathf.Clamp01(Tutorial.HintNow != "" ? 1f : oneHintT / 0.3f))); st.wordWrap = true; st.clipping = TextClipping.Clip;
+                var st = Txt(18, A(CBone, 0.9f * Mathf.Clamp01(!string.IsNullOrEmpty(th) ? 1f : oneHintT / 0.3f))); st.wordWrap = true; st.clipping = TextClipping.Clip;
                 float h = Mathf.Min(st.CalcHeight(new GUIContent(hint), 640 * s), 50 * s);
                 Shadowed(new Rect(70 * s, y, 640 * s, h), hint, st);
                 y += h + 6 * s;
