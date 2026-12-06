@@ -225,6 +225,49 @@ namespace GrandEngine.Tests
             finally { EngineCore.Clings = 0; Cleanup(); }
         }
 
+        // Going dark (M1 one page v03 section 6): dark drains the COLD timer x1.5 (stacking with a cling), a shot or a craft
+        // command relights, a down relights, StillFor counts time without moving
+        [Test]
+        public void GoingDark_DrainRelightAndStill()
+        {
+            try
+            {
+                var e = Engine();
+                e.Ignite();
+                Assert.IsTrue(e.Running);
+                float a = e.StageLeft; Run(1f); float plain = a - e.StageLeft;
+                Players.SetDark(0, true, "test");
+                Assert.IsTrue(Players.IsDark(0) && Players.AnyDark);
+                a = e.StageLeft; Run(1f);
+                Assert.AreEqual(plain * Knobs.Get("dark_cold_mult", 1.5f), a - e.StageLeft, 0.1f, "dark drains x1.5");
+                EngineCore.Clings = 1;
+                a = e.StageLeft; Run(1f);
+                Assert.AreEqual(plain * Knobs.Get("dark_cold_mult", 1.5f) * Knobs.Get("cling_cold_mult", 4f), a - e.StageLeft, 0.3f, "dark and a cling stack");
+                EngineCore.Clings = 2; // a Kindler on the Master and one on the Engine, and dark: never past cold_mult_cap
+                Set("cold_mult_cap", 5f);
+                Assert.AreEqual(5f, EngineCore.ColdDrain, 0.001f, "the cap holds the drain");
+                Set("cold_mult_cap", 6f);
+                Assert.LessOrEqual(EngineCore.ColdDrain, 6f, "x6 at most");
+                EngineCore.Clings = 0;
+                Assert.Greater(Players.StillFor(0), 1.5f, "standing still counts up");
+                Engineer.I.transform.position += new Vector3(1f, 0f, 0f); Run(0.1f);
+                Assert.Less(Players.StillFor(0), 0.2f, "a move resets it");
+                Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Lamp, a = 0 }).Ok, "the lamp command lights it");
+                Assert.IsFalse(Players.IsDark(0));
+                Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Lamp, a = 1 }).Ok, "the lamp command darkens it");
+                Assert.IsTrue(Players.IsDark(0));
+                Players.RelightOnForTest(new Cmd { kind = CmdKind.Craft, player = 0 });
+                Assert.IsFalse(Players.IsDark(0), "a craft relights");
+                Players.SetDark(0, true, "test");
+                Players.RelightOnForTest(new Cmd { kind = CmdKind.Shoot, player = 0 });
+                Assert.IsFalse(Players.IsDark(0), "a shot relights");
+                Players.SetDark(0, true, "test");
+                Players.Hurt(0, 9999f); Run(0.1f);
+                Assert.IsFalse(Players.AnyDark, "a down puts the lamp back on");
+            }
+            finally { EngineCore.Clings = 0; Players.Reset(); Cleanup(); }
+        }
+
         // Systems M1 v02 section 5: COLD and outside the heat ring costs cold_hurt_hps with no regen; by the engine you're safe
         [Test]
         public void Cold_HurtsOutsideTheRing()

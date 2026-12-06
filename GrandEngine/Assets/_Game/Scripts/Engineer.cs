@@ -111,6 +111,28 @@ namespace GrandEngine
             return e;
         }
 
+        // ---- going dark (M1 one page v03 section 6): L toggles the lamp; sprinting relights it (shots, bashes, crafts: Players)
+        void LampKeys()
+        {
+            if (In.Down(K.Lamp)) Cmds.Lamp(!Players.IsDark(id), id);
+            else if (Players.IsDark(id) && In.Held(K.Run) && In.Move().sqrMagnitude > 0.25f) Cmds.Lamp(false, id, 1);
+        }
+        Light lamp;
+        void LampView()
+        {
+            if (Knobs.GetI("lamp_on", 1) == 0) { if (lamp) lamp.enabled = false; return; }
+            if (!lamp)
+            {
+                lamp = new GameObject("Lamp").AddComponent<Light>();
+                lamp.transform.SetParent(transform, false); lamp.transform.localPosition = new Vector3(0f, 1.7f, 0.2f);
+                lamp.type = LightType.Point; lamp.shadows = LightShadows.None; lamp.color = new Color(1f, 0.86f, 0.62f);
+            }
+            bool dark = Players.IsDark(id);
+            lamp.enabled = !Dead;
+            lamp.range = dark ? Knobs.Get("dark_r_m", 4f) : Knobs.Get("lamp_r_m", 12f);
+            lamp.intensity = Knobs.Get("lamp_intensity", 1.5f) * (dark ? Knobs.Get("dark_intensity_frac", 0.35f) : 1f);
+        }
+
         // Rebirth pod: where the relic prints a new engineer.
         public static void MakePod()
         {
@@ -142,6 +164,7 @@ namespace GrandEngine
         void Update()
         {
             var p = P; // recode part 2: the host ticks the down timer, respawn and regen (Players.Tick); this follows it
+            LampView();
             if (p.life != seenLife) { seenLife = p.life; if (shownDead) Respawn(); }
             if (p.Dead)
             {
@@ -156,6 +179,7 @@ namespace GrandEngine
             RevLockTick();
             if (Fight.On && !RevLock && !Raider.KnockedDown(id) && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
             Move();
+            LampKeys();
             Act();
             EngineKeys();
         }
