@@ -931,7 +931,7 @@ namespace GrandEngine
         public static float EdgeDist(Vector3 p) => Mathf.Max(0f, Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) - EngineCore.Half);
         public static int Detonate(float radius)
         {
-            Sfx.Boom();
+            SimCues.Fire(Cue.Boom); // recode part 2: the sim raises a cue, the view (Sfx) plays it
             int n = 0;
             foreach (var b in Grid.all.ToArray())
             {

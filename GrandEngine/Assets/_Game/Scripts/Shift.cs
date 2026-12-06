@@ -59,7 +59,7 @@ namespace GrandEngine
             if (Modal) return;
             var eng = EngineCore.I;
             if (shipped < quota || (eng && eng.Running)) return;
-            Sfx.Stage();
+            SimCues.Fire(Cue.Stage);
             Telemetry.Log("stage_end", "index", index + 1, "shipped", shipped, "quota", quota, "researched", Tech.Done.Count, "charges", GameState.Catalysts, "integrity", GameState.Integrity);
             Telemetry.Log("stage_luck", "luck", Luck);
             Flash?.Invoke($"THE ENGINE WAKES  -  STAGE {index + 2}", new Color(0.4f, 1f, 0.6f)); // gift cut 12-04: no modal, play goes on
