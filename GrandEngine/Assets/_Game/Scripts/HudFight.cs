@@ -92,6 +92,8 @@ namespace GrandEngine
                     if (g.hp < g.MaxHp) Bar(new Rect(v.x - 18 * s, H - v.y + 10 * s, 36 * s, 4 * s), g.hp / g.MaxHp, FRed);
                 }
             }
+            // M0-3: the hit stop is an impact frame on this screen (a white flash), no longer a slowed world
+            if (Fight.StopLeft > 0f) Fill(new Rect(0, 0, W, H), new Color(1f, 1f, 1f, Mathf.Clamp01(Fight.StopLeft / Mathf.Max(0.01f, Knobs.Get("fight_hitstop_s", 0.05f))) * Knobs.Get("fight_hitstop_flash", 0.18f)));
             // crosshair and hit marker
             if (Fight.On && Fight.Blend > 0.7f)
             {

@@ -787,3 +787,5 @@ fight_push_w_ladle_s,270,"Coder 2 Push drill (Gym only, Final push v02): §2 the
 fight_push_whistle_brood,20,"Coder 2 Push drill (Gym only, Final push v02): §2 Swarf each Whistle (swarm master) brings, inside the cap"
 fight_push_whistle_m,8,"Coder 2 Push drill (Gym only, Final push v02): §2 Whistles plant this far past the engine wall (m)"
 fight_knocker_turret_scan_s,0.25,"Coder 2 Knocker v2 (Gym): how often a walking v2 looks for a turret to charge (s); was every sub-step"
+fight_hitstop_kick,0.12,"M0-3: the hit stop camera punch (view only)"
+fight_hitstop_flash,0.18,"M0-3: the hit stop white flash alpha at its start (view only; 0 = off)"
