@@ -34,6 +34,15 @@ namespace GrandEngine
     public class HudShots : MonoBehaviour
     {
         public static void Run() { if (Object.FindFirstObjectByType<HudShots>()) return; new GameObject("HudShots").AddComponent<HudShots>(); }
+        public static System.Action Done; // the run ended (all shots, or no world): HudShotsMenu leaves Play on it
+        bool restored = true; // nothing to put back until the run starts changing things
+        // the held sim and the overrides go back even if the run stops early (Play exits mid-run, a shot throws)
+        void Restore()
+        {
+            if (restored) return; restored = true;
+            HudShot.Clear(); HudShot.On = false; Hud.Open = null; Hud.InvOpen = Hud.TechOpen = false; Fight.On = fightWas;
+        }
+        void OnDestroy() { Restore(); var d = Done; Done = null; d?.Invoke(); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void FromArgs() { if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-hudshots") >= 0) Run(); }
 
@@ -46,9 +55,9 @@ namespace GrandEngine
             if (!hud) { Debug.LogError("HUDSHOTS: no world"); Destroy(gameObject); yield break; }
             string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playtest"));
             Directory.CreateDirectory(dir);
-            string stamp = System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm");
+            string stamp = System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm", System.Globalization.CultureInfo.InvariantCulture); // not the Thai year (2569) on PC1
             // the Driver off the lever, standing in the yard; then let the camera settle out of the rev view
-            Engineer.Seated = false; fightWas = Fight.On; Fight.On = false;
+            restored = false; Engineer.Seated = false; fightWas = Fight.On; Fight.On = false;
             Hud.Open = null; Hud.InvOpen = Hud.TechOpen = false;
             var en = Engineer.I; var cc = en.GetComponent<CharacterController>();
             if (cc) cc.enabled = false;
@@ -62,7 +71,7 @@ namespace GrandEngine
             {
                 HudShot.Clear(); Hud.Open = null; Hud.InvOpen = Hud.TechOpen = false; Fight.On = false;
                 HudShot.Prompt = ""; // clean shots: no key prompt unless the state has one
-                set();
+                try { set(); } catch (System.Exception ex) { Debug.LogError($"HUDSHOTS {name} could not be set: {ex.Message}"); continue; }
                 yield return new WaitForSecondsRealtime(0.7f);
                 yield return new WaitForEndOfFrame();
                 var tex = ScreenCapture.CaptureScreenshotAsTexture();
@@ -70,7 +79,7 @@ namespace GrandEngine
                 Debug.Log($"HUDSHOTS {name} {tex.width}x{tex.height}");
                 Destroy(tex); n++;
             }
-            HudShot.Clear(); HudShot.On = false; Hud.Open = null; Hud.InvOpen = Hud.TechOpen = false; Fight.On = fightWas;
+            Restore();
             Debug.Log($"HUDSHOTS DONE {n} shots");
             Destroy(gameObject);
         }

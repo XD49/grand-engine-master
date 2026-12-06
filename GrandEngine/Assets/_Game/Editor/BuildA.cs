@@ -29,7 +29,7 @@ namespace GrandEngine.EditorTools
         public static BuildResult Build(out string dir)
         {
             string repo = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
-            string sha = Git(repo, "rev-parse --short HEAD"), date = DateTime.Now.ToString("yyyy-MM-dd");
+            string sha = Git(repo, "rev-parse --short HEAD"), date = DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture); // PC1 runs a Thai calendar: 2569 without this
             string edits = Git(repo, "status --porcelain --untracked-files=no -- GrandEngine/Assets GrandEngine/ProjectSettings GrandEngine/Packages");
             bool dirty = edits != "" && edits != "nogit"; // local edits: the sha alone is not the whole build, the stamp says "+"
             string stamp = $"A {sha}{(dirty ? "+" : "")} {date}";

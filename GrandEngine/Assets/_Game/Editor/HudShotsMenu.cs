@@ -8,6 +8,8 @@ namespace GrandEngine.EditorTools
     // HUD shots (Lead 12-06): sets the Game view to a fixed 2048x960, enters Play and runs HudShots (one PNG per HUD/window/
     // tutorial state into reports/playtest/). Menu: Grand Engine/HUD shots (2048x960). From a script: HudShotsMenu.Run().
     // Already in Play: it sets the size and runs at once. The capture logs "HUDSHOTS at WxH": the size it really got.
+    // Lead 12-06 (PC1): when the shots end, Run() leaves Play mode, so the editor is back in Edit mode for the next test run (left in
+    // Play, a test run reset the statics under the live world and the console filled with NullReferenceExceptions).
     [InitializeOnLoad]
     public static class HudShotsMenu
     {
@@ -18,7 +20,7 @@ namespace GrandEngine.EditorTools
         public static void Run()
         {
             try { SetGameViewSize(); } catch (Exception ex) { Debug.LogWarning("HUDSHOTS: could not set the Game view size (" + ex.Message + "); capturing at the current size"); }
-            if (EditorApplication.isPlaying) { HudShots.Run(); return; }
+            if (EditorApplication.isPlaying) { Start(); return; }
             SessionState.SetBool(Pending, true);
             EditorApplication.isPlaying = true;
         }
@@ -27,6 +29,12 @@ namespace GrandEngine.EditorTools
         {
             if (s != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(Pending, false)) return;
             SessionState.SetBool(Pending, false);
+            Start();
+        }
+
+        static void Start()
+        {
+            HudShots.Done = () => EditorApplication.delayCall += () => { if (EditorApplication.isPlaying) { Debug.Log("HUDSHOTS: leaving Play mode"); EditorApplication.isPlaying = false; } };
             HudShots.Run();
         }
 

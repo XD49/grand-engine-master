@@ -32,7 +32,7 @@ namespace GrandEngine
             {
                 if (File.Exists(mark)) return;
                 PlayerPrefs.DeleteAll(); PlayerPrefs.Save();
-                File.WriteAllText(mark, $"{Text}\nfirst run {System.DateTime.Now:yyyy-MM-dd HH:mm:ss}: PlayerPrefs wiped (a fresh save). Delete this file to start fresh again.\n");
+                File.WriteAllText(mark, $"{Text}\nfirst run {System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)}: PlayerPrefs wiped (a fresh save). Delete this file to start fresh again.\n");
                 Debug.Log("BUILD A: first run, a fresh save");
             }
             catch (System.Exception e) { Debug.LogWarning("BUILD A: first-run marker failed: " + e.Message); }
