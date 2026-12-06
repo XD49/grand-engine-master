@@ -568,7 +568,8 @@ namespace GrandEngine.Tests
         }
 
         // M1-11 (Lead call 12-06): with the default knobs, tutorial step 1 asks for exactly the spilled pile, and the starting belts
-        // reach from the nearest ring-0 coal (a drill on the vein, out of any side) to an open south tray, on 20 L2 seeds.
+        // reach from the nearest ring-0 coal (a drill on the vein, out of any side) to an open south tray, on 20 L2 seeds
+        // (the guaranteed starter coal is placed in front of a south tray: Layout.ScatterRing, Lead call 12-06).
         // Belts for a run = the Manhattan gap from the vein's square to the tray tile, minus 1 (the drill's side to the tray's lip).
         [Test]
         public void M1_11_TutorialStart_PileGoalAndBeltsReachCoal()

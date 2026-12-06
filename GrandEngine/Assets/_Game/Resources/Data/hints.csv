@@ -1,5 +1,5 @@
 id,trigger,text,skip_if
-pile,no pickup for 20 s in step 1 (the pile glints; no text),,count:pickup>=30
+pile,no pickup for 20 s in step 1 (the pile glints; no text),,count:pickup>=18
 add_ore,coal only in the engine for 4 s in step 2,"Add ore: coal burns, ore becomes bars",step>2
 band,released too early twice in step 4,"Hold Q, press E when the needle is in the green",step>4
 cold,the engine goes cold the first time,Cold engine: the field runs at half speed,

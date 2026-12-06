@@ -675,7 +675,17 @@ namespace GrandEngine
                     if (others.Count > 0) types[types.Count - 1] = others[rng.Next(others.Count)];
                 }
                 foreach (var t in types) pool.Remove(t);
-                int got = ScatterCluster(rng, ring, types, size, degLo, degHi, dmin, dmax, RF(rng, rateLo, rateHi), maxAbsX, parent, placeAt);
+                // M1-11 (Lead call 12-06): the guaranteed starter coal sits in front of a south tray, so one drill joins the Engine
+                // with the starting belts (start_belts) on every seed. Only this cluster is steered; if no spot fits, it goes down as before.
+                System.Func<List<Vector2Int>, bool> fair = null;
+                if (guaranteed && ring == 0 && main == OreType.Coal && TraysOn)
+                {
+                    var trays = SouthTrayTiles(); int belts = Mathf.RoundToInt(P("start_belts"));
+                    if (trays.Count > 0) fair = vs => StarterRun(vs, size, trays) <= belts;
+                }
+                float rate = RF(rng, rateLo, rateHi);
+                int got = ScatterCluster(rng, ring, types, size, degLo, degHi, dmin, dmax, rate, maxAbsX, parent, placeAt, fair);
+                if (got == 0 && fair != null) { Debug.LogWarning("ore scatter: no fair spot for the starter coal; placed it anywhere in ring 0"); got = ScatterCluster(rng, ring, types, size, degLo, degHi, dmin, dmax, rate, maxAbsX, parent, placeAt); }
                 if (got == 0 && types.Count > 1) // no room for the whole cluster: the veins go down as singles
                 {
                     foreach (var t in types) if (Single(t)) { laid++; clusters++; }
@@ -688,7 +698,7 @@ namespace GrandEngine
         }
         // One cluster: a blob (each vein beside a random earlier one) or a strand (each vein past the last, the heading bending by
         // ore_strand_bend_deg). Spacing = the vein + 1 tile + 0..ore_vein_gap_max, at any angle. Tries many spots, keeps the widest gap.
-        static int ScatterCluster(System.Random rng, int ring, List<OreType> types, int size, float degLo, float degHi, float dmin, float dmax, float rate, float maxAbsX, Transform parent, System.Action<int, int, int, OreType, float, Transform, int> placeAt)
+        static int ScatterCluster(System.Random rng, int ring, List<OreType> types, int size, float degLo, float degHi, float dmin, float dmax, float rate, float maxAbsX, Transform parent, System.Action<int, int, int, OreType, float, Transform, int> placeAt, System.Func<List<Vector2Int>, bool> accept = null)
         {
             float want = Knobs.Get("ore_cluster_gap_r" + ring, 5f + ring), strandOdds = Knobs.Get("ore_strand_odds", 0.45f), bend = Knobs.Get("ore_strand_bend_deg", 35f) * Mathf.Deg2Rad;
             int gmax = Mathf.Max(0, Knobs.GetI("ore_vein_gap_max", 2));
@@ -727,6 +737,7 @@ namespace GrandEngine
                     x0 = Mathf.Min(x0, v.x); z0 = Mathf.Min(z0, v.y); x1 = Mathf.Max(x1, v.x + size); z1 = Mathf.Max(z1, v.y + size);
                 }
                 if (!fine) continue;
+                if (accept != null && !accept(veins)) continue;
                 var foot = new RectInt(x0, z0, x1 - x0, z1 - z0);
                 float g = 999f; foreach (var o in Patches) g = Mathf.Min(g, Gap(foot, o));
                 if (g < 2f) continue; // never touching another cluster
@@ -738,6 +749,26 @@ namespace GrandEngine
             for (int i = 0; i < best.Count; i++) placeAt(best[i].x, best[i].y, size, types[i], rate, parent, ring);
             Patches.Add(bestFoot);
             return Deposit.All.Count - before;
+        }
+
+        // M1-11: the open south face's split-tray mouth tiles (a belt pointing into one feeds the Engine)
+        public static List<Vector2Int> SouthTrayTiles()
+        {
+            var l = new List<Vector2Int>();
+            for (int x = -T - 2; x <= T + 2; x++) for (int z = -T - SplitDepth; z <= -T; z++) { var t = new Vector2Int(x, z); if (TrayTile(t, out _)) l.Add(t); }
+            return l;
+        }
+        // Belts for the shortest run from a drill on any of these veins (it drops out of any side) to a tray mouth, obstacles
+        // ignored: the Manhattan gap from the vein square to the mouth tile, minus 1
+        public static int StarterRun(List<Vector2Int> veins, int size, List<Vector2Int> trays)
+        {
+            int run = int.MaxValue;
+            foreach (var v in veins) foreach (var t in trays)
+            {
+                int dx = Mathf.Max(0, Mathf.Max(v.x - t.x, t.x - (v.x + size - 1))), dz = Mathf.Max(0, Mathf.Max(v.y - t.y, t.y - (v.y + size - 1)));
+                run = Mathf.Min(run, dx + dz - 1);
+            }
+            return run;
         }
 
         // R3 frozen ore (ld-court-r3): the same ring-0 slots turned 90/180/270 deg onto the E, N and W faces. Each is frozen
