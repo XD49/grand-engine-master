@@ -72,7 +72,7 @@ namespace GrandEngine
                 if (sh.over) { Note("ENGINE DARK: the run is over"); Finish(); return; }
                 return;
             }
-            Time.timeScale = E && (Continuous ? Engineer.Seated : E.Running) ? 1f : speed; // smelter: 1x only while stepped in to rev
+            Time.timeScale = (E && (Continuous ? Engineer.Seated : E.Running)) || onLane ? 1f : speed; // smelter: 1x only while stepped in to rev; 1x on the stairs (LaneStep)
             if (Tech.Done.Count != lastDone)
             {
                 foreach (var id in Tech.Done) if (!doneSeen.Contains(id)) { doneSeen.Add(id); Note($"RESEARCHED {id}"); }
@@ -135,7 +135,7 @@ namespace GrandEngine
         {
             if (Finished) return;
             Finished = true;
-            StopAllCoroutines(); In.FakeClear(); Time.timeScale = 1f;
+            StopAllCoroutines(); onLane = false; In.FakeClear(); Time.timeScale = 1f;
             var sh = Shift.I;
             Note($"BOT FIGHT: priority targets (Caller/ranged) {priorityPicks}, Swarmling turns {swarmTurns}, Swarm kills {Swarm.Kills}");
             if (Continuous) { forgedTotal = E.SmeltBars; Note($"SMELTER: ships {E.SmeltShips}, melts {E.SmeltMelts}, bars {E.SmeltBars}, coal {E.SmeltCoal}, cranks {cranks} ({(cranks > 0 ? crankTaps / cranks : 0)} taps, {(cranks > 0 ? crankSecs / cranks : 0):0} s each), stage now {E.Stage}"); }
@@ -1442,10 +1442,12 @@ namespace GrandEngine
             if (!Layout.IgniteOnDeck || Layout.AtLever(P)) yield break;
             Status = "up to the lever";
             var lv = Layout.LeverSouth; float sx = P.x >= 0 ? 1f : -1f, zs = -(EngineCore.Half - 0.95f); // the flights' centre line (stair_o -0.95)
-            yield return WalkTo(new Vector3(sx * 8f, 0, -(EngineCore.Half + 2f)), 0.5f);
-            yield return Step(new Vector3(sx * 8f, 0, zs), 0.3f);
-            yield return Step(new Vector3(sx * 2.3f, 0, zs), 0.3f);
-            yield return Step(new Vector3(lv.x, 0, lv.z - Knobs.Get("bot_lever_front_m", 1.1f)), 0.4f); // in front of the box (it faces out, south = -z)
+            Vector3 lane = new Vector3(sx * 8f, 0, -(EngineCore.Half + 2f)), foot = new Vector3(sx * 8f, 0, zs), top = new Vector3(sx * 2.3f, lv.y, zs); // y only matters to a timeout teleport (deck height up top)
+            yield return WalkTo(lane, 0.5f);
+            yield return LaneStep(lane, foot, 0.15f); // into the 1 m foot slot, straight
+            yield return LaneStep(foot, top, 0.25f);  // up the flight on its centre line to the landing
+            var front = new Vector3(lv.x, lv.y, lv.z - Knobs.Get("bot_lever_front_m", 1.1f));
+            yield return LaneStep(top, front, 0.4f); // in front of the box (it faces out, south = -z)
             // PC1 12-06: a stuck-walk teleport on the stairs lands at ground height, under the deck, where AtLever (deck height) refuses
             // every F tap (3 cranks of 90 s did nothing). Bot only: if the stairs failed, stand it on the deck in front of the lever.
             if (!Layout.AtLever(P))
@@ -1458,9 +1460,49 @@ namespace GrandEngine
         IEnumerator OffDeck()
         {
             float sx = P.x >= 0 ? 1f : -1f, zs = -(EngineCore.Half - 0.95f);
-            yield return Step(new Vector3(sx * 2.3f, 0, zs), 0.3f);
-            yield return Step(new Vector3(sx * 8f, 0, zs), 0.3f);
-            yield return Step(new Vector3(sx * 8f, 0, -(EngineCore.Half + 2f)), 0.5f);
+            Vector3 top = new Vector3(sx * 2.3f, Layout.LeverSouth.y, zs), foot = new Vector3(sx * 8f, 0, zs), lane = new Vector3(sx * 8f, 0, -(EngineCore.Half + 2f));
+            var at = P; at.y = 0;
+            yield return LaneStep(at, top, 0.25f);
+            yield return LaneStep(top, foot, 0.15f);
+            yield return LaneStep(foot, lane, 0.5f);
+        }
+
+        // The stairs (LD v08 COL_): a flight is a 1.08 m lane between rails (dist 22.01..23.09 on the south face), treads 0.25 m,
+        // risers 0.195 m, and the foot is a 1 m slot in the engine. Step's free steering stalled there (bot60 runs: stuck walking to
+        // (2.30, 0, -22.55), teleported): its radial stop let the bot turn in up to 0.3 m off the centre line (the walker has 0.19 m
+        // either side), its 75 deg sidesteps drove into the rails, and at the bot's 4x a frame's move (0.3-0.6 m at 30-60 fps)
+        // is longer than a tread, past what the controller's 0.35 m step offset climbs in one Move. So on a lane: 1x (Update),
+        // steer at a point 0.8 m ahead on the line a-b (pulls back to the centre), no sidesteps, done when past b along the line.
+        bool onLane;
+        IEnumerator LaneStep(Vector3 a, Vector3 b, float stop)
+        {
+            onLane = true; Time.timeScale = 1f;
+            var ab = b - a; ab.y = 0; float len = ab.magnitude; var u = len > 1e-3f ? ab / len : Vector3.zero;
+            float started = Time.time, lastCheck = Time.time, lastAlong = float.MinValue; bool stallNoted = false;
+            while (true)
+            {
+                if (En.Dead) { In.FakeMove = Vector2.zero; yield return null; continue; }
+                var ap = P - a; ap.y = 0; float along = Vector3.Dot(ap, u);
+                var d = b - P; d.y = 0;
+                if (along >= len - stop || d.magnitude <= stop) break;
+                var aim = a + u * Mathf.Clamp(along + 0.8f, 0f, len); var dir = aim - P; dir.y = 0;
+                if (dir.sqrMagnitude < 1e-4f) dir = u;
+                if (Time.time - lastCheck > 1.5f)
+                {
+                    if (along - lastAlong < 0.3f && !stallNoted) { stallNoted = true; Note($"stalled on the stair lane at ({P.x:0.00}, {P.y:0.00}, {P.z:0.00}) going to {b}"); }
+                    lastAlong = along; lastCheck = Time.time;
+                }
+                if (Time.time - started > 30f)
+                {
+                    var cc = En.GetComponent<CharacterController>(); cc.enabled = false;
+                    En.transform.position = b - u * stop * 0.8f + Vector3.up * 0.1f; cc.enabled = true;
+                    teleports++; Note($"stuck walking to {b}, teleported");
+                    break;
+                }
+                In.FakeMove = ToInput(dir.normalized);
+                yield return null;
+            }
+            In.FakeMove = Vector2.zero; onLane = false;
         }
 
         public static List<Vector3> RouteAroundEngine(Vector3 from, Vector3 to)
