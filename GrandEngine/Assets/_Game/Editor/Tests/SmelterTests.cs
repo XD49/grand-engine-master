@@ -368,6 +368,42 @@ namespace GrandEngine.Tests
             finally { CloseSouth(); if (dep) { Deposit.All.Remove(dep); Object.DestroyImmediate(dep.gameObject); } Grid.Clear(); Cleanup(); }
         }
 
+        // dead-save audit (Lead 12-06): at full freeze with an empty chamber, each open side has a spot where the Driver reaches a
+        // coal mouth and the hand put of ignite_min_load coal goes in (the crank's need is met); a closed side's mouths take nothing.
+        [Test]
+        public void WarmRing_HandFeedAtFreeze_EachOpenSide()
+        {
+            try
+            {
+                for (int s = 0; s < 4; s++)
+                {
+                    openSaved = openSaved ?? (bool[])Fight.Open.Clone();
+                    System.Array.Clear(Fight.Open, 0, 4); Fight.Open[s] = true;
+                    var e = Engine(); GoCold(e);
+                    Set("ignite_min_load", 8f); Set("pack_cap", 0f);
+                    Power.WarmR = EngineCore.Half; Run(Sim.Dt);
+                    e.contents.Clear();
+                    Assert.IsTrue(Power.Frozen, $"side {s}: full freeze");
+                    var en = Engineer.I;
+                    for (int i = 0; i < 8; i++) en.Add(OreType.Coal);
+                    var rot = LayoutModels.FaceRot(s); Vector3 spot = default; bool found = false;
+                    for (float z = -1f; z <= 6f && !found; z += 0.5f)
+                        for (float x = -EngineCore.Half; x <= EngineCore.Half && !found; x += 0.5f)
+                        { var q = rot * new Vector3(x, 0f, -(EngineCore.Half + z)); if (Cmds.InReachOf(e.Dock, q) && Layout.HandFeedOk(q, OreType.Coal)) { spot = q; found = true; } }
+                    Assert.IsTrue(found, $"side {s}: a spot where the Driver reaches a coal mouth");
+                    var shut = LayoutModels.FaceRot((s + 2) % 4) * Quaternion.Inverse(rot) * spot; // the same spot on the opposite (closed) face
+                    Assert.IsFalse(Layout.HandFeedOk(shut, OreType.Coal), $"side {s}: the closed opposite face takes no hand feed");
+                    en.transform.position = spot;
+                    Assert.IsTrue(e.HandAccepts(OreType.Coal), $"side {s}: at full freeze the chamber takes a hand feed");
+                    Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Put, id = e.Dock.id, a = (int)OreType.Coal, b = 8, dir = (int)Via.Hand }).Ok, $"side {s}: the hand put");
+                    Assert.AreEqual(8, e.Count, $"side {s}: 8 coal in the chamber");
+                    Assert.AreEqual(0, e.ZeroNeed, $"side {s}: the crank's coal need is met");
+                    Cleanup();
+                }
+            }
+            finally { CloseSouth(); Grid.Clear(); Cleanup(); }
+        }
+
         // 12-06 UI bug fix: the smelter stays lit, so the burn HUD keys off "at the lever" (seated), not Running
         [Test]
         public void Hud_AtLeverOnly()
