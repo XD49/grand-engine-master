@@ -47,19 +47,19 @@ The patch sizes and the map size are guesses. The amount per tile sets when the 
 | Stone smelter | 5 stone | 0.5 s | [data] |
 | Burner drill | 3 gears + 3 iron bars + 1 stone smelter | 2 s | [data] |
 | Burner arm | 1 gear + 1 iron bar | - | [data] |
-| Gear | 2 iron bars | 0.5 s | [memory] |
-| Belt | 1 iron bar + 1 gear, makes 2 | 0.5 s | [memory] |
-| Copper wire | 1 copper bar, makes 2 | 0.5 s | [memory] |
-| Control plate | 1 iron bar + 3 copper wire | 6 s | [memory] |
-| Arm (heat-fed) | 1 control plate + 1 gear + 1 iron bar | 0.5 s | [memory] |
-| Lab | 10 control plates + 10 gears + 4 belts | 2 s | [memory] |
-| Fitter 1 | 3 control plates + 5 gears + 9 iron bars | 0.5 s | [memory] |
-| Underground belt | 10 iron bars + 5 belts, makes 2 | 1 s | [memory] |
-| Splitter | 5 control plates + 5 iron bars + 4 belts | 1 s | [memory] |
-| Heat-fed drill | 3 control plates + 5 gears + 10 iron bars | 2 s | [memory] |
-| Turret | 10 copper bars + 10 gears + 20 iron bars | 8 s | [memory] |
-| Wall | 5 bricks | 0.5 s | [memory] |
-| Clip | 4 iron bars | 1 s | [memory] |
+| Gear | 2 iron bars | 0.5 s | [checked 7 Dec] |
+| Belt | 1 iron bar + 1 gear, makes 2 | 0.5 s | [checked 7 Dec] |
+| Copper wire | 1 copper bar, makes 2 | 0.5 s | [checked 7 Dec] |
+| Control plate | 1 iron bar + 3 copper wire | 0.5 s | [checked 7 Dec: was 6 s from memory, the game data says 0.5 s] |
+| Arm (heat-fed) | 1 control plate + 1 gear + 1 iron bar | 0.5 s | [checked 7 Dec] |
+| Lab | 10 control plates + 10 gears + 4 belts | 2 s | [checked 7 Dec] |
+| Fitter 1 | 3 control plates + 5 gears + 9 iron bars | 0.5 s | [checked 7 Dec] |
+| Underground belt | 10 iron bars + 5 belts, makes 2 | 1 s | [checked 7 Dec] |
+| Splitter | 5 control plates + 5 iron bars + 4 belts | 1 s | [checked 7 Dec] |
+| Heat-fed drill | 3 control plates + 5 gears + 10 iron bars | 2 s | [checked 7 Dec] |
+| Turret | 10 copper bars + 10 gears + 20 iron bars | 8 s | [checked 7 Dec] |
+| Wall | 5 bricks | 0.5 s | [checked 7 Dec] |
+| Clip | 4 iron bars | 1 s | [checked 7 Dec] |
 | First study pack | 1 copper bar + 1 gear | 5 s | [data] |
 
 ## 3. Unlocks and research
@@ -115,7 +115,7 @@ The last line is the one to watch. Ten Taps must be more than Milestone 1 can us
 **When the first raid comes is not a number we set any more.** It falls out of how fast you build and how far the Sump is. My guess is minutes 12 to 20 for a normal start. If the first bot runs show it far outside that, the distance of the Sump is the dial to turn.
 
 ## 6. What I am unsure of
-- Every [memory] line must be checked against the Factorio wiki before it reaches a coder. A reviewer chat can do that cheaply.
+- Recipes in the crafting table were checked on 7 Dec against Factorio's own recipe data (wube/factorio-data, base/prototypes/recipe.lua). One was wrong: the control plate takes 0.5 s, not 6 s. Also from that file: the first study pack is 1 copper bar + 1 gear, 5 s; a burner drill is 3 gears + 1 stone smelter + 3 iron bars, 2 s; a burner arm is 1 iron bar + 1 gear; a stone smelter is 5 stone. The other [memory] lines (hand mining speed, burner drill size, heat needs, coal energy) are still unchecked.
 - Factorio's player walks about 9 tiles a second and its belts move about 1.9. Our third-person run is slower. Distances that feel fine from above may feel long on foot, so ore may need to sit closer to the Engine than it does in Factorio.
 - The free ring and the Tap places are guesses.
 
