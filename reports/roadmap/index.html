@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grand Engine Master Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one phone-width column; a vertical milestone track is the spine, "you are here" marked on it. */
+:root{
+  --bg:#eef0f2; --panel:#ffffff; --ink:#1c2329; --muted:#5b6770; --line:#cfd5da;
+  --accent:#b8640f; --accent-soft:#f6e6d2;
+  --done:#2f7d53; --now:#b8640f; --later:#7b8791; --bad:#b3392f;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#14191d; --panel:#1d252b; --ink:#e6eaed; --muted:#9aa6af; --line:#35414a;
+    --accent:#f0a24a; --accent-soft:#3a2c1a;
+    --done:#6cc496; --now:#f0a24a; --later:#8c98a1; --bad:#ef8076;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#14191d; --panel:#1d252b; --ink:#e6eaed; --muted:#9aa6af; --line:#35414a;
+  --accent:#f0a24a; --accent-soft:#3a2c1a;
+  --done:#6cc496; --now:#f0a24a; --later:#8c98a1; --bad:#ef8076;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:40px;font-weight:700;letter-spacing:.01em}
+h2{font-size:28px;font-weight:600;padding-top:6px;border-top:3px solid var(--ink)}
+h3{font-size:22px;font-weight:600}
+p{margin:0}
+ul,ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+section{display:flex;flex-direction:column;gap:14px}
+.sub{color:var(--muted)}
+.banner{background:var(--accent-soft);border-left:5px solid var(--accent);padding:12px 14px;border-radius:4px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{font-family:var(--display);font-size:18px;font-weight:600;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:4px}
+nav a:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chip{display:inline-block;font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.05em;text-transform:uppercase;padding:1px 8px;border-radius:3px;border:1.5px solid currentColor;white-space:nowrap}
+.done{color:var(--done)} .now{color:var(--now)} .later{color:var(--later)} .bad{color:var(--bad)}
+.track{display:flex;flex-direction:column;gap:0;border-left:4px solid var(--line);margin-left:10px}
+.ms{position:relative;padding:0 0 18px 20px;display:flex;flex-direction:column;gap:6px}
+.ms::before{content:"";position:absolute;left:-12px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--panel);border:4px solid var(--later)}
+.ms.is-done::before{border-color:var(--done);background:var(--done)}
+.ms.is-now::before{border-color:var(--now);background:var(--now);box-shadow:0 0 0 5px var(--accent-soft)}
+.ms .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.ms .n{font-family:var(--display);font-weight:700;font-size:22px;color:var(--muted)}
+.q{font-style:italic}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;font-size:16px}
+.kv b{font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;min-width:520px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-family:var(--display);font-size:16px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.steps{counter-reset:s;list-style:none;padding:0;gap:8px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+.steps li::before{content:counter(s);font-family:var(--display);font-weight:700;font-size:22px;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+footer{color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+
+<header style="display:flex;flex-direction:column;gap:10px">
+  <p class="chip now" style="align-self:flex-start">Proposed · waits for your yes</p>
+  <h1>Grand Engine Master: the whole roadmap</h1>
+  <p class="sub">Written by the Lead, Sunday 6 December 2026. Version 1. Nothing here is being built until you say yes.</p>
+  <nav aria-label="Sections">
+    <a href="#rule">1 The rule</a>
+    <a href="#game">2 Whole game</a>
+    <a href="#milestones">3 Milestones</a>
+    <a href="#m1">4 Milestone 1</a>
+    <a href="#now">5 Where we are</a>
+    <a href="#ask">6 Your calls</a>
+    <a href="#wrong">7 What went wrong</a>
+  </nav>
+</header>
+
+<section id="rule">
+  <h2>1. The rule for every milestone</h2>
+  <p>A milestone is <b>one new kind of fun</b> that we do not yet know is fun. We build it on top of things you already played and called fun. So each milestone ends with you playing, never with a list of finished features.</p>
+  <ol class="steps">
+    <li><span><b>Lock it on paper.</b> One page with pictures: what you do, minute by minute. You say yes.</span></li>
+    <li><span><b>Build it in grey boxes.</b> No art yet. Every merge gets QA and a bot run.</span></li>
+    <li><span><b>You play it.</b> 15 to 30 minutes. You answer one question: is the new part fun?</span></li>
+    <li><span><b>Fun?</b> Yes: polish it and lock it. No: we rework it or cut it. We do not start the next milestone on top of something that is not fun.</span></li>
+    <li><span><b>Check the old fun.</b> The earlier milestones still play well with the new part added.</span></li>
+  </ol>
+  <p class="banner">A milestone is smaller than a Side. Side 1 alone is three milestones.</p>
+</section>
+
+<section id="game">
+  <h2>2. The whole game on one screen</h2>
+  <p>You are alone in a frozen, dead world. You wake an ancient Engine, feed it, and defend it. The world wants it dark again. After 16 to 24 hours you wake the whole Grand Engine, and learn that the map itself is the Engine.</p>
+  <div class="tw"><table>
+    <tr><th>Part</th><th>Hours</th><th>What you do</th><th>New fun</th></tr>
+    <tr><td><b>Opening</b></td><td>0:00–0:28</td><td>Walk a dead forest, hide from lamps, find the ruin, crank the Engine awake. No words.</td><td>Dread, then wonder</td></tr>
+    <tr><td><b>Side 1</b><br>Factory + raids</td><td>to ~4:30</td><td>Feed and rev the Engine. Build the yard. Hold raids that grow. Mend a stall. Then you run out of Graphite.</td><td>Keep it alive</td></tr>
+    <tr><td><b>Side 2</b><br>+ Expedition</td><td>to ~11:00</td><td>Go out into the cold for what Home lacks. Three first trips, then outposts, then a Titan you can hurt but not kill.</td><td>Terror outside</td></tr>
+    <tr><td><b>Side 3</b><br>+ Distance</td><td>to ~17:00</td><td>The Hands build your blueprints. Trains and a gun wagon. The swarm chases your train. You kill the Titan.</td><td>Mastery of distance</td></tr>
+    <tr><td><b>Side 4</b><br>All of it</td><td>to ~23:15</td><td>Four arm ends, any order. The Deep, alone, by gun wagon. The world closes in after each one.</td><td>A shrinking world</td></tr>
+    <tr><td><b>The Turnover</b></td><td>15 min</td><td>Your final push: 6 minutes of output while seven waves pull you off the lever. Rev into the red.</td><td>The peak</td></tr>
+    <tr><td><b>Ending</b></td><td>5 min</td><td>The beam. The world's pistons rise. The ground turns. Zoom out: the Engine is the map. Then the game stays open.</td><td>Awe, unease</td></tr>
+  </table></div>
+  <p class="sub">Rules that hold everywhere: hard survival, fully alone, no markers, no scripted bosses, third person, Silent Hill tone. Source: Storyline v07.</p>
+</section>
+
+<section id="milestones">
+  <h2>3. The milestones</h2>
+  <p>Each one adds one new fun. The question in italics is what you answer when you play it.</p>
+  <div class="track">
+
+    <div class="ms is-done">
+      <div class="head"><span class="n">M0</span><h3>Foundation</h3><span class="chip done">Almost done</span></div>
+      <p>The recode and third person as the main view. Both are in the game.</p>
+      <p class="sub">Left: you play third person once and say yes. A code clean-up runs in the background.</p>
+    </div>
+
+    <div class="ms is-now">
+      <div class="head"><span class="n">M1</span><h3>The core loop</h3><span class="chip now">You are here</span></div>
+      <p>Wake the Engine, feed it, rev it, build a small yard, hold the first raids. One session of 30 to 45 minutes. No expedition.</p>
+      <p class="q">Is keeping the Engine alive and holding a raid fun, and do I want the next raid?</p>
+      <p class="sub">Story time 0:28 to about 1:30. Details in section 4.</p>
+    </div>
+
+    <div class="ms">
+      <div class="head"><span class="n">M2</span><h3>The long yard</h3><span class="chip later">Next</span></div>
+      <p>The rest of Side 1: the full machine chain up to the Flywheel, the long raid, the stall, the heat trap, saving the game.</p>
+      <p class="q">Does it stay fun for four hours? Do I want the next machine?</p>
+    </div>
+
+    <div class="ms">
+      <div class="head"><span class="n">M3</span><h3>The opening</h3><span class="chip later">Later</span></div>
+      <p>The wordless first 28 minutes: the dead forest, hiding from the lamps, the flask, cranking the Engine awake.</p>
+      <p class="q">Does a new player understand it and feel it with no words?</p>
+      <p class="sub">This one needs your art. It can move later if you prefer.</p>
+    </div>
+
+    <div class="ms">
+      <div class="head"><span class="n">M4</span><h3>Going out</h3><span class="chip later">Later</span></div>
+      <p>The three first trips: Graphite by hand, the first Knockers, the first outpost. Compass, your own pins, the cold outside. Needs a map of about 1 km.</p>
+      <p class="q">Is leaving Home scary and worth it?</p>
+    </div>
+
+    <div class="ms">
+      <div class="head"><span class="n">M5</span><h3>Holding ground</h3><span class="chip later">Later</span></div>
+      <p>Outposts, raids on them while you are away, the trolley, the Whistle with its swarm, the Stokers. The 3 to 5 km world.</p>
+      <p class="q">Is owning ground far from Home fun, and does losing an outpost hurt in a good way?</p>
+    </div>
+
+    <div class="ms">
+      <div class="head"><span class="n">M6</span><h3>The Titan</h3><span class="chip later">Later</span></div>
+      <p>The Founder stands up. Old Knockers. The first Hand. This closes Side 2.</p>
+      <p class="q">Is fighting something that big fun when you cannot kill it yet?</p>
+    </div>
+
+    <div class="ms">
+      <div class="head"><span class="n">M7</span><h3>Distance</h3><span class="chip later">Later</span></div>
+      <p>The Hands build your blueprints. Trains, the gun wagon, the swarm chasing the train, the Throw and the Pull. Side 3.</p>
+      <p class="q">Is running a line across the world fun, and is the train fight fun?</p>
+    </div>
+
+    <div class="ms">
+      <div class="head"><span class="n">M8</span><h3>The four ends and the Deep</h3><span class="chip later">Later</span></div>
+      <p>Four arm ends, each played differently. The Deep by gun wagon. The world closes in. Side 4.</p>
+      <p class="q">Does each end feel different, and does the pressure build?</p>
+    </div>
+
+    <div class="ms">
+      <div class="head"><span class="n">M9</span><h3>The Turnover and the ending</h3><span class="chip later">Later</span></div>
+      <p>Your final push and your ending.</p>
+      <p class="q">Is this the peak of the whole game?</p>
+      <p class="sub">We test its fight early in the Fight Gym (the push drill), long before this milestone.</p>
+    </div>
+
+    <div class="ms" style="padding-bottom:0">
+      <div class="head"><span class="n">M10</span><h3>Co-op and release polish</h3><span class="chip later">Later</span></div>
+      <p>Two to four players, then the last polish. The code is already kept ready for co-op. Where this sits in the order is your call.</p>
+    </div>
+  </div>
+</section>
+
+<section id="m1">
+  <h2>4. Milestone 1, revised</h2>
+  <p>Milestone 1 is the first fun loop of Side 1 only. It was written on 4 December, before the whole-game design. This is how it changes.</p>
+  <div class="card">
+    <div class="kv">
+      <b>You do</b><span>Light the Engine. Feed it coal and ore. Rev and shift for bars. Place drills, belts, walls, a turret. A raid comes. Hold it. Repair. The next raid is harder.</span>
+      <b>Done when</b><span>You play 30 minutes and say: this is fun, I want another raid.</span>
+      <b>Not in it</b><span>The opening, expedition, the Flywheel chain, saving, the big map, final art.</span>
+    </div>
+  </div>
+  <div class="two">
+    <div class="card"><h3>Stays</h3>
+      <ul><li>The 11 buildings, with the turret</li><li>The pistol and crafted clips</li><li>The Open Bore Engine, rev and shift</li><li>The hand crank and the stall</li><li>The Gasket wall and smoke-front raids</li><li>The first 10 minutes as a tutorial</li><li>Today's 240 m map</li></ul></div>
+    <div class="card"><h3>Changes</h3>
+      <ul><li>The Glowplug becomes the <b>Kindler</b></li><li>Raid roster follows the story: Siphons, a Kindler pair, a small Swarf pack; then Kindler packs</li><li>Raids get harder, not earlier. No gifts, no mercy rules</li><li>The HUD shows 3 or 4 things per moment</li><li>You are fully alone: no text about other people</li><li>Omens and luck are cut from the code</li></ul></div>
+    <div class="card"><h3>New, or to check</h3>
+      <ul><li>The COLD timer and breaking a Kindler's cling</li><li>Heat sets the build area</li><li>Going dark to hide</li><li>Crank and stall-restart sounds</li></ul>
+      <p class="sub">I have not yet confirmed which of these exist in code. That check is step one after your yes.</p></div>
+    <div class="card"><h3>Moves to later</h3>
+      <ul><li>Knocker, Whistle and Stoker in raids (they exist in code; the story brings them in Side 2). They stay in the Fight Gym.</li><li>Flywheel, Recuperator, the long raid: Milestone 2</li><li>The opening: Milestone 3</li></ul></div>
+  </div>
+</section>
+
+<section id="now">
+  <h2>5. Where we are now</h2>
+  <p>Every Milestone 1 feature runs in the game in grey boxes. What is missing is the tuning, the lean HUD, the sounds, and above all your playtest.</p>
+  <div class="tw"><table>
+    <tr><th>Work for Milestone 1</th><th>Who</th><th>State</th></tr>
+    <tr><td>Play third person, say yes (closes M0)</td><td>You</td><td><span class="chip now">Waits for you</span></td></tr>
+    <tr><td>Check what the code has against section 4</td><td>Coder 1</td><td><span class="chip later">After your yes</span></td></tr>
+    <tr><td>Rev gauge place and less HUD information</td><td>You, then Coder 1</td><td><span class="chip now">2 cards open</span></td></tr>
+    <tr><td>Raids harder, not earlier; gifts cut</td><td>Systems, then Coder</td><td><span class="chip now">Paper ready, not reviewed</span></td></tr>
+    <tr><td>Kindler rename and story raid roster</td><td>Coder 2</td><td><span class="chip later">After your yes</span></td></tr>
+    <tr><td>Fight feel: the push drill in the Gym</td><td>Coder 2, QA</td><td><span class="chip now">Built, waits for QA</span></td></tr>
+    <tr><td>Sounds: gun, hits, build, crank</td><td>Sound, you pick</td><td><span class="chip now">A/B takes wait for your pick</span></td></tr>
+    <tr><td>Pack, trays, knockdown rule</td><td>Coder 1</td><td><span class="chip done">In the game</span></td></tr>
+    <tr><td>Playtest A, fix, playtest B, polish, your verdict</td><td>You + all</td><td><span class="chip later">After the rows above</span></td></tr>
+    <tr><td>Engine and enemy art</td><td>You lead</td><td><span class="chip later">After the fun verdict</span></td></tr>
+  </table></div>
+</section>
+
+<section id="ask">
+  <h2>6. Your calls</h2>
+  <p>Five answers unlock the work. My lean is marked.</p>
+  <ol>
+    <li><b>Is the milestone cut in section 3 right?</b> Lean: yes, and we adjust the later ones as we learn.</li>
+    <li><b>Milestone 1 raid roster.</b> Only Siphon, Kindler and Swarf, as the story says, with Knocker, Whistle and Stoker kept for later? Lean: yes, so each later milestone has a new enemy to bring.</li>
+    <li><b>The first raid at about 12 minutes:</b> counted from the Engine waking, or from the first second of the game? Lean: from the waking.</li>
+    <li><b>Art in Milestone 1.</b> Do you judge the fun in grey boxes first, with your art after? Lean: yes.</li>
+    <li><b>QA without your yes.</b> One standing yes on the laptop, so QA runs on every merge by itself.</li>
+  </ol>
+  <p class="sub">The two HUD cards on the Approval Board stay open as they are.</p>
+</section>
+
+<section id="wrong">
+  <h2>7. What went wrong, and the fix</h2>
+  <div class="card">
+    <p><span class="chip bad">6 Dec</span> The Lead treated the story document as the roadmap and never turned it into milestones. The studio sat idle from 03:30 to 12:15, then restarted on the old 4 December plan.</p>
+    <p><b>Fix:</b> this page is the one roadmap. The Lead updates it when a state changes. No department starts work that is not on this page.</p>
+  </div>
+  <div class="card">
+    <p><span class="chip bad">3 times</span> QA on the laptop stopped and waited for your yes.</p>
+    <p><b>Fix:</b> call 5 above.</p>
+  </div>
+</section>
+
+<footer>Sources: Storyline v07, Enemy bible v01, Final push v02, ROADMAP.md, the 6 December session log. File: reports/roadmap/index.html.</footer>
+</main>
+</body>
+</html>
