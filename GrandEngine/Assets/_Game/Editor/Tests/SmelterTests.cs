@@ -627,5 +627,30 @@ namespace GrandEngine.Tests
             }
             finally { Cleanup(); }
         }
+
+        // Lead call 12-06: a stage ends on the ship that crosses the quota even while the Engine runs; the next stage starts, overflow dropped
+        [Test]
+        public void Stage_EndsOnTheShipPastQuota_WhileRunning()
+        {
+            var old = global::GrandEngine.Shift.I; global::GrandEngine.Shift sh = null;
+            try
+            {
+                var e = Engine();
+                e.Ignite();
+                Assert.IsTrue(e.Running);
+                sh = global::GrandEngine.Shift.Make(); long q = sh.quota;
+                sh.Shipped(q - 1);
+                Assert.IsFalse(sh.CheckStageEnd(), "short of the quota: no stage end");
+                sh.Shipped(q * 3);
+                Assert.IsTrue(e.Running, "still running");
+                Assert.IsTrue(sh.CheckStageEnd(), "the ship past the quota ends the stage, running or not");
+                Assert.GreaterOrEqual(sh.LastRunS, 0f, "stage_end carries run_s");
+                Assert.AreEqual(1, sh.index, "stage 2 starts");
+                Assert.AreEqual(0, sh.shipped, "the overflow is dropped");
+                Assert.Greater(sh.quota, q, "the next quota is bigger");
+                Assert.IsFalse(sh.CheckStageEnd(), "one stage at a time");
+            }
+            finally { if (sh) Object.DestroyImmediate(sh.gameObject); global::GrandEngine.Shift.I = old; Cleanup(); }
+        }
     }
 }
