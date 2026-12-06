@@ -27,7 +27,7 @@ namespace GrandEngine
 
         public bool brute, breach, fleeing, biter, raider;
         public bool hunter; // #36: the hunter (working name Glowplug): wants the Driver, never ore or buildings
-        int hState; float hT; Vector3 hFrom, hTo; bool hHit; float orbitDir = 1f; // 0 circle, 1 tell, 2 leap, 3 stuck, 4 dash
+        int hState; float hT; Vector3 hFrom, hTo; bool hHit; float orbitDir = 1f; // 0 circle, 1 tell, 2 leap, 3 stuck, 4 dash, 5 cling (player), 6 cling (engine), 7 to the engine
         float dashCd, dashT; Vector3 dashTo; // fight gap 2: the hunter's dash (flank in / jink on the circle)
         public bool stray; // retune 2: with stray_biters 0, a stray never goes for the Driver (it wants buffers and spills)
         bool Calm => stray && Knobs.GetI("stray_biters", 0) == 0;
@@ -77,6 +77,12 @@ namespace GrandEngine
         public bool Winding => winding;
         public void Smash() { if (winding) smashHit = true; } // the Knocker A smash clip's hit frame (via the view)
         public bool Pouncing => hState == 1 || hState == 2;
+        // M1-08 the Kindler (lead-enemy-attacks-v01): clings to the Master (drains them) or to the Engine (the COLD timer x4)
+        public bool Clinging => hState == 5 || hState == 6;
+        public bool OnEngine => hState == 6;
+        public Engineer clingOn; // the player it hangs on
+        static int clingsSet;
+        public static int ClingsNow() { int n = 0; foreach (var r in All) if (!r.dead && r.Clinging) n++; return n; }
         public bool Stuck => hState == 3;
 
         public Raider(Vector3 at, int side, bool brute, bool breach, bool hunter)
@@ -92,7 +98,7 @@ namespace GrandEngine
         // ---------------- the sim step (Sim.Step calls this once per fixed step) ----------------
         public static void StepAll(float dt)
         {
-            if (All.Count == 0) { StepMs = 0f; RangedShells.Step(dt); return; }
+            if (All.Count == 0) { StepMs = 0f; if (clingsSet > 0) EngineCore.Clings = clingsSet = 0; RangedShells.Step(dt); return; } // M1-08: clear only a count this step wrote
             var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             // the brain runs at fight_raider_hz (60) inside each sim step: its timers (wind-ups, tells, think) were tuned
             // per frame, and at the sim's 20 Hz every state change rounded up to 50 ms (a Siphon's strike cycle ran ~0.15 s long)
@@ -113,6 +119,7 @@ namespace GrandEngine
                     var r = All[i];
                     if (!r.dead && r.view != null) r.Tick(sdt);
                 }
+            EngineCore.Clings = clingsSet = ClingsNow(); // M1-08: Systems M1 v02 s5, the COLD timer drains x cling_cold_mult while any Kindler clings
             StepMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
         }
 
@@ -179,7 +186,7 @@ namespace GrandEngine
                 if (!brute) backT = Knobs.Get("fight_siphon_backoff_s", 1.2f);
                 return;
             }
-            if (playerOk && pd < reachM && (!Calm || Angry))
+            if (playerOk && pd < reachM && (!Calm || Angry) && (brute || !Thief))
             {
                 Face(en.transform.position);
                 if (actT <= 0)
@@ -197,6 +204,15 @@ namespace GrandEngine
             }
             if (fleeing)
             {
+                // M1-08 (lead-enemy-attacks-v01): cornered with a full sack, a Siphon swings its claws once, then runs
+                if (!brute && Thief && !clawed && loot.Count >= Cap && playerOk && pd < Knobs.Get("fight_siphon_corner_m", 1.6f)
+                    && Vector3.Dot(Flat(home - p).normalized, Flat(en.transform.position - p).normalized) > 0.3f)
+                {
+                    clawed = true; Face(en.transform.position);
+                    windS = windT = Knobs.Get("fight_siphon_windup_s", 0.3f); winding = true; smashHit = false; view.SetTell(true);
+                    Telemetry.Log("siphon_cornered");
+                    return;
+                }
                 MoveTo(home, dt);
                 if (Flat(home - pos).magnitude < 1.2f) Escape();
                 return;
@@ -229,17 +245,18 @@ namespace GrandEngine
         {
             targetPlayer = false; targetEngine = false; target = null;
             bool playerOk = en && !en.Dead;
-            if (Angry && playerOk) { targetPlayer = true; return; } // E1
+            bool thief = !brute && Thief; // M1-08: a Siphon is a thief, it never hunts the Master
+            if (Angry && playerOk && !thief) { targetPlayer = true; return; } // E1
             if (breach)
             {
-                if (playerOk && pd < 14f) { targetPlayer = true; return; }
+                if (playerOk && pd < 14f && !thief) { targetPlayer = true; return; }
                 targetEngine = true; tpos = Fight.WallPoint(side, pos); return;
             }
             if (loot.Count >= Cap) { fleeing = true; return; }
             if (brute && !guardAt.HasValue) { var tu = NearestTurret(pos, Knobs.Get("knocker_turret_m", 40f)); if (tu != null) { target = tu; tpos = tu.Centre; return; } } // turrets first (E3 §9)
             if (brute && !guardAt.HasValue) { int bs0 = NearestOpen(pos); if (bs0 >= 0) { targetEngine = true; tpos = Fight.WallPoint(bs0, pos); return; } } // raid addendum B: Knockers wreck their way to the engine
-            if (biter && playerOk) { targetPlayer = true; return; }
-            if (!brute && !Calm && playerOk && pd < Knobs.Get("fight_siphon_aggro_m", 12f)) { targetPlayer = true; return; } // E2 12 m
+            if (biter && playerOk && !thief) { targetPlayer = true; return; }
+            if (!brute && !thief && !Calm && playerOk && pd < Knobs.Get("fight_siphon_aggro_m", 12f)) { targetPlayer = true; return; } // E2 12 m
             var p = pos;
             float bd = float.MaxValue;
             foreach (var pl in Spill.All) { if (!pl || pl.ore.Count == 0) continue; float d = Flat(pl.transform.position - p).sqrMagnitude; if (d < bd) { bd = d; target = pl; tpos = pl.transform.position; } }
@@ -361,7 +378,26 @@ namespace GrandEngine
                     return;
                 }
             }
+            if (!brute && Thief) Shoulder(dir);
             Step(dir, dt);
+        }
+
+        // M1-08 (lead-enemy-attacks-v01): a Master in a Siphon's way gets shouldered aside (knockback + small damage), it doesn't stop
+        static bool Thief => Knobs.GetI("fight_siphon_thief", 1) == 1;
+        bool clawed; float shoulderAt = -99f;
+        void Shoulder(Vector3 dir)
+        {
+            if (age - shoulderAt < Knobs.Get("fight_siphon_shoulder_cd_s", 1f)) return;
+            var en = Gleaner.Target(pos);
+            if (!en || en.Dead) return;
+            var to = Flat(en.transform.position - pos);
+            if (to.magnitude > Knobs.Get("fight_siphon_shoulder_m", 1.1f) || Vector3.Dot(to.normalized, dir) < 0.5f) return;
+            shoulderAt = age;
+            var side = Vector3.Cross(Vector3.up, dir); if (Vector3.Dot(to, side) < 0f) side = -side; // shoved off the line, to the side they stand on
+            en.Knock((dir * 0.5f + side).normalized * Knobs.Get("fight_siphon_shoulder_knock", 5f));
+            en.Hurt(Knobs.Get("fight_siphon_shoulder_dmg", 4f) * HitMult);
+            Lunge(0.6f);
+            Telemetry.Log("siphon_shoulder");
         }
 
         void Step(Vector3 dir, float dt, float mult = 1f)
@@ -379,6 +415,7 @@ namespace GrandEngine
             var p = pos;
             bodyScale = Vector3.one;
             if (!fleeing && age > 150f) fleeing = true;
+            if (fleeing && (Clinging || hState == 7)) DropOff(); // the raid is over: it lets go and goes home
             if (fleeing && hState == 0)
             {
                 Fight.ReleasePounce(view);
@@ -398,16 +435,29 @@ namespace GrandEngine
                 if (!free || d.magnitude <= step || dashT <= 0f) hState = 0;
                 return;
             }
+            if (hState == 5) { ClingPlayerTick(en, playerOk, dt); return; }
+            if (hState == 6) { bodyOff = new Vector3(0f, 0.6f, 0f); bodyScale = new Vector3(1f, 0.85f, 1.05f); return; } // on the Engine: stays until knocked off
+            if (hState == 7) // the Master is down (or it found no opening): it goes to cling to the Engine
+            {
+                if (playerOk && pd < pounceM) { hState = 0; return; } // the Master is back and close: hunt again
+                var at = Fight.WallPoint(Fight.SideOfPos(p), p, 0.9f);
+                if (Flat(at - p).magnitude > 1.2f) { MoveTo(at, dt); return; }
+                hState = 6; Face(EngineCore.I ? EngineCore.I.transform.position : Vector3.zero); view.HeadGlow(true); Lunge(1f); Sfx.Bite();
+                Telemetry.Log("kindler_cling", "on", "engine");
+                return;
+            }
             if (hState == 1) // the tell: crouch, head glows, hiss
             {
                 hT -= dt;
-                float hk = 1f - Mathf.Clamp01(hT / Mathf.Max(0.01f, Knobs.Get("hunter_pounce_tell_s", 0.5f)));
+                float hk = 1f - Mathf.Clamp01(hT / Mathf.Max(0.01f, CrouchS));
                 bodyScale = Vector3.Lerp(new Vector3(1.04f, 0.85f, 1f), new Vector3(1.12f, 0.62f, 1.05f), hk); // coils deeper to the leap
                 Face(p + hTo); // the aim is locked when the tell starts: a dash during the tell dodges
+                // M1-08: the tell sound's click sits 0.5 s in: start it so the click lands on the leap
+                if (!tellSfx && hT <= 0.5f) { tellSfx = true; if (!FightSfx.KindlerTell()) Sfx.Squeal(false); }
                 if (hT <= 0f)
                 {
                     hFrom = p; hTo = p + hTo * pounceM; hT = 0f; hHit = false; hState = 2;
-                    Sfx.Bite(); Lunge(1f);
+                    if (!FightSfx.KindlerPounce()) Sfx.Bite(); Lunge(1f);
                 }
                 return;
             }
@@ -424,13 +474,27 @@ namespace GrandEngine
                 if (!hHit && playerOk && SegDist(p, pos, en.transform.position) < Knobs.Get("fight_hunter_pounce_reach_m", 1.1f))
                 {
                     hHit = true;
-                    float dmg = Knobs.Get("fight_hunter_pounce_dmg", 25f) * Gleaner.HunterDmgMult * HitMult;
-                    en.Hurt(dmg); en.Knock(Flat(hTo - hFrom).normalized * 6f);
-                    Telemetry.Log("hunter_pounce", "hit", true, "dmg", dmg);
+                    if (ClingOn && Rolling(en)) { hRolled = true; Telemetry.Log("kindler_rolled"); } // M1-08: a roll dodges the leap
+                    else if (ClingOn)
+                    {
+                        // M1-08: the Kindler lands on the Master and clings (lead-enemy-attacks-v01)
+                        float dmg = Knobs.Get("fight_kindler_leap_dmg", 8f) * Gleaner.HunterDmgMult * HitMult;
+                        en.Hurt(dmg);
+                        Telemetry.Log("hunter_pounce", "hit", true, "dmg", dmg);
+                        StartCling(en);
+                        return;
+                    }
+                    else
+                    {
+                        float dmg = Knobs.Get("fight_hunter_pounce_dmg", 25f) * Gleaner.HunterDmgMult * HitMult;
+                        en.Hurt(dmg); en.Knock(Flat(hTo - hFrom).normalized * 6f);
+                        Telemetry.Log("hunter_pounce", "hit", true, "dmg", dmg);
+                    }
                 }
                 if (hT >= 1f)
                 {
-                    if (!hHit) Telemetry.Log("hunter_pounce", "hit", false);
+                    if (!hHit || hRolled) Telemetry.Log("hunter_pounce", "hit", false);
+                    hRolled = false;
                     hState = 3; hT = Knobs.Get("hunter_recover_s", 1.5f); view.HeadGlow(false);
                 }
                 return;
@@ -442,6 +506,7 @@ namespace GrandEngine
                 if (hT <= 0f) { hState = 0; Fight.ReleasePounce(view); }
                 return;
             }
+            if (!playerOk && ClingOn && EngineCore.I) { Fight.ReleasePounce(view); hState = 7; return; } // M1-08: the Master is down: cling to the Engine
             if (!playerOk)
             {
                 // the Driver is down: guard the loot (stay by the nearest Siphon)
@@ -460,6 +525,10 @@ namespace GrandEngine
             }
             // the pounce token: the holder closes in, then tells
             bool mine = Fight.Holds(view) || Fight.TryPounce(view, pd);
+            // M1-08: a Kindler that gets no turn at the Master for fight_kindler_engine_after_s goes to cling to the Engine (0 = never)
+            noTurnT = mine ? 0f : noTurnT + dt;
+            float engAfter = Knobs.Get("fight_kindler_engine_after_s", 12f);
+            if (ClingOn && engAfter > 0f && noTurnT > engAfter && EngineCore.I) { noTurnT = 0f; hState = 7; return; }
             if (mine)
             {
                 if (pd > pounceM * 0.85f)
@@ -477,10 +546,10 @@ namespace GrandEngine
                     MoveTo(en.transform.position, dt); return;
                 }
                 // aim where the Driver will be: lead their walk by fight_hunter_lead of the tell + half the leap
-                float leadS = Knobs.Get("fight_hunter_lead", 0.7f) * (Knobs.Get("hunter_pounce_tell_s", 0.5f) + 0.5f * Knobs.Get("fight_hunter_leap_s", 0.5f));
+                float leadS = Knobs.Get("fight_hunter_lead", 0.7f) * (CrouchS + 0.5f * Knobs.Get("fight_hunter_leap_s", 0.5f));
                 var aim = Flat(en.transform.position + Fight.PlayerVel * leadS - pos); if (aim.sqrMagnitude < 0.01f) aim = rot * Vector3.forward;
                 hTo = aim.normalized; // hTo holds the locked direction during the tell
-                hState = 1; hT = Knobs.Get("hunter_pounce_tell_s", 0.5f); view.HeadGlow(true); Sfx.Squeal(false);
+                hState = 1; hT = CrouchS; view.HeadGlow(true); tellSfx = false;
                 Telemetry.Log("hunter_tell");
                 return;
             }
@@ -502,6 +571,61 @@ namespace GrandEngine
             if (!Free(p, want)) { MoveTo(en.transform.position, dt); return; } // boxed in: walk at the Driver (it steps around)
             Step(want, dt, 0.8f);
         }
+
+        // ---------------- M1-08 the Kindler's cling ----------------
+        // On the Master: it rides their back, fins open, and drains fight_kindler_drain_hp_s; the COLD timer runs x4 (EngineCore.Clings).
+        // A roll (the dash) or a hit (a shot, the wrench) shakes it off: it lands beside them, stunned fight_kindler_shaken_s.
+        static bool ClingOn => Knobs.GetI("fight_kindler_cling", 1) == 1;
+        static float CrouchS => Knobs.Get("fight_kindler_crouch_s", 0.6f); // the lock: a 0.6 s crouch warns before the leap
+        public static int KindlerShaken, KindlerRolledOff, KindlerClings; // counts (Gym meter, bot, Play checks)
+        bool hRolled, tellSfx; float noTurnT, clingT, drainAcc, clingDashCd;
+        // the Engineer's Space dash is the roll: it is rolling for fight_kindler_roll_s after it starts
+        static bool Rolling(Engineer en) => en && en.DashCooldown > 0f && Fight.DashCd - en.DashCooldown < Knobs.Get("fight_kindler_roll_s", 0.25f);
+
+        void StartCling(Engineer en)
+        {
+            Fight.ReleasePounce(view);
+            hState = 5; clingOn = en; clingT = 0f; drainAcc = 0f; clingDashCd = en.DashCooldown; noTurnT = 0f;
+            view.HeadGlow(true); Lunge(1f); Sfx.Bite();
+            KindlerClings++;
+            Telemetry.Log("kindler_cling", "on", "player");
+        }
+
+        void ClingPlayerTick(Engineer en, bool playerOk, float dt)
+        {
+            var on = clingOn;
+            if (!on || on.Dead) { DropOff(); return; }
+            var fwd = Flat(on.transform.forward); if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward; fwd.Normalize();
+            pos = Flat(on.transform.position) - fwd * Knobs.Get("fight_kindler_cling_back_m", 1.3f);
+            rot = Quaternion.LookRotation(fwd);
+            bodyOff = new Vector3(0f, Knobs.Get("fight_kindler_cling_up_m", 0.7f), 0f);
+            bodyScale = new Vector3(1f, 0.85f, 1.05f);
+            clingT += dt;
+            // a roll shakes it off: the dash cooldown jumps back up when a dash starts
+            float cd = on.DashCooldown;
+            if (cd > clingDashCd + 0.01f) { KnockOff(-fwd, "roll"); return; }
+            clingDashCd = cd;
+            float max = Knobs.Get("fight_kindler_cling_max_s", 0f);
+            if (max > 0f && clingT >= max) { KnockOff(-fwd, "time"); return; }
+            drainAcc += Knobs.Get("fight_kindler_drain_hp_s", 3f) * Gleaner.HunterDmgMult * HitMult * dt;
+            if (drainAcc >= Knobs.Get("fight_kindler_drain_tick", 1.5f)) { on.Hurt(drainAcc); drainAcc = 0f; }
+        }
+
+        // shaken off (a roll, a hit, the wrench): it lands fight_kindler_shake_m away, stunned (the moment to shoot it)
+        public void KnockOff(Vector3 dir, string by)
+        {
+            if (!Clinging) return;
+            bool eng = hState == 6;
+            dir = Flat(dir); if (dir.sqrMagnitude < 0.01f) dir = rot * Vector3.back; dir.Normalize();
+            var to = pos + dir * Knobs.Get("fight_kindler_shake_m", 1.5f);
+            if (Free(pos, dir)) pos = to;
+            clingOn = null; bodyOff = Vector3.zero;
+            hState = 3; hT = Knobs.Get("fight_kindler_shaken_s", 1.2f); view.HeadGlow(false); Lunge(0.6f);
+            KindlerShaken++; if (by == "roll") KindlerRolledOff++;
+            Telemetry.Log("kindler_shaken", "by", by, "on", eng ? "engine" : "player", "s", clingT);
+        }
+
+        void DropOff() { if (Clinging || hState == 7) { clingOn = null; bodyOff = Vector3.zero; hState = 0; view.HeadGlow(false); } }
 
         // Flat distance from point c to the segment a-b.
         static float SegDist(Vector3 a, Vector3 b, Vector3 c)
@@ -769,6 +893,7 @@ namespace GrandEngine
             if (v2) { HitV2(dmg, dir, SurfacePoint(dir)); return; } // Knocker v2: armour zones (no point: the surface facing the hit)
             if (Calling) dmg *= Knobs.Get("caller_call_dmg_mult", 1.5f); // E3e: planted and calling, its core is open
             hp -= dmg;
+            if (Clinging) KnockOff(dir, "hit"); // M1-08: a hit shakes a Kindler off
             Provoke(true); // E1
             view.Flash();
             if (ranged) { } // heavy: a round doesn't shove it
@@ -785,7 +910,7 @@ namespace GrandEngine
 
         // the wrench: shoved back (and a short stun)
         float stunT;
-        public void Shove(Vector3 v, float stun) { if (dead || Pouncing) return; pos += v; prevPos += v; stunT = Mathf.Max(stunT, stun); }
+        public void Shove(Vector3 v, float stun) { if (dead || Pouncing) return; if (Clinging) { KnockOff(v, "bash"); return; } pos += v; prevPos += v; stunT = Mathf.Max(stunT, stun); }
 
         public void Retreat() { breach = false; fleeing = true; }
 
@@ -823,7 +948,7 @@ namespace GrandEngine
                 // a hard crack and a short burst; no ore. The heat it stole goes back to the engine: a little Power Stroke charge.
                 Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
                 Fight.HunterKills++;
-                Sfx.Die(true);
+                if (!FightSfx.KindlerDie(p)) Sfx.Die(true); // M1-08: kindler_death_b
                 StrikeCall.AddCharge(Knobs.Get("hunter_kill_charge", 0.03f));
                 Gibs(p + Vector3.up * 0.5f, 6, 0.2f, new Color(0.36f, 0.14f, 0.1f), 5f, 3f);
                 Telemetry.Log("hunter_kill", "strike", strike);

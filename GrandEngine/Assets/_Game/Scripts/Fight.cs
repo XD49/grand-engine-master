@@ -66,6 +66,8 @@ namespace GrandEngine
             var p = en.transform.position; var fwd = PlayerLook(en); fwd.y = 0f; if (fwd.sqrMagnitude < 0.01f) fwd = en.transform.forward; fwd.Normalize();
             float reach = Knobs.Get("bash_reach_m", 2f), half = Knobs.Get("bash_arc_deg", 100f) * 0.5f, dmg = Knobs.Get("bash_dmg", 1f), push = Knobs.Get("bash_push_m", 1.5f);
             int max = Knobs.GetI("bash_max", 3), n = 0;
+            // M1-08: the wrench shakes off a Kindler clinging to your back (it is behind you, outside the arc)
+            for (int i = Raider.All.Count - 1; i >= 0 && n < max; i--) { var r = Raider.All[i]; if (!r.Clinging || r.clingOn != en) continue; r.KnockOff(r.pos - p, "bash"); if (r.view) r.view.Hit(dmg, r.pos - p); n++; }
             for (int i = Gleaner.All.Count - 1; i >= 0 && n < max; i--)
             {
                 var g = Gleaner.All[i]; if (!g || g.r == null) continue;
@@ -99,7 +101,7 @@ namespace GrandEngine
         {
             if (Reloading) return false;
             if (Ammo <= 0) { StartReload(); return false; }
-            Ammo--; if (Ammo <= 0) StartReload();
+            Ammo--; if (Ammo <= 0) { if (Engineer.I) FightSfx.Empty(Engineer.I.transform.position); StartReload(); } // M1-08: gun B's empty click
             return true;
         }
         static Vector3 Spread(Vector3 dir)
@@ -387,7 +389,7 @@ namespace GrandEngine
             // E3f the ranged raider: live raids only with ranged_in_raids 1 (off until the director approves); 2 after ranged_two_after_min
             RaidRanged = Knobs.GetI("ranged_in_raids", 0) == 1 && Raids >= Knobs.GetI("ranged_from_raid", 2) ? (T / 60f >= Knobs.Get("ranged_two_after_min", 75f) ? 2 : 1) : 0;
             if (RaidRanged > 0) RaidSize = Mathf.Max(1, RaidSize - RaidRanged * Knobs.GetI("ranged_points", 5));
-            string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} Glowplugs" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "") + (RaidSwarm > 0 ? $" + {RaidSwarm} Swarmlings" : "");
+            string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} Kindlers" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "") + (RaidSwarm > 0 ? $" + {RaidSwarm} Swarmlings" : "");
             // the tell: rumble for 5-8 s, then the first group comes over the edge
             tellHeavy = RaidBrutes > 0;
             float tell = fr ? Fronts.TellFar : tellHeavy ? TellHeavy : Random.Range(TellLo, TellHi); // R3: far beat front_tell_far_s, near beat front_tell_near_s before they come
@@ -905,7 +907,7 @@ namespace GrandEngine
             else if (si >= 0) { end = from + dir * sd; Swarm.Hit(si, GunDamage * Falloff(sd), dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; }
             if (raidLive) { rShots++; if (hitOne) rHits++; }
             Tracer.Make(muzzle, end);
-            Sfx.Shot();
+            if (!FightSfx.Shot(muzzle, !Endless && Ammo < 5)) Sfx.Shot(); // M1-08: gun B (the last 5 rounds thin), else the old shot
             return hitOne;
         }
     }
