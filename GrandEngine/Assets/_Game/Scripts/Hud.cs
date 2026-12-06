@@ -119,7 +119,7 @@ namespace GrandEngine
             LampMark(W, H); // going dark: a grey lamp bottom-left, only while dark
             if (!WindowOpen) CarryPlate(en, s, W, H); // lean windows: CARRY hides behind an open window
             PromptUp = false;
-            if (!e.Running)
+            if (!e.Running || HudShot.On && !string.IsNullOrEmpty(HudShot.Prompt))
             {
                 string prompt = en.Hint; float prog = 0f; Color pc = CBrass;
                 if (!b.on && Ruin.Hover != null && string.IsNullOrEmpty(prompt)) prompt = Ruin.Hover.HintText;
@@ -127,6 +127,7 @@ namespace GrandEngine
                 if (en.ShipHold > 0) { prog = en.ShipHold; pc = CEmber; }
                 if (string.IsNullOrEmpty(prompt) && AltPrompt != null) prompt = AltPrompt;
                 if (coldPromptT > 0f) prompt = ColdPrompt; // ui-too-cold: 4 s, once, before the first fire
+                if (HudShot.On && HudShot.Prompt != null) { prompt = HudShot.Prompt; prog = 0f; } // HUD shots
                 PromptBand(prompt, prog, pc, s, W);
                 PromptUp = !string.IsNullOrEmpty(prompt);
             }

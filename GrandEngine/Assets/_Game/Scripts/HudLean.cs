@@ -48,6 +48,7 @@ namespace GrandEngine
         // the cold arc = warm area left: (R now - face) / (R before cold - face), so it reaches 0 at the full freeze
         float ColdArc()
         {
+            if (HudShot.On && HudShot.ColdArc >= 0f) return HudShot.ColdArc; // HUD shots
             if (!Power.RingOn) return 1f; // never lit: a full ice arc
             float r = Power.WarmR;
             if (coldR0 < 0f || r > coldR0) coldR0 = r;
@@ -150,13 +151,14 @@ namespace GrandEngine
         }
         void FreezeSteps(EngineCore e, float W, float H)
         {
-            if (!Power.Frozen || Fight.On) return;
+            if (!(Power.Frozen || HudShot.On && HudShot.Frozen) || Fight.On) return; // + HUD shots
             LeanTex();
             float k = H / 960f;
             var r = new Rect(W - (2048f - 1760f) * k, 198f * k, 276f * k, 78f * k);
             uiRects.Add(r);
             Panel9(r, tPanel, ref panelStyle, CPanel, Color.white);
-            int cur = FreezeStep(e), need = Knobs.GetI("ignite_min_load", 8), have = Mathf.Min(e.Count, need);
+            int cur = HudShot.On && HudShot.FreezeStep >= 0 ? HudShot.FreezeStep : FreezeStep(e), need = Knobs.GetI("ignite_min_load", 8);
+            int have = Mathf.Min(HudShot.On && HudShot.Coal >= 0 ? HudShot.Coal : e.Count, need);
             float cw = r.width / 3f;
             Texture2D[] icons = { tCoal, tCrank, tShip };
             for (int i = 0; i < 3; i++)

@@ -20,8 +20,8 @@ namespace GrandEngine
         {
             if (Tutorial.TakeTitle(out var t, out var c)) { flash = t; flashColor = c; flashT = TitleS; }
             TitleUp = flashT > 0f && IsStepTitle(flash);
-            string want = RevScreen.On ? "" : Tutorial.ColdLine;
-            bool titleHold = TitleUp && flashT > TitleOut; // the objective starts as the title begins to fade
+            string want = RevScreen.On ? "" : HudShot.On && HudShot.ColdLine != null ? HudShot.ColdLine : Tutorial.ColdLine; // + HUD shots
+            bool titleHold = TitleUp && flashT > TitleOut && !(HudShot.On && HudShot.ColdLine != null); // the objective starts as the title begins to fade
             if (want != "" && !titleHold)
             {
                 if (coldObj != want) { coldObj = want; coldObjA = 0f; }
@@ -49,9 +49,10 @@ namespace GrandEngine
         // the bottom-centre hint pill (C2, C3, "Make clips from bars")
         void TutHintPill(float W, float H)
         {
-            string t = Tutorial.HintNow;
-            if (string.IsNullOrEmpty(t) || !Tutorial.IsPill(Tutorial.HintId) || PromptUp || TitleUp || RevScreen.On || WindowOpen) return;
-            float k = H / 960f, a = Tutorial.HintAlpha;
+            bool shot = HudShot.On && HudShot.Pill != null; // HUD shots: a forced pill
+            string t = shot ? HudShot.Pill : Tutorial.HintNow;
+            if (string.IsNullOrEmpty(t) || !shot && !Tutorial.IsPill(Tutorial.HintId) || PromptUp || TitleUp || RevScreen.On || WindowOpen) return;
+            float k = H / 960f, a = shot ? 1f : Tutorial.HintAlpha;
             var st = T9(24, A(CCellFull, a), false, TextAnchor.MiddleCenter);
             float tw = st.CalcSize(new GUIContent(t)).x;
             var r = new Rect(W / 2f - tw / 2f - 18f * k, 752f * k, tw + 36f * k, 40f * k);

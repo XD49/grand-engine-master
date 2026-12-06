@@ -17,6 +17,8 @@ namespace GrandEngine
         public static void OpenBook(Assembler a) { Book = a; Open = null; InvOpen = TechOpen = false; Telemetry.Log("window", "name", "recipe_book"); }
 
         static int craftTab; // C4 P1: the last-used MAKE tab is remembered
+        internal static void ShotTab(int i) { craftTab = i; } // HUD shots
+        internal void ShotFlash(string t, Color c, float left) { flash = t; flashColor = c; flashT = left; } // HUD shots
         static bool onlyCan; float makeScroll; // "Only what I can make [C]", the grid's scroll in lines
         int hoverK = -1, hoverNext = -1;
         string tip = "", tipNext = "";
@@ -47,7 +49,7 @@ namespace GrandEngine
         static int CanMakeNow(MakeTile t)
         {
             var en = Engineer.I; if (!en) return 0;
-            if (t.clip) return Fight.ClipBars > 0 ? en.CountOf(OreType.IronBar) / Fight.ClipBars : 99;
+            if (t.clip) return Fight.ClipBars > 0 ? (HudShot.On && HudShot.Bars >= 0 ? HudShot.Bars : en.CountOf(OreType.IronBar)) / Fight.ClipBars : 99; // + HUD shots
             if (Time.unscaledTime - canAt > 0.25f) { canCache.Clear(); canAt = Time.unscaledTime; }
             if (!canCache.TryGetValue(t.r, out int n)) canCache[t.r] = n = Craft.CountCanMake(t.r, 99) * t.r.amount;
             return n;
@@ -644,7 +646,7 @@ namespace GrandEngine
                     if (!Cmds.IsPending(CmdKind.Research)) Cmds.Send(new Cmd { kind = CmdKind.Research, a = Cmds.NodeIndex(nd) }); // the flash comes back in OnCmd
                 }
             }
-            if (Tech.LabNeeded) // amber, with the lab icon, only while no lab is powered
+            if (HudShot.On && HudShot.LabNeeded >= 0 ? HudShot.LabNeeded == 1 : Tech.LabNeeded) // (+ HUD shots) amber, with the lab icon, only while no lab is powered
             {
                 var br = new Rect(p.x + 14f * k, p.yMax - 34f * k, 120f * k, 22f * k);
                 Border(br, 1f * k, CAccent);

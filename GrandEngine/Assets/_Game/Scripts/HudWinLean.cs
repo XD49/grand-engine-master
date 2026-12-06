@@ -177,7 +177,7 @@ namespace GrandEngine
         void LampMark(float W, float H)
         {
             var en = Engineer.I;
-            if (!en || !Players.IsDark(en.id) || RevScreen.On) return;
+            if (!en || !(Players.IsDark(en.id) || HudShot.On && HudShot.Dark) || RevScreen.On) return; // + HUD shots
             WinTex();
             float k = H / 960f;
             var r = new Rect(334f * k, H - (960f - 868f) * k, 52f * k, 62f * k);

@@ -18,6 +18,7 @@ namespace GrandEngine
         // Priority bonus > frozen > cold > normal (Lean HUD build sheet v01).
         public static int RingState(EngineCore e)
         {
+            if (HudShot.On && HudShot.Ring >= 0) return HudShot.Ring; // HUD shots: the forced ring
             if (e == null) return 2;
             if (e.Running && EngineCore.Continuous && e.Stage == SmeltStage.Bonus) return 1;
             if (Power.Frozen || (Power.Dark && e.EverLit)) return 3;
@@ -36,6 +37,7 @@ namespace GrandEngine
         public static int Starving(EngineCore e, out bool coal)
         {
             coal = true;
+            if (HudShot.On && HudShot.Starve >= 0) { coal = HudShot.StarveCoal; return HudShot.Starve; } // HUD shots
             if (e == null || !e.Running) return 0;
             if (e.Count == 0) return 2;
             bool ore = GameState.Hopper > 0;
