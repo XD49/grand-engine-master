@@ -17,9 +17,11 @@ namespace GrandEngine
             get
             {
                 var e = EngineCore.I;
-                return Knobs.GetI("rev_screen", 1) != 0 && e != null && e.Running && e.AtLever && IsoCamera.InRev && !Fight.On && !TestMapsMenu.Open;
+                if (Knobs.GetI("rev_screen", 1) == 0 || e == null || !e.Running || Fight.On || TestMapsMenu.Open) return false;
+                return (e.AtLever && IsoCamera.InRev) || Now - shipDoneAt < ShipFlashS; // Lead call 12-06: stays up 0.25 s after the ship so the completion flash plays in full
             }
         }
+        const float ShipFlashS = 0.25f;
 
         // ---- the sheet's colours
         static Color Hex(int h, int a = 255) => new Color(((h >> 16) & 255) / 255f, ((h >> 8) & 255) / 255f, (h & 255) / 255f, a / 255f);
@@ -53,14 +55,16 @@ namespace GrandEngine
         struct Blip { public Vector3 p, dir; }
         readonly List<Blip> blips = new List<Blip>();
         float blipT, lastTheta = float.NaN, shockAt = -9f, flameT;
-        float shipPrev, shipDoneAt = -9f; // the ship hold (Lead call 12-06): its arc round the heat hub, and the flash when it completes
+        float shipPrev; static float shipDoneAt = -9f; // the ship hold (Lead call 12-06): its arc round the heat hub, and the flash when it completes
         int seenShifts = -1, fireK;
         readonly float[] tongueR = new float[40], heatTongueR = new float[22];
         static readonly int[] Order = { 1, 3, 4, 2 }; // firing order 1-3-4-2
 
         static float Now => Time.unscaledTime;
-        // the rev as the dial's fraction: the face reads 0..8 thousand rpm
-        static float Dial(float x) => Mathf.Clamp01(EngineCore.GaugeRpm(x) / 8000f);
+        // the rev as the dial's fraction (the face's 0..8 are steps of the sweep)
+        // Lead call 12-06 (view only): the dial is scaled to the preset, so the red rpm sits at rev_dial_red_at of the sweep
+        // (full scale = red rpm / 0.875 = red x 8/7). The face numerals 0-8 are plain steps of the sweep, not rpm/1000.
+        static float Dial(float x) => Mathf.Clamp01(EngineCore.GaugeRpm(x) / Mathf.Max(1f, EngineCore.GaugeRpm(1f)) * Mathf.Clamp(Knobs.Get("rev_dial_red_at", 0.875f), 0.1f, 1f));
 
         void Update()
         {
@@ -79,7 +83,7 @@ namespace GrandEngine
             while (fires.Count > 0 && Now - fires[0].t > WaveWin + 0.2f) fires.RemoveAt(0);
             // the ship hold: the Engineer's hold goes back to 0 when the ship fires (or on release; only a nearly full hold flashes)
             float hold = Engineer.I != null ? Engineer.I.ShipHold : 0f;
-            if (hold <= 0f && shipPrev >= 0.9f) shipDoneAt = Now;
+            if (hold <= 0f && shipPrev >= 0.9f && on) shipDoneAt = Now; // only a hold seen on this screen (an ignite hold in third person must not pop it up)
             shipPrev = hold;
             if (!on || e == null) { seenShifts = e != null ? e.shifts.Count : -1; return; }
 
@@ -186,7 +190,7 @@ namespace GrandEngine
 
             // ---- HEAT gauge, bottom-left: centre (0, H), face R 250; the needle = heat, up (cold) to right (hot)
             if (tHeatFace) GUI.DrawTexture(new Rect(0f, H - 256f * k, 256f * k, 256f * k), tHeatFace);
-            // ---- REV gauge, bottom-right: centre (W, H), face R 470; 0 rpm left, 8 thousand up
+            // ---- REV gauge, bottom-right: centre (W, H), face R 470; 0 left, full scale up
             if (tRevFace) GUI.DrawTexture(new Rect(W - 512f * k, H - 512f * k, 512f * k, 512f * k), tRevFace);
             if (GLOn())
             {
@@ -194,7 +198,7 @@ namespace GrandEngine
                 if (!tRevFace) Pie(rc, 470f * k, Mathf.PI, 1.5f * Mathf.PI, Hex(0x121418, 225));
                 float c = e.WinCenter, h = e.WinHalf;
                 Arc(rc.x, rc.y, 441f * k, 22f * k, DialAng(Dial(c - h)), DialAng(Dial(c + h)), Win);
-                Arc(rc.x, rc.y, 441f * k, 22f * k, DialAng(Dial(1f)), DialAng(1f), Red); // the red zone: the preset's red rpm to 8 thousand
+                Arc(rc.x, rc.y, 441f * k, 22f * k, DialAng(Dial(1f)), DialAng(1f), Red); // the red zone: the preset's red rpm (rev_dial_red_at of the sweep) to full scale
                 if (bonus)
                 {
                     Arc(rc.x, rc.y, 478f * k, 10f * k, Mathf.PI, 1.5f * Mathf.PI, Red);
@@ -216,11 +220,11 @@ namespace GrandEngine
                     Arc(hc.x, hc.y, sr, sw2, 1.5f * Mathf.PI, 1.5f * Mathf.PI + sh * 0.5f * Mathf.PI, Glow);
                 }
                 float sf = Now - shipDoneAt;
-                if (sf < 0.25f)
+                if (sf < ShipFlashS)
                 {
-                    float al = 1f - sf / 0.25f;
+                    float al = 1f - sf / ShipFlashS;
                     Additive();
-                    Arc(hc.x, hc.y, sr, sw2 * (1f + 2f * sf / 0.25f) * 2f, 1.5f * Mathf.PI, 2f * Mathf.PI, A(Glow, 0.5f * al));
+                    Arc(hc.x, hc.y, sr, sw2 * (1f + 2f * sf / ShipFlashS) * 2f, 1.5f * Mathf.PI, 2f * Mathf.PI, A(Glow, 0.5f * al));
                     Blend();
                     Arc(hc.x, hc.y, sr, sw2, 1.5f * Mathf.PI, 2f * Mathf.PI, A(Flash, al));
                 }

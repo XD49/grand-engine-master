@@ -807,5 +807,6 @@ rev_ship_arc_r,60,"UI revving screen: ship-hold arc radius round the HEAT gauge 
 rev_ship_arc_w,12,"UI revving screen: ship-hold arc width (px at 960 high)"
 rev_band_right_px,520,"UI revving screen polish: the scope band ends this far from the right edge (px at 960 high); 520 clears the first shift light (sheet: 478)"
 rev_scope_glow,1,"UI revving screen polish: scope trace halo strength (1 = halos 0.14 / 0.3)"
+rev_dial_red_at,0.875,"UI revving screen (view only): the rev dial's red zone starts at this fraction of the sweep (full scale = red rpm / this); the face numerals are plain steps"
 fight_hitstop_kick,0.12,"M0-3: the hit stop camera punch (view only)"
 fight_hitstop_flash,0.18,"M0-3: the hit stop white flash alpha at its start (view only; 0 = off)"
