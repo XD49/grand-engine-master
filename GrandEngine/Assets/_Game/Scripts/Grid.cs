@@ -103,7 +103,7 @@ namespace GrandEngine
             for (int y = 0; y < size.y; y++) { WakeAt(new Vector2Int(origin.x - 1, origin.y + y)); WakeAt(new Vector2Int(origin.x + size.x, origin.y + y)); }
         }
         void WakeAt(Vector2Int t) { var b = Grid.At(t); if (b != null && b != this) b.Wake(); }
-        public float MaxHp => kind == BKind.Wall ? Fight.WallHp : kind == BKind.Turret ? Turret.Hp : kind == BKind.Chest ? Fight.ChestHp : Fight.BuildingHp;
+        public float MaxHp => Fight.HpOf(kind); // Systems - Siphon wreckers v01: hit points by kind
         public float HpFrac => hp < 0 ? 1f : hp / MaxHp;
         // HUD v1 Alt labels (ui-alt-labels A): what the building holds (name, count, cap; cap 0 = no cap), or where it moves things
         public virtual bool AltInfo(out string name, out int n, out int cap) { name = null; n = cap = 0; return false; }
