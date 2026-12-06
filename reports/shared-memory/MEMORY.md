@@ -69,7 +69,7 @@
 - [Never idle overnight](never-idle-overnight.md) — 12-06: director upset the Lead stopped at 03:30; every dept gets a next roadmap job before going quiet; arm a wake
 - [Milestones are fun checks](milestones-are-fun-checks.md) — 12-06: one new unproven fun per milestone, M1 = core loop of Side 1 only; the Roadmap artifact (link inside) is the one plan, APPROVED 12-06 13:05; decisions only as board cards
 - [Art method: rigid machines](art-method-rigid-machines.md) — 12-06: Knocker outcome rejected; keep the 9k image-to-3D model, cut into parts; iron never bends; Lead may take art over if the Knocker test passes
-- [Park 12-06 afternoon](park-12-06-afternoon.md) — state at the 14:30 park: main 0fc46efa, 5 cards + QA standing OK + Tripo add-on wait on the director, next job per dept
+- [Park 12-06 afternoon](park-12-06-afternoon.md) — state at 18:00 Sun 6 Dec: main 7f734bc5, PC1 queue, each dept's job, open items
 - [Storyline v07 = spine](storyline-v07-spine.md) — 12-06 14:00 director approved v07 as the one story spine + all 13 Lead calls; next pass = milestone alignment
 - [Shared home PC](home-pc-shared-background.md) — when Arm uses the PC, chats keep working quietly in the background (no bot runs, no sound, no heavy CPU); never park everyone without telling the director
 - [Ultimate Board Sheet](ultimate-board-sheet.md) — 12-06: every GE card also goes into the director's Google Sheet; read answers on both, first wins; morning checks 10:00
