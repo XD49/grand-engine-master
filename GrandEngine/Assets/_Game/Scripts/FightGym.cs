@@ -69,7 +69,8 @@ namespace GrandEngine
             var gym = new GameObject("FightGym");
             I = gym.AddComponent<FightGym>();
             gym.AddComponent<SwarmRunner>();
-            Swarm.Clear();
+            PushDrill.Make(gym); // F6: the Push drill (Final push v02 §5)
+            Swarm.Clear(); Raider.ResetV2Stats(); // knockdowns too: a new world
             PanelOpen = false; Benching = false; BenchResult = "";
             Dummy.MakeRow(Start);
             replay.Clear(); newSet = true;
@@ -132,8 +133,10 @@ namespace GrandEngine
         // a real grid turret (2x2), dist m ahead; 1 m to your right so it isn't on your line
         public static Turret GridTurret(float dist)
         {
-            var at = Ahead(dist, 1f);
-            var t = Turret.Make(Grid.ToTile(at), 0);
+            var at = Ahead(dist, 1f); var o = Grid.ToTile(at);
+            for (int dx = 0; dx < Turret.Size; dx++) for (int dz = 0; dz < Turret.Size; dz++) // all its tiles free, or none placed (no stacked turrets)
+                if (Grid.At(o + new Vector2Int(dx, dz)) != null) { Telemetry.Log("gym_grid_turret", "dist", dist, "blocked", true); return null; }
+            var t = Turret.Make(o, 0);
             Telemetry.Log("gym_grid_turret", "dist", dist);
             return t;
         }
@@ -155,6 +158,7 @@ namespace GrandEngine
             FightStart();
         }
 
+        public static void ClearPen() { ClearAll(); SwarmMaster.Clear(); } // the Push drill's reset
         static void ClearAll()
         {
             foreach (var g in Gleaner.All.ToArray()) if (g) Destroy(g.gameObject);
