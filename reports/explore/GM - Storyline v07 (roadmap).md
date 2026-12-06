@@ -122,12 +122,12 @@ The map was always **one machine**, and you've been crawling around inside it.
 - The Silent Hill tone.
 - Engine and world words only in player text.
 
-**Raid steps** (Systems' ladder and clock, 12-06):
+**Raid steps** (Systems' ladder and clock, 12-06; Systems' M1 docs count from the engine waking, ~0:28 here, and call the Whistle the Caller, the Stoker the ranged raider and the Swarf Swarmlings):
 
 | Step | Adds | Roughly |
 |---|---|---|
-| 1 | Siphons | Side 1, ~1:30 |
-| 2 | + Kindler pairs | Side 1, ~3:00 |
+| 1 | Siphons + a Kindler pair + a small Swarf pack (no Whistle yet) | Side 1, ~0:40 on this clock = 10-12 min after the engine wakes (**locked: first raid by ~12 min**) |
+| 2 | + Kindler packs | Side 1, ~1:15-1:30 (45-60 min after the waking) |
 | 3 | + a Whistle with Swarf, + 1 Knocker | Side 2, ~6:00 (after trip 2 teaches Knockers, ~5:00) |
 | 4 | + Stokers (2 at most) | late Side 2, ~8:30 |
 | 5 | + the Old Knocker | Side 3, ~11:30. Old Knockers are **hunted in the Wilds from late Side 2** (S2.18, ~10:00) and **join raids only from Side 3** |
@@ -139,7 +139,7 @@ The map was always **one machine**, and you've been crawling around inside it.
 | Layer | Its progression | What it needs from outside | Places and their story |
 |---|---|---|---|
 | **Factory** | crank → Coal → Iron bar + Copper bar → drill → Ground Shaft → Gear, Circuit → Spark plug + Camshaft (research) → Flywheel → Pressed coal (reach 300 m) | Nothing yet. **The wall (~4:30):** the next techs show **Steel bar**, which needs **Graphite**. Home holds only a trace, enough to prove steel; the real seam is ~350 m out. | the Stems, the ruin, the lever box (a plate appears that wasn't there: mystery 1) |
-| **Raids** | Siphons, then Kindler pairs, at the yard → walls, pistol, Ammo clip, first turret → the stall → Recuperator (kills feed the COLD timer) | — | the Skirt and a Siphon shrine, found while pushing shafts out (mystery 3) |
+| **Raids** | Siphons, a Kindler pair and a Swarf pack from ~0:40, Kindler packs from ~1:15, at the yard → walls, pistol, Ammo clip, first turret → the stall → Recuperator (kills feed the COLD timer) | — | the Skirt and a Siphon shrine, found while pushing shafts out (mystery 3) |
 | **Expedition** | — (only the body cold, in the prologue) | — | seen, never reached: a lamp on a stack in the fog, and knocking in time with your pistons (mystery 2) |
 | **Distance** | — | — | — |
 
@@ -223,8 +223,8 @@ The map was always **one machine**, and you've been crawling around inside it.
 | When | What you DO | New mechanics | What you FEEL |
 |---|---|---|---|
 | **0:00-0:15** Prologue | a dead fire; follow the warm carved posts; take the flask from a frozen kneeler; hide from amber lamps; get lost; fall into the bowl | walk, carry, body cold, run and hide | alone → dread → panic → trapped |
-| **0:15-1:00** The Waking | find the ruin, pour the flask, crank it awake, feed it coal | the crank, rev and shift, heat = build area, the COLD timer | awe → wonder → *keep it alive* |
-| **1:00-3:00** The yard | drills, shafts, the factory; first raids | drills, the freeze rule, Ground Shaft, belts/arms, research, walls, pistol, turret | flow; then *the world wants me dead* |
+| **0:15-1:00** The Waking | find the ruin, pour the flask, crank it awake, feed it coal; the first raid (~0:40) | the crank, rev and shift, heat = build area, the COLD timer, breaking a cling, going dark | awe → wonder → *keep it alive* → *the world wants me dead* |
+| **1:00-3:00** The yard | drills, shafts, the factory; raids grow (Kindler packs) | drills, the freeze rule, Ground Shaft, belts/arms, research, walls, pistol, turret | flow; then *the world wants me dead* |
 | **3:00-4:30** The stall and the wall | mend the stall; Flywheel; Recuperator; hear the knocking; run out of Graphite | Flywheel, Pressed coal, Recuperator, going dark | dread → relief → the itch to leave |
 | **4:30-6:00** The three trips | trip 1: Graphite by hand; trip 2: the first Knockers; trip 3: the first outpost; then the Pry bar opens face 2 | the compass, pins, the COLD timer outside; fighting in the cold; building outside | exposed → terror → *I can hold ground out here* |
 | **6:00-8:00** The bowl wakes | claim Wakes; climb the Stack; find the silent door; more outposts; lose one; the trolley | Wakes, Pitch, Long Shaft, outposts, way lamps, the trolley | greed, awe, loss |
@@ -303,6 +303,11 @@ The map was always **one machine**, and you've been crawling around inside it.
   - See/hear: the ring breathing with your rhythm.
   - Feel: focus.
   - [factory: the COLD timer]
+- **S1.11 · BUT · The roar was heard** — MIXED — ~0:40 (10-12 min after the engine wakes; locked: the first raid comes by ~12 min).
+  - See/hear: amber lamps come out of the Skirt's fog and **kneel** to your engine (5 s; you can shoot), then the rush for your coal. With them, a pair of **Kindlers**, low and fast, their spine fins going orange-white as they lock on to *you*, and a small **Swarf** pack rising off the warm coal heap like rust in the wind. Raid step 1.
+  - Do: shoot the thieves before they reach the yard; break a Kindler's cling (roll or melee); learn to go dark.
+  - Feel: *the world wants me dead*; *they want my heat, not just my coal*; and why kneel?
+  - [raids]
 - **S1.7 · THEREFORE · Bars and the first drill** — PLAYING (build) — 1:00.
   - See/hear: a new plate at the lever box (a recipe) that you're sure wasn't there.
   - Feel: joy, and an itch (mystery 1).
@@ -315,11 +320,8 @@ The map was always **one machine**, and you've been crawling around inside it.
   - Feel: *I'm clever.*
 - **S1.10 · THEREFORE · The factory** — PLAYING — 1:20-2:30.
   - Do: Gears, Circuits, belts, arms; research with Spark plugs and Camshafts.
-  - Feel: flow.
-- **S1.11 · BUT · The roar was heard** — MIXED — ~1:30.
-  - See/hear: amber lamps come out of the Skirt's fog and **kneel** to your engine (5 s; you can shoot), then the rush for your coal. Raid step 1: Siphons.
-  - Feel: *the world wants me dead*, and why kneel?
-  - [raids]
+  - See/hear: raid step 2 (~1:15-1:30): the Kindlers come in packs now.
+  - Feel: flow, under pressure.
 - **S1.12 · THEREFORE · The lamp lines** — PLAYING — 2:30.
   - Do: pushing a shaft into the Skirt, you come on a Siphon shrine.
   - See/hear: carvings of **people carrying fire to an engine, and small machines kneeling behind them**. The people are gone; the kneelers remain.
@@ -330,8 +332,7 @@ The map was always **one machine**, and you've been crawling around inside it.
   - Feel: dread, then relief as it climbs again.
 - **S1.14 · THEREFORE · The Flywheel** — PLAYING — 3:00.
   - Do: build it; press coal (reach 300 m).
-  - See/hear: raid step 2: a pair of **Kindlers**, low and fast, their spine fins going orange-white as they lock on to *you*. You learn to break a cling, and to go dark.
-  - Feel: a longer leash; and *they want my heat, not my coal.*
+  - Feel: a longer leash.
 - **S1.15 · THEREFORE · The heat trap** — PLAYING — 3:30.
   - Do: build the Recuperator; fight beside it.
   - See/hear: kills pour glow into the pipe.
@@ -639,6 +640,7 @@ The map was always **one machine**, and you've been crawling around inside it.
 **BUT/THEREFORE check:**
 - Every beat is tagged.
 - No THEREFORE run is longer than 3: S2.15-S2.17, S2.19-S3.3, S3.12-S4.1 (S4.1 follows S3.13; S4.2-S4.4 are cut), E3-E4.
+- **S1.11 moved** (12-06, the locked first-raid time): it now plays between S1.6 and S1.7 and keeps its ID. Chain: S1.6 → S1.11 (a BUT) → S1.7; S1.10 → S1.12 makes the run S1.9-S1.12 (3). Storyboard #12 moves with it.
 - The cuts re-join cleanly: S3.1 → S3.3, S3.7 → S3.9, S3.9 → S3.11 (a BUT), S4.1 → S4.5 (a BUT), S4.9 → S4.11 (a BUT).
 
 ---

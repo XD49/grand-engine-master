@@ -1,239 +1,351 @@
 {
-  "dept": "sound",
-  "cards": [
+ "dept": "sound",
+ "cards": [
+  {
+   "id": "snd-bells",
+   "title": "Reward sounds: no chimes",
+   "question": "May reward sounds be built from engine and struck-steel sounds only, with no bells, chimes or rising jingles?",
+   "summary": "Bells, 'bonus' stings and rising chime runs sound like a slot machine. I propose rewards come from the engine itself. You asked to hear it first: each option below has a short clip, loudness-matched so none sounds louder just because it is louder.",
+   "details": [
+    "Today the good shift plays a bang plus a recorded bell, and the perfect shift plays a recorded 'Powerful Reward'. Both are the casino-sounding ones.",
+    "Research (reports/Sound - research v0.md, section 4): give very big feedback to only about 10% of events; rise a semitone per step and add layers as a streak grows; tie rewards to a real accomplishment.",
+    "The proposal keeps the semitone-per-combo ladder you already like, but fills it with engine sounds instead of bells."
+   ],
+   "table": {
+    "columns": [
+     "Moment",
+     "Today",
+     "Proposed"
+    ],
+    "rows": [
+     [
+      "Good shift",
+      "Bang + recorded bell",
+      "Bang + short struck-steel clang"
+     ],
+     [
+      "Perfect shift",
+      "Bang + 'Powerful Reward' stinger",
+      "Bigger bang + rising gear-whine swell"
+     ],
+     [
+      "Perfect streak",
+      "Pitch climbs per perfect",
+      "Pitch climbs and an extra engine layer joins each tier (crackle, flame, roar)"
+     ],
+     [
+      "Big ship / beam",
+      "None yet",
+      "Held breath, heavy release, long bass tail"
+     ],
+     [
+      "Missed shift",
+      "Recorded 'fail'",
+      "Dead thud and grinding teeth"
+     ]
+    ]
+   },
+   "recommended": "yes",
+   "options": [
     {
-      "id": "snd-bells",
-      "title": "Reward sounds: no chimes",
-      "question": "May reward sounds be built from engine and struck-steel sounds only, with no bells, chimes or rising jingles?",
-      "summary": "Bells, 'bonus' stings and rising chime runs sound like a slot machine. I propose rewards come from the engine itself. You asked to hear it first: each option below has a short clip, loudness-matched so none sounds louder just because it is louder.",
-      "details": [
-        "Today the good shift plays a bang plus a recorded bell, and the perfect shift plays a recorded 'Powerful Reward'. Both are the casino-sounding ones.",
-        "Research (reports/Sound - research v0.md, section 4): give very big feedback to only about 10% of events; rise a semitone per step and add layers as a streak grows; tie rewards to a real accomplishment.",
-        "The proposal keeps the semitone-per-combo ladder you already like, but fills it with engine sounds instead of bells."
-      ],
-      "table": {
-        "columns": [
-          "Moment",
-          "Today",
-          "Proposed"
-        ],
-        "rows": [
-          [
-            "Good shift",
-            "Bang + recorded bell",
-            "Bang + short struck-steel clang"
-          ],
-          [
-            "Perfect shift",
-            "Bang + 'Powerful Reward' stinger",
-            "Bigger bang + rising gear-whine swell"
-          ],
-          [
-            "Perfect streak",
-            "Pitch climbs per perfect",
-            "Pitch climbs and an extra engine layer joins each tier (crackle, flame, roar)"
-          ],
-          [
-            "Big ship / beam",
-            "None yet",
-            "Held breath, heavy release, long bass tail"
-          ],
-          [
-            "Missed shift",
-            "Recorded 'fail'",
-            "Dead thud and grinding teeth"
-          ]
-        ]
-      },
-      "recommended": "yes",
-      "options": [
-        {
-          "id": "yes",
-          "label": "Yes: engine and steel only",
-          "detail": "Replace the bell and the 'Powerful Reward' stinger with synthesised engine and metal sounds.",
-          "examples": [
-            "Good shift: the engine catches with a punchy bang, then a short dull steel clang, like a hammer on an anvil.",
-            "Perfect x4: the bang is wider, a gear whine climbs a semitone per perfect, and a flame crackle is added at 'On fire'.",
-            "Perfect x6 (Blazing): a low roar sits under the engine; no melody anywhere."
-          ]
-        },
-        {
-          "id": "keep",
-          "label": "No: keep the bell and stinger",
-          "detail": "Keep the recorded bell and reward sounds you picked in Draft 1. Still needs the licence check on the files (see the Rule card).",
-          "examples": [
-            "Good shift: bang + 'Game Bonus Bell' (as now).",
-            "Perfect shift: bang + 'Powerful Reward 1 or 2' (as now)."
-          ]
-        },
-        {
-          "id": "mix",
-          "label": "Mix: engine first, a deep steel gong only for the biggest moments",
-          "detail": "Engine-only for most rewards, and a deep struck-steel gong, never a bright bell, for tier-ups and big ships.",
-          "examples": [
-            "Tier up: a low gong you can feel in the chest, with the engine swelling under it."
-          ]
-        }
-      ],
-      "report": "reports/Sound - research v0.md",
-      "audio": [
-        {
-          "file": "ArtSource/Board/Sound/snd-bells_keep_1_good.mp3",
-          "caption": "No (keep): good shift = bang + the recorded bell (existing stock file)"
-        },
-        {
-          "file": "ArtSource/Board/Sound/snd-bells_keep_2_perfect.mp3",
-          "caption": "No (keep): perfect shift = bang + recorded 'Powerful Reward' (existing stock file)"
-        },
-        {
-          "file": "ArtSource/Board/Sound/snd-bells_yes_1_good.mp3",
-          "caption": "Yes: good shift = bang + short struck-steel clang (synthesised)"
-        },
-        {
-          "file": "ArtSource/Board/Sound/snd-bells_yes_2_perfect.mp3",
-          "caption": "Yes: perfect shift = whine swell, crackle, bigger bang, steel (synthesised)"
-        },
-        {
-          "file": "ArtSource/Board/Sound/snd-bells_yes_3_streak_ladder.mp3",
-          "caption": "Yes: four good shifts in a row, a semitone higher each, crackle joins at step 3 (synthesised)"
-        },
-        {
-          "file": "ArtSource/Board/Sound/snd-bells_mix_tierup.mp3",
-          "caption": "Mix: tier-up = engine swell and a deep steel gong (synthesised)"
-        }
-      ]
+     "id": "yes",
+     "label": "Yes: engine and steel only",
+     "detail": "Replace the bell and the 'Powerful Reward' stinger with synthesised engine and metal sounds.",
+     "examples": [
+      "Good shift: the engine catches with a punchy bang, then a short dull steel clang, like a hammer on an anvil.",
+      "Perfect x4: the bang is wider, a gear whine climbs a semitone per perfect, and a flame crackle is added at 'On fire'.",
+      "Perfect x6 (Blazing): a low roar sits under the engine; no melody anywhere."
+     ]
     },
     {
-      "id": "snd-rule-audio",
-      "title": "Rule: sound loudness, formats and licences",
-      "question": "Approve these sound rules for the whole game?",
-      "summary": "One set of rules so every sound sits right in the mix, loads fast and is safe to sell. Updated after your note: the engine sits low and is always present, ignition is the one loud engine moment, and going cold is heard at once. This is a Rule card and can be answered any time.",
-      "details": [
-        "Engine: when it is idle or running it sits low in the mix, always there but never annoying. Ignition is the only loud engine moment. If the engine goes cold, the hum stops or changes, so you know instantly without having to look.",
-        "Everything else is set against the ignition moment, in dB, so I can mix by numbers and not by guessing.",
-        "Formats: we make sounds at high quality and let Unity compress them on import, so we never lose quality by re-compressing.",
-        "Licences: no sound enters the project without a row in the licence log (reports/Sound - license log.md). You said all sounds now in the project are stock effects with the licence file on your laptop; the 7 files stay marked UNKNOWN until that file is logged.",
-        "Not tested by ear yet: the numbers are standard game-audio starting points and get tuned in the first mix pass."
-      ],
-      "table": {
-        "columns": [
-          "Rule",
-          "Setting"
-        ],
-        "rows": [
-          [
-            "Ignition (reference, 0 dB)",
-            "The one loud engine moment: starter, first catch, the burst of the first revs"
-          ],
-          [
-            "Engine idle",
-            "About -18 dB. Low, steady, always present, never annoying (no sharp highs, no big pulses)"
-          ],
-          [
-            "Engine running / revving",
-            "About -14 dB, rises a little with revs but stays behind everything important"
-          ],
-          [
-            "Engine goes cold",
-            "The hum stops or sags in pitch, then a cough and cooling ticks at about -6 dB, short. You hear the change at once"
-          ],
-          [
-            "Gun and enemies",
-            "About -8 dB"
-          ],
-          [
-            "Strikes, meltdown, beam peaks",
-            "Up to +2 dB, short only (under 3 s)"
-          ],
-          [
-            "Factory background (belts, drills, machine hum)",
-            "About -18 dB, hums at the engine's pitch so it stops when the engine goes cold; ducked a further 8 dB in a fight"
-          ],
-          [
-            "UI sounds",
-            "About -14 dB"
-          ],
-          [
-            "Music (when it returns)",
-            "About -16 dB, ducked under rewards and fights"
-          ],
-          [
-            "Master output",
-            "About -16 LUFS in a busy raid, peaks never above -1 dBFS; the MasterLimiter stays last"
-          ],
-          [
-            "Source files",
-            "WAV, 48 kHz, 24-bit, mono for sounds in the world, stereo only for ambience and music. Peak normalised to -3 dBFS."
-          ],
-          [
-            "Unity import",
-            "Under 0.5 s: PCM, in memory. Under 5 s: Vorbis in memory. Loops, ambience, music: Vorbis, streaming. 3D sounds forced to mono."
-          ],
-          [
-            "File names",
-            "category_thing_variant, lowercase, for example gun_shot_01.wav"
-          ],
-          [
-            "Variants",
-            "At least 3 for any repeating sound, plus random pitch of 3%"
-          ],
-          [
-            "Voice limits",
-            "Max 8 hit sounds at once, 4 belt voices, oldest dropped first"
-          ],
-          [
-            "Licences allowed",
-            "Our own synth; CC0; paid or stock licences that allow selling a game (read the licence first). CC-BY only with the credit on the credits screen. Never NonCommercial, ShareAlike or GPL."
-          ],
-          [
-            "Licence log",
-            "A row for every non-synth file: source link, author, licence, date, proof (saved licence file in reports/sound-licenses/)."
-          ],
-          [
-            "The 7 existing files",
-            "Marked UNKNOWN until the stock licence file from the director's laptop is logged. If it covers them, they become OK."
-          ]
-        ]
-      },
-      "recommended": "approve",
-      "options": [
-        {
-          "id": "approve",
-          "label": "Approve as written",
-          "detail": "I lock it in Studio - Locked and mix by these numbers. I can still tune the dB values after the first listening pass and show you the change.",
-          "examples": [
-            "A raid with 20 Gleaners, a Brute and a strike: the engine hum sits low behind them, the strike peaks for under 3 seconds.",
-            "The engine stalls mid-raid: the hum sags and stops and a cough and cooling ticks play, so you know before you look at the gauge.",
-            "Ignition: the starter and first catch are the loudest engine sound in the whole session."
-          ]
-        },
-        {
-          "id": "strict",
-          "label": "Approve, and replace the 7 files if the licence file does not cover them",
-          "detail": "Same rules. If the stock licence file on your laptop does not cover the 7 files, I replace them with our own sounds in the first placeholder pass.",
-          "examples": [
-            "Cost: the shift sounds have no recorded gear clunk until the new synth ones are ready."
-          ]
-        },
-        {
-          "id": "change",
-          "label": "Change something",
-          "detail": "Use the note to say which row to change.",
-          "examples": []
-        }
-      ],
-      "report": "reports/Sound - license log.md",
-      "images": [
-        {
-          "file": "reports/board/img/Sound - loudness ladder.png",
-          "caption": "Loudness ladder: every layer against the engine (0 dB), with fight ducking"
-        },
-        {
-          "file": "reports/board/img/Sound - file path.png",
-          "caption": "From source WAV to Unity import, by length"
-        }
-      ]
+     "id": "keep",
+     "label": "No: keep the bell and stinger",
+     "detail": "Keep the recorded bell and reward sounds you picked in Draft 1. Still needs the licence check on the files (see the Rule card).",
+     "examples": [
+      "Good shift: bang + 'Game Bonus Bell' (as now).",
+      "Perfect shift: bang + 'Powerful Reward 1 or 2' (as now)."
+     ]
+    },
+    {
+     "id": "mix",
+     "label": "Mix: engine first, a deep steel gong only for the biggest moments",
+     "detail": "Engine-only for most rewards, and a deep struck-steel gong, never a bright bell, for tier-ups and big ships.",
+     "examples": [
+      "Tier up: a low gong you can feel in the chest, with the engine swelling under it."
+     ]
     }
-  ],
-  "needs": "a) Decision kinds: yes/no or pick-one for rules, 'approve a sound' once clips exist, a free note (where files came from, 'too harsh'). b) To judge a sound card the director must hear it: playable clips with an A/B compare (same moment, two versions), tables, and links to report sections. Rule cards with only numbers need no clip. c) Back besides the choice: a note, a 1-5 rating per clip, and 'play me more variants'. d) Board help: a Sound status line and a queue of open sound cards."
+   ],
+   "report": "reports/Sound - research v0.md",
+   "audio": [
+    {
+     "file": "ArtSource/Board/Sound/snd-bells_keep_1_good.mp3",
+     "caption": "No (keep): good shift = bang + the recorded bell (existing stock file)"
+    },
+    {
+     "file": "ArtSource/Board/Sound/snd-bells_keep_2_perfect.mp3",
+     "caption": "No (keep): perfect shift = bang + recorded 'Powerful Reward' (existing stock file)"
+    },
+    {
+     "file": "ArtSource/Board/Sound/snd-bells_yes_1_good.mp3",
+     "caption": "Yes: good shift = bang + short struck-steel clang (synthesised)"
+    },
+    {
+     "file": "ArtSource/Board/Sound/snd-bells_yes_2_perfect.mp3",
+     "caption": "Yes: perfect shift = whine swell, crackle, bigger bang, steel (synthesised)"
+    },
+    {
+     "file": "ArtSource/Board/Sound/snd-bells_yes_3_streak_ladder.mp3",
+     "caption": "Yes: four good shifts in a row, a semitone higher each, crackle joins at step 3 (synthesised)"
+    },
+    {
+     "file": "ArtSource/Board/Sound/snd-bells_mix_tierup.mp3",
+     "caption": "Mix: tier-up = engine swell and a deep steel gong (synthesised)"
+    }
+   ]
+  },
+  {
+   "id": "snd-rule-audio",
+   "title": "Rule: sound loudness, formats and licences",
+   "question": "Approve these sound rules for the whole game?",
+   "summary": "One set of rules so every sound sits right in the mix, loads fast and is safe to sell. Updated after your note: the engine sits low and is always present, ignition is the one loud engine moment, and going cold is heard at once. This is a Rule card and can be answered any time.",
+   "details": [
+    "Engine: when it is idle or running it sits low in the mix, always there but never annoying. Ignition is the only loud engine moment. If the engine goes cold, the hum stops or changes, so you know instantly without having to look.",
+    "Everything else is set against the ignition moment, in dB, so I can mix by numbers and not by guessing.",
+    "Formats: we make sounds at high quality and let Unity compress them on import, so we never lose quality by re-compressing.",
+    "Licences: no sound enters the project without a row in the licence log (reports/Sound - license log.md). You said all sounds now in the project are stock effects with the licence file on your laptop; the 7 files stay marked UNKNOWN until that file is logged.",
+    "Not tested by ear yet: the numbers are standard game-audio starting points and get tuned in the first mix pass."
+   ],
+   "table": {
+    "columns": [
+     "Rule",
+     "Setting"
+    ],
+    "rows": [
+     [
+      "Ignition (reference, 0 dB)",
+      "The one loud engine moment: starter, first catch, the burst of the first revs"
+     ],
+     [
+      "Engine idle",
+      "About -18 dB. Low, steady, always present, never annoying (no sharp highs, no big pulses)"
+     ],
+     [
+      "Engine running / revving",
+      "About -14 dB, rises a little with revs but stays behind everything important"
+     ],
+     [
+      "Engine goes cold",
+      "The hum stops or sags in pitch, then a cough and cooling ticks at about -6 dB, short. You hear the change at once"
+     ],
+     [
+      "Gun and enemies",
+      "About -8 dB"
+     ],
+     [
+      "Strikes, meltdown, beam peaks",
+      "Up to +2 dB, short only (under 3 s)"
+     ],
+     [
+      "Factory background (belts, drills, machine hum)",
+      "About -18 dB, hums at the engine's pitch so it stops when the engine goes cold; ducked a further 8 dB in a fight"
+     ],
+     [
+      "UI sounds",
+      "About -14 dB"
+     ],
+     [
+      "Music (when it returns)",
+      "About -16 dB, ducked under rewards and fights"
+     ],
+     [
+      "Master output",
+      "About -16 LUFS in a busy raid, peaks never above -1 dBFS; the MasterLimiter stays last"
+     ],
+     [
+      "Source files",
+      "WAV, 48 kHz, 24-bit, mono for sounds in the world, stereo only for ambience and music. Peak normalised to -3 dBFS."
+     ],
+     [
+      "Unity import",
+      "Under 0.5 s: PCM, in memory. Under 5 s: Vorbis in memory. Loops, ambience, music: Vorbis, streaming. 3D sounds forced to mono."
+     ],
+     [
+      "File names",
+      "category_thing_variant, lowercase, for example gun_shot_01.wav"
+     ],
+     [
+      "Variants",
+      "At least 3 for any repeating sound, plus random pitch of 3%"
+     ],
+     [
+      "Voice limits",
+      "Max 8 hit sounds at once, 4 belt voices, oldest dropped first"
+     ],
+     [
+      "Licences allowed",
+      "Our own synth; CC0; paid or stock licences that allow selling a game (read the licence first). CC-BY only with the credit on the credits screen. Never NonCommercial, ShareAlike or GPL."
+     ],
+     [
+      "Licence log",
+      "A row for every non-synth file: source link, author, licence, date, proof (saved licence file in reports/sound-licenses/)."
+     ],
+     [
+      "The 7 existing files",
+      "Marked UNKNOWN until the stock licence file from the director's laptop is logged. If it covers them, they become OK."
+     ]
+    ]
+   },
+   "recommended": "approve",
+   "options": [
+    {
+     "id": "approve",
+     "label": "Approve as written",
+     "detail": "I lock it in Studio - Locked and mix by these numbers. I can still tune the dB values after the first listening pass and show you the change.",
+     "examples": [
+      "A raid with 20 Gleaners, a Brute and a strike: the engine hum sits low behind them, the strike peaks for under 3 seconds.",
+      "The engine stalls mid-raid: the hum sags and stops and a cough and cooling ticks play, so you know before you look at the gauge.",
+      "Ignition: the starter and first catch are the loudest engine sound in the whole session."
+     ]
+    },
+    {
+     "id": "strict",
+     "label": "Approve, and replace the 7 files if the licence file does not cover them",
+     "detail": "Same rules. If the stock licence file on your laptop does not cover the 7 files, I replace them with our own sounds in the first placeholder pass.",
+     "examples": [
+      "Cost: the shift sounds have no recorded gear clunk until the new synth ones are ready."
+     ]
+    },
+    {
+     "id": "change",
+     "label": "Change something",
+     "detail": "Use the note to say which row to change.",
+     "examples": []
+    }
+   ],
+   "report": "reports/Sound - license log.md",
+   "images": [
+    {
+     "file": "reports/board/img/Sound - loudness ladder.png",
+     "caption": "Loudness ladder: every layer against the engine (0 dB), with fight ducking"
+    },
+    {
+     "file": "reports/board/img/Sound - file path.png",
+     "caption": "From source WAV to Unity import, by length"
+    }
+   ]
+  },
+  {
+   "id": "snd-m1-picks",
+   "title": "First playable: gun, hits, Glowplug death, build sounds",
+   "question": "Which take do you want for each of the four first-build sounds?",
+   "summary": "Four sounds for the first playable build, two takes each. Pick one take per sound, or take Sound's lean. The game files are cut right after your pick; until then the build keeps its thin placeholders. Sound has not heard these played in the game; the lean comes from how each is built.",
+   "details": [
+    "Gun (10 shots a second, locked): A is a tight crack with a bright iron tak. B is lower and thicker, with a heavier bolt.",
+    "Hits: bullets on armour give a ping, on a weak spot a deep thud, so you hear where to shoot. A is a thin ping and a dull wet thud. B is a longer metal tang and a deeper hollow thud.",
+    "Glowplug death: A gutters out. B bursts, its tank splitting.",
+    "Build placement: A is a heavy clunk, one dead knock, unbolt and lift. B adds a bolted-down clunk, a double knock, steam letting go and a chain lift."
+   ],
+   "table": {
+    "columns": [
+     "Sound",
+     "Take A",
+     "Take B",
+     "Sound's lean"
+    ],
+    "rows": [
+     [
+      "The gun",
+      "tight crack, bright iron tak",
+      "lower, thicker, heavy bolt",
+      "B"
+     ],
+     [
+      "Hits",
+      "thin ping, dull thud",
+      "long tang, deep hollow thud",
+      "B"
+     ],
+     [
+      "Glowplug death",
+      "gutters out",
+      "tank bursts",
+      "B"
+     ],
+     [
+      "Build placement",
+      "heavy clunk, dead knock",
+      "bolted, steam, chain lift",
+      "A: you hear it all day, so the quieter one"
+     ]
+    ]
+   },
+   "recommended": "lean",
+   "options": [
+    {
+     "id": "lean",
+     "label": "Sound's lean: gun B, hits B, death B, build A",
+     "detail": "Heavier and scarier in the fight; the plain clunk for building, which you hear most."
+    },
+    {
+     "id": "allA",
+     "label": "All A",
+     "detail": "The tighter, drier takes everywhere."
+    },
+    {
+     "id": "allB",
+     "label": "All B",
+     "detail": "The heavier, busier takes everywhere."
+    },
+    {
+     "id": "own",
+     "label": "Pick each one myself",
+     "detail": "Say which take for each sound in the note, e.g. gun A, hits B, death B, build A."
+    }
+   ],
+   "report": "reports/Sound - Coder import list M1.md",
+   "audio": [
+    {
+     "src": "snd/snd-m1_gun_A_v01.mp3",
+     "file": "studio-board/snd/snd-m1_gun_A_v01.mp3",
+     "caption": "Gun, take A: tight crack, bright iron tak (5 s)"
+    },
+    {
+     "src": "snd/snd-m1_gun_B_v01.mp3",
+     "file": "studio-board/snd/snd-m1_gun_B_v01.mp3",
+     "caption": "Gun, take B: lower, heavy bolt (5 s)"
+    },
+    {
+     "src": "snd/snd-m1_hits_A_v01.mp3",
+     "file": "studio-board/snd/snd-m1_hits_A_v01.mp3",
+     "caption": "Hits, take A: thin ping on armour, dull thud on a weak spot"
+    },
+    {
+     "src": "snd/snd-m1_hits_B_v01.mp3",
+     "file": "studio-board/snd/snd-m1_hits_B_v01.mp3",
+     "caption": "Hits, take B: long tang on armour, deep hollow thud on a weak spot"
+    },
+    {
+     "src": "snd/snd-m1_glowplug_death_A_v01.mp3",
+     "file": "studio-board/snd/snd-m1_glowplug_death_A_v01.mp3",
+     "caption": "Glowplug death, take A: it gutters out"
+    },
+    {
+     "src": "snd/snd-m1_glowplug_death_B_v01.mp3",
+     "file": "studio-board/snd/snd-m1_glowplug_death_B_v01.mp3",
+     "caption": "Glowplug death, take B: its tank bursts"
+    },
+    {
+     "src": "snd/snd-m1_build_A_v01.mp3",
+     "file": "studio-board/snd/snd-m1_build_A_v01.mp3",
+     "caption": "Build placement, take A: heavy clunk, dead knock, unbolt and lift"
+    },
+    {
+     "src": "snd/snd-m1_build_B_v01.mp3",
+     "file": "studio-board/snd/snd-m1_build_B_v01.mp3",
+     "caption": "Build placement, take B: bolted down, double knock, steam and chain lift"
+    }
+   ]
+  }
+ ],
+ "needs": "a) Decision kinds: yes/no or pick-one for rules, 'approve a sound' once clips exist, a free note (where files came from, 'too harsh'). b) To judge a sound card the director must hear it: playable clips with an A/B compare (same moment, two versions), tables, and links to report sections. Rule cards with only numbers need no clip. c) Back besides the choice: a note, a 1-5 rating per clip, and 'play me more variants'. d) Board help: a Sound status line and a queue of open sound cards."
 }

@@ -1,6 +1,8 @@
 # M1 raid retune v02: harder, not earlier (Systems)
 Systems Designer, Sun 6 Dec 2026. **PROPOSED** unless a row says LOCKED/APPROVED. This is the ROADMAP NOW item "M1 numbers: the raid retune, harder not earlier".
 
+> **12-06 13:15 update:** the M1 roster is now Siphon + a Kindler pair + Swarf, then Kindler packs (the Lead's working assumption). §3's Caller, ranged raider and Knocker rows are out of M1; the re-cut raid sizes are in `Systems - M1 on one page v01.md` §2. §1, 2, 4, 5 and 7 still stand.
+
 **The rule this sheet follows (director 12-05):** start hard. **100% = the stage's optimum**: a perfect defence at that point only just holds, and everything else loses something.
 
 **What exists already:**

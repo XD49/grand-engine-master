@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <rect width="960" height="300" fill="#f6f4ef"/>
+  <text x="20" y="28" font-size="17" font-weight="600" fill="#222">M1 session: minute by minute (0 = the Engine wakes; optimum player)</text>
+  <!-- axis: 0..48 min over x 60..920 => 17.9 px/min -->
+  <line x1="60" y1="200" x2="920" y2="200" stroke="#444" stroke-width="2"/>
+  <g fill="#444" font-size="12" text-anchor="middle">
+    <text x="60" y="218">0</text><text x="239" y="218">10</text><text x="418" y="218">20</text>
+    <text x="597" y="218">30</text><text x="776" y="218">40</text><text x="920" y="218">48 min</text>
+  </g>
+  <!-- factory beats (top band) -->
+  <g font-size="12" fill="#222">
+    <rect x="60" y="60" width="18" height="34" fill="#8a7f6a"/><text x="62" y="54">Roar</text>
+    <rect x="78" y="60" width="125" height="34" fill="#c9a66b"/><text x="84" y="82">Coal by hand: dig, feed, rev</text>
+    <rect x="203" y="60" width="179" height="34" fill="#b8925a"/><text x="209" y="82">Bars, first drill, belt, clips</text>
+    <rect x="382" y="60" width="125" height="34" fill="#9fb3c4"/><text x="388" y="82">Ring too small, shaft</text>
+    <rect x="507" y="60" width="413" height="34" fill="#7f9a8a"/><text x="513" y="82">The yard grows: research, inserters, wall, turret</text>
+  </g>
+  <text x="20" y="82" font-size="11" fill="#555">Build</text>
+  <!-- COLD timer band -->
+  <rect x="60" y="108" width="860" height="14" fill="#cfe0ea"/>
+  <text x="66" y="119" font-size="11" fill="#244">COLD timer runs the whole session: never let it hit 0</text>
+  <!-- raids -->
+  <g font-size="12">
+    <rect x="239" y="140" width="36" height="52" fill="#b33a2e"/><text x="226" y="136" fill="#b33a2e" font-weight="600">Raid 1 · 32</text>
+    <rect x="418" y="148" width="36" height="44" fill="#b33a2e"/><text x="405" y="144" fill="#b33a2e" font-weight="600">Raid 2 · 38</text>
+    <rect x="561" y="146" width="36" height="46" fill="#b33a2e"/><text x="548" y="142" fill="#b33a2e" font-weight="600">Raid 3 · 40</text>
+    <rect x="704" y="140" width="36" height="52" fill="#7a1f16"/><text x="676" y="136" fill="#7a1f16" font-weight="600">Raid 4 · 44 packs</text>
+    <rect x="847" y="134" width="36" height="58" fill="#7a1f16"/><text x="830" y="130" fill="#7a1f16" font-weight="600">Raid 5 · 50</text>
+  </g>
+  <text x="20" y="175" font-size="11" fill="#555">Raids</text>
+  <!-- legend -->
+  <g font-size="12" fill="#333">
+    <rect x="60" y="238" width="14" height="14" fill="#b33a2e"/><text x="80" y="250">Siphons + a Kindler pair + a Swarf pack (step 1)</text>
+    <rect x="420" y="238" width="14" height="14" fill="#7a1f16"/><text x="440" y="250">Kindler packs (step 2)</text>
+    <text x="60" y="276">Number = raid points (Siphon 1, Kindler 2, Swarf 0.25). Raids are driven by shipping; at most 8 min apart. A first-timer runs ~1.3x slower (the v07 clock).</text>
+  </g>
+</svg>
