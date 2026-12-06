@@ -59,7 +59,7 @@ namespace GrandEngine
 
     public partial class Hud
     {
-        float altK; bool altWas; static int altPresses;
+        float altK, traysK; bool altWas; static int altPresses;
         public static bool AltForce; // tests and screenshots: acts as a held Alt
         float carryK, carryChangeT = -99f; int carryLast = -1, carryDelta;
 
@@ -90,7 +90,9 @@ namespace GrandEngine
         void AltUpdate(float dt)
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            bool held = (AltForce || kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed)) && !IsoCamera.Third;
+            bool key = AltForce || kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
+            traysK = key ? Mathf.MoveTowards(traysK, 1f, dt / 0.1f) : Mathf.MoveTowards(traysK, 0f, dt / 0.15f); // lean HUD: the trays plate on demand, any camera
+            bool held = key && !IsoCamera.Third;
             if (held && !altWas) altPresses++;
             altWas = held;
             altK = held ? Mathf.MoveTowards(altK, 1f, dt / 0.1f) : Mathf.MoveTowards(altK, 0f, dt / 0.15f);

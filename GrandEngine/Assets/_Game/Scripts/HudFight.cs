@@ -140,9 +140,7 @@ namespace GrandEngine
             if (en && (Fight.On || en.hp < Fight.DiverHp || en.Dead))
             {
                 var hr = Plate(new Rect(24 * s, 960 * s, 300 * s, 88 * s));
-                string ht = en.Dead ? "DOWN   the pod is on its way" : "HEALTH";
-                GUI.Label(new Rect(hr.x + 12 * s, hr.y + 6 * s, hr.width - 24 * s, 22 * s), ht, Txt(15, en.Dead ? CDanger : CSteelHi));
-                if (!en.Dead) GUI.Label(new Rect(hr.x + 12 * s, hr.y + 4 * s, hr.width - 24 * s, 26 * s), $"{en.hp:0}", Txt(22, CBone, true, TextAnchor.MiddleRight));
+                if (en.Dead) GUI.Label(new Rect(hr.x + 12 * s, hr.y + 6 * s, hr.width - 24 * s, 22 * s), "DOWN", Txt(15, CDanger)); // lean HUD: cells + ammo, no words
                 float f = en.hp / Fight.DiverHp;
                 int seg = 10; float sg = 4 * s, sw = (hr.width - 24 * s - sg * (seg - 1)) / seg;
                 var hc = f > 0.5f ? CBone : f > 0.25f ? CBrass : CDanger;
@@ -153,7 +151,6 @@ namespace GrandEngine
                     float k = Mathf.Clamp01(f * seg - i);
                     if (k > 0) Fill(new Rect(r.x, r.y, r.width * k, r.height), hc);
                 }
-                GUI.Label(new Rect(hr.x + 12 * s, hr.y + 60 * s, hr.width - 24 * s, 22 * s), $"carry {en.carry.Count}", Txt(15, CSteelHi));
                 if (Fight.On && !en.Dead) // sys-fight-numbers-v1: the mag (placeholder until the UI ammo work lands)
                     GUI.Label(new Rect(hr.x + 12 * s, hr.y + 60 * s, hr.width - 24 * s, 22 * s), (Fight.Reloading ? "RELOADING" : Fight.Dry ? "WRENCH  (J: clip)" : Fight.Endless ? $"{Fight.Ammo} / inf" : $"{Fight.Ammo} / {Fight.RoundsCarried}") + (Fight.ClipQueue > 0 ? $"  +{Fight.ClipQueue}" : ""),
                         Txt(15, Fight.Reloading || Fight.Dry || Fight.Ammo <= Fight.Mag / 5 ? CDanger : CBone, false, TextAnchor.MiddleRight)); // E3g: mag / rounds carried (clips x clip_rounds); +n = clips crafting

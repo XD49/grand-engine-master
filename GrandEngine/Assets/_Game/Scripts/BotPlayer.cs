@@ -998,6 +998,9 @@ namespace GrandEngine
         // ---- the continuous smelter (spec v02): the engine stays lit; the bot tends it ----
         static bool Continuous => EngineCore.Continuous;
         bool Open => Continuous || (E.State == EngineState.Idle && !E.Running); // the old engine took feed only between burns
+        // 12-06 (Lead job 4, bot meltdown at 1.0 min): don't start a rev whose miss would fill the stress meter at this heat
+        // (a short shift at heat 92.7 added 72.7 on top of 27.6). Bot-only; knob bot_miss_guard 0 turns it off.
+        bool MissWouldMelt() => Knobs.GetI("bot_miss_guard", 1) != 0 && E.Stress + E.StressFor(0, E.Heat) >= 100f - 1e-3f;
         bool EngBusy => Continuous ? Engineer.Seated || E.NeedsCrank : E.Running || E.State != EngineState.Idle;
         int cranks, crankTaps; float crankSecs, coalTopT;
         bool TendReady()
@@ -1066,7 +1069,7 @@ namespace GrandEngine
                 }
                 else if (!E.Spooling && Time.time >= next)
                 {
-                    if (E.Heat >= targetH || E.EngineStress >= stressStop || E.Count < 1 || E.RevBlocked) { shipping = true; shipH = E.Heat; sh.AddRange(E.shifts); In.FakePress(K.Ignite); pressT = Time.time; }
+                    if (E.Heat >= targetH || E.EngineStress >= stressStop || MissWouldMelt() || E.Count < 1 || E.RevBlocked) { shipping = true; shipH = E.Heat; sh.AddRange(E.shifts); In.FakePress(K.Ignite); pressT = Time.time; }
                     else { target = Mathf.Clamp(E.WinCenter + Gauss() * shiftSd, 0.3f, 0.99f); In.FakePress(K.Gas); pressT = Time.time; }
                 }
                 yield return null;

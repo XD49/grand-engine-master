@@ -101,6 +101,7 @@ namespace GrandEngine.Tests
                 Set("pack_cap", used + 1); // one free slot
                 var ch = Chest.Make(new Vector2Int(30, 30));
                 for (int i = 0; i < 3; i++) { ch.Take(OreType.Iron, ch.origin); ch.Take(OreType.Copper, ch.origin); }
+                en.transform.position = ch.Centre + new Vector3(2f, 0f, 0f); // review item 7: the host checks reach, so stand at the chest
                 var r = Cmds.Apply(new Cmd { kind = CmdKind.Take, id = ch.id, a = -1, b = 10, dir = (int)Via.Window });
                 Assert.IsTrue(r.Ok, "something is taken");
                 Assert.LessOrEqual(Pack.SlotsUsed(en, null), used + 1, "no more than the one free slot is filled");
@@ -143,6 +144,90 @@ namespace GrandEngine.Tests
                 Assert.IsTrue(Tutorial.HandIn(OreType.Iron), "a new iron counts");
             }
             finally { Tutorial.ResetHand(); }
+        }
+
+        // c4-d3 review item 7: a window put (or take) from out of reach is refused by the host, the same as a hand put
+        [Test]
+        public void Put_NeedsReach()
+        {
+            try
+            {
+                Engine();
+                var en = Engineer.I; Set("pack_cap", 0);
+                var ch = Chest.Make(new Vector2Int(30, 30));
+                en.Add(OreType.Iron); en.Add(OreType.Iron);
+                en.transform.position = ch.Centre + new Vector3(30f, 0f, 0f);
+                var far = Cmds.Apply(new Cmd { kind = CmdKind.Put, id = ch.id, a = (int)OreType.Iron, b = 1, dir = (int)Via.Window });
+                Assert.IsFalse(far.Ok, "30 m away: refused");
+                Assert.IsFalse(Cmds.Apply(new Cmd { kind = CmdKind.Take, id = ch.id, a = -1, b = 1, dir = (int)Via.Window }).Ok, "take from 30 m: refused");
+                en.transform.position = ch.Centre + new Vector3(2f, 0f, 0f);
+                Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Put, id = ch.id, a = (int)OreType.Iron, b = 1, dir = (int)Via.Window }).Ok, "2 m away: it goes in");
+                Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Put, id = ch.id, a = (int)OreType.Iron, b = 1, dir = (int)Via.Hand }).Ok, "a hand put in reach: it goes in");
+            }
+            finally { Grid.Clear(); Cleanup(); }
+        }
+
+        // lean HUD (12-06): the ring is ice "COLD" before the first light, yellow with the hot time once lit; nothing starves while dark
+        [Test]
+        public void Hud_RingStates()
+        {
+            try
+            {
+                var e = Engine();
+                Assert.AreEqual(2, Hud.RingState(e), "never lit: cold ice");
+                Assert.AreEqual(0, Hud.Starving(e, out _), "not running: no starving icon");
+                e.Ignite();
+                Assert.IsTrue(e.Running);
+                Assert.AreEqual(0, Hud.RingState(e), "lit at base: normal yellow");
+                Hud.RingTime(e, out float left, out float arc);
+                Assert.Greater(left, 0f, "lit: the ring shows the hot time");
+                Assert.That(arc, Is.InRange(0f, 1f));
+            }
+            finally { Cleanup(); }
+        }
+
+        // Systems M1 v02 section 5: the COLD timer drains x cling_cold_mult while a Kindler clings, and x1 again after
+        [Test]
+        public void ColdTimer_ClingDrainsFaster()
+        {
+            try
+            {
+                var e = Engine();
+                e.Ignite();
+                Assert.IsTrue(e.Running);
+                float a = e.StageLeft; Run(1f); float plain = a - e.StageLeft;
+                EngineCore.Clings = 1;
+                a = e.StageLeft; Run(1f); float clung = a - e.StageLeft;
+                Assert.AreEqual(plain * Knobs.Get("cling_cold_mult", 4f), clung, 0.15f, "a cling drains the timer x4");
+                EngineCore.Clings = 0;
+                a = e.StageLeft; Run(1f);
+                Assert.AreEqual(plain, a - e.StageLeft, 0.1f, "the cling ends: x1 again");
+            }
+            finally { EngineCore.Clings = 0; Cleanup(); }
+        }
+
+        // Systems M1 v02 section 5: COLD and outside the heat ring costs cold_hurt_hps with no regen; by the engine you're safe
+        [Test]
+        public void Cold_HurtsOutsideTheRing()
+        {
+            try
+            {
+                var e = Engine();
+                Set("smelt_base_s", 1f);
+                e.Ignite();
+                Run(1.5f);
+                Assert.IsTrue(e.NeedsCrank, "the base ran out: COLD");
+                var p = Players.Get(0); p.hp = Fight.DiverHp; p.hurtT = 99f;
+                Engineer.I.transform.position = new Vector3(0, 0, -200); // far past the heat
+                Assert.IsTrue(Players.OutInTheCold(0));
+                Run(1f);
+                Assert.AreEqual(Fight.DiverHp - Knobs.Get("cold_hurt_hps", 4f), p.hp, 0.3f, "4 hp in 1 s, no regen");
+                Engineer.I.transform.position = new Vector3(0, 0, -(EngineCore.Half + 0.5f)); // by the engine
+                Assert.IsFalse(Players.OutInTheCold(0), "by the engine: safe");
+                float hp = p.hp; Run(0.5f);
+                Assert.GreaterOrEqual(p.hp, hp, "no cold damage inside");
+            }
+            finally { Players.Reset(); Cleanup(); }
         }
 
         // 12-06 UI bug fix: the smelter stays lit, so the burn HUD keys off "at the lever" (seated), not Running
