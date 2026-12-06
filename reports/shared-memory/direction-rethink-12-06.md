@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: b00e82ad-902f-4cbd-a34b-51e5cce59b34
-  modified: 2026-12-06T19:01:39.905Z
+  modified: 2026-12-06T19:09:11.962Z
 ---
 
 Sun 6 Dec 2026 ~21:30, director (after replaying Factorio that night): he found a "fatal flaw". **Not decided; a discussion with the Lead. He said: do not let any department start anything.**
@@ -64,3 +64,5 @@ Research files (agents): reports/explore/research/Factorio base tech tree data.m
 **UPDATE Mon 7 Dec ~03:30: LOCKED by the director: "the Engine gives motion"** (Taps turn motion + coal into heat; revving = burst of motion for the fight). His note: he wants **concept art later** of how it works, and it must SHOW that tapping the Engine makes the difference in the heat, e.g. Tap fire is blue where ordinary fire is orange (or the other way round). He asked for the **fight loop page**: combine Helldivers and our game, which of our enemies is which of theirs, the differences; plus the SWARM, which Helldivers lacks: starts small, deeper in the cold it is bigger (swarm creatures larger than us), fought from the roof of the train; he is not sure it works. Page: reports/Lead - Fight loop v01 (Helldivers pattern).md.
 
 **UPDATE Mon 7 Dec ~04:00, director's answers on the fight loop page (all decided):** (1) enemy match YES (Swarf=fodder swarm, Whistle=the call, Kindler=Hunter, Stoker=Spewer, Knocker=Charger, Founder=Titan, Sump=nest, Siphon=ours alone/home raid) + two NEW middle enemies in the Siphon family, a plain fighter and a plated one: YES. (2) Capsules limited by factory stock, NO cooldown: YES. (3) Death on expedition: wake at warm ground, carried things lie where you fell: YES, plus **a buildable respawn point like the bed in Minecraft/Valheim**. (4) Swarm = a flow that breaks, three sizes by cold band (ankle carpet in hundreds; dog size; deep cold 20-40 bigger than us + carpet), scrolling-train grey-box bench as the first test: YES.
+
+**UPDATE Mon 7 Dec ~04:30, weapon crafting (page: reports/Lead - Weapon crafting v01.md):** director's own summary of the chain, which the Lead confirmed: late-game weapon = raw material -> smelt -> assemble -> assemble 2 -> passes -> quench in the cold -> many pieces in the Armoury -> run-in at the Engine for a bonus; **early game is shorter: just assemble + Armoury**. So the chain's depth grows by tier. The page's four questions (hand-loading the first weapon, grades by passes, quench test, run-in) are not answered one by one yet.
