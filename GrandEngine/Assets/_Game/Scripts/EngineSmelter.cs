@@ -128,7 +128,7 @@ namespace GrandEngine
         public static string Clock(float s) { s = Mathf.Max(0f, s); return $"{Mathf.FloorToInt(s / 60f)}:{Mathf.FloorToInt(s % 60f):00}"; }
         public string StageLine => Stage == SmeltStage.Bonus ? $"BONUS {Mathf.RoundToInt(StagePct * 100)}% {Clock(StageLeft)}"
             : Stage == SmeltStage.Base ? $"BASE {Mathf.RoundToInt(StagePct * 100)}% {Clock(StageLeft)}"
-            : Stage == SmeltStage.Cold || NeedsCrank ? "COLD: crank it" : "";
+            : Stage == SmeltStage.Cold || NeedsCrank ? (ZeroNeed > 0 ? $"FROZEN: load {ZeroNeed} more coal" : "COLD: crank it") : ""; // audit A4
 
         void StageGo(SmeltStage s, float pct, float secs)
         {

@@ -12,6 +12,7 @@ namespace GrandEngine
         // hold F ships); tap F or Esc steps out; a ship glides the camera out to the beam and steps you out by itself. Fight, a raid
         // swoop, walking out of reach or the engine going cold also step you out.
         public static bool Seated;
+        public const string GunAway = "H: PUT THE GUN AWAY"; // audit A3: F at the lever with the gun out
         static void ShipStepOut(EngineCore e) { if (EngineCore.Continuous) Seated = false; }
         // day 14: BotPlayer is editor-only (#if UNITY_EDITOR), so a player build reads "no bot" here
 #if UNITY_EDITOR
@@ -198,7 +199,13 @@ namespace GrandEngine
                 if (Seated && ((!eng.Running && !Cmds.IsPending(CmdKind.Ignite)) || Fight.On || !near || In.Down(K.Esc))) { Seated = false; revLockBurn = false; } // Esc always steps out
                 if (!Seated && qRev) { if (eng.Revving) eng.CancelRev(); qRev = false; }
                 // A2: a cold (or dark) engine: every F tap at the lever turns the crank
-                if (eng.NeedsCrank && near && !Fight.On && In.Down(K.Ignite)) { Cmds.Crank(); cranked = true; }
+                if (eng.NeedsCrank && near && In.Down(K.Ignite))
+                {
+                    cranked = true;
+                    if (Fight.On) eng.Flash?.Invoke(GunAway, new Color(1f, 0.6f, 0.3f)); // audit A3: the gun is out, F can't crank
+                    else if (eng.ZeroNeed > 0) eng.Flash?.Invoke(eng.IgniteBlock, new Color(1f, 0.6f, 0.3f)); // audit A4: say why a frozen crank is refused
+                    else Cmds.Crank();
+                }
                 if (Seated && eng.MeltCool > 0f && In.Down(K.Gas)) eng.Flash?.Invoke($"IT'S COOLING AFTER THE MELT   no revs for {eng.MeltCool:0}s", new Color(1f, 0.5f, 0.3f));
             }
             // Engine Draft 1 left hand: hold Q for gas, press E to shift; let go of Q without E and the revs just fall back
@@ -213,7 +220,7 @@ namespace GrandEngine
             // F: hold at the engine to ignite; hold during a burn to ship.
             if (In.Down(K.Ignite) && !cranked)
             {
-                if (EngineCore.Continuous && eng.Running) { if (Seated) { holding = true; ShipHold = 0; } else if (near && !Fight.On) Seated = true; } // smelter: F steps in; seated, hold F ships
+                if (EngineCore.Continuous && eng.Running) { if (Seated) { holding = true; ShipHold = 0; } else if (near && !Fight.On) Seated = true; else if (near) eng.Flash?.Invoke(GunAway, new Color(1f, 0.6f, 0.3f)); } // smelter: F steps in; seated, hold F ships (audit A3: not with the gun out)
                 else if (eng.State == EngineState.Report) Cmds.CloseReport();
                 else if ((eng.State == EngineState.Idle && near && eng.CanIgnite) || eng.Running) { holding = true; ShipHold = 0; }
                 else if (eng.State == EngineState.Idle && near && eng.IgniteBlock != "") eng.Flash?.Invoke(eng.IgniteBlock, new Color(1f, 0.6f, 0.3f)); // bug 6: say why
@@ -374,7 +381,7 @@ namespace GrandEngine
             else if (chest != null) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (turret != null) Hint = turret.Full ? $"Gun turret: full ({turret.rounds}/{Turret.RoundsMax} rounds)" : Turret.TakeHeldClips == null ? $"Gun turret: {turret.rounds}/{Turret.RoundsMax} rounds" : $"Hold E: load clips ({turret.rounds}/{Turret.RoundsMax} rounds)";
             else if (takeOut) Hint = shelfZone >= 0 ? $"Hold E: take {(shelfZone == 0 ? "iron " : shelfZone == 2 ? "copper " : "")}bars ({eng.ShelfCount(shelfZone)} here, {eng.output.Count} on the shelf)" : $"Hold E: take the forged bars ({eng.output.Count} waiting)";
-            else if (EngineCore.Continuous && atEngine && eng.NeedsCrank) Hint = (Layout.IgniteOnDeck && !Layout.AtLever(p) ? "Up the stair to the lever" : "F: Crank") + (oreIdx >= 0 ? "   Hold E: feed what you carry" : ""); // lean HUD C4: key cap + one verb
+            else if (EngineCore.Continuous && atEngine && eng.NeedsCrank) Hint = (Layout.IgniteOnDeck && !Layout.AtLever(p) ? "Up the stair to the lever" : eng.ZeroNeed > 0 ? $"Load {eng.ZeroNeed} more coal, then F: Crank" : Fight.On ? "H: put the gun away, then F: Crank" : "F: Crank") + (oreIdx >= 0 ? "   Hold E: feed what you carry" : ""); // lean HUD C4: key cap + one verb
             else if (EngineCore.Continuous && atEngine && eng.Running) Hint = (oreIdx >= 0 ? "Hold E: feed what you carry   " : "") + (Seated ? "Q + E: charge   Hold F: ship   F / Esc: step out" : "F: step in to rev");
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? "Hold E: feed what you carry" : ""; // plan 4: no card hand
             else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);

@@ -161,6 +161,17 @@ namespace GrandEngine
 
         // ---------------- the steps ----------------
         static int Progress(Step s) => s.counter == "" ? 0 : N(s.counter) - baseN;
+        // audit A2: the engine was ever lit (a crank start logs jump_start, never ignite)
+        static bool WasLit => N("ignite") + N("jump_start") > 0 || EngineCore.I && EngineCore.I.EverLit;
+        public static int StepId => LineDone ? -1 : steps[Cur].id; // for the tests
+        // for the tests: the line from step 1 with no world (no pile, no unlock changes)
+        public static void LineForTest(bool on)
+        {
+            count.Clear(); shown.Clear(); queue.Clear(); HintNow = ""; HintId = ""; hintLeft = 0f; ColdReset(); ResetHand();
+            raidShown = raidLive = raidDone = lostBuilding = rebuildOpen = false;
+            Active = on; mineOk = false; if (!on) { Line = ""; return; }
+            Load(); Cur = 0; baseN = baseAlso = 0; Text();
+        }
         static void Open()
         {
             if (LineDone) { Line = ""; return; }
@@ -195,6 +206,7 @@ namespace GrandEngine
             {
                 var s = steps[Cur];
                 bool done = Progress(s) >= s.goal || s.also != "" && N(s.also) > baseAlso;
+                if ((s.counter == "ignite" || s.also == "ignite") && WasLit) done = true; // audit A2: lit before its step opened (step 1) -> the ignite steps pass
                 if (!done) break;
                 Telemetry.Log("tutorial_done", "step", s.id);
                 // finished by its "also" event (step 2 by an ignite): if the next step counts that same event, it counts this one too
@@ -211,7 +223,7 @@ namespace GrandEngine
             // the first burn opens hand mining, whether it shipped or flamed out (playtest 2026-12-02: a flame-out never counted,
             // so "Mine coal" opened with mining still locked). A step that asks for mining always opens it too.
             bool mineStep = !LineDone && steps[Cur].counter.StartsWith("mined");
-            if (!mineOk && (N("ship") + N("flameout") >= KnI("unlock_ship_n", 1) || mineStep)) { mineOk = true; Telemetry.Log("tutorial_unlock", "what", "hand mining"); }
+            if (!mineOk && (N("ship") + N("flameout") + N("smelt_cold") >= KnI("unlock_ship_n", 1) || mineStep)) // audit A5: a stall (smelt_cold) opens it too { mineOk = true; Telemetry.Log("tutorial_unlock", "what", "hand mining"); }
             Give(BKind.Drill, N("mined") >= KnI("unlock_mine_n", 20));
             Give(BKind.Belt, N("hand_in") >= KnI("unlock_carry_n", 30));
             Give(BKind.Inserter, N("place:Belt") >= KnI("unlock_belt_n", 20));
