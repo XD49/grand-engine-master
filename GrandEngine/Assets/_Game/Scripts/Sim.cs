@@ -68,11 +68,14 @@ namespace GrandEngine
             Belts.Ensure(); // the belt lines are rebuilt here, before anything ticks, so a new line end is never left asleep
             var list = Grid.all; int n = 0;
             bool sleep = Building.SleepOn;
+            bool ask = heat && Heat.On;
+            if (ask) Heat.Step(dt); // C1-4: each network's share, from what its users asked last step
             for (int i = 0; i < list.Count; i++)
             {
                 var b = list[i];
                 if (b.wrecked) continue;
                 if (sleep && b.asleep) { Slept++; continue; }
+                if (ask && b.heatNet != null) b.heatNet.askAcc += b.heatNeed; // C1-4: an awake user asks for its need
                 b.Tick(heat ? dt * b.PowerNow : dt); n++; // day 9: Power.At once per building per tick
             }
             TickedLastStep = n; Ticked += n;

@@ -236,7 +236,11 @@ namespace GrandEngine
     // Rebuild day 2: sim data only (hand, timer, filter); InserterView draws the boom, the held item and the filter tag.
     public class Inserter : Building
     {
-        OreType? hand;
+        protected OreType? hand;
+        // M1 v2 C1-4: one pick-and-drop takes Cycle seconds (the burner arm has its own)
+        protected virtual float Cycle => Tune.InserterTime / Tech.InserterMult;
+        // the burner arm: the coal in its hand becomes its fuel
+        protected bool EatHeldCoal() { if (hand != OreType.Coal) return false; hand = null; t = 0; return true; }
         float t;
         public OreType? Hand => hand;
         public int FilterVersion { get; private set; }
@@ -275,7 +279,7 @@ namespace GrandEngine
             if (hand == null)
             {
                 t += dt;
-                if (t < Tune.InserterTime / Tech.InserterMult * 0.5f) return;
+                if (t < Cycle * 0.5f) return;
                 if (front == null || front.wrecked) { Nap(front); return; }
                 var back = Grid.At(Back);
                 if (back is BeltTile b && !b.wrecked)
@@ -321,7 +325,7 @@ namespace GrandEngine
             else
             {
                 t += dt;
-                if (t >= Tune.InserterTime / Tech.InserterMult * 0.5f) { if (Push(hand.Value, origin, Front)) { hand = null; t = 0; } else Nap(front); }
+                if (t >= Cycle * 0.5f) { if (Push(hand.Value, origin, Front)) { hand = null; t = 0; } else Nap(front); }
             }
         }
 

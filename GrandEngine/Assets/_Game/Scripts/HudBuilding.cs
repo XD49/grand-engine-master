@@ -9,7 +9,7 @@ namespace GrandEngine
     public partial class Hud
     {
         public static Building Open;
-        public static bool Openable(Building b) => b is Chest || b is Drill || b is Inserter || b is EngineDock || b is Lab || b is Smelter || b is BurnerDrill;
+        public static bool Openable(Building b) => b is Chest || b is Drill || b is Inserter || b is EngineDock || b is Lab || b is Smelter || b is BurnerDrill || b is Tap || b is GroundShaft; // C1-4: + Tap, Ground Shaft
         public static void OpenWindow(Building b)
         {
             Open = b; InvOpen = TechOpen = false; Book = null;
@@ -22,7 +22,7 @@ namespace GrandEngine
         static string KindName(Building b) => b is EngineDock ? "THE GRAND ENGINE" : b.kind == BKind.BigDrill ? "BIG DRILL" : GameState.BNames[(int)b.kind].Replace(" x2", "").ToUpper();
 
         // C4 P3 (D3): windows you put into open split, Factorio-style: your pack on the left, the building's slots on the right
-        static bool Splits(Building b) => b is Chest || b is Lab || b is EngineDock || b is Smelter || b is BurnerDrill;
+        static bool Splits(Building b) => b is Chest || b is Lab || b is EngineDock || b is Smelter || b is BurnerDrill || b is Tap;
 
         void BuildingWindow(float s, float W, float H)
         {
@@ -48,7 +48,25 @@ namespace GrandEngine
             else if (b is Lab lab) LabWindow(lab, en, reach, s, x, ref y, w);
             else if (b is Smelter sm) SmelterWindow(sm, reach, s, x, ref y, w);
             else if (b is BurnerDrill bd) BurnerDrillWindow(bd, reach, s, x, ref y, w);
+            else if (b is Tap tp) TapWindow(tp, s, x, ref y, w);
+            HeatLine(b, s, x, ref y, w);
             GUI.Label(new Rect(x, p.yMax - 30 * s, w, 24 * s), split ? "Click a slot: take all of it back   Right-click: 10   ESC close" : "Click: all of a kind   Right-click: 10   ESC close", small);
+        }
+
+        // M1 v2 C1-4: the Tap window (heat given / most, its coal) and, for a Shaft or any building that needs heat, its network
+        void TapWindow(Tap t, float s, float x, ref float y, float w)
+        {
+            GUI.Label(new Rect(x, y, w, 26 * s), $"Heat given {t.Given:0} / {Heat.TapHeat:0}", mid); y += 32 * s;
+            GUI.Label(new Rect(x, y, w, 24 * s), $"Coal {t.coalN}" + (t.BurnLeft > 0f ? $"   burning {t.BurnLeft * 100f:0}%" : t.coalN == 0 ? "   no coal: it gives no heat" : ""), Tag); y += 28 * s;
+        }
+        void HeatLine(Building b, float s, float x, ref float y, float w)
+        {
+            if (!Heat.On || !(b is GroundShaft || b is Tap || Heat.NeedOf(b) > 0f)) return;
+            var n = Heat.NetOf(b);
+            string t = n == null ? (b is GroundShaft ? "Heat: links to nothing that makes heat" : "No heat: no network reaches it (a Ground Shaft near it, or the Engine's ring)")
+                : $"Heat network: made {n.made:0}   asked {n.asked:0}   runs at {n.share * 100f:0}%" + (Heat.NeedOf(b) > 0f ? $"   (needs {Heat.NeedOf(b):0.#})" : "");
+            var st = GS(small); if (n == null || n.share < 0.999f) st.normal.textColor = new Color(1f, 0.7f, 0.4f);
+            GUI.Label(new Rect(x, y, w, 24 * s), t, st); y += 28 * s;
         }
 
         // D3's left side: your pack, one slot per stack. What this building takes is lit; click = put that stack in,

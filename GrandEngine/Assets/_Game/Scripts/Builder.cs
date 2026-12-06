@@ -54,6 +54,7 @@ namespace GrandEngine
         {
             var eng = Engineer.I;
             Ruin.Hover = null;
+            previewOn = false; // C1-4: set again below while a Shaft's ghost shows
             // C4 P2: a row-1 slot holding an item (ore, a part, clips, the gun) puts it in hand in any view
             if (!Hud.WindowOpen && !(In.ShiftHeld && !IsoCamera.Third) && !Hud.Typing)
                 for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Ok(Quick.Slot[i]) && !Item.IsBuilding(Quick.Slot[i])) Quick.Hold(Quick.Slot[i]);
@@ -108,6 +109,7 @@ namespace GrandEngine
             string why = Check(sel, origin, dep, eng.transform.position, dir, lastBelt);
             Status = why ?? "";
             ShowGhost(origin, why == null, IsCold(why));
+            previewOn = sel == BKind.Shaft; previewAt = origin;
 
             if (In.RightHeld) { Remove(tile); last = null; return; }
             // v7.2: clicking a chest, drill, inserter or the engine opens its window, even in build mode
@@ -158,6 +160,69 @@ namespace GrandEngine
             if (c.kind == CmdKind.Place && Time.unscaledTime - RefusedAt > 0.2f) { RefusedAt = Time.unscaledTime; RefusedWhy = r.why ?? ""; Sfx.BuildError(); } // M1 v2 C1-1: a refusal the sim makes later (the world changed since the click) is loud too, with its line
         }
         void OnDestroy() { Cmds.OnResult -= OnCmd; }
+
+        // ---- M1 v2 C1-4: the Tap places (grey plates on the Engine's first side, lit while a Tap is held) and a held Ground
+        // Shaft's 5 x 5 area and its links (to Shafts and Taps within reach, and to the Engine's ring when it sits in it) ----
+        bool previewOn; Vector2Int previewAt;
+        readonly System.Collections.Generic.List<(Vector2Int t, GameObject g)> tapMarks = new System.Collections.Generic.List<(Vector2Int, GameObject)>();
+        GameObject area; readonly System.Collections.Generic.List<Transform> links = new System.Collections.Generic.List<Transform>();
+        Material markMat, markLit, linkMat; int marksR = -1;
+        void LateUpdate()
+        {
+            bool heat = Heat.On;
+            if (markMat == null)
+            {
+                markMat = Prim.Emissive(new Color(0.35f, 0.33f, 0.3f)); markMat.SetColor("_EmissionColor", new Color(0.2f, 0.18f, 0.15f));
+                markLit = Prim.Emissive(new Color(0.9f, 0.55f, 0.2f)); markLit.SetColor("_EmissionColor", new Color(1f, 0.55f, 0.2f) * 0.8f);
+                linkMat = Prim.Emissive(new Color(1f, 0.6f, 0.25f)); linkMat.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.25f) * 0.9f);
+            }
+            if (marksR != EngineCore.R) // the Engine's size is set when the world is built
+            {
+                foreach (var (_, g) in tapMarks) if (g) Destroy(g);
+                tapMarks.Clear(); marksR = EngineCore.R;
+                foreach (var t in Heat.TapPlaces()) tapMarks.Add((t, Prim.Box("TapPlace", null, new Vector3(0.9f, 0.05f, 0.9f), Grid.ToWorld(t) + Vector3.up * 0.025f, Color.white, false)));
+            }
+            bool holdTap = on && sel == BKind.Tap && !IsoCamera.Third;
+            foreach (var (t, g) in tapMarks)
+            {
+                bool show = heat && Grid.At(t) == null;
+                if (g.activeSelf != show) g.SetActive(show);
+                if (show) { var r = g.GetComponent<Renderer>(); var m = holdTap ? markLit : markMat; if (r.sharedMaterial != m) r.sharedMaterial = m; }
+            }
+            bool pv = heat && previewOn && on && !IsoCamera.Third;
+            if (area == null) { area = Prim.Box("ShaftArea", null, Vector3.one, Vector3.zero, Color.white, false); area.GetComponent<Renderer>().sharedMaterial = linkMat; }
+            if (area.activeSelf != pv) area.SetActive(pv);
+            int n = 0;
+            if (pv)
+            {
+                int a = Heat.AreaHalf * 2 + 1;
+                area.transform.position = Grid.ToWorld(previewAt) + Vector3.up * 0.01f;
+                area.transform.localScale = new Vector3(a, 0.02f, a);
+                int k = Mathf.CeilToInt(Heat.LinkM);
+                var from = Grid.ToWorld(previewAt) + Vector3.up * 0.6f;
+                for (int x = -k; x <= k && n < 24; x++)
+                    for (int y = -k; y <= k && n < 24; y++)
+                    {
+                        var o = Grid.At(previewAt + new Vector2Int(x, y));
+                        if (!(o is GroundShaft || o is Tap) || o.origin != previewAt + new Vector2Int(x, y) || o.wrecked) continue;
+                        if (new Vector2(x, y).sqrMagnitude > Heat.LinkM * Heat.LinkM + 1e-3f) continue;
+                        Link(n++, from, Grid.ToWorld(o.origin) + Vector3.up * 0.6f);
+                    }
+                if (Heat.InRing(previewAt) && n < 24) // a link to the Engine's body: the nearest point of its face
+                {
+                    float h = EngineCore.Half; var p = Grid.ToWorld(previewAt);
+                    Link(n++, from, new Vector3(Mathf.Clamp(p.x, -h, h), 0.6f, Mathf.Clamp(p.z, -h, h)));
+                }
+            }
+            for (int i = n; i < links.Count; i++) if (links[i].gameObject.activeSelf) links[i].gameObject.SetActive(false);
+        }
+        void Link(int i, Vector3 a, Vector3 b)
+        {
+            while (links.Count <= i) { var g = Prim.Box("ShaftLink", null, Vector3.one, Vector3.zero, Color.white, false); g.GetComponent<Renderer>().sharedMaterial = linkMat; links.Add(g.transform); }
+            var t = links[i]; if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
+            var d = b - a; float len = d.magnitude;
+            t.position = (a + b) * 0.5f; t.rotation = len > 1e-3f ? Quaternion.LookRotation(d) : Quaternion.identity; t.localScale = new Vector3(0.08f, 0.08f, len);
+        }
 
         // Radial heat (Locked: the build area is the heat area): every building needs heat to be placed, except a wall on the Gasket
         // footing or port sill (so sealing is never gated). A drill is judged at its vein's centre, the rest at the origin tile.
@@ -213,6 +278,7 @@ namespace GrandEngine
                     }
                 return null;
             }
+            if (k == BKind.Tap) return !Heat.IsTapPlace(origin) ? Heat.OffPlace : Grid.Free(origin) ? null : "Tile is taken"; // C1-4: only on a Tap place
             var zone = Layout.ZoneSays(k, origin) ?? Gasket.BuildSays(k, origin); if (zone != null) return zone; // Z2 aprons + low bay; the Gasket footing / sill
             if (TooCold(k, origin, null)) return ColdSays;
             if (k == BKind.Belt && CanCross(origin, dir, notCross)) return null;

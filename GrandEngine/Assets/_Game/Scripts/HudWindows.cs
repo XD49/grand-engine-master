@@ -34,7 +34,7 @@ namespace GrandEngine
             List<MakeTile> G(params MakeTile[] t) => new List<MakeTile>(t);
             makeGroups = new[]
             {
-                new List<List<MakeTile>> { G(Bk(BKind.Chest)), G(Bk(BKind.Belt), Bk(BKind.Splitter), Bk(BKind.Underground)), G(Bk(BKind.Inserter)) },
+                new List<List<MakeTile>> { G(Bk(BKind.Chest)), G(Bk(BKind.Belt), Bk(BKind.Splitter), Bk(BKind.Underground)), G(Bk(BKind.Inserter), Bk(BKind.BurnerArm)), G(Bk(BKind.Tap), Bk(BKind.Shaft)) }, // C1-4: heat
                 new List<List<MakeTile>> { G(Bk(BKind.Drill), Bk(BKind.BigDrill)), G(Bk(BKind.Forge)), G(Bk(BKind.Assembler)), G(Bk(BKind.Lab)) },
                 new List<List<MakeTile>> { G(Pt(OreType.IronBar), Pt(OreType.CopperBar), Pt(OreType.AuriteCut)), G(Pt(OreType.Gear), Pt(OreType.Circuit), Pt(OreType.Lens)), G(Pt(OreType.Plug), Pt(OreType.Cam)) },
                 new List<List<MakeTile>> { G(Bk(BKind.Turret), new MakeTile { clip = true }), G(Bk(BKind.Wall)) }, // clip: 1 iron bar (Fight.QueueClip, the J key)
@@ -146,6 +146,9 @@ namespace GrandEngine
                 case BKind.Belt: return new Color(0.55f, 0.55f, 0.6f);
                 case BKind.Splitter: return new Color(0.75f, 0.7f, 0.35f);
                 case BKind.Underground: return new Color(0.5f, 0.45f, 0.35f);
+                case BKind.Tap: return new Color(0.9f, 0.5f, 0.2f);
+                case BKind.Shaft: return new Color(0.6f, 0.42f, 0.28f);
+                case BKind.BurnerArm: return new Color(0.45f, 0.42f, 0.4f);
                 case BKind.Smelter: return new Color(0.8f, 0.42f, 0.25f);
                 case BKind.Forge: return new Color(0.65f, 0.35f, 0.9f);
                 case BKind.Drill: return new Color(0.5f, 0.55f, 0.6f);
@@ -167,7 +170,7 @@ namespace GrandEngine
             {
                 case BKind.Belt: return "BELT"; case BKind.Splitter: return "SPLIT"; case BKind.Underground: return "UNDER"; case BKind.Smelter: return "SMELT"; case BKind.Forge: return "FORGE";
                 case BKind.Drill: return "DRILL"; case BKind.BigDrill: return "BIG\nDRILL"; case BKind.Assembler: return "ASM"; case BKind.Rack: return "RACK";
-                case BKind.Arm: return "ARM"; case BKind.Chest: return "CHEST"; case BKind.Lab: return "LAB"; case BKind.Wall: return "WALL"; case BKind.Turret: return "GUN"; default: return "INS";
+                case BKind.Arm: return "ARM"; case BKind.Chest: return "CHEST"; case BKind.Lab: return "LAB"; case BKind.Wall: return "WALL"; case BKind.Turret: return "GUN"; case BKind.Tap: return "TAP"; case BKind.Shaft: return "SHAFT"; case BKind.BurnerArm: return "B.ARM"; default: return "INS";
             }
         }
 
@@ -177,6 +180,9 @@ namespace GrandEngine
             {
                 case BKind.Belt: return "Moves ore. Drag to lay a line; draw across a belt to make a crossing. Belts only feed belts: an inserter puts items into machines and the engine.";
                 case BKind.Splitter: return "Splits a belt in two, each lane evenly. Click it to filter one ore type.";
+                case BKind.Tap: return $"Tap: bolts on a Tap place on the Engine's first side. Turns the Engine's motion and coal into heat (up to {Heat.TapHeat:0}). Feed it coal by hand or with an arm. Ground Shafts carry its heat out.";
+                case BKind.Shaft: return $"Ground Shaft: carries heat over the ground. Warms a {Heat.AreaHalf * 2 + 1} x {Heat.AreaHalf * 2 + 1} square and links to Shafts and Taps within {Heat.LinkM:0.#} tiles.";
+                case BKind.BurnerArm: return "Burner arm: moves one item like an arm, burns coal instead of heat. Slower. Give it coal by hand; it also burns coal it carries.";
                 case BKind.Underground: return $"Underground belt: place the entry, then the exit up to {UndergroundBelt.MaxGap} tiles further on, facing the same way. Both lanes pass under anything.";
                 case BKind.Smelter: return "Stone smelter: coal in as fuel; iron ore, copper ore or stone in; bars or bricks out.";
                 case BKind.Forge: return "Charge forge: 1 lens + 2 cut aurite make one charge. Slow.";
