@@ -161,7 +161,7 @@ namespace GrandEngine
             else if (sh) { line = $"Stage {sh.index + 2}"; bar = Mathf.Clamp01(sh.Progress); barNum = $"{sh.quota:N0}"; } // lean HUD 12-06: "Stage 2" + bar + "2,000"
             else line = "";
             if (Fight.On && !breach) line = ""; // lean HUD: a raid hides the objective (the key hint still shows)
-            float a = RingState(EngineCore.I) == 3 ? 150f / 255f : 1f; // frozen: the objective goes quiet
+            float a = RingState(EngineCore.I) == 3 || WindowOpen ? 150f / 255f : 1f; // frozen, or behind an open window: the objective goes quiet
             float x = 40 * s, y = 36 * s;
             if (barNum != null && line != "" && !breach)
             {
@@ -206,7 +206,7 @@ namespace GrandEngine
                 y += 30 * s;
             }
             y = Mathf.Max(y, 112 * s);
-            string hint = !string.IsNullOrEmpty(Tutorial.HintNow) ? Tutorial.HintNow : oneHintT > 0 ? oneHint : "";
+            string hint = WindowOpen ? "" : !string.IsNullOrEmpty(Tutorial.HintNow) ? Tutorial.HintNow : oneHintT > 0 ? oneHint : ""; // lean windows: the hint hides behind a window
             if (hint != "")
             {
                 var st = Txt(18, A(CBone, 0.9f * Mathf.Clamp01(Tutorial.HintNow != "" ? 1f : oneHintT / 0.3f))); st.wordWrap = true; st.clipping = TextClipping.Clip;

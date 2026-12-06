@@ -116,7 +116,8 @@ namespace GrandEngine
             // ---- Bottom: hotbar on the edge, the prompt band above it, carry/power bottom left
             if (hotbarK > 0.01f) Quickbar(s, W, H);
             FightHud(s, W, H);
-            CarryPlate(en, s, W, H);
+            LampMark(W, H); // going dark: a grey lamp bottom-left, only while dark
+            if (!WindowOpen) CarryPlate(en, s, W, H); // lean windows: CARRY hides behind an open window
             if (!e.Running)
             {
                 string prompt = en.Hint; float prog = 0f; Color pc = CBrass;
