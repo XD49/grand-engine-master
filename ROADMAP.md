@@ -40,7 +40,7 @@ See `reports/Lead - Milestone 1 v2.md`. Jobs and done lists: `reports/Lead - M1 
 See `reports/Studio - Locked.md`, section "Direction v2" at the top.
 
 ## 7. Parked (designed, not in work)
-Tiers 3 to 5 in detail; the story pass and ending; the concept art of the Tap fire; the swarm train bench; rail; the enemy ecosystem rule book rewrite under the hijack story; the two open sound cards.
+The CRT-style world map (director, 7 Dec: the full view of the factory comes from a map, as in Factorio, since fog limits what you see); Tiers 3 to 5 in detail; the story pass and ending; the concept art of the Tap fire; the swarm train bench; rail; the enemy ecosystem rule book rewrite under the hijack story; the two open sound cards.
 
 ## 8. Work rules
 - Read this first; every brief names its item here.
@@ -50,4 +50,4 @@ Tiers 3 to 5 in detail; the story pass and ending; the concept art of the Tap fi
 - **Scale (the director, 7 Dec):** the factory must carry a very large number of items on belts, as Factorio does. Target for M1: 20,000 belt tiles, 50,000 items, 5,000 machines at 60 frames a second. Every factory job is measured on the stress map (see the jobs page, "Scale").
 - Tokens: four chats on, one on call. Clear a chat after each job. Keep about 15% of the week in reserve; on-call chats stop first, coders last.
 - **Cost gate:** paid credits, GPU time over 30 min, and new 3D production need the Lead's OK and a locked design.
-- No deletes or force-pushes without the director's yes.
+- No deletes or force-pushes without the director's yes. **Approved 7 Dec:** the old Engine-loop code is deleted in two jobs, DEL-1 after C1-4 and DEL-2 after C1-6 (see the jobs page); the tag `last-old-engine-loop` keeps it recoverable.

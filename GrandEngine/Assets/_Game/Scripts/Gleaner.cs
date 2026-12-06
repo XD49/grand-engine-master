@@ -71,7 +71,7 @@ namespace GrandEngine
         // co-op plan (host-authoritative): the one place an enemy picks the player it goes for. One Driver today;
         // with more players this becomes the nearest (or the biggest threat), decided on the host.
         public static Engineer Target(Vector3 from) => Engineer.I;
-        public static bool Solid(Building b) => Raider.IsTurret(b) || b is EngineDock || b is Wall || b is Chest || b is Drill || b is Assembler || b is Lab || b is Smelter || b is Forge || b is Rack;
+        public static bool Solid(Building b) => Raider.IsTurret(b) || b is EngineDock || b is Wall || b is Chest || Raider.IsDrill(b) || b is Assembler || b is Lab || b is Smelter || b is Forge || b is Rack;
         public static int CountBreach() { int n = 0; foreach (var g in All) if (g && g.breach && !g.fleeing) n++; return n; }
         public static int GapLoad(int key) { int n = 0; foreach (var g in All) if (g && g.gapKey == key && (g.gapStage == 1 || g.gapStage == 2)) n++; return n; }
 

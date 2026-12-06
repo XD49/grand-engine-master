@@ -31,7 +31,7 @@ Read first, in this order:
 - Coder 1 owns the shared files (`Grid`, `Sim`, `Cmd`, `Power`, `GameState`, `Belts`, `Deposit`, `Progress`). Coder 2 asks before touching them.
 - Every number is a knob in `knobs.csv`. No number typed into code.
 - Rules code runs on the 20-a-second step with plain data: no `Time.time`, no unseeded random.
-- **Home PC: no Unity, no sound, no heavy load until the Lead says the PC is free.** Write code; PC1 compiles and tests.
+- **Home PC is free (director, 7 Dec ~04:50).** Coder 1 compiles and runs the tests before every push and gives the counts. Sound off at night. PC1 still runs the merge gate.
 - Old Engine-loop code is **switched off by a knob, not deleted**, in this milestone.
 - Keep hand-overs short. Clear your chat after each job is handed over.
 
@@ -57,6 +57,80 @@ Branch `coder1/m1v2-smelters` from `main`.
 **Not in this job:** ore patches (C1-2), two-lane belts (C1-3), heat (C1-4), research changes (C1-5).
 
 **Next jobs, for your planning only:** C1-2 ore patches and the 300 m starting map; C1-3 two-lane belts and the underground belt; C1-4 heat as an amount, Taps, Ground Shafts; C1-5 free unlocks and the seven technologies; C1-6 the new bot.
+
+---
+
+## Coder 1, job C1-2: "Ore patches"
+Branch `coder1/m1v2-patches`. Cut it from `main` once C1-1 is merged; until then cut it from `coder1/m1v2-smelters` (eb4bdd3d) and rebase later.
+
+**Goal:** ore lies in patches as in Factorio. You place drills over a patch, in count, and the patch runs out.
+
+**Done list:**
+- [ ] A knob `ore_patches_on` (default 1). At 0 the old single ore spots still work, so old tests keep passing.
+- [ ] An ore patch is a field of 1 m tiles; each tile holds an amount (knob `ore_tile_amount`, start 300 [mine]) and is gone at 0. Stored as plain arrays per patch, not one object per tile.
+- [ ] Four starting patches: iron, copper, coal, stone. Each about 20 x 20 tiles with an uneven edge, seeded (same seed, same map). Centres 25 to 45 m from the Engine (knobs), not overlapping each other or the Engine.
+- [ ] The buildable ground is 300 x 300 m around the Engine (knob). Buildings, the player and the build camera work to its edge.
+- [ ] Hand mining takes from the tile you stand at or face, 0.5 ore a second (knob), and lowers that tile.
+- [ ] **Burner drill:** 2 x 2 tiles, recipe 3 gears + 3 iron bars + 1 stone smelter, 2 s. It mines the ore tiles under it at 0.25 a second (knob), burns coal (fuel slot with a ghost icon), and puts the ore into the building or belt in front of it, or holds one stack if nothing is there. It can only be placed with at least one ore tile under it. It sleeps when out of fuel, blocked, or its tiles are empty.
+- [ ] **Gear:** 2 iron bars, 0.5 s, by hand.
+- [ ] Buildings other than drills can be placed on ore tiles (as in Factorio).
+- [ ] Patches draw in instanced batches, with the amount shown by how full a tile looks (three steps is enough). In the build view the tile under the cursor shows its amount.
+- [ ] The `Deposit.Frozen` ties to the Engine loop are off at `engine_smelter_on` 0.
+- [ ] Scale: no memory handed out per step; a drill's knobs are read once on reload; ore tiles cost nothing while no one mines them.
+- [ ] Tests: seeded patches are the same twice; a tile runs out and the drill moves to its next tile, then sleeps; drill without coal does nothing; hand mining lowers a tile; placement refused off ore, with the loud error and one line; knob at 0 keeps the old spots.
+
+**Not in this job:** the heat-fed drill (C1-5), belts (C1-3), more than one patch of each kind, new ore far from home.
+
+**Tell Coder 2 in your hand-over:** the building kind names for the burner drill and the stone smelter, so the warmth rates can key on them.
+
+---
+
+## Coder 1, job C1-3: "Two-lane belts at scale"
+Branch `coder1/m1v2-belts`, cut from `coder1/m1v2-patches` until the earlier jobs are merged, then rebased onto `main`. This is the largest job of the milestone (your own estimate: 4 to 6 days for the scale part). Hand it over in three parts, each with its own sha, so QA can start early.
+
+**Part 1, the stress map and the cheap wins:**
+- [ ] A stress map whose size is a knob (1x = today's 1,000 belts and 200 machines; 20x = the target). It feeds coal, so the new smelters work.
+- [ ] No list shift when an item leaves a line (head index or ring buffer).
+- [ ] Knobs read in a building's tick are cached on reload.
+- [ ] No memory handed out per step in the belt, arm, drill and smelter ticks (a test counts it).
+
+**Part 2, two lanes:**
+- [ ] A belt carries two lanes, left and right, 7.5 items a second each at full pack (knobs for speed and gap; Factorio: 1.875 tiles a second, 8 items a tile over both lanes).
+- [ ] An arm drops onto the far lane, as in Factorio. A side-feeding belt fills the lane on its side. A drill or other direct output fills the lane nearest to it.
+- [ ] Curves: the inner lane is shorter than the outer one.
+- [ ] An arm takes from either lane, nearest first.
+- [ ] **Underground belt:** an entry and an exit up to 4 tiles apart (knob), both lanes pass, recipe 10 iron bars + 5 belts for 2 [check before C1-5]. **Splitter:** two belts in, two out, even split per lane. Both exist as buildings now; the research gate comes in C1-5.
+- [ ] A moving line costs by the number of its moving runs, not by its items.
+
+**Part 3, drawing and rebuilds:**
+- [ ] Placing or removing a belt rebuilds only the lines it touches.
+- [ ] Belt tiles draw in instanced batches, not one object each; one central view pass handles awake, on-screen machines.
+- [ ] Items draw in three distance tiers (near full; mid simple mesh, no shadow; far not drawn; distances are knobs), only for lines near the camera's view.
+- [ ] **Fog (director, 7 Dec):** the world is heavy fog and snow, so the far tier starts where the fog closes. One knob `fog_far_m` (start 60 [mine]) sets the fog and the far tier together, for items, buildings and enemies. Plain render fog, no new art.
+
+- [ ] **Build camera options (director, 7 Dec):** the grid is always square to the screen (no 45 degree turn; quarter turns only). The tilt is a knob `build_cam_pitch` with three presets on a key in the build view: straight down (90), steep (60), and the old tilt (35). Default 90 until the director has tried all three. The fog knob for the build view is separate from third person.
+
+**For all parts:** tests for each rule above; the old belt tests are updated, not deleted, unless they test one-lane behaviour. Target, measured by QA on the 20x map: one rules step under 4 ms, 60 frames a second.
+
+**Not in this job:** fast belts, filters, the research gate.
+
+---
+
+## Deleting the old code (director's yes, Mon 7 Dec ~03:10)
+Everything is recoverable from the tag `last-old-engine-loop` (39a9986c). Each deletion is its own small job on its own branch, with QA and review like any other. Nothing is deleted outside these two jobs.
+
+**Job DEL-1, Coder 1, right after C1-4 (heat as an amount) is merged:**
+- [ ] Delete the old Engine smelting loop: trays, crank, stages, quotas, cold timer, freeze, meltdown, and the old warm-ring radius rules that C1-4 replaced.
+- [ ] Delete its tests, the old tutorial, and the old single ore spots.
+- [ ] Remove the knobs `engine_smelter_on` and `ore_patches_on` and every branch on them; remove the knob rows nothing reads any more.
+- [ ] The hand-over lists the files and line counts removed, and every place that still names `EngineCore`.
+- [ ] Compile clean, all remaining tests pass.
+
+**Job DEL-2, after C1-6 (the new bot) is merged:**
+- [ ] Coder 1 deletes the old bot.
+- [ ] Coder 2 deletes the raid clock driven by shipping (`raid_source noise`) and the fight code that assumes the Engine is the heat source, from the list in the C2-A hand-over.
+
+**Kept until Milestone 2 decides:** the revving code, the Engine's body and view, and the enemies switched off for Milestone 1 (Kindler, Knocker, swarm, Caller, ranged raider).
 
 ---
 
@@ -100,6 +174,10 @@ The director's rule: Factorio is built so that a huge number of items can ride b
 - [ ] Items are collected for drawing only for lines near the camera's view, in three distance tiers as Satisfactory does: near full, mid simple mesh and no shadow, far not drawn (distances are knobs). See `reports/explore/research/Satisfactory conveyor tech.md`.
 - [ ] Belt tiles draw in instanced batches, not one object each.
 - [ ] No memory handed out per step in the belt, arm and machine ticks.
+
+- [ ] Knobs read in a building's tick are cached on reload, not looked up each step.
+
+**Coder 1's answer (7 Dec, from the code, not measured):** nothing in the base stops the target; a flat list of 25,000 buildings with sleepers skipped costs under 1 ms. The real costs are the view object per building (2 to 3 days: instanced belt tiles and one central view pass for awake, on-screen machines), the list shift per item (half a day), the whole-map line rebuild (1 to 2 days) and the knob lookups (2 hours). About 4 to 6 days inside C1-3.
 
 **For every later factory job:** a new building kind sleeps when it has nothing to do, keeps its rules in plain data, and adds its count to the stress map.
 

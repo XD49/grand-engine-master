@@ -1,0 +1,19 @@
+---
+name: night-queue-12-07
+description: "state when the director went to sleep Mon 7 Dec ~03:50; night orders, token state, what is merged and what waits"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: b00e82ad-902f-4cbd-a34b-51e5cce59b34
+  modified: 2026-12-06T20:29:08.136Z
+---
+
+Director, Mon 7 Dec 2026 ~03:50 (real clock): going to sleep, checks in the morning. Orders: keep the work going overnight, watch tokens, spend only on what matters most for Milestone 1 v2.
+
+**Tokens at 03:50:** weekly all models 72%, weekly Fable 56%, reset Fri 11 Dec 22:00 local. That is far over pace (4.7 days left). With the 15% reserve only about 13% is left to spend this week. Each sonnet review cost 125-165k tokens. Night rule (the Lead's call): one review per job, not per part or per fix; small fix diffs the Lead reads itself; PC1 runs compile + tests only; Coder 2 stops after the C2-A hand-over; no new research, no art, no board work.
+
+**State at ~04:45:** main 719dd835. MERGED tonight: Coder 2 pushes 2+3, C1-1 smelters + C1-2 ore patches (PC1 160/0), C2-A warmth (Coder 2 on PC1: 169 pass; Sump at 118.5 m, first raid ~min 21). Coder 2 is stopped until the Lead sends a job (next = C2-B turret, wall, first guns; needs C1-5 research). NOT merged: C1-3 belts `coder1/m1v2-belts` 48c96c97 (parts 1+2; compile fails in ScaleTests.cs: use UnityEngine.TestTools.Constraints.Is; fix queued at Coder 1 with hiding the quota bar + COLD pill at knob 0); Coder 1 is on part 3 (local rebuild, instanced belt tiles, distance tiers, fog_far_m, build_cam_pitch presets). One review of the whole C1-3 when part 3 is in and PC1 is green. PC1: screenshots 1-2 on pc1/qa-12-06 (camera PASS; old quota bar and COLD pill still show), 3-5 owed. tools/bot/tutorial.cs crashes with the tutorial off (fix in C1-6). Lead calls tonight: belt crossing off (Factorio has none); raid = exactly one group, next only when the last is gone.
+
+**Merge order when green:** smelters → patches (PC1 compile + tests on the fixed shas, counts only) → five screenshots on main → C2-A (one review + PC1) → belts parts. After a merge commit push WITHOUT `pull --rebase` (it replays the merge and gets stuck).
+
+**Owed to the director in the morning:** the five screenshots; answer whether screenshots must come before every merge; token state; the open [mine] numbers. Deletion jobs DEL-1/DEL-2 are approved ([[old-code-deletion-approved]]). Scale rule: [[factorio-scale-tech]]. Home PC quiet rule LIFTED by the director ~04:50 ("Arm is finish"): Coder 1 compiles and tests locally before each push; sound off at night.
