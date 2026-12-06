@@ -148,6 +148,8 @@ namespace GrandEngine
 
         // M1 v2 C1-1 play note: the smelter window shows what can go in. Ore and fuel slots with ghost icons of what each takes when
         // empty, the output slot, the smelt progress and the coal burning. Click a slot: take it all back; right-click: 10.
+        GUIStyle tag; // C1-3 review (PC1): slot names and ghost labels on one line, never clipped
+        GUIStyle Tag { get { if (tag == null || tag.fontSize != small.fontSize) tag = new GUIStyle(small) { wordWrap = false, clipping = TextClipping.Overflow }; return tag; } }
         void SmelterWindow(Smelter sm, bool reach, float s, float x, ref float y, float w)
         {
             var ev = Event.current;
@@ -155,8 +157,8 @@ namespace GrandEngine
             string[] names = { "ORE", "FUEL", "OUTPUT" };
             for (int i = 0; i < 3; i++)
             {
-                var r = new Rect(x + i * (slot + gap + 40 * s), y + 22 * s, slot, slot);
-                GUI.Label(new Rect(r.x, y, slot + 40 * s, 20 * s), names[i], small);
+                var r = new Rect(x + i * (slot + gap + 40 * s), y + 28 * s, slot, slot);
+                GUI.Label(new Rect(r.x, y, slot + 40 * s, 26 * s), names[i], Tag);
                 var have = sm.PeekSlot(i); int n = i == 0 ? sm.oreN : i == 1 ? sm.fuelN : sm.outN;
                 if (have.HasValue) Slot(r, Ore.Color(have.Value), ItemLabel(Item.Of(have.Value)), Num(n), false);
                 else
@@ -170,7 +172,7 @@ namespace GrandEngine
                             float gs = 18 * s, gx = r.x + 4 * s + g * (gs + 3 * s);
                             Fill(new Rect(gx, r.y + 4 * s, gs, gs), A(Ore.Color(ghosts[g]), 0.45f));
                         }
-                        GUI.Label(new Rect(r.x + 4 * s, r.yMax - 22 * s, r.width, 20 * s), i == 0 ? "Fe Cu St" : "Coal", small);
+                        GUI.Label(new Rect(r.x + 4 * s, r.yMax - 26 * s, r.width, 24 * s), i == 0 ? "Fe Cu St" : "Coal", Tag);
                     }
                 }
                 if (!r.Contains(ev.mousePosition)) continue;
@@ -180,7 +182,7 @@ namespace GrandEngine
                 if (!reach) { Say("Too far: walk closer"); continue; }
                 Cmds.TakeOut(sm.id, have.Value, ev.button == 1 ? 10 : n, Via.Window, i);
             }
-            y += 22 * s + slot + 10 * s;
+            y += 28 * s + slot + 10 * s;
             GUI.Label(new Rect(x, y, w, 22 * s), sm.Making.HasValue ? $"Making {Ore.Name(sm.Making.Value).ToLower()}" : "Idle: needs ore and coal", small); y += 24 * s;
             Fill(new Rect(x, y, w, 8 * s), new Color(0.14f, 0.14f, 0.16f, 0.9f)); Fill(new Rect(x, y, w * sm.Progress, 8 * s), CAccent); y += 14 * s;
             Fill(new Rect(x, y, w, 6 * s), new Color(0.14f, 0.14f, 0.16f, 0.9f)); Fill(new Rect(x, y, w * sm.BurnLeft, 6 * s), new Color(1f, 0.45f, 0.1f)); y += 14 * s;
@@ -194,14 +196,14 @@ namespace GrandEngine
             string[] names = { "FUEL", "ORE" };
             for (int i = 0; i < 2; i++)
             {
-                var r = new Rect(x + i * (slot + gap + 40 * s), y + 22 * s, slot, slot);
-                GUI.Label(new Rect(r.x, y, slot + 40 * s, 20 * s), names[i], small);
+                var r = new Rect(x + i * (slot + gap + 40 * s), y + 28 * s, slot, slot);
+                GUI.Label(new Rect(r.x, y, slot + 40 * s, 26 * s), names[i], Tag);
                 var have = bd.PeekSlot(i); int n = i == 0 ? bd.fuelN : bd.outN;
                 if (have.HasValue) Slot(r, Ore.Color(have.Value), ItemLabel(Item.Of(have.Value)), Num(n), false);
                 else
                 {
                     Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f));
-                    if (i == 0) { float gs = 18 * s; Fill(new Rect(r.x + 4 * s, r.y + 4 * s, gs, gs), A(Ore.Color(OreType.Coal), 0.45f)); GUI.Label(new Rect(r.x + 4 * s, r.yMax - 22 * s, r.width, 20 * s), "Coal", small); } // ghost icon
+                    if (i == 0) { float gs = 18 * s; Fill(new Rect(r.x + 4 * s, r.y + 4 * s, gs, gs), A(Ore.Color(OreType.Coal), 0.45f)); GUI.Label(new Rect(r.x + 4 * s, r.yMax - 26 * s, r.width, 24 * s), "Coal", Tag); } // ghost icon
                 }
                 if (!r.Contains(ev.mousePosition)) continue;
                 Hover(r, i == 0 ? "Fuel slot: coal" : "Mined ore waiting (a belt, smelter or chest on the orange lip takes it)");
@@ -210,7 +212,7 @@ namespace GrandEngine
                 if (!reach) { Say("Too far: walk closer"); continue; }
                 Cmds.TakeOut(bd.id, have.Value, ev.button == 1 ? 10 : n, Via.Window, i);
             }
-            y += 22 * s + slot + 10 * s;
+            y += 28 * s + slot + 10 * s;
             var m = bd.Mining;
             GUI.Label(new Rect(x, y, w, 22 * s), m.HasValue ? $"Mining {Ore.Name(m.Value).ToLower()}: {bd.OreLeft} left under it" : "No ore left under it", small); y += 24 * s;
             Fill(new Rect(x, y, w, 8 * s), new Color(0.14f, 0.14f, 0.16f, 0.9f)); Fill(new Rect(x, y, w * bd.Progress, 8 * s), CAccent); y += 14 * s;

@@ -74,7 +74,7 @@ namespace GrandEngine
             bool working = room && (burn > 0f || fuelN > 0);
             if (working)
             {
-                if (burn <= 0f) { fuelN--; burn += coalS; }
+                if (burn <= 0f) { fuelN--; burn += coalS; Touch(); } // C1-3 review: room for coal wakes the line feeding it
                 burn -= dt; t += dt * rate;
                 if (t >= 1f)
                 {

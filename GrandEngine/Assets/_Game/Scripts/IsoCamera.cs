@@ -49,18 +49,25 @@ namespace GrandEngine
         // view): past it nothing is drawn (ViewCull.Far). Plain render fog, the background colour, linear from fog_start_frac.
         public static float FogFar => Mode == ViewMode.Build ? Knobs.Get("fog_far_build_m", 90f) : Knobs.Get("fog_far_m", 60f);
         // the fog is round the player: start and end are measured from the camera, so the camera's own distance is added
-        public static void FogRange(float camDist, float far, float startFrac, out float start, out float end)
+        // C1-3 review (PC1: no fog in third person): perspective fog is measured from the camera and ends at fog_end_frac of the
+        // cull distance, so everything has faded into the fog colour before the cull round the player takes it away. A straight-
+        // down ortho view sees the ground at one depth: there the old range stands (camera distance + far) and the cull does it.
+        public static void FogRange(float camDist, float far, float startFrac, bool ortho, out float start, out float end)
         {
-            end = camDist + Mathf.Max(1f, far);
-            start = camDist + Mathf.Max(1f, far) * Mathf.Clamp01(startFrac);
+            far = Mathf.Max(1f, far);
+            if (ortho) { end = camDist + far; start = camDist + far * Mathf.Clamp01(startFrac); return; }
+            end = far * Mathf.Clamp(Knobs.Get("fog_end_frac", 0.9f), 0.1f, 1f);
+            start = Mathf.Min(far * Mathf.Clamp01(startFrac), end - 1f);
         }
+        // the fog and the sky behind it: a cold grey (snow fog), so the far ground fades out instead of cutting off on black
+        public static Color FogColor => new Color(0.34f, 0.37f, 0.4f) * Mathf.Clamp(Knobs.Get("fog_bright", 1f), 0f, 2f);
         void Fog()
         {
             float d = target ? Vector3.Distance(transform.position, target.position) : Knobs.Get("iso_cam_back_m", 30f);
-            FogRange(d, FogFar, Knobs.Get("fog_start_frac", 0.35f), out var s, out var e);
+            FogRange(d, FogFar, Knobs.Get("fog_start_frac", 0.35f), cam.orthographic, out var s, out var e);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = cam.backgroundColor;
+            RenderSettings.fogColor = cam.backgroundColor = FogColor; // the sky is the fog's colour
             RenderSettings.fogStartDistance = s;
             RenderSettings.fogEndDistance = e;
             cam.farClipPlane = e + 5f;

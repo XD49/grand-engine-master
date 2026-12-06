@@ -223,8 +223,11 @@ namespace GrandEngine.Tests
         [Test]
         public void OneFogKnob_SetsTheFogAndTheFarTier_TheBuildViewHasItsOwn()
         {
-            IsoCamera.FogRange(30f, 60f, 0.35f, out var s, out var e);
-            Assert.AreEqual(90f, e, 1e-4f, "the fog ends fog_far_m past the player (the camera is 30 m back)");
+            IsoCamera.FogRange(30f, 60f, 0.35f, true, out var s, out var e);
+            Assert.AreEqual(90f, e, 1e-4f, "ortho: the fog ends fog_far_m past the player (the camera is 30 m back)");
+            IsoCamera.FogRange(8f, 60f, 0.35f, false, out var ps, out var pe); // C1-3 review: third person
+            Assert.Less(pe, 60f, "third person: everything is in the fog before the cull at fog_far_m");
+            Assert.AreEqual(21f, ps, 1e-4f, "it starts at fog_start_frac of fog_far_m from the camera");
             Assert.AreEqual(51f, s, 1e-4f);
             Knobs.Reload();
             IsoCamera.Mode = ViewMode.Third;

@@ -154,7 +154,25 @@ namespace GrandEngine
 
         // ---- the items on this tile: the lane nearest `by` first (the right one unless `by` is on the left), each front first.
         // An inserter asks with its own tile, so it takes from the nearer lane first.
-        public int Count { get { var l = L; if (l == null) return 0; return l.lanes[0].CountOn(index) + l.lanes[1].CountOn(index); } }
+        public int Count { get { var l = L; if (l == null) return 0; return Open(l.lanes[0]) + Open(l.lanes[1]); } }
+        int Open(BeltLane ln) { Span(ln, out int a, out int b); return b - a; }
+        // C1-3 review: lane indices [a, b) of this tile's items a hand or an arm can reach: an underground piece hides part of its
+        // tile (an entry the run on to its exit, an exit its back half), and what is hidden is neither counted nor taken there
+        internal void Span(BeltLane ln, out int a, out int b)
+        {
+            ln.Range(index, out a, out b);
+            if (a >= b || !Hides) return;
+            float st = ln.start[index], p = ln.PosOf(a);
+            int na = b, nb = b;
+            for (int k = a; k < b; k++)
+            {
+                if (k > a) p -= ln.gap[k];
+                if (OpenAt(p - st)) { if (na == b) na = k; nb = k + 1; }
+            }
+            a = na; b = nb;
+        }
+        public virtual bool Hides => false;
+        public virtual bool OpenAt(float local) => true; // local: tiles from the tile's back on this lane
         public OreType TypeAt(int j) => TypeAt(j, Front);
         public OreType TakeAt(int j) => TakeAt(j, Front);
         public OreType TypeAt(int j, Vector2Int by) { Pick(j, by, out var ln, out int k); return ln.t[k]; }
@@ -164,8 +182,8 @@ namespace GrandEngine
         {
             var l = L;
             ln = l.lanes[by == origin + Grid.Dirs[(dir + 3) % 4] ? 0 : 1];
-            ln.Range(index, out int a, out int b);
-            if (j >= b - a) { j -= b - a; ln = l.lanes[1 - ln.side]; ln.Range(index, out a, out _); }
+            Span(ln, out int a, out int b);
+            if (j >= b - a) { j -= b - a; ln = l.lanes[1 - ln.side]; Span(ln, out a, out _); }
             k = a + j;
         }
         public IReadOnlyList<Item> items
@@ -175,7 +193,7 @@ namespace GrandEngine
                 var r = new List<Item>(); var l = L; if (l == null) return r;
                 for (int s = 1; s >= 0; s--)
                 {
-                    var ln = l.lanes[s]; ln.Range(index, out int a, out int b);
+                    var ln = l.lanes[s]; Span(ln, out int a, out int b);
                     for (int k = a; k < b; k++) r.Add(new Item { t = ln.t[k], pos = (ln.PosOf(k) - ln.start[index]) / ln.TileLen(index), lane = s });
                 }
                 return r;
@@ -408,7 +426,7 @@ namespace GrandEngine
             bool working = oreN > 0 && CanOut && (burn > 0f || fuelN > 0);
             if (working)
             {
-                if (burn <= 0f) { fuelN--; burn += CoalS; }
+                if (burn <= 0f) { fuelN--; burn += CoalS; Touch(); } // C1-3 review: room for coal wakes the line feeding it
                 burn -= dt; t += dt;
                 if (t >= SmeltS)
                 {

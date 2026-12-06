@@ -25,7 +25,8 @@ namespace GrandEngine
         public BeltLine() { lanes = new[] { new BeltLane(this, 0), new BeltLane(this, 1) }; }
         public int Length => tiles.Count;
         public void Wake() => asleep = false;
-        internal void Changed() { asleep = false; for (int i = 0; i < watchers.Count; i++) watchers[i].Wake(); }
+        internal void Changed() { asleep = false; Belts.Woke(this); } // C1-3 review: at most one wake of the watchers per step (Belts.Woke)
+        internal int wokeAt; internal bool again; // the Belts.Stamp of its last wake; changed again after it in the same step
         public BeltTile End => tiles[tiles.Count - 1];
         public int Count => lanes[0].Count + lanes[1].Count;
         public Vector2Int lo, hi; // C1-3 part 3: the tiles' box (ItemDraw skips lines away from the view)
@@ -49,7 +50,7 @@ namespace GrandEngine
                 EngineCore.I?.Flash?.Invoke("BELTS CAN'T FEED MACHINES: PUT AN INSERTER BETWEEN", new Color(1f, 0.75f, 0.3f));
                 Telemetry.Log("hint_inserter");
             }
-            if (any) for (int w = 0; w < watchers.Count; w++) watchers[w].Wake();
+            if (any) Belts.Woke(this);
             // day 8: an empty line, or one backed up past the hint and the engineer's jam check, sleeps until something changes
             if (Count == 0 || (blocked && !any && stalled > 2f && !(Grid.At(End.Front) is ComboArm))) asleep = Building.SleepOn;
         }
@@ -284,6 +285,27 @@ namespace GrandEngine
         public static bool LastWasFull { get; private set; }
         public static int Fallbacks { get; private set; } // local rebuilds that met a join they could not see and did the whole map
         static readonly List<Building> pend = new List<Building>();
+        static readonly HashSet<Building> watchSet = new HashSet<Building>();
+        public static int Spilled { get; private set; } // C1-3 review: items a rebuild found no room for (lost)
+
+        // C1-3 review: a line that changed wakes its watchers once per step (the first change), and once more at the step's end
+        // (Flush) if it changed again after that, for a watcher that ticked and slept in between; a busy line costs at most two
+        // wakes a step, not one per item
+        public static int Stamp = 1;
+        public static int WatcherWakes; // tests
+        static readonly List<BeltLine> woken = new List<BeltLine>();
+        internal static void Woke(BeltLine l)
+        {
+            if (l.wokeAt == Stamp) { l.again = true; return; }
+            l.wokeAt = Stamp; l.again = false; woken.Add(l);
+            WakeWatchers(l);
+        }
+        static void WakeWatchers(BeltLine l) { var w = l.watchers; for (int i = 0; i < w.Count; i++) w[i].Wake(); WatcherWakes++; }
+        public static void Flush()
+        {
+            for (int i = 0; i < woken.Count; i++) if (woken[i].again) WakeWatchers(woken[i]);
+            woken.Clear(); Stamp++;
+        }
 
         // the whole map (a new world, the tests); Dirty(b) is the usual way
         public static void Dirty() { dirty = true; full = true; pend.Clear(); BeltDraw.MarkAll(); }
@@ -294,7 +316,7 @@ namespace GrandEngine
             BeltDraw.Mark(b);
             if (!full && b != null) pend.Add(b);
         }
-        public static void Reset() { Lines.Clear(); dirty = true; full = true; pend.Clear(); nextId = 0; BeltTile.LaneIn = -1; BeltTile.Carry = 0f; BeltDraw.MarkAll(); }
+        public static void Reset() { Lines.Clear(); woken.Clear(); Spilled = 0; dirty = true; full = true; pend.Clear(); nextId = 0; BeltTile.LaneIn = -1; BeltTile.Carry = 0f; BeltDraw.MarkAll(); }
         public static void Ensure()
         {
             if (!dirty) return;
@@ -313,7 +335,7 @@ namespace GrandEngine
         static bool Usable(BeltTile t) => t != null && !t.wrecked && Building.Live(t) && Grid.At(t.origin) == t;
 
         // every item of line l, by the tile and lane it is on now (how far across the tile, on its lane)
-        static void Hold(BeltLine l, Dictionary<BeltTile, List<(float f, int side, OreType o, float mv)>> held)
+        static void Hold(BeltLine l, Dictionary<BeltTile, List<(float f, float d, int side, OreType o, float mv)>> held)
         {
             foreach (var ln in l.lanes)
             {
@@ -323,15 +345,15 @@ namespace GrandEngine
                     p -= ln.gap[k];
                     ti = ln.TileAt(p, ti);
                     var tile = l.tiles[ti];
-                    if (!held.TryGetValue(tile, out var list)) held[tile] = list = new List<(float f, int side, OreType o, float mv)>();
-                    list.Add(((p - ln.start[ti]) / Mathf.Max(1e-6f, ln.TileLen(ti)), ln.side, ln.t[k], ln.Moved(k)));
+                    if (!held.TryGetValue(tile, out var list)) held[tile] = list = new List<(float f, float d, int side, OreType o, float mv)>();
+                    list.Add(((p - ln.start[ti]) / Mathf.Max(1e-6f, ln.TileLen(ti)), p - ln.start[ti], ln.side, ln.t[k], ln.Moved(k)));
                 }
             }
             foreach (var tile in l.tiles) if (tile.line == l) tile.line = null; // C1-3 part 3: a removed tile too (else it keeps a dead line)
         }
 
         // chain `tiles` (in Grid order) into new lines: from every head, then whatever is left is a loop (start it anywhere)
-        static void Build(List<BeltTile> tiles, HashSet<BeltTile> inSet, Dictionary<BeltTile, List<(float f, int side, OreType o, float mv)>> held)
+        static void Build(List<BeltTile> tiles, HashSet<BeltTile> inSet, Dictionary<BeltTile, List<(float f, float d, int side, OreType o, float mv)>> held)
         {
             UndergroundBelt.PairAll(tiles);
             foreach (var bt in tiles) bt.curve = bt is UndergroundBelt ? -1 : bt.CornerSide;
@@ -356,10 +378,20 @@ namespace GrandEngine
                     items.Clear(); mvs.Clear();
                     foreach (var c in l.tiles)
                         if (held.TryGetValue(c, out var hl))
-                            foreach (var kv in hl) if (kv.side == ln.side) items.Add((ln.start[c.index] + Mathf.Clamp01(kv.f) * ln.TileLen(c.index), kv.o, kv.mv));
+                            foreach (var kv in hl)
+                                if (kv.side == ln.side) // C1-3 review: on an underground piece an item keeps its distance in tiles (its run may change), elsewhere its share of the tile
+                                    items.Add((ln.start[c.index] + (c is UndergroundBelt ? Mathf.Clamp(kv.d, 0f, ln.TileLen(c.index)) : Mathf.Clamp01(kv.f) * ln.TileLen(c.index)), kv.o, kv.mv));
                     items.Sort((x, y) => y.at.CompareTo(x.at));
-                    float ahead = ln.Len;
-                    foreach (var kv in items) { ln.Add(kv.o, ahead - kv.at); mvs.Add(Mathf.Min(kv.mv, kv.at)); ahead = kv.at; }
+                    float ahead = ln.Len; bool first = true;
+                    foreach (var kv in items)
+                    {
+                        // C1-3 review: never more than fits (a shorter curve or underground run): an item too close is pushed back,
+                        // one with no room left on the lane is lost (counted in Spilled)
+                        float lim = first ? ln.Len : ahead - BeltTile.Gap, at = kv.at > lim + 1e-4f ? lim : kv.at;
+                        if (at < -1e-4f) { Spilled++; continue; }
+                        at = Mathf.Max(at, 0f);
+                        ln.Add(kv.o, ahead - at); mvs.Add(Mathf.Min(kv.mv, at)); ahead = at; first = false;
+                    }
                     ln.SetMoves(mvs);
                 }
                 l.Measure();
@@ -371,13 +403,14 @@ namespace GrandEngine
             // day 8: only a line's end tile ticks (it moves the line); the line wakes everything beside it when it changes
             foreach (var l in made)
             {
+                watchSet.Clear(); // C1-3 review: a set beside the list (the list keeps Grid order for determinism)
                 foreach (var c in l.tiles)
                 {
                     c.asleep = c != l.End;
                     for (int d = 0; d < 4; d++)
                     {
                         var n = Grid.At(c.origin + Grid.Dirs[d]);
-                        if (n == null || (n is BeltTile nb && nb.line == l) || l.watchers.Contains(n)) continue;
+                        if (n == null || (n is BeltTile nb && nb.line == l) || !watchSet.Add(n)) continue;
                         l.watchers.Add(n);
                     }
                 }
@@ -389,7 +422,7 @@ namespace GrandEngine
         static void Rebuild()
         {
             dirty = false; full = false; pend.Clear(); Rebuilds++; LastWasFull = true; BeltDraw.MarkAll(); // any curve may have changed
-            var held = new Dictionary<BeltTile, List<(float f, int side, OreType o, float mv)>>();
+            var held = new Dictionary<BeltTile, List<(float f, float d, int side, OreType o, float mv)>>();
             foreach (var l in Lines) Hold(l, held);
             Lines.Clear();
             // the tiles, in Grid order (so the result never depends on hash order)
@@ -441,7 +474,7 @@ namespace GrandEngine
                     }
             }
             dirty = false; Rebuilds++; LastWasFull = false;
-            var held = new Dictionary<BeltTile, List<(float f, int side, OreType o, float mv)>>();
+            var held = new Dictionary<BeltTile, List<(float f, float d, int side, OreType o, float mv)>>();
             foreach (var l in hitLines) Hold(l, held);
             Lines.RemoveAll(l => hitLines.Contains(l));
             foreach (var t in hit) { t.line = null; BeltDraw.Mark(t); }

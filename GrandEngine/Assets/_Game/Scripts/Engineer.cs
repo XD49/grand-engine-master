@@ -272,10 +272,29 @@ namespace GrandEngine
             body.localPosition = new Vector3(0, dir.sqrMagnitude > 0.01f ? Mathf.Abs(Mathf.Sin(Time.time * 11f)) * 0.06f : 0, 0);
         }
 
+        // C1-3 review (stress 20x: 4.7 ms a frame): the buildings on the tiles round p, in Grid order, in place of a scan of the
+        // whole map. `reach` is the farthest a building's centre may be; any building that close has a tile in the box.
+        static readonly List<Building> near = new List<Building>();
+        static readonly HashSet<Building> nearSet = new HashSet<Building>();
+        static readonly System.Comparison<Building> bySeq = (a, b) => a.seq.CompareTo(b.seq);
+        public static List<Building> Near(Vector3 p, float reach)
+        {
+            near.Clear(); nearSet.Clear();
+            var c = Grid.ToTile(p); int R = Mathf.CeilToInt(reach) + 2;
+            for (int dx = -R; dx <= R; dx++)
+                for (int dy = -R; dy <= R; dy++)
+                {
+                    var b = Grid.At(new Vector2Int(c.x + dx, c.y + dy));
+                    if (b != null && nearSet.Add(b)) near.Add(b);
+                }
+            near.Sort(bySeq); // as Grid.all: the same pick on a tie
+            return near;
+        }
+
         static Building NearestWreck(Vector3 p, float range)
         {
             Building best = null; float bd = float.MaxValue;
-            foreach (var b in Grid.all)
+            foreach (var b in Near(p, range))
             {
                 if (!b.wrecked) continue;
                 var v = b.Centre - p; v.y = 0;
@@ -288,7 +307,7 @@ namespace GrandEngine
         static T NearestOf<T>(Vector3 p, float range, System.Predicate<T> ok) where T : Building
         {
             T best = null; float bd = range * range;
-            foreach (var b in Grid.all)
+            foreach (var b in Near(p, range))
             {
                 if (b.wrecked || !(b is T t) || !ok(t)) continue;
                 var v = b.Centre - p; v.y = 0;
@@ -317,7 +336,7 @@ namespace GrandEngine
             }
             else if (wreck == null && repairT >= Tune.RepairTick) // raid addendum B: scratches mend free as you walk past
             {
-                foreach (var b in Grid.all)
+                foreach (var b in Near(p, Tune.RepairAura))
                 {
                     if (b.wrecked || b.hp < 0 || b is EngineDock) continue;
                     var v = b.Centre - p; v.y = 0; float r = Tune.RepairAura + (b.size.x - 1) * 0.5f;
@@ -371,14 +390,14 @@ namespace GrandEngine
             else if (chargeDrill != null) Hint = "Hold E: take the charge this drill found";
             else if (jam != null) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";
             else if (drill != null) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
-            else if (dep && !Tutorial.CanMine) Hint = "Hand mining opens after your first burn";
-            else if (dep) Hint = Pack.Room(dep.type) <= 0 ? $"Pack full ({Pack.Cap} slots): carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type).ToLower()}" + (Tech.Unlocked[(int)BKind.Drill] ? $"   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)" : "");
+            else if (dep && !Tutorial.CanMine && EngineCore.SmelterOn) Hint = "Hand mining opens after your first burn"; // C1-3 review: old Engine-loop hints only with the loop on
+            else if (dep) Hint = Pack.Room(dep.type) <= 0 ? $"Pack full ({Pack.Cap} slots)" + (EngineCore.SmelterOn ? ": carry it to the engine" : "") : $"Hold E: mine {Ore.Name(dep.type).ToLower()}" + (Tech.Unlocked[(int)BKind.Drill] ? $"   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)" : "");
             else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? $"Pack full ({Pack.Cap} slots)" : $"Hold E: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
-            else if (Deposit.NearestFrozen(p, 2.2f)) Hint = "This vein is frozen: E can't mine it until the heat reaches it";
-            else if (Full) Hint = $"Pack full ({Pack.Cap} slots): carry it to the engine";
-            else if (Quick.InM1(BKind.Arm) && GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = $"You have a combo arm: press {Quick.KeyFor(BKind.Arm)} and place it right against the engine";
-            else if (Quick.InM1(BKind.Rack) && GameState.Stock[(int)BKind.Rack] > 0 && Rack.All.Count == 0) Hint = $"You have a stoking rack: press {Quick.KeyFor(BKind.Rack)} and place it next to the engine";
-            else if (Tech.Active == null && Tech.AnyAffordable()) Hint = Lab.Working > 0 ? "Research is ready to start: press T" : "Build a lab and feed it plugs to research: press T";
+            else if (EngineCore.SmelterOn && Deposit.NearestFrozen(p, 2.2f)) Hint = "This vein is frozen: E can't mine it until the heat reaches it";
+            else if (Full) Hint = $"Pack full ({Pack.Cap} slots)" + (EngineCore.SmelterOn ? ": carry it to the engine" : "");
+            else if (EngineCore.SmelterOn && Quick.InM1(BKind.Arm) && GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = $"You have a combo arm: press {Quick.KeyFor(BKind.Arm)} and place it right against the engine";
+            else if (EngineCore.SmelterOn && Quick.InM1(BKind.Rack) && GameState.Stock[(int)BKind.Rack] > 0 && Rack.All.Count == 0) Hint = $"You have a stoking rack: press {Quick.KeyFor(BKind.Rack)} and place it next to the engine";
+            else if (EngineCore.SmelterOn && Tech.Active == null && Tech.AnyAffordable()) Hint = Lab.Working > 0 ? "Research is ready to start: press T" : "Build a lab and feed it plugs to research: press T";
             else Hint = "";
 
             // C4 P3 (D3, director 5 Dec): the fast way (an ore in hand + a click at the trays) and the window way (a tap of E at the engine)

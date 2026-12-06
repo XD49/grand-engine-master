@@ -56,6 +56,24 @@ namespace GrandEngine
         public override bool HandsOn => exit;                       // an entry's line goes on to its exit, never out of its front
         public override bool OutputsTo(Vector2Int t) => exit && t == Front;
         public override bool CanTake(OreType t, Vector2Int from) => !exit && from == Back && base.CanTake(t, from);
+        // C1-3 review: the part under the ground is out of reach (as Where draws it)
+        public override bool Hides => exit || pair != null;
+        public override bool OpenAt(float local) => exit ? local >= 0.5f : local <= 0.5f;
+
+        // C1-3 review: an exit that goes (by hand: into the pack; wrecked: lost) takes the items under the ground with it, so its
+        // entry, now one tile long, never holds more than fits
+        public override List<OreType> Drain()
+        {
+            var r = base.Drain();
+            var u = pair;
+            if (exit && u != null && Building.Live(u) && !u.wrecked && u.line != null)
+                foreach (var ln in u.line.lanes)
+                {
+                    ln.Range(u.index, out int a, out _); u.Span(ln, out int na, out _);
+                    for (int k = na - 1; k >= a; k--) r.Add(ln.RemoveAt(k)); // the hidden ones are the furthest along on its tile
+                }
+            return r;
+        }
 
         // drawn on the open half of the tile only: an entry's front half and on, an exit's back half are under the ground
         public override bool Where(float pos, int side, out Vector3 at)

@@ -76,6 +76,7 @@ namespace GrandEngine
                 b.Tick(heat ? dt * b.PowerNow : dt); n++; // day 9: Power.At once per building per tick
             }
             TickedLastStep = n; Ticked += n;
+            Belts.Flush(); // C1-3 review: lines that changed again this step wake their watchers once more
         }
     }
 }

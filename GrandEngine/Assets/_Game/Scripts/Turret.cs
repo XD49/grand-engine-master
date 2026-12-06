@@ -41,7 +41,7 @@ namespace GrandEngine
         public int ClipRoom => (RoundsMax - rounds) / ClipRounds;
         public bool Full => ClipRoom <= 0;
         // one shot's round: false when empty (no shot)
-        public bool UseRound() { if (rounds <= 0) return false; rounds--; return true; }
+        public bool UseRound() { if (rounds <= 0) return false; bool full = Full; rounds--; if (full && !Full) Touch(); return true; } // C1-3 review: room for a clip wakes the line feeding it
         public void Load(int clips) { rounds = Mathf.Min(RoundsMax, rounds + Mathf.Max(0, clips) * ClipRounds); }
 
         public static Turret Make(Vector2Int origin, int dir)
