@@ -105,7 +105,7 @@ namespace GrandEngine
                 bool calm = Strain < K("band_low", 35f);
                 calmT = calm ? calmT + dt : 0f; strayT = calm ? strayT + dt : 0f;
                 Fight.Attention = Mathf.Min(100f, Fight.Attention + K("noise_floor_per_min", 2f) / 60f * dt * CalmBoost);
-                bool strayOk = strayVisits < Knobs.GetI("stray_per_gap", 1) && (Knobs.GetI("stray_after_first_raid", 1) == 0 || RaidCount > 0);
+                bool strayOk = !Warmth.Source && strayVisits < Knobs.GetI("stray_per_gap", 1) && (Knobs.GetI("stray_after_first_raid", 1) == 0 || RaidCount > 0);
                 if (strayOk && strayT >= K("stray_after_s", 150f) && Fight.T >= K("first_raid_min", 4f) * 60f && !Fight.Breaching && en && !en.Dead)
                 {
                     int n = Random.Range(Knobs.GetI("stray_min", 1), Knobs.GetI("stray_max", 3) + 1);
@@ -118,7 +118,7 @@ namespace GrandEngine
             bool firstDue = RaidCount == 0 && K("first_raid_by_min", 12f) > 0f && Fight.T >= K("first_raid_by_min", 12f) * 60f; // first-10 trial: first raid only
             // E3 §15 #9 (hard start): a raid at least every smelt_raid_max_gap_min, start to start, even with Noise low
             bool gapDue = RaidCount > 0 && K("smelt_raid_max_gap_min", 8f) > 0f && Fight.T - lastRaidT >= K("smelt_raid_max_gap_min", 8f) * 60f;
-            if ((Fight.Attention >= 100f || firstDue || gapDue) && CanRaid(en))
+            if (!Warmth.Source && (Fight.Attention >= 100f || firstDue || gapDue) && CanRaid(en)) // C2-A: raid_source 1 = the Sump sends raids (Warmth.cs); shipping points, first_raid_by_min and the Engine gate are off
             {
                 bool burning = EngineCore.I && EngineCore.I.Running && (!EngineCore.Continuous || Engineer.Seated); // smelter: the engine is always lit, so wait only for someone mid-rev
                 burnWaitT = burning ? burnWaitT + dt : 0f;

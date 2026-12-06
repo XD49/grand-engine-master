@@ -269,6 +269,7 @@ namespace GrandEngine
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();
+            Warmth.Reset(); I.gameObject.AddComponent<WarmthView>(); // C2-A: the warmth field, the Sump and the F8 overlay
         }
 
         void Update()
@@ -349,6 +350,7 @@ namespace GrandEngine
             }
             // Swarmling packs (raid 1: first_raid_swarm in first_raid_swarm_packs; raid 2+: swarm_share of the points). At most
             // swarm_max_alive at once: the rest of a pack waits at the front and comes as room opens.
+            if (swarmPacks.Count > 0 && Knobs.GetI("enemy_swarm_on", 0) == 0) swarmPacks.Clear(); // C2-A: the swarm is off in M1 by knob
             for (int i = 0; i < swarmPacks.Count; i++)
             {
                 var sp = swarmPacks[i]; if (T < sp.at) continue;
@@ -616,6 +618,27 @@ namespace GrandEngine
         }
 
         // Strays (the director's light constant pressure): a few quiet Siphons with no tell, after a long calm.
+        // C2-A (Warmth brings them): a raid the Sump paid for. n Siphons walk out of the Sump, one every sump_spawn_gap_s; their home
+        // is the Sump. No tell timer, no table, no shipping points: the warmth that reached the Sump is the whole reason.
+        public static void SumpRaid(int n, Vector3 at)
+        {
+            if (n <= 0) return;
+            Raids++; RaidSize = n; RaidBrutes = 0; RaidHunters = 0; RaidCallers = RaidRanged = 0; Evo = 0f;
+            Raider.PackRaidStart(n, raidLive);
+            StartTally(n);
+            int side = SideOfPos(at); float gap = Knobs.Get("sump_spawn_gap_s", 0.4f);
+            for (int i = 0; i < n; i++) pending.Add(new Pending { at = T + i * gap, side = side, raider = true, hasPos = true, pos = at });
+            Note($"RAID: {n} Siphons from the Sump (warmth reached it: {Warmth.Absorbed:0.0} so far)");
+            Flash("SIPHONS are coming from the Sump", new Color(1f, 0.55f, 0.3f));
+            Telemetry.Log("raid_start", "source", "warmth", "siphons", n, "absorbed", Warmth.Absorbed);
+        }
+        public static void ClearPending() => pending.Clear(); // tests
+        public static int PendingRaiders { get { int n = 0; foreach (var p in pending) if (p.raider) n++; return n; } } // tests
+        // C2-A: the enemies that are off in M1 (Kindler, Knocker, swarm, Caller, ranged); 1 turns one back on
+        static bool EnemyOn(Pending p) =>
+            p.hunter ? Knobs.GetI("enemy_kindler_on", 0) == 1 : p.brute ? Knobs.GetI("enemy_knocker_on", 0) == 1 :
+            p.caller ? Knobs.GetI("enemy_caller_on", 0) == 1 : p.ranged ? Knobs.GetI("enemy_ranged_on", 0) == 1 : true;
+
         public static void SpawnStrays(int n)
         {
             int side = PickSide();
@@ -775,6 +798,7 @@ namespace GrandEngine
 
         static void Spawn(Pending p)
         {
+            if (!EnemyOn(p)) return; // C2-A: off in M1 by knob
             float far = Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f);
             var at = p.hasPos ? p.pos + new Vector3(Random.Range(-3f, 3f), 0, Random.Range(-3f, 3f)) : Out(p.side) * far + Across(p.side) * Random.Range(-Power.HalfWidth, Power.HalfWidth);
             if (p.hunter && !p.hasPos) at = Out(p.side) * far; // the pack flanks (spread below)

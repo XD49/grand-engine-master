@@ -190,6 +190,28 @@ namespace GrandEngine.Tests
             finally { Object.DestroyImmediate(go); Engineer.I = null; }
         }
 
+        // C2-A (Lead 12-07): Coder 1's BurnerDrill is BKind.Drill in a new class. A stand-in of that shape (not the old vein Drill)
+        // must be robbed through the DrillHeld / DrillTake hooks.
+        class StandInDrill : Building { public int held; }
+        [Test]
+        public void ADrillByKind_NotTheOldClass_IsRobbed()
+        {
+            var held = Raider.DrillHeld; var take = Raider.DrillTake;
+            try
+            {
+                var d = new StandInDrill { origin = new Vector2Int(6, 0), kind = BKind.Drill, held = 3 }; Grid.Register(d);
+                Assert.IsTrue(Raider.IsDrill(d) && Gleaner.Solid(d), "picked by kind");
+                Raider.DrillHeld = b => b is StandInDrill s ? s.held : held(b);
+                Raider.DrillTake = b => b is StandInDrill s && s.held > 0 ? (s.held--, OreType.Iron).Item2 : take(b);
+                Knobs.Set("siphon_rob_belts", 0f); Knobs.Set("siphon_take_ore_tray", 0f);
+                var a = S(0, 0);
+                float t = 0f; while (t < 20f && d.held > 0) { Raider.StepAll(0.05f); t += 0.05f; }
+                Assert.AreEqual(0, d.held, "it robbed the new drill's output");
+                Assert.AreEqual(3, a.loot.Count);
+            }
+            finally { Raider.DrillHeld = held; Raider.DrillTake = take; }
+        }
+
         [Test]
         public void YardGone_GoesHome_WithTheReason_KnobOffIdles()
         {
