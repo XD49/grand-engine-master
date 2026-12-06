@@ -186,6 +186,25 @@ namespace GrandEngine.Tests
             finally { Cleanup(); }
         }
 
+        // Lean HUD build sheet v01: at the full freeze the ring is frozen (3) and the steps go coal (8 in the chamber) > crank > ship
+        [Test]
+        public void Hud_FrozenRingAndSteps()
+        {
+            try
+            {
+                var e = Engine(); GoCold(e);
+                Set("ignite_min_load", 8f);
+                Power.WarmR = EngineCore.Half; Run(Sim.Dt);
+                e.contents.Clear();
+                Assert.IsTrue(Power.Frozen, "full freeze");
+                Assert.AreEqual(3, Hud.RingState(e), "frozen ring");
+                Assert.AreEqual(0, Hud.FreezeStep(e), "step 1: load coal");
+                for (int i = 0; i < 8; i++) e.contents.Add(OreType.Coal);
+                Assert.AreEqual(1, Hud.FreezeStep(e), "8 coal in: step 2, crank");
+            }
+            finally { Cleanup(); }
+        }
+
         // Systems M1 v02 section 5: the COLD timer drains x cling_cold_mult while a Kindler clings, and x1 again after
         [Test]
         public void ColdTimer_ClingDrainsFaster()

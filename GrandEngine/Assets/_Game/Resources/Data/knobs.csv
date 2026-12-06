@@ -807,3 +807,4 @@ rev_ship_arc_r,60,"UI revving screen: ship-hold arc radius round the HEAT gauge 
 rev_ship_arc_w,12,"UI revving screen: ship-hold arc width (px at 960 high)"
 fight_hitstop_kick,0.12,"M0-3: the hit stop camera punch (view only)"
 fight_hitstop_flash,0.18,"M0-3: the hit stop white flash alpha at its start (view only; 0 = off)"
+hud_frost_a,0.6,"Lean HUD build sheet v01: the frozen screen-edge frost opacity (the vignette stretched to the screen)"
