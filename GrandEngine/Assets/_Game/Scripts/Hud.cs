@@ -107,8 +107,9 @@ namespace GrandEngine
             AltLabels(s);     // hold Alt: what is inside everything
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
-            if (e.Running && (!EngineCore.Continuous || Engineer.Seated)) BurnUI(e, en, s, W, H); // smelter: the rev panel only while stepped in
-            if (EngineCore.Continuous && e.EverLit && e.AtLever) SmeltLine(e, s, W, H); // lean HUD: only at the lever (the revving screen is UI's, untouched); walking, the ring has the hot time
+            bool revScreen = RevScreen.On; // UI revving screen v01: in the REV view it replaces the burn panel and the smelt line
+            if (e.Running && (!EngineCore.Continuous || Engineer.Seated) && !revScreen) BurnUI(e, en, s, W, H); // smelter: the rev panel only while stepped in
+            if (EngineCore.Continuous && e.EverLit && e.AtLever && !revScreen) SmeltLine(e, s, W, H); // lean HUD: only at the lever (the revving screen is UI's, untouched); walking, the ring has the hot time
             CrankBar(e, en, s, W, H); // lean HUD 4a/4b: the spin bar + pips while cold at the lever
 
             // ---- Bottom: hotbar on the edge, the prompt band above it, carry/power bottom left

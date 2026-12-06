@@ -787,3 +787,6 @@ fight_push_w_ladle_s,270,"Coder 2 Push drill (Gym only, Final push v02): §2 the
 fight_push_whistle_brood,20,"Coder 2 Push drill (Gym only, Final push v02): §2 Swarf each Whistle (swarm master) brings, inside the cap"
 fight_push_whistle_m,8,"Coder 2 Push drill (Gym only, Final push v02): §2 Whistles plant this far past the engine wall (m)"
 fight_knocker_turret_scan_s,0.25,"Coder 2 Knocker v2 (Gym): how often a walking v2 looks for a turret to charge (s); was every sub-step"
+rev_screen,1,"UI revving screen v01 (ui-rev-screen-v04): 1 = the REV view shows the two corner gauges, flames, shock ring and the 3-scope band (and hides the burn panel + tachometer); 0 = the old HUD"
+rev_cam_pitch_down_deg,8,"UI revving screen v01: the REV view tilts this many degrees further down so no moving engine part sits under the scope band"
+rev_radar_range_m,125,"UI revving screen v01: S2 radar range (m from the engine centre to the scope edge)"
