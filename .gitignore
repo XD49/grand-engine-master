@@ -53,6 +53,8 @@ desktop.ini
 
 # Local player builds
 /Builds/
+# Build A: the stamp exists only during a build (BuildA.cs writes and removes it)
+GrandEngine/Assets/_Game/Resources/build_stamp.txt*
 
 # playtest logs (local)
 **/PlaytestLogs/

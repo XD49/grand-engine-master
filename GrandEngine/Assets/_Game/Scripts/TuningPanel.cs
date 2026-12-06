@@ -65,7 +65,7 @@ namespace GrandEngine
         void Update()
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb != null && kb.f2Key.wasPressedThisFrame) Show = !Show;
+            if (kb != null && BuildStamp.Dev && kb.f2Key.wasPressedThisFrame) Show = !Show; // Build A: -dev only
         }
 
         void OnGUI()

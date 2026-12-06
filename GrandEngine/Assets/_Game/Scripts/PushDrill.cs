@@ -157,7 +157,7 @@ namespace GrandEngine
         {
             Sub();
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb != null && kb.f6Key.wasPressedThisFrame && !TestMapsMenu.Open) PanelOpen = !PanelOpen;
+            if (kb != null && BuildStamp.Dev && kb.f6Key.wasPressedThisFrame && !TestMapsMenu.Open) PanelOpen = !PanelOpen;
             if (PanelOpen && !TestMapsMenu.Open) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             if (flashT > 0f) flashT -= Time.deltaTime;
             if (!Running) return;

@@ -816,7 +816,7 @@ namespace GrandEngine
         // ---------------- the keys ----------------
         public static void Keys()
         {
-            var k = UnityEngine.InputSystem.Keyboard.current; if (k == null) return;
+            var k = UnityEngine.InputSystem.Keyboard.current; if (k == null || !BuildStamp.Dev) return; // Build A: -dev only
             if (k.f11Key.wasPressedThisFrame) { OreOverride = (OreSet + 1) % 5; Restart(); }
             if (k.f10Key.wasPressedThisFrame) { TrayOverride = TraysOn ? 0 : 2; Restart(); } // Z2 trays on/off
         }

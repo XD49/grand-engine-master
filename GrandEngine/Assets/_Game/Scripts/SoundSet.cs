@@ -24,8 +24,11 @@ namespace GrandEngine
             if (I) return;
             var go = new GameObject("SoundSet"); DontDestroyOnLoad(go);
             I = go.AddComponent<SoundSet>();
-            B = PlayerPrefs.GetInt(KeySet, 0) == 1;
-            NewMix = PlayerPrefs.GetInt(KeyMix, 0) == 1;
+            // Build A player: the director's picks are the defaults (set B: gun B, Kindler death B, the hit clips; the approved
+            // loudness rule = the new mix); the first-run wipe clears any old switch, and F7/F8 need -dev. Editor: A and old, as before.
+            int def = BuildStamp.IsBuild ? 1 : 0;
+            B = PlayerPrefs.GetInt(KeySet, def) == 1;
+            NewMix = PlayerPrefs.GetInt(KeyMix, def) == 1;
             Recalc();
         }
 
