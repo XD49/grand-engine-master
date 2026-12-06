@@ -89,7 +89,7 @@ footer{color:var(--muted);font-size:15px}
 <header style="display:flex;flex-direction:column;gap:10px">
   <p class="chip now" style="align-self:flex-start">Proposed · waits for your yes</p>
   <h1>Grand Engine Master: the whole roadmap</h1>
-  <p class="sub">Written by the Lead, Sunday 6 December 2026. Version 2 (adds art, animation, the full objective list and this week). Nothing here is being built until you say yes.</p>
+  <p class="sub">Written by the Lead, Sunday 6 December 2026. Version 3 (the Tripo Knocker measured; budget by crowd size; a horde stress test added). Nothing here is being built until you say yes.</p>
   <nav aria-label="Sections">
     <a href="#rule">1 The rule</a>
     <a href="#game">2 Whole game</a>
@@ -252,10 +252,12 @@ footer{color:var(--muted);font-size:15px}
 <section id="art">
   <h2>6. Art and animation</h2>
   <p>You said the process is fine but each result was not. I agree with one change: the broken step is the reduction, and the animation needs its own method. This is what I would do. It is not proven yet; the Knocker test proves or kills it.</p>
-  <div class="card"><h3>The model: keep your 9,000-vertex Knocker</h3>
+  <div class="card"><h3>The model: start from your Tripo Knocker</h3>
     <ul>
-      <li><b>Do not crush it to 4,000.</b> A 5 m enemy that comes one or two at a time can carry 9,000 vertices on a PC. Only the swarm must be very light. This changes the art budget lock, so it is your call.</li>
-      <li><b>Cut first, reduce after.</b> Split the model into its iron parts (hammer, shaft, plate, hood, legs). Clean each part alone. Reduce a part only where it is flat. The outline never changes.</li>
+      <li><b>What the file is:</b> 5,881 vertices, 9,323 triangles, one colour texture, no skeleton. Tripo already split it into 256 separate pieces; 164 of them are tiny rivets and chain links.</li>
+      <li><b>The budget follows the crowd, not one number.</b> You are right that everything must be light, because the game has hordes and a full factory. What costs most is how many separate objects and moving bones are on screen, more than triangles. So: a rare giant (up to 3 on screen) may have about 10,000 triangles; a raider (10 to 40 on screen) about 1,500 to 3,000; a swarm unit (hundreds) about 150 to 400; belt items stay tiny. These numbers are my estimate until the stress test measures them.</li>
+      <li><b>Merge, do not crush.</b> The 256 pieces become about 12 solid iron parts (hammer, shaft, plate, hood, each leg, claw). Rivets and chain links join their parent. The outline never changes. This is where the old reduction broke it.</li>
+      <li><b>Generate at the right size.</b> For a raider or a swarm unit we ask Tripo for the low face count from the start, with quad retopology and smart mesh as you did, and never shrink a big model afterwards.</li>
       <li><b>Distance versions are automatic.</b> The full model up close, lighter copies far away.</li>
       <li><b>Texture from the approved picture</b>, projected onto the model, then baked to the PS2 size. No colour crushing. One shared set of steel, rust and cloth so the enemies look like one family.</li>
       <li><b>I look before you look.</b> I render it in the game camera beside the target picture and fix it until they match.</li>
@@ -310,7 +312,7 @@ footer{color:var(--muted);font-size:15px}
     <tr><td>38%</td><td>Already used</td></tr>
     <tr><td>14%</td><td>Coder 1: clean-up, missing mechanics, the lean HUD</td></tr>
     <tr><td>12%</td><td>Coder 2: fight feel, Kindler and the story raid roster</td></tr>
-    <tr><td>9%</td><td>Art: the Knocker method test and the rigid animation test</td></tr>
+    <tr><td>9%</td><td>Art: the Tripo Knocker method test and the rigid animation test</td></tr>
     <tr><td>9%</td><td>Systems, UI, Sound, Grand Mechanist</td></tr>
     <tr><td>10%</td><td>Lead: reviews, merges, this page, your cards</td></tr>
     <tr><td>4%</td><td>QA and bot runs on the laptop</td></tr>
@@ -337,8 +339,8 @@ footer{color:var(--muted);font-size:15px}
     <li><b>The first raid at about 12 minutes:</b> counted from the Engine waking, or from the first second of the game? Lean: from the waking.</li>
     <li><b>Art in Milestone 1.</b> Do you judge the fun in grey boxes first, with your art after? Lean: yes.</li>
     <li><b>QA without your yes.</b> One standing yes on the laptop, so QA runs on every merge by itself.</li>
-    <li><b>The art budget.</b> May a big enemy keep about 9,000 vertices, with only the swarm kept very light? Lean: yes.</li>
-    <li><b>The Knocker test.</b> May I run the art and animation method on your 9,000-vertex Knocker this week? Lean: yes. If it fails by Tuesday, we stop and talk.</li>
+    <li><b>The art budget.</b> Budget by crowd size (section 6), checked by a horde stress test this week? Lean: yes.</li>
+    <li><b>The Knocker test.</b> May I run the art and animation method on your Tripo Knocker this week? Lean: yes. If it fails by Tuesday, we stop and talk.</li>
   </ol>
   <p class="sub">The two HUD cards on the Approval Board stay open as they are.</p>
 </section>
@@ -350,7 +352,7 @@ footer{color:var(--muted);font-size:15px}
     <p><b>Fix:</b> this page is the one roadmap. The Lead updates it when a state changes. No department starts work that is not on this page.</p>
   </div>
   <div class="card">
-    <p><span class="chip bad">Art</span> The Knocker lost its shape when the 9,000-vertex model was reduced, and nobody could repair it. Each approved step was still not good enough.</p>
+    <p><span class="chip bad">Art</span> The Knocker lost its shape when the model was reduced, and nobody could repair it. Each approved step was still not good enough.</p>
     <p><b>Fix:</b> section 6. Keep the model, cut it into parts first, and the Lead compares every result with the target before you see it.</p>
   </div>
   <div class="card">
@@ -383,7 +385,9 @@ const O=[
 ["M1-11","M1","Tutorial and stages 1 to 3 with no gifts","Systems, Coder 1","3","Thu",1,0],
 ["M1-12","M1","Build A, QA, bot run","QA + Lead","1","Fri",1,0],
 ["M1-13","M1","Playtest A: 30 minutes in grey boxes. Is it fun?","You","0","Fri or weekend",1,1],
-["M1-A1","M1","Art test: your 9,000-vertex Knocker cut into parts, cleaned, textured, checked against the target","Art + Lead","5","Tue",1,1],
+["M1-P1","M1","Horde stress test: spawn the final battle's numbers with stand-in models at the budget sizes; measure the frame rate","Coder 2","2","Wed",1,0],
+["M1-A0","M1","Tripo set up on the home PC (you enter the login or key); the office Lead sends its Tripo process","You + Lead","0","Sun or Mon",1,1],
+["M1-A1","M1","Art test: your Tripo Knocker merged into about 12 iron parts, cleaned, textured, checked against the target","Art + Lead","5","Tue",1,1],
 ["M1-A2","M1","Animation test: rigid Knocker rig from the motion kit; walk and slam","Art + Coder","4","Wed",1,1],
 ["M1-A3","M1","Target pictures in the game camera: Master, Siphon, Kindler, Swarf","Art, you approve","2","Thu",1,1],
 ["M1-14","M1","Fix list from playtest A","All","10","Next week",0,0],

@@ -24,3 +24,9 @@ Director, Sun 6 Dec 2026, on enemy art (the Knocker went furthest and he does no
 - First proof: the Knocker test (objectives M1-A1, M1-A2). Where his 9k model file lives was not located yet; ask or search ArtSource/Creatures/Knocker and reports/art/meshy.
 
 Related: [[milestones-are-fun-checks]], [[ps2-art-style]], [[models-not-code]], [[enemy-redo]].
+
+**UPDATE 6 Dec 13:10 (director's corrections):**
+- The best Knocker was made with **Tripo3D** (not Meshy), with quad retopo + smart mesh; the office GE Lead has the process (asked by mail msgs/20261206-060244). He finds Tripo better than Meshy. He paid for both the Tripo API and MCP and wants the credits used before they expire. Tripo is NOT installed on the home desktop yet; he enters logins/keys himself.
+- The file: ArtSource/Creatures/Knocker/tripo_v01/ (FBX + basecolor jpg; renders in check/). Measured: 5,881 verts / 9,323 tris ("9,000" = triangles), 256 separate parts (164 tiny rivets/links), no rig, colour map only.
+- He does NOT want 9,000 as such: he wants everything light (PS2-like limits on a modern PC) so hordes, a full factory and the end battle run well. Lead's proposal (his call, unmeasured): budget by crowd size (giant <=3 on screen ~10k tris; raider 10-40 on screen 1.5-3k; swarm unit 150-400; belt items tiny), merge parts instead of decimating, generate small things small in Tripo, and a horde stress test (objective M1-P1).
+- Tripo MCP = `uvx tripo-mcp` + the Tripo Blender addon running in Blender (alpha; README does not say where the key goes). uv/uvx are installed on the home PC.
