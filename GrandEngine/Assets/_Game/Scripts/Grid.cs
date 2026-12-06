@@ -205,6 +205,7 @@ namespace GrandEngine
         void Update()
         {
             float dt = Time.deltaTime;
+            if (HudShot.On) return; // HUD shots: the sim is held while the states are forced on the HUD
             Power.Tick(dt);
             Sim.Advance(dt);
         }

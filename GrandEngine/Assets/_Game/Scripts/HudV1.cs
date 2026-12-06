@@ -14,11 +14,14 @@ namespace GrandEngine
         // lean HUD ring (UI spec 12-06; CAccent #F2B226 lives in HudWindows): normal yellow, bonus red, cold ice blue with a white frost rim; starving low amber
         static readonly Color CRingText = Hex(0xF0C878), CRingBonus = Hex(0xDC3C2D), CRingIce = Hex(0x78B4EB),
             CRingFrost = Hex(0xF0F6FF), CStarveLow = Hex(0xF29A26);
-        // 0 normal (lit), 1 bonus phase (red first), 2 cold (ice). Priority bonus > cold > normal.
+        // 0 normal (lit), 1 bonus phase (red first), 2 cold (ice), 3 frozen (the warm ring at zero, or integrity 0: the same dark path).
+        // Priority bonus > frozen > cold > normal (Lean HUD build sheet v01).
         public static int RingState(EngineCore e)
         {
+            if (HudShot.On && HudShot.Ring >= 0) return HudShot.Ring; // HUD shots: the forced ring
             if (e == null) return 2;
             if (e.Running && EngineCore.Continuous && e.Stage == SmeltStage.Bonus) return 1;
+            if (Power.Frozen || (Power.Dark && e.EverLit)) return 3;
             if (!e.Running && (!e.EverLit || e.Cold || e.NeedsCrank || e.ColdIn <= 0f || e.ColdIn >= 999f)) return 2;
             return 0;
         }
@@ -34,6 +37,7 @@ namespace GrandEngine
         public static int Starving(EngineCore e, out bool coal)
         {
             coal = true;
+            if (HudShot.On && HudShot.Starve >= 0) { coal = HudShot.StarveCoal; return HudShot.Starve; } // HUD shots
             if (e == null || !e.Running) return 0;
             if (e.Count == 0) return 2;
             bool ore = GameState.Hopper > 0;
@@ -82,8 +86,10 @@ namespace GrandEngine
             var en = Engineer.I;
             if (!warnedSeal && en && en.Hint.StartsWith("Hold E: Pry open")) { warnedSeal = true; ShowHint("If you go down while the seal is open, it fails."); }
             AltUpdate(dt);
+            TutLinesUpdate(dt); // tutorial lines: a COLD step title takes the flash slot first
+            FrozenFlashUpdate(); // lean HUD: "ENGINE FROZEN" once when the freeze starts
             if (en) CarryUpdate(en, Power.Blackout > 0, dt);
-            if (e && e.EverLit && Power.Level < 1f) OnceHint("power_half", "Machines run at half speed while the engine is cold");
+            // the old "half speed" cold hint is retired (Systems COLD step v01): the ice ring and the frost edge show the cost
         }
 
         // L4 hint under the objective: 1.5 s + 0.3 s per word, at least 3 s
@@ -157,9 +163,36 @@ namespace GrandEngine
             else if (Tutorial.Active) { string r = Tutorial.Shown13; line = r != "" ? r : Tutorial.Line; }
             else if (sh) { line = $"Stage {sh.index + 2}"; bar = Mathf.Clamp01(sh.Progress); barNum = $"{sh.quota:N0}"; } // lean HUD 12-06: "Stage 2" + bar + "2,000"
             else line = "";
-            float a = Fight.On && !breach ? 0.55f : 1f;
+            string cold = ColdObjective(out float coldA, out bool coldTick); if (breach || Power.Dark) cold = null; // tutorial lines: a COLD step replaces Stage + bar
+            if (cold != null) { line = cold; bar = -1f; barNum = null; }
+            if (Fight.On && !breach && cold == null) line = ""; // lean HUD: a raid hides the objective (the key hint still shows); a COLD step waited its 10 s
+            float a = RingState(EngineCore.I) == 3 || WindowOpen ? 150f / 255f : 1f; // frozen, or behind an open window: the objective goes quiet
             float x = 40 * s, y = 36 * s;
-            if (!string.IsNullOrEmpty(line))
+            if (cold != null)
+            {
+                // tutorial lines sheet: tick 20,40-24,62; the line 26 px bold #ECECEC at x 36, centre y 51; no bar, no number
+                float k = s * 1080f / 960f, cy = 51f * k, ca = a * coldA;
+                var st = T9(26, Hex(0xECECEC, ca), true, TextAnchor.MiddleLeft);
+                float tw = st.CalcSize(new GUIContent(cold)).x;
+                Fill(new Rect(20f * k, 40f * k, 4f * k, 22f * k), A(coldTick ? Color.Lerp(CAccent, Color.white, 0.5f) : CAccent, ca));
+                Shadowed(new Rect(36f * k, cy - 16f * k, tw + 4f * k, 32f * k), cold, st);
+                y = 72f * k;
+            }
+            else if (barNum != null && line != "" && !breach)
+            {
+                // Lean HUD build sheet v01 (px at 960 high): tick 20,40 4x22; "Stage N" 26 px bold at x 36, centre y 51;
+                // the bar 160x8 at the text end + 16; the stage goal 24 px after it
+                float k = s * 1080f / 960f, cy = 51f * k;
+                var st = T9(26, A(CBone, a), true, TextAnchor.MiddleLeft);
+                float tw = st.CalcSize(new GUIContent(line)).x;
+                Fill(new Rect(20f * k, 40f * k, 4f * k, 22f * k), A(CAccent, a));
+                Shadowed(new Rect(36f * k, cy - 16f * k, tw + 4f * k, 32f * k), line, st);
+                var tr = new Rect(36f * k + tw + 16f * k, cy - 4f * k, 160f * k, 8f * k);
+                Fill(tr, A(CSteelLo, a)); Fill(new Rect(tr.x, tr.y, tr.width * Mathf.Clamp01(bar), tr.height), A(CAccent, a));
+                Shadowed(new Rect(tr.xMax + 12f * k, cy - 15f * k, 160f * k, 30f * k), barNum, T9(24, A(CBone, a), true, TextAnchor.MiddleLeft));
+                y = 72f * k;
+            }
+            else if (!string.IsNullOrEmpty(line))
             {
                 var st = Txt(30, A(CBone, a), true); st.wordWrap = true; st.clipping = TextClipping.Clip;
                 float h = st.CalcHeight(new GUIContent(line), 760 * s);
@@ -188,10 +221,11 @@ namespace GrandEngine
                 y += 30 * s;
             }
             y = Mathf.Max(y, 112 * s);
-            string hint = !string.IsNullOrEmpty(Tutorial.HintNow) ? Tutorial.HintNow : oneHintT > 0 ? oneHint : "";
+            string th = Tutorial.IsPill(Tutorial.HintId) ? "" : Tutorial.HintNow; // the pill hints draw bottom centre (HudTutLines)
+            string hint = WindowOpen ? "" : !string.IsNullOrEmpty(th) ? th : oneHintT > 0 ? oneHint : ""; // lean windows: the hint hides behind a window
             if (hint != "")
             {
-                var st = Txt(18, A(CBone, 0.9f * Mathf.Clamp01(Tutorial.HintNow != "" ? 1f : oneHintT / 0.3f))); st.wordWrap = true; st.clipping = TextClipping.Clip;
+                var st = Txt(18, A(CBone, 0.9f * Mathf.Clamp01(!string.IsNullOrEmpty(th) ? 1f : oneHintT / 0.3f))); st.wordWrap = true; st.clipping = TextClipping.Clip;
                 float h = Mathf.Min(st.CalcHeight(new GUIContent(hint), 640 * s), 50 * s);
                 Shadowed(new Rect(70 * s, y, 640 * s, h), hint, st);
                 y += h + 6 * s;
@@ -210,51 +244,8 @@ namespace GrandEngine
         // ---- 2: the engine gauge (time until cold, Noise ring) and 3: the trays plate (top right)
         void EngineCorner(EngineCore e, float s, float W)
         {
-            EnsureTex(-1f); // shared textures only; the dial belongs to BurnUI
-            float R = (Fight.On ? 60 : 90) * s; var c = new Vector2(W - 42 * s - R, 26 * s + R); // lean HUD: a small ring in a fight
-            uiRects.Add(new Rect(c.x - R, c.y - R, 2 * R, 2 * R));
-            // the Noise ring: 24 dashes, lit as Noise climbs; glows at full
-            float noise = Mathf.Clamp01(Fight.Attention / 100f);
-            int lit = Mathf.RoundToInt(noise * 24);
-            for (int i = 0; i < 24; i++)
-            {
-                float ang = (i / 24f) * Mathf.PI * 2f - Mathf.PI * 0.5f;
-                var p = c + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (R + 6 * s);
-                var col = i < lit ? (noise >= 1f ? A(CDanger, 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 8f)) : A(CBrass, 0.9f)) : A(CSteelHi, 0.25f);
-                float d = 5 * s;
-                GUI.color = col; GUI.DrawTexture(new Rect(p.x - d / 2, p.y - d / 2, d, d), roundTex); GUI.color = Color.white;
-            }
-            // lean HUD (approved 12-06): one word when cold, the hot time + an arc when lit. Colour: bonus red > cold ice > normal yellow
-            int ring = RingState(e);
-            Color arcC = ring == 1 ? CRingBonus : CAccent, txtC = ring == 1 ? CRingBonus : ring == 2 ? CRingIce : CRingText;
-            GUI.color = ring == 2 ? A(CRingFrost, 0.9f) : A(CSteelHi, 0.5f); GUI.DrawTexture(new Rect(c.x - R, c.y - R, 2 * R, 2 * R), roundTex);
-            GUI.color = A(CHaze, 0.9f); GUI.DrawTexture(new Rect(c.x - R + 2 * s, c.y - R + 2 * s, 2 * R - 4 * s, 2 * R - 4 * s), roundTex); GUI.color = Color.white;
-            string big = "COLD"; float arc = ring == 2 ? 1f : -1f;
-            if (ring != 2) { RingTime(e, out float left, out arc); big = left >= 0f ? EngineCore.Clock(left) : "LIT"; }
-            if (arc >= 0f)
-            {
-                const int N = 60; float ar = R - 10 * s, d = 4 * s;
-                for (int i = 0; i < N; i++)
-                {
-                    float ang = (i / (float)N) * Mathf.PI * 2f - Mathf.PI * 0.5f;
-                    var p = c + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * ar;
-                    GUI.color = ring == 2 ? A(CRingIce, 0.7f) : i < Mathf.RoundToInt(arc * N) ? arcC : A(CSteelLo, 0.7f);
-                    GUI.DrawTexture(new Rect(p.x - d / 2, p.y - d / 2, d, d), roundTex);
-                }
-                GUI.color = Color.white;
-            }
-            float k = R / (90 * s);
-            GUI.Label(new Rect(c.x - R, c.y - 24 * s * k, 2 * R, 46 * s * k), big, Txt(40 * k, txtC, true, TextAnchor.MiddleCenter));
-            int starve = Starving(e, out bool coal); // one icon, no words: low = amber, out = red; both pulse
-            if (starve > 0)
-            {
-                float pulse = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * (starve == 2 ? 6f : 3.5f)));
-                var ic = new Rect(c.x - 14 * s * k, c.y + R * 0.38f, 28 * s * k, 28 * s * k);
-                var tx = StateIcons.Tex(coal ? 3 : 4); // NoFuel / NoInput
-                GUI.color = A(starve == 2 ? CRingBonus : CStarveLow, pulse);
-                if (tx) GUI.DrawTexture(ic, tx, ScaleMode.ScaleToFit, true); else GUI.DrawTexture(ic, roundTex);
-                GUI.color = Color.white;
-            }
+            LeanRing(e, W, Screen.height); // Lean HUD build sheet v01 (HudLean): the ring, the Noise dots, the starving badge
+            FreezeSteps(e, W, Screen.height);
 
             // the trays plate: fuel, ore, bars, stage goal. In fight mode the rows fold into the gauge.
             if (Fight.On || traysK < 0.5f) return; // lean HUD: the trays plate only while Alt is held
@@ -320,25 +311,30 @@ namespace GrandEngine
                 string key = k.StartsWith("Hold ") ? k.Substring(5) : k;
                 if (key.Length <= 5 && key.ToUpper() == key) { cap = k; body = text.Substring(colon + 1).TrimStart(); if (body.Length > 0) body = char.ToUpper(body[0]) + body.Substring(1); }
             }
-            var st = Txt(26, CBone, true);
-            var cs = Txt(20, CHaze, true, TextAnchor.MiddleCenter);
-            float capW = cap != null ? cs.CalcSize(new GUIContent(cap)).x + 20 * s : 0f;
+            LeanTex();
+            float k9 = s * 1080f / 960f; // (k is the key text above)
+            var st = T9(28, CBone, true, TextAnchor.MiddleLeft);
+            var cs = T9(20, CHaze, true, TextAnchor.MiddleCenter);
+            float capW = cap != null ? Mathf.Max(44f * k9, cs.CalcSize(new GUIContent(cap)).x + 16f * k9) : 0f, gap = cap != null ? 12f * k9 : 0f, pad = 12f * k9;
             float maxW = Mathf.Min(900 * s, W - 2 * 340 * s);
-            float bw = Mathf.Min(st.CalcSize(new GUIContent(body)).x, maxW - capW - (cap != null ? 12 * s : 0));
-            float total = capW + (cap != null ? 12 * s : 0) + bw;
+            float bw = Mathf.Min(st.CalcSize(new GUIContent(body)).x, maxW - capW - gap);
+            float total = capW + gap + bw;
             float up = IsoCamera.Third ? 0f : 76 * s; // C4 P1: in iso the hotbar has two rows, the band sits over them
-            float x = W / 2 - total / 2, y = 918 * s - up;
+            float py = 812f * k9 - up, ph = 48f * k9;
+            var pr = new Rect(W / 2 - total / 2 - pad, py, total + 2 * pad, ph);
+            uiRects.Add(pr);
+            Panel9(pr, tPanel, ref panelStyle, CPanel, Color.white);
+            float x = pr.x + pad;
             if (cap != null)
             {
-                var kr = new Rect(x, y + 6 * s, capW, 28 * s);
-                Fill(kr, A(CBone, 0.92f)); Border(kr, 2 * s, A(CSteelHi, 0.6f));
+                var kr = new Rect(x, py + (ph - 36f * k9) / 2f, capW, 36f * k9);
+                Panel9(kr, tKeycap, ref keycapStyle, A(CBone, 0.92f), Color.white);
                 GUI.Label(kr, cap, cs);
-                x += capW + 12 * s;
+                x += capW + gap;
             }
-            // a soft shadow behind the words so they read on bright ground
             st.clipping = TextClipping.Clip;
-            Shadowed(new Rect(x, y, bw, 40 * s), body, st);
-            if (progress > 0f) Fill(new Rect(x, 956 * s - up, bw * Mathf.Clamp01(progress), 3 * s), progC);
+            Shadowed(new Rect(x, py, bw, ph), body, st);
+            if (progress > 0f) Fill(new Rect(x, py + ph - 6f * k9, bw * Mathf.Clamp01(progress), 3f * k9), progC);
         }
 
         // the build label at the cursor: "8 belts   R rotate", or the error in danger red for 1.5 s.

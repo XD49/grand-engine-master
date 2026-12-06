@@ -141,21 +141,34 @@ namespace GrandEngine
             // health: bottom left (24..324, 960..1048)
             if (en && (Fight.On || en.hp < Fight.DiverHp || en.Dead))
             {
-                var hr = Plate(new Rect(24 * s, 960 * s, 300 * s, 88 * s));
-                if (en.Dead) GUI.Label(new Rect(hr.x + 12 * s, hr.y + 6 * s, hr.width - 24 * s, 22 * s), "DOWN", Txt(15, CDanger)); // lean HUD: cells + ammo, no words
+                // Lean HUD build sheet v01 (px at 960 high): plate 22,868-330,930; 10 cells 14x30 every 19 px from x 36;
+                // the ammo 32 px + "/carried" 20 px at x 236
+                LeanTex();
+                float k = H / 960f;
+                var hr = new Rect(22f * k, H - (960f - 868f) * k, 308f * k, 62f * k);
+                uiRects.Add(hr);
+                Panel9(hr, tPanel, ref panelStyle, CPanel, Color.white);
                 float f = en.hp / Fight.DiverHp;
-                int seg = 10; float sg = 4 * s, sw = (hr.width - 24 * s - sg * (seg - 1)) / seg;
-                var hc = f > 0.5f ? CBone : f > 0.25f ? CBrass : CDanger;
-                for (int i = 0; i < seg; i++)
+                var full = f > 0.25f ? CCellFull : CDanger;
+                for (int i = 0; i < 10; i++)
                 {
-                    var r = new Rect(hr.x + 12 * s + i * (sw + sg), hr.y + 40 * s, sw, 16 * s);
-                    Fill(r, CSteelLo);
-                    float k = Mathf.Clamp01(f * seg - i);
-                    if (k > 0) Fill(new Rect(r.x, r.y, r.width * k, r.height), hc);
+                    var r = new Rect(36f * k + i * 19f * k, hr.y + 16f * k, 14f * k, 30f * k);
+                    Tex(r, tCell, CCellEmpty);
+                    float kk = Mathf.Clamp01(f * 10 - i); // a part cell fills from the bottom
+                    if (kk > 0) Tex(new Rect(r.x, r.yMax - r.height * kk, r.width, r.height * kk), tCell, full);
                 }
-                if (Fight.On && !en.Dead) // sys-fight-numbers-v1: the mag (placeholder until the UI ammo work lands)
-                    GUI.Label(new Rect(hr.x + 12 * s, hr.y + 60 * s, hr.width - 24 * s, 22 * s), (Fight.Reloading ? "RELOADING" : Fight.Dry ? "WRENCH  (J: clip)" : Fight.Endless ? $"{Fight.Ammo} / inf" : $"{Fight.Ammo} / {Fight.RoundsCarried}") + (Fight.ClipQueue > 0 ? $"  +{Fight.ClipQueue}" : ""),
-                        Txt(15, Fight.Reloading || Fight.Dry || Fight.Ammo <= Fight.Mag / 5 ? CDanger : CBone, false, TextAnchor.MiddleRight)); // E3g: mag / rounds carried (clips x clip_rounds); +n = clips crafting
+                float ax = 236f * k;
+                if (en.Dead) GUI.Label(new Rect(ax, hr.y, 90f * k, hr.height), "DOWN", T9(24, CDanger, true, TextAnchor.MiddleLeft));
+                else if (Fight.On) // sys-fight-numbers-v1: the mag / rounds carried (clips x clip_rounds); +n = clips crafting
+                {
+                    bool low = Fight.Reloading || Fight.Dry || Fight.Ammo <= Fight.Mag / 5;
+                    string ammo = Fight.Dry ? "0" : $"{Fight.Ammo}", carried = Fight.Endless ? "/inf" : $"/{Fight.RoundsCarried}";
+                    if (Fight.ClipQueue > 0) carried += $" +{Fight.ClipQueue}";
+                    var st = T9(32, Fight.Reloading ? A(CSteelHi, 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 8f)) : low ? CDanger : CCellFull, true, TextAnchor.MiddleLeft);
+                    float aw = st.CalcSize(new GUIContent(ammo)).x;
+                    GUI.Label(new Rect(ax, hr.y, aw, hr.height), ammo, st);
+                    GUI.Label(new Rect(ax + aw + 2f * k, hr.y + 6f * k, 120f * k, hr.height), carried, T9(20, A(CSteelHi, 0.95f), false, TextAnchor.MiddleLeft));
+                }
                 if (en.HurtAgo < 0.25f) Fill(new Rect(0, 0, W, H), new Color(1f, 0.1f, 0.05f, 0.18f * (1f - en.HurtAgo / 0.25f)));
                 if (!en.Dead && f < 0.5f) // #36: a red screen edge below half health, pulsing faster below a quarter
                 {

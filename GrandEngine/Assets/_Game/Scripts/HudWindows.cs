@@ -17,6 +17,8 @@ namespace GrandEngine
         public static void OpenBook(Assembler a) { Book = a; Open = null; InvOpen = TechOpen = false; Telemetry.Log("window", "name", "recipe_book"); }
 
         static int craftTab; // C4 P1: the last-used MAKE tab is remembered
+        internal static void ShotTab(int i) { craftTab = i; } // HUD shots
+        internal void ShotFlash(string t, Color c, float left) { flash = t; flashColor = c; flashT = left; } // HUD shots
         static bool onlyCan; float makeScroll; // "Only what I can make [C]", the grid's scroll in lines
         int hoverK = -1, hoverNext = -1;
         string tip = "", tipNext = "";
@@ -47,7 +49,7 @@ namespace GrandEngine
         static int CanMakeNow(MakeTile t)
         {
             var en = Engineer.I; if (!en) return 0;
-            if (t.clip) return Fight.ClipBars > 0 ? en.CountOf(OreType.IronBar) / Fight.ClipBars : 99;
+            if (t.clip) return Fight.ClipBars > 0 ? (HudShot.On && HudShot.Bars >= 0 ? HudShot.Bars : en.CountOf(OreType.IronBar)) / Fight.ClipBars : 99; // + HUD shots
             if (Time.unscaledTime - canAt > 0.25f) { canCache.Clear(); canAt = Time.unscaledTime; }
             if (!canCache.TryGetValue(t.r, out int n)) canCache[t.r] = n = Craft.CountCanMake(t.r, 99) * t.r.amount;
             return n;
@@ -253,24 +255,26 @@ namespace GrandEngine
             return $"{Item.Name(id)} x{c}\n\nDrag onto the hotbar: a shortcut.";
         }
 
+        // M1 lean windows build sheet v01, B: TAB = pack (404,218-1018,638) + craft (1030,218-1520,638), centred; px at 960 high.
+        // Cut: "0 carried", the footers, "search (later)"; "Only what I can make [C]" is a toggle icon (the C key stays).
         void Inventory(float s, float W, float H)
         {
-            float slot = 62 * s, gap = 4 * s;
-            float pw = 10 * (slot + gap) + 24 * s, ph = 500 * s;
-            var left = Panel(new Rect(W / 2 - pw - 8 * s, H / 2 - ph / 2 - 60 * s, pw, ph));
-            var right = Panel(new Rect(W / 2 + 8 * s, left.y, 10 * 56 * s - 6 * s + 24 * s, ph));
-            Fill(left, new Color(0.08f, 0.08f, 0.1f, 0.8f)); Fill(right, new Color(0.08f, 0.08f, 0.1f, 0.8f));
+            WinTex();
+            float k = H / 960f, cx = W / 2f;
+            var left = WinBody(new Rect(cx - 620f * k, 218f * k, 614f * k, 420f * k));
+            var right = WinBody(new Rect(cx + 6f * k, 218f * k, 490f * k, 420f * k));
 
-            // ---- the pack (C4 P2, spec 2): one 10 x 4 grid of stacks; past 40 the extra stacks show red under it (the cap is knob pack_cap)
+            // ---- the pack: one 10 x 4 grid of stacks; past 40 the extra stacks show red under it (the cap is knob pack_cap)
             var stacks = Pack.Stacks();
-            GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"PACK  {stacks.Count} / {Pack.SlotsMax} slots      embers {GameState.Embers}", mid);
-            float x0 = left.x + 12 * s, y0 = left.y + 46 * s;
+            GUI.Label(new Rect(left.x + 14f * k, left.y + 6f * k, 300f * k, 24f * k), "INVENTORY", T9(15, CBone, true, TextAnchor.MiddleLeft));
+            if (GameState.Embers > 0) GUI.Label(new Rect(left.xMax - 160f * k, left.y + 6f * k, 146f * k, 24f * k), $"embers {GameState.Embers}", T9(14, CEmber, true, TextAnchor.MiddleRight));
+            float slot = 57f * k, gap = 2f * k, x0 = left.x + 12f * k, y0 = left.y + 34f * k;
             var evp = Event.current;
             int shown = Mathf.Max(Pack.SlotsMax, Mathf.Min(stacks.Count, Pack.SlotsMax + 10));
             for (int n = 0; n < shown; n++)
             {
                 var r = new Rect(x0 + (n % 10) * (slot + gap), y0 + (n / 10) * (slot + gap), slot, slot);
-                if (n >= stacks.Count) { Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); continue; }
+                if (n >= stacks.Count) { WinSlot(r, true); continue; }
                 var st = stacks[n]; int id = st.id;
                 Slot(r, Item.ColorOf(id), ItemLabel(id), Num(st.n), false, false, Item.IsBuilding(id) ? Icon((BKind)id) : null);
                 if (n >= Pack.SlotsMax) Border(r, 2 * s, CDanger);
@@ -282,33 +286,27 @@ namespace GrandEngine
                 else if (evp.button == 1) { if (!Item.IsBuilding(id)) Quick.Hold(id, (st.n + 1) / 2); evp.Use(); } // C4 P3: half the stack in hand
                 else if (evp.button == 0 && evp.shift) { ShiftIntoTray(id); evp.Use(); }
             }
-            if (stacks.Count > Pack.SlotsMax + 10) GUI.Label(new Rect(x0, y0 + 5 * (slot + gap), pw, 24 * s), $"+{stacks.Count - Pack.SlotsMax - 10} more", small);
-            GUI.Label(new Rect(x0, left.yMax - 84 * s, pw - 24 * s, 80 * s), "Click: take the stack   Right-click: half   Shift + click: into the trays\nDrag onto the hotbar: a shortcut   Ctrl + right-click ore: throw away 10\nTAB close   T tech tree   ESC close all", small);
+            if (stacks.Count > Pack.SlotsMax + 10) GUI.Label(new Rect(x0, y0 + 5 * (slot + gap), 300f * k, 20f * k), $"+{stacks.Count - Pack.SlotsMax - 10} more", T9(13, CSteelHi, false, TextAnchor.MiddleLeft));
 
-            // ---- MAKE (C4 P1, v04): big tabs, then a top bar, then a packed grid (10 tiles of 50 px, 6 lines, wheel scroll)
-            float rx = right.x + 12 * s, ry = right.y + 10 * s, rw = right.width - 24 * s;
+            // ---- craft: the title, the C toggle icon, 4 tabs at y 258-286 (active #C47828, bone text), tiles of 54 px
+            float rx = right.x + 12f * k, rw = right.width - 24f * k;
+            GUI.Label(new Rect(rx + 2f * k, right.y + 6f * k, 200f * k, 24f * k), "CRAFT", T9(15, CBone, true, TextAnchor.MiddleLeft));
+            var tog = new Rect(right.xMax - 34f * k, right.y + 8f * k, 20f * k, 20f * k); // "only what I can make" (C)
+            Border(tog, 2f * k, onlyCan ? CAccent : A(CSteelHi, 0.7f)); if (onlyCan) Fill(new Rect(tog.x + 5f * k, tog.y + 5f * k, 10f * k, 10f * k), CAccent);
+            if (tog.Contains(evp.mousePosition)) Hover(tog, "Only what I can make (C)");
+            if (Clicked(tog) >= 0) onlyCan = !onlyCan;
             var groups = MakeGroups(); int nt = groups.Length; craftTab = Mathf.Clamp(craftTab, 0, nt - 1);
-            float tw = rw / nt;
+            float tw = rw / nt, ry = 258f * k;
             for (int i = 0; i < nt; i++)
             {
-                var r = new Rect(rx + i * tw, ry, tw - 4 * s, 40 * s);
-                Fill(r, i == craftTab ? A(CBrass, 0.55f) : new Color(0.2f, 0.2f, 0.23f, 0.9f));
-                if (i == craftTab) Fill(new Rect(r.x, r.yMax - 3 * s, r.width, 3 * s), CBrass);
-                GUI.Label(r, TabNames[i], Txt(16, i == craftTab ? CBone : CSteelHi, true, TextAnchor.MiddleCenter));
+                var r = new Rect(rx + i * tw, ry, tw - 3f * k, 28f * k);
+                Fill(r, i == craftTab ? CTabOn : A(CHaze, 0.95f));
+                GUI.Label(r, TabNames[i].Substring(0, 1) + TabNames[i].Substring(1).ToLower(), T9(13, i == craftTab ? CBone : CSteelHi, true, TextAnchor.MiddleCenter));
                 if (Clicked(r) >= 0 && craftTab != i) { craftTab = i; makeScroll = 0; }
             }
-            ry += 48 * s;
-            // top bar: room for a search box (later), and the C toggle
-            var sr = new Rect(rx, ry, rw * 0.45f, 28 * s);
-            DashedBox(sr, 1 * s, A(CSteelHi, 0.5f)); GUI.Label(new Rect(sr.x + 8 * s, sr.y, sr.width, sr.height), "search (later)", Txt(14, A(CSteelHi, 0.6f)));
-            var tr = new Rect(rx + rw * 0.45f + 10 * s, ry, rw * 0.55f - 10 * s, 28 * s);
-            var box = new Rect(tr.x, tr.y + 6 * s, 16 * s, 16 * s);
-            Border(box, 2 * s, CSteelHi); if (onlyCan) Fill(new Rect(box.x + 4 * s, box.y + 4 * s, 8 * s, 8 * s), CBrass);
-            GUI.Label(new Rect(box.xMax + 8 * s, tr.y, tr.width, tr.height), "Only what I can make [C]", Txt(14, onlyCan ? CBone : CSteelHi));
-            if (Clicked(tr) >= 0) onlyCan = !onlyCan;
-            ry += 38 * s;
-            // lay out the tiles: each subgroup on a new line, wrapping at 10
-            float ts = 50 * s, tg = 6 * s; int lines = 0, col = 0;
+            ry = 296f * k;
+            // lay out the tiles: each subgroup on a new line, wrapping at 8
+            float ts = 54f * k, tg = 4f * k; int lines = 0, col = 0, per = Mathf.Max(1, Mathf.FloorToInt((rw + tg) / (ts + tg)));
             var cells = new List<(MakeTile t, int line, int col)>();
             foreach (var grp in groups[craftTab])
             {
@@ -317,51 +315,66 @@ namespace GrandEngine
                 {
                     bool locked = !t.clip && !t.r.On;
                     if (onlyCan && (locked || CanMakeNow(t) <= 0)) continue;
-                    if (col == 10) { col = 0; lines++; }
+                    if (col == per) { col = 0; lines++; }
                     cells.Add((t, lines, col++)); any = true;
                 }
                 if (any) lines++;
             }
-            const int Show = 6;
+            int Show = Mathf.Max(1, Mathf.FloorToInt((right.yMax - ry - 8f * k) / (ts + tg)));
             var grid = new Rect(rx, ry, rw, Show * (ts + tg));
             if (Event.current.type == EventType.ScrollWheel && grid.Contains(Event.current.mousePosition)) { makeScroll += Mathf.Sign(Event.current.delta.y); Event.current.Use(); }
             makeScroll = Mathf.Clamp(makeScroll, 0, Mathf.Max(0, lines - Show));
             int sc = Mathf.RoundToInt(makeScroll);
             if (lines > Show) // the thin bar on the right
             {
-                var bar = new Rect(right.xMax - 8 * s, grid.y, 3 * s, grid.height);
+                var bar = new Rect(right.xMax - 7f * k, grid.y, 3f * k, grid.height);
                 Fill(bar, A(CSteelHi, 0.2f));
                 Fill(new Rect(bar.x, bar.y + bar.height * sc / lines, bar.width, bar.height * Show / lines), A(CSteelHi, 0.8f));
             }
-            if (cells.Count == 0) GUI.Label(new Rect(rx, ry, rw, 30 * s), onlyCan ? "Nothing you can make from what you carry." : "", Txt(14, CSteelHi));
             foreach (var c in cells)
             {
                 if (c.line < sc || c.line >= sc + Show) continue;
                 var r = new Rect(rx + c.col * (ts + tg), ry + (c.line - sc) * (ts + tg), ts, ts);
                 MakeTileDraw(c.t, r, s);
             }
-            GUI.Label(new Rect(rx, right.yMax - 52 * s, rw, 46 * s), "Click: make 1.   Shift-click: make 5.   Missing gears and bars are made for you.\nLocked (?): tech tree (T).", small);
         }
 
+        // a tile: "need" = dim, locked = a dark tile with a padlock; the Clip tile is lit when you hold a bar, its count = clips you can make
         void MakeTileDraw(MakeTile t, Rect r, float s)
         {
+            float k = Screen.height / 960f;
             bool on = t.clip || t.r.On; int n = on ? CanMakeNow(t) : 0;
-            Texture icon = on && !t.clip && t.r.building ? Icon(t.r.kind) : null;
-            string label = !on ? "?" : t.clip ? "CLIP" : t.r.building ? Abbrev(t.r.kind) : Short(t.r.item);
-            Color col = t.clip ? new Color(0.7f, 0.6f, 0.3f) : t.r.building ? KindColor(t.r.kind) : Ore.Color(t.r.item);
-            Slot(r, col, label, on ? Num(Mathf.Min(n, 999)) : "", !on || n <= 0, false, icon);
+            if (!on)
+            {
+                Fill(r, A(Hex(0x0C0D10), 0.95f)); Border(r, 1f * k, A(CSteelHi, 0.25f));
+                var c = r.center; // the padlock, drawn in code
+                Fill(new Rect(c.x - 8f * k, c.y - 2f * k, 16f * k, 12f * k), A(CSteelHi, 0.7f));
+                Border(new Rect(c.x - 5f * k, c.y - 10f * k, 10f * k, 10f * k), 2f * k, A(CSteelHi, 0.7f));
+            }
+            else if (t.clip)
+            {
+                WinSlot(r, n <= 0, n > 0 ? CAccent : (Color?)null);
+                Tex(new Rect(r.x + 9f * k, r.y + 6f * k, r.width - 18f * k, r.height - 18f * k), tIcoClip, n > 0 ? Color.white : A(Color.white, 0.4f));
+                TileCount(r, Num(Mathf.Min(n, 999)), k, n > 0 ? CBone : CSteelHi);
+            }
+            else
+            {
+                Texture icon = t.r.building ? Icon(t.r.kind) : null;
+                string label = t.r.building ? Abbrev(t.r.kind) : Short(t.r.item);
+                Color col = t.r.building ? KindColor(t.r.kind) : Ore.Color(t.r.item);
+                Slot(r, col, label, Num(Mathf.Min(n, 999)), n <= 0, false, icon);
+            }
             if (!r.Contains(Event.current.mousePosition)) return;
-            string nm = t.clip ? "Clip (10 rounds)" : t.r.name.Replace(" x2", "");
+            string nm = t.clip ? "Clip" : t.r.name.Replace(" x2", "");
             var en = Engineer.I;
             if (!on)
-                Hover(r, t.r.building ? $"{nm}: {Tech.LockedText(t.r.kind).Replace("Locked: ", "locked.\n")}" : $"{nm}: locked.\nResearch \"{t.r.lockedBy}\" in the tech tree (T).", t.r.building ? (int)t.r.kind : -1);
+                Hover(r, t.r.building ? $"{nm}: {Tech.LockedText(t.r.kind).Replace("Locked: ", "locked.\n")}" : $"{nm}: locked.\nResearch \"{t.r.lockedBy}\" (T).", t.r.building ? (int)t.r.kind : -1);
             else if (t.clip)
-                Hover(r, $"{nm}   quick, by hand\nNEEDS  {Fight.ClipBars} iron bar ({(en ? en.CountOf(OreType.IronBar) : 0)})\nMAKES  1 clip (you have {Fight.Clips})\nYou can make {n}.\n\nClick: make 1.   Shift-click: make 5.");
+                Hover(r, $"bar {Fight.ClipBars} \u2192 {Knobs.GetI("clip_rounds", 10)}"); // lean sheet: "bar 1 -> 10" (1 iron bar makes a clip of 10 rounds)
             else
             {
                 string makes = t.r.building ? $"{t.r.amount} {nm.ToLower()} (you have {GameState.Stock[(int)t.r.kind]})" : $"{t.r.amount} {nm.ToLower()} (you carry {(en ? en.CountOf(t.r.item) : 0)})";
-                string desc = t.r.building ? KindDesc(t.r.kind) : $"Used in: {Craft.UsedIn(t.r.item)}";
-                Hover(r, $"{nm}   {t.r.time:0.#}s by hand\nNEEDS  {Craft.Ingredients(t.r, true)}   (you carry the number in brackets)\nMAKES  {makes}\nYou can make {n}." + (n <= 0 ? "  Not enough." : "") + $"\n{desc}\n\nClick: make 1.   Shift-click: make 5." + (t.r.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(t.r.kind)})." : ""), t.r.building ? (int)t.r.kind : -1);
+                Hover(r, $"{nm}   {t.r.time:0.#}s\nNEEDS  {Craft.Ingredients(t.r, true)}\nMAKES  {makes}", t.r.building ? (int)t.r.kind : -1);
             }
             int click = Clicked(r);
             if (click >= 0 && on) MakeClick(t, click);
@@ -573,52 +586,73 @@ namespace GrandEngine
         // v7.4.1: short part names so a node's cost fits
         static string ShortCost(string c) => c.Replace("copper bar", "Cu bar").Replace("iron bar", "Fe bar").Replace("cut aurite", "Au cut");
 
+        // M1 lean windows build sheet v01, C: research (T), 300,128-1750,760 centred; nodes 198x56 every 233 x 87, the name at 18 px,
+        // the cost as icons + numbers (plug / cam / ember); done = a bone tick, researching = an amber bar along the bottom,
+        // queued = its number, locked = dark. "done / total" + X top right; BUILD A LAB bottom left only while no lab is powered.
         void TechTree(float s, float W, float H)
         {
-            float nw = 230 * s, nh = 80 * s, cx = 262 * s, cy = 98 * s;
-            float pw = 6 * cx + 30 * s, ph = 6 * cy + 110 * s;
-            var p = Panel(new Rect(W / 2 - pw / 2, H / 2 - ph / 2 - 40 * s, pw, ph));
-            Fill(p, new Color(0.05f, 0.06f, 0.09f, 0.85f));
-            GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, pw, 32 * s), $"TECH TREE      paid from labs, then what you carry      speed x{Tech.Speed:0.0}      embers {GameState.Embers}      researched {Tech.Done.Count}/{Tech.Nodes.Length}" + (Tech.Active != null ? $"      now: {Tech.Active.name} {Tech.ActiveProgress * 100:0}%" : ""), mid);
-            float ox = p.x + 18 * s, oy = p.y + 58 * s;
-            System.Func<Tech.Node, Rect> R = nd => new Rect(ox + nd.col * cx, oy + nd.row * cy, nw, nh);
-            // links first
-            foreach (var nd in Tech.Nodes)
+            WinTex();
+            float k = H / 960f;
+            var p = WinBody(new Rect(W / 2f - 724f * k, 128f * k, 1450f * k, 632f * k));
+            GUI.Label(new Rect(p.x + 14f * k, p.y + 6f * k, 300f * k, 26f * k), "TECH TREE", T9(16, CBone, true, TextAnchor.MiddleLeft));
+            if (CloseX(new Rect(p.xMax - 34f * k, p.y + 8f * k, 22f * k, 20f * k), k)) { TechOpen = false; return; }
+            GUI.Label(new Rect(p.xMax - 140f * k, p.y + 6f * k, 100f * k, 26f * k), $"{Tech.Done.Count}/{Tech.Nodes.Length}", T9(14, CBone, true, TextAnchor.MiddleRight));
+            float nw = 198f * k, nh = 56f * k, cxs = 233f * k, cys = 87f * k;
+            float ox = p.x + 28f * k, oy = p.y + 60f * k;
+            System.Func<Tech.Node, Rect> R = nd => new Rect(ox + nd.col * cxs, oy + nd.row * cys, nw, nh);
+            foreach (var nd in Tech.Nodes) // links first
                 foreach (var rq in nd.req)
                 {
                     var a = R(Tech.Find(rq)); var bR = R(nd);
-                    var lc = Tech.Done.Contains(rq) ? new Color(0.45f, 0.9f, 0.5f, 0.8f) : new Color(0.4f, 0.4f, 0.45f, 0.8f);
+                    var lc = Tech.Done.Contains(rq) ? A(CBone, 0.6f) : A(CSteelHi, 0.35f);
                     float mx = a.xMax + (bR.x - a.xMax) * 0.5f, ay = a.center.y, by = bR.center.y;
-                    Fill(new Rect(a.xMax, ay - 1.5f * s, mx - a.xMax, 3 * s), lc);
-                    Fill(new Rect(mx - 1.5f * s, Mathf.Min(ay, by) - 1.5f * s, 3 * s, Mathf.Abs(by - ay) + 3 * s), lc);
-                    Fill(new Rect(mx, by - 1.5f * s, bR.x - mx, 3 * s), lc);
+                    Fill(new Rect(a.xMax, ay - 1f * k, mx - a.xMax, 2f * k), lc);
+                    Fill(new Rect(mx - 1f * k, Mathf.Min(ay, by) - 1f * k, 2f * k, Mathf.Abs(by - ay) + 2f * k), lc);
+                    Fill(new Rect(mx, by - 1f * k, bR.x - mx, 2f * k), lc);
                 }
             foreach (var nd in Tech.Nodes)
             {
                 var r = R(nd);
-                bool done = Tech.Done.Contains(nd.id), active = Tech.Active == nd, avail = Tech.Available(nd), afford = Tech.Affordable(nd), queued = Tech.Queued(nd), canQ = Tech.Queueable(nd);
+                bool done = Tech.Done.Contains(nd.id), active = Tech.Active == nd, avail = Tech.Available(nd), queued = Tech.Queued(nd), canQ = Tech.Queueable(nd);
                 int qi = Tech.Queue.IndexOf(nd);
-                var bg = done ? new Color(0.15f, 0.45f, 0.2f, 0.95f) : avail ? (afford ? new Color(0.55f, 0.32f, 0.08f, 0.95f) : new Color(0.3f, 0.2f, 0.1f, 0.95f)) : new Color(0.15f, 0.15f, 0.17f, 0.95f);
-                Fill(r, active ? new Color(0.12f, 0.3f, 0.45f, 0.95f) : queued ? new Color(0.2f, 0.25f, 0.4f, 0.95f) : bg);
-                if (queued) { var qs = GS(small, fontStyle: FontStyle.Bold, alignment: TextAnchor.UpperRight); qs.normal.textColor = new Color(0.6f, 0.8f, 1f); GUI.Label(new Rect(r.x, r.y + 6 * s, r.width - 8 * s, 24 * s), $"#{qi + 1}", qs); }
-                if (active) Fill(new Rect(r.x, r.yMax - 6 * s, r.width * Tech.ActiveProgress, 6 * s), new Color(0.4f, 0.8f, 1f));
-                if (avail && afford && Tech.Active == null) { float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f); Fill(new Rect(r.x, r.y, r.width, 3 * s), new Color(1f, 0.7f, 0.3f, k)); }
-                var ts = GS(small, fontStyle: FontStyle.Bold, wordWrap: false);
-                ts.normal.textColor = avail || done || queued ? Color.white : new Color(0.55f, 0.55f, 0.58f);
-                GUI.Label(new Rect(r.x + 8 * s, r.y + 6 * s, r.width - 12 * s, 24 * s), nd.name, ts);
-                var cs = GS(small, wordWrap: true, fontSize: Mathf.RoundToInt(small.fontSize * 0.88f));
-                cs.normal.textColor = done ? new Color(0.6f, 1f, 0.6f) : afford ? new Color(1f, 0.85f, 0.4f) : new Color(0.65f, 0.6f, 0.55f);
-                GUI.Label(new Rect(r.x + 8 * s, r.y + 30 * s, r.width - 12 * s, 46 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : ShortCost(Tech.CostText(nd, false)) + $"  {Tech.ResearchTime(nd):0}s", cs);
+                Fill(r, done ? A(Hex(0x2A2C32), 0.95f) : avail || active || queued ? A(Hex(0x8A4E1A), 0.95f) : A(Hex(0x1A1C21), 0.95f));
+                if (active) Fill(new Rect(r.x, r.yMax - 5f * k, r.width * Tech.ActiveProgress, 5f * k), CAccent);
+                if (queued) GUI.Label(new Rect(r.x, r.y + 3f * k, r.width - 6f * k, 18f * k), $"{qi + 1}", T9(13, CBone, true, TextAnchor.UpperRight));
+                if (done) TickMark(new Vector2(r.xMax - 14f * k, r.y + 20f * k), k * 0.8f);
+                var nc = avail || done || queued || active ? CBone : A(CSteelHi, 0.7f);
+                GUI.Label(new Rect(r.x + 8f * k, r.y + 4f * k, r.width - 30f * k, 22f * k), nd.name, T9(18 * 0.75f, nc, true, TextAnchor.MiddleLeft));
+                // the cost: plug / cam / ember, icons drawn in code + numbers
+                float cx = r.x + 8f * k, cy = r.y + 36f * k;
+                foreach (var t in Lab.Packs)
+                {
+                    int n = Tech.KeyCount(nd, t); if (n == 0) continue;
+                    if (t == OreType.Plug) Fill(new Rect(cx, cy - 5f * k, 9f * k, 10f * k), A(Ore.Color(t), 0.95f));
+                    else Tex(new Rect(cx, cy - 5f * k, 10f * k, 10f * k), null, A(Ore.Color(t), 0.95f));
+                    var lab = $"{n}"; var ls = T9(12, nc, true, TextAnchor.MiddleLeft);
+                    GUI.Label(new Rect(cx + 12f * k, cy - 9f * k, 40f * k, 18f * k), lab, ls);
+                    cx += 16f * k + ls.CalcSize(new GUIContent(lab)).x;
+                }
+                int em = Tech.EmberCost(nd);
+                if (em > 0)
+                {
+                    var m = GUI.matrix; var ep = new Vector2(cx + 5f * k, cy);
+                    GUIUtility.RotateAroundPivot(45f, ep); Fill(new Rect(ep.x - 4f * k, ep.y - 4f * k, 8f * k, 8f * k), CEmber); GUI.matrix = m;
+                    GUI.Label(new Rect(cx + 12f * k, cy - 9f * k, 40f * k, 18f * k), $"{em}", T9(12, nc, true, TextAnchor.MiddleLeft));
+                }
                 string need = ""; foreach (var rq in nd.req) if (!Tech.Done.Contains(rq)) need += (need.Length > 0 ? ", " : "") + Tech.Find(rq).name;
-                string tail = queued ? $"\nQueued #{qi + 1}: it starts when its parents are done. Click to take it out of the queue."
-                    : canQ ? (Tech.LabNeeded ? "\nBuild a Lab: research needs a powered Lab now. Click to queue it." : Tech.Active == null && avail && afford ? "\nClick to start." : "\nClick to queue it.") : "";
-                Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ActiveProgress * 100:0}%, about {Tech.ActiveLeft:0}s left with the labs working now." : (need.Length > 0 ? "Needs: " + need + "\n" : "") + $"Costs {Tech.CostText(nd, true)}: {Tech.Units(nd)} units of {Tech.UnitTime(nd):0}s in a lab.\nFeed plugs (and cams) into labs; each lab runs its own units.") + tail);
+                Hover(r, $"{nd.name}   {Tech.ResearchTime(nd):0}s\n{nd.desc}" + (need.Length > 0 ? $"\nNeeds {need}" : ""));
                 if (Clicked(r) >= 0 && (queued || canQ))
                 {
                     if (!Cmds.IsPending(CmdKind.Research)) Cmds.Send(new Cmd { kind = CmdKind.Research, a = Cmds.NodeIndex(nd) }); // the flash comes back in OnCmd
                 }
             }
-            GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), (Tech.LabNeeded ? "BUILD A LAB: research needs a powered Lab.  " : "") + (Tech.Queue.Count > 0 ? $"Queue: {Tech.Queue.Count} waiting (next: {Tech.Waiting.name}).  " : "") + "Click nodes to start or queue them (chains are fine); click a queued node to remove it.  Embers come from shipping out of the red.   T / ESC close", small);
+            if (HudShot.On && HudShot.LabNeeded >= 0 ? HudShot.LabNeeded == 1 : Tech.LabNeeded) // (+ HUD shots) amber, with the lab icon, only while no lab is powered
+            {
+                var br = new Rect(p.x + 14f * k, p.yMax - 34f * k, 120f * k, 22f * k);
+                Border(br, 1f * k, CAccent);
+                var li = Icon(BKind.Lab); if (li) Tex(new Rect(br.x + 4f * k, br.y + 3f * k, 16f * k, 16f * k), (Texture2D)li, CAccent);
+                GUI.Label(new Rect(br.x + 24f * k, br.y, br.width - 26f * k, br.height), "BUILD A LAB", T9(13, CAccent, true, TextAnchor.MiddleLeft));
+            }
         }
 
         void RecipeBook(Assembler a, float s, float W, float H)

@@ -233,20 +233,28 @@ namespace GrandEngine
         // with the chuff; the prompt band says "F Crank". The tip about the chuff is a once-hint.
         void CrankBar(EngineCore e, Engineer en, float s, float W, float H)
         {
-            if (!EngineCore.Continuous || !e.NeedsCrank || !en || Fight.On) return;
+            bool shot = HudShot.On && HudShot.Crank; // HUD shots: the spin bar forced on
+            if (!en || Fight.On) return;
+            if (!shot && (!EngineCore.Continuous || !e.NeedsCrank)) return;
             var p = en.transform.position;
-            if (!(Layout.IgniteOnDeck ? Layout.AtLever(p) : e.InReach(p))) return;
-            EnsureTex(-1f);
+            if (!shot && !(Layout.IgniteOnDeck ? Layout.AtLever(p) : e.InReach(p))) return;
+            if (!shot && Power.Frozen && e.ZeroNeed > 0) return; // frozen: the spin bar waits for freeze step 2 (the coal is in)
+            EnsureTex(-1f); LeanTex();
             OnceHint("crank_chuff", "Tap with the chuff for more spin");
-            var r = Plate(new Rect(W / 2f - 180 * s, H * 0.62f, 360 * s, 62 * s));
-            var tr = new Rect(r.x + 14 * s, r.y + 14 * s, r.width - 28 * s, 12 * s);
+            // Lean HUD build sheet v01 (px at 960 high): panel 764,582-1284,644; bar 774-1274 x 14 at y 594; 6 pips of 14 px at y 620
+            float k = H / 960f;
+            var r = new Rect(W / 2f - 260f * k, 582f * k, 520f * k, 62f * k);
+            uiRects.Add(r);
+            Panel9(r, tPanel, ref panelStyle, CPanel, Color.white);
+            var tr = new Rect(W / 2f - 250f * k, 594f * k, 500f * k, 14f * k);
             Fill(tr, CSteelLo);
-            Fill(new Rect(tr.x, tr.y, tr.width * Mathf.Clamp01(e.Crank.Spin / Mathf.Max(0.05f, Knobs.Get("jump_crank_catch", 0.6f))), tr.height), CRingIce);
-            int lit = Mathf.Min(6, e.Crank.InTime); float d = 10 * s, gap = 10 * s, x0 = W / 2f - (6 * d + 5 * gap) / 2f;
+            Fill(new Rect(tr.x, tr.y, tr.width * Mathf.Clamp01((shot ? HudShot.Spin : e.Crank.Spin) / Mathf.Max(0.05f, Knobs.Get("jump_crank_catch", 0.6f))), tr.height), CRingIce);
+            int lit = Mathf.Min(6, shot ? HudShot.InTime : e.Crank.InTime); float d = 14f * k;
             for (int i = 0; i < 6; i++)
             {
+                float cx = tr.x + tr.width * (i + 0.5f) / 6f;
                 GUI.color = i < lit ? CAccent : A(CSteelHi, 0.35f);
-                GUI.DrawTexture(new Rect(x0 + i * (d + gap), r.y + 38 * s, d, d), roundTex);
+                GUI.DrawTexture(new Rect(cx - d / 2f, 620f * k, d, d), roundTex);
             }
             GUI.color = Color.white;
         }
