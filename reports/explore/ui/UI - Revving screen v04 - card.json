@@ -1,0 +1,53 @@
+{
+  "id": "ui-rev-screen-v04",
+  "replaces": "ui-rev-screen-v03",
+  "dept": "ui",
+  "order": 0,
+  "status": "open",
+  "title": "Revving screen v04: one tall band, three scopes",
+  "question": "Which third scope, T1 rev trace or T2 shift timing?",
+  "summary": "As you asked: one band, about 3x taller, one height, split in 3 scopes. The camera is pitched down about 8 deg (the picture moves up 140 px), so the band sits under the engine's moving parts. Gauges, flame rim, shock ring and the map radar are kept.",
+  "details": [
+    "Left: sound wave with a dot under each chuff. Middle: the map radar (Map scope v01). Right: the third scope.",
+    "T1 rev trace (UI pick): the last 20 s of revs, a bright mark for every good shift. Your record as Master.",
+    "T2 shift timing: early to the left, late to the right, the last 8 shifts as dots.",
+    "Camera: pitched down ~8 deg (14.6 % of the frame). The Master may be covered; the engine is not."
+  ],
+  "images": [
+    {
+      "src": "reports/explore/ui/UI - Revving screen v04 - T1 rev trace.png",
+      "caption": "T1: wave + map radar + rev trace (UI pick)"
+    },
+    {
+      "src": "reports/explore/ui/UI - Revving screen v04 - T2 shift timing.png",
+      "caption": "T2: wave + map radar + shift timing"
+    },
+    {
+      "src": "reports/explore/ui/UI - Revving screen v04 - T1 at the perfect shift (P1).png",
+      "caption": "T1 at a perfect shift (P1 shock ring)"
+    },
+    {
+      "src": "reports/explore/ui/UI - Revving screen v04 - sheet.png",
+      "caption": "Sheet, with the camera move shown"
+    }
+  ],
+  "options": [
+    {
+      "id": "t1",
+      "label": "T1 rev trace",
+      "detail": "UI pick"
+    },
+    {
+      "id": "t2",
+      "label": "T2 shift timing",
+      "detail": ""
+    },
+    {
+      "id": "revise",
+      "label": "Revise (note)",
+      "detail": ""
+    }
+  ],
+  "recommended": "t1",
+  "report": "reports/explore/ui/UI - Revving screen v04.md"
+}
