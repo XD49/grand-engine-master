@@ -1,0 +1,12 @@
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
+FIGHT PASS
+start: Fight.On False, ViewMode Third, Blend 1.00, builder on False
+A after the fight key: Fight.On True, ViewMode Third, Blend 1.00, builder on False
+B raid live True, gleaners 6, shots 40, hits 23, ammo 45 -> 5 (reload 0.0 s); Fight.On True, ViewMode Third, Blend 1.00, builder on False
+C after the fight key again: Fight.On False, ViewMode Third, Blend 1.00, builder on False
+E1 after B: Fight.On False, ViewMode Build, Blend 0.00, builder on False
+E2 fight key in Build: Fight.On True, ViewMode Third, Blend 1.00, builder on False
+E3 B with the gun out: Fight.On False, ViewMode Build, Blend 0.00, builder on False
+D fight key, then ToEngine: Fight.On False, ViewMode Third, Blend 1.00, builder on False
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
