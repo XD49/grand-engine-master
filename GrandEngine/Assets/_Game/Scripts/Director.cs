@@ -61,6 +61,7 @@ namespace GrandEngine
         // Knockers: none before the first nest is spotted (its guard is the herald), then every second raid, then every raid.
         public static int KnockersNow()
         {
+            if (Knobs.GetI("m1_no_knockers", 1) == 1) return 0; // M1-05: the M1 roster is Siphon, Kindler, Swarf; Knockers stay in the Fight Gym
             if (Nest.FirstSeenAt < 0) return 0;
             float m = (Fight.T - Nest.FirstSeenAt) / 60f;
             if (m >= K("knocker_all_after_nest_min", 30f)) return 1;

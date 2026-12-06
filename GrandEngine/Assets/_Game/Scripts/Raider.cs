@@ -222,6 +222,15 @@ namespace GrandEngine
             thinkT -= dt;
             if (thinkT <= 0) { thinkT = 0.8f; Think(en, pd); }
             if (fleeing) return;
+            if (!idle) idleT = 0f;
+            else // M1-05 1b (lead-enemy-attacks-v01: a Siphon is a thief only): nothing to steal, it waits at the warm edge, then goes home empty
+            {
+                idleT += dt;
+                if (idleT >= Knobs.Get("siphon_idle_leave_s", 12f)) { idle = false; fleeing = true; Telemetry.Log("siphon_idle_leave", "s", idleT); return; }
+                var ec = EngineCore.I ? EngineCore.I.transform.position : Vector3.zero; var c = pos - ec;
+                if (Power.HeatS(c.x, c.z) < 0f && Flat(c).magnitude > EngineCore.Half + 6f) MoveTo(ec, dt); else Face(ec);
+                return;
+            }
             if (targetPlayer && playerOk) tpos = en.transform.position;
             float reach = (targetEngine ? 0.6f : targetPlayer ? 1.2f : TargetReach()) + 0.8f * (SizeK - 1f); // a big Knocker smashes from further out
             if (Flat(tpos - p).magnitude > reach) { MoveTo(tpos, dt); return; }
@@ -237,14 +246,14 @@ namespace GrandEngine
                     else { actT = SwingS; Cmds.DamageBuilding(tb.id, Knobs.Get("knocker_turret_dmg", 10f) * HitMult, DmgSource.Brute); lastBite = age; Lunge(1f); Sfx.Bite(); Telemetry.Log("knocker_turret_hit"); }
                 }
                 else if (target is Drill bd && bd.Alive && !bd.wrecked && bd.buffer.Count == 0 && !Calm) { actT = 1f; Cmds.DamageBuilding(bd.id, 1f, DmgSource.Gleaner); lastBite = age; Lunge(1f); Sfx.Bite(); } // the drill itself (a sim command, lands next step)
-                else if (!TakeOne()) { thinkT = 0; target = null; if (loot.Count > 0) fleeing = true; }
+                else if (!TakeOne()) { thinkT = 0; target = null; } // 1c: a pile ran dry: think again (the next loot if any, else home with what it has)
                 else if (loot.Count >= Cap) fleeing = true;
             }
         }
 
         void Think(Engineer en, float pd)
         {
-            targetPlayer = false; targetEngine = false; target = null;
+            targetPlayer = false; targetEngine = false; target = null; idle = false;
             bool playerOk = en && !en.Dead;
             bool thief = !brute && Thief; // M1-08: a Siphon is a thief, it never hunts the Master
             if (Angry && playerOk && !thief) { targetPlayer = true; return; } // E1
@@ -268,6 +277,9 @@ namespace GrandEngine
             if (target != null) return;
             if (!Calm) foreach (var b in Grid.all) { if (!(b is Drill dr) || dr.wrecked) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } } // an empty drill gets bitten
             if (target != null) return;
+            if (loot.Count > 0) { fleeing = true; return; } // 1c: nothing left to take: home with what it carries
+            // M1-05 1b: an M1 Siphon never bites the Engine (siphon_bite_engine 0): with nothing to steal it idles (re-checks each think)
+            if (!brute && !hunter && Knobs.GetI("siphon_bite_engine", 0) == 0) { idle = true; return; }
             // nothing lying around: go for the engine's winnings at the nearest open side
             int best = NearestOpen(p);
             if (best < 0) { fleeing = true; return; }
@@ -385,6 +397,7 @@ namespace GrandEngine
 
         // M1-08 (lead-enemy-attacks-v01): a Master in a Siphon's way gets shouldered aside (knockback + small damage), it doesn't stop
         static bool Thief => Knobs.GetI("fight_siphon_thief", 1) == 1;
+        public bool idle; public float idleT; // M1-05 1b: a Siphon with nothing to steal, waiting at the warm edge
         // M1-08b Siphon kneel (Lead call on lead-enemy-attacks-v01, "kneels 5 s at a running fire"): once per raid, when a Siphon
         // first reaches the warm ring's edge on its way in (the moving edge on its side, Power.HeatS), it kneels fight_siphon_kneel_s
         // facing the Engine, then rushes the coal as before. Only the Engine's fire counts, and only while Running: a COLD Engine
@@ -813,7 +826,7 @@ namespace GrandEngine
                 n = Mathf.Min(n, Mathf.Max(0, Knobs.GetI("swarm_max_alive", 120) - Swarm.Count)); // the alive cap
                 if (n > 0) Swarm.SpawnArc(n, c, h, Mathf.Max(8f, h.magnitude), 12f);
                 Telemetry.Log("caller_call_done", "next_mult", Fight.CallerNext, "swarm", n);
-                Fight.Note($"CALLER: the call got through, the next raid x{Fight.CallerNext:0.00}" + (n > 0 ? $", {n} Swarmlings now" : ""));
+                Fight.Note($"CALLER: the call got through, the next raid x{Fight.CallerNext:0.00}" + (n > 0 ? $", {n} Swarf now" : ""));
                 cState = 2; cT = Knobs.Get("caller_recall_s", 30f); planted = false; calls++;
                 return;
             }
@@ -1023,7 +1036,7 @@ namespace GrandEngine
         void Escape()
         {
             Fight.Stolen += loot.Count;
-            if (raider) Fight.Escaped++;
+            if (raider) { if (loot.Count > 0) Fight.Escaped++; else Fight.LeftEmpty++; } // 1c: only a raider carrying loot 'got away'
             if (loot.Count > 0) Telemetry.Log("gleaner_escape", "stolen", loot.Count);
             Remove();
         }
