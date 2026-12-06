@@ -1,17 +1,17 @@
 ---
 name: ui-parked-12-06
-description: UI Designer state at the 6 Dec 14:30 park; next job = lean M1 HUD frames once the director answers two board cards
+description: UI Designer state at the 6 Dec 14:30 park; revving screen v02 card waits on the director; lean HUD approved
 metadata:
   node_type: memory
   type: project
   originSessionId: 7f8600bd-7ed3-4c8a-9229-9e61b2b6fea9
-  modified: 2026-12-06T07:01:20.274Z
+  modified: 2026-12-06T07:04:16.435Z
 ---
 
-UI Designer parked at the 6 Dec 2026 14:30 home-PC park. Finished, uncommitted (Lead commits):
-Normal HUD after v01, Windows after v01, Raid captures needed v01 (reports/explore/ui/; scripts audit_after_v01.py, windows_after_v01.py in tools/ui-mockups/).
+UI Designer state at the 6 Dec 2026 14:30 park. All uncommitted (Lead commits), in reports/explore/ui/:
+- Normal HUD after v01: approved by the director 12-06 (lead-hud-less-info). Ring colours added to the spec: normal yellow, bonus red, cold ice.
+- Windows after v01; Raid captures needed v01.
+- Revving screen v02 (the director's REVISE of lead-rev-gauge-place): rev quarter gauge bottom right, heat quarter bottom left; bottom band B1-B4, reaction X1-X3, perfect-shift reward P1-P3. Card JSON "UI - Revving screen v02 - card.json"; UI pick B1+X1+P1. Script: tools/ui-mockups/rev_screen_v02.py.
 
-**14:00 update:** both cards answered. HUD lean = yes (ring colours added to the spec: normal yellow, bonus red, cold ice). Rev gauge = REVISE: the screen is the dial, quarter gauges in both bottom corners (rev right, heat left), a bottom instrument band, big rev/heat reactions + a perfect-shift reward; may cover the Master, never the engine. Step 1 base frame done (tools/ui-mockups/rev_screen_v02.py). On resume: band options 3-4, reaction 3, reward 3, then the board card JSON.
-
-**Why:** the director paused work; the HUD waits on two board cards: lead-rev-gauge-place (Lead pick A) and "less HUD info" (the bent-lock card).
-**How to apply:** on resume, wait for the Lead to relay the answers, then draw the lean M1 HUD frames on real captures from them. No gauge drawing before the answer. See [[lead-judges-ui-information]], [[check-locks-before-presenting]].
+**Why:** the director wants the revving screen to feel like being the engine master: the screen is the dial, it may cover the Master, never the engine.
+**How to apply:** on resume, wait for the Lead to relay the director's pick, then build the chosen revving screen frames (and the bonus-phase look) on real captures. See [[lead-judges-ui-information]], [[check-locks-before-presenting]].

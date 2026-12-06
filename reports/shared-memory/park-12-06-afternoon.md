@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-**State at the park (Sun 6 Dec ~13:30 real clock; home PC paused 15:00 to ~22:00, resume ONLY on the director's word).** Main = 22f73348 at 13:45 (Siphon rigid walk; includes merge 752226d5 of coder1/p0-omens-cut). Roadmap approved ([[milestones-are-fun-checks]]); decisions only as board cards.
+**State at the park (Sun 6 Dec ~13:30 real clock; home PC paused 16:00 (moved from 15:00 by the director at 14:05) to ~22:00, resume ONLY on the director's word).** Main = 22f73348 at 13:45 (Siphon rigid walk; includes merge 752226d5 of coder1/p0-omens-cut). Roadmap approved ([[milestones-are-fun-checks]]); decisions only as board cards.
 
 **Waiting on the director:**
 - Board: ALL 5 Lead cards answered 14:00 and locked in Studio - Locked.md (roadmap six = yes; v07 = yes; 13 calls = yes; lean HUD = yes build it, cold engine shows ice blue/white; rev gauge = REVISE: screen-as-dial, two quarter-circle gauges from the bottom corners, bottom instrument band, fire/blue-fire reactions, perfect reward; UI owes options v02 as a card with mockups). Relayed to UI, Coder 1, GM, Sound. 0 open Lead cards; Sound's snd-m1-picks loads after it fixes the 'Glowplug' name (not in the M1 roster). Roadmap page section 9 still shows the leans as open: update it.
