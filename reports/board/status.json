@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Parked: v04 done (cap 6 + clips hint accepted)",
-      "waiting": "PC1 bot results for coder2/m1-05 (pc1/qa-12-06), then compare raids 1-2 with v04",
+      "doing": "Raid 1 what is at stake v01: the pack is the free answer; fix = Siphons take the ore tray (never the fuel chamber)",
+      "waiting": "Lead call: does the lock cover the ore tray; then the PC1 bot report",
       "blocked": ""
     },
     {
@@ -21,7 +21,7 @@
     },
     {
       "dept": "sound",
-      "doing": "Hits v02 (noise, ArtSource/Sound/HitSet) on card snd-m1-hits-v02; game files for gun B, Kindler death B, build A cut: ArtSource/Sound/M1Set (not yet heard)",
+      "doing": "Hits v02 (noise, ArtSource/Sound/HitSet) on card snd-m1-hits-v02; M1 cold + lamp set: ArtSource/Sound/ColdSet (synth + mp3 previews, not yet heard); game files M1Set + HitSet cut",
       "waiting": "Coder A/B switch; licence proof for stock sounds",
       "blocked": ""
     },
