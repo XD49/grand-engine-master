@@ -396,6 +396,8 @@ namespace GrandEngine
             int relief = Fronts.Relief; points = Fronts.Relieve(points);
             if (relief > 0) Note($"RELIEF: a cleared nest keeps this raid smaller ({points} points, {Fronts.Relief} more)");
             RaidSide = fromNest ? nest.side : PickSide();
+            { int bait = Knobs.GetI("test_raid1_spill", 0); // M1-05 test aid (bot runs): loot on the ground before raid 1, so the robbing order shows
+              if (bait > 0 && Raids == 1 && RaidSide >= 0) { Spill.MakeAt(Out(RaidSide) * (EngineCore.Half + 10f), OreType.Iron, bait); Note($"TEST: {bait} iron spilled on the raid side before raid 1"); } }
             // R3 smoke fronts: the raid comes out of a fog bank (the Blow-by) on a bearing that moves each raid; big raids from 2 fronts
             bool fr = Fronts.On && OpenCount > 0; float fdeg = 0f, fdeg2 = float.NaN; int f1 = 0, f2 = 0;
             if (fr)
