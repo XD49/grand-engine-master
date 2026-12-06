@@ -133,8 +133,9 @@ namespace GrandEngine
 
         static void Cancel() { Revving = false; Rev = 0; }
 
-        // Calls one stored stroke at a point with a shift result. The bot calls this directly.
-        public static bool Call(Vector3 at, int r)
+        // Calls one stored stroke at a point with a shift result. The bot calls this directly. M0-3: it sends Cmds.Strike; the host lands it.
+        public static bool Call(Vector3 at, int r) { if (!Unlocked || Stored.Count == 0 || FloorLeft > 0f) return false; Cmds.Strike(at, r); return true; }
+        public static bool Land(Vector3 at, int r)
         {
             if (!Unlocked || Stored.Count == 0 || FloorLeft > 0f) return false;
             LastCall = Fight.T;
@@ -142,8 +143,7 @@ namespace GrandEngine
             float delay = Delay;
             if (r == 3) { var off = Random.insideUnitCircle.normalized * Random.Range(OverMissLo, OverMissHi); at += new Vector3(off.x, 0, off.y); delay = OverDelay; }
             Called++; Results[r]++;
-            Sfx.Shift(r, 0);
-            float dmg = Damage[r] * p, rad = Radius[r];
+            float dmg = Damage[r] * p, rad = Radius[r]; // M0-3: the shift tone is the view's (Cmds.FightView)
             EngineCore.I?.Flash?.Invoke($"POWER STROKE: {Name[r]}   {dmg:0} damage, {rad:0.#} m" + (r == 3 ? "   late and off target" : "") + $"   ({Stored.Count} left)", r == 2 ? new Color(1f, 0.85f, 0.3f) : r == 0 ? new Color(0.7f, 0.7f, 0.7f) : new Color(1f, 0.6f, 0.3f));
             Telemetry.Log("strike_call", "result", Name[r], "power", p, "damage", dmg, "radius", rad, "left", Stored.Count);
             StrikeBolt.Make(at, delay, dmg, rad);

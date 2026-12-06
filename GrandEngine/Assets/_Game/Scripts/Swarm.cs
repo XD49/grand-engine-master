@@ -507,10 +507,14 @@ namespace GrandEngine
         static readonly Matrix4x4[] mats = new Matrix4x4[Max], flashMats = new Matrix4x4[Max], tellMats = new Matrix4x4[Max], frenzyMats = new Matrix4x4[Max], dirtMats = new Matrix4x4[Max];
         static readonly Quaternion lie = Quaternion.Euler(90f, 0f, 0f);
         public static Mesh Capsule { get { Make(); return mesh; } }
+        public static Material Body { get { Make(); return bodyM; } } // for the test
+        // statics survive leaving Play when domain reload is off: start every Play session with a fresh draw cache
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        public static void ResetDrawCache() { mesh = null; bodyM = flashM = tellM = frenzyM = dirtM = null; SwarmMaster.ResetDrawCache(); }
 
         static void Make()
         {
-            if (mesh) return;
+            if (mesh && bodyM && flashM && tellM && frenzyM && dirtM) return; // a Material made in an earlier Play session is destroyed (PC1 QA 12-06): make them again
             var tmp = GameObject.CreatePrimitive(PrimitiveType.Capsule); mesh = tmp.GetComponent<MeshFilter>().sharedMesh; Prim.Kill(tmp);
             bodyM = new Material(Prim.Lit) { color = new Color(0.30f, 0.16f, 0.12f), enableInstancing = true };
             bodyM.SetFloat("_Smoothness", 0.2f);

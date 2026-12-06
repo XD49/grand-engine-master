@@ -50,6 +50,8 @@ namespace GrandEngine
         FeedTurret, // turret placing: id = the turret, b = most clips (0 = as many as fit), from the player's ammo (Turret.cs)
         Crank,      // smelter A2: one tap of the hand crank at the lever (cold or dark engine); any player
         CraftClip,  // Lead review fix 3: b = how many clips to queue (MAKE > FIGHT clip tile; iron bars from the player's stack)
+        Shoot,      // M0-3 (Coder 2, CmdFight.cs): id = the shot's aim (Cmds.Shoot), b = 1 from the bot; the host takes the round and raycasts
+        Strike,     // M0-3 (Coder 2, CmdFight.cs): id = the aimed point (Cmds.Strike), a = grade; the host lands a stored Power Stroke
     }
 
     public struct Cmd
@@ -195,6 +197,8 @@ namespace GrandEngine
                 case CmdKind.CraftClip: return ApplyCraftClip(c);
                 case CmdKind.PickUp: return ApplyPickUp(c);
                 case CmdKind.Mine: return ApplyMine(c);
+                case CmdKind.Shoot: return ApplyShoot(c);
+                case CmdKind.Strike: return ApplyStrike(c);
                 case CmdKind.Restart: if (c.player != 0) return No("host only"); restartPending = true; return Done();
                 case CmdKind.Ignite: case CmdKind.Shift: case CmdKind.Ship: case CmdKind.Vent: case CmdKind.Socket: case CmdKind.CloseReport: case CmdKind.FireArm: case CmdKind.Crank:
                     return ApplyEngine(c);

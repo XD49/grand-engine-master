@@ -96,8 +96,15 @@ namespace GrandEngine
         // Damage share at a distance: 1 up to FalloffFrom, then down in a straight line to FalloffFloor at GunRange.
         public static float Falloff(float d) => d <= FalloffFrom ? 1f : Mathf.Lerp(1f, FalloffFloor, Mathf.InverseLerp(FalloffFrom, Mathf.Max(FalloffFrom + 0.01f, GunRange), d));
         static void StartReload() { if (!Reloading && Ammo < Mag && (Endless || RoundsCarried > 0)) { bool empty = Ammo <= 0; ReloadT = empty ? ReloadEmptyS : ReloadS; Sfx.Deny(); Telemetry.Log("reload", "left", Ammo, "empty", empty); } }
-        // One round out of the mag; false (and a reload starts) when it is empty.
-        static bool TakeRound()
+        // M0-3: the trigger side only checks (a round in the mag, not reloading); the host takes the round in Cmds.ApplyShoot.
+        static bool CanFire()
+        {
+            if (Reloading) return false;
+            if (Ammo <= 0) { StartReload(); return false; }
+            return true;
+        }
+        // One round out of the mag; false (and a reload starts) when it is empty. The host's side of a shot.
+        internal static bool TakeRound()
         {
             if (Reloading) return false;
             if (Ammo <= 0) { StartReload(); return false; }
@@ -240,7 +247,7 @@ namespace GrandEngine
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
-            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); TurretFire.Reset(); CallerNext = 1f; RaidCallers = RaidRanged = 0; swarmPacks.Clear(); Swarm.Clear(); RangedShells.Reset(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; stopLeft = 0f; ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
+            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); TurretFire.Reset(); CallerNext = 1f; RaidCallers = RaidRanged = 0; swarmPacks.Clear(); Swarm.Clear(); RangedShells.Reset(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; StopLeft = 0f; BotHits = 0; Cmds.ClearFight(); ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();
@@ -291,7 +298,7 @@ namespace GrandEngine
             if (!modal && en && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.jKey.wasPressedThisFrame) QueueClip(); // J: craft a clip (a test key until C4's hand-craft)
             if (en) { int ci = en.CountOf(OreType.Clip); if (ci > 0 && en.Take(OreType.Clip, ci)) Clips += ci; } // picked-up clips (a down's pile) go back to your stock until C4's pack
             if (armed && In.Down(K.Rotate)) StartReload(); // R = reload in fight mode
-            if (armed && In.LeftHeld && en && !en.Dead && fireT <= 0 && SprintReady && TakeRound()) { fireT = 1f / FireRate; ShootFromCamera(); }
+            if (armed && In.LeftHeld && en && !en.Dead && fireT <= 0 && SprintReady && CanFire()) { fireT = 1f / FireRate; ShootFromCamera(); }
             else if (armed && In.LeftHeld && en && !en.Dead && Dry && bashT <= 0f) Bash(en); // out of rounds and clips: the wrench
             if (dt <= 0) return;
 
@@ -836,22 +843,17 @@ namespace GrandEngine
         }
 
         // ---------------- the gun ----------------
-        // Hit stop: a big kill freezes the world for a blink (real time). Only from normal speed (never in the bot's fast
-        // runs, never over a pause); it gives back 1x only if nothing else changed the time scale meanwhile.
-        static float stopLeft, stopScale = -1f;
+        // Hit stop (M0-3, recode audit): a big kill lands with an impact frame on this screen only: a white flash, a held hit
+        // marker and a camera punch, for fight_hitstop_s real seconds. It no longer touches Time.timeScale: a client must never
+        // slow the host's sim (fight_hitstop_scale is unused now).
+        public static float StopLeft;
         public static void HitStop(float s)
         {
-            if (s <= 0f || stopLeft > 0f || !Mathf.Approximately(Time.timeScale, 1f)) return;
-            stopScale = Mathf.Clamp(Knobs.Get("fight_hitstop_scale", 0.05f), 0.01f, 1f);
-            stopLeft = s; Time.timeScale = stopScale;
+            if (s <= 0f || StopLeft > 0f) return;
+            StopLeft = s; HitMarkT = Mathf.Max(HitMarkT, s + 0.12f);
+            IsoCamera.Kick(Knobs.Get("fight_hitstop_kick", 0.12f));
         }
-        static void HitStopTick()
-        {
-            if (stopLeft <= 0f) return;
-            if ((stopLeft -= Time.unscaledDeltaTime) > 0f) return;
-            stopLeft = 0f;
-            if (Mathf.Approximately(Time.timeScale, stopScale)) Time.timeScale = 1f;
-        }
+        static void HitStopTick() { if (StopLeft > 0f) StopLeft = Mathf.Max(0f, StopLeft - Time.unscaledDeltaTime); }
         static int ShotMask => ~((1 << Layers.Player) | (1 << Layers.Debris));
 
         void ShootFromCamera()
@@ -862,7 +864,7 @@ namespace GrandEngine
             var chest = en.transform.position + Vector3.up * 1.3f;
             float skip = Mathf.Max(0, Vector3.Dot(chest - ray.origin, ray.direction)); // never hit what's between the camera and you
             var muzzle = chest + Quaternion.Euler(0, Yaw, 0) * new Vector3(0.3f, 0, 0.55f);
-            Shoot(ray.origin + ray.direction * skip, ray.direction, GunRange, muzzle);
+            Cmds.Shoot(ray.origin + ray.direction * skip, ray.direction, muzzle); // M0-3: the host takes the round and raycasts
             // gun punch: the barrel climbs a little and wanders sideways; aiming down sights halves it
             float rec = Knobs.Get("fight_recoil_deg", 0.3f) * (Aiming ? Knobs.Get("fight_recoil_ads_mult", 0.5f) : 1f);
             Pitch -= rec; Yaw += Random.Range(-1f, 1f) * Knobs.Get("fight_recoil_yaw_deg", 0.15f) * (Aiming ? 0.5f : 1f);
@@ -870,45 +872,60 @@ namespace GrandEngine
         }
 
         // Build A item 6: the bot fires along its own (imperfect) aim, in Fight mode, at the gun's fire rate.
-        // Returns -1 if the gun was not ready, 0 for a miss, 1 for a hit.
+        // Returns -1 if the gun was not ready, else 0: the shot is a command now, so a hit is counted in BotHits when the host applies it.
+        public static int BotHits;
         public static int BotFire(Vector3 dir)
         {
             var en = Engineer.I;
-            if (!en || en.Dead || fireT > 0 || !SprintReady || !TakeRound()) return -1; // the bot keeps the same mag + reload rules
+            if (!en || en.Dead || fireT > 0 || !SprintReady || !CanFire()) return -1; // the bot keeps the same mag + reload rules
             fireT = 1f / FireRate;
             var from = en.transform.position + Vector3.up * 1.3f;
             var muzzle = from + Quaternion.Euler(0, Yaw, 0) * new Vector3(0.3f, 0, 0.55f);
-            return Shoot(from, dir.normalized, GunRange, muzzle) ? 1 : 0;
+            Cmds.Shoot(from, dir.normalized, muzzle, 0, true); // M0-3: a command like the player's; its hit lands in BotHits
+            return 0;
         }
 
         // retune 4: gun use per raid, for the RAID lines (fire_s = shots / fire rate)
         static int rShots, rHits;
         static string GunTail => $", shots {rShots}, hits {rHits}, fire_s {rShots / FireRate:0}";
-        static bool Shoot(Vector3 from, Vector3 dir, float range, Vector3 muzzle)
+        // M0-3: the host's side of a shot (Cmds.ApplyShoot): spread, bloom, the raycast and the damage. What the screen shows
+        // (tracer, sounds, hit marker, sparks, the hit stop) is in Shot, the view's reaction to the applied command.
+        public struct Shot { public Vector3 muzzle, end, at, normal; public bool hit, marker, spark, bigKill; }
+        public static Shot LastShot;
+        internal static bool HostShoot(Vector3 from, Vector3 dir, Vector3 muzzle)
         {
+            float range = GunRange;
+            var o = new Shot { muzzle = muzzle };
             dir = Spread(dir); // gun spec v01: hip 2.5 / aimed 0.8 deg + bloom; the bot's shots spread the same
             Bloom = Mathf.Min(Bloom + Knobs.Get("fight_bloom_deg", 0.08f), Knobs.Get("fight_bloom_max_deg", 2f));
-            var end = from + dir * range;
-            bool hitOne = false;
+            o.end = from + dir * range;
             int si = Swarm.Ray(from, dir, range, out float sd); // swarm spike: plain-data Swarmlings have no colliders
             if (Physics.Raycast(from, dir, out var hit, si >= 0 ? sd : range, ShotMask, QueryTriggerInteraction.Ignore))
             {
-                end = hit.point;
+                o.end = o.at = hit.point; o.normal = hit.normal;
                 float dmg = GunDamage * Falloff(hit.distance);
                 var g = hit.collider.GetComponentInParent<Gleaner>();
                 if (g)
                 {
-                    if (g.HitAt(dmg, dir, hit.point)) { HitMarkT = 0.12f; Sfx.Hit(); } hitOne = true; // a Knocker v2 bounce: sparks + its ping, no hit-marker
-                    Tracer.Spark(hit.point, hit.normal);
-                    if (g.hp <= 0f && (g.brute || g.hunter)) HitStop(Knobs.Get("fight_hitstop_s", 0.05f)); // a big kill lands
+                    o.marker = g.HitAt(dmg, dir, hit.point); o.hit = o.spark = true; // a Knocker v2 bounce: sparks + its ping, no hit-marker
+                    o.bigKill = g.hp <= 0f && (g.brute || g.hunter); // a big kill lands
                 }
-                else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(dmg, true); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; } else { var dm = hit.collider.GetComponentInParent<Dummy>(); if (dm) { dm.Hit(dmg, hit.point, hit.distance); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; Tracer.Spark(hit.point, hit.normal); } } } // Fight Gym practice dummies
+                else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(dmg, true); o.hit = o.marker = true; } else { var dm = hit.collider.GetComponentInParent<Dummy>(); if (dm) { dm.Hit(dmg, hit.point, hit.distance); o.hit = o.marker = o.spark = true; } } } // Fight Gym practice dummies
             }
-            else if (si >= 0) { end = from + dir * sd; Swarm.Hit(si, GunDamage * Falloff(sd), dir); HitMarkT = 0.12f; Sfx.Hit(); hitOne = true; }
-            if (raidLive) { rShots++; if (hitOne) rHits++; }
-            Tracer.Make(muzzle, end);
-            if (!FightSfx.Shot(muzzle, !Endless && Ammo < 5)) Sfx.Shot(); // M1-08: gun B (the last 5 rounds thin), else the old shot
-            return hitOne;
+            else if (si >= 0) { o.end = from + dir * sd; Swarm.Hit(si, GunDamage * Falloff(sd), dir); o.hit = o.marker = true; }
+            if (raidLive) { rShots++; if (o.hit) rHits++; }
+            LastShot = o;
+            return o.hit;
+        }
+
+        // the view's reaction to an applied Shoot (Cmds.OnResult): on this screen only
+        internal static void ShowShot(Shot o)
+        {
+            if (o.marker) { HitMarkT = Mathf.Max(HitMarkT, 0.12f); Sfx.Hit(); }
+            if (o.spark) Tracer.Spark(o.at, o.normal);
+            if (o.bigKill) HitStop(Knobs.Get("fight_hitstop_s", 0.05f));
+            Tracer.Make(o.muzzle, o.end);
+            if (!FightSfx.Shot(o.muzzle, !Endless && Ammo < 5)) Sfx.Shot(); // M1-08: gun B (the last 5 rounds thin), else the old shot
         }
     }
 
