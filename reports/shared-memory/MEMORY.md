@@ -66,3 +66,4 @@
 - [Check locks before presenting](check-locks-before-presenting.md) — 12-06: director angry; revving = locked REV section view (gauge on screen, lever dial = heat, not visible); check Studio - Locked.md + read the board before seeding cards
 - [Lead judges UI information](lead-judges-ui-information.md) — 12-06: per screen, per moment, the Lead makes the keep/cut call from a real capture; HUD is too much now; aim 3-4 things, no sentences
 - [Never idle overnight](never-idle-overnight.md) — 12-06: director upset the Lead stopped at 03:30; every dept gets a next roadmap job before going quiet; arm a wake
+- [Milestones are fun checks](milestones-are-fun-checks.md) — 12-06: one new unproven fun per milestone, M1 = core loop of Side 1 only; the Roadmap artifact (link inside) is the one plan; present before any work
