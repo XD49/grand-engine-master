@@ -73,6 +73,7 @@ namespace GrandEngine
         // building until a ship mends integrity above 0. No jump start yet (Systems designs it later). The objective line says what to do.
         public void EngineDark()
         {
+            if (!EngineCore.SmelterOn) return; // M1 v2 C1-1: no dark (Power.Dark), no flash, with the loop off
             EngineCore.I?.HeatOut(); // heat carry-over: integrity 0 puts the heat out
             if (darkLogged) return;
             darkLogged = true;

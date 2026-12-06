@@ -213,6 +213,20 @@ namespace GrandEngine.Tests
         }
 
         [Test]
+        public void TheBurnerDrill_ItsHeldStackIsRobbed_ByTheDefaultHooks()
+        {
+            var d = new BurnerDrill { kind = BKind.Drill, origin = new Vector2Int(6, 0), size = new Vector2Int(2, 2) }; Grid.Register(d); // no view in a test
+            d.outType = OreType.Iron; d.outN = 3;
+            Assert.IsTrue(Raider.IsDrill(d) && Gleaner.Solid(d));
+            Assert.AreEqual(3, Raider.DrillHeld(d));
+            Knobs.Set("siphon_rob_belts", 0f); Knobs.Set("siphon_take_ore_tray", 0f);
+            var a = S(0, 0);
+            float t = 0f; while (t < 20f && d.outN > 0) { Raider.StepAll(0.05f); t += 0.05f; }
+            Assert.AreEqual(0, d.outN, "robbed from its out stack");
+            Assert.AreEqual(3, a.loot.Count);
+        }
+
+        [Test]
         public void YardGone_GoesHome_WithTheReason_KnobOffIdles()
         {
             Raider.HomeYardGone = Raider.HomeLootGone = 0;

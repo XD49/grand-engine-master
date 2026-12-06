@@ -28,7 +28,7 @@ namespace GrandEngine
         public static IsoCamera I;
         public Transform target;
         public float size = 10f;
-        float yaw = 45f, yawTarget = 45f, kick, rumble, burnK;
+        float yaw = 45f, yawTarget = 45f, kick, rumble, burnK; bool yawSet;
         public static bool BurnCamOn = true; // T toggles
         Vector3 focus;
         Camera cam;
@@ -203,7 +203,9 @@ namespace GrandEngine
             var tp = target ? target.position : focus; var toEng = new Vector3(-tp.x, 0, -tp.z); var want = target ? Vector3.Lerp(tp, tp + (toEng.sqrMagnitude > 0.01f ? toEng.normalized * 2.5f : Vector3.zero) + Vector3.up * 2.2f, k) : focus; // v7.1: swoop toward the wall you stand at
             if (target && Layout.OnStairs(tp, out var outw)) want += outw * Knobs.Get("stair_cam_bias_m", 1.5f); // P2: on the stairs in the face slot, look from further out
             focus = Vector3.Lerp(focus, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
-            var rot = Quaternion.Euler(Mathf.Lerp(35f, 22f, k), yaw, 0f);
+            if (!yawSet) { yawSet = true; yaw = yawTarget = Knobs.Get("build_cam_yaw0", 0f); } // M1 v2 C1-1: square to the grid
+            float pitch = Mode == ViewMode.Build ? Knobs.Get("build_cam_pitch", 90f) : 35f; // M1 v2 C1-1: the build camera looks straight down
+            var rot = Quaternion.Euler(Mathf.Lerp(pitch, 22f, k), yaw, 0f);
             float shake = kick + rumble;
             var jitter = shake > 0 ? (Vector3)(Random.insideUnitCircle * shake * 0.35f) : Vector3.zero;
             transform.rotation = rot;

@@ -1,0 +1,197 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // M1 v2 job C1-2 "Ore patches" (Lead - M1 v2 jobs): ore lies in Factorio patches. A patch is a field of 1 m tiles; each tile
+    // holds an amount (ore_tile_amount) and is gone at 0. Plain data: one int array per patch, no object per tile, nothing ticks,
+    // so a patch costs nothing while no one mines it. Four starting patches (iron, copper, coal, stone), seeded: the same seed gives
+    // the same map. Knob ore_patches_on 0 keeps the old single ore spots (Deposit) for the old tests.
+    public sealed class OrePatch
+    {
+        public readonly OreType type;
+        public readonly int x0, y0, w, h;   // the bounding box in tiles
+        public readonly int[] amt;          // (y - y0) * w + (x - x0); 0 = no ore here
+        public readonly int full;           // a full tile's amount (the look's three steps are thirds of it)
+        public int version;                 // bumps when a tile's look step changes (OrePatchView rebuilds this patch's batch)
+        public OrePatch(OreType type, int x0, int y0, int w, int h, int full)
+        {
+            this.type = type; this.x0 = x0; this.y0 = y0; this.w = w; this.h = h; this.full = Mathf.Max(1, full);
+            amt = new int[w * h];
+        }
+        public bool Contains(Vector2Int t) => t.x >= x0 && t.y >= y0 && t.x < x0 + w && t.y < y0 + h;
+        public int Index(Vector2Int t) => (t.y - y0) * w + (t.x - x0);
+        public Vector2Int TileAt(int i) => new Vector2Int(x0 + i % w, y0 + i / w);
+        public Vector2Int Centre => new Vector2Int(x0 + w / 2, y0 + h / 2);
+        public int Tiles { get { int n = 0; for (int i = 0; i < amt.Length; i++) if (amt[i] > 0) n++; return n; } }
+        public int Total { get { int n = 0; for (int i = 0; i < amt.Length; i++) n += amt[i]; return n; } }
+        // the look: 0 gone, 1 low, 2 half, 3 full (thirds of a full tile)
+        public int Step(int a) => a <= 0 ? 0 : a * 3 > full * 2 ? 3 : a * 3 > full ? 2 : 1;
+    }
+
+    // M1 v2 C1-2 review fix 1: the sim owns hand mining. The beat (hand_mine_per_s) fills per player in sim time and is spent
+    // one ore at a time, so no client frame rate can mine faster; the reach is the tile you stand on or the one you face
+    // (hand_mine_reach_m from you to the tile's centre), not the old 14 m building reach.
+    public static class HandMine
+    {
+        public static float Rate => Mathf.Max(0.01f, Knobs.Get("hand_mine_per_s", 0.5f));
+        public static float Reach => Knobs.Get("hand_mine_reach_m", 1.5f);
+        // how full this player's beat is (1 = one ore ready)
+        public static float Credit(int player) { var p = Players.Get(player); return Mathf.Min(1f, p.mineCredit + Mathf.Max(0f, Sim.Time - p.mineAt) * Rate); }
+        public static bool Ready(int player) => Credit(player) >= 1f - 1e-4f;
+        public static void Spend(int player) { var p = Players.Get(player); p.mineCredit = Credit(player) - 1f; p.mineAt = Sim.Time; }
+        public static bool InReach(Vector3 from, Vector2Int t) { var d = Grid.ToWorld(t) - from; d.y = 0; return d.magnitude <= Reach; }
+    }
+
+    public static class OrePatches
+    {
+        public static readonly List<OrePatch> All = new List<OrePatch>();
+        public static int OnForTest = -1; // tests: -1 = the knob, 0 = off, 1 = on (Knobs.Reload would wipe a Knobs.Set)
+        // review fix 2: patches only with the Engine loop off; at engine_smelter_on 1 the old spots are used whatever
+        // ore_patches_on says (both on softlocked: no veins, no starter belts). Both knobs go in job DEL-1.
+        public static bool On => !EngineCore.SmelterOn && (OnForTest >= 0 ? OnForTest == 1 : Knobs.GetI("ore_patches_on", 1) == 1);
+        public static readonly OreType[] Starting = { OreType.Iron, OreType.Copper, OreType.Coal, OreType.Stone };
+
+        public static void Clear() => All.Clear();
+        public static void Build(int seed) { All.Clear(); All.AddRange(Generate(seed)); Telemetry.Log("ore_patches", "seed", seed, "n", All.Count); }
+
+        // the patch whose ore tile this is (amount > 0), and the tile's index in it
+        public static OrePatch At(Vector2Int t, out int i)
+        {
+            for (int k = 0; k < All.Count; k++)
+            {
+                var p = All[k];
+                if (!p.Contains(t)) continue;
+                i = p.Index(t);
+                if (p.amt[i] > 0) return p;
+            }
+            i = -1; return null;
+        }
+        public static int Amount(Vector2Int t) { var p = At(t, out int i); return p != null ? p.amt[i] : 0; }
+        public static bool HasOre(Vector2Int t) => At(t, out _) != null;
+
+        // take one ore from a tile (hand mining, a drill): lowers the tile; at 0 it is gone
+        public static bool Mine(Vector2Int t, out OreType o)
+        {
+            var p = At(t, out int i);
+            if (p == null) { o = default; return false; }
+            o = p.type;
+            Lower(p, i);
+            return true;
+        }
+        public static void Lower(OrePatch p, int i)
+        {
+            int was = p.Step(p.amt[i]);
+            p.amt[i]--;
+            if (p.Step(p.amt[i]) != was) p.version++;
+        }
+
+        // ---------------- the seeded map ----------------
+        // One patch per quarter round the Engine (so they spread), the quarter's angle and the distance drawn from the seed. Centres
+        // ore_patch_min_m to ore_patch_max_m from the Engine's centre; a patch's box keeps ore_patch_engine_gap_m off the Engine's body
+        // and ore_patch_gap_m off the other patches. The band starts at 30 m because the Engine's size forces it (review fix 3).
+        // Fallback only: when no spot in the band is free, every ore_patch_push_tries misses step the band out by ore_patch_push_m
+        // (logged as ore_patch_pushed), the simplest rule that always ends.
+        public static List<OrePatch> Generate(int seed)
+        {
+            var rng = new System.Random(seed);
+            int size = Mathf.Max(4, Knobs.GetI("ore_patch_size", 20)), amount = Mathf.Max(1, Knobs.GetI("ore_tile_amount", 300));
+            float dMin = Knobs.Get("ore_patch_min_m", 30f), dMax = Mathf.Max(dMin, Knobs.Get("ore_patch_max_m", 55f));
+            int pushTries = Mathf.Max(1, Knobs.GetI("ore_patch_push_tries", 100)); float pushM = Knobs.Get("ore_patch_push_m", 5f);
+            float body = EngineCore.Half + Knobs.Get("ore_patch_engine_gap_m", 2f), gap = Knobs.Get("ore_patch_gap_m", 3f);
+            float ragged = Mathf.Clamp(Knobs.Get("ore_patch_ragged", 0.18f), 0f, 0.45f);
+            var list = new List<OrePatch>();
+            float a0 = (float)rng.NextDouble() * 360f;
+            for (int k = 0; k < Starting.Length; k++)
+            {
+                var c = Vector2Int.zero; int tries = 0;
+                for (; tries < pushTries * 10; tries++)
+                {
+                    float a = (a0 + k * 90f + ((float)rng.NextDouble() * 2f - 1f) * 35f) * Mathf.Deg2Rad;
+                    float d = Mathf.Lerp(dMin, dMax, (float)rng.NextDouble()) + tries / pushTries * pushM;
+                    c = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(a) * d), Mathf.RoundToInt(Mathf.Sin(a) * d));
+                    if (Free(c, size, body, gap, list)) break;
+                }
+                if (tries >= pushTries) Telemetry.Log("ore_patch_pushed", "type", Starting[k].ToString(), "tries", tries);
+                list.Add(Shape(Starting[k], c, size, amount, ragged, rng));
+            }
+            return list;
+        }
+
+        static bool Free(Vector2Int c, int size, float body, float gap, List<OrePatch> others)
+        {
+            int x0 = c.x - size / 2, y0 = c.y - size / 2, x1 = x0 + size - 1, y1 = y0 + size - 1;
+            bool inBody = x1 >= -body && x0 <= body && y1 >= -body && y0 <= body;
+            if (inBody) return false;
+            foreach (var p in others)
+                if (x1 + gap >= p.x0 && x0 - gap <= p.x0 + p.w - 1 && y1 + gap >= p.y0 && y0 - gap <= p.y0 + p.h - 1) return false;
+            return true;
+        }
+
+        // an uneven round edge: the radius wobbles with three seeded waves (ore_patch_ragged = how deep the bays go)
+        static OrePatch Shape(OreType t, Vector2Int c, int size, int amount, float ragged, System.Random rng)
+        {
+            var p = new OrePatch(t, c.x - size / 2, c.y - size / 2, size, size, amount);
+            float p0 = (float)rng.NextDouble() * 6.283f, p1 = (float)rng.NextDouble() * 6.283f, p2 = (float)rng.NextDouble() * 6.283f;
+            float half = size * 0.5f, cx = p.x0 + (size - 1) * 0.5f, cy = p.y0 + (size - 1) * 0.5f;
+            for (int i = 0; i < p.amt.Length; i++)
+            {
+                var tile = p.TileAt(i);
+                float dx = (tile.x - cx) / half, dy = (tile.y - cy) / half, r = Mathf.Sqrt(dx * dx + dy * dy), th = Mathf.Atan2(dy, dx);
+                float wave = 0.5f * Mathf.Sin(3f * th + p0) + 0.3f * Mathf.Sin(5f * th + p1) + 0.2f * Mathf.Sin(7f * th + p2); // -1..1
+                float edge = 1f - ragged + ragged * wave;
+                if (r <= edge) p.amt[i] = amount;
+            }
+            return p;
+        }
+    }
+
+    // The patches' look: one instanced batch per patch and look step (three heights), rebuilt only when a tile changes step.
+    public class OrePatchView : MonoBehaviour
+    {
+        Mesh mesh;
+        readonly Dictionary<OrePatch, (int seen, List<Matrix4x4>[] steps)> cache = new Dictionary<OrePatch, (int, List<Matrix4x4>[])>();
+        readonly Dictionary<OreType, Material> mats = new Dictionary<OreType, Material>();
+        public static int LastDraws;
+
+        public static OrePatchView Make(Transform parent) { var g = new GameObject("OrePatches"); g.transform.SetParent(parent, false); return g.AddComponent<OrePatchView>(); }
+
+        Material MatFor(OreType t)
+        {
+            if (mats.TryGetValue(t, out var m)) return m;
+            m = new Material(Prim.Lit) { enableInstancing = true, color = Ore.Color(t) };
+            m.SetColor("_BaseColor", Ore.Color(t)); m.SetFloat("_Smoothness", 0.15f);
+            mats[t] = m; return m;
+        }
+
+        void Rebuild(OrePatch p, List<Matrix4x4>[] steps)
+        {
+            for (int s = 0; s < 3; s++) steps[s].Clear();
+            for (int i = 0; i < p.amt.Length; i++)
+            {
+                int s = p.Step(p.amt[i]); if (s == 0) continue;
+                var t = p.TileAt(i); float hgt = 0.05f * s;
+                steps[s - 1].Add(Matrix4x4.TRS(new Vector3(t.x, hgt * 0.5f, t.y), Quaternion.identity, new Vector3(0.94f, hgt, 0.94f)));
+            }
+        }
+
+        void LateUpdate()
+        {
+            if (!mesh) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); mesh = g.GetComponent<MeshFilter>().sharedMesh; Prim.Kill(g); }
+            int draws = 0;
+            foreach (var p in OrePatches.All)
+            {
+                if (!cache.TryGetValue(p, out var c)) { c = (-1, new[] { new List<Matrix4x4>(), new List<Matrix4x4>(), new List<Matrix4x4>() }); }
+                if (c.seen != p.version) { Rebuild(p, c.steps); c.seen = p.version; cache[p] = c; }
+                var bb = new Bounds(new Vector3(p.x0 + p.w * 0.5f, 0.1f, p.y0 + p.h * 0.5f), new Vector3(p.w + 1f, 1f, p.h + 1f));
+                var rp = new RenderParams(MatFor(p.type)) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = true, worldBounds = bb };
+                for (int s = 0; s < 3; s++)
+                {
+                    var l = c.steps[s];
+                    for (int k = 0; k < l.Count; k += 1023) { Graphics.RenderMeshInstanced(rp, mesh, 0, l, Mathf.Min(1023, l.Count - k), k); draws++; }
+                }
+            }
+            LastDraws = draws;
+        }
+    }
+}

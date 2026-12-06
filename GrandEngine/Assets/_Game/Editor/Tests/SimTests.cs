@@ -164,9 +164,12 @@ namespace GrandEngine.Tests
                 Assert.IsTrue(s.CanTake(OreType.Iron, s.origin + Vector2Int.down));
                 s.Take(OreType.Iron, s.origin + Vector2Int.down);
                 s.Tick(Sim.Dt);
-                Assert.IsTrue(s.Running, "ore in, nothing waiting: it works");
-                for (int i = 0; i < 20 * 5; i++) s.Tick(Sim.Dt); // 5 s: one smelt done, nowhere to put the bar
-                Assert.IsFalse(s.Running, "the bar waits at the front (no belt), so it stops");
+                Assert.IsFalse(s.Running, "M1 v2: no coal, no smelting");
+                s.Take(OreType.Coal, s.origin + Vector2Int.down);
+                s.Tick(Sim.Dt);
+                Assert.IsTrue(s.Running, "ore and coal in: it works");
+                for (int i = 0; i < 20 * 5; i++) s.Tick(Sim.Dt); // 5 s: one smelt done (3.2 s), the bar waits in the output slot
+                Assert.IsFalse(s.Running, "no ore left, so it stops");
                 var l = s.Drain();
                 Assert.AreEqual(1, l.Count); Assert.AreEqual(OreType.IronBar, l[0]);
                 Assert.IsNull(Views.Get(s.id), "no view anywhere");

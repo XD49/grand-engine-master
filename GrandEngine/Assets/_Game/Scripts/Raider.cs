@@ -98,10 +98,12 @@ namespace GrandEngine
 
         // C2-A (Lead 12-07): a drill is picked by kind or base class, not by the old vein Drill class, so Coder 1's BurnerDrill
         // (BKind.Drill, a new class) is robbed and bitten too. What it holds and how one is taken go through these two hooks: the
-        // default reads the old Drill's buffer; when the new class lands, point them at its output (one line, no raider change).
+        // default reads the BurnerDrill's held stack (its output slot) or the old Drill's buffer. Tests may swap them.
         public static bool IsDrill(Building b) => b != null && (b.kind == BKind.Drill || b is Drill);
-        public static System.Func<Building, int> DrillHeld = b => b is Drill d ? d.buffer.Count : 0;
-        public static System.Func<Building, OreType?> DrillTake = b => b is Drill d && d.buffer.Count > 0 ? d.Steal() : (OreType?)null;
+        public static System.Func<Building, int> DrillHeld = DefaultHeld;
+        public static System.Func<Building, OreType?> DrillTake = DefaultTake;
+        public static int DefaultHeld(Building b) => b is BurnerDrill bd ? bd.outN : b is Drill d ? d.buffer.Count : 0;
+        public static OreType? DefaultTake(Building b) => b is BurnerDrill bd ? (bd.TakeOne(1, out var o) ? o : (OreType?)null) : b is Drill d && d.buffer.Count > 0 ? d.Steal() : (OreType?)null;
 
         // ---------------- the sim step (Sim.Step calls this once per fixed step) ----------------
         public static void StepAll(float dt)

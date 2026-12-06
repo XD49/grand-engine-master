@@ -35,7 +35,7 @@ namespace GrandEngine
         public static int Sent, Raids;     // Siphons sent and raids started (tests, overlay)
         public static float Added, Soaked, Absorbed, Lost; // Lost: over the Sump's store cap // totals: added by buildings, soaked by cells, absorbed by the Sump
 
-        static string[] rateKey; static float[] rate;
+        static string[] rateKey; static float[] rate; static int rateVer = -1;
 
         public static void Reset()
         {
@@ -114,7 +114,7 @@ namespace GrandEngine
             return true;
         }
 
-        // building kind -> warmth a minute (warmth_rate_<kind name in lower case>); the keys are built once, the values re-read each step
+        // building kind -> warmth a minute (warmth_rate_<kind name in lower case>); the keys are built once, the values re-read on a knob change
         static void ReadRates()
         {
             if (rateKey == null)
@@ -123,6 +123,8 @@ namespace GrandEngine
                 rateKey = new string[names.Length]; rate = new float[names.Length];
                 for (int i = 0; i < names.Length; i++) rateKey[i] = "warmth_rate_" + names[i].ToLowerInvariant();
             }
+            if (rateVer == Knobs.Version) return; // re-read only when a knob changed (Knobs.Version)
+            rateVer = Knobs.Version;
             for (int i = 0; i < rate.Length; i++) rate[i] = Knobs.Get(rateKey[i], 0f);
         }
         static float RateOf(Building b)

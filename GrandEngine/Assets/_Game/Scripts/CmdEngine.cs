@@ -23,6 +23,7 @@ namespace GrandEngine
         {
             var e = EngineCore.I;
             if (e == null) return No("no engine");
+            if (!EngineCore.SmelterOn) return No("the Engine does not smelt"); // M1 v2 C1-1: no ignite, crank, shift or ship
             switch (c.kind)
             {
                 case CmdKind.Ignite:

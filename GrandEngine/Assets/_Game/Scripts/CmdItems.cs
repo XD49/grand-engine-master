@@ -34,6 +34,8 @@ namespace GrandEngine
             {
                 case Chest ch: if (!ch.Accepts(t)) return false; ch.Take(t, ch.origin); return true;
                 case Lab lab: if (!lab.Accepts(t)) return false; lab.Take(t, lab.origin); return true;
+                case Smelter sm: if (!sm.Accepts(t, false)) return false; sm.Take(t, sm.origin); return true; // M1 v2: by hand a slot takes a stack
+                case BurnerDrill bd: if (!bd.AcceptsFuel(t, false)) return false; bd.Take(t, bd.origin); return true; // M1 v2 C1-2: coal by hand
                 case EngineDock { E: var e }:
                     if (!e.HandFeed(t, via == Via.Window)) return false; // the engine's own rule (HandAccepts: coal, ore, and mend parts; the HUD offers coal and ore)
                     if (via == Via.Hand && (t == OreType.Coal || Ore.Raw(t))) Tutorial.HandIn(t); return true; // c4-d3 review item 5: only a re-put of a hand-counted item is skipped
@@ -75,7 +77,7 @@ namespace GrandEngine
             if ((Via)c.dir == Via.Window) Telemetry.Log("window_put", "item", (c.a < 0 ? last : (OreType)c.a).ToString(), "n", n, "into", b.kind.ToString());
             var ok = Done(); ok.n = n; return ok; // C4 P3b: how many went in (the held pick keeps the rest)
         }
-        static bool Fits(Building b, OreType t, Via via = Via.Hand) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : Building.EngineOf(b) is EngineCore e && e.HandAccepts(t, via == Via.Window);
+        static bool Fits(Building b, OreType t, Via via = Via.Hand) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : b is Smelter sm ? sm.Accepts(t, false) : b is BurnerDrill bd ? bd.AcceptsFuel(t, false) : Building.EngineOf(b) is EngineCore e && e.HandAccepts(t, via == Via.Window);
         // C4 P3: what the split window's pack side may put into b (the engine: coal and raw ore, into either tray)
         public static bool PutFits(Building b, OreType t) => b is EngineDock ? (t == OreType.Coal || Ore.Raw(t)) && Fits(b, t, Via.Window) : Fits(b, t);
 
@@ -101,6 +103,8 @@ namespace GrandEngine
                     break;
                 case BeltTile bt: for (; n < max && bt.Count > 0 && Fit(bt.TypeAt(0)); n++) got.Add(bt.TakeFront()); break;
                 case Drill dr: for (; n < max && dr.buffer.Count > 0 && Fit(dr.buffer.Peek()); n++) got.Add(dr.buffer.Dequeue()); break;
+                case Smelter sm: { int slot = Mathf.Clamp(c.tile.x, 0, 2); while (n < max) { var so = sm.PeekSlot(slot); if (!so.HasValue || !Fit(so.Value) || !sm.TakeOne(slot, out var o)) break; got.Add(o); n++; } break; } // tile.x = the slot (0 ore, 1 fuel, 2 output)
+                case BurnerDrill bd: { int slot = Mathf.Clamp(c.tile.x, 0, 1); while (n < max) { var so = bd.PeekSlot(slot); if (!so.HasValue || !Fit(so.Value) || !bd.TakeOne(slot, out var o)) break; got.Add(o); n++; } break; } // M1 v2 C1-2: tile.x = 0 fuel, 1 the held ore
                 default: return No("nothing to take here");
             }
             foreach (var t in got) en.Add(t);
@@ -153,6 +157,7 @@ namespace GrandEngine
         {
             var en = Who(c.player); var dep = Grid.DepositAt(c.tile);
             if (en == null || en.Dead) return No("no player");
+            if (OrePatches.On) return MineTile(c, en);
             if (dep == null) return No("no vein");
             if (!Tutorial.CanMine) return No("not yet");
             var d0 = dep.Centre - en.transform.position; d0.y = 0;
@@ -169,6 +174,22 @@ namespace GrandEngine
                 EngineCore.I?.Flash?.Invoke("YOU FOUND A CHARGE  (C at the engine)", new Color(0.8f, 0.45f, 1f));
                 Telemetry.Log("charge_found", "source", "hand", "vein", dep.type.ToString());
             }
+            return Done();
+        }
+
+        // M1 v2 C1-2: one ore off a patch tile; not under a building. The sim keeps the beat and the reach (HandMine)
+        static CmdResult MineTile(Cmd c, Engineer en)
+        {
+            var p = OrePatches.At(c.tile, out _);
+            if (p == null) return No("no ore here");
+            if (Grid.At(c.tile) != null) return No("a building stands on it");
+            if (!Tutorial.CanMine) return No("not yet");
+            if (!HandMine.InReach(en.transform.position, c.tile)) return No("Too far: stand on it or face it"); // review fix 1
+            if (Pack.Room(p.type, en, 0, null) <= 0) return No("Pack full");
+            if (!HandMine.Ready(c.player)) return No("too soon"); // review fix 1: the sim's beat, hand_mine_per_s
+            HandMine.Spend(c.player);
+            OrePatches.Mine(c.tile, out var o);
+            en.Add(o); Tutorial.Ev("mined", o.ToString()); Telemetry.HandMined++;
             return Done();
         }
 

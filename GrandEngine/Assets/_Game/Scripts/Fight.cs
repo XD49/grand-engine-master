@@ -141,8 +141,14 @@ namespace GrandEngine
                 case BKind.Inserter: case BKind.Arm: return Knobs.Get("hp_inserter", 80f);
                 case BKind.Drill: case BKind.BigDrill: return Knobs.Get("hp_drill", 200f);
                 case BKind.Smelter: case BKind.Forge: case BKind.Assembler: case BKind.Lab: return Knobs.Get("hp_machine", 200f);
-                default: return BuildingHp;
+                default: return IsUnderground(k) ? Knobs.Get("hp_belt", 100f) : BuildingHp; // C2-A: the Underground belt (Coder 1's belts branch) by kind name, a belt
             }
+        }
+        static readonly System.Collections.Generic.Dictionary<BKind, bool> undergroundOf = new System.Collections.Generic.Dictionary<BKind, bool>();
+        static bool IsUnderground(BKind k)
+        {
+            if (!undergroundOf.TryGetValue(k, out bool u)) undergroundOf[k] = u = k.ToString().StartsWith("Underground", System.StringComparison.OrdinalIgnoreCase);
+            return u;
         }
         public const float BiteCrack = 0.5f;           // engine integrity (%) per Gleaner bite
         public const float StrikeBase = 12f, StrikePer = 6f, StrikeCap = 45f;

@@ -1,0 +1,22 @@
+---
+name: fog-and-crt-map
+description: "director 12-07 — heavy fog and snow limit view distance (performance + tone); full view = CRT-style world map like Factorio; decisions on clear air, fog raids, build view"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: b00e82ad-902f-4cbd-a34b-51e5cce59b34
+  modified: 2026-12-06T20:39:39.450Z
+---
+
+Director, Mon 7 Dec 2026 ~04:00: the whole world stays very foggy with hard snow, so viewing distance is limited; to see the full picture the player opens a world map, as in Factorio, shown in a CRT style. He offered it as a fix for factory optimization.
+
+**Why:** it lets us stop drawing far items and buildings without it looking like a technical limit, and it fits the frozen, lonely tone ([[story-tone-silent-hill]]).
+
+**Decided by the director (~04:15):**
+1. Heated ground clears the air: OK, **but the fog must stay further out so the optimization is kept** → the clear distance grows with the factory only up to a hard cap (a knob).
+2. Raiders come out of the fog, sound is the warning: agreed.
+3. The build view gets thinner fog than third person: agreed. Build camera: see the correction below.
+
+**Confirmed ~04:30:** far zoom-out of the build view becomes the CRT map drawn from rules data, and you can build in it (as Factorio's remote view); no separate sprite art set; planned for the expedition milestone. **Build camera, corrected:** what he does not want is the 45 degree TURN (diagonal grid); the grid is square to the screen like Factorio. The TILT is open: he wants straight down and tilted as options to test later (knob `build_cam_pitch`, presets 90 / 60 / 35 on a key; in job C1-3 part 3).
+
+**How to apply:** the far draw tier in job C1-3 part 3 = the fog distance (knob `fog_far_m`). No new art in Milestone 1: fog is a render setting; the map waits for the expedition milestone. See [[factorio-scale-tech]].

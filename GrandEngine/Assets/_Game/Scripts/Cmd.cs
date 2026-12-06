@@ -253,7 +253,7 @@ namespace GrandEngine
                 case BKind.Forge: Forge.Make(origin, c.dir); break;
                 case BKind.Assembler: Assembler.Make(origin, c.dir); break;
                 case BKind.Drill:
-                case BKind.BigDrill: Drill.Place(dep); break;
+                case BKind.BigDrill: if (OrePatches.On) BurnerDrill.Make(origin, c.dir); else Drill.Place(dep); break; // M1 v2 C1-2
             }
             return Done();
         }

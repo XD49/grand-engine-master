@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Siphon wreckers v01: 2 dps per Siphon, Factorio-ratio building hp; unanswered raid 1 = yard gone ~1:40",
-      "waiting": "Lead review; then the raid comparison",
+      "doing": "Parked for the new M1; hand-over in reports/session-log/Systems Designer - handover.md",
+      "waiting": "-",
       "blocked": ""
     },
     {
@@ -15,7 +15,7 @@
     },
     {
       "dept": "art",
-      "doing": "M1 target pictures status v02 (Lead calls applied) + true-scale shot spec and Blender set-up script (not rendered, quiet rule); sent to the Lead",
+      "doing": "On call (Art and Layout seat, Direction v2); hand-over written: reports/session-log/Art Director - handover.md",
       "waiting": "Lead: go + the GM's scene briefs (reports/explore/GM - Story pictures match v01.md)",
       "blocked": ""
     },
@@ -33,8 +33,8 @@
     },
     {
       "dept": "level",
-      "doing": "Parked on purpose (Lead) until the PC is free for the Ground Shaft kit renders; socket options in ArtSource/Buildings/GroundShaft/log.md",
-      "waiting": "PC free for Workbench stills; Lead: face socket call with the playtest A fix list",
+      "doing": "PARKED for the new M1 (lean team); layout moved to the Art and Layout seat; handover in reports/session-log/Level Designer - handover.md",
+      "waiting": "",
       "blocked": ""
     },
     {

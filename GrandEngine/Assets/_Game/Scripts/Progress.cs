@@ -249,6 +249,7 @@ namespace GrandEngine
             Unlocked[(int)BKind.Wall] = true; // v8 slice 2: walls from the start, built by hand
             Unlocked[(int)BKind.Belt] = Unlocked[(int)BKind.Inserter] = Unlocked[(int)BKind.Drill] = true;
             Unlocked[(int)BKind.Lab] = true; // phase 2: research needs a lab, so the lab is open from the start (the Labs tech is cut)
+            if (!EngineCore.SmelterOn) Unlocked[(int)BKind.Smelter] = true; // M1 v2 C1-1: stone smelters from the start
             UnitsPerLab = 1;
             SocketCap = 2; ArmMult = 1f; BeltMult = InserterMult = DrillMult = Crude;
         }
@@ -263,10 +264,14 @@ namespace GrandEngine
             public string name; public bool building; public BKind kind; public OreType item; public int amount = 1;
             public OreType[] ins; public float time;
             public System.Func<bool> on; public string lockedBy = "";
+            public BKind[] bins; public System.Func<bool> binsOn; // M1 v2 C1-2: buildings it eats from stock (not made on the way)
+            public BKind[] Bins => bins != null && (binsOn == null || binsOn()) ? bins : null;
             public bool On => on == null || on();
         }
 
         static Recipe P(OreType o, float t, System.Func<bool> on, string lk, params OreType[] ins) => new Recipe { name = Ore.Name(o), item = o, ins = ins, time = t, on = on, lockedBy = lk };
+        static Recipe WithBins(Recipe r, System.Func<bool> on, params BKind[] b) { r.bins = b; r.binsOn = on; return r; }
+        static bool HasBins(Recipe r) { var b = r.Bins; if (b == null) return true; foreach (var k in b) { int need = 0; foreach (var u in b) if (u == k) need++; if (GameState.Stock[(int)k] < need) return false; } return true; }
         static Recipe B(BKind k, float t, params OreType[] ins) => new Recipe { name = GameState.BNames[(int)k], building = true, kind = k, amount = k == BKind.Belt ? 2 : 1, ins = ins, time = t, on = () => Tech.Unlocked[(int)k], lockedBy = Tech.UnlockedBy(k) ?? "" };
         const OreType Fe = OreType.Iron, Cu = OreType.Copper, Au = OreType.Aurite, FeB = OreType.IronBar, CuB = OreType.CopperBar, AuC = OreType.AuriteCut, G = OreType.Gear, Ci = OreType.Circuit, Le = OreType.Lens, Pl = OreType.Plug;
 
@@ -289,7 +294,7 @@ namespace GrandEngine
             B(BKind.Belt, 0.5f, G, FeB),                       // x2
             B(BKind.Inserter, 0.5f, G, FeB),                   // crude (half speed) until Better inserters
             B(BKind.Splitter, 1f, Ci, Ci, Ci, Ci, Ci, FeB, FeB, FeB, FeB, FeB, FeB, FeB, G, G),
-            B(BKind.Drill, 2f, G, G, G, FeB, FeB, FeB),
+            WithBins(B(BKind.Drill, 2f, G, G, G, FeB, FeB, FeB), () => OrePatches.On, BKind.Smelter), // M1 v2 C1-2: the burner drill eats a stone smelter
             B(BKind.BigDrill, 2f, Ci, Ci, Ci, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
             B(BKind.Assembler, 0.5f, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, CuB, CuB, CuB),
             B(BKind.Forge, 6f, Ci, Ci, Le),
@@ -298,6 +303,7 @@ namespace GrandEngine
             B(BKind.Lab, 2f, G, G, G, G, G, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
             B(BKind.Arm, 5f, G, G, G, CuB, CuB),
             B(BKind.Wall, 0.5f, FeB, FeB, FeB, FeB, FeB),
+            B(BKind.Smelter, 0.5f, OreType.Stone, OreType.Stone, OreType.Stone, OreType.Stone, OreType.Stone), // M1 v2 C1-1: Factorio's stone furnace
             // fight spec §9 (LOCKED 13:55): Factorio's gun turret, 50 bars
             B(BKind.Turret, 8f, G, G, G, G, G, G, G, G, G, G, CuB, CuB, CuB, CuB, CuB, CuB, CuB, CuB, CuB, CuB,
                 FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
@@ -316,7 +322,7 @@ namespace GrandEngine
 
         // v7: one click plans the whole chain (bars -> gears -> belt), Factorio-style. Ingredients are taken when queued;
         // inner steps feed the next step, only the last one lands in your stack or stock.
-        public class Job { public Recipe r; public bool inner; public int group; public List<OreType> taken; }
+        public class Job { public Recipe r; public bool inner; public int group; public List<OreType> taken; public BKind[] bins; }
         public static readonly List<Job> Queue = new List<Job>();
         public static float T;
         static int nextGroup;
@@ -356,7 +362,7 @@ namespace GrandEngine
         // Depth-first: make what's missing from parts you can make by hand.
         static bool Plan(Recipe r, int[] inv, List<Recipe> plan, int depth)
         {
-            if (r == null || !r.On || depth > 6) return false;
+            if (r == null || !r.On || depth > 6 || !HasBins(r)) return false;
             var seen = new List<OreType>();
             foreach (var t in r.ins)
             {
@@ -398,9 +404,10 @@ namespace GrandEngine
                 if (i == (int)r.item && !r.building) use += 0; // the final output isn't in inv
                 for (int k = 0; k < use; k++) { en.Take((OreType)i, 1); taken.Add((OreType)i); }
             }
+            var bins = r.Bins; if (bins != null) foreach (var k in bins) GameState.Stock[(int)k]--; // taken now, given back on a cancel
             int g = ++nextGroup;
             for (int i = 0; i < plan.Count; i++)
-                Queue.Add(new Job { r = plan[i], inner = i < plan.Count - 1, group = g, taken = i == plan.Count - 1 ? taken : null });
+                Queue.Add(new Job { r = plan[i], inner = i < plan.Count - 1, group = g, taken = i == plan.Count - 1 ? taken : null, bins = i == plan.Count - 1 ? bins : null });
             if (r.building) GameState.Bought[(int)r.kind]++;
             Telemetry.Log("craft_queue", "recipe", r.name, "steps", plan.Count, "queue", Queue.Count);
             return true;
@@ -418,6 +425,7 @@ namespace GrandEngine
                 var q = Queue[j]; if (q.group != g) continue;
                 if (j == 0) head = true;
                 if (q.taken != null && en) foreach (var t in q.taken) en.Add(t);
+                if (q.bins != null) foreach (var k in q.bins) GameState.Stock[(int)k]++; // M1 v2 C1-2
                 if (!q.inner && q.r.building) GameState.Bought[(int)q.r.kind] = Mathf.Max(0, GameState.Bought[(int)q.r.kind] - 1);
                 Queue.RemoveAt(j);
             }
@@ -491,7 +499,7 @@ namespace GrandEngine
         public static bool Pick2(int i)
         {
             int k = Row2[i]; if (k < 0 || !InM1((BKind)k)) return false;
-            if ((BKind)k == BKind.Smelter) return GameState.Stock[k] > 0;
+            if ((BKind)k == BKind.Smelter && EngineCore.SmelterOn) return GameState.Stock[k] > 0; // the old loop: no hand recipe
             return Tech.Unlocked[k] || GameState.Stock[k] > 0;
         }
 
@@ -531,7 +539,7 @@ namespace GrandEngine
         public static string PathNow = "";
         static float started, snapT;
         static readonly int[] placed = new int[GameState.Kinds];
-        public static int Lines, HandMined;
+        public static int Lines, HandMined, DrillMined; // DrillMined: M1 v2 C1-2 burner drills
 
         public static void Begin()
         {
