@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Done: M1 one-pager v03 + M1-11 aligned with the locked warm ring; stopped",
-      "waiting": "Lead: next job",
+      "doing": "Parked: v04 done (cap 6 + clips hint accepted)",
+      "waiting": "PC1 bot results for coder2/m1-05 (pc1/qa-12-06), then compare raids 1-2 with v04",
       "blocked": ""
     },
     {
@@ -33,14 +33,14 @@
     },
     {
       "dept": "level",
-      "doing": "World map v03 (the map is one Engine) + Final push arena v01 (lever on the engine top, run table) in reports/explore/level/",
-      "waiting": "Lead commit; director: lever on the engine top (A) vs S Pulpit (B); turret pads; gym Qs; landmarks v1 rings vs map v03",
+      "doing": "Done: Ground Shaft kit s0 v01 (shaft, Bevel Box L/T, Belt Tunnel end, take-off; FBX + COL_ + sheet) in ArtSource/Buildings/GroundShaft, uncommitted",
+      "waiting": "Lead commit + hand to Coder 1; socket tiles per face; PC free for Workbench stills; earlier: lever A vs B, turret pads, map v03",
       "blocked": ""
     },
     {
       "dept": "ui",
-      "doing": "Done: Lean HUD build sheet v01 for Coder 1 (M1-10: rects, drivers, hide rules, ring states incl. cold drain + full freeze, 12 textures in ArtSource/UI/HUD), uncommitted",
-      "waiting": "Lead commits + hands it to Coder 1; director sees the new freeze steps panel",
+      "doing": "Done: M1 lean windows build sheet v01 (engine window w/ integrity, TAB pack + craft clip, research, going-dark lamp proposal; 8 textures in ArtSource/UI/Windows), uncommitted",
+      "waiting": "Lead commits + hands it to Coder 1; director judges integrity row + lamp mark",
       "blocked": ""
     }
   ]
