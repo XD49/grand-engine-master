@@ -128,6 +128,22 @@ namespace GrandEngine
         public static float BuildingHp => Knobs.Get("building_hp", 25f); // raid addendum B (was 10)
         public static float ChestHp => Knobs.Get("chest_hp", 15f); // wall v3: 4 m, you can't see or shoot over it
         public static float WallHp => Knobs.Get("wall_hp", 60f); // wall v3: Factorio's stone-wall rate (was const 30)
+        // Systems - Siphon wreckers v01: hit points by kind. Live once Building.MaxHp (Grid.cs, Coder 1) reads it; until then every
+        // building that is not a wall, turret or chest uses building_hp.
+        public static float HpOf(BKind k)
+        {
+            switch (k)
+            {
+                case BKind.Wall: return WallHp;
+                case BKind.Turret: return Knobs.Get("turret_hp", 300f);
+                case BKind.Chest: return ChestHp;
+                case BKind.Belt: case BKind.Splitter: case BKind.Rack: return Knobs.Get("hp_belt", 100f);
+                case BKind.Inserter: case BKind.Arm: return Knobs.Get("hp_inserter", 80f);
+                case BKind.Drill: case BKind.BigDrill: return Knobs.Get("hp_drill", 200f);
+                case BKind.Smelter: case BKind.Forge: case BKind.Assembler: case BKind.Lab: return Knobs.Get("hp_machine", 200f);
+                default: return BuildingHp;
+            }
+        }
         public const float BiteCrack = 0.5f;           // engine integrity (%) per Gleaner bite
         public const float StrikeBase = 12f, StrikePer = 6f, StrikeCap = 45f;
         public const float BreachWarn = 20f, BreachWaveGap = 30f, BreachCooldown = 120f, BreachQuiet = 60f, BreachHold = 1.5f;

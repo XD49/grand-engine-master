@@ -94,7 +94,7 @@ namespace GrandEngine.Tests
             Gleaner.Make(new Vector3(32f, 0f, 0f), 0, false, false, false);
             Gleaner.Make(new Vector3(32f, 0f, 2f), 0, false, false, false);
             bool seenWreck = false;
-            for (float t = 0f; t < 90f && (near.Alive && !near.wrecked || far.Alive && !far.wrecked); t += 0.05f)
+            for (float t = 0f; t < 200f && (near.Alive && !near.wrecked || far.Alive && !far.wrecked); t += 0.05f)
             {
                 Raider.StepAll(0.05f); Cmds.ApplyAll();
                 foreach (var r in Raider.All) { Assert.IsFalse(r.idle && (near.Alive && !near.wrecked), "with a building left it does not wait"); seenWreck |= r.wrecking; }
@@ -102,7 +102,28 @@ namespace GrandEngine.Tests
             Assert.IsTrue(seenWreck, "the empty Siphons turn on the factory");
             Assert.IsTrue(!near.Alive || near.wrecked, "the nearest building is wrecked");
             Assert.IsTrue(!far.Alive || far.wrecked, "then the next");
+            for (float t = 0f; t < 1.7f; t += 0.05f) Raider.StepAll(0.05f);
+            foreach (var r in Raider.All) Assert.IsTrue(r.fleeing || r.dead, "every building gone: home");
             Assert.AreEqual(0, Fight.Bites, "never the Engine itself");
+        }
+
+        [Test]
+        public void Wrecker_StaysUntilKilled_NoAgeOut_AndSystemsNumbers()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            Assert.AreEqual(5f, Knobs.Get("siphon_wreck_dmg", -1f)); Assert.AreEqual(2.5f, Knobs.Get("siphon_wreck_period_s", -1f));
+            Assert.AreEqual(3, Knobs.GetI("raid_held_wrecked", -1));
+            Assert.AreEqual(150f, Fight.HpOf(BKind.Chest)); Assert.AreEqual(300f, Fight.HpOf(BKind.Turret)); Assert.AreEqual(60f, Fight.HpOf(BKind.Wall));
+            Assert.AreEqual(100f, Fight.HpOf(BKind.Belt)); Assert.AreEqual(80f, Fight.HpOf(BKind.Inserter));
+            Assert.AreEqual(200f, Fight.HpOf(BKind.Drill)); Assert.AreEqual(200f, Fight.HpOf(BKind.Smelter));
+            var c = new Chest { origin = new Vector2Int(20, 0) }; Grid.Register(c);
+            var r = Gleaner.Make(new Vector3(24f, 0f, 0f), 0, false, false, false).r;
+            for (float t = 0f; t < 2f; t += 0.05f) Raider.StepAll(0.05f); // no Cmds.ApplyAll: the chest never breaks
+            Assert.IsTrue(r.wrecking);
+            typeof(Raider).GetField("age", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(r, 200f); // past the 150 s raid age-out
+            for (float t = 0f; t < 3f; t += 0.05f) Raider.StepAll(0.05f);
+            Assert.IsFalse(r.fleeing, "a wrecker stays until killed");
+            Assert.IsTrue(r.wrecking);
         }
 
         [Test]

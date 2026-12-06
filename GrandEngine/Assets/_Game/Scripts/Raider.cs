@@ -218,7 +218,7 @@ namespace GrandEngine
                 if (Flat(home - pos).magnitude < 1.2f) Escape();
                 return;
             }
-            if (!breach && age > 150f && !Angry) { fleeing = true; return; } // a raid doesn't hang around forever
+            if (!breach && age > 150f && !Angry && !wrecking) { fleeing = true; return; } // a raid doesn't hang around forever (a wrecker stays until killed)
             thinkT -= dt;
             if (thinkT <= 0) { thinkT = 0.8f; Think(en, pd); }
             if (fleeing) return;
@@ -376,6 +376,7 @@ namespace GrandEngine
             {
                 foreach (var b in Grid.all) if (b != null && !b.wrecked && !(b is EngineDock)) Try(b, b.Centre);
                 if (target != null) { if (!wrecked0) { wrecked0 = true; Telemetry.Log("siphon_wreck", "kind", ((Building)target).kind.ToString()); } wrecking = true; return; }
+                fleeing = true; return; // Director (dir-siphon-pack-v01): every factory building is gone: home
             }
             if (Knobs.GetI("siphon_bite_engine", 0) == 0) { idle = true; return; } // 1b: nothing at all: wait at the warm edge, then leave
             int best = NearestOpen(p);

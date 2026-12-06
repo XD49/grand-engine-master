@@ -41,7 +41,8 @@ namespace GrandEngine.Tests
         [TestCase(12, 4, 0, 0, true, TestName = "Raid held 1c: a third got away with loot")]
         [TestCase(12, 5, 0, 0, false, TestName = "Raid lost 1c: more than a third got away with loot")]
         [TestCase(12, 0, 1, 0, false, TestName = "Raid lost 1c: a down")]
-        [TestCase(12, 0, 0, 1, false, TestName = "Raid lost 1c: a building destroyed")]
+        [TestCase(12, 0, 0, 3, true, TestName = "Raid held: 3 buildings destroyed (raid_held_wrecked 3)")]
+        [TestCase(12, 0, 0, 4, false, TestName = "Raid lost: 4 buildings destroyed")]
         public void RaidHeld_LootEscapesDownsWrecks(int size, int escaped, int downs, int wrecked, bool held)
             => Assert.AreEqual(held, Fight.RaidHeld(size, escaped, downs, wrecked));
     }
