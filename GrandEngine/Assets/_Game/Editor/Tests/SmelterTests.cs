@@ -342,8 +342,9 @@ namespace GrandEngine.Tests
                 bool spot = false;
                 for (float z = -1f; z <= 6f && !spot; z += 0.5f)
                     for (float x = -EngineCore.Half; x <= EngineCore.Half && !spot; x += 0.5f)
-                    { var q = new Vector3(x, 0f, -(EngineCore.Half + z)); if (Cmds.InReachOf(e.Dock, q)) { en.transform.position = q; spot = true; } }
-                Assert.IsTrue(spot, "a spot where the Driver reaches the chamber");
+                    { var q = new Vector3(x, 0f, -(EngineCore.Half + z)); if (Cmds.InReachOf(e.Dock, q) && Layout.HandFeedOk(q, OreType.Coal)) { en.transform.position = q; spot = true; } } // a hand put needs a coal mouth within reach (EngineCore.HandAccepts), not only the dock's reach (the bar shelf counts at 6 m)
+                Assert.IsTrue(spot, "a spot where the Driver reaches a coal mouth");
+                Assert.IsTrue(e.HandAccepts(OreType.Coal), "at full freeze the chamber takes a hand feed");
                 Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Put, id = e.Dock.id, a = (int)OreType.Coal, b = 8, dir = (int)Via.Hand }).Ok, "the hand put");
                 Assert.AreEqual(8, e.Count, "8 coal in the chamber");
                 // crank
