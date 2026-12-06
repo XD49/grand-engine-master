@@ -52,6 +52,8 @@ namespace GrandEngine
         // ---- all labs together
         public static int Working { get { int n = 0; foreach (var l in All) if (l != null && l.Powered) n++; return n; } }
         public bool Powered => TestPowered || (!wrecked && PowerNow > 0f);
+        // C1-4 review: research runs at the heat share (a lab on a half-fed network researches at half speed); the old rules: full
+        public float Speed => TestPowered ? 1f : wrecked ? 0f : Heat.On ? Mathf.Clamp01(PowerNow) : PowerNow > 0f ? 1f : 0f;
         [System.NonSerialized] public bool TestPowered; // ResearchTests: a lab with no engine heat around it
         public static int Stock(OreType t) { int n = 0; foreach (var l in All) if (l != null && !l.wrecked) n += l.CountOf(t); return n; }
         public static bool TakeOne(OreType t)

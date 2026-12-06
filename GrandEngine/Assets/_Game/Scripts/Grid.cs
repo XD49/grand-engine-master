@@ -139,6 +139,9 @@ namespace GrandEngine
         public Vector2Int[] foot; // explicit footprint (splitters); null = origin + size
         // C1-4 heat as an amount: the network it is on (Heat.cs), its place in that network's user list, its need (heat_need_<kind>)
         [System.NonSerialized] public Heat.Net heatNet; [System.NonSerialized] public int heatSlot = -1; [System.NonSerialized] public float heatNeed;
+        // C1-4 review: a node's links (live Shafts and Taps in reach, kept as they change), whether it sits in the ring, a flood mark,
+        // and the step it last asked for heat (so a rebuilt network carries its ask)
+        [System.NonSerialized] public List<Building> heatLinks; [System.NonSerialized] public bool heatRing; [System.NonSerialized] public int heatMark, heatAskAt = -1;
 
         public Vector2Int Front => origin + Grid.Dirs[dir];
         public Vector3 Centre => new Vector3(origin.x + (size.x - 1) * 0.5f, 0, origin.y + (size.y - 1) * 0.5f);

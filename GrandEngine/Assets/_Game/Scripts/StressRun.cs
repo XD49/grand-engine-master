@@ -22,6 +22,7 @@ namespace GrandEngine
         StressMap map;
 
         void LateUpdate() { map?.FeedDrain(); } // iron into the lanes, the drains emptied, coal topped up
+        void OnDestroy() { map?.End(); } // C1-4 review: the arms' heat need back
 
         IEnumerator Start()
         {

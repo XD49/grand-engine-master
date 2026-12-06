@@ -204,7 +204,8 @@ namespace GrandEngine
                 if (l == null || l.wrecked || !l.Powered) continue;
                 if (used++ >= cap) break;
                 while (l.units.Count < UnitsPerLab && UnitsStarted < total && l.HasKeysFor(Active, UnitsStarted)) { l.EatKeysFor(Active, UnitsStarted); UnitsStarted++; l.units.Add(0f); }
-                for (int i = l.units.Count - 1; i >= 0; i--) { l.units[i] += dt; if (l.units[i] >= ut) { l.units.RemoveAt(i); UnitsDone++; } }
+                float sp = l.Speed; // C1-4 review: at the heat share
+                for (int i = l.units.Count - 1; i >= 0; i--) { l.units[i] += dt * sp; if (l.units[i] >= ut) { l.units.RemoveAt(i); UnitsDone++; } }
             }
             if (UnitsDone < total) return null;
             var n = Active; Active = null; UnitsStarted = UnitsDone = 0;

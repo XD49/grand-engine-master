@@ -403,7 +403,7 @@ namespace GrandEngine
             // C4 P3 (D3, director 5 Dec): the fast way (an ore in hand + a click at the trays) and the window way (a tap of E at the engine)
             TrayClick(eng, atEngine);
             bool trayTap = atEngine && !Seated && !sealHere && wreck == null && !pile && chest == null && turret == null && !takeOut && !In.FakeHeld.Contains(K.Interact);
-            if (trayTap && Hint == "") Hint = "E: open the trays (tap)"; // the window way; the band shows "E" as the key cap
+            if (trayTap && EngineCore.SmelterOn && Hint == "") Hint = "E: open the trays (tap)"; // the window way; the band shows "E" as the key cap
             if (In.Down(K.Interact)) { eDownT = trayTap ? Time.time : -1f; eFed = false; }
             if (eDownT >= 0f && !In.Held(K.Interact))
             {

@@ -11,8 +11,9 @@ namespace GrandEngine
     //   Each step, per network: made = what its makers can give, asked = what its awake users need (heat_need_<kind>),
     //   share = min(1, made / asked). Every user on it runs at that share; nothing switches off. A user with a need and no
     //   network does not run (the "no heat" mark).
-    // Networks are rebuilt only when a Shaft, a Tap or the ring changes, and only the networks touched. The step costs by networks
-    // and awake users (each awake user adds its need as it ticks), never by Shafts, and makes no garbage.
+    // Networks change only when a Shaft or Tap does, and only round it: a node joining links and merges; a node leaving floods
+    // its kept links only when it may have cut its network (C1-4 review). The step costs by networks and awake users (each awake
+    // user adds its need as it ticks), never by Shafts, and makes no garbage; networks are pooled.
     // heat_amount_on 0, or the old Engine loop on (engine_smelter_on 1), runs the old warm-ring rules in Power.At.
     public static class Heat
     {
@@ -63,43 +64,65 @@ namespace GrandEngine
             public readonly List<Tap> taps = new List<Tap>();
             public readonly List<Building> users = new List<Building>();
             public float made, asked, share;
-            internal float askAcc; internal bool dead;
+            internal float askAcc; internal bool dead, recount;
             public int Id;
         }
         static readonly List<Net> nets = new List<Net>();
         public static IReadOnlyList<Net> Nets => nets;
+        static readonly Stack<Net> pool = new Stack<Net>(); // C1-4 review: networks are reused, a rebuild makes no garbage
         static Net ringNet;
-        public static Net RingNet { get { if (ringNet == null) { ringNet = new Net { ring = true, Id = ++netIds }; nets.Add(ringNet); } return ringNet; } }
+        public static Net RingNet { get { if (ringNet == null) { ringNet = NewNet(); ringNet.ring = true; } return ringNet; } }
         static int netIds;
         public static int Rebuilds, FullRebuilds, NodesFlooded; // proof counters (tests, the stress map)
 
-        static readonly List<Building> added = new List<Building>();      // new nodes, not yet in a network
-        static readonly List<Net> dirty = new List<Net>();                // networks to dissolve and flood again
-        static readonly List<Building> pending = new List<Building>();    // users to (re)place
         static bool full = true; static int kv = -1;
+        static int askNo;   // the step number users ask under (Ask stamps it; a rebuilt network counts its ask from it)
+        static int stamp;   // flood marks
 
         public static bool IsNode(Building b) => b is Tap || b is GroundShaft;
 
         public static void Reset()
         {
-            nets.Clear(); ringNet = null; added.Clear(); dirty.Clear(); pending.Clear(); full = true; kv = -1;
+            foreach (var n in nets) Clean(n);
+            nets.Clear(); ringNet = null; full = true; kv = -1;
         }
 
-        // Grid.Register / Unregister / Wreck / Repair call these
+        static Net NewNet()
+        {
+            var n = pool.Count > 0 ? pool.Pop() : new Net();
+            n.ring = false; n.dead = false; n.recount = true; n.made = n.asked = n.share = n.askAcc = 0f; n.Id = ++netIds;
+            nets.Add(n);
+            return n;
+        }
+        static void Clean(Net n) { n.nodes.Clear(); n.taps.Clear(); n.users.Clear(); n.dead = true; }
+        static void Kill(Net n)
+        {
+            if (n == ringNet) return;
+            Clean(n); nets.Remove(n); pool.Push(n);
+        }
+
+        // Grid.Register / Unregister / Wreck / Repair call these. The networks change at once, and only round the building:
+        // a node joins (and merges) the networks it links to; a node leaving floods only when it may have cut its network in two.
+        // With heat off nothing is kept: the next switch on rebuilds all (a knob flip does too).
         public static void Added(Building b)
         {
-            if (IsNode(b)) added.Add(b);
-            else if (NeedOf(b) > 0f) pending.Add(b);
+            if (!On || full) { full = true; return; }
+            if (IsNode(b)) Join(b);
+            else if (NeedOf(b) > 0f) Place(b, NetFor(b));
         }
         public static void Removed(Building b)
         {
-            if (IsNode(b)) { if (b.heatNet != null) Dirty(b.heatNet); else added.Remove(b); b.heatNet = null; return; }
-            Unplace(b);
-            pending.Remove(b);
+            if (!On || full) { full = true; return; }
+            if (IsNode(b)) Leave(b);
+            else Unplace(b);
         }
-        // a node wrecked or mended: its network floods again (a wrecked Shaft links nothing, a wrecked Tap gives nothing)
-        public static void Changed(Building b) { if (IsNode(b)) { if (b.heatNet != null) Dirty(b.heatNet); else if (!added.Contains(b)) added.Add(b); } }
-        static void Dirty(Net n) { if (!dirty.Contains(n)) dirty.Add(n); }
+        // a node wrecked or mended: a wrecked Shaft links nothing, a wrecked Tap gives nothing
+        public static void Changed(Building b)
+        {
+            if (!IsNode(b)) return;
+            if (!On || full) { full = true; return; }
+            if (b.wrecked) Leave(b); else Join(b);
+        }
 
         static void Unplace(Building u)
         {
@@ -109,14 +132,31 @@ namespace GrandEngine
             {
                 var last = n.users[n.users.Count - 1]; n.users[i] = last; last.heatSlot = i; n.users.RemoveAt(n.users.Count - 1);
             }
+            n.recount = true;
             u.heatNet = null; u.heatSlot = -1;
         }
         static void Place(Building u, Net n)
         {
             u.heatNeed = NeedOf(u);
             if (n == null || u.heatNeed <= 0f) { u.heatNet = null; u.heatSlot = -1; return; }
-            u.heatNet = n; u.heatSlot = n.users.Count; n.users.Add(u);
+            u.heatNet = n; u.heatSlot = n.users.Count; n.users.Add(u); n.recount = true;
             if (n.share > 0f) u.Wake();
+        }
+        static void AddNode(Building b, Net n)
+        {
+            b.heatNet = n; b.heatSlot = n.nodes.Count; n.nodes.Add(b);
+            if (b is Tap t) n.taps.Add(t);
+        }
+        static void RemoveNode(Building b)
+        {
+            var n = b.heatNet; if (n == null) return;
+            int i = b.heatSlot;
+            if (i >= 0 && i < n.nodes.Count && n.nodes[i] == b)
+            {
+                var last = n.nodes[n.nodes.Count - 1]; n.nodes[i] = last; last.heatSlot = i; n.nodes.RemoveAt(n.nodes.Count - 1);
+            }
+            if (b is Tap t) n.taps.Remove(t);
+            b.heatNet = null; b.heatSlot = -1;
         }
 
         // ---- geometry ----
@@ -142,6 +182,8 @@ namespace GrandEngine
         public static bool InRing(Vector2Int t) => RingHeat > 0f && BodyDist(t, t) <= RingM;
         static bool Linked(Vector2Int a, Vector2Int b) => (a - b).sqrMagnitude <= LinkM * LinkM + 1e-3f;
         static bool LiveNode(Building b) => IsNode(b) && !b.wrecked && b.Alive;
+        // two live nodes in reach link, except two Taps (side by side on the Engine they are joined by the ring, not each other)
+        static bool Links(Building a, Building b) => a != b && LiveNode(b) && !(a is Tap && b is Tap) && Linked(a.origin, b.origin);
 
         // the network a user at this footprint joins: the ring first, else the first Shaft whose area its body touches
         static Net NetFor(Building u)
@@ -155,87 +197,221 @@ namespace GrandEngine
             return null;
         }
 
-        // ---- rebuild: only what changed ----
-        static readonly List<Building> flood = new List<Building>();
-        static readonly List<Building> replace = new List<Building>();
+        // a node's links: the live nodes in reach (both = also add itself to theirs: a node joining a built graph)
+        static void FindLinks(Building b, bool both)
+        {
+            if (b.heatLinks == null) b.heatLinks = new List<Building>(8); else b.heatLinks.Clear();
+            int link = Mathf.CeilToInt(LinkM);
+            for (int x = -link; x <= link; x++)
+                for (int y = -link; y <= link; y++)
+                {
+                    var o = Grid.At(b.origin + new Vector2Int(x, y));
+                    if (o == null || !Links(b, o) || o.origin != b.origin + new Vector2Int(x, y)) continue;
+                    b.heatLinks.Add(o);
+                    if (both) { if (o.heatLinks == null) o.heatLinks = new List<Building>(8); o.heatLinks.Add(b); }
+                }
+        }
+        static void DropLinks(Building b)
+        {
+            if (b.heatLinks == null) return;
+            foreach (var o in b.heatLinks) o.heatLinks?.Remove(b);
+            b.heatLinks.Clear();
+        }
+
+        // ---- changes, local ----
+        static readonly List<Building> scratch = new List<Building>(), scratchU = new List<Building>(), seeds = new List<Building>();
+        static readonly List<Net> scratchN = new List<Net>();
         static readonly Queue<Building> q = new Queue<Building>();
+
+        // a live node joins: it links to the nodes in reach and merges their networks (into the ring's, else the biggest)
+        static void Join(Building b)
+        {
+            if (b.heatNet != null || !LiveNode(b)) return;
+            Rebuilds++;
+            FindLinks(b, true);
+            b.heatRing = InRing(b);
+            Net into = b.heatRing ? RingNet : null;
+            scratchN.Clear();
+            foreach (var o in b.heatLinks)
+            {
+                var m = o.heatNet; if (m == null || scratchN.Contains(m)) continue;
+                scratchN.Add(m);
+                if (into == null || (into != ringNet && (m == ringNet || m.nodes.Count > into.nodes.Count))) into = m;
+            }
+            if (into == null) into = NewNet();
+            foreach (var m in scratchN) if (m != into) Merge(m, into);
+            AddNode(b, into); into.recount = true; NodesFlooded++;
+            // the users its area now reaches
+            if (b is GroundShaft)
+            {
+                int r = AreaHalf;
+                for (int x = -r; x <= r; x++)
+                    for (int y = -r; y <= r; y++)
+                    {
+                        var u = Grid.At(b.origin + new Vector2Int(x, y));
+                        if (u != null && !IsNode(u) && u.heatNet == null && u.Alive && NeedOf(u) > 0f) Place(u, NetFor(u));
+                    }
+            }
+        }
+        static void Merge(Net from, Net into)
+        {
+            bool wake = from.share <= 0f && into.share > 0f;
+            foreach (var b in from.nodes) AddNode(b, into);
+            foreach (var u in from.users) { u.heatNet = into; u.heatSlot = into.users.Count; into.users.Add(u); if (wake) u.Wake(); }
+            into.askAcc += from.askAcc; into.recount |= from.recount;
+            from.nodes.Clear(); from.taps.Clear(); from.users.Clear();
+            Kill(from);
+        }
+
+        // a node leaves (removed or wrecked). Its network floods again only if it may be cut: the node had two or more links
+        // (or its network is the ring's), and a flood from one of its links does not reach the others (or the ring). The flood
+        // walks the kept links (no grid lookups) and stops as soon as every link is reached.
+        static void Leave(Building b)
+        {
+            var n = b.heatNet;
+            seeds.Clear(); if (b.heatLinks != null) seeds.AddRange(b.heatLinks);
+            DropLinks(b);
+            if (n == null) return;
+            Rebuilds++;
+            RemoveNode(b);
+            n.recount = true;
+            if (!n.ring && n.nodes.Count == 0)
+            {
+                scratchU.Clear(); scratchU.AddRange(n.users); Kill(n);
+                foreach (var u in scratchU) { u.heatNet = null; u.heatSlot = -1; if (u.Alive) Place(u, NetFor(u)); }
+                return;
+            }
+            bool whole = n.ring ? ReachedFromRing(n) : seeds.Count <= 1 || ReachedFrom(seeds[0]);
+            if (whole)
+            {
+                // still one network: only the users in its area may have lost their cover
+                if (b is GroundShaft) ReplaceUsersNear(b.origin, n);
+                return;
+            }
+            // cut: the nodes no longer joined (to the ring, or to each other) flood into networks of their own
+            if (n.ring)
+            {
+                scratch.Clear(); scratch.AddRange(n.nodes);
+                foreach (var o in scratch) if (o.heatMark != stamp) RemoveNode(o);
+                foreach (var o in scratch) if (o.heatNet == null) FloodNew(o);
+                scratchU.Clear(); scratchU.AddRange(n.users);
+                foreach (var u in scratchU) { Unplace(u); if (u.Alive) Place(u, NetFor(u)); }
+            }
+            else
+            {
+                scratch.Clear(); scratch.AddRange(n.nodes);
+                scratchU.Clear(); scratchU.AddRange(n.users);
+                float was = n.share;
+                foreach (var o in scratch) { o.heatNet = null; o.heatSlot = -1; }
+                Kill(n);
+                foreach (var o in scratch) if (o.heatNet == null) FloodNew(o, was);
+                foreach (var u in scratchU) { u.heatNet = null; u.heatSlot = -1; if (u.Alive) Place(u, NetFor(u)); }
+            }
+        }
+        static void ReplaceUsersNear(Vector2Int at, Net n)
+        {
+            int r = AreaHalf;
+            for (int x = -r; x <= r; x++)
+                for (int y = -r; y <= r; y++)
+                {
+                    var u = Grid.At(at + new Vector2Int(x, y));
+                    if (u == null || IsNode(u) || u.heatNet != n || scratchU.Contains(u)) continue;
+                    scratchU.Add(u);
+                }
+            foreach (var u in scratchU) { Unplace(u); Place(u, NetFor(u)); }
+            scratchU.Clear();
+        }
+        // a flood from one node over the kept links; true when every seed is reached (it stops then)
+        static bool ReachedFrom(Building start)
+        {
+            stamp++; int left = seeds.Count, seen = 1; // start is seeds[0]
+            q.Clear(); q.Enqueue(start); start.heatMark = stamp;
+            while (q.Count > 0)
+            {
+                var b = q.Dequeue(); NodesFlooded++;
+                foreach (var o in b.heatLinks)
+                {
+                    if (o.heatMark == stamp) continue;
+                    o.heatMark = stamp; q.Enqueue(o);
+                    if (seeds.Contains(o) && ++seen >= left) { q.Clear(); return true; }
+                }
+            }
+            return seen >= left;
+        }
+        // the ring's network: a flood from every node in the ring must reach every seed (it runs to the end when one is cut,
+        // so the marks then say which nodes are still joined)
+        static bool ReachedFromRing(Net n)
+        {
+            stamp++; q.Clear();
+            foreach (var o in n.nodes) if (o.heatRing) { o.heatMark = stamp; q.Enqueue(o); }
+            int left = 0; foreach (var s in seeds) if (s.heatNet == n && s.heatMark != stamp) left++;
+            if (left == 0) return true;
+            int seen = 0;
+            while (q.Count > 0)
+            {
+                var b = q.Dequeue(); NodesFlooded++;
+                foreach (var o in b.heatLinks)
+                {
+                    if (o.heatMark == stamp) continue;
+                    o.heatMark = stamp; q.Enqueue(o);
+                    if (seeds.Contains(o)) seen++;
+                }
+            }
+            return seen >= left;
+        }
+        // one connected set of nodes not yet in a network; it is the ring's network when any of them sits in the ring
+        static readonly List<Building> got = new List<Building>();
+        static void FloodNew(Building start, float share = 0f)
+        {
+            got.Clear(); q.Clear(); q.Enqueue(start); stamp++; start.heatMark = stamp;
+            bool ring = false;
+            while (q.Count > 0)
+            {
+                var b = q.Dequeue(); got.Add(b); NodesFlooded++;
+                if (b.heatRing) ring = true;
+                foreach (var o in b.heatLinks)
+                {
+                    if (o.heatMark == stamp || o.heatNet != null) { if (o.heatNet == ringNet && ringNet != null) ring = true; continue; }
+                    o.heatMark = stamp; q.Enqueue(o);
+                }
+            }
+            var into = ring ? RingNet : NewNet();
+            if (!ring) into.share = share; // a cut piece starts at the share it had: no step at full share before it counts its ask
+            foreach (var b in got) AddNode(b, into);
+            into.recount = true;
+        }
+
+        // ---- the knobs that shape the networks: only these force a full rebuild (C1-4 review: not every slider move) ----
+        static readonly float[] sig = new float[18], sigNew = new float[18];
+        static bool KnobsMoved()
+        {
+            sigNew[0] = RingHeat; sigNew[1] = RingM; sigNew[2] = LinkM; sigNew[3] = AreaHalf; sigNew[4] = EngineCore.Half;
+            sigNew[5] = nDrill.V; sigNew[6] = nBigDrill.V; sigNew[7] = nFitter.V; sigNew[8] = nLab.V; sigNew[9] = nArm.V; sigNew[10] = nBurnerDrill.V;
+            sigNew[11] = nSmelter.V; sigNew[12] = nBelt.V; sigNew[13] = nChest.V; sigNew[14] = nForge.V; sigNew[15] = nTurret.V; sigNew[16] = nBurnerArm.V;
+            sigNew[17] = kOn.V;
+            bool moved = false;
+            for (int i = 0; i < sig.Length; i++) if (sig[i] != sigNew[i]) { moved = true; sig[i] = sigNew[i]; }
+            return moved;
+        }
+
         public static void Ensure()
         {
-            if (kv != Knobs.Version) { kv = Knobs.Version; full = true; } // a ring, link or need knob may have moved
-            if (full) { Full(); return; }
-            if (added.Count == 0 && dirty.Count == 0 && pending.Count == 0) return; // nothing changed: no cost
-            Rebuilds++;
-            flood.Clear(); replace.Clear();
-            int link = Mathf.CeilToInt(LinkM), r = AreaHalf;
-            // a new node joins (and may merge) the networks round it: those flood again too
-            foreach (var b in added)
-            {
-                if (!b.Alive) continue;
-                for (int x = -link; x <= link; x++)
-                    for (int y = -link; y <= link; y++)
-                    {
-                        var o = Grid.At(b.origin + new Vector2Int(x, y));
-                        if (o != null && o != b && LiveNode(o) && o.heatNet != null && Linked(o.origin, b.origin)) Dirty(o.heatNet);
-                    }
-                if (InRing(b)) Dirty(RingNet);
-                flood.Add(b);
-                // the users its area now reaches
-                for (int x = -r; x <= r; x++)
-                    for (int y = -r; y <= r; y++) { var u = Grid.At(b.origin + new Vector2Int(x, y)); if (u != null && !IsNode(u) && u.heatNet == null) replace.Add(u); }
-            }
-            added.Clear();
-            foreach (var n in dirty)
-            {
-                foreach (var b in n.nodes) { b.heatNet = null; flood.Add(b); }
-                foreach (var u in n.users) { u.heatNet = null; u.heatSlot = -1; replace.Add(u); }
-                n.nodes.Clear(); n.taps.Clear(); n.users.Clear();
-                if (n != ringNet) { n.dead = true; nets.Remove(n); }
-            }
-            dirty.Clear();
-            foreach (var b in flood) if (b.heatNet == null && LiveNode(b)) Flood(b);
-            foreach (var u in pending) if (u.Alive) replace.Add(u);
-            pending.Clear();
-            foreach (var u in replace) if (u.Alive && u.heatNet == null) Place(u, NetFor(u));
+            if (kv != Knobs.Version) { kv = Knobs.Version; if (KnobsMoved()) full = true; }
+            if (full) Full();
         }
 
         static void Full()
         {
             full = false; FullRebuilds++;
-            foreach (var n in nets) { n.dead = true; n.nodes.Clear(); n.taps.Clear(); n.users.Clear(); }
-            nets.Clear(); ringNet = null; added.Clear(); dirty.Clear(); pending.Clear();
+            KnobsMoved();
+            foreach (var n in nets) { Clean(n); if (n != ringNet) pool.Push(n); }
+            nets.Clear(); ringNet = null;
             _ = RingNet;
             var all = Grid.all;
-            for (int i = 0; i < all.Count; i++) { var b = all[i]; b.heatNet = null; b.heatSlot = -1; }
-            for (int i = 0; i < all.Count; i++) { var b = all[i]; if (LiveNode(b) && b.heatNet == null) Flood(b); }
+            for (int i = 0; i < all.Count; i++) { var b = all[i]; b.heatNet = null; b.heatSlot = -1; b.heatLinks?.Clear(); }
+            for (int i = 0; i < all.Count; i++) { var b = all[i]; if (LiveNode(b)) { FindLinks(b, false); b.heatRing = InRing(b); } }
+            for (int i = 0; i < all.Count; i++) { var b = all[i]; if (LiveNode(b) && b.heatNet == null) FloodNew(b); }
             for (int i = 0; i < all.Count; i++) { var b = all[i]; if (!IsNode(b) && NeedOf(b) > 0f) Place(b, NetFor(b)); }
-        }
-
-        // one connected set of nodes; it is the ring's network when any of them sits in the ring
-        static void Flood(Building start)
-        {
-            int link = Mathf.CeilToInt(LinkM);
-            var n = new Net { Id = ++netIds };
-            bool ring = false;
-            q.Clear(); q.Enqueue(start); start.heatNet = n;
-            var got = new List<Building>(); // rebuilds only (never per step)
-            while (q.Count > 0)
-            {
-                var b = q.Dequeue(); got.Add(b); NodesFlooded++;
-                if (InRing(b)) ring = true;
-                for (int x = -link; x <= link; x++)
-                    for (int y = -link; y <= link; y++)
-                    {
-                        var o = Grid.At(b.origin + new Vector2Int(x, y));
-                        if (o == null || o == b || !LiveNode(o) || o.heatNet == n || !Linked(o.origin, b.origin)) continue;
-                        // a Tap links only through a Shaft (two Taps side by side on the Engine are joined by the ring, not each other)
-                        if (o is Tap && b is Tap) continue;
-                        if (o.heatNet != null && o.heatNet != n) { if (o.heatNet == ringNet) ring = true; continue; }
-                        o.heatNet = n; q.Enqueue(o);
-                    }
-            }
-            var into = ring ? RingNet : n;
-            if (!ring) nets.Add(n);
-            foreach (var b in got) { b.heatNet = into; into.nodes.Add(b); if (b is Tap t) into.taps.Add(t); }
         }
 
         // ---- the step ----
@@ -247,6 +423,12 @@ namespace GrandEngine
             for (int i = 0; i < nets.Count; i++)
             {
                 var n = nets[i];
+                if (n.recount)
+                {
+                    // a network that changed counts its ask again from its users (those that asked since the last step)
+                    float a = 0f; for (int k = 0; k < n.users.Count; k++) { var u = n.users[k]; if (u.heatAskAt == askNo) a += u.heatNeed; }
+                    n.askAcc = a; n.recount = false;
+                }
                 n.asked = n.askAcc; n.askAcc = 0f;
                 float made = n.ring ? ringHeat : 0f; int giving = 0;
                 for (int k = 0; k < n.taps.Count; k++) if (n.taps[k].CanGive) { made += tapHeat; giving++; }
@@ -259,9 +441,10 @@ namespace GrandEngine
                 for (int k = 0; k < n.taps.Count; k++) { var t = n.taps[k]; t.Give(t.CanGive ? each : 0f, dt); }
                 if (was <= 0f && n.share > 0f) for (int k = 0; k < n.users.Count; k++) n.users[k].Wake(); // heat back: the users run again
             }
+            askNo++;
         }
         // an awake user ticks: it asks for its need this step
-        public static void Ask(Building b) { var n = b.heatNet; if (n != null) n.askAcc += b.heatNeed; }
+        public static void Ask(Building b) { b.heatAskAt = askNo; var n = b.heatNet; if (n != null) n.askAcc += b.heatNeed; }
 
         // Power.At with heat on: what share this building runs at
         public static float At(Building b)

@@ -26,6 +26,9 @@ namespace GrandEngine
         public readonly List<Vector2Int> blocks = new List<Vector2Int>(); // each block's corner
         public int machines, chests, filled;
         public float size;
+        float armNeedWas = -1f;
+        // C1-4 review: the stress run is over: the arms' heat need goes back to what it was
+        public void End() { if (armNeedWas >= 0f) { Knobs.Set("heat_need_arm", armNeedWas); armNeedWas = -1f; } }
 
         // the size: "-stressSize N" on the command line, else the knob
         public static float Size()
@@ -38,7 +41,8 @@ namespace GrandEngine
         public static StressMap Build(float size)
         {
             var m = new StressMap { size = size };
-            Knobs.Set("heat_need_arm", 0f); // C1-4: see the note at the top
+            m.armNeedWas = Knobs.Get("heat_need_arm", 1.3f);
+            Knobs.Set("heat_need_arm", 0f); // C1-4: see the note at the top; End() puts it back
             int n = Mathf.Max(1, Mathf.RoundToInt(size));
             // slots in a grid round the Engine, nearest first
             var slots = new List<Vector2Int>();

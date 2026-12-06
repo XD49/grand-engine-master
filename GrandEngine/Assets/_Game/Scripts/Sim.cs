@@ -75,7 +75,7 @@ namespace GrandEngine
                 var b = list[i];
                 if (b.wrecked) continue;
                 if (sleep && b.asleep) { Slept++; continue; }
-                if (ask && b.heatNet != null) b.heatNet.askAcc += b.heatNeed; // C1-4: an awake user asks for its need
+                if (ask && b.heatNeed > 0f) Heat.Ask(b); // C1-4: an awake user asks for its need (stamped, so a rebuilt network keeps its ask)
                 b.Tick(heat ? dt * b.PowerNow : dt); n++; // day 9: Power.At once per building per tick
             }
             TickedLastStep = n; Ticked += n;
