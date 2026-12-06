@@ -2,10 +2,19 @@
 
 Branch `coder1/m1v2-del1`, from main 0f1cf716. Job: "Deleting the old code" → DEL-1 in `reports/Lead - M1 v2 jobs.md`, with the Lead's scope call A (cut only the bot's calls into what is deleted; keep the rev sim and meltdown; anything tangled into the rev sim stays and is listed as a question).
 
+## Lead review fixes (second push)
+
+- **Tests restored** (9, in `Editor/Tests/SmelterTests.cs`, same GUID as main): live code with the Engine only as a fixture: `PackCap_MixedTake`, `Put_NeedsReach`, `CraftClip_Command`; the rev sim driven directly (`Run` ticks `EngineCore.I.SimTick(Sim.Dt)` instead of `Sim.Step`): `Ladder_PctAndTimer`, `Melt_LosesLoad_CoolsRevs_StageRunsOn`, `Stress_PerfectFree_WallCosts_Bleeds`, `PastWall_CountResets_AtTheWall`, `PastWall_TimerCap_HardMelt`; and `SiphonOre_TakesOnlyHopperOre_NoDebt` (its `Owed` line dropped: the debt is gone). All pass.
+- **M2 gap**: none of the named tests needed the deleted loop. Still removed (they test trays, take-back, crank, tutorial, cold timer / warm-ring feed, the old stage feed): `TakeBack_NoFarm`, `TakeBack_DebtRunsOut`, `Tutorial_HandInAfterTakeBack`, `Hud_RingStates`, `ColdTimer_ClingDrainsFaster`, `Cold_HurtsOutsideTheRing`, `WarmRing_*` (5), `Hud_AtLeverOnly`, `Cycle_Ship_Refuse_Smelt_Cold_Crank`, `M1_11_TutorialStart`, `Stage_EndsOnTheShip_PastQuota_WhileRunning`.
+- **How M2 re-attaches the rev sim**: put `EngineCore.I?.SimTick(Dt)` back at the top of `Sim.Step` and make `CmdEngine.ApplyEngine` call `ApplyRev(c, e)` again (one line each).
+- **Rhythm hand mining restored**: `readyAt` / `noRoll` / `RhythmStrike(Deposit)` in Engineer.cs and the 6 knob rows (`mine_rhythm`, `mine_sweet_s`, `mine_twin_odds`, `mine_surge_odds`, `mine_surge_n`, `mine_offbeat_s`) are byte-for-byte main. It is dormant: its only caller was the old-vein `dep` block in `Act()` (`Deposit.Nearest` + `Tutorial.CanMine`), which I did NOT bring back. To use it on the patches, `RhythmStrike` needs a tile + ore type in place of the `Deposit` (it reads `dep.transform.position` and `dep.type` for the surge column only).
+- **Player text**: `HudV1.ColdPrompt` is now empty (and `Hud` skips an empty prompt), HudBurn's "ore in the trays / coal" part cut, Hud's "No ore in the hopper" line is empty, the 3 `Engine capacity I-III` nodes removed from `Tech.Builtin` (techs.csv never listed them, so the window never showed them; the dangling `capacity2` reqs on `sockets2` / `tolerance1` are dropped by `Pacing.LoadTechs`).
+- **Leftovers**: Builder passes `null` to `Check` (no `dep` local); EngineCore's `owed` / `owedT` / `OwedTick` / `Owed()` / `LastFree` gone (nothing writes a debt any more); `Cmds.Remove` clears `deposit.drill` for the old `Drill` again (as on main).
+
 ## Checks
 
 - Compile: clean (no errors).
-- EditMode: **193 total / 192 pass / 0 fail / 1 skip** (the known `PlayerText_HasNoCasinoWords` skip). Before: 223 / 222 / 1. **30 tests removed**:
+- EditMode (after the review fixes): **202 total / 201 pass / 0 fail / 1 skip**. First push: 193 / 192 / 0 / 1 (the known `PlayerText_HasNoCasinoWords` skip). Before: 223 / 222 / 1. **21 tests removed** in the end (30 at first, 9 restored):
   - `SmelterTests.cs`, whole file (24): the old smelting loop (trays, take-back, crank, stages, cold, freeze, tutorial steps, old veins). Sim.Step no longer ticks the loop, so none of them can run.
   - `OrePatchTests`: 3 knob/crossing tests (`EngineLoopOn_KeepsTheOldSpots_EvenWithPatchesOn`, `NoCrossing_WhilePatchesAreOn`, `KnobAt0_KeepsTheOldSpots`).
   - `RuleTests`: 1 (`IntegrityZero_StopsDrillAndBelt_MendRunsThemAgain`, the old dark rule).
@@ -15,7 +24,7 @@ Branch `coder1/m1v2-del1`, from main 0f1cf716. Job: "Deleting the old code" → 
 
 ## Lines
 
-`git diff --shortstat fc7cc5db` (code only, my files): 49 files changed, 87 insertions, 2603 deletions.
+`git diff --shortstat fc7cc5db -- GrandEngine` after the review fixes: 49 files changed, 96 insertions, 2588 deletions (first push: 87 / 2603). The table below is the first push.
 
 | File | removed | added |
 |---|---|---|
@@ -69,8 +78,8 @@ Branch `coder1/m1v2-del1`, from main 0f1cf716. Job: "Deleting the old code" → 
 2. **Coder 2's files read these, so they stay**: `Deposit` class (Fight, FightGym), the old `Drill` class (Raider), `Shift.I` / `Shift.EngineDark()` (Fight, StrikeCall; the method is now empty), `EngineCore.SiphonOre/SiphonOreLeft` (Raider), `Power.Radius/HalfWidth/HeatS` and the warm-ring sim behind them (Fight, Raider, the frost shader), `Tutorial` stub (FightGym), `Layout.OreOn` (Fight.EdgeFar).
 3. `heat_amount_on 0` now means "every building runs at full" (no old ring rules to fall back to). Keep the knob?
 4. `Layout.TraysOn` geometry, trays modules, LeverStand, EngineView, Rev* files: Engine body and view, kept.
-5. `Builder.ColdSays/IsCold` and `HudV1.ColdPrompt` text ("Load the trays...") still exist; they belong to the rev/cold side, left for M2.
-6. EngineSmelter's "feed ore into the trays" pause text and HudBurn's "ore in the trays" line are in code that no longer runs in M1 (SimTick not called); left.
+5. `Builder.ColdSays/IsCold` still exist (rev/cold side, left for M2); the `ColdPrompt` text is now empty.
+6. EngineSmelter's "feed ore into the trays" pause text is in code that no longer runs in M1 (SimTick not called); left.
 
 ## Every place still naming EngineCore (73 files, count per file)
 

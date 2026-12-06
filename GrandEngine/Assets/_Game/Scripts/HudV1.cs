@@ -49,7 +49,7 @@ namespace GrandEngine
         public static bool DebugOn; // (not "Debug": that would hide UnityEngine.Debug in the Hud partials) F12: the old numbers (integrity, field, value, milestones, floor, Noise, XP)
         float pickT = -9f; int pickKind = -1; // the hotbar item name, 1.5 s after a pick
         float statusT; string statusText = ""; float coldPromptT;
-        public const string ColdPrompt = "Load the trays, then light the engine at the Pulpit";
+        public const string ColdPrompt = ""; // DEL-1 review: the old tray text is gone (the Engine does not smelt in M1)
         float hotbarK = 1f; // the hotbar slides down and fades in fight and burn
         // 12-06 UI bug fix: hidden in a fight or at the lever, not just because the smelter is lit
         public static bool HotbarHidden => (EngineCore.I && EngineCore.I.AtLever) || Fight.On;

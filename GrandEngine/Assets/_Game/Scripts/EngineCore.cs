@@ -85,19 +85,6 @@ namespace GrandEngine
         }
         public float StarveIn => Count * Tune.BurnEat - eatT; // seconds until the chamber runs dry, with no more feed
         int seen; float eatT;
-        // C4 P3b: a take-back leaves a debt per ore: the next one of that ore in (any way) is fuel only, no value, heat or combo
-        // credit, so put -> take back -> put gives what one put gave. LastFree: the last Add paid a debt (no hand_in either).
-        readonly int[] owed = new int[Ore.All.Length];
-        public bool LastFree { get; private set; }
-        // Lead review fix 1: the smelter never ends a run, so there a debt runs out takeback_debt_s after the last take-back of
-        // that ore (put it back inside that time: no new credit; keep it longer: the next one in counts again)
-        readonly float[] owedT = new float[Ore.All.Length];
-        void OwedTick(float dt)
-        {
-            for (int i = 0; i < owed.Length; i++)
-                if (owed[i] > 0 && (owedT[i] -= dt) <= 0f) owed[i] = 0;
-        }
-        public int Owed(OreType t) => owed[(int)t];
 
         public readonly ComboLine Combos = new ComboLine();
         public EngineFire fire => View != null ? View.fire : null;
@@ -571,8 +558,6 @@ namespace GrandEngine
 
         void Add(OreType t, bool hand)
         {
-            LastFree = owed[(int)t] > 0;
-            if (LastFree) { owed[(int)t]--; Store(t); Fuel += Ore.Value(t); return; } // C4 P3b: it came back; its credit was given already
             if (Running) { if (hand) handFed++; else beltItems++; }
             Store(t);
             Fuel += Ore.Value(t);
@@ -795,7 +780,6 @@ namespace GrandEngine
             Fuel = 0;
             seen = 0; eatT = 0; handItems = 0;
             forgeIn[0] = forgeIn[1] = forgeIn[2] = 0;
-            System.Array.Clear(owed, 0, owed.Length);
             Pushes = 0; Steps = 0; mendIn = 0; spooling = false; queuedShift = -1;
             Heat = Tune.HeatIdle;
             Sockets = 0; // catalysts are used up by the burn
@@ -819,7 +803,6 @@ namespace GrandEngine
             GameState.BestPerMinute = Mathf.Max(GameState.BestPerMinute, GameState.ValuePerMinute);
             if (Continuous)
             {
-                OwedTick(dt);
                 if (!Running) return;
                 if (spooling && State == EngineState.Burning)
                 {

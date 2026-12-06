@@ -404,6 +404,41 @@ namespace GrandEngine
             }
         }
 
+        // First-10 trial, mine_rhythm (Systems 2026-12-02). Holding E strikes plainly each time the pick is ready (1 ore).
+        // A fresh tap within mine_sweet_s of ready is the sweet spot: twin 1 in 6 (2 ore), surge 1 in 30 (mine_surge_n ore + a glint).
+        // A late tap is plain. An early tap is off-beat: the pick staggers, ready slips mine_offbeat_s, and the next strike can't roll.
+        float readyAt; bool noRoll;
+        int RhythmStrike(Deposit dep)
+        {
+            float now = Time.time, mt = GameState.MineTime;
+            bool press = In.Down(K.Interact);
+            mineProgress = Mathf.Clamp01(1f - (readyAt - now) / mt);
+            if (press && now < readyAt)
+            {
+                readyAt += Knobs.Get("mine_offbeat_s", 0.2f); noRoll = true;
+                body.localPosition = new Vector3(0.08f, -0.04f, 0); IsoCamera.Kick(0.03f);
+                Telemetry.Log("mine_strike", "kind", "offbeat");
+                return 0;
+            }
+            if (!press && now < readyAt) return 0;
+            int got = 1; string kind = press ? "tap" : "hold";
+            if (press && now - readyAt <= Knobs.Get("mine_sweet_s", 0.25f) && !noRoll)
+            {
+                float r = Random.value, so = Knobs.Get("mine_surge_odds", 1f / 30f), to = Knobs.Get("mine_twin_odds", 1f / 6f);
+                kind = "sweet";
+                if (r < so)
+                {
+                    got = Knobs.GetI("mine_surge_n", 5); kind = "surge";
+                    SurgeColumn.Make(dep.transform.position, Ore.Color(dep.type)); Sfx.Surge(false); IsoCamera.Kick(0.45f);
+                }
+                else if (r < so + to) { got = 2; kind = "twin"; Sfx.Klink(1.25f, true); }
+                else Sfx.Klink(1f, false);
+            }
+            else Sfx.Klink(1f, false);
+            noRoll = false; readyAt = now + mt;
+            Telemetry.Log("mine_strike", "kind", kind, "n", got);
+            return got;
+        }
 
         // Recode sign-off (office brief 12e item 1): the carry is sim data. C6 (director 4 Dec, C4 P2): no ore cubes on the back any
         // more (only the first 18 were drawn, so it misled); the pack window and the hotbar counts show the real numbers.

@@ -121,7 +121,7 @@ namespace GrandEngine
                 if (en.MineProgress > 0) prog = en.MineProgress;
                 if (en.ShipHold > 0) { prog = en.ShipHold; pc = CEmber; }
                 if (string.IsNullOrEmpty(prompt) && AltPrompt != null) prompt = AltPrompt;
-                if (coldPromptT > 0f) prompt = ColdPrompt; // ui-too-cold: 4 s, once, before the first fire
+                if (coldPromptT > 0f && !string.IsNullOrEmpty(ColdPrompt)) prompt = ColdPrompt; // ui-too-cold: 4 s, once, before the first fire
                 PromptBand(prompt, prog, pc, s, W);
             }
             if (b.on && !WindowOpen) BuildLabel(b, s); else RefusalCentre(s, W, H); // M1 v2: a refusal always shows somewhere
@@ -215,7 +215,7 @@ namespace GrandEngine
                 if (Tune.Combos) GUI.Label(new Rect(x, y, 640 * s, 50 * s), $"Fuel {r.fuel:0} x variety {r.variety:0.0} x overdrive {r.mult:0.#}" + (r.catMult != 1f ? $" x charges {r.catMult:0.00}" : "") + (r.redline ? " x REDLINE 1.3" : "") + $" = {r.payout:N0}", small);
                 else GUI.Label(new Rect(x, y, 640 * s, 50 * s), r.forged > 0
                     ? $"{r.oreIn} ore x overdrive {r.mult:0.##} x yield {GameState.ForgeYield:0.0#}" + (r.fireTier > 0 ? $" x {ComboLine.TierName(r.fireTier).ToLower()} {Tune.FireYield[r.fireTier]:0.##}" : "") + (r.hot > 0 ? $" x hot {1f + EngineTree.HotStep * r.hot:0.00}" : "") + $" = {r.forged} bars (+{r.batchValue:N0} to the stage), smelting in ~{r.batchSecs:0}s\nBest perfect streak {r.bestPerfect}"
-                    : "No ore in the hopper: the coal burned for nothing. Load ore to smelt bars (bars fill the quota).", small);
+                    : "", small); // DEL-1 review: the old hopper text is gone
                 y += 50 * s;
                 if (Tune.Combos) GUI.Label(new Rect(x, y - 24 * s, 640 * s, 26 * s), $"Combos {r.combos}, best fire streak {r.bestStreak}, combo bonus +{r.comboBonus:0} fuel (inside the fuel above)", small);
                 GUI.Label(new Rect(x, y, 640 * s, 26 * s), $"Pushes {r.steps.Count}.   {r.endOdds * 100:0}% of the way to the limit" + (r.redline ? "  (60%+ = Redline)" : "") + (r.embers > 0 ? $"   Ember shards +{r.embers}" : "   No embers (clean shifts in the red give them)") + (r.mended > 0 ? $"   mended +{r.mended:0.#}%" : ""), small);

@@ -212,7 +212,7 @@ namespace GrandEngine
             var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(20 * s), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             bool cold = e.NeedsCrank;
             string t = cold ? "COLD"
-                : e.StageLine + (e.SmeltPause != "" ? "   " + e.SmeltPause : $"   ~{e.BarsPerMinNow:0} bars/min   {e.ForgeIn} ore in the trays   coal {e.Count}");
+                : e.StageLine + (e.SmeltPause != "" ? "   " + e.SmeltPause : $"   ~{e.BarsPerMinNow:0} bars/min");
             if (e.MeltCool > 0f) t += $"   NO REVS {e.MeltCool:0}s";
             st.normal.textColor = cold ? new Color(0.6f, 0.8f, 1f) : e.SmeltPause != "" ? new Color(1f, 0.6f, 0.3f) : e.Stage == SmeltStage.Bonus ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 0.8f, 0.6f);
             var r = new Rect(W / 2f - 420 * s, H * 0.62f, 840 * s, 30 * s);

@@ -102,17 +102,16 @@ namespace GrandEngine
             ShowSlots(sel == BKind.Arm || sel == BKind.Rack ? sel : (BKind?)null);
             if (!hasGround || overUi || eng == null || eng.Dead) { ghost.gameObject.SetActive(false); return; }
 
-            Deposit dep = null; // DEL-1: no old ore spots (the patches are the only ore)
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
             var origin = sel == BKind.Turret || drill ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile; // a 2x2 turret / burner drill centres on the cursor
-            string why = Check(sel, origin, dep, eng.transform.position, dir, lastBelt);
+            string why = Check(sel, origin, null, eng.transform.position, dir, lastBelt);
             Status = why ?? "";
             ShowGhost(origin, why == null, IsCold(why));
             previewOn = sel == BKind.Shaft; previewAt = origin;
 
             if (In.RightHeld) { Remove(tile); last = null; return; }
             // v7.2: clicking a chest, drill, inserter or the engine opens its window, even in build mode
-            if (In.LeftDown && last == null && Hud.Openable(Grid.At(tile)) && !(drill && dep)) { Hud.OpenWindow(Grid.At(tile)); return; }
+            if (In.LeftDown && last == null && Hud.Openable(Grid.At(tile))) { Hud.OpenWindow(Grid.At(tile)); return; }
 
             if (In.LeftHeld)
             {

@@ -264,6 +264,7 @@ namespace GrandEngine
                 GameState.Stock[(int)b.kind]++; // wrecks are scrap
                 foreach (var o in b.Drain()) en.Add(o);
             }
+            if (b is Drill d) { d.deposit.drill = null; GameState.Catalysts += d.TakeCharges(); }
             Telemetry.Placed(b.kind, c.tile, false);
             Grid.Remove(b);
             return Done();
