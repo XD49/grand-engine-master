@@ -1,6 +1,7 @@
 knob,value,what it does
 research_cost,1,"Multiplies every tech's part cost (rounded, at least 1 of each part)"
 research_time,1,Multiplies every tech's research time
+hud_frost_a,0.6,"Lean HUD build sheet v01: the frozen screen-edge frost opacity (the vignette stretched to the screen)"
 research_needs_lab_after_unlock,1,"B1b: 1 = once the labs research is done, research needs a powered Lab (before that it runs by hand); 0 = never"
 quota,1,Multiplies the ore each stage wants shipped
 threat,1,Multiplies raid and breach size
@@ -835,4 +836,3 @@ fight_siphon_corner_m,1.6,"M1-08 Siphon: full sack + the Master this close on it
 fight_hitstop_flash_gap_s,0.33,"M1-08 / Lead: the hit-stop flash cannot restart within this many s (at most ~3 a second, no strobe)"
 fight_siphon_kneel,1,"M1-08b Siphon (PROPOSED for Systems; Lead call on lead-enemy-attacks-v01): 1 = kneels once per raid at the warm edge of a running Engine; 0 = off"
 fight_siphon_kneel_s,5,"M1-08b Siphon (PROPOSED for Systems): how long the kneel lasts (s); it can be shot meanwhile, a hit does not break it"
-hud_frost_a,0.6,"Lean HUD build sheet v01: the frozen screen-edge frost opacity (the vignette stretched to the screen)"
