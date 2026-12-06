@@ -815,6 +815,7 @@ rev_ship_arc_r,60,"UI revving screen: ship-hold arc radius round the HEAT gauge 
 rev_ship_arc_w,12,"UI revving screen: ship-hold arc width (px at 960 high)"
 fight_hitstop_kick,0.12,"M0-3: the hit stop camera punch (view only)"
 fight_hitstop_flash,0.18,"M0-3: the hit stop white flash alpha at its start (view only; 0 = off)"
+snd_build_a_db,0,"M1 build set A: trim on top of the README 0.20 (dB; place, deny, remove)"
 fight_kindler_cling,1,"M1-08 Kindler: 1 = the leap lands and clings (lead-enemy-attacks-v01); 0 = the old Glowplug pounce (fight_hunter_pounce_dmg + knock)"
 fight_kindler_crouch_s,0.6,"M1-08 Kindler: the crouch warning before the leap (the lock: 0.6 s); replaces hunter_pounce_tell_s"
 fight_kindler_leap_dmg,8,"M1-08 Kindler: damage when the leap lands and it clings (PROPOSED, Systems tunes)"

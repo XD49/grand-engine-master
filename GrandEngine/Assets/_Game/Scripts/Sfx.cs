@@ -106,6 +106,33 @@ namespace GrandEngine
         public static void Place() { Init(); Play(place, 0.6f, Random.Range(0.95f, 1.05f)); }
         // a refused build (too cold): a dull clunk, the place sound pitched well down (placeholder until Sound makes one)
         public static void Deny() { Init(); Play(place, 0.55f, 0.5f); }
+        // Build set A (M1Set README, director's pick 12-06): 2D, factory group, baked at -14 dB, play at 0.20. Place by the part's
+        // footprint (1 tile small, up to 4 mid, more big). A missing clip falls back to the old synth cue. Volume scale like set B
+        // (1.0 = the ignition rumble, no Sfx.Volume); only the fight duck applies, plus snd_build_a_db to trim it by ear.
+        static AudioClip[] buildA; static bool loadedA;
+        static AudioClip BuildA(int i)
+        {
+            if (!loadedA) { loadedA = true; buildA = new AudioClip[5]; string[] n = { "place_small", "place_mid", "place_big", "deny", "remove" }; for (int k = 0; k < 5; k++) buildA[k] = Resources.Load<AudioClip>("Sfx_engine/build_a_" + n[k]); }
+            return buildA[i];
+        }
+        static float BuildAVol => 0.20f * Mathf.Pow(10f, Knobs.Get("snd_build_a_db", 0f) / 20f)
+            * (SoundSet.NewMix && (Fight.On || Fight.RaidLive) ? Mathf.Pow(10f, Knobs.Get("snd_fight_duck_db", -8f) / 20f) : 1f);
+        static void PlayA(AudioClip c, float pitch)
+        {
+            if (!c || Volume <= 0 || pool == null) return;
+            var s = pool[next]; next = (next + 1) % pool.Length;
+            s.pitch = pitch; s.volume = Mathf.Clamp01(BuildAVol / (DraftOne.On ? DraftOne.CueLvl : 1f));
+            s.clip = c; s.Play();
+            LoudLog.Track(s, SoundSet.Grp.Factory);
+        }
+        public static void BuildPlace(Vector2Int size)
+        {
+            Init(); int area = Mathf.Max(1, size.x * size.y);
+            var c = BuildA(area <= 1 ? 0 : area <= 4 ? 1 : 2);
+            if (c) PlayA(c, Random.Range(0.98f, 1.02f)); else Place();
+        }
+        public static void BuildDeny() { Init(); var c = BuildA(3); if (c) PlayA(c, 1f); else Deny(); }
+        public static void BuildRemove() { Init(); var c = BuildA(4); if (c) PlayA(c, Random.Range(0.98f, 1.02f)); else Place(); }
         public static void Craft() { Init(); Play(craft, 0.5f, Random.Range(0.97f, 1.03f)); }
         // v8: a drill's klink (its own note), brighter on a twin; the surge's spark shower
         static float klinkT; static int klinkN;
