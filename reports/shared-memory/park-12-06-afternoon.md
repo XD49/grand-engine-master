@@ -22,3 +22,4 @@ metadata:
 - 14:10 update: coder2/push-drill MERGED to main (b3cb8440; main head 9700492e+). Combined build (push-drill + Omens cut) NOT yet compiled/tested: Playtester (PC1) asked for a confirm run; if it fails, revert the merge. Coder 2 has 3 Gym findings to fix after M1-P1. Bot meltdown at 1.0 min on main (first charge, load lost): give to Coder 1 on resume.
 - 14:15 update: board card ui-rev-screen-v02 is OPEN (revving screen v02: band / reaction / perfect reward; also asks his meaning of 'bonus red'). Read its answer first on resume and relay to UI + Coder 1. Board live version 1796540846-ef37.
 - 14:20 update: Sound's card snd-m1-picks is also OPEN on the board (8 clips; relay his picks to Sound, then Coder import). Board live version 1796540926-0796; 2 open cards.
+- 14:25 update: PC1 confirm QA on main 9700492e PASSED (tests 71/0, tutorial, bot 20, Gym drill); the push-drill merge stands, no revert needed.
