@@ -9,7 +9,7 @@ namespace GrandEngine
     public partial class Hud
     {
         public static Building Open;
-        public static bool Openable(Building b) => b is Chest || b is Drill || b is Inserter || b is EngineDock || b is Lab;
+        public static bool Openable(Building b) => b is Chest || b is Drill || b is Inserter || b is EngineDock || b is Lab || b is Smelter;
         public static void OpenWindow(Building b)
         {
             Open = b; InvOpen = TechOpen = false; Book = null;
@@ -22,7 +22,7 @@ namespace GrandEngine
         static string KindName(Building b) => b is EngineDock ? "THE GRAND ENGINE" : b.kind == BKind.BigDrill ? "BIG DRILL" : GameState.BNames[(int)b.kind].Replace(" x2", "").ToUpper();
 
         // C4 P3 (D3): windows you put into open split, Factorio-style: your pack on the left, the building's slots on the right
-        static bool Splits(Building b) => b is Chest || b is Lab || b is EngineDock;
+        static bool Splits(Building b) => b is Chest || b is Lab || b is EngineDock || b is Smelter;
 
         void BuildingWindow(float s, float W, float H)
         {
@@ -46,6 +46,7 @@ namespace GrandEngine
             else if (b is Drill d) DrillWindow(d, en, reach, s, x, ref y, w);
             else if (b is Inserter ins) InserterWindow(ins, s, x, ref y, w);
             else if (b is Lab lab) LabWindow(lab, en, reach, s, x, ref y, w);
+            else if (b is Smelter sm) SmelterWindow(sm, reach, s, x, ref y, w);
             GUI.Label(new Rect(x, p.yMax - 30 * s, w, 24 * s), split ? "Click a slot: take all of it back   Right-click: 10   ESC close" : "Click: all of a kind   Right-click: 10   ESC close", small);
         }
 
@@ -142,6 +143,46 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 24 * s), "Inside (click to take back)", small); y += 26 * s;
             var pick = ItemRow(lab.items, s, x, ref y, w, "Empty.", "take");
             if (pick != null && reach) Cmds.TakeOut(lab.id, pick.Value, lastCount, Via.Window);
+        }
+
+        // M1 v2 C1-1 play note: the smelter window shows what can go in. Ore and fuel slots with ghost icons of what each takes when
+        // empty, the output slot, the smelt progress and the coal burning. Click a slot: take it all back; right-click: 10.
+        void SmelterWindow(Smelter sm, bool reach, float s, float x, ref float y, float w)
+        {
+            var ev = Event.current;
+            float slot = 64 * s, gap = 18 * s;
+            string[] names = { "ORE", "FUEL", "OUTPUT" };
+            for (int i = 0; i < 3; i++)
+            {
+                var r = new Rect(x + i * (slot + gap + 40 * s), y + 22 * s, slot, slot);
+                GUI.Label(new Rect(r.x, y, slot + 40 * s, 20 * s), names[i], small);
+                var have = sm.PeekSlot(i); int n = i == 0 ? sm.oreN : i == 1 ? sm.fuelN : sm.outN;
+                if (have.HasValue) Slot(r, Ore.Color(have.Value), ItemLabel(Item.Of(have.Value)), Num(n), false);
+                else
+                {
+                    Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f));
+                    var ghosts = i == 0 ? Smelter.OreTakes : i == 1 ? new[] { OreType.Coal } : null; // ghost icons: what this slot takes
+                    if (ghosts != null)
+                    {
+                        for (int g = 0; g < ghosts.Length; g++)
+                        {
+                            float gs = 18 * s, gx = r.x + 4 * s + g * (gs + 3 * s);
+                            Fill(new Rect(gx, r.y + 4 * s, gs, gs), A(Ore.Color(ghosts[g]), 0.45f));
+                        }
+                        GUI.Label(new Rect(r.x + 4 * s, r.yMax - 22 * s, r.width, 20 * s), i == 0 ? "Fe Cu St" : "Coal", small);
+                    }
+                }
+                if (!r.Contains(ev.mousePosition)) continue;
+                Hover(r, i == 0 ? "Ore slot: iron ore, copper ore or stone (one kind at a time)" : i == 1 ? "Fuel slot: coal" : "Output: iron bars, copper bars or bricks");
+                if (ev.type != EventType.MouseDown || !have.HasValue) continue;
+                ev.Use();
+                if (!reach) { Say("Too far: walk closer"); continue; }
+                Cmds.TakeOut(sm.id, have.Value, ev.button == 1 ? 10 : n, Via.Window, i);
+            }
+            y += 22 * s + slot + 10 * s;
+            GUI.Label(new Rect(x, y, w, 22 * s), sm.Making.HasValue ? $"Making {Ore.Name(sm.Making.Value).ToLower()}" : "Idle: needs ore and coal", small); y += 24 * s;
+            Fill(new Rect(x, y, w, 8 * s), new Color(0.14f, 0.14f, 0.16f, 0.9f)); Fill(new Rect(x, y, w * sm.Progress, 8 * s), CAccent); y += 14 * s;
+            Fill(new Rect(x, y, w, 6 * s), new Color(0.14f, 0.14f, 0.16f, 0.9f)); Fill(new Rect(x, y, w * sm.BurnLeft, 6 * s), new Color(1f, 0.45f, 0.1f)); y += 14 * s;
         }
 
         void LimitRow(string label, float s, float x, ref float y, System.Action<int> step)

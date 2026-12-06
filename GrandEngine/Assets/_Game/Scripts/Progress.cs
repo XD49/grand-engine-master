@@ -249,6 +249,7 @@ namespace GrandEngine
             Unlocked[(int)BKind.Wall] = true; // v8 slice 2: walls from the start, built by hand
             Unlocked[(int)BKind.Belt] = Unlocked[(int)BKind.Inserter] = Unlocked[(int)BKind.Drill] = true;
             Unlocked[(int)BKind.Lab] = true; // phase 2: research needs a lab, so the lab is open from the start (the Labs tech is cut)
+            if (!EngineCore.SmelterOn) Unlocked[(int)BKind.Smelter] = true; // M1 v2 C1-1: stone smelters from the start
             UnitsPerLab = 1;
             SocketCap = 2; ArmMult = 1f; BeltMult = InserterMult = DrillMult = Crude;
         }
@@ -298,6 +299,7 @@ namespace GrandEngine
             B(BKind.Lab, 2f, G, G, G, G, G, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
             B(BKind.Arm, 5f, G, G, G, CuB, CuB),
             B(BKind.Wall, 0.5f, FeB, FeB, FeB, FeB, FeB),
+            B(BKind.Smelter, 0.5f, OreType.Stone, OreType.Stone, OreType.Stone, OreType.Stone, OreType.Stone), // M1 v2 C1-1: Factorio's stone furnace
             // fight spec §9 (LOCKED 13:55): Factorio's gun turret, 50 bars
             B(BKind.Turret, 8f, G, G, G, G, G, G, G, G, G, G, CuB, CuB, CuB, CuB, CuB, CuB, CuB, CuB, CuB, CuB,
                 FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
@@ -491,7 +493,7 @@ namespace GrandEngine
         public static bool Pick2(int i)
         {
             int k = Row2[i]; if (k < 0 || !InM1((BKind)k)) return false;
-            if ((BKind)k == BKind.Smelter) return GameState.Stock[k] > 0;
+            if ((BKind)k == BKind.Smelter && EngineCore.SmelterOn) return GameState.Stock[k] > 0; // the old loop: no hand recipe
             return Tech.Unlocked[k] || GameState.Stock[k] > 0;
         }
 

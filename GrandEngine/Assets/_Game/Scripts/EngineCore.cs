@@ -527,7 +527,7 @@ namespace GrandEngine
         }
         public bool HandAccepts(OreType t, bool anyMouth = false)
         {
-            if (State == EngineState.Report || !Feedable(t)) return false;
+            if (!SmelterOn || State == EngineState.Report || !Feedable(t)) return false; // M1 v2 C1-1: no trays with the loop off
             if (!anyMouth && Layout.MouthsOn && Engineer.I && !Layout.HandFeedOk(Engineer.I.transform.position, t)) return false; // E: hand feed at the mouths (C4 P3: the split window has both trays)
             if (t == OreType.Coal) return Room || (Running && !Continuous); // smelter: the chamber holds Capacity coal, lit or not
             if (Ore.Raw(t)) return OreRoom;
@@ -855,6 +855,11 @@ namespace GrandEngine
 
         // +3 (engine split): the sim half of the old Update, on the fixed step (Sim.Step ticks it before the buildings).
         // The rev game, the tells and the beam are EngineView's (frame rate).
+        // M1 v2 C1-1: engine_smelter_on 0 (the default) takes the Engine's smelting loop out of play: no trays, crank, stages, quotas,
+        // cold timer, freeze or meltdown (Sim.Step skips SimTick, Cmds refuse the engine commands, Power.At runs every building,
+        // Builder places anywhere, the tutorial is off). 1 = the old loop (the old tests set it through FreshStatics).
+        public static int SmelterOnForTest = -1;
+        public static bool SmelterOn => SmelterOnForTest >= 0 ? SmelterOnForTest == 1 : Knobs.GetI("engine_smelter_on", 0) == 1;
         public void SimTick(float dt)
         {
             ProcessQueue(dt);

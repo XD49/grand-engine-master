@@ -47,7 +47,7 @@ namespace GrandEngine
         public static int StackSize(int id)
         {
             if (IsBuilding(id)) return (BKind)id == BKind.Belt ? 100 : 50;
-            if (IsOre(id)) { var t = OreOf(id); return Ore.Raw(t) || t == OreType.Coal ? 50 : 100; }
+            if (IsOre(id)) { var t = OreOf(id); return Ore.Raw(t) || t == OreType.Coal || t == OreType.Stone ? 50 : 100; }
             if (id == Clip) return 100;
             if (id == Gun) return 1;
             return 50;

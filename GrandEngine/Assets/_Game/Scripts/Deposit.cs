@@ -278,11 +278,31 @@ namespace GrandEngine
     }
 
     // Raw ore in from any side but the front, processed ore out of the front.
+    // M1 v2 C1-1 (Lead - M1 v2 jobs): the stone smelter, Factorio's stone furnace. Built by hand from 5 stone, placed anywhere,
+    // any number. Coal is its fuel (smelter_coal_s of burning per coal); one ore kind at a time in the ore slot; iron ore -> iron
+    // bar, copper ore -> copper bar, stone -> brick, smelter_time_s each. Inserters feed it (smelter_auto_ore / _fuel at most, like
+    // Factorio's two crafts) and take from its output; the window puts and takes by hand; a belt at its front still gets the output.
     public class Smelter : Machine
     {
-        readonly Queue<OreType> input = new Queue<OreType>();
-        OreType? output;
-        float t;
+        public OreType? oreType; public int oreN;   // the ore slot (one kind at a time)
+        public int fuelN;                            // coal waiting
+        public OreType? outType; public int outN;   // the output slot
+        float t, burn;                               // smelt progress (s); seconds left on the coal now burning
+        public float Progress => oreN > 0 ? Mathf.Clamp01(t / SmeltS) : 0f;
+        public float BurnLeft => CoalS > 0f ? Mathf.Clamp01(burn / CoalS) : 0f;
+        public OreType? Making => oreN > 0 ? Product(oreType.Value) : (OreType?)null; // the world icon
+
+        static float SmeltS => Knobs.Get("smelter_time_s", 3.2f);
+        static float CoalS => Knobs.Get("smelter_coal_s", 44.4f); // Factorio: 90 kW furnace, 4 MJ coal
+        static int AutoOre => Knobs.GetI("smelter_auto_ore", 2);
+        static int AutoFuel => Knobs.GetI("smelter_auto_fuel", 2);
+        static int OreCap => Knobs.GetI("smelter_ore_cap", 50);
+        static int FuelCap => Knobs.GetI("smelter_fuel_cap", 50);
+        static int OutCap => Knobs.GetI("smelter_out_cap", 100);
+
+        public static readonly OreType[] OreTakes = { OreType.Iron, OreType.Copper, OreType.Stone }; // the window's ghost icons
+        public static bool Smeltable(OreType t) => t == OreType.Iron || t == OreType.Copper || t == OreType.Stone || t == OreType.Aurite;
+        public static OreType Product(OreType t) => t == OreType.Stone ? OreType.Brick : Ore.Process(t);
 
         public static Smelter Make(Vector2Int tile, int dir)
         {
@@ -292,32 +312,68 @@ namespace GrandEngine
             return s;
         }
 
+        // auto = an inserter or a belt (Factorio: it only tops up a few crafts); by hand the slot takes a stack
+        public bool Accepts(OreType o, bool auto)
+        {
+            if (o == OreType.Coal) return fuelN < (auto ? AutoFuel : FuelCap);
+            if (!Smeltable(o)) return false;
+            if (oreN > 0 && oreType != o) return false;
+            return oreN < (auto ? AutoOre : OreCap);
+        }
         public override bool OutputsTo(Vector2Int to) => to == Front;
-        public override bool CanTake(OreType ore, Vector2Int from) => Ore.Raw(ore) && from != Front && input.Count < 2;
-        public override bool AltInfo(out string name, out int n, out int cap) { name = "ore"; n = input.Count; cap = 2; return true; }
-        public override int RawState { get { int b = BaseState; return b > 0 ? b : output != null ? 5 : input.Count == 0 ? 4 : 0; } }
-        public override void Take(OreType ore, Vector2Int from) { input.Enqueue(ore); Touch(); }
+        public override bool CanTake(OreType ore, Vector2Int from) => from != Front && Accepts(ore, true);
+        public override bool AltInfo(out string name, out int n, out int cap) { name = oreType.HasValue ? Ore.Name(oreType.Value).ToLower() : "ore"; n = oreN; cap = AutoOre; return true; }
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : outN > 0 && !CanOut ? 5 : oreN == 0 || fuelN == 0 && burn <= 0f ? 4 : 0; } }
+        public override void Take(OreType ore, Vector2Int from)
+        {
+            if (ore == OreType.Coal) fuelN++;
+            else { oreType = ore; oreN++; }
+            Touch();
+        }
+        bool CanOut => outN == 0 || oreN > 0 && outType == Product(oreType.Value) && outN < OutCap;
+
+        // window takes: slot 0 ore, 1 fuel, 2 output
+        public bool TakeOne(int slot, out OreType o)
+        {
+            o = default;
+            if (slot == 0 && oreN > 0) { o = oreType.Value; if (--oreN == 0) { oreType = null; t = 0f; } }
+            else if (slot == 1 && fuelN > 0) { o = OreType.Coal; fuelN--; }
+            else if (slot == 2 && outN > 0) { o = outType.Value; if (--outN == 0) outType = null; }
+            else return false;
+            Touch(); return true;
+        }
+        public OreType? PeekSlot(int slot) => slot == 0 ? (oreN > 0 ? oreType : null) : slot == 1 ? (fuelN > 0 ? OreType.Coal : (OreType?)null) : (outN > 0 ? outType : null);
 
         public override void Tick(float dt)
         {
-            if (output != null && PushBelt(output.Value, origin, Front)) output = null;
-            bool working = output == null && input.Count > 0;
+            if (outN > 0 && PushBelt(outType.Value, origin, Front)) { if (--outN == 0) outType = null; Touch(); }
+            bool working = oreN > 0 && CanOut && (burn > 0f || fuelN > 0);
             if (working)
             {
-                t += dt;
-                if (t >= Tune.SmeltTime) { t = 0; output = Ore.Process(input.Dequeue()); Touch(); }
+                if (burn <= 0f) { fuelN--; burn += CoalS; }
+                burn -= dt; t += dt;
+                if (t >= SmeltS)
+                {
+                    t -= SmeltS;
+                    outType = Product(oreType.Value); outN++;
+                    if (--oreN == 0) { oreType = null; t = 0f; }
+                    Touch();
+                }
             }
             Running = working;
-            if (!working) Sleep(); // day 8: output blocked, or nothing in
+            if (!working) Sleep(); // output full, no ore, or no coal: an inserter's Take or a window take wakes it (Touch)
         }
 
         public override List<OreType> Drain()
         {
-            var l = new List<OreType>(input); input.Clear();
-            if (output != null) { l.Add(output.Value); output = null; }
+            var l = new List<OreType>();
+            for (int i = 0; i < oreN; i++) l.Add(oreType.Value);
+            for (int i = 0; i < fuelN; i++) l.Add(OreType.Coal);
+            for (int i = 0; i < outN; i++) l.Add(outType.Value);
+            oreN = fuelN = outN = 0; oreType = outType = null; t = burn = 0f;
             return l;
         }
-        public override void OnWreck() { input.Clear(); output = null; }
+        public override void OnWreck() { oreN = fuelN = outN = 0; oreType = outType = null; t = burn = 0f; }
     }
 
     // Processed ore in, one-use catalysts out. The engineer collects them by hand.

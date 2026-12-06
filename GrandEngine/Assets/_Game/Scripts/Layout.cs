@@ -576,7 +576,9 @@ namespace GrandEngine
             var r0 = new[] { OreType.Iron, OreType.Coal, OreType.Iron, OreType.Copper };
             var r1 = new[] { OreType.Iron, OreType.Copper, OreType.Coal, OreType.Iron, OreType.Aurite, OreType.Copper };
             var r2 = new[] { OreType.Iron, OreType.Copper, OreType.Coal, OreType.Aurite };
-            int n0 = Knobs.GetI("ore_ring0_n", 4), n1 = Knobs.GetI("ore_ring1_n", 6), n2 = Knobs.GetI("ore_ring2_n", 8);
+            int stone0 = EngineCore.SmelterOn ? 0 : Knobs.GetI("ore_ring0_stone_n", 1); // M1 v2 C1-1: stone near the start (patches come in C1-2)
+            if (stone0 > 0) { r0 = new[] { OreType.Iron, OreType.Coal, OreType.Stone, OreType.Iron, OreType.Copper }; r1 = new[] { OreType.Iron, OreType.Copper, OreType.Coal, OreType.Iron, OreType.Stone, OreType.Copper }; }
+            int n0 = Knobs.GetI("ore_ring0_n", 4) + stone0, n1 = Knobs.GetI("ore_ring1_n", 6), n2 = Knobs.GetI("ore_ring2_n", 8);
             float s0 = Knobs.Get("ore_ring0_spread_deg", 60f), s1 = Knobs.Get("ore_ring1_spread_deg", 160f);
             int sh0 = Mathf.Clamp(Knobs.GetI("patch_shape_r0", 1), 1, 4) - 1, sh1 = Mathf.Clamp(Knobs.GetI("patch_shape_r1", 2), 1, 4) - 1, sh2 = Mathf.Clamp(Knobs.GetI("patch_shape_r2", 3), 1, 4) - 1;
             float g0 = Knobs.Get("patch_gap_r0", 8f), g1 = Knobs.Get("patch_gap_r1", 10f), g2 = Knobs.Get("patch_gap_r2", 12f);

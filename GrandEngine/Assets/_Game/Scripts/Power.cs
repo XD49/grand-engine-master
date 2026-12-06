@@ -117,6 +117,7 @@ namespace GrandEngine
         static bool Keeps(Building b) => b is Wall || b is Chest || b is Rack || b is EngineDock; // storage, walls and the engine never stop
         public static float At(Building b)
         {
+            if (!EngineCore.SmelterOn) return Dark && !Keeps(b) ? 0f : 1f; // M1 v2 C1-1: no ring: every building runs (heat comes with C1-4)
             if (Dark || Frozen) return Keeps(b) ? 1f : 0f; // one stop path: integrity 0 (coder-integrity-0) and the full freeze at zero
             if (Keeps(b)) return 1f;
             if (RingOn && Shape == 2 && Mathf.Max(Mathf.Abs(b.Centre.x), Mathf.Abs(b.Centre.z)) >= EngineCore.Half - 0.5f && !Covers(b.Centre)) return 0f; // systems-cold-shrink: past the edge it freezes (belts, turrets too), items + hp kept

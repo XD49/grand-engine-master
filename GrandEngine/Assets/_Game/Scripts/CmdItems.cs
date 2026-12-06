@@ -34,6 +34,7 @@ namespace GrandEngine
             {
                 case Chest ch: if (!ch.Accepts(t)) return false; ch.Take(t, ch.origin); return true;
                 case Lab lab: if (!lab.Accepts(t)) return false; lab.Take(t, lab.origin); return true;
+                case Smelter sm: if (!sm.Accepts(t, false)) return false; sm.Take(t, sm.origin); return true; // M1 v2: by hand a slot takes a stack
                 case EngineDock { E: var e }:
                     if (!e.HandFeed(t, via == Via.Window)) return false; // the engine's own rule (HandAccepts: coal, ore, and mend parts; the HUD offers coal and ore)
                     if (via == Via.Hand && (t == OreType.Coal || Ore.Raw(t))) Tutorial.HandIn(t); return true; // c4-d3 review item 5: only a re-put of a hand-counted item is skipped
@@ -75,7 +76,7 @@ namespace GrandEngine
             if ((Via)c.dir == Via.Window) Telemetry.Log("window_put", "item", (c.a < 0 ? last : (OreType)c.a).ToString(), "n", n, "into", b.kind.ToString());
             var ok = Done(); ok.n = n; return ok; // C4 P3b: how many went in (the held pick keeps the rest)
         }
-        static bool Fits(Building b, OreType t, Via via = Via.Hand) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : Building.EngineOf(b) is EngineCore e && e.HandAccepts(t, via == Via.Window);
+        static bool Fits(Building b, OreType t, Via via = Via.Hand) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : b is Smelter sm ? sm.Accepts(t, false) : Building.EngineOf(b) is EngineCore e && e.HandAccepts(t, via == Via.Window);
         // C4 P3: what the split window's pack side may put into b (the engine: coal and raw ore, into either tray)
         public static bool PutFits(Building b, OreType t) => b is EngineDock ? (t == OreType.Coal || Ore.Raw(t)) && Fits(b, t, Via.Window) : Fits(b, t);
 
@@ -101,6 +102,7 @@ namespace GrandEngine
                     break;
                 case BeltTile bt: for (; n < max && bt.Count > 0 && Fit(bt.TypeAt(0)); n++) got.Add(bt.TakeFront()); break;
                 case Drill dr: for (; n < max && dr.buffer.Count > 0 && Fit(dr.buffer.Peek()); n++) got.Add(dr.buffer.Dequeue()); break;
+                case Smelter sm: { int slot = Mathf.Clamp(c.tile.x, 0, 2); while (n < max) { var so = sm.PeekSlot(slot); if (!so.HasValue || !Fit(so.Value) || !sm.TakeOne(slot, out var o)) break; got.Add(o); n++; } break; } // tile.x = the slot (0 ore, 1 fuel, 2 output)
                 default: return No("nothing to take here");
             }
             foreach (var t in got) en.Add(t);

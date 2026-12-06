@@ -181,12 +181,12 @@ namespace GrandEngine
     }
 
     // Luck-rolled ore and its processed forms.
-    public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens, Coal, Clip, Plug, Cam } // Plug, Cam: smelter phase 2 research keys (working names)
+    public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens, Coal, Clip, Plug, Cam, Stone, Brick } // Stone, Brick: M1 v2 C1-1 (at the end: Raw / Process lean on the order). Plug, Cam: smelter phase 2 research keys (working names)
     public enum Family { Iron, Copper, Aurite }
 
     public static class Ore
     {
-        public static readonly OreType[] All = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut, OreType.Gear, OreType.Circuit, OreType.Lens, OreType.Coal, OreType.Clip, OreType.Plug, OreType.Cam };
+        public static readonly OreType[] All = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut, OreType.Gear, OreType.Circuit, OreType.Lens, OreType.Coal, OreType.Clip, OreType.Plug, OreType.Cam, OreType.Stone, OreType.Brick };
 
         public static int Value(OreType t)
         {
@@ -204,6 +204,8 @@ namespace GrandEngine
                 case OreType.Coal: return 1;
                 case OreType.Plug: return 25;
                 case OreType.Cam: return 60;
+                case OreType.Stone: return 1;
+                case OreType.Brick: return 2;
             }
             return 1;
         }
@@ -212,10 +214,10 @@ namespace GrandEngine
         public static float Mend(OreType t) => t == OreType.Gear ? 0.5f : t == OreType.Circuit ? 2f : t == OreType.Lens ? 6f : 0f;
         // v7.1: coal is the engine's fuel. It is not an ore to smelt and not a part.
         public static bool Raw(OreType t) => t < OreType.IronBar;
-        public static bool Processed(OreType t) => t >= OreType.IronBar && t != OreType.Coal && t != OreType.Clip;
-        public static bool Part(OreType t) => t >= OreType.Gear && t != OreType.Coal && t != OreType.Clip; // assembled goods (a clip is ammo, not a part)
+        public static bool Processed(OreType t) => t >= OreType.IronBar && t != OreType.Coal && t != OreType.Clip && t != OreType.Stone; // stone is mined, brick is smelted
+        public static bool Part(OreType t) => t >= OreType.Gear && t != OreType.Coal && t != OreType.Clip && t != OreType.Stone && t != OreType.Brick; // assembled goods (a clip is ammo, not a part)
         public static Family FamilyOf(OreType t) => (Family)((int)t % 3);
-        public static OreType Process(OreType t) => Processed(t) ? t : (OreType)((int)t + 3);
+        public static OreType Process(OreType t) => t == OreType.Stone ? OreType.Brick : Processed(t) ? t : (OreType)((int)t + 3);
         public static string Name(OreType t) => t == OreType.IronBar ? "Iron bar" : t == OreType.CopperBar ? "Copper bar" : t == OreType.AuriteCut ? "Cut aurite" : t.ToString();
         // v7.1: coal sits apart from the metal families (combos treat it as no family)
 
@@ -236,6 +238,8 @@ namespace GrandEngine
                 case OreType.Clip: return new Color(0.78f, 0.62f, 0.28f);
                 case OreType.Plug: return new Color(0.85f, 0.3f, 0.25f);
                 case OreType.Cam: return new Color(0.35f, 0.75f, 0.35f);
+                case OreType.Stone: return new Color(0.62f, 0.58f, 0.5f);
+                case OreType.Brick: return new Color(0.66f, 0.3f, 0.22f);
             }
             return UnityEngine.Color.white;
         }

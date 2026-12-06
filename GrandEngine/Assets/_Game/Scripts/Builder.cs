@@ -164,11 +164,12 @@ namespace GrandEngine
         public const string ColdFirstSays = "Too cold. Light the engine first", ColdHereSays = "Too cold here. Build in the heat";
         public static string ColdSays => EngineCore.I && EngineCore.I.EverLit ? ColdHereSays : ColdFirstSays;
         public static bool IsCold(string why) => why == ColdFirstSays || why == ColdHereSays;
-        public static float RefusedAt = -9f;  // a refused click on a cold tile (the HUD nudges its label)
+        public static float RefusedAt = -9f;  // a refused click (the HUD nudges its label)
+        public static string RefusedWhy = "";
         public static bool FirstColdHint;     // the "light the engine" prompt was shown this world (once)
         public static bool TooCold(BKind k, Vector2Int origin, Deposit dep)
         {
-            if (Power.Shape != 2) return false;
+            if (Power.Shape != 2 || !EngineCore.SmelterOn) return false; // M1 v2 C1-1: the ring rule is off with the Engine loop
             if (k == BKind.Wall && Gasket.KindAt(origin) != 0) return false;
             return !Power.Covers(dep != null ? dep.Centre : Grid.ToWorld(origin));
         }
@@ -222,7 +223,7 @@ namespace GrandEngine
             var why = Check(sel, origin, dep, from, dir, lastBelt);
             if (why != null)
             {
-                if (IsCold(why) && In.LeftDown && Time.unscaledTime - RefusedAt > 0.2f) { RefusedAt = Time.unscaledTime; Sfx.Deny(); }
+                if (In.LeftDown && Time.unscaledTime - RefusedAt > 0.2f) { RefusedAt = Time.unscaledTime; RefusedWhy = why; Sfx.BuildError(); } // M1 v2 C1-1: every refused click is loud, with its one line
                 return;
             }
             Send(CmdKind.Place, t, dir, bk: sel);

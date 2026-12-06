@@ -51,7 +51,7 @@ namespace GrandEngine
                 var done = Tech.Tick(Dt);
                 if (done != null) Researched?.Invoke(done);
             }
-            var eng = EngineCore.I; if (eng != null) eng.SimTick(Dt); // +3: the engine's sim half (burn, spool, heat, smelting queue)
+            var eng = EngineCore.I; if (eng != null && EngineCore.SmelterOn) eng.SimTick(Dt); // +3: the engine's sim half (burn, spool, heat, smelting queue)
             Power.SimTick(Dt); // systems-cold-shrink: the warm ring's edge moves in the sim
             Tutorial.SimTick(); // recode part 2: the tutorial's sim checks (unlocks) run in the step, not the HUD
             Raider.StepAll(Dt); // week plan 10 (Coder 2): the raiders' brains step here, plain data (Raider.cs)
