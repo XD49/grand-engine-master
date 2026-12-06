@@ -23,6 +23,7 @@ It passes when a first-time play shows all four:
 | Part | In Milestone 1 |
 |---|---|
 | **By hand** | Mine iron ore, copper ore, coal and stone. Build smelters by hand from stone |
+| **Ore** | Patches as in Factorio: a field of ore tiles, each with an amount, and you place drills over it in count. A bigger starting map to hold them (director, 7 Dec) |
 | **Smelting** | Stone smelters you place, as many as you want. Iron bar, copper bar, brick |
 | **First machines** | Burner drill, burner arm, two-lane belt, chest, gear |
 | **Free unlocks** | 10 copper bars open Fine work. 50 iron bars open Heat power. The first Lab opens the first study pack |

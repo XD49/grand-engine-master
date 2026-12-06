@@ -24,7 +24,7 @@ Mon 7 Dec 2026. **PROPOSAL for the director. No department works from this yet.*
 | Build camera | Tilted, 35 degrees | **Rework, small** | Straight down, as you decided |
 | Belts | One lane. Splitter exists. No underground | **Rework, the biggest factory job** | Two lanes; add the underground belt |
 | Arms, chests | Work, with filters | **Keep** | - |
-| Drills, ore fields | Iron, copper, coal and a third ore. No stone | **Rework, small** | Add stone. Remove the ties to the Engine's sealed sides. Fields are endless today; that is a later question |
+| Drills, ore fields | Iron, copper, coal and a third ore. No stone. Ore sits in single spots of 2 x 2 or 3 x 3, endless | **Rework, medium** (director, 7 Dec) | **Ore patches as in Factorio:** a field of ore tiles, each holding an amount, with drills placed over it in count. Add stone. Remove the ties to the Engine's sealed sides. Needs a bigger starting map |
 | Hand mining | Works, but locked until the first "ship" | **Keep** | Open from second one |
 | Placeable smelter | In the code, no recipe, never used | **Keep and switch on** | Give it a recipe from stone |
 | Engine as smelter: trays, crank, stages, quotas, cold timer, freeze, meltdown | About 5,000 lines | **Drop from play** | The code stays in the history. The rev screen and gauge are **parked for Milestone 2**, not thrown away |
@@ -63,7 +63,7 @@ These are the right first test for the cheaper reviewer, as I proposed with the 
 
 | Build step (from the Milestone 1 page) | Size, now that I have seen the code |
 |---|---|
-| 1. Hand mining, smelters in count, two metals, top-down camera | **Small.** Mostly switching on and unlocking what exists, plus stone |
+| 1. Hand mining, smelters in count, two metals, top-down camera, ore patches on a bigger map | **Medium.** Switching on and unlocking what exists, plus stone, plus ore as patches |
 | 2. Burner drill, burner arm, two-lane belts, chests | **Large**, because of the two lanes. The rest exists |
 | 3. Heat as an amount, Taps, Ground Shafts | **Large.** New |
 | 4. Free unlocks, Lab, first study pack | **Medium.** The Lab and tree exist |

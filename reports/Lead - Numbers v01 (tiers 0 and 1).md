@@ -26,6 +26,20 @@ One tile is one metre.
 | Fitter 1 | half the speed of crafting by hand | [data] |
 | Hand mining | about 0.5 ore a second | [memory] |
 
+## 1b. Ore patches and the starting map (director, 7 Dec: as in Factorio)
+
+| Thing | Number | Source |
+|---|---|---|
+| Ore | A patch of ore tiles. Each tile holds an amount and runs out | Factorio's system |
+| Burner drill | 2 x 2 tiles, mines the tiles under it | [memory] |
+| Heat-fed drill | 3 x 3 body, mines a 5 x 5 area | [data] |
+| Starting patches | One each of iron, copper, coal and stone, within a short walk of the Engine | [mine] |
+| Size of a starting patch | About 20 x 20 tiles, enough for a row of ten or more drills on each side | [mine] |
+| Ore in a starting patch | Enough for all of Milestone 1 with plenty left; it runs thin in tier 2, which is the reason for the first expedition | [mine] |
+| Starting map | About 300 x 300 m of buildable ground around the Engine, with the Sump outside the patches | [mine] |
+
+The patch sizes and the map size are guesses. The amount per tile sets when the home ore runs thin, so it is the dial for when the first expedition happens.
+
 ## 2. Recipes
 
 | Item (working name) | Recipe | Time | Source |

@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: b00e82ad-902f-4cbd-a34b-51e5cce59b34
-  modified: 2026-12-06T19:19:10.124Z
+  modified: 2026-12-06T19:44:40.314Z
 ---
 
 Sun 6 Dec 2026 ~21:30, director (after replaying Factorio that night): he found a "fatal flaw". **Not decided; a discussion with the Lead. He said: do not let any department start anything.**
@@ -67,3 +67,5 @@ Research files (agents): reports/explore/research/Factorio base tech tree data.m
 
 **UPDATE Mon 7 Dec ~04:30, weapon crafting (page: reports/Lead - Weapon crafting v01.md):** director's own summary of the chain, which the Lead confirmed: late-game weapon = raw material -> smelt -> assemble -> assemble 2 -> passes -> quench in the cold -> many pieces in the Armoury -> run-in at the Engine for a bonus; **early game is shorter: just assemble + Armoury**. So the chain's depth grows by tier. The page's four questions (hand-loading the first weapon, grades by passes, quench test, run-in) are not answered one by one yet.
 - Director (decided): the Armoury **may be loaded by hand**; and **tier-1 weapons become recipe ingredients later**, so the player has to automate the first-tier weapon line. Lead agreed and proposed where they go (not yet confirmed): the next tier's weapon, turrets (weapon + mount, needed in count), vehicle and gun-wagon guns. **Director agreed (~05:00): turrets = a weapon + a mount**, so the first weapon is needed in count; used as an ingredient from tier 2 on.
+
+**UPDATE Mon 7 Dec ~06:30 (decided):** lean team approved (see [[team-structure-m1]]). **New Milestone 1 = the first 30 minutes** (question: at minute 30, do you want to keep building?): YES. **Revving moved to Milestone 2**: YES. **Seven tier-1 technologies first** (Fitter, Logistics = underground belt + splitter, heat-fed drill, fast arm, turret, wall, first guns): YES. **Factorio's numbers unchanged as the starting point**: YES. **Ore = Factorio patches**: a field of ore tiles you place drills around/over, not a single spot; so the starting map must be bigger. Pages: reports/Lead - Milestone 1 v2.md, Lead - Numbers v01 (tiers 0 and 1).md, Lead - What survives v01.md (code audit: most systems keep; drop the Engine-as-smelter loop; big new jobs = two-lane belts, heat as an amount, warmth that spreads, ore patches). Still waiting: his word that planning is finished (then department jobs + locks + roadmap).
