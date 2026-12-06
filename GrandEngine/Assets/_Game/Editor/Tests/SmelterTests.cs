@@ -566,5 +566,44 @@ namespace GrandEngine.Tests
             }
             finally { Cleanup(); }
         }
+
+        // M1-11 (Lead call 12-06): with the default knobs, tutorial step 1 asks for exactly the spilled pile, and the starting belts
+        // reach from the nearest ring-0 coal (a drill on the vein, out of any side) to an open south tray, on 20 L2 seeds
+        // (the guaranteed starter coal is placed in front of a south tray: Layout.ScatterRing, Lead call 12-06).
+        // Belts for a run = the Manhattan gap from the vein's square to the tray tile, minus 1 (the drill's side to the tray's lip).
+        [Test]
+        public void M1_11_TutorialStart_PileGoalAndBeltsReachCoal()
+        {
+            Assert.AreEqual(1, Tutorial.Steps[0].id);
+            Assert.AreEqual(Tutorial.PileSize, Tutorial.Steps[0].goal, "step 1's goal is the pile");
+            Assert.AreEqual(Knobs.GetI("start_coal_pile", 12) + Knobs.GetI("start_ore_pile", 6), Tutorial.PileSize);
+            if (Layout.OreSet != 4 || !Layout.TraysOn) Assert.Inconclusive("not L2 + Z2 trays");
+            int oldR = EngineCore.R; float oldSeed = Knobs.Get("ore_seed", 0f);
+            try
+            {
+                EngineCore.R = Mathf.FloorToInt(15 * Layout.Scale + 0.5f); // as Bootstrap builds it (23 at 1.5x)
+                var trays = new List<Vector2Int>();
+                for (int x = -60; x <= 60; x++) for (int z = -Layout.T - 6; z <= -Layout.T; z++) { var t = new Vector2Int(x, z); if (Layout.TrayTile(t, out _)) trays.Add(t); }
+                Assert.IsNotEmpty(trays, "the open south face has split tray tiles");
+                int belts = Knobs.GetI("start_belts", 14), worst = 0, best = 999; var runs = new List<int>();
+                for (int seed = 1; seed <= 20; seed++)
+                {
+                    Knobs.Set("ore_seed", seed);
+                    var coal = new List<RectInt>();
+                    Layout.PlaceVeins(null, (x, z, sz, ty, rate, par, ring) => { if (ring == 0 && ty == OreType.Coal && z < 0 && Mathf.Abs(x) < -z) coal.Add(new RectInt(x, z, sz, sz)); });
+                    Assert.IsNotEmpty(coal, $"seed {seed}: ring 0 has coal on the south side");
+                    int run = 999;
+                    foreach (var r in coal) foreach (var t in trays)
+                    {
+                        int dx = Mathf.Max(0, Mathf.Max(r.xMin - t.x, t.x - (r.xMax - 1))), dz = Mathf.Max(0, Mathf.Max(r.yMin - t.y, t.y - (r.yMax - 1)));
+                        run = Mathf.Min(run, dx + dz - 1);
+                    }
+                    runs.Add(run); worst = Mathf.Max(worst, run); best = Mathf.Min(best, run);
+                }
+                Debug.Log($"M1-11 shortest coal-to-tray belt run per seed 1-20: {string.Join(", ", runs)} (min {best}, max {worst}); start_belts {belts}");
+                Assert.GreaterOrEqual(belts, worst, $"start_belts {belts} must reach the shortest coal run on every seed (runs: {string.Join(", ", runs)})");
+            }
+            finally { EngineCore.R = oldR; Knobs.Set("ore_seed", oldSeed); Layout.Patches.Clear(); }
+        }
     }
 }
