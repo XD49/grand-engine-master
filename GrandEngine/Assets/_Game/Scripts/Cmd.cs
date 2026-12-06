@@ -226,6 +226,7 @@ namespace GrandEngine
             if (why != null) return No(why);
             if (!(k == BKind.Wall && Gasket.WallIsFree(origin))) GameState.Stock[(int)k]--; // foundation walls: foundation_wall_cost_mult
             Telemetry.Placed(k, origin, true);
+            Unlocks.Built(k); // C1-5: the first Lab opens the study pack
             lastBelt.Remove(c.player);
             switch (k)
             {

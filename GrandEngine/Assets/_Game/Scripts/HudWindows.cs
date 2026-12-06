@@ -359,7 +359,7 @@ namespace GrandEngine
             string nm = t.clip ? "Clip (10 rounds)" : t.r.name.Replace(" x2", "");
             var en = Engineer.I;
             if (!on)
-                Hover(r, t.r.building ? $"{nm}: {Tech.LockedText(t.r.kind).Replace("Locked: ", "locked.\n")}" : $"{nm}: locked.\nResearch \"{t.r.lockedBy}\" in the tech tree (T).", t.r.building ? (int)t.r.kind : -1);
+                Hover(r, $"{nm}: {Unlocks.Why(t.r.unlock).Replace("Locked: ", "locked." + "\n")}", t.r.building ? (int)t.r.kind : -1); // C1-5: the recipe row's unlock
             else if (t.clip)
                 Hover(r, $"{nm}   quick, by hand\nNEEDS  {Fight.ClipBars} iron bar ({(en ? en.CountOf(OreType.IronBar) : 0)})\nMAKES  1 clip (you have {Fight.Clips})\nYou can make {n}.\n\nClick: make 1.   Shift-click: make 5.");
             else

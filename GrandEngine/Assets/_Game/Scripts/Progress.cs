@@ -231,23 +231,15 @@ namespace GrandEngine
         // that unlocks it. Used by the hotbar, the builder and the craft window.
         public static string LockedText(BKind k)
         {
-            var by = UnlockedBy(k);
-            return by != null ? $"Locked: research \"{by}\" (T)" : "Locked";
+            var r = Craft.For(k); // C1-5: the recipe row says what opens it (a free unlock with its count, or a research)
+            return r != null ? Unlocks.Why(r.unlock) : "Locked";
         }
 
         public static void Reset()
         {
             Done.Clear(); Active = null; UnitsStarted = UnitsDone = 0; Queue.Clear(); CamOn = false;
-            for (int i = 0; i < Unlocked.Length; i++) Unlocked[i] = false;
             for (int i = 0; i < RecipeOn.Length; i++) RecipeOn[i] = false;
-            // v6.6: nothing is unlocked. You start with your hands. v7.1: except the chest, you need somewhere to put things.
-            Unlocked[(int)BKind.Chest] = true;
-            Unlocked[(int)BKind.Wall] = true; // v8 slice 2: walls from the start, built by hand
-            Unlocked[(int)BKind.Belt] = Unlocked[(int)BKind.Inserter] = Unlocked[(int)BKind.Drill] = true;
-            Unlocked[(int)BKind.Underground] = true; // M1 v2 C1-3 part 2: open until C1-5's research gate
-            Unlocked[(int)BKind.Tap] = Unlocked[(int)BKind.Shaft] = Unlocked[(int)BKind.BurnerArm] = true; // M1 v2 C1-4: the same
-            Unlocked[(int)BKind.Lab] = true; // phase 2: research needs a lab, so the lab is open from the start (the Labs tech is cut)
-            Unlocked[(int)BKind.Smelter] = true; // M1 v2 C1-1: stone smelters from the start
+            Unlocks.Reset(); // M1 v2 C1-5: the "start" rows of recipes.csv (smelter, burner drill, burner arm, belt, gear, chest)
             UnitsPerLab = 1;
             SocketCap = 2; ArmMult = 1f; BeltMult = InserterMult = DrillMult = Crude;
         }
@@ -261,55 +253,20 @@ namespace GrandEngine
         {
             public string name; public bool building; public BKind kind; public OreType item; public int amount = 1;
             public OreType[] ins; public float time;
-            public System.Func<bool> on; public string lockedBy = "";
+            public System.Func<bool> on; public string id = "", unlock = "start"; // C1-5: the recipes.csv row and its unlock
             public BKind[] bins; public System.Func<bool> binsOn; // M1 v2 C1-2: buildings it eats from stock (not made on the way)
             public BKind[] Bins => bins != null && (binsOn == null || binsOn()) ? bins : null;
             public bool On => on == null || on();
         }
 
-        static Recipe P(OreType o, float t, System.Func<bool> on, string lk, params OreType[] ins) => new Recipe { name = Ore.Name(o), item = o, ins = ins, time = t, on = on, lockedBy = lk };
-        static Recipe WithBins(Recipe r, System.Func<bool> on, params BKind[] b) { r.bins = b; r.binsOn = on; return r; }
-        static bool HasBins(Recipe r) { var b = r.Bins; if (b == null) return true; foreach (var k in b) { int need = 0; foreach (var u in b) if (u == k) need++; if (GameState.Stock[(int)k] < need) return false; } return true; }
-        static Recipe B(BKind k, float t, params OreType[] ins) => new Recipe { name = GameState.BNames[(int)k], building = true, kind = k, amount = k == BKind.Belt || k == BKind.Underground || k == BKind.Shaft ? 2 : 1, ins = ins, time = t, on = () => Tech.Unlocked[(int)k], lockedBy = Tech.UnlockedBy(k) ?? "" };
         const OreType Fe = OreType.Iron, Cu = OreType.Copper, Au = OreType.Aurite, FeB = OreType.IronBar, CuB = OreType.CopperBar, AuC = OreType.AuriteCut, G = OreType.Gear, Ci = OreType.Circuit, Le = OreType.Lens, Pl = OreType.Plug;
 
-        // smelter phase 2 (Systems keys note Q3, LOCKED): Factorio's prices, everything from bars (1 bar per ore in the engine;
-        // before first light you hand-smelt 2 ore -> 1 bar). Gear is the base. Times are Factorio's hand times.
-        public static readonly Recipe[] Parts =
-        {
-            P(FeB, 2.5f, null, "", Fe, Fe),
-            P(CuB, 2.5f, null, "", Cu, Cu),
-            P(AuC, 3f, null, "", Au, Au),
-            P(G, 0.5f, null, "", FeB, FeB),
-            P(Ci, 0.5f, () => Tech.RecipeOn[1], "Electronics", FeB, CuB, CuB),
-            P(Le, 8f, () => Tech.RecipeOn[2], "Optics", Ci, AuC, AuC, G),
-            P(Pl, 5f, null, "", G, FeB),                                        // the tier 0 key
-            P(OreType.Cam, 6f, () => Tech.CamOn, "Logistics", G, G, FeB, CuB), // the tier 1 key
-        };
-        static Recipe[] builds;
-        public static Recipe[] Builds => builds ?? (builds = new[]
-        {
-            B(BKind.Belt, 0.5f, G, FeB),                       // x2
-            B(BKind.Inserter, 0.5f, G, FeB),                   // crude (half speed) until Better inserters
-            B(BKind.BurnerArm, 0.5f, G, FeB),                  // M1 v2 C1-4: Factorio's burner inserter [mine, to be tuned]
-            WithBins(B(BKind.Tap, 2f, G, G, G, G, G, CuB, CuB, CuB, CuB, CuB), null, BKind.Smelter), // C1-4: 5 gears + 5 copper bars + 1 stone smelter [mine]
-            B(BKind.Shaft, 0.5f, FeB, FeB, CuB, CuB),          // C1-4: 2 iron + 2 copper bars make 2 Ground Shafts [mine]
-            B(BKind.Splitter, 1f, Ci, Ci, Ci, Ci, Ci, FeB, FeB, FeB, FeB, FeB, FeB, FeB, G, G),
-            WithBins(B(BKind.Underground, 1f, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB), null, BKind.Belt, BKind.Belt, BKind.Belt, BKind.Belt, BKind.Belt), // M1 v2 C1-3: 10 iron bars + 5 belts make 2 (Factorio)
-            WithBins(B(BKind.Drill, 2f, G, G, G, FeB, FeB, FeB), null, BKind.Smelter), // M1 v2 C1-2: the burner drill eats a stone smelter
-            B(BKind.BigDrill, 2f, Ci, Ci, Ci, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
-            B(BKind.Assembler, 0.5f, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, CuB, CuB, CuB),
-            B(BKind.Forge, 6f, Ci, Ci, Le),
-            B(BKind.Rack, 2f, FeB, FeB, FeB, FeB),
-            B(BKind.Chest, 0.5f, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
-            B(BKind.Lab, 2f, G, G, G, G, G, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
-            B(BKind.Arm, 5f, G, G, G, CuB, CuB),
-            B(BKind.Wall, 0.5f, FeB, FeB, FeB, FeB, FeB),
-            B(BKind.Smelter, 0.5f, OreType.Stone, OreType.Stone, OreType.Stone, OreType.Stone, OreType.Stone), // M1 v2 C1-1: Factorio's stone furnace
-            // fight spec §9 (LOCKED 13:55): Factorio's gun turret, 50 bars
-            B(BKind.Turret, 8f, G, G, G, G, G, G, G, G, G, G, CuB, CuB, CuB, CuB, CuB, CuB, CuB, CuB, CuB, CuB,
-                FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
-        });
+        // M1 v2 C1-5: every hand recipe comes from Resources/Data/recipes.csv (Unlocks.Load), with the unlock that opens it.
+        static Recipe[] parts, builds;
+        public static Recipe[] Parts => parts ?? (parts = Unlocks.Load(false));
+        public static Recipe[] Builds => builds ?? (builds = Unlocks.Load(true));
+        public static void Reload() { parts = builds = null; }
+        static bool HasBins(Recipe r) { var b = r.Bins; if (b == null) return true; foreach (var k in b) { int need = 0; foreach (var u in b) if (u == k) need++; if (GameState.Stock[(int)k] < need) return false; } return true; }
         public static Recipe For(BKind k) { foreach (var r in Builds) if (r.kind == k) return r; return null; }
         public static Recipe ForItem(OreType t) { foreach (var r in Parts) if (r.item == t) return r; return null; }
         // bars in one item / one placed building, through its recipe chain (raw ore counts half: the 2:1 hand smelt)

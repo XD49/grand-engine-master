@@ -168,7 +168,7 @@ namespace GrandEngine
         public static int BestPerMinute;
 
         public static readonly string[] UpgNames = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)" };
-        public static readonly string[] BNames = { "Belt x2", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Rack", "Combo arm", "Inserter", "Chest", "Lab", "Wall", "Gun turret", "Underground belt x2", "Tap", "Ground shaft x2", "Burner arm" };
+        public static readonly string[] BNames = { "Belt x2", "Splitter", "Smelter", "Forge", "Burner drill", "Big drill", "Fitter", "Rack", "Combo arm", "Arm", "Chest", "Lab", "Wall", "Gun turret", "Underground belt x2", "Tap", "Ground shaft x2", "Burner arm" };
 
         // Smelter phase 2: the credit shop (UpgCost, BuildCost, BuyUpg, BuyBuild) is gone (no ships pay credits).
         // One placed unit is worth its recipe's bars (repairs).
@@ -218,7 +218,8 @@ namespace GrandEngine
         public static bool Part(OreType t) => t >= OreType.Gear && t != OreType.Coal && t != OreType.Clip && t != OreType.Stone && t != OreType.Brick; // assembled goods (a clip is ammo, not a part)
         public static Family FamilyOf(OreType t) => (Family)((int)t % 3);
         public static OreType Process(OreType t) => t == OreType.Stone ? OreType.Brick : Processed(t) ? t : (OreType)((int)t + 3);
-        public static string Name(OreType t) => t == OreType.IronBar ? "Iron bar" : t == OreType.CopperBar ? "Copper bar" : t == OreType.AuriteCut ? "Cut aurite" : t.ToString();
+        public static string Name(OreType t) => t == OreType.IronBar ? "Iron bar" : t == OreType.CopperBar ? "Copper bar" : t == OreType.AuriteCut ? "Cut aurite"
+            : t == OreType.Circuit ? "Control plate" : t == OreType.Cam ? "Copper wire" : t == OreType.Plug ? "Study pack" : t.ToString(); // C1-5 player names (enum names stay)
         // v7.1: coal sits apart from the metal families (combos treat it as no family)
 
         public static Color Color(OreType t)
