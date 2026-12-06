@@ -85,7 +85,35 @@ Branch `coder1/m1v2-patches`. Cut it from `main` once C1-1 is merged; until then
 
 ---
 
-## Deleting the old code (director's yes, Mon 7 Dec ~04:00)
+## Coder 1, job C1-3: "Two-lane belts at scale"
+Branch `coder1/m1v2-belts`, cut from `coder1/m1v2-patches` until the earlier jobs are merged, then rebased onto `main`. This is the largest job of the milestone (your own estimate: 4 to 6 days for the scale part). Hand it over in three parts, each with its own sha, so QA can start early.
+
+**Part 1, the stress map and the cheap wins:**
+- [ ] A stress map whose size is a knob (1x = today's 1,000 belts and 200 machines; 20x = the target). It feeds coal, so the new smelters work.
+- [ ] No list shift when an item leaves a line (head index or ring buffer).
+- [ ] Knobs read in a building's tick are cached on reload.
+- [ ] No memory handed out per step in the belt, arm, drill and smelter ticks (a test counts it).
+
+**Part 2, two lanes:**
+- [ ] A belt carries two lanes, left and right, 7.5 items a second each at full pack (knobs for speed and gap; Factorio: 1.875 tiles a second, 8 items a tile over both lanes).
+- [ ] An arm drops onto the far lane, as in Factorio. A side-feeding belt fills the lane on its side. A drill or other direct output fills the lane nearest to it.
+- [ ] Curves: the inner lane is shorter than the outer one.
+- [ ] An arm takes from either lane, nearest first.
+- [ ] **Underground belt:** an entry and an exit up to 4 tiles apart (knob), both lanes pass, recipe 10 iron bars + 5 belts for 2 [check before C1-5]. **Splitter:** two belts in, two out, even split per lane. Both exist as buildings now; the research gate comes in C1-5.
+- [ ] A moving line costs by the number of its moving runs, not by its items.
+
+**Part 3, drawing and rebuilds:**
+- [ ] Placing or removing a belt rebuilds only the lines it touches.
+- [ ] Belt tiles draw in instanced batches, not one object each; one central view pass handles awake, on-screen machines.
+- [ ] Items draw in three distance tiers (near full; mid simple mesh, no shadow; far not drawn; distances are knobs), only for lines near the camera's view.
+
+**For all parts:** tests for each rule above; the old belt tests are updated, not deleted, unless they test one-lane behaviour. Target, measured by QA on the 20x map: one rules step under 4 ms, 60 frames a second.
+
+**Not in this job:** fast belts, filters, the research gate.
+
+---
+
+## Deleting the old code (director's yes, Mon 7 Dec ~03:10)
 Everything is recoverable from the tag `last-old-engine-loop` (39a9986c). Each deletion is its own small job on its own branch, with QA and review like any other. Nothing is deleted outside these two jobs.
 
 **Job DEL-1, Coder 1, right after C1-4 (heat as an amount) is merged:**
