@@ -32,3 +32,5 @@ Latest state: reports/session-log/2026-12-01-approval-board.md. Related: [[team-
 **Card dept ids** must be one of mechanist, systems, art, sound, coder or lead. Other ids were hidden until v27 (now shown under "Other"). Departments write "gm" or "eng": map them before loading.
 
 **Audio on cards (v33+):** a card field audio[{src:"snd/<name>.mp3",caption}] shows players. Copy the mp3s into studio-board/snd and publish them in files.
+
+- 12-06: board clips must be **.mp3** under `snd/` (the page ignores any other extension, so a .wav card shows no player). No ffmpeg on the home PC: convert with Blender's `aud` (`aud.Sound(wav).write(mp3, 44100, 2, aud.FORMAT_S16, aud.CONTAINER_MP3, aud.CODEC_MP3, 192000, 4096)`).
