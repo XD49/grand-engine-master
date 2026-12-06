@@ -189,6 +189,8 @@ namespace GrandEngine
             if (GameState.Integrity <= 0) { Shift.I?.EngineDark(); GoCold("THE ENGINE GOES DARK   crank it at the lever to relight it"); }
         }
 
+        // bot test (bot_cold_at_min): put the fire out now, as the COLD timer would; dry = the chamber's coal is taken out too
+        public void TestGoCold(bool dry) { if (!Continuous || !Running) return; GoCold("TEST: COLD"); if (dry) contents.Clear(); }
         void GoCold(string why)
         {
             Heat = 0f; spooling = false; queuedShift = -1; Pushes = 0; Steps = 0; shifts.Clear(); MeltCool = 0f; Stress = 0f; stressPath.Clear(); wallShifts = wallTimerShifts = 0;
@@ -301,7 +303,7 @@ namespace GrandEngine
             if (chuff != 2) return;
             // it caught
             if (GameState.Integrity <= 0) GameState.Integrity = Knobs.Get("jump_integrity", 10f);
-            Telemetry.Log("jump_start", "taps", Crank.Taps, "seconds", Sim.Time - Crank.Started, "in_time", Crank.InTime, "sputters", Crank.Sputters, "integrity", GameState.Integrity);
+            Telemetry.Log("jump_start", "taps", Crank.Taps, "seconds", Sim.Time - Crank.Started, "in_time", Crank.InTime, "sputters", Crank.Sputters, "integrity", GameState.Integrity, "from_zero", Power.Frozen ? 1 : 0);
             Crank.Reset();
             State = EngineState.Burning; EverLit = true; BurnNo++;
             report = new RunReport { startHeat = SmeltIdle };

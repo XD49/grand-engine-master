@@ -168,13 +168,25 @@ namespace GrandEngine
                 WarmR = Mathf.MoveTowards(WarmR, target, dt * Knobs.Get("heat_warm_mps", 2f));
             }
             else WarmR = Mathf.Max(h, Mathf.MoveTowards(WarmR, target, dt * Mathf.Max(0.01f, HeatR - h) / Mathf.Max(1f, Knobs.Get("ring_fall_s", 300f))));
-            bool z = Frozen;
-            if (z != wasFrozen) { wasFrozen = z; Telemetry.Log(z ? "ring_zero" : "ring_thaw", "r", Mathf.Round(WarmR)); }
+            bool z = Frozen, cold = FireOut;
+            if (cold != wasCold) { wasCold = cold; Telemetry.Log(cold ? "cold_start" : "cold_end", "r", Mathf.Round(WarmR)); }
+            if (z != wasFrozen) { wasFrozen = z; LogRing(z ? "ring_zero" : "ring_thaw"); }
+            else if (Mathf.Abs(WarmR - loggedR) >= 3f) LogRing("ring_r");
+        }
+        // PC1 proof (Lead 12-06): the ring's radius every 3 m it moves, with how many buildings are frozen past it (and the change)
+        static bool wasCold; static float loggedR = -99f; static int frozenN;
+        static void LogRing(string what)
+        {
+            loggedR = WarmR; int n = 0;
+            var list = Grid.all;
+            for (int i = 0; i < list.Count; i++) { var b = list[i]; if (!b.wrecked && !Keeps(b) && At(b) <= 0f) n++; }
+            Telemetry.Log(what, "r", Mathf.Round(WarmR), "target", Mathf.Round(WarmTarget), "frozen", n, "froze", Mathf.Max(0, n - frozenN), "thawed", Mathf.Max(0, frozenN - n));
+            frozenN = n;
         }
 
         public static void OnShip(float mult) { SurgeMult = Mathf.Max(1f, mult); }
         public static void OnMeltdown() { Blackout = BlackoutTime; Lift = 0f; }
-        public static void Reset() { WarmR = 0f; wasFrozen = false; ringLive = false; rfTick = -1; SurgeMult = 1f; Lift = 0f; Blackout = 0; Creep = 0f; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; for (int s = 0; s < 4; s++) { openAt[s] = -1f; shownRf[s] = -1f; } rfFrame = -1; loggedStage = -1; }
+        public static void Reset() { WarmR = 0f; wasFrozen = false; ringLive = false; wasCold = false; loggedR = -99f; frozenN = 0; rfTick = -1; SurgeMult = 1f; Lift = 0f; Blackout = 0; Creep = 0f; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; for (int s = 0; s < 4; s++) { openAt[s] = -1f; shownRf[s] = -1f; } rfFrame = -1; loggedStage = -1; }
         static readonly float[] shownRf = { -1f, -1f, -1f, -1f };
         static int loggedStage = -1;
         // field_shape 2: one quarter's outline = an arc at radius R (+-45 deg, or where the circle leaves the engine face when R < Half x 1.41)
