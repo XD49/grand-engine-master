@@ -55,10 +55,18 @@ namespace GrandEngine.Tests
         public void HitStop_IsViewOnly_NeverChangesTheTimeScale()
         {
             Time.timeScale = 1f;
-            Fight.StopLeft = 0f; Fight.HitStop(0.05f);
+            Fight.StopAt = -99f; Fight.StopLeft = 0f; Fight.HitStop(0.05f);
             Assert.AreEqual(1f, Time.timeScale, "the host's sim keeps its speed");
             Assert.Greater(Fight.StopLeft, 0f, "the impact frame runs on this screen");
             Fight.StopLeft = 0f;
+        }
+
+        [Test]
+        public void HitStop_FlashCannotRestartFasterThanTheGap()
+        {
+            Fight.StopAt = -99f; Fight.StopLeft = 0f; Fight.HitStop(0.05f);
+            Fight.StopLeft = 0f; Fight.HitStop(0.05f); // a second big kill right after: no new flash
+            Assert.AreEqual(0f, Fight.StopLeft, "within fight_hitstop_flash_gap_s the flash is not restarted");
         }
     }
 }
