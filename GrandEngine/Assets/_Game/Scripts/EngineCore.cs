@@ -160,7 +160,7 @@ namespace GrandEngine
         // the 40 s ColdAfter timer). A raid pauses the cooling clock. heat_time_scale stretches every time; heat_min_on_min is a
         // floor on the whole on-time. A meltdown or integrity 0 sets H to 0.
         // Step 2: the factory lift follows H (LiftFrac; replaces Power's 40 s Surge). Step 3: a re-ignite starts its rev at the
-        // carried heat (StartHeat). Step 4: each ship banks stage luck (Shift.AddLuck).
+        // carried heat (StartHeat). (Step 4, stage luck, cut with the gifts: M1-11.)
         public static float ColdPower => Knobs.Get("cold_power", 0.5f);
         public bool EverLit { get; private set; }
         public float H { get; private set; }
@@ -786,7 +786,6 @@ namespace GrandEngine
             Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Sim.Time - burnStart, "ores", oreKinds,
                 "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat, "forged", forged, "output_waiting", output.Count, "fire", tier, "best_perfect", BestPerfect, "hot", HotLevel, "queue", queue.Count);
             hShip = H = Heat; hT = hCoolT = 0f; hAfter = true; // heat carry-over: the ship keeps the heat (EndRun resets the rev heat)
-            Shift.I?.AddLuck(hShip); // step 4: banked stage luck
             EndRun();
             Flash?.Invoke((redline ? "REDLINE" : flameOut ? "FLAMED OUT" : "SHIPPED") + (forged > 0 ? $"   {forged} BARS QUEUED" + (tier > 0 ? "   " + ComboLine.TierName(tier) : "") + (HotLevel > 0 ? $"   HOT x{HotMult(HotLevel):0.00}" : "") : "   no ore: nothing to smelt") + $"   power x{Last.mult:0.##}" + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
             Shipped?.Invoke(this, embers, flameOut); // the view: sound, the beam after its delay, embers

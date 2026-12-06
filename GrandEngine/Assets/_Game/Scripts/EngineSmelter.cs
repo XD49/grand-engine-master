@@ -163,7 +163,6 @@ namespace GrandEngine
             Power.OnShip(mult);
             Surges.OnShip(mult, 0);
             StrikeCall.OnShip(Steps, 0, 1f);
-            Shift.I?.AddLuck(h);
             Telemetry.Log("ship", "heat", h, "pct", pct, "timer", secs, "ores", oreKinds, "pushes", Pushes, "shifts", ShiftLog(), "stress", Stress, "mended", mended, "integrity", GameState.Integrity, "mult", mult);
             Heat = SmeltIdle; Pushes = 0; Steps = 0; shifts.Clear(); wallShifts = wallTimerShifts = 0; // the stress carries across ships (it bleeds out of the red)
             Flash?.Invoke($"SHIPPED   BONUS {Mathf.RoundToInt(pct * 100)}% for {Clock(secs)}   then base {Mathf.RoundToInt(BaseFrac * 100)}%", new Color(1f, 0.55f, 0.2f));
