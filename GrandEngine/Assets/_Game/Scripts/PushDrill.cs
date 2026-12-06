@@ -131,15 +131,14 @@ namespace GrandEngine
             Telemetry.Log("push_drill_end", "why", why, "t", T, "bar", Bar, "stalls", Stalls, "max_steps", MaxStepsHeld, "overtime", OvertimeN, "level", Level);
         }
 
-        // the player to the south lever (the Gym's start is 45 m south of the engine)
+        // the player onto the south lever deck, gun holstered, ready to rev (PC1 QA 12-06: on the floor with the gun out nobody revved).
+        // The same spot as the Gym's Rev Bench start (GymScene): the lever spot, a step back.
         void ToLever()
         {
             var en = Engineer.I; if (!en) return;
-            Vector3 to = Vector3.back * (EngineCore.Half + 3f);
-            foreach (var l in LeverStand.All) if (l && l.face == 2) { to = l.transform.position + Vector3.back * 2.5f; break; }
-            to.y = en.transform.position.y;
+            var to = Layout.LeverSouth + new Vector3(0f, 0.2f, -0.6f);
             var cc = en.GetComponent<CharacterController>(); if (cc) cc.enabled = false; en.transform.position = to; if (cc) cc.enabled = true;
-            Fight.Yaw = 180f;
+            Fight.Holster(); Fight.Yaw = 0f; // facing the engine
         }
         public static bool AtLever()
         {
