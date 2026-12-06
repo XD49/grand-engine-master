@@ -5,8 +5,10 @@ metadata:
   node_type: memory
   type: project
   originSessionId: aad5c362-5986-467f-9678-3ab64c0eb346
-  modified: 2026-12-06T07:00:21.176Z
+  modified: 2026-12-06T19:50:59.692Z
 ---
+
+**SUPERSEDED 2026-12-07:** the director re-planned (ROADMAP.md rewritten, "Direction v2" at the top of Studio - Locked.md). The Engine was already running and the creatures lived off it; we hijack its power; there is no God Engine; the ending is parked. The GM seat is parked; its hand-over is reports/session-log/Grand Mechanist - handover.md. Treat v07 as history.
 
 On 2026-12-06 (~14:00) the director approved `reports/explore/GM - Storyline v07 (roadmap).md` as the spine of the project (yes, no changes). He also agreed with all 13 Lead calls listed in its §0. Both are logged in `reports/Studio - Locked.md`.
 

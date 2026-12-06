@@ -70,8 +70,9 @@
 - [Milestones are fun checks](milestones-are-fun-checks.md) — 12-06: one new unproven fun per milestone, M1 = core loop of Side 1 only; the Roadmap artifact (link inside) is the one plan, APPROVED 12-06 13:05; decisions only as board cards
 - [Art method: rigid machines](art-method-rigid-machines.md) — 12-06: Knocker outcome rejected; keep the 9k image-to-3D model, cut into parts; iron never bends; Lead may take art over if the Knocker test passes
 - [Park 12-06 afternoon](park-12-06-afternoon.md) — state at 18:40 Sun 6 Dec: main d216f9ed, open card sys-siphon-take-ore, PC1 queue, each dept's job
-- [Storyline v07 = spine](storyline-v07-spine.md) — 12-06 14:00 director approved v07 as the one story spine + all 13 Lead calls; next pass = milestone alignment
+- [Storyline v07 = spine](storyline-v07-spine.md) — SUPERSEDED 12-07 by Direction v2 (Engine already running, we hijack it, no God Engine); GM seat parked, hand-over in session-log
 - [Shared home PC](home-pc-shared-background.md) — when Arm uses the PC, chats keep working quietly in the background (no bot runs, no sound, no heavy CPU); never park everyone without telling the director
 - [Ultimate Board Sheet](ultimate-board-sheet.md) — 12-06: every GE card also goes into the director's Google Sheet; read answers on both, first wins; morning checks 10:00
 - [Direction rethink 12-06](direction-rethink-12-06.md) — 21:30: director doubts the Engine-as-smelter and our tech tree; wants Factorio factory + Helldivers expeditions; ALL DEPTS ON HOLD, not decided
+- [Factorio-scale tech](factorio-scale-tech.md) — 12-07: tech must carry Factorio-like item counts; M1 target 20k belts / 50k items / 5k machines at 60 fps; scale list in the jobs page, part of C1-3
 - [Team structure M1](team-structure-m1.md) — 12-07 approved lean team: Lead+Coder 1+Coder 2+QA always on, Art and Layout on call, UI/Sound/GM/Systems parked; tiered review; token rules
