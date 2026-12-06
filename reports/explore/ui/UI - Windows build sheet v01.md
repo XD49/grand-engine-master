@@ -94,3 +94,5 @@ Coal and ore icons, the padlock, the lab and the X come from `ArtSource/UI/HUD/`
 - the integrity row in the engine window;
 - the 4th craft tab shown with the Clip tile;
 - the lamp mark (proposal D).
+
+**Lead change 6 Dec:** the lamp mark shows ONLY while dark (grey lamp, bottom-left, at any time, not tied to the fight plate). Lit = nothing on screen.
