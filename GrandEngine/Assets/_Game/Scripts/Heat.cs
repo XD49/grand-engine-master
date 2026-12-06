@@ -41,7 +41,7 @@ namespace GrandEngine
                 case null: return 0f;
                 case Tap _: case GroundShaft _: case EngineDock _: return 0f;
                 case BurnerArm _: return nBurnerArm.V; // before Inserter: it is one
-                case BurnerDrill _: return nBurnerDrill.V;
+                case BurnerDrill bd: return bd.HeatFed ? nBigDrill.V : nBurnerDrill.V; // C1-5: the heat drill is a heat-fed BurnerDrill
                 case Inserter _: return nArm.V;
                 case Lab _: return nLab.V;
                 case Assembler _: return nFitter.V; // the Fitter (C1-5 builds it on this kind)

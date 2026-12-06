@@ -18,3 +18,5 @@ wall,Wall,1,0.5,Brick*5,,wall,[checked 7 Dec]
 clip,Clip,1,1,IronBar*4,,firstguns,[checked 7 Dec]
 underground,Underground,2,1,IronBar*10,Belt*5,logistics,[checked 7 Dec] makes 2
 splitter,Splitter,1,1,Circuit*5 IronBar*5,Belt*4,logistics,[checked 7 Dec]
+heat_drill,BigDrill,1,2,Circuit*3 Gear*5 IronBar*10,,heatdrill,[data] electric mining drill (building working name BigDrill)
+fast_arm,Arm,1,0.5,Circuit*2 IronBar*2,Inserter*1,fastarm,[data] fast inserter (building working name Arm)

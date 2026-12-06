@@ -14,7 +14,7 @@ namespace GrandEngine
         // unit eats its keys from this lab's stock as it starts, and every working lab runs units side by side (Factorio).
         static readonly KnobF kHold = new KnobF("lab_hold", 20); // C1-3: cached (inserters ask it every step)
         public static int PerKind => Mathf.Max(1, kHold.I);
-        public static readonly OreType[] Packs = { OreType.Plug, OreType.Cam };
+        public static readonly OreType[] Packs = { OreType.Plug }; // C1-5: the study pack only (Cam is copper wire now)
         public readonly List<OreType> items = new List<OreType>();
         public readonly List<float> units = new List<float>(); // the research units running here (seconds in)
 

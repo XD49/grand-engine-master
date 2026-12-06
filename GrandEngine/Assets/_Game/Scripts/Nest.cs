@@ -43,7 +43,7 @@ namespace GrandEngine
             if (Knobs.GetI("nests_on", 0) == 0) return; // M1-05 (Lead call): no nests in M1, so no herald Knocker either; the code stays for later
             if (nextAt < 0)
             {
-                if (!Tech.Done.Contains("automation")) return; // nests come with tier 1
+                if (!Tech.Done.Contains("fitter")) return; // nests come with tier 1
                 nextAt = Fight.T + K("nest_first_after_s", 600f);
             }
             if (Fight.T < nextAt || Fight.Breaching) return;

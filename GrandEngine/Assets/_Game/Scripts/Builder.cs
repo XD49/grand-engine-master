@@ -48,7 +48,7 @@ namespace GrandEngine
         Vector2Int anchor;
         int axis = -1; // -1 not decided, 0 along x, 1 along y
 
-        static int SizeOf(BKind k) => k == BKind.Drill || k == BKind.Turret ? 2 : k == BKind.BigDrill ? 3 : 1;
+        static int SizeOf(BKind k) => k == BKind.Drill || k == BKind.BigDrill || k == BKind.Turret ? 2 : 1; // C1-5: the heat drill is 2 x 2 like the burner drill
 
         void Update()
         {
@@ -99,7 +99,7 @@ namespace GrandEngine
                 return;
             }
             if (In.Down(K.Rotate)) dir = (dir + 1) % 4;
-            ShowSlots(sel == BKind.Arm || sel == BKind.Rack ? sel : (BKind?)null);
+            ShowSlots(sel == BKind.Rack ? sel : (BKind?)null);
             if (!hasGround || overUi || eng == null || eng.Dead) { ghost.gameObject.SetActive(false); return; }
 
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
@@ -255,8 +255,7 @@ namespace GrandEngine
             {
                 float mh = Layout.MapHalf - SizeOf(k);
                 if (Mathf.Abs(origin.x) > mh || Mathf.Abs(origin.y) > mh) return "Past the edge of the ground";
-                if (k == BKind.BigDrill) return "No big drills on ore patches";
-                if (k == BKind.Drill) // M1 v2 C1-2: the burner drill, 2 x 2, at least one ore tile under it; any other building may stand on ore
+                if (k == BKind.Drill || k == BKind.BigDrill) // M1 v2 C1-2: the burner drill, 2 x 2, at least one ore tile under it; any other building may stand on ore
                 {
                     for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) if (!Grid.Free(origin + new Vector2Int(x, y))) return "Tile is taken";
                     return BurnerDrill.OreUnder(origin) ? null : "Drills go on ore: no ore under it";
@@ -275,7 +274,6 @@ namespace GrandEngine
             if (k == BKind.Tap) return !Heat.IsTapPlace(origin) ? Heat.OffPlace : Grid.Free(origin) ? null : "Tile is taken"; // C1-4: only on a Tap place
             if (!Grid.Free(origin)) return "Tile is taken";
             if (k == BKind.Rack && !Zone.NearEngine(origin)) return "Racks go next to the engine (within 2 tiles)";
-            if (k == BKind.Arm && !Zone.ArmSlot(origin)) return "The combo arm goes right against an engine side";
             if (k == BKind.Splitter && !Grid.Free(origin + Grid.Dirs[(dir + 1) % 4])) return "Splitter needs 2 free tiles";
             return null;
         }

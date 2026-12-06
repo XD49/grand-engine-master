@@ -168,7 +168,7 @@ namespace GrandEngine
         public static int BestPerMinute;
 
         public static readonly string[] UpgNames = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)" };
-        public static readonly string[] BNames = { "Belt x2", "Splitter", "Smelter", "Forge", "Burner drill", "Big drill", "Fitter", "Rack", "Combo arm", "Arm", "Chest", "Lab", "Wall", "Gun turret", "Underground belt x2", "Tap", "Ground shaft x2", "Burner arm" };
+        public static readonly string[] BNames = { "Belt x2", "Splitter", "Smelter", "Forge", "Burner drill", "Heat drill", "Fitter", "Rack", "Fast arm", "Arm", "Chest", "Lab", "Wall", "Gun turret", "Underground belt x2", "Tap", "Ground shaft x2", "Burner arm" };
 
         // Smelter phase 2: the credit shop (UpgCost, BuildCost, BuyUpg, BuyBuild) is gone (no ships pay credits).
         // One placed unit is worth its recipe's bars (repairs).

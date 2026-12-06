@@ -17,12 +17,16 @@ namespace GrandEngine
         public float Progress => Mathf.Clamp01(t);
         public float BurnLeft => coalS > 0f ? Mathf.Clamp01(burn / coalS) : 0f;
 
-        static int kv = -1; static float rate, coalS; static int autoFuel, fuelCap, stack;
+        // C1-5: the heat drill is this class with kind BigDrill: no coal, heat_drill_ore_per_s at the heat share (Factorio's electric drill)
+        public bool HeatFed => kind == BKind.BigDrill;
+        float Share => TestShare >= 0f ? TestShare : Heat.On ? Mathf.Clamp01(PowerNow) : PowerNow > 0f ? 1f : 0f;
+        [System.NonSerialized] public float TestShare = -1f; // UnlockTests: the heat share without a network
+        static int kv = -1; static float rate, heatRate, coalS; static int autoFuel, fuelCap, stack;
         static void K()
         {
             if (kv == Knobs.Version) return;
             kv = Knobs.Version;
-            rate = Knobs.Get("bdrill_ore_per_s", 0.25f); coalS = Knobs.Get("bdrill_coal_s", 26.7f); // Factorio: 150 kW, 4 MJ coal
+            rate = Knobs.Get("bdrill_ore_per_s", 0.25f); heatRate = Knobs.Get("heat_drill_ore_per_s", 0.5f); coalS = Knobs.Get("bdrill_coal_s", 26.7f); // Factorio: 150 kW, 4 MJ coal
             autoFuel = Knobs.GetI("bdrill_auto_fuel", 2); fuelCap = Knobs.GetI("bdrill_fuel_cap", 50); stack = Knobs.GetI("bdrill_stack", 50);
         }
 
@@ -33,9 +37,9 @@ namespace GrandEngine
         public Vector2Int OutTile => origin + OutAt[dir & 3];
         Vector2Int FromTile => origin + FromAt[dir & 3];
 
-        public static BurnerDrill Make(Vector2Int origin, int dir)
+        public static BurnerDrill Make(Vector2Int origin, int dir, bool heatFed = false)
         {
-            var d = new BurnerDrill { kind = BKind.Drill, origin = origin, dir = dir & 3, size = new Vector2Int(2, 2) };
+            var d = new BurnerDrill { kind = heatFed ? BKind.BigDrill : BKind.Drill, origin = origin, dir = dir & 3, size = new Vector2Int(2, 2) };
             Grid.Register(d);
             Views.Spawn<BurnerDrillView>(d, "BurnerDrill", d.Centre, Grid.Rot(d.dir));
             return d;
@@ -46,11 +50,11 @@ namespace GrandEngine
         public OreType? Mining { get { for (int k = 0; k < 4; k++) { var p = OrePatches.At(origin + Under[(cur + k) & 3], out _); if (p != null) return p.type; } return null; } }
 
         public override bool OutputsTo(Vector2Int to) => to == OutTile;
-        public override bool CanTake(OreType o, Vector2Int from) { K(); return o == OreType.Coal && from != OutTile && fuelN < autoFuel; }
-        public bool AcceptsFuel(OreType o, bool auto) { K(); return o == OreType.Coal && fuelN < (auto ? autoFuel : fuelCap); }
+        public override bool CanTake(OreType o, Vector2Int from) { K(); return !HeatFed && o == OreType.Coal && from != OutTile && fuelN < autoFuel; }
+        public bool AcceptsFuel(OreType o, bool auto) { K(); return !HeatFed && o == OreType.Coal && fuelN < (auto ? autoFuel : fuelCap); }
         public override void Take(OreType o, Vector2Int from) { if (o == OreType.Coal) fuelN++; Touch(); }
         public override bool AltInfo(out string name, out int n, out int cap) { name = outType.HasValue ? Ore.Name(outType.Value).ToLower() : "ore"; n = outN; cap = stack; return true; }
-        public override int RawState { get { int b = BaseState; return b > 0 ? b : outN >= stack ? 5 : fuelN == 0 && burn <= 0f ? 3 : Mining == null ? 4 : 0; } }
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : outN >= stack ? 5 : !HeatFed && fuelN == 0 && burn <= 0f ? 3 : Mining == null ? 4 : 0; } }
 
         // window takes: slot 0 fuel, 1 the held stack
         public bool TakeOne(int slot, out OreType o)
@@ -71,11 +75,16 @@ namespace GrandEngine
             OrePatch p = null; int idx = -1;
             for (int k = 0; k < 4 && p == null; k++) { p = OrePatches.At(origin + Under[cur], out idx); if (p == null) cur = (cur + 1) & 3; }
             bool room = p != null && outN < stack && (outN == 0 || outType == p.type);
-            bool working = room && (burn > 0f || fuelN > 0);
+            float share = HeatFed ? Share : 1f;
+            bool working = room && (HeatFed ? share > 0f : burn > 0f || fuelN > 0);
             if (working)
             {
-                if (burn <= 0f) { fuelN--; burn += coalS; Touch(); } // C1-3 review: room for coal wakes the line feeding it
-                burn -= dt; t += dt * rate;
+                if (HeatFed) t += dt * heatRate * share;
+                else
+                {
+                    if (burn <= 0f) { fuelN--; burn += coalS; Touch(); } // C1-3 review: room for coal wakes the line feeding it
+                    burn -= dt; t += dt * rate;
+                }
                 if (t >= 1f)
                 {
                     t -= 1f;
@@ -85,7 +94,7 @@ namespace GrandEngine
                 }
             }
             Running = working;
-            if (!working) Sleep(); // no coal, the stack is full and nothing takes it, or no ore left under it; Touch wakes it
+            if (!working && !(HeatFed && room)) Sleep(); // C1-5: a heat drill waiting for heat stays awake (heat does not Touch it); no coal, the stack is full and nothing takes it, or no ore left under it; Touch wakes it
         }
 
         public override List<OreType> Drain()

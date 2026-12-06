@@ -19,7 +19,7 @@ namespace GrandEngine
         // review item 7: the same rule the host checks (Cmds.InReachOf)
         static bool InReachOf(Building b) { var en = Engineer.I; return en && Cmds.InReachOf(b, en.transform.position); }
 
-        static string KindName(Building b) => b is EngineDock ? "THE GRAND ENGINE" : b.kind == BKind.BigDrill ? "BIG DRILL" : GameState.BNames[(int)b.kind].Replace(" x2", "").ToUpper();
+        static string KindName(Building b) => b is EngineDock ? "THE GRAND ENGINE" : GameState.BNames[(int)b.kind].Replace(" x2", "").ToUpper();
 
         // C4 P3 (D3): windows you put into open split, Factorio-style: your pack on the left, the building's slots on the right
         static bool Splits(Building b) => b is Chest || b is Lab || b is EngineDock || b is Smelter || b is BurnerDrill || b is Tap;

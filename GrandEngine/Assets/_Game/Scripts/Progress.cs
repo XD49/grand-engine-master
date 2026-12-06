@@ -22,8 +22,6 @@ namespace GrandEngine
 
         public static readonly HashSet<string> Done = new HashSet<string>();
         public static readonly bool[] Unlocked = new bool[GameState.Kinds];
-        public static readonly bool[] RecipeOn = new bool[6]; // the Assembler's recipes: gear, circuit, lens, plug, clip, cam
-        public static bool CamOn; // phase 2: Logistics unlocks the Cam (hand and assembler)
         public static int SocketCap = 2;
         // v6.5: research costs 10x, takes time (one at a time) and deeper columns need Ember shards.
         static readonly int[] ColEmbers = { 0, 0, 2, 4, 8, 15 };
@@ -71,6 +69,12 @@ namespace GrandEngine
         public static float UnitTime(Node n) => Mathf.Max(0.1f, (n.time > 0 ? n.time : ColTime[n.col]) * Pacing.ResearchTime);
         public static float ResearchTime(Node n) => UnitTime(n) * Units(n);
         public static Node Active; public static int UnitsStarted, UnitsDone;
+        // C1-5: picking another research parks this one: its done units, and the units whose packs were already eaten (prepaid:
+        // they run again without eating), so switching never loses packs. Resuming picks it up where it stopped.
+        public struct Parked { public int done, prepaid; }
+        public static readonly Dictionary<string, Parked> Paused = new Dictionary<string, Parked>();
+        public static int Prepaid;
+        public static float PausedProgress(Node n) => Paused.TryGetValue(n.id, out var p) ? (float)p.done / Units(n) : 0f;
         public static float ActiveProgress
         {
             get
@@ -87,58 +91,25 @@ namespace GrandEngine
         // units a lab runs side by side (Lab speed I: 2). lab_cap labs count.
         public static int UnitsPerLab = 1;
         public static float Speed => Mathf.Min(Knobs.GetI("lab_cap", 4), Lab.Working) * UnitsPerLab;
-        public static void UnitsLost(int n) { if (n > 0 && Active != null) UnitsStarted = Mathf.Max(UnitsDone, UnitsStarted - n); }
+        public static void UnitsLost(int n) { if (n > 0 && Active != null) UnitsStarted = Mathf.Max(UnitsDone + Prepaid, UnitsStarted - n); }
+        // C1-5: no "Better X" research any more, so belts, arms and drills run at their knob speeds from the start (1 = as tuned)
         public static float BeltMult = 1f, InserterMult = 1f, ArmMult = 1f, DrillMult = 1f;
-        // v7.4: you start with crude belts, inserters and drills (half speed). Research makes them good.
-        public const float Crude = 0.5f;
-
-        static void U(BKind k) => Unlocked[(int)k] = true;
 
         // The effects live here; names, places, costs and times come from Resources/Data/techs.csv (see Pacing).
         static Node[] nodes;
         public static Node[] Nodes => nodes ?? (nodes = Pacing.LoadTechs(Builtin));
         public static void ReloadNodes() => nodes = null;
+        // M1 v2 C1-5: the seven technologies. Each one opens its recipes.csv rows (Unlocks.Refresh); names, costs and times
+        // come from techs.csv. The old Engine-loop nodes are gone with their rows.
         static readonly Node[] Builtin =
         {
-            // v6.6 column 0: you start with only your hands. These are the first things to research.
-            new Node { id = "belts", name = "Better belts", desc = "Belts run at full speed (crude belts crawl at half).", cost = 40, req = new string[0], col = 0, row = 0, apply = () => BeltMult = Mathf.Max(BeltMult, 1f) },
-            new Node { id = "inserters", name = "Better inserters", desc = "Inserters swing at full speed (crude ones are half speed).", cost = 60, req = new string[0], col = 0, row = 1, apply = () => InserterMult = Mathf.Max(InserterMult, 1f) },
-            new Node { id = "drills", name = "Better drills", desc = "Drills mine at full speed (crude ones mine at half).", cost = 80, req = new string[0], col = 0, row = 2, apply = () => DrillMult = Mathf.Max(DrillMult, 1f) },
-            new Node { id = "queue1", name = "Batch queue I", desc = "The engine queues 3 batches to smelt (was 2).", cost = 120, req = new string[0], col = 0, row = 3, apply = () => GameState.QueueCap = Mathf.Max(GameState.QueueCap, 3) },
-            new Node { id = "smelt1", name = "Fast smelting I", desc = "The engine smelts bars 30% faster.", cost = 300, req = new[] { "queue1" }, col = 1, row = 3, apply = () => GameState.SmeltSpeed = Mathf.Max(GameState.SmeltSpeed, 1.3f) },
-            // smelter phase 2 (Systems keys note, LOCKED): smelt slots and the bonus timer
-            new Node { id = "slot2", name = "Slot 2", desc = "The engine smelts in 2 slots side by side (x2 every rate).", cost = 0, req = new string[0], col = 0, row = 3, apply = () => GameState.SmeltSlots = Mathf.Max(GameState.SmeltSlots, 2) },
-            new Node { id = "slot3", name = "Slot 3", desc = "The engine smelts in 3 slots side by side.", cost = 0, req = new[] { "slot2", "logistics" }, col = 1, row = 3, apply = () => GameState.SmeltSlots = Mathf.Max(GameState.SmeltSlots, 3) },
-            new Node { id = "slot4", name = "Slot 4", desc = "The engine smelts in 4 slots side by side.", cost = 0, req = new[] { "slot3" }, col = 3, row = 3, apply = () => GameState.SmeltSlots = Mathf.Max(GameState.SmeltSlots, 4) },
-            new Node { id = "longburn1", name = "Long burn I", desc = "A shipped load burns 25% longer (bonus timer x1.25).", cost = 0, req = new[] { "drills" }, col = 1, row = 2, apply = () => GameState.LongBurn = Mathf.Max(GameState.LongBurn, 1.25f) },
-            new Node { id = "longburn2", name = "Long burn II", desc = "Bonus timer x1.5.", cost = 0, req = new[] { "longburn1", "logistics" }, col = 3, row = 2, apply = () => GameState.LongBurn = Mathf.Max(GameState.LongBurn, 1.5f) },
-            new Node { id = "longburn3", name = "Long burn III", desc = "Bonus timer x2.", cost = 0, req = new[] { "longburn2" }, col = 4, row = 2, apply = () => GameState.LongBurn = Mathf.Max(GameState.LongBurn, 2f) },
-            // v7.5 labs (row 5)
-            new Node { id = "labs", name = "Labs", desc = "Unlocks the lab: feed it parts and queued research starts from its stock. Each lab makes research 50% faster.", cost = 150, req = new[] { "inserters" }, col = 1, row = 5, apply = () => U(BKind.Lab) },
-            // turret placing (Systems E3 §9): the gun turret, after labs
-            new Node { id = "turrets", name = "Gun turrets", desc = "Unlocks the gun turret: a 2x2 gun that guards the factory. It needs heat to place; load it with clips by hand (hold E).", cost = 150, req = new[] { "labs" }, col = 1, row = 6, apply = () => U(BKind.Turret) },
-            new Node { id = "labspeed1", name = "Lab speed I", desc = "Each lab adds 75% research speed (was 50%).", cost = 600, req = new[] { "labs" }, col = 2, row = 5, apply = () => UnitsPerLab = Mathf.Max(UnitsPerLab, 2) }, // phase 2: +1 unit side by side per lab
-            // column 1
-            new Node { id = "automation", name = "Automation", desc = "Unlocks the assembler and its gear, plug and clip recipes.", cost = 200, req = new[] { "drills" }, col = 1, row = 0, apply = () => { U(BKind.Assembler); RecipeOn[0] = RecipeOn[3] = RecipeOn[4] = true; RecipeOn[5] = Done.Contains("logistics"); } }, // phase 2: gear, plug, clip (+ cam)
-            new Node { id = "refining1", name = "Refining I", desc = "The engine makes 0.4 bars per ore at x1 (was 0.3).", cost = 200, req = new[] { "drills" }, col = 1, row = 2, apply = () => GameState.ForgeYield = Mathf.Max(GameState.ForgeYield, 0.4f) },
-            new Node { id = "logistics", name = "Logistics", desc = "Unlocks the splitter, with ore filters.", cost = 150, req = new[] { "belts" }, col = 1, row = 1, apply = () => { U(BKind.Splitter); CamOn = true; RecipeOn[5] = Done.Contains("automation"); } }, // phase 2: the Cam recipe
-            // column 2
-            new Node { id = "electronics", name = "Electronics", desc = "Circuit recipe: 1 gear + 2 copper bar + 1 iron bar.", cost = 600, req = new[] { "automation" }, col = 2, row = 0, apply = () => RecipeOn[1] = true },
-            new Node { id = "fastbelts", name = "Fast belts", desc = "Belts and crossings run 30% faster.", cost = 900, req = new[] { "logistics" }, col = 2, row = 1, apply = () => BeltMult = Mathf.Max(BeltMult, 1.3f) },
-            new Node { id = "deepdrill", name = "Deep drilling", desc = "Unlocks the big drill for big veins (3x speed).", cost = 1200, req = new[] { "drills" }, col = 2, row = 2, apply = () => U(BKind.BigDrill) },
-            new Node { id = "sockets2", name = "Charge sockets II", desc = "Socket 4 charges in one burn (was 2).", cost = 800, req = new[] { "capacity2" }, col = 2, row = 3, apply = () => SocketCap = 4 },
-            new Node { id = "tolerance1", name = "Engine tolerance I", desc = "The red zone moves up 12 heat, and the engine takes a bit more past the red before it can melt.", cost = 1000, req = new[] { "capacity2" }, col = 2, row = 4, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
-            // column 3
-            new Node { id = "refining2", name = "Refining II", desc = "0.5 bars per ore at x1.", cost = 1500, req = new[] { "refining1" }, col = 3, row = 2, apply = () => GameState.ForgeYield = Mathf.Max(GameState.ForgeYield, 0.5f) },
-            new Node { id = "fasthands", name = "Fast hands", desc = "Inserters and the combo arm work 40% faster.", cost = 1200, req = new[] { "automation" }, col = 3, row = 1, apply = () => { InserterMult = Mathf.Max(InserterMult, 1.4f); ArmMult = 1.4f; } },
-            new Node { id = "tolerance2", name = "Engine tolerance II", desc = "Red zone up 12 more, and a bit more room past the red.", cost = 3000, req = new[] { "tolerance1" }, col = 3, row = 4, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
-            // column 4
-            new Node { id = "optics", name = "Optics", desc = "Lens recipe: 1 circuit + 2 cut aurite + 1 gear.", cost = 4000, req = new[] { "electronics" }, col = 4, row = 0, apply = () => RecipeOn[2] = true },
-            new Node { id = "refining3", name = "Refining III", desc = "0.6 bars per ore at x1.", cost = 4000, req = new[] { "refining2" }, col = 4, row = 2, apply = () => GameState.ForgeYield = Mathf.Max(GameState.ForgeYield, 0.6f) },
-            new Node { id = "sockets3", name = "Charge sockets III", desc = "Socket all 6 charges in one burn.", cost = 3500, req = new[] { "sockets2", "tolerance1" }, col = 4, row = 3, apply = () => SocketCap = 6 },
-            // column 5
-            new Node { id = "chargeforge", name = "Charge forge", desc = "Unlocks the forge: 1 lens + 2 cut aurite make one charge (slow).", cost = 6000, req = new[] { "optics" }, col = 5, row = 0, apply = () => U(BKind.Forge) },
-            new Node { id = "tolerance3", name = "Engine tolerance III", desc = "Red zone up 12 more, and a bit more room past the red.", cost = 8000, req = new[] { "tolerance2" }, col = 5, row = 4, apply = () => GameState.Level[(int)Upg.Tolerance]++ },
+            new Node { id = "fitter", name = "Fitter", desc = "Unlocks the Fitter.", req = new string[0], col = 0, row = 0, apply = Unlocks.Refresh },
+            new Node { id = "turret", name = "Gun turret", desc = "Unlocks the gun turret.", req = new string[0], col = 0, row = 1, apply = Unlocks.Refresh },
+            new Node { id = "wall", name = "Stone wall", desc = "Unlocks the stone wall.", req = new string[0], col = 0, row = 2, apply = Unlocks.Refresh },
+            new Node { id = "firstguns", name = "First guns", desc = "Unlocks the clip.", req = new string[0], col = 0, row = 3, apply = Unlocks.Refresh },
+            new Node { id = "logistics", name = "Logistics", desc = "Unlocks the underground belt and the splitter.", req = new string[0], col = 1, row = 0, apply = Unlocks.Refresh },
+            new Node { id = "heatdrill", name = "Heat drill", desc = "Unlocks the heat drill.", req = new string[0], col = 1, row = 1, apply = Unlocks.Refresh },
+            new Node { id = "fastarm", name = "Fast arm", desc = "Unlocks the fast arm.", req = new string[0], col = 1, row = 2, apply = Unlocks.Refresh },
         };
 
         public static Node Find(string id) { foreach (var n in Nodes) if (n.id == id) return n; return null; }
@@ -166,7 +137,7 @@ namespace GrandEngine
         public static int Click(Node n)
         {
             if (Queue.Contains(n)) { Dequeue(n); return 0; }
-            if (Active == null && Available(n) && Affordable(n)) return Research(n) ? 1 : 0;
+            if (Available(n) && Affordable(n)) return Research(n) ? 1 : 0; // C1-5: while another runs, it switches (that one is parked)
             if (!Queueable(n)) return 0;
             Queue.Add(n);
             Telemetry.Log("research_queue", "id", n.id, "queue", Queue.Count);
@@ -182,12 +153,24 @@ namespace GrandEngine
         public static bool Research(Node n)
         {
             if (!Available(n)) return false;
-            if (Active != null) { Telemetry.Log("research_denied", "id", n.id, "why", "busy", "busy_with", Active.id); return false; }
-            if (!Affordable(n)) { Telemetry.Log("research_denied", "id", n.id, "cost", CostText(n, true), "embers_needed", EmberCost(n), "embers", GameState.Embers); return false; }
-            GameState.Embers -= EmberCost(n);
-            Active = n; UnitsStarted = UnitsDone = 0;
+            bool resume = Paused.TryGetValue(n.id, out var back);
+            if (!resume && !Affordable(n)) { Telemetry.Log("research_denied", "id", n.id, "cost", CostText(n, true), "embers_needed", EmberCost(n), "embers", GameState.Embers); return false; }
+            if (Active != null) Park();
+            if (!resume) GameState.Embers -= EmberCost(n);
+            Paused.Remove(n.id);
+            Active = n; UnitsStarted = UnitsDone = resume ? back.done : 0; Prepaid = resume ? back.prepaid : 0;
             Telemetry.Log("research_start", "id", n.id, "cost", CostText(n, false), "embers", EmberCost(n), "units", Units(n), "unit_s", UnitTime(n), "labs", Lab.Working);
             return true;
+        }
+
+        // the running research steps aside: units in the labs stop (their packs stay paid), nothing is lost
+        static void Park()
+        {
+            var a = Active;
+            Paused[a.id] = new Parked { done = UnitsDone, prepaid = UnitsStarted - UnitsDone + Prepaid };
+            foreach (var l in Lab.All) if (l != null) l.units.Clear();
+            Telemetry.Log("research_park", "id", a.id, "done", UnitsDone, "prepaid", UnitsStarted - UnitsDone + Prepaid);
+            Active = null; UnitsStarted = UnitsDone = Prepaid = 0;
         }
 
         // Returns the node that just finished, if any. Each working lab (lab_cap of them) runs UnitsPerLab units at once;
@@ -200,12 +183,16 @@ namespace GrandEngine
             {
                 if (l == null || l.wrecked || !l.Powered) continue;
                 if (used++ >= cap) break;
-                while (l.units.Count < UnitsPerLab && UnitsStarted < total && l.HasKeysFor(Active, UnitsStarted)) { l.EatKeysFor(Active, UnitsStarted); UnitsStarted++; l.units.Add(0f); }
+                while (l.units.Count < UnitsPerLab && UnitsStarted < total && (Prepaid > 0 || l.HasKeysFor(Active, UnitsStarted)))
+                {
+                    if (Prepaid > 0) Prepaid--; else l.EatKeysFor(Active, UnitsStarted);
+                    UnitsStarted++; l.units.Add(0f);
+                }
                 float sp = l.Speed; // C1-4 review: at the heat share
                 for (int i = l.units.Count - 1; i >= 0; i--) { l.units[i] += dt * sp; if (l.units[i] >= ut) { l.units.RemoveAt(i); UnitsDone++; } }
             }
             if (UnitsDone < total) return null;
-            var n = Active; Active = null; UnitsStarted = UnitsDone = 0;
+            var n = Active; Active = null; UnitsStarted = UnitsDone = Prepaid = 0;
             foreach (var l in Lab.All) if (l != null) l.units.Clear();
             Done.Add(n.id);
             n.apply();
@@ -237,11 +224,10 @@ namespace GrandEngine
 
         public static void Reset()
         {
-            Done.Clear(); Active = null; UnitsStarted = UnitsDone = 0; Queue.Clear(); CamOn = false;
-            for (int i = 0; i < RecipeOn.Length; i++) RecipeOn[i] = false;
+            Done.Clear(); Active = null; UnitsStarted = UnitsDone = Prepaid = 0; Queue.Clear(); Paused.Clear();
             Unlocks.Reset(); // M1 v2 C1-5: the "start" rows of recipes.csv (smelter, burner drill, burner arm, belt, gear, chest)
             UnitsPerLab = 1;
-            SocketCap = 2; ArmMult = 1f; BeltMult = InserterMult = DrillMult = Crude;
+            SocketCap = 2; ArmMult = BeltMult = InserterMult = DrillMult = 1f;
         }
     }
 

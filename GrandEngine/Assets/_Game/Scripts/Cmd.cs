@@ -231,7 +231,7 @@ namespace GrandEngine
             switch (k)
             {
                 case BKind.Rack: Rack.Make(origin); break;
-                case BKind.Arm: ComboArm.Make(origin); break;
+                case BKind.Arm: Inserter.MakeFast(origin, c.dir); break; // C1-5: the fast arm (the combo arm is off the list)
                 case BKind.Inserter: Inserter.Make(origin, c.dir); break;
                 case BKind.Chest: Chest.Make(origin); break;
                 case BKind.Wall: Wall.Make(origin); break;
@@ -246,8 +246,8 @@ namespace GrandEngine
                 case BKind.Smelter: Smelter.Make(origin, c.dir); break;
                 case BKind.Forge: Forge.Make(origin, c.dir); break;
                 case BKind.Assembler: Assembler.Make(origin, c.dir); break;
-                case BKind.Drill:
-                case BKind.BigDrill: BurnerDrill.Make(origin, c.dir); break; // M1 v2 C1-2
+                case BKind.Drill: BurnerDrill.Make(origin, c.dir); break; // M1 v2 C1-2
+                case BKind.BigDrill: BurnerDrill.Make(origin, c.dir, true); break; // C1-5: the heat drill
             }
             return Done();
         }

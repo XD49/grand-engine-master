@@ -1,6 +1,6 @@
 tier,name,target_min,reached_when,notes
 0,Hands,0,start,
-1,Automation,30,tech:automation,"Target from the 8-12 h plan, so today's 40-minute game will look far ahead"
+1,Automation,30,tech:fitter,"Target from the 8-12 h plan, so today's 40-minute game will look far ahead"
 2,Steel and the east,105,sides:2,Second side open
 3,The new resource,210,sides:3,Third side open
 4,The logistics leap,330,sides:4,All sides open
