@@ -195,7 +195,7 @@ namespace GrandEngine
             }
             Power.Lift = LiftFrac; // step 2: the factory lift follows H
             bool cold = Cold;
-            if (cold && !wasCold) { Flash?.Invoke("THE ENGINE WENT COLD   machines at half speed: ignite it to wake the factory", new Color(0.6f, 0.75f, 0.95f)); Telemetry.Log("engine_cold", "since_ship", hT); }
+            if (cold && !wasCold) { Flash?.Invoke(Hud.FlashCold, new Color(0.6f, 0.75f, 0.95f)); /* Lead 12-06: the lean two-word slot; the "half speed" line is cut. The M1 smelter goes cold through GoCold (ENGINE STALLED) and sets wasCold, so this is only a cold that is not a stall */ Telemetry.Log("engine_cold", "since_ship", hT); }
             wasCold = cold;
         }
         // seconds left to ignite and keep it hot: until H falls to heat_base + hot_margin (H(t) = base + (Hs - base) x 0.5^(t / half-life))

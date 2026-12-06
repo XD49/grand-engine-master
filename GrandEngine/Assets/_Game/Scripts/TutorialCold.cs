@@ -30,7 +30,7 @@ namespace GrandEngine
         // the HUD takes a step title once; it shows in the flash slot
         public static bool TakeTitle(out string t, out Color c) { t = titleDue; c = titleCol; titleDue = null; return t != null; }
         // the first ENGINE STALLED / FROZEN flash belongs to the step title while it waits: never both
-        public static bool OwnsFlash(string f) => Active && (f == Hud.FlashStalled && c1 == 1 || f == Hud.FlashFrozen && c4 == 1);
+        public static bool OwnsFlash(string f) => Active && ((f == Hud.FlashStalled || f == Hud.FlashCold) && c1 == 1 || f == Hud.FlashFrozen && c4 == 1);
         // the hints that sit on the bottom-centre pill (UI sheet: hold until done, max 8 s)
         public static bool IsPill(string id) => id == "cold_warmth" || id == "cold_frost" || id == "clips";
         public static float HintAlpha => !IsPill(HintId) || HintNow == "" ? 1f : Mathf.Min(Mathf.Clamp01((PillHold + PillOut - hintLeft) / PillIn), Mathf.Clamp01(hintLeft / PillOut));

@@ -201,8 +201,8 @@ namespace GrandEngine
         }
 
         // ---- the two-word flash (ENGINE STALLED / ENGINE FROZEN): 52 px bold at (1024,282), 3 px drop shadow, 2.5 s + 0.3 s fade
-        public const string FlashFrozen = "ENGINE FROZEN", FlashStalled = "ENGINE STALLED";
-        static bool IsLeanFlash(string t) => t == FlashFrozen || t == FlashStalled || IsStepTitle(t); // + the COLD step titles (HudTutLines)
+        public const string FlashFrozen = "ENGINE FROZEN", FlashStalled = "ENGINE STALLED", FlashCold = "ENGINE COLD";
+        static bool IsLeanFlash(string t) => t == FlashFrozen || t == FlashStalled || t == FlashCold || IsStepTitle(t); // + the COLD step titles (HudTutLines)
         const float LeanFlashS = 2.8f;
         void LeanFlash(string t, Color col, float left, float W, float H)
         {
