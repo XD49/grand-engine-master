@@ -91,30 +91,43 @@ await System.Threading.Tasks.Task.Delay(500);
 
 // ---- 1. frames (Play mode as it runs) ----
 string[] markers = { "PlayerLoop", "Update.ScriptRunBehaviourUpdate", "PreLateUpdate.ScriptRunBehaviourLateUpdate", "PostLateUpdate.UpdateAllRenderers", "PostLateUpdate.FinishFrameRendering", "Gfx.WaitForPresentOnGfxThread" };
-System.Func<float, int, System.Threading.Tasks.Task<string>> measure = async (scale, frames) =>
+// C1-3 part 3: each run in a view (third person or the build view), with the draw calls and the part 3 counters
+System.Func<float, int, GrandEngine.ViewMode, System.Threading.Tasks.Task<string>> measure = async (scale, frames, mode) =>
 {
+    GrandEngine.IsoCamera.SetMode(mode);
     UnityEngine.Time.timeScale = scale;
     int f = 0; await Wait.Until(() => { feedDrain(); return ++f >= WARM; }, 120000);
     var recs = new Unity.Profiling.ProfilerRecorder[markers.Length];
     for (int i = 0; i < markers.Length; i++) recs[i] = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, markers[i], 1);
     var sums = new double[markers.Length]; var ok = new bool[markers.Length]; var dts = new System.Collections.Generic.List<float>();
+    var dc = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count", 1);
+    var bat = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Batches Count", 1);
+    double dcSum = 0, batSum = 0, vDrawn = 0, vCulled = 0, vIdle = 0, bdDraws = 0, idDraws = 0, iMid = 0, iAll = 0, bdSkip = 0;
     long gc0 = System.GC.GetTotalMemory(false); int gcs0 = System.GC.CollectionCount(0);
     f = 0;
     await Wait.Until(() =>
     {
         feedDrain();
-        if (f > 0) { dts.Add(UnityEngine.Time.unscaledDeltaTime * 1000f); for (int i = 0; i < markers.Length; i++) { ok[i] |= recs[i].Valid && recs[i].LastValue > 0; sums[i] += recs[i].Valid ? recs[i].LastValue / 1e6 : 0; } }
+        if (f > 0)
+        {
+            dts.Add(UnityEngine.Time.unscaledDeltaTime * 1000f); for (int i = 0; i < markers.Length; i++) { ok[i] |= recs[i].Valid && recs[i].LastValue > 0; sums[i] += recs[i].Valid ? recs[i].LastValue / 1e6 : 0; }
+            dcSum += dc.Valid ? dc.LastValue : 0; batSum += bat.Valid ? bat.LastValue : 0;
+            vDrawn += GrandEngine.Views.LastDrawn; vCulled += GrandEngine.Views.LastCulled; vIdle += GrandEngine.Views.LastIdle;
+            bdDraws += GrandEngine.BeltDraw.LastDraws; bdSkip += GrandEngine.BeltDraw.LastSkipped; idDraws += GrandEngine.ItemDraw.LastDraws; iMid += GrandEngine.ItemDraw.LastMid; iAll += GrandEngine.ItemDraw.LastItems;
+        }
         return ++f > frames;
     }, 300000);
     int gcs = System.GC.CollectionCount(0) - gcs0;
     foreach (var rr in recs) rr.Dispose();
+    dc.Dispose(); bat.Dispose();
     dts.Sort(); int n = dts.Count; double mean = 0; foreach (var d in dts) mean += d; mean /= n;
-    string s = $"  time scale {scale}: {n} frames, frame ms mean {mean:0.00}, p50 {dts[n / 2]:0.00}, p95 {dts[(int)(n * 0.95f)]:0.00}, max {dts[n - 1]:0.00} ({1000.0 / mean:0} fps); gen0 GCs {gcs}\n    per frame ms:";
+    string s = $"  {mode}, time scale {scale}: {n} frames, frame ms mean {mean:0.00}, p50 {dts[n / 2]:0.00}, p95 {dts[(int)(n * 0.95f)]:0.00}, max {dts[n - 1]:0.00} ({1000.0 / mean:0} fps); gen0 GCs {gcs}\n    per frame ms:";
     for (int i = 0; i < markers.Length; i++) s += $" {markers[i].Replace("PostLateUpdate.", "").Replace("PreLateUpdate.", "").Replace("Update.", "")} {(ok[i] ? (sums[i] / n).ToString("0.00") : "n/a")};";
+    s += $"\n    per frame: draw calls {dcSum / n:0} (batches {batSum / n:0}); views drawn {vDrawn / n:0}, culled {vCulled / n:0}, idle {vIdle / n:0}; belt chunk draws {bdDraws / n:0} ({bdSkip / n:0} chunks skipped); item draws {idDraws / n:0}, items drawn {iAll / n:0} ({iMid / n:0} mid)";
     return s + "\n";
 };
-string frames1 = await measure(1f, FRAMES);
-string frames8 = await measure(8f, FRAMES8);
+string frames1 = await measure(1f, FRAMES, GrandEngine.ViewMode.Third) + await measure(1f, FRAMES, GrandEngine.ViewMode.Build);
+string frames8 = await measure(8f, FRAMES8, GrandEngine.ViewMode.Third);
 
 // ---- 2. the sim alone: the live game frozen (time scale 0), steps run here by hand ----
 UnityEngine.Time.timeScale = 0f;
