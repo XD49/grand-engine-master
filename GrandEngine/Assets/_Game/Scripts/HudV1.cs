@@ -160,7 +160,7 @@ namespace GrandEngine
                 else { line = $"Hold the {side} seal"; bar = Fight.BreachFill; }
             }
             else if (Power.Dark) line = "The engine is dark: hand-feed it parts, then ship to mend it"; // Locked coder-integrity-0: one line
-            else if (Tutorial.Active) { string r = Tutorial.Shown13; line = r != "" ? r : Tutorial.Line; }
+            else if (TutorialObjective() is string tl) line = tl; // audit B1: after the last step the Stage line comes back
             else if (sh) { line = $"Stage {sh.index + 2}"; bar = Mathf.Clamp01(sh.Progress); barNum = $"{sh.quota:N0}"; } // lean HUD 12-06: "Stage 2" + bar + "2,000"
             else line = "";
             string cold = ColdObjective(out float coldA, out bool coldTick); if (breach || Power.Dark) cold = null; // tutorial lines: a COLD step replaces Stage + bar
@@ -233,12 +233,34 @@ namespace GrandEngine
             debugY = Mathf.Max(150 * s, y + 8 * s);
         }
         float debugY;
+        // audit B1: the tutorial's objective line, or null when it has nothing to say (then the Stage line shows)
+        public static string TutorialObjective()
+        {
+            if (!Tutorial.Active) return null;
+            string r = Tutorial.Shown13;
+            if (!string.IsNullOrEmpty(r)) return r;
+            return string.IsNullOrEmpty(Tutorial.Line) ? null : Tutorial.Line;
+        }
+
         void BurnHint(float s)
         {
-            string hint = oneHintT > 0 ? oneHint : "";
+            // audit B2: at the lever the tutorial line and its hint still show, top left (the burn instrument owns the top centre).
+            // In the REV view the pill is hidden, so its hint shows here too.
+            string line = TutorialObjective() ?? "";
+            string th = Tutorial.IsPill(Tutorial.HintId) && !RevScreen.On ? "" : Tutorial.HintNow;
+            bool tut = !string.IsNullOrEmpty(th);
+            string hint = tut ? th : oneHintT > 0 ? oneHint : "";
+            float y = 36 * s;
+            if (line != "")
+            {
+                var ls = Txt(22, A(CBone, 0.95f), true); ls.wordWrap = true; ls.clipping = TextClipping.Clip;
+                float h = Mathf.Min(ls.CalcHeight(new GUIContent(line), 520 * s), 60 * s);
+                Shadowed(new Rect(40 * s, y, 520 * s, h), line, ls);
+                y += h + 4 * s;
+            }
             if (hint == "") return;
-            var st = Txt(18, A(CBone, 0.9f * Mathf.Clamp01(oneHintT / 0.3f))); st.wordWrap = true; st.clipping = TextClipping.Clip;
-            Shadowed(new Rect(40 * s, 36 * s, 460 * s, 60 * s), hint, st);
+            var st = Txt(18, A(CBone, 0.9f * (tut ? 1f : Mathf.Clamp01(oneHintT / 0.3f)))); st.wordWrap = true; st.clipping = TextClipping.Clip;
+            Shadowed(new Rect(40 * s, y, 460 * s, 60 * s), hint, st);
         }
 
         // ---- 2: the engine gauge (time until cold, Noise ring) and 3: the trays plate (top right)

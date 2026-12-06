@@ -267,7 +267,12 @@ namespace GrandEngine
             var gs = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(88f * k), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             gs.normal.textColor = Now - shockAt < 0.15f ? GearFlash : GearC;
             GUI.Label(new Rect(W - 118f * k, H - 112f * k, 120f * k, 110f * k), e.Gear.ToString(), gs);
+            // audit B2: one key line above the band (the burn panel's key line is hidden on this view)
+            var ks = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(18f * k), alignment = TextAnchor.MiddleCenter };
+            ks.normal.textColor = new Color(0.92f, 0.9f, 0.85f, 0.8f);
+            GUI.Label(new Rect(bx0, by0 - 34f * k, bx1 - bx0, 28f * k), KeyLine, ks);
         }
+        public const string KeyLine = "Hold Q, press E in the green     Hold F: ship     Esc: step out";
 
         static float DialAng(float f) => Mathf.PI + Mathf.Clamp01(f) * 0.5f * Mathf.PI; // y-down radians: pi = left (0), 1.5 pi = up (8k)
 

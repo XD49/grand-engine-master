@@ -119,7 +119,7 @@ namespace GrandEngine
             LampMark(W, H); // going dark: a grey lamp bottom-left, only while dark
             if (!WindowOpen) CarryPlate(en, s, W, H); // lean windows: CARRY hides behind an open window
             PromptUp = false;
-            if (!e.Running || HudShot.On && !string.IsNullOrEmpty(HudShot.Prompt))
+            if (!e.AtLever || HudShot.On && !string.IsNullOrEmpty(HudShot.Prompt)) // audit A1: walking prompts show while the smelter burns (only the lever hides them)
             {
                 string prompt = en.Hint; float prog = 0f; Color pc = CBrass;
                 if (!b.on && Ruin.Hover != null && string.IsNullOrEmpty(prompt)) prompt = Ruin.Hover.HintText;
@@ -151,7 +151,7 @@ namespace GrandEngine
                 GUI.Label(new Rect(m.x + 16, m.y, 900 * s, 26 * s), asm.Info, mid);
             }
 
-            if (popT > 0 && !e.Running)
+            if (popT > 0 && !e.AtLever) // audit A1
             {
                 float k = Mathf.Clamp01(popT / 0.4f), grow = 1f + 0.25f * Mathf.Clamp01((popT - 1.3f) / 0.3f);
                 var c = popColor; c.a = k;
