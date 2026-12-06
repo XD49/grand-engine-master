@@ -347,12 +347,15 @@ namespace GrandEngine.Tests
                 Assert.IsTrue(e.HandAccepts(OreType.Coal), "at full freeze the chamber takes a hand feed");
                 Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Put, id = e.Dock.id, a = (int)OreType.Coal, b = 8, dir = (int)Via.Hand }).Ok, "the hand put");
                 Assert.AreEqual(8, e.Count, "8 coal in the chamber");
-                // crank
+                // crank. GoCold set the base stage to 1 s (to go cold fast); put the real length back, or the caught engine
+                // stalls cold again 1 s later ("ENGINE STALLED") and every Shift after it is refused (State not Burning)
+                Set("smelt_base_s", 300f);
                 float t0 = Sim.Time;
                 while (Sim.Time - t0 < 40f && !e.Running) { Cmds.Apply(new Cmd { kind = CmdKind.Crank }); Run(0.1f); }
                 Assert.IsTrue(e.Running, "it caught");
                 Assert.GreaterOrEqual(Sim.Time - t0, Knobs.Get("jump_zero_min_s", 15f) - 0.2f, "a crank from zero takes 15 s or more");
                 Run(3f);
+                Assert.AreEqual(EngineState.Burning, e.State, "still lit 3 s after the catch");
                 Assert.IsTrue(Power.Frozen, "the crank alone: the ring stays at zero, it waits for a ship");
                 // rev and ship (no factory power needed: 1 coal a shift)
                 for (int i = 0; i < 4; i++) { Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Shift, a = 2 }).Ok, "a shift at zero"); Run(Tune.SpoolTime + 0.1f); }
