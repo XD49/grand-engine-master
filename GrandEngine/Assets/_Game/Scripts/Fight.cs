@@ -247,7 +247,7 @@ namespace GrandEngine
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
-            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); TurretFire.Reset(); CallerNext = 1f; RaidCallers = RaidRanged = 0; swarmPacks.Clear(); Swarm.Clear(); RangedShells.Reset(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; StopLeft = 0f; BotHits = 0; Cmds.ClearFight(); ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
+            pending.Clear(); Gleaner.All.Clear(); Raider.All.Clear(); TurretFire.Reset(); CallerNext = 1f; RaidCallers = RaidRanged = 0; swarmPacks.Clear(); Swarm.Clear(); RangedShells.Reset(); Ruin.ClearAll(); Pouncers.Clear(); pounceFreeAt = 0f; StopLeft = 0f; StopAt = -99f; BotHits = 0; Cmds.ClearFight(); ResetAmmo(); PlayerVel = Vector3.zero; hasLastPos = false; RaidHunters = HunterKills = 0;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             I = new GameObject("Fight").AddComponent<Fight>();
             I.gameObject.AddComponent<StrikeCall>();
@@ -846,10 +846,12 @@ namespace GrandEngine
         // Hit stop (M0-3, recode audit): a big kill lands with an impact frame on this screen only: a white flash, a held hit
         // marker and a camera punch, for fight_hitstop_s real seconds. It no longer touches Time.timeScale: a client must never
         // slow the host's sim (fight_hitstop_scale is unused now).
-        public static float StopLeft;
+        public static float StopLeft, StopAt = -99f; // StopAt: the last flash (unscaled time)
         public static void HitStop(float s)
         {
             if (s <= 0f || StopLeft > 0f) return;
+            if (Time.unscaledTime - StopAt < Knobs.Get("fight_hitstop_flash_gap_s", 0.33f)) return; // at most ~3 flashes a second (no strobe)
+            StopAt = Time.unscaledTime;
             StopLeft = s; HitMarkT = Mathf.Max(HitMarkT, s + 0.12f);
             IsoCamera.Kick(Knobs.Get("fight_hitstop_kick", 0.12f));
         }
