@@ -805,5 +805,7 @@ rev_cam_pitch_down_deg,8,"UI revving screen v01: the REV view tilts this many de
 rev_radar_range_m,125,"UI revving screen v01: S2 radar range (m from the engine centre to the scope edge)"
 rev_ship_arc_r,60,"UI revving screen: ship-hold arc radius round the HEAT gauge hub (px at 960 high)"
 rev_ship_arc_w,12,"UI revving screen: ship-hold arc width (px at 960 high)"
+rev_band_right_px,520,"UI revving screen polish: the scope band ends this far from the right edge (px at 960 high); 520 clears the first shift light (sheet: 478)"
+rev_scope_glow,1,"UI revving screen polish: scope trace halo strength (1 = halos 0.14 / 0.3)"
 fight_hitstop_kick,0.12,"M0-3: the hit stop camera punch (view only)"
 fight_hitstop_flash,0.18,"M0-3: the hit stop white flash alpha at its start (view only; 0 = off)"
