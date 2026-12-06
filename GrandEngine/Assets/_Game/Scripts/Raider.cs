@@ -245,7 +245,7 @@ namespace GrandEngine
                 if (wrecking && target is Building wb) // M1-05 push 2: a Siphon with no loot left wrecks the factory
                 {
                     if (!wb.Alive || wb.wrecked) { thinkT = 0; target = null; wrecking = false; }
-                    else { actT = Knobs.Get("siphon_wreck_period_s", 1.5f); Cmds.DamageBuilding(wb.id, Knobs.Get("siphon_wreck_dmg", 10f) * HitMult, DmgSource.Gleaner); lastBite = age; Lunge(1f); Sfx.Bite(); }
+                    else { actT = Knobs.Get("siphon_wreck_period_s", 2.5f); Cmds.DamageBuilding(wb.id, Knobs.Get("siphon_wreck_dmg", 5f) * HitMult, DmgSource.Gleaner); lastBite = age; Lunge(1f); Sfx.Bite(); }
                 }
                 else if (target is Building tb && IsTurret(tb)) // a Knocker smashing a turret
                 {

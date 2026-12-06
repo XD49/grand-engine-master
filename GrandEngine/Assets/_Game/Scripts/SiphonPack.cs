@@ -55,7 +55,7 @@ namespace GrandEngine
             if (!downed && hp <= Knobs.Get("siphon_down_hp", 1f)) GoDown();
             if (!master) return;
             if (downed) { CallFriends(); return; } // the hit that downs it still calls the pack
-            if (fleeing) return; // a fleeing Siphon ignores anger
+            if (scared) return; // only a frightened Siphon ignores anger (one going home with loot, or from a gone yard, turns)
             if (Kneeling) { angerPending = true; return; } // locked: a hit does not break the kneel; anger starts when it ends
             Anger(false);
         }
@@ -68,14 +68,14 @@ namespace GrandEngine
 
         bool Anger(bool joined)
         {
-            if (dead || downed || fleeing) return false;
+            if (dead || downed || scared) return false;
             if (!PackAngry)
             {
                 if (AngryCount() >= Knobs.GetI("pack_angry_cap", 8)) return false;
                 if (helping != null) StopHelping();
                 PackAngers++; Telemetry.Log("siphon_angry", "joined", joined, "angry", AngryCount() + 1);
             }
-            packAngryT = Knobs.Get("pack_angry_s", 8f); idle = false; thinkT = 0f;
+            packAngryT = Knobs.Get("pack_angry_s", 8f); idle = false; thinkT = 0f; fleeing = false; // when calm it thinks again (a full sack: home again)
             CallFriends();
             return true;
         }
@@ -87,7 +87,7 @@ namespace GrandEngine
             float r = Knobs.Get("pack_call_m", 12f); int max = Knobs.GetI("pack_join_max", 4);
             var near = new List<Raider>();
             foreach (var g in All)
-                if (g != this && !g.dead && g.PackSiphon && !g.downed && !g.fleeing && !g.PackAngry && !g.angerPending && g.helping == null && Flat(g.pos - pos).sqrMagnitude <= r * r) near.Add(g);
+                if (g != this && !g.dead && g.PackSiphon && !g.downed && !g.scared && !g.PackAngry && !g.angerPending && g.helping == null && Flat(g.pos - pos).sqrMagnitude <= r * r) near.Add(g);
             var at = pos; near.Sort((a, b) => Flat(a.pos - at).sqrMagnitude.CompareTo(Flat(b.pos - at).sqrMagnitude));
             int n = 0;
             foreach (var g in near)
@@ -118,7 +118,7 @@ namespace GrandEngine
             if (angerPending && !Kneeling) { angerPending = false; Anger(false); }
             if (!PackAngry) { if (clawSlot) EndAnger(); return false; }
             packAngryT -= dt;
-            if (fleeing || !playerOk || packAngryT <= 0f) { EndAnger(); return false; }
+            if (scared || !playerOk || packAngryT <= 0f) { EndAnger(); return false; }
             AngryTick(en, pd, dt);
             return true;
         }

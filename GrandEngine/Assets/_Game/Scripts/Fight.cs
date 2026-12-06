@@ -261,7 +261,7 @@ namespace GrandEngine
         public static void Make()
         {
             Quiet = false; On = false; holsterAt = -1f; IsoCamera.Mode = ViewMode.Third; Aiming = false; Blend = 1; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
-            TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = LeftEmpty = Held = Lost = RaidKills = 0; Raider.PackReset(); sun = null; LastKillAt = Vector3.zero;
+            TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = LeftEmpty = Held = Lost = RaidKills = 0; Raider.PackReset(); DarkRead.Reset(); sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;

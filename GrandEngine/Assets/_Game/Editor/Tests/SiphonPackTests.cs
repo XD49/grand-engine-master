@@ -154,5 +154,58 @@ namespace GrandEngine.Tests
             Assert.IsTrue(Raider.Routed);
             foreach (var r in rest) { Assert.IsTrue(r.fleeing, "rout"); Assert.AreEqual(0, r.loot.Count, "sacks dropped"); }
         }
+            [Test]
+        public void GoingHomeWithLoot_StillTurns_OnlyAFrightenedOneIgnoresAnger()
+        {
+            var a = S(0, 0, 8); a.fleeing = true; // a full sack on its way home
+            a.Hit(1f, Vector3.forward);
+            Assert.IsTrue(a.PackAngry, "a Siphon going home with loot turns on the Master");
+            Assert.IsFalse(a.fleeing, "anger first; when calm it thinks again");
+            var b = S(40, 0, 3); b.Scare("fear");
+            b.Hit(1f, Vector3.forward);
+            Assert.IsFalse(b.PackAngry, "a frightened one ignores anger");
+            Assert.IsTrue(b.fleeing);
+        }
+
+        [Test]
+        public void Anger_EndsAfterPackAngryS_ThenBackToWork()
+        {
+            var go = new GameObject("test engineer"); var en = go.AddComponent<Engineer>(); Engineer.I = en;
+            go.transform.position = new Vector3(0f, 0f, 300f); // far: it walks at him the whole time and never claws
+            try
+            {
+                Knobs.Set("pack_angry_s", 8f);
+                var a = S(0, 0);
+                Spill.MakeAt(new Vector3(3f, 0f, 0f), OreType.Iron, 3);
+                a.Hit(1f, Vector3.forward);
+                Assert.IsTrue(a.PackAngry);
+                Run(7.5f);
+                Assert.IsTrue(a.PackAngry, "still angry before pack_angry_s");
+                Assert.AreEqual(0, a.loot.Count, "an angry Siphon doesn't steal");
+                Run(1f);
+                Assert.IsFalse(a.PackAngry, "anger ended");
+                float t = 0f; while (t < 20f && a.loot.Count == 0) { Raider.StepAll(0.05f); t += 0.05f; }
+                Assert.Greater(a.loot.Count, 0, "back to work: it went back and robbed the heap");
+            }
+            finally { Object.DestroyImmediate(go); Engineer.I = null; }
+        }
+
+        [Test]
+        public void YardGone_GoesHome_WithTheReason_KnobOffIdles()
+        {
+            Raider.HomeYardGone = Raider.HomeLootGone = 0;
+            var a = S(0, 0);
+            Run(1f);
+            Assert.IsTrue(a.fleeing, "no loot and no factory building: home");
+            Assert.AreEqual(1, Raider.HomeYardGone, "siphon_home why=yard_gone");
+            var b = S(30, 0, 2);
+            Run(1f);
+            Assert.IsTrue(b.fleeing); Assert.AreEqual(1, Raider.HomeLootGone, "siphon_home why=loot_gone");
+            Knobs.Set("siphon_home_when_yard_gone", 0f);
+            var c = S(-30, 0);
+            Run(1f);
+            Assert.IsFalse(c.fleeing, "knob 0: it waits instead");
+            Assert.IsTrue(c.idle);
+        }
     }
 }
