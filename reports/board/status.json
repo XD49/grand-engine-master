@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "Done: M1 lean windows build sheet v01 (engine window w/ integrity, TAB pack + craft clip, research, going-dark lamp proposal; 8 textures in ArtSource/UI/Windows), uncommitted",
-      "waiting": "Lead commits + hands it to Coder 1; director judges integrity row + lamp mark",
+      "doing": "Done: Tutorial lines build sheet v01 (title/objective/hint slots, C1-C4 + raid + freeze-flash rules), uncommitted; parked",
+      "waiting": "Coder 1's lean HUD screenshots from PC1 for the UI compare",
       "blocked": ""
     }
   ]
