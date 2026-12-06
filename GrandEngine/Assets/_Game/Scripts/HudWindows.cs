@@ -13,7 +13,7 @@ namespace GrandEngine
         public static bool InvOpen, TechOpen, MarkOpen;
         public static Assembler Book;
         public static bool Typing => MarkOpen;
-        public static bool WindowOpen => InvOpen || TechOpen || TreeOpen || MarkOpen || Book != null || Open != null;
+        public static bool WindowOpen => InvOpen || TechOpen || TreeOpen || MarkOpen || Book != null || Open != null || PauseScreen.On; // audit A6: paused counts as a window (the camera frees the cursor)
         public static void OpenBook(Assembler a) { Book = a; Open = null; InvOpen = TechOpen = false; Telemetry.Log("window", "name", "recipe_book"); }
 
         static int craftTab; // C4 P1: the last-used MAKE tab is remembered
@@ -71,8 +71,10 @@ namespace GrandEngine
             TreeKeys();
             if (In.Down(K.Esc))
             {
-                if (!anyWin && !Engineer.Seated && (Builder.I && Builder.I.on || Quick.HeldItem >= 0)) { if (Builder.I) Builder.I.on = false; Quick.Held2 = -1; Quick.HeldItem = Item.None; Quick.HeldN = 0; } // C4 P1: Esc empties the hand
+                bool hand = !anyWin && !Engineer.Seated && (Builder.I && Builder.I.on || Quick.HeldItem >= 0 && !HotbarHidden); // audit C3: a hidden hand is not emptied unseen
+                if (hand) { if (Builder.I) Builder.I.on = false; Quick.Held2 = -1; Quick.HeldItem = Item.None; Quick.HeldN = 0; } // C4 P1: Esc empties the hand
                 InvOpen = TechOpen = false; Book = null; Open = null;
+                if (anyWin || hand) In.UseEsc(); // audit C4: one Esc = one thing
             }
             if (Book != null && !Book.Alive) Book = null;
             if (Open != null && !Open.Alive) Open = null;

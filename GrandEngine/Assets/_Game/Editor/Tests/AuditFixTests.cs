@@ -64,5 +64,27 @@ namespace GrandEngine.Tests
             Tutorial.LineForTest(false);
             Assert.IsNull(Hud.TutorialObjective());
         }
+
+        // C1: paused, the game reads no keys (the pause screen reads Esc raw); C4: an Esc that was used reads false for the rest of the frame
+        [Test]
+        public void In_PausedReadsNothing_EscUsedOnce()
+        {
+            try
+            {
+                In.FakeTapNow(K.Ignite); In.FakePress(K.Gas);
+                Assert.IsTrue(In.Down(K.Ignite)); Assert.IsTrue(In.Held(K.Gas));
+                PauseScreen.ForTest(true);
+                Assert.IsFalse(In.Down(K.Ignite)); Assert.IsFalse(In.Held(K.Gas)); Assert.AreEqual(UnityEngine.Vector2.zero, In.MouseDelta);
+                Assert.IsTrue(In.DownRaw(K.Ignite), "the pause screen still reads its key");
+                PauseScreen.ForTest(false);
+                Assert.IsTrue(In.Held(K.Gas));
+                In.FakeTapNow(K.Esc);
+                Assert.IsTrue(In.Down(K.Esc));
+                In.UseEsc();
+                Assert.IsFalse(In.Down(K.Esc), "one Esc = one thing");
+                Assert.IsTrue(In.DownRaw(K.Esc));
+            }
+            finally { PauseScreen.ForTest(false); In.FakeClear(); }
+        }
     }
 }

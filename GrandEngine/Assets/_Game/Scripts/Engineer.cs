@@ -196,7 +196,8 @@ namespace GrandEngine
             bool cranked = false;
             if (EngineCore.Continuous)
             {
-                if (Seated && ((!eng.Running && !Cmds.IsPending(CmdKind.Ignite)) || Fight.On || !near || In.Down(K.Esc))) { Seated = false; revLockBurn = false; } // Esc always steps out
+                bool escOut = Seated && In.Down(K.Esc);
+                if (Seated && ((!eng.Running && !Cmds.IsPending(CmdKind.Ignite)) || Fight.On || !near || escOut)) { Seated = false; revLockBurn = false; if (escOut) In.UseEsc(); } // Esc always steps out (audit C4: and does nothing else)
                 if (!Seated && qRev) { if (eng.Revving) eng.CancelRev(); qRev = false; }
                 // A2: a cold (or dark) engine: every F tap at the lever turns the crank
                 if (eng.NeedsCrank && near && In.Down(K.Ignite))
