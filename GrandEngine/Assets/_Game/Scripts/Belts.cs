@@ -3,110 +3,39 @@ using UnityEngine;
 
 namespace GrandEngine
 {
-    // Rebuild step 1, days 4-6: belt lines.
-    // Belt tiles that feed straight on (or into a corner fed only from them) join into one BeltLine. A line keeps its items as a
-    // gap list: item 0 is the furthest along, gap[0] is its distance to the line's end and gap[i] the distance to the item ahead.
-    // A tick moves the line by changing gaps only, so a line behaves exactly like the old tile-by-tile belt but with no rounding
-    // at tile edges and in any tick order. BeltTile stays as the per-tile handle (origin, dir, line, index).
+    // Rebuild step 1, days 4-6: belt lines. M1 v2 C1-3 part 2: two lanes.
+    // Belt tiles that feed straight on (or into a corner fed only from them, or an underground entry into its exit) join into
+    // one BeltLine. A line has two lanes, left (0) and right (1) of travel. A lane keeps its items as a gap list: item 0 is the
+    // furthest along, gap[0] is its distance to the lane's end and gap[i] the distance to the item ahead. On a curve the inner lane
+    // is shorter than the outer one (knobs belt_curve_inner / belt_curve_outer, in tiles); an underground entry's lane runs on
+    // under the ground to its exit.
+    // Moving is Factorio's rule: every item behind the first one that can move moves with it, so a tick changes one gap per
+    // moving run, not one per item; a packed, blocked lane costs nothing but one try at its end (BeltLine.Touched counts).
     // Lines are rebuilt from the grid whenever a building is placed, removed, turned, wrecked or repaired (Belts.Dirty); items
-    // keep their place on the ground across a rebuild, so joining and cutting lines moves nothing.
+    // keep their place and lane on the ground across a rebuild, so joining and cutting lines moves nothing.
     public class BeltLine
     {
         public int id;
         public readonly List<BeltTile> tiles = new List<BeltTile>(); // from the head (back) to the end (front)
-        // M1 v2 C1-3: HeadLists, so the leading item leaving the line is a head step, not a shift of every item behind it
-        public readonly HeadList<OreType> t = new HeadList<OreType>(); // items, the furthest along first
-        public readonly HeadList<float> gap = new HeadList<float>();   // gap[0]: to the line end; gap[i]: to item i-1
-        public readonly HeadList<float> moved = new HeadList<float>(); // day 7: how far each item moved in the last tick (views draw between ticks)
+        public readonly BeltLane[] lanes;
         public float stalled;
         public bool asleep; // day 8: empty, or backed up for 2 s with nothing moving; any change to it or around its end wakes it
         public readonly List<Building> watchers = new List<Building>(); // everything beside its tiles (not its own tiles)
+        public static int Touched; // tests: gaps changed by the line ticks (the cost per moving run)
+        public BeltLine() { lanes = new[] { new BeltLane(this, 0), new BeltLane(this, 1) }; }
         public int Length => tiles.Count;
         public void Wake() => asleep = false;
-        void Changed() { asleep = false; for (int i = 0; i < watchers.Count; i++) watchers[i].Wake(); }
+        internal void Changed() { asleep = false; for (int i = 0; i < watchers.Count; i++) watchers[i].Wake(); }
         public BeltTile End => tiles[tiles.Count - 1];
-        public int Count => t.Count;
-
-        // where item i sits along the line (0 = the head tile's back edge, Length = the end)
-        public float PosOf(int i) { float p = Length; for (int k = 0; k <= i; k++) p -= gap[k]; return p; }
-        static int TileOf(float pos, int n) => Mathf.Clamp(Mathf.FloorToInt(pos), 0, n - 1);
-
-        // items on tile `index`: line indices [from, to)
-        public void Range(int index, out int from, out int to)
-        {
-            from = to = 0; float p = Length;
-            for (int k = 0; k < t.Count; k++)
-            {
-                p -= gap[k];
-                int ti = TileOf(p, Length);
-                if (ti > index) { from = to = k + 1; continue; }
-                if (ti < index) break;
-                to = k + 1;
-            }
-            if (to < from) to = from;
-        }
-
-        public OreType RemoveAt(int i)
-        {
-            var o = t[i];
-            if (i + 1 < t.Count) gap[i + 1] += gap[i];
-            t.RemoveAt(i); gap.RemoveAt(i); moved.RemoveAt(i);
-            Changed();
-            return o;
-        }
-
-        // nothing within one gap of `at` (a line position)
-        public bool RoomAt(float at)
-        {
-            float p = Length;
-            for (int k = 0; k < t.Count; k++) { p -= gap[k]; if (Mathf.Abs(p - at) < BeltTile.Gap) return false; if (p < at - BeltTile.Gap) break; }
-            return true;
-        }
-
-        // a new item enters at line position `at` (day 1 rule: it lands where it would be had it entered the moment the gap
-        // opened, so a full belt's spacing is exactly Gap whatever the tick rate)
-        public void Insert(OreType o, float at, float carry, float step)
-        {
-            float pos = at + Mathf.Min(carry, step), ahead = float.MaxValue, p = Length;
-            int idx = -1;
-            for (int k = 0; k < t.Count; k++) { p -= gap[k]; if (p >= at) { ahead = p; idx = k; } else break; }
-            if (idx >= 0) pos = Mathf.Min(Mathf.Max(pos, at + Mathf.Clamp(ahead - at - BeltTile.Gap, 0f, step)), ahead - BeltTile.Gap);
-            pos = Mathf.Max(pos, at);
-            float g = (idx < 0 ? Length : ahead) - pos;
-            int at2 = idx + 1;
-            if (at2 < t.Count) gap[at2] -= g;
-            t.Insert(at2, o); gap.Insert(at2, g); moved.Insert(at2, pos - at); // drawn sliding in from where it entered
-            Changed();
-        }
-
-        // day 7: where item k (at line position p) is drawn `alpha` (0..1) of the way from the last tick to the next
-        public float DrawPos(int k, float p, float alpha) => k < moved.Count ? p - moved[k] * (1f - alpha) : p;
+        public int Count => lanes[0].Count + lanes[1].Count;
 
         public void Tick(float dt)
         {
             if (dt > 0f) BeltTile.TickDt = dt;
-            float step = BeltTile.Speed * dt, mPrev = step;
+            float step = BeltTile.Speed * dt;
             bool blocked = false, any = false;
-            for (int i = 0; i < t.Count; i++)
-            {
-                if (i == 0)
-                {
-                    if (gap[0] - step > 0f) { gap[0] -= step; mPrev = step; moved[0] = step; any |= step > 0f; continue; }
-                    // reaches the end: hand it to whatever is in front, keeping the part of the step past the edge
-                    float g0 = gap[0];
-                    BeltTile.Carry = Mathf.Max(0f, step - g0);
-                    var e = End;
-                    bool pushed = Building.PushBeltFrom(t[0], e.origin, e.Front);
-                    BeltTile.Carry = 0f;
-                    if (pushed) { if (t.Count > 1) gap[1] += g0; t.RemoveAt(0); gap.RemoveAt(0); moved.RemoveAt(0); any = true; i--; continue; }
-                    gap[0] = 0f; mPrev = g0; moved[0] = g0; blocked = true; any |= g0 > 0f;
-                    continue;
-                }
-                // follow the item ahead, never closer than Gap, never backwards
-                float m = Mathf.Min(step, Mathf.Max(0f, gap[i] + mPrev - BeltTile.Gap));
-                gap[i] += mPrev - m;
-                mPrev = m; moved[i] = m; any |= m > 0f;
-            }
+            lanes[0].Tick(step, ref blocked, ref any);
+            lanes[1].Tick(step, ref blocked, ref any);
             stalled = blocked ? stalled + dt : 0f;
             if (blocked && !BeltTile.MachineWarned && stalled > 1.5f && End.FeedsMachine)
             {
@@ -116,7 +45,193 @@ namespace GrandEngine
             }
             if (any) for (int w = 0; w < watchers.Count; w++) watchers[w].Wake();
             // day 8: an empty line, or one backed up past the hint and the engineer's jam check, sleeps until something changes
-            if (t.Count == 0 || (blocked && !any && stalled > 2f && !(Grid.At(End.Front) is ComboArm))) asleep = Building.SleepOn;
+            if (Count == 0 || (blocked && !any && stalled > 2f && !(Grid.At(End.Front) is ComboArm))) asleep = Building.SleepOn;
+        }
+    }
+
+    // M1 v2 C1-3 part 2: one lane of a belt line (see BeltLine).
+    public sealed class BeltLane
+    {
+        public readonly BeltLine line;
+        public readonly int side;                                      // 0 left, 1 right (of travel)
+        public readonly HeadList<OreType> t = new HeadList<OreType>(); // items, the furthest along first
+        public readonly HeadList<float> gap = new HeadList<float>();   // gap[0]: to the lane's end; gap[i]: to item i-1
+        public float[] start = new float[1];                           // start[k]: where tile k begins on this lane; start[n] = Len
+        public float Len;
+        float sum;  // the gaps added up: the last item sits at Len - sum (so a feed at the head looks from the back)
+        int packed; // the first `packed` items are known to sit still and packed (item 0 at the end, the rest one gap apart)
+        // the last tick's moves, for drawing between ticks: items from segS[k] on moved segM[k] further (added up)
+        int[] segS = new int[8]; float[] segM = new float[8]; int segN;
+        public BeltLane(BeltLine l, int s) { line = l; side = s; }
+        public int Count => t.Count;
+
+        public static float CurveLen(bool inner) => inner ? kInner.V : kOuter.V;
+        static readonly KnobF kInner = new KnobF("belt_curve_inner", 0.39f), kOuter = new KnobF("belt_curve_outer", 1.18f); // quarter circles of 0.25 / 0.75 tiles
+
+        // this lane's length on each tile (built with the line)
+        internal void Measure()
+        {
+            int n = line.tiles.Count;
+            if (start.Length != n + 1) start = new float[n + 1];
+            float p = 0f;
+            for (int k = 0; k < n; k++) { start[k] = p; p += line.tiles[k].LaneLen(side); }
+            start[n] = Len = p;
+        }
+        public float TileLen(int k) => start[k + 1] - start[k];
+        // the tile under lane position p, searched from `k` (positions mostly come in order)
+        public int TileAt(float p, int k)
+        {
+            int n = line.tiles.Count;
+            k = Mathf.Clamp(k, 0, n - 1);
+            while (k > 0 && p < start[k]) k--;
+            while (k < n - 1 && p >= start[k + 1]) k++;
+            return k;
+        }
+
+        // where item i sits along the lane (0 = the head tile's back edge, Len = the end)
+        public float PosOf(int i) { float p = Len; for (int k = 0; k <= i; k++) p -= gap[k]; return p; }
+
+        // how far item i moved in the last tick
+        public float Moved(int i) { float m = 0f; for (int k = 0; k < segN && segS[k] <= i; k++) m += segM[k]; return m; }
+        // day 7: where item k (at lane position p) is drawn `alpha` (0..1) of the way from the last tick to the next
+        public float DrawPos(int k, float p, float alpha) => p - Moved(k) * (1f - alpha);
+        void Seg(int i, float m)
+        {
+            if (segN > 0 && segS[segN - 1] == i) { segM[segN - 1] += m; return; }
+            if (segN == segS.Length) { System.Array.Resize(ref segS, segN * 2); System.Array.Resize(ref segM, segN * 2); }
+            segS[segN] = i; segM[segN] = m; segN++;
+        }
+        // a rebuild hands each item its own last move back
+        internal void SetMoves(List<float> mv) { segN = 0; float prev = 0f; for (int i = 0; i < mv.Count; i++) if (mv[i] != prev) { Seg(i, mv[i] - prev); prev = mv[i]; } }
+        void Removed(int i) { for (int k = 0; k < segN; k++) if (segS[k] > i) segS[k]--; if (packed > i) packed = i; }
+        void Inserted(int i) { for (int k = 0; k < segN; k++) if (segS[k] >= i) segS[k]++; if (packed > i) packed = i; }
+
+        // items on tile `index`: lane indices [from, to) (walked from the nearer end)
+        public void Range(int index, out int from, out int to)
+        {
+            int n = t.Count, k, ti; from = to = 0;
+            if (n == 0) return;
+            if (start[index] < Len * 0.5f)
+            {
+                float q = Len - sum; k = n - 1; ti = 0;
+                while (k >= 0) { ti = TileAt(q, ti); if (ti >= index) break; q += gap[k]; k--; }
+                to = k + 1;
+                while (k >= 0) { ti = TileAt(q, ti); if (ti != index) break; q += gap[k]; k--; }
+                from = k + 1;
+                return;
+            }
+            float p = Len; k = 0; ti = line.tiles.Count - 1;
+            while (k < n) { p -= gap[k]; ti = TileAt(p, ti); if (ti <= index) break; k++; }
+            from = k;
+            while (k < n && ti == index) { k++; if (k < n) { p -= gap[k]; ti = TileAt(p, ti); } }
+            to = k;
+        }
+        public int CountOn(int index) { Range(index, out int a, out int b); return b - a; }
+
+        public OreType RemoveAt(int i)
+        {
+            var o = t[i];
+            if (i + 1 < t.Count) gap[i + 1] += gap[i]; else sum -= gap[i];
+            t.RemoveAt(i); gap.RemoveAt(i);
+            if (t.Count == 0) sum = 0f;
+            Removed(i);
+            line.Changed();
+            return o;
+        }
+
+        // the last item at or past lane position `at` (-1: none) and where it is, walked from the nearer end
+        int Ahead(float at, out float ahead)
+        {
+            int n = t.Count; ahead = float.MaxValue;
+            if (n == 0) return -1;
+            if (at >= Len * 0.5f)
+            {
+                float p = Len; int idx = -1;
+                for (int k = 0; k < n; k++) { p -= gap[k]; if (p >= at) { ahead = p; idx = k; } else break; }
+                return idx;
+            }
+            float q = Len - sum;
+            for (int k = n - 1; k >= 0; k--) { if (q >= at) { ahead = q; return k; } q += gap[k]; }
+            return -1;
+        }
+
+        // nothing within one gap of `at` (a lane position)
+        public bool RoomAt(float at)
+        {
+            float g = BeltTile.Gap - 1e-5f;
+            int i = Ahead(at, out float ahead);
+            if (i >= 0 && ahead - at < g) return false;
+            if (i + 1 < t.Count && at - ((i >= 0 ? ahead : Len) - gap[i + 1]) < g) return false;
+            return true;
+        }
+
+        // a new item enters at lane position `at` (day 1 rule: it lands where it would be had it entered the moment the gap
+        // opened, so a full lane's spacing is exactly Gap whatever the tick rate)
+        public void Insert(OreType o, float at, float carry, float step)
+        {
+            float g = BeltTile.Gap, pos = at + Mathf.Min(carry, step);
+            int idx = Ahead(at, out float ahead);
+            if (idx >= 0) pos = Mathf.Min(Mathf.Max(pos, at + Mathf.Clamp(ahead - at - g, 0f, step)), ahead - g);
+            pos = Mathf.Max(pos, at);
+            float gg = (idx < 0 ? Len : ahead) - pos;
+            int at2 = idx + 1;
+            if (at2 < t.Count) gap[at2] -= gg; else sum += gg;
+            t.Insert(at2, o); gap.Insert(at2, gg);
+            Inserted(at2);
+            line.Changed();
+        }
+
+        // a rebuild puts the items back, furthest along first
+        internal void Add(OreType o, float g) { t.Add(o); gap.Add(g); sum += g; }
+
+        // Factorio's move: the first item that can move moves, and every item behind it with it (one gap changes); when it
+        // closes up on the item ahead (or reaches the end and can't be handed on) the rest of the step goes to the next run
+        // behind. A packed lane jumps straight past its packed front (`packed`), so a backed-up lane costs one try at its end.
+        internal void Tick(float step, ref bool blocked, ref bool any)
+        {
+            segN = 0;
+            if (t.Count == 0) { packed = 0; return; }
+            float g = BeltTile.Gap, rem = step;
+            int a = 0;
+            while (rem > 0f && a < t.Count)
+            {
+                if (a == 0)
+                {
+                    if (gap[0] > 0f)
+                    {
+                        float m = Mathf.Min(rem, gap[0]);
+                        gap[0] = m >= gap[0] ? 0f : gap[0] - m;
+                        sum -= m; Seg(0, m); rem -= m; packed = 0; any = true; BeltLine.Touched++;
+                        if (rem <= 0f) break;
+                    }
+                    // at the end: hand it on, with the part of the step past the edge and its lane
+                    BeltTile.Carry = rem; BeltTile.LaneIn = side;
+                    var e = line.End;
+                    bool pushed = e.HandsOn && Building.PushBeltFrom(t[0], e.origin, e.Front);
+                    BeltTile.Carry = 0f; BeltTile.LaneIn = -1;
+                    if (pushed)
+                    {
+                        t.RemoveAt(0); gap.RemoveAt(0); Removed(0); // its gap was 0: the next one's gap to it is now its gap to the end
+                        if (t.Count == 0) sum = 0f;
+                        packed = 0; any = true; BeltLine.Touched++;
+                        continue;
+                    }
+                    blocked = true;
+                    if (packed < 1) packed = 1;
+                    a = packed;
+                    continue;
+                }
+                float free = gap[a] - g;
+                if (free > 1e-5f)
+                {
+                    float m = Mathf.Min(rem, free);
+                    gap[a] = m >= free ? g : gap[a] - m;
+                    sum -= m; Seg(a, m); rem -= m; any = true; BeltLine.Touched++;
+                    if (rem <= 0f) break;
+                }
+                else { sum += g - gap[a]; gap[a] = g; }
+                a++; packed = a; // it closed up: packed behind a still front
+            }
         }
     }
 
@@ -159,28 +274,36 @@ namespace GrandEngine
         static int nextId;
         public static int Rebuilds { get; private set; }
         public static void Dirty() => dirty = true;
-        public static void Reset() { Lines.Clear(); dirty = true; nextId = 0; }
+        public static void Reset() { Lines.Clear(); dirty = true; nextId = 0; BeltTile.LaneIn = -1; BeltTile.Carry = 0f; }
         public static void Ensure() { if (dirty) Rebuild(); }
 
-        // n joins after a: a feeds n's back, or n is a corner fed only from a's side
-        static bool Joins(BeltTile a, BeltTile n) =>
-            n.origin - Grid.Dirs[n.dir] == a.origin || (n.curve > 0 && n.origin + Grid.Dirs[(n.dir + n.curve) % 4] == a.origin);
+        // n joins after a: a feeds n's back, or n is a corner fed only from a's side; an underground entry joins its exit only,
+        // and an exit joins nothing but its entry (C1-3 part 2)
+        static bool Joins(BeltTile a, BeltTile n)
+        {
+            if (a is UndergroundBelt ua && !ua.exit) return ua.pair == n;
+            if (n is UndergroundBelt un && un.exit) return false;
+            return n.origin - Grid.Dirs[n.dir] == a.origin || (n.curve > 0 && n.origin + Grid.Dirs[(n.dir + n.curve) % 4] == a.origin);
+        }
 
         static void Rebuild()
         {
             dirty = false; Rebuilds++;
-            // 1. every item, by the tile it is on now
-            var held = new Dictionary<BeltTile, List<(float at, OreType o, float mv)>>();
+            // 1. every item, by the tile and lane it is on now (how far across the tile, on its lane)
+            var held = new Dictionary<BeltTile, List<(float f, int side, OreType o, float mv)>>();
             foreach (var l in Lines)
             {
-                float p = l.Length;
-                for (int k = 0; k < l.t.Count; k++)
+                foreach (var ln in l.lanes)
                 {
-                    p -= l.gap[k];
-                    int ti = Mathf.Clamp(Mathf.FloorToInt(p), 0, l.Length - 1);
-                    var tile = l.tiles[ti];
-                    if (!held.TryGetValue(tile, out var list)) held[tile] = list = new List<(float at, OreType o, float mv)>();
-                    list.Add((p - ti, l.t[k], k < l.moved.Count ? l.moved[k] : 0f));
+                    float p = ln.Len; int ti = l.Length - 1;
+                    for (int k = 0; k < ln.t.Count; k++)
+                    {
+                        p -= ln.gap[k];
+                        ti = ln.TileAt(p, ti);
+                        var tile = l.tiles[ti];
+                        if (!held.TryGetValue(tile, out var list)) held[tile] = list = new List<(float f, int side, OreType o, float mv)>();
+                        list.Add(((p - ln.start[ti]) / Mathf.Max(1e-6f, ln.TileLen(ti)), ln.side, ln.t[k], ln.Moved(k)));
+                    }
                 }
                 foreach (var tile in l.tiles) if (Building.Live(tile)) tile.line = null;
             }
@@ -189,23 +312,36 @@ namespace GrandEngine
             // 2. the tiles, in Grid order (so the result never depends on hash order)
             var all = new List<BeltTile>();
             foreach (var b in Grid.all) if (b is BeltTile bt && !bt.wrecked) { all.Add(bt); bt.line = null; }
-            foreach (var bt in all) bt.curve = bt.CornerSide;
+            UndergroundBelt.PairAll(all);
+            foreach (var bt in all) bt.curve = bt is UndergroundBelt ? -1 : bt.CornerSide;
             var next = new Dictionary<BeltTile, BeltTile>();
             var hasPrev = new HashSet<BeltTile>();
             foreach (var a in all)
-                if (Grid.At(a.Front) is BeltTile n && n != a && !n.wrecked && Joins(a, n)) { next[a] = n; hasPrev.Add(n); }
+            {
+                var n = a is UndergroundBelt ua && !ua.exit ? ua.pair : Grid.At(a.Front) as BeltTile;
+                if (n != null && n != a && !n.wrecked && Joins(a, n)) { next[a] = n; hasPrev.Add(n); }
+            }
 
             // 3. chains from every head, then whatever is left is a loop: start it anywhere
+            var items = new List<(float at, OreType o, float mv)>();
+            var mvs = new List<float>();
             void Chain(BeltTile head)
             {
                 var l = new BeltLine { id = ++nextId };
                 for (var c = head; c != null && c.line == null; c = next.TryGetValue(c, out var nx) ? nx : null) { c.line = l; c.index = l.tiles.Count; l.tiles.Add(c); }
-                // items back on, furthest along first
-                var items = new List<(float at, OreType o, float mv)>();
-                foreach (var c in l.tiles) if (held.TryGetValue(c, out var hl)) foreach (var kv in hl) items.Add((c.index + Mathf.Clamp01(kv.at), kv.o, kv.mv));
-                items.Sort((x, y) => y.at.CompareTo(x.at));
-                float ahead = l.Length;
-                foreach (var kv in items) { l.t.Add(kv.o); l.gap.Add(ahead - kv.at); l.moved.Add(Mathf.Min(kv.mv, kv.at)); ahead = kv.at; }
+                foreach (var ln in l.lanes)
+                {
+                    ln.Measure();
+                    // items back on, furthest along first
+                    items.Clear(); mvs.Clear();
+                    foreach (var c in l.tiles)
+                        if (held.TryGetValue(c, out var hl))
+                            foreach (var kv in hl) if (kv.side == ln.side) items.Add((ln.start[c.index] + Mathf.Clamp01(kv.f) * ln.TileLen(c.index), kv.o, kv.mv));
+                    items.Sort((x, y) => y.at.CompareTo(x.at));
+                    float ahead = ln.Len;
+                    foreach (var kv in items) { ln.Add(kv.o, ahead - kv.at); mvs.Add(Mathf.Min(kv.mv, kv.at)); ahead = kv.at; }
+                    ln.SetMoves(mvs);
+                }
                 Lines.Add(l);
             }
             foreach (var bt in all) if (!hasPrev.Contains(bt) && bt.line == null) Chain(bt);
@@ -241,7 +377,7 @@ namespace GrandEngine
         static readonly Vector3[] lo = new Vector3[Types], hi = new Vector3[Types];
         static List<Matrix4x4>[] NewBatch() { var b = new List<Matrix4x4>[Types]; for (int i = 0; i < Types; i++) b[i] = new List<Matrix4x4>(); return b; }
         const float Size = 0.3f;
-        public static int LastItems { get; private set; }
+        public static int LastItems { get; private set; } // drawn (not hidden under the ground)
         public static int LastDraws { get; private set; }
 
         static Material MatFor(OreType t)
@@ -272,17 +408,18 @@ namespace GrandEngine
             for (int i = 0; i < Types; i++) batch[i].Clear();
             Belts.Ensure(); // lines are rebuilt here after any removal or wreck, so every tile in them is a live building
             foreach (var l in Belts.Lines)
-            {
-                float p = l.Length;
-                for (int k = 0; k < l.t.Count; k++)
+                foreach (var ln in l.lanes) // C1-3 part 2: each lane, each item on its tile's lane (hidden under the ground: not drawn)
                 {
-                    p -= l.gap[k];
-                    float d = Mathf.Max(0f, l.DrawPos(k, p, alpha));
-                    int ti = Mathf.Clamp(Mathf.FloorToInt(d), 0, l.Length - 1);
-                    var tile = l.tiles[ti];
-                    if (tile != null) Put(l.t[k], tile.ItemPos(d - ti));
+                    float p = ln.Len; int ti = l.Length - 1;
+                    for (int k = 0; k < ln.t.Count; k++)
+                    {
+                        p -= ln.gap[k];
+                        float d = Mathf.Max(0f, ln.DrawPos(k, p, alpha));
+                        ti = ln.TileAt(d, ti);
+                        var tile = l.tiles[ti];
+                        if (tile != null && tile.Where((d - ln.start[ti]) / ln.TileLen(ti), ln.side, out var at)) Put(ln.t[k], at);
+                    }
                 }
-            }
             var cs = Crossing.All; // brief 7: was a scan of the whole grid every frame
             for (int i = 0; i < cs.Count; i++)
             {

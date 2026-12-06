@@ -144,7 +144,7 @@ namespace GrandEngine
         // rebuild days 4-6: sim data only; CrossingView draws the tracks and ItemDraw the two lanes' items
         public static readonly List<Crossing> All = new List<Crossing>(); // brief 7: for ItemDraw
         protected internal override void Removed() => All.Remove(this);
-        class Lane { public OreType t; public float p, lp; public int outDir; public bool busy; } // lp: p before the last tick (day 7 drawing)
+        class Lane { public OreType t; public float p, lp; public int outDir, lane; public bool busy; } // lp: p before the last tick (day 7 drawing); lane: the belt lane it came on (C1-3)
         readonly Lane[] lanes = { new Lane(), new Lane() }; // 0: north-south, 1: east-west
 
         public static Crossing Make(Vector2Int tile)
@@ -182,7 +182,7 @@ namespace GrandEngine
         {
             int i = DirOf(origin - from);
             var l = lanes[i % 2];
-            l.busy = true; l.t = t; l.p = 0; l.lp = 0; l.outDir = i;
+            l.busy = true; l.t = t; l.p = 0; l.lp = 0; l.outDir = i; l.lane = BeltTile.LaneIn >= 0 ? BeltTile.LaneIn : 1;
             Touch();
         }
 
@@ -214,7 +214,7 @@ namespace GrandEngine
                 if (l.p <= Hold && next > Hold && InMiddle(other)) { l.p = Hold; continue; } // wait for the gap
                 if (l.p <= Hold && next > Hold) turn = 1 - i; // we went first; the other lane goes first next time
                 l.p = next;
-                if (l.p >= 1f && PushBelt(l.t, origin, origin + Grid.Dirs[l.outDir])) { l.busy = false; Touch(); continue; }
+                if (l.p >= 1f) { BeltTile.LaneIn = l.lane; bool ok = PushBelt(l.t, origin, origin + Grid.Dirs[l.outDir]); BeltTile.LaneIn = -1; if (ok) { l.busy = false; Touch(); continue; } } // on the lane it came on
             }
             // day 8: sleep when empty, or when every item sits at its exit with nowhere to go
             bool idle = true;
@@ -284,9 +284,9 @@ namespace GrandEngine
                     int n = b.Count;
                     for (int i = 0; i < n; i++)
                     {
-                        var o = b.TypeAt(i);
+                        var o = b.TypeAt(i, origin); // C1-3 part 2: the lane nearest the inserter first
                         if (!Pass(o) || !front.CanTake(o, origin)) continue;
-                        hand = b.TakeAt(i); break;
+                        hand = b.TakeAt(i, origin); break;
                     }
                 }
                 else if (back is Rack r && !r.wrecked)

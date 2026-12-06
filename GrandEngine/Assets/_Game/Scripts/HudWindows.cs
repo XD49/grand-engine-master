@@ -34,7 +34,7 @@ namespace GrandEngine
             List<MakeTile> G(params MakeTile[] t) => new List<MakeTile>(t);
             makeGroups = new[]
             {
-                new List<List<MakeTile>> { G(Bk(BKind.Chest)), G(Bk(BKind.Belt), Bk(BKind.Splitter)), G(Bk(BKind.Inserter)) },
+                new List<List<MakeTile>> { G(Bk(BKind.Chest)), G(Bk(BKind.Belt), Bk(BKind.Splitter), Bk(BKind.Underground)), G(Bk(BKind.Inserter)) },
                 new List<List<MakeTile>> { G(Bk(BKind.Drill), Bk(BKind.BigDrill)), G(Bk(BKind.Forge)), G(Bk(BKind.Assembler)), G(Bk(BKind.Lab)) },
                 new List<List<MakeTile>> { G(Pt(OreType.IronBar), Pt(OreType.CopperBar), Pt(OreType.AuriteCut)), G(Pt(OreType.Gear), Pt(OreType.Circuit), Pt(OreType.Lens)), G(Pt(OreType.Plug), Pt(OreType.Cam)) },
                 new List<List<MakeTile>> { G(Bk(BKind.Turret), new MakeTile { clip = true }), G(Bk(BKind.Wall)) }, // clip: 1 iron bar (Fight.QueueClip, the J key)
@@ -145,6 +145,7 @@ namespace GrandEngine
             {
                 case BKind.Belt: return new Color(0.55f, 0.55f, 0.6f);
                 case BKind.Splitter: return new Color(0.75f, 0.7f, 0.35f);
+                case BKind.Underground: return new Color(0.5f, 0.45f, 0.35f);
                 case BKind.Smelter: return new Color(0.8f, 0.42f, 0.25f);
                 case BKind.Forge: return new Color(0.65f, 0.35f, 0.9f);
                 case BKind.Drill: return new Color(0.5f, 0.55f, 0.6f);
@@ -164,7 +165,7 @@ namespace GrandEngine
         {
             switch (k)
             {
-                case BKind.Belt: return "BELT"; case BKind.Splitter: return "SPLIT"; case BKind.Smelter: return "SMELT"; case BKind.Forge: return "FORGE";
+                case BKind.Belt: return "BELT"; case BKind.Splitter: return "SPLIT"; case BKind.Underground: return "UNDER"; case BKind.Smelter: return "SMELT"; case BKind.Forge: return "FORGE";
                 case BKind.Drill: return "DRILL"; case BKind.BigDrill: return "BIG\nDRILL"; case BKind.Assembler: return "ASM"; case BKind.Rack: return "RACK";
                 case BKind.Arm: return "ARM"; case BKind.Chest: return "CHEST"; case BKind.Lab: return "LAB"; case BKind.Wall: return "WALL"; case BKind.Turret: return "GUN"; default: return "INS";
             }
@@ -175,7 +176,8 @@ namespace GrandEngine
             switch (k)
             {
                 case BKind.Belt: return "Moves ore. Drag to lay a line; draw across a belt to make a crossing. Belts only feed belts: an inserter puts items into machines and the engine.";
-                case BKind.Splitter: return "Splits a belt in two. Click it to filter one ore type.";
+                case BKind.Splitter: return "Splits a belt in two, each lane evenly. Click it to filter one ore type.";
+                case BKind.Underground: return $"Underground belt: place the entry, then the exit up to {UndergroundBelt.MaxGap} tiles further on, facing the same way. Both lanes pass under anything.";
                 case BKind.Smelter: return "Stone smelter: coal in as fuel; iron ore, copper ore or stone in; bars or bricks out.";
                 case BKind.Forge: return "Charge forge: 1 lens + 2 cut aurite make one charge. Slow.";
                 case BKind.Drill when OrePatches.On: return "Burner drill, 2 x 2: place it over ore. Burns coal, mines the ore under it and puts it on the belt or into the building at its orange lip. Needs a stone smelter to build."; // M1 v2 C1-2

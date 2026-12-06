@@ -58,7 +58,11 @@ namespace GrandEngine.Tests
             foreach (var l in Belts.Lines)
             {
                 s.Append('L').Append(l.tiles[0].origin.x).Append(',').Append(l.tiles[0].origin.y).Append(':');
-                for (int i = 0; i < l.Count; i++) s.Append((int)l.t[i]).Append('@').Append(l.PosOf(i).ToString("0.0000")).Append(' ');
+                foreach (var ln in l.lanes) // C1-3 part 2: two lanes
+                {
+                    s.Append('/');
+                    for (int i = 0; i < ln.Count; i++) s.Append((int)ln.t[i]).Append('@').Append(ln.PosOf(i).ToString("0.0000")).Append(' ');
+                }
             }
             foreach (var b in Grid.all)
             {
