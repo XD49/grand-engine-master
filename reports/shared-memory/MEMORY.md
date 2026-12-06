@@ -70,3 +70,4 @@
 - [Milestones are fun checks](milestones-are-fun-checks.md) — 12-06: one new unproven fun per milestone, M1 = core loop of Side 1 only; the Roadmap artifact (link inside) is the one plan, APPROVED 12-06 13:05; decisions only as board cards
 - [Art method: rigid machines](art-method-rigid-machines.md) — 12-06: Knocker outcome rejected; keep the 9k image-to-3D model, cut into parts; iron never bends; Lead may take art over if the Knocker test passes
 - [Park 12-06 afternoon](park-12-06-afternoon.md) — state at the 14:30 park: main 0fc46efa, 5 cards + QA standing OK + Tripo add-on wait on the director, next job per dept
+- [Storyline v07 = spine](storyline-v07-spine.md) — 12-06 14:00 director approved v07 as the one story spine + all 13 Lead calls; next pass = milestone alignment
