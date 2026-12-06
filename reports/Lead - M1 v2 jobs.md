@@ -138,6 +138,47 @@ Branch `coder1/m1v2-heat` from `main` once C1-3 is merged (until then from `code
 
 ---
 
+## Coder 1, job C1-5: "Unlocks and the seven technologies"
+**Roadmap item:** Milestone 1, rows 4 and 5. **Branch:** `coder1/m1v2-unlocks`, cut from main after DEL-1 merges. **Numbers:** the numbers page, sections 2 and 3 (recipes checked against Factorio's data on 7 Dec; the control plate is 0.5 s).
+
+**What the player gets:** something new every few minutes for the first 30. You start with only what your hands can make. Three unlocks come free from playing; seven more come from the Lab.
+
+**From the start (no unlock):** hand mining, stone smelter, burner drill, burner arm, belt, gear, chest, hand crafting of anything unlocked (from the pack, one at a time, at the recipe's time).
+
+**The three free unlocks (Factorio's trigger technologies):**
+| Unlock | Opens when | Gives |
+|---|---|---|
+| Fine work | you have made 10 copper bars | copper wire, control plate, arm (heat-fed), Lab |
+| Heat power | you have made 50 iron bars | Tap, Ground Shaft |
+| First study pack | you have built 1 Lab | the study pack recipe; the research screen opens |
+
+**The seven technologies (first study pack only):**
+| Technology | Packs | Seconds each | Gives |
+|---|---|---|---|
+| Fitter | 10 | 10 | Fitter 1 (makes any unlocked recipe) |
+| Turret | 10 | 10 | Turret (Coder 2 builds it in C2-B; here only the unlock and recipe) |
+| Wall | 10 | 10 | Wall (same) |
+| First guns | 10 | 10 [mine] | Clip, the first hand gun (same) |
+| Logistics | 20 | 10 [mine] | Underground belt, splitter |
+| Heat-fed drill | 25 | 10 | Heat-fed drill |
+| Fast arm | 30 | 10 [mine] | Fast arm |
+No technology needs another one first [mine]; all seven show from the first study pack.
+
+**Done list:**
+- [ ] All recipes, unlock triggers, pack counts and times come from data files (`techs.csv`, a recipes file), not from code. Nothing outside these lists can be built or crafted in a new game.
+- [ ] The three free unlocks fire on the count named above (bars MADE by smelters, not picked up), once, with a loud line on screen naming what opened. Test for each.
+- [ ] A Lab takes study packs by arm or by hand, uses them at the technology's time, runs at its heat share (C1-4), and stops clean when the technology is done. Several Labs add up. Test.
+- [ ] The research screen: seven technologies, each with its cost, what it gives and its progress; pick one, change it mid-way without losing the packs already spent on the other. **A finished research pulls you to the screen** (the director's play note): a loud line and the screen opens or flashes until looked at.
+- [ ] Each of the seven unlocks exactly its list. Test: before = cannot place or craft, after = can.
+- [ ] Hand crafting: pick a recipe, it takes the inputs from the pack and gives the result after the recipe's time; a queue of at least 5. If hand crafting already exists, say what you kept.
+- [ ] The Fitter makes any unlocked recipe at Factorio's speed 0.5 (a 0.5 s recipe takes 1 s), fed and emptied by arms, shows what it makes on the machine (play note), asks 7.5 heat.
+- [ ] Quick bar and build menu show only what is unlocked; a locked item is not shown at all [mine].
+- [ ] The old technology list and its screen entries are gone from a new game (data rows removed, not hidden). List what you removed.
+- [ ] Scale: unlock checks cost nothing per step when nothing changes (counters on events, no scans).
+- [ ] EditMode tests green locally; a play-mode check with sound off: from a new game reach Fine work, Heat power and the first Lab by hand, and say how long it took.
+
+**Not in this job:** the turret, wall and gun themselves (C2-B), the new bot (C1-6), steel and the second study pack, any new art.
+
 ## Deleting the old code (director's yes, Mon 7 Dec ~03:10)
 Everything is recoverable from the tag `last-old-engine-loop` (39a9986c). Each deletion is its own small job on its own branch, with QA and review like any other. Nothing is deleted outside these two jobs.
 
