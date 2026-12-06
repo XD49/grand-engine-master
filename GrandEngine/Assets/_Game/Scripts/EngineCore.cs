@@ -553,6 +553,20 @@ namespace GrandEngine
             return true;
         }
 
+        // Siphons (Coder 2, Lead 12-06): one raw ore off the hopper (the tray's ORE half), never coal from the fuel chamber.
+        // Not the player's take-back: no debt, the fuel value stays, and it works in any state (report up, a burn running).
+        // The caller logs it (siphon_take, from = ore_tray). False when the ore half is empty.
+        public int SiphonOreLeft => ForgeIn;
+        public bool SiphonOre(out OreType t)
+        {
+            t = default;
+            int best = -1;
+            for (int f = 0; f < 3; f++) if (forgeIn[f] > 0 && (best < 0 || forgeIn[f] > forgeIn[best])) best = f; // the biggest pile first
+            if (best < 0) return false;
+            forgeIn[best]--; t = (OreType)best;
+            return true;
+        }
+
         // Hand feeding: the engineer is the sorter, any ore at any side.
         // During a burn your hand always has room (belts stop at capacity; overstuffing just runs hotter).
         public bool HandFeed(OreType t, bool anyMouth = false)

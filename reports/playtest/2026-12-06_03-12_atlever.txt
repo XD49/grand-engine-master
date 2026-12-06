@@ -1,0 +1,4 @@
+5_lit_seated: state Burning, Running True, Seated True, InReach True, RevGauge.Shown True, hotbarK 0.00, relic Rev, fight False, stage Base
+  after Esc: state Burning, Running True, Seated False, InReach True, RevGauge.Shown False, hotbarK 1.00, relic Off, fight False, stage Base
+6_lit_walk_away: state Burning, Running True, Seated False, InReach False, RevGauge.Shown False, hotbarK 1.00, relic Off, fight False, stage Base
+  AtLever False, HotbarHidden False
