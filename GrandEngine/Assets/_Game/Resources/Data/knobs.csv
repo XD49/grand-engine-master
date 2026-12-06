@@ -868,3 +868,5 @@ hp_belt,100,"Systems - Siphon wreckers v01: belt, splitter, rack hit points (Fig
 hp_inserter,80,"Systems - Siphon wreckers v01: inserter / arm hit points (Fight.HpOf)"
 hp_drill,200,"Systems - Siphon wreckers v01: drill hit points (Fight.HpOf)"
 hp_machine,200,"Systems - Siphon wreckers v01: smelter, forge, assembler, lab hit points (Fight.HpOf)"
+test_bot_passive,0,"M1-05 test aid (bot runs only): 1 = the bot never shoots (Fight.BotFire refuses), so a raid can win and wreckers are seen through"
+test_yard_max,-1,"M1-05 test aid (bot runs only): when raid 1 starts, keep only the N factory buildings nearest the Engine (the rest removed, no ruin, no spill); -1 = off"

@@ -283,7 +283,7 @@ namespace GrandEngine
             if (target != null) return;
             if (!Calm) foreach (var b in Grid.all) { if (!(b is Drill dr) || dr.wrecked) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } } // an empty drill gets bitten
             if (target != null) return;
-            if (loot.Count > 0) { fleeing = true; return; } // 1c: nothing left to take: home with what it carries
+            if (loot.Count > 0) { GoHome("loot_gone"); return; } // 1c: nothing left to take: home with what it carries
             // M1-05 1b: an M1 Siphon never bites the Engine (siphon_bite_engine 0): with nothing to steal it idles (re-checks each think)
             if (!brute && !hunter && Knobs.GetI("siphon_bite_engine", 0) == 0) { idle = true; return; }
             // nothing lying around: go for the engine's winnings at the nearest open side
@@ -371,12 +371,12 @@ namespace GrandEngine
             }
             if (Knobs.GetI("siphon_take_ore_tray", 1) == 1 && EngineCore.I && EngineCore.I.SiphonOreLeft > 0) Try(TrayTarget, Fight.WallPoint(NearestSide(p), p, 1.2f));
             if (target != null) return;
-            if (loot.Count > 0) { fleeing = true; return; } // 1c: nothing left to take: home with what it carries
+            if (loot.Count > 0) { GoHome("loot_gone"); return; } // 1c: nothing left to take: home with what it carries
             if (Knobs.GetI("siphon_wreck_when_empty", 1) == 1)
             {
                 foreach (var b in Grid.all) if (b != null && !b.wrecked && !(b is EngineDock)) Try(b, b.Centre);
                 if (target != null) { if (!wrecked0) { wrecked0 = true; Telemetry.Log("siphon_wreck", "kind", ((Building)target).kind.ToString()); } wrecking = true; return; }
-                fleeing = true; return; // Director (dir-siphon-pack-v01): every factory building is gone: home
+                GoHome("yard_gone"); return; // Director (dir-siphon-pack-v01): every factory building is gone: home
             }
             if (Knobs.GetI("siphon_bite_engine", 0) == 0) { idle = true; return; } // 1b: nothing at all: wait at the warm edge, then leave
             int best = NearestOpen(p);
@@ -500,6 +500,15 @@ namespace GrandEngine
         // M1-08 (lead-enemy-attacks-v01): a Master in a Siphon's way gets shouldered aside (knockback + small damage), it doesn't stop
         static bool Thief => Knobs.GetI("fight_siphon_thief", 1) == 1;
         public bool idle; public float idleT;
+        // M1-05 push 2 (Lead 12-06): a Siphon going home logs why (loot_gone: nothing left to take, home with what it carries;
+        // yard_gone: no factory building left). The first yard_gone of a raid is noted in the bot report too.
+        public static int HomeYardGone, HomeLootGone;
+        void GoHome(string why)
+        {
+            fleeing = true;
+            if (why == "yard_gone") { if (HomeYardGone++ == 0) Fight.Note("SIPHONS HOME: every factory building is destroyed"); } else HomeLootGone++;
+            Telemetry.Log("siphon_home", "why", why, "loot", loot.Count, "age_s", age);
+        }
         public bool wrecking; // M1-05 push 2 (Director 19:13): no loot left anywhere, so it is wrecking a factory building
         // M1-05 push 2 (one page v03 §6): the Kindler's warm target. tracking = it has the Master; searchT > 0 = it lost them and
         // searches lastSeen; seek = what it goes for now (0 Master, 1 a Siphon's lantern, 2 a running machine, 3 the Engine)

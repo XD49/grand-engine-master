@@ -413,6 +413,11 @@ namespace GrandEngine
             if (relief > 0) Note($"RELIEF: a cleared nest keeps this raid smaller ({points} points, {Fronts.Relief} more)");
             RaidSide = fromNest ? nest.side : PickSide();
             { int bait = Knobs.GetI("test_raid1_spill", 0); // M1-05 test aid (bot runs): loot on the ground before raid 1, so the robbing order shows
+              int yard = Knobs.GetI("test_yard_max", -1); // M1-05 test aid: raid 1 meets a small yard: all but the N factory buildings nearest the Engine go (no ruin, no spill)
+              if (yard >= 0 && Raids == 1) { var keep = new List<Building>(); foreach (var b in Grid.all) if (b != null && !b.wrecked && !(b is EngineDock)) keep.Add(b);
+                keep.Sort((a, c) => a.Centre.sqrMagnitude.CompareTo(c.Centre.sqrMagnitude)); int gone = 0;
+                for (int i = yard; i < keep.Count; i++) { Grid.Remove(keep[i]); gone++; }
+                Note($"TEST: raid 1 yard cut to {Mathf.Min(yard, keep.Count)} buildings ({gone} removed, test_yard_max)"); Raider.HomeYardGone = Raider.HomeLootGone = 0; }
               if (bait > 0 && Raids == 1 && RaidSide >= 0) { Spill.MakeAt(Out(RaidSide) * (EngineCore.Half + 10f), OreType.Iron, bait); Note($"TEST: {bait} iron spilled on the raid side before raid 1"); } }
             // R3 smoke fronts: the raid comes out of a fog bank (the Blow-by) on a bearing that moves each raid; big raids from 2 fronts
             bool fr = Fronts.On && OpenCount > 0; float fdeg = 0f, fdeg2 = float.NaN; int f1 = 0, f2 = 0;
@@ -953,6 +958,7 @@ namespace GrandEngine
         public static int BotFire(Vector3 dir)
         {
             var en = Engineer.I;
+            if (Knobs.GetI("test_bot_passive", 0) == 1) return -1; // M1-05 test aid: a bot that never shoots (wreckers seen through)
             if (!en || en.Dead || fireT > 0 || !SprintReady || !CanFire()) return -1; // the bot keeps the same mag + reload rules
             fireT = 1f / FireRate;
             var from = en.transform.position + Vector3.up * 1.3f;
