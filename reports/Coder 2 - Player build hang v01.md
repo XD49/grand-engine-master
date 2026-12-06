@@ -14,7 +14,7 @@
    - TypeDb-All.json written (985 KB).
    Before this, the blocking form hung twice here (at the same step, I killed the processes), and on PC1 for 30 min with a clean build folder.
 3. **The built player works.** `GrandEngine.exe -horde -hordeOut ...` ran all 9 phases and quit by itself.
-4. `build_player.sh` itself: see the last line below.
+4. `build_player.sh` itself: `./tools/unity/build_player.sh Builds/ScriptTest` printed "Succeeded 00:00:29 errors 0" (an incremental build after the first one) and wrote GrandEngine.exe. Its first test run failed: it passed a Git Bash path (/d/...) to C#. Fixed with `cygpath -m`.
 
 Not done: I didn't run a third, blocking build to catch the deadlock in the act (it needs killing processes again). The hand-run tool plus the queued build make the cause clear enough.
 
