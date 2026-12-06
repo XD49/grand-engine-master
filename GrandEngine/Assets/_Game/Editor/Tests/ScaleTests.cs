@@ -1,6 +1,5 @@
 using NUnit.Framework;
 using UnityEngine;
-using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace GrandEngine.Tests
 {
@@ -34,7 +33,7 @@ namespace GrandEngine.Tests
             l.Insert(0, -1); Assert.AreEqual(-1, l[0]); Assert.AreEqual(10000, l[1]);
             l.Insert(5, -5); Assert.AreEqual(-5, l[5]); Assert.AreEqual(10003, l[4]); Assert.AreEqual(10004, l[6]);
             l.RemoveAt(5); Assert.AreEqual(10004, l[5]);
-            Assert.That(() => { for (int k = 0; k < 1000; k++) { l.RemoveAt(0); l.Add(k); } }, Is.Not.AllocatingGCMemory());
+            Assert.That(() => { for (int k = 0; k < 1000; k++) { l.RemoveAt(0); l.Add(k); } }, UnityEngine.TestTools.Constraints.ConstraintExtensions.AllocatingGCMemory(Is.Not)); // the extension called by name: importing its namespace would make Is ambiguous
         }
 
         [Test]
@@ -100,7 +99,7 @@ namespace GrandEngine.Tests
             for (int i = 0; i < 600; i++) { m.FeedDrain(); Sim.TickBuildings(Sim.Dt, true); } // warm: lines reach their steady size
             int ran = Sim.TickedLastStep;
             long a0 = System.GC.GetAllocatedBytesForCurrentThread();
-            Assert.That(() => { for (int i = 0; i < 100; i++) { m.FeedDrain(); Sim.TickBuildings(Sim.Dt, true); } }, Is.Not.AllocatingGCMemory());
+            Assert.That(() => { for (int i = 0; i < 100; i++) { m.FeedDrain(); Sim.TickBuildings(Sim.Dt, true); } }, UnityEngine.TestTools.Constraints.ConstraintExtensions.AllocatingGCMemory(Is.Not)); // the extension called by name: importing its namespace would make Is ambiguous
             Debug.Log($"C1-3 no-memory test: {ran} buildings ticked a step, {System.GC.GetAllocatedBytesForCurrentThread() - a0} bytes over 100 steps");
             Assert.Greater(ran, 50, "the map is working, not asleep");
         }
