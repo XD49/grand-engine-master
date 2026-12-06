@@ -27,7 +27,7 @@ See `reports/Lead - Milestone 1 v2.md`. Jobs and done lists: `reports/Lead - M1 
 | Seat | NOW | NEXT |
 |---|---|---|
 | Lead | Plan, design, numbers, merges | Milestone 2 page |
-| Coder 1 | DEL-1 delete the old Engine loop (C1-1 to C1-4 merged) | C1-5 unlocks, C1-6 new bot, DEL-2, scale job 2 |
+| Coder 1 | C1-5 unlocks and the seven technologies (C1-1 to C1-4 and DEL-1 merged) | C1-6 new bot, DEL-2, scale job 2 |
 | Coder 2 | Stopped (C2-A merged) | C2-B turret, wall and first guns behind research, after C1-5 |
 | QA (PC1) | Owed reports on the waiting branches, then each new branch | Bot baseline after C1-6 |
 | Art and Layout | On call | Grey boxes for the Engine, Tap, Ground Shaft, smelter |
