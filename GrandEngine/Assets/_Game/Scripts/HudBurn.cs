@@ -374,7 +374,7 @@ namespace GrandEngine
             if (e.Revving || e.Rev > 0) Fill(new Rect(gauge.x + gauge.width * e.Rev - 2 * s, gauge.y - 3 * s, 4 * s, gauge.height + 6 * s), Color.white);
             }
             ry += 20 * s;
-            GUI.Label(new Rect(rx, ry, rw, 22 * s), e.Spooling ? "shifting..." : EngineCore.Continuous ? $"Q + E charge    HOLD F ship ({Mathf.RoundToInt(e.ShipPctNow * 100)}%)    F / Esc step out" : "HOLD Q rev, E shift    HOLD F ship    V vent", lab);
+            GUI.Label(new Rect(rx, ry, rw, 22 * s), e.Spooling ? "shifting..." : EngineCore.Continuous ? $"Hold Q, press E in the green    HOLD F ship ({Mathf.RoundToInt(e.ShipPctNow * 100)}%)    F / Esc step out" : "HOLD Q rev, E shift    HOLD F ship    V vent", lab);
             if (en.ShipHold > 0) Bar(new Rect(rx, ry + 22 * s, rw, 8 * s), en.ShipHold, new Color(0.4f, 1f, 0.5f));
 
             // combo pop over the panel

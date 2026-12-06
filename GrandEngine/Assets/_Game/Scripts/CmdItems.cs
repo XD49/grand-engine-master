@@ -166,7 +166,7 @@ namespace GrandEngine
             if (Random.value < (dep.type == OreType.Aurite ? Tune.ChargeAuriteOdds : Tune.ChargeHandOdds))
             {
                 GameState.Catalysts++;
-                EngineCore.I?.Flash?.Invoke("YOU FOUND A CHARGE  (C at the engine)", new Color(0.8f, 0.45f, 1f));
+                EngineCore.I?.Flash?.Invoke("YOU FOUND A CHARGE  (C at the engine when it is cold)", new Color(0.8f, 0.45f, 1f));
                 Telemetry.Log("charge_found", "source", "hand", "vein", dep.type.ToString());
             }
             return Done();

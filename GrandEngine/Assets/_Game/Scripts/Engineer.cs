@@ -383,12 +383,12 @@ namespace GrandEngine
             else if (turret != null) Hint = turret.Full ? $"Gun turret: full ({turret.rounds}/{Turret.RoundsMax} rounds)" : Turret.TakeHeldClips == null ? $"Gun turret: {turret.rounds}/{Turret.RoundsMax} rounds" : $"Hold E: load clips ({turret.rounds}/{Turret.RoundsMax} rounds)";
             else if (takeOut) Hint = shelfZone >= 0 ? $"Hold E: take {(shelfZone == 0 ? "iron " : shelfZone == 2 ? "copper " : "")}bars ({eng.ShelfCount(shelfZone)} here, {eng.output.Count} on the shelf)" : $"Hold E: take the forged bars ({eng.output.Count} waiting)";
             else if (EngineCore.Continuous && atEngine && eng.NeedsCrank) Hint = (Layout.IgniteOnDeck && !Layout.AtLever(p) ? "Up the stair to the lever" : eng.ZeroNeed > 0 ? $"Load {eng.ZeroNeed} more coal, then F: Crank" : Fight.On ? "H: put the gun away, then F: Crank" : "F: Crank") + (oreIdx >= 0 ? "   Hold E: feed what you carry" : ""); // lean HUD C4: key cap + one verb
-            else if (EngineCore.Continuous && atEngine && eng.Running) Hint = (oreIdx >= 0 ? "Hold E: feed what you carry   " : "") + (Seated ? "Q + E: charge   Hold F: ship   F / Esc: step out" : "F: step in to rev");
+            else if (EngineCore.Continuous && atEngine && eng.Running) Hint = (oreIdx >= 0 ? "Hold E: feed what you carry   " : "") + (Seated ? "Hold Q, press E in the green   Hold F: ship   F / Esc: step out" : "F: step in to rev");
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? "Hold E: feed what you carry" : ""; // plan 4: no card hand
             else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
-            else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
+            else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
             else if (atEngine && eng.Count == 0 && eng.ForgeIn > 0 && eng.State == EngineState.Idle) Hint = "The engine needs coal to ignite: mine coal and load it";
-            else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
+            else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? HF + ": ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? HF + $": ignite within {eng.CoolIn:0}s to keep the engine hot" : HF + ": ignite the engine";
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge != null) Hint = $"Hold E: collect charges ({forge.Catalysts})";
@@ -401,7 +401,7 @@ namespace GrandEngine
             else if (Full) Hint = $"Pack full ({Pack.Cap} slots): carry it to the engine";
             else if (Quick.InM1(BKind.Arm) && GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = $"You have a combo arm: press {Quick.KeyFor(BKind.Arm)} and place it right against the engine";
             else if (Quick.InM1(BKind.Rack) && GameState.Stock[(int)BKind.Rack] > 0 && Rack.All.Count == 0) Hint = $"You have a stoking rack: press {Quick.KeyFor(BKind.Rack)} and place it next to the engine";
-            else if (Tech.Active == null && Tech.AnyAffordable()) Hint = Lab.Working > 0 ? "Research is ready to start: press T" : "Build a lab and feed it plugs to research: press T";
+            else if (Tech.Active == null && Tech.AnyAffordable() && Tech.Unlocked[(int)BKind.Lab]) Hint = Lab.Working > 0 ? "Research is ready to start: press T" : "Build a lab and feed it plugs to research: press T";
             else Hint = "";
 
             // C4 P3 (D3, director 5 Dec): the fast way (an ore in hand + a click at the trays) and the window way (a tap of E at the engine)

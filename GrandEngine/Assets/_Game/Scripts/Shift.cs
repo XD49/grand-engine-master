@@ -70,7 +70,7 @@ namespace GrandEngine
         }
 
         // Integrity hit 0: the engine goes dark (Locked coder-integrity-0, option c). Not the end of the run: Power.Dark stops every
-        // building until a ship mends integrity above 0. No jump start yet (Systems designs it later). The objective line says what to do.
+        // building until a ship mends integrity above 0. The hand crank relights it (the catch sets jump_integrity). The objective line says what to do.
         public void EngineDark()
         {
             EngineCore.I?.HeatOut(); // heat carry-over: integrity 0 puts the heat out

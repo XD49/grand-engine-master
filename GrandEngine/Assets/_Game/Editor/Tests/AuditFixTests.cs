@@ -65,6 +65,27 @@ namespace GrandEngine.Tests
             Assert.IsNull(Hud.TutorialObjective());
         }
 
+        // B3: the crank catch ends C1; C4 goes on to "ship" after the catch, and a ship ends it
+        [Test]
+        public void Tutorial_ColdSteps_CatchEndsC1_C4SaysShip()
+        {
+            try
+            {
+                Tutorial.ColdForTest(true);
+                Tutorial.Ev("cold_start"); Tutorial.Tick(0.1f); Tutorial.TakeTitle(out _, out _);
+                Assert.AreEqual("Crank the Engine awake", Tutorial.ColdLine);
+                Tutorial.Ev("jump_start");
+                Assert.AreEqual("", Tutorial.ColdLine, "the catch ends C1");
+                Tutorial.Ev("ring_zero"); Tutorial.Tick(0.1f); Tutorial.TakeTitle(out _, out _);
+                Assert.AreEqual("Bring coal to the fire", Tutorial.ColdLine);
+                Tutorial.Ev("jump_start");
+                Assert.AreEqual("Ship a burn to warm the ring", Tutorial.ColdLine);
+                Tutorial.Ev("ring_ship");
+                Assert.AreEqual("", Tutorial.ColdLine);
+            }
+            finally { Tutorial.ColdForTest(false); }
+        }
+
         // C1: paused, the game reads no keys (the pause screen reads Esc raw); C4: an Esc that was used reads false for the rest of the frame
         [Test]
         public void In_PausedReadsNothing_EscUsedOnce()

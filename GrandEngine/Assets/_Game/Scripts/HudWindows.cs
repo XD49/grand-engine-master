@@ -100,7 +100,8 @@ namespace GrandEngine
             if (c.kind == CmdKind.Trash && r.Ok) { flash = $"THREW AWAY {r.why} {Ore.Name((OreType)c.a).ToUpper()}"; flashColor = new Color(1f, 0.7f, 0.5f); flashT = 1.2f; return; }
             if (c.kind != CmdKind.Research || c.a < 0 || c.a >= Tech.Nodes.Length) return;
             var nd = Tech.Nodes[c.a];
-            if (r.code == 1) { flash = "RESEARCHING: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }
+            if (r.code == 1 && Tech.LabNeeded) { flash = "RESEARCHING: " + nd.name.ToUpper() + "   BUILD A LAB: research needs a powered Lab"; flashColor = new Color(1f, 0.6f, 0.35f); flashT = 2.5f; } // audit B8
+            else if (r.code == 1) { flash = "RESEARCHING: " + nd.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2f; }
             else if (r.code == 2 && Tech.LabNeeded) { flash = "QUEUED: " + nd.name.ToUpper() + "   BUILD A LAB: research needs a powered Lab"; flashColor = new Color(1f, 0.6f, 0.35f); flashT = 2.5f; } // B1b
             else if (r.code == 2) { flash = "QUEUED: " + nd.name.ToUpper(); flashColor = new Color(0.6f, 0.8f, 1f); flashT = 1.5f; }
         }

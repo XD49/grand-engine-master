@@ -53,7 +53,7 @@ namespace GrandEngine
         public static bool DebugOn; // (not "Debug": that would hide UnityEngine.Debug in the Hud partials) F12: the old numbers (integrity, field, value, milestones, floor, Noise, XP)
         float pickT = -9f; int pickKind = -1; // the hotbar item name, 1.5 s after a pick
         float statusT; string statusText = ""; float coldPromptT;
-        public const string ColdPrompt = "Load the trays, then light the engine at the Pulpit";
+        public const string ColdPrompt = "Load the trays, then light the engine at the lever";
         float hotbarK = 1f; // the hotbar slides down and fades in fight and burn
         // 12-06 UI bug fix: hidden in a fight or at the lever, not just because the smelter is lit
         public static bool HotbarHidden => (EngineCore.I && EngineCore.I.AtLever) || Fight.On;
@@ -159,7 +159,7 @@ namespace GrandEngine
                 if (Fight.BreachT < 0) { line = $"Get to the {side} seal"; bar = -Fight.BreachT / Fight.BreachWarn; }
                 else { line = $"Hold the {side} seal"; bar = Fight.BreachFill; }
             }
-            else if (Power.Dark) line = "The engine is dark: hand-feed it parts, then ship to mend it"; // Locked coder-integrity-0: one line
+            else if (Power.Dark) line = "The engine is dark: crank it at the lever to relight it"; // audit B5: the crank catch mends it // Locked coder-integrity-0: one line
             else if (TutorialObjective() is string tl) line = tl; // audit B1: after the last step the Stage line comes back
             else if (sh) { line = $"Stage {sh.index + 2}"; bar = Mathf.Clamp01(sh.Progress); barNum = $"{sh.quota:N0}"; } // lean HUD 12-06: "Stage 2" + bar + "2,000"
             else line = "";
@@ -282,7 +282,7 @@ namespace GrandEngine
             {
                 if (sh.shipped < shownShipped || sh.index != shownStage) { shownShipped = sh.shipped; shownStage = sh.index; }
                 shownShipped = Mathf.MoveTowards(shownShipped, sh.shipped, Mathf.Max(20f, (sh.shipped - shownShipped) * 4f) * Time.unscaledDeltaTime);
-                Row(pr, ref y, $"STAGE {sh.index + 1}", sh.quota <= 0 ? 1 : shownShipped / sh.quota, $"{shownShipped:N0}", sh.Progress >= 1 ? CHeat : CBrass, CBone, s);
+                Row(pr, ref y, $"STAGE {sh.index + 2}", sh.quota <= 0 ? 1 : shownShipped / sh.quota, $"{shownShipped:N0}", sh.Progress >= 1 ? CHeat : CBrass, CBone, s);
                 DrawFloats(new Vector2(pr.x - 60 * s, y - 20 * s), s);
             }
         }
@@ -450,7 +450,7 @@ namespace GrandEngine
             }
             else if (Time.unscaledTime - brokenAt < 0.6f && brokenAt > gradeAt) { word = "RHYTHM BROKEN"; c = CSteelHi; a = 1f - Mathf.Clamp01((Time.unscaledTime - brokenAt - 0.45f) / 0.15f); }
             else if (Time.unscaledTime - brokenAt < 0.45f + 0.6f && brokenAt <= gradeAt && brokenAt > 0 && t >= 0.45f && t < 1.05f) { word = "RHYTHM BROKEN"; c = CSteelHi; a = 1f - Mathf.Clamp01((t - 0.9f) / 0.15f); }
-            else if (e.shifts.Count == 0 && !RevGauge.Shown) { word = "Hold Q to rev, press E in the window"; /* one shift hint only: with the rev gauge up, HudBurn's SHIFT line is it */ c = A(CSteelHi, 0.9f); a = 1f; GUI.Label(r, word, Txt(18, c)); return; }
+            else if (e.shifts.Count == 0 && !RevGauge.Shown) { word = "Hold Q, press E in the green"; /* one shift hint only: with the rev gauge up, HudBurn's SHIFT line is it */ c = A(CSteelHi, 0.9f); a = 1f; GUI.Label(r, word, Txt(18, c)); return; }
             else return;
             Shadowed(r, word, Txt(38, A(c, Mathf.Clamp01(a)), true));
         }

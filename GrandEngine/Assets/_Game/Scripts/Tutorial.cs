@@ -284,7 +284,6 @@ namespace GrandEngine
             int step = LineDone ? 99 : steps[Cur].id;
             if (ev == "shift" && arg == "SHORT SHIFT" && step == 4 && N("shift:SHORT SHIFT") >= 2) Hint("band");
             ColdEvent(ev); // the COLD steps C1-C4 (TutorialCold). The old "half speed" cold hint is retired (Systems COLD step v01)
-            if (ev == "ship" && step == 11 && shipsNoCombo >= 3) Hint("mix");
             if (ev == "pounce_hit") Hint("dash");
             if (ev == "mine_strike" && arg == "offbeat" && step == 6 && N("mine_strike:offbeat") >= 3) Hint("twin");
             if (ev == "meltdown") Hint("meltdown");

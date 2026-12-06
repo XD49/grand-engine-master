@@ -26,7 +26,10 @@ namespace GrandEngine
         public const float PillHold = 8f, PillIn = 0.3f, PillOut = 0.5f;
 
         // the objective while a COLD step runs ("" = none): it replaces Stage + bar
-        public static string ColdLine => !Active ? "" : c4 == 2 ? "Bring coal to the fire" : c1 == 2 ? "Crank the Engine awake" : "";
+        public static string ColdLine => !Active ? "" : c4 == 2 ? C4Line : c1 == 2 ? "Crank the Engine awake" : "";
+        // audit B3: C4's line moves on with the player: coal in -> crank, caught -> ship
+        static bool c4Caught;
+        static string C4Line => c4Caught ? "Ship a burn to warm the ring" : EngineCore.I && EngineCore.I.ZeroNeed == 0 ? "Crank the Engine awake" : "Bring coal to the fire";
         // the HUD takes a step title once; it shows in the flash slot
         public static bool TakeTitle(out string t, out Color c) { t = titleDue; c = titleCol; titleDue = null; return t != null; }
         // the first ENGINE STALLED / FROZEN flash belongs to the step title while it waits: never both
@@ -35,7 +38,7 @@ namespace GrandEngine
         public static bool IsPill(string id) => id == "cold_warmth" || id == "cold_frost" || id == "clips";
         public static float HintAlpha => !IsPill(HintId) || HintNow == "" ? 1f : Mathf.Min(Mathf.Clamp01((PillHold + PillOut - hintLeft) / PillIn), Mathf.Clamp01(hintLeft / PillOut));
 
-        static void ColdReset() { c1 = c4 = 0; dueT = scanT = hintWait = 0f; c3B = null; frozenAtC1.Clear(); titleDue = null; HintId = ""; }
+        static void ColdReset() { c1 = c4 = 0; c4Caught = false; dueT = scanT = hintWait = 0f; c3B = null; frozenAtC1.Clear(); titleDue = null; HintId = ""; }
         static bool PastStep(int id) => LineDone || steps[Cur].id > id;
         static void ColdLog(string step, string what) => Telemetry.Log("tut_cold_" + step, "what", what, "t", Mathf.Round(Sim.Time * 10f) / 10f);
         static bool ColdNow => Power.RingOn && (Power.NeedShip || Power.FireOut);
@@ -51,6 +54,11 @@ namespace GrandEngine
             {
                 c4 = 1; dueT = 0f; ColdLog("c4", "due");
                 if (c1 == 1) { c1 = 2; ColdLog("c1", "skip"); } // C4's title takes the slot; C1 still ends on the ship
+            }
+            if (ev == "jump_start") // audit B3: the catch ends C1; C4 waits for the ship
+            {
+                if (c1 == 1 || c1 == 2) { c1 = 3; ColdLog("c1", "done"); }
+                if (c4 == 1 || c4 == 2) c4Caught = true;
             }
             if (ev == "ring_ship") // a ship refills the ring. From zero it needs ignite_min_load coal first, so C4's "8 coal + a ship" is this ship
             {
