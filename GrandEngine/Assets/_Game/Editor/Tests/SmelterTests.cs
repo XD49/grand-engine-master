@@ -233,6 +233,11 @@ namespace GrandEngine.Tests
         // warm ring v01 (systems-warm-ring-v01 + systems-cold-shrink, Locked 2026-12-06)
         void GoCold(EngineCore e) { Set("smelt_base_s", 1f); e.Ignite(); Run(1.5f); Assert.IsTrue(e.NeedsCrank, "COLD"); }
         static Vector3 South(float out_) => new Vector3(0f, 0f, -(EngineCore.Half + out_));
+        // PC1 12-06: the south face is open at the game start (Fight.Reset); a test world must open it too, or it has no face
+        // radius (FaceR 0: every belt is frozen) and no hand-feed mouth (no spot reaches the chamber). Restore with CloseSouth.
+        static bool[] openSaved;
+        static void OpenSouth() { openSaved = (bool[])Fight.Open.Clone(); System.Array.Clear(Fight.Open, 0, 4); Fight.Open[2] = true; }
+        static void CloseSouth() { if (openSaved != null) { System.Array.Copy(openSaved, Fight.Open, 4); openSaved = null; } }
 
         // rule 1: R = the chamber's average fuel radius x (1 + ring_stage_mult x stage)
         [Test]
@@ -273,6 +278,7 @@ namespace GrandEngine.Tests
         {
             try
             {
+                OpenSouth();
                 var e = Engine(); e.Ignite(); Run(25f); // lit: the face roll-out and the ring reach the full R
                 var belt = BeltTile.Make(Grid.ToTile(South(20f)), 2);
                 var chest = Chest.Make(Grid.ToTile(South(25f)));
@@ -286,7 +292,7 @@ namespace GrandEngine.Tests
                 Power.WarmR = EngineCore.Half + 30f; Run(Sim.Dt);
                 Assert.Greater(Power.At(belt), 0f, "the edge passed back: it thaws");
             }
-            finally { Grid.Clear(); Cleanup(); }
+            finally { CloseSouth(); Grid.Clear(); Cleanup(); }
         }
 
         // rule 4: zero = full freeze; a 4 m ember zone only while coal is in the chamber; the cold hurts everywhere else
@@ -318,6 +324,7 @@ namespace GrandEngine.Tests
             Deposit dep = null;
             try
             {
+                OpenSouth();
                 var e = Engine(); GoCold(e);
                 Set("ignite_min_load", 8f); Set("pack_cap", 0f);
                 Power.WarmR = EngineCore.Half; Run(Sim.Dt);
@@ -333,8 +340,8 @@ namespace GrandEngine.Tests
                 Assert.AreEqual(8, en.CountOf(OreType.Coal), "8 coal carried");
                 // walk to the engine and hand-put them in
                 bool spot = false;
-                for (float z = 0.5f; z <= 6f && !spot; z += 0.5f)
-                    for (float x = -12f; x <= 12f && !spot; x += 1f)
+                for (float z = -1f; z <= 6f && !spot; z += 0.5f)
+                    for (float x = -EngineCore.Half; x <= EngineCore.Half && !spot; x += 0.5f)
                     { var q = new Vector3(x, 0f, -(EngineCore.Half + z)); if (Cmds.InReachOf(e.Dock, q)) { en.transform.position = q; spot = true; } }
                 Assert.IsTrue(spot, "a spot where the Driver reaches the chamber");
                 Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Put, id = e.Dock.id, a = (int)OreType.Coal, b = 8, dir = (int)Via.Hand }).Ok, "the hand put");
@@ -354,7 +361,7 @@ namespace GrandEngine.Tests
                 Assert.IsFalse(Power.Frozen, "the ship brings the ring back");
                 Assert.Greater(Power.WarmR, EngineCore.Half + 4f, "and it rolls out");
             }
-            finally { if (dep) { Deposit.All.Remove(dep); Object.DestroyImmediate(dep.gameObject); } Grid.Clear(); Cleanup(); }
+            finally { CloseSouth(); if (dep) { Deposit.All.Remove(dep); Object.DestroyImmediate(dep.gameObject); } Grid.Clear(); Cleanup(); }
         }
 
         // 12-06 UI bug fix: the smelter stays lit, so the burn HUD keys off "at the lever" (seated), not Running

@@ -1073,7 +1073,7 @@ namespace GrandEngine
             }
             bool caught = !E.NeedsCrank && E.Running;
             if (caught) { cranks++; crankTaps += taps; crankSecs += Time.time - t0; }
-            Note($"CRANK: {(caught ? "caught" : "stopped")} after {taps} taps, {Time.time - t0:0} s (integrity {GameState.Integrity:0})");
+            Note($"CRANK: {(caught ? "caught" : "stopped")} after {taps} taps, {Time.time - t0:0} s (integrity {GameState.Integrity:0}, at the lever {Layout.AtLever(P)}, spin {E.Crank.Spin:0.00}, zero {Power.Frozen})");
         }
         // step in, rev to a target heat (the bet), hold F to ship; the ship steps us out
         IEnumerator Charge()
@@ -1446,6 +1446,14 @@ namespace GrandEngine
             yield return Step(new Vector3(sx * 8f, 0, zs), 0.3f);
             yield return Step(new Vector3(sx * 2.3f, 0, zs), 0.3f);
             yield return Step(new Vector3(lv.x, 0, lv.z - Knobs.Get("bot_lever_front_m", 1.1f)), 0.4f); // in front of the box (it faces out, south = -z)
+            // PC1 12-06: a stuck-walk teleport on the stairs lands at ground height, under the deck, where AtLever (deck height) refuses
+            // every F tap (3 cranks of 90 s did nothing). Bot only: if the stairs failed, stand it on the deck in front of the lever.
+            if (!Layout.AtLever(P))
+            {
+                var cc = En.GetComponent<CharacterController>(); if (cc) cc.enabled = false;
+                En.transform.position = new Vector3(lv.x, lv.y + 0.1f, lv.z - Knobs.Get("bot_lever_front_m", 1.1f)); if (cc) cc.enabled = true;
+                teleports++; Note($"not at the lever after the stairs (y {P.y:0.0}), placed on the deck");
+            }
         }
         IEnumerator OffDeck()
         {
