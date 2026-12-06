@@ -568,7 +568,7 @@ ranged_from_raid,2,"E3f ranged raider: the first raid with one (spec: after the 
 ranged_two_after_min,75,"E3f ranged raider: two a raid after this many minutes"
 ranged_points,5,"E3f ranged raider: raid points one costs"
 fight_swarm_speed,7,"Swarmling speed (m/s). Hard start (E3 §15 #4): faster than your 6.75 sprint, so you turn and fight"
-down_clip_drop,0.5,"E3 §15 #3 hard start: a down drops this share of your clips in a pile (the first-down lesson keeps them)"
+down_clip_drop,0.5,"E3 §15 #3 hard start: a down drops this share of your clips in a pile (the first down keeps them only with first_down_soft 1)"
 first_raid_swarm,16,"E3 §15 #10 hard start: raid 1 brings this many Swarmlings (starter gun v01: 40, in first_raid_swarm_packs)"
 first_raid_swarm_after_s,20,"E3 §15 #10: the raid-1 Swarmling pack comes this long after the tell ends (s)"
 smelt_raid_max_gap_min,8,"E3 §15 #9 hard start: a raid comes at least this often (min, start to start), even with Noise low"
@@ -858,3 +858,4 @@ hide_still_s,3,"M1-05 push 2: a Master dark and still this long beyond hide_lose
 hide_lose_m,8,"M1-05 push 2: inside this a Kindler always has you, dark or not"
 hunter_search_s,10,"M1-05 push 2: a Kindler that lost you searches your last spot this long, then picks the next warm target"
 nests_on,0,"M1-05 (Lead call): 1 = nests dig in (nest_first_after_s after Automation) with their herald Knocker; 0 = no nests (M1)"
+fight_auto_holster_s,3,"Playtest A audit A3: the gun goes away by itself this long after a raid ends, once no raider is within 30 m (0 = off)"
