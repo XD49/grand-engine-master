@@ -116,6 +116,28 @@ Branch `coder1/m1v2-belts`, cut from `coder1/m1v2-patches` until the earlier job
 
 ---
 
+## Coder 1, job C1-4: "Heat as an amount"
+Branch `coder1/m1v2-heat` from `main` once C1-3 is merged (until then from `coder1/m1v2-belts`). Locked design: the Engine gives motion, not heat. Its body warms a small free ring; Taps bolted on it turn motion and coal into heat; Ground Shafts carry heat across the ground like power poles; heat is an amount, and a shortage slows everything by the same share.
+
+**Done list:**
+- [ ] A knob `heat_amount_on` (default 1). At 0 the old warm-ring radius rules run, for the old tests.
+- [ ] **Heat network:** makers and users joined through Ground Shafts form a network (plain data, rebuilt only when a Shaft, Tap or the ring changes, and only the networks touched). Each step: made = sum of what the makers can give, asked = sum of what awake users need, share = min(1, made / asked). Every user on the network runs at that share. Nothing switches off.
+- [ ] **The Engine's free ring:** 30 heat (knob) for users within 12 m of the Engine's body (knob). It is a maker on any network that touches the ring, and feeds users inside the ring directly.
+- [ ] **Tap:** recipe [mine, to be tuned] 5 gears + 5 copper bars + 1 stone smelter, 2 s. Placed only on a Tap place: 10 marked sites along the Engine's first side (positions in data; other sides locked). Gives up to 90 heat (knob), burns coal in step with the heat asked (full load: 1 coal every 4.4 s, knob), coal fed by hand or by an arm. With no coal it gives nothing. It sleeps when nothing asks.
+- [ ] **Ground Shaft:** recipe [mine] 2 iron bars + 2 copper bars for 2, 0.5 s. One tile. Warms a 5 x 5 area (users whose body touches it are joined) and links to other Shafts and to Taps within 7.5 tiles (knobs).
+- [ ] **Users:** each building kind has a knob `heat_need_<kind>` (heat-fed drill 9, Fitter 7.5, Lab 6, arm 1.3; burner drill, stone smelter, belts and chests 0). A user with a need and no network does not run and shows a "no heat" mark.
+- [ ] The burner arm exists and needs no heat (coal-fed, about 0.8 items a second), so a start without heat is possible, as in Factorio.
+- [ ] **Read-outs:** the Tap window shows heat given / 90 and its coal; a Shaft or any user shows its network's made, asked and share; in the build view a held Shaft shows its 5 x 5 area and its links.
+- [ ] Grey boxes only for the Tap, the Shaft and the Tap places (the on-call Art seat replaces them later).
+- [ ] Warmth for raids: nothing to do here; Coder 2's `Warmth.cs` reads kinds by name. Tell Coder 2 the kind names for the Tap and the Shaft in the hand-over.
+- [ ] Scale: the per-step cost is by networks and awake users, not by Shafts; no memory per step; 2,000 Shafts on the stress map (size knob) with no step cost while nothing changes.
+- [ ] Tests: share with enough heat, with half, with none; two networks do not mix; joining and cutting a Shaft; a Tap without coal; a Tap off a Tap place is refused with the loud error; the free ring runs one Lab; knob 0 keeps the old rules.
+- [ ] Compiled and all tests green on the home PC before the push, with the counts in the hand-over.
+
+**Not in this job:** unlocking further sides of the Engine, the outpost heat plant, revving, the heat-fed drill and Fitter as buildable things (C1-5; give them needs now so they work when they land).
+
+---
+
 ## Deleting the old code (director's yes, Mon 7 Dec ~03:10)
 Everything is recoverable from the tag `last-old-engine-loop` (39a9986c). Each deletion is its own small job on its own branch, with QA and review like any other. Nothing is deleted outside these two jobs.
 
