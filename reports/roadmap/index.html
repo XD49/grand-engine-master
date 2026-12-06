@@ -65,6 +65,19 @@ th{font-family:var(--display);font-size:16px;letter-spacing:.05em;text-transform
 .steps{counter-reset:s;list-style:none;padding:0;gap:8px}
 .steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
 .steps li::before{content:counter(s);font-family:var(--display);font-weight:700;font-size:22px;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{font-family:var(--display);font-size:17px;font-weight:600;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.obj{display:flex;flex-direction:column;gap:8px}
+.o{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--later);border-radius:4px;padding:10px 12px;display:grid;grid-template-columns:64px 1fr;gap:4px 10px}
+.o.you{border-left-color:var(--accent)} .o.ok{border-left-color:var(--done)}
+.o .id{font-family:var(--display);font-weight:700;font-size:18px;color:var(--muted)}
+.o .meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.o .meta b{color:var(--ink);font-weight:600}
+.grp{font-family:var(--display);font-size:20px;font-weight:600;margin-top:10px}
+.bar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.bar span{display:block}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:560px){.two{grid-template-columns:1fr}}
 footer{color:var(--muted);font-size:15px}
@@ -76,15 +89,18 @@ footer{color:var(--muted);font-size:15px}
 <header style="display:flex;flex-direction:column;gap:10px">
   <p class="chip now" style="align-self:flex-start">Proposed · waits for your yes</p>
   <h1>Grand Engine Master: the whole roadmap</h1>
-  <p class="sub">Written by the Lead, Sunday 6 December 2026. Version 1. Nothing here is being built until you say yes.</p>
+  <p class="sub">Written by the Lead, Sunday 6 December 2026. Version 2 (adds art, animation, the full objective list and this week). Nothing here is being built until you say yes.</p>
   <nav aria-label="Sections">
     <a href="#rule">1 The rule</a>
     <a href="#game">2 Whole game</a>
     <a href="#milestones">3 Milestones</a>
     <a href="#m1">4 Milestone 1</a>
     <a href="#now">5 Where we are</a>
-    <a href="#ask">6 Your calls</a>
-    <a href="#wrong">7 What went wrong</a>
+    <a href="#art">6 Art and animation</a>
+    <a href="#list">7 Every objective</a>
+    <a href="#week">8 This week</a>
+    <a href="#ask">9 Your calls</a>
+    <a href="#wrong">10 What went wrong</a>
   </nav>
 </header>
 
@@ -233,24 +249,109 @@ footer{color:var(--muted);font-size:15px}
   </table></div>
 </section>
 
+<section id="art">
+  <h2>6. Art and animation</h2>
+  <p>You said the process is fine but each result was not. I agree with one change: the broken step is the reduction, and the animation needs its own method. This is what I would do. It is not proven yet; the Knocker test proves or kills it.</p>
+  <div class="card"><h3>The model: keep your 9,000-vertex Knocker</h3>
+    <ul>
+      <li><b>Do not crush it to 4,000.</b> A 5 m enemy that comes one or two at a time can carry 9,000 vertices on a PC. Only the swarm must be very light. This changes the art budget lock, so it is your call.</li>
+      <li><b>Cut first, reduce after.</b> Split the model into its iron parts (hammer, shaft, plate, hood, legs). Clean each part alone. Reduce a part only where it is flat. The outline never changes.</li>
+      <li><b>Distance versions are automatic.</b> The full model up close, lighter copies far away.</li>
+      <li><b>Texture from the approved picture</b>, projected onto the model, then baked to the PS2 size. No colour crushing. One shared set of steel, rust and cloth so the enemies look like one family.</li>
+      <li><b>I look before you look.</b> I render it in the game camera beside the target picture and fix it until they match.</li>
+    </ul></div>
+  <div class="card"><h3>The animation: iron stays iron</h3>
+    <ul>
+      <li><b>No bending skin.</b> Every iron part is one solid piece tied to one bone. Nothing stretches, so nothing looks like rubber.</li>
+      <li><b>Real joints.</b> Hinges turn. Pistons slide in and out. Chains hang. Wheels and cams spin. The motion comes from the mechanism.</li>
+      <li><b>One motion kit, many machines.</b> Hinge, piston, chain, wheel, foot. Each enemy gets its own rig built from the kit: the Knocker walks and slams, the Siphon scurries, the Swarf swarms.</li>
+      <li><b>Weight in the timing.</b> Hold, then slam. Steps that land hard. No smooth floating.</li>
+      <li><b>Only soft things bend:</b> the sack, straps and cloth.</li>
+      <li><b>No store animations.</b> Meshy and Mixamo motions are for people, so we do not use them.</li>
+    </ul></div>
+  <div class="card"><h3>Where art sits in each milestone</h3>
+    <p>Every milestone is judged for fun in grey boxes first. Art for that milestone's new things comes in its polish step, with the method already proven.</p>
+    <div class="tw"><table>
+      <tr><th>Milestone</th><th>Art made in it</th></tr>
+      <tr><td>M1</td><td>Method test on the Knocker. Then the Master, Siphon, Kindler, Swarf, the Open Bore Engine, the 11 buildings, the wall.</td></tr>
+      <tr><td>M2</td><td>Flywheel, Recuperator, the rest of the Side 1 machines, the Home yard and ground, stall effects.</td></tr>
+      <tr><td>M3</td><td>The dead forest, carved posts, the kneeler, the amber lamps, the ruin. The heaviest art milestone.</td></tr>
+      <tr><td>M4</td><td>The bowl outside Home, the Knocker in the wild, the outpost kit, compass and pins.</td></tr>
+      <tr><td>M5</td><td>Whistle, Stoker, Wakes, the trolley, the 3 to 5 km ground set.</td></tr>
+      <tr><td>M6</td><td>The Founder, the Old Knocker, the first Hand, Falls.</td></tr>
+      <tr><td>M7</td><td>The Hands, trains, stations, the gun wagon, the Tender.</td></tr>
+      <tr><td>M8</td><td>The four arm ends, the Ladle, the Deep.</td></tr>
+      <tr><td>M9</td><td>The Witness, the Turnover, the ending shots.</td></tr>
+    </table></div></div>
+</section>
+
+<section id="list">
+  <h2>7. Every objective</h2>
+  <p>One line per job. Orange edge: it needs you. Cost is a share of one week of tokens. Dates are my estimates and get corrected here as we learn. Milestones 2 to 9 have their jobs listed without dates; they get dates when the milestone before them has its fun verdict.</p>
+  <div class="filters" role="group" aria-label="Filter objectives">
+    <button type="button" data-f="week" aria-pressed="true">This week</button>
+    <button type="button" data-f="you" aria-pressed="false">Needs you</button>
+    <button type="button" data-f="M0" aria-pressed="false">M0</button>
+    <button type="button" data-f="M1" aria-pressed="false">M1</button>
+    <button type="button" data-f="later" aria-pressed="false">M2 to M9</button>
+    <button type="button" data-f="all" aria-pressed="false">All</button>
+  </div>
+  <div class="obj" id="obj"></div>
+</section>
+
+<section id="week">
+  <h2>8. This week, to Friday 11 December 22:00</h2>
+  <p>Tokens: 38% of the week is used, 62% is left, 5 days to the reset. One busy chat for one day costs 3 to 8%. So we can run about three chats at a time, not eight.</p>
+  <div class="bar" aria-hidden="true">
+    <span style="width:38%;background:var(--later)"></span><span style="width:14%;background:var(--done)"></span><span style="width:12%;background:#3f7fb0"></span><span style="width:9%;background:var(--accent)"></span><span style="width:9%;background:#8a6fb5"></span><span style="width:10%;background:var(--ink)"></span><span style="width:4%;background:var(--bad)"></span><span style="width:4%;background:var(--line)"></span>
+  </div>
+  <div class="tw"><table>
+    <tr><th>Share</th><th>For</th></tr>
+    <tr><td>38%</td><td>Already used</td></tr>
+    <tr><td>14%</td><td>Coder 1: clean-up, missing mechanics, the lean HUD</td></tr>
+    <tr><td>12%</td><td>Coder 2: fight feel, Kindler and the story raid roster</td></tr>
+    <tr><td>9%</td><td>Art: the Knocker method test and the rigid animation test</td></tr>
+    <tr><td>9%</td><td>Systems, UI, Sound, Grand Mechanist</td></tr>
+    <tr><td>10%</td><td>Lead: reviews, merges, this page, your cards</td></tr>
+    <tr><td>4%</td><td>QA and bot runs on the laptop</td></tr>
+    <tr><td>4%</td><td>Reserve</td></tr>
+  </table></div>
+  <div class="tw"><table>
+    <tr><th>Day</th><th>Your time</th><th>What you decide or do</th><th>What the studio finishes</th></tr>
+    <tr><td><b>Sun 6</b></td><td>Now to 14:30; night on the laptop 19:15 to 00:30</td><td>Yes on this page and its calls. The two HUD cards. The sound picks. Tonight: play third person 15 min.</td><td>Code check against Milestone 1. Push drill QA. Raid numbers reviewed.</td></tr>
+    <tr><td><b>Mon 7</b></td><td>Late evening only</td><td>Milestone 1 on one page with pictures: yes or change.</td><td>Clean-up merged. Knocker cut into parts and cleaned.</td></tr>
+    <tr><td><b>Tue 8</b></td><td>From about 19:30</td><td>Knocker: new model beside the old one. Go or stop for the method.</td><td>Harder raids in. Push drill merged. Sounds imported.</td></tr>
+    <tr><td><b>Wed 9</b></td><td>Not known yet</td><td>Knocker moving: the rigid animation test.</td><td>Kindler and the story roster. Missing mechanics.</td></tr>
+    <tr><td><b>Thu 10</b></td><td>Not known yet</td><td>Target pictures for the Milestone 1 enemies, if the method passed.</td><td>Lean HUD in the game. Tutorial with no gifts.</td></tr>
+    <tr><td><b>Fri 11</b></td><td>Not known yet</td><td><b>Playtest A:</b> 30 minutes of Milestone 1 in grey boxes. Is it fun?</td><td>Build A, with QA and a bot run.</td></tr>
+  </table></div>
+  <p class="sub">Not this week: final art for the Milestone 1 enemies and the Engine, playtest B, the polish pass. Those are next week, after your playtest A. Wednesday to Friday times come from your PA; I will ask.</p>
+</section>
+
 <section id="ask">
-  <h2>6. Your calls</h2>
-  <p>Five answers unlock the work. My lean is marked.</p>
+  <h2>9. Your calls</h2>
+  <p>Seven answers unlock the work. My lean is marked.</p>
   <ol>
     <li><b>Is the milestone cut in section 3 right?</b> Lean: yes, and we adjust the later ones as we learn.</li>
     <li><b>Milestone 1 raid roster.</b> Only Siphon, Kindler and Swarf, as the story says, with Knocker, Whistle and Stoker kept for later? Lean: yes, so each later milestone has a new enemy to bring.</li>
     <li><b>The first raid at about 12 minutes:</b> counted from the Engine waking, or from the first second of the game? Lean: from the waking.</li>
     <li><b>Art in Milestone 1.</b> Do you judge the fun in grey boxes first, with your art after? Lean: yes.</li>
     <li><b>QA without your yes.</b> One standing yes on the laptop, so QA runs on every merge by itself.</li>
+    <li><b>The art budget.</b> May a big enemy keep about 9,000 vertices, with only the swarm kept very light? Lean: yes.</li>
+    <li><b>The Knocker test.</b> May I run the art and animation method on your 9,000-vertex Knocker this week? Lean: yes. If it fails by Tuesday, we stop and talk.</li>
   </ol>
   <p class="sub">The two HUD cards on the Approval Board stay open as they are.</p>
 </section>
 
 <section id="wrong">
-  <h2>7. What went wrong, and the fix</h2>
+  <h2>10. What went wrong, and the fix</h2>
   <div class="card">
     <p><span class="chip bad">6 Dec</span> The Lead treated the story document as the roadmap and never turned it into milestones. The studio sat idle from 03:30 to 12:15, then restarted on the old 4 December plan.</p>
     <p><b>Fix:</b> this page is the one roadmap. The Lead updates it when a state changes. No department starts work that is not on this page.</p>
+  </div>
+  <div class="card">
+    <p><span class="chip bad">Art</span> The Knocker lost its shape when the 9,000-vertex model was reduced, and nobody could repair it. Each approved step was still not good enough.</p>
+    <p><b>Fix:</b> section 6. Keep the model, cut it into parts first, and the Lead compares every result with the target before you see it.</p>
   </div>
   <div class="card">
     <p><span class="chip bad">3 times</span> QA on the laptop stopped and waited for your yes.</p>
@@ -260,5 +361,92 @@ footer{color:var(--muted);font-size:15px}
 
 <footer>Sources: Storyline v07, Enemy bible v01, Final push v02, ROADMAP.md, the 6 December session log. File: reports/roadmap/index.html.</footer>
 </main>
+<script>
+// m: milestone, w: this week, y: needs the director, c: cost in % of a week's tokens, d: by when
+const O=[
+["M0-1","M0","Play third person for 15 minutes and say yes or no","You","0","Sun night",1,1],
+["M0-2","M0","Recode clean-up: omens and luck out, tutorial unlocks, sim sounds, spill pile ids","Coder 1","3","Mon",1,0],
+["M0-3","M0","Fight commands and hit-stop clean-up","Coder 2","2","Tue",1,0],
+["M0-4","M0","Health and respawn per player (co-op ready)","Coder 1","2","Wed",1,0],
+["M0-5","M0","New bot baseline after the clean-up","QA laptop","1","Wed",1,0],
+["M0-6","M0","One standing yes on the laptop so QA runs by itself","You","0","Sun night",1,1],
+["M1-01","M1","Check the code against Milestone 1 revised: COLD timer, cling, heat sets build area, going dark","Coder 1","1","Sun",1,0],
+["M1-02","M1","Your calls: raid roster, first-raid count, two HUD cards, sound picks","You","0","Sun",1,1],
+["M1-03","M1","Milestone 1 on one page with pictures, minute by minute","Systems + GM","2","Mon",1,1],
+["M1-04","M1","Push drill: QA, then merge","QA + Lead","1","Mon",1,0],
+["M1-05","M1","Raids harder, not earlier; gifts and mercy rules cut","Systems, Coder","2","Tue",1,0],
+["M1-06","M1","Sounds: cut the picked takes, add crank and stall, import","Sound, Coder","2","Tue",1,0],
+["M1-07","M1","Fight feel pass 1: hits, recoil, readable warnings","Coder 2","3","Wed",1,0],
+["M1-08","M1","Glowplug becomes Kindler; story raid roster; cling and COLD timer","Coder 2","4","Wed",1,0],
+["M1-09","M1","Build the mechanics found missing in M1-01 (size not known yet)","Coder 1","3 to 6","Wed",1,0],
+["M1-10","M1","Lean HUD in the game: gauge place, 3 or 4 things, lean windows","Coder 1 + UI","4","Thu",1,0],
+["M1-11","M1","Tutorial and stages 1 to 3 with no gifts","Systems, Coder 1","3","Thu",1,0],
+["M1-12","M1","Build A, QA, bot run","QA + Lead","1","Fri",1,0],
+["M1-13","M1","Playtest A: 30 minutes in grey boxes. Is it fun?","You","0","Fri or weekend",1,1],
+["M1-A1","M1","Art test: your 9,000-vertex Knocker cut into parts, cleaned, textured, checked against the target","Art + Lead","5","Tue",1,1],
+["M1-A2","M1","Animation test: rigid Knocker rig from the motion kit; walk and slam","Art + Coder","4","Wed",1,1],
+["M1-A3","M1","Target pictures in the game camera: Master, Siphon, Kindler, Swarf","Art, you approve","2","Thu",1,1],
+["M1-14","M1","Fix list from playtest A","All","10","Next week",0,0],
+["M1-A4","M1","Models, textures and rigs: Master, Siphon, Kindler, Swarf","Art","12","Next week",0,1],
+["M1-A5","M1","The Open Bore Engine model, the 11 buildings and the wall","Art","10","Next week +",0,1],
+["M1-15","M1","Juice and polish: effects, sound mix, art in the game","All","8","Week after",0,0],
+["M1-16","M1","Playtest B and your fun verdict","You","0","Week after",0,1],
+["M2-1","M2","Lock on paper: the long yard, hour 1:30 to 4:30","Systems + GM","","After M1",0,1],
+["M2-2","M2","Machine chain to the Flywheel: Ground Shaft, Gear, Circuit, Spark plug, Camshaft","Coder 1","","After M1",0,0],
+["M2-3","M2","The long raid, the stall event, the Recuperator","Coder 1 + 2","","After M1",0,0],
+["M2-4","M2","Save and load","Coder 1","","After M1",0,0],
+["M2-5","M2","Four-hour balance with bot runs","Systems, QA","","After M1",0,0],
+["M2-6","M2","Art: Side 1 machines, the Home yard","Art","","After M1",0,1],
+["M2-7","M2","Your playtest: does it hold for hours?","You","","After M1",0,1],
+["M3-1","M3","Lock on paper: the wordless opening, with the storyboard","GM + Art","","After M2",0,1],
+["M3-2","M3","Walk, carry, body cold, run and hide","Coder","","After M2",0,0],
+["M3-3","M3","The forest, the lamps, the kneeler, the ruin","Level + Art","","After M2",0,1],
+["M3-4","M3","The waking: flask, crank, the 20-second roar","Coder + Art + Sound","","After M2",0,0],
+["M3-5","M3","Fresh-player test with no words","You + a new player","","After M2",0,1],
+["M4-1","M4","Lock on paper: the three trips","Systems + GM","","After M3",0,1],
+["M4-2","M4","A 1 km bowl around Home","Level, Coder","","After M3",0,0],
+["M4-3","M4","Compass, your own pins, cold outside, dropping your haul","Coder","","After M3",0,0],
+["M4-4","M4","Graphite by hand, Knockers in the wild, the Pry bar, the first outpost","Coder 1 + 2","","After M3",0,0],
+["M4-5","M4","Art and your playtest: is leaving Home worth it?","Art, you","","After M3",0,1],
+["M5-1","M5","Lock on paper: holding ground","Systems","","After M4",0,1],
+["M5-2","M5","Outposts, Wakes, way lamps, the trolley","Coder 1","","After M4",0,0],
+["M5-3","M5","Raids on outposts; Whistle with Swarf; Stokers","Coder 2","","After M4",0,0],
+["M5-4","M5","The 3 to 5 km world","Level, Coder","","After M4",0,0],
+["M5-5","M5","Art and your playtest","Art, you","","After M4",0,1],
+["M6-1","M6","Lock on paper: the Titan fight","Systems + GM","","After M5",0,1],
+["M6-2","M6","The Founder: two states, parts to break","Coder 2, Art","","After M5",0,0],
+["M6-3","M6","Old Knockers, Falls, Castings, the first Hand","Coder, Art","","After M5",0,0],
+["M6-4","M6","Your playtest: is the Titan fun?","You","","After M5",0,1],
+["M7-1","M7","Lock on paper: distance","Systems","","After M6",0,1],
+["M7-2","M7","The Hands and blueprints","Coder 1","","After M6",0,0],
+["M7-3","M7","Trains, signals, stations, the gun wagon","Coder 1","","After M6",0,0],
+["M7-4","M7","The train chase, the Throw and the Pull, the Founder kill","Coder 2","","After M6",0,0],
+["M7-5","M7","Art and your playtest","Art, you","","After M6",0,1],
+["M8-1","M8","Lock on paper: four ends, each different","GM + Systems","","After M7",0,1],
+["M8-2","M8","The four arm ends and their vaults","Coder, Level, Art","","After M7",0,0],
+["M8-3","M8","Strokes, the Smoke creep, whiteouts","Coder","","After M7",0,0],
+["M8-4","M8","The Deep by gun wagon; the Deep Pry bar; the Fittings","Coder, Art","","After M7",0,0],
+["M8-5","M8","Your playtest","You","","After M7",0,1],
+["M9-1","M9","The Turnover: quota, red-line multiplier, seven waves","Coder 1 + 2","","After M8",0,0],
+["M9-2","M9","The ending: beam, pistons, the map is the Engine","Art, Coder, Sound","","After M8",0,0],
+["M9-3","M9","Your playtest: is this the peak?","You","","After M8",0,1]
+];
+const box=document.getElementById('obj');
+function draw(f){
+  box.innerHTML='';let last='';
+  O.filter(o=>f==='all'||(f==='week'&&o[6])||(f==='you'&&o[7])||(f==='later'&&!/^M[01]$/.test(o[1]))||f===o[1]).forEach(o=>{
+    if(o[1]!==last){last=o[1];const g=document.createElement('div');g.className='grp';g.textContent=o[1]==='M0'?'M0 Foundation':o[1]==='M1'?'M1 The core loop':o[1];box.appendChild(g);}
+    const d=document.createElement('div');d.className='o'+(o[7]?' you':'');
+    const id=document.createElement('span');id.className='id';id.textContent=o[0];
+    const t=document.createElement('span');t.textContent=o[2];
+    const m=document.createElement('span');m.className='meta';
+    m.innerHTML='<span><b>Who</b> '+o[3]+'</span>'+(o[4]?'<span><b>Cost</b> '+o[4]+'%</span>':'')+'<span><b>By</b> '+o[5]+'</span>';
+    d.append(id,t,m);box.appendChild(d);
+  });
+}
+document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));draw(b.dataset.f);}));
+draw('week');
+</script>
 </body>
 </html>
