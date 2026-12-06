@@ -16,3 +16,5 @@ Director approved Sun 6 Dec 2026 ~16:00 ("Please do it", relayed by the PA): eve
 - State 12-06 17:30: 0 open GE cards, so nothing was copied yet.
 
 **Morning checks (PA, booked):** Mon/Wed/Thu/Fri 10:00-10:15, Tue 10:15-10:30; cards ready before, star first. The PA has a stall alarm: no commit on any GE branch for 45 min = it chases the Lead.
+
+**12-06 19:04: first real answer came through the Sheet** (Answers row 3, `ge:sys-siphon-take-ore`, choice a + note); the old board card stayed `open` with an empty note. So the director answers on the Ultimate Board: ALWAYS read the Answers tab, the note column too. After acting: Answers status `relayed` + time + result text, Board row status `answered` + answer_json, old board db status `decided`.
