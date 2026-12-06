@@ -126,7 +126,7 @@ namespace GrandEngine
                 if (coldPromptT > 0f) prompt = ColdPrompt; // ui-too-cold: 4 s, once, before the first fire
                 PromptBand(prompt, prog, pc, s, W);
             }
-            if (b.on && !WindowOpen) BuildLabel(b, s);
+            if (b.on && !WindowOpen) BuildLabel(b, s); else RefusalCentre(s, W, H); // M1 v2: a refusal always shows somewhere
             if (b.on && !WindowOpen && OrePatches.On) OreLabel(true, s); // M1 v2 C1-2 review fix 5: while building only, not in every iso view
 
             // Hover info for splitters

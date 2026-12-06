@@ -24,6 +24,11 @@ Branch `coder1/m1v2-heat`, cut from main 89750a12 (fca596af). Knob `heat_amount_
 - [x] **Tests**: 9 new (HeatTests). EditMode on the home PC: **209 total, 208 passed, 0 failed, 1 skipped** (the old casino-words test).
 - [x] Play-mode smoke check (sound off), size-1.5 Engine (R 23): 10 places at z -24, x ±6..±14. A Tap + 3 Shafts + a Lab 15 tiles out joined the ring network: made 120, asked 6, share 1. No console errors.
 
+## Add-ons from PC1's shots of main 89750a12 (Lead, same push)
+- [x] **Fog on the ground**: the frost ground shader (`Art/Shaders/Frost/FrostGround.shader`) took no fog, so it stayed bright to a hard line at the camera's far clip (59 m). It now mixes the render fog per pixel from the view depth (as URP Lit does). Proof (probe camera looking out from the Engine, third person, fog 21..54 m): the horizon rows go 174 -> 133 -> 109 -> 78, the sky is 78; before, the ground was 148 at the cut. With the camera 2 m up, the 21..54 m band is only a few pixel rows near the horizon; `fog_start_frac` (0.35) widens it if wanted.
+- [x] **Refused click shows its reason**: a refusal is now its own message (`Builder.Refuse`, `RefusedN`, event `OnRefused`, `RefusalLine(now)`), held for `build_refused_show_s` (2.5, never under 2). Before, the hover status could overwrite it the next frame and it only showed while the cursor label was drawn. Now: at the cursor in the build view (over the hover status), or centre screen when no cursor label is drawn (third person, a window open, nothing held). Proof: `BuildRefusalTests.ATooFarClick_FiresTheReason_AndTheLineHoldsTwoSeconds` (the real "Too far: walk closer" check, OnRefused fires with it, shown at 0 / 1 / 1.99 s, gone after); play-mode shots at 1 s in both views show the line; gone at 2.8 s.
+- EditMode after the add-ons: **210 total, 209 passed, 0 failed, 1 skipped**.
+
 ## Notes for the Lead
 - **Game impact at knob 1 (default):** an ordinary arm (need 1.3) outside the ring with no Shaft network no longer moves. Starts use the burner arm, as the brief says. Bot runs on PC1 that build arms away from the Engine will stall until the bot places Shafts and Taps (C1-6 bot job). Set `heat_amount_on 0` to get the old behaviour.
 - The Tap is fed by the free ring first. A Tap only burns coal for heat past the 30 free heat.

@@ -157,7 +157,7 @@ namespace GrandEngine
             if (r.Ok) { if (c.kind == CmdKind.Place) Sfx.Place(); return; } // recode part 2: the sim no longer plays the place sound; every player hears it here
             if (c.player != 0) return;
             if (c.kind == CmdKind.Rebuild) EngineCore.I?.Flash?.Invoke(r.why, new Color(0.7f, 0.7f, 0.7f));
-            if (c.kind == CmdKind.Place && Time.unscaledTime - RefusedAt > 0.2f) { RefusedAt = Time.unscaledTime; RefusedWhy = r.why ?? ""; Sfx.BuildError(); } // M1 v2 C1-1: a refusal the sim makes later (the world changed since the click) is loud too, with its line
+            if (c.kind == CmdKind.Place) Refuse(r.why); // M1 v2 C1-1: a refusal the sim makes later (the world changed since the click) is loud too, with its line
         }
         void OnDestroy() { Cmds.OnResult -= OnCmd; }
 
@@ -232,6 +232,21 @@ namespace GrandEngine
         public static bool IsCold(string why) => why == ColdFirstSays || why == ColdHereSays;
         public static float RefusedAt = -9f;  // a refused click (the HUD nudges its label)
         public static string RefusedWhy = "";
+        // M1 v2 (PC1 shot: a refused click showed no line 1 s later): a refusal is its own message with its own clock. The HUD shows
+        // RefusalLine at the cursor in the build view (over the hover status), or centre screen when no cursor label is drawn, for
+        // build_refused_show_s (at least 2 s). OnRefused fires with the line (tests, telemetry).
+        public static int RefusedN;
+        public static event System.Action<string> OnRefused;
+        public static float RefusedShowS => Mathf.Max(2f, Knobs.Get("build_refused_show_s", 2.5f));
+        public static void Refuse(string why)
+        {
+            float now = Time.unscaledTime;
+            if (now - RefusedAt <= 0.2f && RefusedAt <= now) return; // one per click, not per belt tile dragged
+            RefusedAt = now; RefusedWhy = why ?? ""; RefusedN++;
+            if (Application.isPlaying) Sfx.BuildError();
+            OnRefused?.Invoke(RefusalLine(now));
+        }
+        public static string RefusalLine(float now) => now - RefusedAt >= 0f && now - RefusedAt < RefusedShowS ? (RefusedWhy != "" ? RefusedWhy : ColdSays) : null;
         public static bool FirstColdHint;     // the "light the engine" prompt was shown this world (once)
         public static bool TooCold(BKind k, Vector2Int origin, Deposit dep)
         {
@@ -301,7 +316,7 @@ namespace GrandEngine
             var why = Check(sel, origin, dep, from, dir, lastBelt);
             if (why != null)
             {
-                if (In.LeftDown && Time.unscaledTime - RefusedAt > 0.2f) { RefusedAt = Time.unscaledTime; RefusedWhy = why; Sfx.BuildError(); } // M1 v2 C1-1: every refused click is loud, with its one line
+                if (In.LeftDown) Refuse(why); // M1 v2 C1-1: every refused click is loud, with its one line
                 return;
             }
             Send(CmdKind.Place, t, dir, bk: sel);

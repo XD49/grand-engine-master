@@ -48,6 +48,7 @@ Shader "GrandEngine/FrostGround"
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fog // M1 v2 (PC1 shot): the ground takes the render fog, so it melts into the sky before the cull
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             TEXTURE2D(_WarmTex); SAMPLER(sampler_WarmTex);
@@ -114,6 +115,8 @@ Shader "GrandEngine/FrostGround"
                     float edge = saturate((s + aw) / aw) * saturate((_LineWidth - s) / aw);
                     c = lerp(c, _LineColor.rgb, edge);
                 }
+                float viewZ = -TransformWorldToView(i.positionWS).z;                   // fog per pixel from the view depth (as URP Lit does)
+                c = MixFog(c, ComputeFogFactorZ0ToFar(max(viewZ - _ProjectionParams.y, 0)));
                 return half4(c, 1);
             }
             ENDHLSL

@@ -68,7 +68,8 @@ namespace GrandEngine
             if (inHand != pickKind) { pickKind = inHand; pickT = Time.unscaledTime; }
             Quick.TickHeld();
             if (b && b.Status != "") { statusT = 1.5f; statusText = b.Status; } else statusT -= dt;
-            if (b && Time.unscaledTime - Builder.RefusedAt < dt + 0.01f) { statusT = 2.5f; statusText = Builder.RefusedWhy != "" ? Builder.RefusedWhy : Builder.ColdSays; } // a refused click restarts the line (M1 v2: any refusal, 2.5 s)
+            var refused = Builder.RefusalLine(Time.unscaledTime); // M1 v2: a refusal holds the line for build_refused_show_s, over the hover status
+            if (b && refused != null) { statusT = Mathf.Max(statusT, dt + 0.01f); statusText = refused; }
             // ui-too-cold: the first cold refusal before the first fire puts the two steps in the prompt band for 4 s, once a world
             coldPromptT -= dt;
             if (b && b.on && !Builder.FirstColdHint && b.Status == Builder.ColdFirstSays && !Tutorial.OnIgniteStep)
@@ -362,6 +363,19 @@ namespace GrandEngine
             if (cold) Fill(new Rect(r.x, r.y, 2 * s, r.height), CCold);
             if (icon) { GUI.color = CCold; GUI.DrawTexture(new Rect(r.x + 6 * s, r.y + 5 * s, 16 * s, 16 * s), icon); GUI.color = Color.white; }
             GUI.Label(new Rect(r.x + 6 * s + iw, r.y, sz.x, r.height), t, st);
+        }
+
+        // M1 v2: a refusal when no cursor label is drawn (a window open, not holding a building, third person) shows centre screen
+        void RefusalCentre(float s, float W, float H)
+        {
+            var t = Builder.RefusalLine(Time.unscaledTime);
+            if (t == null) return;
+            bool cold = Builder.IsCold(t);
+            var st = Txt(20, cold ? CCold : CDanger, true); st.alignment = TextAnchor.MiddleCenter;
+            var sz = st.CalcSize(new GUIContent(t));
+            var r = new Rect((W - sz.x) / 2f - 10 * s, H * 0.62f, sz.x + 20 * s, 32 * s);
+            Fill(r, A(CHaze, 0.8f));
+            GUI.Label(r, t, st);
         }
 
         // M1 v2 C1-2: while building, the ore tile under the cursor shows its kind and amount (under the build label when one shows)
