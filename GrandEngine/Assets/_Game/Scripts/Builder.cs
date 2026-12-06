@@ -7,7 +7,7 @@ namespace GrandEngine
     // Left-drag lays belts (they turn to follow the drag); right-click picks a building up, with any ore in it.
     // Outside build mode, left-click a splitter to set its filter.
     // Rebuild co-op days +1/+2: the Builder only checks (ghost colour, deny sound) and sends commands (Cmds); the sim places,
-    // removes and turns buildings at the start of its next step. Check and CanCross are static so the sim re-checks every command.
+    // removes and turns buildings at the start of its next step. Check is static so the sim re-checks every command.
     public class Builder : MonoBehaviour
     {
         public static Builder I;
@@ -92,7 +92,7 @@ namespace GrandEngine
                 }
                 if (hover != null && !overUi)
                 {
-                    if (In.LeftDown && !(hover is EngineDock && Engineer.TrayItem(Quick.HeldItem))) { if (hover is Splitter) Send(CmdKind.Click, tile, id: hover.id); else if (hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); } // C4 P3: held ore + click = the tray insert
+                    if (In.LeftDown) { if (hover is Splitter) Send(CmdKind.Click, tile, id: hover.id); else if (hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); } // C4 P3: held ore + click = the tray insert
                     if (In.Down(K.Rotate)) Send(CmdKind.Rotate, tile, -1);
                     if (In.RightHeld) Remove(tile);
                 }
@@ -102,18 +102,16 @@ namespace GrandEngine
             ShowSlots(sel == BKind.Arm || sel == BKind.Rack ? sel : (BKind?)null);
             if (!hasGround || overUi || eng == null || eng.Dead) { ghost.gameObject.SetActive(false); return; }
 
-            // Drills snap onto a whole vein
-            var dep = Grid.DepositAt(tile);
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
-            var origin = drill && dep ? dep.origin : sel == BKind.Turret || drill && OrePatches.On ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile; // a 2x2 turret / burner drill centres on the cursor
-            string why = Check(sel, origin, dep, eng.transform.position, dir, lastBelt);
+            var origin = sel == BKind.Turret || drill ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile; // a 2x2 turret / burner drill centres on the cursor
+            string why = Check(sel, origin, null, eng.transform.position, dir, lastBelt);
             Status = why ?? "";
             ShowGhost(origin, why == null, IsCold(why));
             previewOn = sel == BKind.Shaft; previewAt = origin;
 
             if (In.RightHeld) { Remove(tile); last = null; return; }
             // v7.2: clicking a chest, drill, inserter or the engine opens its window, even in build mode
-            if (In.LeftDown && last == null && Hud.Openable(Grid.At(tile)) && !(drill && dep)) { Hud.OpenWindow(Grid.At(tile)); return; }
+            if (In.LeftDown && last == null && Hud.Openable(Grid.At(tile))) { Hud.OpenWindow(Grid.At(tile)); return; }
 
             if (In.LeftHeld)
             {
@@ -248,19 +246,12 @@ namespace GrandEngine
         }
         public static string RefusalLine(float now) => now - RefusedAt >= 0f && now - RefusedAt < RefusedShowS ? (RefusedWhy != "" ? RefusedWhy : ColdSays) : null;
         public static bool FirstColdHint;     // the "light the engine" prompt was shown this world (once)
-        public static bool TooCold(BKind k, Vector2Int origin, Deposit dep)
-        {
-            if (Power.Shape != 2 || !EngineCore.SmelterOn) return false; // M1 v2 C1-1: the ring rule is off with the Engine loop
-            if (k == BKind.Wall && Gasket.KindAt(origin) != 0) return false;
-            return !Power.Covers(dep != null ? dep.Centre : Grid.ToWorld(origin));
-        }
         // notCross: the tile of the belt just laid in this drag (it must not turn into a crossing under the cursor)
         public static string Check(BKind k, Vector2Int origin, Deposit dep, Vector3 from, int dir, Vector2Int? notCross)
         {
             if (GameState.Stock[(int)k] <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x2", "")} left: craft more (TAB)" : Tech.LockedText(k);
             var c = Grid.ToWorld(origin) - from; c.y = 0;
             if (c.magnitude > Tune.Reach) return "Too far: walk closer";
-            if (OrePatches.On)
             {
                 float mh = Layout.MapHalf - SizeOf(k);
                 if (Mathf.Abs(origin.x) > mh || Mathf.Abs(origin.y) > mh) return "Past the edge of the ground";
@@ -271,32 +262,17 @@ namespace GrandEngine
                     return BurnerDrill.OreUnder(origin) ? null : "Drills go on ore: no ore under it";
                 }
             }
-            if (k == BKind.Drill || k == BKind.BigDrill)
-            {
-                if (dep == null) return "Drills go on an ore vein";
-                if (dep.drill != null) return "This vein already has a drill";
-                if (dep.Frozen) return "Frozen: this face is still sealed";
-                if (TooCold(k, origin, dep)) return ColdSays;
-                if (k == BKind.Drill && dep.Big) return $"Big vein: needs the big drill ({Quick.KeyFor(BKind.BigDrill)})";
-                if (k == BKind.BigDrill && !dep.Big) return $"Small vein: use the drill ({Quick.KeyFor(BKind.Drill)})";
-                return null;
-            }
             if (k == BKind.Turret) // turret placing: all 2x2 tiles free, in a build zone and in the heat
             {
                 for (int x = 0; x < Turret.Size; x++)
                     for (int y = 0; y < Turret.Size; y++)
                     {
                         var t = origin + new Vector2Int(x, y);
-                        var z = Layout.ZoneSays(k, t) ?? Gasket.BuildSays(k, t); if (z != null) return z;
-                        if (TooCold(k, t, null)) return ColdSays;
                         if (!Grid.Free(t)) return "The turret needs 2x2 free tiles";
                     }
                 return null;
             }
             if (k == BKind.Tap) return !Heat.IsTapPlace(origin) ? Heat.OffPlace : Grid.Free(origin) ? null : "Tile is taken"; // C1-4: only on a Tap place
-            var zone = Layout.ZoneSays(k, origin) ?? Gasket.BuildSays(k, origin); if (zone != null) return zone; // Z2 aprons + low bay; the Gasket footing / sill
-            if (TooCold(k, origin, null)) return ColdSays;
-            if (k == BKind.Belt && CanCross(origin, dir, notCross)) return null;
             if (!Grid.Free(origin)) return "Tile is taken";
             if (k == BKind.Rack && !Zone.NearEngine(origin)) return "Racks go next to the engine (within 2 tiles)";
             if (k == BKind.Arm && !Zone.ArmSlot(origin)) return "The combo arm goes right against an engine side";
@@ -320,7 +296,7 @@ namespace GrandEngine
                 return;
             }
             Send(CmdKind.Place, t, dir, bk: sel);
-            if (sel == BKind.Belt && !CanCross(origin, dir, lastBelt)) { lastBelt = origin; lastBeltDir = dir; } else lastBelt = null;
+            if (sel == BKind.Belt) { lastBelt = origin; lastBeltDir = dir; } else lastBelt = null;
         }
 
         // Where the combo arm / stoking rack may go: free tiles around the engine glow while one is selected.
@@ -344,12 +320,6 @@ namespace GrandEngine
             foreach (var (t, g) in slots)
                 g.SetActive(k != null && Grid.Free(t) && (k == BKind.Rack || Zone.ArmSlot(t)));
         }
-
-        // A straight belt running across the drag direction can become a crossing (not the belt this drag just laid).
-        // Lead call 12-07: no crossing while the patches are on (Factorio has none; the underground belt does that job). The
-        // code stays until job DEL-1.
-        public static bool CanCross(Vector2Int t, int dir, Vector2Int? notCross) =>
-            !OrePatches.On && Grid.At(t) is BeltTile b && !(b is UndergroundBelt) && !b.wrecked && b.dir % 2 != dir % 2 && b.CornerSide < 0 && b.origin != notCross;
 
         // Pick a building back up (the sim does it, see Cmds.Remove). Held right-click sends one per tile, not one per frame.
         void Remove(Vector2Int t) { if (Grid.At(t) != null && !Cmds.IsPending(CmdKind.Remove, t)) Send(CmdKind.Remove, t); }

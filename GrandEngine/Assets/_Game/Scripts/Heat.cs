@@ -14,12 +14,12 @@ namespace GrandEngine
     // Networks change only when a Shaft or Tap does, and only round it: a node joining links and merges; a node leaving floods
     // its kept links only when it may have cut its network (C1-4 review). The step costs by networks and awake users (each awake
     // user adds its need as it ticks), never by Shafts, and makes no garbage; networks are pooled.
-    // heat_amount_on 0, or the old Engine loop on (engine_smelter_on 1), runs the old warm-ring rules in Power.At.
+    // heat_amount_on 0: every building runs at full (DEL-1: the old warm-ring rules in Power.At are gone).
     public static class Heat
     {
         public static int OnForTest = -1; // tests: 1 = on, 0 = off, -1 = the knob
         static readonly KnobF kOn = new KnobF("heat_amount_on", 1);
-        public static bool On => OnForTest >= 0 ? OnForTest == 1 : kOn.I == 1 && !EngineCore.SmelterOn;
+        public static bool On => OnForTest >= 0 ? OnForTest == 1 : kOn.I == 1;
 
         static readonly KnobF kRingHeat = new KnobF("heat_ring_heat", 30), kRingM = new KnobF("heat_ring_m", 12),
             kTapHeat = new KnobF("heat_tap_heat", 90), kArea = new KnobF("heat_shaft_area", 5), kLink = new KnobF("heat_shaft_link_m", 7.5f);

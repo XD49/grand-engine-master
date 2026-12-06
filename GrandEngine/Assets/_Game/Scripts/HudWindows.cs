@@ -87,8 +87,6 @@ namespace GrandEngine
         void OnCmd(Cmd c, CmdResult r)
         {
             if (this == null || c.player != 0) return;
-            if (c.kind == CmdKind.Put && Quick.TrayPutSent && (Via)c.dir == Via.Hand) // C4 P3b: all in = the pick is used; part = the rest stays picked; none = kept
-            { Quick.TrayPutSent = false; if (r.Ok) Quick.HeldN = r.n >= c.b ? 0 : Quick.HeldN > 0 ? Mathf.Max(1, Quick.HeldN - r.n) : 0; }
             // day 10: the engine tree, relics and the trash flash when their command applies
             if (c.kind == CmdKind.EngineNode && r.Ok) { Sfx.Research(); flash = "ENGINE: " + EngineTree.Nodes[c.a].name.ToUpper(); flashColor = new Color(1f, 0.7f, 0.35f); flashT = 2f; return; }
             if (c.kind == CmdKind.BuyRelic && r.Ok) { Sfx.Stage(); flash = "RELIC: " + EngineTree.Relics[c.a].name.ToUpper(); flashColor = new Color(1f, 0.85f, 0.4f); flashT = 2.4f; return; }
@@ -186,8 +184,7 @@ namespace GrandEngine
                 case BKind.Underground: return $"Underground belt: place the entry, then the exit up to {UndergroundBelt.MaxGap} tiles further on, facing the same way. Both lanes pass under anything.";
                 case BKind.Smelter: return "Stone smelter: coal in as fuel; iron ore, copper ore or stone in; bars or bricks out.";
                 case BKind.Forge: return "Charge forge: 1 lens + 2 cut aurite make one charge. Slow.";
-                case BKind.Drill when OrePatches.On: return "Burner drill, 2 x 2: place it over ore. Burns coal, mines the ore under it and puts it on the belt or into the building at its orange lip. Needs a stone smelter to build."; // M1 v2 C1-2
-                case BKind.Drill: return "Goes on a small vein. Mines into its own buffer (holds 6): take it by hand or put an inserter on it. Sometimes finds a charge.";
+                case BKind.Drill: return "Burner drill, 2 x 2: place it over ore. Burns coal, mines the ore under it and puts it on the belt or into the building at its orange lip. Needs a stone smelter to build."; // M1 v2 C1-2
                 case BKind.BigDrill: return "Goes on a big vein. 3x a drill.";
                 case BKind.Assembler: return "Makes parts from 3-4 inputs. Click it for the recipe book.";
                 case BKind.Rack: return "Stoking rack by the engine: what an inserter puts on it becomes cards in your hand during a burn.";
@@ -289,10 +286,9 @@ namespace GrandEngine
                 if (evp.button == 0 && !evp.shift) { dragK = id; dragN = st.n; dragFrom2 = -1; dragAt = evp.mousePosition; dragMoved = false; Dragging = true; evp.Use(); } // press = drag; let go without moving = click (take the stack)
                 else if (evp.button == 1 && evp.control) { if (Item.IsOre(id)) Cmds.Send(new Cmd { kind = CmdKind.Trash, a = (int)Item.OreOf(id), b = 10 }); evp.Use(); } // day 10: a command; the flash comes with the result
                 else if (evp.button == 1) { if (!Item.IsBuilding(id)) Quick.Hold(id, (st.n + 1) / 2); evp.Use(); } // C4 P3: half the stack in hand
-                else if (evp.button == 0 && evp.shift) { ShiftIntoTray(id); evp.Use(); }
             }
             if (stacks.Count > Pack.SlotsMax + 10) GUI.Label(new Rect(x0, y0 + 5 * (slot + gap), pw, 24 * s), $"+{stacks.Count - Pack.SlotsMax - 10} more", small);
-            GUI.Label(new Rect(x0, left.yMax - 84 * s, pw - 24 * s, 80 * s), "Click: take the stack   Right-click: half   Shift + click: into the trays\nDrag onto the hotbar: a shortcut   Ctrl + right-click ore: throw away 10\nTAB close   T tech tree   ESC close all", small);
+            GUI.Label(new Rect(x0, left.yMax - 84 * s, pw - 24 * s, 80 * s), "Click: take the stack   Right-click: half\nDrag onto the hotbar: a shortcut   Ctrl + right-click ore: throw away 10\nTAB close   T tech tree   ESC close all", small);
 
             // ---- MAKE (C4 P1, v04): big tabs, then a top bar, then a packed grid (10 tiles of 50 px, 6 lines, wheel scroll)
             float rx = right.x + 12 * s, ry = right.y + 10 * s, rw = right.width - 24 * s;
@@ -420,14 +416,6 @@ namespace GrandEngine
         bool row2Shown, row1Shown;
         int dragK = -1, dragFrom2 = -1, dragN; Vector2 dragAt; bool dragMoved;
 
-        // C4 P3: Shift + click in the TAB pack puts every one of that kind into the engine's trays, if you stand at them
-        static void ShiftIntoTray(int id)
-        {
-            var en = Engineer.I; var e = EngineCore.I;
-            if (!Engineer.TrayItem(id)) { Say("Only coal and ore go into the trays"); return; }
-            if (!en || !e || !e.InReach(en.transform.position)) { Say("Walk to the engine's trays first (or tap E there)"); return; }
-            Cmds.Put(e.id, Item.OreOf(id), Item.Count(id), Via.Window);
-        }
         public static bool Dragging;
 
         void Quickbar(float s, float W, float H)
@@ -450,12 +438,7 @@ namespace GrandEngine
                 if (hotbarK > 0.9f) uiRects.Add(r);
                 var keyR = new Rect(r.x + 5 * s, r.y + 2 * s, 30 * s, 18 * s);
                 bool on = ki >= 0 && (!bld || Tech.Unlocked[ki] || GameState.Stock[ki] > 0);
-                if (ki < 0 || !on && Tutorial.Active) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; } // tutorial: unlocked items only
-                if (bld)
-                {
-                    float glow = Time.time - Tutorial.Glow[ki];
-                    if (glow < Knobs.Get("unlock_glow_s", 2f)) Fill(new Rect(r.x - 4 * s, r.y - 4 * s, r.width + 8 * s, r.height + 8 * s), A(CHeat, 0.9f * (1f - glow / Knobs.Get("unlock_glow_s", 2f)) * (0.6f + 0.4f * Mathf.Sin(Time.time * 12f))));
-                }
+                if (ki < 0) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; }
                 int cnt = Item.Count(ki);
                 if (!on) Fill(r, A(CHaze, 0.8f));
                 else Slot(r, Item.ColorOf(ki), ItemLabel(ki), Num(cnt), cnt == 0, selK, bld ? Icon((BKind)ki) : null);
@@ -492,15 +475,14 @@ namespace GrandEngine
                 var r = new Rect(x0 + i * (slot + gap), top - (held ? 6 * s : 0), slot, slot);
                 row2R[i] = new Rect(x0 + i * (slot + gap), top, slot, slot);
                 var keyR = new Rect(r.x + 5 * s, r.y + 2 * s, 30 * s, 18 * s);
-                bool smelt = ki == (int)BKind.Smelter && EngineCore.SmelterOn; // M1 v2: the stone smelter is made by hand
-                bool on = ki >= 0 && (smelt || Tech.Unlocked[ki] || GameState.Stock[ki] > 0); // the smelter shows dimmed with its 0 (no hand recipe in P1)
-                if (ki < 0 || !on && Tutorial.Active) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; }
+                bool on = ki >= 0 && (Tech.Unlocked[ki] || GameState.Stock[ki] > 0);
+                if (ki < 0) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; }
                 var k = (BKind)ki;
                 if (!on) Fill(r, A(CHaze, 0.8f));
                 else Slot(r, KindColor(k), Abbrev(k), Num(GameState.Stock[ki]), GameState.Stock[ki] == 0, held, Icon(k));
                 GUI.Label(keyR, KeyDigits[i], nl);
                 if (r.Contains(ev.mousePosition))
-                    Hover(r, on ? $"{GameState.BNames[ki].Replace(" x2", "")}: {GameState.Stock[ki]} in stock" + (smelt && GameState.Stock[ki] == 0 ? "  (not made by hand)" : GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nShift + " + KeyDigits[i] + " or click: in hand.   Drag it off the row or right-click: clear."
+                    Hover(r, on ? $"{GameState.BNames[ki].Replace(" x2", "")}: {GameState.Stock[ki]} in stock" + (GameState.Stock[ki] == 0 ? "  (craft more: TAB)" : "") + "\nShift + " + KeyDigits[i] + " or click: in hand.   Drag it off the row or right-click: clear."
                                 : Tech.LockedText(k), ki);
                 if (ev.type == EventType.MouseDown && r.Contains(ev.mousePosition))
                 {

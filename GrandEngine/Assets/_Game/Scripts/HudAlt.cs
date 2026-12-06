@@ -172,14 +172,7 @@ namespace GrandEngine
                 foreach (var tr in Layout.Trays)
                 {
                     if (!tr.open) continue;
-                    if (tr.role == "split")
-                    {
-                        float fs = 0, os = 0; int fn = 0, on = 0;
-                        for (int c = tr.offset; c < tr.offset + tr.width; c++) if (Layout.SplitFuel(c, tr.offset, tr.width)) { fs += c; fn++; } else { os += c; on++; }
-                        if (fn > 0) Add(side, fs / fn, dir * (tr.depth * 0.5f - 0.5f), "fuel", e.Count, GameState.Capacity);
-                        if (on > 0) Add(side, os / on, dir * (tr.depth * 0.5f - 0.5f), "ore", e.ForgeIn, GameState.Hopper);
-                    }
-                    else if (tr.role == "out" && tr.sort == "zoned")
+                    if (tr.role == "out" && tr.sort == "zoned") // DEL-1: the fuel and ore tray labels are gone with the trays
                     {
                         // P2 bar shelf: one label per zone (iron / any / copper), over the zone's middle column
                         int h = Knobs.GetI("shelf_any_half", 1); var zs = e.ShelfZones(); var n = new int[3];
@@ -215,7 +208,6 @@ namespace GrandEngine
                 || power
                 || !string.IsNullOrEmpty(en.Hint) && en.Hint.StartsWith("E") && Layout.NearAnyMouth(en.transform.position)
                 || InvOpen
-                || Tutorial.Active && Tutorial.Cur < 3
                 || Knobs.GetI("carry_always", 0) == 1;
             carryK = show ? Mathf.MoveTowards(carryK, 1f, dt / 0.1f) : Mathf.MoveTowards(carryK, 0f, dt / 0.3f);
         }

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace GrandEngine
 {
-    // M1 v2 job C1-2: the burner drill (Factorio's). 2 x 2 tiles, building kind BKind.Drill while ore_patches_on is 1 (the old vein
+    // M1 v2 job C1-2: the burner drill (Factorio's). 2 x 2 tiles, building kind BKind.Drill (the old vein
     // Drill class only lives on the old Deposit spots). It mines the ore tiles under it, one tile after the other, bdrill_ore_per_s
     // (0.25), burns coal (bdrill_coal_s of work per coal) and hands the ore to the building or belt on its out tile (the front-left
     // tile, so it lines up with a 1-tile smelter or belt), or holds up to bdrill_stack ore when nothing takes it. It sleeps when it

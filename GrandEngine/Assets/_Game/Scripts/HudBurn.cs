@@ -211,14 +211,13 @@ namespace GrandEngine
         {
             var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(20 * s), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             bool cold = e.NeedsCrank;
-            string t = cold ? "COLD: crank it   tap F at the lever" + (e.Crank.Taps > 0 ? $"   ({e.Crank.Taps} taps)" : "")
-                : e.StageLine + (e.SmeltPause != "" ? "   " + e.SmeltPause : $"   ~{e.BarsPerMinNow:0} bars/min   {e.ForgeIn} ore in the trays   coal {e.Count}");
+            string t = cold ? "COLD"
+                : e.StageLine + (e.SmeltPause != "" ? "   " + e.SmeltPause : $"   ~{e.BarsPerMinNow:0} bars/min");
             if (e.MeltCool > 0f) t += $"   NO REVS {e.MeltCool:0}s";
             st.normal.textColor = cold ? new Color(0.6f, 0.8f, 1f) : e.SmeltPause != "" ? new Color(1f, 0.6f, 0.3f) : e.Stage == SmeltStage.Bonus ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 0.8f, 0.6f);
             var r = new Rect(W / 2f - 420 * s, H * 0.62f, 840 * s, 30 * s);
             Fill(r, new Color(0f, 0f, 0f, 0.55f));
             if (!cold && e.StageLen > 0f) Fill(new Rect(r.x, r.yMax - 4 * s, r.width * Mathf.Clamp01(e.StageLeft / e.StageLen), 4 * s), e.Stage == SmeltStage.Bonus ? new Color(1f, 0.75f, 0.2f, 0.9f) : new Color(0.8f, 0.5f, 0.3f, 0.9f));
-            if (cold) Fill(new Rect(r.x, r.yMax - 4 * s, r.width * Mathf.Clamp01(e.Crank.Spin / Mathf.Max(0.05f, Knobs.Get("jump_crank_catch", 0.6f))), 4 * s), new Color(0.5f, 0.8f, 1f, 0.9f)); // the spin creeping to the catch mark (no odds)
             GUI.Label(r, t, st);
             if (!e.Running || !Engineer.Seated) return;
             float pct = e.ShipPctNow;
@@ -227,28 +226,6 @@ namespace GrandEngine
             string t2 = pct <= 0f ? "SHIP NOW: no bonus   rev past half charge (Q + E)" : $"SHIP NOW: BONUS {Mathf.RoundToInt(pct * 100)}% for {EngineCore.Clock(e.ShipTimerNow)}" + (e.Stage == SmeltStage.Bonus && e.ShipTimerNow <= e.StageLeft ? "   (shorter than the running bonus)" : "   hold F");
             st.fontSize = Mathf.RoundToInt(17 * s); st.normal.textColor = e.InRed ? new Color(1f, 0.4f, 0.3f) : new Color(1f, 0.8f, 0.45f);
             GUI.Label(r2, t2, st);
-        }
-
-        // lean HUD (4a stall / 4b crank): cold at the lever: an empty spin bar that fills toward the catch, 6 pips for taps in time
-        // with the chuff; the prompt band says "F Crank". The tip about the chuff is a once-hint.
-        void CrankBar(EngineCore e, Engineer en, float s, float W, float H)
-        {
-            if (!EngineCore.Continuous || !e.NeedsCrank || !en || Fight.On) return;
-            var p = en.transform.position;
-            if (!(Layout.IgniteOnDeck ? Layout.AtLever(p) : e.InReach(p))) return;
-            EnsureTex(-1f);
-            OnceHint("crank_chuff", "Tap with the chuff for more spin");
-            var r = Plate(new Rect(W / 2f - 180 * s, H * 0.62f, 360 * s, 62 * s));
-            var tr = new Rect(r.x + 14 * s, r.y + 14 * s, r.width - 28 * s, 12 * s);
-            Fill(tr, CSteelLo);
-            Fill(new Rect(tr.x, tr.y, tr.width * Mathf.Clamp01(e.Crank.Spin / Mathf.Max(0.05f, Knobs.Get("jump_crank_catch", 0.6f))), tr.height), CRingIce);
-            int lit = Mathf.Min(6, e.Crank.InTime); float d = 10 * s, gap = 10 * s, x0 = W / 2f - (6 * d + 5 * gap) / 2f;
-            for (int i = 0; i < 6; i++)
-            {
-                GUI.color = i < lit ? CAccent : A(CSteelHi, 0.35f);
-                GUI.DrawTexture(new Rect(x0 + i * (d + gap), r.y + 38 * s, d, d), roundTex);
-            }
-            GUI.color = Color.white;
         }
 
         void BurnUI(EngineCore e, Engineer en, float s, float W, float H)

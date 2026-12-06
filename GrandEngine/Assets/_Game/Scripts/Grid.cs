@@ -29,7 +29,7 @@ namespace GrandEngine
         {
             OrePatches.Clear(); // M1 v2 C1-2
             map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Views.Clear(); Belts.Reset(); Sim.Reset(); Heat.Reset();
-            Chest.All.Clear(); Rack.All.Clear(); ComboArm.All.Clear(); Lab.All.Clear(); Turret.All.Clear(); Crossing.All.Clear(); // plain data: no OnDestroy drops them any more
+            Chest.All.Clear(); Rack.All.Clear(); ComboArm.All.Clear(); Lab.All.Clear(); Turret.All.Clear(); // plain data: no OnDestroy drops them any more
         }
 
         public static Vector2Int ToTile(Vector3 w) => new Vector2Int(Mathf.RoundToInt(w.x), Mathf.RoundToInt(w.z));
@@ -180,7 +180,7 @@ namespace GrandEngine
 
         // v6.5: belts, splitters, crossings, drills and machine outputs only hand items to belt pieces (and the combo arm,
         // which is a kind of inserter). The engine, machines and racks need an inserter in between (Factorio rules).
-        public static bool IsBeltLike(Building b) => b is BeltTile || b is Splitter || b is Crossing || b is ComboArm;
+        public static bool IsBeltLike(Building b) => b is BeltTile || b is Splitter || b is ComboArm;
         public static bool PushBeltFrom(OreType t, Vector2Int from, Vector2Int to) => PushBelt(t, from, to); // for BeltLine
         protected static bool PushBelt(OreType t, Vector2Int from, Vector2Int to)
         {

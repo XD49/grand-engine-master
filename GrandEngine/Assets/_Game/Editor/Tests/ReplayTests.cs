@@ -142,9 +142,12 @@ namespace GrandEngine.Tests
                 Assert.AreEqual(1, EngineCore.I.Dock.id, "a fresh sim gives ids from 1 again (save-free restart): the engine dock is #1");
                 StringAssert.StartsWith("#2 Chest", first, string.Join(" | ", firstAnswers));
                 string all = string.Join(" | ", firstAnswers);
-                foreach (var want in new[] { "Put@20:1", "SetLimit@600:1", "Rotate@900:1", "Remove@1200:1", "Place@1210:1", "Remove@1900:1", "Put@2150:1", "Put@2170:1", "Take@1500:1", "Ignite@2200:1" })
+                foreach (var want in new[] { "Put@20:1", "SetLimit@600:1", "Rotate@900:1", "Remove@1200:1", "Place@1210:1", "Remove@1900:1", "Take@1500:1" })
                     Assert.IsTrue(firstAnswers.Exists(x => x.StartsWith(want)), $"{want} was applied: {all}");
-                StringAssert.Contains("engine Burning", first, "the engine was lit by the commands");
+                // DEL-1: no trays and no smelting loop: the engine refuses the feed and the ignite (the replay must refuse them the same way)
+                foreach (var want in new[] { "Put@2150:0 ", "Put@2170:0 ", "Ignite@2200:0 " })
+                    Assert.IsTrue(firstAnswers.Exists(x => x.StartsWith(want)), $"{want} was refused: {all}");
+                StringAssert.Contains("engine Idle", first, "the engine stays unlit");
                 CollectionAssert.AreEqual(firstAnswers, answers, "the same commands get the same answers");
                 Assert.AreEqual(first, second, "the replayed sim ends in the same state");
                 StringAssert.Contains("carry", first);

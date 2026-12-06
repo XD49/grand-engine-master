@@ -6,7 +6,7 @@ namespace GrandEngine
     // M1 v2 job C1-2 "Ore patches" (Lead - M1 v2 jobs): ore lies in Factorio patches. A patch is a field of 1 m tiles; each tile
     // holds an amount (ore_tile_amount) and is gone at 0. Plain data: one int array per patch, no object per tile, nothing ticks,
     // so a patch costs nothing while no one mines it. Four starting patches (iron, copper, coal, stone), seeded: the same seed gives
-    // the same map. Knob ore_patches_on 0 keeps the old single ore spots (Deposit) for the old tests.
+    // the same map. DEL-1: the old single ore spots and the ore_patches_on knob are gone.
     public sealed class OrePatch
     {
         public readonly OreType type;
@@ -46,11 +46,6 @@ namespace GrandEngine
     public static class OrePatches
     {
         public static readonly List<OrePatch> All = new List<OrePatch>();
-        public static int OnForTest = -1; // tests: -1 = the knob, 0 = off, 1 = on (Knobs.Reload would wipe a Knobs.Set)
-        static readonly KnobF kOn = new KnobF("ore_patches_on", 1); // C1-3: cached
-        // review fix 2: patches only with the Engine loop off; at engine_smelter_on 1 the old spots are used whatever
-        // ore_patches_on says (both on softlocked: no veins, no starter belts). Both knobs go in job DEL-1.
-        public static bool On => !EngineCore.SmelterOn && (OnForTest >= 0 ? OnForTest == 1 : kOn.I == 1);
         public static readonly OreType[] Starting = { OreType.Iron, OreType.Copper, OreType.Coal, OreType.Stone };
 
         public static void Clear() => All.Clear();

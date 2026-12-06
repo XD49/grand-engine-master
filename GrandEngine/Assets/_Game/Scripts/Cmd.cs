@@ -48,7 +48,7 @@ namespace GrandEngine
         // after the rest of that step's queue (it wipes the grid and the queue).
         Restart,
         FeedTurret, // turret placing: id = the turret, b = most clips (0 = as many as fit), from the player's ammo (Turret.cs)
-        Crank,      // smelter A2: one tap of the hand crank at the lever (cold or dark engine); any player
+        Crank,      // DEL-1: the hand crank is gone; the name stays so the kinds after it keep their numbers
         CraftClip,  // Lead review fix 3: b = how many clips to queue (MAKE > FIGHT clip tile; iron bars from the player's stack)
         Shoot,      // M0-3 (Coder 2, CmdFight.cs): id = the shot's aim (Cmds.Shoot), b = 1 from the bot; the host takes the round and raycasts
         Strike,     // M0-3 (Coder 2, CmdFight.cs): id = the aimed point (Cmds.Strike), a = grade; the host lands a stored Power Stroke
@@ -200,7 +200,7 @@ namespace GrandEngine
                 case CmdKind.Shoot: return ApplyShoot(c);
                 case CmdKind.Strike: return ApplyStrike(c);
                 case CmdKind.Restart: if (c.player != 0) return No("host only"); restartPending = true; return Done();
-                case CmdKind.Ignite: case CmdKind.Shift: case CmdKind.Ship: case CmdKind.Vent: case CmdKind.Socket: case CmdKind.CloseReport: case CmdKind.FireArm: case CmdKind.Crank:
+                case CmdKind.Ignite: case CmdKind.Shift: case CmdKind.Ship: case CmdKind.Vent: case CmdKind.Socket: case CmdKind.CloseReport: case CmdKind.FireArm:
                     return ApplyEngine(c);
                 case CmdKind.Damage:
                 {
@@ -221,23 +221,12 @@ namespace GrandEngine
             var en = Who(c.player);
             if (en == null || en.Dead) return No("no engineer");
             var k = c.bkind;
-            var dep = Grid.DepositAt(c.tile);
-            bool drill = k == BKind.Drill || k == BKind.BigDrill;
-            var origin = drill && dep ? dep.origin : c.tile;
-            var why = Builder.Check(k, origin, dep, en.transform.position, c.dir, null);
+            var origin = c.tile;
+            var why = Builder.Check(k, origin, null, en.transform.position, c.dir, null);
             if (why != null) return No(why);
             if (!(k == BKind.Wall && Gasket.WallIsFree(origin))) GameState.Stock[(int)k]--; // foundation walls: foundation_wall_cost_mult
             Telemetry.Placed(k, origin, true);
             lastBelt.Remove(c.player);
-            if (k == BKind.Belt && Builder.CanCross(origin, c.dir, null))
-            {
-                // drawing a belt across another one turns that tile into a crossing
-                var old = (BeltTile)Grid.At(origin);
-                foreach (var o in old.Drain()) en.Add(o);
-                Grid.Remove(old);
-                Crossing.Make(origin);
-                return Done();
-            }
             switch (k)
             {
                 case BKind.Rack: Rack.Make(origin); break;
@@ -257,7 +246,7 @@ namespace GrandEngine
                 case BKind.Forge: Forge.Make(origin, c.dir); break;
                 case BKind.Assembler: Assembler.Make(origin, c.dir); break;
                 case BKind.Drill:
-                case BKind.BigDrill: if (OrePatches.On) BurnerDrill.Make(origin, c.dir); else Drill.Place(dep); break; // M1 v2 C1-2
+                case BKind.BigDrill: BurnerDrill.Make(origin, c.dir); break; // M1 v2 C1-2
             }
             return Done();
         }
@@ -272,7 +261,7 @@ namespace GrandEngine
             if (d0.magnitude > Tune.Reach) return No("Too far: walk closer");
             if (!b.wrecked)
             {
-                GameState.Stock[(int)b.kind] += b is Crossing ? 2 : 1; // wrecks are scrap; a crossing gives back both belts
+                GameState.Stock[(int)b.kind]++; // wrecks are scrap
                 foreach (var o in b.Drain()) en.Add(o);
             }
             if (b is Drill d) { d.deposit.drill = null; GameState.Catalysts += d.TakeCharges(); }

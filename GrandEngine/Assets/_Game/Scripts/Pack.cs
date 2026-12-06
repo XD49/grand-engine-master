@@ -21,8 +21,7 @@ namespace GrandEngine
         // the held-item line's keys and verbs; buildings have theirs here, the gun's come from Coder 2
         public static readonly Dictionary<int, string[]> Verbs = new Dictionary<int, string[]>();
         static readonly string[] BuildVerbs = { "LMB", "Place", "RMB hold", "Remove", "R", "Rotate" };
-        static readonly string[] TrayVerbs = { "LMB", "Put in tray", "Shift + LMB", "Put all" }; // C4 P3 (D3 fast way): at the engine's trays
-        public static string[] VerbsFor(int id) => Verbs.TryGetValue(id, out var v) ? v : IsBuilding(id) ? BuildVerbs : Engineer.TrayItem(id) ? TrayVerbs : null;
+        public static string[] VerbsFor(int id) => Verbs.TryGetValue(id, out var v) ? v : IsBuilding(id) ? BuildVerbs : null;
 
         public static readonly Dictionary<int, string> Names = new Dictionary<int, string>(); // Coder 2 may name the gun
         public static string Name(int id)

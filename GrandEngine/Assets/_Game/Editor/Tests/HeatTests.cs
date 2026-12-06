@@ -162,10 +162,8 @@ namespace GrandEngine.Tests
         {
             var lab = Lab.Make(South(2, 40), 0);
             Heat.OnForTest = -1;
-            int smelter = EngineCore.SmelterOnForTest;
             try
             {
-                EngineCore.SmelterOnForTest = 0;
                 Knobs.Set("heat_amount_on", 1f); Tick();
                 Assert.IsTrue(Heat.On);
                 Assert.AreEqual(0f, Power.At(lab), "heat on: no network, no run");
@@ -173,10 +171,8 @@ namespace GrandEngine.Tests
                 Assert.IsFalse(Heat.On);
                 Assert.AreEqual(1f, Power.At(lab), "knob 0: the old M1 rule (everything runs)");
                 Assert.AreNotEqual(2, lab.RawState);
-                EngineCore.SmelterOnForTest = 1; Knobs.Set("heat_amount_on", 1f);
-                Assert.IsFalse(Heat.On, "the old Engine loop on: its warm-ring rules, never both");
             }
-            finally { EngineCore.SmelterOnForTest = smelter; }
+            finally { Knobs.Set("heat_amount_on", 1f); }
         }
 
         [Test]

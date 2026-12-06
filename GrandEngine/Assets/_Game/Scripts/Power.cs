@@ -79,7 +79,7 @@ namespace GrandEngine
         }
         public static float HalfWidth => EngineCore.Half + Overhang;
 
-        public static bool Needs(Building b) => !(b is BeltTile || b is Splitter || b is Crossing || b is Rack || b is Chest || b is EngineDock || b is Wall);
+        public static bool Needs(Building b) => !(b is BeltTile || b is Splitter || b is Rack || b is Chest || b is EngineDock || b is Wall);
         // ld-buildline A (Locked): field_shape 1 = the square ring lit by quarter; 0 = the old box in front of each open side
         public static int Shape => Knobs.GetI("field_shape", 1);
         static int FaceOf(float x, float z) => Mathf.Abs(z) >= Mathf.Abs(x) ? (z >= 0 ? 0 : 2) : (x >= 0 ? 1 : 3);
@@ -111,18 +111,10 @@ namespace GrandEngine
             }
             return false;
         }
-        // Locked coder-integrity-0 (director 2026-12-02, option c): integrity 0 = the engine goes dark, not the end of the run. Every
-        // building stops (machines and belts); walls, chests and the engine itself don't. Mending: hand-fed parts + a ship (EngineCore).
-        public static bool Dark => GameState.Integrity <= 0f && EngineCore.SmelterOn; // M1 v2 C1-1: raider bites can still crack it, but with no ships nothing mends it, so no dark at knob 0
         static bool Keeps(Building b) => b is Wall || b is Chest || b is Rack || b is EngineDock; // storage, walls and the engine never stop
         public static float At(Building b)
         {
-            if (Heat.On) return Heat.At(b); // C1-4: heat as an amount (the network's share)
-            if (!EngineCore.SmelterOn) return 1f; // M1 v2 C1-1: no ring and no dark: every building runs (heat comes with C1-4)
-            if (Dark || Frozen) return Keeps(b) ? 1f : 0f; // one stop path: integrity 0 (coder-integrity-0) and the full freeze at zero
-            if (Keeps(b)) return 1f;
-            if (RingOn && Shape == 2 && Mathf.Max(Mathf.Abs(b.Centre.x), Mathf.Abs(b.Centre.z)) >= EngineCore.Half - 0.5f && !Covers(b.Centre)) return 0f; // systems-cold-shrink: past the edge it freezes (belts, turrets too), items + hp kept
-            return !Needs(b) ? 1f : Covers(b.Centre) ? Level : 0f;
+            return Heat.On ? Heat.At(b) : 1f; // C1-4: heat as an amount (the network's share). DEL-1: the old warm-ring rules are gone
         }
 
         // systems-cold-shrink (Locked 2026-12-06, replaces world rule 6) + systems-warm-ring-v01: the warm ring really moves. WarmR is

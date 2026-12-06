@@ -24,27 +24,6 @@ namespace GrandEngine
         CharacterController cc;
         Transform body, backpack;
         float actT, mineProgress, vy, repairT;
-        // C4 P3 (D3): E pressed at the engine at eDownT (-1 none); eFed = that press fed something, so letting go is not a tap
-        float eDownT = -1f; bool eFed;
-        static float TapS => Knobs.Get("tray_tap_s", 0.25f);
-        // what a tray takes from the hand: coal and raw ore
-        public static bool TrayItem(int id) => Item.IsOre(id) && (Item.OreOf(id) == OreType.Coal || Ore.Raw(Item.OreOf(id)));
-
-        // D3 fast way: hold an ore (or coal) and click at the trays: one stack goes in (a picked stack or half: that many);
-        // Shift + click: every one you carry. Third person: standing at the trays is the aim; iso: the click is on the engine.
-        void TrayClick(EngineCore eng, bool atEngine)
-        {
-            int h = Quick.HeldItem;
-            if (!eng || !atEngine || Seated || Dead || !TrayItem(h) || !In.LeftDown || Hud.WindowOpen || Hud.OverUI(In.Mouse)) return;
-            if (!IsoCamera.Third && !(In.MouseGround(out var mp) && Grid.At(Grid.ToTile(mp)) is EngineDock)) return;
-            var t = Item.OreOf(h); int have = CountOf(t);
-            if (have <= 0) { Hud.Say($"No {Ore.Name(t).ToLower()} in the pack"); return; }
-            bool all = In.ShiftHeld;
-            int n = all ? have : Mathf.Min(have, Quick.HeldN > 0 ? Quick.HeldN : Item.StackSize(h));
-            if (Cmds.IsPending(CmdKind.Put)) return;
-            Cmds.Put(eng.id, t, n, Via.Hand); Quick.TrayPutSent = true; // C4 P3b: HeldN changes when the result comes (Hud.OnCmd)
-            Telemetry.Log("tray_insert", "item", t.ToString(), "n", n, "all", all);
-        }
         // v8 slice 2: the Diver can be hurt. Down at 0: the carry spills, a drop pod brings you back.
         // Recode part 2: hp, the down timer and respawn live in the host's PlayerState (Players.cs, ticked in Sim.Step);
         // these forward to it, and this class plays the view half (body, flash, drop pod, back at the pod).
@@ -168,13 +147,10 @@ namespace GrandEngine
             if (Layout.IgniteOnDeck && eng.State == EngineState.Idle) near = Layout.AtLever(transform.position); // P2: F ignites only at the lever on the deck
             // Playtest 1 item 5: Space no longer revs (Q/E do); a stray press during a burn does nothing. It only closes the report.
             if (In.Down(K.Overdrive) && eng.State == EngineState.Report) Cmds.CloseReport();
-            bool cranked = false;
             if (EngineCore.Continuous)
             {
                 if (Seated && ((!eng.Running && !Cmds.IsPending(CmdKind.Ignite)) || Fight.On || !near || In.Down(K.Esc))) { Seated = false; revLockBurn = false; } // Esc always steps out
                 if (!Seated && qRev) { if (eng.Revving) eng.CancelRev(); qRev = false; }
-                // A2: a cold (or dark) engine: every F tap at the lever turns the crank
-                if (eng.NeedsCrank && near && !Fight.On && In.Down(K.Ignite)) { Cmds.Crank(); cranked = true; }
                 if (Seated && eng.MeltCool > 0f && In.Down(K.Gas)) eng.Flash?.Invoke($"IT'S COOLING AFTER THE MELT   no revs for {eng.MeltCool:0}s", new Color(1f, 0.5f, 0.3f));
             }
             // Engine Draft 1 left hand: hold Q for gas, press E to shift; let go of Q without E and the revs just fall back
@@ -187,7 +163,7 @@ namespace GrandEngine
             }
             if (qRev && !eng.Revving) qRev = false; // over-revved (auto shift) or the burn ended
             // F: hold at the engine to ignite; hold during a burn to ship.
-            if (In.Down(K.Ignite) && !cranked)
+            if (In.Down(K.Ignite))
             {
                 if (EngineCore.Continuous && eng.Running) { if (Seated) { holding = true; ShipHold = 0; } else if (near && !Fight.On) Seated = true; } // smelter: F steps in; seated, hold F ships
                 else if (eng.State == EngineState.Report) Cmds.CloseReport();
@@ -345,23 +321,14 @@ namespace GrandEngine
             }
             var pile = Spill.Nearest(p, Surges.PileReach);
             var forge = NearestOf<Forge>(p, 1.8f, f => f.Catalysts > 0);
-            var chargeDrill = NearestOf<Drill>(p, 2.4f, d => d.charges > 0);
             var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.stalled > 0.8f && b.Count > 0);
-            var drill = Full ? null : NearestOf<Drill>(p, 2.2f, d => d.buffer.Count > 0);
-            var dep = Deposit.Nearest(p, 2.2f);
-            if (dep && dep.drill != null) dep = null;
             // M1 v2 C1-2: on the patches, the ore tile you stand on, else the one you face (none under a building)
             Vector2Int? oreTile = null; OreType oreType = default;
-            if (OrePatches.On)
             {
                 var st = Grid.ToTile(p); var ft = Grid.ToTile(p + transform.forward * 0.9f);
                 var pt = OrePatches.HasOre(st) && Grid.At(st) == null ? st : OrePatches.HasOre(ft) && Grid.At(ft) == null ? ft : (Vector2Int?)null;
                 if (pt.HasValue) { oreTile = pt; oreType = OrePatches.At(pt.Value, out _).type; }
             }
-
-            // v7.1: hold E at the engine loads coal (fuel) and raw ore (to smelt). Bars and parts stay with you.
-            int oreIdx = -1; bool oreHeld = false;
-            for (int i = carry.Count - 1; i >= 0; i--) if (Ore.Raw(carry[i]) || carry[i] == OreType.Coal) { oreHeld = true; if (atEngine && eng.HandAccepts(carry[i])) { oreIdx = i; break; } }
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             var turret = chest == null ? NearestOf<Turret>(p, 2.2f, t => true) : null; // turret placing: hold E loads clips
             NearChest = chest;
@@ -377,39 +344,16 @@ namespace GrandEngine
             else if (chest != null) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (turret != null) Hint = turret.Full ? $"Gun turret: full ({turret.rounds}/{Turret.RoundsMax} rounds)" : Turret.TakeHeldClips == null ? $"Gun turret: {turret.rounds}/{Turret.RoundsMax} rounds" : $"Hold E: load clips ({turret.rounds}/{Turret.RoundsMax} rounds)";
             else if (takeOut) Hint = shelfZone >= 0 ? $"Hold E: take {(shelfZone == 0 ? "iron " : shelfZone == 2 ? "copper " : "")}bars ({eng.ShelfCount(shelfZone)} here, {eng.output.Count} on the shelf)" : $"Hold E: take the forged bars ({eng.output.Count} waiting)";
-            else if (EngineCore.Continuous && atEngine && eng.NeedsCrank) Hint = (Layout.IgniteOnDeck && !Layout.AtLever(p) ? "Up the stair to the lever" : "F: Crank") + (oreIdx >= 0 ? "   Hold E: feed what you carry" : ""); // lean HUD C4: key cap + one verb
-            else if (EngineCore.Continuous && atEngine && eng.Running) Hint = (oreIdx >= 0 ? "Hold E: feed what you carry   " : "") + (Seated ? "Q + E: charge   Hold F: ship   F / Esc: step out" : "F: step in to rev");
-            else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? "Hold E: feed what you carry" : ""; // plan 4: no card hand
-            else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
-            else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
-            else if (atEngine && eng.Count == 0 && eng.ForgeIn > 0 && eng.State == EngineState.Idle) Hint = "The engine needs coal to ignite: mine coal and load it";
+            else if (EngineCore.Continuous && atEngine && eng.Running) Hint = Seated ? "Q + E: charge   Hold F: ship   F / Esc: step out" : "F: step in to rev";
+            else if (atEngine && eng.Running) Hint = ""; // plan 4: no card hand
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   Hold F: ignite" : eng.LoadNeed);
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? HF + ": ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? HF + $": ignite within {eng.CoolIn:0}s to keep the engine hot" : HF + ": ignite the engine";
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge != null) Hint = $"Hold E: collect charges ({forge.Catalysts})";
-            else if (chargeDrill != null) Hint = "Hold E: take the charge this drill found";
             else if (jam != null) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";
-            else if (drill != null) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
-            else if (dep && !Tutorial.CanMine && EngineCore.SmelterOn) Hint = "Hand mining opens after your first burn"; // C1-3 review: old Engine-loop hints only with the loop on
-            else if (dep) Hint = Pack.Room(dep.type) <= 0 ? $"Pack full ({Pack.Cap} slots)" + (EngineCore.SmelterOn ? ": carry it to the engine" : "") : $"Hold E: mine {Ore.Name(dep.type).ToLower()}" + (Tech.Unlocked[(int)BKind.Drill] ? $"   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)" : "");
             else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? $"Pack full ({Pack.Cap} slots)" : $"Hold E: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
-            else if (EngineCore.SmelterOn && Deposit.NearestFrozen(p, 2.2f)) Hint = "This vein is frozen: E can't mine it until the heat reaches it";
-            else if (Full) Hint = $"Pack full ({Pack.Cap} slots)" + (EngineCore.SmelterOn ? ": carry it to the engine" : "");
-            else if (EngineCore.SmelterOn && Quick.InM1(BKind.Arm) && GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = $"You have a combo arm: press {Quick.KeyFor(BKind.Arm)} and place it right against the engine";
-            else if (EngineCore.SmelterOn && Quick.InM1(BKind.Rack) && GameState.Stock[(int)BKind.Rack] > 0 && Rack.All.Count == 0) Hint = $"You have a stoking rack: press {Quick.KeyFor(BKind.Rack)} and place it next to the engine";
-            else if (EngineCore.SmelterOn && Tech.Active == null && Tech.AnyAffordable()) Hint = Lab.Working > 0 ? "Research is ready to start: press T" : "Build a lab and feed it plugs to research: press T";
+            else if (Full) Hint = $"Pack full ({Pack.Cap} slots)";
             else Hint = "";
-
-            // C4 P3 (D3, director 5 Dec): the fast way (an ore in hand + a click at the trays) and the window way (a tap of E at the engine)
-            TrayClick(eng, atEngine);
-            bool trayTap = atEngine && !Seated && !sealHere && wreck == null && !pile && chest == null && turret == null && !takeOut && !In.FakeHeld.Contains(K.Interact);
-            if (trayTap && EngineCore.SmelterOn && Hint == "") Hint = "E: open the trays (tap)"; // the window way; the band shows "E" as the key cap
-            if (In.Down(K.Interact)) { eDownT = trayTap ? Time.time : -1f; eFed = false; }
-            if (eDownT >= 0f && !In.Held(K.Interact))
-            {
-                if (trayTap && !eFed && Time.time - eDownT < TapS && !Hud.WindowOpen) { Hud.OpenWindow(eng.Dock); Telemetry.Log("tray_window", "via", "tap_e"); }
-                eDownT = -1f;
-            }
 
             if (eLatch) { if (!In.Held(K.Interact)) eLatch = false; mineProgress = 0; actT = 0; return; }
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
@@ -441,19 +385,9 @@ namespace GrandEngine
                 if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; if (!Cmds.IsPending(CmdKind.Take)) Cmds.TakeOut(eng.id, null, 1, Via.Hand, shelfZone); } // bars_taken fires when it applies
                 return;
             }
-            if (atEngine && oreIdx >= 0)
-            {
-                if (actT >= Tune.HandFeedInterval && (eFed || eDownT < 0f || Time.time - eDownT >= TapS)) { actT = 0; eFed = true; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(eng.id, carry[oreIdx], 1); } // hand_in fires when it applies; C4 P3: the first feed waits out a tap
-                return;
-            }
             if (forge != null)
             {
                 if (actT >= Tune.PickupInterval) { actT = 0; Cmds.Collect(forge.id); }
-                return;
-            }
-            if (chargeDrill != null)
-            {
-                if (actT >= Tune.PickupInterval) { actT = 0; Cmds.Collect(chargeDrill.id); }
                 return;
             }
             if (jam != null)
@@ -461,30 +395,7 @@ namespace GrandEngine
                 if (actT >= Tune.PickupInterval) { actT = 0; Cmds.TakeOut(jam.id, null, 1); }
                 return;
             }
-            if (drill != null)
-            {
-                if (actT >= Tune.PickupInterval) { actT = 0; Cmds.TakeOut(drill.id, null, 1); }
-                return;
-            }
-            if (dep && Pack.Room(dep.type) > 0 && Tutorial.CanMine) // tutorial: hand mining opens with the first ship
-            {
-                body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
-                int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); } // item 11: a chip on every swing
-                int got = 0;
-                if (Knobs.GetI("mine_rhythm", 1) != 0) got = RhythmStrike(dep);
-                else
-                {
-                    mineProgress += Time.deltaTime / GameState.MineTime;
-                    // v8: a pick is a strike too (no drill: twins and a rare surge at your feet)
-                    if (mineProgress >= 1f) { mineProgress = 0; got = Surges.StrikeHand(transform.position, dep.type, dep.Rich); }
-                }
-                if (got > 0)
-                {
-                    Cmds.Mine(dep.origin, got); // recode sign-off: the sim adds the ore and rolls the charge find (mined fires there)
-                    IsoCamera.Kick(got > 1 ? 0.14f : 0.08f); Sfx.Pick();
-                }
-            }
-            else if (oreTile.HasValue && Pack.Room(oreType) > 0 && Tutorial.CanMine) // M1 v2 C1-2: the sim's hand_mine_per_s beat off the tile
+            if (oreTile.HasValue && Pack.Room(oreType) > 0) // M1 v2 C1-2: the sim's hand_mine_per_s beat off the tile
             {
                 body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
                 int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); }
