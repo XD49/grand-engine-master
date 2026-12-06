@@ -279,13 +279,15 @@ namespace GrandEngine
         public bool NeedsCrank => Continuous && State == EngineState.Idle && EverLit && (Stage == SmeltStage.Cold || GameState.Integrity <= 0);
         public readonly JumpCrank Crank = new JumpCrank();
         public System.Action<EngineCore, bool> Chuffed; // the view: a chuff (true = it caught)
+        public System.Action<EngineCore, int> CrankTapped; // the view: one pull (0 plain, 1 on the beat, 2 late: a slip)
 
         // Cmds.Crank: one tap from a player at the lever
         public bool CrankTap()
         {
             if (!NeedsCrank) return false;
             if (ZeroNeed > 0) return false; // warm ring v01: from zero the crank needs ignite_min_load coal in the chamber
-            Crank.Tap(Sim.Time);
+            int kind = Crank.Tap(Sim.Time);
+            CrankTapped?.Invoke(this, kind);
             return true;
         }
 
@@ -321,12 +323,15 @@ namespace GrandEngine
         public int Taps, InTime, Sputters;
         static float K(string k, float d) => Knobs.Get(k, d);
         public void Reset() { Spin = 0f; Angle = 0f; Taps = InTime = Sputters = 0; LastChuff = -9f; }
-        public void Tap(float now)
+        // 0 = a plain pull, 1 = in time (on the beat), 2 = late: just past the window after a chuff (the slip sound)
+        public int Tap(float now)
         {
             if (Taps == 0) Started = now;
-            bool inTime = Spin > 0.05f && now - LastChuff < K("jump_crank_window_s", 0.16f);
+            float win = K("jump_crank_window_s", 0.16f), since = now - LastChuff;
+            bool inTime = Spin > 0.05f && since < win;
             Spin = Mathf.Min(1.2f, Spin + K("jump_crank_push", 0.05f) * (inTime ? K("jump_crank_timing_mult", 1.7f) : 1f) * (1f - 0.4f * Spin));
             Taps++; if (inTime) InTime++;
+            return inTime ? 1 : Spin > 0.05f && since < 2f * win ? 2 : 0;
         }
         // 0 = nothing, 1 = a chuff too slow to catch, 2 = it caught, 3 = fast enough but it sputtered
         public int Step(float dt, float now)
