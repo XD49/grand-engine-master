@@ -53,6 +53,7 @@ The grown ones add ~10-30% more hits. The Swarf grows faster than the rest, beca
 ## 4. The one fun question
 **Does the pull between tending the Engine (dig, feed, rev, stay warm) and the raids that come for its heat make you want to play past raid 3?**
 
-## Open (for the Lead's card)
-1. **The roster and the turret.** The turret is locked in M1 (12-05). This page keeps it at ~0:20-0:25. Cut it, and raids 3-5 need about −15% points.
-2. **Step 2 timing.** For the optimum player, the Kindler packs land at ~0:36. v07 puts them at story 1:15-1:30, which matches a first-timer. So the two clocks agree, as long as raids follow shipping.
+## Open
+1. ~~The turret~~ **Lead call 12-06: the turret STAYS** at ~0:20-0:25 (locked turrets-in-m1).
+2. ~~Step 2 timing~~ **Lead call 12-06: accepted.** Raids follow shipping, so both clocks agree.
+3. **For the Monday final:** show the ammo and time maths for a **first-timer** too: raid 1 is 42 bodies against a pistol with 6 clips. It must show he loses coal but is not wiped.
