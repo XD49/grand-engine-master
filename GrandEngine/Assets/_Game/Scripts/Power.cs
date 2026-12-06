@@ -125,7 +125,7 @@ namespace GrandEngine
 
         // systems-cold-shrink (Locked 2026-12-06, replaces world rule 6) + systems-warm-ring-v01: the warm ring really moves. WarmR is
         // the edge now (m from the centre, sim state). Its target is HeatR while the fire is in, 0 when COLD (the COLD timer ran out,
-        // the chamber is dry, or dark). It rises at heat_warm_mps and falls at (HeatR - face) / ring_fall_s, so COLD to zero is 5 min
+        // the chamber is dry, or dark) and after a COLD until the next ship. Ground Shaft (rule 6): TODO, no shaft in the code yet. It rises at heat_warm_mps and falls at (HeatR - face) / ring_fall_s, so COLD to zero is 5 min
         // at any stage. At the face it is zero: the full freeze (Frozen). Covers, At, building and the cold hurt all follow it.
         public static float WarmR;
         public static bool RingOn { get { var e = EngineCore.I; return Shape == 2 && e && e.EverLit; } }
@@ -155,7 +155,9 @@ namespace GrandEngine
                 return e.Count == 0 || (EngineCore.Continuous ? e.NeedsCrank : e.Cold);
             }
         }
-        public static float WarmTarget => RingOn && !FireOut ? HeatR : 0f;
+        // Lead call 12-06: after a COLD the ring waits for a ship (the crank only turns the engine; the ember zone holds). A ship clears it.
+        public static bool NeedShip;
+        public static float WarmTarget => RingOn && !FireOut && !NeedShip ? HeatR : 0f;
         static bool wasFrozen;
         public static void SimTick(float dt)
         {
@@ -169,7 +171,7 @@ namespace GrandEngine
             }
             else WarmR = Mathf.Max(h, Mathf.MoveTowards(WarmR, target, dt * Mathf.Max(0.01f, HeatR - h) / Mathf.Max(1f, Knobs.Get("ring_fall_s", 300f))));
             bool z = Frozen, cold = FireOut;
-            if (cold != wasCold) { wasCold = cold; Telemetry.Log(cold ? "cold_start" : "cold_end", "r", Mathf.Round(WarmR)); }
+            if (cold != wasCold) { wasCold = cold; if (cold) NeedShip = true; Telemetry.Log(cold ? "cold_start" : "cold_end", "r", Mathf.Round(WarmR)); }
             if (z != wasFrozen) { wasFrozen = z; LogRing(z ? "ring_zero" : "ring_thaw"); }
             else if (Mathf.Abs(WarmR - loggedR) >= 3f) LogRing("ring_r");
         }
@@ -184,9 +186,9 @@ namespace GrandEngine
             frozenN = n;
         }
 
-        public static void OnShip(float mult) { SurgeMult = Mathf.Max(1f, mult); }
+        public static void OnShip(float mult) { SurgeMult = Mathf.Max(1f, mult); if (NeedShip) { NeedShip = false; Telemetry.Log("ring_ship", "r", Mathf.Round(WarmR)); } }
         public static void OnMeltdown() { Blackout = BlackoutTime; Lift = 0f; }
-        public static void Reset() { WarmR = 0f; wasFrozen = false; ringLive = false; wasCold = false; loggedR = -99f; frozenN = 0; rfTick = -1; SurgeMult = 1f; Lift = 0f; Blackout = 0; Creep = 0f; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; for (int s = 0; s < 4; s++) { openAt[s] = -1f; shownRf[s] = -1f; } rfFrame = -1; loggedStage = -1; }
+        public static void Reset() { NeedShip = false; WarmR = 0f; wasFrozen = false; ringLive = false; wasCold = false; loggedR = -99f; frozenN = 0; rfTick = -1; SurgeMult = 1f; Lift = 0f; Blackout = 0; Creep = 0f; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; for (int s = 0; s < 4; s++) { openAt[s] = -1f; shownRf[s] = -1f; } rfFrame = -1; loggedStage = -1; }
         static readonly float[] shownRf = { -1f, -1f, -1f, -1f };
         static int loggedStage = -1;
         // field_shape 2: one quarter's outline = an arc at radius R (+-45 deg, or where the circle leaves the engine face when R < Half x 1.41)

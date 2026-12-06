@@ -1037,6 +1037,7 @@ namespace GrandEngine
             if (E.NeedsCrank) return true;
             if (!E.Running) return E.State == EngineState.Idle && ReadyToBurn() && !BuildFirst(); // the first light
             if (E.RevBlocked) return false;
+            if (Power.NeedShip && E.Count >= Knobs.GetI("bot_cold_ship_coal", 4)) return true; // warm ring: after a COLD the ring waits for a ship, so ship first
             bool due = E.Stage == SmeltStage.Base || (E.Stage == SmeltStage.Bonus && E.StageLeft < Knobs.Get("bot_reship_s", 25f));
             return due && E.Count + En.CountOf(OreType.Coal) >= Knobs.GetI("bot_charge_coal", 6) && E.ForgeIn + Surplus(OreType.Iron) + Surplus(OreType.Copper) >= 6;
         }

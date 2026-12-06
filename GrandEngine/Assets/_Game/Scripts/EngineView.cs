@@ -57,7 +57,6 @@ namespace GrandEngine
         {
             var e = E;
             if (e.State != EngineState.Burning || Revving) return;
-            if (Power.Frozen) return; // systems-cold-shrink: at zero the lever won't rev
             int cost = e.PushCostNow;
             if (e.Count < cost) { if (!quiet) e.Flash?.Invoke($"NEED {cost} FUEL TO PUSH", new Color(1f, 0.6f, 0.3f)); return; }
             Revving = true;

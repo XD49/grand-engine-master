@@ -310,7 +310,8 @@ namespace GrandEngine.Tests
             finally { Players.Reset(); Grid.Clear(); Cleanup(); }
         }
 
-        // rule 5 + the no-dead-save guard: from full freeze with an empty chamber, hand-mine 8 coal, load, crank (15-20 s), the ring returns
+        // rule 5 + the no-dead-save guard (Lead 12-06: real commands only): from full freeze with an empty chamber, hand-mine 8 coal,
+        // hand-put them in, crank (15 s+), rev and ship. The crank alone keeps the ring at zero; the ship brings it back.
         [Test]
         public void WarmRing_NoDeadSave()
         {
@@ -322,21 +323,36 @@ namespace GrandEngine.Tests
                 Power.WarmR = EngineCore.Half; Run(Sim.Dt);
                 e.contents.Clear();
                 Assert.IsTrue(Power.Frozen, "full freeze");
-                Assert.IsFalse(e.CrankTap(), "an empty chamber can't crank");
+                Assert.IsFalse(Cmds.Apply(new Cmd { kind = CmdKind.Crank }).Ok, "an empty chamber can't crank");
                 Assert.AreEqual("FROZEN: LOAD 8 MORE COAL TO CRANK", e.IgniteBlock);
+                // hand-mine 8 at the seam
                 dep = Deposit.Make(Grid.ToTile(South(18f)) + new Vector2Int(-1, -1), 2, OreType.Coal, 1f, null);
-                Engineer.I.transform.position = dep.Centre + new Vector3(1.5f, 0f, 0f);
-                int mined = Telemetry.HandMined;
+                var en = Engineer.I;
+                en.transform.position = dep.Centre + new Vector3(1.5f, 0f, 0f);
                 for (int i = 0; i < 8; i++) Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Mine, tile = dep.origin, a = 1 }).Ok, "the seam gives coal");
-                Assert.AreEqual(mined + 8, Telemetry.HandMined, "8 strikes");
-                for (int i = 0; i < 8; i++) e.AddFuel(OreType.Coal); // carried back and put in
-                float t0 = Sim.Time; bool caught = false;
-                while (Sim.Time - t0 < 40f && !caught) { e.CrankTap(); Run(0.1f); caught = e.Running; }
-                Assert.IsTrue(caught, "it caught");
+                Assert.AreEqual(8, en.CountOf(OreType.Coal), "8 coal carried");
+                // walk to the engine and hand-put them in
+                bool spot = false;
+                for (float z = 0.5f; z <= 6f && !spot; z += 0.5f)
+                    for (float x = -12f; x <= 12f && !spot; x += 1f)
+                    { var q = new Vector3(x, 0f, -(EngineCore.Half + z)); if (Cmds.InReachOf(e.Dock, q)) { en.transform.position = q; spot = true; } }
+                Assert.IsTrue(spot, "a spot where the Driver reaches the chamber");
+                Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Put, id = e.Dock.id, a = (int)OreType.Coal, b = 8, dir = (int)Via.Hand }).Ok, "the hand put");
+                Assert.AreEqual(8, e.Count, "8 coal in the chamber");
+                // crank
+                float t0 = Sim.Time;
+                while (Sim.Time - t0 < 40f && !e.Running) { Cmds.Apply(new Cmd { kind = CmdKind.Crank }); Run(0.1f); }
+                Assert.IsTrue(e.Running, "it caught");
                 Assert.GreaterOrEqual(Sim.Time - t0, Knobs.Get("jump_zero_min_s", 15f) - 0.2f, "a crank from zero takes 15 s or more");
                 Run(3f);
-                Assert.IsFalse(Power.Frozen, "the ring is back");
-                Assert.Greater(Power.WarmR, EngineCore.Half + 4f, "and rolling out");
+                Assert.IsTrue(Power.Frozen, "the crank alone: the ring stays at zero, it waits for a ship");
+                // rev and ship (no factory power needed: 1 coal a shift)
+                for (int i = 0; i < 4; i++) { Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Shift, a = 2 }).Ok, "a shift at zero"); Run(Tune.SpoolTime + 0.1f); }
+                Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Ship }).Ok, "the ship");
+                Assert.AreEqual(SmeltStage.Bonus, e.Stage, "shipped");
+                Run(3f);
+                Assert.IsFalse(Power.Frozen, "the ship brings the ring back");
+                Assert.Greater(Power.WarmR, EngineCore.Half + 4f, "and it rolls out");
             }
             finally { if (dep) { Deposit.All.Remove(dep); Object.DestroyImmediate(dep.gameObject); } Grid.Clear(); Cleanup(); }
         }
