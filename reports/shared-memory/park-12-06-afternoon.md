@@ -21,3 +21,5 @@ State at Sun 6 Dec 2026 ~19:45 (real clock). Replaces the 19:15 note.
 - git: add only named files, never `git add reports` (it swept 53 MB of old playtest logs once; director said keep them).
 
 Related: [[milestones-are-fun-checks]], [[pa-personal-assistant]], [[ultimate-board-sheet]], [[never-idle-overnight]].
+
+**Added ~19:45 (enemy ecosystem, director's steer, locked dir-enemy-ecosystem):** every enemy attacks factory buildings (Factorio); one rule book. Written + committed: `reports/explore/enemies/GM - Enemy ecosystem rule book v01.md`, `reports/explore/Systems - Ecosystem mechanics check v01.md`. **Lead TODO first thing after the clear:** read both; make Lead calls on GM's Q2-Q5 (Systems agrees with the GM leans; Q4 not in M1); seed ONE card for Q1 (does the Founder/titan come to the factory?) with a picture on both boards; brief Coder 2 on Kindler/Swarf building attacks (push 4, numbers in the Systems page); fix the stale Glowplug name row; brief Art + Sound on the pack motions and alarm/fear sounds when the PC is free.
