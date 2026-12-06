@@ -13,7 +13,7 @@ namespace GrandEngine
         {
             "WASD: move   Shift: run", "F: the lever (light, crank, step in, ship)", "E: use, mine, take", "B: build view",
             "Tab: craft   T: research   G: engine tree", "Alt (hold): trays",
-            "H: draw / put away the gun", "R: reload", "J: make a clip", "Space: dash (gun out)", "L: lamp", "V: vent",
+            "H: draw / put away the gun", "R: reload", "J: make a clip (1 iron bar)", "Space: dash (gun out)", "L: lamp", "V: vent",
         };
         static PauseScreen I;
         bool busy; float scaleWas = 1f; GUIStyle big, small, btn;
