@@ -108,6 +108,8 @@ Branch `coder1/m1v2-belts`, cut from `coder1/m1v2-patches` until the earlier job
 - [ ] Items draw in three distance tiers (near full; mid simple mesh, no shadow; far not drawn; distances are knobs), only for lines near the camera's view.
 - [ ] **Fog (director, 7 Dec):** the world is heavy fog and snow, so the far tier starts where the fog closes. One knob `fog_far_m` (start 60 [mine]) sets the fog and the far tier together, for items, buildings and enemies. Plain render fog, no new art.
 
+- [ ] **Build camera options (director, 7 Dec):** the grid is always square to the screen (no 45 degree turn; quarter turns only). The tilt is a knob `build_cam_pitch` with three presets on a key in the build view: straight down (90), steep (60), and the old tilt (35). Default 90 until the director has tried all three. The fog knob for the build view is separate from third person.
+
 **For all parts:** tests for each rule above; the old belt tests are updated, not deleted, unless they test one-lane behaviour. Target, measured by QA on the 20x map: one rules step under 4 ms, 60 frames a second.
 
 **Not in this job:** fast belts, filters, the research gate.

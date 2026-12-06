@@ -15,8 +15,8 @@ Director, Mon 7 Dec 2026 ~04:00: the whole world stays very foggy with hard snow
 **Decided by the director (~04:15):**
 1. Heated ground clears the air: OK, **but the fog must stay further out so the optimization is kept** → the clear distance grows with the factory only up to a hard cap (a knob).
 2. Raiders come out of the fog, sound is the warning: agreed.
-3. The build view gets thinner fog than third person: agreed. **Build view is straight down like Factorio, NOT 45 degrees** (he restated it; it is in job C1-1).
+3. The build view gets thinner fog than third person: agreed. Build camera: see the correction below.
 
-**Asked, the Lead's answer (not yet confirmed by him):** build view as Factorio-style sprites to zoom out further? Lead: no separate sprite art set; instead far zoom-out of the build view switches to the CRT map drawn from rules data, and you can build in it (as Factorio 2.0's remote view). One camera lock, straight down.
+**Confirmed ~04:30:** far zoom-out of the build view becomes the CRT map drawn from rules data, and you can build in it (as Factorio's remote view); no separate sprite art set; planned for the expedition milestone. **Build camera, corrected:** what he does not want is the 45 degree TURN (diagonal grid); the grid is square to the screen like Factorio. The TILT is open: he wants straight down and tilted as options to test later (knob `build_cam_pitch`, presets 90 / 60 / 35 on a key; in job C1-3 part 3).
 
 **How to apply:** the far draw tier in job C1-3 part 3 = the fog distance (knob `fog_far_m`). No new art in Milestone 1: fog is a render setting; the map waits for the expedition milestone. See [[factorio-scale-tech]].
