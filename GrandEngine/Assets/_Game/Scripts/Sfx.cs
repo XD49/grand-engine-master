@@ -21,6 +21,7 @@ namespace GrandEngine
             var go = new GameObject("Sfx"); Object.DontDestroyOnLoad(go);
             pool = new AudioSource[10];
             for (int i = 0; i < pool.Length; i++) { pool[i] = go.AddComponent<AudioSource>(); pool[i].playOnAwake = false; pool[i].spatialBlend = 0f; }
+            LoadFactorySet(); // Sound's FactorySet (snd_factory_set)
             perfect = Make(0.45f, (t, k) => Bell(t, 1046.5f, 7f) * 0.6f + Bell(t - 0.07f, 1568f, 6f) * 0.5f);
             clean = Make(0.18f, (t, k) => Sin(t, 330f) * Env(t, 18f) * 0.7f + Noise() * Env(t, 60f) * 0.25f);
             shortS = Make(0.22f, (t, k) => Sin(t, 110f - 60f * k) * Env(t, 14f) * 0.8f);
@@ -90,19 +91,20 @@ namespace GrandEngine
         public static void Bar()
         {
             if (Time.time - barT < 0.06f) return;
+            if (F(barF)) { barT = Time.time; barRun = 0; PlayF(barF, ref lastBar, SoundSet.Grp.Factory, 0.16f, 0.02f); return; } // FactorySet: no rising pitch, rotate
             barRun = Time.time - barT < 0.6f ? barRun + 1 : 0; barT = Time.time;
             Init(); Play(bar, 0.45f, 1f + 0.03f * Mathf.Min(barRun, 12) + Random.Range(-0.02f, 0.02f));
         }
         public static void Ignite() { Init(); Play(ignite, 0.8f); }
-        public static void Ship() { Init(); Play(ship, 0.8f); }
+        public static void Ship() { Init(); if (F(shipF)) { PlayF(shipF, ref lastShip, SoundSet.Grp.Factory, 0.32f, 0f); return; } Play(ship, 0.8f); }
         static void OnCue(Cue c)
         {
             switch (c) { case Cue.Boom: Boom(); break; case Cue.Craft: Craft(); break; case Cue.Stage: Stage(); break; }
         }
-        public static void Boom() { Init(); Play(boom, 1f); }
-        public static void Milestone() { Init(); Play(milestone, 0.8f); }
-        public static void Stage() { Init(); Play(stage, 0.9f); }
-        public static void Research() { Init(); Play(research, 0.7f); }
+        public static void Boom() { Init(); if (F(boomF)) { PlayF(boomF, ref lastBoom, SoundSet.Grp.Engine, 0.63f * SoundSet.StrikeGain * SoundSet.StrikeB, 0f); return; } Play(boom, 1f); }
+        public static void Milestone() { Init(); if (F(mileF)) { PlayF(mileF, ref lastMile, SoundSet.Grp.UI, 0.25f, 0f); return; } Play(milestone, 0.8f); }
+        public static void Stage() { Init(); if (F(stageF)) { PlayF(stageF, ref lastStage, SoundSet.Grp.UI, 0.32f, 0f); return; } Play(stage, 0.9f); }
+        public static void Research() { Init(); if (F(researchF)) { PlayF(researchF, ref lastResearch, SoundSet.Grp.UI, 0.20f, 0f); return; } Play(research, 0.7f); }
         public static void Place() { Init(); Play(place, 0.6f, Random.Range(0.95f, 1.05f)); }
         // a refused build (too cold): a dull clunk, the place sound pitched well down (placeholder until Sound makes one)
         public static void Deny() { Init(); Play(place, 0.55f, 0.5f); }
@@ -133,17 +135,24 @@ namespace GrandEngine
         }
         public static void BuildDeny() { Init(); var c = BuildA(3); if (c) PlayA(c, 1f); else Deny(); }
         public static void BuildRemove() { Init(); var c = BuildA(4); if (c) PlayA(c, Random.Range(0.98f, 1.02f)); else Place(); }
-        public static void Craft() { Init(); Play(craft, 0.5f, Random.Range(0.97f, 1.03f)); }
+        public static void Craft() { Init(); if (F(craftF)) { PlayF(craftF, ref lastCraft, SoundSet.Grp.Factory, 0.16f, 0f); return; } Play(craft, 0.5f, Random.Range(0.97f, 1.03f)); }
         // v8: a drill's klink (its own note), brighter on a twin; the surge's spark shower
         static float klinkT; static int klinkN;
         public static void Klink(float note, bool dbl)
         {
             if (Time.unscaledTime - klinkT > 0.1f) { klinkT = Time.unscaledTime; klinkN = 0; }
             if (++klinkN > 3 && !dbl) return; // never more than a few at once
-            Init(); Play(klink, dbl ? 0.5f : 0.22f, note * (dbl ? 1.5f : 1f));
+            Init();
+            if (dbl && F(twinF)) { PlayF(twinF, ref lastTwin, SoundSet.Grp.Factory, 0.25f, 0.03f); return; } // FactorySet: no note-per-ore pitch
+            if (!dbl && F(klinkF)) { PlayF(klinkF, ref lastKlink, SoundSet.Grp.Factory, 0.25f, 0.03f); return; }
+            Play(klink, dbl ? 0.5f : 0.22f, note * (dbl ? 1.5f : 1f));
             if (dbl) Play(klink, 0.35f, note * 2f);
         }
-        public static void Surge(bool deep) { Init(); Play(surge, 1f); Play(stage, 0.5f); if (deep) { Play(surge, 0.9f, 1.26f); Play(milestone, 0.8f); Play(boom, 0.4f); } }
+        public static void Surge(bool deep)
+        {
+            Init();
+            if (F(surgeF)) { PlayF(surgeF, ref lastSurge, SoundSet.Grp.Factory, 0.25f, 0f); if (deep && F(stageF)) PlayF(stageF, ref lastStage, SoundSet.Grp.UI, 0.16f, 0f); return; } // FactorySet: stage_lock beneath only on a deep surge
+            Play(surge, 1f); Play(stage, 0.5f); if (deep) { Play(surge, 0.9f, 1.26f); Play(milestone, 0.8f); Play(boom, 0.4f); } }
         // #25 set B (Sound's EngineSet, F8): baked near full scale, so these play at the README volumes
         // on the same scale as the ignition rumble (EngineVoice: 1.0 / CueLvl, no Sfx.Volume): gun 0.40, hit 0.25, die 0.32, pick 0.25.
         static AudioClip[] gunB, hitB, dieB, pickB; static bool loadedB;
@@ -201,7 +210,7 @@ namespace GrandEngine
             LoudLog.Track(s, g);
         }
         public static void Tick() { Init(); Play(tick, 0.5f, Random.Range(0.95f, 1.1f)); }
-        public static void Hurt() { Init(); Play(hurt, 0.8f); }
+        public static void Hurt() { Init(); if (F(hurtF)) { PlayF(hurtF, ref lastHurt, SoundSet.Grp.Combat, 0.40f, 0.03f); return; } Play(hurt, 0.8f); }
         // Knocker charge tell (Locked fight-knocker-charge-tell): Sound's clip, 0.6 s, three knocks at 0 / 0.2 / 0.4 s; play once at tell start.
         // Size B (the 5 m Knocker) swaps this to "Sfx_engine/knocker_charge_tell".
         public const string KnockerTellClip = "Sfx_engine/knocker_charge_tell_1p9m";
@@ -225,7 +234,7 @@ namespace GrandEngine
             s.clip = knockerTell; s.Play();
             LoudLog.Track(s, SoundSet.Grp.Combat);
         }
-        public static void Bite() { Init(); Play(bite, 0.35f, Random.Range(0.85f, 1.15f)); }
+        public static void Bite() { Init(); if (F(biteF)) { PlayF(biteF, ref lastBite, SoundSet.Grp.Combat, 0.25f, 0.05f); return; } Play(bite, 0.35f, Random.Range(0.85f, 1.15f)); } // FactorySet says 3D; Sfx has no position, so 2D for now
         public static void Squeal(bool big) { Init(); Play(squeal, big ? 0.8f : 0.5f, big ? 0.55f : Random.Range(0.9f, 1.2f)); }
         // Raid warning (Sound RaiderSet, DECIDED 12-03): replaces the retired horn Sfx.Alarm at every call site.
         // -6 dB (0.50), 3D on the raid side at the edge of the warm ground: spatialBlend 1, spread 0, no doppler, priority 0,
@@ -270,6 +279,33 @@ namespace GrandEngine
         }
         public static void Pick(float rise = 1f) { Init(); if (B(ref pickB)) { PlayB(Any(pickB), SoundSet.Grp.Factory, Ign * 0.25f, rise * Random.Range(0.97f, 1.03f)); return; } Play(pick, 1f, Random.Range(0.9f, 1.1f)); }
         public static void Cough() { Init(); Play(cough, 0.8f); }
-        public static void Chip() { Init(); Play(chip, 0.6f, Random.Range(0.85f, 1.15f)); } // each pick swing
+        public static void Chip() { Init(); if (F(chipF)) { PlayF(chipF, ref lastChip, SoundSet.Grp.Factory, 0.16f, 0.03f); return; } Play(chip, 0.6f, Random.Range(0.85f, 1.15f)); } // each pick swing
+        // Sound's FactorySet (ArtSource/Sound/FactorySet/README.md), behind snd_factory_set (1 = these takes, 0 = the old synth blips above).
+        // Noise and impacts, no musical note: rotate the variants (never the same twice), small pitch jitter only, README volumes on
+        // Sound's ladder like set B (GainB: the factory lift and the fight duck). Today's rate limits stay. ShiftSounds is not touched.
+        static AudioClip[] klinkF, twinF, surgeF, chipF, barF, shipF, craftF, researchF, mileF, stageF, boomF, hurtF, biteF;
+        static int lastKlink = -1, lastTwin = -1, lastSurge = -1, lastChip = -1, lastBar = -1, lastShip = -1, lastCraft = -1, lastResearch = -1, lastMile = -1, lastStage = -1, lastBoom = -1, lastHurt = -1, lastBite = -1;
+        public static bool FactorySetOn => Knobs.GetI("snd_factory_set", 1) == 1;
+        static AudioClip[] LoadF(params string[] names)
+        {
+            var l = new System.Collections.Generic.List<AudioClip>();
+            foreach (var n in names) { var c = Resources.Load<AudioClip>("Sfx/Factory/" + n); if (c) l.Add(c); }
+            return l.Count > 0 ? l.ToArray() : null;
+        }
+        static bool F(AudioClip[] set) => FactorySetOn && set != null; // loaded in Init; a missing file falls back to the old blip
+        static void LoadFactorySet()
+        {
+            klinkF = LoadF("ore_klink_01", "ore_klink_02", "ore_klink_03"); twinF = LoadF("ore_klink_twin"); surgeF = LoadF("ore_surge");
+            chipF = LoadF("pick_chip_01", "pick_chip_02", "pick_chip_03"); barF = LoadF("bar_drop_01", "bar_drop_02", "bar_drop_03");
+            shipF = LoadF("ship_load"); craftF = LoadF("craft_snip"); researchF = LoadF("research_relay"); mileF = LoadF("milestone_bolt");
+            stageF = LoadF("stage_lock"); boomF = LoadF("boom_big"); hurtF = LoadF("hurt_01", "hurt_02"); biteF = LoadF("bite_01", "bite_02");
+        }
+        static void PlayF(AudioClip[] set, ref int last, SoundSet.Grp g, float vol, float jitter)
+        {
+            int n = Random.Range(0, set.Length);
+            if (set.Length > 1 && n == last) n = (n + 1 + Random.Range(0, set.Length - 1)) % set.Length; // never the same twice in a row
+            last = n;
+            PlayB(set[n], g, vol, 1f + Random.Range(-jitter, jitter));
+        }
     }
 }
