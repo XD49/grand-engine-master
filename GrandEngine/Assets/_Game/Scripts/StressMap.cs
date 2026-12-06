@@ -12,15 +12,23 @@ namespace GrandEngine
     //   belt lane: 19 belts fed iron at the start, a drain belt at the end, 3 inserters pulling into chests
     // FeedDrain (call it every frame or step) tops every lane up, empties the drains and keeps every smelter and drill in coal,
     // so the new smelters work. It hands out no memory.
+    // M1 v2 C1-4: and 100 Ground Shafts a block (2,000 at size 20), in the two free rows along its top: they link into one
+    // network per row of blocks. The map's arms are set to need no heat (heat_need_arm 0 while it runs): this map measures the
+    // cost of the Shafts sitting there, not a heat balance, and its flow stays the one C1-3 measured.
     public sealed class StressMap
     {
         public const int ROWS = 25, LANE = 20, W = 62, H = ROWS * 3 + 2, GapX = 4, GapY = 4;
         public readonly List<BeltTile> belts = new List<BeltTile>(), feeds = new List<BeltTile>(), drains = new List<BeltTile>();
         public readonly List<Smelter> smelters = new List<Smelter>();
         public readonly List<BurnerDrill> drills = new List<BurnerDrill>();
+        public readonly List<GroundShaft> shafts = new List<GroundShaft>();
+        public const int ShaftsPerBlock = 100;
         public readonly List<Vector2Int> blocks = new List<Vector2Int>(); // each block's corner
         public int machines, chests, filled;
         public float size;
+        float armNeedWas = -1f;
+        // C1-4 review: the stress run is over: the arms' heat need goes back to what it was
+        public void End() { if (armNeedWas >= 0f) { Knobs.Set("heat_need_arm", armNeedWas); armNeedWas = -1f; } }
 
         // the size: "-stressSize N" on the command line, else the knob
         public static float Size()
@@ -33,6 +41,8 @@ namespace GrandEngine
         public static StressMap Build(float size)
         {
             var m = new StressMap { size = size };
+            m.armNeedWas = Knobs.Get("heat_need_arm", 1.3f);
+            Knobs.Set("heat_need_arm", 0f); // C1-4: see the note at the top; End() puts it back
             int n = Mathf.Max(1, Mathf.RoundToInt(size));
             // slots in a grid round the Engine, nearest first
             var slots = new List<Vector2Int>();
@@ -93,6 +103,8 @@ namespace GrandEngine
                         for (int q = 0; q < 3; q++) { int x = bx + 7 + q * 5; Inserter.Make(T(x, y + 1), 0); machines++; Chest.Make(T(x, y + 2)); chests++; }
                     }
                 }
+            // C1-4: the Ground Shafts, rows H - 2 and H - 1 (free: the chains end at row ROWS * 3 - 1)
+            for (int i = 0; i < ShaftsPerBlock; i++) shafts.Add(GroundShaft.Make(o + new Vector2Int(i % W, H - 2 + i / W)));
         }
 
         // every frame or step: iron into the lanes, the drains emptied, coal topped up (no memory handed out)
@@ -105,6 +117,6 @@ namespace GrandEngine
         }
 
         public Vector3 Middle => blocks.Count > 0 ? Grid.ToWorld(blocks[0] + new Vector2Int(W / 2, H / 2)) : Vector3.zero;
-        public string Head => $"STRESS size {size}: {blocks.Count} blocks, {belts.Count} belts, {machines} machines ({drills.Count} burner drills, {smelters.Count} smelters, {machines - drills.Count - smelters.Count} inserters), {chests} chests; {Grid.all.Count} buildings; {filled} items put on the belts";
+        public string Head => $"STRESS size {size}: {blocks.Count} blocks, {belts.Count} belts, {machines} machines ({drills.Count} burner drills, {smelters.Count} smelters, {machines - drills.Count - smelters.Count} inserters), {chests} chests, {shafts.Count} Ground Shafts; {Grid.all.Count} buildings; {filled} items put on the belts";
     }
 }

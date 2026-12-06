@@ -1,0 +1,13 @@
+side,offset
+# M1 v2 C1-4: the Tap places. side 0 north, 1 east, 2 south (the Engine's first side), 3 west; offset in tiles along the face
+# (left to right as you face the Engine). Only side 2 is open now (Heat.SideLocked); the bar shelf sits at -4..+4.
+2,-14
+2,-12
+2,-10
+2,-8
+2,-6
+2,6
+2,8
+2,10
+2,12
+2,14

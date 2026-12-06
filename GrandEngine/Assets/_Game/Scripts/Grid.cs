@@ -28,7 +28,7 @@ namespace GrandEngine
         public static void Clear()
         {
             OrePatches.Clear(); // M1 v2 C1-2
-            map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Views.Clear(); Belts.Reset(); Sim.Reset();
+            map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Views.Clear(); Belts.Reset(); Sim.Reset(); Heat.Reset();
             Chest.All.Clear(); Rack.All.Clear(); ComboArm.All.Clear(); Lab.All.Clear(); Turret.All.Clear(); Crossing.All.Clear(); // plain data: no OnDestroy drops them any more
         }
 
@@ -47,6 +47,7 @@ namespace GrandEngine
             if (b.id == 0) b.id = ++nextId;
             byId[b.id] = b;
             b.asleep = false; b.Touch(); // day 8: the neighbours may have something new to do
+            Heat.Added(b); // C1-4: a Shaft or Tap floods its network again; a user finds its network
         }
 
         public static void Unregister(Building b)
@@ -55,6 +56,7 @@ namespace GrandEngine
             all.Remove(b);
             Belts.Dirty(b);
             if (Get(b.id) == b) byId.Remove(b.id);
+            Heat.Removed(b); // C1-4
             b.Touch();
             b.Removed();
         }
@@ -114,7 +116,7 @@ namespace GrandEngine
         // Building state icons (UI hotbar icon set v1, section 3): the raw state this frame, 0 = none, 1 Damaged, 2 No power,
         // 3 No fuel, 4 No input, 5 Output full (the lowest number wins). StateIcons adds the 1.5 s grace.
         public virtual int RawState => BaseState;
-        protected int BaseState => wrecked ? 0 : hp >= 0 && HpFrac < 0.999f ? 1 : Power.Needs(this) && PowerNow < 0.5f ? 2 : 0;
+        protected int BaseState => wrecked ? 0 : hp >= 0 && HpFrac < 0.999f ? 1 : Heat.On ? (Heat.NoHeat(this) ? 2 : 0) : Power.Needs(this) && PowerNow < 0.5f ? 2 : 0; // C1-4: 2 = no heat (no network)
         // Rebuild day 9: this building's power (Power.At: 0 = none, 1 = normal, more = a hot burn), worked out at most once per sim tick
         // and read by the sim (speed), the views and the HUD, so they all agree within a tick. Outside play mode it is never cached.
         [System.NonSerialized] float power; [System.NonSerialized] long powerTick = -1;
@@ -135,6 +137,11 @@ namespace GrandEngine
             if (hp <= 0) { hp = -1; Fight.Broken++; Telemetry.Log("wrecked_by_gleaner", "kind", kind.ToString()); Ruin.Break(this); } // raid addendum B: gone, contents spill, a ghost stays
         }
         public Vector2Int[] foot; // explicit footprint (splitters); null = origin + size
+        // C1-4 heat as an amount: the network it is on (Heat.cs), its place in that network's user list, its need (heat_need_<kind>)
+        [System.NonSerialized] public Heat.Net heatNet; [System.NonSerialized] public int heatSlot = -1; [System.NonSerialized] public float heatNeed;
+        // C1-4 review: a node's links (live Shafts and Taps in reach, kept as they change), whether it sits in the ring, a flood mark,
+        // and the step it last asked for heat (so a rebuilt network carries its ask)
+        [System.NonSerialized] public List<Building> heatLinks; [System.NonSerialized] public bool heatRing; [System.NonSerialized] public int heatMark, heatAskAt = -1;
 
         public Vector2Int Front => origin + Grid.Dirs[dir];
         public Vector3 Centre => new Vector3(origin.x + (size.x - 1) * 0.5f, 0, origin.y + (size.y - 1) * 0.5f);
@@ -188,6 +195,7 @@ namespace GrandEngine
             if (wrecked) return;
             wrecked = true;
             OnWreck();
+            Heat.Changed(this); // C1-4: a wrecked Shaft links nothing, a wrecked Tap gives nothing
             Belts.Dirty(this); Touch(); // the look (charred, squashed) is the view's: View.Pose
         }
 
@@ -196,6 +204,7 @@ namespace GrandEngine
             if (!wrecked) return;
             wrecked = false; hp = -1; asleep = false;
             Belts.Dirty(this); Touch();
+            Heat.Changed(this); // C1-4
         }
 
         public long RepairCost => (long)Mathf.Ceil(GameState.UnitValue(kind) * Tune.WreckRepairShare); // phase 2: in bars

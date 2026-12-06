@@ -36,6 +36,7 @@ namespace GrandEngine
                 case Lab lab: if (!lab.Accepts(t)) return false; lab.Take(t, lab.origin); return true;
                 case Smelter sm: if (!sm.Accepts(t, false)) return false; sm.Take(t, sm.origin); return true; // M1 v2: by hand a slot takes a stack
                 case BurnerDrill bd: if (!bd.AcceptsFuel(t, false)) return false; bd.Take(t, bd.origin); return true; // M1 v2 C1-2: coal by hand
+                case IFuel f: if (!f.AcceptsFuel(t, false)) return false; b.Take(t, b.origin); return true; // C1-4: the Tap, the burner arm
                 case EngineDock { E: var e }:
                     if (!e.HandFeed(t, via == Via.Window)) return false; // the engine's own rule (HandAccepts: coal, ore, and mend parts; the HUD offers coal and ore)
                     if (via == Via.Hand && (t == OreType.Coal || Ore.Raw(t))) Tutorial.HandIn(t); return true; // c4-d3 review item 5: only a re-put of a hand-counted item is skipped
@@ -77,7 +78,7 @@ namespace GrandEngine
             if ((Via)c.dir == Via.Window) Telemetry.Log("window_put", "item", (c.a < 0 ? last : (OreType)c.a).ToString(), "n", n, "into", b.kind.ToString());
             var ok = Done(); ok.n = n; return ok; // C4 P3b: how many went in (the held pick keeps the rest)
         }
-        static bool Fits(Building b, OreType t, Via via = Via.Hand) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : b is Smelter sm ? sm.Accepts(t, false) : b is BurnerDrill bd ? bd.AcceptsFuel(t, false) : Building.EngineOf(b) is EngineCore e && e.HandAccepts(t, via == Via.Window);
+        static bool Fits(Building b, OreType t, Via via = Via.Hand) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : b is Smelter sm ? sm.Accepts(t, false) : b is BurnerDrill bd ? bd.AcceptsFuel(t, false) : b is IFuel f ? f.AcceptsFuel(t, false) : Building.EngineOf(b) is EngineCore e && e.HandAccepts(t, via == Via.Window);
         // C4 P3: what the split window's pack side may put into b (the engine: coal and raw ore, into either tray)
         public static bool PutFits(Building b, OreType t) => b is EngineDock ? (t == OreType.Coal || Ore.Raw(t)) && Fits(b, t, Via.Window) : Fits(b, t);
 

@@ -117,6 +117,7 @@ namespace GrandEngine
         static bool Keeps(Building b) => b is Wall || b is Chest || b is Rack || b is EngineDock; // storage, walls and the engine never stop
         public static float At(Building b)
         {
+            if (Heat.On) return Heat.At(b); // C1-4: heat as an amount (the network's share)
             if (!EngineCore.SmelterOn) return 1f; // M1 v2 C1-1: no ring and no dark: every building runs (heat comes with C1-4)
             if (Dark || Frozen) return Keeps(b) ? 1f : 0f; // one stop path: integrity 0 (coder-integrity-0) and the full freeze at zero
             if (Keeps(b)) return 1f;

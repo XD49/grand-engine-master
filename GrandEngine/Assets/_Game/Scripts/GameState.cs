@@ -109,14 +109,14 @@ namespace GrandEngine
     }
 
     public enum Upg { Capacity, Carry, Pick, Tolerance }
-    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill, Assembler, Rack, Arm, Inserter, Chest, Lab, Wall, Turret, Underground } // Underground: M1 v2 C1-3 (at the end: arrays by kind keep their order)
+    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill, Assembler, Rack, Arm, Inserter, Chest, Lab, Wall, Turret, Underground, Tap, Shaft, BurnerArm } // Underground: M1 v2 C1-3 (at the end: arrays by kind keep their order)
 
     public static class GameState
     {
         public static long Credits;
         public static int Runs, Meltdowns, Redlines;
         public static readonly int[] Level = new int[4];
-        public const int Kinds = 15;
+        public const int Kinds = 18; // C1-4: + Tap, Shaft (Ground Shaft), BurnerArm
         public static readonly int[] Stock = new int[Kinds];   // buildings in hand, by BKind
         public static readonly int[] Bought = new int[Kinds];
         public static int Catalysts;                       // carried by the engineer
@@ -168,7 +168,7 @@ namespace GrandEngine
         public static int BestPerMinute;
 
         public static readonly string[] UpgNames = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)" };
-        public static readonly string[] BNames = { "Belt x2", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Rack", "Combo arm", "Inserter", "Chest", "Lab", "Wall", "Gun turret", "Underground belt x2" };
+        public static readonly string[] BNames = { "Belt x2", "Splitter", "Smelter", "Forge", "Drill", "Big drill", "Assembler", "Rack", "Combo arm", "Inserter", "Chest", "Lab", "Wall", "Gun turret", "Underground belt x2", "Tap", "Ground shaft x2", "Burner arm" };
 
         // Smelter phase 2: the credit shop (UpgCost, BuildCost, BuyUpg, BuyBuild) is gone (no ships pay credits).
         // One placed unit is worth its recipe's bars (repairs).
