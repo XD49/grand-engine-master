@@ -17,6 +17,10 @@ namespace GrandEngine
     {
         public static bool Continuous => Knobs.GetI("smelt_on", 1) == 1;
         static float SK(string k, float d) => Knobs.Get(k, d);
+        // Systems M1 v02 section 5 (the COLD timer): Kindlers clinging to a player now. The fight sets it (Coder 2, M1-08 cling);
+        // while any cling holds, the timer drains x cling_cold_mult (it drinks the Engine's heat through you).
+        public static int Clings;
+        public static float ColdDrain => Clings > 0 ? SK("cling_cold_mult", 4f) : 1f;
 
         public SmeltStage Stage { get; private set; } = SmeltStage.Off;
         public float StagePct { get; private set; }      // 0..1 the smelt rate now (of 100% = the optimum)
@@ -206,8 +210,8 @@ namespace GrandEngine
             // Noise per minute: the heat while charged (x1.5 in the red); the floor is the Director's; shifts and bars add theirs
             float k = ChargeK;
             if (k > 0f) Noise(SK("smelt_noise_heat", 8f) * k * (InRed ? 1.5f : 1f) * dt / 60f);
-            // the stage clock runs whatever happens (empty trays, no coal)
-            StageLeft -= dt;
+            // the stage clock runs whatever happens (empty trays, no coal, a raid); Systems M1 v02 section 5: x4 under a Kindler cling
+            StageLeft -= dt * ColdDrain;
             if (StageLeft <= 0f)
             {
                 if (Stage == SmeltStage.Bonus) { StageGo(SmeltStage.Base, BaseFrac, SK("smelt_base_s", 300f)); Flash?.Invoke($"BONUS SPENT   base {Mathf.RoundToInt(BaseFrac * 100)}% for {Clock(StageLeft)}: ship again to keep it up", new Color(1f, 0.7f, 0.35f)); }

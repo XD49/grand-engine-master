@@ -189,7 +189,7 @@ namespace GrandEngine
             if (hAfter)
             {
                 hT += dt;
-                if (!(Knobs.GetI("cool_pause_in_raid", 1) != 0 && Fight.RaidLive)) hCoolT += dt;
+                if (!(Knobs.GetI("cool_pause_in_raid", 0) != 0 && Fight.RaidLive)) hCoolT += dt;
                 H = HeatAt(hShip, hT, hCoolT);
                 if (H <= 0f) { H = 0f; hAfter = false; }
             }

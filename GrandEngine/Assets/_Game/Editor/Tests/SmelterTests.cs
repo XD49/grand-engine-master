@@ -185,6 +185,26 @@ namespace GrandEngine.Tests
             finally { Cleanup(); }
         }
 
+        // Systems M1 v02 section 5: the COLD timer drains x cling_cold_mult while a Kindler clings, and x1 again after
+        [Test]
+        public void ColdTimer_ClingDrainsFaster()
+        {
+            try
+            {
+                var e = Engine();
+                e.Ignite();
+                Assert.IsTrue(e.Running);
+                float a = e.StageLeft; Run(1f); float plain = a - e.StageLeft;
+                EngineCore.Clings = 1;
+                a = e.StageLeft; Run(1f); float clung = a - e.StageLeft;
+                Assert.AreEqual(plain * Knobs.Get("cling_cold_mult", 4f), clung, 0.15f, "a cling drains the timer x4");
+                EngineCore.Clings = 0;
+                a = e.StageLeft; Run(1f);
+                Assert.AreEqual(plain, a - e.StageLeft, 0.1f, "the cling ends: x1 again");
+            }
+            finally { EngineCore.Clings = 0; Cleanup(); }
+        }
+
         // 12-06 UI bug fix: the smelter stays lit, so the burn HUD keys off "at the lever" (seated), not Running
         [Test]
         public void Hud_AtLeverOnly()

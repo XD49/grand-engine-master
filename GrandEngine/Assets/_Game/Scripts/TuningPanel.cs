@@ -132,7 +132,7 @@ namespace GrandEngine
                 float tx = Mathf.Min(e.CoolClock, tMax);
                 Fill(new Rect(g.x + g.width * tx / tMax, g.y, 2f * s, g.height), Color.white);
                 float left = e.ColdIn;
-                now = $"now: H {e.H:0}, cold in {Mathf.FloorToInt(left / 60f)}:{Mathf.FloorToInt(left % 60f):00}" + (Fight.RaidLive && Knobs.GetI("cool_pause_in_raid", 1) != 0 ? "  (raid: paused)" : "");
+                now = $"now: H {e.H:0}, cold in {Mathf.FloorToInt(left / 60f)}:{Mathf.FloorToInt(left % 60f):00}" + (Fight.RaidLive && Knobs.GetI("cool_pause_in_raid", 0) != 0 ? "  (raid: paused)" : "");
             }
             else if (e != null && e.Cold) now = "now: cold (H 0)";
             GUI.Label(new Rect(g.x, g.yMax + 4 * s, g.width, 20 * s), now + $"   base {b.ToString("0", ci)}", l);
