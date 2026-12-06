@@ -29,11 +29,27 @@ namespace GrandEngine
         public int Step(int a) => a <= 0 ? 0 : a * 3 > full * 2 ? 3 : a * 3 > full ? 2 : 1;
     }
 
+    // M1 v2 C1-2 review fix 1: the sim owns hand mining. The beat (hand_mine_per_s) fills per player in sim time and is spent
+    // one ore at a time, so no client frame rate can mine faster; the reach is the tile you stand on or the one you face
+    // (hand_mine_reach_m from you to the tile's centre), not the old 14 m building reach.
+    public static class HandMine
+    {
+        public static float Rate => Mathf.Max(0.01f, Knobs.Get("hand_mine_per_s", 0.5f));
+        public static float Reach => Knobs.Get("hand_mine_reach_m", 1.5f);
+        // how full this player's beat is (1 = one ore ready)
+        public static float Credit(int player) { var p = Players.Get(player); return Mathf.Min(1f, p.mineCredit + Mathf.Max(0f, Sim.Time - p.mineAt) * Rate); }
+        public static bool Ready(int player) => Credit(player) >= 1f - 1e-4f;
+        public static void Spend(int player) { var p = Players.Get(player); p.mineCredit = Credit(player) - 1f; p.mineAt = Sim.Time; }
+        public static bool InReach(Vector3 from, Vector2Int t) { var d = Grid.ToWorld(t) - from; d.y = 0; return d.magnitude <= Reach; }
+    }
+
     public static class OrePatches
     {
         public static readonly List<OrePatch> All = new List<OrePatch>();
         public static int OnForTest = -1; // tests: -1 = the knob, 0 = off, 1 = on (Knobs.Reload would wipe a Knobs.Set)
-        public static bool On => OnForTest >= 0 ? OnForTest == 1 : Knobs.GetI("ore_patches_on", 1) == 1;
+        // review fix 2: patches only with the Engine loop off; at engine_smelter_on 1 the old spots are used whatever
+        // ore_patches_on says (both on softlocked: no veins, no starter belts). Both knobs go in job DEL-1.
+        public static bool On => !EngineCore.SmelterOn && (OnForTest >= 0 ? OnForTest == 1 : Knobs.GetI("ore_patches_on", 1) == 1);
         public static readonly OreType[] Starting = { OreType.Iron, OreType.Copper, OreType.Coal, OreType.Stone };
 
         public static void Clear() => All.Clear();
@@ -73,13 +89,15 @@ namespace GrandEngine
         // ---------------- the seeded map ----------------
         // One patch per quarter round the Engine (so they spread), the quarter's angle and the distance drawn from the seed. Centres
         // ore_patch_min_m to ore_patch_max_m from the Engine's centre; a patch's box keeps ore_patch_engine_gap_m off the Engine's body
-        // and ore_patch_gap_m off the other patches. When the Engine is too big for a spot in that band, every 100 misses step the
-        // band out by 5 m (logged as ore_patch_pushed): the simplest rule that always ends.
+        // and ore_patch_gap_m off the other patches. The band starts at 30 m because the Engine's size forces it (review fix 3).
+        // Fallback only: when no spot in the band is free, every ore_patch_push_tries misses step the band out by ore_patch_push_m
+        // (logged as ore_patch_pushed), the simplest rule that always ends.
         public static List<OrePatch> Generate(int seed)
         {
             var rng = new System.Random(seed);
             int size = Mathf.Max(4, Knobs.GetI("ore_patch_size", 20)), amount = Mathf.Max(1, Knobs.GetI("ore_tile_amount", 300));
-            float dMin = Knobs.Get("ore_patch_min_m", 25f), dMax = Mathf.Max(dMin, Knobs.Get("ore_patch_max_m", 45f));
+            float dMin = Knobs.Get("ore_patch_min_m", 30f), dMax = Mathf.Max(dMin, Knobs.Get("ore_patch_max_m", 55f));
+            int pushTries = Mathf.Max(1, Knobs.GetI("ore_patch_push_tries", 100)); float pushM = Knobs.Get("ore_patch_push_m", 5f);
             float body = EngineCore.Half + Knobs.Get("ore_patch_engine_gap_m", 2f), gap = Knobs.Get("ore_patch_gap_m", 3f);
             float ragged = Mathf.Clamp(Knobs.Get("ore_patch_ragged", 0.18f), 0f, 0.45f);
             var list = new List<OrePatch>();
@@ -87,14 +105,14 @@ namespace GrandEngine
             for (int k = 0; k < Starting.Length; k++)
             {
                 var c = Vector2Int.zero; int tries = 0;
-                for (; tries < 1000; tries++)
+                for (; tries < pushTries * 10; tries++)
                 {
                     float a = (a0 + k * 90f + ((float)rng.NextDouble() * 2f - 1f) * 35f) * Mathf.Deg2Rad;
-                    float d = Mathf.Lerp(dMin, dMax, (float)rng.NextDouble()) + tries / 100 * 5f;
+                    float d = Mathf.Lerp(dMin, dMax, (float)rng.NextDouble()) + tries / pushTries * pushM;
                     c = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(a) * d), Mathf.RoundToInt(Mathf.Sin(a) * d));
                     if (Free(c, size, body, gap, list)) break;
                 }
-                if (tries >= 100) Telemetry.Log("ore_patch_pushed", "type", Starting[k].ToString(), "tries", tries);
+                if (tries >= pushTries) Telemetry.Log("ore_patch_pushed", "type", Starting[k].ToString(), "tries", tries);
                 list.Add(Shape(Starting[k], c, size, amount, ragged, rng));
             }
             return list;

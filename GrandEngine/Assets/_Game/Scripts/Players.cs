@@ -15,6 +15,7 @@ namespace GrandEngine
         public int spilled;       // how many items the last down spilled (for the flash)
         public int life;          // +1 on every respawn: the view moves the body to the pod when it changes
         public float coldTaken;   // hp lost to the cold this stretch (logged as cold_hurt when the stretch ends)
+        public float mineCredit = 1f, mineAt; // M1 v2 C1-2 review: the hand-mining beat (HandMine), in sim time
         public bool Dead => deadT > 0;
     }
 

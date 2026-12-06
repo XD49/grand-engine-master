@@ -177,16 +177,17 @@ namespace GrandEngine
             return Done();
         }
 
-        // M1 v2 C1-2: one ore off a patch tile (Engineer sends one per hand_mine_per_s beat); not under a building
+        // M1 v2 C1-2: one ore off a patch tile; not under a building. The sim keeps the beat and the reach (HandMine)
         static CmdResult MineTile(Cmd c, Engineer en)
         {
             var p = OrePatches.At(c.tile, out _);
             if (p == null) return No("no ore here");
             if (Grid.At(c.tile) != null) return No("a building stands on it");
             if (!Tutorial.CanMine) return No("not yet");
-            var d0 = Grid.ToWorld(c.tile) - en.transform.position; d0.y = 0;
-            if (d0.magnitude > Tune.Reach) return No("Too far: walk closer");
+            if (!HandMine.InReach(en.transform.position, c.tile)) return No("Too far: stand on it or face it"); // review fix 1
             if (Pack.Room(p.type, en, 0, null) <= 0) return No("Pack full");
+            if (!HandMine.Ready(c.player)) return No("too soon"); // review fix 1: the sim's beat, hand_mine_per_s
+            HandMine.Spend(c.player);
             OrePatches.Mine(c.tile, out var o);
             en.Add(o); Tutorial.Ev("mined", o.ToString()); Telemetry.HandMined++;
             return Done();

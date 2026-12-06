@@ -102,7 +102,7 @@ namespace GrandEngine
     // grey box: a 2 x 2 frame, a tower with a spinning head in the colour of the ore it mines, an orange lip over the out tile
     public class BurnerDrillView : View
     {
-        Transform head; Material headMat; OreType? shown; bool first = true;
+        Transform head; Renderer headR; OreType? shown; bool first = true;
         BurnerDrill D => (BurnerDrill)b;
         protected override void Build()
         {
@@ -111,14 +111,14 @@ namespace GrandEngine
             Prim.Box("Firebox", transform, new Vector3(0.5f, 0.35f, 0.3f), new Vector3(0.45f, 0.25f, -0.85f), new Color(0.3f, 0.2f, 0.16f));
             Prim.Box("Out", transform, new Vector3(0.4f, 0.25f, 0.2f), new Vector3(-0.5f, 0.15f, 0.95f), new Color(1f, 0.42f, 0.1f), false); // over the out tile (front-left)
             var h = Prim.Shape(PrimitiveType.Cylinder, "Head", transform, new Vector3(0.6f, 0.15f, 0.6f), new Vector3(0, 1.2f, 0), Color.gray);
-            head = h.transform; headMat = h.GetComponent<Renderer>().material;
+            head = h.transform; headR = h.GetComponent<Renderer>(); // shared material per colour (no copy in edit mode)
         }
         protected override void Draw(float dt)
         {
             var d = D;
             if (d.Running && !d.wrecked) head.Rotate(0, 360f * dt, 0);
             var m = d.Mining;
-            if (first || m != shown) { first = false; shown = m; headMat.color = m.HasValue ? Ore.Color(m.Value) : Color.gray; }
+            if (first || m != shown) { first = false; shown = m; headR.sharedMaterial = Prim.Mat(m.HasValue ? Ore.Color(m.Value) : Color.gray); }
         }
     }
 }
