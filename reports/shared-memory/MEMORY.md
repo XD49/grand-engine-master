@@ -73,3 +73,4 @@
 - [Storyline v07 = spine](storyline-v07-spine.md) — 12-06 14:00 director approved v07 as the one story spine + all 13 Lead calls; next pass = milestone alignment
 - [Shared home PC](home-pc-shared-background.md) — when Arm uses the PC, chats keep working quietly in the background (no bot runs, no sound, no heavy CPU); never park everyone without telling the director
 - [Ultimate Board Sheet](ultimate-board-sheet.md) — 12-06: every GE card also goes into the director's Google Sheet; read answers on both, first wins; morning checks 10:00
+- [Direction rethink 12-06](direction-rethink-12-06.md) — 21:30: director doubts the Engine-as-smelter and our tech tree; wants Factorio factory + Helldivers expeditions; ALL DEPTS ON HOLD, not decided
