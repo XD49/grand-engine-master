@@ -1,0 +1,6 @@
+start: AtLever True, Fight.On False, pos (0.94, 3.98, -22.73), engine Idle, NeedsCrank False
+facing engine dot 1.00
+crank#1 at 0s: 40 taps, running True, state Burning, stalls 0, AtLever True
+END drill running True bar 26.5% stalls 0 cranks 1 catches 1
+errors 0
+<claude-code-hint v="1" type="plugin" value="unity@claude-plugins-official" />
