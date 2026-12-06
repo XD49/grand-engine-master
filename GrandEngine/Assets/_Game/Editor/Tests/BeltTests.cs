@@ -71,7 +71,7 @@ namespace GrandEngine.Tests
         [Test]
         public void AFullBelt_Carries_SpeedOverGap_AtAnyTickRate()
         {
-            foreach (float hz in new[] { 20f, 60f, 7f })
+            foreach (float hz in new[] { 20f, 60f, 9f }) // the feeder puts one item a tick: the slowest rate must still be over 7.5 a second (was 7 Hz)
             {
                 Grid.Clear(); foreach (var g in objs) if (g) Object.DestroyImmediate(g); objs.Clear();
                 var row = new List<BeltTile>();
@@ -116,9 +116,9 @@ namespace GrandEngine.Tests
             var from = row[0].origin + Vector2Int.left;
             for (int i = 0; i < 20 * 6; i++) { if (row[0].CanTake(OreType.Iron, from)) row[0].Take(OreType.Iron, from); TickAll(0.05f); }
             Assert.Greater(ch.items.Count, 0, "the inserter took items off the middle of the line");
-            int total = OnBelts() + ch.items.Count;
+            int total = OnBelts() + ch.items.Count + (ins.Hand == null ? 0 : 1); // the item in the inserter's hand counts too
             for (int i = 0; i < 20 * 2; i++) TickAll(0.05f);
-            Assert.AreEqual(total, OnBelts() + ch.items.Count, "nothing made or lost");
+            Assert.AreEqual(total, OnBelts() + ch.items.Count + (ins.Hand == null ? 0 : 1), "nothing made or lost");
 
             row[3].Wreck();
             Belts.Ensure();

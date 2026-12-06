@@ -181,6 +181,7 @@ namespace GrandEngine.Tests
         public void AMovingLine_CostsByItsMovingRuns_NotItsItems()
         {
             var row = Row(0, 0, 20);
+            Belts.Ensure(); // C1-3 part 3: the lines are built on demand
             var l = row[0].line; var end = row[19];
             // a free-flowing full line: a few gaps a tick, however many items it carries
             for (int k = 0; k < 400; k++) { Feed(row[0], OreType.Iron, 0); Feed(row[0], OreType.Iron, 1); Tick(1); end.Drain(); }

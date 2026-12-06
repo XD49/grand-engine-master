@@ -167,9 +167,8 @@ namespace GrandEngine.Tests
         [Test]
         public void TheViewPass_SkipsViewsOutOfSight_AndAsleepOnesMostFrames()
         {
-            var nearC = Chest.Make(P(0, 0)); var farC = Chest.Make(P(200, 0));
-            objs.Add(Views.Spawn<ChestView>(nearC, "near chest", Grid.ToWorld(nearC.origin)).gameObject);
-            objs.Add(Views.Spawn<ChestView>(farC, "far chest", Grid.ToWorld(farC.origin)).gameObject);
+            var nearC = Chest.Make(P(0, 0)); var farC = Chest.Make(P(200, 0)); // Make spawns each its view
+            Assert.IsNotNull(Views.Get(nearC.id)); Assert.IsNotNull(Views.Get(farC.id));
             ViewCull.SetForTest(Grid.ToWorld(nearC.origin), 60f);
             nearC.asleep = false;
             Views.DrawAll(0.02f);

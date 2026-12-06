@@ -327,7 +327,7 @@ namespace GrandEngine
                     list.Add(((p - ln.start[ti]) / Mathf.Max(1e-6f, ln.TileLen(ti)), ln.side, ln.t[k], ln.Moved(k)));
                 }
             }
-            foreach (var tile in l.tiles) if (Building.Live(tile)) tile.line = null;
+            foreach (var tile in l.tiles) if (tile.line == l) tile.line = null; // C1-3 part 3: a removed tile too (else it keeps a dead line)
         }
 
         // chain `tiles` (in Grid order) into new lines: from every head, then whatever is left is a loop (start it anywhere)
