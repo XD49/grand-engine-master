@@ -106,6 +106,7 @@ Branch `coder1/m1v2-belts`, cut from `coder1/m1v2-patches` until the earlier job
 - [ ] Placing or removing a belt rebuilds only the lines it touches.
 - [ ] Belt tiles draw in instanced batches, not one object each; one central view pass handles awake, on-screen machines.
 - [ ] Items draw in three distance tiers (near full; mid simple mesh, no shadow; far not drawn; distances are knobs), only for lines near the camera's view.
+- [ ] **Fog (director, 7 Dec):** the world is heavy fog and snow, so the far tier starts where the fog closes. One knob `fog_far_m` (start 60 [mine]) sets the fog and the far tier together, for items, buildings and enemies. Plain render fog, no new art.
 
 **For all parts:** tests for each rule above; the old belt tests are updated, not deleted, unless they test one-lane behaviour. Target, measured by QA on the 20x map: one rules step under 4 ms, 60 frames a second.
 

@@ -40,7 +40,7 @@ See `reports/Lead - Milestone 1 v2.md`. Jobs and done lists: `reports/Lead - M1 
 See `reports/Studio - Locked.md`, section "Direction v2" at the top.
 
 ## 7. Parked (designed, not in work)
-Tiers 3 to 5 in detail; the story pass and ending; the concept art of the Tap fire; the swarm train bench; rail; the enemy ecosystem rule book rewrite under the hijack story; the two open sound cards.
+The CRT-style world map (director, 7 Dec: the full view of the factory comes from a map, as in Factorio, since fog limits what you see); Tiers 3 to 5 in detail; the story pass and ending; the concept art of the Tap fire; the swarm train bench; rail; the enemy ecosystem rule book rewrite under the hijack story; the two open sound cards.
 
 ## 8. Work rules
 - Read this first; every brief names its item here.
