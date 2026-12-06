@@ -166,6 +166,25 @@ namespace GrandEngine.Tests
             finally { Grid.Clear(); Cleanup(); }
         }
 
+        // lean HUD (12-06): the ring is ice "COLD" before the first light, yellow with the hot time once lit; nothing starves while dark
+        [Test]
+        public void Hud_RingStates()
+        {
+            try
+            {
+                var e = Engine();
+                Assert.AreEqual(2, Hud.RingState(e), "never lit: cold ice");
+                Assert.AreEqual(0, Hud.Starving(e, out _), "not running: no starving icon");
+                e.Ignite();
+                Assert.IsTrue(e.Running);
+                Assert.AreEqual(0, Hud.RingState(e), "lit at base: normal yellow");
+                Hud.RingTime(e, out float left, out float arc);
+                Assert.Greater(left, 0f, "lit: the ring shows the hot time");
+                Assert.That(arc, Is.InRange(0f, 1f));
+            }
+            finally { Cleanup(); }
+        }
+
         // 12-06 UI bug fix: the smelter stays lit, so the burn HUD keys off "at the lever" (seated), not Running
         [Test]
         public void Hud_AtLeverOnly()

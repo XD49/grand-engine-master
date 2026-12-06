@@ -11,6 +11,37 @@ namespace GrandEngine
         static readonly Color CBrass = Hex(0xD8A24A), CBone = Hex(0xE6DDC8), CHaze = Hex(0x3A3F46), CSteelLo = Hex(0x4C4F57),
             CSteelHi = Hex(0x8E9199), CHeat = Hex(0xFFD98A), CCold = Hex(0x9CC8F0), CDanger = Hex(0xE8553C), CEmber = Hex(0xFF7A26),
             CTopBlue = Hex(0x6FA8DC), CDebug = Hex(0x9FE8A0);
+        // lean HUD ring (UI spec 12-06): normal yellow, bonus red, cold ice blue with a white frost rim; starving low amber
+        static readonly Color CAccent = Hex(0xF2B226), CRingText = Hex(0xF0C878), CRingBonus = Hex(0xDC3C2D), CRingIce = Hex(0x78B4EB),
+            CRingFrost = Hex(0xF0F6FF), CStarveLow = Hex(0xF29A26);
+        // 0 normal (lit), 1 bonus phase (red first), 2 cold (ice). Priority bonus > cold > normal.
+        public static int RingState(EngineCore e)
+        {
+            if (e == null) return 2;
+            if (e.Running && EngineCore.Continuous && e.Stage == SmeltStage.Bonus) return 1;
+            if (!e.Running && (!e.EverLit || e.Cold || e.NeedsCrank || e.ColdIn <= 0f || e.ColdIn >= 999f)) return 2;
+            return 0;
+        }
+        // the hot time on the ring (-1 = no clock, show "LIT") and the arc fraction (-1 = none)
+        public static void RingTime(EngineCore e, out float left, out float arc)
+        {
+            left = -1f; arc = -1f;
+            if (e.Running && EngineCore.Continuous) { left = e.StageLeft; arc = e.StageLen > 0f ? Mathf.Clamp01(e.StageLeft / e.StageLen) : 1f; }
+            else if (e.Running) arc = 1f;
+            else { left = e.ColdIn; arc = Mathf.Clamp01(e.ColdIn / Mathf.Max(1f, EngineCore.OnTime)); }
+        }
+        // the starving icon: 0 none, 1 low (amber), 2 out (red); coal = the fuel (else the ore)
+        public static int Starving(EngineCore e, out bool coal)
+        {
+            coal = true;
+            if (e == null || !e.Running) return 0;
+            if (e.Count == 0) return 2;
+            bool ore = GameState.Hopper > 0;
+            if (ore && e.ForgeIn == 0) { coal = false; return 2; }
+            if (e.StarveIn < Knobs.Get("hud_coal_low_s", 30f)) return 1;
+            if (ore && e.ForgeIn < GameState.Hopper * Knobs.Get("hud_ore_low", 0.25f)) { coal = false; return 1; }
+            return 0;
+        }
         static Color Hex(int h, float a = 1f) => new Color(((h >> 16) & 255) / 255f, ((h >> 8) & 255) / 255f, (h & 255) / 255f, a);
         static Color A(Color c, float a) { c.a = a; return c; }
 
@@ -51,7 +82,8 @@ namespace GrandEngine
             var en = Engineer.I;
             if (!warnedSeal && en && en.Hint.StartsWith("Hold E: Pry open")) { warnedSeal = true; ShowHint("If you go down while the seal is open, it fails."); }
             AltUpdate(dt);
-            if (en) CarryUpdate(en, Power.Level < 1f || Power.Blackout > 0, dt);
+            if (en) CarryUpdate(en, Power.Blackout > 0, dt);
+            if (e && e.EverLit && Power.Level < 1f) OnceHint("power_half", "Machines run at half speed while the engine is cold");
         }
 
         // L4 hint under the objective: 1.5 s + 0.3 s per word, at least 3 s
@@ -114,7 +146,7 @@ namespace GrandEngine
         {
             if (EngineCore.I.AtLever) { BurnHint(s); return; } // the burn instrument owns the top centre: only the hint shows (12-06: only at the lever)
             var sh = Shift.I;
-            string line; float bar = -1f; bool breach = Fight.Breaching;
+            string line, barNum = null; float bar = -1f; bool breach = Fight.Breaching;
             if (breach)
             {
                 string side = Fight.SideName(Fight.BreachSide);
@@ -123,20 +155,22 @@ namespace GrandEngine
             }
             else if (Power.Dark) line = "The engine is dark: hand-feed it parts, then ship to mend it"; // Locked coder-integrity-0: one line
             else if (Tutorial.Active) { string r = Tutorial.Shown13; line = r != "" ? r : Tutorial.Line; }
-            else line = sh ? $"Wake engine stage {sh.index + 2}: smelt {sh.quota:N0} bars" : "";
+            else if (sh) { line = $"Stage {sh.index + 2}"; bar = Mathf.Clamp01(sh.Progress); barNum = $"{sh.quota:N0}"; } // lean HUD 12-06: "Stage 2" + bar + "2,000"
+            else line = "";
             float a = Fight.On && !breach ? 0.55f : 1f;
             float x = 40 * s, y = 36 * s;
             if (!string.IsNullOrEmpty(line))
             {
                 var st = Txt(30, A(CBone, a), true); st.wordWrap = true; st.clipping = TextClipping.Clip;
                 float h = st.CalcHeight(new GUIContent(line), 760 * s);
-                Fill(new Rect(x - 18 * s, y + 8 * s, 6 * s, 20 * s), A(CBrass, a)); // the brass tick
+                Fill(new Rect(x - 18 * s, y + 8 * s, 6 * s, 20 * s), A(CAccent, a)); // the accent tick (#F2B226)
                 Shadowed(new Rect(x, y, 760 * s, h), line, st);
                 y += Mathf.Max(36 * s, h);
                 if (bar >= 0f)
                 {
                     var tr = new Rect(x, y + 2 * s, 300 * s, 10 * s);
-                    Fill(tr, CSteelLo); Fill(new Rect(tr.x, tr.y, tr.width * Mathf.Clamp01(bar), tr.height), CBrass);
+                    Fill(tr, CSteelLo); Fill(new Rect(tr.x, tr.y, tr.width * Mathf.Clamp01(bar), tr.height), A(CAccent, a));
+                    if (barNum != null) Shadowed(new Rect(tr.xMax + 12 * s, tr.y - 8 * s, 120 * s, 26 * s), barNum, Txt(20, A(CBone, a), true));
                     y += 16 * s;
                 }
             }
@@ -177,7 +211,7 @@ namespace GrandEngine
         void EngineCorner(EngineCore e, float s, float W)
         {
             EnsureTex(-1f); // shared textures only; the dial belongs to BurnUI
-            var c = new Vector2(W - 132 * s, 116 * s); float R = 90 * s;
+            float R = (Fight.On ? 60 : 90) * s; var c = new Vector2(W - 42 * s - R, 26 * s + R); // lean HUD: a small ring in a fight
             uiRects.Add(new Rect(c.x - R, c.y - R, 2 * R, 2 * R));
             // the Noise ring: 24 dashes, lit as Noise climbs; glows at full
             float noise = Mathf.Clamp01(Fight.Attention / 100f);
@@ -190,16 +224,40 @@ namespace GrandEngine
                 float d = 5 * s;
                 GUI.color = col; GUI.DrawTexture(new Rect(p.x - d / 2, p.y - d / 2, d, d), roundTex); GUI.color = Color.white;
             }
-            GUI.color = A(CSteelHi, 0.5f); GUI.DrawTexture(new Rect(c.x - R, c.y - R, 2 * R, 2 * R), roundTex);
+            // lean HUD (approved 12-06): one word when cold, the hot time + an arc when lit. Colour: bonus red > cold ice > normal yellow
+            int ring = RingState(e);
+            Color arcC = ring == 1 ? CRingBonus : CAccent, txtC = ring == 1 ? CRingBonus : ring == 2 ? CRingIce : CRingText;
+            GUI.color = ring == 2 ? A(CRingFrost, 0.9f) : A(CSteelHi, 0.5f); GUI.DrawTexture(new Rect(c.x - R, c.y - R, 2 * R, 2 * R), roundTex);
             GUI.color = A(CHaze, 0.9f); GUI.DrawTexture(new Rect(c.x - R + 2 * s, c.y - R + 2 * s, 2 * R - 4 * s, 2 * R - 4 * s), roundTex); GUI.color = Color.white;
-            float t = e.Running || !e.EverLit || e.Cold ? 0f : e.ColdIn; // heat carry-over step 1: the real time until H reaches 0 (was the 20 s keep-hot window)
-            string big = e.Running ? "LIT" : t > 0 ? $"{(int)t / 60}:{(int)t % 60:00}" : "COLD";
-            string sub = e.Running ? "burning" : t > 0 ? "until cold" : $"coal {e.Count}";
-            GUI.Label(new Rect(c.x - R, c.y - 30 * s, 2 * R, 46 * s), big, Txt(40, t > 0 || e.Running ? CHeat : CCold, true, TextAnchor.MiddleCenter));
-            GUI.Label(new Rect(c.x - R, c.y + 16 * s, 2 * R, 22 * s), sub, Txt(16, CBone, false, TextAnchor.MiddleCenter));
+            string big = "COLD"; float arc = ring == 2 ? 1f : -1f;
+            if (ring != 2) { RingTime(e, out float left, out arc); big = left >= 0f ? EngineCore.Clock(left) : "LIT"; }
+            if (arc >= 0f)
+            {
+                const int N = 60; float ar = R - 10 * s, d = 4 * s;
+                for (int i = 0; i < N; i++)
+                {
+                    float ang = (i / (float)N) * Mathf.PI * 2f - Mathf.PI * 0.5f;
+                    var p = c + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * ar;
+                    GUI.color = ring == 2 ? A(CRingIce, 0.7f) : i < Mathf.RoundToInt(arc * N) ? arcC : A(CSteelLo, 0.7f);
+                    GUI.DrawTexture(new Rect(p.x - d / 2, p.y - d / 2, d, d), roundTex);
+                }
+                GUI.color = Color.white;
+            }
+            float k = R / (90 * s);
+            GUI.Label(new Rect(c.x - R, c.y - 24 * s * k, 2 * R, 46 * s * k), big, Txt(40 * k, txtC, true, TextAnchor.MiddleCenter));
+            int starve = Starving(e, out bool coal); // one icon, no words: low = amber, out = red; both pulse
+            if (starve > 0)
+            {
+                float pulse = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * (starve == 2 ? 6f : 3.5f)));
+                var ic = new Rect(c.x - 14 * s * k, c.y + R * 0.38f, 28 * s * k, 28 * s * k);
+                var tx = StateIcons.Tex(coal ? 3 : 4); // NoFuel / NoInput
+                GUI.color = A(starve == 2 ? CRingBonus : CStarveLow, pulse);
+                if (tx) GUI.DrawTexture(ic, tx, ScaleMode.ScaleToFit, true); else GUI.DrawTexture(ic, roundTex);
+                GUI.color = Color.white;
+            }
 
             // the trays plate: fuel, ore, bars, stage goal. In fight mode the rows fold into the gauge.
-            if (Fight.On) return;
+            if (Fight.On || traysK < 0.5f) return; // lean HUD: the trays plate only while Alt is held
             var sh = Shift.I;
             var pr = Plate(new Rect(W - 580 * s, 38 * s, 338 * s, 4 * 30 * s + 16 * s));
             float y = pr.y + 8 * s;
@@ -228,7 +286,7 @@ namespace GrandEngine
         void CarryPlate(Engineer en, float s, float W, float H)
         {
             if (Fight.On || EngineCore.I.AtLever || en.hp < Fight.DiverHp || en.Dead) return; // the health plate takes the corner
-            bool pw = Power.Level < 1f || Power.Blackout > 0;
+            bool pw = Power.Blackout > 0; // lean HUD: POWER x0.5 cut (the COLD ring says it; a once-hint the first time)
             float k = carryK; if (k <= 0.01f) return; // ui-carry-autohide A: shows only when it matters (CarryUpdate)
             float bottom = W / 2 - 376 * s < 340 * s ? 990 * s : H - 8 * s; // 5:4: lift above the slot row
             float h = pw ? 96 * s : 52 * s;
