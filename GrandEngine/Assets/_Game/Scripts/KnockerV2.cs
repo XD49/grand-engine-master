@@ -101,6 +101,7 @@ namespace GrandEngine
         public Vector3 SurfacePoint(Vector3 dir) { var d = Flat(dir); if (d.sqrMagnitude < 0.0001f) d = -Fwd; return pos - d.normalized * 1.25f * S + Vector3.up * 1.9f * S; }
 
         // returns false for a bounce (no damage)
+        public static bool GunShot; // set by Fight.HostShoot: the gun's bounce sound is played by the view (hit sounds v02)
         public bool HitV2(float dmg, Vector3 dir, Vector3 at) => HitV2(dmg, dir, at, false, default);
         // byTurret: a turret round from "shooter" (it charges that turret, never you)
         public bool HitV2(float dmg, Vector3 dir, Vector3 at, bool byTurret, Vector3 shooter)
@@ -126,7 +127,7 @@ namespace GrandEngine
             Telemetry.Log("knocker_zone_hit", "zone", ZoneNames[z], "dmg", dd, "bounce", bounce);
             Provoke(true);
             V2Provoked(byTurret, shooter);
-            if (bounce) { Sfx.Chip(); return false; } // the ping: it must sound useless
+            if (bounce) { if (!GunShot) Sfx.Chip(); return false; } // the ping: it must sound useless (the gun's bounce sound is the view's: Fight.ShowShot)
             view.Flash();
             if (z == ZShin)
             {
