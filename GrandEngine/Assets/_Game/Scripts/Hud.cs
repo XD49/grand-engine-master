@@ -26,7 +26,7 @@ namespace GrandEngine
 
         void Start()
         {
-            System.Action<string, Color> f = (s, c) => { flash = s; flashColor = c; flashT = 2.6f; };
+            System.Action<string, Color> f = (s, c) => { flash = s; flashColor = c; flashT = IsLeanFlash(s) ? LeanFlashS : 2.6f; };
             EngineCore.I.Flash = f;
             Cmds.OnResult += OnCmd;
             EngineCore.I.OnBar = p => AddFloat(p); // v7.3: the quota counts smelted bars (the count is EngineCore's now, recode sign-off)
@@ -99,15 +99,16 @@ namespace GrandEngine
             float W = Screen.width, H = Screen.height;
 
             // ---- HUD v1 (ui-hud-v1 = A): four corners; the old numbers live behind F12
+            bool revScreen = RevScreen.On; // UI revving screen v01: in the REV view it replaces the burn panel and the smelt line
+            EdgeFrost(W, H); // lean HUD: frozen = frost on the screen edges, under everything else
             Objective(s, W);
-            EngineCorner(e, s, W);
+            if (!revScreen) EngineCorner(e, s, W); // lean HUD: the revving screen hides the whole lean HUD (its gauges do the ring's job)
             if (DebugOn) DebugBlock(e, en, sh, s, W);
             PileLabels(s);
             StateIconPass(s); // building state icons (Art ICO_State v01)
             AltLabels(s);     // hold Alt: what is inside everything
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
-            bool revScreen = RevScreen.On; // UI revving screen v01: in the REV view it replaces the burn panel and the smelt line
             if (e.Running && (!EngineCore.Continuous || Engineer.Seated) && !revScreen) BurnUI(e, en, s, W, H); // smelter: the rev panel only while stepped in
             if (EngineCore.Continuous && e.EverLit && e.AtLever && !revScreen) SmeltLine(e, s, W, H); // lean HUD: only at the lever (the revving screen is UI's, untouched); walking, the ring has the hot time
             CrankBar(e, en, s, W, H); // lean HUD 4a/4b: the spin bar + pips while cold at the lever
@@ -155,7 +156,8 @@ namespace GrandEngine
                 GUI.Label(new Rect(0, H * 0.4f + 60 * s - (1.6f - popT) * 30 * s, W, 34 * s), popSub, st2);
             }
 
-            if (flashT > 0)
+            if (flashT > 0 && IsLeanFlash(flash)) LeanFlash(flash, flashColor, flashT, W, H); // lean HUD: two words, 52 px at 29 % height
+            else if (flashT > 0)
             {
                 var c = flashColor; c.a = Mathf.Clamp01(flashT);
                 var st = GS(big); st.normal.textColor = c;
