@@ -26,7 +26,7 @@ namespace GrandEngine
 
         void Start()
         {
-            System.Action<string, Color> f = (s, c) => { flash = s; flashColor = c; flashT = 2.6f; };
+            System.Action<string, Color> f = (s, c) => { if (IsLeanFlash(s) && (TitleUp || Tutorial.OwnsFlash(s))) return; /* the step title is that flash */ flash = s; flashColor = c; flashT = IsLeanFlash(s) ? LeanFlashS : 2.6f; };
             EngineCore.I.Flash = f;
             Cmds.OnResult += OnCmd;
             EngineCore.I.OnBar = p => AddFloat(p); // v7.3: the quota counts smelted bars (the count is EngineCore's now, recode sign-off)
@@ -99,15 +99,16 @@ namespace GrandEngine
             float W = Screen.width, H = Screen.height;
 
             // ---- HUD v1 (ui-hud-v1 = A): four corners; the old numbers live behind F12
+            bool revScreen = RevScreen.On; // UI revving screen v01: in the REV view it replaces the burn panel and the smelt line
+            EdgeFrost(W, H); // lean HUD: frozen = frost on the screen edges, under everything else
             Objective(s, W);
-            EngineCorner(e, s, W);
+            if (!revScreen) EngineCorner(e, s, W); // lean HUD: the revving screen hides the whole lean HUD (its gauges do the ring's job)
             if (DebugOn) DebugBlock(e, en, sh, s, W);
             PileLabels(s);
             StateIconPass(s); // building state icons (Art ICO_State v01)
             AltLabels(s);     // hold Alt: what is inside everything
 
             // ---- Centre: the burn panel (toy-style), card hand, combo table
-            bool revScreen = RevScreen.On; // UI revving screen v01: in the REV view it replaces the burn panel and the smelt line
             if (e.Running && (!EngineCore.Continuous || Engineer.Seated) && !revScreen) BurnUI(e, en, s, W, H); // smelter: the rev panel only while stepped in
             if (EngineCore.Continuous && e.EverLit && e.AtLever && !revScreen) SmeltLine(e, s, W, H); // lean HUD: only at the lever (the revving screen is UI's, untouched); walking, the ring has the hot time
             CrankBar(e, en, s, W, H); // lean HUD 4a/4b: the spin bar + pips while cold at the lever
@@ -115,8 +116,10 @@ namespace GrandEngine
             // ---- Bottom: hotbar on the edge, the prompt band above it, carry/power bottom left
             if (hotbarK > 0.01f) Quickbar(s, W, H);
             FightHud(s, W, H);
-            CarryPlate(en, s, W, H);
-            if (!e.Running)
+            LampMark(W, H); // going dark: a grey lamp bottom-left, only while dark
+            if (!WindowOpen) CarryPlate(en, s, W, H); // lean windows: CARRY hides behind an open window
+            PromptUp = false;
+            if (!e.Running || HudShot.On && !string.IsNullOrEmpty(HudShot.Prompt))
             {
                 string prompt = en.Hint; float prog = 0f; Color pc = CBrass;
                 if (!b.on && Ruin.Hover != null && string.IsNullOrEmpty(prompt)) prompt = Ruin.Hover.HintText;
@@ -124,8 +127,11 @@ namespace GrandEngine
                 if (en.ShipHold > 0) { prog = en.ShipHold; pc = CEmber; }
                 if (string.IsNullOrEmpty(prompt) && AltPrompt != null) prompt = AltPrompt;
                 if (coldPromptT > 0f) prompt = ColdPrompt; // ui-too-cold: 4 s, once, before the first fire
+                if (HudShot.On && HudShot.Prompt != null) { prompt = HudShot.Prompt; prog = 0f; } // HUD shots
                 PromptBand(prompt, prog, pc, s, W);
+                PromptUp = !string.IsNullOrEmpty(prompt);
             }
+            TutHintPill(W, H); // tutorial lines: the hint pill (hidden under a key prompt)
             if (b.on && !WindowOpen) BuildLabel(b, s);
 
             // Hover info for splitters
@@ -155,7 +161,8 @@ namespace GrandEngine
                 GUI.Label(new Rect(0, H * 0.4f + 60 * s - (1.6f - popT) * 30 * s, W, 34 * s), popSub, st2);
             }
 
-            if (flashT > 0)
+            if (flashT > 0 && IsLeanFlash(flash)) LeanFlash(flash, flashColor, flashT, W, H); // lean HUD: two words, 52 px at 29 % height
+            else if (flashT > 0)
             {
                 var c = flashColor; c.a = Mathf.Clamp01(flashT);
                 var st = GS(big); st.normal.textColor = c;

@@ -28,6 +28,7 @@ namespace GrandEngine
         {
             var b = Open; var en = Engineer.I;
             if (!Building.Live(b) || !en) { Open = null; return; }
+            if (Building.EngineOf(b) is EngineCore ew) { EngineWindowLean(ew, b, en, W, H); return; } // M1 lean windows build sheet v01 A
             bool split = Splits(b);
             float lw = split ? 476 * s : 0f, pw = 700 * s + lw, ph = 470 * s;
             var all = Panel(split ? new Rect(W / 2 - pw / 2, H / 2 - ph / 2 - 40 * s, pw, ph) : new Rect(W - pw - 24 * s, H / 2 - ph / 2 + 30 * s, pw, ph));
