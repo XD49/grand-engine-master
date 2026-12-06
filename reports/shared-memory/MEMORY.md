@@ -65,3 +65,4 @@
 - [Night queue 12-06](night-queue-12-06.md) — state at the Sun 6 Dec 02:30 self-clear: approvals, docs, ordered queue, Approval Board cards for 13:00
 - [Check locks before presenting](check-locks-before-presenting.md) — 12-06: director angry; revving = locked REV section view (gauge on screen, lever dial = heat, not visible); check Studio - Locked.md + read the board before seeding cards
 - [Lead judges UI information](lead-judges-ui-information.md) — 12-06: per screen, per moment, the Lead makes the keep/cut call from a real capture; HUD is too much now; aim 3-4 things, no sentences
+- [Never idle overnight](never-idle-overnight.md) — 12-06: director upset the Lead stopped at 03:30; every dept gets a next roadmap job before going quiet; arm a wake
