@@ -248,6 +248,7 @@ namespace GrandEngine
             Unlocked[(int)BKind.Chest] = true;
             Unlocked[(int)BKind.Wall] = true; // v8 slice 2: walls from the start, built by hand
             Unlocked[(int)BKind.Belt] = Unlocked[(int)BKind.Inserter] = Unlocked[(int)BKind.Drill] = true;
+            Unlocked[(int)BKind.Underground] = true; // M1 v2 C1-3 part 2: open until C1-5's research gate
             Unlocked[(int)BKind.Lab] = true; // phase 2: research needs a lab, so the lab is open from the start (the Labs tech is cut)
             if (!EngineCore.SmelterOn) Unlocked[(int)BKind.Smelter] = true; // M1 v2 C1-1: stone smelters from the start
             UnitsPerLab = 1;
@@ -272,7 +273,7 @@ namespace GrandEngine
         static Recipe P(OreType o, float t, System.Func<bool> on, string lk, params OreType[] ins) => new Recipe { name = Ore.Name(o), item = o, ins = ins, time = t, on = on, lockedBy = lk };
         static Recipe WithBins(Recipe r, System.Func<bool> on, params BKind[] b) { r.bins = b; r.binsOn = on; return r; }
         static bool HasBins(Recipe r) { var b = r.Bins; if (b == null) return true; foreach (var k in b) { int need = 0; foreach (var u in b) if (u == k) need++; if (GameState.Stock[(int)k] < need) return false; } return true; }
-        static Recipe B(BKind k, float t, params OreType[] ins) => new Recipe { name = GameState.BNames[(int)k], building = true, kind = k, amount = k == BKind.Belt ? 2 : 1, ins = ins, time = t, on = () => Tech.Unlocked[(int)k], lockedBy = Tech.UnlockedBy(k) ?? "" };
+        static Recipe B(BKind k, float t, params OreType[] ins) => new Recipe { name = GameState.BNames[(int)k], building = true, kind = k, amount = k == BKind.Belt || k == BKind.Underground ? 2 : 1, ins = ins, time = t, on = () => Tech.Unlocked[(int)k], lockedBy = Tech.UnlockedBy(k) ?? "" };
         const OreType Fe = OreType.Iron, Cu = OreType.Copper, Au = OreType.Aurite, FeB = OreType.IronBar, CuB = OreType.CopperBar, AuC = OreType.AuriteCut, G = OreType.Gear, Ci = OreType.Circuit, Le = OreType.Lens, Pl = OreType.Plug;
 
         // smelter phase 2 (Systems keys note Q3, LOCKED): Factorio's prices, everything from bars (1 bar per ore in the engine;
@@ -294,6 +295,7 @@ namespace GrandEngine
             B(BKind.Belt, 0.5f, G, FeB),                       // x2
             B(BKind.Inserter, 0.5f, G, FeB),                   // crude (half speed) until Better inserters
             B(BKind.Splitter, 1f, Ci, Ci, Ci, Ci, Ci, FeB, FeB, FeB, FeB, FeB, FeB, FeB, G, G),
+            WithBins(B(BKind.Underground, 1f, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB), null, BKind.Belt, BKind.Belt, BKind.Belt, BKind.Belt, BKind.Belt), // M1 v2 C1-3: 10 iron bars + 5 belts make 2 (Factorio)
             WithBins(B(BKind.Drill, 2f, G, G, G, FeB, FeB, FeB), () => OrePatches.On, BKind.Smelter), // M1 v2 C1-2: the burner drill eats a stone smelter
             B(BKind.BigDrill, 2f, Ci, Ci, Ci, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB),
             B(BKind.Assembler, 0.5f, G, G, G, G, G, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, FeB, CuB, CuB, CuB),

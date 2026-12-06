@@ -13,6 +13,7 @@ namespace GrandEngine
     public class EngineView : View
     {
         public EngineCore E => ((EngineDock)b).E; // plain-data base: the view's building is the engine's dock
+        public override bool Always => true; // C1-3 part 3: the rev game lives here, so the central pass never skips it
 
         // ---- the look (made by EngineCore.Make and its relic/outline builders) ----
         public Material coreMat;

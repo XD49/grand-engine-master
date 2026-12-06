@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace GrandEngine
 {
     // Graybox input (Input System). Keys are placeholders until the control scheme is locked.
-    public enum K { Interact, Ignite, Overdrive, Ship, Vent, Shop, Build, Confirm, RotLeft, RotRight, Rotate, Catalyst, Arm, Cam, Tech, Tree, Mark, Esc, Fight, Run, N1, N2, N3, N4, N5, N6, N7, N8, N9, N0, Gas, ShiftUp, SoundSet, SoundMix }
+    public enum K { Interact, Ignite, Overdrive, Ship, Vent, Shop, Build, Confirm, RotLeft, RotRight, Rotate, Catalyst, Arm, Cam, Tech, Tree, Mark, Esc, Fight, Run, N1, N2, N3, N4, N5, N6, N7, N8, N9, N0, Gas, ShiftUp, SoundSet, SoundMix, Tilt }
 
     public static class In
     {
@@ -55,7 +55,13 @@ namespace GrandEngine
             if (FakeMouseWorld.HasValue) { p = FakeMouseWorld.Value; return true; }
             var cam = Camera.main;
             if (cam == null) return false;
-            var ray = cam.ScreenPointToRay(Mouse);
+            return GroundUnder(cam, Mouse, out p);
+        }
+        // C1-3 part 3: the ground point under a screen point, for any camera tilt (the tests check 90 / 60 / 35)
+        public static bool GroundUnder(Camera cam, Vector2 screen, out Vector3 p)
+        {
+            p = Vector3.zero;
+            var ray = cam.ScreenPointToRay(screen);
             if (Mathf.Abs(ray.direction.y) < 1e-4f) return false;
             float t = -ray.origin.y / ray.direction.y;
             if (t < 0) return false;
@@ -103,6 +109,7 @@ namespace GrandEngine
                 case K.Esc: return k.escapeKey;
                 case K.Fight: return k.hKey; // v8 slice 2: swap Build and Fight mode
                 case K.Run: return k.leftShiftKey;
+                case K.Tilt: return k.pKey; // C1-3 part 3: build camera tilt presets 90 / 60 / 35
             }
             return null;
         }

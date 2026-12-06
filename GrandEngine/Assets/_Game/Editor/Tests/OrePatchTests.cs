@@ -237,6 +237,22 @@ namespace GrandEngine.Tests
             EngineCore.SmelterOnForTest = 0;
         }
 
+        // Lead call 12-07: with the patches on (engine_smelter_on 0) a belt laid across a belt is no crossing
+        [Test]
+        public void NoCrossing_WhilePatchesAreOn()
+        {
+            var t = new Vector2Int(0, -70);
+            Player(Grid.ToWorld(t));
+            GameState.Stock[(int)BKind.Belt] = 3;
+            Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Place, bkind = BKind.Belt, tile = t, dir = 1 }).Ok, "an east belt");
+            Assert.IsFalse(Builder.CanCross(t, 0, null), "no crossing with the patches on");
+            var r = Cmds.Apply(new Cmd { kind = CmdKind.Place, bkind = BKind.Belt, tile = t, dir = 0 });
+            Assert.IsFalse(r.Ok, "a north belt over it is refused");
+            Assert.IsNotInstanceOf<Crossing>(Grid.At(t));
+            OrePatches.OnForTest = 0;
+            Assert.IsTrue(Builder.CanCross(t, 0, null), "the old game still crosses (until DEL-1)");
+        }
+
         [Test]
         public void KnobAt0_KeepsTheOldSpots()
         {

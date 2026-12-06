@@ -155,7 +155,7 @@ namespace GrandEngine
             }
             else if (Power.Dark) line = "The engine is dark: hand-feed it parts, then ship to mend it"; // Locked coder-integrity-0: one line
             else if (Tutorial.Active) { string r = Tutorial.Shown13; line = r != "" ? r : Tutorial.Line; }
-            else if (sh) { line = $"Stage {sh.index + 2}"; bar = Mathf.Clamp01(sh.Progress); barNum = $"{sh.quota:N0}"; } // lean HUD 12-06: "Stage 2" + bar + "2,000"
+            else if (sh && EngineCore.SmelterOn) { line = $"Stage {sh.index + 2}"; bar = Mathf.Clamp01(sh.Progress); barNum = $"{sh.quota:N0}"; } // lean HUD 12-06: "Stage 2" + bar + "2,000"
             else line = "";
             float a = Fight.On && !breach ? 0.55f : 1f;
             float x = 40 * s, y = 36 * s;
@@ -211,6 +211,7 @@ namespace GrandEngine
         void EngineCorner(EngineCore e, float s, float W)
         {
             EnsureTex(-1f); // shared textures only; the dial belongs to BurnUI
+            if (!EngineCore.SmelterOn) return; // M1 v2: no Engine loop at engine_smelter_on 0, so no COLD ring and no trays plate
             float R = (Fight.On ? 60 : 90) * s; var c = new Vector2(W - 42 * s - R, 26 * s + R); // lean HUD: a small ring in a fight
             uiRects.Add(new Rect(c.x - R, c.y - R, 2 * R, 2 * R));
             // the Noise ring: 24 dashes, lit as Noise climbs; glows at full

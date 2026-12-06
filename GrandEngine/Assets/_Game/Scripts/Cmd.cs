@@ -249,6 +249,7 @@ namespace GrandEngine
                 case BKind.Turret: Turret.Make(origin, c.dir); break;
                 case BKind.Belt: lastBelt[c.player] = BeltTile.Make(origin, c.dir).id; break;
                 case BKind.Splitter: Splitter.Make(origin, c.dir); break;
+                case BKind.Underground: UndergroundBelt.Place(origin, c.dir); break; // M1 v2 C1-3: entry, or the exit of the entry behind it
                 case BKind.Smelter: Smelter.Make(origin, c.dir); break;
                 case BKind.Forge: Forge.Make(origin, c.dir); break;
                 case BKind.Assembler: Assembler.Make(origin, c.dir); break;

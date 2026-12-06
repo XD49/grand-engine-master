@@ -12,7 +12,8 @@ namespace GrandEngine
         public static readonly List<Lab> All = new List<Lab>();
         // smelter phase 2 (Systems keys note, LOCKED): the lab takes keys only, 20 a kind. Research needs a lab: each research
         // unit eats its keys from this lab's stock as it starts, and every working lab runs units side by side (Factorio).
-        public static int PerKind => Mathf.Max(1, Knobs.GetI("lab_hold", 20));
+        static readonly KnobF kHold = new KnobF("lab_hold", 20); // C1-3: cached (inserters ask it every step)
+        public static int PerKind => Mathf.Max(1, kHold.I);
         public static readonly OreType[] Packs = { OreType.Plug, OreType.Cam };
         public readonly List<OreType> items = new List<OreType>();
         public readonly List<float> units = new List<float>(); // the research units running here (seconds in)

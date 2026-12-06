@@ -47,9 +47,10 @@ namespace GrandEngine
     {
         public static readonly List<OrePatch> All = new List<OrePatch>();
         public static int OnForTest = -1; // tests: -1 = the knob, 0 = off, 1 = on (Knobs.Reload would wipe a Knobs.Set)
+        static readonly KnobF kOn = new KnobF("ore_patches_on", 1); // C1-3: cached
         // review fix 2: patches only with the Engine loop off; at engine_smelter_on 1 the old spots are used whatever
         // ore_patches_on says (both on softlocked: no veins, no starter belts). Both knobs go in job DEL-1.
-        public static bool On => !EngineCore.SmelterOn && (OnForTest >= 0 ? OnForTest == 1 : Knobs.GetI("ore_patches_on", 1) == 1);
+        public static bool On => !EngineCore.SmelterOn && (OnForTest >= 0 ? OnForTest == 1 : kOn.I == 1);
         public static readonly OreType[] Starting = { OreType.Iron, OreType.Copper, OreType.Coal, OreType.Stone };
 
         public static void Clear() => All.Clear();

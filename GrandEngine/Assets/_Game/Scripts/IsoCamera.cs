@@ -35,6 +35,44 @@ namespace GrandEngine
 
         public float Yaw => yaw;
 
+        // C1-3 part 3: the build camera's tilt, three presets on K.Tilt (P), the start from build_cam_pitch (90 = straight down).
+        // The yaw still turns in quarter steps only, so the grid stays square to the screen at every tilt.
+        public static readonly float[] Pitches = { 90f, 60f, 35f };
+        public static float BuildPitch = -1f;
+        public static float NextPitch(float cur)
+        {
+            int best = 0;
+            for (int i = 1; i < Pitches.Length; i++) if (Mathf.Abs(Pitches[i] - cur) < Mathf.Abs(Pitches[best] - cur)) best = i;
+            return Pitches[(best + 1) % Pitches.Length];
+        }
+        // C1-3 part 3: one knob sets the fog and the far tier together (fog_far_m in third person, fog_far_build_m in the build
+        // view): past it nothing is drawn (ViewCull.Far). Plain render fog, the background colour, linear from fog_start_frac.
+        public static float FogFar => Mode == ViewMode.Build ? Knobs.Get("fog_far_build_m", 90f) : Knobs.Get("fog_far_m", 60f);
+        // the fog is round the player: start and end are measured from the camera, so the camera's own distance is added
+        // C1-3 review (PC1: no fog in third person): perspective fog is measured from the camera and ends at fog_end_frac of the
+        // cull distance, so everything has faded into the fog colour before the cull round the player takes it away. A straight-
+        // down ortho view sees the ground at one depth: there the old range stands (camera distance + far) and the cull does it.
+        public static void FogRange(float camDist, float far, float startFrac, bool ortho, out float start, out float end)
+        {
+            far = Mathf.Max(1f, far);
+            if (ortho) { end = camDist + far; start = camDist + far * Mathf.Clamp01(startFrac); return; }
+            end = far * Mathf.Clamp(Knobs.Get("fog_end_frac", 0.9f), 0.1f, 1f);
+            start = Mathf.Min(far * Mathf.Clamp01(startFrac), end - 1f);
+        }
+        // the fog and the sky behind it: a cold grey (snow fog), so the far ground fades out instead of cutting off on black
+        public static Color FogColor => new Color(0.34f, 0.37f, 0.4f) * Mathf.Clamp(Knobs.Get("fog_bright", 1f), 0f, 2f);
+        void Fog()
+        {
+            float d = target ? Vector3.Distance(transform.position, target.position) : Knobs.Get("iso_cam_back_m", 30f);
+            FogRange(d, FogFar, Knobs.Get("fog_start_frac", 0.35f), cam.orthographic, out var s, out var e);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = cam.backgroundColor = FogColor; // the sky is the fog's colour
+            RenderSettings.fogStartDistance = s;
+            RenderSettings.fogEndDistance = e;
+            cam.farClipPlane = e + 5f;
+        }
+
         public static IsoCamera Make(Transform target)
         {
             var go = new GameObject("GameCamera_Iso");
@@ -204,7 +242,14 @@ namespace GrandEngine
             if (target && Layout.OnStairs(tp, out var outw)) want += outw * Knobs.Get("stair_cam_bias_m", 1.5f); // P2: on the stairs in the face slot, look from further out
             focus = Vector3.Lerp(focus, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
             if (!yawSet) { yawSet = true; yaw = yawTarget = Knobs.Get("build_cam_yaw0", 0f); } // M1 v2 C1-1: square to the grid
-            float pitch = Mode == ViewMode.Build ? Knobs.Get("build_cam_pitch", 90f) : 35f; // M1 v2 C1-1: the build camera looks straight down
+            if (BuildPitch < 0f) BuildPitch = Knobs.Get("build_cam_pitch", 90f);
+            if (Mode == ViewMode.Build && In.Down(K.Tilt) && !Hud.Typing)
+            {
+                BuildPitch = NextPitch(BuildPitch);
+                EngineCore.I?.Flash?.Invoke($"Tilt {BuildPitch:0}", Color.white);
+                Telemetry.Log("cam", "pitch", BuildPitch);
+            }
+            float pitch = Mode == ViewMode.Build ? BuildPitch : 35f; // M1 v2 C1-1: the build camera looks straight down (C1-3 part 3: or a preset)
             var rot = Quaternion.Euler(Mathf.Lerp(pitch, 22f, k), yaw, 0f);
             float shake = kick + rumble;
             var jitter = shake > 0 ? (Vector3)(Random.insideUnitCircle * shake * 0.35f) : Vector3.zero;
@@ -216,6 +261,7 @@ namespace GrandEngine
             kick = Mathf.MoveTowards(kick, 0, 2.5f * Time.deltaTime);
             rumble = 0f;
             WallFade.Set(cam, target); // wall v3: dither walls between the camera and the Driver
+            Fog();
         }
     }
 }

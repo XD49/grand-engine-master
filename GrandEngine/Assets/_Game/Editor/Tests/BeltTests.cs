@@ -64,13 +64,14 @@ namespace GrandEngine.Tests
             feeder.Take(OreType.Copper, Back(feeder));
             for (int i = 0; i < 40; i++) TickAll(0.05f);
             Assert.AreEqual(1, OnBelts(), "it crossed over");
-            Assert.AreEqual(OreType.Copper, corner.line.t[0], "onto the main line");
+            Assert.AreEqual(1, corner.line.lanes[1].Count, "onto the main line, on the lane on its side (C1-3: the right)");
+            Assert.AreEqual(OreType.Copper, corner.line.lanes[1].t[0]);
         }
 
         [Test]
         public void AFullBelt_Carries_SpeedOverGap_AtAnyTickRate()
         {
-            foreach (float hz in new[] { 20f, 60f, 7f })
+            foreach (float hz in new[] { 20f, 60f, 9f }) // the feeder puts one item a tick: the slowest rate must still be over 7.5 a second (was 7 Hz)
             {
                 Grid.Clear(); foreach (var g in objs) if (g) Object.DestroyImmediate(g); objs.Clear();
                 var row = new List<BeltTile>();
@@ -84,7 +85,7 @@ namespace GrandEngine.Tests
                     int n = end.Count; // emptied every tick: the front never backs up
                     if (n > 0) { end.Drain(); outN += n; if (firstOut < 0) firstOut = k; }
                 }
-                float rate = outN / (120f - firstOut * dt), want = BeltTile.Speed / BeltTile.Gap;
+                float rate = outN / (120f - firstOut * dt), want = BeltTile.Speed / BeltTile.Gap; // fed from behind: one lane (C1-3: 7.5 a second)
                 Assert.That(rate, Is.EqualTo(want).Within(want * 0.01f), $"{hz} Hz: {rate:0.000}/s, designed {want:0.000}/s");
             }
         }
@@ -115,9 +116,9 @@ namespace GrandEngine.Tests
             var from = row[0].origin + Vector2Int.left;
             for (int i = 0; i < 20 * 6; i++) { if (row[0].CanTake(OreType.Iron, from)) row[0].Take(OreType.Iron, from); TickAll(0.05f); }
             Assert.Greater(ch.items.Count, 0, "the inserter took items off the middle of the line");
-            int total = OnBelts() + ch.items.Count;
+            int total = OnBelts() + ch.items.Count + (ins.Hand == null ? 0 : 1); // the item in the inserter's hand counts too
             for (int i = 0; i < 20 * 2; i++) TickAll(0.05f);
-            Assert.AreEqual(total, OnBelts() + ch.items.Count, "nothing made or lost");
+            Assert.AreEqual(total, OnBelts() + ch.items.Count + (ins.Hand == null ? 0 : 1), "nothing made or lost");
 
             row[3].Wreck();
             Belts.Ensure();
@@ -139,10 +140,10 @@ namespace GrandEngine.Tests
             {
                 var o = fed % 2 == 0 ? OreType.Iron : OreType.Copper;
                 if (row[0].CanTake(o, from)) { row[0].Take(o, from); fed++; }
-                var l = row[0].line; int n = l.Count;
+                var l = row[0].line.lanes[1]; int n = l.Count; // C1-3: fed from behind, on the right lane
                 var before = new List<float>(); for (int k = 0; k < n; k++) before.Add(l.PosOf(k));
                 TickAll(0.05f);
-                Assert.AreEqual(l.t.Count, l.moved.Count, "one move per item");
+                Assert.AreEqual(n, l.Count, "nothing left the closed line");
                 for (int k = 0; k < n; k++)
                 {
                     float p = l.PosOf(k);
@@ -157,10 +158,10 @@ namespace GrandEngine.Tests
             Assert.IsNull(GameObject.Find("Item"), "no GameObject per item");
 
             // a rebuild (any build nearby) keeps the last move, so nothing jumps
-            var line = row[0].line; var mid = new List<float>();
+            var line = row[0].line.lanes[1]; var mid = new List<float>();
             for (int k = 0; k < line.Count; k++) mid.Add(line.DrawPos(k, line.PosOf(k), 0.5f));
             Belts.Dirty(); Belts.Ensure();
-            line = row[0].line;
+            line = row[0].line.lanes[1];
             for (int k = 0; k < line.Count; k++) Assert.AreEqual(mid[k], line.DrawPos(k, line.PosOf(k), 0.5f), 1e-4f);
         }
     }
