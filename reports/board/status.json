@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Raid 1 what is at stake v01: the pack is the free answer; fix = Siphons take the ore tray (never the fuel chamber)",
-      "waiting": "Lead call: does the lock cover the ore tray; then the PC1 bot report",
+      "doing": "Tutorial unlock fix v01 (A7-A9): new step 6b mine iron 10, unlock_belt_n 12, carry 30 kept",
+      "waiting": "m1-05 bot report for the raid comparison",
       "blocked": ""
     },
     {
@@ -15,7 +15,7 @@
     },
     {
       "dept": "art",
-      "doing": "Swarf v03 target (chunky, for 150-400 tris) + prompt and Tripo settings; M1 target pictures status page; sent to the Lead",
+      "doing": "M1 target pictures status v02 (Lead calls applied) + true-scale shot spec and Blender set-up script (not rendered, quiet rule); sent to the Lead",
       "waiting": "Lead: go + the GM's scene briefs (reports/explore/GM - Story pictures match v01.md)",
       "blocked": ""
     },
