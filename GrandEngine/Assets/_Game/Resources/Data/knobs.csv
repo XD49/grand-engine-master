@@ -857,3 +857,4 @@ kindler_seek_m,40,"M1-05 push 2: a Kindler goes for the warmest body within this
 hide_still_s,3,"M1-05 push 2: a Master dark and still this long beyond hide_lose_m loses a Kindler (M1 has no crouch)"
 hide_lose_m,8,"M1-05 push 2: inside this a Kindler always has you, dark or not"
 hunter_search_s,10,"M1-05 push 2: a Kindler that lost you searches your last spot this long, then picks the next warm target"
+nests_on,0,"M1-05 (Lead call): 1 = nests dig in (nest_first_after_s after Automation) with their herald Knocker; 0 = no nests (M1)"
