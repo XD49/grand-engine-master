@@ -40,7 +40,7 @@
     {
       "dept": "ui",
       "doing": "Revving screen v02 done: corner gauges (rev right, heat left) on the REV plate, band B1-B4, reaction X1-X3, perfect reward P1-P3, card JSON; ring colour states added to the HUD spec",
-      "waiting": "Lead seeds card ui-rev-screen-v02 (UI pick B1+X1+P1); Lead confirms my reading of 'bonus red first'; Coder 1 raid captures",
+      "waiting": "Director: card ui-rev-screen-v02 (band, reaction, reward; meaning of 'bonus red'); Coder 1 raid captures. Parked.",
       "blocked": ""
     }
   ]
