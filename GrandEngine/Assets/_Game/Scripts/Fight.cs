@@ -40,6 +40,7 @@ namespace GrandEngine
         public static bool QueueClip()
         {
             var en = Engineer.I;
+            if (!Unlocks.Has("firstguns")) { Sfx.Deny(); return false; } // C1-5 review (Lead asked for this line): the clip opens with First guns
             if (!en || en.Dead || !en.Take(OreType.IronBar, ClipBars)) { Sfx.Deny(); return false; }
             ClipQueue++; if (clipT <= 0f) clipT = Knobs.Get("clip_craft_s", 1f);
             Telemetry.Log("clip_craft", "queued", ClipQueue, "clips", Clips);

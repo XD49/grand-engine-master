@@ -74,6 +74,7 @@ namespace GrandEngine
         public struct Parked { public int done, prepaid; }
         public static readonly Dictionary<string, Parked> Paused = new Dictionary<string, Parked>();
         public static int Prepaid;
+        public static bool ScreenAsked; // a research finished: the view opens the research screen and clears this
         public static float PausedProgress(Node n) => Paused.TryGetValue(n.id, out var p) ? (float)p.done / Units(n) : 0f;
         public static float ActiveProgress
         {
@@ -197,7 +198,9 @@ namespace GrandEngine
             Done.Add(n.id);
             n.apply();
             Telemetry.Log("research", "id", n.id, "embers", EmberCost(n), "researched", Done.Count);
-            Fight.OnResearch(); // Build A item 5: the tier-1 research set earns the first breach charge
+            ScreenAsked = true; // C1-5 review: a finished research always pulls you to the research screen (the view opens it)
+            // C1-5 review: Fight.OnResearch (the old tier-1/tier-2 pry bar and "TIER 1 COMPLETE") is off in the new game; its code stays
+            // in Fight.cs for Coder 2 to decide in C2-B (it counted techs.csv columns 0-2, so the seven would earn a pry bar).
             return n;
         }
 
@@ -224,7 +227,7 @@ namespace GrandEngine
 
         public static void Reset()
         {
-            Done.Clear(); Active = null; UnitsStarted = UnitsDone = Prepaid = 0; Queue.Clear(); Paused.Clear();
+            Done.Clear(); Active = null; UnitsStarted = UnitsDone = Prepaid = 0; Queue.Clear(); Paused.Clear(); ScreenAsked = false;
             Unlocks.Reset(); // M1 v2 C1-5: the "start" rows of recipes.csv (smelter, burner drill, burner arm, belt, gear, chest)
             UnitsPerLab = 1;
             SocketCap = 2; ArmMult = BeltMult = InserterMult = DrillMult = 1f;
@@ -267,7 +270,7 @@ namespace GrandEngine
 
         // v7: one click plans the whole chain (bars -> gears -> belt), Factorio-style. Ingredients are taken when queued;
         // inner steps feed the next step, only the last one lands in your stack or stock.
-        public class Job { public Recipe r; public bool inner; public int group; public List<OreType> taken; public BKind[] bins; }
+        public class Job { public Recipe r; public bool inner; public int group; public List<OreType> taken, surplus; public BKind[] bins; } // surplus: C1-5 review
         public static readonly List<Job> Queue = new List<Job>();
         public static float T;
         static int nextGroup;
@@ -349,10 +352,13 @@ namespace GrandEngine
                 if (i == (int)r.item && !r.building) use += 0; // the final output isn't in inv
                 for (int k = 0; k < use; k++) { en.Take((OreType)i, 1); taken.Add((OreType)i); }
             }
+            // C1-5 review: what inner steps make beyond what the next step uses (4 wire for a plate that needs 3) lands with the result
+            var surplus = new List<OreType>();
+            for (int i = 0; i < start.Length; i++) for (int k = inv[i] - start[i]; k > 0; k--) surplus.Add((OreType)i);
             var bins = r.Bins; if (bins != null) foreach (var k in bins) GameState.Stock[(int)k]--; // taken now, given back on a cancel
             int g = ++nextGroup;
             for (int i = 0; i < plan.Count; i++)
-                Queue.Add(new Job { r = plan[i], inner = i < plan.Count - 1, group = g, taken = i == plan.Count - 1 ? taken : null, bins = i == plan.Count - 1 ? bins : null });
+                Queue.Add(new Job { r = plan[i], inner = i < plan.Count - 1, group = g, taken = i == plan.Count - 1 ? taken : null, surplus = i == plan.Count - 1 ? surplus : null, bins = i == plan.Count - 1 ? bins : null });
             if (r.building) GameState.Bought[(int)r.kind]++;
             Telemetry.Log("craft_queue", "recipe", r.name, "steps", plan.Count, "queue", Queue.Count);
             return true;
@@ -389,6 +395,7 @@ namespace GrandEngine
             if (q.inner) return; // fed straight into the next step
             if (q.r.building) GameState.Stock[(int)q.r.kind] += q.r.amount;
             else { var en = Engineer.I; if (en) for (int k = 0; k < q.r.amount; k++) en.Add(q.r.item); }
+            if (q.surplus != null && Engineer.I) foreach (var t in q.surplus) Engineer.I.Add(t);
             Telemetry.Log("craft_done", "recipe", q.r.name); SimCues.Fire(Cue.Craft);
         }
 
