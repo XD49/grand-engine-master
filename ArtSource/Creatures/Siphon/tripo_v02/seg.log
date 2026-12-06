@@ -1,0 +1,11 @@
+task created ab7ee213-80f7-42fb-bd40-10a93a5c33f8 (@siphon2-seg)
+mesh_segmentation · queued
+mesh_segmentation · running 11% · ab7ee213
+mesh_segmentation · running 20% · ab7ee213
+mesh_segmentation · running 34% · ab7ee213
+mesh_segmentation · running 53% · ab7ee213
+mesh_segmentation · success 100% · ab7ee213
+[32m✓[39m mesh_segmentation · ab7ee213-80f7-42fb-bd40-10a93a5c33f8 · 40 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to seg\tripo-out\siphon2-seg-ab7ee213
+{"task_id":"ab7ee213-80f7-42fb-bd40-10a93a5c33f8","type":"mesh_segmentation","status":"success","credits_consumed":40,"output_dir":"seg\\tripo-out\\siphon2-seg-ab7ee213","files":["model.glb","rendered_image.webp","preview.png"],"model_file":"seg\\tripo-out\\siphon2-seg-ab7ee213\\model.glb","preview":"seg\\tripo-out\\siphon2-seg-ab7ee213\\preview.png"}
