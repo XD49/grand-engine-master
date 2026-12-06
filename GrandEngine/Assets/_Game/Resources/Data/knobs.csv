@@ -790,3 +790,5 @@ fight_knocker_turret_scan_s,0.25,"Coder 2 Knocker v2 (Gym): how often a walking 
 rev_screen,1,"UI revving screen v01 (ui-rev-screen-v04): 1 = the REV view shows the two corner gauges, flames, shock ring and the 3-scope band (and hides the burn panel + tachometer); 0 = the old HUD"
 rev_cam_pitch_down_deg,8,"UI revving screen v01: the REV view tilts this many degrees further down so no moving engine part sits under the scope band"
 rev_radar_range_m,125,"UI revving screen v01: S2 radar range (m from the engine centre to the scope edge)"
+rev_ship_arc_r,60,"UI revving screen: ship-hold arc radius round the HEAT gauge hub (px at 960 high)"
+rev_ship_arc_w,12,"UI revving screen: ship-hold arc width (px at 960 high)"

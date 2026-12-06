@@ -52,6 +52,7 @@ namespace GrandEngine
         struct Blip { public Vector3 p, dir; }
         readonly List<Blip> blips = new List<Blip>();
         float blipT, lastTheta = float.NaN, shockAt = -9f, flameT;
+        float shipPrev, shipDoneAt = -9f; // the ship hold (Lead call 12-06): its arc round the heat hub, and the flash when it completes
         int seenShifts = -1, fireK;
         readonly float[] tongueR = new float[40], heatTongueR = new float[22];
         static readonly int[] Order = { 1, 3, 4, 2 }; // firing order 1-3-4-2
@@ -75,6 +76,10 @@ namespace GrandEngine
             }
             lastTheta = th;
             while (fires.Count > 0 && Now - fires[0].t > WaveWin + 0.2f) fires.RemoveAt(0);
+            // the ship hold: the Engineer's hold goes back to 0 when the ship fires (or on release; only a nearly full hold flashes)
+            float hold = Engineer.I != null ? Engineer.I.ShipHold : 0f;
+            if (hold <= 0f && shipPrev >= 0.9f) shipDoneAt = Now;
+            shipPrev = hold;
             if (!on || e == null) { seenShifts = e != null ? e.shifts.Count : -1; return; }
 
             // S1: the wave sampled at 120 Hz
@@ -197,6 +202,26 @@ namespace GrandEngine
                 float ha = 1.5f * Mathf.PI + hv * 0.5f * Mathf.PI;
                 Seg(hc.x, hc.y, hc.x + Mathf.Cos(ha) * 225f * k, hc.y + Mathf.Sin(ha) * 225f * k, 7f * k, Needle);
                 Disc(hc.x, hc.y, 18f * k, Hub);
+                // the ship hold (Lead call 12-06): a glow arc filling round the heat hub while the ship key is held, 0 -> full over
+                // the hold time, gone on release, a short flash when it completes. No text. (The rev hub keeps the bonus timer.)
+                float sr = Knobs.Get("rev_ship_arc_r", 60f) * k, sw2 = Knobs.Get("rev_ship_arc_w", 12f) * k, sh = Mathf.Clamp01(shipPrev);
+                if (sh > 0f)
+                {
+                    Arc(hc.x, hc.y, sr, sw2, 1.5f * Mathf.PI, 2f * Mathf.PI, A(Glow, 0.18f));
+                    Additive();
+                    Arc(hc.x, hc.y, sr, sw2 * 2f, 1.5f * Mathf.PI, 1.5f * Mathf.PI + sh * 0.5f * Mathf.PI, A(Glow, 0.25f));
+                    Blend();
+                    Arc(hc.x, hc.y, sr, sw2, 1.5f * Mathf.PI, 1.5f * Mathf.PI + sh * 0.5f * Mathf.PI, Glow);
+                }
+                float sf = Now - shipDoneAt;
+                if (sf < 0.25f)
+                {
+                    float al = 1f - sf / 0.25f;
+                    Additive();
+                    Arc(hc.x, hc.y, sr, sw2 * (1f + 2f * sf / 0.25f) * 2f, 1.5f * Mathf.PI, 2f * Mathf.PI, A(Glow, 0.5f * al));
+                    Blend();
+                    Arc(hc.x, hc.y, sr, sw2, 1.5f * Mathf.PI, 2f * Mathf.PI, A(Flash, al));
+                }
                 // the shift lights: 10 on R 496 (4 green, 3 amber, 3 red), lit up to the window, all lit in it, blink on perfect, red over
                 RevGauge.Lights(e.GaugeRev, c, h, EngineTree.PerfectFrac, out int n, out char m);
                 bool blink = Mathf.FloorToInt(Now * 14f) % 2 == 0;
