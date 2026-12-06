@@ -627,7 +627,7 @@ namespace GrandEngine
 
         public bool CanIgnite => State == EngineState.Idle && Count > 0 && !QueueFull && LoadNeed == "" && !NeedsCrank;
         // why F can't light it now ("" = it can): said on the F press, so a blocked ignite is never silent (playtest bug 6)
-        public string IgniteBlock => State != EngineState.Idle ? "" : NeedsCrank ? "COLD: TAP F TO CRANK IT" : Count == 0 ? "NO FUEL IN THE CHAMBER"
+        public string IgniteBlock => State != EngineState.Idle ? "" : NeedsCrank ? (ZeroNeed > 0 ? $"FROZEN: LOAD {ZeroNeed} MORE COAL TO CRANK" : "COLD: TAP F TO CRANK IT") : Count == 0 ? "NO FUEL IN THE CHAMBER"
             : QueueFull ? $"SMELTING QUEUE FULL: WAIT {queue[0].Left:0}s"
             : LoadNeed != "" ? LoadNeed.Trim().ToUpper() : "";
         // first-10 trial, tier 0 only: a load of ignite_min_load (coal + ore) that holds ore. "" = fine, else the hint tail.

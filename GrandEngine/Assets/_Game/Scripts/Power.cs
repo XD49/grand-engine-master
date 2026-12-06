@@ -31,37 +31,37 @@ namespace GrandEngine
         // how far out from the engine wall the field reaches (shown as "field N m")
         public static float BaseReach => Layout.FieldBase; // layout test bed: field_base_m (24 on today's map)
         public static float Radius => Shape == 2 ? HeatR - EngineCore.Half : BaseReach + ReachPerStage * Stage; // item 7: no burn swell
-        // Radial heat (Locked 2026-12-02, Systems' radial heat mechanic): R from the engine centre = heat_base_m + heat_per_stage_m x stage
-        // (+ heat_face_bonus_m per extra open face). Each open face's own front rolls out from the face at heat_warm_mps
-        // from when it opened (the south face: from the first ignite) until it reaches R. A sealed face is 0 (frozen).
+        // Radial heat (Locked 2026-12-02, Systems' radial heat mechanic): HeatR = the full R from the engine centre (+ heat_face_bonus_m
+        // per extra open face). Each open face's own front rolls out from the face at heat_warm_mps from when it opened (the south
+        // face: from the first ignite) until it reaches the warm ring. A sealed face is 0 (frozen).
         // Item 7 (director 2026-12-02, option a): the burn swell is gone, so a ship (Level dropping) never pulls the edge back in.
-        // R is a sum of sources: upgrades and other things add theirs with Power.HeatSources.Add(() => metres). Keep every source
-        // one that never shrinks in play, so R never drops.
+        // systems-warm-ring-v01 (Locked 2026-12-06): the full R = the chamber's average fuel radius (by count) x (1 + ring_stage_mult x
+        // stage); with coal that is the old 50 / 65 / 80 / 95 / 110 m ladder. The edge itself is WarmR, which moves (systems-cold-shrink).
+        // R is a sum of sources: upgrades and other things add theirs with Power.HeatSources.Add(() => metres).
         public static readonly List<System.Func<float>> HeatSources = new List<System.Func<float>>
         {
-            () => Knobs.Get("heat_base_m", 50f),
-            () => Knobs.Get("heat_per_stage_m", 15f) * Stage,
+            () => ChamberFuelR * (1f + Knobs.Get("ring_stage_mult", 0.3f) * Stage),
             () => Knobs.Get("heat_face_bonus_m", 0f) * Mathf.Max(0, EngineCore.SidesOpen - 1),
         };
         public static float HeatR { get { float r = 0f; for (int i = 0; i < HeatSources.Count; i++) r += HeatSources[i](); return r; } }
         static readonly float[] openAt = { -1f, -1f, -1f, -1f }, rf = new float[4];
-        static int rfFrame = -1;
+        static int rfFrame = -1; static long rfTick = -1;
         static void TrackOpen()
         {
             var e = EngineCore.I; bool lit = e && e.EverLit;
             for (int s = 0; s < 4; s++)
                 if (!EngineCore.SideOpen(s)) openAt[s] = -1f;
-                else if (openAt[s] < 0f && lit) openAt[s] = Time.time;
+                else if (openAt[s] < 0f && lit) openAt[s] = Sim.Time; // warm ring: sim time (it was Time.time), the sim reads it now
         }
         // each face's heat radius (m from the centre; 0 = sealed or not lit yet), N E S W in FaceOf order, the same as Art's _HeatR
         public static float[] FaceR
         {
             get
             {
-                if (rfFrame == Time.frameCount) return rf;
-                rfFrame = Time.frameCount; TrackOpen();
-                float R = HeatR, warm = Knobs.Get("heat_warm_mps", 2f);
-                for (int s = 0; s < 4; s++) rf[s] = openAt[s] < 0f ? 0f : Mathf.Min(R, EngineCore.Half + (Time.time - openAt[s]) * warm);
+                if (rfFrame == Time.frameCount && rfTick == Sim.TickNo) return rf;
+                rfFrame = Time.frameCount; rfTick = Sim.TickNo; TrackOpen();
+                float R = RingOn ? WarmR : HeatR, warm = Knobs.Get("heat_warm_mps", 2f); // systems-cold-shrink: capped by the moving edge
+                for (int s = 0; s < 4; s++) rf[s] = openAt[s] < 0f ? 0f : Mathf.Min(R, EngineCore.Half + (Sim.Time - openAt[s]) * warm);
                 return rf;
             }
         }
@@ -85,7 +85,13 @@ namespace GrandEngine
         static int FaceOf(float x, float z) => Mathf.Abs(z) >= Mathf.Abs(x) ? (z >= 0 ? 0 : 2) : (x >= 0 ? 1 : 3);
         public static bool Covers(Vector3 p)
         {
-            if (Shape == 2) return Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) >= EngineCore.Half - 0.5f && HeatS(p.x, p.z) >= 0f; // outside the engine, inside the heat
+            if (Shape == 2)
+            {
+                float m = Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z));
+                if (m < EngineCore.Half - 0.5f) return false; // the engine itself
+                if (Frozen) { var e = EngineCore.I; return e && e.Count > 0 && m <= EngineCore.Half + Knobs.Get("ember_zone_m", 4f); } // full freeze: the ember zone, while coal is in
+                return HeatS(p.x, p.z) >= 0f; // outside the engine, inside the heat
+            }
             if (Shape == 1)
             {
                 float m = Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z));
@@ -108,11 +114,67 @@ namespace GrandEngine
         // Locked coder-integrity-0 (director 2026-12-02, option c): integrity 0 = the engine goes dark, not the end of the run. Every
         // building stops (machines and belts); walls, chests and the engine itself don't. Mending: hand-fed parts + a ship (EngineCore).
         public static bool Dark => GameState.Integrity <= 0f;
-        public static float At(Building b) => Dark ? (b is Wall || b is Chest || b is Rack || b is EngineDock ? 1f : 0f) : !Needs(b) ? 1f : Covers(b.Centre) ? Level : 0f;
+        static bool Keeps(Building b) => b is Wall || b is Chest || b is Rack || b is EngineDock; // storage, walls and the engine never stop
+        public static float At(Building b)
+        {
+            if (Dark || Frozen) return Keeps(b) ? 1f : 0f; // one stop path: integrity 0 (coder-integrity-0) and the full freeze at zero
+            if (Keeps(b)) return 1f;
+            if (RingOn && Shape == 2 && Mathf.Max(Mathf.Abs(b.Centre.x), Mathf.Abs(b.Centre.z)) >= EngineCore.Half - 0.5f && !Covers(b.Centre)) return 0f; // systems-cold-shrink: past the edge it freezes (belts, turrets too), items + hp kept
+            return !Needs(b) ? 1f : Covers(b.Centre) ? Level : 0f;
+        }
+
+        // systems-cold-shrink (Locked 2026-12-06, replaces world rule 6) + systems-warm-ring-v01: the warm ring really moves. WarmR is
+        // the edge now (m from the centre, sim state). Its target is HeatR while the fire is in, 0 when COLD (the COLD timer ran out,
+        // the chamber is dry, or dark). It rises at heat_warm_mps and falls at (HeatR - face) / ring_fall_s, so COLD to zero is 5 min
+        // at any stage. At the face it is zero: the full freeze (Frozen). Covers, At, building and the cold hurt all follow it.
+        public static float WarmR;
+        public static bool RingOn { get { var e = EngineCore.I; return Shape == 2 && e && e.EverLit; } }
+        public static bool Frozen => ringLive && RingOn && WarmR <= EngineCore.Half + 0.01f;
+        static bool ringLive; // the sim has ticked the ring since the last Reset (a fresh world or test is never frozen before its first step)
+        // fuel radius per fuel tier: coal, pressed coal, pitch blend, crater fuel. Only coal is an item today (the rest come in M2+).
+        static readonly string[] fuelKnob = { "fuel_r_coal", "fuel_r_pressed", "fuel_r_pitch", "fuel_r_crater" };
+        static readonly float[] fuelDef = { 50f, 80f, 110f, 140f };
+        public static int FuelTier(OreType t) => t == OreType.Coal ? 0 : -1;
+        public static float FuelRadius(int tier) => Knobs.Get(fuelKnob[tier], fuelDef[tier]);
+        // the average fuel radius of the chamber by count (an empty chamber reads as coal, so the full R is never 0)
+        public static float ChamberFuelR
+        {
+            get
+            {
+                var e = EngineCore.I; float s = 0f; int n = 0;
+                if (e) foreach (var t in e.contents) { int f = FuelTier(t); if (f >= 0) { s += FuelRadius(f); n++; } }
+                return n > 0 ? s / n : FuelRadius(0);
+            }
+        }
+        public static bool FireOut
+        {
+            get
+            {
+                var e = EngineCore.I; if (!e || !e.EverLit) return true;
+                if (e.Running) return false;
+                return e.Count == 0 || (EngineCore.Continuous ? e.NeedsCrank : e.Cold);
+            }
+        }
+        public static float WarmTarget => RingOn && !FireOut ? HeatR : 0f;
+        static bool wasFrozen;
+        public static void SimTick(float dt)
+        {
+            if (!RingOn) { WarmR = 0f; wasFrozen = false; ringLive = false; return; }
+            TrackOpen(); ringLive = true;
+            float h = EngineCore.Half, target = WarmTarget;
+            if (target > WarmR)
+            {
+                if (WarmR < h) WarmR = h; // the fire is in: it rolls out from the face
+                WarmR = Mathf.MoveTowards(WarmR, target, dt * Knobs.Get("heat_warm_mps", 2f));
+            }
+            else WarmR = Mathf.Max(h, Mathf.MoveTowards(WarmR, target, dt * Mathf.Max(0.01f, HeatR - h) / Mathf.Max(1f, Knobs.Get("ring_fall_s", 300f))));
+            bool z = Frozen;
+            if (z != wasFrozen) { wasFrozen = z; Telemetry.Log(z ? "ring_zero" : "ring_thaw", "r", Mathf.Round(WarmR)); }
+        }
 
         public static void OnShip(float mult) { SurgeMult = Mathf.Max(1f, mult); }
         public static void OnMeltdown() { Blackout = BlackoutTime; Lift = 0f; }
-        public static void Reset() { SurgeMult = 1f; Lift = 0f; Blackout = 0; Creep = 0f; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; for (int s = 0; s < 4; s++) { openAt[s] = -1f; shownRf[s] = -1f; } rfFrame = -1; loggedStage = -1; }
+        public static void Reset() { WarmR = 0f; wasFrozen = false; ringLive = false; rfTick = -1; SurgeMult = 1f; Lift = 0f; Blackout = 0; Creep = 0f; shownR = -1f; shownMode = -1; shownSides = -1; dashR = -1f; for (int s = 0; s < 4; s++) { openAt[s] = -1f; shownRf[s] = -1f; } rfFrame = -1; loggedStage = -1; }
         static readonly float[] shownRf = { -1f, -1f, -1f, -1f };
         static int loggedStage = -1;
         // field_shape 2: one quarter's outline = an arc at radius R (+-45 deg, or where the circle leaves the engine face when R < Half x 1.41)
@@ -152,7 +214,8 @@ namespace GrandEngine
             if (frostMat) ground.sharedMaterial = frostMat;
         }
         // Blackout frost creep (Systems' radial heat doc): look only. Over the 25 s blackout the frost the shader draws creeps in from the edge
-        // toward the face, then retreats at heat_warm_mps when power returns. FaceR / HeatS / Covers (the build and power rule) never move.
+        // toward the face, then retreats at heat_warm_mps when power returns. The real edge (WarmR, systems-cold-shrink) moves on its own;
+        // FaceR / HeatS / Covers follow it, and _HeatR draws it.
         public static float Creep;
         static void TickCreep(float dt)
         {

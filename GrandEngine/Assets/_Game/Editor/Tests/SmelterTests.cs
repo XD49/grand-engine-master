@@ -230,6 +230,117 @@ namespace GrandEngine.Tests
             finally { Players.Reset(); Cleanup(); }
         }
 
+        // warm ring v01 (systems-warm-ring-v01 + systems-cold-shrink, Locked 2026-12-06)
+        void GoCold(EngineCore e) { Set("smelt_base_s", 1f); e.Ignite(); Run(1.5f); Assert.IsTrue(e.NeedsCrank, "COLD"); }
+        static Vector3 South(float out_) => new Vector3(0f, 0f, -(EngineCore.Half + out_));
+
+        // rule 1: R = the chamber's average fuel radius x (1 + ring_stage_mult x stage)
+        [Test]
+        public void WarmRing_RadiusByFuelAndStage()
+        {
+            try
+            {
+                Engine();
+                float mult = 1f + Knobs.Get("ring_stage_mult", 0.3f) * Power.Stage;
+                Assert.AreEqual(Knobs.Get("fuel_r_coal", 50f) * mult, Power.HeatR, 0.01f, "coal: 50 m x the stage");
+                Set("fuel_r_coal", 70f);
+                Assert.AreEqual(70f * mult, Power.HeatR, 0.01f, "the knob moves it");
+            }
+            finally { Cleanup(); }
+        }
+
+        // rules 2 + 3: it rises at 2 m/s while lit; COLD = target 0, it falls at (R_full - face) / 300 per s
+        [Test]
+        public void WarmRing_RisesLit_FallsCold()
+        {
+            try
+            {
+                var e = Engine();
+                e.Ignite(); Run(3f);
+                Assert.AreEqual(EngineCore.Half + 6f, Power.WarmR, 0.5f, "2 m/s from the face");
+                e = Engine(); GoCold(e);
+                Assert.AreEqual(0f, Power.WarmTarget, "a cold engine's target is 0");
+                Power.WarmR = 40f; Run(10f);
+                float fall = (Power.HeatR - EngineCore.Half) / Knobs.Get("ring_fall_s", 300f);
+                Assert.AreEqual(40f - 10f * fall, Power.WarmR, 0.1f, "falls at R_full/300");
+            }
+            finally { Cleanup(); }
+        }
+
+        // rule 3: past the edge a building freezes (belts too), keeps its items; nothing is built there; it thaws when the edge passes back
+        [Test]
+        public void WarmRing_FreezesPastTheEdge_Thaws()
+        {
+            try
+            {
+                var e = Engine(); e.Ignite(); Run(25f); // lit: the face roll-out and the ring reach the full R
+                var belt = BeltTile.Make(Grid.ToTile(South(20f)), 2);
+                var chest = Chest.Make(Grid.ToTile(South(25f)));
+                Power.WarmR = EngineCore.Half + 30f; Run(Sim.Dt);
+                Assert.Greater(Power.At(belt), 0f, "inside the edge: the belt runs");
+                Power.WarmR = EngineCore.Half + 10f; Run(Sim.Dt);
+                Assert.AreEqual(0f, Power.At(belt), "past the edge: frozen");
+                Assert.AreEqual(1f, Power.At(chest), "a chest keeps its items");
+                Assert.IsTrue(Builder.TooCold(BKind.Drill, Grid.ToTile(South(20f)), null), "nothing placed past the edge");
+                Assert.IsFalse(Builder.TooCold(BKind.Drill, Grid.ToTile(South(5f)), null), "inside it: fine");
+                Power.WarmR = EngineCore.Half + 30f; Run(Sim.Dt);
+                Assert.Greater(Power.At(belt), 0f, "the edge passed back: it thaws");
+            }
+            finally { Grid.Clear(); Cleanup(); }
+        }
+
+        // rule 4: zero = full freeze; a 4 m ember zone only while coal is in the chamber; the cold hurts everywhere else
+        [Test]
+        public void WarmRing_ZeroIsFullFreeze_EmberZone()
+        {
+            try
+            {
+                var e = Engine(); GoCold(e);
+                var belt = BeltTile.Make(Grid.ToTile(South(2f)), 2);
+                Power.WarmR = EngineCore.Half; Run(Sim.Dt);
+                Assert.IsTrue(Power.Frozen, "at the face: zero");
+                Assert.AreEqual(0f, Power.At(belt), "everything stops, even right by the engine");
+                Assert.IsTrue(Power.Covers(South(3f)), "the ember zone is warm with coal in");
+                Assert.IsFalse(Power.Covers(South(6f)), "past 4 m: cold");
+                Engineer.I.transform.position = South(8f);
+                Assert.IsTrue(Players.OutInTheCold(0), "8 m out at zero: the cold hurts");
+                e.contents.Clear();
+                Assert.IsFalse(Power.Covers(South(3f)), "no coal: no embers");
+            }
+            finally { Players.Reset(); Grid.Clear(); Cleanup(); }
+        }
+
+        // rule 5 + the no-dead-save guard: from full freeze with an empty chamber, hand-mine 8 coal, load, crank (15-20 s), the ring returns
+        [Test]
+        public void WarmRing_NoDeadSave()
+        {
+            Deposit dep = null;
+            try
+            {
+                var e = Engine(); GoCold(e);
+                Set("ignite_min_load", 8f); Set("pack_cap", 0f);
+                Power.WarmR = EngineCore.Half; Run(Sim.Dt);
+                e.contents.Clear();
+                Assert.IsTrue(Power.Frozen, "full freeze");
+                Assert.IsFalse(e.CrankTap(), "an empty chamber can't crank");
+                Assert.AreEqual("FROZEN: LOAD 8 MORE COAL TO CRANK", e.IgniteBlock);
+                dep = Deposit.Make(Grid.ToTile(South(18f)) + new Vector2Int(-1, -1), 2, OreType.Coal, 1f, null);
+                Engineer.I.transform.position = dep.Centre + new Vector3(1.5f, 0f, 0f);
+                int mined = Telemetry.HandMined;
+                for (int i = 0; i < 8; i++) Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Mine, tile = dep.origin, a = 1 }).Ok, "the seam gives coal");
+                Assert.AreEqual(mined + 8, Telemetry.HandMined, "8 strikes");
+                for (int i = 0; i < 8; i++) e.AddFuel(OreType.Coal); // carried back and put in
+                float t0 = Sim.Time; bool caught = false;
+                while (Sim.Time - t0 < 40f && !caught) { e.CrankTap(); Run(0.1f); caught = e.Running; }
+                Assert.IsTrue(caught, "it caught");
+                Assert.GreaterOrEqual(Sim.Time - t0, Knobs.Get("jump_zero_min_s", 15f) - 0.2f, "a crank from zero takes 15 s or more");
+                Run(3f);
+                Assert.IsFalse(Power.Frozen, "the ring is back");
+                Assert.Greater(Power.WarmR, EngineCore.Half + 4f, "and rolling out");
+            }
+            finally { if (dep) { Deposit.All.Remove(dep); Object.DestroyImmediate(dep.gameObject); } Grid.Clear(); Cleanup(); }
+        }
+
         // 12-06 UI bug fix: the smelter stays lit, so the burn HUD keys off "at the lever" (seated), not Running
         [Test]
         public void Hud_AtLeverOnly()
